@@ -1,0 +1,440 @@
+<?php
+
+// Adaptation of canary/docker/quickstart/myaac/bootstrap.php (Canary v3.6.1).
+// Writes config.local.php, imports the MyAAC schema into the Canary database,
+// adds the columns MyAAC expects, and makes Canary account #1 (@admin) the site super admin.
+// Safe to re-run: every step checks whether it has already been done.
+//
+// Defaults fit the local Windows layout. The VPS installer overrides them with environment variables:
+//   TIBIAOT_WEB, TIBIAOT_SERVER, TIBIAOT_SITE_URL, TIBIAOT_TIMEZONE,
+//   TIBIAOT_DB_HOST, TIBIAOT_DB_NAME, TIBIAOT_DB_USER, TIBIAOT_DB_PASSWORD
+
+declare(strict_types=1);
+
+function env_or(string $name, string $default): string
+{
+	$value = getenv($name);
+	return $value === false || $value === '' ? $default : $value;
+}
+
+define('ROOT', __DIR__ . '/..');
+define('WEB', rtrim(env_or('TIBIAOT_WEB', ROOT . '/website'), '/\\'));
+define('SERVER', rtrim(env_or('TIBIAOT_SERVER', ROOT . '/server'), '/\\'));
+define('SITE_URL', rtrim(env_or('TIBIAOT_SITE_URL', 'http://localhost:8080'), '/') . '/');
+define('TIMEZONE', env_or('TIBIAOT_TIMEZONE', 'America/New_York'));
+
+function read_secrets(): array
+{
+	$secrets = [];
+	$file = ROOT . '/secrets.local.txt';
+	if (!is_file($file)) {
+		return $secrets;
+	}
+	foreach (file($file, FILE_IGNORE_NEW_LINES) as $line) {
+		$line = ltrim($line, "\u{FEFF}");
+		if (preg_match('/^([A-Z_]+)=(.*)$/', $line, $m)) {
+			$secrets[$m[1]] = $m[2];
+		}
+	}
+	return $secrets;
+}
+
+$secrets = read_secrets();
+$db = [
+	'host' => env_or('TIBIAOT_DB_HOST', '127.0.0.1'),
+	'port' => '3306',
+	'name' => env_or('TIBIAOT_DB_NAME', 'canary'),
+	'user' => env_or('TIBIAOT_DB_USER', $secrets['DB_USER'] ?? 'canary'),
+	'password' => env_or('TIBIAOT_DB_PASSWORD', $secrets['DB_PASSWORD'] ?? ''),
+];
+
+function connect(array $db): PDO
+{
+	return new PDO("mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4", $db['user'], $db['password'], [
+		PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+		PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+	]);
+}
+
+function table_exists(PDO $pdo, string $table): bool
+{
+	$statement = $pdo->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+	$statement->execute([$table]);
+	return (int)$statement->fetchColumn() > 0;
+}
+
+function column_exists(PDO $pdo, string $table, string $column): bool
+{
+	$statement = $pdo->prepare('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?');
+	$statement->execute([$table, $column]);
+	return (int)$statement->fetchColumn() > 0;
+}
+
+function add_column_if_missing(PDO $pdo, string $table, string $column, string $definition): void
+{
+	if (!table_exists($pdo, $table) || column_exists($pdo, $table, $column)) {
+		return;
+	}
+	$pdo->exec("ALTER TABLE `{$table}` ADD `{$column}` {$definition}");
+}
+
+// Same splitter as the upstream bootstrap: PDO::exec cannot run multi-statement scripts reliably.
+function execute_sql_script(PDO $pdo, string $sql): void
+{
+	$statement = '';
+	$quote = null;
+	$escaped = false;
+	$lineComment = false;
+	$blockComment = false;
+	$length = strlen($sql);
+
+	for ($index = 0; $index < $length; ++$index) {
+		$char = $sql[$index];
+		$next = $index + 1 < $length ? $sql[$index + 1] : '';
+
+		if ($lineComment) {
+			if ($char === "\n") {
+				$lineComment = false;
+			}
+			continue;
+		}
+		if ($blockComment) {
+			if ($char === '*' && $next === '/') {
+				$blockComment = false;
+				++$index;
+			}
+			continue;
+		}
+		if ($quote !== null) {
+			$statement .= $char;
+			if ($escaped) {
+				$escaped = false;
+			} elseif ($char === '\\') {
+				$escaped = true;
+			} elseif ($char === $quote) {
+				$quote = null;
+			}
+			continue;
+		}
+		if ($char === '-' && $next === '-' && ($index + 2 >= $length || ctype_space($sql[$index + 2]))) {
+			$lineComment = true;
+			++$index;
+			continue;
+		}
+		if ($char === '#') {
+			$lineComment = true;
+			continue;
+		}
+		if ($char === '/' && $next === '*') {
+			$blockComment = true;
+			++$index;
+			continue;
+		}
+		if ($char === "'" || $char === '"' || $char === '`') {
+			$quote = $char;
+			$statement .= $char;
+			continue;
+		}
+		if ($char === ';') {
+			$trimmed = trim($statement);
+			if ($trimmed !== '') {
+				$pdo->exec($trimmed);
+			}
+			$statement = '';
+			continue;
+		}
+		$statement .= $char;
+	}
+
+	$trimmed = trim($statement);
+	if ($trimmed !== '') {
+		$pdo->exec($trimmed);
+	}
+}
+
+function write_myaac_config(array $db): void
+{
+	$config = [
+		'env' => 'prod',
+		'server_path' => str_replace('\\', '/', realpath(SERVER)) . '/',
+		'site_url' => SITE_URL,
+		'database_overwrite' => true,
+		'database_type' => 'mysql',
+		'database_host' => $db['host'],
+		'database_port' => $db['port'],
+		'database_user' => $db['user'],
+		'database_password' => $db['password'],
+		'database_name' => $db['name'],
+		'database_encryption' => 'sha1',
+		'gzip_output' => false,
+		'cache_engine' => 'auto',
+		'cache_prefix' => 'myaac_tibiaot_',
+		'database_auto_migrate' => true,
+	];
+
+	$content = "<?php\n// Generated by setup/myaac-bootstrap.php. Contains the database password - keep private.\n";
+	$content .= "\$config['installed'] = true;\n";
+	foreach ($config as $key => $value) {
+		$content .= "\$config['{$key}'] = " . var_export($value, true) . ";\n";
+	}
+
+	if (file_put_contents(WEB . '/config.local.php', $content) === false) {
+		throw new RuntimeException('Could not write website/config.local.php.');
+	}
+	echo 'Wrote ' . WEB . "/config.local.php\n";
+}
+
+function import_myaac_schema(PDO $pdo): void
+{
+	if (table_exists($pdo, 'myaac_account_actions')) {
+		echo "MyAAC schema already exists.\n";
+		return;
+	}
+	echo "Importing MyAAC schema...\n";
+	execute_sql_script($pdo, file_get_contents(WEB . '/install/includes/schema.sql'));
+}
+
+function set_myaac_database_version(PDO $pdo): void
+{
+	if (!preg_match('/const\s+DATABASE_VERSION\s*=\s*(\d+);/', file_get_contents(WEB . '/common.php'), $matches)) {
+		throw new RuntimeException('Could not detect MyAAC DATABASE_VERSION.');
+	}
+	$statement = $pdo->prepare('INSERT INTO myaac_config (`name`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
+	$statement->execute(['database_version', $matches[1]]);
+}
+
+function ensure_canary_myaac_columns(PDO $pdo): void
+{
+	add_column_if_missing($pdo, 'accounts', 'key', "VARCHAR(64) NOT NULL DEFAULT '' AFTER `email`");
+	add_column_if_missing($pdo, 'accounts', 'created', "INT(11) NOT NULL DEFAULT 0 AFTER `key`");
+	add_column_if_missing($pdo, 'accounts', 'rlname', "VARCHAR(255) NOT NULL DEFAULT '' AFTER `created`");
+	add_column_if_missing($pdo, 'accounts', 'location', "VARCHAR(255) NOT NULL DEFAULT '' AFTER `rlname`");
+	add_column_if_missing($pdo, 'accounts', 'country', "VARCHAR(3) NOT NULL DEFAULT '' AFTER `location`");
+	add_column_if_missing($pdo, 'accounts', 'web_lastlogin', "INT(11) NOT NULL DEFAULT 0 AFTER `country`");
+	add_column_if_missing($pdo, 'accounts', 'web_flags', "INT(11) NOT NULL DEFAULT 0 AFTER `web_lastlogin`");
+	add_column_if_missing($pdo, 'accounts', 'email_verified', "TINYINT(1) NOT NULL DEFAULT 0 AFTER `web_flags`");
+	add_column_if_missing($pdo, 'accounts', 'email_new', "VARCHAR(255) NOT NULL DEFAULT '' AFTER `email_verified`");
+	add_column_if_missing($pdo, 'accounts', 'email_new_time', "INT(11) NOT NULL DEFAULT 0 AFTER `email_new`");
+	add_column_if_missing($pdo, 'accounts', 'email_code', "VARCHAR(255) NOT NULL DEFAULT '' AFTER `email_new_time`");
+	add_column_if_missing($pdo, 'accounts', 'email_next', "INT(11) NOT NULL DEFAULT 0 AFTER `email_code`");
+	add_column_if_missing($pdo, 'accounts', 'premium_points', "INT(11) NOT NULL DEFAULT 0 AFTER `email_next`");
+
+	add_column_if_missing($pdo, 'players', 'created', 'INT(11) NOT NULL DEFAULT 0');
+	if (!column_exists($pdo, 'players', 'deletion')) {
+		add_column_if_missing($pdo, 'players', 'deleted', 'TINYINT(1) NOT NULL DEFAULT 0');
+	}
+	add_column_if_missing($pdo, 'players', 'hide', 'TINYINT(1) NOT NULL DEFAULT 0');
+	add_column_if_missing($pdo, 'players', 'comment', "VARCHAR(5000) NOT NULL DEFAULT ''");
+
+	if (table_exists($pdo, 'guilds')) {
+		add_column_if_missing($pdo, 'guilds', 'motd', "VARCHAR(255) NOT NULL DEFAULT ''");
+		add_column_if_missing($pdo, 'guilds', 'description', "VARCHAR(5000) NOT NULL DEFAULT ''");
+		add_column_if_missing($pdo, 'guilds', 'logo_name', "VARCHAR(255) NOT NULL DEFAULT 'default.gif'");
+	}
+}
+
+function already_installed(PDO $pdo): bool
+{
+	if (!table_exists($pdo, 'myaac_config')) {
+		return false;
+	}
+	$statement = $pdo->prepare('SELECT `value` FROM myaac_config WHERE `name` = ? LIMIT 1');
+	$statement->execute(['tibiaot_installed']);
+	return $statement->fetchColumn() !== false;
+}
+
+function finish_myaac_install(PDO $pdo): void
+{
+	global $cache, $config, $db, $eloquentConnection, $hooks, $locale, $ots, $twig;
+
+	if (already_installed($pdo)) {
+		echo "MyAAC already installed.\n";
+		return;
+	}
+
+	chdir(WEB);
+	require_once WEB . '/common.php';
+	require_once SYSTEM . 'functions.php';
+	require_once BASE . 'install/includes/locale.php';
+	require_once SYSTEM . 'init.php';
+
+	// Make the existing Canary god account (id 1, "admin" / "@admin") the website super admin.
+	$pdo->exec('UPDATE accounts SET web_flags = ' . (FLAG_ADMIN + FLAG_SUPER_ADMIN) . ', email_verified = 1, created = UNIX_TIMESTAMP() WHERE id = 1');
+	$pdo->exec('UPDATE accounts SET email_verified = 1, created = UNIX_TIMESTAMP() WHERE id <> 1 AND created = 0');
+	$pdo->exec('UPDATE players SET created = UNIX_TIMESTAMP() WHERE created = 0');
+
+	require BASE . 'install/includes/import_base_data.php';
+
+	if (function_exists('clearCache')) {
+		clearCache();
+	}
+
+	foreach ([17, 20, 22, 27, 30, 31, 45] as $migration) {
+		$path = SYSTEM . "migrations/{$migration}.php";
+		if (is_file($path)) {
+			require $path;
+			if (isset($up) && is_callable($up)) {
+				$up();
+			}
+			unset($up);
+		}
+	}
+
+	if (class_exists(\MyAAC\Models\News::class) && \MyAAC\Models\News::count() === 0) {
+		\MyAAC\Models\News::create([
+			'type' => 1,
+			'date' => time(),
+			'category' => 2,
+			'title' => 'Welcome to TibiaOT',
+			'body' => 'The server is up. Create an account, make a character and log in with your e-mail in the client.',
+			'player_id' => 0,
+			'comments' => '',
+			'hide' => 0,
+		]);
+	}
+
+	$statement = $pdo->prepare('INSERT INTO myaac_config (`name`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
+	$statement->execute(['tibiaot_installed', date(DATE_ATOM)]);
+	echo "MyAAC install finished.\n";
+}
+
+// TibiaOT's site settings. Applied on every run so re-running the installer restores them.
+function apply_tibiaot_settings(): void
+{
+	global $cache, $config, $db, $eloquentConnection, $hooks, $locale, $ots, $twig;
+
+	chdir(WEB);
+	require_once WEB . '/common.php';
+	require_once SYSTEM . 'functions.php';
+	require_once BASE . 'install/includes/locale.php';
+	require_once SYSTEM . 'init.php';
+
+	$values = [
+		'anonymous_usage_statistics' => 'false',
+		'date_timezone' => TIMEZONE,
+		'client' => '1511',
+		// Start new website characters in main cities, not the Dawnport tutorial (town 1): Thais, Carlin, Venore.
+		'character_towns' => '8,6,9',
+		// Tibia 15 has five vocations; MyAAC's default templates stop at Knight. Canary ships a Monk Sample.
+		'character_samples' => "1=Sorcerer Sample\n2=Druid Sample\n3=Paladin Sample\n4=Knight Sample\n9=Monk Sample",
+		// The 15.x client logs in by e-mail, so the site uses e-mail too (account name still works as a fallback).
+		'account_login_by_email' => 'true',
+		'account_login_by_email_fallback' => 'true',
+		// Canary updates players_online on every login/logout (tibiaot_players_online.lua); no cache, so the list
+		// always matches the header count (the query is a small indexed join).
+		'online_cache_ttl' => '0',
+		// Staff never show as online (system/functions_custom.php); the Team page therefore shows neither
+		// online status nor last login, which would reveal when a gamemaster/god is playing.
+		'team_status' => 'false',
+		'team_lastlogin' => 'false',
+		'online_datacenter' => env_or('TIBIAOT_DATACENTER', 'United States'),
+		'account_countries_most_popular' => 'us,ca,br,mx,gb',
+		// Item icons generated from the 15.11 client's own sprites (tools/itemicons). The default external
+		// set is for client 10.92, whose item ids differ from Canary's, so it showed the wrong items.
+		'item_images_url' => '/images/items/',
+		'item_images_extension' => '.png',
+	];
+	$settings = \MyAAC\Settings::getInstance();
+	foreach ($values as $key => $value) {
+		$settings->updateInDatabase('core', $key, $value);
+	}
+
+	// Item names (loot lists, tooltips, character equipment) come from the server's items.xml.
+	// MyAAC only imports it from Admin > Server Data, so do it here.
+	if (\MyAAC\Items::loadFromXML()) {
+		echo "Imported item names from the server's items.xml.\n";
+	} else {
+		echo 'WARNING: item import failed: ' . \MyAAC\Items::getError() . "\n";
+	}
+	// NPC names (new characters can't be named after NPCs) and weapon requirements, read from Canary's
+	// Lua NPCs and items.xml by the patched loaders (system/src/CanaryData.php).
+	if (\MyAAC\NPCs::loadFromXML()) {
+		echo "Imported NPC names from the server's NPC scripts.\n";
+	} else {
+		echo "WARNING: no NPCs found in the server's NPC scripts.\n";
+	}
+	if (\MyAAC\Weapons::loadFromXML()) {
+		echo "Imported weapon requirements from the server's items.xml.\n";
+	} else {
+		echo 'WARNING: weapon import failed: ' . \MyAAC\Weapons::getError() . "\n";
+	}
+	if (function_exists('clearCache')) {
+		clearCache();
+	}
+	echo "Applied TibiaOT site settings.\n";
+}
+
+write_myaac_config($db);
+$pdo = connect($db);
+import_myaac_schema($pdo);
+ensure_canary_myaac_columns($pdo);
+set_myaac_database_version($pdo);
+finish_myaac_install($pdo);
+// Hide web-shop menu links: they need a shop plugin that isn't installed (they were 404s).
+// MyAAC's menu loader ignores the `enabled` column, so raise the required access above any account
+// instead. The in-game store still works; restore access 0 in Admin > Menus after adding a shop plugin.
+$pdo->exec("UPDATE myaac_menu SET access = 99 WHERE link IN ('points', 'gifts', 'gifts/history')");
+// Monsters and Spells are filled from the game server's own data (MyAAC can only import XML, Canary uses
+// Lua): monsters by tibiaot_export_monsters.lua on every server start, spells by import-spells.php below.
+$pdo->exec("UPDATE myaac_menu SET link = 'monsters', blank = 0 WHERE link = 'https://tibia.fandom.com/wiki/Creatures'");
+$pdo->exec("UPDATE myaac_menu SET link = 'spells', blank = 0 WHERE link = 'https://tibia.fandom.com/wiki/Spells'");
+apply_tibiaot_settings();
+
+// Replace MyAAC's placeholder Downloads/Commands pages (a random Google Drive link and "!example").
+// Only while they still hold the defaults, so edits made later in Admin > Pages are kept.
+$downloadsBody = <<<'HTML'
+<div style="text-align: center;">
+<h2>Game client</h2>
+<p>{{ config.lua.serverName }} uses the Tibia <strong>{{ config.client / 100 }}</strong> client, already set up to connect here.</p>
+<p><a href="/files/TibiaOT-client.zip"><strong>Download the {{ config.lua.serverName }} client (Windows)</strong></a></p>
+<ol style="display: inline-block; text-align: left;">
+<li><a href="/account/create">Create an account</a> and a character on this website.</li>
+<li>Extract the zip anywhere and run <strong>bin\client.exe</strong>.</li>
+<li>Log in with your account's <strong>e-mail address</strong> and password.</li>
+</ol>
+<p>No IP changer is needed.</p>
+</div>
+HTML;
+$commandsBody = <<<'HTML'
+<table class="myaac-table" style="border-collapse: collapse; width: 100%;" border="1">
+<thead><tr><td style="text-align: center;"><strong>Command</strong></td><td style="text-align: center;"><strong>Description</strong></td></tr></thead>
+<tbody>
+<tr><td>!online</td><td>Lists the players who are online.</td></tr>
+<tr><td>!serverinfo</td><td>Shows the server's rates and rules.</td></tr>
+<tr><td>!time</td><td>Shows the current Tibia time.</td></tr>
+<tr><td>!balance</td><td>Shows your bank balance.</td></tr>
+<tr><td>!deposit &lt;amount|all&gt;</td><td>Deposits gold into your bank account.</td></tr>
+<tr><td>!withdraw &lt;amount&gt;</td><td>Withdraws gold from your bank account.</td></tr>
+<tr><td>!transfer &lt;player&gt;, &lt;amount&gt;</td><td>Transfers gold from your bank account to another player.</td></tr>
+<tr><td>!bless</td><td>Buys the blessings you are missing.</td></tr>
+<tr><td>!aol</td><td>Buys an amulet of loss.</td></tr>
+<tr><td>!flask on|off</td><td>Choose whether used potions leave empty flasks.</td></tr>
+<tr><td>!refill</td><td>Recharges your rings and amulets for silver tokens.</td></tr>
+<tr><td>!hiddenshop on|off</td><td>Hides or shows items you can't sell in NPC trade windows.</td></tr>
+<tr><td>!livestream</td><td>Stream your game to viewers (level 200+).</td></tr>
+<tr><td>!commands</td><td>Lists these commands in game.</td></tr>
+</tbody>
+</table>
+<p>Houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the client, as in Tibia.</p>
+HTML;
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'downloads' AND body LIKE '%drive.google.com%'")->execute([$downloadsBody]);
+// The client zip lives in /files/: a /downloads/ folder would shadow MyAAC's /downloads page.
+$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-client.zip', '/files/TibiaOT-client.zip') WHERE name = 'downloads'");
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND body LIKE '%!example%'")->execute([$commandsBody]);
+
+require_once __DIR__ . '/import-spells.php';
+echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";
+
+// Canary guidance: clients must use the login-server, never MyAAC's login.php.
+if (is_file(WEB . '/login.php')) {
+	unlink(WEB . '/login.php');
+	echo "Removed website/login.php (client logins go through the login-server).\n";
+}
+
+foreach (['system/cache', 'system/cache/twig', 'system/logs', 'system/php_sessions'] as $dir) {
+	if (!is_dir(WEB . '/' . $dir)) {
+		mkdir(WEB . '/' . $dir, 0777, true);
+	}
+}
+
+echo "MyAAC is ready.\n";

@@ -1,0 +1,484 @@
+#!/usr/bin/env bash
+# TibiaOT VPS installer - Canary v3.6.1 (real map) + login-server + MyAAC website.
+# Target: a fresh Ubuntu 24.04 LTS VPS (or newer). Run as root from the unpacked bundle folder:
+#
+#   sudo bash install.sh --domain play.example.com --email you@example.com
+#
+# Options:
+#   --domain NAME     domain that points (DNS A record) at this server        (required)
+#   --email ADDRESS   e-mail for the Let's Encrypt HTTPS certificate. Passing it means you
+#                     accept the Let's Encrypt Subscriber Agreement. Omit to skip HTTPS for now.
+#   --name NAME       server name shown in the client and website          (default: TibiaOT)
+#   --ip ADDRESS      public IPv4 players connect to             (default: auto-detected)
+#   --location CODE   world location shown in the character list  (default: USA)
+#   --timezone TZ     server time zone; the daily server save runs at 06:00 in it
+#                     (default: America/New_York)
+#
+# Re-running is safe: existing passwords, database, map and website files are kept. Re-run with
+# --email after DNS is pointing here to add HTTPS.
+
+set -euo pipefail
+
+DOMAIN=""
+EMAIL=""
+SERVER_NAME="TibiaOT"
+PUBLIC_IP=""
+LOCATION="USA"
+TIMEZONE="America/New_York"
+
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+		--domain) DOMAIN="${2:-}"; shift 2 ;;
+		--email) EMAIL="${2:-}"; shift 2 ;;
+		--name) SERVER_NAME="${2:-}"; shift 2 ;;
+		--ip) PUBLIC_IP="${2:-}"; shift 2 ;;
+		--location) LOCATION="${2:-}"; shift 2 ;;
+		--timezone) TIMEZONE="${2:-}"; shift 2 ;;
+		-h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+		*) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
+	esac
+done
+
+step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+warn() { printf '\033[1;33mWARNING: %s\033[0m\n' "$*"; }
+die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
+
+[[ $EUID -eq 0 ]] || die "Run as root: sudo bash install.sh --domain ..."
+[[ -n "$DOMAIN" ]] || die "--domain is required (see --help)"
+[[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "Invalid domain: $DOMAIN"
+[[ "$SERVER_NAME" =~ ^[A-Za-z0-9\ _-]{1,30}$ ]] || die "--name may only use letters, digits, spaces, _ and - (max 30)"
+[[ "$LOCATION" =~ ^[A-Z]{2,3}$ ]] || die "--location must be a 2-3 letter code like USA or BRA"
+[[ -z "$EMAIL" || "$EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "Invalid --email"
+[[ -f "/usr/share/zoneinfo/$TIMEZONE" ]] || die "Unknown time zone: $TIMEZONE"
+
+# shellcheck source=/dev/null
+. /etc/os-release
+[[ "${ID:-}" == "ubuntu" ]] || die "This installer supports Ubuntu (found: ${PRETTY_NAME:-unknown})"
+dpkg --compare-versions "${VERSION_ID:-0}" ge "24.04" || die "Ubuntu 24.04 or newer required (Canary's Linux build targets 24.04)"
+
+BUNDLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE=/opt/tibiaot
+SERVER="$BASE/server"
+WEB=/var/www/tibiaot
+CREDS=/etc/tibiaot/credentials.env
+TMP="$(mktemp -d /tmp/tibiaot.XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+
+CANARY_TAG="v3.6.1"
+CANARY_BIN_URL="https://github.com/opentibiabr/canary/releases/download/${CANARY_TAG}/canary-linux-release.zip"
+CANARY_BIN_SHA256="6a2b7381a2dc38ce0845bc2eb47e1fc57e29ed161466bff0992b05ef18174799"
+MAP_URL="https://github.com/opentibiabr/canary/releases/download/${CANARY_TAG}/otservbr.otbm"
+MAP_SHA256="a80de1dda6a9aca3956a9d5b7fb2e0caebb451570d26853fc21beb40d5f31da2"
+
+for f in canary-src.zip login-server/login-server setup/myaac-bootstrap.php website/index.php; do
+	[[ -e "$BUNDLE/$f" ]] || die "Bundle incomplete: $f missing. Upload and unpack the whole tibiaot-bundle."
+done
+
+gen_password() { python3 -c 'import secrets,string; a=string.ascii_letters+string.digits; print("".join(secrets.choice(a) for _ in range(20)))'; }
+sha1() { printf '%s' "$1" | sha1sum | cut -d' ' -f1; }
+
+download() { # url dest sha256
+	curl -fL --retry 3 --connect-timeout 15 -o "$2" "$1"
+	echo "$3  $2" | sha256sum -c --quiet - || die "Checksum mismatch for $1"
+}
+
+# ---------------------------------------------------------------------------
+step "Detecting public IP"
+if [[ -z "$PUBLIC_IP" ]]; then
+	PUBLIC_IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')"
+fi
+[[ "$PUBLIC_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Could not detect the public IP; pass --ip"
+if [[ "$PUBLIC_IP" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.) ]]; then
+	die "Detected $PUBLIC_IP, which is a private address (your provider uses NAT). Re-run with --ip <your public IP>."
+fi
+echo "Players will connect to $PUBLIC_IP"
+
+# ---------------------------------------------------------------------------
+step "Installing packages"
+export DEBIAN_FRONTEND=noninteractive
+APT_OPTS=(-y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+apt-get update
+apt-get "${APT_OPTS[@]}" upgrade
+apt-get "${APT_OPTS[@]}" install --no-install-recommends \
+	mariadb-server nginx unzip curl ca-certificates python3 ufw fail2ban unattended-upgrades \
+	certbot python3-certbot-nginx \
+	php-fpm php-cli php-mysql php-gd php-intl php-zip php-mbstring php-xml php-curl
+PHPV="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')"
+PHP_SOCK="/run/php/php${PHPV}-fpm.sock"
+echo "PHP $PHPV"
+
+step "System settings (time zone, swap)"
+timedatectl set-timezone "$TIMEZONE"
+if [[ -z "$(swapon --show --noheadings)" ]]; then
+	fallocate -l 2G /swapfile
+	chmod 600 /swapfile
+	mkswap /swapfile >/dev/null
+	swapon /swapfile
+	grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+	echo "Added 2 GB swap file"
+fi
+
+# ---------------------------------------------------------------------------
+step "Credentials"
+mkdir -p /etc/tibiaot
+chmod 700 /etc/tibiaot
+if [[ -f "$CREDS" ]]; then
+	# shellcheck source=/dev/null
+	. "$CREDS"
+	echo "Reusing credentials from $CREDS"
+else
+	DB_PASSWORD="$(gen_password)"
+	ADMIN_PASSWORD="$(gen_password)"
+	umask 077
+	cat > "$CREDS" <<EOF
+# TibiaOT credentials - keep private
+DB_NAME=canary
+DB_USER=canary
+DB_PASSWORD=$DB_PASSWORD
+ADMIN_ACCOUNT=admin
+ADMIN_EMAIL=@admin
+ADMIN_PASSWORD=$ADMIN_PASSWORD
+EOF
+	umask 022
+	echo "Generated new passwords in $CREDS"
+fi
+
+id tibiaot &>/dev/null || useradd --system --home-dir "$BASE" --shell /usr/sbin/nologin tibiaot
+usermod -aG tibiaot www-data # the website reads the server's config.lua and XML files
+mkdir -p "$BASE"/{server,login-server/logs,setup,backups}
+
+# ---------------------------------------------------------------------------
+step "MariaDB"
+MEM_MB=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
+POOL_MB=$(( MEM_MB / 8 )); (( POOL_MB < 256 )) && POOL_MB=256; (( POOL_MB > 2048 )) && POOL_MB=2048
+cat > /etc/mysql/mariadb.conf.d/60-tibiaot.cnf <<EOF
+[mysqld]
+bind-address = 127.0.0.1
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+innodb_buffer_pool_size = ${POOL_MB}M
+max_allowed_packet = 64M
+EOF
+systemctl enable mariadb >/dev/null
+systemctl restart mariadb
+mariadb <<SQL
+CREATE DATABASE IF NOT EXISTS canary CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'canary'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+CREATE USER IF NOT EXISTS 'canary'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+ALTER USER 'canary'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+ALTER USER 'canary'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+GRANT ALL PRIVILEGES ON canary.* TO 'canary'@'localhost';
+GRANT ALL PRIVILEGES ON canary.* TO 'canary'@'127.0.0.1';
+FLUSH PRIVILEGES;
+SQL
+
+# ---------------------------------------------------------------------------
+step "Canary game server ($CANARY_TAG)"
+if [[ ! -f "$SERVER/config.lua.dist" ]]; then
+	unzip -q "$BUNDLE/canary-src.zip" -d "$TMP/src"
+	cp -a "$TMP"/src/*/. "$SERVER/"
+	echo "Installed datapack and scripts"
+fi
+if [[ ! -x "$SERVER/canary" ]]; then
+	download "$CANARY_BIN_URL" "$TMP/canary-linux.zip" "$CANARY_BIN_SHA256"
+	unzip -q "$TMP/canary-linux.zip" -d "$TMP/bin"
+	BIN="$(find "$TMP/bin" -type f -name canary -print -quit)"
+	[[ -n "$BIN" ]] || die "canary binary not found in release zip"
+	install -m 755 "$BIN" "$SERVER/canary"
+	echo "Installed canary binary"
+fi
+mkdir -p "$SERVER/data-otservbr-global/world"
+if [[ ! -f "$SERVER/data-otservbr-global/world/otservbr.otbm" ]]; then
+	echo "Downloading the real map (176 MB)..."
+	download "$MAP_URL" "$TMP/otservbr.otbm" "$MAP_SHA256"
+	mv "$TMP/otservbr.otbm" "$SERVER/data-otservbr-global/world/otservbr.otbm"
+fi
+
+if [[ -d "$BUNDLE/server-overrides" ]]; then
+	cp -a "$BUNDLE/server-overrides/." "$SERVER/" # TibiaOT's own scripts on top of Canary's
+	echo "Applied TibiaOT server overrides"
+fi
+
+[[ -f "$SERVER/config.lua" ]] || cp "$SERVER/config.lua.dist" "$SERVER/config.lua"
+set_lua() { # key value
+	if grep -qE "^$1[[:space:]]*=" "$SERVER/config.lua"; then
+		sed -i -E "s|^$1[[:space:]]*=.*|$1 = $2|" "$SERVER/config.lua"
+	else
+		echo "$1 = $2" >> "$SERVER/config.lua"
+	fi
+}
+set_lua mysqlHost '"127.0.0.1"'
+set_lua mysqlPort 3306
+set_lua mysqlUser '"canary"'
+set_lua mysqlPass "\"$DB_PASSWORD\""
+set_lua mysqlDatabase '"canary"'
+set_lua serverName "\"$SERVER_NAME\""
+set_lua url "\"https://$DOMAIN/\"" # the server's website (status protocol, website server info)
+set_lua ip "\"$PUBLIC_IP\""
+set_lua loginProtocolPort 7171
+set_lua gameProtocolPort 7172
+set_lua statusProtocolPort 7171 # MyAAC always queries status on 7171
+set_lua dataPackDirectory '"data-otservbr-global"'
+set_lua toggleDownloadMap false
+# Real-Tibia fidelity: skip OTServBR's custom add-on map (a trading island, an "Event Room" hub and a casino NPC
+# in Thais that don't exist in real Tibia) and keep dropped items until the daily server save.
+set_lua toggleMapCustom false
+set_lua toggleSaveIntervalCleanMap false
+# In-game store pictures (website/images/store): each player's client downloads them, so this must be the public
+# site, never 127.0.0.1. HTTPS when a certificate exists or is requested with --email (logins need it anyway).
+if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" || -n "$EMAIL" ]]; then STORE_SCHEME=https; else STORE_SCHEME=http; fi
+set_lua coinImagesURL "\"$STORE_SCHEME://$DOMAIN/images/store/\""
+
+ACCOUNTS_TABLE="$(mariadb -N canary -e "SHOW TABLES LIKE 'accounts'")" # fails loudly if the DB is unreachable
+if [[ -z "$ACCOUNTS_TABLE" ]]; then
+	mariadb canary < "$SERVER/schema.sql"
+	echo "Imported Canary schema"
+fi
+# The schema seeds account 1 as god/god. Replace that well-known password with the generated one.
+ADMIN_HASH="$(sha1 "$ADMIN_PASSWORD")"
+mariadb canary <<SQL
+UPDATE accounts SET name = 'admin', email = '@admin', password = '${ADMIN_HASH}', type = 6 WHERE id = 1;
+UPDATE players SET group_id = 6 WHERE id = 7 AND account_id = 1;
+SQL
+
+# ---------------------------------------------------------------------------
+step "Login server"
+install -m 755 "$BUNDLE/login-server/login-server" "$BASE/login-server/login-server"
+cat > "$BASE/login-server/.env" <<EOF
+SERVER_PATH=$SERVER
+MYSQL_DBNAME=canary
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_USER=canary
+MYSQL_PASS=$DB_PASSWORD
+ENV_LOG_LEVEL=info
+ENV_LOG_FILE=logs/login-server.txt
+LOGIN_IP=127.0.0.1
+LOGIN_HTTP_PORT=8088
+LOGIN_GRPC_PORT=9090
+RATE_LIMITER_BURST=5
+RATE_LIMITER_RATE=2
+SERVER_IP=$PUBLIC_IP
+SERVER_NAME=$SERVER_NAME
+SERVER_PORT=7172
+SERVER_LOCATION=$LOCATION
+EOF
+
+cp "$BUNDLE"/setup/*.php "$BASE/setup/"
+install -m 755 "$BUNDLE/setup/backup.sh" "$BASE/setup/backup.sh"
+install -m 755 "$BUNDLE/setup/tibiaot" /usr/local/bin/tibiaot
+
+chown -R tibiaot:tibiaot "$BASE"
+chmod 750 "$BASE" "$SERVER" "$BASE/login-server"
+chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env"
+chown root:root "$BASE/backups" && chmod 700 "$BASE/backups"
+
+# ---------------------------------------------------------------------------
+step "Services"
+cat > /etc/systemd/system/tibiaot-canary.service <<EOF
+[Unit]
+Description=TibiaOT Canary game server
+After=network-online.target mariadb.service
+Wants=network-online.target
+Requires=mariadb.service
+
+[Service]
+User=tibiaot
+Group=tibiaot
+WorkingDirectory=$SERVER
+ExecStart=$SERVER/canary
+# SIGINT makes Canary kick players, save everything and exit cleanly.
+KillSignal=SIGINT
+TimeoutStopSec=180
+# Restart after crashes and after the daily 06:00 server save (which shuts the server down).
+Restart=always
+RestartSec=10
+LimitNOFILE=65535
+LimitCORE=infinity
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/tibiaot-login.service <<EOF
+[Unit]
+Description=TibiaOT login server (client login webservice)
+After=network-online.target mariadb.service
+Requires=mariadb.service
+
+[Service]
+User=tibiaot
+Group=tibiaot
+WorkingDirectory=$BASE/login-server
+ExecStart=$BASE/login-server/login-server
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable tibiaot-canary tibiaot-login >/dev/null
+systemctl restart tibiaot-login
+# Canary starts after the website step: on startup it exports its monsters into the website's tables.
+
+# ---------------------------------------------------------------------------
+step "Website (MyAAC)"
+if [[ ! -f "$WEB/index.php" ]]; then
+	mkdir -p "$WEB"
+	cp -a "$BUNDLE/website/." "$WEB/"
+	echo "Installed website files"
+fi
+# Store pictures ship with every bundle (tools/store-images.php fills the gaps), so refresh them on re-runs too.
+if [[ -d "$BUNDLE/website/images/store" ]]; then
+	mkdir -p "$WEB/images/store"
+	cp -a "$BUNDLE/website/images/store/." "$WEB/images/store/"
+fi
+rm -f "$WEB/login.php" # clients must use the login server, never MyAAC's login.php
+mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery} "$WEB/files"
+
+HTTPS=no
+if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
+	HTTPS=yes
+fi
+
+write_site() { # scheme
+	TIBIAOT_WEB="$WEB" TIBIAOT_SERVER="$SERVER" TIBIAOT_SITE_URL="$1://$DOMAIN" TIBIAOT_TIMEZONE="$TIMEZONE" \
+	TIBIAOT_DB_HOST=127.0.0.1 TIBIAOT_DB_NAME=canary TIBIAOT_DB_USER=canary TIBIAOT_DB_PASSWORD="$DB_PASSWORD" \
+		php "$BASE/setup/myaac-bootstrap.php"
+	TIBIAOT_WEB="$WEB" php "$BASE/setup/myaac-clear-cache.php" >/dev/null || true
+	chown -R root:www-data "$WEB"
+	find "$WEB" -type d -exec chmod 755 {} +
+	find "$WEB" -type f -exec chmod 644 {} +
+	chmod 640 "$WEB/config.local.php"
+	chown -R www-data:www-data "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery}
+}
+write_site "$([[ $HTTPS == yes ]] && echo https || echo http)"
+
+# Once certbot has added HTTPS to the nginx site, keep that file as it is on re-runs.
+if [[ $HTTPS == no || ! -f /etc/nginx/sites-available/tibiaot ]]; then
+cat > /etc/nginx/sites-available/tibiaot <<EOF
+server {
+	listen 80;
+	listen [::]:80;
+	server_name $DOMAIN;
+	root $WEB;
+	index index.php;
+	client_max_body_size 10M;
+	server_tokens off;
+
+	# Game client login webservice -> login-server (overwrite forwarding headers so they can't be spoofed).
+	location = /login.php {
+		proxy_pass http://127.0.0.1:8088/login.php;
+		proxy_set_header Host \$host;
+		proxy_set_header X-Real-IP \$remote_addr;
+		proxy_set_header X-Forwarded-For \$remote_addr;
+		proxy_set_header X-Forwarded-Proto \$scheme;
+	}
+
+	# Keep MyAAC internals, secrets and version-revealing files private.
+	location ~ ^/(system|vendor|install)(/|\$) { return 404; }
+	location = /config.local.php { return 404; }
+	location ~ /\.(ht|git) { return 404; }
+	location ~ \.(md|json|dist|sql|lock|log)\$ { return 404; }
+
+	# Client download (not /downloads/, which is MyAAC's Downloads page).
+	location /files/ { try_files \$uri =404; }
+
+	location / {
+		try_files \$uri \$uri/ /index.php?\$query_string;
+	}
+
+	location ~ \.php\$ {
+		include snippets/fastcgi-php.conf;
+		fastcgi_pass unix:$PHP_SOCK;
+		fastcgi_read_timeout 240;
+	}
+}
+EOF
+fi
+ln -sf /etc/nginx/sites-available/tibiaot /etc/nginx/sites-enabled/tibiaot
+rm -f /etc/nginx/sites-enabled/default
+nginx -t
+systemctl restart "php${PHPV}-fpm" # picks up the www-data -> tibiaot group membership
+systemctl reload nginx
+
+systemctl restart tibiaot-canary # saves and restarts if it was already running (re-runs)
+
+cat > /etc/cron.d/tibiaot <<EOF
+# MyAAC scheduled tasks
+* * * * * www-data /usr/bin/php $WEB/aac cronjob >> $WEB/system/logs/cron.log 2>&1
+# Daily database backup right after the 06:00 server save (kept 14 days in $BASE/backups)
+20 6 * * * root $BASE/setup/backup.sh >/dev/null 2>&1
+EOF
+
+# ---------------------------------------------------------------------------
+step "Firewall"
+SSH_PORTS="$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2}' | sort -u)"
+[[ -n "$SSH_PORTS" ]] || SSH_PORTS=22
+for p in $SSH_PORTS; do ufw allow "$p/tcp" >/dev/null; done
+for p in 80 443 7171 7172; do ufw allow "$p/tcp" >/dev/null; done
+ufw --force enable >/dev/null
+ufw status | sed -n '1,20p'
+systemctl enable --now fail2ban >/dev/null
+
+# ---------------------------------------------------------------------------
+step "HTTPS certificate"
+DNS_IP="$(getent ahostsv4 "$DOMAIN" | awk 'NR == 1 {print $1}' || true)"
+if [[ $HTTPS == yes ]]; then
+	echo "Certificate already present."
+elif [[ -z "$EMAIL" ]]; then
+	warn "No --email given: HTTPS skipped. The game client needs https://$DOMAIN/login.php, so re-run with --email before players connect."
+elif [[ "$DNS_IP" != "$PUBLIC_IP" ]]; then
+	warn "$DOMAIN resolves to '${DNS_IP:-nothing}', not $PUBLIC_IP. Point the DNS A record here, wait a few minutes, then re-run this installer with the same options."
+else
+	certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect
+	HTTPS=yes
+	write_site https
+fi
+
+# ---------------------------------------------------------------------------
+step "Checks"
+for s in mariadb tibiaot-login tibiaot-canary nginx "php${PHPV}-fpm"; do
+	printf '  %-18s %s\n' "$s" "$(systemctl is-active "$s")"
+done
+echo "  Waiting for the game server to load the map..."
+game_port_open() { [[ "$(ss -ltnH)" == *":7172 "* ]]; }
+for _ in $(seq 1 300); do
+	game_port_open && break
+	sleep 1
+done
+game_port_open || die "Canary did not start. Check: journalctl -u tibiaot-canary -n 100"
+
+SCHEME="$([[ $HTTPS == yes ]] && echo https || echo http)"
+LOGIN_JSON="$(printf '{"type":"login","email":"@admin","password":"%s"}' "$ADMIN_PASSWORD")"
+LOGIN_REPLY="$(curl -sS -X POST -H 'Content-Type: application/json' --data-binary @- \
+	--resolve "$DOMAIN:80:127.0.0.1" --resolve "$DOMAIN:443:127.0.0.1" \
+	"$SCHEME://$DOMAIN/login.php" <<<"$LOGIN_JSON" || true)"
+if [[ "$LOGIN_REPLY" == *'"sessionkey"'* ]]; then
+	echo "  Login webservice ($SCHEME://$DOMAIN/login.php): OK"
+else
+	warn "Login webservice check failed. Check: journalctl -u tibiaot-login -n 50"
+fi
+php "$BASE/setup/test-game-login.php" '@admin' "$ADMIN_PASSWORD" 'GOD' 127.0.0.1 7172 || warn "Game login test failed. Check: journalctl -u tibiaot-canary -n 100"
+
+"$BASE/setup/backup.sh" && echo "  First database backup written to $BASE/backups"
+
+cat <<EOF
+
+=====================================================================
+ TibiaOT is installed.
+
+ Website:        $SCHEME://$DOMAIN
+ Admin panel:    $SCHEME://$DOMAIN/admin/
+ Client login:   $SCHEME://$DOMAIN/login.php   (build the client with this domain)
+ Game server:    $PUBLIC_IP:7172
+
+ Admin account:  admin  (in the game client use: @admin)
+ Password:       $ADMIN_PASSWORD
+ All credentials are stored in $CREDS (root only).
+
+ Manage:         tibiaot status | start | stop | restart | logs | backup
+=====================================================================
+EOF

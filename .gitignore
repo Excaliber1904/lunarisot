@@ -1,0 +1,47 @@
+# Local history for the files we actually change. Whitelist: everything else stays out
+# (binaries, the map, the client, the database, downloads, backups and logs).
+/*
+!/.gitignore
+!/README.md
+!/*.bat
+!/scripts/
+!/setup/
+!/deploy/
+!/server/
+!/website/
+!/tools/
+
+# Secrets (passwords, keys) - never committed
+/setup/*.local.sql
+/website/config.local.php
+/server/config.lua
+/server/key.pem
+.env
+
+# Build output
+/deploy/out/
+/deploy/bundle/
+
+# Server: only the datapacks (engine source and binaries are the official v3.6.1 release)
+/server/*
+!/server/data/
+!/server/data-otservbr-global/
+!/server/config.lua.dist
+*.otbm
+
+# Website: generated or third-party files
+/website/images/items/
+/website/files/
+/website/vendor/
+/website/tools/ext/
+/website/system/cache/
+/website/system/logs/
+/website/system/php_sessions/
+/website/node_modules/
+
+# Tools: only our own scripts
+/tools/*
+!/tools/storage-check.php
+!/tools/item-articles.php
+!/tools/mapaudit/
+/tools/mapaudit/*.exe

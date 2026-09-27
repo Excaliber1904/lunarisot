@@ -1,0 +1,84 @@
+# Builds the VPS upload bundle (deploy\out\tibiaot-bundle.tar.gz) from this tested local setup.
+# With -Domain it also builds the player client zip, pointed at https://<domain>/login.php.
+#
+#   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
+#   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com
+param([string]$Domain)
+
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent $PSScriptRoot
+$Out = "$PSScriptRoot\out"
+$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$Stage = "$Out\build-$Stamp\tibiaot-bundle"   # fresh folder each run; old build-* folders can be deleted
+New-Item -ItemType Directory -Force $Stage | Out-Null
+
+function Write-Lf([string]$src, [string]$dst) {
+	# Linux scripts must have LF line endings and no BOM.
+	$text = [IO.File]::ReadAllText($src) -replace "`r`n", "`n"
+	[IO.File]::WriteAllText($dst, $text.TrimStart([char]0xFEFF), (New-Object Text.UTF8Encoding $false))
+}
+
+Write-Host "Bundle: installer and scripts"
+Write-Lf "$PSScriptRoot\linux\install.sh" "$Stage\install.sh"
+New-Item -ItemType Directory -Force "$Stage\setup", "$Stage\login-server" | Out-Null
+Write-Lf "$PSScriptRoot\linux\backup.sh" "$Stage\setup\backup.sh"
+Write-Lf "$PSScriptRoot\linux\tibiaot" "$Stage\setup\tibiaot"
+# Every setup PHP script except the local-only router for PHP's built-in web server.
+foreach ($f in Get-ChildItem "$R\setup\*.php" | Where-Object Name -ne 'php-router.php') {
+	Write-Lf $f.FullName "$Stage\setup\$($f.Name)"
+}
+
+Write-Host "Bundle: Canary v3.6.1 datapack + TibiaOT server overrides"
+Copy-Item "$R\_downloads\canary-src.zip" "$Stage\canary-src.zip"
+robocopy "$PSScriptRoot\server-overrides" "$Stage\server-overrides" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+Get-ChildItem "$Stage\server-overrides" -Recurse -File -Include *.lua | ForEach-Object { Write-Lf $_.FullName $_.FullName }
+
+Write-Host "Bundle: login server (Linux build)"
+$ls = "$PSScriptRoot\bundle\login-server\login-server"
+if (-not (Test-Path $ls)) { throw "Missing $ls - cross-compile the login server first (see DEPLOY.md)." }
+Copy-Item $ls "$Stage\login-server\login-server"
+
+Write-Host "Bundle: website (MyAAC 2.x with libraries, without local settings or caches)"
+$web = "$R\website"
+robocopy $web "$Stage\website" /E /NFL /NDL /NJH /NJS /NP `
+	/XF config.local.php `
+	/XD "$web\system\cache" "$web\system\logs" "$web\system\php_sessions" "$web\files" | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+foreach ($d in 'system\cache', 'system\logs', 'system\php_sessions') { New-Item -ItemType Directory -Force "$Stage\website\$d" | Out-Null }
+if (Test-Path "$Stage\website\login.php") { throw "website\login.php must not be shipped" }
+
+Write-Host "Packing tibiaot-bundle.tar.gz"
+tar -czf "$Out\tibiaot-bundle.tar.gz" -C (Split-Path $Stage) tibiaot-bundle
+if ($LASTEXITCODE -ne 0) { throw "tar failed" }
+$hash = (Get-FileHash "$Out\tibiaot-bundle.tar.gz" -Algorithm SHA256).Hash.ToLower()
+"{0}  tibiaot-bundle.tar.gz" -f $hash | Set-Content -Encoding ascii "$Out\tibiaot-bundle.tar.gz.sha256"
+Write-Host ("  {0:N1} MB  sha256 {1}" -f ((Get-Item "$Out\tibiaot-bundle.tar.gz").Length / 1MB), $hash)
+
+if ($Domain) {
+	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
+	Write-Host "Client: building TibiaOT-client for https://$Domain"
+	$cs = "$Out\build-$Stamp\TibiaOT-client"
+	robocopy "$R\client" $cs /E /NFL /NDL /NJH /NJS /NP /XF Qt6WebEngineCore.rar .gitattributes .gitignore /XD "$R\client\log" | Out-Null
+	if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+	New-Item -ItemType Directory -Force "$cs\log" | Out-Null
+	Get-ChildItem "$cs\cache\*.json" | ForEach-Object { $_.IsReadOnly = $false }
+
+	$ini = [IO.File]::ReadAllText("$R\client\conf\config.ini.original")
+	$base = "https://$Domain"
+	$ini = $ini -replace 'http://127\.0\.0\.1/{0,2}', "$base/"
+	$ini = $ini -replace '(?m)^(loginWebService|clientWebService|accountCreationClientServices)=.*$', "`$1=$base/login.php"
+	$ini = $ini -replace '(?m)^createAccountUrl=.*$', "createAccountUrl=$base/account/create"
+	$ini = $ini -replace '(?m)^lostAccountUrl=.*$', "lostAccountUrl=$base/account/lost"
+	$ini = $ini -replace '(?m)^accessAccountUrl=.*$', "accessAccountUrl=$base/account/manage"
+	[IO.File]::WriteAllText("$cs\conf\config.ini", $ini, (New-Object Text.UTF8Encoding $false))
+	if ($ini -match '127\.0\.0\.1') { throw "config.ini still references 127.0.0.1" }
+
+	$zip = "$Out\TibiaOT-client.zip"
+	tar -a -cf $zip -C (Split-Path $cs) TibiaOT-client
+	if ($LASTEXITCODE -ne 0) { throw "zip failed" }
+	Write-Host ("  {0:N0} MB  {1}" -f ((Get-Item $zip).Length / 1MB), $zip)
+	Select-String "$cs\conf\config.ini" -Pattern '^(loginWebService|clientWebService|createAccountUrl)=' | ForEach-Object { "  " + $_.Line }
+}
+
+Write-Host "Done. Files are in $Out"

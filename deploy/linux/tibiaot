@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# TibiaOT management helper. Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|test-login
+set -euo pipefail
+
+need_root() { [[ $EUID -eq 0 ]] || { echo "Run with sudo: sudo tibiaot $1" >&2; exit 1; }; }
+
+case "${1:-status}" in
+	status)
+		for s in mariadb tibiaot-canary tibiaot-login nginx; do
+			printf '%-16s %s\n' "$s" "$(systemctl is-active "$s")"
+		done
+		online=$(printf '\x06\x00\xff\xffinfo' | timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/7171; cat >&3; cat <&3' 2>/dev/null | grep -o 'players online="[0-9]*"' | grep -o '[0-9]*' || true)
+		echo "players online   ${online:-unknown}"
+		;;
+	start)   need_root start;   systemctl start mariadb tibiaot-canary tibiaot-login ;;
+	stop)    need_root stop;    echo "Saving and stopping the game server..."; systemctl stop tibiaot-canary tibiaot-login ;;
+	restart) need_root restart; echo "Saving and restarting the game server..."; systemctl restart tibiaot-canary tibiaot-login ;;
+	logs)       journalctl -u tibiaot-canary -f -n 100 ;;
+	login-logs) journalctl -u tibiaot-login -f -n 100 ;;
+	backup)  need_root backup;  /opt/tibiaot/setup/backup.sh ;;
+	test-login)
+		need_root test-login
+		# shellcheck source=/dev/null
+		. /etc/tibiaot/credentials.env
+		php /opt/tibiaot/setup/test-game-login.php "$ADMIN_EMAIL" "$ADMIN_PASSWORD" GOD 127.0.0.1 7172
+		;;
+	*) echo "Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|test-login" >&2; exit 2 ;;
+esac

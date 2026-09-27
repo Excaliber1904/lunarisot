@@ -1,0 +1,129 @@
+<?php
+// Load / soak test bot: logs a character in and plays for a while - walks around, turns, talks,
+// answers pings and optionally runs chat commands - then logs out. Reports any disconnect or error.
+//
+// Usage: php setup/bot.php <email> <password> "<character>" <seconds> [command;command;...] [host] [port]
+// Exit code 0 = stayed connected the whole time and logged out cleanly.
+// TIBIAOT_BOT_STILL=1: stand still and stay quiet (for scripted tests that place the character).
+// TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
+// a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
+
+declare(strict_types=1);
+require __DIR__ . '/tibia-protocol.php';
+
+[$script, $email, $password, $character, $seconds] = array_pad($argv, 5, null);
+$commands = array_values(array_filter(array_map('trim', explode(';', $argv[5] ?? ''))));
+$host = $argv[6] ?? '127.0.0.1';
+$port = (int)($argv[7] ?? 7172);
+if ($email === null || $password === null || $character === null || $seconds === null) {
+	fwrite(STDERR, "Usage: php {$script} <email> <password> \"<character>\" <seconds> [commands] [host] [port]\n");
+	exit(2);
+}
+
+$tag = str_pad($character, 16);
+$client = new TibiaGameClient($host, $port, __DIR__ . '/../server/key.pem');
+$stats = ['moves' => 0, 'says' => 0, 'pings' => 0, 'messages' => 0, 'bytes' => 0];
+$start = microtime(true);
+
+$watch = array_values(array_filter(array_map('trim', explode(';', (string)getenv('TIBIAOT_BOT_WATCH')))));
+$watchCreatures = function (string $m) use ($watch, $tag, $start): void {
+	foreach ($watch as $name) {
+		$needle = pack('v', strlen($name)) . $name;
+		$offset = 0;
+		while (($pos = strpos($m, $needle, $offset)) !== false) {
+			$offset = $pos + 1;
+			// a full creature description: u16 0x61, u32 removed id, u32 creature id, u8 type, then the name
+			if ($pos >= 11 && substr($m, $pos - 11, 2) === "\x61\x00") {
+				$id = unpack('V', substr($m, $pos - 5, 4))[1];
+				printf("%s [%6.1fs] creature shown as \"%s\" (id %d)\n", $tag, microtime(true) - $start, $name, $id);
+			}
+		}
+	}
+};
+
+try {
+	if (!$client->login($email, $password, $character)) {
+		echo "{$tag} REFUSED: {$client->refusal}\n";
+		exit(1);
+	}
+	$end = $start + (float)$seconds;
+	$nextMove = $nextPing = $nextSay = microtime(true);
+	if (getenv('TIBIAOT_BOT_STILL') === '1') {
+		$nextMove = $nextSay = INF;
+	}
+	$lines = ['hi', 'hello', 'trade', 'anyone hunting?', 'selling rope', 'bye'];
+
+	// Canary drops chat that arrives while it is still finishing the login (a real client takes seconds
+	// to load), so settle first, then send each command and wait for the server to answer.
+	usleep(2000000);
+	array_map($watchCreatures, $client->drain());
+	foreach ($commands as $cmd) {
+		$client->say($cmd);
+		$stats['says']++;
+		usleep(1000000);
+		foreach ($client->drain() as $m) {
+			$watchCreatures($m);
+			// server text messages (0xB4: type byte, u16 length, text); a frame can hold several messages,
+			// e.g. creature updates first, so look for them anywhere in it
+			$offset = 0;
+			while (($pos = strpos($m, "\xB4", $offset)) !== false) {
+				$offset = $pos + 1;
+				if ($pos + 4 > strlen($m)) {
+					break;
+				}
+				$len = unpack('v', substr($m, $pos + 2, 2))[1];
+				$text = substr($m, $pos + 4, $len);
+				if ($len >= 4 && strlen($text) === $len && preg_match('/^[\x20-\x7E]+$/', $text)) {
+					printf("%s cmd %-28s -> %s\n", $tag, $cmd, $text);
+					$offset = $pos + 4 + $len;
+				}
+			}
+		}
+	}
+
+	while (microtime(true) < $end) {
+		foreach ($client->drain() as $m) {
+			$watchCreatures($m);
+			$stats['messages']++;
+			$stats['bytes'] += strlen($m);
+			if ($m === "\x1D") { // server ping -> answer
+				$client->pingBack();
+			}
+		}
+		$now = microtime(true);
+		if ($now >= $nextMove) {
+			// Wander: mostly walk, sometimes turn. Walking into walls is fine; the server just refuses.
+			random_int(0, 4) === 0 ? $client->turn(random_int(0, 3)) : $client->walk(random_int(0, 3));
+			$stats['moves']++;
+			$nextMove = $now + random_int(300, 900) / 1000;
+		}
+		if ($now >= $nextPing) {
+			$client->pingBack();
+			$client->ping();
+			$stats['pings']++;
+			$nextPing = $now + 5;
+		}
+		if ($now >= $nextSay) {
+			$client->say($lines[array_rand($lines)]);
+			$stats['says']++;
+			$nextSay = $now + random_int(20, 40);
+		}
+		usleep(50000);
+	}
+
+	$client->logout();
+	usleep(500000);
+	$client->drain();
+	printf("%s OK   %4ds online, %d moves, %d says, %d pings, %d server messages (%s KB)\n",
+		$tag, (int)(microtime(true) - $start), $stats['moves'], $stats['says'], $stats['pings'], $stats['messages'], number_format($stats['bytes'] / 1024));
+	exit(0);
+} catch (RuntimeException $e) {
+	if (str_contains($e->getMessage(), 'connection closed') && microtime(true) >= $start + (float)$seconds) {
+		printf("%s OK   logged out after %ds\n", $tag, (int)(microtime(true) - $start));
+		exit(0);
+	}
+	printf("%s FAIL after %ds: %s\n", $tag, (int)(microtime(true) - $start), $e->getMessage());
+	exit(1);
+} finally {
+	$client->close();
+}
