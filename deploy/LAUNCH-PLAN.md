@@ -6,8 +6,8 @@ by updating it** (status, commit, test, next step).
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
 **Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. First step:
-🛑 D9, show the owner the uncommitted store/hireling diff (commit / finish / drop), then VIP per D10 (bought on the
-website, everyone premium). Keep fixing what the playtest finds along the way (owner: always improve the player
+D9 done (committed). Now: store audit + buy-every-offer test, then VIP per D10 (bought on the website, everyone
+premium). Keep fixing what the playtest finds along the way (owner: always improve the player
 experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
@@ -26,7 +26,7 @@ them (build the blob from the working file minus those rows, LF endings, `git up
 | D6 | Client and bot policy | **Official 15.11 client + branded OTClient ("LTC") for PC and Android with limited built-in helpers** (auto-heal, auto-haste, equip ring). Third-party bots and cavebot/targeting banned. OTC feasibility checked first (Phase 4). | 2026-09-28 |
 | D7 | Identity pillars | **All four confirmed as written**: 1) real Tibia done right, 2) English-first and international, 3) fair monetisation (loyalty earned, capped below +10, no unearnable gear power), 4) trust and permanence ("never wipe after launch", beta excepted). | 2026-09-28 |
 | D8 | Launch date and budget | **Saturday 12 December 2026**, lean budget: ~€100-150/month DDoS-protected hosting + ~€600 one-off launch ads (5-day otservlist countdown ≈ €450, first-month highlight + featured ≈ €115). Prices re-checked in Phases 6/7. Timeline: T-6 weeks = 31 Oct, T-4 = 14 Nov, T-2 = 28 Nov. | 2026-09-28 |
-| D9 | Uncommitted store/hireling diff (asked before Phase 2) | 🛑 pending | |
+| D9 | Uncommitted store/hireling diff (asked before Phase 2) | **Commit all six fixes** (hireling window, failed-delivery charge, XP boost shared price, Ultimate Health Keg, Exercise Wraps id, tournament ticket). Checked in-game by the Phase 2 buy-every-offer test. | 2026-09-28 |
 | D10 | Premium and VIP (owner, Phase 1 playtest) | **Every character is premium** (the client showed free accounts: login server fixed, f68d91a). **VIP is bought on the website**, like RubinOT: website coin/VIP purchase (Phase 2 coins pipeline), VIP as account days (`isVip`), benefits per Phase 2. Inspiration RubinOT + Aurera, own identity. | 2026-09-28 |
 
 ## Blocked (needs engine / client / map)
@@ -107,7 +107,7 @@ Findings of the Phase 1 session (for later phases):
 
 | Task | Status | Commit | Test | Notes |
 |---|---|---|---|---|
-| 🛑 Settle the uncommitted store/hireling diff (D9) | todo | | | |
+| 🛑 Settle the uncommitted store/hireling diff (D9) | done | 5cb5793..30b9e39 | code review (in-game by the buy-every-offer test) | Six commits, one per fix, each with its PATCHES.md row. PATCHES.md working copy normalised to LF (it was CRLF, so the whole file showed as changed) |
 | Store audit (keep / price / remove per offer) + buy-every-offer test | todo | | | |
 | VIP config + Lua perks; 🛑 owner approves perks and price | todo | | | |
 | Coins pipeline plugin (webhook → signature → idempotent credit → log → receipt) | todo | | | Sandbox only |
