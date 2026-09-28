@@ -1,15 +1,2 @@
-local tentuglysHeadDeath = CreatureEvent("TentuglysHeadDeath")
-
-function tentuglysHeadDeath.onDeath(creature, corpse, killer, mostDamage, unjustified, mostDamage_unjustified)
-	local damageMap = creature:getMonster():getDamageMap()
-
-	for key, value in pairs(damageMap) do
-		local player = Player(key)
-		if player and player:getStorageValue(Storage.Quest.U12_60.APiratesTail.TentuglyKilled) < 1 then
-			player:setStorageValue(Storage.Quest.U12_60.APiratesTail.TentuglyKilled, 1) -- Access to wreckoning
-			player:addMount(175)
-		end
-	end
-end
-
-tentuglysHeadDeath:register()
+-- TibiaOT: emptied. CreatureEvent "TentuglysHeadDeath" is defined in creaturescripts_tentugly_death.lua as well; the first
+-- one loaded wins, and on Windows this copy (without the "Release the Kraken" achievement) was the one.

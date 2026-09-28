@@ -1,0 +1,2 @@
+-- TibiaOT: emptied. CreatureEvent "TentuglysHeadDeath" is defined in creaturescripts_tentugly_death.lua as well; the first
+-- one loaded wins, and on Windows this copy (without the "Release the Kraken" achievement) was the one.
