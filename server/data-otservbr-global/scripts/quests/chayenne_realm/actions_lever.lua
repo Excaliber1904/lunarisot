@@ -13,9 +13,9 @@ function chayenneLever.onUse(player, item, fromPosition, itemEx, toPosition)
 		end
 
 		local tile = Tile({ x = 33075, y = 32591, z = 3 })
-		local item = tile:getItemById(2129)
-		if item then
-			item:remove(1)
+		local wall = tile:getItemById(2129) -- (was named item, which hid the lever: the wall was transformed instead)
+		if wall then
+			wall:remove(1)
 		end
 		Game.setStorageValue(Storage.ChayenneKeyTime, os.time() + 5 * 60)
 		addEvent(Game.createItem, 60 * 1000, 2129, { x = 33075, y = 32591, z = 3 })
@@ -23,6 +23,7 @@ function chayenneLever.onUse(player, item, fromPosition, itemEx, toPosition)
 	elseif item.itemid == 2773 then
 		item:transform(2772)
 	end
+	return true
 end
 
 chayenneLever:aid(55021)
