@@ -63,8 +63,21 @@ local function getSearchString(fromPos, toPos)
 	return ((type(text[distance]) == "table") and text[distance][level] or text[distance]) .. ((distance ~= 0) and dirs[direction] or "")
 end
 
-local spikeTasksGhost = Action()
-function spikeTasksGhost.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+-- a random target the player can stand on (about a quarter of the area is solid rock, and a target there could never
+-- be reached: the task was stuck until the restart)
+local function randomTarget(z)
+	local position
+	for _ = 1, 100 do
+		position = Position(math.random(32171, 32352), math.random(32512, 32671), z)
+		local tile = Tile(position)
+		if tile and tile:isWalkable(false, false, false, false, true) then
+			return position
+		end
+	end
+	return position
+end
+
+local spikeTasksGhost = Action()function spikeTasksGhost.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local stat = player:getStorageValue(Storage.Quest.U10_20.SpikeTaskQuest.Spike_Upper_Track_Main)
 
 	if table.contains({ -1, 3 }, stat) then
@@ -74,7 +87,7 @@ function spikeTasksGhost.onUse(player, item, fromPosition, target, toPosition, i
 	local current = GHOST_DETECTOR_MAP[player:getGuid()]
 	if not current then
 		local levelZ = 8 + stat
-		local random = Position(math.random(32171, 32352), math.random(32512, 32671), levelZ)
+		local random = randomTarget(levelZ)
 		GHOST_DETECTOR_MAP[player:getGuid()] = random
 		current = random
 	end
@@ -92,7 +105,7 @@ function spikeTasksGhost.onUse(player, item, fromPosition, target, toPosition, i
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You found a malignant presence, the glowing detector signals that it does not need any further data.")
 		else
 			local levelZ = 8 + (stat + 1) % 3
-			local random = Position(math.random(32171, 32352), math.random(32512, 32671), levelZ)
+			local random = randomTarget(levelZ)
 			GHOST_DETECTOR_MAP[player:getGuid()] = random
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You found a malignant presence, the glowing detector signals another presence nearby.")
 		end

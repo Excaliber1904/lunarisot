@@ -141,6 +141,7 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 | Q1-026 | `data-otservbr-global/scripts/quests/bigfoot_burden/actions_mouthpiece.lua` | The mouthpiece chest (uid 9307) compared its cooldown storage with `~= os.time()`, which is always true, so every click gave another mouthpiece. It now checks that the cooldown has passed. Test `q1026_mouthpiece`. |
 | Q1-027 | `data-otservbr-global/scripts/quests/dangerous_depth/actions_wooden_trash.lua` | The removal of an escorted "Captured Dwarf" after 5 minutes got an undefined variable instead of the dwarf's id, so abandoned prisoners stayed until the restart and piled up. It now gets the dwarf's id. Test `q1027_captured_dwarf`. |
 | Q2-011 | `data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_magicalPaint.lua` | The painted portal of The Seven Keys called `item.getPosition()` (dot instead of colon), which returns nil, so the 32104 half sent players to the spot in front of the painting instead of through the portal. Now both halves lead to 32114,32014,13. Test `q2011_painting_portal`. |
+| Q2-016 | `data-otservbr-global/scripts/quests/spike_tasks/actions_ghost_detector.lua` | The ghost detector picked random target coordinates without checking them. About a quarter of each floor's box is solid rock, so about half of the Track Ghosts runs got an unreachable target and were stuck until the restart. The targets are now tiles a player can stand on. Test `q2016_ghost_detector`. |
 
 `config.lua` settings changed from `config.lua.dist` (by `install.sh` on the VPS):
 
