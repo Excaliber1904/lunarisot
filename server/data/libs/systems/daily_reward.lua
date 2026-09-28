@@ -82,8 +82,25 @@ function string.diff(self)
 	return ret
 end
 
+-- TibiaOT: the time of the last daily server save (globalServerSaveTime) by the clock, today's or yesterday's
+function GetScheduledLastServerSave(now)
+	now = now or os.time()
+	local hour, minute, second = configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME):match("^(%d+):(%d+):?(%d*)$")
+	local date = os.date("*t", now)
+	date.hour, date.min, date.sec = tonumber(hour) or 6, tonumber(minute) or 0, tonumber(second) or 0
+	local saveTime = os.time(date)
+	if saveTime > now then
+		date.day = date.day - 1 -- os.time normalises day 0 to the last day of the month before
+		saveTime = os.time(date)
+	end
+	return saveTime
+end
+
+-- TibiaOT: the stored value is only written when the server save runs, i.e. when the server is online at that time.
+-- After a day it was offline (or restarted by hand), the reward day never rolled over: yesterday's claim still matched
+-- and the client showed the daily reward as collected all day. Use the scheduled time when it is later.
 function GetDailyRewardLastServerSave()
-	return RetrieveGlobalStorage(DailyReward.storages.lastServerSave)
+	return math.max(RetrieveGlobalStorage(DailyReward.storages.lastServerSave), GetScheduledLastServerSave())
 end
 
 function UpdateDailyRewardGlobalStorage(key, value)

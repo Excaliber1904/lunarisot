@@ -446,6 +446,13 @@ function Player.selectDailyReward(self, msg)
 
 		if totalCounter > rewardCount then
 			logger.info("Player with name {} is trying to get totalCounter: {} more than rewardCount: {}!", self:getName(), totalCounter, rewardCount)
+			-- TibiaOT: this was only logged, so a modified client could pick more items than the reward allows
+			self:sendError("You can pick at most " .. rewardCount .. " items.")
+			return false
+		end
+		if totalCounter < 1 then -- TibiaOT: nothing valid picked; do not use up the day's reward
+			self:sendError("Please pick your reward items.")
+			return false
 		end
 		if totalCounter ~= orderedCounter then
 			logger.error("Player with name {} is trying to get wrong daily reward", self:getName())
@@ -476,10 +483,13 @@ function Player.selectDailyReward(self, msg)
 					inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
 				end
 			end
-			description = description .. "" .. rewardCount .. "x " .. ItemType(v.itemId):getName() .. (k ~= columnsPicked and ", " or ".")
+			-- TibiaOT: the count of this item (was the reward's total for every item), and the separator by the items
+			-- actually added (an item that was not allowed ended the list early and left a trailing comma)
+			description = description .. (k > 1 and ", " or "") .. v.count .. "x " .. ItemType(v.itemId):getName()
 		end
 		batchUpdate:delete()
-		dailyRewardMessage = "Picked items: " .. description
+		dailyRewardMessage = "Picked items: " .. description .. "."
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your daily reward is in your Store inbox: " .. description .. ".")
 	elseif dailyTable.type == DAILY_REWARD_TYPE_XP_BOOST then
 		local rewardCountReviewed = rewardCount
 		local xpBoostLeftMinutes = self:kv():get("daily-reward-xp-boost") or 0
