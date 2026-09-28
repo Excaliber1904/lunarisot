@@ -25,6 +25,7 @@ them (build the blob from the working file minus those rows, LF endings, `git up
 | D7 | Identity pillars | **All four confirmed as written**: 1) real Tibia done right, 2) English-first and international, 3) fair monetisation (loyalty earned, capped below +10, no unearnable gear power), 4) trust and permanence ("never wipe after launch", beta excepted). | 2026-09-28 |
 | D8 | Launch date and budget | **Saturday 12 December 2026**, lean budget: ~€100-150/month DDoS-protected hosting + ~€600 one-off launch ads (5-day otservlist countdown ≈ €450, first-month highlight + featured ≈ €115). Prices re-checked in Phases 6/7. Timeline: T-6 weeks = 31 Oct, T-4 = 14 Nov, T-2 = 28 Nov. | 2026-09-28 |
 | D9 | Uncommitted store/hireling diff (asked before Phase 2) | 🛑 pending | |
+| D10 | Premium and VIP (owner, Phase 1 playtest) | **Every character is premium** (the client showed free accounts: login server fixed, f68d91a). **VIP is bought on the website**, like RubinOT: website coin/VIP purchase (Phase 2 coins pipeline), VIP as account days (`isVip`), benefits per Phase 2. Inspiration RubinOT + Aurera, own identity. | 2026-09-28 |
 
 ## Blocked (needs engine / client / map)
 
