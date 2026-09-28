@@ -224,10 +224,9 @@ local quest = {
 			storageId = Storage.Quest.U9_60.BigfootsBurden.Warzone1Access,
 			missionId = 1052,
 			startValue = 1,
-			endValue = 2,
+			endValue = 1, -- (gnomission sets 1 once the item is delivered; nothing sets 2)
 			states = {
-				[1] = "Deliver the Deathstrike's snippet to gnomission to enter the first warzone for free.",
-				[2] = "You may enter the first warzone without using a mission crystal.",
+				[1] = "You may enter the first warzone without using a mission crystal.",
 			},
 		},
 		[21] = {
@@ -235,10 +234,9 @@ local quest = {
 			storageId = Storage.Quest.U9_60.BigfootsBurden.Warzone2Access,
 			missionId = 1053,
 			startValue = 1,
-			endValue = 2,
+			endValue = 1, -- (gnomission sets 1 once the item is delivered; nothing sets 2)
 			states = {
-				[1] = "Deliver the Gnomevil's hat to gnomission to enter the second warzone for free.",
-				[2] = "You may enter the second warzone without using a mission crystal.",
+				[1] = "You may enter the second warzone without using a mission crystal.",
 			},
 		},
 		[22] = {
@@ -246,10 +244,9 @@ local quest = {
 			storageId = Storage.Quest.U9_60.BigfootsBurden.Warzone3Access,
 			missionId = 1054,
 			startValue = 1,
-			endValue = 2,
+			endValue = 1, -- (gnomission sets 1 once the item is delivered; nothing sets 2)
 			states = {
-				[1] = "Deliver the Abyssador's lash to gnomission to enter the third warzone for free.",
-				[2] = "You may enter the third warzone without using a mission crystal.",
+				[1] = "You may enter the third warzone without using a mission crystal.",
 			},
 		},
 	},
