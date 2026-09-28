@@ -66,12 +66,12 @@ local function newTest(player, name)
 	end
 
 	-- Loads a datapack script (path relative to the server folder) without registering anything: Action(),
-	-- MoveEvent(), CreatureEvent(), GlobalEvent(), TalkAction() and EventCallback() return plain tables, so the
+	-- MoveEvent(), CreatureEvent(), GlobalEvent(), TalkAction(), EventCallback() and ZoneEvent() return plain tables, so the
 	-- test can call the script's own handlers (e.g. captured[1].onUse(player, item, ...)) with real game objects.
 	-- Returns the list of those tables in creation order; each has .kind and .calls (e.g. { "aid", 53821 }).
 	function t.capture(path)
 		local captured, saved = {}, {}
-		for _, kind in ipairs({ "Action", "MoveEvent", "CreatureEvent", "GlobalEvent", "TalkAction", "EventCallback" }) do
+		for _, kind in ipairs({ "Action", "MoveEvent", "CreatureEvent", "GlobalEvent", "TalkAction", "EventCallback", "ZoneEvent" }) do
 			saved[kind] = _G[kind]
 			_G[kind] = function(...)
 				local object = { kind = kind, args = { ... }, calls = {} }
