@@ -65,6 +65,38 @@ local function newTest(player, name)
 		t.after(gap * #lines + 1000, fn)
 	end
 
+	-- Loads a datapack script (path relative to the server folder) without registering anything: Action(),
+	-- MoveEvent(), CreatureEvent(), GlobalEvent(), TalkAction() and EventCallback() return plain tables, so the
+	-- test can call the script's own handlers (e.g. captured[1].onUse(player, item, ...)) with real game objects.
+	-- Returns the list of those tables in creation order; each has .kind and .calls (e.g. { "aid", 53821 }).
+	function t.capture(path)
+		local captured, saved = {}, {}
+		for _, kind in ipairs({ "Action", "MoveEvent", "CreatureEvent", "GlobalEvent", "TalkAction", "EventCallback" }) do
+			saved[kind] = _G[kind]
+			_G[kind] = function(...)
+				local object = { kind = kind, args = { ... }, calls = {} }
+				setmetatable(object, {
+					__index = function(self, method)
+						return function(_, ...)
+							table.insert(self.calls, { method, ... })
+							return true
+						end
+					end,
+				})
+				table.insert(captured, object)
+				return object
+			end
+		end
+		local ok, err = pcall(dofile, path)
+		for kind, original in pairs(saved) do
+			_G[kind] = original
+		end
+		if not ok then
+			error(err, 2)
+		end
+		return captured
+	end
+
 	function t.done()
 		if t.finished then
 			return
