@@ -76,6 +76,7 @@ if (!$logged) {
 		['Every character on this account can use them. Lunari bought here cannot be sent to other accounts.'],
 		['You get a receipt on this site (and by e-mail when e-mail is set up). Keep the order number (it starts with LN-) if you need support.'],
 		['A payment that is charged back through the bank takes the Lunari back. If they were already spent, the account is locked until it is sorted out with support.'],
+		['By buying you accept the <a href="' . getLink('terms') . '">Terms of Service</a> and the <a href="' . getLink('refunds') . '">refund policy</a> (unspent Lunari: 14 days). <a href="' . getLink('where-your-money-goes') . '">Where your money goes</a>'],
 	]));
 
 	// the buyer's own payments

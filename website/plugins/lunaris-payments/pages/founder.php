@@ -44,6 +44,7 @@ $title = 'Founder Packs';
 			: '<b>Founder packs are no longer sold.</b> They were sold only until the launch on ' . date('F j, Y', $launch) . '.'],
 		['<b>Founder items never come back:</b> the outfits and mounts in these packs are never sold or given again.'],
 		['From the launch on, every character on your account gets the outfits, mounts and the Founder mark at its first login. The Lunari (and VIP days) arrive once, at the account\'s first login.'],
+		['Founder packs can be refunded until the launch (<a href="' . getLink('refunds') . '">refund policy</a>). By buying you accept the <a href="' . getLink('terms') . '">Terms of Service</a>.'],
 	]));
 
 	$providers = $onSale && $account !== null ? Payments::enabledProviders() : [];

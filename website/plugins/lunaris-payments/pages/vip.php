@@ -86,5 +86,5 @@ $title = 'VIP';
 		: 'Your account has no VIP right now.';
 	echo Ui::box('Buy VIP', '<p>' . $vipText . ' You have <b>' . number_format($balance) . ' Lunari</b>.</p>'
 		. Ui::table($rows, ['VIP', 'Price', ''])
-		. '<p>You can also buy VIP in the store in the game (VIP Shop), for the same price.</p>');
+		. '<p>You can also buy VIP in the store in the game (VIP Shop), for the same price. VIP time that has started can\'t be refunded (<a href="' . getLink('refunds') . '">refund policy</a>).</p>');
 })($logged ? $account_logged : null);

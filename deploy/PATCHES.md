@@ -271,6 +271,7 @@ and the Linux binary for the VPS bundle.
 - Imports item names and weapon requirements from the server's items.xml, NPC names from its NPC scripts, and player spells/runes from its Lua scripts (`setup/import-spells.php`), the same as Admin > Server Data > Reload.
 - Replaces the placeholder Downloads page (it linked a random Google Drive client and an OTLand IP changer) and the placeholder Commands page with the real player commands.
 - Shop menu: "Buy Points", "Shop Offer" and "Shop History" become **Buy Lunari** (`coins`), **VIP** (`vip`) and **Founder Packs** (`founder`) of the payments plugin, and `gifts_system` is on so the templates show the Shop menu.
+- Trust pages from `setup/trust-pages.php` (owner decisions D6, D17, D18; plain language, not legal advice, owner-reviewed): **Server Rules** (replaces MyAAC's default rules, which listed offensive example names), **Terms of Service**, **Refunds** (unspent Lunari 14 days, Founder packs until the launch, chargebacks), **Privacy**, **Where Your Money Goes**, with menu links under Account and Shop. Added only when missing, so edits made in Admin > Pages are kept.
 - `config.local.php` gets `lunaris_payments_config`, the path of the payment keys file (`/opt/tibiaot/payments.local.php` on the VPS, made once by `install.sh`), and the payments plugin's tables are created.
 
 ## Maintenance tools (`tools/`)

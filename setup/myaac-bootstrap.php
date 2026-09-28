@@ -446,6 +446,30 @@ $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.z
 // Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v2%'))")->execute([$commandsBody]);
 
+// Trust pages (setup/trust-pages.php, owner-reviewed): added when missing, and MyAAC's default rules page (with its
+// offensive example names) is replaced. Pages the owner edited in Admin > Pages are left alone.
+$trustPages = require __DIR__ . '/trust-pages.php';
+$pageExists = $pdo->prepare('SELECT COUNT(*) FROM myaac_pages WHERE `name` = ?');
+$insertPage = $pdo->prepare('INSERT INTO myaac_pages (`name`, `title`, `body`, `date`, `player_id`, `php`, `enable_tinymce`, `access`, `hide`) VALUES (?, ?, ?, UNIX_TIMESTAMP(), 0, 0, 1, 0, 0)');
+foreach ($trustPages as $pageName => [$pageTitle, $pageBody]) {
+	$pageExists->execute([$pageName]);
+	if ((int)$pageExists->fetchColumn() === 0) {
+		$insertPage->execute([$pageName, $pageTitle, $pageBody]);
+	}
+}
+$pdo->prepare("UPDATE myaac_pages SET title = ?, body = ? WHERE name = 'rules' AND body LIKE '%Copkiller%'")->execute($trustPages['rules']);
+// ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes)
+$menuExists = $pdo->prepare('SELECT COUNT(*) FROM myaac_menu WHERE `template` = ? AND `link` = ?');
+$insertMenu = $pdo->prepare("INSERT INTO myaac_menu (`template`, `name`, `link`, `access`, `blank`, `color`, `category`, `ordering`, `enabled`) VALUES (?, ?, ?, 0, 0, '', ?, ?, 1)");
+foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+	foreach ([['Terms of Service', 'terms', 2, 5], ['Refunds', 'refunds', 2, 6], ['Privacy', 'privacy', 2, 7], ['Where Your Money Goes', 'where-your-money-goes', 6, 3]] as [$menuName, $menuLink, $menuCategory, $menuOrder]) {
+		$menuExists->execute([$menuTemplate, $menuLink]);
+		if ((int)$menuExists->fetchColumn() === 0) {
+			$insertMenu->execute([$menuTemplate, $menuName, $menuLink, $menuCategory, $menuOrder]);
+		}
+	}
+}
+
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";
 
