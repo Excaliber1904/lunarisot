@@ -16,7 +16,7 @@ monster.outfit = {
 monster.health = 130000
 monster.maxHealth = 130000
 monster.race = "blood"
-monster.corpse = 25151
+monster.corpse = 6068 -- as Izcandar the Banished (25151 is a wall piece that blocked the arena until the restart)
 monster.speed = 200
 monster.manaCost = 0
 
