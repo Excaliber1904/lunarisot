@@ -258,6 +258,15 @@ local function parseBuyStoreOffer(playerId, msg)
 		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
 	end
 
+	-- TibiaOT: offers the player cannot buy (canBuyOffer) were only greyed out in the client; the purchase never checked
+	-- it, so a modified client could buy a 6th XP boost (at the first price), a second Charm Expansion or Gold Pouch, or
+	-- more than 10 hirelings. Refuse them here too.
+	local canBuy = player:canBuyOffer(offer)
+	if canBuy.disabled == 1 then
+		local reason = canBuy.disabledReason ~= "" and canBuy.disabledReason or "This offer is unavailable."
+		return queueSendStoreAlertToUser(reason, 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+	end
+
 	-- At this point the purchase is assumed to be formatted correctly
 	local purchaseExpCount = playerKV:get(GameStore.Kv.expBoostCount) or 0
 	local offerPrice = offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST and GameStore.ExpBoostValues[purchaseExpCount] or offer.price
