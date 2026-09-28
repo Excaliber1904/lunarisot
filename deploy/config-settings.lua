@@ -28,7 +28,7 @@ lowLevelBonusExp = 50
 -- Premium and loyalty
 freePremium = true
 loyaltyEnabled = true
-loyaltyPointsPerCreationDay = 1
+loyaltyPointsPerCreationDay = 7
 loyaltyPointsPerPremiumDaySpent = 0
 loyaltyPointsPerPremiumDayPurchased = 0
 loyaltyBonusPercentageMultiplier = 1.0
