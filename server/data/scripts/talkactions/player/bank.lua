@@ -7,6 +7,13 @@ if not config.enabled then
 	return
 end
 
+-- TibiaOT: a whole number of gold coins above 0. The checks below read "not amount or amount <= 0 and
+-- isValidMoney(amount)", so "!withdraw -100" passed and answered "You have withdrawn -100 gold coins" (the engine moved
+-- nothing), and "!withdraw 10.5" was accepted too.
+local function validAmount(amount)
+	return isValidMoney(amount) and amount % 1 == 0
+end
+
 local balance = TalkAction("!balance")
 
 function balance.onSay(player, words, param)
@@ -24,9 +31,13 @@ function deposit.onSay(player, words, param)
 	local amount
 	if param == "all" then
 		amount = player:getMoney()
+		if amount <= 0 then
+			player:sendTextMessage(config.messageStyle, "You don't have any gold to deposit.")
+			return true
+		end
 	else
 		amount = tonumber(param)
-		if not amount or amount <= 0 and isValidMoney(amount) then
+		if not validAmount(amount) then
 			player:sendTextMessage(config.messageStyle, "Invalid amount.")
 			return true
 		end
@@ -49,7 +60,7 @@ local withdraw = TalkAction("!withdraw")
 
 function withdraw.onSay(player, words, param)
 	local amount = tonumber(param)
-	if not amount or amount <= 0 and isValidMoney(amount) then
+	if not validAmount(amount) then
 		player:sendTextMessage(config.messageStyle, "Invalid amount.")
 		return true
 	end
@@ -72,7 +83,7 @@ local transfer = TalkAction("!transfer")
 function transfer.onSay(player, words, param)
 	local split = param:split(",")
 	local amount = tonumber(split[2])
-	if not amount or amount <= 0 and isValidMoney(amount) then
+	if not validAmount(amount) then
 		player:sendTextMessage(config.messageStyle, "Invalid amount.")
 		return true
 	end
