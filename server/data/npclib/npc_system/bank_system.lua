@@ -369,7 +369,7 @@ function Npc:parseBank(message, npc, creature, npcHandler)
 			npcHandler:setTopic(playerId, 0)
 		else
 			count[playerId] = getMoneyCount(message)
-			npcHandler:say(string.format("So you would like me to change %d of your platinum coins into %d gold coins for you?", count[playerId] * 100, count[playerId]), npc, creature)
+			npcHandler:say(string.format("So you would like me to change %d of your platinum coins into %d gold coins for you?", count[playerId], count[playerId] * 100), npc, creature)
 			npcHandler:setTopic(playerId, 18)
 		end
 	elseif npcHandler:getTopic(playerId) == 18 then
@@ -414,7 +414,7 @@ function Npc:parseBank(message, npc, creature, npcHandler)
 			npcHandler:setTopic(playerId, 0)
 		else
 			count[playerId] = getMoneyCount(message)
-			npcHandler:say(string.format("So you would like me to change %d of your crystal coins into %d platinum coins for you?", count[playerId] * 100, count[playerId]), npc, creature)
+			npcHandler:say(string.format("So you would like me to change %d of your crystal coins into %d platinum coins for you?", count[playerId], count[playerId] * 100), npc, creature)
 			npcHandler:setTopic(playerId, 22)
 		end
 	elseif npcHandler:getTopic(playerId) == 22 then
@@ -452,7 +452,7 @@ function Npc:parseGuildBank(message, npc, creature, playerId, npcHandler)
 		end
 		if string.match(message, "%d+") then
 			count[playerId] = getMoneyCount(message)
-			if Bank.hasBalance(player, count[playerId]) then
+			if not Bank.hasBalance(player, count[playerId]) then
 				npcHandler:say("You do not have enough gold.", npc, creature)
 				npcHandler:setTopic(playerId, 0)
 				return false
@@ -528,7 +528,7 @@ function Npc:parseGuildBank(message, npc, creature, playerId, npcHandler)
 		if string.match(message, "%d+") then
 			count[playerId] = getMoneyCount(message)
 			if isValidMoney(count[playerId]) then
-				npcHandler:say("Are you sure you wish to withdraw %d gold from your guild account?", npc, creature)
+				npcHandler:say(string.format("Are you sure you wish to withdraw %d gold from your guild account?", count[playerId]), npc, creature)
 				npcHandler:setTopic(playerId, 125)
 			else
 				npcHandler:say("There is not enough gold on your guild account.", npc, creature)
