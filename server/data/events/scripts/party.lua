@@ -65,15 +65,13 @@ function Party:onDisband()
 	return true
 end
 
+-- TibiaOT: shared experience bonus by different vocations, from tibia.com (Support, "shared experience"):
+-- 1: +20%, 2: +30%, 3: +60%, 4 or 5: +100%. Canary's formula subtracted 0.1 for every party of 4 or more members, so
+-- e.g. four knights got +10% and a two-vocation party of four +20%; the engine counts at most 4 vocations.
+local SHARED_EXPERIENCE_MULTIPLIER = { 1.2, 1.3, 1.6, 2.0 }
+
 function Party:onShareExperience(exp)
-	local uniqueVocationsCount = self:getUniqueVocationsCount()
+	local uniqueVocationsCount = math.max(1, math.min(self:getUniqueVocationsCount(), #SHARED_EXPERIENCE_MULTIPLIER))
 	local partySize = self:getMemberCount() + 1
-
-	-- Formula to calculate the % based on the vocations amount
-	local sharedExperienceMultiplier = ((0.1 * (uniqueVocationsCount ^ 2)) - (0.2 * uniqueVocationsCount) + 1.3)
-	-- Since the formula its non linear, we need to subtract 0.1 if all vocations are present,
-	-- because on all vocations the multiplier is 2.1 and it should be 2.0
-	sharedExperienceMultiplier = partySize < 4 and sharedExperienceMultiplier or sharedExperienceMultiplier - 0.1
-
-	return math.ceil((exp * sharedExperienceMultiplier) / partySize)
+	return math.ceil((exp * SHARED_EXPERIENCE_MULTIPLIER[uniqueVocationsCount]) / partySize)
 end
