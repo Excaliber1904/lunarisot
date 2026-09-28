@@ -29,11 +29,13 @@ local setting = {
 	},
 }
 
+local kickEvent
+
 local leverDeathPriestShargon = Action()
 
 function leverDeathPriestShargon.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if item.itemid == 2772 then
-		if roomIsOccupied(setting.centerRoom, false, setting.range, setting.range) then
+		if roomIsOccupied(setting.centerRoom, true, setting.range, setting.range) then -- players only: a wiped team's monsters do not block the room
 			player:say("Someone is fighting against the boss! You need to wait awhile.", TALKTYPE_MONSTER_SAY)
 			return true
 		end
@@ -53,6 +55,13 @@ function leverDeathPriestShargon.onUse(player, item, fromPosition, target, toPos
 			player:sendCancelMessage("You need exactly 5 players to fight with Death Priest Shargon.")
 			return true
 		end
+
+		-- remove what a wiped team left behind, and send this team out after 20 minutes (the room has no other exit)
+		clearRoom(Position(setting.centerRoom), setting.range, setting.range)
+		if kickEvent then
+			stopEvent(kickEvent)
+		end
+		kickEvent = addEvent(clearBossRoom, 20 * 60 * 1000, nil, Position(setting.centerRoom), false, setting.range, setting.range, Position(33489, 32088, 9)) -- the exit teleport's destination after the kill
 
 		for i = 1, #setting.minionPositions do
 			Game.createMonster("greater death minion", setting.minionPositions[i])

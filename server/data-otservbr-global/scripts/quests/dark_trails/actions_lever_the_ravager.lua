@@ -21,11 +21,13 @@ local setting = {
 	},
 }
 
+local kickEvent
+
 local leverTheRavager = Action()
 
 function leverTheRavager.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if item.itemid == 2772 then
-		if roomIsOccupied(setting.centerRoom, false, setting.range, setting.range) then
+		if roomIsOccupied(setting.centerRoom, true, setting.range, setting.range) then -- players only: a wiped team's monsters do not block the room
 			player:say("Someone is fighting against the boss! You need to wait awhile.", TALKTYPE_MONSTER_SAY)
 			return true
 		end
@@ -39,6 +41,13 @@ function leverTheRavager.onUse(player, item, fromPosition, target, toPosition, i
 			end
 			storePlayers[#storePlayers + 1] = creature
 		end
+
+		-- remove what a wiped team left behind, and send this team out after 20 minutes (the room has no other exit)
+		clearRoom(Position(setting.centerRoom), setting.range, setting.range)
+		if kickEvent then
+			stopEvent(kickEvent)
+		end
+		kickEvent = addEvent(clearBossRoom, 20 * 60 * 1000, nil, Position(setting.centerRoom), false, setting.range, setting.range, Position(33459, 32083, 8)) -- the exit teleport's destination after the kill
 
 		for i = 1, #setting.canopicJarPositions do
 			Game.createMonster("greater canopic jar", setting.canopicJarPositions[i])
