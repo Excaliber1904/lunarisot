@@ -34,6 +34,14 @@ That gives you e.g. `play.yourdomain.com`. DNS can take a few minutes to an hour
 
 ## 3. Build the upload bundle and the player client (on this PC)
 
+The bundle ships the Linux login server from `deploy\bundle\login-server\login-server`. After any change to
+`deploy\login-server-overrides\` (our changes to opentibiabr/login-server), rebuild it first (stop the local login
+server before, it rebuilds `login-server\login-server.exe` too):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\build-login-server.ps1
+```
+
 ```powershell
 cd C:\Users\svega\TibiaOT
 powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yourdomain.com

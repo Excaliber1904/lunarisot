@@ -214,6 +214,16 @@ Canary's stock `config.lua.dist`. Check with `deploy\apply-config.ps1 -Check` (l
 | `data/libs/systems/blessing.lua` (`Blessings.doAdventurerBlessing`) | The Adventurer's Blessing (free blessings at login) is given by the engine below `adventurersBlessingLevel` and by this Lua function up to and including it, so the configured level itself also got it. It now stops at the same level as the engine; the login message says until which level. Test `deploy\tests\p1_blessings.ps1`. |
 | `setup/bot.php`, `setup/tibia-protocol.php` | Test bots can turn secure mode off (`TIBIAOT_BOT_SECURE=0`, fight-modes packet 0xA0) for PvP tests; the datapack's `Creature:onTargetCombat` refuses every player attack while the attacker has secure mode on. Note: the server keeps the packet's third byte as `Player::secureMode` (1 = secure on), although `parseFightModes`' comment says the opposite. |
 
+## Login server (opentibiabr/login-server) - patched files
+
+The source (`login-server-src\`) is not in git; our changed files are kept in `deploy/login-server-overrides/` (same
+paths) and `deploy/build-login-server.ps1` copies them over the source, runs the Go tests and builds the Windows exe
+and the Linux binary for the VPS bundle.
+
+| File | Change |
+|---|---|
+| `src/configs/game_server.go` (`IsFreePremium`), `src/database/account.go` (`ApplyFreePremium`), `src/grpc/login.go`, tests `src/configs/free_premium_test.go`, `src/database/free_premium_test.go` | The login reply reported premium only for accounts with bought premium days, ignoring Canary's `freePremium`, so the client showed every other account as a free account (the "Premium Features" upgrade panel) although the game server treats everyone as premium. With `freePremium = true` in config.lua (read on every login, like `serverName`) the reply is premium with an end a year ahead, so the client never warns that premium runs out; bought (VIP) days stay on the account. Test `deploy\tests\login-premium-check.ps1` (Web Tester, 0 premium days, logs in as premium). |
+
 ## MyAAC (website) - patched files
 
 | File | Change |
