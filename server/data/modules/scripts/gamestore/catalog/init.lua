@@ -21,9 +21,9 @@ local modules = {
 	"extras",
 	"extras_extras_services",
 	"extras_usefull_things",
-	"tournament",
-	"tournament_tickets",
-	"tournament_exclusive_offers",
+	-- TibiaOT: no "Tournament" category (owner decision, Phase 2 store audit). Canary has no tournaments, so the ticket
+	-- could never be used, and the tournament-exclusive outfits, mounts and decorations
+	-- (tournament_exclusive_offers.lua) are kept out of the store as rewards for events and founder packs.
 }
 
 local basePath = CORE_DIRECTORY .. "/modules/scripts/gamestore/catalog/"
