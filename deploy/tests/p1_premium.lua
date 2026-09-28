@@ -7,9 +7,11 @@ return function(t)
 	if not t.check(p ~= nil, "Web Tester (account without premium time) is online") then
 		return t.done()
 	end
-	t.check(p:getPremiumDays() == 0, "Web Tester's account has 0 premium days (" .. p:getPremiumDays() .. ")")
+	-- Phase 2: every account is kept at a year of premium days at login (data/libs/systems/vip.lua), because Canary
+	-- tells the client "premium until now + (days + 1)": with 0 days the character list showed "1 day left".
+	t.check(p:getPremiumDays() >= VipPerks.freePremiumDays - 1, "Web Tester's account was kept at a year of premium (" .. p:getPremiumDays() .. " days)")
 	t.check(p:isPremium(), "Web Tester counts as premium")
-	t.check(not p:isVip(), "Web Tester is not VIP")
+	t.check(not p:isVip(), "Web Tester is not VIP (premium days are not VIP)")
 	local lastSeen = p:getLastLoginSaved()
 	t.log("Web Tester level " .. p:getLevel() .. ", vocation " .. p:getVocation():getName() .. ", last login " .. lastSeen)
 	t.done()

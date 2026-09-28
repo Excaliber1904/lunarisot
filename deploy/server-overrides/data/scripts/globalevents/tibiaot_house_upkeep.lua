@@ -9,12 +9,12 @@
 --     If the bank has too little, the owner gets a warning at each server start; after MAX_WARNINGS the house is lost
 --     (its items go to the owner's depot, as in Tibia). A new owner (auction or transfer) starts with a paid period.
 --   * inactivity: an owner who has not logged in for houseLoseAfterInactivity days loses the house
---     (VIP accounts: VIP_INACTIVITY_DAYS, used once the VIP system is on).
+--     (VIP accounts: VIP_INACTIVITY_DAYS; VIP time is accounts.vip_until, see data/libs/systems/vip.lua).
 -- Owners are told at their next login. State per house is kept in the KV store ("tibiaot-house-rent").
 TibiaOTHouseUpkeep = {
 	RENT_PERIOD_DAYS = 7,
 	MAX_WARNINGS = 7,
-	VIP_INACTIVITY_DAYS = 10,
+	VIP_INACTIVITY_DAYS = VipPerks and VipPerks.houseDays or 10, -- data/libs/systems/vip.lua
 }
 
 local DAY = 86400
@@ -42,7 +42,7 @@ function TibiaOTHouseUpkeep.notify(guid, text)
 end
 
 local function ownerRow(guid)
-	local resultId = db.storeQuery("SELECT `p`.`name`, `p`.`lastlogin`, `p`.`balance`, `a`.`lastday` FROM `players` `p` JOIN `accounts` `a` ON `a`.`id` = `p`.`account_id` WHERE `p`.`id` = " .. guid)
+	local resultId = db.storeQuery("SELECT `p`.`name`, `p`.`lastlogin`, `p`.`balance`, `a`.`vip_until` FROM `players` `p` JOIN `accounts` `a` ON `a`.`id` = `p`.`account_id` WHERE `p`.`id` = " .. guid)
 	if not resultId then
 		return nil
 	end
@@ -50,7 +50,7 @@ local function ownerRow(guid)
 		name = Result.getString(resultId, "name"),
 		lastLogin = Result.getNumber(resultId, "lastlogin"),
 		balance = Result.getNumber(resultId, "balance"),
-		vipUntil = Result.getNumber(resultId, "lastday"),
+		vipUntil = Result.getNumber(resultId, "vip_until"), -- LunarisOT VIP (data/libs/systems/vip.lua)
 	}
 	Result.free(resultId)
 	return row
@@ -84,7 +84,7 @@ function TibiaOTHouseUpkeep.run(now)
 	now = now or os.time()
 	local period = TibiaOTHouseUpkeep.RENT_PERIOD_DAYS * DAY
 	local inactivityDays = configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY)
-	local vipOn = configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED)
+	local vipOn = VipPerks and VipPerks.enabled
 	local stats = { owned = 0, charged = 0, warned = 0, lost = 0 }
 	for _, house in ipairs(Game.getHouses()) do
 		local id, guid = tostring(house:getId()), house:getOwnerGuid()

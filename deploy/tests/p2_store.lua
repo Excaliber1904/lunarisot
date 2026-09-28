@@ -193,6 +193,10 @@ return function(t)
 			end
 			return true
 		elseif ty == T.OFFER_TYPE_PREMIUM then
+			if VipPerks and VipPerks.enabled then -- LunarisOT VIP time, not premium days (data/libs/systems/vip.lua)
+				local added = (pl:getVipUntil() - math.max(state.vipUntil, os.time())) / 86400
+				return math.abs(added - offer.validUntil) < 0.001 and pl:isVip() and pl:getPremiumDays() == state.premiumDays, string.format("%.3f VIP days added (offer: %d), premium days %d -> %d", added, offer.validUntil, state.premiumDays, pl:getPremiumDays())
+			end
 			local days = pl:getPremiumDays() - state.premiumDays
 			return days == offer.validUntil, string.format("%d premium days added (offer: %d)", days, offer.validUntil)
 		elseif ty == T.OFFER_TYPE_CHARMS then
@@ -264,7 +268,7 @@ return function(t)
 		prepare(pl, offer)
 		local expectRefusal = pl:canBuyOffer(offer).disabled == 1 or offer.type == T.OFFER_TYPE_NONE
 		local reason = pl:canBuyOffer(offer).disabledReason
-		local state = { premiumDays = pl:getPremiumDays(), preyCards = pl:getPreyCards() }
+		local state = { premiumDays = pl:getPremiumDays(), preyCards = pl:getPreyCards(), vipUntil = pl.getVipUntil and pl:getVipUntil() or 0 }
 		setCoins(pl, offer.price + 100)
 		local taken, rows = buy(pl, offer)
 		if expectRefusal then
@@ -298,7 +302,12 @@ return function(t)
 			t.check(false, string.format("%s / %s (id %s, %d coins): %s", category, offer.name, tostring(offer.id), offer.price, detail))
 		end
 		if offer.type == T.OFFER_TYPE_PREMIUM then
-			pl:removePremiumDays(offer.validUntil)
+			if VipPerks and VipPerks.enabled then
+				pl:setVipUntil(0)
+				pl:onRemoveVip()
+			else
+				pl:removePremiumDays(offer.validUntil)
+			end
 		end
 	end
 

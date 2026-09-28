@@ -1,0 +1,191 @@
+-- TibiaOT: LunarisOT VIP (owner decisions D10, D12, Phase 2).
+--
+-- Premium is free for everyone (freePremium), and every account is kept at a year of premium days: Canary sends the
+-- client "premium until now + (premium days + 1) days", so accounts without days showed "1 day left" on the character
+-- list. Because of that, VIP cannot be Canary's own VIP (vipSystemEnabled = premium days > 0: everyone would be VIP,
+-- look at everyone as "is VIP" and see "(VIP bonus)" in exp messages). vipSystemEnabled stays false and VIP is kept
+-- here, in its own account column `accounts.vip_until` (unix time), which the website reads and sells too.
+-- Player:isVip() / getVipDays() / getVipTime() are replaced below for every Lua caller (events and scripts share this
+-- Lua state).
+--
+-- Perks (all in one place):
+--   expPercent more experience (data/events/scripts/player.lua, Player.updateBaseXpGain for the client display)
+--   houseDays offline before losing a house instead of houseLoseAfterInactivity (tibiaot_house_upkeep.lua)
+--   exercise weapons train exerciseSpeedPercent faster (data/scripts/actions/items/exercise_training_weapons.lua)
+--   regenHealth / regenMana every regenTicks ms (a regeneration condition, reapplied at every login)
+--   VIP-only outfit (full addons) and mounts, taken away again when VIP ends
+VipPerks = {
+	enabled = true,
+	expPercent = 10,
+	houseDays = 10,
+	exerciseSpeedPercent = 10,
+	regenHealth = 10,
+	regenMana = 20,
+	regenTicks = 3000, -- ms
+	regenSubId = 7301, -- own regeneration condition, separate from food (sub id 0)
+	outfits = { 1725, 1726 }, -- Celestial Avenger (male, female)
+	outfitName = "Celestial Avenger",
+	mounts = { 224, 225, 226 }, -- Dawnbringer, Wrathfire and Skybreaker Pegasus
+	mountNames = { "Dawnbringer Pegasus", "Wrathfire Pegasus", "Skybreaker Pegasus" },
+	freePremiumDays = 365, -- the login server reports the same (deploy/login-server-overrides)
+	cacheSeconds = 60, -- VIP bought on the website shows up in game within this time
+}
+
+db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0")
+
+local vipCache = {} -- account id -> { untilTime, loadedAt }
+
+function Player.getVipUntil(self)
+	local accountId = self:getAccountId()
+	local entry = vipCache[accountId]
+	local now = os.time()
+	if not entry or now - entry[2] >= VipPerks.cacheSeconds then
+		local untilTime = 0
+		local resultId = db.storeQuery("SELECT `vip_until` FROM `accounts` WHERE `id` = " .. accountId)
+		if resultId then
+			untilTime = Result.getNumber(resultId, "vip_until")
+			Result.free(resultId)
+		end
+		entry = { untilTime, now }
+		vipCache[accountId] = entry
+	end
+	return entry[1]
+end
+
+function Player.setVipUntil(self, untilTime)
+	untilTime = math.max(0, math.floor(untilTime))
+	db.query(string.format("UPDATE `accounts` SET `vip_until` = %d WHERE `id` = %d", untilTime, self:getAccountId()))
+	vipCache[self:getAccountId()] = { untilTime, os.time() }
+	return untilTime
+end
+
+-- adds VIP days after the current VIP time (or from now)
+function Player.addVipDays(self, days)
+	return self:setVipUntil(math.max(self:getVipUntil(), os.time()) + days * 86400)
+end
+
+function Player.isVip(self)
+	return VipPerks.enabled and self:getVipUntil() > os.time()
+end
+
+function Player.getVipTime(self)
+	return self:getVipUntil()
+end
+
+function Player.getVipDays(self)
+	local left = self:getVipUntil() - os.time()
+	return left > 0 and math.ceil(left / 86400) or 0
+end
+
+-- keeps the account at a year of premium while premium is free (see the top of this file); resends the client's
+-- premium time when it changed
+function Player.keepFreePremium(self)
+	if not configManager.getBoolean(configKeys.FREE_PREMIUM) then
+		return false
+	end
+	local days = self:getPremiumDays()
+	-- whole days, rounded down: right after a top-up it already reads one day less
+	if days >= VipPerks.freePremiumDays - 1 then
+		return false
+	end
+	self:addPremiumDays(VipPerks.freePremiumDays - days)
+	self:reloadData()
+	return true
+end
+
+local function vipRegeneration()
+	local condition = Condition(CONDITION_REGENERATION, CONDITIONID_DEFAULT)
+	condition:setParameter(CONDITION_PARAM_SUBID, VipPerks.regenSubId)
+	condition:setParameter(CONDITION_PARAM_TICKS, -1) -- not saved on logout: reapplied at login while VIP
+	condition:setParameter(CONDITION_PARAM_HEALTHGAIN, VipPerks.regenHealth)
+	condition:setParameter(CONDITION_PARAM_HEALTHTICKS, VipPerks.regenTicks)
+	condition:setParameter(CONDITION_PARAM_MANAGAIN, VipPerks.regenMana)
+	condition:setParameter(CONDITION_PARAM_MANATICKS, VipPerks.regenTicks)
+	return condition
+end
+
+-- gives or removes the VIP regeneration to match the account's VIP status
+function Player.updateVipPerks(self)
+	local has = self:getCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, VipPerks.regenSubId) ~= nil
+	local vip = self:isVip()
+	if vip and not has then
+		self:addCondition(vipRegeneration())
+	elseif not vip and has then
+		self:removeCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, VipPerks.regenSubId)
+	end
+end
+
+-- the VIP part of login (called from data/scripts/creaturescripts/player/login.lua)
+function Player.checkVipOnLogin(self)
+	if not VipPerks.enabled then
+		return
+	end
+	vipCache[self:getAccountId()] = nil -- read the VIP time fresh (the website may have added days)
+	local isCurrentlyVip = self:isVip()
+	local hadVipStatus = self:kv():scoped("account"):get("vip-system") or false
+	if hadVipStatus ~= isCurrentlyVip then
+		if hadVipStatus then
+			self:onRemoveVip()
+		else
+			self:onAddVip(self:getVipDays())
+		end
+	end
+	if isCurrentlyVip then
+		self:sendVipStatus()
+	end
+	self:updateVipPerks()
+end
+
+function Player.onRemoveVip(self)
+	self:sendTextMessage(MESSAGE_ADMINISTRATOR, "Your VIP status has expired. All VIP benefits have been removed.")
+
+	for _, outfit in ipairs(VipPerks.outfits) do
+		self:removeOutfit(outfit)
+	end
+
+	for _, mount in ipairs(VipPerks.mounts) do
+		self:removeMount(mount)
+	end
+
+	local playerOutfit = self:getOutfit()
+	if table.contains(VipPerks.outfits, playerOutfit.lookType) then
+		if self:getSex() == PLAYERSEX_FEMALE then
+			playerOutfit.lookType = 136
+		else
+			playerOutfit.lookType = 128
+		end
+		playerOutfit.lookAddons = 0
+
+		self:setOutfit(playerOutfit)
+	end
+
+	self:kv():scoped("account"):remove("vip-system")
+	self:updateVipPerks()
+end
+
+function Player.onAddVip(self, days, silent)
+	if not silent then
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have been granted %s days of VIP status.", days))
+	end
+
+	for _, outfit in ipairs(VipPerks.outfits) do
+		self:addOutfitAddon(outfit, 3)
+	end
+
+	for _, mount in ipairs(VipPerks.mounts) do
+		self:addMount(mount)
+	end
+
+	self:kv():scoped("account"):set("vip-system", true)
+	self:updateVipPerks()
+end
+
+function Player.sendVipStatus(self)
+	local playerVipTime = self:getVipTime()
+	if playerVipTime < os.time() then
+		self:sendTextMessage(MESSAGE_STATUS, "Your VIP status is currently inactive.")
+		return true
+	end
+
+	self:sendTextMessage(MESSAGE_LOGIN, string.format("You have %s of VIP time remaining.", getFormattedTimeRemaining(playerVipTime)))
+end

@@ -13,7 +13,7 @@ scripts named below. Change the setting first, then this file. `deploy\tests\ser
 | Experience | **x50 → x80 → … → x1** by level (table below), **+50% up to level 50** |
 | Skills / magic level | **x10** at the start, down to **x2** (tables below) |
 | Loot | **x1** (the normal rate), respawn x1 |
-| Premium | **Free for everyone** (all boats, carpets, spells, promotion). VIP is the paid layer (Phase 2) |
+| Premium | **Free for everyone** (all boats, carpets, spells, promotion). VIP is the paid layer (see VIP) |
 | Blessings | **All free up to level 50** |
 | Party bonus | +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations (real Tibia) |
 | Houses | Weekly rent from your bank, lost after 7 days without logging in, 3-day auctions |
@@ -90,8 +90,23 @@ Tibia ("Scout of Tibia" at 50 points up to "Enlightened of Tibia" at 7,000).
 - **Rent every 7 days**, taken from the owner's bank: a quarter of the house's monthly rent in Tibia (the median house
   costs 25,000 gold a week). If the bank does not cover it, the owner is told at each server save and loses the house
   after **7 unpaid server saves**; its items go to the owner's depot.
-- A house is also lost after **7 days without logging in** (10 days for VIP accounts, once VIP is on).
+- A house is also lost after **7 days without logging in** (**10 days** for VIP accounts).
 - Owners get a message at their next login about due rent or a lost house.
+
+## VIP
+
+Everyone is premium; VIP is the paid layer, for the whole account, bought with coins in the in-game store (VIP Shop)
+or on the website. Comfort and looks, nothing you can't earn in the game:
+
+- **+10% experience** from monsters (shown in the client's experience rate)
+- **exercise weapons train 10% faster**
+- **+10 health and +20 mana every 3 seconds** (outside protection zones, like food)
+- keep your house for **10 days offline** (instead of 7)
+- the **Celestial Avenger** outfit with both addons and the **Dawnbringer, Wrathfire and Skybreaker Pegasus** mounts,
+  yours while VIP lasts
+- "He is VIP." when others look at you; `!checkvip` shows your VIP time
+
+VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins, to be confirmed). VIP days do not add loyalty.
 
 ## Quality of life
 
@@ -111,7 +126,8 @@ the rates at your level, the free blessings and the commands to know.
 ## Commands
 
 `!serverinfo`, `!commands`, `!online`, `!uptime`, `!autoloot on|all|off`, `!bless`, `!aol`, `!balance`,
-`!deposit`, `!withdraw`, `!transfer`, `!flask`, `!refill`, `!hiddenshop`, `!livestream`, `!time`, `!checktaint`;
+`!deposit`, `!withdraw`, `!transfer`, `!flask`, `!refill`, `!hiddenshop`, `!livestream`, `!time`, `!checktaint`,
+`!checkvip`;
 guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in the game explains each one.
 
 ## What differs from real Tibia (and why)

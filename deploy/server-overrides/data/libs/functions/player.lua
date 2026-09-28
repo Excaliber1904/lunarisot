@@ -354,8 +354,9 @@ function Player.updateBaseXpGain(self)
 	end
 	local rate = self:getFinalBaseRateExperience() * 100
 	local vipBonusExp = 0
-	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) and self:isVip() then
-		vipBonusExp = math.min(configManager.getNumber(configKeys.VIP_BONUS_EXP), 100)
+	-- TibiaOT: LunarisOT VIP (data/libs/systems/vip.lua), not Canary's premium-day VIP
+	if VipPerks and self:isVip() then
+		vipBonusExp = math.min(VipPerks.expPercent, 100)
 		if vipBonusExp > 0 then
 			rate = rate * (1 + vipBonusExp / 100)
 		end

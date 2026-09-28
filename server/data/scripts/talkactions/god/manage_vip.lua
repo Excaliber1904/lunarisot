@@ -6,7 +6,8 @@ local config = {
 }
 
 function vipGod.onSay(player, words, param)
-	if not configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
+	-- TibiaOT: LunarisOT VIP is VIP time on the account (accounts.vip_until, data/libs/systems/vip.lua), not premium days
+	if not (VipPerks and VipPerks.enabled) then
 		player:sendCancelMessage("Vip System are not enabled!")
 		return true
 	end
@@ -46,7 +47,7 @@ function vipGod.onSay(player, words, param)
 			return true
 		end
 
-		target:addPremiumDays(amount)
+		target:addVipDays(amount)
 		target:onAddVip(amount)
 		target:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 		player:sendTextMessage(MESSAGE_STATUS, string.format('"%s" received %d VIP day(s) and now has %d VIP day(s)', targetName, amount, target:getVipDays()))
@@ -57,16 +58,16 @@ function vipGod.onSay(player, words, param)
 			return true
 		end
 		if amount > targetVipDays then
-			target:removePremiumDays(targetVipDays)
+			target:setVipUntil(0)
 			target:onRemoveVip()
 			target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))
 		else
-			target:removePremiumDays(amount)
+			target:setVipUntil(target:getVipUntil() - amount * 86400)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("%s lost %s VIP day(s) and now has %s VIP day(s).", targetName, amount, target:getVipDays()))
 		end
 	elseif action == "remove" then
-		target:removePremiumDays(targetVipDays)
+		target:setVipUntil(0)
 		target:onRemoveVip()
 		target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 		player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))

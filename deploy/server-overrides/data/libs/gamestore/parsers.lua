@@ -148,7 +148,7 @@ local function parseRequestStoreOffers(playerId, msg)
 		local category
 
 		local premiumCategoryName = "Premium Time"
-		if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
+		if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) or (VipPerks and VipPerks.enabled) then -- TibiaOT
 			premiumCategoryName = "VIP Shop"
 		end
 		if subAction == 0 then

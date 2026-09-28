@@ -83,6 +83,11 @@ function playerLoginGlobal.onLogin(player)
 		end
 	end
 
+	-- TibiaOT: a year of free premium on the account (so the client shows it) and LunarisOT VIP, which is kept apart
+	-- from premium (data/libs/systems/vip.lua). Before the exp display, which includes the VIP bonus.
+	player:keepFreePremium()
+	player:checkVipOnLogin()
+
 	-- Send Client Exp Display (TibiaOT: shared with the level-up update, rounded; stages may be decimals)
 	local vipBonusExp = player:updateBaseXpGain()
 	if vipBonusExp > 0 then
@@ -91,24 +96,6 @@ function playerLoginGlobal.onLogin(player)
 
 	player:setStaminaXpBoost(player:getFinalBonusStamina() * 100)
 	player:getFinalLowLevelBonus()
-
-	-- Updates the player's VIP status and executes corresponding actions if applicable.
-	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-		local isCurrentlyVip = player:isVip()
-		local hadVipStatus = player:kv():scoped("account"):get("vip-system") or false
-
-		if hadVipStatus ~= isCurrentlyVip then
-			if hadVipStatus then
-				player:onRemoveVip()
-			else
-				player:onAddVip(player:getVipDays())
-			end
-		end
-
-		if isCurrentlyVip then
-			player:sendVipStatus()
-		end
-	end
 
 	-- Set Ghost Mode
 	if player:getGroup():getId() >= GROUP_TYPE_GAMEMASTER then

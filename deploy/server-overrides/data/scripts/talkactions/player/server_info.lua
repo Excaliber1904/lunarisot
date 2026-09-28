@@ -176,8 +176,33 @@ function TibiaOTServerInfoText(player)
 		local inactivity = configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY)
 		if inactivity > 0 then
 			add(string.format("Offline for %d days: lost", inactivity))
+			if VipPerks and VipPerks.enabled and upkeep.VIP_INACTIVITY_DAYS > inactivity then
+				add(string.format("(VIP: %d days)", upkeep.VIP_INACTIVITY_DAYS))
+			end
 		end
 		add(string.format("Auctions: %d days", configManager.getNumber(configKeys.DAYS_TO_CLOSE_BID)))
+	end
+
+	-- TibiaOT: the VIP perks (data/libs/systems/vip.lua) and the player's own VIP time
+	if VipPerks and VipPerks.enabled then
+		section("VIP")
+		local vipExp = VipPerks.expPercent
+		if vipExp > 0 then
+			add(vipExp .. "% more experience")
+		end
+		add("Exercise " .. VipPerks.exerciseSpeedPercent .. "% faster")
+		add(string.format("+%d health and +%d mana", VipPerks.regenHealth, VipPerks.regenMana))
+		add(string.format("every %d seconds", VipPerks.regenTicks / 1000))
+		add(string.format("House: %d days offline", VipPerks.houseDays))
+		add(VipPerks.outfitName .. " outfit")
+		add(string.format("and %d VIP-only mounts", #VipPerks.mounts))
+		add("Buy: store or website")
+		if player:isVip() then
+			local days = math.max(1, math.ceil((player:getVipTime() - os.time()) / 86400))
+			add(string.format("You: VIP, %d day%s left", days, days == 1 and "" or "s"))
+		else
+			add("You: no VIP")
+		end
 	end
 
 	if configManager.getBoolean(configKeys.AUTOLOOT) then

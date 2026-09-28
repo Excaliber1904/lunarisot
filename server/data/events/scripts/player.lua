@@ -572,12 +572,9 @@ function Player:onGainExperience(target, exp, rawExp)
 		end
 	end
 
-	-- VIP Bonus Experience
-	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-		local vipBonusExp = configManager.getNumber(configKeys.VIP_BONUS_EXP)
-		if vipBonusExp > 0 and self:isVip() then
-			exp = exp * (1 + math.min(vipBonusExp, 100) / 100)
-		end
+	-- VIP Bonus Experience (TibiaOT: LunarisOT VIP, data/libs/systems/vip.lua, not Canary's premium-day VIP)
+	if VipPerks and VipPerks.expPercent > 0 and self:isVip() then
+		exp = exp * (1 + math.min(VipPerks.expPercent, 100) / 100)
 	end
 
 	-- Soul War Experience by Taint

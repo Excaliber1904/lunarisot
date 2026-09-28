@@ -46,7 +46,9 @@ local groups = {
 			{ "!livestream help", "Stream your game (lvl " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. "+)." },
 			{ "!checktaint", "Your Soul War taint level." },
 			{ "!emote on|off", "Show spells as emotes.", configKeys.EMOTE_SPELLS },
-			{ "!checkvip", "Your VIP status.", configKeys.VIP_SYSTEM_ENABLED },
+			{ "!checkvip", "Your VIP status.", function() -- LunarisOT VIP (data/libs/systems/vip.lua)
+		return VipPerks and VipPerks.enabled
+	end },
 		},
 	},
 }-- registered but not useful here (house commands replaced by the Cyclopedia auctions, disabled rewards, aliases)
@@ -64,7 +66,14 @@ function TibiaOTCommandsText(player)
 		local shown = false
 		for _, entry in ipairs(group[2]) do
 			known[entry[1]:match("^(%S+)")] = true
-			if not entry[3] or configManager.getBoolean(entry[3]) then
+			-- entry[3]: a config key that must be on, or a function that says whether to show it
+			local enabled = not entry[3]
+			if type(entry[3]) == "function" then
+				enabled = entry[3]() and true or false
+			elseif entry[3] then
+				enabled = configManager.getBoolean(entry[3])
+			end
+			if enabled then
 				if not shown then
 					lines[#lines + 1] = ""
 					lines[#lines + 1] = group[1]

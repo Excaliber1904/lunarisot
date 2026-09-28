@@ -79,6 +79,12 @@ local function processCharmsPurchase(player)
 end
 
 local function processPremiumPurchase(player, offerId)
+	-- TibiaOT: with LunarisOT VIP these offers sell VIP time (data/libs/systems/vip.lua), not premium days (free)
+	if VipPerks and VipPerks.enabled then
+		player:addVipDays(offerId - 3000)
+		player:onAddVip(offerId - 3000)
+		return
+	end
 	player:addPremiumDays(offerId - 3000)
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
 		player:onAddVip(offerId - 3000)

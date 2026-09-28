@@ -33,6 +33,18 @@ loyaltyPointsPerPremiumDaySpent = 0
 loyaltyPointsPerPremiumDayPurchased = 0
 loyaltyBonusPercentageMultiplier = 1.0
 
+-- VIP (D10, D12) is LunarisOT's own: VIP time in accounts.vip_until and every perk in data/libs/systems/vip.lua.
+-- Canary's VIP stays off: it counts premium days as VIP, and every account keeps a year of free premium days (so the
+-- client shows premium correctly), which would make everyone VIP. The other vip* keys only apply to Canary's VIP.
+vipSystemEnabled = false
+vipBonusExp = 0
+vipBonusLoot = 0
+vipBonusSkill = 0
+vipAutoLootVipOnly = false
+vipStayOnline = false
+vipFamiliarTimeCooldownReduction = 0
+vipKeepHouse = false
+
 -- Stamina
 staminaSystem = true
 staminaPz = true

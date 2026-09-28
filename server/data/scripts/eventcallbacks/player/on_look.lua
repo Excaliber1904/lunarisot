@@ -55,6 +55,12 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 		end
 	end
 
+	-- TibiaOT: LunarisOT VIP (data/libs/systems/vip.lua) is not Canary's VIP, so the engine no longer adds this
+	if inspectedThing:isPlayer() and inspectedThing:isVip() then
+		local subject = lookDistance == -1 and "You are" or (inspectedThing:getSex() == PLAYERSEX_FEMALE and "She is" or "He is")
+		descriptionText = string.format("%s %s VIP.", descriptionText, subject)
+	end
+
 	return "You see " .. descriptionText
 end
 

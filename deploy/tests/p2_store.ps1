@@ -19,7 +19,7 @@ function Reset-Bot {
 	Invoke-Sql @"
 UPDATE players SET name = 'Bot Tester 10', prey_wildcard = 0 WHERE id = $guid;
 DELETE FROM player_hirelings WHERE player_id = $guid;
-UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.coins = 0, a.coins_transferable = 0 WHERE p.id = $guid;
+UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.coins = 0, a.coins_transferable = 0, a.vip_until = 0 WHERE p.id = $guid;
 "@ | Out-Null
 }
 if ($Restart) {

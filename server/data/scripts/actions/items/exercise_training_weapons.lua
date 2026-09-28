@@ -137,6 +137,11 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 		logger.debug("Fast exercise is enabled.")
 	end
 
+	-- TibiaOT: VIP accounts train faster (VipPerks.exerciseSpeedPercent, data/libs/systems/vip.lua)
+	if VipPerks and player:isVip() then
+		eventSpeedMultiplier = eventSpeedMultiplier / (1 + VipPerks.exerciseSpeedPercent / 100)
+	end
+
 	local vocation = player:getVocation()
 	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, (vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)) * eventSpeedMultiplier, playerId, tilePosition, weaponId, dummyId)
 	return true

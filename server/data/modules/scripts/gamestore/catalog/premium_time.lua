@@ -1,23 +1,43 @@
 local premiumCategoryName = "Premium Time"
 local premiumOfferName = "Premium Time"
+-- price per offer (30, 90, 180, 360 days)
+local prices = { 250, 750, 1500, 3000 }
 
-if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
+if VipPerks and VipPerks.enabled then -- TibiaOT: LunarisOT VIP (data/libs/systems/vip.lua)
 	premiumCategoryName = "VIP Shop"
 	premiumOfferName = "VIP"
+	-- TibiaOT: VIP prices (owner decision D12, Phase 2; the same prices on the website)
+	prices = { 300, 850, 1600, 3000 }
 end
 
 local premiumDescription =
 	"<i>Enhance your gaming experience by gaining additional abilities and advantages:</i>\n\n&#8226; access to Premium areas\n&#8226; use Tibia's transport system (ships, carpet)\n&#8226; more spells\n&#8226; rent houses\n&#8226; found guilds\n&#8226; offline training\n&#8226; larger depots\n&#8226; and many more\n\n{usablebyallicon} valid for all characters on this account\n{activated}"
 
-if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-	local vipBonusExp = configManager.getNumber(configKeys.VIP_BONUS_EXP)
+if VipPerks and VipPerks.enabled then -- TibiaOT: LunarisOT VIP (data/libs/systems/vip.lua)
+	-- TibiaOT: LunarisOT's own VIP perks (data/libs/systems/vip.lua); everyone is premium already
+	local vipBonusExp = VipPerks.expPercent
 	local vipBonusLoot = configManager.getNumber(configKeys.VIP_BONUS_LOOT)
 	local vipBonusSkill = configManager.getNumber(configKeys.VIP_BONUS_SKILL)
 	local vipStayOnline = configManager.getBoolean(configKeys.VIP_STAY_ONLINE)
 
-	premiumDescription = "<i>Enhance your gaming experience by gaining advantages:</i>\n\n"
+	premiumDescription = "<i>Everyone on " .. SERVER_NAME .. " is premium. VIP adds:</i>\n\n"
 	if vipBonusExp > 0 then
-		premiumDescription = premiumDescription .. "&#8226; +" .. vipBonusExp .. "% experience rate\n"
+		premiumDescription = premiumDescription .. "&#8226; " .. vipBonusExp .. "% more experience\n"
+	end
+	if VipPerks and VipPerks.exerciseSpeedPercent > 0 then
+		premiumDescription = premiumDescription .. "&#8226; exercise weapons train " .. VipPerks.exerciseSpeedPercent .. "% faster\n"
+	end
+	if VipPerks and VipPerks.regenHealth > 0 then
+		premiumDescription = premiumDescription .. string.format("&#8226; +%d health and +%d mana every %d seconds\n", VipPerks.regenHealth, VipPerks.regenMana, VipPerks.regenTicks / 1000)
+	end
+	if VipPerks and VipPerks.houseDays > 0 then
+		premiumDescription = premiumDescription .. string.format("&#8226; keep your house for %d days offline (instead of %d)\n", VipPerks.houseDays, configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY))
+	end
+	if VipPerks and #VipPerks.outfits > 0 then
+		premiumDescription = premiumDescription .. "&#8226; the " .. VipPerks.outfitName .. " outfit with both addons\n"
+	end
+	if VipPerks and #VipPerks.mountNames > 0 then
+		premiumDescription = premiumDescription .. "&#8226; the " .. table.concat(VipPerks.mountNames, ", ", 1, #VipPerks.mountNames - 1) .. " and " .. VipPerks.mountNames[#VipPerks.mountNames] .. " mounts\n"
 	end
 	if vipBonusSkill > 0 then
 		premiumDescription = premiumDescription .. "&#8226; +" .. vipBonusSkill .. "% skill training speed\n"
@@ -28,7 +48,7 @@ if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
 	if vipStayOnline then
 		premiumDescription = premiumDescription .. "&#8226; stay online idle without getting disconnected\n"
 	end
-	premiumDescription = premiumDescription .. "\n{usablebyallicon} valid for all characters on this account\n{activated}"
+	premiumDescription = premiumDescription .. "\nThe outfit and mounts are yours while VIP lasts.\n\n{usablebyallicon} valid for all characters on this account\n{activated}"
 end
 
 return {
@@ -40,7 +60,7 @@ return {
 		{
 			icons = { "Premium_Time_30.png" },
 			name = string.format("30 Days of %s", premiumOfferName),
-			price = 250,
+			price = prices[1],
 			id = 3030,
 			validUntil = 30,
 			description = premiumDescription,
@@ -49,7 +69,7 @@ return {
 		{
 			icons = { "Premium_Time_90.png" },
 			name = string.format("90 Days of %s", premiumOfferName),
-			price = 750,
+			price = prices[2],
 			id = 3090,
 			validUntil = 90,
 			description = premiumDescription,
@@ -58,7 +78,7 @@ return {
 		{
 			icons = { "Premium_Time_180.png" },
 			name = string.format("180 Days of %s", premiumOfferName),
-			price = 1500,
+			price = prices[3],
 			id = 3180,
 			validUntil = 180,
 			description = premiumDescription,
@@ -67,7 +87,7 @@ return {
 		{
 			icons = { "Premium_Time_360.png" },
 			name = string.format("360 Days of %s", premiumOfferName),
-			price = 3000,
+			price = prices[4],
 			id = 3360,
 			validUntil = 360,
 			description = premiumDescription,
