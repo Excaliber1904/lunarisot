@@ -27,26 +27,19 @@ return {
 			icons = { "Blood_of_the_Mountain.png" },
 			name = "Blood of the Mountain",
 			price = 25,
-			blessid = 7,
+			blessid = 8, -- TibiaOT: was 7 (Heart of the Mountain, see data/libs/systems/blessing.lua)
 			count = 1,
 			id = GameStore.SubActions.BLESSING_BLOOD,
 			description = "<i>Reduces your character's chance to lose any items as well as the amount of your character's experience and skill loss upon death:</i>\n\n&#8226; 1 blessing = 8.00% less Skill / XP loss, 30% equipment protection\n&#8226; 2 blessing = 16.00% less Skill / XP loss, 55% equipment protection\n&#8226; 3 blessing = 24.00% less Skill / XP loss, 75% equipment protection\n&#8226; 4 blessing = 32.00% less Skill / XP loss, 90% equipment protection\n&#8226; 5 blessing = 40.00% less Skill / XP loss, 100% equipment protection\n&#8226; 6 blessing = 48.00% less Skill / XP loss, 100% equipment protection\n&#8226; 7 blessing = 56.00% less Skill / XP loss, 100% equipment protection\n\n{character} \n{limit|5} \n{info} added directly to the Record of Blessings \n{info} characters with a red or black skull will always lose all equipment upon death",
 			type = GameStore.OfferTypes.OFFER_TYPE_BLESSINGS,
 		},
-		{
-			icons = { "Death_Redemption.png" },
-			name = "Death Redemption",
-			price = 260,
-			blessid = 10,
-			count = 1,
-			description = "<i>Reduces the penalty of your character's most recent death.</i>\n\n{character}\n{info} can only be used for the most recent death and only within 24 hours after this death",
-			type = GameStore.OfferTypes.OFFER_TYPE_BLESSINGS,
-		},
+		-- TibiaOT: "Death Redemption" (260 coins, blessing 10) removed: the v3.6.1 engine has no death redemption, so it
+		-- took the coins and did nothing.
 		{
 			icons = { "Heart_of_the_Mountain.png" },
 			name = "Heart of the Mountain",
 			price = 25,
-			blessid = 8,
+			blessid = 7, -- TibiaOT: was 8 (Blood of the Mountain, see data/libs/systems/blessing.lua)
 			count = 1,
 			id = GameStore.SubActions.BLESSING_HEART,
 			description = "<i>Reduces your character's chance to lose any items as well as the amount of your character's experience and skill loss upon death:</i>\n\n&#8226; 1 blessing = 8.00% less Skill / XP loss, 30% equipment protection\n&#8226; 2 blessing = 16.00% less Skill / XP loss, 55% equipment protection\n&#8226; 3 blessing = 24.00% less Skill / XP loss, 75% equipment protection\n&#8226; 4 blessing = 32.00% less Skill / XP loss, 90% equipment protection\n&#8226; 5 blessing = 40.00% less Skill / XP loss, 100% equipment protection\n&#8226; 6 blessing = 48.00% less Skill / XP loss, 100% equipment protection\n&#8226; 7 blessing = 56.00% less Skill / XP loss, 100% equipment protection\n\n{character} \n{limit|5} \n{info} added directly to the Record of Blessings \n{info} characters with a red or black skull will always lose all equipment upon death",
