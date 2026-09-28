@@ -89,7 +89,7 @@ local function playerAddItem(params, item, rewardIndex)
 	if params.useKV then
 		player:questKV(params.questName):set("completed", true)
 		if params.timer then
-			player:questKV(params.questName):set("params.questName", os.time() + params.time * 3600) -- multiplicação por hora
+			player:questKV(params.questName):set("timer", os.time() + params.time * 3600) -- multiplicação por hora (the key was the literal "params.questName")
 		end
 	else
 		if params.storage == nil then
@@ -97,9 +97,14 @@ local function playerAddItem(params, item, rewardIndex)
 			return false
 		end
 
-		player:setStorageValue(params.storage, 1)
-		if params.timer then
-			player:setStorageValue(params.timer, os.time() + params.time * 3600) -- multiplicação por hora
+		if params.time and not params.timer then
+			-- a daily chest (e.g. Falcon Bastion): its storage holds when it can be opened again (it was set to 1: looted for good)
+			player:setStorageValue(params.storage, os.time() + params.time * 3600)
+		else
+			player:setStorageValue(params.storage, 1)
+			if params.timer then
+				player:setStorageValue(params.timer, os.time() + params.time * 3600) -- multiplicação por hora
+			end
 		end
 	end
 	return true
@@ -132,7 +137,7 @@ local function playerAddContainerItem(params, item, rewardIndex)
 	if params.useKV then
 		player:questKV(params.questName):set("completed", true)
 		if params.timer then
-			player:questKV(params.questName):set("params.questName", os.time() + params.time * 3600) -- multiplicação por hora
+			player:questKV(params.questName):set("timer", os.time() + params.time * 3600) -- multiplicação por hora (the key was the literal "params.questName")
 		end
 	else
 		if params.storage == nil then
@@ -140,9 +145,14 @@ local function playerAddContainerItem(params, item, rewardIndex)
 			return false
 		end
 
-		player:setStorageValue(params.storage, 1)
-		if params.timer then
-			player:setStorageValue(params.timer, os.time() + params.time * 3600) -- multiplicação por hora
+		if params.time and not params.timer then
+			-- a daily chest (e.g. Falcon Bastion): its storage holds when it can be opened again (it was set to 1: looted for good)
+			player:setStorageValue(params.storage, os.time() + params.time * 3600)
+		else
+			player:setStorageValue(params.storage, 1)
+			if params.timer then
+				player:setStorageValue(params.timer, os.time() + params.time * 3600) -- multiplicação por hora
+			end
 		end
 	end
 	return true
@@ -180,7 +190,12 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 			return true
 		end
 	else
-		if player:getStorageValue(setting.storage) >= 1 then
+		if setting.time and not setting.timerStorage then
+			if player:getStorageValue(setting.storage) > os.time() then -- a daily chest: empty until it refills
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+				return true
+			end
+		elseif player:getStorageValue(setting.storage) >= 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
 			return true
 		end
@@ -250,6 +265,8 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 				containerReward = itemBag,
 				questName = setting.questName,
 				useKV = setting.useKV,
+				timer = setting.timerStorage,
+				time = setting.time,
 			}
 
 			if not playerAddContainerItem(addContainerItemParams, item, i) then
