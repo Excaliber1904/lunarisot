@@ -52,7 +52,7 @@ houseBuyLevel = 0
 houseLoseAfterInactivity = 7
 
 -- Blessings
-adventurersBlessingLevel = 21
+adventurersBlessingLevel = 51
 
 -- Quality of life
 autoLoot = false

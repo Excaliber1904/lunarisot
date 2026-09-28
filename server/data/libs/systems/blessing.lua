@@ -218,13 +218,15 @@ Blessings.checkBless = function(player)
 end
 
 Blessings.doAdventurerBlessing = function(player)
-	if player:getLevel() > Blessings.Config.AdventurerBlessingLevel then
+	-- TibiaOT: "lower than" the configured level, as the engine's own login grant (level < adventurersBlessingLevel);
+	-- this check let the configured level itself through as well
+	if player:getLevel() >= Blessings.Config.AdventurerBlessingLevel then
 		return true
 	end
 
 	player:addMissingBless(true, true)
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have adventurer's blessings for being level lower than " .. Blessings.Config.AdventurerBlessingLevel .. "!")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have the Adventurer's Blessing until level " .. (Blessings.Config.AdventurerBlessingLevel - 1) .. ": all blessings, free.")
 	player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
 	return true
 end
