@@ -6,8 +6,9 @@ by updating it** (status, commit, test, next step).
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
 **Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. First step:
-D9 done (committed), store audit done (D11). Now: VIP per D10 (bought on the website, everyone premium); the four
-Premium Time offers become the VIP offers. Keep fixing what the playtest finds along the way (owner: always improve the player
+D9, store audit (D11), VIP (D12) and the playtest fixes are done. 🛑 Owner: VIP price (D12 options), re-check the
+client's premium display / "Premium Features" panel. Next: coins pipeline (with the website VIP page and VIP marker),
+coin price ladder, supporter packs, trust pages. Keep fixing what the playtest finds along the way (owner: always improve the player
 experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
