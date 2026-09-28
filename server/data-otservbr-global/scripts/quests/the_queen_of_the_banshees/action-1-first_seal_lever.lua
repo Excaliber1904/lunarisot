@@ -15,7 +15,7 @@ function leverFirstSeal.onUse(player, item, fromPosition, target, toPosition, is
 		elseif item.itemid == 2773 then
 			Position(wall.position):removeItem(369)
 			Position(wall.position):createItem(2129)
-			item:transform(32400)
+			item:transform(27260) -- back to the lever (32400 is a sand item: the lever was gone until the restart)
 			return true
 		end
 		return false
