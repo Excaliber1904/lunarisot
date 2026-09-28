@@ -79,7 +79,7 @@ npcType.onCloseChannel = function(npc, creature)
 end
 
 -- Basic keywords
-keywordHandler:addKeyword({ "three-fold path" }, StdModule.say, {
+keywordHandler:addKeyword({ "three%-fold path" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Let me know if you are still looking for answers, {seeker}.",
 })

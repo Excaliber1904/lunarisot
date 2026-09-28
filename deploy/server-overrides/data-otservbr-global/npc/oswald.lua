@@ -68,7 +68,7 @@ keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHand
 keywordHandler:addKeyword({ "necromants nectar" }, StdModule.say, { npcHandler = npcHandler, text = "You are not the first one to ask about that. Am I the only one that preferes wine to such disgusting stuff?" })
 keywordHandler:addKeyword({ "benjamin" }, StdModule.say, { npcHandler = npcHandler, text = "What do you expect from ex-soldiers? He is nuts! Hacked on the head far too often." })
 keywordHandler:addKeyword({ "bozo" }, StdModule.say, { npcHandler = npcHandler, text = "Isn't he the artist formerly known as the prince?" })
-keywordHandler:addKeyword({ "Chester Kahs" }, StdModule.say, { npcHandler = npcHandler, text = "I never found any rumour concerning him, isn't that odd?" })
+keywordHandler:addKeyword({ "chester kahs" }, StdModule.say, { npcHandler = npcHandler, text = "I never found any rumour concerning him, isn't that odd?" })
 keywordHandler:addKeyword({ "elane" }, StdModule.say, { npcHandler = npcHandler, text = "They say she killed over a dozen husbands already." })
 keywordHandler:addKeyword({ "gamel" }, StdModule.say, { npcHandler = npcHandler, text = "This man lives in the darkness like a rat and is also as handsome as one of them. He surely is up to no good and often consorts with sinister strangers." })
 keywordHandler:addKeyword({ "sinister strangers" }, StdModule.say, { npcHandler = npcHandler, text = "Just last week a one eyed man, who had a room at Frodo's, met him in the middle of the night." })

@@ -179,7 +179,7 @@ nodeLevels:addChildKeyword({ "9" }, StdModule.say, { npcHandler = npcHandler, on
 nodeLevels:addChildKeyword({ "8" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "For level 8 I have {Find Person} for 80 gold, {Light} for free and {Light Healing} for free." })
 nodeLevels:addChildKeyword({ "1" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "For level 1 I have {Magic Patch} for free, {Swift Jab} for free and {Tiger Clash} for free." })
 
-keywordHandler:addKeyword({ "seek", "Seek" }, StdModule.say, {
+keywordHandler:addKeyword({ "seek" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"Since Manop brought you here, you must be strong at heart, firm of will and eager to learn. ...",
@@ -188,7 +188,7 @@ keywordHandler:addKeyword({ "seek", "Seek" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "three-fold path", "Three-Fold Path" }, StdModule.say, {
+keywordHandler:addKeyword({ "three%-fold path" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"All initiates have to undergo the Three-Fold path to understand the way of the Merudri and become true warrior monks. ...",
@@ -199,12 +199,12 @@ keywordHandler:addKeyword({ "three-fold path", "Three-Fold Path" }, StdModule.sa
 	},
 })
 
-keywordHandler:addKeyword({ "king", "King" }, StdModule.say, {
+keywordHandler:addKeyword({ "king" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Monks are no subjects and there is no king without subjects. Our community is bound by tradition and harmony. Our {hierarchies} are shaped by our legacy.",
 })
 
-keywordHandler:addKeyword({ "hierarchies", "Hierarchies" }, StdModule.say, {
+keywordHandler:addKeyword({ "hierarchies" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"Our hierarchies are based around the concept of the Enpa, spiritual leader and guide to all Merudri, equal, however in rights and power. The Enpa is selected among Merudri and destined to become a warrior monk. ...",
@@ -215,7 +215,7 @@ keywordHandler:addKeyword({ "hierarchies", "Hierarchies" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "legacy", "Legacy" }, StdModule.say, {
+keywordHandler:addKeyword({ "legacy" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"The Merudri, our ancestors, were once separated from their homeland and cut-off from the rest of their civilisation by the creation of a reality rift. ...",
@@ -227,7 +227,7 @@ keywordHandler:addKeyword({ "legacy", "Legacy" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "enpa-deia", "Enpa-Deia" }, StdModule.say, {
+keywordHandler:addKeyword({ "enpa%-deia" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"The successor to the Enpa is selected at a young age. Once chosen, an {Enpa-Deia} will follow a strict regiment of learning and training to adjust to the future role of the Enpa. ...",
@@ -235,7 +235,7 @@ keywordHandler:addKeyword({ "enpa-deia", "Enpa-Deia" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "sempi-enpa", "Sempi-Enpa" }, StdModule.say, {
+keywordHandler:addKeyword({ "sempi%-enpa" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"Sempi-Enpa is the highest state of existence a Dhar-Enpa can achieve - transcending the metaphysical form to become one with the world itself. Eternal, omnipresent, and wielding power beyond mortal comprehension. ...",
@@ -246,12 +246,12 @@ keywordHandler:addKeyword({ "sempi-enpa", "Sempi-Enpa" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "yng", "Yng" }, StdModule.say, {
+keywordHandler:addKeyword({ "yng" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "The Yng, our nemesis, scourge of our ancestors and defining our legacy. Entering our realm through the depths of the reality rift, they terrorised the Merudri for centuries.",
 })
 
-keywordHandler:addKeyword({ "dhar-enpa", "Dhar-Enpa" }, StdModule.say, {
+keywordHandler:addKeyword({ "dhar%-enpa" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"When an Enpa reaches perfect harmony, enlightenment and control, they may choose to transcend their physical form and become Dhar-Enpa - a metaphysical being of pure consciousness and will. ...",
@@ -262,17 +262,17 @@ keywordHandler:addKeyword({ "dhar-enpa", "Dhar-Enpa" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "job", "Job" }, StdModule.say, {
+keywordHandler:addKeyword({ "job" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "I am the current Enpa of our community in this sacred valley.",
 })
 
-keywordHandler:addKeyword({ "name", "Name" }, StdModule.say, {
+keywordHandler:addKeyword({ "name" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "I am Enpa Rudra, welcome to the {valley}.",
 })
 
-keywordHandler:addKeyword({ "valley", "Valley" }, StdModule.say, {
+keywordHandler:addKeyword({ "valley" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "BLUE VALLEY",
 })

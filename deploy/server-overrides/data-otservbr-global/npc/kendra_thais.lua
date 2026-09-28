@@ -79,8 +79,8 @@ keywordHandler:addKeyword({ "passenger" }, StdModule.say, { npcHandler = npcHand
 keywordHandler:addKeyword({ "passage" }, StdModule.say, { npcHandler = npcHandler, text = "Where do you want to go? To {Nostalgia}, {Horror Village}" })
 keywordHandler:addKeyword({ "sail" }, StdModule.say, { npcHandler = npcHandler, text = "Where do you want to go? To {Nostalgia}, {Horror Village}" })
 keywordHandler:addKeyword({ "go" }, StdModule.say, { npcHandler = npcHandler, text = "Where do you want to go? To {Nostalgia}, {Horror Village}" })
-keywordHandler:addKeyword({ "Nostalgia" }, StdModule.say, { npcHandler = npcHandler, text = "This is Nostalgia. Where do you want to go?" })
-keywordHandler:addKeyword({ "Horror Village" }, StdModule.say, { npcHandler = npcHandler, text = "This is Horror Village. Where do you want to go?" })
+keywordHandler:addKeyword({ "nostalgia" }, StdModule.say, { npcHandler = npcHandler, text = "This is Nostalgia. Where do you want to go?" })
+keywordHandler:addKeyword({ "horror village" }, StdModule.say, { npcHandler = npcHandler, text = "This is Horror Village. Where do you want to go?" })
 
 npcHandler:setMessage(MESSAGE_GREET, "Welcome on board, |PLAYERNAME|. Where can I {sail} you today?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye. Recommend us if you were satisfied with our service.")

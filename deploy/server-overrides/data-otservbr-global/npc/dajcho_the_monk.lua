@@ -36,12 +36,12 @@ npcConfig.voices = {
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 
-keywordHandler:addKeyword({ "blue valley", "Blue Valley" }, StdModule.say, {
+keywordHandler:addKeyword({ "blue valley" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Our valley has been the center of our lives for generations. We are born here, learn the Merudri ways of our ancestors and no matter where our paths may take us, will return to this place eventually.",
 })
 
-keywordHandler:addKeyword({ "pilgrimage", "Pilgrimage" }, StdModule.say, {
+keywordHandler:addKeyword({ "pilgrimage" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"I am currently on the path, my pilgrimage has led to severe difficulties, however and I have returned, prematurely, to the valley. ...",
@@ -50,12 +50,12 @@ keywordHandler:addKeyword({ "pilgrimage", "Pilgrimage" }, StdModule.say, {
 	},
 })
 
-keywordHandler:addKeyword({ "experiences", "Experiences" }, StdModule.say, {
+keywordHandler:addKeyword({ "experiences" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "The experiences I made on my pilgrimage are mine and mine alone. It is of my own free will to share them with fellow Merudri only as of now.",
 })
 
-keywordHandler:addKeyword({ "Enpa-Deia", "enpa-deia" }, StdModule.say, {
+keywordHandler:addKeyword({ "enpa%-deia" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Pema will be the successor to our Enpa Rudra. She will continue to fight for our legacy with just as much passion and wisdom when her time comes.",
 })

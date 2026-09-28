@@ -36,17 +36,17 @@ npcConfig.voices = {
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 
-keywordHandler:addKeyword({ "name", "Name" }, StdModule.say, {
+keywordHandler:addKeyword({ "name" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Name is Saih, I greet you, pilgrim.",
 })
 
-keywordHandler:addKeyword({ "blue valley", "Blue Valley" }, StdModule.say, {
+keywordHandler:addKeyword({ "blue valley" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "The valley has been our home as it has been the home of our ancestors who were separated from the birth-place. It is a place worth fighting for. As is the legacy of the Merudri and everything we achieved.",
 })
 
-keywordHandler:addKeyword({ "merudri", "Merudri" }, StdModule.say, {
+keywordHandler:addKeyword({ "merudri" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "We are Merudri, this valley has been our sanctuary for centuries and is the only thing left from our true ancestral home.",
 })
