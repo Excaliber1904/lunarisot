@@ -20,6 +20,7 @@ function Write-Lf([string]$src, [string]$dst) {
 
 Write-Host "Bundle: installer and scripts"
 Write-Lf "$PSScriptRoot\linux\install.sh" "$Stage\install.sh"
+Write-Lf "$PSScriptRoot\config-settings.lua" "$Stage\config-settings.lua"
 New-Item -ItemType Directory -Force "$Stage\setup", "$Stage\login-server" | Out-Null
 Write-Lf "$PSScriptRoot\linux\backup.sh" "$Stage\setup\backup.sh"
 Write-Lf "$PSScriptRoot\linux\tibiaot" "$Stage\setup\tibiaot"

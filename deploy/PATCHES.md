@@ -180,6 +180,22 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 | `toggleDownloadMap` | `false` | map is installed by the installer |
 | `coinImagesURL` | `https://<domain>/images/store/` (local: `http://127.0.0.1:8080/images/store/`) | where players' clients download store pictures; the default 127.0.0.1 would point every player at their own computer |
 
+## Launch changes (`deploy/LAUNCH-PLAN.md`)
+
+Game and branding settings live in **`deploy/config-settings.lua`** (tracked, no secrets). `deploy/apply-config.ps1`
+writes them into the local `server/config.lua` (git-ignored) and keeps `login-server/.env` `SERVER_NAME` equal to
+`serverName`; `install.sh` applies the same file on every VPS run, before its host settings (`ip`, `url`, `mysql*`,
+`--name`). Before this, gameplay values changed in the local `config.lua` never reached the VPS, which starts from
+Canary's stock `config.lua.dist`. Check with `deploy\apply-config.ps1 -Check` (local) and
+`deploy\tests\install-settings-check.ps1` (runs install.sh's own settings code on a stock `config.lua.dist`).
+
+| Setting | Value | Why |
+|---|---|---|
+
+| File | Why |
+|---|---|
+| `deploy/config-settings.lua`, `deploy/apply-config.ps1` (new), `deploy/linux/install.sh`, `deploy/build-bundle.ps1`, `deploy/tests/install-settings-check.ps1` / `.sh` (new) | The settings mechanism above. `install.sh`'s default `--name` is now `serverName` from the settings file. The file started with the values in use on 2026-09-28 (no change in behaviour); the rows above list what changed since. |
+
 ## MyAAC (website) - patched files
 
 | File | Change |

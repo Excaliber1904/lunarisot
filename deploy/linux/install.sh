@@ -8,7 +8,7 @@
 #   --domain NAME     domain that points (DNS A record) at this server        (required)
 #   --email ADDRESS   e-mail for the Let's Encrypt HTTPS certificate. Passing it means you
 #                     accept the Let's Encrypt Subscriber Agreement. Omit to skip HTTPS for now.
-#   --name NAME       server name shown in the client and website          (default: TibiaOT)
+#   --name NAME       server name shown in the client and website (default: serverName in config-settings.lua)
 #   --ip ADDRESS      public IPv4 players connect to             (default: auto-detected)
 #   --location CODE   world location shown in the character list  (default: USA)
 #   --timezone TZ     server time zone; the daily server save runs at 06:00 in it
@@ -21,7 +21,7 @@ set -euo pipefail
 
 DOMAIN=""
 EMAIL=""
-SERVER_NAME="TibiaOT"
+SERVER_NAME=""
 PUBLIC_IP=""
 LOCATION="USA"
 TIMEZONE="America/New_York"
@@ -43,6 +43,13 @@ step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33mWARNING: %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
+BUNDLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SETTINGS="$BUNDLE/config-settings.lua" # tracked game settings (rates, world type, branding...), applied to config.lua
+[[ -f "$SETTINGS" ]] || die "Bundle incomplete: config-settings.lua missing. Upload and unpack the whole tibiaot-bundle."
+if [[ -z "$SERVER_NAME" ]]; then
+	SERVER_NAME="$(sed -nE 's/^serverName[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p' "$SETTINGS" | head -n 1)"
+fi
+
 [[ $EUID -eq 0 ]] || die "Run as root: sudo bash install.sh --domain ..."
 [[ -n "$DOMAIN" ]] || die "--domain is required (see --help)"
 [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "Invalid domain: $DOMAIN"
@@ -56,7 +63,6 @@ die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 [[ "${ID:-}" == "ubuntu" ]] || die "This installer supports Ubuntu (found: ${PRETTY_NAME:-unknown})"
 dpkg --compare-versions "${VERSION_ID:-0}" ge "24.04" || die "Ubuntu 24.04 or newer required (Canary's Linux build targets 24.04)"
 
-BUNDLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE=/opt/tibiaot
 SERVER="$BASE/server"
 WEB=/var/www/tibiaot
@@ -207,6 +213,14 @@ set_lua() { # key value
 		echo "$1 = $2" >> "$SERVER/config.lua"
 	fi
 }
+# Game settings first; the host-specific values below (and --name) win over them.
+while IFS= read -r line || [[ -n "$line" ]]; do
+	[[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$ ]] || continue
+	key="${BASH_REMATCH[1]}" value="${BASH_REMATCH[2]}"
+	[[ "$value" != *[\|\&\\]* && "$value" != *--* ]] || die "config-settings.lua: value of $key contains | & \\ or --"
+	set_lua "$key" "$value"
+done < "$SETTINGS"
+echo "Applied game settings from config-settings.lua"
 set_lua mysqlHost '"127.0.0.1"'
 set_lua mysqlPort 3306
 set_lua mysqlUser '"canary"'
