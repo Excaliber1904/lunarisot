@@ -11,6 +11,10 @@ if not testDir or testDir == "" then
 	return
 end
 
+-- tests run one after another (many wait for NPC answers or timers): the next starts when the previous is done
+local queue, current = {}, nil
+local startNext
+
 local function newTest(player, name)
 	local t = { name = name, playerId = player:getId(), passed = 0, failed = 0, finished = false }
 
@@ -103,6 +107,8 @@ local function newTest(player, name)
 		end
 		t.finished = true
 		t.log(string.format("DONE %d passed, %d failed", t.passed, t.failed))
+		current = nil
+		addEvent(startNext, 1000)
 	end
 
 	t.run = run
@@ -128,10 +134,25 @@ function test.onSay(player, words, param)
 		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "The test file must return function(t): " .. tostring(fn))
 		return true
 	end
-	local t = newTest(player, name)
-	t.log("START")
-	t.run(fn)
+	queue[#queue + 1] = { playerId = player:getId(), name = name, fn = fn }
+	if not current then
+		startNext()
+	end
 	return true
+end
+
+startNext = function()
+	if current then
+		return
+	end
+	local nextTest = table.remove(queue, 1)
+	local player = nextTest and Player(nextTest.playerId)
+	if not player then
+		return
+	end
+	current = newTest(player, nextTest.name)
+	current.log("START")
+	current.run(nextTest.fn)
 end
 
 test:separator(" ")
