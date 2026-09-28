@@ -41,7 +41,13 @@ function spawnRaidsEvent.onThink(interval, lastExecution, thinkInterval)
 		for i = 1, #raidsToSpawn do
 			local currentRaidSchedule = raidsToSpawn[i][getRealTime()]
 			if currentRaidSchedule and not currentRaidSchedule.alreadyExecuted then
-				Game.startRaid(currentRaidSchedule.raidName)
+				-- the raids.xml raids run in the Lua raid system now (scripts/raids/legacy.lua)
+				local raid = Raid.registry[currentRaidSchedule.raidName]
+				if raid then
+					raid:tryStart(true)
+				else
+					Game.startRaid(currentRaidSchedule.raidName)
+				end
 				currentRaidSchedule.alreadyExecuted = true
 			end
 		end
