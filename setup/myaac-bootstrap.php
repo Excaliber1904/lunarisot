@@ -420,6 +420,10 @@ HTML;
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'downloads' AND body LIKE '%drive.google.com%'")->execute([$downloadsBody]);
 // The client zip lives in /files/: a /downloads/ folder would shadow MyAAC's /downloads page.
 $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
+// The website copies every item of a "... Sample" character into each new character, and the game gives the vocation's
+// starting gear at a character's first login (send_first_items.lua). A Sample that was ever logged in has that gear
+// saved, so new characters would start with two sets. Keep only the Samples' store inbox.
+$pdo->exec("DELETE `i` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = `i`.`player_id` WHERE `p`.`account_id` = 1 AND `p`.`name` LIKE '% Sample' AND `i`.`pid` <> 11");
 // LunarisOT branding on installs made before the rename: the first news post and the client zip.
 $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
 $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
