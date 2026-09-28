@@ -7,7 +7,8 @@ local fount = {
 
 local ferumbrasAscendantSacrifice = Action()
 function ferumbrasAscendantSacrifice.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if not target.actionid == 53805 or Tile(Position(33415, 32379, 12)):getItemById(22163) or player:getStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Fount) >= 4 then
+	-- only on the blood well (it tested "not target.actionid == 53805", which is always false: any target counted)
+	if not target or target.actionid ~= 53805 or Tile(Position(33415, 32379, 12)):getItemById(22163) or player:getStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Fount) >= 4 then
 		return false
 	end
 	if item.itemid == 22158 then
