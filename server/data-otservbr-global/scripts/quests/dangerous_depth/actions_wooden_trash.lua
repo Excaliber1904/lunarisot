@@ -19,7 +19,7 @@ function dangerousDepthWooden.onUse(creature, item)
 					prisoner:getPosition():sendMagicEffect(CONST_ME_POFF)
 					prisoner:remove()
 				end
-			end, 5 * 60 * 1000, creatureid)
+			end, 5 * 60 * 1000, prisoner and prisoner:getId()) -- (it passed an undefined variable: never removed)
 		else
 			creature:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You find nothing of interest beneath the rubble.")
 			item:getPosition():sendMagicEffect(CONST_ME_POFF)
