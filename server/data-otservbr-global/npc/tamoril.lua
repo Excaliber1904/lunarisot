@@ -104,9 +104,12 @@ local function creatureSayCallback(npc, creature, type, message)
 		if player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter) < 0 then
 			player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter, 0)
 		end
-		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.DragonCounter, 0)
-		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.GelidrazahAccess, 0)
-		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.SecretsCounter, 0)
+		-- only the first time: asking again used to zero the dragon kills, Gelidrazah's access and the sacred sites
+		for _, key in ipairs({ Storage.Quest.U11_02.TheFirstDragon.DragonCounter, Storage.Quest.U11_02.TheFirstDragon.GelidrazahAccess, Storage.Quest.U11_02.TheFirstDragon.SecretsCounter }) do
+			if player:getStorageValue(key) < 0 then
+				player:setStorageValue(key, 0)
+			end
+		end
 	end
 
 	return true

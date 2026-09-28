@@ -28,10 +28,17 @@ function zorvoraxSecrets.onStepIn(creature, item, position, fromPosition)
 
 	if player:getStorageValue(setting.storage) < 1 then
 		player:setStorageValue(setting.storage, 1)
-		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.SecretsCounter, player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.SecretsCounter) + 1)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, setting.msg)
-		return true
 	end
+	-- the counter is the number of sacred sites visited, recounted on every visit: Tamoril used to zero it, which locked
+	-- Zorvorax for good (and repeating a site added nothing); visiting any site again repairs it
+	local visited = 0
+	for _, site in pairs(UniqueTable) do
+		if player:getStorageValue(site.storage) >= 1 then
+			visited = visited + 1
+		end
+	end
+	player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.SecretsCounter, visited)
 	return true
 end
 

@@ -101,12 +101,12 @@ function treasureChest.onUse(player, item, fromPosition, target, toPosition, isH
 		player:addAchievement("Treasure Hunter")
 		player:addItem(setting.name or setting.itemId, setting.count, true)
 		player:setStorageValue(item.uid, 1)
-		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter, player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter) + 1)
+		player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter, math.max(player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter), 0) + 1) -- counts from 0 even before Tamoril
 		return true
 	end
 
 	player:setStorageValue(item.uid, 1)
-	player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter, player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter) + 1)
+	player:setStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter, math.max(player:getStorageValue(Storage.Quest.U11_02.TheFirstDragon.ChestCounter), 0) + 1) -- counts from 0 even before Tamoril
 
 	if setting.name then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You found " .. setting.count .. " " .. setting.name .. ".")
