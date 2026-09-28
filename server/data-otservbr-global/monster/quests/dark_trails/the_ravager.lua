@@ -15,6 +15,7 @@ monster.outfit = {
 
 monster.events = {
 	"TheRavagerDeath",
+	"TheRavagerHeal",
 }
 
 monster.bosstiary = {
@@ -63,6 +64,7 @@ monster.flags = {
 
 monster.events = {
 	"TheRavagerDeath",
+	"TheRavagerHeal",
 }
 
 monster.light = {
