@@ -15,6 +15,8 @@ final class TibiaGameClient
 	private array $key = [];
 	private int $sequence = 0;
 	private string $buffer = '';
+	/** Everything the server sent while logging in (login() reads it itself). */
+	public array $loginMessages = [];
 	public array $opcodes = [];
 	public ?string $refusal = null;
 
@@ -132,6 +134,7 @@ final class TibiaGameClient
 			if ($data === null) {
 				continue;
 			}
+			$this->loginMessages[] = $data;
 			$op = ord($data[0]);
 			if ($op === 0x14 || $op === 0x16) { // refused / waiting list
 				$len = unpack('v', substr($data, 1, 2))[1];

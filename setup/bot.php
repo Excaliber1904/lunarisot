@@ -43,11 +43,34 @@ $watchCreatures = function (string $m) use ($watch, $tag, $start): void {
 	}
 };
 
+// TIBIAOT_BOT_PREMIUM=1: print the premium time the game server sends the client (basic data 0x9F: premium byte, u32
+// "premium until"), the value the client shows on the character list after logout
+$watchPremium = getenv('TIBIAOT_BOT_PREMIUM') === '1';
+$premiumSeen = function (string $m) use ($watchPremium, $tag, $start): void {
+	if (!$watchPremium) {
+		return;
+	}
+	$now = time();
+	$offset = 0;
+	while (($pos = strpos($m, "\x9F", $offset)) !== false) {
+		$offset = $pos + 1;
+		if ($pos + 6 > strlen($m)) {
+			break;
+		}
+		$premium = ord($m[$pos + 1]);
+		$until = unpack('V', substr($m, $pos + 2, 4))[1];
+		if (($premium === 1 && $until >= $now && $until <= $now + 400 * 86400) || ($premium === 0 && $until === 0)) {
+			printf("%s [%6.1fs] premium %s until %d (%.1f days)\n", $tag, microtime(true) - $start, $premium ? 'yes' : 'no', $until, $until ? ($until - $now) / 86400 : 0);
+		}
+	}
+};
+
 try {
 	if (!$client->login($email, $password, $character)) {
 		echo "{$tag} REFUSED: {$client->refusal}\n";
 		exit(1);
 	}
+	array_map($premiumSeen, $client->loginMessages);
 	$end = $start + (float)$seconds;
 	$nextMove = $nextPing = $nextSay = microtime(true);
 	if (getenv('TIBIAOT_BOT_STILL') === '1') {
@@ -58,7 +81,7 @@ try {
 	// Canary drops chat that arrives while it is still finishing the login (a real client takes seconds
 	// to load), so settle first, then send each command and wait for the server to answer.
 	usleep(2000000);
-	array_map($watchCreatures, $client->drain());
+	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); }
 	if (getenv('TIBIAOT_BOT_SECURE') === '0') {
 		$client->setFightModes(2, false, false);
 	}
@@ -68,7 +91,7 @@ try {
 			[, $what, $x, $y, $z, $id, $stack] = $a;
 			$what === 'use' ? $client->useItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack) : $client->rotateItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack);
 			usleep(1000000);
-			array_map($watchCreatures, $client->drain());
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); }
 			continue;
 		}
 		$client->say($cmd);
@@ -76,6 +99,7 @@ try {
 		usleep(1000000);
 		foreach ($client->drain() as $m) {
 			$watchCreatures($m);
+			$premiumSeen($m);
 			// server text messages (0xB4: type byte, u16 length, text); a frame can hold several messages,
 			// e.g. creature updates first, so look for them anywhere in it
 			$offset = 0;
@@ -97,6 +121,7 @@ try {
 	while (microtime(true) < $end) {
 		foreach ($client->drain() as $m) {
 			$watchCreatures($m);
+			$premiumSeen($m);
 			$stats['messages']++;
 			$stats['bytes'] += strlen($m);
 			if ($m === "\x1D") { // server ping -> answer
