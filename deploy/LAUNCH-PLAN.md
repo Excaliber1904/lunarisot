@@ -5,11 +5,11 @@ by updating it** (status, commit, test, next step).
 
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
-**Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. First step:
-D9, store audit (D11), VIP (D12) and the playtest fixes are done. 🛑 Owner: re-check the
-client's premium display / "Premium Features" panel. Next: coins pipeline (with the website VIP page and VIP marker),
-coin price ladder, supporter packs, trust pages. Keep fixing what the playtest finds along the way (owner: always improve the player
-experience).
+**Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. Done: D9,
+store audit (D11), VIP (D12), playtest fixes, coins pipeline with Stripe/PayPal/NOWPayments (D14, D15; sandbox, local
+mock), website VIP page and marker, VIP sync, tibiacom (D16). 🛑 Owner: re-check the client's premium display /
+"Premium Features" panel (not checked yet on 2026-09-28). Next: supporter packs, trust pages, phase baseline. Keep
+fixing what the playtest finds along the way (owner: always improve the player experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
 search the datapack with PowerShell `Select-String`. Running `run.ps1 -Restart` (or a wrapper with `-Restart`) from
@@ -32,6 +32,9 @@ files) and read `logs\canary-*.log` instead.
 | D10 | Premium and VIP (owner, Phase 1 playtest) | **Every character is premium** (the client showed free accounts: login server fixed, f68d91a). **VIP is bought on the website**, like RubinOT: website coin/VIP purchase (Phase 2 coins pipeline), VIP as account days (`isVip`), benefits per Phase 2. Inspiration RubinOT + Aurera, own identity. | 2026-09-28 |
 | D12 | VIP perks, price, where sold | **Perks approved**: +10% exp, exercise 10% faster, +10 hp / +20 mana every 3 s, 10 days house absence, Celestial Avenger outfit + 3 Pegasus mounts while VIP (plus "is VIP" on look, `!serverinfo` section). Skipped: loot bonus, idle stay-online, VIP-only autoloot, familiar cooldown, crit/familiar damage (combat power), wheel/imbuement (C++), NPC full bless (`!bless` already does it). **Sold in the store and on the website** (same coins). **Price (owner, confirmed 2026-09-28): 300 / 850 / 1,600 / 3,000 coins** for 30 / 90 / 180 / 360 days (20% above real Tibia premium per month; a year costs the same as a real Tibia year). VIP is LunarisOT's own (`accounts.vip_until`), not Canary's premium-day VIP. | 2026-09-28 |
 | D13 | Twist of Fate on world 1 | World 1 stays **Optional PvP** (owner, re-confirmed). Twist of Fate can never trigger there (no player damage outside arenas; arena deaths lose nothing; verified in `p1_world_type` and the engine's death code), so it stays greyed out. RubinOT runs the same standard world types (6 Optional PvP worlds); PvP players go to Open/Retro worlds (our world 2). 🛑 owner may still ask to sell it anyway. | 2026-09-28 |
+| D14 | Payment providers | **Stripe (cards, Apple/Google Pay) + NOWPayments (crypto) + PayPal.** Terms and fees checked 2026-09-28: Stripe 2.9% + $0.30 (+1.5% foreign cards, $15 dispute), allows in-game currency sold by the world's operator; PayPal 3.49% + $0.49 (+1.5% international, $15-20 dispute), OTLand reports frequent OT chargebacks; NOWPayments ~0.5-1%, no chargebacks. Stripe and PayPal both forbid selling what infringes someone else's IP, so either can close the account: that is why there are three, one of them crypto. Mercado Pago/PIX need a Brazilian (or LatAm) business: later if a partner has one. Tebex (merchant of record, 5%) does not list Tibia-based games. | 2026-09-28 |
+| D15 | Coin price ladder | **$0.04 per coin** (close to real Tibia): 250 Lunari $9.99, 750 (+40 bonus) $29.99, 1,500 (+150) $59.99, 3,000 (+450) $119.99, 6,000 (+1,200) $239.99. VIP month = 300 coins, about $12. USD only. | 2026-09-28 |
+| D16 | Website template | **tibiacom** (owner): the template LunarisOT's look will be built on in Phase 5. Its stock art still says "Tibia" (logo, "Get your Tibia Account" box): must be replaced before launch (trademark, pillar: own identity). | 2026-09-28 |
 | D11 | Store audit policy (`deploy/STORE-AUDIT.md`) | **Keep** cosmetics, house items, hirelings, blessings, exercise weapons, casks/kegs, **potions and runes**, and the power conveniences **XP Boost, Charm Expansion, Permanent Prey Slot, Permanent Hunting Task Slot** (all real Tibia). **Tournament exclusives out of the store**, kept as rewards for events, bosses and founder packs. **Twist of Fate greyed out on Optional-PvP.** Prices stay at real Tibia coin prices. | 2026-09-28 |
 
 ## Blocked (needs engine / client / map)
@@ -116,14 +119,27 @@ Findings of the Phase 1 session (for later phases):
 | Store audit (keep / price / remove per offer) + buy-every-offer test | done | f046a01..b684b9b | `p2_store.ps1` 38/38 (728 offers bought or refused through the real purchase code); `store-catalog-check.ps1` 0 problems | `deploy/STORE-AUDIT.md` + `store-audit-offers.csv` (759 offers, D11). Fixed: server never enforced "not buyable" (6th XP boost at 30, 2nd charm expansion, 11th hireling), house boxes lost with a full inbox, name-change characters, Blood/Heart blessings swapped, Death Redemption did nothing, 6 mounts and Trophy Hunter sold the wrong mount/outfit. Premium Time offers still sell premium days (useless with freePremium): they become VIP in the next task |
 | VIP config + Lua perks; 🛑 owner approves perks and price | done | see git log | `p2_vip.ps1` 37/37, `p2_store.ps1` 38/38, `premium-display-check.ps1` 4/4, `login-premium-check.ps1` 3/3, `p1_premium.ps1` 5/5 | D12. Also fixed (owner playtest): the client showed "1 day" of premium after logout (every account now kept at a year of free premium; VIP moved to `accounts.vip_until`). The official client's "Premium Features" side panel cannot be filled with our content (client-side); with a year of premium it should no longer show: 🛑 owner to re-check in the client. Website VIP page + VIP marker: with the coins pipeline |
 | Owner playtest fixes: skills per vocation, daily reward | done | see git log | `p2_skills` 44/44, `p2_daily_reward` 14/14 | Elite Knight fist/distance swapped, Monk constants and regeneration wrong, None magic 4.0 (TibiaWiki). Daily reward stayed "collected" after a day the server was off at 06:00; extra items could be picked; history text; store inbox message |
-| Coins pipeline plugin (webhook → signature → idempotent credit → log → receipt) | todo | | | Sandbox only |
-| Chargeback / refund handling | todo | | | |
-| 🛑 Providers (≥ 2) | todo | | | |
-| Admin payments page | todo | | | |
-| 🛑 Coin price ladder | todo | | | |
+| Website template: tibiacom (D16) | done | 59dcda7 | web crawl 150 pages / 0 problems | The crawl only followed `href="..."`; tibiacom quotes menu links with `'`, so it saw 10 pages. Fixed |
+| VIP reaches online characters (website VIP, VIP running out while playing) | done | 966de8c | `p2_vip.ps1` 37/37, `p2_payments.ps1` | Global event every minute (`tibiaot_vip_sync.lua`); before, only at the next login |
+| Coins pipeline plugin (webhook → signature → idempotent credit → log → receipt) | done | 2d04949 | `p2_payments.ps1`: 2 rounds payment → in-game store purchase → delivered (8 + 11 game checks), 67 website checks | `website/plugins/lunaris-payments`, keys in `payments.local.php` (template `deploy/payments.example.php`), local provider mock `deploy/tests/payments-mock`. Receipts on the site; e-mail once SMTP is set up (Phase 5/6). Website VIP page (`/vip`) and VIP marker (character page) done here too |
+| Chargeback / refund handling | done | 2d04949 | `p2_payments.ps1` | Refund = refunded share of the coins back; chargeback = the rest back, lock (Canary ban) if spent; won dispute = coins back + unlock |
+| 🛑 Providers (≥ 2) | done | | D14 | Stripe + PayPal + NOWPayments. Real sandboxes not tried yet: needs the owner's accounts (DEPLOY.md "Payments") |
+| Admin payments page | done | 2d04949 | `p2_payments.ps1` (admin section) | Admin > Payments: search, events, ledger, refund (API or by hand), coins by hand with reason, unlock |
+| 🛑 Coin price ladder | done | 2d04949 | `p2_payments.php` (ladder check) | D15 |
 | Launch supporter packs + first-login delivery | todo | | | |
 | Trust pages (ToS, refunds, rules, privacy, where money goes); 🛑 owner review | todo | | | |
 | Phase baseline re-run | todo | | | |
+
+Findings of the Phase 2 session (for later phases):
+- **Deploy gap (Phase 6):** `install.sh` copies the website only on the first install (`if [[ ! -f "$WEB/index.php" ]]`),
+  so website changes (the payments plugin, fixes) never reach an existing VPS on re-runs. Sync the website code on
+  re-runs, keeping `config.local.php`, uploads and caches.
+- **Branding (Phase 5):** tibiacom's stock images say "Tibia" (logo, "Get your Tibia Account"): replace before launch.
+- Canary's own coin updates are read-then-write (C++, `Account::removeCoins`); the website's are atomic. A website
+  change in the same millisecond as an in-game purchase could be lost; the coin ledger would show it. Accepted.
+- Testing the real provider sandboxes from this Windows PC may need a CA bundle for PHP's curl (`curl.cainfo`); the
+  VPS has the system CAs. The local mock needs none.
+- E-mail receipts start working once SMTP is set up (admin panel > Settings > Mail); until then they are on the site.
 
 ## Phase 3: Retention systems
 
