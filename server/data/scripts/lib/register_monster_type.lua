@@ -14,13 +14,21 @@ MonsterType.register = function(self, mask)
 	return registerMonsterType(self, mask)
 end
 
+-- One spawn callback for both parsers below (name: hazard zones; rewardBoss flag: reward chest). Each used to set its
+-- own, and pairs() order decided which one was kept, so a reward boss with a name could get no reward chest at all.
+local function onSpawnCallback(monster, spawnPosition)
+	HazardMonster.onSpawn(monster, spawnPosition)
+	local monsterType = monster:getType()
+	if monsterType and monsterType:isRewardBoss() then
+		monster:setReward(true)
+	end
+end
+
 registerMonsterType.name = function(mtype, mask)
 	if mask.name then
 		mtype:name(mask.name)
 		-- Try register hazard monsters
-		mtype.onSpawn = function(monster, spawnPosition)
-			HazardMonster.onSpawn(monster, spawnPosition)
-		end
+		mtype.onSpawn = onSpawnCallback
 	end
 end
 registerMonsterType.description = function(mtype, mask)
@@ -198,9 +206,7 @@ registerMonsterType.flags = function(mtype, mask)
 		end
 		if mask.flags.rewardBoss then
 			mtype:isRewardBoss(mask.flags.rewardBoss)
-			mtype.onSpawn = function(monster, spawnPosition)
-				monster:setReward(true)
-			end
+			mtype.onSpawn = onSpawnCallback
 		end
 		if mask.flags.familiar then
 			mtype:familiar(mask.flags.familiar)
