@@ -15,17 +15,6 @@ local function loadMap()
 	Game.loadMap(DATA_DIRECTORY .. "/world/world_changes/full_moon/final.otbm")
 end
 
-local function removeFeroxa(feroxa)
-	if not feroxa then
-		return true
-	end
-
-	feroxa = Game.createMonster("Feroxa", Position(33380, 31537, 11), true, true)
-	if feroxa then
-		addEvent(removeFeroxa, 5 * 60 * 1000, feroxa:getId())
-	end
-end
-
 local function final()
 	local specs, spec = Game.getSpectators(Position(33430, 31537, 11), false, false, 18, 18, 18, 18)
 	for i = 1, #specs do
@@ -43,8 +32,8 @@ local function final()
 	if spec then
 		spec:say("You are the contenders. This is your only chance to break the Curse of The Full Moon. Make it count!", TALKTYPE_MONSTER_SAY, false, nil, Position(33419, 31539, 10))
 	end
-	local feroxa = Game.createMonster("Feroxa", Position(33380, 31537, 11), true, true)
-	addEvent(removeFeroxa, 5 * 60 * 1000, feroxa:getId())
+	-- one Feroxa per full moon (a "removeFeroxa" timer used to add another one every 5 minutes until the restart)
+	Game.createMonster("Feroxa", Position(33380, 31537, 11), true, true)
 end
 
 function removeItems()
