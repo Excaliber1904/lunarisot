@@ -17,5 +17,5 @@ function heroRathletonReward.onUse(player, item, fromPosition, target, toPositio
 	return true
 end
 
-heroRathletonReward:uid(24850)
+heroRathletonReward:uid(9299)
 heroRathletonReward:register()
