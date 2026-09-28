@@ -5,11 +5,12 @@ by updating it** (status, commit, test, next step).
 
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
-**Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. Done: D9,
-store audit (D11), VIP (D12), playtest fixes, coins pipeline with Stripe/PayPal/NOWPayments (D14, D15; sandbox, local
-mock), website VIP page and marker, VIP sync, tibiacom (D16). 🛑 Owner: re-check the client's premium display /
-"Premium Features" panel (not checked yet on 2026-09-28). Next: supporter packs, trust pages, phase baseline. Keep
-fixing what the playtest finds along the way (owner: always improve the player experience).
+**Current phase: 2 (monetisation) - all built and tested, 🛑 waiting for the owner's sign-off.** Phase 1 signed off on
+2026-09-28. Phase 2 done: D9, store audit (D11), VIP (D12), playtest fixes, coins pipeline with Stripe/PayPal/NOWPayments
+(D14, D15; sandbox with a local mock), website VIP page and marker, VIP sync, tibiacom (D16), Founder packs (D17), trust
+pages (D18), bank and outfit fixes, clean baseline. 🛑 Owner: the Phase 2 checklist below (premium display re-check,
+trust page review, a sandbox purchase), then Phase 3 (retention menu). Keep fixing what the playtest finds along the
+way (owner: always improve the player experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
 search the datapack with PowerShell `Select-String`. Running `run.ps1 -Restart` (or a wrapper with `-Restart`) from
@@ -35,6 +36,8 @@ files) and read `logs\canary-*.log` instead.
 | D14 | Payment providers | **Stripe (cards, Apple/Google Pay) + NOWPayments (crypto) + PayPal.** Terms and fees checked 2026-09-28: Stripe 2.9% + $0.30 (+1.5% foreign cards, $15 dispute), allows in-game currency sold by the world's operator; PayPal 3.49% + $0.49 (+1.5% international, $15-20 dispute), OTLand reports frequent OT chargebacks; NOWPayments ~0.5-1%, no chargebacks. Stripe and PayPal both forbid selling what infringes someone else's IP, so either can close the account: that is why there are three, one of them crypto. Mercado Pago/PIX need a Brazilian (or LatAm) business: later if a partner has one. Tebex (merchant of record, 5%) does not list Tibia-based games. | 2026-09-28 |
 | D15 | Coin price ladder | **$0.04 per coin** (close to real Tibia): 250 Lunari $9.99, 750 (+40 bonus) $29.99, 1,500 (+150) $59.99, 3,000 (+450) $119.99, 6,000 (+1,200) $239.99. VIP month = 300 coins, about $12. USD only. | 2026-09-28 |
 | D16 | Website template | **tibiacom** (owner): the template LunarisOT's look will be built on in Phase 5. Its stock art still says "Tibia" (logo, "Get your Tibia Account" box): must be replaced before launch (trademark, pillar: own identity). | 2026-09-28 |
+| D17 | Founder (launch supporter) packs | **Three moon packs, sold only until the launch (2026-12-12 00:00 server time):** Crescent $19.99 (500 Lunari + Jousting Eagle), Half Moon $49.99 (1,300 Lunari + Jousting Eagle + Lion of War outfit), Full Moon $99.99 (2,700 Lunari + Jousting Eagle + Cerberus Champion + Lion of War + 30 days VIP); every pack gives the Founder mark. Delivered on the first login after the launch (Lunari/VIP once per account, items on every character). These exclusives are never sold or given again; the Dragon Slayer outfit and the tournament house items stay for events and bosses. | 2026-09-28 |
+| D18 | Rules and refunds | **Multi-client allowed, at most 2 characters online per person, each played by hand. Real-money trading forbidden** (ban; no help with scams). **Refunds: unspent Lunari within 14 days on request; spent Lunari, started VIP and store items not; Founder packs until the launch.** A chargeback instead of asking locks the account while coins are missing. | 2026-09-28 |
 | D11 | Store audit policy (`deploy/STORE-AUDIT.md`) | **Keep** cosmetics, house items, hirelings, blessings, exercise weapons, casks/kegs, **potions and runes**, and the power conveniences **XP Boost, Charm Expansion, Permanent Prey Slot, Permanent Hunting Task Slot** (all real Tibia). **Tournament exclusives out of the store**, kept as rewards for events, bosses and founder packs. **Twist of Fate greyed out on Optional-PvP.** Prices stay at real Tibia coin prices. | 2026-09-28 |
 
 ## Blocked (needs engine / client / map)
@@ -45,6 +48,7 @@ files) and read `logs\canary-*.log` instead.
 | MAP-015 Oskayaat underground | Needs an .otbm edit | Crack says "too narrow" until the tile exists (done) |
 | Guild wars on world 1 | Optional-PvP: the engine refuses player attacks before any Lua event (combat.cpp) | Arena PvP zones on the map; wars on world 2 (Open PvP) |
 | House level requirement (RubinOT: 300) | The engine never checks `houseBuyLevel` for Cyclopedia bids | None without engine changes; real Tibia has none either |
+| "Founder" as a Cyclopedia title | Titles are hard-coded in C++ (`Game::m_titles`), sent to the client by id | Look text ("He is a Full Moon Founder."), the Founder line on the website's character page |
 | House bid rules | `Game::playerCyclopediaHouseBid` sends the refusal (one bid per account, no Rookgaard, guild-hall rank) but does not return, so the bid still goes through | GM check: `SELECT bidder, COUNT(*) FROM houses WHERE bidder > 0 GROUP BY bidder HAVING COUNT(*) > 1` (add to the GM handbook / admin report, Phase 6) |
 
 ## Phase 0: Decisions and baseline
@@ -126,9 +130,25 @@ Findings of the Phase 1 session (for later phases):
 | 🛑 Providers (≥ 2) | done | | D14 | Stripe + PayPal + NOWPayments. Real sandboxes not tried yet: needs the owner's accounts (DEPLOY.md "Payments") |
 | Admin payments page | done | 2d04949 | `p2_payments.ps1` (admin section) | Admin > Payments: search, events, ledger, refund (API or by hand), coins by hand with reason, unlock |
 | 🛑 Coin price ladder | done | 2d04949 | `p2_payments.php` (ladder check) | D15 |
-| Launch supporter packs + first-login delivery | todo | | | |
-| Trust pages (ToS, refunds, rules, privacy, where money goes); 🛑 owner review | todo | | | |
-| Phase baseline re-run | todo | | | |
+| Bank commands: negative/fractional amounts (Phase 1 finding) | done (fixed) | 82da4e2 | `p2_bank` 15/15 | Operator-precedence bug in `bank.lua` |
+| Launch supporter packs + first-login delivery | done | eee9388 | `p2_payments.ps1`: Founder delivery 11/11, removal after refund 5/5, website Founder cases | D17. `/founder` page (Shop menu), `lunaris_founders`, game delivery in `data/libs/systems/founder.lua`. If the launch date moves: change `founder.until` in `offers.php` **and** `UPDATE lunaris_founders SET deliver_after = ...` for packs already sold |
+| Trust pages (ToS, refunds, rules, privacy, where money goes); 🛑 owner review | done, 🛑 owner review | 2c5e562 | pages render (crawl) | D18. Text in `setup/trust-pages.php`, editable in Admin > Pages. Not legal advice. The contact address shows "published before the launch" until `ownerEmail` is set |
+| Engine bug: removed outfits came back at login (found by the Founder refund test) | done (fixed) | 6d75bac, 059b377 | `p2_vip_end` 5/5 at two logins, `p2_founder` 6/6, `p2_vip` 37/37 | Canary never deletes old saved outfit keys when the list shrinks: VIP's outfit stayed after VIP ended (a test character had 3 saved copies). `Player.removeOutfitsForever`. Also: a refunded Full Moon pack now takes its 30 VIP days back |
+| Phase baseline re-run | done | | see notes | storage-check 0; mapaudit 0 new lines (`logs/mapaudit-20260928-p2`); web crawl 150 pages / 0 problems (tibiacom); in-game p1/p2 batch 202 checks (world type 7, stages 18, loyalty 17, party 10, QoL 11, welcome 28, commands 38, skills 44, daily reward 14, bank 15); p1_premium 5, p1_stamina 17, p1_houses 22, p1_blessings 9, p2_vip 37, p2_store 38; `p2_payments.ps1` all passed (6 game rounds, 85 website checks); branding, SERVER-INFO, install settings, login premium, premium display, store catalog checks pass; soak 10 min / 10 bots: 11/11 OK, 0 warnings/errors, RAM 1459-1468 MB (`logs/soak-20260928-190214.txt`). Outputs in `logs/baseline-p2/` |
+
+Owner checklist (Phase 2 sign-off). Start everything with `START-SERVER.bat`, and the payment mock (it plays Stripe,
+PayPal and NOWPayments, no real money) with `tools\php\php.exe -S 127.0.0.1:8099 deploy\tests\payments-mock\router.php`:
+1. In the client: log out and back in. Does the character list still say "1 day" of premium? Does the
+   "Premium Features" panel still appear? (open since the VIP session)
+2. On http://localhost:8080 (now tibiacom): Shop > **Buy Lunari**, buy a pack with each payment method on the mock's
+   page, then spend the Lunari in the in-game store.
+3. Shop > **VIP**: buy 30 days while a character is online: the outfit and mounts arrive within two minutes.
+4. Shop > **Founder Packs**: are the names, prices and contents what you want to advertise?
+5. Read **Server Rules**, **Terms of Service**, **Refunds**, **Privacy** (Account menu) and **Where Your Money Goes**
+   (Shop menu). Change them in Admin > Pages or tell me what to change.
+6. Admin panel > **Payments**: your test payments, their webhook events, a refund, adding coins by hand.
+7. When you are ready: open the providers' sandbox accounts (DEPLOY.md "Payments"). I then test against the real
+   sandboxes.
 
 Findings of the Phase 2 session (for later phases):
 - **Deploy gap (Phase 6):** `install.sh` copies the website only on the first install (`if [[ ! -f "$WEB/index.php" ]]`),
@@ -140,6 +160,13 @@ Findings of the Phase 2 session (for later phases):
 - Testing the real provider sandboxes from this Windows PC may need a CA bundle for PHP's curl (`curl.cainfo`); the
   VPS has the system CAs. The local mock needs none.
 - E-mail receipts start working once SMTP is set up (admin panel > Settings > Mail); until then they are on the site.
+- The multi-client limit (2 online, D18) is a rule only: no technical limit yet. A per-IP limit would also hit
+  families and cafés, so decide in Phase 3 (anti-bot) or Phase 6 whether to enforce it (e.g. a GM report instead).
+- LAUNCH-DAY (Phase 7): beta coins from sandbox payments (`lunaris_payments.sandbox = 1`) must not reach the live
+  world; Founder packs deliver themselves at the first login after `deliver_after`.
+- Test tooling: a test wrapper that restarts Canary (e.g. `p1_houses.ps1`) hangs a caller that captured its output
+  through a pipe or `*>` (Canary inherits it). Run such wrappers with `Start-Process` and output files.
+- Any future script that takes an outfit away must use `Player.removeOutfitsForever`, not `removeOutfit`.
 
 ## Phase 3: Retention systems
 
@@ -191,4 +218,5 @@ Findings of the Phase 2 session (for later phases):
 |---|---|---|---|
 | 2026-09-28 | Phase 0 | Baseline clean (storage 0, mapaudit 0 new, crawl 0, soak 11/11); tracker created; decisions D1-D8 recorded | Phase 1: branding, then world type, stages, premium, loyalty |
 | 2026-09-28 | Phase 2 (part 1) | D9 committed; store audit (759 offers, 10 store bugs fixed, buy-every-offer test); VIP built (own `vip_until`, approved perks); owner playtest fixes: premium "1 day" in the client, skills per vocation (EK/Monk/None constants), daily reward rollover; Twist of Fate greyed out (Optional PvP, D13). All p1 tests, storage-check, catalog check green | VIP price confirmed (300/850/1600/3000); owner re-checks the client premium display; then the coins pipeline |
+| 2026-09-28 | Phase 2 (part 2) | Earlier phases re-verified (config, overrides, storage-check, git). tibiacom template (D16); coins pipeline plugin with Stripe/PayPal/NOWPayments (D14, D15), refunds/chargebacks/locks, admin Payments page, website VIP page + marker, VIP sync for online characters; Founder packs (D17) with launch delivery; trust pages (D18); fixes: bank negative amounts, removed outfits coming back (engine bug), Founder refund VIP days; crawl and hang fixes in the test tooling. Baseline clean | 🛑 Owner: Phase 2 checklist (premium display, trust pages, sandbox purchase, provider sandbox accounts); then Phase 3 |
 | 2026-09-28 | Phase 1 | All Phase 1 items built and tested (16 commits from eaaf542, incl. tracker updates); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | Owner playtest done and signed off; Phase 2 next (D9 first, then VIP per D10) |
