@@ -66,19 +66,21 @@ function explorerSocietyFindings.onUse(player, item, fromPosition, target, toPos
 		return true
 	end
 	if player:getStorageValue(item.uid) >= 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(uniqueItem.itemId) .. " is empty.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. item:getName() .. " is empty.")
 		return true
 	end
-	if player:getStorageValue(uniqueItem.storageMission) ~= uniqueItem.storageMissionValue then
+	-- only on that step of the mission (it used to set the mission and the questline at any stage, e.g. the brooch chest
+	-- threw an advanced explorer back to the start)
+	if player:getStorageValue(uniqueItem.storageMission) == uniqueItem.storageMissionValue - 1 then
 		player:addItem(uniqueItem.rewardItemId, 1)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a " .. getItemName(uniqueItem.rewardItemId) .. ".")
 		player:setStorageValue(item.uid, 1)
 		player:setStorageValue(uniqueItem.storageMission, uniqueItem.storageMissionValue)
-		if uniqueItem.storageQuestlineValue > 0 then
+		if uniqueItem.storageQuestlineValue > player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine) then
 			player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine, uniqueItem.storageQuestlineValue)
 		end
-		return true
 	end
+	return true
 end
 
 for index, value in pairs(UniqueTable) do
