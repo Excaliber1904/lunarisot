@@ -45,11 +45,11 @@ staminaTrainerGain = 1
 
 -- Houses
 toggleCyclopediaHouseAuction = true
-daysToCloseBid = 7
-houseRentPeriod = "monthly"
-houseRentRate = 1.0
-houseBuyLevel = 100
-houseLoseAfterInactivity = 30
+daysToCloseBid = 3
+houseRentPeriod = "never"
+houseRentRate = 0.25
+houseBuyLevel = 0
+houseLoseAfterInactivity = 7
 
 -- Blessings
 adventurersBlessingLevel = 21
