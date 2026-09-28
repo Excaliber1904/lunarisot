@@ -12,10 +12,10 @@ function fafnar.onDeath(creature, _corpse, _lastHitKiller, mostDamageKiller)
 	end
 
 	onDeathForParty(creature, mostDamageKiller, function(creature, player)
+		-- only while Alyxo's task runs (1 = started, 300 = done, 301 = reported): it used to count for everyone, forever,
+		-- and Alyxo only accepts exactly 300
 		local kills = player:getStorageValue(storage)
-		if kills == 300 and player:getStorageValue(storage) == 1 then
-			player:say("You slayed " .. creature:getName() .. ".", TALKTYPE_MONSTER_SAY)
-		else
+		if kills >= 1 and kills < 300 then
 			kills = kills + 1
 			player:say("You have slayed " .. creature:getName() .. " " .. kills .. " times!", TALKTYPE_MONSTER_SAY)
 			player:setStorageValue(storage, kills)
