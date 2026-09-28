@@ -36,7 +36,22 @@ local function summonBoss(name, position)
 	position:sendMagicEffect(CONST_ME_TELEPORT)
 end
 
-local function clearArena()
+-- the current fight: a new one starts only when nobody is left in the arena, and a finished or abandoned fight's
+-- timers (boss waves, the 30-minute clear) must not reach the next team
+local runId, runEvents = 0, {}
+
+local function stopRun()
+	for _, eventId in ipairs(runEvents) do
+		stopEvent(eventId)
+	end
+	runEvents = {}
+end
+
+local function clearArena(id)
+	if id and id ~= runId then
+		return -- a later team is fighting
+	end
+	stopRun()
 	local spectators = Game.getSpectators(Position(33063, 31034, 3), false, false, 10, 10, 10, 10)
 	local exitPosition = Position(33049, 31017, 2)
 	for i = 1, #spectators do
@@ -48,6 +63,7 @@ local function clearArena()
 			spectator:remove()
 		end
 	end
+	Game.setStorageValue(TheNewFrontier.Mission09[1], -1) -- the lock was released only when Tirecz died
 end
 
 local theNewFrontierArena = Action()
@@ -63,12 +79,14 @@ function theNewFrontierArena.onUse(player, item, fromPosition, target, toPositio
 		end
 	end
 
-	if Game.getStorageValue(TheNewFrontier.Mission09[1]) == 1 then
+	if Game.getStorageValue(TheNewFrontier.Mission09[1]) == 1 and roomIsOccupied(Position(33063, 31034, 3), true, 10, 10) then
 		return player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The arena is already in use.")
 	end
 
+	clearArena() -- what a team that died or left behind: its waves, its timer, its monsters
+	runId = runId + 1
 	Game.setStorageValue(TheNewFrontier.Mission09[1], 1)
-	addEvent(clearArena, 30 * 60 * 1000)
+	runEvents[#runEvents + 1] = addEvent(clearArena, 30 * 60 * 1000, runId)
 
 	for b = 1, #config.playerPos do
 		local creature = Tile(config.playerPos[b]):getTopCreature()
@@ -79,7 +97,7 @@ function theNewFrontierArena.onUse(player, item, fromPosition, target, toPositio
 
 	for i = 1, #config.bosses do
 		for j = 1, #config.bosses[i] do
-			addEvent(summonBoss, (i - 1) * 90 * 1000, config.bosses[i][j], config.positions[j + (i == 1 and 2 or 0)])
+			runEvents[#runEvents + 1] = addEvent(summonBoss, (i - 1) * 90 * 1000, config.bosses[i][j], config.positions[j + (i == 1 and 2 or 0)])
 		end
 	end
 	return true
