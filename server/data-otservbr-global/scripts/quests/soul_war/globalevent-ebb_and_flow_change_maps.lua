@@ -1,4 +1,12 @@
-local eventCallbacks = {}
+-- One callback for both maps, registered once. (Registering a new one on every map switch piled them up:
+-- the v3.6.1 EventCallback cannot unregister, so every loadMap ran all of them.)
+local updatePlayers = EventCallback("UpdatePlayersEbbFlowMap")
+function updatePlayers.mapOnLoad(mapPath)
+	if mapPath == SoulWarQuest.ebbAndFlow.mapsPath.empty or mapPath == SoulWarQuest.ebbAndFlow.mapsPath.inundate then
+		SoulWarQuest.ebbAndFlow.updateZonePlayers()
+	end
+end
+updatePlayers:register()
 
 local function updateWaterPoolsSize()
 	for _, pos in ipairs(SoulWarQuest.ebbAndFlow.poolPositions) do
@@ -37,20 +45,9 @@ local function clearPendingEvents()
 	end
 end
 
--- Helper function to unregister all event callbacks
-local function unregisterEventCallbacks()
-	for name, callback in pairs(eventCallbacks) do
-		if callback and callback.unregister then
-			callback:unregister()
-		end
-	end
-	eventCallbacks = {}
-end
-
 local function loadMapEmpty()
 	-- Clean up previous events before loading a new map
 	clearPendingEvents()
-	unregisterEventCallbacks()
 
 	local playersInZone = SoulWarQuest.ebbAndFlow.getZone():countPlayers()
 	local monstersInZone = SoulWarQuest.ebbAndFlow.getZone():countMonsters()
@@ -78,19 +75,6 @@ local function loadMapEmpty()
 	Game.loadMap(SoulWarQuest.ebbAndFlow.mapsPath.empty)
 	SoulWarQuest.ebbAndFlow.setLoadedEmptyMap(true)
 	SoulWarQuest.ebbAndFlow.setActive(false)
-
-	local updatePlayers = EventCallback("UpdatePlayersEmptyEbbFlowMap", true)
-	function updatePlayers.mapOnLoad(mapPath)
-		if mapPath ~= SoulWarQuest.ebbAndFlow.mapsPath.empty then
-			return
-		end
-
-		SoulWarQuest.ebbAndFlow.updateZonePlayers()
-	end
-
-	updatePlayers:register()
-	-- Store reference for later cleanup
-	eventCallbacks["UpdatePlayersEmptyEbbFlowMap"] = updatePlayers
 
 	local eventId = addEvent(function()
 		updateWaterPoolsSize()
@@ -121,7 +105,6 @@ end
 
 local function loadMapInundate()
 	clearPendingEvents()
-	unregisterEventCallbacks()
 
 	local playersInZone = SoulWarQuest.ebbAndFlow.getZone():countPlayers()
 	local monstersInZone = SoulWarQuest.ebbAndFlow.getZone():countMonsters()
@@ -153,18 +136,6 @@ local function loadMapInundate()
 	Game.loadMap(SoulWarQuest.ebbAndFlow.mapsPath.inundate)
 	SoulWarQuest.ebbAndFlow.setLoadedEmptyMap(false)
 	SoulWarQuest.ebbAndFlow.setActive(true)
-
-	local updatePlayers = EventCallback("UpdatePlayersInundateEbbFlowMap", true)
-	function updatePlayers.mapOnLoad(mapPath)
-		if mapPath ~= SoulWarQuest.ebbAndFlow.mapsPath.inundate then
-			return
-		end
-
-		SoulWarQuest.ebbAndFlow.updateZonePlayers()
-	end
-
-	updatePlayers:register()
-	eventCallbacks["UpdatePlayersInundateEbbFlowMap"] = updatePlayers
 end
 
 local loadEmptyMap = GlobalEvent("SoulWarQuest.ebbAndFlow")
@@ -200,7 +171,6 @@ local cleanupOnSave = GlobalEvent("EbbFlowCleanupOnSave")
 
 function cleanupOnSave.onSave()
 	clearPendingEvents()
-	unregisterEventCallbacks()
 	return true
 end
 
