@@ -128,13 +128,19 @@ function nargol_death.onDeath(creature)
 		return true
 	end
 
-	Game.createMonster("Regenerating Mass", Position(33423, 31529, 13), false, true)
+	local mass = Game.createMonster("Regenerating Mass", Position(33423, 31529, 13), false, true)
+	if mass then
+		mass:registerEvent("zelos_init") -- (so the ritual timer also sees the last death when it is one of these)
+	end
 
 	addEvent(function()
 		local mass = Creature("Regenerating Mass")
 		if mass then
 			mass:remove()
-			Game.createMonster("Nargol The Impaler", Position(33423, 31529, 13), false, true)
+			local nargol = Game.createMonster("Nargol The Impaler", Position(33423, 31529, 13), false, true)
+			if nargol then
+				nargol:registerEvent("zelos_init")
+			end
 		end
 	end, 30 * 1000)
 
@@ -196,6 +202,7 @@ function magnor_death.onDeath(creature)
 		shards:beginSharedLife(id)
 		shards:registerEvent("SharedLife")
 		shards:registerEvent("shard_death")
+		shards:registerEvent("zelos_init")
 	end
 
 	return true
