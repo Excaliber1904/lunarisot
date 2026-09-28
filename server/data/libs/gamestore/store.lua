@@ -358,6 +358,13 @@ local function canChangeToName(name)
 		end
 	end
 
+	-- TibiaOT: the list above let other characters through (? [ ] ` and accented letters); use the website's rule for
+	-- character names (letters and spaces only).
+	if name:match("[^a-zA-Z ]") then
+		result.reason = "Your new name can only have letters and spaces."
+		return result
+	end
+
 	result.ability = true
 	return result
 end
