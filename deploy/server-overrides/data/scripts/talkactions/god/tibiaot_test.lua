@@ -101,6 +101,29 @@ local function newTest(player, name)
 		return captured
 	end
 
+	-- Loads an NPC script (path relative to the server folder) without creating an NPC type and returns the npcConfig
+	-- it would register (name, shop list...). (Npc:getShopItem() returns nothing in v3.6.1.)
+	function t.npcConfig(path)
+		local realCreate, config = Game.createNpcType, nil
+		Game.createNpcType = function(name)
+			return setmetatable({ name = name }, {
+				__index = function(_, method)
+					return function(_, value)
+						if method == "register" then
+							config = value
+						end
+					end
+				end,
+			})
+		end
+		local ok, err = pcall(dofile, path)
+		Game.createNpcType = realCreate
+		if not ok then
+			error(err, 2)
+		end
+		return config
+	end
+
 	function t.done()
 		if t.finished then
 			return
