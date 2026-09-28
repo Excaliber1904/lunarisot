@@ -1,15 +1,19 @@
 local mirror = Action()
 
+-- the scrying crystal ball comes back a minute after it was blinded, for the next player
 local function revertItem(position, itemId)
-	local item = Tile(position):getItemById(itemId)
-	if item then
-		item:transform(itemId)
+	local tile = Tile(position)
+	if tile and not tile:getItemById(itemId) then
+		local item = Game.createItem(itemId, 1, position)
+		if item then
+			item:setActionId(4001)
+		end
 	end
 end
 
 function mirror.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if player:getStorageValue(Storage.Quest.U8_1.ToBlindTheEnemy.Questline) == 1 then
-		if target:getActionId() == 4001 and target.itemid == 132 then
+		if target and target.isItem and target:isItem() and target:getActionId() == 4001 and target.itemid == 132 then
 			local itemToRemove = Tile(toPosition):getItemById(132)
 			if itemToRemove then
 				itemToRemove:remove()
@@ -24,7 +28,7 @@ function mirror.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 	end
 
-	return onUseMirror(player, item, fromPosition, target, toPosition, isHotkey)
+	return false
 end
 
 mirror:id(3463)
