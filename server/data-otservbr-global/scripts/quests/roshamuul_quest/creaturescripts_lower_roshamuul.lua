@@ -1,6 +1,7 @@
 local setting = {
-	["frazzlemaw"] = ROSHAMUUL_KILLED_FRAZZLEMAWS,
-	["silencer"] = ROSHAMUUL_KILLED_SILENCERS,
+	-- Sandomo pays for these (the names used here were undefined globals, so no kill was ever counted)
+	["frazzlemaw"] = Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Killed_Frazzlemaws,
+	["silencer"] = Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Killed_Silencers,
 }
 
 local lowerRoshamuul = CreatureEvent("RoshamuulKillsDeath")
