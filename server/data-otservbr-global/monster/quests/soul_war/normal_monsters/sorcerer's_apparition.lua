@@ -2,7 +2,7 @@ local mType = Game.createMonsterType("Sorcerer's Apparition")
 local monster = {}
 
 monster.description = "a sorcerer's apparition"
-monster.experience = 28600
+monster.experience = 18870
 monster.outfit = {
 	lookType = 138,
 	lookHead = 95,
