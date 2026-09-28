@@ -157,7 +157,9 @@ function Monster.setReward(self, enable)
 			error("Rewards can only be enabled to rewards bosses.")
 			return false
 		end
-		_G.GlobalBosses[self:getId()] = {}
+		-- keep the participants when it is enabled again: many bosses call this in onAppear, which runs for every
+		-- creature placed in their view (summons, logins), and wiped the reward list mid-fight
+		_G.GlobalBosses[self:getId()] = _G.GlobalBosses[self:getId()] or {}
 		self:registerEvent("BossDeath")
 		self:registerEvent("BossThink")
 	else
