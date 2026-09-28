@@ -1,0 +1,621 @@
+{
+  "area": "Quests and missions (quests-2): formogar_mine_hoist, giant_smithhammer, grave_danger_quest, grimvale, heart_of_destruction, hero_of_rathleton, hidden_threats, hot_cuisine, hunter_outfits_quest, in_service_of_yalahar, killing_in_the_name_of, kilmaresh_quest, koshei_the_deathless_quest, krailos, lions_rock, liquid_black, marapur, mintwallin_quest, mysterious_ornate, no_rest_for_the_wicked, oramond, others, parchment_room, primal_ordeal_quest, raging_mage_tower, roshamuul_quest, rotten_blood_quest, rottin_wood_and_married_men, sea_of_light, secret_service, soul_war, soulpit, spike_tasks, spirit_hunters, svargrond_arena, thais_lighthouse, thais_quest, the_ancient_tombs, the_annihilator, the_ape_city, the_cursed_crystal, the_djinn_war_quest, the_dream_courts_quest (+ their lib/quests files, storages, quest log, driving NPCs)",
+  "findings": [
+    {
+      "id": "Q2-001",
+      "severity": 1,
+      "category": "quest",
+      "title": "Hero of Rathleton: Glooth Horror split script uses undefined 'targetMonster' - Lua error, Empowered Glooth Horror never spawns, second boss can never be finished",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/creaturescripts_glooth_horror.lua:14",
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/creaturescripts_bosses_kill.lua:7-10",
+        "server/data-otservbr-global/monster/quests/hero_of_rathleton/feeble_glooth_horror.lua:56"
+      ],
+      "evidence": "function gloothHorror.onDeath(creature, ...) ... local spawnMonster = Game.createMonster(config[i].monster, targetMonster:getPosition(), true, true)  -- 'targetMonster' is never defined (global nil). The event 'GloothHorror' is registered on Feeble/Weakened/Glooth/Strong Glooth Horror, so every stage death throws 'attempt to index a nil value (global targetMonster)'. The next stage (and finally 'Empowered Glooth Horror', whose death is what RathletonBossDeath uses to open the teleport to the next boss) is never created. Upstream canary main has the same line.",
+      "player_impact": "The Glooth Horror stage of Hero of Rathleton cannot be completed: after killing Feeble Glooth Horror nothing spawns, the boss teleport never turns into the vortex, and the quest chain (Lava room, Professor Maxxen, reward) is blocked; a Lua error is logged on every attempt.",
+      "suggested_fix": "Replace 'targetMonster:getPosition()' with 'creature:getPosition()' in creaturescripts_glooth_horror.lua line 14.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-002",
+      "severity": 2,
+      "category": "quest",
+      "title": "Hero of Rathleton: Professor Maxxen machines registered on aid 9299 (map uses 24867) and Maxxen's chest registered on uid 24850 (map chest has uid 9299) - PATCHES Fast Way fix is unreachable",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/actions_machines_professor_maxxen.lua:31",
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/actions_reward.lua:20",
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/movements_professor_maxxen.lua:70-77",
+        "server/data-otservbr-global/scripts/quests/ferumbras_ascension/actions_mysterious_scroll.lua:3",
+        "logs/mapaudit-baseline-20260927/map-ids.tsv (aid 24867 x8 machines item 21743; uid 9299 item 2472 at 33707,32096,15)"
+      ],
+      "evidence": "heroRathletonProfessor:aid(9299) but the 8 Maxxen machines on the map carry aid 24867 (map-ids.tsv: '24867 0 21743 33607,32031,15' ... 8 rows; no item has aid 9299). The chest in Maxxen's reward room is '0 9299 2472 33707,32096,15' (uid 9299) while heroRathletonReward:uid(24850) - no item has uid 24850 (checked map-ids.tsv and startup tables). movements_professor_maxxen.lua requires Game storage ThirdMachines == 8, which only this action increments. Upstream canary main also registers aid(9299).",
+      "player_impact": "Professor Maxxen's teleport always says 'Not enough energy to use this teleport!', so the final Hero of Rathleton boss is unreachable; the reward chest (glooth bag, platinum, glooth glider blueprint, 'The Professors Nut') can never be opened, so Storage.HeroRathleton.FastWay (the PATCHES.md fix) is never set, the Fast Way teleports stay locked, and the Ferumbras' Ascension mysterious scroll (Rift Runner mount, checks storage 24850) can never be deciphered.",
+      "suggested_fix": "In actions_machines_professor_maxxen.lua use heroRathletonProfessor:aid(24867). In actions_reward.lua register heroRathletonReward:uid(9299) (keep the player storage 24850 as the 'already looted' flag, which the mysterious scroll checks).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-003",
+      "severity": 1,
+      "category": "quest",
+      "title": "Heart of Destruction: Crackler polarity mechanic is dead (local variable shadows the global flag) and the vortex script errors on empty tiles - Rupture access and everything after it is blocked",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/creaturescripts_crackler_transform.lua:1,7",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/movements_vortex_crackler.lua:41-42,52-53,63-64,75-76",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/creaturescripts_depolarized_death.lua:15-16,28-33",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/movements_teleport_heart.lua:23-27,34-47"
+      ],
+      "evidence": "creaturescripts_crackler_transform.lua: 'local cracklerTransform = CreatureEvent(\"CracklerTransform\")' then 'if cracklerTransform == true then' - this compares the local CreatureEvent userdata, never the global flag set by movements_vortex_crackler.lua ('cracklerTransform = true'), so a Crackler never becomes a 'depolarized crackler'. DepolarizedDeath (the only writer of player storage 14322 'Access to Rupture') therefore never fires. In addition, movements_vortex_crackler.lua does 'playerTile = Tile(positions1[i]):getTopCreature(); if playerTile:isPlayer()' - getTopCreature() returns nil on any vortex tile without a creature, so every step while not all 4 vortexes are occupied throws a Lua error. Same code upstream.",
+      "player_impact": "The Cracklers room can never be completed, so no player ever gets storage 14322; the Rupture portal answers 'You don't have access to this portal.', and because Eradicator/Outburst need 14326-14328 and the World Devourer needs 14330/14332, the rest of the Heart of Destruction (World Devourer, imbuement unlocks from Yana) is blocked. Lua errors are logged whenever players walk over the vortex tiles.",
+      "suggested_fix": "Rename the local in creaturescripts_crackler_transform.lua (e.g. 'local cracklerTransformEvent = CreatureEvent(...)') so 'cracklerTransform' refers to the global flag; in movements_vortex_crackler.lua guard 'if playerTile and playerTile:isPlayer() then'.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-004",
+      "severity": 2,
+      "category": "boss",
+      "title": "Heart of Destruction final lever: storages 14334-14336 are never reset on timeout/logout, the polarity-shift loop keeps running and teleports those players back in, and the fight is blocked for everyone while they are online",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/actions_final_lever.lua:49-55,148-178,223-308,451-454",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/creaturescripts_devourer_player_death.lua:1-8",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/creaturescripts_heart_boss_death.lua:1-24"
+      ],
+      "evidence": "doCheckArea() returns true ('Someone is in the area.') if ANY online player has storage 14334/14335/14336 >= 1. These are cleared only on death (DevourerStorage), on the devourer exit vortex (aid 14353), or when all three bosses die. clearHunger/clearDestruction/clearRage (the 30-minute timeout, areaDevourer1-3) only teleport players to 32208,31372,14 and do not reset the storages or stop areaDevourer4; changeArea re-schedules itself every 30 s while devourerBossesKilled < 3 and teleports every online player with those storages into the Hunger/Rage/Destruction rooms ('A polarity shift moves you...'). A player who logs out during the fight keeps the storage. Also clearDevourer is defined as a global twice; the later-loaded creaturescripts_heart_boss_death.lua version does not teleport players, so the 30-minute World Devourer timeout never kicks anyone.",
+      "player_impact": "A team that fails the three-boss phase is pulled back into the boss rooms every 30 seconds from anywhere in the world until they die; any player with a stale storage blocks the World Devourer lever for the whole server whenever they are online ('Someone is in the area.').",
+      "suggested_fix": "In clearHunger/clearDestruction/clearRage (and at lever start for each participant) reset 14334-14336 to -1 and unregister 'DevourerStorage' for the affected players, and stopEvent(areaDevourer4) on timeout; in doCheckArea only check the room tiles (drop the Game.getPlayers() storage loop) or clear stale storages on login; remove the duplicate global clearDevourer (make one of them local with a distinct name).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-005",
+      "severity": 2,
+      "category": "boss",
+      "title": "Heart of Destruction: Eradicator boss-lever exit is on floor 11 inside solid rock (should be floor 14) - players removed at timeout are trapped",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/actions_eradicator.lua:40",
+        "server/data-otservbr-global/scripts/quests/heart_of_destruction/movements_teleport_heart.lua:13",
+        "server/data/libs/functions/boss_lever.lua:261-264,303"
+      ],
+      "evidence": "exit = Position(32218, 31375, 11). BossLever:register() does zone:setRemoveDestination(self.exit) and the timeout event calls zn:removePlayers(). mapaudit DUMP: 32218,31375,11 holds only item 23362 'crater' (unpassable); BOX 32208..32228,31365..31385,11 shows all 8 neighbours blocked ('#'). The Eradicator exit vortex (aid 14348) correctly uses Position(32218, 31375, 14).",
+      "player_impact": "If a team does not kill Eradicator within the boss time limit, every player still in the room is teleported onto an unwalkable crater enclosed by rock on floor 11 and cannot move (logging out does not help) - needs a GM or death.",
+      "suggested_fix": "Change the Eradicator lever exit to Position(32218, 31375, 14) (same as the vortex exit).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-006",
+      "severity": 2,
+      "category": "quest",
+      "title": "Kilmaresh Quest blocked from mission 8 on: ritual scissors registered with nil uid, all mission 8-14 objects (uids 57518-57544, aids 57531-57542) missing from map and startup tables",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_scissors.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_peeler.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_coruja.lua:13",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_sangra.lua:13",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_basin.lua:14",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tortoise.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_lyre.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_cagekey.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tumulo.lua:14",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tumuloerro.lua:14",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua:103",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua:21-22,29",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua:34,44-46",
+        "server/data-otservbr-global/npc/kallimae.lua:88-95,102-118",
+        "server/data-otservbr-global/npc/tefrit.lua:105",
+        "server/data-otservbr-global/npc/yonan.lua:186"
+      ],
+      "evidence": "actions_scissors.lua: 'scissors:uid(uniqueid)' - 'uniqueid' is an undefined global (nil), so the ritual scissors (31327) can never be found. Bark peeler (31328) only comes from uid 57518. Neither item is sold by any NPC nor dropped by any monster (grep of npc/ and monster/). The Eighth-mission NPCs need scissors items (veldt flowers 31325 for Yonan, snake maw 31336 for Shimun, rose 31330 + cloud shreds 31339 for Tefrit) and peeler bark 31329 (Tefrit); Kallimae only continues when all four are 3. Later missions use uids 57525-57530 (owl, bleeding tree, basin, tortoise nest, lyre bag, cage key) and aids 57531-57542 (fire room / vocation tiles) - none exist in map-ids.tsv (only 57505-57507) or in startup/tables. Additional code bugs in the dead parts: movements_tpvoc.lua:34 'player:teleportTo(vocacoes.toPosition)' (undefined global 'vocacoes'), movements_steptile.lua:21 compares a number with an Item and then indexes 'tile.positionTo'. Upstream actions_scissors.lua has the same 'uid(uniqueid)'.",
+      "player_impact": "No player can finish Kilmaresh Quest mission 8 (the four rituals) or anything after it (owl, bleeding tree, basin, the Fafnar/lyre/tortoise tasks, the remains/cage key mission).",
+      "suggested_fix": "Lua-only: give the tools from the NPCs (e.g. Kallimae hands out ritual scissors 31327 and a bark peeler 31328 when starting the Eighth mission, as Yonan already does with the pick), and add ItemUnique/ItemAction entries in startup/tables/item.lua that stamp uids 57525-57530/57543/57544 and aids 57531-57542 onto the correct Kilmaresh map objects (positions must be taken from the real map/TibiaWiki). Fix scissors:uid(...) to a real uid, 'vocacoes' -> 'vocation' in movements_tpvoc.lua, and compare 'tile and tiles.tileId' / use 'tiles.positionTo' in movements_steptile.lua.",
+      "reference": "https://tibia.fandom.com/wiki/The_Kilmaresh_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-007",
+      "severity": 2,
+      "category": "quest",
+      "title": "Kilmaresh: Fafnar cult kill counter never stops, but Alyxo only accepts exactly 300 (report) and exactly 301 (next mission)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/creaturescripts_fafnar.lua:15-22",
+        "server/data-otservbr-global/npc/alyxo.lua:121,130-138,192-202"
+      ],
+      "evidence": "creaturescripts_fafnar.lua: 'if kills == 300 and player:getStorageValue(storage) == 1 then' is never true, so every burning gladiator / priestess of the wild sun kill does 'kills = kills + 1; setStorageValue(storage, kills)' forever (also before the mission is given). alyxo.lua: report requires 'Thirteen.Fafnar == 300' and then sets 301; the follow-up 'mission' requires '== 301' and gives achievement 'Sculptor Apprentice', item 31574 and Fourteen.Remains = 1 without checking Lyre/Presente.",
+      "player_impact": "Killing one cultist too many before saying 'report' (very likely when hunting in a team, or when the last kill is shared) makes the report impossible forever; after reporting, any further kill makes the next step impossible. Conversely a counter that lands exactly on 301 lets the player skip the report and the lyre/tortoise tasks.",
+      "suggested_fix": "Only count while 1 <= kills < 300 and cap at 300: 'local kills = player:getStorageValue(storage); if kills >= 1 and kills < 300 then player:setStorageValue(storage, kills + 1) ... end'.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-008",
+      "severity": 2,
+      "category": "quest",
+      "title": "In Service of Yalahar: killing Inky/Sharptooth/Splasher sets Questline to 41 regardless of progress - skips missions for new players and permanently regresses/blocks advanced players",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/in_service_of_yalahar/quara_leader_kill.lua:15-22",
+        "server/data-otservbr-global/scripts/quests/in_service_of_yalahar/actions_matrix.lua:4-10",
+        "server/data-otservbr-global/scripts/quests/in_service_of_yalahar/actions_mechanism.lua:2-13,24",
+        "server/data-otservbr-global/npc/yalahari.lua:193-201",
+        "server/data-otservbr-global/world/otservbr-monster.xml:164364,164459,164462"
+      ],
+      "evidence": "onDeathForDamagingPlayers(...): 'if player:getStorageValue(bossStorage) < 1 then ... player:setStorageValue(QuaraState, 2); player:setStorageValue(Questline, 41); player:setStorageValue(Mission07, 4)' - no check that the player is on mission 7 (Questline 40/41). The three quara leaders are permanent spawns (spawntime 90). A player past mission 7 who chose the peaceful route (never killed them) and later hunts there is reset to 41; to advance again he must re-do mission 8, but actions_matrix.lua only works while MatrixState < 1 (already 1), so he is stuck at Questline 45. Gate mechanisms check Questline >= value (Factory 45), so access is also lost. A player below 40 who kills a leader jumps straight to 41. Upstream has the same code.",
+      "player_impact": "Completed or advanced characters lose quest progress and quarter access and cannot recover; new characters can skip missions 1-6 of In Service of Yalahar.",
+      "suggested_fix": "Only apply the mission 7 update when the player is on that mission: 'if player:getStorageValue(Questline) == 41 and player:getStorageValue(bossStorage) < 1 then ...' (still record the kill storage otherwise).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-009",
+      "severity": 2,
+      "category": "quest",
+      "title": "Koshei the Deathless: reward door can never be opened - amulet use checks Storage.SweetyCyclops.AmuletStatus == 2, which nothing sets (the NPC now uses KV)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/koshei_the_deathless_quest/action_boss.lua:8-13",
+        "server/data-otservbr-global/npc/a_sweaty_cyclops.lua:257-299,318-331",
+        "server/data-otservbr-global/lib/core/storages.lua:149-152",
+        "server/data-otservbr-global/startup/tables/door_quest.lua:61-62"
+      ],
+      "evidence": "action_boss.lua: 'if player:getStorageValue(Storage.SweetyCyclops.AmuletStatus) == 2 and ... RewardDoor ~= 1 then ... setStorageValue(RewardDoor, 1)'. Storage.SweetyCyclops.AmuletStatus (50521) is never written anywhere; the ported a_sweaty_cyclops.lua now tracks the amulet with player:kv() keys 'koshei-amulet-timer' / 'koshei-amulet-done'. Upstream canary main has the same mismatch.",
+      "player_impact": "Using Koshei's ancient amulet on Koshei's remains does nothing, so RewardDoor is never set and the Koshei the Deathless reward room stays sealed for everyone.",
+      "suggested_fix": "In action_boss.lua accept the KV flag: 'if (player:kv():get(\"koshei-amulet-done\") or player:getStorageValue(Storage.SweetyCyclops.AmuletStatus) == 2) and player:getStorageValue(RewardDoor) ~= 1 then'.",
+      "reference": "https://tibia.fandom.com/wiki/Koshei_the_Deathless_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-010",
+      "severity": 2,
+      "category": "quest",
+      "title": "The Dream Courts (Seven Keys): key counter starts at -1 for four of the six keys, so the old lock (needs exactly 6) can become impossible",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_oldLock.lua:14-18",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_doorInvisible.lua:13",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_colourfulMushroom.lua:7",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_magicalPaint.lua:26",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_sequenceSkulls.lua:49",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_rosebushUse.lua:18-21",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_questDoors.lua:113-114"
+      ],
+      "evidence": "TheSevenKeys.Count is never initialised by Undal/Vanys. rosebushUse normalises (<0 -> 0, then +1) and the Medusa door does '(count < 0 and 1 or count + 1)', but invisible door, colourful mushroom, magical paint and sequence skulls do 'getStorageValue(Count) + 1' (-1 -> 0). actions_oldLock.lua only completes when 'getStorageValue(keysCount) == 6' (then sets 7 and TheSevenKeys.Questline 2).",
+      "player_impact": "If a player's first key is the mushroom, painting, invisible door or skulls, all six keys give a count of 5 and the old lock silently does nothing - The Seven Keys (and the doors gated by TheSevenKeys.Questline 2) cannot be completed.",
+      "suggested_fix": "Use the same normalisation everywhere, e.g. 'player:setStorageValue(Count, math.max(player:getStorageValue(Count), 0) + 1)' in actions_doorInvisible.lua, actions_colourfulMushroom.lua, actions_magicalPaint.lua and actions_sequenceSkulls.lua (and let the old lock accept >= 6).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-011",
+      "severity": 1,
+      "category": "quest",
+      "title": "The Dream Courts: painting portal calls item.getPosition() with a dot - Lua error, the painted portal never teleports",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_magicalPaint.lua:28-34"
+      ],
+      "evidence": "'if item.getPosition() == Position(32104, 31921, 13) or item:getPosition() == ...' - item.getPosition() is called without self, so once TheSevenKeys.Painting == 2 every use of the painting (aid 23109, items 29996/29997) throws a Lua error before player:teleportTo(...).",
+      "player_impact": "After painting the picture, players can never pass through the painting portal (32114,32014,13 <-> 32103,31922,13) for The Seven Keys.",
+      "suggested_fix": "Change 'item.getPosition()' to 'item:getPosition()'.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-012",
+      "severity": 2,
+      "category": "quest",
+      "title": "The Ancient Tombs: Thalas' tomb needs 8 lever pulls but the per-player counter starts at -1, so 8 levers only reach 7 - Thalas' teleport never opens",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_ancient_tombs/actions_active_teleport_switches.lua:36,52",
+        "server/data-otservbr-global/scripts/quests/the_ancient_tombs/movements_enter_thalas_teleport_switches_done.lua (check '< 8')",
+        "server/data-otservbr-global/startup/tables/lever.lua:73-85"
+      ],
+      "evidence": "Each lever does 'player:setStorageValue(storage, player:getStorageValue(storage) + 1)' starting from -1; a lever cannot be reused until its 20-minute reset (which also subtracts 1). Aid 12121 exists on exactly 8 levers (lever.lua and map-ids.tsv), so the maximum is 7, while the Thalas teleport (uid 50135) requires 'ThalasSwitchesGlobalStorage < 8' to fail. (Ashmunrah: 6 levers vs '< 5', Diprath: 11 levers vs '< 7' - reachable.) Same code upstream.",
+      "player_impact": "Nobody can enter Thalas' treasure area; that part of The Ancient Tombs (and the helmet piece from Thalas) cannot be completed.",
+      "suggested_fix": "Normalise the counter in actions_active_teleport_switches.lua: 'player:setStorageValue(storage, math.max(player:getStorageValue(storage), 0) + 1)' and in resetScript 'math.max(player:getStorageValue(storage) - 1, 0)' (then set the thresholds to the lever counts: Ashmunrah 6, Thalas 8), or lower the Thalas threshold to 7.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-013",
+      "severity": 2,
+      "category": "quest",
+      "title": "The Ancient Tombs: Mahrdis' room can be entered only once (entry sets the 'defeated' value and the gate requires exactly 1)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_ancient_tombs/movements_enter_mahrdis_room.lua:10-18",
+        "server/data-otservbr-global/scripts/quests/the_ancient_tombs/movements_all_teleports_tombs_coal_basin.lua:13-20",
+        "server/data-otservbr-global/lib/core/quests/catalog/016_the_ancient_tombs.lua (Mahrdis' Treasure: 1 = need to defeat, 2 = defeated)"
+      ],
+      "evidence": "Teleport uid 40084: 'if getStorageValue(MahrdisTreasure) ~= 1 then teleportTo(fromPosition)' else teleport and 'setStorageValue(MahrdisTreasure, 2)'. The coal basin 9036 only sets it to 1 when it is <= 0. Quest log value 2 reads 'You defeated Mahrdis and received a Helmet Ornament.'",
+      "player_impact": "A player who enters Mahrdis' room and dies or leaves before finishing can never enter again, and the quest log already claims Mahrdis was defeated.",
+      "suggested_fix": "Gate on '< 1' being rejected (allow 1 and 2 until the reward is taken), and move the 'set to 2' to the actual defeat/reward (e.g. the Mahrdis kill or the ornament chest).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-014",
+      "severity": 2,
+      "category": "quest",
+      "title": "Grave Danger: lich-knight bosses killed before starting the quest never count, so 'Graves.Progress >= 12' becomes unreachable",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_boss_kill.lua:63-77",
+        "server/data-otservbr-global/npc/jack_springer.lua:107-134,145",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/movements_enter_tps.lua:54-61",
+        "server/data-otservbr-global/startup/tables/teleport.lua:45-80"
+      ],
+      "evidence": "Boss kill: 'if player:getStorageValue(bossConfig.stor) < 1 then setStorageValue(stor, 1) ... Graves.Progress + 1'. Jack Springer 'late' (quest start) resets Graves.* and Graves.Progress to 0 but not Bosses.*.Killed. The boss portals (aid 14562-14567) only check a timer and the levers only level 250, so the bosses can be fought before starting. After the reset a second kill does not add progress (Killed already 1); 7 graves + 5 bosses = 12 is required for the 'ultimate' step.",
+      "player_impact": "Anyone who joined a friend's Duke Krule/Lord Azaram/Earl Osam/Count Vlarkorth/Sir Baeloc kill before talking to Jack Springer can never reach the King Zelos part or the Hand of the Inquisition outfit.",
+      "suggested_fix": "In creaturescripts_boss_kill.lua gate the progress on the grave storage instead of the kill flag: 'if bossConfig.extra and player:getStorageValue(bossConfig.extra.stor) < 1 then set extra, Progress + 1 end' (Jack Springer already resets the grave storages to 0), or also reset the Bosses.*.Killed storages in the 'late' reset.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-015",
+      "severity": 1,
+      "category": "quest",
+      "title": "Grave Danger: soul-cleanse move event uses 'config' and 'removeTainted' that are locals of another file - Lua error during the Lord Azaram fight",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/movements_soul_cleanse.lua:13,15,20",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_lord_azaram.lua:1,21",
+        "server/data-otservbr-global/scripts/quests/troll_sabotage/movements_teleport.lua:50"
+      ],
+      "evidence": "movements_soul_cleanse.lua: 'creature:teleportTo(config.soulPos)', 'removeTainted()', 'boss:teleportTo(config.centerRoom)'. 'config' and 'removeTainted' are 'local' in creaturescripts_lord_azaram.lua; the only global 'config' is Troll Sabotage's table (no soulPos), and there is no global removeTainted. When Azaram's Soul at full health steps on a soul splinter (item 31160) the script errors before removing the splinter or moving the boss.",
+      "player_impact": "The Lord Azaram soul/splinter mechanic does not work and logs a Lua error each time it triggers.",
+      "suggested_fix": "Move the soul_cleanse MoveEvent into creaturescripts_lord_azaram.lua (same file as the locals), or copy the needed positions and a local removeTainted into movements_soul_cleanse.lua.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-016",
+      "severity": 2,
+      "category": "quest",
+      "title": "Spike Tasks: ghost detector targets random coordinates including solid rock (~25-29% per target unreachable) - Track Ghosts task stuck until restart",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/spike_tasks/actions_ghost_detector.lua:74-98",
+        "server/data/libs/functions/position.lua:148-162"
+      ],
+      "evidence": "'local random = Position(math.random(32171, 32352), math.random(32512, 32671), levelZ)' with no walkability check; success requires 'dx <= 4 and dy <= 4 and dz == 0'. mapaudit BOX of that box: positions with no walkable tile within 4 sqm = 28.8% (z8), 25.5% (z9), 24.4% (z10); the stored target (GHOST_DETECTOR_MAP[guid]) only resets on success or server restart. Canary already ships Position.getFreeSand() (uses ghost_detector_area, requires walkable grey sand) for this purpose, but the action does not use it.",
+      "player_impact": "About half of all Track Ghosts attempts (3 targets) hit an unreachable target; the detector keeps pointing into rock and the task cannot be finished until the next server restart.",
+      "suggested_fix": "Pick a walkable target: loop until 'Tile(pos) and Tile(pos):isWalkable()' (or reuse Position.getFreeSand() restricted to the required z) in both places that pick a random position.",
+      "reference": "https://tibia.fandom.com/wiki/Spike_Tasks",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-017",
+      "severity": 3,
+      "category": "quest",
+      "title": "Spike Tasks: lodestone works without the task and the report ignores the daily cooldown - unlimited fame points and experience (Gnomux shop restrictions are nil)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/spike_tasks/actions_lode_stone.lua:9-12,25-27",
+        "server/data-otservbr-global/npc/gnombold.lua:91-100,147-150",
+        "server/data-otservbr-global/npc/gnomux.lua:28-36",
+        "server/src/server/network/protocol/protocolgame.cpp:9254"
+      ],
+      "evidence": "Lodestone only returns early when progress == 3 (all other tools reject -1, e.g. actions_fertilizer.lua:7 '{ -1, 4 }'), so using 19207 with no task sets Spike_Middle_Charge_Main to 1 and three charges to 3. Gnombold's 'report' -> 'charges' only checks '== 3' and then gives addFamePoint() + 2000 exp; the 20 h Daily is checked only when requesting the task. Gnomux sells the lodestone (19207, 250 gp) to anyone: its shop uses storageKey = SPIKE_MIDDLE_CHARGE_MAIN etc., globals that are defined nowhere (nil -> key 0 -> no restriction per protocolgame.cpp 'itemStorageKey != 0').",
+      "player_impact": "Buy lodestone, charge 3 monoliths, report, repeat - unlimited Spike fame points (rank/access) and experience without the daily limit.",
+      "suggested_fix": "In actions_lode_stone.lua reject '-1' like the other tools ('if table.contains({ -1, 3 }, currentProgress) then return false end'); optionally also check the Daily storage when reporting.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-018",
+      "severity": 3,
+      "category": "quest",
+      "title": "Svargrond Arena: player-death event is never registered - dying keeps the pit progress (free retry from the same pit) and the 10-minute kick later teleports the player from anywhere",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/svargrond_arena/creaturescripts_player_death.lua:1-9",
+        "server/data-otservbr-global/scripts/creaturescripts/others/login_events.lua:3-13",
+        "server/data-otservbr-global/scripts/quests/svargrond_arena/movements_arena_enter.lua:9-14",
+        "server/data-otservbr-global/lib/quests/svargrond_arena.lua:259-274",
+        "server/data-otservbr-global/npc/halvar.lua:78-103"
+      ],
+      "evidence": "CreatureEvent('SvargrondArenaPlayerDeath') (resets PitDoor to 0 on death) is not registered anywhere (no registerEvent/login list contains it; login_events.lua only registers RookgaardAdvance, HealthPillar, YalahariHealth). movements_arena_enter.lua lets anyone with PitDoor 1..10 enter without Halvar. The kick event scheduled per pit (kickPlayer, 600 s) still fires after death and teleports the player to the kick position if PitDoor > 0.",
+      "player_impact": "A player who dies in pit N can walk back and continue from pit N without paying the fee again (real Tibia: pay and start over), and 10 minutes after dying they are suddenly teleported to Svargrond arena from wherever they are.",
+      "suggested_fix": "Register the event for players (add 'SvargrondArenaPlayerDeath' to login_events.lua, or register it when the player enters the arena) and cancel the kick event in its handler (SvargrondArena.cancelEvents(player:getId())).",
+      "reference": "https://tibia.fandom.com/wiki/Svargrond_Arena",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-019",
+      "severity": 1,
+      "category": "quest",
+      "title": "Hero of Rathleton lava room: leftover checkCounter events index changes[0] after a failed run (Lua errors) and fire into the next group's run",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/movements_lava.lua:11-61,92-101"
+      ],
+      "evidence": "Entering schedules 7 events 'addEvent(checkCounter, a * 60 * 1000)'. On failure checkCounter sets LavaChange = 0 and calls 'stopEvent(checkCounter)' (passes a function, stops nothing). The remaining events run with storage = 0: 'local spectators = Game.getSpectators(changes[storage].centerPos, ...)' -> changes[0] is nil -> error. LavaRunning is reset to 0, so a new group can start meanwhile and the old events then advance/teleport the new group at the wrong times.",
+      "player_impact": "Up to six Lua errors per failed lava run and broken timing (early teleports/kicks) for the next team entering within 7 minutes.",
+      "suggested_fix": "Store the 7 event ids and stop them on failure/success (or guard 'if not changes[storage] then return end' and compare a run id captured at scheduling time).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-020",
+      "severity": 1,
+      "category": "quest",
+      "title": "Soul War Ebb and Flow: a new EventCallback is registered on every map switch (every 2 minutes) and never removed - callbacks and zone reloads pile up over uptime",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/soul_war/globalevent-ebb_and_flow_change_maps.lua:41-48,82-93,157-167,182-197",
+        "server/data-otservbr-global/lib/quests/soul_war.lua:485,510-519",
+        "server/src/lua/functions/events/event_callback_functions.cpp:29-33",
+        "server/src/lua/callbacks/event_callback_manager.cpp:16-25"
+      ],
+      "evidence": "loadMapEmpty/loadMapInundate each do 'EventCallback(\"UpdatePlayers...EbbFlowMap\", true)' + register(). The 'true' is skipDuplicationCheck, so the manager appends a new callback each time (event_callback_manager.cpp). The cleanup 'if callback and callback.unregister then callback:unregister()' never runs: v3.6.1 EventCallback only has 'type' and 'register' methods. intervalChangeMap = 2 (minutes), so ~720 callbacks/day; every Game.loadMap runs all of them and half of them call SoulWarQuest.ebbAndFlow.updateZonePlayers() (reloadZone + sendCreatureAppear for every player in the zone).",
+      "player_impact": "Growing CPU/packet load (repeated zone reloads and creature re-sends to Ebb and Flow hunters) the longer the server runs without restart; memory grows with each map switch.",
+      "suggested_fix": "Register one mapOnLoad callback at startup that dispatches on mapPath (empty vs inundate) and remove the per-switch registration; do not rely on EventCallback:unregister on this engine.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-021",
+      "severity": 3,
+      "category": "boss",
+      "title": "Grimvale Feroxa: 'removeFeroxa' creates a new Feroxa every 5 minutes forever instead of removing the old one",
+      "locations": [
+        "server/data-otservbr-global/lib/quests/grimvale.lua:18-27,46-47"
+      ],
+      "evidence": "final(): 'local feroxa = Game.createMonster(\"Feroxa\", ...); addEvent(removeFeroxa, 5 * 60 * 1000, feroxa:getId())'. removeFeroxa(feroxa): 'if not feroxa then return true end; feroxa = Game.createMonster(\"Feroxa\", Position(33380, 31537, 11), true, true); if feroxa then addEvent(removeFeroxa, 5 * 60 * 1000, feroxa:getId()) end' - the id is always non-nil, so a new Feroxa spawns every 5 minutes (killed or not) until restart; Feroxa's final form (feroxa5) has loot.",
+      "player_impact": "After the full-moon event, Feroxa (and its looted final form) can be farmed repeatedly, and unkilled Feroxas accumulate in the room until the next restart.",
+      "suggested_fix": "Make removeFeroxa remove the creature: 'local c = Creature(feroxaId); if c then c:remove() end' and do not respawn.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-022",
+      "severity": 3,
+      "category": "boss",
+      "title": "The Primal Ordeal: The Primal Menace lever has disableCooldown = true (no boss cooldown at all)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/primal_ordeal_quest/the_primal_menace.lua:18,22",
+        "server/data/libs/functions/boss_lever.lua:124-129,193"
+      ],
+      "evidence": "config 'disableCooldown = true'; BossLever:lastEncounterTime() returns 0 when disableCooldown is set, so the 'You have to wait ...' check never blocks. Every other boss lever in this area uses the default cooldown. (Also 'lever = BossLever(config)' leaks a global.) Same in upstream main.",
+      "player_impact": "The Primal Menace (reward boss) can be fought and looted repeatedly without waiting.",
+      "suggested_fix": "Remove 'disableCooldown = true' (use the default 20 h, or set timeToFightAgain explicitly) and make 'lever' local.",
+      "reference": "https://tibia.fandom.com/wiki/The_Primal_Menace",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-023",
+      "severity": 4,
+      "category": "boss",
+      "title": "The Dream Courts: three different day->boss tables - the Dream Scar lever spawns a different boss than the arena map loaded that day",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_dreamscarLevers.lua:72-94",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/globalevents_the_dream_courts.lua:1-9,21",
+        "server/data-otservbr-global/scripts/quests/the_dream_courts_quest/movements_acessTeleports.lua:25-61,106-117"
+      ],
+      "evidence": "Map loader + entry teleport: Mon Alptramun, Tue Izcandar, Wed Malofur, Thu Maxxenius, Fri Izcandar, Sat Plagueroot, Sun Maxxenius. Lever (bossDate): Mon Plagueroot, Tue Malofur Mangrinder, Wed Maxxenius, Thu Alptramun, Fri Izcandar, Sat Maxxenius, Sun Alptramun - 6 of 7 days differ. The entry teleport checks the timer of the map's boss, not the spawned one. Also onUseExtra resets AlptramunSummonsKilled for 'Maxxenius' days instead of Alptramun's.",
+      "player_impact": "On most days the boss is fought in the wrong arena variant (boss-specific floor mechanics missing), players can be blocked by an unrelated boss timer at the entry teleport, and Alptramun's summon counter is not reset between attempts.",
+      "suggested_fix": "Use one table for all three scripts (e.g. make actions_dreamscarLevers.lua use the globalevents_the_dream_courts.lua mapping) and move the AlptramunSummonsKilled reset to the Alptramun branch.",
+      "reference": "https://tibia.fandom.com/wiki/Dream_Scar",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-024",
+      "severity": 4,
+      "category": "boss",
+      "title": "Grave Danger: King Zelos fight has no lich knights - they are never spawned and the ritual timer event is registered on the wrong creature",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/actions_king_zelos.lua:1-28",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_king_zelos.lua:7-28,55-84",
+        "server/data-otservbr-global/monster/quests/grave_danger/bosses/king_zelos.lua:23-24",
+        "server/data-otservbr-global/npc/jack_springer.lua:191"
+      ],
+      "evidence": "The BossLever creates only King Zelos (no 'monsters' list); config.summons (Rewar The Bloody, The Red Knight, Magnor Mournbringer, Nargol the Impaler) in creaturescripts_king_zelos.lua is never used, and none of the knights appear in otservbr-monster.xml. 'zelos_init' (which should run when the last knight dies and store the elapsed time in Zelos' storage 1) is registered on King Zelos himself; storage 1 stays -1, so zelos_damage gives full damage.",
+      "player_impact": "The King Zelos finale (Jack Springer: 'At least four risen lich-knights will be present') is just King Zelos alone with no ritual-time scaling - much easier than intended.",
+      "suggested_fix": "Add the four knights to the lever config ('monsters = { ... }' with config.summons positions), set Zelos' storage 1 to os.time() when created (createFunction), and register 'zelos_init' on the four knights instead of King Zelos.",
+      "reference": "https://tibia.fandom.com/wiki/King_Zelos",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-025",
+      "severity": 4,
+      "category": "quest",
+      "title": "Roshamuul: frazzlemaw and silencer kills are never counted for Sandomo's inquisition gold (undefined globals)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/roshamuul_quest/creaturescripts_lower_roshamuul.lua:1-4,8-11",
+        "server/data-otservbr-global/lib/core/storages.lua:1979-1980",
+        "server/data-otservbr-global/npc/sandomo.lua:57-59,107-109"
+      ],
+      "evidence": "local setting = { [\"frazzlemaw\"] = ROSHAMUUL_KILLED_FRAZZLEMAWS, [\"silencer\"] = ROSHAMUUL_KILLED_SILENCERS } - both globals are defined nowhere (grep of server/), so both entries are nil and onDeath returns at 'if not monster'. Sandomo computes inquisition gold from Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Killed_Frazzlemaws / _Silencers.",
+      "player_impact": "Hunting frazzlemaws/silencers never earns inquisition gold at Sandomo; only mortar deliveries count.",
+      "suggested_fix": "Use Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Killed_Frazzlemaws and ...Roshamuul_Killed_Silencers in the setting table.",
+      "reference": "https://tibia.fandom.com/wiki/Sandomo",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-026",
+      "severity": 4,
+      "category": "npc",
+      "title": "Koshei amulet: a sweaty cyclops takes the 5000 gold before checking the four amulet pieces",
+      "locations": [
+        "server/data-otservbr-global/npc/a_sweaty_cyclops.lua:324-338"
+      ],
+      "evidence": "'if player:removeMoneyBank(5000) then if player:getItemCount(7528) > 0 and ... 7531 > 0 then ... else npcHandler:say(\"Lil' one not have all pieces.\") end'",
+      "player_impact": "Saying yes without all four broken amulet pieces silently costs 5000 gold each time.",
+      "suggested_fix": "Check the four pieces first and only then call removeMoneyBank(5000).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-027",
+      "severity": 4,
+      "category": "item",
+      "title": "In Service of Yalahar: fourth reward chest (uid 30091, yalahari footwraps) does not exist on the map",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/in_service_of_yalahar/actions_reward.lua:30-44",
+        "logs/mapaudit-baseline-20260927/map-ids.tsv (uids 3088/3089/3090 at 32776,31204/31208/31206,7; no 30091)"
+      ],
+      "evidence": "inServiceYalaharReward:uid(3088, 3089, 3090, 30091); only 3088-3090 exist on the map; uid 30091 is in no startup table. Item 50289 'yalahari footwraps' exists in items.xml.",
+      "player_impact": "The yalahari footwraps option of the final reward can never be chosen.",
+      "suggested_fix": "Create the fourth chest with startup/tables/create_item.lua (or reuse an existing container in the reward room) and give it uid 30091 via ItemUnique in startup/tables/item.lua.",
+      "reference": "https://tibia.fandom.com/wiki/In_Service_of_Yalahar_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-028",
+      "severity": 4,
+      "category": "quest",
+      "title": "Global function 'removeItems' defined twice (Grimvale lib and Rottin Wood trap) - Feroxa's area is not cleared before the full-moon maps load",
+      "locations": [
+        "server/data-otservbr-global/lib/quests/grimvale.lua:50-71,83-84",
+        "server/data-otservbr-global/scripts/quests/grimvale/globalevents_grimvale_feroxa.lua:17",
+        "server/data-otservbr-global/scripts/quests/rottin_wood_and_married_men/actions_trap.lua:47,51-66"
+      ],
+      "evidence": "lib/quests/grimvale.lua defines global removeItems() (removes all items and ground in 33415-33445,31522-31554,11) and schedules addEvent(removeItems, ...). scripts/quests/rottin_wood_and_married_men/actions_trap.lua also defines global removeItems() (removes item 12189 near 32651-32668,32178-32190,7). Scripts load after libs, so the Grimvale events call the Rottin Wood version. (actions_trap.lua also defines globals removeMonster/removeTrap and calls setPlayerStorageValue(cid, ...) with an undefined 'cid' inside removeTrap.)",
+      "player_impact": "The Feroxa arena is not wiped before Game.loadMap(middle/final.otbm), so the full-moon layers are loaded on top of the existing tiles (possible duplicate/stacked items in the event area).",
+      "suggested_fix": "Make the Rottin Wood helpers local (local function removeItems ...) or rename them, and make the Grimvale one a SvargrondArena-style table member (e.g. GrimvaleFeroxa.removeItems).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q2-029",
+      "severity": 1,
+      "category": "quest",
+      "title": "Soulpit: using a soul core on the active obelisk references undefined 'creature' - Lua error instead of the 'Someone is fighting' message",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua:24,29-31"
+      ],
+      "evidence": "function soulPitAction.onUse(player, item, ...) ... if target and target:getId() == SoulPit.obeliskActive then creature:sendTextMessage(MESSAGE_EVENT_ADVANCE, \"Someone is fighting in the soulpit!\")  -- 'creature' is not defined in this scope.",
+      "player_impact": "Players trying to start the Soulpit while another team is inside get a Lua error (no message); harmless otherwise.",
+      "suggested_fix": "Use 'player:sendTextMessage(...)'.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-030",
+      "severity": 4,
+      "category": "quest",
+      "title": "Marapur (Timira): corrupted-water stage check is always false, so second-stage points can be collected during the first stage",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/marapur/actions_boss_timira_fight.lua:342-350"
+      ],
+      "evidence": "'if not activeStage == stages.SECOND then return false end' parses as '(not activeStage) == 2' -> false == 2 -> always false, so corrupted water (39267) increments secondStagePoints in any stage; startThirdStage() only checks activeStage when called.",
+      "player_impact": "Using corrupted water early lets the team skip most of the second stage mechanic once the first stage ends.",
+      "suggested_fix": "Write 'if activeStage ~= stages.SECOND then return false end'.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q2-031",
+      "severity": 4,
+      "category": "quest",
+      "title": "Spirit Hunters: magical device mission check passes a boolean as storage key (condition always true)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/spirit_hunters/actions_magical_device.lua:6-15"
+      ],
+      "evidence": "'if player:getStorageValue(Storage.Quest.U8_7.SpiritHunters.Mission01 == 1) then' - the argument is 'false', read as key 0, and any number (including -1) is truthy in Lua, so the tomb part runs without the mission; 'qStorage' and 'position' leak as globals and the 'qStorage == 4' message is unreachable (counter stops at 3).",
+      "player_impact": "The gravestone/slime step of Spirit Hunters can be done without having the mission.",
+      "suggested_fix": "'if player:getStorageValue(Storage.Quest.U8_7.SpiritHunters.Mission01) == 1 then' and make the helpers local.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    }
+  ],
+  "coverage": {
+    "fully_checked": [
+      "formogar_mine_hoist/movements_hoist.lua",
+      "giant_smithhammer/lever.lua",
+      "grave_danger_quest/* (all 24 files incl. cobra_bastion/*)",
+      "grimvale/* (all 9 files) + lib/quests/grimvale.lua",
+      "heart_of_destruction: actions_anomaly, actions_cracklers_lever, actions_devourer_access, actions_eradicator, actions_final_lever, actions_foreshock, actions_outburst, actions_reward, actions_rupture, all 21 creaturescripts_*, all 6 movements_*",
+      "hero_of_rathleton/* (all 15 files)",
+      "hidden_threats/* (4 files)",
+      "hot_cuisine/* (2), hunter_outfits_quest/* (2), krailos/* (1), mintwallin_quest/* (1), mysterious_ornate/* (1), no_rest_for_the_wicked/* (1), parchment_room/* (1), sea_of_light/* (1), spirit_hunters/* (1), the_djinn_war_quest/* (1), thais_quest/* (1), thais_lighthouse/* (2), the_annihilator/* (2), the_ape_city/* (4)",
+      "in_service_of_yalahar/* (all 18 files) + driving NPCs yalahari.lua, palimuth.lua, maritima.lua (mission 6-8 sections)",
+      "killing_in_the_name_of/* (3 files) + lib/quests/killing_in_the_name_of.lua functions (lines 880-1052) + boss storage flow in budrik.lua, lugri.lua, gabel.lua, raymond_striker.lua, grizzly_adams.lua (special tasks)",
+      "kilmaresh_quest/* (all 29 files incl. 1-fafnars-wrath/*) + alyxo.lua, kallimae.lua, yonan.lua, tefrit.lua, narsai.lua mission sections",
+      "koshei_the_deathless_quest/* (3) + a_sweaty_cyclops.lua amulet section",
+      "lions_rock/* (2), liquid_black/* (7), marapur/* (4), oramond/* (5), roshamuul_quest/* (9), rotten_blood_quest/* (9), rottin_wood_and_married_men/* (3), secret_service/* (8), spike_tasks/* (10) + gnombold.lua/gnomux.lua",
+      "others/* except actions_holy_water.lua (11 files)",
+      "primal_ordeal_quest/* (5) + lib/quests/the_primal_ordeal.lua",
+      "raging_mage_tower/* (5)",
+      "svargrond_arena/* (5) + lib/quests/svargrond_arena.lua + halvar.lua",
+      "the_ancient_tombs: actions_active_teleport_switches, actions_dipthrah_signs_doors, actions_oasis_lever_door, actions_ruins_instruments, action_morguthis_wall, movements_all_teleports_tombs_coal_basin, movements_craft_helmet, movements_enter_ashmunrah_teleport_switche_done, movements_enter_diprath_room, movements_enter_mahrdis_room, movements_enter_omruc_specific, movements_enter_thalas_poison_tile, movements_enter_vashresamun_room, movements_peninsula_tomb_maze, movements_step_morguthis_blue_flames, movements_tomb_teleport",
+      "the_cursed_crystal/* (4) + lib/quests/the_cursed_crystal.lua",
+      "the_dream_courts_quest/* (all 36 files)",
+      "soul_war: action-reward_soul_war, moveevent-soul_war_entrances, moveevent-teleport_entrance_reward, moveevent-claustrophobic-inferno-raid, globalevent-ebb_and_flow_change_maps, soul_war_mechanics.lua lines 1-300",
+      "soulpit: soulpit_fight, exalted_core, soul_prism, ondroploot_soul_core",
+      "Jack Springer (jack_springer.lua) Grave Danger dialogue"
+    ],
+    "scanned_only": [
+      "ALL .lua files in the 43 directories + the 6 lib/quests files were run through scripted checks (scratch dir): apicheck.php (method/global calls vs server/src registerMethod + Lua libs), storxref.php (every Storage.* path: read vs write sites across datapack), posdump.php (every Position literal classified against the main map via mapaudit DUMP), idcheck.php (every :aid/:uid registration vs map-ids.tsv + startup/tables + dynamic setActionId), eventcheck.php (every CreatureEvent attached to a monster/registerEvent), capscheck.php (undefined ALL_CAPS globals), globaldup.php (global functions defined in several files)",
+      "heart_of_destruction/actions_charges_lever.lua and actions_sparks_lever.lua (lines 1-104 only via scripted checks)",
+      "the_ancient_tombs: movements_enter_diprath_teleport_switche_done, movements_enter_morguthis_room, movements_enter_omruc_room, movements_enter_rahemos_levers, movements_enter_rahemos_room, movements_enter_thalas_teleport_switches_done, movements_enter_vashresamun_specific (key lines via grep)",
+      "soul_war: soul_war_mechanics.lua lines 300-864, eventcallback_on_combat_taint.lua, spell-eye_beam.lua, spell-fire_beam_cruelty.lua, spell-fire_beam_megalomania.lua, spell-megalomania_blue.lua, spell-soulsnatcher.lua; lib/quests/soul_war.lua (targeted reads only: ebbAndFlow config, updateZonePlayers, taint teleport ~1255-1298)",
+      "soulpit: soulpit_creatureevents.lua, soulpit_intensehex.lua, soulpit_opressor.lua, soulpit_powerless.lua",
+      "others/actions_holy_water.lua (ported verbatim from upstream per PATCHES.md)",
+      "kilmaresh_quest/actions_scissorsfun.lua config table (repetitive; head/tail read)",
+      "lib/quests/killing_in_the_name_of.lua task table (reward/storage lines via grep)",
+      "quest log catalog: only 047_grave_danger, 050_the_dream_courts, 016_the_ancient_tombs entries checked"
+    ],
+    "not_covered": [
+      "Full dialogue audit of all NPCs driving these quests (only the sections tied to the storages above were read; e.g. grizzly_adams.lua task accept/report flow, stricken_soul, undal/vanys, torkada/bloodshades, flickering soul, Soul War NPCs were not read in full)",
+      "Boss monster files (loot tables, bosstiary race ids, elements) for these questlines were not compared with TibiaWiki",
+      "Quest-log catalog entries for most of these questlines (only Grave Danger, Dream Courts, Ancient Tombs spot-checked)",
+      "Reward chest tables in startup/tables/chest.lua for these quests (only Thieves Guild and Koshei entries looked at)",
+      "Value checks against TibiaWiki (e.g. Paw and Fur points per task, boss cooldowns) - only Dream Scar, Primal Menace and Ritual Scissors pages were consulted",
+      "Runtime testing: nothing was executed in-game (server is read-only for this audit)"
+    ],
+    "method_notes": "Read PATCHES.md first and excluded its fixes (KITNO room centres, Faceless Bane/Primal Menace spawn callbacks, Rathleton FastWay key - found that fix unreachable, see Q2-002). Built scripted cross-references in the scratch dir (PHP) and used mapaudit (DUMP/BOX/FIND) to verify positions, items and ids on otservbr.otbm; confirmed engine APIs in server/src (e.g. EventCallback methods, NPC shop storageKey handling, Player(guid), tile FLAG_NOLIMIT teleport). Upstream canary main was fetched for koshei action_boss, quara_leader_kill, actions_scissors, glooth_horror, crackler_transform, professor_maxxen machines, primal_menace, dreamscar levers, thalas teleport - all have the same bugs, so no upstream fix exists to port. Every finding cites the exact code; confidence 'medium' where impact depends on map layout or real-Tibia behaviour not fully verifiable offline."
+  }
+}

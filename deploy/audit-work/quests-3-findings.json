@@ -1,0 +1,489 @@
+{
+  "area": "Quests and missions (group 3): the_explorer_society .. wrath_of_the_emperor (40 questline directories), their lib/quests files, storages, quest-log catalog entries, boss monster files and driving NPCs",
+  "findings": [
+    {
+      "id": "Q3-001",
+      "severity": 2,
+      "category": "quest",
+      "title": "Thieves Guild Mission 6 (Fishnapping) cannot be completed: Theodore Loveless' door never gets action id 51394, and the room can only be entered through that door",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_thieves_guild_quest/actions_fish_napping_key.lua:6",
+        "server/data-otservbr-global/scripts/quests/the_thieves_guild_quest/actions_fish_napping_door.lua:10",
+        "server/data-otservbr-global/startup/tables/door_quest.lua:494-497"
+      ],
+      "evidence": "The key script only works on a target with `target.actionid == 51394`, and the exit script is registered with `theThievesDoor:aid(51394)`. Aid 51394 is not in map-ids.tsv or in any startup table. The door at 32359,32787,6 is item 7941 (\"closed door\"; no Lua action handles 7941). door_quest.lua gives that tile `[Storage.Quest.U8_2.TheThievesGuildQuest.Mission04] = { itemId = false, itemPos = { { x = 32359, y = 32787, z = 6 } } }`, so it carries aid 41714, which nothing handles. A BOX map of 32350-32368,32780-32796,6 shows the fish room (32357-32359,32788-32791), where the fish chest (aid 2001 / uid 9266 at 32359,32791,6) sets Mission06 from 2 to 3. The room is closed on every side except this door. Dorian needs Mission06 == 3 (dorian.lua:125).",
+      "player_impact": "Every player who reaches Mission 6 is stuck at Mission06 = 2. The key does nothing (\"You cannot use this object\"), so the fish cannot be taken and the rest of the Thieves Guild questline (missions 6-8 and the outfit) is blocked.",
+      "suggested_fix": "Put aid 51394 on the door from a startup table, for example in startup/tables/item.lua ItemAction: `[51394] = { itemId = 7941, itemPos = { { x = 32359, y = 32787, z = 6 } } }`. Also remove the stray Mission04 QuestDoorAction entry for the same tile in door_quest.lua, because it re-stamps the tile with aid 41714. Another way: check `toPosition == Position(32359, 32787, 6)` in the key script and register the door script with `:position()`. Both scripts must work, otherwise the player is locked inside after taking the fish.",
+      "reference": "https://tibia.fandom.com/wiki/The_Thieves_Guild_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-002",
+      "severity": 2,
+      "category": "quest",
+      "title": "What a Foolish Quest mission 9 (2000 steel shields) is impossible: the Contract storage is never set to 0, so the contract can neither be signed nor handed back",
+      "locations": [
+        "server/data-otservbr-global/npc/sam.lua:106-110",
+        "server/data-otservbr-global/npc/sam.lua:127-130",
+        "server/data-otservbr-global/scripts/quests/what_a_foolish_quest/action_contract.lua:7",
+        "server/data-otservbr-global/npc/bozo.lua:455"
+      ],
+      "evidence": "sam.lua topic 3 only does `player:addItem(129, 1)` (contract) and sets no storage. action_contract.lua (magical inkwell 127 on contract 129) returns false unless `getStorageValue(WhatAFoolishQuest.Contract) == 1`. Sam's \"contract\" keyword needs `Contract == 0` (sam.lua:107). The only writer of Contract is sam.lua:138 (`setStorageValue(Contract, 1)`), which runs after the signed contract is handed back. So Contract stays -1: the contract cannot be signed and Sam never asks for it. Bozo step 29 checks `checkStorage = Contract`, which must equal 1. Upstream Canary main has the same code.",
+      "player_impact": "Every player is stuck at Questline 29 (mission 9), so the rest of the Jester outfit questline (missions 10-11, addons, achievements) cannot be completed.",
+      "suggested_fix": "In sam.lua topic 3, add `player:setStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.Contract, 0)` when the contract is handed out. In action_contract.lua, check `~= 0` instead of `~= 1`. Sam then sets 1 when the signed contract (128) is returned, which Bozo's checkStorage expects.",
+      "reference": "https://tibia.fandom.com/wiki/What_a_Foolish_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-003",
+      "severity": 2,
+      "category": "quest",
+      "title": "Secret Library (Liquid Death): the whirlpool down to Brokul's lever room has no action id 4901, so the lever room and Brokul cannot be reached",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/liquid_death/movements_bossWay.lua:3",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/liquid_death/movements_bossWay.lua:40",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/liquid_death/actions_brokulLever.lua:8-19"
+      ],
+      "evidence": "The step-in that moves players from 33525,31464,14 to 33525,31464,15 (Questline >= 6 and the Brokul timer) is registered as `movements_liquid_bossWay:aid(4901)`. Aid 4901 is not in map-ids.tsv or in any startup table (startup/tables/item.lua has 4900 and 4905, but not 4901). The tile holds only ground 469 plus 13692 \"bubbles\", neither of which changes floor. The lever (aid 34000 at 33522,31464,15) and all playerPositions (33520-33524,31465,15) are in a pocket on floor 15. BOX 33510-33540,31455-31475,15 shows it closed, and a DUMP of every tile in it found no stairs, ladder or hole. No Lua teleport targets that pocket.",
+      "player_impact": "Nobody can reach the Brokul lever, so LiquidDeath.Questline stays at 6 forever. The Liquid Death mission and Brokul (bosstiary 1645, reward chest) cannot be completed.",
+      "suggested_fix": "Give the whirlpool its action id from a startup table (a Lua change, no map edit). For example, add to startup/tables/item.lua ItemAction: `[4901] = { itemId = 13692, itemPos = { { x = 33525, y = 31464, z = 14 } } }`, or use `itemId = false` as the other 49xx entries do.",
+      "reference": "https://tibia.fandom.com/wiki/Brokul",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-004",
+      "severity": 2,
+      "category": "quest",
+      "title": "The First Dragon: asking Tamoril about the lairs again resets the dragon, Gelidrazah and secrets counters, which locks Zorvorax permanently",
+      "locations": [
+        "server/data-otservbr-global/npc/tamoril.lua:107-109",
+        "server/data-otservbr-global/scripts/quests/the_first_dragon/movements_zorvorax_secrets.lua:29-31",
+        "server/data-otservbr-global/scripts/quests/the_first_dragon/actions_treasure_chest.lua:100-109"
+      ],
+      "evidence": "The \"find\" → yes → yes branch (reachable at any time, since \"find\" needs no topic) runs `setStorageValue(DragonCounter, 0)`, `setStorageValue(GelidrazahAccess, 0)` and `setStorageValue(SecretsCounter, 0)` every time, with no `< 0` guard (only ChestCounter has one). Zorvorax's sacred tiles only add to SecretsCounter when the tile's own storage is < 1 (`if player:getStorageValue(setting.storage) < 1 then ... SecretsCounter + 1`). A player who already visited the three tiles and asks Tamoril again keeps SecretsCounter at 0 forever, but the Zorvorax portal needs 3 (movements_entrance_teleport.lua:22-23). Separately, ChestCounter starts at -1 for players who open treasure chests before talking to Tamoril. They then need 6 chests for Kalyassa, and the \"Treasure Hunter\" achievement (counter >= 19 before opening) can never trigger with only 20 chests.",
+      "player_impact": "Repeating Tamoril's dialogue (for example to hear the teleporter locations again) permanently locks Zorvorax. It also erases up to 200 counted dragon kills (Tazhadur access) and removes Gelidrazah access.",
+      "suggested_fix": "In tamoril.lua, initialise DragonCounter, GelidrazahAccess and SecretsCounter only when they are < 0, the same way ChestCounter is guarded. In actions_treasure_chest.lua, use `math.max(0, counter) + 1` so the first chest counts even without Tamoril's initialisation.",
+      "reference": "https://tibia.fandom.com/wiki/The_First_Dragon_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-005",
+      "severity": 2,
+      "category": "quest",
+      "title": "Queen of the Banshees first seal: a second pull of lever uid 30012 turns the lever into a sand tile, so the magic wall stays shut until restart",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_queen_of_the_banshees/action-1-first_seal_lever.lua:9-21",
+        "server/data-otservbr-global/scripts/quests/the_queen_of_the_banshees/movement-1-first_seal_close_mw.lua:48-52",
+        "server/data-otservbr-global/startup/tables/lever.lua:562-565"
+      ],
+      "evidence": "The lever is item 27260 (lever.lua [30012] itemId 27260; confirmed on the map at 32266,31861,11). The first use removes wall 2129 and transforms the lever to 2773. A second use recreates the wall and runs `item:transform(32400)`. items.xml defines 32382-32410 as \"sand\", so the lever becomes a sand item. No branch handles 32400 (`return false`). The only reset, Position.revertItem(magicWallPosition, 2129, leverPosition, 2773, 27260), only transforms a lever with id 2773.",
+      "player_impact": "One double-click by any player leaves the magic wall at 32266,31860,11 in place with no working lever. The first seal, and so the whole Queen of the Banshees quest, is blocked for everyone until the next server restart.",
+      "suggested_fix": "In action-1-first_seal_lever.lua, `elseif item.itemid == 2773` branch: transform back to 27260 instead of 32400, i.e. `item:transform(27260)`.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-006",
+      "severity": 2,
+      "category": "quest",
+      "title": "The New Frontier Mission 9 (Mortal Combat): the arena lock is only released when Tirecz dies, and the stale 30-minute clear event kicks later teams",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_new_frontier/action_arena.lua:39-51",
+        "server/data-otservbr-global/scripts/quests/the_new_frontier/action_arena.lua:66-71",
+        "server/data-otservbr-global/scripts/quests/the_new_frontier/creaturescripts_tirecz_kill.lua:33"
+      ],
+      "evidence": "The lever sets `Game.setStorageValue(TheNewFrontier.Mission09[1], 1)` and schedules `addEvent(clearArena, 30 * 60 * 1000)`. That clearArena only teleports players and removes monsters; it never resets the global flag. The flag goes back to -1 only in TireczDeath. If a team dies or leaves before killing Tirecz (the 7th boss wave), every later use says \"The arena is already in use.\" Global storage is in memory (globalStorageTable), so this lasts until restart. The scheduled clearArena is also never cancelled: if team A wins at minute 20 and team B starts, team B is thrown out and its bosses removed 10 minutes into its fight.",
+      "player_impact": "One failed attempt blocks Mission 9 (and The New Frontier outfit and questline) for every player until the server restarts. Successful teams can also have their fight wiped by a previous team's timer.",
+      "suggested_fix": "In action_arena.lua, keep the event id (`local arenaEvent = addEvent(...)`, stopped in TireczDeath and before rescheduling) and make clearArena call `Game.setStorageValue(TheNewFrontier.Mission09[1], -1)`.",
+      "reference": "https://tibia.fandom.com/wiki/The_New_Frontier_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-007",
+      "severity": 2,
+      "category": "quest",
+      "title": "Explorer Society finding chests reward and rewrite mission/QuestLine storage whenever the value is not the chest's target, which can roll the whole questline back",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_explorer_society/actions_findings.lua:68-81",
+        "server/data-otservbr-global/startup/tables/create_item.lua:2-12"
+      ],
+      "evidence": "`if player:getStorageValue(uniqueItem.storageMission) ~= uniqueItem.storageMissionValue then ... setStorageValue(storageMission, storageMissionValue); if storageQuestlineValue > 0 then setStorageValue(ExplorerSociety.QuestLine, storageQuestlineValue)`. There is no check that the player is actually on that step. Uzgod's family brooch chest (uid 14029, Dwacatra, not behind a mission door) sets JoiningTheExplorers = 3 and QuestLine = 3. The quest explicitly allows skipping Uzgod: create_item.lua spawns six dwarven pickaxes (4845) in the Kazordoon mines, and Angus accepts any pickaxe. A player who took that route and later opens the brooch chest, at any QuestLine (for example 40), has QuestLine reset to 3. Chests already opened (uid storage >= 1) say \"empty\", so earlier missions cannot be redone. The chest-empty message also uses `getItemName(uniqueItem.itemId)` on a field that does not exist (prints \"The  is empty.\").",
+      "player_impact": "Opening an optional chest can throw a player's Explorer Society progress back to the start (QuestLine 3). The NPC mission checks (QuestLine == N) then fail, and the Astral Portals and the Undersea Kingdom become unreachable. The same happens with the urn and logbook chests if the item came by trade.",
+      "suggested_fix": "Only advance storages when the player is on that step (for example, brooch: `JoiningTheExplorers == 2`; others: `storageMission == storageMissionValue - 1`). Never lower QuestLine (`if current < value then set`). The item itself may still be given. Also fix the message to use `uniqueItem.rewardItemId`.",
+      "reference": "https://tibia.fandom.com/wiki/The_Explorer_Society_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-008",
+      "severity": 2,
+      "category": "quest",
+      "title": "Inquisition Mission 3: the coffin advances Questline 8 to 9 before The Count is killed; if the fight is lost it can never be summoned again",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_inquisition_quest/actions_vampire_hunt.lua:10-28",
+        "server/data-otservbr-global/npc/storkus.lua:88-97"
+      ],
+      "evidence": "`if player:getStorageValue(TheInquisitionQuest.Questline) == 8 then player:setStorageValue(Questline, 9) ... Game.createMonster(\"The Count\"/\"The Weakened Count\", toPosition)`. The coffin only works at Questline == 8. The Ring of the Count (7924) drops only from The Count / The Weakened Count, and Storkus needs `removeItem(7924, 1)` at Questline 8 or 9.",
+      "player_impact": "A player who dies, logs out or loses the Count (for example to another player's kill or a restart) stays at Questline 9 without a ring and cannot spawn another Count. The Inquisition quest line is stuck.",
+      "suggested_fix": "Let the coffin work at Questline 8 or 9 (set 9 only once, or set nothing and let Storkus advance on ring delivery). Spawn only if no Count is already in the room, to avoid stacking.",
+      "reference": "https://tibia.fandom.com/wiki/The_Inquisition_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-009",
+      "severity": 2,
+      "category": "boss",
+      "title": "Mazzinor (Secret Library) cancels all player damage and heals by the same amount; kills are not credited and the Wild Knowledge vortex mechanic never runs",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/creaturescripts_mazzinor.lua:26-31",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/creaturescripts_mazzinor.lua:6-19",
+        "server/data-otservbr-global/monster/quests/the_secret_library/bosses/mazzinor.lua:16-19"
+      ],
+      "evidence": "mazzinorHealth (always registered on the boss) does `creature:addHealth(primaryDamage or secondaryDamage); primaryDamage = 0; secondaryDamage = 0`. In Game::combatChangeHealth the damage branch passes a negative value, so the boss only loses health through the attacker-less `creature:addHealth` (combatChangeHealth(nullptr, ...)), and every player hit is zeroed. mazzinorDeath (which creates the aid-4951 vortexes that should make players safe) runs only for creatures named \"wild knowledge\", but it is registered only on Mazzinor itself. wild knowledge has no events, which is why aid 4951 never exists. The \"Supercharged Mazzinor\" monster type exists but no script switches to it. TibiaWiki: Mazzinor is only invincible while Supercharged, and the Wild Knowledge vortexes protect players.",
+      "player_impact": "Player damage is never recorded against the boss, so killing Mazzinor gives no reward-chest loot, bosstiary credit or experience to the players (the health loss is attributed to nobody), and the intended mechanic does not exist.",
+      "suggested_fix": "Remove mazzinorHealth from mazzinor.lua's events (or return the damage unchanged unless a supercharged phase is active). Add \"mazzinorDeath\" to the monster.events of wild_knowledge.lua (the handler already filters by name) so the vortexes appear.",
+      "reference": "https://tibia.fandom.com/wiki/Mazzinor",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-010",
+      "severity": 2,
+      "category": "quest",
+      "title": "Secret Library (Path of Defiance): desert door 2 needs PuzzleSqm >= 40, but the tile puzzle can only reach 39",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/the_parth_of_defiances_desert/actions_doors.lua:3",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/the_parth_of_defiances_desert/movements_teleportTo.lua:23-63",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/the_parth_of_defiances_desert/movements_teleportTo.lua:158-167"
+      ],
+      "evidence": "`[2] = { doorPosition = Position(32955, 32304, 9), storage = Darashia.PuzzleSqm, value = 40 }`. The puzzle table has 39 entries, and PuzzleSqm is only set to `currentStep + 1` when stepping on puzzle[k] with value == currentStep+1 (max 39) or reset to 0. Door 1 correctly uses 39. BOX 32945-32990,32275-32325,9 shows door 2 as the only walkable link between the corridor at 32955,32305-32309 and the room north of it (32953-32973,32290-32303). It was not confirmed whether that room is also reachable from floor 8. Upstream Canary has the same value.",
+      "player_impact": "Door 2 stays sealed (\"The door seems to be sealed against unwanted intruders\") for every player. If the room behind it is needed for the Darashia mission, the mission is blocked.",
+      "suggested_fix": "Use `value = 39` (the puzzle's final step) for door 2, or check the route against real Tibia and adjust.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "low"
+    },
+    {
+      "id": "Q3-011",
+      "severity": 3,
+      "category": "quest",
+      "title": "Shattered Isles (Goroma) sacrifice teleport aid 12585 always lets players through: the sacrifice is never checked",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_shattered_isles_quest/movement_teleport.lua:1-6",
+        "server/data-otservbr-global/scripts/quests/the_shattered_isles_quest/movement_teleport.lua:16-30"
+      ],
+      "evidence": "`local sacrifices = { [3723] = Tile(Position(31918, 32598, 10)), ... }` runs at script load. CanaryServer runs loadModules() (scripts) before loadMaps() (canary_server.cpp:123-125), so Tile() returns nil and the table is empty. The computed `completedSacrifice` is never used; the only guard is `if not sacrifices then` (always false). The player is then teleported to successDestination 31916,32607,10 without having sacrificed anything. `sacrificeTile:getThing(1).itemId` also uses the wrong field name (itemid).",
+      "player_impact": "Anyone can step through without the four-item sacrifice, skipping this part of the Shattered Isles content.",
+      "suggested_fix": "Store positions instead of Tile objects and build Tile(pos) inside onStepIn. Check `thing and thing.itemid == sacrificeItemId` (handling nil), and teleport to failDestination when `not completedSacrifice`. Consume the sacrificed items when it succeeds.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-012",
+      "severity": 3,
+      "category": "boss",
+      "title": "Timed boss spawners create a new Mad Mage every 4 h and a new Pits of Inferno boss every 13 h without checking whether one is still alive",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/their_masters_voice/globalevents_their_master_voice_mad_mage.lua:11-22",
+        "server/data-otservbr-global/scripts/quests/the_pits_of_inferno_quest/globalevents_pits_of_inferno_bosses.lua:11-21",
+        "server/data-otservbr-global/raids/raids.xml:29"
+      ],
+      "evidence": "MadMage onThink (interval 14400000) always runs `Game.createMonster(\"Mad Mage\", ..., true, true)` and `setReward(true)`. PitsOfInfernoBosses (interval 46800000) always spawns one of Massacre, Dracola, The Imperor, Mr. Punish, Countess Sorrow, The Plasmother or The Handmaiden at a fixed position. None of them are removed or checked. All are reward bosses with bosstiary entries (Mad Mage 703, Pits bosses 300-306). Mad Mage also has a raid (edron/mad_mage.xml, interval2 360) and the slime-gobbler wave spawn. Pits bosses have no static spawn in otservbr-monster.xml.",
+      "player_impact": "Bosses pile up when nobody kills them: after a week there are about 40 Mad Mages or about 13 Pits bosses, including duplicates. Players can farm reward-chest loot and bosstiary kills far beyond real Tibia's rate.",
+      "suggested_fix": "Before spawning, look for an existing instance (Game.getSpectators or a stored creature id) and skip if it is alive. Consider dropping the Mad Mage global event, since the raid already covers it. Move the nil check before `monster:setReward(true)` and log `spawn.monster` instead of the undefined `rand.bossName`.",
+      "reference": "https://tibia.fandom.com/wiki/Mad_Mage",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-013",
+      "severity": 1,
+      "category": "item",
+      "title": "Using any mirror (item 3463) raises a Lua error: it calls the undefined global onUseMirror",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/to_blind_the_enemy_quest/mirror.lua:12",
+        "server/data-otservbr-global/scripts/quests/to_blind_the_enemy_quest/mirror.lua:27"
+      ],
+      "evidence": "`return onUseMirror(player, item, fromPosition, target, toPosition, isHotkey)`: onUseMirror is defined nowhere in server/ (grep), and no other script handles item 3463. For players at ToBlindTheEnemy.Questline == 1, `target:getActionId()` is called without checking that target exists or is an item (plain use gives nil; use on a creature has no getActionId).",
+      "player_impact": "Every mirror use outside the one quest step fails with \"attempt to call global 'onUseMirror' (a nil value)\" in the server log. The quest step itself still works.",
+      "suggested_fix": "Replace the last line with `return false` (or a flavour message). Guard the quest branch with `target and target.isItem and target:isItem() and target:getActionId() == 4001`.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-014",
+      "severity": 1,
+      "category": "quest",
+      "title": "What a Foolish Quest cat basket spawns a monster that does not exist (\"Kitty\"), then indexes the nil result",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/what_a_foolish_quest/action_cat_basket.lua:34-35"
+      ],
+      "evidence": "`local monster = Game.createMonster(\"Kitty\", Position(...)); addEvent(removeKitty, 10000, monster.uid)`. No monster type \"Kitty\" exists (the only cat type is \"Cat\", monster/mammals/cat.lua), and luaGameCreateMonster returns nil for unknown names.",
+      "player_impact": "A Lua error every time mission 7 is done. The storage and toy mouse are set before the error, so progress is kept, but the scene is broken.",
+      "suggested_fix": "Use `Game.createMonster(\"Cat\", pos, true, true)` and only schedule removeKitty when the result is not nil.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-015",
+      "severity": 1,
+      "category": "quest",
+      "title": "Missing nil checks and typos cause Lua errors in edge cases (several quest scripts)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/wrath_of_the_emperor/actions_mission02_firstcontact_repair_teleport.lua:41-51",
+        "server/data-otservbr-global/scripts/quests/the_hidden_city_of_beregar/creaturescripts_pythius_the_rotten_kill.lua:5-6",
+        "server/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua:327-328",
+        "server/data-otservbr-global/scripts/quests/their_masters_voice/globalevents_their_master_voice_mad_mage.lua:14-18",
+        "server/data-otservbr-global/scripts/quests/the_pits_of_inferno_quest/globalevents_pits_of_inferno_bosses.lua:17",
+        "server/data-otservbr-global/scripts/quests/the_new_frontier/creaturescripts_tirecz_kill.lua:10"
+      ],
+      "evidence": "(1) WotE sacred coal: `Tile(waterpos[i]):getItemById(10494):transform(10113)` fails when the pool was purified less than 60 s earlier (it is 10113 until revertWater), and the coal was already removed at line 41. (2) Pythius: `local player = Player(mostDamageKiller); player:teleportTo(...)`; when the top damage comes from a summon or monster, Player() is nil. (3) Rookie Guard tarantula trap: global `target = Tile(topos):getTopCreature()` then `target:getName()`, nil on an empty tile at Mission12 >= 8. (4) Mad Mage: `monster:setReward(true)` runs before `if not monster`, and the error branch uses the undefined global `rand`. (5) Pits bosses: `rand.bossName` (undefined global) in the failure branch. (6) Tirecz: `sendMagicEffect(COsNST_ME_TELEPORT)` (typo, nil constant).",
+      "player_impact": "Lua errors in the server log. In (1) the player loses the sacred coal. In (2) the killer is not teleported to the treasure room.",
+      "suggested_fix": "Add nil checks (`local w = Tile(p):getItemById(10494); if w then ...`; `if player then`; `local target = ...; if target and ...`). Move the Mad Mage nil check before setReward. Log `spawn.monster` instead of rand.bossName. Fix the constant name to CONST_ME_TELEPORT.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-016",
+      "severity": 4,
+      "category": "quest",
+      "title": "Paradox Tower skull sacrifice uses an undefined bare global as storage key (writes key 0) and shows a Krailos message",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_paradox_tower/movement_sacrifice_skulls.lua:23-25"
+      ],
+      "evidence": "`if player:getStorageValue(FirstParadoxAcess) < 1 then player:sendTextMessage(..., \"One of the toxic salt seas in Krailos carries fresh and clean water again. ...\"); player:setStorageValue(FirstParadoxAcess, 1)`. FirstParadoxAcess exists only as `Storage.Quest.U7_24.TheParadoxTower.FirstParadoxAcess = 10105` in storages.lua; the bare global is nil, so the engine reads and writes storage key 0. tools/storage-check.php misses this because it only checks `Storage.*` references.",
+      "player_impact": "Paradox Tower progress is written to key 0, which every other nil-key script shares, and players see an unrelated Krailos quest text.",
+      "suggested_fix": "Use `Storage.Quest.U7_24.TheParadoxTower.FirstParadoxAcess` and remove or replace the Krailos text (a Paradox-Tower-appropriate message, or none).",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-017",
+      "severity": 4,
+      "category": "quest",
+      "title": "Threatened Dreams raven herb cooldown is about 20.8 days instead of 30 minutes (seconds and milliseconds mixed up)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/threatened_dreams/event_raven_herb_bush.lua:53"
+      ],
+      "evidence": "`player:setStorageValue(config.storage, os.time() + 60 * 30 * 1000)`: os.time() is in seconds, so this adds 1,800,000 s (about 20.8 days). The check is `getStorageValue(config.storage) > os.time()`.",
+      "player_impact": "A player who loses or wastes the raven herb (needed by Taegen, taegen.lua:162-166) cannot pick another one for about three weeks.",
+      "suggested_fix": "Use `os.time() + 30 * 60`.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-018",
+      "severity": 4,
+      "category": "boss",
+      "title": "Asura elemental portal bosses (Diamond Blossom, Lily of Night, Blazing Rose): expel timer is 100 minutes (says 10), and any exit portal hands out the ancient map",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/the_lament_asuras/movements_elemental_portals.lua:126",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/the_lament_asuras/movements_elemental_portals.lua:139"
+      ],
+      "evidence": "`addEvent(expelPlayerFromRoom, 6000000, ...)` is 6,000,000 ms (100 min), while defaultMessage says \"You have ten minutes to kill and loot this monster\". `if position == hiddenMap1 or hiddenMap2 then` is always true (hiddenMap2 is a Position), so stepping on any aid-4914 exit tile at Asuras.Questline == 5 gives the map (28908) and sets 6.",
+      "player_impact": "Players can keep a boss room for 100 minutes, blocking the next team. The \"discover the writing desk\" step can be skipped via any exit portal.",
+      "suggested_fix": "Use `10 * 60 * 1000` and `if position == hiddenMap1 or position == hiddenMap2 then`.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-019",
+      "severity": 4,
+      "category": "quest",
+      "title": "Ice Islands: the first husky killed is never counted in HuskyKill",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_ice_islands_quest/creaturescripts_husky_kill.lua:5-6",
+        "server/data-otservbr-global/npc/iskan.lua:58",
+        "server/data-otservbr-global/npc/sven.lua:130"
+      ],
+      "evidence": "`local value = player:getStorageValue(TheIceIslands.HuskyKill) or 0; player:setStorageValue(HuskyKill, value + 1)`: getStorageValue returns -1 (never nil), so the first kill stores 0. Iskan reacts only to `HuskyKill >= 1`, and Sven charges `HuskyKill * 1500`.",
+      "player_impact": "The first husky can be killed without consequence, and every later fine is 1500 gold short.",
+      "suggested_fix": "Use `math.max(0, player:getStorageValue(...)) + 1`.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "Q3-020",
+      "severity": 4,
+      "category": "quest",
+      "title": "Spike teleports ignore their level fields; division level ranges are not enforced",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_spike_tasks/movements_spike_teleport.lua:1-20",
+        "server/data-otservbr-global/scripts/quests/the_spike_tasks/movements_spike_teleport.lua:24-50"
+      ],
+      "evidence": "The config sets `level = 80` on eight down-teleports (aids 4228-4242), but onStepIn only checks `targetPortal.premium`. TibiaWiki: \"Upper Spike for low leveled characters (25-49), Middle Spike ... (50-79), Lower Spike ... (80+). Players cannot enter divisions unless they are in their respective level ranges.\"",
+      "player_impact": "Any level can enter any Spike division, so high levels can hunt the low-level task areas and low levels can enter Lower Spike.",
+      "suggested_fix": "Give each teleport a min/max level for its division and check `player:getLevel()`. On failure, teleport back with a message, as the premium branch does.",
+      "reference": "https://tibia.fandom.com/wiki/The_Spike",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-021",
+      "severity": 4,
+      "category": "boss",
+      "title": "Secret Library library bosses: the Lokathmor parchment action is never registered and the Ghulosh phase mechanic never starts",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/actions_parchment.lua:41",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/creaturescripts_lokathmor.lua:5-9",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/creaturescripts_ghulosh.lua:10-26"
+      ],
+      "evidence": "actions_parchment.lua defines `function onUse(player, ...)` (a global) instead of `actions_library_parchment.onUse`. luaActionRegister returns false silently when no callback is loaded, so item 28488 has no action. lokathmorDeath (registered on Lokathmor) only acts for creatures named \"dark knowledge\", which never carry that event, so the parchment is never dropped either. The \"Lokathmor Stuck\" type is never spawned. ghuloshThink looks up the phase from Game storage Library.Ghulosh, which is only set inside nextStage() after a phase change. It starts at -1, so `stage` stays 0 and `percentageHealth <= 0` never fires, and it is never reset between fights.",
+      "player_impact": "Both bosses are plain fights without their real-Tibia mechanics (Lokathmor's stance/discharge, Ghulosh's Deathgaze phases).",
+      "suggested_fix": "Rename to `function actions_library_parchment.onUse(...)` and register lokathmorDeath on dark_knowledge.lua. Initialise Library.Ghulosh to 1 when the Ghulosh lever starts a fight (BossLever onUseExtra) and reset it after.",
+      "reference": "https://tibia.fandom.com/wiki/Lokathmor",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-022",
+      "severity": 4,
+      "category": "quest",
+      "title": "Their Master's Voice: after the first time, the slime-gobbler waves can never summon the Mad Mage again (state never reset)",
+      "locations": [
+        "server/data-otservbr-global/lib/quests/their_masters_voice.lua:49-54",
+        "server/data-otservbr-global/lib/quests/their_masters_voice.lua:84-107"
+      ],
+      "evidence": "`local mageSpawned = false` is set to true when the Mad Mage spawns and is never reset. revertQuest() resets current_wave and slimes but not mageSpawned or valid_participants. `current_mage` is never assigned (always 0), so revertQuest cannot remove the mage. After the first run, `current_wave == config.max_waves and not mageSpawned` is false, so waves keep coming until the 60-minute revert.",
+      "player_impact": "The quest's final boss can only appear through the wave mechanic once per server uptime. Later groups fight endless servant waves with no boss.",
+      "suggested_fix": "In revertQuest set `mageSpawned = false` and `valid_participants = {}`, and store `current_mage = mage:getId()` when spawning.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-023",
+      "severity": 4,
+      "category": "boss",
+      "title": "The Scourge of Oblivion lists a creature event that does not exist (\"SecretLibraryBossDeath\")",
+      "locations": [
+        "server/data-otservbr-global/monster/quests/the_secret_library/bosses/the_scourge_of_oblivion.lua:16-18"
+      ],
+      "evidence": "`monster.events = { \"SecretLibraryBossDeath\" }`. No CreatureEvent(\"SecretLibraryBossDeath\") is registered anywhere in server/data or server/data-otservbr-global (scripted scan of all CreatureEvent registrations). The engine logs an unknown-event warning each time the boss is created, and whatever was meant to happen on its death (quest completion) never does.",
+      "player_impact": "Warning spam on every fight. No final Secret Library completion hook runs.",
+      "suggested_fix": "Remove the entry, or register it in the existing killingLibrary handler (creaturescripts_kill.lua) with the intended storage/achievement.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "Q3-024",
+      "severity": 5,
+      "category": "quest",
+      "title": "Spike Task quest log reads storages that are never written, so the quest never appears or always shows 0 points",
+      "locations": [
+        "server/data-otservbr-global/lib/core/quests/catalog/003_spike_task.lua:3-33"
+      ],
+      "evidence": "startStorageId = SpikeTaskQuest.QuestLine, and mission storages Gnomilly, Gnombold.Points and Gnomargery.Points are never set anywhere in the datapack (grep). Spike progress is stored in SpikeTaskQuest.Spike_Fame_Points (lib/functions/players.lua:61-75).",
+      "player_impact": "Players have no quest-log entry for their Spike progress.",
+      "suggested_fix": "Point the quest log at Spike_Fame_Points (start value 0) and show the fame and rank from it, or set QuestLine when the first Spike task is taken.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    }
+  ],
+  "coverage": {
+    "fully_checked": [
+      "scripts/quests/the_explorer_society/* (11 files)",
+      "scripts/quests/the_first_dragon/* (17 files)",
+      "scripts/quests/the_gravedigger_of_drefia/* (29 files)",
+      "scripts/quests/the_great_dragon_hunt_quest/* (3 files)",
+      "scripts/quests/the_hidden_city_of_beregar/* (12 files)",
+      "scripts/quests/the_hunt_for_the_sea_serpent/* (2 files)",
+      "scripts/quests/the_ice_islands_quest/* (8 files)",
+      "scripts/quests/the_inquisition_quest/* (9 files)",
+      "scripts/quests/the_lost_brother/* (2 files)",
+      "scripts/quests/the_new_frontier/* (15 files)",
+      "scripts/quests/the_order_of_lion/* (5 files)",
+      "scripts/quests/the_outlaw_camp/* (5 files)",
+      "scripts/quests/the_paradox_tower/* (11 files)",
+      "scripts/quests/the_pits_of_inferno_quest/* (26 files)",
+      "scripts/quests/the_postman_missions_quest/* (3 files)",
+      "scripts/quests/the_primal_ordeal/* (2 files)",
+      "scripts/quests/the_queen_of_the_banshees/* (16 files)",
+      "scripts/quests/the_rookie_guard/* (11 files)",
+      "scripts/quests/the_secret_library_quest/** (46 files)",
+      "scripts/quests/the_shattered_isles_quest/* (4 files)",
+      "scripts/quests/the_spike_tasks/* (2 files)",
+      "scripts/quests/the_tainted_soul/* (1 file)",
+      "scripts/quests/the_thieves_guild_quest/* (5 files)",
+      "scripts/quests/the_travelling_trader/* (1 file)",
+      "scripts/quests/the_way_of_the_monk/* (3 files)",
+      "scripts/quests/their_masters_voice/* (5 files)",
+      "scripts/quests/thieves_guild/* (1 file)",
+      "scripts/quests/threatened_dreams/* (12 files)",
+      "scripts/quests/tibia_tales/* (1 file)",
+      "scripts/quests/tinder_box_quest_chyllfroest/* (4 files)",
+      "scripts/quests/to_blind_the_enemy_quest/* (1 file)",
+      "scripts/quests/too_hot_to_handle_quest/* (1 file)",
+      "scripts/quests/tower_defence_quest/* (1 file)",
+      "scripts/quests/triangle_tower_quest/* (1 file)",
+      "scripts/quests/troll_sabotage/* (1 file)",
+      "scripts/quests/unnatural_selection/* (3 files)",
+      "scripts/quests/waterfall/* (1 file)",
+      "scripts/quests/what_a_foolish_quest/* (8 files)",
+      "scripts/quests/white_pearl/* (1 file)",
+      "scripts/quests/wrath_of_the_emperor/* (22 files)",
+      "lib/quests/their_masters_voice.lua, lib/quests/the_primal_ordeal.lua, lib/quests/the_queen_of_the_banshees.lua",
+      "NPC flows read by hand: angus.lua, tamoril.lua (quest part), gelidrazahs_thirst.lua, sam.lua, bozo.lua (mission table + handlers), ulala.lua, berenice.lua (Calassa), chantalle.lua (key), kevin.lua (missions 8-10), storkus.lua (ring step)",
+      "Quest-log catalogs read: 023 (Inquisition missions 1-5), 026 (Thieves Guild state texts), 028 (Explorer Society), 032 (Unnatural Selection), 049 (Secret Library), 003 (Spike Task), 002 (FavoriteColour entry)",
+      "Boss/monster files read: mad_mage.lua, mazzinor.lua (events), lokathmor.lua and lokathmor_stuck.lua, the_scourge_of_oblivion.lua (header), the_count.lua / the_weakened_count.lua loot, wrath/fury/scorn/spite of the emperor (corpse ids)"
+    ],
+    "scanned_only": [
+      "Every .lua in the 40 directories and the 3 lib files: calls to methods and globals missing from v3.6.1 (registerMethod/registerClass in server/src plus Lua lib definitions), and undefined bare globals (found FirstParadoxAcess, rand, COsNST_ME_TELEPORT, onUseMirror, Entrance_onStepIn)",
+      "Every static and table-driven aid/uid registration checked against map-ids.tsv, startup/tables/*.lua and runtime setActionId. Not found: 51394, 4901, 4951 (runtime-only by design), 47710, 12441, 50111. Queen of Banshees effect positions and troll_sabotage/secret library range positions listed as missing in issues-lua.txt are effect/range-only.",
+      "Item ids and names (addItem, removeItem, transform, reward fields) against items.xml and, for ids missing from items.xml, the map (12743/12744/50242/50244 exist); achievement names against register_achievements.lua; createMonster names against monster types (only 'Kitty' missing)",
+      "Storage cross-reference for every Storage.* path used by these scripts across the whole datapack (storage_xref.txt), with a set/compare reachability pass. It misses local aliases; hits were confirmed by hand.",
+      "Quest-log catalogs of these questlines: mission storageIds without any setter (found Spike Task; FavoriteColour confirmed set via alias)",
+      "Monster files spawned by these scripts: event names registered, rewardBoss/bosstiary flags (found SecretLibraryBossDeath unregistered)"
+    ],
+    "not_covered": [
+      "Full NPC dialogue review for these questlines (only the NPC branches listed under fully_checked were read), e.g. Dorian, Henricus, Zalamon, Chrak, Kevin (other missions), Riddler, the Queen of the Banshees NPC, Lazaran (grep only), Tereban/Taegen, Dedoras, Spike gnomes, Vascalir",
+      "Quest-log state texts vs. mission values for most catalogs (only the scripted setter check plus the catalogs listed)",
+      "Monster stat/loot accuracy vs. TibiaWiki for the bosses of these questlines",
+      "Runtime testing: nothing was executed on the live server (read-only audit); behaviour depending on engine internals (Mazzinor damage attribution, createMonster placement) was reasoned from server/src",
+      "Beregar gap (aid 50111 missing) and The Lost Brother asura mirror (aid 12441 missing): not reported because their intended function could not be confirmed",
+      "Paradox Tower last-floor reward tile puzzle (aids 50308-50311) and WotE lights wall-restore stacking (actions_mission01_lights.lua:51-71, `if i == 1 or 4`): seen but not judged"
+    ],
+    "method_notes": "PATCHES.md was read first; fixes already listed there (Spike fame points, Way of the Monk shrines, Inquisition holy water, Rookie Guard mission12 port, Oberon, Pits of Inferno gravestone, Ice Islands Duncan, postman discount) were not re-reported. Helper scripts (PHP) and outputs are in the scratch dir: methods.php, ids.php/ids2.php, storx.php, storval.php, names.php, bosses.php, globals*.php, questlog.php. Map facts come from mapaudit.exe DUMP/BOX/FIND runs with output only in the scratch dir. Load order (scripts before map) was checked in src/canary_server.cpp:123-125; spawn placement in src/map/map.cpp:234; the onHealthChange damage sign in src/game/game.cpp:8051-8185. Upstream Canary main was checked for sam.lua/action_contract.lua, creaturescripts_mazzinor.lua and the Darashia door table (all identical, so upstream has these bugs too). TibiaWiki was used for Mazzinor and The Spike. The project was not modified."
+  }
+}

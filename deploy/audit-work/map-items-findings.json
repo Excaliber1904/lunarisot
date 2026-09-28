@@ -1,0 +1,357 @@
+{
+  "area": "Map and items (map ids, teleports, script registrations, items.xml, houses, world changes, global events, in-scope action/movement/system scripts)",
+  "findings": [
+    {
+      "id": "MAP-001",
+      "severity": 2,
+      "category": "map",
+      "title": "Hero of Rathleton: Professor Maxxen's machines and reward chest use ids the scripts never register (boss unreachable, reward and Fast Way codes unobtainable)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/actions_machines_professor_maxxen.lua:31",
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/actions_reward.lua:20",
+        "server/data-otservbr-global/scripts/quests/hero_of_rathleton/movements_professor_maxxen.lua:70",
+        "logs/mapaudit-baseline-20260927/map-ids.tsv (aid 24867 x8, uid 9299)"
+      ],
+      "evidence": "The other three boss wings follow the pattern 'machines aid N, teleport aid N+1' and are registered that way (actions_machines_deep_terror.lua:31 aid(24861) / teleport 24862, glooth_horror aid(24863)/24864, lava aid(24865)/24866). On the map the 8 strange machines (21743) of Maxxen's wing carry aid 24867 (33607,32031,15 33610,32094,15 33619,32055,15 33629,32043,15 33642,32082,15 33650,32068,15 33670,32033,15 33673,32095,15) and the teleport carries aid 24868 (33662,32060,15), but the machine script registers heroRathletonProfessor:aid(9299); aid 9299 exists nowhere on the map or in startup tables. movements_professor_maxxen.lua:70 refuses the teleport while GlobalStorage.HeroRathleton.ThirdMachines < 8 ('Not enough energy to use this teleport!'), and nothing else increments ThirdMachines. Maxxen's reward chest on the map is chest 2472 with uid 9299 at 33707,32096,15, while actions_reward.lua:20 registers heroRathletonReward:uid(24850), which is on no map item and set by no startup table. Upstream Canary main still has aid(9299).",
+      "player_impact": "Professor Maxxen (last Hero of Rathleton boss) can never be fought; the chest behind him is a plain empty container, so the reward items, the 'The Professors Nut' achievement and the Fast Way storage that PATCHES.md added to actions_reward.lua are never given. The PATCHES.md Hero of Rathleton fix is therefore incomplete.",
+      "suggested_fix": "actions_machines_professor_maxxen.lua:31 -> heroRathletonProfessor:aid(24867); actions_reward.lua:20 -> heroRathletonReward:uid(9299) (uid 9299 is free: no other action registers it once the machine script no longer uses 9299 as aid, and aid/uid live in separate maps anyway).",
+      "reference": "https://tibia.fandom.com/wiki/Hero_of_Rathleton_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-002",
+      "severity": 2,
+      "category": "map",
+      "title": "Laguna Islands unreachable: Marina's sea turtle on Meriana has no unique id, turtles.lua waits for uid 3206",
+      "locations": [
+        "server/data-otservbr-global/scripts/movements/teleport/turtles.lua:2",
+        "server/data-otservbr-global/scripts/movements/teleport/turtles.lua:20",
+        "server/data-otservbr-global/scripts/movements/teleport/turtles.lua:42",
+        "server/data-otservbr-global/world/otservbr-npc.xml:1948"
+      ],
+      "evidence": "turtles.lua maps uid 3206 -> Position(32359,32901,7) (the first Laguna island) and gates it with Storage.Quest.U7_8.TheShatteredIsles.AccessToLagunaIsland (line 20); uids 3207-3213 are on the Laguna turtles. The map has turtle 5756 at 32340,32537,7 next to Marina (npc.xml:1948, centre 32329,32528,7) with no aid/uid and teleport destination 0,0,0; uid 3206 is on no map item, no startup table and no position registration (checked map-ids.tsv, startup/tables, all :position registrations). Flood fill of the three Laguna islands (32330-32552, 32865-33007, z7) finds no exit other than turtles 3207-3213, so the islands have no other entrance; stepping on Marina's turtle does nothing (Canary's Teleport::addThing returns on 0,0,0).",
+      "player_impact": "The Laguna Islands (reward of Marina's part of the Shattered Isles quest) can never be visited, even with the access storage.",
+      "suggested_fix": "In turtles.lua register the Meriana turtle by position and treat it as 3206: turtles:position(Position(32340, 32537, 7)) and in onStepIn use local uid = item.uid; if position == Position(32340, 32537, 7) then uid = 3206 end (then use uid instead of item.uid). Alternative: assign uid 3206 at startup through a *Unique startup table entry { itemId = 5756, itemPos = {x=32340,y=32537,z=7} }.",
+      "reference": "https://tibia.fandom.com/wiki/Laguna_Islands",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-003",
+      "severity": 2,
+      "category": "map",
+      "title": "Roshamuul Mines unreachable: 36 'ruined stairs' teleports have destination 0,0,0 and no script",
+      "locations": [
+        "server/data/items/items.xml:40526",
+        "server/data-otservbr-global/scripts/world_changes/nightmare_isles.lua:75",
+        "logs/mapaudit-baseline-20260927/issues-teleport.txt"
+      ],
+      "evidence": "items.xml:40526 defines 20142-20143 'ruined stairs' as type=teleport. 54 exist on the map; 18 in the Nightmare Isle dungeon get aids 64103-64128 handled by nightmare_isles.lua, the other 36 (Roshamuul: 33659,32287,9 33663,32285,10 33672,32257,8 33669,32268,8 33680,32257,8 33708,32270,10 33724,32267,10 33666,32275,8 33666,32274,11 33669,32273,9 33668,32273,10 33675,32274,11 33665,32279,8 33665,32276,11 33670,32278,11 33671,32276,11 33672,32277,11 33676,32279,10 33665,32281,11 33672,32282,11 33683,32274,10 33682,32273,11 33698,32284,8 33721,32277,10 33724,32277,10 33671,32291,8 33672,32295,10 33692,32288,10 33703,32288,8 33700,32292,10 33687,32397,6 33720,32399,8 33687,32404,7 33684,32414,7 33688,32414,7 33686,32417,7) have no aid/uid, destination 0,0,0 and no id/position handler. Flood fills: the mine sections (33662-33725,32257-32303, floors 8-11) are pockets whose only exits are these stairs; no map teleport, Lua teleportTo or startup table leads into them; the surface area around 33687,32405,7 only has ramps up plus the two ruined stairs. Feversleep/Terrorsleep spawns sit inside these pockets.",
+      "player_impact": "The Roshamuul Mines/Cistern hunting area (Feversleep, Terrorsleep) and the parts of the Roshamuul quest that TibiaWiki places there cannot be entered; stepping on the stairs does nothing.",
+      "suggested_fix": "Add a MoveEvent (stepin) registered by position for the 36 stairs with a destination table (each stair leads to its counterpart on the adjacent floor, usually 1-3 tiles away; pair them using the TibiaWiki map of the Roshamuul Mines and verify in game). No map edit needed.",
+      "reference": "https://tibia.fandom.com/wiki/Roshamuul_Mines",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-004",
+      "severity": 3,
+      "category": "other",
+      "title": "Rented horses never expire: check_mount.lua stops at the first player without an expired rental",
+      "locations": [
+        "server/data-otservbr-global/scripts/globalevents/others/check_mount.lua:13",
+        "server/data-otservbr-global/npc/appaloosa.lua:99",
+        "server/data-otservbr-global/npc/palomino.lua:100"
+      ],
+      "evidence": "for i = 1, #players do ... if player:getStorageValue(...HorseStationWorldChange.Timer) < 1 or player:getStorageValue(...Timer) >= os.time() then break end ... removeMount(22/25/26) ... end. 'break' leaves the loop for everybody as soon as one player (usually the first one, who never rented) does not have an expired rental, so later players are never processed. This globalevent is the only code that removes the mounts (grep removeMount / HorseStationWorldChange). Appaloosa/Palomino sell the rental for 500 gold with Timer = os.time() + 86400 and addMount(random of 22, 25, 26).",
+      "player_impact": "With more than one player online a 500 gp 24-hour rental becomes a permanent mount (+10 speed); renting again after the timer passes adds another of the three Rented Horse mounts, so all three can be kept forever.",
+      "suggested_fix": "Skip instead of break: wrap the body in 'if timer >= 1 and timer < os.time() then ... end' (or use goto continue). Optionally also run the same check in a login event so offline expiries are handled.",
+      "reference": "https://tibia.fandom.com/wiki/Rented_Horse",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-005",
+      "severity": 3,
+      "category": "item",
+      "title": "items.xml rotateTo typos: rotating store furniture turns it into a store inbox, mailbox, decoration kit, rune or bat (or cannot rotate)",
+      "locations": [
+        "server/data/items/items.xml:51143",
+        "server/data/items/items.xml:51153",
+        "server/data/items/items.xml:51163",
+        "server/data/items/items.xml:51173",
+        "server/data/items/items.xml:65581",
+        "server/data/items/items.xml:62635",
+        "server/data/items/items.xml:62607",
+        "server/data/items/items.xml:65172",
+        "server/data/items/items.xml:70746",
+        "server/data/items/items.xml:35230",
+        "server/data/modules/scripts/gamestore/catalog/beds.lua:120",
+        "server/data/modules/scripts/gamestore/catalog/house_decorations.lua:1380",
+        "server/data/modules/scripts/gamestore/catalog/house_furniture.lua:111"
+      ],
+      "evidence": "Verdant bed (store offer itemtype {26096, 26097}, beds.lua:120; client flag 'rotate'): 26096 rotateTo=23398 (decoration kit), 26097 rotateTo=23399 (mailbox), 26098 rotateTo=23396 ('your store inbox'), 26099 rotateTo=23397 (not in client). Each value is exactly 2700 below the other orientation (26098/26099/26096/26097). Pair of bellows 35181 (store offer, house_decorations.lua:1380) rotateTo=3182 = holy missile rune (35182 rotates back to 35181). Heart chair 33039 (store offer 33036) rotateTo=33040 'bat' (cycle 33036>33037>33038>33039 should close on 33036). Heart cabinet 33033 (store offer 33032) rotateTo=33034 'heart table' (33032 rotates to 33033). Cupboard 34276 (store offer, house_furniture.lua:111) rotateTo=34277 (not in client; 34278 rotates to 34276). Zaoan cabinet 37782 (store offer) rotateTo=37883 (not in client; 37783 rotates to 37782). Map drawer 17358 rotateTo=17356 'wardrobe' (17357 rotates to 17358). Game::playerRotateItem transforms the item into rotateTo; a target that does not exist is a no-op.",
+      "player_impact": "A player rotating a purchased Verdant Bed gets a decoration kit, a mailbox or a store-inbox container lying in the house instead of the bed; a Pair of Bellows becomes a holy missile rune; the Heart Chair becomes a bat and the Heart Cabinet a table (the cabinet's contents are in a container that stops being one). Cupboard and Zaoan Cabinet simply cannot be rotated. Purchased furniture is lost or converted.",
+      "suggested_fix": "Fix the attributes in items.xml: 26096 rotateTo 26098, 26097 -> 26099, 26098 -> 26096, 26099 -> 26097; 35181 -> 35182; 33039 -> 33036; 33033 -> 33032; 34276 -> 34278; 37782 -> 37783; 17358 -> 17357.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-006",
+      "severity": 3,
+      "category": "item",
+      "title": "Three Bounac quest chests (aid 2000 + uid 5000/5001/5002) are hijacked by quest_reward_common and hand out the Fibula, Panpipe and Dawnport keys instead",
+      "locations": [
+        "server/data-otservbr-global/scripts/actions/system/quest_reward_common.lua:154",
+        "server/data-otservbr-global/scripts/actions/system/quest_reward_common.lua:264",
+        "server/data-otservbr-global/startup/tables/chest.lua:88",
+        "server/data-otservbr-global/startup/tables/chest.lua:96",
+        "server/data-otservbr-global/startup/tables/chest.lua:104",
+        "server/src/lua/creature/actions.cpp:222"
+      ],
+      "evidence": "map-ids.tsv: chest 28827 aid 2000 uid 5000 at 32411,32460,6 (contains 9058 gold ingot), chest 28827 aid 2000 uid 5001 at 32475,32493,7 (contains 9083), chest 28828 aid 2000 uid 5002 at 32436,32483,6 (contains 9058) - Lion Knight/Usurper area. They were meant for quest_system1 (aid 2000, uid = storage). But quest_reward_common registers every uid 5000-9000 (line 264) and Actions::getAction (actions.cpp:222) checks the unique id before the action id, so it runs ChestUnique[5000..5002], which are the key chests of chest.lua:88-110 (Deeper Fibula golden key with Storage.Quest.Key.ID3980, Panpipe silver key ID4055, Dawnport key 0010). No startup table re-assigns a uid on these three map chests.",
+      "player_impact": "Opening the three Bounac chests gives the keys of three unrelated low-level quests (skipping those quests) and marks those key chests as already looted, while the chests' own contents (gold ingots etc.) are never given.",
+      "suggested_fix": "Renumber the three runtime-only ChestUnique entries [5000]-[5002] in chest.lua to unused uids inside quest_reward_common's registered range (pick numbers that appear neither in map-ids.tsv nor elsewhere in ChestUnique); the map chests then fall through to quest_system1 via aid 2000.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-007",
+      "severity": 4,
+      "category": "item",
+      "title": "ChestUnique duplicate keys [6117] and [6121]: Captain Iglues' treasure and a Minotaur Hell chest (Rookgaard) never become quest chests",
+      "locations": [
+        "server/data-otservbr-global/startup/tables/chest.lua:1182",
+        "server/data-otservbr-global/startup/tables/chest.lua:1190",
+        "server/data-otservbr-global/startup/tables/chest.lua:1224",
+        "server/data-otservbr-global/startup/tables/chest.lua:1233"
+      ],
+      "evidence": "chest.lua:1182 [6117] Captain Iglues Treasure (chest 2472 at 32039,32121,13, salmon, questName 'captainIglues') is overwritten by chest.lua:1190 [6117] Combat Knife (32102,32235,8); chest.lua:1224 [6121] minohell2 (box 2473 at 32127,32065,12, bag with 10 arrows + 4 poison arrows) is overwritten by chest.lua:1233 [6121] minohell3 (32124,32064,12). In a Lua table constructor the later key wins, so loadLuaMapUnique never gives the first two chests a uid. Both map chests are empty containers without aid/uid.",
+      "player_impact": "The two chests open as empty containers; their rewards can never be obtained.",
+      "suggested_fix": "Give the first entry of each pair a new unused uid within 5000-9000 (not used in map-ids.tsv or ChestUnique), keeping the questName values.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-008",
+      "severity": 4,
+      "category": "item",
+      "title": "Falcon Bastion daily treasure chests can only be looted once ever (timer config ignored by quest_reward_common)",
+      "locations": [
+        "server/data-otservbr-global/startup/tables/chest.lua:1088",
+        "server/data-otservbr-global/scripts/actions/system/quest_reward_common.lua:183",
+        "server/data-otservbr-global/scripts/actions/system/quest_reward_common.lua:100",
+        "server/data-otservbr-global/scripts/actions/system/quest_reward_common.lua:92"
+      ],
+      "evidence": "ChestUnique 6105-6110 (chest.lua:1086-1130) use randomReward, storage = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.ChestsTimer.<X> and time = 24 -- hour, but no timerStorage. quest_reward_common only knows setting.timerStorage: line 183 says 'empty' when getStorageValue(setting.storage) >= 1 and line 100 sets that storage to 1, params.timer (= setting.timerStorage) is nil, so no expiry is ever written. The KV variant has a second bug: lines 92/135 write the timer under the literal key \"params.questName\" while line 178 reads \"timer\".",
+      "player_impact": "Each Falcon Bastion treasure chest gives its random reward once per character instead of once per 24 hours as configured.",
+      "suggested_fix": "When setting.time is set, store os.time() + time*3600 in setting.storage and treat the chest as empty only while that value > os.time() (or add timerStorage = <same storage> and change line 183/100 accordingly); in the KV branch use set(\"timer\", ...) on lines 92 and 135.",
+      "reference": "https://tibia.fandom.com/wiki/Falcon_Bastion",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-009",
+      "severity": 4,
+      "category": "item",
+      "title": "Monster corpses that never decay: corpse ids missing from items.xml (Inferniarchs, Pirats, Candia monsters) or decaying into ids the 15.11 client does not have",
+      "locations": [
+        "server/data-otservbr-global/monster/demons/hellhunter_inferniarch.lua:32",
+        "server/data-otservbr-global/monster/demons/spellreaper_inferniarch.lua:32",
+        "server/data-otservbr-global/monster/humanoids/pirat_bombardier.lua:32",
+        "server/data-otservbr-global/monster/humanoids/pirat_mate.lua:32",
+        "server/data-otservbr-global/monster/magicals/candy_horror.lua:34",
+        "server/data-otservbr-global/monster/constructs/goggle_cake.lua:32",
+        "server/data-otservbr-global/monster/magicals/nibblemaw.lua:34",
+        "server/data/items/items.xml:80550"
+      ],
+      "evidence": "Scripted decay-chain walk of every monster corpse (scratch r_corpsechain.txt). Corpse ids with no items.xml entry (so no name, no containerSize, no decayTo/duration; Item::canDecay() is false when decayTime == 0): 49994 Hellhunter Inferniarch (285 spawns), 49990 Spellreaper Inferniarch (361), 35384 Pirat Bombardier (63), 35388 Pirat Mate (69), 48271 Goggle Cake (30), 48259 Nibblemaw (27), 48112 Honey Elemental, 48108 Chocolate Blob, 48382 Cream Blob, 48366 Fruit Drop, 48349 Truffle, 48353 Truffle Cook, 48340 Angry Sugar Fairy, 48416 Sugar Daddy, 21887 Glooth Bomb; Weretiger/Elder Bloodjaw chain 43669>43668>43667>43666 ends at 43666 which has no entry. items.xml:80550 dead candy horror 48267 (Candy Horror, 31 spawns) decays after 5 s to 48296, which exists neither in items.xml nor in the 15.11 appearances; Game::transformItem returns early when the new ItemType id is 0, so the first-stage corpse stays forever. Also items.xml:42037 cup of cowcoa -> 23187 and 48266/48268 -> 48295/48297 (same problem).",
+      "player_impact": "Every kill in these hunting grounds leaves a permanent corpse until the daily restart (toggleSaveIntervalCleanMap=false): corpse piles on popular spawns such as the Inferniarch and Pirat areas, growing tile item counts, and nameless corpses in look messages.",
+      "suggested_fix": "Add items.xml entries for the missing corpse ids (article/name, containerSize, decayTo/duration chain as on TibiaWiki or in current Canary items.xml) and point 48266/48267/48268 decayTo at an existing stage (or 0).",
+      "reference": "https://tibia.fandom.com/wiki/Hellhunter_Inferniarch",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-010",
+      "severity": 4,
+      "category": "raid",
+      "title": "Undead Cavebear raid reuses the Draptor raid's name 'farmine.draptor': one raid replaces the other and both share one merged zone",
+      "locations": [
+        "server/data-otservbr-global/scripts/raids/monsters/undead_cavebear.lua:1",
+        "server/data-otservbr-global/scripts/raids/monsters/undead_cavebear.lua:4",
+        "server/data-otservbr-global/scripts/raids/monsters/draptor.lua:1",
+        "server/data-otservbr-global/scripts/raids/monsters/draptor.lua:4",
+        "server/data/libs/systems/raids.lua:42"
+      ],
+      "evidence": "Both files do local zone = Zone(\"farmine.draptor\") and Raid(\"farmine.draptor\", ...). Raid:register() stores Raid.registry[self.name] = self (raids.lua:42), so whichever file loads second (directory iteration order: undead_cavebear.lua on Windows) replaces the other raid; Zone(name) returns the same zone, so the areas 33195-33286,31160-31247,7 and 31909-31983,32554-32579,7 are merged. Still the same in Canary main.",
+      "player_impact": "One of the two mount raids never runs (on this Windows setup the Draptor raid with its Draptors and Grand Mother Foulscale, which is how the Draptor mount is tamed); the surviving raid can spawn its monsters in the other raid's area.",
+      "suggested_fix": "In undead_cavebear.lua use its own names, e.g. Zone(\"<area>.undead-cavebear\") and Raid(\"<area>.undead-cavebear\", ...).",
+      "reference": "https://tibia.fandom.com/wiki/Draptor_(Mount)",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-011",
+      "severity": 4,
+      "category": "item",
+      "title": "Magic gold converter only converts coins lying in the store inbox, never in the backpack",
+      "locations": [
+        "server/data/scripts/actions/items/magic_gold_converter.lua:43"
+      ],
+      "evidence": "startConverter checks player:getItemCount(ITEM_GOLD_COIN) >= 100 (whole inventory) but then calls findAndConvertCoins(player, player:getStoreInbox(), converter); coins in the backpack are never looked at. The event re-arms itself every 300 ms while the converter is active. Same code in Canary main.",
+      "player_impact": "The store item does not do its job (100 gold -> 1 platinum, 100 platinum -> 1 crystal in the inventory) and keeps a 300 ms timer running per active converter.",
+      "suggested_fix": "Search the backpack: local bp = player:getSlotItem(CONST_SLOT_BACKPACK); if bp and bp:isContainer() then findAndConvertCoins(player, Container(bp.uid), converter) end (optionally also the store inbox).",
+      "reference": "https://tibia.fandom.com/wiki/Magic_Gold_Converter",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-012",
+      "severity": 4,
+      "category": "map",
+      "title": "Kazordoon's second elevator does nothing: levers aid 50013/50014 have no script",
+      "locations": [
+        "server/data-otservbr-global/scripts/actions/kazordoon/elevator_lever.lua:1",
+        "server/data-otservbr-global/scripts/actions/kazordoon/elevator_lever.lua:25"
+      ],
+      "evidence": "map-ids.tsv: lever 2772 aid 50014 at 32634,31939,2 and lever 2772 aid 50013 at 32632,31939,8 beside the walkable elevator cell 32633,31939 on floors 2 and 8 (same layout as the working elevator: levers aid 50011/50012 at 32637,31881,7/2 around 32636,31881). elevator_lever.lua only registers aid(50011, 50012); nothing registers 50013/50014 or those positions (the generic decay_to lever handler just flips them). Note the floor-8 lever is west of the cell, so the script's 'toPosition.x - 1' rule would not find the player there.",
+      "player_impact": "The lift between Kazordoon floor 8 and the floor-2 level at 32633,31939 does not move players (the level is still reachable by stairs).",
+      "suggested_fix": "Add a per-lever table: [50014] = {player = Position(32633,31939,2), dest = Position(32633,31939,8)}, [50013] = {player = Position(32633,31939,8), dest = Position(32633,31939,2)} and register aid 50013/50014 (look up the creature on the configured player tile instead of toPosition.x - 1).",
+      "reference": "https://tibia.fandom.com/wiki/Kazordoon",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-013",
+      "severity": 4,
+      "category": "quest",
+      "title": "Queen of the Banshees third seal: lever hint effects are sent to floor 14, which does not exist there (should be floor 15)",
+      "locations": [
+        "server/data-otservbr-global/lib/quests/the_queen_of_the_banshees.lua:38",
+        "server/data-otservbr-global/scripts/quests/the_queen_of_the_banshees/action-3-third_seal_lever.lua:28"
+      ],
+      "evidence": "thirdSealTable.effectPosition[1..5] (lines 38-78, 38 positions) all use z = 14 (x 32217-32220, y 31841-31846); none of these tiles exist on any map (issues-lua.txt lines 18-48). The coal basins and switches of the same seal are on z = 15 (coalBasinPosition/switchPosition), and the walkability map of 32210-32224,31838-31852,15 shows those x/y tiles exist and are walkable on floor 15. action-3-third_seal_lever.lua:28 sends CONST_ME_ENERGYHIT to them.",
+      "player_impact": "The energy-hit patterns that show which switch was pulled are invisible, so the seal puzzle gives no feedback.",
+      "suggested_fix": "Change z = 14 to z = 15 in the five effectPosition lists.",
+      "reference": "https://tibia.fandom.com/wiki/The_Queen_of_the_Banshees_Quest",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-014",
+      "severity": 4,
+      "category": "raid",
+      "title": "raids_schedule.lua starts raids by names that do not exist (only 'Orc Backpack' is a raids.xml raid)",
+      "locations": [
+        "server/data-otservbr-global/scripts/globalevents/others/raids_schedule.lua:1",
+        "server/data-otservbr-global/scripts/globalevents/others/raids_schedule.lua:44",
+        "server/data-otservbr-global/raids/raids.xml"
+      ],
+      "evidence": "The schedule calls Game.startRaid for 'Midnight Panther', 'Draptor', 'Undead Cavebear', 'Titanica', 'Orc Backpack', 'Halloween Hare'. Game.startRaid only looks up raids.xml raids (g_game().raids.getRaidByName) and returns RETURNVALUE_NOSUCHRAIDEXISTS silently; raids.xml only contains 'Orc Backpack'. The mount raids are Lua Raid() objects with other names (farmine.draptor, tiquanda.midnight-panther) and 'Titanica'/'Halloween Hare' exist nowhere. The Friday 06:00 slot also coincides with globalServerSaveTime 06:00 with globalServerSaveShutdown = true.",
+      "player_impact": "The fixed weekly raid times (and the 31/10 Halloween Hare raid) never happen; only the random Lua raid system runs those raids.",
+      "suggested_fix": "Either remove the dead entries, or call the Lua raids: local r = Raid.registry[name]; if r then r:tryStart(true) end with the registry names (e.g. 'tiquanda.midnight-panther'); drop names that have no raid and move the 06:00 slot away from the server save.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "high"
+    },
+    {
+      "id": "MAP-015",
+      "severity": 4,
+      "category": "map",
+      "title": "Oskayaat rope spot teleports to a tile that does not exist (map area missing)",
+      "locations": [
+        "server/data-otservbr-global/scripts/actions/object/rope_down.lua:18",
+        "server/data-otservbr-global/scripts/actions/object/rope_down.lua:21"
+      ],
+      "evidence": "oskayaat:position(Position(33014, 32983, 7)) (a crack, item 43902) calls player:teleportTo(Position(33014, 32983, 8)); issues-lua.txt line 53 reports 33014,32983,8 missing on every map, and BOX 33000-33030,32970-32995,8 shows no tiles south of y 32979. The handler also returns nil (treated as failure).",
+      "player_impact": "Using the Oskayaat rope spot does nothing.",
+      "suggested_fix": "Needs the missing underground area on the map; until then remove the registration or point it at an existing Oskayaat entrance (oskayaat.lua already has working entrances).",
+      "reference": "code-internal",
+      "fixable_on_v361": false,
+      "needs_map_edit": true,
+      "confidence": "medium"
+    },
+    {
+      "id": "MAP-016",
+      "severity": 4,
+      "category": "other",
+      "title": "Quest script registrations for action/unique ids that exist nowhere (map, startup tables, runtime setters)",
+      "locations": [
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_basin.lua:14",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/actions_scissors.lua:15",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua:45",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua:103",
+        "server/data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua:29",
+        "server/data-otservbr-global/scripts/quests/in_service_of_yalahar/actions_reward.lua:44",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/actions_custodian_door.lua:20",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/movements_cobra_mini_bosses.lua:32",
+        "server/data-otservbr-global/scripts/quests/grave_danger_quest/movements_duke_exit_tp.lua:13",
+        "server/data-otservbr-global/scripts/quests/their_masters_voice/movements_entrance.lua:8",
+        "server/data-otservbr-global/scripts/quests/the_secret_library_quest/liquid_death/movements_bossWay.lua:40",
+        "server/data-otservbr-global/scripts/quests/the_lost_brother/actions_asura_mirror.lua:8",
+        "server/data-otservbr-global/scripts/quests/the_hidden_city_of_beregar/moviments_gap.lua:15",
+        "server/data-otservbr-global/scripts/quests/others/actions_calassa_comb_door.lua:17",
+        "server/data-otservbr-global/scripts/quests/elemental_spheres/movements_aoe_teleport_out.lua:18",
+        "server/data-otservbr-global/scripts/quests/dangerous_depth/actions_crude_lava_pump_achievements.lua:64",
+        "server/data-otservbr-global/scripts/quests/deeplings_worldchange/movements_deepling_bosses.lua:28"
+      ],
+      "evidence": "Scripted cross-check (scratch r_dead_filtered.txt): these :aid/:uid values appear on no main-map item (map-ids.tsv), in no startup table (numeric or Storage.* keys resolved against storages.lua) and in no other script: Kilmaresh uids 57518, 57525-57530, 57543, 57544 and aids 57531-57542 (the map's four gates at 33829-33835,31642,9 into the rooms 33825-33838,31619-31637,9 carry no ids and destination 0,0,0), actions_scissors.lua:15 scissors:uid(uniqueid) with 'uniqueid' an undefined global (registers uid 0); In Service of Yalahar uid 30091 (monk 'yalahari footwraps' chest); Grave Danger aids 36568, 36569, 14561; Their Master's Voice aid 47710; Liquid Death aid 4901; Lost Brother aid 12441; Beregar gap aid 50111; Calassa comb door aid 50161; Elemental Spheres aid 9029; Dangerous Depth aid 57303; deepling bosses uids 28574-28576. Some may be leftovers superseded by newer scripts (e.g. Kilmaresh 1-fafnars-wrath/*), which the quest owners must confirm.",
+      "player_impact": "Whatever these handlers implement (Kilmaresh vocation rooms and item pickups, the monk reward of In Service of Yalahar, Grave Danger doors/exits, etc.) can never trigger unless another script covers the same content.",
+      "suggested_fix": "Per quest: find the intended map item (TibiaWiki spoiler) and assign the id at startup through the startup tables (ItemAction/ItemUnique etc.), or register the script by position; delete registrations that are confirmed leftovers.",
+      "reference": "code-internal",
+      "fixable_on_v361": true,
+      "needs_map_edit": false,
+      "confidence": "low"
+    }
+  ],
+  "coverage": {
+    "fully_checked": [
+      "issues-lua.txt: all 91 lines triaged. Harmless: 10 custom-only (trainer room and Event Room on the disabled custom map, position.lua example comment, tibiaot_map_fixes intentional), area corners/range checks (spike tasks, last lore keeper, frozen horror, elemental spheres, furyosa raid, feaster lever, pirate's tail, arbaziloth, soul war zones, resonance chamber, secret library toPos), KITNO flamePosition (field unused by movements_boss.lua), troll sabotage/mighty splinter effects on missing tiles, oramond_movements.lua unused entries (aids 13402, 13410-13413, 13417, 13426, 13427 are on no map item). Reported: queen of banshees third seal (MAP-013), Oskayaat rope (MAP-015).",
+      "issues-spawn-npc.txt: all 18. 5 blocked = boat/water NPCs (Sharon, Elgar, Yawno, Zurak) and A Sleeping Dragon on its own object, as in Tibia; 13 no-ground are second copies in the 10000-14000 duplicate region of NPCs that also have a valid spawn. No problem.",
+      "issues-waypoint.txt: 2 'the rest of ratha' waypoints on no-ground tiles; waypoints are only used by staff /goto. No player impact.",
+      "issues-teleport-runtime.txt: all 9 (Winterlight Solstice island, Soul War ebb and flow, Cults misguided reality): destinations 0,0,0 are script-handled or decorative; 988,126,9 and blocked destinations are one-way decorations; no stuck pocket found.",
+      "issues-teleport.txt non-0,0,0 lines (20): custom-only ones lead to the disabled custom map from an unreachable area at 17066-17072,16897,7 and 33708,32375,15; missing destinations at 30880,32520,8 / 30948,32592,8 / 33744,31065,8 / 33966,32129,8 / 33979,32055,8 / 33082,31045,6 are inside pockets that no teleport or script leads into (checked with flood fill + reverse lookup) or inside walls; blocked destinations still work (map.moveCreature ignores blocking).",
+      "Teleports with destination 0,0,0 (1503): 542 handled by aid/uid/position scripts (incl. runtime startup tables), 36 carry ids but no step-in handler (Hero of Rathleton machines are used, not stepped on - see MAP-001; Dream Courts vortex gets aid 23103 at startup), 925 have no ids. Sampled the 12 largest unhandled clusters with flood fills: boss/arena rooms whose extra forcefields are decorative and which keep one working exit (33506-33565,31092-31111,15; 34023-34045,32454-32477,14; 33785-33823,31595-31626,9), Kilmaresh room gates (MAP-016), Roshamuul ruined stairs (MAP-003). Laguna turtle (MAP-002) found separately.",
+      "Script registrations: every Action/MoveEvent/Weapon :id/:aid/:uid/:position in data and data-otservbr-global parsed (1407 registrations) and cross-referenced with map-ids.tsv, startup tables (numeric and Storage.* keys) and runtime setters; dead ones reviewed by hand (MAP-001, MAP-016; Thais exhibition, bear room, fury gates, nightmare isles, Roshamuul aid 55000, Wolf Tooth Chain chest, Dream Courts vortex verified as working through startup tables/runtime maps). Duplicate registrations: none that override (only kilmaresh uid(nil) vs dream courts 23102 artefact).",
+      "Startup tables: duplicate numeric keys in every table (chest.lua [6117]/[6121] -> MAP-007; item.lua [4649]/[12107] and teleport_item.lua [24873] duplicates are harmless because the map already carries those ids). ChestUnique consistency vs quest_reward_common ranges and map uids (MAP-006, MAP-008).",
+      "items.xml: all reference attributes (decayTo, transformEquipTo/DeEquipTo, rotateTo, maleTransformTo/femaleTransformTo, wrapableTo, writeOnceItemId) checked against items.xml and the 15.11 appearances; decay cycles; rotate chains (MAP-005); decay chains of all monster corpses (MAP-009).",
+      "Houses: otservbr-house.xml vs map house tiles (no xml house without tiles, no map house missing from xml, entrances all main:ok per baseline).",
+      "Read by hand: all otservbr globalevents (dawnport effect, update, check_mount, map_attributes_loader, raids_schedule, rashid, vip coins/tokens), all world_changes (fury gates, grimvale, nightmare isles, oriental trader, npc spawns by time, their masters voice), custom (force_period, trainer entrance/exit), data/scripts/globalevents (server save, raids, server initialization), data/scripts/weapons, systems concoctions/item_tiers, doors (key/level/quest/custom/closing), potions, gold/economy items (change_gold, gold_converter, magic_gold_converter, piggy bank, store coins, premium scroll, lottery), quest_system1, quest_reward_common, kazordoon ore_wagons/elevator, rookgaard scripts, oramond movements/teleports, turtles, fibula, yalahar_demon, citizen, item_teleports, walkback, special_tiles, rook level/premium bridge, schrodinger's island, voting_oramond, oskayaat, rope_down."
+    ],
+    "scanned_only": [
+      "issues-spawn-monster.txt (774): scripted - 263 no-ground spawns are all in the 10000-14000 duplicate region (unreachable, harmless); 511 blocked spawns grouped by area with neighbour/flood analysis: 103 have no walkable neighbour (fail at startup, later force-placed inside walls by SpawnMonster respawn). Largest clusters: primal hunting ground 33540-33770,32840-33000,14 (41 of 589 spawns), inferno demons 33400-33500,32660-32760,13-14 (26 of 175), asura vaults 32790-32850,32760-32810,11 (9 of 52). None judged to break a hunting ground; not reported.",
+      "Floor-change destinations for every floorchange tile (Tile::queryDestination logic): 57 DEST-MISSING and ~100 DOWN-NO-TILE-BELOW; spot-checked, they are edges of unmapped areas where the player simply stays on the tile; not individually triaged.",
+      "Unhandled map items with aid/uid (544 rows): grouped and sampled; many are use-with targets handled by 'target.actionid' checks (e.g. Gravedigger of Drefia) or generic handlers, so the list is not a bug list by itself.",
+      "Lua method/global existence check over all in-scope files (only false positives inside strings).",
+      "data/scripts/actions/items (80 files) and data-otservbr-global/scripts/actions/other, tools, valuables: file list scanned, only the files named above read in full.",
+      "Houses: 5 houses have no door item (3049 Mystic Lane 3, 3687 Cherry Cake Tower, 3688 Blueberry Bay, 3689 Vanilla Beach, 3693 Cliffside); not compared with real Tibia, not reported."
+    ],
+    "not_covered": [
+      "Full manual read of data/scripts/actions/items/* (decay_to.lua, reward_bags, exercise weapons, dolls, carpets, cask_and_kegs, usable outfit/mount items, etc.), data-otservbr-global/scripts/actions/other/* (fishing, skinning, gems, enchanting, special boxes, construction kits, random_items), mounts.lua, arena scripts, soulpit, roshamuul prison, worldchanges/deeplings and the_mummys_curse.",
+      "data-otservbr-global/scripts/creaturescripts (26 files) and data/scripts/systems bestiary_charms.lua, reward_chest.lua (patched), discord_webhook.lua were not read line by line.",
+      "items.xml weapon/equipment attribute values vs TibiaWiki (only structural checks done); items in items.xml not present in the 15.11 client (4570) and client pickupables without items.xml entries (380) were counted but not traced to loot/rewards.",
+      "Depots and mailboxes were not separately verified (baseline reports no house/temple issues).",
+      "Quest content behind MAP-016 was not verified against the newer quest scripts; the quest auditors should confirm each entry."
+    ],
+    "method_notes": "Resumed an interrupted run: reused scratch data (regs.json, xref_state.json, items.json, map special tiles) and rebuilt the scratch map tool with a FLOOD mode (reachability + exits per region) to test stuck/unreachable claims. Every reported id mismatch was re-checked against map-ids.tsv, startup tables (including Storage.* keys resolved via storages.lua), position registrations and runtime maps; four candidate findings were dropped after that check (Thais exhibition levers, Wolf Tooth Chain chest uid 8000, Dream Courts vortex, Roshamuul aid 55000). C++ behaviour relied on (Actions::getAction uid-before-aid order, Teleport::addThing on 0,0,0/missing tile, Game::transformItem on unknown id, SpawnMonster forced respawn placement, Raid registry) was read in server/src. Web used only for TibiaWiki confirmations (Laguna Islands, Shattered Isles access, Feversleep/Roshamuul Mines) and upstream Canary files (Maxxen machine aid, magic gold converter, undead cavebear raid)."
+  }
+}
