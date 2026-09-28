@@ -112,6 +112,11 @@ TeleportAction = {
 }
 
 TeleportUnique = {
+	-- The Shattered Isles: Marina's sea turtle on Meriana, to the Laguna Islands (scripts/movements/teleport/turtles.lua)
+	[3206] = {
+		itemId = 5756,
+		itemPos = { x = 32340, y = 32537, z = 7 },
+	},
 	-- Forgotten Knowledge Quest
 	[1067] = {
 		itemId = 1949,
