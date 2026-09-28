@@ -379,12 +379,11 @@ import_myaac_schema($pdo);
 ensure_canary_myaac_columns($pdo);
 set_myaac_database_version($pdo);
 finish_myaac_install($pdo);
-// Shop menu: MyAAC's "Buy Points" and "Shop Offer" links become the payments plugin's pages (website/plugins/
-// lunaris-payments); "Shop History" stays hidden (the plugin shows the buyer's payments on Buy Lunari).
-// MyAAC's menu loader ignores the `enabled` column, so hidden means an access level above any account.
+// Shop menu: MyAAC's "Buy Points", "Shop Offer" and "Shop History" links become the payments plugin's pages
+// (website/plugins/lunaris-payments): Buy Lunari, VIP and Founder Packs.
 $pdo->exec("UPDATE myaac_menu SET name = 'Buy Lunari', link = 'coins', access = 0 WHERE link IN ('points', 'coins')");
 $pdo->exec("UPDATE myaac_menu SET name = 'VIP', link = 'vip', access = 0 WHERE link IN ('gifts', 'vip')");
-$pdo->exec("UPDATE myaac_menu SET access = 99 WHERE link = 'gifts/history'");
+$pdo->exec("UPDATE myaac_menu SET name = 'Founder Packs', link = 'founder', access = 0 WHERE link IN ('gifts/history', 'founder')");
 // Monsters and Spells are filled from the game server's own data (MyAAC can only import XML, Canary uses
 // Lua): monsters by tibiaot_export_monsters.lua on every server start, spells by import-spells.php below.
 $pdo->exec("UPDATE myaac_menu SET link = 'monsters', blank = 0 WHERE link = 'https://tibia.fandom.com/wiki/Creatures'");

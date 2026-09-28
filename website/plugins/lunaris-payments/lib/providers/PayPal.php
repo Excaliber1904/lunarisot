@@ -79,7 +79,7 @@ class PayPal extends Provider
 				'reference_id' => $ref,
 				'custom_id' => $ref,
 				'invoice_id' => $ref, // PayPal refuses a second payment with the same invoice id
-				'description' => number_format((int)$payment['coins']) . ' Lunari (LunarisOT store coins)',
+				'description' => \LunarisPayments\Payments::itemName($payment) . ' (LunarisOT)',
 				'amount' => ['currency_code' => $payment['currency'], 'value' => self::money((int)$payment['amount_cents'])],
 			]],
 			'payment_source' => ['paypal' => ['experience_context' => [

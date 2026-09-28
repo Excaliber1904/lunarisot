@@ -29,13 +29,16 @@ if (!$logged) {
 
 	$state = $payment['status'];
 	$coins = number_format((int)$payment['coins']);
-	$message = match ($state) {
-		'paid' => "<b>Thank you!</b> {$coins} Lunari were added to your account. You now have <b>" . number_format(Payments::balance($accountId)) . ' Lunari</b>. Open the store in the game to spend them.',
-		'pending' => 'We are waiting for the payment provider to confirm the payment. This page checks again every few seconds; you can also close it, the Lunari arrive on their own.',
-		'cancelled' => 'You cancelled this payment. Nothing was charged. <a href="' . getLink('coins') . '">Try again</a>',
-		'review' => 'The payment arrived but needs a quick check by support (for example the amount did not match). Support will sort it out; you do not need to pay again.',
-		default => Ui::e(Payments::statusText($state)) . '.',
-	};
+	$founder = Payments::package($payment['package_id'])['founder'] ?? false;
+	$message = $state === 'paid' && $founder
+		? '<b>Thank you, Founder!</b> Your ' . Ui::e(Payments::itemName($payment)) . ' is delivered to every character on your account at its first login from the launch on (' . date('F j, Y', Payments::founderUntil()) . '). <a href="' . getLink('founder') . '">Your Founder packs</a>'
+		: match ($state) {
+			'paid' => "<b>Thank you!</b> {$coins} Lunari were added to your account. You now have <b>" . number_format(Payments::balance($accountId)) . ' Lunari</b>. Open the store in the game to spend them.',
+			'pending' => 'We are waiting for the payment provider to confirm the payment. This page checks again every few seconds; you can also close it, the purchase arrives on its own.',
+			'cancelled' => 'You cancelled this payment. Nothing was charged. <a href="' . getLink('coins') . '">Try again</a>',
+			'review' => 'The payment arrived but needs a quick check by support (for example the amount did not match). Support will sort it out; you do not need to pay again.',
+			default => Ui::e(Payments::statusText($state)) . '.',
+		};
 	echo Ui::notice($message, in_array($state, ['failed', 'expired', 'chargeback'], true) ? 'error' : 'note');
 	if ($state === 'pending' && empty($_GET['cancel'])) {
 		$reloads = (int)($_GET['check'] ?? 0);
@@ -49,7 +52,7 @@ if (!$logged) {
 
 	echo Ui::box('Receipt ' . $payment['order_ref'], Ui::table([
 		['<b>Order:</b>', Ui::e($payment['order_ref']) . ($payment['sandbox'] ? ' (test mode, no real money)' : '')],
-		['<b>Lunari:</b>', $coins],
+		['<b>Bought:</b>', Ui::e(Payments::itemName($payment))],
 		['<b>Price:</b>', Ui::price((int)$payment['amount_cents'], $payment['currency'])],
 		['<b>Paid with:</b>', Ui::e(Payments::provider($payment['provider'])?->label() ?? $payment['provider'])],
 		['<b>Status:</b>', Ui::e(Payments::statusText($state))],

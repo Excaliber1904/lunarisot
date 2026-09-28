@@ -63,7 +63,7 @@ class Stripe extends Provider
 					'currency' => strtolower($payment['currency']),
 					'unit_amount' => (int)$payment['amount_cents'],
 					'product_data' => [
-						'name' => number_format((int)$payment['coins']) . ' Lunari',
+						'name' => \LunarisPayments\Payments::itemName($payment),
 						'description' => 'LunarisOT store coins',
 					],
 				],

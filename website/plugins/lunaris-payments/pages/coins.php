@@ -41,6 +41,9 @@ if (!$logged) {
 	if (Payments::isSandbox()) {
 		echo Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged, and the coins are only for testing.');
 	}
+	if (Payments::founderOnSale()) {
+		echo Ui::notice('<b>Founder packs</b> are on sale until the launch on ' . date('F j, Y', Payments::founderUntil()) . ', with outfits and mounts that never come back. <a href="' . getLink('founder') . '">See the Founder packs</a>');
+	}
 
 	// packages
 	$selected = (string)($_POST['package'] ?? 'p750');
@@ -81,13 +84,13 @@ if (!$logged) {
 		$history[] = [
 			Ui::date($payment['created_at']),
 			'<a href="' . getLink('coins/return') . '?order=' . Ui::e($payment['order_ref']) . '">' . Ui::e($payment['order_ref']) . '</a>',
-			number_format((int)$payment['coins']),
+			Ui::e(Payments::itemName($payment)),
 			Ui::price((int)$payment['amount_cents'], $payment['currency']),
 			Ui::e(Payments::provider($payment['provider'])?->label() ?? $payment['provider']),
 			Ui::e(Payments::statusText($payment['status'])) . ($payment['sandbox'] ? ' (test)' : ''),
 		];
 	}
 	if ($history) {
-		echo Ui::box('Your payments', Ui::table($history, ['Date', 'Order', 'Lunari', 'Price', 'Paid with', 'Status']));
+		echo Ui::box('Your payments', Ui::table($history, ['Date', 'Order', 'Bought', 'Price', 'Paid with', 'Status']));
 	}
 })($account_logged);

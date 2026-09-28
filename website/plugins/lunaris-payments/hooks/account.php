@@ -19,6 +19,13 @@ if (isset($account_logged) && $account_logged->isLoaded()) {
 		['<b>Lunari:</b>', number_format(Payments::balance($lunarisId)) . ' &nbsp; <a href="' . getLink('coins') . '">Buy Lunari</a>'],
 		['<b>VIP:</b>', $lunarisVipText . ' &nbsp; <a href="' . getLink('vip') . '">' . ($lunarisVip > time() ? 'Extend VIP' : 'Get VIP') . '</a>'],
 	];
+	$lunarisFounder = Payments::founderName($lunarisId);
+	if ($lunarisFounder !== null || Payments::founderOnSale()) {
+		$lunarisRows[] = ['<b>Founder:</b>', $lunarisFounder !== null
+			? Ui::e($lunarisFounder) . ' Founder &nbsp; <a href="' . getLink('founder') . '">Your Founder packs</a>'
+			: 'Not yet &nbsp; <a href="' . getLink('founder') . '">Founder packs</a> (until the launch only)'];
+	}
+	unset($lunarisFounder);
 	if (Payments::isLocked($lunarisId)) {
 		$lunarisRows[] = ['<b>Locked:</b>', '<span style="color: #b00;">A payment was reversed, so the account is locked. Please contact support.</span>'];
 	}

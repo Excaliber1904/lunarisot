@@ -131,13 +131,13 @@ function buyer(): Browser
 	return $b;
 }
 
-/** Starts an order on /coins; returns [order row, provider URL]. */
-function order(Browser $b, int $account, string $package, string $provider): array
+/** Starts an order on /coins (or /founder); returns [order row, provider URL, page when refused]. */
+function order(Browser $b, int $account, string $package, string $provider, string $page = '/coins'): array
 {
-	$token = $b->csrf(SITE . '/coins');
-	$r = $b->post(SITE . '/coins', ['package' => $package, 'provider' => $provider, 'csrf_token' => $token]);
+	$token = $b->csrf(SITE . $page);
+	$r = $b->post(SITE . $page, ['package' => $package, 'provider' => $provider, 'csrf_token' => $token]);
 	$payment = row('SELECT * FROM lunaris_payments WHERE account_id = ? ORDER BY id DESC LIMIT 1', [$account]);
-	return [$payment, $r['status'] === 302 ? $r['location'] : ''];
+	return [$payment, $r['status'] === 302 ? $r['location'] : '', $r['body']];
 }
 
 /** The buyer pays on the mock checkout page and comes back to the site; returns the return page. */
@@ -150,11 +150,17 @@ function payOnMock(Browser $b, string $checkoutUrl): array
 /** One full purchase; returns the payment row after it. */
 function purchase(Browser $b, int $account, string $provider, string $package = 'p750'): array
 {
-	[$payment, $url] = order($b, $account, $package, $provider);
-	check($url !== '' && str_starts_with($url, MOCK_BASE . '/checkout/' . $provider . '/'), "{$provider}: /coins sends the buyer to the provider's checkout");
+	$founder = str_starts_with($package, 'f_');
+	[$payment, $url] = order($b, $account, $package, $provider, $founder ? '/founder' : '/coins');
+	check($url !== '' && str_starts_with($url, MOCK_BASE . '/checkout/' . $provider . '/'), "{$provider}: " . ($founder ? '/founder' : '/coins') . " sends the buyer to the provider's checkout");
 	$page = payOnMock($b, $url);
-	check(str_contains($page['body'], 'Thank you!'), "{$provider}: the return page says the coins were added");
+	check(str_contains($page['body'], $founder ? 'Thank you, Founder!' : 'Thank you!'), "{$provider}: the return page thanks the buyer");
 	return row('SELECT * FROM lunaris_payments WHERE id = ?', [$payment['id']]);
+}
+
+function founderRow(int $paymentId): ?array
+{
+	return row('SELECT * FROM lunaris_founders WHERE payment_id = ?', [$paymentId]);
 }
 
 function lastEvent(string $provider): ?array
@@ -168,7 +174,12 @@ function reset_accounts(): void
 	db()->prepare('DELETE FROM account_bans WHERE account_id IN (' . BUYER . ', ' . SPENDER . ') AND reason = ?')->execute([LOCK_REASON]);
 	db()->exec("UPDATE lunaris_payments SET status = 'expired', note = 'closed by the test reset' WHERE account_id IN (" . BUYER . ', ' . SPENDER . ") AND status = 'pending'");
 	db()->exec('UPDATE lunaris_payments SET locked = 0 WHERE account_id IN (' . BUYER . ', ' . SPENDER . ')');
-	echo "Test accounts reset (coins, VIP, payment locks).\n";
+	// Founder packs: test packs gone, and their payments no longer count as "already bought"
+	if (one("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'lunaris_founders'")) {
+		db()->exec('DELETE FROM lunaris_founders WHERE account_id IN (' . BUYER . ', ' . SPENDER . ')');
+	}
+	db()->exec("UPDATE lunaris_payments SET status = 'refunded', note = 'closed by the test reset' WHERE account_id IN (" . BUYER . ', ' . SPENDER . ") AND package_id LIKE 'f\\_%' AND status IN ('paid', 'review')");
+	echo "Test accounts reset (coins, VIP, payment locks, Founder packs).\n";
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -200,6 +211,31 @@ if ($mode === 'vip') {
 	$r = $b->post(SITE . '/vip', ['days' => 30, 'nonce' => $m[1] ?? '', 'csrf_token' => $c[1] ?? '']);
 	$until = (int)one('SELECT vip_until FROM accounts WHERE id = ?', [BUYER]);
 	check(str_contains($r['body'], 'You bought 30 days of VIP') && coins(BUYER) === $before - 300 && abs($until - (time() + 30 * 86400)) < 120, 'website VIP: 30 days for 300 coins');
+	echo "{$passed} passed, {$failed} failed\n";
+	exit($failed > 0 ? 1 : 0);
+}
+
+if ($mode === 'founder-buy') {
+	// the Full Moon pack for @bot10; the game delivers it (p2_founder.lua moves deliver_after to "after the launch")
+	$before = coins(BUYER);
+	$p = purchase(buyer(), BUYER, 'stripe', 'f_fullmoon');
+	$f = founderRow((int)$p['id']);
+	check($p['status'] === 'paid' && $f !== null && (int)$f['coins'] === 2700 && (int)$f['vip_days'] === 30 && $f['mounts'] === '145,146' && $f['outfits'] === '1206/1207',
+		'Full Moon Founder pack recorded: 2700 Lunari, 30 days VIP, mounts 145/146, outfit 1206/1207');
+	check(coins(BUYER) === $before && (int)$p['coins_credited'] === 0 && (int)$f['delivered_at'] === 0 && (int)$f['deliver_after'] === strtotime('2026-12-12 00:00'),
+		'nothing delivered before the launch (coins unchanged, deliver_after = launch)');
+	echo "{$passed} passed, {$failed} failed\n";
+	exit($failed > 0 ? 1 : 0);
+}
+
+if ($mode === 'founder-refund') {
+	// the whole Full Moon pack refunded after the game delivered it: coins back, pack revoked (the game removes the items)
+	$p = row("SELECT * FROM lunaris_payments WHERE account_id = ? AND package_id = 'f_fullmoon' AND status = 'paid' ORDER BY id DESC LIMIT 1", [BUYER]);
+	$before = coins(BUYER);
+	check($p !== null && (int)$p['coins_credited'] === 2700, 'the game recorded the delivered coins on the payment (coins_credited 2700)');
+	send_stripe_event('charge.refunded', ['id' => 'ch_f', 'payment_intent' => $p['provider_payment_id'], 'amount' => 9999, 'amount_refunded' => 9999, 'currency' => 'usd']);
+	$f = founderRow((int)$p['id']);
+	check((int)$f['revoked'] === 1 && coins(BUYER) === max(0, $before - 2700), 'full refund: the 2700 Lunari are taken back and the pack is revoked');
 	echo "{$passed} passed, {$failed} failed\n";
 	exit($failed > 0 ? 1 : 0);
 }
@@ -374,6 +410,36 @@ $r = $b->get(SITE . '/admin/?p=payments');
 check(!str_contains($r['body'], 'Add or remove coins by hand'), 'a player cannot open the admin page');
 $page = $admin->get(SITE . '/admin/?p=payments')['body'];
 check(str_contains($page, 'Sandbox mode') && str_contains($page, 'Webhook problems'), 'admin page shows the mode and the webhook problems');
+
+echo "Founder packs\n";
+check($offers['founder']['until'] === '2026-12-12 00:00', 'Founder packs are sold until the launch (D8: 2026-12-12)');
+$packs = array_map(fn($p) => [$p['name'], $p['cents'], $p['coins']], $offers['founder']['packs']);
+check($packs === ['f_crescent' => ['Crescent', 1999, 500], 'f_halfmoon' => ['Half Moon', 4999, 1300], 'f_fullmoon' => ['Full Moon', 9999, 2700]], 'the three moon packs of D17');
+$page = $b->get(SITE . '/founder')['body'];
+check(str_contains($page, 'Become a Founder') && str_contains($page, 'the Cerberus Champion mount') && str_contains($page, '$99.99'), '/founder lists the packs and what they contain');
+$before = coins(BUYER);
+$hm = purchase($b, BUYER, 'nowpayments', 'f_halfmoon');
+$f = founderRow((int)$hm['id']);
+check($f !== null && $f['name'] === 'Half Moon' && coins(BUYER) === $before && (int)$f['delivered_at'] === 0, 'Half Moon bought with crypto: recorded, nothing delivered before the launch');
+$ipn = ['payment_id' => (int)$hm['provider_payment_id'], 'invoice_id' => (int)$hm['provider_ref'], 'payment_status' => 'finished', 'price_amount' => 49.99, 'price_currency' => 'usd', 'order_id' => $hm['order_ref']];
+[$status, $body] = send_nowpayments_ipn(['payment_status' => 'sending'] + $ipn);
+check(str_contains($body, 'already_credited') && (int)one('SELECT COUNT(*) FROM lunaris_founders WHERE payment_id = ?', [$hm['id']]) === 1, 'a second "paid" IPN: still one pack');
+[, $url, $refusal] = order($b, BUYER, 'f_halfmoon', 'stripe', '/founder');
+check($url === '' && str_contains($refusal, 'already has the Half Moon Founder pack'), 'the same pack twice: refused');
+check(str_contains($b->get(SITE . '/characters/Bot+Tester+10')['body'], 'Half Moon Founder'), 'character page shows "Half Moon Founder"');
+$cr = purchase($b, BUYER, 'stripe', 'f_crescent');
+[$status, $body] = send_stripe_event('charge.refunded', ['id' => 'ch_c', 'payment_intent' => $cr['provider_payment_id'], 'amount' => 1999, 'amount_refunded' => 1999, 'currency' => 'usd']);
+$cr = row('SELECT * FROM lunaris_payments WHERE id = ?', [$cr['id']]);
+check($cr['status'] === 'refunded' && (int)founderRow((int)$cr['id'])['revoked'] === 1 && coins(BUYER) === $before, 'refunded before the launch: pack cancelled, no coins touched');
+[$status, $body] = send_nowpayments_ipn(['payment_status' => 'refunded'] + $ipn);
+check((int)founderRow((int)$hm['id'])['revoked'] === 1 && coins(BUYER) === $before, 'crypto refund before the launch: pack cancelled');
+$fm = purchase($spender, SPENDER, 'paypal', 'f_fullmoon');
+[$status, $body] = send_paypal_event('CUSTOMER.DISPUTE.CREATED', ['dispute_id' => 'PP-F-1', 'reason' => 'UNAUTHORISED', 'disputed_transactions' => [['seller_transaction_id' => $fm['provider_payment_id']]]]);
+$fm = row('SELECT * FROM lunaris_payments WHERE id = ?', [$fm['id']]);
+check($fm['status'] === 'chargeback' && (int)founderRow((int)$fm['id'])['revoked'] === 1 && (int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 0, 'charged back before the launch: pack cancelled, no lock (nothing was delivered)');
+[$status, $body] = send_paypal_event('CUSTOMER.DISPUTE.RESOLVED', ['dispute_id' => 'PP-F-1', 'dispute_outcome' => ['outcome_code' => 'RESOLVED_SELLER_FAVOUR'], 'disputed_transactions' => [['seller_transaction_id' => $fm['provider_payment_id']]]]);
+check((int)founderRow((int)$fm['id'])['revoked'] === 0 && row('SELECT status FROM lunaris_payments WHERE id = ?', [$fm['id']])['status'] === 'paid', 'dispute won: the pack is theirs again');
+check(str_contains($b->get(SITE . '/characters/Bot+Tester+9')['body'], 'Full Moon Founder'), 'character page of the other account shows "Full Moon Founder"');
 
 echo "Pages\n";
 $page = $b->get(SITE . '/coins/return?order=' . $p['order_ref'])['body'];

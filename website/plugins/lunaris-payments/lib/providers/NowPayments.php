@@ -41,7 +41,7 @@ class NowPayments extends Provider
 			'price_amount' => (float)self::money((int)$payment['amount_cents']),
 			'price_currency' => strtolower($payment['currency']),
 			'order_id' => $payment['order_ref'],
-			'order_description' => number_format((int)$payment['coins']) . ' Lunari (LunarisOT store coins)',
+			'order_description' => \LunarisPayments\Payments::itemName($payment) . ' (LunarisOT)',
 			'ipn_callback_url' => $urls['webhook'],
 			'success_url' => $urls['success'],
 			'cancel_url' => $urls['cancel'],

@@ -61,6 +61,13 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 		descriptionText = string.format("%s %s VIP.", descriptionText, subject)
 	end
 
+	-- TibiaOT: LunarisOT Founder packs (data/libs/systems/founder.lua)
+	local founder = inspectedThing:isPlayer() and inspectedThing:getFounderName()
+	if founder then
+		local subject = lookDistance == -1 and "You are" or (inspectedThing:getSex() == PLAYERSEX_FEMALE and "She is" or "He is")
+		descriptionText = string.format("%s %s a %s Founder.", descriptionText, subject, founder)
+	end
+
 	return "You see " .. descriptionText
 end
 

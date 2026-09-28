@@ -87,6 +87,7 @@ function playerLoginGlobal.onLogin(player)
 	-- from premium (data/libs/systems/vip.lua). Before the exp display, which includes the VIP bonus.
 	player:keepFreePremium()
 	player:checkVipOnLogin()
+	player:checkFounderOnLogin() -- TibiaOT: Founder packs bought on the website (data/libs/systems/founder.lua)
 
 	-- Send Client Exp Display (TibiaOT: shared with the level-up update, rounded; stages may be decimals)
 	local vipBonusExp = player:updateBaseXpGain()

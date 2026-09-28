@@ -41,7 +41,7 @@ class UserError extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 1;
+	public const SCHEMA_VERSION = 2;
 	public const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
 	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
 	private const MAX_BODY = 262144;
@@ -120,6 +120,25 @@ final class Payments
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 		// normally added by the game server (data/libs/systems/vip.lua); the website sells VIP too
 		"ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0",
+		// Founder packs bought: the game delivers them (data/libs/systems/founder.lua creates the same table)
+		"CREATE TABLE IF NOT EXISTS `lunaris_founders` (
+			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+			`account_id` INT UNSIGNED NOT NULL,
+			`payment_id` INT UNSIGNED NOT NULL,
+			`pack` VARCHAR(16) NOT NULL,
+			`name` VARCHAR(32) NOT NULL,
+			`coins` INT UNSIGNED NOT NULL,
+			`vip_days` INT UNSIGNED NOT NULL DEFAULT 0,
+			`mounts` VARCHAR(64) NOT NULL DEFAULT '',
+			`outfits` VARCHAR(64) NOT NULL DEFAULT '',
+			`deliver_after` INT UNSIGNED NOT NULL,
+			`delivered_at` INT UNSIGNED NOT NULL DEFAULT 0,
+			`revoked` TINYINT(1) NOT NULL DEFAULT 0,
+			`created_at` INT UNSIGNED NOT NULL,
+			PRIMARY KEY (`id`),
+			UNIQUE KEY `payment` (`payment_id`),
+			KEY `account` (`account_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 	];
 
 	// ------------------------------------------------------------------------------------------------------------
@@ -190,10 +209,81 @@ final class Payments
 		return self::offers()['currency'];
 	}
 
+	/** A coin package, or a Founder pack (then 'founder' is true). */
 	public static function package(string $id): ?array
 	{
 		$package = self::offers()['coins'][$id] ?? null;
-		return $package === null ? null : $package + ['id' => $id, 'total' => $package['coins'] + $package['bonus']];
+		if ($package !== null) {
+			return $package + ['id' => $id, 'total' => $package['coins'] + $package['bonus'], 'founder' => false];
+		}
+		$pack = self::offers()['founder']['packs'][$id] ?? null;
+		return $pack === null ? null : $pack + ['id' => $id, 'total' => $pack['coins'], 'founder' => true];
+	}
+
+	/** @return array<string, array> Founder packs by id */
+	public static function founderPacks(): array
+	{
+		$out = [];
+		foreach (array_keys(self::offers()['founder']['packs']) as $id) {
+			$out[$id] = self::package($id);
+		}
+		return $out;
+	}
+
+	/** Launch time: Founder packs are sold until then and delivered from then on. */
+	public static function founderUntil(): int
+	{
+		return (int)strtotime(self::offers()['founder']['until']);
+	}
+
+	public static function founderOnSale(): bool
+	{
+		return time() < self::founderUntil();
+	}
+
+	/** What the buyer pays for, as the provider shows it ("790 Lunari", "Full Moon Founder Pack"). */
+	public static function itemName(array $payment): string
+	{
+		$pack = self::offers()['founder']['packs'][$payment['package_id']] ?? null;
+		return $pack !== null ? $pack['name'] . ' Founder Pack' : number_format((int)$payment['coins']) . ' Lunari';
+	}
+
+	/** The account's Founder packs (newest first). */
+	public static function foundersOfAccount(int $accountId): array
+	{
+		self::ensureSchema();
+		$stmt = self::db()->prepare('SELECT * FROM `lunaris_founders` WHERE `account_id` = ? ORDER BY `id` DESC');
+		$stmt->execute([$accountId]);
+		return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+	}
+
+	/** Name of the account's best Founder pack that was not refunded or charged back, or null. */
+	public static function founderName(int $accountId): ?string
+	{
+		$best = null;
+		foreach (self::foundersOfAccount($accountId) as $row) {
+			if (!(int)$row['revoked'] && ($best === null || (int)$row['coins'] > (int)$best['coins'])) {
+				$best = $row;
+			}
+		}
+		return $best['name'] ?? null;
+	}
+
+	/** What a pack contains, in words. */
+	public static function founderContents(array $pack): array
+	{
+		$items = [number_format($pack['coins']) . ' Lunari'];
+		foreach ($pack['mounts'] as $name => $id) {
+			$items[] = "the {$name} mount";
+		}
+		foreach ($pack['outfits'] as $name => $looks) {
+			$items[] = "the {$name} outfit with both addons";
+		}
+		if ($pack['vip_days'] > 0) {
+			$items[] = "{$pack['vip_days']} days of VIP";
+		}
+		$items[] = 'the Founder mark';
+		return $items;
 	}
 
 	/** @return array<string, array> */
@@ -251,6 +341,17 @@ final class Payments
 			throw new UserError('This account is locked because of a reversed payment. Please contact support.');
 		}
 		$db = self::db();
+		if ($package['founder']) {
+			if (!self::founderOnSale()) {
+				throw new UserError('Founder packs were only sold until the launch, and they never come back.');
+			}
+			$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `package_id` = ?
+				AND (`status` IN ('paid', 'review') OR (`status` = 'pending' AND `created_at` > ?))");
+			$stmt->execute([$accountId, $package['id'], time() - 3600]);
+			if ((int)$stmt->fetchColumn() > 0) {
+				throw new UserError("This account already has the {$package['name']} Founder pack (or a payment for it is still open).");
+			}
+		}
 		$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ? AND `status` = 'pending'");
 		$stmt->execute([$accountId, time() - 3600]);
 		if ((int)$stmt->fetchColumn() >= self::MAX_PENDING_PER_HOUR) {
@@ -426,14 +527,16 @@ final class Payments
 		$id = (int)$p['id'];
 		$account = (int)$p['account_id'];
 		$ref = $p['order_ref'];
+		// a Founder pack's coins are credited by the game at delivery (coins_credited is 0 until then)
+		$pack = self::offers()['founder']['packs'][$p['package_id']] ?? null;
 		$credited = (int)$p['coins_credited'];
 		$remaining = $credited - (int)$p['refund_coins'] - (int)$p['dispute_coins'];
 
 		switch ($event['action']) {
 			case 'paid':
 				self::rememberProviderIds($id, $event);
-				if ($credited > 0) {
-					return ['already_credited', "{$credited} coins were credited before"];
+				if ($credited > 0 || ($pack !== null && self::founderRow($id) !== null)) {
+					return ['already_credited', 'credited before'];
 				}
 				if (in_array($p['status'], ['refunded', 'chargeback'], true)) {
 					return ['ignored', 'payment is ' . $p['status']];
@@ -441,6 +544,12 @@ final class Payments
 				if ($event['amount_cents'] !== (int)$p['amount_cents'] || strtoupper((string)$event['currency']) !== $p['currency']) {
 					self::setStatus($id, 'review', sprintf('amount mismatch: paid %s %s, order %s %s', $event['amount_cents'] ?? '?', $event['currency'] ?? '?', $p['amount_cents'], $p['currency']));
 					return ['amount_mismatch', 'paid amount differs from the order: needs review'];
+				}
+				if ($pack !== null) {
+					self::addFounder($p, $pack);
+					self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'paid', `paid_at` = ?, `updated_at` = ? WHERE `id` = ?")->execute([time(), time(), $id]);
+					self::record($account, 0, $id, 'founder', "{$pack['name']} Founder pack bought ({$ref}), the game delivers it from the launch", null, '', false);
+					return ['credited', "{$pack['name']} Founder pack for account {$account}, delivered in the game from the launch"];
 				}
 				$coins = (int)$p['coins'];
 				self::addCoins($account, $coins, $id, 'purchase', "{$ref} {$p['provider']}", null,
@@ -450,17 +559,26 @@ final class Payments
 				return ['credited', "+{$coins} coins to account {$account}"];
 
 			case 'refund':
-				if ($credited === 0) {
-					if ($p['status'] === 'pending') {
-						self::setStatus($id, 'refunded', 'refunded before it was credited');
-					}
-					return ['ignored', 'nothing was credited'];
-				}
 				$refunded = (int)($event['refunded_cents'] ?? $p['amount_cents']);
 				if (!empty($event['refund_increment'])) {
 					$refunded += (int)$p['refunded_cents'];
 				}
 				$refunded = min((int)$p['amount_cents'], max($refunded, (int)$p['refunded_cents']));
+				$full = $refunded >= (int)$p['amount_cents'];
+				if ($pack !== null && $full) {
+					self::setFounderRevoked($id, true); // the game takes the outfits, mounts and mark away again
+				}
+				if ($credited === 0) {
+					if ($pack !== null && self::founderRow($id) !== null) {
+						self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')
+							->execute([$full ? 'refunded' : 'part_refunded', $refunded, time(), $id]);
+						return ['refunded', $full ? 'Founder pack cancelled before delivery' : 'part refunded before delivery, pack kept'];
+					}
+					if ($p['status'] === 'pending') {
+						self::setStatus($id, 'refunded', 'refunded before it was credited');
+					}
+					return ['ignored', 'nothing was credited'];
+				}
 				$target = (int)ceil($credited * $refunded / max(1, (int)$p['amount_cents']));
 				$take = min($target - (int)$p['refund_coins'], $remaining);
 				$short = 0;
@@ -474,11 +592,18 @@ final class Payments
 				return ['refunded', sprintf('-%d coins%s', max(0, $take), $short > 0 ? ", {$short} already spent" : '')];
 
 			case 'dispute':
-				if ($credited === 0) {
-					return ['ignored', 'nothing was credited'];
-				}
 				if ((int)$p['dispute_coins'] > 0 || $p['status'] === 'chargeback') {
 					return ['already_disputed', 'coins were taken back before'];
+				}
+				if ($pack !== null && self::founderRow($id) !== null) {
+					self::setFounderRevoked($id, true);
+					if ($credited === 0) {
+						self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'chargeback', `updated_at` = ? WHERE `id` = ?")->execute([time(), $id]);
+						return ['charged_back', 'Founder pack cancelled before delivery'];
+					}
+				}
+				if ($credited === 0) {
+					return ['ignored', 'nothing was credited'];
 				}
 				$short = 0;
 				$locked = (int)$p['locked'];
@@ -504,6 +629,9 @@ final class Payments
 				}
 				if ((int)$p['locked'] === 1) {
 					self::unlockAccount($account);
+				}
+				if ($pack !== null && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
+					self::setFounderRevoked($id, false); // the pack is theirs again
 				}
 				$status = (int)$p['refund_coins'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
 				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
@@ -583,6 +711,28 @@ final class Payments
 			->execute([$accountId, $historyText, self::STORE_COIN, $coins, time()]);
 		$db->prepare('INSERT INTO `coins_transactions` (`account_id`, `type`, `coin_type`, `amount`, `description`) VALUES (?, ?, ?, ?, ?)')
 			->execute([$accountId, $coins > 0 ? 1 : 2, self::CANARY_COIN, abs($coins), 'Website: ' . $historyText]);
+	}
+
+	private static function founderRow(int $paymentId): ?array
+	{
+		$stmt = self::db()->prepare('SELECT * FROM `lunaris_founders` WHERE `payment_id` = ?');
+		$stmt->execute([$paymentId]);
+		return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+	}
+
+	/** Records a bought Founder pack for the game to deliver from the launch (mounts "145,146", outfits "male/female;..."). */
+	private static function addFounder(array $payment, array $pack): void
+	{
+		$outfits = array_map(fn(array $looks) => $looks[0] . '/' . $looks[1], array_values($pack['outfits']));
+		self::db()->prepare('INSERT INTO `lunaris_founders` (`account_id`, `payment_id`, `pack`, `name`, `coins`, `vip_days`, `mounts`, `outfits`, `deliver_after`, `created_at`)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+			->execute([$payment['account_id'], $payment['id'], $payment['package_id'], $pack['name'], $pack['coins'], $pack['vip_days'],
+				implode(',', array_values($pack['mounts'])), implode(';', $outfits), self::founderUntil(), time()]);
+	}
+
+	private static function setFounderRevoked(int $paymentId, bool $revoked): void
+	{
+		self::db()->prepare('UPDATE `lunaris_founders` SET `revoked` = ? WHERE `payment_id` = ?')->execute([$revoked ? 1 : 0, $paymentId]);
 	}
 
 	/** VIP bought on the website with coins. @return array{vip_until: int, balance: int} */
@@ -781,12 +931,16 @@ final class Payments
 			return;
 		}
 		$server = self::serverName();
+		$founder = self::offers()['founder']['packs'][$p['package_id']] ?? null;
+		$delivery = $founder !== null
+			? 'Your Founder pack (' . htmlspecialchars(implode(', ', self::founderContents($founder + ['id' => $p['package_id']]))) . ') is delivered to every character on your account at its first login from the launch on (' . date('F j, Y', self::founderUntil()) . ').'
+			: 'The coins are on your account now: open the store in the game.';
 		$html = sprintf(
-			'<p>Thank you for supporting %1$s.</p><p><b>Receipt %2$s</b><br/>%3$s Lunari (store coins) for %4$s %5$s<br/>Paid with %6$s on %7$s (server time)<br/>Payment reference: %8$s</p>'
-			. '<p>The coins are on your account now: open the store in the game. Keep this e-mail for your records.</p>%9$s',
-			htmlspecialchars($server), $p['order_ref'], number_format((int)$p['coins']), Provider::money((int)$p['amount_cents']), $p['currency'],
+			'<p>Thank you for supporting %1$s.</p><p><b>Receipt %2$s</b><br/>%3$s for %4$s %5$s<br/>Paid with %6$s on %7$s (server time)<br/>Payment reference: %8$s</p>'
+			. '<p>%10$s Keep this e-mail for your records.</p>%9$s',
+			htmlspecialchars($server), $p['order_ref'], htmlspecialchars(self::itemName($p)), Provider::money((int)$p['amount_cents']), $p['currency'],
 			htmlspecialchars(self::provider($p['provider'])?->label() ?? $p['provider']), date('Y-m-d H:i', (int)$p['paid_at']),
-			htmlspecialchars((string)$p['provider_payment_id']), $p['sandbox'] ? '<p><i>Test mode: no real money was charged.</i></p>' : '');
+			htmlspecialchars((string)$p['provider_payment_id']), $p['sandbox'] ? '<p><i>Test mode: no real money was charged.</i></p>' : '', $delivery);
 		$state = 'logged';
 		if (setting('core.mail_enabled') && filter_var($p['email'], FILTER_VALIDATE_EMAIL)) {
 			$state = _mail($p['email'], "{$server} receipt {$p['order_ref']}", $html) ? 'mailed' : 'mail_failed';
