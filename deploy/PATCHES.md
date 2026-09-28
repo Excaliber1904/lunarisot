@@ -37,6 +37,7 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 
 | Finding | File | Why |
 |---|---|---|
+| NPC-001 | `data-otservbr-global/npc/angus.lua` | Explorer Society, spectral stone step with Angus: `npcHandler:say` got its two lines as two arguments instead of a table, a Lua error, so players who took the reports mission from Angus never got the spectral stone (stuck at QuestLine 52). Test `npc001_angus`. |
 
 `config.lua` settings changed from `config.lua.dist` (by `install.sh` on the VPS):
 
