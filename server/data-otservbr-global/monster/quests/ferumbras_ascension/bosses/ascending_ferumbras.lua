@@ -25,10 +25,7 @@ monster.changeTarget = {
 	chance = 20,
 }
 
-monster.bosstiary = {
-	bossRaceId = 1204,
-	bossRace = RARITY_NEMESIS,
-}
+-- no bosstiary entry: it is the first stage (the Nemesis entry is Ferumbras Mortal Shell's, race 1206)
 
 monster.strategiesTarget = {
 	nearest = 70,

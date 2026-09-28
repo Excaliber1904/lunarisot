@@ -29,6 +29,12 @@ monster.changeTarget = {
 	chance = 8,
 }
 
+-- the last stage of Ferumbras' Ascension (the entry was on the first stage, Ascending Ferumbras)
+monster.bosstiary = {
+	bossRaceId = 1206,
+	bossRace = RARITY_NEMESIS,
+}
+
 monster.strategiesTarget = {
 	nearest = 70,
 	health = 10,
