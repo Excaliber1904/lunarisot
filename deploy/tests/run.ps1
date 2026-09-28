@@ -5,6 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Restart npc001_angus
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Seconds 40 npc001_angus other_test
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 3 q2003_cracklers   (bot characters for tests)
+[CmdletBinding(PositionalBinding = $false)]
 param([switch]$Restart, [int]$Seconds = 20, [int]$Bots = 0, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
 
 $ErrorActionPreference = 'Stop'
