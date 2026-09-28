@@ -7,7 +7,9 @@ local spikeTasksStone = Action()
 
 function spikeTasksStone.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local currentProgress = player:getStorageValue(Storage.Quest.U10_20.SpikeTaskQuest.Spike_Middle_Charge_Main)
-	if currentProgress == 3 then
+	-- only during Gnombold's charge task (0 = taken, 3 = all monoliths charged): it used to work without the task, and the
+	-- report pays each time
+	if currentProgress < 0 or currentProgress >= 3 then
 		return false
 	end
 
