@@ -17,6 +17,8 @@ end
 
 local travelDiscounts = {
 	["postman"] = { price = 10, storage = Storage.Quest.U7_24.ThePostmanMissions.Rank, value = 3 },
+	-- the Farmine steamship (Brodrosch, Gurbasch) after mission 2 of The New Frontier (the key was missing)
+	["new frontier"] = { price = 50, storage = Storage.Quest.U8_54.TheNewFrontier.Mission02[1], value = 4 },
 }
 
 function StdModule.travelDiscount(npc, player, discounts)
