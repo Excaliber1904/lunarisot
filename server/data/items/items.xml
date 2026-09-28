@@ -43187,6 +43187,11 @@ My sad story is told by few living humans but many dead warriors"/>
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
+	<item id="21887" name="remains of a glooth bomb">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="300"/>
+	</item>
 	<item id="21888" article="a" name="dead glooth brigand">
 		<attribute key="fluidsource" value="blood"/>
 		<attribute key="duration" value="10"/>
@@ -65881,6 +65886,48 @@ former students at the Noodles Academy. Awarded by TibiaLabs.com"/>
 		<attribute key="decayTo" value="35379"/>
 		<attribute key="containersize" value="30"/>
 	</item>
+	<item id="35381" article="a" name="dead pirat bombardier">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
+	<item id="35382" article="a" name="dead pirat bombardier">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35381"/>
+		<attribute key="duration" value="300"/>
+	</item>
+	<item id="35383" article="a" name="dead pirat bombardier">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35382"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="35384" article="a" name="dead pirat bombardier">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35383"/>
+		<attribute key="duration" value="10"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="35385" article="a" name="dead pirat mate">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
+	<item id="35386" article="a" name="dead pirat mate">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35385"/>
+		<attribute key="duration" value="300"/>
+	</item>
+	<item id="35387" article="a" name="dead pirat mate">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35386"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="35388" article="a" name="dead pirat mate">
+		<attribute key="containerSize" value="30"/>
+		<attribute key="decayTo" value="35387"/>
+		<attribute key="duration" value="10"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
 	<item id="35479" article="a" name="bag of smuggled goods">
 		<attribute key="weight" value="800"/>
 	</item>
@@ -74977,6 +75024,10 @@ Granted by TibiaGoals.com"/>
 	<item id="42745" article="an" name="open door">
 		<attribute key="type" value="door"/>
 	</item>
+	<item id="43666" article="a" name="dead elder bloodjaw">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
 	<item id="43901" article="a" name="toy ball">
 		<attribute key="weight" value="100" />
 	</item>
@@ -80462,6 +80513,44 @@ Granted by TibiaGoals.com"/>
 		<attribute key="description" value="Offers a soul to the Soulpit. Combine with an exalted core to turn it into a lesser soul core."/>
 		<attribute key="weight" value="100"/>
 	</item>
+	<item id="48106" article="a" name="dead chocolate blob">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48107" article="a" name="dead chocolate blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48106"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48108" article="a" name="dead chocolate blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48107"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48109" article="a" name="dead chocolate blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48108"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48110" article="a" name="dead honey elemental">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48111" article="a" name="dead honey elemental">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48110"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48112" article="a" name="dead honey elemental">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48111"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48113" article="a" name="dead honey elemental">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48112"/>
+		<attribute key="duration" value="5"/>
+	</item>
 	<item id="48114" article="a" name="peppermint backpack">
 		<attribute key="primarytype" value="containers"/>
 		<attribute key="containersize" value="24"/>
@@ -80517,6 +80606,27 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="food"/>
 		<attribute key="weight" value="25"/>
 	</item>
+	<item id="48257" article="a" name="dead nibblemaw">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48258" article="a" name="dead nibblemaw">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48257"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48259" article="a" name="dead nibblemaw">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48258"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48260" article="a" name="dead nibblemaw">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48259"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
 	<item id="48261" article="a" name="dead gingerbread man">
 		<attribute key="decayTo" value="0"/>
 		<attribute key="duration" value="5"/>
@@ -80544,18 +80654,58 @@ Granted by TibiaGoals.com"/>
 	</item>
 	<item id="48266" article="a" name="dead candy horror">
 		<attribute key="containerSize" value="8"/>
-		<attribute key="decayTo" value="48295"/>
+		<attribute key="decayTo" value="48265"/>
 		<attribute key="duration" value="5"/>
 	</item>
 	<item id="48267" article="a" name="dead candy horror">
 		<attribute key="containerSize" value="8"/>
-		<attribute key="decayTo" value="48296"/>
+		<attribute key="decayTo" value="48266"/>
 		<attribute key="duration" value="5"/>
 		<attribute key="fluidSource" value="blood"/>
 	</item>
 	<item id="48268" article="a" name="dead candy horror">
 		<attribute key="containerSize" value="8"/>
-		<attribute key="decayTo" value="48297"/>
+		<attribute key="decayTo" value="48267"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48269" article="a" name="dead goggle cake">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48270" article="a" name="dead goggle cake">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48269"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48271" article="a" name="dead goggle cake">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48270"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48272" article="a" name="dead goggle cake">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48271"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48338" article="a" name="dead angry sugar fairy">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48339" article="a" name="dead angry sugar fairy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48338"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48340" article="a" name="dead angry sugar fairy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48339"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48341" article="a" name="dead angry sugar fairy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48340"/>
 		<attribute key="duration" value="5"/>
 		<attribute key="fluidSource" value="blood"/>
 	</item>
@@ -80580,6 +80730,48 @@ Granted by TibiaGoals.com"/>
 		<attribute key="duration" value="5"/>
 		<attribute key="fluidSource" value="blood"/>
 	</item>
+	<item id="48347" article="a" name="dead truffle">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48348" article="a" name="dead truffle">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48347"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48349" article="a" name="dead truffle">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48348"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48350" article="a" name="dead truffle">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48349"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48351" article="a" name="dead truffle cook">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48352" article="a" name="dead truffle cook">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48351"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48353" article="a" name="dead truffle cook">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48352"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48354" article="a" name="dead truffle cook">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48353"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
 	<item id="48360" article="a" name="dead sugar cube">
 		<attribute key="decayTo" value="0"/>
 		<attribute key="duration" value="5"/>
@@ -80601,6 +80793,25 @@ Granted by TibiaGoals.com"/>
 		<attribute key="duration" value="5"/>
 		<attribute key="fluidSource" value="blood"/>
 	</item>
+	<item id="48364" article="a" name="dead fruit drop">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48365" article="a" name="dead fruit drop">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48364"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48366" article="a" name="dead fruit drop">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48365"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48367" article="a" name="dead fruit drop">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48366"/>
+		<attribute key="duration" value="5"/>
+	</item>
 	<item id="48376" article="a" name="dead sugar cube worker">
 		<attribute key="decayTo" value="0"/>
 		<attribute key="duration" value="5"/>
@@ -80619,6 +80830,46 @@ Granted by TibiaGoals.com"/>
 	<item id="48379" article="a" name="dead sugar cube worker">
 		<attribute key="containerSize" value="8"/>
 		<attribute key="decayTo" value="48378"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48380" article="a" name="dead cream blob">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48381" article="a" name="dead cream blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48380"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48382" article="a" name="dead cream blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48381"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48383" article="a" name="dead cream blob">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48382"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48414" article="a" name="dead sugar daddy">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48415" article="a" name="dead sugar daddy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48414"/>
+		<attribute key="duration" value="5"/>
+	</item>
+	<item id="48416" article="a" name="dead sugar daddy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48415"/>
+		<attribute key="duration" value="5"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="48417" article="a" name="dead sugar daddy">
+		<attribute key="containerSize" value="8"/>
+		<attribute key="decayTo" value="48416"/>
 		<attribute key="duration" value="5"/>
 		<attribute key="fluidSource" value="blood"/>
 	</item>
@@ -82727,6 +82978,48 @@ Granted by TibiaGoals.com"/>
 	</item>
 	<item id="49937" article="a" name="ramp">
 		<attribute key="floorchange" value="north"/>
+	</item>
+	<item id="49987" article="a" name="dead spellreaper inferniarch">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
+	<item id="49988" article="a" name="dead spellreaper inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49987"/>
+		<attribute key="duration" value="300"/>
+	</item>
+	<item id="49989" article="a" name="dead spellreaper inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49988"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="49990" article="a" name="dead spellreaper inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49989"/>
+		<attribute key="duration" value="10"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="49991" article="a" name="dead hellhunter inferniarch">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
+	<item id="49992" article="a" name="dead hellhunter inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49991"/>
+		<attribute key="duration" value="300"/>
+	</item>
+	<item id="49993" article="a" name="dead hellhunter inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49992"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="49994" article="a" name="dead hellhunter inferniarch">
+		<attribute key="containerSize" value="15"/>
+		<attribute key="decayTo" value="49993"/>
+		<attribute key="duration" value="10"/>
+		<attribute key="fluidSource" value="blood"/>
 	</item>
 	<item id="49995" article="a" name="dead brinebrute inferniarch">
 		<attribute key="decayTo" value="0"/>
