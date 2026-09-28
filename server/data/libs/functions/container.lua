@@ -75,7 +75,18 @@ function Container:addRewardBossItems(itemList)
 				itemCount = charges
 				logger.debug("Adding item with 'id' to the reward container, item charges {}", iType:getId(), charges)
 			end
-			if iType:isStackable() or iType:getCharges() ~= 0 then
+			if iType:isStackable() then
+				-- in stacks: addItem cuts a stackable count to its stack size (100), e.g. 165 crystal coins became 100
+				local stackSize = iType:getStackSize()
+				local remaining = itemCount
+				while remaining > 0 do
+					local count = math.min(remaining, stackSize)
+					if not self:addItem(itemId, count, INDEX_WHEREEVER, FLAG_NOLIMIT) then
+						break
+					end
+					remaining = remaining - count
+				end
+			elseif iType:getCharges() ~= 0 then
 				self:addItem(itemId, itemCount, INDEX_WHEREEVER, FLAG_NOLIMIT)
 			else
 				for i = 1, itemCount do
