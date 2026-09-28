@@ -30,11 +30,8 @@ function lostExileKill.onDeath(creature, _corpse, _lastHitKiller, mostDamageKill
 			return
 		end
 
-		local storage = player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.LostExiles)
+		local storage = math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.LostExiles), 0) -- the first kill counts
 		if storage < 20 then
-			if storage < 0 then
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.LostExiles, 1)
-			end
 			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.LostExiles, storage + 1)
 		end
 	end)
@@ -47,15 +44,13 @@ lostExileKill:register()
 local wormKill = CreatureEvent("WarzoneWormDeath")
 
 function wormKill.onDeath(creature, _corpse, _lastHitKiller, mostDamageKiller)
-	local storage = mostDamageKiller:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Organisms)
+	-- each participant's own count (it used to copy the top damage dealer's count to everyone, and failed without one)
 	onDeathForParty(creature, mostDamageKiller, function(creature, player)
 		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Subterranean) ~= 1 then
 			return
 		end
+		local storage = math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Organisms), 0) -- the first kill counts
 		if storage < 50 then
-			if storage < 0 then
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Organisms, 1)
-			end
 			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Organisms, storage + 1)
 		end
 	end)
