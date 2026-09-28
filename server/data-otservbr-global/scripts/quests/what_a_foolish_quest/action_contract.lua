@@ -4,7 +4,8 @@ function whatFoolishContract.onUse(player, item, fromPosition, target, toPositio
 		return false
 	end
 
-	if player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.Contract) ~= 1 then
+	-- 0: Sam has handed out the contract (1 = the signed contract was returned to him)
+	if player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.Contract) ~= 0 then
 		return false
 	end
 
