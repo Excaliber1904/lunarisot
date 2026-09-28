@@ -214,7 +214,7 @@ local function creatureSayCallback(npc, creature, type, message)
 						npcHandler:say("Wrong answer!", npc, creature)
 						npcHandler:setTopic(playerId, npcHandler:getTopic(playerId) + 1)
 						if npcHandler:getTopic(playerId) >= 33 then
-							npcHandler:say("Stop it! The test is over, you can ask me for your {results}.")
+							npcHandler:say("Stop it! The test is over, you can ask me for your {results}.", npc, creature)
 						end
 					end
 				end

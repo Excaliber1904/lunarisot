@@ -25,6 +25,7 @@ npcConfig.flags = {
 }
 npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
 
+local inigoHints = {} -- per player: the last hint given
 local hints = {
 	[1] = "If you don't know the meaning of an icon on the minimap, move the mouse cursor on it and wait a moment.",
 	[2] = "If you seek more information, look at or click on objects near you, like wall signs, \z
@@ -524,13 +525,14 @@ local function creatureSayCallback(npc, creature, type, message)
 					unless you attack another player. If you attack another player or reach level 20, you will lose this blessing.",
 		}, npc, creature, 10)
 	elseif MsgContains(message, "hints") then
-		for i = 0, 35, 1 do
-			if i <= 35 then
-				npcHandler:say({ hints[i] })
-			elseif i == 35 then
-				i = 0
-			end
+		-- the next hint each time, from the first again after the last (it looped over all of them without an npc,
+		-- so nothing was said)
+		local index = (inigoHints[playerId] or 0) + 1
+		if not hints[index] then
+			index = 1
 		end
+		inigoHints[playerId] = index
+		npcHandler:say(hints[index], npc, creature)
 	elseif MsgContains(message, "rookgaard") and player:getLevel() <= 9 then
 		if Player.getAccountStorage(player, Storage.Dawnport.Mainland, true) == 1 then
 			npcHandler:say(

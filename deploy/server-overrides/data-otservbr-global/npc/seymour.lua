@@ -76,8 +76,8 @@ keywordHandler:addAliasKeyword({ "farewell" })
 local ratsKeyword = keywordHandler:addKeyword({ "%d+", "dead", "rat" }, StdModule.say, { npcHandler = npcHandler }, function(player, data)
 	npcHandler.rats[player.uid] = data[1]
 	return data[1] and data[1] > 0 and data[1] < 0xFFFFFFFF
-end, function(player)
-	npcHandler:say(string.format("Have you brought %d dead rats to me to pick up your reward?", npcHandler.rats[player.uid]), player.uid)
+end, function(player, _, _, npc)
+	npcHandler:say(string.format("Have you brought %d dead rats to me to pick up your reward?", npcHandler.rats[player.uid]), npc, player)
 end)
 ratsKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandler, text = "Thank you! Here is your reward.", reset = true }, function(player)
 	return player:getItemCount(3994) >= npcHandler.rats[player.uid]
@@ -193,16 +193,16 @@ keywordHandler:addAliasKeyword({ "information" })
 local destinyKeyword = keywordHandler:addKeyword({ "destiny" }, StdModule.say, { npcHandler = npcHandler, text = "Shall I try and take a guess at your destiny?" }, function(player)
 	return player:getStorageValue(Storage.RookgaardDestiny) == -1
 end)
-destinyKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandler, reset = true }, nil, function(player)
+destinyKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandler, reset = true }, nil, function(player, _, _, npc)
 	local destiny = math.random(1, 4)
 	if destiny == 1 then
-		npcHandler:say("Hmmm, let me look at you. You got that intelligent sparkle in your eyes and you'd love to handle great power - that must be a future sorcerer!", player.uid)
+		npcHandler:say("Hmmm, let me look at you. You got that intelligent sparkle in your eyes and you'd love to handle great power - that must be a future sorcerer!", npc, player)
 	elseif destiny == 2 then
-		npcHandler:say("Hmmm, let me look at you. You have an aura of great wisdom and may have healing hands as well as a sense for the powers of nature - I think you're a natural born druid!", player.uid)
+		npcHandler:say("Hmmm, let me look at you. You have an aura of great wisdom and may have healing hands as well as a sense for the powers of nature - I think you're a natural born druid!", npc, player)
 	elseif destiny == 3 then
-		npcHandler:say("Hmmm, let me look at you. <missing message, destiny for paladin>!", player.uid)
+		npcHandler:say("Hmmm, let me look at you. <missing message, destiny for paladin>!", npc, player)
 	elseif destiny == 4 then
-		npcHandler:say("Hmmm, let me look at you. Strong and sturdy, with a determined look in your eyes - no doubt the knight profession would be suited for you!", player.uid)
+		npcHandler:say("Hmmm, let me look at you. Strong and sturdy, with a determined look in your eyes - no doubt the knight profession would be suited for you!", npc, player)
 	end
 	player:setStorageValue(Storage.RookgaardDestiny, destiny)
 end)

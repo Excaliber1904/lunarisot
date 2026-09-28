@@ -78,7 +78,10 @@ if Modules == nil then
 			npcHandler:removeInteraction(npc, player)
 		elseif parameters.reset then
 			parseInfo = { [TAG_PLAYERNAME] = Player(player):getName() }
-			npcHandler:say(npcHandler:parseMessage(parameters.text or parameters.message, parseInfo), npc, player)
+			local text = parameters.text or parameters.message
+			if text then -- (a reset node without text raised an error, so its action never ran)
+				npcHandler:say(npcHandler:parseMessage(text, parseInfo), npc, player)
+			end
 			if parameters.reset then
 				npcHandler:resetNpc(npc, player)
 			elseif parameters.moveup then

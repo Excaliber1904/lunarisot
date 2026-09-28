@@ -354,7 +354,9 @@ if NpcHandler == nil then
 	-- Translates all message tags found in msg using parseInfo
 	function NpcHandler:parseMessage(msg, parseInfo, player, message)
 		local ret = msg
-		if type(ret) == "string" then
+		if type(ret) ~= "string" and type(ret) ~= "table" then
+			return ret -- nothing to say (a node without text)
+		elseif type(ret) == "string" then
 			for search, replace in pairs(parseInfo) do
 				if type(replace) == "string" then
 					ret = string.gsub(ret, search, replace)

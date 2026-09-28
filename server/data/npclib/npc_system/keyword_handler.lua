@@ -30,12 +30,13 @@ if KeywordHandler == nil then
 		return (self.callback == nil or self.callback(npc, player, message, self.keywords, self.parameters, self))
 	end
 
-	function KeywordNode:processAction(player, message)
+	-- the npc is passed on as well (actions had no way to answer: npcHandler:say needs it)
+	function KeywordNode:processAction(player, message, npc)
 		if not self.action then
 			return
 		end
 
-		self.action(player, self.parameters.npcHandler, message)
+		self.action(player, self.parameters.npcHandler, message, npc)
 	end
 
 	-- Returns true if message contains all patterns/strings found in keywords.
@@ -185,7 +186,7 @@ if KeywordHandler == nil then
 				-- Make sure node is the parent of childNode (as one node can be parent to several nodes).
 				childNode.parent = node
 				if childNode:processMessage(npc, player, messageLower) then
-					childNode:processAction(player, messageLower)
+					childNode:processAction(player, messageLower, npc)
 					return true
 				end
 				self.lastNode[playerId] = oldLast
