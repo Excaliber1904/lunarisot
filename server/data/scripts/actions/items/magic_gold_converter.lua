@@ -40,7 +40,11 @@ local function startConverter(playerId, converterItemId)
 			local charges = converter:getAttribute(ITEM_ATTRIBUTE_CHARGES)
 			if charges >= 1 then
 				if player:getItemCount(ITEM_GOLD_COIN) >= 100 or player:getItemCount(ITEM_PLATINUM_COIN) >= 100 then
-					findAndConvertCoins(player, player:getStoreInbox(), converter)
+					-- the coins are in the backpack (it only searched the store inbox, where coins cannot be)
+					local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+					if not (backpack and backpack:isContainer() and findAndConvertCoins(player, backpack, converter)) then
+						findAndConvertCoins(player, player:getStoreInbox(), converter)
+					end
 				end
 				addEvent(startConverter, 300, playerId, converterItemId)
 			else
