@@ -1,21 +1,46 @@
--- Phase 1: starting experience. A first login gets the welcome window (tibiaot_welcome.lua) with the rates at the
--- character's level, the free blessings, the world type, the commands and the website; later logins do not. The
+-- Phase 1: starting experience. A first login gets the welcome window (tibiaot_welcome.lua): its own title, three
+-- plain-language points (fast levelling, safe start, no player killing), first steps for the starting town, and
+-- buttons that open the rates and the commands; plus a reminder line in the chat log. Later logins get nothing. The
 -- website's Sample characters (copied into every new character) hold nothing but their store inbox, so new
--- characters get exactly one set of starting gear (from send_first_items.lua). Needs 1 bot (level 20).
+-- characters get exactly one set of starting gear (from send_first_items.lua). Needs 1 bot (level 20, Thais).
 return function(t)
 	local bot = Player("Bot Tester 1")
 	if not t.check(bot ~= nil, "Bot Tester 1 is online") then
 		return t.done()
 	end
-	local text = TibiaOTWelcomeText(bot)
-	for _, want in ipairs({ "Welcome to " .. SERVER_NAME .. ", Bot Tester 1!", "x80 at your level", "+50% more up to level 50", "Loot is x1", "Until level 50 you have every blessing for free", "Optional PvP world", "!serverinfo", "!commands", "!autoloot on", "Website: " .. configManager.getString(configKeys.URL) }) do
+	local text = TibiaOTWelcome.message(bot)
+	for _, want in ipairs({ "Welcome, Bot Tester 1!", "80 times the normal experience", "plus 50% extra until level 50", "until level 50 you keep all your", "nobody can attack you here", "Your first steps:", "1. Hunt the rats in the Thais sewers first,", "2. Say !autoloot on", "3. Need help? Say !commands" }) do
 		t.check(text:find(want, 1, true) ~= nil, "welcome text has: " .. want)
 	end
-	t.log("welcome text:\n" .. text)
+	local longest = 0
+	for line in text:gmatch("[^\n]+") do
+		longest = math.max(longest, #line)
+	end
+	t.check(longest <= 52, "no line longer than 52 letters (the client does not wrap): " .. longest)
+	t.check(not text:find("x%d") and not text:find("Tibia", 1, true), "no 'x80' jargon and no 'Tibia' in the text")
+	t.log("welcome window:\n" .. text)
+
+	local window = TibiaOTWelcome.window(bot)
+	t.check(window.title == "Welcome to " .. SERVER_NAME, "window title: " .. tostring(window.title))
+	t.check(#window.buttons == 3 and window.buttons[1].name == "Let's go!" and window.buttons[2].name == "Rates & rules" and window.buttons[3].name == "Commands", "buttons: Let's go! / Rates & rules / Commands")
+	local dialogs = {}
+	local fake = setmetatable({
+		showTextDialog = function(_, _, dialogText)
+			dialogs[#dialogs + 1] = dialogText
+		end,
+	}, { __index = function(_, key)
+		return function(_, ...)
+			return bot[key](bot, ...)
+		end
+	end })
+	window.buttons[2].callback(fake)
+	window.buttons[3].callback(fake)
+	t.check(#dialogs == 2 and dialogs[1]:find("rates and rules", 1, true) ~= nil and dialogs[2]:find("Player commands", 1, true) ~= nil, "the buttons open !serverinfo and !commands")
+	t.check(TibiaOTWelcome.reminder():find("!serverinfo", 1, true) ~= nil, "chat reminder: " .. TibiaOTWelcome.reminder())
 
 	local event = t.capture("data/scripts/creaturescripts/player/tibiaot_welcome.lua")[1]
 	local shown = 0
-	local function fake(lastLogin, access)
+	local function fakeLogin(lastLogin, access)
 		return {
 			getLastLoginSaved = function()
 				return lastLogin
@@ -25,17 +50,18 @@ return function(t)
 					return access
 				end }
 			end,
+			sendTextMessage = function() end,
 			getId = function()
 				shown = shown + 1
 				return bot:getId()
 			end,
 		}
 	end
-	event.onLogin(fake(os.time() - 3600, false))
+	event.onLogin(fakeLogin(os.time() - 3600, false))
 	t.check(shown == 0, "a returning player gets no welcome window")
-	event.onLogin(fake(0, true))
+	event.onLogin(fakeLogin(0, true))
 	t.check(shown == 0, "staff get no welcome window")
-	event.onLogin(fake(0, false))
+	event.onLogin(fakeLogin(0, false))
 	t.check(shown == 1, "a first login schedules the welcome window")
 
 	local resultId = db.storeQuery("SELECT COUNT(*) AS `n` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = `i`.`player_id` WHERE `p`.`account_id` = 1 AND `p`.`name` LIKE '% Sample' AND `i`.`pid` <> 11")
