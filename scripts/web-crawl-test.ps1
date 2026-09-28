@@ -32,9 +32,11 @@ while ($queue.Count -and $results.Count -lt $MaxPages) {
 	$title = [regex]::Match($html, '<title>([^<]*)').Groups[1].Value
 	$results += [pscustomobject]@{ Status = $status; Ms = $ms; Url = $url.Replace($Base, ''); Title = $title; Errors = ($errs -join ' | ') }
 
-	# Follow same-site links (depth is naturally limited by MaxPages).
-	foreach ($m in [regex]::Matches($html, 'href="([^"]+)"')) {
-		$href = [Net.WebUtility]::HtmlDecode($m.Groups[1].Value)
+	# Follow same-site links (depth is naturally limited by MaxPages). The tibiacom template quotes its menu links
+	# with ' instead of ".
+	foreach ($m in [regex]::Matches($html, "href=(?:`"([^`"]+)`"|'([^']+)')")) {
+		$href = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+		$href = [Net.WebUtility]::HtmlDecode($href)
 		if ($href -match $skip) { continue }
 		try { $abs = [Uri]::new($baseUri, $href) } catch { continue }
 		if ($abs.Host -ne $baseUri.Host -or $abs.Port -ne $baseUri.Port) { continue }

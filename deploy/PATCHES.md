@@ -262,6 +262,7 @@ and the Linux binary for the VPS bundle.
 ## MyAAC database setup (`setup/myaac-bootstrap.php`, re-run safely by `install.sh`)
 
 - Imports MyAAC's schema, adds the account/player columns MyAAC needs, makes account 1 (`admin`) super admin.
+- Site template **tibiacom** (owner, 2026-09-28): LunarisOT's own look is built on it later (Phase 5). MyAAC's default was kathrine.
 - Settings: login by e-mail (15.x client uses e-mail), client 15.11, time zone, new characters start in Thais/Carlin/Venore (not the Dawnport tutorial), Monk added to character templates, online list uncached (live), Team page without online status/last login (staff stay hidden), datacenter label, country list, local item icons.
 - Imports item names and weapon requirements from the server's items.xml, NPC names from its NPC scripts, and player spells/runes from its Lua scripts (`setup/import-spells.php`), the same as Admin > Server Data > Reload.
 - Replaces the placeholder Downloads page (it linked a random Google Drive client and an OTLand IP changer) and the placeholder Commands page with the real player commands.

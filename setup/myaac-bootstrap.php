@@ -310,6 +310,8 @@ function apply_tibiaot_settings(): void
 	require_once SYSTEM . 'init.php';
 
 	$values = [
+		// The site template LunarisOT's own look will be built on (owner, 2026-09-28).
+		'template' => 'tibiacom',
 		'anonymous_usage_statistics' => 'false',
 		'date_timezone' => TIMEZONE,
 		'client' => '1511',
