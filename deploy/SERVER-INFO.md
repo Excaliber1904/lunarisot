@@ -106,7 +106,7 @@ or on the website. Comfort and looks, nothing you can't earn in the game:
   yours while VIP lasts
 - "He is VIP." when others look at you; `!checkvip` shows your VIP time
 
-VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins, to be confirmed). VIP days do not add loyalty.
+VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do not add loyalty.
 
 ## Quality of life
 

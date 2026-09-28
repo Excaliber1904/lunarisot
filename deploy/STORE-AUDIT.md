@@ -21,7 +21,7 @@ earn in game. 759 offers in total. The per-offer list (category, offer, id, pric
 | XP Boost, Charm Expansion, Permanent Prey Slot, Permanent Hunting Task Slot | 4 | keep (owner decision) | Real Tibia sells them; nothing you can't earn in game. |
 | Prey wildcards, instant reward access, gold converters, gold pouch, temple teleport | 7 | keep | Convenience. |
 | Name change, sex change | 2 | keep | Services. |
-| Premium Time (30/90/180/360 days) | 4 | changed → VIP Shop | Everyone is premium (D5), so premium time sold nothing. They are now the VIP offers (D12): 30/90/180/360 days of VIP for 300/850/1,600/3,000 coins (price 🛑 owner). |
+| Premium Time (30/90/180/360 days) | 4 | changed → VIP Shop | Everyone is premium (D5), so premium time sold nothing. They are now the VIP offers (D12): 30/90/180/360 days of VIP for 300/850/1,600/3,000 coins (owner confirmed). |
 | Tournament ticket | 1 | removed | Canary has no tournaments; the ticket could never be used. |
 | Tournament exclusive offers | 29 | removed from the store (owner decision) | Kept as rewards for our events, bosses and founder packs (Dragon Slayer and Lion of War outfits, Jousting Eagle and Cerberus Champion mounts, gilded trophies, dolls, tournament carpets), so they stay rare. The file `tournament_exclusive_offers.lua` stays as the list. |
 | Death Redemption | 1 | removed | The v3.6.1 engine has no death redemption: it took 260 coins and did nothing. |
@@ -53,7 +53,6 @@ ladder (later in Phase 2).
 
 ## Still open
 
-- VIP price (D12): built at 300/850/1,600/3,000 coins, 🛑 owner picks.
 - LunarisOT's own cosmetics and the founder packs (later in Phase 2).
 - The store logs `[error] Monster with name ... not exist` for every name-change attempt (the name check asks for a
   monster of that name). Only log noise; the purchase works.
