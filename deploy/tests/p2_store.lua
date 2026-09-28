@@ -180,6 +180,10 @@ return function(t)
 			return pl:hasMount(offer.id), "mount " .. offer.id
 		elseif ty == T.OFFER_TYPE_BLESSINGS then
 			local n = pl:getBlessingCount(offer.blessid)
+			local bless = Blessings.All[offer.blessid]
+			if not bless or bless.name ~= offer.name then
+				return false, string.format("blessing %d is '%s', not '%s'", offer.blessid, bless and bless.name or "none", offer.name)
+			end
 			return n == (offer.count or 1), string.format("blessing %d count %d", offer.blessid, n)
 		elseif ty == T.OFFER_TYPE_ALLBLESSINGS then
 			for i = 1, 8 do
