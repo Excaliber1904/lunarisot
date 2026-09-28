@@ -123,7 +123,7 @@ function movements_asura_elemental_portals.onStepIn(creature, item, position, fr
 				if k.storage then
 					if player:getStorageValue(k.storage) < os.time() then
 						startBattle(player:getId(), k.toPosition, k.bossName, k.bossPos)
-						addEvent(expelPlayerFromRoom, 6000000, player:getId(), k.fromPos, k.toPos, k.exit)
+						addEvent(expelPlayerFromRoom, 10 * 60 * 1000, player:getId(), k.fromPos, k.toPos, k.exit) -- ten minutes, as the message says (it was 100)
 						player:setStorageValue(k.storage, os.time() + (20 * 3600))
 					else
 						player:sendCancelMessage("You are still exhausted from your last battle.")
@@ -136,7 +136,7 @@ function movements_asura_elemental_portals.onStepIn(creature, item, position, fr
 			end
 		end
 	elseif item.actionid == 4914 then
-		if position == hiddenMap1 or hiddenMap2 then
+		if position == hiddenMap1 or position == hiddenMap2 then -- (the second test was always true: any exit gave the map)
 			if player:getStorageValue(quest) == 5 then
 				player:addItem(28908, 1)
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have discovered an old writing desk that contains an ancient map.")
