@@ -70,19 +70,21 @@ local config = {
 }
 
 local function configureLever()
+	-- the same days as the arena map (globalevents_the_dream_courts.lua) and the entry teleport; 6 of 7 days
+	-- spawned a different boss than the arena loaded that day
 	local bossDate = {
-		["Monday"] = "Plagueroot",
-		["Tuesday"] = "Malofur Mangrinder",
-		["Wednesday"] = "Maxxenius",
-		["Thursday"] = "Alptramun",
+		["Monday"] = "Alptramun",
+		["Tuesday"] = "Izcandar The Banished",
+		["Wednesday"] = "Malofur Mangrinder",
+		["Thursday"] = "Maxxenius",
 		["Friday"] = "Izcandar The Banished",
-		["Saturday"] = "Maxxenius",
-		["Sunday"] = "Alptramun",
+		["Saturday"] = "Plagueroot",
+		["Sunday"] = "Maxxenius",
 	}
 	local bossName = bossDate[os.date("%A")]
 	config.boss.name = bossName
 	config.monsters = config.monsters[bossName]
-	if bossName == "Maxxenius" then
+	if bossName == "Alptramun" then -- (it reset Alptramun's summon count on Maxxenius days)
 		config.onUseExtra = function()
 			Game.setStorageValue(Storage.Quest.U12_00.TheDreamCourts.DreamScarGlobal.AlptramunSummonsKilled, 0)
 		end
