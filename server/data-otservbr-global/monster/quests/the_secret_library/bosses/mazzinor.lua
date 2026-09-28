@@ -13,9 +13,10 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- ("mazzinorHealth" turned every hit into an attacker-less health loss: no damage credit, so no experience,
+-- bosstiary kill or reward share for damage dealers; the Supercharged phase it may have been meant for does not exist)
 monster.events = {
 	"mazzinorDeath",
-	"mazzinorHealth",
 }
 
 monster.bosstiary = {

@@ -13,6 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- its death leaves the vortex (creaturescripts_mazzinor.lua; the event was only registered on Mazzinor)
+monster.events = {
+	"mazzinorDeath",
+}
+
 monster.health = 2000
 monster.maxHealth = 2000
 monster.race = "venom"
