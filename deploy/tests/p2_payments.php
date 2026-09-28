@@ -232,10 +232,12 @@ if ($mode === 'founder-refund') {
 	// the whole Full Moon pack refunded after the game delivered it: coins back, pack revoked (the game removes the items)
 	$p = row("SELECT * FROM lunaris_payments WHERE account_id = ? AND package_id = 'f_fullmoon' AND status = 'paid' ORDER BY id DESC LIMIT 1", [BUYER]);
 	$before = coins(BUYER);
+	$vipBefore = (int)one('SELECT vip_until FROM accounts WHERE id = ?', [BUYER]);
 	check($p !== null && (int)$p['coins_credited'] === 2700, 'the game recorded the delivered coins on the payment (coins_credited 2700)');
 	send_stripe_event('charge.refunded', ['id' => 'ch_f', 'payment_intent' => $p['provider_payment_id'], 'amount' => 9999, 'amount_refunded' => 9999, 'currency' => 'usd']);
 	$f = founderRow((int)$p['id']);
 	check((int)$f['revoked'] === 1 && coins(BUYER) === max(0, $before - 2700), 'full refund: the 2700 Lunari are taken back and the pack is revoked');
+	check($vipBefore - (int)one('SELECT vip_until FROM accounts WHERE id = ?', [BUYER]) === 30 * 86400, "and the pack's 30 days of VIP");
 	echo "{$passed} passed, {$failed} failed\n";
 	exit($failed > 0 ? 1 : 0);
 }

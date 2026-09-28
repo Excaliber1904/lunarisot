@@ -730,9 +730,22 @@ final class Payments
 				implode(',', array_values($pack['mounts'])), implode(';', $outfits), self::founderUntil(), time()]);
 	}
 
+	/** Cancels (or restores) a pack; a delivered pack's VIP days go (or come back) with it. The game handles the items. */
 	private static function setFounderRevoked(int $paymentId, bool $revoked): void
 	{
+		$row = self::founderRow($paymentId);
+		if ($row === null || (bool)(int)$row['revoked'] === $revoked) {
+			return;
+		}
 		self::db()->prepare('UPDATE `lunaris_founders` SET `revoked` = ? WHERE `payment_id` = ?')->execute([$revoked ? 1 : 0, $paymentId]);
+		if ((int)$row['delivered_at'] > 0 && (int)$row['vip_days'] > 0) {
+			$seconds = (int)$row['vip_days'] * 86400;
+			$sql = $revoked
+				? 'UPDATE `accounts` SET `vip_until` = GREATEST(0, CAST(`vip_until` AS SIGNED) - ?) WHERE `id` = ?'
+				: 'UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?';
+			self::db()->prepare($sql)->execute([$seconds, $row['account_id']]);
+			self::record((int)$row['account_id'], 0, $paymentId, 'founder', ($revoked ? 'removed ' : 'gave back ') . $row['vip_days'] . " days of VIP ({$row['name']} Founder pack)", null, '', false);
+		}
 	}
 
 	/** VIP bought on the website with coins. @return array{vip_until: int, balance: int} */
