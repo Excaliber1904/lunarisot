@@ -57,6 +57,10 @@ try {
 	Write-Host '== Round 4: the Founder pack refunded on the website, its items taken away in the game'
 	Invoke-WebTest 'founder-refund'
 	Invoke-GameRound 'p2_founder'
+	Write-Host '== Rounds 5 and 6: VIP ended, two logins: the VIP outfit goes and does not come back'
+	Invoke-WebTest 'reset'
+	Invoke-GameRound 'p2_vip_end'
+	Invoke-GameRound 'p2_vip_end'
 	Write-Host '== Website cases'
 	Invoke-WebTest 'all'
 } finally {

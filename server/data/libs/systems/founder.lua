@@ -154,25 +154,31 @@ function Player.checkFounderOnLogin(self)
 			end
 			owned[row.id] = true
 			self:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Your %s Founder outfits and mounts are ready. They never come back to the store.", row.name))
-		elseif row.revoked and owned[row.id] then
+		elseif row.revoked then
+			-- at every login: the engine can bring removed outfits back from old saved keys (Player.removeOutfitsForever)
 			for _, mount in ipairs(row.mounts) do
-				if not keepMounts[mount] then
+				if not keepMounts[mount] and self:hasMount(mount) then
 					self:removeMount(mount)
 				end
 			end
-			local current = self:getOutfit()
+			local drop = {}
 			for _, look in ipairs(row.outfits) do
 				if not keepOutfits[look] then
-					self:removeOutfit(look)
-					if current.lookType == look then
-						current.lookType = self:getSex() == PLAYERSEX_FEMALE and 136 or 128
-						current.lookAddons = 0
-						self:setOutfit(current)
-					end
+					drop[#drop + 1] = look
 				end
 			end
-			owned[row.id] = nil
-			self:sendTextMessage(MESSAGE_STATUS, string.format("Your %s Founder Pack was refunded, so its outfits and mounts were removed.", row.name))
+			if #drop > 0 and self:removeOutfitsForever(drop) > 0 then
+				local current = self:getOutfit()
+				if table.contains(drop, current.lookType) then
+					current.lookType = self:getSex() == PLAYERSEX_FEMALE and 136 or 128
+					current.lookAddons = 0
+					self:setOutfit(current)
+				end
+			end
+			if owned[row.id] then
+				owned[row.id] = nil
+				self:sendTextMessage(MESSAGE_STATUS, string.format("Your %s Founder Pack was refunded, so its outfits and mounts were removed.", row.name))
+			end
 		end
 	end
 	saveOwnedPacks(self, owned)

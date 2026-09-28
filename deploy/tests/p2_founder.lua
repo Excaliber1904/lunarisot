@@ -31,11 +31,24 @@ return function(t)
 	end
 
 	if row.revoked then
-		-- the website refunded it after delivery
+		-- the website refunded it after delivery (the login already ran checkFounderOnLogin)
+		t.log(string.format("after login: outfit %s (addons 3: %s), mount %s, items kv %s, wearing %d",
+			tostring(p:hasOutfit(look)), tostring(p:hasOutfit(look, 3)), tostring(p:hasMount(MOUNTS[1])), tostring(p:kv():get(Founder.kvItems)), p:getOutfit().lookType))
 		p:checkFounderOnLogin()
 		t.check(not p:hasMount(MOUNTS[1]) and not p:hasMount(MOUNTS[2]), "refunded pack: the Founder mounts are taken away")
 		t.check(not p:hasOutfit(look), "refunded pack: the Lion of War outfit is taken away")
 		t.check(p:getFounderName() == nil, "refunded pack: no Founder mark")
+		-- the saved outfit list (after a save) no longer holds the refunded outfit, so it can't come back at the next login
+		p:save()
+		local saved = {}
+		resultId = db.storeQuery("SELECT (`value` >> 16) AS `look`, COUNT(*) AS `n` FROM `player_storage` WHERE `player_id` = " .. p:getGuid() .. " AND `key` > 10001000 AND `key` <= 10001500 GROUP BY `look`")
+		if resultId then
+			repeat
+				saved[Result.getNumber(resultId, "look")] = Result.getNumber(resultId, "n")
+			until not Result.next(resultId)
+			Result.free(resultId)
+		end
+		t.check(not saved[OUTFITS[1]] and not saved[OUTFITS[2]], "the saved outfits no longer hold the refunded outfit")
 		return t.done()
 	end
 

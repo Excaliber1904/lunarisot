@@ -133,9 +133,25 @@ function Player.syncVip(self, fresh)
 		else
 			self:onAddVip(self:getVipDays())
 		end
+	elseif fresh and not isCurrentlyVip then
+		-- at login: VIP outfits the engine brought back from old saved keys (Player.removeOutfitsForever)
+		self:removeVipOutfits()
 	end
 	self:updateVipPerks()
 	return isCurrentlyVip
+end
+
+-- takes the VIP outfit away for good, and out of the character's current look
+function Player.removeVipOutfits(self)
+	if self:removeOutfitsForever(VipPerks.outfits) == 0 then
+		return
+	end
+	local playerOutfit = self:getOutfit()
+	if table.contains(VipPerks.outfits, playerOutfit.lookType) then
+		playerOutfit.lookType = self:getSex() == PLAYERSEX_FEMALE and 136 or 128
+		playerOutfit.lookAddons = 0
+		self:setOutfit(playerOutfit)
+	end
 end
 
 -- the VIP part of login (called from data/scripts/creaturescripts/player/login.lua)
@@ -148,24 +164,10 @@ end
 function Player.onRemoveVip(self)
 	self:sendTextMessage(MESSAGE_ADMINISTRATOR, "Your VIP status has expired. All VIP benefits have been removed.")
 
-	for _, outfit in ipairs(VipPerks.outfits) do
-		self:removeOutfit(outfit)
-	end
+	self:removeVipOutfits()
 
 	for _, mount in ipairs(VipPerks.mounts) do
 		self:removeMount(mount)
-	end
-
-	local playerOutfit = self:getOutfit()
-	if table.contains(VipPerks.outfits, playerOutfit.lookType) then
-		if self:getSex() == PLAYERSEX_FEMALE then
-			playerOutfit.lookType = 136
-		else
-			playerOutfit.lookType = 128
-		end
-		playerOutfit.lookAddons = 0
-
-		self:setOutfit(playerOutfit)
 	end
 
 	self:kv():scoped("account"):remove("vip-system")

@@ -365,6 +365,39 @@ function Player.updateBaseXpGain(self)
 	return math.max(vipBonusExp, 0)
 end
 
+-- TibiaOT: takes outfits away for good. The engine saves a player's outfits as numbered storage keys 10001001, 10001002,
+-- ... (PlayerStorage::getReservedRange) but never deletes the old last keys when the list gets shorter, so an outfit
+-- removed with removeOutfit() came back at the next login (and every regrant added another copy). This removes every
+-- copy from the character and deletes the saved keys past the shortened list: the next save writes the list again
+-- from key 10001001, so the saved outfits match the character. Returns how many copies were removed.
+local OUTFIT_KEYS_START, OUTFIT_KEYS_SIZE = 10001000, 500
+
+function Player.removeOutfitsForever(self, lookTypes)
+	local removed = 0
+	for _, lookType in ipairs(lookTypes) do
+		while self:removeOutfit(lookType) do
+			removed = removed + 1
+		end
+	end
+	local looks = {}
+	for _, lookType in ipairs(lookTypes) do
+		looks[#looks + 1] = tonumber(lookType)
+	end
+	local total, unwanted = 0, 0
+	local resultId = db.storeQuery(string.format(
+		"SELECT COUNT(*) AS `total`, COALESCE(SUM((`value` >> 16) IN (%s)), 0) AS `unwanted` FROM `player_storage` WHERE `player_id` = %d AND `key` > %d AND `key` <= %d",
+		table.concat(looks, ","), self:getGuid(), OUTFIT_KEYS_START, OUTFIT_KEYS_START + OUTFIT_KEYS_SIZE))
+	if resultId then
+		total, unwanted = Result.getNumber(resultId, "total"), Result.getNumber(resultId, "unwanted")
+		Result.free(resultId)
+	end
+	if unwanted > 0 then
+		db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` > %d AND `key` <= %d",
+			self:getGuid(), OUTFIT_KEYS_START + total - unwanted, OUTFIT_KEYS_START + OUTFIT_KEYS_SIZE))
+	end
+	return removed
+end
+
 function Player.getFinalBonusStamina(self)
 	local staminaBonus = 1
 	if configManager.getBoolean(configKeys.STAMINA_SYSTEM) then
