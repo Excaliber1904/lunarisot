@@ -320,21 +320,19 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 0)
 			return true
 		end
-		-- remove gold and check itens
-		if player:removeMoneyBank(5000) then
-			if player:getItemCount(7528) > 0 and player:getItemCount(7529) > 0 and player:getItemCount(7530) > 0 and player:getItemCount(7531) > 0 then
-				player:removeItem(7528, 1)
-				player:removeItem(7529, 1)
-				player:removeItem(7530, 1)
-				player:removeItem(7531, 1)
-				-- timer 24h
-				player:kv():set("koshei-amulet-timer", os.time() + 24 * 60 * 60)
-				npcHandler:say("Well, well. I do that! Big Ben makes li'l amulet unbroken with big hammer in big hands! No worry! Come back after sun hits the horizon 24 times and ask me for amulet.", npc, creature)
-			else
-				npcHandler:say("Lil' one not have all pieces.", npc, creature)
-			end
-		else
+		-- the pieces first, then the gold (the 5000 gold were taken even without all four pieces)
+		if not (player:getItemCount(7528) > 0 and player:getItemCount(7529) > 0 and player:getItemCount(7530) > 0 and player:getItemCount(7531) > 0) then
+			npcHandler:say("Lil' one not have all pieces.", npc, creature)
+		elseif not player:removeMoneyBank(5000) then
 			npcHandler:say("Lil' one has not enough money.", npc, creature)
+		else
+			player:removeItem(7528, 1)
+			player:removeItem(7529, 1)
+			player:removeItem(7530, 1)
+			player:removeItem(7531, 1)
+			-- timer 24h
+			player:kv():set("koshei-amulet-timer", os.time() + 24 * 60 * 60)
+			npcHandler:say("Well, well. I do that! Big Ben makes li'l amulet unbroken with big hammer in big hands! No worry! Come back after sun hits the horizon 24 times and ask me for amulet.", npc, creature)
 		end
 		npcHandler:setTopic(playerId, 0)
 		return true
