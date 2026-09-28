@@ -158,7 +158,7 @@ local quest = {
 			states = {
 				[1] = function(player)
 					return ("A remnant cult of Zathroth has formed in a forbidden temple beneath Carlin. \z
-				Find out what's behind this and stop it in time.\nTemporarily vaporised souls:\n%d Decaying\n%d Withering"):format(math.max(player:getStorageValue(18551), 0), math.max(player:getStorageValue(18550), 0))
+				Find out what's behind this and stop it in time.\nTemporarily vaporised souls:\n%d Decaying\n%d Withering"):format(math.max(player:getStorageValue(Storage.Quest.U11_40.CultsOfTibia.Humans.Decaying), 0), math.max(player:getStorageValue(Storage.Quest.U11_40.CultsOfTibia.Humans.Vaporized), 0))
 				end,
 				[2] = "ASD",
 				[3] = "You returned to Gerimor after encounter with the remnants of Zathroth. On one hand its is \z
