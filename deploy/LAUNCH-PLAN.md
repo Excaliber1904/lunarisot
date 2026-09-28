@@ -5,8 +5,10 @@ by updating it** (status, commit, test, next step).
 
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
-**Current phase: 1 (game design and config), waiting for the owner's playtest sign-off.** Next step after it:
-Phase 2 (first: 🛑 D9, the uncommitted store/hireling diff).
+**Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. First step:
+🛑 D9, show the owner the uncommitted store/hireling diff (commit / finish / drop), then VIP per D10 (bought on the
+website, everyone premium). Keep fixing what the playtest finds along the way (owner: always improve the player
+experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
 search the datapack with PowerShell `Select-String`. PATCHES.md has the 6 uncommitted store rows (D9): stage it without
@@ -82,7 +84,7 @@ Findings while reading (to act on in Phase 1):
 | Player commands: !serverinfo !commands !online !uptime, guild !b / !outfit, !carpet | done | 8b91f1e | `p1_commands` 37/37 | `!carpet` not built (unclear what it should do); guild `!target` blocked (needs client support) |
 | `deploy/SERVER-INFO.md` | done | 785e335 | `server-info-check.ps1` 41/41 | Includes "what differs from real Tibia" |
 | Phase baseline re-run | done | | see notes | storage-check 0; mapaudit 0 new lines (`logs/mapaudit-20260928-p1`); web crawl 150 pages / 0 problems; branding 10/10; all p1 tests on the final config (127 checks in one run + the four wrapper tests); soak 10 min / 10 bots: 11/11 OK, 0 warnings, RAM 1491-1496 MB (`logs/soak-20260928-144542.txt`). The status port reports 4 online for 10 bots from one IP (Phase 0 too): likely a per-IP limit in the status count; confirm in Phase 6 |
-| 🛑 Owner playtest sign-off | 🛑 owner | | | Checklist below |
+| 🛑 Owner playtest sign-off | done | | owner playtest | Signed off 2026-09-28 after the welcome window / !serverinfo / !commands rework (5cd1275) and the free-premium login fix (f68d91a) |
 
 Owner playtest checklist (Phase 1 sign-off). Start everything with `START-SERVER.bat`, then:
 1. On http://localhost:8080 create a new account and a character (any vocation), log in with the client (e-mail).
@@ -166,4 +168,4 @@ Findings of the Phase 1 session (for later phases):
 | Date | Session | Done | Next |
 |---|---|---|---|
 | 2026-09-28 | Phase 0 | Baseline clean (storage 0, mapaudit 0 new, crawl 0, soak 11/11); tracker created; decisions D1-D8 recorded | Phase 1: branding, then world type, stages, premium, loyalty |
-| 2026-09-28 | Phase 1 | All Phase 1 items built and tested (16 commits from eaaf542, incl. tracker updates); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | 🛑 owner playtest, then Phase 2 (D9 first) |
+| 2026-09-28 | Phase 1 | All Phase 1 items built and tested (16 commits from eaaf542, incl. tracker updates); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | Owner playtest done and signed off; Phase 2 next (D9 first, then VIP per D10) |
