@@ -36,14 +36,8 @@ npcType.onDisappear = function(npc, creature)
 	npcHandler:onDisappear(npc, creature)
 end
 
+-- (anything said near him used to mark Gnomerik's recruitment test as passed: QuestLine 5 -> 6)
 npcType.onSay = function(npc, creature, type, message)
-	local player = Player(creature)
-	local playerId = player:getId()
-
-	if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine) == 5 then
-		npcHandler:setMessage(MESSAGE_GREET, "Stand still on the examination platform |PLAYERNAME|.")
-		player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine, 6)
-	end
 	npcHandler:onSay(npc, creature, type, message)
 end
 
