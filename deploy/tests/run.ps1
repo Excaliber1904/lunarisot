@@ -4,7 +4,8 @@
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Restart npc001_angus
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Seconds 40 npc001_angus other_test
-param([switch]$Restart, [int]$Seconds = 20, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 3 q2003_cracklers   (bot characters for tests)
+param([switch]$Restart, [int]$Seconds = 20, [int]$Bots = 0, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
 
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -40,7 +41,17 @@ $from = (Get-Content $log).Count
 $godPassword = [regex]::Match((Get-Content "$R\setup\accounts.local.sql" -Raw), 'email: @admin\s+password: (\S+)').Groups[1].Value
 $commands = ($Names | ForEach-Object { "/test $_" }) -join ';'
 $env:TIBIAOT_BOT_STILL = '1'
+# -Bots N: "Bot Tester 1".."Bot Tester N" stay logged in during the test (tests can move them with teleportTo)
+$botProcs = @()
+if ($Bots -gt 0) {
+	$botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Raw), 'password: (\S+)').Groups[1].Value
+	for ($i = 1; $i -le $Bots; $i++) {
+		$botProcs += Start-Process -FilePath $php -ArgumentList "`"$R\setup\bot.php`"", "@bot$i", $botPassword, "`"Bot Tester $i`"", ($Seconds + 6) -WindowStyle Hidden -PassThru
+	}
+	Start-Sleep 4
+}
 & $php "$R\setup\bot.php" '@admin' $godPassword 'GOD' $Seconds $commands | Out-Null
+$botProcs | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
 Start-Sleep 1
 # everything Canary logged meanwhile (Lua errors span several lines), without the god's own login noise
 Get-Content $log | Select-Object -Skip $from | Where-Object { $_ -notmatch 'GOD has logged (in|out)|/test ' -or $_ -match '\[test ' }
