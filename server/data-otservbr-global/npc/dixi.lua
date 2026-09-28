@@ -68,7 +68,7 @@ keywordHandler:addGreetKeyword({ "hi" }, { npcHandler = npcHandler, text = "Good
 end)
 keywordHandler:addAliasKeyword({ "hello" })
 keywordHandler:addGreetKeyword({ "hi" }, { npcHandler = npcHandler, text = "Good day, Sir. How may I help you, |PLAYERNAME|? If you like to see my offers, simply ask me for a trade!" }, function(player)
-	return player:getSex() == PLAYERSEX_FEMALE
+	return player:getSex() == PLAYERSEX_MALE -- (it checked female too, so men were not greeted)
 end)
 keywordHandler:addAliasKeyword({ "hello" })
 keywordHandler:addFarewellKeyword({ "bye" }, { npcHandler = npcHandler, text = "Good bye, Ma'am." }, function(player)

@@ -97,6 +97,17 @@ function GreetModule.farewell(npc, player, message, keywords, parameters)
 	return true
 end
 
+-- The keyword matcher of the greet, farewell and spell keywords below. It was never defined (nil), so these keywords
+-- matched as substrings: "hi" matched "hint", "shield" and "fishing", and a Rookgaard NPC already talking to the
+-- player swallowed those words. Every keyword must appear as a whole word.
+function FocusModule.messageMatcherDefault(keywords, message)
+	for _, word in ipairs(keywords) do
+		if type(word) == "string" and not MsgContains(message, word) then
+			return false
+		end
+	end
+	return true
+end
 -- Adds a keyword which acts as a greeting word
 function KeywordHandler:addGreetKeyword(keys, parameters, condition, action)
 	local localKeys = keys
