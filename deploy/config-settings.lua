@@ -35,9 +35,9 @@ loyaltyBonusPercentageMultiplier = 1.0
 
 -- Stamina
 staminaSystem = true
-staminaPz = false
-staminaOrangeDelay = 1
-staminaGreenDelay = 5
+staminaPz = true
+staminaOrangeDelay = 2
+staminaGreenDelay = 4
 staminaPzGain = 1
 staminaTrainer = false
 staminaTrainerDelay = 5
