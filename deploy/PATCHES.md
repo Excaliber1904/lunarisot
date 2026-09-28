@@ -29,6 +29,14 @@ copied into the local `server/`). Nothing in Canary's own C++ is changed; the of
 | `data-otservbr-global/scripts/spells/monster/time_guardiann.lua` | The Time Guardian (Forgotten Knowledge) swaps places with its freezing/blazing forms waiting on floor 13 of its room; the spell looked for them in another room (32810,32664,14), so the boss never changed form. |
 | `data-otservbr-global/startup/tables/item.lua` | The Pits of Inferno: the gravestone that takes the poured fluid (item 1982, teleports to floor 10) is on floor 9; the table said floor 6, so it never got its action id and the entrance could not be used. |
 | `data/modules/scripts/npc/npc_dialog.lua` (besides the client-version guard) | Per-player dialog state was never removed; entries are now dropped when the player talks to no NPC. |
+| `data/scripts/talkactions/god/tibiaot_test.lua` (new) | God command `/test <name>`: runs a scripted in-server test from `deploy/tests/<name>.lua` (PASS/FAIL lines in the server log). Only registered when Canary is started with the environment variable `TIBIAOT_TEST_DIR` (done by `deploy/tests/run.ps1`); the live server never sets it, so the command does not exist there. |
+
+### Fixes from the datapack audit (`deploy/AUDIT-REPORT.md`)
+
+Each fix is its own git commit and has a test in `deploy/tests/` (run with `deploy/tests/run.ps1 -Restart <test>`).
+
+| Finding | File | Why |
+|---|---|---|
 
 `config.lua` settings changed from `config.lua.dist` (by `install.sh` on the VPS):
 

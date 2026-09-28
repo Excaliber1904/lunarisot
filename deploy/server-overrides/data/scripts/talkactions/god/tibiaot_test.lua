@@ -1,0 +1,107 @@
+-- TibiaOT: /test <name> - runs a scripted in-server test (for checking datapack fixes as a god).
+-- Off by default: it only exists when Canary is started with the environment variable TIBIAOT_TEST_DIR set to
+-- the folder with the test files (deploy/tests in the TibiaOT repository). The live server never sets it.
+--
+-- A test file returns function(t). t.player is the god who ran it; t.check(condition, text) records a
+-- PASS/FAIL line, t.log(text) a note, t.after(ms, fn) runs fn(t) later (the player is looked up again),
+-- t.done() prints the summary. Every line goes to the server log as "[test <name>] ..." and to the god.
+
+local testDir = os.getenv("TIBIAOT_TEST_DIR")
+if not testDir or testDir == "" then
+	return
+end
+
+local function newTest(player, name)
+	local t = { name = name, playerId = player:getId(), passed = 0, failed = 0, finished = false }
+
+	function t.log(text)
+		local line = string.format("[test %s] %s", name, tostring(text))
+		logger.info("{}", line)
+		local p = Player(t.playerId)
+		if p then
+			p:sendTextMessage(MESSAGE_ADMINISTRATOR, line)
+		end
+	end
+
+	function t.check(condition, text)
+		if condition then
+			t.passed = t.passed + 1
+			t.log("PASS " .. text)
+		else
+			t.failed = t.failed + 1
+			t.log("FAIL " .. text)
+		end
+		return condition
+	end
+
+	local function run(fn)
+		t.player = Player(t.playerId)
+		if not t.player then
+			t.failed = t.failed + 1
+			t.log("FAIL the god logged out during the test")
+			return t.done()
+		end
+		local ok, err = pcall(fn, t)
+		if not ok then
+			t.failed = t.failed + 1
+			t.log("FAIL Lua error in the test: " .. tostring(err))
+			t.done()
+		end
+	end
+
+	function t.after(ms, fn)
+		addEvent(run, ms, fn)
+	end
+
+	-- Talks to the NPC next to the god like a client does: the greeting in normal chat, the rest in the NPC
+	-- channel, one line every `gap` ms (default 1500); then runs fn(t).
+	function t.talk(lines, fn, gap)
+		gap = gap or 1500
+		for i, line in ipairs(lines) do
+			t.after(gap * (i - 1), function(t)
+				t.player:say(line, i == 1 and TALKTYPE_SAY or TALKTYPE_PRIVATE_PN)
+			end)
+		end
+		t.after(gap * #lines + 1000, fn)
+	end
+
+	function t.done()
+		if t.finished then
+			return
+		end
+		t.finished = true
+		t.log(string.format("DONE %d passed, %d failed", t.passed, t.failed))
+	end
+
+	t.run = run
+	return t
+end
+
+local test = TalkAction("/test")
+
+function test.onSay(player, words, param)
+	local name = param:trim()
+	if not name:match("^[%w_%-]+$") then
+		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "Usage: /test <name> (a file <name>.lua in " .. testDir .. ")")
+		return true
+	end
+	local chunk, err = loadfile(testDir .. "/" .. name .. ".lua")
+	if not chunk then
+		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "Cannot load the test: " .. tostring(err))
+		logger.error("[test {}] cannot load: {}", name, tostring(err))
+		return true
+	end
+	local ok, fn = pcall(chunk)
+	if not ok or type(fn) ~= "function" then
+		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "The test file must return function(t): " .. tostring(fn))
+		return true
+	end
+	local t = newTest(player, name)
+	t.log("START")
+	t.run(fn)
+	return true
+end
+
+test:separator(" ")
+test:groupType("god")
+test:register()
