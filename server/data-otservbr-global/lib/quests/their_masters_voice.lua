@@ -61,6 +61,7 @@ function startServantWave()
 		local mage = Game.createMonster("Mad Mage", mage_positions[math.random(#mage_positions)], true, true)
 		if mage then
 			mageSpawned = true
+			current_mage = mage:getId() -- (never stored, so a revert could not remove the mage)
 			mage:registerEvent("MageDeath")
 		end
 		return
@@ -106,6 +107,9 @@ local function revertQuest()
 	end
 	slimes_removed = {}
 	current_wave = 0
+	-- ready for the next group (the mage could only be summoned once per server run)
+	mageSpawned = false
+	valid_participants = {}
 end
 
 function Gobbler_onUse(player, item, fromPosition, target, toPosition, isHotkey)
