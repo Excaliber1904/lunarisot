@@ -365,17 +365,19 @@ if NpcHandler == nil then
 				end
 			end
 		else
-			for i = 1, #ret do
+			-- a new table: the message tables are shared (greetings, keyword texts), and writing into them kept the
+			-- first player's name, price or fare in the text for everyone after
+			ret = {}
+			for i = 1, #msg do
+				local line = msg[i]
 				for search, replace in pairs(parseInfo) do
-					ret[i] = string.gsub(ret[i], search, replace)
-					if type(replace) == "string" then
-						ret[i] = string.gsub(ret[i], search, replace)
-					elseif type(replace) == "function" then
-						ret = string.gsub(ret, search, replace(player, message))
+					if type(replace) == "function" then
+						line = string.gsub(line, search, replace(player, message))
 					else
-						ret[i] = string.gsub(ret[i], search, replace)
+						line = string.gsub(line, search, replace)
 					end
 				end
+				ret[i] = line
 			end
 		end
 		return ret
