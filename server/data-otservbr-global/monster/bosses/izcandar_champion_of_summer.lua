@@ -115,7 +115,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 76,
 	armor = 76,
-	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_HEALING, minDamage = 310, maxDamage = 640, effect = CONST_ME_REDSPARK },
+	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_HEALING, minDamage = 310, maxDamage = 640, effect = CONST_ME_REDSMOKE },
 }
 
 monster.elements = {
