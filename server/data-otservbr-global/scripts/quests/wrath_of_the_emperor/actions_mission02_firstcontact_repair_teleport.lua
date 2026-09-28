@@ -36,7 +36,7 @@ function wrathEmperorMiss2FirstContact.onUse(player, item, fromPosition, target,
 		item:transform(11334)
 		toPosition:sendMagicEffect(CONST_ME_POFF)
 		-- sacred coal
-	elseif item.itemid == 11334 and target.actionid == 8025 then
+	elseif item.itemid == 11334 and target.actionid == 8025 and target.itemid == 10494 then -- not while the pool is still purified
 		player:say("As you give the coal into the pool the corrupted fluid begins to dissolve, leaving purified, refreshing water.", TALKTYPE_MONSTER_SAY)
 		item:remove()
 		if player:getStorageValue(Storage.Quest.U8_6.WrathOfTheEmperor.Questline) == 4 then
@@ -47,8 +47,11 @@ function wrathEmperorMiss2FirstContact.onUse(player, item, fromPosition, target,
 			waterpos[i]:sendMagicEffect(CONST_ME_GREEN_RINGS)
 		end
 		for i = 1, 6 do
-			Tile(waterpos[i]):getItemById(10494):transform(10113)
-			addEvent(revertWater, 60 * 1000, waterpos[i])
+			local water = Tile(waterpos[i]):getItemById(10494)
+			if water then
+				water:transform(10113)
+				addEvent(revertWater, 60 * 1000, waterpos[i])
+			end
 		end
 	end
 	return true

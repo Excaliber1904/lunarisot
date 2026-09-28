@@ -14,7 +14,7 @@ function pitsOfInfernoBosses.onThink(interval, lastExecution)
 	local monster = Game.createMonster(spawn.monster, spawn.position, true, true)
 
 	if not monster then
-		logger.error("[PitsOfInfernoBosses] - Failed to spawn {}", rand.bossName)
+		logger.error("[PitsOfInfernoBosses] - Failed to spawn {}", spawn.monster)
 		return true
 	end
 	return true

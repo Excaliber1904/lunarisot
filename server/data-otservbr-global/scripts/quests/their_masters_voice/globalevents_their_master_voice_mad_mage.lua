@@ -12,12 +12,12 @@ local mad = GlobalEvent("MadMage")
 function mad.onThink(interval, lastExecution)
 	local spawn = spawns[math.random(#spawns)]
 	local monster = Game.createMonster(spawn.monster, spawn.position, true, true)
-	monster:setReward(true)
-
 	if not monster then
-		logger.error("[mad.onThink] - Failed to spawn ", rand.bossName)
+		logger.error("[mad.onThink] - Failed to spawn {}", spawn.monster)
 		return true
 	end
+
+	monster:setReward(true)
 	return true
 end
 
