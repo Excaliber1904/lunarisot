@@ -38,6 +38,7 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 | Finding | File | Why |
 |---|---|---|
 | NPC-001 | `data-otservbr-global/npc/angus.lua` | Explorer Society, spectral stone step with Angus: `npcHandler:say` got its two lines as two arguments instead of a table, a Lua error, so players who took the reports mission from Angus never got the spectral stone (stuck at QuestLine 52). Test `npc001_angus`. |
+| Q1-001 | `data-otservbr-global/scripts/quests/ferumbras_ascension/movements_{blue,green,red}_gem.lua`, `actions_lever_{first,second,third,four}.lua` | Ferumbras' Ascension element-lever puzzle (Mazoran access): the global `revertStorages()` used an undefined `player`, a Lua error on every wrong lever and every hourly gem reset, so a wrong order cost nothing and the solved state never expired. It now takes the player (or its id from `addEvent`; nothing happens if they logged out). Test `q1001_ferumbras_elements`. |
 
 `config.lua` settings changed from `config.lua.dist` (by `install.sh` on the VPS):
 

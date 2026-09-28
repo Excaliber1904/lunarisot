@@ -33,7 +33,12 @@ local function revertBasin(position)
 	basinFour:transform(11497)
 end
 
-function revertStorages()
+-- player: the player or its id (from addEvent); does nothing if the player logged out
+function revertStorages(player)
+	player = Player(player)
+	if not player then
+		return
+	end
 	player:setStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Elements.Active, 0)
 	player:setStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Elements.First, 0)
 	player:setStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Elements.Second, 0)
@@ -76,7 +81,7 @@ function redGem.onStepIn(creature, item, position, fromPosition)
 	item:transform(8648)
 	addEvent(activeBasin, 1 * 1000, position)
 	addEvent(revertBasin, 60 * 60 * 1000, position)
-	addEvent(revertStorages, 60 * 60 * 1000)
+	addEvent(revertStorages, 60 * 60 * 1000, player:getId())
 	addEvent(revertItem, 60 * 60 * 1000, position, 8648, item.itemid)
 	return true
 end
