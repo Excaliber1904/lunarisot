@@ -35,99 +35,131 @@ promotionNode:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler
 
 local node1 = keywordHandler:addKeyword({ "greater tiger clash" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {greater tiger clash} magic spell for 6000 gold?" })
 node1:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "greater tiger clash", vocation = { 9, 10 }, price = 6000, level = 18 })
+node1:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node2 = keywordHandler:addKeyword({ "greater flurry of blows" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {greater flurry of blows} magic spell for 11000 gold?" })
 node2:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "greater flurry of blows", vocation = { 9, 10 }, price = 11000, level = 90 })
+node2:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node3 = keywordHandler:addKeyword({ "sweeping takedown" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {sweeping takedown} magic spell for 8000 gold?" })
 node3:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "sweeping takedown", vocation = { 9, 10 }, price = 8000, level = 60 })
+node3:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node4 = keywordHandler:addKeyword({ "chained penance" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {chained penance} magic spell for 8000 gold?" })
 node4:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "chained penance", vocation = { 9, 10 }, price = 8000, level = 70 })
+node4:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node5 = keywordHandler:addKeyword({ "mass spirit mend" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {mass spirit mend} magic spell for 20000 gold?" })
 node5:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "mass spirit mend", vocation = { 9, 10 }, price = 20000, level = 150 })
+node5:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node6 = keywordHandler:addKeyword({ "flurry of blows" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {flurry of blows} magic spell for 1500 gold?" })
 node6:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "flurry of blows", vocation = { 9, 10 }, price = 1500, level = 35 })
+node6:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node7 = keywordHandler:addKeyword({ "devastating knockout" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {devastating knockout} magic spell for 20000 gold?" })
 node7:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "devastating knockout", vocation = { 9, 10 }, price = 20000, level = 125 })
+node7:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node8 = keywordHandler:addKeyword({ "spirit mend" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {spirit mend} magic spell for 9000 gold?" })
 node8:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "spirit mend", vocation = { 9, 10 }, price = 9000, level = 80 })
+node8:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node9 = keywordHandler:addKeyword({ "focus serenity" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {focus serenity} magic spell for 125000 gold?" })
 node9:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "focus serenity", vocation = { 9, 10 }, price = 125000, level = 150 })
+node9:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node10 = keywordHandler:addKeyword({ "mentor other" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {mentor other} magic spell for 175000 gold?" })
 node10:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "mentor other", vocation = { 9, 10 }, price = 175000, level = 150 })
+node10:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node11 = keywordHandler:addKeyword({ "balanced brawl" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {balanced brawl} magic spell for 250000 gold?" })
 node11:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "balanced brawl", vocation = { 9, 10 }, price = 250000, level = 175 })
+node11:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node12 = keywordHandler:addKeyword({ "monk familiar" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn Summon {Monk Familiar} magic spell for 50000 gold?" })
 node12:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "monk familiar", vocation = { 9, 10 }, price = 50000, level = 200 })
+node12:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node13 = keywordHandler:addKeyword({ "restore balance" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {restore balance} magic spell for 800 gold?" })
 node13:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "restore balance", vocation = { 9, 10 }, price = 800, level = 18 })
+node13:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node14 = keywordHandler:addKeyword({ "enlighten party" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {enlighten party} magic spell for 4000 gold?" })
 node14:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "enlighten party", vocation = { 9, 10 }, price = 4000, level = 32 })
+node14:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node15 = keywordHandler:addKeyword({ "double jab" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {double jab} magic spell for 1000 gold?" })
 node15:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "double jab", vocation = { 9, 10 }, price = 1000, level = 14 })
+node15:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node16 = keywordHandler:addKeyword({ "strong haste" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {strong haste} magic spell for 1300 gold?" })
 node16:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "strong haste", vocation = { 1, 2, 5, 6, 9, 10 }, price = 1300, level = 20 })
+node16:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node17 = keywordHandler:addKeyword({ "tiger clash" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {tiger clash} magic spell for free?" })
 node17:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "tiger clash", vocation = { 9, 10 }, price = 0, level = 1 })
+node17:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node18 = keywordHandler:addKeyword({ "swift jab" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {swift jab} magic spell for free?" })
 node18:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "swift jab", vocation = { 9, 10 }, price = 0, level = 1 })
+node18:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node19 = keywordHandler:addKeyword({ "virtue of harmony" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {virtue of harmony} magic spell for free?" })
 node19:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "virtue of harmony", vocation = { 10 }, price = 0, level = 20 })
+node19:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node20 = keywordHandler:addKeyword({ "virtue of justice" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {virtue of justice} magic spell for free?" })
 node20:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "virtue of justice", vocation = { 10 }, price = 0, level = 20 })
+node20:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node21 = keywordHandler:addKeyword({ "virtue of sustain" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {virtue of sustain} magic spell for free?" })
 node21:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "virtue of sustain", vocation = { 10 }, price = 0, level = 20 })
+node21:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node22 = keywordHandler:addKeyword({ "great light" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {great light} magic spell for 500 gold?" })
 node22:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "great light", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 500, level = 13 })
+node22:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node23 = keywordHandler:addKeyword({ "intense healing" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {intense healing} magic spell for 350 gold?" })
 node23:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "intense healing", vocation = { 1, 2, 3, 5, 6, 7, 9, 10 }, price = 350, level = 20 })
+node23:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node24 = keywordHandler:addKeyword({ "light healing" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {light healing} magic spell for free?" })
 node24:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "light healing", vocation = { 1, 2, 3, 5, 6, 7, 9, 10 }, price = 0, level = 8 })
+node24:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node25 = keywordHandler:addKeyword({ "magic patch" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {magic patch} magic spell for free?" })
 node25:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "magic patch", vocation = { 1, 2, 3, 5, 6, 7, 9, 10 }, price = 0, level = 1 })
+node25:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node26 = keywordHandler:addKeyword({ "magic rope" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {magic rope} magic spell for 200 gold?" })
 node26:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "magic rope", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 200, level = 9 })
+node26:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node27 = keywordHandler:addKeyword({ "levitate" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {levitate} magic spell for 500 gold?" })
 node27:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "levitate", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 500, level = 12 })
+node27:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node28 = keywordHandler:addKeyword({ "haste" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {haste} magic spell for 600 gold?" })
 node28:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "haste", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 600, level = 14 })
+node28:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node29 = keywordHandler:addKeyword({ "find fiend" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {find fiend} magic spell for 1000 gold?" })
 node29:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "find fiend", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 1000, level = 25 })
+node29:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node30 = keywordHandler:addKeyword({ "find person" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {find person} magic spell for 80 gold?" })
 node30:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "find person", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 80, level = 8 })
+node30:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node31 = keywordHandler:addKeyword({ "cure poison" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {cure poison} magic spell for 150 gold?" })
 node31:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "cure poison", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 150, level = 10 })
+node31:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node32 = keywordHandler:addKeyword({ "light" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {light} magic spell for free?" })
 node32:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "light", vocation = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, price = 0, level = 8 })
+node32:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 keywordHandler:addKeyword({ "spells" }, StdModule.say, {
 	npcHandler = npcHandler,

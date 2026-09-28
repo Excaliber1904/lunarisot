@@ -39,15 +39,19 @@ end
 
 local node1 = keywordHandler:addKeyword({ "enchant party" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {enchant party} magic spell for 4000 gold?" })
 node1:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "enchant party", vocation = { 1, 5 }, price = 4000, level = 32 })
+node1:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node2 = keywordHandler:addKeyword({ "heal party" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {heal party} magic spell for 4000 gold?" })
 node2:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "heal party", vocation = { 2, 6 }, price = 4000, level = 32 })
+node2:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node3 = keywordHandler:addKeyword({ "protect party" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {protect party} magic spell for 4000 gold?" })
 node3:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "protect party", vocation = { 3, 7 }, price = 4000, level = 32 })
+node3:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local node4 = keywordHandler:addKeyword({ "train party" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {train party} magic spell for 4000 gold?" })
 node4:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = false, spellName = "train party", vocation = { 4, 8 }, price = 4000, level = 32 })
+node4:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 keywordHandler:addKeyword({ "spells" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "I can teach you {support} spells. I can also tell you which spells are available at your {level}." })
 keywordHandler:addKeyword({ "support" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Support spells: {Enchant Party} (Sorcerer), {Heal Party} (Druid), {Protect Party} (Paladin), {Train Party} (Knight)." })

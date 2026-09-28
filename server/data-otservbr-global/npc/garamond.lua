@@ -65,6 +65,7 @@ lightMagicMissileNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 15,
 })
+lightMagicMissileNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local apprenticeStrikeNode = keywordHandler:addKeyword({ "apprentice's strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -79,6 +80,7 @@ apprenticeStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+apprenticeStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local physicalStrikeNode = keywordHandler:addKeyword({ "physical strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -93,6 +95,7 @@ physicalStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 16,
 })
+physicalStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local deathStrikeNode = keywordHandler:addKeyword({ "death strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -107,6 +110,7 @@ deathStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 16,
 })
+deathStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local energyStrikeNode = keywordHandler:addKeyword({ "energy strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -121,6 +125,7 @@ energyStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 12,
 })
+energyStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local terraStrikeNode = keywordHandler:addKeyword({ "terra strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -135,6 +140,7 @@ terraStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 13,
 })
+terraStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local flameStrikeNode = keywordHandler:addKeyword({ "flame strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -149,6 +155,7 @@ flameStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 14,
 })
+flameStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local iceStrikeNode = keywordHandler:addKeyword({ "ice strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -163,6 +170,7 @@ iceStrikeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 800,
 	level = 15,
 })
+iceStrikeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local poisonFieldNode = keywordHandler:addKeyword({ "poison field" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -177,6 +185,7 @@ poisonFieldNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 300,
 	level = 14,
 })
+poisonFieldNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local fireFieldNode = keywordHandler:addKeyword({ "fire field" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -191,6 +200,7 @@ fireFieldNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 15,
 })
+fireFieldNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local energyFieldNode = keywordHandler:addKeyword({ "energy field" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -205,6 +215,7 @@ energyFieldNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 700,
 	level = 18,
 })
+energyFieldNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local iceWaveNode = keywordHandler:addKeyword({ "ice wave" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -219,6 +230,7 @@ iceWaveNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 850,
 	level = 18,
 })
+iceWaveNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local curePoisonNode = keywordHandler:addKeyword({ "cure poison" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -233,6 +245,7 @@ curePoisonNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 150,
 	level = 10,
 })
+curePoisonNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local magicRopeNode = keywordHandler:addKeyword({ "magic rope" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -247,6 +260,7 @@ magicRopeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 200,
 	level = 9,
 })
+magicRopeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local findPersonNode = keywordHandler:addKeyword({ "find person" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -261,6 +275,7 @@ findPersonNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 80,
 	level = 8,
 })
+findPersonNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local greatLightNode = keywordHandler:addKeyword({ "great light" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -275,6 +290,7 @@ greatLightNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 13,
 })
+greatLightNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local lightHealingNode = keywordHandler:addKeyword({ "light healing" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -289,6 +305,7 @@ lightHealingNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+lightHealingNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local levitateNode = keywordHandler:addKeyword({ "levitate" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -303,6 +320,7 @@ levitateNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 12,
 })
+levitateNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local hasteNode = keywordHandler:addKeyword({ "haste" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -317,6 +335,7 @@ hasteNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 600,
 	level = 14,
 })
+hasteNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local lightNode = keywordHandler:addKeyword({ "light" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -331,6 +350,7 @@ lightNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+lightNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 keywordHandler:addKeyword({ "healing" }, StdModule.say, { npcHandler = npcHandler, text = "In this category I have '{light healing}' and '{cure poison}'." })
 keywordHandler:addKeyword({ "support" }, StdModule.say, { npcHandler = npcHandler, text = "In this category I have '{find person}', '{magic rope}', '{levitate}', '{light}', '{great light}', '{haste}', '{poison field}', '{fire field}', '{light magic missile}' and '{energy field}'." })

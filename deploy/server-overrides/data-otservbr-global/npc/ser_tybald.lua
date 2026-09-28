@@ -65,6 +65,7 @@ woundNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+woundNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local brutalNode = keywordHandler:addKeyword({ "brutal strike" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -79,6 +80,7 @@ brutalNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 1000,
 	level = 16,
 })
+brutalNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local cureNode = keywordHandler:addKeyword({ "cure poison" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -93,6 +95,7 @@ cureNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 150,
 	level = 10,
 })
+cureNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local greatLightNode = keywordHandler:addKeyword({ "great light" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -107,6 +110,7 @@ greatLightNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 13,
 })
+greatLightNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local findPersonNode = keywordHandler:addKeyword({ "find person" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -121,6 +125,7 @@ findPersonNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 80,
 	level = 8,
 })
+findPersonNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local magicRopeNode = keywordHandler:addKeyword({ "magic rope" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -135,6 +140,7 @@ magicRopeNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 200,
 	level = 9,
 })
+magicRopeNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local lightHealingNode = keywordHandler:addKeyword({ "light healing" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -149,6 +155,7 @@ lightHealingNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+lightHealingNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local conjureArrowNode = keywordHandler:addKeyword({ "conjure arrow" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -163,6 +170,7 @@ conjureArrowNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 450,
 	level = 13,
 })
+conjureArrowNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local levitateNode = keywordHandler:addKeyword({ "levitate" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -177,6 +185,7 @@ levitateNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 500,
 	level = 12,
 })
+levitateNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local hasteNode = keywordHandler:addKeyword({ "haste" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -191,6 +200,7 @@ hasteNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 600,
 	level = 14,
 })
+hasteNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 local lightNode = keywordHandler:addKeyword({ "light" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -205,6 +215,7 @@ lightNode:addChildKeyword({ "yes" }, StdModule.learnSpell, {
 	price = 0,
 	level = 8,
 })
+lightNode:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "Maybe next time.", reset = true })
 
 keywordHandler:addKeyword({ "healing" }, StdModule.say, { npcHandler = npcHandler, text = "In this category I have '{Light healing}', '{Wound cleansing}', and '{Cure poison}'." })
 keywordHandler:addKeyword({ "support" }, StdModule.say, { npcHandler = npcHandler, text = "In this category I have '{Find person}', '{Magic Rope}', '{Levitate}', '{Light}', '{Great Light}', and '{Haste}'." })
