@@ -113,7 +113,7 @@ npcConfig.shop = {
 	{ itemName = "globe", clientId = 2979, buy = 50 },
 	{ itemName = "goblin statue", clientId = 2030, buy = 50 },
 	{ itemName = "god flowers", clientId = 2981, buy = 5 },
-	{ itemName = "green cushioned chair", clientId = 2374, buy = 40 },
+	{ itemName = "green cushioned chair", clientId = 2378, buy = 40 },
 	{ itemName = "green pillow", clientId = 2396, buy = 25 },
 	{ itemName = "green tapestry", clientId = 2647, buy = 25 },
 	{ itemName = "harp", clientId = 2963, buy = 50 },

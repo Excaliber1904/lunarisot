@@ -117,7 +117,7 @@ npcConfig.shop = {
 	{ itemName = "dresser kit", clientId = 2441, buy = 25 },
 	{ itemName = "empty goldfish bowl", clientId = 5928, buy = 50 },
 	{ itemName = "flower bowl", clientId = 2983, buy = 6 },
-	{ itemName = "globe kit", clientId = 2998, buy = 50 },
+	{ itemName = "globe kit", clientId = 2979, buy = 50 },
 	{ itemName = "goblin statue kit", clientId = 2030, buy = 50 },
 	{ itemName = "god flowers", clientId = 2981, buy = 5 },
 	{ itemName = "green cushioned chair kit", clientId = 2378, buy = 40 },

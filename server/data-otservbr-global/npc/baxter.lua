@@ -108,7 +108,7 @@ npcConfig.shop = {
 	{ itemName = "bricklayers kit", clientId = 7785, buy = 100 },
 	{ itemName = "broken helmet", clientId = 11453, sell = 20 },
 	{ itemName = "broken shamanic staff", clientId = 11452, sell = 35 },
-	{ itemName = "dead rat", clientId = 2418, sell = 1 },
+	{ itemName = "dead rat", clientId = 3994, sell = 1 },
 	{ itemName = "orc leather", clientId = 11479, sell = 30 },
 	{ itemName = "orc tooth", clientId = 10196, sell = 150 },
 	{ itemName = "orcish gear", clientId = 11477, sell = 85 },

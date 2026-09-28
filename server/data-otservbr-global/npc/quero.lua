@@ -69,7 +69,7 @@ keywordHandler:addKeyword({ "kid" }, StdModule.say, { npcHandler = npcHandler, t
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
-	{ itemName = "drum", clientId = 14253, buy = 140 },
+	{ itemName = "drum", clientId = 2952, buy = 140 },
 	{ itemName = "lute", clientId = 2950, buy = 195 },
 	{ itemName = "lyre", clientId = 2949, buy = 120 },
 	{ itemName = "simple fanfare", clientId = 2954, buy = 150 },

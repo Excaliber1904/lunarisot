@@ -705,7 +705,7 @@ npcConfig.shop = {
 	{ itemName = "crown backpack", clientId = 9605, buy = 800 },
 	{ itemName = "ectoplasm container", clientId = 4852, buy = 750 },
 	{ itemName = "explorer brooch", clientId = 4871, sell = 50 },
-	{ itemName = "giant smithhammer", clientId = 12510, sell = 250 },
+	{ itemName = "giant smithhammer", clientId = 3208, sell = 250 },
 	{ itemName = "hydra egg", clientId = 4839, sell = 500 },
 	{ itemName = "old parchment", clientId = 4831, sell = 500 },
 	{ itemName = "orichalcum pearl", clientId = 5021, buy = 80 },

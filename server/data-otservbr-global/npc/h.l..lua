@@ -95,7 +95,7 @@ npcConfig.shop = {
 	{ itemName = "devil helmet", clientId = 3356, sell = 80 },
 	{ itemName = "double axe", clientId = 3275, sell = 70 },
 	{ itemName = "doublet", clientId = 3379, sell = 1 },
-	{ itemName = "dragon lance", clientId = 3201, sell = 90 },
+	{ itemName = "dragon lance", clientId = 3302, sell = 90 },
 	{ itemName = "dragon scale legs", clientId = 3363, sell = 180 },
 	{ itemName = "dragon scale mail", clientId = 3386, sell = 280 },
 	{ itemName = "dragon shield", clientId = 3416, sell = 115 },

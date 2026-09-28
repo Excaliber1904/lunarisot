@@ -292,7 +292,7 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 npcConfig.shop = {
 	{ itemName = "antidote potion", clientId = 7644, buy = 50 },
 	{ itemName = "blueberry", clientId = 3588, sell = 1 },
-	{ itemName = "cookie", clientId = 130, sell = 1 },
+	{ itemName = "cookie", clientId = 3598, sell = 1 },
 	{ itemName = "empty potion flask", clientId = 283, sell = 5 },
 	{ itemName = "empty potion flask", clientId = 284, sell = 5 },
 	{ itemName = "empty potion flask", clientId = 285, sell = 5 },

@@ -674,7 +674,7 @@ npcConfig.shop = {
 	},
 	{
 		itemName = "giant smithhammer",
-		clientId = 12510,
+		clientId = 3208,
 		sell = 250,
 	},
 	{
