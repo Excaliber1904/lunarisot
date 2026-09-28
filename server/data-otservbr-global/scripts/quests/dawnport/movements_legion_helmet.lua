@@ -6,7 +6,8 @@ function sacrificeTeleport.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	if player:getStorageValue(Storage.Quest.U10_55.SanctuaryOfTheLizardGod.LizardGodTeleport) == 1 then
+	-- the altar (actions_legion_helmet.lua) records the offering in the KV; the storage is the older flag
+	if player:kv():scoped("lizard-god-teleport"):get("discovered") or player:getStorageValue(Storage.Quest.U10_55.SanctuaryOfTheLizardGod.LizardGodTeleport) == 1 then
 		player:teleportTo({ x = 32124, y = 31938, z = 8 })
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	else
