@@ -183,7 +183,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 3)
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 3 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Eighth.Yonan) == 2 then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Eighth.Yonan) == 2 and player:getItemById(9651, 3) and player:getItemById(31325, 12) and player:getItemById(31333, 10) then
+		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Eighth.Yonan) == 2 and player:getItemCount(9651) >= 3 and player:getItemCount(31325) >= 12 and player:getItemCount(31333) >= 10 then
 			player:removeItem(9651, 3)
 			player:removeItem(31325, 12)
 			player:removeItem(31333, 10)
@@ -200,7 +200,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		npcHandler:say({ "You have all parts of the famous Regalia of Suon! Only a few of them were ever forged, back in the times of the old empire. You are holding a very rare and precious treasure, my friend. ... As you have all four pieces, I could combine them into the full insignia. Shall I do this for you?" }, npc, creature)
 		npcHandler:setTopic(playerId, 5)
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 5 then
-		if player:getItemById(31572, 1) and player:getItemById(31573, 1) and player:getItemById(31574, 1) and player:getItemById(31575, 1) then
+		if player:getItemCount(31572) >= 1 and player:getItemCount(31573) >= 1 and player:getItemCount(31574) >= 1 and player:getItemCount(31575) >= 1 then
 			if player:addItem(31576, 1) then -- regalia of suon
 				player:removeItem(31572, 1) -- blue and golden cordon
 				player:removeItem(31573, 1) -- sun medal

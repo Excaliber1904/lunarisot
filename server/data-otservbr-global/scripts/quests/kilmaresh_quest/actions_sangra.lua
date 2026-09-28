@@ -10,5 +10,6 @@ function sangra.onUse(player, item, frompos, item2, topos)
 	return true
 end
 
-sangra:uid(57526)
+-- the sequoia trunk with the stuck arrow and bloodstain in the Green Belt; uid 57526 is on no map item
+sangra:position(Position(33862, 31616, 7))
 sangra:register()

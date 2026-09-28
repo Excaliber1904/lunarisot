@@ -12,5 +12,8 @@ function peeler.onUse(player, item, frompos, item2, topos)
 	return true
 end
 
-peeler:uid(57518)
+-- the crates in the small house near the harbour (TibiaWiki: 33898,31477,7); uid 57518 is on no map item
+peeler:position(Position(33895, 31477, 7))
+peeler:position(Position(33896, 31477, 7))
+peeler:position(Position(33897, 31477, 7))
 peeler:register()

@@ -65,6 +65,14 @@ local function greetCallback(npc, creature)
 	return true
 end
 
+-- the small tortoise comes from young/adult goannas (or a net); there is no tortoise nest on the map, so the task
+-- (Presente 1) is reported with the tortoise itself (2 was the old nest step). Only with the tortoise at hand, or this
+-- "report" would answer before the Fafnar cultists and lyre reports.
+local function isPresenteTask(player)
+	local value = player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente)
+	return (value == 1 or value == 2) and player:getItemCount(31445) > 0
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -74,13 +82,16 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	-- Mission 3 Steal The Ambassador Ring
-	if MsgContains(message, "mission") then
+	-- (this block used to answer every other "yes" with "Sorry" and reset the topic, so no later step could be reported)
+	if MsgContains(message, "mission") and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss) < 2 then
 		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss) == 1 then
+			npcHandler:say({ "Could you kill 3 bosses for me?" }, npc, creature) -- needs review, this is not the speech of the global
 			npcHandler:setTopic(playerId, 1)
+		else
+			npcHandler:say({ "Sorry, you do not have access." }, npc, creature)
 		end
-		npcHandler:say({ "Could you kill 3 bosses for me?" }, npc, creature) -- needs review, this is not the speech of the global
-	elseif MsgContains(message, "yes") then
-		if npcHandler:getTopic(playerId) == 1 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss) == 1 then
+	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
+		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss) == 1 then
 			npcHandler:say({ "Come back as soon as you kill all 3 bosses." }, npc, creature) -- needs review, this is not the speech of the global
 			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss, 2)
 			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Twelve.Bragrumol, 1)
@@ -148,7 +159,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 9)
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 9 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre) == 3 then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre) == 3 and player:getItemById(31447, 1) then
+		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre) == 3 and player:getItemCount(31447) >= 1 then
 			player:removeItem(31447, 1)
 			npcHandler:say({ "Thanks. I was looking for Lyre for a long time." }, npc, creature) -- needs review, this is not the speech of the global
 			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre, 4)
@@ -157,13 +168,13 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 0)
 		end
 	end
-	if MsgContains(message, "report") and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente) == 2 then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente) == 2 then
+	if MsgContains(message, "report") and isPresenteTask(player) then
+		if isPresenteTask(player) then
 			npcHandler:say({ "Did you manage to find Small Tortoise?" }, npc, creature) -- needs review, this is not the speech of the global
 			npcHandler:setTopic(playerId, 11)
 		end
-	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 11 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente) == 2 then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente) == 2 and player:getItemById(31445, 1) then
+	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 11 and isPresenteTask(player) then
+		if isPresenteTask(player) and player:getItemCount(31445) >= 1 then
 			player:removeItem(31445, 1)
 			npcHandler:say({ "Thanks. I was looking for Small Tortoise." }, npc, creature) -- needs review, this is not the speech of the global
 			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Presente, 3)
@@ -174,12 +185,12 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 	end
 	if MsgContains(message, "small tortoise") then
-		if player:getItemById(31445, 1) then
+		if player:getItemCount(31445) >= 1 then
 			npcHandler:say({ "Do you want me to stone a small tortoise?" }, npc, creature) -- needs review, this is not the speech of the global
 			npcHandler:setTopic(playerId, 15)
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 15 then
-		if player:getItemById(31445, 1) then
+		if player:getItemCount(31445) >= 1 then
 			player:removeItem(31445, 1)
 			player:addItem(31446, 1)
 			npcHandler:say({ "Here's your Small Petrified Tortoise." }, npc, creature) -- needs review, this is not the speech of the global

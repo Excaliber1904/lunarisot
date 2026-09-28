@@ -2326,6 +2326,11 @@ ItemAction = {
 }
 
 ItemUnique = {
+	-- Kilmaresh Quest: the bag with the ivory lyre, two floors below Xogixath (kilmaresh_quest/actions_lyre.lua)
+	[57529] = {
+		itemId = 2853,
+		itemPos = { x = 33792, y = 31472, z = 9 },
+	},
 	-- The Demon Oak Quest
 	[1001] = {
 		itemId = 1979,

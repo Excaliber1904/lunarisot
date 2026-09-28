@@ -12,5 +12,7 @@ function scissors.onUse(player, item, frompos, item2, topos)
 	return true
 end
 
-scissors:uid(uniqueid)
+-- the sarcophagus (two tiles) in the catacombs below the library (TibiaWiki: 33873,31446,8)
+scissors:position(Position(33872, 31446, 8))
+scissors:position(Position(33873, 31446, 8))
 scissors:register()

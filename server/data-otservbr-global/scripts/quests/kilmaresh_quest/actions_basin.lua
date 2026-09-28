@@ -11,5 +11,6 @@ function basin.onUse(player, item, frompos, item2, topos)
 	return true
 end
 
-basin:uid(57527)
+-- the basin filled with blood in the Kilmaresh catacombs; uid 57527 is on no map item
+basin:position(Position(33865, 31442, 9))
 basin:register()

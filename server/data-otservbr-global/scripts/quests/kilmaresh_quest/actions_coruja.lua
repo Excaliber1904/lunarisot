@@ -10,5 +10,6 @@ function coruja.onUse(player, item, frompos, item2, topos)
 	return true
 end
 
-coruja:uid(57525)
+-- the owl in the tree at the small temple north of the Nykri Delta; uid 57525 is on no map item
+coruja:position(Position(33817, 31458, 7))
 coruja:register()
