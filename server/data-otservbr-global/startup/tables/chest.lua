@@ -84,8 +84,8 @@ ChestAction = {
 ChestUnique = {
 	-- Keys quest
 	-- data\scripts\actions\system\quest_reward_key.lua
-	-- Deeper fibula quest key 3496
-	[5000] = {
+	-- Deeper fibula quest key 3496 (5000-5002 are on three Bounac chests of the map, which quest_system1 handles)
+	[5025] = {
 		isKey = true,
 		itemId = 387,
 		itemPos = { x = 32219, y = 32401, z = 10 },
@@ -93,7 +93,7 @@ ChestUnique = {
 		storage = Storage.Quest.Key.ID3980,
 	},
 	-- Panpipe quest key 3791
-	[5001] = {
+	[5026] = {
 		isKey = true,
 		itemId = 1777,
 		itemPos = { x = 32652, y = 32107, z = 7 },
@@ -101,7 +101,7 @@ ChestUnique = {
 		storage = Storage.Quest.Key.ID4055,
 	},
 	-- Dawnport quest key 0010 chest
-	[5002] = {
+	[5027] = {
 		isKey = true,
 		itemId = 2434,
 		itemPos = { x = 32068, y = 31895, z = 3 },

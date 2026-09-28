@@ -261,8 +261,14 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 	return true
 end
 
+-- map chests in this range that belong to quest_system1 (aid 2000, their uid is their storage): three Bounac chests,
+-- which this script used to take over with the key chests' entries (now 5025-5027)
+local questSystemChests = { [5000] = true, [5001] = true, [5002] = true }
+
 for uniqueRange = 5000, 9000 do
-	questReward:uid(uniqueRange)
+	if not questSystemChests[uniqueRange] then
+		questReward:uid(uniqueRange)
+	end
 end
 
 for uniqueRange = 10000, 12000 do
