@@ -6,6 +6,8 @@ function loginEvents.onLogin(player)
 		--Cults Of Tibia Quest
 		"HealthPillar",
 		"YalahariHealth",
+		--Svargrond Arena
+		"SvargrondArenaPlayerDeath",
 	}
 
 	for i = 1, #events do
