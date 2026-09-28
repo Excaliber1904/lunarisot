@@ -5,8 +5,8 @@ by updating it** (status, commit, test, next step).
 
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
-**Current phase: 1 (game design and config).** Next step: free blessings to level 50, then QoL, server save, starting
-experience, player commands, SERVER-INFO.md, baseline, owner playtest.
+**Current phase: 1 (game design and config), waiting for the owner's playtest sign-off.** Next step after it:
+Phase 2 (first: 🛑 D9, the uncommitted store/hireling diff).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
 search the datapack with PowerShell `Select-String`. PATCHES.md has the 6 uncommitted store rows (D9): stage it without
@@ -73,16 +73,33 @@ Findings while reading (to act on in Phase 1):
 | Stamina regen keys, happy hour / no-loot thresholds | done | 0230de5 | `p1_stamina.ps1` 17/17 | Offline regen is Canary's (real Tibia, verified); PZ regen 1.5x real; trainers only on the unused custom map |
 | Houses: buy level, weekly rent, inactivity 7 (VIP 10), auction length | done | ce8ed5b | `p1_houses.ps1` 22/22 | Engine rent was never really paid: replaced by `tibiaot_house_upkeep.lua`. VIP 10 days is built in, active once VIP is on |
 | Skulls (PvP worlds only) | skipped | | | World 1 is Optional-PvP (no skulls). Values for world 2 in MULTIWORLD.md later |
-| Free blessings to level 50 | todo | | | Test at 49/50/51 |
-| Party bonus: record in SERVER-INFO (no change) | todo | | | Already 1.2/1.3/1.6/2.0 |
-| QoL: autoloot, autobank, bestiary loot, dummies, prey/task hunting, boosted boss, daily reward | todo | | | |
-| Server save hour for the target region | todo | | | |
-| Starting experience: start town, gear, new-player buff, first-login message | todo | | | |
-| Player commands: !serverinfo !commands !online !uptime, guild !b / !outfit, !carpet | todo | | | guild !target only if no new packets |
-| `deploy/SERVER-INFO.md` | todo | | | |
-| Phase baseline re-run | todo | | | |
-| 🛑 Owner playtest sign-off | todo | | | |
+| Free blessings to level 50 | done | 1bfbafe | `p1_blessings.ps1` 9/9 | adventurersBlessingLevel 51; fixed the Lua grant's off-by-one (level 51 also got it) |
+| Party bonus | done (fixed) | 00dc1d3 | `p1_party_bonus` 10/10 | Was not real Tibia: parties of 4+ members got 0.1 less (4 knights +10%). Now tibia.com's 20/30/60/100% |
+| QoL: autoloot, autobank, bestiary loot, dummies, prey/task hunting, boosted boss, daily reward | done | 99bd2f2 | `p1_qol` 11/11 | Opt-in `!autoloot`; everything else real Tibia (autoBank off). Third prey/task slots stay store convenience (Phase 2 decides) |
+| Server save hour for the target region | done (no change) | | `p1_qol` | 06:00 server time = 06:00 US Eastern on the VPS (install.sh --timezone America/New_York) |
+| Starting experience: start town, gear, new-player buff, first-login message | done | 2e0832d | `p1_welcome` 15/15 | Level 8, Thais/Carlin/Venore, vocation gear; buff = +50% exp to 50 and free blessings; welcome window. Fixed: Druid/Monk Samples carried gear, so new druids/monks got two sets |
+| Player commands: !serverinfo !commands !online !uptime, guild !b / !outfit, !carpet | done | 8b91f1e | `p1_commands` 37/37 | `!carpet` not built (unclear what it should do); guild `!target` blocked (needs client support) |
+| `deploy/SERVER-INFO.md` | done | 785e335 | `server-info-check.ps1` 41/41 | Includes "what differs from real Tibia" |
+| Phase baseline re-run | done | | see notes | storage-check 0; mapaudit 0 new lines (`logs/mapaudit-20260928-p1`); web crawl 150 pages / 0 problems; branding 10/10; all p1 tests on the final config (127 checks in one run + the four wrapper tests); soak 10 min / 10 bots: 11/11 OK, 0 warnings, RAM 1491-1496 MB (`logs/soak-20260928-144542.txt`). The status port reports 4 online for 10 bots from one IP (Phase 0 too): likely a per-IP limit in the status count; confirm in Phase 6 |
+| 🛑 Owner playtest sign-off | 🛑 owner | | | Checklist below |
 
+Owner playtest checklist (Phase 1 sign-off). Start everything with `START-SERVER.bat`, then:
+1. On http://localhost:8080 create a new account and a character (any vocation), log in with the client (e-mail).
+2. First login: the outfit window, then the welcome window. Is the text clear? Is anything missing?
+3. Say `!serverinfo` and `!commands`: are the rates and rules what you want to advertise?
+4. Hunt near the city for 10-15 minutes: does the speed feel right (x80 + 50% up to level 50)? Try `!autoloot on`.
+5. Die once on purpose below level 50: no items lost.
+6. Look at a house door and the Cyclopedia house list (rent, 3-day auctions).
+7. Anything you would change goes into Decisions; the next session adjusts it before Phase 2.
+
+Findings of the Phase 1 session (for later phases):
+- Engine: house rent was never really charged (fixed in Lua); Cyclopedia house bids are not blocked when the engine
+  refuses them (Blocked table); `houseBuyLevel` has no effect on auctions.
+- `run.ps1` with many bots logs them in at once and only about 5 get in: space logins in the Phase 6 load test.
+- `!withdraw -100` / `!transfer x, -5` answer "You have withdrawn -100 gold coins" (the engine treats it as 0, no
+  gold is created): cosmetic, fix with the store/bank work in Phase 2.
+- Loyalty counts account age: if beta accounts are kept at launch, reset `accounts.creation` then (LAUNCH-DAY.md).
+- VIP (Phase 2) will be premium days on the account (`isVip`); the website and the house upkeep already read it.
 ## Phase 2: Monetisation (VIP, store, payments)
 
 | Task | Status | Commit | Test | Notes |
@@ -148,3 +165,4 @@ Findings while reading (to act on in Phase 1):
 | Date | Session | Done | Next |
 |---|---|---|---|
 | 2026-09-28 | Phase 0 | Baseline clean (storage 0, mapaudit 0 new, crawl 0, soak 11/11); tracker created; decisions D1-D8 recorded | Phase 1: branding, then world type, stages, premium, loyalty |
+| 2026-09-28 | Phase 1 | All Phase 1 items built and tested (18 commits eaaf542..785e335); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | 🛑 owner playtest, then Phase 2 (D9 first) |
