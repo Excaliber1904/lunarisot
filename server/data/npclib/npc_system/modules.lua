@@ -226,14 +226,14 @@ if Modules == nil then
 			npcHandler:say("You must reach level " .. parameters.level .. " before I can let you go there.", npc, player)
 		elseif player:isPzLocked() then
 			npcHandler:say("First get rid of those blood stains! You are not going to ruin my vehicle!", npc, player)
+		elseif (player:kv():get("npc-exhaustion") or 0) > os.time() then
+			-- before the fare is taken (it was charged and the player stayed), and to the player (the message never showed)
+			npcHandler:say("Sorry, but you need to wait three seconds before travel again.", npc, player)
+			playerPosition:sendMagicEffect(CONST_ME_POFF)
 		elseif not player:removeMoneyBank(cost) then
 			npcHandler:say("You don't have enough money.", npc, player)
 		else
-			local hasExhaustion = player:kv():get("npc-exhaustion") or 0
-			if hasExhaustion > os.time() then
-				npcHandler:say("Sorry, but you need to wait three seconds before travel again.", player)
-				playerPosition:sendMagicEffect(CONST_ME_POFF)
-			else
+			do
 				npcHandler:removeInteraction(npc, player)
 				npcHandler:say(parameters.text or "Set the sails!", npc, player)
 
