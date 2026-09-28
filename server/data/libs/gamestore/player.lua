@@ -250,6 +250,9 @@ local function makeCoinTransaction(self, offer, desc)
 		desc = offer.name
 	end
 
+	-- TibiaOT: the XP boost price used to be written into the shared offer (offer.price), so after one player's
+	-- 2nd-5th boost of the day every other player's first boost showed that higher price. Keep it per purchase.
+	local price = offer.price
 	local isExpBoost = offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST
 	if isExpBoost then
 		local playerKV = self:kv()
@@ -261,18 +264,18 @@ local function makeCoinTransaction(self, offer, desc)
 		if GameStore.ExpBoostValuesCustom then
 			priceTable = GameStore.ExpBoostValuesCustom
 		end
-		offer.price = priceTable[expBoostCount] or priceTable[1]
+		price = priceTable[expBoostCount] or priceTable[1]
 		playerKV:set(GameStore.Kv.expBoostCount, expBoostCount + 1)
 	end
 
-	if offer.coinType == GameStore.CoinType.Coin and self:canRemoveCoins(offer.price) then
-		op = self:removeCoinsBalance(offer.price)
-	elseif offer.coinType == GameStore.CoinType.Transferable and self:canPayForOffer(offer.price, offer.coinType) then
-		op = removeCombinedCoinsBalance(self, offer.price)
+	if offer.coinType == GameStore.CoinType.Coin and self:canRemoveCoins(price) then
+		op = self:removeCoinsBalance(price)
+	elseif offer.coinType == GameStore.CoinType.Transferable and self:canPayForOffer(price, offer.coinType) then
+		op = removeCombinedCoinsBalance(self, price)
 	end
 
 	if op then
-		GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, desc, offer.price * -1, offer.coinType)
+		GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, desc, price * -1, offer.coinType)
 	end
 
 	return op
