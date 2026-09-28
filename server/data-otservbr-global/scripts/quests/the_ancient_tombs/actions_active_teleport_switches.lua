@@ -33,7 +33,7 @@ local function resetScript(position, storage, configEntry, playerId)
 			configEntry.specificCheck(player)
 		end
 
-		player:setStorageValue(storage, player:getStorageValue(storage) - 1)
+		player:setStorageValue(storage, math.max(player:getStorageValue(storage) - 1, 0))
 	end
 end
 
@@ -49,7 +49,8 @@ function theAncientActiveTeleport.onUse(player, item, fromPosition, target, toPo
 		return false
 	end
 
-	player:setStorageValue(storage, player:getStorageValue(storage) + 1)
+	-- counts from 0 (the storage starts at -1, so Thalas' 8 levers only reached 7 and his teleport never opened)
+	player:setStorageValue(storage, math.max(player:getStorageValue(storage), 0) + 1)
 	item:transform(2773)
 	addEvent(resetScript, 20 * 60 * 1000, toPosition, storage, configEntry, player:getId())
 	return true
