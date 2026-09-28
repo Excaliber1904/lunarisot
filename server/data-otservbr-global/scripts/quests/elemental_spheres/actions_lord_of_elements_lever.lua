@@ -132,10 +132,7 @@ function elementalSpheresLordLever.onUse(player, item, fromPosition, target, toP
 		return true
 	end
 
-	for i = 1, #config.machineStorages do
-		Game.setStorageValue(config.machineStorages[i], 1)
-	end
-
+	-- the four machines must have been charged with the elemental soils (the lever used to charge them itself)
 	if not areMachinesCharged() then
 		return false
 	end

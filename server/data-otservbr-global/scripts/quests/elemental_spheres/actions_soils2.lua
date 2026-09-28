@@ -5,11 +5,12 @@ local spheres = {
 	[948] = VOCATION.BASE_ID.KNIGHT,
 }
 
+-- the four machines the Lord of the Elements lever checks (the soils used to charge keys nothing read)
 local globalTable = {
-	[VOCATION.BASE_ID.SORCERER] = 10005,
-	[VOCATION.BASE_ID.DRUID] = 10006,
-	[VOCATION.BASE_ID.PALADIN] = 10007,
-	[VOCATION.BASE_ID.KNIGHT] = 10008,
+	[VOCATION.BASE_ID.SORCERER] = Storage.Quest.U8_2.ElementalSpheres.Machine1,
+	[VOCATION.BASE_ID.DRUID] = Storage.Quest.U8_2.ElementalSpheres.Machine2,
+	[VOCATION.BASE_ID.PALADIN] = Storage.Quest.U8_2.ElementalSpheres.Machine3,
+	[VOCATION.BASE_ID.KNIGHT] = Storage.Quest.U8_2.ElementalSpheres.Machine4,
 }
 
 local elementalSpheresSoils2 = Action()
