@@ -50,7 +50,7 @@ function ravenHerb.onUse(player, item, fromPosition, target, toPosition, isHotke
 	end
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message)
-	player:setStorageValue(config.storage, os.time() + 60 * 30 * 1000)
+	player:setStorageValue(config.storage, os.time() + 30 * 60) -- 30 minutes (it added milliseconds to seconds: about 20.8 days)
 	player:addItem(config.herbId, 1)
 	return true
 end
