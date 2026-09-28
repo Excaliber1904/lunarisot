@@ -9,20 +9,32 @@ return function(t)
 		return t.done()
 	end
 	local text = TibiaOTWelcome.message(bot)
-	for _, want in ipairs({ "Welcome, Bot Tester 1!", "80 times the normal experience", "plus 50% extra until level 50", "until level 50 you keep all your", "nobody can attack you here", "Your first steps:", "1. Hunt the rats in the Thais sewers first,", "2. Say !autoloot on", "3. Need help? Say !commands" }) do
+	for _, want in ipairs({ "Welcome, Bot Tester 1!\n\nWhat You Get\n\n", "- Fast levelling: 80 times\n  the normal experience, and\n  50% more until level 50.\n\n", "- A safe start: all blessings\n  free until level 50, so you\n  keep your items if you die.\n\n", "- No player killing: nobody\n  can attack you here.\n\nYour First Steps\n\n", "1. Hunt wolves and trolls\n   near Thais. Rats in the\n   sewers are an easy start.\n\n", "2. Say !autoloot on to loot\n   your kills automatically.\n\n3. Stuck? Say !commands." }) do
 		t.check(text:find(want, 1, true) ~= nil, "welcome text has: " .. want)
 	end
-	local longest = 0
+	-- the client wraps at about 30-34 letters: every line but the greeting (the name's length varies) fits in 30
+	local longest, first = 0, true
 	for line in text:gmatch("[^\n]+") do
-		longest = math.max(longest, #line)
+		if not first then
+			longest = math.max(longest, #line)
+		end
+		first = false
 	end
-	t.check(longest <= 52, "no line longer than 52 letters (the client does not wrap): " .. longest)
+	t.check(longest <= TibiaOTWelcome.MAX_LINE and TibiaOTWelcome.MAX_LINE <= 30, "no line longer than 30 letters: " .. longest)
+	for town, hunt in pairs(TibiaOTWelcome.firstHunt) do
+		for _, line in ipairs(hunt) do
+			t.check(#line + 3 <= 30, town .. " hunt line fits with its indent: " .. line)
+		end
+	end
 	t.check(not text:find("x%d") and not text:find("Tibia", 1, true), "no 'x80' jargon and no 'Tibia' in the text")
 	t.log("welcome window:\n" .. text)
 
 	local window = TibiaOTWelcome.window(bot)
 	t.check(window.title == "Welcome to " .. SERVER_NAME, "window title: " .. tostring(window.title))
-	t.check(#window.buttons == 3 and window.buttons[1].name == "Let's go!" and window.buttons[2].name == "Rates & rules" and window.buttons[3].name == "Commands", "buttons: Let's go! / Rates & rules / Commands")
+	t.check(#window.buttons == 3 and window.buttons[1].name == "Let's go!" and window.buttons[2].name == "Rates" and window.buttons[3].name == "Help", "buttons: Let's go! / Rates / Help")
+	for _, b in ipairs(window.buttons) do
+		t.check(#b.name <= 9, "button label fits (the client cuts after about 9 letters): " .. b.name)
+	end
 	local dialogs = {}
 	local fake = setmetatable({
 		showTextDialog = function(_, _, dialogText)
@@ -35,7 +47,7 @@ return function(t)
 	end })
 	window.buttons[2].callback(fake)
 	window.buttons[3].callback(fake)
-	t.check(#dialogs == 2 and dialogs[1]:find("rates and rules", 1, true) ~= nil and dialogs[2]:find("Player commands", 1, true) ~= nil, "the buttons open !serverinfo and !commands")
+	t.check(#dialogs == 2 and dialogs[1]:find("Rates and Rules", 1, true) ~= nil and dialogs[2]:find("Player Commands", 1, true) ~= nil, "the buttons open !serverinfo and !commands")
 	t.check(TibiaOTWelcome.reminder():find("!serverinfo", 1, true) ~= nil, "chat reminder: " .. TibiaOTWelcome.reminder())
 
 	local event = t.capture("data/scripts/creaturescripts/player/tibiaot_welcome.lua")[1]

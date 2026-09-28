@@ -1,81 +1,196 @@
 -- TibiaOT: !serverinfo shows the whole "rates page" (deploy/SERVER-INFO.md in game), built from the live settings and
 -- stage tables so it can never disagree with them. Canary's version showed one number per skill for the player's own
 -- level and failed with a nil error for levels outside the stages (an undefined `expstagesrate`).
-local function rate(value)
-	return value == math.floor(value) and string.format("x%d", value) or string.format("x%.1f", value)
+-- Layout: short sections with a Title Case heading and a blank line between them, one value per line, and no line
+-- longer than MAX_LINE letters (the client's text window is narrow; a wrapped line loses its indent).
+TibiaOTServerInfo = { MAX_LINE = 30 }
+
+local function times(value)
+	return (value == math.floor(value) and string.format("%d", value) or string.format("%.1f", value)) .. "x"
 end
 
-local function stagesText(stages)
-	local parts = {}
+-- word-wraps `text` to MAX_LINE letters; the first line starts with `firstIndent`, the others with `indent`
+function TibiaOTServerInfo.wrap(text, indent, firstIndent)
+	indent = indent or ""
+	local width, lines, line = TibiaOTServerInfo.MAX_LINE, {}, ""
+	for word in text:gmatch("%S+") do
+		if line == "" then
+			line = (#lines > 0 and indent or (firstIndent or "")) .. word
+		elseif #line + 1 + #word > width then
+			lines[#lines + 1] = line
+			line = indent .. word
+		else
+			line = line .. " " .. word
+		end
+	end
+	if line ~= "" then
+		lines[#lines + 1] = line
+	end
+	return lines
+end
+
+local function stageLines(stages, label)
+	local lines = {}
 	for _, stage in ipairs(stages or {}) do
 		local range = stage.maxlevel and string.format("%d-%d", stage.minlevel, stage.maxlevel) or string.format("%d+", stage.minlevel)
-		parts[#parts + 1] = range .. " " .. rate(stage.multiplier)
+		lines[#lines + 1] = string.format("%s %s: %s", label, range, times(stage.multiplier))
 	end
-	return table.concat(parts, ", ")
+	return lines
 end
 
 local worldTypes = {
-	["no-pvp"] = "Optional PvP: players cannot attack each other (only in arenas)",
-	["pvp"] = "Open PvP: players can attack each other, with skulls",
-	["pvp-enforced"] = "Retro/Hardcore PvP",
+	["no-pvp"] = { "Optional PvP", "Nobody can attack you", "(except in arenas)." },
+	["pvp"] = { "Open PvP", "Players can attack each", "other, with skulls." },
+	["pvp-enforced"] = { "Retro PvP" },
 }
 
+-- "Eastern Daylight Time" (Windows) -> "EDT"; Linux already gives "EDT"
+local function timeZone()
+	local zone = os.date("%Z")
+	if #zone > 5 then
+		zone = zone:gsub("(%a)%a*%s*", "%1")
+	end
+	return zone
+end
+TibiaOTServerInfo.timeZone = timeZone
 function TibiaOTServerInfoText(player)
+	local lines = {}
+	local function add(text)
+		for _, line in ipairs(TibiaOTServerInfo.wrap(text, "  ")) do
+			lines[#lines + 1] = line
+		end
+	end
+	local function section(title)
+		if #lines > 0 then
+			lines[#lines + 1] = ""
+		end
+		lines[#lines + 1] = title
+	end
 	local useStages = configManager.getBoolean(configKeys.RATE_USE_STAGES)
 	local expFallback = configManager.getNumber(configKeys.RATE_EXPERIENCE)
 	local skillFallback = configManager.getNumber(configKeys.RATE_SKILL)
 	local magicFallback = configManager.getNumber(configKeys.RATE_MAGIC)
-	local lines = { SERVER_NAME .. " - rates and rules", "" }
-	local add = function(text)
-		lines[#lines + 1] = text
-	end
 
+	lines[1] = SERVER_NAME .. ": Rates and Rules"
+
+	section("Experience")
 	if useStages then
-		add("Experience by level: " .. stagesText(experienceStages))
-		add("Skills by skill level: " .. stagesText(skillsStages))
-		add("Magic level: " .. stagesText(magicLevelStages))
+		for _, line in ipairs(stageLines(experienceStages, "Level")) do
+			add(line)
+		end
 	else
-		add(string.format("Experience %s, skills %s, magic level %s", rate(expFallback), rate(skillFallback), rate(magicFallback)))
+		add("All levels: " .. times(expFallback))
 	end
-	add(string.format("Loot %s, respawn %s.", rate(configManager.getNumber(configKeys.RATE_LOOT)), rate(configManager.getNumber(configKeys.RATE_SPAWN))))
 	local lowLevel = configManager.getNumber(configKeys.LOW_LEVEL_BONUS_EXP)
 	if lowLevel > 0 then
-		add(string.format("Up to level 50: +%d%% experience.", lowLevel))
+		add("Plus " .. lowLevel .. "% until level 50.")
 	end
 
-	local skillRate = function(skill)
-		return rate(getRateFromTable(useStages and skillsStages or nil, player:getSkillLevel(skill), skillFallback))
+	section("Skills")
+	if useStages then
+		for _, line in ipairs(stageLines(skillsStages, "Skill")) do
+			add(line)
+		end
+	else
+		add("All skills: " .. times(skillFallback))
 	end
-	add("")
-	add(string.format("Your rates now: experience %s, magic level %s, sword %s, axe %s, club %s, distance %s, shielding %s, fist %s.", rate(player:getFinalBaseRateExperience()), rate(getRateFromTable(useStages and magicLevelStages or nil, player:getBaseMagicLevel(), magicFallback)), skillRate(SKILL_SWORD), skillRate(SKILL_AXE), skillRate(SKILL_CLUB), skillRate(SKILL_DISTANCE), skillRate(SKILL_SHIELD), skillRate(SKILL_FIST)))
 
-	add("")
-	add("World: " .. (worldTypes[configManager.getString(configKeys.WORLD_TYPE)] or configManager.getString(configKeys.WORLD_TYPE)) .. ".")
+	section("Magic Level")
+	if useStages then
+		for _, line in ipairs(stageLines(magicLevelStages, "Level")) do
+			add(line)
+		end
+	else
+		add("All levels: " .. times(magicFallback))
+	end
+
+	section("Loot and Respawn")
+	add("Loot: " .. times(configManager.getNumber(configKeys.RATE_LOOT)) .. " (normal)")
+	add("Respawn: " .. times(configManager.getNumber(configKeys.RATE_SPAWN)) .. " (normal)")
+
+	section("Your Rates Right Now")
+	add("Experience: " .. times(player:getFinalBaseRateExperience()))
+	add("Magic level: " .. times(getRateFromTable(useStages and magicLevelStages or nil, player:getBaseMagicLevel(), magicFallback)))
+	local skillNames = { { SKILL_SWORD, "Sword" }, { SKILL_AXE, "Axe" }, { SKILL_CLUB, "Club" }, { SKILL_DISTANCE, "Distance" }, { SKILL_SHIELD, "Shielding" }, { SKILL_FIST, "Fist" } }
+	local skillRates, same = {}, true
+	for i, skill in ipairs(skillNames) do
+		skillRates[i] = getRateFromTable(useStages and skillsStages or nil, player:getSkillLevel(skill[1]), skillFallback)
+		same = same and skillRates[i] == skillRates[1]
+	end
+	if same then
+		add("All fighting skills: " .. times(skillRates[1]))
+	else
+		for i, skill in ipairs(skillNames) do
+			add(skill[2] .. ": " .. times(skillRates[i]))
+		end
+	end
+
+	section("World")
+	for _, line in ipairs(worldTypes[configManager.getString(configKeys.WORLD_TYPE)] or { configManager.getString(configKeys.WORLD_TYPE) }) do
+		add(line)
+	end
 	if configManager.getBoolean(configKeys.FREE_PREMIUM) then
-		add("Premium account: free for everyone.")
+		add("Premium: free for everyone.")
 	end
-	add("Party (shared experience): +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations.")
+
+	section("Party")
+	add("Shared experience bonus:")
+	add("1 vocation: +20%")
+	add("2 vocations: +30%")
+	add("3 vocations: +60%")
+	add("4 or 5 vocations: +100%")
+
 	local blessLevel = configManager.getNumber(configKeys.ADVENTURERSBLESSING_LEVEL) - 1
 	if blessLevel > 0 then
-		add(string.format("Blessings: all free up to level %d.", blessLevel))
+		section("Blessings")
+		add("All free until level " .. blessLevel .. ".")
+		add("From then on: !bless")
 	end
+
 	if configManager.getBoolean(configKeys.STAMINA_SYSTEM) then
-		add("Stamina: +50% experience in the first 3 hours (42:00 to 39:00); half experience and no loot at 14:00 and below.")
-		local pz = configManager.getBoolean(configKeys.STAMINA_PZ) and string.format(", and while online in a protection zone 1 minute per %d minutes", configManager.getNumber(configKeys.STAMINA_ORANGE_DELAY)) or ""
-		add("  It refills while you are logged out (after 10 minutes, 1 minute per 3 minutes)" .. pz .. ".")
+		section("Stamina")
+		add("Full: 42 hours")
+		add("First 3 hours: +50% exp")
+		add("Under 14 hours: half exp")
+		add("Under 14 hours: no loot")
+		add("Offline: +1 minute per 3")
+		add("(after the first 10 min.)")
+		if configManager.getBoolean(configKeys.STAMINA_PZ) then
+			add(string.format("In safe zones: +1 per %d min.", configManager.getNumber(configKeys.STAMINA_ORANGE_DELAY)))
+		end
 	end
+
 	if configManager.getBoolean(configKeys.LOYALTY_ENABLED) then
-		add(string.format("Loyalty: +5%% skills for every 360 points, up to +50%%; %d points per day of account age. You: %d points, +%d%%.", configManager.getNumber(configKeys.LOYALTY_POINTS_PER_CREATION_DAY), player:getLoyaltyPoints(), player:getLoyaltyBonus()))
+		section("Loyalty")
+		add("+5% skills per 360 points")
+		add("Maximum: +50%")
+		add(string.format("You earn %d points a day.", configManager.getNumber(configKeys.LOYALTY_POINTS_PER_CREATION_DAY)))
+		add(string.format("You have %d points (+%d%%).", player:getLoyaltyPoints(), player:getLoyaltyBonus()))
 	end
+
 	local upkeep = TibiaOTHouseUpkeep
-	local inactivity = configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY)
 	if upkeep then
-		add(string.format("Houses: rent every %d days, taken from your bank; a house is lost after %d unpaid server saves%s. Auctions last %d days.", upkeep.RENT_PERIOD_DAYS, upkeep.MAX_WARNINGS, inactivity > 0 and (" or " .. inactivity .. " days without logging in") or "", configManager.getNumber(configKeys.DAYS_TO_CLOSE_BID)))
+		section("Houses")
+		add(upkeep.RENT_PERIOD_DAYS == 7 and "Rent: weekly, from your bank" or string.format("Rent: every %d days", upkeep.RENT_PERIOD_DAYS))
+		add(string.format("Unpaid for %d days: lost", upkeep.MAX_WARNINGS))
+		local inactivity = configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY)
+		if inactivity > 0 then
+			add(string.format("Offline for %d days: lost", inactivity))
+		end
+		add(string.format("Auctions: %d days", configManager.getNumber(configKeys.DAYS_TO_CLOSE_BID)))
 	end
+
 	if configManager.getBoolean(configKeys.AUTOLOOT) then
-		add("Automatic looting: !autoloot on (normal kills) or all (bosses too).")
+		section("Autoloot")
+		add("!autoloot on: normal kills")
+		add("!autoloot all: bosses too")
+		add("!autoloot off: stop")
 	end
-	add(string.format("Server save: every day at %s (%s)%s.", configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME):sub(1, 5), os.date("%Z"), configManager.getBoolean(configKeys.GLOBAL_SERVER_SAVE_SHUTDOWN) and ", with a restart" or ""))
+	section("Server Save")
+	add(string.format("Daily at %s %s", configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME):sub(1, 5), timeZone()))
+	if configManager.getBoolean(configKeys.GLOBAL_SERVER_SAVE_SHUTDOWN) then
+		add("The server restarts then.")
+	end
 	return table.concat(lines, "\n")
 end
 

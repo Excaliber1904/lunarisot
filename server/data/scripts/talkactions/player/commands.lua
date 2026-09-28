@@ -1,39 +1,79 @@
--- TibiaOT: !commands lists the player commands with what they do (Canary's version printed the bare names of every
--- registered command, most without a description). Commands this list does not know are added at the end, so a new
--- command is never missing; staff also see their own commands there.
-local described = {
-	{ "!serverinfo", "rates and rules" },
-	{ "!online", "who is playing" },
-	{ "!uptime", "how long the server has been online, and the next server save" },
-	{ "!autoloot on|all|off", "loot the monsters you kill automatically (all = bosses too)", configKeys.AUTOLOOT },
-	{ "!bless", "buy the blessings you are missing" },
-	{ "!aol", "buy an amulet of loss" },
-	{ "!balance", "your bank balance" },
-	{ "!deposit <amount|all>", "put gold into the bank" },
-	{ "!withdraw <amount>", "take gold out of the bank" },
-	{ "!transfer <name>, <amount>", "send gold from your bank to another character" },
-	{ "!flask on|off", "whether used potions leave an empty flask" },
-	{ "!refill", "recharge rings and amulets for silver tokens" },
-	{ "!hiddenshop on|off", "hide items you cannot sell from NPC trade windows" },
-	{ "!livestream help", "stream your game to viewers (level " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. "+)" },
-	{ "!time", "the time in the game world" },
-	{ "!emote on|off", "show your spells as emotes", configKeys.EMOTE_SPELLS },
-	{ "!checkvip", "your VIP status", configKeys.VIP_SYSTEM_ENABLED },
-	{ "!checktaint", "your Soul War taint level" },
-	{ "!b <message>", "guild leader and vice-leaders: a message to every guild member online" },
-	{ "!outfit", "guild leader: your outfit colours for every guild member online (every 5 minutes)" },
-}
--- registered but not useful here (house commands replaced by the Cyclopedia auctions, disabled rewards, aliases)
+-- TibiaOT: !commands lists the player commands, grouped, each with what it does (Canary's version printed the bare
+-- names of every registered command, most without a description). Commands this list does not know are added at the
+-- end under "Other", so a new command is never missing; staff also see their own commands there.
+-- Layout as !serverinfo: Title Case headings, a blank line between entries, lines of at most 30 letters.
+-- each description fits on one line under its command (a table gives more lines)
+local groups = {
+	{
+		"Information",
+		{
+			{ "!serverinfo", "Rates and rules." },
+			{ "!online", "Who is playing." },
+			{ "!uptime", "Uptime and next server save." },
+			{ "!time", "Time in the game world." },
+		},
+	},
+	{
+		"Hunting",
+		{
+			{ "!autoloot on|all|off", { "Loot kills automatically.", "all: bosses too." }, configKeys.AUTOLOOT },
+			{ "!bless", "Buy missing blessings." },
+			{ "!aol", "Buy an amulet of loss." },
+			{ "!flask on|off", "Keep or drop empty flasks." },
+			{ "!refill", { "Refill rings and amulets", "for silver tokens." } },
+		},
+	},
+	{
+		"Bank",
+		{
+			{ "!balance", "Your bank balance." },
+			{ "!deposit <amount|all>", "Put gold in the bank." },
+			{ "!withdraw <amount>", "Take gold from the bank." },
+			{ "!transfer <name>, <amount>", "Send gold to someone." },
+		},
+	},
+	{
+		"Guild Leaders",
+		{
+			{ "!b <message>", { "Message all members online.", "Leader and vice-leaders." } },
+			{ "!outfit", { "Give members your colours.", "Leader, every 5 minutes." } },
+		},
+	},
+	{
+		"More",
+		{
+			{ "!hiddenshop on|off", "Hide items NPCs won't buy." },
+			{ "!livestream help", "Stream your game (lvl " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. "+)." },
+			{ "!checktaint", "Your Soul War taint level." },
+			{ "!emote on|off", "Show spells as emotes.", configKeys.EMOTE_SPELLS },
+			{ "!checkvip", "Your VIP status.", configKeys.VIP_SYSTEM_ENABLED },
+		},
+	},
+}-- registered but not useful here (house commands replaced by the Cyclopedia auctions, disabled rewards, aliases)
 local hidden = { ["!buyhouse"] = true, ["!sellhouse"] = true, ["!leavehouse"] = true, ["!reward"] = true, ["!vip"] = true, ["!commands"] = true }
 
 function TibiaOTCommandsText(player)
-	local lines = { "Player commands (say them in the chat):", "" }
+	local lines = { "Player Commands", "Say them in the chat." }
+	local function describe(text)
+		for _, line in ipairs(type(text) == "table" and text or { text }) do
+			lines[#lines + 1] = "  " .. line
+		end
+	end
 	local known = {}
-	for _, entry in ipairs(described) do
-		local words = entry[1]:match("^(%S+)")
-		known[words] = true
-		if not entry[3] or configManager.getBoolean(entry[3]) then
-			lines[#lines + 1] = entry[1] .. " - " .. entry[2]
+	for _, group in ipairs(groups) do
+		local shown = false
+		for _, entry in ipairs(group[2]) do
+			known[entry[1]:match("^(%S+)")] = true
+			if not entry[3] or configManager.getBoolean(entry[3]) then
+				if not shown then
+					lines[#lines + 1] = ""
+					lines[#lines + 1] = group[1]
+					shown = true
+				end
+				lines[#lines + 1] = ""
+				lines[#lines + 1] = entry[1]
+				describe(entry[2])
+			end
 		end
 	end
 	local groupId = player:getGroup():getId()
@@ -47,16 +87,16 @@ function TibiaOTCommandsText(player)
 			listed = listed or known[word] or hidden[word]
 		end
 		if groupType ~= 0 and groupType <= groupId and not listed then
-			local description = talkaction:getDescription()
-			others[#others + 1] = description ~= "" and (name .. " " .. description) or name
+			others[#others + 1] = name
 		end
 	end
 	if #others > 0 then
 		table.sort(others)
 		lines[#lines + 1] = ""
-		lines[#lines + 1] = "Other:"
-		for _, text in ipairs(others) do
-			lines[#lines + 1] = text
+		lines[#lines + 1] = "Other"
+		for _, name in ipairs(others) do
+			lines[#lines + 1] = ""
+			lines[#lines + 1] = name
 		end
 	end
 	return table.concat(lines, "\n")

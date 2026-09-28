@@ -2,17 +2,21 @@
 -- Venore with their vocation's gear, send_first_items.lua). Short and in plain words: three things that make this
 -- world different, then what to do first (where to hunt from the starting town), with buttons that open the rates
 -- (!serverinfo) and the commands (!commands). A line in the chat log keeps the pointers after the window is closed.
--- The client sizes the window to the longest line and does not wrap, so lines are broken by hand (about 50 letters).
+-- The 15.11 client wraps this window's text at about 30-34 letters (proportional font) and cuts button labels after
+-- about 9, so every line is broken by hand at MAX_LINE letters (a wrapped line would lose its indent) and the buttons
+-- are short. Checked on the client 2026-09-28.
 TibiaOTLinks = TibiaOTLinks or { discord = "" }
 
 TibiaOTWelcome = {
-	-- where a level 8 character can start hunting, by starting town (real map)
+	MAX_LINE = 30,
+	-- a first hunt near each starting town for a fresh level 8 (real map): at this server's rates rats are outgrown in
+	-- minutes, so they are only the easy option
 	firstHunt = {
-		["Thais"] = { "Hunt the rats in the Thais sewers first,", "then the wolves and trolls outside the city." },
-		["Carlin"] = { "Hunt the rats in the Carlin sewers first,", "then the trolls and wolves outside the city." },
-		["Venore"] = { "Hunt the swamp trolls around Venore first." },
+		["Thais"] = { "Hunt wolves and trolls", "near Thais. Rats in the", "sewers are an easy start." },
+		["Carlin"] = { "Hunt wolves and trolls", "near Carlin. Rats in the", "sewers are an easy start." },
+		["Venore"] = { "Hunt the swamp trolls", "around Venore." },
 	},
-	defaultHunt = { "Hunt the monsters just outside the city first." },
+	defaultHunt = { "Hunt the monsters just", "outside the city." },
 }
 
 local function times(rate)
@@ -24,39 +28,49 @@ function TibiaOTWelcome.message(player)
 	local add = function(text)
 		lines[#lines + 1] = text
 	end
+	-- one blank line between points and around the headings, so the window reads as short blocks
 	add("Welcome, " .. player:getName() .. "!")
 	add("")
-	add("What makes this world special:")
+	add("What You Get")
 	add("")
 	local rate = getRateFromTable(experienceStages, player:getLevel(), configManager.getNumber(configKeys.RATE_EXPERIENCE))
-	add("- Fast levelling: " .. times(rate) .. " times the normal experience,")
 	local lowLevel = configManager.getNumber(configKeys.LOW_LEVEL_BONUS_EXP)
+	add("- Fast levelling: " .. times(rate) .. " times")
 	if lowLevel > 0 and player:getLevel() <= 50 then
-		add("  plus " .. lowLevel .. "% extra until level 50.")
+		add("  the normal experience, and")
+		add("  " .. lowLevel .. "% more until level 50.")
+	else
+		add("  the normal experience.")
 	end
 	local blessLevel = configManager.getNumber(configKeys.ADVENTURERSBLESSING_LEVEL) - 1
 	if blessLevel > player:getLevel() then
-		add("- A safe start: until level " .. blessLevel .. " you keep all your")
-		add("  items when you die.")
+		add("")
+		add("- A safe start: all blessings")
+		add("  free until level " .. blessLevel .. ", so you")
+		add("  keep your items if you die.")
 	end
 	if Game.getWorldType() == WORLD_TYPE_NO_PVP then
-		add("- No player killing: nobody can attack you here.")
+		add("")
+		add("- No player killing: nobody")
+		add("  can attack you here.")
 	end
 	add("")
-	add("Your first steps:")
+	add("Your First Steps")
 	add("")
 	local town = player:getTown()
 	local hunt = TibiaOTWelcome.firstHunt[town and town:getName() or ""] or TibiaOTWelcome.defaultHunt
 	for i, text in ipairs(hunt) do
 		add((i == 1 and "1. " or "   ") .. text)
 	end
+	local step = 2
 	if configManager.getBoolean(configKeys.AUTOLOOT) then
-		add("2. Say !autoloot on and your loot goes straight")
-		add("   into your backpack.")
-		add("3. Need help? Say !commands at any time.")
-	else
-		add("2. Need help? Say !commands at any time.")
+		add("")
+		add("2. Say !autoloot on to loot")
+		add("   your kills automatically.")
+		step = 3
 	end
+	add("")
+	add(step .. ". Stuck? Say !commands.")
 	return table.concat(lines, "\n")
 end
 
@@ -68,11 +82,11 @@ function TibiaOTWelcome.window(player)
 	window:addButton("Let's go!", function(p)
 		return true
 	end)
-	window:addButton("Rates & rules", function(p)
+	window:addButton("Rates", function(p)
 		p:showTextDialog(34266, TibiaOTServerInfoText(p))
 		return true
 	end)
-	window:addButton("Commands", function(p)
+	window:addButton("Help", function(p)
 		p:showTextDialog(639, TibiaOTCommandsText(p))
 		return true
 	end)

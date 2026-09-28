@@ -22,7 +22,8 @@ function TibiaOTUptimeText()
 	local saveTime = configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME)
 	local ok, nextSave = pcall(GetNextOccurrence, saveTime)
 	if ok and nextSave then
-		text = text .. string.format(" Next server save at %s (%s), in %s.", saveTime:sub(1, 5), os.date("%Z"), duration(nextSave - os.time()))
+		local zone = TibiaOTServerInfo and TibiaOTServerInfo.timeZone and TibiaOTServerInfo.timeZone() or os.date("%Z")
+		text = text .. string.format(" Next server save at %s %s, in %s.", saveTime:sub(1, 5), zone, duration(nextSave - os.time()))
 	end
 	return text
 end
