@@ -69,12 +69,14 @@ function grave_danger_death.onDeath(creature, corpse, killer, mostDamageKiller)
 			if creature:getName():lower() == "scarlett etzel" then
 				player:addAchievement("A Study in Scarlett")
 			end
+		end
 
-			if bossConfig.extra then
-				player:setStorageValue(bossConfig.extra.stor, bossConfig.extra.value)
-				local graves = player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Graves.Progress)
-				player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Graves.Progress, graves + 1)
-			end
+		-- the boss's grave counts once the quest has started (Jack Springer's "late" resets the graves): it used to count
+		-- only on the first kill ever, so a boss killed before the quest could never count and 12 graves were unreachable
+		if player and bossConfig.extra and player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) >= 1 and player:getStorageValue(bossConfig.extra.stor) < bossConfig.extra.value then
+			player:setStorageValue(bossConfig.extra.stor, bossConfig.extra.value)
+			local graves = math.max(player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Graves.Progress), 0)
+			player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Graves.Progress, graves + 1)
 		end
 	end
 
