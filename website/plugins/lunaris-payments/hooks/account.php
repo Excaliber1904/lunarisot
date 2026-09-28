@@ -1,0 +1,30 @@
+<?php
+// Account management: the Lunari balance and VIP status, with links to buy either.
+defined('MYAAC') or die('Direct access not allowed!');
+
+use LunarisPayments\Payments;
+use LunarisPayments\Ui;
+
+require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
+
+global $account_logged;
+if (isset($account_logged) && $account_logged->isLoaded()) {
+	Payments::ensureSchema();
+	$lunarisId = (int)$account_logged->getId();
+	$lunarisVip = Payments::vipUntil($lunarisId);
+	$lunarisVipText = $lunarisVip > time()
+		? '<b>Active</b> until ' . Ui::date($lunarisVip) . ' (server time)'
+		: 'Not active';
+	$lunarisRows = [
+		['<b>Lunari:</b>', number_format(Payments::balance($lunarisId)) . ' &nbsp; <a href="' . getLink('coins') . '">Buy Lunari</a>'],
+		['<b>VIP:</b>', $lunarisVipText . ' &nbsp; <a href="' . getLink('vip') . '">' . ($lunarisVip > time() ? 'Extend VIP' : 'Get VIP') . '</a>'],
+	];
+	if (Payments::isLocked($lunarisId)) {
+		$lunarisRows[] = ['<b>Locked:</b>', '<span style="color: #b00;">A payment was reversed, so the account is locked. Please contact support.</span>'];
+	}
+	echo Ui::box('Lunari and VIP', Ui::table($lunarisRows));
+	unset($lunarisRows);
+	unset($lunarisId, $lunarisVip, $lunarisVipText);
+}
+
+return true;

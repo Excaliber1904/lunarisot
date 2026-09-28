@@ -78,6 +78,7 @@ is unsafe. To apply script or `config.lua` changes, restart: `STOP-SERVER.bat` t
 | `tools\php\php.exe setup\test-game-login.php <email> <password> "<character>"` | logs a character in exactly like the 15.11 client, confirms it entered the world, logs out |
 | `powershell -ExecutionPolicy Bypass -File scripts\soak-test.ps1 -Minutes 10 -Bots 10` | load/stability: bots walk, talk and answer pings while GOD runs commands; samples memory, CPU, the website's online list and the log. Report in `logs\soak-*.txt` |
 | `powershell -ExecutionPolicy Bypass -File scripts\web-crawl-test.ps1` | crawls the website for HTTP errors, PHP errors and slow pages |
+| `powershell -ExecutionPolicy Bypass -File deploy\tests\p2_payments.ps1` | coin payments end to end in sandbox mode, with a local mock of Stripe/PayPal/NOWPayments (`deploy\tests\payments-mock`): payment, coins in the game store, duplicate/forged webhooks, refunds, chargebacks, VIP, admin page |
 | `tools\php\php.exe setup\bot.php <email> <password> "<character>" <seconds> "/cmd;/cmd"` | one bot, optionally running chat commands |
 
 The load tests use local-only bot accounts `@bot1`..`@bot10` (`setup\bot-accounts.local.sql`).

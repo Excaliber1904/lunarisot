@@ -16,6 +16,7 @@
 /website/config.local.php
 /server/config.lua
 /server/key.pem
+/payments.local.php
 .env
 
 # Build output

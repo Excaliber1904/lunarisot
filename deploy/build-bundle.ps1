@@ -28,6 +28,8 @@ Write-Lf "$PSScriptRoot\linux\tibiaot" "$Stage\setup\tibiaot"
 foreach ($f in Get-ChildItem "$R\setup\*.php" | Where-Object Name -ne 'php-router.php') {
 	Write-Lf $f.FullName "$Stage\setup\$($f.Name)"
 }
+# The payment keys template: install.sh makes /opt/tibiaot/payments.local.php from it once (the owner fills it in).
+Write-Lf "$PSScriptRoot\payments.example.php" "$Stage\setup\payments.example.php"
 
 Write-Host "Bundle: Canary v3.6.1 datapack + TibiaOT server overrides"
 Copy-Item "$R\_downloads\canary-src.zip" "$Stage\canary-src.zip"

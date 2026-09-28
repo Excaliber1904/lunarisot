@@ -117,6 +117,34 @@ Players create their account and character on the website, then log in to the cl
 
 Firewall (ufw) allows only SSH, 80, 443, 7171 and 7172. The database and login server only listen on localhost.
 
+## Payments (Lunari coins)
+
+The website sells Lunari with Stripe (cards), PayPal and NOWPayments (crypto). All three are **off** until you add
+keys. The keys live in `/opt/tibiaot/payments.local.php` (made by `install.sh`, never overwritten, only PHP can read
+it). Never paste them anywhere else.
+
+1. Open accounts with the providers yourself and get their **test/sandbox** keys first:
+   Stripe (Developers > API keys, test mode), PayPal (developer.paypal.com > Apps, Sandbox),
+   NOWPayments (account-sandbox.nowpayments.io: API key and IPN secret).
+2. Add the webhooks in the dashboards:
+   - Stripe: `https://YOUR_DOMAIN/payments/webhook/stripe`, events `checkout.session.completed`,
+     `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`,
+     `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`. Copy its signing secret (`whsec_...`).
+   - PayPal: `https://YOUR_DOMAIN/payments/webhook/paypal`, events `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`,
+     `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`, `CUSTOMER.DISPUTE.CREATED`,
+     `CUSTOMER.DISPUTE.RESOLVED`. Copy the webhook id.
+   - NOWPayments: nothing to add (every invoice carries its webhook URL).
+3. `sudo nano /opt/tibiaot/payments.local.php`: keep `'mode' => 'sandbox'`, paste the keys, set `'enabled' => true`
+   for each provider. No restart needed.
+4. Buy a pack on the website with each provider's test payment, check the coins in the game store and in
+   admin panel > **Payments** (it shows the mode, the webhook URLs and any webhook problems).
+5. Going live (after the rules/refund pages are up): put in the **live** keys and live webhook secrets, set
+   `'mode' => 'live'`, make one small real purchase and refund it from Admin > Payments.
+
+Refunds (from the provider dashboard or Admin > Payments) take the coins back. A chargeback takes back what is left;
+if the coins were already spent, the account is locked (a ban "Payment reversed ...") until the dispute is won or
+you press **Unlock** in Admin > Payments. Every coin change is in the payment's ledger, for answering disputes.
+
 ## Not set up yet (later steps)
 
 - **E-mail** (SMTP) for password recovery and verification: admin panel → Settings → Mail

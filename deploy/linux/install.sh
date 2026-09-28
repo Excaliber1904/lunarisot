@@ -281,10 +281,17 @@ EOF
 cp "$BUNDLE"/setup/*.php "$BASE/setup/"
 install -m 755 "$BUNDLE/setup/backup.sh" "$BASE/setup/backup.sh"
 install -m 755 "$BUNDLE/setup/tibiaot" /usr/local/bin/tibiaot
+# Payment keys for the website (plugins/lunaris-payments): made once from the template and never overwritten.
+# No payment method is on until the owner fills it in (DEPLOY.md, "Payments").
+if [[ ! -f "$BASE/payments.local.php" ]]; then
+	cp "$BUNDLE/setup/payments.example.php" "$BASE/payments.local.php"
+	echo "Created $BASE/payments.local.php (payments are off until you add keys)"
+fi
 
 chown -R tibiaot:tibiaot "$BASE"
 chmod 750 "$BASE" "$SERVER" "$BASE/login-server"
-chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env"
+# www-data (PHP) is in the tibiaot group and reads the payment keys; nobody else can
+chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env" "$BASE/payments.local.php"
 chown root:root "$BASE/backups" && chmod 700 "$BASE/backups"
 
 # ---------------------------------------------------------------------------

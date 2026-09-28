@@ -53,6 +53,7 @@ foreach ($b in $bad) { Write-Host ("  PROBLEM {0} {1} {2}" -f $b.Status, $b.Url,
 foreach ($s in $slow) { Write-Host ("  SLOW {0} ms {1}" -f $s.Ms, $s.Url) -ForegroundColor Yellow }
 
 Write-Host "MyAAC error logs:"
-$logs = Get-ChildItem "$R\website\system\logs" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'index.html' -and $_.Length -gt 0 }
+# payments.log is the payments plugin's record of orders and webhooks, not errors
+$logs = Get-ChildItem "$R\website\system\logs" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin 'index.html', 'payments.log' -and $_.Length -gt 0 }
 if (-not $logs) { Write-Host "  (none)" }
 foreach ($l in $logs) { Write-Host "  == $($l.Name)"; Get-Content $l.FullName -Tail 15 | ForEach-Object { Write-Host "    $_" } }

@@ -1,0 +1,828 @@
+<?php
+/**
+ * LunarisOT payments: coins bought on the website, VIP bought with coins.
+ *
+ * Flow: /coins creates a pending row in lunaris_payments and sends the buyer to the provider. The provider's
+ * webhook (/payments/webhook/<provider>, caught in hooks/webhook.php) is signature-checked by the provider class,
+ * then every event is processed exactly once: its (provider, event id) is inserted into lunaris_payment_events in
+ * the same database transaction that credits accounts.coins, and the payment row is locked (FOR UPDATE) and only
+ * credited while coins_credited is 0. So a repeated webhook, or the webhook plus the buyer's return, credit once.
+ *
+ * Every coin change is in lunaris_coin_ledger (the dispute record), in Canary's coins_transactions and in
+ * store_history (the player sees it in the in-game store history).
+ *
+ * Refunds take the refunded share of the coins back. Chargebacks (disputes) take back all remaining coins; if
+ * they were already spent, the account is locked with a Canary ban (reason LOCK_REASON) until an admin unlocks it.
+ * A dispute that is won gives the coins back and lifts the lock.
+ *
+ * Canary reads accounts.coins from the database on every store action (Account::getCoins), so crediting while the
+ * player is online is safe. Canary's own coin updates are read-then-write, so a website change in the same
+ * millisecond as an in-game purchase can be lost; the ledger shows it if it ever happens.
+ */
+
+namespace LunarisPayments;
+
+use LunarisPayments\Providers\NowPayments;
+use LunarisPayments\Providers\PayPal;
+use LunarisPayments\Providers\Provider;
+use LunarisPayments\Providers\SignatureException;
+use LunarisPayments\Providers\Stripe;
+
+defined('MYAAC') or die('Direct access not allowed!');
+
+class ProviderException extends \RuntimeException
+{
+}
+
+/** An error whose message can be shown to the player. */
+class UserError extends \RuntimeException
+{
+}
+
+final class Payments
+{
+	public const SCHEMA_VERSION = 1;
+	public const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
+	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
+	private const MAX_BODY = 262144;
+	private const MAX_PENDING_PER_HOUR = 5;
+	private const STORE_COIN = 0;     // GameStore.CoinType.Coin (store_history)
+	private const CANARY_COIN = 1;    // CoinType::Normal (coins_transactions)
+
+	private static ?array $config = null;
+	private static ?array $offers = null;
+	private static array $providers = [];
+
+	private const SCHEMA = [
+		"CREATE TABLE IF NOT EXISTS `lunaris_payments` (
+			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+			`order_ref` VARCHAR(24) NOT NULL,
+			`account_id` INT UNSIGNED NOT NULL,
+			`provider` VARCHAR(16) NOT NULL,
+			`package_id` VARCHAR(16) NOT NULL,
+			`coins` INT UNSIGNED NOT NULL,
+			`amount_cents` INT UNSIGNED NOT NULL,
+			`currency` CHAR(3) NOT NULL,
+			`status` VARCHAR(16) NOT NULL DEFAULT 'pending',
+			`sandbox` TINYINT(1) NOT NULL DEFAULT 1,
+			`provider_ref` VARCHAR(128) NULL,
+			`provider_payment_id` VARCHAR(128) NULL,
+			`coins_credited` INT UNSIGNED NOT NULL DEFAULT 0,
+			`refunded_cents` INT UNSIGNED NOT NULL DEFAULT 0,
+			`refund_coins` INT UNSIGNED NOT NULL DEFAULT 0,
+			`refund_short` INT UNSIGNED NOT NULL DEFAULT 0,
+			`dispute_coins` INT UNSIGNED NOT NULL DEFAULT 0,
+			`dispute_short` INT UNSIGNED NOT NULL DEFAULT 0,
+			`locked` TINYINT(1) NOT NULL DEFAULT 0,
+			`email` VARCHAR(255) NOT NULL DEFAULT '',
+			`ip` VARCHAR(45) NOT NULL DEFAULT '',
+			`receipt` VARCHAR(16) NOT NULL DEFAULT '',
+			`note` VARCHAR(255) NOT NULL DEFAULT '',
+			`created_at` INT UNSIGNED NOT NULL,
+			`paid_at` INT UNSIGNED NULL,
+			`updated_at` INT UNSIGNED NOT NULL,
+			PRIMARY KEY (`id`),
+			UNIQUE KEY `order_ref` (`order_ref`),
+			KEY `account` (`account_id`, `created_at`),
+			KEY `provider_ref` (`provider`, `provider_ref`),
+			KEY `provider_payment` (`provider`, `provider_payment_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		"CREATE TABLE IF NOT EXISTS `lunaris_payment_events` (
+			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+			`provider` VARCHAR(16) NOT NULL,
+			`event_id` VARCHAR(190) NOT NULL,
+			`event_type` VARCHAR(64) NOT NULL DEFAULT '',
+			`action` VARCHAR(16) NOT NULL DEFAULT '',
+			`payment_id` INT UNSIGNED NULL,
+			`result` VARCHAR(32) NOT NULL DEFAULT '',
+			`message` VARCHAR(255) NOT NULL DEFAULT '',
+			`ip` VARCHAR(45) NOT NULL DEFAULT '',
+			`received_at` INT UNSIGNED NOT NULL,
+			`payload` MEDIUMTEXT NULL,
+			PRIMARY KEY (`id`),
+			UNIQUE KEY `provider_event` (`provider`, `event_id`),
+			KEY `payment` (`payment_id`),
+			KEY `received` (`received_at`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		"CREATE TABLE IF NOT EXISTS `lunaris_coin_ledger` (
+			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+			`account_id` INT UNSIGNED NOT NULL,
+			`payment_id` INT UNSIGNED NULL,
+			`coins` INT NOT NULL,
+			`balance_after` INT UNSIGNED NULL,
+			`reason` VARCHAR(24) NOT NULL,
+			`note` VARCHAR(255) NOT NULL DEFAULT '',
+			`admin_account_id` INT UNSIGNED NULL,
+			`created_at` INT UNSIGNED NOT NULL,
+			PRIMARY KEY (`id`),
+			KEY `account` (`account_id`, `created_at`),
+			KEY `payment` (`payment_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		// normally added by the game server (data/libs/systems/vip.lua); the website sells VIP too
+		"ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0",
+	];
+
+	// ------------------------------------------------------------------------------------------------------------
+	// setup
+
+	public static function db(): \PDO
+	{
+		global $db;
+		return $db;
+	}
+
+	public static function ensureSchema(): void
+	{
+		static $done = false;
+		if ($done) {
+			return;
+		}
+		$version = 0;
+		$known = fetchDatabaseConfig('lunaris_payments_schema', $version);
+		if (!$known || (int)$version < self::SCHEMA_VERSION) {
+			foreach (self::SCHEMA as $sql) {
+				self::db()->exec($sql);
+			}
+			$known ? updateDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION) : registerDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION);
+		}
+		$done = true;
+	}
+
+	/** The owner's key file: next to the website folder, or where config.local.php points (VPS: /opt/tibiaot). */
+	public static function configPath(): string
+	{
+		global $config;
+		$path = $config['lunaris_payments_config'] ?? '';
+		return $path !== '' ? $path : dirname(BASE) . '/payments.local.php';
+	}
+
+	public static function config(): array
+	{
+		if (self::$config === null) {
+			$file = self::configPath();
+			$loaded = is_file($file) ? (static fn(string $f) => require $f)($file) : [];
+			$cfg = array_replace_recursive([
+				'mode' => 'sandbox',
+				'providers' => [],
+				'api_base' => [],
+				'lock_banned_by' => 'GOD',
+				'support_email' => '',
+			], is_array($loaded) ? $loaded : []);
+			$cfg['mode'] = $cfg['mode'] === 'live' ? 'live' : 'sandbox';
+			$cfg['configured'] = is_array($loaded) && $loaded !== [];
+			self::$config = $cfg;
+		}
+		return self::$config;
+	}
+
+	public static function isSandbox(): bool
+	{
+		return self::config()['mode'] !== 'live';
+	}
+
+	public static function offers(): array
+	{
+		return self::$offers ??= require __DIR__ . '/offers.php';
+	}
+
+	public static function currency(): string
+	{
+		return self::offers()['currency'];
+	}
+
+	public static function package(string $id): ?array
+	{
+		$package = self::offers()['coins'][$id] ?? null;
+		return $package === null ? null : $package + ['id' => $id, 'total' => $package['coins'] + $package['bonus']];
+	}
+
+	/** @return array<string, array> */
+	public static function packages(): array
+	{
+		$out = [];
+		foreach (array_keys(self::offers()['coins']) as $id) {
+			$out[$id] = self::package($id);
+		}
+		return $out;
+	}
+
+	public static function provider(string $name): ?Provider
+	{
+		$class = self::PROVIDERS[$name] ?? null;
+		if ($class === null) {
+			return null;
+		}
+		if (!isset(self::$providers[$name])) {
+			$cfg = self::config();
+			self::$providers[$name] = new $class($cfg['providers'][$name] ?? [], $cfg);
+		}
+		return self::$providers[$name];
+	}
+
+	/** Providers switched on in the key file and with their keys filled in. @return array<string, Provider> */
+	public static function enabledProviders(): array
+	{
+		$out = [];
+		foreach (array_keys(self::PROVIDERS) as $name) {
+			$provider = self::provider($name);
+			if (!empty(self::config()['providers'][$name]['enabled']) && $provider->isConfigured()) {
+				$out[$name] = $provider;
+			}
+		}
+		return $out;
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// buying coins
+
+	/** Creates the order and returns the provider URL to send the buyer to. */
+	public static function createOrder(int $accountId, string $email, string $packageId, string $providerName, string $ip): string
+	{
+		self::ensureSchema();
+		$package = self::package($packageId);
+		if ($package === null) {
+			throw new UserError('Please choose a coin package.');
+		}
+		$provider = self::enabledProviders()[$providerName] ?? null;
+		if ($provider === null) {
+			throw new UserError('That payment method is not available.');
+		}
+		if (self::isLocked($accountId)) {
+			throw new UserError('This account is locked because of a reversed payment. Please contact support.');
+		}
+		$db = self::db();
+		$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ? AND `status` = 'pending'");
+		$stmt->execute([$accountId, time() - 3600]);
+		if ((int)$stmt->fetchColumn() >= self::MAX_PENDING_PER_HOUR) {
+			throw new UserError('You have too many unfinished payments from the last hour. Please try again later.');
+		}
+
+		$ref = 'LN-' . strtoupper(bin2hex(random_bytes(8)));
+		$now = time();
+		$db->prepare('INSERT INTO `lunaris_payments` (`order_ref`, `account_id`, `provider`, `package_id`, `coins`, `amount_cents`, `currency`, `sandbox`, `email`, `ip`, `created_at`, `updated_at`)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+			->execute([$ref, $accountId, $providerName, $packageId, $package['total'], $package['cents'], self::currency(), self::isSandbox() ? 1 : 0, $email, $ip, $now, $now]);
+		$payment = self::paymentByRef($ref);
+
+		$return = getLink('coins/return') . '?order=' . $ref;
+		$urls = ['success' => $return, 'cancel' => $return . '&cancel=1', 'webhook' => BASE_URL . 'payments/webhook/' . $providerName];
+		try {
+			$checkout = $provider->createCheckout($payment, $package, $urls);
+		} catch (ProviderException $e) {
+			self::setStatus((int)$payment['id'], 'failed', $e->getMessage());
+			self::log("checkout failed {$ref} ({$providerName}): " . $e->getMessage());
+			throw new UserError('The payment provider did not answer. Please try again in a few minutes, or pick another payment method.');
+		}
+		$db->prepare('UPDATE `lunaris_payments` SET `provider_ref` = ?, `updated_at` = ? WHERE `id` = ?')->execute([$checkout['ref'], time(), $payment['id']]);
+		self::log("order {$ref}: account {$accountId}, {$package['total']} coins, {$providerName} {$checkout['ref']}");
+		return $checkout['url'];
+	}
+
+	/** The buyer is back from the provider: cancel, or let the provider finish (PayPal captures). */
+	public static function handleReturn(int $accountId, string $ref, array $query): ?array
+	{
+		self::ensureSchema();
+		$payment = self::paymentByRef($ref);
+		if ($payment === null || (int)$payment['account_id'] !== $accountId) {
+			return null;
+		}
+		if (!empty($query['cancel'])) {
+			if ($payment['status'] === 'pending') {
+				self::setStatus((int)$payment['id'], 'cancelled', 'cancelled by the buyer');
+			}
+		} elseif ($payment['status'] === 'pending') {
+			$provider = self::provider($payment['provider']);
+			try {
+				foreach ($provider->onReturn($payment, $query) as $event) {
+					self::processEvent($provider->name(), $event, self::clientIp(), '');
+				}
+			} catch (ProviderException $e) {
+				self::log("return {$ref}: " . $e->getMessage());
+			}
+		}
+		return self::paymentByRef($ref);
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// webhooks
+
+	/** Answers a provider's webhook request and exits. */
+	public static function serveWebhook(string $providerName): never
+	{
+		while (ob_get_level() > 0) {
+			ob_end_clean();
+		}
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+			[$status, $message] = [405, 'POST only'];
+		} else {
+			$body = (string)file_get_contents('php://input', false, null, 0, self::MAX_BODY + 1);
+			[$status, $message] = self::handleWebhook($providerName, self::requestHeaders(), $body, self::clientIp());
+		}
+		http_response_code($status);
+		header('Content-Type: application/json');
+		header('Cache-Control: no-store');
+		echo json_encode(['result' => $message]);
+		exit;
+	}
+
+	/** @return array{0: int, 1: string} HTTP status and a short result */
+	public static function handleWebhook(string $providerName, array $headers, string $body, string $ip): array
+	{
+		self::ensureSchema();
+		$provider = self::provider($providerName);
+		if ($provider === null) {
+			return [404, 'unknown provider'];
+		}
+		if (!$provider->isConfigured()) {
+			return [503, 'provider not configured'];
+		}
+		if (strlen($body) > self::MAX_BODY) {
+			return [413, 'body too large'];
+		}
+		try {
+			$events = $provider->parseWebhook($headers, $body);
+		} catch (SignatureException $e) {
+			self::recordRejected($providerName, $e->getMessage(), $ip, $body);
+			return [400, 'invalid signature'];
+		} catch (ProviderException $e) {
+			self::log("webhook {$providerName}: " . $e->getMessage());
+			return [500, 'provider error, retry later'];
+		}
+		$results = [];
+		foreach ($events as $event) {
+			$results[] = self::processEvent($providerName, $event, $ip, $body);
+		}
+		return [in_array('error', $results, true) ? 500 : 200, implode(',', $results)];
+	}
+
+	/** Processes one verified event exactly once. Returns the result (credited, duplicate, ...). */
+	public static function processEvent(string $providerName, array $event, string $ip, string $payload): string
+	{
+		$db = self::db();
+		$credited = null;
+		$db->beginTransaction();
+		try {
+			try {
+				$db->prepare('INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `event_type`, `action`, `ip`, `received_at`, `payload`) VALUES (?, ?, ?, ?, ?, ?, ?)')
+					->execute([$providerName, substr((string)$event['id'], 0, 190), substr((string)$event['type'], 0, 64), $event['action'], $ip, time(), $payload]);
+			} catch (\PDOException $e) {
+				if ((int)($e->errorInfo[1] ?? 0) === 1062) { // duplicate key: seen before
+					$db->rollBack();
+					return 'duplicate';
+				}
+				throw $e;
+			}
+			$eventRow = (int)$db->lastInsertId();
+			$payment = self::findPaymentForEvent($providerName, $event);
+			if ($payment === null) {
+				[$result, $message] = $event['action'] === 'ignore' ? ['ignored', $event['note']] : ['unknown_order', 'no payment matches ' . ($event['order'] ?? $event['payment_id'] ?? '?')];
+			} else {
+				[$result, $message] = self::apply($payment, $event);
+				if ($result === 'credited') {
+					$credited = (int)$payment['id'];
+				}
+			}
+			$db->prepare('UPDATE `lunaris_payment_events` SET `payment_id` = ?, `result` = ?, `message` = ? WHERE `id` = ?')
+				->execute([$payment['id'] ?? null, $result, substr($message, 0, 255), $eventRow]);
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			self::log("event {$providerName} {$event['id']} failed: " . $e->getMessage());
+			return 'error';
+		}
+		self::log("event {$providerName} {$event['id']} {$event['type']}: {$result} ({$message})");
+		if ($credited !== null) {
+			self::sendReceipt($credited);
+		}
+		return $result;
+	}
+
+	private static function findPaymentForEvent(string $providerName, array $event): ?array
+	{
+		$lookups = [
+			['order_ref', $event['order'] ?? null],
+			['provider_payment_id', $event['payment_id'] ?? null],
+			['provider_ref', $event['provider_ref'] ?? null],
+		];
+		foreach ($lookups as [$column, $value]) {
+			if ($value === null || $value === '') {
+				continue;
+			}
+			$stmt = self::db()->prepare("SELECT * FROM `lunaris_payments` WHERE `{$column}` = ? AND `provider` = ? LIMIT 1 FOR UPDATE");
+			$stmt->execute([(string)$value, $providerName]);
+			$row = $stmt->fetch(\PDO::FETCH_ASSOC);
+			if ($row) {
+				return $row;
+			}
+		}
+		return null;
+	}
+
+	/** Applies an event to a locked payment row. @return array{0: string, 1: string} */
+	private static function apply(array $p, array $event): array
+	{
+		$id = (int)$p['id'];
+		$account = (int)$p['account_id'];
+		$ref = $p['order_ref'];
+		$credited = (int)$p['coins_credited'];
+		$remaining = $credited - (int)$p['refund_coins'] - (int)$p['dispute_coins'];
+
+		switch ($event['action']) {
+			case 'paid':
+				self::rememberProviderIds($id, $event);
+				if ($credited > 0) {
+					return ['already_credited', "{$credited} coins were credited before"];
+				}
+				if (in_array($p['status'], ['refunded', 'chargeback'], true)) {
+					return ['ignored', 'payment is ' . $p['status']];
+				}
+				if ($event['amount_cents'] !== (int)$p['amount_cents'] || strtoupper((string)$event['currency']) !== $p['currency']) {
+					self::setStatus($id, 'review', sprintf('amount mismatch: paid %s %s, order %s %s', $event['amount_cents'] ?? '?', $event['currency'] ?? '?', $p['amount_cents'], $p['currency']));
+					return ['amount_mismatch', 'paid amount differs from the order: needs review'];
+				}
+				$coins = (int)$p['coins'];
+				self::addCoins($account, $coins, $id, 'purchase', "{$ref} {$p['provider']}", null,
+					sprintf('%s Lunari bought on the website (%s)', number_format($coins), $ref));
+				self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'paid', `coins_credited` = ?, `paid_at` = ?, `updated_at` = ? WHERE `id` = ?")
+					->execute([$coins, time(), time(), $id]);
+				return ['credited', "+{$coins} coins to account {$account}"];
+
+			case 'refund':
+				if ($credited === 0) {
+					if ($p['status'] === 'pending') {
+						self::setStatus($id, 'refunded', 'refunded before it was credited');
+					}
+					return ['ignored', 'nothing was credited'];
+				}
+				$refunded = (int)($event['refunded_cents'] ?? $p['amount_cents']);
+				if (!empty($event['refund_increment'])) {
+					$refunded += (int)$p['refunded_cents'];
+				}
+				$refunded = min((int)$p['amount_cents'], max($refunded, (int)$p['refunded_cents']));
+				$target = (int)ceil($credited * $refunded / max(1, (int)$p['amount_cents']));
+				$take = min($target - (int)$p['refund_coins'], $remaining);
+				$short = 0;
+				if ($take > 0) {
+					[, $short] = self::takeBack($account, $take, $id, 'refund', "{$ref} refunded " . Provider::money($refunded) . ' ' . $p['currency'], null,
+						sprintf('Refund of %s: %s Lunari removed', $ref, number_format($take)));
+				}
+				$status = $p['status'] === 'chargeback' ? 'chargeback' : ($refunded >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded');
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, $refunded, max(0, $take), $short, time(), $id]);
+				return ['refunded', sprintf('-%d coins%s', max(0, $take), $short > 0 ? ", {$short} already spent" : '')];
+
+			case 'dispute':
+				if ($credited === 0) {
+					return ['ignored', 'nothing was credited'];
+				}
+				if ((int)$p['dispute_coins'] > 0 || $p['status'] === 'chargeback') {
+					return ['already_disputed', 'coins were taken back before'];
+				}
+				$short = 0;
+				$locked = (int)$p['locked'];
+				if ($remaining > 0) {
+					[, $short] = self::takeBack($account, $remaining, $id, 'chargeback', "{$ref} disputed: " . $event['note'], null,
+						sprintf('Payment %s was reversed: %s Lunari removed', $ref, number_format($remaining)));
+					if ($short > 0 && self::lockAccount($account)) {
+						$locked = 1;
+					}
+				}
+				self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'chargeback', `dispute_coins` = ?, `dispute_short` = ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?")
+					->execute([max(0, $remaining), $short, $locked, time(), $id]);
+				return ['charged_back', sprintf('-%d coins%s', max(0, $remaining), $short > 0 ? ", {$short} already spent, account " . ($locked ? 'locked' : 'NOT locked (already banned, or no GOD character)') : '')];
+
+			case 'dispute_won':
+				$taken = (int)$p['dispute_coins'] - (int)$p['dispute_short'];
+				if ((int)$p['dispute_coins'] === 0 && $p['status'] !== 'chargeback') {
+					return ['ignored', 'no dispute to undo'];
+				}
+				if ($taken > 0) {
+					self::addCoins($account, $taken, $id, 'dispute_won', "{$ref} dispute won", null,
+						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($taken)));
+				}
+				if ((int)$p['locked'] === 1) {
+					self::unlockAccount($account);
+				}
+				$status = (int)$p['refund_coins'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, time(), $id]);
+				return ['dispute_won', "+{$taken} coins back" . ((int)$p['locked'] === 1 ? ', account unlocked' : '')];
+
+			case 'failed':
+			case 'expired':
+				if (in_array($p['status'], ['pending', 'cancelled'], true)) {
+					self::setStatus($id, $event['action'], $event['note']);
+					return [$event['action'], 'order closed'];
+				}
+				return ['ignored', 'payment is ' . $p['status']];
+
+			case 'partial':
+				if ($credited === 0 && in_array($p['status'], ['pending', 'cancelled'], true)) {
+					self::setStatus($id, 'review', 'partially paid: ' . $event['note']);
+					return ['review', 'partially paid, credit it by hand if it is enough'];
+				}
+				return ['ignored', 'payment is ' . $p['status']];
+		}
+		return ['ignored', $event['note'] !== '' ? $event['note'] : 'event not used'];
+	}
+
+	private static function rememberProviderIds(int $id, array $event): void
+	{
+		self::db()->prepare('UPDATE `lunaris_payments` SET `provider_payment_id` = COALESCE(`provider_payment_id`, ?), `provider_ref` = COALESCE(`provider_ref`, ?) WHERE `id` = ?')
+			->execute([$event['payment_id'] ?? null, $event['provider_ref'] ?? null, $id]);
+	}
+
+	private static function recordRejected(string $providerName, string $why, string $ip, string $body): void
+	{
+		self::db()->prepare("INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `event_type`, `action`, `result`, `message`, `ip`, `received_at`, `payload`) VALUES (?, ?, '', '', 'bad_signature', ?, ?, ?, ?)")
+			->execute([$providerName, 'rejected-' . bin2hex(random_bytes(8)), substr($why, 0, 255), $ip, time(), substr($body, 0, 4000)]);
+		self::log("rejected {$providerName} webhook from {$ip}: {$why}");
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// coins, VIP, locks
+
+	public static function balance(int $accountId, bool $forUpdate = false): int
+	{
+		$stmt = self::db()->prepare('SELECT `coins` FROM `accounts` WHERE `id` = ?' . ($forUpdate ? ' FOR UPDATE' : ''));
+		$stmt->execute([$accountId]);
+		return (int)$stmt->fetchColumn();
+	}
+
+	/** Adds coins (inside the caller's transaction) and records it everywhere. */
+	private static function addCoins(int $accountId, int $coins, ?int $paymentId, string $reason, string $note, ?int $adminId, string $historyText): void
+	{
+		self::db()->prepare('UPDATE `accounts` SET `coins` = `coins` + ? WHERE `id` = ?')->execute([$coins, $accountId]);
+		self::record($accountId, $coins, $paymentId, $reason, $note, $adminId, $historyText);
+	}
+
+	/** Takes back up to $coins (inside the caller's transaction). @return array{0: int, 1: int} taken, not recovered */
+	private static function takeBack(int $accountId, int $coins, ?int $paymentId, string $reason, string $note, ?int $adminId, string $historyText): array
+	{
+		$taken = min($coins, self::balance($accountId, true));
+		if ($taken > 0) {
+			self::db()->prepare('UPDATE `accounts` SET `coins` = `coins` - ? WHERE `id` = ?')->execute([$taken, $accountId]);
+		}
+		$short = $coins - $taken;
+		self::record($accountId, -$taken, $paymentId, $reason, $note . ($short > 0 ? " ({$short} coins were already spent)" : ''), $adminId, $historyText, $taken > 0);
+		return [$taken, $short];
+	}
+
+	private static function record(int $accountId, int $coins, ?int $paymentId, string $reason, string $note, ?int $adminId, string $historyText, bool $history = true): void
+	{
+		$db = self::db();
+		$db->prepare('INSERT INTO `lunaris_coin_ledger` (`account_id`, `payment_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+			->execute([$accountId, $paymentId, $coins, self::balance($accountId), $reason, substr($note, 0, 255), $adminId, time()]);
+		if (!$history || $coins === 0) {
+			return;
+		}
+		// the in-game store history (mode 0 = normal entry) and Canary's coin log (1 = added, 2 = removed)
+		$db->prepare('INSERT INTO `store_history` (`account_id`, `mode`, `description`, `coin_type`, `coin_amount`, `time`) VALUES (?, 0, ?, ?, ?, ?)')
+			->execute([$accountId, $historyText, self::STORE_COIN, $coins, time()]);
+		$db->prepare('INSERT INTO `coins_transactions` (`account_id`, `type`, `coin_type`, `amount`, `description`) VALUES (?, ?, ?, ?, ?)')
+			->execute([$accountId, $coins > 0 ? 1 : 2, self::CANARY_COIN, abs($coins), 'Website: ' . $historyText]);
+	}
+
+	/** VIP bought on the website with coins. @return array{vip_until: int, balance: int} */
+	public static function buyVip(int $accountId, int $days): array
+	{
+		self::ensureSchema();
+		$price = self::offers()['vip'][$days] ?? null;
+		if ($price === null) {
+			throw new UserError('Please choose how many days of VIP to buy.');
+		}
+		$db = self::db();
+		$db->beginTransaction();
+		try {
+			$stmt = $db->prepare('UPDATE `accounts` SET `coins` = `coins` - ? WHERE `id` = ? AND `coins` >= ?');
+			$stmt->execute([$price, $accountId, $price]);
+			if ($stmt->rowCount() !== 1) {
+				$db->rollBack();
+				throw new UserError(sprintf('You need %s Lunari for %d days of VIP. You have %s.', number_format($price), $days, number_format(self::balance($accountId))));
+			}
+			$db->prepare('UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?')->execute([$days * 86400, $accountId]);
+			self::record($accountId, -$price, null, 'vip', "{$days} days of VIP", null, sprintf('VIP (%d days), bought on the website', $days));
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $e;
+		}
+		self::log("vip: account {$accountId} bought {$days} days for {$price} coins");
+		return ['vip_until' => self::vipUntil($accountId), 'balance' => self::balance($accountId)];
+	}
+
+	public static function vipUntil(int $accountId): int
+	{
+		$stmt = self::db()->prepare('SELECT `vip_until` FROM `accounts` WHERE `id` = ?');
+		$stmt->execute([$accountId]);
+		return (int)$stmt->fetchColumn();
+	}
+
+	public static function isLocked(int $accountId): bool
+	{
+		$stmt = self::db()->prepare('SELECT 1 FROM `account_bans` WHERE `account_id` = ? AND `reason` = ?');
+		$stmt->execute([$accountId, self::LOCK_REASON]);
+		return (bool)$stmt->fetchColumn();
+	}
+
+	/** Bans the account (permanent until unlocked) in the name of the lock character; false if it could not. */
+	private static function lockAccount(int $accountId): bool
+	{
+		$db = self::db();
+		$stmt = $db->prepare('SELECT `id` FROM `players` WHERE `name` = ?');
+		$stmt->execute([self::config()['lock_banned_by']]);
+		$by = $stmt->fetchColumn();
+		if ($by === false) {
+			$by = $db->query('SELECT `id` FROM `players` WHERE `group_id` >= 5 ORDER BY `group_id` DESC, `id` LIMIT 1')->fetchColumn();
+		}
+		if ($by === false) {
+			self::log("lock account {$accountId}: no GOD/GM character to ban in the name of");
+			return false;
+		}
+		$stmt = $db->prepare('INSERT IGNORE INTO `account_bans` (`account_id`, `reason`, `banned_at`, `expires_at`, `banned_by`) VALUES (?, ?, ?, 0, ?)');
+		$stmt->execute([$accountId, self::LOCK_REASON, time(), (int)$by]);
+		return $stmt->rowCount() === 1;
+	}
+
+	private static function unlockAccount(int $accountId): void
+	{
+		self::db()->prepare('DELETE FROM `account_bans` WHERE `account_id` = ? AND `reason` = ?')->execute([$accountId, self::LOCK_REASON]);
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// admin
+
+	/** Adds (positive) or removes (negative) coins by hand, with a reason. Returns what happened. */
+	public static function adminAdjust(int $accountId, int $coins, string $reason, int $adminId): string
+	{
+		self::ensureSchema();
+		$reason = trim($reason);
+		if ($coins === 0 || $reason === '') {
+			throw new UserError('Enter a number of coins (not 0) and a reason.');
+		}
+		$db = self::db();
+		if (!$db->query('SELECT 1 FROM `accounts` WHERE `id` = ' . $accountId)->fetchColumn()) {
+			throw new UserError('No account with id ' . $accountId . '.');
+		}
+		$db->beginTransaction();
+		try {
+			if ($coins > 0) {
+				self::addCoins($accountId, $coins, null, 'manual_credit', $reason, $adminId, sprintf('%s Lunari added by support', number_format($coins)));
+				$result = "Added {$coins} coins.";
+			} else {
+				[$taken, $short] = self::takeBack($accountId, -$coins, null, 'manual_debit', $reason, $adminId, sprintf('%s Lunari removed by support', number_format(-$coins)));
+				$result = "Removed {$taken} coins" . ($short > 0 ? " ({$short} more were not there)." : '.');
+			}
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $e;
+		}
+		self::log("admin {$adminId}: account {$accountId} {$coins} coins ({$reason})");
+		return $result . ' Balance: ' . self::balance($accountId) . '.';
+	}
+
+	/** Refunds through the provider's API (or records a refund done by hand) and takes the coins back. */
+	public static function adminRefund(int $paymentId, int $adminId, bool $alreadyRefundedByHand): string
+	{
+		self::ensureSchema();
+		$payment = self::paymentById($paymentId);
+		if ($payment === null) {
+			throw new UserError('No such payment.');
+		}
+		if ((int)$payment['coins_credited'] === 0) {
+			throw new UserError('This payment was never credited; nothing to refund here.');
+		}
+		if ($alreadyRefundedByHand) {
+			$refunded = (int)$payment['amount_cents'];
+			$message = 'marked refunded by hand';
+		} else {
+			$result = self::provider($payment['provider'])->refund($payment);
+			if (!$result['ok']) {
+				throw new UserError($result['message']);
+			}
+			$refunded = max((int)$payment['refunded_cents'], (int)$result['refunded_cents']);
+			$message = $result['message'];
+		}
+		$event = ['id' => 'admin-refund-' . $payment['order_ref'] . '-' . $refunded, 'type' => 'admin refund by account ' . $adminId, 'action' => 'refund',
+			'order' => $payment['order_ref'], 'provider_ref' => null, 'payment_id' => null, 'amount_cents' => null, 'currency' => $payment['currency'],
+			'refunded_cents' => $refunded, 'note' => $message];
+		$outcome = self::processEvent($payment['provider'], $event, self::clientIp(), '');
+		return "{$message}. Coins: {$outcome}.";
+	}
+
+	public static function adminUnlock(int $accountId, int $adminId): void
+	{
+		self::unlockAccount($accountId);
+		self::db()->prepare('UPDATE `lunaris_payments` SET `locked` = 0, `updated_at` = ? WHERE `account_id` = ? AND `locked` = 1')->execute([time(), $accountId]);
+		self::db()->prepare("INSERT INTO `lunaris_coin_ledger` (`account_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, 0, ?, 'unlock', 'payment lock lifted', ?, ?)")
+			->execute([$accountId, self::balance($accountId), $adminId, time()]);
+		self::log("admin {$adminId}: unlocked account {$accountId}");
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// helpers
+
+	public static function paymentByRef(string $ref): ?array
+	{
+		$stmt = self::db()->prepare('SELECT * FROM `lunaris_payments` WHERE `order_ref` = ?');
+		$stmt->execute([$ref]);
+		return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+	}
+
+	public static function paymentById(int $id): ?array
+	{
+		$stmt = self::db()->prepare('SELECT * FROM `lunaris_payments` WHERE `id` = ?');
+		$stmt->execute([$id]);
+		return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+	}
+
+	/** @return array<int, array> newest first */
+	public static function paymentsOfAccount(int $accountId, int $limit = 20): array
+	{
+		self::ensureSchema();
+		$stmt = self::db()->prepare('SELECT * FROM `lunaris_payments` WHERE `account_id` = ? ORDER BY `id` DESC LIMIT ' . max(1, $limit));
+		$stmt->execute([$accountId]);
+		return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+	}
+
+	private static function setStatus(int $id, string $status, string $note): void
+	{
+		self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `note` = ?, `updated_at` = ? WHERE `id` = ?')
+			->execute([$status, substr($note, 0, 255), time(), $id]);
+	}
+
+	/** Player-facing status text. */
+	public static function statusText(string $status): string
+	{
+		return [
+			'pending' => 'Waiting for payment',
+			'paid' => 'Paid, coins delivered',
+			'cancelled' => 'Cancelled',
+			'failed' => 'Failed',
+			'expired' => 'Expired',
+			'review' => 'Being checked by support',
+			'refunded' => 'Refunded',
+			'part_refunded' => 'Partly refunded',
+			'chargeback' => 'Reversed by the bank',
+		][$status] ?? $status;
+	}
+
+	public static function sendReceipt(int $paymentId): void
+	{
+		$p = self::paymentById($paymentId);
+		if ($p === null) {
+			return;
+		}
+		$server = self::serverName();
+		$html = sprintf(
+			'<p>Thank you for supporting %1$s.</p><p><b>Receipt %2$s</b><br/>%3$s Lunari (store coins) for %4$s %5$s<br/>Paid with %6$s on %7$s (server time)<br/>Payment reference: %8$s</p>'
+			. '<p>The coins are on your account now: open the store in the game. Keep this e-mail for your records.</p>%9$s',
+			htmlspecialchars($server), $p['order_ref'], number_format((int)$p['coins']), Provider::money((int)$p['amount_cents']), $p['currency'],
+			htmlspecialchars(self::provider($p['provider'])?->label() ?? $p['provider']), date('Y-m-d H:i', (int)$p['paid_at']),
+			htmlspecialchars((string)$p['provider_payment_id']), $p['sandbox'] ? '<p><i>Test mode: no real money was charged.</i></p>' : '');
+		$state = 'logged';
+		if (setting('core.mail_enabled') && filter_var($p['email'], FILTER_VALIDATE_EMAIL)) {
+			$state = _mail($p['email'], "{$server} receipt {$p['order_ref']}", $html) ? 'mailed' : 'mail_failed';
+		}
+		self::db()->prepare('UPDATE `lunaris_payments` SET `receipt` = ? WHERE `id` = ?')->execute([$state, $paymentId]);
+		self::log("receipt {$p['order_ref']}: {$state}");
+	}
+
+	public static function serverName(): string
+	{
+		global $config;
+		return $config['lua']['serverName'] ?? 'LunarisOT';
+	}
+
+	public static function clientIp(): string
+	{
+		return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+	}
+
+	/** @return array<string, string> request headers with lower-case names */
+	public static function requestHeaders(): array
+	{
+		$headers = [];
+		foreach ($_SERVER as $key => $value) {
+			if (str_starts_with($key, 'HTTP_')) {
+				$headers[strtolower(str_replace('_', '-', substr($key, 5)))] = (string)$value;
+			}
+		}
+		if (isset($_SERVER['CONTENT_TYPE'])) {
+			$headers['content-type'] = (string)$_SERVER['CONTENT_TYPE'];
+		}
+		return $headers;
+	}
+
+	public static function log(string $line): void
+	{
+		log_append('payments.log', $line);
+	}
+}

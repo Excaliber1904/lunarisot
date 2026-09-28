@@ -1,0 +1,41 @@
+{
+	"name": "LunarisOT Payments",
+	"description": "Buy Lunari (store coins) with Stripe, PayPal or NOWPayments, VIP on the website, and the admin Payments page. Keys live in payments.local.php (deploy/payments.example.php).",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"hooks": {
+		"lunaris-payments-webhook": {
+			"type": "STARTUP",
+			"file": "plugins/lunaris-payments/hooks/webhook.php",
+			"priority": 1
+		},
+		"lunaris-payments-admin-menu": {
+			"type": "ADMIN_MENU",
+			"file": "plugins/lunaris-payments/hooks/admin-menu.php"
+		},
+		"lunaris-payments-character-vip": {
+			"type": "CHARACTERS_AFTER_INFORMATIONS",
+			"file": "plugins/lunaris-payments/hooks/character-vip.php"
+		},
+		"lunaris-payments-account": {
+			"type": "ACCOUNT_MANAGE_BEFORE_GENERAL_INFORMATION",
+			"file": "plugins/lunaris-payments/hooks/account.php"
+		}
+	},
+	"autoload": {
+		"pages": true,
+		"pages-sub-folders": true,
+		"admin-pages": true,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-payments.json",
+		"plugins/lunaris-payments"
+	]
+}
