@@ -685,17 +685,20 @@ function Player:sendHirelingSelectionModal(title, message, callback, data)
 	local hireling
 	for i = 1, #hirelings do
 		hireling = hirelings[i]
-		local choice = modal:addChoice(string.format("#%d - %s", i, hireling:getName()))
-		choice.hireling = hireling
+		-- TibiaOT: addChoice returns true, not the choice, so this errored before the window was sent (the store's
+		-- hireling name/sex change did nothing after the purchase message). Tag the choice it just added instead.
+		modal:addChoice(string.format("#%d - %s", i, hireling:getName()))
+		modal.choices[#modal.choices].hireling = hireling
 	end
 
 	local playerId = self:getId()
-	local internalConfirm = function(button, choice)
+	-- TibiaOT: button callbacks receive (player, button, choice) (ModalWindowHelper), not (button, choice).
+	local internalConfirm = function(_, button, choice)
 		local hrlng = choice and choice.hireling or nil
 		callback(playerId, data, hrlng)
 	end
 
-	local internalCancel = function(btn, choice)
+	local internalCancel = function(_, button, choice)
 		callback(playerId, data, nil)
 	end
 
