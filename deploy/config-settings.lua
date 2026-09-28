@@ -14,7 +14,7 @@ ownerEmail = ""
 location = "USA"
 
 -- World
-worldType = "pvp"
+worldType = "no-pvp"
 
 -- Rates (experience/skill/magic stages are in data/stages.lua)
 rateUseStages = false

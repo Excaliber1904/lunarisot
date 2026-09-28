@@ -6,6 +6,7 @@
 // A command is said in chat, or is "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos" (a map square).
 // Exit code 0 = stayed connected the whole time and logged out cleanly.
 // TIBIAOT_BOT_STILL=1: stand still and stay quiet (for scripted tests that place the character).
+// TIBIAOT_BOT_SECURE=0: turn secure mode off after login (for PvP tests; the client default is on).
 // TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
 // a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
 
@@ -58,6 +59,9 @@ try {
 	// to load), so settle first, then send each command and wait for the server to answer.
 	usleep(2000000);
 	array_map($watchCreatures, $client->drain());
+	if (getenv('TIBIAOT_BOT_SECURE') === '0') {
+		$client->setFightModes(2, false, false);
+	}
 	foreach ($commands as $cmd) {
 		// "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos": client actions on a map square (for tests)
 		if (preg_match('/^@(use|rotate) (\d+),(\d+),(\d+),(\d+),(\d+)$/', $cmd, $a)) {

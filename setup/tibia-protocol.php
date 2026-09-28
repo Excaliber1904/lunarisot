@@ -222,6 +222,9 @@ final class TibiaGameClient
 	/** Uses the item (id, stack position) on a map square, as a double click does. */
 	public function useItem(int $x, int $y, int $z, int $itemId, int $stackpos, int $index = 0): void { $this->send("\x82" . self::pos($x, $y, $z) . self::u16($itemId) . chr($stackpos) . chr($index)); }
 	/** Rotates the item (id, stack position) on a map square. */
+	// fight modes (0xA0): 1 offensive / 2 balanced / 3 defensive, chase, secure mode (true = can't attack unmarked
+	// players; the server stores the byte as Player::secureMode, whatever its parse comment says)
+	public function setFightModes(int $fightMode, bool $chase, bool $secure): void { $this->send("\xA0" . chr($fightMode) . chr($chase ? 1 : 0) . chr($secure ? 1 : 0)); }
 	public function rotateItem(int $x, int $y, int $z, int $itemId, int $stackpos): void { $this->send("\x85" . self::pos($x, $y, $z) . self::u16($itemId) . chr($stackpos)); }
 	public function logout(): void { $this->send("\x14"); }
 
