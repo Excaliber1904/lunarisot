@@ -5,15 +5,19 @@ by updating it** (status, commit, test, next step).
 
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
-**Current phase: 1 (game design and config).** Next step: Phase 1 branding (serverName "LunarisOT" + login
-server SERVER_NAME, MOTD, website title, build-bundle client name).
+**Current phase: 1 (game design and config).** Next step: free blessings to level 50, then QoL, server save, starting
+experience, player commands, SERVER-INFO.md, baseline, owner playtest.
+
+Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
+search the datapack with PowerShell `Select-String`. PATCHES.md has the 6 uncommitted store rows (D9): stage it without
+them (build the blob from the working file minus those rows, LF endings, `git update-index --cacheinfo`).
 
 ## Decisions
 
 | # | Topic | Decision | Date |
 |---|---|---|---|
 | D1 | Name and tagline | **LunarisOT** (the owner's own name). Moon theme: future worlds **Lunara, Nocturne, Selene, Eclipse**; store coin **Lunari**; branded client **LTC**. Tagline still to write (Phase 5). Domains with no DNS records on 2026-09-28 (likely free, not bought): lunarisot.com / .net / .gg, lunaris-ot.com, lunarisonline.com; lunaris.com/.net/.gg are taken. No OT server named Lunaris found. Note: "LTC" is also Litecoin's ticker; if we accept crypto, call the client "Lunaris Client" on payment pages. | 2026-09-28 |
-| D2 | World 1 PvP type | **Optional-PvP** (world 1, "Lunara"). World 2 later takes Open PvP. | 2026-09-28 |
+| D2 | World 1 PvP type | **Optional-PvP** (world 1, "Lunara"). World 2 later takes Open PvP. Correction confirmed by the owner in the Phase 1 session: the Phase 0 question said Optional-PvP allows guild wars; it does not (real Tibia and Canary: no player attacks at all outside arenas, no skulls). Owner kept Optional-PvP; guild competition comes from bosses, highscores and events, wars from world 2. | 2026-09-28 |
 | D3 | Rates | **RubinOT's table up to level 400, then each stage ~20% slower** (401-500 x8, 501-600 x5.6, ... exact table in Phase 1 / SERVER-INFO). Skill/magic stages: RubinOT's shape. rateLoot stays 1. | 2026-09-28 |
 | D4 | Region and language | **English-first, hosted US-East/Miami.** Portuguese/Spanish website pages later (Phase 5, optional). Server save ~06:00 US Eastern. | 2026-09-28 |
 | D5 | Premium model | **Everyone premium (`freePremium = true`), VIP is the paid layer.** Closes NPC-021 (no free/premium split). | 2026-09-28 |
@@ -28,6 +32,9 @@ server SERVER_NAME, MOTD, website title, build-bundle client name).
 |---|---|---|
 | Shared account, coins and VIP across worlds | Canary's schema has no world id; login server sends `WorldId: 0` | Separate Canary + DB per world; Go login server lists both; website moves coins/VIP (Phase 6, `MULTIWORLD.md`) |
 | MAP-015 Oskayaat underground | Needs an .otbm edit | Crack says "too narrow" until the tile exists (done) |
+| Guild wars on world 1 | Optional-PvP: the engine refuses player attacks before any Lua event (combat.cpp) | Arena PvP zones on the map; wars on world 2 (Open PvP) |
+| House level requirement (RubinOT: 300) | The engine never checks `houseBuyLevel` for Cyclopedia bids | None without engine changes; real Tibia has none either |
+| House bid rules | `Game::playerCyclopediaHouseBid` sends the refusal (one bid per account, no Rookgaard, guild-hall rank) but does not return, so the bid still goes through | GM check: `SELECT bidder, COUNT(*) FROM houses WHERE bidder > 0 GROUP BY bidder HAVING COUNT(*) > 1` (add to the GM handbook / admin report, Phase 6) |
 
 ## Phase 0: Decisions and baseline
 
@@ -57,14 +64,15 @@ Findings while reading (to act on in Phase 1):
 
 | Task | Status | Commit | Test | Notes |
 |---|---|---|---|---|
-| Branding: serverName (+ login server SERVER_NAME), MOTD, login messages, website title, build-bundle client name/URL | todo | | | |
-| World type (worldType, toggleServerIsRetroPVP) | todo | | | |
-| stages.lua exp/skill/magic + rateUseStages = true; spawn-rate key check | todo | | | rateLoot stays 1 |
-| Premium (freePremium); close NPC-021 if all premium | todo | | | |
-| Loyalty values (cap after ~1-2 years) | todo | | | Read player.cpp / player_badge.cpp / iologindata_load_player.cpp read-only |
-| Stamina regen keys, happy hour / no-loot thresholds | todo | | | |
-| Houses: buy level, weekly rent, inactivity 7 (VIP 10), auction length | todo | | | |
-| Skulls (PvP worlds only) | todo | | | |
+| Settings pipeline: `deploy/config-settings.lua` applied locally (`apply-config.ps1`) and by install.sh | done | eaaf542 | `install-settings-check.ps1`, `apply-config.ps1 -Check` | Local config.lua changes never reached the VPS before |
+| Branding: serverName (+ login server SERVER_NAME), MOTD, login messages, website title, build-bundle client name/URL | done | 69b3e26 | `branding-check.ps1` 10/10 | `ownerEmail` empty until the owner has an address on the domain |
+| World type (worldType, toggleServerIsRetroPVP) | done | 6a5bcfb | `p1_world_type` 7/7 (2 bots, `TIBIAOT_BOT_SECURE=0`) | no-pvp; retro off |
+| stages.lua exp/skill/magic + rateUseStages = true; spawn-rate key check | done | 92c1207 | `p1_stages` 18/18 | rateSpawn exists (integer respawn speed), kept 1; exp display now follows the stage |
+| Premium (freePremium); close NPC-021 if all premium | done | bc76efe | `p1_premium.ps1` 5/5 | NPC-021 closed in AUDIT-REPORT |
+| Loyalty values (cap after ~1-2 years) | done | 06cdf8c | `p1_loyalty` 17/17 | 7/day: +5% at day 52, +50% (~+4 levels) at day 515; VIP days give none. If beta accounts are kept, reset `accounts.creation` at launch |
+| Stamina regen keys, happy hour / no-loot thresholds | done | 0230de5 | `p1_stamina.ps1` 17/17 | Offline regen is Canary's (real Tibia, verified); PZ regen 1.5x real; trainers only on the unused custom map |
+| Houses: buy level, weekly rent, inactivity 7 (VIP 10), auction length | done | ce8ed5b | `p1_houses.ps1` 22/22 | Engine rent was never really paid: replaced by `tibiaot_house_upkeep.lua`. VIP 10 days is built in, active once VIP is on |
+| Skulls (PvP worlds only) | skipped | | | World 1 is Optional-PvP (no skulls). Values for world 2 in MULTIWORLD.md later |
 | Free blessings to level 50 | todo | | | Test at 49/50/51 |
 | Party bonus: record in SERVER-INFO (no change) | todo | | | Already 1.2/1.3/1.6/2.0 |
 | QoL: autoloot, autobank, bestiary loot, dummies, prey/task hunting, boosted boss, daily reward | todo | | | |
