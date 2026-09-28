@@ -7,7 +7,8 @@ function movements_enter_mahrdis_room.onStepIn(creature, item, position, fromPos
 	end
 
 	local destination = Position(33190, 32947, 15)
-	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure) ~= 1 then
+	-- entering sets 2, so "~= 1" let a player in only once (no retry after dying in there)
+	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure) < 1 then
 		player:teleportTo(fromPosition, true)
 		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
 	else
