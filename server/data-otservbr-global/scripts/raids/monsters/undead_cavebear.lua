@@ -1,7 +1,8 @@
-local zone = Zone("farmine.draptor")
+-- its own names: it used the Draptor raid's (farmine.draptor), which replaced that raid and merged the two areas
+local zone = Zone("undead-cavebear")
 zone:addArea(Position(31909, 32554, 7), Position(31983, 32579, 7))
 
-local raid = Raid("farmine.draptor", {
+local raid = Raid("undead-cavebear", {
 	zone = zone,
 	allowedDays = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" },
 	minActivePlayers = 2,
