@@ -37,7 +37,7 @@ local config = {
 			end
 		end
 	end,
-	exit = Position(32218, 31375, 11),
+	exit = Position(32218, 31375, 14), -- floor 14, where its exit vortex goes (floor 11 is solid rock)
 }
 
 local lever = BossLever(config)
