@@ -1,3 +1,8 @@
+-- TibiaOT: Twist of Fate only protects the blessings in PvP deaths, so on an Optional-PvP world (no-pvp) it is shown
+-- greyed out with the reason instead of taking coins for nothing (owner decision, Phase 2 store audit).
+local noPvp = configManager.getString(configKeys.WORLD_TYPE) == "no-pvp"
+local noPvpReason = noPvp and "There is no PvP on this world, so Twist of Fate would do nothing." or nil
+
 return {
 	icons = { "Category_Blessings.png" },
 	name = "Blessings",
@@ -99,6 +104,8 @@ return {
 			icons = { "Twist_of_Fate.png" },
 			name = "Twist of Fate",
 			price = 8,
+			disabled = noPvp,
+			disabledReason = noPvpReason,
 			blessid = 1,
 			count = 1,
 			id = GameStore.SubActions.BLESSING_TWIST,
@@ -109,6 +116,8 @@ return {
 			icons = { "Twist_of_Fate.png" },
 			name = "Twist of Fate",
 			price = 40,
+			disabled = noPvp,
+			disabledReason = noPvpReason,
 			blessid = 1,
 			count = 5,
 			description = "<i>Protects your character's regular blessings or an Amulet of Loss if you are unfortunate enough to die in a PvP fight.</i>\n\n{character}\n{limit|5}\n{info} added directly to the Record of Blessings\n{info} does not work for characters with a red or black skull",
