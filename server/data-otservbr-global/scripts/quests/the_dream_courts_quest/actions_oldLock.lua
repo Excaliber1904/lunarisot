@@ -11,7 +11,8 @@ function actions_oldLock.onUse(player, item, fromPosition, target, toPosition, i
 	local tPos = target:getPosition()
 
 	if tPos == doorPosition then
-		if player:getStorageValue(keysCount) == 6 then
+		-- all six keys (at least: an early key counted from -1 used to leave the count at 5), once
+		if player:getStorageValue(keysCount) >= 6 and player:getStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Questline) < 2 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You insert the old lock into the door. It fits perfectly.")
 			player:addAchievement("Keeper of the 7 Keys")
 			player:setStorageValue(keysCount, 7)

@@ -46,7 +46,7 @@ function actions_sequenceSkulls.onUse(player, item, fromPosition, target, toPosi
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, skull.msg)
 					item:remove(1)
 					if player:getStorageValue(sequenceSkulls) == 3 then
-						player:setStorageValue(Count, player:getStorageValue(Count) + 1)
+						player:setStorageValue(Count, math.max(player:getStorageValue(Count), 0) + 1) -- the counter starts at -1
 					end
 				end
 			end

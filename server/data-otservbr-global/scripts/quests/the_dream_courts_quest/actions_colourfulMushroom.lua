@@ -4,7 +4,7 @@ function actions_colourfulMushroom.onUse(player, item, fromPosition, target, toP
 	if player:getStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.MushRoom) == 1 then
 		player:removeItem(30009, 1)
 		player:setStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.MushRoom, 2)
-		player:setStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Count, player:getStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Count) + 1)
+		player:setStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Count, math.max(player:getStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Count), 0) + 1) -- the counter starts at -1
 		return true
 	end
 end

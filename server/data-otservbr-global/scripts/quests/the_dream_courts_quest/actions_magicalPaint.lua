@@ -23,7 +23,7 @@ function actions_magicalPaint.onUse(player, item, fromPosition, target, toPositi
 			item:remove(1)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Carefully you paint over the picture. As you are doing so the flat paiting deepens. It looks now like a room you can enter.")
 			player:setStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Painting, 1)
-			player:setStorageValue(Count, player:getStorageValue(Count) + 1)
+			player:setStorageValue(Count, math.max(player:getStorageValue(Count), 0) + 1) -- the counter starts at -1
 		end
 	elseif item.actionid == 23109 and (item.itemid == 29997 or item.itemid == 29996) then
 		if player:getStorageValue(Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Painting) == 2 then

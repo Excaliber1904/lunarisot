@@ -10,7 +10,7 @@ function actions_doorInvisible.onUse(player, item, fromPosition, target, toPosit
 	if player:getStorageValue(Storage) < 1 then
 		if player:getItemCount(lanternId) >= 1 then
 			player:setStorageValue(Storage, 1)
-			player:setStorageValue(Count, player:getStorageValue(Count) + 1)
+			player:setStorageValue(Count, math.max(player:getStorageValue(Count), 0) + 1) -- the counter starts at -1
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The door opens.")
 		end
 	else
