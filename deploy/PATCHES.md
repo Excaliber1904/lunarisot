@@ -191,10 +191,12 @@ Canary's stock `config.lua.dist`. Check with `deploy\apply-config.ps1 -Check` (l
 
 | Setting | Value | Why |
 |---|---|---|
+| `serverName`, `serverMotd`, `ownerName`, `ownerEmail`, `location` | `"LunarisOT"`, a welcome pointing at `!serverinfo`/`!commands`, `"LunarisOT Team"`, `""`, `"USA"` | Branding (owner decision D1; no "Tibia" in the name). The website title, meta description, login messages ("Your last visit in LunarisOT") and the login server's world name follow `serverName`. `ownerEmail` stays empty until the owner has a contact address on the new domain (the status protocol publishes it to server lists). Test `deploy\tests\branding-check.ps1`. |
 
 | File | Why |
 |---|---|
 | `deploy/config-settings.lua`, `deploy/apply-config.ps1` (new), `deploy/linux/install.sh`, `deploy/build-bundle.ps1`, `deploy/tests/install-settings-check.ps1` / `.sh` (new) | The settings mechanism above. `install.sh`'s default `--name` is now `serverName` from the settings file. The file started with the values in use on 2026-09-28 (no change in behaviour); the rows above list what changed since. |
+| `setup/myaac-bootstrap.php`, `deploy/build-bundle.ps1`, `deploy/DEPLOY.md`, `README.md` | Branding: the client zip is `LunarisOT-client.zip` (folder `LunarisOT-client`), the Downloads page links it (existing installs are rewritten), and the first news post is "Welcome to LunarisOT" (also renamed on existing installs). Internal names (`/opt/tibiaot`, the `tibiaot` command, systemd units, `tibiaot_*` scripts) stay: players never see them. |
 
 ## MyAAC (website) - patched files
 

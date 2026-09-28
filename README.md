@@ -36,7 +36,7 @@ Leave the **Rook/Sorcerer/Druid/Paladin/Knight/Monk Sample** characters on the a
 - New characters from the website start in Thais, Carlin or Venore (player's choice); all five vocations incl. Monk
 - Who is online is live (updated on every login/logout); Monsters and Spells pages show this server's real data
 - Item icons come from the 15.11 client (`tools\itemicons\itemicons.exe client\assets website\images\items` to regenerate)
-- Downloads page serves the ready-to-play client from `website\files\TibiaOT-client.zip`
+- Downloads page serves the ready-to-play client from `website\files\LunarisOT-client.zip`
 - Client logins always go through the login server, never the website (Canary's recommendation)
 - Local only: it runs on PHP's built-in server. When hosting publicly it moves to nginx + PHP-FPM.
 
@@ -44,7 +44,7 @@ Leave the **Rook/Sorcerer/Druid/Paladin/Knight/Monk Sample** characters on the a
 
 Step-by-step VPS guide: **`deploy/DEPLOY.md`**. In short: rent an Ubuntu 24.04 VPS, point a domain at it, run
 `deploy\build-bundle.ps1 -Domain your.domain`, upload `deploy\out\tibiaot-bundle.tar.gz`, run `install.sh` on the VPS,
-and share `deploy\out\TibiaOT-client.zip` with players.
+and share `deploy\out\LunarisOT-client.zip` with players.
 
 ## Useful god / GM commands (type in Local Chat as GOD)
 

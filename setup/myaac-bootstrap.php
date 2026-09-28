@@ -285,7 +285,7 @@ function finish_myaac_install(PDO $pdo): void
 			'type' => 1,
 			'date' => time(),
 			'category' => 2,
-			'title' => 'Welcome to TibiaOT',
+			'title' => 'Welcome to LunarisOT',
 			'body' => 'The server is up. Create an account, make a character and log in with your e-mail in the client.',
 			'player_id' => 0,
 			'comments' => '',
@@ -386,7 +386,7 @@ $downloadsBody = <<<'HTML'
 <div style="text-align: center;">
 <h2>Game client</h2>
 <p>{{ config.lua.serverName }} uses the Tibia <strong>{{ config.client / 100 }}</strong> client, already set up to connect here.</p>
-<p><a href="/files/TibiaOT-client.zip"><strong>Download the {{ config.lua.serverName }} client (Windows)</strong></a></p>
+<p><a href="/files/LunarisOT-client.zip"><strong>Download the {{ config.lua.serverName }} client (Windows)</strong></a></p>
 <ol style="display: inline-block; text-align: left;">
 <li><a href="/account/create">Create an account</a> and a character on this website.</li>
 <li>Extract the zip anywhere and run <strong>bin\client.exe</strong>.</li>
@@ -419,7 +419,10 @@ $commandsBody = <<<'HTML'
 HTML;
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'downloads' AND body LIKE '%drive.google.com%'")->execute([$downloadsBody]);
 // The client zip lives in /files/: a /downloads/ folder would shadow MyAAC's /downloads page.
-$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-client.zip', '/files/TibiaOT-client.zip') WHERE name = 'downloads'");
+$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
+// LunarisOT branding on installs made before the rename: the first news post and the client zip.
+$pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
+$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND body LIKE '%!example%'")->execute([$commandsBody]);
 
 require_once __DIR__ . '/import-spells.php';

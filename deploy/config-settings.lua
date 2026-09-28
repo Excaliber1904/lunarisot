@@ -7,11 +7,11 @@
 -- why it was chosen is in deploy/SERVER-INFO.md; the change history is in deploy/PATCHES.md.
 
 -- Branding
-serverName = "TibiaOT"
-serverMotd = "Welcome to the OTServBR-Global!"
-ownerName = "OpenTibiaBR"
-ownerEmail = "opentibiabr@outlook.com"
-location = "South America"
+serverName = "LunarisOT"
+serverMotd = "Welcome to LunarisOT! Say !serverinfo for the rates and rules, and !commands for every player command."
+ownerName = "LunarisOT Team"
+ownerEmail = ""
+location = "USA"
 
 -- World
 worldType = "pvp"

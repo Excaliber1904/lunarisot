@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yo
 
 Creates in `deploy\out\`:
 - `tibiaot-bundle.tar.gz` (~33 MB): installer, datapack, website, login server
-- `TibiaOT-client.zip` (~360 MB): the 15.11 client, pointed at `https://play.yourdomain.com/login.php`
+- `LunarisOT-client.zip` (~360 MB): the 15.11 client, pointed at `https://play.yourdomain.com/login.php`
 
 ## 4. Upload and install
 
@@ -73,10 +73,10 @@ same command again. Re-running is safe.
 ## 5. Give players the client
 
 ```powershell
-scp deploy\out\TibiaOT-client.zip root@YOUR_VPS_IP:/var/www/tibiaot/files/
+scp deploy\out\LunarisOT-client.zip root@YOUR_VPS_IP:/var/www/tibiaot/files/
 ```
 
-The website's **Downloads** page already links it (`https://play.yourdomain.com/files/TibiaOT-client.zip`)
+The website's **Downloads** page already links it (`https://play.yourdomain.com/files/LunarisOT-client.zip`)
 with instructions: extract it and run `bin\client.exe`.
 
 Players create their account and character on the website, then log in to the client with their **email**.

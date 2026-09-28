@@ -58,8 +58,8 @@ Write-Host ("  {0:N1} MB  sha256 {1}" -f ((Get-Item "$Out\tibiaot-bundle.tar.gz"
 
 if ($Domain) {
 	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
-	Write-Host "Client: building TibiaOT-client for https://$Domain"
-	$cs = "$Out\build-$Stamp\TibiaOT-client"
+	Write-Host "Client: building LunarisOT-client for https://$Domain"
+	$cs = "$Out\build-$Stamp\LunarisOT-client"
 	robocopy "$R\client" $cs /E /NFL /NDL /NJH /NJS /NP /XF Qt6WebEngineCore.rar .gitattributes .gitignore /XD "$R\client\log" | Out-Null
 	if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 	New-Item -ItemType Directory -Force "$cs\log" | Out-Null
@@ -75,8 +75,8 @@ if ($Domain) {
 	[IO.File]::WriteAllText("$cs\conf\config.ini", $ini, (New-Object Text.UTF8Encoding $false))
 	if ($ini -match '127\.0\.0\.1') { throw "config.ini still references 127.0.0.1" }
 
-	$zip = "$Out\TibiaOT-client.zip"
-	tar -a -cf $zip -C (Split-Path $cs) TibiaOT-client
+	$zip = "$Out\LunarisOT-client.zip"
+	tar -a -cf $zip -C (Split-Path $cs) LunarisOT-client
 	if ($LASTEXITCODE -ne 0) { throw "zip failed" }
 	Write-Host ("  {0:N0} MB  {1}" -f ((Get-Item $zip).Length / 1MB), $zip)
 	Select-String "$cs\conf\config.ini" -Pattern '^(loginWebService|clientWebService|createAccountUrl)=' | ForEach-Object { "  " + $_.Line }
