@@ -3,6 +3,7 @@
 // answers pings and optionally runs chat commands - then logs out. Reports any disconnect or error.
 //
 // Usage: php setup/bot.php <email> <password> "<character>" <seconds> [command;command;...] [host] [port]
+// A command is said in chat, or is "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos" (a map square).
 // Exit code 0 = stayed connected the whole time and logged out cleanly.
 // TIBIAOT_BOT_STILL=1: stand still and stay quiet (for scripted tests that place the character).
 // TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
@@ -58,6 +59,14 @@ try {
 	usleep(2000000);
 	array_map($watchCreatures, $client->drain());
 	foreach ($commands as $cmd) {
+		// "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos": client actions on a map square (for tests)
+		if (preg_match('/^@(use|rotate) (\d+),(\d+),(\d+),(\d+),(\d+)$/', $cmd, $a)) {
+			[, $what, $x, $y, $z, $id, $stack] = $a;
+			$what === 'use' ? $client->useItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack) : $client->rotateItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack);
+			usleep(1000000);
+			array_map($watchCreatures, $client->drain());
+			continue;
+		}
 		$client->say($cmd);
 		$stats['says']++;
 		usleep(1000000);

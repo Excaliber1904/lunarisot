@@ -218,6 +218,11 @@ final class TibiaGameClient
 	public function walk(int $dir): void { $this->send(chr(0x65 + ($dir & 3))); } // 0=N 1=E 2=S 3=W
 	public function turn(int $dir): void { $this->send(chr(0x6F + ($dir & 3))); }
 	public function say(string $text): void { $this->send("\x96\x01" . self::str16($text)); } // TALKTYPE_SAY
+	private static function pos(int $x, int $y, int $z): string { return self::u16($x) . self::u16($y) . chr($z); }
+	/** Uses the item (id, stack position) on a map square, as a double click does. */
+	public function useItem(int $x, int $y, int $z, int $itemId, int $stackpos, int $index = 0): void { $this->send("\x82" . self::pos($x, $y, $z) . self::u16($itemId) . chr($stackpos) . chr($index)); }
+	/** Rotates the item (id, stack position) on a map square. */
+	public function rotateItem(int $x, int $y, int $z, int $itemId, int $stackpos): void { $this->send("\x85" . self::pos($x, $y, $z) . self::u16($itemId) . chr($stackpos)); }
 	public function logout(): void { $this->send("\x14"); }
 
 	public function close(): void

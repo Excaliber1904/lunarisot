@@ -40,7 +40,8 @@ if ($Restart -or -not (Get-Process canary -ErrorAction SilentlyContinue)) {
 $log = (Get-CanaryLog).FullName
 $from = (Get-Content $log).Count
 $godPassword = [regex]::Match((Get-Content "$R\setup\accounts.local.sql" -Raw), 'email: @admin\s+password: (\S+)').Groups[1].Value
-$commands = ($Names | ForEach-Object { "/test $_" }) -join ';'
+# a name is a test (/test <name>); "@use ..." / "@rotate ..." are sent as client actions (see setup/bot.php)
+$commands = ($Names | ForEach-Object { if ($_ -like '@*') { $_ } else { "/test $_" } }) -join ';'
 $env:TIBIAOT_BOT_STILL = '1'
 # -Bots N: "Bot Tester 1".."Bot Tester N" stay logged in during the test (tests can move them with teleportTo)
 $botProcs = @()
