@@ -346,6 +346,24 @@ function Player.getFinalBaseRateExperience(self)
 	return baseRate
 end
 
+-- Sends the client its base experience rate (skills window) for the player's current stage, plus the VIP bonus.
+-- Returns the VIP bonus percent that was included (0 if none). Rounded: 5.6 * 100 is 559.99... in floating point.
+function Player.updateBaseXpGain(self)
+	if not configManager.getBoolean(configKeys.XP_DISPLAY_MODE) then
+		return 0
+	end
+	local rate = self:getFinalBaseRateExperience() * 100
+	local vipBonusExp = 0
+	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) and self:isVip() then
+		vipBonusExp = math.min(configManager.getNumber(configKeys.VIP_BONUS_EXP), 100)
+		if vipBonusExp > 0 then
+			rate = rate * (1 + vipBonusExp / 100)
+		end
+	end
+	self:setBaseXpGain(math.floor(rate + 0.5))
+	return math.max(vipBonusExp, 0)
+end
+
 function Player.getFinalBonusStamina(self)
 	local staminaBonus = 1
 	if configManager.getBoolean(configKeys.STAMINA_SYSTEM) then

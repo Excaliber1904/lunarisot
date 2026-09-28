@@ -83,19 +83,10 @@ function playerLoginGlobal.onLogin(player)
 		end
 	end
 
-	-- Send Client Exp Display
-	if configManager.getBoolean(configKeys.XP_DISPLAY_MODE) then
-		local baseRate = player:getFinalBaseRateExperience() * 100
-		if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-			local vipBonusExp = configManager.getNumber(configKeys.VIP_BONUS_EXP)
-			if vipBonusExp > 0 and player:isVip() then
-				vipBonusExp = (vipBonusExp > 100 and 100) or vipBonusExp
-				baseRate = baseRate * (1 + (vipBonusExp / 100))
-				player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, "Normal base xp is: " .. baseRate .. "%, because you are VIP, bonus of " .. vipBonusExp .. "%")
-			end
-		end
-
-		player:setBaseXpGain(baseRate)
+	-- Send Client Exp Display (TibiaOT: shared with the level-up update, rounded; stages may be decimals)
+	local vipBonusExp = player:updateBaseXpGain()
+	if vipBonusExp > 0 then
+		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Your base experience rate includes the VIP bonus of %d%%.", vipBonusExp))
 	end
 
 	player:setStaminaXpBoost(player:getFinalBonusStamina() * 100)

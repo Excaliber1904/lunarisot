@@ -40,6 +40,7 @@ function updatePlayerOnAdvancedLevel.onAdvance(player, skill, oldLevel, newLevel
 	player:addHealth(player:getMaxHealth())
 	player:addMana(player:getMaxMana())
 	player:getFinalLowLevelBonus()
+	player:updateBaseXpGain() -- TibiaOT: the client's exp rate display follows the stage (it was only set at login)
 	scheduleAdvancedPlayerSave(player)
 	return true
 end

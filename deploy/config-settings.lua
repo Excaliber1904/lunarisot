@@ -17,7 +17,7 @@ location = "USA"
 worldType = "no-pvp"
 
 -- Rates (experience/skill/magic stages are in data/stages.lua)
-rateUseStages = false
+rateUseStages = true
 rateExp = 1
 rateSkill = 1
 rateMagic = 1
