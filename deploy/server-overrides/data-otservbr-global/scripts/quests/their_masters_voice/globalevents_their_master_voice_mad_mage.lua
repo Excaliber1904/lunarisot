@@ -8,8 +8,14 @@ local spawns = {
 	[7] = { position = Position(33335, 31873, 9), monster = "Mad Mage" },
 }
 
+-- the Mad Mage this event spawned: no new one while it is alive (they used to pile up, one every 4 hours)
+local spawnedId
+
 local mad = GlobalEvent("MadMage")
 function mad.onThink(interval, lastExecution)
+	if spawnedId and Monster(spawnedId) then
+		return true
+	end
 	local spawn = spawns[math.random(#spawns)]
 	local monster = Game.createMonster(spawn.monster, spawn.position, true, true)
 	if not monster then
@@ -18,6 +24,7 @@ function mad.onThink(interval, lastExecution)
 	end
 
 	monster:setReward(true)
+	spawnedId = monster:getId()
 	return true
 end
 

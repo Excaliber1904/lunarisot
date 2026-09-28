@@ -8,8 +8,14 @@ local spawns = {
 	[7] = { position = Position(32785, 32290, 15), monster = "The Handmaiden" },
 }
 
+-- the boss this event spawned: no new one while it is alive (they used to pile up, one every 13 hours)
+local spawnedId
+
 local pitsOfInfernoBosses = GlobalEvent("PitsOfInfernoBosses")
 function pitsOfInfernoBosses.onThink(interval, lastExecution)
+	if spawnedId and Monster(spawnedId) then
+		return true
+	end
 	local spawn = spawns[math.random(#spawns)]
 	local monster = Game.createMonster(spawn.monster, spawn.position, true, true)
 
@@ -17,6 +23,7 @@ function pitsOfInfernoBosses.onThink(interval, lastExecution)
 		logger.error("[PitsOfInfernoBosses] - Failed to spawn {}", spawn.monster)
 		return true
 	end
+	spawnedId = monster:getId()
 	return true
 end
 
