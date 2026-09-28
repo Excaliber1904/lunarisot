@@ -38,7 +38,8 @@ end
 
 local actions_library_parchment = Action()
 
-function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+-- local: it was a global onUse (it did not become the action's callback, so the parchment still has no action; the Lokathmor mechanic it belongs to is not implemented)
+local function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if toPosition == deskPosition then
 		if isStuck(false) then
 			player:say("THE DARK KNOWLEDGE PILLS THE BOOK WITH RAW POWER. READY TO BE UNLEASHED!", TALKTYPE_MONSTER_SAY)
