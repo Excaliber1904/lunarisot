@@ -195,6 +195,19 @@ keywordHandler:addKeyword({ "phoenix" }, StdModule.say, {
 	text = "The spark of the phoenix is given by the dwarven priests of earth and fire in Kazordoon.",
 })
 keywordHandler:addAliasKeyword({ "spark" })
+-- Spells (the sage teaches Challenge and Wild Growth, and Conjure Wand of Darkness replaced his Enchant Staff; no NPC
+-- taught them, so they could never be cast with learned spells on)
+local spells = {
+	{ keyword = "challenge", name = "challenge", vocation = { 8 }, price = 2000, level = 20 },
+	{ keyword = "wild growth", name = "wild growth rune", vocation = { 2, 6 }, price = 2000, level = 27 },
+	{ keyword = "conjure wand of darkness", name = "conjure wand of darkness", vocation = { 1, 5 }, price = 5000, level = 41 },
+}
+for _, spell in ipairs(spells) do
+	local node = keywordHandler:addKeyword({ spell.keyword }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Would you like to learn {" .. spell.name .. "} magic spell for " .. spell.price .. " gold?" })
+	node:addChildKeyword({ "yes" }, StdModule.learnSpell, { npcHandler = npcHandler, premium = true, spellName = spell.name, vocation = spell.vocation, price = spell.price, level = spell.level })
+	node:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "Maybe next time.", reset = true })
+end
+keywordHandler:addKeyword({ "spells" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "I can teach elite knights {challenge}, druids {wild growth} and sorcerers to {conjure wand of darkness}." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "I teach some spells, provide one of the five blessings, and sell some amulets. \
