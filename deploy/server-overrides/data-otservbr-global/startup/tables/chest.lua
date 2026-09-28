@@ -1178,8 +1178,8 @@ ChestUnique = {
 		reward = { { 3358, 1 } }, -- Chain Armor
 		questName = "bearChest3",
 	},
-	-- Captain Iglues Treasure Quest
-	[6117] = {
+	-- Captain Iglues Treasure Quest (was a second [6117], which the Combat Knife entry below replaced)
+	[5028] = {
 		useKV = true,
 		itemId = 2472,
 		itemPos = { x = 32039, y = 32121, z = 13 },
@@ -1221,7 +1221,7 @@ ChestUnique = {
 		reward = { { 3483, 1 } }, -- fishing rod
 		questName = "minohell1",
 	},
-	[6121] = {
+	[5029] = { -- minohell2 (was a second [6121], which minohell3 below replaced)
 		useKV = true,
 		itemId = 2473,
 		itemPos = { x = 32127, y = 32065, z = 12 },
