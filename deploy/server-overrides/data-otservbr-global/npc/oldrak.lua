@@ -116,7 +116,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_2.TheDemonOak.Done, 2)
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
-		player:setStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress, 1)
+		-- 1 = has been in the infested area (the entrance sets it, taking the holy icon); setting it here let anyone skip
+		-- the icon (the 6666-demon task)
 		if player:getStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress) == 1 then
 			npcHandler:say("A demon oak?!? <mumbles some blessings> May the gods be on our side. You'll need a {hallowed axe} to harm that tree. Bring me a simple {axe} and I'll prepare it for you.", npc, creature)
 			player:setStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress, 2)

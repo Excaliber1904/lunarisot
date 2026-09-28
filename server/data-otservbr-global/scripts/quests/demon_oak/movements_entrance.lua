@@ -36,7 +36,9 @@ function entrance.onStepIn(creature, item, position, fromPosition)
 		player:removeItem(9388, 1)
 		player:teleportTo(DEMON_OAK_ENTER_POSITION)
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-		player:setStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress, 1)
+		if player:getStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress) < 1 then -- first entry only (2 = Oldrak's axe step)
+			player:setStorageValue(Storage.Quest.U8_2.TheDemonOak.Progress, 1)
+		end
 		player:say("I AWAITED YOU! COME HERE AND GET YOUR REWARD!", TALKTYPE_MONSTER_YELL, false, player, DEMON_OAK_POSITION)
 	else
 		player:teleportTo(DEMON_OAK_KICK_POSITION)
