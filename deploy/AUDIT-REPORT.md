@@ -37,6 +37,76 @@ finish for that area; confirm the root cause before fixing. Refuted findings are
 | 4 - Wrong behaviour / values | 66 | 3 | 0 |
 | 5 - Text polish | 13 | 0 | 0 |
 
+## Fix progress
+
+Fix session started 2026-09-28 (Opus 5.5). Every fix is its own git commit, is copied to `deploy/server-overrides/` and
+`server/`, has a row in `deploy/PATCHES.md` and a scripted in-server test in `deploy/tests/` (run with
+`powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Restart [-Bots N] <test> ...`; the god-only `/test`
+command behind it exists only when Canary is started with `TIBIAOT_TEST_DIR`, so it is inert on the live server).
+
+**Status: fix list #1-#37 done (all severity 1 and 2).** Next: #38 (MAP-004), then down the list.
+
+| # | ID | Result | Commit | Test |
+|---|---|---|---|---|
+| 1 | NPC-001 | fixed | e91aa83 | npc001_angus |
+| 2 | Q1-001 | fixed | 992ef3f | q1001_ferumbras_elements |
+| 3 | Q2-001 | fixed | eb5d192 | q2001_glooth_horror |
+| 4 | Q2-003 | fixed | 6fb0c84 | q2003_cracklers (3 bots) |
+| 5 | Q2-019 | fixed; follow-up for the other three wings in 50f6296 | b746f78 | q2019_lava_room, hor_wings |
+| 6 | Q2-020 | fixed | d419362 | q2020_ebb_and_flow |
+| 7 | Q2-029 | fixed | 33cecb3 | q2029_soulpit_busy |
+| 8 | Q3-013 | fixed (also: the crystal ball now respawns) | fb9b22d | q3013_mirror |
+| 9 | Q3-014 | fixed | 2d7ec7f | q3014_cat_basket |
+| 10 | Q3-015 | fixed parts 1-5 (part 6 was refuted) | 3d764c6 | q3015_edge_errors |
+| 11, 21 | MAP-001, Q2-002 | fixed (same two ids) | 75207da | map001_maxxen |
+| 12 | MAP-002 | fixed | c0e75c4 | map002_laguna_turtle |
+| 13, 24 | MAP-016, Q2-006 | Kilmaresh part fixed (Midnight Rituals and Alyxo's missions completable); see notes for the rest | 157c233 | q2006_kilmaresh |
+| 14, 52 | MON-001, Q2-021 | fixed (same bug) | a539312 | mon001_feroxa_once |
+| 15 | MON-002 | fixed | 6558948 | mon002_feroxa_last_form |
+| 16 | NPC-002 | fixed | e76e518 | npc002_blue_valley (1 bot) |
+| 17 | Q1-002 | fixed | fd3cb6c | q1002_dark_trails_rooms (4 bots) |
+| 18 | Q1-003 | fixed | ac016b9 | q1003_barrel_lever |
+| 19 | Q1-004 | fixed | fe254fc | q1004_birch_soil |
+| 20 | Q1-005 | fixed | 2edf869 | q1005_lizard_god |
+| 22 | Q2-004 | fixed | e1cfd03 | q2004_devourer_lever (3 bots) |
+| 23 | Q2-005 | fixed | 6a94b7c | q2005_hod_exits |
+| 25 | Q2-007 | fixed (also: Alyxo's last mission needs all three jobs) | c16fb99 | q2007_fafnar_counter |
+| 26 | Q2-008 | fixed (verifier's 40/41 guard) | 22f4b70 | q2008_quara_leaders |
+| 27 | Q2-009 | fixed | b97f293 | q2009_koshei_amulet |
+| 28 | Q2-010 | fixed | 43202d5 | q2010_seven_keys |
+| 29 | Q2-012 | fixed | e709ff0 | q2012_thalas_levers |
+| 30 | Q2-013 | fixed | 86b4daf | q2013_mahrdis_room |
+| 31 | Q2-014 | fixed | b915325 | q2014_grave_danger_bosses |
+| 32 | Q3-001 | fixed | 0df3ad5 | q3001_fishnapping_door |
+| 33 | Q3-002 | fixed | 30fa23f | q3002_sam_contract |
+| 34 | Q3-004 | fixed (sites counter self-repairs for affected characters) | 222a736 | q3004_first_dragon |
+| 35 | Q3-005 | fixed | c866257 | q3005_banshee_first_seal |
+| 36 | Q3-006 | fixed | f09d4bd | q3006_new_frontier_arena (1 bot) |
+| 37 | Q3-007 | fixed (also Angus/Mortimer pickaxe rollback) | c95a393 | q3007_explorer_findings |
+
+Notes from the fixing so far:
+
+- **Found while fixing (not in the audit):** Hero of Rathleton's strange machines are teleport-type items, and Canary's
+  `transformItem` builds a new item (without action/unique id) whenever the item type changes, so every machine of all
+  four wings worked once per server day; also each wing's entrance started a fight per entrant and reset the wave
+  counter after the first wave had run (no waves after the first fight of the day). Fixed in 50f6296. The same
+  `transform` pitfall may exist elsewhere (any aid/uid item transformed between items of different types).
+- **Kilmaresh, still open:** Saideh's part (The Revenge of the Ogres: the wooden cage key has no script, the puzzle
+  teleports are broken or missing, Saideh never completes the mission) is not implemented in OTServBR; it needs new
+  quest content, not a fix. Missions like Aspiring Oracle / Wanted / A Shark in Need were not checked.
+- **MAP-016, other entries (checked, not changed):** Grave Danger custodian door / fire wall / Duke exit
+  (aids 36568/36569/14561), Their Master's Voice entrance (47710), Liquid Death boss way (4901), Lost Brother mirror
+  (12441), Beregar gap (50111), Calassa comb door (50161; its door item 5745 is not on the map at all), Elemental Spheres
+  exit (9029) and Dangerous Depths achievements (57303): the objects that would carry these ids are missing or plain,
+  so these are missing restrictions or cosmetics, not blockers (e.g. the custodian door at 33366,32825,8 simply opens).
+  The deepling boss teleports (uids 28574-28576) belong to Q1-020 (#130); the Yalahar monk chest (uid 30091) is #112.
+- **Uncommitted work from an earlier session** is in the working tree (store fixes in `data/libs/gamestore/*.lua`,
+  `data/libs/systems/hireling.lua`, three catalog files, and their six PATCHES.md rows). This session did not touch or
+  commit them.
+- Log noise seen while testing: `Position:createItem/removeItem` (data/libs/functions/position.lua) send magic effect 0
+  when called without an effect, which v3.6.1 logs as a warning (e.g. every Queen of the Banshees first-seal lever pull).
+- The god character cannot test spell teaching (a god always "knows" every spell); tests use bot characters for that.
+
 ## Fix list (severity order)
 
 | # | ID | Sev | Status | Area | Title | Fixable on v3.6.1 |
