@@ -35230,7 +35230,7 @@
 	<item id="17358" article="a" name="drawer">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="containersize" value="8"/>
-		<attribute key="rotateto" value="17356"/>
+		<attribute key="rotateto" value="17357"/>
 	</item>
 	<item id="17359" article="a" name="venorean chair">
 		<attribute key="primarytype" value="furniture"/>
@@ -51147,7 +51147,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="partnerdirection" value="south"/>
 		<attribute key="femaletransformto" value="26092"/>
 		<attribute key="maletransformto" value="26088"/>
-		<attribute key="rotateTo" value="23398"/>
+		<attribute key="rotateTo" value="26098"/>
 		<attribute key="wrapableTo" value="23398"/>
 	</item>
 	<item id="26097" article="a" name="verdant bed">
@@ -51157,7 +51157,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="partnerdirection" value="north"/>
 		<attribute key="femaletransformto" value="26093"/>
 		<attribute key="maletransformto" value="26089"/>
-		<attribute key="rotateTo" value="23399"/>
+		<attribute key="rotateTo" value="26099"/>
 		<attribute key="wrapableTo" value="23398"/>
 	</item>
 	<item id="26098" article="a" name="verdant bed">
@@ -51167,7 +51167,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="partnerdirection" value="east"/>
 		<attribute key="femaletransformto" value="26094"/>
 		<attribute key="maletransformto" value="26090"/>
-		<attribute key="rotateTo" value="23396"/>
+		<attribute key="rotateTo" value="26096"/>
 		<attribute key="wrapableTo" value="23398"/>
 	</item>
 	<item id="26099" article="a" name="verdant bed">
@@ -51177,7 +51177,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="partnerdirection" value="west"/>
 		<attribute key="femaletransformto" value="26095"/>
 		<attribute key="maletransformto" value="26091"/>
-		<attribute key="rotateTo" value="23397"/>
+		<attribute key="rotateTo" value="26097"/>
 		<attribute key="wrapableTo" value="23398"/>
 	</item>
 	<item id="26100" article="a" name="bath tub">
@@ -62607,7 +62607,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 	<item id="33033" name="heart cabinet">
 		<attribute key="primarytype" value="containers"/>
 		<attribute key="containersize" value="8"/>
-		<attribute key="rotateto" value="33034"/>
+		<attribute key="rotateto" value="33032"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="33034" name="heart table">
@@ -62633,7 +62633,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="33039" name="heart chair">
-		<attribute key="rotateto" value="33040"/>
+		<attribute key="rotateto" value="33036"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="33040" name="bat">
@@ -65172,7 +65172,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 	<item id="34276" name="cupboard">
 		<attribute key="primarytype" value="containers"/>
 		<attribute key="containersize" value="8"/>
-		<attribute key="rotateto" value="34277"/>
+		<attribute key="rotateto" value="34278"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="34278" name="cupboard">
@@ -65579,7 +65579,7 @@ former students at the Noodles Academy. Awarded by TibiaLabs.com"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="35181" name="pair of bellows">
-		<attribute key="rotateto" value="3182"/>
+		<attribute key="rotateto" value="35182"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="35182" name="pair of bellows">
@@ -70746,7 +70746,7 @@ Granted by TibiaGoals.com"/>
 	<item id="37782" article="a" name="Zaoan cabinet">
 		<attribute key="primarytype" value="decoration"/>
 		<attribute key="containersize" value="8"/>
-		<attribute key="rotateto" value="37883"/>
+		<attribute key="rotateto" value="37783"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
 	<item id="37783" article="a" name="Zaoan cabinet">
