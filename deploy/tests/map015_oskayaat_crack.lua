@@ -1,0 +1,21 @@
+-- MAP-015: the Oskayaat crack (whose area below is missing) answers with a message instead of failing; the Cobra
+-- Bastion rope spot in the same file still works.
+return function(t)
+	local actions = t.capture("data-otservbr-global/scripts/actions/object/rope_down.lua")
+	local start = t.player:getPosition()
+	local crack = Position(33014, 32983, 7)
+	t.player:teleportTo(Position(33014, 32982, 7))
+	t.after(1600, function(t)
+		local result = actions[2].onUse(t.player, Tile(crack):getTopVisibleThing(), crack, nil, crack, false)
+		t.check(result == true, "the crack use is handled")
+		t.check(t.player:getPosition() == Position(33014, 32982, 7), "the player stays where they are")
+		t.player:teleportTo(Position(33395, 32652, 1))
+		t.after(1600, function(t)
+			local spot = Position(33395, 32651, 1)
+			local r = actions[1].onUse(t.player, Tile(spot):getTopVisibleThing(), spot, nil, spot, false)
+			t.check(r == true and t.player:getPosition() == Position(33394, 32650, 2), "Cobra Bastion rope spot still works (at " .. t.player:getPosition():toString() .. ")")
+			t.player:teleportTo(start)
+			t.done()
+		end)
+	end)
+end
