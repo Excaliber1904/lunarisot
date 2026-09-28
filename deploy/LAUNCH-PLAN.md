@@ -6,13 +6,14 @@ by updating it** (status, commit, test, next step).
 Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 owner` (waiting for an owner decision).
 
 **Current phase: 2 (monetisation: VIP, store, payments).** Phase 1 signed off by the owner on 2026-09-28. First step:
-D9 done (committed). Now: store audit + buy-every-offer test, then VIP per D10 (bought on the website, everyone
-premium). Keep fixing what the playtest finds along the way (owner: always improve the player
+D9 done (committed), store audit done (D11). Now: VIP per D10 (bought on the website, everyone premium); the four
+Premium Time offers become the VIP offers. Keep fixing what the playtest finds along the way (owner: always improve the player
 experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
-search the datapack with PowerShell `Select-String`. PATCHES.md has the 6 uncommitted store rows (D9): stage it without
-them (build the blob from the working file minus those rows, LF endings, `git update-index --cacheinfo`).
+search the datapack with PowerShell `Select-String`. Running `run.ps1 -Restart` (or a wrapper with `-Restart`) from
+the Claude shell never returns: Canary inherits the output pipe. Start the wrapper with `Start-Process` (own output
+files) and read `logs\canary-*.log` instead.
 
 ## Decisions
 
@@ -28,6 +29,7 @@ them (build the blob from the working file minus those rows, LF endings, `git up
 | D8 | Launch date and budget | **Saturday 12 December 2026**, lean budget: ~€100-150/month DDoS-protected hosting + ~€600 one-off launch ads (5-day otservlist countdown ≈ €450, first-month highlight + featured ≈ €115). Prices re-checked in Phases 6/7. Timeline: T-6 weeks = 31 Oct, T-4 = 14 Nov, T-2 = 28 Nov. | 2026-09-28 |
 | D9 | Uncommitted store/hireling diff (asked before Phase 2) | **Commit all six fixes** (hireling window, failed-delivery charge, XP boost shared price, Ultimate Health Keg, Exercise Wraps id, tournament ticket). Checked in-game by the Phase 2 buy-every-offer test. | 2026-09-28 |
 | D10 | Premium and VIP (owner, Phase 1 playtest) | **Every character is premium** (the client showed free accounts: login server fixed, f68d91a). **VIP is bought on the website**, like RubinOT: website coin/VIP purchase (Phase 2 coins pipeline), VIP as account days (`isVip`), benefits per Phase 2. Inspiration RubinOT + Aurera, own identity. | 2026-09-28 |
+| D11 | Store audit policy (`deploy/STORE-AUDIT.md`) | **Keep** cosmetics, house items, hirelings, blessings, exercise weapons, casks/kegs, **potions and runes**, and the power conveniences **XP Boost, Charm Expansion, Permanent Prey Slot, Permanent Hunting Task Slot** (all real Tibia). **Tournament exclusives out of the store**, kept as rewards for events, bosses and founder packs. **Twist of Fate greyed out on Optional-PvP.** Prices stay at real Tibia coin prices. | 2026-09-28 |
 
 ## Blocked (needs engine / client / map)
 
@@ -108,7 +110,7 @@ Findings of the Phase 1 session (for later phases):
 | Task | Status | Commit | Test | Notes |
 |---|---|---|---|---|
 | 🛑 Settle the uncommitted store/hireling diff (D9) | done | 5cb5793..30b9e39 | code review (in-game by the buy-every-offer test) | Six commits, one per fix, each with its PATCHES.md row. PATCHES.md working copy normalised to LF (it was CRLF, so the whole file showed as changed) |
-| Store audit (keep / price / remove per offer) + buy-every-offer test | todo | | | |
+| Store audit (keep / price / remove per offer) + buy-every-offer test | done | f046a01..b684b9b | `p2_store.ps1` 38/38 (728 offers bought or refused through the real purchase code); `store-catalog-check.ps1` 0 problems | `deploy/STORE-AUDIT.md` + `store-audit-offers.csv` (759 offers, D11). Fixed: server never enforced "not buyable" (6th XP boost at 30, 2nd charm expansion, 11th hireling), house boxes lost with a full inbox, name-change characters, Blood/Heart blessings swapped, Death Redemption did nothing, 6 mounts and Trophy Hunter sold the wrong mount/outfit. Premium Time offers still sell premium days (useless with freePremium): they become VIP in the next task |
 | VIP config + Lua perks; 🛑 owner approves perks and price | todo | | | |
 | Coins pipeline plugin (webhook → signature → idempotent credit → log → receipt) | todo | | | Sandbox only |
 | Chargeback / refund handling | todo | | | |
