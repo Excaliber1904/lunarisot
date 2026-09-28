@@ -140,7 +140,7 @@ command behind it exists only when Canary is started with `TIBIAOT_TEST_DIR`, so
 | 92 | NPC-015 | partly: Eremo teaches Challenge, Wild Growth Rune, Conjure Wand of Darkness (prices 2000/2000/5000 to confirm); **Divine Dazzle open** (trainer/price unknown) | 97eb864 | npc015_eremo_spells |
 | 93 | NPC-016 | Maeryn spawned; the other unspawned scripts left (test/seasonal/unconfirmed) | 772fb94 | npc016_maeryn |
 | 94 | NPC-017 | fixed | 070a71b | npc017_npc_say |
-| 95 | NPC-021 | part: the 14.00 free spells are free; **open, a policy decision:** premium-only boats/carpets, promotion, premium flags on the other 183 spell nodes | b271291 | npc021_free_spells |
+| 95 | NPC-021 | part: the 14.00 free spells are free; the rest closed by owner decision D5 (`freePremium = true`, everyone is premium, 2026-09-28) | b271291 | npc021_free_spells, p1_premium |
 | 96 | NPC-022 | fixed | fb429db | npc022_new_frontier_discount |
 | 97 | Q1-013 | fixed | a76040c | q1013_nightmare_levers |
 | 98 | Q1-014 | fixed | 20b61be | q1014_ferumbras_cooldowns |
@@ -234,8 +234,8 @@ Notes from the fixing so far:
 - **Q2-027**: the fourth In Service of Yalahar chest (uid 30091, yalahari footwraps) needs its real map position.
 - **Q1-030**: whether Zarcorix of Yalahar should vanish when The Corruptor of Souls dies needs a real-Tibia reference.
 - **Q1-020**: the Deeplings world-change crystal chain needs new quest content.
-- **NPC-021 (policy decision)**: whether to separate free and premium accounts. If yes: premium-only boats and all
-  magic carpets, premium promotion, and premium flags on the 183 remaining premium spell nodes.
+- ~~**NPC-021 (policy decision)**~~: closed 2026-09-28. Owner decision D5 (deploy/LAUNCH-PLAN.md): everyone is premium
+  (`freePremium = true`) and VIP is the paid layer, so there is no free/premium split to enforce.
 - **NPC-015**: Divine Dazzle has no teacher; Eremo's three new spell prices (2000/2000/5000) should be confirmed.
 - **Q1-016**: a kill of a Time Guardian form gives no bosstiary credit.
 - **Q1-024**: the Cults of Tibia quest log still has placeholder texts ("ASD", "INTERNAL MESSAGE").

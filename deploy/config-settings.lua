@@ -26,7 +26,7 @@ rateSpawn = 1
 lowLevelBonusExp = 50
 
 -- Premium and loyalty
-freePremium = false
+freePremium = true
 loyaltyEnabled = true
 loyaltyPointsPerCreationDay = 1
 loyaltyPointsPerPremiumDaySpent = 0
