@@ -10,8 +10,10 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 2
 
+-- invisible: the dragon is drawn by the map items it lies on, and object 168 does not exist in the 15.11 client
 npcConfig.outfit = {
-	lookTypeEx = 168,
+	lookType = 0,
+	lookTypeEx = 0,
 }
 
 npcConfig.flags = {
