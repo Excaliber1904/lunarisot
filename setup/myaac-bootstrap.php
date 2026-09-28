@@ -396,26 +396,32 @@ $downloadsBody = <<<'HTML'
 </div>
 HTML;
 $commandsBody = <<<'HTML'
+<!-- lunarisot-commands v2: same list as !commands in the game -->
 <table class="myaac-table" style="border-collapse: collapse; width: 100%;" border="1">
 <thead><tr><td style="text-align: center;"><strong>Command</strong></td><td style="text-align: center;"><strong>Description</strong></td></tr></thead>
 <tbody>
-<tr><td>!online</td><td>Lists the players who are online.</td></tr>
-<tr><td>!serverinfo</td><td>Shows the server's rates and rules.</td></tr>
-<tr><td>!time</td><td>Shows the current Tibia time.</td></tr>
-<tr><td>!balance</td><td>Shows your bank balance.</td></tr>
-<tr><td>!deposit &lt;amount|all&gt;</td><td>Deposits gold into your bank account.</td></tr>
-<tr><td>!withdraw &lt;amount&gt;</td><td>Withdraws gold from your bank account.</td></tr>
-<tr><td>!transfer &lt;player&gt;, &lt;amount&gt;</td><td>Transfers gold from your bank account to another player.</td></tr>
-<tr><td>!bless</td><td>Buys the blessings you are missing.</td></tr>
-<tr><td>!aol</td><td>Buys an amulet of loss.</td></tr>
-<tr><td>!flask on|off</td><td>Choose whether used potions leave empty flasks.</td></tr>
-<tr><td>!refill</td><td>Recharges your rings and amulets for silver tokens.</td></tr>
-<tr><td>!hiddenshop on|off</td><td>Hides or shows items you can't sell in NPC trade windows.</td></tr>
-<tr><td>!livestream</td><td>Stream your game to viewers (level 200+).</td></tr>
-<tr><td>!commands</td><td>Lists these commands in game.</td></tr>
+<tr><td>!serverinfo</td><td>The rates and rules, and your own rates right now.</td></tr>
+<tr><td>!commands</td><td>This list, in the game.</td></tr>
+<tr><td>!online</td><td>Who is playing.</td></tr>
+<tr><td>!uptime</td><td>How long the server has been online, and when the next server save is.</td></tr>
+<tr><td>!autoloot on|all|off</td><td>Loot the monsters you kill automatically (all = bosses too).</td></tr>
+<tr><td>!bless</td><td>Buy the blessings you are missing (free up to level 50).</td></tr>
+<tr><td>!aol</td><td>Buy an amulet of loss.</td></tr>
+<tr><td>!balance</td><td>Your bank balance.</td></tr>
+<tr><td>!deposit &lt;amount|all&gt;</td><td>Put gold into the bank.</td></tr>
+<tr><td>!withdraw &lt;amount&gt;</td><td>Take gold out of the bank.</td></tr>
+<tr><td>!transfer &lt;name&gt;, &lt;amount&gt;</td><td>Send gold from your bank to another character.</td></tr>
+<tr><td>!flask on|off</td><td>Whether used potions leave an empty flask.</td></tr>
+<tr><td>!refill</td><td>Recharge rings and amulets for silver tokens.</td></tr>
+<tr><td>!hiddenshop on|off</td><td>Hide items you can't sell from NPC trade windows.</td></tr>
+<tr><td>!livestream help</td><td>Stream your game to viewers (level 200+).</td></tr>
+<tr><td>!time</td><td>The time in the game world.</td></tr>
+<tr><td>!checktaint</td><td>Your Soul War taint level.</td></tr>
+<tr><td>!b &lt;message&gt;</td><td>Guild leader and vice-leaders: a message to every guild member online (once every 30 seconds).</td></tr>
+<tr><td>!outfit</td><td>Guild leader: your outfit colours for every guild member online (once every 5 minutes; they keep their own outfit).</td></tr>
 </tbody>
 </table>
-<p>Houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the client, as in Tibia.</p>
+<p>Houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the client.</p>
 HTML;
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'downloads' AND body LIKE '%drive.google.com%'")->execute([$downloadsBody]);
 // The client zip lives in /files/: a /downloads/ folder would shadow MyAAC's /downloads page.
@@ -427,7 +433,8 @@ $pdo->exec("DELETE `i` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = 
 // LunarisOT branding on installs made before the rename: the first news post and the client zip.
 $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
 $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
-$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND body LIKE '%!example%'")->execute([$commandsBody]);
+// Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v2%'))")->execute([$commandsBody]);
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";
