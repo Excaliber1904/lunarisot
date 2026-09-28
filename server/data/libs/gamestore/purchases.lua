@@ -131,7 +131,13 @@ local function processHouseRelatedPurchase(player, offer)
 		itemIds = { itemIds }
 	end
 
-	local canReceive, errorMsg = player:canReceiveStoreItems(#itemIds)
+	-- TibiaOT: this checked room for "item id #itemIds" (1 or 2) instead of the kits the offer delivers, and a kit
+	-- that did not fit was skipped while the coins were still charged. Check every kit; cancel if one fails.
+	local kitsNeeded = 0
+	for _, itemId in ipairs(itemIds) do
+		kitsNeeded = kitsNeeded + (isCaskItem(itemId) and 1 or (offer.count or 1))
+	end
+	local canReceive, errorMsg = player:canReceiveStoreItems(ITEM_DECORATION_KIT, kitsNeeded)
 	if not canReceive then
 		return error({ code = 0, message = errorMsg })
 	end
@@ -141,9 +147,22 @@ local function processHouseRelatedPurchase(player, offer)
 		local batchUpdate = BatchUpdate(player)
 		batchUpdate:add(inbox)
 
+		local added = {}
+		local function failDelivery()
+			for _, kit in ipairs(added) do
+				kit:remove()
+			end
+			batchUpdate:delete()
+			return error({ code = 0, message = "The item could not be delivered. Your purchase has been cancelled." })
+		end
+
 		for _, itemId in ipairs(itemIds) do
 			if isCaskItem(itemId) then
 				local decoKit = inbox:addItem(ITEM_DECORATION_KIT, 1)
+				if not decoKit then
+					return failDelivery()
+				end
+				added[#added + 1] = decoKit
 				if decoKit then
 					decoKit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "You bought this item in the Store.\nUnwrap it in your own house to create a <" .. ItemType(itemId):getName() .. ">.")
 					decoKit:setCustomAttribute("unWrapId", itemId)
@@ -154,8 +173,12 @@ local function processHouseRelatedPurchase(player, offer)
 					end
 				end
 			else
-				for i = 1, offer.count do
+				for i = 1, offer.count or 1 do
 					local decoKit = inbox:addItem(ITEM_DECORATION_KIT, 1)
+					if not decoKit then
+						return failDelivery()
+					end
+					added[#added + 1] = decoKit
 					if decoKit then
 						decoKit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "You bought this item in the Store.\nUnwrap it in your own house to create a <" .. ItemType(itemId):getName() .. ">.")
 						decoKit:setCustomAttribute("unWrapId", itemId)
