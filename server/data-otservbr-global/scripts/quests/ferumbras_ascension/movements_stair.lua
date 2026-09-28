@@ -16,13 +16,12 @@ function stair.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	if item:getId() == 22157 then
-		local complete = false
+		-- all seven Godbreaker parts (the loop used to keep only the last one's result: Plagirath alone was enough)
+		local complete = true
 		for i = 1, #config do
-			local storage = config[i].storage
-			if player:getStorageValue(storage) ~= 1 then
+			if player:getStorageValue(config[i].storage) ~= 1 then
 				complete = false
-			else
-				complete = true
+				break
 			end
 		end
 		if complete then
