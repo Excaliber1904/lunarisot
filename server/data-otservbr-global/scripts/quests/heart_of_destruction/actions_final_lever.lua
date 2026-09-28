@@ -6,6 +6,17 @@ The Rage = 14336
 ]]
 --
 -- FUNCTIONS
+local clearDevourerRoom -- defined below (a local: heart_boss_death.lua had a global of the same name, and which one won
+-- depended on the order the files were loaded)
+
+-- a player's part in the three-boss phase (used by the polarity shifts)
+local function resetFightStorages(player)
+	player:setStorageValue(14334, -1)
+	player:setStorageValue(14335, -1)
+	player:setStorageValue(14336, -1)
+	player:unregisterEvent("DevourerStorage")
+end
+
 function sparkDevourerSpawn()
 	local positions = {
 		{ x = 32268, y = 31341, z = 14 },
@@ -46,11 +57,11 @@ local function doCheckArea()
 		end
 	end
 
-	for _, online in ipairs(Game.getPlayers()) do
-		if online:isPlayer() then
-			if online:getStorageValue(14334) >= 1 or online:getStorageValue(14335) >= 1 or online:getStorageValue(14336) >= 1 then
-				return true
-			end
+	-- players still in The Hunger, The Destruction or The Rage room (not: any online player with a fight storage, which
+	-- stayed set after a logout or restart and blocked the lever for everyone)
+	for _, center in ipairs({ Position(32244, 31372, 14), Position(32271, 31316, 14), Position(32299, 31372, 14) }) do
+		if #Game.getSpectators(center, false, true, 12, 12, 12, 12) > 0 then
+			return true
 		end
 	end
 
@@ -215,7 +226,7 @@ local function changeArea()
 		Game.createMonster("Spark of Destruction2", { x = 32277, y = 31351, z = 14 }, false, true)
 		sparkSpawnCount = 0
 		devourerSummon = 0
-		areaDevourer5 = addEvent(clearDevourer, 30 * 60000)
+		areaDevourer5 = addEvent(clearDevourerRoom, 30 * 60000)
 		areaDevourer6 = addEvent(sparkDevourerSpawn, 10000)
 	end
 end
@@ -236,6 +247,7 @@ local function clearHunger()
 							if creature then
 								if creature:isPlayer() then
 									creature:teleportTo({ x = 32208, y = 31372, z = 14 })
+									resetFightStorages(creature) -- or the polarity shifts pull them back in
 								elseif creature:isMonster() and creature:getName() ~= "Spark of Destruction" then
 									creature:remove()
 								end
@@ -247,6 +259,7 @@ local function clearHunger()
 		end
 	end
 	stopEvent(areaDevourer1)
+	stopEvent(areaDevourer4) -- the polarity shifts
 end
 
 local function clearDestruction()
@@ -265,6 +278,7 @@ local function clearDestruction()
 							if creature then
 								if creature:isPlayer() then
 									creature:teleportTo({ x = 32208, y = 31372, z = 14 })
+									resetFightStorages(creature) -- or the polarity shifts pull them back in
 								elseif creature:isMonster() and creature:getName() ~= "Spark of Destruction" then
 									creature:remove()
 								end
@@ -276,6 +290,7 @@ local function clearDestruction()
 		end
 	end
 	stopEvent(areaDevourer2)
+	stopEvent(areaDevourer4) -- the polarity shifts
 end
 
 local function clearRage()
@@ -294,6 +309,7 @@ local function clearRage()
 							if creature then
 								if creature:isPlayer() then
 									creature:teleportTo({ x = 32208, y = 31372, z = 14 })
+									resetFightStorages(creature) -- or the polarity shifts pull them back in
 								elseif creature:isMonster() and creature:getName() ~= "Spark of Destruction" then
 									creature:remove()
 								end
@@ -305,9 +321,10 @@ local function clearRage()
 		end
 	end
 	stopEvent(areaDevourer3)
+	stopEvent(areaDevourer4) -- the polarity shifts
 end
 
-function clearDevourer()
+function clearDevourerRoom()
 	local upConer = { x = 32260, y = 31336, z = 14 } -- upLeftCorner
 	local downConer = { x = 32283, y = 31360, z = 14 } -- downRightCorner
 
@@ -411,7 +428,7 @@ function heartDestructionFinal.onUse(player, item, fromPosition, itemEx, toPosit
 					clearHunger()
 					clearDestruction()
 					clearRage()
-					clearDevourer()
+					clearDevourerRoom()
 
 					local teamHunger
 					local teamDestruction

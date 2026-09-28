@@ -1,4 +1,6 @@
-function clearDevourer()
+-- World Devourer's death: remove the monsters, the players stay for the reward vortex (a local: actions_final_lever.lua had
+-- a global of the same name that also sends the players out, and which one won depended on the file load order)
+local function clearDevourerMonsters()
 	local upConer = { x = 32260, y = 31336, z = 14 } -- upLeftCorner
 	local downConer = { x = 32283, y = 31360, z = 14 } -- downRightCorner
 	for i = upConer.x, downConer.x do
@@ -133,7 +135,7 @@ function heartBossDeath.onDeath(creature)
 			vortex:setActionId(14354)
 		end
 		setStorageDevourer()
-		clearDevourer()
+		clearDevourerMonsters()
 	end
 	return true
 end
