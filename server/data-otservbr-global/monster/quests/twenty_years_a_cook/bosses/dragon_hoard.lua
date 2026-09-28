@@ -13,9 +13,8 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.events = {
-	"TwentyYearsACookBossDeath",
-}
+-- (it registered "TwentyYearsACookBossDeath", an event that does not exist)
+monster.events = {}
 
 monster.bosstiary = {
 	bossRace = RARITY_ARCHFOE,

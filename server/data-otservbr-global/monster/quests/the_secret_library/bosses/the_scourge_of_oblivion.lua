@@ -14,7 +14,7 @@ monster.outfit = {
 }
 
 monster.events = {
-	"SecretLibraryBossDeath",
+	"killingLibrary", -- (was "SecretLibraryBossDeath", which does not exist: no Library Liberator)
 }
 
 monster.bosstiary = {

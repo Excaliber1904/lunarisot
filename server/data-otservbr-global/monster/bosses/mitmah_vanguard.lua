@@ -18,9 +18,8 @@ monster.bosstiary = {
 	bossRace = RARITY_ARCHFOE,
 }
 
-monster.events = {
-	"iksupanBossesDeath",
-}
+-- (it registered "iksupanBossesDeath", an event that does not exist)
+monster.events = {}
 
 monster.health = 200000
 monster.maxHealth = 200000

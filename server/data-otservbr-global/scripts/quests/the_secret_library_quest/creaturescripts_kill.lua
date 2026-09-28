@@ -16,6 +16,7 @@ function creaturescripts_library_bosses.onDeath(creature, corpse, killer, mostDa
 		["grand master oberon"] = { stg = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.KillingBosses, value = 6, achievements = { "Millennial Falcon", "Master Debater" }, lastBoss = true },
 		["brokul"] = { stg = Storage.Quest.U11_80.TheSecretLibrary.LiquidDeath.Questline, value = 7 },
 		["the flaming orchid"] = { stg = Storage.Quest.U11_80.TheSecretLibrary.Asuras.FlammingOrchid, value = 1 },
+		["the scourge of oblivion"] = { achievements = { "Library Liberator" } },
 	}
 
 	local monsterName = creature:getName():lower()
@@ -25,7 +26,7 @@ function creaturescripts_library_bosses.onDeath(creature, corpse, killer, mostDa
 		for playerid, damage in pairs(creature:getDamageMap()) do
 			local p = Player(playerid)
 			if p then
-				if p:getStorageValue(monsterStorage.stg) < monsterStorage.value then
+				if monsterStorage.stg and p:getStorageValue(monsterStorage.stg) < monsterStorage.value then
 					p:setStorageValue(monsterStorage.stg, monsterStorage.value)
 				end
 				if monsterStorage.achievements then
