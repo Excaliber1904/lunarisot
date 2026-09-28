@@ -44,7 +44,7 @@ Fix session started 2026-09-28 (Opus 5.5). Every fix is its own git commit, is c
 `powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Restart [-Bots N] <test> ...`; the god-only `/test`
 command behind it exists only when Canary is started with `TIBIAOT_TEST_DIR`, so it is inert on the live server).
 
-**Status: fix list #1-#37 done (all severity 1 and 2).** Next: #38 (MAP-004), then down the list.
+**Status (end of the fix session, 2026-09-28): the whole fix list #1-#137 has been worked through.** 126 entries are fixed (some as one fix for two ids). 7 are fixed in part (#13, #63, #92, #95, #100, #120, #132), and 4 are not fixed because they need real-Tibia data or new content: #56 MAP-003, #112 Q2-027, #124 Q1-030, #130 Q1-020. The partial and open items are marked in bold below and collected under "Open after the fix session".
 
 | # | ID | Result | Commit | Test |
 |---|---|---|---|---|
@@ -83,6 +83,106 @@ command behind it exists only when Canary is started with `TIBIAOT_TEST_DIR`, so
 | 35 | Q3-005 | fixed | c866257 | q3005_banshee_first_seal |
 | 36 | Q3-006 | fixed | f09d4bd | q3006_new_frontier_arena (1 bot) |
 | 37 | Q3-007 | fixed (also Angus/Mortimer pickaxe rollback) | c95a393 | q3007_explorer_findings |
+| 38 | MAP-004 | fixed | 6e5ae4e | map004_rented_horses |
+| 39 | MAP-005 | fixed | 4972fc2 | map005_rotate_setup |
+| 40 | MAP-006 | fixed | 871ccde | map006_bounac_chests |
+| 41 | NPC-005 | fixed | aa551fa | npc005_inkwell |
+| 42 | NPC-006 | fixed | 6ddfd1a | npc006_shop_ids |
+| 43 | Q1-006 | fixed | da9f398 | q1006_demon_oak_oldrak |
+| 44 | Q1-007 | fixed | 55e3f70 | q1007_fa_stair |
+| 45 | Q1-008 | fixed | 8462089 | q1008_frozen_horror |
+| 46 | Q1-009 | fixed | 129a3f7 | q1009_warzone_crystals |
+| 47 | Q1-010 | fixed | 9c608b8 | q1010_elemental_machines |
+| 48 | Q1-011 | fixed | 18db80d | q1011_gnomedix |
+| 49 | Q1-012 | fixed | 9686f51 | q1012_depths_counters |
+| 50 | Q2-017 | fixed | 6066b7b | q2017_lodestone |
+| 51 | Q2-018 | fixed | 6d0cbec | q2018_arena_death |
+| 52 | Q2-021 | fixed with #14 (same bug) | a539312 | mon001_feroxa_once |
+| 53 | Q2-022 | fixed | b429f3a | q2022_primal_menace_cooldown |
+| 54 | Q3-011 | fixed | fa5083e | q3011_goroma_sacrifice |
+| 55 | Q3-012 | fixed | f810a3a | q3012_timed_bosses |
+| 56 | MAP-003 | **not fixed**: the 36 Roshamuul "ruined stairs" destinations are unknown (no consistent rule; upstream has none either) | - | - |
+| 57 | MAP-007 | fixed | 353faea | map007_duplicate_chests |
+| 58 | MAP-008 | fixed | 986c898 | map008_falcon_chests |
+| 59 | MAP-009 | fixed | 3af56ca | map009_corpse_decay |
+| 60 | MAP-010 | fixed | 1c19c64 | map010_raid_names |
+| 61 | MAP-011 | fixed | 3c521a8 | map011_gold_converter |
+| 62 | MAP-012 | fixed | 60577ce | map012_kazordoon_lift |
+| 63 | MAP-015 | workaround: the Oskayaat crack answers instead of failing; the area below needs a map edit | 7946bde | map015_oskayaat_crack |
+| 64 | MON-004 | fixed | 0b74a52 | mon004_reward_participants |
+| 65 | MON-005 | fixed | 99e1395 | mon005_reward_stacks |
+| 66 | MON-006 | fixed | 5ce1c4c | mon006_legacy_raids |
+| 67 | MON-007 | fixed (the Draptor/Cavebear name clash was #60) | 873f296 | mon007_raid_schedule |
+| 68 | MON-008 | fixed | dec813d | mon008_positive_damage |
+| 69 | MON-009 | fixed | c711bde | mon009_constants |
+| 70 | MON-010 | fixed | 2e3aca4 | mon010_roshamuul_kills |
+| 71 | MON-011 | fixed | a505f23 | mon011_summon_names |
+| 72 | MON-012 | fixed | e66144b | mon012_eradicator_race |
+| 73 | MON-013 | fixed | 37a7757 | mon013_ferumbras_bosstiary |
+| 74 | MON-014 | fixed | b781ff9 | mon014_apparition_race |
+| 75 | MON-015 | fixed | 3985d69 | mon015_loot_ids |
+| 76 | MON-016 | fixed | 9625842 | mon016_false_god_loot |
+| 77 | MON-017 | fixed | f058385 | mon017_werelord_loot |
+| 78 | MON-018 | fixed | c2f215f | mon018_boss_values |
+| 79 | MON-019 | fixed | 975c44a | mon019_experience |
+| 80 | MON-020 | fixed | 4813a0a | mon020_izcandar_corpse |
+| 81 | MON-021 | fixed | 308d140 | mon021_death_events |
+| 82 | NPC-003 | fixed | 0f65d38 | npc003_bounty_talisman |
+| 83 | NPC-004 | fixed | 9f84a79 | npc004_twist_of_fate |
+| 84 | NPC-007 | fixed | 62301d8 | npc007_travel_exhaustion |
+| 85 | NPC-008 | fixed | fdfa74e | npc008_fares |
+| 86 | NPC-009 | fixed | 6cc6d10 | npc009_parse_message |
+| 87 | NPC-010 | fixed | d0fd011 | npc010_bank |
+| 88 | NPC-011 | fixed | 16d6bd6 | npc011_greet_matcher |
+| 89 | NPC-012 | fixed | 1a14dac | npc012_shop_ids |
+| 90 | NPC-013 | fixed | e07efee | npc013_pydar_heal |
+| 91 | NPC-014 | fixed | 83ba00f | npc014_gnomux_shop |
+| 92 | NPC-015 | partly: Eremo teaches Challenge, Wild Growth Rune, Conjure Wand of Darkness (prices 2000/2000/5000 to confirm); **Divine Dazzle open** (trainer/price unknown) | 97eb864 | npc015_eremo_spells |
+| 93 | NPC-016 | Maeryn spawned; the other unspawned scripts left (test/seasonal/unconfirmed) | 772fb94 | npc016_maeryn |
+| 94 | NPC-017 | fixed | 070a71b | npc017_npc_say |
+| 95 | NPC-021 | part: the 14.00 free spells are free; **open, a policy decision:** premium-only boats/carpets, promotion, premium flags on the other 183 spell nodes | b271291 | npc021_free_spells |
+| 96 | NPC-022 | fixed | fb429db | npc022_new_frontier_discount |
+| 97 | Q1-013 | fixed | a76040c | q1013_nightmare_levers |
+| 98 | Q1-014 | fixed | 20b61be | q1014_ferumbras_cooldowns |
+| 99 | Q1-015 | fixed | 5bf0282 | q1015_rift_runner |
+| 100 | Q1-016 | loot part (forms drop the boss loot); bosstiary credit for a form kill open | 71eccf7 | q1016_time_guardian_loot |
+| 101 | Q1-017 | fixed | 1129e0f | q1017_ravager_heal |
+| 102 | Q1-018 | fixed | bdabfd2 | q1018_death_dragon_revive |
+| 103 | Q1-019 | fixed | 7552709 | q1019_tentugly_death |
+| 104 | Q1-026 | fixed | 36de584 | q1026_mouthpiece |
+| 105 | Q1-027 | fixed | 223d7dc | q1027_captured_dwarf |
+| 106 | Q2-011 | fixed | a90a09e | q2011_painting_portal |
+| 107 | Q2-016 | fixed | 751de71 | q2016_ghost_detector |
+| 108 | Q2-023 | fixed | 6b503eb | q2023_dream_scar_days |
+| 109 | Q2-024 | fixed | 1d8cef9 | q2024_king_zelos |
+| 110 | Q2-025 | same bug as #70 (MON-010, 2e3aca4); also Sandomo's record now adds up | 2d499a6 | q2025_sandomo_record |
+| 111 | Q2-026 | fixed | 5a3bbf5 | q2026_koshei_amulet |
+| 112 | Q2-027 | **not fixed**: the fourth chest's real map position is unknown | - | - |
+| 113 | Q2-031 | fixed | 5a34ca2 | q2031_spirit_meter |
+| 114 | Q3-009 | fixed | d37345b | q3009_mazzinor |
+| 115 | Q3-016 | fixed | 2d09f9d | q3016_paradox_skulls |
+| 116 | Q3-017 | fixed | 1895639 | q3017_raven_herb |
+| 117 | Q3-018 | fixed | 1a79610 | q3018_asura_portals |
+| 118 | Q3-019 | fixed | 8cdd079 | q3019_husky_kill |
+| 119 | Q3-020 | fixed | 5baa64c | q3020_spike_levels |
+| 120 | Q3-021 | part: global onUse made local; Lokathmor/Ghulosh stay plain fights (verifier: the half-built mechanics would break the fights) | 3c17f68 | q3021_parchment_global |
+| 121 | Q3-022 | fixed | c0a2ab7 | q3022_masters_voice |
+| 122 | MON-003 | fixed | 4b0e249 | mon003_reward_spawn |
+| 123 | NPC-023 | fixed | aa0e137 | npc023_sleeping_dragon |
+| 124 | Q1-030 | **not fixed** (uncertain): needs a real-Tibia reference whether Zarcorix vanishes | - | - |
+| 125 | MAP-013 | fixed | 117f667 | map013_banshee_seal |
+| 126 | MAP-014 | fixed as #67 (MON-007) | 873f296 | mon007_raid_schedule |
+| 127 | NPC-018 | fixed | d6aeb04 | npc018_keywords |
+| 128 | NPC-019 | fixed | 6a64770 | npc019_blessing_replies |
+| 129 | NPC-020 | fixed | f5244db | npc020_spell_decline |
+| 130 | Q1-020 | **not fixed**: the Deeplings world-change chain needs new quest content | - | - |
+| 131 | Q1-023 | fixed | 35dae8b | q1023_forgotten_knowledge_log |
+| 132 | Q1-024 | part: soul counters fixed; placeholder texts ("ASD") need the real quest log texts | 254d464 | q1024_cults_souls |
+| 133 | Q1-025 | fixed | 5d79b78 | q1025_warzone_access_log |
+| 134 | Q1-028 | fixed | 8412364 | q1028_blood_well |
+| 135 | Q1-029 | fixed | e12adbd | q1029_chayenne_lever |
+| 136 | Q3-023 | fixed as #81 (MON-021) | 308d140 | mon021_death_events |
+| 137 | Q3-024 | fixed | df74aae | q3024_spike_quest_log |
 
 Notes from the fixing so far:
 
@@ -106,6 +206,42 @@ Notes from the fixing so far:
 - Log noise seen while testing: `Position:createItem/removeItem` (data/libs/functions/position.lua) send magic effect 0
   when called without an effect, which v3.6.1 logs as a warning (e.g. every Queen of the Banshees first-seal lever pull).
 - The god character cannot test spell teaching (a god always "knows" every spell); tests use bot characters for that.
+- Monsters cannot be placed in a protection zone (the god's starting spot), and combat against a monster standing in one
+  is refused; tests that fight or place monsters move to 32312,32122,7 first.
+- **Found while fixing (not in the audit):** the Gorerilla ring's damage type was an undefined constant
+  (`COMBAT_PHYSICALDAMAGEDAMAGE`, fixed with MON-009); Zamulosh and the Mechanical Fighter had loot entries that can
+  never drop (fixed with MON-015); Seymour's destiny answer raised an error in `NpcHandler:parseMessage` (a reset node
+  without text) before its action ran (fixed with NPC-017); Ragiaz's revive, The Ravager's heal and the King Zelos
+  knights (Q1-018, Q1-017, Q2-024) needed more than the audit's suggested fix (see their PATCHES rows).
+- The regression scans added as tests cover whole classes, not only the cited lines: `mon008_positive_damage` (every
+  monster attack), `mon009_constants` (every COMBAT_/CONDITION_/CONST_ name in monster files and monster spells),
+  `mon011_summon_names` (every summon), `mon015_loot_ids` (every loot entry can be picked up).
+- Commit subjects: the first part of the session wrote `fix(area): summary (ID)`, the second part `ID: summary`.
+
+### Baseline re-run after the fixes (2026-09-28)
+
+- `tools/storage-check.php`: 2610 known storage paths, **0 missing references**.
+- `tools/mapaudit` (logs/mapaudit-20260928 vs logs/mapaudit-baseline-20260927): Lua position issues 91 -> 60, with no
+  new ones (the 4 lines that differ are the same positions on shifted lines). Monster spawns 774, NPC spawns 18,
+  teleports 1523 / 9 and waypoints 2 are unchanged; Maeryn's new spawn is on a valid tile.
+- `scripts/web-crawl-test.ps1`: 150 pages, **0 problems**, 0 slow, no MyAAC errors.
+- `scripts/soak-test.ps1 -Minutes 10 -Bots 10`: **11/11 bots OK**, Canary RAM 1469 -> 1474 -> 1473 MB, 0 warnings or
+  errors in the Canary log during the test (logs/soak-20260928-044929.txt).
+- Every new test passed when it was committed (deploy/tests, one file per fix).
+### Open after the fix session
+
+- **MAP-003**: the 36 Roshamuul "ruined stairs" teleports need their real destinations.
+- **Q2-027**: the fourth In Service of Yalahar chest (uid 30091, yalahari footwraps) needs its real map position.
+- **Q1-030**: whether Zarcorix of Yalahar should vanish when The Corruptor of Souls dies needs a real-Tibia reference.
+- **Q1-020**: the Deeplings world-change crystal chain needs new quest content.
+- **NPC-021 (policy decision)**: whether to separate free and premium accounts. If yes: premium-only boats and all
+  magic carpets, premium promotion, and premium flags on the 183 remaining premium spell nodes.
+- **NPC-015**: Divine Dazzle has no teacher; Eremo's three new spell prices (2000/2000/5000) should be confirmed.
+- **Q1-016**: a kill of a Time Guardian form gives no bosstiary credit.
+- **Q1-024**: the Cults of Tibia quest log still has placeholder texts ("ASD", "INTERNAL MESSAGE").
+- **Q3-021**: the Lokathmor and Ghulosh mechanics are not implemented (they stay plain fights on purpose).
+- **Kilmaresh (MAP-016/Q2-006)**: Saideh's part of The Revenge of the Ogres is not implemented.
+- **MAP-015**: the Oskayaat underground area below 33014,32983 needs a map edit.
 
 ## Fix list (severity order)
 
