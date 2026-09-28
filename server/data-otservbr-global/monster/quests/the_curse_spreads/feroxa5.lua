@@ -26,6 +26,12 @@ monster.changeTarget = {
 	chance = 2,
 }
 
+-- the form that is killed (form 1 is replaced, never killed) counts for Feroxa's bosstiary entry
+monster.bosstiary = {
+	bossRaceId = 1149,
+	bossRace = RARITY_NEMESIS,
+}
+
 monster.strategiesTarget = {
 	nearest = 70,
 	health = 10,
