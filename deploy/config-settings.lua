@@ -55,7 +55,7 @@ houseLoseAfterInactivity = 7
 adventurersBlessingLevel = 51
 
 -- Quality of life
-autoLoot = false
+autoLoot = true
 autoBank = false
 kickIdlePlayerAfterMinutes = 15
 
