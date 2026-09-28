@@ -131,15 +131,19 @@ function dangerousDepthLever.onUse(player, item)
 	local barrelTimer = player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.BarrelTimer)
 
 	if item:getId() == 2772 then
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Growth) == 1 and stgCount < 5 and barrelTimer <= 0 then
+		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Growth) == 1 and stgCount < 5 and barrelTimer < os.time() then -- a clock, not a flag: the reset below is lost if the player logs out, dies or the server restarts
 			local Barrel = Game.createItem(27492, 1, posBarrel)
 			local stgBarrel = Barrel:getCustomAttribute(Storage.Quest.U11_50.DangerousDepths.Scouts.Barrel) or -1
 			Barrel:setCustomAttribute(Storage.Quest.U11_50.DangerousDepths.Scouts.Barrel, player:getId())
+			local playerId = player:getId()
 			addEvent(function()
 				if Barrel then
 					explode(Barrel)
 				end
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.BarrelTimer, 0)
+				local owner = Player(playerId)
+				if owner then
+					owner:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.BarrelTimer, 0)
+				end
 			end, 2 * 60 * 1000)
 			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.BarrelTimer, os.time() + 2 * 60)
 		end
