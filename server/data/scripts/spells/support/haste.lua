@@ -40,6 +40,6 @@ spell:level(14)
 spell:mana(60)
 spell:isSelfTarget(true)
 spell:isAggressive(false)
-spell:isPremium(true)
+spell:isPremium(false) -- free since update 14.00 (October 2024)
 
 spell:register()

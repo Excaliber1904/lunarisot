@@ -43,6 +43,6 @@ spell:level(12)
 spell:mana(50)
 spell:hasParams(true)
 spell:isAggressive(false)
-spell:isPremium(true)
+spell:isPremium(false) -- free since update 14.00 (October 2024)
 
 spell:register()
