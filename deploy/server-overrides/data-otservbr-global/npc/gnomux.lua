@@ -25,14 +25,16 @@ npcConfig.flags = {
 }
 npcConfig.speechBubble = SPEECHBUBBLE_TRADE
 
+-- each tool only while its Spike task is active (the task storage is -1 without a task, 0 and up while it runs);
+-- the keys were undefined globals, so everyone could buy every tool
 npcConfig.shop = {
-	{ clientId = 19214, buy = 250, storageKey = SPIKE_MIDDLE_MUSHROOM_MAIN, storageValue = 4 },
-	{ clientId = 19205, buy = 150, storageKey = SPIKE_UPPER_TRACK_MAIN, storageValue = 3 },
-	{ clientId = 19219, buy = 100, storageKey = SPIKE_LOWER_PARCEL_MAIN, storageValue = 4 },
-	{ clientId = 19207, buy = 250, storageKey = SPIKE_MIDDLE_CHARGE_MAIN, storageValue = 1 },
-	{ clientId = 19203, buy = 150, storageKey = SPIKE_UPPER_MOUND_MAIN, storageValue = 4 },
-	{ clientId = 19206, buy = 500, storageKey = SPIKE_LOWER_LAVA_MAIN, storageValue = 1 },
-	{ clientId = 19204, buy = 150, storageKey = SPIKE_UPPER_PACIFIER_MAIN, storageValue = 7 },
+	{ clientId = 19214, buy = 250, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Middle_Mushroom_Main, storageValue = 0 },
+	{ clientId = 19205, buy = 150, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Upper_Track_Main, storageValue = 0 },
+	{ clientId = 19219, buy = 100, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Lower_Parcel_Main, storageValue = 0 },
+	{ clientId = 19207, buy = 250, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Middle_Charge_Main, storageValue = 0 },
+	{ clientId = 19203, buy = 150, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Upper_Mound_Main, storageValue = 0 },
+	{ clientId = 19206, buy = 500, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Lower_Lava_Main, storageValue = 0 },
+	{ clientId = 19204, buy = 150, storageKey = Storage.Quest.U10_20.SpikeTaskQuest.Spike_Upper_Pacifier_Main, storageValue = 0 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
