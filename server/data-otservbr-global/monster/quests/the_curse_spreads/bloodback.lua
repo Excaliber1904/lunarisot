@@ -76,19 +76,19 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 13600000, maxCount = 100 },
-	{ name = "gold coin", chance = 13600000, maxCount = 100 },
-	{ name = "platinum coin", chance = 13600000, maxCount = 10 },
-	{ name = "great health potion", chance = 13600000, maxCount = 10 },
-	{ name = "red crystal fragment", chance = 13600000, maxCount = 2 },
-	{ name = "small enchanted ruby", chance = 13600000, maxCount = 3 },
-	{ name = "furry club", chance = 13600000 },
-	{ id = 3039, chance = 13600000 }, -- red gem
-	{ name = "spiked squelcher", chance = 13600000 },
-	{ name = "stone skin amulet", chance = 13600000 },
-	{ name = "wereboar hooves", chance = 13600000, maxCount = 2 },
-	{ name = "wereboar loincloth", chance = 13600000, maxCount = 2 },
-	{ name = "wereboar tusks", chance = 13600000, maxCount = 2 },
+	{ name = "gold coin", chance = 81714, maxCount = 100 },
+	{ name = "gold coin", chance = 81714, maxCount = 100 },
+	{ name = "platinum coin", chance = 100000, maxCount = 10 },
+	{ name = "great health potion", chance = 34910, maxCount = 10 },
+	{ name = "red crystal fragment", chance = 19182, maxCount = 2 },
+	{ name = "small enchanted ruby", chance = 50384, maxCount = 3 },
+	{ name = "furry club", chance = 29540 },
+	{ id = 3039, chance = 30307 }, -- red gem
+	{ name = "spiked squelcher", chance = 2685 },
+	{ name = "stone skin amulet", chance = 24169 },
+	{ name = "wereboar hooves", chance = 100000, maxCount = 2 },
+	{ name = "wereboar loincloth", chance = 31969, maxCount = 2 },
+	{ name = "wereboar tusks", chance = 100000, maxCount = 2 },
 	{ name = "dreaded cleaver", chance = 400 },
 	{ name = "fur armor", chance = 400 },
 	{ name = "fur boots", chance = 400 },
