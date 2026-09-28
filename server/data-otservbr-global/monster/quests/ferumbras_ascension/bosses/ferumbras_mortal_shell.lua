@@ -85,6 +85,7 @@ monster.voices = {
 }
 
 monster.loot = {
+	{ id = 22865, chance = 300 }, -- mysterious scroll (Rift Runner; very rare: none in TibiaWiki's 619 recorded kills)
 	{ id = 822, chance = 800 }, -- lightning legs
 	{ id = 8041, chance = 400 }, -- greenwood coat
 	{ id = 3029, chance = 10000, maxCount = 10 }, -- small sapphire
