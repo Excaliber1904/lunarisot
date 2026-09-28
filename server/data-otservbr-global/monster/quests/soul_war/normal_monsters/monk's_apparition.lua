@@ -13,7 +13,7 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.raceId = 1946
+monster.raceId = 2636 -- its own (1946 is Druid's Apparition's)
 monster.Bestiary = {
 	class = "Undead",
 	race = BESTY_RACE_UNDEAD,
