@@ -31,6 +31,7 @@ local crystalsChance = {
 	[27505] = 5, -- Medium Crystal
 	[14831] = 5, -- Medium Crystal
 	[28705] = 7, -- Small Crystal
+	[27507] = 7, -- Small Crystal (the id on the map)
 }
 
 local function createCrystal(crystalId, player)
@@ -55,7 +56,8 @@ end
 local dangerousDepthWarzoneCrystals = Action()
 function dangerousDepthWarzoneCrystals.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local crystalTimer = crystals[item:getActionId()]
-	if not crystalTimer or crystalTimer > os.time() then
+	-- crystalTimer is the storage key of that crystal's 5-minute cooldown (the key itself was compared with the clock)
+	if not crystalTimer or player:getStorageValue(crystalTimer) > os.time() then
 		return true
 	end
 
