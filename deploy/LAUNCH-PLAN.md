@@ -165,4 +165,4 @@ Findings of the Phase 1 session (for later phases):
 | Date | Session | Done | Next |
 |---|---|---|---|
 | 2026-09-28 | Phase 0 | Baseline clean (storage 0, mapaudit 0 new, crawl 0, soak 11/11); tracker created; decisions D1-D8 recorded | Phase 1: branding, then world type, stages, premium, loyalty |
-| 2026-09-28 | Phase 1 | All Phase 1 items built and tested (18 commits eaaf542..785e335); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | 🛑 owner playtest, then Phase 2 (D9 first) |
+| 2026-09-28 | Phase 1 | All Phase 1 items built and tested (16 commits from eaaf542, incl. tracker updates); engine rent bug, party bonus bug, Sample gear bug, blessing off-by-one fixed; SERVER-INFO.md | 🛑 owner playtest, then Phase 2 (D9 first) |
