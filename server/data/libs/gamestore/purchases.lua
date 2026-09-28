@@ -19,7 +19,13 @@ local function processItemPurchase(player, offerId, offerCount, movable, setOwne
 	end
 
 	for t = 1, offerCount do
-		player:addItemStoreInbox(offerId, 1, movable, setOwner)
+		-- TibiaOT: a failed delivery was ignored, so the purchase went on and charged the coins
+		if not player:addItemStoreInbox(offerId, 1, movable, setOwner) then
+			if batchUpdate then
+				batchUpdate:delete()
+			end
+			return error({ code = 0, message = "The item could not be delivered. Your purchase has been cancelled." })
+		end
 	end
 
 	if batchUpdate then
@@ -33,7 +39,10 @@ local function processChargesPurchase(player, offerId, name, charges, movable, s
 		return error({ code = 0, message = errorMsg })
 	end
 
-	player:addItemStoreInbox(offerId, charges, movable, setOwner)
+	-- TibiaOT: a failed delivery (e.g. an offer without charges) was ignored, so the coins were still charged
+	if not player:addItemStoreInbox(offerId, charges, movable, setOwner) then
+		return error({ code = 0, message = "The item could not be delivered. Your purchase has been cancelled." })
+	end
 end
 
 local function processSingleBlessingPurchase(player, blessId, count)
