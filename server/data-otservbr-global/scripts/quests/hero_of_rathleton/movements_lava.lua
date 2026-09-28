@@ -8,8 +8,23 @@ local changes = {
 	[7] = { centerPos = Position(33648, 32148, 15), nextPos = Position(33611, 32055, 15) },
 }
 
+-- events of the current run, stopped when it ends (so none of them fire into the next team's run)
+local runEvents = {}
+
+local function stopRun()
+	for _, eventId in ipairs(runEvents) do
+		stopEvent(eventId)
+	end
+	runEvents = {}
+	Game.setStorageValue(GlobalStorage.HeroRathleton.LavaChange, 0)
+	Game.setStorageValue(GlobalStorage.HeroRathleton.LavaRunning, 0)
+end
+
 local function checkCounter()
 	local storage = Game.getStorageValue(GlobalStorage.HeroRathleton.LavaChange)
+	if not changes[storage] then
+		return true
+	end
 	if storage == 7 then
 		local spectators = Game.getSpectators(changes[storage].centerPos, false, false, 13, 13, 13, 13)
 		for i = 1, #spectators do
@@ -22,9 +37,7 @@ local function checkCounter()
 				spectator:remove()
 			end
 		end
-		Game.setStorageValue(GlobalStorage.HeroRathleton.LavaChange, 0)
-		Game.setStorageValue(GlobalStorage.HeroRathleton.LavaRunning, 0)
-		stopEvent(checkCounter)
+		stopRun()
 		return true
 	end
 	if Game.getStorageValue(GlobalStorage.HeroRathleton.LavaCounter) < 5 then
@@ -38,9 +51,7 @@ local function checkCounter()
 				spectator:remove()
 			end
 		end
-		Game.setStorageValue(GlobalStorage.HeroRathleton.LavaChange, 0)
-		Game.setStorageValue(GlobalStorage.HeroRathleton.LavaRunning, 0)
-		stopEvent(checkCounter)
+		stopRun()
 		return true
 	end
 	local spectators = Game.getSpectators(changes[storage].centerPos, false, false, 13, 13, 13, 13)
@@ -89,13 +100,15 @@ function lava.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	if Game.getStorageValue(GlobalStorage.HeroRathleton.FourthMachines) >= 7 then
-		if Game.getStorageValue(GlobalStorage.HeroRathleton.LavaRunning) < 1 then
-			addEvent(Game.setStorageValue, 1 * 30 * 1000, GlobalStorage.HeroRathleton.LavaRunning, 1)
+		-- the first player starts the run; the team has 30 seconds to follow before it is closed
+		if #runEvents == 0 then
+			Game.setStorageValue(GlobalStorage.HeroRathleton.LavaCounter, 0)
+			runEvents[#runEvents + 1] = addEvent(Game.setStorageValue, 1 * 30 * 1000, GlobalStorage.HeroRathleton.LavaRunning, 1)
 			for i = 1, 5 do
-				addEvent(Game.createMonster, 1 * 30 * 1000, "raging fire", Position(33552, 32049, 15), true, true)
+				runEvents[#runEvents + 1] = addEvent(Game.createMonster, 1 * 30 * 1000, "raging fire", Position(33552, 32049, 15), true, true)
 			end
 			for a = 1, 7 do
-				addEvent(checkCounter, a * 60 * 1000)
+				runEvents[#runEvents + 1] = addEvent(checkCounter, a * 60 * 1000)
 			end
 		end
 		Game.setStorageValue(GlobalStorage.HeroRathleton.LavaChange, 1)
