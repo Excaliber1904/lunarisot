@@ -1,6 +1,11 @@
 -- Look README.md for see the reserved action/unique numbers
 
 ItemAction = {
+	-- The Thieves Guild Quest, mission 6: Theodore Loveless' door (key and exit: the_thieves_guild_quest/actions_fish_napping_*.lua)
+	[51394] = {
+		itemId = 7941,
+		itemPos = { { x = 32359, y = 32787, z = 6 } },
+	},
 	[100] = {
 		itemId = false,
 		itemPos = {
