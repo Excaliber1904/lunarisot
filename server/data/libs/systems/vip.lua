@@ -115,12 +115,16 @@ function Player.updateVipPerks(self)
 	end
 end
 
--- the VIP part of login (called from data/scripts/creaturescripts/player/login.lua)
-function Player.checkVipOnLogin(self)
+-- gives or takes the VIP outfit, mounts and regeneration when the account's VIP status changed (VIP bought on the
+-- website or in the store, or VIP that ran out); fresh = read the VIP time from the database now. Returns isVip.
+-- Called at login and every minute for everyone online (data/scripts/globalevents/tibiaot_vip_sync.lua).
+function Player.syncVip(self, fresh)
 	if not VipPerks.enabled then
-		return
+		return false
 	end
-	vipCache[self:getAccountId()] = nil -- read the VIP time fresh (the website may have added days)
+	if fresh then
+		vipCache[self:getAccountId()] = nil
+	end
 	local isCurrentlyVip = self:isVip()
 	local hadVipStatus = self:kv():scoped("account"):get("vip-system") or false
 	if hadVipStatus ~= isCurrentlyVip then
@@ -130,10 +134,15 @@ function Player.checkVipOnLogin(self)
 			self:onAddVip(self:getVipDays())
 		end
 	end
-	if isCurrentlyVip then
+	self:updateVipPerks()
+	return isCurrentlyVip
+end
+
+-- the VIP part of login (called from data/scripts/creaturescripts/player/login.lua)
+function Player.checkVipOnLogin(self)
+	if self:syncVip(true) then -- read the VIP time fresh (the website may have added days)
 		self:sendVipStatus()
 	end
-	self:updateVipPerks()
 end
 
 function Player.onRemoveVip(self)
