@@ -1,3 +1,5 @@
+local startPending, clearEvent = false, nil
+
 local function startWaves()
 	local position = Position(math.random(33704, 33718), math.random(32040, 32053), 15)
 	Game.setStorageValue(GlobalStorage.HeroRathleton.MaxxenRunning, 1)
@@ -75,11 +77,19 @@ function professorMaxxen.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	if Game.getStorageValue(GlobalStorage.HeroRathleton.ThirdMachines) == 8 then
-		if Game.getStorageValue(GlobalStorage.HeroRathleton.MaxxenRunning) < 1 then
-			addEvent(Game.setStorageValue, 3 * 60 * 1000, GlobalStorage.HeroRathleton.MaxxenRunning, 1)
-			addEvent(startWaves, 3 * 60 * 1000)
-			addEvent(Game.setStorageValue, 3 * 60 * 1000, GlobalStorage.HeroRathleton.GloothWave, 0)
-			addEvent(clearArea, 20 * 60 * 1000)
+		-- the first player starts the fight in 3 minutes (once: the team can follow until then). The wave counter is
+		-- reset now, not together with the start (the start ran first and saw the last fight's count: no waves).
+		if Game.getStorageValue(GlobalStorage.HeroRathleton.MaxxenRunning) < 1 and not startPending then
+			startPending = true
+			if clearEvent then
+				stopEvent(clearEvent) -- the last fight's time-out (the boss was killed before it)
+			end
+			Game.setStorageValue(GlobalStorage.HeroRathleton.GloothWave, 0)
+			addEvent(function()
+				startPending = false
+				startWaves()
+			end, 3 * 60 * 1000)
+			clearEvent = addEvent(clearArea, 20 * 60 * 1000)
 		end
 		player:teleportTo(Position(33711, 32052, 15))
 		position:sendMagicEffect(CONST_ME_TELEPORT)

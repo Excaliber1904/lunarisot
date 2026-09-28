@@ -1,3 +1,5 @@
+local startPending, clearEvent = false, nil
+
 local function startWaves()
 	Game.setStorageValue(GlobalStorage.HeroRathleton.DeepRunning, 1)
 	if Game.getStorageValue(GlobalStorage.HeroRathleton.TentacleWave) < 9 then
@@ -54,11 +56,19 @@ function deepTerror.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	if Game.getStorageValue(GlobalStorage.HeroRathleton.FirstMachines) == 8 then
-		if Game.getStorageValue(GlobalStorage.HeroRathleton.DeepRunning) < 1 then
-			addEvent(Game.setStorageValue, 3 * 60 * 1000, GlobalStorage.HeroRathleton.DeepRunning, 1)
-			addEvent(startWaves, 3 * 60 * 1000)
-			addEvent(Game.setStorageValue, 3 * 60 * 1000, GlobalStorage.HeroRathleton.TentacleWave, 0)
-			addEvent(clearArea, 20 * 60 * 1000)
+		-- the first player starts the fight in 3 minutes (once: the team can follow until then). The wave counter is
+		-- reset now, not together with the start (the start ran first and saw the last fight's count: no waves).
+		if Game.getStorageValue(GlobalStorage.HeroRathleton.DeepRunning) < 1 and not startPending then
+			startPending = true
+			if clearEvent then
+				stopEvent(clearEvent) -- the last fight's time-out (the boss was killed before it)
+			end
+			Game.setStorageValue(GlobalStorage.HeroRathleton.TentacleWave, 0)
+			addEvent(function()
+				startPending = false
+				startWaves()
+			end, 3 * 60 * 1000)
+			clearEvent = addEvent(clearArea, 20 * 60 * 1000)
 		end
 		player:teleportTo(Position(33738, 31953, 14))
 		position:sendMagicEffect(CONST_ME_TELEPORT)
