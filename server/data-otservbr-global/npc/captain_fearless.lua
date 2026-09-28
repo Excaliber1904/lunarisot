@@ -70,7 +70,7 @@ local function addTravelKeyword(keyword, cost, destination, condition)
 end
 
 addTravelKeyword("thais", 170, Position(32310, 32210, 6))
-addTravelKeyword("krailos", 185, Position(33493, 31712, 6)) -- {x = 33493, y = 31712, z = 6}
+addTravelKeyword("krailos", 100, Position(33493, 31712, 6)) -- {x = 33493, y = 31712, z = 6}
 addTravelKeyword("carlin", 130, Position(32387, 31820, 6))
 addTravelKeyword("gray island", 150, Position(33196, 31984, 7))
 addTravelKeyword("ab'dendriel", 90, Position(32734, 31668, 6))

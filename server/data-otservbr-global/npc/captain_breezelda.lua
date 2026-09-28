@@ -59,8 +59,8 @@ local function addTravelKeyword(keyword, cost, destination)
 	travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "We would like to serve you some time.", reset = true })
 end
 
-addTravelKeyword("thais", 110, Position(32310, 32210, 6))
-addTravelKeyword("carlin", 180, Position(32387, 31820, 6))
+addTravelKeyword("thais", 180, Position(32310, 32210, 6))
+addTravelKeyword("carlin", 110, Position(32387, 31820, 6))
 addTravelKeyword("venore", 150, Position(32954, 32022, 6))
 
 keywordHandler:addKeyword({ "sail" }, StdModule.say, { npcHandler = npcHandler, text = "Where do you want to go? To {Carlin}, {Venore} or {Thais}?" })

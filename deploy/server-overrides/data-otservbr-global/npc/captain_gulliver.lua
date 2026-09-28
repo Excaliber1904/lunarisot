@@ -66,8 +66,8 @@ local function addTravelKeyword(keyword, cost, destination, action)
 end
 
 addTravelKeyword("thais", 150, Position(32311, 32210, 6))
-addTravelKeyword("krailos", 180, Position(33493, 31712, 6))
-addTravelKeyword("issavi", 130, Position(33902, 31462, 6))
+addTravelKeyword("krailos", 60, Position(33493, 31712, 6))
+addTravelKeyword("issavi", 120, Position(33902, 31462, 6))
 
 -- Kick
 keywordHandler:addKeyword({ "kick" }, StdModule.kick, { npcHandler = npcHandler, destination = { Position(33487, 31986, 7), Position(33486, 31984, 7) } })
