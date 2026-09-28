@@ -1,25 +1,22 @@
+-- Raid names are those of the Lua raids (Raid.registry): scripts/raids/* and the raids.xml raids of
+-- scripts/raids/legacy.lua. (The names used here did not exist, so only "Orc Backpack" ever started; "Titanica" and
+-- "Halloween Hare" have no raid at all and were removed.)
 local raidSchedule = {
 	["Tuesday"] = {
-		["16:00"] = { raidName = "Midnight Panther" },
+		["16:00"] = { raidName = "tiquanda.midnight-panther" },
 	},
 	["Wednesday"] = {
-		["12:00"] = { raidName = "Draptor" },
+		["12:00"] = { raidName = "farmine.draptor" },
 	},
 	["Thursday"] = {
-		["19:00"] = { raidName = "Undead Cavebear" },
-	},
-	["Friday"] = {
-		["06:00"] = { raidName = "Titanica" },
+		["19:00"] = { raidName = "undead-cavebear" },
 	},
 	["Saturday"] = {
-		["20:00"] = { raidName = "Draptor" },
+		["20:00"] = { raidName = "farmine.draptor" },
 	},
 	["Sunday"] = {
-		["15:00"] = { raidName = "Midnight Panther" },
+		["15:00"] = { raidName = "tiquanda.midnight-panther" },
 		["13:00"] = { raidName = "Orc Backpack" },
-	},
-	["31/10"] = {
-		["16:00"] = { raidName = "Halloween Hare" },
 	},
 }
 
@@ -41,12 +38,11 @@ function spawnRaidsEvent.onThink(interval, lastExecution, thinkInterval)
 		for i = 1, #raidsToSpawn do
 			local currentRaidSchedule = raidsToSpawn[i][getRealTime()]
 			if currentRaidSchedule and not currentRaidSchedule.alreadyExecuted then
-				-- the raids.xml raids run in the Lua raid system now (scripts/raids/legacy.lua)
 				local raid = Raid.registry[currentRaidSchedule.raidName]
 				if raid then
 					raid:tryStart(true)
 				else
-					Game.startRaid(currentRaidSchedule.raidName)
+					logger.error("[SpawnRaidsEvent] no raid named {}", currentRaidSchedule.raidName)
 				end
 				currentRaidSchedule.alreadyExecuted = true
 			end

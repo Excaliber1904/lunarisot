@@ -1,0 +1,2 @@
+-- TibiaOT: emptied. The same raid (same Raid and Zone name) is defined in scripts/raids/monsters/wild_horses.lua; with both,
+-- whichever file loaded last replaced the other's settings.
