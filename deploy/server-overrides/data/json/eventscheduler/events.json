@@ -6,7 +6,7 @@
 			"enddate": "12/13/2026",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 12 Dec, from 06:00 (US Eastern). LunarisOT opens its gates. Make your character on the website and be there from the first minute!",
+			"description": "Sat 12 Dec, from 06:00 (US Eastern). LunarisOT opens its gates. Make your character on the website and be there from the first minute!\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#4a3b12",
 				"colorlight": "#6b5519"
@@ -23,7 +23,7 @@
 			"enddate": "12/15/2026",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 12 Dec 06:00 to Tue 15 Dec 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Sat 12 Dec 06:00 to Tue 15 Dec 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -40,7 +40,7 @@
 			"enddate": "12/14/2026",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sun 13 Dec, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Sun 13 Dec, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -61,7 +61,7 @@
 				"exprate": 200,
 				"skillrate": 200
 			},
-			"description": "Wed 23 Dec 06:00 to Mon 28 Dec 06:00 (US Eastern). Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).",
+			"description": "Wed 23 Dec 06:00 to Mon 28 Dec 06:00 (US Eastern). Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#002d00",
 				"colorlight": "#004400"
@@ -83,7 +83,7 @@
 				"doublebosstiary": true,
 				"spawnrate": 150
 			},
-			"description": "Fri 1 Jan 06:00 to Mon 4 Jan 06:00 (US Eastern). Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.",
+			"description": "Fri 1 Jan 06:00 to Mon 4 Jan 06:00 (US Eastern). Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#3a4f2a",
 				"colorlight": "#4f713a"
@@ -103,7 +103,7 @@
 			"ingame": {
 				"spawnrate": 500
 			},
-			"description": "Fri 8 Jan 06:00 to Mon 11 Jan 06:00 (US Eastern). Monsters respawn five times faster.",
+			"description": "Fri 8 Jan 06:00 to Mon 11 Jan 06:00 (US Eastern). Monsters respawn five times faster.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#4d2f00",
 				"colorlight": "#6e3e00"
@@ -120,7 +120,7 @@
 			"enddate": "01/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Tue 12 Jan 06:00 to Fri 15 Jan 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Tue 12 Jan 06:00 to Fri 15 Jan 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -137,7 +137,7 @@
 			"enddate": "01/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Wed 13 Jan, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Wed 13 Jan, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -157,7 +157,7 @@
 			"ingame": {
 				"fastexercise": true
 			},
-			"description": "Fri 15 Jan 06:00 to Mon 18 Jan 06:00 (US Eastern). Exercise weapons train twice as fast.",
+			"description": "Fri 15 Jan 06:00 to Mon 18 Jan 06:00 (US Eastern). Exercise weapons train twice as fast.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#5a3a2a",
 				"colorlight": "#7b4f3a"
@@ -177,7 +177,7 @@
 			"ingame": {
 				"forgechance": 120
 			},
-			"description": "Fri 22 Jan 06:00 to Mon 25 Jan 06:00 (US Eastern). Forge fusions and transfers succeed more often: 70% instead of 50%.",
+			"description": "Fri 22 Jan 06:00 to Mon 25 Jan 06:00 (US Eastern). Forge fusions and transfers succeed more often: 70% instead of 50%.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#2b3e50",
 				"colorlight": "#3d5a73"
@@ -197,7 +197,7 @@
 			"ingame": {
 				"spawnrate": 200
 			},
-			"description": "Fri 29 Jan 06:00 to Mon 1 Feb 06:00 (US Eastern). Monsters respawn twice as fast.",
+			"description": "Fri 29 Jan 06:00 to Mon 1 Feb 06:00 (US Eastern). Monsters respawn twice as fast.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#4d2f00",
 				"colorlight": "#6e3e00"
@@ -218,7 +218,7 @@
 				"exprate": 200,
 				"skillrate": 200
 			},
-			"description": "Fri 5 Feb 06:00 to Mon 8 Feb 06:00 (US Eastern). Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).",
+			"description": "Fri 5 Feb 06:00 to Mon 8 Feb 06:00 (US Eastern). Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#002d00",
 				"colorlight": "#004400"
@@ -235,7 +235,7 @@
 			"enddate": "02/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Fri 12 Feb 06:00 to Mon 15 Feb 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Fri 12 Feb 06:00 to Mon 15 Feb 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -257,7 +257,7 @@
 				"doublebosstiary": true,
 				"spawnrate": 150
 			},
-			"description": "Fri 12 Feb 06:00 to Mon 15 Feb 06:00 (US Eastern). Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.",
+			"description": "Fri 12 Feb 06:00 to Mon 15 Feb 06:00 (US Eastern). Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#3a4f2a",
 				"colorlight": "#4f713a"
@@ -274,7 +274,7 @@
 			"enddate": "02/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 13 Feb, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Sat 13 Feb, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -294,7 +294,7 @@
 			"ingame": {
 				"fastexercise": true
 			},
-			"description": "Fri 19 Feb 06:00 to Mon 22 Feb 06:00 (US Eastern). Exercise weapons train twice as fast.",
+			"description": "Fri 19 Feb 06:00 to Mon 22 Feb 06:00 (US Eastern). Exercise weapons train twice as fast.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#5a3a2a",
 				"colorlight": "#7b4f3a"
@@ -314,7 +314,7 @@
 			"ingame": {
 				"forgechance": 120
 			},
-			"description": "Fri 26 Feb 06:00 to Mon 1 Mar 06:00 (US Eastern). Forge fusions and transfers succeed more often: 70% instead of 50%.",
+			"description": "Fri 26 Feb 06:00 to Mon 1 Mar 06:00 (US Eastern). Forge fusions and transfers succeed more often: 70% instead of 50%.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#2b3e50",
 				"colorlight": "#3d5a73"
@@ -334,7 +334,7 @@
 			"ingame": {
 				"spawnrate": 500
 			},
-			"description": "Fri 5 Mar 06:00 to Mon 8 Mar 06:00 (US Eastern). Monsters respawn five times faster.",
+			"description": "Fri 5 Mar 06:00 to Mon 8 Mar 06:00 (US Eastern). Monsters respawn five times faster.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#4d2f00",
 				"colorlight": "#6e3e00"
@@ -351,7 +351,7 @@
 			"enddate": "03/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Fri 12 Mar 06:00 to Mon 15 Mar 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Fri 12 Mar 06:00 to Mon 15 Mar 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -368,7 +368,7 @@
 			"enddate": "03/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 13 Mar, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Sat 13 Mar, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -385,7 +385,7 @@
 			"enddate": "04/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Mon 12 Apr 06:00 to Thu 15 Apr 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Mon 12 Apr 06:00 to Thu 15 Apr 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -402,7 +402,7 @@
 			"enddate": "04/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Tue 13 Apr, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Tue 13 Apr, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -419,7 +419,7 @@
 			"enddate": "05/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Wed 12 May 06:00 to Sat 15 May 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Wed 12 May 06:00 to Sat 15 May 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -436,7 +436,7 @@
 			"enddate": "05/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Thu 13 May, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Thu 13 May, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -453,7 +453,7 @@
 			"enddate": "06/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 12 Jun 06:00 to Tue 15 Jun 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Sat 12 Jun 06:00 to Tue 15 Jun 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -470,7 +470,7 @@
 			"enddate": "06/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sun 13 Jun, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Sun 13 Jun, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -487,7 +487,7 @@
 			"enddate": "07/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Mon 12 Jul 06:00 to Thu 15 Jul 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Mon 12 Jul 06:00 to Thu 15 Jul 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -504,7 +504,7 @@
 			"enddate": "07/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Tue 13 Jul, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Tue 13 Jul, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -521,7 +521,7 @@
 			"enddate": "08/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Thu 12 Aug 06:00 to Sun 15 Aug 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Thu 12 Aug 06:00 to Sun 15 Aug 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -538,7 +538,7 @@
 			"enddate": "08/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Fri 13 Aug, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Fri 13 Aug, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -555,7 +555,7 @@
 			"enddate": "09/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sun 12 Sep 06:00 to Wed 15 Sep 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Sun 12 Sep 06:00 to Wed 15 Sep 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -572,7 +572,7 @@
 			"enddate": "09/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Mon 13 Sep, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Mon 13 Sep, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -589,7 +589,7 @@
 			"enddate": "10/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Tue 12 Oct 06:00 to Fri 15 Oct 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Tue 12 Oct 06:00 to Fri 15 Oct 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -606,7 +606,7 @@
 			"enddate": "10/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Wed 13 Oct, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Wed 13 Oct, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -623,7 +623,7 @@
 			"enddate": "11/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Fri 12 Nov 06:00 to Mon 15 Nov 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Fri 12 Nov 06:00 to Mon 15 Nov 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -640,7 +640,7 @@
 			"enddate": "11/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sat 13 Nov, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Sat 13 Nov, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -657,7 +657,7 @@
 			"enddate": "12/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Sun 12 Dec 06:00 to Wed 15 Dec 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.",
+			"description": "Sun 12 Dec 06:00 to Wed 15 Dec 06:00 (US Eastern). The full moon rises over Grimvale, and its bandits turn into were-creatures.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -674,7 +674,7 @@
 			"enddate": "12/14/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "Mon 13 Dec, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"description": "Mon 13 Dec, from 06:00 (US Eastern). The full moon reaches its apex, and Feroxa awaits in Grimvale.\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"

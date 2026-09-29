@@ -49,7 +49,10 @@ foreach ($e in $json.events) {
 	$inv = [Globalization.CultureInfo]::InvariantCulture
 	$s = [DateTime]::ParseExact($e.startdate, 'MM/dd/yyyy', $inv); $f = [DateTime]::ParseExact($e.enddate, 'MM/dd/yyyy', $inv)
 	$when = if (($f - $s).Days -eq 1) { $s.ToString('ddd d MMM', $inv) + ', from 06:00 (US Eastern). ' } else { $s.ToString('ddd d MMM', $inv) + ' 06:00 to ' + $f.ToString('ddd d MMM', $inv) + ' 06:00 (US Eastern). ' }
-	Check ($e.description.StartsWith($when) -and $e.description.Length -le 200) "'$($e.name)' $($e.startdate) text starts with its dates ('$($when.Trim())') and is short"
+	# ...and ends, after a blank line, with where to find every event (owner)
+	$footer = "`n`nSee every event: click the Event Schedule for the calendar, or open Events on the website."
+	$body = if ($e.description.EndsWith($footer)) { $e.description.Substring(0, $e.description.Length - $footer.Length) } else { '' }
+	Check ($body.StartsWith($when) -and $body.Length -le 200 -and -not $body.Contains("`n")) "'$($e.name)' $($e.startdate) text starts with its dates ('$($when.Trim())'), is short and ends with where to see every event"
 }
 $moons = @($json.events | Where-Object name -eq 'Full Moon')
 Check ($moons.Count -ge 12) "$($moons.Count) Full Moon entries"

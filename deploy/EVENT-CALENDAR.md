@@ -30,7 +30,7 @@ were-creatures), with its own one-day **Feroxa** entry on the 13th (the client s
 ## Adding a month
 
 Copy an entry of the same kind and change `startdate`/`enddate`. Dates are **month/day/year** (`"02/05/2027"` is
-5 February), exactly as Canary reads them. The client's Event Schedule shows no dates, so every description starts with them, exactly like this: `Fri 5 Feb 06:00 to Mon 8 Feb 06:00 (US Eastern). ` (a one-day event: `Sat 13 Feb, from 06:00 (US Eastern). `), then one or two short, plain sentences (at most 200 letters in all; the client shows it as a tooltip).
+5 February), exactly as Canary reads them. The client's Event Schedule shows no dates, so every description starts with them, exactly like this: `Fri 5 Feb 06:00 to Mon 8 Feb 06:00 (US Eastern). ` (a one-day event: `Sat 13 Feb, from 06:00 (US Eastern). `), then one or two short, plain sentences (at most 200 letters in all; the client shows it as a tooltip), then a blank line and always the same ending: `\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.`
 
 | `ingame` key | Effect |
 |---|---|

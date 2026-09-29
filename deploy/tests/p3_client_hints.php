@@ -48,9 +48,9 @@ unlink($file);
 $real = Hints::build($root . '/server/data/json/eventscheduler/events.json', mktime(12, 0, 0, 9, 28, 2026));
 $format = true;
 foreach ($real as $h) {
-	$format = $format && array_keys($h) === ['title', 'richText'] && $h['title'] !== '' && $h['richText'] !== '' && mb_strlen($h['richText']) <= 220;
+	$format = $format && array_keys($h) === ['title', 'richText'] && $h['title'] !== '' && $h['richText'] !== '' && mb_strlen($h['richText']) <= 330;
 }
-check($format, count($real) . ' hints from the real calendar: { title, richText }, each at most 220 letters');
+check($format, count($real) . ' hints from the real calendar: { title, richText }, each at most 330 letters');
 check(str_starts_with($real[0]['richText'], 'LunarisOT Launch: Sat 12 Dec'), 'before the launch the first hint is the launch: "' . $real[0]['richText'] . '"');
 check(!array_filter($real, fn($h) => stripos($h['richText'] . $h['title'], 'tibia.com') !== false || stripos($h['richText'], 'cipsoft') !== false), 'no hint sends players to tibia.com');
 
