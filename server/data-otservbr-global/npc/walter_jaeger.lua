@@ -299,6 +299,16 @@ local function processItemInboxPurchase(player, name, id)
 	return false
 end
 
+-- TibiaOT: points spent here are counted (player KV) so Walter can answer "spent", which his greeting offers.
+local SPENT_KEY = "walter-jaeger.htp-spent"
+local function spendPoints(player, points)
+	if not player:removeTaskHuntingPoints(points) then
+		return false
+	end
+	player:kv():set(SPENT_KEY, (player:kv():get(SPENT_KEY) or 0) + points)
+	return true
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -319,10 +329,9 @@ local function creatureSayCallback(npc, creature, type, message)
 		npcHandler:say("Right now you have " .. player:getTaskHuntingPoints() .. " HTP.", npc, creature)
 		npcHandler:setTopic(playerId, 0)
 
-		-- Add task hunting points history here.
-		--elseif MsgContains(message, "spent") then
-		--	npcHandler:say("You have already spent " .. nil .. " HTP.", npc, creature)
-		--	npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "spent") then
+		npcHandler:say("You have already spent " .. (player:kv():get(SPENT_KEY) or 0) .. " HTP.", npc, creature)
+		npcHandler:setTopic(playerId, 0)
 
 		-- Rewards topic
 	elseif npcHandler:getTopic(playerId) == 1 then
@@ -380,7 +389,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				local offerTable = getOfferByName(message, config.trophies, npcHandler:getTopic(playerId))
 				if offerTable ~= nil then
 					if player:getTaskHuntingPoints() >= offerTable.value then
-						if processItemInboxPurchase(player, offerTable.name, offerTable.itemId) and player:removeTaskHuntingPoints(offerTable.value) then
+						if processItemInboxPurchase(player, offerTable.name, offerTable.itemId) and spendPoints(player, offerTable.value) then
 							npcHandler:say("Here you have it.", npc, creature)
 						else
 							npcHandler:say("Sorry, but you don't have enough slots on your inbox or capacity.", npc, creature)
@@ -398,7 +407,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				local offerTable = getOfferByName(message, config.furniture, npcHandler:getTopic(playerId))
 				if offerTable ~= nil then
 					if player:getTaskHuntingPoints() >= offerTable.value then
-						if processItemInboxPurchase(player, offerTable.name, offerTable.itemId) and player:removeTaskHuntingPoints(offerTable.value) then
+						if processItemInboxPurchase(player, offerTable.name, offerTable.itemId) and spendPoints(player, offerTable.value) then
 							npcHandler:say("Here you have it.", npc, creature)
 						else
 							npcHandler:say("Sorry, but you don't have enough slots on your inbox or capacity.", npc, creature)
@@ -419,11 +428,12 @@ local function creatureSayCallback(npc, creature, type, message)
 						local points = offerTable.base
 						if player:hasOutfit(offerTable.male) or player:hasOutfit(offerTable.female) then
 							npcHandler:say("You already have this outfit.", npc, creature)
-						elseif player:removeTaskHuntingPoints(points) then
-							-- Add task hunting points history here.
+						elseif spendPoints(player, points) then
 							player:addOutfit(offerTable.male)
 							player:addOutfit(offerTable.female)
 							npcHandler:say("Here you have it.", npc, creature)
+						else -- TibiaOT: answered nothing before
+							npcHandler:say("Sorry, but you don't have enough hunting task points.", npc, creature)
 						end
 					elseif MsgContains(message, "first") then
 						local points = offerTable.firstAddon
@@ -431,8 +441,7 @@ local function creatureSayCallback(npc, creature, type, message)
 							npcHandler:say("First you need to buy the base addon to unlock this addon.", npc, creature)
 						elseif player:hasOutfit(offerTable.male, 1) or player:hasOutfit(offerTable.female, 1) then
 							npcHandler:say("You already have this addon.", npc, creature)
-						elseif player:removeTaskHuntingPoints(points) then
-							-- Add task hunting points history here.
+						elseif spendPoints(player, points) then
 							player:addOutfitAddon(offerTable.male, 1)
 							player:addOutfitAddon(offerTable.female, 1)
 							npcHandler:say("Here you have it.", npc, creature)
@@ -445,8 +454,7 @@ local function creatureSayCallback(npc, creature, type, message)
 							npcHandler:say("First you need to buy the base addon to unlock this addon.", npc, creature)
 						elseif player:hasOutfit(offerTable.male, 2) or player:hasOutfit(offerTable.female, 2) then
 							npcHandler:say("You already have this addon.", npc, creature)
-						elseif player:removeTaskHuntingPoints(points) then
-							-- Add task hunting points history here.
+						elseif spendPoints(player, points) then
 							player:addOutfitAddon(offerTable.male, 2)
 							player:addOutfitAddon(offerTable.female, 2)
 							npcHandler:say("Here you have it.", npc, creature)
@@ -468,10 +476,11 @@ local function creatureSayCallback(npc, creature, type, message)
 					local points = offerTable.value
 					if player:hasMount(offerTable.mountId) then
 						npcHandler:say("You already have this mount.", npc, creature)
-					elseif player:removeTaskHuntingPoints(points) then
-						-- Add task hunting points history here.
+					elseif spendPoints(player, points) then
 						player:addMount(offerTable.mountId)
 						npcHandler:say("Here you have it.", npc, creature)
+					else -- TibiaOT: answered nothing before
+						npcHandler:say("Sorry, but you don't have enough hunting task points.", npc, creature)
 					end
 				else
 					return true
@@ -492,8 +501,13 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
 -- Dialogue keywords the NPC answers on the official server
 keywordHandler:addKeyword({ "moderate" }, StdModule.say, { npcHandler = npcHandler, text = "Too much of anything is always a problem. Nothing in excess! That's my motto." })
-keywordHandler:addKeyword({ "falconer" }, StdModule.say, { npcHandler = npcHandler, text = "The base Falconer outfit costs 100,000 HTP, the first addon 35,000 HTP and the second addon 35,000 HTP." })
-keywordHandler:addKeyword({ "antelope" }, StdModule.say, { npcHandler = npcHandler, text = "The antelope mount costs 145,000 HTP." })
+-- TibiaOT: the price answers only outside a purchase; in the outfit or mount offer these words belong to the shop (before,
+-- they caught them and nobody could buy the Falconer outfit or the Antelope)
+local function notShopping(player)
+	return npcHandler:getTopic(player:getId()) == 0
+end
+keywordHandler:addKeyword({ "falconer" }, StdModule.say, { npcHandler = npcHandler, text = "The base Falconer outfit costs 100,000 HTP, the first addon 35,000 HTP and the second addon 35,000 HTP." }, notShopping)
+keywordHandler:addKeyword({ "antelope" }, StdModule.say, { npcHandler = npcHandler, text = "The antelope mount costs 145,000 HTP." }, notShopping)
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "My name is Walter Jaeger. Hunting is for me a necessary process to keep the creatures in Tibia in a sustainable balance. None of the creatures should gain the upper hand." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am the commissioner for hunting in Tibia. It is important to keep populations of all creatures at a moderate level. That's why the prey hunting tasks are that important." })
 
