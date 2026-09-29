@@ -200,7 +200,10 @@ local function normalizeOffer(offer)
 	end
 
 	if offer.coinType == nil then
-		offer.coinType = GameStore.CoinType.Transferable
+		-- TibiaOT: ordinary offers take any Tibia Coins (as on real Tibia). Canary defaulted every offer to
+		-- "Transferable", which the client shows as payable only with transferable coins ("You do not have enough
+		-- Transferable Tibia Coins"), so non-transferable coins (Lunari bought on the website) could buy nothing.
+		offer.coinType = GameStore.CoinType.Coin
 	else
 		local isValidCoinType = false
 		for _, value in pairs(GameStore.CoinType) do

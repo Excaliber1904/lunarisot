@@ -72,6 +72,14 @@ $client->send("\xFA"); // open the store
 $m = waitFor($client, 3, fn($m) => balanceIn($m) !== null);
 check($m !== null && balanceIn($m)['coins'] === $coins, "the store opens with the balance {$coins}");
 
+// the offer list tells the client which coins pay for each offer (offer id u32, count u16, price u32, coin type u8):
+// Canary sent 1 (transferable only) for every offer, so the client refused non-transferable coins itself
+$client->send("\xFB\x02" . pack('v', strlen('Useful Things')) . 'Useful Things'); // open the category
+$wildcard = pack('V', 1) . pack('v', 1) . pack('V', 10); // offer 1: one Prey Wildcard for 10 coins
+$m = waitFor($client, 3, fn($m) => str_contains($m, $wildcard));
+$coinType = $m === null ? null : ord($m[strpos($m, $wildcard) + strlen($wildcard)]);
+check($coinType === 0, 'the client is told the Prey Wildcard takes any Tibia Coins (coin type ' . var_export($coinType, true) . ', 1 = transferable only)');
+
 // the website purchase, while the character is online with the store open
 passthru('"' . PHP_BINARY . '" "' . __DIR__ . '/p2_payments.php" pay stripe', $exit);
 check($exit === 0, 'Stripe sandbox purchase on the website (+790 Lunari)');

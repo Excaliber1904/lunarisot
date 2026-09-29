@@ -241,6 +241,27 @@ local function removeCombinedCoinsBalance(self, coins)
 	return removed
 end
 
+-- TibiaOT: an ordinary offer is paid with any Tibia Coins, the non-transferable ones first (as on real Tibia), so
+-- Lunari bought on the website (non-transferable) pay for it.
+local function removeAnyCoinsBalance(self, coins)
+	local fromRegular = math.min(self:getTibiaCoins(), coins)
+	local fromTransferable = coins - fromRegular
+	if fromTransferable > self:getTransferableCoins() then
+		return false
+	end
+	if fromRegular > 0 and self:removeTibiaCoins(fromRegular) ~= true then
+		return false
+	end
+	if fromTransferable > 0 and self:removeTransferableCoins(fromTransferable) ~= true then
+		if fromRegular > 0 then
+			self:addTibiaCoins(fromRegular)
+		end
+		return false
+	end
+	sendStoreBalanceUpdating(self:getId(), true)
+	return true
+end
+
 local function makeCoinTransaction(self, offer, desc)
 	local op = false
 
@@ -268,8 +289,8 @@ local function makeCoinTransaction(self, offer, desc)
 		playerKV:set(GameStore.Kv.expBoostCount, expBoostCount + 1)
 	end
 
-	if offer.coinType == GameStore.CoinType.Coin and self:canRemoveCoins(price) then
-		op = self:removeCoinsBalance(price)
+	if offer.coinType == GameStore.CoinType.Coin and self:canPayForOffer(price, offer.coinType) then
+		op = removeAnyCoinsBalance(self, price)
 	elseif offer.coinType == GameStore.CoinType.Transferable and self:canPayForOffer(price, offer.coinType) then
 		op = removeCombinedCoinsBalance(self, price)
 	end
@@ -283,7 +304,8 @@ end
 
 local function canPayForOffer(self, coinsToRemove, coinType)
 	if coinType == GameStore.CoinType.Coin then
-		return self:canRemoveCoins(coinsToRemove)
+		-- TibiaOT: any Tibia Coins (non-transferable first, see removeAnyCoinsBalance)
+		return ((self:getTransferableCoins() or 0) + (self:getTibiaCoins() or 0)) >= coinsToRemove
 	end
 
 	if coinType == GameStore.CoinType.Transferable then
