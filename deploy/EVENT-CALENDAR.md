@@ -5,6 +5,9 @@ LunarisOT's weekend events (owner decision D20, option B). The calendar lives in
 to `server/`). Canary reads it at every start, so events switch at the daily server save (06:00 server time, US
 Eastern). The login server reads it on every request, so the client's event calendar shows changes at once.
 
+Players see the same file in the game (`!events`, and a line at login while an event is on), on the website's Event
+Schedule (`/events`, and the "today" box) and in the client (Event Schedule and Hint panel on the login screen).
+
 Check every change with `powershell -ExecutionPolicy Bypass -File deploy\tests\p3_event_calendar.ps1`.
 
 ## The rotation

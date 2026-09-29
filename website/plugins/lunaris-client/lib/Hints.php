@@ -12,7 +12,7 @@ class Hints
 		['Commands', 'Say !commands in the game to see every player command and what it does.'],
 		['Autoloot', 'Say !autoloot on and the loot of the monsters you kill goes straight to your backpacks, following your Quick Loot settings.'],
 		['A Safe Start', 'Up to level 50 you have every blessing for free and +50% experience, so dying costs you little while you learn.'],
-		['Weekend Events', 'There is an event every weekend: Double XP, Rapid Respawn, Double Bestiary, Fast Exercise or Forge Time. Hover over the Event Schedule to see when.'],
+		['Weekend Events', 'There is an event every weekend: Double XP, Rapid Respawn, Double Bestiary, Fast Exercise or Forge Time. Say !events in the game or open Events on the website to see when.'],
 		['Full Moon', 'From the 12th to the 15th of every month, the full moon turns the bandits of Grimvale into were-creatures. On the 13th, Feroxa comes.'],
 		['Boosted Creature', 'Every day one creature and one boss are boosted and give more. You see today\'s on this screen.'],
 		['Daily Reward', 'Collect your daily reward at a reward shrine every day to build your streak.'],
@@ -27,36 +27,16 @@ class Hints
 		['Loyalty', 'Your account earns loyalty every day, which slowly raises your skills. It is earned with time only, never bought.'],
 	];
 
-	// Events that have not ended at $now, soonest first: [name, description, start, end, active]. Dates are read like
-	// Canary's EventsScheduler (month/day/year, starthour/endhour or hour, default 00:00 and 23:59:59).
+	// Events that have not ended at $now, soonest first: [name, description, start, end, active], read by the events
+	// plugin exactly like Canary's EventsScheduler (website/plugins/lunaris-events/lib/EventCalendar.php).
 	public static function upcomingEvents(string $file, int $now): array
 	{
-		$json = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
-		$events = [];
-		foreach ((array)($json['events'] ?? []) as $event) {
-			$startHour = $event['starthour'] ?? $event['hour'] ?? '00:00';
-			$endHour = $event['endhour'] ?? $event['hour'] ?? '23:59:59';
-			$start = self::time((string)($event['startdate'] ?? ''), (string)$startHour);
-			$end = self::time((string)($event['enddate'] ?? ''), (string)$endHour);
-			if ($start === null || $end === null || $end < $start || $end <= $now) {
-				continue;
-			}
-			$events[] = [(string)($event['name'] ?? ''), (string)($event['description'] ?? ''), $start, $end, $start <= $now];
+		require_once dirname(__DIR__, 2) . '/lunaris-events/lib/EventCalendar.php';
+		$list = [];
+		foreach (\LunarisEvents\EventCalendar::current($now, \LunarisEvents\EventCalendar::events($file)) as $e) {
+			$list[] = [$e['name'], $e['description'], $e['start'], $e['end'], $e['start'] <= $now];
 		}
-		usort($events, fn($a, $b) => $a[2] <=> $b[2]);
-		return $events;
-	}
-
-	private static function time(string $date, string $hour): ?int
-	{
-		if (!preg_match('#^\s*(\d+)/(\d+)/(\d+)\s*$#', $date, $d) || !preg_match('#^\s*(\d+):(\d+)(?::(\d+))?\s*$#', $hour, $h)) {
-			return null;
-		}
-		if (!checkdate((int)$d[1], (int)$d[2], (int)$d[3])) {
-			return null;
-		}
-		$time = mktime((int)$h[1], (int)$h[2], (int)($h[3] ?? 0), (int)$d[1], (int)$d[2], (int)$d[3]);
-		return $time === false ? null : $time;
+		return $list;
 	}
 
 	// The hint list: what is on now and the next events first, then one event hint after every two tips, so the

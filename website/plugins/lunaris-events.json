@@ -1,0 +1,22 @@
+{
+	"name": "LunarisOT Events",
+	"description": "The game's event calendar on the website: the Event Schedule page (/events), today's boosted creature and boss, and the weekly raids. Also read by the client's Hint panel (lunaris-client).",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"autoload": {
+		"pages": true,
+		"pages-sub-folders": false,
+		"admin-pages": false,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-events.json",
+		"plugins/lunaris-events"
+	]
+}

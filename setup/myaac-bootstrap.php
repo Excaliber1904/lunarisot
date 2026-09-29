@@ -458,17 +458,19 @@ foreach ($trustPages as $pageName => [$pageTitle, $pageBody]) {
 	}
 }
 $pdo->prepare("UPDATE myaac_pages SET title = ?, body = ? WHERE name = 'rules' AND body LIKE '%Copkiller%'")->execute($trustPages['rules']);
-// ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes)
+// ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under
+// Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events)
 $menuExists = $pdo->prepare('SELECT COUNT(*) FROM myaac_menu WHERE `template` = ? AND `link` = ?');
 $insertMenu = $pdo->prepare("INSERT INTO myaac_menu (`template`, `name`, `link`, `access`, `blank`, `color`, `category`, `ordering`, `enabled`) VALUES (?, ?, ?, 0, 0, '', ?, ?, 1)");
 foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
-	foreach ([['Terms of Service', 'terms', 2, 5], ['Refunds', 'refunds', 2, 6], ['Privacy', 'privacy', 2, 7], ['Where Your Money Goes', 'where-your-money-goes', 6, 3]] as [$menuName, $menuLink, $menuCategory, $menuOrder]) {
+	foreach ([['Terms of Service', 'terms', 2, 5], ['Refunds', 'refunds', 2, 6], ['Privacy', 'privacy', 2, 7], ['Where Your Money Goes', 'where-your-money-goes', 6, 3], ['Event Schedule', 'events', 1, 2]] as [$menuName, $menuLink, $menuCategory, $menuOrder]) {
 		$menuExists->execute([$menuTemplate, $menuLink]);
 		if ((int)$menuExists->fetchColumn() === 0) {
 			$insertMenu->execute([$menuTemplate, $menuName, $menuLink, $menuCategory, $menuOrder]);
 		}
 	}
 }
+$pdo->exec("UPDATE myaac_menu SET ordering = 3 WHERE link = 'change-log' AND category = 1 AND ordering = 2"); // after the Event Schedule
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

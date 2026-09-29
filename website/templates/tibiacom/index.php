@@ -436,7 +436,19 @@ foreach($config['menu_categories'] as $id => $cat) {
         </div>
         <div id="ThemeboxesColumn">
           <div id="RightArtwork">
+<?php
+	// LunarisOT: the header monster is today's boosted creature (plugins/lunaris-events), like tibia.com's header;
+	// the template's fixed "monster of the week" stays as the fallback
+	$lunarisBoosted = null;
+	if (is_file(PLUGINS . 'lunaris-events/lib/bootstrap.php')) {
+		require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
+		$lunarisBoosted = \LunarisEvents\Today::creature();
+	}
+	if ($lunarisBoosted !== null && $lunarisBoosted['image']) { ?>
+            <img id="Monster" src="<?php echo htmlspecialchars($lunarisBoosted['image']); ?>" style="object-fit: scale-down; image-rendering: pixelated;" onClick="window.location = '<?php echo htmlspecialchars(getLink('events')); ?>#today';" alt="Today's boosted creature: <?php echo htmlspecialchars($lunarisBoosted['name']); ?>" title="Today's boosted creature: <?php echo htmlspecialchars($lunarisBoosted['name']); ?>" />
+<?php } else { ?>
             <img id="Monster" src="images/monsters/<?php echo logo_monster() ?>.gif" onClick="window.location = '?subtopic=creatures&creature=<?php echo $config['logo_monster'] ?>';" alt="Monster of the Week" />
+<?php } ?>
             <img id="PedestalAndOnline" src="<?php echo $template_path; ?>/images/header/pedestal-and-online.gif" alt="Monster Pedestal and Players Online Box"/>
           <div id="PlayersOnline" onClick="window.location = '<?php echo getLink('online'); ?>'">
 		  <?php
