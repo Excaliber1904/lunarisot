@@ -45,7 +45,11 @@ foreach ($e in $json.events) {
 	Check (-not ($keys -contains 'bosscooldown')) "'$($e.name)' $($e.startdate) does not use bosscooldown (Canary only changes the Cyclopedia display)"
 	Check (($e.name -like '*Compensation*') -or -not ($keys | Where-Object { $_ -in 'lootrate', 'bosslootrate' })) "'$($e.name)' $($e.startdate) has no loot bonus (compensation events only)"
 	Check (-not $e.ingame -or (([int]$e.ingame.exprate -le 200) -and ([int]$e.ingame.skillrate -le 200))) "'$($e.name)' $($e.startdate) gives at most double experience and skills"
-	Check ($e.description.Length -gt 0 -and $e.description.Length -le 160) "'$($e.name)' $($e.startdate) has a short description"
+	# the client's Event Schedule shows no dates, so every text starts with them
+	$inv = [Globalization.CultureInfo]::InvariantCulture
+	$s = [DateTime]::ParseExact($e.startdate, 'MM/dd/yyyy', $inv); $f = [DateTime]::ParseExact($e.enddate, 'MM/dd/yyyy', $inv)
+	$when = if (($f - $s).Days -eq 1) { $s.ToString('ddd d MMM', $inv) + ', from 06:00 (US Eastern). ' } else { $s.ToString('ddd d MMM', $inv) + ' 06:00 to ' + $f.ToString('ddd d MMM', $inv) + ' 06:00 (US Eastern). ' }
+	Check ($e.description.StartsWith($when) -and $e.description.Length -le 200) "'$($e.name)' $($e.startdate) text starts with its dates ('$($when.Trim())') and is short"
 }
 $moons = @($json.events | Where-Object name -eq 'Full Moon')
 Check ($moons.Count -ge 12) "$($moons.Count) Full Moon entries"
