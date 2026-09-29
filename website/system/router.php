@@ -234,6 +234,14 @@ if(!empty($page) && preg_match('/^[A-z0-9\/\-]+$/', $page)) {
 	if ($cache->enabled() && $cache->fetch('routes_final', $tmp)) {
 		$routesFinal = unserialize($tmp);
 	}
+	elseif ($cache->enabled() && empty($routesFinal) && is_file(CACHE . 'route.cache')) {
+		// TibiaOT patch: the data cache was cleared but not route.cache, so the route list these legacy links need is
+		// gone and nothing rebuilds it (every ?subtopic= link answered 404). Drop route.cache and ask once more: the
+		// dispatcher rebuilds both.
+		@unlink(CACHE . 'route.cache');
+		header('Location: ' . $_SERVER['REQUEST_URI']);
+		exit;
+	}
 
 	foreach ($routesFinal as $route) {
 		if ($page === $route[1]) {
