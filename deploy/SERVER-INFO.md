@@ -39,8 +39,9 @@ high-level chase and a slower economy. The rate multiplies the monster's experie
 - **Low level**: +50% up to level 50.
 - **Stamina**: +50% while stamina is between 42:00 and 39:00 ("happy hours"); half experience and **no loot** at 14:00
   and below; nothing at 0.
-- **Boosted creature**: double experience, extra loot and faster respawn for the day's boosted creature. **Prey**: the
-  prey bonus.
+- **Boosted creature**: double experience, extra loot and faster respawn for the day's boosted creature (picked like real
+  Tibia: never Hard or Challenging, always one that spawns, no repeat within 30 days; the boosted boss also has no repeat
+  within 30 days and resets everyone's cooldown for it). **Prey**: the prey bonus (list reroll 150 gold per level).
 - **XP boosts** from the store and the daily reward, as in Tibia.
 
 The client's skills window shows the base rate for your current stage (it follows you when you level into the next

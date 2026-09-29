@@ -7,6 +7,11 @@ local function ServerSave()
 		Game.setGameState(GAME_STATE_CLOSED)
 	end
 	if configManager.getBoolean(configKeys.GLOBAL_SERVER_SAVE_SHUTDOWN) then
+		-- TibiaOT: the boosted creature and boss of the day that starts now, which Canary loads at the restart (data/libs/systems/daily_boosts.lua)
+		local ok, err = pcall(DailyBoosts.prepareNext)
+		if not ok then
+			logger.error("[DailyBoosts] the next pick failed, Canary picks at the restart: {}", tostring(err))
+		end
 		Game.setGameState(GAME_STATE_SHUTDOWN)
 	end
 
