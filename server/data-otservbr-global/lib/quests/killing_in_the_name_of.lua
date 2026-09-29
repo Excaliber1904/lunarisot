@@ -48,7 +48,7 @@ tasks = {
 			norepeatable = true,
 			premium = false,
 			creatures = {
-				"muglex clan footman ",
+				"muglex clan footman", -- TibiaOT: a trailing space matched no creature
 			},
 			rewards = {
 				{ type = "storage", value = { 17525, 1 } },
@@ -62,7 +62,7 @@ tasks = {
 			norepeatable = true,
 			premium = false,
 			creatures = {
-				"minotaur bruisers",
+				"minotaur bruiser", -- TibiaOT: the plural matched no creature
 			},
 			rewards = {
 				{ type = "storage", value = { 17526, 1 } },
@@ -299,7 +299,7 @@ tasks = {
 				"mammoth",
 			},
 			rewards = {
-				{ type = "exp", value = { 4000 } },
+				{ type = "exp", value = { 5000 } }, -- TibiaOT: 5,000 (TibiaWiki), was 4,000
 				{ type = "achievement", value = { "Meat Skewer" } },
 				{ type = "storage", value = { 34103, Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.BloodtuskCount, 1, 0 } },
 				{ type = "points", value = { 3 } },
@@ -327,7 +327,7 @@ tasks = {
 				"terramite",
 			},
 			rewards = {
-				{ type = "exp", value = { 1000 } },
+				{ type = "exp", value = { 2500 } }, -- TibiaOT: 2,500 (TibiaWiki), was 1,000
 				{ type = "points", value = { 2 } },
 			},
 		},
@@ -360,7 +360,7 @@ tasks = {
 			},
 		},
 		[11] = {
-			killsRequired = 300,
+			killsRequired = 200, -- TibiaOT: 200 kills and 2 points (TibiaWiki), was 300 kills and no points
 			raceName = "Gargoyles",
 			level = { 6, 49 },
 			premium = true,
@@ -369,6 +369,7 @@ tasks = {
 			},
 			rewards = {
 				{ type = "exp", value = { 1500 } },
+				{ type = "points", value = { 2 } },
 			},
 		},
 		[12] = {
@@ -383,7 +384,7 @@ tasks = {
 			},
 			rewards = {
 				{ type = "exp", value = { 12000 } },
-				{ type = "achievement", value = { "Breaking The Ice" } },
+				{ type = "achievement", value = { "Breaking the Ice" } }, -- TibiaOT: "Breaking The Ice" does not exist (Lua error, no achievement)
 				{ type = "storage", value = { 34104, Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.ShardheadCount, 1, 0 } },
 				{ type = "points", value = { 2 } },
 			},
@@ -526,7 +527,7 @@ tasks = {
 			},
 		},
 		[22] = {
-			killsRequired = 300,
+			killsRequired = 250, -- TibiaOT: 250 kills and 3 points (TibiaWiki), was 300 and 2
 			raceName = "Mutated Tigers",
 			level = { 50, 79 },
 			premium = true,
@@ -535,7 +536,7 @@ tasks = {
 			},
 			rewards = {
 				{ type = "exp", value = { 12000 } },
-				{ type = "points", value = { 2 } },
+				{ type = "points", value = { 3 } },
 			},
 		},
 		[23] = {
@@ -625,6 +626,7 @@ tasks = {
 				{ type = "exp", value = { 25000 } },
 				{ type = "achievement", value = { "Scorched Flames" } },
 				{ type = "storage", value = { 34113, Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.FlamebornCount, 1, 0 } },
+				{ type = "points", value = { 4 } }, -- TibiaOT: 4 points (TibiaWiki), had none
 			},
 		},
 		[28] = {
@@ -892,8 +894,10 @@ tasks = {
 			premium = true,
 			creatures = {
 				"demon",
+				"infernal demon", -- TibiaOT: counts too (TibiaWiki)
 			},
 			rewards = {
+				{ type = "exp", value = { 100000 } }, -- TibiaOT: 100,000 (TibiaWiki), had none
 				{ type = "item", value = { 9388, 1 } },
 				{ type = "storage", value = { 41300, 1 } },
 			},
@@ -995,7 +999,7 @@ function Player.canStartTask(self, name, table)
 				if v.rank then
 					if self:getPawAndFurRank() >= v.rank then
 						if v.storage then
-							if self:getStorageValue(v.storage[1]) >= v.storage then
+							if self:getStorageValue(v.storage[1]) >= v.storage[2] then -- TibiaOT: compared a number with the table
 								return true
 							end
 						else
