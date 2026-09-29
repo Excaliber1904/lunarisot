@@ -1,0 +1,29 @@
+{
+	"name": "LunarisOT Client Services",
+	"description": "What the game client's login screen reads from the website: the Hint panel (/client/hints: the next events from the game's event calendar and LunarisOT tips).",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"hooks": {
+		"lunaris-client-services": {
+			"type": "STARTUP",
+			"file": "plugins/lunaris-client/hooks/services.php",
+			"priority": 1
+		}
+	},
+	"autoload": {
+		"pages": false,
+		"pages-sub-folders": false,
+		"admin-pages": false,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-client.json",
+		"plugins/lunaris-client"
+	]
+}

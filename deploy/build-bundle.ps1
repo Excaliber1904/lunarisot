@@ -80,6 +80,8 @@ if ($Domain) {
 	$ini = $ini -replace '(?m)^createAccountUrl=.*$', "createAccountUrl=$base/account/create"
 	$ini = $ini -replace '(?m)^lostAccountUrl=.*$', "lostAccountUrl=$base/account/lost"
 	$ini = $ini -replace '(?m)^accessAccountUrl=.*$', "accessAccountUrl=$base/account/manage"
+	# the login screen's Hint panel: next events and LunarisOT tips (website/plugins/lunaris-client)
+	$ini = $ini -replace '(?m)^hintsUrl=.*$', "hintsUrl=$base/client/hints"
 	[IO.File]::WriteAllText("$cs\conf\config.ini", $ini, (New-Object Text.UTF8Encoding $false))
 	if ($ini -match '127\.0\.0\.1') { throw "config.ini still references 127.0.0.1" }
 
