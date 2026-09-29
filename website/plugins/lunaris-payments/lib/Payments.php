@@ -41,7 +41,7 @@ class UserError extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 2;
+	public const SCHEMA_VERSION = 3;
 	public const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
 	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
 	private const MAX_BODY = 262144;
@@ -118,6 +118,9 @@ final class Payments
 			KEY `account` (`account_id`, `created_at`),
 			KEY `payment` (`payment_id`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		// the game reads new ledger rows every few seconds to refresh online players' store balance
+		// (data/scripts/globalevents/tibiaot_store_balance.lua)
+		"ALTER TABLE `lunaris_coin_ledger` ADD INDEX IF NOT EXISTS `created` (`created_at`)",
 		// normally added by the game server (data/libs/systems/vip.lua); the website sells VIP too
 		"ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0",
 		// Founder packs bought: the game delivers them (data/libs/systems/founder.lua creates the same table)

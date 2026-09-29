@@ -44,6 +44,10 @@ if ($Restart) {
 }
 try {
 	Invoke-WebTest 'reset'
+	Write-Host '== Round 0: website purchase while the character is online with the store open (real client packets)'
+	& $php "$PSScriptRoot\p2_store_balance.php"
+	if ($LASTEXITCODE -ne 0) { $failed++ }
+	Invoke-WebTest 'reset'
 	Write-Host '== Round 1: Stripe payment, then the in-game store'
 	Invoke-WebTest 'pay', 'stripe'
 	Invoke-GameRound
