@@ -22,7 +22,7 @@ Every event runs from Friday's server save to Monday's (`starthour`/`endhour` `"
 Double XP only about once every two months, like real Tibia, so levels do not inflate on a server that never wipes.
 Real Tibia's extras: an extended **Holiday Double XP & Skill** from 23 December to the server save after the 27th, and
 the **Full Moon** from the server save of the 12th to the server save of the 15th of every month (Grimvale's
-were-creatures; Feroxa on the 13th). Add the Full Moon entries a year ahead.
+were-creatures), with its own one-day **Feroxa** entry on the 13th (the client shows one text on every day of an event, so the Full Moon's text must not name a day). Add both a year ahead.
 
 **Double Loot** only as compensation after a long unplanned downtime (like CipSoft): name the event
 "... Compensation" (the check refuses loot bonuses otherwise).

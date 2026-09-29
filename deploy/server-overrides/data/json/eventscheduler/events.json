@@ -6,13 +6,30 @@
 			"enddate": "12/15/2026",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "12/13/2026",
+			"enddate": "12/14/2026",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -86,13 +103,30 @@
 			"enddate": "01/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "01/13/2027",
+			"enddate": "01/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -184,7 +218,7 @@
 			"enddate": "02/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -215,6 +249,23 @@
 				"displaypriority": 5,
 				"isseasonal": 0,
 				"specialevent": 1
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "02/13/2027",
+			"enddate": "02/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
+				"isseasonal": 1,
+				"specialevent": 0
 			}
 		},
 		{
@@ -283,13 +334,30 @@
 			"enddate": "03/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "03/13/2027",
+			"enddate": "03/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -300,13 +368,30 @@
 			"enddate": "04/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "04/13/2027",
+			"enddate": "04/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -317,13 +402,30 @@
 			"enddate": "05/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "05/13/2027",
+			"enddate": "05/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -334,13 +436,30 @@
 			"enddate": "06/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "06/13/2027",
+			"enddate": "06/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -351,13 +470,30 @@
 			"enddate": "07/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "07/13/2027",
+			"enddate": "07/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -368,13 +504,30 @@
 			"enddate": "08/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "08/13/2027",
+			"enddate": "08/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -385,13 +538,30 @@
 			"enddate": "09/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "09/13/2027",
+			"enddate": "09/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -402,13 +572,30 @@
 			"enddate": "10/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "10/13/2027",
+			"enddate": "10/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}
@@ -419,7 +606,7 @@
 			"enddate": "11/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
@@ -431,18 +618,52 @@
 			}
 		},
 		{
+			"name": "Feroxa",
+			"startdate": "11/13/2027",
+			"enddate": "11/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
 			"name": "Full Moon",
 			"startdate": "12/12/2027",
 			"enddate": "12/15/2027",
 			"starthour": "06:00",
 			"endhour": "06:00",
-			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"description": "The full moon rises over Grimvale, and its bandits turn into were-creatures.",
 			"colors": {
 				"colordark": "#1f2a44",
 				"colorlight": "#34466e"
 			},
 			"details": {
 				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Feroxa",
+			"startdate": "12/13/2027",
+			"enddate": "12/14/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon reaches its apex, and Feroxa awaits in Grimvale.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 5,
 				"isseasonal": 1,
 				"specialevent": 0
 			}

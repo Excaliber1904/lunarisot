@@ -55,6 +55,15 @@ for ($i = 0; $i -lt $moons.Count; $i++) {
 	if ($s.Day -ne 12 -or $f -ne $s.AddDays(3) -or ($i -gt 0 -and $s -ne [DateTime]::ParseExact($moons[0].startdate, 'MM/dd/yyyy', $null).AddMonths($i))) { $moonOk = $false }
 }
 Check $moonOk 'Full Moon every month, server save of the 12th to the 15th (real Tibia)'
+# Feroxa comes on the 13th only: its own one-day entry, so the Full Moon's text is true on every day it shows
+$feroxa = @($json.events | Where-Object name -eq 'Feroxa')
+$feroxaOk = $feroxa.Count -eq $moons.Count
+foreach ($f in $feroxa) {
+	$s = [DateTime]::ParseExact($f.startdate, 'MM/dd/yyyy', $null); $e = [DateTime]::ParseExact($f.enddate, 'MM/dd/yyyy', $null)
+	if ($s.Day -ne 13 -or $e -ne $s.AddDays(1)) { $feroxaOk = $false }
+}
+Check $feroxaOk "Feroxa on the 13th of every full moon, one day ($($feroxa.Count) entries)"
+Check (-not ($moons | Where-Object { $_.description -match 'Feroxa|13th' })) 'the Full Moon text does not name a single day'
 # Canary applies only the first of two events active at the same time that set the same value
 $clash = @()
 for ($i = 0; $i -lt $json.events.Count; $i++) {
