@@ -591,10 +591,17 @@ function Player:onGainExperience(target, exp, rawExp)
 
 	-- Final Adjustments: Low Level Bonus and Base Rate
 	local lowLevelBonusExp = self:getFinalLowLevelBonus()
-	local baseRateExp = self:getFinalBaseRateExperience()
+	local stageRateExp = self:getStageRateExperience()
+
+	-- TibiaOT: a Double XP event adds +100% next to the XP boost and the low-level bonus, like real Tibia (Canary
+	-- multiplied it into them: x3.0 instead of x2.5 with a boost). The client's rate display follows it.
+	local eventBonusExp = math.max(0, SCHEDULE_EXP_RATE / 100)
+	if SCHEDULE_EXP_RATE ~= 100 then
+		self:updateBaseXpGain()
+	end
 
 	-- Return final experience value
-	return (exp * (1 + xpBoostPercent / 100 + lowLevelBonusExp / 100)) * staminaBonusXp * baseRateExp
+	return (exp * (eventBonusExp + xpBoostPercent / 100 + lowLevelBonusExp / 100)) * staminaBonusXp * stageRateExp
 end
 
 function Player:onLoseExperience(exp)
@@ -625,7 +632,10 @@ function Player:onGainSkillTries(skill, tries)
 
 	-- Calculate skill rate from stages and schedule
 	local skillRate = getRateFromTable(rateSkillStages, currentSkillLevel, baseRate)
-	skillRate = (SCHEDULE_SKILL_RATE ~= 100) and (skillRate * SCHEDULE_SKILL_RATE / 100) or skillRate
+	-- TibiaOT: a Double Skill event leaves fishing out (real Tibia)
+	if SCHEDULE_SKILL_RATE ~= 100 and skill ~= SKILL_FISHING then
+		skillRate = skillRate * SCHEDULE_SKILL_RATE / 100
+	end
 
 	-- Apply VIP boost if applicable
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) and self:isVip() then

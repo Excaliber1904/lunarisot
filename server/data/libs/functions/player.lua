@@ -330,20 +330,36 @@ function Player:dispellFamiliar()
 	return false
 end
 
-function Player.getFinalBaseRateExperience(self)
-	-- Experience Stage Multiplier
-	local baseRate
+-- TibiaOT: the stage rate alone, without the event bonus
+function Player.getStageRateExperience(self)
 	local rateExperience = configManager.getNumber(configKeys.RATE_EXPERIENCE)
 	if configManager.getBoolean(configKeys.RATE_USE_STAGES) then
-		baseRate = getRateFromTable(experienceStages, self:getLevel(), rateExperience)
-	else
-		baseRate = rateExperience
+		return getRateFromTable(experienceStages, self:getLevel(), rateExperience)
 	end
+	return rateExperience
+end
+
+-- The stage rate with the event bonus (Double XP: x2), what !serverinfo shows as the rate right now
+function Player.getFinalBaseRateExperience(self)
+	local baseRate = self:getStageRateExperience()
 	-- Event scheduler
 	if SCHEDULE_EXP_RATE ~= 100 then
 		baseRate = math.max(0, (baseRate * SCHEDULE_EXP_RATE) / 100)
 	end
 	return baseRate
+end
+
+-- TibiaOT: the experience bonuses that add up, like real Tibia's (TibiaWiki, Double Experience and Skill Events): a
+-- Double XP event is +100% of the base, next to the XP boost and the low-level bonus, not a multiplier on them.
+-- Returns event, low-level and XP boost as fractions (Double XP 1.0 + 0.0 + 0.5 with a boost = 2.5 x the stage).
+function Player.getAdditiveExperienceBonuses(self)
+	local event = math.max(0, SCHEDULE_EXP_RATE / 100)
+	local lowLevel = 0
+	if self:getLevel() > 0 and self:getLevel() <= 50 then
+		lowLevel = configManager.getNumber(configKeys.LOW_LEVEL_BONUS_EXP) / 100
+	end
+	local boost = self:getXpBoostTime() > 0 and self:getXpBoostPercent() / 100 or 0
+	return event, lowLevel, boost
 end
 
 -- Sends the client its base experience rate (skills window) for the player's current stage, plus the VIP bonus.
@@ -352,7 +368,11 @@ function Player.updateBaseXpGain(self)
 	if not configManager.getBoolean(configKeys.XP_DISPLAY_MODE) then
 		return 0
 	end
-	local rate = self:getFinalBaseRateExperience() * 100
+	-- The client shows (base + low-level bonus + XP boost) x stamina, with both bonuses scaled by the base it gets. With
+	-- an event the bonuses add up (Player.getAdditiveExperienceBonuses), so the base sent is stage x (event + low + boost)
+	-- / (1 + low + boost): the client's total is then the real rate. Without an event it is the stage.
+	local event, lowLevel, boost = self:getAdditiveExperienceBonuses()
+	local rate = self:getStageRateExperience() * 100 * (event + lowLevel + boost) / (1 + lowLevel + boost)
 	local vipBonusExp = 0
 	-- TibiaOT: LunarisOT VIP (data/libs/systems/vip.lua), not Canary's premium-day VIP
 	if VipPerks and self:isVip() then
