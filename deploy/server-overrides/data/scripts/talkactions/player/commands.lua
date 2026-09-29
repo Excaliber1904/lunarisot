@@ -8,6 +8,7 @@ local groups = {
 		"Information",
 		{
 			{ "!serverinfo", "Rates and rules." },
+			{ "!events", { "Events, boosts and raids.", "Now and coming up." } },
 			{ "!online", "Who is playing." },
 			{ "!uptime", "Uptime and next server save." },
 			{ "!time", "Time in the game world." },

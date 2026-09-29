@@ -43,25 +43,29 @@ function playerLoginGlobal.onLogin(player)
 		player:sendTextMessage(MESSAGE_LOGIN, string.format("You have %d reward%s in your reward chest.", rewards, rewards > 1 and "s" or ""))
 	end
 
-	-- Rate events:
-	if SCHEDULE_EXP_RATE ~= 100 then
-		sendBoostMessage(player, "Exp Rate", SCHEDULE_EXP_RATE > 100)
+	-- TibiaOT: one line per event on now, from the calendar (name, what it does, until when; talkactions/player/events.lua).
+	-- Canary's generic "Event! Exp Rate is increased" lines stay only as a fallback when the calendar cannot be read.
+	local eventLines = TibiaOTEventsLoginLines and TibiaOTEventsLoginLines() or {}
+	for _, line in ipairs(eventLines) do
+		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, line)
 	end
 
-	if SCHEDULE_SPAWN_RATE ~= 100 then
-		sendBoostMessage(player, "Spawn Rate", SCHEDULE_SPAWN_RATE > 100)
-	end
-
-	if SCHEDULE_LOOT_RATE ~= 100 then
-		sendBoostMessage(player, "Loot Rate", SCHEDULE_LOOT_RATE > 100)
-	end
-
-	if SCHEDULE_BOSS_LOOT_RATE ~= 100 then
-		sendBoostMessage(player, "Boss Loot Rate", SCHEDULE_BOSS_LOOT_RATE > 100)
-	end
-
-	if SCHEDULE_SKILL_RATE ~= 100 then
-		sendBoostMessage(player, "Skill Rate", SCHEDULE_SKILL_RATE > 100)
+	if #eventLines == 0 then
+		if SCHEDULE_EXP_RATE ~= 100 then
+			sendBoostMessage(player, "Exp Rate", SCHEDULE_EXP_RATE > 100)
+		end
+		if SCHEDULE_SPAWN_RATE ~= 100 then
+			sendBoostMessage(player, "Spawn Rate", SCHEDULE_SPAWN_RATE > 100)
+		end
+		if SCHEDULE_LOOT_RATE ~= 100 then
+			sendBoostMessage(player, "Loot Rate", SCHEDULE_LOOT_RATE > 100)
+		end
+		if SCHEDULE_BOSS_LOOT_RATE ~= 100 then
+			sendBoostMessage(player, "Boss Loot Rate", SCHEDULE_BOSS_LOOT_RATE > 100)
+		end
+		if SCHEDULE_SKILL_RATE ~= 100 then
+			sendBoostMessage(player, "Skill Rate", SCHEDULE_SKILL_RATE > 100)
+		end
 	end
 
 	-- Send Recruiter Outfit
