@@ -62,10 +62,16 @@ if ($Domain) {
 	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
 	Write-Host "Client: building LunarisOT-client for https://$Domain"
 	$cs = "$Out\build-$Stamp\LunarisOT-client"
-	robocopy "$R\client" $cs /E /NFL /NDL /NJH /NJS /NP /XF Qt6WebEngineCore.rar .gitattributes .gitignore /XD "$R\client\log" | Out-Null
+	# Never ship this PC's own client data: conf\clientoptions.json holds the login e-mail, hotkeys and settings;
+	# characterdata, minimap, screenshots, crashdump and log are personal; cache held CipSoft's news (Compendium),
+	# OTServBR's example events and old online numbers, read-only, so the client never replaced them with ours.
+	# A fresh client creates all of them itself.
+	$personal = 'cache', 'characterdata', 'crashdump', 'log', 'minimap', 'screenshots' | ForEach-Object { "$R\client\$_" }
+	robocopy "$R\client" $cs /E /NFL /NDL /NJH /NJS /NP /XF Qt6WebEngineCore.rar .gitattributes .gitignore clientoptions.json /XD @personal | Out-Null
 	if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
-	New-Item -ItemType Directory -Force "$cs\log" | Out-Null
-	Get-ChildItem "$cs\cache\*.json" | ForEach-Object { $_.IsReadOnly = $false }
+	foreach ($d in 'cache', 'log') { New-Item -ItemType Directory -Force "$cs\$d" | Out-Null }
+	$leak = Get-ChildItem -Recurse -File $cs | Where-Object { $_.Name -eq 'clientoptions.json' -or $_.FullName -match '\\(characterdata|minimap|screenshots|crashdump)\\' }
+	if ($leak) { throw "personal client data in the zip: $($leak[0].FullName)" }
 
 	$ini = [IO.File]::ReadAllText("$R\client\conf\config.ini.original")
 	$base = "https://$Domain"
