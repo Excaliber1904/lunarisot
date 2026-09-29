@@ -1,13 +1,132 @@
 {
 	"events": [
 		{
+			"name": "Full Moon",
+			"startdate": "12/12/2026",
+			"enddate": "12/15/2026",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Holiday Double XP & Skill",
+			"startdate": "12/23/2026",
+			"enddate": "12/28/2026",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"exprate": 200,
+				"skillrate": 200
+			},
+			"description": "Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).",
+			"colors": {
+				"colordark": "#002d00",
+				"colorlight": "#004400"
+			},
+			"details": {
+				"displaypriority": 6,
+				"isseasonal": 1,
+				"specialevent": 1
+			}
+		},
+		{
+			"name": "Double Bestiary",
+			"startdate": "01/01/2027",
+			"enddate": "01/04/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"doublebestiary": true,
+				"doublebosstiary": true,
+				"spawnrate": 150
+			},
+			"description": "Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.",
+			"colors": {
+				"colordark": "#3a4f2a",
+				"colorlight": "#4f713a"
+			},
+			"details": {
+				"displaypriority": 5,
+				"isseasonal": 0,
+				"specialevent": 1
+			}
+		},
+		{
+			"name": "Rapid Respawn",
+			"startdate": "01/08/2027",
+			"enddate": "01/11/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"spawnrate": 500
+			},
+			"description": "Monsters respawn five times faster.",
+			"colors": {
+				"colordark": "#4d2f00",
+				"colorlight": "#6e3e00"
+			},
+			"details": {
+				"displaypriority": 6,
+				"isseasonal": 0,
+				"specialevent": 1
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "01/12/2027",
+			"enddate": "01/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Fast Exercise",
+			"startdate": "01/15/2027",
+			"enddate": "01/18/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"fastexercise": true
+			},
+			"description": "Exercise weapons train twice as fast.",
+			"colors": {
+				"colordark": "#5a3a2a",
+				"colorlight": "#7b4f3a"
+			},
+			"details": {
+				"displaypriority": 5,
+				"isseasonal": 0,
+				"specialevent": 1
+			}
+		},
+		{
 			"name": "Forge Time",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
+			"startdate": "01/22/2027",
+			"enddate": "01/25/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
 			"ingame": {
 				"forgechance": 120
 			},
-			"description": "Increases the success rate of forges by 20%.",
+			"description": "Forge fusions and transfers succeed more often: 70% instead of 50%.",
 			"colors": {
 				"colordark": "#2b3e50",
 				"colorlight": "#3d5a73"
@@ -19,13 +138,75 @@
 			}
 		},
 		{
-			"name": "Double Bestiary",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
+			"name": "Fast Respawn",
+			"startdate": "01/29/2027",
+			"enddate": "02/01/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
 			"ingame": {
-				"doublebestiary": true
+				"spawnrate": 200
 			},
-			"description": "Doubles the bestiary counter when defeating monsters.",
+			"description": "Monsters respawn twice as fast.",
+			"colors": {
+				"colordark": "#4d2f00",
+				"colorlight": "#6e3e00"
+			},
+			"details": {
+				"displaypriority": 5,
+				"isseasonal": 0,
+				"specialevent": 1
+			}
+		},
+		{
+			"name": "Double XP & Skill",
+			"startdate": "02/05/2027",
+			"enddate": "02/08/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"exprate": 200,
+				"skillrate": 200
+			},
+			"description": "Monsters give +100% experience, and skills and magic level advance twice as fast, also offline training (not fishing).",
+			"colors": {
+				"colordark": "#002d00",
+				"colorlight": "#004400"
+			},
+			"details": {
+				"displaypriority": 6,
+				"isseasonal": 0,
+				"specialevent": 1
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "02/12/2027",
+			"enddate": "02/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Double Bestiary",
+			"startdate": "02/12/2027",
+			"enddate": "02/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"ingame": {
+				"doublebestiary": true,
+				"doublebosstiary": true,
+				"spawnrate": 150
+			},
+			"description": "Bestiary and bosstiary kills count double, and monsters respawn 1.5 times faster.",
 			"colors": {
 				"colordark": "#3a4f2a",
 				"colorlight": "#4f713a"
@@ -38,12 +219,14 @@
 		},
 		{
 			"name": "Fast Exercise",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
+			"startdate": "02/19/2027",
+			"enddate": "02/22/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
 			"ingame": {
 				"fastexercise": true
 			},
-			"description": "Exercise weapons are faster, doubling their speed.",
+			"description": "Exercise weapons train twice as fast.",
 			"colors": {
 				"colordark": "#5a3a2a",
 				"colorlight": "#7b4f3a"
@@ -55,106 +238,18 @@
 			}
 		},
 		{
-			"name": "50% Loot Bonus",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
+			"name": "Forge Time",
+			"startdate": "02/26/2027",
+			"enddate": "03/01/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
 			"ingame": {
-				"lootrate": 150
+				"forgechance": 120
 			},
-			"description": "Increases loot by 50%.",
+			"description": "Forge fusions and transfers succeed more often: 70% instead of 50%.",
 			"colors": {
-				"colordark": "#2b1e10",
-				"colorlight": "#4a2e18"
-			},
-			"details": {
-				"displaypriority": 6,
-				"isseasonal": 0,
-				"specialevent": 1
-			}
-		},
-		{
-			"name": "50% Exp Bonus",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
-			"ingame": {
-				"exprate": 150
-			},
-			"description": "Increases experience by 50%.",
-			"colors": {
-				"colordark": "#234d00",
-				"colorlight": "#3a7500"
-			},
-			"details": {
-				"displaypriority": 6,
-				"isseasonal": 0,
-				"specialevent": 1
-			}
-		},
-		{
-			"name": "Boss Cooldown Reduction",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
-			"ingame": {
-				"bosscooldown": 150
-			},
-			"description": "Reduces boss cooldown time by 50%.",
-			"colors": {
-				"colordark": "#2d3c5a",
-				"colorlight": "#4a5f7d"
-			},
-			"details": {
-				"displaypriority": 6,
-				"isseasonal": 0,
-				"specialevent": 1
-			}
-		},
-		{
-			"name": "Double Exp",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
-			"ingame": {
-				"exprate": 200
-			},
-			"description": "Double experience when hunting monsters.",
-			"colors": {
-				"colordark": "#002d00",
-				"colorlight": "#004400"
-			},
-			"details": {
-				"displaypriority": 6,
-				"isseasonal": 1,
-				"specialevent": 1
-			}
-		},
-		{
-			"name": "Double Loot",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
-			"ingame": {
-				"lootrate": 200
-			},
-			"description": "Doubles the amount of loot obtained from monsters.",
-			"colors": {
-				"colordark": "#2a1d00",
-				"colorlight": "#4c3300"
-			},
-			"details": {
-				"displaypriority": 6,
-				"isseasonal": 1,
-				"specialevent": 1
-			}
-		},
-		{
-			"name": "Double Bosstiary",
-			"startdate": "11/12/2024",
-			"enddate": "11/17/2024",
-			"ingame": {
-				"doublebosstiary": true
-			},
-			"description": "Doubles the bestiary counter for bosses.",
-			"colors": {
-				"colordark": "#3a005a",
-				"colorlight": "#4e0075"
+				"colordark": "#2b3e50",
+				"colorlight": "#3d5a73"
 			},
 			"details": {
 				"displaypriority": 5,
@@ -163,21 +258,193 @@
 			}
 		},
 		{
-			"name": "Fast Respawn",
-			"startdate": "11/01/2024",
-			"enddate": "11/15/2024",
+			"name": "Rapid Respawn",
+			"startdate": "03/05/2027",
+			"enddate": "03/08/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
 			"ingame": {
-				"spawnrate": 200
+				"spawnrate": 500
 			},
-			"description": "Monsters respawn twice as fast.",
+			"description": "Monsters respawn five times faster.",
 			"colors": {
 				"colordark": "#4d2f00",
 				"colorlight": "#6e3e00"
 			},
 			"details": {
 				"displaypriority": 6,
-				"isseasonal": 1,
+				"isseasonal": 0,
 				"specialevent": 1
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "03/12/2027",
+			"enddate": "03/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "04/12/2027",
+			"enddate": "04/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "05/12/2027",
+			"enddate": "05/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "06/12/2027",
+			"enddate": "06/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "07/12/2027",
+			"enddate": "07/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "08/12/2027",
+			"enddate": "08/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "09/12/2027",
+			"enddate": "09/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "10/12/2027",
+			"enddate": "10/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "11/12/2027",
+			"enddate": "11/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
+			}
+		},
+		{
+			"name": "Full Moon",
+			"startdate": "12/12/2027",
+			"enddate": "12/15/2027",
+			"starthour": "06:00",
+			"endhour": "06:00",
+			"description": "The full moon rises over Grimvale and its bandits turn into were-creatures. On the 13th, Feroxa awaits.",
+			"colors": {
+				"colordark": "#1f2a44",
+				"colorlight": "#34466e"
+			},
+			"details": {
+				"displaypriority": 4,
+				"isseasonal": 1,
+				"specialevent": 0
 			}
 		}
 	]

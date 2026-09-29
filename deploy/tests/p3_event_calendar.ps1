@@ -38,6 +38,39 @@ foreach ($e in $json.events) {
 	if ($null -ne $start -and $null -ne $end -and $end -ge $start) { $expected += [pscustomobject]@{ name = $e.name; start = $start; end = $end } }
 }
 
+# LunarisOT calendar rules (deploy/EVENT-CALENDAR.md)
+foreach ($e in $json.events) {
+	$keys = if ($e.ingame) { @($e.ingame.PSObject.Properties.Name) } else { @() }
+	Check ($e.starthour -eq '06:00' -and $e.endhour -eq '06:00') "'$($e.name)' $($e.startdate) runs from server save to server save (06:00)"
+	Check (-not ($keys -contains 'bosscooldown')) "'$($e.name)' $($e.startdate) does not use bosscooldown (Canary only changes the Cyclopedia display)"
+	Check (($e.name -like '*Compensation*') -or -not ($keys | Where-Object { $_ -in 'lootrate', 'bosslootrate' })) "'$($e.name)' $($e.startdate) has no loot bonus (compensation events only)"
+	Check (-not $e.ingame -or (([int]$e.ingame.exprate -le 200) -and ([int]$e.ingame.skillrate -le 200))) "'$($e.name)' $($e.startdate) gives at most double experience and skills"
+	Check ($e.description.Length -gt 0 -and $e.description.Length -le 160) "'$($e.name)' $($e.startdate) has a short description"
+}
+$moons = @($json.events | Where-Object name -eq 'Full Moon')
+Check ($moons.Count -ge 12) "$($moons.Count) Full Moon entries"
+$moonOk = $true
+for ($i = 0; $i -lt $moons.Count; $i++) {
+	$s = [DateTime]::ParseExact($moons[$i].startdate, 'MM/dd/yyyy', $null); $f = [DateTime]::ParseExact($moons[$i].enddate, 'MM/dd/yyyy', $null)
+	if ($s.Day -ne 12 -or $f -ne $s.AddDays(3) -or ($i -gt 0 -and $s -ne [DateTime]::ParseExact($moons[0].startdate, 'MM/dd/yyyy', $null).AddMonths($i))) { $moonOk = $false }
+}
+Check $moonOk 'Full Moon every month, server save of the 12th to the 15th (real Tibia)'
+# Canary applies only the first of two events active at the same time that set the same value
+$clash = @()
+for ($i = 0; $i -lt $json.events.Count; $i++) {
+	for ($j = $i + 1; $j -lt $json.events.Count; $j++) {
+		$a = $json.events[$i]; $b = $json.events[$j]
+		if (-not $a.ingame -or -not $b.ingame) { continue }
+		$as = Get-CanaryTime $a.startdate $a.starthour; $ae = Get-CanaryTime $a.enddate $a.endhour
+		$bs = Get-CanaryTime $b.startdate $b.starthour; $be = Get-CanaryTime $b.enddate $b.endhour
+		if ($as -lt $be -and $bs -lt $ae) {
+			$shared = @($a.ingame.PSObject.Properties.Name | Where-Object { $_ -in $b.ingame.PSObject.Properties.Name })
+			if ($shared) { $clash += "$($a.name) $($a.startdate) / $($b.name) $($b.startdate): $($shared -join ', ')" }
+		}
+	}
+}
+Check ($clash.Count -eq 0) ("no two events at the same time change the same value" + $(if ($clash) { ": $($clash -join '; ')" } else { '' }))
+
 $reply = Invoke-RestMethod -Uri 'http://127.0.0.1:8088/login' -Method Post -Body '{"type":"eventschedule"}' -ContentType 'application/json'
 $list = @($reply.eventlist)
 Check ($list.Count -eq $expected.Count) "login server sends $($list.Count) events (file: $($expected.Count) valid)"
