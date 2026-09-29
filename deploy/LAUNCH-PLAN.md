@@ -8,9 +8,11 @@ Status values: `todo` · `doing` · `done` · `blocked` · `skipped` · `🛑 ow
 **Current phase: 2 (monetisation) - all built and tested, 🛑 waiting for the owner's sign-off.** Phase 1 signed off on
 2026-09-28. Phase 2 done: D9, store audit (D11), VIP (D12), playtest fixes, coins pipeline with Stripe/PayPal/NOWPayments
 (D14, D15; sandbox with a local mock), website VIP page and marker, VIP sync, tibiacom (D16), Founder packs (D17), trust
-pages (D18), bank and outfit fixes, clean baseline. 🛑 Owner: the Phase 2 checklist below (premium display re-check,
-trust page review, a sandbox purchase), then Phase 3 (retention menu). Keep fixing what the playtest finds along the
-way (owner: always improve the player experience).
+pages (D18), bank and outfit fixes, clean baseline. Owner feedback 2026-09-28: premium display fixed; website Lunari
+could not be spent in an already open store (fixed, 6990e63); Founder packs OK as a start (more features later); the
+real provider sandbox accounts come at the very end, until then the local mock. 🛑 Owner: review the trust pages and
+retry a website purchase + in-game store buy, then Phase 3 (retention menu). Keep fixing what the playtest finds along
+the way (owner: always improve the player experience).
 
 Tooling notes: the Grep tool (ripgrep) silently skips some files under `server/` (e.g. `data/scripts/creaturescripts/player/*`);
 search the datapack with PowerShell `Select-String`. Running `run.ps1 -Restart` (or a wrapper with `-Restart`) from
@@ -131,24 +133,26 @@ Findings of the Phase 1 session (for later phases):
 | Admin payments page | done | 2d04949 | `p2_payments.ps1` (admin section) | Admin > Payments: search, events, ledger, refund (API or by hand), coins by hand with reason, unlock |
 | 🛑 Coin price ladder | done | 2d04949 | `p2_payments.php` (ladder check) | D15 |
 | Bank commands: negative/fractional amounts (Phase 1 finding) | done (fixed) | 82da4e2 | `p2_bank` 15/15 | Operator-precedence bug in `bank.lua` |
-| Launch supporter packs + first-login delivery | done | eee9388 | `p2_payments.ps1`: Founder delivery 11/11, removal after refund 5/5, website Founder cases | D17. `/founder` page (Shop menu), `lunaris_founders`, game delivery in `data/libs/systems/founder.lua`. If the launch date moves: change `founder.until` in `offers.php` **and** `UPDATE lunaris_founders SET deliver_after = ...` for packs already sold |
+| Launch supporter packs + first-login delivery (owner: OK as a start, more features later) | done | eee9388 | `p2_payments.ps1`: Founder delivery 11/11, removal after refund 5/5, website Founder cases | D17. `/founder` page (Shop menu), `lunaris_founders`, game delivery in `data/libs/systems/founder.lua`. If the launch date moves: change `founder.until` in `offers.php` **and** `UPDATE lunaris_founders SET deliver_after = ...` for packs already sold |
 | Trust pages (ToS, refunds, rules, privacy, where money goes); 🛑 owner review | done, 🛑 owner review | 2c5e562 | pages render (crawl) | D18. Text in `setup/trust-pages.php`, editable in Admin > Pages. Not legal advice. The contact address shows "published before the launch" until `ownerEmail` is set |
 | Engine bug: removed outfits came back at login (found by the Founder refund test) | done (fixed) | 6d75bac, 059b377 | `p2_vip_end` 5/5 at two logins, `p2_founder` 6/6, `p2_vip` 37/37 | Canary never deletes old saved outfit keys when the list shrinks: VIP's outfit stayed after VIP ended (a test character had 3 saved copies). `Player.removeOutfitsForever`. Also: a refunded Full Moon pack now takes its 30 VIP days back |
+| Owner playtest: website Lunari not spendable in the in-game store | done (fixed) | 6990e63 | `p2_store_balance.php` 6/6 (real client packets) | The server always accepted them (normal, non-transferable coins pay for every offer; transferable coins only matter for gifting/market). The client kept the balance it had when the store was opened. Now pushed within 20 s with a message. Also: heavy offers (e.g. 250 potions) need free capacity, because this engine counts the Store inbox in the character's weight |
+| Owner: premium display in the client | done | | owner check 2026-09-28 | "1 day" / Premium Features panel gone |
+| Owner: provider sandbox accounts (Stripe, PayPal, NOWPayments) | 🛑 owner, at the end | | | Owner opens them last (before launch). Until then everything is tested with the local mock (`deploy/tests/payments-mock`) |
 | Phase baseline re-run | done | | see notes | storage-check 0; mapaudit 0 new lines (`logs/mapaudit-20260928-p2`); web crawl 150 pages / 0 problems (tibiacom); in-game p1/p2 batch 202 checks (world type 7, stages 18, loyalty 17, party 10, QoL 11, welcome 28, commands 38, skills 44, daily reward 14, bank 15); p1_premium 5, p1_stamina 17, p1_houses 22, p1_blessings 9, p2_vip 37, p2_store 38; `p2_payments.ps1` all passed (6 game rounds, 85 website checks); branding, SERVER-INFO, install settings, login premium, premium display, store catalog checks pass; soak 10 min / 10 bots: 11/11 OK, 0 warnings/errors, RAM 1459-1468 MB (`logs/soak-20260928-190214.txt`). Outputs in `logs/baseline-p2/` |
 
 Owner checklist (Phase 2 sign-off). Start everything with `START-SERVER.bat`, and the payment mock (it plays Stripe,
 PayPal and NOWPayments, no real money) with `tools\php\php.exe -S 127.0.0.1:8099 deploy\tests\payments-mock\router.php`:
-1. In the client: log out and back in. Does the character list still say "1 day" of premium? Does the
-   "Premium Features" panel still appear? (open since the VIP session)
+1. ~~Premium display in the client~~ (fixed, confirmed by the owner).
 2. On http://localhost:8080 (now tibiacom): Shop > **Buy Lunari**, buy a pack with each payment method on the mock's
-   page, then spend the Lunari in the in-game store.
+   page, then spend the Lunari in the in-game store (with the store already open, the balance updates within 20 s).
 3. Shop > **VIP**: buy 30 days while a character is online: the outfit and mounts arrive within two minutes.
 4. Shop > **Founder Packs**: are the names, prices and contents what you want to advertise?
 5. Read **Server Rules**, **Terms of Service**, **Refunds**, **Privacy** (Account menu) and **Where Your Money Goes**
    (Shop menu). Change them in Admin > Pages or tell me what to change.
 6. Admin panel > **Payments**: your test payments, their webhook events, a refund, adding coins by hand.
-7. When you are ready: open the providers' sandbox accounts (DEPLOY.md "Payments"). I then test against the real
-   sandboxes.
+7. At the very end (before launch): open the providers' sandbox accounts (DEPLOY.md "Payments"); then the real
+   sandboxes are tested.
 
 Findings of the Phase 2 session (for later phases):
 - **Deploy gap (Phase 6):** `install.sh` copies the website only on the first install (`if [[ ! -f "$WEB/index.php" ]]`),
