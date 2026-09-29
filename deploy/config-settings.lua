@@ -71,6 +71,10 @@ autoLoot = true
 autoBank = false
 kickIdlePlayerAfterMinutes = 15
 
+-- Prey: rerolling the creature list costs 150 gold per level, as in real Tibia (Canary's default is 200). The
+-- hunting-task list reroll stays at Canary's 200 (owner decision; real Tibia's old value is no longer published).
+preyRerollPricePerLevel = 150
+
 -- Server save (server-local time; the VPS runs in America/New_York)
 globalServerSaveTime = "06:00:00"
 globalServerSaveShutdown = true
