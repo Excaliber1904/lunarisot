@@ -1,6 +1,4 @@
 local spawnByDay = true
-local spawnDay = 13
-local currentDay = os.date("%d")
 
 local grimVale = GlobalEvent("grimvale")
 
@@ -12,7 +10,7 @@ function grimVale.onThink(interval, lastExecution)
 
 	if spawnByDay then
 		if Game.getStorageValue(GlobalStorage.Feroxa.Active) < 1 then
-			if spawnDay == tonumber(currentDay) then
+			if GrimvaleMoon.isApex() then -- TibiaOT: the 13th counted from server save (lib/quests/grimvale.lua)
 				if chance <= 5 then
 					addEvent(removeItems, 30 * 60 * 1000)
 					addEvent(Game.loadMap, 30 * 60 * 1000, DATA_DIRECTORY .. "/world/world_changes/full_moon/middle.otbm")

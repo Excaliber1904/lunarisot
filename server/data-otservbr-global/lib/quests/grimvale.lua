@@ -1,3 +1,37 @@
+-- TibiaOT: the Grimvale moon calendar (real Tibia, TibiaWiki "Grimvale Mini World Change"): the full moon lasts from
+-- the server save of the 12th to the server save of the 15th of every month, and reaches its apex on the 13th, when
+-- Feroxa comes. Canary had it on the 13th only. Days count from server save to server save, so a restart on the
+-- 15th before the save is still full moon. The event calendar (data/json/eventscheduler/events.json) shows it.
+GrimvaleMoon = {
+	firstDay = 12,
+	lastDay = 14,
+	apexDay = 13,
+	-- surface creatures of the village area (TibiaWiki: bandits and badgers, were-creatures at full moon)
+	surfaceNormal = { "bandit", "badger", "blue butterfly", "yellow butterfly" },
+	surfaceFullMoon = { "werebadger", "wereboar", "werebear" },
+}
+
+-- day of the month of the server-save day that contains `time` (default now)
+function GrimvaleMoon.day(time)
+	time = time or os.time()
+	local hour, minute = configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME):match("^(%d+):(%d+)")
+	local saveMinutes = (tonumber(hour) or 6) * 60 + (tonumber(minute) or 0)
+	local now = os.date("*t", time)
+	if now.hour * 60 + now.min < saveMinutes then
+		now = os.date("*t", time - 24 * 60 * 60)
+	end
+	return now.day
+end
+
+function GrimvaleMoon.isFull(time)
+	local day = GrimvaleMoon.day(time)
+	return day >= GrimvaleMoon.firstDay and day <= GrimvaleMoon.lastDay
+end
+
+function GrimvaleMoon.isApex(time)
+	return GrimvaleMoon.day(time) == GrimvaleMoon.apexDay
+end
+
 local oldpos = {}
 
 local config = {

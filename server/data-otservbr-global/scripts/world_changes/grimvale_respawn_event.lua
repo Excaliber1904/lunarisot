@@ -1,6 +1,5 @@
 local grimvaleConfig = {
 	position = { fromPosition = Position(33330, 31670, 7), toPosition = Position(33350, 31690, 7) },
-	spawnDay = 13,
 }
 
 local function createRandomMonster(position, availableMonsters)
@@ -33,7 +32,8 @@ end
 local grimvaleRespawnEvent = GlobalEvent("GrimvaleRespawnEvent")
 
 function grimvaleRespawnEvent.onStartup()
-	spawnMonsters(grimvaleConfig.spawnDay == tonumber(os.date("%d")) and { "wereboar", "werebadger" } or { "bandit", "badger", "blue butterfly", "yellow butterfly" })
+	-- TibiaOT: full moon from the server save of the 12th to the 15th, with werebears too (lib/quests/grimvale.lua)
+	spawnMonsters(GrimvaleMoon.isFull() and GrimvaleMoon.surfaceFullMoon or GrimvaleMoon.surfaceNormal)
 	return true
 end
 
