@@ -14,8 +14,7 @@ return function(t)
 	end
 	local T = GameStore.OfferTypes
 	local accountId = p:getAccountId()
-	local capacity = p:getCapacity()
-	p:setCapacity(100000000)
+	-- no extra capacity for the level 8 bot: the Store inbox weighs nothing (D19)
 
 	local function stubMsg(values)
 		local i = 0
@@ -542,7 +541,6 @@ return function(t)
 		if not step then
 			removeHireling(pl)
 			setCoins(pl, 0)
-			pl:setCapacity(capacity)
 			return testNameChange(t)
 		end
 		step(t)

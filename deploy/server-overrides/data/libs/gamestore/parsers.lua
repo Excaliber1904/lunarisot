@@ -279,6 +279,20 @@ local function parseBuyStoreOffer(playerId, msg)
 		return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
 	end
 
+	-- TibiaOT: the Store inbox weighs nothing (D19): make room for what the offer delivers before it arrives
+	-- (Player.syncStoreInboxCapacity), and set the allowance to the real inbox weight again afterwards
+	local incoming = 0
+	if offer.itemtype and type(offer.itemtype) == "number" then
+		local itemType = ItemType(offer.itemtype)
+		if itemType then
+			incoming = itemType:isStackable() and itemType:getWeight(offer.count or 1) or itemType:getWeight() * (offer.count or 1)
+		end
+	end
+	if offer.type == GameStore.OfferTypes.OFFER_TYPE_HOUSE or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_BED then
+		incoming = ItemType(ITEM_DECORATION_KIT):getWeight() * math.max(2, offer.count or 1)
+	end
+	player:syncStoreInboxCapacity(incoming + 10000) -- plus 100 oz for anything else the offer hands out
+
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
 	-- Handled errors are thrown to indicate that the purchase has failed;
 	-- Handled errors have a code index and unhandled errors do not
@@ -347,8 +361,10 @@ local function parseBuyStoreOffer(playerId, msg)
 			logger.warn("[parseBuyStoreOffer] - Purchase failed due to an unhandled script error. Stacktrace: {}", pcallError)
 		end
 
+		player:syncStoreInboxCapacity()
 		return queueSendStoreAlertToUser(alertMessage, 500, playerId)
 	end
+	player:syncStoreInboxCapacity()
 
 	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
 		insertPlayerTransactionSummary(player, offer)

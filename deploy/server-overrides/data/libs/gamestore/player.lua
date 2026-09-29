@@ -183,10 +183,7 @@ local function canReceiveStoreItems(self, offerId, offerCount)
 		return false, string.format("Not enough free slots in your store inbox. You need %d more slot(s). Currently occupied: %d/%d", slotsNeeded - slotsAvailable, slotsOccupied, maxCapacity)
 	end
 
-	local totalWeight = itemType:getWeight(offerCount or 1)
-	if self:getFreeCapacity() < totalWeight then
-		return false, "Please make sure you have enough free capacity to hold this item."
-	end
+	-- TibiaOT: no capacity check: the Store inbox weighs nothing for the player (D19, Player.syncStoreInboxCapacity)
 
 	return true, ""
 end

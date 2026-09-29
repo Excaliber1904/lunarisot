@@ -49,6 +49,8 @@ try {
 	if ($LASTEXITCODE -ne 0) { $failed++ }
 	Write-Host '== Store offers take any Tibia Coins, non-transferable first'
 	Invoke-GameRound 'p2_store_coins'
+	Write-Host '== The Store inbox weighs nothing for the player'
+	Invoke-GameRound 'p2_store_inbox_weight'
 	Invoke-WebTest 'reset'
 	Write-Host '== Round 1: Stripe payment, then the in-game store'
 	Invoke-WebTest 'pay', 'stripe'

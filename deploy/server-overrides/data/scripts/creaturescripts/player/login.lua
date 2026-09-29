@@ -88,6 +88,7 @@ function playerLoginGlobal.onLogin(player)
 	player:keepFreePremium()
 	player:checkVipOnLogin()
 	player:checkFounderOnLogin() -- TibiaOT: Founder packs bought on the website (data/libs/systems/founder.lua)
+	player:syncStoreInboxCapacity() -- TibiaOT: the Store inbox weighs nothing (data/libs/functions/player.lua)
 
 	-- Send Client Exp Display (TibiaOT: shared with the level-up update, rounded; stages may be decimals)
 	local vipBonusExp = player:updateBaseXpGain()

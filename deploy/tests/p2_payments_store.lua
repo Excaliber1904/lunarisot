@@ -50,15 +50,12 @@ return function(t)
 	local before = p:getTibiaCoins()
 	t.check(before >= offer.price, string.format("the character sees the website coins in the store (%d)", before))
 	p:kv():set(GameStore.Kv.purchaseCooldown, 0)
-	local capacity = p:getCapacity()
-	p:setCapacity(100000000) -- a level 8 character cannot carry 100 potions (the store checks free capacity)
 	local values, i = { offer.id, 0 }, 0
 	local function nextValue()
 		i = i + 1
 		return values[i]
 	end
 	parseBuyStoreOffer(p:getId(), { getU32 = nextValue, getByte = nextValue, getU16 = nextValue, getString = nextValue })
-	p:setCapacity(capacity)
 	t.check(before - p:getTibiaCoins() == offer.price, string.format("bought %s for %d coins", offer.name, offer.price))
 	local potions = 0
 	for _, item in ipairs(p:getStoreInbox():getItems(true)) do

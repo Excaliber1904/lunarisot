@@ -365,6 +365,38 @@ function Player.updateBaseXpGain(self)
 	return math.max(vipBonusExp, 0)
 end
 
+-- TibiaOT: the Store inbox weighs nothing for the player (owner decision D19). The engine counts it in the character's
+-- weight (Player::updateInventoryWeight includes the store inbox slot) and C++ can't be changed, so the character gets
+-- an equal amount of extra base capacity instead ("store inbox allowance"): free capacity then ignores the inbox.
+-- The allowance is kept in whole oz (the database saves capacity in oz) and remembered in the player's KV, so level
+-- ups/downs (which add or take vocation capacity) and saving keep working. Re-synced at login, around store
+-- deliveries (with room reserved for what is coming) and every 2 s (data/scripts/globalevents/tibiaot_store_inbox_weight.lua).
+local STORE_INBOX_ALLOWANCE_KEY = "store-inbox-allowance"
+
+function Player.syncStoreInboxCapacity(self, reserve)
+	if self:getGroup():getAccess() then
+		return -- staff have infinite capacity
+	end
+	local inbox = self:getStoreInbox()
+	local weight = (inbox and inbox:getWeight() or 0) + (reserve or 0)
+	local allowance = math.ceil(weight / 100) * 100
+	local current = tonumber(self:kv():get(STORE_INBOX_ALLOWANCE_KEY)) or 0
+	if allowance == current then
+		return
+	end
+	-- setCapacity sets the base capacity; getCapacity adds imbuements, conditions and the wheel on top
+	local total = self:getCapacity()
+	self:setCapacity(0)
+	local base = total - self:getCapacity()
+	self:setCapacity(math.max(0, base - current + allowance))
+	self:kv():set(STORE_INBOX_ALLOWANCE_KEY, allowance)
+end
+
+-- the base capacity without the store inbox allowance (for tests and GM checks)
+function Player.getStoreInboxAllowance(self)
+	return tonumber(self:kv():get(STORE_INBOX_ALLOWANCE_KEY)) or 0
+end
+
 -- TibiaOT: takes outfits away for good. The engine saves a player's outfits as numbered storage keys 10001001, 10001002,
 -- ... (PlayerStorage::getReservedRange) but never deletes the old last keys when the list gets shorter, so an outfit
 -- removed with removeOutfit() came back at the next login (and every regrant added another copy). This removes every
