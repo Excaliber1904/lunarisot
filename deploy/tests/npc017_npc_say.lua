@@ -34,8 +34,12 @@ return function(t)
 		return n
 	end
 	local home = t.player:getPosition()
+	-- Seymour guesses a destiny only once per character: start from "never asked", put the old value back after
+	local destiny = t.player:getStorageValue(Storage.RookgaardDestiny)
+	t.player:setStorageValue(Storage.RookgaardDestiny, -1)
 	local function finish(t)
 		NpcHandler.say = originalSay
+		t.player:setStorageValue(Storage.RookgaardDestiny, destiny)
 		t.player:teleportTo(home)
 		t.done()
 	end
@@ -43,7 +47,8 @@ return function(t)
 		return finish(t)
 	end
 	t.talk({ "hi", "hints", "hints" }, function(t)
-		t.check(count("icon on the minimap") == 1 and #heard >= 3, "Inigo: first hint, then the next (" .. #heard .. " lines)")
+		-- where the hints start depends on earlier talks since the last restart (Inigo keeps it per player in his file)
+		t.check(#heard >= 3 and heard[#heard] ~= heard[#heard - 1], "Inigo: a hint, then the next (" .. #heard .. " lines)")
 		t.player:say("bye", TALKTYPE_PRIVATE_PN)
 		t.after(1600, function(t)
 			if not t.check(standNextTo(t, "Seymour"), "standing next to Seymour") then
