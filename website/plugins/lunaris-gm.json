@@ -1,0 +1,28 @@
+{
+	"name": "LunarisOT GM Tools",
+	"description": "Admin > Anti-Bot: the game's anti-bot flags, player reports, GM checks and shared IPs, and their review. The game server writes the data (data/libs/systems/anti_bot.lua).",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"hooks": {
+		"lunaris-gm-admin-menu": {
+			"type": "ADMIN_MENU",
+			"file": "plugins/lunaris-gm/hooks/admin-menu.php"
+		}
+	},
+	"autoload": {
+		"pages": false,
+		"pages-sub-folders": false,
+		"admin-pages": true,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-gm.json",
+		"plugins/lunaris-gm"
+	]
+}
