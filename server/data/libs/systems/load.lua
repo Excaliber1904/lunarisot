@@ -4,6 +4,7 @@ dofile(CORE_DIRECTORY .. "/libs/systems/blessing.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/concoctions.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/daily_boosts.lua") -- TibiaOT: boosted creature and boss picked like real Tibia
 dofile(CORE_DIRECTORY .. "/libs/systems/daily_reward.lua")
+dofile(CORE_DIRECTORY .. "/libs/systems/economy.lua") -- TibiaOT: the daily economy snapshot and alerts
 dofile(CORE_DIRECTORY .. "/libs/systems/encounters.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/event_calendar.lua") -- TibiaOT: the event calendar for !events and the login message
 dofile(CORE_DIRECTORY .. "/libs/systems/exaltation_forge.lua")
