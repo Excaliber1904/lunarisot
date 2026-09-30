@@ -3,7 +3,8 @@
 -- covers a server that did not restart), a snapshot counts:
 --   all gold by place: bank, carried, depot, mail inbox, reward chest, market buy offers, houses (counted in the
 --   game: floors, chests, backpacks), guild banks; Lunari on accounts; every item type (pieces);
---   each character's gold (rows for characters with holderMin or more, for the top holders and gainers).
+--   each character's gold by place (a row for every character holding holderMin or more; 1 = every character with
+--   gold, so the top holders, gainers and the places' totals on the website always add up).
 -- and raises alerts (Admin > Economy, the log, one line to the GMs online):
 --   world gold up worldAlertPercent% in a day (once the world holds worldAlertMin),
 --   an account gaining accountAlertPercent% of the world's gold in a day (between accountAlertMin and Max),
@@ -15,7 +16,7 @@
 Economy = {
 	settings = {
 		startDelaySeconds = 120,
-		holderMin = 100000,
+		holderMin = 1,
 		keepHolderDays = 90,
 		keepItemDays = 35,
 		worldAlertPercent = 20, -- EverQuest II found a gold dupe from a 20% jump in 24 hours
@@ -70,6 +71,11 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_economy_holders` (
 	KEY `account` (`account_id`, `day`),
 	KEY `player` (`player_id`, `day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+-- each character's gold by place and its name that day (added after the first version of the table)
+for _, column in ipairs({ "carried", "depot", "inbox", "rewards", "market", "houses" }) do
+	db.query("ALTER TABLE `lunaris_economy_holders` ADD COLUMN IF NOT EXISTS `" .. column .. "` BIGINT UNSIGNED NOT NULL DEFAULT 0")
+end
+db.query("ALTER TABLE `lunaris_economy_holders` ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT ''")
 
 db.query([[CREATE TABLE IF NOT EXISTS `lunaris_economy_items` (
 	`day` DATE NOT NULL,
@@ -254,11 +260,11 @@ local function steps(snap)
 		snap.exclude = #ids > 0 and (" AND `player_id` NOT IN (" .. table.concat(ids, ", ") .. ")") or ""
 	end)
 	step(function()
-		return "SELECT `p`.`id`, `p`.`account_id`, `p`.`level`, `p`.`balance` FROM `players` `p` JOIN `accounts` `a` ON `a`.`id` = `p`.`account_id` WHERE `p`.`group_id` < 4 AND `a`.`type` < 4"
+		return "SELECT `p`.`id`, `p`.`name`, `p`.`account_id`, `p`.`level`, `p`.`balance` FROM `players` `p` JOIN `accounts` `a` ON `a`.`id` = `p`.`account_id` WHERE `p`.`group_id` < 4 AND `a`.`type` < 4"
 	end, function(resultId)
 		eachRow(resultId, function(r)
 			local bank = Result.getNumber(r, "balance")
-			snap.players[Result.getNumber(r, "id")] = { account = Result.getNumber(r, "account_id"), level = Result.getNumber(r, "level"), bank = bank, gold = bank }
+			snap.players[Result.getNumber(r, "id")] = { account = Result.getNumber(r, "account_id"), level = Result.getNumber(r, "level"), name = Result.getString(r, "name"), bank = bank, gold = bank, at = { carried = 0, depot = 0, inbox = 0, rewards = 0, market = 0, houses = 0 } }
 			snap.places.bank = snap.places.bank + bank
 			snap.characters = snap.characters + 1
 		end)
@@ -273,6 +279,7 @@ local function steps(snap)
 				if p then
 					local gold = Result.getNumber(r, "n") * Economy.CURRENCY[Result.getNumber(r, "itemtype")]
 					p.gold = p.gold + gold
+					p.at[place] = p.at[place] + gold
 					snap.places[place] = snap.places[place] + gold
 				end
 			end)
@@ -303,6 +310,7 @@ local function steps(snap)
 				if Result.getNumber(r, "sale") == 0 then
 					local gold = Result.getNumber(r, "gold") -- a buy offer holds its gold
 					p.gold = p.gold + gold
+					p.at.market = p.at.market + gold
 					snap.places.market = snap.places.market + gold
 				else
 					local id = Result.getNumber(r, "itemtype") -- a sell offer holds its items
@@ -390,6 +398,7 @@ local function finish(snap, houses)
 			local p = snap.players[owner]
 			if p and gold > 0 then
 				p.gold = p.gold + gold
+				p.at.houses = p.at.houses + gold
 				snap.places.houses = snap.places.houses + gold
 			end
 		end
@@ -460,7 +469,8 @@ local function finish(snap, houses)
 	local holders = {}
 	for guid, p in pairs(snap.players) do
 		if p.gold >= cfg.holderMin then
-			holders[#holders + 1] = string.format("('%s', %d, %d, %d, %d, %d)", snap.day, guid, p.account, p.level, p.gold, p.bank)
+			local at = p.at
+			holders[#holders + 1] = string.format("('%s', %d, %d, %d, %s, %d, %d, %d, %d, %d, %d, %d, %d)", snap.day, guid, p.account, p.level, db.escapeString(p.name), p.gold, p.bank, at.carried, at.depot, at.inbox, at.rewards, at.market, at.houses)
 		end
 	end
 	local items = {}
@@ -470,13 +480,17 @@ local function finish(snap, houses)
 		end
 	end
 	local write = snap.sync and db.query or db.asyncQuery
+	-- a snapshot taken again the same day (/economy) replaces the day's rows: no stale row stays behind
+	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` = '%s'", snap.day))
+	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` = '%s'", snap.day))
 	for first = 1, #holders, 500 do
-		write("REPLACE INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `gold`, `bank`) VALUES " .. table.concat(holders, ", ", first, math.min(first + 499, #holders)))
+		write("INSERT INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `name`, `gold`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`) VALUES " .. table.concat(holders, ", ", first, math.min(first + 499, #holders)))
 	end
 	for first = 1, #items, 1000 do
 		write("REPLACE INTO `lunaris_economy_items` (`day`, `itemtype`, `total`) VALUES " .. table.concat(items, ", ", first, math.min(first + 999, #items)))
 	end
 	local p = snap.places
+	snap.holders = #holders
 	snap.gameMs = math.floor(snap.gameMs + (os.clock() - finishStart) * 1000)
 	snap.seconds = (systemTime() - snap.clock) / 1000
 	db.query(string.format("REPLACE INTO `lunaris_economy_daily` (`day`, `created_at`, `total`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`, `guilds`, `coins`, `coins_transferable`, `characters`, `holders`, `alerts`, `seconds`) VALUES ('%s', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %.2f)", snap.day, snap.now, total, p.bank, p.carried, p.depot, p.inbox, p.rewards, p.market, p.houses, p.guilds, snap.coins, snap.coinsTransferable, snap.characters, #holders, #snap.alerts, snap.seconds))
@@ -487,7 +501,7 @@ local function finish(snap, houses)
 	write(string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", os.time() - cfg.keepTransferDays * 86400))
 
 	local change = before and before > 0 and string.format(" (%+.1f%% in a day)", (total - before) * 100 / before) or ""
-	logger.info("[Economy] {}: {} gold in the world{}, {} Lunari, {} holders of {}+, {} new alert(s); {} s, {} ms of it in the game", snap.day, Economy.gold(total), change, snap.coins, #holders, Economy.gold(cfg.holderMin), #snap.alerts, string.format("%.1f", snap.seconds), snap.gameMs)
+	logger.info("[Economy] {}: {} gold in the world{}, {} Lunari, {} of {} characters hold gold, {} new alert(s); {} s, {} ms of it in the game", snap.day, Economy.gold(total), change, snap.coins, #holders, snap.characters, #snap.alerts, string.format("%.1f", snap.seconds), snap.gameMs)
 	if #snap.alerts > 0 then
 		snap.told = notifyStaff(string.format("%d new alert%s today. See Admin > Economy.", #snap.alerts, #snap.alerts == 1 and "" or "s"))
 	end

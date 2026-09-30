@@ -30,13 +30,14 @@ $title = 'Economy';
 	}
 
 	// "1,234,567", "12.3kk" and "1.2kkk" like the game
+	// a rounded amount carries the exact one on hover
 	$gold = static function ($amount): string {
 		$amount = (int)$amount;
 		if (abs($amount) >= 1000000000) {
-			return preg_replace('/\.0kkk$/', 'kkk', sprintf('%.1fkkk', $amount / 1000000000));
+			return '<span title="' . number_format($amount) . ' gold">' . preg_replace('/\.0kkk$/', 'kkk', sprintf('%.1fkkk', $amount / 1000000000)) . '</span>';
 		}
 		if (abs($amount) >= 1000000) {
-			return preg_replace('/\.0kk$/', 'kk', sprintf('%.1fkk', $amount / 1000000));
+			return '<span title="' . number_format($amount) . ' gold">' . preg_replace('/\.0kk$/', 'kk', sprintf('%.1fkk', $amount / 1000000)) . '</span>';
 		}
 		return number_format($amount);
 	};
@@ -90,7 +91,8 @@ $title = 'Economy';
 	$weekBefore = $atOrBefore($minus($day, 7));
 	$openAlerts = (int)$db->query("SELECT COUNT(*) FROM `lunaris_economy_alerts` WHERE `status` = 'open'")->fetchColumn();
 
-	echo '<p class="text-muted">Latest snapshot: <b>' . $e(date('D j M Y', strtotime($day))) . '</b> (taken ' . Gm::when((int)$latest['created_at']) . ', ' . $e($latest['seconds']) . ' s). The game takes one a day after the 06:00 server save.</p>';
+	echo '<p class="text-muted">Latest snapshot: <b>' . $e(date('D j M Y', strtotime($day))) . '</b>, taken ' . Gm::when((int)$latest['created_at']) . '. These numbers are that moment, not live: the game takes one a day after the 06:00 server save.'
+		. ' To compare with the game right now, a GM says <code>/economy</code> in game (it saves the game and takes today\'s snapshot again within a minute).</p>';
 	echo '<div class="row">'
 		. '<div class="col-md-3"><div class="small-box bg-info"><div class="inner"><h3>' . $gold($latest['total']) . '</h3><p>Gold in the world</p></div></div></div>'
 		. '<div class="col-md-3"><div class="small-box bg-light"><div class="inner"><h3>' . ($dayBefore ? $percent($latest['total'], $dayBefore['total']) : '-') . '</h3><p>In a day' . ($weekBefore && $weekBefore['day'] !== $day ? ' &middot; ' . $percent($latest['total'], $weekBefore['total']) . ' in a week' : '') . '</p></div></div></div>'
@@ -165,7 +167,7 @@ $title = 'Economy';
 	$bars = '';
 	foreach ($chart as $i => $d) {
 		$h = max(1, (int)round((int)$d['total'] / $max * ($height - 20)));
-		$bars .= '<rect x="' . round($i * $barWidth + 1, 1) . '" y="' . ($height - $h) . '" width="' . round(max(1, $barWidth - 2), 1) . '" height="' . $h . '" fill="#17a2b8"><title>' . $e(date('D j M', strtotime($d['day']))) . ': ' . $gold($d['total']) . '</title></rect>';
+		$bars .= '<rect x="' . round($i * $barWidth + 1, 1) . '" y="' . ($height - $h) . '" width="' . round(max(1, $barWidth - 2), 1) . '" height="' . $h . '" fill="#17a2b8"><title>' . $e(date('D j M', strtotime($d['day']))) . ': ' . number_format((int)$d['total']) . ' gold</title></rect>';
 	}
 	echo '<div class="card"><div class="card-header"><h5 class="m-0">Gold in the world, last 30 snapshots</h5></div><div class="card-body">'
 		. '<svg viewBox="0 0 ' . $width . ' ' . $height . '" width="100%" style="max-width: ' . $width . 'px;" role="img" aria-label="Gold in the world per day"><line x1="0" y1="' . $height . '" x2="' . $width . '" y2="' . $height . '" stroke="#adb5bd"/>' . $bars . '</svg>'
@@ -175,44 +177,91 @@ $title = 'Economy';
 	$places = '';
 	foreach ($placeNames as $place => $label) {
 		$share = (int)$latest['total'] > 0 ? (int)$latest[$place] * 100 / (int)$latest['total'] : 0;
-		$places .= '<tr><td>' . $e($label) . '</td><td>' . $gold($latest[$place]) . '</td><td style="width: 50%;"><div style="background:#e9ecef;height:10px;"><div style="background:#17a2b8;height:10px;width:' . round($share, 1) . '%;"></div></div></td><td>' . sprintf('%.1f%%', $share) . '</td><td>' . ($weekBefore && $weekBefore['day'] !== $day ? $signed((int)$latest[$place] - (int)$weekBefore[$place]) : '-') . '</td></tr>';
+		$places .= '<tr><td>' . $e($label) . '</td><td>' . $gold($latest[$place]) . '</td><td class="text-muted">' . number_format((int)$latest[$place]) . '</td><td style="width: 45%;"><div style="background:#e9ecef;height:10px;"><div style="background:#17a2b8;height:10px;width:' . round($share, 1) . '%;"></div></div></td><td>' . sprintf('%.1f%%', $share) . '</td><td>' . ($weekBefore && $weekBefore['day'] !== $day ? $signed((int)$latest[$place] - (int)$weekBefore[$place]) : '-') . '</td></tr>';
 	}
-	echo '<div class="card"><div class="card-header"><h5 class="m-0">Where the gold is</h5></div><div class="card-body"><table class="table table-sm mb-0"><tr><th>Place</th><th>Gold</th><th colspan="2">Share</th><th>In a week</th></tr>' . $places . '</table>'
-		. '<p class="text-muted mb-0 mt-2">' . (int)$latest['characters'] . ' characters (staff left out), ' . (int)$latest['holders'] . ' with 100k or more. Lunari on accounts: ' . number_format((int)$latest['coins']) . ' (transferable: ' . number_format((int)$latest['coins_transferable']) . ').</p></div></div>';
+	echo '<div class="card"><div class="card-header"><h5 class="m-0">Where the gold is</h5></div><div class="card-body"><table class="table table-sm mb-0"><tr><th>Place</th><th>Gold</th><th>Exact</th><th colspan="2">Share</th><th>In a week</th></tr>' . $places . '<tr><th>Total</th><th>' . $gold($latest['total']) . '</th><th>' . number_format((int)$latest['total']) . '</th><th colspan="3"></th></tr></table>'
+		. '<p class="text-muted mb-0 mt-2">' . (int)$latest['characters'] . ' characters (staff left out), ' . (int)$latest['holders'] . ' of them hold gold. Lunari on accounts: ' . number_format((int)$latest['coins']) . ' (transferable: ' . number_format((int)$latest['coins_transferable']) . ').</p></div></div>';
 
 	// ------------------------------------------------------------------------------------------------------------ holders
-	$weekDay = $weekBefore && $weekBefore['day'] !== $day ? $weekBefore['day'] : null;
-	$stmt = $db->prepare('SELECT h.`player_id`, h.`account_id`, h.`level`, h.`gold`, h.`bank`, p.`name`, w.`gold` AS `week_gold` FROM `lunaris_economy_holders` h LEFT JOIN `players` p ON p.`id` = h.`player_id`
-		LEFT JOIN `lunaris_economy_holders` w ON w.`player_id` = h.`player_id` AND w.`day` = ? WHERE h.`day` = ? ORDER BY h.`gold` DESC LIMIT 20');
-	$stmt->execute([$weekDay ?? '1970-01-01', $day]);
-	$rows = '';
-	foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $i => $h) {
-		$rows .= '<tr><td>' . ($i + 1) . '</td><td><a href="' . $bot . '&player=' . (int)$h['player_id'] . '">' . $e($h['name'] ?? '#' . $h['player_id']) . '</a></td><td>' . (int)$h['level'] . '</td><td>' . (int)$h['account_id'] . '</td><td><b>' . $gold($h['gold']) . '</b></td><td>' . $gold($h['bank']) . '</td><td>' . ($weekDay ? $signed((int)$h['gold'] - (int)$h['week_gold']) : '-') . '</td></tr>';
-	}
-	$stmt = $db->prepare('SELECT h.`account_id`, SUM(h.`gold`) AS `gold`, COUNT(*) AS `chars`, (SELECT p.`name` FROM `lunaris_economy_holders` x JOIN `players` p ON p.`id` = x.`player_id` WHERE x.`day` = h.`day` AND x.`account_id` = h.`account_id` ORDER BY x.`gold` DESC LIMIT 1) AS `main`,
-		(SELECT SUM(w.`gold`) FROM `lunaris_economy_holders` w WHERE w.`day` = ? AND w.`account_id` = h.`account_id`) AS `week_gold` FROM `lunaris_economy_holders` h WHERE h.`day` = ? GROUP BY h.`account_id` ORDER BY `gold` DESC LIMIT 20');
-	$stmt->execute([$weekDay ?? '1970-01-01', $day]);
-	$accountRows = '';
-	foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $i => $a) {
-		$accountRows .= '<tr><td>' . ($i + 1) . '</td><td>' . (int)$a['account_id'] . '</td><td>' . $e($a['main']) . ($a['chars'] > 1 ? ' <small class="text-muted">+' . ((int)$a['chars'] - 1) . '</small>' : '') . '</td><td><b>' . $gold($a['gold']) . '</b></td><td>' . ($weekDay ? $signed((int)$a['gold'] - (int)$a['week_gold']) : '-') . '</td></tr>';
-	}
-	echo '<div class="row"><div class="col-lg-7"><div class="card"><div class="card-header"><h5 class="m-0">Top 20 characters</h5></div><div class="card-body">'
-		. ($rows === '' ? '<p class="mb-0">None with 100k or more.</p>' : '<table class="table table-sm mb-0"><tr><th>#</th><th>Character</th><th>Level</th><th>Account</th><th>Gold</th><th>Of it in the bank</th><th>In a week</th></tr>' . $rows . '</table>')
-		. '</div></div></div><div class="col-lg-5"><div class="card"><div class="card-header"><h5 class="m-0">Top 20 accounts</h5></div><div class="card-body">'
-		. ($accountRows === '' ? '<p class="mb-0">None.</p>' : '<table class="table table-sm mb-0"><tr><th>#</th><th>Account</th><th>Richest character</th><th>Gold</th><th>In a week</th></tr>' . $accountRows . '</table>')
-		. '</div></div></div></div>';
-
-	// ------------------------------------------------------------------------------------------------------------ gainers
-	if ($weekDay) {
-		$stmt = $db->prepare('SELECT h.`player_id`, h.`level`, h.`gold`, COALESCE(w.`gold`, 0) AS `week_gold`, p.`name` FROM `lunaris_economy_holders` h LEFT JOIN `lunaris_economy_holders` w ON w.`player_id` = h.`player_id` AND w.`day` = ?
-			LEFT JOIN `players` p ON p.`id` = h.`player_id` WHERE h.`day` = ? ORDER BY (CAST(h.`gold` AS SIGNED) - CAST(COALESCE(w.`gold`, 0) AS SIGNED)) DESC LIMIT 10');
-		$stmt->execute([$weekDay, $day]);
-		$rows = '';
-		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $g) {
-			$rows .= '<tr><td><a href="' . $bot . '&player=' . (int)$g['player_id'] . '">' . $e($g['name'] ?? '#' . $g['player_id']) . '</a></td><td>' . (int)$g['level'] . '</td><td><b>' . $signed((int)$g['gold'] - (int)$g['week_gold']) . '</b></td><td>' . $gold($g['week_gold']) . ' &rarr; ' . $gold($g['gold']) . '</td></tr>';
+	// every character with gold that day, and a week before (names as they were that day)
+	$holdersOf = static function (string $day) use ($db): array {
+		$stmt = $db->prepare('SELECT h.*, p.`name` AS `current_name` FROM `lunaris_economy_holders` h LEFT JOIN `players` p ON p.`id` = h.`player_id` WHERE h.`day` = ?');
+		$stmt->execute([$day]);
+		$list = [];
+		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $h) {
+			$h['name'] = ($h['name'] ?? '') !== '' ? $h['name'] : ($h['current_name'] ?? '#' . $h['player_id']);
+			$list[(int)$h['player_id']] = $h;
 		}
-		echo '<div class="card"><div class="card-header"><h5 class="m-0">Biggest gainers since ' . $e(date('D j M', strtotime($weekDay))) . '</h5></div><div class="card-body">'
-			. ($rows === '' ? '<p class="mb-0">None.</p>' : '<table class="table table-sm mb-0"><tr><th>Character</th><th>Level</th><th>Gained</th><th>Gold</th></tr>' . $rows . '</table>') . '</div></div>';
+		return $list;
+	};
+	$weekDay = $weekBefore && $weekBefore['day'] !== $day ? $weekBefore['day'] : null;
+	$holders = $holdersOf($day);
+	$weekHolders = $weekDay ? $holdersOf($weekDay) : [];
+	uasort($holders, static fn($a, $b) => (int)$b['gold'] <=> (int)$a['gold']);
+	$charLink = static fn(int $id, string $name): string => '<a href="' . $bot . '&player=' . $id . '">' . $e($name) . '</a>';
+	$other = static fn(array $h): int => (int)($h['market'] ?? 0) + (int)($h['inbox'] ?? 0) + (int)($h['rewards'] ?? 0);
+	$rows = '';
+	$top = array_slice($holders, 0, 20, true);
+	$i = 0;
+	foreach ($top as $id => $h) {
+		$week = $weekHolders[$id]['gold'] ?? 0;
+		$rows .= '<tr style="white-space: nowrap;"><td>' . (++$i) . '</td><td>' . $charLink($id, $h['name']) . '</td><td>' . (int)$h['level'] . '</td><td>' . (int)$h['account_id'] . '</td><td><b>' . $gold($h['gold']) . '</b></td>'
+			. '<td>' . $gold($h['bank']) . '</td><td>' . $gold($h['depot'] ?? 0) . '</td><td>' . $gold($h['carried'] ?? 0) . '</td><td>' . $gold($h['houses'] ?? 0) . '</td><td>' . $gold($other($h)) . '</td>'
+			. '<td>' . ($weekDay ? $signed((int)$h['gold'] - (int)$week) : '-') . '</td></tr>';
+	}
+	// the numbers add up: characters' gold + guild banks = the world
+	$allGold = array_sum(array_map(static fn($h) => (int)$h['gold'], $holders));
+	$topGold = array_sum(array_map(static fn($h) => (int)$h['gold'], $top));
+	$reconcile = '<p class="text-muted mb-0 mt-2">The ' . count($holders) . ' characters with gold hold ' . $gold($allGold) . ($holders ? ' (the top ' . count($top) . ': ' . $gold($topGold) . ', ' . sprintf('%.1f%%', $topGold * 100 / max(1, $allGold)) . ')' : '')
+		. '; guild banks hold ' . $gold($latest['guilds']) . '. Together: ' . $gold($allGold + (int)$latest['guilds']) . ' = gold in the world'
+		. ($allGold + (int)$latest['guilds'] === (int)$latest['total'] ? ' <span class="text-success">(adds up)</span>' : ' <b class="text-danger">(does not add up with ' . $gold($latest['total']) . ': this snapshot is from before every character was listed; say /economy in game for a fresh one)</b>') . '.</p>';
+
+	$accounts = [];
+	foreach ($holders as $id => $h) {
+		$a = (int)$h['account_id'];
+		$accounts[$a] ??= ['gold' => 0, 'chars' => 0, 'main' => $h['name'], 'mainId' => $id, 'week' => 0];
+		$accounts[$a]['gold'] += (int)$h['gold'];
+		$accounts[$a]['chars']++;
+	}
+	foreach ($weekHolders as $h) {
+		if (isset($accounts[(int)$h['account_id']])) {
+			$accounts[(int)$h['account_id']]['week'] += (int)$h['gold'];
+		}
+	}
+	uasort($accounts, static fn($a, $b) => $b['gold'] <=> $a['gold']);
+	$accountRows = '';
+	$i = 0;
+	foreach (array_slice($accounts, 0, 20, true) as $accountId => $a) {
+		$accountRows .= '<tr style="white-space: nowrap;"><td>' . (++$i) . '</td><td>' . (int)$accountId . '</td><td>' . $charLink($a['mainId'], $a['main']) . ($a['chars'] > 1 ? ' <small class="text-muted">+' . ($a['chars'] - 1) . ' more</small>' : '') . '</td><td><b>' . $gold($a['gold']) . '</b></td><td>' . ($weekDay ? $signed($a['gold'] - $a['week']) : '-') . '</td></tr>';
+	}
+	echo '<div class="card"><div class="card-header"><h5 class="m-0">Top 20 characters</h5></div><div class="card-body table-responsive">'
+		. ($rows === '' ? '<p class="mb-0">No character holds gold in this snapshot.</p>' : '<table class="table table-sm mb-0"><tr><th>#</th><th>Character</th><th>Level</th><th>Account</th><th>Gold</th><th>Bank</th><th>Depot</th><th>Carried</th><th>House</th><th title="Market buy offers, mail inbox and reward chest">Other</th><th>In a week</th></tr>' . $rows . '</table>')
+		. $reconcile . '</div></div>'
+		. '<div class="card"><div class="card-header"><h5 class="m-0">Top 20 accounts</h5></div><div class="card-body">'
+		. ($accountRows === '' ? '<p class="mb-0">None.</p>' : '<table class="table table-sm mb-0"><tr><th>#</th><th>Account</th><th>Richest character</th><th>Gold (all its characters)</th><th>In a week</th></tr>' . $accountRows . '</table>')
+		. '</div></div>';
+
+	// ------------------------------------------------------------------------------------------------------------ gains and drops
+	if ($weekDay) {
+		$changes = [];
+		foreach ($holders + $weekHolders as $id => $h) {
+			$changes[$id] = ['name' => $h['name'], 'level' => (int)$h['level'], 'now' => (int)($holders[$id]['gold'] ?? 0), 'week' => (int)($weekHolders[$id]['gold'] ?? 0)];
+		}
+		$table = static function (array $list) use ($charLink, $signed, $gold): string {
+			$rows = '';
+			foreach ($list as $id => $c) {
+				$rows .= '<tr style="white-space: nowrap;"><td>' . $charLink($id, $c['name']) . '</td><td>' . $c['level'] . '</td><td><b>' . $signed($c['now'] - $c['week']) . '</b></td><td>' . $gold($c['week']) . ' &rarr; ' . $gold($c['now']) . '</td></tr>';
+			}
+			return $rows === '' ? '<p class="mb-0">None.</p>' : '<table class="table table-sm mb-0"><tr><th>Character</th><th>Level</th><th>Change</th><th>Gold</th></tr>' . $rows . '</table>';
+		};
+		$gains = array_filter($changes, static fn($c) => $c['now'] > $c['week']);
+		uasort($gains, static fn($a, $b) => ($b['now'] - $b['week']) <=> ($a['now'] - $a['week']));
+		$drops = array_filter($changes, static fn($c) => $c['now'] < $c['week']);
+		uasort($drops, static fn($a, $b) => ($a['now'] - $a['week']) <=> ($b['now'] - $b['week']));
+		$since = $e(date('D j M', strtotime($weekDay)));
+		echo '<div class="row"><div class="col-lg-6"><div class="card"><div class="card-header"><h5 class="m-0">Biggest gainers since ' . $since . '</h5></div><div class="card-body">' . $table(array_slice($gains, 0, 10, true)) . '</div></div></div>'
+			. '<div class="col-lg-6"><div class="card"><div class="card-header"><h5 class="m-0">Biggest drops since ' . $since . '</h5></div><div class="card-body">' . $table(array_slice($drops, 0, 10, true))
+			. '<p class="text-muted mb-0 mt-2">Gold spent at NPCs, on houses and on the market, or given away: compare with the transfers below.</p></div></div></div></div>';
 	}
 
 	// ------------------------------------------------------------------------------------------------------------ transfers

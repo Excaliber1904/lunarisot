@@ -100,9 +100,9 @@ for ($d = 1; $d <= 15; $d++) {
 	$pdo->prepare('INSERT INTO `lunaris_economy_daily` (`day`, `created_at`, `total`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`, `guilds`, `coins`, `coins_transferable`, `characters`, `holders`, `alerts`, `seconds`) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?, 0, 12345, 0, 250, 40, ?, 1.25)')
 		->execute([sprintf('2031-09-%02d', $d), $now - (15 - $d) * 86400, $total, (int)($total * 0.6), (int)($total * 0.1), (int)($total * 0.2), (int)($total * 0.05), $total - (int)($total * 0.6) - (int)($total * 0.1) - (int)($total * 0.2) - (int)($total * 0.05), $d === 15 ? 2 : 0]);
 }
-$pdo->exec("INSERT INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `gold`, `bank`) VALUES
-	('2031-09-15', 18, 105, 8, 90000000, 80000000), ('2031-09-15', 19, 106, 8, 30000000, 1000000), ('2031-09-15', 20, 106, 8, 5000000, 0),
-	('2031-09-08', 18, 105, 8, 10000000, 9000000), ('2031-09-08', 19, 106, 8, 29000000, 1000000)");
+$pdo->exec("INSERT INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `name`, `gold`, `bank`, `depot`, `carried`, `houses`, `market`, `inbox`, `rewards`) VALUES
+	('2031-09-15', 18, 105, 8, 'Bot Tester 5', 90000000, 80000000, 5000000, 1000000, 3000000, 500000, 300000, 200000), ('2031-09-15', 19, 106, 8, 'Bot Tester 6', 30000000, 1000000, 29000000, 0, 0, 0, 0, 0), ('2031-09-15', 20, 106, 8, 'Bot Tester 7', 5000000, 0, 5000000, 0, 0, 0, 0, 0),
+	('2031-09-08', 18, 105, 8, 'Bot Tester 5', 10000000, 9000000, 1000000, 0, 0, 0, 0, 0), ('2031-09-08', 19, 106, 8, 'Bot Tester 6', 29000000, 1000000, 28000000, 0, 0, 0, 0, 0), ('2031-09-08', 16, 103, 8, 'Bot Tester 3', 4000000, 4000000, 0, 0, 0, 0, 0, 0)");
 $pdo->prepare("INSERT INTO `lunaris_economy_alerts` (`day`, `kind`, `subject_id`, `subject`, `text`, `value`, `created_at`) VALUES ('2031-09-15', 'account', 105, 'Account 105 (Bot Tester 5)', 'Account 105 (Bot Tester 5) gained 80kk gold in a day <script>', 80000000, ?), ('2031-09-15', 'lowlevel', 18, 'Bot Tester 5', 'Bot Tester 5 (level 8) holds 90kk gold', 90000000, ?)")
 	->execute([$now, $now]);
 $alertId = (int)$pdo->query("SELECT `id` FROM `lunaris_economy_alerts` WHERE `day` = '2031-09-15' AND `kind` = 'account'")->fetchColumn();
@@ -115,6 +115,9 @@ $admin = new Browser('admin');
 check($admin->login('@admin', secret('accounts.local.sql', '/email: @admin\s+password: (\S+)/')), 'the admin logs in');
 $page = $admin->get(SITE . '/admin/?p=economy');
 $body = $page['body'];
+// rounded amounts carry the exact one on hover; the checks below read the rounded text
+check(str_contains($body, '<span title="650,000,000 gold">650kk</span>') && str_contains($body, '<td class="text-muted">390,000,000</td>') && str_contains($body, '<tr><th>Total</th><th><span title="650,000,000 gold">650kk</span></th><th>650,000,000</th>'), 'exact amounts: on hover, and in "Where the gold is" (every place and the total)');
+$body = preg_replace('/<span title="[\d,-]+ gold">([^<]*)<\/span>/', '$1', $body);
 check($page['status'] === 200 && str_contains($body, 'Weekly report') && !str_contains($body, 'Fatal error'), 'GET /admin/?p=economy: ' . $page['status']);
 check(str_contains($body, '?p=economy"') && str_contains($body, '?p=antibot"'), 'the admin menu has "Economy" and "Anti-Bot"');
 check(str_contains($body, 'Latest snapshot: <b>' . date('D j M Y', strtotime('2031-09-15')) . '</b>') && str_contains($body, '<h3>650kk</h3><p>Gold in the world</p>'), 'header: the latest day and 650kk in the world');
@@ -128,9 +131,11 @@ check(str_contains($body, "<td>$d15</td><td><b>650kk</b></td><td>+170kk (+35.4%)
 $bars = min(30, (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_economy_daily` WHERE `day` <= '2031-09-15'")->fetchColumn());
 check(substr_count($body, '<rect x=') === $bars, "the chart: the last $bars snapshots (" . substr_count($body, '<rect x=') . ' bars)');
 check(str_contains($body, '<tr><td>Bank</td><td>390kk</td>') && str_contains($body, '<td>60.0%</td>') && str_contains($body, '<tr><td>Houses</td>'), 'where the gold is: bank 390kk (60%), houses listed');
-check((bool)preg_match('/<td>1<\/td><td><a href="[^"]+player=18">Bot Tester 5<\/a><\/td><td>8<\/td><td>105<\/td><td><b>90kk<\/b><\/td><td>80kk<\/td><td>\+80kk<\/td>/', $body), 'top characters: Bot Tester 5 first, 90kk, +80kk in a week');
-check(str_contains($body, '<td>106</td><td>Bot Tester 6 <small class="text-muted">+1</small></td><td><b>35kk</b></td><td>+6kk</td>'), 'top accounts: account 106 = Bot Tester 6 +1 character, 35kk, +6kk');
+check((bool)preg_match('/<td>1<\/td><td><a href="[^"]+player=18">Bot Tester 5<\/a><\/td><td>8<\/td><td>105<\/td><td><b>90kk<\/b><\/td><td>80kk<\/td><td>5kk<\/td><td>1kk<\/td><td>3kk<\/td><td>1kk<\/td><td>\+80kk<\/td>/', $body), 'top characters: Bot Tester 5 first, 90kk = bank 80kk + depot 5kk + carried 1kk + house 3kk + other 1kk, +80kk in a week');
+check(str_contains($body, 'The 3 characters with gold hold 125kk (the top 3: 125kk, 100.0%); guild banks hold 0. Together: 125kk = gold in the world') && str_contains($body, 'does not add up with 650kk'), 'the reconciliation line (made-up data does not add up, and says so)');
+check((bool)preg_match('/<td>106<\/td><td><a href="[^"]+player=19">Bot Tester 6<\/a> <small class="text-muted">\+1 more<\/small><\/td><td><b>35kk<\/b><\/td><td>\+6kk<\/td>/', $body), 'top accounts: account 106 = Bot Tester 6 +1 more character, 35kk, +6kk');
 check(str_contains($body, 'Biggest gainers since ' . $d8) && (bool)preg_match('/Bot Tester 5<\/a><\/td><td>8<\/td><td><b>\+80kk<\/b><\/td><td>10kk &rarr; 90kk<\/td>/', $body), 'gainers: Bot Tester 5 +80kk (10kk to 90kk)');
+check(str_contains($body, 'Biggest drops since ' . $d8) && (bool)preg_match('/Bot Tester 3<\/a><\/td><td>8<\/td><td><b>-4kk<\/b><\/td><td>4kk &rarr; 0<\/td>/', $body), 'drops: Bot Tester 3 -4kk (it holds no gold now, so it has no row today)');
 check(str_contains($body, 'Fed by many accounts') && str_contains($body, 'Bot Tester 5</a>)</td><td><b>3</b></td><td>3</td><td>7.5kk</td>'), 'receivers: account 105 fed by 3 accounts, 7.5kk');
 check(substr_count($body, '<td>bank</td>') === 3 && str_contains($body, '<b>2.5kk</b>'), 'the three 2.5kk transfers listed');
 check(str_contains($body, '+20% in a day, once the world holds 500kk') && str_contains($body, 'below level 50 holding 10kk'), 'the thresholds come from the game\'s economy.lua');

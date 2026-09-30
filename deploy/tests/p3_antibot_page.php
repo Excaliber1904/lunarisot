@@ -145,7 +145,8 @@ check(str_contains($filtered, 'Reported by 1 player') && !str_contains($filtered
 $view = $admin->get(SITE . '/admin/?p=antibot&player=' . TARGET)['body'];
 check(str_contains($view, 'Bot Tester 2 &mdash; level') && str_contains($view, '/botcheck Bot Tester 2'), 'the character view: name, level, the in-game commands');
 check(str_contains($view, 'History (2)') && str_contains($view, '8.0 h of hunting without a break'), 'a flag with its history');
-check(substr_count($view, 'height:12px;"></div></div>') === 3 && str_contains($view, '13:30 h') && str_contains($view, '#dc3545'), 'three hunting days as bars, the 12 h+ days in red');
+check(substr_count($view, 'height:12px;"></div></div>') === 14 && str_contains($view, '13:30 h') && str_contains($view, '#dc3545') && str_contains($view, '(today so far)') && str_contains($view, '0:00 h'), 'all 14 server days as bars (days without hunting too), the 12 h+ days in red, today marked');
+check(str_contains($view, 'at the economy snapshot of'), 'the character\'s gold at the latest economy snapshot is shown');
 check(str_contains($view, 'no answer, kept hunting') && str_contains($view, '12,345'), 'the GM check: no answer, kept hunting, +12,345 exp');
 check(str_contains($view, 'player=14">Bot Tester 1</a> <small class="text-muted">127.0.0.1</small>') && str_contains($view, 'account 101, same last IP'), 'the report shows who reported (and from which IP); other characters on the same last IP are listed');
 

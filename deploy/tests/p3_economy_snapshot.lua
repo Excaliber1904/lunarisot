@@ -133,6 +133,15 @@ return function(t)
 	t.check(day1.total - day0.total == 51250003, "the world: +" .. Economy.gold(day1.total - day0.total) .. " (51,250,003)")
 	local holderGold = scalar(string.format("SELECT `gold` FROM `lunaris_economy_holders` WHERE `day` = '%s' AND `player_id` = %d", D1, TP), "gold")
 	t.check(holderGold == tpBank + 51250003, "Bot Tester 5's holder row: " .. tostring(holderGold))
+	local row = {}
+	local resultId = db.storeQuery(string.format("SELECT `name`, `bank`, `depot`, `carried`, `market`, `houses`, `inbox`, `rewards` FROM `lunaris_economy_holders` WHERE `day` = '%s' AND `player_id` = %d", D1, TP))
+	if resultId then
+		row = { name = Result.getString(resultId, "name"), bank = Result.getNumber(resultId, "bank"), depot = Result.getNumber(resultId, "depot"), market = Result.getNumber(resultId, "market"), houses = Result.getNumber(resultId, "houses") }
+		Result.free(resultId)
+	end
+	t.check(row.name == "Bot Tester 5" and row.bank == tpBank + 50000000 and row.depot >= 1000000 and row.market == 200000 and row.houses == 50003, string.format("its row by place: name, bank %s, depot %s, market %s, house %s", tostring(row.bank), tostring(row.depot), tostring(row.market), tostring(row.houses)))
+	local sum = scalar(string.format("SELECT COALESCE(SUM(`gold`), 0) AS `n` FROM `lunaris_economy_holders` WHERE `day` = '%s'", D1), "n")
+	t.check(sum + day1.guilds == day1.total, string.format("every character with gold has a row: their gold %s + guild banks %s = the world %s", Economy.gold(sum), Economy.gold(day1.guilds), Economy.gold(day1.total)))
 
 	local kinds = {}
 	for _, alert in ipairs(alertsOf(D1)) do

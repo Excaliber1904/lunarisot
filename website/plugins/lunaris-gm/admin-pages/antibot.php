@@ -199,19 +199,37 @@ $title = 'Anti-Bot';
 			echo '<div class="alert alert-light">No flags.</div>';
 		}
 
-		// the last 14 server days of hunting
-		$stmt = $db->prepare('SELECT `day`, `hunt_minutes`, `longest_stretch`, `experience` FROM `lunaris_activity` WHERE `player_id` = ? AND `day` >= ? ORDER BY `day` DESC');
-		$stmt->execute([$playerId, date('Y-m-d', $now - 14 * 86400)]);
-		$rows = '';
+		// the character's gold at the latest economy snapshot (Admin > Economy)
+		$stmt = $db->prepare('SELECT d.`day`, d.`created_at`, h.`gold`, h.`bank`, h.`depot`, h.`carried`, h.`houses`, h.`market`, h.`inbox`, h.`rewards` FROM (SELECT `day`, `created_at` FROM `lunaris_economy_daily` ORDER BY `day` DESC LIMIT 1) d LEFT JOIN `lunaris_economy_holders` h ON h.`day` = d.`day` AND h.`player_id` = ?');
+		$stmt->execute([$playerId]);
+		if ($g = $stmt->fetch(PDO::FETCH_ASSOC)) {
+			$money = static fn($n) => number_format((int)$n);
+			echo '<div class="card"><div class="card-body py-2"><b>Gold</b> at the economy snapshot of ' . Gm::when((int)$g['created_at']) . ': '
+				. ($g['gold'] === null ? 'none.' : '<b>' . $money($g['gold']) . '</b> (bank ' . $money($g['bank']) . ', depot ' . $money($g['depot']) . ', carried ' . $money($g['carried']) . ', house ' . $money($g['houses']) . ', market offers ' . $money($g['market']) . ', mail and reward chest ' . $money((int)$g['inbox'] + (int)$g['rewards']) . ').')
+				. ' <a href="' . ADMIN_URL . '?p=economy">Admin &gt; Economy</a></div></div>';
+		}
+
+		// the last 14 server days of hunting, every day (a day without a row had no hunting)
+		$save = explode(':', (string)(configLua('globalServerSaveTime') ?: '06:00'));
+		$today = date('Y-m-d', $now - ((int)$save[0] * 3600 + (int)($save[1] ?? 0) * 60));
+		$stmt = $db->prepare('SELECT `day`, `hunt_minutes`, `longest_stretch`, `experience` FROM `lunaris_activity` WHERE `player_id` = ? AND `day` > ?');
+		$stmt->execute([$playerId, date('Y-m-d', strtotime($today . ' 12:00') - 14 * 86400)]);
+		$byDay = [];
 		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $a) {
+			$byDay[$a['day']] = $a;
+		}
+		$rows = '';
+		for ($k = 0; $k < 14; $k++) {
+			$day = date('Y-m-d', strtotime($today . ' 12:00') - $k * 86400);
+			$a = $byDay[$day] ?? ['hunt_minutes' => 0, 'longest_stretch' => 0, 'experience' => 0];
 			$minutes = (int)$a['hunt_minutes'];
 			$width = min(100, (int)round($minutes / 1440 * 100));
 			$bar = '<div style="background:#e9ecef;width:160px;height:12px;display:inline-block;vertical-align:middle;"><div style="background:' . ($minutes >= 720 ? '#dc3545' : ($minutes >= 480 ? '#ffc107' : '#28a745')) . ';width:' . $width . '%;height:12px;"></div></div>';
-			$rows .= '<tr style="white-space: nowrap;"><td>' . $e(date('D j M', strtotime($a['day']))) . '</td><td>' . $bar . ' ' . Gm::hours($minutes) . '</td><td>' . Gm::hours((int)$a['longest_stretch']) . '</td><td>' . number_format((int)$a['experience']) . '</td></tr>';
+			$rows .= '<tr style="white-space: nowrap;' . ($minutes === 0 ? ' color: #6c757d;' : '') . '"><td>' . $e(date('D j M', strtotime($day))) . ($k === 0 ? ' (today so far)' : '') . '</td><td>' . $bar . ' ' . Gm::hours($minutes) . '</td><td>' . Gm::hours((int)$a['longest_stretch']) . '</td><td>' . number_format((int)$a['experience']) . '</td></tr>';
 		}
 		echo '<div class="card"><div class="card-header"><h5 class="m-0">Hunting, last 14 server days</h5></div><div class="card-body">'
-			. ($rows === '' ? '<p class="mb-0">No hunting recorded.</p>' : '<table class="table table-sm mb-0"><tr><th>Day (06:00 to 06:00)</th><th>Hunted (of 24 h)</th><th>Longest without a 20-min break</th><th>Experience</th></tr>' . $rows . '</table>')
-			. '</div></div>';
+			. '<table class="table table-sm mb-0"><tr><th>Day (06:00 to 06:00)</th><th>Hunted (of 24 h)</th><th>Longest without a 20-min break</th><th>Experience</th></tr>' . $rows . '</table>'
+			. '<p class="text-muted mb-0 mt-2">A minute counts as hunting when the character gains experience. The game writes these every 15 minutes, so today can be up to 15 minutes behind. Green under 8 h, yellow 8-12 h, red 12 h or more.</p></div></div>';
 
 		$stmt = $db->prepare('SELECT r.*, rp.`name` AS `reporter`, tp.`name` AS `target` FROM `lunaris_player_reports` r LEFT JOIN `players` rp ON rp.`id` = r.`reporter_id` LEFT JOIN `players` tp ON tp.`id` = r.`target_id` WHERE r.`target_id` = ? ORDER BY r.`id` DESC LIMIT 50');
 		$stmt->execute([$playerId]);
