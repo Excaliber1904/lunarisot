@@ -128,8 +128,27 @@ $d15 = date('D j M', strtotime('2031-09-15'));
 $d8 = date('D j M', strtotime('2031-09-08'));
 $d1 = date('D j M', strtotime('2031-09-01'));
 check(str_contains($body, "<td>$d15</td><td><b>650kk</b></td><td>+170kk (+35.4%)</td>") && str_contains($body, "<td>$d8</td><td><b>480kk</b></td><td>+70kk (+17.1%)</td>") && str_contains($body, "<td>$d1</td><td><b>410kk</b></td>"), 'the weekly report: 15, 8 and 1 Sep with their changes');
-$bars = min(30, (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_economy_daily` WHERE `day` <= '2031-09-15'")->fetchColumn());
-check(substr_count($body, '<rect x=') === $bars, "the chart: the last $bars snapshots (" . substr_count($body, '<rect x=') . ' bars)');
+// the chart: a fixed axis of 30 server days ending at the latest snapshot, one column per day with a snapshot
+$columns = static function (string $body): array {
+	preg_match_all('/class="gc-seg" data-day="(\d+)"/', $body, $m);
+	return array_unique($m[1]);
+};
+preg_match('/days = (\[.*?\]), series/s', $body, $m);
+$readout = json_decode($m[1] ?? '[]', true) ?: [];
+$last = end($readout) ?: [];
+check(substr_count($body, 'class="gc-hit"') === 30 && count($columns($body)) === 15 && str_contains($body, 'Gold in the world, last 30 days'), 'the chart: 30 day slots, 15 with a column (' . substr_count($body, 'class="gc-hit"') . ' slots, ' . count($columns($body)) . ' columns)');
+check(($last['total'] ?? 0) === 650000000 && array_sum($last['parts'] ?? []) === 650000000 && ($last['change'] ?? 0) === 110000000 && str_contains($body, '15 of 30 days have a snapshot') && str_contains($body, '+240kk (+58.5%); highest 650kk, lowest 410kk'), 'the chart: the latest day reads 650kk = its four places, +110kk; the summary line');
+check(str_contains($body, '<text x="') && str_contains($body, 'class="gc-label">650kk</text>') && str_contains($body, 'class="gc-tick">800kk</text>') && str_contains($body, '<span class="gc-swatch" style="background:#2a78d6"></span>Bank <b>390kk</b>'), 'the chart: the latest total on its column, an 800kk axis, the legend with each place');
+preg_match_all('/<tr style="white-space: nowrap;"><td>(\w{3} \d+ \w{3} \d{4})<\/td><td><b>([\d,]+)<\/b><\/td><td>[^<]*<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td><\/tr>/', $body, $t, PREG_SET_ORDER);
+$n = static fn(string $s): int => (int)str_replace(',', '', $s);
+check(count($t) === 15 && !array_filter($t, static fn($r) => $n($r[3]) + $n($r[4]) + $n($r[5]) + $n($r[6]) !== $n($r[2])), 'the chart as a table: 15 days, every row adds up');
+$ninety = $admin->get(SITE . '/admin/?p=economy&range=90')['body'];
+check(substr_count($ninety, 'class="gc-hit"') === 90 && str_contains($ninety, 'Gold in the world, last 90 days'), 'the chart: 90 days on request');
+// a day without a snapshot: a gap with its mark, and the change is measured from the last snapshot before
+$pdo->exec("DELETE FROM `lunaris_economy_daily` WHERE `day` = '2031-09-14'");
+$gap = $admin->get(SITE . '/admin/?p=economy')['body'];
+$gap = preg_replace('/<span title="[\d,-]+ gold">([^<]*)<\/span>/', '$1', $gap);
+check(str_contains($gap, 'class="gc-none"') && count($columns($gap)) === 14 && str_contains($gap, '<p>Since ' . date('D j M', strtotime('2031-09-13')) . ' &middot;'), 'a missing day: a gap with its mark, "Since ' . date('D j M', strtotime('2031-09-13')) . '" in the header');
 check(str_contains($body, '<tr><td>Bank</td><td>390kk</td>') && str_contains($body, '<td>60.0%</td>') && str_contains($body, '<tr><td>Houses</td>'), 'where the gold is: bank 390kk (60%), houses listed');
 check((bool)preg_match('/<td>1<\/td><td><a href="[^"]+player=18">Bot Tester 5<\/a><\/td><td>8<\/td><td>105<\/td><td><b>90kk<\/b><\/td><td>80kk<\/td><td>5kk<\/td><td>1kk<\/td><td>3kk<\/td><td>1kk<\/td><td>\+80kk<\/td>/', $body), 'top characters: Bot Tester 5 first, 90kk = bank 80kk + depot 5kk + carried 1kk + house 3kk + other 1kk, +80kk in a week');
 check(str_contains($body, 'The 3 characters with gold hold 125kk (the top 3: 125kk, 100.0%); guild banks hold 0. Together: 125kk = gold in the world') && str_contains($body, 'does not add up with 650kk'), 'the reconciliation line (made-up data does not add up, and says so)');

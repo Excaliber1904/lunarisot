@@ -10,8 +10,10 @@
 defined('MYAAC') or die('Direct access not allowed!');
 
 use LunarisGm\Gm;
+use LunarisGm\GoldChart;
 
 require_once PLUGINS . 'lunaris-gm/lib/Gm.php';
+require_once PLUGINS . 'lunaris-gm/lib/GoldChart.php';
 
 $title = 'Economy';
 
@@ -87,7 +89,8 @@ $title = 'Economy';
 		return;
 	}
 	$day = $latest['day'];
-	$dayBefore = $byDay[$minus($day, 1)] ?? null;
+	// the change is measured against the snapshot before this one (the day before, or the last day the game ran)
+	$dayBefore = $days[1] ?? null;
 	$weekBefore = $atOrBefore($minus($day, 7));
 	$openAlerts = (int)$db->query("SELECT COUNT(*) FROM `lunaris_economy_alerts` WHERE `status` = 'open'")->fetchColumn();
 
@@ -95,7 +98,9 @@ $title = 'Economy';
 		. ' To compare with the game right now, a GM says <code>/economy</code> in game (it saves the game and takes today\'s snapshot again within a minute).</p>';
 	echo '<div class="row">'
 		. '<div class="col-md-3"><div class="small-box bg-info"><div class="inner"><h3>' . $gold($latest['total']) . '</h3><p>Gold in the world</p></div></div></div>'
-		. '<div class="col-md-3"><div class="small-box bg-light"><div class="inner"><h3>' . ($dayBefore ? $percent($latest['total'], $dayBefore['total']) : '-') . '</h3><p>In a day' . ($weekBefore && $weekBefore['day'] !== $day ? ' &middot; ' . $percent($latest['total'], $weekBefore['total']) . ' in a week' : '') . '</p></div></div></div>'
+		. '<div class="col-md-3"><div class="small-box bg-light"><div class="inner"><h3>' . ($dayBefore ? $percent($latest['total'], $dayBefore['total']) : '-') . '</h3><p>'
+		. (!$dayBefore ? 'No earlier snapshot yet' : ($dayBefore['day'] === $minus($day, 1) ? 'In a day' : 'Since ' . $e(date('D j M', strtotime($dayBefore['day'] . ' 12:00')))))
+		. ($weekBefore && $weekBefore['day'] !== $day ? ' &middot; ' . $percent($latest['total'], $weekBefore['total']) . ' in a week' : '') . '</p></div></div></div>'
 		. '<div class="col-md-3"><div class="small-box bg-light"><div class="inner"><h3>' . number_format((int)$latest['coins']) . '</h3><p>Lunari on accounts</p></div></div></div>'
 		. '<div class="col-md-3"><div class="small-box ' . ($openAlerts > 0 ? 'bg-danger' : 'bg-success') . '"><div class="inner"><h3>' . $openAlerts . '</h3><p>Open alerts</p></div></div></div>'
 		. '</div>';
@@ -159,19 +164,49 @@ $title = 'Economy';
 		. '<table class="table table-sm">' . $head . '<th>Lunari</th><th>Alerts that day</th></tr>' . $weeks . '</table></div></div>';
 
 	// ------------------------------------------------------------------------------------------------------------ 30 days
-	$chart = array_reverse(array_slice($days, 0, 30));
-	$max = max(1, max(array_map(static fn($d) => (int)$d['total'], $chart)));
-	$width = 720;
-	$height = 160;
-	$barWidth = $width / max(1, count($chart));
-	$bars = '';
-	foreach ($chart as $i => $d) {
-		$h = max(1, (int)round((int)$d['total'] / $max * ($height - 20)));
-		$bars .= '<rect x="' . round($i * $barWidth + 1, 1) . '" y="' . ($height - $h) . '" width="' . round(max(1, $barWidth - 2), 1) . '" height="' . $h . '" fill="#17a2b8"><title>' . $e(date('D j M', strtotime($d['day']))) . ': ' . number_format((int)$d['total']) . ' gold</title></rect>';
+	// a fixed axis of server days ending today (or at the latest snapshot, if that is later): a day without a snapshot
+	// keeps its place, so one snapshot is one column and a gap in the history shows as a gap
+	$range = (int)($_GET['range'] ?? 30) === 90 ? 90 : 30;
+	$saveSeconds = (int)substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 2) * 3600;
+	$serverDay = date('Y-m-d', $now - $saveSeconds);
+	$endDay = max($serverDay, $day);
+	$chart = GoldChart::build($byDay, $endDay, $range);
+	$firstDay = (string)min(array_keys($byDay));
+	$inRange = array_values(array_filter($chart['days'], static fn($d) => $d['row'] !== null));
+	$summary = $chart['shown'] . ' of ' . $range . ' days have a snapshot';
+	if ($firstDay > $chart['days'][0]['day']) {
+		$summary .= ' (the first was taken ' . $e(date('D j M Y', strtotime($firstDay . ' 12:00'))) . ')';
 	}
-	echo '<div class="card"><div class="card-header"><h5 class="m-0">Gold in the world, last 30 snapshots</h5></div><div class="card-body">'
-		. '<svg viewBox="0 0 ' . $width . ' ' . $height . '" width="100%" style="max-width: ' . $width . 'px;" role="img" aria-label="Gold in the world per day"><line x1="0" y1="' . $height . '" x2="' . $width . '" y2="' . $height . '" stroke="#adb5bd"/>' . $bars . '</svg>'
-		. '<p class="text-muted mb-0">' . $e(date('j M', strtotime($chart[0]['day']))) . ' to ' . $e(date('j M', strtotime($day))) . '; highest ' . $gold($max) . '. Hover a bar for its day.</p></div></div>';
+	if (count($inRange) >= 2) {
+		$from = $inRange[0]['row'];
+		$totals = array_map(static fn($d) => (int)$d['row']['total'], $inRange);
+		$summary .= '. From ' . $e(date('j M', strtotime($from['day'] . ' 12:00'))) . ' to ' . $e(date('j M', strtotime($day . ' 12:00'))) . ': ' . $signed((int)$latest['total'] - (int)$from['total']) . ' (' . $percent($latest['total'], $from['total']) . ')'
+			. '; highest ' . $gold(max($totals)) . ', lowest ' . $gold(min($totals));
+	} else {
+		$summary .= '. The chart fills in by itself: the game takes one snapshot a day after the 06:00 save (and <code>/economy</code> in game takes today\'s again)';
+	}
+	$legend = '';
+	$latestParts = GoldChart::parts($latest);
+	foreach (GoldChart::SERIES as $key => [$label, $color]) {
+		$legend .= '<span><span class="gc-swatch" style="background:' . $color . '"></span>' . $e($label) . ' <b>' . $gold($latestParts[$key]) . '</b></span>';
+	}
+	$tableRows = '';
+	foreach (array_reverse($inRange) as $i => $d) {
+		$p = GoldChart::parts($d['row']);
+		$previous = array_reverse($inRange)[$i + 1] ?? null;
+		$tableRows .= '<tr style="white-space: nowrap;"><td>' . $e(date('D j M Y', strtotime($d['day'] . ' 12:00'))) . '</td><td><b>' . number_format((int)$d['row']['total']) . '</b></td><td>' . ($previous ? ((int)$d['row']['total'] >= (int)$previous['row']['total'] ? '+' : '') . number_format((int)$d['row']['total'] - (int)$previous['row']['total']) : '-') . '</td>'
+			. '<td>' . number_format($p['bank']) . '</td><td>' . number_format($p['depot']) . '</td><td>' . number_format($p['houses']) . '</td><td>' . number_format($p['other']) . '</td></tr>';
+	}
+	$rangeLink = static fn(int $days): string => '<a class="btn btn-sm ' . ($range === $days ? 'btn-secondary' : 'btn-outline-secondary') . '" href="' . $self . '&range=' . $days . '#gold-chart">' . $days . ' days</a>';
+	echo GoldChart::style()
+		. '<div class="mb-2"><span class="text-muted mr-2">Chart range:</span><div class="btn-group">' . $rangeLink(30) . $rangeLink(90) . '</div></div>'
+		. '<div class="card"><div class="card-header"><h5 class="m-0">Gold in the world, last ' . $range . ' days</h5></div><div class="card-body">'
+		. '<div class="gc-legend">' . $legend . '</div>'
+		. '<div id="gold-chart">' . $chart['svg'] . '<div class="gc-tip" role="status"></div></div>'
+		. '<p class="text-muted mb-1">' . $summary . '. Other = carried, mail inbox, reward chest, market buy offers and guild banks. Hover or tab through the days for every amount.</p>'
+		. '<details><summary>Show as a table</summary><div class="table-responsive"><table class="table table-sm mb-0 mt-2"><tr><th>Day</th><th>Gold in the world</th><th>Change</th><th>Bank</th><th>Depot</th><th>Houses</th><th>Other</th></tr>' . $tableRows . '</table></div></details>'
+		. '</div></div>'
+		. GoldChart::script(json_encode(GoldChart::readout($chart['days'], $firstDay), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
 
 	// ------------------------------------------------------------------------------------------------------------ where it sits
 	$places = '';
