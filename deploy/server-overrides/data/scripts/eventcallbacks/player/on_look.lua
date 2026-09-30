@@ -68,6 +68,12 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 		descriptionText = string.format("%s %s a %s Founder.", descriptionText, subject, founder)
 	end
 
+	-- TibiaOT: LunarisOT Hall of Fame (data/libs/systems/hall_of_fame.lua)
+	local firsts = inspectedThing:isPlayer() and HallOfFame and HallOfFame.lookText(inspectedThing, lookDistance)
+	if firsts then
+		descriptionText = string.format("%s %s", descriptionText, firsts)
+	end
+
 	return "You see " .. descriptionText
 end
 

@@ -11,6 +11,7 @@ dofile(CORE_DIRECTORY .. "/libs/systems/exaltation_forge.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/familiar.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/features.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/founder.lua") -- TibiaOT: LunarisOT Founder packs
+dofile(CORE_DIRECTORY .. "/libs/systems/hall_of_fame.lua") -- TibiaOT: the Hall of Fame (firsts)
 dofile(CORE_DIRECTORY .. "/libs/systems/hazard.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/hireling.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/raids.lua")
