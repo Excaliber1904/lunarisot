@@ -1,7 +1,7 @@
 # Stops Canary (saving players and houses first), the login server, the website and MariaDB.
 $R = Split-Path -Parent $PSScriptRoot
 
-$canary = Get-Process canary -ErrorAction SilentlyContinue
+$canary = Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1
 if ($canary) {
 	Write-Host "Saving and shutting down Canary..."
 	# Ctrl+C makes Canary kick players, save everything and exit cleanly.

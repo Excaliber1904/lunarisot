@@ -41,7 +41,7 @@ $samples = @()
 $deadline = (Get-Date).AddSeconds($seconds + 5)
 while ((Get-Date) -lt $deadline) {
 	Start-Sleep 30
-	$c = Get-Process canary -ErrorAction SilentlyContinue
+	$c = Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1
 	if (-not $c) { Log "!! Canary process is gone"; break }
 	$online = & $php -r "require '$($R -replace '\\','/')/setup/tibia-protocol.php'; echo tibia_status_online('127.0.0.1') ?? 'down';"
 	$sw = [Diagnostics.Stopwatch]::StartNew()

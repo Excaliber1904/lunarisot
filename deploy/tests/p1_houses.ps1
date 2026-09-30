@@ -13,7 +13,7 @@ function Invoke-Sql([string]$query) {
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 	$out
 }
-$canary = Get-Process canary -ErrorAction SilentlyContinue
+$canary = Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1
 if ($canary) { # stop first: the shutdown save writes the houses from memory and would undo the setup
 	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\scripts\send-ctrl-c.ps1" -ProcessId $canary.Id
 	$canary | Wait-Process -Timeout 120

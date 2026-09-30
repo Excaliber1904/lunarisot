@@ -29,7 +29,7 @@ if (Test-Port 3306) {
 }
 
 Write-Host "[2/4] Canary game server"
-if (Get-Process canary -ErrorAction SilentlyContinue) {
+if (Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1) {
 	Write-Host "  already running"
 } else {
 	# Output goes to logs\canary-<date>.log (watch it live with VIEW-SERVER-LOG.bat).

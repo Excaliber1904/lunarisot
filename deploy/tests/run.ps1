@@ -13,9 +13,11 @@ $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
 
 function Get-CanaryLog { Get-ChildItem "$R\logs\canary-2*.log" -Exclude *.err.log | Sort-Object LastWriteTime | Select-Object -Last 1 }
+# only this repository's server (another tool's canary.exe may run on the same machine)
+function Get-OurCanary { Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1 }
 
-if ($Restart -or -not (Get-Process canary -ErrorAction SilentlyContinue)) {
-	$canary = Get-Process canary -ErrorAction SilentlyContinue
+if ($Restart -or -not (Get-OurCanary)) {
+	$canary = Get-OurCanary
 	if ($canary) {
 		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\scripts\send-ctrl-c.ps1" -ProcessId $canary.Id
 		$canary | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
