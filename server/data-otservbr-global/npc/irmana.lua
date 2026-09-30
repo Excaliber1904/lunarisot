@@ -285,6 +285,7 @@ npcConfig.shop = {
 	{ itemName = "blue piece of cloth", clientId = 5912, sell = 200 },
 	{ itemName = "brown piece of cloth", clientId = 5913, sell = 100 },
 	{ itemName = "bunch of troll hair", clientId = 9689, sell = 30 },
+	{ itemName = "deepling guard belt buckle", clientId = 14010, sell = 230 },
 	{ itemName = "dirty turban", clientId = 11456, sell = 120 },
 	{ itemName = "downy feather", clientId = 11684, sell = 20 },
 	{ itemName = "earflap", clientId = 17819, sell = 40 },

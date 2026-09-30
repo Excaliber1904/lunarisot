@@ -176,6 +176,7 @@ npcConfig.shop = {
 	{ itemName = "melon", clientId = 3593, buy = 10 },
 	{ itemName = "orange", clientId = 3586, buy = 10 },
 	{ itemName = "pear", clientId = 3584, buy = 5 },
+	{ itemName = "pineapple", clientId = 11459, buy = 12 },
 	{ itemName = "pumpkin", clientId = 3594, buy = 10 },
 	{ itemName = "red apple", clientId = 3585, buy = 5 },
 	{ itemName = "strawberry", clientId = 3591, buy = 2 },

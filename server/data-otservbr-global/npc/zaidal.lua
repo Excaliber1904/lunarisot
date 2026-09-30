@@ -56,14 +56,15 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
 	{ itemName = "bamboo drawer kit", clientId = 2465, buy = 20 },
-	{ itemName = "bamboo table kit", clientId = 2350, buy = 25 },
+	{ itemName = "bamboo table", clientId = 2351, buy = 25 },
+	{ itemName = "carved stone table", clientId = 2346, buy = 30 },
 	{ itemName = "ivory chair kit", clientId = 2422, buy = 25 },
 	{ itemName = "stone table kit", clientId = 2347, buy = 30 },
 	{ itemName = "trunk chair kit", clientId = 2426, buy = 20 },
 	{ itemName = "trunk table kit", clientId = 2352, buy = 20 },
 	{ itemName = "tusk", clientId = 3044, sell = 100 },
 	{ itemName = "tusk chair kit", clientId = 2418, buy = 25 },
-	{ itemName = "tusk table kit", clientId = 2348, buy = 25 },
+	{ itemName = "tusk table", clientId = 2349, buy = 25 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

@@ -21,7 +21,7 @@ npcConfig.flags = {
 npcConfig.speechBubble = SPEECHBUBBLE_BANKER
 npcConfig.shop = {
 	{ itemName = "broken crossbow", clientId = 11451, sell = 30 },
-	{ itemName = "flask with beaver bait", clientId = 9843, sell = 100 },
+	{ itemName = "flask with beaver bait", clientId = 9843, buy = 100 },
 	{ itemName = "minotaur horn", clientId = 11472, sell = 75 },
 	{ itemName = "piece of archer armor", clientId = 11483, sell = 20 },
 	{ itemName = "piece of warrior armor", clientId = 11482, sell = 50 },

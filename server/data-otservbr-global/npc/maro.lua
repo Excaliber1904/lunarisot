@@ -66,7 +66,7 @@ npcConfig.shop = {
 	{ itemName = "fork", clientId = 3467, buy = 10 },
 	{ itemName = "hand auger", clientId = 31334, buy = 25 },
 	{ itemName = "hoe", clientId = 3455, buy = 15 },
-	{ itemName = "jug", clientId = 7244, buy = 10 },
+	{ itemName = "jug", clientId = 2882, buy = 10 },
 	{ itemName = "kitchen knife", clientId = 3469, buy = 10 },
 	{ itemName = "machete", clientId = 3308, buy = 35, sell = 6 },
 	{ itemName = "mug", clientId = 2880, buy = 4 },

@@ -633,5 +633,54 @@ npcHandler:setMessage(MESSAGE_WALKAWAY, "Good bye!")
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
+-- Trade window: the real NPC's offers (CipSoft's data in the 15.11 client, tools/npc-shops.php)
+npcConfig.shop = {
+	{ itemName = "acorn", clientId = 10296, sell = 10 },
+	{ itemName = "antlers", clientId = 10297, sell = 50 },
+	{ itemName = "badger fur", clientId = 10299, sell = 15 },
+	{ itemName = "bat wing", clientId = 5894, sell = 50 },
+	{ itemName = "bear paw", clientId = 5896, sell = 100 },
+	{ itemName = "broken crossbow", clientId = 11451, sell = 30 },
+	{ itemName = "broken helmet", clientId = 11453, sell = 20 },
+	{ itemName = "broken shamanic staff", clientId = 11452, sell = 35 },
+	{ itemName = "bunch of troll hair", clientId = 9689, sell = 30 },
+	{ itemName = "carrion worm fang", clientId = 10275, sell = 35 },
+	{ itemName = "cyclops toe", clientId = 9657, sell = 55 },
+	{ itemName = "damselfly eye", clientId = 17463, sell = 25 },
+	{ itemName = "damselfly wing", clientId = 17458, sell = 20 },
+	{ itemName = "goblin ear", clientId = 11539, sell = 20 },
+	{ itemName = "honeycomb", clientId = 5902, sell = 40 },
+	{ itemName = "lump of dirt", clientId = 9692, sell = 10 },
+	{ itemName = "marsh stalker beak", clientId = 17461, sell = 65 },
+	{ itemName = "marsh stalker feather", clientId = 17462, sell = 50 },
+	{ itemName = "minotaur horn", clientId = 11472, sell = 75 },
+	{ itemName = "minotaur leather", clientId = 5878, sell = 80 },
+	{ itemName = "orc leather", clientId = 11479, sell = 30 },
+	{ itemName = "orc tooth", clientId = 10196, sell = 150 },
+	{ itemName = "pelvis bone", clientId = 11481, sell = 30 },
+	{ itemName = "piece of archer armor", clientId = 11483, sell = 20 },
+	{ itemName = "piece of swampling wood", clientId = 17823, sell = 30 },
+	{ itemName = "poison spider shell", clientId = 11485, sell = 10 },
+	{ itemName = "purple robe", clientId = 11473, sell = 110 },
+	{ itemName = "rotten piece of cloth", clientId = 10291, sell = 30 },
+	{ itemName = "scorpion tail", clientId = 9651, sell = 25 },
+	{ itemName = "shamanic hood", clientId = 11478, sell = 45 },
+	{ itemName = "skull belt", clientId = 11480, sell = 80 },
+	{ itemName = "small pitchfork", clientId = 11513, sell = 70 },
+	{ itemName = "spider fangs", clientId = 8031, sell = 10 },
+	{ itemName = "swampling moss", clientId = 17822, sell = 20 },
+	{ itemName = "wolf paw", clientId = 5897, sell = 70 },
+}
+-- On buy npc shop message
+npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
+	npc:sellItem(player, itemId, amount, subType, 0, ignore, inBackpacks)
+end
+-- On sell npc shop message
+npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name, totalCost)
+	player:sendTextMessage(MESSAGE_TRADE, string.format("Sold %ix %s for %i gold.", amount, name, totalCost))
+end
+-- On check npc shop message (look item)
+npcType.onCheckItem = function(npc, player, clientId, subType) end
+
 -- npcType registering the npcConfig table
 npcType:register(npcConfig)

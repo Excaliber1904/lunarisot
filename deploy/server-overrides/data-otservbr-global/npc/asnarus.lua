@@ -56,7 +56,7 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
 	{ itemName = "animate dead rune", clientId = 3203, buy = 375 },
-	{ itemName = "arrow", clientId = 3447, buy = 2 },
+	{ itemName = "arrow", clientId = 3447, buy = 3 },
 	{ itemName = "blue quiver", clientId = 35848, buy = 400 },
 	{ itemName = "bolt", clientId = 3446, buy = 4 },
 	{ itemName = "bow", clientId = 3350, buy = 400, sell = 100 },
@@ -93,7 +93,7 @@ npcConfig.shop = {
 	{ itemName = "paralyze rune", clientId = 3165, buy = 700 },
 	{ itemName = "piercing bolt", clientId = 7363, buy = 5 },
 	{ itemName = "poison bomb rune", clientId = 3173, buy = 85 },
-	{ itemName = "pool of chitinous glue", clientId = 20207, sell = 430 },
+	{ itemName = "pool of chitinous glue", clientId = 20207, sell = 480 },
 	{ itemName = "power bolt", clientId = 3450, buy = 7 },
 	{ itemName = "prismatic bolt", clientId = 16141, buy = 20 },
 	{ itemName = "quiver", clientId = 35562, buy = 400 },

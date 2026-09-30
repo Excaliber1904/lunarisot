@@ -25,7 +25,10 @@ npcConfig.flags = {
 }
 npcConfig.speechBubble = SPEECHBUBBLE_TRADE
 
+-- TibiaOT: one list (a second npcConfig.shop further down replaced this one, so he never bought the tomes)
 npcConfig.shop = {
+	{ itemName = "blank imbuement scroll", clientId = 51442, buy = 25000 },
+	{ itemName = "etcher", clientId = 51443, buy = 30000 },
 	{ itemName = "heavy old tome", clientId = 23986, sell = 30 },
 }
 -- On buy npc shop message
@@ -274,17 +277,6 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "I am Albinius, a worshipper of the {Astral Shapers}." })
 keywordHandler:addKeyword({ "time" }, StdModule.say, { npcHandler = npcHandler, text = "Precisely time." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I find ways to unveil the secrets of the stars. Judging by this question, I doubt you follow my weekly publications concerning this research." })
-
-npcConfig.shop = {
-	{ itemName = "blank imbuement scroll", clientId = 51442, buy = 25000 },
-	{ itemName = "etcher", clientId = 51443, buy = 30000 },
-}
-
-npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name, totalCost)
-	player:sendTextMessage(MESSAGE_TRADE, string.format("Sold %ix %s for %i gold.", amount, name, totalCost))
-end
-
-npcType.onCheckItem = function(npc, player, clientId, subType) end
 
 -- Dialogue keywords the NPC answers on the official server
 keywordHandler:addKeyword({ "messengers" }, StdModule.say, {

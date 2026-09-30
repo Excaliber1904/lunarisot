@@ -9,6 +9,7 @@
 // TIBIAOT_BOT_SECURE=0: turn secure mode off after login (for PvP tests; the client default is on).
 // TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
 // a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
+// TIBIAOT_BOT_SHOPS=<file>: write every NPC trade window received to <file> (JSON lines; see $shopSeen).
 
 declare(strict_types=1);
 require __DIR__ . '/tibia-protocol.php';
@@ -65,6 +66,45 @@ $premiumSeen = function (string $m) use ($watchPremium, $tag, $start): void {
 	}
 };
 
+// TIBIAOT_BOT_SHOPS=<file>: append every NPC trade window the server sends (0x7A: NPC name, currency, and per item
+// id, subtype, name, weight, buy and sell price) to <file> as one JSON line, as the client receives it
+$shopFile = (string)getenv('TIBIAOT_BOT_SHOPS');
+$shopSeen = function (string $m) use ($shopFile): void {
+	if ($shopFile === '') {
+		return;
+	}
+	$offset = 0;
+	while (($pos = strpos($m, "\x7A", $offset)) !== false) {
+		$offset = $pos + 1;
+		$i = $pos + 1;
+		$str = function () use ($m, &$i): ?string {
+			if ($i + 2 > strlen($m)) return null;
+			$len = unpack('v', substr($m, $i, 2))[1];
+			if ($i + 2 + $len > strlen($m)) return null;
+			$s = substr($m, $i + 2, $len);
+			$i += 2 + $len;
+			return $s;
+		};
+		$npc = $str();
+		if ($npc === null || $npc === '' || !preg_match('/^[\x20-\x7E]+$/', $npc) || $i + 2 > strlen($m)) continue;
+		$currency = unpack('v', substr($m, $i, 2))[1]; $i += 2;
+		if ($str() === null || $i + 2 > strlen($m)) continue;
+		$count = unpack('v', substr($m, $i, 2))[1]; $i += 2;
+		$items = []; $ok = true;
+		for ($k = 0; $k < $count; $k++) {
+			if ($i + 3 > strlen($m)) { $ok = false; break; }
+			$id = unpack('v', substr($m, $i, 2))[1]; $sub = ord($m[$i + 2]); $i += 3;
+			$name = $str();
+			if ($name === null || ($name !== '' && !preg_match('/^[\x20-\x7E]+$/', $name)) || $i + 12 > strlen($m)) { $ok = false; break; }
+			[, $weight, $buy, $sell] = unpack('V3', substr($m, $i, 12)); $i += 12;
+			$items[] = ['id' => $id, 'subType' => $sub, 'name' => $name, 'buy' => $buy, 'sell' => $sell];
+		}
+		if (!$ok) continue;
+		file_put_contents($shopFile, json_encode(['npc' => $npc, 'currency' => $currency, 'items' => $items]) . "\n", FILE_APPEND);
+		$offset = $i;
+	}
+};
+
 try {
 	if (!$client->login($email, $password, $character)) {
 		echo "{$tag} REFUSED: {$client->refusal}\n";
@@ -81,7 +121,7 @@ try {
 	// Canary drops chat that arrives while it is still finishing the login (a real client takes seconds
 	// to load), so settle first, then send each command and wait for the server to answer.
 	usleep(2000000);
-	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); }
+	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
 	if (getenv('TIBIAOT_BOT_SECURE') === '0') {
 		$client->setFightModes(2, false, false);
 	}
@@ -91,7 +131,7 @@ try {
 			[, $what, $x, $y, $z, $id, $stack] = $a;
 			$what === 'use' ? $client->useItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack) : $client->rotateItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack);
 			usleep(1000000);
-			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); }
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
 			continue;
 		}
 		$client->say($cmd);
@@ -100,6 +140,7 @@ try {
 		foreach ($client->drain() as $m) {
 			$watchCreatures($m);
 			$premiumSeen($m);
+			$shopSeen($m);
 			// server text messages (0xB4: type byte, u16 length, text); a frame can hold several messages,
 			// e.g. creature updates first, so look for them anywhere in it
 			$offset = 0;
@@ -122,6 +163,7 @@ try {
 		foreach ($client->drain() as $m) {
 			$watchCreatures($m);
 			$premiumSeen($m);
+			$shopSeen($m);
 			$stats['messages']++;
 			$stats['bytes'] += strlen($m);
 			if ($m === "\x1D") { // server ping -> answer

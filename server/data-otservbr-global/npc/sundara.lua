@@ -53,7 +53,7 @@ local itemsTable = {
 	["runes"] = {
 		{ itemName = "animate dead rune", clientId = 3203, buy = 375 },
 		{ itemName = "avalanche rune", clientId = 3161, buy = 64 },
-		{ itemName = "blank rune", clientId = 3147, buy = 10 },
+		{ itemName = "blank rune", clientId = 3147, buy = 15 },
 		{ itemName = "chameleon rune", clientId = 3178, buy = 210 },
 		{ itemName = "convince creature rune", clientId = 3177, buy = 80 },
 		{ itemName = "cure poison rune", clientId = 3153, buy = 65 },
@@ -78,6 +78,7 @@ local itemsTable = {
 		{ itemName = "poison bomb rune", clientId = 3173, buy = 85 },
 		{ itemName = "poison field rune", clientId = 3172, buy = 21 },
 		{ itemName = "poison wall rune", clientId = 3176, buy = 52 },
+		{ itemName = "soulfire rune", clientId = 3195, buy = 46 },
 		{ itemName = "stalagmite rune", clientId = 3179, buy = 12 },
 		{ itemName = "stone shower rune", clientId = 3175, buy = 41 },
 		{ itemName = "sudden death rune", clientId = 3155, buy = 162 },

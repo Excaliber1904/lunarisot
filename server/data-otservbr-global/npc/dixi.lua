@@ -170,7 +170,7 @@ npcConfig.shop = {
 	{ itemName = "studded legs", clientId = 3362, sell = 15 },
 	{ itemName = "studded shield", clientId = 3426, buy = 50, sell = 16 },
 	{ itemName = "viking helmet", clientId = 3367, sell = 25 },
-	{ itemName = "wooden shield", clientId = 3412, buy = 15 },
+	{ itemName = "wooden shield", clientId = 3412, buy = 15, sell = 3 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

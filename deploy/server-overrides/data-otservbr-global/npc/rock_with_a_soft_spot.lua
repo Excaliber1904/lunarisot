@@ -1,4 +1,6 @@
-local internalNpcName = "Rock in a Hard Place"
+-- TibiaOT: was "Rock in a Hard Place", the Gray Beach trader's name (NPC types are keyed by lower-case name, so the
+-- two files shared one type and this blessing rock showed the trader's name)
+local internalNpcName = "Rock With A Soft Spot"
 local npcType = Game.createNpcType("Rock With A Soft Spot")
 local npcConfig = {}
 

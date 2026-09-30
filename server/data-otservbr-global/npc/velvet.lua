@@ -76,7 +76,7 @@ npcConfig.shop = {
 	{ itemName = "small turquoise pillow", clientId = 2391, buy = 20 },
 	{ itemName = "small white pillow", clientId = 2392, buy = 20 },
 	{ itemName = "white tapestry", clientId = 2667, buy = 25 },
-	{ itemName = "yellow pillow", clientId = 900, buy = 25 },
+	{ itemName = "yellow pillow", clientId = 2397, buy = 25 },
 	{ itemName = "yellow tapestry", clientId = 2650, buy = 25 },
 }
 -- On buy npc shop message

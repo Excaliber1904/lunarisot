@@ -30,7 +30,7 @@ npcConfig.shop = {
 	{ itemName = "gnomish crystal package", clientId = 15802, buy = 1000 },
 	{ itemName = "gnomish extraction crystal", clientId = 15696, buy = 50 },
 	{ itemName = "gnomish repair crystal", clientId = 15703, buy = 50 },
-	{ itemName = "gnomish spore gatherer", clientId = 15821, buy = 50 },
+	{ itemName = "gnomish spore gatherer", clientId = 15817, buy = 50 },
 	{ itemName = "little pig", clientId = 15828, buy = 150 },
 }
 -- On buy npc shop message

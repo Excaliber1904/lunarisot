@@ -87,8 +87,8 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
-	{ itemName = "bolt", clientId = 3446, buy = 5 },
-	{ itemName = "crossbow", clientId = 3349, buy = 1150 },
+	{ itemName = "bolt", clientId = 3446, buy = 4 },
+	{ itemName = "crossbow", clientId = 3349, buy = 500 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

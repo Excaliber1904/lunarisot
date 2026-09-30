@@ -52,6 +52,7 @@ local itemsTable = {
 		{ itemName = "spellbook of lost souls", clientId = 8075, sell = 19000 },
 	},
 	["others"] = {
+		{ itemName = "life ring", clientId = 3052, buy = 900 },
 		{ itemName = "spellwand", clientId = 651, sell = 299 },
 	},
 	["runes"] = {
@@ -75,6 +76,7 @@ local itemsTable = {
 		{ itemName = "moonlight rod", clientId = 3070, buy = 1000 },
 		{ itemName = "necrotic rod", clientId = 3069, buy = 5000 },
 		{ itemName = "northwind rod", clientId = 8083, buy = 7500 },
+		{ itemName = "snakebite rod", clientId = 3066, buy = 500 },
 		{ itemName = "springsprout rod", clientId = 8084, buy = 18000 },
 		{ itemName = "terra rod", clientId = 3065, buy = 10000 },
 		{ itemName = "underworld rod", clientId = 8082, buy = 22000 },

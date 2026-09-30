@@ -157,8 +157,15 @@ npcConfig.shop = {
 	{ itemName = "zaoan sword", clientId = 10390, sell = 30000, storageKey = tomes, storageValue = 9 },
 	{ itemName = "guardian boots", clientId = 10323, sell = 35000, storageKey = tomes, storageValue = 9 },
 	{ itemName = "draken boots", clientId = 4033, sell = 40000, storageKey = tomes, storageValue = 9 },
+	{ itemName = "durable exercise wraps", clientId = 50294, buy = 1250000 },
 	{ itemName = "zaoan helmet", clientId = 10385, sell = 45000, storageKey = tomes, storageValue = 9 },
 	{ itemName = "Elite Draken Mail", clientId = 11651, sell = 50000, storageKey = tomes, storageValue = 9 },
+	{ itemName = "trashed draken boots", clientId = 11690, sell = 40000 },
+	{ itemName = "pair of monk fists", clientId = 50181, buy = 270, sell = 90 },
+	{ itemName = "nunchaku", clientId = 50182, buy = 405, sell = 135 },
+	{ itemName = "sais", clientId = 50183, buy = 540, sell = 180 },
+	{ itemName = "exercise wraps", clientId = 50293, buy = 347222 },
+	{ itemName = "lasting exercise wraps", clientId = 50295, buy = 10000000 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

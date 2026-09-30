@@ -56,6 +56,7 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
 	{ itemName = "broom", clientId = 3211, buy = 12 },
+	{ itemName = "broom", clientId = 3454, buy = 12 },
 	{ itemName = "crowbar", clientId = 3304, buy = 260 },
 	{ itemName = "empty flower pot", clientId = 306, buy = 250 },
 	{ itemName = "fishing rod", clientId = 3483, buy = 150 },

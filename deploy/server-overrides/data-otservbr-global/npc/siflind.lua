@@ -257,6 +257,7 @@ npcConfig.shop = {
 	{ itemName = "poison wall rune", clientId = 3176, buy = 52 },
 	{ itemName = "snakebite rod", clientId = 3066, buy = 500 },
 	{ itemName = "spellbook", clientId = 3059, buy = 150 }, -- 6120 is Dragha's spellbook, a Shattered Isles quest item
+	{ itemName = "spellwand", clientId = 651, sell = 299 },
 	{ itemName = "springsprout rod", clientId = 8084, buy = 18000 },
 	{ itemName = "stalagmite rune", clientId = 3179, buy = 12 },
 	{ itemName = "strong health potion", clientId = 236, buy = 115 },

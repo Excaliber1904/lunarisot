@@ -141,6 +141,7 @@ npcConfig.shop = {
 	{ itemName = "spirit container", clientId = 5884, sell = 40000 },
 	{ itemName = "spooky blue eye", clientId = 9642, sell = 95 },
 	{ itemName = "stone wing", clientId = 10278, sell = 120 },
+	{ itemName = "transcendence potion", clientId = 49271, sell = 500 },
 	{ itemName = "turtle shell", clientId = 5899, sell = 90 },
 	{ itemName = "vampire dust", clientId = 5905, sell = 100 },
 	{ itemName = "vexclaw talon", clientId = 22728, sell = 1100 },

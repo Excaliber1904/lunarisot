@@ -72,7 +72,6 @@ npcConfig.shop = {
 	{ itemName = "red quiver", clientId = 35849, buy = 400 },
 	{ itemName = "royal spear", clientId = 7378, buy = 15 },
 	{ itemName = "shiver arrow", clientId = 762, buy = 5 },
-	{ itemName = "skull fetish", clientId = 22191, sell = 250 },
 	{ itemName = "sniper arrow", clientId = 7364, buy = 5 },
 	{ itemName = "spear", clientId = 3277, buy = 9, sell = 3 },
 	{ itemName = "spectral bolt", clientId = 35902, buy = 70 },

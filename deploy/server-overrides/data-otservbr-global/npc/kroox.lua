@@ -91,7 +91,6 @@ npcConfig.shop = {
 	{ itemName = "brass helmet", clientId = 3354, buy = 120, sell = 30 },
 	{ itemName = "brass legs", clientId = 3372, buy = 195, sell = 49 },
 	{ itemName = "brass shield", clientId = 3411, buy = 65, sell = 25 },
-	{ itemName = "carlin sword", clientId = 3283, buy = 473, sell = 118 },
 	{ itemName = "chain armor", clientId = 3358, buy = 200, sell = 70 },
 	{ itemName = "chain helmet", clientId = 3352, buy = 52, sell = 17 },
 	{ itemName = "chain legs", clientId = 3558, buy = 80, sell = 25 },

@@ -388,7 +388,7 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
 	{ itemName = "boggy dreads", clientId = 9667, sell = 200 },
-	{ itemName = "bonecarving knife", clientId = 17830, sell = 140 },
+	{ itemName = "bonecarving knife", clientId = 17830, sell = 190 },
 	{ itemName = "centipede leg", clientId = 10301, sell = 28 },
 	{ itemName = "cliff strider claw", clientId = 16134, sell = 800 },
 	{ itemName = "cobra tongue", clientId = 9634, sell = 15 },
@@ -419,6 +419,7 @@ npcConfig.shop = {
 	{ itemName = "hellhound slobber", clientId = 9637, sell = 500 },
 	{ itemName = "horoscope", clientId = 18926, sell = 40 },
 	{ itemName = "incantation notes", clientId = 18929, sell = 90 },
+	{ itemName = "kollos shell", clientId = 14077, sell = 420 },
 	{ itemName = "lancet", clientId = 18925, sell = 90 },
 	{ itemName = "lizard essence", clientId = 11680, sell = 300 },
 	{ itemName = "mutated flesh", clientId = 10308, sell = 50 },

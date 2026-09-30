@@ -69,7 +69,7 @@ npcConfig.shop = {
 	{ clientId = 10452, sell = 170, itemName = "terramite shell", storageKey = POINTSSTORAGE, storageValue = 10 },
 	{ clientId = 10273, sell = 95, itemName = "terrorbird beak", storageKey = POINTSSTORAGE, storageValue = 10 },
 	-- Buy offers
-	{ clientId = 5907, buy = 35000, itemName = "slingshot", storageKey = POINTSSTORAGE, storageValue = 20 },
+	{ itemName = "slingshot", clientId = 5907, buy = 34000, storageKey = POINTSSTORAGE, storageValue = 20 },
 
 	-- BigGameHunter rank
 	{ clientId = 10244, sell = 6000, itemName = "bonebeast trophy", storageKey = POINTSSTORAGE, storageValue = 40 },
@@ -91,6 +91,9 @@ npcConfig.shop = {
 	{ clientId = 34219, sell = 12000, itemName = "werehyaena trophy", storageKey = POINTSSTORAGE, storageValue = 70 },
 	-- Buy offers
 	{ clientId = 9601, buy = 1000, itemName = "demon backpack", storageKey = POINTSSTORAGE, storageValue = 70 },
+	{ itemName = "weretiger trophy", clientId = 43915, sell = 15000 },
+	{ itemName = "werecrocodile trophy", clientId = 43916, sell = 15000 },
+	{ itemName = "werepanther trophy", clientId = 43917, sell = 14000 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

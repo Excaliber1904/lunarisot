@@ -48,6 +48,14 @@ local itemsTable = {
 	},
 	["runes"] = {
 		{ itemName = "blank rune", clientId = 3147, buy = 10 },
+		{ itemName = "destroy field rune", clientId = 3148, buy = 15 },
+		{ itemName = "intense healing rune", clientId = 3152, buy = 95 },
+		{ itemName = "cure poison rune", clientId = 3153, buy = 65 },
+		{ itemName = "energy field rune", clientId = 3164, buy = 38 },
+		{ itemName = "poison field rune", clientId = 3172, buy = 21 },
+		{ itemName = "fire field rune", clientId = 3188, buy = 28 },
+		{ itemName = "light stone shower rune", clientId = 21351, buy = 25 },
+		{ itemName = "lightest missile rune", clientId = 21352, buy = 20 },
 	},
 	["wands"] = {
 		{ itemName = "moonlight rod", clientId = 3070, buy = 1000 },

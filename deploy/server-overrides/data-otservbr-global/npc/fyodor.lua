@@ -55,9 +55,14 @@ end
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
+	{ itemName = "blank parchment", clientId = 2817, buy = 8 },
+	{ itemName = "document", clientId = 2818, buy = 12 },
+	{ itemName = "inkwell", clientId = 3509, buy = 10, sell = 8 },
 	{ itemName = "label", clientId = 3507, buy = 1 },
 	{ itemName = "letter", clientId = 3505, buy = 8 },
 	{ itemName = "parcel", clientId = 3503, buy = 15 },
+	{ itemName = "parchment", clientId = 2814, buy = 8, sell = 5 },
+	{ itemName = "scroll", clientId = 2815, buy = 8 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

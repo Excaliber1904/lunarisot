@@ -82,7 +82,7 @@ npcConfig.shop = {
 	{ itemName = "gooey substance", clientId = 14051, buy = 150 },
 	{ itemName = "reagent flask", clientId = 14054, buy = 200 },
 	{ itemName = "strange powder", clientId = 13974, buy = 150 },
-	{ itemName = "swarmer drum", clientId = 14255, buy = 200 },
+	{ itemName = "swarmer drum", clientId = 14253, buy = 200 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

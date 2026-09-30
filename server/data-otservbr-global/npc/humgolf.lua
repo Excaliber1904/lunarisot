@@ -95,5 +95,23 @@ npcHandler:setMessage(MESSAGE_GREET, "|PLAYERNAME|, good day .. or night, whatev
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
+-- Trade window: the real NPC's offers (CipSoft's data in the 15.11 client, tools/npc-shops.php)
+npcConfig.shop = {
+	{ itemName = "dead rat", clientId = 3994, sell = 2 },
+	{ itemName = "ham", clientId = 3582, sell = 4 },
+	{ itemName = "meat", clientId = 3577, sell = 2 },
+	{ itemName = "tentacle piece", clientId = 11666, sell = 5000 },
+}
+-- On buy npc shop message
+npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
+	npc:sellItem(player, itemId, amount, subType, 0, ignore, inBackpacks)
+end
+-- On sell npc shop message
+npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name, totalCost)
+	player:sendTextMessage(MESSAGE_TRADE, string.format("Sold %ix %s for %i gold.", amount, name, totalCost))
+end
+-- On check npc shop message (look item)
+npcType.onCheckItem = function(npc, player, clientId, subType) end
+
 -- npcType registering the npcConfig table
 npcType:register(npcConfig)
