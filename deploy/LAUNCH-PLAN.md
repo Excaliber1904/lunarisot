@@ -248,8 +248,8 @@ Measured against CipSoft's own data in the 15.11 client (its NPC list with posit
 
 | Task | Status | Commit | Test | Notes |
 |---|---|---|---|---|
-| Load test 300 / 500 / 700 bots, 60 min | todo | | | |
-| Save / restart / cold start measurements | todo | | | |
+| Load test 300 / 500 / 700 bots, 60 min | todo | | | 🛑 First ask the owner to pause their engine side project (its own canary.exe on this PC, AppData\Local\TibiaEngineAudit; owner 2026-09-30: "just bring it up to me and I can coordinate"), so its CPU/memory use doesn't skew the numbers |
+| Save / restart / cold start measurements | todo | | | 🛑 Same: owner pauses the engine side project first |
 | 🛑 Host recommendation; owner buys | todo | | | |
 | Network hardening, staging, backups + tested restore, monitoring | todo | | | |
 | `deploy/MULTIWORLD.md`, `deploy/GM-HANDBOOK.md` | todo | | | |
