@@ -126,7 +126,7 @@ return function(t)
 	t.check(handled == true and messages[1] and messages[1][1] == MESSAGE_FAILURE and messages[1][2] == AntiBot.REPORT_USAGE, "!report alone: the usage, and the words are not said in the chat")
 
 	local listing = TibiaOTCommandsText(reporter)
-	t.check(listing:find("\nFair Play\n\n!report <name>, <reason>\n  Report a bot or rule breaker.\n  Only the team sees it.\n", 1, true) ~= nil, "!commands lists !report under Fair Play")
+	t.check(listing:find("\nFair Play\n\n!report <name>, <reason>\n  Report a bot or cheater.\n  Only the team sees it.\n", 1, true) ~= nil, "!commands lists !report under Fair Play")
 	cleanup()
 	t.done()
 end

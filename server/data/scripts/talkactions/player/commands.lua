@@ -43,7 +43,7 @@ local groups = {
 	{
 		"Fair Play",
 		{
-			{ "!report <name>, <reason>", { "Report a bot or rule breaker.", "Only the team sees it." } },
+			{ "!report <name>, <reason>", { "Report a bot or cheater.", "Only the team sees it." } },
 		},
 	},
 	{
@@ -59,7 +59,8 @@ local groups = {
 		},
 	},
 }-- registered but not useful here (house commands replaced by the Cyclopedia auctions, disabled rewards, aliases)
-local hidden = { ["!buyhouse"] = true, ["!sellhouse"] = true, ["!leavehouse"] = true, ["!reward"] = true, ["!vip"] = true, ["!commands"] = true }
+-- (!here only answers a team check, which names it)
+local hidden = { ["!buyhouse"] = true, ["!sellhouse"] = true, ["!leavehouse"] = true, ["!reward"] = true, ["!vip"] = true, ["!commands"] = true, ["!here"] = true }
 
 function TibiaOTCommandsText(player)
 	local lines = { "Player Commands", "Say them in the chat." }

@@ -27,9 +27,11 @@ AntiBot = {
 		reportDays = 7, -- reports counted for a flag: watch from 1, review from reportReviewPlayers (different IPs)
 		reportReviewPlayers = 3,
 		reportReasonLength = 100,
+		botcheckSeconds = 300, -- /botcheck: time to say !here
 	},
 	KIND_HUNTING = "hunting",
 	KIND_REPORTS = "reports",
+	KIND_BOTCHECK = "botcheck",
 	LEVEL_WATCH = 1,
 	LEVEL_REVIEW = 2,
 	LEVEL_NAMES = { "watch", "review" },
@@ -96,6 +98,20 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_player_reports` (
 	PRIMARY KEY (`id`),
 	KEY `target` (`target_id`, `created_at`),
 	KEY `reporter` (`reporter_account`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+
+-- /botcheck (answered_at 0 = not answered; outcome: waiting, answered, hunting, no answer, logged out)
+db.query([[CREATE TABLE IF NOT EXISTS `lunaris_bot_checks` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`player_id` INT NOT NULL,
+	`account_id` INT NOT NULL,
+	`gm_id` INT NOT NULL,
+	`sent_at` INT UNSIGNED NOT NULL,
+	`answered_at` INT UNSIGNED NOT NULL DEFAULT 0,
+	`outcome` VARCHAR(16) NOT NULL DEFAULT 'waiting',
+	`exp_during` BIGINT NOT NULL DEFAULT 0,
+	PRIMARY KEY (`id`),
+	KEY `player` (`player_id`, `sent_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
 local states = {} -- player guid -> hunting state (kept an hour after logout, so a quick relog continues a stretch)
@@ -483,6 +499,112 @@ function AntiBot.report(reporter, text, now)
 	end
 	AntiBot.raise(AntiBot.KIND_REPORTS, { playerId = targetId, accountId = targetAccount, name = name, ip = target and target:getIp() or 0 }, level, flagReason, details, now)
 	return true, string.format("Thank you. Your report on %s was sent to the %s team. Only the team sees it.", name, SERVER_NAME)
+end
+
+-- GM presence checks (/botcheck, RubinOT's "manual check"): the character is asked in red on screen to say !here
+-- within botcheckSeconds. A character that keeps gaining experience without answering is flagged for review; one
+-- that does not answer while not hunting, or logs out, is only recorded. Every check is in `lunaris_bot_checks`.
+local checks = {} -- target guid -> { id, gm, gmName, sentAt, exp, name, accountId }
+
+local function tellGm(check, text)
+	local gm = Player(check.gm)
+	if gm then
+		gm:sendTextMessage(MESSAGE_ADMINISTRATOR, "[Anti-bot] " .. text)
+	end
+	logger.info("[AntiBot] check of {} (by {}): {}", check.name, check.gmName, text)
+end
+
+local function secondsText(seconds)
+	if seconds < 60 then
+		return seconds .. " s"
+	end
+	return string.format("%d min %d s", math.floor(seconds / 60), seconds % 60)
+end
+
+function AntiBot.checkPending(guid)
+	return checks[guid]
+end
+
+-- the end of a check's time: the outcome, and a review flag when the character kept hunting without answering
+function AntiBot.finishCheck(guid, checkId)
+	local check = checks[guid]
+	if not check or check.id ~= checkId then
+		return nil -- answered already
+	end
+	checks[guid] = nil
+	local target = Player(guid)
+	local outcome, gained = "logged out", 0
+	if target then
+		gained = math.max(0, target:getExperience() - check.exp)
+		outcome = gained > 0 and "hunting" or "no answer"
+	end
+	db.query(string.format("UPDATE `lunaris_bot_checks` SET `outcome` = '%s', `exp_during` = %d WHERE `id` = %d", outcome, gained, check.id))
+	local wait = secondsText(AntiBot.settings.botcheckSeconds)
+	if outcome == "hunting" then
+		local reason = string.format("Kept hunting without answering a team check (%s, +%d exp)", wait, gained)
+		AntiBot.raise(AntiBot.KIND_BOTCHECK, { playerId = guid, accountId = check.accountId, name = check.name, ip = target:getIp() }, AntiBot.LEVEL_REVIEW, reason, AntiBot.describe({ player = target }) .. ". Checked by " .. check.gmName)
+		tellGm(check, string.format("%s did not answer in %s and kept hunting (+%d exp). Flagged for review.", check.name, wait, gained))
+	elseif outcome == "no answer" then
+		tellGm(check, string.format("%s did not answer in %s (not hunting meanwhile).", check.name, wait))
+	else
+		tellGm(check, string.format("%s logged out before answering.", check.name))
+	end
+	return outcome
+end
+
+local function remindCheck(guid, checkId)
+	local check, target = checks[guid], Player(guid)
+	if check and check.id == checkId and target then
+		target:sendTextMessage(MESSAGE_GAME_HIGHLIGHT, string.format("Reminder: please say !here in the chat. %s team check.", SERVER_NAME))
+	end
+end
+
+-- /botcheck <name>: returns true/false and the answer for the GM
+function AntiBot.startCheck(gm, name)
+	name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	if name == "" then
+		return false, "Usage: /botcheck <name> - asks the character to say !here within " .. secondsText(AntiBot.settings.botcheckSeconds) .. "."
+	end
+	local target = Player(name)
+	if not target then
+		return false, name .. " is not online."
+	end
+	if target:getGroup():getAccess() then
+		return false, "Team members are not checked."
+	end
+	local guid = target:getGuid()
+	if checks[guid] then
+		return false, "A check of " .. target:getName() .. " is already running."
+	end
+	local now = os.time()
+	db.query(string.format("INSERT INTO `lunaris_bot_checks` (`player_id`, `account_id`, `gm_id`, `sent_at`) VALUES (%d, %d, %d, %d)", guid, target:getAccountId(), gm:getGuid(), now))
+	local checkId = 0
+	local resultId = db.storeQuery(string.format("SELECT `id` FROM `lunaris_bot_checks` WHERE `player_id` = %d AND `sent_at` = %d ORDER BY `id` DESC LIMIT 1", guid, now))
+	if resultId then
+		checkId = Result.getNumber(resultId, "id")
+		Result.free(resultId)
+	end
+	local seconds = AntiBot.settings.botcheckSeconds
+	checks[guid] = { id = checkId, gm = gm:getId(), gmName = gm:getName(), sentAt = now, exp = target:getExperience(), name = target:getName(), accountId = target:getAccountId() }
+	target:sendTextMessage(MESSAGE_GAME_HIGHLIGHT, string.format("%s team check: please say !here in the chat within %s.", SERVER_NAME, secondsText(seconds)))
+	addEvent(remindCheck, math.floor(seconds * 1000 / 2), guid, checkId)
+	addEvent(AntiBot.finishCheck, seconds * 1000, guid, checkId)
+	logger.info("[AntiBot] {} started a check of {}", gm:getName(), target:getName())
+	return true, string.format("Check sent to %s. The answer comes here within %s.", target:getName(), secondsText(seconds))
+end
+
+-- !here: the answer to a check; returns the reply for the player
+function AntiBot.answerCheck(player)
+	local guid = player:getGuid()
+	local check = checks[guid]
+	if not check then
+		return "There is no team check for you right now."
+	end
+	checks[guid] = nil
+	local now = os.time()
+	db.query(string.format("UPDATE `lunaris_bot_checks` SET `answered_at` = %d, `outcome` = 'answered', `exp_during` = %d WHERE `id` = %d", now, math.max(0, player:getExperience() - check.exp), check.id))
+	tellGm(check, string.format("%s answered the check after %s.", check.name, secondsText(now - check.sentAt)))
+	return "Thank you! Enjoy your game."
 end
 
 -- start-up: activity older than keepDays goes
