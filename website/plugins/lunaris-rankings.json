@@ -1,0 +1,22 @@
+{
+	"name": "LunarisOT Rankings",
+	"description": "The highscores (/highscores: the client's nine lists with the game's own ranking, plus achievements, bestiary, charms, boss points, task points, experience today/this week and loyalty; snapshots rebuilt at most every 10 minutes) and the Hall of Fame (/halloffame: who did something first, recorded by the game in data/libs/systems/hall_of_fame.lua).",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"autoload": {
+		"pages": true,
+		"pages-sub-folders": false,
+		"admin-pages": false,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-rankings.json",
+		"plugins/lunaris-rankings"
+	]
+}

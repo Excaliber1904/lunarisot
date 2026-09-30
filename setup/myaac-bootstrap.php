@@ -440,6 +440,10 @@ $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-clie
 // starting gear at a character's first login (send_first_items.lua). A Sample that was ever logged in has that gear
 // saved, so new characters would start with two sets. Keep only the Samples' store inbox.
 $pdo->exec("DELETE `i` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = `i`.`player_id` WHERE `p`.`account_id` = 1 AND `p`.`name` LIKE '% Sample' AND `i`.`pid` <> 11");
+// The Samples sit on the staff account, but the game's own highscores (the client's Cyclopedia) leave out only group
+// 4 and up, so they were listed there (Rook Sample 1st in club, sword and axe). As hidden gamemasters they are left out
+// everywhere like the rest of the staff. New characters still start as players: MyAAC sets group 1 when it copies one.
+$pdo->exec("UPDATE `players` SET `group_id` = 4, `hide` = 1 WHERE `account_id` = 1 AND `name` LIKE '% Sample' AND `group_id` < 4");
 // LunarisOT branding on installs made before the rename: the first news post and the client zip.
 $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
 $pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
