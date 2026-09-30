@@ -1,6 +1,6 @@
 {
 	"name": "LunarisOT GM Tools",
-	"description": "Admin > Anti-Bot: the game's anti-bot flags, player reports, GM checks and shared IPs, and their review. The game server writes the data (data/libs/systems/anti_bot.lua).",
+	"description": "Admin > Anti-Bot (the game's anti-bot flags, player reports, GM checks and shared IPs, and their review) and Admin > Economy (the daily gold snapshot, alerts, transfers and the weekly report). The game server writes the data (data/libs/systems/anti_bot.lua, economy.lua).",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
