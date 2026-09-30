@@ -22,8 +22,14 @@ AntiBot = {
 		saveMinutes = 15, -- how often the tracked minutes are written (one query)
 		keepDays = 90, -- activity rows older than this are deleted at start-up
 		reopenDays = 7, -- a flag a GM cleared comes back at a higher level, or at the same level after this many days
+		reportMinLevel = 20, -- !report: from this level on
+		reportsPerDay = 5, -- per account in 24 hours (the same character once)
+		reportDays = 7, -- reports counted for a flag: watch from 1, review from reportReviewPlayers (different IPs)
+		reportReviewPlayers = 3,
+		reportReasonLength = 100,
 	},
 	KIND_HUNTING = "hunting",
+	KIND_REPORTS = "reports",
 	LEVEL_WATCH = 1,
 	LEVEL_REVIEW = 2,
 	LEVEL_NAMES = { "watch", "review" },
@@ -72,6 +78,24 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_bot_flag_log` (
 	`created_at` INT UNSIGNED NOT NULL,
 	PRIMARY KEY (`id`),
 	KEY `flag` (`flag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+
+-- !report (witness = the reporter could see the reported character on screen)
+db.query([[CREATE TABLE IF NOT EXISTS `lunaris_player_reports` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`reporter_id` INT NOT NULL,
+	`reporter_account` INT NOT NULL,
+	`reporter_ip` INT UNSIGNED NOT NULL DEFAULT 0,
+	`target_id` INT NOT NULL,
+	`target_account` INT NOT NULL,
+	`reason` VARCHAR(128) NOT NULL,
+	`witness` TINYINT(1) NOT NULL DEFAULT 0,
+	`target_online` TINYINT(1) NOT NULL DEFAULT 0,
+	`place` VARCHAR(128) NOT NULL DEFAULT '',
+	`created_at` INT UNSIGNED NOT NULL,
+	PRIMARY KEY (`id`),
+	KEY `target` (`target_id`, `created_at`),
+	KEY `reporter` (`reporter_account`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
 local states = {} -- player guid -> hunting state (kept an hour after logout, so a quick relog continues a stretch)
@@ -365,6 +389,100 @@ function AntiBot.tick(now)
 			states[guid] = nil
 		end
 	end
+end
+
+local reportExhaust = {} -- reporter guid -> time of the last !report
+
+AntiBot.REPORT_USAGE = "Usage: !report <name>, <reason>. Example: !report Some Name, hunts all day and never answers."
+
+-- !report <name>, <reason>: records the report, raises or refreshes the reported character's "reports" flag (watch
+-- from one report, review from reportReviewPlayers players on different IPs within reportDays) and thanks the
+-- reporter; the reported character is never told. Returns true/false and the answer for the reporter.
+function AntiBot.report(reporter, text, now)
+	now = now or os.time()
+	local cfg = AntiBot.settings
+	text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	local name, reason = text:match("^([^,]-)%s*,%s*(.*)$")
+	if not name then
+		name, reason = text, ""
+	end
+	reason = reason:gsub("[%c]", " "):sub(1, cfg.reportReasonLength)
+	if name == "" then
+		return false, AntiBot.REPORT_USAGE
+	end
+	local reporterId = reporter:getGuid()
+	if now - (reportExhaust[reporterId] or 0) < 2 then
+		return false, "Please wait a moment before the next report."
+	end
+	reportExhaust[reporterId] = now
+	if reporter:getLevel() < cfg.reportMinLevel then
+		return false, string.format("You can report players from level %d on.", cfg.reportMinLevel)
+	end
+	local resultId = db.storeQuery("SELECT `id`, `account_id`, `name`, `group_id` FROM `players` WHERE `name` = " .. db.escapeString(name) .. " AND `deletion` = 0")
+	if not resultId then
+		return false, string.format("There is no character named %s.", name)
+	end
+	local targetId, targetAccount, groupId = Result.getNumber(resultId, "id"), Result.getNumber(resultId, "account_id"), Result.getNumber(resultId, "group_id")
+	name = Result.getString(resultId, "name")
+	Result.free(resultId)
+	local reporterAccount = reporter:getAccountId()
+	if targetAccount == reporterAccount then
+		return false, "You cannot report your own characters."
+	end
+	if groupId >= 4 then
+		return false, "Team members cannot be reported here."
+	end
+	local sent, sameTarget = 0, 0
+	resultId = db.storeQuery(string.format("SELECT COUNT(*) AS `n`, COALESCE(SUM(`target_id` = %d), 0) AS `same` FROM `lunaris_player_reports` WHERE `reporter_account` = %d AND `created_at` > %d", targetId, reporterAccount, now - 86400))
+	if resultId then
+		sent, sameTarget = Result.getNumber(resultId, "n"), Result.getNumber(resultId, "same")
+		Result.free(resultId)
+	end
+	if sameTarget > 0 then
+		return false, string.format("You already reported %s today. Thank you!", name)
+	end
+	if sent >= cfg.reportsPerDay then
+		return false, string.format("You can send %d reports a day. Please try again tomorrow.", cfg.reportsPerDay)
+	end
+
+	-- where: the reporter's place, and the reported character's if online (a witness could see them on screen)
+	local target = Player(targetId)
+	local from = reporter:getPosition()
+	local place = string.format("reporter at %d,%d,%d", from.x, from.y, from.z)
+	local witness = false
+	if target then
+		local to = target:getPosition()
+		place = place .. string.format(", reported at %d,%d,%d", to.x, to.y, to.z)
+		witness = to.z == from.z and math.abs(to.x - from.x) <= 8 and math.abs(to.y - from.y) <= 6
+	end
+	db.query(string.format("INSERT INTO `lunaris_player_reports` (`reporter_id`, `reporter_account`, `reporter_ip`, `target_id`, `target_account`, `reason`, `witness`, `target_online`, `place`, `created_at`) VALUES (%d, %d, %d, %d, %d, %s, %d, %d, %s, %d)", reporterId, reporterAccount, reporter:getIp(), targetId, targetAccount, db.escapeString(reason), witness and 1 or 0, target and 1 or 0, db.escapeString(place), now))
+	logger.info("[AntiBot] report: {} reported {}: {}", reporter:getName(), name, reason)
+
+	-- the flag: reporters on different IPs within reportDays, the latest reasons
+	local players, witnesses = 1, 0
+	resultId = db.storeQuery(string.format("SELECT COUNT(DISTINCT `reporter_ip`) AS `players`, COUNT(DISTINCT CASE WHEN `witness` = 1 THEN `reporter_ip` END) AS `witnesses` FROM `lunaris_player_reports` WHERE `target_id` = %d AND `created_at` > %d", targetId, now - cfg.reportDays * 86400))
+	if resultId then
+		players, witnesses = Result.getNumber(resultId, "players"), Result.getNumber(resultId, "witnesses")
+		Result.free(resultId)
+	end
+	local latest = {}
+	resultId = db.storeQuery(string.format("SELECT `p`.`name`, `r`.`reason`, `r`.`witness` FROM `lunaris_player_reports` `r` LEFT JOIN `players` `p` ON `p`.`id` = `r`.`reporter_id` WHERE `r`.`target_id` = %d ORDER BY `r`.`id` DESC LIMIT 3", targetId))
+	if resultId then
+		repeat
+			local line = (Result.getString(resultId, "name") or "?") .. (Result.getNumber(resultId, "witness") == 1 and " (saw it)" or "")
+			local why = Result.getString(resultId, "reason")
+			latest[#latest + 1] = why ~= "" and (line .. ": " .. why) or line
+		until not Result.next(resultId)
+		Result.free(resultId)
+	end
+	local level = players >= cfg.reportReviewPlayers and AntiBot.LEVEL_REVIEW or AntiBot.LEVEL_WATCH
+	local flagReason = string.format("Reported by %d player%s in %d days%s", players, players == 1 and "" or "s", cfg.reportDays, witnesses > 0 and string.format(" (%d saw it)", witnesses) or "")
+	local details = "Latest: " .. table.concat(latest, "; ")
+	if target then
+		details = AntiBot.describe({ player = target }) .. ". " .. details
+	end
+	AntiBot.raise(AntiBot.KIND_REPORTS, { playerId = targetId, accountId = targetAccount, name = name, ip = target and target:getIp() or 0 }, level, flagReason, details, now)
+	return true, string.format("Thank you. Your report on %s was sent to the %s team. Only the team sees it.", name, SERVER_NAME)
 end
 
 -- start-up: activity older than keepDays goes

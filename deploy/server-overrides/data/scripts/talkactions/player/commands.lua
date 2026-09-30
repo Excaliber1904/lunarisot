@@ -41,6 +41,12 @@ local groups = {
 		},
 	},
 	{
+		"Fair Play",
+		{
+			{ "!report <name>, <reason>", { "Report a bot or rule breaker.", "Only the team sees it." } },
+		},
+	},
+	{
 		"More",
 		{
 			{ "!hiddenshop on|off", "Hide items NPCs won't buy." },
