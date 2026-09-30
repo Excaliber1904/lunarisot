@@ -49,3 +49,4 @@
 /tools/mapaudit/*.exe
 !/tools/appearanceids/
 /tools/appearanceids/*.exe
+!/tools/npc-audit/
