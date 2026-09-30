@@ -167,7 +167,9 @@ $title = 'Anti-Bot';
 			. '<button class="btn btn-sm btn-secondary" type="submit">Mark as a known home or cafe</button></form>';
 	};
 
-	echo '<p><a href="' . $self . '">&laquo; All flags</a></p>';
+	if (isset($_GET['player']) || isset($_GET['ip'])) {
+		echo '<p><a href="' . $self . '">&laquo; All flags</a></p>';
+	}
 
 	if (isset($_GET['player'])) {
 		// -------------------------------------------------------------------------------------------------------- one character
@@ -204,8 +206,8 @@ $title = 'Anti-Bot';
 		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $a) {
 			$minutes = (int)$a['hunt_minutes'];
 			$width = min(100, (int)round($minutes / 1440 * 100));
-			$bar = '<div style="background:#e9ecef;width:240px;height:12px;display:inline-block;vertical-align:middle;"><div style="background:' . ($minutes >= 720 ? '#dc3545' : ($minutes >= 480 ? '#ffc107' : '#28a745')) . ';width:' . $width . '%;height:12px;"></div></div>';
-			$rows .= '<tr><td>' . $e(date('D j M', strtotime($a['day']))) . '</td><td>' . $bar . ' ' . Gm::hours($minutes) . '</td><td>' . Gm::hours((int)$a['longest_stretch']) . '</td><td>' . number_format((int)$a['experience']) . '</td></tr>';
+			$bar = '<div style="background:#e9ecef;width:160px;height:12px;display:inline-block;vertical-align:middle;"><div style="background:' . ($minutes >= 720 ? '#dc3545' : ($minutes >= 480 ? '#ffc107' : '#28a745')) . ';width:' . $width . '%;height:12px;"></div></div>';
+			$rows .= '<tr style="white-space: nowrap;"><td>' . $e(date('D j M', strtotime($a['day']))) . '</td><td>' . $bar . ' ' . Gm::hours($minutes) . '</td><td>' . Gm::hours((int)$a['longest_stretch']) . '</td><td>' . number_format((int)$a['experience']) . '</td></tr>';
 		}
 		echo '<div class="card"><div class="card-header"><h5 class="m-0">Hunting, last 14 server days</h5></div><div class="card-body">'
 			. ($rows === '' ? '<p class="mb-0">No hunting recorded.</p>' : '<table class="table table-sm mb-0"><tr><th>Day (06:00 to 06:00)</th><th>Hunted (of 24 h)</th><th>Longest without a 20-min break</th><th>Experience</th></tr>' . $rows . '</table>')

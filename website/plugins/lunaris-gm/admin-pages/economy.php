@@ -29,9 +29,12 @@ $title = 'Economy';
 		return;
 	}
 
-	// "1,234,567" and "12.3kk" like the game
+	// "1,234,567", "12.3kk" and "1.2kkk" like the game
 	$gold = static function ($amount): string {
 		$amount = (int)$amount;
+		if (abs($amount) >= 1000000000) {
+			return preg_replace('/\.0kkk$/', 'kkk', sprintf('%.1fkkk', $amount / 1000000000));
+		}
 		if (abs($amount) >= 1000000) {
 			return preg_replace('/\.0kk$/', 'kk', sprintf('%.1fkk', $amount / 1000000));
 		}
@@ -115,7 +118,7 @@ $title = 'Economy';
 				$options .= '<option value="' . $value . '">' . ($value === 'open' ? 'Open again' : $label) . '</option>';
 			}
 		}
-		$rows .= '<tr><td>' . $e(date('D j M', strtotime($a['day']))) . '</td><td>' . $e($kindNames[$a['kind']] ?? $a['kind']) . '</td><td><b>' . $e($a['text']) . '</b><br/><small class="text-muted">' . $subject
+		$rows .= '<tr><td style="white-space: nowrap;">' . $e(date('D j M', strtotime($a['day']))) . '</td><td>' . $e($kindNames[$a['kind']] ?? $a['kind']) . '</td><td><b>' . $e($a['text']) . '</b><br/><small class="text-muted">' . $subject
 			. ($a['note'] !== '' ? ' &middot; note: ' . $e($a['note']) : '') . ((int)$a['reviewed_at'] > 0 ? ' &middot; ' . $e($statusNames[$a['status']] ?? $a['status']) . ' by account ' . (int)$a['reviewed_by'] . ', ' . Gm::when((int)$a['reviewed_at']) : '') . '</small></td>'
 			. '<td><form method="post" action="' . $self . '&status=' . $e($status) . '" class="form-inline">' . $csrf . '<input type="hidden" name="action" value="review"/><input type="hidden" name="alert" value="' . (int)$a['id'] . '"/>'
 			. '<select class="form-control form-control-sm mr-1" name="status" required>' . $options . '</select><input class="form-control form-control-sm mr-1" name="note" maxlength="512" placeholder="Note" value="' . $e($a['note']) . '"/><button class="btn btn-sm btn-primary" type="submit">Save</button></form></td></tr>';
@@ -140,7 +143,7 @@ $title = 'Economy';
 		if ($i === 8) {
 			break;
 		}
-		$weeks .= '<tr><td>' . $e(date('D j M', strtotime($w['day']))) . '</td><td><b>' . $gold($w['total']) . '</b></td><td>' . ($before ? $signed($w['total'] - $before['total']) . ' (' . $percent($w['total'], $before['total']) . ')' : '-') . '</td>';
+		$weeks .= '<tr style="white-space: nowrap;"><td>' . $e(date('D j M', strtotime($w['day']))) . '</td><td><b>' . $gold($w['total']) . '</b></td><td>' . ($before ? $signed($w['total'] - $before['total']) . ' (' . $percent($w['total'], $before['total']) . ')' : '-') . '</td>';
 		foreach (array_keys($placeNames) as $place) {
 			$weeks .= '<td>' . $gold($w[$place]) . '</td>';
 		}
