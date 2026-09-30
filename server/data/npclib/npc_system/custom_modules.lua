@@ -117,6 +117,42 @@ function KeywordHandler:addGreetKeyword(keys, parameters, condition, action)
 	return self:addKeyword(localKeys, GreetModule.greet, parameters, condition, action)
 end
 
+-- TibiaOT: greeting the king and the queen (TibiaWiki). King Tibianus answers "hail king", "hail to the beloved king",
+-- "salutations king" and "hello king"; Queen Eloise "hail (the) queen" and "salutations queen". A plain "hi" or
+-- "hello" is ignored by them, and their guards scold it ("MIND YOUR MANNERS COMMONER!"). Whole words only.
+RoyalGreeting = {}
+
+function RoyalGreeting.isGreeting(message, title)
+	if not MsgContains(message, title) then
+		return false
+	end
+	return MsgContains(message, "hail") or MsgContains(message, "salutations") or (title == "king" and MsgContains(message, "hello"))
+end
+
+function RoyalGreeting.isRude(message, title)
+	return (MsgContains(message, "hi") or MsgContains(message, "hello")) and not RoyalGreeting.isGreeting(message, title)
+end
+
+-- a greeting keyword for the ruler (or a guard answering the ruler's greeting)
+function KeywordHandler:addRoyalGreetKeyword(title, parameters)
+	local keys = {
+		callback = function(_, message)
+			return RoyalGreeting.isGreeting(message, title)
+		end,
+	}
+	return self:addKeyword(keys, GreetModule.greet, parameters)
+end
+
+-- a guard's answer to a plain "hi"/"hello" near the ruler (while the player is not talking to the guard)
+function KeywordHandler:addRoyalRudeKeyword(title, text, npcHandler)
+	local keys = {
+		callback = function(_, message)
+			return RoyalGreeting.isRude(message, title)
+		end,
+	}
+	return self:addKeyword(keys, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true, text = text })
+end
+
 -- Function adapted to be able to create a single call to the NPC and per function
 function KeywordHandler:addCustomGreetKeyword(keys, callbackFunction, parameters, condition, action)
 	local localKeys = keys

@@ -181,8 +181,11 @@ end, function(player)
 end)
 
 -- Greeting
-keywordHandler:addGreetKeyword({ "hail queen" }, { npcHandler = npcHandler, text = "I greet thee, my loyal {subject}." })
-keywordHandler:addGreetKeyword({ "salutations queen" }, { npcHandler = npcHandler, text = "I greet thee, my loyal {subject}." })
+-- TibiaWiki: "hail the queen" (also "hail queen", "salutations queen"); a plain "hi" is ignored. TibiaOT: she had
+-- no farewell, so "bye" did nothing (the words are her walk-away line)
+keywordHandler:addRoyalGreetKeyword("queen", { npcHandler = npcHandler, text = "I greet thee, my loyal {subject}." })
+keywordHandler:addFarewellKeyword({ "bye" }, { npcHandler = npcHandler, text = "Farewell, |PLAYERNAME|!" })
+keywordHandler:addFarewellKeyword({ "farewell" }, { npcHandler = npcHandler, text = "Farewell, |PLAYERNAME|!" })
 
 keywordHandler:addKeyword({ "uniforms" }, StdModule.say, { npcHandler = npcHandler, text = "The uniforms of our guards and soldiers are of unparraleled quality of course." })
 

@@ -38,6 +38,8 @@ const (
 	stExists  = 1
 	stGround  = 2
 	stBlocked = 4
+	stHouse   = 8
+	stPZ      = 16
 )
 
 // ---------------------------------------------------------------- tile store (8x8 blocks)
@@ -217,6 +219,7 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 		m.tiles.set(t.x, t.y, t.z, stExists)
 		i := 2
 		if typ == 14 {
+			m.tiles.set(t.x, t.y, t.z, stHouse)
 			i += 4
 		}
 		for i < len(data) {
@@ -224,6 +227,9 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 			i++
 			switch attr {
 			case 3:
+				if i+4 <= len(data) && data[i]&1 != 0 { // TILESTATE_PROTECTIONZONE
+					m.tiles.set(t.x, t.y, t.z, stPZ)
+				}
 				i += 4
 			case 9:
 				m.addItem(t, uint16(readU16(data, i)))
@@ -397,6 +403,13 @@ func attrs(tag string) map[string]string {
 
 func atoi(s string) int { v, _ := strconv.Atoi(s); return v }
 
+func abs(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
 // Canary spawn XML: <monsters|npcs><monster|npc centerx centery centerz radius> <monster|npc name x y z/> ...
 func spawnRefs(file, kind, rel string) []ref {
 	raw, err := os.ReadFile(file)
@@ -541,6 +554,49 @@ func main() {
 			return "custom-only"
 		}
 		return "missing"
+	}
+
+	// NEAR=x,y,z;...: classify these positions (with house / protection zone) and, when one is not walkable,
+	// print the nearest walkable non-house tile of the main map within 8 tiles on that floor; then exit
+	if near := os.Getenv("NEAR"); near != "" {
+		for _, s := range strings.Split(near, ";") {
+			c := strings.Split(strings.TrimSpace(s), ",")
+			if len(c) != 3 {
+				continue
+			}
+			p := pos{atoi(c[0]), atoi(c[1]), atoi(c[2])}
+			v := mainMap.tiles.get(p.x, p.y, p.z)
+			line := p.String() + " " + classify(p)
+			if v&stHouse != 0 {
+				line += " house"
+			}
+			if v&stPZ != 0 {
+				line += " pz"
+			}
+			if classify(p) != "main:ok" || v&stHouse != 0 {
+				best, bestD := pos{}, 99
+				for r := 1; r <= 8 && bestD == 99; r++ {
+					for dy := -r; dy <= r; dy++ {
+						for dx := -r; dx <= r; dx++ {
+							if max(abs(dx), abs(dy)) != r {
+								continue
+							}
+							w := mainMap.tiles.get(p.x+dx, p.y+dy, p.z)
+							if w&stExists != 0 && w&stGround != 0 && w&(stBlocked|stHouse) == 0 && bestD == 99 {
+								best, bestD = pos{p.x + dx, p.y + dy, p.z}, r
+							}
+						}
+					}
+				}
+				if bestD < 99 {
+					line += fmt.Sprintf(" -> nearest walkable %s (%d)", best, bestD)
+				} else {
+					line += " -> nothing walkable within 8"
+				}
+			}
+			fmt.Println(line)
+		}
+		return
 	}
 
 	var refs []ref

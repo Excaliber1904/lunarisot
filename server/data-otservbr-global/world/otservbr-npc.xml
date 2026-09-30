@@ -108,8 +108,9 @@
 	<npc centerx="32587" centery="31926" centerz="3" radius="1">
 		<npc name="Tulf" x="0" y="0" z="3" spawntime="60" />
 	</npc>
-	<npc centerx="32138" centery="32172" centerz="3" radius="1">
-		<npc name="Hyacinth" x="0" y="0" z="3" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, inside his house (floor 4), not on the floor above -->
+	<npc centerx="32137" centery="32171" centerz="4" radius="1">
+		<npc name="Hyacinth" x="0" y="0" z="4" spawntime="60" />
 	</npc>
 	<npc centerx="32443" centery="32487" centerz="3" radius="1">
 		<npc name="John (Bounac)" x="0" y="0" z="3" spawntime="60" />
@@ -279,7 +280,8 @@
 	<npc centerx="33662" centery="31878" centerz="5" radius="1">
 		<npc name="Marvin" x="0" y="0" z="5" spawntime="60" />
 	</npc>
-	<npc centerx="32056" centery="31881" centerz="5" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, Coltrayne's place is where Richard stood -->
+	<npc centerx="32060" centery="31881" centerz="5" radius="1">
 		<npc name="Richard" x="0" y="0" z="5" spawntime="60" />
 	</npc>
 	<npc centerx="32071" centery="31882" centerz="5" radius="1">
@@ -378,8 +380,9 @@
 	<npc centerx="32622" centery="32746" centerz="5" radius="1">
 		<npc name="Zaidal" x="0" y="0" z="5" spawntime="60" />
 	</npc>
-	<npc centerx="33794" centery="32756" centerz="5" radius="1">
-		<npc name="Sessek" x="0" y="0" z="5" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): Moonfall's banker Sissek (the file had the food trader Sessek here a second time) -->
+	<npc centerx="33794" centery="32755" centerz="5" radius="1">
+		<npc name="Sissek" x="0" y="0" z="5" spawntime="60" />
 	</npc>
 	<npc centerx="33800" centery="32756" centerz="5" radius="1">
 		<npc name="Amra" x="0" y="0" z="5" spawntime="60" />
@@ -810,8 +813,9 @@
 	<npc centerx="33515" centery="32363" centerz="6" radius="1">
 		<npc name="Zedrulon The Fallen" x="0" y="0" z="6" spawntime="60" />
 	</npc>
-	<npc centerx="32056" centery="32368" centerz="6" radius="1">
-		<npc name="Captain Tiberius" x="0" y="0" z="6" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, Travora since the 2015 winter update -->
+	<npc centerx="32062" centery="32369" centerz="5" radius="1">
+		<npc name="Captain Tiberius" x="0" y="0" z="5" spawntime="60" />
 	</npc>
 	<npc centerx="33716" centery="32376" centerz="6" radius="1">
 		<npc name="Dream Butterfly" x="0" y="0" z="6" spawntime="60" />
@@ -1101,9 +1105,6 @@
 	<npc centerx="32894" centery="31228" centerz="7" radius="1">
 		<npc name="Oliver" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="33154" centery="31230" centerz="7" radius="1">
-		<npc name="Zurak" x="0" y="0" z="7" spawntime="60" />
-	</npc>
 	<npc centerx="32783" centery="31236" centerz="7" radius="1">
 		<npc name="Dorbin" x="0" y="0" z="7" spawntime="60" />
 	</npc>
@@ -1281,8 +1282,9 @@
 	<npc centerx="32307" centery="31645" centerz="7" radius="1">
 		<npc name="Tired Tree" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="33195" centery="31646" centerz="7" radius="1">
-		<npc name="Messenger of Heaven" x="0" y="0" z="7" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): the client's Lesser Messenger of Heaven near Edron (the file had a Messenger of Heaven 6 tiles away) -->
+	<npc centerx="33189" centery="31642" centerz="7" radius="1">
+		<npc name="Lesser Messenger of Heaven" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="33657" centery="31654" centerz="7" radius="1">
 		<npc name="Nibble" x="0" y="0" z="7" spawntime="60" />
@@ -1353,8 +1355,9 @@
 	<npc centerx="33304" centery="31720" centerz="7" radius="1">
 		<npc name="Cornell" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="33272" centery="31723" centerz="7" radius="4">
-		<npc name="Myzzi" x="0" y="-1" z="7" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="33275" centery="31701" centerz="7" radius="4">
+		<npc name="Myzzi" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32412" centery="31728" centerz="7" radius="1">
 		<npc name="A Fluffy Squirrel" x="0" y="0" z="7" spawntime="60" />
@@ -1422,7 +1425,8 @@
 	<npc centerx="32295" centery="31784" centerz="7" radius="1">
 		<npc name="Perac" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="32391" centery="31784" centerz="7" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="32399" centery="31763" centerz="7" radius="1">
 		<npc name="Blossom Bonecrusher" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32298" centery="31785" centerz="7" radius="1">
@@ -1731,7 +1735,8 @@
 	<npc centerx="32368" centery="32214" centerz="7" radius="1">
 		<npc name="Aruda" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="32329" centery="32216" centerz="7" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="32322" centery="32227" centerz="7" radius="1">
 		<npc name="Towncryer" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32097" centery="32218" centerz="7" radius="1">
@@ -1836,14 +1841,12 @@
 	<npc centerx="32690" centery="32310" centerz="7" radius="1">
 		<npc name="Lorbas" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="32065" centery="32327" centerz="7" radius="1">
-		<npc name="Sharon" x="0" y="0" z="7" spawntime="60" />
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, her old place sank with Travora in 2015 (a sea tile nobody could reach) -->
+	<npc centerx="32051" centery="32368" centerz="6" radius="1">
+		<npc name="Sharon" x="0" y="0" z="6" spawntime="60" />
 	</npc>
 	<npc centerx="32270" centery="32333" centerz="7" radius="1">
 		<npc name="Hardek" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="32070" centery="32335" centerz="7" radius="1">
-		<npc name="Elgar" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32346" centery="32362" centerz="7" radius="1">
 		<npc name="Edowir" x="0" y="0" z="7" spawntime="60" />
@@ -2067,7 +2070,8 @@
 	<npc centerx="32027" centery="32814" centerz="7" radius="1">
 		<npc name="Sebastian (Nargor)" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="33142" centery="32817" centerz="7" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="33192" centery="32820" centerz="7" radius="1">
 		<npc name="Melchior" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32292" centery="32818" centerz="7" radius="1">
@@ -2178,7 +2182,8 @@
 	<npc centerx="33452" centery="31308" centerz="8" radius="1">
 		<npc name="Eighty" x="0" y="0" z="8" spawntime="60" />
 	</npc>
-	<npc centerx="33362" centery="31342" centerz="8" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="33382" centery="31334" centerz="8" radius="1">
 		<npc name="Crowned Tree" x="0" y="0" z="8" spawntime="60" />
 	</npc>
 	<npc centerx="32581" centery="31401" centerz="8" radius="1">
@@ -2707,7 +2712,8 @@
 	<npc centerx="32564" centery="31895" centerz="12" radius="1">
 		<npc name="Talphion" x="0" y="0" z="12" spawntime="60" />
 	</npc>
-	<npc centerx="33611" centery="31898" centerz="12" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="33624" centery="31897" centerz="12" radius="1">
 		<npc name="Wesley" x="0" y="0" z="12" spawntime="60" />
 	</npc>
 	<npc centerx="32988" centery="31911" centerz="12" radius="1">
@@ -2770,7 +2776,8 @@
 	<npc centerx="33283" centery="32273" centerz="12" radius="1">
 		<npc name="Angelo" x="0" y="0" z="12" spawntime="60" />
 	</npc>
-	<npc centerx="32732" centery="32564" centerz="12" radius="1">
+	<!-- TibiaOT (NPC plan N2): moved to the 15.11 client's place, TibiaWiki's place too -->
+	<npc centerx="32717" centery="32575" centerz="12" radius="1">
 		<npc name="Ghost Of A Priest" x="0" y="0" z="12" spawntime="60" />
 	</npc>
 	<npc centerx="32303" centery="31015" centerz="13" radius="1">
@@ -3054,5 +3061,106 @@
 	<!-- TibiaOT: Hector the Mentor (Thais Peninsula, 13.32) was never in Canary's datapack; place from the client's map data -->
 	<npc centerx="32476" centery="32286" centerz="7" radius="1">
 		<npc name="Hector the Mentor" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<!-- TibiaOT (NPC plan N2): NPCs of the 15.11 client that had a script but no spawn, at the client's places -->
+	<npc centerx="32056" centery="31881" centerz="5" radius="1">
+		<npc name="Coltrayne" x="0" y="0" z="5" spawntime="60" />
+	</npc>
+	<npc centerx="33640" centery="31898" centerz="5" radius="1">
+		<npc name="Nicholas" x="0" y="0" z="5" spawntime="60" />
+	</npc>
+	<npc centerx="33493" centery="31983" centerz="7" radius="1">
+		<npc name="Guide Kunibert" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32979" centery="31868" centerz="9" radius="1">
+		<npc name="Gnomincia" x="0" y="0" z="9" spawntime="60" />
+	</npc>
+	<npc centerx="33529" centery="32902" centerz="14" radius="1">
+		<npc name="Gnomfurry" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="32342" centery="32184" centerz="7" radius="1">
+		<npc name="Harkath Bloodblade" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32341" centery="31749" centerz="7" radius="1">
+		<npc name="Bambi Bonecrusher" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32897" centery="32145" centerz="4" radius="1">
+		<npc name="Sylvester" x="0" y="0" z="4" spawntime="60" />
+	</npc>
+	<npc centerx="33006" centery="32053" centerz="6" radius="1">
+		<npc name="Jean Claude" x="0" y="0" z="6" spawntime="60" />
+	</npc>
+	<npc centerx="32315" centery="32273" centerz="9" radius="1">
+		<npc name="Prisoner" x="0" y="0" z="9" spawntime="60" />
+	</npc>
+	<npc centerx="32142" centery="32926" centerz="7" radius="1">
+		<npc name="Barney" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32121" centery="32953" centerz="7" radius="1">
+		<npc name="Eranth" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32159" centery="32965" centerz="7" radius="1">
+		<npc name="Paolo" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="33536" centery="31948" centerz="13" radius="1">
+		<npc name="Eathar" x="0" y="0" z="13" spawntime="60" />
+	</npc>
+	<npc centerx="33566" centery="31948" centerz="13" radius="1">
+		<npc name="Jossel" x="0" y="0" z="13" spawntime="60" />
+	</npc>
+	<npc centerx="33550" centery="31939" centerz="14" radius="1">
+		<npc name="Normod" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33550" centery="31963" centerz="14" radius="1">
+		<npc name="Peremin" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33558" centery="31945" centerz="14" radius="1">
+		<npc name="Hexel" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33542" centery="31947" centerz="14" radius="1">
+		<npc name="Klesar" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33539" centery="31950" centerz="14" radius="1">
+		<npc name="Dregor" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33548" centery="31864" centerz="7" radius="1">
+		<npc name="Mr Brandon" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="33547" centery="31632" centerz="14" radius="1">
+		<npc name="Guardian of the Deep Seas" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33579" centery="31864" centerz="12" radius="1">
+		<npc name="Dr Merlay" x="0" y="0" z="12" spawntime="60" />
+	</npc>
+	<npc centerx="33259" centery="31826" centerz="3" radius="1">
+		<npc name="Milos" x="0" y="0" z="3" spawntime="60" />
+	</npc>
+	<npc centerx="32431" centery="32089" centerz="15" radius="1">
+		<npc name="Boveas" x="0" y="0" z="15" spawntime="60" />
+	</npc>
+	<npc centerx="32803" centery="31572" centerz="14" radius="1">
+		<npc name="Dreadeye" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="32577" centery="31915" centerz="12" radius="1">
+		<npc name="Scutty" x="0" y="0" z="12" spawntime="60" />
+	</npc>
+	<npc centerx="32726" centery="32738" centerz="11" radius="1">
+		<npc name="Cerebrir" x="0" y="0" z="11" spawntime="60" />
+	</npc>
+	<!-- TibiaOT (NPC plan N2): TibiaWiki counts six Gnome Troopers in the Spike and four Huntsmen; the client's other places -->
+	<npc centerx="32153" centery="32522" centerz="15" radius="1">
+		<npc name="Gnome Trooper" x="0" y="0" z="15" spawntime="60" />
+	</npc>
+	<npc centerx="32264" centery="32708" centerz="15" radius="1">
+		<npc name="Gnome Trooper" x="0" y="0" z="15" spawntime="60" />
+	</npc>
+	<npc centerx="32648" centery="31732" centerz="7" radius="1">
+		<npc name="Huntsman" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32608" centery="31863" centerz="7" radius="1">
+		<npc name="Huntsman" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32674" centery="31899" centerz="7" radius="1">
+		<npc name="Huntsman" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 </npcs>

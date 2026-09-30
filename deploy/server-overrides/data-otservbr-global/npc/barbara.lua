@@ -52,8 +52,8 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-keywordHandler:addKeyword({ "hi" }, StdModule.say, { npcHandler = npcHandler, onlyUnfocus = true, text = "MIND YOUR MANNERS COMMONER! To address the queen greet with her title!" })
-keywordHandler:addKeyword({ "hello" }, StdModule.say, { npcHandler = npcHandler, onlyUnfocus = true, text = "MIND YOUR MANNERS COMMONER! To address the queen greet with her title!" })
+-- a plain "hi"/"hello" near the queen (whole words; not the queen's greeting)
+keywordHandler:addRoyalRudeKeyword("queen", "MIND YOUR MANNERS COMMONER! To address the queen greet with her title!", npcHandler)
 
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
@@ -80,8 +80,7 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 -- Greeting
-keywordHandler:addGreetKeyword({ "hail queen" }, { npcHandler = npcHandler, text = "HAIL TO THE QUEEN!" })
-keywordHandler:addGreetKeyword({ "salutations queen" }, { npcHandler = npcHandler, text = "HAIL TO THE QUEEN!" })
+keywordHandler:addRoyalGreetKeyword("queen", { npcHandler = npcHandler, text = "HAIL TO THE QUEEN!" })
 
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE QUEEN!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE QUEEN! You may leave now!")

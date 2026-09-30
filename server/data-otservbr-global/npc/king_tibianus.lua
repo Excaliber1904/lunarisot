@@ -443,15 +443,11 @@ keywordHandler:addKeyword({ "druid" }, StdModule.say, {
 })
 keywordHandler:addAliasKeyword({ "marvik" })
 
--- Greeting message
-keywordHandler:addGreetKeyword({ "hail king" }, {
-	npcHandler = npcHandler,
-	text = "I greet thee, my loyal subject |PLAYERNAME|.",
-})
-keywordHandler:addGreetKeyword({ "salutations king" }, {
-	npcHandler = npcHandler,
-	text = "I greet thee, my loyal subject |PLAYERNAME|.",
-})
+-- Greeting (TibiaWiki: "hail king", "hail to the beloved king", "salutations king" or "hello king"; a plain "hi" is
+-- ignored). TibiaOT: he had no farewell, so "bye" did nothing
+keywordHandler:addRoyalGreetKeyword("king", { npcHandler = npcHandler, text = "I greet thee, my loyal subject." })
+keywordHandler:addFarewellKeyword({ "bye" }, { npcHandler = npcHandler, text = "Good bye, |PLAYERNAME|!" })
+keywordHandler:addFarewellKeyword({ "farewell" }, { npcHandler = npcHandler, text = "Good bye, |PLAYERNAME|!" })
 
 npcHandler:setMessage(MESSAGE_WALKAWAY, "How rude!")
 

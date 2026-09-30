@@ -52,6 +52,14 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- Dialogue from TibiaWiki's transcript (TibiaOT, NPC plan N2)
+keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I'm the overseer of the new glooth {plant} of course" })
+keywordHandler:addKeyword({ "plant" }, StdModule.say, { npcHandler = npcHandler, text = "Specifics are classified and only comprehensible by a glooth expert anyway but suffice to say that this plant will revolutionize the way {Rathleton} is supplied and lead us to all new heights in civilisation." })
+keywordHandler:addKeyword({ "maxxen" }, StdModule.say, { npcHandler = npcHandler, text = { "Maxxen was a mediocre scientist at best. Sure he had a lucky hand in creating the walkers but that's it. He went mad and was killed by his own creations. ...", "Still many of his malfunctioning walkers escaped and are still troubling us after all those years." } })
+keywordHandler:addKeyword({ "rathleton" }, StdModule.say, { npcHandler = npcHandler, text = "Rathleton hasn't yet reached its full potential but our new plant will change that." })
+
+npcHandler:setMessage(MESSAGE_GREET, "Hi!")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

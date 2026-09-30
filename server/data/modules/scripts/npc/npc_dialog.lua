@@ -151,12 +151,17 @@ end
 -- itself works the same (and the rest of this module, e.g. "hi" to kings and queens, still applies).
 local NPC_DIALOG_MIN_CLIENT = 1513
 
+function NpcDialog.isSupported(player)
+	player = player and Player(player) -- NPC callbacks may pass the creature
+	local client = player and player:getClient()
+	return client ~= nil and (client.version or 0) >= NPC_DIALOG_MIN_CLIENT
+end
+
 function NpcDialog.sendWindow(player)
 	if not player then
 		return
 	end
-	local client = player:getClient()
-	if not client or (client.version or 0) < NPC_DIALOG_MIN_CLIENT then
+	if not NpcDialog.isSupported(player) then
 		return
 	end
 

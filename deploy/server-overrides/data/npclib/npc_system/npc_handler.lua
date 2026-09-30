@@ -447,7 +447,9 @@ if NpcHandler == nil then
 	-- Handles onSay events. If you with to handle this yourself, please use the CALLBACK_ON_SAY callback.
 	function NpcHandler:onSay(npc, player, msgtype, msg)
 		local playerId = player:getId()
-		if type(msg) == "string" and msg:lower() == "hi" and NpcDialogProfessionByName then
+		-- TibiaOT: only for clients with the NPC dialog window (15.13+, see npc_dialog.lua). On the 15.11 client "hi" is
+		-- typed, and the king and queen ignore it (TibiaWiki: greet them with their title)
+		if type(msg) == "string" and msg:lower() == "hi" and NpcDialogProfessionByName and NpcDialog and NpcDialog.isSupported and NpcDialog.isSupported(player) then
 			local profession = NpcDialogProfessionByName[npc:getName():lower()]
 			if profession == "king" then
 				msg = "hail king"

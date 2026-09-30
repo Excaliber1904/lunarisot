@@ -24,6 +24,12 @@ npcConfig.flags = {
 }
 npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
 
+npcConfig.voices = {
+	interval = 15000,
+	chance = 50,
+	{ text = "I'm digging here! Go away!" },
+}
+
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 

@@ -52,6 +52,13 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- Dialogue from TibiaWiki's transcript (TibiaOT, NPC plan N2)
+keywordHandler:addKeyword({ "danger" }, StdModule.say, { npcHandler = npcHandler, text = { "It seems our plant causes the some local wildlife of the underground to go mad for some odd reason. We have no idea what's happening but the attacks of the beasts are undeniable. ...", "The worst part is, that even creatures formerly unknown in this area, {burrow} their way to the plant. And some of this creatures are {HUGE}, I tell you" } })
+keywordHandler:addKeyword({ "huge" }, StdModule.say, { npcHandler = npcHandler, text = { "The worst attacker is the occasional tremor worm as we have called them. They are enormous solitary beasts whose presence alone causes enough damage to threaten the stability of the plant. ...", "Their digging and moving underground send tremors to the delicate machines in the plant and they often destroy parts of our cooling system. ...", "This will sooner or later cause our systems to malfunction and some of them even to explode. ...", "Causing massive damage to the plant. The only way to stop them, is to kill them before they caused too much damage to our systems." } })
+keywordHandler:addKeyword({ "burrow" }, StdModule.say, { npcHandler = npcHandler, text = "The whole area in undermined by a web of old and new tunnels. When such a tunnel opens, the best thing is to destroy it quickly, to keep it from allowing more and more creatures entrance." })
+
+npcHandler:setMessage(MESSAGE_GREET, "Greetings, I advise you to stay inside the plant unless you feel prepared to face the {danger} outside!")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table
