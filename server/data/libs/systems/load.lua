@@ -1,4 +1,5 @@
 -- Load systems functions
+dofile(CORE_DIRECTORY .. "/libs/systems/anti_bot.lua") -- TibiaOT: anti-bot flags (hunting tracker, reports, GM checks)
 dofile(CORE_DIRECTORY .. "/libs/systems/blessing.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/concoctions.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/daily_boosts.lua") -- TibiaOT: boosted creature and boss picked like real Tibia
