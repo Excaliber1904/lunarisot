@@ -116,9 +116,13 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_gold_transfers` (
 	KEY `from_account` (`from_account`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
--- "1,234,567" / "12.3kk" (players say kk for millions)
+-- "1,234,567" / "12.3kk" / "1.2kkk" (players say kk for millions, kkk for billions)
 function Economy.gold(amount)
 	amount = math.floor(amount or 0)
+	if math.abs(amount) >= 1000000000 then
+		local text = string.format("%.1fkkk", amount / 1000000000)
+		return (text:gsub("%.0kkk$", "kkk"))
+	end
 	if math.abs(amount) >= 1000000 then
 		local text = string.format("%.1fkk", amount / 1000000)
 		return (text:gsub("%.0kk$", "kk"))
@@ -476,10 +480,11 @@ local function finish(snap, houses)
 	snap.gameMs = math.floor(snap.gameMs + (os.clock() - finishStart) * 1000)
 	snap.seconds = (systemTime() - snap.clock) / 1000
 	db.query(string.format("REPLACE INTO `lunaris_economy_daily` (`day`, `created_at`, `total`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`, `guilds`, `coins`, `coins_transferable`, `characters`, `holders`, `alerts`, `seconds`) VALUES ('%s', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %.2f)", snap.day, snap.now, total, p.bank, p.carried, p.depot, p.inbox, p.rewards, p.market, p.houses, p.guilds, snap.coins, snap.coinsTransferable, snap.characters, #holders, #snap.alerts, snap.seconds))
-	-- older rows go
-	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` < '%s'", daysBefore(snap.day, cfg.keepHolderDays)))
-	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` < '%s'", daysBefore(snap.day, cfg.keepItemDays)))
-	write(string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", snap.now - cfg.keepTransferDays * 86400))
+	-- older rows go (counted from today, not from the snapshot's day: a test's made-up day must not delete real rows)
+	local today = AntiBot.dayOf(os.time())
+	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` < '%s'", daysBefore(today, cfg.keepHolderDays)))
+	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` < '%s'", daysBefore(today, cfg.keepItemDays)))
+	write(string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", os.time() - cfg.keepTransferDays * 86400))
 
 	local change = before and before > 0 and string.format(" (%+.1f%% in a day)", (total - before) * 100 / before) or ""
 	logger.info("[Economy] {}: {} gold in the world{}, {} Lunari, {} holders of {}+, {} new alert(s); {} s, {} ms of it in the game", snap.day, Economy.gold(total), change, snap.coins, #holders, Economy.gold(cfg.holderMin), #snap.alerts, string.format("%.1f", snap.seconds), snap.gameMs)

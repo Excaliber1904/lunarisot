@@ -68,9 +68,12 @@ return function(t)
 	cleanup()
 	local T1 = os.time()
 	local T0 = T1 - 86400
+	-- a real row of today (the made-up days' clean-up of old rows must leave it alone)
+	local today = AntiBot.dayOf(T1)
+	db.query(string.format("REPLACE INTO `lunaris_economy_items` (`day`, `itemtype`, `total`) VALUES ('%s', 999999, 1)", today))
 
 	-- the pure rules
-	t.check(Economy.gold(999999) == "999,999" and Economy.gold(1234567) == "1.2kk" and Economy.gold(12000000) == "12kk", "gold wording: 999,999 / 1.2kk / 12kk")
+	t.check(Economy.gold(999999) == "999,999" and Economy.gold(1234567) == "1.2kk" and Economy.gold(12000000) == "12kk" and Economy.gold(2000000000) == "2kkk" and Economy.gold(12345000000) == "12.3kkk", "gold wording: 999,999 / 1.2kk / 12kk / 2kkk / 12.3kkk")
 	t.check(Economy.worldJump(600000000, 719000000) == nil and Economy.worldJump(600000000, 720000000) == "World gold +20% in a day (600kk to 720kk)" and Economy.worldJump(400000000, 800000000) == nil, "world +20% in a day, only once the world holds 500kk")
 	t.check(Economy.accountThreshold(100000000) == 10000000 and Economy.accountThreshold(4000000000) == 200000000 and Economy.accountThreshold(20000000000) == 500000000, "an account alert at 5% of the world's gold, between 10kk and 500kk")
 	t.check(Economy.rareJump(4, 9, 2) and not Economy.rareJump(4, 8, 2) and not Economy.rareJump(10, 14, 2) and not Economy.rareJump(4, 9, 0) and not Economy.rareJump(201, 400, 150), "rare items: +5 and +50%, at most 200, already there a week before")
@@ -140,6 +143,8 @@ return function(t)
 	t.check(kinds.item and kinds.item.subject == ITEM and kinds.item.text:find("^dragon scale mail: %d+ pieces in the world, %d+ the day before") ~= nil, "rare item alert: " .. (kinds.item and kinds.item.text or "none"))
 	t.check(kinds.market and kinds.market.text == "Bot Tester 5 sold 1x dragon scale mail for 5kk each to Bot Tester 6 (usual 1,000, 5000 times more)", "market alert: " .. (kinds.market and kinds.market.text or "none"))
 	t.check(kinds.world == nil and day1.alerts == 4, "no world alert (the world is under 500kk); 4 alerts on the day")
+	t.check(scalar(string.format("SELECT COUNT(*) AS `n` FROM `lunaris_economy_items` WHERE `day` = '%s' AND `itemtype` = 999999", today), "n") == 1, "today's real rows survive a made-up day's clean-up of old rows")
+	db.query(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` = '%s' AND `itemtype` = 999999", today))
 	t.check(snap1.gameMs < 500, string.format("cost in the game: %d ms (the rest ran on the database)", snap1.gameMs))
 
 	-- run again: nothing twice
