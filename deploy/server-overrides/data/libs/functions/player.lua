@@ -105,6 +105,10 @@ function Player.transferMoneyTo(self, target, amount)
 	if not Bank.transfer(self, target, amount) then
 		return false
 	end
+	-- TibiaOT: big transfers are logged for the GMs (Admin > Economy, data/libs/systems/economy.lua)
+	if Economy then
+		Economy.logTransfer("bank", self, target, amount)
+	end
 
 	local targetPlayer = Player(target)
 	if targetPlayer then

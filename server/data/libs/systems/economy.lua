@@ -31,6 +31,8 @@ Economy = {
 		marketTimes = 10,
 		marketMinPrice = 1000000,
 		marketMinTrades = 3,
+		transferMin = 1000000, -- bank transfers and trades of this much gold or more are logged
+		keepTransferDays = 180,
 	},
 	CURRENCY = { [3031] = 1, [3035] = 100, [3043] = 10000 },
 	PLACES = { "bank", "carried", "depot", "inbox", "rewards", "market", "houses", "guilds" },
@@ -93,6 +95,25 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_economy_alerts` (
 	PRIMARY KEY (`id`),
 	UNIQUE KEY `subject` (`kind`, `subject_id`, `day`),
 	KEY `status` (`status`, `day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+
+-- big gold moves between characters (bank transfers, trades): bot farms feeding a buyer, real-money trading
+db.query([[CREATE TABLE IF NOT EXISTS `lunaris_gold_transfers` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`created_at` INT UNSIGNED NOT NULL,
+	`kind` VARCHAR(8) NOT NULL,
+	`from_id` INT NOT NULL,
+	`from_account` INT NOT NULL,
+	`from_ip` INT UNSIGNED NOT NULL DEFAULT 0,
+	`to_id` INT NOT NULL,
+	`to_account` INT NOT NULL,
+	`to_ip` INT UNSIGNED NOT NULL DEFAULT 0,
+	`amount` BIGINT UNSIGNED NOT NULL,
+	`note` VARCHAR(255) NOT NULL DEFAULT '',
+	PRIMARY KEY (`id`),
+	KEY `created` (`created_at`),
+	KEY `to_account` (`to_account`, `created_at`),
+	KEY `from_account` (`from_account`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
 -- "1,234,567" / "12.3kk" (players say kk for millions)
@@ -458,6 +479,7 @@ local function finish(snap, houses)
 	-- older rows go
 	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` < '%s'", daysBefore(snap.day, cfg.keepHolderDays)))
 	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` < '%s'", daysBefore(snap.day, cfg.keepItemDays)))
+	write(string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", snap.now - cfg.keepTransferDays * 86400))
 
 	local change = before and before > 0 and string.format(" (%+.1f%% in a day)", (total - before) * 100 / before) or ""
 	logger.info("[Economy] {}: {} gold in the world{}, {} Lunari, {} holders of {}+, {} new alert(s); {} s, {} ms of it in the game", snap.day, Economy.gold(total), change, snap.coins, #holders, Economy.gold(cfg.holderMin), #snap.alerts, string.format("%.1f", snap.seconds), snap.gameMs)
@@ -547,4 +569,72 @@ function Economy.daily()
 		return false
 	end
 	return Economy.snapshot(day)
+end
+
+-- Big gold moves (Admin > Economy lists them, with the receivers that got gold from many accounts): a bank transfer
+-- (the bank NPCs and !transfer both use Player.transferMoneyTo) or a trade (data/scripts/eventcallbacks/player/
+-- tibiaot_trade_log.lua) of transferMin or more. `to` is a player or a character name.
+function Economy.goldIn(item)
+	if not item then
+		return 0
+	end
+	local worth = Economy.CURRENCY[item:getId()]
+	local gold = worth and item:getCount() * worth or 0
+	if item:isContainer() then
+		for _, inner in ipairs(item:getItems(true) or {}) do
+			local innerWorth = Economy.CURRENCY[inner:getId()]
+			if innerWorth then
+				gold = gold + inner:getCount() * innerWorth
+			end
+		end
+	end
+	return gold
+end
+
+-- "a dragon scale mail", "a backpack (12 items)", "100 crystal coins"
+function Economy.describeItem(item)
+	if not item then
+		return "nothing"
+	end
+	local itemType = ItemType(item:getId())
+	local name = itemType and itemType:getName() or ("item " .. item:getId())
+	local count = item:getCount()
+	local text = count > 1 and (count .. " " .. (itemType and itemType:getPluralName() ~= "" and itemType:getPluralName() or name)) or ((itemType and itemType:getArticle() ~= "" and (itemType:getArticle() .. " ") or "") .. name)
+	if item:isContainer() then
+		local inside = #(item:getItems(true) or {})
+		text = text .. string.format(" (%d item%s)", inside, inside == 1 and "" or "s")
+	end
+	return text
+end
+
+function Economy.logTransfer(kind, from, to, amount, note)
+	if not from or amount < Economy.settings.transferMin then
+		return false
+	end
+	local toPlayer = type(to) == "string" and Player(to) or to
+	local toId, toAccount, toIp = 0, 0, 0
+	if type(toPlayer) == "userdata" then
+		toId, toAccount, toIp = toPlayer:getGuid(), toPlayer:getAccountId(), toPlayer:getIp()
+	elseif type(to) == "string" then
+		local resultId = db.storeQuery("SELECT `id`, `account_id` FROM `players` WHERE `name` = " .. db.escapeString(to))
+		if resultId then
+			toId, toAccount = Result.getNumber(resultId, "id"), Result.getNumber(resultId, "account_id")
+			Result.free(resultId)
+		end
+	end
+	db.asyncQuery(string.format("INSERT INTO `lunaris_gold_transfers` (`created_at`, `kind`, `from_id`, `from_account`, `from_ip`, `to_id`, `to_account`, `to_ip`, `amount`, `note`) VALUES (%d, %s, %d, %d, %d, %d, %d, %d, %d, %s)", os.time(), db.escapeString(kind), from:getGuid(), from:getAccountId(), from:getIp(), toId, toAccount, toIp, amount, db.escapeString((note or ""):sub(1, 255))))
+	return true
+end
+
+-- both players accepted a trade: gold going each way (item = what `player` gives)
+function Economy.logTrade(player, target, item, targetItem)
+	local given, received = Economy.goldIn(item), Economy.goldIn(targetItem)
+	local logged = 0
+	if Economy.logTransfer("trade", player, target, given, "for " .. Economy.describeItem(targetItem)) then
+		logged = logged + 1
+	end
+	if Economy.logTransfer("trade", target, player, received, "for " .. Economy.describeItem(item)) then
+		logged = logged + 1
+	end
+	return logged
 end
