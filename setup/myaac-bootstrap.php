@@ -475,6 +475,18 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 	}
 }
 $pdo->exec("UPDATE myaac_menu SET ordering = 3 WHERE link = 'change-log' AND category = 1 AND ordering = 2"); // after the Event Schedule
+// The Hall of Fame under Community, right after the Highscores (website/plugins/lunaris-rankings); only when missing,
+// so re-runs do not move the menu again
+foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+	$menuExists->execute([$menuTemplate, 'halloffame']);
+	if ((int)$menuExists->fetchColumn() === 0) {
+		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'highscores' AND `category` = 3");
+		$after->execute([$menuTemplate]);
+		$position = (int)($after->fetchColumn() ?: 1) + 1;
+		$pdo->prepare('UPDATE myaac_menu SET ordering = ordering + 1 WHERE `template` = ? AND `category` = 3 AND ordering >= ?')->execute([$menuTemplate, $position]);
+		$insertMenu->execute([$menuTemplate, 'Hall of Fame', 'halloffame', 3, $position]);
+	}
+}
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

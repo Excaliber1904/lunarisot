@@ -4,6 +4,12 @@
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
+	"hooks": {
+		"lunaris-rankings-character": {
+			"type": "CHARACTERS_AFTER_INFORMATIONS",
+			"file": "plugins/lunaris-rankings/hooks/character.php"
+		}
+	},
 	"autoload": {
 		"pages": true,
 		"pages-sub-folders": false,
