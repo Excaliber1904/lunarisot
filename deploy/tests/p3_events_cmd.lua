@@ -62,7 +62,12 @@ return function(t)
 	t.log("!events on 9 Jan 2027:\n" .. text)
 
 	-- the command itself
-	local command = t.capture("data/scripts/talkactions/player/events.lua")[1]
+	local command
+	for _, object in ipairs(t.capture("data/scripts/talkactions/player/events.lua")) do
+		if object.kind == "TalkAction" then
+			command = object
+		end
+	end
 	local shown
 	local fake = setmetatable({ showTextDialog = function(_, item, body)
 		shown = body
@@ -73,6 +78,7 @@ return function(t)
 	end })
 	command.onSay(fake, "!events", "")
 	t.check(shown ~= nil and shown:find(SERVER_NAME .. ": Events", 1, true) == 1, "!events opens the window")
+	t.check(TibiaOTEventsPlannedUntil() >= os.time() + TibiaOTEvents.PLAN_AHEAD_DAYS * 86400, "the weekend events are planned at least 6 weeks ahead (until " .. os.date("%d %b %Y", TibiaOTEventsPlannedUntil()) .. ")")
 
 	-- the login message
 	local lines = TibiaOTEventsLoginLines(jan9)

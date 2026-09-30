@@ -70,6 +70,12 @@ foreach ($f in $feroxa) {
 	if ($s.Day -ne 13 -or $e -ne $s.AddDays(1)) { $feroxaOk = $false }
 }
 Check $feroxaOk "Feroxa on the 13th of every full moon, one day ($($feroxa.Count) entries)"
+# planned ahead: the weekend events (with game effects) must reach at least 6 weeks from today (the server warns too)
+$lastWeekend = ($json.events | Where-Object { $_.ingame } | ForEach-Object { Get-CanaryTime $_.enddate $_.endhour } | Measure-Object -Maximum).Maximum
+$ahead = [DateTimeOffset]::Now.AddDays(42).ToUnixTimeSeconds()
+Check ($lastWeekend -ge $ahead) ("weekend events planned at least 6 weeks ahead (until {0})" -f [DateTimeOffset]::FromUnixTimeSeconds([long]$lastWeekend).LocalDateTime.ToString('ddd d MMM yyyy'))
+$lastMoon = ($moons | ForEach-Object { Get-CanaryTime $_.enddate $_.endhour } | Measure-Object -Maximum).Maximum
+Check ($lastMoon -ge [DateTimeOffset]::Now.AddDays(90).ToUnixTimeSeconds()) ("Full Moon planned at least 3 months ahead (until {0})" -f [DateTimeOffset]::FromUnixTimeSeconds([long]$lastMoon).LocalDateTime.ToString('ddd d MMM yyyy'))
 Check (-not ($moons | Where-Object { $_.description -match 'Feroxa|13th' })) 'the Full Moon text does not name a single day'
 # Canary applies only the first of two events active at the same time that set the same value
 $clash = @()

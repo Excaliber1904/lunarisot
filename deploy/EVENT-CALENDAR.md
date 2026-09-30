@@ -30,6 +30,13 @@ were-creatures), with its own one-day **Feroxa** entry on the 13th (the client s
 **Double Loot** only as compensation after a long unplanned downtime (like CipSoft): name the event
 "... Compensation" (the check refuses loot bonuses otherwise).
 
+## Keeping it planned ahead
+
+Players must always see what is coming. Keep the weekend events planned **at least 6 weeks ahead** and the Full Moon
+and Feroxa entries **at least 3 months ahead** (planned now: weekends to 8 March 2027, Full Moon to December 2027). The
+server logs a warning at every start when the weekends run out within 6 weeks (`[EventCalendar] weekend events are
+only planned until ...`), and `p3_event_calendar.ps1` fails. Add the next month at the start of each month.
+
 ## Adding a month
 
 Copy an entry of the same kind and change `startdate`/`enddate`. Dates are **month/day/year** (`"02/05/2027"` is

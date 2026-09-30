@@ -97,6 +97,33 @@ function TibiaOTEventsLoginLines(now)
 	return list
 end
 
+-- The calendar must stay planned ahead (owner: players always see what is coming): at every start, warn in the log
+-- when the weekend events (not the Full Moon/Feroxa entries, which are planned a year ahead) run out within 6 weeks.
+-- deploy/tests/p3_event_calendar.ps1 fails in the same case. How to add months: deploy/EVENT-CALENDAR.md.
+TibiaOTEvents.PLAN_AHEAD_DAYS = 42
+
+function TibiaOTEventsPlannedUntil()
+	local last = 0
+	for _, e in ipairs(EventCalendar.events()) do
+		if next(e.ingame) ~= nil then
+			last = math.max(last, e.finish)
+		end
+	end
+	return last
+end
+
+local planCheck = GlobalEvent("TibiaOTEventCalendarCheck")
+
+function planCheck.onStartup()
+	local last = TibiaOTEventsPlannedUntil()
+	if last < os.time() + TibiaOTEvents.PLAN_AHEAD_DAYS * 24 * 60 * 60 then
+		logger.warn("[EventCalendar] weekend events are only planned until {}: add the next months to data/json/eventscheduler/events.json (deploy/EVENT-CALENDAR.md)", last > 0 and os.date("%d %b %Y", last) or "nothing")
+	end
+	return true
+end
+
+planCheck:register()
+
 local events = TalkAction("!events")
 
 function events.onSay(player, words, param)
