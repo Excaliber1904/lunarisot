@@ -28,10 +28,16 @@ AntiBot = {
 		reportReviewPlayers = 3,
 		reportReasonLength = 100,
 		botcheckSeconds = 300, -- /botcheck: time to say !here
+		sharedIpMin = 3, -- D23: this many characters from one IP hunting at the same time (each within the last
+		sharedIpMinutes = 30, -- activeMinutes) for this long: a "multiclient" watch flag about the IP
+		sharedIpReview = 5, -- ... review from this many
+		activeMinutes = 5,
+		sharedIpRefreshMinutes = 10, -- how often the IPs GMs marked as a home or café are read again
 	},
 	KIND_HUNTING = "hunting",
 	KIND_REPORTS = "reports",
 	KIND_BOTCHECK = "botcheck",
+	KIND_MULTICLIENT = "multiclient",
 	LEVEL_WATCH = 1,
 	LEVEL_REVIEW = 2,
 	LEVEL_NAMES = { "watch", "review" },
@@ -112,6 +118,16 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_bot_checks` (
 	`exp_during` BIGINT NOT NULL DEFAULT 0,
 	PRIMARY KEY (`id`),
 	KEY `player` (`player_id`, `sent_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+
+-- IPs a GM marked on the website as a known home or café: up to max_chars hunting together raise no flag
+db.query([[CREATE TABLE IF NOT EXISTS `lunaris_shared_ips` (
+	`ip` INT UNSIGNED NOT NULL,
+	`max_chars` TINYINT UNSIGNED NOT NULL,
+	`note` VARCHAR(255) NOT NULL DEFAULT '',
+	`added_by` INT NOT NULL DEFAULT 0,
+	`added_at` INT UNSIGNED NOT NULL,
+	PRIMARY KEY (`ip`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
 local states = {} -- player guid -> hunting state (kept an hour after logout, so a quick relog continues a stretch)
@@ -392,19 +408,113 @@ function AntiBot.flush(sync)
 	return #rows
 end
 
+-- D23, the 2-characters rule: IPs with sharedIpMin+ characters hunting at the same time for sharedIpMinutes get a
+-- "multiclient" flag about the IP (a family, a café or a mobile network can share one IP: GMs judge, and can mark the
+-- IP as a known home or café with how many play there). Canary's /mc lists every shared IP right now; this only
+-- keeps the ones hunting together for a while.
+local ipWatch = {} -- ip -> { since, last, raisedDay, raisedCount }
+local sharedIps, sharedIpsReadAt = {}, 0 -- ip -> { max, note }
+
+function AntiBot.readSharedIps(now)
+	sharedIps, sharedIpsReadAt = {}, now or os.time()
+	local resultId = db.storeQuery("SELECT `ip`, `max_chars`, `note` FROM `lunaris_shared_ips`")
+	if resultId then
+		repeat
+			sharedIps[Result.getNumber(resultId, "ip")] = { max = Result.getNumber(resultId, "max_chars"), note = Result.getString(resultId, "note") }
+		until not Result.next(resultId)
+		Result.free(resultId)
+	end
+end
+
+local function describeGroup(list)
+	local parts, leaders = {}, {}
+	for _, entry in ipairs(list) do
+		local player = entry.player
+		if player then
+			local pos, party = player:getPosition(), player:getParty()
+			leaders[party and party:getLeader():getId() or ("alone" .. player:getId())] = true
+			parts[#parts + 1] = string.format("%s (level %d %s at %d,%d,%d)", player:getName(), player:getLevel(), player:getVocation():getName():lower(), pos.x, pos.y, pos.z)
+		else
+			leaders[entry.party or ("alone" .. entry.guid)] = true
+			parts[#parts + 1] = entry.name .. (entry.info and (" (" .. entry.info .. ")") or "")
+		end
+	end
+	local count = 0
+	for _ in pairs(leaders) do
+		count = count + 1
+	end
+	return table.concat(parts, ", ") .. (count == 1 and "; all in one party" or "; not in one party")
+end
+
+-- groups: ip -> list of { guid, name, player (or info, party in tests) } hunting within the last activeMinutes
+function AntiBot.watchIps(groups, now)
+	local cfg = AntiBot.settings
+	if now - sharedIpsReadAt >= cfg.sharedIpRefreshMinutes * 60 then
+		AntiBot.readSharedIps(now)
+	end
+	for ip, list in pairs(groups) do
+		local count = #list
+		local shared = sharedIps[ip]
+		if count >= cfg.sharedIpMin and (not shared or count > shared.max) then
+			local w = ipWatch[ip]
+			if not w then
+				w = { since = now }
+				ipWatch[ip] = w
+			end
+			w.last = now
+			local minutes = math.floor((now - w.since) / 60 + 0.5)
+			local day = AntiBot.dayOf(now)
+			if minutes >= cfg.sharedIpMinutes and (w.raisedDay ~= day or count > w.raisedCount) then
+				w.raisedDay, w.raisedCount = day, count
+				local level = count >= cfg.sharedIpReview and AntiBot.LEVEL_REVIEW or AntiBot.LEVEL_WATCH
+				local reason = string.format("%d characters from one IP hunting at the same time for %d min", count, minutes)
+				local details = describeGroup(list)
+				if shared then
+					details = details .. string.format("; known shared IP (up to %d): %s", shared.max, shared.note)
+				end
+				AntiBot.raise(AntiBot.KIND_MULTICLIENT, { playerId = 0, ipKey = ip, ip = ip, name = "IP " .. Game.convertIpToString(ip) }, level, reason, details, now)
+			end
+		end
+	end
+	-- a group that fell apart for activeMinutes starts from zero
+	for ip, w in pairs(ipWatch) do
+		if now - (w.last or w.since) > cfg.activeMinutes * 60 then
+			ipWatch[ip] = nil
+		end
+	end
+end
+
 -- every minute: every character online except staff; states of characters offline for an hour are dropped
 function AntiBot.tick(now)
 	now = now or os.time()
+	local cfg = AntiBot.settings
+	local groups = {}
 	for _, player in ipairs(Game.getPlayers()) do
 		if not player:getGroup():getAccess() then
-			AntiBot.observe({ guid = player:getGuid(), exp = player:getExperience(), ip = player:getIp(), player = player }, now)
+			local guid, ip = player:getGuid(), player:getIp()
+			AntiBot.observe({ guid = guid, exp = player:getExperience(), ip = ip, player = player }, now)
+			local s = states[guid]
+			if ip ~= 0 and s and s.lastActive > 0 and now - s.lastActive < cfg.activeMinutes * 60 then
+				local list = groups[ip]
+				if not list then
+					list = {}
+					groups[ip] = list
+				end
+				list[#list + 1] = { guid = guid, player = player }
+			end
 		end
 	end
+	AntiBot.watchIps(groups, now)
 	for guid, s in pairs(states) do
 		if now - s.seen > 3600 and next(s.pending) == nil then
 			states[guid] = nil
 		end
 	end
+end
+
+-- tests
+function AntiBot.resetIpWatch(ip)
+	ipWatch[ip] = nil
 end
 
 local reportExhaust = {} -- reporter guid -> time of the last !report
