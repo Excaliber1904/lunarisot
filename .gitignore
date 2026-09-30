@@ -44,6 +44,7 @@
 /tools/*
 !/tools/storage-check.php
 !/tools/item-articles.php
+!/tools/fetch-creature-images.php
 !/tools/mapaudit/
 /tools/mapaudit/*.exe
 !/tools/appearanceids/
