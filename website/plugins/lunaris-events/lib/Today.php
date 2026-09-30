@@ -25,7 +25,7 @@ final class Today
 		return ['name' => $name, 'image' => self::image($name, $row), 'link' => function_exists('getMonsterLink') ? getMonsterLink($name, false) : null];
 	}
 
-	/** Our own picture if there is one (images/monsters), else the item or outfit picture the site uses everywhere. */
+	/** Our own picture (images/monsters, tools/fetch-creature-images.php), else the outfit picture the site uses everywhere. */
 	private static function image(string $name, array $row): ?string
 	{
 		$file = strtolower(str_replace(' ', '', $name)) . '.gif';
@@ -33,7 +33,7 @@ final class Today
 			return 'images/monsters/' . $file;
 		}
 		if ((int)($row['looktypeEx'] ?? 0) > 0) {
-			return setting('core.item_images_url') . (int)$row['looktypeEx'] . setting('core.item_images_extension');
+			return null; // item-shaped creatures (e.g. Brain Head): the item image service has none of them, so no broken picture
 		}
 		if ((int)($row['looktype'] ?? 0) > 0) {
 			return setting('core.outfit_images_url') . '?id=' . (int)$row['looktype'] . '&addons=' . (int)($row['lookaddons'] ?? 0) . '&head=' . (int)($row['lookhead'] ?? 0) . '&body=' . (int)($row['lookbody'] ?? 0) . '&legs=' . (int)($row['looklegs'] ?? 0) . '&feet=' . (int)($row['lookfeet'] ?? 0);

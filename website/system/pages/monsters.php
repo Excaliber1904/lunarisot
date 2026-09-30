@@ -96,6 +96,13 @@ $twig->display('monsters.back_button.html.twig');
 
 function getMonsterImage($monster): string
 {
+	// TibiaOT patch: our own copy first (images/monsters, filled by tools/fetch-creature-images.php), so the pages load
+	// from this server and do not depend on the outside image services
+	$local = getMonsterImgPath($monster['name']);
+	if (!str_ends_with($local, 'nophoto.png')) {
+		return $local;
+	}
+
 	$outfit = json_decode($monster['look'], true);
 
 	if (!empty($outfit['typeEx'])) {
