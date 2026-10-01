@@ -1,0 +1,52 @@
+-- TibiaOT (A1, owner decision D35, 2026-10-01): on our Optional PvP world the engine refuses every spell, healing and
+-- support too, with "Sorry, not possible." while a player is not the first creature on its square (it walked through
+-- another player, was teleported onto one, or stands on a summon's or familiar's square; Canary's
+-- Player::isFirstOnStack, src/creatures/combat/spells.cpp). Real Tibia only refuses attack spells there, and the C++
+-- is not ours to change, so the player is told why: one line outside protection zones, at most every 5 minutes.
+TibiaOTStackHint = {
+	text = "You share this square: spells don't work here. Step aside.",
+	every = 5 * 60, -- seconds between two hints to one player
+	last = {}, -- player guid -> os.time() of the last hint
+}
+
+-- the engine's own test (Player::isFirstOnStack): the creature that came first is the bottom one; a ghost at the
+-- bottom does not count
+function TibiaOTStackHint.isStacked(player)
+	local tile = player:getTile()
+	if not tile or tile:getCreatureCount() < 2 then
+		return false
+	end
+	local bottom = tile:getBottomCreature()
+	if not bottom or bottom:getId() == player:getId() then
+		return false
+	end
+	local bottomPlayer = bottom:getPlayer()
+	return not (bottomPlayer and bottomPlayer:isInGhostMode())
+end
+
+function TibiaOTStackHint.check(player)
+	if Game.getWorldType() ~= WORLD_TYPE_NO_PVP or player:getGroup():getAccess() then
+		return false
+	end
+	if not TibiaOTStackHint.isStacked(player) or player:getTile():hasFlag(TILESTATE_PROTECTIONZONE) then
+		return false
+	end
+	local guid, now = player:getGuid(), os.time()
+	local last = TibiaOTStackHint.last[guid]
+	if last and now - last < TibiaOTStackHint.every then
+		return false
+	end
+	TibiaOTStackHint.last[guid] = now
+	player:sendTextMessage(MESSAGE_FAILURE, TibiaOTStackHint.text)
+	return true
+end
+
+local callback = EventCallback("PlayerOnThinkStackHint")
+
+function callback.playerOnThink(player, interval)
+	if player then
+		TibiaOTStackHint.check(player)
+	end
+end
+
+callback:register()
