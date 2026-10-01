@@ -21,7 +21,7 @@ local groups = {
 			{ "!autoloot on|all|off", { "Loot kills automatically.", "all: bosses too." }, configKeys.AUTOLOOT },
 			{ "!bless", "Buy missing blessings." },
 			{ "!aol", "Buy an amulet of loss." },
-			{ "!flask on|off", "Keep or drop empty flasks." },
+			{ "!flask on|off", { "on: empty flasks vanish.", "off: you keep them." } },
 			{ "!refill", { "Refill rings and amulets", "for silver tokens." } },
 		},
 	},
@@ -50,7 +50,7 @@ local groups = {
 	{
 		"More",
 		{
-			{ "!hiddenshop on|off", "Hide items NPCs won't buy." },
+			{ "!hiddenshop on|off", { "on: NPC sell lists show", "only the items you carry." } },
 			{ "!livestream help", "Stream your game (lvl " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. "+)." },
 			{ "!checktaint", "Your Soul War taint level." },
 			{ "!emote on|off", "Show spells as emotes.", configKeys.EMOTE_SPELLS },
