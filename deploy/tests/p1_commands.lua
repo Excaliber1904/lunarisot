@@ -53,7 +53,7 @@ return function(t)
 	t.log("!serverinfo:\n" .. info)
 
 	local commands = TibiaOTCommandsText(bot)
-	for _, want in ipairs({ "Player Commands\nSay them in the chat.\n\nInformation\n\n!serverinfo\n  Rates and rules.", "\n!uptime\n  Uptime and next server save.\n", "Hunting\n\n!autoloot on|all|off\n  Loot kills automatically.\n  all: bosses too.\n", "Bank\n\n!balance", "Guild Leaders\n\n!b <message>\n  Message all members online.\n  Leader and vice-leaders.\n\n!outfit\n  Give members your colours.\n  Leader, every 5 minutes.", "\n!outfit\n", "\n!bless\n", "\n!checkvip\n  Your VIP status." }) do
+	for _, want in ipairs({ "Player Commands\nSay them in the chat.\n\nInformation\n\n!serverinfo\n  Rates and rules.", "\n!uptime\n  Uptime and next server save.\n", "Hunting\n\n!hunt\n  Your Moon Hunts and rank.\n  Orion gives the hunts.\n\n!autoloot on|all|off\n  Loot kills automatically.\n  all: bosses too.\n", "Bank\n\n!balance", "Guild Leaders\n\n!b <message>\n  Message all members online.\n  Leader and vice-leaders.\n\n!outfit\n  Give members your colours.\n  Leader, every 5 minutes.", "\n!outfit\n", "\n!bless\n", "\n!checkvip\n  Your VIP status." }) do
 		t.check(commands:find(want, 1, true) ~= nil, "!commands: " .. want:gsub("\n", " / "))
 	end
 	t.check(longest(commands) <= 30, "!commands: no line over 30 letters (" .. longest(commands) .. ")")
