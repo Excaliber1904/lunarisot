@@ -1,0 +1,12 @@
+{
+	"city": "Yalahar",
+	"note": "N3 batch 10 (deploy/LAUNCH-PLAN.md). CipSoft's transcripts (github.com/s2ward/tibia, data/npcs/text/Yalahar): the Golem Guardian, the Menacing Mummy, the Orc Berserker and A Grumpy Cyclops do not respond (only their sound lines, from TibiaWiki). TibiaWiki's notes quote the Pyromental's and Zirkon's answer to a greeting. Left as they are: Frok and Kihil (Emperor Rehal's guards) and Drog (no lines known).",
+	"npcs": [
+		{ "name": "Golem Guardian", "silent": true, "voices": ["Prime Mission: protect Yalahari master.", "N.O.O.B. termination initiated.", "Monitoring interaction for hostilities.", "Danger: Overheating.", "Target locked.", "Scanning human life form."] },
+		{ "name": "Menacing Mummy", "silent": true, "voices": ["Grrrr."] },
+		{ "name": "Orc Berserker", "silent": true, "voices": ["KRAK ORRRRRRK!"] },
+		{ "name": "A Grumpy Cyclops", "silent": true, "voices": ["Humi nykts! Ba wapa!", "Moorrpa! Chlyn app!", "Ulyachhrhhhrp."] },
+		{ "name": "Pyromental", "busy": "Thissss issss the ssssacret place of the pyromanccccersssss. Leave!", "source": "TibiaWiki (Pyromental, notes)" },
+		{ "name": "Zirkon", "busy": "SHHHHHHH, QUIET HERE! THIS IS THE SACRED PLACE OF THE DWARVEN GEOMANCERS!", "source": "TibiaWiki (Zirkon, notes)" }
+	]
+}
