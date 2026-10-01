@@ -220,6 +220,50 @@ function KeywordHandler:addBusyGreetKeyword(text, npcHandler)
 	return self:addKeyword(keys, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true, text = text })
 end
 
+-- TibiaOT (N3): an NPC that answers anything said after its greeting with one line and ends the talk (CipSoft
+-- transcripts: the Venore workers, "Whatever you say, pal. 'Scuse me now, got work to do."). Use it with
+-- npcHandler:addModule(FocusModule:new(), npcConfig.name, true, false, false) (no farewell word: "bye" gets this line).
+function NpcHandler:setAnyMessageAnswer(text)
+	self:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, creature, msgtype, message)
+		if not self:checkInteraction(npc, creature) then
+			return false
+		end
+		self:say(text, npc, creature)
+		self:resetNpc(npc, creature)
+		self:removeInteraction(npc, creature)
+		return true
+	end)
+end
+
+-- TibiaOT (N3; pre-phase finding): a town guard punishes swearing said to it in a conversation (CipSoft transcripts:
+-- "Take this!"). The words are the royal guards' (RoyalGuard.isSwearing: whole words and word starts, any case, also
+-- in Default chat); the guard burns the player (10 damage a second, 10 times: the effect Canary's guard files used)
+-- and ends the talk. Before, each guard file reacted only to a message that was exactly one lower-case word.
+TownGuard = {}
+
+function TownGuard.burn(rounds)
+	local condition = Condition(CONDITION_FIRE)
+	condition:setParameter(CONDITION_PARAM_DELAYED, 1)
+	condition:addDamage(rounds or 10, 1000, -10)
+	return condition
+end
+
+function TownGuard.listen(npcHandler, condition)
+	condition = condition or TownGuard.burn(10)
+	npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
+		local player = Player(creature)
+		if player and type(message) == "string" and npcHandler:checkInteraction(npc, creature) and npcHandler:isInRange(npc, creature) and RoyalGuard.isSwearing(message) then
+			npcHandler:say("Take this!", npc, creature)
+			player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
+			player:addCondition(condition)
+			npcHandler:resetNpc(npc, creature)
+			npcHandler:removeInteraction(npc, creature)
+			return false
+		end
+		return true
+	end)
+end
+
 -- Function adapted to be able to create a single call to the NPC and per function
 function KeywordHandler:addCustomGreetKeyword(keys, callbackFunction, parameters, condition, action)
 	local localKeys = keys
