@@ -3,7 +3,8 @@
 // answers pings and optionally runs chat commands - then logs out. Reports any disconnect or error.
 //
 // Usage: php setup/bot.php <email> <password> "<character>" <seconds> [command;command;...] [host] [port]
-// A command is said in chat, or is "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos" (a map square).
+// A command is said in chat, or is "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos" (a map square),
+// or "@wait <seconds>" (a pause).
 // Exit code 0 = stayed connected the whole time and logged out cleanly.
 // TIBIAOT_BOT_STILL=1: stand still and stay quiet (for scripted tests that place the character).
 // TIBIAOT_BOT_SECURE=0: turn secure mode off after login (for PvP tests; the client default is on).
@@ -126,6 +127,12 @@ try {
 		$client->setFightModes(2, false, false);
 	}
 	foreach ($commands as $cmd) {
+		// "@wait <seconds>": say nothing for a while (lines a bot's commands up with a test's timeline)
+		if (preg_match('/^@wait (\d+(?:\.\d+)?)$/', $cmd, $a)) {
+			usleep((int)((float)$a[1] * 1000000));
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
+			continue;
+		}
 		// "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos": client actions on a map square (for tests)
 		if (preg_match('/^@(use|rotate) (\d+),(\d+),(\d+),(\d+),(\d+)$/', $cmd, $a)) {
 			[, $what, $x, $y, $z, $id, $stack] = $a;
