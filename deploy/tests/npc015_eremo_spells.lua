@@ -1,4 +1,5 @@
--- NPC-015: Eremo teaches Challenge (run with -Bots 1: the GOD knows every spell, so a bot, made an elite knight, asks).
+-- NPC-015: Eremo answers about Challenge (run with -Bots 1: the GOD knows every spell, so a bot, made an elite knight,
+-- asks). Since 2026-10-01 spells come with the level (toggleLearnSpells = false): he takes no gold and says so.
 return function(t)
 	local bot = Player("Bot Tester 1")
 	if not t.check(bot ~= nil, "Bot Tester 1 is online") then
@@ -31,8 +32,9 @@ return function(t)
 			bot:say(lines[i], i == 1 and TALKTYPE_SAY or TALKTYPE_PRIVATE_PN)
 			return t.after(900, nextLine)
 		end
-		t.check(bot:hasLearnedSpell("challenge"), "the bot learned Challenge (" .. tostring(said[#said]) .. ")")
-		t.check(bot:getBankBalance() == 8000, "for 2000 gold (bank " .. bot:getBankBalance() .. ")")
+		local knows = "You already know 'Challenge'. Every spell of your vocation is yours once you reach its level, no teacher needed."
+		t.check(said[#said] == knows or said[#said - 1] == knows, "Eremo: " .. tostring(said[#said - 1]) .. " / " .. tostring(said[#said]))
+		t.check(bot:getBankBalance() == 10000, "no gold taken (bank " .. bot:getBankBalance() .. ")")
 		bot:say("bye", TALKTYPE_PRIVATE_PN)
 		bot:forgetSpell("challenge")
 		bot:setVocation(Vocation(saved.vocation))

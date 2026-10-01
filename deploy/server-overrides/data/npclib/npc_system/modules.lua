@@ -46,6 +46,20 @@ if Modules == nil then
 			return false
 		end
 
+		-- TibiaOT: a teacher's "Do you want to learn ... for N gold?" (a node whose "yes" is StdModule.learnSpell) is
+		-- answered right away while spells come with the level (custom_modules.lua, SpellTeaching)
+		if node and SpellTeaching and SpellTeaching.isAutomatic() and npcHandler:checkInteraction(npc, player) then
+			for _, child in pairs(node.children or {}) do
+				if child.callback == StdModule.learnSpell and child.parameters and child.parameters.spellName then
+					if SpellTeaching.answer(npc, player, npcHandler, child.parameters.spellName) then
+						npcHandler:resetNpc(npc, player)
+						return true
+					end
+					break
+				end
+			end
+		end
+
 		local cost, costMessage = (IsTravelFree() and 0) or parameters.cost, "%d gold"
 		if cost and cost > 0 then
 			if parameters.discount then
@@ -136,6 +150,12 @@ if Modules == nil then
 
 		if not npcHandler:checkInteraction(npc, player) then
 			return false
+		end
+
+		-- TibiaOT: spells come with the level (custom_modules.lua, SpellTeaching), so the teacher takes no gold
+		if SpellTeaching and SpellTeaching.isAutomatic() and SpellTeaching.answer(npc, player, npcHandler, parameters.spellName) then
+			npcHandler:resetNpc(npc, player)
+			return true
 		end
 
 		if player:isPremium() or not parameters.premium then

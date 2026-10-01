@@ -117,6 +117,8 @@ VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do
 - Prey, task hunting, bestiary, bosstiary, daily reward, boosted creature and boss, forge, wheel of destiny, weapon
   proficiency: as in Tibia.
 - Idle characters are logged out after 15 minutes.
+- Spells come with your level: no need to buy them from an NPC. A level up tells you the new ones. Wheel of Destiny
+  and quest spells are still earned.
 
 ## Starting out
 
@@ -144,5 +146,6 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in 
 | House auction | fixed length | 3 days | faster |
 | Loyalty | 1 point per day | 7 points per day | the bonus is reached in about 17 months instead of 10 years |
 | Autoloot | no | opt-in `!autoloot` | fewer reasons to use a bot |
+| Spells | bought from NPCs | known from their level on | less running around (owner, D29) |
 
 Everything else (quests, NPCs, monsters, spells, skills, death, market) follows Tibia; see the fixes changelog.

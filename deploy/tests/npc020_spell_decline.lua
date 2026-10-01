@@ -1,4 +1,6 @@
 -- NPC-020: declining a spell offer gets an answer (it was silence, and the offer stayed open for a later "yes").
+-- Since 2026-10-01 spells come with the level (toggleLearnSpells = false): no offer is made, the teacher answers at once
+-- (the GOD has no vocation, so Azalea says the spell is not for it) and a later "no" changes nothing.
 local function standNextTo(t, name)
 	local npc = Npc(name)
 	if not npc then
@@ -31,7 +33,8 @@ return function(t)
 		return finish(t)
 	end
 	t.talk({ "hi", "summon druid familiar", "no" }, function(t)
-		t.check(heard[#heard] == "Maybe next time.", "declined: " .. tostring(heard[#heard]))
+		local answer = "'Summon Druid Familiar' is not a spell for your vocation."
+		t.check(heard[#heard] == answer or heard[#heard - 1] == answer, "answered at once: " .. tostring(heard[#heard - 1]) .. " / " .. tostring(heard[#heard]))
 		t.player:say("bye", TALKTYPE_PRIVATE_PN)
 		t.after(1600, finish)
 	end, 900)

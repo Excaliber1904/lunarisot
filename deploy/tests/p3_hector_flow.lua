@@ -1,6 +1,6 @@
 -- Hector the Mentor (Thais Peninsula, 13.32; Canary never had him). "Bot Tester 1" (a knight) talks to him:
--- his place, the greeting and the transcript keywords, spells per vocation (lists, a spell he doesn't teach you, a free
--- spell learnt, a paid one learnt or refused by the bot's level, the level gate), the trade window per vocation (what he buys from whom), healing (poison
+-- his place, the greeting and the transcript keywords, spells per vocation (lists, a spell he doesn't teach you, no
+-- gold taken: spells come with the level since 2026-10-01), the trade window per vocation (what he buys from whom), healing (poison
 -- and low health), the bank (deposit, withdraw) and transfers to a name that holds a keyword ("Lightbane"), which the
 -- bank must read, not the Light spell offer. Everything is put back. Needs 1 bot.
 local NPC_NAME = "Hector the Mentor"
@@ -127,67 +127,29 @@ return function(t)
 	expect("temple", "I took my vows to help any adventurer in need, including {healing} and other {services}.")
 	expect("banking", "We can {change} money for you. You can also access your {bank account}.")
 
-	-- spells: the knight's list, one he doesn't teach a knight, a free one learnt, a paid one above the bot's level
+	-- spells come with the level (owner, 2026-10-01; toggleLearnSpells = false): Hector still lists them, but takes no
+	-- gold and says the bot (level 50) already knows each one; nothing changes after "yes"
+	local KNOWS = "You already know '%s'. Every spell of your vocation is yours once you reach its level, no teacher needed."
+	local money
 	expect("spells", "I can teach you these spells: {Brutal Strike}, {Cure Poison}, {Lesser Front Sweep}, {Light}, {Magic Rope} and {Wound Cleansing}.")
 	expect("light healing", "Sorry, I can't teach you this spell.")
 	check(function(b)
-		if knewWound then
-			b:forgetSpell("wound cleansing")
-		end
-	end)
-	expect("wound cleansing", "Would you like to learn {wound cleansing} magic spell for free?")
-	say("yes")
-	check(function(b)
-		t.check(lastHeard() == "You have learned 'wound cleansing'." and b:hasLearnedSpell("wound cleansing"), "wound cleansing learnt: " .. lastHeard())
-	end)
-	-- a paid spell: learnt for its price from level 10 (the spell's own level), refused below it without taking gold
-	local money, level
-	check(function(b)
-		money, level = b:getMoney() + b:getBankBalance(), b:getLevel()
-		if knewCure then
-			b:forgetSpell("cure poison")
-		end
-	end)
-	expect("cure poison", "Would you like to learn {cure poison} magic spell for 150 gold?")
-	say("yes")
-	check(function(b)
-		local paid = money - (b:getMoney() + b:getBankBalance())
-		if level >= 10 then
-			t.check(lastHeard() == "You have learned 'cure poison'." and b:hasLearnedSpell("cure poison") and paid == 150, "cure poison learnt for " .. paid .. " gold at level " .. level .. ": " .. lastHeard())
-		else
-			t.check(lastHeard() == "You cannot learn this spell." and not b:hasLearnedSpell("cure poison") and paid == 0, "cure poison refused at level " .. level .. ", no gold taken: " .. lastHeard())
-		end
 		money = b:getMoney() + b:getBankBalance()
 	end)
-	-- the level gate: brutal strike needs level 16 (answered "no" if the bot is already that high)
-	expect("brutal strike", "Would you like to learn {brutal strike} magic spell for 1000 gold?")
-	steps[#steps + 1] = function(b)
-		heard = {}
-		b:say(level < 16 and "yes" or "no", TALKTYPE_PRIVATE_PN)
-	end
+	expect("wound cleansing", KNOWS:format("Wound Cleansing"))
+	say("yes")
+	expect("cure poison", KNOWS:format("Cure Poison"))
+	expect("brutal strike", KNOWS:format("Brutal Strike"))
+	say("yes")
 	check(function(b)
-		if level < 16 then
-			t.check(lastHeard() == "You cannot learn this spell." and not b:hasLearnedSpell("brutal strike") and b:getMoney() + b:getBankBalance() == money, "brutal strike refused at level " .. level .. ", no gold taken: " .. lastHeard())
-		else
-			t.check(lastHeard() == "Maybe next time.", "level gate not checked (the bot is level " .. level .. "): " .. lastHeard())
-		end
-	end)
-	expect("light", "Would you like to learn {light} magic spell for free?")
-	say("no")
-	check(function()
-		t.check(lastHeard() == "Maybe next time.", "declining: " .. lastHeard())
+		t.check(b:getMoney() + b:getBankBalance() == money, "no gold taken for spells")
 	end)
 	asVocation(SORCERER)
 	expect("spells", "I can teach you these spells: {Apprentice's Strike}, {Cure Poison}, {Death Strike}, ", true)
-	expect("death strike", "Would you like to learn {death strike} magic spell for 800 gold?")
-	say("maybe")
-	check(function()
-		t.check(lastHeard() == "Maybe next time.", "anything but yes: " .. lastHeard())
-	end)
+	expect("death strike", KNOWS:format("Death Strike"))
 	asVocation(PALADIN)
 	expect("light healing", "Sorry, I can't teach you this spell.")
-	expect("conjure arrow", "Would you like to learn {conjure arrow} magic spell for 450 gold?")
-	say("no")
+	expect("conjure arrow", KNOWS:format("Conjure Arrow"))
 	asVocation(MONK)
 	expect("spells", "I have no spells for your vocation.")
 

@@ -66,6 +66,10 @@ houseLoseAfterInactivity = 7
 -- Blessings
 adventurersBlessingLevel = 51
 
+-- Spells (owner, 2026-10-01): no teacher needed. Every spell of a vocation can be cast from its level on (Canary's
+-- own switch); quest and Wheel of Destiny spells (needLearn) are still earned. NPC teachers say so instead of selling.
+toggleLearnSpells = false
+
 -- Quality of life
 autoLoot = true
 autoBank = false

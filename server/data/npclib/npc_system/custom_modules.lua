@@ -222,6 +222,41 @@ function KeywordHandler:addFarewellKeyword(keys, parameters, condition, action)
 	return self:addKeyword(localKeys, GreetModule.farewell, parameters, condition, action)
 end
 
+-- TibiaOT (owner, 2026-10-01): toggleLearnSpells = false, so nobody has to buy spells. Every spell of a vocation can be
+-- cast from its level on; quest and Wheel of Destiny spells (needLearn) are still earned. Teachers explain this
+-- instead of taking gold for nothing (with the switch off the engine never looks at the learned list).
+SpellTeaching = {}
+
+function SpellTeaching.isAutomatic()
+	return not configManager.getBoolean(configKeys.LEARN_SPELLS)
+end
+
+-- the teacher's answer about a spell; false = the spell is still taught the normal way (needLearn, unknown spell)
+function SpellTeaching.answer(npc, player, npcHandler, spellName)
+	local spell = Spell(spellName)
+	player = Player(player)
+	if not spell or not player or spell:needLearn() then
+		return false
+	end
+	local name = spell:name()
+	local vocationName = player:getVocation():getName():lower()
+	local forVocation = false
+	for _, entry in pairs(spell:vocation() or {}) do
+		if type(entry) == "string" and entry:lower() == vocationName then
+			forVocation = true
+			break
+		end
+	end
+	if not forVocation then
+		npcHandler:say(string.format("'%s' is not a spell for your vocation.", name), npc, player)
+	elseif player:getLevel() >= spell:level() then
+		npcHandler:say(string.format("You already know '%s'. Every spell of your vocation is yours once you reach its level, no teacher needed.", name), npc, player)
+	else
+		npcHandler:say(string.format("You will know '%s' at level %d, all by yourself. Nobody has to buy spells here.", name, spell:level()), npc, player)
+	end
+	return true
+end
+
 -- Adds a keyword which acts as a spell word
 function KeywordHandler:addSpellKeyword(keys, parameters)
 	local localKeys = keys
@@ -229,7 +264,16 @@ function KeywordHandler:addSpellKeyword(keys, parameters)
 
 	local npcHandler, spellName, price, vocationId = parameters.npcHandler, parameters.spellName, parameters.price, parameters.vocation
 
-	local spellKeyword = self:addKeyword(localKeys, StdModule.say, {
+	-- no offer to sell while spells come with the level (SpellTeaching): the answer says so and the talk moves on
+	local function offer(npc, player, message, keywords, params, node)
+		if SpellTeaching.isAutomatic() and npcHandler:checkInteraction(npc, player) and SpellTeaching.answer(npc, Player(player), npcHandler, spellName) then
+			npcHandler:resetNpc(npc, player)
+			return true
+		end
+		return StdModule.say(npc, player, message, keywords, params, node)
+	end
+
+	local spellKeyword = self:addKeyword(localKeys, offer, {
 		npcHandler = npcHandler,
 		text = string.format("Do you want to learn the spell '%s' for %s?\z ", spellName, price > 0 and price .. " gold" or "free"),
 	}, function(player)
