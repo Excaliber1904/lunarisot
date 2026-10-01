@@ -130,6 +130,10 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setMessage(MESSAGE_GREET, "Howdy, |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE QUEEN!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE QUEEN!")
+-- swearing in a conversation: "Take this!" (CipSoft transcript; no punishment recorded for this officer, so only
+-- the line), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, false)
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

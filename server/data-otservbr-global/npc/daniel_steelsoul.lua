@@ -49,7 +49,7 @@ end
 
 local condition = Condition(CONDITION_FIRE)
 condition:setParameter(CONDITION_PARAM_DELAYED, 1)
-condition:addDamage(14, 1000, -10)
+condition:addDamage(9, 1000, -10) -- TibiaWiki: "he will burn you (causing 10 x 9 damage total)"
 
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
@@ -59,12 +59,18 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	if table.contains({ "fuck", "idiot", "asshole", "ass", "fag", "stupid", "tyrant", "shit", "lunatic" }, message) then
+	if MsgContains(message, "sell") then
+		-- TibiaOT A2: the bribe question (CipSoft and TibiaWiki transcripts)
+		npcHandler:say("Are you suggesting I am corruptible?", npc, creature)
+		npcHandler:setTopic(playerId, 20)
+	elseif npcHandler:getTopic(playerId) == 20 and MsgContains(message, "yes") then
 		npcHandler:say("Take this!", npc, creature)
 		player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
 		player:addCondition(condition)
-		npcHandler:removeInteraction(npc, creature)
-		npcHandler:resetNpc(npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif npcHandler:getTopic(playerId) == 20 and MsgContains(message, "no") then
+		npcHandler:say("Be more careful with your words!", npc, creature)
+		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "mission") then
 		if player:getStorageValue(Storage.Quest.U8_1.TibiaTales.AgainstTheSpiderCult) < 1 then
 			npcHandler:setTopic(playerId, 1)
@@ -252,6 +258,10 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setMessage(MESSAGE_GREET, "Greetings and {Banor} be with you, |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "PRAISE TO BANOR!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "PRAISE TO BANOR!")
+-- swearing in a conversation: "Take this!" and the burn above (any swear word, also a word in a sentence; before,
+-- only a message that was exactly one lower-case word), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, condition)
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

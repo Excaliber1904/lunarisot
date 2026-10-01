@@ -68,7 +68,6 @@ keywordHandler:addKeyword({ "sheriff" }, StdModule.say, { npcHandler = npcHandle
 keywordHandler:addKeyword({ "chester" }, StdModule.say, { npcHandler = npcHandler, text = "His bureau is at the northgate." })
 keywordHandler:addKeyword({ "problem" }, StdModule.say, { npcHandler = npcHandler, text = "We will handle each problem with care." })
 keywordHandler:addKeyword({ "general" }, StdModule.say, { npcHandler = npcHandler, text = "Old Bloodblade does a fine job." })
-keywordHandler:addKeyword({ "lunatic" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "monster" }, StdModule.say, { npcHandler = npcHandler, text = "Thais should be relatively safe from direct assaults of monsters." })
 keywordHandler:addKeyword({ "subject" }, StdModule.say, { npcHandler = npcHandler, text = "There are certain criminal objects in the population of our town." })
 keywordHandler:addKeyword({ "weapon" }, StdModule.say, { npcHandler = npcHandler, text = "Sam, the Thaian smith, is a man of great diligence. Whenever in need of weapons or armor, just ask him." })
@@ -76,12 +75,10 @@ keywordHandler:addKeyword({ "harsky" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "stutch" }, StdModule.say, { npcHandler = npcHandler, text = "A fine warrior, indeed. He is one of the king's bodyguards." })
 keywordHandler:addKeyword({ "castle" }, StdModule.say, { npcHandler = npcHandler, text = "The castle should be relatively safe from criminal transgressions." })
 keywordHandler:addKeyword({ "leader" }, StdModule.say, { npcHandler = npcHandler, text = "HAIL TO KING TIBIANUS!" })
-keywordHandler:addKeyword({ "tyrant" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "armor" }, StdModule.say, { npcHandler = npcHandler, text = "Sam, the Thaian smith, is a man of great diligence. Whenever in need of weapons or armor, just ask him." })
 keywordHandler:addKeyword({ "elane" }, StdModule.say, { npcHandler = npcHandler, text = "A woman of great skill and courage. No one deserves the title of a Grandmaster of the Paladins more then her." })
 keywordHandler:addKeyword({ "guard" }, StdModule.say, { npcHandler = npcHandler, text = "I usually work with the townguards only." })
 keywordHandler:addKeyword({ "banor" }, StdModule.say, { npcHandler = npcHandler, text = "He is the patron of justice and bravery." })
-keywordHandler:addKeyword({ "idiot" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "enemy" }, StdModule.say, { npcHandler = npcHandler, text = "Our enemies are numerous and not all are obvious." })
 keywordHandler:addKeyword({ "time" }, StdModule.say, { npcHandler = npcHandler, text = "I uphold law and order. I protect Thais inhabitants ... and keep an eye on them." })
 keywordHandler:addKeyword({ "news" }, StdModule.say, { npcHandler = npcHandler, text = "I have no news for the public." })
@@ -95,6 +92,14 @@ keywordHandler:addKeyword({ "sam" }, StdModule.say, { npcHandler = npcHandler, t
 keywordHandler:addKeyword({ "god" }, StdModule.say, { npcHandler = npcHandler, text = "I am follower of Banor." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am the sheriff of the Thaian territory." })
 keywordHandler:addKeyword({ "tbi" }, StdModule.say, { npcHandler = npcHandler, text = "The Tibian Bureau of Investigation. If you want to know more, ask Chester Kahs about it, but I doubt you'll get any vital information." })
+
+-- greeting and farewell as in CipSoft's transcript (TibiaOT A2)
+npcHandler:setMessage(MESSAGE_GREET, "Salutations, |PLAYERNAME|! Speak quick, my time is limited.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE KING!")
+
+-- swearing in a conversation: "Take this!" (CipSoft transcript; no punishment recorded for this officer, so only
+-- the line), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, false)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

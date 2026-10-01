@@ -57,7 +57,7 @@ keywordHandler:addKeyword({
 	callback = function(_, message)
 		return MsgContains(message, "hi") or MsgContains(message, "hello")
 	end,
-}, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true })
+}, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true, text = "Address me with my title, commoner |PLAYERNAME|!" }) -- CipSoft transcript (TibiaOT A2: the line was missing)
 keywordHandler:addGreetKeyword({ "hail general" }, { npcHandler = npcHandler, text = "Salutations, commoner |PLAYERNAME|!" })
 keywordHandler:addGreetKeyword({ "salutations general" }, { npcHandler = npcHandler, text = "Salutations, commoner |PLAYERNAME|!" })
 keywordHandler:addKeyword({ "how are you" }, StdModule.say, { npcHandler = npcHandler, text = "I'm in perfect condition." })
@@ -112,12 +112,15 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	if MsgContains(message, "sell") then
-		npcHandler:say("Are you suggesting I am corruptible?", npc, creature)
+		npcHandler:say("Are you suggesting that I'm bribable?", npc, creature)
 		npcHandler:setTopic(playerId, 1)
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
 		npcHandler:say("Take this!", npc, creature)
 		player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
 		player:addCondition(condition)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "no") and npcHandler:getTopic(playerId) == 1 then
+		npcHandler:say("You should be careful with your words!", npc, creature)
 		npcHandler:setTopic(playerId, 0)
 	else
 		npcHandler:setTopic(playerId, 0)
@@ -125,6 +128,10 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE KING!")
+-- swearing in a conversation: "Take this!" and the burn of his bribe answer (TibiaWiki: 10 hit points every turn for
+-- 10 turns), then the talk goes on (CipSoft transcript; TibiaOT A2)
+TownGuard.listen(npcHandler, condition)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

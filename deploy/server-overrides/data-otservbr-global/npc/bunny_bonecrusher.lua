@@ -86,6 +86,16 @@ local function creatureSayCallback(npc, creature, type, message)
 		player:addItem(761, 50)
 		player:setStorageValue(Storage.Quest.U8_1.TowerDefenceQuest.Questline, 5)
 		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "sell") then
+		-- TibiaOT A2: the bribe question (CipSoft transcript)
+		npcHandler:say("Are you suggesting I am corruptible?", npc, creature)
+		npcHandler:setTopic(playerId, 10)
+	elseif npcHandler:getTopic(playerId) == 10 and MsgContains(message, "yes") then
+		npcHandler:say("Take this!", npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif npcHandler:getTopic(playerId) == 10 and MsgContains(message, "no") then
+		npcHandler:say("You should be careful with your words!", npc, creature)
+		npcHandler:setTopic(playerId, 0)
 	end
 
 	return true
@@ -140,7 +150,10 @@ keywordHandler:addKeyword({ "legola" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "monster" }, StdModule.say, { npcHandler = npcHandler, text = "We cleared the woods around Carlin of most monsters. But lately, more and more show up again." })
 keywordHandler:addKeyword({ "ferumbras" }, StdModule.say, { npcHandler = npcHandler, text = "Believe it or not, I killed him two times with my own bow, but some unholy forces rise him again and again." })
 keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHandler, text = "I'm sure only a woman has the courage and strength to wield this weapon of myth." })
-keywordHandler:addKeyword({ "swear" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
+
+-- swearing in a conversation: "Take this!" (CipSoft transcript; no punishment recorded for this officer, so only
+-- the line), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, false)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
