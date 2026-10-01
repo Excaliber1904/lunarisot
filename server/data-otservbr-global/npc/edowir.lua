@@ -34,6 +34,23 @@ npcConfig.voices = {
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 
+-- swearing (CipSoft transcript: fuck): a remark, no punishment (TibiaOT A2). Registered before the other keywords,
+-- which would otherwise answer a word inside it ("fucking" holds "king").
+keywordHandler:addKeyword({
+	callback = function(_, message)
+		for word in message:lower():gmatch("%a+") do
+			for _, swear in ipairs({ "fuck*" }) do
+				local start = swear:sub(-1) == "*"
+				local stem = start and swear:sub(1, -2) or swear
+				if word == stem or (start and word:sub(1, #stem) == stem) then
+					return true
+				end
+			end
+		end
+		return false
+	end,
+}, StdModule.say, { npcHandler = npcHandler, text = "If that's all you can think about..." })
+
 npcType.onThink = function(npc, interval)
 	npcHandler:onThink(npc, interval)
 end
