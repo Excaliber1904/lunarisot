@@ -133,6 +133,14 @@ function TibiaOTServerInfoText(player)
 		add("Premium: free for everyone.")
 	end
 
+	-- D29 (TibiaOT A4): spells come with the level (toggleLearnSpells = false); spells marked needLearn stay earned
+	if not configManager.getBoolean(configKeys.LEARN_SPELLS) then
+		section("Spells")
+		add("Every spell of your vocation is yours at its level.")
+		add("No teacher, no gold.")
+		add("Wheel of Destiny and quest spells are still earned.")
+	end
+
 	section("Party")
 	add("Shared experience bonus:")
 	add("1 vocation: +20%")
