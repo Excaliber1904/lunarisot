@@ -68,6 +68,10 @@ npcHandler:setMessage(MESSAGE_GREET, "LONG LIVE THE {KING}!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE KING!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE KING!")
 
+-- swearing in a conversation: "Take this!" and a burn (CipSoft transcript; TibiaWiki: Venore's guards burn you),
+-- 10 x 10 hit points like Venore's other guards, then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler)
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

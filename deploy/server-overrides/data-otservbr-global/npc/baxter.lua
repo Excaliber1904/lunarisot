@@ -80,17 +80,13 @@ keywordHandler:addKeyword({ "eclesius" }, StdModule.say, { npcHandler = npcHandl
 keywordHandler:addKeyword({ "chester" }, StdModule.say, { npcHandler = npcHandler, text = "This man is paranoid, but I guess that's useful in his job." })
 keywordHandler:addKeyword({ "subject" }, StdModule.say, { npcHandler = npcHandler, text = "We all live under the benevolent guidance of our king." })
 keywordHandler:addKeyword({ "orc war" }, StdModule.say, { npcHandler = npcHandler, text = "I have already told you about your mission! Haven't you wrote down everything in your logbook? Look in there if you need to refresh your memory." })
-keywordHandler:addKeyword({ "lunatic" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "castle" }, StdModule.say, { npcHandler = npcHandler, text = "His Royal Highness ordered that the castle be open for all his subjects." })
 keywordHandler:addKeyword({ "leader" }, StdModule.say, { npcHandler = npcHandler, text = "King Tibianus III is our wise and just leader!" })
 keywordHandler:addKeyword({ "harsky" }, StdModule.say, { npcHandler = npcHandler, text = "He's a soldier of the Silver Guards." })
 keywordHandler:addKeyword({ "stutch" }, StdModule.say, { npcHandler = npcHandler, text = "He's a soldier of the Silver Guards." })
 keywordHandler:addKeyword({ "partos" }, StdModule.say, { npcHandler = npcHandler, text = "He was wanted for a long time and was finally caught stealing some time ago." })
-keywordHandler:addKeyword({ "stupid" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
-keywordHandler:addKeyword({ "tyrant" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "guard" }, StdModule.say, { npcHandler = npcHandler, text = "Our brave army, which protects our city, consists of three battle groups." })
 keywordHandler:addKeyword({ "fruit" }, StdModule.say, { npcHandler = npcHandler, text = "I heard he stole some fruit he's obsessed with and got incautious." })
-keywordHandler:addKeyword({ "idiot" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "army" }, StdModule.say, { npcHandler = npcHandler, text = "Our brave army, which protects our city, consists of three battle groups." })
 keywordHandler:addKeyword({ "bozo" }, StdModule.say, { npcHandler = npcHandler, text = "The royal jester. I don't think he's funny." })
 keywordHandler:addKeyword({ "city" }, StdModule.say, { npcHandler = npcHandler, text = "Now that the king returned, we will clean the city from all dubious persons." })
@@ -101,6 +97,10 @@ keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, t
 keywordHandler:addKeyword({ "sam" }, StdModule.say, { npcHandler = npcHandler, text = "He's a fine blacksmith. Almost all of our weapons are made by him." })
 keywordHandler:addKeyword({ "tbi" }, StdModule.say, { npcHandler = npcHandler, text = "There is almost nothing known about that organisation." })
 keywordHandler:addKeyword({ "rat" }, StdModule.say, { npcHandler = npcHandler, text = "Do you bring freshly killed rats for a bounty of 1 gold each? Ask me for a trade if you want to sell them." })
+
+-- swearing in a conversation: "Take this!" and a burn of 5 x 10 hit points (CipSoft transcripts of Thais' guards
+-- Grof and Kulag; TibiaWiki "Burning": insulting a guard NPC burns), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, TownGuard.burn(5))
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

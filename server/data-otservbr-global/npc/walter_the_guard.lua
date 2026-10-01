@@ -88,6 +88,7 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setMessage(MESSAGE_GREET, "LONG LIVE THE KING!")
+npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE KING!") -- CipSoft transcript (TibiaOT A2)
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 -- Dialogue keywords the NPC answers on the official server
@@ -105,7 +106,6 @@ keywordHandler:addKeyword({ "eclesius" }, StdModule.say, { npcHandler = npcHandl
 keywordHandler:addKeyword({ "benjamin" }, StdModule.say, { npcHandler = npcHandler, text = "Benjamin was a brave fighter. He runs the post office in the west of the city." })
 keywordHandler:addKeyword({ "kingsday" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, today is Kingsday. Us guards have to keep an extra eye open." })
 keywordHandler:addKeyword({ "knights" }, StdModule.say, { npcHandler = npcHandler, text = "The high knight of the knights' guild. It is in north-east of the town." })
-keywordHandler:addKeyword({ "lunatic" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "general" }, StdModule.say, { npcHandler = npcHandler, text = "The royal general. A warrior worth Banor's blessings." })
 keywordHandler:addKeyword({ "leader" }, StdModule.say, { npcHandler = npcHandler, text = "Tibianus III is our beloved king! He resides in the castle in the north west of the city." })
 keywordHandler:addKeyword({ "weapon" }, StdModule.say, { npcHandler = npcHandler, text = "Sam is our blacksmith. You'll find him north of the main crossroads. His shop is to the left." })
@@ -114,8 +114,6 @@ keywordHandler:addKeyword({ "gregor" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "druids" }, StdModule.say, { npcHandler = npcHandler, text = "Marvik is the great druid of the local guild. You'll find him by climbing up the citywalls at the east." })
 keywordHandler:addKeyword({ "muriel" }, StdModule.say, { npcHandler = npcHandler, text = "Muriel is the head of the local sorcerers' guild. You'll find it in the south-west of the city." })
 keywordHandler:addKeyword({ "marvik" }, StdModule.say, { npcHandler = npcHandler, text = "Marvik is the great druid of the local guild. You'll find him by climbing up the citywalls at the east." })
-keywordHandler:addKeyword({ "stupid" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
-keywordHandler:addKeyword({ "tyrant" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "baxter" }, StdModule.say, { npcHandler = npcHandler, text = "He is a role model for us." })
 keywordHandler:addKeyword({ "castle" }, StdModule.say, { npcHandler = npcHandler, text = "The castle is at the west of the city." })
 keywordHandler:addKeyword({ "harsky" }, StdModule.say, { npcHandler = npcHandler, text = "He is a soldier in the silver guard." })
@@ -127,7 +125,6 @@ keywordHandler:addKeyword({ "frodo" }, StdModule.say, { npcHandler = npcHandler,
 keywordHandler:addKeyword({ "elane" }, StdModule.say, { npcHandler = npcHandler, text = "Elane is responsible for the local paladins' guild. It's in the west of the town, directly south of the post office." })
 keywordHandler:addKeyword({ "guard" }, StdModule.say, { npcHandler = npcHandler, text = "I am a guard and proud of it." })
 keywordHandler:addKeyword({ "druid" }, StdModule.say, { npcHandler = npcHandler, text = "Marvik is the great druid of the local guild. You'll find him by climbing up the citywalls at the east." })
-keywordHandler:addKeyword({ "idiot" }, StdModule.say, { npcHandler = npcHandler, text = "Take this!" })
 keywordHandler:addKeyword({ "banor" }, StdModule.say, { npcHandler = npcHandler, text = "Praise Banor! May the great warrior be with us!" })
 keywordHandler:addKeyword({ "depot" }, StdModule.say, { npcHandler = npcHandler, text = "The depot is at the post office in the west of the city." })
 keywordHandler:addKeyword({ "king" }, StdModule.say, { npcHandler = npcHandler, text = "Tibianus III is our beloved king! He resides in the castle in the north west of the city." })
@@ -141,6 +138,10 @@ keywordHandler:addKeyword({ "news" }, StdModule.say, { npcHandler = npcHandler, 
 keywordHandler:addKeyword({ "scum" }, StdModule.say, { npcHandler = npcHandler, text = "We will get rid of all scum." })
 keywordHandler:addKeyword({ "sam" }, StdModule.say, { npcHandler = npcHandler, text = "Sam is our blacksmith. You'll find him north of the main crossroads. His shop is to the left." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "It's my duty to protect the city." })
+
+-- swearing in a conversation: "Take this!" and a burn of 5 x 10 hit points (CipSoft transcripts of Thais' guards
+-- Grof and Kulag; TibiaWiki "Burning": insulting a guard NPC burns), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, TownGuard.burn(5))
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

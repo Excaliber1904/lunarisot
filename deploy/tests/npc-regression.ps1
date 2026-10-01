@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $php = "$R\tools\php\php.exe"
 
 function Test-Wanted([string]$label) {
-	return $Only.Count -eq 0 -or $Only -contains $label -or ($label -like 'n3_*' -and $Only -contains 'n3')
+	return $Only.Count -eq 0 -or $Only -contains $label -or ($label -like 'n3_*' -and $Only -contains 'n3') -or ($label -like 'a2_*' -and $Only -contains 'a2')
 }
 
 function Invoke-Test([string]$label, [string[]]$arguments) {
@@ -42,6 +42,10 @@ if (Test-Wanted 'n1_shops_live') {
 }
 foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flow', 'p4_walter_flow', 'pp1_royal_guards') {
 	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
+}
+# A2 (2026-10-01): guards, officers and others answering swearing (a2 = all three)
+foreach ($t in @(@('a2_guards', 200), @('a2_officers', 220), @('a2_remarks', 180))) {
+	Invoke-Test $t[0] @('-Bots', '1', '-Seconds', [string]$t[1], $t[0])
 }
 foreach ($t in Get-ChildItem "$PSScriptRoot\n3_*.lua" | Where-Object { $_.BaseName -ne 'n3_lib' } | ForEach-Object { $_.BaseName }) {
 	# -Seconds is the bot's whole session: ~100 s to log in and start the test, then 1.2 s a line and ~2.4 s to place the

@@ -97,6 +97,10 @@ npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE KING!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE KING!")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+-- swearing in a conversation: "Take this!" and a burn of 5 x 10 hit points (CipSoft transcripts of Thais' guards
+-- Grof and Kulag; TibiaWiki "Burning": insulting a guard NPC burns), then the talk goes on (TibiaOT A2)
+TownGuard.listen(npcHandler, TownGuard.burn(5))
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table
