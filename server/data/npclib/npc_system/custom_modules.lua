@@ -235,6 +235,18 @@ function NpcHandler:setAnyMessageAnswer(text)
 	end)
 end
 
+-- TibiaOT (N3): an NPC's answer to a word it knows nothing about (CipSoft transcripts: the Liberty Bay harvesters,
+-- "Please, I really gotta work and don't have time for smalltalk."); the talk goes on.
+function NpcHandler:setDefaultAnswer(text)
+	self:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, creature, msgtype, message)
+		if not self:checkInteraction(npc, creature) then
+			return false
+		end
+		self:say(text, npc, creature)
+		return true
+	end)
+end
+
 -- TibiaOT (N3; pre-phase finding): a town guard punishes swearing said to it in a conversation (CipSoft transcripts:
 -- "Take this!"). The words are the royal guards' (RoyalGuard.isSwearing: whole words and word starts, any case, also
 -- in Default chat); the guard burns the player (10 damage a second, 10 times: the effect Canary's guard files used)
