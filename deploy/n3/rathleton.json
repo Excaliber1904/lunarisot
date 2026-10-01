@@ -1,0 +1,339 @@
+{
+    "city": "Rathleton",
+    "note": "N3 batch 11 (deploy/LAUNCH-PLAN.md). Lines from CipSoft's transcripts (github.com/s2ward/tibia) and TibiaWiki transcripts and sound lists, drafted by tools/npc-audit/n3-draft.php and reviewed. Left for N4: Emily's news and letters from Henry (Dr Merlay's letters), Elbert (his talk is the Glooth Bandits' stolen capsules; he is not in the 15.11 client's NPC list), Quandon's Ghost (Dark Trails, no lines). Left out until male/female answers exist: Emily's \"emily\" line for female players. Left as they are: Drystan Wildweed, Wesley, Zeronex (no transcripts).",
+    "npcs": [
+        {
+            "name": "Emily",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Rathleton/Emily.txt)",
+            "greet": "Oh how nice, a visitor! Do sit down.",
+            "farewell": "Good bye. Please come back to visit!",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I am Lady Emily Balfour."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "You must be joking, certainly. As if the talk wasn't bad enough already. With my name, who would consider me for any kind of employment in this city? Fortunately, my son is the local knight trainer, or we'd have starved a long time ago."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "<melancholy> I do not keep a watch or clock, dear. I've spent too much time alone, I don't want to see how time passes."
+                },
+                {
+                    "words": [
+                        "quest"
+                    ],
+                    "text": "I am afraid I don't quite understand you. Do you seek something useful to do? Then please apply at the magistrate. I am sure that a helping hand is always welcome in our city."
+                },
+                {
+                    "words": [
+                        "balfour"
+                    ],
+                    "text": "It is my maiden name. I use it because mother insisted after Henry vanished and people talked."
+                },
+                {
+                    "words": [
+                        "mother"
+                    ],
+                    "text": "She meant well, I am sure. However, she is so sensible of our family name and honour! She blames Henry for what happened. I cannot. It was an accident!"
+                },
+                {
+                    "words": [
+                        "accident"
+                    ],
+                    "text": "I shall never forget it. The factory lighted up, in a ghastly colour, and a loud bang and a cloud of acid glooth steam evaded! I heard a most terrible scream Henry's voice! And I have heard it ever since, at night..."
+                },
+                {
+                    "words": [
+                        "glooth"
+                    ],
+                    "text": "Oh, that horrible stuff! It was Henry's hobby. His brilliant mind sparkled with ingenious ideas on how to use it, how to improve its uses, how to find new uses. I hate it! It took him from me! <sobs>"
+                },
+                {
+                    "words": [
+                        "family"
+                    ],
+                    "text": "We are not on the best of terms with the rest of the Balfours. Graham is my family."
+                },
+                {
+                    "words": [
+                        "friend"
+                    ],
+                    "text": "Well, Alaistar Stanton has been very supportive, but he is such a busy man. I really don't want to bother him. ...\nBut since Henry is not officially dead, his family fortune has been inaccessible to us. Graham and I had a hard time, but we get by."
+                },
+                {
+                    "words": [
+                        "novel"
+                    ],
+                    "text": "Reading is one of the few pleasures still left to me. <sighs> At least in a novel, there's a happy ending."
+                },
+                {
+                    "words": [
+                        "captain caveworm"
+                    ],
+                    "text": "His appearances became rarer and rarer over the years."
+                },
+                {
+                    "words": [
+                        "maxxen"
+                    ],
+                    "text": "A traitor to the city."
+                },
+                {
+                    "words": [
+                        "azalea"
+                    ],
+                    "text": "I sometimes go and find a little rest in the temple, yes. Such lovely flowers! Such peace and quiet! And Azalea always has a good word for me. She's a nice girl."
+                },
+                {
+                    "words": [
+                        "barnabas dee"
+                    ],
+                    "text": "Not even Mr Dee could tell me where Henry is. <sighs> I pray to the gods each day that they will let him return to me."
+                },
+                {
+                    "words": [
+                        "christine"
+                    ],
+                    "text": "Never met the girl, though I used to know her mother. Miss D'Albay has a sweet voice, though - I can hear her singing when the wind's right."
+                },
+                {
+                    "words": [
+                        "edmund"
+                    ],
+                    "text": "<sigh> He was very understanding, and I am sure it was a reasonable price, but I still miss my heirlooms. Times have been hard indeed."
+                },
+                {
+                    "words": [
+                        "fayla"
+                    ],
+                    "text": "What a wonderful voice she had! I remember seeing her at the opera when I was a girl. <sigh>"
+                },
+                {
+                    "words": [
+                        "flint"
+                    ],
+                    "text": "Captain Flint is a quiet, reticent man, and I respect that. He and I have a lot in common. We both lost someone dear and do not wish to be reminded of it more often than necessary."
+                },
+                {
+                    "words": [
+                        "graham"
+                    ],
+                    "text": "He is the spitting image of his father. Henry would be so proud. Graham finished best of class and is now the new knight trainer. He is such a dear!"
+                },
+                {
+                    "words": [
+                        "fyodor"
+                    ],
+                    "text": "I wish Graham would go out more and meet people of his own age. Fyodor Fairfax is a charming idealist, a breath of fresh air in this city! ...\nHe and Graham could change much to the better in this city, I am sure. But they always seem to have so much else to do, they have not even met yet. <sigh> Well, they should know best."
+                },
+                {
+                    "words": [
+                        "nicholas"
+                    ],
+                    "text": "Who? Ah, young Nicholas Cavendish. Well, I can't afford his fashionable ideas, dear."
+                },
+                {
+                    "words": [
+                        "silas"
+                    ],
+                    "text": "Is that the youngest son of the Earl of D'Arbalesse? He was such a cute baby, as I recall."
+                },
+                {
+                    "words": [
+                        "virgil"
+                    ],
+                    "text": "Mr Carefew has been forced to acknowledge that Henry might be alive, and to grant us access to at least some little money...\nHe has had to take back some of his slander, and to excuse himself. Though he still tries to throw spokes in our wheel wherever he can. <sighs>"
+                }
+            ],
+            "voices": [
+                "Oh, my love. I know you are alive, somewhere!",
+                "<sigh>"
+            ],
+            "walkaway": "Must everybody I like disappear?"
+        },
+        {
+            "name": "Fillias",
+            "source": "TibiaWiki (Fillias/Transcripts)",
+            "greet": "Yes, yes. Hello, hello.",
+            "keywords": [
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Hmph. Not much of one left. Too old, see. Used to be the waterworks keeper."
+                },
+                {
+                    "words": [
+                        "waterworks"
+                    ],
+                    "text": "Ah, those were the days! You see, there are two springs coming down the mountain. That's where the city gets its fresh water supplies. ...\nSo we built subterranean waterways. And we used the rain water, too. Now that was clever. And everybody, rich or poor, could afford fresh water. Glorious days."
+                },
+                {
+                    "words": [
+                        "waterways"
+                    ],
+                    "text": "They're sewers now. <spits out> Were used by the factory workers for their waste. Just two water reservoirs are still operative today. ...\nIn the south, that's where the muddy water from the highlands is processed. But it's only used to wash all the filthy glooth into the river here! What a shame."
+                },
+                {
+                    "words": [
+                        "glooth"
+                    ],
+                    "text": "Huh. They say it's very useful, but I still don't see it replacing water. Can't live without water. This city poisons itself with that glooth stuff! Remember when the old factory blew up? ...\nThere's even food made out of glooth nowadays. Food! Out of something that came out of a worm? I won't have it. Fish and water's good enough for me!"
+                },
+                {
+                    "words": [
+                        "factory"
+                    ],
+                    "text": "Big building just across the street here. Completely ruined, now. Some strange accident years and years ago there, but it was all hushed up. I heard they built a new factory in the workshops quarter. Hah."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "You're not from here, I could tell. I wish I were younger, I would have liked to see foreign lands. Too late now, too old. <sighs>"
+                },
+                {
+                    "words": [
+                        "rathleton"
+                    ],
+                    "text": "This city is so full of itself. True, we have an interesting past - at least the little that is known of it - but look at what happened to this part of town. ...\nThere used to be families here, children, a market! Now, it's just me and some others hanging on."
+                },
+                {
+                    "words": [
+                        "others"
+                    ],
+                    "text": "Well, haven't you noticed the beggars? More and more of them these days. ...\nChavis over there in the poor house, he tries to keep them and me alive. Mrs Brandon next door tries to run her bed and breakfast though there's barely guests that can pay. Hard times, hard times."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "Do I look like I got a use for a clock? Hah. <mutters>"
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Hmm? Fillias Wayward Stokeston, that's what I was called. Nowadays, it's just ol' Fillias, hah."
+                },
+                {
+                    "words": [
+                        "magistrate"
+                    ],
+                    "text": "They say they run things, but have you seen what state this town's in? Just look around here and you see what I mean!"
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "Hmm, I heard of that. Not much chance of a return of that old regime on Oramond, though. The magistrate's in charge here."
+                }
+            ],
+            "voices": [
+                "What? What? Is there anyone there? Oh. Just the wind.",
+                "Shoo! Off with you, horrible pests!",
+                "Hah. It will all end in tears, you mark my words. <mutters>"
+            ]
+        },
+        {
+            "name": "Kromrek",
+            "source": "TibiaWiki (Kromrek/Transcripts)",
+            "greet": "Greetings, I advise you to stay inside the plant unless you feel prepared to face the danger outside!",
+            "keywords": [
+                {
+                    "words": [
+                        "danger"
+                    ],
+                    "text": "We are under constant attacks by strange metal creatures from the south. Some are familiar like the glooth golems and the dreaded walkers but others are foreign to us but just as murderous of course.."
+                },
+                {
+                    "words": [
+                        "foreign"
+                    ],
+                    "text": "Some were identified as golems of yalaharian design. But others are of designs like nothing we have ever seen. ...\nThere are control towers that boost the strength of the golems at a disturbing degree and there are batteries that recharge and so to say heal the attackers. ...\nThis should be your first targets in any fights. But the worst thing in the enemies arsenal is the glooth bomb for sure."
+                },
+                {
+                    "words": [
+                        "bomb"
+                    ],
+                    "text": "It's kind of a doomsday device, that can cause serious damage to our plant. It's slowly moving towards the plant and heavily armoured. The only way to stop it, is it's timely destruction."
+                }
+            ]
+        },
+        {
+            "name": "Roughington",
+            "source": "TibiaWiki (Roughington/Transcripts)",
+            "greet": "We both know it's the thrill of combat you're here for, so let's get to it. Just tell me if you're ready to {fight} or if you need me to {explain} everything to you.",
+            "farewell": "Good fight, good night.",
+            "keywords": [
+                {
+                    "words": [
+                        "explain"
+                    ],
+                    "text": "I can give you details about the fighting {rules} for each mode, explain how to {initiate} a fight. I can also give you information on {prizes}."
+                },
+                {
+                    "words": [
+                        "rules"
+                    ],
+                    "text": "First rule: every kill is justified in the arena. Otherwise, the PvP rules of your world will apply to the arena on your world. ...\nAs for the rest of the rules, the most important thing to know is that there is a time limit for each fight as well as right before a match. ...\nAfter the fight has been {initiated} by giving me the necessary details, a timer will be started. ...\nA fight is won if either only one player is left or only one team (at least one member of the team still standing at the end of a fight). ...\nThe fight will be canceled if the predetermined number of players for a fight does not show up in the anteroom. ...\nIf a fight is in progress but takes too long or no clear winner could be termined (this includes team fights were at least one member of both teams is still standing), it will be canceled as well."
+                },
+                {
+                    "words": [
+                        "initiate"
+                    ],
+                    "text": "Every premium player can participate in the arena. To initiate the arena, just talk to me and tell me if you want to play last man standing or a team deathmatch. ...\nIf the arena is not currently occupied you will then be able to tell me how many players will take part. You can also create one-on-one matches in both modes by adding only 2 players. ...\nIf you opted for a team deathmatch, you will have to select the members for each team by telling me the correct names. ...\nAfter that you will have to specify the stakes for the fight."
+                },
+                {
+                    "words": [
+                        "prizes"
+                    ],
+                    "text": "I can give you information on {stakes} or how the prize money will be {split} in last man standing or team deathmatch mode."
+                },
+                {
+                    "words": [
+                        "stakes"
+                    ],
+                    "text": "Depending on the stake the initiating player has determined for a fight, each player will have to have this amount of gold on his or her bank account to take part. ...\nAs soon as the match starts (not while waiting or by entering an anteroom after the fight has been initiated), the money will be deducted. ...\nTogether, these stakes will add to the prize money, which will either go to the single winner of a last man standing fight or to the winning team in a team deathmatch. ...\nIf the match cannot be finished within the time limit, this money will be lost!"
+                },
+                {
+                    "words": [
+                        "split"
+                    ],
+                    "text": "In a last man standing fight, the prize money which consists of all stakes of each player together, will go to the last player standing. ...\nIn a team deathmatch this money is split evenly among each player of the winning team (please note that the final share will be rounded down in case of uneven splits). ...\nIf a winning team consists of 5 players and only 2 members are still standing at the end of a fight, the money will still be split among all 5 members of the team."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Got to keep the blood in the arena flowing and the hearts of the spectators pumping!"
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Roughington, greetings."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "Well, I don't have much of it and that's a fact. So hurry up and setup a fight!"
+                }
+            ],
+            "voices": [
+                "Play it rough in the arena!",
+                "Taste blood in the one and only sewer arena!",
+                "Oi!"
+            ]
+        }
+    ]
+}
