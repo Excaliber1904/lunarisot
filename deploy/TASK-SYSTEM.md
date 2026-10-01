@@ -1,7 +1,7 @@
 # Moon Hunts: LunarisOT's own task system (Phase 3 #5)
 
-**Status: proposal, waiting for the owner's approval (decision D27).** Nothing below is built yet. Numbers marked
-"estimate" are starting values, tuned in the beta.
+**Status: approved by the owner on 2026-09-30 as written (decision D27): the design, earned-only cosmetics, and prey
+wildcards with the weekly cap.** Numbers marked "estimate" are starting values, tuned in the beta.
 
 ## In one paragraph
 
@@ -221,8 +221,10 @@ Name Of does), the NPC file, `!hunt`, website pages in plugin `lunaris-rankings`
 20-hour rest, rewards and stage maths, every shop offer delivered once, the window flow with a bot talking to Orion,
 and the start-up check that every listed creature exists.
 
-## Open points for the owner
+## Owner decisions (2026-09-30)
 
-1. Approve the shape, the names (Orion, Moon Hunts, Moon Marks, the ranks) and the shop.
-2. The other real Tibia store cosmetics our store also lacks (Blade Dancer, Beekeeper and Martial Artist outfits;
-   Gorgon Hydra and Bumblebee mounts): add them to the coin store at real Tibia prices, or keep them for later.
+1. The shape, the names (Orion, Moon Hunts, Moon Marks, the ranks) and the shop: approved as written.
+2. The shop's outfits and mounts are earned only (never sold for coins).
+3. Prey wildcards stay in the shop with the weekly cap.
+4. The other real Tibia store cosmetics our store also lacked (Blade Dancer, Beekeeper and Martial Artist outfits;
+   Gorgon Hydra and Bumblebee mounts) go into the coin store at real Tibia prices (D28).
