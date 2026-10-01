@@ -38,6 +38,12 @@ function addSkill.onSay(player, words, param)
 
 	local skillParam = split[2]:trim()
 	local skillIncreaseAmount = tonumber(split[3]) or 1
+	-- TibiaOT (A5): a negative level amount became a huge experience gain (the engine's experience is unsigned) and
+	-- fractions or 0 did odd things; only whole numbers from 1 are taken
+	if skillIncreaseAmount < 1 or skillIncreaseAmount ~= math.floor(skillIncreaseAmount) or skillIncreaseAmount > 10000 then
+		player:sendCancelMessage("The amount must be a whole number from 1 to 10000. Nothing was added.")
+		return true
+	end
 	local skillPrefix = skillParam:sub(1, 1)
 
 	if skillPrefix == "l" then

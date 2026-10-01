@@ -72,6 +72,24 @@ local function getFlagNameByType(flagType)
 	return nil
 end
 
+-- TibiaOT (A5): Canary keeps flags on the group, not the character: /setflag and /removeflag change the flag for every
+-- character in the target's group until the next restart (a flag set on a player reached every player). They now
+-- say so and only act with ", group" at the end.
+local function confirmGroup(self, split, targetPlayer, flagValue, usage)
+	local group = targetPlayer:getGroup()
+	if (split[3] or ""):trimSpace():lower() == "group" then
+		return true
+	end
+	local online = 0
+	for _, p in ipairs(Game.getPlayers()) do
+		if p:getGroup():getId() == group:getId() then
+			online = online + 1
+		end
+	end
+	self:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Nothing done: flag %s belongs to the group \"%s\", so it changes for every character in it (%d online now) until the next restart. To do it anyway: %s", getFlagNameByType(flagValue), group:getName(), online, usage))
+	return false
+end
+
 function Player.talkactionHasFlag(self, param, flagType)
 	if not HasValidTalkActionParams(self, param, "Usage: /hasflag <playerName>, <flagnumber or name>") then
 		return true
@@ -102,7 +120,7 @@ function Player.talkactionHasFlag(self, param, flagType)
 end
 
 function Player.talkactionSetFlag(self, param, flagType)
-	if not HasValidTalkActionParams(self, param, "Usage: /setflag <playerName>, <flagnumber or name>") then
+	if not HasValidTalkActionParams(self, param, "Usage: /setflag <playerName>, <flagnumber or name>, group") then
 		return true
 	end
 
@@ -125,6 +143,9 @@ function Player.talkactionSetFlag(self, param, flagType)
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Player " .. playerName .. " already has flag " .. getFlagNameByType(flagValue) .. ".")
 		return true
 	end
+	if not confirmGroup(self, split, targetPlayer, flagValue, "/setflag " .. playerName .. ", " .. getFlagNameByType(flagValue) .. ", group") then
+		return true
+	end
 
 	targetPlayer:setGroupFlag(flagValue)
 	self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Flag " .. getFlagNameByType(flagValue) .. " set for player " .. playerName .. ".")
@@ -133,7 +154,7 @@ function Player.talkactionSetFlag(self, param, flagType)
 end
 
 function Player.talkactionRemoveFlag(self, param, flagType)
-	if not HasValidTalkActionParams(self, param, "Usage: /removeflag <playerName>, <flagnumber or name>") then
+	if not HasValidTalkActionParams(self, param, "Usage: /removeflag <playerName>, <flagnumber or name>, group") then
 		return true
 	end
 
@@ -154,6 +175,9 @@ function Player.talkactionRemoveFlag(self, param, flagType)
 
 	if not targetPlayer:hasFlag(flagValue) then
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Player " .. playerName .. " not have flag " .. getFlagNameByType(flagValue) .. ".")
+		return true
+	end
+	if not confirmGroup(self, split, targetPlayer, flagValue, "/removeflag " .. playerName .. ", " .. getFlagNameByType(flagValue) .. ", group") then
 		return true
 	end
 

@@ -43,9 +43,9 @@ end
 
 local globalServerSave = GlobalEvent("GlobalServerSave")
 
--- Function that is called by the global events when it reaches the time configured
--- Interval is the time between the event start and the effective save, it will send a notify message every minute
-function globalServerSave.onTime(interval)
+-- Starts the server save: a warning now and every minute, then the save (clean map, close, shut down as configured).
+-- Returns the minutes until the save. TibiaOT (A5): also used by /closeserver save, which used to shut down at once.
+function GlobalServerSaveStart()
 	local remainingTime = configManager.getNumber(configKeys.GLOBAL_SERVER_SAVE_NOTIFY_DURATION) * 60000
 	if configManager.getBoolean(configKeys.GLOBAL_SERVER_SAVE_NOTIFY_MESSAGE) then
 		local message = "Server is saving the game in " .. (remainingTime / 60000) .. " minute(s). Please logout."
@@ -55,6 +55,13 @@ function globalServerSave.onTime(interval)
 
 	-- Schedule the next warning event in 1 minute (60000 milliseconds)
 	addEvent(ServerSaveWarning, 60000, remainingTime)
+	return remainingTime / 60000
+end
+
+-- Function that is called by the global events when it reaches the time configured
+-- Interval is the time between the event start and the effective save, it will send a notify message every minute
+function globalServerSave.onTime(interval)
+	GlobalServerSaveStart()
 	return not configManager.getBoolean(configKeys.GLOBAL_SERVER_SAVE_SHUTDOWN)
 end
 

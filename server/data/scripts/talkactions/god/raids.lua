@@ -43,6 +43,12 @@ function simulator.onSay(player, words, param)
 	local initialChance = tonumber(params[1])
 	local targetChancePerDay = tonumber(params[2])
 	local maxChancePerCheck = tonumber(params[3])
+	-- TibiaOT (A5): missing values raised a Lua error and chances of 0 never trigger, so the loop below never ended
+	-- and froze the whole server; now three numbers are needed and the simulation stops after 10 years of checks
+	if not initialChance or not targetChancePerDay or not maxChancePerCheck or initialChance < 0 or targetChancePerDay <= 0 or maxChancePerCheck <= 0 then
+		player:sendCancelMessage("Usage: /simraid <initial chance>, <target chance per day>, <max chance per check> (the last two above 0).")
+		return true
+	end
 	local raid = Raid("simraid", {
 		zone = zone,
 		allowedDays = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" },
@@ -61,8 +67,11 @@ function simulator.onSay(player, words, param)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Simulating raid with initialChance=" .. initialChance .. ", targetChancePerDay=" .. targetChancePerDay .. ", maxChancePerCheck=" .. maxChancePerCheck .. "...")
 
+	-- the whole server waits while this runs: at most 10 years of checks and 2 seconds of work
 	local checksPerDay = ParseDuration("23h") / ParseDuration(Raid.checkInterval)
-	while triggerCount < 10 do
+	local maxRolls = math.ceil(checksPerDay * 3650)
+	local started = os.clock()
+	while triggerCount < 10 and rolls < maxRolls and os.clock() - started < 2 do
 		rolls = rolls + 1
 		if raid:tryStart() then
 			triggerCount = triggerCount + 1
@@ -70,6 +79,10 @@ function simulator.onSay(player, words, param)
 		end
 	end
 
+	if triggerCount == 0 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The raid never triggered in %d rolls (%.0f days of checks).", rolls, rolls / checksPerDay))
+		return true
+	end
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Raid triggered " .. triggerCount .. " times in " .. rolls .. " rolls (" .. rolls / checksPerDay .. " days or once every " .. (rolls / checksPerDay) / triggerCount .. " days)")
 	return true
 end
