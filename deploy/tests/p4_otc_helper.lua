@@ -73,19 +73,31 @@ return function(t)
 			end
 			p:teleportTo(pos)
 		end)
+		-- Bot Tester 1 is moved first and never onto the character's square: on our Optional PvP world a player who is not
+		-- the first creature on its square can cast no spell at all (engine rule, deploy/tests/a1_spell_stack.lua); in 2
+		-- of 4 runs the character's heals and haste were refused from here on
+		local here = Position(32312, 32122, 7)
+		local function firstOnSquare(p)
+			local tile = Tile(p:getPosition())
+			local bottom = tile and tile:getBottomCreature()
+			return bottom ~= nil and bottom:getId() == p:getId(), bottom and bottom:getName() or "nobody"
+		end
 		at(184, "outside the temple with Bot Tester 1 and a rat", function(p)
-			local here = Position(32312, 32122, 7)
-			p:teleportTo(here)
 			local friend = Player("Bot Tester 1")
-			local spot = freeNextTo(here)
+			local spot = freeNextTo(Position(here.x + 2, here.y, here.z))
 			if friend and spot then
 				friend:teleportTo(spot)
 			end
-			local ratSpot = freeNextTo(here)
+			p:teleportTo(here)
+			local first, bottom = firstOnSquare(p)
+			t.check(first, "T+184 the character is the first creature on its square (" .. bottom .. ")")
+			local ratSpot = freeNextTo(Position(here.x - 1, here.y, here.z))
 			t.check(not Tile(here):hasFlag(TILESTATE_PROTECTIONZONE), "T+184 the spot is outside a protection zone (the helpers' haste needs that)")
 			return ratSpot ~= nil and Game.createMonster("Rat", ratSpot, false, true) ~= nil
 		end)
 		at(191, "took half the health (for the helpers' heal)", function(p)
+			local first, bottom = firstOnSquare(p)
+			t.check(first, "T+191 the character is still the first creature on its square (" .. bottom .. ")")
 			p:addHealth(-math.floor(p:getHealth() / 2))
 		end)
 		-- each helper case is set up a few seconds before the client turns that helper on (heal 194, haste 200, mana 206,
