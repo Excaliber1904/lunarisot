@@ -80,7 +80,7 @@ try {
 } catch (PDOException) {
 	$catalog = $offers = $ranks = [];
 }
-if (!check(count($catalog) === 64 && count($offers) === 14 && count($ranks) === 6, sprintf("the game's tables: %d hunts, %d offers, %d ranks", count($catalog), count($offers), count($ranks)))) {
+if (!check(count($catalog) === 62 && count($offers) === 14 && count($ranks) === 6, sprintf("the game's tables: %d hunts, %d offers, %d ranks", count($catalog), count($offers), count($ranks)))) {
 	exit(1);
 }
 check($b3 > 0 && $b4 > $b3 && $b5 > $b4 && !(int)$pdo->query("SELECT COUNT(*) FROM `players_online` WHERE `player_id` IN ($ids)")->fetchColumn(), 'Bot Tester 3, 4, 5 exist (created in that order) and are offline');
@@ -106,22 +106,25 @@ try {
 	$page = $web->get(SITE . '/moonhunts');
 	$body = $page['body'];
 	check($page['status'] === 200 && !preg_match('/(Fatal error|Warning:|Notice:|Deprecated:)/', $body), 'GET /moonhunts: ' . $page['status'] . ', no PHP messages');
-	foreach (['Moon Hunts', 'Hunter Ranks', 'Orion&#039;s Shop', 'Top Hunters', 'List 1', 'List 6'] as $box) {
-		check(str_contains($body, '<b>' . $box . '</b>') || str_contains($body, '>' . $box . '<'), 'box: ' . html_entity_decode($box, ENT_QUOTES));
+	foreach (['Moon Hunts', 'How It Works', 'Hunter Ranks', 'Orion&#039;s Shop', 'The Hunts', 'Top Hunters'] as $box) {
+		check(str_contains($body, '>' . $box . '<'), 'box: ' . html_entity_decode($box, ENT_QUOTES));
 	}
+	// the top: four facts with sprites, the jump bar on this page's own path (MyAAC's <base href> would send "#x" home)
+	check(substr_count($body, 'class="mh-card"') === 4 && str_contains($body, '<b>62 hunts</b>') && str_contains($body, '6 lists, level 8-500+') && str_contains($body, '<b>3 at once</b>') && str_contains($body, '<b>20 h rest</b>'), 'the top: 4 fact cards (62 hunts, 6 lists from level 8-500+, 3 at once, 20 h rest)');
+	check(preg_match_all('/href="\/moonhunts#(how|ranks|shop|hunts|top)"/', $body) === 5 && !preg_match('/<a href="#/', $body), 'the jump bar links this page (no bare "#" anchors)');
+	check(substr_count($body, 'class="mh-step"') === 4 && substr_count($body, '<li>') >= 6, 'how it works: 4 steps and the good-to-know list');
 	$missing = array_filter($catalog, static fn($h) => !str_contains($body, '<b>' . htmlspecialchars($h['name'], ENT_QUOTES) . '</b>'));
-	check(!$missing, 'all 64 hunts are listed' . ($missing ? ' (missing: ' . implode(', ', array_column($missing, 'name')) . ')' : ''));
-	$creatures = 0;
-	foreach ($catalog as $h) {
-		$creatures += count(explode('|', $h['creatures']));
-	}
-	check(substr_count($body, 'class="creature"') === $creatures && substr_count($body, 'src="images/monsters/') >= $creatures - 5, sprintf('every creature of every hunt (%d), with our pictures', $creatures));
-	$missing = array_filter($offers, static fn($o) => !str_contains($body, '<b>' . htmlspecialchars($o['name'], ENT_QUOTES) . '</b>'));
-	check(!$missing, 'all 14 offers are in the shop');
+	check(!$missing, 'all 62 open hunts are listed' . ($missing ? ' (missing: ' . implode(', ', array_column($missing, 'name')) . ')' : ''));
+	check(!str_contains($body, 'Cobra Bastion') && !str_contains($body, 'Nimmersatt'), 'the two closed hunts are not offered');
+	$who = array_filter($catalog, static fn($h) => !str_contains($body, '<div class="who">' . htmlspecialchars(str_replace('|', ', ', $h['creatures']), ENT_QUOTES) . '</div>'));
+	check(!$who && substr_count($body, 'class="mh-hunt"') === 62 && substr_count($body, '<div class="pic"><img src="images/monsters/') >= 60, 'every hunt names all its creatures, with a creature picture');
+	check(substr_count($body, 'class="mh-list"') === 6 && substr_count($body, 'data-list="') === 6 && str_contains($body, 'Level 500+ &middot; 6 hunts') && str_contains($body, 'mh-badge first" title="The first time you finish it">12 first time'), 'six list buttons; list 6 pays 6, 12 the first time');
+	$offerNames = array_filter($offers, static fn($o) => $o['kind'] !== 'addon');
+	$missing = array_filter($offerNames, static fn($o) => !str_contains($body, '<b>' . htmlspecialchars($o['name'], ENT_QUOTES) . '</b>'));
+	check(!$missing && substr_count($body, 'class="mh-offer"') + substr_count($body, 'class="mh-offer wide"') === 10 && substr_count($body, '<span>Addon ') === 4, 'the shop: 6 mounts, 2 outfits with their 4 addons, 2 extras');
 	$total = array_sum(array_map(static fn($o) => $o['kind'] === 'wildcards' ? 0 : (int)$o['price'], $offers));
-	check($total === 5550 && str_contains($body, 'together cost 5,550 Moon Marks') && str_contains($body, 'at most 10 a week'), 'the shop: everything together 5,550 Moon Marks; wildcards at most 10 a week');
-	check(preg_match('/<b>Tracker<\/b><\/td><td valign="top">50<\/td><td valign="top">Moon Backpack, Boisterous Bull<\/td>/', $body) === 1, 'ranks: Tracker at 50 opens the Moon Backpack and the Boisterous Bull');
-	check(str_contains($body, 'from level 8, 50, 100, 200, 300 and 500') && str_contains($body, 'Each hunt pays <b>6 Moon Marks</b>, 12 Moon Marks the first time'), 'the lists: from level 8 ... 500; list 6 pays 6, 12 the first time');
+	check($total === 5550 && preg_match('/Everything together: <img[^>]+>5,550 Moon Marks/', $body) === 1 && str_contains($body, 'At most 10 a week'), 'the shop: everything together 5,550 Moon Marks; wildcards at most 10 a week');
+	check(preg_match('/<b>Tracker<\/b><div class="need"><img[^>]+>50<\/div><div class="opens"><img[^>]+title="Moon Backpack"\/><img[^>]+title="Boisterous Bull"\/><\/div>/', $body) === 1, 'ranks: Tracker at 50 opens the Moon Backpack and the Boisterous Bull');
 
 	// top hunters: 2,500 first; 600 and 600: the older character first
 	$p3 = strpos($body, '>Bot Tester 3</a>');
@@ -131,13 +134,19 @@ try {
 	check(preg_match('/>Bot Tester 3<\/a>.*?Lunar Legend.*?2,500.*?400/s', $body) === 1 && preg_match('/>Bot Tester 4<\/a>.*?Moonhunter.*?600/s', $body) === 1, 'their ranks: Lunar Legend at 2,500, Moonhunter at 600');
 	check(!str_contains($body, 'Your Characters'), 'a guest sees no "Your Characters"');
 
-	// a logged-in player: their characters, running hunts, Marks that add up
+	// a logged-in player: their characters right after the top, running hunts, Marks that add up
 	preg_match('/password: (\S+)/', (string)@file_get_contents(dirname(__DIR__, 2) . '/setup/bot-accounts.local.sql'), $m);
 	$player = new Browser('bot3');
 	if (check($player->login('@bot3', $m[1] ?? ''), 'the account of Bot Tester 3 logs in')) {
 		$mine = $player->get(SITE . '/moonhunts')['body'];
-		check(str_contains($mine, 'Your Characters') && str_contains($mine, 'Dragons: 123 of 400') && preg_match('/Hydras: 400 of 400 <span class="bar"><span style="width: 100%"><\/span><\/span> <b>done<\/b>/', $mine) === 1, 'Your Characters: Dragons 123 of 400, Hydras done');
-		check(str_contains($mine, '(2,500 earned = 300 + 2,200 spent)') && !str_contains($mine, 'Trolls: 50'), 'the Marks add up (2,500 = 300 + 2,200); a dropped hunt is not running');
+		$yours = strpos($mine, '>Your Characters<');
+		check($yours !== false && $yours < strpos($mine, '>How It Works<') && str_contains($mine, 'href="/moonhunts#yours"'), 'Your Characters comes right after the top, with its own jump link');
+		check(preg_match('/Dragons <span class="bar"><span style="width: 30%"><\/span><\/span> 123 of 400/', $mine) === 1 && preg_match('/Hydras <span class="bar done"><span style="width: 100%"><\/span><\/span> 400 of 400 <span class="mh-badge first">claim<\/span>/', $mine) === 1, 'Your Characters: Dragons 123 of 400 (30%), Hydras done (claim)');
+		check(str_contains($mine, '2,500 earned = 300 + 2,200 spent') && !str_contains($mine, 'Trolls <span'), 'the Marks add up (2,500 = 300 + 2,200); a dropped hunt is not running');
+		check(preg_match('/<div class="mh-rank top you"><span class="mh-badge first">You<\/span><b>Lunar Legend<\/b>/', $mine) === 1 && substr_count($mine, 'mh-rank top you') === 1, 'the ladder marks the rank of the best character (Lunar Legend): "You"');
+		$level = (int)$pdo->query('SELECT MAX(`level`) FROM `players` WHERE `account_id` = (SELECT `account_id` FROM `players` WHERE `id` = ' . $b3 . ')')->fetchColumn();
+		$own = $level >= 500 ? 6 : ($level >= 300 ? 5 : ($level >= 200 ? 4 : ($level >= 100 ? 3 : ($level >= 50 ? 2 : 1))));
+		check(substr_count($mine, 'data-mine="1"') === 1 && preg_match('/data-list="' . $own . '" data-mine="1"><b>List ' . $own . '<\/b>.*?your level<\/span>/', $mine) === 1, "the list of the account's highest level ($level: list $own) is marked 'your level' and opens first");
 	}
 
 	// the character page

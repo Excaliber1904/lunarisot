@@ -1,8 +1,12 @@
 <?php
 /**
- * /moonhunts: LunarisOT's own task system (Phase 3 #5, D27). How it works, the hunter ranks, Orion's shop, the six
- * lists with every hunt and its creatures, the top hunters and, for a logged-in visitor, their characters' Marks and
- * running hunts. Everything comes from what the game wrote at its last start (lunaris-rankings/lib/MoonHunts.php).
+ * /moonhunts: LunarisOT's own task system (Phase 3 #5, D27). Built to be read in seconds (owner, 2026-10-01: pictures,
+ * short steps, no walls of text; RubinOT's wiki and guide as the model): Orion and four facts with Tibia sprites, a
+ * jump bar, the four steps, a short "good to know" list, the rank ladder, the shop as picture cards, the six lists
+ * behind buttons (one list shown at a time; without JavaScript all of them), the top hunters, and for a logged-in
+ * visitor their characters right after the top. Everything comes from what the game wrote at its last start
+ * (lunaris-rankings/lib/MoonHunts.php). The icons are item sprites we host (images/items, images/monsters) and the
+ * outfit service the site already uses.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
@@ -30,133 +34,294 @@ echo (static function (): string {
 	$share = (float)($meta['exp_share'] ?? 0.25);
 	$wildcards = (int)($meta['wildcards_per_week'] ?? 10);
 	$shareText = abs($share - 0.25) < 0.001 ? 'a quarter' : ((int)round($share * 100)) . '%';
-	$marks = static fn(int $n): string => number_format($n) . ' Moon Mark' . ($n === 1 ? '' : 's');
-	$hunts = 0;
-	foreach ($lists as $list) {
-		$hunts += count($list);
-	}
-
-	$html = '<style>
-.lunaris-mh p { margin: 4px 0 8px; }
-.lunaris-mh ul { margin: 4px 0 8px 18px; padding: 0; }
-.lunaris-mh li { margin: 2px 0; }
-.lunaris-mh .wrap { overflow-x: auto; }
-.lunaris-mh .lunaris-muted { color: #6b5a3e; font-size: 10px; }
-.lunaris-mh .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.lunaris-mh .tabs a { padding: 3px 8px; background: #E2D2B4; border-radius: 3px; }
-.lunaris-mh .creatures { display: flex; flex-wrap: wrap; gap: 2px 8px; }
-.lunaris-mh .creature { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-.lunaris-mh .creature img { width: 32px; height: 32px; object-fit: scale-down; image-rendering: pixelated; }
-.lunaris-mh .offer { display: flex; align-items: center; gap: 6px; }
-.lunaris-mh .offer img { width: 64px; height: 64px; object-fit: scale-down; image-rendering: pixelated; flex: none; }
-.lunaris-mh .offer img.small { width: 32px; height: 32px; }
-.lunaris-mh .bar { display: inline-block; width: 120px; height: 8px; background: #E2D2B4; border-radius: 4px; vertical-align: middle; overflow: hidden; }
-.lunaris-mh .bar span { display: block; height: 100%; background: #3f6b8f; }
-</style><div class="lunaris-mh">';
-
-	// ---------------------------------------------------------------------------------------- how it works
-	$levels = [];
-	foreach ($lists as $list) {
-		$levels[] = number_format($list[0]['level']);
-	}
-	$last = array_pop($levels);
-	$levelText = $levels ? implode(', ', $levels) . ' and ' . $last : (string)$last;
-	$how = '<p>Orion the Moonhunter gives hunts: kill a number of creatures on one hunting ground, then come back to him for experience and Moon Marks. Moon Marks raise your hunter rank for life and buy outfits and mounts you can only earn here.</p>'
-		. '<ul>'
-		. '<li><b>Where:</b> Orion stands in the hall of the Adventurers\' Guild. Use the Adventurer\'s Stone in the temple of any big city to get there (every temple NPC gives you one for free); the guild\'s teleport takes you back to that temple.</li>'
-		. '<li><b>Which hunts:</b> ' . $hunts . ' hunts in ' . count($lists) . ' lists, from level ' . $levelText . ' (below). You can take the hunts of your level\'s list and of every list below it, up to ' . $slots . ' at once.</li>'
-		. '<li><b>What counts:</b> every creature of the hunt that you hit before it dies, also the ones your summons kill. When your party shares experience, a kill counts for the whole party. The same kill also counts for Grizzly Adams\' tasks, prey and the bestiary.</li>'
-		. '<li><b>Your reward:</b> ' . $shareText . ' of the hunt\'s experience (the creatures\' base experience) times your experience stage, and Moon Marks. The first time you finish a hunt it pays double Moon Marks. No gold: the loot from the kills is the gold.</li>'
-		. '<li><b>Then:</b> a hunt you finished rests for ' . $rest . ' hours before you can take it again. You can drop a hunt at any time; its kills are kept for when you take it again.</li>'
-		. '<li><b>Your progress:</b> in the game\'s Quest Log ("Moon Hunts", also in the quest tracker), with <b>!hunt</b>, and below for your own characters.</li>'
-		. '</ul>';
-	$html .= Ui::box('Moon Hunts', $how, 'how');
-
-	// ---------------------------------------------------------------------------------------- ranks
-	$byRank = [];
-	foreach ($offers as $offer) {
-		$byRank[(int)$offer['rank']][] = (string)$offer['name'];
-	}
-	$rows = [];
-	foreach ($ranks as $rank) {
-		$opens = $byRank[$rank['position']] ?? [];
-		$rows[] = ['<b>' . Ui::e($rank['name']) . '</b>', $rank['earned'] === 0 ? 'Start' : number_format($rank['earned']), $opens ? Ui::e(implode(', ', $opens)) : '<span class="lunaris-muted">-</span>'];
-	}
-	$html .= Ui::box('Hunter Ranks', Ui::table($rows, ['Rank', 'Moon Marks earned', 'Opens in the shop'], ['22%', '22%'])
-		. '<p class="lunaris-muted">The rank counts every Moon Mark you have earned, also the ones you spent: buying never lowers it. From Tracker up it shows when someone looks at you, and the first player to become a Moonhunter, Night Warden and Lunar Legend goes into the <a href="' . getLink('halloffame') . '#hunting">Hall of Fame</a>.</p>', 'ranks');
-
-	// ---------------------------------------------------------------------------------------- shop
+	$hunts = array_sum(array_map('count', $lists));
+	$firstLevel = $lists ? reset($lists)[0]['level'] : 8;
+	$lastLevel = $lists ? end($lists)[0]['level'] : 500;
+	$e = static fn($text): string => Ui::e($text);
+	// MyAAC sets <base href> to the site root, so a bare "#how" would open the home page: anchors carry this page's path
+	$here = strtok((string)($_SERVER['REQUEST_URI'] ?? '/moonhunts'), '?#') ?: '/moonhunts';
+	$item = static fn(int $id, string $class = ''): string => '<img class="mh-sprite' . ($class !== '' ? ' ' . $class : '') . '" src="' . Ui::e(setting('core.item_images_url') . $id . setting('core.item_images_extension')) . '" alt=""/>';
+	$mark = $item(25975, 'mh-mark'); // the moon mirror: the Moon Mark symbol everywhere on the page
 	$rankName = [];
 	foreach ($ranks as $rank) {
 		$rankName[$rank['position']] = $rank['name'];
 	}
-	$rows = [];
-	$total = 0;
-	foreach ($offers as $offer) {
-		$picture = MoonHunts::offerPicture($offer);
-		$small = (string)$offer['kind'] === 'item';
-		$name = '<div class="offer">' . ($picture ? '<img' . ($small ? ' class="small"' : '') . ' src="' . Ui::e($picture) . '" alt="" loading="lazy"/>' : '') . '<b>' . Ui::e($offer['name']) . '</b></div>';
-		$kind = ['outfit' => 'Outfit', 'addon' => 'Addon', 'mount' => 'Mount', 'item' => 'Backpack', 'wildcards' => 'Prey wildcards'][(string)$offer['kind']] ?? '';
-		$rows[] = [$name, Ui::e($kind), number_format((int)$offer['price']), Ui::e($rankName[(int)$offer['rank']] ?? '')];
-		if ((string)$offer['kind'] !== 'wildcards') {
-			$total += (int)$offer['price'];
+	// the page's picture: a werewolf (moon and hunt in one; our hosted creature pictures are drawn whole, the outfit
+	// service cuts Orion's hunter outfit at the edges)
+	$orion = HallOfFame::picture('werewolf') ?? '';
+
+	$html = '<style>
+.mh { color: #5A2800; }
+.mh .InnerTableContainer { padding: 8px 10px; box-sizing: border-box; }
+.mh p { margin: 4px 0 8px; line-height: 1.45; }
+.mh .wrap { overflow-x: auto; }
+.mh .muted { color: #6b5a3e; font-size: 11px; }
+.mh .mh-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
+.mh .mh-mark { width: 18px; height: 18px; margin: -3px 1px 0 0; }
+.mh-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.mh-hero .orion { width: 96px; height: 96px; flex: none; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 6px; overflow: hidden; }
+.mh-hero .orion img { display: block; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.mh-hero .pitch { font-size: 14px; line-height: 1.5; }
+.mh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.mh-card > div { min-width: 0; }
+.mh-card { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 8px; box-shadow: 0 1px 0 rgba(90, 40, 0, .12); }
+.mh-card b { display: block; font-size: 13px; }
+.mh-card span { display: block; font-size: 11px; color: #6b5a3e; line-height: 1.35; }
+.mh-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.mh-jump a { padding: 3px 10px; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 12px; font-size: 12px; text-decoration: none; }
+.mh-jump a:hover { background: #505050; color: #fff; }
+.mh-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.mh-step { position: relative; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
+.mh-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #505050; color: #fff; font-size: 11px; font-weight: bold; }
+.mh-step .mh-sprite { width: 48px; height: 48px; }
+.mh-step b { display: block; margin: 4px 0 2px; font-size: 13px; }
+.mh-step span { display: block; font-size: 11px; line-height: 1.4; }
+.mh-good { margin: 0; padding: 0; list-style: none; columns: 2 300px; column-gap: 18px; }
+.mh-good li { padding: 2px 0 2px 20px; position: relative; break-inside: avoid; font-size: 12px; }
+.mh-good li::before { content: "\2713"; position: absolute; left: 2px; color: #2e7d32; font-weight: bold; }
+.mh-ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.mh-rank { background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px; text-align: center; }
+.mh-rank b { display: block; font-size: 12px; }
+.mh-rank .need { font-size: 11px; margin: 2px 0 4px; white-space: nowrap; }
+.mh-rank .opens { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 32px; }
+.mh-rank .opens img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: scale-down; }
+.mh-rank.top { background: #505050; color: #fff; border-color: #333; }
+.mh-rank.top .need { color: #ddd; }
+.mh-rank { position: relative; }
+.mh-rank.you { outline: 2px solid #2e7d32; outline-offset: -1px; }
+.mh-rank .mh-badge.first { position: absolute; top: -7px; right: 4px; }
+.mh-shop h3 { margin: 10px 0 6px; font-size: 13px; border-bottom: 1px solid #C9AE82; padding-bottom: 2px; }
+.mh-shop h3:first-child { margin-top: 2px; }
+.mh-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.mh-offer { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px; }
+.mh-offer .pic { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; background: #E2D2B4; border-radius: 4px; }
+.mh-offer .pic img { max-width: 64px; max-height: 64px; image-rendering: pixelated; }
+.mh-offer b { display: block; font-size: 12px; line-height: 1.3; }
+.mh-offer > div:last-child { min-width: 0; }
+.mh-offer .price { font-size: 12px; line-height: 1.6; }
+.mh-offer.wide { grid-column: span 2; }
+.mh-offer .lines { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 8px; align-items: center; font-size: 11px; margin-top: 2px; }
+.mh-offer .lines .p { white-space: nowrap; }
+.mh-badge { display: inline-block; padding: 0 5px; border-radius: 3px; background: #505050; color: #fff; font-size: 10px; white-space: nowrap; }
+.mh .mh-badge.first { background: #2e7d32; color: #fff; }
+.mh-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.mh-lists a { display: block; text-align: center; padding: 6px 4px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; text-decoration: none; line-height: 1.3; }
+.mh-lists a b { display: block; font-size: 13px; }
+.mh-lists a span { font-size: 11px; color: #6b5a3e; }
+.mh-lists a span.mine { display: block; margin-top: 2px; color: #2e7d32; font-weight: bold; }
+.mh-lists a.on span.mine { color: #9be29f; }
+.mh-lists a.on { background: #505050; border-color: #333; }
+.mh-lists a.on b, .mh-lists a.on span { color: #fff; }
+.mh-js .mh-list { display: none; }
+.mh-js .mh-list.on { display: block; }
+.mh-list h3 { margin: 4px 0; font-size: 13px; }
+.mh .mh-list td, .mh #yours td, .mh #top td { vertical-align: middle; }
+.mh-hunt { display: flex; align-items: center; gap: 8px; }
+.mh-hunt .pic { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; }
+.mh-hunt .pic img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
+.mh-hunt b { font-size: 13px; }
+.mh-hunt .who { font-size: 11px; color: #6b5a3e; line-height: 1.35; }
+.mh .num { text-align: right; white-space: nowrap; }
+.mh .bar { display: inline-block; width: 90px; height: 8px; background: #E2D2B4; border-radius: 4px; vertical-align: middle; overflow: hidden; }
+.mh .bar span { display: block; height: 100%; background: #3f6b8f; }
+.mh .bar.done span { background: #2e7d32; }
+</style><div class="mh" id="mh" data-url="' . $e($here) . '">';
+
+	// ---------------------------------------------------------------------------------------- the top
+	$facts = [
+		[16277, "Adventurers' Guild", 'Reach it from any temple'],
+		[2815, $hunts . ' hunts', count($lists) . ' lists, level ' . number_format($firstLevel) . '-' . number_format($lastLevel) . '+'],
+		[12260, $slots . ' at once', 'Your party\'s kills count too'],
+		[2906, $rest . ' h rest', 'after you claim a hunt'],
+	];
+	$cards = '';
+	foreach ($facts as [$icon, $title, $line]) {
+		$cards .= '<div class="mh-card">' . $item($icon) . '<div><b>' . $e($title) . '</b><span>' . $e($line) . '</span></div></div>';
+	}
+	$jump = ['how' => 'How it works', 'ranks' => 'Ranks', 'shop' => 'Shop', 'hunts' => 'The hunts', 'top' => 'Top hunters'];
+	$yours = [];
+	$bestEarned = -1; // the visitor's best character (logged in): its rank is marked on the ladder
+	$bestLevel = 0; // and the list its level reaches opens first
+	if ($logged && $account_logged) {
+		foreach (MoonHunts::accountCharacters((int)$account_logged->getId()) as $character) {
+			$yours[] = ['character' => $character, 'data' => MoonHunts::ofCharacter($character['id'])];
+		}
+		if ($yours) {
+			$jump = ['yours' => 'Your characters'] + $jump;
+		}
+		foreach ($yours as ['character' => $character, 'data' => $data]) {
+			$bestEarned = max($bestEarned, $data['earned'] ?? 0);
+			$bestLevel = max($bestLevel, $character['level']);
 		}
 	}
-	$html .= Ui::box("Orion's Shop", '<div class="wrap">' . Ui::table($rows, ['Offer', 'Kind', 'Moon Marks', 'Rank needed'], ['46%', '18%', '16%']) . '</div>'
-		. '<p class="lunaris-muted">Earned only: none of these is sold for Lunari. Outfits and mounts go to the character that buys them. The Moon Backpack arrives in the Store inbox and stays yours (it cannot be traded or sold). Prey wildcards: at most ' . $wildcards . ' a week, and never more than 50 held. Every outfit, addon, mount and the backpack together cost ' . number_format($total) . ' Moon Marks.</p>', 'shop');
-
-	// ---------------------------------------------------------------------------------------- the lists
-	$tabs = [];
-	foreach ($lists as $number => $list) {
-		$tabs[] = '<a href="#list' . $number . '">List ' . $number . ' (level ' . number_format($list[0]['level']) . '+)</a>';
-	}
-	$html .= '<div class="tabs">' . implode('', $tabs) . '</div>';
-	foreach ($lists as $number => $list) {
-		$rows = [];
-		foreach ($list as $hunt) {
-			$creatures = [];
-			foreach ($hunt['creatures'] as $creature) {
-				$picture = HallOfFame::picture($creature);
-				$creatures[] = '<span class="creature">' . ($picture ? '<img src="' . Ui::e($picture) . '" alt="" loading="lazy"/>' : '') . Ui::e($creature) . '</span>';
-			}
-			$rows[] = ['<b>' . Ui::e($hunt['name']) . '</b>', '<div class="creatures">' . implode('', $creatures) . '</div>', number_format($hunt['kills'])];
-		}
-		$first = $list[0];
-		$intro = '<p>From level ' . number_format($first['level']) . '. Each hunt pays <b>' . $marks($first['marks']) . '</b>, ' . $marks($first['marks'] * 2) . ' the first time.</p>';
-		$html .= Ui::box('List ' . $number, $intro . '<div class="wrap">' . Ui::table($rows, ['Hunt', 'Creatures (any of them counts)', 'Kills'], ['20%', '68%']) . '</div>', 'list' . $number);
-	}
-
-	// ---------------------------------------------------------------------------------------- top hunters
-	$rows = [];
-	foreach (MoonHunts::top(10) as $i => $r) {
-		$rank = MoonHunts::rankOf((int)$r['earned'], $ranks);
-		$rows[] = [(string)($i + 1), '<a href="' . Ui::e(getPlayerLink((string)$r['name'], false)) . '">' . Ui::e($r['name']) . '</a>', Ui::e($vocations[(int)$r['vocation']] ?? ''), number_format((int)$r['level']), Ui::e($rank['name']), number_format((int)$r['earned']), number_format((int)$r['finished'])];
-	}
-	$html .= Ui::box('Top Hunters', $rows
-		? '<div class="wrap">' . Ui::table($rows, ['#', 'Name', 'Vocation', 'Level', 'Rank', 'Moon Marks earned', 'Hunts finished']) . '</div><p class="lunaris-muted">The full list: <a href="' . getLink('highscores') . '/moonmarks">Highscores, Moon Marks</a>. The same Moon Marks: the character created first is higher.</p>'
-		: '<p><b>No hunter yet.</b> The first hunt finished opens the list.</p>', 'top');
+	$top = '<div class="mh-hero">' . ($orion !== '' ? '<div class="orion"><img src="' . $e($orion) . '" alt=""/></div>' : '')
+		. '<div class="pitch">Orion the Moonhunter sends you on hunts. Finish one for <b>experience</b> and <b>' . $mark . 'Moon Marks</b>. Marks raise your hunter rank and buy outfits and mounts that no coins can buy.</div></div>'
+		. '<div class="mh-cards">' . $cards . '</div>'
+		. '<div class="mh-jump">' . implode('', array_map(static fn($id, $label) => '<a href="' . Ui::e($here) . '#' . $id . '">' . Ui::e($label) . '</a>', array_keys($jump), $jump)) . '</div>';
+	$html .= Ui::box('Moon Hunts', $top, 'top-of-page');
 
 	// ---------------------------------------------------------------------------------------- your characters
-	if ($logged && $account_logged) {
+	if ($yours) {
 		$rows = [];
-		foreach (MoonHunts::accountCharacters((int)$account_logged->getId()) as $character) {
-			$data = MoonHunts::ofCharacter($character['id']);
+		foreach ($yours as ['character' => $character, 'data' => $data]) {
 			if ($data === null) {
-				$rows[] = [Ui::e($character['name']), '<span class="lunaris-muted">No hunt yet</span>', '', '', ''];
+				$rows[] = [$e($character['name']), '<span class="muted">No hunt yet</span>', '', ''];
 				continue;
 			}
 			$rank = MoonHunts::rankOf($data['earned'], $ranks);
 			$running = [];
 			foreach ($data['running'] as $hunt) {
+				$done = $hunt['kills'] >= $hunt['needed'];
 				$percent = $hunt['needed'] > 0 ? (int)floor($hunt['kills'] * 100 / $hunt['needed']) : 0;
-				$running[] = Ui::e($hunt['name']) . ': ' . number_format($hunt['kills']) . ' of ' . number_format($hunt['needed']) . ' <span class="bar"><span style="width: ' . $percent . '%"></span></span>' . ($hunt['kills'] >= $hunt['needed'] ? ' <b>done</b>' : '');
+				$running[] = $e($hunt['name']) . ' <span class="bar' . ($done ? ' done' : '') . '"><span style="width: ' . $percent . '%"></span></span> ' . number_format($hunt['kills']) . ' of ' . number_format($hunt['needed']) . ($done ? ' <span class="mh-badge first">claim</span>' : '');
 			}
-			$rows[] = [Ui::e($character['name']), '<b>' . Ui::e($rank['name']) . '</b>', number_format($data['marks']) . ' <span class="lunaris-muted">(' . number_format($data['earned']) . ' earned = ' . number_format($data['marks']) . ' + ' . number_format($data['spent']) . ' spent)</span>', number_format($data['finished']), $running ? implode('<br/>', $running) : '<span class="lunaris-muted">none</span>'];
+			$rows[] = ['<b>' . $e($character['name']) . '</b><br/><span class="mh-badge">' . $e($rank['name']) . '</span>', $running ? implode('<br/>', $running) : '<span class="muted">none running</span>',
+				'<span class="num">' . $mark . number_format($data['marks']) . '</span><br/><span class="muted">' . number_format($data['earned']) . ' earned = ' . number_format($data['marks']) . ' + ' . number_format($data['spent']) . ' spent</span>', number_format($data['finished'])];
 		}
-		if ($rows) {
-			$html .= Ui::box('Your Characters', '<div class="wrap">' . Ui::table($rows, ['Name', 'Rank', 'Moon Marks to spend', 'Hunts finished', 'Running hunts']) . '</div><p class="lunaris-muted">Moon Marks change the moment you claim or buy. Kills are saved at least every minute while you play, so a running hunt here can be up to a minute behind the game.</p>', 'yours');
+		$html .= Ui::box('Your Characters', '<div class="wrap">' . Ui::table($rows, ['Character', 'Running hunts', 'Moon Marks', 'Finished'], ['24%', '42%', '22%']) . '</div><p class="muted">Marks change the moment you claim or buy. Kills are saved at least every minute while you play.</p>', 'yours');
+	}
+
+	// ---------------------------------------------------------------------------------------- how it works
+	$steps = [
+		[16277, 'Go to Orion', 'Use the Adventurer\'s Stone in a temple. Orion is in the guild hall.'],
+		[2815, 'Pick a hunt', 'Say hi, then hunt. Any list up to your level.'],
+		[12260, 'Hunt', 'Kill the creatures shown. Your summons and a sharing party count too.'],
+		[22083, 'Claim', 'Back at Orion, say claim: experience and Moon Marks.'],
+	];
+	$stepHtml = '';
+	foreach ($steps as $i => [$icon, $title, $line]) {
+		$stepHtml .= '<div class="mh-step"><span class="n">' . ($i + 1) . '</span>' . $item($icon) . '<b>' . $e($title) . '</b><span>' . $e($line) . '</span></div>';
+	}
+	$good = [
+		'The first time you finish a hunt: <b>double</b> Moon Marks.',
+		'Experience: ' . $e($shareText) . ' of the hunt\'s base experience, times your stage.',
+		'No gold reward: the loot from the kills is your gold.',
+		'Drop a hunt any time: its kills are kept.',
+		'Track it in the Quest Log or with <b>!hunt</b>.',
+		'Kills also count for Grizzly Adams, prey and the bestiary.',
+	];
+	$html .= Ui::box('How It Works', '<div class="mh-steps">' . $stepHtml . '</div><ul class="mh-good"><li>' . implode('</li><li>', $good) . '</li></ul>', 'how');
+
+	// ---------------------------------------------------------------------------------------- ranks
+	$opens = [];
+	foreach ($offers as $offer) {
+		if ((string)$offer['kind'] === 'addon') {
+			continue; // the outfit's picture stands for its addons
+		}
+		$picture = MoonHunts::offerPicture($offer);
+		if ($picture !== null) {
+			$opens[(int)$offer['rank']][] = '<img src="' . $e($picture) . '" alt="" title="' . $e($offer['name']) . '"/>';
 		}
 	}
+	$ladder = '';
+	$youRank = $bestEarned >= 0 ? MoonHunts::rankOf($bestEarned, $ranks)['position'] : 0;
+	foreach ($ranks as $i => $rank) {
+		$isTop = $i === count($ranks) - 1;
+		$isYou = $rank['position'] === $youRank;
+		$ladder .= '<div class="mh-rank' . ($isTop ? ' top' : '') . ($isYou ? ' you' : '') . '">' . ($isYou ? '<span class="mh-badge first">You</span>' : '') . '<b>' . $e($rank['name']) . '</b><div class="need">' . ($rank['earned'] === 0 ? 'Start' : $mark . number_format($rank['earned'])) . '</div><div class="opens">' . implode('', $opens[$rank['position']] ?? []) . '</div></div>';
+	}
+	$html .= Ui::box('Hunter Ranks', '<div class="mh-ladder">' . $ladder . '</div><p class="muted">Your rank counts every Moon Mark you ever earned: spending never lowers it. The pictures show what each rank opens in the shop. The first to become a Moonhunter, Night Warden and Lunar Legend enter the <a href="' . getLink('halloffame') . '#hunting">Hall of Fame</a>.</p>', 'ranks');
+
+	// ---------------------------------------------------------------------------------------- shop
+	$groups = ['mount' => [], 'outfit' => [], 'extra' => []];
+	$total = 0;
+	$outfits = [];
+	foreach ($offers as $offer) {
+		$kind = (string)$offer['kind'];
+		if ($kind !== 'wildcards') {
+			$total += (int)$offer['price'];
+		}
+		if ($kind === 'outfit' || $kind === 'addon') {
+			$outfits[(int)$offer['look_male']][] = $offer;
+		} elseif ($kind === 'mount') {
+			$groups['mount'][] = $offer;
+		} else {
+			$groups['extra'][] = $offer;
+		}
+	}
+	$priceLine = static fn(array $offer): string => '<div class="price">' . $mark . number_format((int)$offer['price']) . ' <span class="mh-badge">' . Ui::e($rankName[(int)$offer['rank']] ?? '') . '</span></div>';
+	$card = static function (array $offer, string $body, ?int $addons = null, bool $wide = false) use ($e): string {
+		$picture = MoonHunts::offerPicture($offer, $addons);
+		return '<div class="mh-offer' . ($wide ? ' wide' : '') . '"><div class="pic">' . ($picture ? '<img src="' . $e($picture) . '" alt=""/>' : '<img src="' . $e(setting('core.item_images_url') . '25975' . setting('core.item_images_extension')) . '" alt=""/>') . '</div><div>' . $body . '</div></div>';
+	};
+	$shop = '<h3>Mounts</h3><div class="mh-offers">';
+	foreach ($groups['mount'] as $offer) {
+		$shop .= $card($offer, '<b>' . $e($offer['name']) . '</b>' . $priceLine($offer));
+	}
+	$shop .= '</div><h3>Outfits</h3><div class="mh-offers">';
+	foreach ($outfits as $set) {
+		$base = $set[0];
+		$lines = [];
+		foreach ($set as $offer) {
+			$label = (string)$offer['kind'] === 'addon' ? 'Addon ' . (int)$offer['addon'] : 'Outfit';
+			$lines[] = '<span>' . $e($label) . '</span><span class="p">' . $mark . number_format((int)$offer['price']) . '</span><span><span class="mh-badge">' . $e($rankName[(int)$offer['rank']] ?? '') . '</span></span>';
+		}
+		$shop .= $card($base, '<b>' . $e($base['name']) . '</b><div class="lines">' . implode('', $lines) . '</div>', 3, true); // pictured with both addons
+	}
+	$shop .= '</div><h3>Extras</h3><div class="mh-offers">';
+	foreach ($groups['extra'] as $offer) {
+		$note = (string)$offer['kind'] === 'wildcards' ? 'At most ' . $wildcards . ' a week' : 'Bound to you, in the Store inbox';
+		$shop .= $card($offer, '<b>' . $e($offer['name']) . '</b>' . $priceLine($offer) . '<span class="muted">' . $e($note) . '</span>');
+	}
+	$shop .= '</div><p class="muted">Earned only: none of this is sold for Lunari. Everything together: ' . $mark . number_format($total) . ' Moon Marks.</p>';
+	$html .= Ui::box("Orion's Shop", '<div class="mh-shop">' . $shop . '</div>', 'shop');
+
+	// ---------------------------------------------------------------------------------------- the hunts
+	$buttons = '';
+	$sections = '';
+	foreach ($lists as $number => $list) {
+		$first = $list[0];
+		$mine = $bestLevel >= $first['level'] && ($lists[$number + 1][0]['level'] ?? PHP_INT_MAX) > $bestLevel;
+		$buttons .= '<a href="' . $e($here) . '#list' . $number . '" data-list="' . $number . '"' . ($mine ? ' data-mine="1"' : '') . '><b>List ' . $number . '</b><span>Level ' . number_format($first['level']) . '+ &middot; ' . count($list) . ' hunts</span>' . ($mine ? '<span class="mine">your level</span>' : '') . '</a>';
+		$rows = [];
+		foreach ($list as $hunt) {
+			$pictures = array_values(array_filter(array_map([HallOfFame::class, 'picture'], $hunt['creatures'])));
+			$picture = $pictures ? '<img src="' . $e($pictures[0]) . '" alt=""/>' : '';
+			$rows[] = ['<div class="mh-hunt"><div class="pic">' . $picture . '</div><div><b>' . $e($hunt['name']) . '</b><div class="who">' . $e(implode(', ', $hunt['creatures'])) . '</div></div></div>',
+				'<span class="num">' . number_format($hunt['kills']) . '</span>',
+				'<span class="num">' . $mark . $hunt['marks'] . '</span> <span class="mh-badge first" title="The first time you finish it">' . ($hunt['marks'] * 2) . ' first time</span>'];
+		}
+		$sections .= '<div class="mh-list" id="list' . $number . '"><h3>List ' . $number . ': from level ' . number_format($first['level']) . '</h3><div class="wrap">' . Ui::table($rows, ['Hunt (any of these creatures counts)', 'Kills', 'Moon Marks'], ['62%', '10%']) . '</div></div>';
+	}
+	$html .= Ui::box('The Hunts', '<p class="muted">Pick a list. You can take the hunts of your level\'s list and of every list below it.</p><div class="mh-lists">' . $buttons . '</div>' . $sections, 'hunts');
+
+	// ---------------------------------------------------------------------------------------- top hunters
+	$rows = [];
+	foreach (MoonHunts::top(10) as $i => $r) {
+		$rank = MoonHunts::rankOf((int)$r['earned'], $ranks);
+		$rows[] = [(string)($i + 1), '<a href="' . $e(getPlayerLink((string)$r['name'], false)) . '">' . $e($r['name']) . '</a><br/><span class="muted">Level ' . number_format((int)$r['level']) . ' ' . $e($vocations[(int)$r['vocation']] ?? '') . '</span>', '<span class="mh-badge">' . $e($rank['name']) . '</span>', '<span class="num">' . $mark . number_format((int)$r['earned']) . '</span>', '<span class="num">' . number_format((int)$r['finished']) . '</span>'];
+	}
+	$html .= Ui::box('Top Hunters', $rows
+		? '<div class="wrap">' . Ui::table($rows, ['#', 'Name', 'Rank', 'Moon Marks earned', 'Hunts finished'], ['6%', '40%']) . '</div><p class="muted">All of them: <a href="' . getLink('highscores') . '/moonmarks">Highscores, Moon Marks</a>. The same Moon Marks: the character created first is higher.</p>'
+		: '<p><b>No hunter yet.</b> The first hunt finished opens the list.</p>', 'top');
+
+	// one list at a time (RubinOT's room buttons); without JavaScript every list stays open
+	$html .= '<script>
+(function () {
+	var root = document.getElementById("mh");
+	if (!root) { return; }
+	var buttons = root.querySelectorAll(".mh-lists a"), lists = root.querySelectorAll(".mh-list");
+	function show(n, scroll) {
+		var shown = false;
+		lists.forEach(function (l) { var on = l.id === "list" + n; l.classList.toggle("on", on); shown = shown || on; });
+		if (!shown) { return false; }
+		buttons.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-list") === String(n)); });
+		if (scroll) { document.getElementById("hunts").scrollIntoView({ behavior: "smooth" }); }
+		return true;
+	}
+	root.classList.add("mh-js");
+	buttons.forEach(function (b) {
+		b.addEventListener("click", function (ev) {
+			ev.preventDefault();
+			show(b.getAttribute("data-list"), false);
+			if (history.replaceState) { history.replaceState(null, "", root.getAttribute("data-url") + "#list" + b.getAttribute("data-list")); }
+		});
+	});
+	var m = /^#list(\d+)$/.exec(location.hash);
+	var mine = root.querySelector(".mh-lists a[data-mine]");
+	if (!(m && show(m[1], true))) { show(mine ? mine.getAttribute("data-list") : (buttons.length ? buttons[0].getAttribute("data-list") : 1), false); }
+})();
+</script>';
 
 	return $html . '</div>';
 })();

@@ -109,21 +109,27 @@ final class MoonHunts
 		return $row;
 	}
 
-	/** @return list<array{id: int, name: string}> an account's characters, oldest first */
+	/** @return list<array{id: int, name: string, level: int}> an account's characters, oldest first */
 	public static function accountCharacters(int $accountId): array
 	{
-		$stmt = self::db()->prepare('SELECT `id`, `name` FROM `players` WHERE `account_id` = ? AND `deletion` = 0 ORDER BY `id`');
+		$stmt = self::db()->prepare('SELECT `id`, `name`, `level` FROM `players` WHERE `account_id` = ? AND `deletion` = 0 ORDER BY `id`');
 		$stmt->execute([$accountId]);
-		return array_map(static fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name']], $stmt->fetchAll(\PDO::FETCH_ASSOC));
+		return array_map(static fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'level' => (int)$r['level']], $stmt->fetchAll(\PDO::FETCH_ASSOC));
 	}
 
-	/** The picture of an offer: an outfit (with its addons) or a mount from the outfit service, or the item. */
-	public static function offerPicture(array $offer): ?string
+	/**
+	 * The picture of an offer: an outfit (with its addon, or $addons) or a mount from the outfit service, the item, or
+	 * the store's own prey wildcard picture.
+	 */
+	public static function offerPicture(array $offer, ?int $addons = null): ?string
 	{
 		$service = (string)setting('core.outfit_images_url');
 		$kind = (string)$offer['kind'];
+		if ($kind === 'wildcards') {
+			return 'images/store/64/Prey_Bonus_Reroll.png';
+		}
 		if (($kind === 'outfit' || $kind === 'addon') && $service !== '') {
-			$addons = $kind === 'addon' ? (int)$offer['addon'] : 0;
+			$addons ??= $kind === 'addon' ? (int)$offer['addon'] : 0;
 			return $service . '?id=' . (int)$offer['look_male'] . '&addons=' . $addons . '&head=78&body=88&legs=95&feet=114';
 		}
 		if ($kind === 'mount' && $service !== '' && (int)$offer['mount_look'] > 0) {
@@ -132,6 +138,6 @@ final class MoonHunts
 		if ($kind === 'item' && (int)$offer['item_id'] > 0) {
 			return setting('core.item_images_url') . (int)$offer['item_id'] . setting('core.item_images_extension');
 		}
-		return null; // prey wildcards: no picture
+		return null;
 	}
 }
