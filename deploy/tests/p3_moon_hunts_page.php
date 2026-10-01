@@ -1,0 +1,171 @@
+<?php
+// Phase 3 #5 (D27): Moon Hunts on the website (plugin lunaris-rankings: /moonhunts, the character page's box, the
+// Moon Marks highscore, the Hall of Fame's hunting goals, the menu). Seeds Moon Marks on three offline test characters
+// the way the game writes them (Bot Tester 3: 2,500 earned = 300 + 2,200 spent, a running and a finished hunt; Bot
+// Tester 4 and 5: 600 each, a tie: the older character first) and checks every box against the game's tables: every
+// hunt and offer listed, the ranks and their unlocks, the shop's total, the top hunters in order with their rank,
+// "Your Characters" for a logged-in account with the running hunts and the Marks adding up, the character page, the
+// highscore list, and the Hall of Fame. Cleans up. Needs the website, the database and the game's tables.
+//   tools\php\php.exe deploy\tests\p3_moon_hunts_page.php
+const SITE = 'http://localhost:8080';
+
+$failed = 0;
+$passed = 0;
+function check(bool $ok, string $what): bool
+{
+	global $passed, $failed;
+	$ok ? $passed++ : $failed++;
+	echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
+	return $ok;
+}
+
+function db(): PDO
+{
+	static $pdo;
+	if ($pdo === null) {
+		preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', file_get_contents(dirname(__DIR__, 2) . '/server/config.lua'), $m);
+		$pdo = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+	}
+	return $pdo;
+}
+
+final class Browser
+{
+	private string $jar;
+
+	public function __construct(string $name)
+	{
+		$this->jar = sys_get_temp_dir() . '/lunaris-mh-' . $name . '-' . getmypid() . '.txt';
+		@unlink($this->jar);
+	}
+
+	private function request(string $method, string $url, array $form = []): array
+	{
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60]);
+		if ($method === 'POST') {
+			curl_setopt($ch, CURLOPT_POST, true);
+			curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($form));
+		}
+		$body = (string)curl_exec($ch);
+		$status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+		curl_close($ch);
+		return ['status' => $status, 'body' => $body];
+	}
+
+	public function get(string $url): array
+	{
+		return $this->request('GET', $url);
+	}
+
+	public function login(string $email, string $password): bool
+	{
+		preg_match('/name="csrf_token" value="([a-f0-9]+)"/', $this->get(SITE . '/account/manage')['body'], $m);
+		$this->request('POST', SITE . '/account/manage', ['account_login' => $email, 'password_login' => $password, 'csrf_token' => $m[1] ?? '']);
+		return str_contains($this->get(SITE . '/account/manage')['body'], 'Lunari and VIP');
+	}
+}
+
+$pdo = db();
+$id = static fn(string $name): int => (int)$pdo->query('SELECT `id` FROM `players` WHERE `name` = ' . $pdo->quote($name))->fetchColumn();
+$b3 = $id('Bot Tester 3');
+$b4 = $id('Bot Tester 4');
+$b5 = $id('Bot Tester 5');
+$ids = "$b3, $b4, $b5";
+
+try {
+	$catalog = $pdo->query('SELECT * FROM `lunaris_hunts_catalog` ORDER BY `list`, `position`')->fetchAll();
+	$offers = $pdo->query('SELECT * FROM `lunaris_hunts_offers` ORDER BY `position`')->fetchAll();
+	$ranks = $pdo->query('SELECT * FROM `lunaris_hunts_ranks` ORDER BY `position`')->fetchAll();
+} catch (PDOException) {
+	$catalog = $offers = $ranks = [];
+}
+if (!check(count($catalog) === 64 && count($offers) === 14 && count($ranks) === 6, sprintf("the game's tables: %d hunts, %d offers, %d ranks", count($catalog), count($offers), count($ranks)))) {
+	exit(1);
+}
+check($b3 > 0 && $b4 > $b3 && $b5 > $b4 && !(int)$pdo->query("SELECT COUNT(*) FROM `players_online` WHERE `player_id` IN ($ids)")->fetchColumn(), 'Bot Tester 3, 4, 5 exist (created in that order) and are offline');
+$before = (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_hunts_players` WHERE `player_id` IN ($ids)")->fetchColumn() + (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_hunts_progress` WHERE `player_id` IN ($ids)")->fetchColumn();
+if (!check($before === 0, 'Bot Tester 3-5 have no Moon Hunts of their own (the seeds are removed afterwards)')) {
+	exit(1);
+}
+$cleanup = static function () use ($pdo, $ids): void {
+	$pdo->exec("DELETE FROM `lunaris_hunts_players` WHERE `player_id` IN ($ids)");
+	$pdo->exec("DELETE FROM `lunaris_hunts_progress` WHERE `player_id` IN ($ids)");
+	$pdo->exec("DELETE FROM `lunaris_highscores_meta` WHERE `list` = 'moonmarks'");
+};
+
+// seeds, as the game writes them
+$pdo->exec("INSERT INTO `lunaris_hunts_players` (`player_id`, `marks`, `earned`, `spent`, `finished`, `first_clears`, `updated_at`) VALUES
+	($b3, 300, 2500, 2200, 400, 50, UNIX_TIMESTAMP()), ($b4, 100, 600, 500, 120, 30, UNIX_TIMESTAMP()), ($b5, 600, 600, 0, 110, 30, UNIX_TIMESTAMP())");
+$pdo->exec("INSERT INTO `lunaris_hunts_progress` (`player_id`, `hunt_id`, `slot`, `kills`, `base_exp`, `rest_until`, `times_done`) VALUES
+	($b3, 'dragons', 1, 123, 86100, 0, 4), ($b3, 'hydras', 2, 400, 840000, 0, 2), ($b3, 'trolls', 0, 50, 1000, 0, 9)");
+$pdo->exec("DELETE FROM `lunaris_highscores_meta` WHERE `list` = 'moonmarks'");
+
+try {
+	$web = new Browser('guest');
+	$page = $web->get(SITE . '/moonhunts');
+	$body = $page['body'];
+	check($page['status'] === 200 && !preg_match('/(Fatal error|Warning:|Notice:|Deprecated:)/', $body), 'GET /moonhunts: ' . $page['status'] . ', no PHP messages');
+	foreach (['Moon Hunts', 'Hunter Ranks', 'Orion&#039;s Shop', 'Top Hunters', 'List 1', 'List 6'] as $box) {
+		check(str_contains($body, '<b>' . $box . '</b>') || str_contains($body, '>' . $box . '<'), 'box: ' . html_entity_decode($box, ENT_QUOTES));
+	}
+	$missing = array_filter($catalog, static fn($h) => !str_contains($body, '<b>' . htmlspecialchars($h['name'], ENT_QUOTES) . '</b>'));
+	check(!$missing, 'all 64 hunts are listed' . ($missing ? ' (missing: ' . implode(', ', array_column($missing, 'name')) . ')' : ''));
+	$creatures = 0;
+	foreach ($catalog as $h) {
+		$creatures += count(explode('|', $h['creatures']));
+	}
+	check(substr_count($body, 'class="creature"') === $creatures && substr_count($body, 'src="images/monsters/') >= $creatures - 5, sprintf('every creature of every hunt (%d), with our pictures', $creatures));
+	$missing = array_filter($offers, static fn($o) => !str_contains($body, '<b>' . htmlspecialchars($o['name'], ENT_QUOTES) . '</b>'));
+	check(!$missing, 'all 14 offers are in the shop');
+	$total = array_sum(array_map(static fn($o) => $o['kind'] === 'wildcards' ? 0 : (int)$o['price'], $offers));
+	check($total === 5550 && str_contains($body, 'together cost 5,550 Moon Marks') && str_contains($body, 'at most 10 a week'), 'the shop: everything together 5,550 Moon Marks; wildcards at most 10 a week');
+	check(preg_match('/<b>Tracker<\/b><\/td><td valign="top">50<\/td><td valign="top">Moon Backpack, Boisterous Bull<\/td>/', $body) === 1, 'ranks: Tracker at 50 opens the Moon Backpack and the Boisterous Bull');
+	check(str_contains($body, 'from level 8, 50, 100, 200, 300 and 500') && str_contains($body, 'Each hunt pays <b>6 Moon Marks</b>, 12 Moon Marks the first time'), 'the lists: from level 8 ... 500; list 6 pays 6, 12 the first time');
+
+	// top hunters: 2,500 first; 600 and 600: the older character first
+	$p3 = strpos($body, '>Bot Tester 3</a>');
+	$p4 = strpos($body, '>Bot Tester 4</a>');
+	$p5 = strpos($body, '>Bot Tester 5</a>');
+	check($p3 !== false && $p4 !== false && $p5 !== false && $p3 < $p4 && $p4 < $p5, 'top hunters: Bot Tester 3 (2,500), then 4 and 5 (600 each, the older character first)');
+	check(preg_match('/>Bot Tester 3<\/a>.*?Lunar Legend.*?2,500.*?400/s', $body) === 1 && preg_match('/>Bot Tester 4<\/a>.*?Moonhunter.*?600/s', $body) === 1, 'their ranks: Lunar Legend at 2,500, Moonhunter at 600');
+	check(!str_contains($body, 'Your Characters'), 'a guest sees no "Your Characters"');
+
+	// a logged-in player: their characters, running hunts, Marks that add up
+	preg_match('/password: (\S+)/', (string)@file_get_contents(dirname(__DIR__, 2) . '/setup/bot-accounts.local.sql'), $m);
+	$player = new Browser('bot3');
+	if (check($player->login('@bot3', $m[1] ?? ''), 'the account of Bot Tester 3 logs in')) {
+		$mine = $player->get(SITE . '/moonhunts')['body'];
+		check(str_contains($mine, 'Your Characters') && str_contains($mine, 'Dragons: 123 of 400') && preg_match('/Hydras: 400 of 400 <span class="bar"><span style="width: 100%"><\/span><\/span> <b>done<\/b>/', $mine) === 1, 'Your Characters: Dragons 123 of 400, Hydras done');
+		check(str_contains($mine, '(2,500 earned = 300 + 2,200 spent)') && !str_contains($mine, 'Trolls: 50'), 'the Marks add up (2,500 = 300 + 2,200); a dropped hunt is not running');
+	}
+
+	// the character page
+	$char = $web->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
+	check(preg_match('/<b>Moon Hunts<\/b>.*?Hunter rank:.*?<b>Lunar Legend<\/b>.*?2,500 earned.*?Hunts finished:<\/td><td>400/s', $char) === 1, "the character page: Moon Hunts box (Lunar Legend, 2,500 earned, 400 hunts)");
+	$none = $web->get(SITE . '/characters/' . rawurlencode('Bot Tester 6'))['body'];
+	check(!str_contains($none, '<b>Moon Hunts</b>'), 'a character without Moon Marks has no box');
+
+	// the highscore
+	$hs = $web->get(SITE . '/highscores/moonmarks/all')['body'];
+	$h3 = strpos($hs, 'Bot Tester 3');
+	$h4 = strpos($hs, 'Bot Tester 4');
+	$h5 = strpos($hs, 'Bot Tester 5');
+	$rows = (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_hunts_players` h JOIN `players` p ON p.`id` = h.`player_id` WHERE p.`group_id` < 4 AND h.`earned` > 0")->fetchColumn();
+	preg_match('/Results: ([\d,]+)/', $hs, $rm);
+	check(str_contains($hs, 'Highscores: Moon Marks') && $h3 !== false && $h3 < $h4 && $h4 < $h5 && (int)str_replace(',', '', $rm[1] ?? '-1') === $rows, "Highscores, Moon Marks: 3, 4, 5 in order; $rows characters as in the game's table");
+
+	// the Hall of Fame and the menu
+	$hof = $web->get(SITE . '/halloffame')['body'];
+	check(str_contains($hof, 'Moon Hunts: Moonhunter') && str_contains($hof, 'Moon Hunts: Night Warden') && str_contains($hof, 'Moon Hunts: Lunar Legend') && str_contains($hof, '/moonhunts">Moon Hunts</a>'), 'the Hall of Fame lists the three ranks and links the page');
+	$news = (string)$web->get(SITE . '/news')['body'];
+	$fame = strpos($news, "/halloffame'>");
+	$hunts = strpos($news, "/moonhunts'>");
+	check(preg_match("/href=['\"][^'\"]*\\/moonhunts['\"]>.{0,1000}?SubmenuitemLabel'\\s*>Moon Hunts</s", $news) === 1 && $fame !== false && $hunts > $fame, 'the menu links Moon Hunts (Community, after the Hall of Fame)');
+} finally {
+	$cleanup();
+}
+check((int)$pdo->query("SELECT COUNT(*) FROM `lunaris_hunts_players` WHERE `player_id` IN ($ids)")->fetchColumn() === 0, 'the seeds are removed');
+
+echo PHP_EOL . "$passed passed, $failed failed" . PHP_EOL;
+exit($failed > 0 ? 1 : 0);

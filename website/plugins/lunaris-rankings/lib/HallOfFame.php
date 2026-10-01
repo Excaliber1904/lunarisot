@@ -154,6 +154,11 @@ final class HallOfFame
 		if ($subject === 'hunt:elite-hunter') {
 			return 'become an Elite Hunter';
 		}
+		if (str_starts_with($subject, 'hunt:moon-')) {
+			// "Moon Hunts: Night Warden" (the game's title) -> "become a Night Warden of the Moon Hunts"
+			$rank = preg_replace('/^Moon Hunts: /', '', $titles[$subject]['title'] ?? $subject);
+			return 'become a ' . $rank . ' of the Moon Hunts';
+		}
 		if ($subject === 'bestiary:all') {
 			return 'complete the whole bestiary';
 		}

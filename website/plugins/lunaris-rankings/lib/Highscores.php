@@ -41,6 +41,7 @@ final class Highscores
 		'bosses' => ['Boss Points', 'Collections', null, 'Boss points from the Bosstiary, earned by killing bosses.', 'Points'],
 		'grizzly' => ['Paw and Fur Points', 'Tasks', null, "Points from Grizzly Adams' hunting tasks (the Paw and Fur society).", 'Points'],
 		'hunting' => ['Hunting Task Points', 'Tasks', null, 'All hunting task points a character has earned: the ones it has now plus the ones spent at Walter Jaeger.', 'Points'],
+		'moonmarks' => ['Moon Marks', 'Tasks', null, "All Moon Marks a character has earned from Orion's Moon Hunts, including the ones spent in his shop. They give the hunter rank.", 'Marks'],
 		'today' => ['Experience Today', 'Activity', null, 'Experience gained today. The day starts at the server save (06:00).', 'Experience'],
 		'week' => ['Experience This Week', 'Activity', null, 'Experience gained in the last 7 days, today included.', 'Experience'],
 		'loyalty' => ['Loyalty Points', 'Account', null, 'Loyalty points: 7 for every day since the account was created. All characters on one account have the same number.', 'Points'],
@@ -141,6 +142,9 @@ final class Highscores
 		} elseif (isset($skills[$list])) {
 			$column = $skills[$list];
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, p.`$column` AS `v`, p.`{$column}_tries` AS `t` $base";
+		} elseif ($list === 'moonmarks') {
+			// Moon Hunts (the game's data/libs/systems/moon_hunts.lua): Marks earned for life
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, h.`earned` AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_hunts_players` h ON h.`player_id` = p.`id` WHERE p.`group_id` < $staff AND h.`earned` > 0";
 		} elseif ($list === 'bosses') {
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, p.`boss_points` AS `v`, 0 AS `t` $base AND p.`boss_points` > 0";
 		} elseif ($list === 'charms') {

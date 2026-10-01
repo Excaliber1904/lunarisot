@@ -7,3 +7,4 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 require_once __DIR__ . '/Kv.php';
 require_once __DIR__ . '/Highscores.php';
 require_once __DIR__ . '/HallOfFame.php';
+require_once __DIR__ . '/MoonHunts.php';
