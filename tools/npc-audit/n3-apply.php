@@ -95,6 +95,13 @@ foreach ($spec['npcs'] as $npc) {
 		$src = preg_replace('/\nlocal condition = Condition\(CONDITION_FIRE\)\ncondition:setParameter\(CONDITION_PARAM_DELAYED, 1\)\ncondition:addDamage\(10, 1000, -10\)\n/', "\n", $src);
 		$src = preg_replace('/^npcHandler:setCallback\(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback\)\n/m', '', $src);
 	}
+	// the file's own greeting/farewell keyword for a word the spec defines would answer first (keywords registered
+	// earlier win): it goes (Lavirias greeted "ashari" with "Greetings, |PLAYERNAME|." instead of the transcript's line)
+	foreach ([['addGreetKeyword', $npc['greetWords'] ?? []], ['addFarewellKeyword', array_column($npc['farewellWords'] ?? [], 'word')]] as [$fn, $words]) {
+		foreach ($words as $w) {
+			$src = preg_replace('/^keywordHandler:' . $fn . '\(\{ ' . preg_quote(lua(strtolower($w)), '/') . ' \}, .*\n/m', '', $src);
+		}
+	}
 	if (!preg_match('/^npcHandler:addModule\(FocusModule:new\(\), npcConfig\.name(, (true|false)){3}\)\s*$/m', $src, $m, PREG_OFFSET_CAPTURE)) {
 		echo "NO FOCUS LINE  $file (write this NPC by hand)\n";
 		$problems++;
