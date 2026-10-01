@@ -153,6 +153,61 @@ function KeywordHandler:addRoyalRudeKeyword(title, text, npcHandler)
 	return self:addKeyword(keys, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true, text = text })
 end
 
+-- TibiaOT: the ruler's bodyguards punish swearing (TibiaWiki: Stutch, Harsky, Barbara, Fenbala). A player who swears
+-- while talking to the king or queen (the guards answer the royal greeting too, so they are in the conversation) hears
+-- "Take this!" from each guard, loses every harmful condition and is left with 1 hit point. The guards used to react
+-- only when the whole message was exactly one of the words in lower case, so "fuck you" or "Idiot!" did nothing.
+-- Words as in the CipSoft transcripts: fuck, idiot, ass, (slur), tyrant, stupid, shit, lunatic. A word counts when it
+-- starts with one of them ("fucking", "idiots"); "ass" and the slur only as whole words ("assist" is fine).
+RoyalGuard = {
+	swearPrefixes = { "fuck", "idiot", "asshole", "stupid", "tyrant", "shit", "lunatic", "faggot" },
+	swearWords = { ["ass"] = true, ["fag"] = true, ["fags"] = true },
+	harmfulConditions = {
+		CONDITION_POISON, CONDITION_FIRE, CONDITION_ENERGY, CONDITION_BLEEDING, CONDITION_DROWN, CONDITION_FREEZING,
+		CONDITION_DAZZLED, CONDITION_CURSED, CONDITION_PARALYZE, CONDITION_DRUNK,
+	},
+}
+
+function RoyalGuard.isSwearing(message)
+	for word in message:lower():gmatch("%a+") do
+		if RoyalGuard.swearWords[word] then
+			return true
+		end
+		for _, prefix in ipairs(RoyalGuard.swearPrefixes) do
+			if word:sub(1, #prefix) == prefix then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function RoyalGuard.punish(npc, player, npcHandler)
+	for _, conditionType in ipairs(RoyalGuard.harmfulConditions) do
+		player:removeCondition(conditionType)
+	end
+	local health = player:getHealth()
+	if health > 1 then
+		player:addHealth(1 - health)
+	end
+	npcHandler:say("Take this!", npc, player)
+	player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
+	npc:getPosition():sendMagicEffect(CONST_ME_YELLOW_RINGS)
+end
+
+-- The guard listens before its keywords (CALLBACK_ON_SAY), so it hears a player talking to the ruler both in the NPC
+-- channel and in Default chat (keywords skip Default chat while the player is in the conversation).
+function RoyalGuard.listen(npcHandler)
+	npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
+		local player = Player(creature)
+		if player and type(message) == "string" and npcHandler:checkInteraction(npc, creature) and npcHandler:isInRange(npc, creature) and RoyalGuard.isSwearing(message) then
+			RoyalGuard.punish(npc, player, npcHandler)
+			return false
+		end
+		return true
+	end)
+end
+
 -- Function adapted to be able to create a single call to the NPC and per function
 function KeywordHandler:addCustomGreetKeyword(keys, callbackFunction, parameters, condition, action)
 	local localKeys = keys

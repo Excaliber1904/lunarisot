@@ -55,29 +55,8 @@ end
 -- a plain "hi"/"hello" near the queen (whole words; not the queen's greeting)
 keywordHandler:addRoyalRudeKeyword("queen", "MIND YOUR MANNERS COMMONER! To address the queen greet with her title!", npcHandler)
 
-local function creatureSayCallback(npc, creature, type, message)
-	local player = Player(creature)
-	local playerId = player:getId()
-
-	if not npcHandler:checkInteraction(npc, creature) then
-		return false
-	end
-
-	if table.contains({ "fuck", "idiot", "asshole", "ass", "fag", "stupid", "tyrant", "shit", "lunatic" }, message) then
-		local player = Player(creature)
-		local conditions = { CONDITION_POISON, CONDITION_FIRE, CONDITION_ENERGY, CONDITION_BLEEDING, CONDITION_PARALYZE, CONDITION_DROWN, CONDITION_FREEZING, CONDITION_DAZZLED, CONDITION_CURSED }
-		for i = 1, #conditions do
-			if player:getCondition(conditions[i]) then
-				player:removeCondition(conditions[i])
-			end
-		end
-		player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
-		player:addHealth(1 - player:getHealth())
-		npcHandler:say("Take this!", npc, creature)
-		npc:getPosition():sendMagicEffect(CONST_ME_YELLOW_RINGS)
-	end
-	return true
-end
+-- swearing while talking to the ruler: "Take this!" and 1 hit point left (custom_modules.lua, RoyalGuard)
+RoyalGuard.listen(npcHandler)
 
 -- Greeting
 keywordHandler:addRoyalGreetKeyword("queen", { npcHandler = npcHandler, text = "HAIL TO THE QUEEN!" })
@@ -85,7 +64,6 @@ keywordHandler:addRoyalGreetKeyword("queen", { npcHandler = npcHandler, text = "
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE QUEEN!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE QUEEN! You may leave now!")
 
-npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setCallback(CALLBACK_GREET, greetCallback)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
