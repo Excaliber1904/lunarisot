@@ -208,6 +208,18 @@ function RoyalGuard.listen(npcHandler)
 	end)
 end
 
+-- TibiaOT (N3): an NPC too busy to talk (CipSoft transcripts: the Towncryer "Sorry, I'm busy!", Lungelen "Please don't
+-- disturb me..."). A greeting gets that one line and no conversation starts, so "bye" or anything else gets no answer.
+-- Use it with npcHandler:addModule(FocusModule:new(), npcConfig.name, false, false, false) (no greeting of its own).
+function KeywordHandler:addBusyGreetKeyword(text, npcHandler)
+	local keys = {
+		callback = function(_, message)
+			return FocusModule.messageMatcher(FOCUS_GREETWORDS, message)
+		end,
+	}
+	return self:addKeyword(keys, StdModule.say, { npcHandler = npcHandler, onlyFocus = false, onlyUnfocus = true, text = text })
+end
+
 -- Function adapted to be able to create a single call to the NPC and per function
 function KeywordHandler:addCustomGreetKeyword(keys, callbackFunction, parameters, condition, action)
 	local localKeys = keys

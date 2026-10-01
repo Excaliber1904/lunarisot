@@ -63,7 +63,8 @@ end
 npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
-npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
+-- TibiaOT (N3): the prisoner never answers (CipSoft transcript: "hi" - no response); he only cries out (voices)
+npcHandler:addModule(FocusModule:new(), npcConfig.name, false, false, false)
 
 -- npcType registering the npcConfig table
 npcType:register(npcConfig)
