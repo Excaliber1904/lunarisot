@@ -228,7 +228,7 @@ keywordHandler:addGreetKeyword({ "ashari" }, {
 	text = "Be greeted |PLAYERNAME|. What is your {business} near the {hellgate}?",
 })
 --Farewell message
-keywordHandler:addFarewellKeyword({ "asgha thrazi" }, {
+keywordHandler:addFarewellKeyword({ "asha thrazi" }, {
 	npcHandler = npcHandler,
 	text = "Asha Thrazi, |PLAYERNAME|.",
 })

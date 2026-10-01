@@ -68,7 +68,7 @@ keywordHandler:addKeyword({ "cenath" }, StdModule.say, { npcHandler = npcHandler
 -- Greeting message
 keywordHandler:addGreetKeyword({ "ashari" }, { npcHandler = npcHandler, text = "Ashari, |PLAYERNAME|." })
 -- Farewell message
-keywordHandler:addFarewellKeyword({ "asgha thrazi" }, { npcHandler = npcHandler, text = "Asha Thrazi." })
+keywordHandler:addFarewellKeyword({ "asha thrazi" }, { npcHandler = npcHandler, text = "Asha Thrazi." })
 
 npcHandler:setMessage(MESSAGE_GREET, "Ashari |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Asha Thrazi.")

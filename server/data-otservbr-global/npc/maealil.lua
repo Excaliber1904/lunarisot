@@ -221,7 +221,7 @@ nodeLevels:addChildKeyword({ "1" }, StdModule.say, { npcHandler = npcHandler, on
 -- Greeting message
 keywordHandler:addGreetKeyword({ "ashari" }, { npcHandler = npcHandler, text = "Welcome, young |PLAYERNAME|! If you are heavily wounded or poisoned, I can {heal} you for free." })
 --Farewell message
-keywordHandler:addFarewellKeyword({ "asgha thrazi" }, { npcHandler = npcHandler, text = "May the gods bless you, |PLAYERNAME|!" })
+keywordHandler:addFarewellKeyword({ "asha thrazi" }, { npcHandler = npcHandler, text = "May the gods bless you, |PLAYERNAME|!" })
 
 npcHandler:setMessage(MESSAGE_GREET, "Welcome, young |PLAYERNAME|! If you are heavily wounded or poisoned, I can {heal} you for free.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Remember: If you are heavily wounded or poisoned, I can heal you for free.")
