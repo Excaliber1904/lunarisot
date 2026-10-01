@@ -74,6 +74,12 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 		descriptionText = string.format("%s %s", descriptionText, firsts)
 	end
 
+	-- TibiaOT: Moon Hunts rank (data/libs/systems/moon_hunts.lua), from Tracker up
+	local hunter = inspectedThing:isPlayer() and MoonHunts and MoonHunts.lookText(inspectedThing, lookDistance)
+	if hunter then
+		descriptionText = string.format("%s %s", descriptionText, hunter)
+	end
+
 	return "You see " .. descriptionText
 end
 

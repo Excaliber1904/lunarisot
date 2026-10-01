@@ -3013,6 +3013,15 @@ Storage = {
 		OnlineCoinsGain = 150002,
 		OnlineTokensGain = 150003,
 	},
+
+	-- TibiaOT: Moon Hunts (data/libs/systems/moon_hunts.lua): the Quest Log entry and its three hunt slots
+	-- (0 empty, 1 hunting, 2 all kills done); the hunts themselves are saved in lunaris_hunts_* tables
+	MoonHunts = {
+		Started = 66100,
+		Slot1 = 66101,
+		Slot2 = 66102,
+		Slot3 = 66103,
+	},
 }
 
 GlobalStorage = {

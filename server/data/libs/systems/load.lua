@@ -14,6 +14,7 @@ dofile(CORE_DIRECTORY .. "/libs/systems/founder.lua") -- TibiaOT: LunarisOT Foun
 dofile(CORE_DIRECTORY .. "/libs/systems/hall_of_fame.lua") -- TibiaOT: the Hall of Fame (firsts)
 dofile(CORE_DIRECTORY .. "/libs/systems/hazard.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/hireling.lua")
+dofile(CORE_DIRECTORY .. "/libs/systems/moon_hunts.lua") -- TibiaOT: Moon Hunts, our own task system (Orion)
 dofile(CORE_DIRECTORY .. "/libs/systems/raids.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/reward_boss.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/vip.lua")

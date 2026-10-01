@@ -383,6 +383,14 @@ function HOF.onStartup()
 		subjects[#subjects + 1] = string.format("('bestiary:%d', 'hunt', '%d bestiary entries', %d)", mark, mark, i + 1)
 	end
 	subjects[#subjects + 1] = string.format("('bestiary:all', 'hunt', 'The whole bestiary', %d)", #HOF.settings.bestiaryMarks + 2)
+	-- Moon Hunts' top ranks (data/libs/systems/moon_hunts.lua records them when reached)
+	local position = #HOF.settings.bestiaryMarks + 2
+	for _, rank in ipairs(MoonHunts and MoonHunts.ranks or {}) do
+		if rank.key then
+			position = position + 1
+			subjects[#subjects + 1] = string.format("('hunt:moon-%s', 'hunt', %s, %d)", rank.key, db.escapeString("Moon Hunts: " .. rank.name), position)
+		end
+	end
 	db.query("DELETE FROM `lunaris_hof_subjects`")
 	db.query("INSERT INTO `lunaris_hof_subjects` (`subject`, `kind`, `title`, `position`) VALUES " .. table.concat(subjects, ", "))
 

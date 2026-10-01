@@ -17,6 +17,7 @@ local groups = {
 	{
 		"Hunting",
 		{
+			{ "!hunt", { "Your Moon Hunts and rank.", "Orion gives the hunts." } },
 			{ "!autoloot on|all|off", { "Loot kills automatically.", "all: bosses too." }, configKeys.AUTOLOOT },
 			{ "!bless", "Buy missing blessings." },
 			{ "!aol", "Buy an amulet of loss." },
