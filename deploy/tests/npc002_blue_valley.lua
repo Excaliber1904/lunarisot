@@ -1,5 +1,6 @@
--- NPC-002: the Blue Valley NPCs (monk spells and gear) and Ambassador Manop are spawned, and Enpa Rudra teaches a
--- monk. Needs 1 bot (run.ps1 -Bots 1), made a monk for the test (a god always "knows" every spell).
+-- NPC-002: the Blue Valley NPCs (monk spells and gear) and Ambassador Manop are spawned, and Enpa Rudra answers a
+-- monk about Swift Jab: with spells coming with the level (D29, SpellTeaching) she explains that and takes no gold;
+-- with the old teaching on (toggleLearnSpells) she teaches it. Needs 1 bot (run.ps1 -Bots 1), made a monk for the test (a god always "knows" every spell).
 local NPCS = {
 	{ "Enpa Rudra", 33604, 31447, 6 }, { "Enpa-Deia Pema", 33603, 31468, 7 }, { "Bodh The Kan", 33573, 31453, 7 },
 	{ "Chesa The Guardian", 33606, 31459, 6 }, { "Saih The Guardian", 33601, 31459, 6 }, { "Dajcho The Monk", 33652, 31454, 7 },
@@ -20,6 +21,15 @@ return function(t)
 	end
 	local botId, home, vocation = bot:getId(), bot:getPosition(), bot:getVocation():getId()
 	local knew = bot:hasLearnedSpell("swift jab")
+	local gold = bot:getMoney() + bot:getBankBalance()
+	local heard = {}
+	local realSay = NpcHandler.say
+	NpcHandler.say = function(self, message, npc, player, ...)
+		if player and Player(player) and Player(player):getId() == botId and npc and npc:getName() == "Enpa Rudra" then
+			heard[#heard + 1] = type(message) == "table" and table.concat(message, " ") or tostring(message)
+		end
+		return realSay(self, message, npc, player, ...)
+	end
 	bot:forgetSpell("swift jab")
 	bot:setVocation(Vocation(9)) -- monk
 	local p = rudra:getPosition()
@@ -35,7 +45,13 @@ return function(t)
 	t.after(1200 * 4 + 1000, function(t)
 		local b = Player(botId)
 		if t.check(b ~= nil, "bot still online") then
-			t.check(b:hasLearnedSpell("swift jab"), "Enpa Rudra teaches a monk Swift Jab")
+			if SpellTeaching and SpellTeaching.isAutomatic() then
+				local said = table.concat(heard, " | ")
+				t.check(said:find("Swift Jab", 1, true) ~= nil and (said:find("already know", 1, true) ~= nil or said:find("all by yourself", 1, true) ~= nil), 'Enpa Rudra explains spells come with the level: "' .. said .. '"')
+				t.check(b:getMoney() + b:getBankBalance() == gold, "no gold taken")
+			else
+				t.check(b:hasLearnedSpell("swift jab"), "Enpa Rudra teaches a monk Swift Jab")
+			end
 			b:say("bye", TALKTYPE_PRIVATE_PN)
 			if not knew then
 				b:forgetSpell("swift jab")
@@ -43,6 +59,7 @@ return function(t)
 			b:setVocation(Vocation(vocation))
 			b:teleportTo(home)
 		end
+		NpcHandler.say = realSay
 		t.done()
 	end)
 end
