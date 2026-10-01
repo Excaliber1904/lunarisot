@@ -25,10 +25,14 @@ final class Today
 		return ['name' => $name, 'image' => self::image($name, $row), 'link' => function_exists('getMonsterLink') ? getMonsterLink($name, false) : null];
 	}
 
-	/** Our own picture (images/monsters, tools/fetch-creature-images.php), else the outfit picture the site uses everywhere. */
+	/** Our own picture (images/monsters, tools/fetch-creature-images.php; animated when drawn), else the outfit picture the site uses everywhere. */
 	private static function image(string $name, array $row): ?string
 	{
 		$file = strtolower(str_replace(' ', '', $name)) . '.gif';
+		// the animated one drawn from the game client (tools/creatureimages, 2026-10-01), else the still one
+		if (is_file(BASE . 'images/monsters/animated/' . $file)) {
+			return 'images/monsters/animated/' . rawurlencode($file);
+		}
 		if (is_file(BASE . 'images/monsters/' . $file)) {
 			return 'images/monsters/' . $file;
 		}

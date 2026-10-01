@@ -52,3 +52,5 @@
 !/tools/npc-audit/
 !/tools/npc-shops.php
 !/tools/loot-audit/
+!/tools/creatureimages/
+/tools/creatureimages/*.exe

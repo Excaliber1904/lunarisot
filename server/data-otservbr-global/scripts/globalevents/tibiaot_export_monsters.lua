@@ -1,7 +1,8 @@
 -- TibiaOT: on startup, export every loaded monster type into the website's `myaac_monsters` table.
 -- MyAAC can only import monsters from XML files, while Canary defines them in Lua, so without this the
 -- website's Monsters page is empty. Exporting from the engine uses exactly the data the game uses
--- (health, experience, loot with item ids and chances, elements, immunities, voices, summons, outfit).
+-- (health, experience, loot with item ids, chances and amounts, elements, immunities, voices, summons, outfit, and in
+-- `details` speed, mitigation, boss class and bestiary data).
 -- Skipped silently when the website tables are not installed.
 
 local COMBAT_NAMES = {
@@ -50,7 +51,7 @@ end
 local function flattenLoot(list, out)
 	for _, entry in ipairs(list or {}) do
 		if entry.itemId and entry.itemId > 0 then
-			out[#out + 1] = { id = entry.itemId, chance = entry.chance or 100000, count = math.max(entry.maxCount or 1, 1) }
+			out[#out + 1] = { id = entry.itemId, chance = entry.chance or 100000, count = math.max(entry.maxCount or 1, 1), min = math.max(entry.minCount or 1, 1) }
 		end
 		if entry.childLoot then
 			flattenLoot(entry.childLoot, out) -- items inside bags/containers
@@ -59,7 +60,7 @@ local function flattenLoot(list, out)
 	return out
 end
 
-local function monsterRow(mType)
+local function monsterRow(mType, typeNames)
 	local outfit = mType:outfit() or {}
 	local look = {}
 	if (outfit.lookTypeEx or 0) > 0 then
@@ -108,8 +109,28 @@ local function monsterRow(mType)
 		return v and 1 or 0
 	end
 
+	-- the name players see ("a nomad" for the type "Nomad Blue"): a variant of a creature that has its own page is
+	-- hidden (a boss's earlier form, a coloured copy), so the list shows every creature once under its real name
+	local shown = (mType:nameDescription() or ""):gsub("^[Aa]n? ", "")
+	local variant = shown ~= "" and shown:lower() ~= mType:name():lower() and typeNames[shown:lower()] == true
+
+	-- what the website shows besides the classic columns (TibiaOT 2026-10-01: real speed, boss class, bestiary)
+	local details = {
+		speed = speed,
+		mitigation = math.floor((mType:mitigation() or 0) * 100 + 0.5) / 100,
+		boss = mType:bossRace() or "",
+		raceId = mType:raceId() or 0,
+		class = mType:Bestiaryclass() or "",
+		stars = mType:BestiaryStars() or 0,
+		occurrence = mType:BestiaryOccurrence() or 0,
+		locations = mType:BestiaryLocations() or "",
+		charms = mType:BestiaryCharmsPoints() or 0,
+		illusionable = mType:isIllusionable() and true or false,
+		pushable = mType:isPushable() and true or false,
+	}
+
 	return string.format(
-		"(%s, %d, %d, %d, %s, %d, 0, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %s, %s, %s, %d)",
+		"(%s, %d, %d, %d, %s, %d, 0, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %s, %s, %s, %d, %s)",
 		db.escapeString(mType:name()),
 		mType:manaCost() or 0,
 		mType:experience() or 0,
@@ -136,8 +157,10 @@ local function monsterRow(mType)
 		db.escapeString(RACE_NAMES[mType:race()] or ""),
 		db.escapeString(toJson(flattenLoot(mType:getLoot(), {}))),
 		db.escapeString(toJson(summons)),
-		-- hide creatures players can't fight (NPC-like helpers, event dummies) and ones without experience
-		(not mType:isAttackable() or (mType:experience() or 0) <= 0) and 1 or 0
+		-- hide creatures players can't fight (NPC-like helpers, event dummies), ones that give neither experience nor loot,
+		-- and variants
+		(not mType:isAttackable() or ((mType:experience() or 0) <= 0 and #(mType:getLoot() or {}) == 0) or variant) and 1 or 0,
+		db.escapeString(toJson(details))
 	)
 end
 
@@ -150,16 +173,50 @@ function exportMonsters.onStartup()
 
 	local columns = "(`name`, `mana`, `exp`, `health`, `look`, `speed_lvl`, `use_haste`, `voices`, `immunities`, `elements`, "
 		.. "`summonable`, `convinceable`, `pushable`, `canpushitems`, `canpushcreatures`, `runonhealth`, `canwalkonenergy`, "
-		.. "`canwalkonpoison`, `canwalkonfire`, `hostile`, `attackable`, `rewardboss`, `defense`, `armor`, `race`, `loot`, `summons`, `hide`)"
+		.. "`canwalkonpoison`, `canwalkonfire`, `hostile`, `attackable`, `rewardboss`, `defense`, `armor`, `race`, `loot`, `summons`, `hide`, `details`)"
+
+	-- TibiaOT 2026-10-01: the extra data for the creature pages (MariaDB adds the column once)
+	db.query("ALTER TABLE `myaac_monsters` ADD COLUMN IF NOT EXISTS `details` TEXT NULL")
 
 	local rows, count, failed = {}, 0, 0
-	local seen = {}
-	db.query("DELETE FROM `myaac_monsters`")
-	for _, mType in pairs(Game.getMonsterTypes()) do
+	-- Several types can carry one name (a boss's forms "Feroxa" .. "Feroxa5", "Nomad Blue" shown as "Nomad"): the page
+	-- shows the one players fight for loot and experience, not whichever came first (Feroxa's page was hidden: its
+	-- first form gives nothing). Order: gives experience, then the most loot, then the type of that very name.
+	local typeNames = {} -- every type's name, to tell variants (MonsterType(name) logs an error for a missing one)
+	local best = {}
+	local function score(key, mType)
+		local lower = (mType:name() or ""):lower()
+		return { (mType:experience() or 0) > 0 and 1 or 0, #(mType:getLoot() or {}), tostring(key):lower() == lower and 1 or 0, mType:experience() or 0 }
+	end
+	local function better(a, b)
+		for i = 1, #a do
+			if a[i] ~= b[i] then
+				return a[i] > b[i]
+			end
+		end
+		return false
+	end
+	for key, mType in pairs(Game.getMonsterTypes()) do
 		local name = mType:name()
-		if name and name ~= "" and not seen[name:lower()] then
-			seen[name:lower()] = true
-			local ok, row = pcall(monsterRow, mType)
+		if name and name ~= "" then
+			local lower = name:lower()
+			typeNames[lower] = true
+			local s = score(key, mType)
+			if not best[lower] or better(s, best[lower].score) then
+				best[lower] = { mType = mType, score = s }
+			end
+		end
+	end
+	local names = {}
+	for lower in pairs(best) do
+		names[#names + 1] = lower
+	end
+	table.sort(names)
+	db.query("DELETE FROM `myaac_monsters`")
+	for _, lower in ipairs(names) do
+		local mType = best[lower].mType
+		do
+			local ok, row = pcall(monsterRow, mType, typeNames)
 			if ok then
 				rows[#rows + 1] = row
 				count = count + 1
