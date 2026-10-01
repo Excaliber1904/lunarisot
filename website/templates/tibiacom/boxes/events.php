@@ -2,7 +2,7 @@
 /**
  * LunarisOT "today" box: the day's boosted creature and boss, the event on now (or the next one) and a link to the
  * Event Schedule (website/plugins/lunaris-events). Built from the template's own box frame (themeboxes/empty.png title
- * bar, the parchment of the highscores box, box-bottom.gif), with the title in the template's Martel font.
+ * bar, the parchment of the highscores box, box-bottom.gif), with the title in the headline font (Uncial Antiqua, OFL; see headline.php).
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
@@ -26,9 +26,9 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 	};
 	?>
 <style>
-	@font-face { font-family: 'LunarisMartel'; src: url('<?= $e($templatePath) ?>/martel.ttf'); }
+	@font-face { font-family: 'LunarisHeadline'; src: url('<?= $e($templatePath) ?>/uncial-antiqua.ttf'); }
 	#Themeboxes #LunarisTodayBox { position: relative; width: 180px; margin-bottom: 10px; top: -4px; text-align: center; }
-	#Themeboxes #LunarisTodayBox .lunaris-tb-head { height: 30px; background: url('<?= $e($templatePath) ?>/images/themeboxes/empty.png') no-repeat 0 0; font-family: 'LunarisMartel', Georgia, serif; font-size: 15px; line-height: 30px; color: #fff; text-shadow: -1px -1px 0 #3b0a0a, 1px -1px 0 #3b0a0a, -1px 1px 0 #3b0a0a, 1px 1px 0 #3b0a0a; }
+	#Themeboxes #LunarisTodayBox .lunaris-tb-head { height: 30px; background: url('<?= $e($templatePath) ?>/images/themeboxes/empty.png') no-repeat 0 0; font-family: 'LunarisHeadline', Georgia, serif; font-size: 15px; line-height: 30px; color: #fff; text-shadow: -1px -1px 0 #3b0a0a, 1px -1px 0 #3b0a0a, -1px 1px 0 #3b0a0a, 1px 1px 0 #3b0a0a; }
 	#Themeboxes #LunarisTodayBox .lunaris-tb-body { margin: 0 6px; padding: 5px 5px 7px; background: url('<?= $e($templatePath) ?>/images/themeboxes/bg_top.png') repeat-y center top; border-left: 1px solid #3e2b18; border-right: 1px solid #3e2b18; font-family: Verdana, Arial, sans-serif; font-size: 9px; color: #3e2b18; }
 	#Themeboxes #LunarisTodayBox .lunaris-tb-boosts { display: flex; justify-content: space-around; }
 	#Themeboxes #LunarisTodayBox .lunaris-tb-boost { width: 50%; font-size: 9px; }
