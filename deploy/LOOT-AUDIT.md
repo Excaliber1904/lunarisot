@@ -127,7 +127,7 @@ Most are a boss's earlier forms, summons or copies that are right to drop nothin
 
 ### Health or experience different from TibiaWiki (165, not changed)
 
-Not part of the loot request and they change the game's balance; many are CipSoft rebalances after 15.11 (e.g. +7.5% experience on several 2025 creatures) or internal forms. Owner decision. Ours / TibiaWiki:
+Not part of the loot request and they change the game's balance; many are CipSoft rebalances after 15.11 (e.g. +7.5% experience on several 2025 creatures) or internal forms. Owner decision D30 (2026-10-01): keep ours for now, may be updated later. Ours / TibiaWiki:
 
 | Creature | Health | Experience |
 |---|---|---|
