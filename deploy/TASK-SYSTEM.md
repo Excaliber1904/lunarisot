@@ -105,9 +105,10 @@ highscore).
 
 ## The six lists (first draft)
 
-Built from our own map: every creature below spawns on it (646 creatures checked). During the build each group is
-checked against TibiaWiki's hunting places, so one hunt is one hunting ground. Kill counts aim at roughly 45-60 minutes
-alone at the list's level, less in a party (estimate, tuned in the beta).
+Built from our own map: every creature below spawns on it (646 creatures checked). During the build each group was
+checked against the places listed in our monster files (each creature's bestiary "Locations"), so one hunt is one
+hunting ground; three names changed to match (Werecreatures, Demon Hordes, Nimmersatt's Dragons). Kill counts aim at
+roughly 45-60 minutes alone at the list's level, less in a party (estimate, tuned in the beta).
 
 **List 1, level 8 and up, 1 Moon Mark**
 
@@ -136,7 +137,7 @@ alone at the list's level, less in a party (estimate, tuned in the beta).
 | Quaras | quara constrictor, mantassin, hydromancer, pincher, predator (and their scouts) | 400 |
 | The Cult | novice, acolyte, adept and enlightened of the cult | 400 |
 | Yalahar Mutants | mutated rat, mutated bat, mutated tiger, mutated human | 400 |
-| Elementals | fire, earth, energy and water elemental | 400 |
+| Wyverns | wyvern | 400 |
 | Vampires | vampire, vampire bride, vampire viscount | 400 |
 | Zzaion Lizards | lizard templar, sentinel, snakecharmer, legionnaire, dragon priest | 400 |
 | Djinns | blue djinn, green djinn, marid, efreet | 400 |
@@ -151,7 +152,7 @@ alone at the list's level, less in a party (estimate, tuned in the beta).
 | Frost Dragons | frost dragon, frost dragon hatchling | 500 |
 | Hydras | hydra | 400 |
 | Wyrms | wyrm, elder wyrm | 500 |
-| Grimvale Werecreatures | werewolf, werebear, wereboar, werebadger, werefox | 500 |
+| Werecreatures | werewolf, werebear, wereboar, werebadger, werefox | 500 |
 | Nightmares | nightmare, nightmare scion | 400 |
 | Zao Lizards | lizard chosen, high guard, zaogun, legionnaire, dragon priest | 600 |
 | Deeplings | deepling warrior, spellsinger, guard, elite, scout | 500 |
@@ -167,7 +168,7 @@ alone at the list's level, less in a party (estimate, tuned in the beta).
 |---|---|---|
 | Grim Reapers | grim reaper | 600 |
 | Demons | demon | 400 |
-| Pits of Inferno | destroyer, hellspawn, dark torturer, hellhound, diabolic imp, plaguesmith, hellfire fighter | 700 |
+| Demon Hordes | destroyer, hellspawn, dark torturer, hellhound, diabolic imp, plaguesmith, hellfire fighter | 700 |
 | Asuras | dawnfire asura, midnight asura, frost flower asura | 700 |
 | Medusas | medusa, serpent spawn | 600 |
 | Draken | draken warmaster, spellweaver, elite, abomination | 700 |
@@ -190,7 +191,7 @@ alone at the list's level, less in a party (estimate, tuned in the beta).
 | Kilmaresh Ruins | bashmu, juvenile bashmu, girtablilu warrior, venerable girtablilu | 800 |
 | True Asuras | true dawnfire, true midnight and true frost flower asura | 800 |
 | Nagas | naga warrior, naga archer, makara | 700 |
-| Dragon Hoard | dragolisk, mega dragon, wardragon | 800 |
+| Nimmersatt's Dragons | dragolisk, mega dragon, wardragon | 800 |
 
 **List 6, level 500 and up, 6 Moon Marks**
 
@@ -203,7 +204,9 @@ alone at the list's level, less in a party (estimate, tuned in the beta).
 | Gnomprona | sulphur spouter, stalking stalk, mantosaurus, gore horn, nighthunter, gorerilla, sabretooth and the rest of its creatures | 1,000 |
 | Inferniarchs | sineater, gorger, broodrider, hellhunter, spellreaper and brinebrute inferniarch | 1,000 |
 
-63 hunts in all. New areas get new hunts later (a list entry, no code).
+64 hunts in all (the proposal said 63: a miscount; list 2's Elementals became Wyverns, because the four elementals do not share a hunting ground). New areas get new hunts later (a list entry, no code).
+
+**Closed until their hunting ground can be reached (2026-10-01, reachability check of every 2020-2025 area):** Cobra Bastion (the hawsers to the island, action ids 30255/30256, have no script) and Nimmersatt's Dragons (the breeding ground is only reached through the 20 Years a Cook quest, not in this datapack). Both stay in `moon_hunts.lua` with a `closed` reason; removing that field opens them again. So **62 hunts are offered** (list 5 has 7). Two hunts are open but partly limited: Werelions and Werehyaenas (the Lion Sanctum needs the An Ancient Feud NPCs; the Hyaena Lairs are free) and Ingol (lower Ingol needs NPC Vasko; harpies, rhindeer and crape men are upstairs).
 
 ## Where players see it
 

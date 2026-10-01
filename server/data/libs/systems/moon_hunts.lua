@@ -100,7 +100,8 @@ MoonHunts = {
 		{ id = "spectres", list = 4, name = "Spectres", kills = 600, creatures = { "gazer spectre", "ripper spectre", "burster spectre" } },
 		{ id = "ogres", list = 4, name = "Ogres", kills = 600, creatures = { "ogre rowdy", "ogre ruffian", "ogre sage" } },
 		-- List 5, level 300+
-		{ id = "cobra-bastion", list = 5, name = "Cobra Bastion", kills = 800, creatures = { "cobra assassin", "cobra scout", "cobra vizier" } },
+		-- closed: the hawsers to the island (action ids 30255, 30256) have no script yet, so nobody can reach it
+		{ id = "cobra-bastion", list = 5, name = "Cobra Bastion", kills = 800, creatures = { "cobra assassin", "cobra scout", "cobra vizier" }, closed = "no way onto the island yet" },
 		{ id = "falcon-bastion", list = 5, name = "Falcon Bastion", kills = 800, creatures = { "falcon knight", "falcon paladin" } },
 		{ id = "issavi-sphinxes", list = 5, name = "Issavi Sphinxes", kills = 800, creatures = { "sphinx", "feral sphinx", "lamassu", "manticore", "black sphinx acolyte", "priestess of the wild sun" } },
 		{ id = "infernal-demons", list = 5, name = "Infernal Demons", kills = 800, creatures = { "vexclaw", "grimeleech", "hellflayer" } },
@@ -108,7 +109,8 @@ MoonHunts = {
 		{ id = "kilmaresh-ruins", list = 5, name = "Kilmaresh Ruins", kills = 800, creatures = { "bashmu", "juvenile bashmu", "girtablilu warrior", "venerable girtablilu" } },
 		{ id = "true-asuras", list = 5, name = "True Asuras", kills = 800, creatures = { "true dawnfire asura", "true midnight asura", "true frost flower asura" } },
 		{ id = "nagas", list = 5, name = "Nagas", kills = 700, creatures = { "naga warrior", "naga archer", "makara" } },
-		{ id = "nimmersatts-dragons", list = 5, name = "Nimmersatt's Dragons", kills = 800, creatures = { "dragolisk", "mega dragon", "wardragon" } },
+		-- closed: the breeding ground is only reached through the 20 Years a Cook quest, not in this datapack yet
+		{ id = "nimmersatts-dragons", list = 5, name = "Nimmersatt's Dragons", kills = 800, creatures = { "dragolisk", "mega dragon", "wardragon" }, closed = "the 20 Years a Cook quest is not built yet" },
 		-- List 6, level 500+
 		{ id = "secret-library", list = 6, name = "Secret Library", kills = 1000, creatures = { "cursed book", "energetic book", "icecold book", "burning book", "biting book", "guardian of tales", "energuardian of tales", "knowledge elemental", "brain squid", "rage squid", "squid warden", "ink blob", "animated feather" } },
 		{ id = "soul-war", list = 6, name = "Soul War", kills = 1000, creatures = { "branchy crawler", "capricious phantom", "mould phantom", "distorted phantom", "vibrant phantom", "many faces", "rotten golem", "turbulent elemental", "bony sea devil", "cloak of terror", "courage leech" } },
@@ -146,6 +148,21 @@ MoonHunts = {
 }
 
 local MH = MoonHunts
+
+-- a hunt whose hunting ground nobody can reach yet stays in the file with `closed` (the reason), and is offered again
+-- by removing that one field once the way in exists (deploy/LAUNCH-PLAN.md lists what is missing)
+MH.closed = {}
+do
+	local open = {}
+	for _, hunt in ipairs(MH.hunts) do
+		if hunt.closed then
+			MH.closed[#MH.closed + 1] = hunt
+		else
+			open[#open + 1] = hunt
+		end
+	end
+	MH.hunts = open
+end
 
 for position, hunt in ipairs(MH.hunts) do
 	hunt.position = position
@@ -942,7 +959,7 @@ function MH.onStartup()
 	db.query("DELETE FROM `lunaris_hunts_meta`")
 	db.query("INSERT INTO `lunaris_hunts_meta` (`name`, `value`) VALUES " .. table.concat(rows, ", "))
 
-	logger.info("[MoonHunts] {} hunts, {} creatures, {} offers ready in {} ms", #MH.hunts, registered, #MH.offers, math.floor((os.clock() - started) * 1000))
+	logger.info("[MoonHunts] {} hunts ({} closed until their hunting ground can be reached), {} creatures, {} offers ready in {} ms", #MH.hunts, #MH.closed, registered, #MH.offers, math.floor((os.clock() - started) * 1000))
 end
 
 --- Every flushSeconds: the kills to the database, and the characters that logged out leave memory (their state is
