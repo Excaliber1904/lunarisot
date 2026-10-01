@@ -6,11 +6,11 @@
 --       { "hi", "Sorry, I'm busy!" },              -- this exact answer (what NpcHandler:say got, {keywords} kept)
 --       { "job", { "line 1", "line 2" } },          -- all of these (a table answer is joined with spaces)
 --       { "bye", false },                           -- no answer at all
---       { "name", function(answers) return ok, detail end },
+--       { "name", function(answers, bot) return ok, detail end },
 --   }, at = Position(...) }                         -- optional: where to stand instead of beside the NPC
--- Answers are caught where every NPC speaks (NpcHandler.say). Lines are 1.6 s apart (NPCs answer after a delay,
+-- Answers are caught where every NPC speaks (NpcHandler.say). Lines are 1.2 s apart (NPCs answer after a delay,
 -- teleports are rate-limited). The bot goes back to where it was and NpcHandler.say is restored. Needs 1 bot.
-local GAP = 1600
+local GAP = 1200
 
 local function beside(bot, npc)
 	local p = npc:getPosition()
@@ -43,9 +43,47 @@ return function(cases)
 			return realSay(self, message, npc, player, ...)
 		end
 
+		-- one step per line: check the answer to the line before, then say this one (an NPC's last line is checked by the
+		-- next NPC's first step, or the closing step)
 		local steps = {}
+		local pending
+		local function checkPending()
+			if not pending then
+				return
+			end
+			local p = pending
+			pending = nil
+			local answers = {}
+			for _, h in ipairs(heard) do
+				if h.npc == p.npc then
+					answers[#answers + 1] = h.text
+				end
+			end
+			local got = #answers == 0 and "(nothing)" or table.concat(answers, " | ")
+			local label = string.format('%s, "%s"', p.npc, p.text)
+			if p.expect == false then
+				t.check(#answers == 0, label .. ": no answer (got " .. got .. ")")
+			elseif type(p.expect) == "function" then
+				local ok, detail = p.expect(answers, Player(botId))
+				t.check(ok, label .. ": " .. tostring(detail or got))
+			else
+				local want = type(p.expect) == "table" and p.expect or { p.expect }
+				local missing = {}
+				for _, w in ipairs(want) do
+					local found = false
+					for _, a in ipairs(answers) do
+						found = found or a == w
+					end
+					if not found then
+						missing[#missing + 1] = w
+					end
+				end
+				t.check(#missing == 0, label .. (#missing == 0 and (": " .. got) or (': expected "' .. table.concat(missing, '" and "') .. '", got ' .. got)))
+			end
+		end
 		for _, case in ipairs(cases) do
 			steps[#steps + 1] = function(b)
+				checkPending()
 				local npc = Npc(case.npc)
 				local placed = false
 				if case.at then
@@ -55,47 +93,21 @@ return function(cases)
 					placed = beside(b, npc)
 				end
 				t.check(npc ~= nil and placed, string.format("%s is spawned and the bot stands beside it%s", case.npc, npc and "" or " (not found)"))
-				-- start each NPC fresh: no conversation left over from an earlier test
 				b:addHealth(b:getMaxHealth())
 			end
 			for i, line in ipairs(case.lines) do
 				local text, expect, channel = line[1], line[2], line.channel
 				steps[#steps + 1] = function(b)
+					checkPending()
 					heard = {}
+					pending = { npc = case.npc, text = text, expect = expect }
 					b:say(text, (channel == "say" or (channel == nil and i == 1)) and TALKTYPE_SAY or TALKTYPE_PRIVATE_PN)
-				end
-				steps[#steps + 1] = function()
-					local answers = {}
-					for _, h in ipairs(heard) do
-						if h.npc == case.npc then
-							answers[#answers + 1] = h.text
-						end
-					end
-					local got = #answers == 0 and "(nothing)" or table.concat(answers, " | ")
-					local label = string.format('%s, "%s"', case.npc, text)
-					if expect == false then
-						t.check(#answers == 0, label .. ": no answer (got " .. got .. ")")
-					elseif type(expect) == "function" then
-						local ok, detail = expect(answers)
-						t.check(ok, label .. ": " .. tostring(detail or got))
-					else
-						local want = type(expect) == "table" and expect or { expect }
-						local missing = {}
-						for _, w in ipairs(want) do
-							local found = false
-							for _, a in ipairs(answers) do
-								found = found or a == w
-							end
-							if not found then
-								missing[#missing + 1] = w
-							end
-						end
-						t.check(#missing == 0, label .. (#missing == 0 and (": " .. got) or (': expected "' .. table.concat(missing, '" and "') .. '", got ' .. got)))
-					end
 				end
 			end
 		end
-
+		steps[#steps + 1] = function()
+			checkPending()
+		end
 		local function finish(t)
 			NpcHandler.say = realSay
 			local b = Player(botId)

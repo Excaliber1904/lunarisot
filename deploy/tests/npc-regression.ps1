@@ -1,0 +1,51 @@
+# The shared NPC tests every NPC change must keep green (N1-N5, deploy/LAUNCH-PLAN.md "NPC completeness"): the audit's
+# npc001-npc023, the live shop windows against CipSoft's data (n1_shops_live + tools/npc-shops.php --received), the
+# spawns (n2_spawns), Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
+# Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
+# start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3]
+# -Only runs just the named parts (labels as in the summary; n3 = every N3 city test).
+param([switch]$Restart, [string[]]$Only = @())
+# (powershell -File passes "a,b" as one word)
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$out = "$R\logs\npc-regression-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+New-Item -ItemType Directory -Force $out | Out-Null
+$php = "$R\tools\php\php.exe"
+
+function Test-Wanted([string]$label) {
+	return $Only.Count -eq 0 -or $Only -contains $label -or ($label -like 'n3_*' -and $Only -contains 'n3')
+}
+
+function Invoke-Test([string]$label, [string[]]$arguments) {
+	if (-not (Test-Wanted $label)) { return }
+	$p = Start-Process powershell.exe -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1") + $arguments) `
+		-RedirectStandardOutput "$out\$label.txt" -RedirectStandardError "$out\$label.err.txt" -WindowStyle Hidden -PassThru
+	$p | Wait-Process
+	$text = Get-Content "$out\$label.txt"
+	$done = $text | Select-String '\] DONE '
+	$fails = $text | Select-String '\] FAIL '
+	foreach ($d in $done) { Write-Host ("{0,-22} {1}" -f $label, ($d.Line -replace '^.*\[test ([^\]]+)\] DONE', '$1:')) }
+	foreach ($f in $fails) { Write-Host ("  " + ($f.Line -replace '^\[[^\]]+\] \[info\] ', '')) }
+	if (-not $done) { Write-Host ("{0,-22} no result (see {1})" -f $label, "$out\$label.txt") }
+}
+
+$npcTests = Get-ChildItem "$PSScriptRoot\npc0*.lua" | ForEach-Object { $_.BaseName }
+Invoke-Test 'npc0xx' (@($(if ($Restart) { '-Restart' }), '-Bots', '1', '-Seconds', '300') + $npcTests | Where-Object { $_ })
+if (Test-Wanted 'n1_shops_live') {
+	$env:TIBIAOT_BOT_SHOPS = "$out\shops-received.txt"
+	Invoke-Test 'n1_shops_live' @('-Bots', '1', '-Seconds', '900', 'n1_shops_live')
+	$env:TIBIAOT_BOT_SHOPS = $null
+	& $php "$R\tools\npc-shops.php" $R --received "$out\shops-received.txt" *> "$out\shops-compare.txt"
+	Write-Host ("{0,-22} {1}" -f 'npc-shops --received', ((Get-Content "$out\shops-compare.txt" | Select-Object -Last 3) -join ' / '))
+}
+foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flow', 'p4_walter_flow', 'pp1_royal_guards') {
+	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
+}
+foreach ($t in Get-ChildItem "$PSScriptRoot\n3_*.lua" | Where-Object { $_.BaseName -ne 'n3_lib' } | ForEach-Object { $_.BaseName }) {
+	# 1.2 s a line and a placement per NPC (n3_lib.lua), plus a margin
+	$lines = (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern '^\s*\{ "').Count + (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern 'npc = ').Count
+	Invoke-Test $t @('-Bots', '1', '-Seconds', [string][int]($lines * 1.25 + 40), $t)
+}
+Write-Host "Results in $out"

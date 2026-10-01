@@ -17,9 +17,17 @@ foreach ($p in $Paths) {
 		$srcBlob = & $git -C $R hash-object --path="server/$rel" $src
 		$headBlob = & $git -C $R rev-parse --verify --quiet "HEAD:server/$rel"
 		if ($dstBlob -ne $srcBlob -and $dstBlob -ne $headBlob) {
-			Write-Host "REFUSED  $rel (the override differs from the committed server copy: merge by hand)"
-			$failed++
-			continue
+			# an earlier, uncommitted copy of the same work is fine: every line the override added (against the committed
+			# server file) is still in the new server file
+			$committed = @(& $git -C $R show "HEAD:server/$rel" 2>$null)
+			$new = [IO.File]::ReadAllLines($src)
+			$added = @([IO.File]::ReadAllLines($dst) | Where-Object { $committed -notcontains $_ })
+			$lost = @($added | Where-Object { $new -notcontains $_ })
+			if ($lost.Count -gt 0) {
+				Write-Host "REFUSED  $rel (the override has $($lost.Count) line(s) the server copy lacks, e.g. '$($lost[0].Trim())': merge by hand)"
+				$failed++
+				continue
+			}
 		}
 	}
 	New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
