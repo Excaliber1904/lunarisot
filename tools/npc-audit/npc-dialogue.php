@@ -13,7 +13,9 @@ $greetOnly = []; $greetText = []; $n = 0;
 foreach ($spawned as $l => [$name, $pos]) {
     if (!isset($files[$l])) continue; $n++;
     [$file, $s] = $files[$l];
-    $dialogue = preg_match('/addKeyword|MsgContains|MsgFind|sendMessages|message:lower|string\.find\(\s*message|clientId|travel|parseBank|learnSpell/', $s);
+    // TibiaOT helpers count as dialogue (custom_modules.lua: royal greetings and guards, busy greetings), and so does a
+    // FocusModule without greeting words (an NPC that never answers in Tibia either, e.g. the Prisoner)
+    $dialogue = preg_match('/addKeyword|MsgContains|MsgFind|sendMessages|message:lower|string\.find\(\s*message|clientId|travel|parseBank|learnSpell|addRoyal\w*Keyword|RoyalGuard\.listen|addBusyGreetKeyword|addModule\(FocusModule:new\(\),\s*[^,]+,\s*false/', $s);
     if ($dialogue) continue;
     $hasGreet = preg_match('/setMessage\(\s*MESSAGE_GREET/', $s);
     $voices = preg_match('/npcConfig\.voices\s*=\s*\{[^}]*text/s', $s);
