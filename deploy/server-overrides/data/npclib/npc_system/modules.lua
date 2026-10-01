@@ -84,7 +84,12 @@ if Modules == nil then
 			end
 		end
 		if parameters.text then
-			npcHandler:say(npcHandler:parseMessage(parameters.text, parseInfo, player, message), npc, player)
+			local text = parameters.text
+			-- TibiaOT: teachers' price lists by level lose their prices while spells come with the level (SpellTeaching)
+			if SpellTeaching and SpellTeaching.isAutomatic() then
+				text = SpellTeaching.levelList(text)
+			end
+			npcHandler:say(npcHandler:parseMessage(text, parseInfo, player, message), npc, player)
 		end
 
 		if parameters.ungreet then

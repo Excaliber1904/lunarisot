@@ -331,6 +331,24 @@ function SpellTeaching.answer(npc, player, npcHandler, spellName)
 	return true
 end
 
+-- a teacher's price list by level, without the prices: "For level 8 I have {Light} for free and {Find Person} for 80
+-- gold." becomes "At level 8: {Light} and {Find Person}. Every spell of your vocation is yours once you reach its level,
+-- no teacher needed." Any other text comes back unchanged (also a text of several messages, a table).
+function SpellTeaching.levelList(text)
+	if type(text) ~= "string" then
+		return text
+	end
+	local level, list = text:match("^For level (%d+) I have (.+)$")
+	if not level then
+		level, list = text:match("^For level (%d+) I can teach you (.+)$")
+	end
+	if not level then
+		return text
+	end
+	list = list:gsub(" for free", ""):gsub(" for [%d,]+ gold", "")
+	return string.format("At level %s: %s Every spell of your vocation is yours once you reach its level, no teacher needed.", level, list)
+end
+
 -- Adds a keyword which acts as a spell word
 function KeywordHandler:addSpellKeyword(keys, parameters)
 	local localKeys = keys
