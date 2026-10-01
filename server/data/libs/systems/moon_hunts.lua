@@ -833,6 +833,61 @@ function MH.buy(player, offerId)
 	return true, string.format("Here is your %s, for %s Moon Marks. You have %s left.%s", offer.name, number(offer.price), number(s.marks), where)
 end
 
+-- ------------------------------------------------------------------------------------------------------ GM
+
+--- /moonhunts <name>, finish: the character's running hunts get all their kills (playtests, and support after a
+--- crash lost kills). The missing kills count the first creature's base experience each.
+function MH.gmFinish(target)
+	local s = MH.state(target)
+	if not s then
+		return false, target:getName() .. " has no Moon Hunts loaded yet."
+	end
+	local names = {}
+	for slot = 1, MH.settings.slots do
+		local huntId = s.slots[slot]
+		if huntId then
+			local hunt, e = MH.byId[huntId], s.hunts[huntId]
+			if e.kills < hunt.kills then
+				local mType = MonsterType(hunt.creatures[1])
+				e.exp = e.exp + (hunt.kills - e.kills) * (mType and mType:experience() or 0)
+				e.kills = hunt.kills
+				s.dirty[huntId] = true
+			end
+			names[#names + 1] = hunt.name
+		end
+	end
+	if #names == 0 then
+		return false, target:getName() .. " has no running hunt."
+	end
+	MH.flush(target:getGuid())
+	MH.syncQuestLog(target)
+	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A gamemaster finished your Moon Hunts: " .. table.concat(names, ", ") .. ". Claim them at Orion.")
+	return true, string.format("%s's hunts are done: %s.", target:getName(), table.concat(names, ", "))
+end
+
+--- /moonhunts <name>, marks <n>: adds (or with a minus takes) Moon Marks to spend and earned, logged as a GM correction.
+function MH.gmMarks(target, amount, gmName)
+	local s = MH.state(target)
+	if not s then
+		return false, target:getName() .. " has no Moon Hunts loaded yet."
+	end
+	amount = math.max(amount, -s.marks, -s.earned)
+	if amount == 0 then
+		return false, "Nothing to change."
+	end
+	local oldRank = MH.rankIndex(s.earned)
+	s.marks = s.marks + amount
+	s.earned = s.earned + amount
+	MH.savePlayer(target:getGuid())
+	MH.log(target:getGuid(), "gm", (gmName or "gm"):sub(1, 32), amount, 0)
+	local newRank = MH.rankIndex(s.earned)
+	if newRank > oldRank then
+		MH.rankUp(target, newRank)
+	end
+	MH.syncQuestLog(target)
+	return true, string.format("%s: %+d Moon Marks (now %s to spend, %s earned, rank %s).", target:getName(), amount, number(s.marks), number(s.earned), MH.ranks[newRank].name)
+end
+
 -- ------------------------------------------------------------------------------------------------------ text
 
 function MH.lookText(player, lookDistance)
