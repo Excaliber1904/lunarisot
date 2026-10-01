@@ -52,31 +52,23 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local condition = Condition(CONDITION_FIRE)
-condition:setParameter(CONDITION_PARAM_DELAYED, 1)
-condition:addDamage(10, 1000, -10)
-
-local function creatureSayCallback(npc, creature, type, message)
+-- TibiaOT (N3): TibiaWiki: "He will burn you when you try to talk to him, resulting in a loss of 10 hp per turn" (no
+-- line of his is known). Greeting him burns the player (10 damage a second, 10 times) and he never talks. Before, he
+-- greeted like a town guard and only punished a one-word swear.
+local burn = TownGuard.burn(10)
+keywordHandler:addKeyword({
+	callback = function(_, message)
+		return FocusModule.messageMatcher(FOCUS_GREETWORDS, message)
+	end,
+}, function(npc, creature)
 	local player = Player(creature)
-	local playerId = player:getId()
-
-	if not npcHandler:checkInteraction(npc, creature) then
-		return false
-	end
-
-	if table.contains({ "fuck", "idiot", "asshole", "ass", "fag", "stupid", "tyrant", "shit", "lunatic" }, message) then
-		npcHandler:say("Take this!", npc, creature)
-		local player = Player(creature)
-		player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
-		player:addCondition(condition)
-		npcHandler:removeInteraction(npc, creature)
-		npcHandler:resetNpc(npc, creature)
+	if player then
+		player:getPosition():sendMagicEffect(CONST_ME_HITBYFIRE)
+		player:addCondition(burn)
 	end
 	return true
-end
+end)
 
-npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
-npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
-
+npcHandler:addModule(FocusModule:new(), npcConfig.name, false, false, false)
 -- npcType registering the npcConfig table
 npcType:register(npcConfig)
