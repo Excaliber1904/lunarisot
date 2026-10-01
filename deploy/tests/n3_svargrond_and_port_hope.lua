@@ -93,8 +93,8 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "sorcerer", "You have to look for Romir." },
 		{ "bye", "MAY YOUR WEAPON ALWAYS BE SHARP!" },
 		{ "hi", "LONG LIVE JARL SVEN, THE YOUNGER!" },
-		{ "you stupid IDIOTS", "Take this!" },
-		{ "job", false },
+		{ "you stupid IDIOTS", function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end },
+		{ "bye", function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if a == "MAY YOUR WEAPON ALWAYS BE SHARP!" then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end },
 	} },
 	{ npc = "Fynn", lines = {
 		{ "hi", "LONG LIVE JARL SVEN, THE YOUNGER!" },
@@ -188,8 +188,8 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "sorcerer", "You have to look for Romir." },
 		{ "bye", "MAY YOUR WEAPON ALWAYS BE SHARP!" },
 		{ "hi", "LONG LIVE JARL SVEN, THE YOUNGER!" },
-		{ "you stupid IDIOTS", "Take this!" },
-		{ "job", false },
+		{ "you stupid IDIOTS", function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end },
+		{ "bye", function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if a == "MAY YOUR WEAPON ALWAYS BE SHARP!" then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end },
 	} },
 	{ npc = "Sirik", lines = {
 		{ "hi", "LONG LIVE JARL SVEN, THE YOUNGER!" },
@@ -283,8 +283,8 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "sorcerer", "You have to look for Romir." },
 		{ "bye", "MAY YOUR WEAPON ALWAYS BE SHARP!" },
 		{ "hi", "LONG LIVE JARL SVEN, THE YOUNGER!" },
-		{ "you stupid IDIOTS", "Take this!" },
-		{ "job", false },
+		{ "you stupid IDIOTS", function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end },
+		{ "bye", function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if a == "MAY YOUR WEAPON ALWAYS BE SHARP!" then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end },
 	} },
 	{ npc = "Clark", lines = {
 		{ "hi", "Hello, Bot Tester 1. Please don't interrupt me for too long!" },

@@ -19,8 +19,8 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "guard", "This information is confidential." },
 		{ "bye", "Daraman's blessings!" },
 		{ "hi", "Daraman's blessings! Welcome to Darashia." },
-		{ "you stupid IDIOTS", "Take this!" },
-		{ "job", false },
+		{ "you stupid IDIOTS", function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end },
+		{ "bye", function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if a == "Daraman's blessings!" then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end },
 	} },
 	{ npc = "Morun", lines = {
 		{ "hi", "Daraman's blessings! Welcome to Darashia." },
@@ -40,8 +40,8 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "guard", "This information is confidential." },
 		{ "bye", "Daraman's blessings!" },
 		{ "hi", "Daraman's blessings! Welcome to Darashia." },
-		{ "you stupid IDIOTS", "Take this!" },
-		{ "job", false },
+		{ "you stupid IDIOTS", function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end },
+		{ "bye", function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if a == "Daraman's blessings!" then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end },
 	} },
 	{ npc = "Bozarn", lines = {
 		{ "hi", "Greetings. The master is waiting for you in the basement." },

@@ -16,7 +16,7 @@
 //              gets "children": [ { "words": ["yes"], "text": "..." }, ... ] (answers that only count right after it)
 //   voices     lines the NPC says on its own (added only when the file has none)
 //   healer     heals like the temple NPCs (fire, poison, energy, below 40 health); the value: its line when not hurt
-//   guard      punishes swearing in a conversation (custom_modules.lua TownGuard: "Take this!", a burn)
+//   guard      punishes swearing in a conversation (custom_modules.lua TownGuard: "Take this!", a burn; the talk goes on)
 //   template   name of an entry in the spec's "templates" whose fields this NPC shares (e.g. a city's guards)
 //   test       extra test lines [ ["say", "expected answer" or false or { "lua": "function(answers, bot) ... end" }] ];
 //              skipTest: true leaves the NPC out of the test; handWritten: true = only the test lines (the NPC file is by hand)
@@ -261,10 +261,12 @@ foreach ($spec['npcs'] as $npc) {
 				$t[] = ['bye', heard($npc['farewell'])];
 			}
 			if (!empty($npc['guard'])) {
-				// swearing in a conversation: "Take this!", a burn, and the talk ends
+				// swearing in a conversation: "Take this!" and a burn; the talk goes on (CipSoft: "bye" is still answered)
 				$t[] = ['hi', isset($npc['greet']) ? heard($npc['greet']) : null];
-				$t[] = ['you stupid IDIOTS', 'Take this!'];
-				$t[] = ['job', false];
+				$t[] = ['you stupid IDIOTS', ['lua' => 'function(answers, bot) local said = false for _, a in ipairs(answers) do said = said or a == "Take this!" end local burning = bot ~= nil and bot:getCondition(CONDITION_FIRE) ~= nil return said and burning, table.concat(answers, " | ") .. (burning and " (burning)" or " (not burning)") end']];
+				// the farewell (any answer when the spec has none); then the burn is put out, so the next guard's check sees a new one
+				$want = isset($npc['farewell']) ? 'a == ' . lua(heard($npc['farewell'])) : 'true';
+				$t[] = ['bye', ['lua' => 'function(answers, bot) if bot then bot:removeCondition(CONDITION_FIRE) end for _, a in ipairs(answers) do if ' . $want . ' then return true, a end end return false, #answers == 0 and "no answer: the talk ended" or table.concat(answers, " | ") end']];
 			}
 		}
 		$tests[] = [$npc['name'], $t];

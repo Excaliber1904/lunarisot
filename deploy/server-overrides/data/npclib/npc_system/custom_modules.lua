@@ -253,10 +253,12 @@ function NpcHandler:setDefaultAnswer(text)
 	end)
 end
 
--- TibiaOT (N3; pre-phase finding): a town guard punishes swearing said to it in a conversation (CipSoft transcripts:
--- "Take this!"). The words are the royal guards' (RoyalGuard.isSwearing: whole words and word starts, any case, also
--- in Default chat); the guard burns the player (10 damage a second, 10 times: the effect Canary's guard files used)
--- and ends the talk. Before, each guard file reacted only to a message that was exactly one lower-case word.
+-- TibiaOT (N3; pre-phase finding; A2): a town guard punishes swearing said to it in a conversation (CipSoft transcripts:
+-- "Take this!", and the talk goes on: the next word, "bye" too, is answered as usual). The words are the royal guards'
+-- (RoyalGuard.isSwearing: whole words and word starts, any case, also in Default chat). TibiaWiki "Burning": insulting a
+-- guard NPC burns you; condition = that burn (default 10 damage a second, 10 times; TownGuard.burn(n) for a recorded
+-- length), false = only the line (an NPC whose punishment no transcript records). Before, each guard file reacted only
+-- to a message that was exactly one lower-case word.
 TownGuard = {}
 
 function TownGuard.burn(rounds)
@@ -267,15 +269,17 @@ function TownGuard.burn(rounds)
 end
 
 function TownGuard.listen(npcHandler, condition)
-	condition = condition or TownGuard.burn(10)
+	if condition == nil then
+		condition = TownGuard.burn(10)
+	end
 	npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
 		local player = Player(creature)
 		if player and type(message) == "string" and npcHandler:checkInteraction(npc, creature) and npcHandler:isInRange(npc, creature) and RoyalGuard.isSwearing(message) then
 			npcHandler:say("Take this!", npc, creature)
-			player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
-			player:addCondition(condition)
-			npcHandler:resetNpc(npc, creature)
-			npcHandler:removeInteraction(npc, creature)
+			if condition then
+				player:getPosition():sendMagicEffect(CONST_ME_EXPLOSIONAREA)
+				player:addCondition(condition)
+			end
 			return false
 		end
 		return true
