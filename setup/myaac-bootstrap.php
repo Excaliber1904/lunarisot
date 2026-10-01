@@ -390,23 +390,10 @@ $pdo->exec("UPDATE myaac_menu SET link = 'monsters', blank = 0 WHERE link = 'htt
 $pdo->exec("UPDATE myaac_menu SET link = 'spells', blank = 0 WHERE link = 'https://tibia.fandom.com/wiki/Spells'");
 apply_tibiaot_settings();
 
-// Replace MyAAC's placeholder Downloads/Commands pages (a random Google Drive link and "!example").
-// Only while they still hold the defaults, so edits made later in Admin > Pages are kept.
-$downloadsBody = <<<'HTML'
-<div style="text-align: center;">
-<h2>Game client</h2>
-<p>{{ config.lua.serverName }} uses the Tibia <strong>{{ config.client / 100 }}</strong> client, already set up to connect here.</p>
-<p><a href="/files/LunarisOT-client.zip"><strong>Download the {{ config.lua.serverName }} client (Windows)</strong></a></p>
-<ol style="display: inline-block; text-align: left;">
-<li><a href="/account/create">Create an account</a> and a character on this website.</li>
-<li>Extract the zip anywhere and run <strong>bin\client.exe</strong>.</li>
-<li>Log in with your account's <strong>e-mail address</strong> and password.</li>
-</ol>
-<p>No IP changer is needed.</p>
-</div>
-HTML;
+// Replace MyAAC's placeholder Commands page ("!example"). Only while it still holds the default or one of our older lists,
+// so edits made later in Admin > Pages are kept.
 $commandsBody = <<<'HTML'
-<!-- lunarisot-commands v2: same list as !commands in the game -->
+<!-- lunarisot-commands v3: same list as !commands in the game -->
 <table class="myaac-table" style="border-collapse: collapse; width: 100%;" border="1">
 <thead><tr><td style="text-align: center;"><strong>Command</strong></td><td style="text-align: center;"><strong>Description</strong></td></tr></thead>
 <tbody>
@@ -421,9 +408,9 @@ $commandsBody = <<<'HTML'
 <tr><td>!deposit &lt;amount|all&gt;</td><td>Put gold into the bank.</td></tr>
 <tr><td>!withdraw &lt;amount&gt;</td><td>Take gold out of the bank.</td></tr>
 <tr><td>!transfer &lt;name&gt;, &lt;amount&gt;</td><td>Send gold from your bank to another character.</td></tr>
-<tr><td>!flask on|off</td><td>Whether used potions leave an empty flask.</td></tr>
+<tr><td>!flask on|off</td><td>On: empty flasks vanish when you drink a potion. Off: you keep them.</td></tr>
 <tr><td>!refill</td><td>Recharge rings and amulets for silver tokens.</td></tr>
-<tr><td>!hiddenshop on|off</td><td>Hide items you can't sell from NPC trade windows.</td></tr>
+<tr><td>!hiddenshop on|off</td><td>On: NPC sell lists show only the items you carry. Off: every item again.</td></tr>
 <tr><td>!livestream help</td><td>Stream your game to viewers (level 200+).</td></tr>
 <tr><td>!time</td><td>The time in the game world.</td></tr>
 <tr><td>!checktaint</td><td>Your Soul War taint level.</td></tr>
@@ -433,9 +420,6 @@ $commandsBody = <<<'HTML'
 </table>
 <p>Houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the client.</p>
 HTML;
-$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'downloads' AND body LIKE '%drive.google.com%'")->execute([$downloadsBody]);
-// The client zip lives in /files/: a /downloads/ folder would shadow MyAAC's /downloads page.
-$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/downloads/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
 // The website copies every item of a "... Sample" character into each new character, and the game gives the vocation's
 // starting gear at a character's first login (send_first_items.lua). A Sample that was ever logged in has that gear
 // saved, so new characters would start with two sets. Keep only the Samples' store inbox.
@@ -444,11 +428,14 @@ $pdo->exec("DELETE `i` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = 
 // 4 and up, so they were listed there (Rook Sample 1st in club, sword and axe). As hidden gamemasters they are left out
 // everywhere like the rest of the staff. New characters still start as players: MyAAC sets group 1 when it copies one.
 $pdo->exec("UPDATE `players` SET `group_id` = 4, `hide` = 1 WHERE `account_id` = 1 AND `name` LIKE '% Sample' AND `group_id` < 4");
-// LunarisOT branding on installs made before the rename: the first news post and the client zip.
+// LunarisOT branding on installs made before the rename: the first news post.
 $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
-$pdo->exec("UPDATE myaac_pages SET body = REPLACE(body, '/files/TibiaOT-client.zip', '/files/LunarisOT-client.zip') WHERE name = 'downloads'");
 // Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
-$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v2%'))")->execute([$commandsBody]);
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v3%'))")->execute([$commandsBody]);
+// The Downloads page is the lunaris-client plugin's (the clients with sizes and checksums, Phase 4). MyAAC routes database
+// pages before plugin pages, so MyAAC's placeholder (a random Google Drive link) and our own older default page are removed;
+// a page the owner wrote in Admin > Pages stays.
+$pdo->exec("DELETE FROM myaac_pages WHERE name = 'downloads' AND (body LIKE '%drive.google.com%' OR (body LIKE '%client.exe</strong>%' AND body LIKE '%No IP changer is needed.%'))");
 
 // Trust pages (setup/trust-pages.php, owner-reviewed): added when missing, and MyAAC's default rules page (with its
 // offensive example names) is replaced. Pages the owner edited in Admin > Pages are left alone.

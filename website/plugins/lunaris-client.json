@@ -1,6 +1,6 @@
 {
 	"name": "LunarisOT Client Services",
-	"description": "What the game client's login screen reads from the website: the Hint panel (/client/hints: the next events from the game's event calendar, read by the lunaris-events plugin, and LunarisOT tips).",
+	"description": "The client downloads page (the game client and the Lunaris Client, with sizes and checksums) and what the game client's login screen reads from the website: the Hint panel (/client/hints: the next events from the game's event calendar, read by the lunaris-events plugin, and LunarisOT tips).",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
@@ -12,7 +12,7 @@
 		}
 	},
 	"autoload": {
-		"pages": false,
+		"pages": true,
 		"pages-sub-folders": false,
 		"admin-pages": false,
 		"admin-pages-sub-folders": false,
