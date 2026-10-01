@@ -44,8 +44,10 @@ foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flo
 	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
 }
 foreach ($t in Get-ChildItem "$PSScriptRoot\n3_*.lua" | Where-Object { $_.BaseName -ne 'n3_lib' } | ForEach-Object { $_.BaseName }) {
-	# 1.2 s a line and a placement per NPC (n3_lib.lua), plus a margin
-	$lines = (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern '^\s*\{ "').Count + (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern 'npc = ').Count
-	Invoke-Test $t @('-Bots', '1', '-Seconds', [string][int]($lines * 1.25 + 40), $t)
+	# -Seconds is the bot's whole session: ~100 s to log in and start the test, then 1.2 s a line and ~2.4 s to place the
+	# bot beside each NPC (n3_lib.lua); a test that runs past it loses its bot ("Bot Tester 1 stayed online" fails)
+	$lines = (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern '^\s*\{ "').Count
+	$npcs = (Select-String -Path "$PSScriptRoot\$t.lua" -Pattern 'npc = ').Count
+	Invoke-Test $t @('-Bots', '1', '-Seconds', [string][int]($lines * 1.3 + $npcs * 3 + 150), $t)
 }
 Write-Host "Results in $out"
