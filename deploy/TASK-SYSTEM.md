@@ -63,9 +63,9 @@ How fast players earn (estimate, 25 playing days a month):
 |---|---|---|
 | Wanderer | 0 | Start |
 | Tracker | 50 | Shop: Moon Backpack, Boisterous Bull |
-| Hunter | 200 | Shop: Darklight Evoker outfit, Surly Steer |
-| Moonhunter | 500 | Shop: Darklight Evoker addons, Obstinate Ox |
-| Night Warden | 1,000 | Shop: Doom Knight outfit and addons, Glacier Wyrm, Bog Tyrant |
+| Hunter | 200 | Shop: Doom Knight outfit, Surly Steer |
+| Moonhunter | 500 | Shop: Doom Knight addons, Obstinate Ox |
+| Night Warden | 1,000 | Shop: Darklight Evoker outfit and addons, Glacier Wyrm, Bog Tyrant |
 | Lunar Legend | 2,000 | Shop: Crimson Fang |
 
 Shown in the look text ("He is a Night Warden of the Moon Hunts."), on the website's character page, and the first
@@ -84,12 +84,12 @@ stay for their quests.
 | Boisterous Bull (mount) | 150 | Tracker | |
 | Surly Steer (mount) | 300 | Hunter | |
 | Obstinate Ox (mount) | 450 | Moonhunter | |
-| Darklight Evoker outfit | 400 | Hunter | Real Tibia: Rotten Blood bundle (2023) |
-| Darklight Evoker first addon | 250 | Moonhunter | |
-| Darklight Evoker second addon | 250 | Moonhunter | |
-| Doom Knight outfit | 600 | Night Warden | Real Tibia: store, Dec 2023 |
-| Doom Knight first addon | 350 | Night Warden | |
-| Doom Knight second addon | 350 | Night Warden | |
+| Doom Knight outfit | 400 | Hunter | Real Tibia: store, Dec 2023 (600 coins) |
+| Doom Knight first addon | 250 | Moonhunter | |
+| Doom Knight second addon | 250 | Moonhunter | |
+| Darklight Evoker outfit | 600 | Night Warden | Real Tibia: Rotten Blood bundle, 2023 (1,500 coins). Owner 2026-10-01: the top outfit, so the higher tier (swapped with the Doom Knight) |
+| Darklight Evoker first addon | 350 | Night Warden | |
+| Darklight Evoker second addon | 350 | Night Warden | |
 | Glacier Wyrm (mount) | 700 | Night Warden | |
 | Bog Tyrant (mount) | 700 | Night Warden | |
 | Crimson Fang (mount) | 1,000 | Lunar Legend | |
