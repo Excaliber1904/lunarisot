@@ -339,6 +339,9 @@ function apply_tibiaot_settings(): void
 		'item_images_extension' => '.png',
 		// Shows the templates' "Shop" menu (Buy Lunari, VIP from the payments plugin). MyAAC has no shop pages of its own.
 		'gifts_system' => 'true',
+		// Character signatures (tools/signature) drew with Monotype's Arial Bold and a freeware font without its readme,
+		// neither ours to share; off until LunarisOT picks an SIL OFL font (A7, 2026-10-01). Both font files are removed.
+		'signature_enabled' => 'false',
 	];
 	$settings = \MyAAC\Settings::getInstance();
 	foreach ($values as $key => $value) {
