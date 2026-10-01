@@ -277,20 +277,29 @@ goshnarGreedTeleport:register()
 local setTaint = TalkAction("/removetaint")
 
 function setTaint.onSay(player, words, param)
+	-- TibiaOT (A5): the taint was looked up on the god who said it (nothing happened unless the god had that taint), a
+	-- missing level raised a Lua error, and nothing was said when the player had no such taint
 	local split = param:split(",")
-	local target = Player(split[1])
+	if #split < 2 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Usage: /removetaint <player>, <taint level 1-5>")
+		return true
+	end
+	local target = Player(split[1]:trim())
 	if not target then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Player is offline")
-		return false
+		return true
 	end
 
 	local taintLevel = split[2]:trim():lower()
-	local taintName = player:getTaintNameByNumber(tonumber(taintLevel))
+	local taintName = target:getTaintNameByNumber(tonumber(taintLevel))
 	if taintName ~= nil then
 		target:soulWarQuestKV():remove(taintName)
 		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You lose taint level: " .. taintLevel .. ", name: " .. taintName)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Removed taint level: " .. taintLevel .. ", name: " .. taintName .. " from player: " .. target:getName())
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, target:getName() .. " has no taint level " .. taintLevel .. ".")
 	end
+	return true
 end
 
 setTaint:separator(" ")
@@ -305,8 +314,14 @@ function changeMap.onSay(player, words, param)
 	elseif param == "inundate" then
 		Game.loadMap(SoulWarQuest.ebbAndFlow.mapsPath.inundate)
 	elseif param == "ebb" then
-		Game.loadMap(SoulWarQuest.ebbAndFlowmapsPath.ebbFlow)
+		-- TibiaOT (A5): was SoulWarQuest.ebbAndFlowmapsPath (a typo: a Lua error, nothing loaded)
+		Game.loadMap(SoulWarQuest.ebbAndFlow.mapsPath.ebbFlow)
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Usage: /changeflowmap empty, inundate or ebb")
+		return true
 	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Ebb and Flow map loaded: " .. param .. ".")
+	return true
 end
 
 changeMap:separator(" ")

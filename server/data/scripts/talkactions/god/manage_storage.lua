@@ -1,3 +1,24 @@
+-- TibiaOT (A5): Canary v3.6.1 has no storage names, so a name answered "-1"/"is not a number". A storage can now also be
+-- given as its path in the scripts, e.g. Storage.Quest.U8_2.TheInquisitionQuest.WalterGuard (or without "Storage.",
+-- or a global like JOIN_STOR); the value is stored as a number.
+local function storageKeyFrom(text)
+	text = (text or ""):trim()
+	local number = tonumber(text)
+	if number then
+		return number
+	end
+	for _, root in ipairs({ _G, Storage }) do
+		local node = root
+		for part in text:gmatch("[^%.]+") do
+			node = type(node) == "table" and node[part] or nil
+		end
+		if type(node) == "number" then
+			return node
+		end
+	end
+	return nil
+end
+
 function Player.getStorageValueTalkaction(self, param)
 	-- Sanity check for parameters
 	-- Example: /getstorage god, wheel.scroll.abridged
@@ -19,18 +40,18 @@ function Player.getStorageValueTalkaction(self, param)
 	end
 
 	-- Storage key Validation
-	local storageKey = tonumber(split[2]) or split[2]:trim()
+	local storageKey = storageKeyFrom(split[2])
 	if not storageKey then
-		self:sendCancelMessage("Invalid storage key or name.")
+		self:sendCancelMessage("Unknown storage: " .. split[2]:trim() .. " (a number or a path like Storage.Quest.U8_2.TheInquisitionQuest.WalterGuard).")
 		return true
 	end
 
 	-- Get the storage key
 	local storageValue = target:getStorageValue(storageKey)
 	if storageValue == nil then
-		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The storage with id: " .. split[2] .. " does not exist or is not set for player " .. target:getName() .. ".")
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The storage " .. split[2]:trim() .. " (" .. storageKey .. ") does not exist or is not set for player " .. target:getName() .. ".")
 	else
-		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The storage with id: " .. split[2] .. " from player " .. target:getName() .. " is: " .. storageValue .. ".")
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The storage " .. split[2]:trim() .. " (" .. storageKey .. ") of player " .. target:getName() .. " is: " .. storageValue .. ".")
 	end
 
 	return true
@@ -62,10 +83,10 @@ function Player.setStorageValueTalkaction(self, param)
 	end
 
 	-- Try to convert the first parameter to a number. If it's not a number, treat it as a storage name
-	local storageKey = tonumber(split[1])
-	if storageKey == nil then
-		logger.warn("The storage key is not a number.")
-		self:sendCancelMessage("The storage key is not a number.")
+	value = tonumber(value) or value
+	local storageKey = storageKeyFrom(split[1])
+	if storageKey == nil or type(value) ~= "number" then
+		self:sendCancelMessage("Unknown storage or value: use a number or a path like Storage.Quest.U8_2.TheInquisitionQuest.WalterGuard, and a number as the value.")
 	else
 		-- The key is a number, so call setStorageValue as before
 		if split[3] then

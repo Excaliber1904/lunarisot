@@ -16,10 +16,10 @@ function vipGod.onSay(player, words, param)
 	logCommand(player, words, param)
 
 	local params = param:split(",")
-	local action = params[1]:trim():lower()
-
-	local targetName = params[2]:trim()
-	if not action or not targetName then
+	-- TibiaOT (A5): without a name (or without anything) this raised a Lua error instead of showing the usage
+	local action = params[1] and params[1]:trim():lower() or ""
+	local targetName = params[2] and params[2]:trim() or ""
+	if action == "" or targetName == "" then
 		player:sendTextMessage(MESSAGE_LOOK, "Command invalid.\nUsage:\n/vip <action>, <name>, [, <value>]\n\nAvailable actions:\ncheck, adddays, removedays, remove")
 		return true
 	end

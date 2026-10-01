@@ -259,6 +259,18 @@ local playerFunctions = {
 	},
 }
 
+-- TibiaOT (A5): the word is lowercased before the lookup, so keys with capitals (maxHealth, maxMana, skullTime, addItem,
+-- removeItem) never matched ("Unknown attribute."): the tables are looked up without case. The value comes without the
+-- spaces after the comma, and as a number when it is one ("/attr maxhealth, 500").
+local function lowerKeys(functions)
+	local lowered = {}
+	for key, value in pairs(functions) do
+		lowered[key:lower()] = value
+	end
+	return lowered
+end
+itemFunctions, creatureFunctions, playerFunctions = lowerKeys(itemFunctions), lowerKeys(creatureFunctions), lowerKeys(playerFunctions)
+
 local attributes = TalkAction("/attr")
 
 function attributes.onSay(player, words, param)
@@ -274,7 +286,11 @@ function attributes.onSay(player, words, param)
 	position:getNextPosition(player:getDirection(), 1)
 
 	local split = param:split(",")
-	local itemFunction, creatureFunction, playerFunction = itemFunctions[split[1]:lower()], creatureFunctions[split[1]:lower()], playerFunctions[split[1]:lower()]
+	local key = split[1]:trim():lower()
+	local value = split[2] and split[2]:trim()
+	value = tonumber(value) or value
+	split[2] = value
+	local itemFunction, creatureFunction, playerFunction = itemFunctions[key], creatureFunctions[key], playerFunctions[key]
 	if itemFunction and itemFunction.isActive then
 		local item = Tile(position):getTopVisibleThing(player)
 		if not item or not item:isItem() then

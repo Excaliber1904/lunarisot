@@ -25,8 +25,20 @@ function addmount.onSay(player, words, param)
 
 	local mountParam = string.trim(split[2])
 	if mountParam == "all" then
-		for mountId = 1, 231 do
-			target:addMount(mountId)
+		-- TibiaOT (A5): was ids 1-231, so the newer mounts 232-236 were missing; now every id in mounts.xml
+		local file = io.open(CORE_DIRECTORY .. "/XML/mounts.xml", "r")
+		local xml = file and file:read("*a") or ""
+		if file then
+			file:close()
+		end
+		local count = 0
+		for mountId in xml:gmatch('<mount[^>]-%sid="(%d+)"') do
+			target:addMount(tonumber(mountId))
+			count = count + 1
+		end
+		if count == 0 then
+			player:sendCancelMessage("Could not read " .. CORE_DIRECTORY .. "/XML/mounts.xml.")
+			return true
 		end
 
 		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has added all mounts to you.", player:getName()))

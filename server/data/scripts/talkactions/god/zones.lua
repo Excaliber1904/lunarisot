@@ -24,16 +24,18 @@ function zones.onSay(player, words, param)
 		return true
 	end
 
+	-- TibiaOT (A5): without a zone name this raised a Lua error, and an unknown zone was passed on as `true` (another
+	-- Lua error); both now answer and stop
 	local function zoneFromParam()
-		local zoneName = params[2]:trim()
-		if not zoneName then
-			player:sendTextMessage(MESSAGE_HEALED, "Zone not found.")
-			return true
+		local zoneName = params[2] and params[2]:trim() or ""
+		if zoneName == "" then
+			player:sendTextMessage(MESSAGE_HEALED, "Usage: /zones " .. cmd .. ", <zone name> (/zones list shows the names).")
+			return nil
 		end
 		local zone = Zone.getByName(zoneName)
 		if not zone then
-			player:sendTextMessage(MESSAGE_HEALED, "Zone not found.")
-			return true
+			player:sendTextMessage(MESSAGE_HEALED, "Zone not found: " .. zoneName .. " (/zones list shows the names).")
+			return nil
 		end
 		return zone
 	end
