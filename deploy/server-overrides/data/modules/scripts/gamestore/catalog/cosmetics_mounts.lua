@@ -93,6 +93,15 @@ return {
 			description = "{character}\n{speedboost}\n\n<i>The vibrant colours and elegance of a Tangerine Flecked Koi, a Brass Speckled Koi, and an Ink Spotted Koi make them a fascinating sight to behold, and their boisterous nature and speed will make you the first to arrive wherever there are riches to gain. Wield your weapon as gracefully and effortlessly as your swimming companion glides through the water, and the two of you will make the perfect and most deadly pair.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
 		},
+		{ -- TibiaOT: D28, a real Tibia store mount the catalog lacked (870 coins, TibiaWiki Store/Mounts)
+			icons = { "Bumblebee.png" },
+			name = "Bumblebee",
+			price = 870,
+			id = 231,
+			description = "{character}\n{speedboost}\n\n<i>Round, fuzzy and far stronger than it looks, the Bumblebee carries its rider from flower to flower and from hunt to hunt with a cheerful hum.</i>",
+			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
+			state = GameStore.States.STATE_NEW,
+		},
 		{
 			icons = { "Bunny_Dray.png" },
 			name = "Bunny Dray",
@@ -472,6 +481,15 @@ return {
 			id = 59,
 			description = "{character}\n{speedboost}\n\n<i>If you are more interested in the achievements of science, you may enjoy a ride on the Golden Dragonfly, one of the new insect-like flying machines. Even if you do not move around, the wings of these unusual vehicles are always in motion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
+		},
+		{ -- TibiaOT: D28 (real Tibia store, 870 coins)
+			icons = { "Gorgon_Hydra.png" },
+			name = "Gorgon Hydra",
+			price = 870,
+			id = 223,
+			description = "{character}\n{speedboost}\n\n<i>Many heads, many tempers and one rider brave enough to hold the reins: the Gorgon Hydra turns every journey into a parade.</i>",
+			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
+			state = GameStore.States.STATE_NEW,
 		},
 		{
 			icons = { "Gorongra.png" },
