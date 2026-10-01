@@ -14,6 +14,10 @@ return function(t)
 	end
 	local T = GameStore.OfferTypes
 	local accountId = p:getAccountId()
+	-- start in the temple (a protection zone): the name change and the temple teleport are refused outside one while
+	-- in fight, and another test may have left the bot elsewhere (2026-10-01: one floor under Thais, both failed)
+	p:teleportTo(p:getTown():getTemplePosition())
+	t.check(Tile(p:getPosition()):hasFlag(TILESTATE_PROTECTIONZONE), BOT .. " starts in its temple (a protection zone)")
 	-- no extra capacity for the level 8 bot: the Store inbox weighs nothing (D19)
 
 	local function stubMsg(values)
