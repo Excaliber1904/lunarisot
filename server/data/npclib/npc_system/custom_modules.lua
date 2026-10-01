@@ -126,7 +126,8 @@ function RoyalGreeting.isGreeting(message, title)
 	if not MsgContains(message, title) then
 		return false
 	end
-	return MsgContains(message, "hail") or MsgContains(message, "salutations") or (title == "king" and MsgContains(message, "hello"))
+	-- "hello king" / "hello emperor" too (CipSoft transcripts: the royal and the emperor's guards)
+	return MsgContains(message, "hail") or MsgContains(message, "salutations") or ((title == "king" or title == "emperor") and MsgContains(message, "hello"))
 end
 
 function RoyalGreeting.isRude(message, title)
@@ -197,10 +198,15 @@ end
 
 -- The guard listens before its keywords (CALLBACK_ON_SAY), so it hears a player talking to the ruler both in the NPC
 -- channel and in Default chat (keywords skip Default chat while the player is in the conversation).
-function RoyalGuard.listen(npcHandler)
+-- scoldText: only that line, no punishment (Emperor Kruzak's guards: "How dare you!", no effect recorded)
+function RoyalGuard.listen(npcHandler, scoldText)
 	npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
 		local player = Player(creature)
 		if player and type(message) == "string" and npcHandler:checkInteraction(npc, creature) and npcHandler:isInRange(npc, creature) and RoyalGuard.isSwearing(message) then
+			if scoldText then
+				npcHandler:say(scoldText, npc, player)
+				return false
+			end
 			RoyalGuard.punish(npc, player, npcHandler)
 			return false
 		end
