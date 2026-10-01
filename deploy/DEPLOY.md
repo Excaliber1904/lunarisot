@@ -49,7 +49,10 @@ powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yo
 
 Creates in `deploy\out\`:
 - `tibiaot-bundle.tar.gz` (~33 MB): installer, datapack, website, login server
-- `LunarisOT-client.zip` (~360 MB): the 15.11 client, pointed at `https://play.yourdomain.com/login.php`
+- `LunarisOT-client.zip` (~360 MB): the 15.11 game client, pointed at `https://play.yourdomain.com/login.php`
+- `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`),
+  pointed at the same address; built only when the OTClient release files are in `otclient\4.1\` (Phase 4)
+- a `.sha256` file next to each
 
 ## 4. Upload and install
 
@@ -81,11 +84,12 @@ same command again. Re-running is safe.
 ## 5. Give players the client
 
 ```powershell
-scp deploy\out\LunarisOT-client.zip root@YOUR_VPS_IP:/var/www/tibiaot/files/
+scp deploy\out\LunarisOT-client.zip deploy\out\LunarisClient-4.1-windows.zip root@YOUR_VPS_IP:/var/www/tibiaot/files/
 ```
 
-The website's **Downloads** page already links it (`https://play.yourdomain.com/files/LunarisOT-client.zip`)
-with instructions: extract it and run `bin\client.exe`.
+The website's **Downloads** page lists every client file in that folder with its size and SHA-256 checksum (worked out
+once, the first visit after an upload takes a few seconds), with the steps: extract it and run `bin\client.exe` (game
+client) or `LunarisClient.exe`. A client that is not uploaded shows "Coming soon".
 
 Players create their account and character on the website, then log in to the client with their **email**.
 

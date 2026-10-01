@@ -339,6 +339,34 @@ and the Linux binary for the VPS bundle.
 - Menu: **Hall of Fame** under Community, right after Highscores (plugin lunaris-rankings); added only when missing, so re-runs do not move the menu.
 - Menu: **Moon Hunts** under Community, right after the Hall of Fame (plugin lunaris-rankings); added only when missing.
 
+## Lunaris Client (OTClient Redemption, `deploy/ltc/`)
+
+The Lunaris Client (LTC, D1/D6/D31-D33) is **OTClient Redemption** (github.com/opentibiabr/otclient) release 4.1, used
+under its **MIT licence** (copyright notice and our list of changes in `deploy/ltc/LICENSES.txt`, shipped inside the
+zip). The release files were downloaded with the owner's approval (2026-10-01) into `otclient\4.1\` and are not in git:
+`otclient-windows-solution-opengl.zip` (the program) and `otclient-android-release.zip` (its APK carries the same
+release's Lua modules and data in `assets/data.zip`). No C++ is changed or rebuilt: `deploy/ltc/build-ltc.ps1` takes the
+release program and data, removes what we may not or will not ship, copies our overlay `deploy/ltc/client/` and applies
+text patches that must each match exactly once (a newer OTClient that changed a patched line stops the build instead of
+shipping it). Output `deploy\out\LunarisClient-<version>-windows.zip` + `.sha256`; `deploy/build-bundle.ps1 -Domain`
+builds it for `https://<domain>/login.php`.
+
+| File | Change |
+|---|---|
+| `init.lua` | Our login server as the only server (`Servers_init` entry with its port and protocol 1511; HTTP login `httpLogin` only for an `http://` address, the VPS uses HTTPS; the release's sample external server removed), `Services.status` = our login server (players online, event schedule), website links for account, new account and Lunari. **`Services.clientAssets` off**: the release downloads CipSoft's client files from a third-party repository (dudantas/tibia-client, no licence) at first start; LTC ships our own 15.11 client's `assets`/`sounds` in `data/things/1511` and `data/sounds/1511`. Name "Lunaris Client" (window title), settings folder `lunarisclient` (`%APPDATA%`), organisation `lunarisot` (D32) |
+| `mods/game_bot` (removed), `mods/client_mods/mods.otmod` | **vBot (cavebot, targeting, scripting) not shipped** (D6: only the built-in helpers); the mod loader no longer asks for it |
+| `modules/game_wheel` (replaced) | **The release's Wheel of Destiny window is under a proprietary "JP CLIENT EULA" (JP / Elemental, 2025) that forbids redistribution**, so it is not shipped. Our stub module of the same name answers the wheel button and the server's wheel packet with a note: set the wheel in the official client, it is saved on the character (D31) |
+| `data/fonts/*.ttf` (removed) | Microsoft TrueType fonts (Verdana, Arial...) without a licence file; the client draws its interface with its own bitmap fonts |
+| `modules/client_entergame/entergame.lua` | **Crash fix**: the login request (`LoginHttp`) was only a Lua local while its C++ side ran on another thread, so the garbage collector could free it mid-request; LTC keeps it in `G.loginHttp` until the next login |
+| `modules/game_lunaris_helpers/` (new) | **The built-in helpers (D33)**, a top-bar button "Helpers": heal (spell words or a potion's item id) below a health %, mana potion below a mana % (10-90%, defaults 50/30), haste spell outside protection zones when it ran out, keep a chosen ring on ("use the ring I wear"). All off until turned on, one action every 1.1 seconds at most (the game allows one healing spell or potion a second; rings every 2 s), saved per character in the client's settings. They only say a spell, use an item on yourself or put on a ring, like the player's hotkeys: no walking, targeting, attacking or looting |
+| `modules/client_bottommenu/bottommenu.otui`, `bottommenu.lua`, `modules/client_topmenu/topmenu.otui`, `topmenu.lua`, `modules/client_locales/locales.otui`, `modules/client_options/styles/misc/help.otui`, `modules/game_store/game_store.lua`, `modules/client_entergame/entergame.otui` | **What players saw of OTClient itself** (found by looking at the built client): the login screen's big "OTClient Redemption" title (hidden; our background says LunarisOT; its font `martel.ttf` is Scriptorium Fonts' 1998 typeface, not shipped), a developer hint about configuring the boosted-creature panel with OTClient's wiki link (now four LunarisOT hints: commands, helpers, events, the wheel), the store's "get coins" button and Options > Help > Wiki/Info opening OTClient's GitHub (now our website), "Create New Account" opening an in-client form that posts CipSoft-style account requests (now opens the website's account page), the top bar's Discord/YouTube stream counters (hidden: no links yet), the first-start language picker's title drawn in garbled letters (`sans-bold-16px` -> `Verdana Bold-11px`), "1 players online" |
+| `modules/game_modaldialog/modaldialog.lua` | Server windows with choices (Moon Hunts, hirelings): OTClient cut every choice after 28 letters ("L3 Dragon Lords: 500 kills,") in a 245-pixel window. Choices keep up to 64 letters and the window grows to the widest one (at most 600 pixels) |
+| `data/images/background.png`, `clienticon.png` (new) | Placeholder LunarisOT art (a moon; `deploy/ltc/make-placeholder-art.ps1`) until Phase 5's brand art |
+
+Tests: `deploy/ltc/feasibility/run.ps1 [-Ltc]` with the test mod `deploy/ltc/feasibility/` and the server helper
+`deploy/tests/p4_otc_helper.lua` (logs in like a player, opens every game system, the helpers one by one, death;
+evidence in `logs/otc-feasibility-*`): stock OTClient 27/30, Lunaris Client 33/34 (`logs/otc-feasibility-20261001-073525`; the one failure, Cyclopedia > Character, is OTClient's own; all four helpers work). Android: not built yet (re-signing the APK needs Java/Android build tools or
+Docker, not installed; Phase 4 row in `deploy/LAUNCH-PLAN.md`).
 ## Maintenance tools (`tools/`)
 
 Re-run these after updating Canary or the map, before going live:

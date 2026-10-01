@@ -1,5 +1,7 @@
 # Builds the VPS upload bundle (deploy\out\tibiaot-bundle.tar.gz) from this tested local setup.
-# With -Domain it also builds the player client zip, pointed at https://<domain>/login.php.
+# With -Domain it also builds the player clients, pointed at https://<domain>/login.php: the game client zip and the
+# Lunaris Client zip (deploy\ltc\build-ltc.ps1), each with a .sha256 file. The website's Downloads page lists whatever
+# client files are in its files/ folder, with sizes and checksums.
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com
@@ -88,8 +90,20 @@ if ($Domain) {
 	$zip = "$Out\LunarisOT-client.zip"
 	tar -a -cf $zip -C (Split-Path $cs) LunarisOT-client
 	if ($LASTEXITCODE -ne 0) { throw "zip failed" }
-	Write-Host ("  {0:N0} MB  {1}" -f ((Get-Item $zip).Length / 1MB), $zip)
+	$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+	"{0}  LunarisOT-client.zip" -f $hash | Set-Content -Encoding ascii "$zip.sha256"
+	Write-Host ("  {0:N0} MB  {1}  sha256 {2}" -f ((Get-Item $zip).Length / 1MB), $zip, $hash)
 	Select-String "$cs\conf\config.ini" -Pattern '^(loginWebService|clientWebService|createAccountUrl)=' | ForEach-Object { "  " + $_.Line }
+
+	# the Lunaris Client (OTClient with our helpers, deploy\ltc): needs the OTClient release files in otclient\<version>
+	# (downloaded once with the owner's approval); same login address and website as the game client
+	if (Test-Path "$R\otclient\4.1\otclient-windows-solution-opengl.zip") {
+		Write-Host "Client: building the Lunaris Client for https://$Domain"
+		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\ltc\build-ltc.ps1" -Version 4.1 -LoginUrl "$base/login.php" -WebsiteUrl $base -Out $Out
+		if ($LASTEXITCODE -ne 0) { throw "Lunaris Client build failed" }
+	} else {
+		Write-Host "Client: the Lunaris Client is skipped (OTClient 4.1 files not in otclient\4.1)"
+	}
 }
 
 Write-Host "Done. Files are in $Out"

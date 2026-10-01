@@ -1,0 +1,8 @@
+Module
+  name: game_wheel
+  description: Lunaris Client - explains where to set the Wheel of Destiny (OTClient's wheel window is not licensed for sharing)
+  author: LunarisOT
+  sandboxed: true
+  scripts: [ wheel ]
+  @onLoad: init()
+  @onUnload: terminate()

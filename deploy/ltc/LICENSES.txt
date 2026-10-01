@@ -1,0 +1,44 @@
+Lunaris Client (LTC) - the LunarisOT game client
+==================================================
+
+Lunaris Client is built on OTClient Redemption (https://github.com/opentibiabr/otclient), release 4.1:
+
+    OTClient is made available under the MIT License
+    Copyright (c) 2010-2020 OTClient <https://github.com/edubart/otclient>
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+
+What LunarisOT changed (Lua modules, settings and pictures only):
+- our server as the only server, our website links, no download of game files
+  from third parties;
+- the bot module (cavebot, targeting) removed: LunarisOT's rules allow only the
+  built-in helpers (heal, mana, haste, keep a ring on);
+- OTClient's Wheel of Destiny window is not included (it comes under a separate
+  licence that does not allow sharing it); set your wheel in the official client,
+  it is saved on your character;
+- the login request is kept alive while it runs (a crash fix);
+- the store, help and new-account links open our website; the login screen
+  shows LunarisOT's hints instead of OTClient's title, developer hint and
+  stream counters; the language picker's title uses a font that draws right;
+- server windows with choices (Moon Hunts, hirelings) show whole lines;
+- the TrueType fonts are not included (licences unknown or not for sharing);
+- placeholder LunarisOT pictures.
+
+The game's graphics and sounds in data/things and data/sounds come from the game
+client and belong to their owners.

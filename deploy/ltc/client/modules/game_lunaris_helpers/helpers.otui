@@ -1,0 +1,133 @@
+HelperLabel < Label
+  text-auto-resize: true
+  color: #c0c0c0
+
+MainWindow
+  id: lunarisHelpersWindow
+  !text: tr('Helpers')
+  size: 320 330
+  @onEscape: modules.game_lunaris_helpers.hide()
+
+  CheckBox
+    id: healEnabled
+    !text: tr('Heal when health is below (percent):')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    width: 220
+
+  SpinBox
+    id: healPercent
+    anchors.top: healEnabled.top
+    anchors.right: parent.right
+    width: 50
+    minimum: 10
+    maximum: 90
+    focusable: true
+
+  HelperLabel
+    id: healHint
+    !text: tr('Spell words, or the item id of a potion:')
+    anchors.top: healEnabled.bottom
+    anchors.left: parent.left
+    margin-top: 4
+
+  TextEdit
+    id: healAction
+    anchors.top: healHint.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+
+  CheckBox
+    id: manaEnabled
+    !text: tr('Restore mana when below (percent):')
+    anchors.top: healAction.bottom
+    anchors.left: parent.left
+    width: 220
+    margin-top: 10
+
+  SpinBox
+    id: manaPercent
+    anchors.top: manaEnabled.top
+    anchors.right: parent.right
+    width: 50
+    minimum: 10
+    maximum: 90
+    focusable: true
+
+  HelperLabel
+    id: manaHint
+    !text: tr('Item id of a mana potion (268 = mana potion):')
+    anchors.top: manaEnabled.bottom
+    anchors.left: parent.left
+    margin-top: 4
+
+  TextEdit
+    id: manaAction
+    anchors.top: manaHint.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+
+  CheckBox
+    id: hasteEnabled
+    !text: tr('Keep hasted (outside safe zones), spell:')
+    anchors.top: manaAction.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+
+  TextEdit
+    id: hasteAction
+    anchors.top: hasteEnabled.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+
+  CheckBox
+    id: ringEnabled
+    !text: tr('Keep this ring on (item id):')
+    anchors.top: hasteAction.bottom
+    anchors.left: parent.left
+    width: 200
+    margin-top: 10
+
+  TextEdit
+    id: ringItem
+    anchors.top: ringEnabled.top
+    anchors.left: ringEnabled.right
+    anchors.right: parent.right
+    margin-left: 4
+
+  Button
+    id: currentRing
+    !text: tr('Use the ring I wear')
+    anchors.top: ringItem.bottom
+    anchors.right: parent.right
+    width: 130
+    margin-top: 4
+    @onClick: modules.game_lunaris_helpers.useCurrentRing()
+
+  HorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: okButton.top
+    margin-bottom: 8
+
+  Button
+    id: okButton
+    !text: tr('Save')
+    width: 64
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    @onClick: modules.game_lunaris_helpers.apply()
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 64
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_lunaris_helpers.hide()

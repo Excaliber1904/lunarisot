@@ -1,0 +1,10 @@
+Module
+  name: game_lunaris_helpers
+  description: LunarisOT's built-in helpers - heal, mana, haste, keep a ring on (D6; no walking, targeting or looting)
+  author: LunarisOT
+  sandboxed: true
+  autoload: true
+  autoload-priority: 999
+  scripts: [ helpers ]
+  @onLoad: init()
+  @onUnload: terminate()

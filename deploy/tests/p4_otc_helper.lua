@@ -1,0 +1,133 @@
+-- Phase 4 feasibility helper: runs on the server while OTClient (deploy/ltc/feasibility, same timeline) plays
+-- "Bot Tester 9". It waits for that character to log in, then does what a client can't ask for by itself: opens the
+-- forge, the market, the imbuing window, a house guest list and LunarisOT's welcome window (a modal window), puts the
+-- character next to a shop NPC and next to Orion, outside the temple with "Bot Tester 1" and a rat, sets up the Lunaris
+-- Client helpers' cases (half health, no mana + potions, a ring to put on) and finally kills it (with all blessings) for
+-- the death window. Started by deploy/ltc/feasibility/run.ps1 (-Bots 1, a long -Seconds).
+local NAME = "Bot Tester 9"
+
+local function freeNextTo(pos)
+	for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }) do
+		local p = Position(pos.x + d[1], pos.y + d[2], pos.z)
+		local tile = Tile(p)
+		if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and tile:getCreatureCount() == 0 then
+			return p
+		end
+	end
+	return nil
+end
+
+return function(t)
+	local start
+	local function bot()
+		return Player(NAME)
+	end
+	local function at(seconds, label, fn)
+		t.after(math.max(0, (start + seconds) * 1000 - os.time() * 1000), function(t)
+			local p = bot()
+			if not p then
+				t.log(string.format("T+%d %s: %s is not online", seconds, label, NAME))
+				return
+			end
+			local ok, err = pcall(fn, p)
+			t.check(ok and err ~= false, string.format("T+%d %s%s", seconds, label, ok and "" or (": " .. tostring(err))))
+		end)
+	end
+
+	local function schedule()
+		at(61, "opened the forge", function(p)
+			p:openForge()
+		end)
+		at(139, "opened the market", function(p)
+			-- the market opens for the depot last used (getDepotChest sets it, as opening a locker does)
+			p:getDepotChest(1, true)
+			p:openMarket()
+		end)
+		at(145, "opened the imbuing window", function(p)
+			p:openImbuementWindow()
+		end)
+		at(151, "sent a house guest list", function(p)
+			local house = Game.getHouses()[1]
+			p:sendHouseWindow(house, GUEST_LIST)
+		end)
+		at(157, "showed the welcome window", function(p)
+			TibiaOTWelcome.window(p):sendToPlayer(p)
+		end)
+		at(160, "next to a shop NPC", function(p)
+			for _, name in ipairs({ "Gorn", "Sam", "Frodo", "Tom" }) do
+				local npc = Npc(name)
+				local pos = npc and freeNextTo(npc:getPosition())
+				if pos then
+					p:teleportTo(pos)
+					t.log("next to " .. name .. " at " .. pos.x .. "," .. pos.y .. "," .. pos.z)
+					return true
+				end
+			end
+			return false
+		end)
+		at(172, "next to Orion", function(p)
+			local npc = Npc("Orion")
+			local pos = npc and freeNextTo(npc:getPosition())
+			if not pos then
+				return false
+			end
+			p:teleportTo(pos)
+		end)
+		at(184, "outside the temple with Bot Tester 1 and a rat", function(p)
+			local here = Position(32312, 32122, 7)
+			p:teleportTo(here)
+			local friend = Player("Bot Tester 1")
+			local spot = freeNextTo(here)
+			if friend and spot then
+				friend:teleportTo(spot)
+			end
+			local ratSpot = freeNextTo(here)
+			t.check(not Tile(here):hasFlag(TILESTATE_PROTECTIONZONE), "T+184 the spot is outside a protection zone (the helpers' haste needs that)")
+			return ratSpot ~= nil and Game.createMonster("Rat", ratSpot, false, true) ~= nil
+		end)
+		at(191, "took half the health (for the helpers' heal)", function(p)
+			p:addHealth(-math.floor(p:getHealth() / 2))
+		end)
+		-- each helper case is set up a few seconds before the client turns that helper on (heal 194, haste 200, mana 206,
+		-- ring 212), so a second of difference between the two timelines doesn't matter
+		at(205, "emptied the mana and gave 3 mana potions (for the helpers' mana)", function(p)
+			p:addMana(-p:getMana())
+			return p:addItem(268, 3) ~= nil
+		end)
+		at(211, "took off the ring and gave a life ring (for the helpers' ring)", function(p)
+			local worn = p:getSlotItem(CONST_SLOT_RING)
+			if worn then
+				worn:remove()
+			end
+			return p:addItem(3052, 1) ~= nil
+		end)
+		at(220, "killed (all blessings first)", function(p)
+			for id = 1, 8 do
+				if not p:hasBlessing(id) then
+					p:addBlessing(id, 1)
+				end
+			end
+			doTargetCombatHealth(0, p, COMBAT_PHYSICALDAMAGE, -100000, -100000, CONST_ME_NONE)
+		end)
+		t.after(math.max(0, (start + 232) * 1000 - os.time() * 1000), function(t)
+			t.check(bot() == nil, "after the death " .. NAME .. " is out of the game")
+			t.done()
+		end)
+	end
+
+	local waited = 0
+	local function wait(t)
+		if bot() then
+			start = os.time()
+			t.log(NAME .. " logged in, starting the timeline")
+			return schedule()
+		end
+		waited = waited + 1
+		if waited > 240 then
+			t.check(false, NAME .. " logged in within 120 s")
+			return t.done()
+		end
+		t.after(500, wait)
+	end
+	wait(t)
+end

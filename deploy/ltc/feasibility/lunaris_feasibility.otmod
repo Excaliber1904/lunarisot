@@ -1,0 +1,9 @@
+Module
+  name: lunaris_feasibility
+  description: LunarisOT Phase 4 feasibility run (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1500
+  scripts: [ feasibility ]
+  @onLoad: LunarisFeasibility.init()
