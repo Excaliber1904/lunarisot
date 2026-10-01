@@ -99,6 +99,8 @@ return function(cases)
 				local text, expect, channel = line[1], line[2], line.channel
 				steps[#steps + 1] = function(b)
 					checkPending()
+					-- some NPCs stand among monsters (An Ancient Priest's nomads and hyaenas killed the bot mid-test)
+					b:addHealth(b:getMaxHealth())
 					heard = {}
 					pending = { npc = case.npc, text = text, expect = expect }
 					b:say(text, (channel == "say" or (channel == nil and i == 1)) and TALKTYPE_SAY or TALKTYPE_PRIVATE_PN)
