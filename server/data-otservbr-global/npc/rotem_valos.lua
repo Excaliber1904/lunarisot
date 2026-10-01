@@ -116,6 +116,10 @@ keywordHandler:addKeyword({ "loot" }, StdModule.say, {
 keywordHandler:addKeyword({ "work" }, StdModule.say, { npcHandler = npcHandler, text = "We always need a hand charting Tibia. Our map of the world can't be detailed enough. Talk to me if you're interested or if you already have a map and lost it." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "Welcome to the Adventurers' Guild, my friend." })
 
+-- greeting and farewell from TibiaWiki's transcript (TibiaOT A3: Canary's default "Greetings, <name>." before)
+npcHandler:setMessage(MESSAGE_GREET, "Welcome to the Adventurers' Guild, my friend.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye, young adventurer.")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

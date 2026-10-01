@@ -153,6 +153,16 @@ keywordHandler:addKeyword(
 )
 keywordHandler:addKeyword({ "raids" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, raids. From time to time, a special horde of monsters appears somewhere on this world. You will see it when it happens - just follow the people rushing there! Or ask your fellow adventurers when and where a certain raid is expected." })
 
+-- greeting and farewell from TibiaWiki's transcript (TibiaOT A3: Canary's default "Greetings, <name>." before)
+npcHandler:setMessage(MESSAGE_GREET, {
+	"Hi there! You have surely come here because you have heard of me, and what a great {replicating} artist I am, right? ...",
+	"Or could it be that you haven't heard of me? Anyway, I am always on the hunt for beautiful and rare items. Almost a collector, you could say. ...",
+	"My grandfather taught me the art of carving and replicating. In my younger years I have also developed a knack for hunting. I once started to catalogue all the monsters in this world. ...",
+	"So I resorted to copying interesting artefacts that were found inside all those monsters. Just look at my display here. They look just like the real ones, eh? ...",
+	"Anyway, can you help me, please? You seem to be eager to fight against any monster that comes your way!",
+})
+npcHandler:setMessage(MESSAGE_FAREWELL, "Take care!")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

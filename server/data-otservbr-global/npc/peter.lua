@@ -67,37 +67,33 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission02, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission02) + 1) -- StorageValue for Questlog "Mission 02: Watching the Watchmen"
 			npcHandler:setTopic(playerId, 0)
 		end
-	elseif table.contains({ "pass", "gate" }, message:lower()) then
-		npcHandler:say("Pass the gate? If it must be. Are you headed for the {factory} or the former {trade quarter}?", npc, creature)
-		npcHandler:setTopic(playerId, 1)
-	elseif MsgContains(message, "factory") then
-		if npcHandler:getTopic(playerId) == 1 then
-			local destination = Position(32859, 31302, 7)
-			player:teleportTo(destination)
-			destination:sendMagicEffect(CONST_ME_TELEPORT)
-			npcHandler:setTopic(playerId, 0)
-		end
 	else
 		npcHandler:say("Listen, I don't get paid enough to chat with citizens. Move on.", npc, creature)
 	end
 	return true
 end
 
--- Travel without the need to say "pass", remove or comment this two lines if you want to keep the rpg
-keywordHandler:addKeyword({ "factory" }, StdModule.travel, { npcHandler = npcHandler, destination = Position(32859, 31302, 7) })
-keywordHandler:addKeyword({ "trade" }, StdModule.travel, { npcHandler = npcHandler, destination = Position(32854, 31302, 7) })
-
-local function onTradeRequest(npc, creature)
-	local player = Player(creature)
-	local playerId = player:getId()
-	if npcHandler:getTopic(playerId) == 1 then
-		local destination = Position(32854, 31302, 7)
+-- The gate (TibiaWiki: say "pass", then the destination). TibiaOT A3: OTServBR's shortcuts teleported on "factory" or
+-- "trade" without "pass" (with a ship's "Set the sails!"), and "trade quarter" after "pass" only got small talk. The
+-- destinations are answers to the gate question only (keyword children are checked first, right after it).
+local function throughGate(destination, text)
+	return function(npc, creature)
+		if not npcHandler:checkInteraction(npc, creature) then
+			return false
+		end
+		local player = Player(creature)
+		if text then
+			npcHandler:say(text, npc, creature)
+		end
 		player:teleportTo(destination)
 		destination:sendMagicEffect(CONST_ME_TELEPORT)
-		npcHandler:setTopic(playerId, 0)
-		npcHandler:say("Be on your guard. Some people are nice, some... aren't.", npc, creature)
+		return true
 	end
-	return true
+end
+for _, word in ipairs({ "%f[%a]pass%f[%A]", "%f[%a]gate%f[%A]" }) do
+	local gate = keywordHandler:addKeyword({ word }, StdModule.say, { npcHandler = npcHandler, text = "Pass the gate? If it must be. Are you headed for the {factory} or the former {trade quarter}?" })
+	gate:addChildKeyword({ "factory" }, throughGate(Position(32859, 31302, 7)))
+	gate:addChildKeyword({ "trade" }, throughGate(Position(32854, 31302, 7), "Be on your guard. Some people are nice, some... aren't."))
 end
 --Basic
 keywordHandler:addKeyword({ "alchemist quarter" }, StdModule.say, { npcHandler = npcHandler, text = "There it's even more smelly than in the factory quarter. Smells a bit like rotten eggs." })
@@ -118,7 +114,6 @@ keywordHandler:addKeyword({ "yalahar" }, StdModule.say, { npcHandler = npcHandle
 
 npcHandler:setMessage(MESSAGE_FAREWELL, "Goodbye citizen!")
 npcHandler:setMessage(MESSAGE_GREET, "Hello. Unless you have official business here or want to pass the gate, please move on.")
-npcHandler:setCallback(CALLBACK_ON_TRADE_REQUEST, onTradeRequest)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, false)
 

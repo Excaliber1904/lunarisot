@@ -63,6 +63,10 @@ keywordHandler:addKeyword({ "magic" }, StdModule.say, { npcHandler = npcHandler,
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "I am Zethra the wormbane." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am selling equipment of all kinds. Do you need anything?" })
 
+-- greeting and farewell from TibiaWiki's transcript (TibiaOT A3: Canary's default "Greetings, <name>." before)
+npcHandler:setMessage(MESSAGE_GREET, "Greetings |PLAYERNAME|. If you need some {equipment} for your adventures, just ask me for a {trade}.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye, |PLAYERNAME|.")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {

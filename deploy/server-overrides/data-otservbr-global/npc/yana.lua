@@ -256,6 +256,10 @@ keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, 
 keywordHandler:addKeyword({ "yana" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, that's my name. My mother chose it, it means prudence or cunningness in some old and almost forgotten Tibian language." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I'm collecting rare tokens made of metal or gemstones. At the moment, I'm interested in gold tokens. If you should happen to have some with you, I could exchange them for special weapons of different types." })
 
+-- greeting and farewell from TibiaWiki's transcript (TibiaOT A3: Canary's default "Greetings, <name>." before)
+npcHandler:setMessage(MESSAGE_GREET, "Blessings, |PLAYERNAME|! How may I help you? Do you wish to trade some {tokens}, prove your {worth} to receive powerful imbuements, or do you need some {information}?")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Farewell, |PLAYERNAME|.")
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, false)
 
 -- npcType registering the npcConfig table

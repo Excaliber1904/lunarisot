@@ -70,7 +70,9 @@ end
 keywordHandler:addGreetKeyword({ "charach" }, { npcHandler = npcHandler, text = "Ikem Charach maruk." })
 keywordHandler:addFarewellKeyword({ "futchi" }, { npcHandler = npcHandler, text = "Futchi!" })
 
-keywordHandler:addKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, onlyUnfocus = true, text = "Buta humak!" })
+-- CipSoft transcript: a plain "hi" gets "Buta humak!" and no talk; only the orcish "charach" starts one (TibiaOT A3: this
+-- keyword matched every word but never fired, onlyUnfocus without onlyFocus = false)
+keywordHandler:addBusyGreetKeyword("Buta humak!", npcHandler)
 
 keywordHandler:addKeyword({ "ikem", "goshak" }, StdModule.say, { npcHandler = npcHandler, text = "Ikem pashak porak, bata, dora. Ba goshak maruk?" })
 keywordHandler:addKeyword({ "goshak", "porak" }, StdModule.say, { npcHandler = npcHandler, text = "Ikem pashak charcha, burka, burka bata, hakhak. Ba goshak maruk?" })
@@ -100,6 +102,9 @@ addBuyableKeyword({ "burka", "bata" }, 3264, 1, 85, "Maruk goshak ta?")
 addBuyableKeyword("burka", 3294, 1, 30, "Maruk goshak ta?")
 -- Hatchet
 addBuyableKeyword("hakhak", 3276, 1, 85, "Maruk goshak ta?")
+
+-- CipSoft transcript: "goshak" alone (TibiaOT A3); after the longer "goshak ..." keywords, which must answer first
+keywordHandler:addKeyword({ "goshak" }, StdModule.say, { npcHandler = npcHandler, text = "Ba goshak maruk?" })
 
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Futchi.")
 
