@@ -1,0 +1,195 @@
+{
+    "city":  "Gray Beach Nostalgia Rookgaard",
+    "note":  "N3 batch 13 (deploy/LAUNCH-PLAN.md). Lines from CipSoft\u0027s transcripts (github.com/s2ward/tibia), drafted by tools/npc-audit/n3-draft.php and reviewed. Left for N4: Old Rock Boy\u0027s map mark (Blue Grotto) and Deepling news (a world change), the Peaceful Pooka\u0027s dream game (7 random outcomes), Asralius (the Rookie Guard death scene). Event NPCs not in the 15.11 client: Lora and Vigintius (20th anniversary), the three Percht sleighs (seasonal): left as they are. An Orc Guard already never answers (its file has no conversation code), as in Tibia.",
+    "npcs":  [
+                 {
+                     "name":  "Old Rock Boy",
+                     "source":  "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Gray_Beach/Old_Rock_Boy.txt)",
+                     "greet":  "Greetings traveller! I wonder what brings you here. I really do. Are you here to help us maybe? Or do you want the latest news perhaps? I really wonder.",
+                     "farewell":  "You are leaving so soon? Well, alright.",
+                     "walkaway":  "Ah... hey where did you go?",
+                     "keywords":  [
+                                      {
+                                          "words":  [
+                                                        "name"
+                                                    ],
+                                          "text":  "We are the Rock Boys. I am Old Rock Boy. The one over there is Rock Steady, not a very \u0027amusing\u0027 fellow, and that guy at the other end of the beach is Alternative."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "job"
+                                                    ],
+                                          "text":  "I am... we are overseers. Yes. Watchers. Keepers of this beach if you will. Of course there are some of us who devoted their life to other tasks, too. Like trading."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "rock"
+                                                    ],
+                                          "text":  "We were once called the \u0027Beach Boys\u0027 but we really aren\u0027t that agile anymore."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "qjell",
+                                                        "god"
+                                                    ],
+                                          "text":  "The only thing I know about this is that their god-king Qjell is the one that made the Deeplings what they are. Supposedly Qjell led them out of the dark and \u0027into the light\u0027. ...\nWhether he is a superstition or a real part of their history is beyond my knowledge."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "deeplings"
+                                                    ],
+                                          "text":  "Well, it seems these creatures are what inhabits the depths below us. So far they didn\u0027t directly show up here - but we know that they are down there. Waiting."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "heart of the sea",
+                                                        "gems"
+                                                    ],
+                                          "text":  "There once was a dark red ruby, the creatures of the deep called \u0027Heart of the Sea\u0027. It was lost over the centuries, however. ...\nAlthough quite primitive, this stone was cut in the vortexes of the sea in a most unusual way. Its distinctive shape was no coincidence, however. ...\nMaybe it was something they used to activate a mechanism of some sort. I believe the \u0027sacrifice\u0027 of the heart to their god is only a metaphor. I know where you could mine some rough red gems, though. You should mark the \u0027Blue Grotto\u0027 on your map - here."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "cut"
+                                                    ],
+                                          "text":  "It is possible to cut gems with the power of water. If you can find a vortex or drift down there strong enough to make stones break and swirl, put a rough red gem right into it. ...\nIf you can get it back out, the stone should look like a fine gem - closely resembling what the Deeplings called their \u0027Heart of the Sea\u0027. I know of a strong vortex where you could do that, on your map it should be right - there."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "coral"
+                                                    ],
+                                          "text":  "The creatures of the deep used dead coral to build large underwater structures. It should be possible to mine this material with the right tools. I know where you should find some fossilised coral. If you take look at your map, it\u0027s right - there. ...\nOnce you have the coral you should find a place to establish a passage. I believe you could build a set of steps to reach the upper caves with minimal effort just about - here, just mark this on your map."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "rogue"
+                                                    ],
+                                          "text":  "The inner temples of the Deeplings, the library and their sanctums where once guarded by the three highest ranked warriors of the deep. They went rogue a long time ago and are constantly amassing new forces in their pits deep in the black depths."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "pits"
+                                                    ],
+                                          "text":  "I know there must be at least three training pits where the battle leaders of the Deeplings can be found. ...\nIf they are really dragged away from what was once a great culture, they will start amassing their core forces right there. ...\nIf you can find one of the rogue guardians of Qjell and defeat him... well that would certainly be a massive blow to their invasion plans. You should be able to reach from this area on your map - right there."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "guardians"
+                                                    ],
+                                          "text":  "The inner temples of the Deeplings, the library and their sanctums where once guarded by the three highest ranked warriors of the deep. They went rogue a long time ago and are constantly amassing new forces in their pits deep in the black depths."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "library"
+                                                    ],
+                                          "text":  "As far as I know this was once a thriving centre of the Deepling culture. They abandoned this place a long time ago, however. Drowned Library is what we came to call it. Here, let me tell you where it is located on your map."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "first visitor"
+                                                    ],
+                                          "text":  "Well, he wasn\u0027t very talkative. Quite different from me, I\u0027d say. He did not spill many details about himself other than he was some kind of \u0027researcher\u0027. ...\nI think his name started with an S, yes. And he also mentioned a place called \u0027Endrom\u0027? Emdron? Or was it Erdoun? Ah, I really can\u0027t be bothered to remember everything anyone ever says. ...\nThis must have been many years ago or even longer, he was looking for something."
+                                      }
+                                  ],
+                     "voices":  [
+                                    "Come, come here!",
+                                    "Hey! You there! Come near, come!",
+                                    "A traveller on this strange island?"
+                                ]
+                 },
+                 {
+                     "name":  "Kizar",
+                     "source":  "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Various/Kizar.txt)",
+                     "greet":  "Greetings, brave adventurer!",
+                     "keywords":  [
+                                      {
+                                          "words":  [
+                                                        "name"
+                                                    ],
+                                          "text":  "My name is Kizar."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "job"
+                                                    ],
+                                          "text":  "I\u0027m kind of a butler of the First Dragon. I used to be a bard but I decided I needed a job change."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "butler"
+                                                    ],
+                                          "text":  "He has no unreasonable demands so the job is acceptable. Sometimes he\u0027s moody and some of his demands are strange, especially the deliveries he orders now and then. ...\nWell, rich and eccentric people are all the same, be they humans or dragons."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "deliveries"
+                                                    ],
+                                          "text":  "The boss has some kind of agreement with the amazons of the Green Claw Swamp. They sent us all the goods we need."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "goods"
+                                                    ],
+                                          "text":  "For a while they tried to train local wasps for deliveries, but later on they preferred to assign them to dragons."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "bard"
+                                                    ],
+                                          "text":  "Yes, I travelled from town to town to perform my songs - sometimes for the populace, sometimes for the nobility. But eventually it took its toll on me."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "toll"
+                                                    ],
+                                          "text":  "There is always this pressure and the possibility of failure. Also, there is a good chance that people hold you - a travelling stranger - responsible for everything from weather to bad harvests."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "responsible"
+                                                    ],
+                                          "text":  "I couldn\u0027t stand the pressure anymore and decided I\u0027d prefer working for a dragon."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "dragon"
+                                                    ],
+                                          "text":  "Yes he hired me as his butler so to say. He is a real pain sometimes and requires me to bath in hot water - along with loads of vegetables. However, he is also not worse than my boss before him."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "thais"
+                                                    ],
+                                          "text":  "I was born and raised there. Later I travelled the whole world as a bard."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "gods"
+                                                    ],
+                                          "text":  "I just try not to upset the gods."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "ferumbras"
+                                                    ],
+                                          "text":  "He was here as a visitor years ago. He left after a heated argument and never returned."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "excalibug"
+                                                    ],
+                                          "text":  "I wouldn\u0027t be surprised if that old scaleface hid it somewhere in his secret lair."
+                                      },
+                                      {
+                                          "words":  [
+                                                        "chess"
+                                                    ],
+                                          "text":  "Yes. At the time I invented it, it had little in common with the version you know today. I changed and perfected it step by step. But the backlash was horrible!"
+                                      }
+                                  ],
+                     "voices":  [
+                                    "Perhaps I should prepare a bath for him.",
+                                    "The First Dragon is somewhat restless today."
+                                ]
+                 }
+             ]
+}
