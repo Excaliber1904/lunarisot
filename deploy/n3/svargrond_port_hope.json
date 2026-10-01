@@ -1,0 +1,779 @@
+{
+    "city": "Svargrond and Port Hope",
+    "note": "N3 batch 9 (deploy/LAUNCH-PLAN.md). Lines from CipSoft's transcripts (github.com/s2ward/tibia), drafted by tools/npc-audit/n3-draft.php and reviewed. Eirik, Fynn and Sirik share one transcript (88 topics; swearing: TownGuard).",
+    "templates": {
+        "svargrondGuard": {
+            "greet": "LONG LIVE JARL SVEN, THE YOUNGER!",
+            "farewell": "MAY YOUR WEAPON ALWAYS BE SHARP!",
+            "keywords": [
+                {
+                    "words": [
+                        "how are you"
+                    ],
+                    "text": "I am healthy and vigilant. Always ready to make some raiders one head smaller."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I AM A BARBARIAN! Names are of no concern during work!! If somebody is calling for help, I will come."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "It's my duty to protect Svargrond and its citizens."
+                },
+                {
+                    "words": [
+                        "news"
+                    ],
+                    "text": "I am busy. Please ask the citizens for news."
+                },
+                {
+                    "words": [
+                        "rumour"
+                    ],
+                    "text": "I have no time to natter. Ask the citizens for rumours."
+                },
+                {
+                    "words": [
+                        "mission",
+                        "quest"
+                    ],
+                    "text": "Iskan told me that he has trouble with one of his dogs. I think he could need some help."
+                },
+                {
+                    "words": [
+                        "guard"
+                    ],
+                    "text": "I am a guard and proud to be a barbarian."
+                },
+                {
+                    "words": [
+                        "castle"
+                    ],
+                    "text": "You mean Frost Manor? It is the guildhall on top of the cliff."
+                },
+                {
+                    "words": [
+                        "graveyard"
+                    ],
+                    "text": "The sea is our graveyard! Our last journey to Everspring."
+                },
+                {
+                    "words": [
+                        "sewers"
+                    ],
+                    "text": "We don't have sewers here in Svargrond. Some Carliners told me about that invention. Sounds expedient."
+                },
+                {
+                    "words": [
+                        "rebellion"
+                    ],
+                    "text": "Who is up for a rebellion? Surely no one here in Svargrond."
+                },
+                {
+                    "words": [
+                        "resistance"
+                    ],
+                    "text": "The raiders attack us regularly but with that strategical good position of the city it is easy to hold them off."
+                },
+                {
+                    "words": [
+                        "scum"
+                    ],
+                    "text": "We will get rid of all that raider scum."
+                },
+                {
+                    "words": [
+                        "haunted",
+                        "undead"
+                    ],
+                    "text": "Some people say that Helheim is a haunted place because there is a rock that looks like a skull. Just a tale to scare kids if you ask me."
+                },
+                {
+                    "words": [
+                        "demon"
+                    ],
+                    "text": "We have tales about dark, evil creatures that can kill dozens of brave warriors in a blink of an eye. I'm glad that these are only tales."
+                },
+                {
+                    "words": [
+                        "tales"
+                    ],
+                    "text": "Once upon a time there was ..... WHO DO YOU THINK I AM! GO TO YOUR GRANDMOTHER FOR SUCH THINGS!! (idle)"
+                },
+                {
+                    "words": [
+                        "captain"
+                    ],
+                    "text": "Let me think......where could a captain be??? Think twice before you ask me silly questions!!! (idle)"
+                },
+                {
+                    "words": [
+                        "barbara"
+                    ],
+                    "text": "Is that a name?? Maybe it originates from 'barbarian'. I have to think about that... bye! (idle)"
+                },
+                {
+                    "words": [
+                        "noise"
+                    ],
+                    "text": "You heard something?? ALARM, RAIDER ATTACK!! (idle)"
+                },
+                {
+                    "words": [
+                        "breasts",
+                        "busty"
+                    ],
+                    "text": "NOT ME! With that thick fur clothes we are wearing, it is not easy to see... er... female characteristics."
+                },
+                {
+                    "words": [
+                        "green ferrets"
+                    ],
+                    "text": "Never heard of it. Is this some kind of a tree?"
+                },
+                {
+                    "words": [
+                        "army"
+                    ],
+                    "text": "Good idea, how many people do we need for an army? Maybe you can recruit a few hundreds of your friends? *GIGGLE*"
+                },
+                {
+                    "words": [
+                        "husky",
+                        "dog"
+                    ],
+                    "text": "The huskies here at Svargrond are allowed to roam as they like. ...\nIf they irritate you, hit them and they will run away. But be careful not to kill them if you don't want to get in trouble."
+                },
+                {
+                    "words": [
+                        "mammoth"
+                    ],
+                    "text": "Great animals and very tasty."
+                },
+                {
+                    "words": [
+                        "seals"
+                    ],
+                    "text": "You find them all around the Ice Islands. These damn Venorians hunt them with no mercy. I heard that Siflind wanted to do something against that."
+                },
+                {
+                    "words": [
+                        "penguin"
+                    ],
+                    "text": "Weird animals. Half fish half bird. They are all around here."
+                },
+                {
+                    "words": [
+                        "ice golem"
+                    ],
+                    "text": "Let me tell you something. There are so many dangers around here that a wandering ice block couldn't scare me."
+                },
+                {
+                    "words": [
+                        "frost giants"
+                    ],
+                    "text": "Big, stupid, dangerous and they live on Tyrsung. Nothing more to say about them."
+                },
+                {
+                    "words": [
+                        "chakoya"
+                    ],
+                    "text": "These chakoyas are nasty little creatures. Not very dangerous for an ambitious fighter but still nasty."
+                },
+                {
+                    "words": [
+                        "dragons"
+                    ],
+                    "text": "A special kind of them lives on Okolnir, the frost dragons. They adapted well to the cold conditions here."
+                },
+                {
+                    "words": [
+                        "geyser"
+                    ],
+                    "text": "I heard about that phenomenon. It's a pity that you can only find them on Okolnir. As this is the home of the frost dragons, it would be suicide to go there."
+                },
+                {
+                    "words": [
+                        "zora",
+                        "baltim"
+                    ],
+                    "text": "Never heard that name."
+                },
+                {
+                    "words": [
+                        "nor"
+                    ],
+                    "text": "Mhmmm, Nor? Nobody with that name lives here in Svargrond. Maybe he is one of the southerners that came here."
+                },
+                {
+                    "words": [
+                        "hjaern"
+                    ],
+                    "text": "It's a sacred place for us! Our shamans live there. Ask Iskan if you want to go there."
+                },
+                {
+                    "words": [
+                        "bertha"
+                    ],
+                    "text": "She trades with general goods. You can find her in her shop near the harbour."
+                },
+                {
+                    "words": [
+                        "nilsor"
+                    ],
+                    "text": "He is one of our shamans that live on Nibelor."
+                },
+                {
+                    "words": [
+                        "dankwart"
+                    ],
+                    "text": "He is the keeper of our Tavern. No need to explain where you find him."
+                },
+                {
+                    "words": [
+                        "hawkyr"
+                    ],
+                    "text": "He is the paladin trainer. You find him near the arena."
+                },
+                {
+                    "words": [
+                        "iskan"
+                    ],
+                    "text": "He is the leader of the dog sled. Last time I saw him he was with his dogs on the shelf ice north of the harbour."
+                },
+                {
+                    "words": [
+                        "jessica"
+                    ],
+                    "text": "She is the leader of the Carlin traders. She spends most of her time in the jewellery store which is also the bank of Svargrond. You find it south of the road between the harbour and the depot."
+                },
+                {
+                    "words": [
+                        "kjesse"
+                    ],
+                    "text": "You can find him at the temple to the west. He is the shaman of Svargrond."
+                },
+                {
+                    "words": [
+                        "lurik"
+                    ],
+                    "text": "He is the representative of the explorer's society here in Svargrond. You find him south of the road between the harbour and the depot."
+                },
+                {
+                    "words": [
+                        "nelly"
+                    ],
+                    "text": "She is the post office clerk. Follow the moaning and you will find her."
+                },
+                {
+                    "words": [
+                        "robert"
+                    ],
+                    "text": "HAA, he thinks his weapons are the best!! Too weak to hold a real barbarian axe! You find him near the arena."
+                },
+                {
+                    "words": [
+                        "romir"
+                    ],
+                    "text": "He is an old hermit who lives in a hut on the elevated plain north of Svargrond . He is some kind of male witch, you know what I mean? ...\nHe knows magic and all that. Maybe he teaches his knowledge to others."
+                },
+                {
+                    "words": [
+                        "thorwulf"
+                    ],
+                    "text": "He is the trainer for knights. You find him near the arena."
+                },
+                {
+                    "words": [
+                        "siflind"
+                    ],
+                    "text": "Ohh, old mother Siflind! She is a lovely shaman. You find her on Nibelor."
+                },
+                {
+                    "words": [
+                        "raiders"
+                    ],
+                    "text": "In fact they are also barbarians. The difference is that WE are civilised and THEY are not!"
+                },
+                {
+                    "words": [
+                        "elf"
+                    ],
+                    "text": "Too weak to hold a real weapon and too soft for the climate here. I've never seen one."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "How can somebody of that size drink that much?? I met a dwarf once but my memory of this evening is a little bit clouded."
+                },
+                {
+                    "words": [
+                        "svargrond"
+                    ],
+                    "text": "Svargrond is the only city here. Do you want to know where to find a shop, a trainer for a profession or a guildhall?"
+                },
+                {
+                    "words": [
+                        "hrodmir"
+                    ],
+                    "text": "This big, icy rock you're standing at right now. The raiders live in the middle and south of the big Formorgar glacier."
+                },
+                {
+                    "words": [
+                        "formorgar"
+                    ],
+                    "text": "There are valuable ores in the mines under the Formorgar glacier. But nobody who has ever tried to gather some has ever come back. I have no clue what's going on down there."
+                },
+                {
+                    "words": [
+                        "ice shelf"
+                    ],
+                    "text": "West of Svargrond is the Fimbul Ice Shelf, Nibelor and Grimlund are embedded in shelf ice, and in the north of Hrodmir are several small shelf ice fields."
+                },
+                {
+                    "words": [
+                        "fimbul"
+                    ],
+                    "text": "Fimbul Shelf is the name of the big shelf ice west of Svargrond. A good spot to go ice fishing."
+                },
+                {
+                    "words": [
+                        "grimlund"
+                    ],
+                    "text": "Stay away from there! It's the home of the chakoyas."
+                },
+                {
+                    "words": [
+                        "nibelor"
+                    ],
+                    "text": "It's a sacred place for us! Our shamans live there. Ask Iskan if you want to go there."
+                },
+                {
+                    "words": [
+                        "tyrsung"
+                    ],
+                    "text": "That is the big island east of Hrodmir. Venorian hunters settled there ..... or maybe they got eaten up by the frost giants."
+                },
+                {
+                    "words": [
+                        "okolnir"
+                    ],
+                    "text": "The third biggest island of all Ice Islands. Home of the frost dragons. Give me your money if you want to go there, you won't need it afterwards."
+                },
+                {
+                    "words": [
+                        "helheim"
+                    ],
+                    "text": "A small island north east of Tyrsung. Nothing important there. Maybe one of the fishermen can bring you there if you like to go."
+                },
+                {
+                    "words": [
+                        "camps"
+                    ],
+                    "text": "The raider camps are south of Hrodmir. The tribe to the east lives in a glacier cave. They call their settlement Ragnir. ...\nThe most southern camp is called Krimhorn and the raider caves to the west are called Bittermor."
+                },
+                {
+                    "words": [
+                        "join",
+                        "barbarian"
+                    ],
+                    "text": "Go find Sven our jarl if you want to join our community. At this time he should be at the tavern. Follow the main road to the west and at the furrier quarter turn south."
+                },
+                {
+                    "words": [
+                        "jarl",
+                        "leader"
+                    ],
+                    "text": "Our leader is Jarl Sven the Younger! You find him in the tavern west of the city."
+                },
+                {
+                    "words": [
+                        "sven"
+                    ],
+                    "text": "Sven the Younger is our jarl. At this time he should be at the tavern. Follow the main road to the west and at the furrier quarter turn south."
+                },
+                {
+                    "words": [
+                        "city"
+                    ],
+                    "text": "Svargrond is the only city here. Do you want to know where to find a shop, a trainer for a profession or a guildhall?"
+                },
+                {
+                    "words": [
+                        "guild",
+                        "trainer"
+                    ],
+                    "text": "The guild masters for paladins and knights are at the arena, the shamans on Nibelor surely can teach druids new things ...\nand Romir the old hermit who lives in a cave north of Svargrond may have some knowledge concerning magic."
+                },
+                {
+                    "words": [
+                        "guildhall"
+                    ],
+                    "text": "In the city you will find three guildhalls. Frost Manor is on top of the cliff ...\nCrystal Glance is north of the depot at the street which leads to the arena and Mammoth Belly is to the south, near the furrier quarter."
+                },
+                {
+                    "words": [
+                        "queen"
+                    ],
+                    "text": "Who?"
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "Let me think .......... Yes there have been a bunch of strange looking guys passing Svargrond and heading for the old mines. It somehow reminded me of a cult."
+                },
+                {
+                    "words": [
+                        "mines"
+                    ],
+                    "text": "There are valuable ores in the mines under the Formorgar glacier. But nobody who has ever tried to gather some has ever come back. I have no clue what's going on down there."
+                },
+                {
+                    "words": [
+                        "everspring"
+                    ],
+                    "text": "The happy hunting grounds are left for the afterlife. Ask the shamans if you want to know more about it."
+                },
+                {
+                    "words": [
+                        "years of the serpents"
+                    ],
+                    "text": "All of a sudden the years of the serpents ended. I am glad that we regained the contact with the rest of Tibia. ...\nStill, if you are very attentive, you may see a sea serpent. Not all of them have disappeared."
+                },
+                {
+                    "words": [
+                        "uman",
+                        "banor"
+                    ],
+                    "text": "I only know Chyll, the cold north wind, the father of frost."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "Wait, wait! Don't say a word, it's, it's ...\nthat very small guy with the hairy feet? No?"
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "I would love to have that legendary weapon. If you find it, bring it to me!"
+                },
+                {
+                    "words": [
+                        "arena"
+                    ],
+                    "text": "If you think you are strong enough, then try to fight there. You have to challenge waves of monsters that get stronger and stronger. ...\nThe entrance to the arena is a stairway north of the town, left of the town gate."
+                },
+                {
+                    "words": [
+                        "shops"
+                    ],
+                    "text": "Near the harbour you find the equipment shop, the branch of the explorer's society as well as the post office and the bank. ...\nRight-hand of the depot, which is in the centre of Svargrond, you find the furniture store ...\nAll weapon and armor traders linger at the arena in the North and the tavern is to the west."
+                },
+                {
+                    "words": [
+                        "post",
+                        "jewellery"
+                    ],
+                    "text": "The post office is next to the jewellery store. It is on the main road near the harbour."
+                },
+                {
+                    "words": [
+                        "tavern"
+                    ],
+                    "text": "Follow the main road to the west and at the furrier quarter turn south. It is the big fur tent in the west. You can't miss it."
+                },
+                {
+                    "words": [
+                        "depot"
+                    ],
+                    "text": "The depot is in the centre of Svargrond. No way to miss it."
+                },
+                {
+                    "words": [
+                        "sled"
+                    ],
+                    "text": "You can ask Iskan to bring you with his dog sled to Nibelor."
+                },
+                {
+                    "words": [
+                        "weapon",
+                        "armor"
+                    ],
+                    "text": "You can find the weapon and armor shops at the arena to the north. Talk to Robert."
+                },
+                {
+                    "words": [
+                        "fluids",
+                        "runes",
+                        "magic"
+                    ],
+                    "text": "I heard Nelly talking about runes and fluids. Ask her."
+                },
+                {
+                    "words": [
+                        "spells"
+                    ],
+                    "text": "That is a little too general. For what kind of profession do you need spells?"
+                },
+                {
+                    "words": [
+                        "knight"
+                    ],
+                    "text": "You have to look for Thorwulf."
+                },
+                {
+                    "words": [
+                        "druid"
+                    ],
+                    "text": "You have to look for Hjaern."
+                },
+                {
+                    "words": [
+                        "paladin"
+                    ],
+                    "text": "You have to look for Hawkyr."
+                },
+                {
+                    "words": [
+                        "sorcerer"
+                    ],
+                    "text": "You have to look for Romir."
+                }
+            ],
+            "guard": true,
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Svargrond): the three guards say the same"
+        }
+    },
+    "npcs": [
+        {
+            "name": "Eirik",
+            "template": "svargrondGuard"
+        },
+        {
+            "name": "Fynn",
+            "template": "svargrondGuard"
+        },
+        {
+            "name": "Sirik",
+            "template": "svargrondGuard"
+        },
+        {
+            "name": "Clark",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Port_Hope/Clark.txt)",
+            "greet": "Hello, |PLAYERNAME|. Please don't interrupt me for too long!",
+            "farewell": "Goodbye, |PLAYERNAME|.",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Clark."
+                },
+                {
+                    "words": [
+                        "interrupt",
+                        "job"
+                    ],
+                    "text": "I'm the captain of the guards and responsible for upholding law and order in the colony."
+                },
+                {
+                    "words": [
+                        "guards"
+                    ],
+                    "text": "The guards of Port Hope are led by Lord Seamus, a nobleman from Thais."
+                },
+                {
+                    "words": [
+                        "seamus"
+                    ],
+                    "text": "He is ill and I'm in charge of upholding the law now."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "Thais is a big city but if we do well enough here, Port Hope might one day rival its size."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The Venoreans are fine and generous people. It's a good thing that they put all this effort into this colony. I don't know what we would do if it weren't for them."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "It's a shame that those women still get away with their independence. Friends told me that too many of Thais's resources are wasted in useless projects, and the army is too weak to claim back our belongings."
+                },
+                {
+                    "words": [
+                        "ab'dendriel"
+                    ],
+                    "text": "My guess is that those elves are secretly allied with Carlin. I wouldn't trust an elf if I met one."
+                },
+                {
+                    "words": [
+                        "kazordoon"
+                    ],
+                    "text": "As long as the dwarfs stay there, it's alright for me to let them have this ugly piece of rock."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs are impressive fighters. The Venoreans talked about hiring some of them as mercenaries to help us out."
+                },
+                {
+                    "words": [
+                        "elves"
+                    ],
+                    "text": "My guess is that those elves are secretly allied with Carlin. I wouldn't trust an elf if I met one."
+                },
+                {
+                    "words": [
+                        "edron"
+                    ],
+                    "text": "The knights of Edron are somewhat arrogant. They keep the resources of the isle all to themselves instead of sharing them."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "A village of harmless cultists. They pose no real threat and could easily be integrated into the Thaian realm."
+                },
+                {
+                    "words": [
+                        "darama"
+                    ],
+                    "text": "This continent will be ours one day."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "This city is a threat to Thais's domination of Darama. Unfortunately, we are too weak to handle this threat."
+                },
+                {
+                    "words": [
+                        "lizard"
+                    ],
+                    "text": "They don't pose a real threat to us."
+                },
+                {
+                    "words": [
+                        "apes"
+                    ],
+                    "text": "Rest assured we'll handle this problem."
+                },
+                {
+                    "words": [
+                        "dworcs"
+                    ],
+                    "text": "They fear our power and hide in some caves."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "He is the enemy number one of the kingdom and all good people."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "I heard the knights of Edron hide it somewhere instead of using it for the good of the country."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "Our king can be proud of this colony."
+                },
+                {
+                    "words": [
+                        "jungle"
+                    ],
+                    "text": "The jungle is our first and foremost enemy."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "It is (the current time) pm right now."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "I guess a good part of the world is under Thaian rule."
+                }
+            ]
+        },
+        {
+            "name": "Yawno",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Port_Hope/Yawno.txt)",
+            "greet": "Mmhmn... eh? Ahm, so what is it... *yawn* Ya here for the fish, too? Or are you just here for some... *yawn* news?",
+            "farewell": "Yeah, yeah... bye, erm... *yawn*",
+            "keywords": [
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "...hmf ...\nHm - what? What? Did I... *yawn* well, what was ya question? Ah job, yes. ...\nWell... I'm a fisherman. Obviously. Can't ya see? I'm fishin' 'ere! Oh and now please be quiet, quiet *whisper* really quiet... ...\n...and maybe MOVE AWAY A LITTLE! THANKS. Ya're SCARING AWAY the... the... fish. *yawn* hmmnmnf..."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "The name's Yawno, providing the finest... fish in the whole... world... *yawn* of Tibia."
+                },
+                {
+                    "words": [
+                        "fish"
+                    ],
+                    "text": "Well, just between the two of us - the lake is still crystal clear right now. Ya know, it's TOO CLEAN. That ain't attract no shimmer swimmer, it doesn't. ...\nThe lake needs to be dirtier, filthier, murkier yupp. An' I bet ya don't know the secret, eh? How to get it real dirty? Corpses. Loads of corpses. Piles of 'em. Throw 'em into the water, eh. You'll see."
+                },
+                {
+                    "words": [
+                        "lake",
+                        "equivocolao"
+                    ],
+                    "text": "This lake is the only place shimmer swimmers can be caught. However, if the lake is too clean, they will not settle. My guess... *yawn* is that this lake has underground connections to... to... caves... *yawn*"
+                },
+                {
+                    "words": [
+                        "shimmer",
+                        "swimmer"
+                    ],
+                    "text": "It is the rarest of all fish! Hard to come by but worth every second... *yawn*... of time, ya invest. You only get a chance to catch him in extremely dirty water. ...\nAnd Lake Equivocolao is really the only place where it can be found. I am sure my old buddy Pemaret in Cormaya knows a thing or two about that bugger, too."
+                },
+                {
+                    "words": [
+                        "corpse"
+                    ],
+                    "text": "Throwing corpses into the water is the fastest way to make it dirty and murky - just perfect to attract shimmer swimmers. It doesn't even matter what kind of corpse, heh."
+                },
+                {
+                    "words": [
+                        "news"
+                    ],
+                    "text": "A... aaah... *yawn* maybe a shimmer swimmer will... appear... if... enough... *yawn*"
+                }
+            ],
+            "voices": [
+                "One of them... I just saw... *yawn* one of them...",
+                "Mmhnmnmnmmmh... no, nooo...! Lemme sleep... I don't wanna go to school...",
+                "It... *yawn* will show up... sooner or later... *yaaawn*"
+            ]
+        }
+    ]
+}
