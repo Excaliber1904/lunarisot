@@ -75,13 +75,13 @@ monster.voices = {
 	{ text = "Give up!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 9880 }, -- torch
 	{ name = "gold coin", chance = 77670, maxCount = 40 },
 	{ name = "spear", chance = 5140, maxCount = 2 },
 	{ name = "chain armor", chance = 3000 },
 	{ name = "plate shield", chance = 5000 },
-	{ id = 5090, chance = 910 }, -- treasure map
 	{ name = "rum flask", chance = 110 },
 	{ id = 5792, chance = 90 }, -- die
 	{ name = "bandana", chance = 880 },
@@ -91,6 +91,7 @@ monster.loot = {
 	{ name = "eye patch", chance = 530 },
 	{ name = "peg leg", chance = 520 },
 	{ name = "compass", chance = 9720 },
+	{ id = 5706, chance = 953 }, -- treasure map
 }
 
 monster.attacks = {

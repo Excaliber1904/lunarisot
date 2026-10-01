@@ -74,9 +74,10 @@ monster.voices = {
 	{ text = "Krccchht!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Crystal Coin", chance = 26770, minCount = 1, maxCount = 2 },
-	{ name = "Ripptor Scales", chance = 12850 },
+	{ name = "Ripptor Scales", chance = 12850, maxCount = 2 },
 	{ name = "Ultimate Health Potion", chance = 10570, minCount = 1, maxCount = 2 },
 	{ name = "Ripptor Claw", chance = 8280, minCount = 1, maxCount = 2 },
 	{ name = "Serpent Sword", chance = 1440 },

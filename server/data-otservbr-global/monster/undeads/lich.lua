@@ -90,10 +90,11 @@ monster.voices = {
 	{ text = "Come to me my children!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "white pearl", chance = 5000 },
-	{ name = "black pearl", chance = 5960, maxCount = 3 },
-	{ name = "gold coin", chance = 100000, maxCount = 139 },
+	{ name = "black pearl", chance = 5960 },
+	{ name = "gold coin", chance = 100000, maxCount = 140 },
 	{ name = "small emerald", chance = 2230, maxCount = 3 },
 	{ name = "platinum coin", chance = 19720 },
 	{ name = "yellow gem", chance = 690 },
@@ -110,6 +111,7 @@ monster.loot = {
 	{ name = "lightning boots", chance = 200 },
 	{ name = "small topaz", chance = 2430, maxCount = 3 },
 	{ name = "maxilla maximus", chance = 100 },
+	{ id = 3081, chance = 116 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -75,20 +75,21 @@ monster.voices = {
 	{ text = "NOOOOO!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 50320, maxCount = 165 }, -- gold coin
 	{ id = 3035, chance = 50320, maxCount = 30 }, -- platinum coin
 	{ id = 16119, chance = 9660, maxCount = 5 }, -- blue crystal shard
 	{ id = 16120, chance = 9660, maxCount = 5 }, -- violet crystal shard
 	{ id = 16121, chance = 9660, maxCount = 5 }, -- green crystal shard
-	{ id = 3032, chance = 9660, maxCount = 5 }, -- small emerald
-	{ id = 3030, chance = 7360, maxCount = 5 }, -- small ruby
-	{ id = 9057, chance = 7350, maxCount = 5 }, -- small topaz
-	{ id = 3033, chance = 7150, maxCount = 5 }, -- small amethyst
+	{ id = 3032, chance = 9660, maxCount = 10 }, -- small emerald
+	{ id = 3030, chance = 7360, maxCount = 10 }, -- small ruby
+	{ id = 9057, chance = 7350, maxCount = 10 }, -- small topaz
+	{ id = 3033, chance = 7150, maxCount = 10 }, -- small amethyst
 	{ id = 5887, chance = 5909, maxCount = 2 }, -- piece of royal steel
-	{ id = 238, chance = 22120, maxCount = 3 }, -- great mana potion
-	{ id = 7643, chance = 19500, maxCount = 3 }, -- ultimate health potion
-	{ id = 7642, chance = 18250, maxCount = 3 }, -- great spirit potion
+	{ id = 238, chance = 22120, maxCount = 10 }, -- great mana potion
+	{ id = 7643, chance = 19500, maxCount = 5 }, -- ultimate health potion
+	{ id = 7642, chance = 18250, maxCount = 10 }, -- great spirit potion
 	{ id = 3041, chance = 5000 }, -- blue gem
 	{ id = 3039, chance = 2200 }, -- red gem
 	{ id = 3038, chance = 5000 }, -- green gem
@@ -110,6 +111,18 @@ monster.loot = {
 	{ id = 24954, chance = 500, unique = true }, -- part of a rune
 	{ id = 22721, chance = 100000 }, -- gold token
 	{ id = 22516, chance = 100000 }, -- silver token
+	{ id = 3028, chance = 20000, maxCount = 10 }, -- small diamond
+	{ id = 3098, chance = 2000 }, -- ring of healing
+	{ id = 24965, chance = 500 }, -- thorn seed
+	{ id = 5910, chance = 18000, maxCount = 5 }, -- green piece of cloth
+	{ id = 7407, chance = 4000 }, -- haunted blade
+	{ id = 3318, chance = 100000 }, -- knight axe
+	{ id = 3392, chance = 2000 }, -- royal helmet
+	{ id = 8895, chance = 26000 }, -- rusted armor
+	{ id = 7452, chance = 12000 }, -- spiked squelcher
+	{ id = 5885, chance = 2000 }, -- flask of warrior's sweat
+	{ id = 3036, chance = 8000 }, -- violet gem
+	{ id = 6553, chance = 2000 }, -- ruthless axe
 }
 
 monster.attacks = {

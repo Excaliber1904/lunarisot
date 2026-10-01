@@ -75,10 +75,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3007, chance = 2000 }, -- crystal ring
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 70 },
+	{ name = "gold coin", chance = 50000, maxCount = 169 },
 	{ name = "small amethyst", chance = 5000, maxCount = 2 },
 	{ id = 3051, chance = 892 }, -- energy ring
 	{ name = "silver amulet", chance = 1020 },
@@ -90,6 +90,7 @@ monster.loot = {
 	{ name = "strong mana potion", chance = 7692 },
 	{ name = "mana potion", chance = 11711 },
 	{ id = 761, chance = 10000, maxCount = 10 }, -- flash arrow
+	{ id = 3048, chance = 3335 }, -- might ring
 }
 
 monster.attacks = {

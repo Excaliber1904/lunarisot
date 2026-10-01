@@ -75,10 +75,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 100000, maxCount = 3 }, -- platinum coin
-	{ id = 21203, chance = 9090 }, -- glooth bag
+	{ id = 21203, chance = 9090, maxCount = 2 }, -- glooth bag
 	{ id = 21816, chance = 7692 }, -- tainted glooth capsule
 	{ id = 238, chance = 5882 }, -- great mana potion
 	{ id = 21143, chance = 4000 }, -- glooth sandwich
@@ -100,6 +101,9 @@ monster.loot = {
 	{ id = 21158, chance = 502 }, -- glooth spear
 	{ id = 21165, chance = 502 }, -- rubber cap
 	{ id = 830, chance = 502 }, -- terra hood
+	{ id = 21179, chance = 996 }, -- glooth blade
+	{ id = 812, chance = 498 }, -- terra legs
+	{ id = 21180, chance = 985 }, -- glooth axe
 }
 
 monster.attacks = {

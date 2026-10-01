@@ -78,16 +78,17 @@ monster.voices = {
 	{ text = "Fire and destruction!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 69190, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 84140, maxCount = 9 }, -- platinum coin
-	{ id = 6558, chance = 20910, maxCount = 2 }, -- flask of demonic blood
+	{ id = 6558, chance = 20910 }, -- flask of demonic blood
 	{ id = 238, chance = 8590, maxCount = 2 }, -- great mana potion
-	{ id = 3033, chance = 3140, maxCount = 1 }, -- small amethyst
-	{ id = 3028, chance = 2930, maxCount = 1 }, -- small diamond
-	{ id = 3032, chance = 3530, maxCount = 1 }, -- small emerald
-	{ id = 3030, chance = 5760, maxCount = 1 }, -- small ruby
-	{ id = 9057, chance = 2840, maxCount = 1 }, -- small topaz
+	{ id = 3033, chance = 3140, maxCount = 2 }, -- small amethyst
+	{ id = 3028, chance = 2930, maxCount = 2 }, -- small diamond
+	{ id = 3032, chance = 3530, maxCount = 2 }, -- small emerald
+	{ id = 3030, chance = 5760, maxCount = 3 }, -- small ruby
+	{ id = 9057, chance = 2840, maxCount = 2 }, -- small topaz
 	{ id = 3041, chance = 220 }, -- blue gem
 	{ id = 6299, chance = 340 }, -- death ring
 	{ id = 6499, chance = 10660 }, -- demonic essence
@@ -103,6 +104,7 @@ monster.loot = {
 	{ id = 5944, chance = 14560 }, -- soul orb
 	{ id = 8074, chance = 80 }, -- spellbook of mind control
 	{ id = 3071, chance = 910 }, -- wand of inferno
+	{ id = 3039, chance = 813 }, -- red gem
 }
 
 monster.attacks = {

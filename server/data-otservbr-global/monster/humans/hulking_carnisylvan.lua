@@ -72,12 +72,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 30 },
+	{ name = "platinum coin", chance = 70000, maxCount = 23 },
 	{ id = 3115, chance = 27670, maxCount = 1 }, -- bone
-	{ name = "great health potion", chance = 14990, maxCount = 4 },
+	{ name = "great health potion", chance = 14990, maxCount = 2 },
 	{ name = "carnisylvan bark", chance = 12100, maxCount = 1 },
-	{ name = "carnisylvan finger", chance = 10090, maxCount = 2 },
+	{ name = "carnisylvan finger", chance = 10090 },
 	{ name = "terra hood", chance = 7200 },
 	{ name = "terra boots", chance = 4900 },
 	{ name = "knight axe", chance = 3460 },

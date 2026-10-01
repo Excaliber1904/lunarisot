@@ -76,12 +76,16 @@ monster.voices = {
 	{ text = "Graaawwwr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 64000, maxCount = 53 },
 	{ name = "meat", chance = 34000 },
 	{ name = "wolf paw", chance = 7900 },
 	{ name = "flaming arrow", chance = 15000, maxCount = 8 },
 	{ name = "fiery heart", chance = 7900 },
+	{ id = 3028, chance = 500 }, -- small diamond
+	{ id = 3071, chance = 500 }, -- wand of inferno
+	{ id = 3280, chance = 120 }, -- fire sword
 }
 
 monster.attacks = {

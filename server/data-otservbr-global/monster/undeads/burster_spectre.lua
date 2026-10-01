@@ -76,12 +76,12 @@ monster.voices = {
 	{ text = "We came tooo thiiiiss wooorld to... get youuu!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ name = "great spirit potion", chance = 100000, maxCount = 3 },
 	{ name = "protection amulet", chance = 15000 },
 	{ name = "life crystal", chance = 12050 },
-	{ name = "silver amulet", chance = 15000 },
 	{ name = "wand of voodoo", chance = 11050 },
 	{ name = "wand of cosmic energy", chance = 11800 },
 	{ name = "dragon necklace", chance = 16600 },
@@ -98,6 +98,7 @@ monster.loot = {
 	{ name = "shockwave amulet", chance = 620 },
 	{ name = "strange symbol", chance = 720 },
 	{ name = "hexagonal ruby", chance = 480 },
+	{ id = 30203, chance = 2062 }, -- blue ectoplasm
 }
 
 monster.attacks = {

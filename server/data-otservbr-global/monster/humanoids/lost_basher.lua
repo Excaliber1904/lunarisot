@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Yhouuuu!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "piggy bank", chance = 4450 },
 	{ name = "gold coin", chance = 60000, maxCount = 100 },
@@ -102,6 +103,11 @@ monster.loot = {
 	{ name = "bonecarving knife", chance = 7320 },
 	{ name = "basalt fetish", chance = 8800 },
 	{ name = "basalt figurine", chance = 9470 },
+	{ id = 17855, chance = 11847 }, -- red hair dye
+	{ id = 17847, chance = 12116 }, -- wimp tooth chain
+	{ id = 17831, chance = 7541 }, -- bone fetish
+	{ id = 3097, chance = 2422 }, -- dwarven ring
+	{ id = 3318, chance = 915 }, -- knight axe
 }
 
 monster.attacks = {

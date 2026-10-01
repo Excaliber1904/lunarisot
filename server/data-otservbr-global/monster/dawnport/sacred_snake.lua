@@ -62,8 +62,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "eggs of a sacred snake", chance = 100000, maxCount = 20 },
+	{ name = "eggs of a sacred snake", chance = 100000 },
 }
 
 monster.attacks = {

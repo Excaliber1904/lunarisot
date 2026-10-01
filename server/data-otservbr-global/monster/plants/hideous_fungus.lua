@@ -83,8 +83,9 @@ monster.voices = {
 	{ text = "Munch munch munch!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 197 },
+	{ name = "gold coin", chance = 100000, maxCount = 199 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ name = "war hammer", chance = 4010 },
 	{ name = "white piece of cloth", chance = 6430 },

@@ -86,13 +86,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 95000, maxCount = 243 }, -- gold coin
-	{ id = 238, chance = 10000, maxCount = 5 }, -- great mana potion
-	{ id = 239, chance = 5000, maxCount = 5 }, -- great health potion
-	{ id = 3035, chance = 37500, maxCount = 5 }, -- platinum coin
-	{ id = 3042, chance = 15000, maxCount = 5 }, -- scarab coin
+	{ id = 238, chance = 10000, maxCount = 4 }, -- great mana potion
+	{ id = 239, chance = 5000, maxCount = 4 }, -- great health potion
+	{ id = 3035, chance = 37500, maxCount = 15 }, -- platinum coin
+	{ id = 3042, chance = 15000, maxCount = 4 }, -- scarab coin
 	{ id = 3328, chance = 5000 }, -- daramian waraxe
+	{ id = 3027, chance = 100000, maxCount = 5 }, -- black pearl
+	{ id = 3025, chance = 28125 }, -- ancient amulet
+	{ id = 3440, chance = 2865 }, -- scarab shield
+	{ id = 3017, chance = 2083 }, -- silver brooch
+	{ id = 8896, chance = 521 }, -- slightly rusted armor
+	{ id = 8899, chance = 781 }, -- slightly rusted legs
+	{ id = 8894, chance = 260 }, -- heavily rusted armor
 }
 
 monster.attacks = {

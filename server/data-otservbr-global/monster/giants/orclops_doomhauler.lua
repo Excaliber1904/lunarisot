@@ -79,8 +79,9 @@ monster.voices = {
 	{ text = "Me strong, you weak!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 50320, maxCount = 185 }, -- gold coin
+	{ id = 3031, chance = 50320, maxCount = 184 }, -- gold coin
 	{ id = 3724, chance = 50320, maxCount = 3 }, -- red mushroom
 	{ id = 236, chance = 50320 }, -- strong health potion
 	{ id = 3078, chance = 20000 }, -- mysterious fetish
@@ -92,13 +93,13 @@ monster.loot = {
 	{ id = 3030, chance = 2510, maxCount = 3 }, -- small ruby
 	{ id = 7452, chance = 1940 }, -- spiked squelcher
 	{ id = 8015, chance = 1000, maxCount = 2 }, -- onion
-	{ id = 9057, chance = 8870, maxCount = 3 }, -- small topaz
-	{ id = 16123, chance = 9700 }, -- brown crystal splinter
+	{ id = 9057, chance = 8870, maxCount = 2 }, -- small topaz
+	{ id = 16123, chance = 9700, maxCount = 2 }, -- brown crystal splinter
 	{ id = 17828, chance = 15290, maxCount = 3 }, -- pair of iron fists
 	{ id = 2966, chance = 910 }, -- war drum
 	{ id = 7439, chance = 910 }, -- berserk potion
 	{ id = 10457, chance = 910 }, -- beetle necklace
-	{ id = 23811, chance = 300 }, -- reinvigorating seeds
+	{ id = 7419, chance = 120 }, -- dreaded cleaver
 }
 
 monster.attacks = {

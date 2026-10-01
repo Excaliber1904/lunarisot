@@ -68,6 +68,7 @@ monster.voices = {
 	{ text = "Hissss!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "great health potion", chance = 2775, maxCount = 2 },
 	{ name = "red lantern", chance = 100000 },
@@ -76,6 +77,9 @@ monster.loot = {
 	{ name = "zaoan legs", chance = 2625 },
 	{ name = "zaogun flag", chance = 11250 },
 	{ name = "zaogun shoulderplates", chance = 100000 },
+	{ id = 3031, chance = 76190, maxCount = 136 }, -- gold coin
+	{ id = 3032, chance = 14286, maxCount = 10 }, -- small emerald
+	{ id = 10451, chance = 500 }, -- jade hat
 }
 
 monster.attacks = {

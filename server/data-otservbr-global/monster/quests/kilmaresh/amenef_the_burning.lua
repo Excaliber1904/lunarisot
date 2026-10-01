@@ -64,6 +64,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 4494, maxCount = 1 },
 	{ name = "slightly rusted legs", chance = 1392 },
@@ -94,6 +95,8 @@ monster.loot = {
 	{ name = "sacred tree amulet", chance = 127 },
 	{ name = "golden mask", chance = 63 },
 	{ name = "mercenary sword", chance = 63 },
+	{ id = 37002, chance = 254 }, -- tagralt-inlaid scabbard
+	{ id = 31323, chance = 508 }, -- sea horse figurine
 }
 
 monster.attacks = {

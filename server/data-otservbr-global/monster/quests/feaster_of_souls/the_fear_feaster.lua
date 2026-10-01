@@ -71,8 +71,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 96080, maxCount = 2 },
+	{ name = "crystal coin", chance = 96080, maxCount = 3 },
 	{ name = "white gem", chance = 52940, maxCount = 2 },
 	{ name = "moonstone", chance = 52940, maxCount = 2 },
 	{ name = "ultimate mana potion", chance = 43140, maxCount = 6 },
@@ -96,6 +97,9 @@ monster.loot = {
 	{ name = "bloody tears", chance = 1500 },
 	{ name = "ghost chestplate", chance = 150 },
 	{ name = "spooky hood", chance = 150 },
+	{ id = 32622, chance = 1000 }, -- giant amethyst
+	{ id = 32623, chance = 1000 }, -- giant topaz
+	{ id = 32624, chance = 1818 }, -- amber with a bug
 }
 
 monster.attacks = {

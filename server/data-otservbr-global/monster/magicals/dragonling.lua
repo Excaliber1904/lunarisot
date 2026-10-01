@@ -81,10 +81,9 @@ monster.voices = {
 	{ text = "FIYAH", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 37500, maxCount = 100 },
-	{ name = "gold coin", chance = 37500, maxCount = 100 },
-	{ name = "gold coin", chance = 37500, maxCount = 27 },
+	{ name = "gold coin", chance = 37500, maxCount = 249 },
 	{ name = "strong health potion", chance = 24480, maxCount = 2 },
 	{ name = "strong mana potion", chance = 16900, maxCount = 2 },
 	{ name = "blazing bone", chance = 12410 },

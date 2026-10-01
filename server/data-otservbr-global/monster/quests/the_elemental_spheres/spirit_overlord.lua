@@ -66,14 +66,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 44000, maxCount = 120 },
-	{ name = "platinum coin", chance = 29000, maxCount = 3 },
+	{ name = "platinum coin", chance = 29000, maxCount = 5 },
 	{ name = "holy ash", chance = 10800 },
 	{ name = "great spirit potion", chance = 8750, maxCount = 2 },
 	{ name = "moonlight rod", chance = 8300 },
 	{ name = "spirited soil", chance = 7000 },
 	{ name = "holy orchid", chance = 6000 },
+	{ id = 51259, chance = 100000 }, -- reality splinter
 }
 
 monster.attacks = {

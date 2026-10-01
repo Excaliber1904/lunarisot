@@ -72,31 +72,27 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 96080, maxCount = 2 },
+	{ name = "crystal coin", chance = 96080, maxCount = 5 },
 	{ name = "white gem", chance = 52940, maxCount = 2 },
 	{ name = "moonstone", chance = 52940, maxCount = 2 },
-	{ name = "ultimate mana potion", chance = 43140, maxCount = 6 },
-	{ name = "supreme health potion", chance = 29410, maxCount = 6 },
+	{ name = "ultimate mana potion", chance = 43140, maxCount = 11 },
+	{ name = "supreme health potion", chance = 29410, maxCount = 11 },
 	{ name = "silver hand mirror", chance = 27450 },
-	{ name = "berserk potion", chance = 23530, maxCount = 10 },
+	{ name = "berserk potion", chance = 23530, maxCount = 19 },
 	{ name = "ultimate spirit potion", chance = 23530, maxCount = 6 },
-	{ name = "bullseye potion", chance = 19610, maxCount = 10 },
-	{ name = "mastermind potion", chance = 19610, maxCount = 10 },
+	{ name = "bullseye potion", chance = 19610, maxCount = 19 },
+	{ name = "mastermind potion", chance = 19610, maxCount = 18 },
 	{ id = 49271, chance = 19610, maxCount = 10 }, -- transcendence potion
-	{ name = "death toll", chance = 13730, maxCount = 2 },
+	{ name = "death toll", chance = 13730, maxCount = 4 },
 	{ name = "ivory comb", chance = 13730 },
 	{ name = "angel figurine", chance = 11760 },
-	{ name = "diamond", chance = 11760 },
+	{ name = "diamond", chance = 11760, maxCount = 2 },
 	{ name = "cursed bone", chance = 7840 },
-	{ name = "soulforged lantern", chance = 7840 },
-	{ name = "grimace", chance = 5880 },
 	{ name = "amber", chance = 5880 },
 	{ name = "amber with a dragonfly", chance = 3920 },
-	{ name = "ghost claw", chance = 1960 },
-	{ name = "bloody tears", chance = 1500 },
 	{ name = "ghost chestplate", chance = 150 },
-	{ name = "spooky hood", chance = 150 },
 	{ name = "pale worm's scalp", chance = 1200 },
 	{ name = "spectral scrap of cloth", chance = 250 },
 	{ name = "fabulous legs", chance = 150 },
@@ -105,6 +101,11 @@ monster.loot = {
 	{ id = 32621, chance = 400 }, -- Ring of souls
 	{ name = "soulful legs", chance = 150 },
 	{ name = "jade legs", chance = 150 },
+	{ id = 32597, chance = 3030 }, -- ravenous circlet
+	{ id = 32623, chance = 2020 }, -- giant topaz
+	{ id = 32622, chance = 1010 }, -- giant amethyst
+	{ id = 32619, chance = 1010 }, -- pair of nightmare boots
+	{ id = 32624, chance = 3030 }, -- amber with a bug
 }
 
 monster.attacks = {

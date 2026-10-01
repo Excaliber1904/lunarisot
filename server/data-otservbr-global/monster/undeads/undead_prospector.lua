@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "These mine is ours... you shall not pass.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 46150 }, -- torch
 	{ name = "gold coin", chance = 53850, maxCount = 30 },
@@ -89,6 +90,7 @@ monster.loot = {
 	{ name = "scale armor", chance = 1000 },
 	{ name = "worm", chance = 92310, maxCount = 6 },
 	{ name = "brown piece of cloth", chance = 1000 },
+	{ id = 3081, chance = 2500 }, -- stone skin amulet
 }
 
 monster.attacks = {

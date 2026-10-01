@@ -62,8 +62,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3035, chance = 100000 }, -- platinum coin
+	{ id = 3035, chance = 100000, maxCount = 14 }, -- platinum coin
 	{ id = 3035, chance = 100000, maxCount = 13 }, -- platinum coin
 	{ id = 239, chance = 75810 }, -- great health potion
 	{ id = 10304, chance = 100000 }, -- hellspawn tail
@@ -81,6 +82,7 @@ monster.loot = {
 	{ id = 7421, chance = 3230 }, -- onyx flail
 	{ id = 12311, chance = 4840 }, -- carrot on a stick
 	{ id = 3419, chance = 29030 }, -- crown shield
+	{ id = 9035, chance = 1235 }, -- dracoyle statue
 }
 
 monster.attacks = {

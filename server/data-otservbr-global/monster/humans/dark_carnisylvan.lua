@@ -75,12 +75,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 19 },
+	{ name = "platinum coin", chance = 70000, maxCount = 23 },
 	{ id = 3115, chance = 39690, maxCount = 1 }, -- bone
-	{ name = "carnisylvan finger", chance = 17490, maxCount = 4 },
-	{ name = "carnisylvan bark", chance = 11490, maxCount = 5 },
-	{ name = "great mana potion", chance = 9660, maxCount = 4 },
+	{ name = "carnisylvan finger", chance = 17490 },
+	{ name = "carnisylvan bark", chance = 11490 },
+	{ name = "great mana potion", chance = 9660 },
 	{ name = "underworld rod", chance = 4440 },
 	{ name = "wand of starstorm", chance = 3660 },
 	{ name = "hailstorm rod", chance = 3660 },

@@ -70,6 +70,7 @@ monster.voices = {
 	{ text = "Harrr, Harrr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 20062, chance = 100000 }, -- cluster of solace
 	{ id = 3031, chance = 100000, maxCount = 197 }, -- gold coin
@@ -81,7 +82,7 @@ monster.loot = {
 	{ id = 16120, chance = 40000, maxCount = 8 }, -- violet crystal shard
 	{ id = 238, chance = 34440, maxCount = 10 }, -- great mana potion
 	{ id = 7643, chance = 34440, maxCount = 10 }, -- ultimate health potion
-	{ id = 7642, chance = 34440, maxCount = 5 }, -- great spirit potion
+	{ id = 7642, chance = 34440, maxCount = 10 }, -- great spirit potion
 	{ id = 16119, chance = 30000, maxCount = 8 }, -- blue crystal shard
 	{ id = 16121, chance = 30000, maxCount = 8 }, -- green crystal shard
 	{ id = 3038, chance = 20000 }, -- green gem
@@ -100,6 +101,8 @@ monster.loot = {
 	{ id = 7431, chance = 700 }, -- demonbone
 	{ id = 8049, chance = 350 }, -- lavos armor
 	{ id = 8100, chance = 170 }, -- obsidian truncheon
+	{ id = 7421, chance = 3932 }, -- onyx flail
+	{ id = 8061, chance = 513 }, -- skullcracker armor
 }
 
 monster.attacks = {

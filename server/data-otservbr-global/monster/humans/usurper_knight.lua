@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "You don't deserve Bounac!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 89725, maxCount = 5 },
 	{ name = "leather legs", chance = 27060 },
@@ -91,6 +92,7 @@ monster.loot = {
 	{ name = "blue gem", chance = 4171 },
 	{ name = "green gem", chance = 2238 },
 	{ name = "magma legs", chance = 610 },
+	{ id = 50152, chance = 985 }, -- collar of orange plasma
 }
 
 monster.attacks = {

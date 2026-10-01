@@ -81,10 +81,10 @@ monster.voices = {
 	{ text = "Secret objective complete.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 1000, maxCount = 2 },
-	{ name = "gold coin", chance = 43000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 40 },
+	{ name = "gold coin", chance = 43000, maxCount = 140 },
 	{ name = "might ring", chance = 370 },
 	{ name = "life crystal", chance = 890 },
 	{ name = "war hammer", chance = 920 },
@@ -99,8 +99,8 @@ monster.loot = {
 	{ name = "gear wheel", chance = 1007 },
 	{ id = 8895, chance = 200 }, -- rusted armor
 	{ id = 8898, chance = 50 }, -- rusted legs
-	{ id = 9066, chance = 2270 }, -- crystal pedestal
 	{ name = "gear crystal", chance = 2270 },
+	{ id = 9065, chance = 157 }, -- crystal pedestal
 }
 
 monster.attacks = {

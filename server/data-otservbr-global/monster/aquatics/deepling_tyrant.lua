@@ -80,9 +80,9 @@ monster.voices = {
 	{ text = "QJELL NETA NA!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "gold coin", chance = 100000, maxCount = 200 },
 	{ name = "platinum coin", chance = 70000, maxCount = 4 },
 	{ name = "deepling breaktime snack", chance = 35520 },
 	{ name = "great mana potion", chance = 32640, maxCount = 3 },

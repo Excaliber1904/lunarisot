@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Clank.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 59290 },
 	{ name = "ultimate health potion", chance = 19470, maxCount = 6 },
@@ -101,6 +102,8 @@ monster.loot = {
 	{ name = "glacier kilt", chance = 880 },
 	{ name = "glacial rod", chance = 1210 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 281, chance = 7263 }, -- giant shimmering pearl
+	{ id = 3081, chance = 372 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -68,10 +68,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "great health potion", chance = 100000, maxCount = 3 },
-	{ name = "assassin star", chance = 100000, maxCount = 2 },
+	{ name = "assassin star", chance = 100000, maxCount = 10 },
 	{ name = "small amethyst", chance = 100000, maxCount = 2 },
 	{ name = "golden armor", chance = 1700 },
 	{ name = "mastermind shield", chance = 1100 },
@@ -81,6 +82,17 @@ monster.loot = {
 	{ name = "falcon bow", chance = 180 },
 	{ name = "falcon wand", chance = 180 },
 	{ name = "falcon plate", chance = 100 },
+	{ id = 238, chance = 34511, maxCount = 3 }, -- great mana potion
+	{ id = 9057, chance = 19958, maxCount = 2 }, -- small topaz
+	{ id = 3028, chance = 19127, maxCount = 2 }, -- small diamond
+	{ id = 678, chance = 1000, maxCount = 2 }, -- small enchanted amethyst
+	{ id = 7365, chance = 16632, maxCount = 15 }, -- onyx arrow
+	{ id = 3032, chance = 17879, maxCount = 2 }, -- small emerald
+	{ id = 3030, chance = 22453, maxCount = 2 }, -- small ruby
+	{ id = 28823, chance = 1455 }, -- falcon crest
+	{ id = 28822, chance = 624 }, -- damaged armor plates
+	{ id = 3038, chance = 832 }, -- green gem
+	{ id = 281, chance = 1455 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

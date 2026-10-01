@@ -77,30 +77,31 @@ monster.voices = {
 	{ text = " Aaaaaaah!!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "energy bar", chance = 100000 },
 	{ name = "platinum coin", chance = 87000, maxCount = 9 },
-	{ name = "green gem", chance = 85000 },
-	{ name = "supreme health potion", chance = 53700, maxCount = 14 },
-	{ name = "ultimate mana potion", chance = 48150, maxCount = 20 },
-	{ id = 3039, chance = 42500 }, -- red gem
-	{ name = "ultimate spirit potion", chance = 34000, maxCount = 6 },
+	{ name = "green gem", chance = 85000, maxCount = 3 },
+	{ name = "supreme health potion", chance = 53700, maxCount = 31 },
+	{ name = "ultimate mana potion", chance = 48150, maxCount = 30 },
+	{ id = 3039, chance = 42500, maxCount = 2 }, -- red gem
+	{ name = "ultimate spirit potion", chance = 34000, maxCount = 11 },
 	{ name = "yellow gem", chance = 29600, maxCount = 2 },
-	{ name = "royal star", chance = 26600, maxCount = 100 },
+	{ name = "royal star", chance = 26600, minCount = 142, maxCount = 142 },
 	{ id = 281, chance = 24000 }, -- giant shimmering pearl (green)
-	{ name = "berserk potion", chance = 20300, maxCount = 10 },
+	{ name = "berserk potion", chance = 20300, maxCount = 19 },
 	{ name = "blue gem", chance = 18500, maxCount = 2 },
-	{ name = "bullseye potion", chance = 18500, maxCount = 10 },
-	{ id = 49271, chance = 18500, maxCount = 10 }, -- transcendence potion
+	{ name = "bullseye potion", chance = 18500, maxCount = 18 },
+	{ id = 49271, chance = 18500, maxCount = 19 }, -- transcendence potion
 	{ name = "magma coat", chance = 16600 },
 	{ name = "terra rod", chance = 1100 },
 	{ name = "crystal coin", chance = 9200 },
-	{ name = "violet gem", chance = 9000 },
+	{ name = "violet gem", chance = 9000, maxCount = 2 },
 	{ name = "terra legs", chance = 8500 },
 	{ name = "terra hood", chance = 7400 },
 	{ name = "terra mantle", chance = 7250 },
 	{ name = "magma amulet", chance = 5500 },
-	{ name = "silver token", chance = 6000, maxCount = 4 },
+	{ name = "silver token", chance = 6000, maxCount = 6 },
 	{ name = "gold ingot", chance = 5000 },
 	{ name = "terra amulet", chance = 4800 },
 	{ name = "giant sapphire", chance = 4800 },
@@ -114,6 +115,8 @@ monster.loot = {
 	{ name = "cobra wand", chance = 650 },
 	{ name = "cobra amulet", chance = 350 },
 	{ name = "cobra bo", chance = 600 },
+	{ id = 7440, chance = 15385, maxCount = 19 }, -- mastermind potion
+	{ id = 30059, chance = 6154 }, -- giant ruby
 }
 
 monster.attacks = {

@@ -62,10 +62,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 21170, chance = 5000 }, -- gearwheel chain
 	{ id = 21906, chance = 10000 }, -- glooth glider gear wheel
-	{ id = 3031, chance = 100000, maxCount = 50 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 86 }, -- gold coin
 	{ id = 239, chance = 100000, maxCount = 13 }, -- great health potion
 	{ id = 238, chance = 100000, maxCount = 13 }, -- great mana potion
 	{ id = 7642, chance = 100000, maxCount = 13 }, -- great spirit potion
@@ -77,6 +78,7 @@ monster.loot = {
 	{ id = 3030, chance = 50000 }, -- small ruby
 	{ id = 9057, chance = 16670, maxCount = 3 }, -- small topaz
 	{ id = 3037, chance = 33330 }, -- yellow gem
+	{ id = 9058, chance = 1000 }, -- gold ingot
 }
 
 monster.attacks = {

@@ -78,8 +78,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 96080, maxCount = 2 },
+	{ name = "crystal coin", chance = 96080, maxCount = 3 },
 	{ name = "white gem", chance = 52940, maxCount = 2 },
 	{ name = "moonstone", chance = 52940, maxCount = 2 },
 	{ name = "ultimate mana potion", chance = 43140, maxCount = 6 },
@@ -92,18 +93,20 @@ monster.loot = {
 	{ name = "death toll", chance = 13730, maxCount = 2 },
 	{ name = "ivory comb", chance = 13730 },
 	{ name = "angel figurine", chance = 11760 },
-	{ name = "diamond", chance = 11760 },
+	{ name = "diamond", chance = 11760, maxCount = 2 },
 	{ name = "cursed bone", chance = 7840 },
 	{ name = "soulforged lantern", chance = 7840 },
-	{ name = "grimace", chance = 5880 },
 	{ name = "amber", chance = 5880 },
 	{ name = "amber with a dragonfly", chance = 3920 },
 	{ name = "ghost claw", chance = 1960 },
-	{ name = "bloody tears", chance = 1500 },
-	{ name = "ghost chestplate", chance = 150 },
 	{ name = "spooky hood", chance = 150 },
 	{ name = "fabulous legs", chance = 150 },
 	{ name = "soulful legs", chance = 150 },
+	{ id = 32622, chance = 3636 }, -- giant amethyst
+	{ id = 32623, chance = 1818 }, -- giant topaz
+	{ id = 32599, chance = 1000 }, -- writhing heart
+	{ id = 32600, chance = 1000 }, -- writhing brain
+	{ id = 32624, chance = 1000 }, -- amber with a bug
 }
 
 monster.attacks = {

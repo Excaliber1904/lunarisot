@@ -73,12 +73,12 @@ monster.voices = {
 	{ text = "QJELL AFAR GOU JEY!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "deepling axe", chance = 1500 },
 	{ name = "depth calcei", chance = 1100 },
 	{ id = 13995, chance = 1400 }, -- depth galea
 	{ name = "depth lorica", chance = 800 },
-	{ name = "depth claws", chance = 650 },
 	{ name = "ornate chestplate", chance = 650, unique = true },
 	{ name = "ornate legs", chance = 740 },
 	{ name = "ornate mace", chance = 1500 },

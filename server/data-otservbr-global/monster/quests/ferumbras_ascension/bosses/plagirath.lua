@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "DEATH AND DECAY!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22516, chance = 1000000 }, -- silver token
 	{ id = 10389, chance = 3000 }, -- sai
@@ -98,7 +99,21 @@ monster.loot = {
 	{ id = 814, chance = 5000 }, -- terra amulet
 	{ id = 7643, chance = 23000, maxCount = 15 }, -- ultimate health potion
 	{ id = 8073, chance = 4000 }, -- spellbook of warding
-	{ id = 9057, chance = 10000, maxCount = 8 }, -- small topaz
+	{ id = 9057, chance = 10000, maxCount = 9 }, -- small topaz
+	{ id = 7642, chance = 51163, minCount = 5, maxCount = 5 }, -- great spirit potion
+	{ id = 3038, chance = 32558 }, -- green gem
+	{ id = 3039, chance = 16279 }, -- red gem
+	{ id = 3028, chance = 13953, maxCount = 8 }, -- small diamond
+	{ id = 811, chance = 13953 }, -- terra mantle
+	{ id = 812, chance = 13953 }, -- terra legs
+	{ id = 238, chance = 48837, minCount = 5, maxCount = 5 }, -- great mana potion
+	{ id = 22762, chance = 1000 }, -- maimer
+	{ id = 22726, chance = 9302 }, -- rift shield
+	{ id = 3098, chance = 25581 }, -- ring of healing
+	{ id = 3032, chance = 11628, maxCount = 9 }, -- small emerald
+	{ id = 6558, chance = 55814, maxCount = 9 }, -- flask of demonic blood
+	{ id = 3030, chance = 11628, maxCount = 9 }, -- small ruby
+	{ id = 3037, chance = 23256 }, -- yellow gem
 }
 
 monster.attacks = {

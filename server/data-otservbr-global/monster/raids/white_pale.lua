@@ -67,10 +67,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 19083, chance = 200 }, -- silver raid token
-	{ id = 3031, chance = 80000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 70000, maxCount = 100 }, -- gold coin
+	{ id = 3031, chance = 80000, maxCount = 124 }, -- gold coin
 	{ id = 19359, chance = 500 }, -- horn
 	{ id = 19358, chance = 500 }, -- albino plate
 	{ id = 3052, chance = 1000 }, -- life ring
@@ -79,6 +79,8 @@ monster.loot = {
 	{ id = 9692, chance = 70000 }, -- lump of dirt
 	{ id = 3327, chance = 70000 }, -- daramian mace
 	{ id = 10275, chance = 70000 }, -- carrion worm fang
+	{ id = 7452, chance = 1000 }, -- spiked squelcher
+	{ id = 12600, chance = 5882 }, -- coal
 }
 
 monster.attacks = {

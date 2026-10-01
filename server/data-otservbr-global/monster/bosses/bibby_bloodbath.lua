@@ -69,17 +69,18 @@ monster.voices = {
 	{ text = "Hex hex!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 10 },
+	{ name = "gold coin", chance = 100000, maxCount = 196 },
+	{ name = "platinum coin", chance = 100000, maxCount = 19 },
 	{ name = "orcish axe", chance = 32910 },
 	{ name = "two handed sword", chance = 24680 },
-	{ name = "throwing star", chance = 19600, maxCount = 18 },
-	{ name = "mana potion", chance = 15200, maxCount = 3 },
+	{ name = "throwing star", chance = 19600, maxCount = 33 },
+	{ name = "mana potion", chance = 15200, maxCount = 4 },
 	{ name = "dark armor", chance = 14000 },
-	{ name = "health potion", chance = 12000, maxCount = 3 },
+	{ name = "health potion", chance = 12000, maxCount = 5 },
 	{ id = 3578, chance = 10300, maxCount = 1 }, -- fish
-	{ name = "meat", chance = 10300 },
+	{ name = "meat", chance = 10300, maxCount = 2 },
 	{ name = "plate legs", chance = 8100 },
 	{ id = 3049, chance = 6960 }, -- stealth ring
 	{ name = "magma amulet", chance = 5700 },

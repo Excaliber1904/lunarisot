@@ -76,12 +76,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "black pearl", chance = 22780, maxCount = 2 },
 	{ name = "small sapphire", chance = 28370, maxCount = 2 },
-	{ name = "gold coin", chance = 35500, maxCount = 100 },
-	{ name = "gold coin", chance = 55500, maxCount = 98 },
-	{ name = "platinum coin", chance = 52000, maxCount = 5 },
+	{ name = "gold coin", chance = 35500, maxCount = 179 },
+	{ name = "platinum coin", chance = 52000, maxCount = 2 },
 	{ name = "life crystal", chance = 2500 },
 	{ name = "hardened bone", chance = 14180 },
 	{ id = 6299, chance = 1150 }, -- death ring
@@ -89,12 +89,18 @@ monster.loot = {
 	{ name = "assassin star", chance = 26650, maxCount = 5 },
 	{ name = "dragon slayer", chance = 860 },
 	{ name = "dragonbone staff", chance = 4000 },
-	{ name = "great mana potion", chance = 21490 },
-	{ name = "great health potion", chance = 21200 },
+	{ name = "great mana potion", chance = 21490, maxCount = 2 },
+	{ name = "great health potion", chance = 21200, maxCount = 2 },
 	{ name = "skullcracker armor", chance = 290 },
 	{ name = "gold ingot", chance = 570 },
 	{ name = "unholy bone", chance = 33380 },
 	{ name = "spellweaver's robe", chance = 860 },
+	{ id = 24390, chance = 30113, maxCount = 2 }, -- ancient coin
+	{ id = 3062, chance = 8140 }, -- mind stone
+	{ id = 3085, chance = 6929 }, -- dragon necklace
+	{ id = 3039, chance = 5023 }, -- red gem
+	{ id = 3383, chance = 4276 }, -- dark armor
+	{ id = 3421, chance = 4534 }, -- dark shield
 }
 
 monster.attacks = {

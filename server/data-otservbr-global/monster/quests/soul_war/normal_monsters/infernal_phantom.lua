@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Burn, baby! Burn!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 61900 },
 	{ name = "terra rod", chance = 34070 },
@@ -100,6 +101,7 @@ monster.loot = {
 	{ name = "war axe", chance = 1410 },
 	{ name = "warrior's axe", chance = 1410 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 3081, chance = 3665 }, -- stone skin amulet
 }
 
 monster.attacks = {

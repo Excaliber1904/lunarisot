@@ -77,10 +77,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9655, chance = 5040 }, -- gear crystal
 	{ id = 8775, chance = 5070 }, -- gear wheel
-	{ id = 3031, chance = 94130, maxCount = 358 }, -- gold coin
+	{ id = 3031, chance = 94130, maxCount = 158 }, -- gold coin
 	{ id = 5944, chance = 44990 }, -- soul orb
 	{ id = 3061, chance = 9150 }, -- life crystal
 	{ id = 237, chance = 5980 }, -- strong mana potion

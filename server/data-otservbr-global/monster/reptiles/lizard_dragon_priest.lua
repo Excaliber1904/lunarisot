@@ -81,9 +81,9 @@ monster.voices = {
 	{ text = "I ssssmell warm blood!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 5000, maxCount = 100 },
-	{ name = "gold coin", chance = 4400, maxCount = 88 },
+	{ name = "gold coin", chance = 5000, maxCount = 188 },
 	{ name = "small amethyst", chance = 4900, maxCount = 3 },
 	{ name = "platinum coin", chance = 4090, maxCount = 2 },
 	{ name = "yellow gem", chance = 1000 },

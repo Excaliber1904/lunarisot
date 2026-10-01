@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "*tak tak tak*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 92590, maxCount = 128 },
+	{ name = "gold coin", chance = 92590, maxCount = 129 },
 	{ name = "small emerald", chance = 1100, maxCount = 2 },
 	{ name = "platinum coin", chance = 10750, maxCount = 2 },
 	{ name = "daramian mace", chance = 5100 },

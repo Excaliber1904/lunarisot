@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Let me have a look", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "Platinum Coin", chance = 52610, minCount = 1, maxCount = 46 },
+	{ name = "Platinum Coin", chance = 52610, maxCount = 29 },
 	{ name = "Dragolisk Poison Gland", chance = 12600 },
 	{ name = "Nimmersatt's Seal", chance = 8320 },
 	{ id = 282, chance = 7580 },
@@ -84,6 +85,10 @@ monster.loot = {
 	{ name = "Green Gem", chance = 8260 },
 	{ name = "Dragon's Tail", chance = 1003 },
 	{ name = "Dragon Shield", chance = 400 },
+	{ id = 3039, chance = 7790 }, -- red gem
+	{ id = 7643, chance = 2057 }, -- ultimate health potion
+	{ id = 23373, chance = 919 }, -- ultimate mana potion
+	{ id = 48095, chance = 1000 }, -- dragolisk soul core
 }
 
 monster.attacks = {

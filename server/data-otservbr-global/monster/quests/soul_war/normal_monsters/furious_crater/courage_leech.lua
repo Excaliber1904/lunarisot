@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Zap! Zap!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 70910 },
 	{ name = "ultimate health potion", chance = 11820, maxCount = 7 },
@@ -97,6 +98,7 @@ monster.loot = {
 	{ name = "nightmare blade", chance = 1190 },
 	{ name = "demonrage sword", chance = 600 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 11657, chance = 617 }, -- twiceslicer
 }
 
 monster.attacks = {

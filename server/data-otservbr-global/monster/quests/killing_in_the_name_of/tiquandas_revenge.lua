@@ -60,10 +60,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 87250, maxCount = 110 }, -- gold coin
-	{ id = 3577, chance = 70250, maxCount = 50 }, -- meat
-	{ id = 3582, chance = 38250, maxCount = 8 }, -- ham
+	{ id = 3577, chance = 70250, maxCount = 3 }, -- meat
+	{ id = 3582, chance = 38250, maxCount = 3 }, -- ham
 	{ id = 3728, chance = 21250, maxCount = 6 }, -- dark mushroom
 	{ id = 3028, chance = 100 }, -- small diamond
 	{ id = 647, chance = 100000, maxCount = 3 }, -- seeds

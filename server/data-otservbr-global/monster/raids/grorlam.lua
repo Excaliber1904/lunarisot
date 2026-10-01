@@ -64,11 +64,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 20 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3377, chance = 10000 }, -- scale armor
-	{ id = 1781, chance = 20000, maxCount = 5 }, -- small stone
+	{ id = 1781, chance = 20000, maxCount = 20 }, -- small stone
 	{ id = 3283, chance = 2500 }, -- carlin sword
+	{ id = 10310, chance = 100000 }, -- shiny stone
+	{ id = 3035, chance = 100000, maxCount = 6 }, -- platinum coin
+	{ id = 3033, chance = 77778, maxCount = 2 }, -- small amethyst
+	{ id = 10315, chance = 55556 }, -- sulphurous stone
+	{ id = 3039, chance = 51852 }, -- red gem
+	{ id = 3409, chance = 62963 }, -- steel shield
+	{ id = 3050, chance = 46296 }, -- power ring
+	{ id = 5880, chance = 1000 }, -- iron ore
+	{ id = 3007, chance = 1852 }, -- crystal ring
+	{ id = 3554, chance = 500 }, -- steel boots
 }
 
 monster.attacks = {

@@ -71,10 +71,11 @@ monster.voices = {
 	{ text = "MUHAHAHA", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "purple tome", chance = 1180 },
 	{ name = "gold coin", chance = 60000, maxCount = 100 },
-	{ name = "platinum coin", chance = 60000, maxCount = 6 },
+	{ name = "platinum coin", chance = 60000, minCount = 3, maxCount = 6 },
 	{ name = "small emerald", chance = 9690, maxCount = 5 },
 	{ name = "small amethyst", chance = 7250, maxCount = 5 },
 	{ name = "small ruby", chance = 7430, maxCount = 5 },

@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "white pearl", chance = 3000 },
 	{ name = "gold coin", chance = 70000, maxCount = 144 },
@@ -85,6 +86,7 @@ monster.loot = {
 	{ name = "health potion", chance = 15000 },
 	{ name = "mana potion", chance = 15000 },
 	{ id = 12482, chance = 27000 }, -- hieroglyph banner
+	{ id = 3081, chance = 1000 }, -- stone skin amulet
 }
 
 monster.attacks = {

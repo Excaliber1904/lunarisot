@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "Chhhhhrrrrk!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3012, chance = 1480 }, -- wolf tooth chain
 	{ name = "gold coin", chance = 88000, maxCount = 30 },
@@ -92,6 +93,7 @@ monster.loot = {
 	{ name = "stone wing", chance = 11730 },
 	{ name = "shiny stone", chance = 190 },
 	{ name = "piece of marble rock", chance = 630 },
+	{ id = 1781, chance = 15030, maxCount = 10 }, -- small stone
 }
 
 monster.attacks = {

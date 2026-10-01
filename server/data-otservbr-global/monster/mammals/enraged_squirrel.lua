@@ -60,8 +60,10 @@ monster.voices = {
 	{ text = "Chchch", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 836, chance = 2680 }, -- walnut
+	{ id = 841, chance = 500 }, -- peanut
 }
 
 monster.attacks = {

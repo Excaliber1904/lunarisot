@@ -81,10 +81,10 @@ monster.voices = {
 	{ text = "Only the sweetest and cruelest dreams for you, my love.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3007, chance = 1030 }, -- crystal ring
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 10 },
+	{ name = "gold coin", chance = 50000, maxCount = 110 },
 	{ name = "platinum amulet", chance = 121 },
 	{ name = "boots of haste", chance = 121 },
 	{ name = "protection amulet", chance = 847 },

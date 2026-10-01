@@ -72,20 +72,21 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 10000, maxCount = 10 },
-	{ name = "book page", chance = 10000, maxCount = 5 },
-	{ name = "burnt scroll", chance = 10000, maxCount = 5 },
-	{ name = "glowing rune", chance = 10000, maxCount = 5 },
+	{ name = "platinum coin", chance = 10000, maxCount = 32 },
+	{ name = "book page", chance = 10000, maxCount = 4 },
+	{ name = "burnt scroll", chance = 10000 },
+	{ name = "glowing rune", chance = 10000, maxCount = 8 },
 	{ name = "small diamond", chance = 10000, maxCount = 5 },
 	{ name = "fire axe", chance = 250 },
-	{ name = "soul orb", chance = 260, maxCount = 5 },
+	{ name = "soul orb", chance = 260 },
 	{ name = "spellbook of warding", chance = 250 },
 	{ name = "wand of inferno", chance = 250 },
 	{ name = "fire sword", chance = 250 },
 	{ name = "magma coat", chance = 350 },
 	{ name = "magma legs", chance = 250 },
-	{ name = "piece of hellfire armor", chance = 500, maxCount = 5 },
+	{ name = "piece of hellfire armor", chance = 500 },
 	{ id = 12600, chance = 10000, maxCount = 5 }, -- coal
 }
 

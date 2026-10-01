@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "I'm taking you down with me!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 93000, maxCount = 236 },
 	{ name = "morning star", chance = 10000 },
@@ -100,6 +101,7 @@ monster.loot = {
 	{ id = 9056, chance = 151 }, -- black skull
 	{ name = "small topaz", chance = 5882, maxCount = 3 },
 	{ name = "hellspawn tail", chance = 20000 },
+	{ id = 9035, chance = 120 }, -- dracoyle statue
 }
 
 monster.attacks = {

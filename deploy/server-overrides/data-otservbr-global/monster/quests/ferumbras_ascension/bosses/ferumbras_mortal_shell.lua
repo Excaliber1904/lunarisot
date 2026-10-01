@@ -84,6 +84,7 @@ monster.voices = {
 	{ text = "THE POWER WAS MINE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22865, chance = 300 }, -- mysterious scroll (Rift Runner; very rare: none in TibiaWiki's 619 recorded kills)
 	{ id = 822, chance = 800 }, -- lightning legs
@@ -94,7 +95,6 @@ monster.loot = {
 	{ id = 3360, chance = 800 }, -- golden armor
 	{ id = 8102, chance = 400 }, -- emerald sword
 	{ id = 22773, chance = 800 }, -- boots of homecoming
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3032, chance = 10000, maxCount = 10 }, -- small emerald
 	{ id = 281, chance = 1000 }, -- giant shimmering pearl (green)
 	{ id = 3039, chance = 1000 }, -- red gem
@@ -108,11 +108,9 @@ monster.loot = {
 	{ id = 7418, chance = 600 }, -- nightmare blade
 	{ id = 3439, chance = 800 }, -- phoenix shield
 	{ id = 3420, chance = 800 }, -- demon shield
-	{ id = 30146, chance = 150 }, -- elven parchment
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
 	{ id = 823, chance = 800 }, -- glacier kilt
 	{ id = 3366, chance = 400 }, -- magic plate armor
-	{ id = 22758, chance = 100, unique = true }, -- death gaze
 	{ id = 7403, chance = 800 }, -- berserker
 	{ id = 22866, chance = 500 }, -- rift bow
 	{ id = 8098, chance = 300 }, -- demonwing axe
@@ -128,11 +126,11 @@ monster.loot = {
 	{ id = 3038, chance = 4000 }, -- green gem
 	{ id = 3414, chance = 600 }, -- mastermind shield
 	{ id = 7435, chance = 800 }, -- impaler
-	{ id = 22516, chance = 1000000, maxCount = 3 }, -- silver token
-	{ id = 3027, chance = 10000, maxCount = 5 }, -- black pearl
+	{ id = 22516, chance = 1000000, maxCount = 5 }, -- silver token
+	{ id = 3027, chance = 10000, maxCount = 9 }, -- black pearl
 	{ id = 3028, chance = 10000, maxCount = 10 }, -- small diamond
 	{ id = 22771, chance = 800 }, -- scroll of ascension
-	{ id = 9057, chance = 10000, maxCount = 10 }, -- small topaz
+	{ id = 9057, chance = 10000, minCount = 15, maxCount = 15 }, -- small topaz
 	{ id = 22767, chance = 800 }, -- ferumbras' amulet
 	{ id = 22867, chance = 500 }, -- rift crossbow
 	{ id = 8057, chance = 800 }, -- divine plate
@@ -143,6 +141,21 @@ monster.loot = {
 	{ id = 7405, chance = 800 }, -- havoc blade
 	{ id = 7411, chance = 400 }, -- ornamented axe
 	{ id = 22737, chance = 3500 }, -- folded rift carpet
+	{ id = 8074, chance = 7643 }, -- spellbook of mind control
+	{ id = 8075, chance = 7643 }, -- spellbook of lost souls
+	{ id = 812, chance = 15924 }, -- terra legs
+	{ id = 7407, chance = 12102 }, -- haunted blade
+	{ id = 7451, chance = 8280 }, -- shadow sceptre
+	{ id = 22726, chance = 25478 }, -- rift shield
+	{ id = 22734, chance = 6369 }, -- rift lamp
+	{ id = 22727, chance = 25478 }, -- rift lance
+	{ id = 5944, chance = 39490 }, -- soul orb
+	{ id = 3364, chance = 12739 }, -- golden legs
+	{ id = 7417, chance = 3822 }, -- runed sword
+	{ id = 8076, chance = 2548 }, -- spellscroll of prophecies
+	{ id = 8090, chance = 4459 }, -- spellbook of dark mysteries
+	{ id = 7388, chance = 4459 }, -- vile axe
+	{ id = 8096, chance = 1274 }, -- hellforged axe
 }
 
 monster.attacks = {

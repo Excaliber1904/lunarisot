@@ -79,9 +79,9 @@ monster.voices = {
 	{ text = "Jou wjil ajll djie!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 60000, maxCount = 100 },
-	{ name = "gold coin", chance = 60000, maxCount = 80 },
+	{ name = "gold coin", chance = 60000, minCount = 2, maxCount = 180 },
 	{ name = "deepling filet", chance = 15285 },
 	{ name = "deeptags", chance = 14975 },
 	{ name = "deepling ridge", chance = 11111 },

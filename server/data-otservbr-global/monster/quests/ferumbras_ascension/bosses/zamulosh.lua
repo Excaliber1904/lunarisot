@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "I AM ZAMULOSH!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22516, chance = 1000000 }, -- silver token
 	{ id = 3031, chance = 98000, maxCount = 200 }, -- gold coin
@@ -103,6 +104,15 @@ monster.loot = {
 	{ id = 8050, chance = 770 }, -- crystalline armor
 	{ id = 22726, chance = 670 }, -- rift shield
 	{ id = 22762, chance = 500, unique = true }, -- maimer
+	{ id = 238, chance = 55556, minCount = 5, maxCount = 5 }, -- great mana potion
+	{ id = 3030, chance = 14815, minCount = 5, maxCount = 5 }, -- small ruby
+	{ id = 7643, chance = 51852, minCount = 5, maxCount = 5 }, -- ultimate health potion
+	{ id = 7642, chance = 55556, minCount = 5, maxCount = 5 }, -- great spirit potion
+	{ id = 3049, chance = 100000 }, -- stealth ring
+	{ id = 22755, chance = 1000 }, -- book of lies
+	{ id = 6558, chance = 40741, maxCount = 9 }, -- flask of demonic blood
+	{ id = 3032, chance = 14815, maxCount = 5 }, -- small emerald
+	{ id = 8074, chance = 3704 }, -- spellbook of mind control
 }
 
 monster.attacks = {

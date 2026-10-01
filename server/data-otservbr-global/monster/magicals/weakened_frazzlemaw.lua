@@ -83,6 +83,7 @@ monster.voices = {
 	{ text = "Mmmwhamwhamwhah, mwaaah!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 60000, maxCount = 1 }, -- platinum coin
@@ -102,6 +103,8 @@ monster.loot = {
 	{ id = 20198, chance = 12000 }, -- frazzle tongue
 	{ id = 20199, chance = 10500 }, -- frazzle skin
 	{ name = "fairy wings", chance = 15000 },
+	{ id = 3125, chance = 9743 }, -- remains of a fish
+	{ id = 50183, chance = 120 }, -- sais
 }
 
 monster.attacks = {

@@ -63,6 +63,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 74230, maxCount = 70 },
 	{ name = "poison arrow", chance = 74230, maxCount = 5 },
@@ -70,6 +71,7 @@ monster.loot = {
 	{ name = "incantation fragment", chance = 100000 },
 	{ name = "necromantic robe", chance = 54230 },
 	{ name = "boots of haste", chance = 5000 },
+	{ id = 3324, chance = 1000 }, -- skull staff
 }
 
 monster.attacks = {

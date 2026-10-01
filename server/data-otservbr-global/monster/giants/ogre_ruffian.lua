@@ -76,17 +76,28 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "ogre ear stud", chance = 17270 },
 	{ name = "ogre nose ring", chance = 15830 },
 	{ name = "pair of iron fists", chance = 2160 },
-	{ name = "meat", chance = 8630, maxCount = 5 },
+	{ name = "meat", chance = 8630, maxCount = 2 },
 	{ name = "diamond sceptre", chance = 5760 },
 	{ name = "war hammer", chance = 2160 },
 	{ name = "metal spats", chance = 1440 },
 	{ name = "skull fetish", chance = 1440 },
 	{ name = "stone skin amulet", chance = 4320 },
+	{ id = 3029, chance = 18427, maxCount = 2 }, -- small sapphire
+	{ id = 3032, chance = 5496 }, -- small emerald
+	{ id = 677, chance = 1078, maxCount = 2 }, -- small enchanted emerald
+	{ id = 3037, chance = 2694 }, -- yellow gem
+	{ id = 3039, chance = 2371 }, -- red gem
+	{ id = 3041, chance = 970 }, -- blue gem
+	{ id = 16122, chance = 1293 }, -- green crystal splinter
+	{ id = 16125, chance = 7004 }, -- cyan crystal fragment
+	{ id = 22193, chance = 2586 }, -- onyx chip
+	{ id = 22171, chance = 1078 }, -- ogre klubba
 }
 
 monster.attacks = {

@@ -73,12 +73,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 10750, maxCount = 5 },
 	{ name = "shadow herb", chance = 11080 },
 	{ name = "nettle spit", chance = 9620 },
 	{ name = "sling herb", chance = 5680, maxCount = 2 },
 	{ name = "nettle blossom", chance = 970 },
+	{ id = 3661, chance = 957 }, -- grave flower
+	{ id = 647, chance = 323 }, -- seeds
 }
 
 monster.attacks = {

@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "You are responsible for this!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 7290, chance = 100000 }, -- shard
 	{ id = 3031, chance = 97000, maxCount = 283 }, -- gold coin
@@ -99,6 +100,7 @@ monster.loot = {
 	{ id = 7410, chance = 4700 }, -- queen's sceptre
 	{ id = 3079, chance = 1500 }, -- boots of haste
 	{ id = 3732, chance = 1500 }, -- green mushroom
+	{ id = 3333, chance = 120 }, -- crystal mace
 }
 
 monster.attacks = {

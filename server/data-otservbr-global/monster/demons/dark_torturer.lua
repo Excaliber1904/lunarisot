@@ -81,9 +81,9 @@ monster.voices = {
 	{ text = "The torturer is in!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 40000, maxCount = 99 },
 	{ name = "platinum coin", chance = 55000, maxCount = 8 },
 	{ name = "golden legs", chance = 30 },
 	{ id = 3461, chance = 5250 }, -- saw

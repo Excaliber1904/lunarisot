@@ -80,9 +80,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 17 },
-	{ name = "small amethyst", chance = 33500, maxCount = 2 },
+	{ name = "small amethyst", chance = 33500 },
 	{ name = "small ruby", chance = 33500, maxCount = 2 },
 	{ name = "small sapphire", chance = 33500 },
 	{ name = "small topaz", chance = 33500 },
@@ -90,21 +91,16 @@ monster.loot = {
 	{ name = "great spirit potion", chance = 26400 },
 	{ name = "terra rod", chance = 24000, maxCount = 3 },
 	{ name = "springsprout rod", chance = 21000 },
-	{ name = "blue crystal shard", chance = 21000 },
 	{ name = "blue gem", chance = 21000 },
 	{ name = "cobra crest", chance = 12560 },
-	{ name = "violet crystal shard", chance = 14800 },
-	{ id = 281, chance = 14520 }, -- giant shimmering pearl (green)
 	{ name = "gold ingot", chance = 14500 },
 	{ name = "spellbook of warding", chance = 6500 },
 	{ id = 3098, chance = 5400 }, -- ring of healing
-	{ name = "terra hood", chance = 1600 },
 	{ name = "amulet of loss", chance = 3400 },
-	{ name = "wand of everblazing", chance = 2900 },
 	{ name = "cobra wand", chance = 100 },
-	{ name = "cobra axe", chance = 100 },
 	{ name = "cobra rod", chance = 100 },
 	{ name = "cobra crest", chance = 100 },
+	{ id = 3032, chance = 10968 }, -- small emerald
 }
 
 monster.attacks = {

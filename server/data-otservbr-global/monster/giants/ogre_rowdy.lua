@@ -76,17 +76,26 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 6 },
-	{ name = "flaming arrow", chance = 22040, maxCount = 19 },
+	{ name = "platinum coin", chance = 100000, maxCount = 7 },
+	{ name = "flaming arrow", chance = 22040, maxCount = 9 },
 	{ name = "ogre ear stud", chance = 12900 },
 	{ name = "ogre nose ring", chance = 20970 },
 	{ name = "skull fetish", chance = 12900 },
 	{ name = "wand of inferno", chance = 10000 },
-	{ name = "jalapeno pepper", chance = 3760, maxCount = 3 },
+	{ name = "jalapeno pepper", chance = 3760, maxCount = 2 },
 	{ name = "wand of draconia", chance = 2150 },
 	{ name = "wand of everblazing", chance = 1080 },
 	{ name = "ogre choppa", chance = 540 },
+	{ id = 3032, chance = 5700 }, -- small emerald
+	{ id = 282, chance = 931 }, -- giant shimmering pearl
+	{ id = 3041, chance = 1826 }, -- blue gem
+	{ id = 16120, chance = 4285 }, -- violet crystal shard
+	{ id = 16119, chance = 3428 }, -- blue crystal shard
+	{ id = 22193, chance = 2273 }, -- onyx chip
+	{ id = 22194, chance = 1788 }, -- opal
+	{ id = 24962, chance = 3987 }, -- prismatic quartz
 }
 
 monster.attacks = {

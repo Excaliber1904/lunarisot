@@ -59,8 +59,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Small Diamond", chance = 100000 },
+	{ id = 3081, chance = 1000 }, -- stone skin amulet
+	{ id = 7643, chance = 1000 }, -- ultimate health potion
+	{ id = 3065, chance = 1000 }, -- terra rod
 }
 
 monster.defenses = {

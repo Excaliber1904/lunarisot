@@ -80,20 +80,16 @@ monster.voices = {
 	{ text = "You'll make a fine trophy!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 7364, chance = 1210, maxCount = 4 }, -- sniper arrow
-	{ id = 3031, chance = 75410, maxCount = 30 }, -- gold coin
+	{ id = 3031, chance = 75410, maxCount = 174 }, -- gold coin
 	{ id = 3035, chance = 75410, maxCount = 2 }, -- platinum coin
-	{ id = 3592, chance = 1210 }, -- grapes
-	{ id = 3577, chance = 1210, maxCount = 2 }, -- meat
+	{ id = 3577, chance = 1210 }, -- meat
 	{ id = 239, chance = 1210 }, -- great health potion
-	{ id = 3269, chance = 1610 }, -- halberd
-	{ id = 3658, chance = 510 }, -- red rose
-	{ id = 3003, chance = 1510 }, -- rope
 	{ id = 11510, chance = 910 }, -- scroll of heroic deeds
 	{ id = 11450, chance = 910 }, -- small notebook
-	{ id = 3030, chance = 810, maxCount = 2 }, -- small ruby
-	{ id = 3029, chance = 810, maxCount = 2 }, -- small sapphire
+	{ id = 3030, chance = 810 }, -- small ruby
+	{ id = 3029, chance = 810 }, -- small sapphire
 	{ id = 3004, chance = 510 }, -- wedding ring
 	{ id = 5911, chance = 210 }, -- red piece of cloth
 	{ id = 3279, chance = 210 }, -- war hammer
@@ -103,6 +99,7 @@ monster.loot = {
 	{ id = 3419, chance = 210 }, -- crown shield
 	{ id = 3382, chance = 110 }, -- crown legs
 	{ id = 3055, chance = 210 }, -- platinum amulet
+	{ id = 2995, chance = 158 }, -- piggy bank
 }
 
 monster.attacks = {

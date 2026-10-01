@@ -69,19 +69,19 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 100000, maxCount = 60 },
-	{ name = "ultimate mana potion", chance = 32653, maxCount = 14 },
-	{ name = "ultimate health potion", chance = 30612, maxCount = 14 },
-	{ name = "bullseye potion", chance = 24490, maxCount = 5 },
-	{ name = "berserk potion", chance = 22449, maxCount = 5 },
-	{ name = "mastermind potion", chance = 18367, maxCount = 5 },
-	{ id = 49271, chance = 18367, maxCount = 5 }, -- transcendence potion
-	{ name = "giant amethyst", chance = 6122 },
-	{ name = "giant ruby", chance = 4082 },
-	{ name = "giant emerald", chance = 4082 },
-	{ name = "giant sapphire", chance = 2041 },
-	{ name = "giant topaz", chance = 2041 },
+	{ name = "crystal coin", chance = 100000, maxCount = 5 },
+	{ name = "ultimate mana potion", chance = 32653, maxCount = 17 },
+	{ name = "ultimate health potion", chance = 30612, maxCount = 16 },
+	{ name = "bullseye potion", chance = 24490, maxCount = 7 },
+	{ name = "berserk potion", chance = 22449, maxCount = 7 },
+	{ name = "mastermind potion", chance = 18367, maxCount = 6 },
+	{ id = 49271, chance = 18367, maxCount = 6 }, -- transcendence potion
+	{ name = "giant amethyst", chance = 6122, maxCount = 3 },
+	{ name = "giant emerald", chance = 4082, maxCount = 2 },
+	{ name = "giant sapphire", chance = 2041, maxCount = 2 },
+	{ name = "giant topaz", chance = 2041, maxCount = 3 },
 	{ name = "fiery tear", chance = 1000 },
 	{ name = "arboreal tome", chance = 250 },
 	{ name = "arboreal crown", chance = 250 },
@@ -99,6 +99,8 @@ monster.loot = {
 	{ id = 50147, chance = 250 }, -- name = "charged ethereal ring"
 	{ name = "portable flame", chance = 250 },
 	{ name = "firefighting axe", chance = 250 },
+	{ id = 23374, chance = 18421, maxCount = 14 }, -- ultimate spirit potion
+	{ id = 39543, chance = 25000 }, -- smoldering eye
 }
 
 monster.attacks = {

@@ -70,6 +70,7 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 14380, maxCount = 1 },
 	{ name = "unstable darklight matter", chance = 14492, maxCount = 1 },
@@ -80,6 +81,7 @@ monster.loot = {
 	{ name = "blue gem", chance = 7355, maxCount = 1 },
 	{ name = "crystal mace", chance = 8812, maxCount = 1 },
 	{ name = "zaoan helmet", chance = 5572, maxCount = 1 },
+	{ id = 32769, chance = 443 }, -- white gem
 }
 
 monster.attacks = {

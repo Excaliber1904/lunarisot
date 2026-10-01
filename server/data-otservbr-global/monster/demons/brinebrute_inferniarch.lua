@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Garrr...Garrr!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 5000, maxCount = 40 },
 	{ id = 36706, chance = 1500 }, -- red gem
@@ -102,6 +103,9 @@ monster.loot = {
 	{ name = "demonic core essence", chance = 100 },
 	{ name = "mummified demon finger", chance = 155 },
 	{ name = "demonrage sword", chance = 300 },
+	{ id = 3043, chance = 18031 }, -- crystal coin
+	{ id = 3039, chance = 7545 }, -- red gem
+	{ id = 3038, chance = 1662 }, -- green gem
 }
 
 monster.attacks = {

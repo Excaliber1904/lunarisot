@@ -73,6 +73,7 @@ monster.voices = {
 	{ text = "You will suffer!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "silver token", chance = 2732 },
 	{ name = "gold token", chance = 1530 },
@@ -81,16 +82,35 @@ monster.loot = {
 	{ name = "lightning legs", chance = 8723 },
 	{ name = "yellow gem", chance = 29460 },
 	{ name = "demon shield", chance = 2270 },
-	{ name = "shockwave amulet", chance = 15100 },
+	{ name = "shockwave amulet", chance = 15100, maxCount = 2 },
 	{ name = "witch hat", chance = 9510 },
 	{ name = "mysterious remains", chance = 100000 },
 	{ name = "small amethyst", chance = 14700, maxCount = 10 },
-	{ name = "small amethyst", chance = 12259, maxCount = 10 },
 	{ name = "odd organ", chance = 100000 },
-	{ name = "energy bar", chance = 16872, maxCount = 3 },
+	{ name = "energy bar", chance = 16872, maxCount = 9 },
 	{ id = 23529, chance = 8762 }, -- ring of blue plasma
 	{ name = "ultimate health potion", chance = 27652, maxCount = 10 },
 	{ name = "blade of corruption", chance = 3775 },
+	{ id = 23506, chance = 98701 }, -- plasma pearls
+	{ id = 23533, chance = 1299 }, -- ring of red plasma
+	{ id = 3071, chance = 66234 }, -- wand of inferno
+	{ id = 238, chance = 58442, maxCount = 13 }, -- great mana potion
+	{ id = 23531, chance = 2597 }, -- ring of green plasma
+	{ id = 3038, chance = 23377 }, -- green gem
+	{ id = 7642, chance = 57143, maxCount = 14 }, -- great spirit potion
+	{ id = 3320, chance = 14286 }, -- fire axe
+	{ id = 3029, chance = 22078, maxCount = 19 }, -- small sapphire
+	{ id = 16096, chance = 6494 }, -- wand of defiance
+	{ id = 3039, chance = 18182 }, -- red gem
+	{ id = 281, chance = 12987 }, -- giant shimmering pearl
+	{ id = 16115, chance = 6494 }, -- wand of everblazing
+	{ id = 827, chance = 9091 }, -- magma monocle
+	{ id = 3028, chance = 12987, maxCount = 19 }, -- small diamond
+	{ id = 7456, chance = 5195 }, -- noble axe
+	{ id = 9057, chance = 18182, maxCount = 18 }, -- small topaz
+	{ id = 3032, chance = 24675, maxCount = 19 }, -- small emerald
+	{ id = 3036, chance = 2597 }, -- violet gem
+	{ id = 25361, chance = 1299 }, -- blood of the mountain
 }
 
 monster.attacks = {

@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Come to mummy!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 60870, maxCount = 62 },
+	{ name = "gold coin", chance = 60870, maxCount = 64 },
 	{ id = 12483, chance = 3840 }, -- pharaoh banner
 	{ name = "black pearl", chance = 1280 },
 	{ name = "little bowl of myrrh", chance = 13550 },
@@ -87,6 +88,9 @@ monster.loot = {
 	{ name = "green bandage", chance = 1100 },
 	{ name = "scarab coin", chance = 8180, maxCount = 3 },
 	{ name = "poison dagger", chance = 1530 },
+	{ id = 2894, chance = 9335 }, -- broken flask
+	{ id = 10290, chance = 120 }, -- mini mummy
+	{ id = 3081, chance = 81 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -75,9 +75,10 @@ monster.voices = {
 	{ text = "The judgement is guilty! The sentence is death!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 190 },
-	{ name = "platinum coin", chance = 20000, maxCount = 26 },
+	{ name = "gold coin", chance = 50000, maxCount = 192 },
+	{ name = "platinum coin", chance = 20000, maxCount = 30 },
 	{ name = "orb", chance = 16666 },
 	{ name = "life crystal", chance = 16666 },
 	{ name = "mind stone", chance = 20000 },
@@ -106,11 +107,38 @@ monster.loot = {
 	{ name = "dragon slayer", chance = 8333 },
 	{ name = "runed sword", chance = 6666 },
 	{ name = "great mana potion", chance = 20000 },
-	{ name = "great health potion", chance = 20000 },
+	{ name = "great health potion", chance = 20000, maxCount = 2 },
 	{ name = "great spirit potion", chance = 20000 },
 	{ name = "ultimate health potion", chance = 20000 },
-	{ id = 8894, chance = 20000 }, -- heavily rusted armor
 	{ name = "gold ingot", chance = 16666 },
+	{ id = 3028, chance = 1000, maxCount = 3 }, -- small diamond
+	{ id = 3029, chance = 1000, maxCount = 8 }, -- small sapphire
+	{ id = 3027, chance = 1000, maxCount = 14 }, -- black pearl
+	{ id = 3032, chance = 1000, maxCount = 6 }, -- small emerald
+	{ id = 3026, chance = 1000, maxCount = 14 }, -- white pearl
+	{ id = 3033, chance = 1000, maxCount = 17 }, -- small amethyst
+	{ id = 7365, chance = 1000, maxCount = 8 }, -- onyx arrow
+	{ id = 3069, chance = 1000 }, -- necrotic rod
+	{ id = 3066, chance = 1000 }, -- snakebite rod
+	{ id = 3275, chance = 1000 }, -- double axe
+	{ id = 3046, chance = 1000 }, -- magic light wand
+	{ id = 6299, chance = 1000 }, -- death ring
+	{ id = 3051, chance = 1000 }, -- energy ring
+	{ id = 3049, chance = 1000 }, -- stealth ring
+	{ id = 3063, chance = 1000 }, -- gold ring
+	{ id = 3290, chance = 1000 }, -- silver dagger
+	{ id = 3054, chance = 1000 }, -- silver amulet
+	{ id = 3084, chance = 1000 }, -- protection amulet
+	{ id = 3356, chance = 1000 }, -- devil helmet
+	{ id = 3048, chance = 1000 }, -- might ring
+	{ id = 3081, chance = 1000 }, -- stone skin amulet
+	{ id = 3098, chance = 1000 }, -- ring of healing
+	{ id = 3072, chance = 1000 }, -- wand of decay
+	{ id = 3070, chance = 1000 }, -- moonlight rod
+	{ id = 3079, chance = 1000 }, -- boots of haste
+	{ id = 3038, chance = 1000 }, -- green gem
+	{ id = 3041, chance = 1000 }, -- blue gem
+	{ id = 8896, chance = 16928 }, -- slightly rusted armor
 }
 
 monster.attacks = {

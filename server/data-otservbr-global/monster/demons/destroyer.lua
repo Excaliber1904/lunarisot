@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "It's a good day to destroy!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal necklace", chance = 500 },
-	{ name = "gold coin", chance = 92500, maxCount = 341 },
+	{ name = "gold coin", chance = 92500, maxCount = 325 },
 	{ name = "small amethyst", chance = 5850, maxCount = 2 },
 	{ name = "platinum coin", chance = 2250, maxCount = 3 },
 	{ name = "mind stone", chance = 70 },
@@ -91,7 +92,7 @@ monster.loot = {
 	{ id = 3449, chance = 8350, maxCount = 12 }, -- burst arrow
 	{ id = 3456, chance = 4850 }, -- pick
 	{ name = "steel boots", chance = 300 },
-	{ name = "meat", chance = 40000, maxCount = 6 },
+	{ name = "meat", chance = 40000 },
 	{ name = "skull helmet", chance = 10 },
 	{ name = "soul orb", chance = 5350 },
 	{ id = 6299, chance = 250 }, -- death ring

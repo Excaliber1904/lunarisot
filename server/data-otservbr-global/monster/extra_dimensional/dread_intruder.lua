@@ -76,9 +76,9 @@ monster.voices = {
 	{ text = "Whirr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 89 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
 	{ id = 3035, chance = 100000, maxCount = 8 }, -- platinum coin
 	{ id = 23545, chance = 15000 }, -- energy drink
 	{ id = 23535, chance = 15000 }, -- energy bar
@@ -100,6 +100,10 @@ monster.loot = {
 	{ id = 23542, chance = 230 }, -- collar of blue plasma
 	{ id = 23543, chance = 230 }, -- collar of green plasma
 	{ id = 23529, chance = 230 }, -- ring of blue plasma
+	{ id = 23544, chance = 166 }, -- collar of red plasma
+	{ id = 50152, chance = 176 }, -- collar of orange plasma
+	{ id = 23531, chance = 272 }, -- ring of green plasma
+	{ id = 50150, chance = 302 }, -- ring of orange plasma
 }
 
 monster.attacks = {

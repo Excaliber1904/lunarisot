@@ -71,17 +71,17 @@ monster.voices = {
 	{ text = "Behind zze Great Gate liezz your doom!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 239, chance = 30500 }, -- great health potion
-	{ id = 3035, chance = 41325, maxCount = 30 }, -- platinum coin
+	{ id = 239, chance = 30500, maxCount = 8 }, -- great health potion
+	{ id = 3035, chance = 41325, maxCount = 21 }, -- platinum coin
 	{ id = 3031, chance = 49650, maxCount = 100 }, -- gold coin
-	{ id = 8894, chance = 50500 }, -- heavily rusted armor
 	{ id = 9058, chance = 33000, maxCount = 4 }, -- gold ingot
 	{ id = 3041, chance = 30500 }, -- blue gem
 	{ id = 3038, chance = 20500 }, -- green gem
 	{ id = 7643, chance = 10500 }, -- ultimate health potion
 	{ id = 10201, chance = 5500 }, -- dragon scale boots
-	{ id = 5944, chance = 19250, maxCount = 4 }, -- soul orb
+	{ id = 5944, chance = 19250, maxCount = 3 }, -- soul orb
 	{ id = 3428, chance = 15500 }, -- tower shield
 	{ id = 7366, chance = 8100, maxCount = 67 }, -- viper star
 	{ id = 281, chance = 28000, maxCount = 2 }, -- giant shimmering pearl (green)
@@ -89,12 +89,15 @@ monster.loot = {
 	{ id = 3039, chance = 10500 }, -- red gem
 	{ id = 7440, chance = 10500 }, -- mastermind potion
 	{ id = 3036, chance = 25500 }, -- violet gem
-	{ id = 238, chance = 20500 }, -- great mana potion
+	{ id = 238, chance = 20500, maxCount = 7 }, -- great mana potion
 	{ id = 8054, chance = 5500 }, -- earthborn titan armor
 	{ id = 3414, chance = 5500 }, -- mastermind shield
 	{ id = 3010, chance = 10500 }, -- emerald bangle
 	{ id = 8063, chance = 5500 }, -- paladin armor
 	{ id = 3415, chance = 5500 }, -- guardian shield
+	{ id = 7642, chance = 30357, maxCount = 9 }, -- great spirit potion
+	{ id = 10406, chance = 1000 }, -- Zaoan halberd
+	{ id = 8896, chance = 7143 }, -- slightly rusted armor
 }
 
 monster.attacks = {

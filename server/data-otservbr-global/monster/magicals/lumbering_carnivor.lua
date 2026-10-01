@@ -75,13 +75,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 64770, maxCount = 3 },
 	{ name = "blue glass plate", chance = 20840, maxCount = 3 },
 	{ name = "axe", chance = 14620 },
 	{ name = "ice rapier", chance = 7600 },
 	{ id = 3264, chance = 5500 }, -- sword
-	{ id = 281, chance = 1830 }, -- giant shimmering pearl (green)
 	{ name = "green gem", chance = 1680 },
 	{ name = "violet gem", chance = 1560 },
 	{ name = "glorious axe", chance = 1530 },
@@ -91,6 +91,7 @@ monster.loot = {
 	{ name = "fur armor", chance = 950 },
 	{ name = "green crystal shard", chance = 920 },
 	{ name = "focus cape", chance = 80 },
+	{ id = 282, chance = 1717 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

@@ -71,29 +71,28 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "magic sulphur", chance = 8920, maxCount = 10 },
-	{ name = "gold ingot", chance = 21200, maxCount = 10 },
+	{ name = "magic sulphur", chance = 8920 },
+	{ name = "gold ingot", chance = 21200 },
 	{ id = 282, chance = 26900 }, -- giant shimmering pearl (brown)
-	{ name = "berserker", chance = 8920 },
 	{ name = "abyss hammer", chance = 7620 },
 	{ name = "skull helmet", chance = 9700 },
 	{ name = "silver token", chance = 2732 },
 	{ name = "gold token", chance = 1532 },
 	{ name = "gold coin", chance = 100000, maxCount = 200 },
-	{ name = "platinum coin", chance = 29840, maxCount = 25 },
+	{ name = "platinum coin", chance = 29840, maxCount = 30 },
 	{ name = "yellow gem", chance = 29460 },
 	{ name = "blue gem", chance = 21892 },
 	{ name = "skull fetish", chance = 7270 },
 	{ name = "bonebreaker", chance = 9510 },
 	{ name = "mysterious remains", chance = 100000 },
-	{ name = "small diamond", chance = 12760, maxCount = 10 },
+	{ name = "small diamond", chance = 12760, maxCount = 18 },
 	{ name = "small amethyst", chance = 14700, maxCount = 10 },
-	{ name = "small topaz", chance = 11520, maxCount = 10 },
+	{ name = "small topaz", chance = 11520, maxCount = 18 },
 	{ name = "small sapphire", chance = 13790, maxCount = 10 },
-	{ name = "small emerald", chance = 14700, maxCount = 10 },
-	{ name = "small amethyst", chance = 12259, maxCount = 10 },
-	{ name = "energy bar", chance = 16872, maxCount = 3 },
+	{ name = "small emerald", chance = 14700, maxCount = 19 },
+	{ name = "energy bar", chance = 16872, maxCount = 9 },
 	{ name = "ultimate health potion", chance = 27652, maxCount = 10 },
 	{ name = "great mana potion", chance = 33721, maxCount = 10 },
 	{ name = "great spirit potion", chance = 25690, maxCount = 5 },
@@ -102,6 +101,17 @@ monster.loot = {
 	{ name = "shadow sceptre", chance = 7890 },
 	{ id = 23533, chance = 14542 }, -- ring of red plasma
 	{ name = "terra hood", chance = 16892 },
+	{ id = 3038, chance = 17442 }, -- green gem
+	{ id = 3039, chance = 19767 }, -- red gem
+	{ id = 23529, chance = 16279 }, -- ring of blue plasma
+	{ id = 23543, chance = 11628 }, -- collar of green plasma
+	{ id = 7786, chance = 1000 }, -- orc tusk
+	{ id = 23544, chance = 8140 }, -- collar of red plasma
+	{ id = 812, chance = 4651 }, -- terra legs
+	{ id = 21171, chance = 5814 }, -- metal bat
+	{ id = 7388, chance = 2326 }, -- vile axe
+	{ id = 25360, chance = 1000 }, -- heart of the mountain
+	{ id = 23531, chance = 11628 }, -- ring of green plasma
 }
 
 monster.attacks = {

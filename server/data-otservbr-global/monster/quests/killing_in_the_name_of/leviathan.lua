@@ -64,6 +64,7 @@ monster.voices = {
 	{ text = "HISSSS", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9303, chance = 100000 }, -- leviathan's amulet
 	{ id = 9613, chance = 100000 }, -- sea serpent trophy
@@ -75,6 +76,7 @@ monster.loot = {
 	{ id = 237, chance = 50000 }, -- strong mana potion
 	{ id = 9604, chance = 14000 }, -- moon backpack
 	{ id = 8059, chance = 1500 }, -- frozen plate
+	{ id = 8050, chance = 1000 }, -- crystalline armor
 }
 
 monster.attacks = {

@@ -82,6 +82,7 @@ monster.voices = {
 	{ text = "SU-*burp* SUFFEEER!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "bed of nails", chance = 67000 },
 	{ name = "small sapphire", chance = 21000, maxCount = 10 },
@@ -105,14 +106,27 @@ monster.loot = {
 	{ name = "elven legs", chance = 16000 },
 	{ name = "small diamond", chance = 21000, maxCount = 10 },
 	{ name = "ultimate health potion", chance = 28230, maxCount = 5 },
-	{ name = "energy bar", chance = 53000, maxCount = 5 },
-	{ name = "green gem", chance = 12000 },
+	{ name = "energy bar", chance = 53000, maxCount = 9 },
+	{ name = "green gem", chance = 12000, maxCount = 2 },
 	{ name = "broken key ring", chance = 4000 },
 	{ name = "muck rod", chance = 10000 },
 	{ name = "mysterious remains", chance = 100000 },
 	{ name = "cobra crown", chance = 400 },
 	{ name = "silver token", chance = 2500 },
 	{ name = "elven mail", chance = 3000 },
+	{ id = 3033, chance = 15385, maxCount = 19 }, -- small amethyst
+	{ id = 3041, chance = 31624, maxCount = 2 }, -- blue gem
+	{ id = 811, chance = 5983 }, -- terra mantle
+	{ id = 9057, chance = 15385, maxCount = 17 }, -- small topaz
+	{ id = 25361, chance = 1000 }, -- blood of the mountain
+	{ id = 5904, chance = 20513 }, -- magic sulphur
+	{ id = 10451, chance = 4274 }, -- jade hat
+	{ id = 813, chance = 15385 }, -- terra boots
+	{ id = 7463, chance = 11111 }, -- mammoth fur cape
+	{ id = 3036, chance = 4274 }, -- violet gem
+	{ id = 3079, chance = 855 }, -- boots of haste
+	{ id = 8050, chance = 1709 }, -- crystalline armor
+	{ id = 50154, chance = 855 }, -- enchanted merudri brooch
 }
 
 monster.attacks = {

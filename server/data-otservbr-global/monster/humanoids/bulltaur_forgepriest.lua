@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "The forge-fire will cleanse you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3035, chance = 52410, maxCount = 45 },
+	{ id = 3035, chance = 52410, minCount = 2, maxCount = 45 },
 	{ id = 44736, chance = 16131 },
 	{ id = 9057, chance = 9889, maxCount = 3 },
 	{ id = 44741, chance = 8035 },
@@ -94,6 +95,7 @@ monster.loot = {
 	{ id = 32769, chance = 618 },
 	{ id = 3081, chance = 556 },
 	{ id = 3036, chance = 433 },
+	{ id = 48094, chance = 1000 }, -- bulltaur forgepriest soul core
 }
 
 monster.attacks = {

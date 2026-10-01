@@ -77,9 +77,9 @@ monster.voices = {
 	{ text = "Another foolish adventurer who tries to beat me.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 44000, maxCount = 100 },
-	{ name = "gold coin", chance = 50500, maxCount = 48 },
+	{ name = "gold coin", chance = 44000, maxCount = 149 },
 	{ id = 3049, chance = 30 }, -- stealth ring
 	{ name = "protection amulet", chance = 2200 },
 	{ name = "two handed sword", chance = 1900 },
@@ -97,6 +97,7 @@ monster.loot = {
 	{ name = "health potion", chance = 350 },
 	{ name = "belted cape", chance = 5000 },
 	{ name = "broken gladiator shield", chance = 5200 },
+	{ id = 3081, chance = 118 }, -- stone skin amulet
 }
 
 monster.attacks = {

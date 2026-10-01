@@ -74,10 +74,10 @@ monster.voices = {
 	{ text = "Give your blood to the Dark God!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small ruby", chance = 3510, maxCount = 2 },
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 71 },
+	{ name = "gold coin", chance = 50000, maxCount = 180 },
 	{ name = "boots of haste", chance = 120 },
 	{ name = "skull staff", chance = 180 },
 	{ name = "mystic turban", chance = 2170 },
@@ -94,6 +94,7 @@ monster.loot = {
 	{ name = "blood tincture in a vial", chance = 14460 },
 	{ name = "incantation notes", chance = 14660 },
 	{ name = "pieces of magic chalk", chance = 7770 },
+	{ id = 7456, chance = 74 }, -- noble axe
 }
 
 monster.attacks = {

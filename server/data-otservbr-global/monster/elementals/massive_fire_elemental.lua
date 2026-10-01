@@ -73,17 +73,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small ruby", chance = 6100, maxCount = 2 },
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 25000, maxCount = 100 },
-	{ name = "gold coin", chance = 25000, maxCount = 12 },
+	{ name = "gold coin", chance = 50000, maxCount = 200 },
 	{ name = "wand of inferno", chance = 2240 },
 	{ name = "fire sword", chance = 530 },
 	{ name = "magma amulet", chance = 1300 },
 	{ name = "magma boots", chance = 560 },
 	{ name = "magma legs", chance = 210 },
 	{ id = 8895, chance = 1330 }, -- rusted armor
+	{ id = 3035, chance = 14577 }, -- platinum coin
+	{ id = 3048, chance = 3517 }, -- might ring
 }
 
 monster.attacks = {

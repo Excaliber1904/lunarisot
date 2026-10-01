@@ -62,8 +62,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 92000, maxCount = 130 }, -- gold coin
+	{ id = 3031, chance = 92000, maxCount = 46 }, -- gold coin
 	{ id = 3577, chance = 6200 }, -- meat
 	{ id = 3030, chance = 4200 }, -- small ruby
 	{ id = 3026, chance = 6200, maxCount = 3 }, -- white pearl
@@ -81,6 +82,7 @@ monster.loot = {
 	{ id = 22171, chance = 800 }, -- ogre klubba
 	{ id = 3465, chance = 500 }, -- pot
 	{ id = 22192, chance = 300 }, -- shamanic mask
+	{ id = 1781, chance = 5263, maxCount = 2 }, -- small stone
 }
 
 monster.attacks = {

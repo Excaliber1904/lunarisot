@@ -81,14 +81,14 @@ monster.voices = {
 	{ text = "WE RULE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 86 },
+	{ name = "gold coin", chance = 50000, maxCount = 186 },
 	{ name = "small emerald", chance = 12500, maxCount = 5 },
 	{ name = "platinum coin", chance = 35333, maxCount = 4 },
 	{ id = 3049, chance = 4545 }, -- stealth ring
 	{ name = "giant sword", chance = 320 },
-	{ name = "brown mushroom", chance = 6666, maxCount = 5 },
+	{ name = "brown mushroom", chance = 6666, maxCount = 4 },
 	{ name = "magic sulphur", chance = 740 },
 	{ name = "mastermind potion", chance = 1315 },
 	{ name = "strong health potion", chance = 14285 },

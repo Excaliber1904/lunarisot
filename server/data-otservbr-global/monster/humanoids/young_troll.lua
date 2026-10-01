@@ -61,10 +61,16 @@ monster.voices = {
 	{ text = "Gruntz!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3003, chance = 10000 }, -- rope
-	{ name = "gold coin", chance = 58000, maxCount = 12 },
+	{ name = "gold coin", chance = 58000, maxCount = 5 },
 	{ name = "meat", chance = 14000 },
+	{ id = 3277, chance = 5926 }, -- spear
+	{ id = 9689, chance = 988 }, -- bunch of troll hair
+	{ id = 3552, chance = 5185 }, -- leather boots
+	{ id = 3355, chance = 5432 }, -- leather helmet
+	{ id = 3412, chance = 5185 }, -- wooden shield
 }
 
 monster.attacks = {

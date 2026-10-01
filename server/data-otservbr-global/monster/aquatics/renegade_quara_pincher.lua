@@ -76,6 +76,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 80000, maxCount = 5 },
 	{ name = "quara pincers", chance = 18800, maxCount = 1 },
@@ -85,9 +86,8 @@ monster.loot = {
 	{ name = "small diamond", chance = 7060, maxCount = 2 },
 	{ name = "mind stone", chance = 6140 },
 	{ id = 3039, chance = 5120 }, -- red gem
-	{ name = "shrimp", chance = 4810, maxCount = 5 },
+	{ name = "shrimp", chance = 4810 },
 	{ name = "vortex bolt", chance = 3790, maxCount = 5 },
-	{ id = 281, chance = 1430 }, -- giant shimmering pearl (green)
 	{ name = "warrior helmet", chance = 1430 },
 	{ name = "fish fin", chance = 920 },
 	{ name = "crown armor", chance = 611 },
@@ -96,6 +96,7 @@ monster.loot = {
 	{ name = "glacier robe", chance = 200 },
 	{ name = "giant shrimp", chance = 100 },
 	{ name = "twiceslicer", chance = 100 },
+	{ id = 282, chance = 1801 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

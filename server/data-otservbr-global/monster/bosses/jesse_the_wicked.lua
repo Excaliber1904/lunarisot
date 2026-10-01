@@ -72,8 +72,9 @@ monster.voices = {
 	{ text = "Take from the rich, keep it for yourself. That's my motto.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 99 },
+	{ name = "platinum coin", chance = 100000, maxCount = 100 },
 	{ name = "bag with stolen gold", chance = 100000 },
 }
 

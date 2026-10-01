@@ -79,6 +79,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 150 },
 	{ name = "snakebite rod", chance = 11670 },
@@ -98,6 +99,7 @@ monster.loot = {
 	{ id = 3039, chance = 70 }, -- red gem
 	{ name = "minotaur leather", chance = 4780 },
 	{ name = "minotaur horn", chance = 2320, maxCount = 2 },
+	{ id = 7401, chance = 80 }, -- minotaur trophy
 }
 
 monster.attacks = {

@@ -87,8 +87,9 @@ monster.voices = {
 	{ text = "You will be punished!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 99470, maxCount = 89 },
+	{ name = "gold coin", chance = 99470, maxCount = 90 },
 	{ name = "bone sword", chance = 15130 },
 	{ name = "sniper arrow", chance = 9560, maxCount = 4 },
 	{ name = "steel shield", chance = 5940 },
@@ -100,6 +101,7 @@ monster.loot = {
 	{ name = "spiked squelcher", chance = 180 },
 	{ name = "bonelord shield", chance = 100 },
 	{ name = "bonelord helmet", chance = 100 },
+	{ id = 3081, chance = 716 }, -- stone skin amulet
 }
 
 monster.attacks = {

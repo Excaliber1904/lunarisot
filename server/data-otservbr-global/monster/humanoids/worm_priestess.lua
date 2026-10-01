@@ -76,8 +76,9 @@ monster.voices = {
 	{ text = "From the earthy depths he comes and brings freedom!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 150 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 2, maxCount = 150 }, -- gold coin
 	{ id = 3035, chance = 41130, maxCount = 3 }, -- platinum coin
 	{ id = 11473, chance = 15850 }, -- purple robe
 	{ id = 237, chance = 12380, maxCount = 3 }, -- strong mana potion
@@ -98,6 +99,7 @@ monster.loot = {
 	{ id = 3037, chance = 560 }, -- yellow gem
 	{ id = 3039, chance = 430 }, -- red gem
 	{ id = 7401, chance = 160 }, -- minotaur trophy
+	{ id = 3029, chance = 2439, maxCount = 2 }, -- small sapphire
 }
 
 monster.attacks = {

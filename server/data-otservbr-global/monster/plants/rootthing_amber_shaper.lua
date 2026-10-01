@@ -78,8 +78,8 @@ monster.voices = {
 	{ text = "CROAK!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 200 },
 	{ name = "platinum coin", chance = 88010, maxCount = 37 },
 	{ name = "demon root", chance = 6840 },
 	{ name = "amber sickle", chance = 5980 },

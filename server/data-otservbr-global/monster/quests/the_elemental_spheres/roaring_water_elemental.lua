@@ -64,12 +64,13 @@ monster.voices = {
 	{ text = "SWASHHH", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small sapphire", chance = 4125, maxCount = 2 },
-	{ name = "gold coin", chance = 27000, maxCount = 90 },
-	{ name = "gold coin", chance = 27000, maxCount = 87 },
+	{ name = "gold coin", chance = 27000, maxCount = 179 },
 	{ name = "iced soil", chance = 9000 },
 	{ name = "northwind rod", chance = 750 },
+	{ id = 281, chance = 2104 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

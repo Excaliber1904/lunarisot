@@ -66,6 +66,7 @@ monster.voices = {
 	{ text = "FEELS GOOD TO BE BACK IN ACTION!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 20062, chance = 100000 }, -- cluster of solace
 	{ id = 20264, chance = 100000 }, -- unrealized dream
@@ -74,10 +75,10 @@ monster.loot = {
 	{ id = 5954, chance = 100000 }, -- demon horn
 	{ id = 20276, chance = 3560 }, -- dream warden mask
 	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 3035, chance = 100000, maxCount = 50 }, -- platinum coin
+	{ id = 3035, chance = 100000, maxCount = 60 }, -- platinum coin
 	{ id = 238, chance = 33330, maxCount = 10 }, -- great mana potion
 	{ id = 7643, chance = 3890, maxCount = 10 }, -- ultimate health potion
-	{ id = 7642, chance = 2780, maxCount = 5 }, -- great spirit potion
+	{ id = 7642, chance = 2780, maxCount = 10 }, -- great spirit potion
 	{ id = 16119, chance = 22220, maxCount = 8 }, -- blue crystal shard
 	{ id = 16120, chance = 33330, maxCount = 8 }, -- violet crystal shard
 	{ id = 16121, chance = 44440, maxCount = 8 }, -- green crystal shard
@@ -100,6 +101,12 @@ monster.loot = {
 	{ id = 813, chance = 2910 }, -- terra boots
 	{ id = 3079, chance = 1910 }, -- boots of haste
 	{ id = 5741, chance = 1910 }, -- skull helmet
+	{ id = 3033, chance = 12429, maxCount = 9 }, -- small amethyst
+	{ id = 3028, chance = 17702, maxCount = 4 }, -- small diamond
+	{ id = 3032, chance = 11111, maxCount = 25 }, -- small emerald
+	{ id = 3030, chance = 15254, maxCount = 20 }, -- small ruby
+	{ id = 3029, chance = 13748, maxCount = 17 }, -- small sapphire
+	{ id = 9057, chance = 14878, maxCount = 12 }, -- small topaz
 }
 
 monster.attacks = {

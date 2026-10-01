@@ -71,8 +71,9 @@ monster.voices = {
 	{ text = "This is MY gold now!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3035, chance = 100000, maxCount = 85 }, -- platinum coin
+	{ id = 3035, chance = 100000, maxCount = 100 }, -- platinum coin
 	{ id = 13429, chance = 100000 }, -- bag with stolen gold
 }
 

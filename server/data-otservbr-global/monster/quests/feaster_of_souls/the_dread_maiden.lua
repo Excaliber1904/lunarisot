@@ -72,10 +72,11 @@ monster.voices = {
 	{ text = "You will be mine for eternity!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3043, chance = 100000, minCount = 1, maxCount = 2 }, -- crystal coin
+	{ id = 3043, chance = 100000, maxCount = 3 }, -- crystal coin
 	{ id = 32770, chance = 48000 }, -- diamond
-	{ id = 32769, chance = 48000 }, -- white gem
+	{ id = 32769, chance = 48000, maxCount = 2 }, -- white gem
 	{ id = 23373, chance = 44000, minCount = 3, maxCount = 11 }, -- ultimate mana potion
 	{ id = 32771, chance = 40000, minCount = 1, maxCount = 2 }, -- moonstone
 	{ id = 23374, chance = 36000, minCount = 2, maxCount = 9 }, -- ultimate spirit potion
@@ -97,6 +98,10 @@ monster.loot = {
 	{ id = 32619, chance = 730 }, -- pair of nightmare boots
 	{ id = 32631, chance = 730 }, -- ghost claw
 	{ id = 32630, chance = 730 }, -- spooky hood
+	{ id = 32625, chance = 1000 }, -- amber with a dragonfly
+	{ id = 32624, chance = 3390 }, -- amber with a bug
+	{ id = 32623, chance = 1000 }, -- giant topaz
+	{ id = 50185, chance = 1000 }, -- jade legs
 }
 
 monster.attacks = {

@@ -78,8 +78,8 @@ monster.voices = {
 	{ text = "NOW TREMBLE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, minCount = 1, maxCount = 360 },
 	{ name = "platinum coin", chance = 20000, maxCount = 60 },
 	{ name = "great health potion", chance = 40000, maxCount = 13 },
 	{ name = "broken mitmah necklace", chance = 40000, maxCount = 1 },
@@ -89,11 +89,7 @@ monster.loot = {
 	{ name = "white gem", chance = 15000 },
 	{ name = "yellow gem", chance = 15000, maxCount = 2 },
 	{ name = "blue gem", chance = 15000 },
-	{ name = "broken mitmah chestplate", chance = 9000 },
 	{ name = "giant sapphire", chance = 9000 },
-	{ name = "splintered mitmah gem", chance = 9000 },
-	{ name = "amber with a bug", chance = 3190 },
-	{ name = "amber", chance = 5320 },
 	{ name = "stoic iks boots", chance = 452 },
 	{ name = "stoic iks casque", chance = 372 },
 	{ name = "stoic iks chestplate", chance = 545 },
@@ -103,6 +99,7 @@ monster.loot = {
 	{ name = "stoic iks headpiece", chance = 552 },
 	{ name = "stoic iks sandals", chance = 665 },
 	{ name = "stoic iks cuirass", chance = 382 },
+	{ id = 50291, chance = 1000 }, -- iks footwraps
 }
 
 monster.attacks = {

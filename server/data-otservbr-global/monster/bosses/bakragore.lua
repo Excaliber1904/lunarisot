@@ -83,15 +83,16 @@ monster.voices = {
 	{ text = "RAAAR!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 8938, maxCount = 165 },
+	{ name = "crystal coin", chance = 8938, maxCount = 168 },
 	{ name = "ultimate mana potion", chance = 11433, maxCount = 198 },
 	{ name = "giant amethyst", chance = 10570, maxCount = 4 },
 	{ name = "giant topaz", chance = 10570, maxCount = 6 },
-	{ name = "ultimate spirit potion", chance = 11433, maxCount = 45 },
-	{ name = "giant ruby", chance = 10570, maxCount = 1 },
-	{ name = "giant sapphire", chance = 10570, maxCount = 1 },
-	{ name = "mastermind potion", chance = 10938, maxCount = 23 },
+	{ name = "ultimate spirit potion", chance = 11433, maxCount = 200 },
+	{ name = "giant ruby", chance = 10570, maxCount = 6 },
+	{ name = "giant sapphire", chance = 10570, maxCount = 6 },
+	{ name = "mastermind potion", chance = 10938, maxCount = 67 },
 	{ id = 3039, chance = 10570, maxCount = 3 }, -- red gem
 	{ name = "violet gem", chance = 10970, maxCount = 8 },
 	{ name = "yellow gem", chance = 10970, maxCount = 9 },
@@ -99,6 +100,16 @@ monster.loot = {
 	-- { name = "bakragore's amalgamation", chance = 570 },
 	{ name = "spiritual horseshoe", chance = 470 },
 	{ id = 43895, chance = 360 }, -- Bag you covet
+	{ id = 7439, chance = 17910, maxCount = 81 }, -- berserk potion
+	{ id = 3041, chance = 14925, maxCount = 9 }, -- blue gem
+	{ id = 7443, chance = 10448, maxCount = 28 }, -- bullseye potion
+	{ id = 30053, chance = 7463 }, -- dragon figurine
+	{ id = 39040, chance = 2985 }, -- fiery tear
+	{ id = 39037, chance = 1000 }, -- cobalt ridge
+	{ id = 3038, chance = 23881, minCount = 4, maxCount = 8 }, -- green gem
+	{ id = 23375, chance = 55224, minCount = 68, maxCount = 110 }, -- supreme health potion
+	{ id = 49271, chance = 17910, minCount = 27, maxCount = 61 }, -- transcendence potion
+	{ id = 30060, chance = 31343, maxCount = 4 }, -- giant emerald
 }
 
 monster.attacks = {

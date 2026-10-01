@@ -79,9 +79,12 @@ monster.voices = {
 	{ text = "I expect you to die!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 80000, maxCount = 30 }, -- gold coin
 	{ id = 3294, chance = 10000 }, -- short sword
+	{ id = 3577, chance = 62500, maxCount = 2 }, -- meat
+	{ id = 3286, chance = 1000 }, -- mace
 }
 
 monster.attacks = {

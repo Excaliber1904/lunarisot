@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Splish splash", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 2500 },
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
@@ -90,6 +91,7 @@ monster.loot = {
 	{ name = "green perch", chance = 1050 },
 	{ name = "strong health potion", chance = 10000 },
 	{ name = "strong mana potion", chance = 10000 },
+	{ id = 3048, chance = 1153 }, -- might ring
 }
 
 monster.attacks = {

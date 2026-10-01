@@ -67,9 +67,23 @@ monster.voices = {
 	{ text = "Blood, fight and rage!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 60 },
-	{ name = "gold coin", chance = 100000, maxCount = 40 },
+	{ name = "gold coin", chance = 100000, maxCount = 143 },
+	{ id = 25694, chance = 10811 }, -- fairy wings
+	{ id = 25735, chance = 14414, minCount = 2, maxCount = 6 }, -- leaf star
+	{ id = 3728, chance = 7207, maxCount = 2 }, -- dark mushroom
+	{ id = 236, chance = 901, maxCount = 2 }, -- strong health potion
+	{ id = 3674, chance = 3604 }, -- goat grass
+	{ id = 24383, chance = 5405, maxCount = 2 }, -- cave turnip
+	{ id = 239, chance = 3604, minCount = 2, maxCount = 2 }, -- great health potion
+	{ id = 24962, chance = 3604 }, -- prismatic quartz
+	{ id = 25693, chance = 6306 }, -- shimmering beetles
+	{ id = 675, chance = 2703, maxCount = 2 }, -- small enchanted sapphire
+	{ id = 1781, chance = 4505, minCount = 2, maxCount = 5 }, -- small stone
+	{ id = 9014, chance = 901 }, -- leaf legs
+	{ id = 3575, chance = 2703 }, -- wood cape
+	{ id = 2953, chance = 2703 }, -- panpipes
 }
 
 monster.attacks = {

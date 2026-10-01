@@ -71,21 +71,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22516, chance = 1000000 }, -- silver token
-	{ id = 6558, chance = 10000 }, -- flask of demonic blood
+	{ id = 6558, chance = 10000, maxCount = 9 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 3037, chance = 1000 }, -- yellow gem
 	{ id = 16125, chance = 3000, maxCount = 5 }, -- cyan crystal fragment
-	{ id = 16126, chance = 3000, maxCount = 5 }, -- red crystal fragment
+	{ id = 16126, chance = 3000, maxCount = 7 }, -- red crystal fragment
 	{ id = 16127, chance = 3000, maxCount = 5 }, -- green crystal fragment
 	{ id = 3026, chance = 3000, maxCount = 8 }, -- white pearl
 	{ id = 3029, chance = 3000, maxCount = 9 }, -- small sapphire
 	{ id = 3031, chance = 98000, maxCount = 200 }, -- gold coin
-	{ id = 3033, chance = 3000, maxCount = 5 }, -- small amethyst
+	{ id = 3033, chance = 3000, maxCount = 8 }, -- small amethyst
 	{ id = 3035, chance = 8000, maxCount = 58 }, -- platinum coin
 	{ id = 3038, chance = 1000 }, -- green gem
 	{ id = 3039, chance = 1000 }, -- red gem
@@ -97,13 +98,20 @@ monster.loot = {
 	{ id = 6499, chance = 11000 }, -- demonic essence
 	{ id = 7420, chance = 500 }, -- reaper's axe
 	{ id = 7426, chance = 4000 }, -- amber staff
-	{ id = 238, chance = 3000, maxCount = 5 }, -- great mana potion
+	{ id = 238, chance = 3000, maxCount = 13 }, -- great mana potion
 	{ id = 239, chance = 3100, maxCount = 5 }, -- great health potion
 	{ id = 281, chance = 3000, maxCount = 5 }, -- giant shimmering pearl (green)
 	{ id = 282, chance = 3000, maxCount = 5 }, -- giant shimmering pearl (brown)
-	{ id = 7642, chance = 3100, maxCount = 5 }, -- great spirit potion
-	{ id = 7643, chance = 3000, maxCount = 5 }, -- ultimate health potion
+	{ id = 7642, chance = 3100, minCount = 10, maxCount = 10 }, -- great spirit potion
+	{ id = 7643, chance = 3000, maxCount = 8 }, -- ultimate health potion
 	{ id = 9057, chance = 3000, maxCount = 8 }, -- small topaz
+	{ id = 3030, chance = 22222, minCount = 5, maxCount = 5 }, -- small ruby
+	{ id = 22762, chance = 1000 }, -- maimer
+	{ id = 6299, chance = 2778 }, -- death ring
+	{ id = 3098, chance = 36111 }, -- ring of healing
+	{ id = 22727, chance = 5556 }, -- rift lance
+	{ id = 22726, chance = 11111 }, -- rift shield
+	{ id = 3032, chance = 27778, maxCount = 9 }, -- small emerald
 }
 
 monster.attacks = {

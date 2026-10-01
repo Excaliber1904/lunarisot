@@ -68,10 +68,10 @@ monster.voices = {
 
 -- The Time Guardian's loot: the forms share its health, so killing the active form ends the fight, and the reward
 -- came from the form's much smaller list
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3035, chance = 100000, maxCount = 25 }, -- platinum coin
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3035, chance = 100000, maxCount = 30 }, -- platinum coin
 	{ id = 3033, chance = 100000, maxCount = 10 }, -- small amethyst
 	{ id = 3028, chance = 100000, maxCount = 10 }, -- small diamond
 	{ id = 3032, chance = 100000, maxCount = 10 }, -- small emerald
@@ -105,6 +105,15 @@ monster.loot = {
 	{ id = 7417, chance = 100 }, -- runed sword
 	{ id = 22721, chance = 100000 }, -- gold token
 	{ id = 22516, chance = 100000 }, -- silver token
+	{ id = 24969, chance = 1000 }, -- ancient watch
+	{ id = 24970, chance = 1000 }, -- frozen time
+	{ id = 20062, chance = 34783 }, -- cluster of solace
+	{ id = 281, chance = 8696 }, -- giant shimmering pearl
+	{ id = 7387, chance = 17391 }, -- diamond sceptre
+	{ id = 824, chance = 4348 }, -- glacier robe
+	{ id = 3039, chance = 8696 }, -- red gem
+	{ id = 823, chance = 4348 }, -- glacier kilt
+	{ id = 5892, chance = 4348 }, -- huge chunk of crude iron
 }
 
 monster.attacks = {

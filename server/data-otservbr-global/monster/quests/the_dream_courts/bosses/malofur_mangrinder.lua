@@ -75,35 +75,36 @@ monster.voices = {
 	{ text = "BOOOOOM!!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 23544, chance = 22220 }, -- collar of red plasma
 	{ id = 23529, chance = 13890 }, --  ring of blue plasma
 	{ id = 23531, chance = 8330 }, -- ring of green plasma
 	{ id = 23542, chance = 8330 }, -- collar of blue plasma
 	{ id = 23543, chance = 16670 }, -- collar of green plasma
-	{ id = 3039, chance = 47220 }, -- red gem
-	{ name = "berserk potion", chance = 20000 },
+	{ id = 3039, chance = 47220, maxCount = 2 }, -- red gem
+	{ name = "berserk potion", chance = 20000, maxCount = 19 },
 	{ name = "blue gem", chance = 20000 },
-	{ name = "bullseye potion", chance = 20000 },
+	{ name = "bullseye potion", chance = 20000, minCount = 10, maxCount = 10 },
 	{ name = "chaos mace", chance = 8330 },
-	{ name = "crystal coin", chance = 25000, maxCount = 2 },
+	{ name = "crystal coin", chance = 25000, maxCount = 3 },
 	{ name = "energy bar", chance = 88890 },
 	{ id = 282, chance = 8330 }, -- giant shimmering pearl
 	{ name = "gold ingot", chance = 22220 },
 	{ name = "gold token", chance = 60000, maxCount = 3 },
-	{ name = "green gem", chance = 11110 },
+	{ name = "green gem", chance = 11110, maxCount = 2 },
 	{ name = "huge chunk of crude iron", chance = 40000 },
 	{ name = "magic sulphur", chance = 5560 },
-	{ name = "mastermind potion", chance = 22220 },
+	{ name = "mastermind potion", chance = 22220, maxCount = 19 },
 	{ name = "mysterious remains", chance = 88890 },
 	{ name = "piggy bank", chance = 97220 },
-	{ name = "platinum coin", chance = 100000, maxCount = 8 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "pomegranate", chance = 16670 },
 	{ name = "resizer", chance = 2780 },
 	{ id = 23533, chance = 5560 }, -- ring of red plasma
 	{ name = "ring of the sky", chance = 2780 },
-	{ name = "royal star", chance = 52780 },
-	{ name = "silver token", chance = 91670, maxCount = 3 },
+	{ name = "royal star", chance = 52780, maxCount = 188 },
+	{ name = "silver token", chance = 91670, maxCount = 4 },
 	{ name = "skull staff", chance = 8330 },
 	{ name = "soul stone", chance = 8330 },
 	{ name = "supreme health potion", chance = 80000, maxCount = 29 },
@@ -111,6 +112,12 @@ monster.loot = {
 	{ name = "ultimate spirit potion", chance = 80000, maxCount = 13 },
 	{ name = "violet gem", chance = 8330 },
 	{ name = "yellow gem", chance = 44440, maxCount = 2 },
+	{ id = 30055, chance = 2899 }, -- crunor idol
+	{ id = 29420, chance = 4348 }, -- shoulder plate
+	{ id = 30088, chance = 4348 }, -- Malofur's lunchbox
+	{ id = 7414, chance = 1449 }, -- abyss hammer
+	{ id = 3341, chance = 1449 }, -- arcane staff
+	{ id = 30060, chance = 1449 }, -- giant emerald
 }
 
 monster.attacks = {

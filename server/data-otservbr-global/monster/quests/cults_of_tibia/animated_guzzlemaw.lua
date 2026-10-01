@@ -62,9 +62,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 7 },
+	{ name = "platinum coin", chance = 100000, maxCount = 6 },
 	{ name = "banana skin", chance = 10700 },
 	{ name = "piece of iron", chance = 10500 },
 	{ name = "fishbone", chance = 9500 },
@@ -81,7 +82,7 @@ monster.loot = {
 	{ name = "assassin dagger", chance = 1000 },
 	{ name = "haunted blade", chance = 2000 },
 	{ name = "nightmare blade", chance = 380 },
-	{ name = "great mana potion", chance = 17000, maxCount = 3 },
+	{ name = "great mana potion", chance = 17000, maxCount = 2 },
 	{ name = "great health potion", chance = 18500, maxCount = 2 },
 	{ name = "traditional sai", chance = 1200 },
 	{ name = "violet crystal shard", chance = 3000 },
@@ -91,6 +92,7 @@ monster.loot = {
 	{ name = "cluster of solace", chance = 4920 },
 	{ name = "frazzle tongue", chance = 15000 },
 	{ name = "frazzle skin", chance = 14000 },
+	{ id = 5951, chance = 7407 }, -- fish tail
 }
 
 monster.attacks = {

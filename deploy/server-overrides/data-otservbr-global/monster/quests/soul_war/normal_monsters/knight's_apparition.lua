@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "I'll take your place when you are gone.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 76610 },
 	{ name = "ultimate health potion", chance = 9010 },
@@ -93,6 +94,7 @@ monster.loot = {
 	{ name = "stone skin amulet", chance = 1500 },
 	{ name = "crown shield", chance = 640 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 7422, chance = 778 }, -- jade hammer
 }
 
 monster.attacks = {

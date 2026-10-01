@@ -73,6 +73,7 @@ monster.voices = {
 	{ text = "Shllpp...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Emerald Tortoise Shell", chance = 28590 },
 	{ name = "Crystal Coin", chance = 15520, minCount = 1, maxCount = 3 },
@@ -86,9 +87,9 @@ monster.loot = {
 	{ name = "Green Crystal Shard", chance = 2900 },
 	{ name = "Green Gem", chance = 2870 },
 	{ name = "Orichalcum Pearl", chance = 2640, minCount = 1, maxCount = 2 },
-	{ id = 282, chance = 2420 }, -- Giant Shimmering Pearl (Green)
 	{ id = 3039, chance = 2420 }, -- Red Gem
 	{ name = "Black Pearl", chance = 2160, minCount = 1, maxCount = 2 },
+	{ id = 281, chance = 1361 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

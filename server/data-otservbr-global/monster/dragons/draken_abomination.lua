@@ -83,11 +83,11 @@ monster.voices = {
 	{ text = "Aaag!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 47000, maxCount = 98 },
+	{ name = "gold coin", chance = 50000, maxCount = 199 },
 	{ name = "platinum coin", chance = 50590, maxCount = 8 },
-	{ name = "meat", chance = 50450, maxCount = 4 },
+	{ name = "meat", chance = 50450, maxCount = 3 },
 	{ name = "great mana potion", chance = 9950, maxCount = 3 },
 	{ name = "terra hood", chance = 8730 },
 	{ name = "great spirit potion", chance = 4905, maxCount = 3 },

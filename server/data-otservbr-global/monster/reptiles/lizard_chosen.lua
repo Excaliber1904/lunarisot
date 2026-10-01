@@ -75,15 +75,14 @@ monster.voices = {
 	{ text = "Garrrblarrrrzzzz!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 2550, maxCount = 5 },
-	{ name = "gold coin", chance = 33000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 36 },
+	{ name = "gold coin", chance = 33000, maxCount = 227 },
 	{ name = "platinum coin", chance = 2920, maxCount = 5 },
 	{ name = "tower shield", chance = 1100 },
 	{ name = "lizard leather", chance = 2000 },
-	{ name = "lizard scale", chance = 980, maxCount = 3 },
+	{ name = "lizard scale", chance = 980 },
 	{ name = "great health potion", chance = 5350, maxCount = 3 },
 	{ name = "zaoan armor", chance = 980 },
 	{ name = "zaoan helmet", chance = 140 },
@@ -93,6 +92,7 @@ monster.loot = {
 	{ name = "corrupted flag", chance = 3350 },
 	{ name = "cursed shoulder spikes", chance = 5800 },
 	{ name = "scale of corruption", chance = 2870 },
+	{ id = 50152, chance = 514 }, -- collar of orange plasma
 }
 
 monster.attacks = {

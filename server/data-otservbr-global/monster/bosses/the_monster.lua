@@ -56,24 +56,24 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxcount = 30 },
+	{ name = "platinum coin", chance = 100000, maxCount = 30, maxcount = 30 },
 	{ id = 3039, chance = 35542, maxCount = 2 }, -- red gem
-	{ name = "ultimate health potion", chance = 27000, maxcount = 7 },
-	{ name = "ultimate mana potion", chance = 24300, maxcount = 5 },
-	{ name = "ultimate spirit potion", chance = 25750, maxcount = 4 },
-	{ name = "mastermind potion", chance = 23200, maxcount = 3 },
+	{ name = "ultimate health potion", chance = 27000, maxCount = 7, maxcount = 7 },
+	{ name = "ultimate mana potion", chance = 24300, maxCount = 5, maxcount = 5 },
+	{ name = "ultimate spirit potion", chance = 25750, maxCount = 4, maxcount = 4 },
+	{ name = "mastermind potion", chance = 23200, maxCount = 3, maxcount = 3 },
 	{ id = 49271, chance = 23200, maxcount = 3 }, -- transcendence potion
-	{ name = "berserk potion", chance = 24800, maxcount = 3 },
-	{ name = "bullseye potion", chance = 23500, maxcount = 3 },
-	{ name = "yellow gem", chance = 26200, maxcount = 5 },
+	{ name = "berserk potion", chance = 24800, maxCount = 3, maxcount = 3 },
+	{ name = "bullseye potion", chance = 23500, maxCount = 3, maxcount = 3 },
+	{ name = "yellow gem", chance = 26200, maxCount = 5, maxcount = 5 },
 	{ name = "blue gem", chance = 25100 },
 	{ name = "green gem", chance = 24600 },
 	{ name = "violet gem", chance = 25350 },
 	{ name = "giant amethyst", chance = 4300 },
 	{ name = "giant topaz", chance = 4600 },
 	{ name = "giant emerald", chance = 4500 },
-	{ id = 33778, chance = 900 }, -- raw watermelon turmaline
 	{ name = "alchemist's notepad", chance = 420 },
 	{ name = "antler-horn helmet", chance = 390 },
 	{ name = "mutant bone kilt", chance = 450 },
@@ -83,6 +83,7 @@ monster.loot = {
 	{ name = "alchemist's boots", chance = 460 },
 	{ name = "mutant bone boots", chance = 400 },
 	{ name = "mutant hide trousers", chance = 400 },
+	{ id = 33779, chance = 500 }, -- watermelon tourmaline
 }
 
 monster.attacks = {

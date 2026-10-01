@@ -82,6 +82,7 @@ monster.voices = {
 	{ text = "The earth will take you back.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 57370 },
 	{ name = "gold ingot", chance = 11840 },
@@ -98,6 +99,7 @@ monster.loot = {
 	{ name = "ornate crossbow", chance = 840 },
 	{ name = "crystal crossbow", chance = 620 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 3081, chance = 181 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -68,8 +68,9 @@ monster.voices = {
 	{ text = "SUGAR!!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 11 },
+	{ name = "platinum coin", chance = 100000, maxCount = 13 },
 	{ name = "cherry", chance = 100000, maxCount = 2 },
 	{ id = 3039, chance = 11465, maxCount = 1 }, -- red gem
 	{ id = 3037, chance = 9500 }, -- yellow gem
@@ -77,6 +78,9 @@ monster.loot = {
 	{ id = 48250, chance = 28555, maxCount = 11 }, -- dark chocolate coin
 	{ id = 48249, chance = 26465, maxCount = 12 }, -- milk chocolate coin
 	{ id = 48273, chance = 16465, maxCount = 1 }, -- taiyaki ice cream
+	{ id = 25737, chance = 4155, maxCount = 2 }, -- rainbow quartz
+	{ id = 25700, chance = 1662 }, -- dream blossom staff
+	{ id = 6393, chance = 1385 }, -- cream cake
 }
 
 monster.attacks = {

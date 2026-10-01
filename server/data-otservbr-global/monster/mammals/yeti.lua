@@ -76,13 +76,14 @@ monster.voices = {
 	{ text = "Yooodelaaaheehee", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2992, chance = 10000, maxCount = 22 }, -- snowball
-	{ name = "gold coin", chance = 100000, maxCount = 60 },
-	{ name = "gold coin", chance = 100000, maxCount = 40 },
+	{ name = "gold coin", chance = 100000, maxCount = 30 },
 	{ name = "bunnyslippers", chance = 1333 },
-	{ name = "meat", chance = 33333, maxCount = 4 },
-	{ name = "ham", chance = 10000, maxCount = 5 },
+	{ name = "meat", chance = 33333, maxCount = 3 },
+	{ name = "ham", chance = 10000, maxCount = 3 },
+	{ id = 3012, chance = 855 }, -- wolf tooth chain
 }
 
 monster.attacks = {

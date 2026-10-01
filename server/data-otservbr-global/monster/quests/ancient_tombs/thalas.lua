@@ -74,9 +74,9 @@ monster.voices = {
 	{ text = "You will become a feast for my maggots!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
+	{ name = "gold coin", chance = 50000, maxCount = 236 },
 	{ name = "small emerald", chance = 7000, maxCount = 3 },
 	{ name = "green gem", chance = 500 },
 	{ id = 3049, chance = 1500 }, -- stealth ring
@@ -86,6 +86,7 @@ monster.loot = {
 	{ name = "poison dagger", chance = 7000 },
 	{ name = "djinn blade", chance = 200 },
 	{ name = "great health potion", chance = 1500 },
+	{ id = 10290, chance = 120 }, -- mini mummy
 }
 
 monster.attacks = {

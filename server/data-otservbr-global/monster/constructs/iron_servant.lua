@@ -78,12 +78,14 @@ monster.voices = {
 	{ text = "Remain. Obedient.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 82000, maxCount = 55 },
 	{ name = "halberd", chance = 1000 },
 	{ name = "gear wheel", chance = 4840 },
 	{ id = 8894, chance = 200 }, -- heavily rusted armor
 	{ name = "slime mould", chance = 310 },
+	{ id = 266, chance = 1992 }, -- health potion
 }
 
 monster.attacks = {

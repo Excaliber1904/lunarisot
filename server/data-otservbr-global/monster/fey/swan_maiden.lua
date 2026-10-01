@@ -79,8 +79,9 @@ monster.voices = {
 	{ text = "Are you stalking me? You will bitterly regret this!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 30000, maxCount = 112 },
+	{ name = "gold coin", chance = 30000, maxCount = 89 },
 	{ name = "small enchanted emerald", chance = 492, maxCount = 2 },
 	{ name = "green mushroom", chance = 492, maxCount = 2 },
 	{ name = "white pearl", chance = 492, maxCount = 2 },

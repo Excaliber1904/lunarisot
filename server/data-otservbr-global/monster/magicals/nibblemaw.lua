@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Mmmwahmwahmwhah, mwaaah!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 75000, maxCount = 6 },
@@ -94,6 +95,8 @@ monster.loot = {
 	{ name = "red crystal fragment", chance = 3400 },
 	{ name = "frazzle tongue", chance = 10430 },
 	{ name = "frazzle skin", chance = 7700 },
+	{ id = 236, chance = 34954, maxCount = 2 }, -- strong health potion
+	{ id = 22193, chance = 6777, maxCount = 3 }, -- onyx chip
 }
 
 monster.attacks = {

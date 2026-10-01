@@ -74,6 +74,7 @@ monster.voices = {
 	{ text = "Hail Durin!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 28000, maxCount = 12 },
 	{ id = 3092, chance = 120 }, -- axe ring
@@ -84,7 +85,7 @@ monster.loot = {
 	{ name = "dwarven shield", chance = 3000 },
 	{ name = "bolt", chance = 40000, maxCount = 7 },
 	{ id = 3457, chance = 10000 }, -- shovel
-	{ name = "white mushroom", chance = 40000, maxCount = 3 },
+	{ name = "white mushroom", chance = 40000, maxCount = 2 },
 	{ name = "iron ore", chance = 300 },
 	{ name = "piercing bolt", chance = 4000, maxCount = 3 },
 }

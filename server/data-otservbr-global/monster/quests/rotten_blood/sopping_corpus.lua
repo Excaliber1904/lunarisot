@@ -76,9 +76,10 @@ monster.voices = {
 	{ text = "*Lessshhh!*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 42860 },
-	{ name = "ultimate mana potion", chance = 42860, minCount = 2, maxCount = 3 },
+	{ name = "ultimate mana potion", chance = 42860, maxCount = 4 },
 	{ id = 7385, chance = 14290 }, -- crimson sword
 	{ name = "ultimate health potion", chance = 14290, maxCount = 2 },
 	{ name = "organic acid", chance = 7678, maxCount = 1 },
@@ -90,6 +91,7 @@ monster.loot = {
 	{ name = "relic sword", chance = 6964, maxCount = 1 },
 	{ name = "skullcracker armor", chance = 7270, maxCount = 1 },
 	{ id = 23531, chance = 3073, maxCount = 1 }, -- ring of green plasma
+	{ id = 3081, chance = 787 }, -- stone skin amulet
 }
 
 monster.attacks = {

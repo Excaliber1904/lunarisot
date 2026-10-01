@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "Pain and suffering!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 48000, maxCount = 199 }, -- gold coin
+	{ id = 3031, chance = 48000, maxCount = 100 }, -- gold coin
 	{ id = 25743, chance = 1540 }, -- bed of nails
 	{ id = 25742, chance = 4050 }, -- fig leaf
 	{ id = 25744, chance = 970 }, -- torn shirt

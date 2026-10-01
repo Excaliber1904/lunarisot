@@ -74,6 +74,7 @@ monster.voices = {
 	{ text = "Meat!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 80540, maxCount = 23 },
 	{ name = "small sapphire", chance = 9790, maxCount = 4 },
@@ -85,6 +86,8 @@ monster.loot = {
 	{ name = "springsprout rod", chance = 1610 },
 	{ name = "sacred tree amulet", chance = 830 },
 	{ name = "leviathan's amulet", chance = 720 },
+	{ id = 7642, chance = 2683 }, -- great spirit potion
+	{ id = 48055, chance = 1000 }, -- liodile soul core
 }
 
 monster.attacks = {

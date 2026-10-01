@@ -79,11 +79,12 @@ monster.voices = {
 	{ text = "*frzzp*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 953, chance = 1950 }, -- nail
 	{ id = 9016, chance = 5860 }, -- flask of rust remover
 	{ id = 21196, chance = 14980 }, -- necromantic rust
-	{ id = 3031, chance = 100000, maxCount = 290 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 300 }, -- gold coin
 	{ id = 5880, chance = 330 }, -- iron ore
 	{ id = 21755, chance = 1950 }, -- bronze gear wheel
 	{ id = 3035, chance = 58310, maxCount = 3 }, -- platinum coin

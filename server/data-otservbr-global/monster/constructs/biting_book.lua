@@ -72,12 +72,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3116, chance = 500, maxCount = 2 }, -- big bone
-	{ name = "book page", chance = 500, maxCount = 4 },
-	{ name = "glowing rune", chance = 500, maxCount = 2 },
-	{ name = "platinum coin", chance = 10000, maxCount = 5 },
-	{ name = "silken bookmark", chance = 500, maxCount = 3 },
+	{ name = "book page", chance = 500, maxCount = 6 },
+	{ name = "glowing rune", chance = 500, maxCount = 9 },
+	{ name = "platinum coin", chance = 10000, maxCount = 46 },
+	{ name = "silken bookmark", chance = 500 },
+	{ id = 3577, chance = 3650, maxCount = 5 }, -- meat
+	{ id = 3016, chance = 2500 }, -- ruby necklace
 }
 
 monster.attacks = {

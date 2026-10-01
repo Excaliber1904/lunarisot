@@ -73,12 +73,12 @@ monster.voices = {
 	{ text = "Gruugl...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Sulphur Powder", chance = 39440 },
 	{ name = "Crystal Coin", chance = 22310, minCount = 1, maxCount = 2 },
 	{ name = "Ultimate Mana Potion", chance = 12890, minCount = 1, maxCount = 2 },
 	{ name = "Yellow Gem", chance = 2820 },
-	{ id = 282, chance = 2450 }, -- Giant Shimmering Pearl (Green)
 	{ name = "Slightly Rusted Legs", chance = 2420 },
 	{ name = "Knight Legs", chance = 2360 },
 	{ id = 3039, chance = 2190 }, -- Red Gem
@@ -86,6 +86,8 @@ monster.loot = {
 	{ id = 23533, chance = 1110 }, -- Ring of Red Plasma
 	{ name = "Fire Sword", chance = 770 },
 	{ name = "Crystal Crossbow", chance = 510 },
+	{ id = 281, chance = 2589 }, -- giant shimmering pearl
+	{ id = 3048, chance = 2437 }, -- might ring
 }
 
 monster.attacks = {

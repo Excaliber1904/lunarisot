@@ -83,6 +83,7 @@ monster.voices = {
 	{ text = "We don't like intruders!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "red tome", chance = 300 },
 	{ name = "candlestick", chance = 1500 },
@@ -104,7 +105,6 @@ monster.loot = {
 	{ name = "bread", chance = 9000 },
 	{ name = "dark mushroom", chance = 3000 },
 	{ name = "assassin star", chance = 3500, maxCount = 4 },
-	{ name = "assassin star", chance = 3470, maxCount = 4 },
 	{ name = "great mana potion", chance = 4760 },
 	{ name = "great health potion", chance = 5190 },
 	{ name = "lightning robe", chance = 1000 },

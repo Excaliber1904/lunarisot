@@ -103,21 +103,21 @@ monster.voices = {
 	{ text = "Catch me if you can!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2639, chance = 4000 }, -- picture
 	{ id = 2950, chance = 5000 }, -- lute
 	{ id = 2983, chance = 500 }, -- flower bowl
-	{ id = 2992, chance = 7000, maxCount = 5 }, -- snowball
+	{ id = 2992, chance = 7000, maxCount = 3 }, -- snowball
 	{ name = "piggy bank", chance = 1000 },
-	{ name = "gold coin", chance = 22500, maxCount = 22 },
+	{ name = "gold coin", chance = 22500, maxCount = 16 },
 	{ name = "scarab coin", chance = 500, maxCount = 2 },
 	{ id = 3047, chance = 4000 }, -- magic light wand
 	{ name = "blank rune", chance = 5000 },
-	{ id = 3211, chance = 1500 }, -- witchesbroom
 	{ id = 3463, chance = 1000 }, -- mirror
 	{ name = "scarf", chance = 4000 },
 	{ name = "red apple", chance = 700, maxCount = 3 },
-	{ name = "orange", chance = 7000, maxCount = 3 },
+	{ name = "orange", chance = 7000, maxCount = 2 },
 	{ name = "cherry", chance = 7000, maxCount = 4 },
 	{ name = "cookie", chance = 7000, maxCount = 5 },
 	{ name = "candy cane", chance = 5000, maxCount = 3 },
@@ -125,15 +125,23 @@ monster.loot = {
 	{ name = "explorer brooch", chance = 4000 },
 	{ name = "orichalcum pearl", chance = 500, maxCount = 2 },
 	{ id = 5792, chance = 1000 }, -- die
-	{ name = "chicken feather", chance = 4000, maxCount = 5 },
+	{ name = "chicken feather", chance = 4000, maxCount = 3 },
 	{ name = "bat wing", chance = 4000, maxCount = 3 },
 	{ name = "honeycomb", chance = 4000 },
 	{ name = "lump of cake dough", chance = 7000, maxCount = 3 },
 	{ name = "valentine's cake", chance = 1500 },
 	{ name = "christmas present bag", chance = 7000 },
 	{ name = "gingerbreadman", chance = 4000, maxCount = 2 },
-	{ name = "walnut", chance = 3500, maxCount = 5 },
-	{ name = "peanut", chance = 3500, maxCount = 100 },
+	{ name = "walnut", chance = 3500, maxCount = 4 },
+	{ name = "peanut", chance = 3500, maxCount = 5 },
+	{ id = 2875, chance = 520 }, -- bottle
+	{ id = 10207, chance = 960 }, -- snowman package
+	{ id = 6393, chance = 104 }, -- cream cake
+	{ id = 3046, chance = 115 }, -- magic light wand
+	{ id = 2906, chance = 121 }, -- watch
+	{ id = 3454, chance = 416 }, -- broom
+	{ id = 2392, chance = 70 }, -- small white pillow
+	{ id = 3003, chance = 76 }, -- rope
 }
 
 monster.attacks = {}

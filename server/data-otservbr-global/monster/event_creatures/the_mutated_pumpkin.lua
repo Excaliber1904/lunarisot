@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "You, my little mouse, are doomed.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "pumpkin", chance = 100000 },
+	{ name = "pumpkin", chance = 100000, minCount = 5, maxCount = 5 },
 	{ name = "yummy gummy worm", chance = 100000, maxCount = 20 },
 	{ id = 3599, chance = 1000, maxCount = 50 }, -- candy cane
 	{ id = 6569, chance = 1000, maxCount = 50 }, -- candy

@@ -75,17 +75,24 @@ monster.summon = {
 
 monster.voices = {}
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 12317, maxCount = 91 },
 	{ id = 3039, chance = 10896, maxCount = 2 }, -- red gem
-	{ name = "amber with a bug", chance = 14590, maxCount = 1 },
+	{ name = "amber with a bug", chance = 14590, maxCount = 3 },
 	{ name = "amber with a dragonfly", chance = 5405, maxCount = 1 },
 	{ name = "bullseye potion", chance = 10821, maxCount = 44 },
 	{ name = "green gem", chance = 7763, maxCount = 4 },
 	{ name = "mastermind potion", chance = 9534, maxCount = 15 },
-	{ name = "supreme health potion", chance = 6212, maxCount = 102 },
-	{ name = "ultimate mana potion", chance = 8785, maxCount = 29 },
-	{ name = "ultimate spirit potion", chance = 8783, maxCount = 161 },
+	{ name = "supreme health potion", chance = 6212, maxCount = 200 },
+	{ name = "ultimate mana potion", chance = 8785, maxCount = 178 },
+	{ name = "ultimate spirit potion", chance = 8783, maxCount = 169 },
+	{ id = 43895, chance = 120 }, -- bag you covet
+	{ id = 7439, chance = 18182, maxCount = 16 }, -- berserk potion
+	{ id = 30053, chance = 3636 }, -- dragon figurine
+	{ id = 30060, chance = 34545 }, -- giant emerald
+	{ id = 3036, chance = 20000 }, -- violet gem
+	{ id = 3037, chance = 25455 }, -- yellow gem
 }
 
 monster.attacks = {

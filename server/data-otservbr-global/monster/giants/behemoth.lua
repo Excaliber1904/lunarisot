@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Human flesh -  delicious!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2893, chance = 100 }, -- amphora
 	{ name = "crystal necklace", chance = 2530 },
@@ -95,7 +96,7 @@ monster.loot = {
 	{ name = "dark armor", chance = 4370 },
 	{ id = 3456, chance = 650 }, -- pick
 	{ name = "steel boots", chance = 380 },
-	{ name = "meat", chance = 30000, maxCount = 6 },
+	{ name = "meat", chance = 30000, maxCount = 3 },
 	{ name = "perfect behemoth fang", chance = 1090 },
 	{ name = "behemoth claw", chance = 860 },
 	{ name = "assassin star", chance = 9750, maxCount = 5 },

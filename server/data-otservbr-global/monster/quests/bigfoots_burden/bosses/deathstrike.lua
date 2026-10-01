@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Taaake... this!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 16175, chance = 8430 }, -- shiny blade
 	{ id = 16162, chance = 6570 }, -- mycological mace
@@ -84,6 +85,7 @@ monster.loot = {
 	{ id = 16163, chance = 12380 }, -- crystal crossbow
 	{ id = 16161, chance = 7430 }, -- crystalline axe
 	{ id = 16164, chance = 11430 }, -- mycological bow
+	{ id = 16155, chance = 1860 }, -- decorative ribbon
 }
 
 monster.attacks = {

@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Darkness ... devours!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 8852, maxCount = 125 },
 	{ name = "ultimate mana potion", chance = 11337, maxCount = 211 },
@@ -85,18 +86,19 @@ monster.loot = {
 	{ name = "yellow gem", chance = 8604, maxCount = 5 },
 	{ name = "berserk potion", chance = 9395, maxCount = 45 },
 	{ name = "blue gem", chance = 14144, maxCount = 5 },
-	{ name = "green gem", chance = 6221, maxCount = 4 },
-	{ name = "bullseye potion", chance = 6530, maxCount = 26 },
+	{ name = "green gem", chance = 6221, maxCount = 5 },
+	{ name = "bullseye potion", chance = 6530, maxCount = 42 },
 	{ name = "mastermind potion", chance = 5700, maxCount = 44 },
-	{ name = "ultimate spirit potion", chance = 9216, maxCount = 25 },
+	{ name = "ultimate spirit potion", chance = 9216, maxCount = 35 },
 	{ name = "giant topaz", chance = 11191, maxCount = 1 },
 	{ name = "giant amethyst", chance = 8527, maxCount = 1 },
 	{ name = "gold ingot", chance = 10866, maxCount = 1 },
-	{ id = 3039, chance = 8945, maxCount = 1 }, -- red gem
+	{ id = 3039, chance = 8945, maxCount = 5 }, -- red gem
 	{ name = "dragon figurine", chance = 11502, maxCount = 1 },
 	{ name = "raw watermelon tourmaline", chance = 9302, maxCount = 1 },
 	{ name = "vemiath's infused basalt", chance = 7914, maxCount = 1 },
-	{ name = "violet gem", chance = 7210, maxCount = 1 },
+	{ name = "violet gem", chance = 7210, maxCount = 5 },
+	{ id = 43895, chance = 1724 }, -- bag you covet
 }
 
 monster.attacks = {

@@ -77,30 +77,26 @@ monster.voices = {
 	{ text = "Power is miiiiine!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 200 },
-	{ name = "platinum coin", chance = 100000, maxCount = 6 },
+	{ name = "platinum coin", chance = 100000, maxCount = 2 },
 	{ name = "great spirit potion", chance = 26010, maxCount = 5 },
 	{ name = "great mana potion", chance = 25210, maxCount = 5 },
 	{ name = "vexclaw talon", chance = 21500 },
 	{ name = "demonic essence", chance = 20730 },
 	{ name = "ultimate health potion", chance = 19960, maxCount = 5 },
-	{ name = "fire mushroom", chance = 19940, maxCount = 6 },
-	{ name = "golden sickle", chance = 18940 },
-	{ name = "purple tome", chance = 18450 },
-	{ name = "small amethyst", chance = 10090, maxCount = 5 },
-	{ name = "small topaz", chance = 9790, maxCount = 5 },
-	{ name = "small emerald", chance = 9770, maxCount = 5 },
-	{ name = "small ruby", chance = 9590, maxCount = 5 },
-	{ name = "talon", chance = 5400 },
+	{ name = "fire mushroom", chance = 19940, maxCount = 3 },
+	{ name = "small amethyst", chance = 10090, maxCount = 2 },
+	{ name = "small topaz", chance = 9790, maxCount = 2 },
+	{ name = "small emerald", chance = 9770, maxCount = 2 },
+	{ name = "small ruby", chance = 9590, maxCount = 2 },
 	{ name = "yellow gem", chance = 5090 },
-	{ name = "wand of voodoo", chance = 4940 },
 	{ id = 3039, chance = 4730 }, -- red gem
 	{ name = "ice rapier", chance = 4730 },
 	{ name = "fire axe", chance = 3520 },
 	{ name = "might ring", chance = 2250 },
 	{ name = "giant sword", chance = 1880 },
-	{ id = 3049, chance = 1790 }, -- stealth ring
 	{ id = 3051, chance = 1790 }, -- energy ring
 	{ name = "rift lance", chance = 1360 },
 	{ id = 3098, chance = 1320 }, -- ring of healing
@@ -113,6 +109,7 @@ monster.loot = {
 	{ name = "magic plate armor", chance = 70 },
 	{ name = "golden legs", chance = 50 },
 	{ name = "demonrage sword", chance = 30 },
+	{ id = 3414, chance = 340 }, -- mastermind shield
 }
 
 monster.attacks = {

@@ -72,8 +72,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 96120, maxCount = 68 },
+	{ name = "gold coin", chance = 96120, maxCount = 100 },
 	{ name = "platinum coin", chance = 96120, maxCount = 2 },
 	{ name = "kongra's shoulderpad", chance = 13890 },
 	{ name = "small amethyst", chance = 8140, maxCount = 1 },
@@ -83,6 +84,8 @@ monster.loot = {
 	{ name = "health potion", chance = 500, maxCount = 1 },
 	{ id = 3050, chance = 380 }, -- power ring
 	{ id = 3093, chance = 250 }, -- club ring
+	{ id = 3587, chance = 41226, maxCount = 12 }, -- banana
+	{ id = 3081, chance = 669 }, -- stone skin amulet
 }
 
 monster.attacks = {

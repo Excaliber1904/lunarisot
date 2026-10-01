@@ -62,6 +62,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 65700, maxCount = 15 }, -- gold coin
 	{ id = 3410, chance = 20000 }, -- plate shield
@@ -75,6 +76,9 @@ monster.loot = {
 	{ id = 5878, chance = 980 }, -- minotaur leather
 	{ id = 3457, chance = 310 }, -- shovel
 	{ id = 3056, chance = 120 }, -- bronze amulet
+	{ id = 27511, chance = 100000 }, -- cube
+	{ id = 27607, chance = 9091 }, -- withered pauldrons
+	{ id = 27608, chance = 4545 }, -- withered scalp
 }
 
 monster.attacks = {

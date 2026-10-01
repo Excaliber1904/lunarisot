@@ -68,23 +68,24 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 90000 },
+	{ name = "platinum coin", chance = 90000, maxCount = 32 },
 	{ name = "crystal coin", chance = 90000, maxCount = 8 },
 	{ name = "small amethyst", chance = 90000, maxCount = 12 },
-	{ name = "small diamond", chance = 90000, maxCount = 12 },
+	{ name = "small diamond", chance = 90000, maxCount = 19 },
 	{ name = "small emerald", chance = 90000, maxCount = 12 },
-	{ name = "small ruby", chance = 90000, maxCount = 12 },
-	{ name = "small topaz", chance = 90000, maxCount = 12 },
-	{ name = "onyx chip", chance = 90000, maxCount = 12 },
+	{ name = "small ruby", chance = 90000, maxCount = 19 },
+	{ name = "small topaz", chance = 90000, maxCount = 22 },
+	{ name = "onyx chip", chance = 90000, maxCount = 22 },
 	{ name = "great spirit potion", chance = 90000, maxCount = 8 },
 	{ name = "supreme health potion", chance = 90000, maxCount = 12 },
 	{ name = "ultimate health potion", chance = 90000, maxCount = 18 },
-	{ name = "ultimate mana potion", chance = 90000, maxCount = 8 },
+	{ name = "ultimate mana potion", chance = 90000, maxCount = 16 },
 	{ name = "ultimate spirit potion", chance = 90000, maxCount = 12 },
-	{ name = "berserk potion", chance = 90000, maxCount = 2 },
+	{ name = "berserk potion", chance = 90000, maxCount = 3 },
 	{ name = "bullseye potion", chance = 90000, maxCount = 2 },
-	{ name = "mastermind potion", chance = 90000, maxCount = 2 },
+	{ name = "mastermind potion", chance = 90000, maxCount = 3 },
 	{ name = "chaos mace", chance = 30000 },
 	{ name = "crown armor", chance = 30000 },
 	{ name = "curious matter", chance = 30000 },
@@ -95,17 +96,22 @@ monster.loot = {
 	{ name = "green gem", chance = 1000 },
 	{ name = "knowledgeable book", chance = 1000 },
 	{ name = "ominous book", chance = 1000 },
-	{ name = "magic sulphur", chance = 1000, maxCount = 2 },
+	{ name = "magic sulphur", chance = 1000, maxCount = 3 },
 	{ name = "muck rod", chance = 1000 },
 	{ id = 3039, chance = 1000 }, -- red gem
 	{ name = "slightly rusted shield", chance = 11760 },
-	{ name = "silver Token", chance = 1000, maxCount = 6 },
+	{ name = "silver Token", chance = 1000, maxCount = 11 },
 	{ name = "sinister book", chance = 1000 },
 	{ name = "spellbook of warding", chance = 1000 },
 	{ name = "steel boots", chance = 1000 },
 	{ name = "stone skin amulet", chance = 1000 },
 	{ name = "wand of cosmic Energy", chance = 1000 },
 	{ name = "yellow gem", chance = 1000 },
+	{ id = 3036, chance = 3846 }, -- violet gem
+	{ id = 28832, chance = 1000 }, -- sulphurous demonbone
+	{ id = 28792, chance = 1000 }, -- sturdy book
+	{ id = 7418, chance = 3846 }, -- nightmare blade
+	{ id = 3041, chance = 30769 }, -- blue gem
 }
 
 monster.attacks = {

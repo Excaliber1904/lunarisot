@@ -74,6 +74,7 @@ monster.voices = {
 	{ text = "I am coming for you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 20000 },
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
@@ -94,26 +95,31 @@ monster.loot = {
 	{ name = "power bolt", chance = 16666, maxCount = 94 },
 	{ name = "soul orb", chance = 20000, maxCount = 5 },
 	{ name = "demon horn", chance = 12500, maxCount = 2 },
-	{ name = "infernal bolt", chance = 20000, maxCount = 46 },
+	{ name = "infernal bolt", chance = 20000, maxCount = 49 },
 	{ name = "viper star", chance = 16666, maxCount = 70 },
 	{ name = "assassin star", chance = 16666, maxCount = 50 },
 	{ name = "diamond sceptre", chance = 7142 },
 	{ name = "onyx flail", chance = 14285 },
 	{ name = "demonbone", chance = 1234 },
-	{ name = "berserk potion", chance = 16666 },
-	{ name = "mastermind potion", chance = 14285 },
+	{ name = "berserk potion", chance = 16666, maxCount = 2 },
+	{ name = "mastermind potion", chance = 14285, maxCount = 2 },
 	{ name = "great mana potion", chance = 11111 },
 	{ name = "great health potion", chance = 14285 },
-	{ id = 281, chance = 33333, maxCount = 2 }, -- giant shimmering pearl (green)
-	{ name = "flaming arrow", chance = 20000, maxCount = 46 },
+	{ id = 281, chance = 33333, maxCount = 4 }, -- giant shimmering pearl (green)
+	{ name = "flaming arrow", chance = 20000, maxCount = 100 },
 	{ name = "great spirit potion", chance = 14285 },
 	{ name = "ultimate health potion", chance = 14285 },
 	{ name = "lavos armor", chance = 1851 },
 	{ name = "paladin armor", chance = 10000 },
 	{ name = "obsidian truncheon", chance = 1234 },
-	{ id = 8894, chance = 1234 }, -- heavily rusted armor
 	{ id = 8896, chance = 50000 }, -- slightly rusted armor
 	{ name = "gold ingot", chance = 20000 },
+	{ id = 3033, chance = 1000 }, -- small amethyst
+	{ id = 3054, chance = 1000 }, -- silver amulet
+	{ id = 3049, chance = 1000 }, -- stealth ring
+	{ id = 3098, chance = 1000 }, -- ring of healing
+	{ id = 8061, chance = 267 }, -- skullcracker armor
+	{ id = 8101, chance = 533 }, -- stomper
 }
 
 monster.attacks = {

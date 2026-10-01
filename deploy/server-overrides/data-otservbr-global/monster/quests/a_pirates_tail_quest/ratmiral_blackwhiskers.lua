@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3043, chance = 100000, minCount = 1, maxCount = 3 }, -- crystal coin
 	{ id = 3035, chance = 55000, minCount = 1, maxCount = 39 }, -- platinum coin
@@ -83,10 +84,10 @@ monster.loot = {
 	{ id = 239, chance = 30000, minCount = 1, maxCount = 19 }, -- great health potion
 	{ id = 238, chance = 30000, minCount = 1, maxCount = 19 }, -- great mana potion
 	{ id = 23373, chance = 25000, minCount = 1, maxCount = 19 }, -- ultimate mana potion
-	{ id = 7440, chance = 22000, minCount = 1, maxCount = 9 }, -- mastermind potion
+	{ id = 7440, chance = 22000, maxCount = 10 }, -- mastermind potion
 	{ id = 49271, chance = 22000, minCount = 1, maxCount = 9 }, -- transcendence potion
-	{ id = 7443, chance = 20000, minCount = 1, maxCount = 9 }, -- bullseye potion
-	{ id = 35572, chance = 17000, minCount = 3, maxCount = 102 }, -- pirate coin
+	{ id = 7443, chance = 20000, maxCount = 10 }, -- bullseye potion
+	{ id = 35572, chance = 17000, maxCount = 102 }, -- pirate coin
 	{ id = 7439, chance = 16000, minCount = 1, maxCount = 9 }, -- berserk potion
 	{ id = 35613, chance = 8000 }, -- ratmiral's hat
 	{ id = 35571, chance = 7140 }, -- small treasure chest
@@ -109,6 +110,7 @@ monster.loot = {
 	{ id = 35522, chance = 890 }, -- jungle wand
 	{ id = 35519, chance = 890 }, -- makeshift boots
 	{ id = 35520, chance = 890 }, -- make-do boots
+	{ id = 35580, chance = 2564, maxCount = 5 }, -- golden skull
 }
 
 monster.attacks = {

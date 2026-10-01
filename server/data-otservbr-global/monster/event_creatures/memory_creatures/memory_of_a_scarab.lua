@@ -68,9 +68,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "scarab amulet", chance = 3410 },
-	{ name = "gold coin", chance = 50000, maxCount = 155 },
+	{ name = "gold coin", chance = 50000, maxCount = 165 },
 	{ name = "small emerald", chance = 4810, maxCount = 3 },
 	{ name = "small amethyst", chance = 5000, maxCount = 4 },
 	{ name = "scarab coin", chance = 7692, maxCount = 2 },
@@ -78,6 +79,12 @@ monster.loot = {
 	{ name = "plate armor", chance = 10300 },
 	{ name = "special fx box", chance = 1500 },
 	{ name = "strong health potion", chance = 660 },
+	{ id = 3025, chance = 1394 }, -- ancient amulet
+	{ id = 37530, chance = 697 }, -- bottle of champagne
+	{ id = 37531, chance = 3833 }, -- candy floss
+	{ id = 3440, chance = 348 }, -- scarab shield
+	{ id = 3328, chance = 348 }, -- daramian waraxe
+	{ id = 8084, chance = 697 }, -- springsprout rod
 }
 
 monster.attacks = {

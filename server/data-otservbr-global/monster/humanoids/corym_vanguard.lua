@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Gimme! Gimme!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 120 },
+	{ name = "gold coin", chance = 100000, maxCount = 90 },
 	{ id = 3607, chance = 20000 }, -- cheese
 	{ name = "bola", chance = 10000 },
 	{ name = "spike shield", chance = 4761 },

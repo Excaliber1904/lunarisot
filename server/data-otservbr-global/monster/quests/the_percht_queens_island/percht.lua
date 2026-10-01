@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Shzzzp shzzzp shzzp!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 60 },
 	{ name = "fireworks capsule", chance = 12360 },
@@ -85,6 +86,15 @@ monster.loot = {
 	{ name = "magma coat", chance = 1320 },
 	{ name = "magma monocle", chance = 950 },
 	{ name = "magma legs", chance = 510 },
+	{ id = 30271, chance = 5828 }, -- grainy fireworks powder
+	{ id = 30187, chance = 3999 }, -- versicolour fireworks powder
+	{ id = 30191, chance = 3157 }, -- blue fireworks powder
+	{ id = 30190, chance = 2936 }, -- green fireworks powder
+	{ id = 30268, chance = 1973 }, -- orange fireworks powder
+	{ id = 30189, chance = 1829 }, -- yellow fireworks powder
+	{ id = 30269, chance = 2084 }, -- purple fireworks powder
+	{ id = 30270, chance = 2007 }, -- turquoise fireworks powder
+	{ id = 30188, chance = 1925 }, -- red fireworks powder
 }
 
 monster.attacks = {

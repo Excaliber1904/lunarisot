@@ -68,6 +68,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3115, chance = 30000, maxCount = 1 }, -- bone
 	{ name = "brass shield", chance = 30000, maxCount = 1 },
@@ -86,6 +87,13 @@ monster.loot = {
 	{ name = "falcon shield", chance = 200, maxCount = 1 },
 	{ name = "falcon greaves", chance = 200, maxCount = 1 },
 	{ name = "falcon plate", chance = 200, maxCount = 1 },
+	{ id = 2920, chance = 1000 }, -- torch
+	{ id = 11481, chance = 1000 }, -- pelvis bone
+	{ id = 3286, chance = 1000 }, -- mace
+	{ id = 3031, chance = 100000 }, -- gold coin
+	{ id = 3264, chance = 1000 }, -- sword
+	{ id = 3276, chance = 1000 }, -- hatchet
+	{ id = 23986, chance = 1000 }, -- heavy old tome
 }
 
 monster.attacks = {

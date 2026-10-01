@@ -59,6 +59,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3358, chance = 10810 }, -- chain armor
 	{ id = 3352, chance = 12160 }, -- chain helmet
@@ -71,6 +72,7 @@ monster.loot = {
 	{ id = 3362, chance = 9460 }, -- studded legs
 	{ id = 3264, chance = 21620 }, -- sword
 	{ id = 3012, chance = 1350 }, -- wolf tooth chain
+	{ id = 266, chance = 998 }, -- health potion
 }
 
 monster.attacks = {

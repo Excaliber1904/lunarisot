@@ -75,21 +75,21 @@ monster.voices = {
 	{ text = "You are my next meal! Grrr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 10 },
-	{ name = "berserk potion", chance = 84949, maxCount = 3 },
-	{ name = "black pearl", chance = 79847, maxCount = 3 },
-	{ name = "onyx chip", chance = 83673, maxCount = 5 },
-	{ name = "small enchanted sapphire", chance = 78316, maxCount = 10 },
-	{ name = "ultimate health potion", chance = 100000, maxCount = 5 },
+	{ name = "gold coin", chance = 100000, maxCount = 120 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
+	{ name = "berserk potion", chance = 84949, maxCount = 2 },
+	{ name = "black pearl", chance = 79847, maxCount = 5 },
+	{ name = "onyx chip", chance = 83673, maxCount = 3 },
+	{ name = "small enchanted sapphire", chance = 78316, maxCount = 2 },
+	{ name = "ultimate health potion", chance = 100000, maxCount = 2 },
 	{ name = "platinum amulet", chance = 3189 },
 	{ name = "stone skin amulet", chance = 21684 },
 	{ id = 3053, chance = 7908 }, -- time ring
-	{ name = "troll green", chance = 23852, maxCount = 2 },
-	{ name = "werewolf fur", chance = 100000, maxCount = 2 },
-	{ name = "wolf paw", chance = 99872, maxCount = 2 },
+	{ name = "troll green", chance = 23852 },
+	{ name = "werewolf fur", chance = 100000 },
+	{ name = "wolf paw", chance = 99872 },
 	{ name = "bonebreaker", chance = 400 },
 	{ name = "dreaded cleaver", chance = 400 },
 	{ name = "werewolf amulet", chance = 400 },
@@ -97,6 +97,8 @@ monster.loot = {
 	{ id = 7394, chance = 10077 }, -- wolf trophy
 	{ name = "silver token", chance = 250 },
 	{ name = "wolf backpack", chance = 100 },
+	{ id = 22052, chance = 100000 }, -- werewolf fangs
+	{ id = 22083, chance = 2038, maxCount = 3 }, -- moonlight crystals
 }
 
 monster.attacks = {

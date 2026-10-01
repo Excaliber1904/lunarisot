@@ -73,9 +73,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 16 },
-	{ name = "afflicted strider worms", chance = 10940, maxCount = 3 },
+	{ name = "platinum coin", chance = 70000, minCount = 2, maxCount = 15 },
+	{ name = "afflicted strider worms", chance = 10940 },
 	{ name = "guardian halberd", chance = 9410 },
 	{ name = "crystal sword", chance = 8940 },
 	{ name = "violet gem", chance = 6940, maxCount = 1 },

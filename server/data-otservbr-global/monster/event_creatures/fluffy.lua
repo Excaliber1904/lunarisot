@@ -63,9 +63,9 @@ monster.voices = {
 	{ text = "Wooof!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 20 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 109 }, -- gold coin
 	{ id = 5944, chance = 5555 }, -- soul orb
 	{ id = 6570, chance = 5538, maxCount = 4 }, -- surprise bag
 	{ id = 6571, chance = 1538 }, -- surprise bag

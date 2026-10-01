@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Tiiimeee... is... a... windowww!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "brown crystal splinter", chance = 900 },
@@ -92,9 +93,11 @@ monster.loot = {
 	{ id = 30084, chance = 700 }, -- red ectoplasm
 	{ name = "magma coat", chance = 900 },
 	{ name = "prismatic quartz", chance = 1500 },
-	{ name = "small enchanted emerald", chance = 800 },
-	{ name = "onyx chip", chance = 770 },
+	{ name = "small enchanted emerald", chance = 800, maxCount = 3 },
+	{ name = "onyx chip", chance = 770, maxCount = 2 },
 	{ name = "hexagonal ruby", chance = 500 },
+	{ id = 30205, chance = 1826 }, -- red ectoplasm
+	{ id = 3081, chance = 120 }, -- stone skin amulet
 }
 
 monster.attacks = {

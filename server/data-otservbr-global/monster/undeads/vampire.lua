@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "I call you, my bats! Come!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 230 },
 	{ name = "black pearl", chance = 1800 },
@@ -95,6 +96,7 @@ monster.loot = {
 	{ name = "strong health potion", chance = 1500 },
 	{ name = "vampire teeth", chance = 7600 },
 	{ name = "blood preservation", chance = 5100 },
+	{ id = 3081, chance = 58 }, -- stone skin amulet
 }
 
 monster.attacks = {

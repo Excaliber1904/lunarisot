@@ -66,6 +66,7 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3043, chance = 100000, maxCount = 4 }, -- Crystal coin
 	{ id = 3035, chance = 100000, maxCount = 199 }, -- Platinum coin
@@ -102,6 +103,7 @@ monster.loot = {
 	{ id = 50264, chance = 1285 }, -- Merudri Battle Mail
 	{ id = 44753, chance = 862 }, -- Herald's Insignia
 	{ id = 44754, chance = 920 }, -- Herald's Wings
+	{ id = 44751, chance = 5714 }, -- gold-scaled sentinel
 }
 
 monster.attacks = {}

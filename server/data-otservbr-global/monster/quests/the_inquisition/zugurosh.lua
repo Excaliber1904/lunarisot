@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Your fear will make you prone to mistakes!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6499, chance = 100000 }, -- demonic essence
 	{ id = 3031, chance = 100000, maxCount = 194 }, -- gold coin
@@ -83,7 +84,7 @@ monster.loot = {
 	{ id = 8896, chance = 45000 }, -- slightly rusted armor
 	{ id = 238, chance = 27000 }, -- great mana potion
 	{ id = 7642, chance = 26000 }, -- great spirit potion
-	{ id = 239, chance = 23000 }, -- great health potion
+	{ id = 239, chance = 23000, maxCount = 2 }, -- great health potion
 	{ id = 7643, chance = 22000 }, -- ultimate health potion
 	{ id = 9058, chance = 21000 }, -- gold ingot
 	{ id = 3035, chance = 21000, maxCount = 30 }, -- platinum coin
@@ -102,6 +103,12 @@ monster.loot = {
 	{ id = 3057, chance = 6000 }, -- amulet of loss
 	{ id = 3554, chance = 4500 }, -- steel boots
 	{ id = 3555, chance = 1500 }, -- golden boots
+	{ id = 3027, chance = 1000, maxCount = 11 }, -- black pearl
+	{ id = 3029, chance = 1000, maxCount = 7 }, -- small sapphire
+	{ id = 7365, chance = 1000, maxCount = 8 }, -- onyx arrow
+	{ id = 3081, chance = 1000 }, -- stone skin amulet
+	{ id = 3041, chance = 1000 }, -- blue gem
+	{ id = 3076, chance = 1000 }, -- crystal ball
 }
 
 monster.attacks = {

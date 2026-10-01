@@ -62,8 +62,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 71760, maxCount = 17 },
+	{ name = "gold coin", chance = 71760, maxCount = 13 },
 	{ id = 3264, chance = 3000 }, -- sword
 	{ name = "mace", chance = 4500 },
 	{ name = "meat", chance = 20000 },

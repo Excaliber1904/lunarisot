@@ -64,6 +64,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 4366, maxCount = 1 },
 	{ name = "terra rod", chance = 2276 },
@@ -89,6 +90,7 @@ monster.loot = {
 	{ id = 3049, chance = 149 }, -- stealth ring
 	{ name = "violet gem", chance = 149 },
 	{ name = "golden mask", chance = 75 },
+	{ id = 37002, chance = 175 }, -- tagralt-inlaid scabbard
 }
 
 monster.attacks = {

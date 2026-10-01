@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Kazzzzzzuuum!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 195 },
+	{ name = "gold coin", chance = 100000, maxCount = 200 },
 	{ name = "meat", chance = 26940 },
 	{ name = "platinum coin", chance = 23800, maxCount = 5 },
 	{ name = "weaver's wandtip", chance = 18450 },

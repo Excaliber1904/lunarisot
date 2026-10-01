@@ -64,9 +64,11 @@ monster.voices = {
 	{ text = "Think I saw a nice gem back there, I need to...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 10000, maxCount = 2 },
+	{ name = "gold coin", chance = 10000, maxCount = 10 },
 	{ name = "heavy old tome", chance = 10000, maxCount = 2 },
+	{ id = 2920, chance = 10526 }, -- torch
 }
 
 monster.defenses = {

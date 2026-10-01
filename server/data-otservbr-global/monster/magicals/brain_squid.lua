@@ -74,9 +74,10 @@ monster.voices = {
 	{ text = "tzuuuumme tzuuummmmee", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "violet crystal shard", chance = 900, maxCount = 4 },
-	{ name = "platinum coin", chance = 100000, maxCount = 12 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "glowing rune", chance = 900, maxCount = 4 },
 	{ name = "instable proto matter", chance = 1200, maxCount = 4 },
 	{ name = "energy ball", chance = 1200, maxCount = 4 },
@@ -85,7 +86,7 @@ monster.loot = {
 	{ name = "odd organ", chance = 1200, maxCount = 4 },
 	{ name = "frozen lightning", chance = 1200, maxCount = 4 },
 	{ id = 28568, chance = 1200, maxCount = 3 }, -- inkwell
-	{ name = "small ruby", chance = 1200, maxCount = 4 },
+	{ name = "small ruby", chance = 1200, maxCount = 6 },
 	{ name = "violet gem", chance = 1200, maxCount = 4 },
 	{ name = "blue crystal splinter", chance = 1200, maxCount = 4 },
 	{ name = "cyan crystal fragment", chance = 1200, maxCount = 4 },
@@ -102,6 +103,7 @@ monster.loot = {
 	{ id = 23533, chance = 560 }, -- ring of red plasma
 	{ id = 23529, chance = 560 }, -- ring of blue plasma
 	{ id = 23531, chance = 560 }, -- ring of green plasma
+	{ id = 10438, chance = 120 }, -- spellweaver's robe
 }
 
 monster.attacks = {

@@ -77,10 +77,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3732, chance = 1450 }, -- green mushroom
 	{ id = 8775, chance = 940 }, -- gear wheel
-	{ id = 3031, chance = 85180, maxCount = 270 }, -- gold coin
+	{ id = 3031, chance = 85180, maxCount = 118 }, -- gold coin
 	{ id = 266, chance = 4930 }, -- health potion
 	{ id = 268, chance = 4950 }, -- mana potion
 	{ id = 3269, chance = 3030 }, -- halberd

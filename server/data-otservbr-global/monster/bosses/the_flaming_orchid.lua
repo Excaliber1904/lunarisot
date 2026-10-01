@@ -65,18 +65,18 @@ monster.voices = {
 	{ text = "*SNIFF* *SNIFF* BLOOD! I CAN SMELL YOU, MORTAL!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 250 },
+	{ name = "gold coin", chance = 100000, maxCount = 284 },
 	{ name = "platinum coin", chance = 9240, maxCount = 10 },
 	{ id = 3039, chance = 18200 }, -- red gem
 	{ name = "gold ingot", chance = 29700, maxCount = 5 },
-	{ name = "assassin star", chance = 29700, maxCount = 13 },
+	{ name = "assassin star", chance = 29700, maxCount = 15 },
 	{ name = "demonic essence", chance = 330 },
-	{ name = "great spirit potion", chance = 330 },
+	{ name = "great spirit potion", chance = 330, maxCount = 5 },
 	{ name = "soul orb", chance = 19530 },
-	{ name = "small amethyst", chance = 8310, maxCount = 2 },
-	{ name = "small amethyst", chance = 8310, maxCount = 2 },
-	{ name = "ultimate health potion", chance = 700, maxCount = 4 },
+	{ name = "small amethyst", chance = 8310, maxCount = 3 },
+	{ name = "ultimate health potion", chance = 700, maxCount = 5 },
 	{ name = "golden lotus brooch", chance = 19740 },
 	{ name = "green gem", chance = 15780 },
 	{ name = "magma coat", chance = 1050 },
@@ -84,6 +84,14 @@ monster.loot = {
 	{ name = "necrotic rod", chance = 1050 },
 	{ name = "oriental shoes", chance = 490 },
 	{ name = "peacock feather fan", chance = 16870 },
+	{ id = 8082, chance = 5993 }, -- underworld rod
+	{ id = 6558, chance = 37079, maxCount = 3 }, -- flask of demonic blood
+	{ id = 238, chance = 19101, maxCount = 5 }, -- great mana potion
+	{ id = 6299, chance = 3745 }, -- death ring
+	{ id = 3007, chance = 13858 }, -- crystal ring
+	{ id = 7404, chance = 1498 }, -- assassin dagger
+	{ id = 38634, chance = 1498 }, -- flamingo feather
+	{ id = 3036, chance = 2996 }, -- violet gem
 }
 
 monster.attacks = {

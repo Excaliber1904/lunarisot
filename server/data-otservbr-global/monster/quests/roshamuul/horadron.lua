@@ -72,6 +72,7 @@ monster.voices = {
 	{ text = "After all those aeons I smell freedom at last!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 20062, chance = 100000 }, -- cluster of solace
 	{ id = 5954, chance = 100000 }, -- demon horn
@@ -104,6 +105,9 @@ monster.loot = {
 	{ id = 3029, chance = 28210, maxCount = 25 }, -- small sapphire
 	{ id = 9057, chance = 15380, maxCount = 25 }, -- small topaz
 	{ id = 3030, chance = 20510, maxCount = 25 }, -- small ruby
+	{ id = 7412, chance = 2149 }, -- butcher's axe
+	{ id = 8076, chance = 1322 }, -- spellscroll of prophecies
+	{ id = 8090, chance = 165 }, -- spellbook of dark mysteries
 }
 
 monster.attacks = {

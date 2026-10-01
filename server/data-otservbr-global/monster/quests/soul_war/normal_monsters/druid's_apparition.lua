@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "I'll take your place when you are gone.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 80700 },
 	{ name = "terra rod", chance = 17540 },
@@ -96,6 +97,7 @@ monster.loot = {
 	{ name = "glacier robe", chance = 880 },
 	{ id = 23544, chance = 440 }, -- collar of red plasma
 	{ name = "bag you desire", chance = 15 },
+	{ id = 817, chance = 2500 }, -- magma amulet
 }
 
 monster.attacks = {

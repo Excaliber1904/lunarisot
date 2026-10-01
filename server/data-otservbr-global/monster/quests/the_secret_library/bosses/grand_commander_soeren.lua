@@ -70,12 +70,13 @@ monster.voices = {
 	{ text = "The Falcon reigns supreme!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "small enchanted amethyst", chance = 15000, maxCount = 3 },
-	{ name = "platinum coin", chance = 50000, maxCount = 3 },
+	{ name = "small enchanted amethyst", chance = 15000 },
+	{ name = "platinum coin", chance = 50000, maxCount = 5 },
 	{ name = "great health potion", chance = 50000, maxCount = 3 },
 	{ name = "small ruby", chance = 12700, maxCount = 3 },
-	{ name = "onyx arrow", chance = 30000, maxCount = 3 },
+	{ name = "onyx arrow", chance = 30000, maxCount = 15 },
 	{ name = "golden armor", chance = 1000 },
 	{ name = "green gem", chance = 1300 },
 	{ name = "damaged armor plates", chance = 1800, maxCount = 3 },
@@ -83,6 +84,16 @@ monster.loot = {
 	{ name = "patch of fine cloth", chance = 2500 },
 	{ name = "falcon coif", chance = 200 },
 	{ name = "falcon bow", chance = 200 },
+	{ id = 238, chance = 1000, maxCount = 3 }, -- great mana potion
+	{ id = 7368, chance = 1000, maxCount = 9 }, -- assassin star
+	{ id = 9057, chance = 1000, maxCount = 2 }, -- small topaz
+	{ id = 3032, chance = 1000, maxCount = 2 }, -- small emerald
+	{ id = 3033, chance = 1000, maxCount = 2 }, -- small amethyst
+	{ id = 3028, chance = 1000, maxCount = 2 }, -- small diamond
+	{ id = 281, chance = 2500 }, -- giant shimmering pearl
+	{ id = 3039, chance = 2500 }, -- red gem
+	{ id = 3036, chance = 2500 }, -- violet gem
+	{ id = 3414, chance = 120 }, -- mastermind shield
 }
 
 monster.attacks = {

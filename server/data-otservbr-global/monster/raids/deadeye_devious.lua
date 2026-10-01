@@ -67,6 +67,7 @@ monster.voices = {
 	{ text = "You won't get me alive!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6102, chance = 100000 }, -- deadeye devious' eye patch
 	{ id = 3031, chance = 100000, maxCount = 140 }, -- gold coin
@@ -78,6 +79,8 @@ monster.loot = {
 	{ id = 3028, chance = 14000 }, -- small diamond
 	{ id = 3275, chance = 7000 }, -- double axe
 	{ id = 5926, chance = 7000 }, -- pirate backpack
+	{ id = 239, chance = 500 }, -- great health potion
+	{ id = 9185, chance = 500 }, -- very old piece of paper
 }
 
 monster.attacks = {

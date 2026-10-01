@@ -62,13 +62,24 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000 },
+	{ name = "platinum coin", chance = 100000, maxCount = 12 },
 	{ name = "cyan crystal fragment", chance = 55000 },
 	{ name = "poison gland", chance = 54500 },
 	{ name = "great mana potion", chance = 80000 },
 	{ name = "plate armor", chance = 64000 },
 	{ name = "green gem", chance = 35000 },
+	{ id = 3315, chance = 11111 }, -- guardian halberd
+	{ id = 7449, chance = 11111 }, -- crystal sword
+	{ id = 16119, chance = 5556 }, -- blue crystal shard
+	{ id = 9058, chance = 11111 }, -- gold ingot
+	{ id = 3269, chance = 5556 }, -- halberd
+	{ id = 281, chance = 5556 }, -- giant shimmering pearl
+	{ id = 3053, chance = 11111 }, -- time ring
+	{ id = 3008, chance = 5556 }, -- crystal necklace
+	{ id = 3313, chance = 5556 }, -- obsidian lance
+	{ id = 7441, chance = 5556 }, -- ice cube
 }
 
 monster.attacks = {

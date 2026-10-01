@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Tar Marra Zik Tazz!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 24390, chance = 6000 }, -- ancient coin
 	{ id = 3027, chance = 2500 }, -- black pearl
@@ -83,12 +84,11 @@ monster.loot = {
 	{ id = 24385, chance = 15000 }, -- cracked alabaster vase
 	{ id = 3728, chance = 6800 }, -- dark mushroom
 	{ id = 24392, chance = 4300 }, -- gemmed figurine
-	{ id = 3031, chance = 50320, maxCount = 150 }, -- gold coin
+	{ id = 3031, chance = 50320, maxCount = 137 }, -- gold coin
 	{ id = 3035, chance = 80000, maxCount = 2 }, -- platinum coin
 	{ id = 24962, chance = 2800 }, -- prismatic quartz
 	{ id = 24386, chance = 20000 }, -- rhino horn carving
 	{ id = 3098, chance = 1300 }, -- ring of healing
-	{ id = 8908, chance = 4500 }, -- slightly rusted helmet
 	{ id = 3114, chance = 10000 }, -- skull
 	{ id = 3030, chance = 4000 }, -- small ruby
 	{ id = 3081, chance = 1500 }, -- stone skin amulet
@@ -97,6 +97,7 @@ monster.loot = {
 	{ id = 3072, chance = 2000 }, -- wand of decay
 	{ id = 8094, chance = 800 }, -- wand of voodoo
 	{ id = 2901, chance = 2000 }, -- waterskin
+	{ id = 8907, chance = 4404 }, -- rusted helmet
 }
 
 monster.attacks = {

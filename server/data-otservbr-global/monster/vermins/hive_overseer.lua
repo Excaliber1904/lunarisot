@@ -85,14 +85,13 @@ monster.voices = {
 	{ text = "Kropp!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small ruby", chance = 16000, maxCount = 2 },
-	{ name = "gold coin", chance = 40000, maxCount = 100 },
-	{ name = "gold coin", chance = 58000, maxCount = 98 },
+	{ name = "gold coin", chance = 40000, maxCount = 198 },
 	{ name = "platinum coin", chance = 84000, maxCount = 6 },
 	{ name = "steel boots", chance = 550 },
 	{ name = "great mana potion", chance = 18000 },
-	{ id = 281, chance = 6000 }, -- giant shimmering pearl (green)
 	{ name = "ultimate health potion", chance = 12000 },
 	{ name = "gold ingot", chance = 29000 },
 	{ name = "kollos shell", chance = 28000 },
@@ -102,6 +101,7 @@ monster.loot = {
 	{ name = "hive scythe", chance = 1650 },
 	{ name = "gooey mass", chance = 13000, maxCount = 2 },
 	{ name = "hive bow", chance = 830 },
+	{ id = 282, chance = 6414 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

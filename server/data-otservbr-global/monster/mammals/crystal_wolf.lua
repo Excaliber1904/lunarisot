@@ -75,13 +75,15 @@ monster.voices = {
 	{ text = "Raaarrr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 56000, maxCount = 52 },
+	{ name = "gold coin", chance = 56000, maxCount = 67 },
 	{ name = "hailstorm rod", chance = 7400 },
-	{ name = "meat", chance = 52000, maxCount = 4 },
+	{ name = "meat", chance = 52000, maxCount = 3 },
 	{ name = "wolf paw", chance = 3700 },
 	{ name = "shiver arrow", chance = 11000, maxCount = 10 },
 	{ name = "crystalline armor", chance = 3700 },
+	{ id = 10310, chance = 500 }, -- shiny stone
 }
 
 monster.attacks = {

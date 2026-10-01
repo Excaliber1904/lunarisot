@@ -68,10 +68,15 @@ monster.voices = {
 	{ text = "By Durin's beard!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5880, chance = 2500, maxCount = 2 }, -- iron ore
 	{ id = 3031, chance = 90000, maxCount = 100 }, -- gold coin
 	{ id = 3413, chance = 6666 }, -- battle shield
+	{ id = 3351, chance = 12000 }, -- steel helmet
+	{ id = 3377, chance = 12000 }, -- scale armor
+	{ id = 3305, chance = 1000 }, -- battle hammer
+	{ id = 3092, chance = 1000 }, -- axe ring
 }
 
 monster.attacks = {

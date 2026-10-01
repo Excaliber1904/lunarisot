@@ -59,12 +59,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "goanna hide with sun symbol", chance = 100000 },
 	{ name = "platinum coin", chance = 100000, maxCount = 3 },
 	{ name = "envenomed arrow", chance = 50000, maxCount = 29 },
 	{ name = "poison dagger", chance = 50000 },
 	{ name = "scared frog", chance = 50000 },
+	{ id = 774, chance = 20000, maxCount = 20 }, -- earth arrow
+	{ id = 3065, chance = 13333 }, -- terra rod
+	{ id = 830, chance = 6667 }, -- terra hood
+	{ id = 31561, chance = 6667 }, -- goanna claw
+	{ id = 814, chance = 6667 }, -- terra amulet
 }
 
 monster.attacks = {

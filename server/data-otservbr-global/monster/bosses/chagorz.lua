@@ -77,22 +77,31 @@ monster.voices = {
 	{ text = "Darkness ... devours!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 5441, maxCount = 108 },
 	{ name = "mastermind potion", chance = 5530, maxCount = 28 },
-	{ name = "supreme health potion", chance = 5044, maxCount = 154 },
+	{ name = "supreme health potion", chance = 5044, maxCount = 164 },
 	{ name = "giant sapphire", chance = 10546, maxCount = 1 },
 	{ name = "ultimate mana potion", chance = 5752, maxCount = 107 },
 	{ name = "violet gem", chance = 13217, maxCount = 4 },
 	{ id = 3039, chance = 13465, maxCount = 1 }, -- red gem
 	{ name = "yellow gem", chance = 14071, maxCount = 1 },
 	{ name = "blue gem", chance = 11156, maxCount = 3 },
-	{ name = "bullseye potion", chance = 6792, maxCount = 21 },
-	{ name = "giant amethyst", chance = 11603, maxCount = 1 },
+	{ name = "bullseye potion", chance = 6792, maxCount = 31 },
+	{ name = "giant amethyst", chance = 11603, maxCount = 2 },
 	{ name = "giant topaz", chance = 12280, maxCount = 1 },
 	{ name = "green gem", chance = 8348, maxCount = 1 },
-	{ name = "ultimate spirit potion", chance = 10934, maxCount = 18 },
+	{ name = "ultimate spirit potion", chance = 10934, maxCount = 127 },
 	{ name = "white gem", chance = 9600, maxCount = 3 },
+	{ id = 43895, chance = 120 }, -- bag you covet
+	{ id = 7439, chance = 16393, maxCount = 40 }, -- berserk potion
+	{ id = 9058, chance = 11475 }, -- gold ingot
+	{ id = 33778, chance = 1000 }, -- raw watermelon tourmaline
+	{ id = 30054, chance = 1639 }, -- unicorn figurine
+	{ id = 49372, chance = 1639 }, -- spiritualist gem
+	{ id = 49271, chance = 29508, minCount = 11, maxCount = 39 }, -- transcendence potion
+	{ id = 30053, chance = 4918 }, -- dragon figurine
 }
 
 monster.attacks = {

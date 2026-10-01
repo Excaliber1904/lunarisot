@@ -72,14 +72,15 @@ monster.voices = {
 }
 
 -- TibiaWiki loot statistics (13.30, 111 kills); it had no loot at all
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9632, chance = 100000 }, -- ancient stone
-	{ id = 3031, chance = 100000, minCount = 36, maxCount = 387 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 387 }, -- gold coin
 	{ id = 22721, chance = 100000, maxCount = 4 }, -- gold token
 	{ id = 5904, chance = 100000, maxCount = 5 }, -- magic sulphur
 	{ id = 22193, chance = 100000 }, -- onyx chip
 	{ id = 5888, chance = 100000, maxCount = 9 }, -- piece of hell steel
-	{ id = 3035, chance = 100000, minCount = 9, maxCount = 49 }, -- platinum coin
+	{ id = 3035, chance = 100000, maxCount = 49 }, -- platinum coin
 	{ id = 22516, chance = 100000, maxCount = 3 }, -- silver token
 	{ id = 23517, chance = 66667, maxCount = 21 }, -- solid rage
 	{ id = 23507, chance = 59459, maxCount = 19 }, -- crystallized anger
@@ -89,13 +90,13 @@ monster.loot = {
 	{ id = 3037, chance = 31532 }, -- yellow gem
 	{ id = 3039, chance = 27027 }, -- red gem
 	{ id = 9058, chance = 25225 }, -- gold ingot
-	{ id = 9057, chance = 24324, minCount = 2, maxCount = 37 }, -- small topaz
-	{ id = 3029, chance = 20721, minCount = 3, maxCount = 35 }, -- small sapphire
+	{ id = 9057, chance = 24324, maxCount = 37 }, -- small topaz
+	{ id = 3029, chance = 20721, maxCount = 35 }, -- small sapphire
 	{ id = 22194, chance = 19820, maxCount = 3 }, -- opal
 	{ id = 3030, chance = 18919, maxCount = 37 }, -- small ruby
 	{ id = 3038, chance = 18018 }, -- green gem
 	{ id = 3033, chance = 18018, maxCount = 39 }, -- small amethyst
-	{ id = 3032, chance = 18018, minCount = 2, maxCount = 37 }, -- small emerald
+	{ id = 3032, chance = 18018, maxCount = 37 }, -- small emerald
 	{ id = 3041, chance = 17117 }, -- blue gem
 	{ id = 5906, chance = 16216 }, -- demon dust
 	{ id = 281, chance = 16216 }, -- giant shimmering pearl
@@ -107,7 +108,7 @@ monster.loot = {
 	{ id = 3324, chance = 11712 }, -- skull staff
 	{ id = 3036, chance = 6306 }, -- violet gem
 	{ id = 8029, chance = 3604 }, -- silkweaver bow
-	{ id = 16120, chance = 3604, minCount = 3, maxCount = 13 }, -- violet crystal shard
+	{ id = 16120, chance = 3604, maxCount = 13 }, -- violet crystal shard
 	{ id = 3356, chance = 2703 }, -- devil helmet
 	{ id = 20067, chance = 1802 }, -- crude umbral slayer
 	{ id = 8061, chance = 1802 }, -- skullcracker armor
@@ -119,6 +120,11 @@ monster.loot = {
 	{ id = 3366, chance = 901 }, -- magic plate armor
 	{ id = 16115, chance = 901 }, -- wand of everblazing
 	{ id = 9068, chance = 901 }, -- yalahari figurine
+	{ id = 236, chance = 1000, maxCount = 2 }, -- strong health potion
+	{ id = 239, chance = 1000, maxCount = 3 }, -- great health potion
+	{ id = 7418, chance = 1000 }, -- nightmare blade
+	{ id = 22866, chance = 1000 }, -- rift bow
+	{ id = 25360, chance = 1000 }, -- heart of the mountain
 }
 
 monster.attacks = {

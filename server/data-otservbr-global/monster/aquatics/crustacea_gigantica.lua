@@ -79,9 +79,9 @@ monster.voices = {
 	{ text = "Crunch crunch", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 96000, maxCount = 100 },
-	{ name = "gold coin", chance = 56000, maxCount = 75 },
+	{ name = "gold coin", chance = 96000, maxCount = 175 },
 	{ name = "strong mana potion", chance = 8885 },
 	{ name = "strong health potion", chance = 3880 },
 	{ name = "giant crab pincer", chance = 5000, maxCount = 2 },

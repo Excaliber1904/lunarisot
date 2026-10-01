@@ -59,6 +59,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3274, chance = 12860 }, -- axe
 	{ id = 3031, chance = 100000, maxCount = 4 }, -- gold coin
@@ -69,6 +70,7 @@ monster.loot = {
 	{ id = 3410, chance = 17140 }, -- plate shield
 	{ id = 3378, chance = 8570 }, -- studded armor
 	{ id = 3723, chance = 47140 }, -- white mushroom
+	{ id = 3097, chance = 120 }, -- dwarven ring
 }
 
 monster.attacks = {

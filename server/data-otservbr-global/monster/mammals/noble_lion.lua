@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Groarrrr! Rwarrrr", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 68 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 74 }, -- gold coin
 	{ id = 3577, chance = 25000 }, -- meat
 	{ id = 3582, chance = 25000 }, -- ham
 	{ id = 9691, chance = 20000 }, -- lion's mane

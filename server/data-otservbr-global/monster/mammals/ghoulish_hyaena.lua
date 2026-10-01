@@ -75,12 +75,14 @@ monster.voices = {
 	{ text = "Hoouu!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small ruby", chance = 2700, maxCount = 2 },
 	{ name = "gold coin", chance = 89000, maxCount = 40 },
 	{ name = "meat", chance = 51060, maxCount = 3 },
 	{ name = "worm", chance = 65000, maxCount = 7 },
 	{ name = "health potion", chance = 19840 },
+	{ id = 3081, chance = 1421 }, -- stone skin amulet
 }
 
 monster.attacks = {

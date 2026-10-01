@@ -77,12 +77,11 @@ monster.voices = {
 	{ text = "Blubb Blubb", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 2439, maxCount = 2 },
 	{ name = "small ruby", chance = 3000, maxCount = 2 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 72 },
+	{ name = "gold coin", chance = 100000, maxCount = 272 },
 	{ name = "small emerald", chance = 5366, maxCount = 3 },
 	{ name = "talon", chance = 5710 },
 	{ name = "platinum coin", chance = 95000, maxCount = 6 },

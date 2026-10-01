@@ -75,16 +75,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 166 },
+	{ name = "gold coin", chance = 100000, maxCount = 217 },
 	{ name = "strong health potion", chance = 19830 },
-	{ name = "small topaz", chance = 6002, maxCount = 3 },
+	{ name = "small topaz", chance = 6002, maxCount = 2 },
 	{ name = "orcish axe", chance = 9005 },
 	{ name = "cultish robe", chance = 4960 },
-	{ name = "ham", chance = 7020, maxCount = 3 },
+	{ name = "ham", chance = 7020, maxCount = 2 },
 	{ name = "orc tusk", chance = 8260, maxCount = 2 },
 	{ name = "green piece of cloth", chance = 4960 },
-	{ name = "brown crystal splinter", chance = 4960 },
+	{ name = "brown crystal splinter", chance = 4960, maxCount = 2 },
+	{ id = 7439, chance = 812 }, -- berserk potion
 }
 
 monster.attacks = {

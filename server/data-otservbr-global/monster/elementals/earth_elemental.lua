@@ -77,10 +77,10 @@ monster.voices = {
 	{ text = "Stomp.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small stone", chance = 10000, maxCount = 10 },
-	{ name = "gold coin", chance = 43000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 30 },
+	{ name = "gold coin", chance = 43000, maxCount = 130 },
 	{ name = "blank rune", chance = 10000 },
 	{ name = "strong mana potion", chance = 1910 },
 	{ name = "earth arrow", chance = 20160, maxCount = 30 },
@@ -89,6 +89,7 @@ monster.loot = {
 	{ name = "lump of earth", chance = 20460 },
 	{ name = "clay lump", chance = 570 },
 	{ id = 12600, chance = 470 }, -- coal
+	{ id = 3048, chance = 41 }, -- might ring
 }
 
 monster.attacks = {

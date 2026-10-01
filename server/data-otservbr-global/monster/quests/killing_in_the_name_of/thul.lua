@@ -71,6 +71,7 @@ monster.voices = {
 	{ text = "Boohaa!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5895, chance = 100000 }, -- fish fin
 	{ id = 3035, chance = 88000, maxCount = 10 }, -- platinum coin
@@ -80,6 +81,8 @@ monster.loot = {
 	{ id = 7383, chance = 35000 }, -- relic sword
 	{ id = 3391, chance = 16000 }, -- crusader helmet
 	{ id = 3381, chance = 10000 }, -- crown armor
+	{ id = 3073, chance = 500 }, -- wand of cosmic energy
+	{ id = 5741, chance = 500 }, -- skull helmet
 }
 
 monster.attacks = {

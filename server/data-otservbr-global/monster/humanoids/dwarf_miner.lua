@@ -65,6 +65,7 @@ monster.voices = {
 	{ text = "Mine, all mine!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 33333, maxCount = 10 },
 	{ id = 3097, chance = 793 }, -- dwarven ring
@@ -72,7 +73,7 @@ monster.loot = {
 	{ name = "studded armor", chance = 6666 },
 	{ id = 3456, chance = 11111 }, -- pick
 	{ name = "leather legs", chance = 9090 },
-	{ name = "meat", chance = 3846 },
+	{ name = "meat", chance = 3846, maxCount = 3 },
 	{ name = "iron ore", chance = 793 },
 }
 

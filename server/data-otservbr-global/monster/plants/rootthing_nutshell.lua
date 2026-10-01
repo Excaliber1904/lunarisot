@@ -78,19 +78,20 @@ monster.voices = {
 	{ text = "<KNOORRR>", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 88000, maxCount = 41 },
 	{ name = "demon root", chance = 7160 },
 	{ name = "resin parasite", chance = 3940 },
-	{ name = "small emerald", chance = 3030 },
+	{ name = "small emerald", chance = 3030, maxCount = 3 },
 	{ name = "epee", chance = 830 },
 	{ name = "green gem", chance = 730 },
 	{ name = "swamplair armor", chance = 550 },
 	{ name = "ruthless axe", chance = 90 },
-	{ name = "terra helmet", chance = 30 },
 	{ name = "Preserved Pink Seed", chance = 110 },
 	{ name = "Preserved Red Seed", chance = 110 },
 	{ name = "Preserved Yellow Seed", chance = 110 },
+	{ id = 830, chance = 3515 }, -- terra hood
 }
 
 monster.attacks = {

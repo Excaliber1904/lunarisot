@@ -79,9 +79,10 @@ monster.voices = {
 	{ text = "Even in my weakened state I will crush you all!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5903, chance = 100000, unique = true }, -- ferumbras' hat
-	{ id = 3031, chance = 98000, maxCount = 184 }, -- gold coin
+	{ id = 3031, chance = 98000, maxCount = 270 }, -- gold coin
 	{ id = 9058, chance = 75000, maxCount = 2 }, -- gold ingot
 	{ id = 3422, chance = 26000, unique = true }, -- great shield
 	{ id = 8075, chance = 26000 }, -- spellbook of lost souls
@@ -102,8 +103,8 @@ monster.loot = {
 	{ id = 8102, chance = 16000 }, -- emerald sword
 	{ id = 7405, chance = 16000 }, -- havoc blade
 	{ id = 7451, chance = 16000 }, -- shadow sceptre
-	{ id = 3032, chance = 16000, maxCount = 100 }, -- small emerald
-	{ id = 281, chance = 14000, maxCount = 5 }, -- giant shimmering pearl (green)
+	{ id = 3032, chance = 16000, maxCount = 48 }, -- small emerald
+	{ id = 281, chance = 14000, maxCount = 3 }, -- giant shimmering pearl (green)
 	{ id = 282, chance = 14000, maxCount = 5 }, -- giant shimmering pearl (brown)
 	{ id = 3366, chance = 14000 }, -- magic plate armor
 	{ id = 3414, chance = 14000 }, -- mastermind shield
@@ -112,18 +113,49 @@ monster.loot = {
 	{ id = 7427, chance = 12000 }, -- chaos mace
 	{ id = 8098, chance = 12000 }, -- demonwing axe
 	{ id = 8041, chance = 12000 }, -- greenwood coat
-	{ id = 3029, chance = 12000, maxCount = 98 }, -- small sapphire
+	{ id = 3029, chance = 12000, maxCount = 48 }, -- small sapphire
 	{ id = 3026, chance = 12000, maxCount = 88 }, -- white pearl
 	{ id = 7407, chance = 10000 }, -- haunted blade
 	{ id = 8096, chance = 10000 }, -- hellforged axe
 	{ id = 7411, chance = 10000 }, -- ornamented axe
 	{ id = 3033, chance = 10000, maxCount = 54 }, -- small amethyst
-	{ id = 9057, chance = 10000, maxCount = 87 }, -- small topaz
+	{ id = 9057, chance = 10000, maxCount = 57 }, -- small topaz
 	{ id = 7382, chance = 8000 }, -- demonrage sword
 	{ id = 7422, chance = 8000 }, -- jade hammer
 	{ id = 3035, chance = 8000, maxCount = 58 }, -- platinum coin
 	{ id = 7423, chance = 8000 }, -- skullcrusher
-	{ id = 5944, chance = 8000, maxCount = 9 }, -- soul orb
+	{ id = 5944, chance = 8000 }, -- soul orb
+	{ id = 3027, chance = 21678, maxCount = 9 }, -- black pearl
+	{ id = 3030, chance = 1000, maxCount = 49 }, -- small ruby
+	{ id = 3028, chance = 15385, maxCount = 19 }, -- small diamond
+	{ id = 3034, chance = 1000 }, -- talon
+	{ id = 3066, chance = 1000 }, -- snakebite rod
+	{ id = 3069, chance = 1000 }, -- necrotic rod
+	{ id = 3063, chance = 1000 }, -- gold ring
+	{ id = 3320, chance = 1000 }, -- fire axe
+	{ id = 3007, chance = 1000 }, -- crystal ring
+	{ id = 3051, chance = 1000 }, -- energy ring
+	{ id = 3062, chance = 1000 }, -- mind stone
+	{ id = 3275, chance = 1000 }, -- double axe
+	{ id = 3265, chance = 1000 }, -- two handed sword
+	{ id = 3054, chance = 1000 }, -- silver amulet
+	{ id = 3055, chance = 1000 }, -- platinum amulet
+	{ id = 3079, chance = 1000 }, -- boots of haste
+	{ id = 3356, chance = 1000 }, -- devil helmet
+	{ id = 2993, chance = 1000 }, -- teddy bear
+	{ id = 7414, chance = 1000 }, -- abyss hammer
+	{ id = 7403, chance = 1399 }, -- berserker
+	{ id = 7410, chance = 1000 }, -- queen's sceptre
+	{ id = 7388, chance = 1000 }, -- vile axe
+	{ id = 8100, chance = 699 }, -- obsidian truncheon
+	{ id = 2852, chance = 1000 }, -- red tome
+	{ id = 7435, chance = 1000 }, -- impaler
+	{ id = 7416, chance = 2098 }, -- bloody edge
+	{ id = 7418, chance = 1399 }, -- nightmare blade
+	{ id = 3303, chance = 1000 }, -- great axe
+	{ id = 3041, chance = 6993 }, -- blue gem
+	{ id = 3039, chance = 8392 }, -- red gem
+	{ id = 3038, chance = 3497 }, -- green gem
 }
 
 monster.attacks = {

@@ -72,13 +72,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 28569, chance = 10000, maxCount = 3 }, -- book page
-	{ name = "platinum coin", chance = 10000, maxCount = 10 },
-	{ id = 28566, chance = 10000, maxCount = 3 }, -- silken bookmark
-	{ name = "small diamond", chance = 10000, maxCount = 7 },
-	{ name = "small stone", chance = 10000, maxCount = 7 },
-	{ name = "small topaz", chance = 10000, maxCount = 7 },
+	{ id = 28569, chance = 10000, maxCount = 4 }, -- book page
+	{ name = "platinum coin", chance = 10000, maxCount = 15 },
+	{ id = 28566, chance = 10000 }, -- silken bookmark
+	{ name = "small diamond", chance = 10000, maxCount = 6 },
+	{ name = "small stone", chance = 10000, maxCount = 10 },
+	{ name = "small topaz", chance = 10000, maxCount = 5 },
 	{ name = "protection amulet", chance = 10000 },
 	{ name = "terra boots", chance = 350 },
 	{ name = "terra hood", chance = 600 },

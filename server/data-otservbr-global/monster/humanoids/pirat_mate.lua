@@ -75,8 +75,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "pirate coin", chance = 10000, maxCount = 10 },
+	{ name = "pirate coin", chance = 10000, maxCount = 9 },
 	{ name = "cyan crystal fragment", chance = 10000 },
 	{ name = "small diamond", chance = 10000 },
 	{ name = "red crystal fragment", chance = 10000 },

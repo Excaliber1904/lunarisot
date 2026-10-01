@@ -62,7 +62,19 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
+monster.loot = {
+	{ id = 3031, chance = 100000, maxCount = 44 }, -- gold coin
+	{ id = 3035, chance = 100000, maxCount = 7 }, -- platinum coin
+	{ id = 7643, chance = 1000 }, -- ultimate health potion
+	{ id = 3033, chance = 1000 }, -- small amethyst
+	{ id = 16124, chance = 1000 }, -- blue crystal splinter
+	{ id = 238, chance = 1000 }, -- great mana potion
+	{ id = 3030, chance = 1000, maxCount = 2 }, -- small ruby
+	{ id = 9057, chance = 1000 }, -- small topaz
+	{ id = 20203, chance = 1000 }, -- trapped bad dream monster
+	{ id = 20062, chance = 1000 }, -- cluster of solace
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -450 },

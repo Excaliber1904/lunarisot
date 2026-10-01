@@ -75,16 +75,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 10000, maxCount = 78 },
-	{ name = "wood mushroom", chance = 27200, maxCount = 5 },
+	{ name = "wood mushroom", chance = 27200, maxCount = 4 },
 	{ name = "chasm spawn head", chance = 33390 },
 	{ name = "chasm spawn abdomen", chance = 24710 },
 	{ name = "chasm spawn tail", chance = 64890 },
-	{ name = "small enchanted emerald", chance = 11040, maxCount = 3 },
+	{ name = "small enchanted emerald", chance = 11040 },
 	{ name = "small enchanted amethyst", chance = 8170, maxCount = 3 },
 	{ name = "brown mushroom", chance = 19680, maxCount = 5 },
-	{ name = "orange mushroom", chance = 15140 },
+	{ name = "orange mushroom", chance = 15140, maxCount = 3 },
 	{ name = "blue crystal shard", chance = 7850 },
 	{ name = "green crystal shard", chance = 7850 },
 	{ name = "violet crystal shard", chance = 4690 },

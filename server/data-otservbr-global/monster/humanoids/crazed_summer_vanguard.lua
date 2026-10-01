@@ -77,9 +77,10 @@ monster.voices = {
 	{ text = "La di da di doo!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 85000, maxCount = 13 },
-	{ name = "elven astral observer", chance = 30000, maxCount = 2 },
+	{ name = "elven astral observer", chance = 30000 },
 	{ name = "dream essence egg", chance = 8600 },
 	{ name = "belted cape", chance = 9500 },
 	{ name = "two handed sword", chance = 7400 },

@@ -76,10 +76,9 @@ monster.voices = {
 	{ text = "Zztand and fight!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 31500, maxCount = 100 },
-	{ name = "gold coin", chance = 31500, maxCount = 100 },
-	{ name = "gold coin", chance = 31000, maxCount = 68 },
+	{ name = "gold coin", chance = 31500, maxCount = 268 },
 	{ name = "small emerald", chance = 4830, maxCount = 5 },
 	{ name = "platinum coin", chance = 48900, maxCount = 2 },
 	{ name = "tower shield", chance = 1000 },

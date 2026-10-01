@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "Urrrglll!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 5000, maxCount = 35 },
+	{ name = "platinum coin", chance = 5000, maxCount = 38 },
 	{ name = "assassin star", chance = 3000, maxCount = 10 },
 	{ name = "demonic core essence", chance = 100 },
 	{ name = "hellhunter eye", chance = 1500 },
@@ -91,6 +92,7 @@ monster.loot = {
 	{ id = 6299, chance = 900 }, -- death ring
 	{ name = "cyan crystal fragment", chance = 900 },
 	{ name = "mummified demon finger", chance = 155 },
+	{ id = 8027, chance = 109 }, -- composite hornbow
 }
 
 monster.attacks = {

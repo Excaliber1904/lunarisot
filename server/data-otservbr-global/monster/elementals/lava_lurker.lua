@@ -75,8 +75,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 676, chance = 14620, maxCount = 2 }, -- small enchanted ruby
+	{ id = 3048, chance = 248 }, -- might ring
 }
 
 monster.attacks = {

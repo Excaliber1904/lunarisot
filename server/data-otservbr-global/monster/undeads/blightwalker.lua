@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Your lifeforce is waning!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 197 },
+	{ name = "gold coin", chance = 100000, minCount = 2, maxCount = 200 },
 	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "amulet of loss", chance = 120 },
 	{ name = "gold ring", chance = 1870 },
@@ -95,13 +96,13 @@ monster.loot = {
 	{ name = "assassin star", chance = 5900, maxCount = 10 },
 	{ name = "great mana potion", chance = 31360, maxCount = 3 },
 	{ id = 281, chance = 4450 }, -- giant shimmering pearl (green)
-	{ id = 282, chance = 4450 }, -- giant shimmering pearl (brown)
 	{ name = "seeds", chance = 4300 },
 	{ name = "terra mantle", chance = 1050 },
 	{ name = "terra legs", chance = 2500 },
 	{ name = "ultimate health potion", chance = 14720, maxCount = 2 },
 	{ name = "gold ingot", chance = 5270 },
 	{ name = "bundle of cursed straw", chance = 15000 },
+	{ id = 3081, chance = 313 }, -- stone skin amulet
 }
 
 monster.attacks = {

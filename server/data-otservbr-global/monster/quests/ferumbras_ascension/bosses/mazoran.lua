@@ -71,6 +71,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22516, chance = 1000000 }, -- silver token
 	{ id = 16125, chance = 23000, maxCount = 5 }, -- cyan crystal fragment
@@ -101,6 +102,15 @@ monster.loot = {
 	{ id = 7643, chance = 23000, maxCount = 5 }, -- ultimate health potion
 	{ id = 9057, chance = 10000, maxCount = 8 }, -- small topaz
 	{ id = 9058, chance = 3000 }, -- gold ingot
+	{ id = 22762, chance = 1000 }, -- maimer
+	{ id = 16115, chance = 2500 }, -- wand of everblazing
+	{ id = 3315, chance = 14286 }, -- guardian halberd
+	{ id = 22726, chance = 5714 }, -- rift shield
+	{ id = 6558, chance = 45714, maxCount = 8 }, -- flask of demonic blood
+	{ id = 3030, chance = 14286, maxCount = 7 }, -- small ruby
+	{ id = 3039, chance = 17143 }, -- red gem
+	{ id = 3036, chance = 5714 }, -- violet gem
+	{ id = 8025, chance = 1000 }, -- ironworker
 }
 
 monster.attacks = {

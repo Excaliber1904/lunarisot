@@ -79,18 +79,19 @@ monster.voices = {
 	{ text = "SOULS FOR ORSHABAAL!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "purple tome", chance = 20000 },
 	{ name = "golden mug", chance = 12500 },
 	{ name = "crystal necklace", chance = 20000 },
 	{ name = "white pearl", chance = 33333, maxCount = 15 },
-	{ name = "black pearl", chance = 25000, maxCount = 8 },
+	{ name = "black pearl", chance = 25000, maxCount = 13 },
 	{ name = "small diamond", chance = 20000, maxCount = 5 },
-	{ name = "small sapphire", chance = 33333, maxCount = 8 },
-	{ name = "small emerald", chance = 25000, maxCount = 7 },
-	{ name = "small amethyst", chance = 20000, maxCount = 17 },
-	{ name = "talon", chance = 20000, maxCount = 3 },
-	{ name = "platinum coin", chance = 100000, maxCount = 69 },
+	{ name = "small sapphire", chance = 33333, maxCount = 9 },
+	{ name = "small emerald", chance = 25000, maxCount = 9 },
+	{ name = "small amethyst", chance = 20000, maxCount = 19 },
+	{ name = "talon", chance = 20000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 71 },
 	{ name = "green gem", chance = 6666 },
 	{ name = "blue gem", chance = 20000 },
 	{ id = 3046, chance = 6666 }, -- magic light wand
@@ -117,15 +118,34 @@ monster.loot = {
 	{ name = "demon shield", chance = 25000 },
 	{ name = "Orshabaal's brain", chance = 6666 },
 	{ name = "thunder hammer", chance = 6666 },
-	{ name = "demon horn", chance = 50000 },
+	{ name = "demon horn", chance = 50000, maxCount = 2 },
 	{ id = 6299, chance = 50000 }, -- death ring
-	{ name = "demonic essence", chance = 100000 },
+	{ name = "demonic essence", chance = 100000, maxCount = 5 },
 	{ name = "assassin star", chance = 12500, maxCount = 42 },
-	{ name = "great mana potion", chance = 33333 },
-	{ name = "great health potion", chance = 20000 },
-	{ name = "great spirit potion", chance = 12500 },
-	{ name = "ultimate health potion", chance = 33333 },
+	{ name = "great mana potion", chance = 33333, maxCount = 9 },
+	{ name = "great health potion", chance = 20000, maxCount = 9 },
+	{ name = "great spirit potion", chance = 12500, maxCount = 8 },
+	{ name = "ultimate health potion", chance = 33333, maxCount = 9 },
 	{ name = "gold ingot", chance = 6666 },
+	{ id = 3031, chance = 54545, maxCount = 280 }, -- gold coin
+	{ id = 3006, chance = 1000 }, -- ring of the sky
+	{ id = 3051, chance = 6061 }, -- energy ring
+	{ id = 3049, chance = 12121 }, -- stealth ring
+	{ id = 3063, chance = 3030 }, -- gold ring
+	{ id = 3007, chance = 9091 }, -- crystal ring
+	{ id = 2993, chance = 1000 }, -- teddy bear
+	{ id = 3284, chance = 3030 }, -- ice rapier
+	{ id = 3275, chance = 18182 }, -- double axe
+	{ id = 3324, chance = 3030 }, -- skull staff
+	{ id = 3072, chance = 1000 }, -- wand of decay
+	{ id = 3069, chance = 1000 }, -- necrotic rod
+	{ id = 3066, chance = 1000 }, -- snakebite rod
+	{ id = 3081, chance = 6061 }, -- stone skin amulet
+	{ id = 3076, chance = 15152 }, -- crystal ball
+	{ id = 3002, chance = 1000 }, -- voodoo doll
+	{ id = 8062, chance = 1000 }, -- robe of the underworld
+	{ id = 3025, chance = 12121 }, -- ancient amulet
+	{ id = 7365, chance = 12121, maxCount = 93 }, -- onyx arrow
 }
 
 monster.attacks = {

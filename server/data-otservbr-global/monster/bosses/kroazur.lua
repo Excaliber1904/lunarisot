@@ -71,8 +71,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "fairy wings", chance = 100000 },
+	{ name = "fairy wings", chance = 100000, maxCount = 3 },
 	{ name = "gold coin", chance = 100000, maxCount = 365 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ name = "strong health potion", chance = 91460, maxCount = 2 },
@@ -81,12 +82,12 @@ monster.loot = {
 	{ name = "ancient coin", chance = 46980, maxCount = 3 },
 	{ name = "gemmed figurine", chance = 32030 },
 	{ name = "small enchanted emerald", chance = 11003, maxCount = 5 },
-	{ name = "small enchanted ruby", chance = 2000 },
+	{ name = "small enchanted ruby", chance = 2000, maxCount = 5 },
 	{ name = "silver token", chance = 10140 },
 	{ name = "cluster of solace", chance = 19960 },
-	{ name = "red crystal fragment", chance = 9960 },
-	{ name = "small enchanted sapphire", chance = 8900 },
-	{ name = "assassin star", chance = 8540 },
+	{ name = "red crystal fragment", chance = 9960, maxCount = 3 },
+	{ name = "small enchanted sapphire", chance = 8900, maxCount = 5 },
+	{ name = "assassin star", chance = 8540, maxCount = 8 },
 	{ name = "gold token", chance = 6580 },
 	{ name = "gold ingot", chance = 6410 },
 	{ name = "nightmare blade", chance = 3020 },

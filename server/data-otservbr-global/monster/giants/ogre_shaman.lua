@@ -87,11 +87,12 @@ monster.voices = {
 	{ text = "A sacrifice for Great Hunger!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 92000, maxCount = 130 }, -- gold coin
-	{ id = 22194, chance = 1200, maxCount = 3 }, -- opal
+	{ id = 3031, chance = 92000, maxCount = 90 }, -- gold coin
+	{ id = 22194, chance = 1200, maxCount = 2 }, -- opal
 	{ id = 22185, chance = 6200, maxCount = 2 }, -- prickly pear
-	{ id = 3030, chance = 2200, maxCount = 2 }, -- small ruby
+	{ id = 3030, chance = 2200, maxCount = 3 }, -- small ruby
 	{ id = 3027, chance = 1200, maxCount = 2 }, -- black pearl
 	{ id = 17831, chance = 3200 }, -- bone fetish
 	{ id = 11452, chance = 1200 }, -- broken shamanic staff
@@ -108,6 +109,7 @@ monster.loot = {
 	{ id = 22192, chance = 300 }, -- shamanic mask
 	{ id = 3002, chance = 100 }, -- voodoo doll
 	{ id = 2965, chance = 100, maxCount = 2 }, -- didgeridoo
+	{ id = 22193, chance = 1423, maxCount = 2 }, -- onyx chip
 }
 
 monster.attacks = {

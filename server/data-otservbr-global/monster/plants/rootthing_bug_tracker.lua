@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "FRRRRR!!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 74620, maxCount = 44 },
-	{ name = "small emerald", chance = 6180 },
+	{ name = "small emerald", chance = 6180, maxCount = 3 },
 	{ name = "resin parasite", chance = 4840 },
 	{ name = "demon root", chance = 4510 },
 	{ name = "springsprout rod", chance = 3170 },

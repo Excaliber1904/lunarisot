@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Show that you are a worthy opponent.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 6680 }, -- torch
 	{ name = "gold coin", chance = 8240, maxCount = 30 },
@@ -92,6 +93,7 @@ monster.loot = {
 	{ name = "fur boots", chance = 100 },
 	{ name = "ragnir helmet", chance = 100 },
 	{ name = "health potion", chance = 100 },
+	{ id = 50150, chance = 1372 }, -- ring of orange plasma
 }
 
 monster.attacks = {

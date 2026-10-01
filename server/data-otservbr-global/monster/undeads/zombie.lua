@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Httt.... hmnnsss...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 82000, maxCount = 65 },
 	{ name = "halberd", chance = 3750 },
@@ -89,6 +90,8 @@ monster.loot = {
 	{ name = "mana potion", chance = 740 },
 	{ id = 8894, chance = 5680 }, -- heavily rusted armor
 	{ name = "half-eaten brain", chance = 10000 },
+	{ id = 3052, chance = 951 }, -- life ring
+	{ id = 3081, chance = 754 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -79,8 +79,18 @@ monster.voices = {
 	{ text = "Defiler of nature!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 40000, maxCount = 20 },
+	{ name = "gold coin", chance = 40000, maxCount = 30 },
+	{ id = 3723, chance = 55175, maxCount = 2 }, -- white mushroom
+	{ id = 647, chance = 5002, maxCount = 3 }, -- seeds
+	{ id = 9017, chance = 1106 }, -- coconut shoes
+	{ id = 9015, chance = 1030 }, -- flower dress
+	{ id = 9013, chance = 1060 }, -- flower wreath
+	{ id = 9014, chance = 1089 }, -- leaf legs
+	{ id = 3726, chance = 828, maxCount = 2 }, -- orange mushroom
+	{ id = 12311, chance = 190 }, -- carrot on a stick
+	{ id = 3033, chance = 95 }, -- small amethyst
 }
 
 monster.attacks = {

@@ -80,9 +80,10 @@ monster.voices = {
 	{ text = "Ahhhhrrrr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 8016, chance = 100000, maxCount = 5 }, -- jalapeno pepper
+	{ id = 3031, chance = 100000, maxCount = 363 }, -- gold coin
+	{ id = 8016, chance = 100000, maxCount = 9 }, -- jalapeno pepper
 	{ id = 19083, chance = 45000 }, -- silver raid token
 	{ id = 3035, chance = 85000, maxCount = 25 }, -- platinum coin
 	{ id = 6558, chance = 35000, maxCount = 3 }, -- flask of demonic blood
@@ -94,6 +95,25 @@ monster.loot = {
 	{ id = 6300, chance = 60 }, -- death ring
 	{ id = 3439, chance = 100 }, -- phoenix shield
 	{ id = 19391, chance = 100 }, -- furious frock
+	{ id = 238, chance = 37500, maxCount = 5 }, -- great mana potion
+	{ id = 3029, chance = 12500, maxCount = 5 }, -- small sapphire
+	{ id = 7368, chance = 12500, maxCount = 16 }, -- assassin star
+	{ id = 9058, chance = 12500 }, -- gold ingot
+	{ id = 7642, chance = 12500, maxCount = 9 }, -- great spirit potion
+	{ id = 7643, chance = 37500, maxCount = 9 }, -- ultimate health potion
+	{ id = 5909, chance = 1000 }, -- white piece of cloth
+	{ id = 6299, chance = 1000 }, -- death ring
+	{ id = 826, chance = 1000 }, -- magma coat
+	{ id = 821, chance = 1000 }, -- magma legs
+	{ id = 3028, chance = 12500, maxCount = 9 }, -- small diamond
+	{ id = 3030, chance = 12500, maxCount = 7 }, -- small ruby
+	{ id = 9057, chance = 25000, maxCount = 8 }, -- small topaz
+	{ id = 5914, chance = 12500 }, -- yellow piece of cloth
+	{ id = 7404, chance = 1000 }, -- assassin dagger
+	{ id = 7456, chance = 1000 }, -- noble axe
+	{ id = 16115, chance = 1000 }, -- wand of everblazing
+	{ id = 3364, chance = 1000 }, -- golden legs
+	{ id = 3280, chance = 1000 }, -- fire sword
 }
 
 monster.attacks = {

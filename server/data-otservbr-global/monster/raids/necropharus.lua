@@ -70,6 +70,7 @@ monster.voices = {
 	{ text = "Praise to my master Urgith!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 10320, chance = 100000 }, -- book of necromantic rituals
 	{ id = 3031, chance = 100000, maxCount = 99 }, -- gold coin
@@ -86,6 +87,11 @@ monster.loot = {
 	{ id = 3079, chance = 4700 }, -- boots of haste
 	{ id = 3574, chance = 4700 }, -- mystic turban
 	{ id = 237, chance = 4700 }, -- strong mana potion
+	{ id = 3294, chance = 2564 }, -- short sword
+	{ id = 3377, chance = 1000 }, -- scale armor
+	{ id = 3066, chance = 1000 }, -- snakebite rod
+	{ id = 2902, chance = 1000 }, -- bowl
+	{ id = 3661, chance = 1000 }, -- grave flower
 }
 
 monster.attacks = {

@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Fchu?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 91430, maxCount = 47 },
+	{ name = "gold coin", chance = 91430, maxCount = 55 },
 	{ name = "dragon ham", chance = 82860 },
 	{ name = "frosty heart", chance = 8570 },
 	{ name = "health potion", chance = 510 },

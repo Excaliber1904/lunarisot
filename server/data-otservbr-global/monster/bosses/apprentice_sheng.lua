@@ -73,15 +73,18 @@ monster.voices = {
 	{ text = "You already know too much.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "minotaur leather", chance = 100000 },
 	{ id = 3046, chance = 76000 }, -- magic light wand
 	{ name = "gold coin", chance = 38000, maxCount = 10 },
 	{ id = 2920, chance = 30000, maxCount = 2 }, -- torch
 	{ name = "leather legs", chance = 23000 },
-	{ id = 3595, chance = 7690 }, -- carrot
+	{ id = 3595, chance = 7690, maxCount = 6 }, -- carrot
 	{ name = "leather helmet", chance = 7690 },
 	{ name = "knife", chance = 7690 },
+	{ id = 3577, chance = 1000 }, -- meat
+	{ id = 11472, chance = 1000 }, -- minotaur horn
 }
 
 monster.attacks = {

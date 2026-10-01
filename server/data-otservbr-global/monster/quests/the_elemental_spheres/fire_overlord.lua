@@ -66,12 +66,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50000, maxCount = 75 },
 	{ name = "platinum coin", chance = 50000, maxCount = 3 },
 	{ name = "magma coat", chance = 819 },
 	{ name = "eternal flames", chance = 100000 },
 	{ name = "fiery heart", chance = 100000 },
+	{ id = 12600, chance = 500 }, -- coal
+	{ id = 8049, chance = 500 }, -- lavos armor
 }
 
 monster.attacks = {

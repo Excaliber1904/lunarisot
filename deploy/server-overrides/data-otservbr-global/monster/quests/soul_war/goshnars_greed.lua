@@ -75,8 +75,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 55000, minCount = 70, maxCount = 75 },
+	{ name = "crystal coin", chance = 55000, minCount = 16, maxCount = 113 },
 	{ id = 281, chance = 1150 }, -- giant shimmering pearl (green)
 	{ name = "giant sapphire", chance = 10000, maxCount = 1 },
 	{ name = "giant topaz", chance = 10000, maxCount = 1 },
@@ -87,16 +88,20 @@ monster.loot = {
 	{ name = "yellow gem", chance = 10000, maxCount = 3 },
 	{ name = "white gem", chance = 6000, maxCount = 3 },
 	{ name = "dragon figurine", chance = 10000, maxCount = 1 },
-	{ name = "bullseye potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "mastermind potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "berserk potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "ultimate mana potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "supreme health potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "ultimate spirit potion", chance = 18000, minCount = 50, maxCount = 100 },
+	{ name = "bullseye potion", chance = 15000, maxCount = 49 },
+	{ name = "mastermind potion", chance = 15000, maxCount = 49 },
+	{ name = "berserk potion", chance = 15000, minCount = 4, maxCount = 46 },
+	{ name = "ultimate mana potion", chance = 18000, minCount = 5, maxCount = 168 },
+	{ name = "supreme health potion", chance = 18000, minCount = 2, maxCount = 153 },
+	{ name = "ultimate spirit potion", chance = 18000, minCount = 2, maxCount = 175 },
 	{ name = "greed's arm", chance = 25000, maxCount = 1 },
 	{ name = "figurine of greed", chance = 400 },
 	{ name = "the skull of a beast", chance = 400 },
 	{ name = "bag you desire", chance = 100 },
+	{ id = 9058, chance = 24490 }, -- gold ingot
+	{ id = 30059, chance = 26531 }, -- giant ruby
+	{ id = 34073, chance = 1000 }, -- spectral saddle
+	{ id = 34072, chance = 1000 }, -- spectral horseshoe
 }
 
 monster.attacks = {

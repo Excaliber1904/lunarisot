@@ -63,6 +63,7 @@ monster.voices = {
 	{ text = "I bring you deathhhh, mortalssss", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9694, chance = 100000 }, -- snake skin
 	{ id = 10313, chance = 100000 }, -- winged tail
@@ -74,12 +75,14 @@ monster.loot = {
 	{ id = 7456, chance = 39000 }, -- noble axe
 	{ id = 2903, chance = 35000 }, -- golden mug
 	{ id = 3381, chance = 29000 }, -- crown armor
-	{ id = 7368, chance = 27000, maxCount = 78 }, -- assassin star
+	{ id = 7368, chance = 27000, maxCount = 100 }, -- assassin star
 	{ id = 3732, chance = 19000 }, -- green mushroom
 	{ id = 3052, chance = 13000 }, -- life ring
 	{ id = 8074, chance = 13000 }, -- spellbook of mind control
 	{ id = 3392, chance = 4000 }, -- royal helmet
 	{ id = 8052, chance = 2000 }, -- swamplair armor
+	{ id = 3436, chance = 1000 }, -- medusa shield
+	{ id = 9392, chance = 43590 }, -- claw of 'The Noxious Spawn'
 }
 
 monster.attacks = {

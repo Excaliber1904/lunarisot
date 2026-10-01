@@ -75,11 +75,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 24 },
-	{ name = "gold ingot", chance = 18430, maxCount = 2 },
-	{ name = "violet crystal shard", chance = 15630, maxCount = 3 },
-	{ name = "lavaworm spike roots", chance = 20310, maxCount = 3 },
+	{ name = "platinum coin", chance = 70000, minCount = 2, maxCount = 12 },
+	{ name = "gold ingot", chance = 18430 },
+	{ name = "violet crystal shard", chance = 15630 },
+	{ name = "lavaworm spike roots", chance = 20310 },
 	{ name = "violet gem", chance = 6750 },
 	{ name = "lavaworm spikes", chance = 4230 },
 	{ name = "green gem", chance = 4130 },

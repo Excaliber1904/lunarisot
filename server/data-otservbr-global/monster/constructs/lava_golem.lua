@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Grrrrunt", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 199 },
+	{ name = "gold coin", chance = 100000, minCount = 3, maxCount = 199 },
 	{ name = "platinum coin", chance = 100000, maxCount = 11 },
 	{ name = "yellow gem", chance = 6480 },
 	{ id = 3039, chance = 1180 }, -- red gem

@@ -59,8 +59,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 21470, chance = 5190, maxCount = 3 }, -- simple arrow
+	{ id = 21470, chance = 5190, maxCount = 6 }, -- simple arrow
 	{ id = 9689, chance = 2600 }, -- bunch of troll hair
 	{ id = 3031, chance = 100000, maxCount = 8 }, -- gold coin
 	{ id = 3552, chance = 5190 }, -- leather boots

@@ -75,12 +75,13 @@ monster.voices = {
 	{ text = "Puccahtaaan!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 82 },
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "violet crystal shard", chance = 15870 },
 	{ name = "green crystal splinter", chance = 12350 },
-	{ name = "small sapphire", chance = 9940 },
+	{ name = "small sapphire", chance = 9940, maxCount = 2 },
 	{ name = "royal spear", chance = 3960, maxCount = 1 },
 	{ id = 3007, chance = 1760 }, -- crystal ring
 	{ name = "rotten feather", chance = 1710 },
@@ -88,6 +89,9 @@ monster.loot = {
 	{ name = "gold-brocaded cloth", chance = 960 },
 	{ name = "broken iks spear", chance = 110 },
 	{ name = "broken iks headpiece", chance = 50 },
+	{ id = 9058, chance = 1526 }, -- gold ingot
+	{ id = 3081, chance = 456 }, -- stone skin amulet
+	{ id = 40534, chance = 120 }, -- broken Iks sandals
 }
 
 monster.attacks = {

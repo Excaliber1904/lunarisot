@@ -81,13 +81,12 @@ monster.voices = {
 	{ text = " You will be mine!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "curious matter", chance = 8920, maxCount = 10 },
-	{ id = 23516, chance = 20000 }, -- instable proto matter
 	{ id = 282, chance = 26900 }, -- giant shimmering pearl (brown)
 	{ name = "wand of defiance", chance = 8920 },
 	{ name = "rift lance", chance = 13200 },
-	{ name = "rift crossbow", chance = 7620 },
 	{ name = "haunted blade", chance = 9700 },
 	{ name = "silver token", chance = 2320 },
 	{ name = "gold token", chance = 1532 },
@@ -104,21 +103,25 @@ monster.loot = {
 	{ name = "small diamond", chance = 12760, maxCount = 10 },
 	{ name = "small amethyst", chance = 14700, maxCount = 10 },
 	{ name = "small topaz", chance = 11520, maxCount = 10 },
-	{ name = "small sapphire", chance = 13790, maxCount = 10 },
+	{ name = "small sapphire", chance = 13790, maxCount = 18 },
 	{ name = "small emerald", chance = 14700, maxCount = 10 },
-	{ name = "small amethyst", chance = 12259, maxCount = 10 },
 	{ name = "odd organ", chance = 100000 },
-	{ name = "energy bar", chance = 16872, maxCount = 3 },
+	{ name = "energy bar", chance = 16872, maxCount = 9 },
 	{ name = "ultimate health potion", chance = 27652, maxCount = 10 },
 	{ name = "great mana potion", chance = 33721, maxCount = 10 },
 	{ name = "great spirit potion", chance = 25690, maxCount = 10 },
-	{ name = "blade of corruption", chance = 3775 },
 	{ name = "magma boots", chance = 15890 },
-	{ name = "spark sphere", chance = 80000 },
-	{ name = "spellbook of lost souls", chance = 7890 },
+	{ name = "spark sphere", chance = 80000, minCount = 10, maxCount = 10 },
 	{ name = "shield of corruption", chance = 150 },
 	{ name = "plasma pearls", chance = 100000 },
 	{ name = "spiked squelcher", chance = 16892, maxCount = 2 },
+	{ id = 3038, chance = 14516 }, -- green gem
+	{ id = 7435, chance = 1613 }, -- impaler
+	{ id = 8072, chance = 3226 }, -- spellbook of enlightenment
+	{ id = 3036, chance = 4839 }, -- violet gem
+	{ id = 25360, chance = 1000 }, -- heart of the mountain
+	{ id = 7419, chance = 8065 }, -- dreaded cleaver
+	{ id = 3039, chance = 16129 }, -- red gem
 }
 
 monster.attacks = {

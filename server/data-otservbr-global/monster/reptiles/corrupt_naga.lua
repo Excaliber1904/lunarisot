@@ -59,8 +59,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "corrupt naga scales", chance = 17720 },
+	{ name = "corrupt naga scales", chance = 17720, maxCount = 4 },
+	{ id = 3035, chance = 379, minCount = 5, maxCount = 8 }, -- platinum coin
+	{ id = 16120, chance = 76 }, -- violet crystal shard
 }
 
 monster.attacks = {

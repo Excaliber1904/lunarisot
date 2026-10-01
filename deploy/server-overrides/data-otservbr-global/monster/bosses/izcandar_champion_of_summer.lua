@@ -68,12 +68,13 @@ monster.voices = {
 	{ text = "Dream or nightmare?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Energy Bar", chance = 100000 },
-	{ name = "Gold Token", chance = 100000, maxCount = 2 },
+	{ name = "Gold Token", chance = 100000, maxCount = 3 },
 	{ name = "Piggy Bank", chance = 100000 },
 	{ name = "Platinum Coin", chance = 100000, maxCount = 5 },
-	{ name = "Silver Token", chance = 100000, maxCount = 2 },
+	{ name = "Silver Token", chance = 100000, maxCount = 4 },
 	{ name = "Mysterious Remains", chance = 100000 },
 	{ name = "Yellow Gem", chance = 69230, maxCount = 2 },
 	{ name = "Ultimate Spirit Potion", chance = 61540, maxCount = 20 },
@@ -83,22 +84,30 @@ monster.loot = {
 	{ id = 23529, chance = 38460 }, -- Ring of Blue Plasma
 	{ name = "Chaos Mace", chance = 23080 },
 	{ name = "Huge Chunk of Crude Iron", chance = 30777 },
-	{ name = "Bullseye Potion", chance = 23080, maxCount = 10 },
+	{ name = "Bullseye Potion", chance = 23080, maxCount = 15 },
 	{ name = "Summerblade", chance = 100, unique = true },
 	{ id = 281, chance = 23080 }, -- giant shimmering pearl
 	{ name = "Royal Star", chance = 23080, maxCount = 100 },
-	{ name = "Blue Gem", chance = 15380 },
-	{ name = "Mastermind Potion", chance = 15380, maxCount = 10 },
+	{ name = "Blue Gem", chance = 15380, maxCount = 2 },
+	{ name = "Mastermind Potion", chance = 15380, maxCount = 16 },
 	{ name = "Skull Staff", chance = 15380 },
 	{ name = "Berserk Potion", chance = 7690, maxCount = 10 },
 	{ id = 23543, chance = 7690 }, -- Collar of Green Plasma
 	{ id = 23544, chance = 7690 }, -- Collar of Red Plasma
-	{ name = "Crystal Coin", chance = 7690, maxCount = 2 },
+	{ name = "Crystal Coin", chance = 7690, maxCount = 3 },
 	{ name = "Ornate Locket", chance = 7690 },
 	{ name = "Pomegranate", chance = 7690 },
 	{ id = 23533, chance = 7690 }, -- Ring of Red Plasma
 	{ name = "Ring of the Sky", chance = 7690 },
 	{ name = "Izcandar's Snow Globe", chance = 1500 },
+	{ id = 3038, chance = 17500, maxCount = 2 }, -- green gem
+	{ id = 23531, chance = 10000 }, -- ring of green plasma
+	{ id = 5809, chance = 5000 }, -- soul stone
+	{ id = 29945, chance = 7500 }, -- Izcandar's sundial
+	{ id = 9058, chance = 7500 }, -- gold ingot
+	{ id = 5904, chance = 7500 }, -- magic sulphur
+	{ id = 3036, chance = 12500 }, -- violet gem
+	{ id = 23526, chance = 7500 }, -- collar of blue plasma
 }
 
 monster.attacks = {

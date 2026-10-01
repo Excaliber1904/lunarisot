@@ -72,14 +72,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 22 },
-	{ name = "ultimate health potion", chance = 29210, maxCount = 3 },
+	{ name = "platinum coin", chance = 70000, minCount = 2, maxCount = 21 },
+	{ name = "ultimate health potion", chance = 29210 },
 	{ name = "eyeless devourer maw", chance = 14680, maxCount = 1 },
-	{ name = "blue crystal shard", chance = 6700, maxCount = 3 },
-	{ name = "green crystal shard", chance = 6380, maxCount = 3 },
-	{ name = "violet crystal shard", chance = 6230, maxCount = 3 },
-	{ name = "eyeless devourer legs", chance = 7500, maxCount = 2 },
+	{ name = "blue crystal shard", chance = 6700 },
+	{ name = "green crystal shard", chance = 6380 },
+	{ name = "violet crystal shard", chance = 6230 },
+	{ name = "eyeless devourer legs", chance = 7500 },
 	{ name = "green gem", chance = 6300 },
 	{ name = "eyeless devourer tongue", chance = 3590 },
 	{ name = "sacred tree amulet", chance = 3190 },

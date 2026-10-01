@@ -71,6 +71,7 @@ monster.voices = {
 	{ text = "I WILL PROTECT MY BROOD!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3035, chance = 99150, maxCount = 10 }, -- platinum coin
 	{ id = 5919, chance = 100000 }, -- dragon claw
@@ -83,7 +84,7 @@ monster.loot = {
 	{ id = 3051, chance = 10250 }, -- energy ring
 	{ id = 239, chance = 9500 }, -- great health potion
 	{ id = 3386, chance = 1700 }, -- dragon scale mail
-	{ id = 3583, chance = 75200, maxCount = 10 }, -- dragon ham
+	{ id = 3583, chance = 75200, maxCount = 3 }, -- dragon ham
 	{ id = 5948, chance = 13700 }, -- red dragon leather
 	{ id = 2842, chance = 10250 }, -- book (gemmed)
 	{ id = 2903, chance = 6000 }, -- golden mug

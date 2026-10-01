@@ -61,8 +61,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 40000, maxCount = 30 },
+	{ name = "gold coin", chance = 40000, maxCount = 80 },
 	{ name = "small amethyst", chance = 140 },
 	{ id = 3092, chance = 190 }, -- axe ring
 	{ name = "battle hammer", chance = 4000 },
@@ -71,7 +72,10 @@ monster.loot = {
 	{ name = "battle shield", chance = 6000 },
 	{ name = "white mushroom", chance = 55000, maxCount = 2 },
 	{ name = "health potion", chance = 380 },
-	{ id = 12600, chance = 280 }, -- coal
+	{ id = 3098, chance = 2577 }, -- ring of healing
+	{ id = 829, chance = 4124 }, -- glacier mask
+	{ id = 3275, chance = 3093 }, -- double axe
+	{ id = 818, chance = 1546 }, -- magma boots
 }
 
 monster.attacks = {

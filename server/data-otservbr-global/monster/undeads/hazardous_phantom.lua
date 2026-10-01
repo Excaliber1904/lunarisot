@@ -66,6 +66,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 97640, maxCount = 4 },
 	{ name = "ultimate health potion", chance = 77950, maxCount = 5 },
@@ -83,6 +84,8 @@ monster.loot = {
 	{ name = "wand of everblazing", chance = 790 },
 	{ id = 23542, chance = 790 }, -- collar of blue plasma
 	{ name = "bag you desire", chance = 15 },
+	{ id = 23544, chance = 694 }, -- collar of red plasma
+	{ id = 16118, chance = 2083 }, -- glacial rod
 }
 
 monster.attacks = {

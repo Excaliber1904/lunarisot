@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "OH NO, YOU WON'T!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 85480, maxCount = 4 },
 	{ name = "terra rod", chance = 43000 },
@@ -83,7 +84,6 @@ monster.loot = {
 	{ name = "terra hood", chance = 13710 },
 	{ name = "cyan crystal fragment", chance = 10805 },
 	{ name = "terra boots", chance = 9680 },
-	{ id = 281, chance = 8870 }, -- giant shimmering pearl (green)
 	{ id = 3039, chance = 6450 }, -- red gem
 	{ name = "emerald bangle", chance = 5650 },
 	{ name = "gemmed figurine", chance = 4840 },
@@ -93,6 +93,7 @@ monster.loot = {
 	{ name = "violet crystal shard", chance = 2420 },
 	{ name = "green gem", chance = 1610 },
 	{ name = "onyx chip", chance = 1610, maxCount = 3 },
+	{ id = 282, chance = 6906 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

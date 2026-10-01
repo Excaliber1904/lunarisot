@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Guards!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "minotaur horn", chance = 100000, maxCount = 2 },
 	{ name = "minotaur leather", chance = 100000 },
@@ -93,6 +94,10 @@ monster.loot = {
 	{ name = "power bolt", chance = 23080, maxCount = 7 },
 	{ name = "fishing rod", chance = 7690 },
 	{ name = "strong health potion", chance = 7690 },
+	{ id = 3409, chance = 1000 }, -- steel shield
+	{ id = 3358, chance = 1000 }, -- chain armor
+	{ id = 3377, chance = 1000 }, -- scale armor
+	{ id = 3073, chance = 1000 }, -- wand of cosmic energy
 }
 
 monster.attacks = {

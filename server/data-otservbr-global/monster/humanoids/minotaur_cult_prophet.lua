@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "Bow to the power of the iron bull!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 150 },
 	{ name = "cowbell", chance = 18570 },
@@ -93,7 +94,6 @@ monster.loot = {
 	{ name = "yellow gem", chance = 490 },
 	{ name = "platinum coin", chance = 67040, maxCount = 3 },
 	{ name = "small emerald", chance = 11160 },
-	{ name = "small diamond", chance = 2900, maxCount = 2 },
 	{ name = "small amethyst", chance = 6680, maxCount = 2 },
 	{ name = "red piece of cloth", chance = 630 },
 	{ id = 3098, chance = 6730 }, -- ring of healing
@@ -102,6 +102,7 @@ monster.loot = {
 	{ name = "ham", chance = 60140 },
 	{ name = "minotaur leather", chance = 14230 },
 	{ name = "minotaur horn", chance = 18270, maxCount = 2 },
+	{ id = 7401, chance = 516 }, -- minotaur trophy
 }
 
 monster.attacks = {

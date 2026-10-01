@@ -67,25 +67,67 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 198 }, -- gold coin
-	{ id = 3035, chance = 67610, maxCount = 3 }, -- platinum coin
-	{ id = 9058, chance = 390 }, -- gold ingot
-	{ id = 5911, chance = 3230 }, -- red piece of cloth
-	{ id = 5878, chance = 14710 }, -- minotaur leather
-	{ id = 11472, chance = 6580, maxCount = 2 }, -- minotaur horn
-	{ id = 21201, chance = 13160 }, -- execowtioner mask
-	{ id = 239, chance = 11480 }, -- great health potion
-	{ id = 238, chance = 10060 }, -- great mana potion
-	{ id = 3577, chance = 7230 }, -- meat
-	{ id = 9057, chance = 5810, maxCount = 2 }, -- small topaz
-	{ id = 3030, chance = 4520, maxCount = 2 }, -- small ruby
-	{ id = 7412, chance = 900 }, -- butcher's axe
-	{ id = 3381, chance = 770 }, -- crown armor
-	{ id = 21176, chance = 1420 }, -- execowtioner axe
-	{ id = 3318, chance = 770 }, -- knight axe
-	{ id = 7413, chance = 390 }, -- titan axe
-	{ id = 7401, chance = 520 }, -- minotaur trophy
+	{ id = 3035, chance = 67610, minCount = 150, maxCount = 350 }, -- platinum coin
+	{ id = 238, chance = 10060, minCount = 12, maxCount = 24 }, -- great mana potion
+	{ id = 9057, chance = 5810, minCount = 20, maxCount = 20 }, -- small topaz
+	{ id = 3030, chance = 4520, minCount = 20, maxCount = 20 }, -- small ruby
+	{ id = 7440, chance = 100000, maxCount = 7 }, -- mastermind potion
+	{ id = 3098, chance = 100000 }, -- ring of healing
+	{ id = 16119, chance = 56579, minCount = 6, maxCount = 6 }, -- blue crystal shard
+	{ id = 3328, chance = 71053 }, -- daramian waraxe
+	{ id = 16120, chance = 60526, minCount = 6, maxCount = 6 }, -- violet crystal shard
+	{ id = 9632, chance = 48684, maxCount = 5 }, -- ancient stone
+	{ id = 7642, chance = 48684, minCount = 12, maxCount = 24 }, -- great spirit potion
+	{ id = 16121, chance = 51316, minCount = 6, maxCount = 6 }, -- green crystal shard
+	{ id = 22193, chance = 65789, maxCount = 5 }, -- onyx chip
+	{ id = 22516, chance = 56579 }, -- silver token
+	{ id = 8084, chance = 55263 }, -- springsprout rod
+	{ id = 5892, chance = 30263, minCount = 6, maxCount = 6 }, -- huge chunk of crude iron
+	{ id = 11454, chance = 17105 }, -- luminous orb
+	{ id = 3018, chance = 9211 }, -- scarab amulet
+	{ id = 830, chance = 9211 }, -- terra hood
+	{ id = 7643, chance = 55263, minCount = 12, maxCount = 24 }, -- ultimate health potion
+	{ id = 3037, chance = 10526, minCount = 2, maxCount = 2 }, -- yellow gem
+	{ id = 3041, chance = 15789, minCount = 2, maxCount = 2 }, -- blue gem
+	{ id = 7428, chance = 7895 }, -- bonebreaker
+	{ id = 3339, chance = 6579 }, -- djinn blade
+	{ id = 281, chance = 10526, minCount = 2, maxCount = 2 }, -- giant shimmering pearl
+	{ id = 22721, chance = 46053 }, -- gold token
+	{ id = 3039, chance = 21053, minCount = 2, maxCount = 2 }, -- red gem
+	{ id = 3042, chance = 35526, minCount = 50, maxCount = 50 }, -- scarab coin
+	{ id = 3440, chance = 19737 }, -- scarab shield
+	{ id = 3033, chance = 10526, minCount = 20, maxCount = 20 }, -- small amethyst
+	{ id = 3028, chance = 15789, minCount = 20, maxCount = 20 }, -- small diamond
+	{ id = 3032, chance = 14474, minCount = 20, maxCount = 20 }, -- small emerald
+	{ id = 8082, chance = 10526 }, -- underworld rod
+	{ id = 27655, chance = 3947 }, -- plan for a makeshift armour
+	{ id = 27657, chance = 3947 }, -- crude wood planks
+	{ id = 27656, chance = 2632 }, -- tinged pot
+	{ id = 8054, chance = 1000 }, -- earthborn titan armor
+	{ id = 5904, chance = 22368, maxCount = 11 }, -- magic sulphur
+	{ id = 812, chance = 2632 }, -- terra legs
+	{ id = 9631, chance = 100000 }, -- scarab pincers
+	{ id = 3043, chance = 21053, maxCount = 2 }, -- crystal coin
+	{ id = 5891, chance = 1000 }, -- enchanted chicken wing
+	{ id = 811, chance = 1316 }, -- terra mantle
+	{ id = 3046, chance = 10526 }, -- magic light wand
+	{ id = 12304, chance = 1000 }, -- maxilla maximus
+	{ id = 3038, chance = 11842, maxCount = 3 }, -- green gem
+	{ id = 3036, chance = 7895, maxCount = 3 }, -- violet gem
+	{ id = 13998, chance = 1000 }, -- depth scutum
+	{ id = 3025, chance = 7895 }, -- ancient amulet
+	{ id = 14042, chance = 2632 }, -- warrior's shield
+	{ id = 21981, chance = 1000 }, -- oriental shoes
+	{ id = 27605, chance = 1000 }, -- candle stump
+	{ id = 7382, chance = 1000 }, -- demonrage sword
+	{ id = 3331, chance = 1316 }, -- ravager's axe
+	{ id = 12509, chance = 1000 }, -- scorpion sceptre
+	{ id = 25360, chance = 1000 }, -- heart of the mountain
+	{ id = 8053, chance = 1000 }, -- fireborn giant armor
+	{ id = 8062, chance = 1000 }, -- robe of the underworld
+	{ id = 50176, chance = 3947 }, -- depth claws
 }
 
 monster.attacks = {

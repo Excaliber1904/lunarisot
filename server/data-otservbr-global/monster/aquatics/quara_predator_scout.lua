@@ -76,13 +76,13 @@ monster.voices = {
 	{ text = "Rraaar!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 60 },
-	{ name = "gold coin", chance = 48000, maxCount = 72 },
+	{ name = "gold coin", chance = 50000, maxCount = 129 },
 	{ name = "quara bone", chance = 10150 },
 	{ name = "scale armor", chance = 8960 },
 	{ name = "double axe", chance = 5770 },
-	{ name = "shrimp", chance = 5050, maxCount = 5 },
+	{ name = "shrimp", chance = 5050, maxCount = 3 },
 	{ name = "small diamond", chance = 5020, maxCount = 2 },
 	{ name = "two handed sword", chance = 3010 },
 	{ name = "fish fin", chance = 1080 },

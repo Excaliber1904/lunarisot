@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Screech!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 73130, maxCount = 25 },
+	{ name = "platinum coin", chance = 73130, maxCount = 22 },
 	{ name = "harpy feathers", chance = 6720 },
 	{ name = "violet crystal shard", chance = 4690 },
 	{ name = "blue crystal shard", chance = 4530 },
@@ -88,6 +89,7 @@ monster.loot = {
 	{ name = "ornate crossbow", chance = 500 },
 	{ name = "shockwave amulet", chance = 470 },
 	{ name = "magic plate armor", chance = 440 },
+	{ id = 16160, chance = 459 }, -- crystalline sword
 }
 
 monster.attacks = {

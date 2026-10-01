@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "I WILL RETURN!! My death will just be a door to await my homecoming, my physical hull will be... my... argh...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 97000, maxCount = 169 }, -- gold coin
 	{ id = 3035, chance = 77400, maxCount = 9 }, -- platinum coin
@@ -93,7 +94,7 @@ monster.loot = {
 	{ id = 3049, chance = 4880 }, -- stealth ring
 	{ id = 11454, chance = 4270 }, -- luminous orb
 	{ id = 3728, chance = 3600, maxCount = 4 }, -- dark mushroom
-	{ id = 7368, chance = 1830, maxCount = 7 }, -- assassin star
+	{ id = 7368, chance = 1830, maxCount = 10 }, -- assassin star
 	{ id = 3007, chance = 1830 }, -- crystal ring
 	{ id = 3006, chance = 1830 }, -- ring of the sky
 	{ id = 3029, chance = 1830, maxCount = 5 }, -- small sapphire

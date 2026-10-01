@@ -67,24 +67,25 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 55000, minCount = 70, maxCount = 75 },
+	{ name = "crystal coin", chance = 55000, minCount = 37, maxCount = 193 },
 	{ id = 281, chance = 1150 }, -- giant shimmering pearl (green)
-	{ name = "giant sapphire", chance = 10000, maxCount = 1 },
-	{ name = "giant topaz", chance = 10000, maxCount = 1 },
-	{ name = "violet gem", chance = 6000, maxCount = 1 },
-	{ name = "blue gem", chance = 10000, maxCount = 3 },
-	{ id = 3039, chance = 10000, maxCount = 3 }, -- red gem
-	{ name = "green gem", chance = 10000, maxCount = 3 },
-	{ name = "yellow gem", chance = 10000, maxCount = 3 },
+	{ name = "giant sapphire", chance = 10000, maxCount = 6 },
+	{ name = "giant topaz", chance = 10000, maxCount = 6 },
+	{ name = "violet gem", chance = 6000, maxCount = 8 },
+	{ name = "blue gem", chance = 10000, maxCount = 9 },
+	{ id = 3039, chance = 10000, maxCount = 6 }, -- red gem
+	{ name = "green gem", chance = 10000, maxCount = 10 },
+	{ name = "yellow gem", chance = 10000, maxCount = 7 },
 	{ name = "white gem", chance = 6000, maxCount = 3 },
 	{ name = "dragon figurine", chance = 10000, maxCount = 1 },
-	{ name = "bullseye potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "mastermind potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "berserk potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "ultimate mana potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "supreme health potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "ultimate spirit potion", chance = 18000, minCount = 50, maxCount = 100 },
+	{ name = "bullseye potion", chance = 15000, minCount = 7, maxCount = 25 },
+	{ name = "mastermind potion", chance = 15000, minCount = 7, maxCount = 94 },
+	{ name = "berserk potion", chance = 15000, minCount = 10, maxCount = 94 },
+	{ name = "ultimate mana potion", chance = 18000, minCount = 2, maxCount = 296 },
+	{ name = "supreme health potion", chance = 18000, minCount = 5, maxCount = 265 },
+	{ name = "ultimate spirit potion", chance = 18000, minCount = 8, maxCount = 234 },
 	{ name = "figurine of malice", chance = 400 },
 	{ name = "figurine of cruelty", chance = 400 },
 	{ name = "figurine of hatred", chance = 400 },
@@ -94,6 +95,10 @@ monster.loot = {
 	{ name = "megalomania's skull", chance = 400 },
 	{ name = "megalomania's essence", chance = 400 },
 	{ name = "bag you desire", chance = 100 },
+	{ id = 9058, chance = 14286 }, -- gold ingot
+	{ id = 30060, chance = 21429, maxCount = 7 }, -- giant emerald
+	{ id = 32622, chance = 21429, maxCount = 7 }, -- giant amethyst
+	{ id = 30059, chance = 21429, maxCount = 6 }, -- giant ruby
 }
 
 monster.attacks = {

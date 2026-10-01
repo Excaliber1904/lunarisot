@@ -75,12 +75,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 3500 },
 	{ name = "small sapphire", chance = 11000, maxCount = 4 },
-	{ name = "gold coin", chance = 60000, maxCount = 100 },
-	{ name = "gold coin", chance = 60000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 67 },
+	{ name = "gold coin", chance = 60000, minCount = 4, maxCount = 267 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ name = "violet gem", chance = 700 },
 	{ name = "yellow gem", chance = 5940 },
@@ -98,12 +97,15 @@ monster.loot = {
 	{ name = "soul orb", chance = 31111 },
 	{ id = 6299, chance = 1750 }, -- death ring
 	{ name = "demonic essence", chance = 12000 },
-	{ name = "flask of demonic blood", chance = 30000, maxCount = 4 },
+	{ name = "flask of demonic blood", chance = 30000, maxCount = 3 },
 	{ name = "assassin star", chance = 7692, maxCount = 5 },
 	{ name = "abyss hammer", chance = 495 },
 	{ name = "great mana potion", chance = 19990, maxCount = 2 },
 	{ name = "ultimate health potion", chance = 18000 },
 	{ name = "gold ingot", chance = 700 },
+	{ id = 3041, chance = 990 }, -- blue gem
+	{ id = 2828, chance = 1320 }, -- book
+	{ id = 3081, chance = 120 }, -- stone skin amulet
 }
 
 monster.attacks = {

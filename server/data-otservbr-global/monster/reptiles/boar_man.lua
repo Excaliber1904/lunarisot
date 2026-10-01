@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Grunt!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 78950, maxCount = 22 },
 	{ name = "red crystal fragment", chance = 9830, maxCount = 6 },
@@ -86,6 +87,7 @@ monster.loot = {
 	{ name = "crystal sword", chance = 1310 },
 	{ name = "tower shield", chance = 930 },
 	{ id = 3007, chance = 710 }, -- crystal ring
+	{ id = 48056, chance = 1000 }, -- boar man soul core
 }
 
 monster.attacks = {

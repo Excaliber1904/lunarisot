@@ -73,9 +73,10 @@ monster.voices = {
 	{ text = "Attahch!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 89 },
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ id = 281, chance = 7100 }, -- giant shimmering pearl (green)
 	{ name = "tiger eye", chance = 6910 },
 	{ name = "strong mana potion", chance = 6360, maxCount = 2 },
@@ -85,6 +86,12 @@ monster.loot = {
 	{ name = "gold-brocaded cloth", chance = 1780 },
 	{ name = "gold ingot", chance = 960 },
 	{ name = "broken iks headpiece", chance = 70 },
+	{ id = 40527, chance = 1265 }, -- rotten feather
+	{ id = 40528, chance = 1265 }, -- ritual tooth
+	{ id = 3081, chance = 780 }, -- stone skin amulet
+	{ id = 50150, chance = 1050 }, -- ring of orange plasma
+	{ id = 40531, chance = 120 }, -- broken Iks faulds
+	{ id = 40534, chance = 27 }, -- broken Iks sandals
 }
 
 monster.attacks = {

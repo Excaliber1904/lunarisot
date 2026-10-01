@@ -76,9 +76,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 91 },
+	{ name = "gold coin", chance = 50000, maxCount = 191 },
 	{ name = "small amethyst", chance = 3270, maxCount = 3 },
 	{ name = "strong mana potion", chance = 17450 },
 	{ name = "great mana potion", chance = 5450 },
@@ -88,6 +88,8 @@ monster.loot = {
 	{ name = "wand of starstorm", chance = 730 },
 	{ id = 8895, chance = 730 }, -- rusted armor
 	{ name = "shockwave amulet", chance = 500 },
+	{ id = 761, chance = 7782, maxCount = 15 }, -- flash arrow
+	{ id = 3048, chance = 2335 }, -- might ring
 }
 
 monster.attacks = {

@@ -80,6 +80,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 5270 }, -- torch
 	{ name = "black pearl", chance = 2900 },
@@ -93,9 +94,9 @@ monster.loot = {
 	{ name = "battle shield", chance = 5000 },
 	{ name = "guardian shield", chance = 100 },
 	{ name = "health potion", chance = 10120, maxCount = 2 },
-	{ name = "health potion", chance = 10000, maxCount = 2 },
 	{ name = "mana potion", chance = 5300 },
 	{ name = "demonic skeletal hand", chance = 12600 },
+	{ id = 3081, chance = 66 }, -- stone skin amulet
 }
 
 monster.attacks = {

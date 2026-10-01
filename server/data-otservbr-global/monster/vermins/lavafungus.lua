@@ -72,10 +72,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 22 },
+	{ name = "platinum coin", chance = 70000, minCount = 2, maxCount = 16 },
 	{ name = "terra rod", chance = 41860, maxCount = 1 },
-	{ name = "lavafungus ring", chance = 9300, maxCount = 4 },
+	{ name = "lavafungus ring", chance = 9300 },
 	{ id = 3039, chance = 9300, maxCount = 1 }, -- red gem
 	{ name = "hailstorm rod", chance = 4650 },
 	{ name = "blue crystal shard", chance = 4000 },
@@ -97,6 +98,7 @@ monster.loot = {
 	{ name = "wand of starstorm", chance = 2330 },
 	{ name = "crystal mace", chance = 1700 },
 	{ id = 3097, chance = 2330 }, -- dwarven ring
+	{ id = 47998, chance = 1000 }, -- lavafungus soul core
 }
 
 monster.attacks = {

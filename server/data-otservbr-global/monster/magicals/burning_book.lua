@@ -72,17 +72,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 89960, maxCount = 28 },
-	{ name = "book page", chance = 3000, maxCount = 7 },
-	{ name = "demonic essence", chance = 3000, maxCount = 5 },
-	{ name = "flask of demonic blood", chance = 3000, maxCount = 3 },
-	{ name = "small amethyst", chance = 2000, maxCount = 4 },
+	{ name = "platinum coin", chance = 89960, maxCount = 35 },
+	{ name = "book page", chance = 3000, maxCount = 4 },
+	{ name = "demonic essence", chance = 3000 },
+	{ name = "flask of demonic blood", chance = 3000 },
+	{ name = "small amethyst", chance = 2000, maxCount = 7 },
 	{ id = 3307, chance = 3000 }, -- scimitar
-	{ name = "silken bookmark", chance = 2000, maxCount = 2 },
+	{ name = "silken bookmark", chance = 2000 },
 	{ name = "magma coat", chance = 2000 },
 	{ name = "guardian shield", chance = 1500 },
-	{ name = "soul orb", chance = 3000, maxCount = 4 },
+	{ name = "soul orb", chance = 3000 },
 	{ name = "necrotic rod", chance = 3000 },
 	{ name = "magma monocle", chance = 1500 },
 	{ id = 6299, chance = 1200 }, -- death ring

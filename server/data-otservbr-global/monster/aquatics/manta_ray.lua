@@ -74,8 +74,9 @@ monster.voices = {
 	{ text = "Flap flap flap!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 63000, maxCount = 39 },
+	{ name = "gold coin", chance = 63000, maxCount = 40 },
 }
 
 monster.attacks = {

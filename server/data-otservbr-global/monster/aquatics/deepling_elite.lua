@@ -79,9 +79,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 86 },
+	{ name = "gold coin", chance = 100000, maxCount = 186 },
 	{ name = "great health potion", chance = 25000 },
 	{ name = "eye of a deepling", chance = 25000 },
 	{ name = "deepling filet", chance = 25000 },

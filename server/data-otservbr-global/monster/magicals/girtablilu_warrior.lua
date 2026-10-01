@@ -75,14 +75,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 25 },
+	{ name = "platinum coin", chance = 70000, maxCount = 16 },
 	{ name = "ultimate health potion", chance = 15360, maxCount = 4 },
-	{ name = "gold ingot", chance = 14130, maxCount = 2 },
-	{ name = "green crystal shard", chance = 6420, maxCount = 3 },
-	{ name = "red crystal fragment", chance = 5830, maxCount = 3 },
+	{ name = "gold ingot", chance = 14130 },
+	{ name = "green crystal shard", chance = 6420 },
+	{ name = "red crystal fragment", chance = 5830 },
 	{ name = "girtablilu warrior carapace", chance = 4650, maxCount = 1 },
-	{ name = "cyan crystal fragment", chance = 4530, maxCount = 3 },
+	{ name = "cyan crystal fragment", chance = 4530 },
 	{ name = "scorpion charm", chance = 4240 },
 	{ name = "green gem", chance = 4060 },
 	{ name = "violet gem", chance = 3410 },

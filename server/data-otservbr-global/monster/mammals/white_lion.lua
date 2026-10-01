@@ -68,6 +68,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "great spirit potion", chance = 5000, maxCount = 2 },
@@ -81,6 +82,7 @@ monster.loot = {
 	{ name = "twin hooks", chance = 5000 },
 	{ name = "war hammer", chance = 1500 },
 	{ name = "combat knife", chance = 1500 },
+	{ id = 3037, chance = 2634 }, -- yellow gem
 }
 
 monster.attacks = {

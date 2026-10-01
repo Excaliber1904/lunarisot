@@ -85,8 +85,9 @@ monster.voices = {
 	{ text = "The Black Sphinx will prevail!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ name = "blue crystal shard", chance = 5000 },
 	{ name = "snakebite rod", chance = 4700 },
 	{ name = "underworld rod", chance = 3400 },

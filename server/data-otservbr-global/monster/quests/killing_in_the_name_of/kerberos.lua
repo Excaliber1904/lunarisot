@@ -62,11 +62,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3035, chance = 100000, maxCount = 18 }, -- platinum coin
 	{ id = 3027, chance = 96880, maxCount = 5 }, -- black pearl
 	{ id = 6558, chance = 100000 }, -- flask of demonic blood
-	{ id = 6499, chance = 62500 }, -- demonic essence
+	{ id = 6499, chance = 62500, maxCount = 3 }, -- demonic essence
 	{ id = 9058, chance = 100000, maxCount = 5 }, -- gold ingot
 	{ id = 3318, chance = 10810 }, -- knight axe
 	{ id = 6553, chance = 6250 }, -- ruthless axe

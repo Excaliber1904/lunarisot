@@ -78,17 +78,18 @@ monster.voices = {
 	{ text = "THE TRIANGLE OF TERROR WILL RISE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 95000, maxCount = 74 },
 	{ name = "demonic essence", chance = 95000, maxCount = 5 },
 	{ name = "green gem", chance = 50000 },
-	{ name = "great mana potion", chance = 45000 },
+	{ name = "great mana potion", chance = 45000, maxCount = 9 },
 	{ name = "small amethyst", chance = 36000, maxCount = 18 },
 	{ name = "devileye", chance = 36000 },
 	{ name = "small emerald", chance = 27000, maxCount = 7 },
 	{ name = "small sapphire", chance = 27000, maxCount = 9 },
 	{ name = "red tome", chance = 27000 },
-	{ name = "ultimate health potion", chance = 27000 },
+	{ name = "ultimate health potion", chance = 27000, maxCount = 7 },
 	{ name = "talon", chance = 22000, maxCount = 7 },
 	{ name = "demon horn", chance = 22000, maxCount = 2 },
 	{ id = 6299, chance = 22000 }, -- death ring
@@ -97,7 +98,7 @@ monster.loot = {
 	{ name = "dark lord's cape", chance = 22000 },
 	{ name = "ironworker", chance = 25000 },
 	{ name = "double axe", chance = 18000 },
-	{ name = "great spirit potion", chance = 18000 },
+	{ name = "great spirit potion", chance = 18000, maxCount = 9 },
 	{ name = "magic plate armor", chance = 18000 },
 	{ name = "might ring", chance = 18000 },
 	{ name = "mind stone", chance = 18000 },
@@ -133,6 +134,27 @@ monster.loot = {
 	{ name = "dragon robe", chance = 4500 },
 	{ name = "molten plate", chance = 4500 },
 	{ name = "great shield", chance = 500 },
+	{ id = 3031, chance = 48980, maxCount = 295 }, -- gold coin
+	{ id = 9058, chance = 2041 }, -- gold ingot
+	{ id = 6528, chance = 14286, maxCount = 100 }, -- infernal bolt
+	{ id = 3025, chance = 1000 }, -- ancient amulet
+	{ id = 3079, chance = 1000 }, -- boots of haste
+	{ id = 3076, chance = 10204 }, -- crystal ball
+	{ id = 3356, chance = 6122 }, -- devil helmet
+	{ id = 3284, chance = 1000 }, -- ice rapier
+	{ id = 3265, chance = 1000 }, -- two handed sword
+	{ id = 826, chance = 4082 }, -- magma coat
+	{ id = 3070, chance = 1000 }, -- moonlight rod
+	{ id = 3069, chance = 1000 }, -- necrotic rod
+	{ id = 7421, chance = 6122 }, -- onyx flail
+	{ id = 3055, chance = 1000 }, -- platinum amulet
+	{ id = 2848, chance = 1000 }, -- purple tome
+	{ id = 3006, chance = 1000 }, -- ring of the sky
+	{ id = 3054, chance = 1000 }, -- silver amulet
+	{ id = 3290, chance = 1000 }, -- silver dagger
+	{ id = 3324, chance = 1000 }, -- skull staff
+	{ id = 3081, chance = 1000 }, -- stone skin amulet
+	{ id = 821, chance = 4082 }, -- magma legs
 }
 
 monster.attacks = {

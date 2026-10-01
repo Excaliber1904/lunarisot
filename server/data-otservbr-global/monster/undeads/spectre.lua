@@ -77,14 +77,13 @@ monster.voices = {
 	{ text = "Buuuuuh", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2949, chance = 9620 }, -- lyre
 	{ name = "silver brooch", chance = 850 },
 	{ name = "silver brooch", chance = 110 },
 	{ id = 3019, chance = 110 }, -- demonbone amulet
-	{ name = "gold coin", chance = 33000, maxCount = 100 },
-	{ name = "gold coin", chance = 33000, maxCount = 100 },
-	{ name = "gold coin", chance = 33000, maxCount = 97 },
+	{ name = "gold coin", chance = 33000, maxCount = 301 },
 	{ name = "platinum coin", chance = 3850, maxCount = 7 },
 	{ id = 3049, chance = 190 }, -- stealth ring
 	{ name = "wand of cosmic energy", chance = 9800 },
@@ -96,6 +95,8 @@ monster.loot = {
 	{ name = "relic sword", chance = 700 },
 	{ name = "great mana potion", chance = 920 },
 	{ name = "shiny stone", chance = 1000 },
+	{ id = 7451, chance = 147 }, -- shadow sceptre
+	{ id = 3081, chance = 73 }, -- stone skin amulet
 }
 
 monster.attacks = {

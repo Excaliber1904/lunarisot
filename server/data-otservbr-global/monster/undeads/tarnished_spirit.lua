@@ -74,6 +74,7 @@ monster.voices = {
 	{ text = "Huh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2828, chance = 1310 }, -- book
 	{ id = 3049, chance = 180 }, -- stealth ring
@@ -84,6 +85,7 @@ monster.loot = {
 	{ name = "shadow herb", chance = 14400 },
 	{ name = "white piece of cloth", chance = 1940 },
 	{ name = "ghostly tissue", chance = 1870 },
+	{ id = 3081, chance = 4421 }, -- stone skin amulet
 }
 
 monster.attacks = {

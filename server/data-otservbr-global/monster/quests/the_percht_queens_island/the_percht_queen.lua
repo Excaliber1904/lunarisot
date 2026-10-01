@@ -58,10 +58,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "piggy bank", chance = 80000 },
 	{ name = "royal star", chance = 80000, maxCount = 100 },
-	{ name = "platinum coin", chance = 80000, maxCount = 5 },
+	{ name = "platinum coin", chance = 80000, maxCount = 9 },
 	{ name = "energy bar", chance = 75000 },
 	{ name = "supreme health potion", chance = 65000, maxCount = 20 },
 	{ name = "huge chunk of crude iron", chance = 64000 },
@@ -72,7 +73,7 @@ monster.loot = {
 	{ name = "chaos mace", chance = 25000 },
 	{ id = 30279, chance = 24500 }, -- frozen claw
 	{ name = "berserk potion", chance = 23000, maxCount = 10 },
-	{ id = 3039, chance = 22500 }, -- red gem
+	{ id = 3039, chance = 22500, maxCount = 2 }, -- red gem
 	{ name = "soul stone", chance = 224000 },
 	{ id = 30275, chance = 25000 }, -- crown of the percht queen
 	{ name = "flames of the percht queen", chance = 18000 },
@@ -94,12 +95,12 @@ monster.loot = {
 	{ name = "ice hatchet", chance = 5485 },
 	{ id = 23533, chance = 4858 }, -- ring of red plasma
 	{ id = 23531, chance = 3485 }, -- ring of green plasma
-	{ name = "yellow gem", chance = 5485 },
+	{ name = "yellow gem", chance = 5485, maxCount = 2 },
 	{ name = "violet gem", chance = 6485 },
 	{ id = 23544, chance = 7848 }, -- collar of red plasma
-	{ id = 23543, chance = 5485 }, -- collar of green plasma
-	{ name = "green gem", chance = 5485 },
-	{ name = "blue gem", chance = 5845 },
+	{ id = 23543, chance = 5485, maxCount = 2 }, -- collar of green plasma
+	{ name = "green gem", chance = 5485, maxCount = 2 },
+	{ name = "blue gem", chance = 5845, maxCount = 2 },
 	{ name = "frozen chain", chance = 5485 },
 	{ id = 23542, chance = 5158 }, -- collar of blue plasma
 	{ name = "horseshoe", chance = 1250 },
@@ -108,6 +109,11 @@ monster.loot = {
 	{ name = "golden bell", chance = 2548 },
 	{ name = "golden cotton reel", chance = 1254 },
 	{ name = "lucky pig", chance = 2540 },
+	{ id = 282, chance = 6667 }, -- giant shimmering pearl
+	{ id = 7440, chance = 20000, minCount = 10, maxCount = 10 }, -- mastermind potion
+	{ id = 30276, chance = 1000 }, -- crown of the percht queen
+	{ id = 3341, chance = 1000 }, -- arcane staff
+	{ id = 2958, chance = 1000 }, -- war horn
 }
 
 monster.attacks = {

@@ -75,8 +75,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
+	{ name = "gold coin", chance = 50000, maxCount = 163 },
+	{ id = 236, chance = 8779 }, -- strong health potion
+	{ id = 237, chance = 9924 }, -- strong mana potion
+	{ id = 9685, chance = 7634 }, -- vampire teeth
+	{ id = 3030, chance = 9160, maxCount = 2 }, -- small ruby
+	{ id = 11449, chance = 5344 }, -- blood preservation
+	{ id = 18924, chance = 10305 }, -- tooth file
+	{ id = 5894, chance = 4198 }, -- bat wing
+	{ id = 3010, chance = 1145 }, -- emerald bangle
+	{ id = 3081, chance = 2500 }, -- stone skin amulet
+	{ id = 3039, chance = 763 }, -- red gem
+	{ id = 3434, chance = 763 }, -- vampire shield
 }
 
 monster.attacks = {

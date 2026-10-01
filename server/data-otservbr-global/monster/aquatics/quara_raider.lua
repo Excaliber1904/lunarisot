@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Boohacha!!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Amber Souvenir", chance = 7330 },
 	{ id = 3039, chance = 5340 }, -- red gem
@@ -88,6 +89,7 @@ monster.loot = {
 	{ name = "Preserved Light Blue Seed", chance = 110 },
 	{ name = "Preserved Purple Seed", chance = 110 },
 	{ name = "platinum coin", chance = 10000, maxCount = 25 },
+	{ id = 45655, chance = 44 }, -- preserved violet seed
 }
 
 monster.attacks = {

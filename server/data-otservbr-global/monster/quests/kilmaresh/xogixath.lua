@@ -71,6 +71,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ id = 3039, chance = 65000, maxCount = 2 }, -- red gem
@@ -79,9 +80,16 @@ monster.loot = {
 	{ name = "winged boots", chance = 120 },
 	{ name = "small sapphire", chance = 48000, maxCount = 3 },
 	{ name = "stone skin amulet", chance = 54000 },
-	{ id = 31369, chance = 6500 }, -- gryphon mask
 	{ name = "fire axe", chance = 34000 },
 	{ id = 31557, chance = 520 }, -- blister ring
+	{ id = 31324, chance = 1000 }, -- golden mask
+	{ id = 16127, chance = 1961 }, -- green crystal fragment
+	{ id = 8093, chance = 7843 }, -- wand of draconia
+	{ id = 16124, chance = 15686 }, -- blue crystal splinter
+	{ id = 675, chance = 15686, maxCount = 4 }, -- small enchanted sapphire
+	{ id = 3071, chance = 1961 }, -- wand of inferno
+	{ id = 6299, chance = 1961 }, -- death ring
+	{ id = 30402, chance = 1000 }, -- enchanted theurgic amulet
 }
 
 monster.attacks = {

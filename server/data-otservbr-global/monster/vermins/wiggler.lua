@@ -79,9 +79,10 @@ monster.voices = {
 	{ text = "Crick! Crick!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 14790 },
+	{ name = "gold coin", chance = 100000, minCount = 40, maxCount = 100 },
+	{ name = "platinum coin", chance = 14790, minCount = 8, maxCount = 12 },
 	{ name = "terra rod", chance = 850 },
 	{ name = "serpent sword", chance = 1360 },
 	{ name = "black shield", chance = 1320 },
@@ -94,6 +95,7 @@ monster.loot = {
 	{ name = "green crystal splinter", chance = 3600 },
 	{ name = "green crystal fragment", chance = 2070 },
 	{ name = "drill bolt", chance = 15260, maxCount = 5 },
+	{ id = 5910, chance = 639 }, -- green piece of cloth
 }
 
 monster.attacks = {

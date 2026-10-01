@@ -70,9 +70,10 @@ monster.voices = {
 	{ text = "I challenge you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3114, chance = 100000, maxCount = 2 }, -- skull
-	{ name = "gold coin", chance = 66666, maxCount = 34 },
+	{ name = "gold coin", chance = 66666, maxCount = 45 },
 	{ name = "sabre", chance = 33000 },
 	{ name = "studded shield", chance = 33000 },
 }

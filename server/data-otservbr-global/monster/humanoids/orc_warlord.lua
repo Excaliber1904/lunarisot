@@ -78,10 +78,10 @@ monster.voices = {
 	{ text = "Futchi maruk buta!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 18000, maxCount = 45 },
 	{ id = 3049, chance = 90 }, -- stealth ring
-	{ name = "gold ring", chance = 30 },
 	{ name = "protection amulet", chance = 2190 },
 	{ name = "two handed sword", chance = 1680 },
 	{ name = "throwing star", chance = 13920, maxCount = 18 },

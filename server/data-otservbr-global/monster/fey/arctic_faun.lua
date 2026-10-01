@@ -79,11 +79,12 @@ monster.voices = {
 	{ text = "Wine, women and song!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 105 },
 	{ name = "dandelion seeds", chance = 14870 },
 	{ name = "strong health potion", chance = 11760 },
-	{ name = "fresh fruit", chance = 10290 },
+	{ name = "fresh fruit", chance = 10290, maxCount = 2 },
 	{ name = "shimmering beetles", chance = 9330 },
 	{ name = "leaf star", chance = 8720, maxCount = 3 },
 	{ name = "goat grass", chance = 7280 },

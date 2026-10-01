@@ -82,6 +82,7 @@ monster.voices = {
 	{ text = "There is no escape now, friend.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 80 }, -- gold coin
 	{ id = 237, chance = 9660 }, -- strong mana potion
@@ -92,6 +93,8 @@ monster.loot = {
 	{ id = 3037, chance = 6250 }, -- yellow gem
 	{ id = 25296, chance = 6250 }, -- rubbish amulet
 	{ id = 16124, chance = 570 }, -- blue crystal splinter
+	{ id = 3063, chance = 478 }, -- gold ring
+	{ id = 3081, chance = 855 }, -- stone skin amulet
 }
 
 monster.attacks = {

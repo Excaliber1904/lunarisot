@@ -74,6 +74,7 @@ monster.voices = {
 	{ text = "Help me, Boys!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5804, chance = 100000 }, -- nose ring
 	{ id = 3031, chance = 96000, maxCount = 99 }, -- gold coin
@@ -88,6 +89,9 @@ monster.loot = {
 	{ id = 3483, chance = 7410 }, -- fishing rod
 	{ id = 236, chance = 7410 }, -- strong health potion
 	{ id = 3275, chance = 3700 }, -- double axe
+	{ id = 3049, chance = 500 }, -- stealth ring
+	{ id = 3276, chance = 500 }, -- hatchet
+	{ id = 3073, chance = 500 }, -- wand of cosmic energy
 }
 
 monster.attacks = {

@@ -74,10 +74,10 @@ monster.voices = {
 	{ text = "Tssss!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 1001, maxCount = 2 },
-	{ name = "gold coin", chance = 44000, maxCount = 100 },
-	{ name = "gold coin", chance = 54000, maxCount = 65 },
+	{ name = "gold coin", chance = 44000, maxCount = 165 },
 	{ name = "lizard leather", chance = 970 },
 	{ name = "lizard scale", chance = 980, maxCount = 3 },
 	{ name = "strong health potion", chance = 3880 },

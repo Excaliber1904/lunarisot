@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 96000, maxCount = 44 },
 	{ id = 3578, chance = 19730, maxCount = 3 }, -- fish
@@ -87,6 +88,7 @@ monster.loot = {
 	{ name = "eye of a deepling", chance = 6500 },
 	{ name = "heavy trident", chance = 2720 },
 	{ name = "fish fin", chance = 680 },
+	{ id = 3032, chance = 559 }, -- small emerald
 }
 
 monster.attacks = {

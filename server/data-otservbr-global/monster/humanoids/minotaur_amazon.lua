@@ -75,10 +75,11 @@ monster.voices = {
 	{ text = "You won't hurt us!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 7368, chance = 3040, maxCount = 5 }, -- assassin star
 	{ id = 21204, chance = 19830 }, -- cowbell
-	{ id = 3031, chance = 100000, maxCount = 196 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 2, maxCount = 200 }, -- gold coin
 	{ id = 3582, chance = 60780 }, -- ham
 	{ id = 3577, chance = 4920 }, -- meat
 	{ id = 3035, chance = 62080, maxCount = 3 }, -- platinum coin
@@ -100,6 +101,7 @@ monster.loot = {
 	{ id = 3037, chance = 870 }, -- yellow gem
 	{ id = 3369, chance = 1160 }, -- warrior helmet
 	{ id = 7443, chance = 720 }, -- bullseye potion
+	{ id = 7401, chance = 291 }, -- minotaur trophy
 }
 
 monster.attacks = {

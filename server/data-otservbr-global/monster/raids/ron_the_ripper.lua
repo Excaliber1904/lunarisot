@@ -63,6 +63,7 @@ monster.voices = {
 	{ text = "Muahaha!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6101, chance = 100000 }, -- ron the ripper's sabre
 	{ id = 3031, chance = 100000, maxCount = 128 }, -- gold coin
@@ -74,6 +75,8 @@ monster.loot = {
 	{ id = 3577, chance = 18000 }, -- meat
 	{ id = 5926, chance = 18000 }, -- pirate backpack
 	{ id = 3028, chance = 9000 }, -- small diamond
+	{ id = 3275, chance = 4762 }, -- double axe
+	{ id = 9185, chance = 23810 }, -- very old piece of paper
 }
 
 monster.attacks = {

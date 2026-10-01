@@ -81,15 +81,18 @@ monster.voices = {
 	{ text = "We didn't stop the fire!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "small enchanted ruby", chance = 10000, maxCount = 5 },
-	{ name = "red crystal fragment", chance = 10000, maxCount = 2 },
+	{ name = "small enchanted ruby", chance = 10000, maxCount = 14 },
+	{ name = "red crystal fragment", chance = 10000, maxCount = 8 },
 	{ id = 3039, chance = 10000, maxCount = 3 }, -- red gem
 	{ name = "red piece of cloth", chance = 10000, maxCount = 3 },
 	{ name = "flask of demonic blood", chance = 12000, maxCount = 5 },
-	{ name = "demonic essence", chance = 10000, maxCount = 5 },
+	{ name = "demonic essence", chance = 10000, maxCount = 3 },
 	{ id = 3456, chance = 10000 }, -- pick
 	{ name = "sample of monster blood", chance = 10000, maxCount = 5 },
+	{ id = 10320, chance = 19800 }, -- book of necromantic rituals
+	{ id = 9056, chance = 257 }, -- black skull
 }
 
 monster.attacks = {

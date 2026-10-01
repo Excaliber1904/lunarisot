@@ -75,13 +75,14 @@ monster.voices = {
 	{ text = "We are the brothers of fear!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 273 }, -- gold coin
-	{ id = 239, chance = 55000 }, -- great health potion
+	{ id = 239, chance = 55000, maxCount = 2 }, -- great health potion
 	{ id = 3275, chance = 30000 }, -- double axe
 	{ id = 6299, chance = 25000 }, -- death ring
 	{ id = 3098, chance = 25000 }, -- ring of healing
-	{ id = 3027, chance = 20000, maxCount = 13 }, -- black pearl
+	{ id = 3027, chance = 20000, maxCount = 28 }, -- black pearl
 	{ id = 3032, chance = 20000, maxCount = 10 }, -- small emerald
 	{ id = 3284, chance = 15000 }, -- ice rapier
 	{ id = 3046, chance = 15000 }, -- magic light wand
@@ -101,10 +102,27 @@ monster.loot = {
 	{ id = 3038, chance = 5000 }, -- green gem
 	{ id = 3048, chance = 5000 }, -- might ring
 	{ id = 3290, chance = 5000 }, -- silver dagger
-	{ id = 3033, chance = 15000, maxCount = 12 }, -- small amethyst
+	{ id = 3033, chance = 15000, maxCount = 15 }, -- small amethyst
 	{ id = 3066, chance = 5000 }, -- snakebite rod
 	{ id = 3049, chance = 5000 }, -- stealth ring
 	{ id = 3081, chance = 5000 }, -- stone skin amulet
+	{ id = 3035, chance = 100000, maxCount = 6 }, -- platinum coin
+	{ id = 3034, chance = 1000, maxCount = 13 }, -- talon
+	{ id = 3028, chance = 7941, maxCount = 4 }, -- small diamond
+	{ id = 7365, chance = 4118, maxCount = 7 }, -- onyx arrow
+	{ id = 3084, chance = 5000 }, -- protection amulet
+	{ id = 3055, chance = 1000 }, -- platinum amulet
+	{ id = 3072, chance = 2059 }, -- wand of decay
+	{ id = 3069, chance = 2059 }, -- necrotic rod
+	{ id = 7440, chance = 1000 }, -- mastermind potion
+	{ id = 3324, chance = 4706 }, -- skull staff
+	{ id = 3079, chance = 2941 }, -- boots of haste
+	{ id = 3414, chance = 588 }, -- mastermind shield
+	{ id = 3306, chance = 882 }, -- golden sickle
+	{ id = 3076, chance = 3235 }, -- crystal ball
+	{ id = 7368, chance = 294 }, -- assassin star
+	{ id = 3062, chance = 4118 }, -- mind stone
+	{ id = 3070, chance = 2353 }, -- moonlight rod
 }
 
 monster.attacks = {

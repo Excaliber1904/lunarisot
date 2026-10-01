@@ -76,10 +76,9 @@ monster.voices = {
 	{ text = "Engage zze aggrezzor!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 27 },
+	{ name = "gold coin", chance = 32000, maxCount = 227 },
 	{ name = "small emerald", chance = 2520, maxCount = 4 },
 	{ name = "platinum coin", chance = 4900, maxCount = 2 },
 	{ name = "tower shield", chance = 1040 },

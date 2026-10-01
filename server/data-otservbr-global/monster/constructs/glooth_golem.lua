@@ -78,12 +78,13 @@ monster.voices = {
 	{ text = "*clank*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5880, chance = 530 }, -- iron ore
 	{ id = 21183, chance = 720 }, -- glooth amulet
 	{ id = 21170, chance = 1720 }, -- gearwheel chain
 	{ id = 21165, chance = 370 }, -- rubber cap
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 3, maxCount = 200 }, -- gold coin
 	{ id = 21755, chance = 1470 }, -- bronze gear wheel
 	{ id = 8775, chance = 690 }, -- gear wheel
 	{ id = 21143, chance = 1970 }, -- glooth sandwich
@@ -98,6 +99,8 @@ monster.loot = {
 	{ id = 3037, chance = 730 }, -- yellow gem
 	{ id = 9057, chance = 1560, maxCount = 4 }, -- small topaz
 	{ id = 3032, chance = 1590, maxCount = 4 }, -- small emerald
+	{ id = 21158, chance = 1492 }, -- glooth spear
+	{ id = 3038, chance = 71 }, -- green gem
 }
 
 monster.attacks = {

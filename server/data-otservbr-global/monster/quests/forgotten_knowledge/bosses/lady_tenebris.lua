@@ -75,20 +75,20 @@ monster.voices = {
 	{ text = "Blackout!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 10000, maxCount = 50 }, -- gold coin
+	{ id = 3031, chance = 10000, maxCount = 369 }, -- gold coin
 	{ id = 3035, chance = 10000, maxCount = 50 }, -- platinum coin
-	{ id = 3033, chance = 10000, maxCount = 10 }, -- small amethyst
-	{ id = 3028, chance = 10000, maxCount = 10 }, -- small diamond
-	{ id = 3030, chance = 10000, maxCount = 10 }, -- small ruby
-	{ id = 9057, chance = 10000, maxCount = 10 }, -- small topaz
+	{ id = 3033, chance = 10000, maxCount = 18 }, -- small amethyst
+	{ id = 3028, chance = 10000, maxCount = 16 }, -- small diamond
+	{ id = 3030, chance = 10000, maxCount = 19 }, -- small ruby
+	{ id = 9057, chance = 10000, maxCount = 18 }, -- small topaz
 	{ id = 238, chance = 10000, maxCount = 100 }, -- great mana potion
 	{ id = 7642, chance = 10000, maxCount = 100 }, -- great spirit potion
-	{ id = 20062, chance = 12000, maxCount = 2 }, -- cluster of solace
-	{ id = 16119, chance = 2000, maxCount = 3 }, -- blue crystal shard
+	{ id = 20062, chance = 12000, maxCount = 3 }, -- cluster of solace
+	{ id = 16119, chance = 2000, maxCount = 5 }, -- blue crystal shard
 	{ id = 16121, chance = 5000, maxCount = 5 }, -- green crystal shard
-	{ id = 20062, chance = 2000, maxCount = 2 }, -- cluster of solace
-	{ id = 16120, chance = 5000, maxCount = 3 }, -- violet crystal shard
+	{ id = 16120, chance = 5000, maxCount = 5 }, -- violet crystal shard
 	{ id = 281, chance = 6000 }, -- giant shimmering pearl (green)
 	{ id = 3038, chance = 2000 }, -- green gem
 	{ id = 7440, chance = 2000 }, -- mastermind potion
@@ -111,6 +111,13 @@ monster.loot = {
 	{ id = 24957, chance = 500, unique = true }, -- part of a rune
 	{ id = 3021, chance = 200 }, -- sapphire amulet
 	{ id = 20089, chance = 200 }, -- umbral spellbook
+	{ id = 3032, chance = 25455, maxCount = 19 }, -- small emerald
+	{ id = 7643, chance = 61818, maxCount = 18 }, -- ultimate health potion
+	{ id = 3098, chance = 100000 }, -- ring of healing
+	{ id = 3041, chance = 12727 }, -- blue gem
+	{ id = 3036, chance = 12727 }, -- violet gem
+	{ id = 7414, chance = 7273 }, -- abyss hammer
+	{ id = 10438, chance = 1818 }, -- spellweaver's robe
 }
 
 monster.attacks = {

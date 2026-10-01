@@ -79,6 +79,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 5000 }, -- torch
 	{ name = "gold coin", chance = 68000, maxCount = 30 },
@@ -92,6 +93,7 @@ monster.loot = {
 	{ name = "ghoul snack", chance = 5130 },
 	{ name = "pile of grave earth", chance = 950 },
 	{ id = 23986, chance = 1000 }, -- heavy old tome
+	{ id = 3081, chance = 27 }, -- stone skin amulet
 }
 
 monster.attacks = {

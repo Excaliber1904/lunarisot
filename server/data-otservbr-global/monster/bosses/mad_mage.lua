@@ -77,14 +77,15 @@ monster.voices = {
 	{ text = "What have you done!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 340 }, -- gold coin
-	{ id = 3035, chance = 48000, maxCount = 5 }, -- platinum coin
-	{ id = 237, chance = 21000, maxCount = 5 }, -- strong mana potion
-	{ id = 236, chance = 17000, maxCount = 5 }, -- strong health potion
+	{ id = 3035, chance = 48000, maxCount = 8 }, -- platinum coin
+	{ id = 237, chance = 21000, maxCount = 9 }, -- strong mana potion
+	{ id = 236, chance = 17000, maxCount = 9 }, -- strong health potion
 	{ id = 3062, chance = 9000 }, -- mind stone
-	{ id = 3049, chance = 6000 }, -- stealth ring
-	{ id = 7368, chance = 4000, maxCount = 4 }, -- assassin star
+	{ id = 3049, chance = 6000, maxCount = 2 }, -- stealth ring
+	{ id = 7368, chance = 4000, maxCount = 5 }, -- assassin star
 	{ id = 3728, chance = 4000, maxCount = 3 }, -- dark mushroom
 	{ id = 5911, chance = 5000 }, -- red piece of cloth
 	{ id = 3033, chance = 4000, maxCount = 3 }, -- small amethyst
@@ -96,6 +97,8 @@ monster.loot = {
 	{ id = 2995, chance = 1370 }, -- piggy bank
 	{ id = 3006, chance = 1370 }, -- ring of the sky
 	{ id = 8073, chance = 2370 }, -- spellbook of warding
+	{ id = 825, chance = 1911 }, -- lightning robe
+	{ id = 5741, chance = 120 }, -- skull helmet
 }
 
 monster.attacks = {

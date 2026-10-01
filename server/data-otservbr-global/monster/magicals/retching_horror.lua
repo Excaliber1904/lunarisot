@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "My little beetles, go forth, eat, feast!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 9 },
+	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "fire sword", chance = 1240 },
 	{ name = "crown shield", chance = 1700 },
 	{ name = "tower shield", chance = 550 },
@@ -95,6 +96,10 @@ monster.loot = {
 	{ id = 20029, chance = 3700 }, -- broken dream
 	{ name = "goosebump leather", chance = 16400 },
 	{ name = "pool of chitinous glue", chance = 14000 },
+	{ id = 7421, chance = 636 }, -- onyx flail
+	{ id = 7412, chance = 477 }, -- butcher's axe
+	{ id = 3554, chance = 230 }, -- steel boots
+	{ id = 20062, chance = 441 }, -- cluster of solace
 }
 
 monster.attacks = {

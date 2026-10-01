@@ -73,19 +73,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 3035, chance = 100000, maxCount = 10 }, -- platinum coin
+	{ id = 3035, chance = 100000, minCount = 30, maxCount = 30 }, -- platinum coin
 	{ id = 7643, chance = 8000, maxCount = 5 }, -- ultimate health potion
-	{ id = 16119, chance = 8000, maxCount = 3 }, -- blue crystal shard
-	{ id = 16121, chance = 8000, maxCount = 3 }, -- green crystal shard
+	{ id = 16119, chance = 8000, maxCount = 5 }, -- blue crystal shard
+	{ id = 16121, chance = 8000, maxCount = 5 }, -- green crystal shard
 	{ id = 3033, chance = 8000, maxCount = 10 }, -- small amethyst
-	{ id = 3029, chance = 8000, maxCount = 5 }, -- small sapphire
-	{ id = 16120, chance = 8000, maxCount = 3 }, -- violet crystal shard
-	{ id = 23535, chance = 8000, maxCount = 5 }, -- energy bar
+	{ id = 3029, chance = 8000, maxCount = 19 }, -- small sapphire
+	{ id = 16120, chance = 8000, maxCount = 5 }, -- violet crystal shard
+	{ id = 23535, chance = 8000, maxCount = 9 }, -- energy bar
 	{ id = 23506, chance = 8000 }, -- plasma pearls
 	{ id = 23510, chance = 100000 }, -- odd organ
-	{ id = 22721, chance = 100000 }, -- gold token
+	{ id = 22721, chance = 100000, maxCount = 7 }, -- gold token
 	{ id = 23509, chance = 100000 }, -- mysterious remains
 	{ id = 3038, chance = 6000 }, -- green gem
 	{ id = 7427, chance = 6000 }, -- chaos mace
@@ -93,6 +94,27 @@ monster.loot = {
 	{ id = 23533, chance = 4000 }, -- ring of red plasma
 	{ id = 23474, chance = 2000, unique = true }, -- tiara of power
 	{ id = 23477, chance = 2000, unique = true }, -- void boots
+	{ id = 281, chance = 17857 }, -- giant shimmering pearl
+	{ id = 3036, chance = 10714 }, -- violet gem
+	{ id = 9057, chance = 14286, minCount = 10, maxCount = 10 }, -- small topaz
+	{ id = 23529, chance = 16071 }, -- ring of blue plasma
+	{ id = 7642, chance = 67857, minCount = 5, maxCount = 5 }, -- great spirit potion
+	{ id = 23543, chance = 12500 }, -- collar of green plasma
+	{ id = 8050, chance = 7143 }, -- crystalline armor
+	{ id = 3039, chance = 21429 }, -- red gem
+	{ id = 7426, chance = 14286 }, -- amber staff
+	{ id = 238, chance = 48214, maxCount = 14 }, -- great mana potion
+	{ id = 3028, chance = 16071, maxCount = 19 }, -- small diamond
+	{ id = 23544, chance = 10714 }, -- collar of red plasma
+	{ id = 3032, chance = 26786, maxCount = 18 }, -- small emerald
+	{ id = 828, chance = 10714 }, -- lightning headband
+	{ id = 7451, chance = 17857 }, -- shadow sceptre
+	{ id = 3037, chance = 19643 }, -- yellow gem
+	{ id = 822, chance = 1786 }, -- lightning legs
+	{ id = 23526, chance = 12500 }, -- collar of blue plasma
+	{ id = 3041, chance = 12500 }, -- blue gem
+	{ id = 6553, chance = 1786 }, -- ruthless axe
+	{ id = 7403, chance = 1786 }, -- berserker
 }
 
 monster.attacks = {

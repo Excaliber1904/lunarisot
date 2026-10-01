@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "By the power of Greenskull!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 87250, maxCount = 53 },
+	{ name = "gold coin", chance = 87250, maxCount = 55 },
 	{ name = "crossbow", chance = 2750 },
 	{ name = "bolt", chance = 48270, maxCount = 15 },
 	{ name = "meat", chance = 24930 },

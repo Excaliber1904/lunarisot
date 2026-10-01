@@ -73,15 +73,15 @@ monster.voices = {
 	{ text = "Rarr chomp chomp!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 41000, maxCount = 38 },
+	{ name = "gold coin", chance = 50000, maxCount = 138 },
 	{ id = 3578, chance = 25430, maxCount = 4 }, -- fish
 	{ name = "deepling scales", chance = 9620 },
 	{ name = "eye of a deepling", chance = 1200 },
 	{ name = "small sapphire", chance = 1090 },
-	{ id = 281, chance = 390 }, -- giant shimmering pearl (green)
 	{ name = "fish fin", chance = 161 },
+	{ id = 282, chance = 407 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

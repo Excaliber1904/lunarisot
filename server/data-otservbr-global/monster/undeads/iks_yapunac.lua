@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "CHAHAAAR!!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 10 },
 	{ name = "gold coin", chance = 100000, maxCount = 50 },
@@ -83,12 +84,15 @@ monster.loot = {
 	{ name = "tiger eye", chance = 4820 },
 	{ name = "green crystal splinter", chance = 4190 },
 	{ name = "brown crystal splinter", chance = 4160 },
-	{ name = "opal", chance = 3450, maxCount = 2 },
+	{ name = "opal", chance = 3450 },
 	{ name = "gearwheel chain", chance = 3150 },
 	{ name = "onyx chip", chance = 2490 },
 	{ name = "ritual tooth", chance = 2410 },
 	{ name = "spiked squelcher", chance = 1700 },
 	{ id = 11514, chance = 1500 }, -- colorful feather
+	{ id = 44440, chance = 13816 }, -- yapunac dagger
+	{ id = 44432, chance = 191 }, -- ancient iks ritual chalice
+	{ id = 3081, chance = 85 }, -- stone skin amulet
 }
 
 monster.attacks = {

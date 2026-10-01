@@ -64,10 +64,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 9058, chance = 50000, maxCount = 4 }, -- gold ingot
+	{ id = 9058, chance = 50000, maxCount = 5 }, -- gold ingot
 	{ id = 7441, chance = 5560 }, -- ice cube
-	{ id = 7377, chance = 5560 }, -- ice cream cone
+	{ id = 7377, chance = 5560, maxCount = 3 }, -- ice cream cone
 	{ id = 14112, chance = 50 }, -- bar of gold
 }
 

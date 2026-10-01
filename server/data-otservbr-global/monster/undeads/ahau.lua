@@ -73,14 +73,15 @@ monster.voices = {
 	{ text = "AAAAAH!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "gold coin", chance = 100000, minCount = 103, maxCount = 250 },
 	{ name = "the living idol of tukh", chance = 100000 },
-	{ name = "rotten feather", chance = 50000 },
-	{ name = "great health potion", chance = 40000, maxCount = 5 },
-	{ name = "great spirit potion", chance = 25530, maxCount = 1 },
-	{ name = "great mana potion", chance = 34040, maxCount = 5 },
-	{ name = "ritual tooth", chance = 32980 },
+	{ name = "rotten feather", chance = 50000, minCount = 2, maxCount = 3 },
+	{ name = "great health potion", chance = 40000, minCount = 3, maxCount = 5 },
+	{ name = "great spirit potion", chance = 25530, maxCount = 3 },
+	{ name = "great mana potion", chance = 34040, minCount = 4, maxCount = 6 },
+	{ name = "ritual tooth", chance = 32980, maxCount = 2 },
 	{ name = "diamond", chance = 5320, maxCount = 8 },
 	{ name = "amber with a bug", chance = 3190 },
 	{ name = "amber", chance = 5320 },
@@ -94,6 +95,9 @@ monster.loot = {
 	{ name = "broken macuahuitl", chance = 1000 },
 	{ name = "broken iks faulds", chance = 1000 },
 	{ name = "broken iks cuirass", chance = 1000 },
+	{ id = 14112, chance = 19841, maxCount = 2 }, -- bar of gold
+	{ id = 40529, chance = 14286 }, -- gold-brocaded cloth
+	{ id = 40534, chance = 265 }, -- broken Iks sandals
 }
 
 monster.attacks = {

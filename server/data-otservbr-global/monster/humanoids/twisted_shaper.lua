@@ -76,13 +76,14 @@ monster.voices = {
 	{ text = "Ti Jezz Kur Tar!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 80320, maxCount = 222 }, -- gold coin
-	{ id = 3035, chance = 50320, maxCount = 4 }, -- platinum coin
-	{ id = 3725, chance = 5000, maxCount = 2 }, -- brown mushroom
+	{ id = 3031, chance = 80320, maxCount = 172 }, -- gold coin
+	{ id = 3035, chance = 50320, maxCount = 2 }, -- platinum coin
+	{ id = 3725, chance = 5000, maxCount = 3 }, -- brown mushroom
 	{ id = 3577, chance = 10000, maxCount = 2 }, -- meat
 	{ id = 24383, chance = 20000, maxCount = 2 }, -- cave turnip
-	{ id = 5021, chance = 5000, maxCount = 2 }, -- orichalcum pearl
+	{ id = 5021, chance = 5000, maxCount = 5 }, -- orichalcum pearl
 	{ id = 3030, chance = 5600, maxCount = 5 }, -- small ruby
 	{ id = 22193, chance = 4900 }, -- onyx chip
 	{ id = 24387, chance = 14580 }, -- tarnished rhino figurine
@@ -93,6 +94,10 @@ monster.loot = {
 	{ id = 24384, chance = 17000 }, -- ancient belt buckle
 	{ id = 24385, chance = 20000 }, -- cracked alabaster vase
 	{ id = 24390, chance = 4000 }, -- ancient coin
+	{ id = 14252, chance = 4897, maxCount = 4 }, -- vortex bolt
+	{ id = 24392, chance = 956 }, -- gemmed figurine
+	{ id = 2995, chance = 199 }, -- piggy bank
+	{ id = 10426, chance = 50 }, -- piece of marble rock
 }
 
 monster.attacks = {

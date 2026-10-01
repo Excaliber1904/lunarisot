@@ -76,8 +76,9 @@ monster.voices = {
 	{ text = "Orc powaaa!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 166 },
+	{ name = "gold coin", chance = 100000, maxCount = 195 },
 	{ name = "strong health potion", chance = 15930 },
 	{ name = "small topaz", chance = 1238, maxCount = 3 },
 	{ name = "orcish axe", chance = 9190 },

@@ -78,13 +78,15 @@ monster.voices = {
 	{ text = "You will not get my treasure.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 2817, chance = 910 }, -- blank parchment
 	{ name = "gold coin", chance = 48000, maxCount = 67 },
 	{ id = 3049, chance = 650 }, -- stealth ring
 	{ name = "spike sword", chance = 130 },
 	{ name = "red robe", chance = 130 },
 	{ name = "tattered piece of robe", chance = 4300 },
+	{ id = 2814, chance = 1452 }, -- parchment
+	{ id = 3081, chance = 2097 }, -- stone skin amulet
 }
 
 monster.attacks = {

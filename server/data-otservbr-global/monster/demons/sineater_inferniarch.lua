@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Bahrrr... Bharush!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 5000, maxCount = 25 },
 	{ name = "small ruby", chance = 4761, maxCount = 2 },
@@ -90,6 +91,7 @@ monster.loot = {
 	{ name = "ruby necklace", chance = 1052 },
 	{ name = "wand of defiance", chance = 1846 },
 	{ name = "wooden spellbook", chance = 628 },
+	{ id = 3039, chance = 3547 }, -- red gem
 }
 
 monster.attacks = {

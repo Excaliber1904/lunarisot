@@ -83,14 +83,19 @@ monster.voices = {
 	{ text = "I'LL FREEZE YOU THEN I CRUSH YOU!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small sapphire", chance = 7142, maxCount = 4 },
 	{ name = "small ruby", chance = 11111, maxCount = 4 },
 	{ name = "small emerald", chance = 11111, maxCount = 4 },
-	{ name = "small amethyst", chance = 11111, maxCount = 3 },
-	{ name = "platinum coin", chance = 50000, maxCount = 9 },
+	{ name = "small amethyst", chance = 11111, maxCount = 4 },
+	{ name = "platinum coin", chance = 50000, maxCount = 10 },
 	{ name = "earthborn titan armor", chance = 2063 },
 	{ name = "gold ingot", chance = 25000 },
+	{ id = 8053, chance = 500 }, -- fireborn giant armor
+	{ id = 8056, chance = 450 }, -- oceanborn leviathan armor
+	{ id = 50193, chance = 500 }, -- jade conical hat
+	{ id = 954, chance = 1000 }, -- neutral matter
 }
 
 monster.attacks = {

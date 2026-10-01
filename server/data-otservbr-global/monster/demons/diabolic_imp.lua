@@ -78,10 +78,9 @@ monster.voices = {
 	{ text = "He he he.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 40000, maxCount = 97 },
-	{ name = "gold coin", chance = 3390, maxCount = 7 },
+	{ name = "gold coin", chance = 50000, maxCount = 200 },
 	{ name = "small amethyst", chance = 2250, maxCount = 3 },
 	{ id = 3049, chance = 2702 }, -- stealth ring
 	{ name = "necrotic rod", chance = 830 },
@@ -97,6 +96,7 @@ monster.loot = {
 	{ name = "flask of demonic blood", chance = 25000, maxCount = 2 },
 	{ name = "magma coat", chance = 250 },
 	{ name = "magma monocle", chance = 430 },
+	{ id = 3035, chance = 3385, maxCount = 7 }, -- platinum coin
 }
 
 monster.attacks = {

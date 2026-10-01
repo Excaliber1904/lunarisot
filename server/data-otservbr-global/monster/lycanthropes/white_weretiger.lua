@@ -72,6 +72,7 @@ monster.light = {
 
 monster.voices = {}
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 100000, maxCount = 20 },
@@ -84,7 +85,6 @@ monster.loot = {
 	{ name = "blue robe", chance = 1160 },
 	{ name = "moon pin", chance = 660 },
 	{ name = "crystal mace", chance = 500 },
-	{ id = 43915, chance = 610 }, -- weretiger trophy
 }
 
 monster.attacks = {

@@ -77,19 +77,20 @@ monster.voices = {
 	{ text = "You should consider bargaining for your life!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 90000, maxCount = 130 }, -- gold coin
-	{ id = 3035, chance = 20000, maxCount = 9 }, -- platinum coin
+	{ id = 3031, chance = 90000, maxCount = 100 }, -- gold coin
+	{ id = 3035, chance = 20000, maxCount = 6 }, -- platinum coin
 	{ id = 6558, chance = 4000, maxCount = 3 }, -- flask of demonic blood
-	{ id = 9058, chance = 1300, maxCount = 2 }, -- gold ingot
-	{ id = 238, chance = 9600, maxCount = 2 }, -- great mana potion
-	{ id = 7642, chance = 2300, maxCount = 2 }, -- great spirit potion
+	{ id = 9058, chance = 1300 }, -- gold ingot
+	{ id = 238, chance = 9600, maxCount = 5 }, -- great mana potion
+	{ id = 7642, chance = 2300, maxCount = 5 }, -- great spirit potion
 	{ id = 3033, chance = 2000, maxCount = 5 }, -- small amethyst
 	{ id = 3028, chance = 900, maxCount = 5 }, -- small diamond
 	{ id = 3032, chance = 900, maxCount = 5 }, -- small emerald
 	{ id = 3030, chance = 2000, maxCount = 5 }, -- small ruby
 	{ id = 9057, chance = 900, maxCount = 5 }, -- small topaz
-	{ id = 7643, chance = 5300, maxCount = 2 }, -- ultimate health potion
+	{ id = 7643, chance = 5300, maxCount = 5 }, -- ultimate health potion
 	{ id = 3019, chance = 1000 }, -- demonbone amulet
 	{ id = 6499, chance = 1600 }, -- demonic essence
 	{ id = 281, chance = 800 }, -- giant shimmering pearl (green)
@@ -107,6 +108,9 @@ monster.loot = {
 	{ id = 3360, chance = 750 }, -- golden armor
 	{ id = 8074, chance = 900 }, -- spellbook of mind control
 	{ id = 3340, chance = 400 }, -- heavy mace
+	{ id = 3036, chance = 940 }, -- violet gem
+	{ id = 22726, chance = 517 }, -- rift shield
+	{ id = 3366, chance = 145 }, -- magic plate armor
 }
 
 monster.attacks = {

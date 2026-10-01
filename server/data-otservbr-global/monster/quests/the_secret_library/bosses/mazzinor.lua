@@ -70,14 +70,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 90000, maxCount = 38 },
-	{ name = "crystal coin", chance = 70000, maxCount = 5 },
-	{ name = "ultimate mana potion", chance = 70000, maxCount = 8 },
-	{ name = "ultimate spirit potion", chance = 70000, maxCount = 4 },
+	{ name = "platinum coin", chance = 90000, maxCount = 39 },
+	{ name = "crystal coin", chance = 70000, minCount = 10, maxCount = 10 },
+	{ name = "ultimate mana potion", chance = 70000, minCount = 12, maxCount = 12 },
+	{ name = "ultimate spirit potion", chance = 70000, minCount = 8, maxCount = 8 },
 	{ name = "supreme health potion", chance = 70000, maxCount = 4 },
 	{ name = "berserk potion", chance = 70000, maxCount = 2 },
-	{ name = "mastermind potion", chance = 70000, maxCount = 2 },
+	{ name = "mastermind potion", chance = 70000, maxCount = 3 },
 	{ name = "onyx chip", chance = 70000, maxCount = 12 },
 	{ name = "small emerald", chance = 70000, maxCount = 12 },
 	{ name = "demon horn", chance = 70000 },
@@ -93,6 +94,28 @@ monster.loot = {
 	{ name = "frozen lightning", chance = 30000 },
 	{ name = "sinister book", chance = 1000 },
 	{ name = "wand of dimensions", chance = 10 },
+	{ id = 6499, chance = 22581 }, -- demonic essence
+	{ id = 8902, chance = 32258 }, -- slightly rusted shield
+	{ id = 7443, chance = 41935 }, -- bullseye potion
+	{ id = 22516, chance = 77419, minCount = 6, maxCount = 6 }, -- silver token
+	{ id = 281, chance = 9677 }, -- giant shimmering pearl
+	{ id = 3028, chance = 6452, minCount = 12, maxCount = 12 }, -- small diamond
+	{ id = 3030, chance = 29032, minCount = 12, maxCount = 12 }, -- small ruby
+	{ id = 3037, chance = 22581 }, -- yellow gem
+	{ id = 27933, chance = 1000 }, -- ominous book
+	{ id = 28793, chance = 1000 }, -- epaulette
+	{ id = 27934, chance = 1000 }, -- knowledgeable book
+	{ id = 3038, chance = 16129 }, -- green gem
+	{ id = 28830, chance = 1000 }, -- energized demonbone
+	{ id = 5904, chance = 29032 }, -- magic sulphur
+	{ id = 825, chance = 6452 }, -- lightning robe
+	{ id = 9057, chance = 32258, maxCount = 23 }, -- small topaz
+	{ id = 3019, chance = 6452 }, -- demonbone amulet
+	{ id = 30060, chance = 19355 }, -- giant emerald
+	{ id = 8908, chance = 22581 }, -- slightly rusted helmet
+	{ id = 16117, chance = 12903 }, -- muck rod
+	{ id = 3033, chance = 12903, maxCount = 22 }, -- small amethyst
+	{ id = 3041, chance = 22581 }, -- blue gem
 }
 
 monster.attacks = {

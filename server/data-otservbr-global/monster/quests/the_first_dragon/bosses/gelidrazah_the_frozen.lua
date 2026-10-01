@@ -67,9 +67,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 97000, maxCount = 56 }, -- gold coin
-	{ id = 3035, chance = 97000, maxCount = 2 }, -- platinum coin
+	{ id = 3031, chance = 97000, maxCount = 129 }, -- gold coin
+	{ id = 3035, chance = 97000, maxCount = 3 }, -- platinum coin
 	{ id = 24938, chance = 100000 }, -- dragon tongue
 	{ id = 7290, chance = 25000 }, -- shard
 	{ id = 815, chance = 25000 }, -- glacier amulet
@@ -84,6 +85,9 @@ monster.loot = {
 	{ id = 7409, chance = 1500 }, -- northern star
 	{ id = 16118, chance = 1500 }, -- glacial rod
 	{ id = 24939, chance = 100000 }, -- scale of gelidrazah
+	{ id = 3051, chance = 5400 }, -- energy ring
+	{ id = 8059, chance = 1080 }, -- frozen plate
+	{ id = 3061, chance = 648 }, -- life crystal
 }
 
 monster.attacks = {

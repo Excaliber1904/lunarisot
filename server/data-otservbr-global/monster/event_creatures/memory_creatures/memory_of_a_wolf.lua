@@ -59,7 +59,14 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
+monster.loot = {
+	{ id = 3031, chance = 84762, maxCount = 115 }, -- gold coin
+	{ id = 3577, chance = 36190, maxCount = 4 }, -- meat
+	{ id = 3029, chance = 8571 }, -- small sapphire
+	{ id = 3038, chance = 1905 }, -- green gem
+	{ id = 3028, chance = 1905, maxCount = 2 }, -- small diamond
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -70 },

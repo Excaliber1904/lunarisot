@@ -78,16 +78,20 @@ monster.voices = {
 	{ text = "Ah, practice time once again!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 32000, maxCount = 80 }, -- gold coin
+	{ id = 3031, chance = 32000, maxCount = 150 }, -- gold coin
 	{ id = 3299, chance = 9600 }, -- poison dagger
 	{ id = 3324, chance = 8330 }, -- skull staff
 	{ id = 7368, chance = 5500, maxCount = 4 }, -- assassin star
 	{ id = 3567, chance = 3390 }, -- blue robe
-	{ id = 3029, chance = 3190 }, -- small sapphire
+	{ id = 3029, chance = 3190, maxCount = 2 }, -- small sapphire
 	{ id = 825, chance = 3040 }, -- lightning robe
 	{ id = 3006, chance = 2420 }, -- ring of the sky
 	{ id = 3360, chance = 2240 }, -- golden armor
+	{ id = 3048, chance = 1000 }, -- might ring
+	{ id = 822, chance = 1000 }, -- lightning legs
+	{ id = 8074, chance = 1000 }, -- spellbook of mind control
 }
 
 monster.attacks = {

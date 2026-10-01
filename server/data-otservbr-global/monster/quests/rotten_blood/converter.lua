@@ -70,6 +70,7 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 5230, maxCount = 1 },
 	{ name = "darklight obsidian axe", chance = 6963, maxCount = 1 },
@@ -77,9 +78,12 @@ monster.loot = {
 	{ name = "darklight core", chance = 10715, maxCount = 1 },
 	{ name = "wand of starstorm", chance = 8797, maxCount = 1 },
 	{ name = "blue gem", chance = 9372, maxCount = 1 },
-	{ name = "ultimate health potion", chance = 9851, maxCount = 5 },
+	{ name = "ultimate health potion", chance = 9851, maxCount = 6 },
 	{ name = "focus cape", chance = 6945, maxCount = 1 },
 	{ name = "white gem", chance = 14533, maxCount = 1 },
+	{ id = 3048, chance = 1602 }, -- might ring
+	{ id = 23373, chance = 1894, maxCount = 5 }, -- ultimate mana potion
+	{ id = 822, chance = 437 }, -- lightning legs
 }
 
 monster.attacks = {

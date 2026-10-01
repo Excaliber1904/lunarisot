@@ -73,22 +73,23 @@ monster.voices = {
 	{ text = "Sluuurp!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 54 },
 	{ id = 27713, chance = 100000, maxCount = 7 }, -- heavy crystal fragment
 	{ name = "mastermind potion", chance = 100000, maxCount = 3 },
 	{ name = "stone skin amulet", chance = 100000 },
 	{ name = "amber staff", chance = 100000 },
-	{ name = "ultimate health potion", chance = 80000, maxCount = 15 },
-	{ name = "great mana potion", chance = 60000, maxCount = 23 },
-	{ name = "small topaz", chance = 60000, maxCount = 10 },
-	{ name = "green crystal shard", chance = 60000 },
+	{ name = "ultimate health potion", chance = 80000, maxCount = 33 },
+	{ name = "great mana potion", chance = 60000, maxCount = 30 },
+	{ name = "small topaz", chance = 60000, maxCount = 12 },
+	{ name = "green crystal shard", chance = 60000, maxCount = 7 },
 	{ name = "wand of inferno", chance = 60000 },
 	{ name = "huge spiky snail shell", chance = 60000 },
-	{ name = "small diamond", chance = 40000 },
+	{ name = "small diamond", chance = 40000, maxCount = 23 },
 	{ name = "huge chunk of crude iron", chance = 40000, maxCount = 3 },
 	{ id = 282, chance = 40000 }, -- giant shimmering pearl
-	{ name = "great spirit potion", chance = 20000 },
+	{ name = "great spirit potion", chance = 20000, maxCount = 18 },
 	{ name = "silver token", chance = 20000 },
 	{ name = "yellow gem", chance = 20000 },
 	{ name = "fire sword", chance = 20000 },
@@ -99,10 +100,10 @@ monster.loot = {
 	{ name = "magic sulphur", chance = 40680 },
 	{ id = 27626, chance = 23730 }, -- chitinous mouth (count)
 	{ name = "blue gem", chance = 22030 },
-	{ name = "small emerald", chance = 18640 },
+	{ name = "small emerald", chance = 18640, maxCount = 23 },
 	{ name = "slightly rusted shield", chance = 16950 },
-	{ name = "small ruby", chance = 13560 },
-	{ name = "small amethyst", chance = 11860 },
+	{ name = "small ruby", chance = 13560, maxCount = 22 },
+	{ name = "small amethyst", chance = 11860, maxCount = 23 },
 	{ name = "luminous orb", chance = 8470 },
 	{ name = "crystal coin", chance = 6780 },
 	{ name = "harpoon of a giant snail", chance = 5080 },
@@ -116,6 +117,9 @@ monster.loot = {
 	{ name = "guardian axe", chance = 1690 },
 	{ name = "twiceslicer", chance = 1690 },
 	{ name = "tinged pot", chance = 1690 },
+	{ id = 27605, chance = 556 }, -- candle stump
+	{ id = 27525, chance = 556 }, -- mallet handle
+	{ id = 50290, chance = 1000 }, -- gnomish footwraps
 }
 
 monster.attacks = {

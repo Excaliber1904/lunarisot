@@ -76,9 +76,10 @@ monster.voices = {
 	{ text = "Dust to dust.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small sapphire", chance = 710 },
-	{ name = "gold coin", chance = 50000, maxCount = 35 },
+	{ name = "gold coin", chance = 50000, maxCount = 45 },
 	{ id = 3046, chance = 14000 }, -- magic light wand
 	{ id = 3059, chance = 360 }, -- spellbook
 	{ id = 3097, chance = 530 }, -- dwarven ring

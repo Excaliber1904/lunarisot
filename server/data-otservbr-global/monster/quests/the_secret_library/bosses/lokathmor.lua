@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 90000, maxCount = 63 },
 	{ name = "crystal coin", chance = 70000, maxCount = 4 },
@@ -90,17 +91,33 @@ monster.loot = {
 	{ name = "small ruby", chance = 70000, maxCount = 12 },
 	{ name = "blue gem", chance = 70000 },
 	{ name = "demon horn", chance = 70000 },
-	{ name = "demonic essence", chance = 70000 },
+	{ name = "demonic essence", chance = 70000, maxCount = 8 },
 	{ id = 281, chance = 70000 }, -- giant shimmering pearl (green)
 	{ name = "green gem", chance = 70000 },
-	{ name = "magic sulphur", chance = 70000 },
+	{ name = "magic sulphur", chance = 70000, maxCount = 2 },
 	{ name = "stone skin amulet", chance = 70000 },
-	{ name = "silver token", chance = 30000, maxCount = 4 },
+	{ name = "silver token", chance = 30000, minCount = 6, maxCount = 6 },
 	{ name = "blue robe", chance = 30000 },
 	{ name = "dreaded cleaver", chance = 30000 },
 	{ name = "slightly rusted shield", chance = 26670 },
 	{ name = "wand of inferno", chance = 30000 },
 	{ name = "sturdy book", chance = 1000 },
+	{ id = 30060, chance = 25000 }, -- giant emerald
+	{ id = 3037, chance = 20833 }, -- yellow gem
+	{ id = 27933, chance = 8333 }, -- ominous book
+	{ id = 27934, chance = 4167 }, -- knowledgeable book
+	{ id = 23374, chance = 1000, minCount = 4, maxCount = 4 }, -- ultimate spirit potion
+	{ id = 7439, chance = 25000, minCount = 2, maxCount = 2 }, -- berserk potion
+	{ id = 3073, chance = 1000 }, -- wand of cosmic energy
+	{ id = 3079, chance = 45833 }, -- boots of haste
+	{ id = 22721, chance = 45833, minCount = 5, maxCount = 5 }, -- gold token
+	{ id = 8908, chance = 16667 }, -- slightly rusted helmet
+	{ id = 10438, chance = 1000 }, -- spellweaver's robe
+	{ id = 7407, chance = 29167 }, -- haunted blade
+	{ id = 7443, chance = 25000, maxCount = 3 }, -- bullseye potion
+	{ id = 9057, chance = 25000, maxCount = 22 }, -- small topaz
+	{ id = 23507, chance = 29167 }, -- crystallized anger
+	{ id = 28829, chance = 4167 }, -- rotten demonbone
 }
 
 monster.attacks = {

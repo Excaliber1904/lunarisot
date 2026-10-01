@@ -69,10 +69,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 40000, maxCount = 98 }, -- gold coin
 	{ id = 7924, chance = 100000 }, -- ring of the count
 	{ id = 3279, chance = 2300 }, -- war hammer
+	{ id = 3114, chance = 1000 }, -- skull
+	{ id = 3434, chance = 1000 }, -- vampire shield
 }
 
 monster.attacks = {

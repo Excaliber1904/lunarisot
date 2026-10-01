@@ -63,16 +63,26 @@ monster.voices = {
 	{ text = "HUAHAHA!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 76225, maxCount = 100 }, -- gold coin
 	{ id = 5893, chance = 64800 }, -- perfect behemoth fang
-	{ id = 3577, chance = 36200 }, -- meat
+	{ id = 3577, chance = 36200, maxCount = 3 }, -- meat
 	{ id = 5930, chance = 50500 }, -- behemoth claw
-	{ id = 7368, chance = 11225, maxCount = 2 }, -- assassin star
+	{ id = 7368, chance = 11225, maxCount = 100 }, -- assassin star
 	{ id = 3383, chance = 7650 }, -- dark armor
 	{ id = 3304, chance = 14800 }, -- crowbar
-	{ id = 3033, chance = 7650, maxCount = 2 }, -- small amethyst
+	{ id = 3033, chance = 7650, maxCount = 3 }, -- small amethyst
 	{ id = 3275, chance = 7650 }, -- double axe
+	{ id = 3116, chance = 1000 }, -- big bone
+	{ id = 3265, chance = 51111 }, -- two handed sword
+	{ id = 3342, chance = 1000 }, -- war axe
+	{ id = 3058, chance = 1000 }, -- strange symbol
+	{ id = 3554, chance = 1000 }, -- steel boots
+	{ id = 3281, chance = 1000 }, -- giant sword
+	{ id = 10310, chance = 6667 }, -- shiny stone
+	{ id = 239, chance = 1000 }, -- great health potion
+	{ id = 7396, chance = 97778 }, -- behemoth trophy
 }
 
 monster.attacks = {

@@ -70,14 +70,14 @@ monster.voices = {
 	{ text = "You will obey and you will kneel and you will BOW TO US.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 90 },
-	{ name = "gold coin", chance = 100000, maxCount = 45 },
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "gold coin", chance = 100000, maxCount = 182 },
+	{ name = "platinum coin", chance = 100000, maxCount = 15 },
 	{ name = "great mana potion", chance = 100000, maxCount = 3 },
 	{ name = "demonic essence", chance = 100000, maxCount = 5 },
 	{ id = 3039, chance = 700, maxCount = 3 }, -- red gem
-	{ name = "assassin star", chance = 100000, maxCount = 5 },
+	{ name = "assassin star", chance = 100000, maxCount = 8 },
 	{ name = "flask of demonic blood", chance = 100000, maxCount = 3 },
 	{ name = "ham", chance = 100000, maxCount = 2 },
 	{ name = "small emerald", chance = 100000, maxCount = 5 },
@@ -94,6 +94,17 @@ monster.loot = {
 	{ name = "mastermind shield", chance = 500 },
 	{ name = "falcon rod", chance = 200 },
 	{ name = "falcon greaves", chance = 110 },
+	{ id = 239, chance = 1000, maxCount = 3 }, -- great health potion
+	{ id = 3038, chance = 1000 }, -- green gem
+	{ id = 9057, chance = 1000, maxCount = 2 }, -- small topaz
+	{ id = 9058, chance = 1000, maxCount = 2 }, -- gold ingot
+	{ id = 7452, chance = 1000 }, -- spiked squelcher
+	{ id = 3030, chance = 1000 }, -- small ruby
+	{ id = 5944, chance = 1000 }, -- soul orb
+	{ id = 281, chance = 1000 }, -- giant shimmering pearl
+	{ id = 678, chance = 98017 }, -- small enchanted amethyst
+	{ id = 7365, chance = 1000 }, -- onyx arrow
+	{ id = 3481, chance = 1000 }, -- closed trap
 }
 
 monster.attacks = {

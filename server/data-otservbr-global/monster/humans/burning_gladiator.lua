@@ -82,8 +82,9 @@ monster.voices = {
 	{ text = "Praised be Fafnar, the Smiter!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "fafnar symbol", chance = 6600 },
 	{ id = 31433, chance = 5600 }, -- secret instruction
 	{ id = 31435, chance = 5600 }, -- secret instruction
@@ -99,8 +100,8 @@ monster.loot = {
 	{ name = "lightning headband", chance = 1700 },
 	{ name = "lightning boots", chance = 1400 },
 	{ name = "spellweaver's robe", chance = 850 },
-	{ id = 31369, chance = 570 }, -- gryphon mask
 	{ name = "sea horse figurine", chance = 140 },
+	{ id = 31324, chance = 762 }, -- golden mask
 }
 
 monster.attacks = {

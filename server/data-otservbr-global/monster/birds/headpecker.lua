@@ -72,12 +72,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Crystal Coin", chance = 35160 },
 	{ name = "Headpecker Beak", chance = 11360 },
 	{ name = "Headpecker Feather", chance = 7620, minCount = 1, maxCount = 5 },
 	{ name = "Furry Club", chance = 5560 },
-	{ id = 3595, chance = 4950, minCount = 1, maxCount = 3 }, -- Carrot
+	{ id = 3595, chance = 4950 }, -- Carrot
 	{ name = "Knife", chance = 4260 },
 	{ name = "Spike Sword", chance = 4040 },
 	{ name = "War Hammer", chance = 2290 },

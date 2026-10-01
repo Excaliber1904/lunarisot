@@ -78,16 +78,19 @@ monster.voices = {
 	{ text = "You can't ever be rich enough!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "golden backpack", chance = 4290 },
 	{ name = "tiger eye", chance = 11430 },
-	{ id = 3031, chance = 41430, maxCount = 235 }, -- gold coin
+	{ id = 3031, chance = 41430, maxCount = 250 }, -- gold coin
 	{ name = "golden brush", chance = 20000 },
 	{ name = "green gem", chance = 5710 },
 	{ name = "gold ingot", chance = 2860 },
 	{ name = "opal", chance = 11430 },
 	{ name = "yellow gem", chance = 5710 },
 	{ id = 2863, chance = 1430 }, -- golden bag
+	{ id = 3035, chance = 729, maxCount = 10 }, -- platinum coin
+	{ id = 3040, chance = 120 }, -- gold nugget
 }
 
 monster.attacks = {

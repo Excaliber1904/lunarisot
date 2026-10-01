@@ -80,10 +80,11 @@ monster.voices = {
 	{ text = "You won't regret you came to me, sweetheart.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 1100 },
 	{ name = "small diamond", chance = 1020, maxCount = 2 },
-	{ name = "gold coin", chance = 90000, maxCount = 149 },
+	{ name = "gold coin", chance = 90000, maxCount = 147 },
 	{ name = "platinum coin", chance = 9910 },
 	{ name = "moonlight rod", chance = 5500 },
 	{ name = "boots of haste", chance = 220 },
@@ -97,6 +98,8 @@ monster.loot = {
 	{ name = "vampire teeth", chance = 10000 },
 	{ name = "blood preservation", chance = 4950 },
 	{ name = "leather whip", chance = 20 },
+	{ id = 5668, chance = 75 }, -- mysterious voodoo skull
+	{ id = 3081, chance = 135 }, -- stone skin amulet
 }
 
 monster.attacks = {

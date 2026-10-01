@@ -78,20 +78,22 @@ monster.voices = {
 	{ text = "I'll gnaw away your toes!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "carrot on a stick", chance = 20 },
 	{ name = "small stone", chance = 200, maxCount = 5 },
-	{ name = "gold coin", chance = 30000, maxCount = 100 },
+	{ name = "gold coin", chance = 30000, maxCount = 124 },
 	{ id = 3049, chance = 492 }, -- stealth ring
-	{ id = 3595, chance = 55000, maxCount = 3 }, -- carrot
+	{ id = 3595, chance = 55000, maxCount = 2 }, -- carrot
 	{ name = "strong health potion", chance = 719 },
 	{ name = "orange mushroom", chance = 10000 },
 	{ name = "fairy wings", chance = 30100 },
-	{ name = "orange mushroom", chance = 5155 },
 	{ name = "shimmering beetles", chance = 591 },
 	{ name = "prismatic quartz", chance = 2500 },
 	{ name = "crystal of focus", chance = 60 },
 	{ name = "small enchanted ruby", chance = 3400, maxCount = 2 },
+	{ id = 3735, chance = 6958 }, -- stone herb
+	{ id = 3598, chance = 3939, maxCount = 5 }, -- cookie
 }
 
 monster.attacks = {

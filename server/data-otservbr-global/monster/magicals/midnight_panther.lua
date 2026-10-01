@@ -77,12 +77,15 @@ monster.voices = {
 	{ text = "Purrrrrrr", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 57 },
+	{ name = "gold coin", chance = 100000, maxCount = 86 },
 	{ id = 3052, chance = 12500 }, -- life ring
 	{ name = "meat", chance = 25000, maxCount = 4 },
 	{ name = "panther head", chance = 12500 },
 	{ name = "panther paw", chance = 100000 },
+	{ id = 10311, chance = 2500 }, -- sabretooth
+	{ id = 236, chance = 500 }, -- strong health potion
 }
 
 monster.attacks = {

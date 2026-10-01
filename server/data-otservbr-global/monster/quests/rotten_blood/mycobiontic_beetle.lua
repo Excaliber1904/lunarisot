@@ -75,12 +75,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 15540 },
 	{ name = "ultimate health potion", chance = 43253, maxCount = 5 },
 	{ name = "serpent sword", chance = 32253 },
 	{ name = "glacier mask", chance = 21920 },
-	{ name = "small sapphire", chance = 34560, maxCount = 3 },
+	{ name = "small sapphire", chance = 34560 },
 	{ name = "organic acid", chance = 11678, maxCount = 1 },
 	{ name = "rotten roots", chance = 25920, maxCount = 1 },
 	{ name = "scarab coin", chance = 22920, maxCount = 3 },

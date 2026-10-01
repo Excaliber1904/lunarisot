@@ -81,13 +81,17 @@ monster.voices = {
 	{ text = "Ashari Mortals. Come and stay forever!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 236, chance = 4000 }, -- strong health potion
 	{ id = 3027, chance = 8000 }, -- black pearl
 	{ id = 8192, chance = 100000 }, -- vampire lord token
 	{ id = 3035, chance = 50000, maxCount = 5 }, -- platinum coin
-	{ id = 3031, chance = 100000, maxCount = 75 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 97 }, -- gold coin
 	{ id = 3434, chance = 4500 }, -- vampire shield
+	{ id = 3114, chance = 6977 }, -- skull
+	{ id = 3098, chance = 3876 }, -- ring of healing
+	{ id = 7419, chance = 2326 }, -- dreaded cleaver
 }
 
 monster.attacks = {

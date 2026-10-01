@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Raar!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100320, maxCount = 165 }, -- gold coin
+	{ id = 3031, chance = 100320, maxCount = 173 }, -- gold coin
 	{ id = 3035, chance = 70320, maxCount = 2 }, -- platinum coin
 	{ id = 24383, chance = 20000, maxCount = 2 }, -- cave turnip
 	{ id = 24384, chance = 17000 }, -- ancient belt buckle
@@ -87,7 +88,7 @@ monster.loot = {
 	{ id = 24390, chance = 4000 }, -- ancient coin
 	{ id = 3147, chance = 15000 }, -- blank rune
 	{ id = 3577, chance = 50320, maxCount = 2 }, -- meat
-	{ id = 5021, chance = 5000, maxCount = 2 }, -- orichalcum pearl
+	{ id = 5021, chance = 5000, maxCount = 3 }, -- orichalcum pearl
 	{ id = 5912, chance = 1000, maxCount = 2 }, -- blue piece of cloth
 	{ id = 5913, chance = 5000, maxCount = 2 }, -- brown piece of cloth
 	{ id = 5914, chance = 2000, maxCount = 2 }, -- yellow piece of cloth
@@ -99,7 +100,12 @@ monster.loot = {
 	{ id = 3098, chance = 2000 }, -- ring of healing
 	{ id = 3030, chance = 3000 }, -- small ruby
 	{ id = 3029, chance = 5000 }, -- small sapphire
-	{ id = 3725, chance = 6500, maxCount = 5 }, -- brown mushroom
+	{ id = 3725, chance = 6500, maxCount = 2 }, -- brown mushroom
+	{ id = 24391, chance = 1551 }, -- coral brooch
+	{ id = 8895, chance = 2903 }, -- rusted armor
+	{ id = 5911, chance = 517 }, -- red piece of cloth
+	{ id = 5909, chance = 973 }, -- white piece of cloth
+	{ id = 5910, chance = 663 }, -- green piece of cloth
 }
 
 monster.attacks = {

@@ -68,6 +68,7 @@ monster.voices = {
 	{ text = "Dream or nightmare?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Energy Bar", chance = 100000 },
 	{ name = "Gold Token", chance = 100000, maxCount = 2 },
@@ -79,7 +80,7 @@ monster.loot = {
 	{ name = "Ultimate Spirit Potion", chance = 61540, maxCount = 20 },
 	{ name = "Supreme Health Potion", chance = 53850, maxCount = 20 },
 	{ name = "Ultimate Mana Potion", chance = 53850, maxCount = 14 },
-	{ id = 3039, chance = 46150 }, -- red gem
+	{ id = 3039, chance = 46150, maxCount = 2 }, -- red gem
 	{ id = 23529, chance = 38460 }, -- Ring of Blue Plasma
 	{ name = "Chaos Mace", chance = 23080 },
 	{ name = "Huge Chunk of Crude Iron", chance = 30777 },
@@ -87,7 +88,7 @@ monster.loot = {
 	{ name = "Winterblade", chance = 100, unique = true },
 	{ id = 281, chance = 23080 }, -- giant shimmering pearl
 	{ name = "Royal Star", chance = 23080, maxCount = 100 },
-	{ name = "Blue Gem", chance = 15380 },
+	{ name = "Blue Gem", chance = 15380, maxCount = 2 },
 	{ name = "Mastermind Potion", chance = 15380, maxCount = 10 },
 	{ name = "Skull Staff", chance = 15380 },
 	{ name = "Berserk Potion", chance = 7690, maxCount = 10 },
@@ -99,6 +100,12 @@ monster.loot = {
 	{ id = 23533, chance = 7690 }, -- Ring of Red Plasma
 	{ name = "Ring of the Sky", chance = 7690 },
 	{ name = "Izcandar's Snow Globe", chance = 1500 },
+	{ id = 5904, chance = 4545 }, -- magic sulphur
+	{ id = 3038, chance = 13636, maxCount = 2 }, -- green gem
+	{ id = 9058, chance = 27273 }, -- gold ingot
+	{ id = 30168, chance = 4545 }, -- ice shield
+	{ id = 3036, chance = 4545 }, -- violet gem
+	{ id = 23531, chance = 4545 }, -- ring of green plasma
 }
 
 monster.attacks = {

@@ -81,8 +81,9 @@ monster.voices = {
 	{ text = "Decay!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 14615, maxCount = 115 },
+	{ name = "crystal coin", chance = 14615, maxCount = 124 },
 	{ name = "ultimate spirit potion", chance = 7169, maxCount = 153 },
 	{ name = "mastermind potion", chance = 14651, maxCount = 45 },
 	{ name = "yellow gem", chance = 9243, maxCount = 5 },
@@ -90,17 +91,22 @@ monster.loot = {
 	{ name = "ultimate mana potion", chance = 13137, maxCount = 179 },
 	{ name = "violet gem", chance = 14447, maxCount = 4 },
 	{ name = "raw watermelon tourmaline", chance = 6788, maxCount = 2 },
-	{ id = 3039, chance = 9047, maxCount = 1 }, -- red gem
-	{ name = "supreme health potion", chance = 14635, maxCount = 37 },
+	{ id = 3039, chance = 9047, maxCount = 3 }, -- red gem
+	{ name = "supreme health potion", chance = 14635, maxCount = 181 },
 	{ name = "berserk potion", chance = 14973, maxCount = 45 },
-	{ name = "amber with a dragonfly", chance = 6470, maxCount = 1 },
+	{ name = "amber with a dragonfly", chance = 6470, maxCount = 2 },
 	{ name = "gold ingot", chance = 11421, maxCount = 1 },
-	{ name = "blue gem", chance = 8394, maxCount = 1 },
-	{ name = "bullseye potion", chance = 13783, maxCount = 36 },
+	{ name = "blue gem", chance = 8394, maxCount = 4 },
+	{ name = "bullseye potion", chance = 13783, maxCount = 45 },
 	{ name = "putrefactive figurine", chance = 11416, maxCount = 1 },
 	{ name = "ichgahal's fungal infestation", chance = 7902, maxCount = 1 },
 	{ name = "white gem", chance = 13559, maxCount = 3 },
 	{ id = 43895, chance = 360 }, -- Bag you covet
+	{ id = 3038, chance = 33333, maxCount = 5 }, -- green gem
+	{ id = 30054, chance = 1000 }, -- unicorn figurine
+	{ id = 39038, chance = 1000 }, -- royal almandine
+	{ id = 49271, chance = 18056, minCount = 11, maxCount = 35 }, -- transcendence potion
+	{ id = 30053, chance = 2778 }, -- dragon figurine
 }
 
 monster.attacks = {

@@ -64,14 +64,15 @@ monster.voices = {
 	{ text = "For ze emperor!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 11660, chance = 100000 }, -- broken draken mail
 	{ id = 11661, chance = 100000 }, -- broken slicer
 	{ id = 11658, chance = 100000 }, -- draken sulphur
 	{ id = 11659, chance = 100000 }, -- draken wristbands
-	{ id = 3031, chance = 100000, maxCount = 99 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 5881, chance = 100000 }, -- lizard scale
-	{ id = 3577, chance = 100000, maxCount = 5 }, -- meat
+	{ id = 3577, chance = 100000, maxCount = 3 }, -- meat
 	{ id = 3035, chance = 100000, maxCount = 10 }, -- platinum coin
 	{ id = 5904, chance = 43000 }, -- magic sulphur
 	{ id = 239, chance = 36960, maxCount = 3 }, -- great health potion
@@ -90,6 +91,7 @@ monster.loot = {
 	{ id = 11651, chance = 8700 }, -- elite draken mail
 	{ id = 3032, chance = 8700, maxCount = 8 }, -- small emerald
 	{ id = 12307, chance = 4350 }, -- harness
+	{ id = 11693, chance = 120 }, -- blade of corruption
 }
 
 monster.attacks = {

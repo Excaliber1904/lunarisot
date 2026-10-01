@@ -89,11 +89,12 @@ monster.voices = {
 	{ text = "653768764!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 99290, maxCount = 86 },
+	{ name = "gold coin", chance = 99290, maxCount = 90 },
 	{ name = "elder bonelord tentacle", chance = 20040 },
 	{ name = "small flask of eyedrops", chance = 9720 },
-	{ name = "sniper arrow", chance = 8780, maxCount = 5 },
+	{ name = "sniper arrow", chance = 8780, maxCount = 4 },
 	{ name = "two handed sword", chance = 2980 },
 	{ name = "steel shield", chance = 2040 },
 	{ id = 3059, chance = 1030 }, -- spellbook

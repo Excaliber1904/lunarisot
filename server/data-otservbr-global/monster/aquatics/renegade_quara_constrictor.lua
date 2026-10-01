@@ -76,13 +76,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 79280, maxCount = 3 },
 	{ name = "quara tentacle", chance = 15240 },
 	{ name = "mind stone", chance = 6880 },
 	{ id = 3098, chance = 5580 }, -- ring of healing
-	{ name = "great mana potion", chance = 5390, maxCount = 5 },
-	{ name = "shrimp", chance = 5300, maxCount = 4 },
+	{ name = "great mana potion", chance = 5390 },
+	{ name = "shrimp", chance = 5300 },
 	{ name = "small amethyst", chance = 5200, maxCount = 2 },
 	{ name = "small ruby", chance = 4650, maxCount = 2 },
 	{ name = "assassin star", chance = 4460, maxCount = 7 },

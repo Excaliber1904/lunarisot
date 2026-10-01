@@ -80,14 +80,15 @@ monster.voices = {
 	{ text = "DIIIIEEEEE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 74230, maxCount = 10 },
-	{ name = "bullseye potion", chance = 74230, maxCount = 10 },
-	{ name = "mastermind potion", chance = 74230, maxCount = 10 },
-	{ name = "berserk potion", chance = 74230, maxCount = 17 },
-	{ name = "ultimate mana potion", chance = 74230, maxCount = 20 },
-	{ name = "ultimate spirit potion", chance = 74230, maxCount = 8 },
-	{ name = "supreme health potion", chance = 74230, maxCount = 8 },
+	{ name = "bullseye potion", chance = 74230, maxCount = 19 },
+	{ name = "mastermind potion", chance = 74230, maxCount = 19 },
+	{ name = "berserk potion", chance = 74230, maxCount = 19 },
+	{ name = "ultimate mana potion", chance = 74230, maxCount = 18 },
+	{ name = "ultimate spirit potion", chance = 74230, maxCount = 11 },
+	{ name = "supreme health potion", chance = 74230, maxCount = 11 },
 	{ name = "goblet of gloom", chance = 7000, maxCount = 1 },
 	{ name = "violet gem", chance = 7000, maxCount = 1 },
 	{ name = "gruesome fan", chance = 7000, maxCount = 1 },
@@ -101,6 +102,19 @@ monster.loot = {
 	{ name = "giant topaz", chance = 7000, maxCount = 1 },
 	{ name = "raw watermelon tourmaline", chance = 7000, maxCount = 1 },
 	{ name = "fiery horseshoe", chance = 5990, maxCount = 1 },
+	{ id = 3030, chance = 1000 }, -- small ruby
+	{ id = 3032, chance = 1000 }, -- small emerald
+	{ id = 3027, chance = 1000 }, -- black pearl
+	{ id = 6499, chance = 1000 }, -- demonic essence
+	{ id = 6299, chance = 1000 }, -- death ring
+	{ id = 5944, chance = 1000 }, -- soul orb
+	{ id = 8896, chance = 1000 }, -- slightly rusted armor
+	{ id = 32624, chance = 2632 }, -- amber with a bug
+	{ id = 30060, chance = 5263 }, -- giant emerald
+	{ id = 30059, chance = 5263 }, -- giant ruby
+	{ id = 30061, chance = 2632 }, -- giant sapphire
+	{ id = 32769, chance = 2632 }, -- white gem
+	{ id = 34025, chance = 2632 }, -- diabolic skull
 }
 
 monster.attacks = {

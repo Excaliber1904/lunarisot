@@ -55,14 +55,15 @@ monster.flags = {
 	canWalkOnPoison = true,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", mincount = 10, maxcount = 50, chance = 100000 },
-	{ name = "crystal coin", mincount = 1, maxcount = 5, chance = 100000 },
+	{ name = "platinum coin", mincount = 10, maxcount = 50, chance = 100000, maxCount = 28 },
+	{ name = "crystal coin", mincount = 1, maxcount = 5, chance = 100000, maxCount = 3 },
 	{ name = "violet gem", chance = 50000 },
-	{ name = "mastermind potion", chance = 50000 },
+	{ name = "mastermind potion", chance = 50000, maxCount = 19 },
 	{ id = 49271, chance = 50000 }, -- transcendence potion
 	{ name = "moonstone", chance = 50000 },
-	{ name = "ultimate spirit potion", chance = 50000 },
+	{ name = "ultimate spirit potion", chance = 50000, maxCount = 11 },
 	{ name = "white gem", chance = 50000 },
 	{ name = "brainstealer's tissue", chance = 6000 },
 	{ name = "brainstealer's brain", chance = 5000 },
@@ -91,6 +92,16 @@ monster.loot = {
 	{ name = "gilded eldritch bow", chance = 50 },
 	{ name = "gilded eldritch crescent moon spade", chance = 60 },
 	{ name = "eldritch crystal", chance = 30 },
+	{ id = 7439, chance = 19608, maxCount = 19 }, -- berserk potion
+	{ id = 7443, chance = 9804, maxCount = 15 }, -- bullseye potion
+	{ id = 23373, chance = 47059, maxCount = 11 }, -- ultimate mana potion
+	{ id = 23375, chance = 25490, maxCount = 11 }, -- supreme health potion
+	{ id = 7643, chance = 39216, maxCount = 9 }, -- ultimate health potion
+	{ id = 30061, chance = 1961 }, -- giant sapphire
+	{ id = 34025, chance = 7843 }, -- diabolic skull
+	{ id = 238, chance = 31373, maxCount = 19 }, -- great mana potion
+	{ id = 239, chance = 29412, maxCount = 18 }, -- great health potion
+	{ id = 30059, chance = 1961 }, -- giant ruby
 }
 
 monster.attacks = {

@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "Did you have to come here, little one? I just wanted to lay around and take it easy.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 95860, maxCount = 149 },
+	{ name = "gold coin", chance = 95860, maxCount = 143 },
 	{ name = "platinum coin", chance = 86660, maxCount = 11 },
 	{ name = "fairy wings", chance = 6400 },
 	{ name = "energy bar", chance = 4100 },
@@ -93,6 +94,7 @@ monster.loot = {
 	{ name = "springsprout rod", chance = 650 },
 	{ id = 3093, chance = 310 },
 	{ name = "silver amulet", chance = 120 },
+	{ id = 3048, chance = 2034 }, -- might ring
 }
 
 monster.attacks = {

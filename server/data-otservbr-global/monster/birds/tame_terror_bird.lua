@@ -63,9 +63,10 @@ monster.voices = {
 	{ text = "CRAAAHHH!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "meat", chance = 48550, maxCount = 3 },
-	{ name = "worm", chance = 9540, maxCount = 3 },
+	{ name = "meat", chance = 48550 },
+	{ name = "worm", chance = 9540 },
 }
 
 monster.attacks = {

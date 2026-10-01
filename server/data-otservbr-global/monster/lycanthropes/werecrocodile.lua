@@ -72,6 +72,7 @@ monster.light = {
 
 monster.voices = {}
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 100000, maxCount = 13 },
@@ -79,7 +80,6 @@ monster.loot = {
 	{ name = "serpent sword", chance = 5910 },
 	{ name = "crocodile boots", chance = 8530 },
 	{ name = "meat", chance = 5500, maxCount = 4 },
-	{ name = "small topaz", chance = 9120, maxCount = 4 },
 	{ name = "moonlight crystals", chance = 3000 },
 	{ id = 3039, chance = 5120 }, -- red gem
 	{ name = "green crystal shard", chance = 2800 },

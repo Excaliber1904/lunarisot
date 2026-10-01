@@ -76,12 +76,13 @@ monster.voices = {
 	{ text = "Go to sleep!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 24390, chance = 3000, maxCount = 3 }, -- ancient coin
 	{ id = 7439, chance = 1500 }, -- berserk potion
 	{ id = 9067, chance = 100 }, -- crystal of power
 	{ id = 25693, chance = 15000 }, -- shimmering beetles
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 194 }, -- gold coin
 	{ id = 3306, chance = 900 }, -- golden sickle
 	{ id = 5014, chance = 100 }, -- mandrake
 	{ id = 24962, chance = 2500, maxCount = 2 }, -- prismatic quartz

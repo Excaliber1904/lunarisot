@@ -79,9 +79,10 @@ monster.voices = {
 	{ text = "hsssss", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 8 },
+	{ name = "platinum coin", chance = 100000, minCount = 2, maxCount = 4 },
 	{ id = 3051, chance = 3000 }, -- energy ring
 	{ id = 3052, chance = 4200 }, -- life ring
 	{ id = 3098, chance = 3000 }, -- ring of healing
@@ -102,6 +103,10 @@ monster.loot = {
 	{ name = "cluster of solace", chance = 4620 },
 	{ name = "dead weight", chance = 14180 },
 	{ name = "hemp rope", chance = 14180 },
+	{ id = 7451, chance = 597 }, -- shadow sceptre
+	{ id = 5911, chance = 720 }, -- red piece of cloth
+	{ id = 10389, chance = 1026 }, -- traditional sai
+	{ id = 811, chance = 414 }, -- terra mantle
 }
 
 monster.attacks = {

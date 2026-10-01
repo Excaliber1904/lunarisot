@@ -67,18 +67,19 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 199 }, -- gold coin
-	{ id = 3035, chance = 37170, maxCount = 14 }, -- platinum coin
-	{ id = 21103, chance = 14630 }, -- glooth injection tube
-	{ id = 238, chance = 11270 }, -- great mana potion
-	{ id = 21143, chance = 10550 }, -- glooth sandwich
-	{ id = 9057, chance = 4320, maxCount = 2 }, -- small topaz
-	{ id = 3032, chance = 3600, maxCount = 2 }, -- small emerald
+	{ id = 3035, chance = 37170, maxCount = 9 }, -- platinum coin
+	{ id = 21103, chance = 14630, maxCount = 5 }, -- glooth injection tube
+	{ id = 238, chance = 11270, maxCount = 5 }, -- great mana potion
+	{ id = 21143, chance = 10550, maxCount = 5 }, -- glooth sandwich
+	{ id = 9057, chance = 4320, maxCount = 5 }, -- small topaz
+	{ id = 3032, chance = 3600, maxCount = 5 }, -- small emerald
 	{ id = 21183, chance = 2400 }, -- glooth amulet
 	{ id = 8775, chance = 1920 }, -- gear wheel
 	{ id = 21180, chance = 1200 }, -- glooth axe
-	{ id = 21158, chance = 1200 }, -- glooth spear
+	{ id = 21158, chance = 1200, maxCount = 9 }, -- glooth spear
 	{ id = 21167, chance = 1200 }, -- heat core
 	{ id = 3037, chance = 960 }, -- yellow gem
 	{ id = 21179, chance = 720 }, -- glooth blade
@@ -87,7 +88,16 @@ monster.loot = {
 	{ id = 3039, chance = 980 }, -- red gem
 	{ id = 21292, chance = 480 }, -- feedbag
 	{ id = 5880, chance = 980 }, -- iron ore
-	{ id = 21144, chance = 280 }, -- bowl of glooth soup
+	{ id = 21144, chance = 280, maxCount = 5 }, -- bowl of glooth soup
+	{ id = 239, chance = 37288, maxCount = 5 }, -- great health potion
+	{ id = 7642, chance = 30508, maxCount = 5 }, -- great spirit potion
+	{ id = 21146, chance = 30508, maxCount = 5 }, -- glooth steak
+	{ id = 3033, chance = 10169, maxCount = 5 }, -- small amethyst
+	{ id = 3028, chance = 13559, maxCount = 5 }, -- small diamond
+	{ id = 3030, chance = 16949, maxCount = 5 }, -- small ruby
+	{ id = 3029, chance = 16949, maxCount = 5 }, -- small sapphire
+	{ id = 3041, chance = 3390 }, -- blue gem
+	{ id = 21164, chance = 6780 }, -- glooth cape
 }
 
 monster.attacks = {

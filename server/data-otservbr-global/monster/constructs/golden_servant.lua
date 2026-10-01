@@ -78,9 +78,9 @@ monster.voices = {
 	{ text = "Remain. Obedient.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 40000, maxCount = 100 },
-	{ name = "gold coin", chance = 45000, maxCount = 40 },
+	{ name = "gold coin", chance = 40000, maxCount = 140 },
 	{ id = 3049, chance = 450 }, -- stealth ring
 	{ name = "gold ring", chance = 10 },
 	{ name = "halberd", chance = 3003 },

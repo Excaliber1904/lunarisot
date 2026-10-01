@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Yoooohhuuuu!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 80450, maxCount = 28 },
 	{ name = "small ruby", chance = 16390, maxCount = 8 },
@@ -87,6 +88,7 @@ monster.loot = {
 	{ name = "blue gem", chance = 2090 },
 	{ name = "spellbook of mind control", chance = 810 },
 	{ name = "boots of haste", chance = 620 },
+	{ id = 48058, chance = 1000 }, -- carnivostrich soul core
 }
 
 monster.attacks = {

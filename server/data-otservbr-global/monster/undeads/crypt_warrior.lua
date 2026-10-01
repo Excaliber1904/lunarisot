@@ -71,15 +71,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 43500, maxCount = 15 },
+	{ name = "platinum coin", chance = 43500, maxCount = 25 },
 	{ id = 3115, chance = 50000 }, -- bone
-	{ name = "white mushroom", chance = 24000, maxCount = 3 },
-	{ name = "soul orb", chance = 43500, maxCount = 5 },
+	{ name = "white mushroom", chance = 24000, maxCount = 2 },
+	{ name = "soul orb", chance = 43500 },
 	{ id = 3264, chance = 2630, maxCount = 1 }, -- sword
-	{ name = "pelvis bone", chance = 2630, maxCount = 10 },
-	{ name = "unholy bone", chance = 2630, maxCount = 5 },
+	{ name = "pelvis bone", chance = 2630 },
+	{ name = "unholy bone", chance = 2630 },
 	{ name = "ruthless axe", chance = 150 },
+	{ id = 3286, chance = 2628 }, -- mace
+	{ id = 3725, chance = 4011 }, -- brown mushroom
+	{ id = 7381, chance = 2144 }, -- mammoth whopper
+	{ id = 3081, chance = 761 }, -- stone skin amulet
 }
 
 monster.attacks = {

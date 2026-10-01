@@ -59,17 +59,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 90000, maxCount = 40 },
-	{ name = "meat", chance = 39000 },
-	{ name = "ham", chance = 30000, maxCount = 3 },
+	{ name = "gold coin", chance = 90000, maxCount = 96 },
+	{ name = "meat", chance = 39000, maxCount = 4 },
+	{ name = "ham", chance = 30000 },
 	{ name = "tusk shield", chance = 500 },
 	{ name = "mammoth whopper", chance = 2800 },
 	{ name = "furry club", chance = 500 },
-	{ name = "thick fur", chance = 7280 },
 	{ id = 37531, chance = 5155 }, -- candy floss
 	{ name = "bottle of champagne", chance = 7280 },
-	{ name = "mammoth tusk", chance = 7500, maxCount = 2 },
+	{ id = 9057, chance = 6593 }, -- small topaz
+	{ id = 37468, chance = 1000 }, -- special fx box
 }
 
 monster.attacks = {

@@ -77,12 +77,13 @@ monster.voices = {
 	{ text = "Nobody will ever escape from this place, muwahaha!!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 17 },
-	{ name = "meat", chance = 90000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, maxCount = 12 },
+	{ name = "meat", chance = 90000 },
 	{ name = "great spirit potion", chance = 50000, maxCount = 3 },
 	{ name = "ultimate health potion", chance = 50000 },
-	{ name = "essence of a bad dream", chance = 17000 },
+	{ name = "essence of a bad dream", chance = 17000, maxCount = 6 },
 	{ name = "knight axe", chance = 14000 },
 	{ name = "mino shield", chance = 12000 },
 	{ name = "terra boots", chance = 7000 },
@@ -98,6 +99,8 @@ monster.loot = {
 	{ name = "wand of defiance", chance = 400 },
 	{ name = "warrior's axe", chance = 400 },
 	{ name = "warrior's shield", chance = 400 },
+	{ id = 3582, chance = 15236 }, -- ham
+	{ id = 3269, chance = 12224 }, -- halberd
 }
 
 monster.attacks = {

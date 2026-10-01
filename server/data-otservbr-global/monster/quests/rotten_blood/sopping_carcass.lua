@@ -70,7 +70,18 @@ monster.light = {
 	color = 0,
 }
 
-monster.loot = {}
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
+monster.loot = {
+	{ id = 3043, chance = 50592 }, -- crystal coin
+	{ id = 5944, chance = 15976, maxCount = 3 }, -- soul orb
+	{ id = 43846, chance = 8580 }, -- decayed finger bone
+	{ id = 43849, chance = 5325 }, -- rotten roots
+	{ id = 3037, chance = 5325 }, -- yellow gem
+	{ id = 8082, chance = 2959 }, -- underworld rod
+	{ id = 3039, chance = 4734 }, -- red gem
+	{ id = 3346, chance = 2071 }, -- ripper lance
+	{ id = 3081, chance = 120 }, -- stone skin amulet
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -1100 },

@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "Rejoice! You will die in the name of the triangle!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 80 },
 	{ name = "jewelled backpack", chance = 100000 },
@@ -88,6 +89,15 @@ monster.loot = {
 	{ id = 6088, chance = 3000 }, -- music sheet (second verse)
 	{ id = 6089, chance = 3000 }, -- music sheet (third verse)
 	{ id = 6090, chance = 3000 }, -- music sheet (fourth verse)
+	{ id = 2995, chance = 100000 }, -- piggy bank
+	{ id = 3071, chance = 16667 }, -- wand of inferno
+	{ id = 3324, chance = 25000 }, -- skull staff
+	{ id = 3002, chance = 1000 }, -- voodoo doll
+	{ id = 5810, chance = 8333 }, -- pirate voodoo doll
+	{ id = 7426, chance = 1000 }, -- amber staff
+	{ id = 8094, chance = 500 }, -- wand of voodoo
+	{ id = 3084, chance = 16667 }, -- protection amulet
+	{ id = 3029, chance = 16667 }, -- small sapphire
 }
 
 monster.attacks = {

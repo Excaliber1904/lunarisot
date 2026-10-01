@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 3 },
 	{ name = "sphinx feather", chance = 9300 },
@@ -87,6 +88,9 @@ monster.loot = {
 	{ name = "wand of defiance", chance = 1800 },
 	{ name = "magma monocle", chance = 1400 },
 	{ name = "magma legs", chance = 1300 },
+	{ id = 3038, chance = 5482 }, -- green gem
+	{ id = 3026, chance = 3307 }, -- white pearl
+	{ id = 3041, chance = 4300 }, -- blue gem
 }
 
 monster.attacks = {

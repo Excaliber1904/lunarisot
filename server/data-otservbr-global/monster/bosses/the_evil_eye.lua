@@ -74,13 +74,21 @@ monster.voices = {
 	{ text = "653768764!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5898, chance = 100000 }, -- bonelord eye
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 29 },
+	{ name = "gold coin", chance = 100000, maxCount = 229 },
 	{ name = "bonelord shield", chance = 13640 },
 	{ name = "bonelord helmet", chance = 500 },
+	{ id = 11512, chance = 100000 }, -- small flask of eyedrops
+	{ id = 3282, chance = 46032 }, -- morning star
+	{ id = 3409, chance = 41270 }, -- steel shield
+	{ id = 3285, chance = 28571 }, -- longsword
+	{ id = 3265, chance = 28571 }, -- two handed sword
+	{ id = 3059, chance = 41270 }, -- spellbook
+	{ id = 238, chance = 500 }, -- great mana potion
+	{ id = 811, chance = 120 }, -- terra mantle
+	{ id = 3065, chance = 120 }, -- terra rod
 }
 
 monster.attacks = {

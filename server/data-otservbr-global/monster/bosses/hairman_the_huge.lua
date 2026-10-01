@@ -70,10 +70,15 @@ monster.voices = {
 	{ text = "Ungh! Ungh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 60 },
+	{ name = "gold coin", chance = 100000, maxCount = 82 },
 	{ id = 3093, chance = 25000 }, -- club ring
-	{ name = "banana", chance = 25000, maxCount = 1 },
+	{ name = "banana", chance = 25000, maxCount = 2 },
+	{ id = 5883, chance = 18750 }, -- ape fur
+	{ id = 3357, chance = 6250 }, -- plate armor
+	{ id = 3050, chance = 1000 }, -- power ring
+	{ id = 3084, chance = 1000 }, -- protection amulet
 }
 
 monster.attacks = {

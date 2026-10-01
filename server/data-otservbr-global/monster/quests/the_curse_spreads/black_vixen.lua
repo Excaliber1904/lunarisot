@@ -76,18 +76,18 @@ monster.voices = {
 	{ text = "The slyness of foxes will deceive the unwary!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 82115, maxCount = 100 },
-	{ name = "gold coin", chance = 82115, maxCount = 100 },
+	{ name = "gold coin", chance = 82115, maxCount = 75 },
 	{ name = "platinum coin", chance = 100000, maxCount = 10 },
-	{ name = "assassin star", chance = 81070, maxCount = 9 },
+	{ name = "assassin star", chance = 81070, maxCount = 10 },
 	{ name = "black pearl", chance = 27154, maxCount = 2 },
 	{ name = "great mana potion", chance = 38512, maxCount = 2 },
 	{ name = "great spirit potion", chance = 41906, maxCount = 2 },
-	{ name = "small enchanted emerald", chance = 48042, maxCount = 2 },
+	{ name = "small enchanted emerald", chance = 48042, maxCount = 3 },
 	{ name = "ultimate mana potion", chance = 13577, maxCount = 2 },
 	{ name = "ultimate spirit potion", chance = 16710, maxCount = 2 },
-	{ name = "fox paw", chance = 100000, maxCount = 2 },
+	{ name = "fox paw", chance = 100000 },
 	{ name = "moonlight rod", chance = 7702 },
 	{ id = 3049, chance = 9922 }, -- stealth ring
 	{ name = "werefox tail", chance = 100000 },
@@ -101,6 +101,8 @@ monster.loot = {
 	{ name = "foxtail", chance = 100 },
 	{ name = "wolf backpack", chance = 100 },
 	{ name = "silver token", chance = 100 },
+	{ id = 22083, chance = 2216 }, -- moonlight crystals
+	{ id = 3055, chance = 391 }, -- platinum amulet
 }
 
 monster.attacks = {

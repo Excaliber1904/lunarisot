@@ -78,10 +78,10 @@ monster.voices = {
 	{ text = "Psssst, I am over chhhere.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 7000, maxCount = 3 },
-	{ name = "gold coin", chance = 50000, maxCount = 90 },
-	{ name = "gold coin", chance = 50000, maxCount = 70 },
+	{ name = "gold coin", chance = 50000, maxCount = 160 },
 	{ name = "yellow gem", chance = 5000 },
 	{ id = 3049, chance = 5000 }, -- stealth ring
 	{ name = "boots of haste", chance = 1500 },
@@ -92,6 +92,8 @@ monster.loot = {
 	{ name = "power bolt", chance = 10000, maxCount = 3 },
 	{ name = "onyx arrow", chance = 10000, maxCount = 2 },
 	{ name = "great health potion", chance = 7000 },
+	{ id = 3585, chance = 82286, maxCount = 2 }, -- red apple
+	{ id = 10290, chance = 1143 }, -- mini mummy
 }
 
 monster.attacks = {

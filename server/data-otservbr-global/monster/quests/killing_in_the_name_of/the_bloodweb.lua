@@ -63,9 +63,10 @@ monster.voices = {
 	{ text = "Screeech!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 237, chance = 100000 }, -- strong mana potion
-	{ id = 5879, chance = 50000 }, -- spider silk
+	{ id = 5879, chance = 50000, maxCount = 3 }, -- spider silk
 	{ id = 829, chance = 33333 }, -- glacier mask
 	{ id = 823, chance = 33333 }, -- glacier kilt
 	{ id = 10389, chance = 20000 }, -- sai
@@ -75,6 +76,8 @@ monster.loot = {
 	{ id = 3371, chance = 5555 }, -- knight legs
 	{ id = 7290, chance = 3703 }, -- shard
 	{ id = 3053, chance = 3703 }, -- time ring
+	{ id = 3035, chance = 100000, maxCount = 9 }, -- platinum coin
+	{ id = 7441, chance = 99254 }, -- ice cube
 }
 
 monster.attacks = {

@@ -72,21 +72,21 @@ monster.light = {
 
 monster.voices = {}
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 21 },
+	{ name = "platinum coin", chance = 100000, maxCount = 20 },
 	{ name = "werecrocodile tongue", chance = 10800 },
 	{ name = "war hammer", chance = 5000 },
 	{ name = "ham", chance = 5500, maxCount = 2 },
 	{ name = "moonlight crystals", chance = 3000 },
 	{ name = "violet gem", chance = 1370 },
-	{ name = "green crystal shard", chance = 2800 },
 	{ name = "ornate crossbow", chance = 680 },
 	{ name = "terra mantle", chance = 2190 },
 	{ name = "golden sun coin", chance = 1820 },
 	{ name = "sun brooch", chance = 680 },
 	{ name = "swamplair armor", chance = 230 },
-	{ id = 43916, chance = 200 }, -- werecrocodile trophy
+	{ id = 50150, chance = 1667 }, -- ring of orange plasma
 }
 
 monster.attacks = {

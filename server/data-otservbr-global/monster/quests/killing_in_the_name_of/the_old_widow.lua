@@ -68,10 +68,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 99 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 100000, maxCount = 10 }, -- platinum coin
-	{ id = 5879, chance = 100000 }, -- spider silk
+	{ id = 5879, chance = 100000, maxCount = 3 }, -- spider silk
 	{ id = 3351, chance = 100000 }, -- steel helmet
 	{ id = 239, chance = 100000, maxCount = 4 }, -- great health potion
 	{ id = 3370, chance = 50000 }, -- knight armor

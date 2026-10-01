@@ -79,9 +79,9 @@ monster.voices = {
 	{ text = "Peak a boo, I killed you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 53 },
+	{ name = "gold coin", chance = 50000, maxCount = 155 },
 	{ name = "platinum coin", chance = 961, maxCount = 3 },
 	{ name = "crown helmet", chance = 666 },
 	{ name = "meat", chance = 50000, maxCount = 4 },

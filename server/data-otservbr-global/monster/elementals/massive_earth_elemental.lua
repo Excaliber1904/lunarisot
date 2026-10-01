@@ -76,11 +76,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small stone", chance = 25280, maxCount = 10 },
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
-	{ name = "gold coin", chance = 32000, maxCount = 41 },
+	{ name = "gold coin", chance = 32000, maxCount = 241 },
 	{ name = "stone skin amulet", chance = 980 },
 	{ name = "protection amulet", chance = 1580 },
 	{ id = 3097, chance = 2790 }, -- dwarven ring
@@ -91,6 +90,8 @@ monster.loot = {
 	{ name = "lump of earth", chance = 40680 },
 	{ name = "clay lump", chance = 480 },
 	{ id = 12600, chance = 430 }, -- coal
+	{ id = 3028, chance = 4718, maxCount = 2 }, -- small diamond
+	{ id = 3048, chance = 3117 }, -- might ring
 }
 
 monster.attacks = {

@@ -75,11 +75,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 24 },
-	{ name = "gold ingot", chance = 11820, maxCount = 2 },
+	{ name = "platinum coin", chance = 70000, minCount = 2, maxCount = 28 },
+	{ name = "gold ingot", chance = 11820 },
 	{ id = 3039, chance = 14550, maxCount = 1 }, -- red gem
-	{ name = "violet crystal shard", chance = 6360, maxCount = 3 },
+	{ name = "violet crystal shard", chance = 6360 },
 	{ name = "green crystal shard", chance = 5450 },
 	{ name = "blue crystal shard", chance = 5450 },
 	{ name = "tremendous tyrant shell", chance = 4550 },
@@ -96,6 +97,7 @@ monster.loot = {
 	{ name = "elven amulet", chance = 2730 },
 	{ name = "focus cape", chance = 1820 },
 	{ name = "glacier robe", chance = 4555 },
+	{ id = 822, chance = 3758 }, -- lightning legs
 }
 
 monster.attacks = {

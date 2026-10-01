@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "For the pharao!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50000, maxCount = 15 },
 	{ name = "scarab coin", chance = 2600 },
@@ -84,6 +85,7 @@ monster.loot = {
 	{ id = 3307, chance = 1640 }, -- scimitar
 	{ name = "brown mushroom", chance = 6120, maxCount = 2 },
 	{ name = "pelvis bone", chance = 8700 },
+	{ id = 3081, chance = 1279 }, -- stone skin amulet
 }
 
 monster.attacks = {

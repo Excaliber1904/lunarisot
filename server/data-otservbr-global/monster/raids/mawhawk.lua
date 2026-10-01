@@ -69,11 +69,12 @@ monster.voices = {
 	{ text = "Watch my maws!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 20062, chance = 30000, maxCount = 2 }, -- cluster of solace
 	{ id = 20198, chance = 30000 }, -- frazzle tongue
 	{ id = 20264, chance = 30000, maxCount = 2, unique = true }, -- unrealized dream
-	{ id = 3031, chance = 10000, maxCount = 100 }, -- gold coin
+	{ id = 3031, chance = 10000, maxCount = 101 }, -- gold coin
 	{ id = 3035, chance = 10000, maxCount = 25 }, -- platinum coin
 	{ id = 3280, chance = 10000 }, -- fire sword
 	{ id = 5880, chance = 10000 }, -- iron ore
@@ -84,9 +85,11 @@ monster.loot = {
 	{ id = 7407, chance = 10000 }, -- haunted blade
 	{ id = 7418, chance = 10000 }, -- nightmare blade
 	{ id = 16120, chance = 10000, maxCount = 3 }, -- violet crystal shard
-	{ id = 16121, chance = 10000, maxCount = 3 }, -- green crystal shard
+	{ id = 16121, chance = 10000, maxCount = 5 }, -- green crystal shard
 	{ id = 16122, chance = 10000, maxCount = 5 }, -- green crystal splinter
 	{ id = 16124, chance = 10000, maxCount = 5 }, -- blue crystal splinter
+	{ id = 16123, chance = 23077, minCount = 5, maxCount = 5 }, -- brown crystal splinter
+	{ id = 16119, chance = 13462, maxCount = 4 }, -- blue crystal shard
 }
 
 monster.attacks = {

@@ -66,6 +66,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 11452, chance = 3700 }, -- broken shamanic staff
 	{ id = 3597, chance = 11110, maxCount = 2 }, -- corncob
@@ -75,6 +76,7 @@ monster.loot = {
 	{ id = 3277, chance = 55560 }, -- spear
 	{ id = 3378, chance = 3700 }, -- studded armor
 	{ id = 3362, chance = 11110 }, -- studded legs
+	{ id = 2824, chance = 1000 }, -- book
 }
 
 monster.attacks = {

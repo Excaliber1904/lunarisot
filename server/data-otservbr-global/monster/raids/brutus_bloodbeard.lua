@@ -62,6 +62,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6099, chance = 100000 }, -- brutus bloodbeard's hat
 	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
@@ -70,6 +71,11 @@ monster.loot = {
 	{ id = 3370, chance = 25000 }, -- knight armor
 	{ id = 3577, chance = 25000 }, -- meat
 	{ id = 3357, chance = 25000 }, -- plate armor
+	{ id = 3028, chance = 21429 }, -- small diamond
+	{ id = 9185, chance = 2500 }, -- very old piece of paper
+	{ id = 239, chance = 500 }, -- great health potion
+	{ id = 5926, chance = 500 }, -- pirate backpack
+	{ id = 3084, chance = 500 }, -- protection amulet
 }
 
 monster.attacks = {

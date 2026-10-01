@@ -75,21 +75,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 18 },
+	{ name = "platinum coin", chance = 70000, maxCount = 11 },
 	{ name = "terra rod", chance = 30090 },
 	{ name = "emerald bangle", chance = 18580, maxCount = 1 },
-	{ name = "brown crystal splinter", chance = 8850, maxCount = 3 },
+	{ name = "brown crystal splinter", chance = 8850 },
 	{ id = 3039, chance = 10620, maxCount = 1 }, -- red gem
-	{ name = "green crystal splinter", chance = 6190, maxCount = 3 },
-	{ name = "small diamond", chance = 9730, maxCount = 6 },
-	{ name = "varnished diremaw legs", chance = 13270, maxCount = 4 },
-	{ name = "violet crystal shard", chance = 9730, maxCount = 3 },
+	{ name = "green crystal splinter", chance = 6190 },
+	{ name = "small diamond", chance = 9730 },
+	{ name = "varnished diremaw legs", chance = 13270 },
+	{ name = "violet crystal shard", chance = 9730 },
 	{ name = "cyan crystal fragment", chance = 5310 },
 	{ name = "varnished diremaw brainpan", chance = 2650 },
 	{ name = "green gem", chance = 6190, maxCount = 1 },
-	{ name = "small emerald", chance = 9730, maxCount = 5 },
-	{ name = "green crystal shard", chance = 11500, maxCount = 3 },
+	{ name = "small emerald", chance = 9730 },
+	{ name = "green crystal shard", chance = 11500 },
 	{ name = "hailstorm rod", chance = 6190 },
 	{ name = "diamond sceptre", chance = 2650 },
 	{ name = "wand of starstorm", chance = 2650 },

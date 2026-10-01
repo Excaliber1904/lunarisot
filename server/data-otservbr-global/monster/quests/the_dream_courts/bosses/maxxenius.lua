@@ -71,6 +71,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 23529, chance = 14290 }, -- ring of blue plasma
 	{ id = 23529, chance = 3570 }, -- ring of blue plasma
@@ -81,11 +82,11 @@ monster.loot = {
 	{ id = 23542, chance = 3570 }, -- collar of blue plasma
 	{ id = 23543, chance = 10710 }, -- collar of green plasma
 	{ id = 23544, chance = 17860 }, -- collar of red plasma
-	{ id = 3039, chance = 28570 }, -- red gem
+	{ id = 3039, chance = 28570, maxCount = 2 }, -- red gem
 	{ name = "abyss hammer", chance = 3570 },
 	{ name = "berserk potion", chance = 28570, maxCount = 19 },
-	{ name = "blue gem", chance = 10710 },
-	{ name = "bullseye potion", chance = 10710 },
+	{ name = "blue gem", chance = 10710, maxCount = 2 },
+	{ name = "bullseye potion", chance = 10710, minCount = 10, maxCount = 10 },
 	{ name = "chaos mace", chance = 7140 },
 	{ name = "crystal coin", chance = 14290, maxCount = 3 },
 	{ name = "energized limb", chance = 3570 },
@@ -93,28 +94,31 @@ monster.loot = {
 	{ name = "giant ruby", chance = 17860 },
 	{ id = 282, chance = 21430 }, -- giant shimmering pearl
 	{ name = "gold ingot", chance = 14290 },
-	{ name = "gold token", chance = 60710 },
+	{ name = "gold token", chance = 60710, maxCount = 3 },
 	{ name = "green gem", chance = 28570 },
 	{ name = "huge chunk of crude iron", chance = 42860 },
 	{ name = "magic sulphur", chance = 3570 },
-	{ name = "mastermind potion", chance = 42860, maxCount = 6 },
+	{ name = "mastermind potion", chance = 42860, minCount = 10, maxCount = 10 },
 	{ id = 49271, chance = 42860, maxCount = 6 }, -- transcendence potion
 	{ name = "maxxenius head", chance = 7140 },
 	{ name = "mysterious remains", chance = 85710 },
 	{ name = "ornate locket", chance = 14290 },
 	{ name = "piggy bank", chance = 89290 },
-	{ name = "platinum coin", chance = 100000, maxCount = 6 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "pomegranate", chance = 21430 },
 	{ name = "ring of the sky", chance = 7140 },
 	{ name = "royal star", chance = 57140, maxCount = 194 },
-	{ name = "silver token", chance = 96430, maxCount = 3 },
+	{ name = "silver token", chance = 96430, maxCount = 4 },
 	{ name = "skull staff", chance = 21430 },
 	{ name = "soul stone", chance = 14290 },
 	{ name = "supreme health potion", chance = 85710, maxCount = 32 },
 	{ name = "ultimate mana potion", chance = 42860, maxCount = 14 },
-	{ name = "ultimate spirit potion", chance = 64290, maxCount = 20 },
+	{ name = "ultimate spirit potion", chance = 64290, maxCount = 60 },
 	{ name = "violet gem", chance = 3570 },
 	{ name = "yellow gem", chance = 50000, maxCount = 2 },
+	{ id = 29426, chance = 3175 }, -- brain in a jar
+	{ id = 30171, chance = 1000 }, -- purple tendril lantern
+	{ id = 3341, chance = 1000 }, -- arcane staff
 }
 
 monster.attacks = {

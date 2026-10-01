@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3007, chance = 1650 }, -- crystal ring
 	{ name = "silver brooch", chance = 4000 },
@@ -88,6 +89,8 @@ monster.loot = {
 	{ name = "gauze bandage", chance = 10000 },
 	{ name = "flask of embalming fluid", chance = 12600 },
 	{ id = 12483, chance = 2400 }, -- pharaoh banner
+	{ id = 3081, chance = 1351 }, -- stone skin amulet
+	{ id = 10290, chance = 120 }, -- mini mummy
 }
 
 monster.attacks = {

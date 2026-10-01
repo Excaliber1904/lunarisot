@@ -75,6 +75,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
@@ -104,6 +105,7 @@ monster.loot = {
 	{ name = "cluster of solace", chance = 8920 },
 	{ name = "frazzle tongue", chance = 15000 },
 	{ name = "frazzle skin", chance = 14000 },
+	{ id = 3125, chance = 7719 }, -- remains of a fish
 }
 
 monster.attacks = {

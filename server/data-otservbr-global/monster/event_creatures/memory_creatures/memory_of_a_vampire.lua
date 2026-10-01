@@ -60,8 +60,8 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "emerald bangle", chance = 230 },
 	{ name = "black pearl", chance = 1800 },
 	{ name = "gold coin", chance = 90230, maxCount = 60 },
 	{ name = "bronze amulet", chance = 220 },
@@ -73,6 +73,10 @@ monster.loot = {
 	{ name = "grave flower", chance = 1910 },
 	{ name = "special fx box", chance = 1500 },
 	{ name = "strong health potion", chance = 1500 },
+	{ id = 3035, chance = 49333 }, -- platinum coin
+	{ id = 37531, chance = 2222 }, -- candy floss
+	{ id = 37530, chance = 889 }, -- bottle of champagne
+	{ id = 3114, chance = 6222 }, -- skull
 }
 
 monster.attacks = {

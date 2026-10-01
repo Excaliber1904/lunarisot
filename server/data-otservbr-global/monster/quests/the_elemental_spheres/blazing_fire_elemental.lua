@@ -60,11 +60,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 10000, maxCount = 40 },
-	{ name = "flaming arrow", chance = 5000, maxCount = 4 },
+	{ name = "gold coin", chance = 10000, maxCount = 125 },
+	{ name = "flaming arrow", chance = 5000, maxCount = 3 },
 	{ name = "glimmering soil", chance = 2500 },
 	{ name = "fiery heart", chance = 5475 },
+	{ id = 12600, chance = 472 }, -- coal
 }
 
 monster.attacks = {

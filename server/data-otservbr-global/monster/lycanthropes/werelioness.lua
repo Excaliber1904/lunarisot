@@ -68,15 +68,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
-	{ name = "gold coin", chance = 100000, maxCount = 60 },
-	{ name = "small enchanted sapphire", chance = 5000, maxCount = 2 },
-	{ name = "black pearl", chance = 5000, maxCount = 2 },
-	{ name = "ham", chance = 5000, maxCount = 2 },
-	{ name = "meat", chance = 5000, maxCount = 2 },
-	{ name = "soul orb", chance = 5000, maxCount = 2 },
-	{ name = "white pearl", chance = 1500, maxCount = 2 },
+	{ name = "platinum coin", chance = 100000, maxCount = 7 },
+	{ name = "gold coin", chance = 100000, maxCount = 99 },
+	{ name = "small enchanted sapphire", chance = 5000, maxCount = 6 },
+	{ name = "black pearl", chance = 5000 },
+	{ name = "ham", chance = 5000, maxCount = 3 },
+	{ name = "meat", chance = 5000 },
+	{ name = "soul orb", chance = 5000 },
+	{ name = "white pearl", chance = 1500 },
 	{ name = "ankh", chance = 5000 },
 	{ name = "crystal sword", chance = 5000 },
 	{ name = "serpent sword", chance = 5000 },
@@ -84,12 +85,13 @@ monster.loot = {
 	{ name = "lion's mane", chance = 5000 },
 	{ name = "lightning headband", chance = 1500 },
 	{ name = "steel helmet", chance = 1500 },
-	{ name = "doublet", chance = 1500 },
 	{ name = "ivory carving", chance = 1500 },
 	{ name = "magma legs", chance = 500 },
 	{ name = "crown helmet", chance = 500 },
 	{ name = "white silk flower", chance = 200 },
 	{ name = "lion figurine", chance = 100 },
+	{ id = 22083, chance = 1029 }, -- moonlight crystals
+	{ id = 3355, chance = 10395 }, -- leather helmet
 }
 
 monster.attacks = {

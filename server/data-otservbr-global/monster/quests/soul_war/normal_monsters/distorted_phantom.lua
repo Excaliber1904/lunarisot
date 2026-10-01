@@ -82,6 +82,7 @@ monster.voices = {
 	{ text = "Too late... No turning back now.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 74920 },
 	{ name = "great spirit potion", chance = 27010, maxCount = 5 },
@@ -97,6 +98,7 @@ monster.loot = {
 	{ id = 23531, chance = 1930 }, -- ring of green plasma
 	{ name = "glacial rod", chance = 1290 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 3081, chance = 1691 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -70,6 +70,7 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 11755, maxCount = 1 },
 	{ name = "lichen gobbler", chance = 9121, maxCount = 1 },
@@ -82,6 +83,7 @@ monster.loot = {
 	{ name = "yellow gem", chance = 13520, maxCount = 1 },
 	{ name = "brown mushroom", chance = 6422, maxCount = 3 },
 	{ name = "terra amulet", chance = 13122, maxCount = 1 },
+	{ id = 7404, chance = 1000 }, -- assassin dagger
 }
 
 monster.attacks = {

@@ -85,6 +85,7 @@ monster.voices = {
 	{ text = "AHHH! THE POWER!!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 5000, minCount = 1, maxCount = 3 },
 	{ name = "platinum coin", chance = 5000, minCount = 50, maxCount = 100 },
@@ -93,7 +94,7 @@ monster.loot = {
 	{ name = "great spirit potion", chance = 2900, maxCount = 6 },
 	{ name = "ultimate mana potion", chance = 3000, minCount = 20, maxCount = 40 },
 	{ name = "ultimate health potion", chance = 3500, minCount = 10, maxCount = 20 },
-	{ name = "supreme health potion", chance = 2900, minCount = 5, maxCount = 10 },
+	{ name = "supreme health potion", chance = 2900, minCount = 4, maxCount = 10 },
 	{ name = "ultimate spirit potion", chance = 3500, minCount = 2, maxCount = 14 },
 	{ name = "blue gem", chance = 2900, maxCount = 2 },
 	{ id = 3039, chance = 2500, maxCount = 2 }, -- red gem
@@ -149,6 +150,7 @@ monster.loot = {
 	{ name = "dreadfire headpiece", chance = 100 },
 	{ name = "demonfang mask", chance = 100 },
 	-- { name = "demon mengu", chance = 300 }, -- monk item, not implemented
+	{ id = 50189, chance = 1000 }, -- demon mengu
 }
 
 monster.attacks = {

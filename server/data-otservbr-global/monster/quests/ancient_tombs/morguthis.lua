@@ -79,11 +79,11 @@ monster.voices = {
 	{ text = "Another one to bite the dust!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3019, chance = 500 }, -- demonbone amulet
 	{ name = "black pearl", chance = 7000 },
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
-	{ name = "gold coin", chance = 50000, maxCount = 73 },
+	{ name = "gold coin", chance = 50000, maxCount = 221 },
 	{ name = "stone skin amulet", chance = 7000 },
 	{ name = "sword hilt", chance = 100000 },
 	{ name = "knight axe", chance = 7000 },
@@ -91,6 +91,7 @@ monster.loot = {
 	{ name = "steel boots", chance = 500 },
 	{ name = "assassin star", chance = 500, maxCount = 3 },
 	{ name = "great health potion", chance = 1500 },
+	{ id = 10290, chance = 133 }, -- mini mummy
 }
 
 monster.attacks = {

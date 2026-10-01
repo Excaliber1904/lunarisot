@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Feel the vibration!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 66670 },
 	{ name = "ultimate health potion", chance = 27960, maxCount = 5 },
@@ -99,6 +100,8 @@ monster.loot = {
 	{ id = 23529, chance = 1080 }, -- ring of blue plasma
 	{ name = "green gem", chance = 1080 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 282, chance = 5827 }, -- giant shimmering pearl
+	{ id = 3081, chance = 359 }, -- stone skin amulet
 }
 
 monster.attacks = {

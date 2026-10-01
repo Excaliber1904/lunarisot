@@ -67,9 +67,12 @@ monster.voices = {
 	{ text = "Yooooouuuuu...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 236, chance = 15000 }, -- strong health potion
 	{ id = 3039, chance = 6000 }, -- red gem
+	{ id = 237, chance = 3540 }, -- strong mana potion
+	{ id = 22193, chance = 2655 }, -- onyx chip
 }
 
 monster.attacks = {

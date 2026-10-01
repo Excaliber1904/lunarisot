@@ -60,9 +60,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 85 }, -- gold coin
-	{ id = 3448, chance = 11900, maxCount = 11 }, -- poison arrow
+	{ id = 3031, chance = 100000, maxCount = 195 }, -- gold coin
+	{ id = 3448, chance = 11900, maxCount = 12 }, -- poison arrow
 	{ id = 3557, chance = 7933 }, -- plate legs
 	{ id = 3357, chance = 10010 }, -- plate armor
 	{ id = 3351, chance = 4945 }, -- steel helmet
@@ -70,6 +71,10 @@ monster.loot = {
 	{ id = 3371, chance = 850 }, -- knight legs
 	{ id = 3055, chance = 280 }, -- platinum amulet
 	{ id = 3370, chance = 500 }, -- knight armor
+	{ id = 3265, chance = 5085 }, -- two handed sword
+	{ id = 5879, chance = 1982 }, -- spider silk
+	{ id = 3053, chance = 717 }, -- time ring
+	{ id = 828, chance = 272 }, -- lightning headband
 }
 
 monster.attacks = {

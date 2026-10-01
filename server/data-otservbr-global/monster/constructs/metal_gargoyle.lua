@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "*stomp*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 199 }, -- gold coin
 	{ id = 21755, chance = 1490 }, -- bronze gear wheel
 	{ id = 21193, chance = 17160 }, -- metal jaw
 	{ id = 3035, chance = 43280, maxCount = 2 }, -- platinum coin
@@ -93,6 +94,7 @@ monster.loot = {
 	{ id = 21169, chance = 1490 }, -- metal spats
 	{ id = 21168, chance = 1490 }, -- alloy legs
 	{ id = 8896, chance = 2990 }, -- slightly rusted armor
+	{ id = 5880, chance = 410 }, -- iron ore
 }
 
 monster.attacks = {

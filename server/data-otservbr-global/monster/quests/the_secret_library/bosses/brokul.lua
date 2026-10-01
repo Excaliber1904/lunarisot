@@ -78,10 +78,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "small sapphire", chance = 2854, maxCount = 10 },
-	{ name = "gold coin", chance = 70000, maxCount = 60 },
-	{ name = "platinum coin", chance = 80000, maxCount = 10 },
+	{ name = "platinum coin", chance = 80000, maxCount = 9 },
 	{ name = "gold ingot", chance = 3448, maxCount = 10 },
 	{ name = "broccoli", chance = 2439, maxCount = 10 },
 	{ name = "small diamond", chance = 498, maxCount = 10 },
@@ -90,6 +89,7 @@ monster.loot = {
 	{ name = "deepling ceremonial dagger", chance = 200 },
 	{ name = "deepling fork", chance = 200 },
 	{ name = "true book of death", chance = 70000 },
+	{ id = 3027, chance = 990 }, -- black pearl
 }
 
 monster.attacks = {

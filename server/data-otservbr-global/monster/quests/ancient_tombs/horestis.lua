@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "I might be dead but I'm not gone!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 12509, chance = 100000 }, -- scorpion sceptre
 	{ id = 3031, chance = 95000, maxCount = 243 }, -- gold coin
@@ -87,8 +88,10 @@ monster.loot = {
 	{ id = 239, chance = 5000, maxCount = 4 }, -- great health potion
 	{ id = 3334, chance = 5000 }, -- pharaoh sword
 	{ id = 10290, chance = 2500 }, -- mini mummy
-	{ id = 8897, chance = 2500 }, -- heavily rusted legs
 	{ id = 3335, chance = 2500 }, -- twin axe
+	{ id = 8899, chance = 120 }, -- slightly rusted legs
+	{ id = 8896, chance = 120 }, -- slightly rusted armor
+	{ id = 3360, chance = 120 }, -- golden armor
 }
 
 monster.attacks = {

@@ -76,10 +76,10 @@ monster.voices = {
 	{ text = "Creak!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "gold coin", chance = 100000, maxCount = 98 },
-	{ name = "platinum coin", chance = 95000, maxCount = 7 },
+	{ name = "gold coin", chance = 100000, minCount = 3, maxCount = 198 },
+	{ name = "platinum coin", chance = 95000, maxCount = 9 },
 	{ id = 3053, chance = 1000 }, -- time ring
 	{ name = "tower shield", chance = 620 },
 	{ name = "titan axe", chance = 1540 },

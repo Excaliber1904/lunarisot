@@ -62,15 +62,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 160 },
-	{ name = "small topaz", chance = 7000, maxCount = 2 },
+	{ name = "gold coin", chance = 100000, maxCount = 196 },
+	{ name = "small topaz", chance = 7000, maxCount = 4 },
 	{ name = "great mana potion", chance = 18830, maxCount = 2 },
 	{ name = "bronze gear wheel", chance = 3000 },
-	{ name = "small emerald", chance = 7430, maxCount = 2 },
+	{ name = "small emerald", chance = 7430, maxCount = 4 },
 	{ id = 37531, chance = 5155 }, -- candy floss
 	{ name = "special fx box", chance = 1500 },
 	{ name = "heat core", chance = 5155 },
+	{ id = 7643, chance = 4762 }, -- ultimate health potion
+	{ id = 3037, chance = 794 }, -- yellow gem
 }
 
 monster.attacks = {

@@ -72,22 +72,28 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "small sapphire", chance = 8700, maxCount = 5 },
-	{ name = "platinum coin", chance = 87000, maxCount = 50 },
-	{ id = 28570, chance = 500, maxCount = 10 }, -- glowing rune
+	{ name = "small sapphire", chance = 8700, maxCount = 12 },
+	{ name = "platinum coin", chance = 87000, maxCount = 21 },
+	{ id = 28570, chance = 500, maxCount = 5 }, -- glowing rune
 	{ id = 3051, chance = 8700 }, -- energy ring
 	{ id = 7441, chance = 4000 }, -- ice cube
-	{ name = "shard", chance = 250, maxCount = 3 },
 	{ name = "glacier mask", chance = 250 },
 	{ name = "hailstorm rod", chance = 250 },
 	{ name = "life crystal", chance = 8700 },
-	{ name = "great mana potion", chance = 900, maxCount = 6 },
 	{ name = "golden mug", chance = 500 },
-	{ name = "glowing rune", chance = 500, maxCount = 10 },
 	{ id = 3051, chance = 8700 }, -- energy ring
 	{ name = "quill", chance = 250 },
-	{ name = "small diamond", chance = 500, maxCount = 5 },
+	{ name = "small diamond", chance = 500, maxCount = 12 },
+	{ id = 23373, chance = 17420, maxCount = 2 }, -- ultimate mana potion
+	{ id = 7387, chance = 4628 }, -- diamond sceptre
+	{ id = 815, chance = 2997 }, -- glacier amulet
+	{ id = 3333, chance = 2886 }, -- crystal mace
+	{ id = 7437, chance = 888 }, -- sapphire hammer
+	{ id = 16118, chance = 965 }, -- glacial rod
+	{ id = 8050, chance = 188 }, -- crystalline armor
+	{ id = 9303, chance = 367 }, -- leviathan's amulet
 }
 
 monster.attacks = {

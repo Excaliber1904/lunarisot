@@ -62,8 +62,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "dirty fur", chance = 53750 },
 	{ id = 3130, chance = 8300 }, -- twigs
 	{ name = "fishbone", chance = 9500 },
@@ -93,6 +94,7 @@ monster.loot = {
 	{ name = "lion wand", chance = 35 },
 	{ name = "lion amulet", chance = 35 },
 	{ name = "lion rod", chance = 35 },
+	{ id = 50162, chance = 1000 }, -- lion claws
 }
 
 monster.attacks = {

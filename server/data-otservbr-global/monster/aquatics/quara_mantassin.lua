@@ -74,11 +74,11 @@ monster.voices = {
 	{ text = "Zuerk Pachak!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 5000, maxCount = 100 },
-	{ name = "gold coin", chance = 29000, maxCount = 29 },
+	{ name = "gold coin", chance = 5000, maxCount = 130 },
 	{ name = "mantassin tail", chance = 12600 },
-	{ name = "shrimp", chance = 5170, maxCount = 5 },
+	{ name = "shrimp", chance = 5170, maxCount = 3 },
 	{ name = "halberd", chance = 4970 },
 	{ name = "small sapphire", chance = 1130 },
 	{ name = "cape", chance = 1090 },

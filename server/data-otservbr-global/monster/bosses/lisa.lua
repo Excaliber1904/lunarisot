@@ -67,6 +67,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "bowl of glooth soup", chance = 55000, maxCount = 5 },
 	{ name = "glooth sandwich", chance = 34500, maxCount = 5 },
@@ -74,9 +75,9 @@ monster.loot = {
 	{ name = "great mana potion", chance = 33000, maxCount = 5 },
 	{ name = "great spirit potion", chance = 33000, maxCount = 5 },
 	{ name = "glooth steak", chance = 28000, maxCount = 5 },
-	{ name = "slimy leaf tentacle", chance = 22000, maxCount = 3 },
+	{ name = "slimy leaf tentacle", chance = 22000, maxCount = 5 },
 	{ name = "small amethyst", chance = 21000, maxCount = 5 },
-	{ name = "small diamond", chance = 18000, maxCount = 5 },
+	{ name = "small diamond", chance = 18000, maxCount = 9 },
 	{ name = "small ruby", chance = 16000, maxCount = 5 },
 	{ name = "small topaz", chance = 14800, maxCount = 5 },
 	{ name = "glooth club", chance = 10500 },
@@ -89,6 +90,9 @@ monster.loot = {
 	{ id = 3039, chance = 2600 }, -- red gem
 	{ name = "yellow gem", chance = 2500 },
 	{ name = "lisa's doll", chance = 300 },
+	{ id = 3031, chance = 100000 }, -- gold coin
+	{ id = 3032, chance = 20755, maxCount = 9 }, -- small emerald
+	{ id = 3029, chance = 18868, maxCount = 9 }, -- small sapphire
 }
 
 monster.attacks = {

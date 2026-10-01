@@ -59,6 +59,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 21470, chance = 9450, maxCount = 10 }, -- simple arrow
 	{ id = 3031, chance = 100000, maxCount = 12 }, -- gold coin
@@ -68,6 +69,7 @@ monster.loot = {
 	{ id = 3426, chance = 2670 }, -- studded shield
 	{ id = 17822, chance = 20250 }, -- swampling moss
 	{ id = 3723, chance = 18200, maxCount = 4 }, -- white mushroom
+	{ id = 3276, chance = 3852 }, -- hatchet
 }
 
 monster.attacks = {

@@ -67,10 +67,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 24942, chance = 100000 }, -- bones of zorvorax
-	{ id = 3031, chance = 100000, maxCount = 24 }, -- gold coin
-	{ id = 239, chance = 20000, maxCount = 3 }, -- great health potion
+	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
+	{ id = 239, chance = 20000, maxCount = 5 }, -- great health potion
 	{ id = 7642, chance = 20000, maxCount = 3 }, -- great spirit potion
 	{ id = 12304, chance = 500 }, -- maxilla maximus
 	{ id = 3035, chance = 40000, maxCount = 4 }, -- platinum coin
@@ -82,6 +83,9 @@ monster.loot = {
 	{ id = 8896, chance = 26670 }, -- slightly rusted armor
 	{ id = 6299, chance = 13330 }, -- death ring
 	{ id = 10316, chance = 50000, maxCount = 2 }, -- unholy bone
+	{ id = 6499, chance = 28307, maxCount = 2 }, -- demonic essence
+	{ id = 5925, chance = 31217 }, -- hardened bone
+	{ id = 238, chance = 35450, maxCount = 3 }, -- great mana potion
 }
 
 monster.attacks = {

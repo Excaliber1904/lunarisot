@@ -79,11 +79,13 @@ monster.voices = {
 	{ text = "PROVE YOUR WORTH, BLEED!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 199 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
 	{ id = 25743, chance = 2310 }, -- bed of nails
 	{ id = 25742, chance = 12690 }, -- fig leaf
 	{ id = 24961, chance = 6920 }, -- tiger eye
+	{ id = 25744, chance = 992 }, -- torn shirt
 }
 
 monster.attacks = {

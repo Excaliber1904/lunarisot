@@ -59,19 +59,19 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 32000, maxCount = 100 },
+	{ name = "gold coin", chance = 32000, maxCount = 206 },
 	{ name = "small emerald", chance = 2520, maxCount = 4 },
 	{ name = "tower shield", chance = 1040 },
-	{ name = "lizard leather", chance = 1000 },
-	{ name = "lizard scale", chance = 970 },
 	{ name = "strong health potion", chance = 11925 },
 	{ name = "great health potion", chance = 7070 },
-	{ name = "red lantern", chance = 1220 },
 	{ name = "bunch of ripe rice", chance = 4950 },
 	{ name = "zaoan legs", chance = 720 },
 	{ name = "special fx box", chance = 1500 },
 	{ id = 37531, chance = 5155 }, -- candy floss
+	{ id = 3035, chance = 5115, maxCount = 2 }, -- platinum coin
+	{ id = 10386, chance = 353 }, -- Zaoan shoes
 }
 
 monster.attacks = {

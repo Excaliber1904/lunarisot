@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "*glibb*", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 80 }, -- gold coin
 	{ id = 3035, chance = 10390 }, -- platinum coin
@@ -91,6 +92,7 @@ monster.loot = {
 	{ id = 21183, chance = 130 }, -- glooth amulet
 	{ id = 21180, chance = 60 }, -- glooth axe
 	{ id = 21158, chance = 460 }, -- glooth spear
+	{ id = 3081, chance = 58 }, -- stone skin amulet
 }
 
 monster.attacks = {

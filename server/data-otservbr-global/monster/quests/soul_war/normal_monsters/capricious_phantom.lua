@@ -83,6 +83,7 @@ monster.voices = {
 	{ text = "You will leak blood.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 77650 },
 	{ name = "great spirit potion", chance = 61410, maxCount = 5 },
@@ -98,6 +99,7 @@ monster.loot = {
 	{ name = "glacial rod", chance = 940 },
 	{ name = "ornate crossbow", chance = 940 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 3081, chance = 323 }, -- stone skin amulet
 }
 
 monster.attacks = {

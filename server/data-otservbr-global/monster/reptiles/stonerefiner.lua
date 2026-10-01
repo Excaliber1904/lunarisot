@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "nomnomnom", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 50930, maxCount = 4 },
 	{ name = "rare earth", chance = 39750, maxCount = 2 },
@@ -85,7 +86,8 @@ monster.loot = {
 	{ name = "glob of acid slime", chance = 23680 },
 	{ name = "stonerefiner's skull", chance = 20110 },
 	{ name = "poisonous slime", chance = 20040, maxCount = 3 },
-	{ name = "half-digested stones", chance = 15210, maxCount = 5 },
+	{ name = "half-digested stones", chance = 15210, maxCount = 3 },
+	{ id = 17821, chance = 10293 }, -- rat cheese
 }
 
 monster.attacks = {

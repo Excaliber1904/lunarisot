@@ -76,6 +76,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3039, chance = 16670 }, -- red gem
 	{ name = "blue gem", chance = 2630 },
@@ -101,7 +102,7 @@ monster.loot = {
 	{ name = "orb", chance = 2630 },
 	{ name = "platinum coin", chance = 83330, maxCount = 19 },
 	{ name = "red crystal fragment", chance = 16670 },
-	{ name = "small sapphire", chance = 33330, maxCount = 4 },
+	{ name = "small sapphire", chance = 33330, maxCount = 5 },
 	{ name = "snakebite rod", chance = 7020 },
 	{ name = "spear", chance = 16670, maxCount = 3 },
 	{ name = "spirit guide", chance = 1750 },
@@ -114,6 +115,8 @@ monster.loot = {
 	{ name = "violet gem", chance = 1750 },
 	{ name = "wand of everblazing", chance = 880 },
 	{ name = "yellow gem", chance = 16670 },
+	{ id = 3292, chance = 40000 }, -- combat knife
+	{ id = 761, chance = 1980, maxCount = 6 }, -- flash arrow
 }
 
 monster.attacks = {

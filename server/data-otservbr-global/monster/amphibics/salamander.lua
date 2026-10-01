@@ -73,8 +73,8 @@ monster.voices = {
 	{ text = "Chrrch!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 72000, maxCount = 15 },
 	{ name = "gold coin", chance = 72000, maxCount = 15 },
 	{ name = "mace", chance = 3780 },
 	{ id = 3003, chance = 5190 }, -- rope
@@ -83,6 +83,7 @@ monster.loot = {
 	{ name = "arrow", chance = 7890, maxCount = 3 },
 	{ name = "health potion", chance = 1480 },
 	{ id = 3307, chance = 490 }, -- scimitar
+	{ id = 17457, chance = 368, maxCount = 5 }, -- insectoid eggs
 }
 
 monster.attacks = {

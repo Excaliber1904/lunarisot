@@ -80,14 +80,16 @@ monster.voices = {
 	{ text = "You will be history soon.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "silver brooch", chance = 7000 },
 	{ name = "holy scarab", chance = 400 },
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
-	{ name = "gold coin", chance = 50000, maxCount = 60 },
+	{ name = "gold coin", chance = 50000, maxCount = 319 },
 	{ name = "might ring", chance = 1000 },
 	{ name = "crown armor", chance = 80000 },
 	{ name = "great mana potion", chance = 1500 },
+	{ id = 10290, chance = 168 }, -- mini mummy
+	{ id = 3332, chance = 112 }, -- hammer of wrath
 }
 
 monster.attacks = {

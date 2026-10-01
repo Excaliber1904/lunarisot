@@ -75,8 +75,10 @@ monster.voices = {
 	{ text = "Oink oink", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 90000, maxCount = 40 },
+	{ id = 3081, chance = 1935 }, -- stone skin amulet
 }
 
 monster.attacks = {

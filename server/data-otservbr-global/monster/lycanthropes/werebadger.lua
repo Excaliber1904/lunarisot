@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "Sniff Sniff", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 97000, maxCount = 242 }, -- gold coin
-	{ id = 3035, chance = 18200, maxCount = 5 }, -- platinum coin
+	{ id = 3031, chance = 97000, maxCount = 75 }, -- gold coin
+	{ id = 3035, chance = 18200, maxCount = 3 }, -- platinum coin
 	{ id = 8017, chance = 2000 }, -- beetroot
 	{ id = 3725, chance = 2000 }, -- brown mushroom
 	{ id = 268, chance = 2210 }, -- mana potion
@@ -96,6 +97,8 @@ monster.loot = {
 	{ id = 22083, chance = 150 }, -- moonlight crystals
 	{ id = 22060, chance = 200 }, -- werewolf amulet
 	{ id = 22101, chance = 100 }, -- werebadger trophy
+	{ id = 238, chance = 1899 }, -- great mana potion
+	{ id = 678, chance = 1350, maxCount = 2 }, -- small enchanted amethyst
 }
 
 monster.attacks = {

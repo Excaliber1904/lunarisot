@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "*Horrraa!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 30 },
 	{ name = "platinum coin", chance = 82000, maxCount = 6 },
@@ -90,10 +91,10 @@ monster.loot = {
 	{ id = 3036, chance = 1550 }, -- violet gem
 	{ id = 48252, chance = 1250 }, -- brigadeiro
 	{ id = 23535, chance = 5550 }, -- energy bar
-	{ id = 8012, chance = 1240, maxCount = 2 }, -- raspberry
 	{ id = 7419, chance = 502 }, -- dreaded cleaver
 	{ id = 3072, chance = 1840 }, -- wand of decay
 	{ id = 3429, chance = 2830 }, -- black shield
+	{ id = 3039, chance = 5130 }, -- red gem
 }
 
 monster.attacks = {

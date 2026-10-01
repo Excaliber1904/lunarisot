@@ -62,12 +62,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "small stone", chance = 40000, maxCount = 3 },
-	{ name = "gold coin", chance = 24500, maxCount = 80 },
-	{ name = "gold coin", chance = 24500, maxCount = 47 },
+	{ name = "small stone", chance = 40000, maxCount = 5 },
+	{ name = "gold coin", chance = 24500, maxCount = 128 },
 	{ id = 3129, chance = 22000 }, -- some leaves
 	{ name = "natural soil", chance = 3750 },
+	{ id = 10305, chance = 20442 }, -- lump of earth
+	{ id = 10422, chance = 859 }, -- clay lump
+	{ id = 12600, chance = 450 }, -- coal
 }
 
 monster.attacks = {

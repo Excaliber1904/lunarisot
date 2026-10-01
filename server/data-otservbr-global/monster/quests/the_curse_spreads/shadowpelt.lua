@@ -74,29 +74,35 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 77160, maxCount = 200 },
 	{ name = "gold coin", chance = 77160, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 3 },
 	{ name = "black pearl", chance = 56543, maxCount = 2 },
-	{ name = "ham", chance = 11235, maxCount = 2 },
+	{ name = "ham", chance = 11235 },
 	{ name = "opal", chance = 43457, maxCount = 2 },
 	{ name = "small enchanted sapphire", chance = 45309, maxCount = 2 },
-	{ name = "bear paw", chance = 100000, maxCount = 2 },
+	{ name = "bear paw", chance = 100000 },
 	{ name = "furry club", chance = 31852 },
-	{ id = 281, chance = 5000 }, -- giant shimmering pearl (green)
-	{ name = "great health potion", chance = 35309, maxCount = 5 },
-	{ name = "honeycomb", chance = 14074, maxCount = 2 },
+	{ name = "great health potion", chance = 35309 },
+	{ name = "honeycomb", chance = 14074 },
 	{ name = "spiked squelcher", chance = 4321 },
-	{ name = "ultimate health potion", chance = 11481, maxCount = 5 },
-	{ name = "werebear fur", chance = 100000, maxCount = 2 },
-	{ name = "werebear skull", chance = 100000, maxCount = 2 },
+	{ name = "ultimate health potion", chance = 11481 },
+	{ name = "werebear fur", chance = 100000 },
+	{ name = "werebear skull", chance = 100000 },
 	{ name = "dreaded cleaver", chance = 550 },
 	{ name = "fur armor", chance = 550 },
 	{ name = "relic sword", chance = 550 },
 	{ name = "silver token", chance = 150 },
 	{ id = 22103, chance = 150 }, -- werebear trophy
 	{ name = "wolf backpack", chance = 100 },
+	{ id = 24961, chance = 54747, maxCount = 2 }, -- tiger eye
+	{ id = 282, chance = 6042 }, -- giant shimmering pearl
+	{ id = 3098, chance = 3576 }, -- ring of healing
+	{ id = 22083, chance = 1850, maxCount = 3 }, -- moonlight crystals
+	{ id = 22060, chance = 3083 }, -- werewolf amulet
+	{ id = 3081, chance = 986 }, -- stone skin amulet
+	{ id = 7439, chance = 2219 }, -- berserk potion
 }
 
 monster.attacks = {

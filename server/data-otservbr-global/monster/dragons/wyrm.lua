@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "GRRR", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 95730, maxCount = 192 },
-	{ name = "dragon ham", chance = 43130 },
+	{ name = "gold coin", chance = 95730, maxCount = 230 },
+	{ name = "dragon ham", chance = 43130, maxCount = 3 },
 	{ name = "strong health potion", chance = 19910 },
 	{ name = "wyrm scale", chance = 17540 },
 	{ name = "strong mana potion", chance = 15170 },

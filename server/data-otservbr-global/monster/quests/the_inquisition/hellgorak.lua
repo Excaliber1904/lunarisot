@@ -77,8 +77,9 @@ monster.voices = {
 	{ text = "Delicious!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 283 }, -- gold coin
 	{ id = 8899, chance = 49920 }, -- slightly rusted legs
 	{ id = 7643, chance = 41750, maxCount = 2 }, -- ultimate health potion
 	{ id = 8073, chance = 31010 }, -- spellbook of warding
@@ -93,7 +94,7 @@ monster.loot = {
 	{ id = 3026, chance = 13920, maxCount = 25 }, -- white pearl
 	{ id = 7456, chance = 12860 }, -- noble axe
 	{ id = 3028, chance = 12860, maxCount = 25 }, -- small diamond
-	{ id = 3030, chance = 13010, maxCount = 5 }, -- small ruby
+	{ id = 3030, chance = 13010, maxCount = 25 }, -- small ruby
 	{ id = 3008, chance = 12710 }, -- crystal necklace
 	{ id = 3033, chance = 12410, maxCount = 25 }, -- small amethyst
 	{ id = 3016, chance = 11800 }, -- ruby necklace
@@ -122,6 +123,9 @@ monster.loot = {
 	{ id = 8090, chance = 300 }, -- spellbook of dark mysteries
 	{ id = 3019, chance = 150 }, -- demonbone amulet
 	{ id = 3303, chance = 100 }, -- great axe
+	{ id = 6499, chance = 100000 }, -- demonic essence
+	{ id = 3081, chance = 10045 }, -- stone skin amulet
+	{ id = 3079, chance = 1000 }, -- boots of haste
 }
 
 monster.attacks = {

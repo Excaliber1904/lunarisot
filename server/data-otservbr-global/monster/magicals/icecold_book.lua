@@ -72,19 +72,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 8 },
-	{ name = "book page", chance = 100000, maxCount = 3 },
-	{ name = "small diamond", chance = 100000, maxCount = 8 },
-	{ name = "small sapphire", chance = 100000, maxCount = 8 },
-	{ name = "quill", chance = 100000, maxCount = 8 },
-	{ name = "ultimate health potion", chance = 100000, maxCount = 8 },
-	{ name = "ultimate mana potion", chance = 100000, maxCount = 8 },
+	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "book page", chance = 100000 },
+	{ name = "small diamond", chance = 100000 },
+	{ name = "small sapphire", chance = 100000, maxCount = 9 },
+	{ name = "quill", chance = 100000 },
+	{ name = "ultimate health potion", chance = 100000 },
+	{ name = "ultimate mana potion", chance = 100000 },
 	{ name = "diamond sceptre", chance = 100000 },
-	{ name = "frosty heart", chance = 100000, maxCount = 8 },
+	{ name = "frosty heart", chance = 100000 },
 	{ name = "glacier mask", chance = 350 },
 	{ name = "ice rapier", chance = 250 },
-	{ name = "silken bookmark", chance = 100000, maxCount = 8 },
+	{ name = "silken bookmark", chance = 100000 },
 	{ name = "crystal mace", chance = 250 },
 	{ name = "glacier kilt", chance = 250 },
 	{ name = "glacier robe", chance = 250 },
@@ -94,6 +95,7 @@ monster.loot = {
 	{ id = 7441, chance = 100000 }, -- ice cube
 	{ name = "glacial rod", chance = 150 },
 	{ name = "crystalline armor", chance = 250 },
+	{ id = 9303, chance = 145 }, -- leviathan's amulet
 }
 
 monster.attacks = {

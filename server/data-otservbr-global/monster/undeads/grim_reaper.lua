@@ -79,8 +79,9 @@ monster.voices = {
 	{ text = "The end is near!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 99000, maxCount = 263 },
+	{ name = "gold coin", chance = 99000, maxCount = 264 },
 	{ name = "platinum coin", chance = 5200, maxCount = 4 },
 	{ id = 3046, chance = 4850 }, -- magic light wand
 	{ name = "dark shield", chance = 3000 },
@@ -97,6 +98,7 @@ monster.loot = {
 	{ name = "underworld rod", chance = 910 },
 	{ id = 8896, chance = 2500 }, -- slightly rusted armor
 	{ name = "mystical hourglass", chance = 5300 },
+	{ id = 3081, chance = 42 }, -- stone skin amulet
 }
 
 monster.attacks = {

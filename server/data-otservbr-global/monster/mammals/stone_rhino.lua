@@ -77,11 +77,13 @@ monster.voices = {
 	{ text = "SNIFF!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5925, chance = 50320 }, -- hardened bone
 	{ id = 24388, chance = 50320 }, -- rhino hide
 	{ id = 24389, chance = 50320 }, -- rhino horn
 	{ id = 22186, chance = 50320 }, -- raw meat
+	{ id = 3443, chance = 1561 }, -- tusk shield
 }
 
 monster.attacks = {

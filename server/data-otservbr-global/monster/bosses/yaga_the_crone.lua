@@ -70,11 +70,12 @@ monster.voices = {
 	{ text = "Hexipooh, bewitched are you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "cape", chance = 66000 },
 	{ name = "broom", chance = 62500 },
 	{ name = "cookie", chance = 62500, maxCount = 8 },
-	{ name = "gold coin", chance = 29170, maxCount = 55 },
+	{ name = "gold coin", chance = 29170, maxCount = 69 },
 	{ name = "star herb", chance = 20833 },
 	{ id = 3012, chance = 20833 }, -- wolf tooth chain
 	{ name = "garlic necklace", chance = 8333 },
@@ -82,6 +83,7 @@ monster.loot = {
 	{ name = "coat", chance = 4170 },
 	{ name = "necrotic rod", chance = 4170 },
 	{ name = "silver dagger", chance = 4170 },
+	{ id = 12548, chance = 2273 }, -- bag of apple slices
 }
 
 monster.attacks = {

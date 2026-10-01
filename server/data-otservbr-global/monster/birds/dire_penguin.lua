@@ -75,12 +75,13 @@ monster.voices = {
 	{ text = "Grrrrrr", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 78260, maxCount = 10 },
-	{ id = 3578, chance = 11040, maxCount = 3 }, -- fish
+	{ id = 3578, chance = 11040, maxCount = 4 }, -- fish
 	{ name = "rainbow trout", chance = 4800 },
-	{ id = 3580, chance = 5900 }, -- northern pike
 	{ name = "green perch", chance = 6200 },
+	{ id = 3322, chance = 120 }, -- dragon hammer
 }
 
 monster.attacks = {

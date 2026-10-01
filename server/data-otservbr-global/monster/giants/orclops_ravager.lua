@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "It's clobberin time!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 50320, maxCount = 120 }, -- gold coin
 	{ id = 3035, chance = 50320 }, -- platinum coin
@@ -89,11 +90,11 @@ monster.loot = {
 	{ id = 24381, chance = 1800 }, -- beetle carapace
 	{ id = 24382, chance = 12750 }, -- bug meat
 	{ id = 3027, chance = 2510, maxCount = 2 }, -- black pearl
-	{ id = 3030, chance = 1940, maxCount = 2 }, -- small ruby
+	{ id = 3030, chance = 1940, maxCount = 3 }, -- small ruby
 	{ id = 7452, chance = 1000 }, -- spiked squelcher
-	{ id = 8015, chance = 8870 }, -- onion
-	{ id = 9057, chance = 9700 }, -- small topaz
-	{ id = 16123, chance = 15290, maxCount = 3 }, -- brown crystal splinter
+	{ id = 8015, chance = 8870, maxCount = 2 }, -- onion
+	{ id = 9057, chance = 9700, maxCount = 2 }, -- small topaz
+	{ id = 16123, chance = 15290, maxCount = 2 }, -- brown crystal splinter
 	{ id = 17828, chance = 910 }, -- pair of iron fists
 	{ id = 2966, chance = 910 }, -- war drum
 	{ id = 7439, chance = 910 }, -- berserk potion

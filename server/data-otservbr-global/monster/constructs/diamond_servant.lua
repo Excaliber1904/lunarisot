@@ -78,9 +78,9 @@ monster.voices = {
 	{ text = "Remain. Obedient.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 44000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 79 },
+	{ name = "gold coin", chance = 44000, maxCount = 179 },
 	{ name = "yellow gem", chance = 550 },
 	{ name = "might ring", chance = 940 },
 	{ name = "life crystal", chance = 9150 },
@@ -93,10 +93,10 @@ monster.loot = {
 	{ name = "lightning pendant", chance = 710 },
 	{ name = "crystalline armor", chance = 20 },
 	{ name = "gear wheel", chance = 5000 },
-	{ id = 9063, chance = 5320 }, -- crystal pedestal
 	{ name = "shockwave amulet", chance = 110 },
 	{ name = "gear crystal", chance = 5000 },
 	{ name = "slime mould", chance = 480 },
+	{ id = 9065, chance = 5070 }, -- crystal pedestal
 }
 
 monster.attacks = {

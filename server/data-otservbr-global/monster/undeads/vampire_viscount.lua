@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Bloody good thing you came!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "black pearl", chance = 2500 },
 	{ name = "small ruby", chance = 3040, maxCount = 2 },
@@ -92,6 +93,7 @@ monster.loot = {
 	{ name = "blood preservation", chance = 2910 },
 	{ name = "tooth file", chance = 6560 },
 	{ name = "vampire's cape chain", chance = 4460 },
+	{ id = 3081, chance = 277 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -62,12 +62,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 30000, maxCount = 140 },
+	{ name = "gold coin", chance = 30000, maxCount = 148 },
 	{ name = "prismatic quartz", chance = 719 },
 	{ name = "strong health potion", chance = 6800, maxCount = 2 },
-	{ name = "small stone", chance = 492, maxCount = 3 },
-	{ name = "dark mushroom", chance = 719 },
+	{ name = "small stone", chance = 492, maxCount = 5 },
+	{ name = "dark mushroom", chance = 719, maxCount = 2 },
 	{ name = "small enchanted sapphire", chance = 492, maxCount = 2 },
 	{ name = "goat grass", chance = 5155 },
 	{ name = "panpipes", chance = 172 },
@@ -75,6 +76,9 @@ monster.loot = {
 	{ id = 37531, chance = 5155 }, -- candy floss
 	{ name = "bottle of champagne", chance = 5155 },
 	{ name = "mandrake", chance = 50 },
+	{ id = 239, chance = 11250, maxCount = 2 }, -- great health potion
+	{ id = 37468, chance = 417 }, -- special fx box
+	{ id = 5792, chance = 833 }, -- die
 }
 
 monster.attacks = {

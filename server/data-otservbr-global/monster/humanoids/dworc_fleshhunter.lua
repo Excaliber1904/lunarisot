@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Prek tars, dekklep zurk.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2920, chance = 4750 }, -- torch
 	{ name = "gold coin", chance = 69000, maxCount = 13 },
@@ -85,6 +86,7 @@ monster.loot = {
 	{ name = "ripper lance", chance = 90 },
 	{ name = "hunting spear", chance = 2000 },
 	{ name = "tribal mask", chance = 500 },
+	{ id = 3361, chance = 10800 }, -- leather armor
 }
 
 monster.attacks = {

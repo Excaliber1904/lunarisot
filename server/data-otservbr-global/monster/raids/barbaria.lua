@@ -78,13 +78,19 @@ monster.voices = {
 	{ text = "I'll be triumphant!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 48000, maxCount = 35 }, -- gold coin
+	{ id = 3031, chance = 48000, maxCount = 44 }, -- gold coin
 	{ id = 3358, chance = 11000 }, -- chain armor
 	{ id = 3347, chance = 12500 }, -- hunting spear
 	{ id = 7343, chance = 1000 }, -- fur bag
 	{ id = 2920, chance = 25000 }, -- torch
 	{ id = 2824, chance = 15000 }, -- book
+	{ id = 3582, chance = 13636 }, -- ham
+	{ id = 3597, chance = 4545 }, -- corncob
+	{ id = 268, chance = 1000 }, -- mana potion
+	{ id = 3289, chance = 9091 }, -- staff
+	{ id = 7463, chance = 1000 }, -- mammoth fur cape
 }
 
 monster.attacks = {

@@ -78,9 +78,9 @@ monster.voices = {
 	{ text = "Knarrrk!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 50 },
+	{ name = "gold coin", chance = 50000, maxCount = 150 },
 	{ id = 3456, chance = 5280 }, -- pick
 	{ name = "worm", chance = 4580, maxCount = 5 },
 	{ name = "iron ore", chance = 1750 },
@@ -95,6 +95,7 @@ monster.loot = {
 	{ name = "pulverized ore", chance = 5400 },
 	{ name = "vein of ore", chance = 7280 },
 	{ name = "drill bolt", chance = 4870, maxCount = 2 },
+	{ id = 3097, chance = 2426 }, -- dwarven ring
 }
 
 monster.attacks = {

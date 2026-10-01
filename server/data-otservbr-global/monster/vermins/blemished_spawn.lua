@@ -75,8 +75,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 25 },
+	{ name = "platinum coin", chance = 70000, maxCount = 9 },
 	{ name = "terra rod", chance = 26530 },
 	{ name = "blemished spawn abdomen", chance = 9690, maxCount = 1 },
 	{ name = "cyan crystal fragment", chance = 8420, maxCount = 3 },

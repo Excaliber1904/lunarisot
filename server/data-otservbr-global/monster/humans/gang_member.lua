@@ -77,11 +77,14 @@ monster.voices = {
 	{ text = "Don't mess with us!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50110, maxCount = 30 },
 	{ id = 3093, chance = 740 }, -- club ring
 	{ name = "studded legs", chance = 5220 },
 	{ name = "leather legs", chance = 15330 },
+	{ id = 3286, chance = 9592 }, -- mace
+	{ id = 3602, chance = 5389 }, -- brown bread
 }
 
 monster.attacks = {

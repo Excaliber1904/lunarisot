@@ -76,22 +76,30 @@ monster.voices = {
 	{ text = "Did you know... you could die in 1.299.223 ways within the next ten seconds?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 9 },
-	{ name = "book page", chance = 10000, maxCount = 6 },
-	{ name = "small amethyst", chance = 10000, maxCount = 8 },
-	{ name = "glowing rune", chance = 10000, maxCount = 3 },
-	{ name = "quill", chance = 10000, maxCount = 3 },
-	{ name = "silken bookmark", chance = 10000, maxCount = 3 },
-	{ name = "flash arrow", chance = 10000, maxCount = 6 },
-	{ name = "throwing star", chance = 10000, maxCount = 10 },
+	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "book page", chance = 10000, maxCount = 5 },
+	{ name = "small amethyst", chance = 10000, maxCount = 6 },
+	{ name = "glowing rune", chance = 10000, maxCount = 10 },
+	{ name = "quill", chance = 10000 },
+	{ name = "silken bookmark", chance = 10000 },
+	{ name = "flash arrow", chance = 10000, maxCount = 15 },
+	{ name = "throwing star", chance = 10000, maxCount = 15 },
 	{ name = "crystal sword", chance = 10000 },
 	{ id = 3051, chance = 10000 }, -- energy ring
 	{ name = "guardian shield", chance = 10000 },
 	{ name = "mana potion", chance = 10000, maxCount = 10 },
 	{ name = "ultimate mana potion", chance = 10000, maxCount = 8 },
-	{ name = "ultimate health potion", chance = 10000, maxCount = 8 },
+	{ name = "ultimate health potion", chance = 10000, maxCount = 2 },
 	{ name = "wand of cosmic energy", chance = 300 },
+	{ id = 16096, chance = 980 }, -- wand of defiance
+	{ id = 3313, chance = 3431 }, -- obsidian lance
+	{ id = 3054, chance = 4412 }, -- silver amulet
+	{ id = 3007, chance = 1471 }, -- crystal ring
+	{ id = 816, chance = 1961 }, -- lightning pendant
+	{ id = 3048, chance = 1961 }, -- might ring
+	{ id = 10438, chance = 120 }, -- spellweaver's robe
 }
 
 monster.attacks = {

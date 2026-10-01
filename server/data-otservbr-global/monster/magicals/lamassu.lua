@@ -78,19 +78,28 @@ monster.voices = {
 	{ text = "I guard this site in Suon's name!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000 },
-	{ name = "lamassu horn", chance = 13400, maxCount = 5 },
+	{ name = "lamassu horn", chance = 13400 },
 	{ name = "red crystal fragment", chance = 10500 },
 	{ name = "terra amulet", chance = 10000 },
 	{ name = "lamassu hoof", chance = 7700 },
-	{ name = "violet crystal shard", chance = 6800 },
-	{ name = "blue crystal shard", chance = 6500 },
-	{ id = 3039, chance = 6200 }, -- red gem
+	{ name = "violet crystal shard", chance = 6800, maxCount = 2 },
+	{ name = "blue crystal shard", chance = 6500, maxCount = 2 },
+	{ id = 3039, chance = 6200, maxCount = 2 }, -- red gem
 	{ name = "terra hood", chance = 5900 },
 	{ name = "sacred tree amulet", chance = 2300 },
 	{ name = "elven amulet", chance = 2000 },
 	{ name = "violet gem", chance = 1700 },
+	{ id = 3032, chance = 5346 }, -- small emerald
+	{ id = 22194, chance = 6824 }, -- opal
+	{ id = 3041, chance = 1651 }, -- blue gem
+	{ id = 16121, chance = 1133 }, -- green crystal shard
+	{ id = 16122, chance = 3375 }, -- green crystal splinter
+	{ id = 25737, chance = 3400, maxCount = 2 }, -- rainbow quartz
+	{ id = 16127, chance = 3794 }, -- green crystal fragment
+	{ id = 22193, chance = 4139 }, -- onyx chip
 }
 
 monster.attacks = {

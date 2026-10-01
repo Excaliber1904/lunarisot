@@ -81,9 +81,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 21901, chance = 1000, unique = true }, -- glooth glider casing
 	{ id = 21292, chance = 1000 }, -- feedbag
+	{ id = 3031, chance = 6250, maxCount = 10 }, -- gold coin
+	{ id = 3035, chance = 48750, maxCount = 8 }, -- platinum coin
+	{ id = 21203, chance = 100000, maxCount = 4 }, -- glooth bag
+	{ id = 9058, chance = 2500 }, -- gold ingot
+	{ id = 8895, chance = 10000 }, -- rusted armor
+	{ id = 8896, chance = 11250 }, -- slightly rusted armor
+	{ id = 8898, chance = 17500 }, -- rusted legs
+	{ id = 3554, chance = 1000 }, -- steel boots
 }
 
 monster.attacks = {

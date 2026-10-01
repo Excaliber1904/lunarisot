@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "You will not leave this place breathing!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "knife", chance = 10500 },
 	{ name = "cobra crest", chance = 7750 },
 	{ id = 3307, chance = 7750 }, -- scimitar
@@ -86,6 +87,13 @@ monster.loot = {
 	{ name = "machete", chance = 2250 },
 	{ name = "carlin sword", chance = 2250 },
 	{ id = 23533, chance = 1690 }, -- ring of red plasma
+	{ id = 22194, chance = 32239, maxCount = 5 }, -- opal
+	{ id = 3032, chance = 27513, maxCount = 3 }, -- small emerald
+	{ id = 16121, chance = 6618 }, -- green crystal shard
+	{ id = 9058, chance = 4512 }, -- gold ingot
+	{ id = 16127, chance = 3300 }, -- green crystal fragment
+	{ id = 5944, chance = 1968 }, -- soul orb
+	{ id = 16126, chance = 870 }, -- red crystal fragment
 }
 
 monster.attacks = {

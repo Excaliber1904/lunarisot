@@ -75,9 +75,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 37 },
+	{ name = "gold coin", chance = 50000, maxCount = 140 },
 	{ name = "platinum coin", chance = 70000, maxCount = 2 },
 	{ name = "brown mushroom", chance = 14500, maxCount = 2 },
 	{ name = "iron ore", chance = 9470 },
@@ -91,6 +91,8 @@ monster.loot = {
 	{ name = "mad froth", chance = 11810 },
 	{ name = "basalt fetish", chance = 6150 },
 	{ name = "basalt figurine", chance = 7900 },
+	{ id = 17827, chance = 11816 }, -- bloody dwarven beard
+	{ id = 17855, chance = 12306 }, -- red hair dye
 }
 
 monster.attacks = {

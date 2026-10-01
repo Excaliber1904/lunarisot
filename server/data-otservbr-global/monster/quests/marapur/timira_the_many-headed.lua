@@ -59,10 +59,11 @@ monster.voices = {
 	{ text = " You won't lead me astray!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 100000, maxCount = 22 },
-	{ name = "ultimate mana potion", chance = 32653, maxCount = 14 },
-	{ name = "ultimate health potion", chance = 30612, maxCount = 14 },
+	{ name = "crystal coin", chance = 100000, minCount = 3, maxCount = 6 },
+	{ name = "ultimate mana potion", chance = 32653, minCount = 10, maxCount = 14 },
+	{ name = "ultimate health potion", chance = 30612, minCount = 10, maxCount = 14 },
 	{ name = "bullseye potion", chance = 24490, maxCount = 5 },
 	{ name = "berserk potion", chance = 22449, maxCount = 5 },
 	{ name = "mastermind potion", chance = 18367, maxCount = 5 },
@@ -90,6 +91,7 @@ monster.loot = {
 	{ name = "naga rod", chance = 200 },
 	{ name = "naga crossbow", chance = 200 },
 	{ name = "naga tanko", chance = 200 },
+	{ id = 50160, chance = 1000 }, -- naga katar
 }
 
 monster.attacks = {

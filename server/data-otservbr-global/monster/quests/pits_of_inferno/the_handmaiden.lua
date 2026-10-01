@@ -67,8 +67,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6539, chance = 35000 }, -- handmaiden's protector
+	{ id = 3031, chance = 100000, maxCount = 184 }, -- gold coin
+	{ id = 3035, chance = 55556, maxCount = 5 }, -- platinum coin
+	{ id = 3050, chance = 5556 }, -- power ring
+	{ id = 3051, chance = 5556 }, -- energy ring
+	{ id = 3049, chance = 11111 }, -- stealth ring
+	{ id = 3110, chance = 66667 }, -- piece of iron
+	{ id = 3421, chance = 33333 }, -- dark shield
+	{ id = 3116, chance = 27778 }, -- big bone
+	{ id = 6299, chance = 11111 }, -- death ring
+	{ id = 3554, chance = 22222 }, -- steel boots
+	{ id = 3567, chance = 11111 }, -- blue robe
+	{ id = 6499, chance = 100000 }, -- demonic essence
+	{ id = 5944, chance = 100000 }, -- soul orb
 }
 
 monster.attacks = {

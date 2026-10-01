@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Arr far zwar!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50000, maxCount = 100 },
 	{ name = "platinum coin", chance = 58670, maxCount = 2 },
@@ -99,6 +100,12 @@ monster.loot = {
 	{ name = "skull shatterer", chance = 12320 },
 	{ name = "red hair dye", chance = 8510 },
 	{ name = "basalt figurine", chance = 8560 },
+	{ id = 17856, chance = 5893 }, -- basalt fetish
+	{ id = 17831, chance = 7509 }, -- bone fetish
+	{ id = 17850, chance = 11602 }, -- holy ash
+	{ id = 17848, chance = 9155 }, -- lost husher's staff
+	{ id = 3097, chance = 2693 }, -- dwarven ring
+	{ id = 3318, chance = 777 }, -- knight axe
 }
 
 monster.attacks = {

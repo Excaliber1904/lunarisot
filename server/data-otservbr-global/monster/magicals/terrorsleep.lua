@@ -78,12 +78,13 @@ monster.voices = {
 	{ text = "I am the darkness around you...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small ruby", chance = 9600, maxCount = 3 },
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
-	{ name = "small emerald", chance = 14000 },
+	{ name = "gold coin", chance = 100000, maxCount = 189 },
+	{ name = "small emerald", chance = 14000, maxCount = 3 },
 	{ name = "small amethyst", chance = 17000, maxCount = 3 },
-	{ name = "platinum coin", chance = 100000, maxCount = 8 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "giant sword", chance = 560 },
 	{ name = "warrior helmet", chance = 2820 },
 	{ name = "knight armor", chance = 4000 },
@@ -91,13 +92,18 @@ monster.loot = {
 	{ name = "red piece of cloth", chance = 1130 },
 	{ name = "great mana potion", chance = 36000, maxCount = 2 },
 	{ name = "ultimate health potion", chance = 26000 },
-	{ name = "small topaz", chance = 17000, maxCount = 2 },
+	{ name = "small topaz", chance = 17000, maxCount = 3 },
 	{ name = "blue crystal shard", chance = 6000 },
 	{ name = "blue crystal splinter", chance = 13000 },
 	{ name = "cyan crystal fragment", chance = 17000 },
 	{ id = 20029, chance = 1130 }, -- broken dream
 	{ name = "trapped bad dream monster", chance = 13000 },
 	{ name = "bowl of terror sweat", chance = 18000 },
+	{ id = 5912, chance = 5023 }, -- blue piece of cloth
+	{ id = 5895, chance = 2740 }, -- fish fin
+	{ id = 3567, chance = 2055 }, -- blue robe
+	{ id = 50152, chance = 2055 }, -- collar of orange plasma
+	{ id = 20062, chance = 913 }, -- cluster of solace
 }
 
 monster.attacks = {

@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "From the spirits that I called Sir, deliver me!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 7500, maxCount = 45 },
 	{ name = "wand of decay", chance = 110 },
@@ -84,6 +85,7 @@ monster.loot = {
 	{ name = "health potion", chance = 2900 },
 	{ name = "mana potion", chance = 2980 },
 	{ name = "reins", chance = 10 },
+	{ id = 34237, chance = 12028 }, -- dead frog
 }
 
 monster.attacks = {

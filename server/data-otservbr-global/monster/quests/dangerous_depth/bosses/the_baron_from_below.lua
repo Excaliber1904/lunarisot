@@ -73,13 +73,14 @@ monster.voices = {
 	{ text = "Krrrk!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 58 },
-	{ name = "mastermind potion", chance = 100000 },
+	{ name = "mastermind potion", chance = 100000, maxCount = 3 },
 	{ name = "stone skin amulet", chance = 100000 },
 	{ id = 27713, chance = 100000 }, -- heavy crystal fragment
 	{ name = "wand of inferno", chance = 72920 },
-	{ name = "violet crystal shard", chance = 64580 },
+	{ name = "violet crystal shard", chance = 64580, maxCount = 7 },
 	{ name = "ultimate health potion", chance = 62500, maxCount = 18 },
 	{ name = "fire sword", chance = 56250 },
 	{ name = "great spirit potion", chance = 54170, maxCount = 18 },
@@ -87,26 +88,26 @@ monster.loot = {
 	{ name = "great mana potion", chance = 43750, maxCount = 18 },
 	{ name = "crystal mace", chance = 37500 },
 	{ name = "silver token", chance = 33330 },
-	{ name = "small emerald", chance = 20830 },
-	{ name = "huge chunk of crude iron", chance = 20830 },
+	{ name = "small emerald", chance = 20830, minCount = 12, maxCount = 12 },
+	{ name = "huge chunk of crude iron", chance = 20830, maxCount = 3 },
 	{ name = "slightly rusted shield", chance = 18750 },
 	{ name = "slightly rusted helmet", chance = 16670 },
 	{ id = 3039, chance = 14580 }, -- red gem
 	{ name = "luminous orb", chance = 14580 },
 	{ name = "longing eyes", chance = 14580 },
-	{ name = "small diamond", chance = 12500 },
-	{ name = "small topaz", chance = 12500 },
-	{ name = "small ruby", chance = 12500 },
+	{ name = "small diamond", chance = 12500, minCount = 12, maxCount = 12 },
+	{ name = "small topaz", chance = 12500, maxCount = 23 },
+	{ name = "small ruby", chance = 12500, maxCount = 22 },
 	{ name = "violet gem", chance = 12500 },
 	{ id = 27622, chance = 12500 }, -- chitinous mouth (baron)
 	{ name = "calopteryx cape", chance = 10420 },
 	{ name = "blue gem", chance = 10420 },
 	{ name = "yellow gem", chance = 10420 },
-	{ name = "gold ingot", chance = 8330 },
+	{ name = "gold ingot", chance = 8330, maxCount = 3 },
 	{ name = "gold token", chance = 8330 },
 	{ name = "crystal coin", chance = 8330 },
 	{ name = "green gem", chance = 8330 },
-	{ name = "small amethyst", chance = 6250 },
+	{ name = "small amethyst", chance = 6250, maxCount = 23 },
 	{ name = "huge shell", chance = 4170 },
 	{ name = "magma coat", chance = 4170 },
 	{ name = "slimy leg", chance = 4170 },
@@ -114,6 +115,11 @@ monster.loot = {
 	{ name = "spellbook of warding", chance = 2080 },
 	{ name = "gnome sword", chance = 4170 },
 	{ name = "gnome armor", chance = 3390 },
+	{ id = 27650, chance = 2899 }, -- gnome shield
+	{ id = 27655, chance = 1000 }, -- plan for a makeshift armour
+	{ id = 27524, chance = 1000 }, -- mallet head
+	{ id = 27605, chance = 2174 }, -- candle stump
+	{ id = 50290, chance = 1000 }, -- gnomish footwraps
 }
 
 monster.attacks = {

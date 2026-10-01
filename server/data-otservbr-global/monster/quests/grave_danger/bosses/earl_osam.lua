@@ -78,10 +78,11 @@ monster.voices = {
 	{ text = "I ... will ... rise ... again!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", minCount = 1, maxCount = 5, chance = 100000 },
-	{ name = "crystal coin", minCount = 0, maxCount = 2, chance = 50000 },
-	{ name = "supreme health potion", minCount = 0, maxCount = 6, chance = 35000 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
+	{ name = "crystal coin", chance = 50000, maxCount = 3 },
+	{ name = "supreme health potion", chance = 35000, maxCount = 20 },
 	{ name = "ultimate mana potion", minCount = 0, maxCount = 20, chance = 32000 },
 	{ name = "ultimate spirit potion", minCount = 0, maxCount = 20, chance = 32000 },
 	{ name = "bullseye potion", minCount = 0, maxCount = 10, chance = 12000 },
@@ -89,8 +90,8 @@ monster.loot = {
 	{ name = "berserk potion", minCount = 0, maxCount = 10, chance = 12000 },
 	{ id = 49271, minCount = 0, maxCount = 10, chance = 12000 }, -- transcendence potion
 	{ name = "piece of draconian steel", minCount = 0, maxCount = 3, chance = 9000 },
-	{ id = 3039, minCount = 0, maxCount = 2, chance = 12000 }, -- red gem
-	{ name = "silver token", minCount = 0, maxCount = 2, chance = 9500 },
+	{ id = 3039, chance = 12000, maxCount = 2 }, -- red gem
+	{ name = "silver token", chance = 9500, maxCount = 3 },
 	{ id = 23542, chance = 5200 }, -- collar of blue plasma
 	{ id = 23544, chance = 5200 }, -- collar of red plasma
 	{ id = 23529, chance = 5000 }, -- ring of blue plasma
@@ -104,6 +105,18 @@ monster.loot = {
 	{ name = "rotten heart", chance = 1700 },
 	{ name = "terra helmet", chance = 730 },
 	{ name = "final judgement", chance = 440 },
+	{ id = 3041, chance = 18812, maxCount = 2 }, -- blue gem
+	{ id = 3037, chance = 35644, maxCount = 2 }, -- yellow gem
+	{ id = 23543, chance = 9901 }, -- collar of green plasma
+	{ id = 3038, chance = 17822, maxCount = 2 }, -- green gem
+	{ id = 829, chance = 10891 }, -- glacier mask
+	{ id = 5888, chance = 15842, minCount = 4, maxCount = 4 }, -- piece of hell steel
+	{ id = 23531, chance = 7921 }, -- ring of green plasma
+	{ id = 3036, chance = 10891, maxCount = 2 }, -- violet gem
+	{ id = 31588, chance = 3960 }, -- ancient liche bone
+	{ id = 31578, chance = 1000 }, -- bear skin
+	{ id = 30061, chance = 2970 }, -- giant sapphire
+	{ id = 30060, chance = 3960 }, -- giant emerald
 }
 
 monster.attacks = {

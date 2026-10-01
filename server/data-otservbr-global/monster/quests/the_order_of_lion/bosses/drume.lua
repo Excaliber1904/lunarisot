@@ -82,16 +82,17 @@ monster.voices = {
 	{ text = "The Falcons will come to my aid in need!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "energy bar", chance = 100000 },
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
 	{ name = "supreme health potion", chance = 57831, maxCount = 20 },
-	{ name = "ultimate mana potion", chance = 55723, maxCount = 20 },
+	{ name = "ultimate mana potion", chance = 55723, maxCount = 36 },
 	{ name = "yellow gem", chance = 35843, maxCount = 2 },
 	{ id = 3039, chance = 35542, maxCount = 2 }, -- red gem
-	{ name = "ultimate spirit potion", chance = 31627, maxCount = 6 },
+	{ name = "ultimate spirit potion", chance = 31627, maxCount = 11 },
 	{ name = "royal star", chance = 31325, maxCount = 100 },
-	{ name = "bullseye potion", chance = 22590, maxCount = 10 },
+	{ name = "bullseye potion", chance = 22590, maxCount = 16 },
 	{ name = "berserk potion", chance = 21988, maxCount = 10 },
 	{ id = 49271, chance = 21988, maxCount = 10 }, -- transcendence potion
 	{ name = "blue gem", chance = 21687, maxCount = 2 },
@@ -102,12 +103,12 @@ monster.loot = {
 	{ name = "terra rod", chance = 11145 },
 	{ name = "crystal coin", chance = 10241 },
 	{ name = "stone skin amulet", chance = 10241 },
-	{ name = "silver token", chance = 8735, maxCount = 3 },
+	{ name = "silver token", chance = 8735, maxCount = 5 },
 	{ name = "terra legs", chance = 8735 },
 	{ name = "terra mantle", chance = 7831 },
 	{ name = "raw watermelon tourmaline", chance = 7229 },
 	{ name = "wand of voodoo", chance = 6024 },
-	{ name = "violet gem", chance = 5723 },
+	{ name = "violet gem", chance = 5723, maxCount = 2 },
 	{ name = "terra hood", chance = 4819 },
 	{ name = "terra amulet", chance = 4518 },
 	{ name = "giant sapphire", chance = 4217 },

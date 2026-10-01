@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "Muahahaha!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "holy orchid", chance = 100000 },
@@ -95,6 +96,9 @@ monster.loot = {
 	{ id = 3103, chance = 7460 }, -- cornucopia
 	{ name = "green tunic", chance = 4480 },
 	{ name = "royal spear", chance = 1490, maxCount = 2 },
+	{ id = 2902, chance = 1000 }, -- bowl
+	{ id = 2917, chance = 1000 }, -- candlestick
+	{ id = 5805, chance = 1000 }, -- golden goblet
 }
 
 monster.attacks = {

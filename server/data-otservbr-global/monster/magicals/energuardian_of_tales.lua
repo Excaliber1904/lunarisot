@@ -74,16 +74,23 @@ monster.voices = {
 	{ text = "Let the energy flow!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 28569, chance = 10000, maxCount = 5 }, -- book page
-	{ id = 28570, chance = 10000, maxCount = 5 }, -- glowing rune
-	{ name = "small amethyst", chance = 10000, maxCount = 5 },
-	{ name = "flash arrow", chance = 10000, maxCount = 5 },
+	{ id = 28569, chance = 10000, maxCount = 4 }, -- book page
+	{ id = 28570, chance = 10000, maxCount = 4 }, -- glowing rune
+	{ name = "small amethyst", chance = 10000, maxCount = 10 },
+	{ name = "flash arrow", chance = 10000, maxCount = 15 },
 	{ name = "lightning legs", chance = 250 },
 	{ name = "spellbook of warding", chance = 350 },
 	{ name = "ultimate health potion", chance = 10000, maxCount = 5 },
 	{ name = "ultimate mana potion", chance = 10000, maxCount = 5 },
 	{ name = "wand of starstorm", chance = 300 },
+	{ id = 816, chance = 2500, maxCount = 2 }, -- lightning pendant
+	{ id = 3048, chance = 2500 }, -- might ring
+	{ id = 3055, chance = 2500 }, -- platinum amulet
+	{ id = 16096, chance = 500 }, -- wand of defiance
+	{ id = 10438, chance = 500 }, -- spellweaver's robe
+	{ id = 9304, chance = 500 }, -- shockwave amulet
 }
 
 monster.attacks = {

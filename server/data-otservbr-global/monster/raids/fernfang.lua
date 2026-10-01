@@ -72,6 +72,7 @@ monster.voices = {
 	{ text = "Grrrrrrr", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9646, chance = 100000 }, -- book of prayers
 	{ id = 3031, chance = 100000, maxCount = 95 }, -- gold coin
@@ -92,6 +93,13 @@ monster.loot = {
 	{ id = 3061, chance = 7000 }, -- life crystal
 	{ id = 3738, chance = 7000 }, -- sling herb
 	{ id = 3012, chance = 7000 }, -- wolf tooth chain
+	{ id = 3551, chance = 1000 }, -- sandals
+	{ id = 2902, chance = 1000 }, -- bowl
+	{ id = 2815, chance = 1000 }, -- scroll
+	{ id = 3661, chance = 1000 }, -- grave flower
+	{ id = 2905, chance = 1000 }, -- plate
+	{ id = 3077, chance = 1000 }, -- ankh
+	{ id = 3105, chance = 1000 }, -- dirty fur
 }
 
 monster.attacks = {

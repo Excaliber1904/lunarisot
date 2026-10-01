@@ -62,10 +62,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 13998, chance = 100000 }, -- depth scutum
 	{ id = 13991, chance = 1285 }, -- deepling axe
 	{ id = 13999, chance = 1285, unique = true }, -- ornate legs
+	{ id = 12730, chance = 1000 }, -- eye of a deepling
+	{ id = 14023, chance = 120 }, -- Obujos' Shell
+	{ id = 281, chance = 57143 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

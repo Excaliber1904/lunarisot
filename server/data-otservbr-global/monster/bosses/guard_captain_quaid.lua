@@ -73,9 +73,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 20 },
-	{ name = "leaf star", chance = 73000, maxCount = 2 },
 	{ name = "throwing star", chance = 65000, maxCount = 6 },
 	{ name = "hunting spear", chance = 62000 },
 	{ name = "gold ingot", chance = 48000 },
@@ -84,11 +84,23 @@ monster.loot = {
 	{ name = "green crystal shard", chance = 8600 },
 	{ id = 281, chance = 28000 }, -- giant shimmering pearl (green)
 	{ name = "skull helmet", chance = 7500 },
-	{ id = 23542, chance = 7200 }, -- collar of blue plasma
 	{ name = "cobra crest", chance = 11000 },
 	{ name = "cobra boots", chance = 115 },
 	{ name = "cobra hood", chance = 120 },
 	{ name = "cobra crossbow", chance = 50 },
+	{ id = 3029, chance = 100000 }, -- small sapphire
+	{ id = 3039, chance = 40000 }, -- red gem
+	{ id = 3038, chance = 12000 }, -- green gem
+	{ id = 830, chance = 2500 }, -- terra hood
+	{ id = 3349, chance = 2500 }, -- crossbow
+	{ id = 3350, chance = 2500 }, -- bow
+	{ id = 16119, chance = 2500 }, -- blue crystal shard
+	{ id = 9057, chance = 500 }, -- small topaz
+	{ id = 9302, chance = 500 }, -- sacred tree amulet
+	{ id = 827, chance = 500 }, -- magma monocle
+	{ id = 3575, chance = 500 }, -- wood cape
+	{ id = 16163, chance = 500 }, -- crystal crossbow
+	{ id = 23529, chance = 500 }, -- ring of blue plasma
 }
 
 monster.attacks = {

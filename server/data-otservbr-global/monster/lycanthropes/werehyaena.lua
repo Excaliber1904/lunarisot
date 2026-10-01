@@ -73,6 +73,7 @@ monster.voices = {
 	{ text = "Snarl!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 3 },
 	{ name = "great health potion", chance = 49970, maxCount = 3 },
@@ -91,6 +92,7 @@ monster.loot = {
 	{ name = "ratana", chance = 4280 },
 	{ name = "werehyaena talisman", chance = 750 },
 	{ name = "werehyaena trophy", chance = 190 },
+	{ id = 22083, chance = 1300 }, -- moonlight crystals
 }
 
 monster.attacks = {

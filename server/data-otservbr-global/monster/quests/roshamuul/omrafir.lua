@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "INFERNATIL! COME HERE AND FIGHT ME YOU COWARD!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 16119, chance = 37500, maxCount = 5 }, -- blue crystal shard
 	{ id = 20062, chance = 62500, maxCount = 4 }, -- cluster of solace
@@ -106,6 +107,8 @@ monster.loot = {
 	{ id = 7643, chance = 31250, maxCount = 8 }, -- ultimate health potion
 	{ id = 20264, chance = 81250, maxCount = 3 }, -- unrealized dream
 	{ id = 16120, chance = 18750, maxCount = 5 }, -- violet crystal shard
+	{ id = 7456, chance = 12500 }, -- noble axe
+	{ id = 8050, chance = 1000 }, -- crystalline armor
 }
 
 monster.attacks = {

@@ -81,14 +81,15 @@ monster.voices = {
 	{ text = "DEEESTRUCTIOOON!!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 22516, chance = 1000000 }, -- silver token
+	{ id = 6558, chance = 10000, maxCount = 9 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
 	{ id = 6558, chance = 10000 }, -- flask of demonic blood
-	{ id = 6558, chance = 10000 }, -- flask of demonic blood
-	{ id = 3031, chance = 98000, maxCount = 200 }, -- gold coin
+	{ id = 3031, chance = 98000, maxCount = 329 }, -- gold coin
 	{ id = 3026, chance = 12000, maxCount = 8 }, -- white pearl
 	{ id = 3029, chance = 12000, maxCount = 9 }, -- small sapphire
 	{ id = 3033, chance = 10000, maxCount = 5 }, -- small amethyst
@@ -103,7 +104,7 @@ monster.loot = {
 	{ id = 22194, chance = 46100, maxCount = 5 }, -- opal
 	{ id = 22754, chance = 500 }, -- visage of the end days
 	{ id = 22762, chance = 500, unique = true }, -- maimer
-	{ id = 5021, chance = 46100, maxCount = 5 }, -- orichalcum pearl
+	{ id = 5021, chance = 46100, maxCount = 8 }, -- orichalcum pearl
 	{ id = 6499, chance = 11000 }, -- demonic essence
 	{ id = 7439, chance = 8000 }, -- berserk potion
 	{ id = 7440, chance = 4000 }, -- mastermind potion
@@ -114,8 +115,14 @@ monster.loot = {
 	{ id = 282, chance = 14000, maxCount = 5 }, -- giant shimmering pearl (brown)
 	{ id = 7642, chance = 46100, maxCount = 10 }, -- great spirit potion
 	{ id = 3422, chance = 100, unique = true }, -- great shield
-	{ id = 7643, chance = 23000, maxCount = 5 }, -- ultimate health potion
+	{ id = 7643, chance = 23000, maxCount = 17 }, -- ultimate health potion
 	{ id = 9057, chance = 10000, maxCount = 8 }, -- small topaz
+	{ id = 22727, chance = 10256 }, -- rift lance
+	{ id = 3032, chance = 25641, maxCount = 5 }, -- small emerald
+	{ id = 3028, chance = 23077, maxCount = 8 }, -- small diamond
+	{ id = 3030, chance = 20513, maxCount = 8 }, -- small ruby
+	{ id = 22867, chance = 7692 }, -- rift crossbow
+	{ id = 3038, chance = 15385 }, -- green gem
 }
 
 monster.attacks = {

@@ -77,21 +77,22 @@ monster.voices = {
 	{ text = "You puny humans will be my snacks!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3043, chance = 10000, maxCount = 6 }, -- crystal coin
-	{ id = 16124, chance = 10000, maxCount = 15 }, -- blue crystal splinter
-	{ id = 7368, chance = 10000, maxCount = 100 }, -- assassin star
+	{ id = 16124, chance = 10000, minCount = 15, maxCount = 15 }, -- blue crystal splinter
+	{ id = 7368, chance = 10000, minCount = 100, maxCount = 100 }, -- assassin star
 	{ id = 20264, chance = 7000, maxCount = 3 }, -- unrealized dream
-	{ id = 6499, chance = 1000, maxCount = 2 }, -- demonic essence
+	{ id = 6499, chance = 1000 }, -- demonic essence
 	{ id = 7643, chance = 10000, maxCount = 100 }, -- ultimate health potion
-	{ id = 238, chance = 10000, maxCount = 100 }, -- great mana potion
+	{ id = 238, chance = 10000, minCount = 100, maxCount = 100 }, -- great mana potion
 	{ id = 7642, chance = 10000, maxCount = 100 }, -- great spirit potion
-	{ id = 20063, chance = 2000, maxCount = 3 }, -- dream matter
+	{ id = 20063, chance = 2000 }, -- dream matter
 	{ id = 20062, chance = 12000, maxCount = 14 }, -- cluster of solace
 	{ id = 3041, chance = 10000, maxCount = 2 }, -- blue gem
-	{ id = 16122, chance = 10000, maxCount = 10 }, -- green crystal splinter
+	{ id = 16122, chance = 10000, minCount = 15, maxCount = 15 }, -- green crystal splinter
 	{ id = 16120, chance = 10000, maxCount = 15 }, -- violet crystal shard
-	{ id = 6528, chance = 6000 }, -- infernal bolt
+	{ id = 6528, chance = 6000, minCount = 100, maxCount = 100 }, -- infernal bolt
 	{ id = 20278, chance = 6000 }, -- demonic tapestry
 	{ id = 5914, chance = 6000 }, -- yellow piece of cloth
 	{ id = 5911, chance = 6000 }, -- red piece of cloth
@@ -112,13 +113,11 @@ monster.loot = {
 	{ id = 20082, chance = 1000 }, -- crude umbral bow
 	{ id = 20085, chance = 400 }, -- crude umbral crossbow
 	{ id = 20088, chance = 700 }, -- crude umbral spellbook
-	{ id = 50163, chance = 600 }, -- crude umbral katar
 	{ id = 20065, chance = 100 }, -- umbral blade
 	{ id = 20068, chance = 200 }, -- umbral slayer
 	{ id = 20071, chance = 1000 }, -- umbral axe
 	{ id = 20074, chance = 500 }, -- umbral chopper
 	{ id = 20080, chance = 1000 }, -- umbral hammer
-	{ id = 50164, chance = 450 }, -- umbral katar
 	{ id = 20077, chance = 500 }, -- umbral mace
 	{ id = 20083, chance = 250 }, -- umbral bow
 	{ id = 20086, chance = 400 }, -- umbral crossbow
@@ -132,12 +131,22 @@ monster.loot = {
 	{ id = 20084, chance = 1300 }, -- umbral master bow
 	{ id = 20087, chance = 1000 }, -- umbral master crossbow
 	{ id = 20090, chance = 140 }, -- umbral master spellbook
-	{ id = 50165, chance = 500 }, -- umbral master katar
 	{ id = 10345, chance = 6000 }, -- solitude charm
 	{ id = 10344, chance = 6000 }, -- twin sun charm
 	{ id = 10343, chance = 6000 }, -- spiritual charm
 	{ id = 10342, chance = 6000 }, -- unity charm
 	{ id = 10341, chance = 6000 }, -- phoenix charm
+	{ id = 16119, chance = 19540, maxCount = 5 }, -- blue crystal shard
+	{ id = 16123, chance = 25287, minCount = 15, maxCount = 15 }, -- brown crystal splinter
+	{ id = 239, chance = 1000, minCount = 100, maxCount = 100 }, -- great health potion
+	{ id = 20275, chance = 1000 }, -- dream warden claw
+	{ id = 20282, chance = 5747 }, -- nightmare hook
+	{ id = 5741, chance = 1000 }, -- skull helmet
+	{ id = 3364, chance = 2299 }, -- golden legs
+	{ id = 16121, chance = 26437, maxCount = 15 }, -- green crystal shard
+	{ id = 826, chance = 2299 }, -- magma coat
+	{ id = 3079, chance = 2299 }, -- boots of haste
+	{ id = 3281, chance = 2299 }, -- giant sword
 }
 
 monster.attacks = {

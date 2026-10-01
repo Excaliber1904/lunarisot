@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "This belongs to us now!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 10 },
 	{ name = "broken mitmah necklace", chance = 17180 },
@@ -96,6 +97,8 @@ monster.loot = {
 	{ name = "drill bolt", chance = 1270, maxCount = 10 },
 	{ id = 3040, chance = 320 }, -- gold nugget
 	{ name = "ornate crossbow", chance = 140 },
+	{ id = 44433, chance = 580 }, -- ceremonial brush
+	{ id = 48098, chance = 1000 }, -- mitmah scout soul core
 }
 
 monster.attacks = {

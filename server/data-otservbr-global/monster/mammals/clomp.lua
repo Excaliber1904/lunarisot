@@ -78,9 +78,9 @@ monster.voices = {
 	{ text = "Snarl!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 92000, maxCount = 130 }, -- gold coin
-	{ id = 22186, chance = 2200 }, -- raw meat
+	{ id = 22186, chance = 2200, maxCount = 3 }, -- raw meat
 	{ id = 5925, chance = 1200, maxCount = 2 }, -- hardened bone
 	{ id = 10307, chance = 900 }, -- thick fur
 	{ id = 3443, chance = 400 }, -- tusk shield

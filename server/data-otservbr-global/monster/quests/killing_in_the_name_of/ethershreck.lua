@@ -63,6 +63,7 @@ monster.voices = {
 	{ text = "EMBRACE MY GIFTS!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 10449, chance = 100000 }, -- ghastly dragon head
 	{ id = 3031, chance = 100000, maxCount = 230 }, -- gold coin
@@ -87,6 +88,9 @@ monster.loot = {
 	{ id = 10389, chance = 10000 }, -- sai
 	{ id = 10388, chance = 8700 }, -- drakinata
 	{ id = 12801, chance = 2170 }, -- golden can of oil
+	{ id = 10390, chance = 2141 }, -- Zaoan sword
+	{ id = 50259, chance = 306 }, -- zaoan monk robe
+	{ id = 10323, chance = 3670 }, -- guardian boots
 }
 
 monster.attacks = {

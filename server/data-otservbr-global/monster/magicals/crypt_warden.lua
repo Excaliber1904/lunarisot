@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "Sacrilege!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, maxCount = 6 },
 	{ name = "cyan crystal fragment", chance = 13670 },
 	{ name = "green crystal fragment", chance = 1770 },
 	{ name = "lamassu horn", chance = 10770 },

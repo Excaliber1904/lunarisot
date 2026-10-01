@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Hunger!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 80540, maxCount = 10 },
@@ -92,7 +93,7 @@ monster.loot = {
 	{ name = "churro heart", chance = 1520 },
 	{ name = "glacier amulet", chance = 1020 },
 	{ id = 3606, chance = 1000 }, -- egg
-	{ name = "milk chocolate coin", chance = 780, maxCount = 15 },
+	{ name = "milk chocolate coin", chance = 780, maxCount = 16 },
 	{ name = "flour", chance = 690 },
 	{ name = "cookie", chance = 520, maxCount = 2 },
 	{ name = "glacier robe", chance = 500 },

@@ -83,8 +83,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000 },
 	{ name = "ogre ear stud", chance = 7950 },
 	{ name = "ogre nose ring", chance = 15830 },
 	{ name = "shamanic talisman", chance = 10230 },
@@ -93,6 +94,12 @@ monster.loot = {
 	{ name = "terra boots", chance = 4550 },
 	{ name = "bone fetish", chance = 2270 },
 	{ name = "sacred tree amulet", chance = 1140 },
+	{ id = 814, chance = 8406 }, -- terra amulet
+	{ id = 16120, chance = 6859 }, -- violet crystal shard
+	{ id = 16127, chance = 6052 }, -- green crystal fragment
+	{ id = 3036, chance = 3026 }, -- violet gem
+	{ id = 3037, chance = 4775 }, -- yellow gem
+	{ id = 22183, chance = 740 }, -- ogre scepta
 }
 
 monster.attacks = {

@@ -78,6 +78,7 @@ monster.voices = {
 	{ text = "Beware! Me hexing you!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 50000, maxCount = 35 },
 	{ id = 3607, chance = 10000 }, -- cheese
@@ -91,6 +92,7 @@ monster.loot = {
 	{ name = "soft cheese", chance = 12500 },
 	{ name = "rat cheese", chance = 14285 },
 	{ name = "leather harness", chance = 537 },
+	{ id = 17825, chance = 4 }, -- rat god doll
 }
 
 monster.attacks = {

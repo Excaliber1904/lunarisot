@@ -62,9 +62,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 198 }, -- gold coin
-	{ id = 3035, chance = 67610, maxCount = 3 }, -- platinum coin
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3035, chance = 67610, maxCount = 46 }, -- platinum coin
 	{ id = 9058, chance = 390 }, -- gold ingot
 	{ id = 5911, chance = 3230 }, -- red piece of cloth
 	{ id = 5878, chance = 14710 }, -- minotaur leather
@@ -81,6 +82,12 @@ monster.loot = {
 	{ id = 3318, chance = 770 }, -- knight axe
 	{ id = 7413, chance = 390 }, -- titan axe
 	{ id = 7401, chance = 520 }, -- minotaur trophy
+	{ id = 20062, chance = 100000, maxCount = 2 }, -- cluster of solace
+	{ id = 16122, chance = 25000, maxCount = 9 }, -- green crystal splinter
+	{ id = 16124, chance = 25000, maxCount = 9 }, -- blue crystal splinter
+	{ id = 16123, chance = 50000, maxCount = 9 }, -- brown crystal splinter
+	{ id = 20198, chance = 100000 }, -- frazzle tongue
+	{ id = 20264, chance = 100000, maxCount = 2 }, -- unrealized dream
 }
 
 monster.attacks = {

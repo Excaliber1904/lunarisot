@@ -77,16 +77,24 @@ monster.voices = {
 	{ text = "You are not worzzy to touch zzizz zzacred ground!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 9058, chance = 71550, maxCount = 2 }, -- gold ingot
-	{ id = 3031, chance = 69825, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 69825, maxCount = 10 }, -- gold coin
-	{ id = 3032, chance = 5750 }, -- small emerald
+	{ id = 3031, chance = 69825, maxCount = 109 }, -- gold coin
+	{ id = 3032, chance = 5750, maxCount = 5 }, -- small emerald
 	{ id = 5881, chance = 100000 }, -- lizard scale
 	{ id = 3038, chance = 16300 }, -- green gem
 	{ id = 3053, chance = 11025 }, -- time ring
-	{ id = 239, chance = 5750 }, -- great health potion
+	{ id = 239, chance = 5750, maxCount = 2 }, -- great health potion
 	{ id = 3386, chance = 5750 }, -- dragon scale mail
+	{ id = 3041, chance = 11628 }, -- blue gem
+	{ id = 8052, chance = 2500 }, -- swamplair armor
+	{ id = 10200, chance = 120 }, -- crystal boots
+	{ id = 8041, chance = 1000 }, -- greenwood coat
+	{ id = 3035, chance = 39535, maxCount = 8 }, -- platinum coin
+	{ id = 238, chance = 32558, maxCount = 3 }, -- great mana potion
+	{ id = 9057, chance = 9302, maxCount = 5 }, -- small topaz
+	{ id = 3028, chance = 11628, maxCount = 9 }, -- small diamond
 }
 
 monster.attacks = {

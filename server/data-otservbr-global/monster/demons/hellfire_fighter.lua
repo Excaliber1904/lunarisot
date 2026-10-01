@@ -73,13 +73,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 2200 },
 	{ id = 3019, chance = 190 }, -- demonbone amulet
 	{ name = "small diamond", chance = 1400 },
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 40000, maxCount = 100 },
-	{ name = "gold coin", chance = 10000, maxCount = 46 },
+	{ name = "gold coin", chance = 50000, maxCount = 243 },
 	{ name = "wand of inferno", chance = 9450 },
 	{ name = "burnt scroll", chance = 50000 },
 	{ name = "blank rune", chance = 30000, maxCount = 2 },
@@ -92,7 +91,7 @@ monster.loot = {
 	{ name = "fiery heart", chance = 9570 },
 	{ name = "piece of hellfire armor", chance = 5060 },
 	{ id = 12600, chance = 670 }, -- coal
-	{ name = "eternal flames", chance = 380 },
+	{ id = 3035, chance = 1008 }, -- platinum coin
 }
 
 monster.attacks = {

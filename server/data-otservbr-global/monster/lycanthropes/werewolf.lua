@@ -81,8 +81,9 @@ monster.voices = {
 	{ text = "GRROARR", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 98000, maxCount = 230 }, -- gold coin
+	{ id = 3031, chance = 98000, maxCount = 221 }, -- gold coin
 	{ id = 3053, chance = 800 }, -- time ring
 	{ name = "platinum amulet", chance = 870 },
 	{ name = "stone skin amulet", chance = 1000 },
@@ -101,6 +102,7 @@ monster.loot = {
 	{ id = 8895, chance = 210 }, -- rusted armor
 	{ id = 22052, chance = 15000 }, -- werewolf fangs
 	{ name = "werewolf fur", chance = 10650 },
+	{ id = 22083, chance = 1391 }, -- moonlight crystals
 }
 
 monster.attacks = {

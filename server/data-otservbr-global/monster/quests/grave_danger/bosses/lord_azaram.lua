@@ -76,18 +76,19 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", minCount = 1, maxCount = 5, chance = 100000 },
-	{ name = "crystal coin", minCount = 0, maxCount = 2, chance = 50000 },
-	{ name = "supreme health potion", minCount = 0, maxCount = 6, chance = 35000 },
+	{ name = "platinum coin", chance = 100000, maxCount = 9 },
+	{ name = "crystal coin", chance = 50000, maxCount = 3 },
+	{ name = "supreme health potion", chance = 35000, maxCount = 14 },
 	{ name = "ultimate mana potion", minCount = 0, maxCount = 20, chance = 32000 },
 	{ name = "ultimate spirit potion", minCount = 0, maxCount = 20, chance = 32000 },
 	{ name = "bullseye potion", minCount = 0, maxCount = 10, chance = 12000 },
 	{ name = "berserk potion", minCount = 0, maxCount = 10, chance = 12000 },
 	{ name = "piece of hell steel", minCount = 0, maxCount = 4, chance = 9000 },
-	{ id = 3039, minCount = 0, maxCount = 2, chance = 12000 }, -- red gem
+	{ id = 3039, chance = 12000, maxCount = 2 }, -- red gem
 	{ name = "blue gem", minCount = 0, maxCount = 2, chance = 12000 },
-	{ name = "silver token", minCount = 0, maxCount = 2, chance = 9500 },
+	{ name = "silver token", chance = 9500, maxCount = 3 },
 	{ name = "ancient liche bone", chance = 5200 },
 	{ id = 23542, chance = 5200 }, -- collar of blue plasma
 	{ id = 23544, chance = 5200 }, -- collar of red plasma
@@ -97,7 +98,7 @@ monster.loot = {
 	{ name = "huge chunk of crude iron", chance = 4500 },
 	{ name = "knight armor", chance = 15000 },
 	{ name = "violet gem", minCount = 0, maxCount = 1, chance = 10000 },
-	{ name = "yellow gem", minCount = 0, maxCount = 1, chance = 10000 },
+	{ name = "yellow gem", chance = 10000, maxCount = 2 },
 	{ id = 23531, chance = 5000 }, -- ring of green plasma
 	{ id = 23533, chance = 5000 }, -- ring of red plasma
 	{ name = "young lich worm", chance = 5800 },
@@ -105,6 +106,15 @@ monster.loot = {
 	{ name = "noble cape", chance = 1500 },
 	{ name = "terra helmet", chance = 720 },
 	{ name = "final judgement", chance = 410 },
+	{ id = 7440, chance = 20588, minCount = 10, maxCount = 10 }, -- mastermind potion
+	{ id = 3038, chance = 19608, maxCount = 2 }, -- green gem
+	{ id = 828, chance = 3922 }, -- lightning headband
+	{ id = 30059, chance = 1961 }, -- giant ruby
+	{ id = 9058, chance = 16667 }, -- gold ingot
+	{ id = 31579, chance = 1961 }, -- embrace of nature
+	{ id = 31589, chance = 5882 }, -- rotten heart
+	{ id = 23529, chance = 4902 }, -- ring of blue plasma
+	{ id = 30060, chance = 980 }, -- giant emerald
 }
 
 monster.attacks = {

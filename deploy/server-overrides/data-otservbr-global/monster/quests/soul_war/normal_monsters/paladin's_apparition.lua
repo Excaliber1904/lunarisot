@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "I'll take your place when you are gone.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 81310 },
 	{ name = "warrior helmet", chance = 6850 },
@@ -96,6 +97,7 @@ monster.loot = {
 	{ id = 23542, chance = 1250 }, -- collar of blue plasma
 	{ id = 23529, chance = 1250 }, -- ring of blue plasma
 	{ name = "bag you desire", chance = 15 },
+	{ id = 8027, chance = 98 }, -- composite hornbow
 }
 
 monster.attacks = {

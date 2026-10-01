@@ -71,10 +71,11 @@ monster.voices = {
 	{ text = "THEY WILL ALL PAY!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 20063, chance = 100000 }, -- dream matter
 	{ id = 20062, chance = 100000, maxCount = 2 }, -- cluster of solace
-	{ id = 20264, chance = 93750, maxCount = 3 }, -- unrealized dream
+	{ id = 20264, chance = 93750, minCount = 2, maxCount = 3 }, -- unrealized dream
 	{ id = 6499, chance = 100000, maxCount = 2 }, -- demonic essence
 	{ id = 5954, chance = 50000 }, -- demon horn
 	{ id = 3035, chance = 100000, maxCount = 50 }, -- platinum coin
@@ -92,6 +93,26 @@ monster.loot = {
 	{ id = 820, chance = 1000 }, -- lightning boots
 	{ id = 281, chance = 5000 }, -- giant shimmering pearl (green)
 	{ id = 282, chance = 5000 }, -- giant shimmering pearl (brown)
+	{ id = 3031, chance = 25000, minCount = 100, maxCount = 100 }, -- gold coin
+	{ id = 16120, chance = 34375, minCount = 5, maxCount = 5 }, -- violet crystal shard
+	{ id = 16121, chance = 25000, minCount = 5, maxCount = 5 }, -- green crystal shard
+	{ id = 16119, chance = 40625, minCount = 5, maxCount = 5 }, -- blue crystal shard
+	{ id = 3038, chance = 40625 }, -- green gem
+	{ id = 20282, chance = 9375 }, -- nightmare hook
+	{ id = 3554, chance = 15625 }, -- steel boots
+	{ id = 7456, chance = 9375 }, -- noble axe
+	{ id = 8050, chance = 3125 }, -- crystalline armor
+	{ id = 825, chance = 25000 }, -- lightning robe
+	{ id = 8090, chance = 1000 }, -- spellbook of dark mysteries
+	{ id = 7453, chance = 1000 }, -- executioner
+	{ id = 3381, chance = 1000 }, -- crown armor
+	{ id = 8098, chance = 1000 }, -- demonwing axe
+	{ id = 7414, chance = 3125 }, -- abyss hammer
+	{ id = 3019, chance = 3125 }, -- demonbone amulet
+	{ id = 16126, chance = 25000, maxCount = 3 }, -- red crystal fragment
+	{ id = 3098, chance = 18750 }, -- ring of healing
+	{ id = 16127, chance = 43750, maxCount = 3 }, -- green crystal fragment
+	{ id = 16125, chance = 31250, maxCount = 3 }, -- cyan crystal fragment
 }
 
 monster.attacks = {

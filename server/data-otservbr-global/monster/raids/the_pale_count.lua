@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "Some day I shall see my beautiful face in a mirror again.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 8192, chance = 100000 }, -- vampire lord token
 	{ id = 18927, chance = 100000 }, -- vampire's cape chain
@@ -90,7 +91,7 @@ monster.loot = {
 	{ id = 19083, chance = 5000 }, -- silver raid token
 	{ id = 3031, chance = 1000000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 100000, maxCount = 5 }, -- platinum coin
-	{ id = 237, chance = 50000, maxCount = 3 }, -- strong mana potion
+	{ id = 237, chance = 50000, maxCount = 5 }, -- strong mana potion
 	{ id = 236, chance = 50000, maxCount = 3 }, -- strong health potion
 	{ id = 3049, chance = 10000 }, -- stealth ring
 	{ id = 3098, chance = 10000 }, -- ring of healing
@@ -109,6 +110,11 @@ monster.loot = {
 	{ id = 3029, chance = 50000, maxCount = 5 }, -- small sapphire
 	{ id = 3032, chance = 50000, maxCount = 5 }, -- small emerald
 	{ id = 3036, chance = 10000 }, -- violet gem
+	{ id = 3033, chance = 13514, maxCount = 5 }, -- small amethyst
+	{ id = 7416, chance = 1000 }, -- bloody edge
+	{ id = 3030, chance = 16216, maxCount = 8 }, -- small ruby
+	{ id = 9057, chance = 5405, maxCount = 3 }, -- small topaz
+	{ id = 3041, chance = 1000 }, -- blue gem
 }
 
 monster.attacks = {

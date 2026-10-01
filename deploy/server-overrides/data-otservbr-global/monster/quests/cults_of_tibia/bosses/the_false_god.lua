@@ -72,16 +72,17 @@ monster.voices = {
 	{ text = "CREEEAK!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 282, chance = 26900 }, -- giant shimmering pearl (brown)
 	{ name = "magic sulphur", chance = 18920 },
 	{ name = "mino shield", chance = 17620 },
 	{ name = "silver token", chance = 1732 },
 	{ name = "gold token", chance = 1532 },
-	{ name = "gold coin", chance = 100000, maxCount = 200 },
-	{ name = "platinum coin", chance = 29840, maxCount = 30 },
-	{ name = "piece of hell steel", chance = 12370, maxCount = 9 },
-	{ name = "red piece of cloth", chance = 16370, maxCount = 6 },
+	{ name = "gold coin", chance = 100000, maxCount = 325 },
+	{ name = "platinum coin", chance = 29840, maxCount = 37 },
+	{ name = "piece of hell steel", chance = 12370, maxCount = 12 },
+	{ name = "red piece of cloth", chance = 16370, maxCount = 9 },
 	{ name = "yellow gem", chance = 29460 },
 	{ name = "blue gem", chance = 21892 },
 	{ name = "underworld rod", chance = 11727 },
@@ -93,11 +94,10 @@ monster.loot = {
 	{ name = "small topaz", chance = 11520, maxCount = 10 },
 	{ name = "small sapphire", chance = 13790, maxCount = 10 },
 	{ name = "small emerald", chance = 14700, maxCount = 10 },
-	{ name = "small amethyst", chance = 12259, maxCount = 10 },
-	{ name = "energy bar", chance = 16872, maxCount = 3 },
+	{ name = "energy bar", chance = 16872, maxCount = 9 },
 	{ name = "ultimate health potion", chance = 27652, maxCount = 10 },
-	{ name = "great mana potion", chance = 33721, maxCount = 10 },
-	{ name = "great spirit potion", chance = 25690, maxCount = 5 },
+	{ name = "great mana potion", chance = 33721, maxCount = 11 },
+	{ name = "great spirit potion", chance = 25690, maxCount = 15 },
 	{ name = "piece of royal steel", chance = 15890 },
 	{ name = "execowtioner axe", chance = 7890 },
 	{ name = "maimer", chance = 1890 },
@@ -105,6 +105,14 @@ monster.loot = {
 	{ name = "velvet mantle", chance = 1890 },
 	{ name = "iron ore", chance = 14542 },
 	{ name = "giant sword", chance = 16892 },
+	{ id = 21196, chance = 100000 }, -- necromantic rust
+	{ id = 5889, chance = 16129, maxCount = 3 }, -- piece of draconian steel
+	{ id = 5892, chance = 9677 }, -- huge chunk of crude iron
+	{ id = 3039, chance = 24194 }, -- red gem
+	{ id = 3038, chance = 22581 }, -- green gem
+	{ id = 3036, chance = 8065 }, -- violet gem
+	{ id = 7383, chance = 1000 }, -- relic sword
+	{ id = 25361, chance = 120 }, -- blood of the mountain
 }
 
 monster.attacks = {

@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Hugah!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 71540, maxCount = 25 },
 	{ name = "crab man claws", chance = 5210, maxCount = 2 },
@@ -88,6 +89,7 @@ monster.loot = {
 	{ name = "noble axe", chance = 700 },
 	{ name = "hammer of wrath", chance = 400 },
 	{ name = "ring of the sky", chance = 300 },
+	{ id = 826, chance = 2500 }, -- magma coat
 }
 
 monster.attacks = {

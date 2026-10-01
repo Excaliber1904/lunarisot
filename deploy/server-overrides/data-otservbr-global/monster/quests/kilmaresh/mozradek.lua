@@ -71,11 +71,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3039, chance = 60000 }, -- red gem
-	{ id = 31369, chance = 9000 }, -- gryphon mask
 	{ name = "sea horse figurine", chance = 6000 },
 	{ id = 31557, chance = 3500 }, -- blister ring
+	{ id = 31324, chance = 7692 }, -- golden mask
+	{ id = 30402, chance = 1000 }, -- enchanted theurgic amulet
+	{ id = 31617, chance = 405 }, -- winged boots
 }
 
 monster.attacks = {

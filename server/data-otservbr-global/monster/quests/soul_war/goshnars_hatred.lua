@@ -72,8 +72,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 55000, minCount = 70, maxCount = 75 },
+	{ name = "crystal coin", chance = 55000, minCount = 22, maxCount = 127 },
 	{ id = 281, chance = 1150 }, -- giant shimmering pearl (green)
 	{ name = "giant sapphire", chance = 10000, maxCount = 1 },
 	{ name = "giant topaz", chance = 10000, maxCount = 1 },
@@ -84,19 +85,24 @@ monster.loot = {
 	{ name = "yellow gem", chance = 10000, maxCount = 3 },
 	{ name = "white gem", chance = 6000, maxCount = 3 },
 	{ name = "dragon figurine", chance = 10000, maxCount = 1 },
-	{ name = "bullseye potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "mastermind potion", chance = 15000, minCount = 10, maxCount = 25 },
+	{ name = "bullseye potion", chance = 15000, minCount = 10, maxCount = 43 },
+	{ name = "mastermind potion", chance = 15000, minCount = 3, maxCount = 42 },
 	{ id = 49271, chance = 15000, minCount = 10, maxCount = 25 }, -- transcendence potion
-	{ name = "berserk potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "ultimate mana potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "supreme health potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "ultimate spirit potion", chance = 18000, minCount = 50, maxCount = 100 },
+	{ name = "berserk potion", chance = 15000, maxCount = 45 },
+	{ name = "ultimate mana potion", chance = 18000, maxCount = 182 },
+	{ name = "supreme health potion", chance = 18000, maxCount = 149 },
+	{ name = "ultimate spirit potion", chance = 18000, maxCount = 152 },
 	{ name = "vial of hatred", chance = 25000, maxCount = 1 },
 	{ name = "figurine of hatred", chance = 400 },
 	{ name = "spectral horseshoe", chance = 400 },
 	{ name = "spectral horse tack", chance = 400 },
 	{ name = "bracelet of strengthening", chance = 400 },
 	{ name = "bag you desire", chance = 100 },
+	{ id = 30059, chance = 36667 }, -- giant ruby
+	{ id = 24391, chance = 3333 }, -- coral brooch
+	{ id = 32622, chance = 33333 }, -- giant amethyst
+	{ id = 9058, chance = 13333 }, -- gold ingot
+	{ id = 30060, chance = 30000 }, -- giant emerald
 }
 
 monster.attacks = {

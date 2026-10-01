@@ -76,9 +76,9 @@ monster.voices = {
 	{ text = "I will study your corpse!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 30000, maxCount = 65 },
-	{ name = "gold coin", chance = 30000, maxCount = 50 },
+	{ name = "gold coin", chance = 30000, maxCount = 115 },
 	{ id = 3046, chance = 2000 }, -- magic light wand
 	{ name = "life crystal", chance = 2000 },
 	{ name = "cookie", chance = 1200, maxCount = 5 },
@@ -87,6 +87,8 @@ monster.loot = {
 	{ name = "health potion", chance = 19000 },
 	{ name = "mana potion", chance = 19000 },
 	{ name = "small enchanted amethyst", chance = 470 },
+	{ id = 3739, chance = 6021 }, -- powder herb
+	{ id = 6393, chance = 809 }, -- cream cake
 }
 
 monster.attacks = {

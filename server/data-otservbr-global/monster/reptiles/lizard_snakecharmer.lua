@@ -81,6 +81,7 @@ monster.voices = {
 	{ text = "Shhhhhhh", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 83740, maxCount = 55 },
 	{ name = "small amethyst", chance = 520 },
@@ -94,6 +95,7 @@ monster.loot = {
 	{ name = "lizard leather", chance = 1320 },
 	{ name = "lizard scale", chance = 860 },
 	{ name = "mana potion", chance = 860 },
+	{ id = 3998, chance = 56211 }, -- dead snake
 }
 
 monster.attacks = {

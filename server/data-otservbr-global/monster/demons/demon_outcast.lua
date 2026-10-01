@@ -86,6 +86,7 @@ monster.voices = {
 	{ text = "No one will imprison me again!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 10000, maxCount = 5 },
 	{ name = "small sapphire", chance = 10000, maxCount = 5 },
@@ -111,6 +112,7 @@ monster.loot = {
 	{ name = "ultimate health potion", chance = 20500, maxCount = 3 },
 	{ name = "small topaz", chance = 9300, maxCount = 5 },
 	{ name = "cluster of solace", chance = 4550 },
+	{ id = 3381, chance = 283 }, -- crown armor
 }
 
 monster.attacks = {

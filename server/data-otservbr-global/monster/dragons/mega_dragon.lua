@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Let me have a look", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "Platinum Coin", chance = 50780, minCount = 1, maxCount = 48 },
+	{ name = "Platinum Coin", chance = 50780, maxCount = 24 },
 	{ name = "Nimmersatt's Seal", chance = 8670 },
 	{ id = 3039, chance = 10090 },
 	{ name = "Molten Dragon Essence", chance = 4720 },
@@ -86,6 +87,8 @@ monster.loot = {
 	{ name = "Mega Dragon Heart", chance = 1850 },
 	{ name = "Violet Gem", chance = 1470 },
 	{ name = "Dragon Slayer", chance = 130 },
+	{ id = 7643, chance = 5948 }, -- ultimate health potion
+	{ id = 23373, chance = 4321 }, -- ultimate mana potion
 }
 
 monster.attacks = {

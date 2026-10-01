@@ -77,9 +77,9 @@ monster.voices = {
 	{ text = "Aaaahh", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 33400, maxCount = 100 },
-	{ name = "gold coin", chance = 33400, maxCount = 100 },
+	{ name = "gold coin", chance = 33400, maxCount = 197 },
 	{ name = "platinum coin", chance = 49610, maxCount = 6 },
 	{ name = "necrotic rod", chance = 980 },
 	{ name = "wand of cosmic energy", chance = 910 },
@@ -90,6 +90,7 @@ monster.loot = {
 	{ name = "souleater trophy", chance = 20 },
 	{ name = "lizard essence", chance = 15250 },
 	{ name = "ectoplasmic sushi", chance = 2000 },
+	{ id = 3081, chance = 130 }, -- stone skin amulet
 }
 
 monster.attacks = {

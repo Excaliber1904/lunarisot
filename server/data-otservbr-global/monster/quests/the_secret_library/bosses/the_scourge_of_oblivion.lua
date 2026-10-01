@@ -78,17 +78,17 @@ monster.voices = {
 	{ text = "The Scourge Of Oblivion activates its reflective shields!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 15 },
-	{ name = "crystal coin", chance = 100000, maxCount = 7 },
-	{ name = "green crystal shard", chance = 100000, maxCount = 3 },
-	{ name = "violet crystal shard", chance = 100000, maxCount = 3 },
-	{ id = 23516, chance = 100000 }, -- instable proto matter
+	{ name = "crystal coin", chance = 100000, maxCount = 13 },
+	{ name = "green crystal shard", chance = 100000, maxCount = 5 },
+	{ name = "violet crystal shard", chance = 100000, maxCount = 5 },
 	{ name = "plasmatic lightning", chance = 100000 },
 	{ name = "emerald bangle", chance = 100000 },
 	{ name = "royal star", chance = 66666, maxCount = 100 },
 	{ name = "small amethyst", chance = 66666, maxCount = 12 },
-	{ name = "silver token", chance = 66666, maxCount = 12 },
+	{ name = "silver token", chance = 66666, maxCount = 22 },
 	{ name = "mastermind potion", chance = 66666, maxCount = 10 },
 	{ name = "ultimate mana potion", chance = 66666, maxCount = 6 },
 	{ name = "giant emerald", chance = 66666 },
@@ -97,7 +97,7 @@ monster.loot = {
 	{ name = "bullseye potion", chance = 33333, maxCount = 10 },
 	{ name = "gold token", chance = 33333, maxCount = 8 },
 	{ name = "supreme health potion", chance = 33333, maxCount = 6 },
-	{ name = "blue crystal shard", chance = 33333, maxCount = 3 },
+	{ name = "blue crystal shard", chance = 33333, maxCount = 5 },
 	{ name = "giant sapphire", chance = 33333 },
 	{ name = "green gem", chance = 33333 },
 	{ id = 23542, chance = 33333 }, -- collar of blue plasma
@@ -119,6 +119,27 @@ monster.loot = {
 	{ name = "library ticket", chance = 500, unique = true },
 	{ name = "calamity", chance = 500, unique = true },
 	{ name = "spark sphere", chance = 100000 },
+	{ id = 30059, chance = 30588 }, -- giant ruby
+	{ id = 282, chance = 11765 }, -- giant shimmering pearl
+	{ id = 23543, chance = 3529 }, -- collar of green plasma
+	{ id = 9058, chance = 14118 }, -- gold ingot
+	{ id = 3037, chance = 22353 }, -- yellow gem
+	{ id = 23544, chance = 10588 }, -- collar of red plasma
+	{ id = 5809, chance = 4706 }, -- soul stone
+	{ id = 9057, chance = 18824, maxCount = 23 }, -- small topaz
+	{ id = 23529, chance = 9412 }, -- ring of blue plasma
+	{ id = 23476, chance = 3529 }, -- void boots
+	{ id = 7439, chance = 18824, maxCount = 19 }, -- berserk potion
+	{ id = 3324, chance = 22353 }, -- skull staff
+	{ id = 3041, chance = 9412 }, -- blue gem
+	{ id = 23533, chance = 7059 }, -- ring of red plasma
+	{ id = 22867, chance = 5882 }, -- rift crossbow
+	{ id = 23531, chance = 9412 }, -- ring of green plasma
+	{ id = 22727, chance = 2353 }, -- rift lance
+	{ id = 22866, chance = 3529 }, -- rift bow
+	{ id = 3036, chance = 3529 }, -- violet gem
+	{ id = 8075, chance = 5882 }, -- spellbook of lost souls
+	{ id = 7414, chance = 2353 }, -- abyss hammer
 }
 
 monster.attacks = {

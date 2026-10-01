@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "My brides will feast on your souls!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000 },
+	{ name = "gold coin", chance = 100000, maxCount = 99 },
 	{ name = "vampire lord token", chance = 100000 },
 	{ name = "blood preservation", chance = 94000 },
 	{ name = "vampire shield", chance = 22000 },
@@ -88,6 +89,7 @@ monster.loot = {
 	{ id = 3098, chance = 12000 }, -- ring of healing
 	{ id = 3114, chance = 12000 }, -- skull
 	{ name = "spellbook of lost souls", chance = 2000 },
+	{ id = 3027, chance = 962 }, -- black pearl
 }
 
 monster.attacks = {

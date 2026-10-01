@@ -53,12 +53,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3115, chance = 10760 }, -- bone
 	{ id = 3337, chance = 4890 }, -- bone club
 	{ id = 3267, chance = 18090 }, -- dagger
-	{ id = 3578, chance = 11000, maxCount = 2 }, -- fish
-	{ id = 3031, chance = 100000, maxCount = 18 }, -- gold coin
+	{ id = 3578, chance = 11000 }, -- fish
+	{ id = 3031, chance = 100000, maxCount = 16 }, -- gold coin
 	{ id = 3361, chance = 6460 }, -- leather armor
 	{ id = 3355, chance = 8070 }, -- leather helmet
 	{ id = 3120, chance = 6850 }, -- mouldy cheese
@@ -66,6 +67,12 @@ monster.loot = {
 	{ id = 3462, chance = 9540 }, -- small axe
 	{ id = 1781, chance = 11980, maxCount = 3 }, -- small stone
 	{ id = 3378, chance = 1710 }, -- studded armor
+	{ id = 268, chance = 20493 }, -- mana potion
+	{ id = 3003, chance = 4930 }, -- rope
+	{ id = 3372, chance = 845 }, -- brass legs
+	{ id = 3571, chance = 282 }, -- ranger's cloak
+	{ id = 50257, chance = 70 }, -- plain monk robe
+	{ id = 3059, chance = 70 }, -- spellbook
 }
 
 monster.attacks = {

@@ -80,8 +80,9 @@ monster.voices = {
 	{ text = "We will rule!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 150 },
+	{ name = "gold coin", chance = 100000, maxCount = 155 },
 	{ name = "cowbell", chance = 22480 },
 	{ name = "cultish robe", chance = 14720 },
 	{ name = "plate shield", chance = 20020 },
@@ -104,6 +105,8 @@ monster.loot = {
 	{ name = "meat", chance = 8020 },
 	{ name = "minotaur leather", chance = 11530 },
 	{ name = "minotaur horn", chance = 14550, maxCount = 2 },
+	{ id = 9058, chance = 1005 }, -- gold ingot
+	{ id = 7401, chance = 192 }, -- minotaur trophy
 }
 
 monster.attacks = {

@@ -59,8 +59,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "gold coin", chance = 100000, maxCount = 34 },
+	{ id = 3035, chance = 100000, maxCount = 5 }, -- platinum coin
+	{ id = 3327, chance = 19608 }, -- daramian mace
+	{ id = 3429, chance = 3922 }, -- black shield
+	{ id = 3032, chance = 9804, minCount = 3, maxCount = 3 }, -- small emerald
+	{ id = 3351, chance = 17647 }, -- steel helmet
 }
 
 monster.attacks = {

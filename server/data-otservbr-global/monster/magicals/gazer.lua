@@ -76,8 +76,9 @@ monster.voices = {
 	{ text = "Me need mana!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 99350, maxCount = 16 },
+	{ name = "gold coin", chance = 99350, maxCount = 24 },
 	{ name = "small flask of eyedrops", chance = 3200 },
 }
 

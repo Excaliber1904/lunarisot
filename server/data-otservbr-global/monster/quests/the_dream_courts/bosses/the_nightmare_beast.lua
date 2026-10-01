@@ -71,6 +71,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 23542, chance = 6450 }, -- collar of blue plasma
 	{ id = 23529, chance = 3230 }, -- ring of blue plasma
@@ -83,7 +84,7 @@ monster.loot = {
 	{ name = "abyss hammer", chance = 2830 },
 	{ id = 3341, chance = 3130 }, -- arcane staff
 	{ name = "beast's nightmare-cushion", chance = 3770 },
-	{ name = "berserk potion", chance = 16129, maxCount = 9 },
+	{ name = "berserk potion", chance = 16129, minCount = 10, maxCount = 10 },
 	{ name = "blue gem", chance = 6450 },
 	{ name = "bullseye potion", chance = 32259, maxCount = 19 },
 	{ name = "chaos mace", chance = 10380 },
@@ -96,7 +97,7 @@ monster.loot = {
 	{ name = "giant sapphire", chance = 2830 },
 	{ id = 282, chance = 9680 }, -- giant shimmering pearl
 	{ name = "gold ingot", chance = 16129 },
-	{ name = "gold token", chance = 64150 },
+	{ name = "gold token", chance = 64150, maxCount = 5 },
 	{ name = "green gem", chance = 19350 },
 	{ name = "huge chunk of crude iron", chance = 38710 },
 	{ name = "ice shield", chance = 9680 },
@@ -110,7 +111,7 @@ monster.loot = {
 	{ name = "purple tendril lantern", chance = 6600 },
 	{ name = "ring of the sky", chance = 4720 },
 	{ name = "royal star", chance = 48390, maxCount = 193 },
-	{ name = "silver token", chance = 98110, maxCount = 4 },
+	{ name = "silver token", chance = 98110, maxCount = 6 },
 	{ name = "skull staff", chance = 12900 },
 	{ name = "soul stone", chance = 4720 },
 	{ name = "supreme health potion", chance = 58060, maxCount = 29 },
@@ -120,6 +121,7 @@ monster.loot = {
 	{ name = "ultimate spirit potion", chance = 58060, maxCount = 24 },
 	{ name = "violet gem", chance = 6450 },
 	{ name = "yellow gem", chance = 45160, maxCount = 2 },
+	{ id = 30054, chance = 1010 }, -- unicorn figurine
 }
 
 monster.attacks = {

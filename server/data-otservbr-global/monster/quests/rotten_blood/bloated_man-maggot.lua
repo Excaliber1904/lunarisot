@@ -72,6 +72,7 @@ monster.light = {
 
 monster.voices = {}
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 12961, maxCount = 1 },
 	{ name = "organic acid", chance = 11678, maxCount = 1 },
@@ -83,6 +84,9 @@ monster.loot = {
 	{ name = "butcher's axe", chance = 7967, maxCount = 1 },
 	{ name = "blue gem", chance = 7808, maxCount = 1 },
 	{ name = "violet gem", chance = 7084, maxCount = 1 },
+	{ id = 3052, chance = 5425 }, -- life ring
+	{ id = 9057, chance = 5787, maxCount = 3 }, -- small topaz
+	{ id = 3356, chance = 6329 }, -- devil helmet
 }
 
 monster.attacks = {

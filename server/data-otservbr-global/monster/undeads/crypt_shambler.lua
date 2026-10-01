@@ -78,9 +78,10 @@ monster.voices = {
 	{ text = "Chhhhhhh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 510 },
-	{ name = "gold coin", chance = 57000, maxCount = 55 },
+	{ name = "gold coin", chance = 57000, maxCount = 53 },
 	{ name = "rotten meat", chance = 1850 },
 	{ id = 3115, chance = 5000 }, -- bone
 	{ name = "throwing star", chance = 910, maxCount = 3 },
@@ -90,6 +91,8 @@ monster.loot = {
 	{ name = "bone shield", chance = 1000 },
 	{ name = "worm", chance = 9000, maxCount = 10 },
 	{ name = "half-digested piece of meat", chance = 5000 },
+	{ id = 3265, chance = 1522 }, -- two handed sword
+	{ id = 3081, chance = 72 }, -- stone skin amulet
 }
 
 monster.attacks = {

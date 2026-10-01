@@ -70,8 +70,24 @@ monster.voices = {
 	{ text = "Scream for me!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6537, chance = 100000 }, -- mr. punish's handcuffs
+	{ id = 3031, chance = 100000, maxCount = 158 }, -- gold coin
+	{ id = 3035, chance = 14286, maxCount = 2 }, -- platinum coin
+	{ id = 7368, chance = 14286, maxCount = 3 }, -- assassin star
+	{ id = 3028, chance = 7143 }, -- small diamond
+	{ id = 239, chance = 14286 }, -- great health potion
+	{ id = 238, chance = 7143 }, -- great mana potion
+	{ id = 6499, chance = 92857 }, -- demonic essence
+	{ id = 3275, chance = 28571 }, -- double axe
+	{ id = 5944, chance = 92857 }, -- soul orb
+	{ id = 9058, chance = 14286 }, -- gold ingot
+	{ id = 5479, chance = 14286 }, -- cat's paw
+	{ id = 6491, chance = 7143 }, -- bat decoration
+	{ id = 5801, chance = 21429 }, -- jewelled backpack
+	{ id = 3331, chance = 7143 }, -- ravager's axe
+	{ id = 7435, chance = 1000 }, -- impaler
 }
 
 monster.attacks = {

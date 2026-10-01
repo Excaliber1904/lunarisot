@@ -75,26 +75,30 @@ monster.voices = {
 	{ text = "You will DIE!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 81714, maxCount = 100 },
-	{ name = "gold coin", chance = 81714, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 10 },
-	{ name = "great health potion", chance = 34910, maxCount = 10 },
+	{ name = "gold coin", chance = 81714, maxCount = 75 },
+	{ name = "platinum coin", chance = 100000, maxCount = 7 },
+	{ name = "great health potion", chance = 34910 },
 	{ name = "red crystal fragment", chance = 19182, maxCount = 2 },
 	{ name = "small enchanted ruby", chance = 50384, maxCount = 3 },
 	{ name = "furry club", chance = 29540 },
 	{ id = 3039, chance = 30307 }, -- red gem
 	{ name = "spiked squelcher", chance = 2685 },
 	{ name = "stone skin amulet", chance = 24169 },
-	{ name = "wereboar hooves", chance = 100000, maxCount = 2 },
+	{ name = "wereboar hooves", chance = 100000 },
 	{ name = "wereboar loincloth", chance = 31969, maxCount = 2 },
-	{ name = "wereboar tusks", chance = 100000, maxCount = 2 },
+	{ name = "wereboar tusks", chance = 100000 },
 	{ name = "dreaded cleaver", chance = 400 },
 	{ name = "fur armor", chance = 400 },
 	{ name = "fur boots", chance = 400 },
 	{ id = 22102, chance = 250 }, -- wereboar trophy
 	{ name = "silver token", chance = 250 },
 	{ name = "wolf backpack", chance = 100 },
+	{ id = 7643, chance = 13282 }, -- ultimate health potion
+	{ id = 22060, chance = 3193 }, -- werewolf amulet
+	{ id = 7439, chance = 511 }, -- berserk potion
+	{ id = 22083, chance = 2682, maxCount = 3 }, -- moonlight crystals
 }
 
 monster.attacks = {

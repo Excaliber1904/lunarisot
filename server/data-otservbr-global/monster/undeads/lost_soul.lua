@@ -75,11 +75,12 @@ monster.voices = {
 	{ text = "Help meee!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "ruby necklace", chance = 1500 },
 	{ name = "white pearl", chance = 10000, maxCount = 3 },
 	{ name = "black pearl", chance = 12000, maxCount = 3 },
-	{ name = "gold coin", chance = 100000, maxCount = 198 },
+	{ name = "gold coin", chance = 100000, minCount = 3, maxCount = 198 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
 	{ id = 3039, chance = 15000 }, -- red gem
 	{ name = "stone skin amulet", chance = 2780 },
@@ -98,6 +99,7 @@ monster.loot = {
 	{ name = "great health potion", chance = 8800, maxCount = 2 },
 	{ id = 8896, chance = 3500 }, -- slightly rusted armor
 	{ name = "unholy bone", chance = 33010 },
+	{ id = 8895, chance = 1000 }, -- rusted armor
 }
 
 monster.attacks = {

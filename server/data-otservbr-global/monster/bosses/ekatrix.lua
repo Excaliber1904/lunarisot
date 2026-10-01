@@ -67,6 +67,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 60 },
 	{ name = "witch broom", chance = 100000 },
@@ -74,10 +75,16 @@ monster.loot = {
 	{ id = 3012, chance = 41670 }, -- wolf tooth chain
 	{ name = "broom", chance = 37500 },
 	{ name = "coat", chance = 37500 },
-	{ name = "cookie", chance = 25000, maxCount = 10 },
+	{ name = "cookie", chance = 25000, maxCount = 12 },
 	{ name = "star herb", chance = 11333 },
 	{ name = "bag of apple slices", chance = 2940 },
 	{ name = "necrotic rod", chance = 2940 },
+	{ id = 3083, chance = 5769 }, -- garlic necklace
+	{ id = 3293, chance = 3205 }, -- sickle
+	{ id = 3290, chance = 1923 }, -- silver dagger
+	{ id = 3049, chance = 641 }, -- stealth ring
+	{ id = 10294, chance = 641 }, -- stuffed toad
+	{ id = 9653, chance = 641 }, -- witch hat
 }
 
 monster.attacks = {

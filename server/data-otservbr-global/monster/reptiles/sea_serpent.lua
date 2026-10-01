@@ -74,11 +74,10 @@ monster.voices = {
 	{ text = "HISSSS", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small sapphire", chance = 5600, maxCount = 3 },
-	{ name = "gold coin", chance = 38000, maxCount = 100 },
-	{ name = "gold coin", chance = 30000, maxCount = 100 },
-	{ name = "gold coin", chance = 30000, maxCount = 36 },
+	{ name = "gold coin", chance = 38000, maxCount = 236 },
 	{ name = "platinum coin", chance = 25000, maxCount = 3 },
 	{ id = 3049, chance = 400 }, -- stealth ring
 	{ id = 3098, chance = 1100 }, -- ring of healing
@@ -95,6 +94,7 @@ monster.loot = {
 	{ name = "crystalline armor", chance = 90 },
 	{ name = "northwind rod", chance = 930 },
 	{ name = "sea serpent scale", chance = 10200 },
+	{ id = 9303, chance = 113 }, -- leviathan's amulet
 }
 
 monster.attacks = {

@@ -68,31 +68,32 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 90000, maxCount = 53 },
 	{ name = "crystal coin", chance = 90000, maxCount = 12 },
 	{ name = "great spirit potion", chance = 90000, maxCount = 8 },
 	{ name = "supreme health potion", chance = 90000, maxCount = 8 },
-	{ name = "ultimate mana potion", chance = 90000, maxCount = 10 },
+	{ name = "ultimate mana potion", chance = 90000, maxCount = 19 },
 	{ name = "ultimate spirit potion", chance = 90000, maxCount = 8 },
 	{ name = "silver token", chance = 90000, maxCount = 6 },
 	{ name = "bullseye potion", chance = 90000 },
 	{ name = "demon horn", chance = 90000 },
-	{ name = "magic sulphur", chance = 90000 },
+	{ name = "magic sulphur", chance = 90000, maxCount = 3 },
 	{ id = 3039, chance = 90000 }, -- red gem
 	{ name = "stone skin amulet", chance = 90000 },
 	{ name = "yellow gem", chance = 90000 },
 	{ name = "wand of voodoo", chance = 90000 },
 	{ name = "mastermind potion", chance = 30000, maxCount = 2 },
 	{ id = 49271, chance = 30000, maxCount = 2 }, -- transcendence potion
-	{ name = "onyx chip", chance = 30000, maxCount = 12 },
+	{ name = "onyx chip", chance = 30000, maxCount = 22 },
 	{ name = "small diamond", chance = 30000, maxCount = 12 },
-	{ name = "small emerald", chance = 30000, maxCount = 12 },
-	{ name = "small ruby", chance = 30000, maxCount = 12 },
+	{ name = "small emerald", chance = 30000, maxCount = 21 },
+	{ name = "small ruby", chance = 30000, maxCount = 20 },
 	{ name = "small topaz", chance = 30000, maxCount = 12 },
 	{ name = "blue gem", chance = 30000 },
 	{ name = "solid rage", chance = 30000 },
-	{ name = "gold token", chance = 1000 },
+	{ name = "gold token", chance = 1000, maxCount = 6 },
 	{ name = "butcher's axe", chance = 1000 },
 	{ name = "dreaded cleaver", chance = 1000 },
 	{ name = "mercenary sword", chance = 1000 },
@@ -101,6 +102,17 @@ monster.loot = {
 	{ name = "epaulette", chance = 500 },
 	{ name = "giant emerald", chance = 500 },
 	{ name = "unliving demonbone", chance = 500 },
+	{ id = 7439, chance = 34615 }, -- berserk potion
+	{ id = 28572, chance = 1000 }, -- ornate tome
+	{ id = 27934, chance = 3846 }, -- knowledgeable book
+	{ id = 8075, chance = 3846 }, -- spellbook of lost souls
+	{ id = 3033, chance = 11538, maxCount = 8 }, -- small amethyst
+	{ id = 3038, chance = 19231 }, -- green gem
+	{ id = 27932, chance = 7692 }, -- sinister book
+	{ id = 281, chance = 11538 }, -- giant shimmering pearl
+	{ id = 6499, chance = 11538, maxCount = 5 }, -- demonic essence
+	{ id = 3036, chance = 7692 }, -- violet gem
+	{ id = 27933, chance = 3846 }, -- ominous book
 }
 
 monster.attacks = {

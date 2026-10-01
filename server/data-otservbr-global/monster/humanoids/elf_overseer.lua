@@ -78,10 +78,11 @@ monster.voices = {
 	{ text = "Feel my wrath!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2815, chance = 31000 }, -- scroll
 	{ name = "candlestick", chance = 2100 },
-	{ name = "gold coin", chance = 37000, maxCount = 47 },
+	{ name = "gold coin", chance = 37000, maxCount = 50 },
 	{ name = "yellow gem", chance = 50 },
 	{ name = "life crystal", chance = 970 },
 	{ name = "wand of cosmic energy", chance = 1160 },
@@ -92,7 +93,7 @@ monster.loot = {
 	{ name = "sandals", chance = 950 },
 	{ name = "green tunic", chance = 7000 },
 	{ name = "melon", chance = 22000 },
-	{ name = "bread", chance = 14000 },
+	{ name = "bread", chance = 14000, maxCount = 3 },
 	{ name = "grave flower", chance = 880 },
 	{ name = "sling herb", chance = 5000 },
 	{ name = "holy orchid", chance = 2100 },
@@ -100,6 +101,9 @@ monster.loot = {
 	{ name = "health potion", chance = 4000 },
 	{ name = "elvish talisman", chance = 10000 },
 	{ name = "elven astral observer", chance = 7710 },
+	{ id = 3413, chance = 12000 }, -- battle shield
+	{ id = 268, chance = 2500 }, -- mana potion
+	{ id = 7449, chance = 2500 }, -- crystal sword
 }
 
 monster.attacks = {

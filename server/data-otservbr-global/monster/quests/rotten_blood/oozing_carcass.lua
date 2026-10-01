@@ -70,6 +70,7 @@ monster.light = {
 	color = 143,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 9000, maxCount = 1 },
 	{ name = "lichen gobbler", chance = 12369, maxCount = 1 },
@@ -83,6 +84,7 @@ monster.loot = {
 	{ name = "ultimate health potion", chance = 10285, maxCount = 2 },
 	{ name = "bloody edge", chance = 12270, maxCount = 1 },
 	{ name = "spellbook of warding", chance = 5084, maxCount = 1 },
+	{ id = 3081, chance = 120 }, -- stone skin amulet
 }
 
 monster.attacks = {

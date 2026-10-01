@@ -83,11 +83,11 @@ monster.voices = {
 	{ text = "Feel the heat of battle!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "red tome", chance = 300 },
 	{ name = "piggy bank", chance = 220 },
-	{ name = "gold coin", chance = 56500, maxCount = 100 },
-	{ name = "gold coin", chance = 40000, maxCount = 47 },
+	{ name = "gold coin", chance = 56500, maxCount = 151 },
 	{ id = 3051, chance = 1800 }, -- energy ring
 	{ name = "skull staff", chance = 6500 },
 	{ name = "magic sulphur", chance = 600 },

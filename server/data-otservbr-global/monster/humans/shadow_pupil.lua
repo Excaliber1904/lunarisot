@@ -84,8 +84,9 @@ monster.voices = {
 	{ text = "The shadows will swallow you...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 64 },
+	{ name = "gold coin", chance = 100000, maxCount = 65 },
 	{ name = "boots of haste", chance = 60 },
 	{ name = "clerical mace", chance = 290 },
 	{ name = "mystic turban", chance = 580 },

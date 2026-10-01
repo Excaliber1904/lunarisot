@@ -71,6 +71,7 @@ monster.voices = {
 	{ text = "GRROARR", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 99 }, -- gold coin
 	{ id = 10317, chance = 100000 }, -- werewolf fur
@@ -87,6 +88,7 @@ monster.loot = {
 	{ id = 7419, chance = 9800 }, -- dreaded cleaver
 	{ id = 3053, chance = 6000 }, -- time ring
 	{ id = 7428, chance = 2000 }, -- bonebreaker
+	{ id = 3055, chance = 2667 }, -- platinum amulet
 }
 
 monster.attacks = {

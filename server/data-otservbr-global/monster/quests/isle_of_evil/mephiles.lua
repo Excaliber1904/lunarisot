@@ -72,6 +72,7 @@ monster.voices = {
 	{ text = "Come on. being a bit evil won't hurt you.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 2000, maxCount = 95 }, -- gold coin
 	{ id = 3035, chance = 30000, maxCount = 9 }, -- platinum coin
@@ -79,6 +80,7 @@ monster.loot = {
 	{ id = 9387, chance = 1000 }, -- poet's fencing quill
 	{ id = 9400, chance = 1000 }, -- rain coat
 	{ id = 3537, chance = 1000 }, -- white knight
+	{ id = 9377, chance = 40000 }, -- shield of the white knight
 }
 
 monster.attacks = {

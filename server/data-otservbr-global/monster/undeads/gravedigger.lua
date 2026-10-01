@@ -79,12 +79,13 @@ monster.voices = {
 	{ text = "Put it there!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 137 },
+	{ name = "gold coin", chance = 100000, maxCount = 148 },
 	{ name = "platinum coin", chance = 24470 },
 	{ name = "yellow gem", chance = 800 },
 	{ name = "wand of inferno", chance = 5590 },
-	{ name = "sudden death rune", chance = 7300 },
+	{ name = "sudden death rune", chance = 7300, maxCount = 8 },
 	{ name = "skull staff", chance = 130 },
 	{ name = "mysterious voodoo skull", chance = 100 },
 	{ id = 6299, chance = 800 }, -- death ring
@@ -93,6 +94,7 @@ monster.loot = {
 	{ name = "unholy bone", chance = 9570 },
 	{ name = "pile of grave earth", chance = 6650 },
 	{ name = "safety pin", chance = 6000 },
+	{ id = 3081, chance = 4923 }, -- stone skin amulet
 }
 
 monster.attacks = {

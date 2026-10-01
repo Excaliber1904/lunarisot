@@ -70,8 +70,10 @@ monster.voices = {
 	{ text = "Rraaar!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3111, chance = 50000 }, -- fishbone
+	{ id = 3031, chance = 5000, maxCount = 13 }, -- gold coin
 }
 
 monster.attacks = {

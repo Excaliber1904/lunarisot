@@ -72,6 +72,7 @@ monster.voices = {
 	chance = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "great mana potion", chance = 30000, maxCount = 2 },
@@ -80,6 +81,7 @@ monster.loot = {
 	{ name = "green mushroom", chance = 10300, maxCount = 5 },
 	{ name = "garlic necklace", chance = 5000 },
 	{ name = "bat wing", chance = 5000, maxCount = 2 },
+	{ id = 47990, chance = 1000 }, -- exotic bat soul core
 }
 
 monster.attacks = {

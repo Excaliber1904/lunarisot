@@ -70,10 +70,11 @@ monster.voices = {
 	{ text = "Aiiee!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 19083, chance = 200 }, -- silver raid token
-	{ id = 3031, chance = 100000, maxCount = 20 }, -- gold coin
-	{ id = 3578, chance = 100000, maxCount = 5 }, -- fish
+	{ id = 3031, chance = 100000, maxCount = 65 }, -- gold coin
+	{ id = 3578, chance = 100000, maxCount = 9 }, -- fish
 	{ id = 3026, chance = 100000 }, -- white pearl
 	{ id = 5909, chance = 100000 }, -- white piece of cloth
 	{ id = 3286, chance = 37500 }, -- mace

@@ -59,12 +59,15 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 15000, maxCount = 3 },
-	{ id = 37531, chance = 5155 }, -- candy floss
 	{ name = "bottle of champagne", chance = 7280 },
 	{ name = "special fx box", chance = 1500 },
 	{ name = "violet crystal shard", chance = 5000 },
+	{ id = 3036, chance = 1754 }, -- violet gem
+	{ id = 3040, chance = 1754 }, -- gold nugget
+	{ id = 3038, chance = 1000 }, -- green gem
 }
 
 monster.attacks = {

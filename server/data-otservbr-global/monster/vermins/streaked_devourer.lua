@@ -75,11 +75,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 70000, maxCount = 28 },
-	{ name = "gold ingot", chance = 16920, maxCount = 3 },
-	{ name = "streaked devourer maw", chance = 13850, maxCount = 2 },
-	{ name = "streaked devourer eyes", chance = 9230, maxCount = 2 },
+	{ name = "platinum coin", chance = 70000, maxCount = 19 },
+	{ name = "gold ingot", chance = 16920 },
+	{ name = "streaked devourer maw", chance = 13850 },
+	{ name = "streaked devourer eyes", chance = 9230 },
 	{ id = 3039, chance = 4620, maxCount = 1 }, -- red gem
 	{ name = "streaked devourer legs", chance = 1540 },
 	{ name = "yellow gem", chance = 1540 },

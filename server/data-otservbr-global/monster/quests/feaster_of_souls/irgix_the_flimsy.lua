@@ -64,11 +64,12 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 10000, maxCount = 8 },
+	{ name = "platinum coin", chance = 10000, maxCount = 15 },
 	{ name = "skull coin", chance = 66670 },
-	{ name = "diamond", chance = 400 },
-	{ name = "silver hand mirror", chance = 1000, maxCount = 2 },
+	{ name = "diamond", chance = 400, maxCount = 2 },
+	{ name = "silver hand mirror", chance = 1000 },
 	{ name = "white gem", chance = 33333 },
 	{ name = "terra rod", chance = 16670 },
 	{ name = "yellow gem", chance = 16670 },
@@ -78,6 +79,9 @@ monster.loot = {
 	{ name = "wand of cosmic energy", chance = 1000 },
 	{ name = "death toll", chance = 1000 },
 	{ name = "pair of nightmare boots", chance = 230 },
+	{ id = 16118, chance = 901 }, -- glacial rod
+	{ id = 3067, chance = 3604 }, -- hailstorm rod
+	{ id = 8084, chance = 901 }, -- springsprout rod
 }
 
 monster.attacks = {

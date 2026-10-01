@@ -62,12 +62,18 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 99700, maxCount = 87 }, -- gold coin
+	{ id = 3031, chance = 99700, maxCount = 198 }, -- gold coin
 	{ id = 7290, chance = 40000 }, -- shard
 	{ id = 236, chance = 100000 }, -- strong health potion
 	{ id = 9661, chance = 40000 }, -- frosty heart
-	{ id = 7441, chance = 80000 }, -- ice cube
+	{ id = 7441, chance = 80000, maxCount = 2 }, -- ice cube
+	{ id = 3035, chance = 73636, maxCount = 5 }, -- platinum coin
+	{ id = 3028, chance = 63636, maxCount = 5 }, -- small diamond
+	{ id = 3029, chance = 66364, maxCount = 5 }, -- small sapphire
+	{ id = 3027, chance = 1818 }, -- black pearl
+	{ id = 829, chance = 909 }, -- glacier mask
 }
 
 monster.attacks = {

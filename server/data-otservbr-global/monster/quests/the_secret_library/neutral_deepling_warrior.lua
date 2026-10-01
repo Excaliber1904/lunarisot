@@ -59,7 +59,20 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
+monster.loot = {
+	{ id = 3031, chance = 100000, maxCount = 167 }, -- gold coin
+	{ id = 239, chance = 10674 }, -- great health potion
+	{ id = 14013, chance = 10112 }, -- deeptags
+	{ id = 14012, chance = 10112 }, -- deepling warts
+	{ id = 14085, chance = 11236 }, -- deepling filet
+	{ id = 3052, chance = 2809 }, -- life ring
+	{ id = 14252, chance = 2247, maxCount = 4 }, -- vortex bolt
+	{ id = 238, chance = 8989 }, -- great mana potion
+	{ id = 14041, chance = 12921 }, -- deepling ridge
+	{ id = 3032, chance = 1124 }, -- small emerald
+	{ id = 14040, chance = 1124 }, -- warrior's axe
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -300 },

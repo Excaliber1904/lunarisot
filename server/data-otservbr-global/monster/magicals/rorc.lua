@@ -75,9 +75,10 @@ monster.voices = {
 	{ text = "Krrrooow truaaak kiiiii!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3012, chance = 7410 }, -- wolf tooth chain
-	{ name = "gold coin", chance = 73640, maxCount = 25 },
+	{ name = "gold coin", chance = 73640, maxCount = 35 },
 	{ name = "obsidian lance", chance = 930 },
 	{ name = "orcish axe", chance = 2040 },
 	{ name = "plate shield", chance = 6700 },

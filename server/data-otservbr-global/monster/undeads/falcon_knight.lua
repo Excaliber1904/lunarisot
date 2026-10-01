@@ -73,8 +73,9 @@ monster.voices = {
 	{ text = "Mmmhaarrrgh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3582, chance = 70080, maxCount = 8 }, -- ham
+	{ id = 3582, chance = 70080, maxCount = 3 }, -- ham
 	{ name = "soul orb", chance = 35000 },
 	{ name = "great mana potion", chance = 33000, maxCount = 3 },
 	{ name = "great health potion", chance = 33000, maxCount = 3 },
@@ -87,7 +88,6 @@ monster.loot = {
 	{ name = "onyx arrow", chance = 14480, maxCount = 15 },
 	{ name = "small topaz", chance = 4580, maxCount = 3 },
 	{ name = "titan axe", chance = 3000 },
-	{ id = 282, chance = 3000 }, -- giant shimmering pearl (brown)
 	{ name = "spiked squelcher", chance = 2200 },
 	{ name = "knight armor", chance = 1980 },
 	{ name = "falcon crest", chance = 1250 },
@@ -100,6 +100,8 @@ monster.loot = {
 	{ name = "heavy mace", chance = 460 },
 	{ id = 3481, chance = 370 }, -- closed trap
 	{ id = 3019, chance = 100 }, -- demonbone amulet
+	{ id = 281, chance = 3615 }, -- giant shimmering pearl
+	{ id = 3081, chance = 51 }, -- stone skin amulet
 }
 
 monster.attacks = {

@@ -68,15 +68,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "great spirit potion", chance = 100000, maxCount = 2 },
-	{ name = "small enchanted ruby", chance = 5000, maxCount = 2 },
-	{ name = "meat", chance = 5000, maxCount = 2 },
+	{ name = "small enchanted ruby", chance = 5000, maxCount = 5 },
+	{ name = "meat", chance = 5000 },
 	{ name = "crystal sword", chance = 5000 },
 	{ name = "lion's mane", chance = 5000 },
 	{ name = "silver brooch", chance = 1500 },
-	{ name = "small diamond", chance = 1500, maxCount = 2 },
+	{ name = "small diamond", chance = 1500 },
 	{ name = "war hammer", chance = 1500 },
 	{ name = "doublet", chance = 1500 },
 	{ name = "dark shield", chance = 1500 },
@@ -87,10 +88,12 @@ monster.loot = {
 	{ name = "onyx chip", chance = 1500 },
 	{ name = "coral brooch", chance = 1500 },
 	{ name = "ivory carving", chance = 1500 },
-	{ name = "rainbow quartz", chance = 1500 },
+	{ name = "rainbow quartz", chance = 1500, maxCount = 3 },
 	{ name = "noble axe", chance = 500 },
 	{ name = "white silk flower", chance = 500 },
 	{ name = "lion figurine", chance = 100 },
+	{ id = 3383, chance = 23602 }, -- dark armor
+	{ id = 22083, chance = 1021 }, -- moonlight crystals
 }
 
 monster.attacks = {

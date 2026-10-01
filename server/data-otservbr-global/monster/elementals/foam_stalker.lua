@@ -65,8 +65,9 @@ monster.voices = {
 	{ text = "dribble", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 50 },
+	{ name = "platinum coin", chance = 100000, maxCount = 16 },
 	{ name = "halberd", chance = 11025 },
 	{ name = "strong mana potion", chance = 9728 },
 	{ name = "orichalcum pearl", chance = 9728 },
@@ -88,6 +89,8 @@ monster.loot = {
 	{ name = "mercenary sword", chance = 4167 },
 	{ name = "knight legs", chance = 3649 },
 	{ name = "violet gem", chance = 3389 },
+	{ id = 50152, chance = 1086 }, -- collar of orange plasma
+	{ id = 3048, chance = 362 }, -- might ring
 }
 
 monster.attacks = {

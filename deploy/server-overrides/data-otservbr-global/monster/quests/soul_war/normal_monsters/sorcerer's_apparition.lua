@@ -80,6 +80,7 @@ monster.voices = {
 	{ text = "I'll take your place when you are gone.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 79040 },
 	{ name = "great mana potion", chance = 62450, maxCount = 3 },
@@ -97,6 +98,7 @@ monster.loot = {
 	{ name = "stone skin amulet", chance = 1310 },
 	{ name = "alloy legs", chance = 440 },
 	{ name = "bag you desire", chance = 15 },
+	{ id = 282, chance = 5738 }, -- giant shimmering pearl
 }
 
 monster.attacks = {

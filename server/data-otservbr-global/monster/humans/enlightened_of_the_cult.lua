@@ -87,6 +87,7 @@ monster.voices = {
 	{ text = "You will die in the name of the triangle!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2828, chance = 910 }, -- book
 	{ name = "piggy bank", chance = 130 },
@@ -106,6 +107,7 @@ monster.loot = {
 	{ name = "cultish mask", chance = 10250 },
 	{ name = "cultish symbol", chance = 890 },
 	{ name = "broken key ring", chance = 100 },
+	{ id = 5668, chance = 78 }, -- mysterious voodoo skull
 }
 
 monster.attacks = {

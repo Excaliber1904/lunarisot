@@ -73,11 +73,12 @@ monster.voices = {
 	{ text = "Intruder! Don't violate this sanctuary!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 17 },
+	{ name = "platinum coin", chance = 100000, maxCount = 12 },
 	{ name = "naga archer scales", chance = 15050, maxCount = 3 },
-	{ name = "naga earring", chance = 12850, maxCount = 3 },
-	{ name = "naga armring", chance = 5960, maxCount = 3 },
+	{ name = "naga earring", chance = 12850 },
+	{ name = "naga armring", chance = 5960 },
 	{ id = 3007, chance = 5330 }, -- crystal ring
 	{ name = "hunting spear", chance = 3760 },
 	{ name = "crossbow", chance = 3130 },
@@ -89,6 +90,8 @@ monster.loot = {
 	{ id = 7441, chance = 630 }, -- ice cube
 	{ name = "emerald bangle", chance = 930 },
 	{ name = "silver brooch", chance = 310 },
+	{ id = 24392, chance = 258 }, -- gemmed figurine
+	{ id = 7443, chance = 226 }, -- bullseye potion
 }
 
 monster.attacks = {

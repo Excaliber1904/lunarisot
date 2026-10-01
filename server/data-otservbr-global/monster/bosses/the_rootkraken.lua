@@ -61,6 +61,7 @@ monster.voices = {
 	{ text = "", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3043, chance = 100000, maxCount = 3 }, -- crystal coin
 	{ id = 3035, chance = 100000, maxCount = 100 }, -- platinum coin
@@ -73,13 +74,9 @@ monster.loot = {
 	{ id = 237, chance = 25926, maxCount = 20 }, -- strong mana potion
 	{ id = 3037, chance = 24074, maxCount = 2 }, -- yellow gem
 	{ id = 32769, chance = 20370, maxCount = 2 }, -- white gem
-	{ id = 47368, chance = 20000 }, -- amber slayer
 	{ id = 47369, chance = 20000 }, -- amber greataxe
 	{ id = 47370, chance = 20000 }, -- amber bludgeon
 	{ id = 47374, chance = 20000 }, -- amber sabre
-	{ id = 47375, chance = 20000 }, -- amber axe
-	{ id = 47376, chance = 20000 }, -- amber cudgel
-	{ id = 47377, chance = 20000 }, -- amber crossbow
 	{ id = 50239, chance = 20000 }, -- amber kusarigama
 	{ id = 32624, chance = 18519 }, -- amber with a bug
 	{ id = 32625, chance = 18519 }, -- amber with a dragonfly
@@ -91,6 +88,8 @@ monster.loot = {
 	{ id = 48517, chance = 1852 }, -- fish eye
 	{ id = 30060, chance = 1852 }, -- giant emerald
 	{ id = 48514, chance = 1852 }, -- strange inedible fruit
+	{ id = 46628, chance = 1695 }, -- amber crusher
+	{ id = 50152, chance = 6780 }, -- collar of orange plasma
 }
 
 monster.attacks = {

@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "For the Blood God!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 130 },
+	{ name = "gold coin", chance = 100000, maxCount = 135 },
 	{ name = "necrotic rod", chance = 3000 },
 	{ name = "boots of haste", chance = 210 },
 	{ name = "skull staff", chance = 130 },

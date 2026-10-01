@@ -72,8 +72,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "crystal coin", chance = 55000, minCount = 70, maxCount = 75 },
+	{ name = "crystal coin", chance = 55000, minCount = 18, maxCount = 137 },
 	{ id = 281, chance = 1150 }, -- giant shimmering pearl (green)
 	{ name = "giant sapphire", chance = 10000, maxCount = 1 },
 	{ name = "giant topaz", chance = 10000, maxCount = 1 },
@@ -84,13 +85,13 @@ monster.loot = {
 	{ name = "yellow gem", chance = 10000, maxCount = 3 },
 	{ name = "white gem", chance = 6000, maxCount = 3 },
 	{ name = "dragon figurine", chance = 10000, maxCount = 1 },
-	{ name = "bullseye potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "mastermind potion", chance = 15000, minCount = 10, maxCount = 25 },
+	{ name = "bullseye potion", chance = 15000, minCount = 4, maxCount = 48 },
+	{ name = "mastermind potion", chance = 15000, minCount = 3, maxCount = 46 },
 	{ id = 49271, chance = 15000, minCount = 10, maxCount = 25 }, -- transcendence potion
-	{ name = "berserk potion", chance = 15000, minCount = 10, maxCount = 25 },
-	{ name = "ultimate mana potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "supreme health potion", chance = 18000, minCount = 50, maxCount = 100 },
-	{ name = "ultimate spirit potion", chance = 18000, minCount = 50, maxCount = 100 },
+	{ name = "berserk potion", chance = 15000, minCount = 7, maxCount = 49 },
+	{ name = "ultimate mana potion", chance = 18000, minCount = 3, maxCount = 208 },
+	{ name = "supreme health potion", chance = 18000, minCount = 3, maxCount = 162 },
+	{ name = "ultimate spirit potion", chance = 18000, minCount = 4, maxCount = 187 },
 	{ name = "malice's spine", chance = 2000, maxCount = 1 },
 	{ name = "malice's horn", chance = 2000, maxCount = 1 },
 	{ name = "bracelet of strengthening", chance = 400 },
@@ -98,6 +99,9 @@ monster.loot = {
 	{ name = "the skull of a beast", chance = 400 },
 	{ name = "figurine of malice", chance = 400 },
 	{ name = "bag you desire", chance = 100 },
+	{ id = 32622, chance = 28571 }, -- giant amethyst
+	{ id = 9058, chance = 12857 }, -- gold ingot
+	{ id = 34073, chance = 1429 }, -- spectral saddle
 }
 
 monster.attacks = {

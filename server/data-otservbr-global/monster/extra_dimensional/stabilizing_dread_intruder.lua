@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Whirr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 20000, maxCount = 5 }, -- platinum coin
@@ -93,6 +94,7 @@ monster.loot = {
 	{ id = 16120, chance = 4200 }, -- violet crystal shard
 	{ id = 3030, chance = 3400, maxCount = 2 }, -- small ruby
 	{ id = 16125, chance = 3300 }, -- cyan crystal fragment
+	{ id = 3036, chance = 210 }, -- violet gem
 }
 
 monster.attacks = {

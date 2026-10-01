@@ -51,3 +51,4 @@
 /tools/appearanceids/*.exe
 !/tools/npc-audit/
 !/tools/npc-shops.php
+!/tools/loot-audit/

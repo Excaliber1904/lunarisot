@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "A battle makes the blood so hot and sweet.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 7427, chance = 250 }, -- chaos mace
 	{ id = 8192, chance = 100000 }, -- vampire lord token
@@ -86,6 +87,8 @@ monster.loot = {
 	{ id = 3035, chance = 50000, maxCount = 5 }, -- platinum coin
 	{ id = 3031, chance = 100000, maxCount = 93 }, -- gold coin
 	{ id = 3434, chance = 6300 }, -- vampire shield
+	{ id = 3098, chance = 12264 }, -- ring of healing
+	{ id = 3027, chance = 943 }, -- black pearl
 }
 
 monster.attacks = {

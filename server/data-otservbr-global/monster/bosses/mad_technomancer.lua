@@ -66,8 +66,10 @@ monster.voices = {
 	{ text = "I love the smell of firebombs in the morning.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 396, chance = 1000000 }, -- technomancer beard
+	{ id = 5880, chance = 2381 }, -- iron ore
 }
 
 monster.attacks = {

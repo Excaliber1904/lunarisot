@@ -78,8 +78,9 @@ monster.voices = {
 	{ text = "Your shhoooul will be mineee!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 81630, maxCount = 99 },
+	{ name = "gold coin", chance = 81630, maxCount = 100 },
 }
 
 monster.attacks = {

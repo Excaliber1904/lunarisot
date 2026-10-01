@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "Burp!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Amber Souvenir", chance = 7040 },
 	{ name = "Resinous Fish Fin", chance = 6460 },
@@ -82,6 +83,11 @@ monster.loot = {
 	{ id = 3041, chance = 4900 }, -- blue gem
 	{ name = "Haunted Blade", chance = 350 },
 	{ name = "platinum coin", chance = 10000, maxCount = 25 },
+	{ id = 3420, chance = 581 }, -- demon shield
+	{ id = 8074, chance = 904 }, -- spellbook of mind control
+	{ id = 7382, chance = 323 }, -- demonrage sword
+	{ id = 11488, chance = 1001 }, -- quara eye
+	{ id = 45656, chance = 65 }, -- preserved purple seed
 }
 
 monster.attacks = {

@@ -69,9 +69,10 @@ monster.voices = {
 	{ text = "Now you have to die!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 100000, maxCount = 9 },
-	{ name = "green gem", chance = 100000, maxCount = 2 },
+	{ name = "green gem", chance = 100000, maxCount = 3 },
 	{ name = "energy bar", chance = 100000 },
 	{ name = "ultimate mana potion", chance = 73080, maxCount = 31 },
 	{ name = "supreme health potion", chance = 53850, maxCount = 28 },
@@ -85,15 +86,15 @@ monster.loot = {
 	{ name = "ultimate spirit potion", chance = 19230, maxCount = 8 },
 	{ name = "magma amulet", chance = 19230 },
 	{ name = "gold ingot", chance = 19230 },
-	{ name = "blue gem", chance = 15380 },
+	{ name = "blue gem", chance = 15380, maxCount = 2 },
 	{ name = "magma monocle", chance = 15380 },
-	{ name = "yellow gem", chance = 15380 },
+	{ name = "yellow gem", chance = 15380, maxCount = 2 },
 	{ name = "crystal coin", chance = 11540, maxCount = 5 },
 	{ name = "silver token", chance = 7690, maxCount = 5 },
 	{ name = "violet gem", chance = 7690 },
 	{ name = "urmahlullu's paw", chance = 7690 },
 	{ id = 281, chance = 7690 }, -- giant shimmering pearl
-	{ name = "mastermind potion", chance = 3850 },
+	{ name = "mastermind potion", chance = 3850, maxCount = 18 },
 	{ name = "tagralt blade", chance = 1850 },
 	{ name = "giant sapphire", chance = 3850 },
 	{ id = 31263, chance = 3850 }, -- ring of secret thoughts
@@ -112,6 +113,10 @@ monster.loot = {
 	{ id = 30403, chance = 160 }, -- enchanted theurgic amulet
 	{ name = "sun medal", chance = 160 },
 	{ name = "sunray emblem", chance = 160 },
+	{ id = 31572, chance = 538 }, -- blue and golden cordon
+	{ id = 31557, chance = 2688 }, -- enchanted blister ring
+	{ id = 49271, chance = 9140, maxCount = 19 }, -- transcendence potion
+	{ id = 50150, chance = 4301 }, -- ring of orange plasma
 }
 
 monster.attacks = {

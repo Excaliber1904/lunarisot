@@ -67,12 +67,14 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 20 }, -- gold coin
 	{ id = 5902, chance = 100000, maxCount = 3 }, -- honeycomb
 	{ id = 3054, chance = 17650 }, -- silver amulet
 	{ id = 3032, chance = 5880 }, -- small emerald
 	{ id = 19083, chance = 5000 }, -- silver raid token
+	{ id = 9057, chance = 5405 }, -- small topaz
 }
 
 monster.attacks = {

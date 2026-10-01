@@ -42,15 +42,16 @@ monster.flags = {
 	canWalkOnPoison = true,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 96300, maxCount = 3 },
 	{ name = "diamond", chance = 55560, maxCount = 2 },
 	{ name = "ultimate mana potion", chance = 51850, maxCount = 6 },
 	{ name = "white gem", chance = 51850, maxCount = 2 },
-	{ name = "supreme health potion", chance = 29630 },
-	{ name = "mastermind potion", chance = 22220 },
+	{ name = "supreme health potion", chance = 29630, minCount = 6, maxCount = 6 },
+	{ name = "mastermind potion", chance = 22220, minCount = 10, maxCount = 10 },
 	{ name = "cursed bone", chance = 22220 },
-	{ name = "berserk potion", chance = 18520 },
+	{ name = "berserk potion", chance = 18520, minCount = 10, maxCount = 10 },
 	{ name = "death toll", chance = 18520, maxCount = 2 },
 	{ name = "ivory comb", chance = 18520 },
 	{ name = "bullseye potion", chance = 14810, maxCount = 10 },
@@ -63,6 +64,13 @@ monster.loot = {
 	{ name = "ghost claw", chance = 3700 },
 	{ name = "giant amethyst", chance = 3700 },
 	{ id = 32621, chance = 3200 }, -- ring of souls
+	{ id = 3038, chance = 1000, minCount = 2, maxCount = 2 }, -- green gem
+	{ id = 32589, chance = 5000 }, -- angel figurine
+	{ id = 32623, chance = 1667 }, -- giant topaz
+	{ id = 32578, chance = 1000 }, -- brain head's giant neuron
+	{ id = 32579, chance = 1000 }, -- brain head's left hemisphere
+	{ id = 32580, chance = 1667 }, -- brain head's right hemisphere
+	{ id = 32705, chance = 1000 }, -- pair of old bracers
 }
 
 monster.attacks = {

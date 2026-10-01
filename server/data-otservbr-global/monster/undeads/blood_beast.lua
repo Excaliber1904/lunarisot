@@ -77,11 +77,12 @@ monster.voices = {
 	{ text = "Roarr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 21178, chance = 2010 }, -- glooth club
 	{ id = 9640, chance = 3080 }, -- poisonous slime
 	{ id = 21146, chance = 2720 }, -- glooth steak
-	{ id = 3031, chance = 100000, maxCount = 139 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 2, maxCount = 150 }, -- gold coin
 	{ id = 21194, chance = 1040 }, -- slime heart
 	{ id = 236, chance = 7710 }, -- strong health potion
 	{ id = 7366, chance = 1290, maxCount = 5 }, -- viper star
@@ -90,6 +91,8 @@ monster.loot = {
 	{ id = 21178, chance = 210 }, -- glooth club
 	{ id = 21180, chance = 250 }, -- glooth axe
 	{ id = 21158, chance = 280 }, -- glooth spear
+	{ id = 21195, chance = 15810 }, -- poisoned fang
+	{ id = 3081, chance = 99 }, -- stone skin amulet
 }
 
 monster.attacks = {

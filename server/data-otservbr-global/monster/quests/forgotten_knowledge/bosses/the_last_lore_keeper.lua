@@ -78,18 +78,19 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 16119, chance = 3000, maxCount = 3 }, -- blue crystal shard
+	{ id = 16119, chance = 3000, maxCount = 6 }, -- blue crystal shard
 	{ id = 3031, chance = 50320, maxCount = 200 }, -- gold coin
 	{ id = 3035, chance = 50320, maxCount = 35 }, -- platinum coin
-	{ id = 22721, chance = 3000, maxCount = 3 }, -- gold token
+	{ id = 22721, chance = 3000, maxCount = 2 }, -- gold token
 	{ id = 5909, chance = 3000, maxCount = 4 }, -- white piece of cloth
-	{ id = 16120, chance = 3000, maxCount = 3 }, -- violet crystal shard
+	{ id = 16120, chance = 3000, maxCount = 10 }, -- violet crystal shard
 	{ id = 281, chance = 500 }, -- giant shimmering pearl (green)
 	{ id = 3037, chance = 1000 }, -- yellow gem
 	{ id = 3032, chance = 3000, maxCount = 20 }, -- small emerald
 	{ id = 7450, chance = 150, unique = true }, -- hammer of prophecy
-	{ id = 5880, chance = 3000, maxCount = 2 }, -- iron ore
+	{ id = 5880, chance = 3000 }, -- iron ore
 	{ id = 9632, chance = 1000 }, -- ancient stone
 	{ id = 3360, chance = 1000 }, -- golden armor
 	{ id = 7642, chance = 3000, maxCount = 10 }, -- great spirit potion
@@ -98,8 +99,8 @@ monster.loot = {
 	{ id = 9660, chance = 1000 }, -- mystical hourglass
 	{ id = 5887, chance = 1000 }, -- piece of royal steel
 	{ id = 23533, chance = 3000 }, -- ring of red plasma
-	{ id = 7643, chance = 3000, maxCount = 5 }, -- ultimate health potion
-	{ id = 22516, chance = 10000, maxCount = 4 }, -- silver token
+	{ id = 7643, chance = 3000, maxCount = 10 }, -- ultimate health potion
+	{ id = 22516, chance = 10000, maxCount = 2 }, -- silver token
 	{ id = 238, chance = 70000, maxCount = 10 }, -- great mana potion
 	{ id = 3029, chance = 250, maxCount = 20 }, -- small sapphire
 	{ id = 3039, chance = 9300, maxCount = 1 }, -- red gem
@@ -116,7 +117,6 @@ monster.loot = {
 	{ id = 7437, chance = 14000 }, -- sapphire hammer
 	{ id = 8029, chance = 700 }, -- silkweaver bow
 	{ id = 8051, chance = 200 }, -- voltage armor
-	{ id = 3418, chance = 900 }, -- bonelord shield
 	{ id = 8076, chance = 2500 }, -- spellscroll of prophecies
 	{ id = 7418, chance = 380 }, -- nightmare blade
 	{ id = 16160, chance = 620 }, -- crystalline sword
@@ -125,7 +125,17 @@ monster.loot = {
 	{ id = 24972, chance = 800 }, -- key to knowledge
 	{ id = 20080, chance = 400 }, -- umbral hammer
 	{ id = 24954, chance = 400 }, -- part of a rune
-	{ id = 23375, chance = 3000, maxCount = 5 }, -- supreme health potion
+	{ id = 16121, chance = 57407, maxCount = 5 }, -- green crystal shard
+	{ id = 3041, chance = 27778 }, -- blue gem
+	{ id = 24955, chance = 3704 }, -- part of a rune
+	{ id = 24956, chance = 3704 }, -- part of a rune
+	{ id = 24957, chance = 3704 }, -- part of a rune
+	{ id = 24958, chance = 3704 }, -- part of a rune
+	{ id = 24959, chance = 3704 }, -- part of a rune
+	{ id = 3408, chance = 3704 }, -- bonelord helmet
+	{ id = 3340, chance = 7407 }, -- heavy mace
+	{ id = 24975, chance = 1852 }, -- astral source
+	{ id = 24976, chance = 1852 }, -- astral glyph
 }
 
 monster.attacks = {

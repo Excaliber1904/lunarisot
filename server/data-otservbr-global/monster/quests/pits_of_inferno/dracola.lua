@@ -71,6 +71,7 @@ monster.voices = {
 	{ text = "I'm bad to the bone.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 5944, chance = 100000 }, -- soul orb
 	{ id = 5741, chance = 9000 }, -- skull helmet
@@ -81,11 +82,13 @@ monster.loot = {
 	{ id = 239, chance = 9000, maxCount = 4 }, -- great health potion
 	{ id = 6299, chance = 14000 }, -- death ring
 	{ id = 3383, chance = 29000 }, -- dark armor
-	{ id = 3031, chance = 29000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 29000, maxCount = 100 }, -- gold coin
+	{ id = 3031, chance = 29000, maxCount = 210 }, -- gold coin
 	{ id = 3035, chance = 20000, maxCount = 8 }, -- platinum coin
 	{ id = 6499, chance = 6000, maxCount = 4 }, -- demonic essence
 	{ id = 6546, chance = 100000 }, -- dracola's eye
+	{ id = 3029, chance = 13043, maxCount = 4 }, -- small sapphire
+	{ id = 3366, chance = 120 }, -- magic plate armor
+	{ id = 3098, chance = 4348 }, -- ring of healing
 }
 
 monster.attacks = {

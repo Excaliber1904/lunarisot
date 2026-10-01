@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Frizzle!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 20000 }, -- platinum coin
@@ -91,6 +92,9 @@ monster.loot = {
 	{ id = 23505, chance = 3500 }, -- sparkion stings
 	{ id = 16124, chance = 2600 }, -- blue crystal splinter
 	{ id = 16119, chance = 2100 }, -- blue crystal shard
+	{ id = 16125, chance = 5672 }, -- cyan crystal fragment
+	{ id = 3029, chance = 5269, maxCount = 2 }, -- small sapphire
+	{ id = 3073, chance = 498 }, -- wand of cosmic energy
 }
 
 monster.attacks = {

@@ -87,12 +87,12 @@ monster.voices = {
 	{ text = "Tell me your last wish!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 2647, chance = 2200 }, -- green tapestry
 	{ name = "small oil lamp", chance = 160 },
-	{ name = "gold coin", chance = 50000, maxCount = 75 },
-	{ name = "gold coin", chance = 60000, maxCount = 50 },
-	{ name = "small emerald", chance = 7000 },
+	{ name = "gold coin", chance = 50000, maxCount = 130 },
+	{ name = "small emerald", chance = 7000, maxCount = 2 },
 	{ name = "green gem", chance = 200 },
 	{ name = "wand of inferno", chance = 390 },
 	{ name = "heavy machete", chance = 5000 },

@@ -76,8 +76,10 @@ monster.voices = {
 	{ text = "No... don't go further stranger... danger lies in every step...", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "white piece of cloth", chance = 3370 },
+	{ id = 3081, chance = 4338 }, -- stone skin amulet
 }
 
 monster.attacks = {

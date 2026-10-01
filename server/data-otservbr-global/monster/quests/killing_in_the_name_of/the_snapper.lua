@@ -62,14 +62,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 178 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 194 }, -- gold coin
 	{ id = 266, chance = 80000, maxCount = 5 }, -- health potion
 	{ id = 3032, chance = 75000, maxCount = 4 }, -- small emerald
 	{ id = 3557, chance = 44000 }, -- plate legs
 	{ id = 3357, chance = 39800 }, -- plate armor
 	{ id = 3556, chance = 6000 }, -- crocodile boots
 	{ id = 3370, chance = 400 }, -- knight armor
+	{ id = 3052, chance = 99387 }, -- life ring
 }
 
 monster.attacks = {

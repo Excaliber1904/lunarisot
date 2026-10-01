@@ -83,6 +83,7 @@ monster.voices = {
 	{ text = "Mmmwhamwhamwhah, mwaaah!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "platinum coin", chance = 100000, maxCount = 7 },
@@ -94,7 +95,7 @@ monster.loot = {
 	{ id = 3116, chance = 5500 }, -- big bone
 	{ name = "two handed sword", chance = 3200 },
 	{ id = 3578, chance = 6750, maxCount = 3 }, -- fish
-	{ name = "ham", chance = 6000, maxCount = 2 },
+	{ name = "ham", chance = 6000 },
 	{ name = "iron ore", chance = 3000 },
 	{ name = "fish fin", chance = 4700 },
 	{ name = "hardened bone", chance = 5000 },
@@ -113,6 +114,7 @@ monster.loot = {
 	{ name = "cluster of solace", chance = 4450 },
 	{ name = "frazzle tongue", chance = 18760 },
 	{ name = "frazzle skin", chance = 16000 },
+	{ id = 3125, chance = 8130 }, -- remains of a fish
 }
 
 monster.attacks = {

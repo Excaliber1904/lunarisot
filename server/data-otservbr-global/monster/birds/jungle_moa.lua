@@ -73,6 +73,7 @@ monster.voices = {
 	{ text = "Kreeee. Kreeeee.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "Gold Coin", chance = 100000, minCount = 1, maxCount = 227 },
 	{ name = "Jungle Moa Claw", chance = 21100 },
@@ -83,6 +84,7 @@ monster.loot = {
 	{ name = "Jungle Moa Egg", chance = 8350 },
 	{ name = "Doublet", chance = 4540 },
 	{ name = "Spellbook of Enlightenment", chance = 1790 },
+	{ id = 48033, chance = 1000 }, -- jungle moa soul core
 }
 
 monster.attacks = {

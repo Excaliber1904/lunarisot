@@ -79,12 +79,12 @@ monster.voices = {
 	{ text = "I SENSE LIFE", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "golden mug", chance = 6002 },
-	{ name = "black pearl", chance = 22780, maxCount = 2 },
-	{ name = "small sapphire", chance = 28370, maxCount = 2 },
+	{ name = "black pearl", chance = 22780 },
+	{ name = "small sapphire", chance = 28370 },
 	{ name = "gold coin", chance = 35500, maxCount = 100 },
-	{ name = "gold coin", chance = 55500, maxCount = 98 },
 	{ name = "platinum coin", chance = 52000, maxCount = 5 },
 	{ name = "life crystal", chance = 2500 },
 	{ name = "war axe", chance = 1290 },
@@ -98,13 +98,15 @@ monster.loot = {
 	{ name = "assassin star", chance = 26650, maxCount = 5 },
 	{ name = "dragon slayer", chance = 860 },
 	{ name = "dragonbone staff", chance = 4000 },
-	{ name = "great mana potion", chance = 21490 },
-	{ name = "great health potion", chance = 21200 },
+	{ name = "great mana potion", chance = 21490, maxCount = 3 },
+	{ name = "great health potion", chance = 21200, maxCount = 3 },
 	{ name = "divine plate", chance = 430 },
 	{ name = "skullcracker armor", chance = 290 },
 	{ name = "gold ingot", chance = 570 },
 	{ name = "unholy bone", chance = 33380 },
 	{ name = "spellweaver's robe", chance = 860 },
+	{ id = 3041, chance = 868 }, -- blue gem
+	{ id = 3081, chance = 459 }, -- stone skin amulet
 }
 
 monster.attacks = {

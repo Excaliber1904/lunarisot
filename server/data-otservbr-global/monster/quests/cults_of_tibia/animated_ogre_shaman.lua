@@ -70,8 +70,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 92000, maxCount = 130 }, -- gold coin
+	{ id = 3031, chance = 92000, maxCount = 39 }, -- gold coin
 	{ id = 22194, chance = 1200, maxCount = 3 }, -- opal
 	{ id = 22185, chance = 6200, maxCount = 2 }, -- prickly pear
 	{ id = 3030, chance = 2200, maxCount = 2 }, -- small ruby

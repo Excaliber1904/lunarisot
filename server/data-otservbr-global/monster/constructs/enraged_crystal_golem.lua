@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Crrrrk! Chhhhr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "crystal sword", chance = 4710 },
@@ -86,6 +87,7 @@ monster.loot = {
 	{ name = "blue crystal splinter", chance = 4120 },
 	{ name = "cyan crystal fragment", chance = 1050 },
 	{ name = "crystalline spikes", chance = 7980 },
+	{ id = 15793, chance = 5060, maxCount = 5 }, -- crystalline arrow
 }
 
 monster.attacks = {

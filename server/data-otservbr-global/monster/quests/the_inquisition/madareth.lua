@@ -75,6 +75,7 @@ monster.voices = {
 	{ text = "You will all die!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 150 }, -- gold coin
 	{ id = 8899, chance = 59000 }, -- slightly rusted legs
@@ -88,7 +89,7 @@ monster.loot = {
 	{ id = 6299, chance = 19000 }, -- death ring
 	{ id = 3067, chance = 19000 }, -- hailstorm rod
 	{ id = 2950, chance = 19000 }, -- lute
-	{ id = 3035, chance = 19000, maxCount = 26 }, -- platinum coin
+	{ id = 3035, chance = 19000, maxCount = 30 }, -- platinum coin
 	{ id = 3265, chance = 19000 }, -- two handed sword
 	{ id = 7404, chance = 16000 }, -- assassin dagger
 	{ id = 3092, chance = 16000 }, -- axe ring
@@ -118,6 +119,10 @@ monster.loot = {
 	{ id = 3284, chance = 4700 }, -- ice rapier
 	{ id = 7386, chance = 4700 }, -- mercenary sword
 	{ id = 3091, chance = 4700 }, -- sword ring
+	{ id = 3028, chance = 1000, maxCount = 2 }, -- small diamond
+	{ id = 3046, chance = 1000 }, -- magic light wand
+	{ id = 3079, chance = 1000 }, -- boots of haste
+	{ id = 3387, chance = 1000 }, -- demon helmet
 }
 
 monster.attacks = {

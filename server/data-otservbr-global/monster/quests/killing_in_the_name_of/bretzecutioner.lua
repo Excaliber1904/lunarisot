@@ -62,11 +62,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 98 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 99 }, -- gold coin
 	{ id = 3577, chance = 100000 }, -- meat
-	{ id = 6499, chance = 64000 }, -- demonic essence
+	{ id = 6499, chance = 64000, maxCount = 2 }, -- demonic essence
 	{ id = 7368, chance = 100000, maxCount = 10 }, -- assassin star
 	{ id = 3383, chance = 68000 }, -- dark armor
 	{ id = 3033, chance = 28000, maxCount = 5 }, -- small amethyst

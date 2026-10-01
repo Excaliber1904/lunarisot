@@ -72,9 +72,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
-	{ name = "flash arrow", chance = 17700, maxCount = 10 },
+	{ name = "platinum coin", chance = 100000, maxCount = 10 },
+	{ name = "flash arrow", chance = 17700, maxCount = 20 },
 	{ name = "great spirit potion", chance = 15190, maxCount = 2 },
 	{ name = "spectral silver nugget", chance = 11520 },
 	{ name = "spectral gold nugget", chance = 5680 },
@@ -85,6 +86,7 @@ monster.loot = {
 	{ name = "elven amulet", chance = 1000 },
 	{ name = "lightning legs", chance = 830 },
 	{ name = "shockwave amulet", chance = 500 },
+	{ id = 3081, chance = 2825 }, -- stone skin amulet
 }
 
 monster.attacks = {

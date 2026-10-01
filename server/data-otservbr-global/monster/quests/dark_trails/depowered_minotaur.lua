@@ -60,13 +60,25 @@ monster.voices = {
 	{ text = "I want my power back!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 82 }, -- gold coin
-	{ id = 11472, chance = 100000 }, -- minotaur horn
-	{ id = 3035, chance = 100000, maxCount = 4 }, -- platinum coin
-	{ id = 236, chance = 25000 }, -- strong health potion
+	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
+	{ id = 11472, chance = 100000, maxCount = 2 }, -- minotaur horn
+	{ id = 3035, chance = 100000, maxCount = 5 }, -- platinum coin
+	{ id = 236, chance = 25000, maxCount = 3 }, -- strong health potion
 	{ id = 5878, chance = 25000 }, -- minotaur leather
 	{ id = 3029, chance = 25000 }, -- small sapphire
+	{ id = 237, chance = 9536, maxCount = 3 }, -- strong mana potion
+	{ id = 3028, chance = 4642 }, -- small diamond
+	{ id = 3577, chance = 6650 }, -- meat
+	{ id = 3030, chance = 6023 }, -- small ruby
+	{ id = 3032, chance = 4768 }, -- small emerald
+	{ id = 21166, chance = 1380 }, -- mooh'tah plate
+	{ id = 3093, chance = 878 }, -- club ring
+	{ id = 5911, chance = 502 }, -- red piece of cloth
+	{ id = 7401, chance = 502 }, -- minotaur trophy
+	{ id = 7452, chance = 376 }, -- spiked squelcher
+	{ id = 21177, chance = 878 }, -- cowtana
 }
 
 monster.attacks = {

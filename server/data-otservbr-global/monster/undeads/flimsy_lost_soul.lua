@@ -72,8 +72,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 2 },
+	{ name = "platinum coin", chance = 100000, maxCount = 5 },
 	{ name = "lost soul", chance = 30300 },
 	{ name = "wand of cosmic energy", chance = 5220 },
 	{ name = "springsprout rod", chance = 3830 },
@@ -86,6 +87,7 @@ monster.loot = {
 	{ name = "wand of starstorm", chance = 1520 },
 	{ name = "glacial rod", chance = 960 },
 	{ name = "wand of voodoo", chance = 330 },
+	{ id = 3081, chance = 120 }, -- stone skin amulet
 }
 
 monster.attacks = {

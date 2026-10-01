@@ -77,6 +77,7 @@ monster.voices = {
 	{ text = "Stand still!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 75100, maxCount = 55 },
 	{ name = "blank rune", chance = 10000 },
@@ -85,6 +86,8 @@ monster.loot = {
 	{ name = "health potion", chance = 12000 },
 	{ name = "mana potion", chance = 11900 },
 	{ name = "reins", chance = 20 },
+	{ id = 678, chance = 518 }, -- small enchanted amethyst
+	{ id = 3069, chance = 290 }, -- necrotic rod
 }
 
 monster.attacks = {

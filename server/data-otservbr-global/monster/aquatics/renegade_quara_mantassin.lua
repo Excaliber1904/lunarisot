@@ -76,10 +76,11 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "mantassin tail", chance = 14490 },
 	{ name = "mind stone", chance = 10370 },
-	{ name = "shrimp", chance = 3950, maxCount = 3 },
+	{ name = "shrimp", chance = 3950 },
 	{ name = "small sapphire", chance = 3540, maxCount = 3 },
 	{ id = 3049, chance = 3290 }, -- stealth ring
 	{ name = "ice rapier", chance = 2060 },

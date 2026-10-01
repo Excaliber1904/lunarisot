@@ -64,9 +64,16 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 60 },
 	{ name = "gold coin", chance = 100000, maxCount = 40 },
+	{ id = 3115, chance = 51418 }, -- bone
+	{ id = 3723, chance = 25583 }, -- white mushroom
+	{ id = 11481, chance = 9893 }, -- pelvis bone
+	{ id = 3286, chance = 1764 }, -- mace
+	{ id = 3264, chance = 2773 }, -- sword
+	{ id = 3725, chance = 2457 }, -- brown mushroom
 }
 
 monster.attacks = {

@@ -73,12 +73,13 @@ monster.voices = {
 	{ text = "Fear the wrath of the wronged!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 20 },
+	{ name = "platinum coin", chance = 100000, maxCount = 11 },
 	{ name = "dagger", chance = 38810 },
 	{ name = "strong health potion", chance = 14930, maxCount = 2 },
-	{ name = "naga warrior scales", chance = 10600, maxCount = 3 },
-	{ name = "naga earring", chance = 6420, maxCount = 3 },
+	{ name = "naga warrior scales", chance = 10600, maxCount = 4 },
+	{ name = "naga earring", chance = 6420, maxCount = 2 },
 	{ id = 3307, chance = 5520 }, -- scimitar
 	{ name = "naga armring", chance = 3730 },
 	{ name = "plate armor", chance = 2990 },

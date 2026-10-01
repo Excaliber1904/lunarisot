@@ -70,6 +70,7 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "crystal coin", chance = 5214, maxCount = 1 },
 	{ name = "yellow darklight matter", chance = 9397, maxCount = 1 },
@@ -79,6 +80,7 @@ monster.loot = {
 	{ name = "blue gem", chance = 12909, maxCount = 1 },
 	{ name = "twiceslicer", chance = 11596, maxCount = 1 },
 	{ name = "white gem", chance = 13964, maxCount = 1 },
+	{ id = 8050, chance = 400 }, -- crystalline armor
 }
 
 monster.attacks = {

@@ -70,6 +70,7 @@ monster.voices = {
 	{ text = "I am so bad today", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 6499, chance = 100000 }, -- demonic essence
 	{ id = 3031, chance = 100000, maxCount = 150 }, -- gold coin
@@ -86,6 +87,8 @@ monster.loot = {
 	{ id = 826, chance = 15380 }, -- magma coat
 	{ id = 3033, chance = 30770, maxCount = 4 }, -- small amethyst
 	{ id = 3030, chance = 7690, maxCount = 4 }, -- small ruby
+	{ id = 6299, chance = 1000 }, -- death ring
+	{ id = 3029, chance = 1000, maxCount = 4 }, -- small sapphire
 }
 
 monster.attacks = {

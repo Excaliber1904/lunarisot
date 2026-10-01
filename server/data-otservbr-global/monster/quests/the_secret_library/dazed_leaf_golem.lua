@@ -71,8 +71,13 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 442 },
+	{ name = "gold coin", chance = 100000, maxCount = 437 },
+	{ id = 19111, chance = 15152, maxCount = 3 }, -- fir cone
+	{ id = 19110, chance = 14050, maxCount = 2 }, -- dowser
+	{ id = 3723, chance = 4959, maxCount = 5 }, -- white mushroom
+	{ id = 3032, chance = 2479, maxCount = 3 }, -- small emerald
 }
 
 monster.attacks = {

@@ -73,8 +73,9 @@ monster.voices = {
 	{ text = "Gnahrgh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 249 },
+	{ name = "gold coin", chance = 100000, maxCount = 253 },
 	{ name = "brown crystal splinter", chance = 7080 },
 	{ name = "small enchanted sapphire", chance = 6990 },
 	{ name = "green crystal splinter", chance = 6220 },
@@ -82,6 +83,7 @@ monster.loot = {
 	{ name = "onyx chip", chance = 3890 },
 	{ name = "small ruby", chance = 3540 },
 	{ name = "opal", chance = 3370 },
+	{ id = 3081, chance = 2270 }, -- stone skin amulet
 }
 
 monster.attacks = {

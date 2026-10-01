@@ -76,11 +76,12 @@ monster.voices = {
 	{ text = "We will crush all oposition!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 176 },
+	{ name = "gold coin", chance = 100000, maxCount = 185 },
 	{ name = "strong health potion", chance = 16340 },
 	{ name = "small ruby", chance = 12870, maxCount = 6 },
-	{ name = "black pearl", chance = 1980 },
+	{ name = "black pearl", chance = 1980, maxCount = 2 },
 	{ name = "cultish robe", chance = 18870 },
 	{ name = "orc leather", chance = 8420, maxCount = 3 },
 	{ name = "orc tooth", chance = 5940, maxCount = 2 },
@@ -89,6 +90,8 @@ monster.loot = {
 	{ name = "shamanic hood", chance = 14360 },
 	{ name = "broken shamanic staff", chance = 5940 },
 	{ name = "heavy old tome", chance = 99 },
+	{ id = 3072, chance = 896 }, -- wand of decay
+	{ id = 7439, chance = 959 }, -- berserk potion
 }
 
 monster.attacks = {

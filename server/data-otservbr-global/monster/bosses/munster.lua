@@ -71,12 +71,13 @@ monster.voices = {
 	{ text = "Meeeeep!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3337, chance = 87000 }, -- bone club
-	{ id = 3031, chance = 71000, maxCount = 22 }, -- gold coin
+	{ id = 3031, chance = 71000, maxCount = 24 }, -- gold coin
 	{ id = 3607, chance = 56000 }, -- cheese
 	{ id = 3492, chance = 51000, maxCount = 4 }, -- worm
-	{ id = 3598, chance = 2500, maxCount = 2 }, -- cookie
+	{ id = 3598, chance = 2500, maxCount = 3 }, -- cookie
 	{ id = 5792, chance = 250 }, -- die
 }
 

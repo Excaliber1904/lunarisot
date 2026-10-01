@@ -72,6 +72,7 @@ monster.voices = {
 	{ text = "CRRRK!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small amethyst", chance = 21000, maxCount = 10 },
 	{ name = "small emerald", chance = 19000, maxCount = 10 },
@@ -106,10 +107,12 @@ monster.loot = {
 	{ id = 16121, chance = 10000, maxCount = 3 }, -- green crystal shard
 	{ id = 16120, chance = 10000, maxCount = 3 }, -- violet crystal shard
 	{ id = 16119, chance = 10000, maxCount = 3 }, -- blue crystal shard
-	{ id = 7642, chance = 4800 }, -- great spirit potion
+	{ id = 7642, chance = 4800, minCount = 5, maxCount = 10 }, -- great spirit potion
 	{ id = 16161, chance = 7030 }, -- crystalline axe
 	{ id = 3341, chance = 200 }, -- arcane staff
 	{ name = "heart of the mountain", chance = 400 },
+	{ id = 25361, chance = 1000 }, -- blood of the mountain
+	{ id = 14086, chance = 1000 }, -- calopteryx cape
 }
 
 monster.attacks = {

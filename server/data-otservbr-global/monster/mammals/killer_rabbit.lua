@@ -81,8 +81,9 @@ monster.voices = {
 	{ text = "Who is lunch NOW?", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 90 },
+	{ name = "gold coin", chance = 50000, maxCount = 101 },
 }
 
 monster.attacks = {

@@ -79,6 +79,7 @@ monster.voices = {
 	{ text = "Yohag Sssetham!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3007, chance = 1500 }, -- crystal ring
 	{ name = "silver brooch", chance = 4000 },
@@ -94,6 +95,7 @@ monster.loot = {
 	{ name = "gauze bandage", chance = 10000 },
 	{ name = "mini mummy", chance = 10 },
 	{ name = "flask of embalming fluid", chance = 11690 },
+	{ id = 3081, chance = 79 }, -- stone skin amulet
 }
 
 monster.attacks = {

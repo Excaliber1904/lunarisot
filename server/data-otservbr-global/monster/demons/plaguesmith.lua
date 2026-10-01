@@ -80,12 +80,11 @@ monster.voices = {
 	{ text = "Cough Cough", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "emerald bangle", chance = 341 },
 	{ name = "silver brooch", chance = 2000 },
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 40000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 65 },
+	{ name = "gold coin", chance = 50000, maxCount = 266 },
 	{ name = "small amethyst", chance = 5000, maxCount = 3 },
 	{ name = "platinum coin", chance = 7142, maxCount = 2 },
 	{ id = 3092, chance = 4347 }, -- axe ring
@@ -109,6 +108,7 @@ monster.loot = {
 	{ name = "onyx arrow", chance = 7692, maxCount = 4 },
 	{ name = "great health potion", chance = 10000 },
 	{ id = 8896, chance = 540 }, -- slightly rusted armor
+	{ id = 2958, chance = 52 }, -- war horn
 }
 
 monster.attacks = {

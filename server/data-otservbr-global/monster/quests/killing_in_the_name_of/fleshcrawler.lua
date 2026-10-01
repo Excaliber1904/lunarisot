@@ -69,6 +69,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3035, chance = 98890, maxCount = 15 }, -- platinum coin
 	{ id = 3042, chance = 98890, maxCount = 2 }, -- scarab coin
@@ -83,6 +84,7 @@ monster.loot = {
 	{ id = 3440, chance = 43890 }, -- scarab shield
 	{ id = 7426, chance = 30560 }, -- amber staff
 	{ id = 11468, chance = 14440 }, -- ornamented brooch
+	{ id = 3370, chance = 40726 }, -- knight armor
 }
 
 monster.attacks = {

@@ -81,9 +81,9 @@ monster.voices = {
 	{ text = "WE RULE!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 90 },
+	{ name = "gold coin", chance = 50000, maxCount = 190 },
 	{ name = "small emerald", chance = 5882, maxCount = 5 },
 	{ name = "platinum coin", chance = 35333, maxCount = 2 },
 	{ id = 3051, chance = 606 }, -- energy ring

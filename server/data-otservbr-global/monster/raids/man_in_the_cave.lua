@@ -79,13 +79,16 @@ monster.voices = {
 	{ text = "Let me put my rope around your neck!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3003, chance = 100000, maxCount = 3 }, -- rope
 	{ id = 7386, chance = 38000 }, -- mercenary sword
 	{ id = 5913, chance = 30000 }, -- brown piece of cloth
-	{ id = 3031, chance = 30000, maxCount = 39 }, -- gold coin
+	{ id = 3031, chance = 30000, maxCount = 59 }, -- gold coin
 	{ id = 7458, chance = 15000 }, -- fur cap
 	{ id = 7290, chance = 8000 }, -- shard
+	{ id = 3602, chance = 3125 }, -- brown bread
+	{ id = 7463, chance = 1000 }, -- mammoth fur cape
 }
 
 monster.attacks = {

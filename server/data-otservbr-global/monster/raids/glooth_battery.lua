@@ -56,11 +56,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3035, chance = 33000, maxCount = 5 }, -- platinum coin
 	{ id = 239, chance = 10000 }, -- great health potion
 	{ id = 9064, chance = 1500 }, -- crystal pedestal
 	{ id = 21169, chance = 1000 }, -- metal spats
+	{ id = 238, chance = 9360 }, -- great mana potion
+	{ id = 21170, chance = 4926 }, -- gearwheel chain
+	{ id = 9016, chance = 6404 }, -- flask of rust remover
+	{ id = 8775, chance = 4926 }, -- gear wheel
+	{ id = 5880, chance = 2463 }, -- iron ore
+	{ id = 7440, chance = 493 }, -- mastermind potion
+	{ id = 3554, chance = 985 }, -- steel boots
+	{ id = 21167, chance = 1970 }, -- heat core
+	{ id = 21168, chance = 493 }, -- alloy legs
+	{ id = 9654, chance = 1970 }, -- war crystal
 }
 
 monster.attacks = {

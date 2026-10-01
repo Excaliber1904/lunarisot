@@ -78,18 +78,19 @@ monster.voices = {
 	{ text = "FLAWLESS VICTORY!", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "blue tome", chance = 20000 },
 	{ name = "teddy bear", chance = 12500 },
 	{ id = 3007, chance = 8333 }, -- crystal ring
 	{ name = "white pearl", chance = 25000, maxCount = 15 },
-	{ name = "black pearl", chance = 11111, maxCount = 14 },
+	{ name = "black pearl", chance = 11111, maxCount = 15 },
 	{ name = "small diamond", chance = 25000, maxCount = 5 },
 	{ name = "small sapphire", chance = 25000, maxCount = 10 },
 	{ name = "small emerald", chance = 25000, maxCount = 10 },
 	{ name = "small amethyst", chance = 25000, maxCount = 17 },
 	{ name = "talon", chance = 12500, maxCount = 7 },
-	{ name = "platinum coin", chance = 100000, maxCount = 69 },
+	{ name = "platinum coin", chance = 100000, maxCount = 73 },
 	{ name = "green gem", chance = 20000 },
 	{ name = "blue gem", chance = 14285 },
 	{ name = "might ring", chance = 12500 },
@@ -108,13 +109,13 @@ monster.loot = {
 	{ id = 6299, chance = 25000 }, -- death ring
 	{ name = "demonic essence", chance = 100000 },
 	{ name = "ruthless axe", chance = 14285 },
-	{ name = "assassin star", chance = 12500, maxCount = 44 },
+	{ name = "assassin star", chance = 12500, maxCount = 47 },
 	{ name = "havoc blade", chance = 16666 },
 	{ name = "ravenwing", chance = 14285 },
 	{ name = "great mana potion", chance = 20000 },
 	{ name = "great health potion", chance = 20000 },
 	{ name = "glacier kilt", chance = 8333 },
-	{ name = "great spirit potion", chance = 25000 },
+	{ name = "great spirit potion", chance = 25000, maxCount = 2 },
 	{ name = "ultimate health potion", chance = 25000 },
 	{ name = "oceanborn leviathan armor", chance = 16666 },
 	{ name = "frozen plate", chance = 8333 },
@@ -124,6 +125,37 @@ monster.loot = {
 	{ name = "spellscroll of prophecies", chance = 25000 },
 	{ name = "spellbook of dark mysteries", chance = 20000 },
 	{ name = "ghazbaran oyoroi", chance = 8333 },
+	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
+	{ id = 3043, chance = 100000, maxCount = 2 }, -- crystal coin
+	{ id = 7365, chance = 2174, maxCount = 82 }, -- onyx arrow
+	{ id = 9058, chance = 6522 }, -- gold ingot
+	{ id = 3076, chance = 4348 }, -- crystal ball
+	{ id = 3060, chance = 21739 }, -- orb
+	{ id = 8038, chance = 8696 }, -- robe of the ice queen
+	{ id = 8050, chance = 6522 }, -- crystalline armor
+	{ id = 3414, chance = 2174 }, -- mastermind shield
+	{ id = 3281, chance = 4348 }, -- giant sword
+	{ id = 3275, chance = 1000 }, -- double axe
+	{ id = 3324, chance = 1000 }, -- skull staff
+	{ id = 7454, chance = 6522 }, -- glorious axe
+	{ id = 7428, chance = 6522 }, -- bonebreaker
+	{ id = 7431, chance = 1000 }, -- demonbone
+	{ id = 3364, chance = 6522 }, -- golden legs
+	{ id = 2903, chance = 6522 }, -- golden mug
+	{ id = 3116, chance = 1000 }, -- big bone
+	{ id = 3046, chance = 6522 }, -- magic light wand
+	{ id = 3054, chance = 1000 }, -- silver amulet
+	{ id = 3084, chance = 1000 }, -- protection amulet
+	{ id = 3055, chance = 1000 }, -- platinum amulet
+	{ id = 3025, chance = 1000 }, -- ancient amulet
+	{ id = 3006, chance = 4348 }, -- ring of the sky
+	{ id = 3051, chance = 4348 }, -- energy ring
+	{ id = 236, chance = 1000 }, -- strong health potion
+	{ id = 7439, chance = 1000 }, -- berserk potion
+	{ id = 7455, chance = 6522 }, -- mythril axe
+	{ id = 762, chance = 1000, maxCount = 46 }, -- shiver arrow
+	{ id = 761, chance = 1000, maxCount = 74 }, -- flash arrow
+	{ id = 7364, chance = 1000, maxCount = 85 }, -- sniper arrow
 }
 
 monster.attacks = {

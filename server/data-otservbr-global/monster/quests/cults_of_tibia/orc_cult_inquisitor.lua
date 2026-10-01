@@ -76,9 +76,10 @@ monster.voices = {
 	{ text = "You unorcish scum will die!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "strong health potion", chance = 18390 },
-	{ name = "gold coin", chance = 100000, maxCount = 221 },
+	{ name = "gold coin", chance = 100000, maxCount = 228 },
 	{ name = "black pearl", chance = 510, maxCount = 2 },
 	{ name = "berserk potion", chance = 2940 },
 	{ name = "small ruby", chance = 4020, maxCount = 5 },

@@ -70,10 +70,11 @@ monster.voices = {
 	{ text = "Suffer, for you are disobedient!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "flask of demonic blood", chance = 50000, maxCount = 2 },
-	{ name = "ham", chance = 50000, maxCount = 2 },
-	{ name = "onyx arrow", chance = 35000, maxCount = 3 },
+	{ name = "flask of demonic blood", chance = 50000, maxCount = 4 },
+	{ name = "ham", chance = 50000 },
+	{ name = "onyx arrow", chance = 35000, maxCount = 15 },
 	{ name = "small diamond", chance = 30000, maxCount = 3 },
 	{ name = "small emerald", chance = 30000, maxCount = 3 },
 	{ name = "small enchanted amethyst", chance = 20000, maxCount = 3 },
@@ -88,6 +89,23 @@ monster.loot = {
 	{ name = "falcon mace", chance = 210 },
 	{ name = "falcon plate", chance = 100 },
 	{ name = "falcon shield", chance = 100 },
+	{ id = 238, chance = 34380, maxCount = 3 }, -- great mana potion
+	{ id = 5944, chance = 34978 }, -- soul orb
+	{ id = 239, chance = 31839, maxCount = 3 }, -- great health potion
+	{ id = 7368, chance = 24813, maxCount = 10 }, -- assassin star
+	{ id = 50161, chance = 1000 }, -- falcon sai
+	{ id = 3033, chance = 3886, maxCount = 3 }, -- small amethyst
+	{ id = 3036, chance = 1046 }, -- violet gem
+	{ id = 3030, chance = 5830, maxCount = 3 }, -- small ruby
+	{ id = 3481, chance = 149 }, -- closed trap
+	{ id = 3340, chance = 598 }, -- heavy mace
+	{ id = 9057, chance = 4484, maxCount = 3 }, -- small topaz
+	{ id = 3360, chance = 1046 }, -- golden armor
+	{ id = 3342, chance = 448 }, -- war axe
+	{ id = 28823, chance = 1046 }, -- falcon crest
+	{ id = 3038, chance = 747 }, -- green gem
+	{ id = 3019, chance = 299 }, -- demonbone amulet
+	{ id = 3414, chance = 299 }, -- mastermind shield
 }
 
 monster.attacks = {

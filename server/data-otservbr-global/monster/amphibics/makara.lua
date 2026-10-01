@@ -74,10 +74,11 @@ monster.voices = {
 	{ text = "Nihahaha!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 18 },
+	{ name = "platinum coin", chance = 100000, maxCount = 12 },
 	{ name = "makara tongue", chance = 10160 },
-	{ name = "makara fin", chance = 7420, maxCount = 2 },
+	{ name = "makara fin", chance = 7420 },
 	{ name = "meat", chance = 7030, maxCount = 2 },
 	{ name = "cyan crystal fragment", chance = 4300 },
 	{ name = "yellow gem", chance = 4100 },

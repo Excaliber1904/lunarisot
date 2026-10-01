@@ -68,11 +68,17 @@ monster.voices = {
 	{ text = "Groarrrr! Rwarrrr!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 25 }, -- gold coin
+	{ id = 3031, chance = 100000, maxCount = 29 }, -- gold coin
 	{ id = 9691, chance = 100000, maxCount = 2 }, -- lion's mane
 	{ id = 3035, chance = 25000 }, -- platinum coin
 	{ id = 3052, chance = 12500 }, -- life ring
+	{ id = 3582, chance = 16129, maxCount = 2 }, -- ham
+	{ id = 3577, chance = 1000, maxCount = 4 }, -- meat
+	{ id = 3084, chance = 3226 }, -- protection amulet
+	{ id = 3415, chance = 500 }, -- guardian shield
+	{ id = 19083, chance = 500 }, -- silver raid token
 }
 
 monster.attacks = {

@@ -75,8 +75,9 @@ monster.voices = {
 	{ text = "Desolate! Everything is so desolate!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 28000, maxCount = 20 },
+	{ name = "gold coin", chance = 28000, maxCount = 25 },
 }
 
 monster.attacks = {

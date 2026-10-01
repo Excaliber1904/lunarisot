@@ -73,8 +73,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 195 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 3, maxCount = 200 }, -- gold coin
 	{ id = 3035, chance = 58160, maxCount = 2 }, -- platinum coin
 	{ id = 21200, chance = 2740, maxCount = 2 }, -- moohtant horn
 	{ id = 21199, chance = 1770 }, -- giant pacifier
@@ -92,6 +93,7 @@ monster.loot = {
 	{ id = 7427, chance = 280 }, -- chaos mace
 	{ id = 9058, chance = 280 }, -- gold ingot
 	{ id = 7401, chance = 280 }, -- minotaur trophy
+	{ id = 3039, chance = 836 }, -- red gem
 }
 
 monster.attacks = {

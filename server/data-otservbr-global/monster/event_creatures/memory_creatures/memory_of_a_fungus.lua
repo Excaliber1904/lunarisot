@@ -62,6 +62,7 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 200 },
 	{ name = "great mana potion", chance = 4960, maxCount = 2 },
@@ -70,6 +71,7 @@ monster.loot = {
 	{ name = "great health potion", chance = 4950, maxCount = 2 },
 	{ id = 37531, chance = 5155 }, -- candy floss
 	{ name = "yellow gem", chance = 4000 },
+	{ id = 237, chance = 3955, maxCount = 2 }, -- strong mana potion
 }
 
 monster.attacks = {

@@ -75,8 +75,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 5 },
+	{ name = "platinum coin", chance = 100000, maxCount = 4 },
 	{ name = "great spirit potion", chance = 30910, maxCount = 2 },
 	{ name = "two handed sword", chance = 16500 },
 	{ name = "terra rod", chance = 4780 },
@@ -91,6 +92,8 @@ monster.loot = {
 	{ name = "assassin dagger", chance = 970 },
 	{ name = "spike sword", chance = 530 },
 	{ name = "wyvern fang", chance = 120 },
+	{ id = 30204, chance = 1977 }, -- green ectoplasm
+	{ id = 3081, chance = 78 }, -- stone skin amulet
 }
 
 monster.attacks = {

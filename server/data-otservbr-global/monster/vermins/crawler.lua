@@ -73,9 +73,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 100 },
-	{ name = "gold coin", chance = 50000, maxCount = 90 },
+	{ name = "gold coin", chance = 50000, minCount = 2, maxCount = 190 },
 	{ name = "yellow gem", chance = 530 },
 	{ name = "war hammer", chance = 2070 },
 	{ name = "great mana potion", chance = 9300 },
@@ -85,6 +85,7 @@ monster.loot = {
 	{ name = "crawler head plating", chance = 18430 },
 	{ name = "compound eye", chance = 14640 },
 	{ name = "grasshopper legs", chance = 100 },
+	{ id = 3035, chance = 50251 }, -- platinum coin
 }
 
 monster.attacks = {

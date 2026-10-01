@@ -75,12 +75,26 @@ monster.voices = {
 	{ text = "We will crush the enemy!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 59640, maxCount = 160 }, -- gold coin
+	{ id = 3031, chance = 59640, minCount = 3, maxCount = 200 }, -- gold coin
 	{ id = 11472, chance = 8330, maxCount = 2 }, -- minotaur horn
 	{ id = 11482, chance = 5040 }, -- piece of warrior armor
 	{ id = 5878, chance = 1000 }, -- minotaur leather
 	{ id = 7401, chance = 90 }, -- minotaur trophy
+	{ id = 3035, chance = 49760, maxCount = 4 }, -- platinum coin
+	{ id = 9057, chance = 10297, maxCount = 2 }, -- small topaz
+	{ id = 3030, chance = 4719 }, -- small ruby
+	{ id = 3033, chance = 5174 }, -- small amethyst
+	{ id = 3415, chance = 765 }, -- guardian shield
+	{ id = 3318, chance = 582 }, -- knight axe
+	{ id = 21166, chance = 904 }, -- mooh'tah plate
+	{ id = 5912, chance = 854 }, -- blue piece of cloth
+	{ id = 5911, chance = 614 }, -- red piece of cloth
+	{ id = 3369, chance = 544 }, -- warrior helmet
+	{ id = 3039, chance = 740 }, -- red gem
+	{ id = 3041, chance = 164 }, -- blue gem
+	{ id = 7413, chance = 221 }, -- titan axe
 }
 
 monster.attacks = {

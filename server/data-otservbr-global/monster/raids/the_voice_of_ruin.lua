@@ -67,8 +67,9 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 33000, maxCount = 100 }, -- gold coin
+	{ id = 3031, chance = 33000, maxCount = 148 }, -- gold coin
 	{ id = 3031, chance = 32000, maxCount = 100 }, -- gold coin
 	{ id = 3031, chance = 32000, maxCount = 36 }, -- gold coin
 	{ id = 10409, chance = 5800 }, -- corrupted flag
@@ -77,6 +78,8 @@ monster.loot = {
 	{ id = 9058, chance = 3800 }, -- gold ingot
 	{ id = 10408, chance = 3800 }, -- spiked iron ball
 	{ id = 10386, chance = 3800 }, -- zaoan shoes
+	{ id = 11673, chance = 5263 }, -- scale of corruption
+	{ id = 10385, chance = 5263 }, -- Zaoan helmet
 }
 
 monster.attacks = {

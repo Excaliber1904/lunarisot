@@ -64,9 +64,10 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "platinum coin", chance = 100000, maxCount = 10 },
-	{ name = "cursed bone", chance = 40000, maxCount = 10 },
+	{ name = "platinum coin", chance = 100000, maxCount = 19 },
+	{ name = "cursed bone", chance = 40000 },
 	{ name = "skull coin", chance = 40000 },
 	{ name = "white gem", chance = 40000, maxCount = 2 },
 	{ name = "moonstone", chance = 30000 },
@@ -75,6 +76,10 @@ monster.loot = {
 	{ name = "silver hand mirror", chance = 150 },
 	{ name = "death toll", chance = 150 },
 	{ name = "pair of nightmare boots", chance = 150 },
+	{ id = 3039, chance = 1000, maxCount = 2 }, -- red gem
+	{ id = 3010, chance = 6604 }, -- emerald bangle
+	{ id = 1781, chance = 3774, maxCount = 18 }, -- small stone
+	{ id = 16163, chance = 3774 }, -- crystal crossbow
 }
 
 monster.attacks = {

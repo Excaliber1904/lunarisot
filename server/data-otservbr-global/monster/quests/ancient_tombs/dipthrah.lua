@@ -76,10 +76,10 @@ monster.voices = {
 	{ text = "You don't need this magic anymore.", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small sapphire", chance = 7000, maxCount = 3 },
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
-	{ name = "gold coin", chance = 50000, maxCount = 80 },
+	{ name = "gold coin", chance = 50000, maxCount = 208 },
 	{ name = "blue gem", chance = 1500 },
 	{ id = 3051, chance = 7000 }, -- energy ring
 	{ name = "mind stone", chance = 1500 },
@@ -88,6 +88,7 @@ monster.loot = {
 	{ name = "skull staff", chance = 500 },
 	{ name = "pharaoh sword", chance = 300 },
 	{ name = "great mana potion", chance = 7000 },
+	{ id = 10290, chance = 130 }, -- mini mummy
 }
 
 monster.attacks = {

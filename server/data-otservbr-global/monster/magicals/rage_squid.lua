@@ -72,19 +72,20 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 28570, chance = 10000 }, -- glowing rune
+	{ id = 28570, chance = 10000, maxCount = 3 }, -- glowing rune
 	{ name = "great spirit potion", chance = 10000, maxCount = 3 },
 	{ name = "fire mushroom", chance = 10000, maxCount = 6 },
 	{ name = "small amethyst", chance = 90000, maxCount = 5 },
 	{ name = "slime heart", chance = 3000 },
 	{ name = "piece of dead brain", chance = 4900 },
-	{ name = "platinum coin", chance = 100000, maxCount = 6 },
-	{ name = "ultimate health potion", chance = 10000, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, maxCount = 29 },
+	{ name = "ultimate health potion", chance = 10000, maxCount = 5 },
 	{ name = "small topaz", chance = 90000, maxCount = 5 },
 	{ name = "small emerald", chance = 90000, maxCount = 5 },
-	{ id = 3039, chance = 9800, maxCount = 5 }, -- red gem
-	{ name = "orb", chance = 66000, maxCount = 5 },
+	{ id = 3039, chance = 9800 }, -- red gem
+	{ name = "orb", chance = 66000 },
 	{ name = "purple tome", chance = 6333 },
 	{ name = "great mana potion", chance = 10000, maxCount = 3 },
 	{ name = "demonic essence", chance = 4300 },

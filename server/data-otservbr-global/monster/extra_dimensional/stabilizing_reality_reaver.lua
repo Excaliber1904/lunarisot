@@ -76,6 +76,7 @@ monster.voices = {
 	{ text = "Ssshhh!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
 	{ id = 3035, chance = 100000, maxCount = 4 }, -- platinum coin
@@ -93,6 +94,8 @@ monster.loot = {
 	{ id = 16119, chance = 1900 }, -- blue crystal shard
 	{ id = 3039, chance = 1500 }, -- red gem
 	{ id = 8092, chance = 1100 }, -- wand of starstorm
+	{ id = 828, chance = 147 }, -- lightning headband
+	{ id = 8043, chance = 131 }, -- focus cape
 }
 
 monster.attacks = {

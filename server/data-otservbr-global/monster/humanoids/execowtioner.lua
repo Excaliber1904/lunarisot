@@ -79,8 +79,9 @@ monster.voices = {
 	{ text = "Your sentence is death!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 198 }, -- gold coin
+	{ id = 3031, chance = 100000, minCount = 3, maxCount = 200 }, -- gold coin
 	{ id = 3035, chance = 67610, maxCount = 3 }, -- platinum coin
 	{ id = 9058, chance = 390 }, -- gold ingot
 	{ id = 5911, chance = 3230 }, -- red piece of cloth

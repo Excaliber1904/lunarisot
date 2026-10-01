@@ -77,11 +77,12 @@ monster.voices = {
 	{ text = "**Slurp**", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "small diamond", chance = 3010 },
 	{ name = "gold coin", chance = 100000, maxCount = 100 },
 	{ name = "small emerald", chance = 3760, maxCount = 2 },
-	{ name = "platinum coin", chance = 85000, maxCount = 6 },
+	{ name = "platinum coin", chance = 85000, maxCount = 8 },
 	{ id = 5902, chance = 3870 }, -- honeycomb
 	{ id = 48253, chance = 1180 }, -- beijinho
 	{ id = 818, chance = 1070 }, -- magma boots
@@ -90,6 +91,7 @@ monster.loot = {
 	{ id = 3280, chance = 430 }, -- fire sword
 	{ name = "terra amulet", chance = 540 },
 	{ id = 48250, chance = 433, maxCount = 6 }, -- dark chocolate coin
+	{ id = 3048, chance = 2579 }, -- might ring
 }
 
 monster.attacks = {

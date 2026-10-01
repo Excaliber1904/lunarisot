@@ -72,23 +72,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 3035, chance = 100000, maxCount = 25 }, -- platinum coin
-	{ id = 16121, chance = 8000, maxCount = 3 }, -- green crystal shard
-	{ id = 238, chance = 8000, maxCount = 5 }, -- great mana potion
-	{ id = 7642, chance = 8000, maxCount = 5 }, -- great spirit potion
-	{ id = 3033, chance = 8000, maxCount = 5 }, -- small amethyst
-	{ id = 3030, chance = 8000, maxCount = 5 }, -- small ruby
-	{ id = 9057, chance = 8000, maxCount = 5 }, -- small topaz
-	{ id = 7643, chance = 8000, maxCount = 10 }, -- ultimate health potion
-	{ id = 16120, chance = 8000, maxCount = 3 }, -- violet crystal shard
+	{ id = 3035, chance = 100000, maxCount = 42 }, -- platinum coin
+	{ id = 16121, chance = 8000, maxCount = 5 }, -- green crystal shard
+	{ id = 238, chance = 8000, maxCount = 14 }, -- great mana potion
+	{ id = 7642, chance = 8000, maxCount = 17 }, -- great spirit potion
+	{ id = 3033, chance = 8000, minCount = 10, maxCount = 10 }, -- small amethyst
+	{ id = 3030, chance = 8000, maxCount = 19 }, -- small ruby
+	{ id = 9057, chance = 8000, maxCount = 19 }, -- small topaz
+	{ id = 7643, chance = 8000, maxCount = 18 }, -- ultimate health potion
+	{ id = 16120, chance = 8000, maxCount = 5 }, -- violet crystal shard
 	{ id = 23535, chance = 8000 }, -- energy bar
 	{ id = 23520, chance = 8000 }, -- plasmatic lightning
-	{ id = 23516, chance = 8000 }, -- instable proto matter
-	{ id = 22721, chance = 100000 }, -- gold token
+	{ id = 22721, chance = 100000, maxCount = 7 }, -- gold token
 	{ id = 23509, chance = 100000 }, -- mysterious remains
-	{ id = 23510, chance = 100000 }, -- odd organ
 	{ id = 3041, chance = 6000 }, -- blue gem
 	{ id = 3038, chance = 6000 }, -- green gem
 	{ id = 8073, chance = 6000 }, -- spellbook of warding
@@ -99,6 +98,22 @@ monster.loot = {
 	{ id = 3554, chance = 5000, unique = true }, -- steel boots
 	{ id = 8075, chance = 3000, unique = true }, -- spellbook of lost souls
 	{ name = "spark sphere", chance = 100000 },
+	{ id = 3037, chance = 21138 }, -- yellow gem
+	{ id = 23544, chance = 9756 }, -- collar of red plasma
+	{ id = 23474, chance = 4878 }, -- tiara of power
+	{ id = 23476, chance = 20325 }, -- void boots
+	{ id = 16119, chance = 66667, maxCount = 5 }, -- blue crystal shard
+	{ id = 3032, chance = 19512, maxCount = 19 }, -- small emerald
+	{ id = 281, chance = 15447 }, -- giant shimmering pearl
+	{ id = 3028, chance = 24390, maxCount = 19 }, -- small diamond
+	{ id = 3036, chance = 3252 }, -- violet gem
+	{ id = 3039, chance = 23577 }, -- red gem
+	{ id = 23526, chance = 4878 }, -- collar of blue plasma
+	{ id = 23543, chance = 13008 }, -- collar of green plasma
+	{ id = 7426, chance = 12195 }, -- amber staff
+	{ id = 8050, chance = 1626 }, -- crystalline armor
+	{ id = 7388, chance = 1626 }, -- vile axe
+	{ id = 7421, chance = 4065 }, -- onyx flail
 }
 
 monster.attacks = {

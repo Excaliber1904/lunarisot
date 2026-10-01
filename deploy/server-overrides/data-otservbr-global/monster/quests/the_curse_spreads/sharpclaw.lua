@@ -75,25 +75,29 @@ monster.voices = {
 	{ text = "Never underestimate a badger!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ name = "gold coin", chance = 82516, maxCount = 100 },
-	{ name = "gold coin", chance = 82516, maxCount = 100 },
-	{ name = "platinum coin", chance = 100000, maxCount = 10 },
-	{ name = "brown mushroom", chance = 6667, maxCount = 9 },
-	{ name = "onyx chip", chance = 58868, maxCount = 9 },
-	{ name = "small enchanted amethyst", chance = 41132, maxCount = 9 },
-	{ name = "beetroot", chance = 24277, maxCount = 9 },
-	{ name = "great mana potion", chance = 37484, maxCount = 9 },
+	{ name = "gold coin", chance = 82516, maxCount = 75 },
+	{ name = "platinum coin", chance = 100000, maxCount = 7 },
+	{ name = "brown mushroom", chance = 6667 },
+	{ name = "onyx chip", chance = 58868, maxCount = 3 },
+	{ name = "small enchanted amethyst", chance = 41132, maxCount = 3 },
+	{ name = "beetroot", chance = 24277 },
+	{ name = "great mana potion", chance = 37484 },
 	{ name = "platinum amulet", chance = 755 },
 	{ id = 3098, chance = 10440 }, -- ring of healing
-	{ name = "troll green", chance = 4151, maxCount = 9 },
-	{ name = "ultimate mana potion", chance = 13585, maxCount = 9 },
-	{ name = "werebadger claws", chance = 100000, maxCount = 9 },
-	{ name = "werebadger skull", chance = 100000, maxCount = 9 },
+	{ name = "troll green", chance = 4151 },
+	{ name = "ultimate mana potion", chance = 13585 },
+	{ name = "werebadger claws", chance = 100000 },
+	{ name = "werebadger skull", chance = 100000 },
 	{ name = "badger boots", chance = 400 },
 	{ name = "underworld rod", chance = 400 },
 	{ name = "wand of voodoo", chance = 400 },
 	{ name = "wolf backpack", chance = 250 },
+	{ id = 22083, chance = 2513 }, -- moonlight crystals
+	{ id = 22516, chance = 1759 }, -- silver token
+	{ id = 22101, chance = 5528 }, -- werebadger trophy
+	{ id = 22060, chance = 4397 }, -- werewolf amulet
 }
 
 monster.attacks = {

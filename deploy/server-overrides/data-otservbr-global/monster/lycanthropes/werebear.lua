@@ -77,14 +77,14 @@ monster.voices = {
 	{ text = "GRRR", yell = true },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
-	{ id = 3031, chance = 97000, maxCount = 242 }, -- gold coin
-	{ id = 3035, chance = 18200, maxCount = 5 }, -- platinum coin
-	{ id = 239, chance = 1200, maxCount = 2 }, -- great health potion
+	{ id = 3031, chance = 97000, maxCount = 100 }, -- gold coin
+	{ id = 3035, chance = 18200, maxCount = 3 }, -- platinum coin
+	{ id = 239, chance = 1200 }, -- great health potion
 	{ id = 7643, chance = 2210 }, -- ultimate health potion
-	{ id = 238, chance = 1200 }, -- great mana potion
 	{ id = 5896, chance = 800 }, -- bear paw
-	{ id = 3582, chance = 1900, maxCount = 2 }, -- ham
+	{ id = 3582, chance = 1900, maxCount = 3 }, -- ham
 	{ id = 5902, chance = 450 }, -- honeycomb
 	{ id = 22057, chance = 580 }, -- werebear fur
 	{ id = 7439, chance = 800 }, -- berserk potion
@@ -99,6 +99,7 @@ monster.loot = {
 	{ id = 3053, chance = 400 }, -- time ring
 	{ id = 22103, chance = 200 }, -- werebear trophy
 	{ id = 22083, chance = 200 }, -- moonlight crystals
+	{ id = 675, chance = 1599, maxCount = 2 }, -- small enchanted sapphire
 }
 
 monster.attacks = {
