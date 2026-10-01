@@ -257,7 +257,10 @@ Blessings.BuyAllBlesses = function(player)
 		return not p:hasBlessing(b)
 	end
 
-	local hasToF = not Blessings.Config.HasToF or player:hasBlessing(1)
+	-- TibiaOT: the Twist of Fate only keeps the other blessings after a PvP death, so on a no-pvp (Optional PvP) world
+	-- it can never help: !bless neither sells nor charges it there (D13, as the store). On PvP worlds it is charged and
+	-- now also given (before, it was charged but never added, so every !bless charged it again).
+	local hasToF = not Blessings.Config.HasToF or Game.getWorldType() == WORLD_TYPE_NO_PVP or player:hasBlessing(1)
 	local missingBless = player:getBlessings(nil, donthavefilter)
 	local missingBlessAmt = #missingBless + (hasToF and 0 or 1)
 	local totalCost = 0
@@ -284,6 +287,9 @@ Blessings.BuyAllBlesses = function(player)
 
 		for _, bless in ipairs(missingBless) do
 			player:addBlessing(bless.id, 1)
+		end
+		if not hasToF then
+			player:addBlessing(1, 1)
 		end
 
 		player:sendCancelMessage(string.format("You received the remaining %d blesses for a total of %d gold.", missingBlessAmt, totalCost))
