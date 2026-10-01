@@ -249,8 +249,10 @@ class CanaryData
 				'item_id' => $isRune ? (self::evalNumber((string)$call('runeId')) ?? 0) : 0,
 				'premium' => ($premium !== null && strtolower(trim($premium)) === 'true') ? 1 : 0,
 				'vocations' => json_encode(array_values(array_unique($vocations))),
-				// Runes can be used by anyone; instant spells without words are internal (e.g. scripted), hide those.
-				'hide' => (!$isRune && $words === '') ? 1 : 0,
+				// Runes can be used by anyone; instant spells without words are internal (e.g. scripted), hide those, and
+				// those whose words start with "#" (monster-only spells kept outside spells/monster, e.g. "Heal Malice",
+				// words "#####462"; LunarisOT A4)
+				'hide' => (!$isRune && ($words === '' || str_starts_with($words, '#'))) ? 1 : 0,
 			];
 		}
 		return $spells;

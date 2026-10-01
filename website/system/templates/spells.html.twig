@@ -31,6 +31,26 @@
 	}
 </style>
 
+{# LunarisOT (D29, A4): spells come with the level; a short note before the lists #}
+<style type="text/css">
+	.sp-level { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
+	.sp-level img { width: 32px; height: 32px; flex: 0 0 32px; image-rendering: pixelated; }
+	.sp-level ul { list-style: none; margin: 0; padding: 0; line-height: 1.7; }
+	.sp-level li::before { content: "\2714"; color: #2E7D32; font-weight: bold; margin-right: 6px; }
+</style>
+{% set spellsLevelNote %}
+	<div class="sp-level">
+		<img src="images/items/3059.png" alt="Spellbook">
+		<ul>
+			<li>Every spell of your vocation is yours from its level on.</li>
+			<li>No teacher, no gold. A level up tells you the new ones.</li>
+			<li>Wheel of Destiny and quest spells are still earned.</li>
+		</ul>
+	</div>
+{% endset %}
+{{ include('tables.headline.html.twig', {'title': 'Spells Come With Your Level', 'content': spellsLevelNote}) }}
+<br/>
+
 <form action="{{ getLink('spells') }}" method="post">
 	<table border="0" cellspacing="1" cellpadding="4" width="100%">
 		<tr bgcolor="{{ config.vdarkborder }}">
