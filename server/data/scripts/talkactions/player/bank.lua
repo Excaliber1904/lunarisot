@@ -65,12 +65,24 @@ function withdraw.onSay(player, words, param)
 		return true
 	end
 
-	if not Bank.withdraw(player, amount) then
-		player:sendTextMessage(config.messageStyle, "You don't have enough money.")
+	-- TibiaOT: say how much really reached the inventory. When the coins don't all fit (capacity, room), the engine
+	-- hands over what fits, puts the rest back and says why; before, this answered "You have withdrawn <full amount>"
+	-- (or "You don't have enough money" when nothing fit).
+	local before = Bank.balance(player)
+	if before < amount then
+		player:sendTextMessage(config.messageStyle, "There is not enough gold on your account. Your balance is " .. FormatNumber(before) .. " gold.")
 		return true
 	end
 
-	player:sendTextMessage(config.messageStyle, "You have withdrawn " .. FormatNumber(amount) .. " gold coins.")
+	Bank.withdraw(player, amount)
+	local withdrawn = before - Bank.balance(player)
+	if withdrawn <= 0 then
+		player:sendTextMessage(config.messageStyle, "No gold was withdrawn.")
+	elseif withdrawn < amount then
+		player:sendTextMessage(config.messageStyle, "You have withdrawn " .. FormatNumber(withdrawn) .. " gold coins. The other " .. FormatNumber(amount - withdrawn) .. " stay in the bank.")
+	else
+		player:sendTextMessage(config.messageStyle, "You have withdrawn " .. FormatNumber(amount) .. " gold coins.")
+	end
 	return true
 end
 
@@ -101,8 +113,42 @@ function transfer.onSay(player, words, param)
 	end
 	name = normalizedName
 
+	-- TibiaOT: say why a transfer is refused (before, every refusal answered "You don't have enough money"). The checks
+	-- are the engine's own (Bank::transferTo): the Sample characters can't receive gold, and gold can't move between
+	-- Rookgaard/Dawnport (town ids below minTownIdToBankTransferFromMain) and the main continent.
+	if name:lower() == player:getName():lower() then
+		player:sendTextMessage(config.messageStyle, "You can't transfer gold to yourself.")
+		return true
+	end
+	local balance = Bank.balance(player)
+	if balance < amount then
+		player:sendTextMessage(config.messageStyle, "There is not enough gold on your account. Your balance is " .. FormatNumber(balance) .. " gold.")
+		return true
+	end
+	local deniedNames = { accountmanager = true, rooksample = true, druidsample = true, sorcerersample = true, knightsample = true, paladinsample = true }
+	if deniedNames[name:lower():gsub(" ", "")] then
+		player:sendTextMessage(config.messageStyle, "A player with name " .. name .. " does not exist.")
+		return true
+	end
+	local targetTown
+	local target = Player(name)
+	if target then
+		targetTown = target:getTown():getId()
+	else
+		local resultId = db.storeQuery("SELECT `town_id` FROM `players` WHERE `name` = " .. db.escapeString(name))
+		if resultId then
+			targetTown = Result.getNumber(resultId, "town_id")
+			Result.free(resultId)
+		end
+	end
+	local mainFrom = configManager.getNumber(configKeys.MIN_TOWN_ID_TO_BANK_TRANSFER_FROM_MAIN)
+	if targetTown and (player:getTown():getId() < mainFrom) ~= (targetTown < mainFrom) then
+		player:sendTextMessage(config.messageStyle, "You can't transfer gold to " .. name .. ". Gold can't move between Rookgaard or Dawnport and the main continent.")
+		return true
+	end
+
 	if not player:transferMoneyTo(name, amount) then
-		player:sendTextMessage(config.messageStyle, "You don't have enough money.")
+		player:sendTextMessage(config.messageStyle, "You cannot transfer gold to " .. name .. ".")
 		return true
 	end
 
