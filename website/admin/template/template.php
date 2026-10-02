@@ -15,7 +15,8 @@
 	<script src="<?php echo BASE_URL; ?>tools/js/html5shiv.min.js"></script>
 	<script src="<?php echo BASE_URL; ?>tools/js/respond.min.js"></script>
 	<![endif]-->
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+	<?php /* TibiaOT (Phase 5): no Google Fonts link (an outside request on every admin page, and the only thing the
+	Content-Security-Policy found): AdminLTE's font list falls back to the system's own sans-serif font. */ ?>
 	<?php $hooks->trigger(HOOK_ADMIN_HEAD_END); ?>
 </head>
 <body class="sidebar-mini <?= (session('admin.menu-collapse') ? 'sidebar-collapse' : ''); ?>">
