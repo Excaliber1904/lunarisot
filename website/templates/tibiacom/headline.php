@@ -1,6 +1,7 @@
 <?php
-// TibiaOT: page headlines are drawn with Uncial Antiqua (uncial-antiqua.ttf, SIL Open Font License 1.1, Astigmatic;
-// licence in uncial-antiqua-OFL.txt). The template's own martel.ttf was Scriptorium Fonts' 1998 "Martel" with no
+// TibiaOT: a page headline as a picture, drawn with Uncial Antiqua (uncial-antiqua.ttf, SIL Open Font License 1.1,
+// Astigmatic; licence in uncial-antiqua-OFL.txt). Since the Phase 5 theme the template writes its titles as HTML text in
+// the same font (index.php, lunaris.css); this stays for anything that still links a headline picture. The template's own martel.ttf was Scriptorium Fonts' 1998 "Martel" with no
 // licence to share it, and it had letters only, so digits and punctuation needed a second font (Monotype's Arial Bold,
 // also not ours to share). Uncial Antiqua has the same uncial look and every character a title uses.
 $text = (string)($_GET['t'] ?? '');

@@ -23,7 +23,7 @@
 									<td class="LabelV">
 										<label for="account_login"{% if error is not null %} class="red"{% endif %}>{{ account_login_by }}:</label>
 									</td>
-									<td><input id="account_login" type="text" name="account_login" size="35" maxlength="{{ setting('core.account_login_by_email') ? '255' : '30' }}" autocomplete="username" autofocus /></td>
+									<td><input id="account_login" type="text" name="account_login" size="35" maxlength="{{ setting('core.account_login_by_email') ? '255' : '30' }}" autocomplete="username" /></td>
 								</tr>
 								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_ACCOUNT') }}
 								<tr>

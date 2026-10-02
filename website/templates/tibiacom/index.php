@@ -75,7 +75,6 @@ foreach ($lxCategories as $lxCat) {
 	<script src="tools/basic.js"></script>
 	<script src="<?php echo $template_path; ?>/ticker.js"></script>
 	<script>
-		var IMAGES = "<?php echo $template_path; ?>/images";
 		var LINK_ACCOUNT = "<?php echo BASE_URL; ?>";
 		var loginStatus = "<?php echo ($logged ? 'true' : 'false'); ?>";
 		var activeSubmenuItem = <?php echo json_encode($lxActive, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
