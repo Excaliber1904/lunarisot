@@ -1,0 +1,34 @@
+diff --git a/modules/game_console/console.lua b/modules/game_console/console.lua
+index 239b3b2..64ed804 100644
+--- a/modules/game_console/console.lua
++++ b/modules/game_console/console.lua
+@@ -1837,20 +1837,15 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
+         local staticText = StaticText.create()
+         local staticMessage = message
+         if isNpcMode then
+-            local highlightedText = getHighlightedText(staticMessage, speaktype.color, "#1f9ffe")
+-
+-            local processedText = staticMessage
+-            local colorPattern = "{([^,]+),[ ]*[^}]+}"
+-            for textContent in highlightedText:gmatch(colorPattern) do
+-                local plainText = textContent:gsub("%[text%-event%](.-)%[/text%-event%]", "%1")
+-                -- remove possible no-underline marker (0x01) inserted by getHighlightedText
+-                if plainText:sub(1,1) == string.char(1) then
+-                    plainText = plainText:sub(2)
+-                end
+-                processedText = processedText:gsub("{" .. textContent .. "}", plainText)
+-            end
+-            processedText = processedText:gsub("{([^}]+)}", "%1")
+-            staticMessage = processedText
++            -- Lunaris Client (deploy/ltc/fixes/npc-text-keywords.diff): each keyword without its braces ("{sail}" ->
++            -- "sail"), the same word the console highlights (the text before a comma, trimmed). OTClient 4.1 used pieces
++            -- of the message as Lua patterns: "or {Edron}?" showed "or {Edron??" (the piece "?" became "{?}", which
++            -- matches every "}"), and a ")" after a keyword ("{A}) ...") threw an error: the message was lost, also in
++            -- the console
++            staticMessage = staticMessage:gsub("{([^}]*)}", function(content)
++                local textPart = content:match("([^,]+)") or content
++                return textPart:match("^%s*(.-)%s*$")
++            end)
+             staticText:setColor(speaktype.color)
+         end
+ 

@@ -37,6 +37,8 @@ What LunarisOT changed (Lua modules, settings and pictures only):
   shows LunarisOT's hints instead of OTClient's title, developer hint and
   stream counters; the language picker's title uses a font that draws right;
 - server windows with choices (Moon Hunts, hirelings) show whole lines;
+- what NPCs say shows on the game screen with plain keywords (OTClient showed
+  broken braces and lost some lines);
 - the TrueType fonts are not included (licences unknown or not for sharing);
 - placeholder LunarisOT pictures.
 
