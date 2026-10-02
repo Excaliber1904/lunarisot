@@ -229,7 +229,7 @@
 																<form action="{{ getLink('guilds') }}?action=accept_invite&guild={{ guild_name|url_encode }}" method="post">
 																	{{ csrf() }}
 																	<td>
-																		<input type="image" name="Accept Invite" alt="Accept Invite" src="{{ template_path }}/images/global/buttons/sbutton_acceptinvite.png" style="width: 120px; height: 20px;">
+																		{% set button_name = 'Accept Invite' %}{{ include('buttons.base.html.twig') }}
 																	</td>
 																</form>
 															{% endif %}

@@ -108,7 +108,7 @@
 								<form action="?subtopic=houses&page=view" method="post">
 									{{ csrf() }}
 									<input type="hidden" name="house" value="{{ house.name }}">
-									<input type="image" name="View" alt="View" src="{{ template_path }}/images/global/buttons/sbutton_view.gif" border="0" width="120">
+									{{ include('buttons.view.html.twig') }}
 								</form>
 							</td>
 						</tr>

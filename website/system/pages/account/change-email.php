@@ -97,7 +97,7 @@ else
 			<form action="' . getLink('account/email') . '" method="post">
 				' . csrf(true) . '
 				<input type="hidden" name="changeemailsave" value=1 >
-				<INPUT TYPE=image NAME="I Agree" SRC="' . $template_path . '/images/global/buttons/sbutton_iagree.gif" BORDER=0 WIDTH=120 HEIGHT=17>
+				' . $twig->render('buttons.base.html.twig', ['button_name' => 'I Agree']) . '
 			</form>
 		</td>
 		<td align=left>
