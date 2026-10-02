@@ -72,6 +72,11 @@ $lxDiscord = trim((string)($config['social_discord'] ?? ''));
 if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~', $lxDiscord)) {
 	$lxDiscord = '';
 }
+
+// the home page: MyAAC's news page, not the archive or one post (plugins/lunaris-site puts its landing first there)
+$lxHome = PAGE === 'news' && !isset($_GET['archive']) && !isset($_GET['id']);
+// ... and it is titled "Welcome to <server>" instead of "Latest News"
+$lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -223,7 +228,7 @@ if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-
 					<?php echo tickers(); ?>
 					<div id="News" class="Box lx-box">
 						<div class="lx-box__head">
-							<h1 class="lx-box__title"><?php echo $lxE(ucfirst((string)$title)); ?></h1>
+							<h1 class="lx-box__title"><?php echo $lxE($lxTitle); ?></h1>
 						</div>
 						<?php $hooks->trigger(HOOK_TIBIACOM_BORDER_3); ?>
 						<div class="BoxContent">
