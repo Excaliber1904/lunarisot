@@ -51,6 +51,7 @@ local questModules = {
 	"050_the_dream_courts",
 	"051_the_way_of_the_monk",
 	"052_moon_hunts", -- TibiaOT: Moon Hunts (Orion), our own task system
+	"053_the_cradle_of_monsters", -- LunarisOT: mission 1 (Vasko)
 }
 
 local catalog = dofile(CORE_DIRECTORY .. "/lib/core/quests/catalog.lua")

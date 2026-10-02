@@ -822,6 +822,14 @@ QuestDoorAction = {
 			{ x = 32422, y = 32499, z = 8 },
 		},
 	},
+	-- LunarisOT: the Laboratory door south of Vasko (The Cradle of Monsters, mission 1: Vasko opens it); the deeper
+	-- floors' doors below stay closed until the quest's later missions are built
+	[Storage.Quest.U13_10.CradleOfMonsters.Access.Laboratory] = {
+		itemId = 6260,
+		itemPos = {
+			{ x = 33792, y = 32576, z = 8 },
+		},
+	},
 	[Storage.Quest.U13_10.CradleOfMonsters.Access.LowerIngol] = {
 		itemId = false,
 		itemPos = {

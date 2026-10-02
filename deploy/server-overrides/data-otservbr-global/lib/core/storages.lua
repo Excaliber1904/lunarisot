@@ -2956,6 +2956,7 @@ Storage = {
 					LowerIngol = 47903,
 					Monster = 47904,
 					MutatedAbomination = 47905,
+					Laboratory = 47906, -- LunarisOT: Vasko's door (mission 1), the room south of him
 				},
 			},
 		},
