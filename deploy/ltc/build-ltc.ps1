@@ -29,6 +29,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Out) { $Out = "$R\deploy\out" }
+# a full path: git ignores a relative GIT_CEILING_DIRECTORIES (step 2b), then finds our repository above the stage and
+# skips every fix without a word (-Out deploy\out\dev built a client without them)
+$Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $src = "$R\otclient\$Version"
 $winZip = "$src\otclient-windows-solution-opengl.zip"
 $androidZip = "$src\otclient-android-release.zip"
@@ -68,12 +71,21 @@ if (-not (Test-Path $git)) { throw "missing $git (portable git, used to apply de
 $env:GIT_CEILING_DIRECTORIES = $Out # the stage is not a git repository (never look for one above it)
 Push-Location $stage
 try {
+	# inside a repository git apply leaves out every path outside the current folder, and says nothing (git's "not a
+	# git repository" on stderr is the answer we want, not an error)
+	$ErrorActionPreference = 'Continue'
+	$inRepo = & $git rev-parse --is-inside-work-tree 2>$null
+	$ErrorActionPreference = 'Stop'
+	if ($inRepo -eq 'true') { throw "the stage $stage is inside a git repository: git apply would skip the fixes" }
 	foreach ($set in @(@{ Dir = 'upstream'; Name = 'upstream fix' }, @{ Dir = 'fixes'; Name = 'Lunaris fix' })) {
 		foreach ($diff in Get-ChildItem "$PSScriptRoot\$($set.Dir)" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object Name) {
 			& $git -c core.autocrlf=false apply --check --whitespace=nowarn $diff.FullName
 			if ($LASTEXITCODE -ne 0) { throw "$($set.Name) $($diff.Name) no longer applies: if this OTClient release already has it, delete the .diff, else make it again" }
 			& $git -c core.autocrlf=false apply --whitespace=nowarn $diff.FullName
 			if ($LASTEXITCODE -ne 0) { throw "$($set.Name) $($diff.Name) failed" }
+			# and it is in: undoing it must fit
+			& $git -c core.autocrlf=false apply --reverse --check --whitespace=nowarn $diff.FullName
+			if ($LASTEXITCODE -ne 0) { throw "$($set.Name) $($diff.Name) did not go in" }
 		}
 	}
 } finally {
