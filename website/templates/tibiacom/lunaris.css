@@ -872,6 +872,7 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 .lx-social__link:hover { filter: brightness(1.12); }
 
 /* today */
+.lx-today .lx-sbox__head { text-align: center; } /* "Today's Boosted" over the two centred boosts (owner, 2026-10-02) */
 .lx-today__boosts {
 	display: flex;
 	justify-content: space-around;
