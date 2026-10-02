@@ -1,6 +1,6 @@
 {
 	"name": "LunarisOT Security",
-	"description": "Security headers and the Content-Security-Policy on every answer (report-only until checked; reports in system/logs/csp-report.log).",
+	"description": "Security headers and the Content-Security-Policy on every answer (report-only until checked; reports in system/logs/csp-report.log) and the sign-up captcha: ALTCHA, hosted here, no outside service.",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
@@ -14,6 +14,14 @@
 			"type": "STARTUP",
 			"file": "plugins/lunaris-security/hooks/endpoints.php",
 			"priority": 1
+		},
+		"lunaris-security-captcha-widget": {
+			"type": "ACCOUNT_CREATE_BEFORE_SUBMIT_BUTTON",
+			"file": "plugins/lunaris-security/hooks/captcha-widget.php"
+		},
+		"lunaris-security-captcha-check": {
+			"type": "ACCOUNT_CREATE_POST",
+			"file": "plugins/lunaris-security/hooks/captcha-check.php"
 		}
 	},
 	"autoload": {

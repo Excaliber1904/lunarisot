@@ -32,6 +32,15 @@ if (($argv[1] ?? '') === '--helper') {
 				echo generateRandomString(30, true, false, true), "\n";
 			}
 			break;
+		case 'captcha-expired': // a correctly signed and solved challenge that expired a minute ago
+			require_once PLUGINS . 'lunaris-security/lib/Captcha.php';
+			$c = \LunarisSecurity\Captcha::class;
+			$nonce = bin2hex(random_bytes(16));
+			$salt = bin2hex(random_bytes(16));
+			$key = $c::derive($nonce, $salt, 5, $c::COST, $c::KEY_LENGTH);
+			$p = ['algorithm' => $c::ALGORITHM, 'cost' => $c::COST, 'expiresAt' => time() - 60, 'keyLength' => $c::KEY_LENGTH, 'keyPrefix' => bin2hex(substr($key, 0, $c::PREFIX_BYTES)), 'nonce' => $nonce, 'salt' => $salt];
+			echo base64_encode(json_encode(['challenge' => ['parameters' => $p, 'signature' => $c::sign($p)], 'solution' => ['counter' => 5, 'derivedKey' => bin2hex($key)]]));
+			break;
 	}
 	exit;
 }
@@ -270,6 +279,40 @@ if ($found) { // keep the log for real reports only
 	$keep = array_filter($lines, static fn($l) => !str_contains($l, $marker));
 	file_put_contents($log, $keep ? implode("\n", $keep) . "\n" : '');
 }
+
+// --- 10. The sign-up captcha (ALTCHA, D-W3) -------------------------------------------------------------------------
+[, $h, $b] = p5_http('GET', '/captcha/challenge');
+$challenge = json_decode($b, true);
+$params = $challenge['parameters'] ?? [];
+p5_check(($params['algorithm'] ?? '') === 'PBKDF2/SHA-256' && ($params['expiresAt'] ?? 0) > time() && strlen((string)($challenge['signature'] ?? '')) === 64 && ($h['cache-control'][0] ?? '') === 'no-store', 'GET /captcha/challenge gives a signed, unexpired PBKDF2 challenge, never cached');
+$t0 = microtime(true);
+$solved = null;
+for ($n = 0; $n <= 20000 && $solved === null && $params; $n++) {
+	$key = hash_pbkdf2('sha256', hex2bin($params['nonce']) . pack('N', $n), hex2bin($params['salt']), (int)$params['cost'], (int)$params['keyLength'], true);
+	if (str_starts_with(bin2hex($key), $params['keyPrefix'])) {
+		$solved = base64_encode(json_encode(['challenge' => $challenge, 'solution' => ['counter' => $n, 'derivedKey' => bin2hex($key), 'time' => 1]]));
+	}
+}
+p5_check($solved !== null, sprintf('the challenge can be solved (counter %d, %.2f s in PHP; the browser works in parallel)', $n - 1, microtime(true) - $t0));
+[$cookie, $token] = p5_session();
+p5_check((bool)preg_match('/<altcha-widget challenge="\/captcha\/challenge" name="altcha"/', p5_http('GET', '/account/create')[2]), 'the sign-up form shows the robot check');
+// invalid on purpose (the address and the passwords), so no account is ever created
+$form = ['account' => 'p5security', 'email' => 'not-an-email', 'password' => 'abc', 'password_confirm' => 'abd', 'accept_rules' => 'true', 'csrf_token' => $token, 'save' => '1'];
+$captchaError = '/not a robot|robot check/i';
+[, , $b] = p5_http('POST', '/index.php/account/create', $form, $cookie);
+p5_check(str_contains($b, 'Please tick the robot check and wait for its check mark.'), 'a sign-up without the robot check is refused with a plain message');
+[, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => (string)$solved], $cookie);
+p5_check(!preg_match($captchaError, $b) && str_contains($b, 'The Following Errors Have Occurred'), 'a solved check passes (the other, invalid fields are what is refused)');
+[, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => (string)$solved], $cookie);
+p5_check(str_contains($b, 'already used'), 'the same solved check is refused the second time');
+$bad = json_decode((string)base64_decode((string)$solved), true) ?: [];
+$bad['challenge']['parameters']['cost'] = 1; // cheaper work: the signature no longer matches
+[, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => base64_encode(json_encode($bad))], $cookie);
+p5_check(str_contains($b, 'robot check did not work'), 'a changed challenge is refused (signature)');
+[, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => trim(p5_helper('captcha-expired'))], $cookie);
+p5_check(str_contains($b, 'robot check expired'), 'an expired challenge is refused');
+$widget = $root . '/website/plugins/lunaris-security/altcha/altcha.min.js';
+p5_check(is_file($widget) && hash_file('sha256', $widget) === '1ee41aa09eaab8205c5d9d230c021dafbe70d78234077b3ef89d03100e7638bc', 'the hosted widget is the approved altcha@3.2.4 file, unchanged');
 
 echo $failed ? "$failed check(s) failed\n" : "all checks passed\n";
 exit($failed ? 1 : 0);
