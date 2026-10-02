@@ -1,0 +1,309 @@
+/* LunarisOT theme A "Moonlit Parchment" (deploy/WEBSITE-PLAN.md, D-W1) for MyAAC's tibiacom template.
+ * Loaded by index.php after basic.css.
+ *
+ * Part 1, the contract for page authors (plugin pages use it, keep it stable):
+ *   tokens on :root (--lx-*), the 'Uncial Antiqua' font (SIL OFL, uncial-antiqua.ttf) and these components:
+ *   .lx-h (display heading; --sm, --lg)      .lx-btn (indigo button; --gold = the one main action; --block)
+ *   .lx-card (parchment card; --alt, --icon) .lx-grid (auto-fit cards, one column below 600 px)
+ *   .lx-badge (--gold, --good, --bad)        .lx-note (the one "Important" callout)
+ *   .lx-steps > .lx-step (numbered steps)    .lx-check (checkmark list)
+ *   .lx-sprite (32x32 item sprite; --lg)     .lx-jump (jump bar of in-page links)
+ *   helpers: .lx-muted, .lx-table (+ .lx-scroll around a wide table)
+ * Every class we add starts with lx- (the template's .green, .button, .note ... collide).
+ *
+ * Part 2, the template frame (layout, menu, login, boxes, footer) and the phone layer, is further down.
+ */
+
+@font-face {
+	font-family: 'Uncial Antiqua';
+	src: url('uncial-antiqua.ttf') format('truetype');
+	font-display: swap;
+}
+
+:root {
+	--lx-night: #0e1424;
+	--lx-night-2: #1c2248;
+	--lx-indigo: #1b2340;
+	--lx-indigo-2: #2e3a6b;
+	--lx-silver: #c9d3e3;
+	--lx-silver-dark: #8d98c4;
+	--lx-gold: #d9b45a;
+	--lx-gold-dark: #a8822e;
+	--lx-paper: #f1e0c6;
+	--lx-paper-2: #d4c0a1;
+	--lx-paper-3: #e7d6b8;
+	--lx-ink: #2b2115;
+	--lx-ink-soft: #5c4a33;
+	--lx-link: #23408f;
+	--lx-good: #2e7d32;
+	--lx-bad: #b3261e;
+	--lx-radius: 6px;
+	--lx-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+	--lx-display: 'Uncial Antiqua', Georgia, serif;
+	--lx-text: Verdana, Arial, sans-serif;
+}
+
+/* ---------- Part 1: components ---------- */
+
+.lx-h {
+	margin: 0 0 8px;
+	font-family: var(--lx-display);
+	font-size: 20px;
+	font-weight: normal;
+	line-height: 1.25;
+	letter-spacing: .3px;
+	color: var(--lx-ink);
+}
+.lx-h--sm { font-size: 15px; margin-bottom: 4px; }
+.lx-h--lg { font-size: 28px; }
+
+.lx-btn,
+a.lx-btn,
+button.lx-btn,
+input.lx-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: 34px;
+	margin: 0;
+	padding: 6px 14px;
+	border: 1px solid var(--lx-silver-dark);
+	border-radius: 4px;
+	background: linear-gradient(180deg, var(--lx-indigo-2), var(--lx-indigo));
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 2px rgba(0, 0, 0, .35);
+	color: #f3eedb;
+	font-family: var(--lx-text);
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	text-shadow: 0 1px 1px rgba(0, 0, 0, .5);
+	white-space: nowrap;
+	vertical-align: middle;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.lx-btn:hover,
+a.lx-btn:hover,
+button.lx-btn:hover,
+input.lx-btn:hover {
+	background: linear-gradient(180deg, #3b4a86, var(--lx-indigo-2));
+	color: #fff;
+	text-decoration: none;
+}
+.lx-btn:focus-visible { outline: 2px solid var(--lx-gold); outline-offset: 2px; }
+.lx-btn--gold,
+a.lx-btn--gold,
+button.lx-btn--gold,
+input.lx-btn--gold {
+	border-color: #7a5d1c;
+	background: linear-gradient(180deg, #f0d68a, var(--lx-gold) 45%, var(--lx-gold-dark));
+	color: var(--lx-ink);
+	text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+.lx-btn--gold:hover,
+a.lx-btn--gold:hover,
+button.lx-btn--gold:hover,
+input.lx-btn--gold:hover {
+	background: linear-gradient(180deg, #f6e1a3, #e2c06a 45%, #b48c34);
+	color: var(--lx-ink);
+}
+.lx-btn--block,
+a.lx-btn--block { display: flex; width: 100%; }
+.lx-btn[disabled],
+.lx-btn--off { opacity: .55; cursor: default; pointer-events: none; }
+
+.lx-card {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid rgba(43, 33, 21, .2);
+	border-radius: var(--lx-radius);
+	background: var(--lx-paper-3);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+	color: var(--lx-ink);
+}
+.lx-card--alt { background: var(--lx-paper-2); }
+.lx-card--icon { display: flex; align-items: flex-start; gap: 10px; }
+.lx-card > :first-child { margin-top: 0; }
+.lx-card > :last-child { margin-bottom: 0; }
+
+.lx-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+	gap: 10px;
+	margin: 0 0 12px;
+}
+.lx-grid > * { min-width: 0; }
+
+.lx-badge {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--lx-indigo);
+	color: var(--lx-silver);
+	font-family: var(--lx-text);
+	font-size: 11px;
+	font-weight: bold;
+	line-height: 1.6;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+.lx-badge--gold { background: var(--lx-gold); color: var(--lx-ink); }
+.lx-badge--good { background: var(--lx-good); color: #fff; }
+.lx-badge--bad { background: var(--lx-bad); color: #fff; }
+
+.lx-note {
+	position: relative;
+	box-sizing: border-box;
+	margin: 0 0 12px;
+	padding: 10px 12px 10px 46px;
+	border: 1px solid rgba(168, 130, 46, .55);
+	border-left: 4px solid var(--lx-gold);
+	border-radius: var(--lx-radius);
+	background: #f8ebc9;
+	color: var(--lx-ink);
+	font-size: 12px;
+	line-height: 1.5;
+}
+.lx-note::before {
+	content: '!';
+	position: absolute;
+	left: 12px;
+	top: 9px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--lx-gold);
+	box-shadow: inset 0 0 0 1px var(--lx-gold-dark);
+	color: var(--lx-ink);
+	font: bold 15px/24px var(--lx-text);
+	text-align: center;
+}
+.lx-note > :first-child { margin-top: 0; }
+.lx-note > :last-child { margin-bottom: 0; }
+
+.lx-steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+	gap: 10px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+	counter-reset: lx-step;
+}
+.lx-step {
+	position: relative;
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 12px 10px;
+	border: 1px solid rgba(43, 33, 21, .2);
+	border-radius: var(--lx-radius);
+	background: var(--lx-paper-3);
+	color: var(--lx-ink);
+	text-align: center;
+	counter-increment: lx-step;
+}
+.lx-step::before {
+	content: counter(lx-step);
+	display: block;
+	width: 26px;
+	height: 26px;
+	margin: 0 auto 6px;
+	border: 1px solid var(--lx-silver-dark);
+	border-radius: 50%;
+	background: linear-gradient(180deg, var(--lx-indigo-2), var(--lx-indigo));
+	color: #f3eedb;
+	font: bold 13px/26px var(--lx-text);
+}
+.lx-step .lx-sprite { display: block; margin: 0 auto 4px; }
+.lx-step > :last-child { margin-bottom: 0; }
+
+.lx-check { margin: 0 0 10px; padding: 0; list-style: none; }
+.lx-check li { position: relative; margin: 3px 0; padding-left: 20px; }
+.lx-check li::before {
+	content: '\2713';
+	position: absolute;
+	left: 2px;
+	top: 0;
+	color: var(--lx-good);
+	font-weight: bold;
+}
+
+.lx-sprite {
+	display: inline-block;
+	flex: none;
+	width: 32px;
+	height: 32px;
+	object-fit: contain;
+	image-rendering: pixelated;
+	vertical-align: middle;
+}
+.lx-sprite--lg { width: 64px; height: 64px; }
+
+.lx-jump {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 8px;
+	border: 1px solid rgba(43, 33, 21, .2);
+	border-radius: var(--lx-radius);
+	background: var(--lx-paper-2);
+}
+.lx-jump a,
+.Content .lx-jump a {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 30px;
+	padding: 3px 10px;
+	border: 1px solid rgba(43, 33, 21, .25);
+	border-radius: 999px;
+	background: var(--lx-paper);
+	color: var(--lx-link);
+	font-size: 12px;
+	font-weight: bold;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.lx-jump a:hover,
+.Content .lx-jump a:hover { background: #fff6e6; text-decoration: none; }
+.lx-jump .lx-sprite { width: 24px; height: 24px; }
+
+.lx-muted { color: var(--lx-ink-soft); font-size: 11px; }
+
+.lx-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lx-table { width: 100%; border-collapse: collapse; background: var(--lx-paper); font-size: 12px; }
+.lx-table th,
+.Content .lx-table th {
+	padding: 6px 8px;
+	background: var(--lx-indigo);
+	color: var(--lx-silver);
+	font-family: var(--lx-text);
+	font-size: 12px;
+	font-weight: bold;
+	text-align: left;
+}
+.lx-table td,
+.Content .BoxContent .lx-table td {
+	padding: 5px 8px;
+	border-top: 1px solid rgba(43, 33, 21, .14);
+	color: var(--lx-ink);
+	font-size: 12px;
+}
+.lx-table tbody tr:nth-child(even) td { background: var(--lx-paper-3); }
+
+@media (max-width: 800px) {
+	.lx-btn, a.lx-btn, button.lx-btn, input.lx-btn { min-height: 42px; padding: 8px 16px; font-size: 13px; }
+	.lx-jump a, .Content .lx-jump a { min-height: 40px; }
+}
+@media (max-width: 600px) {
+	.lx-grid,
+	.lx-steps { grid-template-columns: minmax(0, 1fr); }
+}

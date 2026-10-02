@@ -10,6 +10,7 @@ if(isset($config['boxes']))
 	<link rel="shortcut icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon" />
 	<link rel="icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon" />
 	<link href="<?php echo $template_path; ?>/basic.css" rel="stylesheet" type="text/css" />
+	<link href="<?php echo $template_path; ?>/lunaris.css" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="tools/basic.js"></script>
 	<script type="text/javascript" src="<?php echo $template_path; ?>/ticker.js"></script>
 
