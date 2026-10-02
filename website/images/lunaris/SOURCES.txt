@@ -1,0 +1,17 @@
+LunarisOT's own pictures for the website (shop pages, landing sections, server info). Nothing here was downloaded.
+
+rewards/*.gif  (Founder pack and VIP rewards, animated, facing south, walk animation as in the client's outfit window)
+  Drawn from the 15.11 game client's own sprites (client/assets) with our tool tools/creatureimages, 2026-10-02:
+    tools\creatureimages\creatureimages.exe client\assets <jobs.json> website\images\lunaris\rewards
+  jobs.json (look types from server/data/XML/outfits.xml and mounts.xml; outfits with both addons and the
+  store preview colours head 78, body 69, legs 58, feet 76; mounts uncoloured):
+    lion-of-war-male.gif         type 1206, addons 3      lion-of-war-female.gif         type 1207, addons 3
+    celestial-avenger-male.gif   type 1725, addons 3      celestial-avenger-female.gif   type 1726, addons 3
+    jousting-eagle.gif           type 1208 (mount 145)    cerberus-champion.gif          type 1209 (mount 146)
+    dawnbringer-pegasus.gif      type 1727 (mount 224)    wrathfire-pegasus.gif          type 1728 (mount 225)
+    skybreaker-pegasus.gif       type 1729 (mount 226)
+  The pages pick a reward's picture by its name (lower case, words joined by "-"); a new reward needs a new job here.
+
+lunari.svg, moon-crescent.svg, moon-half.svg, moon-full.svg
+  Our own pixel art (16x16 and 24x24 grids, one rect per run of pixels): the Lunari coin (a gold coin with a
+  crescent) and the moon phases of the three Founder packs. Free to change; keep the file names.
