@@ -154,7 +154,7 @@ to it. Heliodor's room has no monsters and is used as it is.
 Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.php` 0, `npc-regression.ps1`,
 `p3_moon_hunts` (the Werelions hunt's sanctum now opens: door keys checked).
 
-## Decisions made for the owner (delegated 2026-10-01, to confirm)
+## Decisions made for the owner (delegated 2026-10-01; confirmed by the owner 2026-10-02)
 
 - **D-AF1** The blood-stained pagoda is missing on our map: created from Lua at startup (item 34227 "blood pagoda" at
   33204,32431,10, one square north of TibiaWiki BR's spot, as on TibiaWiki's screenshot).
@@ -193,7 +193,7 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
   BR's version adds "Be warned, though. My brothers and sisters will attack you as they don't tolerate anyone inside
   the sanctum who is not a werelion and thus worthy to dwell there." (not used; one line to add if the owner wants it).
 
-## Lines written by us (to approve)
+## Lines written by us (approved by the owner 2026-10-02)
 
 | Where | Line |
 |---|---|
