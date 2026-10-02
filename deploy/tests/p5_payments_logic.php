@@ -14,7 +14,8 @@
  * Covers the security pass (deploy/WEBSITE-PLAN.md section 5): S3 NOWPayments credits only a "finished" deposit
  * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins;
  * S5 a refund made while a dispute is open keeps its coins when the dispute closes; PayPal: a signed delivery serves
- * one event (a body forged to the same CRC32 is refused) and only within its transmission time window.
+ * one event (a body forged to the same CRC32 is refused) and only within its transmission time window; Stripe: the
+ * event's livemode must match the payments mode.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -109,7 +110,8 @@ function useMode(string $mode): void
 			'nowpayments' => ['enabled' => true, 'api_key' => 'p5', 'ipn_secret' => keys()['nowpayments']],
 		],
 		'lock_banned_by' => 'GOD',
-		'api_base' => ['paypal' => MOCK_BASE . '/paypal'], // sandbox only: the mock certificate's host
+		// sandbox only: the mock certificate's host; no provider API is ever called from here (port 9 refuses at once)
+		'api_base' => ['paypal' => MOCK_BASE . '/paypal', 'stripe' => 'http://127.0.0.1:9/stripe', 'nowpayments' => 'http://127.0.0.1:9/nowpayments'],
 	], true) . ';');
 	$config['lunaris_payments_config'] = $file;
 	\Closure::bind(static function (): void {
@@ -569,6 +571,27 @@ $db->exec('RENAME TABLE `store_history_off` TO `store_history`');
 check($status === 500 && $result === 'error' && payment((int)$o4['id'])['status'] === 'pending' && coins($mm) === 1040, 'processing fails (a table missing): 500, nothing kept');
 [$status, $result] = Payments::handleWebhook('paypal', $headers5, $body5, '127.0.0.1');
 check($status === 200 && $result === 'credited' && coins($mm) === 1290, 'its retry with the same transmission id and body: credited');
+
+// ================================================================================================ Stripe livemode
+echo "Stripe: the event's livemode must match the payments mode\n";
+$session = static fn(array $o) => ['id' => $o['provider_ref'], 'object' => 'checkout.session', 'client_reference_id' => $o['order_ref'], 'payment_status' => 'paid',
+	'amount_total' => (int)$o['amount_cents'], 'currency' => 'usd', 'payment_intent' => 'pi_p5_' . bin2hex(random_bytes(8))];
+$sl = account();
+$o = order($sl, 'stripe', 'p250');
+[$status] = stripe('checkout.session.completed', $session($o), true);
+check($status === 400 && payment((int)$o['id'])['status'] === 'pending' && coins($sl) === 0 && lastEvent()['result'] === 'bad_signature'
+	&& str_contains(lastEvent()['message'], 'livemode true does not match the payments mode (sandbox)'), 'sandbox site, a live-mode event: refused (400), logged');
+[$status] = stripe('checkout.session.completed', $session($o), null);
+check($status === 400 && payment((int)$o['id'])['status'] === 'pending', 'an event without livemode: refused');
+[$status, $result] = stripe('checkout.session.completed', $session($o), false);
+check($status === 200 && $result === 'credited' && coins($sl) === 250, 'a test-mode event: credited');
+useMode('live');
+$o = order($sl, 'stripe', 'p250');
+[$status] = stripe('checkout.session.completed', $session($o), false);
+check($status === 400 && payment((int)$o['id'])['status'] === 'pending' && coins($sl) === 250, 'live site, a test-mode event: refused (400)');
+[$status, $result] = stripe('checkout.session.completed', $session($o), true);
+check($status === 200 && $result === 'credited' && coins($sl) === 500, 'live site, a live-mode event: credited');
+useMode('sandbox');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

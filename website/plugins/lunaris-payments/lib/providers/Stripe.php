@@ -111,6 +111,11 @@ class Stripe extends Provider
 		if (!is_array($event) || !isset($event['id'], $event['type'])) {
 			throw new SignatureException('Stripe event is not JSON');
 		}
+		// test and live endpoints have their own signing secrets, but a key file with the other mode's secret left in
+		// would take that mode's events: test payments must never credit a live site (nor live ones a test setup)
+		if (($event['livemode'] ?? null) !== !$this->isSandbox()) {
+			throw new SignatureException('Stripe event livemode ' . json_encode($event['livemode'] ?? null) . ' does not match the payments mode (' . ($this->isSandbox() ? 'sandbox' : 'live') . ')');
+		}
 		$object = $event['data']['object'] ?? [];
 		$e = ['id' => $event['id'], 'type' => $event['type'], 'action' => 'ignore', 'order' => null, 'provider_ref' => null,
 			'payment_id' => null, 'amount_cents' => null, 'currency' => null, 'refunded_cents' => null, 'note' => ''];

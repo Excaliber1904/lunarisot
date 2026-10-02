@@ -111,9 +111,10 @@ function http_post(string $url, string $body, array $headers): array
 
 // ---- the three providers' webhooks, signed with the key file's secrets ----
 
-function send_stripe_event(string $type, array $object, ?string $eventId = null, ?string $secret = null): array
+function send_stripe_event(string $type, array $object, ?string $eventId = null, ?string $secret = null, bool $livemode = false): array
 {
-	$body = json_encode(['id' => $eventId ?? 'evt_' . bin2hex(random_bytes(12)), 'object' => 'event', 'type' => $type, 'created' => time(),
+	// livemode: the website takes only events of its own mode (the mock is sandbox only)
+	$body = json_encode(['id' => $eventId ?? 'evt_' . bin2hex(random_bytes(12)), 'object' => 'event', 'type' => $type, 'livemode' => $livemode, 'created' => time(),
 		'data' => ['object' => $object]], JSON_UNESCAPED_SLASHES);
 	$secret ??= mock_config()['providers']['stripe']['webhook_secret'] ?? '';
 	return http_post(mock_website() . '/payments/webhook/stripe', $body, ['Stripe-Signature' => stripe_signature($body, $secret)]);

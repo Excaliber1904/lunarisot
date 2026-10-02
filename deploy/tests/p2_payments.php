@@ -274,7 +274,9 @@ check($status === 200 && str_contains($body, 'duplicate') && coins(BUYER) === 79
 check($status === 200 && str_contains($body, 'already_credited') && coins(BUYER) === 790, 'another "paid" event for the same order: no second credit');
 [$status] = send_stripe_event('checkout.session.completed', $session, null, 'whsec_wrong');
 check($status === 400 && lastEvent('stripe')['result'] === 'bad_signature' && coins(BUYER) === 790, 'wrong signing secret: refused (400), logged as bad_signature');
-$bodyJson = json_encode(['id' => 'evt_old', 'type' => 'checkout.session.completed', 'data' => ['object' => $session]]);
+[$status] = send_stripe_event('checkout.session.async_payment_succeeded', $session, null, null, true);
+check($status === 400 && lastEvent('stripe')['result'] === 'bad_signature' && coins(BUYER) === 790, 'a live-mode event while the site is in sandbox mode: refused (400)');
+$bodyJson = json_encode(['id' => 'evt_old', 'type' => 'checkout.session.completed', 'livemode' => false, 'data' => ['object' => $session]]);
 [$status] = http_post(SITE . '/payments/webhook/stripe', $bodyJson, ['Stripe-Signature' => stripe_signature($bodyJson, $cfg['providers']['stripe']['webhook_secret'], time() - 3600)]);
 check($status === 400, 'signature from an hour ago: refused (replay)');
 [$status] = http_post(SITE . '/payments/webhook/stripe', $bodyJson, []);
