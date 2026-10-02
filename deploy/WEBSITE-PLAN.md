@@ -97,8 +97,8 @@ outside host is the outfit picture service).
 
 - **Logo (placeholder until the owner's art):** the Lunaris Client's moon (`deploy/ltc/make-placeholder-art.ps1`
   output, reused unchanged) beside "LunarisOT" in Uncial Antiqua (SIL OFL, already in the template).
-- **D-W2, pre-approved, to confirm: tagline "The classic world, done right."** Plain, says pillar 1 without the word
-  "Tibia". Other options: "Rise by moonlight." (mood), "A world that keeps its promises." (pillar 4).
+- **D-W2, owner's pick (2026-10-02): tagline "Real map. Fair play. No wipes."** The first placeholder, "The classic
+  world, done right.", read as cheesy to the owner; three short claims, each one a pillar we can prove.
 
 ## 5. Security pass (Part 2)
 
@@ -303,7 +303,7 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 | # | Decision | Status |
 |---|---|---|
 | D-W1 | Theme A, Moonlit Parchment (B later as dark mode, C for the Eclipse world) | pre-approved, to confirm |
-| D-W2 | Placeholder logo (client moon + Uncial Antiqua); tagline "The classic world, done right." | pre-approved, to confirm |
+| D-W2 | Placeholder logo (client moon + Uncial Antiqua); tagline "Real map. Fair play. No wipes." | owner, 2026-10-02 (tagline); logo is a placeholder |
 | D-W3 | Captcha: ALTCHA hosted by us; Turnstile as fallback | owner 2026-10-02 |
 | D-W4 | E-mail confirmation off until domain + SMTP; SES or Brevo | pre-approved, to confirm |
 | D-W5 | Discord structure, roles, onboarding | pre-approved, to confirm |
