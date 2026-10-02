@@ -3179,4 +3179,7 @@
 	<npc centerx="33164" centery="32492" centerz="11" radius="1">
 		<npc name="a Skull" x="0" y="0" z="11" spawntime="60" />
 	</npc>
+	<npc centerx="33171" centery="32536" centerz="12" radius="1">
+		<npc name="Rhargu" x="0" y="0" z="12" spawntime="60" />
+	</npc>
 </npcs>

@@ -160,4 +160,25 @@ function AFT.moveNpcs(npcs, squares)
 	end
 end
 
+--- The quest's action handlers as the server registered them (t.capture loads the script without registering):
+--- byId[itemId] and byPos["x,y,z"] give the handler table (its onUse/onStepIn).
+function AFT.handlers(t, path)
+	local byId, byPos = {}, {}
+	for _, object in ipairs(t.capture(path)) do
+		for _, call in ipairs(object.calls) do
+			if call[1] == "id" or call[1] == "aid" then
+				for i = 2, #call do
+					byId[call[i]] = object
+				end
+			elseif call[1] == "position" then
+				local p = call[2]
+				byPos[string.format("%d,%d,%d", p.x, p.y, p.z)] = object
+			end
+		end
+	end
+	return byId, byPos
+end
+
+AFT.ITEMS_SCRIPT = "data-otservbr-global/scripts/quests/grimvale/ancient_feud_items.lua"
+
 return AFT
