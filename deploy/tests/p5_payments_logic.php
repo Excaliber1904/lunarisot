@@ -12,7 +12,10 @@
  *   tools\php\php.exe deploy\tests\p5_payments_logic.php
  *
  * Covers the security pass (deploy/WEBSITE-PLAN.md section 5): S3 NOWPayments credits only a "finished" deposit
- * that covers the amount.
+ * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins.
+ *
+ * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
+ * the old code fail).
  */
 
 require __DIR__ . '/payments-mock/lib.php'; // defines MYAAC, loads Json.php, signs like the providers
@@ -214,6 +217,55 @@ function nowpayments(array $ipn, ?string $raw = null): array
 	return Payments::handleWebhook('nowpayments', ['x-nowpayments-sig' => nowpayments_signature($body, keys()['nowpayments'])], $body, '127.0.0.1');
 }
 
+/** @return array{0: int, 1: string} what the webhook answered */
+function stripe(string $type, array $object, ?bool $livemode = false, ?string $eventId = null): array
+{
+	$event = ['id' => $eventId ?? 'evt_' . bin2hex(random_bytes(12)), 'object' => 'event', 'type' => $type, 'livemode' => $livemode, 'created' => time(), 'data' => ['object' => $object]];
+	if ($livemode === null) {
+		unset($event['livemode']);
+	}
+	$body = json_encode($event, JSON_UNESCAPED_SLASHES);
+	return Payments::handleWebhook('stripe', ['stripe-signature' => stripe_signature($body, keys()['stripe'])], $body, '127.0.0.1');
+}
+
+/** @return array{0: int, 1: string, 2: string, 3: array} what the webhook answered, the body and the headers sent */
+function paypal(string $type, array $resource, ?string $transmission = null): array
+{
+	$body = json_encode(['id' => 'WH-P5-' . strtoupper(bin2hex(random_bytes(10))), 'event_version' => '1.0', 'create_time' => gmdate('Y-m-d\TH:i:s\Z'),
+		'resource_type' => 'mock', 'event_type' => $type, 'resource' => $resource], JSON_UNESCAPED_SLASHES);
+	$headers = array_change_key_case(paypal_headers($body, keys()['paypal'], $transmission), CASE_LOWER);
+	return [...Payments::handleWebhook('paypal', $headers, $body, '127.0.0.1'), $body, $headers];
+}
+
+/** A completed PayPal capture of the order (what PAYMENT.CAPTURE.COMPLETED carries). */
+function capture(array $order): array
+{
+	return ['id' => 'CAP' . strtoupper(bin2hex(random_bytes(7))), 'status' => 'COMPLETED', 'amount' => ['currency_code' => 'USD', 'value' => Provider::money((int)$order['amount_cents'])],
+		'custom_id' => $order['order_ref'], 'supplementary_data' => ['related_ids' => ['order_id' => $order['provider_ref']]]];
+}
+
+/** A card payment (Stripe) completed and credited; returns the payment row. */
+function paidStripe(int $account, string $packageId): array
+{
+	$o = order($account, 'stripe', $packageId);
+	stripe('checkout.session.completed', ['id' => $o['provider_ref'], 'object' => 'checkout.session', 'client_reference_id' => $o['order_ref'], 'payment_status' => 'paid',
+		'amount_total' => (int)$o['amount_cents'], 'currency' => 'usd', 'payment_intent' => 'pi_p5_' . bin2hex(random_bytes(8)), 'metadata' => ['order' => $o['order_ref']]]);
+	return payment((int)$o['id']);
+}
+
+/** A PayPal payment captured and credited; returns the payment row. */
+function paidPayPal(int $account, string $packageId): array
+{
+	$o = order($account, 'paypal', $packageId);
+	paypal('PAYMENT.CAPTURE.COMPLETED', capture($o));
+	return payment((int)$o['id']);
+}
+
+function lastEvent(): array
+{
+	return $GLOBALS['db']->query('SELECT * FROM `lunaris_payment_events` ORDER BY `id` DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+}
+
 /** An IPN for a NOWPayments order: $paid of $asked BTC. */
 function ipn(array $order, string $status, int $paymentId, float|string $asked, float|string $paid): array
 {
@@ -285,6 +337,75 @@ check($result === 'ignored' && (int)one('SELECT COUNT(*) FROM `lunaris_founders`
 [, $result] = nowpayments(ipn($o, 'finished', 5100000007, 0.0007, 0.0007));
 check($result === 'credited' && (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `payment_id` = ? AND `revoked` = 0', [$o['id']]) === 1 && coins($buyer) === 1040,
 	'Founder pack: "finished" with the full amount records the pack (no coins before the launch)');
+
+// ================================================================================================ S4
+echo "S4 chargeback lock: one ban per account, kept while another reversed payment misses coins\n";
+// the reviewer's case with PayPal: P1 (250) and P2 (7,200) paid, everything spent, P1 disputed, P2 reversed, then the
+// buyer cancels the P1 dispute
+$a = account();
+$q1 = paidPayPal($a, 'p250');
+$q2 = paidPayPal($a, 'p6000');
+check($q1['status'] === 'paid' && $q2['status'] === 'paid' && coins($a) === 7450, 'PayPal: two payments, 250 + 7,200 Lunari');
+setCoins($a, 0); // spent in the game
+paypal('CUSTOMER.DISPUTE.CREATED', ['dispute_id' => 'PP-P5-1', 'reason' => 'MERCHANDISE_OR_SERVICE_NOT_RECEIVED', 'disputed_transactions' => [['seller_transaction_id' => $q1['provider_payment_id']]]]);
+[, $result] = paypal('PAYMENT.CAPTURE.REVERSED', ['id' => 'RV-P5-1', 'custom_id' => $q2['order_ref'],
+	'links' => [['rel' => 'up', 'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/' . $q2['provider_payment_id']]]]);
+$q1 = payment((int)$q1['id']);
+$q2 = payment((int)$q2['id']);
+check($result === 'charged_back' && (int)$q1['locked'] === 1 && (int)$q2['locked'] === 0 && (int)$q1['dispute_short'] === 250 && (int)$q2['dispute_short'] === 7200 && locked($a),
+	'both reversed with the coins spent: one ban, held by the first payment');
+check(str_contains(lastEvent()['message'], 'already locked by another reversed payment'), 'the second reversal says the account was already locked');
+[, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', ['dispute_id' => 'PP-P5-1', 'dispute_outcome' => ['outcome_code' => 'CANCELED_BY_BUYER'],
+	'disputed_transactions' => [['seller_transaction_id' => $q1['provider_payment_id']]]]);
+$q1 = payment((int)$q1['id']);
+$q2 = payment((int)$q2['id']);
+check($result === 'dispute_won' && locked($a) && (int)$q2['locked'] === 1 && (int)$q1['locked'] === 0 && $q1['status'] === 'paid' && coins($a) === 0,
+	'the buyer cancels the first dispute: the account stays locked (it was unlocked before), the reversed P2 holds the lock now');
+check(str_contains(lastEvent()['message'], "account stays locked (payment {$q2['id']} is still reversed)"), 'the event log says why');
+$refused = '';
+try {
+	Payments::createOrder($a, 'p5@example.invalid', 'p250', 'stripe', '127.0.0.1');
+} catch (UserError $ex) {
+	$refused = $ex->getMessage();
+}
+check(str_contains($refused, 'locked because of a reversed payment'), 'the locked account still cannot buy');
+
+// Stripe: two disputes with the coins spent, the first one won, then the second
+$s = account();
+$c1 = paidStripe($s, 'p250');
+$c2 = paidStripe($s, 'p6000');
+setCoins($s, 0);
+stripe('charge.dispute.created', ['id' => 'dp_p5_1', 'payment_intent' => $c1['provider_payment_id'], 'reason' => 'fraudulent']);
+stripe('charge.dispute.created', ['id' => 'dp_p5_2', 'payment_intent' => $c2['provider_payment_id'], 'reason' => 'fraudulent']);
+[, $result] = stripe('charge.dispute.closed', ['id' => 'dp_p5_1', 'payment_intent' => $c1['provider_payment_id'], 'status' => 'won']);
+check($result === 'dispute_won' && locked($s) && (int)payment((int)$c2['id'])['locked'] === 1, 'Stripe: the first of two disputes won: still locked, the second payment holds the lock');
+[, $result] = stripe('charge.dispute.closed', ['id' => 'dp_p5_2', 'payment_intent' => $c2['provider_payment_id'], 'status' => 'won']);
+$c2 = payment((int)$c2['id']);
+check($result === 'dispute_won' && !locked($s) && (int)$c2['locked'] === 0 && $c2['status'] === 'paid' && str_contains(lastEvent()['message'], 'account unlocked'),
+	'the second dispute won too: unlocked');
+
+// the other order: the second dispute won first (it never held the lock), then the first
+$t = account();
+$d1 = paidStripe($t, 'p250');
+$d2 = paidStripe($t, 'p750');
+setCoins($t, 0);
+stripe('charge.dispute.created', ['id' => 'dp_p5_3', 'payment_intent' => $d1['provider_payment_id'], 'reason' => 'fraudulent']);
+stripe('charge.dispute.created', ['id' => 'dp_p5_4', 'payment_intent' => $d2['provider_payment_id'], 'reason' => 'fraudulent']);
+stripe('charge.dispute.closed', ['id' => 'dp_p5_4', 'payment_intent' => $d2['provider_payment_id'], 'status' => 'won']);
+check(locked($t) && (int)payment((int)$d1['id'])['locked'] === 1, 'the second dispute won first: still locked by the first');
+stripe('charge.dispute.closed', ['id' => 'dp_p5_3', 'payment_intent' => $d1['provider_payment_id'], 'status' => 'won']);
+check(!locked($t), 'then the first: unlocked');
+
+// another chargeback whose coins were all taken back does not keep the lock
+$u = account();
+$e1 = paidStripe($u, 'p250');
+$e2 = paidStripe($u, 'p750');
+setCoins($u, 790); // 250 spent
+stripe('charge.dispute.created', ['id' => 'dp_p5_5', 'payment_intent' => $e2['provider_payment_id'], 'reason' => 'fraudulent']); // 790 there: all taken
+stripe('charge.dispute.created', ['id' => 'dp_p5_6', 'payment_intent' => $e1['provider_payment_id'], 'reason' => 'fraudulent']); // 250 short: locked
+check(locked($u) && (int)payment((int)$e2['id'])['dispute_short'] === 0 && (int)payment((int)$e1['id'])['locked'] === 1, 'one reversal fully taken back, one short: locked by the short one');
+stripe('charge.dispute.closed', ['id' => 'dp_p5_6', 'payment_intent' => $e1['provider_payment_id'], 'status' => 'won']);
+check(!locked($u) && payment((int)$e2['id'])['status'] === 'chargeback', 'its dispute won: unlocked (the other reversal misses no coins)');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

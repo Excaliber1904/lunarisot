@@ -398,6 +398,22 @@ check(str_contains($spender->get(SITE . '/account/manage')['body'], 'account is 
 $sp = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp['id']]);
 check($sp['status'] === 'paid' && (int)$sp['locked'] === 0 && coins(SPENDER) === 490 && (int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 0, 'dispute won: the 490 coins come back and the lock is lifted');
 
+// two chargebacks with the coins spent: one ban; winning the first dispute keeps it while the second misses coins (S4)
+$sp1 = purchase($spender, SPENDER, 'stripe', 'p250');
+$sp2 = purchase($spender, SPENDER, 'stripe');
+db()->prepare('UPDATE accounts SET coins = 0 WHERE id = ?')->execute([SPENDER]); // spent in the game
+send_stripe_event('charge.dispute.created', ['id' => 'dp_4', 'payment_intent' => $sp1['provider_payment_id'], 'reason' => 'fraudulent']);
+send_stripe_event('charge.dispute.created', ['id' => 'dp_5', 'payment_intent' => $sp2['provider_payment_id'], 'reason' => 'fraudulent']);
+$sp1 = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp1['id']]);
+$sp2 = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp2['id']]);
+check((int)$sp1['locked'] === 1 && (int)$sp2['locked'] === 0 && (int)$sp2['dispute_short'] === 790 && one('SELECT reason FROM account_bans WHERE account_id = ?', [SPENDER]) === LOCK_REASON,
+	'two chargebacks with the coins spent: one ban, held by the first');
+send_stripe_event('charge.dispute.closed', ['id' => 'dp_4', 'payment_intent' => $sp1['provider_payment_id'], 'status' => 'won']);
+check((int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 1 && (int)row('SELECT locked FROM lunaris_payments WHERE id = ?', [$sp2['id']])['locked'] === 1,
+	'the first dispute won: still locked, the second chargeback holds the lock now');
+send_stripe_event('charge.dispute.closed', ['id' => 'dp_5', 'payment_intent' => $sp2['provider_payment_id'], 'status' => 'won']);
+check((int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 0, 'the second dispute won too: the lock is lifted');
+
 // PayPal reversal (chargeback) and a dispute resolved for us
 $pp = purchase($b, BUYER, 'paypal');
 $before = coins(BUYER);

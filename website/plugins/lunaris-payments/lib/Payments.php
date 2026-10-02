@@ -13,7 +13,8 @@
  *
  * Refunds take the refunded share of the coins back. Chargebacks (disputes) take back all remaining coins; if
  * they were already spent, the account is locked with a Canary ban (reason LOCK_REASON) until an admin unlocks it.
- * A dispute that is won gives the coins back and lifts the lock.
+ * A dispute that is won gives the coins back and lifts the lock, unless another reversed payment of the account
+ * still misses coins (one ban per account: that payment then holds the lock).
  *
  * Canary reads accounts.coins from the database on every store action (Account::getCoins), so crediting while the
  * player is online is safe. Canary's own coin updates are read-then-write, so a website change in the same
@@ -619,7 +620,8 @@ final class Payments
 				}
 				self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'chargeback', `dispute_coins` = ?, `dispute_short` = ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?")
 					->execute([max(0, $remaining), $short, $locked, time(), $id]);
-				return ['charged_back', sprintf('-%d coins%s', max(0, $remaining), $short > 0 ? ", {$short} already spent, account " . ($locked ? 'locked' : 'NOT locked (already banned, or no GOD character)') : '')];
+				return ['charged_back', sprintf('-%d coins%s', max(0, $remaining), $short > 0 ? ", {$short} already spent, account " . ($locked ? 'locked'
+					: (self::isLocked($account) ? 'already locked by another reversed payment' : 'NOT locked (already banned, or no GOD character)')) : '')];
 
 			case 'dispute_won':
 				$taken = (int)$p['dispute_coins'] - (int)$p['dispute_short'];
@@ -630,8 +632,21 @@ final class Payments
 					self::addCoins($account, $taken, $id, 'dispute_won', "{$ref} dispute won", null,
 						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($taken)));
 				}
+				$lock = '';
 				if ((int)$p['locked'] === 1) {
-					self::unlockAccount($account);
+					// the lock is one ban per account: a second chargeback found it and stayed unmarked (locked 0). So
+					// the ban stays while another reversed payment of the account still misses coins, and that payment
+					// holds the lock from now on (its own won dispute, or an admin, lifts it)
+					$stmt = self::db()->prepare("SELECT `id` FROM `lunaris_payments` WHERE `account_id` = ? AND `id` <> ? AND `status` = 'chargeback' AND `dispute_short` > 0 LIMIT 1 FOR UPDATE");
+					$stmt->execute([$account, $id]);
+					$other = $stmt->fetchColumn();
+					if ($other === false) {
+						self::unlockAccount($account);
+						$lock = ', account unlocked';
+					} else {
+						self::db()->prepare('UPDATE `lunaris_payments` SET `locked` = 1, `updated_at` = ? WHERE `id` = ?')->execute([time(), $other]);
+						$lock = ", account stays locked (payment {$other} is still reversed)";
+					}
 				}
 				if ($pack !== null && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
 					self::setFounderRevoked($id, false); // the pack is theirs again
@@ -639,7 +654,7 @@ final class Payments
 				$status = (int)$p['refund_coins'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
 				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
 					->execute([$status, time(), $id]);
-				return ['dispute_won', "+{$taken} coins back" . ((int)$p['locked'] === 1 ? ', account unlocked' : '')];
+				return ['dispute_won', "+{$taken} coins back{$lock}"];
 
 			case 'failed':
 			case 'expired':
