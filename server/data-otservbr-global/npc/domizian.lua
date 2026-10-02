@@ -16,14 +16,16 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
--- TibiaWiki's picture: a human in a red and white striped shirt and red trousers; no outfit matches it (D-AF7)
+-- TibiaWiki's sprite (BR "Arquivo:Domizian.gif", EN "File:Domizian.gif") is the Sun Priest with its first addon (the
+-- striped mantle): drawn from the 15.11 client, these colours match it almost pixel for pixel (owner's pick, 2026-10-02;
+-- D-AF7 had a Citizen while no outfit seemed to match)
 npcConfig.outfit = {
-	lookType = 128,
+	lookType = 1023,
 	lookHead = 95,
-	lookBody = 0,
-	lookLegs = 94,
-	lookFeet = 94,
-	lookAddons = 0,
+	lookBody = 94,
+	lookLegs = 0,
+	lookFeet = 40,
+	lookAddons = 1,
 }
 
 npcConfig.flags = {

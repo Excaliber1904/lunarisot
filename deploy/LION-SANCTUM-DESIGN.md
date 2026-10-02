@@ -83,7 +83,7 @@ zombie cask are rewards (TibiaWiki) and stay; the cask animates when used (D-AF1
 | NPC | File | Place | Look | Talk |
 |---|---|---|---|---|
 | Daniel Steelsoul | `npc/daniel_steelsoul.lua` (+ "lion") | as is | as is | CipSoft's "Lion" question; "yes" starts the quest (no other condition: TibiaWiki's requirements are map-enforced) |
-| Domizian | `npc/domizian.lua` (new) | 33262,32463,6 | Citizen in white and red (D-AF7) | greeting "Greetings, traveller!", farewell "Farewell.", name, job, daniel, leader, rhargu, special, therianthropes (N3 block, `deploy/n3/ancient_feud.json`), the quest steps and trade in the file |
+| Domizian | `npc/domizian.lua` (new) | 33262,32463,6 | Sun Priest with its first addon, colours 95/94/0/40 (TibiaWiki's sprite; owner 2026-10-02, was a Citizen: D-AF7) | greeting "Greetings, traveller!", farewell "Farewell.", name, job, daniel, leader, rhargu, special, therianthropes (N3 block, `deploy/n3/ancient_feud.json`), the quest steps and trade in the file |
 | Rhargu | `npc/rhargu.lua` (new) | 33171,32536,12 | werehyaena 1300 (dark mane, green skin) | "Grr. Intruder!"; curse / undead, yes, lost cask, lost torch |
 | Heliodor | `npc/heliodor.lua` (new) | 33135,32326,12 | werelion 1301, white mane, red cape | "Greetings!"; curse |
 | a Skull (two) | `npc/a_skull.lua` (new) | 33164,32492,11 and 33165,32492,11 | invisible (the map's skull column is the look) | only at night: "Greetings, traveller!"; undead; leader |
@@ -169,7 +169,10 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
   must take it; its statistics show 4-8% because most kills are repeats); everyone else keeps the 3.9-8.2% chance.
 - **D-AF6** The statue takes the four items together (as TibiaWiki describes), not one at a time.
 - **D-AF7** Looks: Domizian's picture (a red and white striped shirt) matches no outfit we could find: Citizen in
-  white and red; Rhargu a werehyaena, Heliodor a werelion in TibiaWiki's colours; a Skull invisible.
+  white and red; Rhargu a werehyaena, Heliodor a werelion in TibiaWiki's colours; a Skull invisible. **Changed
+  2026-10-02 (follow-up chat, owner's pick):** every look type drawn from the 15.11 client and matched against the
+  TibiaWiki sprite: it is the Sun Priest (1023) with its first addon (the striped mantle), head 95, body 94, legs 0,
+  feet 40 (almost pixel for pixel).
 - **D-AF8** CipSoft's "The bone shrine catches fire und you burn it down." is written with "and".
 - **D-AF9** Quest Log: "Grimvale Quest" with "An Ancient Feud" and "Rhargu's Demand", our own words, written as
   short paragraphs with blank lines and one-line checklists, like the Moon Hunts' and Vasko's Quest Log texts (the

@@ -94,5 +94,14 @@ return function(t)
 	if bot then
 		reset(bot)
 	end
+	-- his look: the Sun Priest with the first addon, in TibiaWiki's sprite's colours (owner 2026-10-02)
+	local domizian
+	for _, creature in ipairs(Game.getSpectators(Position(33262, 32463, 6), false, false, 3, 3, 3, 3)) do
+		if creature:isNpc() and creature:getName() == "Domizian" then
+			domizian = creature
+		end
+	end
+	local o = domizian and domizian:getOutfit()
+	t.check(o and o.lookType == 1023 and o.lookAddons == 1 and o.lookHead == 95 and o.lookBody == 94 and o.lookLegs == 0 and o.lookFeet == 40, "Domizian wears the Sun Priest with its first addon (1023, addons 1, colours 95/94/0/40)")
 	return dialogue(t)
 end
