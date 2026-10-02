@@ -28,8 +28,17 @@ $configBans['hasType'] = false;
 $configBans['hasReason'] = false;
 
 $limit = 'LIMIT ' . ($configBansPerPage + 1) . ' OFFSET ' . $offset;
+// TibiaOT (Phase 5 security pass): a chargeback lock (plugins/lunaris-payments, Payments::LOCK_REASON) is an account
+// lock, not a rule ban, and a player's payment dispute is private: it never shows on this public list (staff see it
+// in Admin > Payments).
+$hiddenReasons = [];
+if (is_file(PLUGINS . 'lunaris-payments/lib/Payments.php')) {
+	require_once PLUGINS . 'lunaris-payments/lib/Payments.php';
+	$hiddenReasons[] = \LunarisPayments\Payments::LOCK_REASON;
+}
 if ($db->hasTable('account_bans')) {
-	$bansQuery = $db->query('SELECT * FROM `account_bans` ORDER BY `banned_at` DESC ' . $limit);
+	$bansQuery = $db->prepare('SELECT * FROM `account_bans`' . ($hiddenReasons ? ' WHERE `reason` NOT IN (' . implode(', ', array_fill(0, count($hiddenReasons), '?')) . ')' : '') . ' ORDER BY `banned_at` DESC ' . $limit);
+	$bansQuery->execute($hiddenReasons);
 }
 else if ($db->hasTable('bans') && $db->hasColumn('bans', 'active')
 	&& $db->hasColumn('bans', 'type') && $db->hasColumn('bans', 'reason')) {
@@ -92,7 +101,8 @@ foreach ($bans as $id => &$ban)
 		$expiresColumn = 'expires';
 	}
 
-	if ((int)$ban[$expiresColumn] === -1) {
+	// Canary's permanent ban is expires_at 0 (IOBan); MyAAC only knew -1 and printed 0 as a date in 1969
+	if ((int)$ban[$expiresColumn] <= 0) {
 		$ban['expires'] = 'Never';
 	}
 	else {
