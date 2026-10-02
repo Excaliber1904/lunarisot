@@ -3,12 +3,12 @@
  * LunarisOT Founder Packs box (replaces the template's premium box): the three packs and their prices from
  * plugins/lunaris-payments/lib/offers.php (read only), "sold until the launch, N days left" and a link to /founder.
  * The packs are sold until the launch at 00:00 US Eastern (offers.php 'until', server time = New York); the box goes
- * away after that.
+ * away after that. Not on the home page (its landing shows the packs) or on /founder itself.
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
 $lxOffersFile = PLUGINS . 'lunaris-payments/lib/offers.php';
-if (!is_file($lxOffersFile)) {
+if (!is_file($lxOffersFile) || !empty($lxHome) || PAGE === 'founder') {
 	return;
 }
 
@@ -28,7 +28,9 @@ if (!is_file($lxOffersFile)) {
 	if ($left <= 0) {
 		return;
 	}
-	$days = (int)ceil($left / 86400);
+	// whole days, like the home page's countdown (70 days and 12 hours = "70 days left"); the last day in hours
+	$wait = $left >= 86400 ? intdiv($left, 86400) . (intdiv($left, 86400) === 1 ? ' day' : ' days')
+		: (int)ceil($left / 3600) . ((int)ceil($left / 3600) === 1 ? ' hour' : ' hours');
 	$currency = (string)($offers['currency'] ?? 'USD');
 	$phases = ['f_crescent' => 'crescent', 'f_halfmoon' => 'half', 'f_fullmoon' => 'full'];
 	$packs = [];
@@ -41,9 +43,7 @@ if (!is_file($lxOffersFile)) {
 	}
 	$twig->display('founder.html.twig', [
 		'packs' => $packs,
-		'days' => $days,
+		'wait' => $wait,
 		'link' => getLink('founder'),
-		// the home page's landing has the packs in the middle: on a phone, where the boxes come after it, this one hides
-		'home' => PAGE === 'news' && !isset($_GET['archive']),
 	]);
 })($lxOffersFile);

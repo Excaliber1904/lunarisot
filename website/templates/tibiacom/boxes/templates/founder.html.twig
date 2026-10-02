@@ -1,4 +1,4 @@
-<section class="lx-panel lx-sbox lx-founder{% if home %} lx-founder--home{% endif %}" id="FounderBox">
+<section class="lx-panel lx-sbox lx-founder" id="FounderBox">
 	<h2 class="lx-sbox__head">Founder Packs</h2>
 	<ul class="lx-founder__packs">
 		{% for pack in packs %}
@@ -9,7 +9,7 @@
 		</li>
 		{% endfor %}
 	</ul>
-	<p class="lx-founder__left">Sold until the launch.<br/><b>{{ days }} {{ days == 1 ? 'day' : 'days' }} left</b></p>
+	<p class="lx-founder__left">Sold until the launch.<br/><b>{{ wait }} left</b></p>
 	<div class="lx-sbox__foot">
 		<a class="lx-btn lx-btn--block" href="{{ link }}">See the packs</a>
 	</div>
