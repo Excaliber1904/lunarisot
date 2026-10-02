@@ -1,5 +1,5 @@
 diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
-index 1c7aa39..6fd023c 100644
+index 1c7aa39..eca92a6 100644
 --- a/modules/client_bottommenu/bottommenu.lua
 +++ b/modules/client_bottommenu/bottommenu.lua
 @@ -257,7 +257,9 @@ end
@@ -13,7 +13,7 @@ index 1c7aa39..6fd023c 100644
  end
  
  function getCalendarEventWidgetByDay(day, month, year, weekOffset, forceLine)
-@@ -420,19 +422,54 @@ function reloadEventsSchedulerCalender()
+@@ -420,19 +422,57 @@ function reloadEventsSchedulerCalender()
          end
      end
  
@@ -26,7 +26,7 @@ index 1c7aa39..6fd023c 100644
 +    -- Lunaris Client (deploy/ltc/fixes/login-screen-calendar.diff): "Active" = the events running now and "Upcoming" =
 +    -- those running at some time tomorrow, by their exact times (OTClient 4.1 used whole calendar days, and its day
 +    -- list was wrong for events of the next year: January's events showed as active in October). With nothing
-+    -- tomorrow, "Upcoming" shows the next events with their day.
++    -- tomorrow, "Upcoming" shows the next events, and its header names their day ("Sat 12 Dec").
 +    local function scheduleEvent(info, label)
 +        return {
 +            active = (info.colorlight .. "ff"),
@@ -56,6 +56,8 @@ index 1c7aa39..6fd023c 100644
 -    if #nextDay > 0 then
 -        for _, event in ipairs(nextDay[1]) do
 -            upcomingScheduleEvent:addScheduleEvent(event, false, onClickOnCalendar)
++    local upcomingHeader = bottomMenu:recursiveGetChildById('upcomingHeader')
++    upcomingHeader:setText(tr('Tomorrow'))
 +    local upcoming, nextDay = 0, nil
 +    for _, info in ipairs(events) do
 +        if info.startdate <= now and now < info.enddate then
@@ -68,17 +70,18 @@ index 1c7aa39..6fd023c 100644
 +    if upcoming == 0 then
 +        for _, info in ipairs(events) do
 +            if info.startdate > now then
-+                local day = os.date("%d %b", info.startdate)
++                local day = os.date("%a %d %b", info.startdate)
 +                nextDay = nextDay or day
 +                if day ~= nextDay then
 +                    break
 +                end
-+                upcomingScheduleEvent:addScheduleEvent(scheduleEvent(info, day .. " " .. info.name), false, onClickOnCalendar)
++                upcomingHeader:setText(day)
++                upcomingScheduleEvent:addScheduleEvent(scheduleEvent(info), false, onClickOnCalendar)
 +            end
          end
      end
  end
-@@ -467,91 +504,32 @@ function createCalendar(year)
+@@ -467,91 +507,32 @@ function createCalendar(year)
  end
  
  function getCalendarDays(startTimestamp, endTimestamp)
@@ -189,3 +192,15 @@ index 1c7aa39..6fd023c 100644
  function getDayOfWeek(day, month, year)
      if not year then
          year = tonumber(os.date("%Y", os.time())) + (eventSchedulerCalendarYearIndex - 1)
+diff --git a/modules/client_bottommenu/bottommenu.otui b/modules/client_bottommenu/bottommenu.otui
+index e9e3ed4..2827053 100644
+--- a/modules/client_bottommenu/bottommenu.otui
++++ b/modules/client_bottommenu/bottommenu.otui
+@@ -121,6 +121,7 @@ Panel
+         anchors.bottom: parent.bottom
+ 
+       CalendarTopMark
++        id: upcomingHeader
+         !text: tr('Upcoming')
+         anchors.top: parent.top
+         anchors.right: parent.right

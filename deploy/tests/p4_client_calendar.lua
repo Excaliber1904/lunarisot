@@ -37,6 +37,10 @@ local function widget(id)
 				return function(s)
 					s.events = {}
 				end
+			elseif key == "setText" then
+				return function(s, text)
+					s.text = text
+				end
 			end
 			return function()
 				return nil
@@ -137,7 +141,8 @@ return function(t)
 				local active = root:recursiveGetChildById("activeScheduleEvent").events
 				local upcoming = root:recursiveGetChildById("upcomingScheduleEvent").events
 				t.check(#active == 0, client .. ": 2 Oct: nothing active (" .. table.concat(active, ", ") .. ")")
-				t.check(table.concat(upcoming, ", ") == "12 Dec Launch, 12 Dec Full Moon", client .. ": 2 Oct: upcoming = the next day's events with their date (" .. table.concat(upcoming, ", ") .. ")")
+				local header = root:recursiveGetChildById("upcomingHeader").text
+				t.check(table.concat(upcoming, ", ") == "Launch, Full Moon" and header == "Sat 12 Dec", client .. ": 2 Oct: upcoming = the next day's events, the header names the day (" .. table.concat(upcoming, ", ") .. " under " .. tostring(header) .. ")")
 
 				-- the day list of each event
 				local function days(e)
@@ -162,7 +167,8 @@ return function(t)
 				local active = table.concat(root:recursiveGetChildById("activeScheduleEvent").events, ", ")
 				local upcoming = table.concat(root:recursiveGetChildById("upcomingScheduleEvent").events, ", ")
 				t.check(active == "Launch, Full Moon", client .. ": 12 Dec noon: active = Launch, Full Moon (" .. active .. ")")
-				t.check(upcoming == "Feroxa", client .. ": 12 Dec noon: upcoming = Feroxa (" .. upcoming .. ")")
+				local header = root:recursiveGetChildById("upcomingHeader").text
+				t.check(upcoming == "Feroxa" and header == "Tomorrow", client .. ": 12 Dec noon: upcoming = Feroxa under Tomorrow (" .. upcoming .. " under " .. tostring(header) .. ")")
 			end
 
 			-- 15 Dec 2026, 08:00: the full moon ended at 06:00; nothing tomorrow, so the next event with its date
@@ -172,7 +178,8 @@ return function(t)
 				local active = table.concat(root:recursiveGetChildById("activeScheduleEvent").events, ", ")
 				local upcoming = table.concat(root:recursiveGetChildById("upcomingScheduleEvent").events, ", ")
 				t.check(active == "", client .. ": 15 Dec 08:00: nothing active (" .. active .. ")")
-				t.check(upcoming == "31 Dec New Year", client .. ": 15 Dec 08:00: upcoming = 31 Dec New Year (" .. upcoming .. ")")
+				local header = root:recursiveGetChildById("upcomingHeader").text
+				t.check(upcoming == "New Year" and header == "Thu 31 Dec", client .. ": 15 Dec 08:00: upcoming = New Year under Thu 31 Dec (" .. upcoming .. " under " .. tostring(header) .. ")")
 			end
 		end
 	end
