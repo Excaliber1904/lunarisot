@@ -225,7 +225,6 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 		<main class="lx-main" id="ContentColumn">
 			<div class="Content">
 				<div id="ContentHelper">
-					<?php echo tickers(); ?>
 					<div id="News" class="Box lx-box">
 						<div class="lx-box__head">
 							<h1 class="lx-box__title"><?php echo $lxE($lxTitle); ?></h1>
@@ -235,6 +234,11 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 							<?php echo template_place_holder('center_top') . $content; ?>
 						</div>
 					</div>
+					<?php
+					// MyAAC's news ticker and featured article (the home page only, when one is posted): below the page, so the
+					// landing (plugins/lunaris-site) stays the first thing on the home page
+					echo tickers();
+					?>
 				</div>
 			</div>
 		</main>
