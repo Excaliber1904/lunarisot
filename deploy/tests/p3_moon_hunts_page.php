@@ -117,7 +117,7 @@ try {
 	check(!$missing, 'all 63 open hunts are listed' . ($missing ? ' (missing: ' . implode(', ', array_column($missing, 'name')) . ')' : ''));
 	check(str_contains($body, '<b>Cobra Bastion</b>') && !str_contains($body, 'Nimmersatt'), 'Cobra Bastion is offered (the boat since 2026-10-01), the closed Nimmersatt\'s Dragons is not');
 	$who = array_filter($catalog, static fn($h) => !str_contains($body, '<div class="who">' . htmlspecialchars(str_replace('|', ', ', $h['creatures']), ENT_QUOTES) . '</div>'));
-	check(!$who && substr_count($body, 'class="mh-hunt"') === 63 && substr_count($body, '<div class="pic"><img src="images/monsters/') >= 60, 'every hunt names all its creatures, with a creature picture');
+	check(!$who && substr_count($body, 'class="mh-hunt"') === 63 && substr_count($body, '<div class="pic"><img src="images/monsters/animated/') >= 60, 'every hunt names all its creatures, with an animated creature picture');
 	check(substr_count($body, 'class="mh-list"') === 6 && substr_count($body, 'data-list="') === 6 && str_contains($body, 'Level 500+ &middot; 6 hunts') && str_contains($body, 'mh-badge first" title="The first time you finish it">First time: 12'), 'six list buttons; list 6 pays 6, 12 the first time');
 	$offerNames = array_filter($offers, static fn($o) => $o['kind'] !== 'addon');
 	$missing = array_filter($offerNames, static fn($o) => !str_contains($body, '<b>' . htmlspecialchars($o['name'], ENT_QUOTES) . '</b>'));

@@ -220,10 +220,13 @@ final class HallOfFame
 		return $highest + 100;
 	}
 
-	/** Our own creature picture, or none (item-shaped bosses have no picture anywhere). */
+	/**
+	 * Our own creature picture, the same as the creature pages (tibiaot_creature_image: the animated one, else the
+	 * still one), or none. Used by the Hall of Fame and Moon Hunts (owner, 2026-10-02: they showed still pictures).
+	 */
 	public static function picture(string $name): ?string
 	{
-		$file = strtolower(str_replace(' ', '', $name)) . '.gif';
-		return is_file(BASE . 'images/monsters/' . $file) ? 'images/monsters/' . $file : null;
+		$src = \tibiaot_creature_image($name, []);
+		return str_starts_with($src, 'images/monsters/') ? $src : null;
 	}
 }
