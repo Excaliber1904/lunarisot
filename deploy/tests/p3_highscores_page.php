@@ -179,8 +179,10 @@ check(str_contains($web->get(SITE . '/highscores/shield/knight/2')['body'], 'Hig
 
 // the right column's box = the snapshot's top 5
 $top = $pdo->query("SELECT `name`, `position` FROM `lunaris_highscores` WHERE `list` = 'experience' ORDER BY `position` LIMIT 5")->fetchAll();
-preg_match_all('/<span style="color: #CCC; margin-left: 40px">(\d+) - <\/span>\s*([^<]+?)\s*<br>/', $body, $m, PREG_SET_ORDER);
-check(array_map(static fn($x) => [trim($x[2]), (int)$x[1]], $m) === array_map(static fn($x) => [$x['name'], (int)$x['position']], $top), 'the right column box shows the same top 5 and places');
+// the Phase 5 theme's box (templates/tibiacom/boxes/highscores.php): one "<b>1. Name</b>" per row
+$topBox = (string)strstr((string)strstr($body, 'id="Topbar"'), '</section>', true);
+preg_match_all('/<b>(\d+)\. ([^<]+)<\/b>/', $topBox, $m, PREG_SET_ORDER);
+check(array_map(static fn($x) => [html_entity_decode(trim($x[2]), ENT_QUOTES), (int)$x[1]], $m) === array_map(static fn($x) => [$x['name'], (int)$x['position']], $top), 'the right column box shows the same top 5 and places');
 
 // last update and cost
 $meta = $pdo->query("SELECT * FROM `lunaris_highscores_meta` WHERE `list` = 'experience'")->fetch();
