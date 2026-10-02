@@ -239,7 +239,9 @@ if(!empty($page) && preg_match('/^[A-z0-9\/\-]+$/', $page)) {
 		// gone and nothing rebuilds it (every ?subtopic= link answered 404). Drop route.cache and ask once more: the
 		// dispatcher rebuilds both.
 		@unlink(CACHE . 'route.cache');
-		header('Location: ' . $_SERVER['REQUEST_URI']);
+		// the same address again, as a path on this site: a request for "//other.site/?subtopic=x" must not send
+		// the browser to the other site
+		header('Location: /' . ltrim((string)$_SERVER['REQUEST_URI'], '/\\'));
 		exit;
 	}
 
