@@ -79,15 +79,18 @@ $creatureRow = $db->query('SELECT * FROM boosted_creature')->fetch(PDO::FETCH_AS
 $bossRow = $db->query('SELECT * FROM boosted_boss')->fetch(PDO::FETCH_ASSOC) ?: [];
 $creature = (string)($creatureRow['boostname'] ?? '');
 $boss = (string)($bossRow['boostname'] ?? '');
-// a picture unless the creature is item-shaped and we have none of our own (Today::image: no broken picture)
-$hasPicture = function (array $row) use ($root): bool {
-	$file = strtolower(str_replace(' ', '', (string)($row['boostname'] ?? ''))) . '.gif';
-	return is_file("$root/website/images/monsters/animated/$file") || is_file("$root/website/images/monsters/$file")
-		|| ((int)($row['looktypeEx'] ?? 0) === 0 && (int)($row['looktype'] ?? 0) > 0);
-};
-$pictures = (int)$hasPicture($creatureRow) + (int)$hasPicture($bossRow);
+// both always pictured (tibiaot_creature_image: item-shaped creatures too since 2026-10-02, e.g. Brain Head), and from
+// our own animated picture when the client draws one
+$pictures = 2;
+$animatedOf = fn(array $row): string => 'images/monsters/animated/' . rawurlencode(strtolower(str_replace(' ', '', (string)($row['boostname'] ?? '')))) . '.gif';
 $boosts = between($html, 'Today&#039;s Boosts', 'Weekly Raids');
 check($creature !== '' && str_contains($boosts, '>' . htmlspecialchars($creature, ENT_QUOTES) . '</a>') && str_contains($boosts, '>' . htmlspecialchars($boss, ENT_QUOTES) . '</a>') && substr_count($boosts, '<img src=') === $pictures, "today's boosts with links and $pictures picture(s): $creature, $boss");
+foreach ([$creatureRow, $bossRow] as $row) {
+	$src = $animatedOf($row);
+	if (is_file($root . '/website/' . rawurldecode($src))) {
+		check(str_contains($boosts, 'src="' . $src . '"'), (string)$row['boostname'] . ': its animated picture');
+	}
+}
 $raids = $db->query('SELECT title FROM lunaris_raid_schedule ORDER BY position')->fetchAll(PDO::FETCH_COLUMN);
 $raidBox = between($html, 'Weekly Raids', 'How Events Work');
 check(count($raids) === 6 && count(array_filter(array_unique($raids), fn($r) => str_contains($raidBox, '<b>' . htmlspecialchars($r, ENT_QUOTES) . '</b>'))) === count(array_unique($raids)) && str_contains($raidBox, 'Lich Hell'), 'the weekly raids from the game (' . count($raids) . ')');
@@ -96,7 +99,7 @@ check(count($raids) === 6 && count(array_filter(array_unique($raids), fn($r) => 
 [, $home] = get('/');
 $box = between($home, '<div id="LunarisTodayBox">', '</section>');
 check($box !== '' && str_contains($box, htmlspecialchars($creature, ENT_QUOTES)) && str_contains($box, htmlspecialchars($boss, ENT_QUOTES)) && str_contains($box, 'Event Schedule &raquo;'), 'the front page has the today box: boosts, the next event, the link');
-check(str_contains($box, $next && $next['start'] <= $now ? 'Event on now' : 'Next event') && ($next === null || str_contains($box, htmlspecialchars($next['name'], ENT_QUOTES))), 'the box names the event on now or the next one');
+check(str_contains($box, $next && $next['start'] <= $now ? 'Event On Now' : 'Next Event') && ($next === null || str_contains($box, htmlspecialchars($next['name'], ENT_QUOTES))), 'the box names the event on now or the next one');
 check(preg_match_all('#<a class="lx-today__link" href="[^"]*monsters\?name=[^"]+">#', $box) === 2 && str_contains($box, 'name=' . urlencode($creature) . '"') && str_contains($box, 'name=' . urlencode($boss) . '"'), "the box links both boosts to their creature pages");
 check((bool)preg_match("#<a href=['\"][^'\"]*/events['\"][^>]*>\s*(<[^>]+>\s*)*Event Schedule#", $home), 'the menu links the Event Schedule');
 

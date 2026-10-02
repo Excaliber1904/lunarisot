@@ -6,6 +6,8 @@
 //
 // Usage: creatureimages <client assets dir> <jobs.json> <output dir>
 // jobs.json: [{"file": "dragon.gif", "type": 34, "head": 0, "body": 0, "legs": 0, "feet": 0, "addons": 0}, ...]
+// An item-shaped creature (the game shows an object, e.g. Brain Head) gives "item": <object id> instead of a type: the
+// object's own animation is drawn (2026-10-02: such creatures had no picture at all).
 // (tools/fetch-creature-images.php --animated writes it from the website's creature list and runs this tool.)
 package main
 
@@ -43,6 +45,7 @@ type job struct {
 	Legs   int    `json:"legs"`
 	Feet   int    `json:"feet"`
 	Addons int    `json:"addons"`
+	Item   int    `json:"item"` // an object id: draw that object (item-shaped creatures)
 }
 
 // ---- protobuf (just enough of appearances.proto) ----
@@ -401,8 +404,8 @@ const canvas = 64
 func frame(sp *sprites, info spriteInfo, j job, phase int) *image.NRGBA {
 	out := image.NewNRGBA(image.Rect(0, 0, canvas, canvas))
 	x := 0
-	if info.patternX >= 3 {
-		x = 2 // south
+	if j.Item == 0 && info.patternX >= 3 {
+		x = 2 // south (objects have no directions)
 	}
 	colors := [4]color.NRGBA{outfitColor(j.Head), outfitColor(j.Body), outfitColor(j.Legs), outfitColor(j.Feet)}
 	for y := 0; y < info.patternY; y++ {
@@ -549,10 +552,16 @@ func main() {
 		panic(err)
 	}
 	outfits := map[int]outfit{}
+	objects := map[int]outfit{} // objects have the same id + frame group layout as outfits
 	_ = fields(appRaw, func(num, wire int, _ uint64, data []byte) error {
 		if num == 2 && wire == 2 { // outfit
 			if id, o := parseOutfit(data); id > 0 {
 				outfits[id] = o
+			}
+		}
+		if num == 1 && wire == 2 { // object
+			if id, o := parseOutfit(data); id > 0 {
+				objects[id] = o
 			}
 		}
 		return nil
@@ -578,10 +587,13 @@ func main() {
 			defer wg.Done()
 			for j := range work {
 				o, ok := outfits[j.Type]
+				if j.Item > 0 {
+					o, ok = objects[j.Item]
+				}
 				if !ok {
 					mu.Lock()
 					missing++
-					fmt.Fprintf(os.Stderr, "no outfit %d for %s\n", j.Type, j.File)
+					fmt.Fprintf(os.Stderr, "no outfit %d / object %d for %s\n", j.Type, j.Item, j.File)
 					mu.Unlock()
 					continue
 				}
@@ -589,6 +601,10 @@ func main() {
 				info, ok := o.groups[0]
 				if moving, has := o.groups[1]; has && (!ok || info.phases() < 2) && moving.phases() > 1 {
 					info = moving
+				}
+				// an object's only frame group is "object initial" (2), not an outfit's idle (0) / moving (1)
+				if g, has := o.groups[2]; has && !ok {
+					info, ok = g, true
 				}
 				// all frames, then trimmed to what any of them shows (a rat is not left in a corner of the canvas)
 				var frames []*image.NRGBA
@@ -605,7 +621,12 @@ func main() {
 					}
 				}
 				if used.Empty() {
-					used = image.Rect(0, 0, canvas, canvas)
+					// nothing visible (e.g. Void's invisible object): no picture, so the website uses its fallback
+					mu.Lock()
+					missing++
+					fmt.Fprintf(os.Stderr, "nothing visible for %s\n", j.File)
+					mu.Unlock()
+					continue
 				}
 				anim := &gif.GIF{LoopCount: 0, Config: image.Config{Width: used.Dx(), Height: used.Dy()}}
 				for phase, f := range frames {
@@ -650,5 +671,5 @@ func main() {
 	}
 	close(work)
 	wg.Wait()
-	fmt.Printf("creatures: %d, pictures written: %d (%d animated), outfit not in the client: %d, failed: %d\n", len(jobs), written, animated, missing, failed)
+	fmt.Printf("creatures: %d, pictures written: %d (%d animated), not in the client or nothing visible: %d, failed: %d\n", len(jobs), written, animated, missing, failed)
 }

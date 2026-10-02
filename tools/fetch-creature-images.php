@@ -30,14 +30,18 @@ $log = $root . '/logs/creature-images-' . date('Ymd-His') . '.txt';
 // website/images/monsters/animated/, always redrawn (it costs no downloads). The pages use it when it exists.
 if ($animated) {
 	$jobs = [];
-	foreach ($db->query('SELECT name, look FROM myaac_monsters WHERE hide = 0 ORDER BY name')->fetchAll(PDO::FETCH_ASSOC) as $monster) {
+	// every creature, also those hidden from the creature list (any of them can be the boosted creature or boss of the
+	// day, 2026-10-02: Brain Head had no picture); an item-shaped creature (look "typeEx") is drawn as its object
+	foreach ($db->query('SELECT name, look FROM myaac_monsters ORDER BY name')->fetchAll(PDO::FETCH_ASSOC) as $monster) {
 		$look = json_decode((string)$monster['look'], true) ?: [];
-		if (empty($look['type'])) {
-			continue; // item-shaped creatures keep their item picture
+		$file = str_replace(' ', '', strtolower(trim((string)$monster['name']))) . '.gif';
+		if (!empty($look['type'])) {
+			$jobs[] = ['file' => $file, 'type' => (int)$look['type'],
+				'head' => (int)($look['head'] ?? 0), 'body' => (int)($look['body'] ?? 0), 'legs' => (int)($look['legs'] ?? 0),
+				'feet' => (int)($look['feet'] ?? 0), 'addons' => (int)($look['addons'] ?? 0)];
+		} elseif (!empty($look['typeEx'])) {
+			$jobs[] = ['file' => $file, 'type' => 0, 'item' => (int)$look['typeEx']];
 		}
-		$jobs[] = ['file' => str_replace(' ', '', strtolower(trim((string)$monster['name']))) . '.gif', 'type' => (int)$look['type'],
-			'head' => (int)($look['head'] ?? 0), 'body' => (int)($look['body'] ?? 0), 'legs' => (int)($look['legs'] ?? 0),
-			'feet' => (int)($look['feet'] ?? 0), 'addons' => (int)($look['addons'] ?? 0)];
 	}
 	$jobsFile = $root . '/logs/creature-images-animated-jobs.json';
 	file_put_contents($jobsFile, json_encode($jobs));
