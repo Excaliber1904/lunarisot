@@ -76,6 +76,14 @@ sudo bash install.sh --domain play.yourdomain.com --email you@example.com
 `--timezone America/New_York` (the daily server save runs at 06:00 in this zone), `--location USA`,
 and `--ip` if the installer says it can't detect your public IP.
 
+**Lock the admin panel to your own address:** add `--admin-ip <your home IP>` (several: separated by commas; a range
+like `198.51.100.0/24` works too). Only those addresses can open `/admin` from then on; the list is remembered for later
+runs, `--admin-ip none` removes it. Find your IP on any "what is my IP" page. If your home IP changes, re-run the
+installer with the new one (over SSH, which the list does not affect).
+
+The installer writes the nginx site itself on every run (security headers, rate limits on login and sign-up, PHP only
+at the website's entry points); certbot only fetches and renews the certificate (`--webroot`) and never edits nginx.
+
 The installer takes 5-10 minutes. It downloads Canary's Linux build and the real map straight from
 GitHub, checks their checksums, and ends with a login test. At the end it prints the **admin
 password**, which is also saved in `/etc/tibiaot/credentials.env` (root only).

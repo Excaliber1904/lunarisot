@@ -13,6 +13,8 @@
 #   --location CODE   world location shown in the character list  (default: USA)
 #   --timezone TZ     server time zone; the daily server save runs at 06:00 in it
 #                     (default: America/New_York)
+#   --admin-ip LIST   only these addresses may open /admin (comma-separated IPs or CIDR ranges); remembered
+#                     for later runs; "--admin-ip none" opens /admin to everyone again (default: no list)
 #
 # Re-running is safe: existing passwords, database, map and website files are kept. Re-run with
 # --email after DNS is pointing here to add HTTPS.
@@ -25,6 +27,7 @@ SERVER_NAME=""
 PUBLIC_IP=""
 LOCATION="USA"
 TIMEZONE="America/New_York"
+ADMIN_IPS="" # empty = keep the remembered list
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
@@ -34,7 +37,8 @@ while [[ $# -gt 0 ]]; do
 		--ip) PUBLIC_IP="${2:-}"; shift 2 ;;
 		--location) LOCATION="${2:-}"; shift 2 ;;
 		--timezone) TIMEZONE="${2:-}"; shift 2 ;;
-		-h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+		--admin-ip) ADMIN_IPS="${2:-}"; shift 2 ;;
+		-h|--help) sed -n '2,22p' "$0"; exit 0 ;;
 		*) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
 	esac
 done
@@ -57,6 +61,8 @@ fi
 [[ "$LOCATION" =~ ^[A-Z]{2,3}$ ]] || die "--location must be a 2-3 letter code like USA or BRA"
 [[ -z "$EMAIL" || "$EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "Invalid --email"
 [[ -f "/usr/share/zoneinfo/$TIMEZONE" ]] || die "Unknown time zone: $TIMEZONE"
+[[ -z "$ADMIN_IPS" || "$ADMIN_IPS" == none || "$ADMIN_IPS" =~ ^[0-9A-Fa-f:./]+(,[0-9A-Fa-f:./]+)*$ ]] \
+	|| die "--admin-ip takes addresses or ranges separated by commas (e.g. 203.0.113.7,198.51.100.0/24), or none"
 
 # shellcheck source=/dev/null
 . /etc/os-release
@@ -377,17 +383,107 @@ write_site() { # scheme
 }
 write_site "$([[ $HTTPS == yes ]] && echo https || echo http)"
 
-# Once certbot has added HTTPS to the nginx site, keep that file as it is on re-runs.
-if [[ $HTTPS == no || ! -f /etc/nginx/sites-available/tibiaot ]]; then
-cat > /etc/nginx/sites-available/tibiaot <<EOF
-server {
+# The admin panel's allow-list (--admin-ip), remembered in /etc/tibiaot/admin-ips for later runs.
+ADMIN_IPS_FILE=/etc/tibiaot/admin-ips
+if [[ "$ADMIN_IPS" == none ]]; then
+	rm -f "$ADMIN_IPS_FILE"
+elif [[ -n "$ADMIN_IPS" ]]; then
+	tr ',' '\n' <<<"$ADMIN_IPS" > "$ADMIN_IPS_FILE"
+fi
+ADMIN_ALLOW=""
+if [[ -s "$ADMIN_IPS_FILE" ]]; then
+	while IFS= read -r ip; do
+		if [[ "$ip" =~ ^[0-9A-Fa-f:./]+$ ]]; then ADMIN_ALLOW+="		allow $ip;"$'\n'; fi
+	done < "$ADMIN_IPS_FILE"
+	ADMIN_ALLOW+="		deny all;"$'\n'
+	echo "Admin panel open only to: $(paste -sd ' ' "$ADMIN_IPS_FILE")"
+fi
+
+# The nginx site, written on every run so a re-run brings every change to an installed server (certbot only fetches
+# the certificate, with --webroot, and never edits this file). With a certificate, HTTP only redirects to HTTPS.
+# PHP runs only at MyAAC's entry points (setup/php-router.php has the same list): any other .php file, e.g. one
+# uploaded into images/, answers 404 and never runs. nginx sends the basic security headers on everything and hides
+# PHP's copies so each comes once; the Content-Security-Policy comes from PHP (website/plugins/lunaris-security).
+mkdir -p /var/www/letsencrypt
+write_nginx() {
+	local listen tls_lines hsts acme redirect_server php
+	acme="location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; default_type text/plain; }"
+	php="include snippets/fastcgi-php.conf;
+			fastcgi_pass unix:$PHP_SOCK;
+			fastcgi_read_timeout 240;
+			fastcgi_hide_header X-Powered-By;
+			fastcgi_hide_header X-Content-Type-Options;
+			fastcgi_hide_header X-Frame-Options;
+			fastcgi_hide_header Referrer-Policy;
+			fastcgi_hide_header Permissions-Policy;"
+	if [[ $HTTPS == yes ]]; then
+		listen="listen 443 ssl http2;
+	listen [::]:443 ssl http2;"
+		tls_lines="ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
+	ssl_protocols TLSv1.2 TLSv1.3;
+	ssl_prefer_server_ciphers off;
+	ssl_session_cache shared:TibiaOTSSL:10m;
+	ssl_session_timeout 1d;
+	ssl_session_tickets off;"
+		hsts='add_header Strict-Transport-Security "max-age=31536000" always;'
+		redirect_server="server {
 	listen 80;
 	listen [::]:80;
 	server_name $DOMAIN;
+	server_tokens off;
+	$acme
+	location / { return 301 https://\$host\$request_uri; }
+}
+"
+		acme=""
+	else
+		listen="listen 80;
+	listen [::]:80;"
+		tls_lines=""
+		hsts=""
+		redirect_server=""
+	fi
+	cat > /etc/nginx/sites-available/tibiaot <<EOF
+# Written by deploy/linux/install.sh on every run: change install.sh, not this file.
+
+# Rate limits per visitor address (the account pages count POSTs only; the game client's login has its own limit in
+# the login server; MyAAC itself locks an address after 5 wrong passwords for 30 minutes).
+map "\$request_method:\$request_uri" \$tibiaot_login_key {
+	"~^POST:/(index\.php/)?account/(manage|login|lost)" \$binary_remote_addr;
+	"~^POST:/(index\.php)?\?(.*&)?subtopic=(accountmanagement|lostaccount)" \$binary_remote_addr;
+	default "";
+}
+map "\$request_method:\$request_uri" \$tibiaot_create_key {
+	"~^POST:/(index\.php/)?account/create" \$binary_remote_addr;
+	"~^POST:/(index\.php)?\?(.*&)?subtopic=createaccount" \$binary_remote_addr;
+	default "";
+}
+map \$request_uri \$tibiaot_captcha_key {
+	"~^/captcha/challenge" \$binary_remote_addr;
+	default "";
+}
+limit_req_zone \$tibiaot_login_key zone=tibiaot_login:10m rate=20r/m;
+limit_req_zone \$tibiaot_create_key zone=tibiaot_create:10m rate=4r/m;
+limit_req_zone \$tibiaot_captcha_key zone=tibiaot_captcha:10m rate=30r/m;
+limit_req_zone \$binary_remote_addr zone=tibiaot_admin:10m rate=120r/m;
+
+${redirect_server}server {
+	$listen
+	server_name $DOMAIN;
+	$tls_lines
 	root $WEB;
 	index index.php;
 	client_max_body_size 10M;
 	server_tokens off;
+	limit_req_status 429;
+
+	add_header X-Content-Type-Options "nosniff" always;
+	add_header X-Frame-Options "SAMEORIGIN" always;
+	add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+	add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), payment=()" always;
+	$hsts
+	$acme
 
 	# Game client login webservice -> login-server (overwrite forwarding headers so they can't be spoofed).
 	location = /login.php {
@@ -407,21 +503,34 @@ server {
 	# Client download (not /downloads/, which is MyAAC's Downloads page).
 	location /files/ { try_files \$uri =404; }
 
+	# The admin panel: rate-limited, and only from --admin-ip addresses when a list is set.
+	location ^~ /admin {
+${ADMIN_ALLOW}		limit_req zone=tibiaot_admin burst=60 nodelay;
+		location ~ ^/admin/(index\.php|tools/[a-z_]+\.php)\$ {
+			$php
+		}
+		location ~ \.php\$ { return 404; }
+		try_files \$uri \$uri/ /admin/index.php?\$query_string;
+	}
+
 	location / {
 		try_files \$uri \$uri/ /index.php?\$query_string;
 	}
 
-	location ~ \.php\$ {
-		include snippets/fastcgi-php.conf;
-		fastcgi_pass unix:$PHP_SOCK;
-		fastcgi_read_timeout 240;
+	location ~ ^/(index\.php|tools/(validate|generate_account_number|status)\.php|tools/signature/index\.php|templates/[a-z0-9_-]+/headline\.php)\$ {
+		limit_req zone=tibiaot_login burst=10 nodelay;
+		limit_req zone=tibiaot_create burst=3 nodelay;
+		limit_req zone=tibiaot_captcha burst=10 nodelay;
+		$php
 	}
+	location ~ \.php\$ { return 404; }
 }
 EOF
-fi
-ln -sf /etc/nginx/sites-available/tibiaot /etc/nginx/sites-enabled/tibiaot
-rm -f /etc/nginx/sites-enabled/default
-nginx -t
+	ln -sf /etc/nginx/sites-available/tibiaot /etc/nginx/sites-enabled/tibiaot
+	rm -f /etc/nginx/sites-enabled/default
+	nginx -t
+} # end of write_nginx (deploy/tests/install-nginx-check.sh cuts the function up to this line)
+write_nginx
 systemctl restart "php${PHPV}-fpm" # picks up the www-data -> tibiaot group membership
 systemctl reload nginx
 
@@ -447,16 +556,27 @@ systemctl enable --now fail2ban >/dev/null
 # ---------------------------------------------------------------------------
 step "HTTPS certificate"
 DNS_IP="$(getent ahostsv4 "$DOMAIN" | awk 'NR == 1 {print $1}' || true)"
+RENEWAL_CONF="/etc/letsencrypt/renewal/$DOMAIN.conf"
 if [[ $HTTPS == yes ]]; then
 	echo "Certificate already present."
+	# A certificate from an older install renews through certbot's nginx plugin, which edits the site file: switch
+	# its renewal to webroot (the site file is ours, rewritten above).
+	if [[ -f "$RENEWAL_CONF" ]] && grep -Eq '^(authenticator|installer) = nginx' "$RENEWAL_CONF"; then
+		certbot reconfigure --cert-name "$DOMAIN" --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload nginx" --non-interactive \
+			|| warn "Could not switch the certificate's renewal to webroot. Check: certbot renew --dry-run"
+	fi
 elif [[ -z "$EMAIL" ]]; then
 	warn "No --email given: HTTPS skipped. The game client needs https://$DOMAIN/login.php, so re-run with --email before players connect."
 elif [[ "$DNS_IP" != "$PUBLIC_IP" ]]; then
 	warn "$DOMAIN resolves to '${DNS_IP:-nothing}', not $PUBLIC_IP. Point the DNS A record here, wait a few minutes, then re-run this installer with the same options."
 else
-	certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect
+	# webroot: certbot only answers the check from /var/www/letsencrypt and never edits nginx; renewals reload nginx
+	certbot certonly --webroot -w /var/www/letsencrypt -d "$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" \
+		--deploy-hook "systemctl reload nginx"
 	HTTPS=yes
 	write_site https
+	write_nginx
+	systemctl reload nginx
 fi
 
 # ---------------------------------------------------------------------------
