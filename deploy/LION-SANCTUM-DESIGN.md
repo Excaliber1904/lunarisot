@@ -171,7 +171,9 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
 - **D-AF7** Looks: Domizian's picture (a red and white striped shirt) matches no outfit we could find: Citizen in
   white and red; Rhargu a werehyaena, Heliodor a werelion in TibiaWiki's colours; a Skull invisible.
 - **D-AF8** CipSoft's "The bone shrine catches fire und you burn it down." is written with "and".
-- **D-AF9** Quest Log: "Grimvale Quest" with "An Ancient Feud" and "Rhargu's Demand", our own words.
+- **D-AF9** Quest Log: "Grimvale Quest" with "An Ancient Feud" and "Rhargu's Demand", our own words, written as
+  short paragraphs with blank lines and one-line checklists, like the Moon Hunts' and Vasko's Quest Log texts (the
+  client wraps them); the 30-letter lines are for our pop-up windows, and this quest has none.
 - **D-AF10** The phrase opens the sanctum door for good, only after Domizian told it (stage 6 on), said in normal chat
   within two squares of the door.
 - **D-AF11** Werehyaena kills count from Daniel's "yes" (TibiaWiki: kills before the task count).
@@ -179,12 +181,17 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
 - **D-AF13** The lion column needs the worn ring during the quest, not after (TibiaWiki BR); the way back up and the
   ante-room statue back to the top of Lion's Rock always work.
 - **D-AF14** Domizian trades only after the quest (TibiaWiki); before, "trade" gets no answer.
-- **D-AF15** Not built: a "stump" TibiaWiki mentions that gives 5 lion's manes (no page or source describes it).
+- **D-AF15** Not built: a "stump" TibiaWiki mentions that gives 5 lion's manes. Its spoiler places it on top of the
+  Lion's Rock entrance (about 33136,32353,5), but our map has dry grass there and no page describes it (no "Stump"
+  page: no message, no rule for how often).
 - **D-AF16** The goblin zombie cask animates when used (TibiaWiki) and turns back after 3 seconds.
 - **D-AF17** Domizian's "special" and "therianthropes" answer at any time (CipSoft's list has no stage).
 - **D-AF18** A Skull's "undead" line from TibiaWiki EN ("the werehyaena leader"; BR has "a werehyaena shaman"),
   because the EN chain goes on with "leader".
 - **D-AF19** Keywords: CipSoft's per step, plus TibiaWiki's ("lion" at Domizian, "undead" at Rhargu, "destroyed").
+- **D-AF20** Domizian's ring speech ends where CipSoft's file ends ("...Then you will reach the lower part."); TibiaWiki
+  BR's version adds "Be warned, though. My brothers and sisters will attack you as they don't tolerate anyone inside
+  the sanctum who is not a werelion and thus worthy to dwell there." (not used; one line to add if the owner wants it).
 
 ## Lines written by us (to approve)
 
@@ -199,6 +206,25 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
 | Statue, the four items | "The items vanish. Walk over the mosaic to meet Heliodor." |
 | Rhargu, "yes" without all the food | "Grr. That's not all my food!" |
 | Rhargu, "lost torch" | "Grr. Here, another torch." |
+
+The Quest Log texts are ours too (D-AF9; "/" = a new paragraph, `ancient_feud.lua` `questLog`/`demandLog`):
+
+| Step | "An Ancient Feud" |
+|---|---|
+| 1 | Daniel Steelsoul heard that the curse has spread to the Darama Desert. / Find his friend Domizian. He lives in a house at the harbour of Darashia. |
+| 2 | Domizian fears that the werehyaenas made a pact with the undead of Drefia. / Investigate their lairs north of Darashia, at a large standing stone. A talking skull there speaks only at night. / Pool of blood, Skulls on a stonepile, Blood-stained pagoda: found or not yet; Talking skull: heard or not yet / (all four:) Tell Domizian what you found. |
+| 3 | The werehyaenas work together with the undead. Domizian asks you to find a way to stop this. / Their leader Rhargu lives in her own cave deep down in the lairs. |
+| 4 | Rhargu gave you a torch made of sandalwood. / Burn down the bone shrine at the dragon skeleton in the lairs with it. |
+| 5 | The bone shrine did not catch fire. Maybe holy fire is needed. / Ask Domizian how to destroy it. |
+| 6 | Bless the torch's fire in the werelions' sanctum below the Lion's Rock. Its door opens with the phrase: 'The sun guides our hearts. The moon guards our dreams.' / Chop a lion's mane flower into petals and sprinkle them into the flame, standing at the altar in the room with the mosaic of a sun and a moon. / Then burn down the bone shrine. |
+| 7 | You burnt down the bone shrine. The pact with the undead is broken. / Tell Domizian. |
+| 8 | Domizian asks you to kill three hundred werehyaenas and werehyaena shamans. / Killed: n of 300. / (at 300:) Tell Domizian. |
+| 9 | Domizian is a werelion. Heliodor, the werelions' king, exiled him. Find Heliodor in the lower part of the sanctum and tell him about the werehyaenas' pact with the undead. / Wear the Lion Ring and use the lion column in the south-west of the sanctum's upper floor. Down there, use the lion statue in the south-east. |
+| 10 | Prove that you are worthy of an audience with Heliodor: defeat the four beasts behind the door in the north of the lower sanctum and bring their items to the statue. / Katex' blood, Srezz' eye, Utua's poison, Yirkas' egg: yes or no |
+| 11 | The statue took the four items. / Walk over the mosaic next to it to meet Heliodor and tell him about the pact. |
+| 12 | Heliodor will consider pardoning Domizian. / Tell Domizian in Darashia. |
+| 13 | Heliodor will consider pardoning Domizian. / Domizian trades with you now. The statue on top of the Lion's Rock and the door from the Hyaena Lairs lead to the sanctum. |
+| "Rhargu's Demand" | Rhargu wants food: / A haunch of boar, A hard-boiled hydra egg, Five lion's manes, The cask with five salted cave rats: yes or no / Boil a hydra egg on a campfire or an oven. Catch cave rats with a net, salt them and put them into the cask. Halif sells nets and Mugluf salt, both in Darashia. (done:) You brought Rhargu her food. |
 
 ## Findings (to the tracker)
 
