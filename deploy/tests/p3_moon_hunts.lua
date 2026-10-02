@@ -16,6 +16,12 @@ return function(t)
 	local aId, bId = a:getGuid(), b:getGuid()
 	local homeA, homeB = a:getPosition(), b:getPosition()
 	local expA, expB = a:getExperience(), b:getExperience() -- the kills and claims give real experience: taken back
+	-- the claim lifts Bot Tester 2 from level 8 to 9 and removeExperience takes off less than the level-up gave (the
+	-- engine's level 8/9 quirk): the base health, mana and capacity are put back as they were
+	local function statSnap(p)
+		return { hp = p:getBaseMaxHealth(), mana = p:getBaseMaxMana(), capTotal = p:getCapacity(), health = p:getHealth(), curMana = p:getMana() }
+	end
+	local statsA, statsB = statSnap(a), statSnap(b)
 
 	local function wipe(guid)
 		db.query("DELETE FROM `lunaris_hunts_progress` WHERE `player_id` = " .. guid)
@@ -360,6 +366,22 @@ return function(t)
 						end
 					end
 					t.check(a:getExperience() == expA and b:getExperience() == expB, "both bots are back at their experience before the test")
+					local statsOk = {}
+					for _, pair in ipairs({ { a, statsA }, { b, statsB } }) do
+						local p, snap = pair[1], pair[2]
+						p:setMaxHealth(snap.hp)
+						p:setMaxMana(snap.mana)
+						-- setCapacity sets the base, getCapacity adds gear, conditions and the wheel: restore by the difference
+						p:setCapacity(0)
+						local bonus = p:getCapacity()
+						p:setCapacity(snap.capTotal - bonus)
+						p:addHealth(snap.health - p:getHealth())
+						p:addMana(snap.curMana - p:getMana())
+						local now = statSnap(p)
+						statsOk[#statsOk + 1] = string.format("%s %d/%d/%d", p:getName(), now.hp, now.mana, now.capTotal / 100)
+						t.check(now.hp == snap.hp and now.mana == snap.mana and now.capTotal == snap.capTotal and now.health == snap.health and now.curMana == snap.curMana, string.format("%s's health, mana and capacity are back (%d/%d/%d)", p:getName(), now.hp, now.mana, now.capTotal / 100))
+					end
+					t.log("health/mana/cap after the test: " .. table.concat(statsOk, ", "))
 					t.check(count("SELECT COUNT(*) AS n FROM `lunaris_hunts_progress` WHERE `player_id` < 0") == 0, "the cost test's rows are gone; both bots start clean again")
 					t.done()
 				end)
