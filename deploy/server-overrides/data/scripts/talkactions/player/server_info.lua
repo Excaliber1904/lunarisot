@@ -85,6 +85,12 @@ function TibiaOTServerInfoText(player)
 	if lowLevel > 0 then
 		add("Plus " .. lowLevel .. "% until level 50.")
 	end
+	-- LunarisOT (Part D, 2026-10-01): the livestream bonus (owner: +5%, streams without a password)
+	local streamBonus = math.floor((configManager.getFloat(configKeys.LIVESTREAM_EXPERIENCE_MULTIPLIER) - 1) * 100 + 0.5)
+	if streamBonus > 0 then
+		add("Plus " .. streamBonus .. "% while you stream")
+		add("(!livestream, level " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. "+).")
+	end
 
 	section("Skills")
 	if useStages then

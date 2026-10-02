@@ -70,6 +70,11 @@ adventurersBlessingLevel = 51
 -- own switch); quest and Wheel of Destiny spells (needLearn) are still earned. NPC teachers say so instead of selling.
 toggleLearnSpells = false
 
+-- Livestream (owner, 2026-10-01): +5% experience while streaming without a password (Canary's 1.15 would be a hidden
+-- +15% rate for everyone 200+, with or without viewers). Viewers log in with the e-mail @livestream (website page
+-- /livestreams); the other livestream keys keep Canary's values (level 200, 10/20 viewers, 2 per IP).
+livestreamExperienceMultiplier = 1.05
+
 -- Quality of life
 autoLoot = true
 autoBank = false

@@ -43,6 +43,9 @@ high-level chase and a slower economy. The rate multiplies the monster's experie
   Tibia: never Hard or Challenging, always one that spawns, no repeat within 30 days; the boosted boss also has no repeat
   within 30 days and resets everyone's cooldown for it). **Prey**: the prey bonus (list reroll 150 gold per level).
 - **XP boosts** from the store and the daily reward, as in Tibia.
+- **Livestream**: +5% while a level 200+ player streams without a password (`!livestream on`; owner 2026-10-01: Canary's
+  +15% would have been a hidden rate for everyone 200+). Viewers log in with the e-mail `@livestream`; the website's
+  Livestreams page lists who is live.
 
 The client's skills window shows the base rate for your current stage (it follows you when you level into the next
 stage).

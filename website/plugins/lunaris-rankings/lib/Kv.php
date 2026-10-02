@@ -36,4 +36,25 @@ final class Kv
 		}
 		return 0;
 	}
+
+	/** A string value (field 1: tag 0x0A, a varint length, the bytes); '' for anything else. */
+	public static function text(?string $value): string
+	{
+		if ($value === null || $value === '' || ord($value[0]) !== 0x0A) {
+			return '';
+		}
+		$length = 0;
+		$shift = 0;
+		$i = 1;
+		for ($n = strlen($value); $i < $n && $shift < 32; $i++) {
+			$byte = ord($value[$i]);
+			$length |= ($byte & 0x7F) << $shift;
+			$shift += 7;
+			if (($byte & 0x80) === 0) {
+				$i++;
+				break;
+			}
+		}
+		return substr($value, $i, $length);
+	}
 }

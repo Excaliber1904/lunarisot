@@ -488,6 +488,17 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 		$insertMenu->execute([$menuTemplate, 'Moon Hunts', 'moonhunts', 3, $position]);
 	}
 }
+// Livestreams (who is streaming, how to watch; website/plugins/lunaris-rankings) under Community, after Moon Hunts
+foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+	$menuExists->execute([$menuTemplate, 'livestreams']);
+	if ((int)$menuExists->fetchColumn() === 0) {
+		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'moonhunts' AND `category` = 3");
+		$after->execute([$menuTemplate]);
+		$position = (int)($after->fetchColumn() ?: 1) + 1;
+		$pdo->prepare('UPDATE myaac_menu SET ordering = ordering + 1 WHERE `template` = ? AND `category` = 3 AND ordering >= ?')->execute([$menuTemplate, $position]);
+		$insertMenu->execute([$menuTemplate, 'Livestreams', 'livestreams', 3, $position]);
+	}
+}
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

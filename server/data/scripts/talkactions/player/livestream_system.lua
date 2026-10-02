@@ -3,24 +3,59 @@ local bonusPercent = math.floor(((experienceMultiplier or 1.0) - 1.0) * 100 + 0.
 
 local playersStreaming = {}
 
+-- LunarisOT (2026-10-01): the help in our in-game style (headings, blank lines, at most 30 letters a line), with what
+-- viewers see and how they watch (the e-mail @livestream, the same client as the streamer; website /livestreams)
 local helpMessages = {
-	"Available commands:\n",
-	"!livestream on - enables the stream",
-	"!livestream off - disables the stream",
-	"!livestream desc, description (or empty for remove) - sets description about your livestream",
-	"!livestream desc, remove/delete - removes description",
-	"!livestream password, password - sets a password on the stream",
-	"!livestream password off - disables the password protection",
-	"!livestream kick, name - kick a spectator from your stream",
-	"!livestream ban, name - locks spectator IP from joining your stream",
-	"!livestream unban, name - removes banishment lock",
-	"!livestream bans - shows banished spectators list",
-	"!livestream mute, name - mutes selected spectator from chat",
-	"!livestream unmute, name - removes mute",
-	"!livestream mutes - shows muted spectators list",
-	"!livestream show - displays the amount and nicknames of current spectators",
-	"!livestream status - displays stream status",
+	"Livestream",
+	"",
+	"Let others watch you play.",
+	"From level " .. configManager.getNumber(configKeys.LIVESTREAM_CASTER_MIN_LEVEL) .. " on.",
+	"",
+	"Start and stop",
+	"!livestream on",
+	"!livestream off",
+	"!livestream status",
+	"",
+	"Viewers",
+	"!livestream show",
+	"!livestream kick, name",
+	"!livestream ban, name",
+	"!livestream unban, name",
+	"!livestream bans",
+	"!livestream mute, name",
+	"!livestream unmute, name",
+	"!livestream mutes",
+	"",
+	"Settings",
+	"!livestream password, word",
+	"!livestream password off",
+	"!livestream desc, text",
+	"!livestream desc, remove",
 }
+if bonusPercent > 0 then
+	for _, line in ipairs({ "", "Bonus", "+" .. bonusPercent .. "% experience while", "you stream with no password." }) do
+		helpMessages[#helpMessages + 1] = line
+	end
+end
+for _, line in ipairs({
+	"",
+	"Good to know",
+	"Viewers see your screen,",
+	"your backpacks and your",
+	"VIP list. Private messages",
+	"stay private.",
+	"",
+	"How to watch",
+	"Log in with the e-mail",
+	"@livestream and any word as",
+	"password (the stream's own",
+	"password if it has one).",
+	"Use the same client as the",
+	"streamer. Who is live: the",
+	"website, Livestreams.",
+}) do
+	helpMessages[#helpMessages + 1] = line
+end
 
 local function containsName(list, name)
 	name = name:lower()
@@ -118,6 +153,14 @@ local function setExperienceBonus(player, enabled)
 	end
 end
 
+-- LunarisOT: viewers need the streamer's client (the engine copies the streamer's own packets): the website says which
+-- (OTClient = the Lunaris Client reports operating system 10-12)
+local function recordClient(player)
+	local client = player:getClient()
+	local os = client and client.os or 0
+	player:kv():scoped("livestream-system"):set("client", (os >= 10 and os <= 12) and "lunaris" or "official")
+end
+
 local talkaction = TalkAction("!livestream")
 
 function talkaction.onSay(player, words, param)
@@ -130,6 +173,14 @@ function talkaction.onSay(player, words, param)
 	local split = param:splitTrimmed(",")
 	local command = (split[1] or "help"):lower()
 	local value = split[2]
+	-- LunarisOT: "!livestream password off" (as the help says) or "kick Name" without a comma was read as one unknown
+	-- word and only opened the help (a password could never be turned off that way)
+	if not value then
+		local word, rest = command:match("^(%S+)%s+(.+)$")
+		if word then
+			command, value = word, (split[1]):match("^%S+%s+(.+)$")
+		end
+	end
 	local data = normalizeData(player:getLivestreamViewers())
 
 	if command == "help" then
@@ -150,6 +201,7 @@ function talkaction.onSay(player, words, param)
 			upsertLivestreamStatus(player, data.password == "" and 1 or 3, #data.names)
 			setExperienceBonus(player, data.password == "")
 			playersStreaming[player:getGuid()] = true
+			recordClient(player)
 			player:sendTextMessage(MESSAGE_STATUS, "You already have the live stream open.")
 			return true
 		end
@@ -158,6 +210,7 @@ function talkaction.onSay(player, words, param)
 		player:sendTextMessage(MESSAGE_STATUS, "You have started live broadcast.")
 		setExperienceBonus(player, data.password == "")
 		playersStreaming[player:getGuid()] = true
+		recordClient(player)
 	elseif table.contains({ "show", "count", "see" }, command) then
 		if not data.broadcast then
 			player:sendTextMessage(MESSAGE_STATUS, "You are not streaming right now.")
@@ -310,10 +363,16 @@ local thinkEvent = GlobalEvent("LivestreamThink")
 function thinkEvent.onThink(interval)
 	for playerGuid in pairs(playersStreaming) do
 		local player = Player(playerGuid)
-		if player then
-			updateLivestreamViewerCount(player)
-		else
+		if not player then
 			playersStreaming[playerGuid] = nil
+		elseif not toBoolean(normalizeData(player:getLivestreamViewers()).broadcast) then
+			-- LunarisOT: the stream ended without "!livestream off" (the engine stops it when the connection drops): end
+			-- the bonus and the website's entry too (they stayed until a full logout)
+			updateLivestreamStatus(player, 0, 0)
+			player:kv():scoped("livestream-system"):remove("experience-bonus")
+			playersStreaming[playerGuid] = nil
+		else
+			updateLivestreamViewerCount(player)
 		end
 	end
 	return true
