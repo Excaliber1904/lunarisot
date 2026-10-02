@@ -20,20 +20,56 @@ if (-not $Stage) { $Stage = "$R\deploy\out\fixbase\LunarisClient" }
 $git = "$R\tools\git\cmd\git.exe"
 
 if ($Start) {
-	if (-not $Files) { throw '-Files modules\...,modules\... (the files to change)' }
+	# -Name of a fix that exists: change it further. The base is built without it, and it is applied to the work copies
+	$existing = if ($Name) { "$PSScriptRoot\fixes\$Name.diff" } else { '' }
+	$fileList = @(($Files -split ',') | ForEach-Object { $_.Trim().Replace('/', '\') } | Where-Object { $_ })
+	if ($existing -and (Test-Path $existing)) {
+		foreach ($m in [regex]::Matches([IO.File]::ReadAllText($existing), '(?m)^diff --git a/(\S+) b/')) { $fileList += $m.Groups[1].Value.Replace('/', '\') }
+	} else { $existing = '' }
+	$fileList = @($fileList | Select-Object -Unique)
+	if (-not $fileList) { throw '-Files modules\...,modules\... (the files to change)' }
 	if ($Stage -eq "$R\deploy\out\fixbase\LunarisClient") {
-		& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\build-ltc.ps1" -Out "$R\deploy\out\fixbase" -FixBase
-		if ($LASTEXITCODE -ne 0) { throw 'building the fix base failed' }
+		# the base holds only the fixes the build applies before this one (name order): set aside it and the later ones
+		$parkDir = "$env:TEMP\lunaris-fix-parked"
+		if (Test-Path $parkDir) { Remove-Item $parkDir -Recurse -Force }
+		New-Item -ItemType Directory -Force $parkDir | Out-Null
+		$parked = @()
+		if ($existing) {
+			# (the same order as build-ltc.ps1: Sort-Object Name)
+			$ordered = @(Get-ChildItem "$PSScriptRoot\fixes" -Filter *.diff | Sort-Object Name)
+			$from = [array]::IndexOf(@($ordered | ForEach-Object Name), "$Name.diff")
+			$parked = @($ordered[$from..($ordered.Count - 1)])
+			foreach ($p in $parked) { Move-Item $p.FullName "$parkDir\$($p.Name)" -Force }
+		}
+		try {
+			& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\build-ltc.ps1" -Out "$R\deploy\out\fixbase" -FixBase
+			if ($LASTEXITCODE -ne 0) { throw 'building the fix base failed' }
+		} finally {
+			foreach ($p in $parked) { Move-Item "$parkDir\$($p.Name)" "$PSScriptRoot\fixes\$($p.Name)" -Force }
+		}
 	}
 	if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }
-	foreach ($rel in ($Files -split ',') | ForEach-Object { $_.Trim().Replace('/', '\') } | Where-Object { $_ }) {
+	foreach ($rel in $fileList) {
 		if (-not (Test-Path "$Stage\$rel")) { throw "not in the stage: $rel" }
 		foreach ($side in 'base', 'new') {
 			New-Item -ItemType Directory -Force (Split-Path "$Work\$side\$rel") | Out-Null
 			Copy-Item "$Stage\$rel" "$Work\$side\$rel"
 		}
 	}
-	"work copies in $Work\new (originals in $Work\base)"
+	if ($existing) {
+		$env:GIT_CEILING_DIRECTORIES = $Work
+		Push-Location "$Work\new"
+		try {
+			& $git -c core.autocrlf=false apply --whitespace=nowarn $existing
+			if ($LASTEXITCODE -ne 0) { throw "$existing does not apply to the new base" }
+		} finally {
+			Pop-Location
+			Remove-Item Env:\GIT_CEILING_DIRECTORIES -ErrorAction SilentlyContinue
+		}
+		"work copies in $Work\new with $Name applied (originals without it in $Work\base)"
+	} else {
+		"work copies in $Work\new (originals in $Work\base)"
+	}
 	return
 }
 
