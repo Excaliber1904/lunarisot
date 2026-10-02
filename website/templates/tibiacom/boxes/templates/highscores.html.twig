@@ -6,13 +6,15 @@
 	<ol class="lx-top__list">
 		{% for player in topPlayers %}
 		<li>
-			{% if setting('core.online_outfit') %}
-			<span class="lx-top__outfit"><img src="{{ player.outfit }}" alt="" loading="lazy" /></span>
-			{% endif %}
-			<span class="lx-top__who">
-				<a href="{{ player['link'] }}">{{ player['rank'] }}. {{ player['name'] }}</a>
-				<small>Level {{ player['level'] }}{% if player['online'] %} <span class="lx-top__on">online</span>{% endif %}</small>
-			</span>
+			<a class="lx-top__row" href="{{ player['link'] }}">
+				{% if setting('core.online_outfit') %}
+				<span class="lx-top__outfit"><img src="{{ player.outfit }}" alt="" loading="lazy" /></span>
+				{% endif %}
+				<span class="lx-top__who">
+					<b>{{ player['rank'] }}. {{ player['name'] }}</b>
+					<small>Level {{ player['level'] }}{% if player['online'] %} <span class="lx-top__on">online</span>{% endif %}</small>
+				</span>
+			</a>
 		</li>
 		{% endfor %}
 	</ol>

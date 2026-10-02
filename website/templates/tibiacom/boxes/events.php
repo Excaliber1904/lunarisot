@@ -19,9 +19,11 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 		if ($b === null) {
 			return '';
 		}
-		$image = $b['image'] ? '<img src="' . $e($b['image']) . '" alt="' . $e($b['name']) . '"/>' : '<span class="lx-today__noimg" aria-hidden="true"></span>';
-		$name = $b['link'] ? '<a href="' . $e($b['link']) . '">' . $e($b['name']) . '</a>' : $e($b['name']);
-		return '<div class="lx-today__boost"><span class="lx-today__label">' . $label . '</span>' . $image . '<span class="lx-today__name">' . $name . '</span></div>';
+		$image = $b['image'] ? '<img src="' . $e($b['image']) . '" alt=""/>' : '<span class="lx-today__noimg" aria-hidden="true"></span>';
+		$inner = $image . '<span class="lx-today__name">' . $e($b['name']) . '</span>';
+		// the picture and the name are one link to the creature's page
+		$body = $b['link'] ? '<a class="lx-today__link" href="' . $e($b['link']) . '">' . $inner . '</a>' : '<span class="lx-today__link">' . $inner . '</span>';
+		return '<div class="lx-today__boost"><span class="lx-today__label">' . $label . '</span>' . $body . '</div>';
 	};
 	?>
 <section class="lx-panel lx-sbox lx-today" id="LunarisTodayBox">

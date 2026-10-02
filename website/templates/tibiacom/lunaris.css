@@ -826,16 +826,23 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 	letter-spacing: .6px;
 	text-transform: uppercase;
 }
-.lx-today__name,
-.lx-today__name a,
-.lx-today__name a:visited {
+.lx-today__link,
+a.lx-today__link:visited {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	max-width: 100%;
+	color: #f3eedb;
+	text-decoration: none;
+}
+.lx-today__name {
 	color: #f3eedb;
 	font-size: 11px;
 	font-weight: bold;
-	text-decoration: none;
 	overflow-wrap: anywhere;
 }
-.lx-today__name a:hover { text-decoration: underline; }
+a.lx-today__link:hover .lx-today__name { text-decoration: underline; }
 .lx-today__event {
 	margin: 8px 12px 0;
 	padding-top: 8px;
@@ -856,13 +863,18 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 	padding: 4px 10px 0;
 	list-style: none;
 }
-.lx-top__list li {
+.lx-top__list li { border-bottom: 1px dotted #2d3666; }
+a.lx-top__row,
+a.lx-top__row:visited {
 	display: flex;
 	align-items: center;
 	gap: 6px;
+	min-height: 40px;
 	padding: 3px 0;
-	border-bottom: 1px dotted #2d3666;
+	color: #f3eedb;
+	text-decoration: none;
 }
+a.lx-top__row:hover b { text-decoration: underline; }
 .lx-top__outfit {
 	position: relative;
 	flex: none;
@@ -883,17 +895,13 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 	flex-direction: column;
 	min-width: 0;
 }
-.lx-top__who a,
-.lx-top__who a:visited {
+.lx-top__who b {
 	overflow: hidden;
 	color: #f3eedb;
 	font-size: 12px;
-	font-weight: bold;
-	text-decoration: none;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-.lx-top__who a:hover { text-decoration: underline; }
 .lx-top__who small {
 	color: #b9c6ff;
 	font-size: 10.5px;
@@ -1163,8 +1171,11 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 	}
 	.lx-login__link,
 	button.lx-login__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 42px;
 		margin: 0;
-		padding: 10px 6px;
+		padding: 0 6px;
 		font-size: 14px;
 	}
 	.lx-cat__head {
@@ -1205,21 +1216,46 @@ a.lx-sbox__more:hover { color: #fff; text-decoration: underline; }
 		height: 56px;
 		margin: 0;
 	}
+	a.lx-online__count {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+	}
 	.lx-online__count b { display: inline; margin-right: 6px; }
 	.lx-online__count span { font-size: 13px; }
 	.lx-sbox__head { font-size: 17px; }
-	a.lx-sbox__more { display: inline-block; padding: 8px 0; font-size: 13px; }
+	a.lx-sbox__more {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		font-size: 13px;
+	}
 	.lx-join__steps a, .lx-join__steps b { font-size: 14px; }
-	.lx-join__steps a { padding: 4px 0; }
-	.lx-join__steps small { font-size: 12px; }
+	.lx-join__steps a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+	}
+	.lx-join__steps small { font-size: 12px; margin-top: -8px; }
 	.lx-founder__packs li { font-size: 14px; padding: 8px 0; }
-	.lx-today__name, .lx-today__name a { font-size: 13px; }
-	.lx-top__who a { font-size: 14px; padding: 4px 0; }
+	.lx-today__name { font-size: 13px; }
+	a.lx-top__row { min-height: 46px; }
+	.lx-top__who b { font-size: 14px; }
 	.lx-top__who small { font-size: 12px; }
 	.lx-social__link { min-height: 44px; font-size: 14px; }
 
 	.lx-footer { font-size: 12px; }
-	.lx-footer__links a { padding: 10px 4px; }
+	.lx-footer__links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0 4px;
+	}
+	.lx-footer__small a {
+		display: inline-block;
+		padding: 14px 4px;
+		margin: -14px 0;
+	}
 	.lx-form__table td { display: block; padding: 3px 4px; }
 	.lx-form__table td.LabelV { padding-top: 8px; }
 	.Content .BoxContent input[type="text"],
