@@ -2103,10 +2103,21 @@ Storage = {
 			ChakoyaIcebergMiniWorldChange = {},
 			GrimvaleMineWorldChange = {},
 			GrimvaleQuest = {
-				AncientFeudDoors = 45150,
-				AncientFeudShortcut = 45151,
+				AncientFeudDoors = 45150, -- LunarisOT: the Lion Sanctum's door, opened by Domizian's phrase
+				AncientFeudShortcut = 45151, -- LunarisOT: An Ancient Feud done (Lairs door, top statue, column without the ring)
 				SilverVein = 45152,
 				WereHelmetEnchant = 45153,
+				-- LunarisOT (2026-10-02): An Ancient Feud (data-otservbr-global/lib/quests/ancient_feud.lua)
+				AncientFeud = {
+					Questline = 45154,
+					PoolOfBlood = 45155,
+					Stonepile = 45156,
+					Pagoda = 45157,
+					Skull = 45158,
+					RhargusDemand = 45159,
+					Kills = 45160,
+					BossDoor = 45161,
+				},
 			},
 			HiveOutpostMiniWorldChange = {},
 			JungleCampMiniWorldChange = {},

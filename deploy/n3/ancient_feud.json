@@ -1,0 +1,56 @@
+{
+    "city": "Ancient Feud",
+    "note": "An Ancient Feud (deploy/LION-SANCTUM-DESIGN.md), 2026-10-02: Domizian's plain topics, greeting and farewell from CipSoft's transcript (github.com/s2ward/tibia Darashia/Domizian.txt). His quest steps and trade depend on the quest's stage and are written by hand in npc/domizian.lua (tests af1-af8). Rhargu, Heliodor and the two talking skulls are written by hand too and tested in the af tests (they stand among monsters).",
+    "npcs": [
+        {
+            "name": "Domizian",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Darashia/Domizian.txt)",
+            "greet": "Greetings, traveller!",
+            "farewell": "Farewell.",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I am Domizian."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "You might deem me a sage and a scholar."
+                },
+                {
+                    "words": [
+                        "daniel"
+                    ],
+                    "text": "He is the governor of Edron and grandmaster of the Knights of Banor's Blood. I made his acquaintance some years ago, when he was visiting Darashia."
+                },
+                {
+                    "words": [
+                        "leader"
+                    ],
+                    "text": "In case you talk about the werehyaena alpha leader: Her name is Rhargu. She lives deep down in the werehyaena lairs together with her pack."
+                },
+                {
+                    "words": [
+                        "rhargu"
+                    ],
+                    "text": "She's a werehyaena. The leader of the pack that causes so much trouble around Darashia."
+                },
+                {
+                    "words": [
+                        "special"
+                    ],
+                    "text": "The werelions are special among the therianthropes. We are not weak-willed victims of the curse. We control it. That means we can change form at will and are not feral beasts as soon as the full moon rises."
+                },
+                {
+                    "words": [
+                        "therianthropes"
+                    ],
+                    "text": "Therianthropy is the ability of human beings to metamorphose into other animals. The most well known form of therianthropy is found in stories concerning werewolves. ...\nBut there are many others, too, like bears, hyaenas or lions."
+                }
+            ]
+        }
+    ]
+}

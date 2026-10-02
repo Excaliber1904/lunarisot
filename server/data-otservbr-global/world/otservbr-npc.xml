@@ -3169,4 +3169,8 @@
 	<npc centerx="33783" centery="32571" centerz="8" radius="1">
 		<npc name="Vasko" x="0" y="0" z="8" spawntime="60" />
 	</npc>
+	<!-- LunarisOT: An Ancient Feud (Grimvale Quest, deploy/LION-SANCTUM-DESIGN.md); places from the client's map data -->
+	<npc centerx="33262" centery="32463" centerz="6" radius="1">
+		<npc name="Domizian" x="0" y="0" z="6" spawntime="60" />
+	</npc>
 </npcs>

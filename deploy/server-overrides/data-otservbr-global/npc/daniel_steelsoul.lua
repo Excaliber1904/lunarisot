@@ -71,6 +71,21 @@ local function creatureSayCallback(npc, creature, type, message)
 	elseif npcHandler:getTopic(playerId) == 20 and MsgContains(message, "no") then
 		npcHandler:say("Be more careful with your words!", npc, creature)
 		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "lion") then
+		-- LunarisOT: An Ancient Feud starts here (CipSoft transcript, data-otservbr-global/lib/quests/ancient_feud.lua)
+		npcHandler:say("Lately I heard rumours about the curse. That it has spread to the Darama Desert and that the lions there could also be were-creatures. Do you want to get to the bottom of it?", npc, creature)
+		npcHandler:setTopic(playerId, 30)
+	elseif npcHandler:getTopic(playerId) == 30 and MsgContains(message, "yes") then
+		npcHandler:say({
+			"Then please travel to Darashia and search for a man called Domizian. He lives in a house at the harbour. I know him for many years, he's a trustworthy friend. ...",
+			"I'm sure, he can tell you more about the curse in the Darama Desert.",
+		}, npc, creature)
+		if AncientFeud.stage(player) < AncientFeud.STAGE.SENT then
+			AncientFeud.setStage(player, AncientFeud.STAGE.SENT)
+		end
+		npcHandler:setTopic(playerId, 0)
+	elseif npcHandler:getTopic(playerId) == 30 and MsgContains(message, "no") then
+		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "mission") then
 		if player:getStorageValue(Storage.Quest.U8_1.TibiaTales.AgainstTheSpiderCult) < 1 then
 			npcHandler:setTopic(playerId, 1)
