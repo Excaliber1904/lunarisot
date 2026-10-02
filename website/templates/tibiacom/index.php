@@ -146,7 +146,7 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 						</summary>
 						<div class="lx-cat__items" id="<?php echo $lxE($lxCat['id']); ?>_Submenu">
 <?php foreach ($lxCat['items'] as $lxItem) { ?>
-							<a class="lx-cat__item<?php echo $lxItem['on'] ? ' is-active' : ''; ?>" id="submenu_<?php echo $lxE($lxItem['key']); ?>" href="<?php echo $lxE($lxItem['link_full']); ?>"<?php echo $lxItem['blank'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo $lxItem['on'] ? ' aria-current="page"' : ''; ?><?php echo $lxItem['style_color'] ? ' ' . $lxItem['style_color'] : ''; ?>><?php echo $lxE($lxItem['name']); ?></a>
+							<a href="<?php echo $lxE($lxItem['link_full']); ?>" class="lx-cat__item<?php echo $lxItem['on'] ? ' is-active' : ''; ?>" id="submenu_<?php echo $lxE($lxItem['key']); ?>"<?php echo $lxItem['blank'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo $lxItem['on'] ? ' aria-current="page"' : ''; ?><?php echo $lxItem['style_color'] ? ' ' . $lxItem['style_color'] : ''; ?>><?php echo $lxE($lxItem['name']); ?></a>
 <?php } ?>
 						</div>
 					</details>

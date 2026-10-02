@@ -26,7 +26,8 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 		return '<div class="lx-today__boost"><span class="lx-today__label">' . $label . '</span>' . $body . '</div>';
 	};
 	?>
-<section class="lx-panel lx-sbox lx-today" id="LunarisTodayBox">
+<div id="LunarisTodayBox">
+<section class="lx-panel lx-sbox lx-today">
 	<h2 class="lx-sbox__head">Today</h2>
 	<div class="lx-today__boosts"><?= $boost(\LunarisEvents\Today::creature(), 'Creature') . $boost(\LunarisEvents\Today::boss(), 'Boss') ?></div>
 	<?php if ($next !== null) { ?>
@@ -37,7 +38,8 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 		<span><?= ($active ? 'until ' : '') . $e(\LunarisEvents\EventCalendar::formatTime($at)) ?> <?= $e(\LunarisEvents\EventCalendar::zone($at)) ?></span>
 	</p>
 	<?php } ?>
-	<div class="lx-sbox__foot"><a class="lx-sbox__more" href="<?= $e(getLink('events')) ?>">Event Schedule &rsaquo;</a></div>
+	<div class="lx-sbox__foot"><a class="lx-sbox__more" href="<?= $e(getLink('events')) ?>">Event Schedule &raquo;</a></div>
 </section>
+</div>
 	<?php
 })();
