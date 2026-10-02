@@ -243,5 +243,33 @@ p5_check(str_contains($set, 'PHPSESSID=') && stripos($set, 'HttpOnly') !== false
 $common = (string)file_get_contents($root . '/website/common.php');
 p5_check((bool)preg_match("/'secure'\s*=>\s*isHttps\(\)/", $common), 'the session cookie is Secure on HTTPS (checked on the VPS too: tracker)');
 
-echo $failed ? "$failed p5_check(s) failed\n" : "all checks passed\n";
+// --- 9. Security headers (PHP level; nginx adds them to static files and HSTS on HTTPS) --------------------------
+foreach (['/', '/admin/', '/account/create', '/no-such-page-p5'] as $p) {
+	[$s, $h] = p5_http('GET', $p);
+	$one = static fn(string $name): string => (string)($h[$name][0] ?? '');
+	$csp = $one('content-security-policy-report-only') ?: $one('content-security-policy');
+	$ok = $one('x-content-type-options') === 'nosniff' && $one('x-frame-options') === 'SAMEORIGIN'
+		&& $one('referrer-policy') === 'strict-origin-when-cross-origin' && str_contains($one('permissions-policy'), 'camera=()')
+		&& !isset($h['x-powered-by']);
+	p5_check($ok, "$p ($s): nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, no X-Powered-By");
+	$need = ["default-src 'self'", "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", 'https://checkout.stripe.com', 'https://www.paypal.com', "worker-src 'self'", 'report-uri /csp-report'];
+	$missing = array_filter($need, static fn($n) => !str_contains($csp, $n));
+	p5_check($csp !== '' && !$missing, "$p: the Content-Security-Policy is sent" . ($missing ? ' (missing: ' . implode(', ', $missing) . ')' : ''));
+}
+$log = $root . '/website/system/logs/csp-report.log';
+$marker = 'p5-security-' . bin2hex(random_bytes(4));
+$c = curl_init(SITE . '/csp-report');
+curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_HTTPHEADER => ['Content-Type: application/csp-report'], CURLOPT_POSTFIELDS => json_encode(['csp-report' => ['document-uri' => SITE . '/', 'violated-directive' => 'img-src', 'blocked-uri' => 'https://' . $marker . '.example/x.png']])]);
+curl_exec($c);
+$code = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+curl_close($c);
+$lines = is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [];
+$found = (bool)preg_grep('/' . $marker . '/', $lines);
+p5_check($code === 204 && $found, "a CSP report is answered 204 and logged in system/logs/csp-report.log ($code)");
+if ($found) { // keep the log for real reports only
+	$keep = array_filter($lines, static fn($l) => !str_contains($l, $marker));
+	file_put_contents($log, $keep ? implode("\n", $keep) . "\n" : '');
+}
+
+echo $failed ? "$failed check(s) failed\n" : "all checks passed\n";
 exit($failed ? 1 : 0);
