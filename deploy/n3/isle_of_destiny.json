@@ -1,0 +1,3575 @@
+{
+	"city": "Isle of Destiny",
+	"note": "N3 (deploy/LAUNCH-PLAN.md), built from CipSoft's transcripts (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny) with the owner's choices of 2026-10-01: the vocation masters' topics and quiz now, the vocation itself later; the festival talk now, the tour steps and gifts later; Kurt's city talk now, his passage later; Willem included. The questions that depend on the vocation or the last question run in IsleOfDestiny.dialogue (data-otservbr-global/lib/others/isle_of_destiny.lua). Left as it is: the Weaponmaster (his first weapon is the route). The route (N4): the masters' last \"yes\", the festival steps, the training weapons, Kurt's passage, the greetings that depend on the tour.",
+	"npcs": [
+		{
+			"name": "Captain Kurt",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Captain_Kurt.txt); greeting for players without a vocation; vocations keep the usual greeting (theirs offers the passage: N4)",
+			"keywords": [
+				{
+					"words": [
+						"kurt"
+					],
+					"text": "Hrm?"
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "Ya must have one if ya wanna leave here. Need some power before going to the main continent, aye!"
+				},
+				{
+					"words": [
+						"main"
+					],
+					"text": "Y'chose a peaceful world. Ain't much danger from other guys. Just beware the monsters, y'know. Wanna go there, ask fo' a passage."
+				},
+				{
+					"words": [
+						"masters"
+					],
+					"text": "Lemme get this right, ahum. Estrella, Hykrion, Narai and Yandur. Aye, that's it."
+				},
+				{
+					"words": [
+						"ship"
+					],
+					"text": "She's pretty, ain't she? Will bring ya almost anywhere. Though a young seadog such as you should consider to travel to Hector's Peninsula first. The traver is fo' free. Just once though! Gotta ask fo' a passage."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "Harr. My training partner, aye. Talk t'him for knight info."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "Rock solid vocation. Easy t'play, hard t'master."
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "Can be nice t'have a healer around. Talk t'him for druid info."
+				},
+				{
+					"words": [
+						"druid"
+					],
+					"text": "Decent vocation. Healing's always nice."
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "Scary lady. Makes me feel sorta stupid at times. Talk t'her for sorcerer info."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "Turns out pretty powerful in the end."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "Harrrrrrrrrr. Nuff said. Talk t'her for paladin info."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "I prefer t'have my enemies closer to my face than those distance fighters. Harrr."
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "A shop without rum or beer ain't a good shop. Just my opinion, man."
+				},
+				{
+					"words": [
+						"tibia"
+					],
+					"text": "That's how the whole place is called."
+				},
+				{
+					"words": [
+						"rookgaard"
+					],
+					"text": "Nah, y'dun wanna go back there."
+				},
+				{
+					"words": [
+						"ab'dendriel"
+					],
+					"text": "Ab... Den... wha'ever, I never get that spelling right. Main city of the elves, lots of trees 'n stuff. Very cosy and safe I guess if yer fond of nature. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"ankrahmun"
+					],
+					"text": "Only for premium travellers! Desert pyramid city close to the ocean, far too hot and dry for my taste. But word is there are good hunting grounds nearby. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"carlin"
+					],
+					"text": "A city ruled by crazy amazon women! Blimey! Depends on yer taste whether ya think that's good or not. Harr. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"darashia"
+					],
+					"text": "Only for premium travellers! One of the two desert cities. Built around an oasis. Decent location for a newcomer. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"edron"
+					],
+					"text": "Only for premium travellers! Quiet little castle city on an island in the north-eastern part of Tibia. Good place for starters, really. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"liberty bay"
+					],
+					"text": "Only for premium travellers! Liberty Bay is on an island group in the South Seas. Pirates 'n stuff, y'know. Gotta be careful, but good hunting location. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"port hope"
+					],
+					"text": "Only for premium travellers! Port Hope is an outpost right in the middle of the jungle. Who'd want to go there?? Except for really crazy adventurers? I can sail there if ya like."
+				},
+				{
+					"words": [
+						"thais"
+					],
+					"text": "Old-school city. Actually the oldest main city in Tibia. Be careful on those streets, there're bandits everywhere. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"venore"
+					],
+					"text": "Harrr, one of the richest cities, filled with merchants. Dunno though why they built it over a stinking swamp though. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"kazordoon"
+					],
+					"text": "The underground dwarven city. Doesn't have a real harbour, so I can't bring ya there, y'know."
+				},
+				{
+					"words": [
+						"yalahar"
+					],
+					"text": "Now that must be one o' the biggest cities I've ever seen. Might be not cosy for a newcomer like yerself though. And I can't sail there anyway... they don't let everyone enter their fine pretty harbour, y'know."
+				},
+				{
+					"words": [
+						"rathleton"
+					],
+					"text": "Curious place for sure. Full of strange machines and monsters. Would be quite dangerous for ye'. I don't know who to traverse the treacherous reefs around the isle anyway."
+				},
+				{
+					"words": [
+						"svargrond"
+					],
+					"text": "Nah, can't bring ya there. Those nordic barbarians have their own rules of who they wanna let live in their city. But go there sometime, heard it's quite interesting."
+				},
+				{
+					"words": [
+						"roshamuul"
+					],
+					"text": "Dangerous area, for sure. Far too dangerous for someone like you. A place of demons and nightmares they say. The inquisition would never allow me to drop you into your sure death."
+				},
+				{
+					"words": [
+						"krailos"
+					],
+					"text": "That's a faraway grassland, inhabited by savage ogres."
+				},
+				{
+					"words": [
+						"premium"
+					],
+					"text": "Some regions in the world can't be accessed by everyone. Gotta pay, y'know? If y'spend some real cash fo' premium time, I can bring ya t'much cooler locations."
+				}
+			],
+			"farewell": "Hrrrm. Better y'stay here for a bit, aight.",
+			"walkaway": "Hrrrrm. And a good day to you, too!",
+			"dialogue": {
+				"greet": {
+					"none": "How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
+				}
+			},
+			"test": [
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrrrm. Better y'stay here for a bit, aight.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
+				],
+				[
+					"kurt",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrm?\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Druid Yandur",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Druid_Yandur.txt); the lecture and quiz for players without a vocation; becoming a druid is the island route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"heal"
+					],
+					"text": "I just ran out of mana - but simply use that rune on my table on yourself to get healed."
+				},
+				{
+					"words": [
+						"name"
+					],
+					"text": "My name is Yandur Brighthand. I was told I had some elvish roots."
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "My name means 'servant of the holy' in an old language."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "I teach new Tibians the basic knowledge about druids."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "Knights are capable fighters and excellent blockers. Talk to Hykrion if you want to know more."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "He's never afraid to fight for his friends. He can have quite a bad temper, though, if you catch him on the wrong foot."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "Paladins are very good distance fighters and even blessed with some magic skills. Talk to Narai if you want to know more."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "One of the most warmhearted and gentle people I know."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "Sorcerers are on the more destructive side of elemental magic, but otherwise very similar to us. Talk to Estrella if you want to know more."
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "I respect every being... even if it's as arrogant and self-centred as Estrella, haha. Just kidding, below the surface she is a decent person."
+				},
+				{
+					"words": [
+						"druids"
+					],
+					"text": "As a druid, your spirit is close to nature and its powers. Your aim is also to protect your friends with powerful healing magic. Don't assume, though, that druids are weak and can't defend themselves. ...\nOur magic is as strong as that of sorcerers, just in a different way. Whereas sorcerers call forth hellfire and death itself, druids ask nature for assistance to conjure powerful ice storms and rock showers. ...\nLike all magicians, we do not have that much health and should be careful when fighting strong monsters, but we can easily keep distance and deal great damage anyway. ...\nThat's why druids are welcome in parties not only as healers and supporters but also as fighters. ...\nLast but not least, we can create runes storing magic power and enchant gems at elemental shrines to be used in weapons. Once a druid reaches level 20, he or she can receive a vocation promotion and become an elder druid. ...\nThat's it! If you need other information, let me know."
+				},
+				{
+					"words": [
+						"kurt"
+					],
+					"text": "I rather avoid his company. He's a little too rough for my taste."
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "I don't need to shop at his booth. Nature gives me everything that I need."
+				},
+				{
+					"words": [
+						"vocations"
+					],
+					"text": "This might be one of the biggest choices you have to make. All the vocations - druids, sorcerers, paladins and knights - have their good sides."
+				},
+				{
+					"words": [
+						"information"
+					],
+					"text": "Which information do you require? I can tell you about druids, spells, monsters, rods, runes, potions, shrines or equipment as well as about some other topics, just ask me."
+				},
+				{
+					"words": [
+						"spells"
+					],
+					"text": "We know a range of instant spells such as 'Ice Strike', for example, with which we can deal direct damage. We can also cast magic onto blank runes to turn them into magic runes to be used whenever we need them ...\nYour magic will do more damage the higher your magic level is. Our most devastating spells are called 'Wrath of Nature' and 'Eternal Winter'. ...\nOnly really experienced druids can unleash their power, though. You can buy new spells in each city, just look for a druid trainer."
+				},
+				{
+					"words": [
+						"magic level"
+					],
+					"text": "With each spell you cast, you will slowly get better at using magic. Those 'magic levels' are similar to character levels. With each new level, you will deal more damage with your spells."
+				},
+				{
+					"words": [
+						"monsters"
+					],
+					"text": "As a young druid you won't be able to kill strong monsters all by yourself. For this reason you should rather team up with a friend or hunt easy monsters. ...\nTrolls or rotworms, for example, are good monsters for a start, or anything that is slow enough for you to hit it with your magic rod while outrunning it."
+				},
+				{
+					"words": [
+						"rods"
+					],
+					"text": "Rods are very useful magical tools for druids. They are also really easy to use - simply equip one like you would a weapon and aim at a monster to unleash a magic attack which consumes mana. ...\nAs a new druid, you can find your first rod in the cellar of this building. Currently, there are eight different rods. The higher your level, the more powerful is the rod that you can use."
+				},
+				{
+					"words": [
+						"runes"
+					],
+					"text": "We can cast magic onto blank runes to turn them into magic runes to be used whenever we need them. Popular rune spells are 'Stone Shower' or 'Stalagmite'."
+				},
+				{
+					"words": [
+						"potions"
+					],
+					"text": "For us druids, only mana potions are actually interesting. We usually don't need health potions since we have healing spells. ...\nMana potions can be bought in different sizes and in each large city from the magic shop. They will come in handy once you run out of mana. ...\nSimply use one on yourself to drink it and refill your magical energy. They aren't cheap, though, so you might want to save your money until it's really worth it."
+				},
+				{
+					"words": [
+						"mana"
+					],
+					"text": "Our magic energy. Each spell costs mana and will decrease your magical energy, but your mana storage slowly refills itself as long as you regularly eat something. You can also use potions to fill up your mana instantly."
+				},
+				{
+					"words": [
+						"equipment"
+					],
+					"text": "We don't really rely on protective equipment because we actually try to avoid close contact. It's better for us to wear light gear such as robes so that we can save our capacity for resources like runes."
+				},
+				{
+					"words": [
+						"armor"
+					],
+					"text": "Although we can wear most heavy armors, it's preferable for us to wear light gear such as robes and save our capacity for resources."
+				},
+				{
+					"words": [
+						"capacity"
+					],
+					"text": "Each item has a certain weight. Capacity determines how much resources and other things you can carry around with you. With each character level, you can carry a little bite more. However, druids will never be able to carry as much as a knight."
+				},
+				{
+					"words": [
+						"robes"
+					],
+					"text": "I keep comfortable robes for new druids in the cellar of this building."
+				},
+				{
+					"words": [
+						"shrines"
+					],
+					"text": "From every main city, special portals close to the local depot lead to elemental shrines. Common gems can be used on these shrines to enchant them with elemental powers which then can be used on knight weapons."
+				},
+				{
+					"words": [
+						"depot"
+					],
+					"text": "A depot is basically some sort of a locker room - each large city has at least one. You can store your belongings there safely."
+				},
+				{
+					"words": [
+						"city"
+					],
+					"text": "There are many cities worthwhile staying in. The captain can tell you more. My personal favourite? The elvish city."
+				},
+				{
+					"words": [
+						"elvish"
+					],
+					"text": "The most popular elvish city is Ab'Dendriel. It's almost completely made of plants and trees, you should visit it!"
+				},
+				{
+					"words": [
+						"captain"
+					],
+					"text": "You'll find him just to the north, up the hill and on the ship docking there."
+				},
+				{
+					"words": [
+						"ship"
+					],
+					"text": "It's docked north of here. Once you decided which city you want to move to from here, he'll bring you there."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "I know a lot about magic, what's of interest to you? I can tell you about elements, spells or runes."
+				},
+				{
+					"words": [
+						"elements"
+					],
+					"text": "There are six elements in Tibia: fire, energy, ice, earth, holy and death. Each element has its counterpart against which it is especially effective."
+				},
+				{
+					"words": [
+						"fire"
+					],
+					"text": "Sorcerers are best at using fire magic, but we also have some basic fire magic at our disposal. I recommend using it against earth creatures such as spiders."
+				},
+				{
+					"words": [
+						"energy"
+					],
+					"text": "Energy is one of the main strengths that sorcerers have. The basic spells which druids can use work well against ice or water creatures such as polar bears."
+				},
+				{
+					"words": [
+						"ice"
+					],
+					"text": "One of the great forces of nature. We can call powerful ice storms to fight fire monsters such as fire elementals."
+				},
+				{
+					"words": [
+						"earth"
+					],
+					"text": "Earth itself will come to our help when we ask for it. Our earth spells are very good against energy creatures and spirit beings. Some even poison the enemy."
+				},
+				{
+					"words": [
+						"holy"
+					],
+					"text": "Holy magic has been researched by paladins. It's especially feared by undead monsters like skeletons."
+				},
+				{
+					"words": [
+						"death"
+					],
+					"text": "Death defies life. Go away with that!"
+				}
+			],
+			"farewell": "Farewell |PLAYERNAME|, may you always have friends in your company.",
+			"walkaway": "Leaving without a friendly word... what a pity.",
+			"voices": [
+				"Follow your instincts and let nature guide you.",
+				"Are you injured? Come and get a free healing at my little hut.",
+				"Sometimes it's not the loudest voice which has the most valuable information to give."
+			],
+			"dialogue": {
+				"vocation": "druid",
+				"greet": {
+					"none": "Welcome to my humble hut, |PLAYERNAME|! Are you interested in learning something about the druid vocation?",
+					"own": "Welcome, my dear druid friend |PLAYERNAME|! I'm sure you are looking for information - I will also gladly heal you if you are injured!"
+				},
+				"entries": [
+					{
+						"words": [
+							"information"
+						],
+						"text": "Depending on how much time you have, I can either give you the short or the detailed version. Choose whatever suits you most!",
+						"next": "lecture",
+						"none": true
+					}
+				],
+				"states": {
+					"lecture": {
+						"answers": [
+							{
+								"words": [
+									"short"
+								],
+								"text": "In short: Druids are focused on ice, earth and healing magic. We use runes, spells and rods to hunt our enemies and usually try to avoid body contact. Easy, right?"
+							},
+							{
+								"words": [
+									"detailed",
+									"long"
+								],
+								"text": "That's wonderful. As a druid, your spirit is close to nature and its powers. Your aim is also to protect your friends with powerful healing magic. Can you follow me so far?",
+								"next": "d1"
+							}
+						]
+					},
+					"d1": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. Don't assume that druids are weak and can't defend themselves. Our magic is as strong as that of sorcerers, just in a different way. Do you understand that so far?",
+								"next": "d2"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, in short, druids use nature spells and healing magic. Can you follow me so far?",
+								"next": "d1"
+							}
+						]
+					},
+					"d2": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. Whereas sorcerers call forth hellfire and death itself, druids ask nature for assistance to conjure powerful ice storms and rock showers. Can you follow me so far?",
+								"next": "d3"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "To say it in easy words: Druids and sorcerers have similar powers, but different types of spells. Do you understand that so far?",
+								"next": "d2"
+							}
+						]
+					},
+					"d3": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. Like all mages, we do not have that much health and should be careful when fighting strong monsters, but we can easily keep our distance and deal great damage anyway. Do you understand?",
+								"next": "d4"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "I said, the difference between sorcerer and druid spells is the focus. Sorcerers use black magic and druids white magic, so to speak. Can you follow me so far?",
+								"next": "d3"
+							}
+						]
+					},
+					"d4": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. Last but not least, we can create runes storing magic power and enchant gems at elemental shrines to be used in weapons. Do you understand that so far?",
+								"next": "d5"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "To put this differently: Don't get hit by monsters. Rather shoot spells on them from a distance as druids don't have a lot of hit points. Do you understand?",
+								"next": "d4"
+							}
+						]
+					},
+					"d5": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Once a druid reaches character level 20, he or she can receive a vocation promotion and become an elder druid. Did you listen to everything I told you?",
+								"next": "d6"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, I just said that druids can create runes and enchant gems which are used in weapons. Do you understand that so far?",
+								"next": "d5"
+							}
+						]
+					},
+					"d6": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "So, dear |PLAYERNAME|, let's test your newly gained knowledge! Let me ask you: How is a promoted druid called? Master Druid, Elder Druid or Royal Druid?",
+								"next": "q1"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Again, at level 20 a druid can be promoted to an elder druid. Did understand everything I told you?",
+								"next": "d6"
+							}
+						]
+					},
+					"q1": {
+						"answers": [
+							{
+								"words": [
+									"royal"
+								],
+								"text": "I'm sorry |PLAYERNAME|, but the paladins are the ones which gain a 'Royal' title. We druids will become 'Elder'. Another question for you: Name one of the elements which we mastered - is it ice, holy or fire?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"master"
+								],
+								"text": "I'm sorry |PLAYERNAME|, but the sorcerers are the ones which gain a 'Master' title. We druids will become 'Elder'. Another question for you: Name one of the elements which we mastered - is it ice, holy or fire?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"elder"
+								],
+								"text": "Yes, well done! Elder druids are well respected among Tibians. Another question for you: Name one of the elements which we mastered - is it ice, holy or fire?",
+								"next": "q2"
+							}
+						],
+						"any": {
+							"text": "This isn't an answer to my question, |PLAYERNAME|. Please think again: how is a promoted druid called? Master Druid, Elder Druid or Royal Druid?",
+							"next": "q1"
+						}
+					},
+					"q2": {
+						"answers": [
+							{
+								"words": [
+									"holy"
+								],
+								"text": "Although one can easily mistake healing magic for 'holy magic', it's not the same thing. Only paladins can use holy magic. So just try again: Fire, Ice or earth?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"fire"
+								],
+								"text": "That's rather a sorcerer's job, although we can use some basic fire magic, too. You may want to try again: Ice or holy?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"earth"
+								],
+								"text": "Although that wasn't one of the answers I gave you, you're right, earth is also correct. Next question: Where are magically enchanted gems used? In weapons, as decoration or as food?",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"death"
+								],
+								"text": "No! Death magic is mainly for sorcerers and I personally don't like it. Although, druids can use some basic death magic, too. You may want to try again: Ice, fire or holy?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"energy"
+								],
+								"text": "That's rather a sorcerer's job, although we can use some basic energy magic, too. You may want to try again: Ice, fire or holy?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"ice"
+								],
+								"text": "Very good |PLAYERNAME|, you remembered that detail about the ice storms. Next question: Where are magically enchanted gems used? In weapons, as decoration or as food?",
+								"next": "q3"
+							}
+						]
+					},
+					"q3": {
+						"answers": [
+							{
+								"words": [
+									"food"
+								],
+								"text": "Nyargh! I hope you don't ruin your teeth when trying to bite on them...! They are used on weapons to add elemental damage. ...\nI have one last question for you, |PLAYERNAME|. What do you think a druid will spend most of his money on - buying runes or buying weapons?",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"decoration"
+								],
+								"text": "Well... although some may use them for decoration, that's not their main purpose. They are used on weapons to add elemental damage. ...\nI have one last question for you, |PLAYERNAME|. What do you think a druid will spend most of his money on - buying runes or buying weapons?",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"weapons",
+									"weapon"
+								],
+								"text": "Right, enchanted gems add elemental damage to weapons. I have one last question for you, |PLAYERNAME|. What do you think a druid will spend most of his money on - buying runes or buying weapons?",
+								"next": "q4"
+							}
+						]
+					},
+					"q4": {
+						"answers": [
+							{
+								"words": [
+									"weapons",
+									"weapon"
+								],
+								"text": "Although we can use weapons, spells and runes are so much more effective. This is why we usually buy runes and mana potions. That was easy, don't you think?",
+								"next": "q5"
+							},
+							{
+								"words": [
+									"runes",
+									"rune"
+								],
+								"text": "Right, although we need of course some basic equipment, most of our money is spent on buying new runes and mana potions. That was easy, don't you think?",
+								"next": "q5"
+							}
+						]
+					},
+					"q5": {
+						"answers": [
+							{
+								"words": [
+									"no",
+									"yes"
+								],
+								"text": "Well, anyway |PLAYERNAME|, after having learnt a few basic things about druids, do you think that vocation would be fine for you?",
+								"next": "q6"
+							}
+						]
+					},
+					"q6": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, the other vocations have their own advantages and disadvantages. Maybe you will find something more suitable for you by talking to Hykrion, Estrella and Narai. Come and talk to me anytime!"
+							},
+							{
+								"words": [
+									"druid",
+									"yes"
+								],
+								"text": "Are you sure that you have all needed information and are ready to become a druid forever?",
+								"next": "sure"
+							}
+						]
+					},
+					"sure": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "I'll give you all the information you require. The short version or the long version?",
+								"next": "lecture"
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, may you always have friends in your company.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(2) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Welcome, my dear druid friend |PLAYERNAME|! I'm sure you are looking for information - I will also gladly heal you if you are injured!"
+				],
+				[
+					"information",
+					"Which information do you require? I can tell you about druids, spells, monsters, rods, runes, potions, shrines or equipment as well as about some other topics, just ask me."
+				],
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, may you always have friends in your company.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Welcome to my humble hut, |PLAYERNAME|! Are you interested in learning something about the druid vocation?"
+				],
+				[
+					"information",
+					"Depending on how much time you have, I can either give you the short or the detailed version. Choose whatever suits you most!"
+				],
+				[
+					"short",
+					"In short: Druids are focused on ice, earth and healing magic. We use runes, spells and rods to hunt our enemies and usually try to avoid body contact. Easy, right?"
+				],
+				[
+					"information",
+					"Depending on how much time you have, I can either give you the short or the detailed version. Choose whatever suits you most!"
+				],
+				[
+					"detailed",
+					"That's wonderful. As a druid, your spirit is close to nature and its powers. Your aim is also to protect your friends with powerful healing magic. Can you follow me so far?"
+				],
+				[
+					"no",
+					"Well, in short, druids use nature spells and healing magic. Can you follow me so far?"
+				],
+				[
+					"yes",
+					"Good. Don't assume that druids are weak and can't defend themselves. Our magic is as strong as that of sorcerers, just in a different way. Do you understand that so far?"
+				],
+				[
+					"no",
+					"To say it in easy words: Druids and sorcerers have similar powers, but different types of spells. Do you understand that so far?"
+				],
+				[
+					"yes",
+					"Good. Whereas sorcerers call forth hellfire and death itself, druids ask nature for assistance to conjure powerful ice storms and rock showers. Can you follow me so far?"
+				],
+				[
+					"no",
+					"I said, the difference between sorcerer and druid spells is the focus. Sorcerers use black magic and druids white magic, so to speak. Can you follow me so far?"
+				],
+				[
+					"yes",
+					"Good. Like all mages, we do not have that much health and should be careful when fighting strong monsters, but we can easily keep our distance and deal great damage anyway. Do you understand?"
+				],
+				[
+					"no",
+					"To put this differently: Don't get hit by monsters. Rather shoot spells on them from a distance as druids don't have a lot of hit points. Do you understand?"
+				],
+				[
+					"yes",
+					"Good. Last but not least, we can create runes storing magic power and enchant gems at elemental shrines to be used in weapons. Do you understand that so far?"
+				],
+				[
+					"no",
+					"Well, I just said that druids can create runes and enchant gems which are used in weapons. Do you understand that so far?"
+				],
+				[
+					"yes",
+					"Once a druid reaches character level 20, he or she can receive a vocation promotion and become an elder druid. Did you listen to everything I told you?"
+				],
+				[
+					"no",
+					"Again, at level 20 a druid can be promoted to an elder druid. Did understand everything I told you?"
+				],
+				[
+					"yes",
+					"So, dear |PLAYERNAME|, let's test your newly gained knowledge! Let me ask you: How is a promoted druid called? Master Druid, Elder Druid or Royal Druid?"
+				],
+				[
+					"what",
+					"This isn't an answer to my question, |PLAYERNAME|. Please think again: how is a promoted druid called? Master Druid, Elder Druid or Royal Druid?"
+				],
+				[
+					"royal druid",
+					"I'm sorry |PLAYERNAME|, but the paladins are the ones which gain a 'Royal' title. We druids will become 'Elder'. Another question for you: Name one of the elements which we mastered - is it ice, holy or fire?"
+				],
+				[
+					"holy",
+					"Although one can easily mistake healing magic for 'holy magic', it's not the same thing. Only paladins can use holy magic. So just try again: Fire, Ice or earth?"
+				],
+				[
+					"fire",
+					"That's rather a sorcerer's job, although we can use some basic fire magic, too. You may want to try again: Ice or holy?"
+				],
+				[
+					"death",
+					"No! Death magic is mainly for sorcerers and I personally don't like it. Although, druids can use some basic death magic, too. You may want to try again: Ice, fire or holy?"
+				],
+				[
+					"energy",
+					"That's rather a sorcerer's job, although we can use some basic energy magic, too. You may want to try again: Ice, fire or holy?"
+				],
+				[
+					"ice",
+					"Very good |PLAYERNAME|, you remembered that detail about the ice storms. Next question: Where are magically enchanted gems used? In weapons, as decoration or as food?"
+				],
+				[
+					"food",
+					"Nyargh! I hope you don't ruin your teeth when trying to bite on them...! They are used on weapons to add elemental damage. ...\nI have one last question for you, |PLAYERNAME|. What do you think a druid will spend most of his money on - buying runes or buying weapons?"
+				],
+				[
+					"runes",
+					"Right, although we need of course some basic equipment, most of our money is spent on buying new runes and mana potions. That was easy, don't you think?"
+				],
+				[
+					"yes",
+					"Well, anyway |PLAYERNAME|, after having learnt a few basic things about druids, do you think that vocation would be fine for you?"
+				],
+				[
+					"yes",
+					"Are you sure that you have all needed information and are ready to become a druid forever?"
+				],
+				[
+					"no",
+					"I'll give you all the information you require. The short version or the long version?"
+				],
+				[
+					"long",
+					"That's wonderful. As a druid, your spirit is close to nature and its powers. Your aim is also to protect your friends with powerful healing magic. Can you follow me so far?"
+				],
+				[
+					"name",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Yandur Brighthand. I was told I had some elvish roots.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Knight Hykrion",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Knight_Hykrion.txt); the questions, lecture and quiz for players without a vocation; becoming a knight is the island route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"how are you"
+					],
+					"text": "To be honest, I have a sore arm. I think I trained my sword fighting too much last night."
+				},
+				{
+					"words": [
+						"thank you"
+					],
+					"text": "Oh, you're very welcome! And how polite of you, I wish you a great day!"
+				},
+				{
+					"words": [
+						"tibia"
+					],
+					"text": "This is the world we live in."
+				},
+				{
+					"words": [
+						"captain",
+						"ship"
+					],
+					"text": "Just go up the hill north from here to find the captain's ship. Once you have picked your vocation, he will bring you to a city of your choice."
+				},
+				{
+					"words": [
+						"city"
+					],
+					"text": "Hm, my favourite city must be Liberty Bay. I like to train and hunt in the nearby dungeons. You have to avoid the slums, though."
+				},
+				{
+					"words": [
+						"liberty bay"
+					],
+					"text": "I think the captain sails there and might be able to tell you a bit more about this wonderful city."
+				},
+				{
+					"words": [
+						"kurt"
+					],
+					"text": "A fine man, a fine man."
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "I think one of these days, he will trip over his own greediness."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "Yes, that's my name. But that's another story and shall be told another time."
+				},
+				{
+					"words": [
+						"story"
+					],
+					"text": "I'm not good at telling stories. In my opinion, the sword is stronger than the word."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "That girl is almost too cute."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "I personally like hunting together with paladins. They kill everything which runs out of my reach, while I keep monsters off their backs. Good symbiosis, I'd say!"
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "Serious guy, but always there when you need him."
+				},
+				{
+					"words": [
+						"druid"
+					],
+					"text": "A druid is a knight's best friend when it comes to healing. With their spells they can save me a whole lot of potions, so I gladly share my experience in exchange."
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "She is a bit snobbish, but don't let that scare you off."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "Sorcerers can be a valuable addition to a party if they can handle their spells well. If not, they might just end up electrocuting their party members."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "As a knight, you will courageously confront your enemies face to face. We are true masters of the sword, the axe and the club - whether we wield two-handers seemingly effortlessly or protect ourselves with shields. ...\nYou will need a lot of combat training since your weapon skill has direct influence on the damage you deal with that type of weapon. ...\nAlso, as knights are not what you would call a talented magician, we heavily rely on healing potions or have a druid friend heal us whenever we fight strong monsters. ...\nOtherwise, our fighting style is quite uncomplicated. When facing enemies which are not that strong, your sword will feel like a knife cutting through butter. ...\nYou also won't need a large supply of different runes or ammunition like mages or paladins do. However, you will need to buy stronger weapons and protective equipment regularly. ...\nNo good hunting party leaves without a knight! Always in the front row and close to action, I'm confident that you'll be able to protect your teammates well. ...\nLast but not least, a level 20 knight can receive a vocation promotion to become an elite knight. That's it! If you need other information, let me know."
+				},
+				{
+					"words": [
+						"promotion",
+						"elite knight"
+					],
+					"text": "Once you are a level 20 knight, it is possible for you to buy a vocation promotion and become an elite knight. Elite knights have a better regeneration and several other advantages. ...\nThis promotion is granted for a fee of 20.000 gold pieces by a Tibian royalty, such as King Tibianus in Thais or Queen Eloise in Carlin. ...\nThis may seem expensive to you now, but it's worth every single gold piece."
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "Choosing your vocation is a big step on your adventure, if not the biggest. It will change your life enormously, whether you become a knight, paladin, sorcerer or druid!"
+				},
+				{
+					"words": [
+						"information"
+					],
+					"text": "Which information do you require? I can tell you about knights, spells, monsters, weapons, potions or equipment as well as about some other topics, just ask me."
+				},
+				{
+					"words": [
+						"spells"
+					],
+					"text": "Although we cannot cast devastating elemental spells, we are not totally excluded from using magic. Besides some minor healing and support spells, we also have some quite useful attack spells. ...\nTake the spell 'Whirlwind Throw' for example - by using it, you will hurl your weapon towards your enemy and deal damage according to your weapon skill and weapon attack value. ...\nOur most powerful attack is called 'Fierce Berserk', which deals a lot of damage to every creature standing right beside you. But don't bother about that one for now... you are still young and have a lot to learn before you can master this attack."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "If you're really into using a lot of magic, rather talk to Estrella or Yandur. They know much more about magic than I do."
+				},
+				{
+					"words": [
+						"mana"
+					],
+					"text": "Our magical energy. Even we knights need some of it."
+				},
+				{
+					"words": [
+						"runes"
+					],
+					"text": "Well, although we don't rely on them, some runes might be useful in certain situations. For example, a destroy field rune can remove magic fields which would otherwise hurt you when walking through them. ...\nMost runes can only be used by magicians, though, and are of no use to us. So be careful when shopping for them!"
+				},
+				{
+					"words": [
+						"elements"
+					],
+					"text": "Best talk to Estrella or Yandur if you want to know more about the elements. They can explain all that complicated magic stuff much better than a humble knight like me."
+				},
+				{
+					"words": [
+						"equipment"
+					],
+					"text": "What do you want to know? I can tell you about weapons, armors and shields."
+				},
+				{
+					"words": [
+						"weapons"
+					],
+					"text": "There are three weapon types which are suited for a knight - swords, axes and clubs. Whenever you strike with a weapon, your skill in using that weapon will rise. ...\nAs a knight, your sword fighting, axe fighting or club fighting skill will rise a lot faster than your distance fighting skill, for example. However, the choice of your weapon type doesn't really matter."
+				},
+				{
+					"words": [
+						"swords"
+					],
+					"text": "After becoming a knight, you can choose a basic sword from the weapon chamber in the cellar. When you feel you need a stronger weapon at some point, you might want to get a serpent sword or a crimson blade. ...\nWillard in Edron sells crimson blades. For other weapons you can try and ask other Tibians politely if they want to trade with you."
+				},
+				{
+					"words": [
+						"axes"
+					],
+					"text": "After becoming a knight, you can choose a basic axe from the weapon chamber in the cellar. When you feel you need a stronger weapon at some point, you might want to get an orcish axe or a barbarian axe. ...\nWillard in Edron sells barbarian axes. For other weapons you can try and ask other Tibians politely if they want to trade with you."
+				},
+				{
+					"words": [
+						"clubs"
+					],
+					"text": "After becoming a knight, you can choose a basic club from the weapon chamber in the cellar. When you feel you need a stronger weapon at some point, you might want to upgrade to a morning star or clerical mace. ...\nWillard in Edron sells clerical maces. For other weapons you can try and ask other Tibians politely if they want to trade with you."
+				},
+				{
+					"words": [
+						"armors"
+					],
+					"text": "There is a brass armor for each new knight in the cellar of this basement. A good upgrade to this would be a scale armor or, even better, a plate armor. ...\nFellow Tibians might have good offers for you on those armors, but you can also buy most of them in armor shops."
+				},
+				{
+					"words": [
+						"shields"
+					],
+					"text": "Once you become a knight, you will find a basic steel shield in the cellar. This will offer enough protection for a while. ...\nSooner or later, you might want to start looking for a better shield - perhaps a viking shield or dwarven shield."
+				},
+				{
+					"words": [
+						"potions"
+					],
+					"text": "Graarr, these greedy potion brewers...! Well, we knights need potions to survive, unless you have a druid friend healing you. ...\nThere are health potions in different sizes, but as a young knight you can only use the normal sized potion which heals about 150 of your hit points. ...\nYou can buy them in each city for 45 gold, even Raffael has them in his small store. When you need healing, use the potion on yourself to drink it."
+				},
+				{
+					"words": [
+						"monsters"
+					],
+					"text": "Our focus on melee fighting is an advantage as well as a disadvantage when killing monsters. We can't kill really strong monsters without using a lot of resources, but ...\n...on the other hand we can hunt quite effectively and at low cost when sticking to weaker monsters. It's a matter of personal taste and how much you are willing to invest, I guess."
+				},
+				{
+					"words": [
+						"capacity"
+					],
+					"text": "Each item has a certain weight. Capacity determines how much resources and other things you can carry around with you. With each character level, you can carry a little bite more. Experienced knights can carry A LOT."
+				}
+			],
+			"farewell": "Farewell |PLAYERNAME|, and may your weapon and mind stay sharp!",
+			"walkaway": "Mind your manners! <grumbles>",
+			"voices": [
+				"All young aspiring adventurers interested in knighthood come here!",
+				"Keep your armor shiny and your blade clean!",
+				"CHAAARGE! HA!",
+				"Strength and courage!"
+			],
+			"dialogue": {
+				"vocation": "knight",
+				"greet": {
+					"none": "Honoured to meet you, |PLAYERNAME|! Are you interested in learning about the knight vocation?",
+					"other": "Welcome, |PLAYERNAME|! I can't convince you anymore to join the rank of a knight, but you will find your own path."
+				},
+				"start": {
+					"none": "start"
+				},
+				"states": {
+					"start": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Yes, that's the attitude you need as a knight - strong-willed and determined! I can either grant you knighthood immediately or give you some more information about us. What's your wish?",
+								"next": "choice"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, if you still need time to take that decision, I understand perfectly. Maybe I can help you with some information?",
+								"next": "lost"
+							}
+						]
+					},
+					"lost": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, what should I say - then not, I won't force you to become a knight nor to listen to information. Come back anytime if you change your mind. Farewell!",
+								"close": true
+							}
+						]
+					},
+					"choice": {
+						"answers": [
+							{
+								"words": [
+									"information"
+								],
+								"text": "I understand not everyone has the time to listen to details. I can give you a short lecture or a rather detailed one. What do you prefer?",
+								"next": "lecture"
+							},
+							{
+								"words": [
+									"knighthood"
+								],
+								"text": "Are you sure that you can fulfil the duties of a knight and that you have all needed information?"
+							}
+						]
+					},
+					"lecture": {
+						"answers": [
+							{
+								"words": [
+									"short"
+								],
+								"text": "In short: Knights are melee fighters using sword, axe and club weapons. We are good tanks, but for stronger monsters we rely heavily on health potions or magicians healing us. Easy to learn, hard to master vocation. Alright?"
+							},
+							{
+								"words": [
+									"detailed"
+								],
+								"text": "Good, I value a patient listener. Patience is a virtue as well as kindness and temperance. You should never abuse the powers given to you! As a knight you will courageously confront your enemies face to face. Understood?",
+								"next": "k1"
+							}
+						]
+					},
+					"k1": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Let's move on. We are true masters of the sword, the axe and the club - whether we wield two-handers seemingly effortlessly or protect ourselves with shields. Can you follow me so far?",
+								"next": "k2"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, what I mean is that knights fight almost always in close combat. Do you understand?",
+								"next": "k1"
+							}
+						]
+					},
+					"k2": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "You'll need a lot of combat training since your weapon skill has direct influence on the damage you deal with that type of weapon. Do you understand that?",
+								"next": "k3"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "To put it in other words, we have a wide range of weapons that we can use - swords, axes and clubs. We also can shield ourselves well. Is that clearer?",
+								"next": "k2"
+							}
+						]
+					},
+					"k3": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Also, as knights are not what you would call a talented magician, we heavily rely on healing potions or have a druid friend heal us whenever we fight strong monsters. Alright?",
+								"next": "k4"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, what I mean is that you can raise, for example, your sword damage by training with a sword. Got that?",
+								"next": "k3"
+							}
+						]
+					},
+					"k4": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Well, otherwise our fighting style is quite uncomplicated. When facing enemies which are weak, your sword will feel like a knife cutting through butter. Got that part?",
+								"next": "k5"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "In short, we spend a lot of money on health potions or need friends to heal us. Do you understand that?",
+								"next": "k4"
+							}
+						]
+					},
+					"k5": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "You also won't need a large supply of different runes or ammunition like mages or paladins do. However, you will need to buy stronger weapons and protective equipment regularly. Can you follow me?",
+								"next": "k6"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, I basically said that hunting as a knight is easy. Target and kill, target and kill. Alright?",
+								"next": "k5"
+							}
+						]
+					},
+					"k6": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "No good hunting party leaves without a knight! Always in the front row and close to action, I'm confident that you will be able to protect your teammates well. Do you understand that?",
+								"next": "k7"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "I simply said you will have to spend money regularly on buying better equipment. Okay?",
+								"next": "k6"
+							}
+						]
+					},
+					"k7": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Last but not least, a level 20 knight can receive a vocation promotion to become an elite knight. Alas! I have some questions for you to check whether you understood how it is to be a knight. Do you think knights are better with magic or with weapons?",
+								"next": "q1"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well in short, a hunting party needs a good tank. Which would be - a knight. Got that?",
+								"next": "k7"
+							}
+						]
+					},
+					"q1": {
+						"answers": [
+							{
+								"words": [
+									"magic"
+								],
+								"text": "No - if you want to use magic well, you should rather become a sorcerer or druid. Knights are mostly weapon users. Do you think knights rather fight in close combat or attack from a distance?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"weapons",
+									"weapon"
+								],
+								"text": "That's right. We may not be good at using spells, but we are weapon masters! So, do knights rather fight in close combat or attack from a distance?",
+								"next": "q2"
+							}
+						]
+					},
+					"q2": {
+						"answers": [
+							{
+								"words": [
+									"distance"
+								],
+								"text": "Although we have some attacks which we can use from a distance, this is not our main strength. Close combat is what we are best at. How about weapons? From the following weapon types, pick one that is NOT usually used by knights: sword, axe or bow?",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"close"
+								],
+								"text": "Very good! Do not fear standing close to the action! As long as you have healing available, you won't fall easily. What about weapons? From the following weapon types, pick one that is NOT usually used by knights: sword, axe or bow?",
+								"next": "q3"
+							}
+						]
+					},
+					"q3": {
+						"answers": [
+							{
+								"words": [
+									"bow",
+									"bows"
+								],
+								"text": "Right, bows are not used by knights but by paladins, well done! I have another question for you. Would you rather spend your money on sturdy armor or on light robes?",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"sword",
+									"swords"
+								],
+								"text": "No, I asked you which weapons we do NOT use. Wielding a sword is quite common for knights, but there're the paladins that use bows. I have another question for you: Would you rather spend you money on sturdy armor or on light robes?",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"axe",
+									"axes"
+								],
+								"text": "No, I asked you which weapons we do NOT use. Wielding an axe is quite common for knights, but there're the paladins that use bows. I have another question for you: Would you rather spend you money on sturdy armor or on light robes?",
+								"next": "q4"
+							}
+						],
+						"any": {
+							"text": "No, no, please stick to the options that I gave you. What is NOT used by knights: sword, axe or bow?",
+							"next": "q3"
+						}
+					},
+					"q4": {
+						"answers": [
+							{
+								"words": [
+									"robes",
+									"robe"
+								],
+								"text": "I'm sorry to say that, but cloth robes won't protect you from monsters as good as sturdy armor does. So, after listening to me for a while, are you still interested in becoming a powerful knight?",
+								"next": "q5"
+							},
+							{
+								"words": [
+									"armor",
+									"armour"
+								],
+								"text": "That's an excellent choice indeed! Buy sturdy armor so you can take attacks even better! So, after listening to me for a while, are you still interested in becoming a powerful knight?",
+								"next": "q5"
+							}
+						],
+						"any": {
+							"text": "You would want to wear that?? No, please answer seriously now, would you buy sturdy armor OR cloth robes to protect yourself?",
+							"next": "q4"
+						}
+					},
+					"q5": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, I won't talk you into it. Maybe you would like to hear what Narai, Estrella and Yandur have to say about the other vocations. Ask me about information anytime."
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, and may your weapon and mind stay sharp!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(3) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Welcome, |PLAYERNAME|! I can't convince you anymore to join the rank of a knight, but you will find your own path."
+				],
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, and may your weapon and mind stay sharp!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Honoured to meet you, |PLAYERNAME|! Are you interested in learning about the knight vocation?"
+				],
+				[
+					"no",
+					"Well, if you still need time to take that decision, I understand perfectly. Maybe I can help you with some information?"
+				],
+				[
+					"no",
+					"Well, what should I say - then not, I won't force you to become a knight nor to listen to information. Come back anytime if you change your mind. Farewell!"
+				],
+				[
+					"hi",
+					"Honoured to meet you, |PLAYERNAME|! Are you interested in learning about the knight vocation?"
+				],
+				[
+					"yes",
+					"Yes, that's the attitude you need as a knight - strong-willed and determined! I can either grant you knighthood immediately or give you some more information about us. What's your wish?"
+				],
+				[
+					"knighthood",
+					"Are you sure that you can fulfil the duties of a knight and that you have all needed information?"
+				],
+				[
+					"yes",
+					false
+				],
+				[
+					"bye",
+					"Farewell |PLAYERNAME|, and may your weapon and mind stay sharp!"
+				],
+				[
+					"hi",
+					"Honoured to meet you, |PLAYERNAME|! Are you interested in learning about the knight vocation?"
+				],
+				[
+					"yes",
+					"Yes, that's the attitude you need as a knight - strong-willed and determined! I can either grant you knighthood immediately or give you some more information about us. What's your wish?"
+				],
+				[
+					"information",
+					"I understand not everyone has the time to listen to details. I can give you a short lecture or a rather detailed one. What do you prefer?"
+				],
+				[
+					"short",
+					"In short: Knights are melee fighters using sword, axe and club weapons. We are good tanks, but for stronger monsters we rely heavily on health potions or magicians healing us. Easy to learn, hard to master vocation. Alright?"
+				],
+				[
+					"information",
+					"Which information do you require? I can tell you about knights, spells, monsters, weapons, potions or equipment as well as about some other topics, just ask me."
+				],
+				[
+					"bye",
+					"Farewell |PLAYERNAME|, and may your weapon and mind stay sharp!"
+				],
+				[
+					"hi",
+					"Honoured to meet you, |PLAYERNAME|! Are you interested in learning about the knight vocation?"
+				],
+				[
+					"yes",
+					"Yes, that's the attitude you need as a knight - strong-willed and determined! I can either grant you knighthood immediately or give you some more information about us. What's your wish?"
+				],
+				[
+					"information",
+					"I understand not everyone has the time to listen to details. I can give you a short lecture or a rather detailed one. What do you prefer?"
+				],
+				[
+					"detailed",
+					"Good, I value a patient listener. Patience is a virtue as well as kindness and temperance. You should never abuse the powers given to you! As a knight you will courageously confront your enemies face to face. Understood?"
+				],
+				[
+					"no",
+					"Well, what I mean is that knights fight almost always in close combat. Do you understand?"
+				],
+				[
+					"yes",
+					"Let's move on. We are true masters of the sword, the axe and the club - whether we wield two-handers seemingly effortlessly or protect ourselves with shields. Can you follow me so far?"
+				],
+				[
+					"no",
+					"To put it in other words, we have a wide range of weapons that we can use - swords, axes and clubs. We also can shield ourselves well. Is that clearer?"
+				],
+				[
+					"yes",
+					"You'll need a lot of combat training since your weapon skill has direct influence on the damage you deal with that type of weapon. Do you understand that?"
+				],
+				[
+					"no",
+					"Well, what I mean is that you can raise, for example, your sword damage by training with a sword. Got that?"
+				],
+				[
+					"yes",
+					"Also, as knights are not what you would call a talented magician, we heavily rely on healing potions or have a druid friend heal us whenever we fight strong monsters. Alright?"
+				],
+				[
+					"no",
+					"In short, we spend a lot of money on health potions or need friends to heal us. Do you understand that?"
+				],
+				[
+					"yes",
+					"Well, otherwise our fighting style is quite uncomplicated. When facing enemies which are weak, your sword will feel like a knife cutting through butter. Got that part?"
+				],
+				[
+					"no",
+					"Well, I basically said that hunting as a knight is easy. Target and kill, target and kill. Alright?"
+				],
+				[
+					"yes",
+					"You also won't need a large supply of different runes or ammunition like mages or paladins do. However, you will need to buy stronger weapons and protective equipment regularly. Can you follow me?"
+				],
+				[
+					"no",
+					"I simply said you will have to spend money regularly on buying better equipment. Okay?"
+				],
+				[
+					"yes",
+					"No good hunting party leaves without a knight! Always in the front row and close to action, I'm confident that you will be able to protect your teammates well. Do you understand that?"
+				],
+				[
+					"no",
+					"Well in short, a hunting party needs a good tank. Which would be - a knight. Got that?"
+				],
+				[
+					"yes",
+					"Last but not least, a level 20 knight can receive a vocation promotion to become an elite knight. Alas! I have some questions for you to check whether you understood how it is to be a knight. Do you think knights are better with magic or with weapons?"
+				],
+				[
+					"magic",
+					"No - if you want to use magic well, you should rather become a sorcerer or druid. Knights are mostly weapon users. Do you think knights rather fight in close combat or attack from a distance?"
+				],
+				[
+					"close",
+					"Very good! Do not fear standing close to the action! As long as you have healing available, you won't fall easily. What about weapons? From the following weapon types, pick one that is NOT usually used by knights: sword, axe or bow?"
+				],
+				[
+					"hm",
+					"No, no, please stick to the options that I gave you. What is NOT used by knights: sword, axe or bow?"
+				],
+				[
+					"bow",
+					"Right, bows are not used by knights but by paladins, well done! I have another question for you. Would you rather spend your money on sturdy armor or on light robes?"
+				],
+				[
+					"hm",
+					"You would want to wear that?? No, please answer seriously now, would you buy sturdy armor OR cloth robes to protect yourself?"
+				],
+				[
+					"armor",
+					"That's an excellent choice indeed! Buy sturdy armor so you can take attacks even better! So, after listening to me for a while, are you still interested in becoming a powerful knight?"
+				],
+				[
+					"no",
+					"Well, I won't talk you into it. Maybe you would like to hear what Narai, Estrella and Yandur have to say about the other vocations. Ask me about information anytime."
+				],
+				[
+					"hykrion",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Yes, that's my name. But that's another story and shall be told another time.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Paladin Narai",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Paladin_Narai.txt); the lecture and quiz for players without a vocation (right answers without a line of their own go on with her next question); becoming a paladin is the island route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"how are you"
+					],
+					"text": "Why thanks, that's so nice of you to ask! I'm in a great mood as always!"
+				},
+				{
+					"words": [
+						"name"
+					],
+					"text": "Just Narai for you."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "Um. <blushes> What about me?"
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "Well, I'm a paladin trainer. Duh!"
+				},
+				{
+					"words": [
+						"thank you"
+					],
+					"text": "Oh, no need to thank me! It's always nice to talk to new people like you!"
+				},
+				{
+					"words": [
+						"paladins"
+					],
+					"text": "Being a paladin means to be always on the run. Not like running cowardly, of course, but we paladins like to keep our distance. Because - distance fighting is what we're best at! ...\nWe can handle all sorts of bows and throwing weapons instinctively well. Paladins can even use some magic, including the class-exclusive holy spells! Undead creatures will fear you, nyahahaha! ...\nWe also aren't as wimpy as those mages but have enough health to take a hit or two. Actually we can be quite good blockers with a shield. But as I said, it's all about being on the move! Run run run like the wind! Yay! ...\nUhm, what else to tell you... well, one thing you might need patience for is training. You will not hit anything well unless you invest some time in improving your distance skills. ...\nBleh, that can be boring! And well, you have to buy ammunition and carry all that stuff around with you. But that's really the only thing which I can think of that's not pure fun! You'll like being a paladin! ...\nYou can even get a vocation promotion and become a royal paladin once you've reached level 20! Doesn't that simply sound... royal? Teehee! If you need other information, let me know."
+				},
+				{
+					"words": [
+						"knights"
+					],
+					"text": "I like strong guys. Particularly those who carry my ammunition for me! Ask Hykrion if you're interested in that vocation."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "They always take everything soooo serious and burn your butt with their fireballs! Ask Estrella if you're interested in that vocation."
+				},
+				{
+					"words": [
+						"druid"
+					],
+					"text": "Aww, druids are sweet. I know some really nice druids who always give me free heals. Ask Yandur if you're interested in that vocation."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "All that talk about honour and stuff can be a bit cheesy, but I like the feeling of being protected!"
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "She seems kinda arrogant, but she has a good heart. Really!"
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "He's the kind of guy that always has a warm place for you. He's like a big brother to me!"
+				},
+				{
+					"words": [
+						"tibia"
+					],
+					"text": "I love the world of Tibia, especially the buzz in the cities!"
+				},
+				{
+					"words": [
+						"cities"
+					],
+					"text": "Well I'm personally a fan of Carlin, but that's just me. The captain can give you more information about the Tibian cities."
+				},
+				{
+					"words": [
+						"carlin"
+					],
+					"text": "Hooray for Carlin! A city ruled by girls! Tell me, what could go wrong??"
+				},
+				{
+					"words": [
+						"captain",
+						"kurt"
+					],
+					"text": "He's always nice to me. He even calls me his 'little lady'. I like him, even though he's old!"
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "I don't like the way he looks at me. It's so... greedy. And he seems to be happy when my spears break! Hmpf!"
+				},
+				{
+					"words": [
+						"promotion",
+						"royal paladin"
+					],
+					"text": "Oh yes, that's the best part! As a level 20 paladin, you can buy a vocation promotion and become a royal paladin. ...\nGo to a royalty such as Queen Eloise in Carlin or King Tibianus in Thais and donate 20.000 gold pieces to become promoted. Not only will you have a fancy new title, but also better regeneration and other advantages!"
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "Choosing your vocation is a big step on your adventure, if not the biggest. It will change your life enormously, whether you become a knight, paladin, sorcerer or druid!"
+				},
+				{
+					"words": [
+						"spells"
+					],
+					"text": "Spells, woah, that's a broad topic. Well, our most powerful spells are our holy spells which are especially effective against undead creatures. ...\nWe have also our own divine healing spell which is really useful once your level is high enough. We can also use some runes made by sorcerers and druids. Particularly area damage runes can save your butt in tight locations. ...\nThen, we have ammunition creation spells. You can create your own arrows or bolts by using some of your mana. ...\nThis comes in handy when you're on a hunt and need something to spend your mana on... just create ammunition or food! ...\nYou can buy new spells in each city, just look for a paladin trainer."
+				},
+				{
+					"words": [
+						"healing"
+					],
+					"text": "Paladins can use some healing magic as well as health potions."
+				},
+				{
+					"words": [
+						"runes"
+					],
+					"text": "Some runes can be quite interesting for us, although we can't make them ourselves and they are not that strong in our hands. In particularly, area damage runes, such as the great fireball, can save your life in tight locations."
+				},
+				{
+					"words": [
+						"potions"
+					],
+					"text": "Paladins can use both mana and health potions. You can buy them at the magic shop in each large city. Simply use the potion on yourself to either refill your hit points or your magical energy. I love mana potions, they taste like gummi bear juice!"
+				},
+				{
+					"words": [
+						"mana"
+					],
+					"text": "That's how your magical energy is called. With each spell you cast, mana is used up. It will slowly refill itself when you keep eating food. ...\nOf course, you can also use a potion for an instant refill, but that can be really expensive for a young paladin."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "Oooh, I love magic! Unfortunately, I'm not as good at it as sorcerers, but hey, I'm trying. Fancy elemental stuff!"
+				},
+				{
+					"words": [
+						"elemental"
+					],
+					"text": "Okay wait, let me get this right. There's holy magic of course.. then death... fire... earth... ice... aaaaaand energy! Yes! That's it!"
+				},
+				{
+					"words": [
+						"holy"
+					],
+					"text": "Holy magic is one of our strengths. Using it, we can easily hunt anything that is undead, like skeletons or mummies. I love those shiny spells!"
+				},
+				{
+					"words": [
+						"death"
+					],
+					"text": "I... don't like death magic. Sorcerers are into it... but I prefer my holy spells."
+				},
+				{
+					"words": [
+						"fire"
+					],
+					"text": "Fire spells or fire arrows are good against earth creatures. Everything that crawls and stinks, like spiders or worms!"
+				},
+				{
+					"words": [
+						"earth"
+					],
+					"text": "Earth spells or earth arrows are used against energy creatures. You can't always easily recognise those... but it's the spirit and wind type of monsters."
+				},
+				{
+					"words": [
+						"ice"
+					],
+					"text": "Ice spells or ice arrows are awesome for freezing fire monsters. Put out those flames!"
+				},
+				{
+					"words": [
+						"energy"
+					],
+					"text": "Use energy spells or energy arrows against ice and water monsters. Fried fish for dinner!"
+				},
+				{
+					"words": [
+						"shrines"
+					],
+					"text": "Estrella talks much about them ... I forgot what they are, to be honest."
+				},
+				{
+					"words": [
+						"equipment"
+					],
+					"text": "We have many options concerning equipment. You could for example hunt with spears and a shield, which will enable you to block attacks quite okay. If you do this, wearing strong armor will also be helpful. ...\nHowever, if you do it the real paladin style and keep your distance using a bow or crossbow, you won't really need heavy armor and can save your capacity for ammunition."
+				},
+				{
+					"words": [
+						"armor",
+						"armour"
+					],
+					"text": "There's a ranger's cloak in the cellar of this building, which is a good start for a young paladin. ...\nLater you should try to get your hands on a plate armor! You can either buy them in shops or from other players, just ask them nicely!"
+				},
+				{
+					"words": [
+						"shield"
+					],
+					"text": "Bows and crossbows are two-handed, you know? That means you cannot carry a shield as well while you have them equipped. However, when you use spears or other throwing weapons, I recommend wearing a shield. That way you take less damage!"
+				},
+				{
+					"words": [
+						"capacity"
+					],
+					"text": "Every thingy has its weight. Capacity determines how much weight you can carry. You can carry more stuff with each character level you earn."
+				},
+				{
+					"words": [
+						"throwing"
+					],
+					"text": "Throwing weapons is fun! The only bad thing about them is that they tend to break. You can't throw everything, though - you need special weapons like spears."
+				},
+				{
+					"words": [
+						"spears"
+					],
+					"text": "A spear is a basic throwing weapon. Just carry it in your hand and aim at a monster to throw it! There is a slight chance though that it breaks when you throw it, but don't worry, spears are easy to get!"
+				},
+				{
+					"words": [
+						"ammunition"
+					],
+					"text": "Just put all your ammunition in that fancy slot in the lower right of your inventory. When it's empty, your bow or crossbow won't fire."
+				},
+				{
+					"words": [
+						"bow"
+					],
+					"text": "To use the bow you'll find in the cellar once you are a paladin, you also need arrows in your ammunition slot - that's the lower right slot of your inventory. ...\nThen simply target an enemy in the battle list. Don't be disappointed if you miss most of the time. Learning to shoot an arrow or bolt accurately requires a lot of distance training, but you will be relieved to hear that each shot already trains you."
+				},
+				{
+					"words": [
+						"arrows"
+					],
+					"text": "There are some arrows for new paladins in the basement. Simply place them in your ammunition slot. Later, you will also be able to use other arrows such as elemental arrows."
+				},
+				{
+					"words": [
+						"crossbow"
+					],
+					"text": "A crossbow is used like a bow, but it has a slightly shorter range."
+				},
+				{
+					"words": [
+						"bolts"
+					],
+					"text": "Bolts are basically a stronger version of arrows used together with crossbows."
+				},
+				{
+					"words": [
+						"distance"
+					],
+					"text": "Distance fighting is the main paladin skill. All of our distance weapons have a good range so you can avoid getting hit by monsters... in theory, that is. Hehehe!"
+				},
+				{
+					"words": [
+						"monster"
+					],
+					"text": "The good thing about being a paladin is - when you are well-trained, you'll advance in level pretty quickly. That's because you can deal nice damage with a crossbow and bolts even when your level is not that high. ...\nHowever, for the start I'd recommend trolls or rotworms until you get used to the whole hit-and-run thing."
+				},
+				{
+					"words": [
+						"wand"
+					],
+					"text": "Wands are toys for sorcerers."
+				},
+				{
+					"words": [
+						"rod"
+					],
+					"text": "Rods are little thingies used by druids."
+				}
+			],
+			"farewell": "Seeeeee you |PLAYERNAME| and take care!",
+			"voices": [
+				"Oh, come in here! You really should!",
+				"I love the song of a bowstring... twang!",
+				"Come on, let's hunt together!",
+				"I can tell you everything about paladins!",
+				"Hey there, come play?"
+			],
+			"dialogue": {
+				"vocation": "paladin",
+				"greet": {
+					"none": "Hello |PLAYERNAME|! Wanna have some fun and listen to paladin stories?",
+					"other": "Hello |PLAYERNAME|! As I can see, you're a |VOCATION| now... aww... well, I'm sure you made the right decision for you."
+				},
+				"start": {
+					"none": "start"
+				},
+				"entries": [
+					{
+						"words": [
+							"information"
+						],
+						"text": "You'd like some information? I got lots and lots and lots! Sit down and listen to some details! Or... do you want the tiny short version?",
+						"next": "lecture",
+						"none": true
+					}
+				],
+				"states": {
+					"start": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "No?? How can you not want to be a paladin?? Wait, let me convince you and give you some information, okay?",
+								"next": "lost"
+							}
+						]
+					},
+					"lost": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Aww, come on, don't tease me. Just make up your mind and then come back. I'll happily tell you whatever you want to know. I mean it. Bye bye!",
+								"close": true
+							}
+						]
+					},
+					"lecture": {
+						"answers": [
+							{
+								"words": [
+									"details",
+									"detailed"
+								],
+								"text": "Okaaaay, here we go! Being a paladin means to be always on the run. Not like running cowardly, of course, but we paladins like to keep our distance. Because - distance fighting is what we're best at! Got that, yes?",
+								"next": "p1"
+							},
+							{
+								"words": [
+									"short"
+								],
+								"text": "In short: Paladins use bows or throwing weapons to hunt their enemies from a distance. We can use some advanced magic like healing and holy spells, too, as well as runes. Cool, right?",
+								"next": "shortq"
+							}
+						]
+					},
+					"shortq": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Anyway um... you just took the basic tour, but if you like, I could turn you into a paladin right away. What do you think, yes or no?",
+								"next": "turn"
+							}
+						]
+					},
+					"turn": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
+							}
+						]
+					},
+					"p1": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "We can handle all sorts of bows and throwing weapons instinctively well. Paladins can even use some magic, including the class-exclusive holy spells! Undead creatures will fear you, nyahahaha! Got that?",
+								"next": "p2"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Meh, it's not that hard. Just don't run right into enemies, but shoot at them without getting hit yourself. Got that?",
+								"next": "p1"
+							}
+						]
+					},
+					"p2": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "We also aren't as wimpy as those mages but have enough health to take a hit or two. Actually we can be quite good blockers with a shield. But as I said, it's all about being on the move! Run run run like the wind! Yay! Got that?",
+								"next": "p3"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Okay, short version: Equip bow and arrows! Use magic! Kill! Teehee. Got that?",
+								"next": "p2"
+							}
+						]
+					},
+					"p3": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Um, what else to tell you... well, one thing you might need patience for is training. You will not hit anything well unless you invest some time in improving your distance skills. Got that?",
+								"next": "p4"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Duh, I just tried to explain that we can also shield attacks, but that's not our main strength. Keep your distance and you'll be fine. Got that?",
+								"next": "p3"
+							}
+						]
+					},
+					"p4": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Bleh, training can be boring! And well, you have to buy ammunition and carry all that stuff around with you. But that's really the only thing which I can think of that's not pure fun! You'll like being a paladin! Right?",
+								"next": "p5"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "In other words - train your distance skill by using distance weapons, simple as that. You'll hit better and do more damage. Got that?",
+								"next": "p4"
+							}
+						]
+					},
+					"p5": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Oh, the best part! You can even get a vocation promotion and become a royal paladin once you've reached level 20! Doesn't that simply sound... royal? Teehee! Got that?",
+								"next": "p6"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, apart from carrying ammunition and training, I can't think of any drawbacks. Really! Let's carry on, yes?",
+								"next": "p5"
+							}
+						]
+					},
+					"p6": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Great! So umm, I love quizzes, so let's do a little quiz about paladins! Tell me a weapon used by paladins - is it a sword or a bow?",
+								"next": "q1"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "I just explained that you can improve your vocation once you are level 20. Royal paladins have even more power! Got that now?",
+								"next": "p6"
+							}
+						]
+					},
+					"q1": {
+						"answers": [
+							{
+								"words": [
+									"sword"
+								],
+								"text": "Uhhh... no. Although we CAN use swords, we're not that good at it, so you should stick to bows and throwing weapons. One more question! Which magic is exclusively for paladins? Is it death, holy or fire?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"bow"
+								],
+								"text": "One more question! Which magic is exclusively for paladins? Is it death, holy or fire?",
+								"next": "q2"
+							}
+						],
+						"any": {
+							"text": "Uh, what? Let's do this again: What is a typical paladin weapon, a sword or a bow?",
+							"next": "q1"
+						}
+					},
+					"q2": {
+						"answers": [
+							{
+								"words": [
+									"death"
+								],
+								"text": "No, death is quite the contrary of what we do. Our exclusive magic is holy! Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"holy"
+								],
+								"text": "Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?",
+								"next": "q3"
+							}
+						]
+					},
+					"q3": {
+						"answers": [
+							{
+								"words": [
+									"magic"
+								],
+								"text": "You think you need to train that? Well... naah. You're supposed to choose between distance and fishing!",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"fishing"
+								],
+								"text": "Well, fishing for compliments, maybe. Duh! Of course it's distance training, that's important! One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"distance"
+								],
+								"text": "One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?",
+								"next": "q4"
+							}
+						]
+					},
+					"q4": {
+						"answers": [
+							{
+								"words": [
+									"runes",
+									"rune"
+								],
+								"text": "Noooooo so close! There are some people for whom 50/50 chances aren't quite enough. <giggles> Anyway, that quiz was just for fun, so if you really like to be a paladin, I can turn you into one even if you sorta... failed. What do you think?",
+								"next": "turn"
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"bye",
+					"Seeeeee you |PLAYERNAME| and take care!"
+				],
+				[
+					"hi",
+					"Hello |PLAYERNAME|! As I can see, you're a knight now... aww... well, I'm sure you made the right decision for you."
+				],
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Seeeeee you Bot Tester 1 and take care!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Hello |PLAYERNAME|! Wanna have some fun and listen to paladin stories?"
+				],
+				[
+					"no",
+					"No?? How can you not want to be a paladin?? Wait, let me convince you and give you some information, okay?"
+				],
+				[
+					"no",
+					"Aww, come on, don't tease me. Just make up your mind and then come back. I'll happily tell you whatever you want to know. I mean it. Bye bye!"
+				],
+				[
+					"hi",
+					"Hello |PLAYERNAME|! Wanna have some fun and listen to paladin stories?"
+				],
+				[
+					"information",
+					"You'd like some information? I got lots and lots and lots! Sit down and listen to some details! Or... do you want the tiny short version?"
+				],
+				[
+					"short",
+					"In short: Paladins use bows or throwing weapons to hunt their enemies from a distance. We can use some advanced magic like healing and holy spells, too, as well as runes. Cool, right?"
+				],
+				[
+					"no",
+					"Anyway um... you just took the basic tour, but if you like, I could turn you into a paladin right away. What do you think, yes or no?"
+				],
+				[
+					"no",
+					"Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
+				],
+				[
+					"information",
+					"You'd like some information? I got lots and lots and lots! Sit down and listen to some details! Or... do you want the tiny short version?"
+				],
+				[
+					"details",
+					"Okaaaay, here we go! Being a paladin means to be always on the run. Not like running cowardly, of course, but we paladins like to keep our distance. Because - distance fighting is what we're best at! Got that, yes?"
+				],
+				[
+					"no",
+					"Meh, it's not that hard. Just don't run right into enemies, but shoot at them without getting hit yourself. Got that?"
+				],
+				[
+					"yes",
+					"We can handle all sorts of bows and throwing weapons instinctively well. Paladins can even use some magic, including the class-exclusive holy spells! Undead creatures will fear you, nyahahaha! Got that?"
+				],
+				[
+					"no",
+					"Okay, short version: Equip bow and arrows! Use magic! Kill! Teehee. Got that?"
+				],
+				[
+					"yes",
+					"We also aren't as wimpy as those mages but have enough health to take a hit or two. Actually we can be quite good blockers with a shield. But as I said, it's all about being on the move! Run run run like the wind! Yay! Got that?"
+				],
+				[
+					"no",
+					"Duh, I just tried to explain that we can also shield attacks, but that's not our main strength. Keep your distance and you'll be fine. Got that?"
+				],
+				[
+					"yes",
+					"Um, what else to tell you... well, one thing you might need patience for is training. You will not hit anything well unless you invest some time in improving your distance skills. Got that?"
+				],
+				[
+					"no",
+					"In other words - train your distance skill by using distance weapons, simple as that. You'll hit better and do more damage. Got that?"
+				],
+				[
+					"yes",
+					"Bleh, training can be boring! And well, you have to buy ammunition and carry all that stuff around with you. But that's really the only thing which I can think of that's not pure fun! You'll like being a paladin! Right?"
+				],
+				[
+					"no",
+					"Well, apart from carrying ammunition and training, I can't think of any drawbacks. Really! Let's carry on, yes?"
+				],
+				[
+					"yes",
+					"Oh, the best part! You can even get a vocation promotion and become a royal paladin once you've reached level 20! Doesn't that simply sound... royal? Teehee! Got that?"
+				],
+				[
+					"no",
+					"I just explained that you can improve your vocation once you are level 20. Royal paladins have even more power! Got that now?"
+				],
+				[
+					"yes",
+					"Great! So umm, I love quizzes, so let's do a little quiz about paladins! Tell me a weapon used by paladins - is it a sword or a bow?"
+				],
+				[
+					"wand",
+					"Uh, what? Let's do this again: What is a typical paladin weapon, a sword or a bow?"
+				],
+				[
+					"bow",
+					"One more question! Which magic is exclusively for paladins? Is it death, holy or fire?"
+				],
+				[
+					"death",
+					"No, death is quite the contrary of what we do. Our exclusive magic is holy! Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?"
+				],
+				[
+					"magic",
+					"You think you need to train that? Well... naah. You're supposed to choose between distance and fishing!"
+				],
+				[
+					"distance",
+					"One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?"
+				],
+				[
+					"runes",
+					"Noooooo so close! There are some people for whom 50/50 chances aren't quite enough. <giggles> Anyway, that quiz was just for fun, so if you really like to be a paladin, I can turn you into one even if you sorta... failed. What do you think?"
+				],
+				[
+					"no",
+					"Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
+				],
+				[
+					"information",
+					"You'd like some information? I got lots and lots and lots! Sit down and listen to some details! Or... do you want the tiny short version?"
+				],
+				[
+					"detailed",
+					"Okaaaay, here we go! Being a paladin means to be always on the run. Not like running cowardly, of course, but we paladins like to keep our distance. Because - distance fighting is what we're best at! Got that, yes?"
+				],
+				[
+					"yes",
+					"We can handle all sorts of bows and throwing weapons instinctively well. Paladins can even use some magic, including the class-exclusive holy spells! Undead creatures will fear you, nyahahaha! Got that?"
+				],
+				[
+					"yes",
+					"We also aren't as wimpy as those mages but have enough health to take a hit or two. Actually we can be quite good blockers with a shield. But as I said, it's all about being on the move! Run run run like the wind! Yay! Got that?"
+				],
+				[
+					"yes",
+					"Um, what else to tell you... well, one thing you might need patience for is training. You will not hit anything well unless you invest some time in improving your distance skills. Got that?"
+				],
+				[
+					"yes",
+					"Bleh, training can be boring! And well, you have to buy ammunition and carry all that stuff around with you. But that's really the only thing which I can think of that's not pure fun! You'll like being a paladin! Right?"
+				],
+				[
+					"yes",
+					"Oh, the best part! You can even get a vocation promotion and become a royal paladin once you've reached level 20! Doesn't that simply sound... royal? Teehee! Got that?"
+				],
+				[
+					"yes",
+					"Great! So umm, I love quizzes, so let's do a little quiz about paladins! Tell me a weapon used by paladins - is it a sword or a bow?"
+				],
+				[
+					"sword",
+					"Uhhh... no. Although we CAN use swords, we're not that good at it, so you should stick to bows and throwing weapons. One more question! Which magic is exclusively for paladins? Is it death, holy or fire?"
+				],
+				[
+					"holy",
+					"Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?"
+				],
+				[
+					"fishing",
+					"Well, fishing for compliments, maybe. Duh! Of course it's distance training, that's important! One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?"
+				],
+				[
+					"runes",
+					"Noooooo so close! There are some people for whom 50/50 chances aren't quite enough. <giggles> Anyway, that quiz was just for fun, so if you really like to be a paladin, I can turn you into one even if you sorta... failed. What do you think?"
+				],
+				[
+					"no",
+					"Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
+				],
+				[
+					"name",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Just Narai for you.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Sorcerer Estrella",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Sorcerer_Estrella.txt); the questions, lecture and quiz for players without a vocation; becoming a sorcerer is the island route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "My name is Estrella d'Amina, a name which was passed down by generations of wizards and sorcerers."
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "Your pronunciation of my name is not exactly the best."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "Are you serious? I'm a sorcerer, of course. And beside of that, I'm also a tutor for sorcery."
+				},
+				{
+					"words": [
+						"how are you"
+					],
+					"text": "Could be better, but thanks."
+				},
+				{
+					"words": [
+						"thank you"
+					],
+					"text": "Didn't see THAT one coming. You're welcome."
+				},
+				{
+					"words": [
+						"kurt"
+					],
+					"text": "A little on the rough side."
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "I visit his shop each day to buy mana potions. Well... twice a day. Or... more."
+				},
+				{
+					"words": [
+						"shrines"
+					],
+					"text": "From every main city, special portals close to the local depot lead to elemental shrines. Common gems can be used on these shrines to enchant them with elemental powers. ...\nThese enchanted gems can be used on melee weapons to temporarily grant knights the power of the elements."
+				},
+				{
+					"words": [
+						"depot"
+					],
+					"text": "A depot is basically some sort of a locker room - each large city has at least one. You can store your belongings there safely."
+				},
+				{
+					"words": [
+						"city"
+					],
+					"text": "There are many cities worthwhile staying in. The captain can tell you more."
+				},
+				{
+					"words": [
+						"captain"
+					],
+					"text": "You'll find him just to the north, up the hill and on the ship docking there."
+				},
+				{
+					"words": [
+						"ship"
+					],
+					"text": "It's docked north of here. Once you decided which city you want to move to from here, he'll bring you there."
+				},
+				{
+					"words": [
+						"druids"
+					],
+					"text": "Hrm. The healing and nature-loving side of magic. Talk to Yandur if you want to know more."
+				},
+				{
+					"words": [
+						"knights"
+					],
+					"text": "Hrm. They just bash on everything unlucky enough to cross their path. Talk to Hykrion if you want to know more."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "Hrm. Hit-and-runners, and always trying to meddle in magic affairs. Talk to Narai if you want to know more."
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "It's probably commendable to think so much of others as he does, but without some healthy egoism you won't get far in life."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "That knight... there's something about him which annoys me, but I can't quite grasp it."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "Sometimes I wish life was as easy and fun as she makes it seem."
+				},
+				{
+					"words": [
+						"sorcerers"
+					],
+					"text": "Sorcerers are truly the cream of the crop. As powerful elemental magicians we mastered fire, energy and death magic. We can dish out some earth and ice magic too and we heal ourselves quite well. ...\nSince our real strengths are our mind and skill, you will not find us carrying tons of resources. We also cannot use shielding against strong attacks. ...\nWe don't have so much life energy as we have magic energy - mana -, thus you have to be careful and avoid getting hit by stronger monsters. ...\nExperienced sorcerers are very good at shooting their enemies from a distance while using haste spells to outrun their attacks and are also always a valuable addition to a party as one of the main damage dealers. ...\nLast but not least, they can create runes storing magic power and enchant gems at elemental shrines to be used in weapons. ...\nOnce a sorcerer reaches character level 20, he or she can receive a vocation promotion and become a master sorcerer. That's it! If you need other information, let me know."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "Magic is the fuel of our world. What do you want to know? I can tell you about elements, spells or runes."
+				},
+				{
+					"words": [
+						"elements"
+					],
+					"text": "There are six elements in Tibia: fire, energy, ice, earth, holy and death. Each element has its counterpart against which it is especially effective."
+				},
+				{
+					"words": [
+						"fire"
+					],
+					"text": "Fire spells are especially good against earth-type monsters such as rotworms or spiders. Some spells will even leave your enemy burning for a while."
+				},
+				{
+					"words": [
+						"energy"
+					],
+					"text": "Energy spells are a great weapon against water or ice creatures like winter wolves. Just electrocute that beast while it's still wet. Muahaha."
+				},
+				{
+					"words": [
+						"ice"
+					],
+					"text": "Druids are best at using those spells, but we have some basic ice magic, too, and we can use most ice runes. Ice is great against fire-type monsters such as fire elementals."
+				},
+				{
+					"words": [
+						"earth"
+					],
+					"text": "A speciality of druids, but we have some basic earth magic, too, and we can use most earth runes. Some spells leave the enemy poisoned. Works great against energy monsters!"
+				},
+				{
+					"words": [
+						"holy"
+					],
+					"text": "Only paladins use holy magic. Undead creatures fear it."
+				},
+				{
+					"words": [
+						"death"
+					],
+					"text": "Death magic means business, and we are dealing in it. Death is good against many beast-like or humanoid creatures, give it a try."
+				},
+				{
+					"words": [
+						"spells"
+					],
+					"text": "We know a range of instant spells such as the 'Flame Strike' with which we can deal direct damage. We can also cast magic onto blank runes, which will then turn into magic runes to be used whenever we wish to. ...\nYour magic will do more damage the higher your magic level is. Our most devastating spells are called 'Hell's Core' and 'Rage of the Skies'. ...\nOnly really experienced sorcerers can unleash their power. You can buy new spells in each city, just look for a sorcerer trainer."
+				},
+				{
+					"words": [
+						"magic level"
+					],
+					"text": "With each spell you cast, you will slowly get better at using magic. Those 'magic levels' are similar to character levels. With each new level you reach, you will deal more damage with your spells."
+				},
+				{
+					"words": [
+						"runes"
+					],
+					"text": "We can cast magic onto blank runes, which will then turn into magic runes to be used whenever we wish to. Popular examples are the 'Sudden Death' rune or the 'Heavy Magic Missile' rune."
+				},
+				{
+					"words": [
+						"mana"
+					],
+					"text": "This is our magic energy. Each spell costs mana and will decrease your energy, but your mana storage slowly refills itself as long as you eat. You can also use potions to fill up your mana instantly."
+				},
+				{
+					"words": [
+						"potions"
+					],
+					"text": "For sorcerers, only mana potions are actually interesting. We usually don't need health potions since we have healing spells. ...\nMana potions can be bought in different sizes and in each large city from the magic shop. They will come in handy once you run out of mana. ...\nSimply use one on yourself to drink it and refill your magical energy. They don't come cheap, though, so you might want to save your money until it's really worth it."
+				},
+				{
+					"words": [
+						"wand"
+					],
+					"text": "Sorcerers can wield wands which shoot magic flames, energy or deadly blasts. Simply equip one and aim at a monster to shoot. Mana will be consumed with each shot. ...\nEach new sorcerer can receive the first wand in the cellar of this building. Currently, there are five different wands. The higher your level, the more powerful is the wand that you can use."
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "You should choose your vocation well and according to your personal taste. A natural born druid won't be happy as knight, and a paladin can't be a sorcerer."
+				},
+				{
+					"words": [
+						"weapons"
+					],
+					"text": "I'm not what you'd call a weapon specialist. Knights or paladins are better weapon users."
+				},
+				{
+					"words": [
+						"armors"
+					],
+					"text": "Although we can wear most heavy armors, it's better for us to wear light gear such as robes and save our capacity to carry resources."
+				},
+				{
+					"words": [
+						"robes"
+					],
+					"text": "New sorcerers will find a basic light robe in the cellar of this building."
+				},
+				{
+					"words": [
+						"capacity"
+					],
+					"text": "This determines how many resources and other things you can carry. Each item has a certain weight. ...\nYou will be able to carry a little bit more with each character level, but as a sorcerer, you'll always remain rather weak compared to a knight."
+				}
+			],
+			"farewell": "May the elements fill your soul and enrich it.",
+			"walkaway": "Changed your mind?",
+			"voices": [
+				"It is not my style to yell around here. We can have a private conversation if you are interested in the sorcerer vocation."
+			],
+			"dialogue": {
+				"vocation": "sorcerer",
+				"greet": {
+					"none": "Be greeted, |PLAYERNAME|! Your presence here must mean that you are interested in the sorcerer vocation, right?",
+					"own": "Be greeted again, fellow sorcerer |PLAYERNAME|! If you require information, I will assist you."
+				},
+				"start": {
+					"none": "start"
+				},
+				"states": {
+					"start": {
+						"answers": [
+							{
+								"words": [
+									"right",
+									"yes"
+								],
+								"text": "Well, I'm not surprised to hear that. I can either give you some more information or invite you into the sorcerers' guild right away. What do you prefer?",
+								"next": "choice"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "No? What are you doing here then? Are you looking for some information before you decide which vocation you will choose?",
+								"next": "lost"
+							}
+						]
+					},
+					"lost": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "You have quite a lot to learn, but I doubt that I'd like to waste my brain power on an averse student. Learn how to answer questions properly and then come back. Farewell!",
+								"close": true
+							}
+						]
+					},
+					"choice": {
+						"answers": [
+							{
+								"words": [
+									"sorcerers",
+									"sorcerer"
+								],
+								"text": "Are you sure that you are wise enough to become one of us sorcerers and gathered all the needed information?",
+								"next": "sure"
+							},
+							{
+								"words": [
+									"detailed"
+								],
+								"text": "Fine then. As powerful and noble elemental magicians we mastered fire, energy and death magic. We can dish out some earth and ice magic too and heal ourselves quite well. Can you follow me so far?",
+								"next": "l1"
+							}
+						]
+					},
+					"sure": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Be aware that this decision is final, |PLAYERNAME|! Step in front of me and announce it proudly: DO YOU WANT TO BE A SORCERER?"
+							}
+						]
+					},
+					"l1": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. As our real strengths are our mind and skill, you will not find us carrying tons of resources. Also, we have no shielding against strong attacks like knights do. Is that clear so far?",
+								"next": "l2"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, again in an easier version: Sorcerers use mainly fire, energy and death magic, but we can also cast ice, earth and healing magic. Can you follow me so far?",
+								"next": "l1"
+							}
+						]
+					},
+					"l2": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Fine. We don't have as much life energy as we have magic energy - mana -, thus you have to be careful and avoid getting hit by stronger monsters. Did you understand that?",
+								"next": "l3"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, again in an easier version: Sorcerers don't have physical powers and can't carry a lot of stuff. Is that clear so far?",
+								"next": "l2"
+							}
+						]
+					},
+					"l3": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Very well. Experienced sorcerers are very good at shooting their enemies from a distance while using haste spells to outrun their attacks. They are also one of the main damage dealers in a hunting party. Can you follow me so far?",
+								"next": "l4"
+							}
+						]
+					},
+					"l4": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Good. Last but not least, we create runes storing magic power and enchant gems at elemental shrines to be used in weapons. At character level 20, we can receive a vocation promotion and become master sorcerers. Do you understand that?",
+								"next": "l5"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "Well, again in an easier version: Sorcerers can hunt solo by hit-and-running enemies and are also among the main damage dealers in a hunting party. Was that clear enough?",
+								"next": "l4"
+							}
+						]
+					},
+					"l5": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Very well. Since you, my aspiring student, were listening so patiently, I will now test your knowledge! Do sorcerers have higher health or higher mana?",
+								"next": "q1"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "To put it in other words: Sorcerers can create runes and magical gems. At level 20, you can become a master sorcerer to get even more power. Understood?",
+								"next": "l5"
+							}
+						]
+					},
+					"q1": {
+						"answers": [
+							{
+								"words": [
+									"health"
+								],
+								"text": "No, our health is not our main strength. You'll notice that if you decide to become a sorcerer. Next question: Name one of the elements which we mastered - is it earth, holy or fire?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"mana"
+								],
+								"text": "True, our magic power is much stronger. You'll notice that within a few levels if you become a sorcerer. Next question: Name one of the elements which we mastered - is it earth, holy or fire?",
+								"next": "q2"
+							}
+						],
+						"any": {
+							"text": "I fear this is not a valid answer. Maybe you didn't understand the question well. Do sorcerers have higher health or mana?",
+							"next": "q1"
+						}
+					},
+					"q2": {
+						"answers": [
+							{
+								"words": [
+									"earth"
+								],
+								"text": "That's rather a druid's element, although we can use some basic earth magic. You may want to try again: Fire or holy?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"ice"
+								],
+								"text": "That's rather a druid's element, although we can use some basic ice magic. You may want to try again: Fire, holy or death?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"holy"
+								],
+								"text": "No, that's not our cup of tea. Only paladins can wield holy magic. You may want to try again: Fire or earth?",
+								"next": "q2"
+							},
+							{
+								"words": [
+									"energy"
+								],
+								"text": "Correct, energy is one of our strengths, as well as fire and death. Let's move on: Do you think of a sorcerer as a damage dealer or as a blocker of attacks?",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"death"
+								],
+								"text": "Correct, death is one of our strengths, as well as energy and fire. Let's move on: Do you think of a sorcerer as a damage dealer or as a blocker of attacks?",
+								"next": "q3"
+							},
+							{
+								"words": [
+									"fire"
+								],
+								"text": "Correct, fire is one of our strengths, as well as energy and death. Let's move on: Do you think of a sorcerer as a damage dealer or as a blocker of attacks?",
+								"next": "q3"
+							}
+						]
+					},
+					"q3": {
+						"answers": [
+							{
+								"words": [
+									"blocker"
+								],
+								"text": "No, we cannot take that many hits. If you want to be a strong blocker, you might rather train to become a knight. Now a material question - what do you think a sorcerer spends his money on? Choose one among those: runes, weapons or women!",
+								"next": "q4"
+							},
+							{
+								"words": [
+									"damage"
+								],
+								"text": "Muahahah! Yes! A sorcerer's magic power shouldn't be underestimated! Now, a material question - what do you think a sorcerer spends his or her money on? Choose one among those: runes, weapons or women!",
+								"next": "q4"
+							}
+						]
+					},
+					"q4": {
+						"answers": [
+							{
+								"words": [
+									"weapons",
+									"weapon"
+								],
+								"text": "Nah, we usually do not dirty our hands by wielding weapons. Let's leave that to the knights or paladins and stick with runes. However, I'd still like to ask you whether you think you might enjoy being a sorcerer, yes or no?",
+								"next": "q5"
+							},
+							{
+								"words": [
+									"runes",
+									"rune"
+								],
+								"text": "Indeed, good answer. Most of your hunting income will very likely be spent on runes and mana potions. Now, since you have been such a good student, I'd like to ask you whether you think you might enjoy being a sorcerer, yes or no?",
+								"next": "q5"
+							},
+							{
+								"words": [
+									"women",
+									"woman"
+								],
+								"text": "NO! Or well - maybe that's true for really strong and well-known sorcerers, who, however, still need to buy runes. Do not hope for too many women, but still, I'd like to ask you whether you think you might enjoy being a sorcerer, yes or no?",
+								"next": "q5"
+							}
+						]
+					},
+					"q5": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Hmm. Well, that's your business, but you're missing out on some real might and power. Come back to me if you change your mind, and talk to Hykrion, Narai and Yandur, too."
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"May the elements fill your soul and enrich it.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(1) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Be greeted again, fellow sorcerer |PLAYERNAME|! If you require information, I will assist you."
+				],
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"May the elements fill your soul and enrich it.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"Be greeted, |PLAYERNAME|! Your presence here must mean that you are interested in the sorcerer vocation, right?"
+				],
+				[
+					"no",
+					"No? What are you doing here then? Are you looking for some information before you decide which vocation you will choose?"
+				],
+				[
+					"no",
+					"You have quite a lot to learn, but I doubt that I'd like to waste my brain power on an averse student. Learn how to answer questions properly and then come back. Farewell!"
+				],
+				[
+					"hi",
+					"Be greeted, |PLAYERNAME|! Your presence here must mean that you are interested in the sorcerer vocation, right?"
+				],
+				[
+					"right",
+					"Well, I'm not surprised to hear that. I can either give you some more information or invite you into the sorcerers' guild right away. What do you prefer?"
+				],
+				[
+					"sorcerers",
+					"Are you sure that you are wise enough to become one of us sorcerers and gathered all the needed information?"
+				],
+				[
+					"yes",
+					"Be aware that this decision is final, |PLAYERNAME|! Step in front of me and announce it proudly: DO YOU WANT TO BE A SORCERER?"
+				],
+				[
+					"yes",
+					false
+				],
+				[
+					"bye",
+					"May the elements fill your soul and enrich it."
+				],
+				[
+					"hi",
+					"Be greeted, |PLAYERNAME|! Your presence here must mean that you are interested in the sorcerer vocation, right?"
+				],
+				[
+					"yes",
+					"Well, I'm not surprised to hear that. I can either give you some more information or invite you into the sorcerers' guild right away. What do you prefer?"
+				],
+				[
+					"detailed",
+					"Fine then. As powerful and noble elemental magicians we mastered fire, energy and death magic. We can dish out some earth and ice magic too and heal ourselves quite well. Can you follow me so far?"
+				],
+				[
+					"no",
+					"Well, again in an easier version: Sorcerers use mainly fire, energy and death magic, but we can also cast ice, earth and healing magic. Can you follow me so far?"
+				],
+				[
+					"yes",
+					"Good. As our real strengths are our mind and skill, you will not find us carrying tons of resources. Also, we have no shielding against strong attacks like knights do. Is that clear so far?"
+				],
+				[
+					"no",
+					"Well, again in an easier version: Sorcerers don't have physical powers and can't carry a lot of stuff. Is that clear so far?"
+				],
+				[
+					"yes",
+					"Fine. We don't have as much life energy as we have magic energy - mana -, thus you have to be careful and avoid getting hit by stronger monsters. Did you understand that?"
+				],
+				[
+					"yes",
+					"Very well. Experienced sorcerers are very good at shooting their enemies from a distance while using haste spells to outrun their attacks. They are also one of the main damage dealers in a hunting party. Can you follow me so far?"
+				],
+				[
+					"no",
+					"Well, again in an easier version: Sorcerers can hunt solo by hit-and-running enemies and are also among the main damage dealers in a hunting party. Was that clear enough?"
+				],
+				[
+					"yes",
+					"Good. Last but not least, we create runes storing magic power and enchant gems at elemental shrines to be used in weapons. At character level 20, we can receive a vocation promotion and become master sorcerers. Do you understand that?"
+				],
+				[
+					"no",
+					"To put it in other words: Sorcerers can create runes and magical gems. At level 20, you can become a master sorcerer to get even more power. Understood?"
+				],
+				[
+					"yes",
+					"Very well. Since you, my aspiring student, were listening so patiently, I will now test your knowledge! Do sorcerers have higher health or higher mana?"
+				],
+				[
+					"what",
+					"I fear this is not a valid answer. Maybe you didn't understand the question well. Do sorcerers have higher health or mana?"
+				],
+				[
+					"mana",
+					"True, our magic power is much stronger. You'll notice that within a few levels if you become a sorcerer. Next question: Name one of the elements which we mastered - is it earth, holy or fire?"
+				],
+				[
+					"earth",
+					"That's rather a druid's element, although we can use some basic earth magic. You may want to try again: Fire or holy?"
+				],
+				[
+					"ice",
+					"That's rather a druid's element, although we can use some basic ice magic. You may want to try again: Fire, holy or death?"
+				],
+				[
+					"holy",
+					"No, that's not our cup of tea. Only paladins can wield holy magic. You may want to try again: Fire or earth?"
+				],
+				[
+					"fire",
+					"Correct, fire is one of our strengths, as well as energy and death. Let's move on: Do you think of a sorcerer as a damage dealer or as a blocker of attacks?"
+				],
+				[
+					"damage",
+					"Muahahah! Yes! A sorcerer's magic power shouldn't be underestimated! Now, a material question - what do you think a sorcerer spends his or her money on? Choose one among those: runes, weapons or women!"
+				],
+				[
+					"women",
+					"NO! Or well - maybe that's true for really strong and well-known sorcerers, who, however, still need to buy runes. Do not hope for too many women, but still, I'd like to ask you whether you think you might enjoy being a sorcerer, yes or no?"
+				],
+				[
+					"no",
+					"Hmm. Well, that's your business, but you're missing out on some real might and power. Come back to me if you change your mind, and talk to Hykrion, Narai and Yandur, too."
+				],
+				[
+					"name",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Estrella d'Amina, a name which was passed down by generations of wizards and sorcerers.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Neill",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Neill.txt); the first festival welcome; the sword, \"skip\" and the greetings after the training are the festival route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "My name is Neill McNeill of the clan of the McNeills."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "I'm a the gatekeeper and knight combat trainer here at the Festival of Initiates."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "The noblest vocation of them all. No-one can best us with sword or shield!"
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "It is what you choose to be in Tibia - it is your 'profession', and your destiny. Be it knight or sorcerer, druid or paladin: a vocation is a way of living and a style of fighting. ...\nChoose your vocation well, for it will be a choice never to be revoked."
+				},
+				{
+					"words": [
+						"tell"
+					],
+					"text": "Right. So. As you will have to choose your vocation soon, this festival will help you decide by showing you each vocation's unique style and techniques. ...\nIn each tent, a combat trainer will show you his vocation's special fighting technique. So you can find out which vocation suits you best! ...\nDon't worry, it's all for fun, just to show you the principle, and won't hurt. In this tent, it's melee combat, how we knights fight: up close and personal. Grab a shield if you need one from the box by the entrance. Have at it!"
+				}
+			],
+			"farewell": "May your sword always be sharp.",
+			"walkaway": "Have at it!",
+			"voices": [
+				"Rookies! Initiates! Friends! Lend me your ears!",
+				"Enter our tents and choose your destiny!",
+				"Come, one and all! Come and enjoy our grand festival!"
+			],
+			"dialogue": {
+				"greet": {
+					"all": "Hello, young initiate! Welcome to your festival! ...\nThat's right! I said, your festival! We, residents of the Island of Destiny, have decided to put up a Festival of Initiates just for you newcomers! ...\nIsn't that great?"
+				},
+				"start": {
+					"all": "f1"
+				},
+				"states": {
+					"f1": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Indeed! As you will have to choose your vocation soon, this festival will help you decide by showing you each vocation's unique style and techniques. ...\nIn each tent, a combat trainer will show you his vocation's special fighting technique. So you can find out which vocation suits you best! ...\nDon't worry, it's all for fun, just to show you the principle, and won't hurt. OK?",
+								"next": "f2"
+							}
+						]
+					},
+					"f2": {
+						"any": {
+							"text": "Good! Each of the combat and vocation trainers can give you details about his or her vocation, just ask them. ...\nSo, shall we start your festival tour? Of course, if you already know which vocation to choose, you can also skip the tour entirely. What do you say?",
+							"next": "f3"
+						}
+					},
+					"f3": {
+						"any": {
+							"text": "Alright, here we go! On Rookgaard, you already had a first taste of how we proud knights fight: up close and personal. We're always first in a melee and the strongest heroes in Tibia. ...\nThat means, in a fight we go to a monster and hit it upfront with a weapon. That's no job for weaklings, so we knights have a strong defense and many hitpoints to be able to hold out against damage. Are you ready?",
+							"next": "f4"
+						}
+					},
+					"f4": {
+						"any": {
+							"text": "Good. Some last hints - knights fight with shield and weapon. Remember: we fight at the front, so we need good armor. We're tough, but we don't fight from a distance or heal others. Always have a health potion ready! ...\nIf you need a shield, take one from the box, left of the entrance. It will hold off two enemies at once. ...\nHave fun and make your way through this tent, past the skeletons. The next tent's just north of this one. I hear they fight from a little distance in there. Huh. Well."
+						}
+					}
+				}
+			},
+			"test": [
+				[
+					"yes",
+					"Indeed! As you will have to choose your vocation soon, this festival will help you decide by showing you each vocation's unique style and techniques. ...\nIn each tent, a combat trainer will show you his vocation's special fighting technique. So you can find out which vocation suits you best! ...\nDon't worry, it's all for fun, just to show you the principle, and won't hurt. OK?"
+				],
+				[
+					"ok",
+					"Good! Each of the combat and vocation trainers can give you details about his or her vocation, just ask them. ...\nSo, shall we start your festival tour? Of course, if you already know which vocation to choose, you can also skip the tour entirely. What do you say?"
+				],
+				[
+					"sure",
+					"Alright, here we go! On Rookgaard, you already had a first taste of how we proud knights fight: up close and personal. We're always first in a melee and the strongest heroes in Tibia. ...\nThat means, in a fight we go to a monster and hit it upfront with a weapon. That's no job for weaklings, so we knights have a strong defense and many hitpoints to be able to hold out against damage. Are you ready?"
+				],
+				[
+					"go",
+					"Good. Some last hints - knights fight with shield and weapon. Remember: we fight at the front, so we need good armor. We're tough, but we don't fight from a distance or heal others. Always have a health potion ready! ...\nIf you need a shield, take one from the box, left of the entrance. It will hold off two enemies at once. ...\nHave fun and make your way through this tent, past the skeletons. The next tent's just north of this one. I hear they fight from a little distance in there. Huh. Well."
+				],
+				[
+					"name",
+					"My name is Neill McNeill of the clan of the McNeills."
+				]
+			]
+		},
+		{
+			"name": "Tylius",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Tylius.txt); the first greeting and the lesson; the staff and \"skip tutorial\" are the festival route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "<bows> My name is Tylius. Delighted to make your acquaintance."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "I am a sorcerer apprentice to the master sorcerer Estrella."
+				},
+				{
+					"words": [
+						"mana"
+					],
+					"text": "Mana is your magic energy. If you don't have any mana, you can't use any magic - no weapon, no spell. All magic staffs, wands and rods need mana to fire at monsters. So. Ready for a staff?"
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "She is the local vocation trainer for sorcerers and my esteemed master."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "We are the masters of energy, fire, and death magic. In this tent, I will teach you the basics of wielding a magic staff, our main weapon."
+				},
+				{
+					"words": [
+						"shanoya"
+					],
+					"text": "<chuckles> Don't cross her in a dark wood! Or was it dark mood? Anyway. Tough lady. Teaches distance fighting for non-magic people, next door."
+				},
+				{
+					"words": [
+						"ula"
+					],
+					"text": "<chuckles> Cute girl. Has some mean fireballs at the ready, too."
+				},
+				{
+					"words": [
+						"again"
+					],
+					"text": "Gladly. We magic wielders prefer to fight from a distance, as our defense and armor is a lot weaker than that of the knights. But we deal out more damage with a hit than they do. ...\nStay at a little distance from a monster. Too far away: the staff won't hit the monster; come too close and the monster will hit YOU. ...\nDrag your staff to the weapon slot in your inventory to use it, right-click on a monster and choose 'attack'. ...\nCheck your mana and always have some food with you. When you're done, visit Shanoya next door for more... mundane distance fighting. <chuckles> Enjoy!"
+				}
+			],
+			"farewell": "<bows> Goodbye. May we meet again!",
+			"walkaway": "<chuckles> Always in a hurry, eh?",
+			"voices": [
+				"Shoot your enemy with energy spheres!",
+				"Weak chest? Why not dish out some magic!",
+				"Staffs, wands, rods - the true weapons of power!",
+				"Wield a staff - the magician's weapon!"
+			],
+			"dialogue": {
+				"greet": {
+					"all": "Hello there! Interested in magic? Wish to become an acolyte of the arcane, a neophyte of nature? Then the staff is your weapon of choice! Care to try it out? Of course you do. Say yes."
+				},
+				"start": {
+					"all": "intro"
+				},
+				"states": {
+					"intro": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "<chuckles> Good. We magic wielders prefer to fight from a distance, as our defense and armor is a lot weaker than that of the knights. But we deal out more damage with a hit than they do. ...\nStay at a little distance from a monster. Too far away: the staff won't hit the monster; come too close and the monster will hit YOU. ...\nFirst, drag your staff to the weapon slot in your inventory to use it. Then, to attack, RIGHT-CLICK on a monster on the screen or battle list and choose 'ATTACK'. ...\nRemember that a staff also needs mana to work, so make sure you always have some food, or you won't regenerate mana. There's food in the chest outside, and some blueberry bushes. Oh yes, one other thing: mana will only be regenerated inside tents. ...\nReady for the staff?"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "<chuckles> Intimidated by magic, are you? Try the paladin's distance fighting next door, then. Come back anytime!"
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"yes",
+					"<chuckles> Good. We magic wielders prefer to fight from a distance, as our defense and armor is a lot weaker than that of the knights. But we deal out more damage with a hit than they do. ...\nStay at a little distance from a monster. Too far away: the staff won't hit the monster; come too close and the monster will hit YOU. ...\nFirst, drag your staff to the weapon slot in your inventory to use it. Then, to attack, RIGHT-CLICK on a monster on the screen or battle list and choose 'ATTACK'. ...\nRemember that a staff also needs mana to work, so make sure you always have some food, or you won't regenerate mana. There's food in the chest outside, and some blueberry bushes. Oh yes, one other thing: mana will only be regenerated inside tents. ...\nReady for the staff?"
+				],
+				[
+					"bye",
+					"<bows> Goodbye. May we meet again!"
+				],
+				[
+					"hi",
+					"Hello there! Interested in magic? Wish to become an acolyte of the arcane, a neophyte of nature? Then the staff is your weapon of choice! Care to try it out? Of course you do. Say yes."
+				],
+				[
+					"no",
+					"<chuckles> Intimidated by magic, are you? Try the paladin's distance fighting next door, then. Come back anytime!"
+				]
+			]
+		},
+		{
+			"name": "Shanoya",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Shanoya.txt); the first greeting and the lesson; the greetings that depend on the festival tour are the route (N4)",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "My name? Shanoya Arktemis Pride McCoy. Shanoya for you."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "Currently, teaching the basics of distance fighting to future paladins at this festival. Normally, I am a huntress and personal assistant to Lady Narai."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "She is our benign mistress and the paladin vocation trainer on this island. A noble huntress of the wilds is Lady Narai, a trenchant ranger of the woods, an unrelenting destroyer of unholy creatures and the dreaded bane of the undead!"
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "True jacks of all trades, that's us! The happy medium between knight and mage, combining the best elements of all vocations, with better health and shielding than mages, and we can carry more. And we have holy magic to hunt down unholy creatures!"
+				},
+				{
+					"words": [
+						"again"
+					],
+					"text": "You see, we paladins are the true distance fighter vocation. Nobody covers a long distance like we do! Spears, bow and arrow, throwing stars... you name it, we master it. ...\nSee that chest there? Take some spears from it and aim at the party skeletons. If a spear breaks, you can get a new one from the chest every 60 seconds. ...\nDrag your spear to your weapon slot, right-click on a monster on the map or battle list, and choose 'attack'. If you mastered the principle, just go to the next tent while I - clean up the mess. <sigh>"
+				}
+			],
+			"farewell": "Good hunting!",
+			"walkaway": "Good riddance.",
+			"voices": [
+				"Master the bow to shoot an arrow in the knee!",
+				"Noble hunter, versatile adventurer - that's the paladin!",
+				"Want the best of all vocations? Become a paladin!"
+			],
+			"dialogue": {
+				"greet": {
+					"all": "Hi there, stranger. Come on in and grab a spear! Tylius explains how to fire shots with fancy magic staffs, but they are not truly a distance weapon, oh no. In here, it's the real McCoy! Shall I go on? Yes?"
+				},
+				"start": {
+					"all": "intro"
+				},
+				"states": {
+					"intro": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "You see, we paladins are the true distance fighter vocation. Nobody covers a long distance like we do! Spears, bow and arrow, throwing stars... you name it, we master it. ...\nSee that chest there? Take some spears from it and aim at the party skeletons. If a spear breaks, you can get a new one from the chest every 60 seconds. ...\nDrag your spear to your weapon slot, right-click on a monster on the map or battle list, and choose 'attack'. If you mastered the principle, just go to the next tent while I - clean up the mess. <sigh>"
+							},
+							{
+								"words": [
+									"no"
+								],
+								"text": "No? Seen it all before, have you? Well then, you're free to go to Salbra next door for spells and runes. Farewell.",
+								"close": true
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"yes",
+					"You see, we paladins are the true distance fighter vocation. Nobody covers a long distance like we do! Spears, bow and arrow, throwing stars... you name it, we master it. ...\nSee that chest there? Take some spears from it and aim at the party skeletons. If a spear breaks, you can get a new one from the chest every 60 seconds. ...\nDrag your spear to your weapon slot, right-click on a monster on the map or battle list, and choose 'attack'. If you mastered the principle, just go to the next tent while I - clean up the mess. <sigh>"
+				],
+				[
+					"bye",
+					"Good hunting!"
+				],
+				[
+					"hi",
+					"Hi there, stranger. Come on in and grab a spear! Tylius explains how to fire shots with fancy magic staffs, but they are not truly a distance weapon, oh no. In here, it's the real McCoy! Shall I go on? Yes?"
+				],
+				[
+					"no",
+					"No? Seen it all before, have you? Well then, you're free to go to Salbra next door for spells and runes. Farewell."
+				],
+				[
+					"hi",
+					"Hi there, stranger. Come on in and grab a spear! Tylius explains how to fire shots with fancy magic staffs, but they are not truly a distance weapon, oh no. In here, it's the real McCoy! Shall I go on? Yes?"
+				]
+			]
+		},
+		{
+			"name": "Willem",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Willem.txt); his greeting asks for an apple as his \"apple\" answer does: both take the same answers; a red apple is handed over",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "I am Willem, prentice paladin to the honourable Narai."
+				},
+				{
+					"words": [
+						"willem"
+					],
+					"text": "Yes? You have something to tell me? Or an apple?"
+				},
+				{
+					"words": [
+						"bow"
+					],
+					"text": "My favourite weapon. Unsurpassed in grace and beauty! ...\nSpears and throwing stars are quite practical for hunting too, though. If you want to learn how to fight like a paladin, visit Shanoya. Second tent to the right, you can't miss it."
+				},
+				{
+					"words": [
+						"shanoya"
+					],
+					"text": "She is top of our class and our combat trainer. Formidable with the spear! You should see her. A true huntress."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "She is the paladin vocation trainer on the Island of Destiny. ...\nTalk to her after the festival if you want to become a paladin, too!"
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "The noblest of vocations. Roam the forests as a ranger! Hunt with the hunters! Slay unholy beasts!"
+				},
+				{
+					"words": [
+						"ranger",
+						"hunters"
+					],
+					"text": "A paladin rank. Sneak gracefully through the forests of Tibia and shoot clumsy monsters with your bow from afar!"
+				},
+				{
+					"words": [
+						"unholy"
+					],
+					"text": "Undead creatures like mummies, ghouls or vampires. We paladins slay them with our unique gift of holy magic. But our primary weapon to hunt monsters is the bow or spear."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "We paladins exclusively use holy magic, to slay undead and unholy creatures. Sorcerers and druids use the other forms of magic."
+				}
+			],
+			"farewell": "Godspeed, and may we meet again as fellow rangers!",
+			"walkaway": "Choose your destiny!",
+			"voices": [
+				"Be the hunter! Be a paladin!",
+				"Paladins do it with their eyes closed!"
+			],
+			"dialogue": {
+				"greet": {
+					"all": "Hi there! You don't have an apple, by any chance?"
+				},
+				"start": {
+					"all": "apple"
+				},
+				"entries": [
+					{
+						"words": [
+							"apple",
+							"apples"
+						],
+						"text": "I love apples! An apple a day keeps the doctor away. ...\nOf course, a bow and some arrows will keep him at a safe distance as well. Ahem. ...\nDo you have an apple with you?",
+						"next": "apple"
+					}
+				],
+				"states": {
+					"apple": {
+						"answers": [
+							{
+								"words": [
+									"no"
+								],
+								"text": "Oh, too bad. But I have a spare somewhere. I do tricks with them. ...\nI can shoot that apple from your head with my bow! - No wait, don't run away, it's absolutely safe! I'm a dead shot at this!!"
+							},
+							{
+								"words": [
+									"yes"
+								],
+								"text": "You do? Would you give it to me?",
+								"next": "give"
+							}
+						]
+					},
+					"give": {
+						"answers": [
+							{
+								"words": [
+									"yes"
+								],
+								"text": "Wow, thanks! <crunch> Red apples are the best! I do tricks with them, too. ...\nI can shoot that apple from your head with my bow! - No wait, don't run away, it's absolutely safe! I'm a dead shot at this!!",
+								"item": 3585,
+								"without": "Harhar. Nice try."
+							}
+						]
+					}
+				}
+			},
+			"test": [
+				[
+					"no",
+					"Oh, too bad. But I have a spare somewhere. I do tricks with them. ...\nI can shoot that apple from your head with my bow! - No wait, don't run away, it's absolutely safe! I'm a dead shot at this!!"
+				],
+				[
+					"apple",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"I love apples! An apple a day keeps the doctor away. ... Of course, a bow and some arrows will keep him at a safe distance as well. Ahem. ... Do you have an apple with you?\" if bot then local n = bot:getItemCount(3585) if n > 0 then bot:removeItem(3585, n) end end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"yes",
+					"You do? Would you give it to me?"
+				],
+				[
+					"yes",
+					"Harhar. Nice try."
+				],
+				[
+					"apple",
+					"I love apples! An apple a day keeps the doctor away. ...\nOf course, a bow and some arrows will keep him at a safe distance as well. Ahem. ...\nDo you have an apple with you?"
+				],
+				[
+					"yes",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"You do? Would you give it to me?\" if bot then bot:addItem(3585, 1) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"yes",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Wow, thanks! <crunch> Red apples are the best! I do tricks with them, too. ... I can shoot that apple from your head with my bow! - No wait, don't run away, it's absolutely safe! I'm a dead shot at this!!\" and bot ~= nil and bot:getItemCount(3585) == 0 return ok, table.concat(answers, \" | \") .. (bot and (\" (red apples left: \" .. bot:getItemCount(3585) .. \")\") or \"\") end"
+					}
+				]
+			]
+		},
+		{
+			"name": "Ula",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Ula.txt)",
+			"greet": "Hi there! You should really check out Tylius' staff and rod training!",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "Me? <giggles> I am Ula, magic assistant to the grand sorcerer Estrella and humble spectator at our festival."
+				},
+				{
+					"words": [
+						"ula"
+					],
+					"text": "Yes? <giggles>"
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "She's awesome. She is our sorcerer vocation trainer on the Island of Destiny. ...\nYou should talk to her after the festival if you want to become a sorc, too."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "That's us! Casting magic since - um, always, actually! We're the coolest cats in any town. ...\nI mean, cast fire and hurl death at your enemies? What's not to like about that? ...\nAnyway, go visit Tylius next door here if you wish to know more stuff - like, how to use a staff <giggles>. It's really cool."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "Really handy to keep all kinds of jerks at a distance, let me tell you! And it's quite the thing to impress cute boys, too. <giggles>"
+				},
+				{
+					"words": [
+						"tylius"
+					],
+					"text": "He's sooo cute. <blushes> ...\nI mean, he's an apprentice sorcerer, like me. He's in this tent right here. He's really good in staff and rod combat, you should totally check it out!"
+				}
+			],
+			"farewell": "See you at the academy!",
+			"walkaway": "Happy casting!",
+			"voices": [
+				"Sorcs rule!",
+				"Wizards wield a mean staff!",
+				"Fry your foes!"
+			]
+		}
+	]
+}

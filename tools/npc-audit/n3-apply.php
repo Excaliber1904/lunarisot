@@ -18,6 +18,9 @@
 //   healer     heals like the temple NPCs (fire, poison, energy, below 40 health); the value: its line when not hurt
 //   guard      punishes swearing in a conversation (custom_modules.lua TownGuard: "Take this!", a burn; the talk goes on)
 //   template   name of an entry in the spec's "templates" whose fields this NPC shares (e.g. a city's guards)
+//   dialogue   a greeting by the player's vocation and questions answered step by step (yes/no chains, quizzes, an
+//              item handed over): IsleOfDestiny.dialogue (data-otservbr-global/lib/others/isle_of_destiny.lua says
+//              the format); its answers come before the keywords
 //   test       extra test lines [ ["say", "expected answer" or false or { "lua": "function(answers, bot) ... end" }] ];
 //              skipTest: true leaves the NPC out of the test; handWritten: true = only the test lines (the NPC file is by hand)
 // The generated block sits between "-- N3 BEGIN" and "-- N3 END" right before the FocusModule line; running the tool
@@ -52,6 +55,28 @@ function luaText(string $text): string
 {
 	$p = parts($text);
 	return count($p) === 1 ? lua($p[0]) : '{ ' . implode(', ', array_map('lua', $p)) . ' }';
+}
+
+// a spec value as a Lua value (the "dialogue" tables): texts as luaText, lists and objects as tables
+function luaData(mixed $v, string $indent = ''): string
+{
+	if (is_string($v)) {
+		return luaText($v);
+	}
+	if (is_bool($v)) {
+		return $v ? 'true' : 'false';
+	}
+	if (is_int($v) || is_float($v)) {
+		return (string)$v;
+	}
+	$inner = $indent . "\t";
+	$items = [];
+	foreach ($v as $k => $x) {
+		$value = luaData($x, $inner);
+		$items[] = array_is_list($v) ? $value : (preg_match('/^[A-Za-z_]\w*$/', (string)$k) ? $k : '[' . lua((string)$k) . ']') . ' = ' . $value;
+	}
+	$one = '{ ' . implode(', ', $items) . ' }';
+	return $items === [] ? '{}' : (strlen($one) <= 110 && !str_contains($one, "\n") ? $one : "{\n" . $inner . implode(",\n" . $inner, $items) . ",\n" . $indent . '}');
 }
 
 // what the test hears: NpcHandler:say gets the parts and the test joins them with spaces
@@ -183,6 +208,10 @@ foreach ($spec['npcs'] as $npc) {
 			$lines[] = "npcHandler:setMessage($const, " . lua($npc[$key]) . ')';
 		}
 	}
+	// after the greeting above: a vocation without a line of its own keeps it
+	if (isset($npc['dialogue'])) {
+		$lines[] = 'IsleOfDestiny.dialogue(npcHandler, ' . luaData($npc['dialogue']) . ')';
+	}
 	$lines[] = '-- N3 END';
 	$focus = "npcHandler:addModule(FocusModule:new(), npcConfig.name, $flags)";
 	$src = substr($src, 0, $m[0][1]) . implode("\n", $lines) . "\n" . $focus . substr($src, $m[0][1] + strlen(rtrim($m[0][0])));
@@ -217,7 +246,9 @@ foreach ($spec['npcs'] as $npc) {
 		} elseif (!empty($npc['silent'])) {
 			$t[] = ['hi', false];
 		} else {
-			$t[] = ['hi', isset($npc['greet']) ? heard($npc['greet']) : null];
+			// (a greeting by vocation: any answer, the test lines check each case)
+			$greet = $npc['greet'] ?? ($npc['dialogue']['greet']['all'] ?? null);
+			$t[] = ['hi', $greet !== null ? heard($greet) : null];
 			foreach ($keywords as $k) {
 				$t[] = [$k['words'][0], heard($k['text'])];
 				// every path through the questions: ask, answer (and answer the follow-up question)
