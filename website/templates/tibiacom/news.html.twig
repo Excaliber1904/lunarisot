@@ -1,0 +1,12 @@
+{# LunarisOT: one news post (replaces MyAAC's system/templates/news.html.twig for this template): date, title and author as
+   text, no category icon or headline image, and no "Comment on this news" link (the forum is not used). #}
+<article class="lx-news">
+	<header class="lx-news__head">
+		<time class="lx-news__date">{{ date|date(setting('core.news_date_format')) }}</time>
+		<h2 class="lx-news__title">{{ title }}</h2>
+		{% if setting('core.news_author') and author is not empty %}
+		<span class="lx-news__author">by {{ author }}</span>
+		{% endif %}
+	</header>
+	<div class="lx-news__body">{{ content|raw }}</div>
+</article>

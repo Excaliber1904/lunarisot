@@ -1,10 +1,12 @@
 <?php
-
+// The template's default menu (MyAAC installs it when the template has no menu yet, or on Admin > Menus > Reset):
+// LunarisOT's working, current pages (deploy/WEBSITE-PLAN.md D-W12). Rules, Terms, Refunds and Privacy are also in the
+// footer. The live menu is in the database (setup/myaac-bootstrap.php).
 return [
 	MENU_CATEGORY_NEWS => [
 		'Latest News' => 'news',
 		'News Archive' => 'news/archive',
-		'Changelog' => 'change-log',
+		'Event Schedule' => 'events',
 	],
 	MENU_CATEGORY_ACCOUNT => [
 		'Account Management' => 'account/manage',
@@ -17,28 +19,24 @@ return [
 		'Characters' => 'characters',
 		'Who is Online?' => 'online',
 		'Highscores' => 'highscores',
+		'Hall of Fame' => 'halloffame',
+		'Moon Hunts' => 'moonhunts',
+		'Livestreams' => 'livestreams',
 		'Last Kills' => 'last-kills',
 		'Houses' => 'houses',
 		'Guilds' => 'guilds',
 		'Bans' => 'bans',
 		'Support List' => 'team',
 	],
-	MENU_CATEGORY_FORUM => [
-		'Forum' => 'forum',
-	],
 	MENU_CATEGORY_LIBRARY => [
 		'Monsters' => 'monsters',
 		'Spells' => 'spells',
 		'Commands' => 'commands',
-		'Exp Stages' => 'exp-stages',
-		'Gallery' => 'gallery',
-		'Server Info' => 'ots-info',
-		'Exp Table' => 'exp-table',
-		'FAQ' => 'faq',
 	],
 	MENU_CATEGORY_SHOP => [
-		'Buy Points' => 'points',
-		'Shop Offer' => 'gifts',
-		'Shop History' => 'gifts/history',
+		'Buy Lunari' => 'coins',
+		'VIP' => 'vip',
+		'Founder Packs' => 'founder',
+		'Where Your Money Goes' => 'where-your-money-goes',
 	],
 ];

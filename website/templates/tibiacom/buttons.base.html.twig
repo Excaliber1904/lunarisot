@@ -1,19 +1,18 @@
 {% apply spaceless %}
-
-	{% set tmp_image = 'sbutton' %}
-
+	{# LunarisOT: MyAAC's form buttons as CSS buttons with real text (lunaris.css .lx-btn), no button images #}
+	{% set lx_button_class = 'lx-btn' %}
 	{% if button_color is defined %}
-		{% if button_color == 'green' %}
-			{% set tmp_image = 'sbutton_green' %}
+		{% if button_color == 'gold' %}
+			{% set lx_button_class = 'lx-btn lx-btn--gold' %}
+		{% elseif button_color == 'green' %}
+			{% set lx_button_class = 'lx-btn lx-btn--good' %}
 		{% elseif button_color == 'red' %}
-			{% set tmp_image = 'sbutton_red' %}
+			{% set lx_button_class = 'lx-btn lx-btn--bad' %}
 		{% endif %}
 	{% endif %}
-
-	<div class="BigButton" style="background-image:url({{ template_path }}/images/global/buttons/{{ tmp_image }}.gif)">
-		<div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);">
-			<div class="BigButtonOver" style="background-image:url({{ template_path }}/images/global/buttons/{{ tmp_image }}_over.gif);" ></div>
-			<input class="BigButtonText" {% if noSubmit is not defined %}type="submit"{% endif %} value="{{ button_name }}">
-		</div>
-	</div>
+	{% if noSubmit is defined %}
+		<span class="{{ lx_button_class }}">{{ button_name }}</span>
+	{% else %}
+		<input class="{{ lx_button_class }}" type="submit" value="{{ button_name }}" />
+	{% endif %}
 {% endapply %}

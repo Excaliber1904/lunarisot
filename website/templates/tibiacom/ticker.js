@@ -1,36 +1,18 @@
-// status of the news ticker entries (0 = closed / 1 = open)
-state = new Array("0", "0", "0", "0", "0");
-
+// News ticker (news.tickers.html.twig): a click on an entry shows its full text, a second click the short text again.
+// The open/closed look (+/-) is in lunaris.css (.lx-ticker__row.is-open).
 function TickerAction(id) {
-	var line = id.substr(12, 1);
-	if(state[line] == "0") {
-		state[line] = "1";
-		OpenNews(id);
+	var row = document.getElementById(id);
+	if (!row) {
+		return;
 	}
-	else {
-		state[line] = "0";
-		CloseNews(id);
+	var open = !row.classList.contains('is-open');
+	row.classList.toggle('is-open', open);
+	var shortText = document.getElementById(id + '-ShortText');
+	var fullText = document.getElementById(id + '-FullText');
+	if (shortText) {
+		shortText.style.display = open ? 'none' : 'block';
 	}
-}
-
-function OpenNews(id)
-{
-	var div = document.getElementById(id)
-	var idShort = id.concat("-ShortText");
-	var idMore = id.concat("-FullText");
-	var idButton = id.concat("-Button");
-	document.getElementById(idShort).style.display = "none";
-	document.getElementById(idMore).style.display = "block";
-	document.getElementById(idButton).style.backgroundImage = "url('" + IMAGES + "/general/minus.gif')";
-}
-
-function CloseNews(id)
-{
-	var div = document.getElementById(id)
-	var idShort = id.concat("-ShortText");
-	var idMore = id.concat("-FullText");
-	var idButton = id.concat("-Button");
-	document.getElementById(idShort).style.display = "block";
-	document.getElementById(idMore).style.display = "none";
-	document.getElementById(idButton).style.backgroundImage = "url('" + IMAGES + "/general/plus.gif')";
+	if (fullText) {
+		fullText.style.display = open ? 'block' : 'none';
+	}
 }

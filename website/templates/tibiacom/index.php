@@ -1,492 +1,269 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
+/*
+ * LunarisOT theme A "Moonlit Parchment" (deploy/WEBSITE-PLAN.md D-W1, D-W2, D-W10, D-W12) on MyAAC's tibiacom
+ * template: the three columns stay, the frame is our own HTML and CSS (lunaris.css), no CipSoft art or text.
+ * Phones (lunaris.css, up to 800 px): one column, a sticky top bar with the logo and a Menu button (the menu and the
+ * login open as a list under it), the content first and the boxes below.
+ */
+
 if(isset($config['boxes']))
 	$config['boxes'] = explode(",", $config['boxes']);
+
+$lxE = static fn($text): string => htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+$lxImages = $template_path . '/images/lunaris';
+$lxName = (string)($config['lua']['serverName'] ?? 'LunarisOT');
+
+// the menu item of this page (marked in the menu, its category opened)
+if(PAGE !== 'news') {
+	$lxActive = str_replace('/', '_', isset($_REQUEST['subtopic']) && is_string($_REQUEST['subtopic']) ? $_REQUEST['subtopic'] : PAGE);
+	$lxPath = explode('/', PAGE);
+	if(PAGE !== 'account/create' && PAGE !== 'account/lost' && isset($lxPath[1])) {
+		if ($lxPath[0] === 'account' && $lxPath[1] === 'lost') {
+			$lxActive = 'account_lost';
+		} elseif ($lxPath[0] === 'account') {
+			$lxActive = 'account_manage';
+		} elseif ($lxPath[0] === 'news' && $lxPath[1] === 'archive') {
+			$lxActive = 'news_archive';
+		} elseif (in_array($lxPath[0], ['characters', 'highscores', 'guilds', 'forum', 'coins'], true)) {
+			$lxActive = $lxPath[0];
+		}
+	}
+	// old addresses of pages that are in the menu under another name
+	$lxActive = ['creatures' => 'monsters', 'server-info' => 'ots-info', 'changelog' => 'change-log'][$lxActive] ?? $lxActive;
+}
+else {
+	$lxActive = 'news';
+}
+
+// menu categories that are shown, each with an item sprite (website/images/items) instead of tibia.com's icon images
+$lxMenus = get_template_menus();
+$lxIcons = ['news' => 2820, 'account' => 2972, 'community' => 4100, 'forum' => 2817, 'library' => 3059, 'shops' => 5674];
+$lxCategories = [];
+foreach ($config['menu_categories'] as $lxId => $lxCat) {
+	if (!isset($lxMenus[$lxId]) || ($lxId == MENU_CATEGORY_SHOP && !setting('core.gifts_system'))) {
+		continue;
+	}
+	$lxItems = [];
+	$lxHasActive = false;
+	foreach ($lxMenus[$lxId] as $lxMenu) {
+		$lxKey = str_replace('/', '_', $lxMenu['link']);
+		$lxOn = $lxKey === $lxActive;
+		$lxHasActive = $lxHasActive || $lxOn;
+		$lxItems[] = ['key' => $lxKey, 'on' => $lxOn] + $lxMenu;
+	}
+	$lxCategories[] = ['id' => $lxCat['id'], 'name' => $lxCat['name'], 'icon' => $lxIcons[$lxCat['id']] ?? 2820,
+		'items' => $lxItems, 'active' => $lxHasActive];
+}
+$lxMenuDefaults = '';
+foreach ($lxCategories as $lxCat) {
+	$lxMenuDefaults .= $lxCat['id'] . '=' . ($lxCat['id'] === 'news' ? '1' : '0') . '&';
+}
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 	<?php echo template_place_holder('head_start'); ?>
-	<link rel="shortcut icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon" />
-	<link rel="icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="theme-color" content="#0e1424" />
+	<link rel="icon" href="<?php echo $lxImages; ?>/favicon-32.png" type="image/png" sizes="32x32" />
+	<link rel="shortcut icon" href="<?php echo $lxImages; ?>/favicon.ico" type="image/x-icon" />
+	<link rel="apple-touch-icon" href="<?php echo $lxImages; ?>/apple-touch-icon.png" />
 	<link href="<?php echo $template_path; ?>/basic.css" rel="stylesheet" type="text/css" />
 	<link href="<?php echo $template_path; ?>/lunaris.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="tools/basic.js"></script>
-	<script type="text/javascript" src="<?php echo $template_path; ?>/ticker.js"></script>
-
-	<?php if(!empty($config['network_twitter'])): ?>
-	<script id="twitter-wjs" src="<?php echo $template_path; ?>/js/twitter.js"></script>
-	<?php endif; ?>
-
-	<?php if(!empty($config['network_facebook'])): ?>
-	<script id="facebook-jssdk" async src="https://connect.facebook.net/en_US/all.js"></script>
-	<link href="<?php echo $template_path; ?>/css/facebook.css" rel="stylesheet" type="text/css">
-	<?php endif; ?>
-
-	<script type="text/javascript">
-		var menus = '';
-		var loginStatus="<?php echo ($logged ? 'true' : 'false'); ?>";
-		<?php
-			if(PAGE !== 'news') {
-				$tmp = str_replace('/', '_', isset($_REQUEST['subtopic']) ? escapeHtml($_REQUEST['subtopic']) :  PAGE);
-				$exp = explode('/', PAGE);
-				if(PAGE !== 'account/create' && PAGE !== 'account/lost' && isset($exp[1])) {
-					if ($exp[0] === 'account' && $exp[1] === 'lost') {
-						$tmp = 'account_lost';
-					} elseif ($exp[0] === 'account') {
-						$tmp = 'account_manage';
-					} else if ($exp[0] === 'news' && $exp[1] === 'archive') {
-						$tmp = 'news_archive';
-					}
-					else if (in_array($exp[0], ['characters', 'highscores', 'guilds', 'forum'])) {
-						$tmp = $exp[0];
-					}
-				}
-			}
-			else {
-				$tmp = 'news';
-			}
-		?>
-		var activeSubmenuItem="<?php echo $tmp; ?>";
-		var IMAGES="<?php echo $template_path; ?>/images";
-		var LINK_ACCOUNT="<?php echo BASE_URL; ?>";
+	<script src="tools/basic.js"></script>
+	<script src="<?php echo $template_path; ?>/ticker.js"></script>
+	<script>
+		var IMAGES = "<?php echo $template_path; ?>/images";
+		var LINK_ACCOUNT = "<?php echo BASE_URL; ?>";
+		var loginStatus = "<?php echo ($logged ? 'true' : 'false'); ?>";
+		var activeSubmenuItem = <?php echo json_encode($lxActive, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
 		function rowOverEffect(object) {
 			if (object.className == 'moduleRow') object.className = 'moduleRowOver';
 		}
-
 		function rowOutEffect(object) {
 			if (object.className == 'moduleRowOver') object.className = 'moduleRow';
-		}
-
-		function InitializePage() {
-		  LoadLoginBox();
-		  LoadMenu();
-		}
-
-		// initialisation of the loginbox status by the value of the variable 'loginStatus' which is provided to the HTML-document by PHP in the file 'header.inc'
-		function LoadLoginBox()
-		{
-		  if(loginStatus == "false") {
-			document.getElementById('LoginstatusText_1').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-you-are-not-logged-in.gif')";
-			document.getElementById('ButtonText').style.backgroundImage = "url('" + IMAGES + "/global/buttons/_sbutton_login.gif')";
-			document.getElementById('LoginstatusText_2').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-create-account.gif')";
-			document.getElementById('LoginstatusText_2_1').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-create-account.gif')";
-			document.getElementById('LoginstatusText_2_2').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-create-account-over.gif')";
-		  } else {
-			document.getElementById('LoginstatusText_1').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-welcome.gif')";
-			document.getElementById('ButtonText').style.backgroundImage = "url('" + IMAGES + "/global/buttons/_sbutton_myaccount.gif')";
-			document.getElementById('LoginstatusText_2').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-logout.gif')";
-			document.getElementById('LoginstatusText_2_1').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-logout.gif')";
-			document.getElementById('LoginstatusText_2_2').style.backgroundImage = "url('" + IMAGES + "/loginbox/loginbox-font-logout-over.gif')";
-		  }
-		}
-
-		// mouse-over and click events of the loginbox
-		function MouseOverLoginBoxText(source)
-		{
-		  source.lastElementChild.style.visibility = "visible";
-		  source.firstElementChild.style.visibility = "hidden";
-		}
-		function MouseOutLoginBoxText(source)
-		{
-		  source.firstElementChild.style.visibility = "visible";
-		  source.lastElementChild.style.visibility = "hidden";
-		}
-		function LoginButtonAction()
-		{
-		  if(loginStatus === "false") {
-			window.location = "<?php echo getLink('account/manage'); ?>";
-		  } else {
-			window.location = "<?php echo getLink('account/manage'); ?>";
-		  }
-		}
-		function LoginstatusTextAction(source) {
-		  if(loginStatus === "false") {
-			window.location = "<?php echo getLink('account/create'); ?>";
-		  } else {
-			window.location = "<?php echo getLink('account/logout'); ?>";
-		  }
-		}
-
-		var menu = [];
-		menu[0] = {};
-		var unloadhelper = false;
-
-		<?php
-			$menuInitStr = '';
-			foreach ($config['menu_categories'] as $item) {
-				if ($item['id'] !== 'shops' || setting('core.gifts_system')) {
-					$menuInitStr .= $item['id'] . '=' . ($item['id'] === 'news' ? '1' : '0') . '&';
-				}
-			}
-		?>
-
-		// load the menu and set the active submenu item by using the variable 'activeSubmenuItem'
-		function LoadMenu()
-		{
-		  document.getElementById("submenu_"+activeSubmenuItem).style.color = "white";
-		  document.getElementById("ActiveSubmenuItemIcon_"+activeSubmenuItem).style.visibility = "visible";
-		  menus = localStorage.getItem('menus');
-		  if(menus == null || menus.lastIndexOf("&") === -1) {
-			  menus = "<?= $menuInitStr ?>";
-		  }
-		  FillMenuArray();
-		  InitializeMenu();
-		}
-
-		function SaveMenu()
-		{
-		  if(unloadhelper == false) {
-			SaveMenuArray();
-			unloadhelper = true;
-		  }
-		}
-
-		// store the values of the variable 'self.name' in the array menu
-		function FillMenuArray()
-		{
-			while(menus.length > 0 ){
-				var mark1 = menus.indexOf("=");
-				var mark2 = menus.indexOf("&");
-				var menuItemName = menus.substr(0, mark1);
-				menu[0][menuItemName] = menus.substring(mark1 + 1, mark2);
-				menus = menus.substr(mark2 + 1, menus.length);
-			}
-		}
-
-		// hide or show the corresponding submenus
-		function InitializeMenu()
-		{
-		  for(menuItemName in menu[0]) {
-			  if (!document.getElementById(menuItemName+"_Submenu")) {
-				  continue;
-			  }
-
-			if(menu[0][menuItemName] == "0") {
-			  document.getElementById(menuItemName+"_Submenu").style.visibility = "hidden";
-			  document.getElementById(menuItemName+"_Submenu").style.display = "none";
-			  document.getElementById(menuItemName+"_Lights").style.visibility = "visible";
-			  document.getElementById(menuItemName+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/plus.gif)";
-			}
-			else {
-			  document.getElementById(menuItemName+"_Submenu").style.visibility = "visible";
-			  document.getElementById(menuItemName+"_Submenu").style.display = "block";
-			  document.getElementById(menuItemName+"_Lights").style.visibility = "hidden";
-			  document.getElementById(menuItemName+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/minus.gif)";
-			}
-		  }
-		}
-
-		function SaveMenuArray()
-		{
-			var stringSlices = "";
-			var temp = "";
-
-			for(menuItemName in menu[0]) {
-				stringSlices = menuItemName + "=" + menu[0][menuItemName] + "&";
-				temp = temp + stringSlices;
-			}
-
-			localStorage.setItem('menus', temp);
-		}
-
-		// onClick open or close submenus
-		function MenuItemAction(sourceId)
-		{
-		  if(menu[0][sourceId] == 1) {
-			CloseMenuItem(sourceId);
-		  }
-		  else {
-			OpenMenuItem(sourceId);
-		  }
-		}
-		function OpenMenuItem(sourceId)
-		{
-		  menu[0][sourceId] = 1;
-		  document.getElementById(sourceId+"_Submenu").style.visibility = "visible";
-		  document.getElementById(sourceId+"_Submenu").style.display = "block";
-		  document.getElementById(sourceId+"_Lights").style.visibility = "hidden";
-		  document.getElementById(sourceId+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/minus.gif)";
-		}
-		function CloseMenuItem(sourceId)
-		{
-		  menu[0][sourceId] = 0;
-		  document.getElementById(sourceId+"_Submenu").style.visibility = "hidden";
-		  document.getElementById(sourceId+"_Submenu").style.display = "none";
-		  document.getElementById(sourceId+"_Lights").style.visibility = "visible";
-		  document.getElementById(sourceId+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/plus.gif)";
-		}
-
-		// mouse-over effects of menubuttons and submenuitems
-		function MouseOverMenuItem(source)
-		{
-		  source.firstElementChild.style.visibility = "visible";
-		}
-		function MouseOutMenuItem(source)
-		{
-		  source.firstElementChild.style.visibility = "hidden";
-		}
-		function MouseOverSubmenuItem(source)
-		{
-		  source.style.backgroundColor = "#14433F";
-		}
-		function MouseOutSubmenuItem(source)
-		{
-		  source.style.backgroundColor = "#0D2E2B";
 		}
 	</script>
 	<?php echo template_place_holder('head_end'); ?>
 </head>
-<body onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();">
+<body class="lx-body">
 	<?php echo template_place_holder('body_start'); ?>
-	<?php if(!empty($config['network_facebook'])) {?>
-	<script type="text/javascript">
-        window.fbAsyncInit = function() {
-            FB.init({
-                appId      : 497232093667125, // App ID
-                status     : true,              // check login status
-                cookie     : true,              // enable cookies to allow the server to access the session
-                xfbml      : true               // parse XFBML
-            });
-            FB.Event.subscribe('auth.login', function() {
-                var URLHelper = "?";
-                if (window.location.search.replace("?", "").length > 0) {
-                    URLHelper = "&";
-                }
-                if (FB_TryLogin == 1) {
-                    window.location = window.location + URLHelper + "step=facebooktrylogin&wasreloaded=1";
-                } else if (FB_TryLogin == 2) {
-                    window.location = window.location + URLHelper + "page=facebooktrylogin&wasreloaded=1";
-                } else {
-                    window.location = window.location + URLHelper + "wasreloaded=1";
-                }
-            });
-            FB.Event.subscribe('auth.logout', function(a_Response) {
-                if (a_Response.status !== 'connected') {
-                    window.location.href=window.location.href;
-                } else {
-                    /* nothing to do here*/
-                }
-            });
-            FB.Event.subscribe('auth.statusChange', function(response) {
-                if (FB_ForceReload == 1 && response.status == "connected") {
-                    var URLHelper = "?";
-                    if (window.location.search.replace("?", "").length > 0) {
-                        URLHelper = "&";
-                    }
-                    window.location = window.location + URLHelper + "step=facebooktrylogin&wasreloaded=1";
-                }
-            });
-        };
-        (function(d){
-            var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
-            if (d.getElementById(id)) {return;}
-            js = d.createElement('script'); js.id = id; js.async = true;
-            js.src = "//connect.facebook.net/en_US/all.js";
-            ref.parentNode.insertBefore(js, ref);
-        }(document));
-	</script>
-	<?php } ?>
-  <div id="top"></div>
-  <div id="ArtworkHelper" style="background-image:url(<?php echo $template_path; ?>/images/header/<?php echo $config['background_image']; ?>);" >
-    <div id="Bodycontainer">
-      <div id="ContentRow">
-        <div id="MenuColumn">
-          <div id="LeftArtwork">
-            <img id="Statue_1" src="<?php echo $template_path; ?>/images/header/animated-statue.gif" alt="logoartwork" />
-            <img id="TibiaLogoArtworkTop" src="<?php echo $template_path; ?>/images/header/<?php echo $config['logo_image']; ?>" onClick="window.location = '<?php echo getLink('news')?>';" alt="logoartwork" />
-            <img id="TibiaLogoArtworkBottom" src="<?php echo $template_path; ?>/images/header/tibia-logo-artwork-bottom.gif" alt="logoartwork" />
-            <img id="Statue_2" src="<?php echo $template_path; ?>/images/header/animated-statue.gif" alt="logoartwork" />
-            <img id="LogoLink" src="<?php echo $template_path; ?>/images/header/tibia-logo-artwork-string.gif" onClick="window.location = 'mailto:<?php echo setting('core.mail_address'); ?>';" alt="logoartwork" />
-          </div>
-
-  <div id="Loginbox" >
-    <div id="LoginTop" style="background-image:url(<?php echo $template_path; ?>/images/general/box-top.gif)" ></div>
-    <div id="BorderLeft" class="LoginBorder" style="background-image:url(<?php echo $template_path; ?>/images/general/chain.gif)" ></div>
-
-    <div class="Loginstatus" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-textfield-background.gif)" >
-      <div id="LoginstatusText_1" class="LoginstatusText" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-font-you-are-not-logged-in.gif)" ></div>
-    </div>
-
-    <div id="LoginButtonContainer" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-textfield-background.gif)" >
-      <div id="LoginButton" style="background-image:url(<?php echo $template_path; ?>/images/global/buttons/sbutton.gif)" >
-        <div onClick="LoginButtonAction();" onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);"><div class="Button" style="background-image:url(<?php echo $template_path; ?>/images/global/buttons/sbutton_over.gif)" ></div>
-			<?php
-          echo '<div id="ButtonText" '.($logged ? '' : 'style="background-image:url('.$template_path.'/images/global/buttons/_sbutton_login.gif)"').'>
-			 </div>';
-			 ?>
-        </div>
-      </div>
-
-    </div>
-
-    <div style="clear:both" ></div>
-
-    <div class="Loginstatus" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-textfield-background.gif)" >
-      <div id="LoginstatusText_2" onClick="LoginstatusTextAction(this);" onMouseOver="MouseOverLoginBoxText(this);" onMouseOut="MouseOutLoginBoxText(this);" ><div id="LoginstatusText_2_1" class="LoginstatusText" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-font-create-account.gif)" ></div><div id="LoginstatusText_2_2" class="LoginstatusText" style="background-image:url(<?php echo $template_path; ?>/images/loginbox/loginbox-font-create-account-over.gif)" ></div></div>
-    </div>
-
-    <div id="BorderRight" class="LoginBorder" style="background-image:url(<?php echo $template_path; ?>/images/general/chain.gif)" ></div>
-    <div id="LoginBottom" class="Loginstatus" style="background-image:url(<?php echo $template_path; ?>/images/general/box-bottom.gif)" ></div>
-  </div>
-
-<div id='Menu'>
-<div id='MenuTop' style='background-image:url(<?php echo $template_path; ?>/images/general/box-top.gif);'></div>
-
-<?php
-$menus = get_template_menus();
-
-$countElements = 0;
-foreach($config['menu_categories'] as $id => $cat) {
-	if (!isset($menus[$id]) || ($id == MENU_CATEGORY_SHOP && !setting('core.gifts_system'))) {
-		continue;
-	}
-
-	$countElements++;
-}
-
-$i = 0;
-foreach($config['menu_categories'] as $id => $cat) {
-	if(!isset($menus[$id]) || ($id == MENU_CATEGORY_SHOP && !setting('core.gifts_system'))) {
-		continue;
-	}
-
-	$i++;
-	?>
-<div id='<?php echo $cat['id']; ?>' class='menuitem'>
-	<span onClick="MenuItemAction('<?php echo $cat['id']; ?>')">
-		<div class='MenuButton' style='background-image:url(<?php echo $template_path; ?>/images/menu/button-background.gif);'>
-			<div onMouseOver='MouseOverMenuItem(this);' onMouseOut='MouseOutMenuItem(this);'><div class='Button' style='background-image:url(<?php echo $template_path; ?>/images/menu/button-background-over.gif);'></div>
-				<span id='<?php echo $cat['id']; ?>_Lights' class='Lights'>
-					<div class='light_lu' style='background-image:url(<?php echo $template_path; ?>/images/menu/green-light.gif);'></div>
-					<div class='light_ld' style='background-image:url(<?php echo $template_path; ?>/images/menu/green-light.gif);'></div>
-					<div class='light_ru' style='background-image:url(<?php echo $template_path; ?>/images/menu/green-light.gif);'></div>
-				</span>
-				<div id='<?php echo $cat['id']; ?>_Icon' class='Icon' style='background-image:url(<?php echo $template_path; ?>/images/menu/icon-<?php echo $cat['id']; ?>.gif);'></div>
-				<div id='<?php echo $cat['id']; ?>_Label' class='Label' style='background-image:url(<?php echo $template_path; ?>/images/menu/label-<?php echo $cat['id']; ?>.gif);'></div>
-				<div id='<?php echo $cat['id']; ?>_Extend' class='Extend' style='background-image:url(<?php echo $template_path; ?>/images/general/plus.gif);'></div>
+	<div id="top"></div>
+	<div class="lx-page">
+		<header class="lx-left" id="MenuColumn">
+			<div class="lx-topbar">
+				<a class="lx-brand" href="<?php echo $lxE(getLink('news')); ?>">
+					<img class="lx-brand__moon" src="<?php echo $lxImages; ?>/moon.png" width="96" height="96" alt="" />
+					<span class="lx-brand__text">
+						<span class="lx-brand__name"><?php echo $lxE($lxName); ?></span>
+						<span class="lx-brand__tag">The classic world, done right.</span>
+					</span>
+				</a>
+				<button type="button" class="lx-menu-btn" id="lx-menu-btn" aria-controls="lx-nav" aria-expanded="false">
+					<span class="lx-menu-btn__bars" aria-hidden="true"></span>Menu
+				</button>
 			</div>
-		</div>
-	</span>
-	<div id='<?php echo $cat['id']; ?>_Submenu' class='Submenu'>
-	<?php
-		foreach($menus[$id] as $category => $menu) {
-			?>
-			<a href='<?php echo $menu['link_full']; ?>'<?= $menu['target_blank']?>>
-				<div id='submenu_<?php echo str_replace('/', '_', $menu['link']); ?>' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)' >
-					<div class='LeftChain' style='background-image:url(<?php echo $template_path; ?>/images/general/chain.gif);'></div>
-					<div id='ActiveSubmenuItemIcon_<?php echo str_replace('/', '_', $menu['link']); ?>' class='ActiveSubmenuItemIcon' style='background-image:url(<?php echo $template_path; ?>/images/menu/icon-activesubmenu.gif);'></div>
-					<div class='SubmenuitemLabel' <?php echo $menu['style_color']; ?>><?php echo $menu['name']; ?></div>
-					<div class='RightChain' style='background-image:url(<?php echo $template_path; ?>/images/general/chain.gif);'></div>
-				</div>
-			</a>
-			<?php
-		}
-	?>
-	</div>
-	<?php
-	if ($i == $countElements) {
-	?>
-		<div id='MenuBottom' style='background-image:url(<?php echo $template_path; ?>/images/general/box-bottom.gif);'></div>
-	<?php
-	}
-	?>
-</div>
-	<?php
-	}
-	?>
-</div>
-		<script type="text/javascript">
-			InitializePage();
-        </script>
-        </div>
-        <div id="ContentColumn">
-          <div class="Content">
-            <div id="ContentHelper">
-			<?php echo tickers(); ?>
-
-
-  <div id="News" class="Box">
-    <div class="Corner-tl" style="background-image:url(<?php echo $template_path; ?>/images/content/corner-tl.gif);"></div>
-    <div class="Corner-tr" style="background-image:url(<?php echo $template_path; ?>/images/content/corner-tr.gif);"></div>
-    <div class="Border_1" style="background-image:url(<?php echo $template_path; ?>/images/content/border-1.gif);"></div>
-    <div class="BorderTitleText" style="background-image:url(<?php echo $template_path; ?>/images/content/title-background-green.gif);"></div>
-	<?php
-	$headline = $template_path.'/images/header/headline-' . PAGE . '.gif';
-	if(!file_exists($headline))
-		$headline = $template_path . '/headline.php?t=' . ucfirst($title);
-?>
-	<img class="Title" src="<?php echo $headline; ?>" alt="Contentbox headline" />
-    <div class="Border_2">
-      <div class="Border_3">
-		<?php $hooks->trigger(HOOK_TIBIACOM_BORDER_3); ?>
-		<div class="BoxContent" style="background-image:url(<?php echo $template_path; ?>/images/content/scroll.gif);">
-			<?php echo template_place_holder('center_top') . $content; ?>
-		</div>
-      </div>
-    </div>
-    <div class="Border_1" style="background-image:url(<?php echo $template_path; ?>/images/content/border-1.gif);"></div>
-
-    <div class="CornerWrapper-b"><div class="Corner-bl" style="background-image:url(<?php echo $template_path; ?>/images/content/corner-bl.gif);"></div></div>
-    <div class="CornerWrapper-b"><div class="Corner-br" style="background-image:url(<?php echo $template_path; ?>/images/content/corner-br.gif);"></div></div>
-  </div>
-           </div>
-          </div>
-          <div id="Footer"><?php echo template_footer(); ?><br/>Layout by CipSoft GmbH.</div>
-        </div>
-        <div id="ThemeboxesColumn">
-          <div id="RightArtwork">
-<?php
-	// LunarisOT: the header monster is today's boosted creature (plugins/lunaris-events), like tibia.com's header;
-	// the template's fixed "monster of the week" stays as the fallback
-	$lunarisBoosted = null;
-	if (is_file(PLUGINS . 'lunaris-events/lib/bootstrap.php')) {
-		require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
-		$lunarisBoosted = \LunarisEvents\Today::creature();
-	}
-	if ($lunarisBoosted !== null && $lunarisBoosted['image']) { ?>
-            <img id="Monster" src="<?php echo htmlspecialchars($lunarisBoosted['image']); ?>" style="object-fit: scale-down; image-rendering: pixelated;" onClick="window.location = '<?php echo htmlspecialchars(getLink('events')); ?>#today';" alt="Today's boosted creature: <?php echo htmlspecialchars($lunarisBoosted['name']); ?>" title="Today's boosted creature: <?php echo htmlspecialchars($lunarisBoosted['name']); ?>" />
+			<div class="lx-nav" id="lx-nav">
+				<div class="lx-panel lx-login" id="Loginbox">
+<?php if ($logged) { ?>
+					<p class="lx-login__status">Welcome back!</p>
+					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">My account</a>
+					<form class="lx-login__form" action="<?php echo $lxE(getLink('account/logout')); ?>" method="post">
+						<?php echo csrf(true); ?>
+						<button type="submit" class="lx-login__link">Log out</button>
+					</form>
 <?php } else { ?>
-            <img id="Monster" src="images/monsters/<?php echo logo_monster() ?>.gif" onClick="window.location = '?subtopic=creatures&creature=<?php echo $config['logo_monster'] ?>';" alt="Monster of the Week" />
+					<p class="lx-login__status">You are not logged in.</p>
+					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">Log in</a>
+					<a class="lx-login__link" href="<?php echo $lxE(getLink('account/create')); ?>">Create account</a>
 <?php } ?>
-            <img id="PedestalAndOnline" src="<?php echo $template_path; ?>/images/header/pedestal-and-online.gif" alt="Monster Pedestal and Players Online Box"/>
-          <div id="PlayersOnline" onClick="window.location = '<?php echo getLink('online'); ?>'">
-		  <?php
-			if($status['online'])
-				echo '<div id="players" style="display: inline;">' . $status['players'] . '</div><br>Players Online';
-			else
-				echo '<span style="color: red"><b>Server<br />OFFLINE</b></span>';
-			?></div>
-        </div>
-
-        <div id="Themeboxes">
-			<?php
-			$twig_loader->prependPath(__DIR__ . '/boxes/templates');
-
-			foreach($config['boxes'] as $box) {
-				/** @var string $template_name */
-				$file = __DIR__ . '/boxes/' . $box . '.php';
-				if(file_exists($file)) {
-					include($file); ?>
-				<?php
+				</div>
+				<nav class="lx-panel lx-menu" id="Menu" aria-label="Main menu">
+<?php foreach ($lxCategories as $lxCat) { ?>
+					<details class="lx-cat" id="<?php echo $lxE($lxCat['id']); ?>" data-cat="<?php echo $lxE($lxCat['id']); ?>"<?php echo ($lxCat['id'] === 'news' || $lxCat['active']) ? ' open' : ''; ?><?php echo $lxCat['active'] ? ' data-active="1"' : ''; ?>>
+						<summary class="lx-cat__head">
+							<img class="lx-cat__icon" src="images/items/<?php echo (int)$lxCat['icon']; ?>.png" width="32" height="32" alt="" />
+							<span class="lx-cat__name"><?php echo $lxE($lxCat['name']); ?></span>
+						</summary>
+						<div class="lx-cat__items" id="<?php echo $lxE($lxCat['id']); ?>_Submenu">
+<?php foreach ($lxCat['items'] as $lxItem) { ?>
+							<a class="lx-cat__item<?php echo $lxItem['on'] ? ' is-active' : ''; ?>" id="submenu_<?php echo $lxE($lxItem['key']); ?>" href="<?php echo $lxE($lxItem['link_full']); ?>"<?php echo $lxItem['blank'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo $lxItem['on'] ? ' aria-current="page"' : ''; ?><?php echo $lxItem['style_color'] ? ' ' . $lxItem['style_color'] : ''; ?>><?php echo $lxE($lxItem['name']); ?></a>
+<?php } ?>
+						</div>
+					</details>
+<?php } ?>
+				</nav>
+			</div>
+			<script>
+			(function () {
+				// The menu remembers which categories are open (localStorage "menus", the template's old format
+				// "news=1&account=0&"); the category of the page you are on always opens. Phones: the Menu button.
+				var defaults = <?php echo json_encode($lxMenuDefaults, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+				var state = {};
+				var read = function (text) {
+					String(text || '').split('&').forEach(function (pair) {
+						var i = pair.indexOf('=');
+						if (i > 0) { state[pair.slice(0, i)] = pair.slice(i + 1); }
+					});
+				};
+				read(defaults);
+				try { read(window.localStorage.getItem('menus')); } catch (e) { /* storage blocked: defaults */ }
+				var save = function () {
+					var text = '';
+					for (var key in state) { if (Object.prototype.hasOwnProperty.call(state, key)) { text += key + '=' + state[key] + '&'; } }
+					try { window.localStorage.setItem('menus', text); } catch (e) { /* storage blocked */ }
+				};
+				var cats = document.querySelectorAll('#Menu .lx-cat');
+				Array.prototype.forEach.call(cats, function (cat) {
+					var id = cat.getAttribute('data-cat');
+					if (cat.getAttribute('data-active') === '1') {
+						cat.open = true;
+					} else if (state[id] === '1' || state[id] === '0') {
+						cat.open = state[id] === '1';
+					}
+					// only what the visitor opens or closes is remembered (a click, or Enter/Space, on the heading)
+					var head = cat.querySelector('summary');
+					if (head) {
+						head.addEventListener('click', function () {
+							state[id] = cat.open ? '0' : '1';
+							save();
+						});
+					}
+				});
+				var button = document.getElementById('lx-menu-btn');
+				var header = document.getElementById('MenuColumn');
+				if (button && header) {
+					button.addEventListener('click', function () {
+						var open = !header.classList.contains('is-open');
+						header.classList.toggle('is-open', open);
+						button.setAttribute('aria-expanded', open ? 'true' : 'false');
+					});
 				}
-			}
+			})();
+			</script>
+		</header>
 
-	if($config['template_allow_change'])
-		 echo '<span style="color: white">Template:</span><br/>' . template_form();
- ?>
-        </div>
-      </div>
-     </div>
-    </div>
-  </div>
+		<main class="lx-main" id="ContentColumn">
+			<div class="Content">
+				<div id="ContentHelper">
+					<?php echo tickers(); ?>
+					<div id="News" class="Box lx-box">
+						<div class="lx-box__head">
+							<h1 class="lx-box__title"><?php echo $lxE(ucfirst((string)$title)); ?></h1>
+						</div>
+						<?php $hooks->trigger(HOOK_TIBIACOM_BORDER_3); ?>
+						<div class="BoxContent">
+							<?php echo template_place_holder('center_top') . $content; ?>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<aside class="lx-right" id="ThemeboxesColumn" aria-label="Server and boxes">
+<?php
+	// players online, with the moon (today's boosted creature is in the "today" box, boxes/events.php)
+	$lxPlayers = (int)($status['players'] ?? 0);
+?>
+			<div class="lx-panel lx-online" id="PlayersOnline">
+				<img class="lx-online__moon" src="<?php echo $lxImages; ?>/moon-128.png" width="88" height="88" alt="" />
+				<a class="lx-online__count" href="<?php echo $lxE(getLink('online')); ?>">
+<?php if (!empty($status['online'])) { ?>
+					<b><?php echo $lxPlayers; ?></b>
+					<span><?php echo $lxPlayers === 1 ? 'player online' : 'players online'; ?></span>
+<?php } else { ?>
+					<b class="lx-online__off">Offline</b>
+					<span>The server is closed</span>
+<?php } ?>
+				</a>
+			</div>
+
+			<div id="Themeboxes" class="lx-boxes">
+<?php
+	$twig_loader->prependPath(__DIR__ . '/boxes/templates');
+	foreach ($config['boxes'] as $box) {
+		$box = trim($box);
+		$file = __DIR__ . '/boxes/' . $box . '.php';
+		if ($box !== '' && preg_match('/^[a-z0-9_-]+$/i', $box) && file_exists($file)) {
+			include $file;
+		}
+	}
+?>
+			</div>
+		</aside>
+
+		<footer class="lx-footer" id="Footer">
+<?php
+	// our own footer: no visitor or view counters, no template switcher (D-W12)
+	$lxFooter = [];
+	if (admin()) {
+		$lxFooter[] = generateLink(ADMIN_URL, 'Admin Panel', true);
+	}
+	$lxCustomFooter = setting('core.footer');
+	if (isset($lxCustomFooter[0])) {
+		$lxFooter[] = $lxCustomFooter;
+	}
+	$hooks->triggerFilter(HOOK_FILTER_THEME_FOOTER, $lxFooter);
+?>
+			<nav class="lx-footer__links" aria-label="Legal">
+				<span class="lx-footer__name"><?php echo $lxE($lxName); ?></span>
+				<a href="<?php echo $lxE(getLink('rules')); ?>">Rules</a>
+				<a href="<?php echo $lxE(getLink('terms')); ?>">Terms</a>
+				<a href="<?php echo $lxE(getLink('refunds')); ?>">Refunds</a>
+				<a href="<?php echo $lxE(getLink('privacy')); ?>">Privacy</a>
+			</nav>
+			<p class="lx-footer__note">Not affiliated with CipSoft GmbH.</p>
+<?php if ($lxFooter) { ?>
+			<p class="lx-footer__extra"><?php echo implode('<br/>', $lxFooter); ?></p>
+<?php } ?>
+<?php if (setting('core.footer_powered_by')) { ?>
+			<p class="lx-footer__small">Powered by <a href="https://my-aac.org" target="_blank" rel="noopener">MyAAC</a></p>
+<?php } ?>
+		</footer>
+	</div>
 	<?php echo template_place_holder('body_end'); ?>
 </body>
 </html>
-<?php
-function logo_monster()
-{
-	global $config;
-	return str_replace(" ", "", trim(strtolower($config['logo_monster'])));
-}
