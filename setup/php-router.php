@@ -4,8 +4,12 @@
 
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 
-// Deny internal folders and files that reveal versions or secrets.
-if (preg_match('#^/(system|vendor|install)(/|$)|/\.(ht|git)|\.(md|json|dist|sql|lock|log)$|^/config\.local\.php$|^/(CHANGELOG|README|CREDITS|CONTRIBUTORS)#i', $path)) {
+// The PHP files a browser may call directly (keep in step with the nginx allow-list in deploy/linux/install.sh).
+const TIBIAOT_PHP_ENTRY_POINTS = '#^/(index\.php|admin/index\.php|admin/tools/[a-z_]+\.php|tools/(validate|generate_account_number|status)\.php|tools/signature/index\.php|templates/[a-z0-9_-]+/headline\.php)$#';
+
+// Deny internal folders and files that reveal versions or secrets. (Only the files: "/changelog" is MyAAC's
+// Changelog page, which an earlier "^/CHANGELOG" prefix rule answered 403.)
+if (preg_match('#^/(system|vendor|install)(/|$)|/\.(ht|git)|\.(md|json|dist|sql|lock|log)$|^/config\.local\.php$|^/(CREDITS|CONTRIBUTORS\.txt|LICENSE)$#i', $path)) {
 	http_response_code(403);
 	echo 'Forbidden';
 	return true;
@@ -24,6 +28,13 @@ if (is_dir($file) && is_file(rtrim($file, '/') . '/index.php')) {
 if ($path !== '/' && is_file($file)) {
 	if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'php') {
 		return false; // static file: let the built-in server send it
+	}
+	// Only MyAAC's entry points run as PHP (the same list as nginx in deploy/linux/install.sh); any other .php file,
+	// e.g. one uploaded into images/, is answered 404 and never run.
+	if (!preg_match(TIBIAOT_PHP_ENTRY_POINTS, str_replace('\\', '/', substr($file, strlen($root))))) {
+		http_response_code(404);
+		echo 'Not Found';
+		return true;
 	}
 	// Run PHP scripts here (instead of returning false) so the $_SERVER fix above applies to them too.
 	$__tibiaot_script = $file;
