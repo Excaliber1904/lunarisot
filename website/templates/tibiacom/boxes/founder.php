@@ -43,5 +43,7 @@ if (!is_file($lxOffersFile)) {
 		'packs' => $packs,
 		'days' => $days,
 		'link' => getLink('founder'),
+		// the home page's landing has the packs in the middle: on a phone, where the boxes come after it, this one hides
+		'home' => PAGE === 'news' && !isset($_GET['archive']),
 	]);
 })($lxOffersFile);
