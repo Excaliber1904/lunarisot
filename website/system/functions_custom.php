@@ -96,9 +96,10 @@ function tibiaot_creature_image(string $name, array $look, bool $animated = true
 /**
  * The address of an outfit's (or a mount's: its look id) picture, for every page that shows one. Ours, animated, drawn
  * from the game client (plugins/lunaris-site/lib/Outfit.php): the drawn file once it exists, else /outfit, which draws
- * it. If the setting core.outfit_images_url names another service, that one (MyAAC's way).
+ * it. If the setting core.outfit_images_url names another service, that one (MyAAC's way). $trim: only the figure
+ * (for icons), not the whole 64x64 picture the templates place by its corner.
  */
-function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0): string
+function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0, bool $trim = false): string
 {
 	$service = (string)setting('core.outfit_images_url');
 	$look = [$type, $addons, $head, $body, $legs, $feet];
@@ -106,7 +107,7 @@ function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body
 		return $service . '?' . http_build_query(['id' => $type, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet]);
 	}
 	require_once PLUGINS . 'lunaris-site/lib/Outfit.php';
-	return \LunarisSite\Outfit::url(array_map('intval', $look));
+	return \LunarisSite\Outfit::url(array_map('intval', $look), $trim);
 }
 
 /**

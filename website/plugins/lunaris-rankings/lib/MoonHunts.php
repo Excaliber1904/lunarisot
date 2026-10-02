@@ -129,10 +129,10 @@ final class MoonHunts
 		}
 		if ($kind === 'outfit' || $kind === 'addon') {
 			$addons ??= $kind === 'addon' ? (int)$offer['addon'] : 0;
-			return \tibiaot_outfit_url((int)$offer['look_male'], $addons, 78, 88, 95, 114);
+			return \tibiaot_outfit_url((int)$offer['look_male'], $addons, 78, 88, 95, 114, true);
 		}
 		if ($kind === 'mount' && (int)$offer['mount_look'] > 0) {
-			return \tibiaot_outfit_url((int)$offer['mount_look']);
+			return \tibiaot_outfit_url((int)$offer['mount_look'], 0, 0, 0, 0, 0, true); // trimmed: icons, not placed pictures
 		}
 		if ($kind === 'item' && (int)$offer['item_id'] > 0) {
 			return setting('core.item_images_url') . (int)$offer['item_id'] . setting('core.item_images_extension');

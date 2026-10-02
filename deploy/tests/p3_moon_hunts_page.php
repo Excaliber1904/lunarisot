@@ -125,6 +125,8 @@ try {
 	$total = array_sum(array_map(static fn($o) => $o['kind'] === 'wildcards' ? 0 : (int)$o['price'], $offers));
 	check($total === 5550 && preg_match('/Everything together: <img[^>]+>5,550 Moon Marks/', $body) === 1 && str_contains($body, 'At most 10 a week'), 'the shop: everything together 5,550 Moon Marks; wildcards at most 10 a week');
 	check(preg_match('/<b>Tracker<\/b><div class="need"><img[^>]+>50<\/div><div class="opens"><img[^>]+title="Moon Backpack"\/><img[^>]+title="Boisterous Bull"\/><\/div>/', $body) === 1, 'ranks: Tracker at 50 opens the Moon Backpack and the Boisterous Bull');
+	// owner, 2026-10-02: the rank icons were "way too tiny": outfits and mounts as their figure only (trimmed), up to 48 px
+	check(preg_match('#<img src="[^"]*(-t\.gif|trim=1)[^"]*" alt="" title="Boisterous Bull"/>#', $body) === 1 && str_contains($body, '.mh-rank .opens img { max-width: 48px; max-height: 48px;'), 'ranks: mounts and outfits as trimmed icons, up to 48 px');
 
 	// top hunters: 2,500 first; 600 and 600: the older character first
 	$p3 = strpos($body, '>Bot Tester 3</a>');

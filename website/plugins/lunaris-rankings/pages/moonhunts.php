@@ -86,8 +86,8 @@ echo (static function (): string {
 .mh-rank { background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px; text-align: center; }
 .mh-rank b { display: block; font-size: 12px; }
 .mh-rank .need { font-size: 11px; margin: 2px 0 4px; white-space: nowrap; }
-.mh-rank .opens { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 32px; }
-.mh-rank .opens img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: scale-down; }
+.mh-rank .opens { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; min-height: 48px; }
+.mh-rank .opens img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
 .mh-rank.top { background: #505050; color: #fff; border-color: #333; }
 .mh-rank.top .need { color: #ddd; }
 .mh-rank { position: relative; }

@@ -40,32 +40,37 @@ final class Outfit
 		return $look[0] > 0 ? $look : null;
 	}
 
-	/** @param list<int> $look */
-	public static function file(array $look): string
+	/**
+	 * The drawn file. $trim: only the figure, without the empty part of the 64x64 picture (icons: the Moon Hunts ranks
+	 * and shop, owner 2026-10-02: "way too tiny" at 32 px).
+	 * @param list<int> $look
+	 */
+	public static function file(array $look, bool $trim = false): string
 	{
-		return self::DIR . implode('-', $look) . '.gif';
+		return self::DIR . implode('-', $look) . ($trim ? '-t' : '') . '.gif';
 	}
 
 	/**
 	 * The picture's address: the drawn file when it exists, else /outfit, which draws it.
 	 * @param list<int> $look
 	 */
-	public static function url(array $look): string
+	public static function url(array $look, bool $trim = false): string
 	{
-		$file = self::file($look);
+		$file = self::file($look, $trim);
 		if (is_file(BASE . $file)) {
 			return BASE_DIR . '/' . $file;
 		}
-		return BASE_DIR . '/outfit?' . http_build_query(array_combine(array_keys(self::MAX), $look));
+		return BASE_DIR . '/outfit?' . http_build_query(array_combine(array_keys(self::MAX), $look) + ($trim ? ['trim' => 1] : []));
 	}
 
 	/** Answers /outfit: the picture, drawn first when needed. Never returns. */
 	public static function serve(): void
 	{
 		$look = self::look($_GET);
-		$file = $look ? BASE . self::file($look) : '';
+		$trim = ($_GET['trim'] ?? '') === '1';
+		$file = $look ? BASE . self::file($look, $trim) : '';
 		if ($look && !is_file($file)) {
-			self::draw($look);
+			self::draw($look, $trim);
 		}
 		if ($look && is_file($file)) {
 			header('Content-Type: image/gif');
@@ -101,7 +106,7 @@ final class Outfit
 	}
 
 	/** @param list<int> $look */
-	private static function draw(array $look): void
+	private static function draw(array $look, bool $trim): void
 	{
 		$tool = self::tool();
 		$dir = BASE . self::DIR;
@@ -125,14 +130,14 @@ final class Outfit
 			usleep(50000);
 			$waited += 50;
 		}
-		$name = basename(self::file($look));
+		$name = basename(self::file($look, $trim));
 		$tmp = BASE . 'system/cache/outfit-draw/';
 		try {
 			if (is_file($dir . $name) || (!is_dir($tmp) && !@mkdir($tmp, 0775, true))) {
 				return; // drawn meanwhile by the request we waited for
 			}
 			[$id, $addons, $head, $body, $legs, $feet] = $look;
-			$job = json_encode([['file' => $name, 'type' => $id, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet, 'full' => true]]);
+			$job = json_encode([['file' => $name, 'type' => $id, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet, 'full' => !$trim]]);
 			// the program and its arguments as a list: no shell in between
 			$process = proc_open([$tool[0], $tool[1], '-', $tmp], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
 			if (!is_resource($process)) {
