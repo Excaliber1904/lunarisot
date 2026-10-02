@@ -1,8 +1,8 @@
 <?php
-// Phase 3 (#2): the website's Event Schedule (/events), the "today" box and the header monster
-// (website/plugins/lunaris-events, templates/tibiacom/boxes/events.php). Checks the calendar reader against the real
-// events.json, the page's sections, month choice and navigation, today's boosts and the weekly raids against the
-// database, the box and the menu link. Needs the website and the database.
+// Phase 3 (#2): the website's Event Schedule (/events) and the "today" box (website/plugins/lunaris-events,
+// templates/tibiacom/boxes/events.php; the header monster went with the Phase 5 theme). Checks the calendar reader
+// against the real events.json, the page's sections, month choice and navigation, today's boosts and the weekly raids
+// against the database, the box and the menu link. Needs the website and the database.
 //   tools\php\php.exe deploy\tests\p3_events_page.php
 $root = dirname(__DIR__, 2);
 require $root . '/website/plugins/lunaris-events/lib/EventCalendar.php';
@@ -75,20 +75,29 @@ check(preg_match_all('/<time class="lunaris-time" datetime="\d{4}-\d\d-\d\dT\d\d
 $lua = (string)file_get_contents($root . '/server/config.lua');
 preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $lua, $m);
 $db = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$creature = (string)$db->query('SELECT boostname FROM boosted_creature')->fetchColumn();
-$boss = (string)$db->query('SELECT boostname FROM boosted_boss')->fetchColumn();
+$creatureRow = $db->query('SELECT * FROM boosted_creature')->fetch(PDO::FETCH_ASSOC) ?: [];
+$bossRow = $db->query('SELECT * FROM boosted_boss')->fetch(PDO::FETCH_ASSOC) ?: [];
+$creature = (string)($creatureRow['boostname'] ?? '');
+$boss = (string)($bossRow['boostname'] ?? '');
+// a picture unless the creature is item-shaped and we have none of our own (Today::image: no broken picture)
+$hasPicture = function (array $row) use ($root): bool {
+	$file = strtolower(str_replace(' ', '', (string)($row['boostname'] ?? ''))) . '.gif';
+	return is_file("$root/website/images/monsters/animated/$file") || is_file("$root/website/images/monsters/$file")
+		|| ((int)($row['looktypeEx'] ?? 0) === 0 && (int)($row['looktype'] ?? 0) > 0);
+};
+$pictures = (int)$hasPicture($creatureRow) + (int)$hasPicture($bossRow);
 $boosts = between($html, 'Today&#039;s Boosts', 'Weekly Raids');
-check($creature !== '' && str_contains($boosts, '>' . htmlspecialchars($creature, ENT_QUOTES) . '</a>') && str_contains($boosts, '>' . htmlspecialchars($boss, ENT_QUOTES) . '</a>') && substr_count($boosts, '<img src=') === 2, "today's boosts with pictures and links: $creature, $boss");
+check($creature !== '' && str_contains($boosts, '>' . htmlspecialchars($creature, ENT_QUOTES) . '</a>') && str_contains($boosts, '>' . htmlspecialchars($boss, ENT_QUOTES) . '</a>') && substr_count($boosts, '<img src=') === $pictures, "today's boosts with links and $pictures picture(s): $creature, $boss");
 $raids = $db->query('SELECT title FROM lunaris_raid_schedule ORDER BY position')->fetchAll(PDO::FETCH_COLUMN);
 $raidBox = between($html, 'Weekly Raids', 'How Events Work');
 check(count($raids) === 6 && count(array_filter(array_unique($raids), fn($r) => str_contains($raidBox, '<b>' . htmlspecialchars($r, ENT_QUOTES) . '</b>'))) === count(array_unique($raids)) && str_contains($raidBox, 'Lich Hell'), 'the weekly raids from the game (' . count($raids) . ')');
 
-// the box, the header monster and the menu
+// the box and the menu
 [, $home] = get('/');
-$box = between($home, '<div id="LunarisTodayBox">', 'lunaris-tb-foot');
+$box = between($home, '<div id="LunarisTodayBox">', '</section>');
 check($box !== '' && str_contains($box, htmlspecialchars($creature, ENT_QUOTES)) && str_contains($box, htmlspecialchars($boss, ENT_QUOTES)) && str_contains($box, 'Event Schedule &raquo;'), 'the front page has the today box: boosts, the next event, the link');
 check(str_contains($box, $next && $next['start'] <= $now ? 'Event on now' : 'Next event') && ($next === null || str_contains($box, htmlspecialchars($next['name'], ENT_QUOTES))), 'the box names the event on now or the next one');
-check(str_contains($home, 'id="Monster"') && str_contains($home, "alt=\"Today's boosted creature: " . htmlspecialchars($creature, ENT_QUOTES) . '"'), 'the header monster is the boosted creature');
+check(preg_match_all('#<a class="lx-today__link" href="[^"]*monsters\?name=[^"]+">#', $box) === 2 && str_contains($box, 'name=' . urlencode($creature) . '"') && str_contains($box, 'name=' . urlencode($boss) . '"'), "the box links both boosts to their creature pages");
 check((bool)preg_match("#<a href=['\"][^'\"]*/events['\"][^>]*>\s*(<[^>]+>\s*)*Event Schedule#", $home), 'the menu links the Event Schedule');
 
 echo $failed ? "$failed check(s) failed\n" : "The Event Schedule page is correct\n";
