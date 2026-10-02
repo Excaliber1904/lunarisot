@@ -1,9 +1,12 @@
+-- LunarisOT (owner, 2026-10-02): the four beasts behind An Ancient Feud's boss door can be fought every 20 hours
+-- (TibiaWiki EN: the Srezz Yellow Eyes infobox and "Bosses with 20 Hours Cooldown"; TibiaWiki BR "Grimvale Quest").
+-- The cooldown starts when the slab takes the player in (setBossCooldown below).
 local config = {
 	[1] = {
 		teleportPosition = { x = 33123, y = 32239, z = 12 },
 		bossName = "Yirkas Blue Scales",
 		requiredLevel = 250,
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33154, 32246, 12),
 		bossPosition = Position(33154, 32252, 12),
@@ -17,7 +20,7 @@ local config = {
 		teleportPosition = { x = 33131, y = 32252, z = 12 },
 		bossName = "Srezz Yellow Eyes",
 		requiredLevel = 250,
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33120, 32278, 12),
 		bossPosition = Position(33122, 32285, 12),
@@ -31,7 +34,7 @@ local config = {
 		teleportPosition = { x = 33123, y = 32265, z = 12 },
 		bossName = "Utua Stone Sting",
 		requiredLevel = 250,
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33087, 32240, 12),
 		bossPosition = Position(33087, 32245, 12),
@@ -45,7 +48,7 @@ local config = {
 		teleportPosition = { x = 33114, y = 32252, z = 12 },
 		bossName = "Katex Blood Tongue",
 		requiredLevel = 250,
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33149, 32283, 12),
 		bossPosition = Position(33152, 32289, 12),
