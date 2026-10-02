@@ -24,7 +24,7 @@ class Stripe extends Provider
 
 	public function label(): string
 	{
-		return 'Card, Apple Pay, Google Pay';
+		return 'Card, Google Pay'; // Apple Pay stays off in the Stripe dashboard until Apple approves (D-W11)
 	}
 
 	public function isConfigured(): bool
