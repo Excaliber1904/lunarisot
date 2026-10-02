@@ -252,10 +252,9 @@ Stages pages.
 `p5_landing_page.php`) and `/server-info` (test `p5_server_info_page.php`: every heading and table row of the file on
 the page). **The launch moment** (Saturday 12 December 2026, 00:00 US Eastern = 05:00 UTC) is written in five places
 that must agree: `Landing::LAUNCH`, `offers.php` (`until`, the end of the Founder sale and the packs' delivery),
-`templates/tibiacom/config.ini` (`launch_utc`, the status bar) and `discord.local.php` (`launch_at`). **The game still
-says 06:00** (the server save) in two places: the event calendar's launch entry and the Hall of Fame's end of beta.
-🛑 Owner: recommended 00:00 there too (tracker row "Launch hour in the game"; this chat's tool safety check refused
-the second copy in `deploy/server-overrides`, so the change was undone).
+`templates/tibiacom/config.ini` (`launch_utc`, the status bar) and `discord.local.php` (`launch_at`); in the game, the
+event calendar's launch entry and the Hall of Fame's end of beta say 00:00 too (they said 06:00, the server save; owner
+2026-10-02: "I'll take your recommendation for the time", 00f41e0c; Canary reads them at its next start).
 
 **Payment pages (owner, 2026-10-02):** "make the vip and founder's page look more aesthetic ... very bland" and "logos
 ... match the logos of the company they represent". VIP: perks as icon cards, the Celestial Avenger and the three
@@ -289,9 +288,9 @@ in-game currency" when opening the business account** (PayPal's Acceptable Use P
   (hidden; chat 2 writes ours); the menu and settings through `setup/myaac-bootstrap.php`; the first news post said
   "The server is up." under a countdown (now: when we open and what to do until then); the Privacy page names Discord
   and the outfit service (v2).
-- **Left for chat 2 or the owner:** MyAAC's spare template `templates/kathrine` still holds tibia.com-style art
-  (CipSoft's button pictures among it; visitors can no longer switch to it; deleting it was refused by this chat's
-  tool safety check, so the owner decides); MyAAC's stock pictures outside the template (`images/news` icons used by
+- MyAAC's spare template `templates/kathrine` (tibia.com-style art, CipSoft's button pictures among it) is deleted
+  (owner-approved 2026-10-02, 29373407; a template that cannot load falls back to tibiacom).
+- **Left for chat 2:** MyAAC's stock pictures outside the template (`images/news` icons used by
   Admin > News, `images/global`, `images/forum`, the default guild logo and house picture) want the same review;
   wide tables on phones scroll inside their box without a hint.
 
@@ -328,11 +327,10 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 6. Social accounts (Discord, YouTube, TikTok); then the never-expiring Discord invite in `templates/tibiacom/config.ini`
    (`social_discord`): the landing, the status bar and the social box show the Discord button only then.
 7. Confirm or change the pre-approved decisions (section 11) and the Discord choices (section 6).
-8. Decide on MyAAC's spare template `templates/kathrine` (tibia.com-style art; recommended: delete it).
-9. Real brand art when ready (logo, background, share picture): the theme takes it through `lunaris.css` and
+8. Real brand art when ready (logo, background, share picture): the theme takes it through `lunaris.css` and
    `images/lunaris/`.
-10. The launch hour in the game: 00:00 like the website (recommended) or 06:00 everywhere (section 8; tracker row
-    "Launch hour in the game").
+
+Done by the owner's word (2026-10-02): the launch at 00:00 in the game too; MyAAC's kathrine template deleted.
 
 ## 13. Sources (all checked 2026-10-02)
 
