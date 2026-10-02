@@ -12,7 +12,8 @@
  *   tools\php\php.exe deploy\tests\p5_payments_logic.php
  *
  * Covers the security pass (deploy/WEBSITE-PLAN.md section 5): S3 NOWPayments credits only a "finished" deposit
- * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins.
+ * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins;
+ * S5 a refund made while a dispute is open keeps its coins when the dispute closes.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -406,6 +407,74 @@ stripe('charge.dispute.created', ['id' => 'dp_p5_6', 'payment_intent' => $e1['pr
 check(locked($u) && (int)payment((int)$e2['id'])['dispute_short'] === 0 && (int)payment((int)$e1['id'])['locked'] === 1, 'one reversal fully taken back, one short: locked by the short one');
 stripe('charge.dispute.closed', ['id' => 'dp_p5_6', 'payment_intent' => $e1['provider_payment_id'], 'status' => 'won']);
 check(!locked($u) && payment((int)$e2['id'])['status'] === 'chargeback', 'its dispute won: unlocked (the other reversal misses no coins)');
+
+// ================================================================================================ S5
+echo "S5 refund made while a dispute is open: its share stays taken when the dispute closes\n";
+// p6000: 7,200 Lunari for $239.99 (23999 cents); half refunded = 12000 cents = ceil(7200 * 12000 / 23999) = 3,601 Lunari
+$dispute = static fn(array $p, string $dp) => stripe('charge.dispute.created', ['id' => $dp, 'payment_intent' => $p['provider_payment_id'], 'reason' => 'general']);
+$refund = static fn(array $p, int $cents) => stripe('charge.refunded', ['id' => 'ch_' . $p['order_ref'], 'payment_intent' => $p['provider_payment_id'], 'amount' => 23999, 'amount_refunded' => $cents, 'currency' => 'usd']);
+$close = static fn(array $p, string $dp, string $status) => stripe('charge.dispute.closed', ['id' => $dp, 'payment_intent' => $p['provider_payment_id'], 'status' => $status]);
+
+$v = account();
+$f = paidStripe($v, 'p6000');
+$dispute($f, 'dp_p5_10');
+[, $result] = $refund($f, 23999);
+$f = payment((int)$f['id']);
+check(coins($v) === 0 && $result === 'refunded' && $f['status'] === 'chargeback' && (int)$f['refunded_cents'] === 23999 && (int)$f['refund_coins'] === 0,
+	'dispute (7,200 taken), then a full refund: nothing more to take, still "chargeback"');
+[, $result] = $close($f, 'dp_p5_10', 'warning_closed');
+$f = payment((int)$f['id']);
+check($result === 'dispute_won' && coins($v) === 0 && $f['status'] === 'refunded' && (int)$f['refund_coins'] === 7200 && (int)$f['dispute_coins'] === 0,
+	'the inquiry closes for us: balance stays 0 (it gave the 7,200 back before), status refunded');
+
+$w = account();
+$g = paidStripe($w, 'p6000');
+$dispute($g, 'dp_p5_11');
+$refund($g, 12000);
+[, $result] = $close($g, 'dp_p5_11', 'won');
+$g = payment((int)$g['id']);
+check($result === 'dispute_won' && coins($w) === 3599 && $g['status'] === 'part_refunded' && (int)$g['refund_coins'] === 3601 && str_contains(lastEvent()['message'], '+3599 coins back, 3601 stay taken for the refund'),
+	'half refunded during the dispute, dispute won: 3,599 back, 3,601 stay taken, part refunded');
+$refund($g, 23999);
+$g = payment((int)$g['id']);
+check(coins($w) === 0 && $g['status'] === 'refunded' && (int)$g['refund_coins'] === 7200, 'the rest refunded later: the other 3,599 go, nothing taken twice');
+
+$x = account();
+$h = paidStripe($x, 'p6000');
+$dispute($h, 'dp_p5_12');
+$refund($h, 12000);
+[, $result] = $close($h, 'dp_p5_12', 'lost');
+$h = payment((int)$h['id']);
+check($result === 'ignored' && coins($x) === 0 && $h['status'] === 'chargeback' && (int)$h['dispute_coins'] === 7200, 'half refunded, dispute lost (the player\'s favour): nothing comes back');
+
+$y = account();
+$k = paidStripe($y, 'p6000');
+setCoins($y, 2200); // 5,000 spent
+$dispute($k, 'dp_p5_13');
+check(coins($y) === 0 && locked($y) && (int)payment((int)$k['id'])['dispute_short'] === 5000, '5,000 spent, dispute: the 2,200 left are taken, 5,000 short, locked');
+$refund($k, 12000);
+$close($k, 'dp_p5_13', 'won');
+$k = payment((int)$k['id']);
+check(coins($y) === 0 && $k['status'] === 'part_refunded' && (int)$k['refund_coins'] === 3601 && (int)$k['refund_short'] === 1401 && !locked($y),
+	'half refunded during it, dispute won: nothing back (the 2,200 cover part of the 3,601), 1,401 short for the refund, unlocked');
+$z = account();
+$l = paidStripe($z, 'p6000');
+setCoins($z, 2200);
+$refund($l, 12000);
+$l = payment((int)$l['id']);
+check(coins($z) === 0 && $l['status'] === 'part_refunded' && (int)$l['refund_coins'] === 3601 && (int)$l['refund_short'] === 1401 && !locked($z),
+	'the same refund without a dispute ends the same way (0 Lunari, 3,601 refunded, 1,401 short)');
+
+$pq = account();
+$n = paidPayPal($pq, 'p750');
+paypal('CUSTOMER.DISPUTE.CREATED', ['dispute_id' => 'PP-P5-10', 'reason' => 'UNAUTHORISED', 'disputed_transactions' => [['seller_transaction_id' => $n['provider_payment_id']]]]);
+paypal('PAYMENT.CAPTURE.REFUNDED', ['id' => 'RF-P5-10', 'amount' => ['currency_code' => 'USD', 'value' => '29.99'], 'custom_id' => $n['order_ref'],
+	'seller_payable_breakdown' => ['total_refunded_amount' => ['currency_code' => 'USD', 'value' => '29.99']],
+	'links' => [['rel' => 'up', 'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/' . $n['provider_payment_id']]]]);
+[, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', ['dispute_id' => 'PP-P5-10', 'dispute_outcome' => ['outcome_code' => 'CANCELED_BY_BUYER'],
+	'disputed_transactions' => [['seller_transaction_id' => $n['provider_payment_id']]]]);
+$n = payment((int)$n['id']);
+check($result === 'dispute_won' && coins($pq) === 0 && $n['status'] === 'refunded' && (int)$n['refund_coins'] === 790, 'PayPal: refunded while the claim is open, the buyer cancels it: no coins back, refunded');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

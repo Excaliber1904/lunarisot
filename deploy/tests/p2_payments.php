@@ -424,6 +424,16 @@ check(str_contains($body, 'already_disputed') && coins(BUYER) === $before - 790,
 [$status, $body] = send_paypal_event('CUSTOMER.DISPUTE.RESOLVED', ['dispute_id' => 'PP-D-1', 'dispute_outcome' => ['outcome_code' => 'RESOLVED_SELLER_FAVOUR'], 'disputed_transactions' => [['seller_transaction_id' => $pp['provider_payment_id']]]]);
 check(str_contains($body, 'dispute_won') && coins(BUYER) === $before, 'PayPal dispute resolved for us: coins back');
 
+// a refund made while a dispute is open: when the dispute closes for us, the refunded coins stay taken (S5)
+$rd = purchase($b, BUYER, 'stripe');
+$before = coins(BUYER);
+send_stripe_event('charge.dispute.created', ['id' => 'dp_6', 'payment_intent' => $rd['provider_payment_id'], 'reason' => 'general']);
+send_stripe_event('charge.refunded', ['id' => 'ch_rd', 'payment_intent' => $rd['provider_payment_id'], 'amount' => 2999, 'amount_refunded' => 2999, 'currency' => 'usd']);
+[$status, $body] = send_stripe_event('charge.dispute.closed', ['id' => 'dp_6', 'payment_intent' => $rd['provider_payment_id'], 'status' => 'warning_closed']);
+$rd = row('SELECT * FROM lunaris_payments WHERE id = ?', [$rd['id']]);
+check(str_contains($body, 'dispute_won') && $rd['status'] === 'refunded' && (int)$rd['refund_coins'] === 790 && coins(BUYER) === $before - 790,
+	'dispute, full refund while it is open, inquiry closed for us: the 790 coins stay taken (status refunded)');
+
 echo "Admin\n";
 $before = coins(BUYER);
 $token = $admin->csrf(SITE . '/admin/?p=payments');

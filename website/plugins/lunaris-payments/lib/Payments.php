@@ -624,13 +624,19 @@ final class Payments
 					: (self::isLocked($account) ? 'already locked by another reversed payment' : 'NOT locked (already banned, or no GOD character)')) : '')];
 
 			case 'dispute_won':
-				$taken = (int)$p['dispute_coins'] - (int)$p['dispute_short'];
 				if ((int)$p['dispute_coins'] === 0 && $p['status'] !== 'chargeback') {
 					return ['ignored', 'no dispute to undo'];
 				}
-				if ($taken > 0) {
-					self::addCoins($account, $taken, $id, 'dispute_won', "{$ref} dispute won", null,
-						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($taken)));
+				// a refund made while the dispute was open took no coins (the dispute had taken them all): its share
+				// stays taken now instead of coming back, and what the dispute could not recover of that share
+				// becomes the refund's shortfall, the same as if the refund had come without the dispute
+				$refundShare = min($credited, (int)ceil($credited * (int)$p['refunded_cents'] / max(1, (int)$p['amount_cents'])));
+				$refundNew = max(0, $refundShare - (int)$p['refund_coins']);
+				$recovered = (int)$p['dispute_coins'] - (int)$p['dispute_short'];
+				$back = max(0, $recovered - $refundNew);
+				if ($back > 0) {
+					self::addCoins($account, $back, $id, 'dispute_won', "{$ref} dispute won", null,
+						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($back)));
 				}
 				$lock = '';
 				if ((int)$p['locked'] === 1) {
@@ -651,10 +657,10 @@ final class Payments
 				if ($pack !== null && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
 					self::setFounderRevoked($id, false); // the pack is theirs again
 				}
-				$status = (int)$p['refund_coins'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
-				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
-					->execute([$status, time(), $id]);
-				return ['dispute_won', "+{$taken} coins back{$lock}"];
+				$status = (int)$p['refunded_cents'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, $refundNew, max(0, $refundNew - $recovered), time(), $id]);
+				return ['dispute_won', "+{$back} coins back" . ($refundNew > 0 ? ", {$refundNew} stay taken for the refund" : '') . $lock];
 
 			case 'failed':
 			case 'expired':
