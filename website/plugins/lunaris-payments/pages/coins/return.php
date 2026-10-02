@@ -18,9 +18,10 @@ if (!$logged) {
 	return;
 }
 
+echo Ui::styles() . '<div class="shop shop--return">';
 (static function (OTS_Account $account): void {
 	$accountId = (int)$account->getId();
-	$ref = (string)($_GET['order'] ?? '');
+	$ref = is_string($_GET['order'] ?? null) ? $_GET['order'] : '';
 	$payment = preg_match('/^LN-[0-9A-F]{16}$/', $ref) ? Payments::handleReturn($accountId, $ref, $_GET) : null;
 	if ($payment === null) {
 		echo Ui::notice('We could not find that order on your account. <a href="' . getLink('coins') . '">Back to Buy Lunari</a>', 'error');
@@ -54,10 +55,11 @@ if (!$logged) {
 		['<b>Order:</b>', Ui::e($payment['order_ref']) . ($payment['sandbox'] ? ' (test mode, no real money)' : '')],
 		['<b>Bought:</b>', Ui::e(Payments::itemName($payment))],
 		['<b>Price:</b>', Ui::price((int)$payment['amount_cents'], $payment['currency'])],
-		['<b>Paid with:</b>', Ui::e(Payments::provider($payment['provider'])?->label() ?? $payment['provider'])],
+		['<b>Paid with:</b>', Ui::e(Ui::methodName((string)$payment['provider']))],
 		['<b>Status:</b>', Ui::e(Payments::statusText($state))],
 		['<b>Ordered:</b>', Ui::date($payment['created_at'])],
 		['<b>Paid:</b>', Ui::date($payment['paid_at'])],
 		['<b>Payment reference:</b>', Ui::e($payment['provider_payment_id'] ?? '-')],
 	]) . '<p style="text-align: center;"><a href="' . getLink('coins') . '">Back to Buy Lunari</a></p>');
 })($account_logged);
+echo '</div>';
