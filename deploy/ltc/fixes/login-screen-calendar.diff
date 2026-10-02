@@ -1,0 +1,191 @@
+diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
+index 1c7aa39..6fd023c 100644
+--- a/modules/client_bottommenu/bottommenu.lua
++++ b/modules/client_bottommenu/bottommenu.lua
+@@ -257,7 +257,9 @@ end
+ 
+ function setEventsSchedulerTimestamp(time)
+     eventSchedulerTimestamp = time
+-    calendarCurrentDate:setText(os.date("%Y-%m-%d, %H:%M CET", eventSchedulerTimestamp))
++    -- Lunaris Client: os.date shows the player's own time, which OTClient labelled "CET" (the tooltip says so)
++    calendarCurrentDate:setText(os.date("%d %b %Y, %H:%M", eventSchedulerTimestamp))
++    calendarCurrentDate:setTooltip(tr("Your computer's time: the calendar shows every event in it"))
+ end
+ 
+ function getCalendarEventWidgetByDay(day, month, year, weekOffset, forceLine)
+@@ -420,19 +422,54 @@ function reloadEventsSchedulerCalender()
+         end
+     end
+ 
+-    activeScheduleEvent:clearEvents()
+-    local currentDay = getCalendarDays(os.time(), os.time())
+-    if #currentDay > 0 then
+-        for _, event in ipairs(currentDay[1]) do
+-            activeScheduleEvent:addScheduleEvent(event, true, onClickOnCalendar)
+-        end
++    -- Lunaris Client (deploy/ltc/fixes/login-screen-calendar.diff): "Active" = the events running now and "Upcoming" =
++    -- those running at some time tomorrow, by their exact times (OTClient 4.1 used whole calendar days, and its day
++    -- list was wrong for events of the next year: January's events showed as active in October). With nothing
++    -- tomorrow, "Upcoming" shows the next events with their day.
++    local function scheduleEvent(info, label)
++        return {
++            active = (info.colorlight .. "ff"),
++            inactive = (info.colordark .. "ff"),
++            description = info.description,
++            priority = info.displaypriority,
++            season = info.isseasonal,
++            name = label or info.name,
++            special = info.specialevent
++        }
++    end
++    local now = os.time()
++    local tomorrow = os.date("*t", now + 86400)
++    local tomorrowStart = os.time({ year = tomorrow.year, month = tomorrow.month, day = tomorrow.day, hour = 0 })
++    local tomorrowEnd = os.time({ year = tomorrow.year, month = tomorrow.month, day = tomorrow.day + 1, hour = 0 })
++    local events = {}
++    for _, info in ipairs(eventSchedulerCalendar) do
++        events[#events + 1] = info
+     end
++    table.sort(events, function(a, b)
++        return a.startdate < b.startdate
++    end)
+ 
++    activeScheduleEvent:clearEvents()
+     upcomingScheduleEvent:clearEvents()
+-    local nextDay = getCalendarDays(os.time() + 86400, os.time() + 86400)
+-    if #nextDay > 0 then
+-        for _, event in ipairs(nextDay[1]) do
+-            upcomingScheduleEvent:addScheduleEvent(event, false, onClickOnCalendar)
++    local upcoming, nextDay = 0, nil
++    for _, info in ipairs(events) do
++        if info.startdate <= now and now < info.enddate then
++            activeScheduleEvent:addScheduleEvent(scheduleEvent(info), true, onClickOnCalendar)
++        elseif info.startdate < tomorrowEnd and info.enddate > tomorrowStart then
++            upcomingScheduleEvent:addScheduleEvent(scheduleEvent(info), false, onClickOnCalendar)
++            upcoming = upcoming + 1
++        end
++    end
++    if upcoming == 0 then
++        for _, info in ipairs(events) do
++            if info.startdate > now then
++                local day = os.date("%d %b", info.startdate)
++                nextDay = nextDay or day
++                if day ~= nextDay then
++                    break
++                end
++                upcomingScheduleEvent:addScheduleEvent(scheduleEvent(info, day .. " " .. info.name), false, onClickOnCalendar)
++            end
+         end
+     end
+ end
+@@ -467,91 +504,32 @@ function createCalendar(year)
+ end
+ 
+ function getCalendarDays(startTimestamp, endTimestamp)
+-    local currentYear = tonumber(os.date("%Y", os.time()))
+-    local startYear = tonumber(os.date("%Y", startTimestamp))
+-    local endYear = tonumber(os.date("%Y", endTimestamp))
++    -- Lunaris Client (deploy/ltc/fixes/login-screen-calendar.diff): each day from the start to the end by real dates,
++    -- the end exclusive (an event ending at 06:00 on the 15th runs on the 15th, one ending at 00:00 does not).
++    -- OTClient 4.1 marked every day of this year from the event's month on for an event of next year, and no day
++    -- at all for an event from December into January.
+     local daysInRange = {}
+-
+-    if startYear ~= currentYear and startYear ~= (currentYear + 1) then
++    if not eventSchedulerYears or not startTimestamp or not endTimestamp then
+         return daysInRange
+     end
+-
+-    if endYear ~= currentYear and endYear ~= (currentYear + 1) then
+-        return daysInRange
+-    end
+-
+-    local startMonth = tonumber(os.date("%m", startTimestamp))
+-    local startDay = tonumber(os.date("%d", startTimestamp))
+-    local endMonth = tonumber(os.date("%m", endTimestamp))
+-    local endDay = tonumber(os.date("%d", endTimestamp))
+-
+-    if startYear == currentYear then
+-        for month = startMonth, endMonth do
+-            local startLoop = 1
+-            local endLoop = 31
+-
+-            if month == startMonth then
+-                startLoop = startDay
+-            end
+-
+-            if month == endMonth then
+-                endLoop = endDay
+-            end
+-
+-            if eventSchedulerYears[1][month] then
+-                for day = startLoop, endLoop do
+-                    if eventSchedulerYears[1][month][day] then
+-                        table.insert(daysInRange, eventSchedulerYears[1][month][day])
+-                    end
+-                end
+-            end
+-        end
+-    else
+-        for month = startMonth, 12 do
+-            local startLoop = 1
+-            local endLoop = 31
+-
+-            if month == startMonth then
+-                startLoop = startDay
+-            end
+-
+-            if month == endMonth then
+-                endLoop = endDay
+-            end
+-
+-            if eventSchedulerYears[1][month] then
+-                for day = startLoop, endLoop do
+-                    if eventSchedulerYears[1][month][day] then
+-                        table.insert(daysInRange, eventSchedulerYears[1][month][day])
+-                    end
+-                end
+-            end
+-        end
+-        for month = 1, endMonth do
+-            local startLoop = 1
+-            local endLoop = 31
+-
+-            if month == startMonth then
+-                startLoop = startDay
+-            end
+-
+-            if month == endMonth then
+-                endLoop = endDay
+-            end
+-
+-            if eventSchedulerYears[2][month] then
+-                for day = startLoop, endLoop do
+-                    if eventSchedulerYears[2][month][day] then
+-                        table.insert(daysInRange, eventSchedulerYears[2][month][day])
+-                    end
+-                end
+-            end
++    local currentYear = tonumber(os.date("%Y", os.time()))
++    local first = os.date("*t", startTimestamp)
++    local last = os.date("*t", math.max(startTimestamp, endTimestamp - 1))
++    -- noon of each day: daylight saving never moves it to another day
++    local time = os.time({ year = first.year, month = first.month, day = first.day, hour = 12 })
++    local lastTime = os.time({ year = last.year, month = last.month, day = last.day, hour = 12 })
++    local guard = 0
++    while time <= lastTime and guard < 800 do
++        local date = os.date("*t", time)
++        local year = eventSchedulerYears[date.year - currentYear + 1]
++        if year and year[date.month] and year[date.month][date.day] then
++            table.insert(daysInRange, year[date.month][date.day])
+         end
++        time = os.time({ year = date.year, month = date.month, day = date.day + 1, hour = 12 })
++        guard = guard + 1
+     end
+-
+     return daysInRange
+ end
+-
+ function getDayOfWeek(day, month, year)
+     if not year then
+         year = tonumber(os.date("%Y", os.time())) + (eventSchedulerCalendarYearIndex - 1)
