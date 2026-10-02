@@ -4,7 +4,8 @@ Module
   author: LunarisOT
   sandboxed: true
   autoload: true
-  autoload-priority: 999
+  // after the game interface and the top menu (at 999 the module loaded before them and got no button)
+  autoload-priority: 1200
   scripts: [ helpers ]
   @onLoad: init()
   @onUnload: terminate()

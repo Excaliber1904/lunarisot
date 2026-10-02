@@ -34,6 +34,12 @@ local function log(text)
 	g_logger.warning('[FEAS] ' .. text)
 end
 
+-- checks outside the timeline (login screen, client contents): logged and counted like the steps
+local function extraCheck(name, ok, detail)
+	results[#results + 1] = { name = name, ok = ok and true or false }
+	log(string.format('%s %s: %s', ok and 'PASS' or 'FAIL', name, tostring(detail)))
+end
+
 local function count(name)
 	return seen[name] or 0
 end
@@ -399,6 +405,12 @@ local function onGameStart()
 	end
 	gameStarted = true
 	log('entered the world')
+	-- the Helpers button players open the window with (only in the Lunaris Client)
+	if modules.game_lunaris_helpers then
+		scheduleEvent(function()
+			extraCheck('helpers_button', rootWidget:recursiveGetChildById('lunarisHelpersButton') ~= nil, 'the Helpers button is on the screen')
+		end, 2000)
+	end
 	scheduleEvent(function()
 		runStep(1)
 	end, steps[1].at * 1000)
