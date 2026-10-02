@@ -23,7 +23,7 @@ echo (static function (): string {
 
 	// the month to show: ?month=YYYY-MM, else this month if it has an event still to come or on, else the next event's
 	$month = null;
-	if (preg_match('/^(\d{4})-(\d{2})$/', (string)($_GET['month'] ?? ''), $m) && (int)$m[2] >= 1 && (int)$m[2] <= 12) {
+	if (is_string($_GET['month'] ?? null) && preg_match('/^(\d{4})-(\d{2})$/', $_GET['month'], $m) && (int)$m[2] >= 1 && (int)$m[2] <= 12) {
 		$month = mktime(0, 0, 0, (int)$m[2], 1, (int)$m[1]);
 	}
 	if ($month === null) {

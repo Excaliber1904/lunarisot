@@ -17,8 +17,9 @@ $title = 'Highscores';
 echo (static function (): string {
 	global $logged, $account_logged;
 	$now = time();
-	$list = Highscores::listKey($_GET['list'] ?? null);
-	$vocation = Highscores::vocationKey($_GET['vocation'] ?? null);
+	// strings only: ?list[]=x made listKey() throw a TypeError (a 500 page)
+	$list = Highscores::listKey(is_string($_GET['list'] ?? null) ? $_GET['list'] : null);
+	$vocation = Highscores::vocationKey(is_string($_GET['vocation'] ?? null) ? $_GET['vocation'] : null);
 	$base = Highscores::VOCATIONS[$vocation][1];
 	$page = max(1, min((int)($_GET['page'] ?? 1), (int)ceil(Highscores::MAX_RANKS / Highscores::PER_PAGE)));
 	[$listTitle, , $clientCategory, $what, $valueLabel] = Highscores::LISTS[$list];

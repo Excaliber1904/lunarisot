@@ -122,7 +122,7 @@ echo (static function (): string {
 		. '<p class="lunaris-muted">Marks: magic level 50, 70, 90, 100, then every 10; sword, axe, club, fist, distance and shielding 80, 90, 100, then every 10.</p>', 'skills');
 
 	// ---------------------------------------------------------------------------------------- bosses
-	$class = strtolower((string)($_GET['class'] ?? 'nemesis'));
+	$class = strtolower(is_string($_GET['class'] ?? null) ? $_GET['class'] : 'nemesis');
 	$class = isset(HallOfFame::CLASSES[$class]) ? $class : 'nemesis';
 	$tabs = '<div class="tabs">';
 	$counts = [];
