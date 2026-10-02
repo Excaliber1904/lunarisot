@@ -298,11 +298,16 @@ p5_check($solved !== null, sprintf('the challenge can be solved (counter %d, %.2
 p5_check((bool)preg_match('/<altcha-widget challenge="\/captcha\/challenge" name="altcha"/', p5_http('GET', '/account/create')[2]), 'the sign-up form shows the robot check');
 // invalid on purpose (the address and the passwords), so no account is ever created
 $form = ['account' => 'p5security', 'email' => 'not-an-email', 'password' => 'abc', 'password_confirm' => 'abd', 'accept_rules' => 'true', 'csrf_token' => $token, 'save' => '1'];
-$captchaError = '/not a robot|robot check/i';
+// the robot check's own errors, looked for in the error box only (the sign-up hint above the form says "robot check")
+$captchaError = '/Please tick the robot check|robot check did not work|robot check expired|already used/i';
+$errorBox = function (string $body): string {
+	$a = strpos($body, 'The Following Errors Have Occurred');
+	return $a === false ? '' : substr($body, $a, (strpos($body, '</div>', $a) ?: strlen($body)) - $a);
+};
 [, , $b] = p5_http('POST', '/index.php/account/create', $form, $cookie);
 p5_check(str_contains($b, 'Please tick the robot check and wait for its check mark.'), 'a sign-up without the robot check is refused with a plain message');
 [, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => (string)$solved], $cookie);
-p5_check(!preg_match($captchaError, $b) && str_contains($b, 'The Following Errors Have Occurred'), 'a solved check passes (the other, invalid fields are what is refused)');
+p5_check($errorBox($b) !== '' && !preg_match($captchaError, $errorBox($b)), 'a solved check passes (the other, invalid fields are what is refused)');
 [, , $b] = p5_http('POST', '/index.php/account/create', $form + ['altcha' => (string)$solved], $cookie);
 p5_check(str_contains($b, 'already used'), 'the same solved check is refused the second time');
 $bad = json_decode((string)base64_decode((string)$solved), true) ?: [];
@@ -313,6 +318,24 @@ p5_check(str_contains($b, 'robot check did not work'), 'a changed challenge is r
 p5_check(str_contains($b, 'robot check expired'), 'an expired challenge is refused');
 $widget = $root . '/website/plugins/lunaris-security/altcha/altcha.min.js';
 p5_check(is_file($widget) && hash_file('sha256', $widget) === '1ee41aa09eaab8205c5d9d230c021dafbe70d78234077b3ef89d03100e7638bc', 'the hosted widget is the approved altcha@3.2.4 file, unchanged');
+
+// --- 11. Fields sent as arrays (name[]=x) never crash a page (a TypeError answered a blank 500) --------------------
+$arrayProbes = [
+	['GET', '/characters', ['name']], ['POST', '/characters', ['name']], ['GET', '/spells', ['vocation', 'vocation_id', 'order']],
+	['GET', '/houses', ['name']], ['POST', '/houses', ['town', 'state', 'order', 'type']], ['GET', '/index.php', ['subtopic']],
+	['GET', '/highscores', ['list', 'vocation', 'page']], ['GET', '/halloffame', ['tab', 'list']], ['GET', '/events', ['month']],
+	['POST', '/account/create', ['email', 'password', 'password_confirm', 'name', 'country', 'csrf_token', 'altcha']],
+	['POST', '/account/manage', ['account_login', 'password_login', 'csrf_token', 'redirect']],
+];
+$crashed = [];
+foreach ($arrayProbes as [$method, $path, $fields]) {
+	$query = implode('&', array_map(fn($f) => $f . '[]=1', $fields));
+	[$status, , $b] = $method === 'GET' ? p5_http('GET', $path . '?' . $query) : p5_http('POST', $path, array_fill_keys($fields, ['1']));
+	if ($status >= 500 || p5_sql_error_in($b)) {
+		$crashed[] = "$method $path ($status)";
+	}
+}
+p5_check($crashed === [], 'fields sent as arrays never crash a page (' . count($arrayProbes) . ' forms and pages)' . ($crashed ? ': ' . implode(', ', $crashed) : ''));
 
 echo $failed ? "$failed check(s) failed\n" : "all checks passed\n";
 exit($failed ? 1 : 0);

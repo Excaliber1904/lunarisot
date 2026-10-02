@@ -1146,7 +1146,8 @@ function csrfToken(): string {
 
 function isValidToken(): bool {
 	$token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
-	return (!isRequestMethod('post') || (isset($token) && CsrfToken::isValid($token)));
+	// TibiaOT: a token sent as an array (csrf_token[]=) hit the string-typed check with a TypeError (a blank 500)
+	return (!isRequestMethod('post') || (is_string($token) && CsrfToken::isValid($token)));
 }
 
 function csrfProtect(): void

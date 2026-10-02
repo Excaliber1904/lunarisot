@@ -30,6 +30,22 @@ use MyAAC\Visitors;
 require_once 'common.php';
 require_once SYSTEM . 'functions.php';
 
+// TibiaOT (Phase 5 security pass): these fields are plain text on every public page. Sent as arrays (name[]=x) they
+// crashed PHP's string functions with a TypeError (a blank 500): the character search, spells, a house's page, the
+// sign-up and login forms and the old ?subtopic= links. The admin panel has its own entry (admin/index.php).
+foreach (['p', 'subtopic', 'name', 'vocation', 'vocation_id', 'account_login', 'password_login', 'email', 'password', 'password_confirm', 'country', 'redirect'] as $field) {
+	if (isset($_GET[$field]) && !is_string($_GET[$field])) {
+		unset($_GET[$field]);
+	}
+	if (isset($_POST[$field]) && !is_string($_POST[$field])) {
+		unset($_POST[$field]);
+	}
+	if (isset($_REQUEST[$field]) && !is_string($_REQUEST[$field])) {
+		unset($_REQUEST[$field]);
+	}
+}
+unset($field);
+
 $uri = $_SERVER['REQUEST_URI'];
 if(str_contains($uri, 'index.php')) {
 	$uri = str_replace_first('/index.php', '', $uri);
