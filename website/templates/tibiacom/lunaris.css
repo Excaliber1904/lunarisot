@@ -266,6 +266,8 @@ a.lx-btn--block { display: flex; width: 100%; }
 	border: 1px solid rgba(43, 33, 21, .25);
 	border-radius: 999px;
 	background: var(--lx-paper);
+	box-sizing: border-box;
+	max-width: 100%;
 	color: var(--lx-link);
 	font-size: 12px;
 	font-weight: bold;
@@ -306,6 +308,12 @@ a.lx-btn--block { display: flex; width: 100%; }
 @media (max-width: 600px) {
 	.lx-grid,
 	.lx-steps { grid-template-columns: minmax(0, 1fr); }
+	/* jump-bar links wrap onto more lines (and a long one inside its pill) instead of running out of the bar */
+	.lx-jump a,
+	.Content .lx-jump a {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
 }
 
 /* ---------- Part 2: the template frame ---------- */
