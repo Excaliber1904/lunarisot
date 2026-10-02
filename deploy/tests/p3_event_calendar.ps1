@@ -41,14 +41,16 @@ foreach ($e in $json.events) {
 # LunarisOT calendar rules (deploy/EVENT-CALENDAR.md)
 foreach ($e in $json.events) {
 	$keys = if ($e.ingame) { @($e.ingame.PSObject.Properties.Name) } else { @() }
-	Check ($e.starthour -eq '06:00' -and $e.endhour -eq '06:00') "'$($e.name)' $($e.startdate) runs from server save to server save (06:00)"
+	# the one exception: the launch entry starts at the launch itself, 00:00 (owner, 2026-10-02; the website counts down to it)
+	$launch = $e.name -eq 'LunarisOT Launch'
+	Check (($e.starthour -eq '06:00' -or ($launch -and $e.starthour -eq '00:00')) -and $e.endhour -eq '06:00') "'$($e.name)' $($e.startdate) runs from server save to server save (06:00)$(if ($launch) { '; the launch from 00:00' })"
 	Check (-not ($keys -contains 'bosscooldown')) "'$($e.name)' $($e.startdate) does not use bosscooldown (Canary only changes the Cyclopedia display)"
 	Check (($e.name -like '*Compensation*') -or -not ($keys | Where-Object { $_ -in 'lootrate', 'bosslootrate' })) "'$($e.name)' $($e.startdate) has no loot bonus (compensation events only)"
 	Check (-not $e.ingame -or (([int]$e.ingame.exprate -le 200) -and ([int]$e.ingame.skillrate -le 200))) "'$($e.name)' $($e.startdate) gives at most double experience and skills"
 	# the client's Event Schedule shows no dates, so every text starts with them
 	$inv = [Globalization.CultureInfo]::InvariantCulture
 	$s = [DateTime]::ParseExact($e.startdate, 'MM/dd/yyyy', $inv); $f = [DateTime]::ParseExact($e.enddate, 'MM/dd/yyyy', $inv)
-	$when = if (($f - $s).Days -eq 1) { $s.ToString('ddd d MMM', $inv) + ', from 06:00 (US Eastern). ' } else { $s.ToString('ddd d MMM', $inv) + ' 06:00 to ' + $f.ToString('ddd d MMM', $inv) + ' 06:00 (US Eastern). ' }
+	$when = if (($f - $s).Days -eq 1) { $s.ToString('ddd d MMM', $inv) + ", from $($e.starthour) (US Eastern). " } else { $s.ToString('ddd d MMM', $inv) + " $($e.starthour) to " + $f.ToString('ddd d MMM', $inv) + " $($e.endhour) (US Eastern). " }
 	# ...and ends, after a blank line, with where to find every event (owner)
 	$footer = "`n`nSee every event: click the Event Schedule for the calendar, or open Events on the website."
 	$body = if ($e.description.EndsWith($footer)) { $e.description.Substring(0, $e.description.Length - $footer.Length) } else { '' }

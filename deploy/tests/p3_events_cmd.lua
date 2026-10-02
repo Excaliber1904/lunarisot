@@ -27,7 +27,7 @@ return function(t)
 	local raw = file:read("*a")
 	file:close()
 	local _, count = raw:gsub('"name"%s*:', "")
-	t.check(#events == count and events[1].name == "LunarisOT Launch" and events[1].start == at(2026, 12, 12, 6), string.format("the real calendar: %d of %d events read, first %s", #events, count, events[1] and events[1].name or "-"))
+	t.check(#events == count and events[1].name == "LunarisOT Launch" and events[1].start == at(2026, 12, 12, 0), string.format("the real calendar: %d of %d events read, first %s (the launch at 00:00)", #events, count, events[1] and events[1].name or "-"))
 
 	-- what is on
 	local jan9 = at(2027, 1, 9, 12)

@@ -30,7 +30,7 @@ HallOfFame = {
 		bestiaryMarks = { 100, 250, 500 }, -- and the whole bestiary
 		bestiarySweepSeconds = 600, -- every player online is checked this often (spread over the interval)
 		bossPlaces = 3, -- the first kills kept per boss: a voided first moves the next one up
-		launch = os.time({ year = 2026, month = 12, day = 12, hour = 6, min = 0, sec = 0 }), -- before this: beta
+		launch = os.time({ year = 2026, month = 12, day = 12, hour = 0, min = 0, sec = 0 }), -- before this: beta (the launch: 00:00 US Eastern, owner 2026-10-02)
 	},
 	-- the quest's last step (TibiaWiki; checked in this datapack's scripts)
 	quests = {

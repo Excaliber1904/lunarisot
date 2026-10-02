@@ -38,7 +38,7 @@ function between(string $html, string $from, string $to): string
 $file = $root . '/server/data/json/eventscheduler/events.json';
 $events = EventCalendar::events($file);
 $count = substr_count((string)file_get_contents($file), '"name"');
-check(count($events) === $count && $events[0]['name'] === 'LunarisOT Launch' && $events[0]['start'] === mktime(6, 0, 0, 12, 12, 2026), sprintf('%d of %d events read; first the launch, Sat 12 Dec 06:00', count($events), $count));
+check(count($events) === $count && $events[0]['name'] === 'LunarisOT Launch' && $events[0]['start'] === mktime(0, 0, 0, 12, 12, 2026), sprintf('%d of %d events read; first the launch, Sat 12 Dec 00:00', count($events), $count));
 $byName = [];
 foreach ($events as $e) {
 	$byName[$e['name']] ??= $e;

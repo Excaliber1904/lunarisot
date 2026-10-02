@@ -4,9 +4,9 @@
 			"name": "LunarisOT Launch",
 			"startdate": "12/12/2026",
 			"enddate": "12/13/2026",
-			"starthour": "06:00",
+			"starthour": "00:00",
 			"endhour": "06:00",
-			"description": "Sat 12 Dec, from 06:00 (US Eastern). LunarisOT opens its gates. Make your character on the website and be there from the first minute!\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
+			"description": "Sat 12 Dec, from 00:00 (US Eastern). LunarisOT opens its gates. Make your character on the website and be there from the first minute!\n\nSee every event: click the Event Schedule for the calendar, or open Events on the website.",
 			"colors": {
 				"colordark": "#4a3b12",
 				"colorlight": "#6b5519"

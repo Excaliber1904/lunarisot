@@ -12,7 +12,9 @@ Check every change with `powershell -ExecutionPolicy Bypass -File deploy\tests\p
 
 ## The rotation
 
-Every event runs from Friday's server save to Monday's (`starthour`/`endhour` `"06:00"`).
+Every event runs from Friday's server save to Monday's (`starthour`/`endhour` `"06:00"`). The one exception is the
+"LunarisOT Launch" entry: it starts at the launch itself, Sat 12 Dec 2026 at `"00:00"` (owner, 2026-10-02: the website
+counts down to that moment; it has no in-game effects, and Canary reads it at the start the launch begins with).
 
 | Weekend of the month | Event |
 |---|---|
