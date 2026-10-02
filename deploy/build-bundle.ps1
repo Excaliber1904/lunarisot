@@ -33,6 +33,8 @@ foreach ($f in Get-ChildItem "$R\setup\*.php" | Where-Object Name -ne 'php-route
 }
 # The payment keys template: install.sh makes /opt/tibiaot/payments.local.php from it once (the owner fills it in).
 Write-Lf "$PSScriptRoot\payments.example.php" "$Stage\setup\payments.example.php"
+# The Discord bridge settings template: install.sh makes /opt/tibiaot/discord.local.php from it once (deploy/DISCORD.md).
+Write-Lf "$PSScriptRoot\discord.example.php" "$Stage\setup\discord.example.php"
 
 Write-Host "Bundle: Canary v3.6.1 datapack + TibiaOT server overrides"
 Copy-Item "$R\_downloads\canary-src.zip" "$Stage\canary-src.zip"

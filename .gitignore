@@ -17,6 +17,7 @@
 /server/config.lua
 /server/key.pem
 /payments.local.php
+/discord.local.php
 .env
 
 # Build output

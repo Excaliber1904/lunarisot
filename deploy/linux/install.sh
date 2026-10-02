@@ -293,11 +293,17 @@ if [[ ! -f "$BASE/payments.local.php" ]]; then
 	cp "$BUNDLE/setup/payments.example.php" "$BASE/payments.local.php"
 	echo "Created $BASE/payments.local.php (payments are off until you add keys)"
 fi
+# Discord bridge settings (website/plugins/lunaris-discord, deploy/DISCORD.md): made once from the template and never
+# overwritten; the bridge does nothing until the owner adds the webhook addresses and sets 'enabled' => true.
+if [[ ! -f "$BASE/discord.local.php" ]]; then
+	cp "$BUNDLE/setup/discord.example.php" "$BASE/discord.local.php"
+	echo "Created $BASE/discord.local.php (the Discord bridge is off until you add webhooks)"
+fi
 
 chown -R tibiaot:tibiaot "$BASE"
 chmod 750 "$BASE" "$SERVER" "$BASE/login-server"
 # www-data (PHP) is in the tibiaot group and reads the payment keys; nobody else can
-chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env" "$BASE/payments.local.php"
+chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env" "$BASE/payments.local.php" "$BASE/discord.local.php"
 chown root:root "$BASE/backups" && chmod 700 "$BASE/backups"
 
 # ---------------------------------------------------------------------------
@@ -547,6 +553,18 @@ cat > /etc/cron.d/tibiaot <<EOF
 * * * * * www-data /usr/bin/php $WEB/aac cronjob >> $WEB/system/logs/cron.log 2>&1
 # Daily database backup right after the 06:00 server save (kept 14 days in $BASE/backups)
 20 6 * * * root $BASE/setup/backup.sh >/dev/null 2>&1
+# Discord bridge (deploy/DISCORD.md): every minute, only when its settings file exists; one line per post
+* * * * * www-data [ -f $BASE/discord.local.php ] && /usr/bin/php $WEB/plugins/lunaris-discord/bridge.php --once >> $WEB/system/logs/discord.log 2>&1
+EOF
+cat > /etc/logrotate.d/tibiaot-discord <<EOF
+$WEB/system/logs/discord.log {
+	weekly
+	rotate 8
+	compress
+	missingok
+	notifempty
+	copytruncate
+}
 EOF
 
 # ---------------------------------------------------------------------------
