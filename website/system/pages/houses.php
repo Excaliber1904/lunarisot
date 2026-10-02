@@ -86,7 +86,7 @@ if(isset($_REQUEST['name']))
 						$who = $sexs[$player->getSex()];
 					}
 				}
-				$owner .= ' ' . $who . ' has paid the rent until ' . date("M d Y, H:i:s", $house['paid']) . ' CEST.';
+				$owner .= ' ' . $who . ' has paid the rent until ' . date("M d Y, H:i:s T", $house['paid']) . '.';
 			}
 		}
 	}

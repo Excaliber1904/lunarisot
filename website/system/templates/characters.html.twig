@@ -128,14 +128,14 @@
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
 				<td>Last login:</td>
-				<td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("M d Y, H:i:s") }} CEST{% endif %}</td>
+				<td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("M d Y, H:i:s T") }}{% endif %}</td>
 			</tr>
 
 			{% if config.characters.creation_date %}
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
 				<td>Created:</td>
-				<td>{{ player.getCreated()|date("M d Y, H:i:s") }} CEST</td>
+				<td>{{ player.getCreated()|date("M d Y, H:i:s T") }}</td>
 			</tr>
 			{% endif %}
 
