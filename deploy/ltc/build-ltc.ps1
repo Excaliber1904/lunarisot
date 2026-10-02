@@ -146,7 +146,7 @@ $gitHead = (& "$R\tools\git\cmd\git.exe" -C $R rev-parse --short=8 HEAD).Trim()
 $gitDirty = [bool](& "$R\tools\git\cmd\git.exe" -C $R status --porcelain -- deploy/ltc)
 $buildId = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $gitHead + $(if ($gitDirty) { '+' } else { '' })
 Edit-Text 'init.lua' 'g_app.setOrganizationName("lunarisot");' ('g_app.setOrganizationName("lunarisot");' + "`nLUNARIS_VERSION = `"$Version`"`nLUNARIS_BUILD = `"$buildId`"")
-Edit-Regex 'modules\client_background\background.lua' '(?s)clientVersionLabel:setText\(g_app\.getName\(\).*?g_app\.getBuildArch\(\)\)' "clientVersionLabel:setText('Lunaris Client ' .. LUNARIS_VERSION .. '\n' .. LUNARIS_BUILD) -- Lunaris Client (was OTClient's ""Rev 0.000 (desenv)"")"
+Edit-Regex 'modules\client_background\background.lua' '(?s)clientVersionLabel:setText\(g_app\.getName\(\).*?g_app\.getBuildArch\(\)\)' "clientVersionLabel:setText('Lunaris Client ' .. LUNARIS_VERSION .. ', build ' .. LUNARIS_BUILD) -- Lunaris Client (was OTClient's ""Rev 0.000 (desenv)"")"
 # the bot is gone, so the mod loader must not ask for it; nor the client for the terminal
 Edit-Text 'mods\client_mods\mods.otmod' "    - game_bot`n" ''
 Edit-Text 'modules\client\client.otmod' "    - client_terminal`n" ''
@@ -155,17 +155,16 @@ Edit-Text 'modules\client\client.otmod' "    - client_terminal`n" ''
 Edit-Text 'config.ini' 'widget = verdana-bold|10|0|black' 'widget = verdana-11px-antialised'
 # three condition tooltips (drunk, underwater, hungry) name another server, RubinOT (four times)
 Edit-All 'modules\gamelib\player.lua' 'RubinOT' 'LunarisOT' 4
-# the login screen's "Manage Account" button was too narrow for its text (it showed "nage Acco")
-Edit-Text 'modules\client_topmenu\topmenu.lua' "            nil, openManagerAccounts)`n" "            nil, openManagerAccounts)`n        managerAccountsButton:setWidth(110) -- Lunaris Client: room for the whole text`n"
+# the login screen's "Manage Account" button was too narrow for its text (it showed "nage Acco"), and grey on our blue
+# top bar: our dark button (data/styles/40-lunaris.otui)
+Edit-Text 'modules\client_topmenu\topmenu.lua' "            nil, openManagerAccounts)`n" "            nil, openManagerAccounts)`n        managerAccountsButton:setStyle('LunarisDarkButton') -- Lunaris Client: our button`n        managerAccountsButton:setWidth(110) -- Lunaris Client: room for the whole text`n"
 # keep the login request alive while it runs: it was only a local, and the garbage collector could free it while the
 # request ran on another thread (OTClient 4.1 crashed after loading the game files in our feasibility run)
 Edit-Text 'modules\client_entergame\entergame.lua' "    local http = LoginHttp.create()`n" "    G.loginHttp = LoginHttp.create() -- Lunaris Client: kept until the next login (used by another thread)`n    local http = G.loginHttp`n"
-# what players see of OTClient itself: the login screen's big "OTClient Redemption" title (our background already says
-# LunarisOT; its font is a 1998 Scriptorium Fonts typeface, not shipped), a developer hint about the boosted-creature panel
-# with OTClient's wiki, the store's "get coins" button and Options > Help opening OTClient's GitHub, and "Create New
-# Account" opening an in-client form that talks to CipSoft's account API (our website makes accounts)
-Edit-Text 'modules\client_bottommenu\bottommenu.otui' "    text: OTClient Redemption`n    ttf-font: martel`n    ttf-font-size: 90`n" "    visible: false`n"
-Edit-Text 'modules\client_bottommenu\bottommenu.otui' "    ttf-font: verdana-bold`n    ttf-font-size: 10`n" "    font: verdana-11px-rounded`n"
+# what players see of OTClient itself: a developer hint about the boosted-creature panel with OTClient's wiki, the
+# store's "get coins" button and Options > Help opening OTClient's GitHub, and "Create New Account" opening an in-client
+# form that talks to CipSoft's account API (our website makes accounts). (The login screen's big "OTClient Redemption"
+# title is gone with deploy/ltc/fixes/login-screen-look.diff.)
 $hints = @'
 local default_info = {
     {
@@ -201,7 +200,12 @@ Edit-Text 'modules\client_topmenu\topmenu.otui' "    id: topLeftDiscord`n    anc
 Edit-Text 'modules\client_topmenu\topmenu.otui' "    id: topLeftYoutube`n    anchors.verticalCenter: parent.verticalCenter`n    anchors.left: topLeftDiscord.right`n    margin-left: 10`n    size: 100 32`n" "    id: topLeftYoutube`n    anchors.verticalCenter: parent.verticalCenter`n    anchors.left: topLeftDiscord.right`n    margin-left: 10`n    size: 0 32`n    visible: false`n"
 Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu.topLeftDiscord:setWidth(110)`n        topMenu.topLeftYoutube:setWidth(100)`n" "        topMenu.topLeftDiscord:setWidth(0)`n        topMenu.topLeftYoutube:setWidth(0)`n"
 Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu.topLeftDiscord:show()`n        topMenu.topLeftYoutube:show()`n" "        topMenu.topLeftDiscord:hide()`n        topMenu.topLeftYoutube:hide()`n"
-Edit-Text 'modules\client_topmenu\topmenu.lua' "topLeftOnlinePlayersLabel:setText(value .. `" `" .. tr('players online'))" "topLeftOnlinePlayersLabel:setText(tonumber(value) == 1 and tr('1 player online') or (value .. `" `" .. tr('players online')))"
+# the top bar stays as wide as the login screen's bottom panels (1000, deploy/ltc/fixes/login-screen-look.diff)
+Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu:setWidth(1020)`n" "        topMenu:setWidth(1000) -- Lunaris Client: as wide as the login screen's panels`n"
+# a first start fills the screen (it opened at the smallest size, 1020 x 644); a player's own choice is kept after
+Edit-Text 'modules\startup\startup.lua' "g_settings.getBoolean('window-maximized', false)" "g_settings.getBoolean('window-maximized', true) -- Lunaris Client: a first start fills the screen"
+# "1 Player Online" / "52 Players Online" (owner 2026-10-02: Title Case), the icon and the text in the middle of the bar
+Edit-Text 'modules\client_topmenu\topmenu.lua' "topLeftOnlinePlayersLabel:setText(value .. `" `" .. tr('players online'))" "topLeftOnlinePlayersLabel:setText(tonumber(value) == 1 and tr('1 Player Online') or (value .. `" `" .. tr('Players Online')))`n    topLeftOnlinePlayersLabel:getParent():setWidth(16 + topLeftOnlinePlayersLabel:getWidth()) -- Lunaris Client"
 # server windows with choices (Moon Hunts, hirelings...): OTClient cut every choice after 28 letters ("L3 Dragon Lords: 500
 # kills,") in a 245-pixel window; choices keep up to 64 letters and the window grows to the widest one (up to 600 px)
 $md = 'modules\game_modaldialog\modaldialog.lua'

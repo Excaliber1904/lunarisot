@@ -57,7 +57,7 @@ index 7fdbd82..2f138f5 100644
        particle-type: background_particle2
 \ No newline at end of file
 diff --git a/modules/client_background/background.otui b/modules/client_background/background.otui
-index ca90b5f..6e3d766 100644
+index ca90b5f..042e4b3 100644
 --- a/modules/client_background/background.otui
 +++ b/modules/client_background/background.otui
 @@ -1,7 +1,7 @@
@@ -69,172 +69,592 @@ index ca90b5f..6e3d766 100644
    image-fixed-ratio: true
    anchors.top: parent.top
    anchors.left: parent.left
+@@ -10,17 +10,18 @@ Panel
+   margin-top: 1
+   focusable: false
+ 
++  // Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the version in one quiet line under the bottom panels, its
++  // right end under theirs (the panels are 1000 wide in the middle); it covered the Boosted panel's corner
+   UILabel
+     id: clientVersionLabel
+-    background-color: #00000099
+-    anchors.right: parent.right
++    anchors.right: parent.horizontalCenter
+     anchors.bottom: parent.bottom
+-    text-align: center
++    margin-right: -500
++    margin-bottom: 4
++    text-align: right
+     text-auto-resize: true
+-    width: 120
+-    padding: 2
+-    color: #ffffff
+-    font: verdana-11px-monochrome
++    color: #8e97bf
++    font: verdana-11px-rounded
+ 
+   UIParticles
+     id: particles
 diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
-index eca92a6..cb69a92 100644
+index eca92a6..e51c552 100644
 --- a/modules/client_bottommenu/bottommenu.lua
 +++ b/modules/client_bottommenu/bottommenu.lua
-@@ -613,6 +613,14 @@ local function applyToBoostedSlot(raceId, outfitWidget, imageWidget, fileName, t
+@@ -20,8 +20,10 @@ local monsterImage
+ local bossOutfit
+ local bossImage
+ 
+-local CREATURE_BONUS_TEXT = "Today's boosted creature: %s\n\n\tBoosted creatures yield more experience\n points, carry more loot than usual\n and respawn at a faster rate."
+-local BOSS_BONUS_TEXT = "Today's boosted boss: %s\n\n\tBoosted boss contain more loot and\n count more kills for your bosstiary."
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): plain lines (they had a tab, stray spaces and "Boosted
++-- boss contain")
++local CREATURE_BONUS_TEXT = "Today's boosted creature: %s\nIt gives more experience and more loot,\nand it respawns faster."
++local BOSS_BONUS_TEXT = "Today's boosted boss: %s\nIt has more loot and counts more kills\nfor your Bosstiary."
+ 
+ local default_info = {
+     -- hint 1
+@@ -35,6 +37,104 @@ local default_info = {
+     -- {image = "image of label", Title = "title", description = "your hint here"},
+ }
+ 
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the news text and the boosted names break their lines here,
++-- measured in the font they are drawn in. OTClient's word wrap let lines run past the width, and their ends were cut
++-- off ("Dragonking Zyrtarc", "This is a ver").
++local HINT_FONT = 'verdana-11px-rounded'
++local NAME_FONTS = { 'verdana-11px-rounded', 'verdana-9px-rounded' }
++local measureLabel
++
++local function textWidth(font, text)
++    if not measureLabel or measureLabel:isDestroyed() then
++        measureLabel = g_ui.createWidget('Label', rootWidget)
++        measureLabel:setTextAutoResize(true)
++        measureLabel:hide()
++    end
++    measureLabel:setFont(font)
++    measureLabel:setText(text)
++    return measureLabel:getWidth()
++end
++
++-- the words of a text in lines no wider than width (a word wider than that alone keeps a line of its own)
++local function wrapWords(text, font, width)
++    local lines, line = {}, nil
++    for word in text:gmatch('%S+') do
++        if line and textWidth(font, line .. ' ' .. word) <= width then
++            line = line .. ' ' .. word
++        else
++            lines[#lines + 1] = line
++            line = word
++        end
++    end
++    lines[#lines + 1] = line
++    return lines
++end
++
++-- the news or hint text in the middle of its panel, next to the picture; a text too long for the panel ends with "..."
++-- (it ran out of the panel)
++function fitHintText(description, text)
++    local width = (description:getWidth() or 0) - 2
++    local parent = description:getParent()
++    local room = parent and parent:getHeight() or 0
++    if width <= 0 or room <= 0 then
++        -- not laid out yet
++        description:setText(text)
++        return
++    end
++    local words = {}
++    for word in text:gmatch('%S+') do
++        words[#words + 1] = word
++    end
++    local shown = text
++    while true do
++        description:setText(table.concat(wrapWords(shown, HINT_FONT, width), '\n'))
++        if description:getHeight() <= room or #words <= 1 then
++            return
++        end
++        table.remove(words)
++        shown = table.concat(words, ' '):gsub('[%.,;:!?]+$', '') .. '...'
++    end
++end
++
++-- the boosted creature's and boss's names in two lines at most (when one needs more, both take the smaller font:
++-- "Rotrender Scourge Of Azzilon"; a name too long even then ends with "..."), and their pictures at the same height, in
++-- the middle of the panel with the names under them
++function layoutBoosted()
++    if not boostedWindow or boostedWindow:isDestroyed() then
++        return
++    end
++    local labels = { boostedWindow:recursiveGetChildById('creatureName'), boostedWindow:recursiveGetChildById('bossName') }
++    local font, wrapped
++    for _, nameFont in ipairs(NAME_FONTS) do
++        font, wrapped = nameFont, {}
++        local fits = true
++        for i, label in ipairs(labels) do
++            wrapped[i] = wrapWords(label.lunarisName or label:getText(), font, label:getWidth())
++            fits = fits and #wrapped[i] <= 2
++        end
++        if fits then
++            break
++        end
++    end
++    for i, label in ipairs(labels) do
++        local lines = wrapped[i]
++        if #lines > 2 then
++            local second = table.concat(lines, ' ', 2)
++            while string.len(second) > 1 and textWidth(font, second .. '...') > label:getWidth() do
++                second = string.sub(second, 1, -2)
++            end
++            lines = { lines[1], second .. '...' }
++        end
++        label:setFont(font)
++        label:setText(table.concat(lines, '\n'))
++    end
++    local nameHeight = math.max(labels[1]:getHeight(), labels[2]:getHeight())
++    local room = boostedWindow:getChildById('creatureColumn'):getHeight()
++    local top = math.max(0, math.floor((room - 64 - 2 - nameHeight) / 2))
++    boostedWindow:recursiveGetChildById('creatureBox'):setMarginTop(top)
++    boostedWindow:recursiveGetChildById('bossBox'):setMarginTop(top)
++end
++
+ function init()
+     g_ui.importStyle('calendar')
+     bottomMenu = g_ui.displayUI('bottommenu')
+@@ -70,10 +170,9 @@ function init()
+         local randomItem = default_info[randomIndex]
+         showOffWindow.title:setText(tr(randomItem.Title))
+         image:setImageSource(randomItem.image)
+-        description:setText(tr(randomItem.description))
++        fitHintText(description, tr(randomItem.description))
+         monsterOutfit:setVisible(false)
+         bossOutfit:setVisible(false)
+-        widget:resize(widget:getWidth(), description:getHeight())
+         lunarisHintWidget = widget -- Lunaris Client: news and hints go here (loadLunarisEntries)
+ 
+         monsterImage = boostedWindow:recursiveGetChildById('monsterImage')
+@@ -124,14 +223,13 @@ function showLunarisEntry()
+     local description = lunarisHintWidget:recursiveGetChildById('description')
+     -- no tr() here: it runs string.format, and hints have a "%" in them ("+50% experience")
+     showOffWindow.title:setText(entry.title)
+-    description:setText(entry.text)
++    fitHintText(description, entry.text)
+     description:setTooltip(entry.url and 'Open it on the website' or '')
+     description.onClick = function()
+         if entry.url then
+             g_platform.openUrl(entry.url)
+         end
+     end
+-    lunarisHintWidget:resize(lunarisHintWidget:getWidth(), description:getHeight())
+ end
+ 
+ function loadLunarisEntries()
+@@ -613,10 +711,20 @@ local function applyToBoostedSlot(raceId, outfitWidget, imageWidget, fileName, t
  
      -- apply to selected widget
      outfitWidget:setOutfit(raceData.outfit)
-+    -- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): its name under the picture (was "Creature" / "Boss")
++    -- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): its name under the picture (was "Creature" / "Boss"),
++    -- every word with a capital first letter ("energy elemental" -> "Energy Elemental"), like the website
++    local name = (tostring(raceData.name or ''):gsub("(%a)([%w']*)", function(first, rest)
++        return first:upper() .. rest
++    end))
 +    local nameLabel = boostedWindow:recursiveGetChildById(outfitWidget == monsterOutfit and 'creatureName' or 'bossName')
-+    if nameLabel and raceData.name and raceData.name ~= '' then
-+        -- every word with a capital first letter ("energy elemental" -> "Energy Elemental"), like the website
-+        nameLabel:setText((raceData.name:gsub("(%a)([%w']*)", function(first, rest)
-+            return first:upper() .. rest
-+        end)))
++    if nameLabel and name ~= '' then
++        nameLabel.lunarisName = name -- (layoutBoosted breaks it into lines)
++        nameLabel:setText(name)
 +    end
      outfitWidget:getCreature():setStaticWalking(1000)
      outfitWidget:setVisible(true)
      imageWidget:setVisible(false)
+-    outfitWidget:setTooltip(tr(tooltipText, raceData.name or "Unknown"))
++    outfitWidget:setTooltip(tr(tooltipText, name ~= '' and name or "Unknown"))
+ end
+ 
+ function setBoostedCreatureAndBoss(data)
+@@ -647,4 +755,7 @@ function setBoostedCreatureAndBoss(data)
+ 
+     -- boosted boss
+     applyToBoostedSlot(data.bossraceid, bossOutfit, bossImage, fileName, BOSS_BONUS_TEXT)
++    -- Lunaris Client: place the pictures for the names' lines (after the names' new sizes are laid out)
++    layoutBoosted()
++    scheduleEvent(layoutBoosted, 100)
+ end
 diff --git a/modules/client_bottommenu/bottommenu.otui b/modules/client_bottommenu/bottommenu.otui
-index 2827053..0b09302 100644
+index 2827053..bedfbf4 100644
 --- a/modules/client_bottommenu/bottommenu.otui
 +++ b/modules/client_bottommenu/bottommenu.otui
-@@ -13,14 +13,14 @@ ShowOffWidget < UIWidget
+@@ -1,215 +1,208 @@
++// Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the three panels at the bottom of the login screen in our
++// panel style (data/styles/40-lunaris.otui), together exactly as wide as the top bar (1000: a margin on both sides
++// even in the smallest window, 1020 wide), with a small gap between them:
++// the news and hints, the event schedule, and the boosted creature and boss. Gone: OTClient's big "OTClient Redemption"
++// title over them (our background says LunarisOT), the news panel's scroll bar (one entry at a time, fitted to the
++// panel) and the schedule's grey boxes. The boosted names wrap inside their half of the panel (they stuck out of it).
+ ShowOffWidget < UIWidget
+-  size: 1020 1000
+-  anchors.left: parent.left
+-  anchors.top: parent.top
++  anchors.fill: parent
  
-   UITextEdit
+-  Label
++  UIWidget
+     id: image
+     size: 64 64
+     anchors.left: parent.left
+-    anchors.top: parent.top
+-    margin-left: 10
+-    image-auto-resize: true
++    anchors.verticalCenter: parent.verticalCenter
++    image-smooth: true
++    phantom: true
+ 
+-  UITextEdit
++  // (a label, not OTClient's text box: bottommenu.lua breaks the lines, the label takes their height)
++  Label
      id: description
 -    size: 465 0
-+    size: 420 0
-     ttf-font: verdana-bold
-     ttf-font-size: 10
+-    ttf-font: verdana-bold
+-    ttf-font-size: 10
++    height: 14
++    font: verdana-11px-rounded
      anchors.left: image.right
-     anchors.top: parent.top
-     anchors.bottom: parent.bottom
-     margin-left: 2
+-    anchors.top: parent.top
+-    anchors.bottom: parent.bottom
+-    margin-left: 2
 -    color: #c0c0c0ff
+-    multiline: true
+-    text-wrap: true
+-    text-auto-resize: true
+-    editable: false
+-    selectable: true
+-    focusable: false
+-    cursor-visible: false
+-    change-cursor-image: false
+-    selection-color: #f4f4f4ff
+-    selection-background-color: #808080ff
++    anchors.right: parent.right
++    anchors.verticalCenter: parent.verticalCenter
++    margin-left: 12
 +    color: #e2e6f4ff
-     multiline: true
-     text-wrap: true
-     text-auto-resize: true
-@@ -37,7 +37,7 @@ Panel
-   size: 1020 116
++    text-align: topleft
++    text-vertical-auto-resize: true
++    phantom: false
++
++// the creature or boss of one half of the Boosted panel: its picture and its name under it
++BoostedColumn < Panel
++  anchors.top: parent.top
++  anchors.bottom: parent.bottom
++  margin-top: 26
++  margin-bottom: 8
++
++// (bottommenu.lua breaks the name into lines; the label takes their height)
++BoostedName < Label
++  anchors.left: parent.left
++  anchors.right: parent.right
++  margin-top: 2
++  font: verdana-11px-rounded
++  color: #e2e6f4
++  text-align: top
++  text-vertical-auto-resize: true
+ 
+ Panel
+   id: bottomMenu
+-  size: 1020 116
++  size: 1000 128
    anchors.bottom: parent.bottom
    anchors.horizontalCenter: parent.horizontalCenter
 -  image-source: /images/ui/panel_top
-+  margin-bottom: 6
-   
-   Label
-     phantom: true
-@@ -58,20 +58,23 @@ Panel
-     anchors.bottom: parent.bottom
+-  
+-  Label
+-    phantom: true
+-    anchors.bottom: parent.bottom
+-    anchors.horizontalCenter: parent.horizontalCenter
+-    text-align: center
+-    text-auto-resize: true
+-    color: #c0c0c0ff
+-    margin-bottom: 110
+-    text: OTClient Redemption
+-    ttf-font: martel
+-    ttf-font-size: 90
+-    stroke: 2 black
+-    shader: Map - Party
+-    
+-  MiniQtScrollableWindow
++  margin-bottom: 22
++
++  LunarisPanel
+     id: showOffWindow
+-    anchors.bottom: parent.bottom
      anchors.top: parent.top
++    anchors.bottom: parent.bottom
      anchors.left: parent.left
 -    size: 605 116
-+    size: 543 116
-     draggable: false
-+    image-source: /images/lunaris/panel
-+    image-border: 12
+-    draggable: false
++    width: 480
  
-     Label
+-    Label
++    LunarisPanelTitle
        id: showOffWindowText
        !text: tr('Random Hint')
 -      font: verdana-11px-antialised
 -      text-offset: 0 2
-+      font: Verdana Bold-11px
-+      color: #f2e2b4
-+      text-offset: 0 4
-       text-align: top
-       anchors.top: parent.top
-       anchors.bottom: parent.bottom
-       anchors.left: parent.left
-       anchors.right: parent.right
+-      text-align: top
+-      anchors.top: parent.top
+-      anchors.bottom: parent.bottom
+-      anchors.left: parent.left
+-      anchors.right: parent.right
 -      opacity: 0.5
-+      opacity: 1
  
-   MiniQtWindow
+-  MiniQtWindow
++    Panel
++      id: contentsPanel
++      anchors.fill: parent
++      margin-top: 28
++      margin-left: 14
++      margin-right: 14
++      margin-bottom: 10
++
++  LunarisPanel
      id: eventsWindow
-@@ -81,17 +84,20 @@ Panel
-     margin-left: 1
-     size: 246 116
-     draggable: false
-+    image-source: /images/lunaris/panel
-+    image-border: 12
+-    anchors.bottom: parent.bottom
+     anchors.top: parent.top
++    anchors.bottom: parent.bottom
+     anchors.left: showOffWindow.right
+-    margin-left: 1
+-    size: 246 116
+-    draggable: false
++    margin-left: 6
++    width: 258
  
-     Label
+-    Label
++    LunarisPanelTitle
        !text: tr('Event Schedule')
 -      font: verdana-11px-antialised
 -      text-offset: 0 2
-+      font: Verdana Bold-11px
-+      color: #f2e2b4
-+      text-offset: 0 4
-       text-align: top
-       anchors.top: parent.top
-       anchors.bottom: parent.bottom
-       anchors.left: parent.left
-       anchors.right: parent.right
+-      text-align: top
+-      anchors.top: parent.top
+-      anchors.bottom: parent.bottom
+-      anchors.left: parent.left
+-      anchors.right: parent.right
 -      opacity: 0.5
-+      opacity: 1
  
      UIWidget
-       anchors.top: parent.top
-@@ -142,19 +148,22 @@ Panel
-     anchors.top: parent.top
-     anchors.left: eventsWindow.right
-     margin-left: 1
--    size: 169 116
-+    size: 231 116
-     draggable: false
-+    image-source: /images/lunaris/panel
-+    image-border: 12
+-      anchors.top: parent.top
+-      anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.bottom: parent.bottom
+-      margin-left: 10
+-      margin-right: 10
+-      margin-top: 22
+-      margin-bottom: 8
+-      image-source: /images/ui/widget_border
+-      padding: 2
++      id: scheduleBox
++      anchors.fill: parent
++      margin-top: 28
++      margin-left: 12
++      margin-right: 12
++      margin-bottom: 10
++      background-color: #070b1e
++      border-width: 1
++      border-color: #323d72
++      padding: 1
+       @onClick: onClickOnCalendar()
  
-     Label
+-      CalendarTopMark
++      LunarisScheduleHeader
++        id: activeHeader
+         !text: tr('Active')
+-        &disableLeftBright: true
+         anchors.top: parent.top
+         anchors.left: parent.left
+         anchors.right: parent.horizontalCenter
+ 
+-      CalendarDay
++      LunarisScheduleColumn
+         id: activeScheduleEvent
+         anchors.top: prev.bottom
+         anchors.left: prev.left
+         anchors.right: prev.right
+         anchors.bottom: parent.bottom
+ 
+-      CalendarTopMark
++      LunarisScheduleHeader
+         id: upcomingHeader
+         !text: tr('Upcoming')
+         anchors.top: parent.top
+-        anchors.right: parent.right
+         anchors.left: parent.horizontalCenter
+-        margin-left: 1  
++        anchors.right: parent.right
++        margin-left: 1
+ 
+-      CalendarDay
++      LunarisScheduleColumn
+         id: upcomingScheduleEvent
+         anchors.top: prev.bottom
+-        anchors.right: prev.right
+         anchors.left: prev.left
++        anchors.right: prev.right
+         anchors.bottom: parent.bottom
+         @onClick: onClickOnCalendar()
+ 
+-  MiniQtWindow
++  LunarisPanel
+     id: boostedWindow
+-    anchors.bottom: parent.bottom
+     anchors.top: parent.top
++    anchors.bottom: parent.bottom
+     anchors.left: eventsWindow.right
+-    margin-left: 1
+-    size: 169 116
+-    draggable: false
++    anchors.right: parent.right
++    margin-left: 6
+ 
+-    Label
++    LunarisPanelTitle
        !text: tr('Boosted')
 -      font: verdana-11px-antialised
 -      text-offset: 0 2
-+      font: Verdana Bold-11px
-+      color: #f2e2b4
-+      text-offset: 0 4
-       text-align: top
-       anchors.top: parent.top
-       anchors.bottom: parent.bottom
-       anchors.left: parent.left
-       anchors.right: parent.right
+-      text-align: top
+-      anchors.top: parent.top
+-      anchors.bottom: parent.bottom
+-      anchors.left: parent.left
+-      anchors.right: parent.right
 -      opacity: 0.5
-+      opacity: 1
  
-     Panel
-       anchors.top: parent.top
-@@ -180,7 +189,11 @@ Panel
-         visible: false
+-    Panel
+-      anchors.top: parent.top
++    BoostedColumn
++      id: creatureColumn
+       anchors.left: parent.left
+-      margin-left: 12
+-      margin-top: 30
+-      size: 64 64
++      anchors.right: parent.horizontalCenter
++      margin-left: 4
++      margin-right: 5
  
-     Label
-+      id: creatureName
-       !text: tr('Creature')
-+      color: #e2e6f4
-+      font: verdana-9px-rounded
-+      text-auto-resize: true
-       anchors.horizontalCenter: prev.horizontalCenter
-       anchors.top: prev.bottom
-       margin-top: 3
-@@ -209,7 +222,11 @@ Panel
-         visible: false
+-      Creature
+-        id: creature
++      Panel
++        id: creatureBox
+         size: 64 64
++        anchors.top: parent.top
+         anchors.horizontalCenter: parent.horizontalCenter
+-        anchors.verticalCenter: parent.verticalCenter
+-        image-source: ""
+-        image-border: 0
+-        border-width: 0
+-        border-color: alpha
+-
+-      UIWidget
+-        id: monsterImage
+-        anchors.horizontalCenter: parent.horizontalCenter
+-        anchors.verticalCenter: parent.verticalCenter
+-        visible: false
+-
+-    Label
+-      !text: tr('Creature')
+-      anchors.horizontalCenter: prev.horizontalCenter
+-      anchors.top: prev.bottom
+-      margin-top: 3
+-
+-    Panel
+-      anchors.top: parent.top
++        margin-top: 7
++
++        Creature
++          id: creature
++          size: 64 64
++          anchors.horizontalCenter: parent.horizontalCenter
++          anchors.verticalCenter: parent.verticalCenter
++          image-source: ""
++          image-border: 0
++          border-width: 0
++          border-color: alpha
++
++        UIWidget
++          id: monsterImage
++          anchors.horizontalCenter: parent.horizontalCenter
++          anchors.verticalCenter: parent.verticalCenter
++          visible: false
++
++      BoostedName
++        id: creatureName
++        !text: tr('Creature')
++        anchors.top: creatureBox.bottom
++
++    BoostedColumn
++      id: bossColumn
++      anchors.left: parent.horizontalCenter
+       anchors.right: parent.right
+-      margin-right: 12
+-      margin-top: 30
+-      size: 64 64
++      margin-left: 5
++      margin-right: 4
  
-     Label
-+      id: bossName
-       !text: tr('Boss')
-+      color: #e2e6f4
-+      font: verdana-9px-rounded
-+      text-auto-resize: true
-       anchors.horizontalCenter: prev.horizontalCenter
-       anchors.top: prev.bottom
-       margin-top: 3
+-      Creature
+-        id: boss
++      Panel
++        id: bossBox
+         size: 64 64
++        anchors.top: parent.top
+         anchors.horizontalCenter: parent.horizontalCenter
+-        anchors.verticalCenter: parent.verticalCenter
+-        image-source: ""
+-        image-border: 0
+-        border-width: 0
+-        border-color: alpha
+-        
+-      UIWidget
+-        id: bossImage
+-        anchors.horizontalCenter: parent.horizontalCenter
+-        anchors.verticalCenter: parent.verticalCenter
+-        visible: false
+-
+-    Label
+-      !text: tr('Boss')
+-      anchors.horizontalCenter: prev.horizontalCenter
+-      anchors.top: prev.bottom
+-      margin-top: 3
++        margin-top: 7
++
++        Creature
++          id: boss
++          size: 64 64
++          anchors.horizontalCenter: parent.horizontalCenter
++          anchors.verticalCenter: parent.verticalCenter
++          image-source: ""
++          image-border: 0
++          border-width: 0
++          border-color: alpha
++
++        UIWidget
++          id: bossImage
++          anchors.horizontalCenter: parent.horizontalCenter
++          anchors.verticalCenter: parent.verticalCenter
++          visible: false
++
++      BoostedName
++        id: bossName
++        !text: tr('Boss')
++        anchors.top: bossBox.bottom
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index 5691763..d0841b6 100644
+index 5691763..29341bf 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
-@@ -146,7 +146,7 @@ end
+@@ -146,9 +146,9 @@ end
  
  local function updateLabelText()
      if enterGame:getChildById('clientComboBox') and tonumber(enterGame:getChildById('clientComboBox'):getText()) > 1080 then
 -        enterGame:setText("Journey Onwards")
 +        enterGame:setText("Log In") -- Lunaris Client (was "Journey Onwards")
          enterGame:getChildById('emailLabel'):setText("Email:")
-         enterGame:getChildById('rememberEmailBox'):setText("Remember Email:")
+-        enterGame:getChildById('rememberEmailBox'):setText("Remember Email:")
++        enterGame:getChildById('rememberEmailBox'):setText("Remember Email") -- Lunaris Client (was "Remember Email:")
      else
-@@ -165,9 +165,26 @@ local function loadServerListModule()
+         enterGame:setText("Enter Game")
+         enterGame:getChildById('emailLabel'):setText("Acc Name:")
+@@ -165,8 +165,26 @@ local function loadServerListModule()
  end
  
  -- public functions
@@ -243,7 +663,6 @@ index 5691763..d0841b6 100644
 +
  function EnterGame.init()
      enterGame = g_ui.displayUI('entergame')
--    Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
 +    lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
 +    lunarisLogo:setId('lunarisLogo')
 +    lunarisLogo:setImageSource('/images/lunaris/logo')
@@ -258,81 +677,67 @@ index 5691763..d0841b6 100644
 +        onVisibilityChange = function(widget, visible)
 +            lunarisLogo:setVisible(visible)
 +        end
-+    })    Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
++    })
+     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
      Keybind.bind("Misc.", "Change Character", {
        {
-         type = KEY_DOWN,
-@@ -367,6 +384,10 @@ function EnterGame.terminate()
+@@ -365,6 +383,10 @@ function EnterGame.terminate()
+         onGameEnd = EnterGame.showPanels
+     })
  
-     if enterGame then
-         enterGame:destroy()
 +    if lunarisLogo then
 +        lunarisLogo:destroy()
 +        lunarisLogo = nil
 +    end
+     if enterGame then
+         enterGame:destroy()
          enterGame = nil
-     end
+@@ -917,6 +939,12 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+     clientLabel:setVisible(false)
+     clientLabel:setHeight(0)
  
-@@ -934,7 +955,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
++    -- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): no gaps for the hidden server fields either (they left
++    -- an empty band above "Auto Login")
++    for _, widget in ipairs({ serverLabel, hostTextEdit, clientLabel, clientBox }) do
++        widget:setMarginTop(0)
++    end
++
+     local httpLoginBox = enterGame:getChildById('httpLoginBox')
+     httpLoginBox:setVisible(false)
+     httpLoginBox:setHeight(0)
+@@ -934,7 +962,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then
 -        windowHeight = 229
-+        windowHeight = 236 -- Lunaris Client: room for the taller buttons (was 229)
++        windowHeight = 216 -- Lunaris Client: room for the taller buttons, none for the hidden server fields (was 229)
      end
  
      enterGame:setHeight(windowHeight)
 diff --git a/modules/client_entergame/entergame.otui b/modules/client_entergame/entergame.otui
-index 7ab642f..5fcee59 100644
+index 7ab642f..74c3421 100644
 --- a/modules/client_entergame/entergame.otui
 +++ b/modules/client_entergame/entergame.otui
-@@ -1,6 +1,45 @@
+@@ -1,7 +1,17 @@
 +// Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): our login window. A dark see-through panel with a silver
-+// edge, a gold Log In button and brighter text (the stone window and grey text were hard to read on the night art)
++// edge, a gold Log In button and brighter text (the stone window and grey text were hard to read on the night art);
++// the label and button styles are in data/styles/40-lunaris.otui, the title in Lato Bold like theirs
  EnterGameWindow < MainWindow
    !text: tr('Enter Game')
    size: 236 316
+-
 +  image-source: /images/lunaris/panel
 +  image-border: 12
 +  image-border-top: 12
-+  font: Verdana Bold-11px
++  ttf-font: lato-bold
++  ttf-font-size: 15
 +  color: #f2e2b4
 +  text-offset: 0 12
 +  padding-top: 40
-+
-+LunarisLoginLabel < Label
-+  color: #dfe4f6
-+  font: verdana-11px-rounded
-+
-+LunarisGoldButton < UIButton
-+  font: Verdana Bold-11px
-+  color: #241805
-+  image-source: /images/lunaris/button_gold
-+  image-border: 6
-+  text-offset: 0 0
-+  $hover !disabled:
-+    image-source: /images/lunaris/button_gold_hover
-+  $pressed:
-+    image-source: /images/lunaris/button_gold_pressed
-+    text-offset: 0 1
-+  $disabled:
-+    image-source: /images/lunaris/button_gold_disabled
-+    color: #3a3428
-+
-+LunarisDarkButton < UIButton
-+  font: verdana-11px-rounded
-+  color: #dfe4f6
-+  image-source: /images/lunaris/button_dark
-+  image-border: 6
-+  $hover !disabled:
-+    image-source: /images/lunaris/button_dark_hover
-+  $pressed:
-+    image-source: /images/lunaris/button_dark_pressed
-+    text-offset: 0 1
- 
  
  EnterGameButton < Button
-@@ -29,22 +68,19 @@ EnterGameWindow
+   width: 64
+@@ -29,22 +39,19 @@ EnterGameWindow
    size: 280 285
    @onEnter: EnterGame.doLogin()
  
@@ -358,7 +763,7 @@ index 7ab642f..5fcee59 100644
  
    HiddenTextQtToggleEdit
      id: accountNameTextEdit
-@@ -67,7 +103,7 @@ EnterGameWindow
+@@ -67,7 +74,7 @@ EnterGameWindow
      anchors.right: parent.right
      anchors.top: accountPasswordTextEdit.bottom
      margin-top: 10
@@ -367,8 +772,12 @@ index 7ab642f..5fcee59 100644
      @onCheckChange: |
        self:getParent():getChildById('autoLoginBox'):setEnabled(self:isChecked())
        self:getParent():getChildById('rememberEmailTip'):setOn(self:isChecked())
-@@ -90,12 +126,12 @@ EnterGameWindow
-     !text: tr('Forgot password and/or email')
+@@ -87,15 +94,15 @@ EnterGameWindow
+       visible: false
+ 
+   UIButton
+-    !text: tr('Forgot password and/or email')
++    !text: tr('Forgot Password or Email')
      id: Forgot_password_email
      font: verdana-11px-monochrome-underline
 +    color: #9fbaff
@@ -382,7 +791,14 @@ index 7ab642f..5fcee59 100644
      @onClick: g_platform.openUrl(Services.websites)
      @onSetup: | 
          if Services and Services.websites then
-@@ -196,6 +232,7 @@ EnterGameWindow
+@@ -190,12 +197,13 @@ EnterGameWindow
+   QtCheckBox
+     id: autoLoginBox
+     enabled: false
+-    !text: tr('Auto login')
++    !text: tr('Auto Login')
+     !tooltip: tr('Open charlist automatically when starting client')
+     anchors.left: parent.left
      anchors.right: parent.right
      anchors.top: prev.bottom
      margin-top: 10
@@ -390,7 +806,7 @@ index 7ab642f..5fcee59 100644
  
    QtCheckBox
      id: httpLoginBox
-@@ -213,21 +250,21 @@ EnterGameWindow
+@@ -213,21 +221,21 @@ EnterGameWindow
      anchors.top: prev.bottom
      margin-top: 6
  
@@ -420,19 +836,114 @@ index 7ab642f..5fcee59 100644
        self:disable()
        createWidgetAccount()
 diff --git a/modules/client_topmenu/topmenu.otui b/modules/client_topmenu/topmenu.otui
-index 7d25e88..04381d9 100644
+index 7d25e88..0f85a8f 100644
 --- a/modules/client_topmenu/topmenu.otui
 +++ b/modules/client_topmenu/topmenu.otui
-@@ -39,8 +39,10 @@ TopMenuPanel
+@@ -37,10 +37,13 @@ TopMenuPanel
+   id: topMenu
+   anchors.top: parent.top
    anchors.horizontalCenter: parent.horizontalCenter
-   width: 1020
+-  width: 1020
++  width: 1000
    height: 32
 -  image-source: /images/ui/top_bar_login
 -  image-border: 5
-+  // Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the same panel as the login window (was a stone bar)
++  // Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the same panel as the login window (was a stone bar),
++  // as wide as the panels at the bottom (was 1020, the smallest window: no margin)
 +  image-source: /images/lunaris/panel
 +  image-border: 10
 +  margin-top: 4
  
    TopMenuButtonsPanel
      id: topLeftTogglesPanel
+@@ -67,13 +70,15 @@ TopMenuPanel
+       anchors.left: parent.left
+       size: 11 14
+ 
++    // Lunaris Client: "Players Online" in Title Case; as wide as its text, so the icon and the text sit in the middle
++    // of the bar (topmenu.lua sets the width of the two)
+     Label
+       id: topLeftOnlinePlayersLabel
+-      !text: '- ' .. tr('players online')
++      !text: '- ' .. tr('Players Online')
+       anchors.left: prev.right
+       margin-left: 5
+       anchors.verticalCenter: prev.verticalCenter
+-      width: 150
++      text-auto-resize: true
+ 
+   UIWidget
+     id: topLeftDiscord
+diff --git a/modules/corelib/ui/uicalendar.lua b/modules/corelib/ui/uicalendar.lua
+index 0031b66..342a2e3 100644
+--- a/modules/corelib/ui/uicalendar.lua
++++ b/modules/corelib/ui/uicalendar.lua
+@@ -48,13 +48,51 @@ function UICalendar:onSetup()
+     end
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): an event's name is cut only where it stops fitting its
++-- row, with "..." (OTClient cut every name after 13 letters, so "LunarisOT Launch" showed as "LunarisOT Lau..." with
++-- room to spare, and added "..." to whole names: "Rapid Respawn..."). A text's width is read from a hidden label in
++-- the rows' font.
++local measureLabel
++local function textWidth(text)
++    if not measureLabel or measureLabel:isDestroyed() then
++        measureLabel = g_ui.createWidget('Label', rootWidget)
++        measureLabel:setTextAutoResize(true)
++        measureLabel:hide()
++    end
++    measureLabel:setText(text)
++    return measureLabel:getWidth()
++end
++
++local function fitEventName(text, width)
++    if width <= 0 then
++        -- not laid out yet: 13 letters, as OTClient did
++        return string.len(text) > 13 and (string.sub(text, 1, 13) .. "...") or text
++    end
++    if textWidth(text) <= width then
++        return text
++    end
++    for length = string.len(text) - 1, 1, -1 do
++        local cut = string.sub(text, 1, length):gsub('%s+$', '') .. "..."
++        if textWidth(cut) <= width then
++            return cut
++        end
++    end
++    return "..."
++end
++
+ function UICalendar:addScheduleEvent(event, active, onClick)
+     local content = self:getChildById('content')
+     if not content then
+         return
+     end
+ 
+-    if #(content:getChildren()) == 4 then
++    -- Lunaris Client: a column with &fitRows (the login screen's) takes only as many events as fit (one event is 18
++    -- pixels high); OTClient's limit of 4 drew the last one half outside the panel
++    local maxRows = 4
++    if self.fitRows and content:getHeight() > 0 then
++        maxRows = math.max(1, math.min(4, math.floor(content:getHeight() / 18)))
++    end
++    if #(content:getChildren()) >= maxRows then
+         return
+     end
+ 
+@@ -88,13 +126,9 @@ function UICalendar:addScheduleEvent(event, active, onClick)
+     local eventText = event.name
+     if event.firstDay or event.lastDay then
+         eventText = "* " .. eventText
+-        if string.len(eventText) >= 11 then
+-            eventText = string.sub(eventText, 1, 14) .. "..."
+-        end
+-    elseif string.len(eventText) >= 10 then
+-        eventText = string.sub(eventText, 1, 13) .. "..."
+     end
+-    widget.text:setText(eventText)
++    -- (a row is as wide as the column's content; its text starts 2 pixels in and keeps 2 free at the end)
++    widget.text:setText(fitEventName(eventText, content:getWidth() - 4))
+     if active then
+         widget.text:setOpacity(1.0)
+     else

@@ -39,8 +39,21 @@ What LunarisOT changed (Lua modules, settings and pictures only):
 - server windows with choices (Moon Hunts, hirelings) show whole lines;
 - what NPCs say shows on the game screen with plain keywords (OTClient showed
   broken braces and lost some lines);
-- the TrueType fonts are not included (licences unknown or not for sharing);
-- placeholder LunarisOT pictures.
+- OTClient's later fixes from its main branch (market offers, the inventory at
+  login, forge timers and more), the event calendar's days, the Character page,
+  Report Player, and the developer tools left out;
+- our own login screen: a night landscape, the LunarisOT logo, panels and
+  buttons, drawn for LunarisOT (the logo's letters are Uncial Antiqua, SIL Open
+  Font License 1.1); every text kept inside its panel;
+- OTClient's TrueType fonts are not included (licences unknown or not for
+  sharing); the login screen's titles and buttons use Lato Bold (below);
+- a placeholder LunarisOT icon.
+
+Lato Bold (data/fonts/ttf/lato-bold.ttf), the login screen's titles and buttons:
+
+    Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com)
+    with Reserved Font Name "Lato". Licensed under the SIL Open Font License,
+    Version 1.1; the licence is in data/fonts/ttf/Lato-OFL.txt.
 
 The Android app (LunarisClient-<version>-android.apk and -android-sounds.apk) is
 OTClient's own release app for Android, release 4.1, with the same changes, our

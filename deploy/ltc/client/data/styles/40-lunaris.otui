@@ -1,0 +1,105 @@
+// Lunaris Client: the styles of our login screen, loaded at the start with OTClient's own styles (so every module can
+// use them): the panel, its title, the labels, the buttons and the event schedule's columns. The pictures are ours,
+// drawn by deploy/ltc/make-login-art.ps1 (/images/lunaris). Titles and buttons use Lato Bold (owner 2026-10-02, over
+// the pixel font: data/fonts/ttf/lato-bold.ttf, SIL Open Font License, its text beside it); the rest stays the game's
+// pixel fonts.
+
+// a dark see-through panel with a silver edge (the login window, the top bar and the three panels at the bottom)
+LunarisPanel < UIWidget
+  image-source: /images/lunaris/panel
+  image-border: 12
+  focusable: false
+
+// a panel's title: at the top, in the middle
+LunarisPanelTitle < Label
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #f2e2b4
+  text-align: center
+  height: 16
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 6
+  phantom: true
+
+LunarisLoginLabel < Label
+  color: #dfe4f6
+  font: verdana-11px-rounded
+
+LunarisGoldButton < UIButton
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #241805
+  image-source: /images/lunaris/button_gold
+  image-border: 6
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/button_gold_hover
+  $pressed:
+    image-source: /images/lunaris/button_gold_pressed
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/button_gold_disabled
+    color: #3a3428
+
+LunarisDarkButton < UIButton
+  ttf-font: lato-bold
+  ttf-font-size: 13
+  color: #dfe4f6
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  $hover !disabled:
+    image-source: /images/lunaris/button_dark_hover
+  $pressed:
+    image-source: /images/lunaris/button_dark_pressed
+    text-offset: 0 1
+
+// the event schedule on the login screen: a column header ("Active", "Tomorrow" or the next day with events) and its
+// column of events. The children have the ids UICalendar works with; the day number and the "seasonal" mark stay
+// empty here (they belong to the month view), and the column shows only as many events as fit (&fitRows)
+LunarisScheduleHeader < Label
+  height: 16
+  font: verdana-11px-rounded
+  color: #e8ecf8
+  text-align: center
+  background-color: #1c2550
+  phantom: true
+
+LunarisScheduleColumn < UICalendar
+  background-color: #0b1029
+  phantom: true
+  &fitRows: true
+
+  UIWidget
+    id: fill
+    anchors.fill: parent
+    phantom: true
+
+  UIWidget
+    id: dayAndSeason
+    size: 1 0
+    anchors.top: parent.top
+    anchors.left: parent.left
+    phantom: true
+
+    Label
+      id: day
+      size: 1 0
+      phantom: true
+
+    UIWidget
+      id: season
+      size: 1 0
+      phantom: true
+
+  UIWidget
+    id: content
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 3
+    margin-right: 3
+    margin-bottom: 2
+    phantom: true

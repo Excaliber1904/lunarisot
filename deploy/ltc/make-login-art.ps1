@@ -225,13 +225,14 @@ function Rounded([double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
 	$p.CloseFigure()
 	return $p
 }
-# the window panel: deep navy, a little see-through, a silver edge and a faint highlight under the top edge
+# the window panel: deep navy, a little see-through, a silver edge and a faint highlight under the top edge. One colour
+# inside: OTClient repeats the middle and the sides of the picture to fill a bigger panel, so a gradient showed as bands
 $bmp = New-Object Drawing.Bitmap 64, 64
 $g = [Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = 'AntiAlias'
 $g.Clear([Drawing.Color]::Transparent)
 $p = Rounded 0.5 0.5 63 63 9
-$bg = Vertical 0 64 (Color 236 16 22 50) (Color 236 9 13 32)
+$bg = New-Object Drawing.SolidBrush (Color 236 13 18 42)
 $g.FillPath($bg, $p); $bg.Dispose()
 $pen = New-Object Drawing.Pen (Color 210 150 160 200), 1.2
 $g.DrawPath($pen, $p); $pen.Dispose(); $p.Dispose()

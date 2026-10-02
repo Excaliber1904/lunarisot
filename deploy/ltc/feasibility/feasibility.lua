@@ -547,7 +547,62 @@ function LunarisFeasibility.init()
 				extraCheck('login_boosted', creature:isVisible() and boss:isVisible(), string.format('creature shown %s, boss shown %s, game files loaded %s',
 					tostring(creature:isVisible()), tostring(boss:isVisible()), tostring(modules.game_things.isLoaded())))
 			end)
-			rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)			rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
+			local layoutOk, layoutError = pcall(function()
+				local menu = modules.client_bottommenu
+				local boosted = rootWidget:recursiveGetChildById('boostedWindow')
+				-- the login screen lines up (deploy/ltc/fixes/login-screen-look.diff; owner 2026-10-02: "make sure everything
+				-- lines up properly and displays well"): the top bar and the bottom panels equally wide with a margin to the
+				-- window's edges, the panels inside their row, every text inside its panel and no wider than its box (the
+				-- boosted names stuck out of the panel), and the version line under the panels (it covered the Boosted panel).
+				-- Then the two longest names of the game as today's boosted ones: two lines each, still inside.
+				local function inside(inner, outer)
+					local a, b = inner:getRect(), outer:getRect()
+					return a.x >= b.x and a.y >= b.y and a.x + a.width <= b.x + b.width and a.y + a.height <= b.y + b.height
+				end
+				local function fits(label, outer)
+					return inside(label, outer) and label:getHeight() > 0 and label:getTextSize().width <= label:getWidth()
+				end
+				local function where(label, outer)
+					local a, b = label:getRect(), outer:getRect()
+					return string.format('box %d,%d %dx%d in %d,%d %dx%d, text %d wide', a.x, a.y, a.width, a.height, b.x, b.y, b.width, b.height, label:getTextSize().width)
+				end
+				local problems = {}
+				local function expect(ok, what)
+					if not ok then
+						problems[#problems + 1] = what
+					end
+				end
+				local root = rootWidget:getRect()
+				local topBar = rootWidget:recursiveGetChildById('topMenu'):getRect()
+				local row = rootWidget:recursiveGetChildById('bottomMenu')
+				local bottom = row:getRect()
+				expect(topBar.x == bottom.x and topBar.width == bottom.width, 'the top bar and the bottom panels differ in width')
+				expect(bottom.x > 0 and bottom.x + bottom.width < root.width, 'the bottom panels touch the window edge')
+				for _, id in ipairs({ 'showOffWindow', 'eventsWindow', 'boostedWindow' }) do
+					expect(inside(row:getChildById(id), row), id .. ' is outside the bottom row')
+				end
+				local function namesFit(when)
+					for _, id in ipairs({ 'creatureName', 'bossName' }) do
+						local label = boosted:recursiveGetChildById(id)
+						expect(fits(label, label:getParent()) and label:getHeight() <= 30, string.format('%s: %s sticks out (%s; %s)', when, id, label:getText():gsub('\n', ' / '), where(label, label:getParent())))
+					end
+				end
+				namesFit('today')
+				-- (inside the news panel's own content: other windows have a "contentsPanel" too)
+				local news = menu.lunarisHintWidget:recursiveGetChildById('description')
+				expect(fits(news, menu.lunarisHintWidget), 'the news text is hidden or sticks out (' .. where(news, menu.lunarisHintWidget) .. ')')
+				local version = rootWidget:recursiveGetChildById('clientVersionLabel'):getRect()
+				expect(version.y >= bottom.y + bottom.height and version.x + version.width <= bottom.x + bottom.width, 'the version line is not under the panels')
+				menu.setBoostedCreatureAndBoss({ creatureraceid = 2633, bossraceid = 1289 }) -- Rotrender Scourge of Azzilon, Soul of Dragonking Zyrtarch
+				namesFit('longest names')
+				extraCheck('login_layout', #problems == 0, #problems == 0 and string.format('top bar and panels %d px wide from x %d in a %d x %d window; texts inside; longest names: %s, %s',
+					bottom.width, bottom.x, root.width, root.height, boosted:recursiveGetChildById('creatureName'):getText():gsub('\n', ' / '), (boosted:recursiveGetChildById('bossName'):getText():gsub('\n', ' / '))) or table.concat(problems, '; '))
+			end)
+			if not layoutOk then
+				extraCheck('login_layout', false, 'error ' .. tostring(layoutError))
+			end
+			rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
+			rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
 			log('calling EnterGame.doLogin')
 			EnterGame.doLogin()
 			log('EnterGame.doLogin returned')
