@@ -11,7 +11,7 @@ local monster = {}
 monster.description = "a symbol of pain"
 monster.experience = 0
 monster.outfit = {
-	lookTypeEx = 11427,
+	lookTypeEx = 10797,
 }
 
 monster.events = {

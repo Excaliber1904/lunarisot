@@ -5,7 +5,7 @@ monster.name = "Spyrat"
 monster.description = "You see a spyrat"
 monster.experience = 3750
 monster.outfit = {
-	lookTypeEx = 30377,
+	lookTypeEx = 35212,
 }
 
 monster.health = 3000

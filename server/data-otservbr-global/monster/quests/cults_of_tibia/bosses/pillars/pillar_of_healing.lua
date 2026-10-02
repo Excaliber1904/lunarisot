@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a pillar of healing"
 monster.experience = 0
 monster.outfit = {
-	lookTypeEx = 11427,
+	lookTypeEx = 10797,
 }
 
 monster.health = 7300
