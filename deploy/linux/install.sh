@@ -362,6 +362,12 @@ if [[ -d "$BUNDLE/website/images/store" ]]; then
 	mkdir -p "$WEB/images/store"
 	cp -a "$BUNDLE/website/images/store/." "$WEB/images/store/"
 fi
+# The Server Info page reads its copy of SERVER-INFO.md (website/plugins/lunaris-site/data): refresh it on re-runs too,
+# so a rates change reaches the page with the next bundle.
+if [[ -f "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" ]]; then
+	mkdir -p "$WEB/plugins/lunaris-site/data"
+	cp -a "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" "$WEB/plugins/lunaris-site/data/"
+fi
 rm -f "$WEB/login.php" # clients must use the login server, never MyAAC's login.php
 mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery} "$WEB/files"
 

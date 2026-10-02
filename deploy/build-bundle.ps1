@@ -53,6 +53,9 @@ robocopy $web "$Stage\website" /E /NFL /NDL /NJH /NJS /NP `
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 foreach ($d in 'system\cache', 'system\logs', 'system\php_sessions') { New-Item -ItemType Directory -Force "$Stage\website\$d" | Out-Null }
 if (Test-Path "$Stage\website\login.php") { throw "website\login.php must not be shipped" }
+# The Server Info page (website/plugins/lunaris-site) is built from deploy/SERVER-INFO.md; on the VPS it reads this copy
+New-Item -ItemType Directory -Force "$Stage\website\plugins\lunaris-site\data" | Out-Null
+Copy-Item "$PSScriptRoot\SERVER-INFO.md" "$Stage\website\plugins\lunaris-site\data\SERVER-INFO.md"
 
 Write-Host "Packing tibiaot-bundle.tar.gz"
 tar -czf "$Out\tibiaot-bundle.tar.gz" -C (Split-Path $Stage) tibiaot-bundle
