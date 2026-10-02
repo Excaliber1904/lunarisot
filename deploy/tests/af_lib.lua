@@ -181,4 +181,41 @@ end
 
 AFT.ITEMS_SCRIPT = "data-otservbr-global/scripts/quests/grimvale/ancient_feud_items.lua"
 
+--- The quest tracker keeps a mission once a quest storage started it, also after the storage is reset (GOD auto-tracks
+--- new quests): removes the Grimvale Quest from the player's tracked missions and known quests (data/libs/functions/
+--- quests.lua, kv scope "quest-tracker"). Returns how many entries it removed.
+function AFT.forgetTracker(player)
+	local questId = Game.getQuestIdByName("Grimvale Quest")
+	if not questId then
+		return 0
+	end
+	local removed = 0
+	local tracked = PlayerTrackedMissionsData and PlayerTrackedMissionsData[player:getId()] or {}
+	local keep = {}
+	for _, mission in ipairs(tracked) do
+		if tonumber(mission.questId) == questId then
+			removed = removed + 1
+		else
+			keep[#keep + 1] = mission
+		end
+	end
+	if PlayerTrackedMissionsData then
+		PlayerTrackedMissionsData[player:getId()] = keep
+	end
+	player:saveTrackedMissions()
+	local kv = player:kv():scoped("quest-tracker")
+	local known, list = kv:get("known-quests"), {}
+	if type(known) == "table" then
+		for _, key in ipairs(known) do
+			if tostring(key):match("^(%d+):") == tostring(questId) then
+				removed = removed + 1
+			else
+				list[#list + 1] = tostring(key)
+			end
+		end
+		kv:set("known-quests", list)
+	end
+	return removed
+end
+
 return AFT
