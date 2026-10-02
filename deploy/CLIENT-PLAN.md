@@ -1,0 +1,193 @@
+# Lunaris Client plan (client chat, 2026-10-02)
+
+Goal (owner): the Lunaris Client becomes LunarisOT's **main client**, as good as RubinOT's client, **without bot
+features** (D6). This file holds the comparison the client chat was asked for (`deploy/CLIENT-CHAT-PROMPT.md`), the
+owner's picks and how each was built and tested. Tracker rows: `deploy/LAUNCH-PLAN.md` Phase 4.
+
+## 1. What was looked at
+
+- **RubinOT's client on this PC** (read only, never started): `C:\Program Files (x86)\RubinOT 2.0\` (settings,
+  per-character data files, logs, launcher news) and the launcher's folders. Their program, art and texts are theirs;
+  nothing of it is copied anywhere.
+- **RubinOT's public pages** (rubinot.com.br, wiki.rubinot.com, rules, download page, changelog, press, reviews).
+  Full notes with sources: section 9.
+- **Download pages** of RubinOT, Aurera, Gunzodus and tibia.com, Microsoft's runtime pages.
+- **Our client**: OTClient Redemption 4.1 as built by `deploy/ltc/build-ltc.ps1`, its modules and options, and
+  the feasibility run (`deploy/ltc/feasibility/run.ps1`).
+
+What RubinOT's client is: their own program (version 4.087, "RTC") behind a kernel anti-cheat launcher (EMAC), with
+its art packed and encrypted. It draws with DirectX 11 (through ANGLE) and copies the official client's settings and
+hotkeys file format. Its settings show a Helper with auto-targeting and a "magic shooter" (the Caster), a Battle Pass,
+analysers, a quest tracker, a clip recorder, a whole-world minimap download and a hunt guide.
+
+**Correction to what we thought:** RubinOT's client **does attack by itself**. Their rule 2H allows the Caster
+(attack spells and runes at monsters) and auto-targeting while the player is at the keyboard. Only cavebots (walking)
+are banned. It turns off in protection zones and when the player is idle. Our D6 is stricter: no attacking by itself.
+
+## 2. The three clients, feature by feature
+
+Legend: **Have** / **Part** / **No**. "How hard" assumes Lua, settings and pictures only (no C++, the owner's rule).
+
+### 2.1 Install, updates, trust
+
+| Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 (our package) | How hard for us | Licence risk | Worth it for players |
+|---|---|---|---|---|---|---|
+| Installer (Setup.exe, Start menu, uninstall) | Have (374 MB setup) | No: a zip to unpack | No: a zip | Medium (Inno Setup, a free tool) | none | High: players expect it |
+| Updates itself | Have (launcher) | No (OTClient's updater module is off) | No | Medium (our website answers the updater, HTTPS) | none | **Very high**: every fix reaches every player at once |
+| Signed program (no "unknown publisher" warning) | Signed launcher (assumed) | No | No (our patch breaks CipSoft's signature) | Money: a code-signing certificate, $140-400 a year | none | High: Windows 11 Smart App Control blocks unsigned programs |
+| Needs extra Windows downloads | not listed | **Nothing** (everything built in) | Visual C++ x64 runtime | - | - | Lunaris Client: install-free |
+| Anti-cheat | Kernel driver (Windows 10/11 only; broke Mac/Linux players) | None: its scripts are plain files | BattlEye | C++ and money | - | Our answer stays server-side (D22) |
+| Developer tools shown to players | No | **Yes**: a Lua terminal (Ctrl+T, runs any script), an interface editor | No | Easy: leave them out | none | Removing them closes an easy door to scripts |
+
+### 2.2 Login screen and characters
+
+| Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 | How hard | Licence risk | Worth it |
+|---|---|---|---|---|---|---|
+| News on the login screen | Have (launcher news) | No | Have (Compendium, fed by our website news) | Easy: read our login server's news | none | Medium |
+| Hints (next events, tips) | - | 4 fixed hints | Have (our `/client/hints`) | Easy: read the same list | none | Medium |
+| Players online, event calendar | Have | Have | Have | - | - | - |
+| Boosted creature and boss | Have | **Part: the panel stays empty** | Have | Easy (Lua: wait for the game files) | none | Low-medium |
+| Character list with outfits, sorting | Have | Have outfits; no sorting | Have | Easy | none | Low |
+
+### 2.3 Game screen
+
+| Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 | How hard | Licence risk | Worth it |
+|---|---|---|---|---|---|---|
+| Health/mana/XP bars across the top | Have | Have (top or bottom, 4 sizes) | Have | - | - | - |
+| Health and mana arcs | Have | Have | Have | - | - | - |
+| Action bars (9), hotkey presets | Have | Have | Have | - | - | - |
+| Analysers (hunt, loot, supply, impact, XP, damage, party) | Have (+ spending) | Have (+ drop tracker, boss cooldowns, loot splitter) | Have | - | - | - |
+| Trackers (quest, bestiary, bosstiary, prey, imbuements) | Have | Have | Have | - | - | - |
+| Automatic screenshots | Have | Have (17 kinds) | Have | - | - | - |
+| Minimap of the **whole world** + marks (temples, depots, NPCs) | Have (map download, marks) | No: only what you have seen | No (Cyclopedia map: whole world) | Medium: a tool draws our real map into the client's minimap file | none (our map) | **High**: new players get lost |
+| Hunt guide (where to hunt by level, XP/profit per hour, route) | Have (Huntfinder) | No | No | Medium (from our Moon Hunts data) | none | High |
+| Graphics: DirectX with OpenGL fallback | Have (DirectX 11 first) | OpenGL only | Have | Small: OTClient's own DirectX build (a 73 MB download) | none (MIT) | High on PCs with weak OpenGL drivers |
+| Clip recorder (video of the last minutes) | Have | No | No | C++ only | - | Low (players use OBS) |
+| Themes / skins | Have | No | No | Large (art) | - | Low-medium |
+| Equipment presets (one key swaps gear) | Have | No | No | Medium; it is a macro (several moves per key) | - | Medium |
+| Screen capture blocked (anti pixel-bot) | Have (streamers need an unlock) | No | No | - | - | Negative for streamers |
+
+### 2.4 Game systems (server windows)
+
+| Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 | How hard | Licence risk | Worth it |
+|---|---|---|---|---|---|---|
+| Store, market, prey, imbuing, forge, Cyclopedia, highscores, proficiency, quest log, daily reward, blessings, outfits, stash, NPC trade, party | Have | Have (feasibility run 34/35) | Have | - | - | - |
+| Market offer amounts | Have | **Fixed today** (OTClient read 10 as 8; 19 made no offer) | Have | done | - | - |
+| NPC keywords on the game screen | Have | **Fixed today** (267 of 2,456 NPC lines showed broken braces, 29 vanished) | Have | done | - | - |
+| **Wheel of Destiny** | Have | **No: a note** (OTClient's window is under a licence that forbids sharing) | Have | **Large**: our own window and art | none if ours | **Essential** for a main client |
+| Gem Atelier (wheel gems) | Have | No | Have | Large (with the wheel) | none if ours | High |
+| Cyclopedia > Character details | Have | Part: three lines show "?" | Have | Easy (Lua) | none | Low |
+| Report a player (bot, name, insults) | Have (Ctrl+right-click "Report bot") | No (OTClient's report window is for staff only) | Part: its report window sends a message our server ignores (Blocked table); `!report` works | Easy: a right-click "Report" that sends `!report` (D22) | none | Medium |
+| Battle Pass, Castle, roulette | Have (their server) | - | - | server systems (section 3) | - | - |
+
+### 2.5 The Helper (D6 and D22)
+
+| Helper part | RubinOT (RTC) | Lunaris Client today (D33) | Where it sits |
+|---|---|---|---|
+| Heal below a health % | 3 spells + 3 potions, with priorities, presets | 1 heal (spell or potion) | inside the line |
+| Mana potion below a mana % | Have | Have | inside |
+| Keep hasted | Have (safe cast) | Have | inside |
+| Keep a ring on | - | Have | inside |
+| Eat food | Have | No | inside (uses an item on yourself) |
+| Change gold (100 gold to platinum) | Have | No | inside |
+| Heal party members (exura sio, gran sio, potions on others) | Have (up to 2) | No | **near the line** (acts on other players) |
+| Exercise weapon training loop | Have (training is tolerated by their rules) | No | **near the line** (away-from-keyboard skill gain; offline training exists) |
+| Reconnect after a disconnect | Have | No | **near the line** (helps idle play) |
+| Skin / stake corpses | Have | No | **near the line** (gives loot items) |
+| Auto-target monsters | Have | No | **over the line** (attacks by itself, D6) |
+| Caster: attack spells and runes at targets | Have | No | **over the line** (D6) |
+
+RubinOT's players praise the Helper as convenience that replaces paid bots, and criticise it as "the game plays
+itself". Paid cavebots for their client are still sold.
+
+### 2.6 Phones and other systems
+
+| Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 | Notes |
+|---|---|---|---|---|
+| Android | **No** | **Have** (2 downloads) | No | our edge; phone test waits for the VPS |
+| macOS / Linux | "Coming soon"; the 2026 launcher broke Wine/CrossOver | No (OTClient has a Linux build) | Unsupported | later |
+
+## 3. Server and website: what RubinOT offers that we lack
+
+| RubinOT has | What it is | Recommendation for LunarisOT |
+|---|---|---|
+| Battle Pass (80 steps, free + Deluxe) | Daily/weekly missions; Deluxe gives levels, XP and skill scrolls; points can be bought | **Cosmetic-only seasonal pass later** (after launch): missions, streak, gold-cost rerolls as a gold sink, no levels/XP/power (D21, pillar 3). Owner decides |
+| Drop System (roulette), PIX prizes | Paid-coin slot machine with "never returns" items; real-money tickets from bosses | **Avoid** (gambling, legal risk in the US/EU, opposite of fair monetisation) |
+| Castle (weekly 2-team PvP) | Level 400+, no death penalty, winners +3 skill/+5% XP for a week | **Opt-in team PvP event for Optional PvP**, cosmetic rewards only: hand to the Duelling Arenas chat (D38) |
+| Prestige Arena (ranked 1v1) | Level/HP capped by division, seasons, spectators | **Same, with cosmetic/title rewards**: Duelling Arenas chat |
+| Guild Ascension | Seasonal guild perks (damage, defence) for 50+ members | Later, cosmetic/QoL perks and a small member threshold |
+| Linked Tasks | Chained kill tasks, first-clear rewards | We have Moon Hunts (D27); a chain is a later idea |
+| Huntfinder | Hunt suggestions with XP/profit per hour and a route | **Yes**: a website page from our Moon Hunts and creature data first, then the client panel |
+| Obelisk | Boss cooldowns reset after a confirmed server crash | **Yes, small**: plus a public compensation policy (they get complaints for having none) |
+| Boss instances | Every boss fight instanced | Later (large) |
+| World transfers, many worlds, merges | Paid transfers; ~20 worlds closed or merged | **Avoid** sprawl: one world until the numbers justify a second |
+| VIP with +3% crit, loyalty skills bought monthly | Sells power | **Avoid**: say plainly, and checkably, that we sell no power |
+| Character Bazaar | Characters auctioned for coins | No (D18 forbids selling characters) |
+| Live Store (Twitch watch rewards) | Earn a currency by watching partner streams | Later, once we have creators |
+| Website: public ban list, polls, kill statistics, changelog with weekly rhythm, event calendar, VIP page, beginner's guide | Trust and activity | Ban list exists (private reasons); **polls and a weekly changelog**: Phase 5 chat 2 |
+| Sign in with Google/Discord, two-factor login | Account safety | **Two-factor login**: Phase 5 chat 2 |
+| Download page | 3 OS cards, minimum/recommended boxes, feature list, test-server card; no size, version or checksum | **Ours goes further**: per-download requirements, what each is for, checksums, "If it does not start" help (built in this chat) |
+
+What players complain about at RubinOT (our selling points): lag and crashes on event days without compensation,
+tickets closed without review, pay-to-progress and gambling, "the game plays itself", world merges, Mac/Linux locked
+out, 120-140 ms ping for US players.
+
+## 4. What the Lunaris Client needs to be the main client
+
+1. **Our own Wheel of Destiny window** (and the Gem Atelier): the one big gap. OTClient 4.1's program already reads
+   and sends every wheel message (`g_game.onDestinyWheel`, `g_game.sendApplyWheelPoints`, `g_game.gemAction`,
+   `g_game.openWheel`); only the window (Lua) and its pictures are missing. Our own drawing, not OTClient's or
+   CipSoft's.
+2. **It updates itself** (OTClient's updater against our website), so a fix reaches every player at once.
+3. **An installer** and, before launch, a **code-signing certificate** (owner).
+4. **The small gaps closed**: developer tools out, boosted creature, Cyclopedia details, the report window, the login
+   screen's news and hints, the font error, zip paths.
+5. **Tested like the official client**: the feasibility run grows with every fix (market offer added today).
+6. Then the website and D31 change: the Lunaris Client becomes "Recommended", the official client stays as a choice.
+
+## 5. The owner's picks (2026-10-02, D43 and D44)
+
+| Pick | Status | Commit | Test |
+|---|---|---|---|
+| Upstream fixes (11 OTClient commits, Lua half) | done | 9e839265 | feasibility run 34/35 + market offer of 19 pieces |
+| Small gaps: developer tools out, boosted creature, Cyclopedia details, font error, zip paths, login news and hints, right-click Report | todo | | |
+| Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | todo | | |
+| Wheel of Destiny and Gem Atelier (our own window and art) | todo | | |
+| Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
+| Installer (Inno Setup 6.7.3) | todo | | |
+| Whole-world minimap with marks | todo | | |
+| DirectX option (OTClient 4.1's DirectX build) | todo | | |
+| Hunt guide | todo | | |
+| Equipment presets | todo | | |
+| Downloads page (requirements per download, what each is for, "If it does not start") | todo | | |
+| Android: what phones miss + the phone test steps | todo | | |
+| D31: "Recommended" moves to the Lunaris Client once the wheel and self-update pass | todo | | |
+
+Not built (owner): party healing. For later chats (tracker rows): crash compensation, opt-in PvP events (Duelling
+Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosmetic-only seasonal pass.
+
+## 6. Findings (not fixed on the spot)
+
+1. `config.ini` asks for the removed Microsoft font `verdana-bold`: three errors at every start (the client falls back
+   to a bitmap font).
+2. The Windows zip stores its paths with backslashes (PowerShell 5.1's zip writer); Windows Explorer copes, other
+   unzip tools may not.
+3. Phones count 1 MB as 1,000,000 bytes: our APKs show as 158 MB and 254 MB on a phone, not 150 and 242.
+4. Google's Android developer verification covers website APKs worldwide from 2027: registering costs $25 and an ID
+   (owner).
+5. A test bot left outside the temple after the feasibility run stayed in the game in a fight with a wolf (fixed
+   today: the server helper brings it back; `deploy/tests/bots_home.lua`).
+6. The official client package's `client.exe` has a broken CipSoft signature after our patch: Windows 11 Smart App
+   Control blocks it. Signing it with our certificate would put our name on CipSoft's program (owner's call).
+
+## 9. Sources
+
+RubinOT: https://rubinot.com.br/download , /serverinfo , /vip , /legal/rules , /changelog , /events , /worlds ,
+/highscores , /bans , https://wiki.rubinot.com/en (battle pass, castle, drop system, prestige arena, huntfinder,
+obelisk, equipment preset, world transfer, live store), https://www.youtube.com/watch?v=KIEtngxUCP0 (client launch),
+https://pclabs.com.br/rubinot-ot-server-tibia-sucesso/ , https://www.reclameaqui.com.br/empresa/d-fato-games/ ,
+https://otland.net/threads/us-joining-rubiniot-ping-help.290213/ . Aurera: https://telaria.aurera-global.com/?view=downloads .
+Gunzodus: https://www.gunzodus.net/custom/download_client . tibia.com: https://www.tibia.com/common/help.php?subtopic=tibiaclientrequirements .
+OTClient: https://github.com/opentibiabr/otclient/releases/tag/4.1 . Microsoft: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist ,
+https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation . Google:
+https://developer.android.com/developer-verification/guides .
