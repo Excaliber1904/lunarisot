@@ -63,6 +63,23 @@ $filter = new TwigFilter('timeago', function ($datetime) {
 });
 $twig->addFilter($filter);
 
+// TibiaOT: messages in the error box keep MyAAC's bold text and same-site links, nothing else. The box used
+// striptags('<b><a><strong>')|raw, which keeps every attribute of those tags, so a name typed into a search
+// (/characters?name=<a onmouseover=...>) ran script. Everything is escaped first; only a bare <b>, <strong>, <i>,
+// <u>, <br> and <a href="..."> to this site (BASE_URL or a single "/") come back as HTML.
+$filter = new TwigFilter('safe_message', function ($text) {
+	$text = htmlspecialchars((string)$text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	$text = preg_replace('#&lt;(/?)(b|strong|i|u|br)\s*/?&gt;#i', '<$1$2>', $text);
+	return preg_replace_callback('#&lt;a href=(?:&quot;|&\#039;)?((?:(?!&quot;|&\#039;|&gt;)\S)+)(?:&quot;|&\#039;)?&gt;(.*?)&lt;/a&gt;#i', function ($m) {
+		$url = html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
+		if (!str_starts_with($url, BASE_URL) && !preg_match('#^/(?![/\\\\])#', $url)) {
+			return $m[0];
+		}
+		return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . $m[2] . '</a>';
+	}, $text);
+}, ['is_safe' => ['html']]);
+$twig->addFilter($filter);
+
 $function = new TwigFunction('getStyle', function ($i) {
 	return getStyle($i);
 });
