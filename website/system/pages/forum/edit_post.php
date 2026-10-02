@@ -113,8 +113,11 @@ if(Forum::canPost($account_logged)) {
 					'post_id' => $post_id,
 					'players' => $players_from_account,
 					'player_id' => $char_id,
-					'post_topic' => $canEdit ? $post_topic : htmlspecialchars($post_topic),
-					'post_text' => $canEdit ? $text : htmlspecialchars($text),
+					// TibiaOT: escaped for moderators too. The form shows them inside value="" and <textarea>, where the
+					// browser decodes the entities again, so the moderator still edits the exact text; unescaped, a
+					// player's topic like '"><script>' ran in the moderator's browser (upstream MyAAC has the same bug).
+					'post_topic' => htmlspecialchars($post_topic),
+					'post_text' => htmlspecialchars($text),
 					'post_smile' => $smile > 0,
 					'post_html' => $html > 0,
 					'html' => $html,
