@@ -71,7 +71,8 @@ $check($animated > 1200, "$animated pictures are animated");
 [, $malice] = $get("$base/monsters?name=" . urlencode("Goshnar's Malice"));
 $check(str_contains($malice, 'images/monsters/animated/goshnar%27smalice.gif'), "Goshnar's Malice: its animated picture (the apostrophe is encoded)");
 $check(str_contains($malice, 'Archfoe boss'), "Goshnar's Malice: Archfoe boss");
-$check(str_contains($malice, 'headline.php?t=Goshnar\'s Malice') || str_contains($malice, 'headline.php?t=Goshnar&#039;s Malice'), "Goshnar's Malice: the headline keeps its name");
+// the theme draws page titles as text since Phase 5 (headline.php still draws pictures: checked below)
+$check(str_contains($malice, '<h1 class="lx-box__title">Goshnar&#039;s Malice</h1>'), "Goshnar's Malice: the headline keeps its name");
 
 [, $dragon] = $get("$base/monsters?name=Dragon");
 foreach (['<b>1,000</b><span>Health' => 'health 1,000', '<b>700</b><span>Experience' => 'experience 700', '<b>86</b><span>Speed' => 'speed 86', '<b>Immune</b><span>Fire' => 'immune to fire', '<b>110%</b><span>Ice' => 'takes 110% ice', '1-104 Gold coin' => 'gold 1-104'] as $needle => $what) {
