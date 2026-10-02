@@ -2,6 +2,9 @@
 /**
  * /vip: what VIP gives, and buying VIP days with Lunari (the same prices as the in-game VIP Shop).
  * VIP bought here reaches a character that is online within two minutes (data/scripts/globalevents/tibiaot_vip_sync.lua).
+ * Built to be read in seconds (owner, 2026-10-02): the perks as picture cards, the VIP outfit and mounts pictured,
+ * price cards with the price per 30 days and the saving (exact), then how it works with one "Important" note.
+ * The perks are those of deploy/SERVER-INFO.md (section VIP) and data/libs/systems/vip.lua; prices from lib/offers.php.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
@@ -16,22 +19,14 @@ $title = 'VIP';
 
 (static function (?OTS_Account $account): void {
 	Payments::ensureSchema();
-	$perks = [
-		'10% more experience',
-		'Exercise weapons train 10% faster',
-		'+10 health and +20 mana every 3 seconds',
-		'Keep your house for 10 days offline (instead of 7)',
-		'The Celestial Avenger outfit with both addons',
-		'The Dawnbringer, Wrathfire and Skybreaker Pegasus mounts',
-		'"VIP" when other players look at you',
-	];
 	$errors = [];
 	$success = null;
 
-	if ($account !== null && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['days'])) {
+	if ($account !== null && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['days']) && is_scalar($_POST['days'])) {
 		csrfProtect();
 		$expected = (string)getSession('lunaris_vip_nonce');
-		if ($expected === '' || !hash_equals($expected, (string)($_POST['nonce'] ?? ''))) {
+		$sent = $_POST['nonce'] ?? '';
+		if ($expected === '' || !is_string($sent) || !hash_equals($expected, $sent)) {
 			$errors[] = 'This form was already sent. Check your VIP time below before buying again.';
 		} else {
 			unsetSession('lunaris_vip_nonce');
@@ -46,45 +41,101 @@ $title = 'VIP';
 		}
 	}
 
+	$e = static fn($text): string => Ui::e($text);
+	$here = Ui::here('vip');
+	$server = Payments::serverName();
+	$prices = Payments::offers()['vip'];
+
+	$html = Ui::styles() . '<div class="shop shop--vip">';
 	foreach ($errors as $error) {
-		echo Ui::notice(Ui::e($error), 'error');
+		$html .= Ui::notice($e($error), 'error');
 	}
 	if ($success !== null) {
-		echo Ui::notice(Ui::e($success));
+		$html .= Ui::notice($e($success));
 	}
 
-	$perkRows = array_map(fn($perk) => ['&#8226; ' . Ui::e($perk)], $perks);
-	$perkRows[] = ['<i>Everyone on ' . Ui::e(Payments::serverName()) . ' is premium for free. VIP is for the whole account: every character gets it. The outfit and mounts are yours while VIP lasts.</i>'];
-	echo Ui::box('What VIP gives', Ui::table($perkRows));
+	// ------------------------------------------------------------------------------------------------- the perks
+	$big = 'lx-sprite lx-sprite--lg';
+	$perks = [
+		[Ui::store('XP_Boost', $big, 64), '+10% experience', 'from monsters, shown in your experience rate'],
+		[Ui::store('Exercise_Sword', $big, 64), 'Exercise 10% faster', 'exercise weapons train 10% faster'],
+		['<span class="shop-perk__pair">' . Ui::item(266) . Ui::item(268) . '</span>', '+10 health, +20 mana', 'every 3 seconds, outside protection zones'],
+		[Ui::item(2972, $big, 64), 'Keep your house 10 days', 'offline, instead of 7'],
+		[Ui::item(3011, $big, 64), '"VIP" when others look', '"He is VIP." and <b>!checkvip</b> shows your time'],
+	];
+	$cards = '';
+	foreach ($perks as [$picture, $name, $line]) {
+		$cards .= '<div class="lx-card lx-card--icon shop-perk"><span class="shop-perk__pic">' . $picture . '</span><div><b class="shop-perk__title">' . $e($name) . '</b><span class="shop-perk__line">' . $line . '</span></div></div>';
+	}
+	$intro = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. <b>VIP is the paid layer:</b> comfort and looks, nothing you can\'t earn in the game. It counts for every character on your account.</p>'
+		. '<div class="shop-perks">' . $cards . '</div>'
+		. Ui::jump($here, ['looks' => 'Outfit and mounts', 'prices' => 'Prices', 'how' => 'How it works']);
+	$html .= Ui::box('What VIP Gives', $intro, 'perks');
 
-	if ($account === null) {
-		$rows = [];
-		foreach (Payments::offers()['vip'] as $days => $price) {
-			$rows[] = [$days . ' days', number_format($price) . ' Lunari'];
+	// ------------------------------------------------------------------------------------------------- outfit and mounts
+	$looks = '';
+	foreach ([['outfit', 'Celestial Avenger', 'outfit with both addons'], ['mount', 'Dawnbringer Pegasus', 'mount'], ['mount', 'Wrathfire Pegasus', 'mount'], ['mount', 'Skybreaker Pegasus', 'mount']] as [$kind, $name, $what]) {
+		$looks .= '<div class="lx-card shop-look"><div class="shop-look__pics">' . Ui::rewardImages($kind, $name) . '</div><b>' . $e($name) . '</b><span>' . $e($what) . '</span></div>';
+	}
+	$html .= Ui::box('Outfit and Mounts', '<div class="shop-looks">' . $looks . '</div><p class="shop-muted">Yours while VIP lasts, on every character of the account.</p>', 'looks');
+
+	// ------------------------------------------------------------------------------------------------- prices
+	$status = '';
+	$balance = 0;
+	$nonce = '';
+	if ($account !== null) {
+		$accountId = (int)$account->getId();
+		$balance = Payments::balance($accountId);
+		$vipUntil = Payments::vipUntil($accountId);
+		$nonce = bin2hex(random_bytes(16));
+		setSession('lunaris_vip_nonce', $nonce);
+		$status = '<div class="shop-status"><span>' . ($vipUntil > time()
+				? 'Your VIP lasts until <b>' . Ui::date($vipUntil) . '</b> (server time). Buying more adds the days after that.'
+				: 'Your account has no VIP right now.')
+			. '</span><span>You have ' . Ui::lunari($balance) . '</span></div>';
+	}
+	$baseDays = (int)min(array_keys($prices));
+	$basePrice = (int)$prices[$baseDays];
+	$cards = '';
+	foreach ($prices as $days => $price) {
+		$days = (int)$days;
+		$price = (int)$price;
+		$picture = is_file(BASE . 'images/store/64/Premium_Time_' . $days . '.png') ? 'Premium_Time_' . $days : 'Premium_Time_30';
+		// the price per 30 days and the saving against buying the shortest time again and again: exact (283⅓)
+		$per30 = Ui::fraction($price * 30, $days);
+		$saving = $basePrice * $days - $price * $baseDays; // in Lunari * $baseDays
+		$save = $saving > 0 ? '<span class="lx-badge lx-badge--good">Save ' . Ui::fraction($saving, $baseDays) . ' Lunari</span>' : '';
+		if ($account === null) {
+			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log in to buy</a>';
+		} elseif ($balance >= $price) {
+			$buy = '<form method="post" action="' . $e(getLink('vip')) . '">' . csrf(true)
+				. '<input type="hidden" name="nonce" value="' . $nonce . '"/><input type="hidden" name="days" value="' . $days . '"/>'
+				. '<button type="submit" class="lx-btn lx-btn--gold lx-btn--block" onclick="return confirm(' . $e(json_encode("Buy {$days} days of VIP for " . number_format($price) . ' Lunari?')) . ');">Buy</button></form>';
+		} else {
+			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('coins')) . '">Buy Lunari</a><span class="shop-muted">' . number_format($price - $balance) . ' more needed</span>';
 		}
-		echo Ui::box('Prices', Ui::table($rows, ['VIP', 'Price']) . '<p style="text-align: center;"><a href="' . getLink('account/manage') . '">Log in</a> to buy VIP.</p>');
-		return;
+		$cards .= '<div class="shop-price">' . Ui::store($picture, 'lx-sprite lx-sprite--lg', 64)
+			. '<b class="shop-price__days">' . $days . ' days</b>'
+			. '<span class="shop-price__cost">' . Ui::coin(20) . number_format($price) . ' Lunari</span>'
+			. '<span class="shop-price__per">' . $per30 . ' per 30 days</span>'
+			. '<span class="shop-price__save">' . $save . '</span>'
+			. '<div class="shop-price__buy">' . $buy . '</div></div>';
 	}
+	$html .= Ui::box('Prices', $status . '<div class="shop-prices">' . $cards . '</div><p class="shop-muted">The same prices as the store in the game (VIP Shop). Lunari: <a href="' . $e(getLink('coins')) . '">Buy Lunari</a>.</p>', 'prices');
 
-	$accountId = (int)$account->getId();
-	$balance = Payments::balance($accountId);
-	$vipUntil = Payments::vipUntil($accountId);
-	$nonce = bin2hex(random_bytes(16));
-	setSession('lunaris_vip_nonce', $nonce);
+	// ------------------------------------------------------------------------------------------------- how it works
+	$how = Ui::steps([
+		[Ui::coin(32), 'Get Lunari', 'The store coins: buy them here.', '<a class="lx-btn" href="' . $e(getLink('coins')) . '">Buy Lunari</a>'],
+		[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'Pick your days', 'Here or in the game\'s store (VIP Shop), same price.', '<a class="lx-btn" href="' . $e($here . '#prices') . '">Prices</a>'],
+		[Ui::item(3264), 'Play', 'Online? VIP starts within two minutes. <b>!checkvip</b> shows it.', ''],
+	]) . Ui::check([
+		'VIP is for the whole account: every character gets it.',
+		'Everyone is premium for free; VIP comes on top of that.',
+		'Buying more adds the days after your current VIP.',
+		'The outfit and mounts are yours while VIP lasts.',
+		'VIP days add no loyalty: loyalty comes only with the account\'s age.',
+	]) . Ui::important('VIP time that has started can\'t be refunded (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
+	$html .= Ui::box('How It Works', $how, 'how');
 
-	$rows = [];
-	foreach (Payments::offers()['vip'] as $days => $price) {
-		$button = $balance >= $price
-			? '<form method="post" action="' . getLink('vip') . '" style="margin: 0;">' . csrf(true)
-				. '<input type="hidden" name="nonce" value="' . $nonce . '"/><input type="hidden" name="days" value="' . (int)$days . '"/>'
-				. '<button type="submit" style="font-weight: bold; cursor: pointer;" onclick="return confirm(' . Ui::e(json_encode("Buy {$days} days of VIP for " . number_format($price) . ' Lunari?')) . ');">Buy</button></form>'
-			: '<a href="' . getLink('coins') . '">Buy Lunari</a>';
-		$rows[] = [$days . ' days', number_format($price) . ' Lunari', $button];
-	}
-	$vipText = $vipUntil > time()
-		? 'Your VIP lasts until <b>' . Ui::date($vipUntil) . '</b> (server time). Buying more adds the days after that.'
-		: 'Your account has no VIP right now.';
-	echo Ui::box('Buy VIP', '<p>' . $vipText . ' You have <b>' . number_format($balance) . ' Lunari</b>.</p>'
-		. Ui::table($rows, ['VIP', 'Price', ''])
-		. '<p>You can also buy VIP in the store in the game (VIP Shop), for the same price. VIP time that has started can\'t be refunded (<a href="' . getLink('refunds') . '">refund policy</a>).</p>');
+	echo $html . '</div>';
 })($logged ? $account_logged : null);
