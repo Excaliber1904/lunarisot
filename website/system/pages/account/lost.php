@@ -12,7 +12,12 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account';
 
 if(!setting('core.mail_enabled')) {
-	echo "<b>Account maker is not configured to send e-mails, you can't use Lost Account Interface. Contact with admin to get help.</b>";
+	// TibiaOT (Phase 5): MyAAC's line here was a dead end ("Account maker is not configured to send e-mails ...
+	// Contact with admin"); until mail is set up (deploy/WEBSITE-PLAN.md D-W4) it says what to do instead.
+	$ownerEmail = trim((string)configLua('ownerEmail'));
+	$contact = $ownerEmail !== '' ? '<a href="mailto:' . htmlspecialchars($ownerEmail) . '">' . htmlspecialchars($ownerEmail) . '</a>' : 'the support address (published before the launch)';
+	echo '<div class="lx-note"><b>Password resets by e-mail are not switched on yet.</b> Lost your password? Write to ' . $contact
+		. ' from your account&#039;s e-mail address and name one of your characters: staff will help you. Staff never ask for your password.</div>';
 	return;
 }
 
