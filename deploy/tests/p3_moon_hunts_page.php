@@ -168,9 +168,10 @@ try {
 	$hof = $web->get(SITE . '/halloffame')['body'];
 	check(str_contains($hof, 'Moon Hunts: Moonhunter') && str_contains($hof, 'Moon Hunts: Night Warden') && str_contains($hof, 'Moon Hunts: Lunar Legend') && str_contains($hof, '/moonhunts">Moon Hunts</a>'), 'the Hall of Fame lists the three ranks and links the page');
 	$news = (string)$web->get(SITE . '/news')['body'];
-	$fame = strpos($news, "/halloffame'>");
-	$hunts = strpos($news, "/moonhunts'>");
-	check(preg_match("/href=['\"][^'\"]*\\/moonhunts['\"]>.{0,1000}?SubmenuitemLabel'\\s*>Moon Hunts</s", $news) === 1 && $fame !== false && $hunts > $fame, 'the menu links Moon Hunts (Community, after the Hall of Fame)');
+	// the Phase 5 theme's menu (templates/tibiacom/index.php): one plain link per entry, with the entry's id
+	$fame = strpos($news, 'id="submenu_halloffame"');
+	$hunts = strpos($news, 'id="submenu_moonhunts"');
+	check(preg_match('#<a href="[^"]*/moonhunts"[^>]*>Moon Hunts</a>#', $news) === 1 && $fame !== false && $hunts > $fame, 'the menu links Moon Hunts (Community, after the Hall of Fame)');
 } finally {
 	$cleanup();
 }
