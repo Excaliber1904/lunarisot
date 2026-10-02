@@ -265,6 +265,10 @@ foreach (['/', '/admin/', '/account/create', '/no-such-page-p5'] as $p) {
 	$missing = array_filter($need, static fn($n) => !str_contains($csp, $n));
 	p5_check($csp !== '' && !$missing, "$p: the Content-Security-Policy is sent" . ($missing ? ' (missing: ' . implode(', ', $missing) . ')' : ''));
 }
+// enforced since the Phase 5 crawl (the bootstrap writes lunaris_csp_enforce; TIBIAOT_CSP_ENFORCE=false = report-only)
+$enforce = str_contains((string)@file_get_contents($root . '/website/config.local.php'), "\$config['lunaris_csp_enforce'] = true;");
+[, $h] = p5_http('GET', '/');
+p5_check(isset($h[$enforce ? 'content-security-policy' : 'content-security-policy-report-only']) && !isset($h[$enforce ? 'content-security-policy-report-only' : 'content-security-policy']), 'the policy is ' . ($enforce ? 'enforced' : 'report-only') . ', as config.local.php says');
 $log = $root . '/website/system/logs/csp-report.log';
 $marker = 'p5-security-' . bin2hex(random_bytes(4));
 $c = curl_init(SITE . '/csp-report');
