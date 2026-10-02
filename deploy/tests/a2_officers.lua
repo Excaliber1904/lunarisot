@@ -59,7 +59,7 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "bye", saidAndCured("LONG LIVE THE KING!") },
 	} },
 	{ npc = "Daniel Steelsoul", lines = {
-		{ "hi", "Greetings and {Banor} be with you, Bot Tester 1!" },
+		{ "hi", "Greetings and {Banor} with you, Bot Tester 1!" }, -- CipSoft's transcript (it had "be with you" until 2026-10-02)
 		{ "sell", "Are you suggesting I am corruptible?" },
 		{ "no", "Be more careful with your words!" },
 		{ "IDIOT", took(true) },
