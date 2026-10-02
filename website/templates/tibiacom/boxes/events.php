@@ -28,7 +28,7 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 	?>
 <div id="LunarisTodayBox">
 <section class="lx-panel lx-sbox lx-today">
-	<h2 class="lx-sbox__head">Today</h2>
+	<h2 class="lx-sbox__head">Today&#039;s Boosted</h2>
 	<div class="lx-today__boosts"><?= $boost(\LunarisEvents\Today::creature(), 'Creature') . $boost(\LunarisEvents\Today::boss(), 'Boss') ?></div>
 	<?php if ($next !== null) { ?>
 	<p class="lx-today__event">
