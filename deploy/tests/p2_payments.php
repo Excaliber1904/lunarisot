@@ -10,8 +10,13 @@
  *   php deploy/tests/p2_payments.php all              every case: success per provider, duplicate webhooks, bad
  *                                                     signatures, amount mismatch, unknown order, refunds (partial,
  *                                                     full, admin), chargebacks (coins there / already spent + lock,
- *                                                     dispute won + unlock), VIP purchase, admin coin changes
- * Run everything (with the in-game purchases) through deploy\tests\p2_payments.ps1.
+ *                                                     dispute won + unlock), VIP purchase, admin coin changes, and
+ *                                                     the security pass: an underpaid crypto deposit, two chargebacks
+ *                                                     (one won: still locked), a refund during a dispute, a reused
+ *                                                     PayPal transmission and an old one, a Stripe event of the
+ *                                                     other mode, an admin refund of a chargeback
+ * Run everything (with the in-game purchases) through deploy\tests\p2_payments.ps1. The payment logic alone (no
+ * website, game or mock) is tested by deploy/tests/p5_payments_logic.php on a scratch database.
  */
 
 require __DIR__ . '/payments-mock/lib.php';
