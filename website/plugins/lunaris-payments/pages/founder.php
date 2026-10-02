@@ -2,6 +2,10 @@
 /**
  * /founder: the launch supporter packs (owner decision D17), sold until the launch and delivered by the game from then
  * on (server/data/libs/systems/founder.lua). Their exclusive items never come back.
+ * Built to be read in seconds (owner, 2026-10-02: "more aesthetic ... very bland"; RubinOT's pages as the model): a
+ * short hero with three facts and a jump bar, the three moon-phase packs side by side with every reward pictured and a
+ * buy button each, how delivery works (steps, a checkmark list, one "Important" note), questions behind clickable
+ * cards, and the buyer's own packs. Prices and contents come from lib/offers.php; the pictures from images/lunaris.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
@@ -20,66 +24,124 @@ $title = 'Founder Packs';
 	$launch = Payments::founderUntil();
 	$errors = [];
 
-	if ($account !== null && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['package'])) {
+	$package = $_POST['package'] ?? null;
+	$provider = $_POST['provider'] ?? '';
+	if ($account !== null && $_SERVER['REQUEST_METHOD'] === 'POST' && is_string($package)) {
 		csrfProtect();
 		try {
-			$url = Payments::createOrder((int)$account->getId(), (string)$account->getEMail(), (string)$_POST['package'], (string)($_POST['provider'] ?? ''), Payments::clientIp());
+			$url = Payments::createOrder((int)$account->getId(), (string)$account->getEMail(), $package, is_string($provider) ? $provider : '', Payments::clientIp());
 			header('Location: ' . $url);
 			exit;
 		} catch (UserError $e) {
 			$errors[] = $e->getMessage();
 		}
 	}
+
+	$e = static fn($text): string => Ui::e($text);
+	$here = Ui::here('founder');
+	$server = Payments::serverName();
+	$providers = Payments::enabledProviders();
+	$launchText = Ui::eastern($launch, 'D, M j, Y, H:i');
+	$launchDay = Ui::eastern($launch, 'F j, Y', false);
+
+	// the visitor's packs: bought and not refunded = "yours" on the pack's card
+	$owned = [];
+	$mine = [];
+	if ($account !== null) {
+		foreach (Payments::foundersOfAccount((int)$account->getId()) as $row) {
+			$revoked = (bool)(int)$row['revoked'];
+			$delivered = (int)$row['delivered_at'] > 0;
+			if (!$revoked) {
+				$owned[(string)$row['pack']] = $delivered;
+			}
+			$state = $revoked ? 'Cancelled (refunded or charged back)' : ($delivered ? 'Delivered ' . Ui::date($row['delivered_at']) : 'Waiting for the launch');
+			$mine[] = [$e($row['name']), Ui::date($row['created_at']), $e($state)];
+		}
+	}
+
+	$html = Ui::styles() . '<div class="shop shop--founder">';
 	foreach ($errors as $error) {
-		echo Ui::notice(Ui::e($error), 'error');
+		$html .= Ui::notice($e($error), 'error');
 	}
 	if (Payments::isSandbox()) {
-		echo Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged.');
+		$html .= Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged.');
 	}
 
-	$days = max(0, (int)ceil(($launch - time()) / 86400));
-	echo Ui::box('Become a Founder', Ui::table([
-		[$onSale
-			? 'Support ' . Ui::e(Payments::serverName()) . ' before it opens. Founder packs are sold only until the launch on <b>' . date('F j, Y', $launch) . '</b> (' . $days . ' ' . ($days === 1 ? 'day' : 'days') . ' left).'
-			: '<b>Founder packs are no longer sold.</b> They were sold only until the launch on ' . date('F j, Y', $launch) . '.'],
-		['<b>Founder items never come back:</b> the outfits and mounts in these packs are never sold or given again.'],
-		['From the launch on, every character on your account gets the outfits, mounts and the Founder mark at its first login. The Lunari (and VIP days) arrive once, at the account\'s first login.'],
-		['Founder packs can be refunded until the launch (<a href="' . getLink('refunds') . '">refund policy</a>). By buying you accept the <a href="' . getLink('terms') . '">Terms of Service</a>.'],
-	]));
+	// ------------------------------------------------------------------------------------------------- the hero
+	$jump = ['packs' => 'The packs', 'how' => 'How it works', 'questions' => 'Questions'];
+	if ($mine) {
+		$jump['yours'] = 'Your packs';
+	}
+	if ($onSale) {
+		$hero = '<p class="shop-lead">Support ' . $e($server) . ' before it opens. Each pack holds Lunari, a mount and more, and its outfits and mounts are <b>never sold again</b>.</p>'
+			. Ui::facts([
+				[Ui::moon('full', 32), 'Sold until the launch', Ui::localTime($launch, $launchText) . ' &middot; ' . $e(Ui::timeLeft($launch - time())) . ' left'],
+				[Ui::item(2854), 'Delivered at your first login', 'after the launch, on every character of your account'],
+				[Ui::item(2815), 'Refundable until the launch', 'see the <a href="' . $e(getLink('refunds')) . '">refund policy</a>'],
+			]);
+	} else {
+		$hero = '<p class="shop-lead"><b>Founder packs are no longer sold.</b> They were sold only until the launch on ' . $e($launchDay) . ', and their outfits and mounts never come back.</p>';
+	}
+	$html .= Ui::box('Become a Founder', $hero . Ui::jump($here, $jump));
 
-	$providers = $onSale && $account !== null ? Payments::enabledProviders() : [];
-	$rows = [];
+	// ------------------------------------------------------------------------------------------------- the packs
+	$cards = '';
 	foreach (Payments::founderPacks() as $id => $pack) {
-		$buy = '';
-		if ($onSale && $account === null) {
-			$buy = '<a href="' . getLink('account/manage') . '">Log in</a> to buy';
-		} elseif ($onSale && $providers === []) {
-			$buy = 'Opens soon';
-		} elseif ($onSale) {
-			$buy = '<form method="post" action="' . getLink('founder') . '" style="margin: 0;">' . csrf(true) . '<input type="hidden" name="package" value="' . Ui::e($id) . '"/>';
-			foreach ($providers as $name => $provider) {
-				$buy .= '<button type="submit" name="provider" value="' . Ui::e($name) . '" style="margin: 2px; cursor: pointer;">' . Ui::e($provider->label()) . '</button><br/>';
-			}
-			$buy .= '</form>';
+		$best = $id === 'f_fullmoon';
+		$rewards = '';
+		foreach (Ui::packRewards($pack) as [$pictures, $label]) {
+			$rewards .= '<li><span class="shop-reward__pics">' . $pictures . '</span><span class="shop-reward__name">' . $e($label) . '</span></li>';
 		}
-		$rows[] = [
-			'<b>' . Ui::e($pack['name']) . '</b>',
-			implode('<br/>', array_map(fn($item) => '&#8226; ' . Ui::e($item), Payments::founderContents($pack))),
-			'<b>' . Ui::price($pack['cents'], Payments::currency()) . '</b>',
-			$buy,
-		];
+		if (!$onSale) {
+			$buy = '<p class="shop-pack__state">Sold until ' . $e($launchDay) . '</p>';
+		} elseif ($account === null) {
+			$buy = '<a class="lx-btn lx-btn--gold lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log in to buy</a>';
+		} elseif (isset($owned[$id])) {
+			$buy = '<p class="shop-pack__state"><span class="lx-badge lx-badge--good">&#10003; Yours</span>' . ($owned[$id] ? 'Delivered in the game' : 'Delivered at the launch') . '</p>';
+		} elseif ($providers === []) {
+			$buy = '<p class="shop-pack__state">Opens soon</p>';
+		} else {
+			$buy = '<form method="post" action="' . $e(getLink('founder')) . '" style="margin: 0;">' . csrf(true) . '<input type="hidden" name="package" value="' . $e($id) . '"/>'
+				. Ui::payButtons($providers) . '</form>';
+		}
+		$cards .= '<article class="shop-pack' . ($best ? ' shop-pack--best' : '') . '" id="pack-' . $e($id) . '">'
+			. ($best ? '<span class="lx-badge lx-badge--gold shop-pack__ribbon">Best value</span>' : '')
+			. '<header class="shop-pack__head">' . Ui::moon(Ui::packPhase((string)$id), 56) . '<h3 class="shop-pack__name">' . $e($pack['name']) . '</h3>'
+			. '<p class="shop-pack__price">' . Ui::price((int)$pack['cents'], Payments::currency()) . '</p></header>'
+			. '<ul class="shop-rewards">' . $rewards . '</ul>'
+			. '<div class="shop-pack__buy">' . $buy . '</div></article>';
 	}
-	echo Ui::box('Founder packs', Ui::table($rows, ['Pack', 'Contains', 'Price', $onSale ? 'Buy' : '']));
+	$foot = Ui::payMarks($providers)
+		. '<p class="shop-muted shop-packs-foot">Prices in US dollars. By buying you accept the <a href="' . $e(getLink('terms')) . '">Terms of Service</a> and the <a href="' . $e(getLink('refunds')) . '">refund policy</a>. <a href="' . $e(getLink('where-your-money-goes')) . '">Where your money goes</a></p>';
+	$html .= Ui::box('The Packs', '<div class="shop-packs">' . $cards . '</div>' . $foot, 'packs');
 
-	if ($account !== null) {
-		$mine = [];
-		foreach (Payments::foundersOfAccount((int)$account->getId()) as $row) {
-			$state = (int)$row['revoked'] ? 'Cancelled (refunded or charged back)'
-				: ((int)$row['delivered_at'] > 0 ? 'Delivered ' . Ui::date($row['delivered_at']) : 'Waiting for the launch');
-			$mine[] = [Ui::e($row['name']), Ui::date($row['created_at']), Ui::e($state)];
-		}
-		if ($mine) {
-			echo Ui::box('Your Founder packs', Ui::table($mine, ['Pack', 'Bought', 'Status']));
-		}
+	// ------------------------------------------------------------------------------------------------- how it works
+	$steps = [
+		[Ui::item(3505), 'Log in', $account === null ? 'No account yet? Making one takes a minute.' : 'You are logged in.',
+			$account === null ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">Log in</a>' : ''],
+		[Ui::coin(32), 'Pick a pack and pay', 'PayPal or card. Each pack once per account.', '<a class="lx-btn" href="' . $e($here . '#packs') . '">See the packs</a>'],
+		[Ui::item(9604), 'Log in after the launch', 'From ' . $e(Ui::eastern($launch, 'F j', false)) . ' your pack waits at your first login.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Download</a>'],
+	];
+	$how = Ui::steps($steps) . Ui::check([
+		'The Lunari and VIP days arrive once, at the account\'s first login after the launch.',
+		'The outfits, mounts and the Founder mark go to every character on the account, at its first login.',
+		'The outfits and mounts are never sold or given again.',
+		'Buy each pack once per account; every pack you buy is delivered in full.',
+	]) . Ui::important('a pack can be refunded only until the launch. Once it is delivered in the game, it can\'t be (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
+	$html .= Ui::box('How It Works', $how, 'how');
+
+	// ------------------------------------------------------------------------------------------------- questions
+	$html .= Ui::box('Questions', Ui::questions('founder-faq', [
+		['What is the Founder mark?', 'Other players see <b>"He is a Full Moon Founder."</b> (or Crescent, Half Moon) when they look at you, and your character page shows it too. With several packs, the biggest one shows.'],
+		['Which characters get the items?', 'Every character on your account, also the ones you make later: each gets the outfits, mounts and the mark at its first login. The Lunari and VIP days come once per account.'],
+		['What happens after the launch?', 'The packs are gone for good. They are never sold again, and their outfits and mounts never come back to the store.'],
+		['Can I get my money back?', 'Until the launch, yes (<a href="' . $e(getLink('refunds')) . '">refund policy</a>). A refunded pack\'s outfits, mounts and mark are taken away again.'],
+	]), 'questions');
+
+	// ------------------------------------------------------------------------------------------------- yours
+	if ($mine) {
+		$html .= Ui::box('Your Founder packs', Ui::table($mine, ['Pack', 'Bought', 'Status']), 'yours');
 	}
+
+	echo $html . '</div>' . Ui::localTimeScript();
 })($logged ? $account_logged : null);
