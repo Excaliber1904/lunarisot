@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LunarisOT - theme mockup</title>
+<!--
+	Phase 5 theme mockup (deploy/WEBSITE-PLAN.md): the landing page in the tibiacom template's three columns, in three
+	colour directions picked with ?theme=a (Moonlit Night), ?theme=b (Midnight Silver) or ?theme=c (Eclipse Gold).
+	Draft words. Art: the Lunaris Client's placeholder moon (deploy/ltc/make-placeholder-art.ps1) and the template's
+	Uncial Antiqua (SIL OFL). Served from the repo root by a local PHP server (see the plan); nothing here is live.
+-->
+<style>
+@font-face { font-family: 'Uncial Antiqua'; src: url('../../website/templates/tibiacom/uncial-antiqua.ttf') format('truetype'); }
+:root {
+	/* A: Moonlit Night - the client's night sky, silver frames, parchment pages kept */
+	--sky1: #060a1c; --sky2: #1c2248; --sky-glow: rgba(200, 215, 255, .18);
+	--frame: #8d98c4; --frame-hi: #d3d9f2; --frame-lo: #252c52;
+	--panel: #0f1530; --panel-2: #18214a; --panel-text: #e6e9f7; --panel-hover: #26326a;
+	--accent: #f3eedb; --accent-2: #b9c6ff;
+	--paper: #f1e0c6; --paper-2: #d4c0a1; --ink: #2b2115; --ink-soft: #5c4a33; --link: #23408f;
+	--title1: #222c5c; --title2: #121935; --title-text: #f3eedb;
+	--btn1: #4757a8; --btn2: #262f68; --btn-text: #f7f5ec; --btn-border: #aeb8e6;
+	--cta1: #f3eedb; --cta2: #c9cfe4; --cta-text: #121935;
+	--good: #2e7d32;
+}
+:root[data-theme="b"] {
+	/* B: Midnight Silver - dark pages too, cold silver-blue accents */
+	--sky1: #05070f; --sky2: #111833; --sky-glow: rgba(150, 175, 255, .14);
+	--frame: #6f7fb5; --frame-hi: #c6d0f5; --frame-lo: #1b2242;
+	--panel: #0b1024; --panel-2: #141b38; --panel-text: #dde3fa; --panel-hover: #202a55;
+	--accent: #e9edff; --accent-2: #8fa6ff;
+	--paper: #151b31; --paper-2: #1d2541; --ink: #dfe4f5; --ink-soft: #a9b3d6; --link: #9fb4ff;
+	--title1: #1d2650; --title2: #0e1330; --title-text: #e9edff;
+	--btn1: #3b4fb0; --btn2: #1f2a66; --btn-text: #f2f4ff; --btn-border: #8fa6ff;
+	--cta1: #8fa6ff; --cta2: #5f78e0; --cta-text: #070b1c;
+	--good: #7fd08a;
+}
+:root[data-theme="c"] {
+	/* C: Eclipse Gold - black sky, a dark moon with a golden ring, parchment pages kept */
+	--sky1: #040302; --sky2: #191109; --sky-glow: rgba(240, 180, 80, .16);
+	--frame: #b88f3e; --frame-hi: #f0cf86; --frame-lo: #3a2a12;
+	--panel: #120d07; --panel-2: #20160a; --panel-text: #f4e6c8; --panel-hover: #33240f;
+	--accent: #f2c66b; --accent-2: #ffdf9e;
+	--paper: #f1e0c6; --paper-2: #d4c0a1; --ink: #2b2115; --ink-soft: #5c4a33; --link: #7a3f00;
+	--title1: #3a2a12; --title2: #170f06; --title-text: #f2c66b;
+	--btn1: #a7782a; --btn2: #5c3d0f; --btn-text: #fff6e0; --btn-border: #f0cf86;
+	--cta1: #f2c66b; --cta2: #c7932f; --cta-text: #170f06;
+	--good: #2e7d32;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+	font: 13px/1.45 Verdana, Arial, sans-serif; color: var(--ink);
+	background: radial-gradient(circle at 78% 14%, var(--sky-glow) 0, transparent 34%), linear-gradient(180deg, var(--sky1), var(--sky2) 70%, var(--sky1));
+	background-attachment: fixed; min-height: 100vh;
+}
+/* stars: two layers of small dots */
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .55;
+	background-image: radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 140px 90px, #dfe6ff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 260px 40px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 330px 160px, #cfd8ff 50%, transparent 51%);
+	background-size: 360px 200px; }
+a { color: var(--link); }
+.page { position: relative; max-width: 1120px; margin: 0 auto; padding: 18px 12px 30px; display: grid; grid-template-columns: 190px minmax(0, 1fr) 190px; gap: 14px; align-items: start; }
+.uncial { font-family: 'Uncial Antiqua', Georgia, serif; letter-spacing: .5px; }
+
+/* left column */
+.brand { display: flex; flex-direction: column; align-items: center; text-decoration: none; padding: 6px 0 10px; }
+.brand img { width: 108px; height: 108px; filter: drop-shadow(0 0 18px var(--sky-glow)); }
+:root[data-theme="c"] .brand img, :root[data-theme="c"] .online .moon { filter: brightness(.35) sepia(1) saturate(4) hue-rotate(5deg) drop-shadow(0 0 3px #f2c66b) drop-shadow(0 0 14px rgba(242, 198, 107, .7)); }
+.brand span { font-size: 25px; color: var(--accent); text-shadow: 0 2px 6px #000; margin-top: 2px; }
+.brand small { color: var(--accent-2); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--frame); box-shadow: inset 0 0 0 1px var(--frame-lo), 0 4px 14px rgba(0, 0, 0, .45); border-radius: 6px; color: var(--panel-text); }
+.login { padding: 10px; text-align: center; margin-bottom: 12px; }
+.login p { margin: 0 0 8px; font-size: 11px; color: var(--accent-2); }
+.btn { display: inline-block; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--btn-border); background: linear-gradient(180deg, var(--btn1), var(--btn2)); color: var(--btn-text); font-weight: bold; text-decoration: none; font-size: 12px; text-align: center; }
+.btn.cta { background: linear-gradient(180deg, var(--cta1), var(--cta2)); color: var(--cta-text); border-color: var(--frame-hi); }
+.btn.wide { display: block; }
+.login .btn + a { display: block; margin-top: 7px; color: var(--accent); font-size: 11px; }
+nav.menu { padding: 4px 0; }
+nav.menu summary { list-style: none; }
+nav.menu summary::-webkit-details-marker { display: none; }
+.cat { border-bottom: 1px solid var(--frame-lo); }
+.cat:last-child { border-bottom: 0; }
+.cat h3 { margin: 0; padding: 8px 10px; font-size: 14px; color: var(--accent); font-weight: normal; display: flex; align-items: center; gap: 8px; }
+.cat h3 img { width: 24px; height: 24px; image-rendering: pixelated; }
+.cat a { display: block; padding: 4px 10px 4px 42px; color: var(--panel-text); text-decoration: none; font-size: 12px; }
+.cat a:hover, .cat a.on { background: var(--panel-hover); color: #fff; }
+.menu-toggle { display: none; }
+
+/* centre */
+.box { border: 1px solid var(--frame); border-radius: 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); margin-bottom: 14px; }
+.box > h2 { margin: 0; padding: 8px 14px; font-size: 18px; font-weight: normal; color: var(--title-text); background: linear-gradient(180deg, var(--title1), var(--title2)); border-bottom: 1px solid var(--frame); }
+.box > .in { background: var(--paper); padding: 14px; }
+.hero { text-align: center; padding: 18px 14px 16px !important; background: linear-gradient(180deg, rgba(0, 0, 0, .04), transparent), var(--paper); }
+.hero .tag { font-size: 15px; color: var(--ink-soft); margin: 2px 0 10px; }
+.hero h1 { margin: 0; font-size: 30px; color: var(--ink); }
+.count { display: flex; justify-content: center; gap: 8px; margin: 12px 0 6px; }
+.count div { min-width: 64px; padding: 6px 4px; border-radius: 6px; background: linear-gradient(180deg, var(--title1), var(--title2)); color: var(--title-text); border: 1px solid var(--frame); }
+.count b { display: block; font-size: 24px; line-height: 1.1; }
+.count span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-2); }
+.when { font-size: 12px; color: var(--ink-soft); margin-bottom: 12px; }
+.hero .btn { margin: 3px; }
+.facts { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink-soft); }
+.facts b { color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--paper-2); border: 1px solid rgba(0, 0, 0, .12); border-radius: 6px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; }
+.card img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.card h4 { margin: 0 0 3px; font-size: 13px; }
+.card p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.step { background: var(--paper-2); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid rgba(0, 0, 0, .12); }
+.step .n { display: inline-block; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; background: linear-gradient(180deg, var(--title1), var(--title2)); color: var(--title-text); font-weight: bold; margin-bottom: 4px; }
+.step img { display: block; margin: 0 auto 4px; width: 32px; height: 32px; image-rendering: pixelated; }
+.step h4 { margin: 0 0 3px; font-size: 13px; }
+.step p { margin: 0 0 8px; font-size: 12px; color: var(--ink-soft); }
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pack { background: var(--paper-2); border-radius: 6px; border: 1px solid rgba(0, 0, 0, .12); padding: 10px; text-align: center; }
+.pack.best { border: 2px solid var(--frame); }
+.pack h4 { margin: 0; font-size: 15px; }
+.pack .price { font-size: 20px; font-weight: bold; margin: 2px 0 6px; }
+.pack ul { list-style: none; margin: 0 0 8px; padding: 0; font-size: 12px; text-align: left; }
+.pack li { padding-left: 16px; position: relative; margin: 2px 0; }
+.pack li::before { content: '\2713'; position: absolute; left: 0; color: var(--good); font-weight: bold; }
+.note { font-size: 11px; color: var(--ink-soft); margin: 8px 0 0; }
+.news h4 { margin: 0 0 2px; }
+.news .date { font-size: 11px; color: var(--ink-soft); }
+.section-h { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+/* right column */
+.online { text-align: center; padding: 10px; margin-bottom: 12px; }
+.online .moon { width: 64px; height: 64px; }
+.online b { display: block; font-size: 26px; color: var(--accent); line-height: 1.1; }
+.online span { font-size: 11px; color: var(--accent-2); }
+.discord { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; padding: 10px; background: #4752c4; border: 1px solid #8891f2; border-radius: 6px; color: #fff; font-weight: bold; text-decoration: none; }
+.discord svg { width: 22px; height: 22px; fill: #fff; }
+.side h3 { margin: 0; padding: 7px 10px; font-size: 13px; font-weight: normal; color: var(--accent); border-bottom: 1px solid var(--frame-lo); }
+.side .rows { padding: 6px 10px 8px; font-size: 12px; }
+.side .rows div { display: flex; justify-content: space-between; padding: 2px 0; }
+.side .rows i { color: var(--accent-2); font-style: normal; }
+.side { margin-bottom: 12px; }
+.foot { grid-column: 1 / -1; text-align: center; font-size: 11px; color: var(--accent-2); }
+.foot a { color: var(--accent); }
+
+/* phone layer */
+@media (max-width: 800px) {
+	.page { grid-template-columns: minmax(0, 1fr); padding: 0 10px 20px; gap: 10px; }
+	.left { position: sticky; top: 0; z-index: 5; margin: 0 -10px; padding: 6px 10px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border-bottom: 1px solid var(--frame); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+	.brand { flex-direction: row; gap: 8px; padding: 0; }
+	.brand img { width: 36px; height: 36px; }
+	.brand span { font-size: 20px; margin: 0; }
+	.brand small { display: none; }
+	.login { display: none; }
+	nav.menu { flex: 1 0 100%; order: 3; padding: 0; background: none; border: 0; box-shadow: none; }
+	.menu-toggle { display: inline-block; }
+	details.menu-wrap:not([open]) .cats { display: none; }
+	details.menu-wrap > summary { position: absolute; right: 10px; top: 10px; }
+	.cats { margin-top: 6px; border: 1px solid var(--frame); border-radius: 6px; background: var(--panel); }
+	.grid, .steps, .packs { grid-template-columns: minmax(0, 1fr); }
+	.hero h1 { font-size: 24px; }
+	.count div { min-width: 0; flex: 1; }
+	.right { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+	.right .online, .right .discord, .right .side { margin: 0; }
+	.right .discord { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+	<aside class="left">
+		<a class="brand" href="#"><img src="../ltc/client/data/images/clienticon.png" alt=""><span class="uncial">LunarisOT</span><small>World Lunara</small></a>
+		<div class="panel login"><p>You are not logged in.</p><a class="btn cta wide" href="#">Log in</a><a href="#">Create an account</a></div>
+		<nav class="panel menu">
+			<details class="menu-wrap" open>
+				<summary class="btn menu-toggle">Menu</summary>
+				<div class="cats">
+					<div class="cat"><h3 class="uncial"><img src="../../website/images/items/3506.png" alt="">News</h3><a class="on" href="#">Latest News</a><a href="#">Event Schedule</a><a href="#">Changelog</a></div>
+					<div class="cat"><h3 class="uncial"><img src="../../website/images/items/2854.png" alt="">Account</h3><a href="#">Create Account</a><a href="#">Downloads</a><a href="#">Server Rules</a></div>
+					<div class="cat"><h3 class="uncial"><img src="../../website/images/items/3366.png" alt="">Community</h3><a href="#">Characters</a><a href="#">Highscores</a><a href="#">Hall of Fame</a><a href="#">Moon Hunts</a></div>
+					<div class="cat"><h3 class="uncial"><img src="../../website/images/items/3059.png" alt="">Library</h3><a href="#">Server Info</a><a href="#">Creatures</a><a href="#">Spells</a></div>
+					<div class="cat"><h3 class="uncial"><img src="../../website/images/items/22118.png" alt="">Shop</h3><a href="#">Founder Packs</a><a href="#">Buy Lunari</a><a href="#">VIP</a></div>
+				</div>
+			</details>
+		</nav>
+	</aside>
+
+	<main>
+		<section class="box">
+			<h2 class="uncial">Welcome to LunarisOT</h2>
+			<div class="in hero">
+				<h1 class="uncial">The real world. Done right.</h1>
+				<p class="tag">A new home for the game you know. Opening night is close.</p>
+				<div class="count" id="count"><div><b id="d">71</b><span>days</span></div><div><b id="h">13</b><span>hours</span></div><div><b id="m">42</b><span>minutes</span></div></div>
+				<div class="when">Saturday 12 December 2026, 00:00 US Eastern</div>
+				<a class="btn cta" href="#">Create your account</a><a class="btn" href="#">Download the client</a>
+				<div class="facts"><span><b>x80</b> experience to start</span><span><b>Optional PvP</b></span><span><b>Free</b> premium for all</span><span><b>Never</b> wiped</span></div>
+			</div>
+		</section>
+
+		<section class="box">
+			<h2 class="uncial">Why LunarisOT</h2>
+			<div class="in grid">
+				<div class="card"><img src="../../website/images/items/2821.png" alt=""><div><h4>The real game, done right</h4><p>Quests, NPCs and bosses work as they should. Hundreds of fixes before day one.</p></div></div>
+				<div class="card"><img src="../../website/images/items/2979.png" alt=""><div><h4>English first, for everyone</h4><p>Hosted in the US east coast. Fair ping for both Americas.</p></div></div>
+				<div class="card"><img src="../../website/images/items/5674.png" alt=""><div><h4>Fair shop</h4><p>VIP is comfort. No gear you can't earn by playing.</p></div></div>
+				<div class="card"><img src="../../website/images/items/25975.png" alt=""><div><h4>Here to stay</h4><p>Never wiped after launch. Open rates, rules and changes.</p></div></div>
+			</div>
+		</section>
+
+		<section class="box">
+			<h2 class="uncial">Join in 3 Steps</h2>
+			<div class="in steps">
+				<div class="step"><span class="n">1</span><img src="../../website/images/items/2854.png" alt=""><h4>Make an account</h4><p>Here on the website. It takes a minute.</p><a class="btn" href="#">Create</a></div>
+				<div class="step"><span class="n">2</span><img src="../../website/images/items/3003.png" alt=""><h4>Get the client</h4><p>Windows or Android. Free.</p><a class="btn" href="#">Download</a></div>
+				<div class="step"><span class="n">3</span><img src="../../website/images/items/3079.png" alt=""><h4>Log in and play</h4><p>Use your e-mail and password.</p><a class="btn" href="#">How to start</a></div>
+			</div>
+		</section>
+
+		<section class="box">
+			<h2 class="uncial">Founder Packs</h2>
+			<div class="in">
+				<div class="packs">
+					<div class="pack"><h4 class="uncial">Crescent</h4><div class="price">$19.99</div><ul><li>500 Lunari</li><li>Jousting Eagle mount</li><li>Founder mark</li></ul><a class="btn" href="#">Choose</a></div>
+					<div class="pack"><h4 class="uncial">Half Moon</h4><div class="price">$49.99</div><ul><li>1,300 Lunari</li><li>Jousting Eagle mount</li><li>Lion of War outfit</li><li>Founder mark</li></ul><a class="btn" href="#">Choose</a></div>
+					<div class="pack best"><h4 class="uncial">Full Moon</h4><div class="price">$99.99</div><ul><li>2,700 Lunari</li><li>Jousting Eagle mount</li><li>Cerberus Champion</li><li>Lion of War outfit</li><li>30 days VIP</li><li>Founder mark</li></ul><a class="btn cta" href="#">Choose</a></div>
+				</div>
+				<p class="note">Sold only until the launch. Never sold again. Delivered at your first login after the launch.</p>
+			</div>
+		</section>
+
+		<section class="box">
+			<h2 class="uncial">Latest News</h2>
+			<div class="in news"><h4>LunarisOT opens on 12 December</h4><div class="date">2 October 2026</div><p>The world is ready for its first players. Read the rates, make your account and join the Discord.</p></div>
+		</section>
+	</main>
+
+	<aside class="right">
+		<div class="panel online"><img class="moon" src="../ltc/client/data/images/clienticon.png" alt=""><b>0</b><span>players online</span></div>
+		<a class="discord" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4.5A18 18 0 0 0 15.6 3l-.6 1.2a16 16 0 0 0-6 0L8.4 3A18 18 0 0 0 4 4.5C1.3 8.6.5 12.6.9 16.5a18 18 0 0 0 5.4 2.7l1.2-1.9-1.9-.9.5-.4a12.8 12.8 0 0 0 11.8 0l.5.4-1.9.9 1.2 1.9a18 18 0 0 0 5.4-2.7c.5-4.6-.8-8.5-3.1-12ZM8.7 14.1c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>Join our Discord</a>
+		<div class="panel side"><h3 class="uncial">Today</h3><div class="rows"><div>Boosted creature <i>Dragon</i></div><div>Boosted boss <i>Grorlam</i></div><div>Next event <i>Full Moon</i></div></div></div>
+		<div class="panel side"><h3 class="uncial">Top Levels</h3><div class="rows"><div>1. Sebhazard <i>100</i></div><div>2. Bot Tester 1 <i>52</i></div><div>3. Eldra <i>31</i></div></div></div>
+	</aside>
+
+	<footer class="foot">LunarisOT &middot; <a href="#">Rules</a> &middot; <a href="#">Terms</a> &middot; <a href="#">Privacy</a> &middot; <a href="#">Refunds</a><br>Not affiliated with CipSoft GmbH.</footer>
+</div>
+<script>
+	var t = new URLSearchParams(location.search).get('theme');
+	if (t === 'b' || t === 'c') document.documentElement.setAttribute('data-theme', t);
+	// the menu starts closed on a phone (the "Menu" button opens it)
+	if (window.matchMedia('(max-width: 800px)').matches) document.querySelector('details.menu-wrap').removeAttribute('open');
+	// launch: Saturday 12 December 2026 00:00 US Eastern (EST, UTC-5)
+	var launch = Date.UTC(2026, 11, 12, 5, 0, 0);
+	function tick() {
+		var s = Math.max(0, Math.floor((launch - Date.now()) / 1000));
+		document.getElementById('d').textContent = Math.floor(s / 86400);
+		document.getElementById('h').textContent = Math.floor(s % 86400 / 3600);
+		document.getElementById('m').textContent = Math.floor(s % 3600 / 60);
+	}
+	tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>

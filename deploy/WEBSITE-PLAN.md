@@ -1,0 +1,308 @@
+# LunarisOT website plan (Phase 5)
+
+Written 2026-10-02, Phase 5 chat 1 of 2. Research done the same day (sources at the end). The owner pre-approved
+the recommended options ("i approve your recommendation"); every such choice is marked **pre-approved, to confirm**
+and listed again in the tracker. Decisions the owner made in this chat are marked **owner**.
+
+Standing goals for every page (owner, 2026-10-02): **good security, clear organisation, less clutter (easy to read,
+keeps interest), up-to-date information.** RubinOT and the other big OT servers are the model; our own words and art.
+
+## 1. Where the site stands (survey 2026-10-02)
+
+Tool: `scripts/page-check.ps1` (headless Edge, DevTools protocol: each page at 1280 and 375 px, full-page
+screenshot, overflow check, JS errors, failed requests). Run: `powershell -ExecutionPolicy Bypass -File
+scripts\page-check.ps1 -UrlFile <list> -BaseUrl http://localhost:8080 -Widths 1280,375 -Out logs\page-check-<name>
+-SaveHtml -MinOverflowPx 4` (use `localhost`, MyAAC's site address, or every page shows a false font error).
+Baseline: `logs/page-check-20261002-before/` (53 guest pages, 106 checks).
+
+- **Phones:** no viewport tag, no DOCTYPE (quirks mode), `min-width: 1000px` and no `@media` rules: every page is the
+  desktop page shrunk to 37.5% (text about 4.5 px). All four competitors are phone-ready.
+- **CipSoft's art and text on every page:** the TIBIA logo with "by CipSoft", the background art, statues, pedestal,
+  menu/login/button text images ("Join Tibia"), box frames, 38 headline images ("Tibia Rules"), the newcomer box, the
+  footer "Layout by CipSoft GmbH.", tibia.com's login slogan, "See you in Tibia!" after sign-up, the Hint panel's
+  "real Tibia", the meta keywords "open tibia server, myaac, wodzaac", MyAAC's "M" as favicon and share picture.
+- **Outside requests:** Facebook's SDK and Twitter's widget (CipSoft's own pages) on 52 pages, outfit-images.ots.me
+  (outfit pictures) on 52, static.tibia.com on 2, and the server sends each sign-up visitor's IP to ipinfo.io. The
+  Privacy page says nothing goes to anyone else: not true while these load.
+- **Broken or stale:** a menu script error on 6 pages; 30 broken rune pictures on /spells (`.gif` asked, `.png` exist);
+  a broken image on /guilds; /changelog answered 403 locally (fixed, see section 5); Exp Stages says "no stages, x1";
+  Server Info shows "localhost:8080", "NO-PVP" and x1; the houses text is MyAAC's rent rules, not ours; character
+  times say "CEST" for New York times; the FAQ is one demo entry; the Changelog is "MyAAC installed. (:"; Lost
+  Account cannot work without mail; the sign-up hint is wrong (account names, password by e-mail); test characters
+  and a "Test Guild" show in public lists; the Shop menu ignores its own switch.
+- **Clutter to hide or remove:** Forum (default boards, no posts), Gallery and the Screenshots box, the poll box, the
+  news "Comment" link (dead), the view counters, the "Template:" switcher (lets visitors switch to MyAAC's other
+  template).
+- Admin pages need a login: checked after the go-ahead.
+
+## 2. What the big servers do (structure only)
+
+| | RubinOT (model) | Aurera | Gunzodus | tibia.com |
+|---|---|---|---|---|
+| Layout | tibia.com-style 3 columns, parchment content, blue box headers, gold, Cinzel; navy dark mode | hero header, top menu, right sidebar | status bar, top menu, right sidebar | classic 3 columns |
+| Launch countdown | new-world box, the whole box links to sign-up | next server save | per event; new-world page | none |
+| Online count | top bar, every 60 s | hero | status bar | top bar |
+| Discord | top bar link + a box | hero icon | menu | none |
+| "N steps" | /guide, 4 steps | none | none | separate Quickstart |
+| Store promotion | Webshop box, "HOT" on VIP | "Contribute" menu | Shop menu, "Buy Character" box | Premium box |
+| Support | tickets (login, 8 categories, rating) | ticket page, WhatsApp | staff list with online status, forum | help centre: search, 6 topic tiles |
+| Captcha | Cloudflare Turnstile | reCAPTCHA | reCAPTCHA | not verified |
+| Phone-ready | yes | yes | yes | yes |
+
+- rubinot.com is a one-screen world picker (painted art, logo, "Players Online", a dark card per world); the game
+  site is rubinot.com.br; wiki.rubinot.com is near-black with a sprite beside every menu item, Highlights cards and a
+  worlds table. Reference shots (ours): `logs/reference-20261002/`.
+- RubinOT already runs worlds "Lunarian" and "Solarian", tibia.com has "Noctalia" and "Eclipta": a moon name alone
+  does not set us apart, the look and the promises must.
+- RubinOT and Aurera sell power through VIP and sell loyalty: the opposite of our pillar 3, a selling point for us.
+- Gunzodus opens a new world ("Peacodus") on 31 Oct 2026, our announcement date.
+- Nobody publishes a support reply-time promise.
+
+## 3. Theme (Part 3)
+
+Mockup: `deploy/website-mockups/landing.html` (`?theme=a|b|c`), shots in `logs/mockups-20261002/` (serve the repo
+with a restricted local router, see the mockup's header). All three keep the template's three columns; only art,
+colours and fonts change.
+
+| | A. Moonlit Parchment | B. Nightfall | C. Eclipse |
+|---|---|---|---|
+| Mood | classic Tibia, at night | modern, all dark | warm, dramatic |
+| Page | night sky #060A1C → #1C2248, stars, the moon | #0B1020 | black #0A0A0F with a gold ring |
+| Frames, headers | silver lines, indigo headers #1B2340 → #2E3A6B | #141B2E panels | dark gold |
+| Content | parchment #F1E0C6 / #D4C0A1 kept | dark panels, light text | parchment kept |
+| Buttons | gold for the main action (#D9B45A), indigo for the rest | silver-blue | gold |
+| Risk | lowest: the 15 plugin pages are built on parchment | every page needs a dark restyle | most new art |
+
+**D-W1, pre-approved, to confirm: A (Moonlit Parchment) for the launch.** It is RubinOT's model (classic three
+columns, parchment content, own colours) in our moon identity, it keeps every existing page readable, and its colours
+are CSS variables, so B can come later as a dark mode and C fits the future Eclipse world.
+
+Done in Part 3: CipSoft's images replaced by CSS and our own pictures, a viewport tag and a phone layer (one column, a
+top bar with Menu), our own boxes ("Join in 3 steps", Founder packs) instead of the newcomer/premium boxes, the
+CipSoft credit removed together with the last of their art, every page checked at 1280 and 375 px.
+
+## 4. Brand placeholder and tagline (D1)
+
+- **Logo (placeholder until the owner's art):** the Lunaris Client's moon (`deploy/ltc/make-placeholder-art.ps1`
+  output, reused unchanged) beside "LunarisOT" in Uncial Antiqua (SIL OFL, already in the template).
+- **D-W2, pre-approved, to confirm: tagline "The classic world, done right."** Plain, says pillar 1 without the word
+  "Tibia". Other options: "Rise by moonlight." (mood), "A world that keeps its promises." (pillar 4).
+
+## 5. Security pass (Part 2)
+
+Method: Claude Code's `/security-review` only reviews git diffs, so four reviewers applied its method (only
+exploitable issues, confidence 0.8+, each finding re-checked with a concrete request) to all plugin code and the
+patched core files; every finding below was checked again by hand before it went in.
+
+### Findings
+
+| # | Where | What | Severity | Status |
+|---|---|---|---|---|
+| S1 | `system/pages/guilds/change_logo.php` | A guild leader (any player: everyone is premium) uploads a GIF with PHP inside named `shell.php`: saved as `images/guilds/<guild>.php`, and the web server runs it: code on the server | HIGH | fixed: saved with the extension of the image type found in the file (`tibiaot_image_extension`); same for the admin editor upload; PHP runs only at MyAAC's entry points (local router now, nginx in install.sh) |
+| S2 | `/characters?name=` and the error box | A typed name came back inside `<a>`/`<b>` tags with their attributes (`onmouseover=`): script on our site | MEDIUM | fixed: the error box escapes everything and keeps only bare bold/italic and same-site links (`safe_message` filter, 63 callers) |
+| S3 | lunaris-payments, NOWPayments | "confirmed"/"sending" credited the full package for any deposit, also an underpaid one; "finished" can be underpaid too | HIGH | to fix (credit only "finished" with the full amount; else review); NOWPayments off at launch anyway (owner) |
+| S4 | lunaris-payments, disputes | One account lock for several chargebacks: winning (or the buyer cancelling) one dispute lifted the lock of another | MEDIUM | to fix |
+| S5 | lunaris-payments, refund during a dispute | The refunded coins came back when the dispute closed | LOW | to fix |
+| S6 | `/moonhunts` jump links | A crafted link (`//other.site/?subtopic=moonhunts`) made every jump link point at the other site | LOW | fixed: only the page's own path is used |
+| S7 | `system/router.php` (our patch) | The stale-cache redirect sent the raw address, so `//other.site/...` could leave the site | LOW | fixed |
+| S8 | forum edit form (upstream MyAAC bug) | A player's topic or text ran script in a moderator's browser on Edit | MEDIUM | fixed: always escaped (the browser shows the moderator the exact text) |
+| S9 | `generateRandomString` | Recovery keys, lost-account codes and confirmation links came from the predictable `mt_rand` | MEDIUM | fixed: `random_int` |
+| S10 | 10 comparisons | Password hashes, codes and recovery keys compared with loose `==` (number-like strings compared as numbers) | LOW | fixed: `hash_equals` |
+
+Checked and fine (reviewers' evidence in the tracker row): admin pages are gated before any plugin page loads; CSRF
+on every state-changing POST (32-byte token, `hash_equals`); Twig autoescape on; every SQL statement prepared or
+cast; webhook signatures (Stripe HMAC + 5 min window, PayPal RSA from PayPal hosts, NOWPayments HMAC-SHA512),
+idempotent credits under a row lock; no input reaches a file path; staff hidden from public lists.
+
+Hardening (Part 2 unless marked chat 2): session cookie `Secure` on HTTPS (HttpOnly, SameSite=Lax, strict mode
+already); security headers; `mail_send_when_change_password` off (it mails the new password in plain text);
+ipinfo.io off (`account_country_recognize`); `admin_plugins_manage_enable` off; PayPal webhook transmission-time
+window + id dedupe; Stripe `livemode` check; `adminRefund` refuses chargeback rows; `/client/hints` cache header
+private; `is_string` guards on list parameters; `Gm::e` with `ENT_SUBSTITUTE`; the Highscores box uses the staff
+filter. Chat 2 / tracker: an audit trail for GM undo actions, a GM role narrower than MyAAC's admin flag, lost-account
+codes that expire, sandbox orders never reaching the live world (LAUNCH-DAY).
+
+### MyAAC upstream (`deploy/upstream/myaac-2.0-alpha-to-main.md`)
+
+Our base `ed90791` is the tip of upstream `2.x`; no security fix came after it on any branch, all 22 earlier ones are
+in our copy, and neither MyAAC CVE applies. `develop` (3.0) rewrites 16 of our 24 patched files and needs PHP 8.2:
+follow `2.x`.
+
+### MyAAC settings (`setup/myaac-bootstrap.php`, run after the go-ahead)
+
+Set explicitly so a re-run restores them: login lock on (5 wrong passwords per IP = 30 minutes; MyAAC's own, keyed on
+the real address, not on headers), sign-up cooldown per IP (MyAAC's `account_create_ip_block_cooldown`), CSRF on,
+session SameSite Lax, the three privacy/plain-text items above off. Note for Phase 6: behind Cloudflare, nginx must
+pass the visitor's real IP, or everyone shares Cloudflare's IP and locks each other out.
+
+### nginx (`deploy/linux/install.sh`)
+
+- PHP only at the entry points (`index.php`, `admin/index.php`, `admin/tools/*.php`, `tools/validate.php`,
+  `tools/generate_account_number.php`, `tools/status.php`, `tools/signature/index.php`,
+  `templates/*/headline.php`); every other `.php` answers 404 (S1's second wall).
+- Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`/`frame-ancestors`,
+  `Permissions-Policy`, no `X-Powered-By`; HSTS only on HTTPS. The Content-Security-Policy is sent by PHP (so it is
+  tested locally), report-only until the crawl shows no violation, and must allow the payment providers in
+  `form-action` (the coin pages post to us and we redirect to Stripe/PayPal).
+- `--admin-ip` (opt-in allow-list for `/admin`, remembered for re-runs), `limit_req` on login, sign-up, lost account
+  and `/admin` (POSTs only for the account pages).
+- The HTTPS server block written by install.sh itself (today certbot edits the file once and re-runs never touch it
+  again, so new headers would never reach an HTTPS install).
+
+### Captcha (D-W3, owner 2026-10-02: approved ALTCHA)
+
+**ALTCHA, hosted by us** (npm `altcha@3.2.4`, MIT, 6 files, 113,844 bytes: widget, CSS, PBKDF2 worker, es-419 and
+pt-br texts, licence) with our own PHP server side (built-in functions only, a table of used challenges). No player
+data leaves the site, no cookies, no keys; one checkbox, about 1-2 s. It makes each sign-up cost computer time (it
+does not prove a human), so the per-IP cooldown and `limit_req` stay. Fallback if bots get through after launch:
+Cloudflare Turnstile (owner signs up, keys). Forms: sign-up first; lost account and resend-verification through
+`HOOK_BEFORE_PAGE`.
+
+### E-mail confirmation (D-W4, pre-approved, to confirm)
+
+Off until the owner has a domain and SMTP. Today: no password reset, no confirmation. Before switching it on: mail
+templates without passwords, `mail_send_when_change_password` off, Lost Account tested. Recommended provider: Amazon
+SES (about $0.10 per 1,000; production access needed) or Brevo Starter ($9/month, no daily cap); free plans capped
+at 100-300 a day would break sign-ups on launch day (MyAAC deletes an account whose confirmation mail fails).
+Finding: confirmation blocks only the website login; the game login (login server) does not check it.
+
+## 6. Discord (Part 4)
+
+Full structure: `deploy/DISCORD.md` (written in Part 4).
+
+- **D-W5, pre-approved, to confirm:** START HERE (#welcome, #rules, #announcements: announcement channel, #server-status,
+  #events), LUNARA (#hall-of-fame, #deaths: read-only, bridge), COMMUNITY (#general, #help forum, #trade,
+  #looking-for-team), FEEDBACK (#suggestions, #bug-reports: forums with tags), SUPPORT (#support-info,
+  #open-a-ticket: private threads, no bot), HANGOUT, VOICE (Lobby, Hunt 1-2 max 5, Boss Team max 10), STAFF; PT/ES
+  categories later behind language roles. Roles: Owner, Admin (the only one with Manage Webhooks/Server/Roles),
+  Community Manager, Gamemaster, Tutor, Content Creator, ping roles, vocation roles; nobody gets Administrator, staff
+  2FA. Onboarding: questions (feeds, vocation, pings), Rules Screening (14 one-line rules from our rules page), Server
+  Guide. Verification Medium, High in launch week. News published to following servers. A Founder role by hand.
+- **D-W6, pre-approved, to confirm: the bridge** (`website/plugins/lunaris-discord/`, a PHP job every minute, no Lua,
+  no Canary restart): news -> #announcements; deaths of level **150+** -> #deaths (grouped, silent); Hall of Fame firsts
+  (not beta; edited if a GM voids one) -> #hall-of-fame; the online count as ONE edited message in #server-status
+  (only when it changes, at most every 5 minutes); staff webhook: the weekly economy summary (D24), anti-bot review
+  flags (D22), bridge health. A sent ledger (unique keys) so nothing posts twice; `/api/v10/` URLs (an unversioned URL
+  answers 429 waits in milliseconds); `allowed_mentions: {parse: []}` on every post and edit; 2 s between calls to one
+  webhook and small caps per run; 429 -> wait `retry_after` (global: pause everything); 404/10015, 401, 403 -> that
+  webhook off + staff alert; 10008 -> post a new online message; a Cloudflare page or 20 errors in 10 min -> stop
+  60 min. Webhook URLs only in a git-ignored local file. No IPs, e-mails or order numbers in any channel.
+- **Canary's own `discordWebhookURL` stays empty** (it retries a failed post every second forever and posts every
+  death; Discord bans the IP for repeated hits, which would also block the bridge).
+- Discovery needs 8 weeks and 1,000 members (about 26 Dec at the earliest). The website's invite must never expire.
+
+## 7. Social accounts (D-W7, pre-approved, to confirm)
+
+Discord (the hub), YouTube (trailer, guides) and TikTok (short clips, reach) at the announcement; Instagram and X
+later if there is time to post. The owner creates them; the site shows only the links that are set. CipSoft's
+Facebook/Twitter embeds are removed now.
+
+## 8. Landing page and server info (Part 5)
+
+**D-W8, pre-approved, to confirm: the landing page** (centre column, in order): the launch box (countdown to
+Sat 12 Dec 2026 00:00 US Eastern = 05:00 UTC, the visitor's own time under it, Create account + Join Discord; after
+the launch "N online now"), Join in 3 steps (account, download, log in), the four pillars as cards (title, one plain
+line, a link to the proof: the rates page, the rules, the changelog), At a glance (6 facts), Founder packs (three
+cards, "sold until launch, N days left"; after the pillars on purpose, so the store never comes first), news (moves
+up after the launch). Right column: the countdown mini-box, Founder packs, Discord, today's events, top 5 levels after
+the launch. A thin top bar on every page: online count or "opens in N days", Discord, Download. Phones: the centre
+first, boxes below.
+
+**D-W9, pre-approved, to confirm: server info reads `deploy/SERVER-INFO.md`** (one source; the owner edits one file):
+each `##` section becomes a card with an icon, tables are styled (experience stages in colour bands), "At a glance"
+becomes sprite tiles, a jump bar on top, one "Important" callout (loyalty is earned, never bought), the "What differs
+from real Tibia" table kept (no competitor has one). A test checks that every heading and table row of the file shows
+on the page; `server-info-check.ps1` keeps the file honest against the config. Replaces MyAAC's Server Info and Exp
+Stages pages.
+
+**Payment pages (owner, 2026-10-02):** "make the vip and founder's page look more aesthetic ... very bland" and "logos
+... match the logos of the company they represent". VIP: perks as icon cards, the Celestial Avenger and the three
+Pegasus pictured, price cards with the price per month. Founder Packs: three moon-phase cards with every reward
+pictured (store pictures we have; the Lion of War drawn from the client with `tools/creatureimages`), price, "best
+value", a countdown to the end of sales. Buy Lunari: package cards. Payment buttons (D-W11).
+
+**D-W11, owner 2026-10-02:** download the official marks that need no account (Google Pay mark 72 KB, PayPal 2024
+logos white + black 116 KB, Powered by Stripe 6 KB, Bitcoin 4 KB, Tether USDT 2 KB); the Visa, Mastercard and Amex
+logos come from the owner (their sites need an agreement). Our own neutral buttons with the unchanged marks (PayPal's
+User Agreement: equal or better placement, so the PayPal button sits beside the card one). No NOWPayments logo (its
+terms forbid it without permission). **Apple Pay off** (Apple's web rules forbid currency purchases unless Apple
+approves). **NOWPayments off at launch** (its terms of 31 Aug 2026 exclude residents and citizens of the US, EU, UK
+and UAE); chat 2 looks for a crypto provider that serves them. **PayPal: the owner asks for approval to sell "virtual
+in-game currency" when opening the business account** (PayPal's Acceptable Use Policy requires it).
+
+## 9. Organisation and up-to-date information
+
+- **D-W12, pre-approved, to confirm:** hide Forum, Gallery, Polls, the stock Changelog (our player changelog replaces
+  it in chat 2), the FAQ (replaced in chat 2), Exp Stages and MyAAC's Server Info (replaced by section 8), the dead
+  Comment link, the view counters and the Template switcher; keep a small "Powered by MyAAC" credit. Menu: News,
+  Account, Community, Library, Shop, with only working, current pages.
+- Fix what is stale: the houses text (our rules: weekly rent, 7/10 days), the "CEST" label, the sign-up hint and its
+  checkbox (Terms and Privacy), "See you in Tibia!", the meta keywords, the rune pictures, the menu script error, test
+  characters and "Test Guild" out of public lists, the Privacy page (name what still loads from outside, e.g. the
+  outfit pictures, until we host them).
+- **D-W13, pre-approved, to confirm: no outside requests** except the outfit-picture service (disclosed until we draw
+  outfits ourselves, chat 2) and the payment providers at checkout.
+
+## 10. Portuguese and Spanish (D4)
+
+Later, as decided. Everything new uses real text (no text drawn into images), so the pages can be translated.
+
+## 11. Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| D-W1 | Theme A, Moonlit Parchment (B later as dark mode, C for the Eclipse world) | pre-approved, to confirm |
+| D-W2 | Placeholder logo (client moon + Uncial Antiqua); tagline "The classic world, done right." | pre-approved, to confirm |
+| D-W3 | Captcha: ALTCHA hosted by us; Turnstile as fallback | owner 2026-10-02 |
+| D-W4 | E-mail confirmation off until domain + SMTP; SES or Brevo | pre-approved, to confirm |
+| D-W5 | Discord structure, roles, onboarding | pre-approved, to confirm |
+| D-W6 | Bridge events; deaths from level 150 | pre-approved, to confirm |
+| D-W7 | Social: Discord, YouTube, TikTok first | pre-approved, to confirm |
+| D-W8 | Landing page content and order | pre-approved, to confirm |
+| D-W9 | Server info read from SERVER-INFO.md + test | pre-approved, to confirm |
+| D-W10 | Phone layer for the whole site | pre-approved, to confirm |
+| D-W11 | Payment marks; Apple Pay off; NOWPayments off at launch; PayPal pre-approval | owner 2026-10-02 |
+| D-W12 | Stock pages hidden; menu of working, current pages | pre-approved, to confirm |
+| D-W13 | No outside requests except outfit pictures (disclosed) and checkout | pre-approved, to confirm |
+
+## 12. Owner actions
+
+1. Create the Discord server from `deploy/DISCORD.md` and its webhooks; paste the URLs into the local file (never in
+   chat). Until then the bridge is tested against the local mock.
+2. Download the Visa, Mastercard and Amex marks (agreements on their sites; the exact pages are in the tracker).
+3. PayPal business account: ask for approval to sell virtual in-game currency. Keep Apple Pay off in Stripe.
+4. Domain and SMTP (SES or Brevo), then the mail settings in Admin > Settings.
+5. The admin account: a strong unique password (account 1 is also the game's GOD), then `--admin-ip` on the VPS.
+6. Social accounts (Discord, YouTube, TikTok).
+
+## 13. Sources (all checked 2026-10-02)
+
+Competitors: https://rubinot.com.br/ , https://rubinot.com/ , https://wiki.rubinot.com/en , https://www.gunzodus.net/ ,
+https://aurera-global.com/ (Cloudflare check; read from
+https://web.archive.org/web/20250423150519/https://aurera-global.com/?view=informacoes_do_servidor), https://www.tibia.com/
+(Cloudflare check; read from https://web.archive.org/web/20250817231751/https://www.tibia.com/news/?subtopic=latestnews and
+https://web.archive.org/web/20260911024908/https://www.tibia.com/support/?subtopic=gethelp), https://ot-hub.com/server/gunzodus .
+
+Discord: https://discord.com/community , https://docs.discord.com/developers/resources/webhook ,
+https://docs.discord.com/developers/topics/rate-limits , https://docs.discord.com/developers/topics/opcodes-and-status-codes ,
+https://docs.discord.com/developers/resources/message , https://docs.discord.com/developers/change-log ,
+https://birdie0.github.io/discord-webhooks-guide/other/rate_limits.html , https://github.com/discord/discord-api-docs/issues/2474 ,
+https://github.com/discord/discord-api-docs/issues/4043 , https://github.com/discord/discord-api-docs/issues/4413 ,
+https://discord.com/servers/rubinot-1069690873178226819 .
+
+Captcha and mail: https://altcha.org/docs/ , https://github.com/altcha-org/altcha ,
+https://data.jsdelivr.com/v1/packages/npm/altcha@3.2.4?structure=flat , https://developers.cloudflare.com/turnstile/plans/ ,
+https://docs.hcaptcha.com/faq , https://docs.cloud.google.com/recaptcha/docs/compare-tiers , https://aws.amazon.com/ses/pricing/ ,
+https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html , https://postmarkapp.com/pricing ,
+https://github.com/slawkens/myaac-plugins .
+
+Payments and marks: https://nowpayments.zendesk.com/hc/en-us/articles/18395434917149-Payment-statuses ,
+https://nowpayments.io/blog/best-integration-practices-at-nowpayments , https://nowpayments.io/doc/fd-tos.pdf?v=1.4.2 ,
+https://www.paypal.com/us/legalhub/paypal/acceptableuse-full , https://newsroom.paypal-corp.com/media-resources ,
+https://stripe.com/newsroom/brand-assets , https://stripe.com/legal/marks , https://docs.stripe.com/payments/cards/supported-card-brands ,
+https://developers.google.com/pay/api/web/guides/brand-guidelines , https://developer.apple.com/apple-pay/marketing/ ,
+https://developer.apple.com/apple-pay/acceptable-use-guidelines-for-websites/ , https://globalclient.visa.com/brand-mark ,
+https://corporate.visa.com/en/about-visa/brand.html , https://en.bitcoin.it/wiki/Promotional_graphics , https://tether.to/en/media .
+
+MyAAC: https://github.com/slawkens/myaac (branches 2.x, main, develop; details and commits in
+`deploy/upstream/myaac-2.0-alpha-to-main.md`).
