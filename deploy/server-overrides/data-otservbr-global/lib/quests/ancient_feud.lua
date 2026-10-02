@@ -50,6 +50,7 @@ AF.ITEM = {
 	MOSAIC_HEAD = 34218,
 	PAGODA = 34227,
 	POT_CAMPFIRE = 2003,
+	STUMP = 7958, -- a tree stump (owner's pick)
 }
 -- the cask from empty to full: each salted cave rat moves it one step
 AF.CASK = { 33917, 33931, 33939, 33940, 33941, 33942 }
@@ -82,6 +83,7 @@ AF.POS = {
 	lionsRockTop = Position(33138, 32353, 5),
 	heliodorRoom = Position(33131, 32322, 12), -- arrival next to Heliodor's mosaic
 	statueRoom = Position(33122, 32309, 12), -- arrival next to the statue's mosaic
+	stump = Position(33136, 32353, 5), -- on top of the Lion's Rock, west of the arrival square (created at startup)
 }
 -- the three places to investigate (TibiaWiki: walk near them; BR's places, our map's rooms)
 AF.PLACES = {
@@ -107,6 +109,8 @@ AF.MSG = {
 	STATUE_PROVE = "You have to prove that you are worthy of an audience with Heliodor.", -- ours (BR describes it)
 	STATUE_ITEMS = "The items vanish. Walk over the mosaic to meet Heliodor.", -- ours
 	NOT_WORTHY = "You are not worthy to travel by the lion's roar.", -- already in the datapack (the column)
+	STUMP_MANES = "You find five lion's manes.", -- ours (the stump, D-AF15)
+	STUMP_EMPTY = "The stump is empty.", -- ours
 }
 
 function AF.stage(player)
@@ -180,6 +184,25 @@ function AF.hasCask(player)
 		end
 	end
 	return false
+end
+
+--- The stump on top of the Lion's Rock (TibiaWiki EN's spoiler: "you can get 5 lion's manes from the stump"; no source
+--- says more, so our rule, owner 2026-10-02, D-AF15): five lion's manes once per character, only while Rhargu's
+--- demand is open. Returns true when it gave them.
+function AF.onStump(player)
+	if player:getStorageValue(AF.STORAGE.RhargusDemand) ~= 1 or player:getStorageValue(AF.STORAGE.Stump) == 1 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.STUMP_EMPTY)
+		return false
+	end
+	if player:getFreeCapacity() < ItemType(AF.ITEM.LIONS_MANE):getWeight(5) then
+		player:sendCancelMessage(RETURNVALUE_NOTENOUGHCAPACITY)
+		return false
+	end
+	player:addItem(AF.ITEM.LIONS_MANE, 5)
+	player:setStorageValue(AF.STORAGE.Stump, 1)
+	AF.refresh(player) -- "Rhargu's Demand" counts the manes
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.STUMP_MANES)
+	return true
 end
 
 --- A place walked into (the zones in ancient_feud_places.lua): counts once, during the investigation.

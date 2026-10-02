@@ -40,6 +40,7 @@ marked **(D-AFn, to confirm)** and listed at the end). Brief: `deploy/LION-SANCT
 | Heliodor's room | closed off: 269 squares, no monsters, reached only by the mosaic; its own mosaic 33129-33130,32320-32321,12 |
 | Lairs door (shortcut) | quest door 31570 at 33159,32322,12; the Lairs side drops in through a hole at 33159,32335,11 |
 | Top of Lion's Rock | lion statue 33085 at 33137,32352,5 -> sanctum ante-room 33117,32252,10 (and back) |
+| The stump (TibiaWiki EN spoiler) | missing; dry grass 9821 at 33136,32353,5: tree stump 7958 created there at startup (D-AF15, built 2026-10-02) |
 
 Monsters stand at almost every quest place (werehyaenas in the Lairs, werelions in the sanctum), none in Heliodor's
 room, Rhargu's cave or Domizian's house.
@@ -98,7 +99,7 @@ loincloth 1,500, fox paw 100, werefox tail 200, werehyaena nose 220, werehyaena 
 `Storage.Quest.U10_80.GrimvaleQuest`: `AncientFeudDoors` 45150 (now only the sanctum's phrase door),
 `AncientFeudShortcut` 45151 (the Lairs door, the top statue, the column without the ring) and the new
 `AncientFeud = { Questline 45154, PoolOfBlood 45155, Stonepile 45156, Pagoda 45157, Skull 45158, RhargusDemand 45159,
-Kills 45160, BossDoor 45161 }`. 45162-45179 stay free. Nobody holds 45150/45151 today (no script set them).
+Kills 45160, BossDoor 45161, Stump 45162 }`. 45163-45179 stay free. Nobody holds 45150/45151 today (no script set them).
 
 ## Doors (`startup/tables/door_quest.lua`)
 
@@ -187,6 +188,10 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
 - **D-AF15** Not built: a "stump" TibiaWiki mentions that gives 5 lion's manes. Its spoiler places it on top of the
   Lion's Rock entrance (about 33136,32353,5), but our map has dry grass there and no page describes it (no "Stump"
   page: no message, no rule for how often).
+  **Built our way 2026-10-02 (owner, follow-up chat):** a tree stump (7958, owner's pick) is created at startup on the
+  dry grass at 33136,32353,5, west of the arrival square (it blocks only its own square; the way up to the lion statue
+  stays open). Using it gives five lion's manes (9691) once per character (`AncientFeud.Stump` 45162), only while
+  Rhargu's demand is open; otherwise "The stump is empty." (ours); without the capacity the engine's own refusal.
 - **D-AF16** The goblin zombie cask animates when used (TibiaWiki) and turns back after 3 seconds.
 - **D-AF17** Domizian's "special" and "therianthropes" answer at any time (CipSoft's list has no stage).
 - **D-AF18** A Skull's "undead" line from TibiaWiki EN ("the werehyaena leader"; BR has "a werehyaena shaman"),
@@ -209,6 +214,8 @@ Then: startup 0 warnings, `tools/storage-check.php` 0 missing, `tools/npc-shops.
 | Statue, the four items | "The items vanish. Walk over the mosaic to meet Heliodor." |
 | Rhargu, "yes" without all the food | "Grr. That's not all my food!" |
 | Rhargu, "lost torch" | "Grr. Here, another torch." |
+| The stump, five lion's manes (2026-10-02, owner) | "You find five lion's manes." |
+| The stump, otherwise | "The stump is empty." |
 
 The Quest Log texts are ours too (D-AF9; "/" = a new paragraph, `ancient_feud.lua` `questLog`/`demandLog`):
 

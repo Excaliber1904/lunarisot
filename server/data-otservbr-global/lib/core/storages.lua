@@ -2117,6 +2117,7 @@ Storage = {
 					RhargusDemand = 45159,
 					Kills = 45160,
 					BossDoor = 45161,
+					Stump = 45162, -- the stump on top of the Lion's Rock gave its five lion's manes
 				},
 			},
 			HiveOutpostMiniWorldChange = {},
