@@ -1,0 +1,34 @@
+{
+	"name": "LunarisOT Site",
+	"description": "The Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it.",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"routes": {
+		"lunaris-site-ots-info": {
+			"redirect_from": "/ots-info",
+			"redirect_to": "/server-info",
+			"method": "GET"
+		},
+		"lunaris-site-exp-stages": {
+			"redirect_from": "/exp-stages",
+			"redirect_to": "/server-info#experience-by-level",
+			"method": "GET"
+		}
+	},
+	"autoload": {
+		"pages": true,
+		"pages-sub-folders": false,
+		"admin-pages": false,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-site.json",
+		"plugins/lunaris-site"
+	]
+}
