@@ -63961,6 +63961,8 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 	<item id="34078" article="a" name="cask">
 		<attribute key="description" value="A goblin zombie is stuffed into it"/>
 		<attribute key="weight" value="5500"/>
+		<attribute key="duration" value="3"/>
+		<attribute key="decayTo" value="33948"/>
 	</item>
 	<item id="34079" name="Seal of Quality">
 		<attribute key="description" value="It was awarded by a CM as a token of gratitude for valuable feedback"/>

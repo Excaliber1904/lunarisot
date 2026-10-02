@@ -174,3 +174,16 @@ end
 
 petals:id(AF.ITEM.PETALS)
 petals:register()
+
+-- Rhargu's reward, the cask with a goblin zombie: used, it comes alive for a moment (TibiaWiki: "Cask (Takable,
+-- Active)"; items.xml turns 34078 back into 33948 after 3 seconds).
+local goblinCask = Action()
+
+function goblinCask.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	item:transform(AF.ITEM.GOBLIN_CASK_ACTIVE)
+	item:decay()
+	return true
+end
+
+goblinCask:id(AF.ITEM.GOBLIN_CASK)
+goblinCask:register()
