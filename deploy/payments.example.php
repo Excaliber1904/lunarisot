@@ -7,15 +7,23 @@
 //
 // Start in 'sandbox' mode with each provider's TEST keys. Switch 'mode' to 'live' (and put in the live keys) only
 // when the trust pages are up and the owner has tested a sandbox payment end to end.
+//
+// Never run the public site in sandbox mode: sandbox orders credit real Lunari and real Founder packs, and the game
+// (founder.lua) delivers those packs without looking at "sandbox". Test payments only on a local or closed copy.
+//
+// At launch (owner decision 2026-10-02, D-W11): crypto (NOWPayments) stays disabled, because its terms of 31 Aug 2026
+// exclude residents and citizens of the US, the EU, the UK and the UAE; and Apple Pay stays off in the Stripe
+// dashboard (Settings > Payment methods), because Apple's web rules forbid selling currency without its approval.
 return [
 	'mode' => 'sandbox', // 'sandbox' or 'live'
 
 	'providers' => [
 		// https://dashboard.stripe.com/test/apikeys and Developers > Webhooks (endpoint /payments/webhook/stripe)
+		// Apple Pay: keep it off in the dashboard (see above).
 		'stripe' => [
 			'enabled' => false,
 			'secret_key' => '',      // sk_test_... (sandbox) / sk_live_... (live)
-			'webhook_secret' => '',  // whsec_... (from the webhook endpoint)
+			'webhook_secret' => '',  // whsec_... from the endpoint of the same mode (events of the other mode are refused)
 		],
 		// https://developer.paypal.com/dashboard/applications (Sandbox / Live), app > Webhooks (/payments/webhook/paypal)
 		'paypal' => [
@@ -26,7 +34,7 @@ return [
 		],
 		// https://account-sandbox.nowpayments.io (sandbox) / https://account.nowpayments.io (live): API key + IPN secret
 		'nowpayments' => [
-			'enabled' => false,
+			'enabled' => false,      // stays false at launch (D-W11, see above)
 			'api_key' => '',
 			'ipn_secret' => '',
 		],
