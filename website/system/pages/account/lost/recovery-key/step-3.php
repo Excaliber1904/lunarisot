@@ -25,7 +25,7 @@ if($account->isLoaded()) {
 	$accountKey = $account->getCustomField('key');
 
 	if(!empty($accountKey)) {
-		if($accountKey == $key) {
+		if(hash_equals((string)$accountKey, (string)$key)) { // TibiaOT: exact, not loose ==
 			if(Validator::password($newPassword)) {
 				if ($newPassword == $passwordRepeat) {
 					if (Validator::email($newEmail)) {

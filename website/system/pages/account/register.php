@@ -24,7 +24,7 @@ $reg_password = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('sal
 $old_key = $account_logged->getCustomField("key");
 
 if(isset($_POST['registeraccountsave']) && $_POST['registeraccountsave'] == "1") {
-	if($reg_password == $account_logged->getPassword()) {
+	if(hash_equals((string)$account_logged->getPassword(), (string)$reg_password)) { // TibiaOT: exact, not loose ==
 		if(empty($old_key)) {
 			$show_form = false;
 			$new_rec_key = generateRandomString(10, false, true, true);

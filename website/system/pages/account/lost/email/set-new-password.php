@@ -56,7 +56,7 @@ if($player->isLoaded()) {
 $passwordFailed = false;
 
 if($account->isLoaded()) {
-	if($account->getCustomField('email_code') == $code) {
+	if(hash_equals((string)$account->getCustomField('email_code'), (string)$code)) { // TibiaOT: exact, not loose ==
 		if ($newPassword == $passwordRepeat) {
 			if (Validator::password($newPassword)) {
 

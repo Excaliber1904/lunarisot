@@ -41,7 +41,7 @@ else {
 
 		/** @var OTS_Account $account_logged */
 		$old_password_hashed = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $old_password);
-		if($old_password_hashed != $account_logged->getPassword()) {
+		if(!hash_equals((string)$account_logged->getPassword(), $old_password_hashed)) { // TibiaOT: exact, not loose !=
 			$errors[] = 'Current password is incorrect!';
 		}
 		else if ($old_password == $new_password) {

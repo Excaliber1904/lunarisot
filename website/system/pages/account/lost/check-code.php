@@ -23,7 +23,7 @@ else {
 	}
 
 	if($account->isLoaded()) {
-		if($account->getCustomField('email_code') == $code) {
+		if(hash_equals((string)$account->getCustomField('email_code'), (string)$code)) { // TibiaOT: exact, not loose ==
 			$twig->display('account/lost/check-code.finish.html.twig', [
 				'character' => $character,
 				'code' => $code,

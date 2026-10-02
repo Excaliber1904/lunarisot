@@ -32,7 +32,7 @@ else
 	$points = $account_logged->getCustomField(setting('core.donate_column'));
 	if(isset($_POST['registeraccountsave']) && $_POST['registeraccountsave'] == '1')
 	{
-		if($reg_password == $account_logged->getPassword())
+		if(hash_equals((string)$account_logged->getPassword(), (string)$reg_password)) // TibiaOT: exact, not loose ==
 		{
 			if($points >= setting('core.account_generate_new_reckey_price'))
 			{

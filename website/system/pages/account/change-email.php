@@ -39,7 +39,7 @@ if($email_new_time < 10) {
 		}
 		else {
 			$post_password = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $post_password);
-			if($post_password != $account_logged->getPassword()) {
+			if(!hash_equals((string)$account_logged->getPassword(), $post_password)) { // TibiaOT: exact, not loose !=
 				$errors[] = 'Wrong password to account.';
 			}
 		}

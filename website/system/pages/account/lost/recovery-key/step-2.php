@@ -18,7 +18,7 @@ if($player->isLoaded()) {
 if($account->isLoaded()) {
 	$accountKey = $account->getCustomField('key');
 	if(!empty($accountKey)) {
-		if($accountKey == $key) {
+		if(hash_equals((string)$accountKey, (string)$key)) { // TibiaOT: exact, not loose ==
 			$twig->display('account/lost/recovery-key.step-2.html.twig', [
 				'nick' => $nick,
 				'key' => $key,

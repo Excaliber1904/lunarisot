@@ -17,7 +17,7 @@ $current_session = getSession('account');
 if($current_session)
 {
 	$account_logged->load($current_session);
-	if($account_logged->isLoaded() && $account_logged->getPassword() == getSession('password')
+	if($account_logged->isLoaded() && hash_equals((string)$account_logged->getPassword(), (string)getSession('password')) // TibiaOT: exact, not loose ==
 		//&& (!isset($_SESSION['admin']) || admin())
 		&& (getSession('remember_me') || getSession('last_visit') > time() - 15 * 60)) {  // login for 15 minutes if "remember me" is not used
 			$logged = true;
