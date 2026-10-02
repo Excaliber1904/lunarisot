@@ -200,6 +200,9 @@ Edit-Text 'modules\client_topmenu\topmenu.otui' "    id: topLeftDiscord`n    anc
 Edit-Text 'modules\client_topmenu\topmenu.otui' "    id: topLeftYoutube`n    anchors.verticalCenter: parent.verticalCenter`n    anchors.left: topLeftDiscord.right`n    margin-left: 10`n    size: 100 32`n" "    id: topLeftYoutube`n    anchors.verticalCenter: parent.verticalCenter`n    anchors.left: topLeftDiscord.right`n    margin-left: 10`n    size: 0 32`n    visible: false`n"
 Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu.topLeftDiscord:setWidth(110)`n        topMenu.topLeftYoutube:setWidth(100)`n" "        topMenu.topLeftDiscord:setWidth(0)`n        topMenu.topLeftYoutube:setWidth(0)`n"
 Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu.topLeftDiscord:show()`n        topMenu.topLeftYoutube:show()`n" "        topMenu.topLeftDiscord:hide()`n        topMenu.topLeftYoutube:hide()`n"
+# OTClient's engine statistics window ("Debug Info"): no developer button in the top bar for players (owner 2026-10-02);
+# Ctrl+Alt+D still opens it, so support can ask for its numbers
+Edit-Text 'modules\client_debug_info\debug_info.lua' "`tdebugInfoButton:setOn(false)`n`n`tdebugInfoWindow = g_ui.displayUI(`"debug_info`")" "`tdebugInfoButton:setOn(false)`n`tdebugInfoButton:hide() -- Lunaris Client: no developer button for players (Ctrl+Alt+D opens the window)`n`n`tdebugInfoWindow = g_ui.displayUI(`"debug_info`")"
 # the top bar stays as wide as the login screen's bottom panels (1000, deploy/ltc/fixes/login-screen-look.diff)
 Edit-Text 'modules\client_topmenu\topmenu.lua' "        topMenu:setWidth(1020)`n" "        topMenu:setWidth(1000) -- Lunaris Client: as wide as the login screen's panels`n"
 # a first start fills the screen (it opened at the smallest size, 1020 x 644); a player's own choice is kept after

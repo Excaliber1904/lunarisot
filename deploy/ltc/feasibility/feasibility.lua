@@ -527,6 +527,20 @@ function LunarisFeasibility.init()
 		end
 	end
 	extraCheck('no_dev_tools', #devTools == 0, #devTools == 0 and 'none of client_terminal, dev_otui, game_htmlsample' or table.concat(devTools, ', '))
+	-- OTClient's engine statistics: no button in the top bar (owner 2026-10-02), the window still opens (Ctrl+Alt+D)
+	pcall(function()
+		local debugButton = rootWidget:recursiveGetChildById('debugInfoButton')
+		local debugWindow = rootWidget:recursiveGetChildById('debugWindow')
+		local opens, closes = false, false
+		if modules.client_debug_info and debugWindow then
+			modules.client_debug_info.toggle()
+			opens = debugWindow:isVisible()
+			modules.client_debug_info.toggle()
+			closes = not debugWindow:isVisible()
+		end
+		extraCheck('debug_info', debugButton ~= nil and not debugButton:isVisible() and opens and closes, string.format('button shown %s; the window opens %s and closes %s',
+			tostring(debugButton and debugButton:isVisible()), tostring(opens), tostring(closes)))
+	end)
 	scheduleEvent(function()
 		local EnterGame = _G.EnterGame -- client_entergame is not sandboxed: its tables are globals
 		-- (the client asks our login server for players online, the event schedule and the boosted creature by itself at
