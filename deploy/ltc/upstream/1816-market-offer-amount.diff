@@ -1,0 +1,17 @@
+diff --git a/modules/game_market/t_market.lua b/modules/game_market/t_market.lua
+index bc7c241d59..f4ef7cc97e 100644
+--- a/modules/game_market/t_market.lua
++++ b/modules/game_market/t_market.lua
+@@ -1805,8 +1805,10 @@ function createMarketOffer()
+         return
+     end
+ 
+-    local n = mainMarket.createOfferAmount:getText()
+-    local amount = tonumber(n:gsub("%D", ""))
++    local amount = mainMarket.amountCreateScrollBar:getValue()
++    if mainMarket.amountCreateScrollBar:getIncrementValue() > 1 then
++        amount = math.cround(amount, mainMarket.amountCreateScrollBar:getIncrementValue())
++    end
+     local piecePrice = tonumber(mainMarket.grossAmount.value)
+ 
+     if not amount or not piecePrice then

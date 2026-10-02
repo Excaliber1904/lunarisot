@@ -53,6 +53,28 @@ Remove-Item "$stage\mods\game_bot" -Recurse -Force
 Remove-Item "$stage\modules\game_wheel" -Recurse -Force
 Get-ChildItem "$stage\data\fonts" -Recurse -Filter *.ttf | Remove-Item -Force
 
+# 2b. fixes OTClient made after this release, taken from its main branch (deploy/ltc/upstream/*.diff, the Lua half of
+#     each commit; deploy/upstream/otclient-4.1-to-main.md says why each one matters). git apply refuses a patch whose
+#     lines changed: when a newer OTClient release already has a fix, the build stops here and that .diff is deleted
+# 2c. our own fixes to OTClient's files, as diffs made after the upstream ones (deploy/ltc/fixes/*.diff)
+$git = "$R\tools\git\cmd\git.exe"
+if (-not (Test-Path $git)) { throw "missing $git (portable git, used to apply deploy\ltc\upstream\*.diff)" }
+$env:GIT_CEILING_DIRECTORIES = $Out # the stage is not a git repository (never look for one above it)
+Push-Location $stage
+try {
+	foreach ($set in @(@{ Dir = 'upstream'; Name = 'upstream fix' }, @{ Dir = 'fixes'; Name = 'Lunaris fix' })) {
+		foreach ($diff in Get-ChildItem "$PSScriptRoot\$($set.Dir)" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object Name) {
+			& $git -c core.autocrlf=false apply --check --whitespace=nowarn $diff.FullName
+			if ($LASTEXITCODE -ne 0) { throw "$($set.Name) $($diff.Name) no longer applies: if this OTClient release already has it, delete the .diff, else make it again" }
+			& $git -c core.autocrlf=false apply --whitespace=nowarn $diff.FullName
+			if ($LASTEXITCODE -ne 0) { throw "$($set.Name) $($diff.Name) failed" }
+		}
+	}
+} finally {
+	Pop-Location
+	Remove-Item Env:\GIT_CEILING_DIRECTORIES -ErrorAction SilentlyContinue
+}
+
 # 3. our overlay (helpers, wheel stub, art)
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
 

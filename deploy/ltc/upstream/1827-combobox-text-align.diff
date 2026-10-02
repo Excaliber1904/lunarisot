@@ -1,0 +1,12 @@
+diff --git a/modules/corelib/ui/uicombobox.lua b/modules/corelib/ui/uicombobox.lua
+index d8e4def032..79bea3ecff 100644
+--- a/modules/corelib/ui/uicombobox.lua
++++ b/modules/corelib/ui/uicombobox.lua
+@@ -47,7 +47,6 @@ function UIComboBox:setCurrentOption(text, dontSignal)
+         if v.text == text and self.currentIndex ~= i then
+             self.currentIndex = i
+             self:setText(text)
+-            self:setTextAlign(AlignCenter)
+             if not dontSignal then
+                 signalcall(self.onOptionChange, self, text, v.data)
+             end

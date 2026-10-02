@@ -1,7 +1,17 @@
 # OTClient Redemption 4.1 -> main: upstream inventory for the Lunaris Client (LTC)
 
 Snapshot taken 2026-10-01. Range `4.1..main` of github.com/opentibiabr/otclient, main at `396f0b39` (2026-10-01,
-#1839). 20 commits, main is strictly ahead of 4.1 (no divergence). Nothing has been applied.
+#1839). 20 commits, main is strictly ahead of 4.1 (no divergence). Main was unchanged on 2026-10-02 (no new commit,
+no release after 4.1).
+
+**Applied 2026-10-02 (client chat): the Lua half of all eleven "port now" commits** (#1787, #1812, #1816, #1818,
+#1819, #1824, #1826, #1827, #1828, #1829, #1835) as `deploy/ltc/upstream/*.diff`: each commit's own diff, only its
+`modules/` files, applied by `build-ltc.ps1` with `git apply` (a patch that no longer fits stops the build, which is
+the signal to delete it once an OTClient release has it). Applied in order onto 4.1, the files equal main's exactly,
+except `uiminiwindow.lua` and `data_options.lua`, which keep 4.1's code where #1831 (sound QT, new C++) changed
+them. Verified in the feasibility run `logs/otc-feasibility-20261002-154439` (34/35, the known Cyclopedia >
+Character gap): a market buy offer of 19 pieces reached the server's `market_offers` with 19 (4.1's code reads "19"
+as octal, which has no 9, so it makes no offer).
 
 ## How this was made
 
