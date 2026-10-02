@@ -533,6 +533,8 @@ HTML;
 	.shop .shop-step__title { grid-area: title; margin: 0; }
 	.shop .shop-step__line { grid-area: line; }
 	.shop .shop-step__button { grid-area: button; justify-self: start; padding-top: 6px; }
+	/* "1,600 Lunari" stays on one line next to its coin in the two-column price cards */
+	.shop .shop-price__cost { font-size: 15px; white-space: nowrap; }
 }
 
 /* the theme's components when its stylesheet is missing (zero specificity: lunaris.css always wins) */
