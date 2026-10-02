@@ -495,10 +495,11 @@ $pdo->prepare("UPDATE myaac_pages SET title = ?, body = ? WHERE name = 'rules' A
 // pictures from. Only while the page still has v1's unedited sentence, so the owner's own wording is never overwritten.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'privacy' AND body LIKE '%<!-- lunarisot-trust v1 -->%' AND body LIKE '%Only the payment providers (for your payment) and our hosting company (the server it runs on). We never sell%'")->execute([$trustPages['privacy'][1]]);
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under
-// Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events)
+// Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events). Menus only for tibiacom: MyAAC's
+// kathrine template is removed (Phase 5, owner-approved: tibia.com-style art)
 $menuExists = $pdo->prepare('SELECT COUNT(*) FROM myaac_menu WHERE `template` = ? AND `link` = ?');
 $insertMenu = $pdo->prepare("INSERT INTO myaac_menu (`template`, `name`, `link`, `access`, `blank`, `color`, `category`, `ordering`, `enabled`) VALUES (?, ?, ?, 0, 0, '', ?, ?, 1)");
-foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+foreach (['tibiacom'] as $menuTemplate) {
 	foreach ([['Terms of Service', 'terms', 2, 5], ['Refunds', 'refunds', 2, 6], ['Privacy', 'privacy', 2, 7], ['Where Your Money Goes', 'where-your-money-goes', 6, 3], ['Event Schedule', 'events', 1, 2]] as [$menuName, $menuLink, $menuCategory, $menuOrder]) {
 		$menuExists->execute([$menuTemplate, $menuLink]);
 		if ((int)$menuExists->fetchColumn() === 0) {
@@ -509,7 +510,7 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 $pdo->exec("UPDATE myaac_menu SET ordering = 3 WHERE link = 'change-log' AND category = 1 AND ordering = 2"); // after the Event Schedule
 // The Hall of Fame under Community, right after the Highscores (website/plugins/lunaris-rankings); only when missing,
 // so re-runs do not move the menu again
-foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+foreach (['tibiacom'] as $menuTemplate) {
 	$menuExists->execute([$menuTemplate, 'halloffame']);
 	if ((int)$menuExists->fetchColumn() === 0) {
 		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'highscores' AND `category` = 3");
@@ -520,7 +521,7 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 	}
 }
 // Moon Hunts (Orion's task system, website/plugins/lunaris-rankings) under Community, right after the Hall of Fame
-foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+foreach (['tibiacom'] as $menuTemplate) {
 	$menuExists->execute([$menuTemplate, 'moonhunts']);
 	if ((int)$menuExists->fetchColumn() === 0) {
 		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'halloffame' AND `category` = 3");
@@ -531,7 +532,7 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 	}
 }
 // Livestreams (who is streaming, how to watch; website/plugins/lunaris-rankings) under Community, after Moon Hunts
-foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
+foreach (['tibiacom'] as $menuTemplate) {
 	$menuExists->execute([$menuTemplate, 'livestreams']);
 	if ((int)$menuExists->fetchColumn() === 0) {
 		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'moonhunts' AND `category` = 3");

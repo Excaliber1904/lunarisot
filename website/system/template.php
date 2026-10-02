@@ -62,7 +62,7 @@ elseif(setting('core.backward_support') && file_exists(BASE . $template_path . '
 	$template_index = 'layout.php';
 }
 else {
-	$template_name = 'kathrine';
+	$template_name = 'tibiacom'; // TibiaOT: MyAAC's kathrine template is removed (tibia.com-style art); fall back to ours
 	$template_path = 'templates/' . $template_name;
 	$template_index = 'template.php';
 	if(!file_exists(BASE . $template_path . '/' . $template_index)) {
