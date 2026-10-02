@@ -19,6 +19,22 @@ local realNight = AF.isNight
 local restoreSkulls = function() end
 local snap
 
+-- the quest's own messages: a visit leaves and re-enters the temple, which adds the stamina zone notices whenever the
+-- bot's stamina is not full
+local function questMessages(cap)
+	local own = {}
+	for _, m in ipairs(cap.messages) do
+		if m:find("You found", 1, true) or m:find("questlog", 1, true) then
+			own[#own + 1] = m
+		end
+	end
+	return own
+end
+
+local function seen(cap)
+	return #cap.messages == 0 and "" or (" (messages seen: " .. table.concat(cap.messages, " | ") .. ")")
+end
+
 local function cleanUp(bot)
 	restoreSkulls()
 	restoreSkulls = function() end
@@ -116,7 +132,7 @@ return function(t)
 	for _, place in ipairs(AF.PLACES) do
 		none = none and not AF.flag(bot, place.key)
 	end
-	t.check(none and #cap.messages == 0, "stage 1: the three places count nothing (" .. #cap.messages .. " messages)")
+	t.check(none and #questMessages(cap) == 0, "stage 1: the three places count nothing" .. seen(cap))
 
 	t.after(1500, function(t)
 		local b = Player("Bot Tester 1")
@@ -140,7 +156,7 @@ return function(t)
 				AFT.visit(c, SQUARES[place.key], home, function() end)
 			end
 			cap.stop()
-			t.check(#cap.messages == 0, "walking in again: no second message")
+			t.check(#questMessages(cap) == 0, "walking in again: no second message" .. seen(cap))
 
 			-- the two skulls: moved next to the bot for the talk
 			local skulls = AFT.npcsNear(SKULL_SPOT, "a Skull", 2)
