@@ -38,8 +38,11 @@ echo (static function (): string {
 	$firstLevel = $lists ? reset($lists)[0]['level'] : 8;
 	$lastLevel = $lists ? end($lists)[0]['level'] : 500;
 	$e = static fn($text): string => Ui::e($text);
-	// MyAAC sets <base href> to the site root, so a bare "#how" would open the home page: anchors carry this page's path
-	$here = strtok((string)($_SERVER['REQUEST_URI'] ?? '/moonhunts'), '?#') ?: '/moonhunts';
+	// MyAAC sets <base href> to the site root, so a bare "#how" would open the home page: anchors carry this page's path.
+	// Only this page's own path: MyAAC also serves the page under any path with ?subtopic=moonhunts, and a request for
+	// "//other.site/?subtopic=moonhunts" made every jump link point at the other site.
+	$here = (string)strtok((string)($_SERVER['REQUEST_URI'] ?? ''), '?#');
+	$here = preg_match('#^/(index\.php/)?moonhunts/?$#', $here) ? rtrim($here, '/') : '/moonhunts';
 	$item = static fn(int $id, string $class = ''): string => '<img class="mh-sprite' . ($class !== '' ? ' ' . $class : '') . '" src="' . Ui::e(setting('core.item_images_url') . $id . setting('core.item_images_extension')) . '" alt=""/>';
 	$mark = $item(25975, 'mh-mark'); // the moon mirror: the Moon Mark symbol everywhere on the page
 	$rankName = [];
