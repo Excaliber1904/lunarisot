@@ -51,7 +51,8 @@ Design and sources: `deploy/LION-SANCTUM-DESIGN.md`.
   - Blood-stained Pagoda (33204,32432,10): "You found the blood-stained pagoda."
 - **The talking skull** (33164,32492,11) talks only at night.
   Night = real time xx:45 to xx:15.
-  The server's clock can be up to about 4 minutes off near the end of the day.
+  The server's clock runs a little behind: up to about 5 minutes late
+  just before the daily restart.
   **Say:** `hi`, `undead` (it counts), `leader` (names Rhargu), `bye`.
   By day it says nothing.
 - Then **Domizian**: `mission`.
