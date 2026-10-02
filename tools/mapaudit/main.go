@@ -13,6 +13,7 @@
 // Extra modes (environment variables):
 //	FIND=id,id       print every position of these item ids
 //	DUMP=x,y,z;...   print the items on these tiles
+//	DUMPBOX=x1,y1,x2,y2,z1[,z2]  print the items on every tile of that box and exit
 //	BOX=x1,y1,x2,y2,z  print a walkability map of that box ('.' walkable, '#' blocked, ' ' no tile) and exit
 package main
 
@@ -281,13 +282,19 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 var (
 	findIDs   = map[uint16]bool{}
 	dumpTiles = map[pos]bool{}
+	dumpBox   []int // x1,y1,x2,y2,z1,z2 (DUMPBOX)
 )
+
+func inDumpBox(t pos) bool {
+	return len(dumpBox) == 6 && t.x >= dumpBox[0] && t.x <= dumpBox[2] && t.y >= dumpBox[1] && t.y <= dumpBox[3] &&
+		t.z >= dumpBox[4] && t.z <= dumpBox[5]
+}
 
 func (m *otbm) addItem(t pos, id uint16) {
 	if findIDs[id] {
 		fmt.Printf("FOUND item %d at %s in %s\n", id, t, filepath.Base(m.file))
 	}
-	if dumpTiles[t] && strings.HasSuffix(m.file, "otservbr.otbm") {
+	if (dumpTiles[t] || inDumpBox(t)) && strings.HasSuffix(m.file, "otservbr.otbm") {
 		fmt.Printf("TILE %s item %d unpass=%v\n", t, id, m.unpass[id])
 	}
 	v := uint8(stGround) // the first item on a tile is its ground
@@ -484,6 +491,12 @@ func main() {
 		}
 	}
 	dumpTiles = dumpAt
+	// DUMPBOX=x1,y1,x2,y2,z1[,z2]: print the items on every tile of that box (main map) and exit
+	if c := strings.Split(os.Getenv("DUMPBOX"), ","); len(c) == 5 || len(c) == 6 {
+		dumpBox = []int{atoi(c[0]), atoi(c[1]), atoi(c[2]), atoi(c[3]), atoi(c[4]), atoi(c[len(c)-1])}
+		loadMap(filepath.Join(world, "otservbr.otbm"), loadUnpassable(assets))
+		return
+	}
 	// BOX=x1,y1,x2,y2,z: after loading, print a walkability map of that box on the main map and exit
 	boxArgs := strings.Split(os.Getenv("BOX"), ",")
 	if len(boxArgs) == 5 {
