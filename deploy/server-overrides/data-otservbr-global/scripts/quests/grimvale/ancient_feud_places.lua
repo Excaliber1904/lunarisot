@@ -1,5 +1,5 @@
--- LunarisOT (2026-10-02): An Ancient Feud's places (data-otservbr-global/lib/quests/ancient_feud.lua,
--- deploy/LION-SANCTUM-DESIGN.md).
+-- LunarisOT (2026-10-02): An Ancient Feud's places in the Hyaena Lairs (data-otservbr-global/lib/quests/ancient_feud.lua,
+-- deploy/LION-SANCTUM-DESIGN.md). The lower sanctum's statue and mosaics: ancient_feud_sanctum.lua.
 
 -- The three places in the Hyaena Lairs: walking into the room counts during the investigation (TibiaWiki: "walk near
 -- it so you receive a message"; the rooms are TibiaWiki BR's places on our map).

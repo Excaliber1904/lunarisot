@@ -1,8 +1,9 @@
 -- TibiaOT override of Canary's reward_chest.lua: the boosted-boss loot bonus matched the boss by name, so a boss
 -- killed in another form of the same bosstiary entry (e.g. The Unarmored Voidborn when The Armored Voidborn is
 -- boosted, Goshnar's Megalomania's colours, Enraged/Furious Morshabaal) missed it. It now also matches by
--- bosstiary race id, like the boosted boss's extra bosstiary kills in Canary's C++. Changes: isBoostedBoss, and the
--- Hall of Fame gets the participant list (data/libs/systems/hall_of_fame.lua: the first kills of every boss).
+-- bosstiary race id, like the boosted boss's extra bosstiary kills in Canary's C++. Changes: isBoostedBoss, the
+-- Hall of Fame gets the participant list (data/libs/systems/hall_of_fame.lua: the first kills of every boss), and
+-- An Ancient Feud's boss items for players on that step (AncientFeud.addBossItem).
 
 local boostedBoss = { name = nil, raceId = 0 }
 
@@ -125,6 +126,11 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				playerLoot = monsterType:getBossReward(lootFactor, _ == 1, false, playerLoot, player)
 				for _ = 2, rolls do
 					playerLoot = monsterType:getBossReward(lootFactor, false, true, playerLoot, player)
+				end
+				-- LunarisOT: An Ancient Feud's four beasts always drop their item for a player on that step
+				-- (data-otservbr-global/lib/quests/ancient_feud.lua)
+				if AncientFeud then
+					pcall(AncientFeud.addBossItem, monsterType, player, playerLoot)
 				end
 
 				-- Add droped items to reward container
