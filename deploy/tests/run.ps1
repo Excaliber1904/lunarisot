@@ -5,6 +5,8 @@
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Restart npc001_angus
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Seconds 40 npc001_angus other_test
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 3 q2003_cracklers   (bot characters for tests)
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 setup_test "@say Some words" check_test
+#     ("@say <text>": GOD's client says the text in normal chat, e.g. a phrase a talkaction listens to)
 [CmdletBinding(PositionalBinding = $false)]
 param([switch]$Restart, [int]$Seconds = 20, [int]$Bots = 0, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
 
@@ -43,7 +45,7 @@ $log = (Get-CanaryLog).FullName
 $from = (Get-Content $log).Count
 $godPassword = [regex]::Match((Get-Content "$R\setup\accounts.local.sql" -Raw), 'email: @admin\s+password: (\S+)').Groups[1].Value
 # a name is a test (/test <name>); "@use ..." / "@rotate ..." are sent as client actions (see setup/bot.php)
-$commands = ($Names | ForEach-Object { if ($_ -like '@*') { $_ } else { "/test $_" } }) -join ';'
+$commands = ($Names | ForEach-Object { if ($_ -like '@say *') { $_.Substring(5) } elseif ($_ -like '@*') { $_ } else { "/test $_" } }) -join ';'
 $env:TIBIAOT_BOT_STILL = '1'
 # -Bots N: "Bot Tester 1".."Bot Tester N" stay logged in during the test (tests can move them with teleportTo)
 $botProcs = @()

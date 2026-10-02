@@ -1044,6 +1044,11 @@ function onUseKitchenKnife(player, item, fromPosition, target, toPosition, isHot
 		return false
 	end
 
+	-- LunarisOT: An Ancient Feud - a lion's mane flower chopped into petals (data-otservbr-global/lib/quests/ancient_feud.lua)
+	if target and target.itemid == AncientFeud.ITEM.FLOWER then
+		return AncientFeud.chopFlower(player, target, toPosition)
+	end
+
 	local tPos = toPosition
 
 	-- The Dream Courts Quest

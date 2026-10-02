@@ -118,6 +118,11 @@ local config = {
 local skinning = Action()
 
 function skinning.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT: An Ancient Feud - the obsidian knife chops a lion's mane flower (data-otservbr-global/lib/quests/ancient_feud.lua)
+	if item.itemid == 5908 and target and target.itemid == AncientFeud.ITEM.FLOWER then
+		return AncientFeud.chopFlower(player, target, toPosition)
+	end
+
 	local topItem = false
 	local skin = config[item.itemid][target.itemid]
 	local tile = Tile(toPosition)

@@ -92,3 +92,85 @@ end
 
 egg:id(AF.ITEM.HYDRA_EGG)
 egg:register()
+
+-- The bone shrine: the stones with the skull at the dragon skeleton in the Hyaena Lairs.
+local function isShrine(target, toPosition)
+	local s = AF.SHRINE
+	if not target or not target.itemid or not toPosition or toPosition.z ~= s.from.z then
+		return false
+	end
+	if toPosition.x < s.from.x or toPosition.x > s.to.x or toPosition.y < s.from.y or toPosition.y > s.to.y then
+		return false
+	end
+	return table.contains(s.items, target.itemid)
+end
+
+-- Rhargu's torch does not burn it (TibiaWiki's screenshot); Domizian knows what to do.
+local torch = Action()
+
+function torch.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if not isShrine(target, toPosition) then
+		return false
+	end
+	toPosition:sendMagicEffect(CONST_ME_POFF)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.SHRINE_FAILS)
+	if AF.stage(player) == AF.STAGE.TORCH then
+		AF.setStage(player, AF.STAGE.TORCH_FAILED)
+	end
+	return true
+end
+
+torch:id(AF.ITEM.TORCH)
+torch:register()
+
+-- The blessed (sparkling) torch burns it down; the torch stays with the player (a reward, TibiaWiki).
+local sparkling = Action()
+
+function sparkling.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if not isShrine(target, toPosition) or AF.stage(player) < AF.STAGE.RITUAL then
+		return false
+	end
+	toPosition:sendMagicEffect(CONST_ME_HITBYFIRE)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.SHRINE_BURNS)
+	if AF.stage(player) == AF.STAGE.RITUAL then
+		AF.setStage(player, AF.STAGE.SHRINE_BURNT)
+	end
+	return true
+end
+
+sparkling:id(AF.ITEM.SPARKLING_TORCH)
+sparkling:register()
+
+-- A cleaver or a small axe chops a lion's mane flower (TibiaWiki; the kitchen knife and the secret agent tools in
+-- onUseKitchenKnife, the obsidian knife in skinning.lua).
+local chop = Action()
+
+function chop.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return AF.chopFlower(player, target, toPosition)
+end
+
+chop:id(3471, 3462)
+chop:register()
+
+-- The chopped petals sprinkled into the torch's flame bless it, but only on the mosaic square in front of the book altar
+-- in the sanctum; anywhere else they are lost (TibiaWiki).
+local petals = Action()
+
+function petals.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if not target or not target.itemid or target.itemid ~= AF.ITEM.TORCH then
+		return false
+	end
+	item:remove(1)
+	if player:getPosition() == AF.POS.altar then
+		target:transform(AF.ITEM.SPARKLING_TORCH)
+		player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.SPRINKLE)
+	else
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, AF.MSG.WRONG_PLACE)
+	end
+	return true
+end
+
+petals:id(AF.ITEM.PETALS)
+petals:register()

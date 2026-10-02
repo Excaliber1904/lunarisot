@@ -759,11 +759,24 @@ QuestDoorAction = {
 		itemId = false,
 		itemPos = { { x = 32466, y = 32494, z = 8 } },
 	},
+	-- LunarisOT: An Ancient Feud's three doors, one key each (data-otservbr-global/lib/quests/ancient_feud.lua): the Lion
+	-- Sanctum's door opens with Domizian's phrase, the boss room's after the statue's first use, the door from the
+	-- Hyaena Lairs only at the quest's end (before, one key opened all three and nothing set it)
 	[Storage.Quest.U10_80.GrimvaleQuest.AncientFeudDoors] = {
-		itemId = false,
+		itemId = 5122,
 		itemPos = {
 			{ x = 33124, y = 32261, z = 10 },
+		},
+	},
+	[Storage.Quest.U10_80.GrimvaleQuest.AncientFeud.BossDoor] = {
+		itemId = 31570,
+		itemPos = {
 			{ x = 33123, y = 32230, z = 12 },
+		},
+	},
+	[Storage.Quest.U10_80.GrimvaleQuest.AncientFeudShortcut] = {
+		itemId = 31570,
+		itemPos = {
 			{ x = 33159, y = 32322, z = 12 },
 		},
 	},
