@@ -84,8 +84,17 @@ class NowPayments extends Provider
 		switch ($status) {
 			case 'confirmed': // confirmed on the blockchain
 			case 'sending':   // being forwarded to our wallet
+				// not used: these come for every deposit, also one that is too small (it turns "partially_paid" later)
+				break;
 			case 'finished':  // arrived in our wallet
-				$e['action'] = 'paid';
+				// the dashboard can mark an underpaid deposit "finished" too: credit only when what arrived covers what
+				// was asked, compared exactly as written in the IPN; anything less goes to review like "partially_paid"
+				if (self::paidInFull($body)) {
+					$e['action'] = 'paid';
+				} else {
+					$e['action'] = 'partial';
+					$e['note'] = 'finished with ' . $e['note'];
+				}
 				break;
 			case 'partially_paid':
 				$e['action'] = 'partial';
@@ -102,5 +111,16 @@ class NowPayments extends Provider
 				break;
 		}
 		return [$e];
+	}
+
+	/** Did the IPN's actually_paid reach its pay_amount? Compared as the decimals in the body, never as floats. */
+	public static function paidInFull(string $body): bool
+	{
+		try {
+			$ipn = Json::decodeExact($body);
+		} catch (\Throwable) {
+			return false;
+		}
+		return is_array($ipn) && (self::compareDecimals($ipn['actually_paid'] ?? null, $ipn['pay_amount'] ?? null) ?? -1) >= 0;
 	}
 }

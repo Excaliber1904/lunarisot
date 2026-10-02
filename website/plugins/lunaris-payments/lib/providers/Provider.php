@@ -96,6 +96,42 @@ abstract class Provider
 	{
 		return number_format($cents / 100, 2, '.', '');
 	}
+
+	/**
+	 * Compares two decimal numbers written as text ("0.00012345", "1.2e-5", "155"): -1, 0 or 1, exactly (no floats,
+	 * so an amount a hair short never rounds up to equal). Null when either is not such a number.
+	 */
+	public static function compareDecimals(mixed $a, mixed $b): ?int
+	{
+		$x = self::decimalParts($a);
+		$y = self::decimalParts($b);
+		if ($x === null || $y === null) {
+			return null;
+		}
+		if ($x[0] !== $y[0] || $x[0] === 0) {
+			return $x[0] <=> $y[0]; // different signs, or both zero
+		}
+		$cmp = $x[2] <=> $y[2]; // the position of the first digit decides first
+		if ($cmp === 0) {
+			$len = max(strlen($x[1]), strlen($y[1]));
+			$cmp = strcmp(str_pad($x[1], $len, '0'), str_pad($y[1], $len, '0')) <=> 0;
+		}
+		return $x[0] * $cmp;
+	}
+
+	/** @return array{0: int, 1: string, 2: int}|null sign (-1, 0, 1), digits without outer zeros, position of the first digit */
+	private static function decimalParts(mixed $value): ?array
+	{
+		if (!is_string($value) || !preg_match('/^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d{1,6}))?$/', $value, $m) || ($m[2] . ($m[3] ?? '')) === '') {
+			return null;
+		}
+		$digits = ltrim($m[2] . ($m[3] ?? ''), '0');
+		if ($digits === '') {
+			return [0, '', 0];
+		}
+		// value = digits * 10^(exponent - fraction length), so its first digit sits at strlen(digits) + that power
+		return [$m[1] === '-' ? -1 : 1, rtrim($digits, '0'), strlen($digits) + (int)($m[4] ?? 0) - strlen($m[3] ?? '')];
+	}
 }
 
 class SignatureException extends \RuntimeException

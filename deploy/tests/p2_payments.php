@@ -350,6 +350,18 @@ check($status === 400, 'wrong IPN secret: refused (400)');
 $raw = '{"payment_id":' . $ipn['payment_id'] . ',"payment_status":"finished","pay_amount":1.2e-5,"order_id":"' . $p['order_ref'] . '","price_amount":29.99,"price_currency":"usd"}';
 [$status, $body] = http_post(SITE . '/payments/webhook/nowpayments', $raw, ['x-nowpayments-sig' => hash_hmac('sha512', \LunarisPayments\Json::sortedRaw($raw), $cfg['providers']['nowpayments']['ipn_secret'])]);
 check($status === 200 && str_contains($body, 'duplicate'), 'a number written as 1.2e-5 keeps its spelling for the signature (accepted, already processed)');
+// a deposit too small: "confirmed" and "sending" come for it too, and the dashboard can mark it "finished" (S3)
+[$np] = order($b, BUYER, 'p6000', 'nowpayments');
+$before = coins(BUYER);
+$ipn = ['payment_id' => random_int(5000000000, 5999999999), 'invoice_id' => (int)$np['provider_ref'], 'payment_status' => 'confirmed', 'price_amount' => 239.99,
+	'price_currency' => 'usd', 'pay_amount' => 0.0024, 'actually_paid' => 0.00012, 'pay_currency' => 'btc', 'order_id' => $np['order_ref']];
+[, $body] = send_nowpayments_ipn($ipn);
+[, $body2] = send_nowpayments_ipn(['payment_status' => 'sending'] + $ipn);
+check(str_contains($body, 'ignored') && str_contains($body2, 'ignored') && coins(BUYER) === $before && row('SELECT status FROM lunaris_payments WHERE id = ?', [$np['id']])['status'] === 'pending',
+	'"confirmed" and "sending" for 5% of the price: ignored, no coins');
+[, $body] = send_nowpayments_ipn(['payment_status' => 'finished'] + $ipn);
+$np = row('SELECT * FROM lunaris_payments WHERE id = ?', [$np['id']]);
+check(str_contains($body, 'review') && $np['status'] === 'review' && (int)$np['coins_credited'] === 0 && coins(BUYER) === $before, '"finished" with less than asked: sent to review, no coins');
 
 echo "Chargebacks\n";
 // coins still there: all taken back, no lock
@@ -425,7 +437,7 @@ $f = founderRow((int)$hm['id']);
 check($f !== null && $f['name'] === 'Half Moon' && coins(BUYER) === $before && (int)$f['delivered_at'] === 0, 'Half Moon bought with crypto: recorded, nothing delivered before the launch');
 $ipn = ['payment_id' => (int)$hm['provider_payment_id'], 'invoice_id' => (int)$hm['provider_ref'], 'payment_status' => 'finished', 'price_amount' => 49.99, 'price_currency' => 'usd', 'order_id' => $hm['order_ref']];
 [$status, $body] = send_nowpayments_ipn(['payment_status' => 'sending'] + $ipn);
-check(str_contains($body, 'already_credited') && (int)one('SELECT COUNT(*) FROM lunaris_founders WHERE payment_id = ?', [$hm['id']]) === 1, 'a second "paid" IPN: still one pack');
+check(str_contains($body, 'ignored') && (int)one('SELECT COUNT(*) FROM lunaris_founders WHERE payment_id = ?', [$hm['id']]) === 1, 'a "sending" IPN afterwards: ignored, still one pack');
 [, $url, $refusal] = order($b, BUYER, 'f_halfmoon', 'stripe', '/founder');
 check($url === '' && str_contains($refusal, 'already has the Half Moon Founder pack'), 'the same pack twice: refused');
 check(str_contains($b->get(SITE . '/characters/Bot+Tester+10')['body'], 'Half Moon Founder'), 'character page shows "Half Moon Founder"');

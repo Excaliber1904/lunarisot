@@ -4,7 +4,8 @@
  *
  * NOWPayments signs its IPN body as HMAC-SHA512 over the JSON with every object's keys sorted. Decoding and
  * re-encoding in PHP can change number spelling (1.2e-5 vs 0.000012), so sortedRaw() re-serialises the body
- * with sorted keys but keeps every number exactly as it arrived.
+ * with sorted keys but keeps every number exactly as it arrived. decodeExact() decodes with every number as that
+ * text, so amounts can be compared exactly (json_decode turns them into floats).
  */
 
 namespace LunarisPayments;
@@ -15,6 +16,7 @@ final class Json
 {
 	private string $s;
 	private int $i = 0;
+	private bool $quoteNumbers = false;
 
 	private function __construct(string $s)
 	{
@@ -24,7 +26,19 @@ final class Json
 	/** The body re-serialised with sorted object keys and the original number literals. */
 	public static function sortedRaw(string $json): string
 	{
+		return self::reserialise($json, false);
+	}
+
+	/** Like json_decode($json, true), but every number comes back as the string it was written as ("1.2e-5"). */
+	public static function decodeExact(string $json): mixed
+	{
+		return json_decode(self::reserialise($json, true), true, 512, JSON_THROW_ON_ERROR);
+	}
+
+	private static function reserialise(string $json, bool $quoteNumbers): string
+	{
 		$parser = new self($json);
+		$parser->quoteNumbers = $quoteNumbers;
 		$parser->skipSpace();
 		$out = $parser->value();
 		$parser->skipSpace();
@@ -83,7 +97,7 @@ final class Json
 		}
 		if (preg_match('/-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/A', $this->s, $m, 0, $this->i)) {
 			$this->i += strlen($m[0]);
-			return $m[0];
+			return $this->quoteNumbers ? '"' . $m[0] . '"' : $m[0];
 		}
 		throw new \InvalidArgumentException('Invalid JSON at offset ' . $this->i);
 	}
