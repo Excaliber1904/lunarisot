@@ -99,6 +99,8 @@ monster.loot = {
 	{ name = "vemiath's infused basalt", chance = 7914, maxCount = 1 },
 	{ name = "violet gem", chance = 7210, maxCount = 5 },
 	{ id = 43895, chance = 1724 }, -- bag you covet
+	{ id = 43961, chance = 1724 }, -- darklight figurine
+	{ id = 44048, chance = 1000 }, -- spiritual horseshoe
 }
 
 monster.attacks = {

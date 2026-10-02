@@ -68,7 +68,22 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- LunarisOT loot (Part D, 2026-10-01): TibiaWiki's loot with its kill statistics (tools/loot-audit skips bosses and empty tables)
+monster.loot = {
+	{ id = 3035, chance = 100000, maxCount = 10 }, -- platinum coin
+	{ id = 5944, chance = 19167 }, -- soul orb
+	{ id = 3031, chance = 100000, maxCount = 370 }, -- gold coin
+	{ id = 21975, chance = 100000 }, -- peacock feather fan
+	{ id = 6558, chance = 30000 }, -- flask of demonic blood
+	{ id = 7368, chance = 50000, maxCount = 15 }, -- assassin star
+	{ id = 6499, chance = 35000 }, -- demonic essence
+	{ id = 7642, chance = 17500, maxCount = 4 }, -- great spirit potion
+	{ id = 3007, chance = 12500 }, -- crystal ring
+	{ id = 21974, chance = 100000 }, -- golden lotus brooch
+	{ id = 3033, chance = 26667, maxCount = 3 }, -- small amethyst
+	{ id = 3070, chance = 16667 }, -- moonlight rod
+	{ id = 7643, chance = 12500, maxCount = 5 }, -- ultimate health potion
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -200 },

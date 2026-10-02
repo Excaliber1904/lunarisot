@@ -40,5 +40,15 @@ return function(t)
 		return table.concat(list, ",")
 	end
 	t.check(ids("The Blazing Time Guardian") == ids("The Time Guardian"), "the Time Guardian's forms share its loot")
+	-- Part D (2026-10-01): the 40 items items.xml lacked, and the owner's choice on Bakragore's Final Taint drops
+	local trophy = entry("Dragon", 44158)
+	t.check(trophy ~= nil and ItemType(44158):getWeight() == 500 and ItemType(44158):isPickupable(), "Dragon: the dragon trophy you can pick up (44158, 5.00 oz)")
+	local scrolls = 0
+	for id = 43946, 43950 do
+		scrolls = scrolls + (entry("Bakragore", id) and 1 or 0)
+	end
+	t.check(scrolls == 0 and entry("Bakragore", 43968) ~= nil, "Bakragore: no promotion scrolls (they need the Final Taint), his amalgamation yes")
+	t.check(#(MonsterType("Monk of the Order"):getLoot() or {}) == 12 and #(MonsterType("Fleshslicer"):getLoot() or {}) == 15, "Monk of the Order (12) and Fleshslicer (15) have loot now")
+	t.check(ItemType(50166):getName() == "light jo staff" and entry("Dawnfly", 51119) ~= nil and entry("Dawnfly", 50166) == nil, "Dawnfly drops the simple jo staff (51119), 50166 is the light jo staff")
 	t.done()
 end

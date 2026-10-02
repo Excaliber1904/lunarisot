@@ -102,6 +102,10 @@ monster.loot = {
 	{ id = 49372, chance = 1639 }, -- spiritualist gem
 	{ id = 49271, chance = 29508, minCount = 11, maxCount = 39 }, -- transcendence potion
 	{ id = 30053, chance = 4918 }, -- dragon figurine
+	{ id = 43961, chance = 1639 }, -- darklight figurine
+	{ id = 44048, chance = 500 }, -- spiritual horseshoe
+	{ id = 43966, chance = 4918 }, -- Chagorz igneous obsidian
+	{ id = 43900, chance = 1639 }, -- darklight geode
 }
 
 monster.attacks = {

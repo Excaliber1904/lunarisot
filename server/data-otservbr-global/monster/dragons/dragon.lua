@@ -110,6 +110,7 @@ monster.loot = {
 	{ name = "dragonbone staff", chance = 170 },
 	{ name = "life crystal", chance = 170 },
 	{ name = "dragon shield", chance = 110 },
+	{ id = 44158, chance = 80 }, -- dragon trophy
 }
 
 monster.attacks = {

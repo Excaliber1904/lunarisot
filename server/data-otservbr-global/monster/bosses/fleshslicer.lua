@@ -67,7 +67,24 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- LunarisOT loot (Part D, 2026-10-01): TibiaWiki's loot with its kill statistics (tools/loot-audit skips bosses and empty tables)
+monster.loot = {
+	{ id = 3031, chance = 100000, maxCount = 172 }, -- gold coin
+	{ id = 3035, chance = 100000, maxCount = 5 }, -- platinum coin
+	{ id = 3030, chance = 46341, maxCount = 5 }, -- small ruby
+	{ id = 3026, chance = 21951, maxCount = 5 }, -- white pearl
+	{ id = 14083, chance = 100000, maxCount = 2 }, -- compound eye
+	{ id = 14082, chance = 100000 }, -- spidris mandible
+	{ id = 14753, chance = 56098, maxCount = 2 }, -- dung ball
+	{ id = 238, chance = 68293, maxCount = 2 }, -- great mana potion
+	{ id = 281, chance = 4878 }, -- giant shimmering pearl
+	{ id = 7643, chance = 31707 }, -- ultimate health potion
+	{ id = 3039, chance = 17073 }, -- red gem
+	{ id = 3346, chance = 31707 }, -- ripper lance
+	{ id = 7413, chance = 9756 }, -- titan axe
+	{ id = 6299, chance = 4878 }, -- death ring
+	{ id = 14246, chance = 2439 }, -- hive bow
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -99 },

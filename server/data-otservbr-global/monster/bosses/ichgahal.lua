@@ -107,6 +107,8 @@ monster.loot = {
 	{ id = 39038, chance = 1000 }, -- royal almandine
 	{ id = 49271, chance = 18056, minCount = 11, maxCount = 35 }, -- transcendence potion
 	{ id = 30053, chance = 2778 }, -- dragon figurine
+	{ id = 44048, chance = 1000 }, -- spiritual horseshoe
+	{ id = 43899, chance = 1000 }, -- cursed wood
 }
 
 monster.attacks = {

@@ -66,7 +66,10 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
+-- LunarisOT loot (Part D, 2026-10-01): TibiaWiki's loot with its kill statistics (tools/loot-audit skips bosses and empty tables)
+monster.loot = {
+	{ id = 3035, chance = 100000 }, -- platinum coin
+}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, skill = 88, attack = 100 },

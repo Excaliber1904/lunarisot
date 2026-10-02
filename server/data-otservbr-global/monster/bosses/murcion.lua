@@ -93,6 +93,8 @@ monster.loot = {
 	{ id = 30060, chance = 34545 }, -- giant emerald
 	{ id = 3036, chance = 20000 }, -- violet gem
 	{ id = 3037, chance = 25455 }, -- yellow gem
+	{ id = 43962, chance = 3636 }, -- putrefactive figurine
+	{ id = 44048, chance = 500 }, -- spiritual horseshoe
 }
 
 monster.attacks = {

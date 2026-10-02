@@ -81,6 +81,7 @@ monster.loot = {
 	{ id = 3039, chance = 4734 }, -- red gem
 	{ id = 3346, chance = 2071 }, -- ripper lance
 	{ id = 3081, chance = 120 }, -- stone skin amulet
+	{ id = 43782, chance = 8284 }, -- lichen gobbler
 }
 
 monster.attacks = {

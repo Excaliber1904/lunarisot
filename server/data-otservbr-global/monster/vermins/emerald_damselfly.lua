@@ -73,13 +73,13 @@ monster.voices = {
 	{ text = "Bzzzzz!", yell = false },
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ id = 3003, chance = 4300 }, -- rope
 	{ name = "gold coin", chance = 90000, maxCount = 18 },
 	{ name = "arrow", chance = 7570, maxCount = 5 },
 	{ name = "health potion", chance = 3580 },
 	{ name = "mana potion", chance = 3550 },
-	{ id = 50166, chance = 3140 }, -- simple jo staff
 	{ id = 17458, chance = 11830 }, -- damselfly wing
 	{ id = 17463, chance = 9970 }, -- damselfly eye
 }

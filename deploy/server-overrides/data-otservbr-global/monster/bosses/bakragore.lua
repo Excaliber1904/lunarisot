@@ -110,6 +110,10 @@ monster.loot = {
 	{ id = 23375, chance = 55224, minCount = 68, maxCount = 110 }, -- supreme health potion
 	{ id = 49271, chance = 17910, minCount = 27, maxCount = 61 }, -- transcendence potion
 	{ id = 30060, chance = 31343, maxCount = 4 }, -- giant emerald
+	{ id = 43968, chance = 5970 }, -- Bakragore's amalgamation
+	{ id = 43961, chance = 1000 }, -- darklight figurine
+	{ id = 43963, chance = 1000 }, -- figurine of Bakragore
+	{ id = 43962, chance = 1000 }, -- putrefactive figurine
 }
 
 monster.attacks = {

@@ -61,6 +61,22 @@ monster.voices = {
 	chance = 10,
 }
 
+-- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
+monster.loot = {
+	{ id = 3031, chance = 13333, maxCount = 14 }, -- gold coin
+	{ id = 3600, chance = 18400 }, -- bread
+	{ id = 9646, chance = 5600 }, -- book of prayers
+	{ id = 11492, chance = 2933 }, -- rope belt
+	{ id = 11493, chance = 1067 }, -- safety pin
+	{ id = 2885, chance = 1333 }, -- brown flask
+	{ id = 2815, chance = 1333 }, -- scroll
+	{ id = 3289, chance = 1067 }, -- staff
+	{ id = 3077, chance = 2667 }, -- ankh
+	{ id = 2914, chance = 533 }, -- lamp
+	{ id = 3551, chance = 533 }, -- sandals
+	{ id = 3061, chance = 800 }, -- life crystal
+}
+
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -130 },
 }
