@@ -106,7 +106,7 @@ function transfer.onSay(player, words, param)
 		return true
 	end
 	name = name:trim()
-	local normalizedName = Game.getNormalizedPlayerName(name)
+	local normalizedName = Game.getExistingPlayerName(name)
 	if not normalizedName then
 		player:sendTextMessage(config.messageStyle, "A player with name " .. name .. " does not exist.")
 		return true

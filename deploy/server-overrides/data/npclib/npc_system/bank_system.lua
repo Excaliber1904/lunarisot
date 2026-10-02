@@ -238,7 +238,7 @@ function Npc:parseBank(message, npc, creature, npcHandler)
 					npcHandler:setTopic(playerId, 0)
 					return true
 				end
-				local playerName = Game.getNormalizedPlayerName(transfer[playerId])
+				local playerName = Game.getExistingPlayerName(transfer[playerId])
 				if playerName then
 					local arrayDenied = {
 						"accountmanager",
@@ -291,7 +291,7 @@ function Npc:parseBank(message, npc, creature, npcHandler)
 			npcHandler:setTopic(playerId, 0)
 			return true
 		end
-		local playerName = Game.getNormalizedPlayerName(transfer[playerId])
+		local playerName = Game.getExistingPlayerName(transfer[playerId])
 		if playerName then
 			local arrayDenied = {
 				"accountmanager",

@@ -17,7 +17,7 @@ function addMoney.onSay(player, words, param)
 	local split = param:split(",")
 	local name = split[1]:trim()
 
-	local normalizedName = Game.getNormalizedPlayerName(name)
+	local normalizedName = Game.getExistingPlayerName(name)
 	if not normalizedName then
 		player:sendCancelMessage("A player with name " .. name .. " does not exist.")
 		return true

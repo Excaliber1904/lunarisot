@@ -182,3 +182,23 @@ function Game.getPlayerAccountId(name)
 	end
 	return 0
 end
+
+-- TibiaOT (A6): the name of an existing character as it is written, or nil. Game.getNormalizedPlayerName loads an offline
+-- character from the database to learn its name and logs "[warning] IOLoginData::loadPlayer" and "[error] Failed to load
+-- player" for a name nobody has, so any player could fill the server log with typos (!transfer, bank NPCs). The
+-- database is asked first (one indexed query); only names that exist are loaded.
+function Game.getExistingPlayerName(name)
+	if type(name) ~= "string" then
+		return nil
+	end
+	name = name:trim()
+	if name == "" or #name > 50 then
+		return nil
+	end
+	local resultId = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = " .. db.escapeString(name) .. " LIMIT 1")
+	if not resultId then
+		return nil
+	end
+	Result.free(resultId)
+	return Game.getNormalizedPlayerName(name)
+end
