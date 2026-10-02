@@ -100,8 +100,8 @@ MoonHunts = {
 		{ id = "spectres", list = 4, name = "Spectres", kills = 600, creatures = { "gazer spectre", "ripper spectre", "burster spectre" } },
 		{ id = "ogres", list = 4, name = "Ogres", kills = 600, creatures = { "ogre rowdy", "ogre ruffian", "ogre sage" } },
 		-- List 5, level 300+
-		-- closed: the hawsers to the island (action ids 30255, 30256) have no script yet, so nobody can reach it
-		{ id = "cobra-bastion", list = 5, name = "Cobra Bastion", kills = 800, creatures = { "cobra assassin", "cobra scout", "cobra vizier" }, closed = "no way onto the island yet" },
+		-- reachable since 2026-10-01: the boat at the broken bridge north of Ankrahmun, level 250+ (cobra_bastion/actions_boat.lua)
+		{ id = "cobra-bastion", list = 5, name = "Cobra Bastion", kills = 800, creatures = { "cobra assassin", "cobra scout", "cobra vizier" } },
 		{ id = "falcon-bastion", list = 5, name = "Falcon Bastion", kills = 800, creatures = { "falcon knight", "falcon paladin" } },
 		{ id = "issavi-sphinxes", list = 5, name = "Issavi Sphinxes", kills = 800, creatures = { "sphinx", "feral sphinx", "lamassu", "manticore", "black sphinx acolyte", "priestess of the wild sun" } },
 		{ id = "infernal-demons", list = 5, name = "Infernal Demons", kills = 800, creatures = { "vexclaw", "grimeleech", "hellflayer" } },
