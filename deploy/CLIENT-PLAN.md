@@ -150,7 +150,9 @@ out, 120-140 ms ping for US players.
 | Pick | Status | Commit | Test |
 |---|---|---|---|
 | Upstream fixes (11 OTClient commits, Lua half) | done | 9e839265 | feasibility run 34/35 + market offer of 19 pieces |
-| Small gaps: developer tools out, boosted creature, Cyclopedia details, font error, zip paths, login news and hints, right-click Report | todo | | |
+| Small gaps: developer tools out, boosted creature, Cyclopedia details, font error, zip paths, login news and hints, right-click Report | done | db9426b4, 2e69d50b (the Helpers button never showed) | feasibility run: 40 of 40 client checks, 0 client errors (`logs/otc-feasibility-20261002-163216`) |
+| Event calendar on the login screen (owner: "check if the event calendar is showing everything correct") | done | eefda05f, 49ba3b95 | `p4_client_calendar` 25/25 |
+| Login screen (owner: "make readability better and more pleasing"; then "make sure everything lines up properly and displays well") | done (owner's picks: Lato for titles and buttons; no Debug Info button) | 725f5237 and the login-screen layout commit | feasibility run 42 of 42 with `login_layout` and `debug_info`, 0 client errors (`logs/otc-feasibility-20261002-180010`); pictures at 1020 x 644, 1280 x 800, 1920 x 1080 and maximized (`deploy/ltc/login-shot.ps1`), the game's two longest names and five long events |
 | Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | todo | | |
 | Wheel of Destiny and Gem Atelier (our own window and art) | todo | | |
 | Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
@@ -169,9 +171,9 @@ Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosme
 ## 6. Findings (not fixed on the spot)
 
 1. `config.ini` asks for the removed Microsoft font `verdana-bold`: three errors at every start (the client falls back
-   to a bitmap font).
+   to a bitmap font). **Fixed** (db9426b4).
 2. The Windows zip stores its paths with backslashes (PowerShell 5.1's zip writer); Windows Explorer copes, other
-   unzip tools may not.
+   unzip tools may not. **Fixed** (db9426b4: the build writes "/" paths).
 3. Phones count 1 MB as 1,000,000 bytes: our APKs show as 158 MB and 254 MB on a phone, not 150 and 242.
 4. Google's Android developer verification covers website APKs worldwide from 2027: registering costs $25 and an ID
    (owner).
@@ -179,6 +181,14 @@ Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosme
    today: the server helper brings it back; `deploy/tests/bots_home.lua`).
 6. The official client package's `client.exe` has a broken CipSoft signature after our patch: Windows 11 Smart App
    Control blocks it. Signing it with our certificate would put our name on CipSoft's program (owner's call).
+7. `build-ltc.ps1 -Out deploy\out\dev` (a relative path) built a client without any of our fixes and said nothing: git
+   skipped them. **Fixed**: full path, a stop when the stage is inside a git repository, each diff checked to be in.
+8. OTClient's word wrap can leave a line wider than its box, and the end is cut off ("Dragonking Zyrtarc"). **Fixed on
+   the login screen** (its panels break their own lines); other wrapped texts in the game may lose a letter the same way
+   (tracker finding).
+9. The top bar has OTClient's "Debug Info" button (engine statistics) on the login screen and in the game: a developer
+   tool like the ones removed, though support could ask for its numbers on a slow PC. **Owner (2026-10-02): no button,
+   Ctrl+Alt+D still opens it** (done).
 
 ## 9. Sources
 
