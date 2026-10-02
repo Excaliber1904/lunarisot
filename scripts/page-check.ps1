@@ -5,7 +5,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\page-check.ps1 -Urls /,events,moonhunts [-Widths 1280,375]
 #       [-UrlFile pages.txt] [-Out logs\page-check-x] [-BaseUrl http://127.0.0.1:8080] [-MaxHeight 6000]
-#       [-TimeoutSec 30] [-SettleMs 800] [-MinOverflowPx 1] [-SaveHtml]
+#       [-TimeoutSec 30] [-SettleMs 800] [-MinOverflowPx 1] [-SaveHtml] [-Cookie "PHPSESSID=..."]
 #
 # -Urls / -UrlFile (one per line, # = comment): paths on -BaseUrl or full URLs. MyAAC writes <base href> from its
 # site_url (here http://localhost:8080): with another host name in -BaseUrl the page's fonts load cross-origin and fail
@@ -22,7 +22,10 @@ param(
 	[int]$TimeoutSec = 30,
 	[int]$SettleMs = 800,
 	[int]$MinOverflowPx = 1,
-	[switch]$SaveHtml
+	[switch]$SaveHtml,
+	# "name=value" set for -BaseUrl's host before the first page, e.g. a session cookie from a scripted login to check
+	# pages behind a login (the tool itself still never logs in or submits a form)
+	[string]$Cookie = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -449,6 +452,13 @@ try {
 
 	foreach ($m in 'Page.enable', 'Runtime.enable', 'Log.enable') { Invoke-Cdp $m | Out-Null }
 	Invoke-Cdp 'Page.setLifecycleEventsEnabled' @{ enabled = $true } | Out-Null
+	if ($Cookie -match '^([^=;\s]+)=([^;\s]*)$') {
+		Invoke-Cdp 'Network.enable' | Out-Null
+		$set = Invoke-Cdp 'Network.setCookie' @{ name = $Matches[1]; value = $Matches[2]; url = $BaseUrl; path = '/' }
+		if (-not $set['success']) { throw 'Could not set the cookie given with -Cookie' }
+	} elseif ($Cookie) {
+		throw '-Cookie takes one "name=value"'
+	}
 	# keep every resource in the timing list (the default keeps 250), so the list of other hosts is complete
 	Invoke-Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = 'try { performance.setResourceTimingBufferSize(100000) } catch (e) { }' } | Out-Null
 	$desktopUa = ((Invoke-Cdp 'Browser.getVersion')['userAgent']) -replace 'Headless', ''
