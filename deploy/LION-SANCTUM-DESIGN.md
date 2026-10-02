@@ -239,6 +239,18 @@ The Quest Log texts are ours too (D-AF9; "/" = a new paragraph, `ancient_feud.lu
 ## Findings (to the tracker)
 
 - Daniel Steelsoul lacks the rest of his CipSoft talk and The Curse Spreads missions ("curse", "moon", "were",
-  Maeryn, Grimvale...): N4.
-- The four bosses: 10 hours between fights here, TibiaWiki BR says 20 hours: check.
+  Maeryn, Grimvale...): N4. **Follow-up chat 2026-10-02:** his 42 plain topics added (N3 block, CipSoft's
+  transcript, his greeting as CipSoft's); The Curse Spreads stays N4.
+- The four bosses: 10 hours between fights here, TibiaWiki BR says 20 hours: check. **Done 2026-10-02 (owner): 20
+  hours** (TibiaWiki EN and BR; Canary and Crystal Server had 10).
 - Halif, Mugluf and Asima also have a second spawn far outside the world (N2 follow-up (8)).
+
+## Follow-up chat (2026-10-02)
+
+- The level 8/9 engine quirk that drifted Bot Tester 2: `LevelStats` guard (PATCHES row), `p3_moon_hunts` restores
+  the stats itself.
+- One real boss kill end to end (`af11_boss_kill`): Yirkas through its slab and room, the egg added by the D-AF5
+  rule in the reward chest, the statue takes it.
+- The talking skulls at the real night and day (`af12_skull_clock`).
+- Domizian's look (D-AF7 changed) and the stump (D-AF15 built).
+- The owner's playtest guide: `deploy/LION-SANCTUM-PLAYTEST.md`.
