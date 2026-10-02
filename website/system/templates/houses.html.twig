@@ -9,10 +9,12 @@ Here you can see the list of all available houses, flats{{ guildString }}.
 Click on any view button to get more information about a house or adjust
 the search criteria and start a new search.
 <br><br>
-{% if cleanOldHouse is not empty or rentType != 'never' %}
-	Every morning during global server save there is automatic house cleaning. Server delete house owners who have not logged in last {{ cleanOldHouse }} days{% if rentType != 'never' %} or have not paid {{ rentType }} house rent. Remember to leave money for a rent in {% if config.lua.bankSystem is not empty %}your house bank or {% else %}depo in same city where you have house!{% endif %}{% else %}.{% endif %}
-	<br><br>
-{% endif %}
+{# LunarisOT's house rules (deploy/SERVER-INFO.md, "Houses"); MyAAC's text described another engine's cleaning #}
+<b>How houses work</b><br>
+Buy one through the house auction in the game client's Cyclopedia ({{ config.lua.daysToCloseBid }}-day auctions).<br>
+Rent is taken from your bank every 7 days.<br>
+A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without logging in (10 for VIP accounts).<br>
+<br>
 
 {% if houses is not empty or housesSearch %}
 <table border="0" cellspacing="1" cellpadding="4" width="100%">
