@@ -282,8 +282,8 @@ in-game currency" when opening the business account** (PayPal's Acceptable Use P
   checkbox (Terms and Privacy), "See you in Tibia!", the meta keywords, the rune pictures, the menu script error, test
   characters and "Test Guild" out of public lists, the Privacy page (name what still loads from outside, e.g. the
   outfit pictures, until we host them).
-- **D-W13, pre-approved, to confirm: no outside requests** except the outfit-picture service (disclosed until we draw
-  outfits ourselves, chat 2) and the payment providers at checkout.
+- **D-W13, pre-approved, to confirm: no outside requests** except the payment providers at checkout. Done 2026-10-02:
+  outfit and mount pictures are drawn by us too (/outfit, animated; 99c2dec0), so no page loads anything from elsewhere.
 - **Done in chat 1:** every stale item above except the test characters (a launch-day wipe) and the FAQ/Changelog
   (hidden; chat 2 writes ours); the menu and settings through `setup/myaac-bootstrap.php`; the first news post said
   "The server is up." under a countdown (now: when we open and what to do until then); the Privacy page names Discord
@@ -314,7 +314,7 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 | D-W10 | Phone layer for the whole site | pre-approved, to confirm |
 | D-W11 | Payment marks; Apple Pay off; NOWPayments off at launch; PayPal pre-approval | owner 2026-10-02 |
 | D-W12 | Stock pages hidden; menu of working, current pages | pre-approved, to confirm |
-| D-W13 | No outside requests except outfit pictures (disclosed) and checkout | pre-approved, to confirm |
+| D-W13 | No outside requests except checkout (outfit pictures ours since 2026-10-02) | pre-approved, to confirm; built |
 
 ## 12. Owner actions
 
