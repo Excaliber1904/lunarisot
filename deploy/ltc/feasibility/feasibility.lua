@@ -14,6 +14,7 @@ local SIGNALS = {
 	'onPreyFreeRerolls', 'onPreyTimeLeft', 'onPreyRerollPrice', 'onPreyListSelection', 'onPreyWildcardSelection',
 	'onPreySelectionChangeMonster', 'onDestinyWheel', 'onOpenForge', 'onBrowseForgeHistory', 'onParseBestiaryRaces',
 	'onParseBestiaryOverview', 'onUpdateBestiaryMonsterData', 'onUpdateBestiaryCharmsData', 'onParseSendBosstiary',
+	'onParseCyclopediaCharacterInspection',
 	'onParseBosstiarySlots', 'onParseCyclopediaCharacterGeneralStats', 'onParseCyclopediaCharacterCombatStats',
 	'onCyclopediaCharacterRecentDeaths', 'onParseCyclopediaCharacterBadges', 'onParseItemDetail',
 	'onProcessHighscores', 'onWeaponProficiency', 'onWeaponProficiencyExperience', 'onQuestLog', 'onQuestLine',
@@ -170,7 +171,30 @@ end)
 step(72, 'bestiary', cyclopedia('bestiary'), { 'onParseBestiaryRaces', 'onParseBestiaryOverview' })
 step(78, 'charms', cyclopedia('charms'), { 'onUpdateBestiaryCharmsData' })
 step(84, 'bosstiary', cyclopedia('bosstiary'), { 'onParseSendBosstiary' })
-step(90, 'character', cyclopedia('character'), { 'onParseCyclopediaCharacterGeneralStats' })
+-- the Character page shows the server's own description lines (loyalty title, prey, outfit...) instead of OTClient's
+-- "?" placeholders (deploy/ltc/fixes/cyclopedia-character-details.diff)
+step(90, 'character', cyclopedia('character'), function(before)
+	local n = count('onParseCyclopediaCharacterInspection') - (before.onParseCyclopediaCharacterInspection or 0)
+	local ok, lines = pcall(function()
+		local texts = {}
+		-- (the page's widgets are locals of the Cyclopedia: found by their ids)
+		local details = rootWidget:recursiveGetChildById('InfoBase'):recursiveGetChildById('DetailsBase'):getChildById('List')
+		for _, child in ipairs(details:getChildren()) do
+			if child:getText() ~= '' then
+				texts[#texts + 1] = child:getText()
+			end
+		end
+		return texts
+	end)
+	lines = ok and lines or {}
+	local placeholders = 0
+	for _, line in ipairs(lines) do
+		if line:find(': %?$') then
+			placeholders = placeholders + 1
+		end
+	end
+	return n > 0 and #lines >= 2 and placeholders == 0, string.format('server details x%d, %d lines, %d "?" (%s)', n, #lines, placeholders, table.concat(lines, ' | '))
+end)
 step(96, 'houses', cyclopedia('houses'), function()
 	return true, 'see the screenshot (house list)'
 end)
@@ -265,8 +289,29 @@ step(194, 'party', function()
 	if friend then
 		g_game.partyInvite(friend:getId())
 	end
-	local rat = findCreature('Rat')
-	if rat then
+	-- right-click "Report Player" (modules/game_lunaris_report): offered for other players only; the window sends
+	-- "!report <name>, <reason>". The words are caught here, not sent (the server's !report has its own tests)
+	if modules.game_lunaris_report then
+		local talk = g_game.talk
+		local ok, err = pcall(function()
+			local hooks = modules.game_interface.hookedMenuOptions.lunarisReport or {}
+			local hook = hooks[tr('Report Player')]
+			local offered = hook ~= nil and friend ~= nil and hook.condition(nil, nil, nil, friend) and not hook.condition(nil, nil, nil, localPlayer())
+			local said
+			g_game.talk = function(text)
+				said = text
+			end
+			modules.game_lunaris_report.show('Bot Tester 1')
+			modules.game_lunaris_report.send()
+			g_game.talk = talk
+			extraCheck('report_player', offered and said == '!report Bot Tester 1, Bot or cheating', string.format('menu for other players only: %s; sends: %s', tostring(offered), tostring(said)))
+		end)
+		g_game.talk = talk
+		if not ok then
+			extraCheck('report_player', false, 'error ' .. tostring(err))
+		end
+	end
+	local rat = findCreature('Rat')	if rat then
 		scheduleEvent(function()
 			g_game.attack(rat)
 		end, 1000)
@@ -344,8 +389,7 @@ step(224, 'death', function()
 	end)
 	-- the helper kills the character at 226 (with all blessings)
 end, { 'onDeath' })
-local function finish()
-	local pass, fail = 0, 0
+local function finish()	local pass, fail = 0, 0
 	for _, r in ipairs(results) do
 		if r.ok then
 			pass = pass + 1
@@ -475,7 +519,14 @@ function LunarisFeasibility.init()
 	end
 	connect(g_game, handlers)
 	log('start; write dir ' .. g_resources.getWriteDir())
-
+	-- no developer tools for players (build-ltc.ps1 leaves out the Lua terminal, the interface editor, the HTML sample)
+	local devTools = {}
+	for _, name in ipairs({ 'client_terminal', 'dev_otui', 'game_htmlsample' }) do
+		if g_modules.getModule(name) then
+			devTools[#devTools + 1] = name
+		end
+	end
+	extraCheck('no_dev_tools', #devTools == 0, #devTools == 0 and 'none of client_terminal, dev_otui, game_htmlsample' or table.concat(devTools, ', '))
 	scheduleEvent(function()
 		local EnterGame = _G.EnterGame -- client_entergame is not sandboxed: its tables are globals
 		-- (the client asks our login server for players online, the event schedule and the boosted creature by itself at
@@ -483,8 +534,20 @@ function LunarisFeasibility.init()
 		scheduleEvent(function()
 			-- the text fields directly: EnterGame.setAccountName/setPassword expect an encrypted value (saved settings) and
 			-- g_crypt.decrypt crashes the client on plain text
-			rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
-			rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
+			-- the login screen (deploy/ltc/fixes/login-news-hints.diff): our news and hints in the left panel, today's
+			-- boosted creature and boss on the right (both stayed empty in OTClient 4.1)
+			pcall(function()
+				local title = rootWidget:recursiveGetChildById('showOffWindowText'):getText()
+				local menu = modules.client_bottommenu
+				local hint = menu and menu.lunarisHintWidget and menu.lunarisHintWidget:recursiveGetChildById('description'):getText() or ''
+				extraCheck('login_hints', title ~= '' and title ~= 'Random Hint' and hint ~= '', string.format('"%s": %s', title, hint:sub(1, 90)))
+				local boosted = rootWidget:recursiveGetChildById('boostedWindow')
+				local creature = boosted:recursiveGetChildById('creature')
+				local boss = boosted:recursiveGetChildById('boss')
+				extraCheck('login_boosted', creature:isVisible() and boss:isVisible(), string.format('creature shown %s, boss shown %s, game files loaded %s',
+					tostring(creature:isVisible()), tostring(boss:isVisible()), tostring(modules.game_things.isLoaded())))
+			end)
+			rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)			rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
 			log('calling EnterGame.doLogin')
 			EnterGame.doLogin()
 			log('EnterGame.doLogin returned')

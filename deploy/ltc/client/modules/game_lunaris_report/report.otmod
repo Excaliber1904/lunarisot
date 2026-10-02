@@ -1,0 +1,13 @@
+Module
+  name: game_lunaris_report
+  description: LunarisOT - right-click a player, Report Player (sends !report to the team, D22)
+  author: LunarisOT
+  sandboxed: true
+  autoload: true
+  // after the game interface (OTClient loads mods and modules from 1000 on once game_interface is up): a lower
+  // number loaded game_interface before the styles and logged 5 errors at start
+  autoload-priority: 1200
+  dependencies: [ game_interface ]
+  scripts: [ report ]
+  @onLoad: init()
+  @onUnload: terminate()

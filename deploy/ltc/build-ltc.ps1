@@ -21,7 +21,10 @@ param(
 	[int]$AndroidVersionCode = 1,
 	# the client's settings folder in %APPDATA%\lunarisot\ and its log name; a test build (-SettingsName
 	# lunarisclient-test) never shares settings with a player's client running on the same PC
-	[string]$SettingsName = 'lunarisclient'
+	[string]$SettingsName = 'lunarisclient',
+	# stop after step 2c: OTClient's files with the upstream fixes and ours, before our overlay and text patches (the
+	# base deploy/ltc/make-fix.ps1 makes new fixes against)
+	[switch]$FixBase
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -52,6 +55,9 @@ try { [IO.Compression.ZipFileExtensions]::ExtractToFile($apk.GetEntry('assets/da
 Remove-Item "$stage\mods\game_bot" -Recurse -Force
 Remove-Item "$stage\modules\game_wheel" -Recurse -Force
 Get-ChildItem "$stage\data\fonts" -Recurse -Filter *.ttf | Remove-Item -Force
+# developer tools players should not have (each had a button in the top bar): a Lua terminal (Ctrl+T) that runs any
+# script, an interface editor and an HTML sample window
+foreach ($dev in 'client_terminal', 'dev_otui', 'game_htmlsample') { Remove-Item "$stage\modules\$dev" -Recurse -Force }
 
 # 2b. fixes OTClient made after this release, taken from its main branch (deploy/ltc/upstream/*.diff, the Lua half of
 #     each commit; deploy/upstream/otclient-4.1-to-main.md says why each one matters). git apply refuses a patch whose
@@ -74,6 +80,11 @@ try {
 	Pop-Location
 	Remove-Item Env:\GIT_CEILING_DIRECTORIES -ErrorAction SilentlyContinue
 }
+if ($FixBase) {
+	Remove-Item $tmp -Recurse -Force
+	"fix base in $stage"
+	return
+}
 
 # 3. our overlay (helpers, wheel stub, art)
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
@@ -93,12 +104,21 @@ function Edit-Regex([string]$file, [string]$pattern, [string]$replacement) {
 	if ($count -ne 1) { throw "patch for $file matched $count times: $pattern" }
 	[IO.File]::WriteAllText($path, [regex]::Replace($text, $pattern, $replacement), (New-Object Text.UTF8Encoding $false))
 }
+function Edit-All([string]$file, [string]$old, [string]$new, [int]$expected) {
+	$path = "$stage\$file"
+	$text = [IO.File]::ReadAllText($path)
+	$count = ([regex]::Matches($text, [regex]::Escape($old))).Count
+	if ($count -ne $expected) { throw "patch for $file matched $count times (expected $expected): $old" }
+	[IO.File]::WriteAllText($path, $text.Replace($old, $new), (New-Object Text.UTF8Encoding $false))
+}
 $loginUri = [Uri]$LoginUrl
 # our login server and website; no download of CipSoft files from a third-party repository (we ship our own copy)
 Edit-Text 'init.lua' '--status = "http://localhost/login.php"' "status = `"$LoginUrl`""
 Edit-Text 'init.lua' '--websites = "http://localhost/?subtopic=accountmanagement"' "websites = `"$WebsiteUrl/account/manage`""
 Edit-Text 'init.lua' '--createAccount = "http://localhost/clientcreateaccount.php"' "createAccount = `"$WebsiteUrl/account/create`""
-Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' "getCoinsUrl = `"$WebsiteUrl/coins`""
+# (hints and news: the login screen's panel, deploy/ltc/fixes/login-news-hints.diff; the same hints as the official
+# client's Hint panel)
+Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' "getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`""
 Edit-Regex 'init.lua' '(clientAssets = \{\s*enabled = )true' '${1}false'
 Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' ('["' + $LoginUrl + '"] = {' + "`n            port = $($loginUri.Port),")
 # plain HTTP only for an http:// address (local tests); https:// (the VPS) makes the client use HTTPS
@@ -108,8 +128,23 @@ Edit-Text 'init.lua' 'g_app.setName("OTClient - Redemption");' 'g_app.setName("L
 if ($SettingsName -notmatch '^[a-z0-9-]+$') { throw "-SettingsName: lower-case letters, digits and - only" }
 Edit-Text 'init.lua' 'g_app.setCompactName("otclient");' "g_app.setCompactName(`"$SettingsName`");"
 Edit-Text 'init.lua' 'g_app.setOrganizationName("otcr");' 'g_app.setOrganizationName("lunarisot");'
-# the bot is gone, so the mod loader must not ask for it
+# the version players see on the login screen (and tell support): OTClient's release and our build (the day it was
+# built and the git commit; "+" when the tree had changes not committed yet)
+$gitHead = (& "$R\tools\git\cmd\git.exe" -C $R rev-parse --short=8 HEAD).Trim()
+$gitDirty = [bool](& "$R\tools\git\cmd\git.exe" -C $R status --porcelain -- deploy/ltc)
+$buildId = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $gitHead + $(if ($gitDirty) { '+' } else { '' })
+Edit-Text 'init.lua' 'g_app.setOrganizationName("lunarisot");' ('g_app.setOrganizationName("lunarisot");' + "`nLUNARIS_VERSION = `"$Version`"`nLUNARIS_BUILD = `"$buildId`"")
+Edit-Regex 'modules\client_background\background.lua' '(?s)clientVersionLabel:setText\(g_app\.getName\(\).*?g_app\.getBuildArch\(\)\)' "clientVersionLabel:setText('Lunaris Client ' .. LUNARIS_VERSION .. '\n' .. LUNARIS_BUILD) -- Lunaris Client (was OTClient's ""Rev 0.000 (desenv)"")"
+# the bot is gone, so the mod loader must not ask for it; nor the client for the terminal
 Edit-Text 'mods\client_mods\mods.otmod' "    - game_bot`n" ''
+Edit-Text 'modules\client\client.otmod' "    - client_terminal`n" ''
+# the interface font was a Microsoft TrueType font we leave out (three errors at every start; the client fell back to
+# its default bitmap font, which is now named here)
+Edit-Text 'config.ini' 'widget = verdana-bold|10|0|black' 'widget = verdana-11px-antialised'
+# three condition tooltips (drunk, underwater, hungry) name another server, RubinOT (four times)
+Edit-All 'modules\gamelib\player.lua' 'RubinOT' 'LunarisOT' 4
+# the login screen's "Manage Account" button was too narrow for its text (it showed "nage Acco")
+Edit-Text 'modules\client_topmenu\topmenu.lua' "            nil, openManagerAccounts)`n" "            nil, openManagerAccounts)`n        managerAccountsButton:setWidth(110) -- Lunaris Client: room for the whole text`n"
 # keep the login request alive while it runs: it was only a local, and the garbage collector could free it while the
 # request ran on another thread (OTClient 4.1 crashed after loading the game files in our feasibility run)
 Edit-Text 'modules\client_entergame\entergame.lua' "    local http = LoginHttp.create()`n" "    G.loginHttp = LoginHttp.create() -- Lunaris Client: kept until the next login (used by another thread)`n    local http = G.loginHttp`n"
@@ -144,13 +179,6 @@ local default_info = {
 }
 '@
 Edit-Regex 'modules\client_bottommenu\bottommenu.lua' '(?s)local default_info = \{.*?\n\}\n' ($hints.Replace("`r`n", "`n"))
-function Edit-All([string]$file, [string]$old, [string]$new, [int]$expected) {
-	$path = "$stage\$file"
-	$text = [IO.File]::ReadAllText($path)
-	$count = ([regex]::Matches($text, [regex]::Escape($old))).Count
-	if ($count -ne $expected) { throw "patch for $file matched $count times (expected $expected): $old" }
-	[IO.File]::WriteAllText($path, $text.Replace($old, $new), (New-Object Text.UTF8Encoding $false))
-}
 Edit-All 'modules\client_options\styles\misc\help.otui' 'g_platform.openUrl("https://github.com/mehah/otclient/wiki")' "g_platform.openUrl(`"$WebsiteUrl`")" 2
 Edit-Text 'modules\game_store\game_store.lua' 'WEBSITE_GETCOINS = "https://github.com/mehah/otclient",' "WEBSITE_GETCOINS = `"$WebsiteUrl/coins`","
 Edit-Text 'modules\client_entergame\entergame.otui' "    @onClick: |`n      self:disable()`n      createWidgetAccount()`n" "    @onClick: g_platform.openUrl(Services.createAccount)`n"
@@ -173,6 +201,12 @@ Edit-Text $md "                choiceWidget.choiceIndex = i`n" "                
 Edit-Text $md "    calculateAndSetWidth(ui, messageLabel, buttonsWidth, message)`n" "    calculateAndSetWidth(ui, messageLabel, buttonsWidth, message, choicesWidth)`n"
 Edit-Text $md "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidth() * 0.9) -- html not work `"Width:100%`"`n" "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidth() * 0.9) -- html not work `"Width:100%`"`n    local list = controllerModal:findWidget('#choiceList') -- Lunaris Client: each choice as wide as the list`n    for _, child in ipairs(list:getChildren()) do`n        child:setWidth(list:getWidth() - 16)`n    end`n"
 
+# 4b. nothing a player reads may name another server (OTClient 4.1 shipped "RubinOT" in three tooltips): the build
+#     stops when a new OTClient brings such a text back
+$foreign = Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in '.lua', '.otui', '.html', '.css', '.json', '.otml' } |
+	Select-String -Pattern '(?i)\b(rubinot|aurera|gunzodus|kivera)\b' | Where-Object { $_.Line -notmatch '^\s*(--|//)' -and $_.Line -notmatch 'description:\s*Preys, sponsored by' }
+if ($foreign) { throw ("another server's name in the client: " + (($foreign | Select-Object -First 5 | ForEach-Object { "$($_.Path.Substring($stage.Length + 1)):$($_.LineNumber)" }) -join ', ')) }
+
 # 5. the game files of our 15.11 client (assets, sounds)
 $client = "$R\client"
 New-Item -ItemType Directory -Force "$stage\data\things\1511", "$stage\data\sounds\1511" | Out-Null
@@ -186,7 +220,19 @@ Copy-Item "$PSScriptRoot\LICENSES.txt" "$stage\LICENSES.txt" -Force
 Remove-Item $tmp -Recurse -Force
 $zip = "$Out\LunarisClient-$Version-windows.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-[IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+# entry names with "/" (ZipFile.CreateFromDirectory in Windows PowerShell 5.1 writes "\", which unzip tools other than
+# Windows' own may not take as folders)
+$zipStream = [IO.File]::Open($zip, 'Create')
+$zipArchive = New-Object IO.Compression.ZipArchive($zipStream, [IO.Compression.ZipArchiveMode]::Create)
+try {
+	foreach ($file in Get-ChildItem $stage -Recurse -File) {
+		$rel = 'LunarisClient/' + $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
+		[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipArchive, $file.FullName, $rel, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+	}
+} finally {
+	$zipArchive.Dispose()
+	$zipStream.Dispose()
+}
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText("$zip.sha256", "$hash  $(Split-Path -Leaf $zip)`n")
 "{0}  {1:N1} MB  sha256 {2}" -f (Split-Path -Leaf $zip), ((Get-Item $zip).Length / 1MB), $hash

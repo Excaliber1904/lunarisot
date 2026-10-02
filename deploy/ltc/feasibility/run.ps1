@@ -122,5 +122,8 @@ try {
 		if ($writeDir -and (Test-Path $writeDir)) { Get-ChildItem $writeDir -Recurse -Filter 'feas_*.png' | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-15) } | Copy-Item -Destination $out }
 	} catch { Write-Host "collecting the results failed: $_" }
 }
-Get-Content "$out\otclient.log" -ErrorAction SilentlyContinue | Select-String '\[FEAS\]|ERROR|rror' | ForEach-Object { $_.Line }
+Get-Content "$out\otclient.log" -ErrorAction SilentlyContinue | Select-String '\[FEAS\]|ERROR|rror' | Where-Object { $_.Line -notmatch 'Invalid thing type client id 0' } | ForEach-Object { $_.Line }
+# the client's own errors, besides the known harmless one (the bestiary lists item-shaped creatures)
+$clientErrors = @(Get-Content "$out\otclient.log" -ErrorAction SilentlyContinue | Select-String '\[error\]' | Where-Object { $_.Line -notmatch 'Invalid thing type client id 0' })
+Write-Host ("Client log errors (besides 'Invalid thing type client id 0'): {0}" -f $clientErrors.Count)
 Write-Host "Results in $out"

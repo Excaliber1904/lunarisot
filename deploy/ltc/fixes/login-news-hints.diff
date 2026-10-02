@@ -1,0 +1,150 @@
+diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
+index c1a4973..1c7aa39 100644
+--- a/modules/client_bottommenu/bottommenu.lua
++++ b/modules/client_bottommenu/bottommenu.lua
+@@ -74,6 +74,7 @@ function init()
+         monsterOutfit:setVisible(false)
+         bossOutfit:setVisible(false)
+         widget:resize(widget:getWidth(), description:getHeight())
++        lunarisHintWidget = widget -- Lunaris Client: news and hints go here (loadLunarisEntries)
+ 
+         monsterImage = boostedWindow:recursiveGetChildById('monsterImage')
+         bossImage = boostedWindow:recursiveGetChildById('bossImage')
+@@ -86,13 +87,113 @@ function init()
+     if g_game.isOnline() then
+         hide()
+     end
++    -- Lunaris Client: our news and hints a few seconds after the start, when the client's own login-screen requests
++    -- are done (asking the login server again while they ran crashed OTClient 4.1)
++    lunarisLoadEvent = scheduleEvent(loadLunarisEntries, 6000)
+ end
+ 
+ function terminate()
++    removeEvent(lunarisLoadEvent)
++    removeEvent(lunarisHintEvent)
+     bottomMenu:destroy()
+     calendarWindow:destroy()
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/login-news-hints.diff): this panel shows LunarisOT's latest website news and the
++-- website's hints (the next events and tips, the official client's Hint panel: /client/hints), one at a time, a new
++-- one every 12 seconds. The fixed hints above stay when neither service answers.
++local LUNARIS_HINT_SECONDS = 12
++local lunarisEntries = {}
++local lunarisIndex = 0
++lunarisHintWidget = nil
++lunarisLoadEvent = nil
++lunarisHintEvent = nil
++
++local function plainText(text)
++    text = tostring(text or ''):gsub('<[^>]*>', ' '):gsub('&nbsp;', ' '):gsub('&quot;', '"'):gsub('&#0*39;', "'")
++        :gsub('&lt;', '<'):gsub('&gt;', '>'):gsub('&amp;', '&'):gsub('%s+', ' ')
++    return (text:gsub('^ ', ''):gsub(' $', ''))
++end
++
++function showLunarisEntry()
++    if not lunarisHintWidget or lunarisHintWidget:isDestroyed() or #lunarisEntries == 0 then
++        return
++    end
++    lunarisIndex = lunarisIndex % #lunarisEntries + 1
++    local entry = lunarisEntries[lunarisIndex]
++    local description = lunarisHintWidget:recursiveGetChildById('description')
++    -- no tr() here: it runs string.format, and hints have a "%" in them ("+50% experience")
++    showOffWindow.title:setText(entry.title)
++    description:setText(entry.text)
++    description:setTooltip(entry.url and 'Open it on the website' or '')
++    description.onClick = function()
++        if entry.url then
++            g_platform.openUrl(entry.url)
++        end
++    end
++    lunarisHintWidget:resize(lunarisHintWidget:getWidth(), description:getHeight())
++end
++
++function loadLunarisEntries()
++    lunarisLoadEvent = nil
++    local news, hints -- nil = no answer yet; false/{} = nothing to show
++    local function done()
++        if news == nil or hints == nil then
++            return
++        end
++        local entries = {}
++        if news then
++            entries[#entries + 1] = news
++        end
++        for _, hint in ipairs(hints) do
++            entries[#entries + 1] = hint
++        end
++        if #entries == 0 then
++            return
++        end
++        lunarisEntries = entries
++        lunarisIndex = 0
++        showLunarisEntry()
++        if not lunarisHintEvent then
++            lunarisHintEvent = cycleEvent(showLunarisEntry, LUNARIS_HINT_SECONDS * 1000)
++        end
++    end
++    if Services.hints and Services.hints ~= '' then
++        HTTP.getJSON(Services.hints, function(data, err)
++            hints = {}
++            if not err and type(data) == 'table' then
++                for _, hint in ipairs(data) do
++                    if type(hint) == 'table' and hint.title and hint.richText then
++                        hints[#hints + 1] = { title = plainText(hint.title), text = plainText(hint.richText) }
++                    end
++                end
++            end
++            done()
++        end)
++    else
++        hints = {}
++    end
++    if Services.status and Services.status ~= '' then
++        -- the login server's "news" answer (the official client's Compendium): the website's news, newest first
++        HTTP.post(Services.status, json.encode({ type = 'news' }), function(message, err)
++            news = false
++            if not err and type(message) == 'string' then
++                local ok, data = pcall(json.decode, message:match('{.*}') or '')
++                local first = ok and type(data) == 'table' and type(data.gamenews) == 'table' and data.gamenews[1]
++                if type(first) == 'table' and first.headline then
++                    news = {
++                        title = 'Latest News, ' .. os.date('%d %b %Y', tonumber(first.publishdate) or os.time()),
++                        text = plainText(first.headline) .. (Services.news and ' (click to read it)' or ''),
++                        url = Services.news
++                    }
++                end
++            end
++            done()
++        end, false)
++    else
++        news = false
++    end
++end
+ function hide()
+     bottomMenu:hide()
+     bottomMenu:lower()
+@@ -539,9 +640,21 @@ end
+ 
+ function setBoostedCreatureAndBoss(data)
+     if not modules.game_things.isLoaded() then
+-        return
++        -- Lunaris Client (deploy/ltc/fixes/login-news-hints.diff): the game files only loaded at login, so this panel
++        -- stayed empty on the login screen. With one server and one version, load them now (the login then finds
++        -- that version already set and loads nothing again)
++        local version
++        for _, server in pairs(Servers_init or {}) do
++            version = tonumber(server.protocol)
++        end
++        if version and g_game.getClientVersion() == 0 then
++            g_game.setClientVersion(version)
++            g_game.setProtocolVersion(g_game.getClientProtocolVersion(version))
++        end
++        if not modules.game_things.isLoaded() then
++            return
++        end
+     end
+-
+     -- file name for error reporting
+     local fileName = debug.getinfo(1, "S").source -- current file name - bottommenu.lua
+ 

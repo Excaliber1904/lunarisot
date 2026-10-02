@@ -1,0 +1,49 @@
+diff --git a/modules/game_cyclopedia/tab/character/character.lua b/modules/game_cyclopedia/tab/character/character.lua
+index 618b729..db6219e 100644
+--- a/modules/game_cyclopedia/tab/character/character.lua
++++ b/modules/game_cyclopedia/tab/character/character.lua
+@@ -1176,13 +1176,13 @@ end
+ function Cyclopedia.createCharacterDescription()
+     UI.InfoBase.DetailsBase.List:destroyChildren()
+ 
++    -- Lunaris Client (deploy/ltc/fixes/cyclopedia-character-details.diff): OTClient showed "loyaltyTitle: ?",
++    -- "Prey: ?" and "Outfit: ?" here. The server's own description of the character (what the official client shows:
++    -- title, level, vocation, loyalty title, active prey, outfit...) replaces these first lines when it arrives
+     local player = g_game.getLocalPlayer()
+     local descriptions = {
+         { Level = player:getLevel() },
+         { Vocation = player:getVocationNameByClientId() },
+-        { loyaltyTitle = "?" },
+-        { Prey = "?" },
+-        { Outfit = "?" },
+         { }
+     }
+ 
+@@ -1194,6 +1194,27 @@ function Cyclopedia.createCharacterDescription()
+         end
+         widget:setTextWrap(true)
+     end
++
++    if not Cyclopedia.characterDetailsConnected then
++        connect(g_game, { onParseCyclopediaCharacterInspection = Cyclopedia.onCharacterDetails })
++        Cyclopedia.characterDetailsConnected = true
++    end
++    g_game.requestCharacterInfo(0, CyclopediaCharacterInfoTypes.Ispection)
++end
++
++-- the server's description lines ({ key, value } pairs) for the Character page
++function Cyclopedia.onCharacterDetails(data)
++    if type(data) ~= "table" or type(data.playerDescriptions) ~= "table" or not UI or not UI.InfoBase then
++        return
++    end
++    local list = UI.InfoBase.DetailsBase.List
++    list:destroyChildren()
++    for _, line in ipairs(data.playerDescriptions) do
++        local widget = g_ui.createWidget("UIWidget", list)
++        widget:setText(tostring(line.key) .. ": " .. tostring(line.value))
++        widget:setColor("#C0C0C0")
++        widget:setTextWrap(true)
++    end
+ end
+ 
+ function Cyclopedia.characterButton(widget)

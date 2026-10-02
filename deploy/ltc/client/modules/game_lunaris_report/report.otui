@@ -1,0 +1,82 @@
+ReportReason < CheckBoxCircle
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.top: prev.bottom
+  margin-top: 6
+
+MainWindow
+  id: lunarisReportWindow
+  !text: tr('Report Player')
+  size: 300 268
+  @onEscape: modules.game_lunaris_report.hide()
+  @onEnter: modules.game_lunaris_report.send()
+
+  Label
+    id: intro
+    !text: tr('Only the team sees your report. The player is not told.')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    color: #c0c0c0
+
+  Label
+    id: targetName
+    anchors.top: intro.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    font: verdana-11px-rounded
+    color: #ffffff
+
+  ReportReason
+    id: reason_bot
+
+  ReportReason
+    id: reason_name
+
+  ReportReason
+    id: reason_insult
+
+  ReportReason
+    id: reason_other
+
+  Label
+    id: noteLabel
+    !text: tr('A short note (optional):')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    color: #c0c0c0
+
+  TextEdit
+    id: note
+    anchors.top: noteLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    max-length: 80
+
+  HorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: sendButton.top
+    margin-bottom: 8
+
+  Button
+    id: sendButton
+    !text: tr('Send')
+    width: 64
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    @onClick: modules.game_lunaris_report.send()
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 64
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_lunaris_report.hide()
