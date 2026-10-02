@@ -746,7 +746,7 @@ final class Feeds
 		$ref = sprintf('economy:%d-W%02d', $year, $week);
 		$this->firstRun('economy', function () use ($ref): string {
 			$this->store->skip('economy', [$ref], $this->now, 'there at the first run (no backfill)');
-			return "the summary of the current week ($ref) is not posted; the next one comes after Monday's snapshot";
+			return "the summary of the latest snapshot's week ($ref) is not posted; the next one comes after the next Monday snapshot";
 		});
 		if (!$this->due($this->store->ledger([$ref])[$ref] ?? null, 'staff', $ref)) {
 			return 0;

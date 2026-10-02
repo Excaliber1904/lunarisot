@@ -184,12 +184,16 @@ final class Store
 	public function ledger(array $refs): array
 	{
 		$found = [];
-		if (!$refs || !$this->hasTable('lunaris_discord_sent')) {
-			return $found;
+		if ($refs && $this->hasTable('lunaris_discord_sent')) {
+			foreach (array_chunk(array_values(array_unique($refs)), 500) as $chunk) {
+				foreach ($this->rows('SELECT * FROM `lunaris_discord_sent` WHERE `ref` IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')', $chunk) as $r) {
+					$found[(string)$r['ref']] = $r;
+				}
+			}
 		}
-		foreach (array_chunk(array_values(array_unique($refs)), 500) as $chunk) {
-			foreach ($this->rows('SELECT * FROM `lunaris_discord_sent` WHERE `ref` IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')', $chunk) as $r) {
-				$found[(string)$r['ref']] = $r;
+		foreach ($refs as $ref) {
+			if (isset($this->dry[$ref])) {
+				$found[$ref] = $this->dry[$ref];
 			}
 		}
 		return $found;
@@ -198,16 +202,42 @@ final class Store
 	/** @return list<array<string, mixed>> */
 	public function ledgerOf(string $kind, array $statuses): array
 	{
-		if (!$statuses || !$this->hasTable('lunaris_discord_sent')) {
-			return [];
+		$rows = [];
+		if ($statuses && $this->hasTable('lunaris_discord_sent')) {
+			$rows = $this->rows('SELECT * FROM `lunaris_discord_sent` WHERE `kind` = ? AND `status` IN (' . implode(',', array_fill(0, count($statuses), '?')) . ') ORDER BY `id`', array_merge([$kind], $statuses));
 		}
-		return $this->rows('SELECT * FROM `lunaris_discord_sent` WHERE `kind` = ? AND `status` IN (' . implode(',', array_fill(0, count($statuses), '?')) . ') ORDER BY `id`', array_merge([$kind], $statuses));
+		if ($this->dry) {
+			$rows = array_values(array_filter($rows, fn(array $r): bool => !isset($this->dry[(string)$r['ref']])));
+			foreach ($this->dry as $r) {
+				if ($r['kind'] === $kind && in_array($r['status'], $statuses, true)) {
+					$rows[] = $r;
+				}
+			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * --dry-run: what this run would write to the ledger, kept in memory only, so the preview decides exactly as a
+	 * real run would (a first run's "skipped" rows, for example).
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $dry = [];
+
+	private function dryRow(string $kind, string $ref, int $now): array
+	{
+		return $this->dry[$ref] ?? $this->ledger([$ref])[$ref] ?? ['kind' => $kind, 'ref' => $ref, 'message_id' => '', 'status' => 'pending', 'attempts' => 0, 'last_error' => '', 'created_at' => $now, 'tried_at' => 0, 'sent_at' => 0];
 	}
 
 	/** Claims refs before the call: new ones as pending, retried ones get one more attempt. */
 	public function claim(string $kind, array $refs, int $now): void
 	{
 		foreach ($refs as $ref) {
+			if ($this->dryRun) {
+				$row = $this->dryRow($kind, $ref, $now);
+				$this->dry[$ref] = ['attempts' => (int)$row['attempts'] + 1, 'tried_at' => $now] + $row;
+				continue;
+			}
 			$this->write('INSERT INTO `lunaris_discord_sent` (`kind`, `ref`, `status`, `attempts`, `created_at`, `tried_at`) VALUES (?, ?, ?, 1, ?, ?)
 				ON DUPLICATE KEY UPDATE `attempts` = `attempts` + 1, `tried_at` = VALUES(`tried_at`)', [$kind, $ref, 'pending', $now, $now]);
 		}
@@ -217,6 +247,11 @@ final class Store
 	public function finish(array $refs, string $status, int $now, string $messageId = '', string $error = ''): void
 	{
 		foreach ($refs as $ref) {
+			if ($this->dryRun) {
+				$row = $this->dryRow('', $ref, $now);
+				$this->dry[$ref] = ['status' => $status, 'last_error' => mb_substr($error, 0, 255)] + ($messageId !== '' ? ['message_id' => $messageId] : []) + $row;
+				continue;
+			}
 			if ($status === 'sent' || $messageId !== '') {
 				$this->write('UPDATE `lunaris_discord_sent` SET `status` = ?, `message_id` = ?, `sent_at` = IF(`sent_at` = 0, ?, `sent_at`), `last_error` = ? WHERE `ref` = ?', [$status, $messageId, $now, mb_substr($error, 0, 255), $ref]);
 			} else {
@@ -229,6 +264,12 @@ final class Store
 	public function ready(array $refs): void
 	{
 		foreach ($refs as $ref) {
+			if ($this->dryRun) {
+				if (($this->dry[$ref]['status'] ?? '') === 'pending') {
+					$this->dry[$ref]['tried_at'] = 0;
+				}
+				continue;
+			}
 			$this->write('UPDATE `lunaris_discord_sent` SET `tried_at` = 0 WHERE `ref` = ? AND `status` = ?', [$ref, 'pending']);
 		}
 	}
@@ -236,6 +277,15 @@ final class Store
 	/** Records refs that are never posted (first run: no backfill; staff or test characters; too old). */
 	public function skip(string $kind, array $refs, int $now, string $why): void
 	{
+		if ($this->dryRun) {
+			$known = $this->ledger($refs);
+			foreach ($refs as $ref) {
+				if (!isset($known[$ref])) {
+					$this->dry[$ref] = ['kind' => $kind, 'ref' => $ref, 'message_id' => '', 'status' => 'skipped', 'attempts' => 0, 'last_error' => mb_substr($why, 0, 255), 'created_at' => $now, 'tried_at' => 0, 'sent_at' => 0];
+				}
+			}
+			return;
+		}
 		foreach (array_chunk(array_values(array_unique($refs)), 200) as $chunk) {
 			$values = [];
 			$args = [];

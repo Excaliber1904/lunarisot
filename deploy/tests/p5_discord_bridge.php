@@ -353,6 +353,13 @@ try {
 	];
 	hooksConfig();
 
+	// ------------------------------------------------------------------------------------------- first dry run
+	step('A dry run on a fresh database: shows the first run, writes nothing');
+	$r = run('dry run before the first run', '--dry-run');
+	$tables = (int)q("SELECT COUNT(*) FROM `information_schema`.`tables` WHERE `table_schema` = ? AND `table_name` LIKE 'lunaris\\_discord\\_%'", [DB])->fetchColumn();
+	check($r['code'] === 0 && $r['requests'] === [] && $tables === 0, 'no call and no table made (the bridge makes its tables on its first real run)');
+	check(substr_count($r['out'], 'dry run: POST') === 1 && str_contains($r['out'], 'dry run: POST to the status webhook') && substr_count($r['out'], 'first run:') === 5, 'it shows exactly what the first real run does: the online message only (the existing first, flag and summary are skipped as in a real run)');
+
 	// ------------------------------------------------------------------------------------------------ first run
 	step('First run: no backfill, the online message is posted');
 	$r = run('first');
