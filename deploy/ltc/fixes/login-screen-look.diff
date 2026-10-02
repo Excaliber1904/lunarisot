@@ -1,0 +1,438 @@
+diff --git a/data/particles/background_particles.otps b/data/particles/background_particles.otps
+index d6a8b89..778d000 100644
+--- a/data/particles/background_particles.otps
++++ b/data/particles/background_particles.otps
+@@ -4,12 +4,12 @@ Particle
+   duration: 3.5
+   min-position-radius: 0
+   max-position-radius: 800
+-  velocity: 150
++  velocity: 26
+   min-velocity-angle: 30
+   max-velocity-angle: 55
+-  colors: #FFFFFF00 #fa8c0f #05050500
++  colors: #FFFFFF00 #c9d6ff70 #05050500
+   colors-stops: 0 0.80 1
+-  size: 20 20
++  size: 9 9
+   texture: /particles/particle2
+   composition-mode: normal
+ 
+@@ -22,6 +22,6 @@ Effect
+ 
+     Emitter
+       position: -5 -5
+-      burst-rate: 25
++      burst-rate: 6
+       burst-count: 1
+       particle-type: background_particle
+\ No newline at end of file
+diff --git a/data/particles/background_particles2.otps b/data/particles/background_particles2.otps
+index 7fdbd82..2f138f5 100644
+--- a/data/particles/background_particles2.otps
++++ b/data/particles/background_particles2.otps
+@@ -4,12 +4,12 @@ Particle
+   duration: 3.5
+   min-position-radius: 0
+   max-position-radius: 800
+-  velocity: 200
++  velocity: 22
+   min-velocity-angle: 210
+   max-velocity-angle: 235
+-  colors: #4080FF80 #2060FF40  
++  colors: #b8c8ff60 #8fa8ff20
+   colors-stops: 0 1  
+-  size: 20 20
++  size: 8 8
+   texture: /particles/particle2
+   composition-mode: normal
+ 
+@@ -22,6 +22,6 @@ Effect
+ 
+     Emitter
+       position: -5 -5
+-      burst-rate: 25
++      burst-rate: 6
+       burst-count: 1
+       particle-type: background_particle2
+\ No newline at end of file
+diff --git a/modules/client_background/background.otui b/modules/client_background/background.otui
+index ca90b5f..6e3d766 100644
+--- a/modules/client_background/background.otui
++++ b/modules/client_background/background.otui
+@@ -1,7 +1,7 @@
+ Panel
+   id: background
+   image-source: /images/background
+-  image-smooth: false
++  image-smooth: true
+   image-fixed-ratio: true
+   anchors.top: parent.top
+   anchors.left: parent.left
+diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
+index eca92a6..cb69a92 100644
+--- a/modules/client_bottommenu/bottommenu.lua
++++ b/modules/client_bottommenu/bottommenu.lua
+@@ -613,6 +613,14 @@ local function applyToBoostedSlot(raceId, outfitWidget, imageWidget, fileName, t
+ 
+     -- apply to selected widget
+     outfitWidget:setOutfit(raceData.outfit)
++    -- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): its name under the picture (was "Creature" / "Boss")
++    local nameLabel = boostedWindow:recursiveGetChildById(outfitWidget == monsterOutfit and 'creatureName' or 'bossName')
++    if nameLabel and raceData.name and raceData.name ~= '' then
++        -- every word with a capital first letter ("energy elemental" -> "Energy Elemental"), like the website
++        nameLabel:setText((raceData.name:gsub("(%a)([%w']*)", function(first, rest)
++            return first:upper() .. rest
++        end)))
++    end
+     outfitWidget:getCreature():setStaticWalking(1000)
+     outfitWidget:setVisible(true)
+     imageWidget:setVisible(false)
+diff --git a/modules/client_bottommenu/bottommenu.otui b/modules/client_bottommenu/bottommenu.otui
+index 2827053..0b09302 100644
+--- a/modules/client_bottommenu/bottommenu.otui
++++ b/modules/client_bottommenu/bottommenu.otui
+@@ -13,14 +13,14 @@ ShowOffWidget < UIWidget
+ 
+   UITextEdit
+     id: description
+-    size: 465 0
++    size: 420 0
+     ttf-font: verdana-bold
+     ttf-font-size: 10
+     anchors.left: image.right
+     anchors.top: parent.top
+     anchors.bottom: parent.bottom
+     margin-left: 2
+-    color: #c0c0c0ff
++    color: #e2e6f4ff
+     multiline: true
+     text-wrap: true
+     text-auto-resize: true
+@@ -37,7 +37,7 @@ Panel
+   size: 1020 116
+   anchors.bottom: parent.bottom
+   anchors.horizontalCenter: parent.horizontalCenter
+-  image-source: /images/ui/panel_top
++  margin-bottom: 6
+   
+   Label
+     phantom: true
+@@ -58,20 +58,23 @@ Panel
+     anchors.bottom: parent.bottom
+     anchors.top: parent.top
+     anchors.left: parent.left
+-    size: 605 116
++    size: 543 116
+     draggable: false
++    image-source: /images/lunaris/panel
++    image-border: 12
+ 
+     Label
+       id: showOffWindowText
+       !text: tr('Random Hint')
+-      font: verdana-11px-antialised
+-      text-offset: 0 2
++      font: Verdana Bold-11px
++      color: #f2e2b4
++      text-offset: 0 4
+       text-align: top
+       anchors.top: parent.top
+       anchors.bottom: parent.bottom
+       anchors.left: parent.left
+       anchors.right: parent.right
+-      opacity: 0.5
++      opacity: 1
+ 
+   MiniQtWindow
+     id: eventsWindow
+@@ -81,17 +84,20 @@ Panel
+     margin-left: 1
+     size: 246 116
+     draggable: false
++    image-source: /images/lunaris/panel
++    image-border: 12
+ 
+     Label
+       !text: tr('Event Schedule')
+-      font: verdana-11px-antialised
+-      text-offset: 0 2
++      font: Verdana Bold-11px
++      color: #f2e2b4
++      text-offset: 0 4
+       text-align: top
+       anchors.top: parent.top
+       anchors.bottom: parent.bottom
+       anchors.left: parent.left
+       anchors.right: parent.right
+-      opacity: 0.5
++      opacity: 1
+ 
+     UIWidget
+       anchors.top: parent.top
+@@ -142,19 +148,22 @@ Panel
+     anchors.top: parent.top
+     anchors.left: eventsWindow.right
+     margin-left: 1
+-    size: 169 116
++    size: 231 116
+     draggable: false
++    image-source: /images/lunaris/panel
++    image-border: 12
+ 
+     Label
+       !text: tr('Boosted')
+-      font: verdana-11px-antialised
+-      text-offset: 0 2
++      font: Verdana Bold-11px
++      color: #f2e2b4
++      text-offset: 0 4
+       text-align: top
+       anchors.top: parent.top
+       anchors.bottom: parent.bottom
+       anchors.left: parent.left
+       anchors.right: parent.right
+-      opacity: 0.5
++      opacity: 1
+ 
+     Panel
+       anchors.top: parent.top
+@@ -180,7 +189,11 @@ Panel
+         visible: false
+ 
+     Label
++      id: creatureName
+       !text: tr('Creature')
++      color: #e2e6f4
++      font: verdana-9px-rounded
++      text-auto-resize: true
+       anchors.horizontalCenter: prev.horizontalCenter
+       anchors.top: prev.bottom
+       margin-top: 3
+@@ -209,7 +222,11 @@ Panel
+         visible: false
+ 
+     Label
++      id: bossName
+       !text: tr('Boss')
++      color: #e2e6f4
++      font: verdana-9px-rounded
++      text-auto-resize: true
+       anchors.horizontalCenter: prev.horizontalCenter
+       anchors.top: prev.bottom
+       margin-top: 3
+diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
+index 5691763..d0841b6 100644
+--- a/modules/client_entergame/entergame.lua
++++ b/modules/client_entergame/entergame.lua
+@@ -146,7 +146,7 @@ end
+ 
+ local function updateLabelText()
+     if enterGame:getChildById('clientComboBox') and tonumber(enterGame:getChildById('clientComboBox'):getText()) > 1080 then
+-        enterGame:setText("Journey Onwards")
++        enterGame:setText("Log In") -- Lunaris Client (was "Journey Onwards")
+         enterGame:getChildById('emailLabel'):setText("Email:")
+         enterGame:getChildById('rememberEmailBox'):setText("Remember Email:")
+     else
+@@ -165,9 +165,26 @@ local function loadServerListModule()
+ end
+ 
+ -- public functions
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the LunarisOT logo above the login window, shown with it
++local lunarisLogo
++
+ function EnterGame.init()
+     enterGame = g_ui.displayUI('entergame')
+-    Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
++    lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
++    lunarisLogo:setId('lunarisLogo')
++    lunarisLogo:setImageSource('/images/lunaris/logo')
++    lunarisLogo:setImageSmooth(true)
++    lunarisLogo:setSize({ width = 520, height = 144 })
++    lunarisLogo:setPhantom(true)
++    lunarisLogo:addAnchor(AnchorBottom, 'enterGame', AnchorTop)
++    lunarisLogo:addAnchor(AnchorHorizontalCenter, 'enterGame', AnchorHorizontalCenter)
++    lunarisLogo:setMarginBottom(4)
++    lunarisLogo:setVisible(enterGame:isVisible())
++    connect(enterGame, {
++        onVisibilityChange = function(widget, visible)
++            lunarisLogo:setVisible(visible)
++        end
++    })    Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
+     Keybind.bind("Misc.", "Change Character", {
+       {
+         type = KEY_DOWN,
+@@ -367,6 +384,10 @@ function EnterGame.terminate()
+ 
+     if enterGame then
+         enterGame:destroy()
++    if lunarisLogo then
++        lunarisLogo:destroy()
++        lunarisLogo = nil
++    end
+         enterGame = nil
+     end
+ 
+@@ -934,7 +955,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+     end
+     enterGame:setWidth(windowWidth)
+     if not windowHeight then
+-        windowHeight = 229
++        windowHeight = 236 -- Lunaris Client: room for the taller buttons (was 229)
+     end
+ 
+     enterGame:setHeight(windowHeight)
+diff --git a/modules/client_entergame/entergame.otui b/modules/client_entergame/entergame.otui
+index 7ab642f..5fcee59 100644
+--- a/modules/client_entergame/entergame.otui
++++ b/modules/client_entergame/entergame.otui
+@@ -1,6 +1,45 @@
++// Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): our login window. A dark see-through panel with a silver
++// edge, a gold Log In button and brighter text (the stone window and grey text were hard to read on the night art)
+ EnterGameWindow < MainWindow
+   !text: tr('Enter Game')
+   size: 236 316
++  image-source: /images/lunaris/panel
++  image-border: 12
++  image-border-top: 12
++  font: Verdana Bold-11px
++  color: #f2e2b4
++  text-offset: 0 12
++  padding-top: 40
++
++LunarisLoginLabel < Label
++  color: #dfe4f6
++  font: verdana-11px-rounded
++
++LunarisGoldButton < UIButton
++  font: Verdana Bold-11px
++  color: #241805
++  image-source: /images/lunaris/button_gold
++  image-border: 6
++  text-offset: 0 0
++  $hover !disabled:
++    image-source: /images/lunaris/button_gold_hover
++  $pressed:
++    image-source: /images/lunaris/button_gold_pressed
++    text-offset: 0 1
++  $disabled:
++    image-source: /images/lunaris/button_gold_disabled
++    color: #3a3428
++
++LunarisDarkButton < UIButton
++  font: verdana-11px-rounded
++  color: #dfe4f6
++  image-source: /images/lunaris/button_dark
++  image-border: 6
++  $hover !disabled:
++    image-source: /images/lunaris/button_dark_hover
++  $pressed:
++    image-source: /images/lunaris/button_dark_pressed
++    text-offset: 0 1
+ 
+ 
+ EnterGameButton < Button
+@@ -29,22 +68,19 @@ EnterGameWindow
+   size: 280 285
+   @onEnter: EnterGame.doLogin()
+ 
+-  Label
++  LunarisLoginLabel
+     id: emailLabel
+     !text: tr('Acc Name:') 
+     anchors.left: parent.left
+     anchors.top: parent.top
+ 
+-    opacity: 0.8
+-
+       
+-  Label
++  LunarisLoginLabel
+     id: passwordLabel
+     !text: tr('Password:')
+     anchors.left: emailLabel.left
+     anchors.top: emailLabel.bottom
+-    margin-top: 10
+-    opacity: 0.8
++    margin-top: 12
+ 
+   HiddenTextQtToggleEdit
+     id: accountNameTextEdit
+@@ -67,7 +103,7 @@ EnterGameWindow
+     anchors.right: parent.right
+     anchors.top: accountPasswordTextEdit.bottom
+     margin-top: 10
+-    opacity: 0.8
++    color: #c9cfe6
+     @onCheckChange: |
+       self:getParent():getChildById('autoLoginBox'):setEnabled(self:isChecked())
+       self:getParent():getChildById('rememberEmailTip'):setOn(self:isChecked())
+@@ -90,12 +126,12 @@ EnterGameWindow
+     !text: tr('Forgot password and/or email')
+     id: Forgot_password_email
+     font: verdana-11px-monochrome-underline
++    color: #9fbaff
+     text-align: left
+     anchors.left: rememberEmailBox.left
+     anchors.right: parent.right
+     anchors.top: rememberEmailBox.bottom
+-    opacity: 0.8
+-    margin-top: 5
++    margin-top: 6
+     @onClick: g_platform.openUrl(Services.websites)
+     @onSetup: | 
+         if Services and Services.websites then
+@@ -196,6 +232,7 @@ EnterGameWindow
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+     margin-top: 10
++    color: #c9cfe6
+ 
+   QtCheckBox
+     id: httpLoginBox
+@@ -213,21 +250,21 @@ EnterGameWindow
+     anchors.top: prev.bottom
+     margin-top: 6
+ 
+-  QtButton
+-    !text: tr('Login')
++  LunarisGoldButton
++    !text: tr('Log In')
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+-    margin-top: 9
+-    size: 86 20
++    margin-top: 10
++    size: 110 26
+     @onClick: EnterGame.doLogin()
+ 
+-  QtButton
++  LunarisDarkButton
+     id: btnCreateNewAccount
+     !text: tr('Create New Account')
+     anchors.left: parent.left
+     anchors.top: prev.bottom
+-    margin-top: -17
+-    size: 109 20
++    margin-top: -26
++    size: 140 26
+     @onClick: |
+       self:disable()
+       createWidgetAccount()
+diff --git a/modules/client_topmenu/topmenu.otui b/modules/client_topmenu/topmenu.otui
+index 7d25e88..04381d9 100644
+--- a/modules/client_topmenu/topmenu.otui
++++ b/modules/client_topmenu/topmenu.otui
+@@ -39,8 +39,10 @@ TopMenuPanel
+   anchors.horizontalCenter: parent.horizontalCenter
+   width: 1020
+   height: 32
+-  image-source: /images/ui/top_bar_login
+-  image-border: 5
++  // Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the same panel as the login window (was a stone bar)
++  image-source: /images/lunaris/panel
++  image-border: 10
++  margin-top: 4
+ 
+   TopMenuButtonsPanel
+     id: topLeftTogglesPanel
