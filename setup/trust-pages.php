@@ -92,7 +92,7 @@ HTML],
 HTML],
 
 	'privacy' => ['Privacy', <<<HTML
-<!-- lunarisot-trust v1 -->
+<!-- lunarisot-trust v2 -->
 <h3>What we store</h3>
 <ul>
 <li>Your account: e-mail address, password (stored scrambled, never readable), country if you give one, and when you created the account and last logged in.</li>
@@ -104,7 +104,8 @@ HTML],
 <h3>Why</h3>
 <p>To run the game, keep it fair, answer support, and answer payment disputes.</p>
 <h3>Who else sees it</h3>
-<p>Only the payment providers (for your payment) and our hosting company (the server it runs on). We never sell or share your data for advertising.</p>
+<p>Only the payment providers (for your payment), our hosting company (the server it runs on) and Discord: our Discord server shows what the website already shows (news, deaths from level 150, Hall of Fame firsts, players online) and, in a staff-only channel, anti-bot flags to review (character name and reason). Never IP addresses, e-mail addresses or payment details.</p>
+<p>Pages that show a character's outfit load that picture from an outfit picture service (outfit-images.ots.me), which sees your IP address like any site you visit. We never sell or share your data for advertising.</p>
 <h3>Cookies</h3>
 <p>The website uses one cookie to keep you logged in. No advertising or tracking cookies.</p>
 <h3>How long we keep it</h3>

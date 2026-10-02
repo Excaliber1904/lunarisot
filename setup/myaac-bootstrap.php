@@ -22,6 +22,10 @@ define('WEB', rtrim(env_or('TIBIAOT_WEB', ROOT . '/website'), '/\\'));
 define('SERVER', rtrim(env_or('TIBIAOT_SERVER', ROOT . '/server'), '/\\'));
 define('SITE_URL', rtrim(env_or('TIBIAOT_SITE_URL', 'http://localhost:8080'), '/') . '/');
 define('TIMEZONE', env_or('TIBIAOT_TIMEZONE', 'America/New_York'));
+// The first news post of a fresh install (the launch: Saturday 12 December 2026, 00:00 US Eastern; D8, and the
+// countdown of deploy/WEBSITE-PLAN.md D-W8)
+const LUNARIS_FIRST_NEWS = '<p>LunarisOT opens on <b>Saturday, 12 December 2026, at 00:00 US Eastern</b>.</p>'
+	. '<p>Make your account now and read the <a href="/server-info">rates and rules</a>. On launch day, download the client and log in with your e-mail.</p>';
 
 function read_secrets(): array
 {
@@ -288,7 +292,7 @@ function finish_myaac_install(PDO $pdo): void
 			'date' => time(),
 			'category' => 2,
 			'title' => 'Welcome to LunarisOT',
-			'body' => 'The server is up. Create an account, make a character and log in with your e-mail in the client.',
+			'body' => LUNARIS_FIRST_NEWS,
 			'player_id' => 0,
 			'comments' => '',
 			'hide' => 0,
@@ -342,6 +346,35 @@ function apply_tibiaot_settings(): void
 		// Character signatures (tools/signature) drew with Monotype's Arial Bold and a freeware font without its readme,
 		// neither ours to share; off until LunarisOT picks an SIL OFL font (A7, 2026-10-01). Both font files are removed.
 		'signature_enabled' => 'false',
+		// Phase 5 security pass (deploy/WEBSITE-PLAN.md, section 5): MyAAC's own protections, stated so a re-run restores
+		// them. 5 wrong passwords from one address lock it for 30 minutes (keyed on the real connection address, not on
+		// headers); one new account per address every 10 minutes; CSRF tokens on every form.
+		'csrf_protection' => 'true',
+		'account_login_ipban_protection' => 'true',
+		'account_login_attempts_limit' => '5',
+		'account_login_ban_time' => '30',
+		'account_create_ip_block_cooldown' => '10',
+		// MyAAC would e-mail a changed password in plain text once mail is on
+		'mail_send_when_change_password' => 'false',
+		// the sign-up page sent every visitor's IP to ipinfo.io to guess the country (privacy: nothing leaves the site)
+		'account_country_recognize' => 'false',
+		// no uploading or switching plugins from the admin panel (plugins are code; they come with the bundle)
+		'admin_plugins_manage_enable' => 'false',
+		// Less clutter (D-W12): no template switcher for visitors, no load time or view counters in the footer, no forum
+		// (Discord is where players talk); the small "Powered by MyAAC" credit stays.
+		'template_allow_change' => 'false',
+		'footer_load_time' => 'false',
+		'footer_visitors_counter' => 'false',
+		'footer_views_counter' => 'false',
+		'forum' => '',
+		'meta_description' => 'LunarisOT: the classic world, done right. The real map with client 15.11, Optional PvP, English first, never wiped.',
+		'meta_keywords' => 'LunarisOT, OT server, 15.11, real map, Optional PvP, MMORPG, English',
+		'meta_og_description' => 'LunarisOT: the classic world, done right. The real map with client 15.11, Optional PvP, English first, never wiped.',
+		// our moon (the theme's pictures, from the Lunaris Client's placeholder art) instead of MyAAC's "M"; a shared link
+		// shows the 1200x630 picture (it must be an absolute address)
+		'meta_favicon' => '/templates/tibiacom/images/lunaris/favicon-32.png',
+		'meta_og_image' => SITE_URL . 'templates/tibiacom/images/lunaris/share.png',
+		'meta_og_image_dimensions' => '1200x630',
 	];
 	$settings = \MyAAC\Settings::getInstance();
 	foreach ($values as $key => $value) {
@@ -433,6 +466,8 @@ $pdo->exec("DELETE `i` FROM `player_items` `i` JOIN `players` `p` ON `p`.`id` = 
 $pdo->exec("UPDATE `players` SET `group_id` = 4, `hide` = 1 WHERE `account_id` = 1 AND `name` LIKE '% Sample' AND `group_id` < 4");
 // LunarisOT branding on installs made before the rename: the first news post.
 $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = 'Welcome to TibiaOT'");
+// Its old text said "The server is up." under the landing's countdown (Phase 5): replaced only while it is unedited.
+$pdo->prepare("UPDATE myaac_news SET body = ? WHERE title = 'Welcome to LunarisOT' AND body = 'The server is up. Create an account, make a character and log in with your e-mail in the client.'")->execute([LUNARIS_FIRST_NEWS]);
 // Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v3%'))")->execute([$commandsBody]);
 // The Downloads page is the lunaris-client plugin's (the clients with sizes and checksums, Phase 4). MyAAC routes database
@@ -452,6 +487,9 @@ foreach ($trustPages as $pageName => [$pageTitle, $pageBody]) {
 	}
 }
 $pdo->prepare("UPDATE myaac_pages SET title = ?, body = ? WHERE name = 'rules' AND body LIKE '%Copkiller%'")->execute($trustPages['rules']);
+// Privacy v2 (Phase 5): names Discord (what the bridge posts there) and the outfit picture service the pages load
+// pictures from. Only while the page still has v1's unedited sentence, so the owner's own wording is never overwritten.
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'privacy' AND body LIKE '%<!-- lunarisot-trust v1 -->%' AND body LIKE '%Only the payment providers (for your payment) and our hosting company (the server it runs on). We never sell%'")->execute([$trustPages['privacy'][1]]);
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under
 // Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events)
 $menuExists = $pdo->prepare('SELECT COUNT(*) FROM myaac_menu WHERE `template` = ? AND `link` = ?');
@@ -498,6 +536,21 @@ foreach (['kathrine', 'tibiacom'] as $menuTemplate) {
 		$pdo->prepare('UPDATE myaac_menu SET ordering = ordering + 1 WHERE `template` = ? AND `category` = 3 AND ordering >= ?')->execute([$menuTemplate, $position]);
 		$insertMenu->execute([$menuTemplate, 'Livestreams', 'livestreams', 3, $position]);
 	}
+}
+// Phase 5 (deploy/WEBSITE-PLAN.md, D-W12): the menu keeps only working, current pages. Done once (a marker in
+// myaac_config), so later choices in Admin > Menus stay; the switch is `enabled`, which system/template.php respects
+// since then. Library's "Server Info" opens our page built from deploy/SERVER-INFO.md (website/plugins/lunaris-site;
+// /ots-info and /exp-stages redirect there). Hidden: MyAAC's stock Changelog (a player changelog comes later), Exp
+// Stages and Exp Table (stock pages with wrong values), FAQ and Gallery (demo content), the Forum (Discord is where
+// players talk), and Terms, Refunds and Privacy (in every page's footer now). The Shop entries, which MyAAC had
+// stored switched off, are switched on.
+$menuVersion = (int)$pdo->query("SELECT `value` FROM myaac_config WHERE `name` = 'lunaris_menu_version'")->fetchColumn();
+if ($menuVersion < 1) {
+	$pdo->exec("UPDATE myaac_menu SET link = 'server-info', enabled = 1 WHERE link = 'ots-info'");
+	$pdo->exec("UPDATE myaac_menu SET enabled = 0 WHERE link IN ('change-log', 'exp-stages', 'exp-table', 'faq', 'gallery', 'forum', 'terms', 'refunds', 'privacy')");
+	$pdo->exec("UPDATE myaac_menu SET enabled = 1 WHERE link IN ('coins', 'vip', 'founder')");
+	$pdo->exec("INSERT INTO myaac_config (`name`, `value`) VALUES ('lunaris_menu_version', '1') ON DUPLICATE KEY UPDATE `value` = '1'");
+	echo "Menu: stock and demo pages hidden, the Shop entries on (once; change them in Admin > Menus).\n";
 }
 
 require_once __DIR__ . '/import-spells.php';

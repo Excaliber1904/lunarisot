@@ -146,6 +146,7 @@ function get_template_menus(): array
 	$result = Cache::remember('template_menus_' . $template_name, 10 * 60, function () use ($template_name) {
 		$result = Menu::select(['name', 'link', 'access', 'blank', 'color', 'category'])
 			->where('template', $template_name)
+			->where('enabled', 1) // TibiaOT: entries switched off in Admin > Menus stay off (MyAAC listed them anyway)
 			->orderBy('category')
 			->orderBy('ordering')
 			->get();
