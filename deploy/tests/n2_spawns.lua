@@ -148,14 +148,15 @@ return function(t)
 		say("bye")
 	end
 
-	-- Harkath: "hi" is ignored, "hail general" greets; offering a bribe burns
+	-- Harkath: "hi" does not greet (he asks for his title: A2, CipSoft's transcript), "hail general" greets; offering a
+	-- bribe burns
 	visit("Harkath Bloodblade")
-	silent("hi", true)
+	expect("hi", "Address me with my title, commoner Bot Tester 1!", true)
 	expect("hail general", "Salutations, commoner Bot Tester 1!", true)
 	expect("general", "It's my duty to lead the armed forces")
 	expect("red guards", "They are our special forces.")
 	expect("god", "I whorship Banor, the first warrior!")
-	expect("sell", "Are you suggesting I am corruptible?")
+	expect("sell", "Are you suggesting that I'm bribable?")
 	expect("yes", "Take this!")
 	check(function(b)
 		t.check(b:getCondition(CONDITION_FIRE) ~= nil, "the bribe offer burns")
