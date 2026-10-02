@@ -434,7 +434,7 @@ Names may not contain "discord" or "clyde": Discord refuses them. Every post sho
 
 1. See what it would send, without sending anything:
    `sudo -u www-data php /var/www/tibiaot/plugins/lunaris-discord/bridge.php --once --dry-run`
-2. Cron runs it every minute (install.sh adds the line once the settings file exists).
+2. Cron starts it every minute (install.sh sets that up). While `'enabled' => false` it does nothing.
 3. The first run posts only the players-online message. Old news, deaths, firsts and flags are not posted.
 4. To post the latest news once: `sudo -u www-data php /var/www/tibiaot/plugins/lunaris-discord/bridge.php --once --backfill-news 1`
 5. What it did: `/var/www/tibiaot/system/logs/discord.log` (one line per post; a quiet minute writes nothing).
