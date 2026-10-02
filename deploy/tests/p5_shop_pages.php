@@ -138,7 +138,7 @@ foreach ($offers['founder']['packs'] as $id => $pack) {
 	check($card !== '', "/founder: the {$pack['name']} card");
 	check(str_contains(text($card), money($pack['cents'])), "/founder: {$pack['name']} costs exactly " . money($pack['cents']));
 	foreach ($contents[$id] ?? [] as $item) {
-		check(str_contains($card, htmlspecialchars($item, ENT_QUOTES)), "/founder: {$pack['name']} lists \"$item\"");
+		check(stripos($card, htmlspecialchars($item, ENT_QUOTES)) !== false, "/founder: {$pack['name']} lists \"$item\" (shown in Title Case)");
 	}
 	foreach ($pack['mounts'] as $name => $mountId) {
 		$file = 'images/lunaris/rewards/' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-') . '.gif';
@@ -151,13 +151,13 @@ foreach ($offers['founder']['packs'] as $id => $pack) {
 		}
 	}
 	check(str_contains($card, 'images/lunaris/lunari.svg') && str_contains($card, 'images/lunaris/moon-'), "/founder: {$pack['name']} has the Lunari coin and its moon phase");
-	check(str_contains($card, 'Log in to buy') && !str_contains($card, 'name="provider"'), "/founder: {$pack['name']} asks a visitor to log in (no payment buttons)");
+	check(str_contains($card, 'Log In to Buy') && !str_contains($card, 'name="provider"'), "/founder: {$pack['name']} asks a visitor to log in (no payment buttons)");
 }
-check((bool)preg_match('~id="pack-f_fullmoon">\s*<span class="lx-badge lx-badge--gold shop-pack__ribbon">Best value</span>~', $part), '/founder: the Full Moon pack is marked "Best value"');
+check((bool)preg_match('~id="pack-f_fullmoon">\s*<span class="lx-badge lx-badge--gold shop-pack__ribbon">Best Value</span>~', $part), '/founder: the Full Moon pack is marked "Best value"');
 check(str_contains($part, 'images/payments/paypal-logo-black.png') && str_contains($part, 'images/payments/google-pay-mark.svg'), '/founder: the payment methods show the PayPal logo (black on the light page) and the Google Pay mark');
-check(str_contains($plain, 'Payment methods:') && str_contains($plain, 'Card'), '/founder: "Payment methods" with the card');
+check(str_contains($plain, 'Payment Methods:') && str_contains($plain, 'Card'), '/founder: "Payment methods" with the card');
 check((bool)preg_match('~<time class="shop-local" datetime="2026-12-12T05:00:00Z">~', $part), '/founder: sold until 2026-12-12T05:00:00Z (00:00 US Eastern), shown in the visitor\'s time too');
-check(str_contains($part, 'refunds') && str_contains($plain, 'Refundable until the launch'), '/founder: refundable until the launch, with the refund policy');
+check(str_contains($part, 'refunds') && str_contains($plain, 'Refundable Until the Launch'), '/founder: refundable until the launch, with the refund policy');
 check(substr_count($part, 'class="lx-note') === 1, '/founder: one "Important" note');
 [, $evil] = get('//evil.example/?subtopic=founder');
 check(!str_contains($evil, 'evil.example') && str_contains($evil, 'href="/founder#packs"'), '/founder asked for under another host\'s path still links only to /founder# (S6)');
@@ -173,7 +173,7 @@ $baseDays = min(array_keys($vip));
 $basePrice = $vip[$baseDays];
 foreach ($vip as $days => $price) {
 	$card = '';
-	if (preg_match('~<b class="shop-price__days">' . $days . ' days</b>(.*?)<div class="shop-price__buy">~s', $part, $cm)) {
+	if (preg_match('~<b class="shop-price__days">' . $days . ' Days</b>(.*?)<div class="shop-price__buy">~s', $part, $cm)) {
 		$card = text($cm[1]);
 	}
 	check(str_contains($card, number_format($price) . ' Lunari'), "/vip: $days days cost exactly " . number_format($price) . ' Lunari');
@@ -193,11 +193,11 @@ foreach (['celestial-avenger-male', 'celestial-avenger-female', 'dawnbringer-peg
 	$file = "images/lunaris/rewards/$picture.gif";
 	check(is_file($root . '/website/' . $file) && str_contains($part, 'src="' . $file . '"'), "/vip: pictures $picture");
 }
-foreach (['+10% experience', 'Exercise 10% faster', '+10 health, +20 mana', 'Keep your house 10 days', '"VIP" when others look'] as $perk) {
+foreach (['+10% Experience', 'Exercise 10% Faster', '+10 Health, +20 Mana', 'Keep Your House 10 Days', '"VIP" When Others Look'] as $perk) {
 	check(str_contains($plain, $perk), "/vip: the perk \"$perk\"");
 }
 check(str_contains($plain, 'premium for free') && str_contains($plain, 'VIP days add no loyalty'), '/vip: everyone is premium for free, VIP days add no loyalty');
-check(substr_count($part, 'Log in to buy') === count($vip) && !str_contains($part, 'name="nonce"'), '/vip: a visitor sees "Log in to buy" on every price, no buy form');
+check(substr_count($part, 'Log In to Buy') === count($vip) && !str_contains($part, 'name="nonce"'), '/vip: a visitor sees "Log in to buy" on every price, no buy form');
 check(substr_count($part, 'class="lx-note') === 1, '/vip: one "Important" note');
 
 // --- /coins ------------------------------------------------------------------------------------------------------------
@@ -210,10 +210,10 @@ foreach ($offers['coins'] as $id => $package) {
 	$total = $package['coins'] + $package['bonus'];
 	$card = preg_match('~<b class="shop-pkg__total">' . preg_quote(number_format($total), '~') . ' Lunari</b>(.*?)</span></div>~s', $part, $cm) ? text($cm[0]) : '';
 	check(str_contains($card, money($package['cents'])), "/coins: " . number_format($total) . ' Lunari cost exactly ' . money($package['cents']));
-	check($package['bonus'] > 0 ? str_contains($card, number_format($package['coins']) . ' + ' . number_format($package['bonus']) . ' bonus') : str_contains($card, 'no bonus'),
+	check($package['bonus'] > 0 ? str_contains($card, number_format($package['coins']) . ' + ' . number_format($package['bonus']) . ' bonus') : str_contains($card, 'No bonus'),
 		'/coins: ' . number_format($total) . ' = ' . number_format($package['coins']) . ($package['bonus'] ? ' + ' . number_format($package['bonus']) . ' bonus' : ', no bonus'));
 }
-check(str_contains($body, 'account_login') && !str_contains($body, 'Pay with'), '/coins: a visitor gets the login form and no payment buttons (p2_payments checks it)');
+check(str_contains($body, 'account_login') && !str_contains($body, 'Pay With'), '/coins: a visitor gets the login form and no payment buttons (p2_payments checks it)');
 check(str_contains($part, 'images/payments/paypal-logo-black.png') && str_contains($part, 'images/payments/google-pay-mark.svg'), '/coins: the payment methods with the official marks');
 check(str_contains($part, 'where-your-money-goes'), '/coins: a link to "Where your money goes"');
 

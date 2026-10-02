@@ -22,8 +22,8 @@ if (isset($account_logged) && $account_logged->isLoaded()) {
 	$lunarisFounder = Payments::founderName($lunarisId);
 	if ($lunarisFounder !== null || Payments::founderOnSale()) {
 		$lunarisRows[] = ['<b>Founder:</b>', $lunarisFounder !== null
-			? Ui::e($lunarisFounder) . ' Founder &nbsp; <a href="' . getLink('founder') . '">Your Founder packs</a>'
-			: 'Not yet &nbsp; <a href="' . getLink('founder') . '">Founder packs</a> (until the launch only)'];
+			? Ui::e($lunarisFounder) . ' Founder &nbsp; <a href="' . getLink('founder') . '">Your Founder Packs</a>'
+			: 'None yet &nbsp; <a href="' . getLink('founder') . '">See the Founder Packs</a> (sold until the launch)'];
 	}
 	unset($lunarisFounder);
 	if (Payments::isLocked($lunarisId)) {

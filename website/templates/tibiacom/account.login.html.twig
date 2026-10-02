@@ -33,7 +33,7 @@
 								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PASSWORD') }}
 								<tr>
 									<td class="LabelV"></td>
-									<td><label class="lx-form__check"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> Remember me</label></td>
+									<td><label class="lx-form__check"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> Remember Me</label></td>
 								</tr>
 								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_REMEMBER_ME') }}
 							</tbody>
@@ -41,7 +41,7 @@
 						<div class="lx-form__actions">
 							{% set button_color = 'gold' %}
 							{{ include('buttons.login.html.twig') }}
-							<a class="lx-form__link" href="{{ getLink('account/lost') }}">Lost your account?</a>
+							<a class="lx-form__link" href="{{ getLink('account/lost') }}">Lost Your Account?</a>
 						</div>
 					</div>
 				</td>
@@ -53,10 +53,10 @@
 <div class="lx-card lx-newplayer">
 	<h2 class="lx-h">New to {{ config.lua.serverName }}?</h2>
 	<ul class="lx-check">
-		<li>The classic world, done right.</li>
+		<li>The real map, with client 15.11.</li>
 		<li>Loyalty is earned by playing, never bought.</li>
 		<li>Never wiped after the launch.</li>
 	</ul>
-	<a class="lx-btn lx-btn--gold" href="{{ getLink('account/create') }}">Create account</a>
+	<a class="lx-btn lx-btn--gold" href="{{ getLink('account/create') }}">Create Account</a>
 </div>
 {{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PAGE') }}

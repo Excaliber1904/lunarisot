@@ -12,12 +12,12 @@
 				{% endif %}
 				<span class="lx-top__who">
 					<b>{{ player['rank'] }}. {{ player['name'] }}</b>
-					<small>Level {{ player['level'] }}{% if player['online'] %} <span class="lx-top__on">online</span>{% endif %}</small>
+					<small>Level {{ player['level'] }}{% if player['online'] %} <span class="lx-top__on">Online</span>{% endif %}</small>
 				</span>
 			</a>
 		</li>
 		{% endfor %}
 	</ol>
 	{% endif %}
-	<div class="lx-sbox__foot"><a class="lx-sbox__more" href="{{ getLink('highscores') }}">All highscores &raquo;</a></div>
+	<div class="lx-sbox__foot"><a class="lx-sbox__more" href="{{ getLink('highscores') }}">All Highscores &raquo;</a></div>
 </section>

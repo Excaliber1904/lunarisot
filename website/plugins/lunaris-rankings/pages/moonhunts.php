@@ -275,16 +275,16 @@ echo (static function (): string {
 	foreach ($lists as $number => $list) {
 		$first = $list[0];
 		$mine = $bestLevel >= $first['level'] && ($lists[$number + 1][0]['level'] ?? PHP_INT_MAX) > $bestLevel;
-		$buttons .= '<a href="' . $e($here) . '#list' . $number . '" data-list="' . $number . '"' . ($mine ? ' data-mine="1"' : '') . '><b>List ' . $number . '</b><span>Level ' . number_format($first['level']) . '+ &middot; ' . count($list) . ' hunts</span>' . ($mine ? '<span class="mine">your level</span>' : '') . '</a>';
+		$buttons .= '<a href="' . $e($here) . '#list' . $number . '" data-list="' . $number . '"' . ($mine ? ' data-mine="1"' : '') . '><b>List ' . $number . '</b><span>Level ' . number_format($first['level']) . '+ &middot; ' . count($list) . ' hunts</span>' . ($mine ? '<span class="mine">Your Level</span>' : '') . '</a>';
 		$rows = [];
 		foreach ($list as $hunt) {
 			$pictures = array_values(array_filter(array_map([HallOfFame::class, 'picture'], $hunt['creatures'])));
 			$picture = $pictures ? '<img src="' . $e($pictures[0]) . '" alt=""/>' : '';
 			$rows[] = ['<div class="mh-hunt"><div class="pic">' . $picture . '</div><div><b>' . $e($hunt['name']) . '</b><div class="who">' . $e(implode(', ', $hunt['creatures'])) . '</div></div></div>',
 				'<span class="num">' . number_format($hunt['kills']) . '</span>',
-				'<span class="num">' . $mark . $hunt['marks'] . '</span> <span class="mh-badge first" title="The first time you finish it">' . ($hunt['marks'] * 2) . ' first time</span>'];
+				'<span class="num">' . $mark . $hunt['marks'] . '</span> <span class="mh-badge first" title="The first time you finish it">First time: ' . ($hunt['marks'] * 2) . '</span>'];
 		}
-		$sections .= '<div class="mh-list" id="list' . $number . '"><h3>List ' . $number . ': from level ' . number_format($first['level']) . '</h3><div class="wrap">' . Ui::table($rows, ['Hunt (any of these creatures counts)', 'Kills', 'Moon Marks'], ['62%', '10%']) . '</div></div>';
+		$sections .= '<div class="mh-list" id="list' . $number . '"><h3>List ' . $number . ': From Level ' . number_format($first['level']) . '</h3><div class="wrap">' . Ui::table($rows, ['Hunt (Any of These Creatures)', 'Kills', 'Moon Marks'], ['62%', '10%']) . '</div></div>';
 	}
 	$html .= Ui::box('The Hunts', '<p class="muted">Pick a list. You can take the hunts of your level\'s list and of every list below it.</p><div class="mh-lists">' . $buttons . '</div>' . $sections, 'hunts');
 

@@ -90,11 +90,13 @@ else {
 				$players_deaths_count++;
 				$killers_string = '';
 
-				$killers_string .= getPlayerLink($death['victim']) . ' died at level <strong>' . $death['level'] . '</strong> by ';
+				// TibiaOT: "was killed ... by" (MyAAC wrote "died at level 47 by a wolf"); Canary names fire, poison and
+				// energy fields "field item"
+				$killers_string .= getPlayerLink($death['victim']) . ' was killed at level <strong>' . $death['level'] . '</strong> by ';
 				if($death['is_player'] == '1')
 					$killers_string .= getPlayerLink($death['killed_by']);
 				else
-					$killers_string .= $death['killed_by'];
+					$killers_string .= $death['killed_by'] === 'field item' ? 'a field' : $death['killed_by'];
 
 				$killers_string .= '.';
 

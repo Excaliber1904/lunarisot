@@ -323,15 +323,15 @@ Staff decide on warnings, bans and deletions.
 ```
 
 These say the same as the website's Server Rules, Terms and Refunds pages (setup/trust-pages.php, owner
-decision D18). When those pages change, change these too. The website says the Lunaris Client is allowed
-"once it is released": post these rules when it is out, or say the same here.
+decision D18). When those pages change, change these too. Both say the Lunaris Client (on the Downloads page)
+is allowed with its built-in helpers.
 
 ### #welcome
 
 ```
 # Welcome to LunarisOT
-The classic world, done right.
-The real map. Optional PvP.
+Real map. Fair play. No wipes.
+Optional PvP, client 15.11.
 We open <t:1797051600:F> (<t:1797051600:R>).
 
 ## Join in 3 Steps

@@ -293,7 +293,7 @@ final class Ui
 	 * reminder under the packs). On the light page: the PayPal logo in black.
 	 * @param array<string, object>|null $providers null = the methods of the launch (PayPal and card)
 	 */
-	public static function payMarks(?array $providers, string $label = 'Payment methods'): string
+	public static function payMarks(?array $providers, string $label = 'Payment Methods'): string
 	{
 		$names = $providers === null ? ['paypal', 'stripe'] : self::methodOrder($providers);
 		if ($names === []) {

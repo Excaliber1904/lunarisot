@@ -50,7 +50,7 @@ $vipSystemEnabled = isset($config['lua']['vipSystemEnabled']) && getBoolean($con
 $premiumLabel = $vipSystemEnabled ? 'VIP' : 'Premium Account';
 
 if ($freePremium && !$vipSystemEnabled) {
-	$account_status = '<b><span style="color: green">Gratis Premium Account</span></b>';
+	$account_status = '<b><span style="color: green">Free Premium Account</span></b>';
 } else if(!$account_logged->isPremium()) {
 	$account_status = '<b><span style="color: red">Free Account</span></b>';
 } else {

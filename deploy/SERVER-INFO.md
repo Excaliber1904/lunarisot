@@ -1,26 +1,26 @@
-# LunarisOT: rates and rules
+# LunarisOT: Rates and Rules
 
 The single source of truth for every rate and rule on world 1 ("Lunara"). The website's server-info page (Phase 5)
 is built from this file, and the game's `!serverinfo` shows the same values, generated from the live settings.
 Where a value lives: `deploy/config-settings.lua` (config.lua values), `server/data/stages.lua` (rate stages), and the
 scripts named below. Change the setting first, then this file. `deploy\tests\server-info-check.ps1` checks the two agree.
 
-## At a glance
+## At a Glance
 
 | | |
 |---|---|
-| World type | **Optional PvP**: players cannot attack each other or each other's summons (arenas excepted). No skulls, no guild wars on this world |
+| World Type | **Optional PvP**: players cannot attack each other or each other's summons (arenas excepted). No skulls, no guild wars on this world |
 | Experience | **x50 → x80 → … → x1** by level (table below), **+50% up to level 50** |
-| Skills / magic level | **x10** at the start, down to **x2** (tables below) |
+| Skills / Magic Level | **x10** at the start, down to **x2** (tables below) |
 | Loot | **x1** (the normal rate), respawn x1 |
 | Premium | **Free for everyone** (all boats, carpets, spells, promotion). VIP is the paid layer (see VIP) |
 | Blessings | **All free up to level 50** |
-| Party bonus | +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations (real Tibia) |
+| Party Bonus | +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations (real Tibia) |
 | Houses | Weekly rent from your bank, lost after 7 days without logging in, 3-day auctions |
-| Server save | Every day at **06:00 US Eastern**, with a restart |
-| Map and client | The real map, client 15.11 |
+| Server Save | Every day at **06:00 US Eastern**, with a restart |
+| Map and Client | The real map, client 15.11 |
 
-## Experience by level
+## Experience by Level
 
 | Levels | Rate | | Levels | Rate |
 |---|---|---|---|---|
@@ -51,9 +51,9 @@ high-level chase and a slower economy. The rate multiplies the monster's experie
 The client's skills window shows the base rate for your current stage (it follows you when you level into the next
 stage).
 
-## Skills and magic level
+## Skills and Magic Level
 
-| Skill level | Rate | | Magic level | Rate |
+| Skill Level | Rate | | Magic Level | Rate |
 |---|---|---|---|---|
 | 0-80 | x10 | | 0-80 | x10 |
 | 81-100 | x7 | | 81-100 | x7 |
@@ -68,7 +68,7 @@ These also apply to exercise weapons and offline training.
 Shared experience as in Tibia: +20% (one vocation), +30% (two), +60% (three), +100% (four or five), divided between
 the members. Levels must be within 2/3 of each other.
 
-## Death and blessings
+## Death and Blessings
 
 - **Up to level 50** every login gives you all blessings for free (the Adventurer's Blessing, extended from Tibia's
   level 20): you lose no items and less experience when you die.
@@ -104,27 +104,27 @@ Everyone is premium; VIP is the paid layer, for the whole account, bought with c
 or on the website. Comfort and looks, nothing you can't earn in the game:
 
 - **+10% experience** from monsters (shown in the client's experience rate)
-- **exercise weapons train 10% faster**
+- **Exercise weapons train 10% faster**
 - **+10 health and +20 mana every 3 seconds** (outside protection zones, like food)
-- keep your house for **10 days offline** (instead of 7)
-- the **Celestial Avenger** outfit with both addons and the **Dawnbringer, Wrathfire and Skybreaker Pegasus** mounts,
+- Keep your house for **10 days offline** (instead of 7)
+- The **Celestial Avenger** outfit with both addons and the **Dawnbringer, Wrathfire and Skybreaker Pegasus** mounts,
   yours while VIP lasts
-- "He is VIP." when others look at you; `!checkvip` shows your VIP time
+- Others see "He is VIP." when they look at you; `!checkvip` shows your VIP time
 
 VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do not add loyalty.
 
-## Quality of life
+## Quality of Life
 
 - `!autoloot on` (or `all` for bosses too) loots the monsters you kill automatically, following the client's Quick Loot
   settings. Off by default.
 - Gold stays gold: no automatic bank deposit (use the gold pouch and the bank).
-- Prey, task hunting, bestiary, bosstiary, daily reward, boosted creature and boss, forge, wheel of destiny, weapon
+- Prey, task hunting, bestiary, bosstiary, daily reward, boosted creature and boss, forge, Wheel of Destiny, weapon
   proficiency: as in Tibia.
 - Idle characters are logged out after 15 minutes.
 - Spells come with your level: no need to buy them from an NPC. A level up tells you the new ones. Wheel of Destiny
   and quest spells are still earned.
 
-## Starting out
+## Starting Out
 
 New characters are made on the website: any of the five vocations, starting at **level 8** in Thais, Carlin or Venore
 with their vocation's equipment, a backpack, rope, shovel and potions. The first login shows a welcome window with
@@ -137,19 +137,19 @@ the rates at your level, the free blessings and the commands to know.
 `!checkvip`;
 guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in the game explains each one.
 
-## What differs from real Tibia (and why)
+## What Differs from Real Tibia (and Why)
 
 | | Real Tibia | Here | Why |
 |---|---|---|---|
-| Rates | x1 | stages x80 → x1 | a fast, modern Global server |
-| Premium | paid | free for everyone | the paid layer is VIP (comfort, no power you can't earn) |
-| Adventurer's Blessing | up to level 20 | up to level 50 | fewer frustrating early deaths |
-| Stamina in protection zones | 1 per 3 min (with a daily-reward streak) | 1 per 2 min, always | faster server |
-| House rent | monthly | weekly, a quarter of the monthly price | inactive owners' houses come free sooner |
-| House inactivity | none | 7 days | the same |
-| House auction | fixed length | 3 days | faster |
-| Loyalty | 1 point per day | 7 points per day | the bonus is reached in about 17 months instead of 10 years |
-| Autoloot | no | opt-in `!autoloot` | fewer reasons to use a bot |
-| Spells | bought from NPCs | known from their level on | less running around |<!-- owner, D29 -->
+| Rates | x1 | Stages x80 → x1 | A fast, modern Global server |
+| Premium | Paid | Free for everyone | The paid layer is VIP (comfort, no power you can't earn) |
+| Adventurer's Blessing | Up to level 20 | Up to level 50 | Fewer frustrating early deaths |
+| Stamina in Protection Zones | 1 per 3 min (with a daily-reward streak) | 1 per 2 min, always | Faster server |
+| House Rent | Monthly | Weekly, a quarter of the monthly price | Inactive owners' houses come free sooner |
+| House Inactivity | None | 7 days | The same |
+| House Auction | Fixed length | 3 days | Faster |
+| Loyalty | 1 point per day | 7 points per day | The bonus is reached in about 17 months instead of 10 years |
+| Autoloot | No | Opt-in `!autoloot` | Fewer reasons to use a bot |
+| Spells | Bought from NPCs | Known from their level on | Less running around |<!-- owner, D29 -->
 
 Everything else (quests, NPCs, monsters, spells, skills, death, market) follows Tibia.

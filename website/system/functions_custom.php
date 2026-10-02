@@ -60,3 +60,63 @@ function tibiaot_image_extension(string $path): ?string
 	$info = is_file($path) ? @getimagesize($path) : false;
 	return ($info !== false && isset($types[$info[2]])) ? $types[$info[2]] : null;
 }
+
+/**
+ * The picture of a creature, for every place that shows one (creature pages, the Today box): always something visible.
+ * $look: type, head, body, legs, feet, addons, or typeEx for an item-shaped creature (the creature list's look, or a
+ * boosted_* row's looktype/looktypeEx). In order: the animated picture drawn from the client (tools/creatureimages via
+ * tools/fetch-creature-images.php --animated, every creature, item-shaped ones too), the still one, the item icon of
+ * an item-shaped creature when it shows anything, the outfit service, else our moon. Path relative to the site root, or
+ * an outside address. (2026-10-02: today's boosted boss Brain Head showed no picture: item-shaped creatures had none.)
+ */
+function tibiaot_creature_image(string $name, array $look, bool $animated = true): string
+{
+	$file = str_replace(' ', '', strtolower(trim($name))) . '.gif';
+	if ($animated && is_file(BASE . 'images/monsters/animated/' . $file)) {
+		return 'images/monsters/animated/' . rawurlencode($file);
+	}
+	foreach ([strtolower(trim($name)) . '.gif', $file] as $still) {
+		if (is_file(BASE . 'images/monsters/' . $still)) {
+			return 'images/monsters/' . rawurlencode($still);
+		}
+	}
+	$item = (int)($look['typeEx'] ?? $look['looktypeEx'] ?? 0);
+	// an item icon of a few hundred bytes is an empty (invisible) object
+	if ($item > 0 && is_file(BASE . 'images/items/' . $item . '.png') && filesize(BASE . 'images/items/' . $item . '.png') > 200) {
+		return 'images/items/' . $item . '.png';
+	}
+	$type = (int)($look['type'] ?? $look['looktype'] ?? 0);
+	if ($type > 0) {
+		$q = ['id' => $type];
+		foreach (['addons', 'head', 'body', 'legs', 'feet'] as $k) {
+			$v = (int)($look[$k] ?? $look['look' . $k] ?? 0);
+			if ($v > 0) {
+				$q[$k] = $v;
+			}
+		}
+		return setting('core.outfit_images_url') . '?' . http_build_query($q);
+	}
+	return 'images/lunaris/moon-full.svg';
+}
+
+/**
+ * Title Case for labels built from data (item and creature names, rewards): "the lion of war outfit with both addons" ->
+ * "The Lion of War Outfit with Both Addons". Small words (articles, short prepositions, and/or) stay lower case except
+ * first and last; a word that already has a capital (VIP, McDonald) is kept. Owner, 2026-10-02: labels in Title Case.
+ */
+function tibiaot_title(string $text): string
+{
+	static $small = ['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'per', 'the', 'to', 'via', 'with'];
+	$words = preg_split('/(\s+)/u', trim($text), -1, PREG_SPLIT_DELIM_CAPTURE);
+	$last = count($words) - 1;
+	foreach ($words as $i => $word) {
+		if ($i % 2 === 1 || $word === '' || preg_match('/\p{Lu}/u', $word)) {
+			continue;
+		}
+		if ($i !== 0 && $i !== $last && in_array(mb_strtolower($word), $small, true)) {
+			continue;
+		}
+		$words[$i] = mb_strtoupper(mb_substr($word, 0, 1)) . mb_substr($word, 1);
+	}
+	return implode('', $words);
+}

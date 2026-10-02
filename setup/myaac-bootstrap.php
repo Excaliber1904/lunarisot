@@ -371,14 +371,16 @@ function apply_tibiaot_settings(): void
 		'footer_visitors_counter' => 'false',
 		'footer_views_counter' => 'false',
 		'forum' => '',
-		'meta_description' => 'LunarisOT: the classic world, done right. The real map with client 15.11, Optional PvP, English first, never wiped.',
+		'meta_description' => 'LunarisOT: real map, fair play, no wipes. The real map with client 15.11, Optional PvP, English first.',
 		'meta_keywords' => 'LunarisOT, OT server, 15.11, real map, Optional PvP, MMORPG, English',
-		'meta_og_description' => 'LunarisOT: the classic world, done right. The real map with client 15.11, Optional PvP, English first, never wiped.',
+		'meta_og_description' => 'LunarisOT: real map, fair play, no wipes. The real map with client 15.11, Optional PvP, English first.',
 		// our moon (the theme's pictures, from the Lunaris Client's placeholder art) instead of MyAAC's "M"; a shared link
 		// shows the 1200x630 picture (it must be an absolute address)
 		'meta_favicon' => '/templates/tibiacom/images/lunaris/favicon-32.png',
 		'meta_og_image' => SITE_URL . 'templates/tibiacom/images/lunaris/share.png',
 		'meta_og_image_dimensions' => '1200x630',
+		// MyAAC's "New guild. Leader must edit this text :)" on every new guild page (owner 2026-10-02: no lazy text)
+		'guild_description_default' => 'This guild has not written its description yet.',
 	];
 	$settings = \MyAAC\Settings::getInstance();
 	foreach ($values as $key => $value) {
@@ -494,6 +496,32 @@ $pdo->prepare("UPDATE myaac_pages SET title = ?, body = ? WHERE name = 'rules' A
 // Privacy v2 (Phase 5): names Discord (what the bridge posts there) and the outfit picture service the pages load
 // pictures from. Only while the page still has v1's unedited sentence, so the owner's own wording is never overwritten.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'privacy' AND body LIKE '%<!-- lunarisot-trust v1 -->%' AND body LIKE '%Only the payment providers (for your payment) and our hosting company (the server it runs on). We never sell%'")->execute([$trustPages['privacy'][1]]);
+// Headings in Title Case (owner, 2026-10-02: "it looks lazy ... when we dont capitalize"): pages made before get the
+// same headings as exact replacements, so the rest of a page the owner edited is kept
+foreach ([
+	['rules', '<h3>1. Play the game yourself</h3>', '<h3>1. Play the Game Yourself</h3>'],
+	['rules', '<h3>4. Accounts and trading</h3>', '<h3>4. Accounts and Trading</h3>'],
+	// the Lunaris Client is on the Downloads page since Phase 4: the rule no longer says "once it is released"
+	['rules', '<li>Allowed: the official client, and the {{ config.lua.serverName }} client with its built-in helpers once it is released.</li>', '<li>Allowed: the official client, and the Lunaris Client with its built-in helpers (both on the Downloads page).</li>'],
+	['terms', '<h3>Who we are</h3>', '<h3>Who We Are</h3>'],
+	['terms', '<h3>Your account</h3>', '<h3>Your Account</h3>'],
+	['terms', '<h3>Lunari, VIP and Founder packs</h3>', '<h3>Lunari, VIP and Founder Packs</h3>'],
+	['terms', '<h3>The server</h3>', '<h3>The Server</h3>'],
+	['refunds', '<h3>Chargebacks and disputes</h3>', '<h3>Chargebacks and Disputes</h3>'],
+	['privacy', '<h3>What we store</h3>', '<h3>What We Store</h3>'],
+	['privacy', '<h3>Who else sees it</h3>', '<h3>Who Else Sees It</h3>'],
+	['privacy', '<h3>How long we keep it</h3>', '<h3>How Long We Keep It</h3>'],
+	['privacy', '<h3>Your choices</h3>', '<h3>Your Choices</h3>'],
+	['where-your-money-goes', '<li><b>The server</b>:', '<li><b>The Server</b>:'],
+	['where-your-money-goes', '<li><b>Staying safe</b>:', '<li><b>Staying Safe</b>:'],
+	['where-your-money-goes', '<li><b>Finding new players</b>:', '<li><b>Finding New Players</b>:'],
+	['where-your-money-goes', '<li><b>Making the game better</b>:', '<li><b>Making the Game Better</b>:'],
+	['where-your-money-goes', "<h3>What money can't buy</h3>", "<h3>What Money Can't Buy</h3>"],
+] as [$pageName, $old, $new]) {
+	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
+}
+$pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
+$pdo->exec("UPDATE guilds SET description = 'This guild has not written its description yet.' WHERE description = 'New guild. Leader must edit this text :)'");
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under
 // Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events). Menus only for tibiacom: MyAAC's
 // kathrine template is removed (Phase 5, owner-approved: tibia.com-style art)

@@ -66,7 +66,7 @@
 		{# if account dont have recovery key show hint #}
 		{% if recovery_key is empty %}
 		<div style="text-align:center">
-			You can register your account for increased protection. Click on "Register Account" and get your free recovery key today!<br/>
+			Register your account for extra protection: click "Register Account" to get your free recovery key.<br/>
 			<form action="{{ getLink('account/register') }}" method="post">
 				{{ csrf() }}
 				{% set button_name = 'Register Account' %}

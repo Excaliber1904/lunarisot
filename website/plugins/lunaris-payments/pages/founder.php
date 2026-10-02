@@ -68,16 +68,16 @@ $title = 'Founder Packs';
 	}
 
 	// ------------------------------------------------------------------------------------------------- the hero
-	$jump = ['packs' => 'The packs', 'how' => 'How it works', 'questions' => 'Questions'];
+	$jump = ['packs' => 'The Packs', 'how' => 'How It Works', 'questions' => 'Questions'];
 	if ($mine) {
-		$jump['yours'] = 'Your packs';
+		$jump['yours'] = 'Your Packs';
 	}
 	if ($onSale) {
 		$hero = '<p class="shop-lead">Support ' . $e($server) . ' before it opens. Each pack holds Lunari, a mount and more, and its outfits and mounts are <b>never sold again</b>.</p>'
 			. Ui::facts([
-				[Ui::moon('full', 32), 'Sold until the launch', Ui::localTime($launch, $launchText) . ' &middot; ' . $e(Ui::timeLeft($launch - time())) . ' left'],
-				[Ui::item(2854), 'Delivered at your first login', 'after the launch, on every character of your account'],
-				[Ui::item(2815), 'Refundable until the launch', 'see the <a href="' . $e(getLink('refunds')) . '">refund policy</a>'],
+				[Ui::moon('full', 32), 'Sold Until the Launch', Ui::localTime($launch, $launchText) . ' &middot; ' . $e(Ui::timeLeft($launch - time())) . ' left'],
+				[Ui::item(2854), 'Delivered at Your First Login', 'After the launch, on every character of your account'],
+				[Ui::item(2815), 'Refundable Until the Launch', 'See the <a href="' . $e(getLink('refunds')) . '">refund policy</a>'],
 			]);
 	} else {
 		$hero = '<p class="shop-lead"><b>Founder packs are no longer sold.</b> They were sold only until the launch on ' . $e($launchDay) . ', and their outfits and mounts never come back.</p>';
@@ -90,37 +90,37 @@ $title = 'Founder Packs';
 		$best = $id === 'f_fullmoon';
 		$rewards = '';
 		foreach (Ui::packRewards($pack) as [$pictures, $label]) {
-			$rewards .= '<li><span class="shop-reward__pics">' . $pictures . '</span><span class="shop-reward__name">' . $e($label) . '</span></li>';
+			$rewards .= '<li><span class="shop-reward__pics">' . $pictures . '</span><span class="shop-reward__name">' . $e(tibiaot_title($label)) . '</span></li>';
 		}
 		if (!$onSale) {
 			$buy = '<p class="shop-pack__state">Sold until ' . $e($launchDay) . '</p>';
 		} elseif ($account === null) {
-			$buy = '<a class="lx-btn lx-btn--gold lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log in to buy</a>';
+			$buy = '<a class="lx-btn lx-btn--gold lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log In to Buy</a>';
 		} elseif (isset($owned[$id])) {
 			$buy = '<p class="shop-pack__state"><span class="lx-badge lx-badge--good">&#10003; Yours</span>' . ($owned[$id] ? 'Delivered in the game' : 'Delivered at the launch') . '</p>';
 		} elseif ($providers === []) {
-			$buy = '<p class="shop-pack__state">Opens soon</p>';
+			$buy = '<p class="shop-pack__state">Opens Soon</p>';
 		} else {
 			$buy = '<form method="post" action="' . $e(getLink('founder')) . '" style="margin: 0;">' . csrf(true) . '<input type="hidden" name="package" value="' . $e($id) . '"/>'
 				. Ui::payButtons($providers) . '</form>';
 		}
 		$cards .= '<article class="shop-pack' . ($best ? ' shop-pack--best' : '') . '" id="pack-' . $e($id) . '">'
-			. ($best ? '<span class="lx-badge lx-badge--gold shop-pack__ribbon">Best value</span>' : '')
+			. ($best ? '<span class="lx-badge lx-badge--gold shop-pack__ribbon">Best Value</span>' : '')
 			. '<header class="shop-pack__head">' . Ui::moon(Ui::packPhase((string)$id), 56) . '<h3 class="shop-pack__name">' . $e($pack['name']) . '</h3>'
 			. '<p class="shop-pack__price">' . Ui::price((int)$pack['cents'], Payments::currency()) . '</p></header>'
 			. '<ul class="shop-rewards">' . $rewards . '</ul>'
 			. '<div class="shop-pack__buy">' . $buy . '</div></article>';
 	}
 	$foot = Ui::payMarks($providers)
-		. '<p class="shop-muted shop-packs-foot">Prices in US dollars. By buying you accept the <a href="' . $e(getLink('terms')) . '">Terms of Service</a> and the <a href="' . $e(getLink('refunds')) . '">refund policy</a>. <a href="' . $e(getLink('where-your-money-goes')) . '">Where your money goes</a></p>';
+		. '<p class="shop-muted shop-packs-foot">Prices in US dollars. By buying you accept the <a href="' . $e(getLink('terms')) . '">Terms of Service</a> and the <a href="' . $e(getLink('refunds')) . '">refund policy</a>. <a href="' . $e(getLink('where-your-money-goes')) . '">Where Your Money Goes</a></p>';
 	$html .= Ui::box('The Packs', '<div class="shop-packs">' . $cards . '</div>' . $foot, 'packs');
 
 	// ------------------------------------------------------------------------------------------------- how it works
 	$steps = [
-		[Ui::item(3505), 'Log in', $account === null ? 'No account yet? Making one takes a minute.' : 'You are logged in.',
-			$account === null ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">Log in</a>' : ''],
-		[Ui::coin(32), 'Pick a pack and pay', 'PayPal or card. Each pack once per account.', '<a class="lx-btn" href="' . $e($here . '#packs') . '">See the packs</a>'],
-		[Ui::item(9604), 'Log in after the launch', 'From ' . $e(Ui::eastern($launch, 'F j', false)) . ' your pack waits at your first login.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Download</a>'],
+		[Ui::item(3505), 'Log In', $account === null ? 'No account yet? Making one takes a minute.' : 'You are logged in.',
+			$account === null ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">Log In</a>' : ''],
+		[Ui::coin(32), 'Pick a Pack and Pay', 'PayPal or card. Each pack once per account.', '<a class="lx-btn" href="' . $e($here . '#packs') . '">See the Packs</a>'],
+		[Ui::item(9604), 'Log In After the Launch', 'From ' . $e(Ui::eastern($launch, 'F j', false)) . ' your pack waits at your first login.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Download</a>'],
 	];
 	$how = Ui::steps($steps) . Ui::check([
 		'The Lunari and VIP days arrive once, at the account\'s first login after the launch.',
@@ -140,7 +140,7 @@ $title = 'Founder Packs';
 
 	// ------------------------------------------------------------------------------------------------- yours
 	if ($mine) {
-		$html .= Ui::box('Your Founder packs', Ui::table($mine, ['Pack', 'Bought', 'Status']), 'yours');
+		$html .= Ui::box('Your Founder Packs', Ui::table($mine, ['Pack', 'Bought', 'Status']), 'yours');
 	}
 
 	echo $html . '</div>' . Ui::localTimeScript();

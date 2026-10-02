@@ -143,7 +143,7 @@ echo (static function (): string {
 		$when = $e['end'] - $e['start'] <= 86400 ? Ui::time($e['start']) : Ui::time($e['start']) . '<br/>to ' . Ui::time($e['end']);
 		$rows[] = [$when, '<b>' . Ui::e($e['name']) . '</b>', Ui::e(EventCalendar::summary($e))];
 	}
-	$html .= Ui::box('Coming Up', $rows ? '<div class="lunaris-coming">' . Ui::table($rows, ['When (' . Ui::e($zone) . ' time)', 'Event', 'What it does'], ['36%', '22%']) . '</div>' : '<p>Nothing planned yet.</p>');
+	$html .= Ui::box('Coming Up', $rows ? '<div class="lunaris-coming">' . Ui::table($rows, ['When (' . Ui::e($zone) . ' Time)', 'Event', 'What It Does'], ['36%', '22%']) . '</div>' : '<p>Nothing planned yet.</p>');
 
 	// Today's Boosts
 	$boost = function (?array $b, string $label, string $gives) {

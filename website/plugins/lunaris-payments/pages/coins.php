@@ -32,12 +32,12 @@ $lunarisPackages = static function (?string $selected): string {
 	foreach ($packages as $id => $package) {
 		$split = $package['bonus'] > 0
 			? number_format($package['coins']) . ' + ' . number_format($package['bonus']) . ' bonus (' . Ui::fraction($package['bonus'] * 100, $package['coins']) . '%)'
-			: 'no bonus';
+			: 'No bonus';
 		$body = '<span class="shop-pkg__body">' . Ui::coin(32)
 			. '<b class="shop-pkg__total">' . number_format($package['total']) . ' Lunari</b>'
 			. '<span class="shop-pkg__split">' . $split . '</span>'
 			. '<b class="shop-pkg__price">' . Ui::price($package['cents'], Payments::currency()) . '</b>'
-			. ($id === $bestId ? '<span class="lx-badge lx-badge--gold">Best value</span>' : '') . '</span>';
+			. ($id === $bestId ? '<span class="lx-badge lx-badge--gold">Best Value</span>' : '') . '</span>';
 		$html .= $selected === null
 			? '<div class="shop-pkg">' . $body . '</div>'
 			: '<label class="shop-pkg"><input class="shop-pkg__radio" type="radio" name="package" value="' . Ui::e($id) . '"' . ($id === $selected ? ' checked' : '') . '/>' . $body . '</label>';
@@ -50,7 +50,7 @@ if (!$logged) {
 		$intro = '<p class="shop-lead">Lunari are the store coins of ' . Ui::e(Payments::serverName()) . ': spend them in the store in the game (the coin button) or on <a href="' . Ui::e(getLink('vip')) . '">VIP</a>.</p>'
 			. $packages(null)
 			. Ui::payMarks(Payments::enabledProviders())
-			. '<p class="shop-muted">Log in below to buy. <a href="' . Ui::e(getLink('where-your-money-goes')) . '">Where your money goes</a></p>';
+			. '<p class="shop-muted">Log in below to buy. <a href="' . Ui::e(getLink('where-your-money-goes')) . '">Where Your Money Goes</a></p>';
 		return Ui::styles() . '<div class="shop shop--coins">' . Ui::box('Buy Lunari', $intro) . '</div>';
 	})($lunarisPackages);
 	// the login form (account/base.php shows it to visitors and sets the title to "Login")
@@ -88,20 +88,20 @@ if (!$logged) {
 		$html .= Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged, and the coins are only for testing.');
 	}
 	if (Payments::founderOnSale()) {
-		$html .= Ui::notice('<b>Founder packs</b> are on sale until the launch on ' . $e(Ui::eastern(Payments::founderUntil(), 'F j, Y', false)) . ', with outfits and mounts that never come back. <a href="' . $e(getLink('founder')) . '">See the Founder packs</a>');
+		$html .= Ui::notice('<b>Founder packs</b> are on sale until the launch on ' . $e(Ui::eastern(Payments::founderUntil(), 'F j, Y', false)) . ', with outfits and mounts that never come back. <a href="' . $e(getLink('founder')) . '">See the Founder Packs</a>');
 	}
 
 	// ------------------------------------------------------------------------------------------------- buy
 	$selected = is_string($package) ? $package : 'p750';
 	$pay = $providers !== []
-		? '<div class="shop-paybox"><p class="shop-paybox__label">Pay with</p>' . Ui::payButtons($providers) . '</div>'
+		? '<div class="shop-paybox"><p class="shop-paybox__label">Pay With</p>' . Ui::payButtons($providers) . '</div>'
 		: '<p><b>Buying Lunari opens soon.</b> Check the news for the date.</p>';
 	$html .= Ui::box('Buy Lunari', '<form method="post" action="' . $e(getLink('coins')) . '">' . csrf(true)
 		. '<p class="shop-lead">Lunari are the store coins of ' . $e(Payments::serverName()) . ': spend them in the store in the game (the coin button) or on <a href="' . $e(getLink('vip')) . '">VIP</a>.</p>'
 		. '<div class="shop-status"><span>You have ' . Ui::lunari(Payments::balance($accountId)) . '</span><span>Pick a package, then how to pay.</span></div>'
 		. $packages($selected)
 		. $pay
-		. '</form><p class="shop-muted">Prices in US dollars. <a href="' . $e(getLink('where-your-money-goes')) . '">Where your money goes</a></p>', 'buy');
+		. '</form><p class="shop-muted">Prices in US dollars. <a href="' . $e(getLink('where-your-money-goes')) . '">Where Your Money Goes</a></p>', 'buy');
 
 	// ------------------------------------------------------------------------------------------------- good to know
 	$html .= Ui::box('Good to Know', Ui::check([
@@ -124,7 +124,7 @@ if (!$logged) {
 		];
 	}
 	if ($history) {
-		$html .= Ui::box('Your Payments', '<div class="lx-scroll">' . Ui::table($history, ['Date', 'Order', 'Bought', 'Price', 'Paid with', 'Status']) . '</div>', 'history');
+		$html .= Ui::box('Your Payments', '<div class="lx-scroll">' . Ui::table($history, ['Date', 'Order', 'Bought', 'Price', 'Paid With', 'Status']) . '</div>', 'history');
 	}
 
 	echo $html . '</div>';

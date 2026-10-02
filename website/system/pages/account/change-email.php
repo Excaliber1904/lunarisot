@@ -10,7 +10,7 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
-$title = 'Change E-Mail';
+$title = 'Change Email';
 require __DIR__ . '/base.php';
 
 if(!$logged) {

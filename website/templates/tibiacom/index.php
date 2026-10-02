@@ -76,7 +76,8 @@ if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-
 // the home page: MyAAC's news page, not the archive or one post (plugins/lunaris-site puts its landing first there)
 $lxHome = PAGE === 'news' && !isset($_GET['archive']) && !isset($_GET['id']);
 // ... and it is titled "Welcome to <server>" instead of "Latest News"
-$lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
+// (page titles in Title Case: MyAAC's own are "Who is online?", "Bans list"...; owner 2026-10-02)
+$lxTitle = $lxHome ? 'Welcome to ' . $lxName : (function_exists('tibiaot_title') ? tibiaot_title((string)$title) : ucfirst((string)$title));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -115,7 +116,7 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 					<img class="lx-brand__moon" src="<?php echo $lxImages; ?>/moon.png" width="96" height="96" alt="" />
 					<span class="lx-brand__text">
 						<span class="lx-brand__name"><?php echo $lxE($lxName); ?></span>
-						<span class="lx-brand__tag">The classic world, done right.</span>
+						<span class="lx-brand__tag">Real map. Fair play. No wipes.</span>
 					</span>
 				</a>
 				<button type="button" class="lx-menu-btn" id="lx-menu-btn" aria-controls="lx-nav" aria-expanded="false">
@@ -126,15 +127,15 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 				<div class="lx-panel lx-login" id="Loginbox">
 <?php if ($logged) { ?>
 					<p class="lx-login__status">Welcome back!</p>
-					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">My account</a>
+					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">My Account</a>
 					<form class="lx-login__form" action="<?php echo $lxE(getLink('account/logout')); ?>" method="post">
 						<?php echo csrf(true); ?>
-						<button type="submit" class="lx-login__link">Log out</button>
+						<button type="submit" class="lx-login__link">Log Out</button>
 					</form>
 <?php } else { ?>
 					<p class="lx-login__status">You are not logged in.</p>
-					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">Log in</a>
-					<a class="lx-login__link" href="<?php echo $lxE(getLink('account/create')); ?>">Create account</a>
+					<a class="lx-btn lx-btn--gold lx-btn--block" href="<?php echo $lxE(getLink('account/manage')); ?>">Log In</a>
+					<a class="lx-login__link" href="<?php echo $lxE(getLink('account/create')); ?>">Create Account</a>
 <?php } ?>
 				</div>
 				<nav class="lx-panel lx-menu" id="Menu" aria-label="Main menu">
@@ -206,13 +207,13 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 <?php if ($lxLaunchAt > time()) {
 	// whole days, like the landing's countdown (70 days and 12 hours = "70 days"); the last day in hours
 	$lxLeft = $lxLaunchAt - time();
-	$lxWait = $lxLeft >= 86400 ? intdiv($lxLeft, 86400) . (intdiv($lxLeft, 86400) === 1 ? ' day' : ' days')
-		: (int)ceil($lxLeft / 3600) . ((int)ceil($lxLeft / 3600) === 1 ? ' hour' : ' hours'); ?>
+	$lxWait = $lxLeft >= 86400 ? intdiv($lxLeft, 86400) . (intdiv($lxLeft, 86400) === 1 ? ' Day' : ' Days')
+		: (int)ceil($lxLeft / 3600) . ((int)ceil($lxLeft / 3600) === 1 ? ' Hour' : ' Hours'); ?>
 			<span class="lx-statusbar__state"><img class="lx-statusbar__icon" src="images/items/17722.png" width="32" height="32" alt="" /><span>Opens in <b><?php echo $lxWait; ?></b></span></span>
 <?php } elseif (!empty($status['online'])) { ?>
-			<a class="lx-statusbar__state" href="<?php echo $lxE(getLink('online')); ?>"><span class="lx-statusbar__dot" aria-hidden="true"></span><span><b><?php echo $lxOnline; ?></b> <?php echo $lxOnline === 1 ? 'player online' : 'players online'; ?></span></a>
+			<a class="lx-statusbar__state" href="<?php echo $lxE(getLink('online')); ?>"><span class="lx-statusbar__dot" aria-hidden="true"></span><span><b><?php echo $lxOnline; ?></b> <?php echo $lxOnline === 1 ? 'Player Online' : 'Players Online'; ?></span></a>
 <?php } else { ?>
-			<span class="lx-statusbar__state"><span class="lx-statusbar__dot is-off" aria-hidden="true"></span>Server offline</span>
+			<span class="lx-statusbar__state"><span class="lx-statusbar__dot is-off" aria-hidden="true"></span>Server Offline</span>
 <?php } ?>
 			<span class="lx-statusbar__links">
 <?php if ($lxDiscord !== '') { ?>
@@ -254,10 +255,10 @@ $lxTitle = $lxHome ? 'Welcome to ' . $lxName : ucfirst((string)$title);
 				<a class="lx-online__count" href="<?php echo $lxE(getLink('online')); ?>">
 <?php if (!empty($status['online'])) { ?>
 					<b><?php echo $lxPlayers; ?></b>
-					<span><?php echo $lxPlayers === 1 ? 'player online' : 'players online'; ?></span>
+					<span><?php echo $lxPlayers === 1 ? 'Player Online' : 'Players Online'; ?></span>
 <?php } else { ?>
 					<b class="lx-online__off">Offline</b>
-					<span>The server is closed</span>
+					<span>The Server Is Closed</span>
 <?php } ?>
 				</a>
 			</div>

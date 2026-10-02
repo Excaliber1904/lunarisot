@@ -505,7 +505,7 @@ check(str_contains($page, 'Receipt ' . $p['order_ref']) && str_contains($page, '
 $page = $spender->get(SITE . '/coins/return?order=' . $p['order_ref'])['body'];
 check(str_contains($page, 'could not find that order'), "another account cannot see someone else's order");
 $page = (new Browser('guest'))->get(SITE . '/coins')['body'];
-check(str_contains($page, 'account_login') && !str_contains($page, 'Pay with'), 'logged out: /coins asks to log in');
+check(str_contains($page, 'account_login') && !str_contains($page, 'Pay With'), 'logged out: /coins asks to log in');
 $r = (new Browser('guest2'))->get(SITE . '/payments/webhook/stripe');
 check($r['status'] === 405, 'webhook URL answers GET with 405');
 

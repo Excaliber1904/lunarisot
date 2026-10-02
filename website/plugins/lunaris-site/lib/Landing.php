@@ -44,26 +44,26 @@ final class Landing
 		$launch = self::launch();
 		$name = Site::serverName();
 		$buttons = ($logged
-				? '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('downloads')) . '">Download the client</a>'
-				: '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create account</a>')
-			. ($discord !== '' ? '<a class="lx-btn land-discord" href="' . $e($discord) . '" target="_blank" rel="noopener">Join our Discord</a>' : '');
+				? '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('downloads')) . '">Download the Client</a>'
+				: '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create Account</a>')
+			. ($discord !== '' ? '<a class="lx-btn land-discord" href="' . $e($discord) . '" target="_blank" rel="noopener">Join Our Discord</a>' : '');
 		$moon = Site::own('moon-full.svg', 64, 'land-launch__moon');
 		if ($now < $launch) {
 			$left = $launch - $now;
 			$cells = '';
-			foreach (['d' => [intdiv($left, 86400), 'days'], 'h' => [intdiv($left % 86400, 3600), 'hours'], 'm' => [intdiv($left % 3600, 60), 'minutes'], 's' => [$left % 60, 'seconds']] as $unit => [$value, $label]) {
+			foreach (['d' => [intdiv($left, 86400), 'Days'], 'h' => [intdiv($left % 86400, 3600), 'Hours'], 'm' => [intdiv($left % 3600, 60), 'Minutes'], 's' => [$left % 60, 'Seconds']] as $unit => [$value, $label]) {
 				$cells .= '<div class="land-count__cell"><b data-unit="' . $unit . '">' . ($unit === 'd' ? $value : str_pad((string)$value, 2, '0', STR_PAD_LEFT)) . '</b><span>' . $label . '</span></div>';
 			}
 			$when = (new \DateTimeImmutable('@' . $launch))->setTimezone(new \DateTimeZone('America/New_York'))->format('l, F j, Y, H:i') . ' US Eastern';
-			$inner = $moon . '<p class="land-launch__kicker">The launch</p>'
-				. '<h2 class="land-launch__title" data-open-text="' . $e($name . ' is open') . '">' . $e($name) . ' opens in</h2>'
+			$inner = $moon . '<p class="land-launch__kicker">The Launch</p>'
+				. '<h2 class="land-launch__title" data-open-text="' . $e($name . ' Is Open') . '">' . $e($name) . ' Opens In</h2>'
 				. '<div class="land-count" role="timer">' . $cells . '</div>'
 				. '<p class="land-launch__when"><time datetime="' . self::LAUNCH . '">' . $e($when) . '</time></p>'
 				. '<p class="land-launch__local" hidden></p>';
 		} else {
-			$inner = $moon . '<p class="land-launch__kicker">The world is open</p>'
-				. '<h2 class="land-launch__title">' . $e($name) . ' is open</h2>'
-				. '<a class="land-online" href="' . $e(getLink('online')) . '"><span class="land-online__dot" aria-hidden="true"></span><b data-online="' . $online . '">' . number_format($online) . '</b> online now</a>';
+			$inner = $moon . '<p class="land-launch__kicker">The World Is Open</p>'
+				. '<h2 class="land-launch__title">' . $e($name) . ' Is Open</h2>'
+				. '<a class="land-online" href="' . $e(getLink('online')) . '"><span class="land-online__dot" aria-hidden="true"></span><b data-online="' . $online . '">' . number_format($online) . '</b> ' . ($online === 1 ? 'Player' : 'Players') . ' Online</a>';
 		}
 		return '<section class="land-launch' . ($now >= $launch ? ' land-launch--open' : '') . '" id="land-launch" data-launch="' . self::LAUNCH . '">' . $inner
 			. '<div class="land-launch__buttons">' . $buttons . '</div></section>';
@@ -75,11 +75,11 @@ final class Landing
 		$e = [Site::class, 'e'];
 		$open = $now >= self::launch();
 		$steps = [
-			[Site::picture('item', 3505), $logged ? 'Your account is ready' : 'Create your account', $logged ? 'You are logged in.' : 'It takes a minute. You log in with your e-mail.',
-				$logged ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">My account</a>' : '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create account</a>'],
-			[Site::picture('item', 9604), 'Download the client', 'For Windows or Android, free.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Downloads</a>'],
-			[Site::picture('item', 3264), $open ? 'Log in and play' : 'Log in on ' . (new \DateTimeImmutable('@' . self::launch()))->setTimezone(new \DateTimeZone('America/New_York'))->format('F j'),
-				'Start at level 8 in Thais, Carlin or Venore.', '<a class="lx-btn" href="' . $e(getLink('server-info') . '#starting-out') . '">How to start</a>'],
+			[Site::picture('item', 3505), $logged ? 'Your Account Is Ready' : 'Create Your Account', $logged ? 'You are logged in.' : 'It takes a minute. You log in with your e-mail.',
+				$logged ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">My Account</a>' : '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create Account</a>'],
+			[Site::picture('item', 9604), 'Download the Client', 'For Windows or Android, free.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Downloads</a>'],
+			[Site::picture('item', 3264), $open ? 'Log In and Play' : 'Log In on ' . (new \DateTimeImmutable('@' . self::launch()))->setTimezone(new \DateTimeZone('America/New_York'))->format('F j'),
+				'Start at level 8 in Thais, Carlin or Venore.', '<a class="lx-btn" href="' . $e(getLink('server-info') . '#starting-out') . '">How to Start</a>'],
 		];
 		$html = '<ol class="lx-steps land-steps">';
 		foreach ($steps as [$picture, $title, $line, $button]) {
@@ -94,10 +94,10 @@ final class Landing
 		$e = [Site::class, 'e'];
 		$info = getLink('server-info');
 		$pillars = [
-			[2821, 'The real game, done right', 'Quests, NPCs and bosses work as in the real game. Every change we made is listed, with the reason.', 'What we changed', $info . '#what-differs-from-real-tibia-and-why'],
-			[2979, 'English first, for everyone', 'One English-speaking world, with short and plain rules that keep it fair and friendly.', 'Read the rules', getLink('rules')],
-			[3011, 'A fair shop', 'VIP is comfort and looks: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP gives', $info . '#vip'],
-			[3423, 'Here to stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'All rates and rules', $info],
+			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses work as in the real game. Every change we made is listed, with the reason.', 'What We Changed', $info . '#what-differs-from-real-tibia-and-why'],
+			[2979, 'English First, for Everyone', 'One English-speaking world, with short and plain rules that keep it fair and friendly.', 'Read the Rules', getLink('rules')],
+			[3011, 'A Fair Shop', 'VIP is comfort and looks: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP Gives', $info . '#vip'],
+			[3423, 'Here to Stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'All Rates and Rules', $info],
 		];
 		$html = '<div class="land-pillars">';
 		foreach ($pillars as [$sprite, $title, $line, $proof, $link]) {
@@ -123,7 +123,7 @@ final class Landing
 			]);
 			$html .= '<div class="land-tile">' . Site::picture($kind, $id) . '<div><span class="land-tile__label">' . Markdown::inline($label) . '</span><span class="land-tile__value">' . Markdown::inline(self::short($value)) . '</span></div></div>';
 		}
-		$html .= '</div><p class="land-glance-foot"><a class="lx-btn" href="' . Site::e(getLink('server-info')) . '">All rates and rules</a></p>';
+		$html .= '</div><p class="land-glance-foot"><a class="lx-btn" href="' . Site::e(getLink('server-info')) . '">All Rates and Rules</a></p>';
 		return Site::box('At a Glance', $html, 'land-glance');
 	}
 
@@ -182,18 +182,18 @@ final class Landing
 				$extra[] = (int)$pack['vip_days'] . ' days of VIP';
 			}
 			$best = $id === 'f_fullmoon';
-			$cards .= '<div class="land-pack' . ($best ? ' land-pack--best' : '') . '">' . ($best ? '<span class="lx-badge lx-badge--gold land-pack__ribbon">Best value</span>' : '')
+			$cards .= '<div class="land-pack' . ($best ? ' land-pack--best' : '') . '">' . ($best ? '<span class="lx-badge lx-badge--gold land-pack__ribbon">Best Value</span>' : '')
 				. Site::own('moon-' . ShopUi::packPhase((string)$id) . '.svg', 40, 'land-pack__moon')
 				. '<h3 class="land-pack__name">' . $e($pack['name']) . '</h3>'
 				. '<p class="land-pack__price">' . ShopUi::price((int)$pack['cents'], Payments::currency()) . '</p>'
 				. '<div class="land-pack__pic">' . $picture . '</div>'
-				. ($item !== '' ? '<p class="land-pack__item">' . $e(ucfirst($item)) . '</p>' : '')
+				. ($item !== '' ? '<p class="land-pack__item">' . $e(tibiaot_title($item)) . '</p>' : '')
 				. '<p class="land-pack__lunari">' . Site::own('lunari.svg', 16) . $e(number_format((int)$pack['coins'])) . ' Lunari</p>'
 				. ($extra ? '<span class="land-pack__extra">Also: ' . $e(implode(', ', $extra)) . '</span>' : '')
 				. '</div>';
 		}
 		$foot = '<div class="land-packs-foot"><p>Sold only until the launch: <b>' . $e(ShopUi::timeLeft($until - $now)) . ' left</b>. Every pack has the Founder mark. Never sold again, refundable until the launch.</p>'
-			. '<a class="lx-btn" href="' . $e(getLink('founder')) . '">See the Founder packs</a></div>';
+			. '<a class="lx-btn" href="' . $e(getLink('founder')) . '">See the Founder Packs</a></div>';
 		return Site::box('Founder Packs', '<div class="land-packs">' . $cards . '</div>' . $foot, 'land-founder');
 	}
 

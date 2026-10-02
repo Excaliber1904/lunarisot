@@ -299,7 +299,7 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 			$number_of_rows = 0;
 			foreach($deaths_db as $death)
 			{
-				$lasthit = ($death['is_player']) ? getPlayerLink($death['killed_by']) : $death['killed_by'];
+				$lasthit = ($death['is_player']) ? getPlayerLink($death['killed_by']) : ($death['killed_by'] === 'field item' ? 'a field' : $death['killed_by']); // TibiaOT: Canary's name for fire/poison/energy fields
 				$description =  'Killed at level ' . $death['level'] . ' by ' . $lasthit;
 				if($death['unjustified']) {
 					$description .=  ' <span style="color: red; font-style: italic;">(unjustified)</span>';
@@ -308,7 +308,7 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 				$mostdmg = ($death['mostdamage_by'] !== $death['killed_by']) ? true : false;
 				if($mostdmg)
 				{
-					$mostdmg = ($death['mostdamage_is_player']) ? getPlayerLink($death['mostdamage_by']) : $death['mostdamage_by'];
+					$mostdmg = ($death['mostdamage_is_player']) ? getPlayerLink($death['mostdamage_by']) : ($death['mostdamage_by'] === 'field item' ? 'a field' : $death['mostdamage_by']);
 					$description .=  ' and by ' . $mostdmg;
 
 					if ($death['mostdamage_unjustified']) {

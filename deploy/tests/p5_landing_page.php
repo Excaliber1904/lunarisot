@@ -120,9 +120,9 @@ if ($beforeLaunch) {
 	check(count($shown) === 4 && abs($left - (strtotime(LAUNCH) - $requested)) <= 5, "the countdown shows the time left as the page is made ({$shown['d']}d {$shown['h']}h {$shown['m']}m {$shown['s']}s)");
 	check(str_contains($land, 'class="land-launch__local" hidden') && str_contains($body, 'Intl.DateTimeFormat'), "the visitor's own time is added under it (script)");
 	check(str_contains(text($land), 'Saturday, December 12, 2026, 00:00 US Eastern'), 'the date in US Eastern for visitors without JavaScript');
-	check(!str_contains($land, 'online now'), 'no online count before the launch');
+	check(!str_contains($land, 'data-online='), 'no online count before the launch');
 }
-check((bool)preg_match('~class="lx-btn lx-btn--gold" href="[^"]*account/create">Create account</a>~', $land), 'a gold "Create account" button');
+check((bool)preg_match('~class="lx-btn lx-btn--gold" href="[^"]*account/create">Create Account</a>~', $land), 'a gold "Create Account" button');
 
 // Discord: one place (the template's config.ini social_discord), no button while it is not set
 $ini = (string)file_get_contents($root . '/website/templates/tibiacom/config.ini');
@@ -138,7 +138,7 @@ $after = json_decode((string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '"
 $sql = 'SELECT COUNT(*) FROM `players_online` `o` JOIN `players` `p` ON `p`.`id` = `o`.`player_id` JOIN `accounts` `a` ON `a`.`id` = `p`.`account_id`';
 $public = (int)db()->query($sql . ' WHERE `p`.`group_id` < 4 AND `a`.`type` < 4')->fetchColumn();
 $all = (int)db()->query($sql)->fetchColumn();
-$shownOnline = is_array($after) && preg_match('~<b data-online="(\d+)">([\d,]+)</b> online now~', (string)$after['html'], $o) ? (int)$o[1] : -1;
+$shownOnline = is_array($after) && preg_match('~<b data-online="(\d+)">([\d,]+)</b> Players? Online~', (string)$after['html'], $o) ? (int)$o[1] : -1;
 check($shownOnline === $public && (int)($after['count'] ?? -1) === $public, "after the launch the box shows $shownOnline online now = $public by our own query without staff ($all with staff)");
 check(is_array($after) && str_contains((string)$after['html'], 'land-launch--open') && !str_contains((string)$after['html'], 'data-unit='), 'after the launch the countdown is gone');
 
@@ -152,7 +152,7 @@ foreach ($proofs[1] as $href) {
 	check($fragment === '' || str_contains($info, 'id="' . $fragment . '"'), "the proof link $href leads to a section that exists");
 }
 $md = (string)preg_replace('/<!--.*?-->/s', '', (string)file_get_contents($root . '/deploy/SERVER-INFO.md'));
-preg_match('/^## At a glance\s*$(.*?)^## /ms', $md, $glance);
+preg_match('/^## At a glance\s*$(.*?)^## /msi', $md, $glance);
 preg_match_all('/^\|\s*([^|]+?)\s*\|/m', $glance[1] ?? '', $labels);
 $labels = array_values(array_filter(array_map(static fn($l) => trim(str_replace(['**', '`'], '', $l)), $labels[1]), static fn($l) => $l !== '' && !preg_match('/^-+$/', $l)));
 $landText = text($land);
@@ -163,7 +163,7 @@ if ($beforeLaunch) {
 	foreach ($offers['founder']['packs'] as $pack) {
 		check(str_contains($landText, $pack['name']) && str_contains($landText, '$' . number_format($pack['cents'] / 100, 2)), "the Founder packs show {$pack['name']} at $" . number_format($pack['cents'] / 100, 2));
 	}
-	check(str_contains($land, 'Best value') && str_contains($land, 'founder"'), 'the Full Moon is marked "Best value", with a link to the Founder packs');
+	check(str_contains($land, 'Best Value') && str_contains($land, 'founder"'), 'the Full Moon is marked "Best value", with a link to the Founder packs');
 }
 
 // hygiene: in-page links, our own classes

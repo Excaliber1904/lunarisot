@@ -82,15 +82,15 @@ echo (static function (): string {
 			$html .= '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download</a>';
 			$html .= '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div>';
 		} else {
-			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming soon</a>';
+			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming Soon</a>';
 			$html .= '<div class="sum">SHA-256: shown here when it is ready</div>'; // keeps the buttons in one line
 		}
 		return $html . '</div>';
 	};
-	$cards = $client('official', 3059, 'Game client', 'Recommended', true,
+	$cards = $client('official', 3059, 'Game Client', 'Recommended', true,
 		['Every feature of the game', 'Already set up for ' . $server],
 		[], 'bin\\client.exe');
-	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helpers built in', false,
+	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helpers Built In', false,
 		['Heal, mana, haste and ring helpers', 'Same account and characters'],
 		['Wheel of Destiny: set it in the game client (it is saved on your character)'], 'LunarisClient.exe');
 	// Android (deploy/ltc/ANDROID.md), two downloads of the same app (owner, 2026-10-01): without sounds (recommended)
@@ -98,11 +98,11 @@ echo (static function (): string {
 	// memory, hence the memory advice; free space = the download plus the installed app (about twice the file + 30 MB).
 	// The lines follow the files, so the card never claims what is not there yet.
 	$options = [
-		'android' => ['Without sounds', true, 'Smaller and lighter: runs well on most phones.', 3],
-		'android-sounds' => ['With sounds', false, 'Every game sound and music, as on a PC.', 4],
+		'android' => ['Without Sounds', true, 'Smaller and lighter: runs well on most phones.', 3],
+		'android-sounds' => ['With Sounds', false, 'Every game sound and music, as on a PC.', 4],
 	];
 	$androidFiles = array_filter(array_intersect_key($files, $options));
-	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and tablets</span></div></div><ul>';
+	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and Tablets</span></div></div><ul>';
 	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'Heal, mana, haste and ring helpers'] : ['Play on the go'] as $p) {
 		$android .= '<li>' . $e($p) . '</li>';
 	}
@@ -120,12 +120,12 @@ echo (static function (): string {
 			. '<div class="opt-line">' . $e($line) . '</div>'
 			. '<ul class="opt-need"><li>Phone memory: ' . $memory . ' GB or more</li><li>Free space: ' . $free . ' MB</li></ul>'
 			. '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; version ' . $e($f['version']) . '</div>'
-			. '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download ' . $e(strtolower($label)) . '</a>'
+			. '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download ' . $e($label) . '</a>'
 			. '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div></div>';
 	}
 	$android .= '</div>';
 	if (!$androidFiles) {
-		$android .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming soon</a><div class="sum">SHA-256: shown here when it is ready</div>';
+		$android .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming Soon</a><div class="sum">SHA-256: shown here when it is ready</div>';
 	} else {
 		$android .= '<ul><li class="dl-note">First version: tell us what looks wrong</li></ul>';
 	}
@@ -134,16 +134,16 @@ echo (static function (): string {
 
 	// ------------------------------------------------------------------------------------------ steps
 	$steps = [
-		[3505, 'Create an account', 'On this website: <a href="account/create">Create Account</a>.'],
+		[3505, 'Create an Account', 'On this website: <a href="account/create">Create Account</a>.'],
 		[3503, 'Download', 'Pick a client above.'],
-		[2854, 'Unzip and start', 'PC: unzip anywhere and start the program named on the card. Phone: open the file and allow the install.'],
-		[2972, 'Log in', 'With your e-mail address and password.'],
+		[2854, 'Unzip and Start', 'PC: unzip anywhere and start the program named on the card. Phone: open the file and allow the install.'],
+		[2972, 'Log In', 'With your e-mail address and password.'],
 	];
 	$stepHtml = '';
 	foreach ($steps as $i => [$icon, $head, $line]) {
 		$stepHtml .= '<div class="dl-step"><span class="n">' . ($i + 1) . '</span>' . $item($icon) . '<b>' . $e($head) . '</b><span>' . $line . '</span></div>';
 	}
-	$html .= Ui::box('How To Start', '<div class="dl-steps">' . $stepHtml . '</div>');
+	$html .= Ui::box('How to Start', '<div class="dl-steps">' . $stepHtml . '</div>');
 
 	// ------------------------------------------------------------------------------------------ good to know
 	$good = [
@@ -152,14 +152,14 @@ echo (static function (): string {
 		'Helpers are allowed only as built into the Lunaris Client.',
 		'Other bots, cavebots and auto-targeting are not allowed.',
 		'To update, unzip over the old folder (phone: install the new app over the old one): your settings stay.',
-		'Problems? Say !commands in the game or ask on the forum.',
+		'Problems? Ask in the Help channel in the game, or say !commands.',
 	];
 	$list = '<ul class="dl-good">';
 	foreach ($good as $g) {
 		$list .= '<li>' . $e($g) . '</li>';
 	}
 	$list .= '</ul><p style="margin-top:8px"><a href="rules">Read the Server Rules</a></p>';
-	$html .= Ui::box('Good To Know', $list);
+	$html .= Ui::box('Good to Know', $list);
 
 	$html .= Ui::box('Important', '<div class="dl-important"><b>Only download clients from this page.</b> To check a download, open PowerShell in its folder and run <code>Get-FileHash &lt;file name&gt;</code>: the code it shows must match the SHA-256 code on the card.</div>');
 

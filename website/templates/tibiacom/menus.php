@@ -17,7 +17,7 @@ return [
 	],
 	MENU_CATEGORY_COMMUNITY => [
 		'Characters' => 'characters',
-		'Who is Online?' => 'online',
+		'Who Is Online?' => 'online',
 		'Highscores' => 'highscores',
 		'Hall of Fame' => 'halloffame',
 		'Moon Hunts' => 'moonhunts',

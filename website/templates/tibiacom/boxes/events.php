@@ -32,7 +32,7 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 	<div class="lx-today__boosts"><?= $boost(\LunarisEvents\Today::creature(), 'Creature') . $boost(\LunarisEvents\Today::boss(), 'Boss') ?></div>
 	<?php if ($next !== null) { ?>
 	<p class="lx-today__event">
-		<span class="lx-today__label"><?= $active ? 'Event on now' : 'Next event' ?></span>
+		<span class="lx-today__label"><?= $active ? 'Event On Now' : 'Next Event' ?></span>
 		<b><?= $e($next['name']) ?></b>
 		<?php $at = $active ? $next['end'] : $next['start']; // the zone of that time (December is EST, not today's EDT) ?>
 		<span><?= ($active ? 'until ' : '') . $e(\LunarisEvents\EventCalendar::formatTime($at)) ?> <?= $e(\LunarisEvents\EventCalendar::zone($at)) ?></span>

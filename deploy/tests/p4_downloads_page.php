@@ -41,18 +41,18 @@ foreach (['LunarisOT-client.zip' => 'game client', 'LunarisClient-*-windows.zip'
 	check(str_contains($html, number_format(filesize($found[0]) / 1048576, 0) . ' MB'), "$label: shows its size");
 }
 $android = glob($files . 'LunarisClient-*-android.apk') ?: [];
-check($android || str_contains($html, 'Coming soon'), 'Android: a file or "Coming soon"');
+check($android || str_contains($html, 'Coming Soon'), 'Android: a file or "Coming soon"');
 // the Android card's lines are true for its state (owner lesson: the card once said "Being tested" before any test)
 if ($android) {
 	check(str_contains($html, 'Android 5 or newer, 64-bit phone') && !str_contains($html, 'Not ready yet'), 'Android: what the app needs, no "Not ready yet"');
-	check(str_contains($html, '<b>Without sounds</b><span class="badge best">Recommended</span>') && str_contains($html, 'Smaller and lighter: runs well on most phones.') && str_contains($html, 'Phone memory: 3 GB or more'), 'Android without sounds: recommended, its benefit and the phone it needs');
+	check(str_contains($html, '<b>Without Sounds</b><span class="badge best">Recommended</span>') && str_contains($html, 'Smaller and lighter: runs well on most phones.') && str_contains($html, 'Phone memory: 3 GB or more'), 'Android without sounds: recommended, its benefit and the phone it needs');
 	if (glob($files . 'LunarisClient-*-android-sounds.apk')) {
-		check(str_contains($html, '<b>With sounds</b>') && str_contains($html, 'Every game sound and music, as on a PC.') && str_contains($html, 'Phone memory: 4 GB or more'), 'Android with sounds: its benefit and the phone it needs');
+		check(str_contains($html, '<b>With Sounds</b>') && str_contains($html, 'Every game sound and music, as on a PC.') && str_contains($html, 'Phone memory: 4 GB or more'), 'Android with sounds: its benefit and the phone it needs');
 	}
 } else {
 	check(str_contains($html, 'Not ready yet'), 'Android: "Not ready yet" while there is no file');
 }
-foreach (['How To Start', 'Create an account', 'Unzip and start', 'Good To Know', 'Only download clients from this page', 'Get-FileHash'] as $text) {
+foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know', 'Only download clients from this page', 'Get-FileHash'] as $text) {
 	check(str_contains($html, $text), "the page says \"$text\"");
 }
 check(!preg_match('/class="(button|note)[ "]/', $html), 'no class the template also styles (button, note)');
@@ -68,7 +68,7 @@ touch($probe, time() + 5);
 unlink($probe);
 check(str_contains($one, 'SHA-256: ' . hash('sha256', 'test one')) && str_contains($two, 'SHA-256: ' . hash('sha256', 'test two, longer')), 'a changed file shows its new checksum');
 [, $after] = get('/downloads');
-check($android ? str_contains($after, 'href="files/' . rawurlencode(basename($android[0])) . '"') : str_contains($after, 'Coming soon'), $android ? 'after the probe the real Android file is listed again' : 'without the Android file the card says Coming soon again');
+check($android ? str_contains($after, 'href="files/' . rawurlencode(basename($android[0])) . '"') : str_contains($after, 'Coming Soon'), $android ? 'after the probe the real Android file is listed again' : 'without the Android file the card says Coming soon again');
 
 echo $failed === 0 ? "DONE all passed\n" : "DONE $failed failed\n";
 exit($failed === 0 ? 0 : 1);

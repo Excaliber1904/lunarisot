@@ -57,11 +57,11 @@ $title = 'VIP';
 	// ------------------------------------------------------------------------------------------------- the perks
 	$big = 'lx-sprite lx-sprite--lg';
 	$perks = [
-		[Ui::store('XP_Boost', $big, 64), '+10% experience', 'from monsters, shown in your experience rate'],
-		[Ui::store('Exercise_Sword', $big, 64), 'Exercise 10% faster', 'exercise weapons train 10% faster'],
-		['<span class="shop-perk__pair">' . Ui::item(266) . Ui::item(268) . '</span>', '+10 health, +20 mana', 'every 3 seconds, outside protection zones'],
-		[Ui::item(2972, $big, 64), 'Keep your house 10 days', 'offline, instead of 7'],
-		[Ui::item(3011, $big, 64), '"VIP" when others look', '"He is VIP." and <b>!checkvip</b> shows your time'],
+		[Ui::store('XP_Boost', $big, 64), '+10% Experience', 'From monsters, shown in your experience rate'],
+		[Ui::store('Exercise_Sword', $big, 64), 'Exercise 10% Faster', 'Exercise weapons train 10% faster'],
+		['<span class="shop-perk__pair">' . Ui::item(266) . Ui::item(268) . '</span>', '+10 Health, +20 Mana', 'Every 3 seconds, outside protection zones'],
+		[Ui::item(2972, $big, 64), 'Keep Your House 10 Days', 'Offline, instead of 7'],
+		[Ui::item(3011, $big, 64), '"VIP" When Others Look', 'Others see "He is VIP."; <b>!checkvip</b> shows your time'],
 	];
 	$cards = '';
 	foreach ($perks as [$picture, $name, $line]) {
@@ -69,12 +69,12 @@ $title = 'VIP';
 	}
 	$intro = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. <b>VIP is the paid layer:</b> comfort and looks, nothing you can\'t earn in the game. It counts for every character on your account.</p>'
 		. '<div class="shop-perks">' . $cards . '</div>'
-		. Ui::jump($here, ['looks' => 'Outfit and mounts', 'prices' => 'Prices', 'how' => 'How it works']);
+		. Ui::jump($here, ['looks' => 'Outfit and Mounts', 'prices' => 'Prices', 'how' => 'How It Works']);
 	$html .= Ui::box('What VIP Gives', $intro, 'perks');
 
 	// ------------------------------------------------------------------------------------------------- outfit and mounts
 	$looks = '';
-	foreach ([['outfit', 'Celestial Avenger', 'outfit with both addons'], ['mount', 'Dawnbringer Pegasus', 'mount'], ['mount', 'Wrathfire Pegasus', 'mount'], ['mount', 'Skybreaker Pegasus', 'mount']] as [$kind, $name, $what]) {
+	foreach ([['outfit', 'Celestial Avenger', 'Outfit with Both Addons'], ['mount', 'Dawnbringer Pegasus', 'Mount'], ['mount', 'Wrathfire Pegasus', 'Mount'], ['mount', 'Skybreaker Pegasus', 'Mount']] as [$kind, $name, $what]) {
 		$looks .= '<div class="lx-card shop-look"><div class="shop-look__pics">' . Ui::rewardImages($kind, $name) . '</div><b>' . $e($name) . '</b><span>' . $e($what) . '</span></div>';
 	}
 	$html .= Ui::box('Outfit and Mounts', '<div class="shop-looks">' . $looks . '</div><p class="shop-muted">Yours while VIP lasts, on every character of the account.</p>', 'looks');
@@ -106,7 +106,7 @@ $title = 'VIP';
 		$saving = $basePrice * $days - $price * $baseDays; // in Lunari * $baseDays
 		$save = $saving > 0 ? '<span class="lx-badge lx-badge--good">Save ' . Ui::fraction($saving, $baseDays) . ' Lunari</span>' : '';
 		if ($account === null) {
-			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log in to buy</a>';
+			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log In to Buy</a>';
 		} elseif ($balance >= $price) {
 			$buy = '<form method="post" action="' . $e(getLink('vip')) . '">' . csrf(true)
 				. '<input type="hidden" name="nonce" value="' . $nonce . '"/><input type="hidden" name="days" value="' . $days . '"/>'
@@ -115,7 +115,7 @@ $title = 'VIP';
 			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('coins')) . '">Buy Lunari</a><span class="shop-muted">' . number_format($price - $balance) . ' more needed</span>';
 		}
 		$cards .= '<div class="shop-price">' . Ui::store($picture, 'lx-sprite lx-sprite--lg', 64)
-			. '<b class="shop-price__days">' . $days . ' days</b>'
+			. '<b class="shop-price__days">' . $days . ' Days</b>'
 			. '<span class="shop-price__cost">' . Ui::coin(20) . number_format($price) . ' Lunari</span>'
 			. '<span class="shop-price__per">' . $per30 . ' per 30 days</span>'
 			. '<span class="shop-price__save">' . $save . '</span>'
@@ -126,7 +126,7 @@ $title = 'VIP';
 	// ------------------------------------------------------------------------------------------------- how it works
 	$how = Ui::steps([
 		[Ui::coin(32), 'Get Lunari', 'The store coins: buy them here.', '<a class="lx-btn" href="' . $e(getLink('coins')) . '">Buy Lunari</a>'],
-		[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'Pick your days', 'Here or in the game\'s store (VIP Shop), same price.', '<a class="lx-btn" href="' . $e($here . '#prices') . '">Prices</a>'],
+		[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'Pick Your Days', 'Here or in the game\'s store (VIP Shop), same price.', '<a class="lx-btn" href="' . $e($here . '#prices') . '">Prices</a>'],
 		[Ui::item(3264), 'Play', 'Online? VIP starts within two minutes. <b>!checkvip</b> shows it.', ''],
 	]) . Ui::check([
 		'VIP is for the whole account: every character gets it.',

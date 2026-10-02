@@ -73,10 +73,10 @@ echo (static function (): string {
 
 	// ---------------------------------------------------------------------------------------- the top
 	$facts = [
-		[3076, count($live) . ' live now', count($live) === 1 ? 'player streaming right now' : 'players streaming right now'],
-		[3484, 'Free to watch', 'No account needed'],
-		[5805, $bonus > 0 ? '+' . $bonus . '% experience' : 'Show your hunt', $bonus > 0 ? 'for streamers, no password' : 'stream for fun'],
-		[3059, 'Level ' . number_format($minLevel) . '+', 'to stream yourself'],
+		[3076, count($live) . ' Live Now', count($live) === 1 ? 'Player Streaming Right Now' : 'Players Streaming Right Now'],
+		[3484, 'Free to Watch', 'No Account Needed'],
+		[5805, $bonus > 0 ? '+' . $bonus . '% Experience' : 'Show Your Hunt', $bonus > 0 ? 'For Streamers, No Password' : 'Stream for Fun'],
+		[3059, 'Level ' . number_format($minLevel) . '+', 'To Stream Yourself'],
 	];
 	$cards = '';
 	foreach ($facts as [$icon, $head, $line]) {
@@ -89,7 +89,7 @@ echo (static function (): string {
 		$rows = [];
 		foreach ($live as $row) {
 			$client = Kv::text($row['client'] ?? null) === 'lunaris' ? '<span class="ls-badge lunaris">Lunaris Client</span>' : '<span class="ls-badge">Official client</span>';
-			$access = (int)$row['status'] === 3 ? '<span class="ls-badge">Password</span>' : '<span class="ls-badge free">Free to watch</span>';
+			$access = (int)$row['status'] === 3 ? '<span class="ls-badge">Password</span>' : '<span class="ls-badge free">Free to Watch</span>';
 			$rows[] = [
 				'<b><a href="' . $e(getPlayerLink($row['name'], false)) . '">' . $e($row['name']) . '</a></b><br/><span class="muted">Level ' . number_format((int)$row['level']) . ' ' . $e($vocations[(int)$row['vocation']] ?? '') . '</span>',
 				$client,
@@ -97,7 +97,7 @@ echo (static function (): string {
 				'<span class="num">' . number_format((int)$row['viewers']) . '</span>',
 			];
 		}
-		$body = '<div class="wrap">' . Ui::table($rows, ['Streamer', 'Watch with', 'Access', 'Viewers'], ['40%', '22%', '20%']) . '</div>';
+		$body = '<div class="wrap">' . Ui::table($rows, ['Streamer', 'Watch With', 'Access', 'Viewers'], ['40%', '22%', '20%']) . '</div>';
 	} else {
 		$body = '<p><b>Nobody is streaming right now.</b> Players of level ' . number_format($minLevel) . ' or higher start a stream in the game with <code>!livestream on</code>.</p>';
 	}
@@ -105,10 +105,10 @@ echo (static function (): string {
 
 	// ---------------------------------------------------------------------------------------- how to watch
 	$steps = [
-		[3463, 'Same client', 'Open the client the streamer uses (see "Watch with" above).'],
-		[3505, 'Log in', 'E-mail <code>@livestream</code>, password: any word (or the stream\'s password).'],
-		[3076, 'Pick a stream', 'Choose the streamer from the character list.'],
-		[3507, 'Watch and chat', 'Talk in the Livestream channel. <code>/name</code> sets your viewer name.'],
+		[3463, 'Same Client', 'Open the client the streamer uses (see "Watch With" above).'],
+		[3505, 'Log In', 'E-mail <code>@livestream</code>, password: any word (or the stream\'s password).'],
+		[3076, 'Pick a Stream', 'Choose the streamer from the character list.'],
+		[3507, 'Watch and Chat', 'Talk in the Livestream channel. <code>/name</code> sets your viewer name.'],
 	];
 	$stepHtml = '';
 	foreach ($steps as $i => [$icon, $head, $line]) {

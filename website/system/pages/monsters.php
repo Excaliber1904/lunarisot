@@ -30,33 +30,11 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Creatures';
 
 if (!function_exists('lunarisCreatureImage')) {
-	/** Our hosted picture: the animated one drawn from the client when there is one, else the still one. */
+	/** The creature's picture: tibiaot_creature_image (system/functions_custom.php), shared with the Today box. */
 	function lunarisCreatureImage(array $monster, bool $animated = true): string
 	{
-		$file = str_replace(' ', '', strtolower(trim((string)$monster['name']))) . '.gif';
-		$dir = 'images/monsters/';
-		if ($animated && is_file(BASE . $dir . 'animated/' . $file)) {
-			return BASE_URL . $dir . 'animated/' . rawurlencode($file);
-		}
-		foreach ([strtolower(trim((string)$monster['name'])) . '.gif', $file] as $still) {
-			if (is_file(BASE . $dir . $still)) {
-				return BASE_URL . $dir . rawurlencode($still);
-			}
-		}
-		$look = json_decode((string)$monster['look'], true) ?: [];
-		if (!empty($look['typeEx'])) {
-			return setting('core.item_images_url') . (int)$look['typeEx'] . setting('core.item_images_extension');
-		}
-		if (!empty($look['type'])) {
-			$q = ['id' => (int)$look['type']];
-			foreach (['addons', 'head', 'body', 'legs', 'feet'] as $k) {
-				if (!empty($look[$k])) {
-					$q[$k] = (int)$look[$k];
-				}
-			}
-			return setting('core.outfit_images_url') . '?' . http_build_query($q);
-		}
-		return BASE_URL . $dir . 'nophoto.png';
+		$src = tibiaot_creature_image((string)$monster['name'], json_decode((string)$monster['look'], true) ?: [], $animated);
+		return str_starts_with($src, 'http') ? $src : BASE_URL . $src;
 	}
 }
 
@@ -232,7 +210,7 @@ echo (static function (): string {
 
 	$tags = '';
 	if ($boss !== '') {
-		$tags .= '<span class="cr-tag ' . $e($boss) . '">' . ($boss === 'Boss' ? 'Boss' : $e($boss) . ' boss') . '</span>';
+		$tags .= '<span class="cr-tag ' . $e($boss) . '">' . ($boss === 'Boss' ? 'Boss' : $e($boss) . ' Boss') . '</span>';
 	}
 	if (!empty($d['class'])) {
 		$tags .= '<span class="cr-tag light">' . $e($d['class']) . '</span>';
@@ -240,7 +218,7 @@ echo (static function (): string {
 	if (!empty($d['stars'])) {
 		$tags .= '<span class="cr-tag light" title="Bestiary difficulty">' . str_repeat('&#9733;', (int)$d['stars']) . str_repeat('&#9734;', max(0, 5 - (int)$d['stars'])) . '</span>';
 	}
-	$occurrence = [0 => 'Common', 1 => 'Uncommon', 2 => 'Rare', 3 => 'Very rare'];
+	$occurrence = [0 => 'Common', 1 => 'Uncommon', 2 => 'Rare', 3 => 'Very Rare'];
 	if (!empty($d['raceId']) && $boss === '' && isset($occurrence[(int)($d['occurrence'] ?? 0)])) {
 		$tags .= '<span class="cr-tag light" title="How often it is found">' . $occurrence[(int)$d['occurrence']] . '</span>';
 	}
@@ -286,7 +264,7 @@ echo (static function (): string {
 		$class = $taken === 0 ? 'immune' : ($taken > 100 ? 'weak' : ($taken < 100 ? 'strong' : ''));
 		$elHtml .= '<div class="cr-el ' . $class . '">' . ($icon ? $sprite($icon) : '') . '<b>' . ($taken === 0 ? 'Immune' : $taken . '%') . '</b><span>' . $e($label) . '</span></div>';
 	}
-	$conditionText = ['paralyze' => "Can't be paralysed", 'invisible' => 'Sees invisible players', 'drunk' => "Can't be made drunk", 'outfit' => "Can't be turned into another creature", 'root' => "Can't be rooted", 'fear' => "Can't be feared"];
+	$conditionText = ['paralyze' => "Can't Be Paralysed", 'invisible' => 'Sees Invisible Players', 'drunk' => "Can't Be Made Drunk", 'outfit' => "Can't Be Turned into Another Creature", 'root' => "Can't Be Rooted", 'fear' => "Can't Be Feared"];
 	$chips = '';
 	foreach ($conditionText as $key => $text) {
 		if (in_array($key, $immune, true)) {
@@ -294,10 +272,10 @@ echo (static function (): string {
 		}
 	}
 	if (!empty($d['pushable'])) {
-		$chips .= '<span class="cr-tag light">Can be pushed</span>';
+		$chips .= '<span class="cr-tag light">Can Be Pushed</span>';
 	}
 	if (!empty($d['illusionable'])) {
-		$chips .= '<span class="cr-tag light">Creature illusion possible</span>';
+		$chips .= '<span class="cr-tag light">Creature Illusion Possible</span>';
 	}
 	$elementsBox = '<p class="muted">How much of a hit it takes. Green: weak to it, use it. Red: it resists.</p><div class="cr-elements">' . $elHtml . '</div>'
 		. ($chips !== '' ? '<div class="cr-chiplist">' . $chips . '</div>' : '');
@@ -307,9 +285,9 @@ echo (static function (): string {
 		if ($percent >= 100) { return ['always', 'Always']; }
 		if ($percent >= 25) { return ['common', 'Common']; }
 		if ($percent >= 5) { return ['uncommon', 'Uncommon']; }
-		if ($percent >= 1) { return ['semi-rare', 'Semi-rare']; }
+		if ($percent >= 1) { return ['semi-rare', 'Semi-Rare']; }
 		if ($percent >= 0.2) { return ['rare', 'Rare']; }
-		return ['very-rare', 'Very rare'];
+		return ['very-rare', 'Very Rare'];
 	};
 	$loot = json_decode((string)$m['loot'], true) ?: [];
 	usort($loot, static fn($a, $b) => ($b['chance'] <=> $a['chance']) ?: ($a['id'] <=> $b['id']));
@@ -317,7 +295,7 @@ echo (static function (): string {
 	$lootRate = (float)(configLua('rateLoot') ?: 1);
 	foreach ($loot as $item) {
 		$id = (int)$item['id'];
-		$itemName = getItemNameById($id) ?: 'item ' . $id;
+		$itemName = tibiaot_title(getItemNameById($id) ?: 'item ' . $id); // Title Case like TibiaWiki ("Giant Topaz")
 		$max = max(1, (int)($item['count'] ?? 1));
 		$min = min($max, max(1, (int)($item['min'] ?? 1)));
 		$percent = min(100, (float)$item['chance'] / 1000 * $lootRate);
@@ -337,7 +315,7 @@ echo (static function (): string {
 		foreach ($summons as $s) {
 			$list .= '<li>' . getMonsterLink((string)$s['name'], true) . '</li>';
 		}
-		$extra .= $box('It calls for help', '<ul style="margin:0;padding-left:18px">' . $list . '</ul>');
+		$extra .= $box('It Calls for Help', '<ul style="margin:0;padding-left:18px">' . $list . '</ul>');
 	}
 	$voices = json_decode((string)$m['voices'], true) ?: [];
 	if ($voices) {
@@ -345,12 +323,12 @@ echo (static function (): string {
 		foreach ($voices as $v) {
 			$list .= '<li>&quot;' . $e($v) . '&quot;</li>';
 		}
-		$extra .= $box('What it says', '<ul class="cr-voices">' . $list . '</ul>');
+		$extra .= $box('What It Says', '<ul class="cr-voices">' . $list . '</ul>');
 	}
 
 	return $css . '<div class="cr">'
 		. $box($m['name'], $hero . '<div class="cr-facts">' . $factHtml . '</div>')
-		. $box('Damage it takes', $elementsBox)
+		. $box('Damage It Takes', $elementsBox)
 		. $box('Loot', $lootBox)
 		. $extra
 		. '<p><a href="' . $e(getLink('monsters')) . '">&laquo; Every creature</a></p>'

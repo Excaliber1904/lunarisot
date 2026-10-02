@@ -33,20 +33,20 @@
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
 				<td>Sex:</td>
-				<td>{{ sex }}</td>
+				<td>{{ sex|capitalize }}</td>
 			</tr>
 
 			{% if marriage_enabled %}
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Marital status:</td>
+				<td>Marital Status:</td>
 				<td>{{ marital_status }}</td>
 			</tr>
 			{% endif %}
 
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Profession:</td>
+				<td>Vocation:</td>
 				<td>{{ vocation }}</td>
 			</tr>
 
@@ -120,14 +120,14 @@
 			{% if guild.rank is not null %}
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Guild membership:</td>
+				<td>Guild Membership:</td>
 				<td>{{ guild.rank }} of the {{ guild.link|raw }}</td>
 			</tr>
 			{% endif %}
 
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Last login:</td>
+				<td>Last Login:</td>
 				<td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("M d Y, H:i:s T") }}{% endif %}</td>
 			</tr>
 
@@ -170,7 +170,7 @@
 						{% for skill in skills %}
 						{% set i = i + 1 %}
 						<tr bgcolor="{{ getStyle(i) }}">
-							<td valign="top">{{ skill.name }}</td>
+							<td valign="top">{{ skill.name|title }}</td>
 							<td>{{ skill.value }}</td>
 						</tr>
 						{% endfor %}
@@ -320,7 +320,7 @@
 						<td><input type="text" value="[URL={{ player_link }}][IMG]{{ signature_url }}[/IMG][/URL]" style="width: 400px;" onclick="this.select()"></td>
 					</tr>
 					<tr>
-						<td>Direct link:</td>
+						<td>Direct Link:</td>
 						<td><input type="text" value="{{ signature_url }}" style="width: 400px;" onclick="this.select()"></td>
 					</tr>
 				</table>
@@ -342,7 +342,7 @@
 			{% if realName is not empty %}
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
-				<td width="20%">Real name:</td>
+				<td width="20%">Real Name:</td>
 				<td>{{ realName }}</td>
 			</tr>
 			{% endif %}

@@ -55,11 +55,11 @@ echo Ui::styles() . '<div class="shop shop--return">';
 		['<b>Order:</b>', Ui::e($payment['order_ref']) . ($payment['sandbox'] ? ' (test mode, no real money)' : '')],
 		['<b>Bought:</b>', Ui::e(Payments::itemName($payment))],
 		['<b>Price:</b>', Ui::price((int)$payment['amount_cents'], $payment['currency'])],
-		['<b>Paid with:</b>', Ui::e(Ui::methodName((string)$payment['provider']))],
+		['<b>Paid With:</b>', Ui::e(Ui::methodName((string)$payment['provider']))],
 		['<b>Status:</b>', Ui::e(Payments::statusText($state))],
 		['<b>Ordered:</b>', Ui::date($payment['created_at'])],
 		['<b>Paid:</b>', Ui::date($payment['paid_at'])],
-		['<b>Payment reference:</b>', Ui::e($payment['provider_payment_id'] ?? '-')],
+		['<b>Payment Reference:</b>', Ui::e($payment['provider_payment_id'] ?? '-')],
 	]) . '<p style="text-align: center;"><a href="' . getLink('coins') . '">Back to Buy Lunari</a></p>');
 })($account_logged);
 echo '</div>';
