@@ -15,7 +15,7 @@
  * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins;
  * S5 a refund made while a dispute is open keeps its coins when the dispute closes; PayPal: a signed delivery serves
  * one event (a body forged to the same CRC32 is refused) and only within its transmission time window; Stripe: the
- * event's livemode must match the payments mode.
+ * event's livemode must match the payments mode; Admin > Payments refuses to refund a charged-back payment.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -592,6 +592,26 @@ check($status === 400 && payment((int)$o['id'])['status'] === 'pending' && coins
 [$status, $result] = stripe('checkout.session.completed', $session($o), true);
 check($status === 200 && $result === 'credited' && coins($sl) === 500, 'live site, a live-mode event: credited');
 useMode('sandbox');
+
+// ================================================================================================ adminRefund
+echo "Admin > Payments refund: refused for a charged-back payment\n";
+$ar = account();
+$cb = paidStripe($ar, 'p750');
+stripe('charge.dispute.created', ['id' => 'dp_p5_20', 'payment_intent' => $cb['provider_payment_id'], 'reason' => 'fraudulent']);
+$refusals = [];
+foreach ([true, false] as $byHand) { // "I already refunded it by hand", and "Refund through stripe"
+	try {
+		$refusals[] = 'not refused: ' . Payments::adminRefund((int)$cb['id'], ADMIN, $byHand);
+	} catch (Throwable $ex) {
+		$refusals[] = ($ex instanceof UserError ? '' : get_class($ex) . ': ') . $ex->getMessage();
+	}
+}
+$cb = payment((int)$cb['id']);
+check(count(array_filter($refusals, static fn($m) => str_starts_with($m, 'This payment is in a dispute (chargeback)'))) === 2 && $cb['status'] === 'chargeback'
+	&& (int)$cb['refunded_cents'] === 0 && coins($ar) === 0, 'a charged-back payment: refused, by hand and through the provider (no API call), nothing changes');
+$ok = paidStripe($ar, 'p250');
+Payments::adminRefund((int)$ok['id'], ADMIN, true);
+check(payment((int)$ok['id'])['status'] === 'refunded' && coins($ar) === 0, 'a paid one can still be refunded (marked by hand): its 250 coins taken back');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

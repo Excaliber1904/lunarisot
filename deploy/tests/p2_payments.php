@@ -380,6 +380,11 @@ $pp = purchase($b, BUYER, 'stripe');
 [$status, $body] = send_stripe_event('charge.dispute.created', ['id' => 'dp_2', 'payment_intent' => $pp['provider_payment_id'], 'reason' => 'fraudulent']);
 $pp = row('SELECT * FROM lunaris_payments WHERE id = ?', [$pp['id']]);
 check($pp['status'] === 'chargeback' && (int)$pp['locked'] === 0 && coins(BUYER) === $before && (int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [BUYER]) === 0, 'coins still there: all 790 taken back, account not locked');
+$token = $admin->csrf(SITE . '/admin/?p=payments&id=' . $pp['id']);
+$r = $admin->post(SITE . '/admin/?p=payments', ['action' => 'refund', 'payment' => $pp['id'], 'by_hand' => 1, 'csrf_token' => $token]);
+$after = row('SELECT status, refunded_cents FROM lunaris_payments WHERE id = ?', [$pp['id']]);
+check(str_contains($r['body'], 'is in a dispute (chargeback)') && $after['status'] === 'chargeback' && (int)$after['refunded_cents'] === 0,
+	'an admin refund posted for a charged-back payment (its button is hidden): refused');
 
 // coins already spent (on VIP): what is left is taken, the account is locked, a won dispute undoes it
 $spender = new Browser('spender');

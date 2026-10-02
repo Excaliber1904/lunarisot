@@ -897,6 +897,11 @@ final class Payments
 		if ($payment === null) {
 			throw new UserError('No such payment.');
 		}
+		if ($payment['status'] === 'chargeback') {
+			// the page hides the button for these, but a hand-made request reached the provider's refund (or marked a
+			// refund) while the bank or PayPal already holds the money: the dispute's outcome settles it by webhook
+			throw new UserError('This payment is in a dispute (chargeback): its coins were already taken back. To refund it anyway, do it in the provider\'s dashboard; its webhooks then settle the coins.');
+		}
 		if ((int)$payment['coins_credited'] === 0) {
 			throw new UserError('This payment was never credited; nothing to refund here.');
 		}
