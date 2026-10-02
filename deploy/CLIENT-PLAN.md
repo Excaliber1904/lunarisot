@@ -153,7 +153,7 @@ out, 120-140 ms ping for US players.
 | Small gaps: developer tools out, boosted creature, Cyclopedia details, font error, zip paths, login news and hints, right-click Report | done | db9426b4, 2e69d50b (the Helpers button never showed) | feasibility run: 40 of 40 client checks, 0 client errors (`logs/otc-feasibility-20261002-163216`) |
 | Event calendar on the login screen (owner: "check if the event calendar is showing everything correct") | done | eefda05f, 49ba3b95 | `p4_client_calendar` 25/25 |
 | Login screen (owner: "make readability better and more pleasing"; then "make sure everything lines up properly and displays well") | done (owner's picks: Lato for titles and buttons; no Debug Info button) | 725f5237, c7dcfd43, 6c40d0ff (build guard fa5f66e4) | feasibility run 42 of 42 with `login_layout` and `debug_info`, 0 client errors (`logs/otc-feasibility-20261002-180010`); pictures at 1020 x 644, 1280 x 800, 1920 x 1080 and maximized (`deploy/ltc/login-shot.ps1`), the game's two longest names and five long events |
-| Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | todo | | |
+| Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | todo: a chat of its own (owner; prompt `deploy/HELPER2-CHAT-PROMPT.md`) | | |
 | Wheel of Destiny and Gem Atelier (our own window and art) | todo | | |
 | Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
 | Installer (Inno Setup 6.7.3) | todo | | |
