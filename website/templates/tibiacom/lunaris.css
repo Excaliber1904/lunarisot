@@ -1334,7 +1334,9 @@ a.lx-top__row:hover b { text-decoration: underline; }
 		align-items: center;
 		min-height: 40px;
 	}
-	.lx-join__steps small { font-size: 12px; margin-top: -8px; }
+	.lx-join__steps small { font-size: 12px; }
+	/* under a 40 px link only: step 3's title is plain text, and the pull-up made the two lines overlap */
+	.lx-join__steps a + small { margin-top: -8px; }
 	.lx-founder__packs li { font-size: 14px; padding: 8px 0; }
 	.lx-today__name { font-size: 13px; }
 	a.lx-top__row { min-height: 46px; }
