@@ -1,5 +1,6 @@
 -- Phase 3 #5 (D27): Moon Hunts in the game (data/libs/systems/moon_hunts.lua). The catalog (63 hunts open, 1 closed
--- until its hunting ground can be reached - Cobra Bastion opened 2026-10-01 with the boat; every creature real; the
+-- until its hunting ground can be reached - Cobra Bastion opened 2026-10-01 with the boat, the Werelions hunt's Lion
+-- Sanctum 2026-10-02 with An Ancient Feud (its doors' keys checked); every creature real; the
 -- website's tables), taking (level, three slots, no twice), dropping (kills kept), the kill credit with real deaths (the damage map, a summon's damage for its master,
 -- a summon's own death never, a party that really shares experience), the cap, done (Quest Log storage 2), the claim (experience = a quarter of the base experience times the
 -- stage, Marks double the first time, rest 20 hours, the log line), saving and loading, ranks with the look text and
@@ -57,6 +58,16 @@ return function(t)
 	t.check(#MH.hunts == 63 and #MH.closed == 1 and unique and creaturesOk, string.format("63 hunts open (Nimmersatt's Dragons closed: no way in yet), unique ids, every creature exists (%d/%d/%d/%d/%d/%d per list)", lists[1] or 0, lists[2] or 0, lists[3] or 0, lists[4] or 0, lists[5] or 0, lists[6] or 0))
 	t.check(count("SELECT COUNT(*) AS n FROM `lunaris_hunts_catalog`") == 63 and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_offers`") == #MH.offers and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_ranks`") == 6, "the website's tables: 63 hunts, " .. #MH.offers .. " offers, 6 ranks")
 	t.check(MH.rankIndex(0) == 1 and MH.rankIndex(49) == 1 and MH.rankIndex(50) == 2 and MH.rankIndex(1999) == 5 and MH.rankIndex(2000) == 6, "ranks: 0 Wanderer, 50 Tracker ... 2,000 Lunar Legend")
+	-- Werelions and Werehyaenas: the Hyaena Lairs are open; the Lion Sanctum since An Ancient Feud (2026-10-02): its door
+	-- (Domizian's phrase), the boss room's and the Lairs door carry the quest's keys, and the lion column works
+	local werelions = MH.byId["werelions"]
+	local function doorKey(pos, id)
+		local door = Tile(pos) and Tile(pos):getItemById(id)
+		return door and door:getActionId() or 0
+	end
+	local AFQ = AncientFeud
+	t.check(werelions ~= nil and not werelions.closed and AFQ ~= nil and doorKey(Position(33124, 32261, 10), 5122) == AFQ.DOOR and doorKey(Position(33123, 32230, 12), 31570) == AFQ.STORAGE.BossDoor and doorKey(Position(33159, 32322, 12), 31570) == AFQ.SHORTCUT and Tile(AFQ.POS.columnDown):getItemById(33085) ~= nil,
+		"Werelions and Werehyaenas is open; the Lion Sanctum opens through An Ancient Feud (its three doors' keys, the lion column)")
 
 	-- taking and dropping
 	local ok, text = MH.take(a, "rotworms")

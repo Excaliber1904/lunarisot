@@ -93,6 +93,8 @@ MoonHunts = {
 		{ id = "asuras", list = 4, name = "Asuras", kills = 700, creatures = { "dawnfire asura", "midnight asura", "frost flower asura" } },
 		{ id = "medusas", list = 4, name = "Medusas", kills = 600, creatures = { "medusa", "serpent spawn" } },
 		{ id = "draken", list = 4, name = "Draken", kills = 700, creatures = { "draken warmaster", "draken spellweaver", "draken elite", "draken abomination" } },
+		-- the Hyaena Lairs are open; the Lion Sanctum since 2026-10-02 through the An Ancient Feud quest (Domizian's phrase
+		-- opens its door, his Lion Ring the lower floor; data-otservbr-global/lib/quests/ancient_feud.lua)
 		{ id = "werelions", list = 4, name = "Werelions and Werehyaenas", kills = 700, creatures = { "werelion", "werelioness", "white lion", "werehyaena", "werehyaena shaman" } },
 		{ id = "the-hive", list = 4, name = "The Hive", kills = 700, creatures = { "kollos", "spidris", "spidris elite", "hive overseer", "crawler", "spitter", "waspoid", "swarmer", "insectoid worker" } },
 		{ id = "roshamuul", list = 4, name = "Roshamuul", kills = 700, creatures = { "frazzlemaw", "guzzlemaw", "silencer", "retching horror", "choking fear", "shock head" } },
