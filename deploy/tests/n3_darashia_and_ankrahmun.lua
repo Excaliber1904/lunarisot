@@ -180,7 +180,7 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "job", "Maintaining this arena of course." },
 		{ "name", "Brutus is my name. Got any problems with that? Thought so." },
 		{ "time", "In battle, time is precious." },
-		{ "bye", "Good fight, good night.}}" },
+		{ "bye", "Good fight, good night." },
 	} },
 	{ npc = "Arkhothep", lines = {
 		{ "hi", false },

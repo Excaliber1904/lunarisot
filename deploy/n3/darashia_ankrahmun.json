@@ -783,7 +783,7 @@
             "name": "Brutus",
             "source": "TibiaWiki (Brutus/Transcripts)",
             "greet": "We both know it's the thrill of combat you're here for, so let's get to it. Just tell me if you're ready to {fight} or if you need me to {explain} everything to you.",
-            "farewell": "Good fight, good night.}}",
+            "farewell": "Good fight, good night.",
             "keywords": [
                 {
                     "words": [

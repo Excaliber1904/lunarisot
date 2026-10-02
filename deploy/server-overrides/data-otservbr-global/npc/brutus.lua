@@ -68,7 +68,7 @@ keywordHandler:addKeyword({ "name", callback = FocusModule.messageMatcherDefault
 keywordHandler:addKeyword({ "time", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "In battle, time is precious." })
 keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Maintaining this arena of course." })
 npcHandler:setMessage(MESSAGE_GREET, "We both know it's the thrill of combat you're here for, so let's get to it. Just tell me if you're ready to {fight} or if you need me to {explain} everything to you.")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Good fight, good night.}}")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good fight, good night.")
 -- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
