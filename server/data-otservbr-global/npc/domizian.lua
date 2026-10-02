@@ -158,13 +158,12 @@ local function creatureSayCallback(npc, creature, type, message)
 		return true
 	end
 
-	if MsgContains(message, "destroy") or MsgContains(message, "shrine") then
-		if stage == STAGE.TORCH_FAILED or stage == STAGE.RITUAL then
-			if stage == STAGE.TORCH_FAILED then
-				AF.setStage(player, STAGE.RITUAL)
-			end
-			npcHandler:say(RITUAL, npc, creature)
+	-- the ritual, once the torch failed (at the other steps these words go on below: "shrine destroyed" once it burnt)
+	if (MsgContains(message, "destroy") or MsgContains(message, "shrine")) and (stage == STAGE.TORCH_FAILED or stage == STAGE.RITUAL) then
+		if stage == STAGE.TORCH_FAILED then
+			AF.setStage(player, STAGE.RITUAL)
 		end
+		npcHandler:say(RITUAL, npc, creature)
 		return true
 	end
 
@@ -178,8 +177,10 @@ local function creatureSayCallback(npc, creature, type, message)
 		else
 			npcHandler:say(INVESTIGATE, npc, creature)
 		end
-	elseif stage >= STAGE.REPORTED and stage <= STAGE.RITUAL and saysAny(message, QUEST_WORDS) then
+	elseif stage >= STAGE.REPORTED and stage <= STAGE.TORCH_FAILED and saysAny(message, QUEST_WORDS) then
 		npcHandler:say(REPORT, npc, creature)
+	elseif stage == STAGE.RITUAL and saysAny(message, QUEST_WORDS) then
+		npcHandler:say(RITUAL, npc, creature)
 	elseif stage == STAGE.SHRINE_BURNT and (saysAny(message, QUEST_WORDS) or MsgContains(message, "destroyed")) then
 		AF.setStage(player, STAGE.KILLS)
 		npcHandler:say(KILLS, npc, creature)

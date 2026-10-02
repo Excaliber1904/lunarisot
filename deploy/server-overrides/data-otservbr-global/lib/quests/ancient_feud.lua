@@ -310,7 +310,7 @@ function AF.questLog(player)
 		return string.format("Domizian asks you to kill three hundred werehyaenas and werehyaena shamans.\n\nKilled: %d of %d.", kills, AF.KILLS_NEEDED)
 			.. (kills >= AF.KILLS_NEEDED and "\n\nTell Domizian." or "")
 	elseif stage == S.RING then
-		return "Domizian is a werelion. Heliodor, the werelions' king, exiled him. Find Heliodor in the lower part of the sanctum and tell him about the werehyaenas' pact with the undead.\n\nWear the Lion Ring and touch a lion column in the centre of the sanctum's upper floor."
+		return "Domizian is a werelion. Heliodor, the werelions' king, exiled him. Find Heliodor in the lower part of the sanctum and tell him about the werehyaenas' pact with the undead.\n\nWear the Lion Ring and use the lion column in the south-west of the sanctum's upper floor. Down there, use the lion statue in the south-east."
 	elseif stage == S.STATUE then
 		return "Prove that you are worthy of an audience with Heliodor: defeat the four beasts behind the door in the north of the lower sanctum and bring their items to the statue.\n\n"
 			.. string.format("Katex' blood: %s\nSrezz' eye: %s\nUtua's poison: %s\nYirkas' egg: %s", have(player, 34100), have(player, 34103), have(player, 34101), have(player, 34102))

@@ -1,10 +1,11 @@
 -- An Ancient Feud, step 4 (deploy/LION-SANCTUM-DESIGN.md): Rhargu's torch fails at the bone shrine (TibiaWiki's
--- message, stage 5); Domizian's ritual for "destroy"/"shrine" (stage 6); the phrase (AncientFeud.onPhrase: the words,
+-- message, stage 5); Domizian: "mission" the report again, then his ritual for "destroy"/"shrine" (stage 6) and again
+-- for "mission"; the phrase (AncientFeud.onPhrase: the words,
 -- near the door, from stage 6; GOD's client says it for real in af4_phrase_*); the three doors' keys and the
 -- sanctum door opened for real in a one-tick visit; the lion's mane flower chopped by every tool TibiaWiki names, in
 -- the backpack and on the ground; the petals anywhere (lost, our message) and on the mosaic square in front of the
 -- book altar (one-tick visit: the torch sparkles); the sparkling torch burns the shrine (stage 7); Domizian's
--- three hundred (stage 8). The visits happen between talks (a teleport would end a talk). Bot Tester 1's quest
+-- three hundred for "shrine destroyed" (stage 8: "shrine" no longer means the ritual). The visits happen between talks (a teleport would end a talk). Bot Tester 1's quest
 -- storages and items are reset before and after. Needs 1 bot (run.ps1 -Bots 1 -Seconds 80 af4_ritual).
 local AF = AncientFeud
 local AFT = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/af_lib.lua")
@@ -169,13 +170,16 @@ end
 local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 	{ npc = "Domizian", lines = {
 		{ "hi", "Greetings, traveller!" },
+		{ "mission", one(REPORT, function(bot)
+			return AF.stage(bot) == AF.STAGE.TORCH_FAILED, "still stage 5"
+		end) },
 		{ "destroy", one(RITUAL, function(bot)
 			return AF.stage(bot) == AF.STAGE.RITUAL and AF.questLog(bot):find("The sun guides our hearts", 1, true) ~= nil, "stage 6, the Quest Log has the phrase"
 		end) },
 		{ "shrine", one(RITUAL, function(bot)
 			return AF.stage(bot) == AF.STAGE.RITUAL, "still stage 6"
 		end) },
-		{ "mission", one(REPORT) },
+		{ "mission", one(RITUAL) }, -- the current step's line again (D-AF4)
 		{ "bye", byeThen(phraseChecks) },
 	} },
 	{ npc = "Domizian", lines = {
@@ -197,7 +201,7 @@ local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 	} },
 	{ npc = "Domizian", lines = {
 		{ "hi", "Greetings, traveller!" },
-		{ "destroyed", one(KILLS, function(bot)
+		{ "shrine destroyed", one(KILLS, function(bot)
 			return AF.stage(bot) == AF.STAGE.KILLS and AF.questLog(bot):find("Killed: 0 of 300", 1, true) ~= nil, "stage 8, the Quest Log counts the kills"
 		end) },
 		{ "bye", function(answers, bot)

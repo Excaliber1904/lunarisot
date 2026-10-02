@@ -1,7 +1,9 @@
 -- LunarisOT (2026-10-02): the Lion Sanctum's ways in and out (An Ancient Feud, data-otservbr-global/lib/quests/
--- ancient_feud.lua). The lion column in the centre of the sanctum's upper floor takes a player down who wears the Lion
--- Ring from Domizian (during the quest) or has finished the quest (then without the ring, TibiaWiki BR, D-AF13); the
--- lion statue on top of the Lion's Rock leads to the sanctum's ante-room only after the quest (a shortcut, TibiaWiki).
+-- ancient_feud.lua). The lion column in the south-west of the sanctum's upper floor (Domizian: "in the centre";
+-- TibiaWiki: "on the south-west corner"; the floor's two other lion columns, 33120 and 33122,32306, lead nowhere)
+-- takes a player down who wears the Lion Ring from Domizian (during the quest) or has finished the quest (then without
+-- the ring, TibiaWiki BR, D-AF13); the lion statue on top of the Lion's Rock leads to the sanctum's ante-room only
+-- after the quest (a shortcut, TibiaWiki).
 -- The way back up and the ante-room's statue back to the top always work. (Before: every way, back ones too, needed the
 -- shortcut storage nobody could get, and a refusal "teleported" the player to the used item.)
 local AF = AncientFeud
