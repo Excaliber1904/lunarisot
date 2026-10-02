@@ -310,6 +310,12 @@ $dupBody = json_encode(['id' => 'WH-DUP-' . strtoupper(bin2hex(random_bytes(6)))
 http_post(SITE . '/payments/webhook/paypal', $dupBody, paypal_headers($dupBody, $cfg['providers']['paypal']['webhook_id'], $transmission));
 [$status, $body] = http_post(SITE . '/payments/webhook/paypal', $dupBody, paypal_headers($dupBody, $cfg['providers']['paypal']['webhook_id']));
 check($status === 200 && str_contains($body, 'duplicate'), 'the same PayPal event delivered twice: "duplicate"');
+// PayPal signs only a CRC32 of the body: a delivery's transmission id serves one event, within a time window
+$replayBody = json_encode(['id' => 'WH-REPLAY-' . strtoupper(bin2hex(random_bytes(6))), 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => $capture], JSON_UNESCAPED_SLASHES);
+[$status, $body] = http_post(SITE . '/payments/webhook/paypal', $replayBody, paypal_headers($replayBody, $cfg['providers']['paypal']['webhook_id'], $transmission));
+check($status === 400 && str_contains($body, 'replayed') && lastEvent('paypal')['result'] === 'bad_signature', 'the transmission id of a processed delivery with another event: refused (400)');
+[$status] = http_post(SITE . '/payments/webhook/paypal', $replayBody, paypal_headers($replayBody, $cfg['providers']['paypal']['webhook_id'], null, time() - 5 * 86400));
+check($status === 400 && lastEvent('paypal')['result'] === 'bad_signature', 'a delivery sent 5 days ago: refused (PayPal retries for 3 days)');
 [$status] = send_paypal_event('PAYMENT.CAPTURE.COMPLETED', $capture, null, 'WRONG-WEBHOOK-ID');
 check($status === 400 && lastEvent('paypal')['result'] === 'bad_signature', 'signed for another webhook id: refused (400)');
 $forged = paypal_headers($dupBody, $cfg['providers']['paypal']['webhook_id']);

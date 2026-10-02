@@ -10,6 +10,15 @@
  * buyer never comes back, CHECKOUT.ORDER.APPROVED captures it from the webhook instead.
  * Webhooks are verified offline: PayPal signs "transmission id|time|webhook id|crc32(body)" with the certificate at
  * PAYPAL-CERT-URL, which must be on a PayPal API host.
+ *
+ * Replays: CRC32 can be forged, so one signed delivery that leaked could carry any other body. So each transmission
+ * id serves one event only (Payments::processEvent stores it with the event in the same transaction: the same event
+ * again is a normal duplicate, another body under that id is refused), and a delivery is taken only within a window
+ * around its PAYPAL-TRANSMISSION-TIME. PayPal retries a failed delivery up to 25 times over 3 days
+ * (developer.paypal.com/api/rest/webhooks/rest); its docs (read 2026-10-02: that page, the webhooks API reference,
+ * the invoicing webhooks page) do not say whether a retry gets a new transmission id and time or repeats the first
+ * ones, so the window takes the whole retry period and more: up to 4 days old. A failed (rolled back) delivery does
+ * not use up its transmission id, so its retry is taken either way.
  */
 
 namespace LunarisPayments\Providers;
@@ -20,6 +29,9 @@ defined('MYAAC') or die('Direct access not allowed!');
 
 class PayPal extends Provider
 {
+	private const MAX_AGE = 4 * 86400; // how old a delivery's transmission time may be: PayPal retries for 3 days
+	private const MAX_AHEAD = 900;     // how far ahead of our clock it may be
+
 	private ?string $token = null;
 
 	public function name(): string
@@ -137,7 +149,14 @@ class PayPal extends Provider
 
 	public function parseWebhook(array $headers, string $body): array
 	{
-		$this->verify($headers, $body);
+		$transmission = $this->verify($headers, $body);
+		// every event carries the delivery's transmission id: Payments::processEvent accepts an id for one event only
+		return array_map(static fn(array $event) => $event + ['transmission' => $transmission], $this->events($body));
+	}
+
+	/** The events in a verified webhook body (an approved order is captured here). */
+	private function events(string $body): array
+	{
 		$event = json_decode($body, true);
 		if (!is_array($event) || !isset($event['id'], $event['event_type'])) {
 			throw new SignatureException('PayPal event is not JSON');
@@ -213,7 +232,8 @@ class PayPal extends Provider
 		return null;
 	}
 
-	private function verify(array $headers, string $body): void
+	/** Checks the signature and the transmission time (see the top of this file); returns the transmission id. */
+	private function verify(array $headers, string $body): string
 	{
 		$id = $headers['paypal-transmission-id'] ?? '';
 		$time = $headers['paypal-transmission-time'] ?? '';
@@ -226,6 +246,10 @@ class PayPal extends Provider
 		if ($algo !== 'SHA256withRSA') {
 			throw new SignatureException('Unexpected PayPal auth algorithm');
 		}
+		$sent = strtotime($time);
+		if ($sent === false || $sent < time() - self::MAX_AGE || $sent > time() + self::MAX_AHEAD) {
+			throw new SignatureException('PayPal transmission time ' . substr($time, 0, 40) . ' is outside the accepted window');
+		}
 		$pem = $this->certificate($certUrl);
 		$key = openssl_pkey_get_public($pem);
 		if ($key === false) {
@@ -235,6 +259,7 @@ class PayPal extends Provider
 		if (openssl_verify($signed, $signature, $key, OPENSSL_ALGO_SHA256) !== 1) {
 			throw new SignatureException('PayPal signature does not match');
 		}
+		return $id;
 	}
 
 	/** Downloads (and caches) the signing certificate; only from PayPal's own API hosts. */

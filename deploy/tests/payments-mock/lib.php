@@ -77,12 +77,12 @@ function paypal_mock_keys(): array
 	return [file_get_contents($keyFile), file_get_contents($certFile)];
 }
 
-/** PayPal's webhook headers for $body, signed with the mock certificate. */
-function paypal_headers(string $body, string $webhookId, ?string $transmissionId = null): array
+/** PayPal's webhook headers for $body, signed with the mock certificate ($time: another transmission time). */
+function paypal_headers(string $body, string $webhookId, ?string $transmissionId = null, ?int $time = null): array
 {
 	[$keyPem] = paypal_mock_keys();
 	$transmissionId ??= bin2hex(random_bytes(16));
-	$time = gmdate('Y-m-d\TH:i:s\Z');
+	$time = gmdate('Y-m-d\TH:i:s\Z', $time ?? time());
 	$signed = $transmissionId . '|' . $time . '|' . $webhookId . '|' . sprintf('%u', crc32($body));
 	openssl_sign($signed, $signature, $keyPem, OPENSSL_ALGO_SHA256);
 	return [

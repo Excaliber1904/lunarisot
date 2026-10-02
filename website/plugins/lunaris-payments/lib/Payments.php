@@ -7,6 +7,7 @@
  * then every event is processed exactly once: its (provider, event id) is inserted into lunaris_payment_events in
  * the same database transaction that credits accounts.coins, and the payment row is locked (FOR UPDATE) and only
  * credited while coins_credited is 0. So a repeated webhook, or the webhook plus the buyer's return, credit once.
+ * PayPal's transmission id goes into the same row: a signed PayPal delivery can carry one event only.
  *
  * Every coin change is in lunaris_coin_ledger (the dispute record), in Canary's coins_transactions and in
  * store_history (the player sees it in the in-game store history).
@@ -42,7 +43,7 @@ class UserError extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 3;
+	public const SCHEMA_VERSION = 4;
 	public const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
 	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
 	private const MAX_BODY = 262144;
@@ -105,6 +106,9 @@ final class Payments
 			KEY `payment` (`payment_id`),
 			KEY `received` (`received_at`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		// PayPal: the transmission id of the delivery that carried the event; one signed delivery serves one event only
+		"ALTER TABLE `lunaris_payment_events` ADD COLUMN IF NOT EXISTS `transmission` VARCHAR(190) NULL AFTER `event_id`",
+		"ALTER TABLE `lunaris_payment_events` ADD UNIQUE INDEX IF NOT EXISTS `provider_transmission` (`provider`, `transmission`)",
 		"CREATE TABLE IF NOT EXISTS `lunaris_coin_ledger` (
 			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
 			`account_id` INT UNSIGNED NOT NULL,
@@ -455,7 +459,12 @@ final class Payments
 		}
 		$results = [];
 		foreach ($events as $event) {
-			$results[] = self::processEvent($providerName, $event, $ip, $body);
+			$result = self::processEvent($providerName, $event, $ip, $body);
+			if ($result === 'replayed') {
+				self::recordRejected($providerName, 'transmission ' . ($event['transmission'] ?? '?') . ' already carried another event: a replayed delivery', $ip, $body);
+				return [400, 'replayed delivery'];
+			}
+			$results[] = $result;
 		}
 		return [in_array('error', $results, true) ? 500 : 200, implode(',', $results)];
 	}
@@ -468,12 +477,17 @@ final class Payments
 		$db->beginTransaction();
 		try {
 			try {
-				$db->prepare('INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `event_type`, `action`, `ip`, `received_at`, `payload`) VALUES (?, ?, ?, ?, ?, ?, ?)')
-					->execute([$providerName, substr((string)$event['id'], 0, 190), substr((string)$event['type'], 0, 64), $event['action'], $ip, time(), $payload]);
+				$db->prepare('INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `transmission`, `event_type`, `action`, `ip`, `received_at`, `payload`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+					->execute([$providerName, substr((string)$event['id'], 0, 190), isset($event['transmission']) ? substr((string)$event['transmission'], 0, 190) : null,
+						substr((string)$event['type'], 0, 64), $event['action'], $ip, time(), $payload]);
 			} catch (\PDOException $e) {
 				if ((int)($e->errorInfo[1] ?? 0) === 1062) { // duplicate key: seen before
 					$db->rollBack();
-					return 'duplicate';
+					// the same event again is a duplicate; a PayPal transmission id that already carried another
+					// event is a signed delivery replayed with another body (PayPal signs only a CRC32 of the body)
+					$stmt = $db->prepare('SELECT 1 FROM `lunaris_payment_events` WHERE `provider` = ? AND `event_id` = ?');
+					$stmt->execute([$providerName, substr((string)$event['id'], 0, 190)]);
+					return $stmt->fetchColumn() ? 'duplicate' : 'replayed';
 				}
 				throw $e;
 			}

@@ -13,7 +13,8 @@
  *
  * Covers the security pass (deploy/WEBSITE-PLAN.md section 5): S3 NOWPayments credits only a "finished" deposit
  * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins;
- * S5 a refund made while a dispute is open keeps its coins when the dispute closes.
+ * S5 a refund made while a dispute is open keeps its coins when the dispute closes; PayPal: a signed delivery serves
+ * one event (a body forged to the same CRC32 is refused) and only within its transmission time window.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -230,12 +231,59 @@ function stripe(string $type, array $object, ?bool $livemode = false, ?string $e
 }
 
 /** @return array{0: int, 1: string, 2: string, 3: array} what the webhook answered, the body and the headers sent */
-function paypal(string $type, array $resource, ?string $transmission = null): array
+function paypal(string $type, array $resource, ?string $transmission = null, ?int $time = null): array
 {
 	$body = json_encode(['id' => 'WH-P5-' . strtoupper(bin2hex(random_bytes(10))), 'event_version' => '1.0', 'create_time' => gmdate('Y-m-d\TH:i:s\Z'),
 		'resource_type' => 'mock', 'event_type' => $type, 'resource' => $resource], JSON_UNESCAPED_SLASHES);
-	$headers = array_change_key_case(paypal_headers($body, keys()['paypal'], $transmission), CASE_LOWER);
+	$headers = array_change_key_case(paypal_headers($body, keys()['paypal'], $transmission, $time), CASE_LOWER);
 	return [...Payments::handleWebhook('paypal', $headers, $body, '127.0.0.1'), $body, $headers];
+}
+
+/**
+ * $body with its placeholder characters changed (only their low 5 bits: the result stays between ` and DEL, all
+ * fine inside a JSON string) so that its CRC32 is $target. CRC32 is affine over the bits: flipping a set of bits
+ * changes it by the XOR of what each flip changes, so the flips are found by Gaussian elimination over GF(2).
+ */
+function crc32_forge(string $body, string $placeholder, int $target): ?string
+{
+	$at = strpos($body, $placeholder);
+	$bits = strlen($placeholder) * 5;
+	$flip = static function (string $s, int $i) use ($at): string {
+		$s[$at + intdiv($i, 5)] = chr(ord($s[$at + intdiv($i, 5)]) ^ (1 << $i % 5));
+		return $s;
+	};
+	$base = crc32($body);
+	$basis = []; // highest bit => [change of the CRC, which flips make it]
+	for ($i = 0; $i < $bits; $i++) {
+		[$v, $mask] = [crc32($flip($body, $i)) ^ $base, 1 << $i];
+		for ($bit = 31; $bit >= 0 && $v !== 0; $bit--) {
+			if (($v >> $bit & 1) === 0) {
+				continue;
+			}
+			if (!isset($basis[$bit])) {
+				$basis[$bit] = [$v, $mask];
+				break;
+			}
+			$v ^= $basis[$bit][0];
+			$mask ^= $basis[$bit][1];
+		}
+	}
+	[$want, $mask] = [$target ^ $base, 0];
+	for ($bit = 31; $bit >= 0; $bit--) {
+		if (($want >> $bit & 1) === 1) {
+			if (!isset($basis[$bit])) {
+				return null;
+			}
+			$want ^= $basis[$bit][0];
+			$mask ^= $basis[$bit][1];
+		}
+	}
+	for ($i = 0; $i < $bits; $i++) {
+		if ($mask >> $i & 1) {
+			$body = $flip($body, $i);
+		}
+	}
+	return $body;
 }
 
 /** A completed PayPal capture of the order (what PAYMENT.CAPTURE.COMPLETED carries). */
@@ -475,6 +523,52 @@ paypal('PAYMENT.CAPTURE.REFUNDED', ['id' => 'RF-P5-10', 'amount' => ['currency_c
 	'disputed_transactions' => [['seller_transaction_id' => $n['provider_payment_id']]]]);
 $n = payment((int)$n['id']);
 check($result === 'dispute_won' && coins($pq) === 0 && $n['status'] === 'refunded' && (int)$n['refund_coins'] === 790, 'PayPal: refunded while the claim is open, the buyer cancels it: no coins back, refunded');
+
+// ================================================================================================ PayPal replays
+echo "PayPal: a signed delivery serves one event, within a window around its transmission time\n";
+$mm = account();
+$o1 = order($mm, 'paypal', 'p750');
+$o2 = order($mm, 'paypal', 'p6000');
+[$status, $result, $body1, $headers1] = paypal('PAYMENT.CAPTURE.COMPLETED', capture($o1));
+check($status === 200 && $result === 'credited' && coins($mm) === 790 && lastEvent()['transmission'] === $headers1['paypal-transmission-id'],
+	'a genuine delivery: credited, its transmission id kept with the event');
+
+// someone who saw that delivery keeps its headers and swaps the body: the 7,200 Lunari order, padded to the same CRC32
+$pad = str_repeat('`', 10);
+$forged = crc32_forge(json_encode(['id' => 'WH-P5-FORGED-' . strtoupper(bin2hex(random_bytes(6))), 'event_version' => '1.0', 'create_time' => gmdate('Y-m-d\TH:i:s\Z'),
+	'resource_type' => 'capture', 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => capture($o2), 'pad' => $pad], JSON_UNESCAPED_SLASHES), $pad, crc32($body1));
+check($forged !== null && crc32($forged) === crc32($body1) && is_array(json_decode($forged, true)), 'a forged body (another order, 7,200 Lunari) with the CRC32 of the genuine one');
+try {
+	$events = Payments::provider('paypal')->parseWebhook($headers1, (string)$forged);
+} catch (Throwable $ex) {
+	$events = [];
+}
+check(($events[0]['order'] ?? '') === $o2['order_ref'] && ($events[0]['action'] ?? '') === 'paid', "PayPal's signature alone accepts it with the genuine headers (it covers only the CRC32)");
+[$status, $result] = Payments::handleWebhook('paypal', $headers1, (string)$forged, '127.0.0.1');
+check($status === 400 && $result === 'replayed delivery' && payment((int)$o2['id'])['status'] === 'pending' && coins($mm) === 790
+	&& lastEvent()['result'] === 'bad_signature' && str_contains(lastEvent()['message'], $headers1['paypal-transmission-id'] . ' already carried another event'),
+	'but its transmission id already carried an event: refused (400), logged, nothing credited');
+[$status, $result] = Payments::handleWebhook('paypal', $headers1, $body1, '127.0.0.1');
+check($status === 200 && $result === 'duplicate' && coins($mm) === 790, 'the genuine delivery again (a retry that keeps its transmission id): "duplicate"');
+[$status, $result] = Payments::handleWebhook('paypal', array_change_key_case(paypal_headers($body1, keys()['paypal']), CASE_LOWER), $body1, '127.0.0.1');
+check($status === 200 && $result === 'duplicate', 'the same event in a new transmission: "duplicate"');
+
+$o3 = order($mm, 'paypal', 'p250');
+[$status, $result] = paypal('PAYMENT.CAPTURE.COMPLETED', capture($o3), null, time() - 3 * 86400 - 20 * 3600);
+check($status === 200 && $result === 'credited' && coins($mm) === 1040, 'a delivery sent 3 days 20 hours ago (a retry that keeps its first time): taken');
+$o4 = order($mm, 'paypal', 'p250');
+[$status] = paypal('PAYMENT.CAPTURE.COMPLETED', capture($o4), null, time() - 4 * 86400 - 3600);
+check($status === 400 && payment((int)$o4['id'])['status'] === 'pending' && str_contains(lastEvent()['message'], 'outside the accepted window'), 'one sent 4 days and 1 hour ago: refused');
+[$status] = paypal('PAYMENT.CAPTURE.COMPLETED', capture($o4), null, time() + 3600);
+check($status === 400 && payment((int)$o4['id'])['status'] === 'pending', 'one dated an hour ahead of our clock: refused');
+
+// a delivery whose processing failed does not use up its transmission id: PayPal's retry of it goes through
+$db->exec('RENAME TABLE `store_history` TO `store_history_off`');
+[$status, $result, $body5, $headers5] = paypal('PAYMENT.CAPTURE.COMPLETED', capture($o4));
+$db->exec('RENAME TABLE `store_history_off` TO `store_history`');
+check($status === 500 && $result === 'error' && payment((int)$o4['id'])['status'] === 'pending' && coins($mm) === 1040, 'processing fails (a table missing): 500, nothing kept');
+[$status, $result] = Payments::handleWebhook('paypal', $headers5, $body5, '127.0.0.1');
+check($status === 200 && $result === 'credited' && coins($mm) === 1290, 'its retry with the same transmission id and body: credited');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";
