@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent $PSScriptRoot
 $baseUri = [Uri]$Base
 $errorPattern = '(?i)(<b>)?(Fatal error|Parse error|Warning|Notice|Deprecated)(</b>)?:\s|Uncaught |Stack trace:|Whoops\\|SQLSTATE\[|Twig\\Error|Exception:'
-$skip = '(?i)/(account/logout|logout)|\.(zip|png|gif|jpe?g|css|js|ico|webp|svg)(\?|$)|^mailto:|^javascript:|#$|/admin/'
+$skip = '(?i)/(account/logout|logout)|\.(zip|apk|png|gif|jpe?g|css|js|ico|webp|svg)(\?|$)|^mailto:|^javascript:|#$|/admin/'
 
 $queue = [Collections.Generic.Queue[string]]::new()
 $seen = @{}

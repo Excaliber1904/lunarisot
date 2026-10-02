@@ -28,7 +28,9 @@ echo (static function (): string {
 .dl p { margin: 4px 0 8px; line-height: 1.45; }
 .dl .dl-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
 .dl-intro { font-size: 14px; line-height: 1.5; margin: 2px 0 10px; }
-.dl-clients { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.dl-clients { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.dl-client.dl-wide { grid-column: 1 / -1; }
+.dl-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .dl-client { display: flex; flex-direction: column; gap: 6px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px; box-shadow: 0 1px 0 rgba(90, 40, 0, .12); min-width: 0; }
 .dl-client .head { display: flex; align-items: center; gap: 8px; }
 .dl-client .head .dl-sprite { width: 48px; height: 48px; }
@@ -45,6 +47,12 @@ echo (static function (): string {
 .dl-client .dl-btn:hover { background: #2e7d32; color: #fff; }
 .dl-client .dl-btn.off { background: #b9a888; cursor: default; }
 .dl-client .sum { min-height: 26px; font-family: Consolas, monospace; font-size: 10px; word-break: break-all; color: #6b5a3e; }
+.dl-option { display: flex; flex-direction: column; gap: 4px; border: 1px solid #C9AE82; border-radius: 5px; padding: 7px; background: #FAF0DC; }
+.dl-option.best { border-color: #2e7d32; box-shadow: inset 3px 0 0 #2e7d32; }
+.dl-option .opt-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+.dl-option .opt-line { font-size: 12px; line-height: 1.4; }
+.dl-option .opt-need li { color: #3f6b8f; }
+.dl-option .opt-need li::before { content: "\2139"; color: #3f6b8f; }
 .dl-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .dl-step { position: relative; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
 .dl-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #505050; color: #fff; font-size: 11px; font-weight: bold; }
@@ -85,16 +93,50 @@ echo (static function (): string {
 	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helpers built in', false,
 		['Heal, mana, haste and ring helpers', 'Same account and characters'],
 		['Wheel of Destiny: set it in the game client (it is saved on your character)'], 'LunarisClient.exe');
-	$cards .= $client('android', 3036, 'Lunaris Client for Android', 'Phones and tablets', false,
-		['Play on the go'],
-		['Not ready yet: it will be listed here first'], 'the app');
+	// Android (deploy/ltc/ANDROID.md), two downloads of the same app (owner, 2026-10-01): without sounds (recommended)
+	// and with them, each with what it gives and what the phone needs. The app keeps its whole game package in the phone's
+	// memory, hence the memory advice; free space = the download plus the installed app (about twice the file + 30 MB).
+	// The lines follow the files, so the card never claims what is not there yet.
+	$options = [
+		'android' => ['Without sounds', true, 'Smaller and lighter: runs well on most phones.', 3],
+		'android-sounds' => ['With sounds', false, 'Every game sound and music, as on a PC.', 4],
+	];
+	$androidFiles = array_filter(array_intersect_key($files, $options));
+	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and tablets</span></div></div><ul>';
+	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'Heal, mana, haste and ring helpers'] : ['Play on the go'] as $p) {
+		$android .= '<li>' . $e($p) . '</li>';
+	}
+	foreach ($androidFiles ? ['Android 5 or newer, 64-bit phone', 'Switch any time: install the other over it'] : ['Not ready yet: it will be listed here first'] as $n) {
+		$android .= '<li class="dl-note">' . $e($n) . '</li>';
+	}
+	$android .= '</ul><div class="dl-options">';
+	foreach ($options as $key => [$label, $best, $line, $memory]) {
+		$f = $files[$key] ?? null;
+		if (!$f) {
+			continue;
+		}
+		$free = (int)(ceil((2 * $f['size'] / 1048576 + 30) / 50) * 50);
+		$android .= '<div class="dl-option' . ($best ? ' best' : '') . '"><div class="opt-head"><b>' . $e($label) . '</b>' . ($best ? '<span class="badge best">Recommended</span>' : '') . '</div>'
+			. '<div class="opt-line">' . $e($line) . '</div>'
+			. '<ul class="opt-need"><li>Phone memory: ' . $memory . ' GB or more</li><li>Free space: ' . $free . ' MB</li></ul>'
+			. '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; version ' . $e($f['version']) . '</div>'
+			. '<a class="dl-btn" href="' . $e($f['url']) . '" download>Download ' . $e(strtolower($label)) . '</a>'
+			. '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div></div>';
+	}
+	$android .= '</div>';
+	if (!$androidFiles) {
+		$android .= '<a class="dl-btn off">Coming soon</a><div class="sum">SHA-256: shown here when it is ready</div>';
+	} else {
+		$android .= '<ul><li class="dl-note">First version: tell us what looks wrong</li></ul>';
+	}
+	$cards .= $android . '</div>';
 	$html .= Ui::box('Downloads', '<p class="dl-intro">Pick a client, download it and log in with your ' . $e($server) . ' account. Nothing else to install, no IP changer.</p><div class="dl-clients">' . $cards . '</div>');
 
 	// ------------------------------------------------------------------------------------------ steps
 	$steps = [
 		[3505, 'Create an account', 'On this website: <a href="account/create">Create Account</a>.'],
 		[3503, 'Download', 'Pick a client above.'],
-		[2854, 'Unzip and start', 'Unzip anywhere, then start the program named on the card.'],
+		[2854, 'Unzip and start', 'PC: unzip anywhere and start the program named on the card. Phone: open the file and allow the install.'],
 		[2972, 'Log in', 'With your e-mail address and password.'],
 	];
 	$stepHtml = '';
@@ -109,7 +151,7 @@ echo (static function (): string {
 		'Up to 2 characters online at once, each played by hand.',
 		'Helpers are allowed only as built into the Lunaris Client.',
 		'Other bots, cavebots and auto-targeting are not allowed.',
-		'To update, unzip over the old folder: your settings stay.',
+		'To update, unzip over the old folder (phone: install the new app over the old one): your settings stay.',
 		'Problems? Say !commands in the game or ask on the forum.',
 	];
 	$list = '<ul class="dl-good">';

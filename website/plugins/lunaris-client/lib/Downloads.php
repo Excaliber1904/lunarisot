@@ -13,7 +13,9 @@ final class Downloads
 	public const CLIENTS = [
 		'official' => ['pattern' => 'LunarisOT-client.zip'],
 		'ltc' => ['pattern' => 'LunarisClient-*-windows.zip'],
+		// Android in two downloads (owner, 2026-10-01): without the sounds (recommended) and with them
 		'android' => ['pattern' => 'LunarisClient-*-android.apk'],
+		'android-sounds' => ['pattern' => 'LunarisClient-*-android-sounds.apk'],
 	];
 
 	public static function dir(): string
