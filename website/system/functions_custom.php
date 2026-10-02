@@ -48,3 +48,15 @@ function tibiaot_public_online_ids(): array
 	}
 	return $ids;
 }
+
+/**
+ * The extension an uploaded image is saved with: the type PHP finds in the file itself (gif, jpg, png, webp or bmp),
+ * never the uploaded name's. Null for anything else (SVG, scripts, unknown types). MyAAC kept the name's extension,
+ * so a GIF with PHP code in it, uploaded as "shell.php", was saved as images/guilds/<guild>.php and ran on the server.
+ */
+function tibiaot_image_extension(string $path): ?string
+{
+	$types = [IMAGETYPE_GIF => 'gif', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_BMP => 'bmp'];
+	$info = is_file($path) ? @getimagesize($path) : false;
+	return ($info !== false && isset($types[$info[2]])) ? $types[$info[2]] : null;
+}

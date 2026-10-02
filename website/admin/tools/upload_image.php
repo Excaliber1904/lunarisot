@@ -53,6 +53,13 @@ if (extension_loaded('gd') && getimagesize($temp['tmp_name']) === false) {
 	return;
 }
 
+// TibiaOT: save with the extension of the image type found in the file (functions_custom.php), never the name's
+$ext = tibiaot_image_extension($temp['tmp_name']);
+if ($ext === null) {
+	header('HTTP/1.1 400 Invalid image file.');
+	return;
+}
+
 do {
 	$randomName = generateRandomString(8). ".$ext";
 	$fileToWrite = $imageFolder . $randomName;

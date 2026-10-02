@@ -77,8 +77,12 @@ if(empty($errors)) {
 				}
 
 				if(empty($upload_errors)) {
-					$extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-					if(!move_uploaded_file($file['tmp_name'], $save_path.'.'.$extension)) {
+					// TibiaOT: the extension of the image type found in the file, never the uploaded name's (functions_custom.php)
+					$extension = tibiaot_image_extension($file['tmp_name']);
+					if($extension === null) {
+						$upload_errors[] = 'Invalid image file.';
+					}
+					elseif(!move_uploaded_file($file['tmp_name'], $save_path.'.'.$extension)) {
 						$upload_errors[] = "Sorry! Can't save your image.";
 					}
 				}
