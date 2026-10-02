@@ -33,7 +33,8 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 	<p class="lx-today__event">
 		<span class="lx-today__label"><?= $active ? 'Event on now' : 'Next event' ?></span>
 		<b><?= $e($next['name']) ?></b>
-		<span><?= $active ? 'until ' . $e(\LunarisEvents\EventCalendar::formatTime($next['end'])) : $e(\LunarisEvents\EventCalendar::formatTime($next['start'])) ?> <?= $e(\LunarisEvents\EventCalendar::zone()) ?></span>
+		<?php $at = $active ? $next['end'] : $next['start']; // the zone of that time (December is EST, not today's EDT) ?>
+		<span><?= ($active ? 'until ' : '') . $e(\LunarisEvents\EventCalendar::formatTime($at)) ?> <?= $e(\LunarisEvents\EventCalendar::zone($at)) ?></span>
 	</p>
 	<?php } ?>
 	<div class="lx-sbox__foot"><a class="lx-sbox__more" href="<?= $e(getLink('events')) ?>">Event Schedule &rsaquo;</a></div>
