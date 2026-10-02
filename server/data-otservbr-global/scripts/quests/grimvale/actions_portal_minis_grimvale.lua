@@ -1,8 +1,11 @@
+-- LunarisOT (owner, 2026-10-02): Grimvale's five minis (Bloodback, Darkfang, Sharpclaw, Shadowpelt, Black Vixen) can be
+-- fought every 20 hours: TibiaWiki EN gives each of them a 20-hour cooldown (their infoboxes, "Category:Bosses with 20
+-- Hours Cooldown"). The cooldown starts when the slab takes the player in (setBossCooldown below).
 local config = {
 	[1] = {
 		teleportPosition = { x = 33167, y = 31977, z = 8 },
 		bossName = "Bloodback",
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33182, 32012, 8),
 		bossPosition = Position(33184, 32016, 8),
@@ -15,7 +18,7 @@ local config = {
 	[2] = {
 		teleportPosition = { x = 33055, y = 31910, z = 9 },
 		bossName = "Darkfang",
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33055, 31889, 9),
 		bossPosition = Position(33062, 31890, 9),
@@ -28,7 +31,7 @@ local config = {
 	[3] = {
 		teleportPosition = { x = 33128, y = 31971, z = 9 },
 		bossName = "Sharpclaw",
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33121, 31998, 9),
 		bossPosition = Position(33120, 32002, 9),
@@ -41,7 +44,7 @@ local config = {
 	[4] = {
 		teleportPosition = { x = 33402, y = 32097, z = 9 },
 		bossName = "Shadowpelt",
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33395, 32112, 9),
 		bossPosition = Position(33384, 32114, 9),
@@ -54,7 +57,7 @@ local config = {
 	[5] = {
 		teleportPosition = { x = 33442, y = 32051, z = 9 },
 		bossName = "Black Vixen",
-		timeToFightAgain = 10, -- In hour
+		timeToFightAgain = 20, -- In hour (TibiaWiki: 20 hours; Canary had 10)
 		timeToDefeat = 10, -- In minutes
 		destination = Position(33448, 32038, 9),
 		bossPosition = Position(33450, 32034, 9),
