@@ -28,6 +28,11 @@ $cards = preg_match_all('/class="cr-card"/', $list);
 $check($cards > 1000, "the list has $cards creature cards");
 preg_match('/Bosses \(([\d,]+)\)/', $list, $b);
 $check(isset($b[1]) && (int)str_replace(',', '', $b[1]) > 200, 'the boss filter counts ' . ($b[1] ?? '?') . ' bosses');
+// owner, 2026-10-02: every picture animated on the list too, a page at a time (Show 50 by default, 100, 200, 300, All)
+$listAnimated = preg_match_all('#<div class="pic"><img loading="lazy" src="[^"]*/images/monsters/animated/#', $list);
+$check($listAnimated === $cards, "the list shows every creature's animated picture ($listAnimated of $cards)");
+$check((bool)preg_match('#<select id="cr-per"[^>]*><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="all">All</option></select>#', $list)
+	&& str_contains($list, 'apply(true)') && str_contains($list, '"« Previous"') && str_contains($list, '"Next »"'), 'the list has Show 50 (first, the default) / 100 / 200 / 300 / All and Previous / Next page buttons');
 
 $lua = (string)file_get_contents("$root/server/config.lua");
 preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $lua, $m);
@@ -68,21 +73,34 @@ $check(!$bad, count($names) . ' creature pages open without errors' . ($bad ? ':
 $check(!$noPicture, 'every creature has a picture' . ($noPicture ? ': ' . implode(', ', array_slice($noPicture, 0, 10)) : ''));
 $check($animated > 1200, "$animated pictures are animated");
 
-// every creature, hidden ones too (any can be the boosted creature or boss of the day), has a picture drawn from the
-// client, item-shaped ones as their object (2026-10-02: today's boosted boss Brain Head had none). Only creatures the
-// client draws as nothing (or lacks) get the site's fallback; a new creature without a picture fails here: run
+// every creature, hidden ones too (any can be the boosted creature or boss of the day), has its own picture
+// (2026-10-02: today's boosted boss Brain Head had none; then the owner: every creature pictured and animated). Drawn
+// from the client (item-shaped ones as their object, invisible traps as the effect they show), a few from TibiaWiki
+// (tools/fetch-creature-images.php's overrides). A new creature without a picture fails here: run
 // tools\php\php.exe tools\fetch-creature-images.php --animated
-$invisible = ['Canopic Jar', 'Cosmic Energy Prism A', 'Cosmic Energy Prism B', 'Cosmic Energy Prism C', 'Cosmic Energy Prism D',
-	'Demon Summoner', 'Electric Sparks', 'Greater Canopic Jar', 'Spyrat', 'Void'];
-$withoutPicture = [];
-foreach ($db->query('SELECT name, look FROM myaac_monsters ORDER BY name')->fetchAll(PDO::FETCH_ASSOC) as $r) {
-	$look = json_decode((string)$r['look'], true) ?: [];
-	$file = str_replace(' ', '', strtolower(trim((string)$r['name']))) . '.gif';
-	if ($look && !is_file("$root/website/images/monsters/animated/$file") && !in_array($r['name'], $invisible, true)) {
-		$withoutPicture[] = $r['name'];
+// The only pictures of one frame: objects the game itself draws with one frame (TibiaWiki's pictures of them are one
+// frame too). A new one fails here so someone looks for an animated picture first.
+$oneFrame = ['a carved stone tile', 'A Greedy Eye', 'An Observer Eye', 'Antenna', 'Bad Dream', 'Bone Capsule', 'Canopic Jar',
+	'Containment Crystal', 'Control Tower', 'Deaththrower', 'Despair', 'Destroyed Pillar', 'Dragon Egg', 'Egg', 'Flamethrower',
+	'Frozen Man', 'Generator', 'Glooth Battery', 'Glooth-Generator', 'Greater Canopic Jar', 'Icicle', 'Magic Pillar',
+	'Magicthrower', 'Magma Crystal', 'Makeshift Home', "Oberon's Bile", "Oberon's Hate", "Oberon's Ire", "Oberon's Spite",
+	'Pillar', 'Plaguethrower', 'Shredderthrower', 'Soul Cage', 'Stolen Tome of Portals', 'The Book of Secrets',
+	'The Percht Queen', 'Wine Cask'];
+$withoutPicture = $still = [];
+foreach ($db->query('SELECT name FROM myaac_monsters ORDER BY name')->fetchAll(PDO::FETCH_COLUMN) as $n) {
+	$file = "$root/website/images/monsters/animated/" . str_replace(' ', '', strtolower(trim((string)$n))) . '.gif';
+	if (!is_file($file)) {
+		$withoutPicture[] = $n;
+	} elseif (preg_match_all('/\x21\xF9\x04.{4}\x00\x2C/s', (string)file_get_contents($file)) < 2 && !in_array($n, $oneFrame, true)) {
+		$still[] = $n;
 	}
 }
-$check(!$withoutPicture, 'every creature (hidden ones too) has a picture drawn from the client' . ($withoutPicture ? ': ' . implode(', ', array_slice($withoutPicture, 0, 10)) . ' (run tools\fetch-creature-images.php --animated)' : ''));
+$check(!$withoutPicture, 'every creature (hidden ones too) has its own picture' . ($withoutPicture ? ': ' . implode(', ', array_slice($withoutPicture, 0, 10)) . ' (run tools\fetch-creature-images.php --animated)' : ''));
+$check(!$still, 'every picture is animated, except ' . count($oneFrame) . ' objects the game draws with one frame' . ($still ? ': ' . implode(', ', array_slice($still, 0, 10)) : ''));
+foreach (['Spyrat' => 'spyrat.gif', 'Cosmic Energy Prism A' => 'cosmicenergyprisma.gif', 'Void' => 'void.gif', 'Druid familiar' => 'druidfamiliar.gif', 'Wild Fire Magic' => 'wildfiremagic.gif', 'Pillar of Death' => 'pillarofdeath.gif'] as $n => $f) {
+	$frames = preg_match_all('/\x21\xF9\x04.{4}\x00\x2C/s', (string)@file_get_contents("$root/website/images/monsters/animated/$f"));
+	$check($frames > 1, "$n: animated ($frames frames)");
+}
 [, $brain] = $get("$base/monsters?name=" . urlencode('Brain Head'));
 $check(str_contains($brain, 'images/monsters/animated/brainhead.gif'), 'Brain Head (item-shaped): its animated picture');
 

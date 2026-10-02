@@ -1,0 +1,16 @@
+Creature pictures in this folder
+================================
+
+Drawn from the game client's own sprites (client/assets, the 15.11 client) by tools/creatureimages, written by
+tools\php\php.exe tools\fetch-creature-images.php --animated. Nothing downloaded, except:
+
+From TibiaWiki (tibia.fandom.com, the community wiki; sprites are CipSoft's, as in the client), owner-approved
+2026-10-02, fetched through the wiki's API from its own file host (static.wikia.nocookie.net, HTTPS, GIF only),
+kept in logs/creature-images-wiki/ and written here decoded and encoded anew (frames only, nothing else kept):
+
+  wildfiremagic.gif     https://tibia.fandom.com/wiki/File:Wild_Fire_Magic.gif
+  wildfurymagic.gif     https://tibia.fandom.com/wiki/File:Wild_Fury_Magic.gif
+  wildnaturemagic.gif   https://tibia.fandom.com/wiki/File:Wild_Nature_Magic.gif
+  wildwatermagic.gif    https://tibia.fandom.com/wiki/File:Wild_Water_Magic.gif
+
+(Our datapack gives these four no look: lookType 0.)

@@ -103,7 +103,16 @@ echo (static function (): string {
 .cr-r.semi-rare { background: #8f6a1b; } .cr-r.rare { background: #8f2f1b; } .cr-r.very-rare { background: #4a1f66; }
 .cr-voices { margin: 0; padding: 0; list-style: none; }
 .cr-voices li { display: inline-block; margin: 0 8px 4px 0; font-weight: bold; font-size: 11px; color: #FE6500; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; }
-.cr-js .cr-hidden { display: none !important; }
+.cr-js .cr-hidden, .cr-js .cr-off { display: none !important; }
+.cr:not(.cr-js) .cr-jsonly { display: none !important; }
+.cr-per { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.cr-pager { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; margin-top: 10px; }
+.cr-pager button { min-width: 30px; padding: 3px 8px; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 4px; color: #5A2800; font-size: 12px; cursor: pointer; }
+.cr-pager button:hover:not(:disabled) { background: #d6c29e; }
+.cr-pager button.on { background: #505050; border-color: #333; color: #fff; cursor: default; }
+.cr-pager button:disabled:not(.on) { opacity: .45; cursor: default; }
+.cr-pager .gap { padding: 0 2px; color: #6b5a3e; }
+.cr-pager-info { width: 100%; text-align: center; font-size: 11px; color: #6b5a3e; margin-top: 4px; }
 </style>';
 
 	// ------------------------------------------------------------------------------------------ the list
@@ -122,9 +131,9 @@ echo (static function (): string {
 			if ($class !== '') {
 				$classes[$class] = ($classes[$class] ?? 0) + 1;
 			}
-			// bosses move on the list too (their pictures are small); the others stay still to keep the page light
+			// every picture moves (owner, 2026-10-02); the list shows a page at a time (50 by default), so it stays light
 			$cards .= '<a class="cr-card" href="' . $e(getMonsterLink($m['name'], false)) . '" data-name="' . $e(strtolower($m['name'])) . '" data-boss="' . ($boss !== '' ? 1 : 0) . '" data-class="' . $e($class) . '" data-hp="' . (int)$m['health'] . '" data-exp="' . (int)$m['exp'] . '">'
-				. '<div class="pic"><img loading="lazy" src="' . $e(lunarisCreatureImage($m, $boss !== '')) . '" alt=""/></div>'
+				. '<div class="pic"><img loading="lazy" src="' . $e(lunarisCreatureImage($m)) . '" alt=""/></div>'
 				. '<b>' . $e($m['name']) . '</b>'
 				. '<span>' . $num($m['health']) . ' HP &middot; ' . $num($m['exp']) . ' XP</span>'
 				. ($boss !== '' ? '<span><span class="cr-tag ' . $e($boss) . '">' . $e($boss) . '</span></span>' : '')
@@ -133,7 +142,7 @@ echo (static function (): string {
 		ksort($classes);
 		$total = count($monsters);
 		$startBoss = !empty($_REQUEST['boss']);
-		$classOptions = '<option value="">Every kind</option>';
+		$classOptions = '<option value="">Every Kind</option>';
 		foreach ($classes as $class => $n) {
 			$classOptions .= '<option value="' . $e($class) . '">' . $e($class) . ' (' . $n . ')</option>';
 		}
@@ -141,7 +150,8 @@ echo (static function (): string {
 			. '<div class="cr-tools">'
 			. '<input type="search" id="cr-search" placeholder="Search a creature..." aria-label="Search a creature"/>'
 			. '<select id="cr-class" aria-label="Kind">' . $classOptions . '</select>'
-			. '<select id="cr-sort" aria-label="Sort"><option value="name">A to Z</option><option value="hp">Most health</option><option value="exp">Most experience</option></select>'
+			. '<select id="cr-sort" aria-label="Sort"><option value="name">A to Z</option><option value="hp">Most Health</option><option value="exp">Most Experience</option></select>'
+			. '<label class="cr-jsonly cr-per">Show <select id="cr-per" aria-label="Creatures per page"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="all">All</option></select></label>'
 			. '</div>'
 			. '<div class="cr-chips" id="cr-kind">'
 			. '<a data-kind="all"' . ($startBoss ? '' : ' class="on"') . '>All (' . $num($total) . ')</a>'
@@ -156,17 +166,74 @@ echo (static function (): string {
 	var grid = document.getElementById("cr-grid"), cards = Array.prototype.slice.call(grid.children);
 	var search = document.getElementById("cr-search"), klass = document.getElementById("cr-class"), sort = document.getElementById("cr-sort");
 	var kind = ' . ($startBoss ? '"bosses"' : '"all"') . ', count = document.getElementById("cr-count");
-	function apply() {
-		var q = search.value.trim().toLowerCase(), c = klass.value, shown = 0;
+	// a page at a time: Show 50 (default) / 100 / 200 / 300 / All, page buttons under the grid (owner, 2026-10-02).
+	// The page and the choice stay in the address (?page=, ?show=), so Back and shared links keep them.
+	var per = document.getElementById("cr-per"), page = 1, pager = document.createElement("div");
+	pager.className = "cr-pager";
+	grid.parentNode.insertBefore(pager, grid.nextSibling);
+	var params = new URLSearchParams(location.search);
+	if (/^(50|100|200|300|all)$/.test(params.get("show") || "")) { per.value = params.get("show"); }
+	page = Math.max(1, parseInt(params.get("page"), 10) || 1);
+	function fmt(n) { return n.toLocaleString("en-US"); }
+	function remember() {
+		var p = new URLSearchParams(location.search);
+		if (per.value === "50") { p.delete("show"); } else { p.set("show", per.value); }
+		if (page === 1) { p.delete("page"); } else { p.set("page", page); }
+		var q = p.toString();
+		try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+	}
+	function button(label, target, on, off, aria) {
+		var b = document.createElement("button");
+		b.type = "button";
+		b.textContent = label;
+		if (aria) { b.setAttribute("aria-label", aria); }
+		if (on) { b.className = "on"; b.setAttribute("aria-current", "page"); }
+		b.disabled = !!(on || off);
+		b.addEventListener("click", function () {
+			page = target;
+			apply(true);
+			var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+			if (window.pageYOffset > top) { window.scrollTo(0, top); }
+		});
+		return b;
+	}
+	function apply(keepPage) {
+		var q = search.value.trim().toLowerCase(), c = klass.value, matching = [];
 		cards.forEach(function (card) {
 			var ok = (!q || card.getAttribute("data-name").indexOf(q) !== -1)
 				&& (!c || card.getAttribute("data-class") === c)
 				&& (kind === "all" || (kind === "bosses") === (card.getAttribute("data-boss") === "1"));
 			card.classList.toggle("cr-hidden", !ok);
-			shown += ok ? 1 : 0;
+			if (ok) { matching.push(card); }
 		});
-		count.textContent = shown + " shown";
+		var size = per.value === "all" ? Math.max(matching.length, 1) : +per.value;
+		var pages = Math.max(1, Math.ceil(matching.length / size));
+		if (keepPage !== true) { page = 1; }
+		page = Math.min(Math.max(page, 1), pages);
+		var from = (page - 1) * size, to = Math.min(from + size, matching.length);
+		matching.forEach(function (card, i) { card.classList.toggle("cr-off", i < from || i >= to); });
+		count.textContent = fmt(matching.length) + (matching.length === 1 ? " Match" : " Matches");
+		pager.innerHTML = "";
+		if (pages > 1) {
+			pager.appendChild(button("« Previous", page - 1, false, page === 1, "Previous page"));
+			var last = 0;
+			for (var n = 1; n <= pages; n++) {
+				if (n === 1 || n === pages || Math.abs(n - page) <= 2) {
+					if (last && n > last + 1) { var gap = document.createElement("span"); gap.className = "gap"; gap.textContent = "…"; pager.appendChild(gap); }
+					pager.appendChild(button(String(n), n, n === page, false, "Page " + n));
+					last = n;
+				}
+			}
+			pager.appendChild(button("Next »", page + 1, false, page === pages, "Next page"));
+		}
+		var info = document.createElement("div");
+		info.className = "cr-pager-info";
+		info.textContent = matching.length ? "Showing " + fmt(from + 1) + "–" + fmt(to) + " of " + fmt(matching.length) : "No creature matches.";
+		pager.appendChild(info);
+		remember();
 	}
+	per.addEventListener("change", function () { try { localStorage.setItem("cr-per", per.value); } catch (e) {} apply(); });
+	if (!params.get("show")) { try { var saved = localStorage.getItem("cr-per"); if (/^(50|100|200|300|all)$/.test(saved || "")) { per.value = saved; } } catch (e) {} }
 	function order() {
 		var k = sort.value;
 		cards.sort(function (a, b) {
@@ -185,7 +252,7 @@ echo (static function (): string {
 			apply();
 		});
 	});
-	apply();
+	apply(true);
 })();
 </script>';
 		return $css . '<div class="cr" id="cr">' . $box('Creatures', $tools . '<br/><div class="cr-grid" id="cr-grid">' . $cards . '</div>') . '</div>' . $script;

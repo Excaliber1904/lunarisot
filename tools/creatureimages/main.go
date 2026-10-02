@@ -7,7 +7,9 @@
 // Usage: creatureimages <client assets dir> <jobs.json> <output dir>
 // jobs.json: [{"file": "dragon.gif", "type": 34, "head": 0, "body": 0, "legs": 0, "feet": 0, "addons": 0}, ...]
 // An item-shaped creature (the game shows an object, e.g. Brain Head) gives "item": <object id> instead of a type: the
-// object's own animation is drawn (2026-10-02: such creatures had no picture at all).
+// object's own animation is drawn (2026-10-02: such creatures had no picture at all). A creature the game shows as
+// nothing (an invisible trap) gives "effect": <effect id>, the client animation players see when it acts. "gif":
+// <path> copies a GIF taken from elsewhere (TibiaWiki): it is decoded and written anew, so only the frames are kept.
 // (tools/fetch-creature-images.php --animated writes it from the website's creature list and runs this tool.)
 package main
 
@@ -45,7 +47,32 @@ type job struct {
 	Legs   int    `json:"legs"`
 	Feet   int    `json:"feet"`
 	Addons int    `json:"addons"`
-	Item   int    `json:"item"` // an object id: draw that object (item-shaped creatures)
+	Item   int    `json:"item"`   // an object id: draw that object (item-shaped creatures)
+	Effect int    `json:"effect"` // an effect id: draw that effect (invisible creatures)
+	GIF    string `json:"gif"`    // a GIF file to copy (decoded and re-encoded)
+}
+
+// copyGIF decodes a GIF from elsewhere and encodes its frames anew (no comments, extensions or trailing data kept); it
+// refuses anything that is not a small creature-sized animation
+func copyGIF(src string) ([]byte, int, error) {
+	f, err := os.Open(src)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer f.Close()
+	g, err := gif.DecodeAll(io.LimitReader(f, 1<<20))
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(g.Image) == 0 || len(g.Image) > 64 || g.Config.Width > 256 || g.Config.Height > 256 {
+		return nil, 0, fmt.Errorf("not a creature picture (%d frames, %dx%d)", len(g.Image), g.Config.Width, g.Config.Height)
+	}
+	out := &gif.GIF{Image: g.Image, Delay: g.Delay, Disposal: g.Disposal, LoopCount: 0, Config: g.Config, BackgroundIndex: g.BackgroundIndex}
+	var buf bytes.Buffer
+	if err := gif.EncodeAll(&buf, out); err != nil {
+		return nil, 0, err
+	}
+	return buf.Bytes(), len(g.Image), nil
 }
 
 // ---- protobuf (just enough of appearances.proto) ----
@@ -404,8 +431,8 @@ const canvas = 64
 func frame(sp *sprites, info spriteInfo, j job, phase int) *image.NRGBA {
 	out := image.NewNRGBA(image.Rect(0, 0, canvas, canvas))
 	x := 0
-	if j.Item == 0 && info.patternX >= 3 {
-		x = 2 // south (objects have no directions)
+	if j.Item == 0 && j.Effect == 0 && info.patternX >= 3 {
+		x = 2 // south (objects and effects have no directions)
 	}
 	colors := [4]color.NRGBA{outfitColor(j.Head), outfitColor(j.Body), outfitColor(j.Legs), outfitColor(j.Feet)}
 	for y := 0; y < info.patternY; y++ {
@@ -553,7 +580,13 @@ func main() {
 	}
 	outfits := map[int]outfit{}
 	objects := map[int]outfit{} // objects have the same id + frame group layout as outfits
+	effects := map[int]outfit{} // and effects
 	_ = fields(appRaw, func(num, wire int, _ uint64, data []byte) error {
+		if num == 3 && wire == 2 { // effect
+			if id, o := parseOutfit(data); id > 0 {
+				effects[id] = o
+			}
+		}
 		if num == 2 && wire == 2 { // outfit
 			if id, o := parseOutfit(data); id > 0 {
 				outfits[id] = o
@@ -586,21 +619,42 @@ func main() {
 		go func() {
 			defer wg.Done()
 			for j := range work {
+				if j.GIF != "" {
+					data, n, err := copyGIF(j.GIF)
+					if err == nil {
+						err = os.WriteFile(filepath.Join(out, j.File), data, 0o644)
+					}
+					mu.Lock()
+					if err != nil {
+						failed++
+						fmt.Fprintf(os.Stderr, "%s: %v\n", j.File, err)
+					} else {
+						written++
+						if n > 1 {
+							animated++
+						}
+					}
+					mu.Unlock()
+					continue
+				}
 				o, ok := outfits[j.Type]
 				if j.Item > 0 {
 					o, ok = objects[j.Item]
 				}
+				if j.Effect > 0 {
+					o, ok = effects[j.Effect]
+				}
 				if !ok {
 					mu.Lock()
 					missing++
-					fmt.Fprintf(os.Stderr, "no outfit %d / object %d for %s\n", j.Type, j.Item, j.File)
+					fmt.Fprintf(os.Stderr, "no outfit %d / object %d / effect %d for %s\n", j.Type, j.Item, j.Effect, j.File)
 					mu.Unlock()
 					continue
 				}
 				// the idle animation when there is one, else the walk, else the still picture
 				info, ok := o.groups[0]
-				if moving, has := o.groups[1]; has && (!ok || info.phases() < 2) && moving.phases() > 1 {
-					info = moving
+				if moving, has := o.groups[1]; has && (!ok || (info.phases() < 2 && moving.phases() > 1)) {
+					info, ok = moving, true // (an outfit with only a moving group: the Canopic Jars)
 				}
 				// an object's only frame group is "object initial" (2), not an outfit's idle (0) / moving (1)
 				if g, has := o.groups[2]; has && !ok {
