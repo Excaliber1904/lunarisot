@@ -8,7 +8,7 @@ class Hints
 {
 	// Plain, short and true for LunarisOT (every value is in deploy/SERVER-INFO.md). Edit here; order does not matter.
 	public const TIPS = [
-		['Welcome', 'LunarisOT is real Tibia on the full map, with faster levels. Say !serverinfo in the game to see every rate and rule.'],
+		['Welcome', 'LunarisOT is the classic game on the full real map, with faster levels. Say !serverinfo in the game to see every rate and rule.'],
 		['Commands', 'Say !commands in the game to see every player command and what it does.'],
 		['Autoloot', 'Say !autoloot on and the loot of the monsters you kill goes straight to your backpacks, following your Quick Loot settings.'],
 		['A Safe Start', 'Up to level 50 you have every blessing for free and +50% experience, so dying costs you little while you learn.'],
