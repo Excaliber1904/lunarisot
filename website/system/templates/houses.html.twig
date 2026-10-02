@@ -71,20 +71,20 @@ A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without log
 {% endif %}
 
 <form action="{{ getLink('houses') }}" method="post">
-	<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<table class="lx-house-search" border="0" cellspacing="1" cellpadding="4" width="100%">
 		<tbody>
 			<tr bgcolor="{{ config.vdarkborder }}">
 				<td colspan="4" class="white"><b>House Search</b></td>
 			</tr>
 
-			<tr bgcolor="{{ config.darkborder }}">
+			<tr class="lx-house-search__heads" bgcolor="{{ config.darkborder }}">
 				<td width="25%"><b>Town</b></td>
 				<td width="25%"><b>Status</b></td>
 				<td width="25%"><b>Order</b></td>
 			</tr>
 
 			<tr bgcolor="{{ config.darkborder }}">
-				<td valign="top" rowspan="2">
+				<td class="lx-house-search__towns" data-label="Town" valign="top" rowspan="2">
 					{% set checked = false %}
 					{% for id, name in config.towns %}
 						{% if id > 0 and (houseTowns is empty or id in houseTowns) %}
@@ -102,7 +102,7 @@ A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without log
 					{% endfor %}
 				</td>
 
-				<td valign="top">
+				<td data-label="Status" valign="top">
 					<input type="radio" name="state" id="state_all" value=""{% if state is empty %} checked{% endif %}>
 					<label for="state_all">all states</label><br>
 
@@ -113,7 +113,7 @@ A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without log
 					<label for="state_rented">rented</label><br>
 				</td>
 
-				<td valign="top" rowspan="2">
+				<td data-label="Order" valign="top" rowspan="2">
 					<input type="radio" name="order" id="order_name" value=""{% if order is empty %} checked{% endif %}>
 					<label for="order_name"> by name</label><br>
 
@@ -126,9 +126,9 @@ A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without log
 			</tr>
 
 			<tr bgcolor="{{ config.darkborder }}">
-				<td valign="top">
+				<td data-label="Kind" valign="top">
 					<input type="radio" name="type" id="type_all" value=""{% if type is empty %} checked{% endif %}>
-					<label for="type"> all</label><br>
+					<label for="type_all"> all</label><br>
 					<input type="radio" name="type" id="type_houses" value="houses"{% if type == 'houses' %} checked{% endif %}>
 					<label for="type_houses"> houses and flats</label><br>
 					<input type="radio" name="type" id="type_guildhalls" value="guildhalls"{% if type == 'guildhalls' %} checked{% endif %}>

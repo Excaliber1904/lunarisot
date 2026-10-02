@@ -1398,6 +1398,24 @@ a.lx-top__row:hover b { text-decoration: underline; }
 		margin: 0 auto 10px !important;
 	}
 }
+/* MyAAC's house search (system/templates/houses.html.twig) on phones: the town, status, order and kind lists one
+   under the other, each under its own label, the towns in two columns (three narrow columns broke "Liberty Bay") */
+@media (max-width: 600px) {
+	.lx-house-search,
+	.lx-house-search > tbody,
+	.lx-house-search > tbody > tr,
+	.lx-house-search > tbody > tr > td { display: block; box-sizing: border-box; width: auto !important; }
+	.lx-house-search .lx-house-search__heads { display: none; }
+	.lx-house-search td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		column-span: all;
+		margin-bottom: 4px;
+		font-weight: bold;
+	}
+	.lx-house-search .lx-house-search__towns { columns: 2; column-gap: 12px; }
+	.lx-house-search label { white-space: nowrap; }
+}
 
 @media (prefers-reduced-motion: reduce) {
 	.lx-cat__head::after { transition: none; }
