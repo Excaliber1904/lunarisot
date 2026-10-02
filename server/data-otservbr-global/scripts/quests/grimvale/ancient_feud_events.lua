@@ -14,3 +14,35 @@ end
 phrase:separator(" ")
 phrase:groupType("normal")
 phrase:register()
+
+-- Domizian's three hundred: werehyaena and werehyaena shaman deaths, credited by the Moon Hunts rule
+-- (AncientFeud.onKill). Registered on both creature types at startup (MonsterType:registerEvent also reaches the
+-- creatures already spawned).
+local death = CreatureEvent("AncientFeudWerehyaenaDeath")
+
+function death.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified, mostDamageUnjustified)
+	local monster = creature:getMonster()
+	if monster then
+		AncientFeud.onKill(monster)
+	end
+	return true
+end
+
+death:register()
+
+local startup = GlobalEvent("AncientFeudKillsStartup")
+
+function startup.onStartup()
+	local types = Game.getMonsterTypes()
+	for _, name in ipairs(AncientFeud.KILL_CREATURES) do
+		local mType = types[name]
+		if mType then
+			mType:registerEvent("AncientFeudWerehyaenaDeath")
+		else
+			logger.warn("[AncientFeud] creature '{}' for the kill counter does not exist", name)
+		end
+	end
+	return true
+end
+
+startup:register()
