@@ -31,7 +31,7 @@ if(PAGE !== 'news') {
 		}
 	}
 	// old addresses of pages that are in the menu under another name
-	$lxActive = ['creatures' => 'monsters', 'server-info' => 'ots-info', 'changelog' => 'change-log'][$lxActive] ?? $lxActive;
+	$lxActive = ['creatures' => 'monsters', 'changelog' => 'change-log'][$lxActive] ?? $lxActive;
 }
 else {
 	$lxActive = 'news';

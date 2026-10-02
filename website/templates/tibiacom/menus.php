@@ -29,6 +29,7 @@ return [
 		'Support List' => 'team',
 	],
 	MENU_CATEGORY_LIBRARY => [
+		'Server Info' => 'server-info',
 		'Monsters' => 'monsters',
 		'Spells' => 'spells',
 		'Commands' => 'commands',
