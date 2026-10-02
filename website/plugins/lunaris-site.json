@@ -1,6 +1,6 @@
 {
 	"name": "LunarisOT Site",
-	"description": "The home page's landing sections above the news (launch countdown, Join in 3 steps, the four pillars, At a glance, the Founder packs while they are sold) and the Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it.",
+	"description": "The home page's landing sections above the news (launch countdown, Join in 3 steps, the four pillars, At a glance, the Founder packs while they are sold) and the Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it. Also /outfit: outfit and mount pictures drawn from the game client, animated (lib/Outfit.php).",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
@@ -8,6 +8,11 @@
 		"lunaris-site-landing": {
 			"type": "BEFORE_PAGE",
 			"file": "plugins/lunaris-site/hooks/landing.php"
+		},
+		"lunaris-site-outfit": {
+			"type": "STARTUP",
+			"file": "plugins/lunaris-site/hooks/outfit.php",
+			"priority": 1
 		}
 	},
 	"routes": {

@@ -287,6 +287,15 @@ EOF
 cp "$BUNDLE"/setup/*.php "$BASE/setup/"
 install -m 755 "$BUNDLE/setup/backup.sh" "$BASE/setup/backup.sh"
 install -m 755 "$BUNDLE/setup/tibiaot" /usr/local/bin/tibiaot
+# Outfit and mount pictures for the website (website/plugins/lunaris-site/lib/Outfit.php draws each look on its first
+# view): the drawing tool (tools/creatureimages, Linux build) and the 15.11 client's sprites it draws from.
+if [[ -f "$BUNDLE/creatureimages/creatureimages" ]]; then
+	install -d -m 755 "$BASE/creatureimages"
+	install -m 755 "$BUNDLE/creatureimages/creatureimages" "$BASE/creatureimages/creatureimages"
+	rm -rf "$BASE/creatureimages/assets"
+	cp -a "$BUNDLE/creatureimages/assets" "$BASE/creatureimages/assets"
+	chmod -R a+rX "$BASE/creatureimages/assets"
+fi
 # Payment keys for the website (plugins/lunaris-payments): made once from the template and never overwritten.
 # No payment method is on until the owner fills it in (DEPLOY.md, "Payments").
 if [[ ! -f "$BASE/payments.local.php" ]]; then
@@ -375,7 +384,7 @@ if [[ -f "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" ]]; then
 	cp -a "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" "$WEB/plugins/lunaris-site/data/"
 fi
 rm -f "$WEB/login.php" # clients must use the login server, never MyAAC's login.php
-mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery} "$WEB/files"
+mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery,outfits} "$WEB/files"
 
 HTTPS=no
 if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
@@ -391,7 +400,7 @@ write_site() { # scheme
 	find "$WEB" -type d -exec chmod 755 {} +
 	find "$WEB" -type f -exec chmod 644 {} +
 	chmod 640 "$WEB/config.local.php"
-	chown -R www-data:www-data "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery}
+	chown -R www-data:www-data "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery,outfits}
 }
 write_site "$([[ $HTTPS == yes ]] && echo https || echo http)"
 
@@ -475,9 +484,16 @@ map \$request_uri \$tibiaot_captcha_key {
 	"~^/captcha/challenge" \$binary_remote_addr;
 	default "";
 }
+# /outfit draws an outfit picture the first time a look is shown (website/plugins/lunaris-site/lib/Outfit.php); drawn
+# pictures are plain files under /images/outfits/ and not limited
+map \$request_uri \$tibiaot_outfit_key {
+	"~^/outfit" \$binary_remote_addr;
+	default "";
+}
 limit_req_zone \$tibiaot_login_key zone=tibiaot_login:10m rate=20r/m;
 limit_req_zone \$tibiaot_create_key zone=tibiaot_create:10m rate=4r/m;
 limit_req_zone \$tibiaot_captcha_key zone=tibiaot_captcha:10m rate=30r/m;
+limit_req_zone \$tibiaot_outfit_key zone=tibiaot_outfit:10m rate=300r/m;
 limit_req_zone \$binary_remote_addr zone=tibiaot_admin:10m rate=120r/m;
 
 ${redirect_server}server {
@@ -533,6 +549,7 @@ ${ADMIN_ALLOW}		limit_req zone=tibiaot_admin burst=60 nodelay;
 		limit_req zone=tibiaot_login burst=10 nodelay;
 		limit_req zone=tibiaot_create burst=3 nodelay;
 		limit_req zone=tibiaot_captcha burst=10 nodelay;
+		limit_req zone=tibiaot_outfit burst=150 nodelay;
 		$php
 	}
 	location ~ \.php\$ { return 404; }

@@ -56,7 +56,7 @@ foreach($groupList as $id => $group)
 		$members[] = array(
 			'group_name' => $group->getName(),
 			'player' => $member,
-			'outfit' => setting('core.team_outfit') ? setting('core.outfit_images_url') . '?id=' . $member->getLookType() . ($outfit_addons ? '&addons=' . $member->getLookAddons() : '') . '&head=' . $member->getLookHead() . '&body=' . $member->getLookBody() . '&legs=' . $member->getLookLegs() . '&feet=' . $member->getLookFeet() : null,
+			'outfit' => setting('core.team_outfit') ? tibiaot_outfit_url((int)$member->getLookType(), $outfit_addons ? (int)$member->getLookAddons() : 0, (int)$member->getLookHead(), (int)$member->getLookBody(), (int)$member->getLookLegs(), (int)$member->getLookFeet()) : null, // TibiaOT: our animated pictures
 			'status' => setting('core.team_status') ? $member->isOnlinePublic() : null,
 			'link' => getPlayerLink($member->getName()),
 			'flag_image' => setting('core.account_country') ? getFlagImage($member->getAccount()->getCountry()) : null,

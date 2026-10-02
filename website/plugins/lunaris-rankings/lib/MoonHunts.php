@@ -118,22 +118,21 @@ final class MoonHunts
 	}
 
 	/**
-	 * The picture of an offer: an outfit (with its addon, or $addons) or a mount from the outfit service, the item, or
-	 * the store's own prey wildcard picture.
+	 * The picture of an offer: an outfit (with its addon, or $addons) or a mount (our animated pictures,
+	 * tibiaot_outfit_url), the item, or the store's own prey wildcard picture.
 	 */
 	public static function offerPicture(array $offer, ?int $addons = null): ?string
 	{
-		$service = (string)setting('core.outfit_images_url');
 		$kind = (string)$offer['kind'];
 		if ($kind === 'wildcards') {
 			return 'images/store/64/Prey_Bonus_Reroll.png';
 		}
-		if (($kind === 'outfit' || $kind === 'addon') && $service !== '') {
+		if ($kind === 'outfit' || $kind === 'addon') {
 			$addons ??= $kind === 'addon' ? (int)$offer['addon'] : 0;
-			return $service . '?id=' . (int)$offer['look_male'] . '&addons=' . $addons . '&head=78&body=88&legs=95&feet=114';
+			return \tibiaot_outfit_url((int)$offer['look_male'], $addons, 78, 88, 95, 114);
 		}
-		if ($kind === 'mount' && $service !== '' && (int)$offer['mount_look'] > 0) {
-			return $service . '?id=' . (int)$offer['mount_look'];
+		if ($kind === 'mount' && (int)$offer['mount_look'] > 0) {
+			return \tibiaot_outfit_url((int)$offer['mount_look']);
 		}
 		if ($kind === 'item' && (int)$offer['item_id'] > 0) {
 			return setting('core.item_images_url') . (int)$offer['item_id'] . setting('core.item_images_extension');

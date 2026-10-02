@@ -343,6 +343,9 @@ function apply_tibiaot_settings(): void
 		'account_countries_most_popular' => 'us,ca,br,mx,gb',
 		// Item icons generated from the 15.11 client's own sprites (tools/itemicons). The default external
 		// set is for client 10.92, whose item ids differ from Canary's, so it showed the wrong items.
+		// Outfit and mount pictures drawn by us from the 15.11 client, animated (website/plugins/lunaris-site/lib/Outfit.php;
+		// owner 2026-10-02). The outside service (outfit-images.ots.me) gave still pictures and saw every visitor.
+		'outfit_images_url' => '/outfit',
 		'item_images_url' => '/images/items/',
 		'item_images_extension' => '.png',
 		// Shows the templates' "Shop" menu (Buy Lunari, VIP from the payments plugin). MyAAC has no shop pages of its own.
@@ -517,6 +520,8 @@ foreach ([
 	['where-your-money-goes', '<li><b>Finding new players</b>:', '<li><b>Finding New Players</b>:'],
 	['where-your-money-goes', '<li><b>Making the game better</b>:', '<li><b>Making the Game Better</b>:'],
 	['where-your-money-goes', "<h3>What money can't buy</h3>", "<h3>What Money Can't Buy</h3>"],
+	// outfit and mount pictures come from our own server since 2026-10-02 (website/plugins/lunaris-site/lib/Outfit.php)
+	['privacy', "<p>Pages that show a character's outfit load that picture from an outfit picture service (outfit-images.ots.me), which sees your IP address like any site you visit. We never sell or share your data for advertising.</p>", "<p>Every picture on our pages, outfits included, comes from our own server: no picture service sees your visit. We never sell or share your data for advertising.</p>"],
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }

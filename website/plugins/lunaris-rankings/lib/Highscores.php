@@ -332,6 +332,6 @@ final class Highscores
 
 	public static function outfit(array $r): string
 	{
-		return setting('core.outfit_images_url') . '?id=' . (int)($r['looktype'] ?? 0) . '&addons=' . (int)($r['lookaddons'] ?? 0) . '&head=' . (int)($r['lookhead'] ?? 0) . '&body=' . (int)($r['lookbody'] ?? 0) . '&legs=' . (int)($r['looklegs'] ?? 0) . '&feet=' . (int)($r['lookfeet'] ?? 0);
+		return \tibiaot_outfit_url((int)($r['looktype'] ?? 0), (int)($r['lookaddons'] ?? 0), (int)($r['lookhead'] ?? 0), (int)($r['lookbody'] ?? 0), (int)($r['looklegs'] ?? 0), (int)($r['lookfeet'] ?? 0));
 	}
 }

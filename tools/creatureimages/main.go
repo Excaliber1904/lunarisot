@@ -4,7 +4,7 @@
 // downloaded. Each creature faces south and plays its idle animation (or its walk when it has no idle one), with
 // the outfit's colours and addons, drawn on a 64x64 canvas as in the client and trimmed to what it shows.
 //
-// Usage: creatureimages <client assets dir> <jobs.json> <output dir>
+// Usage: creatureimages <client assets dir> <jobs.json | - for standard input> <output dir>
 // jobs.json: [{"file": "dragon.gif", "type": 34, "head": 0, "body": 0, "legs": 0, "feet": 0, "addons": 0}, ...]
 // An item-shaped creature (the game shows an object, e.g. Brain Head) gives "item": <object id> instead of a type: the
 // object's own animation is drawn (2026-10-02: such creatures had no picture at all). A creature the game shows as
@@ -50,6 +50,7 @@ type job struct {
 	Item   int    `json:"item"`   // an object id: draw that object (item-shaped creatures)
 	Effect int    `json:"effect"` // an effect id: draw that effect (invisible creatures)
 	GIF    string `json:"gif"`    // a GIF file to copy (decoded and re-encoded)
+	Full   bool   `json:"full"`   // keep the whole 64x64 canvas (the website's outfit pictures, placed like the outfit service's)
 }
 
 // copyGIF decodes a GIF from elsewhere and encodes its frames anew (no comments, extensions or trailing data kept); it
@@ -600,10 +601,16 @@ func main() {
 		return nil
 	})
 	var jobs []job
-	raw, err := os.ReadFile(jobsFile)
+	var raw []byte
+	if jobsFile == "-" { // the jobs on standard input (the website's outfit pictures)
+		raw, err = io.ReadAll(io.LimitReader(os.Stdin, 1<<20))
+	} else {
+		raw, err = os.ReadFile(jobsFile)
+	}
 	if err != nil {
 		panic(err)
 	}
+	raw = bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf")) // a byte order mark (Windows tools add one)
 	if err := json.Unmarshal(raw, &jobs); err != nil {
 		panic(err)
 	}
@@ -673,6 +680,9 @@ func main() {
 							}
 						}
 					}
+				}
+				if j.Full && !used.Empty() {
+					used = image.Rect(0, 0, canvas, canvas)
 				}
 				if used.Empty() {
 					// nothing visible (e.g. Void's invisible object): no picture, so the website uses its fallback

@@ -1,0 +1,170 @@
+<?php
+/**
+ * Outfit and mount pictures drawn by us, animated (owner, 2026-10-02: "animate the outfits and mounts too"). The pages
+ * asked an outside service (outfit-images.ots.me) for a still picture; the setting core.outfit_images_url is now our
+ * own /outfit, which answers the same questions (?id=&addons=&head=&body=&legs=&feet=, a mount is its look id). The
+ * first request for a look draws it from the game client with tools/creatureimages (about 0.1 s; the whole 64x64
+ * picture, placed like the service's) into images/outfits/, a plain file the web server sends from then on;
+ * tibiaot_outfit_url() (system/functions_custom.php) gives pages that file's address once it exists.
+ * Limits, so nobody can make the server draw without end: checked numbers only, one drawing at a time, at most
+ * MAX_FILES pictures kept (nginx also limits /outfit per address, deploy/linux/install.sh).
+ */
+
+namespace LunarisSite;
+
+final class Outfit
+{
+	public const DIR = 'images/outfits/';
+	private const MAX_FILES = 50000;
+	private const MAX = ['id' => 9999, 'addons' => 3, 'head' => 132, 'body' => 132, 'legs' => 132, 'feet' => 132];
+
+	/**
+	 * The look asked for, checked: [id, addons, head, body, legs, feet], or null.
+	 * @param array<string, mixed> $query
+	 * @return list<int>|null
+	 */
+	public static function look(array $query): ?array
+	{
+		$look = [];
+		foreach (self::MAX as $key => $max) {
+			$value = $query[$key] ?? '0';
+			if (!is_string($value) && !is_int($value)) {
+				return null;
+			}
+			$value = $value === '' ? '0' : (string)$value;
+			if (!ctype_digit($value) || strlen($value) > 4 || (int)$value > $max) {
+				return null;
+			}
+			$look[] = (int)$value;
+		}
+		return $look[0] > 0 ? $look : null;
+	}
+
+	/** @param list<int> $look */
+	public static function file(array $look): string
+	{
+		return self::DIR . implode('-', $look) . '.gif';
+	}
+
+	/**
+	 * The picture's address: the drawn file when it exists, else /outfit, which draws it.
+	 * @param list<int> $look
+	 */
+	public static function url(array $look): string
+	{
+		$file = self::file($look);
+		if (is_file(BASE . $file)) {
+			return BASE_DIR . '/' . $file;
+		}
+		return BASE_DIR . '/outfit?' . http_build_query(array_combine(array_keys(self::MAX), $look));
+	}
+
+	/** Answers /outfit: the picture, drawn first when needed. Never returns. */
+	public static function serve(): void
+	{
+		$look = self::look($_GET);
+		$file = $look ? BASE . self::file($look) : '';
+		if ($look && !is_file($file)) {
+			self::draw($look);
+		}
+		if ($look && is_file($file)) {
+			header('Content-Type: image/gif');
+			header('Cache-Control: public, max-age=604800');
+			header('Content-Length: ' . filesize($file));
+			readfile($file);
+			exit;
+		}
+		// unknown look (or the drawing failed): an empty picture, so the page shows nothing rather than a broken image
+		http_response_code($look ? 404 : 400);
+		header('Content-Type: image/gif');
+		header('Cache-Control: public, max-age=3600');
+		echo base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+		exit;
+	}
+
+	/** The drawing tool and the client's pictures: this PC's (tools/, client/) or the VPS's (install.sh). */
+	private static function tool(): ?array
+	{
+		global $config;
+		$root = dirname(rtrim(BASE, '/\\'));
+		$candidates = [
+			[(string)($config['lunaris_outfit_tool'] ?? ''), (string)($config['lunaris_outfit_assets'] ?? '')],
+			[$root . '/tools/creatureimages/creatureimages' . (PHP_OS_FAMILY === 'Windows' ? '.exe' : ''), $root . '/client/assets'],
+			['/opt/tibiaot/creatureimages/creatureimages', '/opt/tibiaot/creatureimages/assets'],
+		];
+		foreach ($candidates as [$tool, $assets]) {
+			if ($tool !== '' && is_file($tool) && is_file($assets . '/catalog-content.json')) {
+				return [$tool, $assets];
+			}
+		}
+		return null;
+	}
+
+	/** @param list<int> $look */
+	private static function draw(array $look): void
+	{
+		$tool = self::tool();
+		$dir = BASE . self::DIR;
+		if ($tool === null || (!is_dir($dir) && !@mkdir($dir, 0775, true))) {
+			return;
+		}
+		if (iterator_count(new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS)) >= self::MAX_FILES) {
+			return;
+		}
+		// one drawing at a time: wait up to 5 s for another one to finish
+		$lock = @fopen(BASE . 'system/cache/outfit-draw.lock', 'c');
+		if ($lock === false) {
+			return;
+		}
+		$waited = 0;
+		while (!flock($lock, LOCK_EX | LOCK_NB)) {
+			if ($waited >= 5000) {
+				fclose($lock);
+				return;
+			}
+			usleep(50000);
+			$waited += 50;
+		}
+		$name = basename(self::file($look));
+		$tmp = BASE . 'system/cache/outfit-draw/';
+		try {
+			if (is_file($dir . $name) || (!is_dir($tmp) && !@mkdir($tmp, 0775, true))) {
+				return; // drawn meanwhile by the request we waited for
+			}
+			[$id, $addons, $head, $body, $legs, $feet] = $look;
+			$job = json_encode([['file' => $name, 'type' => $id, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet, 'full' => true]]);
+			// the program and its arguments as a list: no shell in between
+			$process = proc_open([$tool[0], $tool[1], '-', $tmp], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+			if (!is_resource($process)) {
+				return;
+			}
+			fwrite($pipes[0], (string)$job);
+			fclose($pipes[0]);
+			stream_set_blocking($pipes[1], false);
+			stream_set_blocking($pipes[2], false);
+			$start = microtime(true);
+			do {
+				stream_get_contents($pipes[1]);
+				stream_get_contents($pipes[2]);
+				$status = proc_get_status($process);
+				if (!$status['running']) {
+					break;
+				}
+				usleep(20000);
+			} while (microtime(true) - $start < 10);
+			if ($status['running']) {
+				proc_terminate($process);
+			}
+			fclose($pipes[1]);
+			fclose($pipes[2]);
+			proc_close($process);
+			// moved in only when whole, so the web server never sends half a picture
+			if (is_file($tmp . $name)) {
+				@rename($tmp . $name, $dir . $name) || @unlink($tmp . $name);
+			}
+		} finally {
+			flock($lock, LOCK_UN);
+			fclose($lock);
+		}
+	}
+}

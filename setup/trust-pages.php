@@ -105,7 +105,7 @@ HTML],
 <p>To run the game, keep it fair, answer support, and answer payment disputes.</p>
 <h3>Who Else Sees It</h3>
 <p>Only the payment providers (for your payment), our hosting company (the server it runs on) and Discord: our Discord server shows what the website already shows (news, deaths from level 150, Hall of Fame firsts, players online) and, in a staff-only channel, anti-bot flags to review (character name and reason). Never IP addresses, e-mail addresses or payment details.</p>
-<p>Pages that show a character's outfit load that picture from an outfit picture service (outfit-images.ots.me), which sees your IP address like any site you visit. We never sell or share your data for advertising.</p>
+<p>Every picture on our pages, outfits included, comes from our own server: no picture service sees your visit. We never sell or share your data for advertising.</p>
 <h3>Cookies</h3>
 <p>The website uses one cookie to keep you logged in. No advertising or tracking cookies.</p>
 <h3>How Long We Keep It</h3>

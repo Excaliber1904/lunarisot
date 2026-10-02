@@ -91,7 +91,7 @@ $cached = Cache::remember("online_$order", setting('core.online_cache_ttl') * 60
 			'vocation' => $configVocations[$player['vocation']],
 			'skull' => $skull,
 			'country_image' => getFlagImage($player['country']),
-			'outfit' => setting('core.outfit_images_url') . '?id=' . $player['looktype'] . ($outfit_addons ? '&addons=' . $player['lookaddons'] : '') . '&head=' . $player['lookhead'] . '&body=' . $player['lookbody'] . '&legs=' . $player['looklegs'] . '&feet=' . $player['lookfeet'],
+			'outfit' => tibiaot_outfit_url((int)$player['looktype'], $outfit_addons ? (int)$player['lookaddons'] : 0, (int)$player['lookhead'], (int)$player['lookbody'], (int)$player['looklegs'], (int)$player['lookfeet']), // TibiaOT: our animated pictures
 		);
 
 		$vocations[Vocations::getOriginal($player['vocation'])]++;

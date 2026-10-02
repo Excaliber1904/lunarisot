@@ -87,16 +87,26 @@ function tibiaot_creature_image(string $name, array $look, bool $animated = true
 	}
 	$type = (int)($look['type'] ?? $look['looktype'] ?? 0);
 	if ($type > 0) {
-		$q = ['id' => $type];
-		foreach (['addons', 'head', 'body', 'legs', 'feet'] as $k) {
-			$v = (int)($look[$k] ?? $look['look' . $k] ?? 0);
-			if ($v > 0) {
-				$q[$k] = $v;
-			}
-		}
-		return setting('core.outfit_images_url') . '?' . http_build_query($q);
+		$v = static fn(string $k): int => (int)($look[$k] ?? $look['look' . $k] ?? 0);
+		return ltrim(tibiaot_outfit_url($type, $v('addons'), $v('head'), $v('body'), $v('legs'), $v('feet')), '/');
 	}
 	return 'images/lunaris/moon-full.svg';
+}
+
+/**
+ * The address of an outfit's (or a mount's: its look id) picture, for every page that shows one. Ours, animated, drawn
+ * from the game client (plugins/lunaris-site/lib/Outfit.php): the drawn file once it exists, else /outfit, which draws
+ * it. If the setting core.outfit_images_url names another service, that one (MyAAC's way).
+ */
+function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0): string
+{
+	$service = (string)setting('core.outfit_images_url');
+	$look = [$type, $addons, $head, $body, $legs, $feet];
+	if ($service !== '' && !preg_match('#(^|/)outfit$#', rtrim((string)parse_url($service, PHP_URL_PATH), '/'))) {
+		return $service . '?' . http_build_query(['id' => $type, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet]);
+	}
+	require_once PLUGINS . 'lunaris-site/lib/Outfit.php';
+	return \LunarisSite\Outfit::url(array_map('intval', $look));
 }
 
 /**

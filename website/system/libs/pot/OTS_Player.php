@@ -1081,7 +1081,7 @@ class OTS_Player extends OTS_Row_DAO
 	{
 		$hasLookAddons = $this->db->hasColumn('players', 'lookaddons');
 
-		return setting('core.outfit_images_url') . '?id=' . $this->getLookType() . ($hasLookAddons ? '&addons=' . $this->getLookAddons() : '') . '&head=' . $this->getLookHead() . '&body=' . $this->getLookBody() . '&legs=' . $this->getLookLegs() . '&feet=' . $this->getLookFeet();
+		return tibiaot_outfit_url((int)$this->getLookType(), $hasLookAddons ? (int)$this->getLookAddons() : 0, (int)$this->getLookHead(), (int)$this->getLookBody(), (int)$this->getLookLegs(), (int)$this->getLookFeet()); // TibiaOT: our animated pictures
 	}
 
 /**

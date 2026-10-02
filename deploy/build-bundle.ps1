@@ -51,13 +51,34 @@ Write-Host "Bundle: website (MyAAC 2.x with libraries, without local settings or
 $web = "$R\website"
 robocopy $web "$Stage\website" /E /NFL /NDL /NJH /NJS /NP `
 	/XF config.local.php `
-	/XD "$web\system\cache" "$web\system\logs" "$web\system\php_sessions" "$web\files" | Out-Null
+	/XD "$web\system\cache" "$web\system\logs" "$web\system\php_sessions" "$web\files" "$web\images\outfits" | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 foreach ($d in 'system\cache', 'system\logs', 'system\php_sessions') { New-Item -ItemType Directory -Force "$Stage\website\$d" | Out-Null }
 if (Test-Path "$Stage\website\login.php") { throw "website\login.php must not be shipped" }
 # The Server Info page (website/plugins/lunaris-site) is built from deploy/SERVER-INFO.md; on the VPS it reads this copy
 New-Item -ItemType Directory -Force "$Stage\website\plugins\lunaris-site\data" | Out-Null
 Copy-Item "$PSScriptRoot\SERVER-INFO.md" "$Stage\website\plugins\lunaris-site\data\SERVER-INFO.md"
+
+Write-Host "Bundle: outfit pictures (tools/creatureimages for Linux and the 15.11 client's sprites)"
+# The website draws each outfit or mount look on its first view (website/plugins/lunaris-site/lib/Outfit.php);
+# install.sh puts these in /opt/tibiaot/creatureimages. Only the sprite sheets, their catalog and the appearances.
+New-Item -ItemType Directory -Force "$Stage\creatureimages\assets" | Out-Null
+$goEnv = @{ GOOS = 'linux'; GOARCH = 'amd64'; CGO_ENABLED = '0'; GOFLAGS = '-mod=mod'; GOPROXY = 'off' }
+$saved = @{}
+foreach ($k in $goEnv.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $goEnv[$k], 'Process') }
+Push-Location "$R\tools\creatureimages"
+try {
+	& "$R\tools\go\bin\go.exe" build -trimpath -o "$Stage\creatureimages\creatureimages" .
+	if ($LASTEXITCODE -ne 0) { throw "creatureimages: the Linux build failed" }
+} finally {
+	Pop-Location
+	foreach ($k in $goEnv.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], 'Process') }
+}
+$assets = "$R\client\assets"
+$keep = @((Get-Content "$assets\catalog-content.json" -Raw | ConvertFrom-Json) | Where-Object { $_.type -in 'appearances', 'sprite' } | ForEach-Object { $_.file })
+Copy-Item "$assets\catalog-content.json" "$Stage\creatureimages\assets\"
+foreach ($f in $keep) { Copy-Item "$assets\$f" "$Stage\creatureimages\assets\$f" }
+Write-Host ("  {0} sprite files" -f $keep.Count)
 
 Write-Host "Packing tibiaot-bundle.tar.gz"
 tar -czf "$Out\tibiaot-bundle.tar.gz" -C (Split-Path $Stage) tibiaot-bundle

@@ -33,6 +33,7 @@
 
 # Website: generated or third-party files
 /website/images/items/
+/website/images/outfits/
 /website/files/
 /website/vendor/
 /website/tools/ext/

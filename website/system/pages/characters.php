@@ -79,7 +79,7 @@ if($player->isLoaded() && !$player->isDeleted())
 	$rows = 0;
 
 	if($config['characters']['outfit'])
-		$outfit = setting('core.outfit_images_url') . '?id=' . $player->getLookType() . ($db->hasColumn('players', 'lookaddons') ? '&addons=' . $player->getLookAddons() : '') . '&head=' . $player->getLookHead() . '&body=' . $player->getLookBody() . '&legs=' . $player->getLookLegs() . '&feet=' . $player->getLookFeet();
+		$outfit = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet()); // TibiaOT: our animated pictures
 
 	$flag = '';
 	if(setting('core.account_country')) {
