@@ -1,9 +1,15 @@
 {
 	"name": "LunarisOT Site",
-	"description": "The Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it.",
+	"description": "The home page's landing sections above the news (launch countdown, Join in 3 steps, the four pillars, At a glance, the Founder packs while they are sold) and the Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it.",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
+	"hooks": {
+		"lunaris-site-landing": {
+			"type": "BEFORE_PAGE",
+			"file": "plugins/lunaris-site/hooks/landing.php"
+		}
+	},
 	"routes": {
 		"lunaris-site-ots-info": {
 			"redirect_from": "/ots-info",
