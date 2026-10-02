@@ -18,7 +18,9 @@ $title = 'Event Schedule';
 echo (static function (): string {
 	$now = time();
 	$events = EventCalendar::events();
-	$zone = EventCalendar::zone();
+	// one label for times in several months: US Eastern time (EST in winter, EDT in summer); single times carry
+	// their own zone (Ui::time with $withZone)
+	$zone = 'US Eastern';
 	$saveHour = substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 5);
 
 	// the month to show: ?month=YYYY-MM, else this month if it has an event still to come or on, else the next event's
@@ -42,24 +44,43 @@ echo (static function (): string {
 		return '<div class="lunaris-chip" style="background:' . Ui::e($e['light']) . ';border-left-color:' . Ui::e($e['dark']) . '" title="' . Ui::e($tip) . '">' . $mark . Ui::e($e['name']) . '</div>';
 	};
 
+	// colours from the site theme's tokens (templates/tibiacom/lunaris.css), with the old values as fallbacks; below
+	// 600 px the month grid becomes a list of the days that have events (.lunaris-list), the grid stays for wide screens
 	$html = '<style>
 .lunaris-events p { margin: 4px 0 8px; }
 .lunaris-events ul { margin: 4px 0 4px 18px; padding: 0; }
 .lunaris-grid { width: 100%; border-collapse: separate; border-spacing: 1px; table-layout: fixed; }
-.lunaris-grid th { background: #505050; color: #fff; font-size: 11px; padding: 3px; }
-.lunaris-grid td { vertical-align: top; height: 62px; padding: 2px; background: #F1E0C6; font-size: 10px; }
-.lunaris-grid td.other { background: #E2D2B4; color: #8a7b62; }
-.lunaris-grid td.today { box-shadow: inset 0 0 0 2px #7a1f1f; }
+.lunaris-grid th { background: var(--lx-indigo-2, #2e3a6b); color: #f3eedb; font-size: 11px; padding: 4px 3px; }
+.lunaris-grid td { vertical-align: top; height: 62px; padding: 2px; background: var(--lx-paper, #F1E0C6); font-size: 10px; }
+.lunaris-grid td.other { background: var(--lx-paper-3, #E2D2B4); color: #8a7b62; }
+.lunaris-grid td.today { box-shadow: inset 0 0 0 2px var(--lx-gold-dark, #a8822e); }
 .lunaris-grid .day { font-weight: bold; font-size: 11px; margin-bottom: 1px; }
 .lunaris-chip { color: #fff; border-left: 3px solid; padding: 1px 3px; margin: 1px 0; border-radius: 2px; line-height: 1.2; overflow-wrap: anywhere; cursor: help; text-shadow: 1px 1px 0 rgba(0,0,0,.4); }
 .lunaris-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: bold; }
-.lunaris-now { border-left: 4px solid; padding: 6px 8px; margin-bottom: 6px; background: #F1E0C6; }
+.lunaris-now { border-left: 4px solid; padding: 6px 8px; margin-bottom: 6px; background: var(--lx-paper, #F1E0C6); }
 .lunaris-now b { font-size: 13px; }
-.lunaris-local { color: #6b5a3e; font-size: 10px; }
+.lunaris-local { color: var(--lx-ink-soft, #6b5a3e); font-size: 10px; }
 .lunaris-boosts { display: flex; gap: 8px; }
-.lunaris-boost { flex: 1; text-align: center; background: #F1E0C6; padding: 8px; }
+.lunaris-boost { flex: 1; text-align: center; background: var(--lx-paper, #F1E0C6); padding: 8px; }
 .lunaris-boost img { width: 64px; height: 64px; object-fit: scale-down; image-rendering: pixelated; }
-.lunaris-muted { color: #6b5a3e; font-size: 10px; }
+.lunaris-muted { color: var(--lx-ink-soft, #6b5a3e); font-size: 10px; }
+.lunaris-list { display: none; margin: 0 0 6px; padding: 0; list-style: none; }
+.lunaris-list li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(43, 33, 21, .15); }
+.lunaris-list li.today { box-shadow: inset 3px 0 0 var(--lx-gold-dark, #a8822e); }
+.lunaris-list__date { flex: none; width: 64px; padding-top: 3px; font-weight: bold; font-size: 12px; }
+.lunaris-list__events { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.lunaris-list .lunaris-chip { margin: 0; padding: 4px 7px; font-size: 12px; }
+@media (max-width: 600px) {
+	.lunaris-grid { display: none; }
+	.lunaris-list { display: block; }
+	.lunaris-nav a { display: inline-flex; align-items: center; min-height: 40px; }
+	.Content .BoxContent .lunaris-raids td { padding: 3px 4px; font-size: 12px; }
+	/* Coming Up: one block per event (when, name, what it does) under the "When (US Eastern time)" heading */
+	.lunaris-coming table, .lunaris-coming tbody, .lunaris-coming tr, .lunaris-coming td { display: block; width: auto !important; }
+	.lunaris-coming tr { padding: 6px 2px; }
+	.lunaris-coming tr.LabelH td:not(:first-child) { display: none; }
+	.Content .BoxContent .lunaris-coming td { padding: 1px 6px; }
+}
 </style><div class="lunaris-events">';
 
 	// Happening Now
@@ -67,11 +88,11 @@ echo (static function (): string {
 	$body = '';
 	foreach ($active as $e) {
 		$body .= '<div class="lunaris-now" style="border-left-color:' . Ui::e($e['light']) . '"><b>' . Ui::e($e['name']) . '</b><br/>'
-			. Ui::e(EventCalendar::summary($e)) . '<br/><span class="lunaris-muted">Until ' . Ui::time($e['end']) . ' ' . Ui::e($zone) . '</span></div>';
+			. Ui::e(EventCalendar::summary($e)) . '<br/><span class="lunaris-muted">Until ' . Ui::time($e['end'], true, true) . '</span></div>';
 	}
 	if (!$active) {
 		$next = EventCalendar::upcoming($now, 1, $events)[0] ?? null;
-		$body = '<p>No event is on right now.' . ($next ? ' The next one is <b>' . Ui::e($next['name']) . '</b>, from ' . Ui::time($next['start']) . ' ' . Ui::e($zone) . '.' : '') . '</p>';
+		$body = '<p>No event is on right now.' . ($next ? ' The next one is <b>' . Ui::e($next['name']) . '</b>, from ' . Ui::time($next['start'], true, true) . '.' : '') . '</p>';
 	}
 	$html .= Ui::box('Happening Now', $body, 'now');
 
@@ -84,6 +105,7 @@ echo (static function (): string {
 	$grid .= '</tr>';
 	$day = strtotime('-' . ((int)date('N', $month) - 1) . ' days', $month);
 	$todayStart = mktime(0, 0, 0, (int)date('n', $now), (int)date('j', $now), (int)date('Y', $now));
+	$list = ''; // the same month as a list of the days that have events, for phones
 	while ($day < $monthEnd) {
 		$grid .= '<tr>';
 		for ($i = 0; $i < 7; $i++) {
@@ -96,18 +118,23 @@ echo (static function (): string {
 				$classes[] = 'today';
 			}
 			$grid .= '<td' . ($classes ? ' class="' . implode(' ', $classes) . '"' : '') . '><div class="day">' . date('j', $day) . '</div>';
+			$chips = '';
 			foreach ($events as $e) {
 				if ($e['start'] < $dayEnd && $e['end'] > $day) {
 					$edge = ($e['start'] >= $day && $e['start'] < $dayEnd) || ($e['end'] > $day && $e['end'] <= $dayEnd);
-					$grid .= $chip($e, $edge ? '*' : '');
+					$chips .= $chip($e, $edge ? '*' : '');
 				}
 			}
-			$grid .= '</td>';
+			$grid .= $chips . '</td>';
+			if ($chips !== '' && $day >= $month && $day < $monthEnd) {
+				$list .= '<li' . ($day === $todayStart ? ' class="today"' : '') . '><span class="lunaris-list__date">' . date('D j', $day) . '</span><div class="lunaris-list__events">' . $chips . '</div></li>';
+			}
 			$day = $dayEnd;
 		}
 		$grid .= '</tr>';
 	}
-	$grid .= '</table><p class="lunaris-muted">* The event starts or ends at the server save of that day (' . Ui::e($saveHour . ' ' . $zone) . '). Hover over an event for its details.</p>';
+	$grid .= '</table><ol class="lunaris-list">' . ($list !== '' ? $list : '<li>No events this month.</li>') . '</ol>';
+	$grid .= '<p class="lunaris-muted">* The event starts or ends at the server save of that day (' . Ui::e($saveHour . ' ' . $zone) . ' time). Hover over an event for its details.</p>';
 	$html .= Ui::box('Event Schedule', $grid, 'calendar');
 
 	// Coming Up
@@ -116,7 +143,7 @@ echo (static function (): string {
 		$when = $e['end'] - $e['start'] <= 86400 ? Ui::time($e['start']) : Ui::time($e['start']) . '<br/>to ' . Ui::time($e['end']);
 		$rows[] = [$when, '<b>' . Ui::e($e['name']) . '</b>', Ui::e(EventCalendar::summary($e))];
 	}
-	$html .= Ui::box('Coming Up', $rows ? Ui::table($rows, ['When (' . Ui::e($zone) . ')', 'Event', 'What it does'], ['36%', '22%']) : '<p>Nothing planned yet.</p>');
+	$html .= Ui::box('Coming Up', $rows ? '<div class="lunaris-coming">' . Ui::table($rows, ['When (' . Ui::e($zone) . ' time)', 'Event', 'What it does'], ['36%', '22%']) . '</div>' : '<p>Nothing planned yet.</p>');
 
 	// Today's Boosts
 	$boost = function (?array $b, string $label, string $gives) {
@@ -138,13 +165,13 @@ echo (static function (): string {
 		$rows[] = [Ui::e($raid['day']), Ui::e($raid['time']), '<b>' . Ui::e($raid['title']) . '</b>', Ui::e($raid['place'])];
 	}
 	if ($rows) {
-		$html .= Ui::box('Weekly Raids', Ui::table($rows, ['Day', 'Time (' . Ui::e($zone) . ')', 'Raid', 'Where']) . '<p class="lunaris-muted">These raids come every week at these times. Other raids and world bosses come at random.</p>');
+		$html .= Ui::box('Weekly Raids', '<div class="lunaris-raids">' . Ui::table($rows, ['Day', 'Time (' . Ui::e($zone) . ')', 'Raid', 'Where']) . '</div><p class="lunaris-muted">These raids come every week at these times. Other raids and world bosses come at random.</p>');
 	}
 
 	// How Events Work
 	$html .= Ui::box('How Events Work', '<ul>'
 		. '<li>There is an event <b>every weekend</b>: Double XP &amp; Skill or Rapid Respawn on the first weekend of the month, then Double Bestiary, Fast Exercise and Forge Time.</li>'
-		. '<li>Events begin and end at the <b>server save</b> (' . Ui::e($saveHour . ' ' . $zone) . '), usually from Friday to Monday.</li>'
+		. '<li>Events begin and end at the <b>server save</b> (' . Ui::e($saveHour . ' ' . $zone) . ' time), usually from Friday to Monday.</li>'
 		. '<li>The <b>full moon</b> rises over Grimvale from the 12th to the 15th of every month. On the 13th, Feroxa comes.</li>'
 		. '<li>In the game, say <b>!events</b>. In the client, the <b>Event Schedule</b> on the login screen shows the same calendar.</li>'
 		. '</ul>');

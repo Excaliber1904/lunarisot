@@ -48,10 +48,16 @@ final class Ui
 		return $html . '</table>';
 	}
 
-	/** A server time ("Fri 5 Feb, 06:00") that the page script can also show in the visitor's own time. */
-	public static function time(int $time, bool $withHour = true): string
+	/**
+	 * A server time ("Fri 5 Feb, 06:00") that the page script can also show in the visitor's own time; with $withZone
+	 * the time's own zone follows ("Sat 12 Dec, 06:00 EST": December is EST even while today is EDT).
+	 */
+	public static function time(int $time, bool $withHour = true, bool $withZone = false): string
 	{
 		$text = $withHour ? EventCalendar::formatTime($time) : EventCalendar::formatDay($time);
+		if ($withZone) {
+			$text .= ' ' . EventCalendar::zone($time);
+		}
 		return '<time class="lunaris-time" datetime="' . date('c', $time) . '" data-hour="' . ($withHour ? 1 : 0) . '">' . self::e($text) . '</time>';
 	}
 
