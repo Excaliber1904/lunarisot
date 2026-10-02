@@ -43,9 +43,10 @@ high-level chase and a slower economy. The rate multiplies the monster's experie
   Tibia: never Hard or Challenging, always one that spawns, no repeat within 30 days; the boosted boss also has no repeat
   within 30 days and resets everyone's cooldown for it). **Prey**: the prey bonus (list reroll 150 gold per level).
 - **XP boosts** from the store and the daily reward, as in Tibia.
-- **Livestream**: +5% while a level 200+ player streams without a password (`!livestream on`; owner 2026-10-01: Canary's
-  +15% would have been a hidden rate for everyone 200+). Viewers log in with the e-mail `@livestream`; the website's
-  Livestreams page lists who is live.
+- **Livestream**: +5% while a level 200+ player streams without a password (`!livestream on`). Viewers log in with the
+  e-mail `@livestream`; the website's Livestreams page lists who is live.
+  <!-- owner 2026-10-01: Canary's +15% would have been a hidden rate for everyone 200+ -->
+
 
 The client's skills window shows the base rate for your current stage (it follows you when you level into the next
 stage).
@@ -149,6 +150,6 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in 
 | House auction | fixed length | 3 days | faster |
 | Loyalty | 1 point per day | 7 points per day | the bonus is reached in about 17 months instead of 10 years |
 | Autoloot | no | opt-in `!autoloot` | fewer reasons to use a bot |
-| Spells | bought from NPCs | known from their level on | less running around (owner, D29) |
+| Spells | bought from NPCs | known from their level on | less running around |<!-- owner, D29 -->
 
-Everything else (quests, NPCs, monsters, spells, skills, death, market) follows Tibia; see the fixes changelog.
+Everything else (quests, NPCs, monsters, spells, skills, death, market) follows Tibia.
