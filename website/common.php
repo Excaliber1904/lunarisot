@@ -185,6 +185,8 @@ if (!IS_CLI) {
 	session_set_cookie_params([
 		'httponly' => true,
 		'samesite' => $config['session_samesite'] ?? 'Lax',
+		// TibiaOT: the session cookie is never sent over plain HTTP once the site runs on HTTPS (the VPS)
+		'secure' => isHttps(),
 	]);
 
 	session_start() || throw new RuntimeException('Failed to start the session.');
