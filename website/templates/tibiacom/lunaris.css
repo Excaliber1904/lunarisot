@@ -1377,6 +1377,9 @@ a.lx-top__row:hover b { text-decoration: underline; }
 		width: auto !important;
 	}
 	#createaccount .TableContent > tbody > tr > td:empty { display: none; }
+	/* table header rows (MyAAC's LabelH) may wrap, so a long column title does not widen the table */
+	.LabelH,
+	.LabelH td { white-space: normal; }
 	#createaccount .TableContent > tbody > tr > td.LabelV { padding: 10px 6px 2px; }
 	form[action$="characters"] .TableContainer input { width: 100% !important; }
 	form[action$="characters"] .TableContainer .lx-btn { margin-top: 4px; }
