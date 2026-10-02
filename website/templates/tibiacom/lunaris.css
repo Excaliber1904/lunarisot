@@ -357,7 +357,7 @@ body.lx-body::after {
 	box-sizing: border-box;
 	display: grid;
 	grid-template-columns: minmax(170px, 200px) minmax(0, 1fr) minmax(170px, 200px);
-	grid-template-areas: "left main right" "foot foot foot";
+	grid-template-areas: "bar bar bar" "left main right" "foot foot foot";
 	align-items: start;
 	gap: 16px;
 	max-width: 1220px;
@@ -368,6 +368,75 @@ body.lx-body::after {
 .lx-main { grid-area: main; min-width: 0; }
 .lx-right { grid-area: right; min-width: 0; }
 .lx-footer { grid-area: foot; }
+
+/* the status bar on every page (D-W8): "Opens in N days" or the players online, Discord, Download */
+.lx-statusbar {
+	grid-area: bar;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 16px;
+	min-height: 34px;
+	padding: 0 12px;
+	border: 1px solid #2d3666;
+	border-radius: var(--lx-radius);
+	background: rgba(8, 11, 23, .55);
+	color: #b9c6ff;
+	font-size: 12px;
+	line-height: 1.2;
+}
+.lx-statusbar__state,
+a.lx-statusbar__state,
+a.lx-statusbar__state:visited {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: #b9c6ff;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.lx-statusbar__state b { color: #f3eedb; }
+a.lx-statusbar__state:hover b { text-decoration: underline; }
+.lx-statusbar__icon {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	margin: -4px 0;
+	image-rendering: pixelated;
+}
+.lx-statusbar__dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #5bd36a;
+	box-shadow: 0 0 6px #5bd36a;
+}
+.lx-statusbar__dot.is-off {
+	background: #ff8a7a;
+	box-shadow: none;
+}
+.lx-statusbar__links {
+	display: inline-flex;
+	align-items: center;
+	gap: 0 16px;
+	margin-left: auto;
+}
+a.lx-statusbar__link,
+a.lx-statusbar__link:visited {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: #f3eedb;
+	font-weight: bold;
+	text-decoration: none;
+	white-space: nowrap;
+}
+a.lx-statusbar__link:hover {
+	color: #fff;
+	text-decoration: underline;
+}
 
 /* dark panels (left and right columns) */
 .lx-panel {
@@ -1081,9 +1150,30 @@ a.lx-top__row:hover b { text-decoration: underline; }
 	body.lx-body::after { height: 70px; }
 	.lx-page {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: "left" "main" "right" "foot";
+		grid-template-areas: "left" "bar" "main" "right" "foot";
 		gap: 12px;
 		padding: 0 10px 80px;
+	}
+	/* the status bar sits right under the sticky top bar and scrolls away with the page */
+	.lx-statusbar {
+		gap: 0 12px;
+		min-height: 44px;
+		margin: -12px -10px 0;
+		padding: 0 10px;
+		border-width: 0 0 1px;
+		border-radius: 0;
+		background: rgba(8, 11, 23, .7);
+		font-size: 13px;
+	}
+	.lx-statusbar__state,
+	a.lx-statusbar__state { min-height: 44px; }
+	.lx-statusbar__links { gap: 0 12px; }
+	a.lx-statusbar__link { min-height: 44px; }
+	.lx-statusbar__icon {
+		width: 28px;
+		height: 28px;
+		margin: 0;
+		object-fit: none;
 	}
 	.lx-left {
 		position: sticky;

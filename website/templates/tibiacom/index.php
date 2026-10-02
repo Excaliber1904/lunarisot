@@ -60,6 +60,18 @@ $lxMenuDefaults = '';
 foreach ($lxCategories as $lxCat) {
 	$lxMenuDefaults .= $lxCat['id'] . '=' . ($lxCat['id'] === 'news' ? '1' : '0') . '&';
 }
+
+// players online, staff not counted (system/functions_custom.php): the status bar and the right column show this
+$lxOnline = function_exists('tibiaot_public_online_ids') ? count(tibiaot_public_online_ids()) : (int)($status['players'] ?? 0);
+// the launch (D8: Saturday 12 Dec 2026, 00:00 US Eastern): until then the status bar counts the days, from then on it
+// shows the players online. config.ini launch_utc; the same moment as the landing's countdown (plugins/lunaris-site)
+// and the end of the Founder pack sales (plugins/lunaris-payments/lib/offers.php)
+$lxLaunchAt = (int)strtotime((string)($config['launch_utc'] ?? '')) ?: (int)strtotime('2026-12-12T05:00:00Z');
+// the Discord invite: config.ini social_discord, only a real invite link (the landing and the social box read the same)
+$lxDiscord = trim((string)($config['social_discord'] ?? ''));
+if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~', $lxDiscord)) {
+	$lxDiscord = '';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -185,6 +197,26 @@ foreach ($lxCategories as $lxCat) {
 			</script>
 		</header>
 
+		<div class="lx-statusbar" id="lx-statusbar">
+<?php if ($lxLaunchAt > time()) {
+	// whole days, like the landing's countdown (70 days and 12 hours = "70 days"); the last day in hours
+	$lxLeft = $lxLaunchAt - time();
+	$lxWait = $lxLeft >= 86400 ? intdiv($lxLeft, 86400) . (intdiv($lxLeft, 86400) === 1 ? ' day' : ' days')
+		: (int)ceil($lxLeft / 3600) . ((int)ceil($lxLeft / 3600) === 1 ? ' hour' : ' hours'); ?>
+			<span class="lx-statusbar__state"><img class="lx-statusbar__icon" src="images/items/17722.png" width="32" height="32" alt="" /><span>Opens in <b><?php echo $lxWait; ?></b></span></span>
+<?php } elseif (!empty($status['online'])) { ?>
+			<a class="lx-statusbar__state" href="<?php echo $lxE(getLink('online')); ?>"><span class="lx-statusbar__dot" aria-hidden="true"></span><span><b><?php echo $lxOnline; ?></b> <?php echo $lxOnline === 1 ? 'player online' : 'players online'; ?></span></a>
+<?php } else { ?>
+			<span class="lx-statusbar__state"><span class="lx-statusbar__dot is-off" aria-hidden="true"></span>Server offline</span>
+<?php } ?>
+			<span class="lx-statusbar__links">
+<?php if ($lxDiscord !== '') { ?>
+				<a class="lx-statusbar__link" href="<?php echo $lxE($lxDiscord); ?>" target="_blank" rel="noopener"><img class="lx-statusbar__icon" src="images/items/15827.png" width="32" height="32" alt="" />Discord</a>
+<?php } ?>
+				<a class="lx-statusbar__link" href="<?php echo $lxE(getLink('downloads')); ?>"><img class="lx-statusbar__icon" src="images/items/9604.png" width="32" height="32" alt="" />Download</a>
+			</span>
+		</div>
+
 		<main class="lx-main" id="ContentColumn">
 			<div class="Content">
 				<div id="ContentHelper">
@@ -204,8 +236,9 @@ foreach ($lxCategories as $lxCat) {
 
 		<aside class="lx-right" id="ThemeboxesColumn" aria-label="Server and boxes">
 <?php
-	// players online, with the moon (today's boosted creature is in the "today" box, boxes/events.php)
-	$lxPlayers = (int)($status['players'] ?? 0);
+	// players online (staff not counted, as in the status bar), with the moon; today's boosted creature is in the
+	// "today" box (boxes/events.php)
+	$lxPlayers = $lxOnline;
 ?>
 			<div class="lx-panel lx-online" id="PlayersOnline">
 				<img class="lx-online__moon" src="<?php echo $lxImages; ?>/moon-128.png" width="88" height="88" alt="" />
