@@ -1,0 +1,23 @@
+# sha(8) = class ; tags ; portable into deploy/ltc now? ; relevant ; priority ; why
+$ann = [ordered]@{
+'0d595668' = 'L+C;BUG (UI loading);Lua half YES (new file modules/corelib/ui/uipathresolver.lua, corelib loads ui/* with dofiles, uses only debug.getinfo + g_resources.fileExists). C++ half (device/OS style names) next release;yes;HIGH-medium;4.1 can resolve relative .otui paths against the root when a window is opened from a callback: imbuing shrine, store change-name/transfer, outfit, VIP dialogs, stash, reward wall, extra battle lists. Our feasibility run (33/34) did not hit it - verify, low-risk port.'
+'dda0520a' = 'D;build (vcpkg baseline, no PR number);n/a;no;skip;Build dependencies only.'
+'edd217ec' = 'L;BUG;YES (modules/game_inventory/inventory.lua);yes;HIGH;Login race can leave the inventory panel frozen for the whole session (stale slots, "Sorry, not possible" when dragging).'
+'0a934b6c' = 'L;BUG (market);YES (modules/game_market/t_market.lua);yes;HIGH;4.1 reads the "Amount: N" label with tonumber(text:gsub("%D","")): the gsub count (8) becomes the number base, so amounts are read in octal (10 -> 8, 100 -> 64) and amounts containing 8 or 9 do nothing. Verified by reading the 4.1 code, not yet in the client.'
+'f33fd93e' = 'L;BUG (wheel window);no - we removed modules/game_wheel (proprietary JP CLIENT EULA) and ship our stub;no;skip;Not in LTC.'
+'dccb34c7' = 'L;BUG;YES (modules/game_forge/game_forge.lua);yes;medium;Forge window timers kept running after the module terminated (Lua errors, stale callbacks on logout/reload).'
+'2149b32a' = 'L;QoL (walking);YES (modules/game_walk/walk.lua);yes;medium;Holding the same arrow key during the walk cooldown no longer loses the next step.'
+'3900d4d7' = 'C;BUG (UI);next OTC release;yes;low;Keys reach text fields under non-focusable parents.'
+'5b18bf52' = 'C;BUG (UI);next OTC release;low;low;HTML-style UI bottom/left/right setters used the wrong unit.'
+'9d2ce063' = 'C;BUG (UI);next OTC release (C++ binding + meta.lua);low;low;setOverflow exposed to Lua.'
+'ef423a1a' = 'C;CRASH;next OTC release;yes;medium;Null mount type (mount id missing from the assets) crashed the client while drawing.'
+'3fc8ae0c' = 'L+C;PERF;Lua half YES (g_stats.pause/resume exist in 4.1), full effect needs the C++ default (paused);yes;low;Stats were collected all the time; with the Lua half only, collection stops after the debug window is closed once (could call g_stats.pause() at helper init - gain unmeasured).'
+'f61fa9aa' = 'L;BUG/SECURITY (TLS);already covered: build-ltc.ps1 sets httpLogin=false for https:// login URLs;yes (VPS uses https);done;Port later only to drop our init.lua regex; keep the https test in the VPS checklist.'
+'119d1481' = 'L;BUG (option);YES (modules/game_textmessage/textmessage.lua);yes;low;"Show others'' status messages" option was ignored.'
+'569e4d75' = 'L;UI;YES (modules/corelib/ui/uicombobox.lua);yes;low;Combo boxes no longer force centred text.'
+'de7c3d45' = 'L;UI;YES (modules/corelib/ui/uiminiwindow.lua);yes;low;New characters get their own window layout instead of a copy of another character''s.'
+'d7b821fd' = 'L;FEAT (option);YES (client_options data_options.lua + console.otui, game_console/console.lua);yes;low;Chat scrollback length option (50-10000 lines).'
+'cffd8792' = 'C+L;FEAT (sound system "QT");next OTC release (new C++ sound APIs);yes;medium (later);Mixer/ambience/positional sounds, Apply/Cancel options. Touches client_options, gameinterface, statsbar, corelib - re-check build-ltc patches and the Android memory budget (D34) when it ships.'
+'eb262531' = 'L;BUG (store);YES (modules/game_store/game_store.lua, which build-ltc.ps1 already patches on another line);yes;medium;4.1 sent a purchase before the name was typed and used the name-change type for hireling offers; pairs with our server fix (PATCHES row 24). Test Character/Hireling Name Change in LTC.'
+'396f0b39' = 'D;CI/Android build;n/a;no;skip;CI, Dockerfile, libpng overlay port.'
+}

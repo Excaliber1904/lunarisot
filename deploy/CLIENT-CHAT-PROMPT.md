@@ -34,6 +34,17 @@ boxes; a 2025 video shows their "RTC Helper": healing by health % (spells or pot
 reconnect and a "Caster" tab. Aurera's download page has tabs (OTClient, client 10, Android, a Magebot link and a tab
 of "needed things": Visual C++ runtime, .NET Framework 4.8.1, DirectX) and explains what each download is for.
 
+Versions (checked 2026-10-01): RubinOT runs protocol **15.20** on 13 of its 14 worlds (otservlist; their Europe world
+15.00) with its own engine and its own client "RTC", which is an **OTClient Redemption fork** (its log shows
+Redemption 4.x's texture atlas; its art is packed in encrypted files). We run 15.11 on Canary v3.6.1; Canary's main
+branch targets 15.25 but has no release yet, and the owner's plan (D39) is to move to the newest stable release when one
+exists. Our client is OTClient Redemption **4.1**, the newest release; its main branch is 20 commits ahead, all classified in
+`deploy/upstream/otclient-4.1-to-main.md`: port the Lua-side fixes into our overlay first (#1816 market amounts read in
+the wrong number base - verify with one market offer -, #1812 the login race that can freeze the inventory panel,
+#1787 `uipathresolver.lua`, #1835, #1818, #1819, then the small ones), as the Phase 6 row "Upstream sync" says. **The owner's goal is
+the Lunaris Client as the main client** (D31 kept the official client as the recommended one for now): plan what that
+needs, above all our own Wheel of Destiny window (OTClient's is under a proprietary licence we cannot ship).
+
 What our client has today and its known gaps: OTClient 4.1 on our 15.11 server, 33 of 34 systems pass in the
 feasibility run (`deploy/ltc/feasibility/run.ps1 -Ltc`); Cyclopedia > Character shows some "?" fields; the Wheel of
 Destiny window is our stub (OTClient's own is under a proprietary EULA); modal windows are narrower than the official
