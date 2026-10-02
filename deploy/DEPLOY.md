@@ -52,6 +52,8 @@ Creates in `deploy\out\`:
 - `LunarisOT-client.zip` (~360 MB): the 15.11 game client, pointed at `https://play.yourdomain.com/login.php`
 - `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`),
   pointed at the same address; built only when the OTClient release files are in `otclient\4.1\` (Phase 4)
+- `LunarisClient-4.1-android.apk` (~150 MB): the Lunaris Client for Android phones, same address; built only when the
+  signing key is on this PC (`%USERPROFILE%\LunarisOT-signing`, never in git: `deploy\ltc\ANDROID.md`)
 - a `.sha256` file next to each
 
 ## 4. Upload and install
@@ -84,7 +86,7 @@ same command again. Re-running is safe.
 ## 5. Give players the client
 
 ```powershell
-scp deploy\out\LunarisOT-client.zip deploy\out\LunarisClient-4.1-windows.zip root@YOUR_VPS_IP:/var/www/tibiaot/files/
+scp deploy\out\LunarisOT-client.zip* deploy\out\LunarisClient-4.1-windows.zip* deploy\out\LunarisClient-4.1-android.apk* root@YOUR_VPS_IP:/var/www/tibiaot/files/
 ```
 
 The website's **Downloads** page lists every client file in that folder with its size and SHA-256 checksum (worked out

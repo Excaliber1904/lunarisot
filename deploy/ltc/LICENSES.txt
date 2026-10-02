@@ -40,5 +40,15 @@ What LunarisOT changed (Lua modules, settings and pictures only):
 - the TrueType fonts are not included (licences unknown or not for sharing);
 - placeholder LunarisOT pictures.
 
+The Android app (LunarisClient-<version>-android.apk and -android-sounds.apk) is
+OTClient's own release app for Android, release 4.1, with the same changes, our
+app name ("Lunaris Client"), app id (com.lunarisot.client), placeholder icon and
+LunarisOT's signature; its program is not changed. It also carries the Android
+libraries OTClient's app was built with (AndroidX, Material Components, Kotlin
+and kotlinx.coroutines: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0).
+The app was re-packed and signed with apktool (Apache License 2.0) and Google's
+Android build tools (zipalign, apksigner, aapt2; Android Software Development
+Kit License); none of these tools is part of the app.
+
 The game's graphics and sounds in data/things and data/sounds come from the game
 client and belong to their owners.

@@ -1,6 +1,7 @@
 # Builds the VPS upload bundle (deploy\out\tibiaot-bundle.tar.gz) from this tested local setup.
 # With -Domain it also builds the player clients, pointed at https://<domain>/login.php: the game client zip and the
-# Lunaris Client zip (deploy\ltc\build-ltc.ps1), each with a .sha256 file. The website's Downloads page lists whatever
+# Lunaris Client zip and its Android APK (deploy\ltc\build-ltc.ps1 -Android, when the signing key is on this PC), each with a
+# .sha256 file. The website's Downloads page lists whatever
 # client files are in its files/ folder, with sizes and checksums.
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
@@ -99,7 +100,14 @@ if ($Domain) {
 	# (downloaded once with the owner's approval); same login address and website as the game client
 	if (Test-Path "$R\otclient\4.1\otclient-windows-solution-opengl.zip") {
 		Write-Host "Client: building the Lunaris Client for https://$Domain"
-		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\ltc\build-ltc.ps1" -Version 4.1 -LoginUrl "$base/login.php" -WebsiteUrl $base -Out $Out
+		# the Android app too when the signing key is on this PC (kept outside git, deploy/ltc/ANDROID.md)
+		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out)
+		if (Test-Path "$env:USERPROFILE\LunarisOT-signing\lunaris-client-release.jks") {
+			$ltcArgs += '-Android'
+		} else {
+			Write-Host "Client: the Android app is skipped (no signing key in $env:USERPROFILE\LunarisOT-signing)"
+		}
+		& powershell.exe @ltcArgs
 		if ($LASTEXITCODE -ne 0) { throw "Lunaris Client build failed" }
 	} else {
 		Write-Host "Client: the Lunaris Client is skipped (OTClient 4.1 files not in otclient\4.1)"

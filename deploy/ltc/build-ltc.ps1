@@ -5,11 +5,20 @@
 #     [-WebsiteUrl http://localhost:8080] [-Out deploy\out]
 # Output: <Out>\LunarisClient-<version>-windows.zip (+ .sha256) and the unpacked folder <Out>\LunarisClient\.
 # Every text patch is checked: if a newer OTClient changed the patched line, the build stops instead of shipping it.
+# -Android also builds <Out>\LunarisClient-<version>-android.apk (no sounds, the recommended one) and
+# <Out>\LunarisClient-<version>-android-sounds.apk (+ .sha256 each) from the same files (deploy/ltc/ANDROID.md):
+# OTClient's release APK with our game package, name, package id and icon, signed with our key (kept outside git:
+# -KeyStore, default %USERPROFILE%\LunarisOT-signing\lunaris-client-release.jks, password in keystore-password.txt
+# beside it). Needs tools\jdk17, tools\android-sdk\build-tools\36.1.0 and tools\apktool (owner-approved downloads).
 param(
 	[string]$Version = '4.1',
 	[string]$LoginUrl = 'http://127.0.0.1:8088/login',
 	[string]$WebsiteUrl = 'http://localhost:8080',
-	[string]$Out = ''
+	[string]$Out = '',
+	[switch]$Android,
+	[string]$KeyStore = "$env:USERPROFILE\LunarisOT-signing\lunaris-client-release.jks",
+	[string]$KeyPasswordFile = '',
+	[int]$AndroidVersionCode = 1
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -155,3 +164,102 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText("$zip.sha256", "$hash  $(Split-Path -Leaf $zip)`n")
 "{0}  {1:N1} MB  sha256 {2}" -f (Split-Path -Leaf $zip), ((Get-Item $zip).Length / 1MB), $hash
+
+if (-not $Android) { return }
+
+# --- Android (deploy/ltc/ANDROID.md) ---
+$jdk = "$R\tools\jdk17"
+$buildTools = "$R\tools\android-sdk\build-tools\36.1.0"
+$apktool = "$R\tools\apktool\apktool_3.0.3.jar"
+foreach ($f in "$jdk\bin\java.exe", "$buildTools\zipalign.exe", "$buildTools\apksigner.bat", "$buildTools\aapt2.exe", $apktool) {
+	if (-not (Test-Path $f)) { throw "missing $f (Android build tools, deploy/ltc/ANDROID.md)" }
+}
+if (-not $KeyPasswordFile) { $KeyPasswordFile = Join-Path (Split-Path -Parent $KeyStore) 'keystore-password.txt' }
+foreach ($f in $KeyStore, $KeyPasswordFile) { if (-not (Test-Path $f)) { throw "missing $f (the signing key, deploy/ltc/ANDROID.md)" } }
+$env:JAVA_HOME = $jdk
+$env:PATH = "$jdk\bin;$env:PATH"
+$atmp = "$Out\ltc-android-tmp"
+if (Test-Path $atmp) { Remove-Item $atmp -Recurse -Force }
+New-Item -ItemType Directory -Force $atmp | Out-Null
+
+# runs a build tool with its output in files; stops the build when it fails
+function Invoke-Tool([string]$exe, [string[]]$arguments, [string]$name) {
+	$p = Start-Process -FilePath $exe -ArgumentList $arguments -RedirectStandardOutput "$atmp\$name.out" -RedirectStandardError "$atmp\$name.err" -NoNewWindow -Wait -PassThru
+	if ($p.ExitCode -ne 0) {
+		Get-Content "$atmp\$name.out", "$atmp\$name.err" | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+		throw "$name failed (exit $($p.ExitCode))"
+	}
+	return Get-Content "$atmp\$name.out"
+}
+
+# 7. the game package the app reads into memory at start (assets/data.zip): the Windows files without the program; two
+#    downloads (owner, 2026-10-01): without the sounds (the recommended one: smaller, lighter on the phone's memory;
+#    OTClient treats sounds as optional) and with them
+function New-DataZip([string]$path, [bool]$sounds) {
+	$stream = [IO.File]::Open($path, 'Create')
+	$archive = New-Object IO.Compression.ZipArchive($stream, [IO.Compression.ZipArchiveMode]::Create)
+	$entries = 0
+	foreach ($file in Get-ChildItem $stage -Recurse -File) {
+		$rel = $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
+		if ($rel -eq 'LunarisClient.exe' -or (-not $sounds -and $rel.StartsWith('data/sounds/'))) { continue }
+		[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $rel, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+		$entries++
+	}
+	$archive.Dispose()
+	$stream.Dispose()
+	"data.zip ({0}): {1} files, {2:N1} MB" -f $(if ($sounds) { 'with sounds' } else { 'without sounds' }), $entries, ((Get-Item $path).Length / 1MB)
+}
+
+# 8. OTClient's release APK, opened with apktool (resources and manifest; the code stays as built)
+[IO.Compression.ZipFile]::ExtractToDirectory($androidZip, "$atmp\release")
+$apkDir = "$atmp\apk"
+Invoke-Tool "$jdk\bin\java.exe" @('-jar', "`"$apktool`"", 'd', '-f', '--frame-path', "`"$atmp\framework`"", '-o', "`"$apkDir`"", "`"$atmp\release\app-release.apk`"") 'apktool-decode' | Out-Null
+function Edit-Apk([string]$file, [string]$pattern, [string]$replacement, [int]$expected = 1) {
+	$path = "$apkDir\$file"
+	$text = [IO.File]::ReadAllText($path)
+	$count = ([regex]::Matches($text, $pattern)).Count
+	if ($count -ne $expected) { throw "Android patch for $file matched $count times (expected $expected): $pattern" }
+	[IO.File]::WriteAllText($path, [regex]::Replace($text, $pattern, $replacement), (New-Object Text.UTF8Encoding $false))
+}
+# the app's name on the phone, its own package id (installs beside a stock OTClient; one id for every update), version
+Edit-Apk 'res\values\strings.xml' '<string name="app_name">otclient</string>' '<string name="app_name">Lunaris Client</string>'
+Edit-Apk 'AndroidManifest.xml' 'com\.github\.otclient' 'com.lunarisot.client' 4
+Edit-Apk 'apktool.yml' 'versionCode: \d+(\r?\n\s*)versionName: [^\r\n]+' ("versionCode: $AndroidVersionCode`${1}versionName: $Version-lunaris-$AndroidVersionCode")
+# the game package is read whole into memory: stored, not compressed again (it is mostly compressed files already)
+Edit-Apk 'apktool.yml' '(doNotCompress:\r?\n)' "`${1}- assets/data.zip`n"
+# our launcher icon (placeholder moon, deploy/ltc/make-placeholder-art.ps1): Android 8+ draws the adaptive icon (our
+# moon on our dark blue), older phones the round picture
+Get-ChildItem "$apkDir\res" -Recurse -Filter 'ic_launcher*.webp' | Remove-Item -Force
+Copy-Item "$PSScriptRoot\android\res\*" "$apkDir\res" -Recurse -Force
+$adaptive = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`n<adaptive-icon xmlns:android=`"http://schemas.android.com/apk/res/android`">`n    <background android:drawable=`"@color/lunaris_icon_background`" />`n    <foreground android:drawable=`"@mipmap/ic_launcher_foreground`" />`n</adaptive-icon>`n"
+foreach ($f in 'ic_launcher.xml', 'ic_launcher_round.xml') { [IO.File]::WriteAllText("$apkDir\res\mipmap-anydpi-v26\$f", $adaptive, (New-Object Text.UTF8Encoding $false)) }
+Edit-Apk 'res\values\colors.xml' '(\r?\n)</resources>' '${1}    <color name="lunaris_icon_background">#ff0e122c</color>${1}</resources>'
+
+# 9. per download: its game package, then build, align, sign with our key and check. One app: the same package id and
+#    key, so installing one over the other switches between them and keeps the settings
+$variants = @(
+	@{ Sounds = $false; File = "$Out\LunarisClient-$Version-android.apk" },
+	@{ Sounds = $true; File = "$Out\LunarisClient-$Version-android-sounds.apk" }
+)
+foreach ($variant in $variants) {
+	New-DataZip "$atmp\data.zip" $variant.Sounds
+	Copy-Item "$atmp\data.zip" "$apkDir\assets\data.zip" -Force
+	$unsigned = "$atmp\unsigned.apk"
+	$aligned = "$atmp\aligned.apk"
+	$apkOut = $variant.File
+	Invoke-Tool "$jdk\bin\java.exe" @('-jar', "`"$apktool`"", 'b', '--frame-path', "`"$atmp\framework`"", '-o', "`"$unsigned`"", "`"$apkDir`"") 'apktool-build' | Out-Null
+	Invoke-Tool "$buildTools\zipalign.exe" @('-p', '-f', '4', "`"$unsigned`"", "`"$aligned`"") 'zipalign' | Out-Null
+	if (Test-Path $apkOut) { Remove-Item $apkOut -Force }
+	# (the key's password is the keystore's, PKCS12; apksigner reads a second --key-pass from the same file's next line)
+	Invoke-Tool "$buildTools\apksigner.bat" @('sign', '--v4-signing-enabled', 'false', '--ks', "`"$KeyStore`"", '--ks-key-alias', 'lunarisclient', '--ks-pass', "`"file:$KeyPasswordFile`"", '--out', "`"$apkOut`"", "`"$aligned`"") 'apksigner-sign' | Out-Null
+	$certs = Invoke-Tool "$buildTools\apksigner.bat" @('verify', '--verbose', '--print-certs', "`"$apkOut`"") 'apksigner-verify'
+	if (-not ($certs -match 'Signer #1 certificate DN: CN=LunarisOT')) { throw "the APK is not signed with the LunarisOT key" }
+	$certs | Where-Object { $_ -match '^Verified using|Signer #1 certificate (DN|SHA-256)' } | ForEach-Object { "  $_" }
+	$badging = Invoke-Tool "$buildTools\aapt2.exe" @('dump', 'badging', "`"$apkOut`"") 'aapt2-badging'
+	$badging | Where-Object { $_ -match "^(package|application-label|minSdkVersion|targetSdkVersion|native-code):" } | ForEach-Object { "  $_" }
+	if (-not ($badging -match "package: name='com\.lunarisot\.client'") -or -not ($badging -match "application-label:'Lunaris Client'")) { throw "the APK's name or package id is wrong" }
+	$hash = (Get-FileHash $apkOut -Algorithm SHA256).Hash.ToLower()
+	[IO.File]::WriteAllText("$apkOut.sha256", "$hash  $(Split-Path -Leaf $apkOut)`n")
+	"{0}  {1:N1} MB  sha256 {2}" -f (Split-Path -Leaf $apkOut), ((Get-Item $apkOut).Length / 1MB), $hash
+}
+Remove-Item $atmp -Recurse -Force

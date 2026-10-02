@@ -77,3 +77,34 @@ $g.Dispose()
 $icon.Save("$out\clienticon.png", [Drawing.Imaging.ImageFormat]::Png)
 $icon.Dispose()
 Get-ChildItem $out | Select-Object Name, Length
+
+# Android launcher icons (build-ltc.ps1 -Android puts them into the APK): the same moon on the dark round background
+# for older phones (ic_launcher, ic_launcher_round: 48 dp), and the moon alone as the foreground of Android 8+'s
+# adaptive icon (108 dp, the moon inside the 66 dp safe circle; the background colour is set in the build)
+$android = "$PSScriptRoot\android\res"
+foreach ($density in @(@('mdpi', 1.0), @('hdpi', 1.5), @('xhdpi', 2.0), @('xxhdpi', 3.0), @('xxxhdpi', 4.0))) {
+	$dir = "$android\mipmap-$($density[0])"
+	New-Item -ItemType Directory -Force $dir | Out-Null
+	$size = [int](48 * $density[1])
+	$bmp = New-Object Drawing.Bitmap $size, $size
+	$g = [Drawing.Graphics]::FromImage($bmp)
+	$g.SmoothingMode = 'AntiAlias'
+	$g.Clear([Drawing.Color]::Transparent)
+	$bg = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 14, 18, 44))
+	$g.FillEllipse($bg, [float]($size * 0.02), [float]($size * 0.02), [float]($size * 0.96), [float]($size * 0.96))
+	New-Moon $g ($size / 2) ($size / 2) ($size * 0.32)
+	$g.Dispose()
+	$bmp.Save("$dir\ic_launcher.png", [Drawing.Imaging.ImageFormat]::Png)
+	$bmp.Save("$dir\ic_launcher_round.png", [Drawing.Imaging.ImageFormat]::Png)
+	$bmp.Dispose()
+	$size = [int](108 * $density[1])
+	$bmp = New-Object Drawing.Bitmap $size, $size
+	$g = [Drawing.Graphics]::FromImage($bmp)
+	$g.SmoothingMode = 'AntiAlias'
+	$g.Clear([Drawing.Color]::Transparent)
+	New-Moon $g ($size / 2) ($size / 2) ($size * 0.21)
+	$g.Dispose()
+	$bmp.Save("$dir\ic_launcher_foreground.png", [Drawing.Imaging.ImageFormat]::Png)
+	$bmp.Dispose()
+}
+Get-ChildItem -Recurse $android -File | Select-Object @{ n = 'File'; e = { $_.FullName.Replace("$PSScriptRoot\", '') } }, Length
