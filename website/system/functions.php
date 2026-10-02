@@ -263,9 +263,11 @@ function generateRandomString($length, $lowCase = true, $upCase = false, $numeri
 	$characters_length = strlen($characters) - 1;
 	if($characters_length <= 0) return '';
 
+	// TibiaOT: random_int (the system's secure generator), not mt_rand: this makes recovery keys, lost-account codes
+	// and e-mail confirmation links, and mt_rand's sequence can be worked out from a few codes mailed to oneself
 	$ret = '';
 	for($i = 0; $i < $length; $i++)
-		$ret .= $characters[mt_rand(0, $characters_length)];
+		$ret .= $characters[random_int(0, $characters_length)];
 
     return $ret;
 }
