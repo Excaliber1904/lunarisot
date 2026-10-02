@@ -18,7 +18,10 @@ param(
 	[switch]$Android,
 	[string]$KeyStore = "$env:USERPROFILE\LunarisOT-signing\lunaris-client-release.jks",
 	[string]$KeyPasswordFile = '',
-	[int]$AndroidVersionCode = 1
+	[int]$AndroidVersionCode = 1,
+	# the client's settings folder in %APPDATA%\lunarisot\ and its log name; a test build (-SettingsName
+	# lunarisclient-test) never shares settings with a player's client running on the same PC
+	[string]$SettingsName = 'lunarisclient'
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -80,7 +83,8 @@ Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' (
 Edit-Regex 'init.lua' ('(\["' + [regex]::Escape($LoginUrl) + '"\] = \{\s*port = \d+,\s*protocol = 1511,\s*httpLogin = )true') ('${1}' + $(if ($loginUri.Scheme -eq 'http') { 'true' } else { 'false' }))
 Edit-Regex 'init.lua' '(?s)\s*-- External server.*?\["ip\.net"\] = \{.*?\}\s*(?=\}\s*end)' "`n    "
 Edit-Text 'init.lua' 'g_app.setName("OTClient - Redemption");' 'g_app.setName("Lunaris Client");'
-Edit-Text 'init.lua' 'g_app.setCompactName("otclient");' 'g_app.setCompactName("lunarisclient");'
+if ($SettingsName -notmatch '^[a-z0-9-]+$') { throw "-SettingsName: lower-case letters, digits and - only" }
+Edit-Text 'init.lua' 'g_app.setCompactName("otclient");' "g_app.setCompactName(`"$SettingsName`");"
 Edit-Text 'init.lua' 'g_app.setOrganizationName("otcr");' 'g_app.setOrganizationName("lunarisot");'
 # the bot is gone, so the mod loader must not ask for it
 Edit-Text 'mods\client_mods\mods.otmod' "    - game_bot`n" ''

@@ -196,32 +196,65 @@ step(138, 'market', function()
 	pcall(module('game_blessing').toggle)
 	-- the server helper opens the market now (player:openMarket)
 end, { 'onMarketEnter' })
-step(144, 'imbuing', function()
+-- one buy offer of 19 pieces at 1 gold, made the way a player does it (first category, first item, Buy, price, the
+-- amount bar, Create): OTClient 4.1 read the amount from the "Amount: 19" label in the wrong number base, so 10 became 8
+-- and an amount with an 8 or a 9 made no offer at all (upstream #1816, deploy/ltc/upstream). The server helper finds
+-- the offer in the database at 147, then removes it and gives the gold back
+local marketOfferSent, createOffer
+step(144, 'market_offer', function()
+	createOffer = g_game.createMarketOffer
+	g_game.createMarketOffer = function(offerType, itemId, tier, amount, price, anonymous)
+		marketOfferSent = { offerType = offerType, itemId = itemId, amount = amount, price = price }
+		return createOffer(offerType, itemId, tier, amount, price, anonymous)
+	end
+	local market = module('game_market')
+	local window = market.marketWindow
+	local categories = window.contentPanel.category
+	categories:focusChild(categories:getFirstChild())
+	local items = window:recursiveGetChildById('itemList')
+	items:focusChild(items:getFirstChild())
+	local buy = window:recursiveGetChildById('createOfferBuy')
+	market.changeOfferType(buy, false)
+	window:recursiveGetChildById('piecePriceCreate'):setText('1')
+	window:recursiveGetChildById('amountCreateScrollBar'):setValue(19)
+	market.createMarketOffer()
+end, function()
+	local sent = marketOfferSent
+	if createOffer then
+		g_game.createMarketOffer = createOffer
+	end
+	if not sent then
+		return false, 'no offer was sent (the client refused the amount)'
+	end
+	return sent.offerType == 0 and sent.amount == 19 and sent.price == 1,
+		string.format('sent a %s offer: item %d, %d pieces at %d gold', sent.offerType == 0 and 'buy' or 'sell', sent.itemId, sent.amount, sent.price)
+end)
+step(150, 'imbuing', function()
 	pcall(module('game_market').toggle)
 	-- the server helper opens the imbuing window now
 end, { 'onOpenImbuementWindow' })
-step(150, 'house_list', function()
+step(156, 'house_list', function()
 	-- the server helper sends a house guest list now
 end, { 'onEditList' })
-step(156, 'welcome_window', function()
+step(162, 'welcome_window', function()
 	-- the server helper shows LunarisOT's welcome window now (a modal window)
 end, { 'onModalDialog' })
-step(164, 'npc_trade', function()
-	-- the helper put us next to an NPC with a shop at 160
+step(170, 'npc_trade', function()
+	-- the helper put us next to an NPC with a shop at 166
 	g_game.talk('hi')
 	scheduleEvent(function()
 		npcSay('trade')
 	end, 2000)
 end, { 'onOpenNpcTrade' })
-step(176, 'moon_hunts', function()
-	-- the helper put us next to Orion at 172
+step(182, 'moon_hunts', function()
+	-- the helper put us next to Orion at 178
 	g_game.talk('hi')
 	scheduleEvent(function()
 		npcSay('hunt')
 	end, 2000)
 end, { 'onModalDialog' })
-step(188, 'party', function()
-	-- the helper put us outside the temple, Bot Tester 1 and a rat next to us at 184
+step(194, 'party', function()
+	-- the helper put us outside the temple, Bot Tester 1 and a rat next to us at 190
 	local friend = findCreature('Bot Tester 1')
 	if friend then
 		g_game.partyInvite(friend:getId())
@@ -237,14 +270,14 @@ end, function()
 	return friend ~= nil and count('onAttackingCreatureChange') > 0, string.format('Bot Tester 1 %s (shield %s), attacked the rat (attack changes %d)', friend and 'seen' or 'not seen', friend and tostring(friend:getShield()) or '-', count('onAttackingCreatureChange'))
 end)
 -- the Lunaris Client's helpers (only when the client has them), one at a time; the server helper sets up each case:
--- half the health at 191, no mana and 3 mana potions at 205, the ring taken off and a life ring in the backpack at 211
+-- half the health at 197, no mana and 3 mana potions at 211, the ring taken off and a life ring in the backpack at 217
 local function helpers()
 	return modules.game_lunaris_helpers
 end
 local function noHelpers()
 	return true, 'no helpers in this client (stock OTClient)'
 end
-step(194, 'helpers_heal', function()
+step(200, 'helpers_heal', function()
 	logTexts = true
 	if helpers() then
 		helpers().debugLog = true
@@ -259,7 +292,7 @@ end, function(before)
 	local casts = count('onSpellCooldown') - (before.onSpellCooldown or 0)
 	return casts > 0, string.format('heal spells cast: %d, health now %d/%d', casts, p:getHealth(), p:getMaxHealth())
 end)
-step(200, 'helpers_haste', function()
+step(206, 'helpers_haste', function()
 	if helpers() then
 		helpers().set('heal', { enabled = false })
 		helpers().set('haste', { enabled = true, action = 'utani hur' })
@@ -271,7 +304,7 @@ end, function()
 	local p = localPlayer()
 	return p:hasState(PlayerStates.Haste), string.format('hasted: %s, in a protection zone: %s', tostring(p:hasState(PlayerStates.Haste)), tostring(p:hasState(PlayerStates.Pz)))
 end)
-step(206, 'helpers_mana', function()
+step(212, 'helpers_mana', function()
 	if helpers() then
 		helpers().set('haste', { enabled = false })
 		helpers().set('mana', { enabled = true, action = '268', percent = 30 })
@@ -281,10 +314,10 @@ end, function()
 		return noHelpers()
 	end
 	local p = localPlayer()
-	-- the server empties the mana at 205; a mana potion gives 75 or more
+	-- the server empties the mana at 211; a mana potion gives 75 or more
 	return p:getMana() >= 50, string.format('mana now %d/%d (0 at T+205)', p:getMana(), p:getMaxMana())
 end)
-step(212, 'helpers_ring', function()
+step(218, 'helpers_ring', function()
 	if helpers() then
 		helpers().set('mana', { enabled = false })
 		helpers().set('ring', { enabled = true, itemId = 3052 })
@@ -297,13 +330,13 @@ end, function()
 	-- a life ring (3052) becomes 3089 while worn
 	return ring ~= nil and (ring:getId() == 3052 or ring:getId() == 3089), 'ring slot: ' .. (ring and tostring(ring:getId()) or 'empty')
 end)
-step(218, 'death', function()
+step(224, 'death', function()
 	logTexts = false
 	pcall(function()
 		helpers().set('ring', { enabled = false })
 		helpers().hide()
 	end)
-	-- the helper kills the character at 220 (with all blessings)
+	-- the helper kills the character at 226 (with all blessings)
 end, { 'onDeath' })
 local function finish()
 	local pass, fail = 0, 0

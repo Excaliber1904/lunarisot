@@ -38,22 +38,41 @@ return function(t)
 		at(61, "opened the forge", function(p)
 			p:openForge()
 		end)
+		-- the client makes one buy offer of 19 pieces at 1 gold at 144 (feasibility.lua "market_offer", upstream fix #1816):
+		-- 1,000 gold in the bank for it, then the offer is looked up, removed and the bank balance put back
+		local bankBefore
 		at(139, "opened the market", function(p)
+			bankBefore = p:getBankBalance()
+			p:setBankBalance(bankBefore + 1000)
 			-- the market opens for the depot last used (getDepotChest sets it, as opening a locker does)
 			p:getDepotChest(1, true)
 			p:openMarket()
 		end)
-		at(145, "opened the imbuing window", function(p)
+		at(147, "the client's buy offer is in the market with 19 pieces at 1 gold", function(p)
+			local amount, price, id
+			local result = db.storeQuery("SELECT `id`, `amount`, `price` FROM `market_offers` WHERE `player_id` = " .. p:getGuid() .. " AND `sale` = 0 ORDER BY `id` DESC LIMIT 1")
+			if result then
+				id, amount, price = Result.getNumber(result, "id"), Result.getNumber(result, "amount"), Result.getNumber(result, "price")
+				Result.free(result)
+				db.query("DELETE FROM `market_offers` WHERE `id` = " .. id)
+			end
+			if bankBefore then
+				p:setBankBalance(bankBefore)
+			end
+			t.log(string.format("market offer: %s pieces at %s gold (removed; bank balance put back to %s)", tostring(amount), tostring(price), tostring(bankBefore)))
+			return amount == 19 and price == 1
+		end)
+		at(151, "opened the imbuing window", function(p)
 			p:openImbuementWindow()
 		end)
-		at(151, "sent a house guest list", function(p)
+		at(157, "sent a house guest list", function(p)
 			local house = Game.getHouses()[1]
 			p:sendHouseWindow(house, GUEST_LIST)
 		end)
-		at(157, "showed the welcome window", function(p)
+		at(163, "showed the welcome window", function(p)
 			TibiaOTWelcome.window(p):sendToPlayer(p)
 		end)
-		at(160, "next to a shop NPC", function(p)
+		at(166, "next to a shop NPC", function(p)
 			for _, name in ipairs({ "Gorn", "Sam", "Frodo", "Tom" }) do
 				local npc = Npc(name)
 				local pos = npc and freeNextTo(npc:getPosition())
@@ -65,7 +84,7 @@ return function(t)
 			end
 			return false
 		end)
-		at(172, "next to Orion", function(p)
+		at(178, "next to Orion", function(p)
 			local npc = Npc("Orion")
 			local pos = npc and freeNextTo(npc:getPosition())
 			if not pos then
@@ -82,38 +101,40 @@ return function(t)
 			local bottom = tile and tile:getBottomCreature()
 			return bottom ~= nil and bottom:getId() == p:getId(), bottom and bottom:getName() or "nobody"
 		end
-		at(184, "outside the temple with Bot Tester 1 and a rat", function(p)
+		local friendHome
+		at(190, "outside the temple with Bot Tester 1 and a rat", function(p)
 			local friend = Player("Bot Tester 1")
 			local spot = freeNextTo(Position(here.x + 2, here.y, here.z))
 			if friend and spot then
+				friendHome = friend:getPosition()
 				friend:teleportTo(spot)
 			end
 			p:teleportTo(here)
 			local first, bottom = firstOnSquare(p)
-			t.check(first, "T+184 the character is the first creature on its square (" .. bottom .. ")")
+			t.check(first, "T+190 the character is the first creature on its square (" .. bottom .. ")")
 			local ratSpot = freeNextTo(Position(here.x - 1, here.y, here.z))
-			t.check(not Tile(here):hasFlag(TILESTATE_PROTECTIONZONE), "T+184 the spot is outside a protection zone (the helpers' haste needs that)")
+			t.check(not Tile(here):hasFlag(TILESTATE_PROTECTIONZONE), "T+190 the spot is outside a protection zone (the helpers' haste needs that)")
 			return ratSpot ~= nil and Game.createMonster("Rat", ratSpot, false, true) ~= nil
 		end)
-		at(191, "took half the health (for the helpers' heal)", function(p)
+		at(197, "took half the health (for the helpers' heal)", function(p)
 			local first, bottom = firstOnSquare(p)
-			t.check(first, "T+191 the character is still the first creature on its square (" .. bottom .. ")")
+			t.check(first, "T+197 the character is still the first creature on its square (" .. bottom .. ")")
 			p:addHealth(-math.floor(p:getHealth() / 2))
 		end)
-		-- each helper case is set up a few seconds before the client turns that helper on (heal 194, haste 200, mana 206,
-		-- ring 212), so a second of difference between the two timelines doesn't matter
-		at(205, "emptied the mana and gave 3 mana potions (for the helpers' mana)", function(p)
+		-- each helper case is set up a few seconds before the client turns that helper on (heal 200, haste 206, mana 212,
+		-- ring 218), so a second of difference between the two timelines doesn't matter
+		at(211, "emptied the mana and gave 3 mana potions (for the helpers' mana)", function(p)
 			p:addMana(-p:getMana())
 			return p:addItem(268, 3) ~= nil
 		end)
-		at(211, "took off the ring and gave a life ring (for the helpers' ring)", function(p)
+		at(217, "took off the ring and gave a life ring (for the helpers' ring)", function(p)
 			local worn = p:getSlotItem(CONST_SLOT_RING)
 			if worn then
 				worn:remove()
 			end
 			return p:addItem(3052, 1) ~= nil
 		end)
-		at(220, "killed (all blessings first)", function(p)
+		at(226, "killed (all blessings first)", function(p)
 			for id = 1, 8 do
 				if not p:hasBlessing(id) then
 					p:addBlessing(id, 1)
@@ -121,8 +142,22 @@ return function(t)
 			end
 			doTargetCombatHealth(0, p, COMBAT_PHYSICALDAMAGE, -100000, -100000, CONST_ME_NONE)
 		end)
-		t.after(math.max(0, (start + 232) * 1000 - os.time() * 1000), function(t)
+		t.after(math.max(0, (start + 238) * 1000 - os.time() * 1000), function(t)
 			t.check(bot() == nil, "after the death " .. NAME .. " is out of the game")
+			-- Bot Tester 1 back where it was, without the rat or the wolves that came to it: left outside, it stayed in fight
+			-- after its bot logged off and could have died (2026-10-02)
+			local friend = Player("Bot Tester 1")
+			if friend and friendHome then
+				for _, creature in ipairs(Game.getSpectators(friend:getPosition(), false, false, 3, 3, 3, 3)) do
+					if creature:isMonster() then
+						creature:remove()
+					end
+				end
+				friend:teleportTo(friendHome)
+				friend:removeCondition(CONDITION_INFIGHT)
+				friend:addHealth(friend:getMaxHealth() - friend:getHealth())
+				t.log("Bot Tester 1 back at " .. friendHome.x .. "," .. friendHome.y .. "," .. friendHome.z)
+			end
 			t.done()
 		end)
 	end

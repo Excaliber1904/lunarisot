@@ -4,14 +4,19 @@
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\run.ps1 [-Version 4.1]
 # Bot Tester 9 is set to level 100 (Elite Knight) in the Thais temple for the run and put back to a level 8 knight afterwards.
 # The credentials file the client reads is written for the run only and deleted at the end (never printed).
-# -Ltc runs the built Lunaris Client (deploy\out\LunarisClient, from deploy\ltc\build-ltc.ps1) instead of stock OTClient.
-param([string]$Version = '4.1', [switch]$Ltc)
+# -Ltc runs the built Lunaris Client (deploy\out\LunarisClient, from deploy\ltc\build-ltc.ps1) instead of stock OTClient;
+# -Client <folder> runs a Lunaris Client built elsewhere (build-ltc.ps1 -Out <dir>: <dir>\LunarisClient), e.g. while
+# someone plays the default build.
+param([string]$Version = '4.1', [switch]$Ltc, [string]$Client = '')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-$client = if ($Ltc) { "$R\deploy\out\LunarisClient" } else { "$R\otclient\$Version\win" }
+if ($Client) { $Ltc = [switch]$true }
+$client = if ($Client) { (Resolve-Path $Client).Path } elseif ($Ltc) { "$R\deploy\out\LunarisClient" } else { "$R\otclient\$Version\win" }
 $exe = if ($Ltc) { "$client\LunarisClient.exe" } else { "$client\otclient_gl_x64.exe" }
-# the client names its log after its short name (init.lua setCompactName): lunarisclient.log in the Lunaris Client
-$logName = if ($Ltc) { 'lunarisclient.log' } else { 'otclient.log' }
+# the client names its log after its short name (init.lua setCompactName): lunarisclient.log in the Lunaris Client,
+# lunarisclient-test.log in a test build (build-ltc.ps1 -SettingsName lunarisclient-test)
+$compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
+$logName = if ($compact) { "$compact.log" } elseif ($Ltc) { 'lunarisclient.log' } else { 'otclient.log' }
 if (-not (Test-Path $exe)) { throw "OTClient not found at $exe" }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out = "$R\logs\otc-feasibility-$stamp"
