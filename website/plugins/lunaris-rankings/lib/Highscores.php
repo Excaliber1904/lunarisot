@@ -321,10 +321,8 @@ final class Highscores
 		$now = time();
 		self::meta('experience', $now);
 		$rows = self::page('experience', null, 1);
-		$online = [];
-		foreach (self::db()->query('SELECT `player_id` FROM `players_online`')->fetchAll(\PDO::FETCH_COLUMN) as $id) {
-			$online[(int)$id] = true;
-		}
+		// the website's one rule for "online": staff (and every character on a staff account) never show as online
+		$online = function_exists('tibiaot_public_online_ids') ? tibiaot_public_online_ids() : [];
 		$top = [];
 		foreach (array_slice($rows, 0, $limit) as $r) {
 			$top[] = ['rank' => (int)$r['position'], 'name' => $r['name'], 'level' => (int)$r['level'], 'link' => getPlayerLink($r['name'], false), 'online' => isset($online[(int)$r['player_id']]), 'outfit' => self::outfit($r)];

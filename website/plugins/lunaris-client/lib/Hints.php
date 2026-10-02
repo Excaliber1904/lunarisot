@@ -64,7 +64,8 @@ class Hints
 	public static function serve(string $eventsFile): void
 	{
 		header('Content-Type: application/json; charset=utf-8');
-		header('Cache-Control: public, max-age=300');
+		// private: MyAAC also sends the visitor's session cookie with this answer, which a shared cache must never keep
+		header('Cache-Control: private, max-age=300');
 		echo json_encode(self::build($eventsFile, time()), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 		exit;
 	}

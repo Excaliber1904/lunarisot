@@ -79,6 +79,6 @@ final class Gm
 
 	public static function e($text): string
 	{
-		return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+		return htmlspecialchars((string)$text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); // invalid UTF-8 shows, not blanks
 	}
 }

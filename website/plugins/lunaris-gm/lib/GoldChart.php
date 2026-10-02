@@ -12,6 +12,8 @@
 
 namespace LunarisGm;
 
+defined('MYAAC') or die('Direct access not allowed!');
+
 final class GoldChart
 {
 	/** Bottom to top. "Other" = carried, mail inbox, reward chest, market buy offers and guild banks. */
