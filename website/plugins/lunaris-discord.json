@@ -1,0 +1,22 @@
+{
+	"name": "LunarisOT Discord Bridge",
+	"description": "Posts the website's news, deaths from level 150, Hall of Fame firsts, the players online and staff notes (weekly economy summary, anti-bot review flags, bridge health) to Discord webhooks. A command-line job run every minute by cron (plugins/lunaris-discord/bridge.php --once); nothing runs on page loads. Webhook addresses live only in discord.local.php (template deploy/discord.example.php); setup in deploy/DISCORD.md.",
+	"version": "1.0",
+	"author": "LunarisOT",
+	"contact": "",
+	"autoload": {
+		"pages": false,
+		"pages-sub-folders": false,
+		"admin-pages": false,
+		"admin-pages-sub-folders": false,
+		"commands": false,
+		"themes": false,
+		"settings": false,
+		"install": false,
+		"init": false
+	},
+	"uninstall": [
+		"plugins/lunaris-discord.json",
+		"plugins/lunaris-discord"
+	]
+}
