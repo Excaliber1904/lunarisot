@@ -87,7 +87,7 @@ A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without log
 				<td valign="top" rowspan="2">
 					{% set checked = false %}
 					{% for id, name in config.towns %}
-						{% if id > 0 %}
+						{% if id > 0 and (houseTowns is empty or id in houseTowns) %}
 							{% if ((townId is empty and name is not empty) or id == townId) and not checked %}
 								{% set variable = "checked" %}
 								{% set checked = true %}

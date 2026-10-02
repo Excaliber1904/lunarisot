@@ -114,10 +114,32 @@ if(isset($config['lua']['houseCleanOld'])) {
 	$cleanOldHouse = (int)(eval('return ' . $config['lua']['houseCleanOld'] . ';') / (24 * 60 * 60));
 }
 
+$town = 'town';
+if($db->hasColumn('houses', 'town_id'))
+	$town = 'town_id';
+else if($db->hasColumn('houses', 'townid'))
+	$town = 'townid';
+
+// TibiaOT (Phase 5): the search offers only towns that have houses (MyAAC listed every town and picked the first,
+// "Dawnport Tutorial", which has none), and takes only a known town and plain words: an array (`town[]=`) was a 500
+// and an unknown town printed PHP warnings into the page.
+$houseTowns = [];
+foreach ($db->query('SELECT DISTINCT `' . $town . '` AS `t` FROM `houses`')->fetchAll() as $row) {
+	$houseTowns[] = (int)$row['t'];
+}
+foreach (['town', 'state', 'order', 'type'] as $field) {
+	if (isset($_POST[$field]) && !is_string($_POST[$field])) {
+		unset($_POST[$field]);
+	}
+}
+if (isset($_POST['town']) && !isset($config['towns'][(int)$_POST['town']])) {
+	unset($_POST['town']);
+}
+
 $housesSearch = false;
 if(isset($_POST['town']) && isset($_POST['state']) && isset($_POST['order']) && (isset($_POST['type']) || !$db->hasColumn('houses', 'guild')))
 {
-	$townName = $config['towns'][$_POST['town']];
+	$townName = $config['towns'][(int)$_POST['town']];
 	$order = $_POST['order'];
 	$orderby = '`name`';
 	if(!empty($order))
@@ -127,12 +149,6 @@ if(isset($_POST['town']) && isset($_POST['state']) && isset($_POST['order']) && 
 		else if($order == 'rent')
 			$orderby = '`rent`';
 	}
-
-	$town = 'town';
-	if($db->hasColumn('houses', 'town_id'))
-		$town = 'town_id';
-	else if($db->hasColumn('houses', 'townid'))
-		$town = 'townid';
 
 	$whereby = '`' . $town . '` = ' .(int)$_POST['town'];
 	$state = $_POST['state'];
@@ -201,6 +217,7 @@ $twig->display('houses.html.twig', array(
 	'houseType' => $type == 'guildhalls' ? 'Guildhalls' : 'Houses and Flats',
 	'townName' => isset($townName) ? $townName : null,
 	'townId' => isset($_POST['town']) ? $_POST['town'] : null,
+	'houseTowns' => $houseTowns,
 	'guild' => $guild,
 	'cleanOldHouse' => isset($cleanOld) ? $cleanOld : null,
 	'housesSearch' => $housesSearch,
