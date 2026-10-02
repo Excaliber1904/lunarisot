@@ -1,0 +1,27 @@
+Official payment marks, downloaded 2026-10-02 with the owner's approval (deploy/WEBSITE-PLAN.md, D-W11).
+Hosted here, never hotlinked. Use them unchanged (no recolouring, cropping or effects), at the same size as the
+other payment marks, only to show that the payment method is accepted. They are the companies' trademarks.
+
+google-pay-mark.svg (3,238 bytes, sha256 9ddde73a0e3e8b16e7c518f00380c542c96dbec8b0f80363d5037d905f0bba9d)
+  from Google-Pay-Acceptance.zip (72,391 bytes, sha256 a56a5d1c3f4585ed3cce343c5a6a6d9b78045517c0085cfbfcb08595b3f3a371),
+  https://developers.google.com/static/pay/api/download-assets/Google-Pay-Acceptance.zip
+  Rules: https://developers.google.com/pay/api/web/guides/brand-guidelines (a mark beside our own button, not a
+  Google Pay button; clear space half the height of the "G"; only while Google Pay is on in our Stripe Checkout).
+
+paypal-logo-white.png (34,202 bytes, sha256 8f1a31b58182276c4867b8a25213394d57a03d3a5e9b532966b64014300f733c)
+  from PayPal-Logo-White-2024.zip (57,428 bytes, sha256 22cd72e3a9cdc62b373d25773aa5c572562102e70df3d14c5a2d56ff44c269ce),
+  https://newsroom.paypal-corp.com/download/PayPal-Logo-White-2024.zip  (for dark buttons)
+paypal-logo-black.png (35,963 bytes, sha256 181ce9ae4fa6205a2875c17007f0b9dcc146dcd52ea21911037c5b1d74482f99)
+  from PayPal-Logo-Black-2024.zip (59,003 bytes, sha256 3aa7619157c7b1aa333134a4683be83497e470788d82c2778d817c1c32f1768b),
+  https://newsroom.paypal-corp.com/download/PayPal-Logo-Black-2024.zip  (for light backgrounds)
+  Rules: https://newsroom.paypal-corp.com/media-resources ; PayPal's User Agreement asks for equal or better placement
+  than other payment methods (the PayPal button sits beside the card button, same size).
+
+Not here (yet):
+- Visa, Mastercard, American Express: their brand sites need an agreement only the owner can accept
+  (https://globalclient.visa.com/brand-mark , https://www.mastercard.com/brandcenter/us/en/download-artwork.html ,
+  American Express merchant digital signs). Until then the card button says "Card".
+- Apple Pay: off (Apple's web rules forbid currency purchases unless Apple approves).
+- "Powered by Stripe" badge: optional; stripe's asset server reset every connection from this PC.
+- NOWPayments: no public logo, its terms forbid use without permission; crypto is off at launch (its terms exclude
+  residents and citizens of the US, EU, UK and UAE). Bitcoin/USDT icons only when a crypto provider is back.
