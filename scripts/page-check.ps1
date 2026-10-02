@@ -428,11 +428,15 @@ try {
 	$l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
 	$l.Start(); $port = $l.LocalEndpoint.Port; $l.Stop()
 	$profileDir = Join-Path ([IO.Path]::GetTempPath()) ('page-check-edge-' + [guid]::NewGuid().ToString('N'))
+	# The fresh profile never fills in forms: Edge can sign in with the Windows account and sync its saved e-mails and
+	# passwords even into a new profile (seen 2026-10-02: a saved e-mail and password in the login boxes' screenshots).
+	New-Item -ItemType Directory -Force (Join-Path $profileDir 'Default') | Out-Null
+	[IO.File]::WriteAllText((Join-Path $profileDir 'Default\Preferences'), '{"autofill":{"enabled":false,"profile_enabled":false,"credit_card_enabled":false},"credentials_enable_service":false,"credentials_enable_autosignin":false,"profile":{"password_manager_enabled":false},"signin":{"allowed":false},"sync":{"requested":false}}', (New-Object Text.UTF8Encoding $false))
 	$edgeStart = Get-Date
 	# --disable-extensions: extensions installed for every profile (e.g. Grammarly) would inject their own scripts
 	$edge = Start-Process -FilePath $edgeExe -PassThru -WindowStyle Hidden -ArgumentList @('--headless=new',
 		"--remote-debugging-port=$port", "--user-data-dir=`"$profileDir`"", '--no-first-run', '--no-default-browser-check',
-		'--disable-extensions', 'about:blank')
+		'--disable-extensions', '--disable-sync', 'about:blank')
 
 	# the page target's websocket address, once Edge's DevTools answer
 	$wc = New-Object Net.WebClient
