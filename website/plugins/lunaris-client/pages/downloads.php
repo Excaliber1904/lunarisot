@@ -22,8 +22,10 @@ echo (static function (): string {
 	$files = Downloads::all();
 	$server = (string)config('lua')['serverName'];
 
+	// the download buttons are the site theme's (templates/tibiacom/lunaris.css: .lx-btn, gold for the recommended one),
+	// the greys are the theme's indigo (old values as fallbacks)
 	$html = '<style>
-.dl { color: #5A2800; }
+.dl { color: var(--lx-ink, #5A2800); }
 .dl .InnerTableContainer { padding: 8px 10px; box-sizing: border-box; }
 .dl p { margin: 4px 0 8px; line-height: 1.45; }
 .dl .dl-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
@@ -35,7 +37,7 @@ echo (static function (): string {
 .dl-client .head { display: flex; align-items: center; gap: 8px; }
 .dl-client .head .dl-sprite { width: 48px; height: 48px; }
 .dl-client .head b { display: block; font-size: 14px; }
-.dl-client .badge { display: inline-block; padding: 0 6px; border-radius: 3px; background: #505050; color: #fff; font-size: 10px; white-space: nowrap; }
+.dl-client .badge { display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--lx-indigo-2, #505050); color: #fff; font-size: 10px; white-space: nowrap; }
 .dl-client .badge.best { background: #2e7d32; }
 .dl-client ul { margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .dl-client li { padding: 1px 0 1px 18px; position: relative; line-height: 1.4; }
@@ -43,9 +45,7 @@ echo (static function (): string {
 .dl-client li.dl-note { color: #3f6b8f; }
 .dl-client li.dl-note::before { content: "\2139"; color: #3f6b8f; }
 .dl-client .facts { font-size: 11px; color: #6b5a3e; }
-.dl-client .dl-btn { display: block; text-align: center; padding: 6px 4px; background: #505050; color: #fff; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 13px; margin-top: auto; }
-.dl-client .dl-btn:hover { background: #2e7d32; color: #fff; }
-.dl-client .dl-btn.off { background: #b9a888; cursor: default; }
+.dl-client .dl-btn { margin-top: auto; font-size: 13px; }
 .dl-client .sum { min-height: 26px; font-family: Consolas, monospace; font-size: 10px; word-break: break-all; color: #6b5a3e; }
 .dl-option { display: flex; flex-direction: column; gap: 4px; border: 1px solid #C9AE82; border-radius: 5px; padding: 7px; background: #FAF0DC; }
 .dl-option.best { border-color: #2e7d32; box-shadow: inset 3px 0 0 #2e7d32; }
@@ -55,7 +55,7 @@ echo (static function (): string {
 .dl-option .opt-need li::before { content: "\2139"; color: #3f6b8f; }
 .dl-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .dl-step { position: relative; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
-.dl-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #505050; color: #fff; font-size: 11px; font-weight: bold; }
+.dl-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--lx-indigo-2, #505050); color: #fff; font-size: 11px; font-weight: bold; }
 .dl-step .dl-sprite { width: 40px; height: 40px; }
 .dl-step b { display: block; margin: 4px 0 2px; font-size: 13px; }
 .dl-step span { display: block; font-size: 11px; line-height: 1.4; }
@@ -79,10 +79,10 @@ echo (static function (): string {
 		$html .= '</ul>';
 		if ($f) {
 			$html .= '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; ' . ($key === 'official' ? 'game version ' . $e($f['version']) : 'version ' . $e($f['version'])) . ' &middot; start: ' . $e($start) . '</div>';
-			$html .= '<a class="dl-btn" href="' . $e($f['url']) . '" download>Download</a>';
+			$html .= '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download</a>';
 			$html .= '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div>';
 		} else {
-			$html .= '<a class="dl-btn off">Coming soon</a>';
+			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming soon</a>';
 			$html .= '<div class="sum">SHA-256: shown here when it is ready</div>'; // keeps the buttons in one line
 		}
 		return $html . '</div>';
@@ -120,12 +120,12 @@ echo (static function (): string {
 			. '<div class="opt-line">' . $e($line) . '</div>'
 			. '<ul class="opt-need"><li>Phone memory: ' . $memory . ' GB or more</li><li>Free space: ' . $free . ' MB</li></ul>'
 			. '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; version ' . $e($f['version']) . '</div>'
-			. '<a class="dl-btn" href="' . $e($f['url']) . '" download>Download ' . $e(strtolower($label)) . '</a>'
+			. '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download ' . $e(strtolower($label)) . '</a>'
 			. '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div></div>';
 	}
 	$android .= '</div>';
 	if (!$androidFiles) {
-		$android .= '<a class="dl-btn off">Coming soon</a><div class="sum">SHA-256: shown here when it is ready</div>';
+		$android .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming soon</a><div class="sum">SHA-256: shown here when it is ready</div>';
 	} else {
 		$android .= '<ul><li class="dl-note">First version: tell us what looks wrong</li></ul>';
 	}
