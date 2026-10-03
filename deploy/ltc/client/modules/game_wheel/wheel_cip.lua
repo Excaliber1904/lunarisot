@@ -2,8 +2,8 @@
 -- with CipSoft's permission). The build unpacks the icon strips into images/lunaris/wheel/cip (build-ltc.ps1 step 5b,
 -- never into git); this file only says which icon of which strip shows what. The slice icons follow the Standard
 -- Client's own slice table (client 15.11: each slice's conviction perk is an index into the medium strip, its
--- dedication an index into the small strip), turned here into a table by perk, so our server's own layout (its monk
--- spell pairs differ) always shows the right icon. Without the strips the wheel shows our own painted icons.
+-- dedication an index into the small strip), turned here into a table by perk, so each slice shows the icon of the perk
+-- our server gives there (wheel_data.lua). Without the strips the wheel shows our own painted icons.
 
 WheelCip = {}
 local C = WheelCip

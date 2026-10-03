@@ -9,9 +9,10 @@
 -- g_game.onDestinyWheel still fires, with the arguments OTClient's own parser passes, for any other module.
 --
 -- Sending: the wheel again (0x61, our own creature id), the save (0x62, g_game.sendApplyWheelPoints: a dense list of
--- the 36 slices and 65535 for an empty vessel) and the gem actions (0xE7, written here: the server reads every field
--- as one byte). The server refuses any of them within 250 ms of another window action, and a save within 1 s
--- ("You are exhausted.", nothing else): every send goes through one queue that keeps those gaps.
+-- the 36 slices and 65535 for an empty vessel) and the gem actions (0xE7, written here: a gem's index as two bytes,
+-- which our server reads when two come, deploy/canary/fixes/a06-gem-index.diff, so all 600 gems can be reached). The
+-- server refuses any of them within 250 ms of another window action, and a save within 1 s ("You are exhausted.",
+-- nothing else): every send goes through one queue that keeps those gaps.
 
 WheelNet = {}
 
@@ -25,7 +26,7 @@ WheelNet.GEM_ACTIONS = { dismantle = 0, reveal = 1, rotate = 2, lock = 3, upgrad
 --   ownerId, canUse; then options (0 not the owner, 1 may add and remove, 2 may only add), vocation (1 knight,
 --   2 paladin, 3 sorcerer, 4 druid, 5 monk), points (from levels), extraPoints (scrolls and the monk quest, the
 --   monk byte below is already in it), slots[1..36], scrolls { itemId, points }, monkBonus, socketed (gem indexes in
---   vessel order Green, Red, Blue, Purple, empty vessels left out; 255 = a gem that is gone), gems { index, locked,
+--   vessel order Green, Red, Blue, Purple, empty vessels left out), gems { index, locked,
 --   domain (0 Green, 1 Red, 2 Blue, 3 Purple), quality (0 lesser, 1 regular, 2 greater), mods {basic 1[, basic 2[,
 --   supreme]]} }, basicGrades / supremeGrades { [modId] = grade 0-3 } with basicOrder / supremeOrder (the ids as sent)
 function WheelNet.parse(msg)
@@ -153,7 +154,11 @@ local function sendNow(entry)
 		local msg = OutputMessage.create()
 		msg:addU8(OPCODE_GEM_ACTION)
 		msg:addU8(entry.action)
-		msg:addU8(entry.param)
+		if entry.action == WheelNet.GEM_ACTIONS.reveal or entry.action == WheelNet.GEM_ACTIONS.upgrade then
+			msg:addU8(entry.param)
+		else
+			msg:addU16(entry.param) -- (a gem's index)
+		end
 		if entry.action == WheelNet.GEM_ACTIONS.upgrade then
 			msg:addU8(entry.pos)
 		end
@@ -221,11 +226,12 @@ function WheelNet.save(slots, vessels)
 	push({ kind = 'save', slots = dense, vessels = v })
 end
 
--- action: WheelNet.GEM_ACTIONS.*; param: the gem's index (0-255), the quality to reveal, or the fragment kind (0
--- greater for a supreme mod, 1 lesser for a basic one); pos: the mod id to upgrade
+-- action: WheelNet.GEM_ACTIONS.*; param: the gem's index (0-65535: the server keeps at most 600), the quality to
+-- reveal (0-2), or the fragment kind (0 greater for a supreme mod, 1 lesser for a basic one); pos: the mod id to upgrade
 function WheelNet.gemAction(action, param, pos)
-	if param < 0 or param > 255 or (pos and (pos < 0 or pos > 255)) then
-		return false -- (the server reads one byte: a gem past the 256th cannot be reached)
+	local byte = action == WheelNet.GEM_ACTIONS.reveal or action == WheelNet.GEM_ACTIONS.upgrade
+	if param < 0 or param > (byte and 255 or 65535) or (pos and (pos < 0 or pos > 255)) then
+		return false
 	end
 	push({ kind = 'gem', action = action, param = param, pos = pos or 0 })
 	return true

@@ -10,6 +10,7 @@
 -- button keeps working.
 
 local window, topButton, currentTab, tourCard
+local lastRefusal -- the server's last "Your wheel was not saved: ..." text and when it came
 -- the window's state: one table for the whole session (the tabs keep a reference to it), refilled by adopt()
 local state = {}
 local WINDOW_KEY = "Ctrl+Shift+W"
@@ -201,7 +202,7 @@ function actions.apply()
 	end
 	if WheelModel.removes(state.base, state.draft) and not state.canTakeOut then
 		WheelUI.confirm(tr("Protection Zone Needed"), {
-			tr("Taking points out, or changing a vessel, needs a protection zone: a temple, a depot or a house."),
+			tr("Taking points out, or changing a vessel, needs a protection zone: a temple, a depot, a house or a boat."),
 			tr("Adding points works anywhere. Go to a protection zone and press Apply again."),
 		}, tr("OK"), function() end, tr("Close"))
 		return
@@ -281,7 +282,7 @@ local function sendGemAction(name, param, pos)
 		return
 	end
 	if not WheelNet.gemAction(WheelNet.GEM_ACTIONS[name], param, pos) then
-		notice(tr("The server cannot reach that gem (past the 256th)."))
+		notice(tr("That gem or mod cannot be sent to the server."))
 		return
 	end
 	WheelNet.requestWheel()
@@ -690,8 +691,15 @@ local function onWheel(w)
 			end
 		end
 		if #refused > 0 then
-			notice("The server did not keep every change (" .. table.concat(refused, ", ") .. "). The wheel shows what it kept.")
+			-- (the server says why it refused a save: "Your wheel was not saved: ...", a02-save-check.diff; shown again
+			-- so it stays on screen, else our own words)
+			if lastRefusal and g_clock.millis() - lastRefusal.at < 3000 then
+				notice(lastRefusal.text)
+			else
+				notice("The server did not keep every change (" .. table.concat(refused, ", ") .. "). The wheel shows what it kept.")
+			end
 		end
+		lastRefusal = nil
 	elseif hadChanges and oldDraft then
 		-- new level points or gems while editing: keep the player's draft
 		state.draft.slots = oldDraft.slots
@@ -716,6 +724,8 @@ local function onTextMessage(_, text)
 		scheduleEvent(function()
 			WheelNet.requestWheel()
 		end, 1100)
+	elseif text:find("Your wheel was not saved:", 1, true) == 1 then
+		lastRefusal = { text = text, at = g_clock.millis() }
 	elseif text:find("promotion points", 1, true) then
 		-- a promotion scroll was read: the points changed, and the server does not say so
 		scheduleEvent(askAgain, 600)

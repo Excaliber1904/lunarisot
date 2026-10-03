@@ -1,7 +1,8 @@
 -- Lunaris Client: the Fragment Workshop tab (wheel chat, D52): the vocation's 46 basic and 23 supreme mods with their
 -- grades (shown I-IV; the server counts 0-3), how many of the player's gems carry each and how many sit in vessels,
 -- the value now and at the next grade, the cost against the fragments and gold owned, and the upgrade (asked first).
--- Only mod ids that came in the server's own grade lists are ever sent (security bug 1 in WHEEL-RESEARCH 2.10).
+-- Only mod ids that came in the server's own grade lists are ever sent (security bug 1 in WHEEL-RESEARCH 2.10; the
+-- server checks them too since deploy/canary/fixes/a01-workshop-mod-id.diff). Upgrades need a protection zone (D55).
 
 WheelWorkshop = {}
 local W = WheelWorkshop
@@ -104,6 +105,10 @@ end
 local function blocker(mod)
 	if state.mode ~= "live" then
 		return state.mode == "preview" and tr("Not in the preview.") or tr("Only the wheel's owner can do this.")
+	end
+	local place = WheelAtelier.placeBlocker()
+	if place then
+		return place
 	end
 	if mod.grade >= 3 then
 		return tr("Grade IV: the highest.")

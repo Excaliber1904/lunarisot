@@ -5,9 +5,10 @@
 -- protection-zone rule still apply.
 --
 -- Every code is checked before use: the vocation, each slice's capacity (a code over it is no wheel: refused), the
--- slices our server can reach (its own neighbour lists, stricter than the official planner at slot 3: those are left
--- empty, and said), the mods our server knows, and a revealed gem of the player's own for each vessel. Nothing fails
--- silently: what doesn't fit is listed.
+-- slices our server can reach (its own neighbour lists, the same as the official planner's since
+-- deploy/canary/fixes/b08-slot-3-neighbour.diff: a slice cut off from the centre is left empty, and said), the mods our
+-- server knows, and a revealed gem of the player's own for each vessel. Nothing fails silently: what doesn't fit is
+-- listed.
 
 WheelPresets = {}
 local P = WheelPresets
@@ -118,7 +119,7 @@ function P.check(code)
 		removed = removed + 1
 	end
 	if removed > 0 then
-		notes[#notes + 1] = { removed .. (removed == 1 and " slice" or " slices") .. " can't be reached on LunarisOT and stay empty (our server's rules differ from the planner's at one slice).", WARN }
+		notes[#notes + 1] = { removed .. (removed == 1 and " slice is" or " slices are") .. " not linked to the centre by full slices and stay empty.", WARN }
 	end
 	-- each vessel: mods our server knows, and a revealed gem of yours with the same domain and mods
 	local vessels = {}

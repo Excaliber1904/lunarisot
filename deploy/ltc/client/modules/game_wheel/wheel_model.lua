@@ -1,10 +1,11 @@
 -- Lunaris Client: the Wheel of Destiny's rules, worked out in the client from our server's own data (wheel_data.lua)
 -- and its last wheel message. Pure Lua (no widgets), so the tests can run it in the server's LuaJIT too.
 --
--- The server checks a save its own way (player_wheel.cpp): every slice within its capacity, the total within the points,
--- and every slice that has points needs a FULL neighbour from the server's own list (and the minimum total), linked back
--- to one of the four 50-point slices. Its lists differ from the official planner in one place (slice 3 never counts
--- slice 2), so the client follows the server's lists. The window never lets a player make a wheel the server refuses.
+-- The server checks a save as a whole (player_wheel.cpp, deploy/canary/fixes/a02-save-check.diff): every slice within
+-- its capacity, the total within the points, and every slice that has points needs a FULL neighbour from the server's own
+-- list (and the minimum total), linked back to one of the four 50-point slices. The client follows the server's lists
+-- (since b08-slot-3-neighbour.diff they match the official planner's). The window never lets a player make a wheel the
+-- server refuses.
 
 WheelModel = {}
 local M = WheelModel
@@ -82,6 +83,12 @@ end
 
 function M.unused(s)
 	return M.available(s) - M.spent(s)
+end
+
+-- after a level loss the slices can hold more points than the character has: the server's wheel then gives nothing
+-- until points are taken out (a03-points-level-change.diff, as real Tibia)
+function M.overLimit(s)
+	return M.unused(s) < 0
 end
 
 function M.isFull(s, id)
@@ -293,8 +300,8 @@ function M.conviction(s)
 	return out
 end
 
--- revelation: each domain's points (its nine slices, partly filled ones too, plus the extras the server counts:
--- revelation mastery from active gems and every grade IV mod), its stage and the points to the next one
+-- revelation: each domain's points (its nine slices, partly filled ones too, plus revelation mastery from active gems;
+-- a grade IV mod only adds a point to spend, b04-grade-four-revelation.diff), its stage and the points to the next one
 function M.revelation(s, extras)
 	local out = {}
 	for domain = 0, 3 do
@@ -304,7 +311,7 @@ function M.revelation(s, extras)
 				total = total + s.slots[id]
 			end
 		end
-		total = total + ((extras and extras[domain]) or 0) + s.gradeIV
+		total = total + ((extras and extras[domain]) or 0)
 		local stage = 0
 		for i, threshold in ipairs(D.thresholds) do
 			if total >= threshold then
@@ -315,6 +322,31 @@ function M.revelation(s, extras)
 		out[domain] = { total = total, stage = stage, nextAt = nextAt, perk = (D.revelation[domain] or {})[s.vocation] }
 	end
 	return out
+end
+
+-- a gem's mods at the grades they work at: a mod works at most at the grade of the mods before it on the gem
+-- (c05-grade-cap.diff, as real Tibia). basicGrades / supremeGrades: the server's lists { [modId] = grade 0-3 }.
+-- Returns { [i] = { own, works, capped } } in the gem's mod order (basic 1, basic 2, supreme)
+function M.gemGrades(gem, basicGrades, supremeGrades)
+	local out, cap = {}, 3
+	for i, modId in ipairs(gem.mods or {}) do
+		local own = ((i == 3 and supremeGrades or basicGrades) or {})[modId] or 0
+		local works = math.min(own, cap)
+		out[i] = { own = own, works = works, capped = works < own }
+		cap = works
+	end
+	return out
+end
+
+-- a gem in its vessel at the resonance that matches its size (lesser at I, regular at II: +1; greater at III: +2) adds
+-- that much damage and healing (c04-vessel-bonus.diff, as real Tibia). quality: 0-2; resonance: 0-3
+function M.vesselBonus(quality, resonance)
+	if (quality == 0 and resonance == 1) or (quality == 1 and resonance == 2) then
+		return 1
+	elseif quality == 2 and resonance == 3 then
+		return 2
+	end
+	return 0
 end
 
 -- the changes between the server's wheel and the draft: { slot, from, to }

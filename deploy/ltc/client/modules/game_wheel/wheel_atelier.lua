@@ -1,11 +1,12 @@
 -- Lunaris Client: the Gem Atelier tab (wheel chat, D52): the gems still to reveal (carried only), gold, the four
--- vessels, the revealed gems as cards with filters and pages, and the chosen gem's mods and actions. The server takes
--- gem actions silently and can take the gold even when an action fails (WHEEL-RESEARCH 2.9, bug 15), so every action
--- is checked here first and the reason shown on the button's line; only dismantling asks first.
+-- vessels, the revealed gems as cards with filters and pages, and the chosen gem's mods and actions. Every action is
+-- checked here first and the reason shown on the button's line (the server checks the same and says why it refuses:
+-- deploy/canary/fixes/a07-atelier-checks.diff); only dismantling asks first.
 --
 -- Rules shown up front (as the Standard Client): a gem fits only its own domain's vessel and is saved with Apply (the
--- vessels travel in the save); Switch Domain and Dismantle need the gem unlocked, out of its vessel and not the last
--- gem of its domain; gem actions reach only the first 256 gems (the server reads one byte).
+-- vessels travel in the save); gem actions need a protection zone (D55, a04-place-rule.diff); Switch Domain and
+-- Dismantle need the gem unlocked, out of its vessel and not the last gem of its domain; at most 600 revealed gems.
+-- A mod on a gem works at most at the grade of the mods before it (c05-grade-cap.diff): the window says so.
 
 WheelAtelier = {}
 local A = WheelAtelier
@@ -13,10 +14,14 @@ local A = WheelAtelier
 local state, actions, parts
 local GOOD, BAD, QUIET = "#8fe0a0", "#f5965a", "#9aa3c0"
 local PAGE = 9
-local GEM_LIMIT, REACH = 600, 256
 
 local function D()
 	return WheelModel.data()
+end
+
+-- the most revealed gems a character keeps (the server's MAX_REVEALED_GEMS)
+local function gemLimit()
+	return D().gems.limit or 600
 end
 
 local function colour(domain)
@@ -71,13 +76,22 @@ local function domainCount(domain)
 	return n
 end
 
+-- gem actions and upgrades need a protection zone (the server's options byte; D55)
+function A.placeBlocker()
+	if state.mode == "live" and not state.canTakeOut then
+		return tr("Only in a protection zone: a temple, a depot, a house or a boat.")
+	end
+	return nil
+end
+
 -- why a gem action cannot be done now (nil when it can)
 local function blocker(gem, action)
 	if state.mode ~= "live" then
 		return state.mode == "preview" and tr("Not in the preview.") or tr("Only the wheel's owner can do this.")
 	end
-	if gem.index > REACH - 1 then
-		return "Gem number " .. (gem.index + 1) .. " is past the 256th: the server cannot reach it. Dismantle older gems first."
+	local place = A.placeBlocker()
+	if place then
+		return place
 	end
 	if action == "rotate" or action == "dismantle" then
 		if gem.locked then
@@ -97,17 +111,19 @@ local function blocker(gem, action)
 end
 
 -- ------------------------------------------------------------------------------------------- the mods on a gem
--- each mod of a gem: its effects at its grade and whether it works now (the gem in its vessel, the vessel's
--- resonance high enough: Dormant 1 mod, Awakened 2, Radiant 3)
+-- each mod of a gem: its effects at the grade it works at on this gem (its own, capped by the mods before it:
+-- WheelModel.gemGrades), its own grade, and whether it works now (the gem in its vessel, the vessel's resonance high
+-- enough: Dormant 1 mod, Awakened 2, Radiant 3)
 function A.gemMods(gem)
 	local resonance = WheelModel.conviction(state.draft).resonance[gem.domain] or 0
 	local inVessel = vesselOf(gem) ~= nil
+	local grades = WheelModel.gemGrades(gem, state.server.basicGrades, state.server.supremeGrades)
 	local out = {}
 	for i, modId in ipairs(gem.mods) do
 		local supreme = i == 3
-		local grade = ((supreme and state.server.supremeGrades or state.server.basicGrades) or {})[modId] or 0
-		local effects = WheelTexts.shownEffects(WheelView.modEffects(modId, supreme, grade))
-		out[#out + 1] = { id = modId, supreme = supreme, grade = grade, effects = effects, on = inVessel and i <= resonance, need = i }
+		local g = grades[i]
+		local effects = WheelTexts.shownEffects(WheelView.modEffects(modId, supreme, g.works))
+		out[#out + 1] = { id = modId, supreme = supreme, grade = g.works, own = g.own, capped = g.capped, effects = effects, on = inVessel and i <= resonance, need = i }
 	end
 	return out
 end
@@ -218,12 +234,14 @@ local function drawReveal()
 		local why
 		if state.mode ~= "live" then
 			why = state.mode == "preview" and tr("Not in the preview.") or tr("Only the wheel's owner can do this.")
+		elseif A.placeBlocker() then
+			why = A.placeBlocker()
 		elseif carried(q) <= 0 then
 			why = "You carry no " .. WheelTexts.QUALITIES[q]:lower() .. " gem."
 		elseif A.gold() < D().gems.reveal[q + 1] then
 			why = tr("Not enough gold (bank and carried).")
-		elseif #gems() >= REACH then
-			why = tr("256 gems: the server reaches no more. Dismantle some first.")
+		elseif #gems() >= gemLimit() then
+			why = WheelTexts.number(gemLimit()) .. " revealed gems are the most you can keep. Dismantle some first."
 		end
 		button:setEnabled(why == nil)
 		button:setTooltip(why or "")
@@ -236,9 +254,10 @@ local function drawReveal()
 	WheelUI.pair(card, tr("Gold Carried"), WheelTexts.number(balance("GOLD_EQUIPPED")))
 	WheelUI.rule(card)
 	local count = #gems()
-	WheelUI.pair(card, tr("Revealed Gems"), WheelTexts.number(count) .. " of " .. GEM_LIMIT, count >= REACH - 16 and BAD or nil)
-	if count >= REACH - 16 then
-		WheelUI.lines(card, "Gem actions reach only the first 256 gems. Dismantle some before you pass 256.", "WheelLine", BAD, inner)
+	local near = count >= gemLimit() - 10
+	WheelUI.pair(card, tr("Revealed Gems"), WheelTexts.number(count) .. " of " .. WheelTexts.number(gemLimit()), near and BAD or nil)
+	if near then
+		WheelUI.lines(card, "You can keep " .. WheelTexts.number(gemLimit()) .. " revealed gems. Dismantle some before you reach it.", "WheelLine", BAD, inner)
 	end
 	WheelUI.lines(card, tr("Only gems you carry can be revealed: gems in your stash do not count."), "WheelNoteLine", nil, inner)
 end
@@ -362,7 +381,10 @@ local function drawGem()
 	local resonance = WheelModel.conviction(state.draft).resonance[gem.domain] or 0
 	for _, m in ipairs(A.gemMods(gem)) do
 		local name = WheelView.modName(m.id, m.supreme)
-		WheelUI.lines(card, (m.supreme and "Supreme: " or "Basic: ") .. name .. " (Grade " .. WheelTexts.GRADES[m.grade + 1] .. ")", "WheelLine", "#f2e2b4", inner)
+		WheelUI.lines(card, (m.supreme and "Supreme: " or "Basic: ") .. name .. " (Grade " .. WheelTexts.GRADES[m.own + 1] .. ")", "WheelLine", "#f2e2b4", inner)
+		if m.capped then
+			WheelUI.lines(card, "   Works at Grade " .. WheelTexts.GRADES[m.grade + 1] .. " on this gem: a mod works at most at the grade of the mod before it.", "WheelNoteLine", nil, inner)
+		end
 		for _, e in ipairs(m.effects) do
 			WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", m.on and GOOD or QUIET, inner)
 		end

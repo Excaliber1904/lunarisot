@@ -607,7 +607,8 @@ end
 
 -- ------------------------------------------------------------------------------------------- the summary
 -- the mods that work now: each vessel's gem, as many of its mods as the vessel's resonance (Dormant 1, Awakened 2,
--- Radiant 3); with each mod's grade from the server's lists
+-- Radiant 3); grade: the grade each works at (its own from the server's lists, capped by the mods before it on the
+-- gem: WheelModel.gemGrades), own: its own grade, capped: when the two differ
 function V.activeMods(s)
 	s = s or state.draft
 	local conviction = WheelModel.conviction(s)
@@ -624,10 +625,10 @@ function V.activeMods(s)
 		end
 		if gem then
 			local resonance = conviction.resonance[domain] or 0
+			local grades = WheelModel.gemGrades(gem, state.server.basicGrades, state.server.supremeGrades)
 			for i, modId in ipairs(gem.mods) do
-				local supreme = i == 3
-				local grades = supreme and state.server.supremeGrades or state.server.basicGrades
-				out[#out + 1] = { domain = domain, gem = gem, position = i, id = modId, supreme = supreme, grade = (grades or {})[modId] or 0, on = i <= resonance }
+				local g = grades[i]
+				out[#out + 1] = { domain = domain, gem = gem, position = i, id = modId, supreme = i == 3, grade = g.works, own = g.own, capped = g.capped, on = i <= resonance }
 			end
 		end
 	end
@@ -675,6 +676,12 @@ end
 
 local function summaryTotals(add)
 	local s = state.draft
+	if WheelModel.overLimit(s) then
+		-- (the server's wheel gives nothing then: a03-points-level-change.diff)
+		add(tr("Over the Limit"), BAD, "WheelCardTitle")
+		add("This wheel holds " .. WheelTexts.number(-WheelModel.unused(s)) .. " points more than you have (after losing a level), so it gives nothing until you take points out.", BAD)
+		return
+	end
 	local d = WheelModel.dedication(s)
 	add(tr("Dedication"), "#f2e2b4", "WheelCardTitle")
 	local anyD = false
@@ -761,6 +768,10 @@ local function summaryTotals(add)
 		local text = WheelTexts.DOMAINS[domain].name .. ": " .. WheelTexts.VESSEL_STAGES[resonance]
 		if gem then
 			text = text .. ", " .. math.min(resonance, #gem.mods) .. " of " .. #gem.mods .. " mods work"
+			local match = WheelModel.vesselBonus(gem.quality, resonance)
+			if match > 0 then
+				text = text .. ", +" .. match .. " damage and healing (the gem matches its vessel)"
+			end
 		else
 			text = text .. ", no gem"
 		end
@@ -776,6 +787,9 @@ local function summaryTotals(add)
 			end
 			for _, e in ipairs(WheelTexts.shownEffects(V.modEffects(m.id, m.supreme, m.grade))) do
 				add(WheelTexts.modEffectText(e))
+			end
+			if m.capped then
+				add("   (at Grade " .. WheelTexts.GRADES[m.grade + 1] .. ", not " .. WheelTexts.GRADES[m.own + 1] .. ": capped by the mod before it on the gem)", QUIET)
 			end
 		end
 	end

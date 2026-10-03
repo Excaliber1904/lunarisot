@@ -166,14 +166,12 @@ return function(t)
 		end
 		t.check(cut, "not reachable: the cut-off slice is found")
 	end
-	-- our server is stricter than the official planner at slot 3 (its list never counts slot 2)
-	w = decoded("K0Y5iWwsDAMI0BBFK8jRiwgf9IAAA", "slot 3, planner-only")
+	-- slot 3 opened through slot 2: the official planner takes it, and our server too since its neighbour list has slot 2
+	-- (deploy/canary/fixes/b08-slot-3-neighbour.diff; before, the list named slot 8 twice)
+	w = decoded("K0Y5iWwsDAMI0BBFK8jRiwgf9IAAA", "slot 3 through slot 2")
 	if w then
-		local cut3 = false
-		for _, p in ipairs(M.problems(M.newState({ vocation = 1, points = 4000, slots = w.slots }))) do
-			cut3 = cut3 or (p.kind == "cut" and p.slot == 3)
-		end
-		t.check(cut3, "slot 3: a code the official planner takes is caught by our server's own neighbour list")
+		local problems = M.problems(M.newState({ vocation = 1, points = 4000, slots = w.slots }))
+		t.check(#problems == 0 and w.slots[3] > 0, "slot 3: a code the official planner takes is taken by our server's neighbour list too (" .. #problems .. " problems)")
 	end
 
 	-- errors in plain words

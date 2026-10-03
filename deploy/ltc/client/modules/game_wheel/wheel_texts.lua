@@ -36,7 +36,7 @@ T.SKILLS = {
 
 -- the 200-point slices' perks (key = the server's own name)
 T.INSTANT = {
-	battleInstinct = { name = "Battle Instinct", text = "With five or more monsters next to you, your shielding rises." },
+	battleInstinct = { name = "Battle Instinct", text = "With five or more monsters next to you, your shielding and melee fighting rise." },
 	battleHealing = { name = "Battle Healing", text = "Monsters that target you heal you a little, more when your health is low." },
 	positionalTactics = { name = "Positional Tactics", text = "No monster next to you: more distance fighting. Otherwise: more holy and healing magic." },
 	ballisticMastery = { name = "Ballistic Mastery", text = "Bolts deal more critical damage; arrows pierce part of a monster's physical and holy protection." },
@@ -49,7 +49,7 @@ T.INSTANT = {
 
 -- the revelation perks (key = the server's own name; avatars by their group); spell: the spell whose icon shows it
 T.REVELATION = {
-	giftOfLife = { name = "Gift of Life", text = "A killing blow you would barely not survive leaves you alive and heals you. It then rests for hours." },
+	giftOfLife = { name = "Gift of Life", text = "A killing blow you would barely not survive leaves you alive and heals you. It then rests for hours, counting down only while you fight." },
 	executionersThrow = { name = "Executioner's Throw", spell = "Executioner's Throw", text = "A throw that hits weakened targets much harder and bounces to others." },
 	divineGrenade = { name = "Divine Grenade", spell = "Divine Grenade", text = "A holy grenade that bursts after a moment." },
 	beamMastery = { name = "Beam Mastery", spell = "Great Death Beam", text = "Teaches Great Death Beam." },
@@ -57,7 +57,7 @@ T.REVELATION = {
 	spiritualOutburst = { name = "Spiritual Outburst", spell = "Spiritual Outburst", text = "A burst of spirit that chains between targets." },
 	combatMastery = { name = "Combat Mastery", text = "Stronger attacks and defence in close combat." },
 	divineEmpowerment = { name = "Divine Empowerment", spell = "Divine Empowerment", text = "Holy ground that strengthens you while you stand on it." },
-	drainBody = { name = "Drain Body", text = "Your weakening spells also drain mana." },
+	drainBody = { name = "Drain Body", text = "Monsters weakened by your spells give you mana and life back when you hit them." },
 	twinBurst = { name = "Twin Bursts", spell = "Terra Burst", text = "Teaches Terra Burst and Ice Burst." },
 	ascetic = { name = "Ascetic", text = "Strengthens your harmony." },
 	steel = { name = "Avatar of Steel", spell = "Avatar of Steel", text = "Become an avatar for a short time: less damage taken and every hit critical." },
@@ -153,7 +153,8 @@ function T.effectIcon(e)
 	return nil
 end
 
--- the effects to show (a mod's revelation entry comes twice in our server's data, bug 3: shown once)
+-- the effects to show (data made before b03-revelation-mastery-once.diff had a mod's revelation entry twice, the second
+-- marked direct: shown once)
 function T.shownEffects(effects)
 	local out = {}
 	for _, e in ipairs(effects or {}) do
@@ -255,6 +256,7 @@ T.HELP = {
 		lines = {
 			"Reveal a gem in the Gem Atelier, then place it in its quarter's vessel.",
 			"Fill that quarter's vessel slices: each one switches on one more of the gem's mods.",
+			"A gem whose size matches its vessel's stage adds a little damage and healing.",
 		},
 	},
 	{
@@ -262,7 +264,7 @@ T.HELP = {
 		lines = {
 			"Changes wait until you press Apply.",
 			"Adding points works anywhere.",
-			"Moving or removing points needs a protection zone (a temple, a depot, a house).",
+			"Moving or removing points, and changing gems or mods, needs a protection zone (a temple, a depot, a house, a boat).",
 		},
 	},
 }

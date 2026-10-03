@@ -3,7 +3,7 @@
 -- no longer match. Vocations: 1 Knight, 2 Paladin, 3 Sorcerer, 4 Druid, 5 Monk. Domains: 0 Green (top left),
 -- 1 Red (top right), 2 Blue (bottom left), 3 Purple (bottom right). Mod grades: index 1-4 = Canary's grades 0-3.
 WheelData = {
-	focusSpells = { "Eternal Winter", "Hell's Core", "Rage of the Skies", "Wrath of Nature" },
+	focusSpells = { "Hell's Core", "Rage of the Skies" },
 	gems = {
 		fragments = { greater = 46626, lesser = 46625 },
 		items = {
@@ -13,6 +13,7 @@ WheelData = {
 			{ 44611, 44612, 44613 },
 			{ 49371, 49372, 49373 },
 		},
+		limit = 600,
 		reveal = { 125000, 1000000, 6000000 },
 		rotate = { 125000, 250000, 500000 },
 	},
@@ -1617,19 +1618,19 @@ WheelData = {
 					},
 					{
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 250 },
 							{ element = "fire", kind = "resist", value = 100 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 275 },
 							{ element = "fire", kind = "resist", value = 110 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 300 },
 							{ element = "fire", kind = "resist", value = 120 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 375 },
 							{ element = "fire", kind = "resist", value = 150 },
 						},
 					},
@@ -1712,19 +1713,19 @@ WheelData = {
 					},
 					{
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 250 },
 							{ element = "energy", kind = "resist", value = 100 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 275 },
 							{ element = "energy", kind = "resist", value = 110 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 300 },
 							{ element = "energy", kind = "resist", value = 120 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 375 },
 							{ element = "energy", kind = "resist", value = 150 },
 						},
 					},
@@ -1807,19 +1808,19 @@ WheelData = {
 					},
 					{
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 250 },
 							{ element = "earth", kind = "resist", value = 100 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 275 },
 							{ element = "earth", kind = "resist", value = 110 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 300 },
 							{ element = "earth", kind = "resist", value = 120 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 375 },
 							{ element = "earth", kind = "resist", value = 150 },
 						},
 					},
@@ -1902,19 +1903,19 @@ WheelData = {
 					},
 					{
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 250 },
 							{ element = "ice", kind = "resist", value = 100 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 275 },
 							{ element = "ice", kind = "resist", value = 110 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 300 },
 							{ element = "ice", kind = "resist", value = 120 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 375 },
 							{ element = "ice", kind = "resist", value = 150 },
 						},
 					},
@@ -1981,16 +1982,16 @@ WheelData = {
 					},
 					{
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 500 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 550 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 600 },
 						},
 						{
-							{ kind = "stat", stat = "capacity", value = 0 },
+							{ kind = "stat", stat = "capacity", value = 750 },
 						},
 					},
 				},
@@ -2000,7 +2001,7 @@ WheelData = {
 		basicOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45, 46, 47, 48 },
 		gradeMultipliers = { 1, 1.1, 1.2, 1.5 },
 		pool1 = { 3, 5, 6, 4, 30, 31, 37, 48, 38, 41, 39, 40, 33, 34, 35, 36, 44, 45, 46, 47 },
-		pool2 = { 3, 5, 6, 4, 0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 },
+		pool2 = { 3, 5, 6, 4, 0, 1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 },
 		supreme = {
 			[0] = {
 				grades = {
@@ -2112,19 +2113,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 0, kind = "revelation", value = 150 },
-						{ direct = true, domain = 0, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 0, kind = "revelation", value = 165 },
-						{ direct = true, domain = 0, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 0, kind = "revelation", value = 180 },
-						{ direct = true, domain = 0, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 0, kind = "revelation", value = 225 },
-						{ direct = true, domain = 0, kind = "revelation", value = 225 },
 					},
 				},
 				key = "General_RevelationMastery_GiftOfLife",
@@ -2650,19 +2647,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 3, kind = "revelation", value = 150 },
-						{ direct = true, domain = 3, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 165 },
-						{ direct = true, domain = 3, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 180 },
-						{ direct = true, domain = 3, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 225 },
-						{ direct = true, domain = 3, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Knight_RevelationMastery_AvatarOfSteel",
@@ -2672,19 +2665,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 1, kind = "revelation", value = 150 },
-						{ direct = true, domain = 1, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 165 },
-						{ direct = true, domain = 1, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 180 },
-						{ direct = true, domain = 1, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 225 },
-						{ direct = true, domain = 1, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Knight_RevelationMastery_ExecutionersThrow",
@@ -2694,19 +2683,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 2, kind = "revelation", value = 150 },
-						{ direct = true, domain = 2, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 165 },
-						{ direct = true, domain = 2, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 180 },
-						{ direct = true, domain = 2, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 225 },
-						{ direct = true, domain = 2, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Knight_RevelationMastery_CombatMastery",
@@ -3238,19 +3223,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 3, kind = "revelation", value = 150 },
-						{ direct = true, domain = 3, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 165 },
-						{ direct = true, domain = 3, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 180 },
-						{ direct = true, domain = 3, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 225 },
-						{ direct = true, domain = 3, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Paladin_RevelationMastery_AvatarOfLight",
@@ -3260,19 +3241,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 1, kind = "revelation", value = 150 },
-						{ direct = true, domain = 1, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 165 },
-						{ direct = true, domain = 1, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 180 },
-						{ direct = true, domain = 1, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 225 },
-						{ direct = true, domain = 1, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Paladin_RevelationMastery_DivineGrenade",
@@ -3282,19 +3259,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 2, kind = "revelation", value = 150 },
-						{ direct = true, domain = 2, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 165 },
-						{ direct = true, domain = 2, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 180 },
-						{ direct = true, domain = 2, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 225 },
-						{ direct = true, domain = 2, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Paladin_RevelationMastery_DivineEmpowerment",
@@ -3786,19 +3759,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 3, kind = "revelation", value = 150 },
-						{ direct = true, domain = 3, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 165 },
-						{ direct = true, domain = 3, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 180 },
-						{ direct = true, domain = 3, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 225 },
-						{ direct = true, domain = 3, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Sorcerer_RevelationMastery_AvatarOfStorm",
@@ -3808,19 +3777,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 1, kind = "revelation", value = 150 },
-						{ direct = true, domain = 1, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 165 },
-						{ direct = true, domain = 1, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 180 },
-						{ direct = true, domain = 1, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 225 },
-						{ direct = true, domain = 1, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Sorcerer_RevelationMastery_BeamMastery",
@@ -3830,19 +3795,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 2, kind = "revelation", value = 150 },
-						{ direct = true, domain = 2, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 165 },
-						{ direct = true, domain = 2, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 180 },
-						{ direct = true, domain = 2, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 225 },
-						{ direct = true, domain = 2, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Sorcerer_RevelationMastery_DrainBody",
@@ -4334,19 +4295,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 3, kind = "revelation", value = 150 },
-						{ direct = true, domain = 3, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 165 },
-						{ direct = true, domain = 3, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 180 },
-						{ direct = true, domain = 3, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 225 },
-						{ direct = true, domain = 3, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Druid_RevelationMastery_AvatarOfNature",
@@ -4356,19 +4313,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 1, kind = "revelation", value = 150 },
-						{ direct = true, domain = 1, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 165 },
-						{ direct = true, domain = 1, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 180 },
-						{ direct = true, domain = 1, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 225 },
-						{ direct = true, domain = 1, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Druid_RevelationMastery_BlessingOfTheGrove",
@@ -4378,19 +4331,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 2, kind = "revelation", value = 150 },
-						{ direct = true, domain = 2, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 165 },
-						{ direct = true, domain = 2, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 180 },
-						{ direct = true, domain = 2, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 225 },
-						{ direct = true, domain = 2, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Druid_RevelationMastery_TwinBursts",
@@ -4451,14 +4400,14 @@ WheelData = {
 					},
 					{
 						{
-							bonus = { heal = 6 },
+							bonus = { heal = 7 },
 							kind = "spell",
 							spell = "Spirit Mend",
 						},
 					},
 					{
 						{
-							bonus = { heal = 6 },
+							bonus = { heal = 9 },
 							kind = "spell",
 							spell = "Spirit Mend",
 						},
@@ -4811,14 +4760,14 @@ WheelData = {
 				grades = {
 					{
 						{
-							bonus = { cooldown = 300 },
+							bonus = { cooldown = 150 },
 							kind = "spell",
 							spell = "Focus Serenity",
 						},
 					},
 					{
 						{
-							bonus = { cooldown = 300 },
+							bonus = { cooldown = 150 },
 							kind = "spell",
 							spell = "Focus Serenity",
 						},
@@ -4826,7 +4775,7 @@ WheelData = {
 					},
 					{
 						{
-							bonus = { cooldown = 300 },
+							bonus = { cooldown = 150 },
 							kind = "spell",
 							spell = "Focus Serenity",
 						},
@@ -4834,7 +4783,7 @@ WheelData = {
 					},
 					{
 						{
-							bonus = { cooldown = 300 },
+							bonus = { cooldown = 150 },
 							kind = "spell",
 							spell = "Focus Serenity",
 						},
@@ -4919,19 +4868,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 3, kind = "revelation", value = 150 },
-						{ direct = true, domain = 3, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 165 },
-						{ direct = true, domain = 3, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 180 },
-						{ direct = true, domain = 3, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 3, kind = "revelation", value = 225 },
-						{ direct = true, domain = 3, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Monk_RevelationMastery_AvatarOfBalance",
@@ -4941,19 +4886,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 1, kind = "revelation", value = 150 },
-						{ direct = true, domain = 1, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 165 },
-						{ direct = true, domain = 1, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 180 },
-						{ direct = true, domain = 1, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 1, kind = "revelation", value = 225 },
-						{ direct = true, domain = 1, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Monk_RevelationMastery_SpiritualBurst",
@@ -4963,19 +4904,15 @@ WheelData = {
 				grades = {
 					{
 						{ domain = 2, kind = "revelation", value = 150 },
-						{ direct = true, domain = 2, kind = "revelation", value = 150 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 165 },
-						{ direct = true, domain = 2, kind = "revelation", value = 165 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 180 },
-						{ direct = true, domain = 2, kind = "revelation", value = 180 },
 					},
 					{
 						{ domain = 2, kind = "revelation", value = 225 },
-						{ direct = true, domain = 2, kind = "revelation", value = 225 },
 					},
 				},
 				key = "Monk_RevelationMastery_Ascetic",
@@ -4997,12 +4934,12 @@ WheelData = {
 			},
 			supreme = {
 				{ fragments = 5, gold = 5000000 },
-				{ fragments = 15, gold = 12000000 },
+				{ fragments = 15, gold = 12500000 },
 				{ fragments = 30, gold = 75000000 },
 			},
 		},
 	},
-	monkQuest = { monksOnly = true, points = 10, shrines = 11 },
+	monkQuest = { monksOnly = false, points = 10, shrines = 11 },
 	pointsPerLevel = 1,
 	revelation = {
 		[0] = {
@@ -5079,7 +5016,7 @@ WheelData = {
 				group = "stages",
 				key = "drainBody",
 				spell = "Drain_Body_Spells",
-				spellsByStage = { 2, 3, 4 },
+				spellsByStage = { 1, 2, 3 },
 			},
 			{
 				group = "stages",
@@ -5179,7 +5116,6 @@ WheelData = {
 			ring = 3,
 		},
 		{
-			askedTwice = { 8 },
 			domain = 0,
 			full = {
 				{ vessel = 0 },
@@ -5191,7 +5127,7 @@ WheelData = {
 			max = 100,
 			minTotal = 125,
 			name = "GREEN_TOP_100",
-			openedBy = { 4, 9, 8 },
+			openedBy = { 4, 9, 8, 2 },
 			perPoint = {
 				{ health = 3 },
 				{ health = 2 },
@@ -5255,13 +5191,13 @@ WheelData = {
 					spells = { "Sharpshooter" },
 				},
 				{
-					spells = { "Eternal Winter", "Hell's Core", "Rage of the Skies", "Wrath of Nature" },
+					spells = { "Hell's Core", "Rage of the Skies" },
 				},
 				{
 					spells = { "Strong Ice Wave" },
 				},
 				{
-					spells = { "Sweeping Takedown" },
+					spells = { "Chained Penance" },
 				},
 			},
 			max = 200,
@@ -5445,7 +5381,7 @@ WheelData = {
 					spells = { "Terra Wave" },
 				},
 				{
-					spells = { "Chained Penance" },
+					spells = { "Flurry of Blows" },
 				},
 			},
 			max = 100,
@@ -5522,7 +5458,7 @@ WheelData = {
 					spells = { "Heal Friend" },
 				},
 				{
-					spells = { "Flurry of Blows" },
+					spells = { "Sweeping Takedown" },
 				},
 			},
 			max = 50,
@@ -5636,13 +5572,13 @@ WheelData = {
 					spells = { "Sharpshooter" },
 				},
 				{
-					spells = { "Eternal Winter", "Hell's Core", "Rage of the Skies", "Wrath of Nature" },
+					spells = { "Hell's Core", "Rage of the Skies" },
 				},
 				{
 					spells = { "Strong Ice Wave" },
 				},
 				{
-					spells = { "Sweeping Takedown" },
+					spells = { "Chained Penance" },
 				},
 			},
 			max = 50,
@@ -5847,7 +5783,7 @@ WheelData = {
 					spells = { "Terra Wave" },
 				},
 				{
-					spells = { "Chained Penance" },
+					spells = { "Flurry of Blows" },
 				},
 			},
 			max = 100,
@@ -5901,7 +5837,7 @@ WheelData = {
 					spells = { "Heal Friend" },
 				},
 				{
-					spells = { "Flurry of Blows" },
+					spells = { "Sweeping Takedown" },
 				},
 			},
 			max = 200,
@@ -6030,7 +5966,7 @@ WheelData = {
 	},
 	source = {
 		canary = "3.6.1",
-		fixes = {},
+		fixes = { "00-upstream-4117.diff", "00-upstream-4118.diff", "a01-workshop-mod-id.diff", "a02-save-check.diff", "a03-points-level-change.diff", "a04-place-rule.diff", "a05-protection-zone.diff", "a06-gem-index.diff", "a07-atelier-checks.diff", "b01-gift-of-life-rearm.diff", "b02-gift-of-life-countdown.diff", "b03-revelation-mastery-once.diff", "b04-grade-four-revelation.diff", "b05-revelation-stages.diff", "b06-rotate-socketed-gem.diff", "b08-slot-3-neighbour.diff", "b09-starter-gems.diff", "b10-last-gem.diff", "b11-net-weakness.diff", "b12-battle-instinct-melee.diff", "b13-monk-capacity-mods.diff", "b14-sorcerer-focus-spells.diff", "b15-runic-mastery.diff", "b16-small-fixes.diff", "c01-monk-spell-pairs.diff", "c02-augment-crit-chance.diff", "c03-monk-augments.diff", "c04-vessel-bonus.diff", "c05-grade-cap.diff", "c06-supreme-grade-cost.diff", "c07-monk-supreme-values.diff", "c08-second-mod-pool.diff", "c09-monk-quest-everyone.diff", "c10-drain-body-leech.diff", "d01-divine-grenade.diff" },
 	},
 	spells = {
 		{
@@ -6145,7 +6081,7 @@ WheelData = {
 			},
 			{
 				grades = {
-					{ criticalChance = 10, criticalDamage = 15 },
+					{ criticalDamage = 15 },
 					{ damage = 5 },
 				},
 				name = "Great Fire Wave",
@@ -6223,26 +6159,26 @@ WheelData = {
 			{
 				grades = {
 					{ additionalTarget = 1 },
-					{ additionalTarget = 2 },
+					{ damage = 18 },
 				},
 				name = "Chained Penance",
-				slots = { 13, 29 },
+				slots = { 6, 21 },
 			},
 			{
 				grades = {
 					{ lifeLeech = 5 },
-					{ damage = 12 },
+					{ damage = 15 },
 				},
 				name = "Flurry of Blows",
-				slots = { 16, 31 },
+				slots = { 13, 29 },
 			},
 			{
 				grades = {
 					{ manaLeech = 3 },
-					{ criticalChance = 10, criticalDamage = 25 },
+					{ criticalDamage = 25 },
 				},
 				name = "Sweeping Takedown",
-				slots = { 6, 21 },
+				slots = { 16, 31 },
 			},
 		},
 	},

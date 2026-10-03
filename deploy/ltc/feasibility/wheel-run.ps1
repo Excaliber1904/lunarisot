@@ -8,8 +8,9 @@
 # it logged out. The credentials file the client reads exists only during the run (never printed).
 # -RestoreOnly: a run that ended with "Wheel Tester NOT put back" kept its copies (wheel_suite_* tables); this puts them
 # back once the character is out of the game (the runner refuses to start while such copies exist).
-# -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in)
-param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 60)
+# -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in; the four
+# rounds take 176 s after that)
+param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 230)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\wheel\LunarisClient" }
