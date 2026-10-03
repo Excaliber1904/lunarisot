@@ -315,6 +315,7 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 | D-W11 | Payment marks; Apple Pay off; NOWPayments off at launch; PayPal pre-approval | owner 2026-10-02 |
 | D-W12 | Stock pages hidden; menu of working, current pages | pre-approved, to confirm |
 | D-W13 | No outside requests except checkout (outfit pictures ours since 2026-10-02) | pre-approved, to confirm; built |
+| D48-D50 | The polish (section 14): the look and the new moon everywhere, our own drawn scene; the character page (a privacy setting, earned outfits only); the Changelog from the launch and the extras | owner 2026-10-02 (details in the launch plan) |
 
 ## 12. Owner actions
 
@@ -328,7 +329,8 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
    (`social_discord`): the landing, the status bar and the social box show the Discord button only then.
 7. Confirm or change the pre-approved decisions (section 11) and the Discord choices (section 6).
 8. Real brand art when ready (logo, background, share picture): the theme takes it through `lunaris.css` and
-   `images/lunaris/`.
+   `images/lunaris/`. Since the polish (D48) the night scene, the moon, the favicons and the share picture are our own
+   drawings (`tools/moonart`); an artist's piece can replace them later.
 
 Done by the owner's word (2026-10-02): the launch at 00:00 in the game too; MyAAC's kathrine template deleted.
 
@@ -363,3 +365,56 @@ https://corporate.visa.com/en/about-visa/brand.html , https://en.bitcoin.it/wiki
 
 MyAAC: https://github.com/slawkens/myaac (branches 2.x, main, develop; details and commits in
 `deploy/upstream/myaac-2.0-alpha-to-main.md`).
+
+## 14. Polish: RubinOT study, audit and the new look (2026-10-02)
+
+Prompt `deploy/WEBSITE-POLISH-PROMPT.md`; the owner's picks are D48-D50 in `deploy/LAUNCH-PLAN.md`; every changed
+file is in `deploy/PATCHES.md` ("Website polish" rows).
+
+### RubinOT study (looked at, nothing copied)
+
+RubinOT (rubinot.com, .com.br) at 1280 and 375 px, with Gunzodus, Aurera and tibia.com for comparison:
+- **Background:** one large painted scene (a 3840 x 2160 WebP) fixed behind the page, covering the window, anchored at
+  the top, with its detail in the outer thirds that the columns leave free. Ours follows the idea, not the picture: a
+  scene drawn by our own code (`tools/moonart`): a 2560 x 1440 landscape painting (200 KB WebP: the castle cliff with
+  our banner, mountains, the lake, pines, fireflies), SVG layers for the sky (stars, twinkling stars, Milky Way, a few
+  moonlit clouds) and the moon with its glow and fog right of the columns. Phones get their own crop.
+- **Frame:** the logo centred over the scene, three columns, every box in an ornamental frame with a title band (icon,
+  small caps), the menu as framed buttons with icons, a status strip (download, players online). Ours: gold frames with
+  our crescent caps and corner marks, Marcellus SC titles (Uncial Antiqua only in the logo), item sprites as icons.
+- **Home:** a news ticker and the news. Ours keeps the landing first until the launch (owner) and puts the News Ticker
+  and the news first from the launch.
+- **Character pages:** the auction header's outfit square beside the item slots. Ours: a header card with the outfit on
+  its mount and the ten slots in the client's layout, then tabs.
+- **Lists:** pictures where players look for them (top players, creatures). Ours: a podium for the top three on the
+  highscores, even creature pictures, outfits in the online list.
+
+### Audit before the polish
+
+39 pages at 1280 and 375 px (`logs/page-check-polish-before/`): no page scroll, overflow, script error or outside
+request. What looked wrong (all changed unless noted):
+- the top of every page was weak (logo in the left column); frames were plain 1 px lines nested three deep; bands had
+  no icons and the first band often repeated the page title; Uncial titles read badly ("Douses", "Dalf Moon").
+- texts of 9-11 px; three table styles (theme, old MyAAC grids, DataTables); grey (#4a4a4a) active states outside the
+  palette; orphan cards on the last row; tabs in three shapes; payment marks in four sizes.
+- stock MyAAC words ("Here you can get detailed information...", "The requested URL... was not found"), lowercase
+  labels, "This house dont have any beds", six date formats.
+- weak or missing empty states (bans, characters, houses, the team page); the character page's outfit lying on the
+  table like a stamp; the house picture showing stripes; the guild page breaking words.
+- phones: the same ~1,300 px of side boxes under every page; wide tables cut (spells, guild members, Hall of Fame);
+  hover-only hints.
+- **Not changed here (tracked in the launch plan):** the support address placeholder in Rules, Terms and Refunds (the
+  owner publishes it before the launch); the text pages as plain text; the in-game `!serverinfo` spell wording (a game
+  file); MyAAC's `images/news` icons in Admin > News; the length of Server Info on phones.
+
+### What the polish built
+
+- The theme and the night scene (D48), the home page before and after the launch with a News Ticker, the character page
+  with mounts, equipment and a privacy setting (D49), every MyAAC page in the theme, the plugin pages restyled, a
+  friendly 404, the Changelog from the launch (D50), Highscores with a podium, guilds and houses as cards, empty states.
+- The new moon in the logo, the favicons, the home-screen icon and the share picture (D48).
+- On phones the side boxes show only under the home page; wide tables scroll inside their box.
+- The VPS: nginx compresses CSS, scripts and SVG and lets browsers keep the site's pictures, fonts and styles a week.
+
+Checked: the website tests (18 files, 691 checks) on the live site, the web crawl (150 pages, 0 problems) and the page
+check (40 pages x 1280/375, nothing flagged but the 404 test page) after the merge (`logs/page-check-polish-after/`).
