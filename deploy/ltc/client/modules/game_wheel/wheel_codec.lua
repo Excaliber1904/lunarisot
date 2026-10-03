@@ -214,7 +214,9 @@ function C.inflate(input)
 						all[index] = sym
 						index = index + 1
 					else
-						local len, rep = 0, 0
+						-- 16: the last length again, 17 and 18: zeros
+						local len = 0
+						local rep
 						if sym == 16 then
 							if index == 0 then
 								error("a broken table", 0)

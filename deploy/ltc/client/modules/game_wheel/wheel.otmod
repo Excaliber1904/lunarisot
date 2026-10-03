@@ -4,6 +4,6 @@ Module
   author: LunarisOT
   sandboxed: true
   // data and rules first, then the parts, the tabs and the window
-  scripts: [ wheel_data, wheel_texts, wheel_model, wheel_codec, wheel_protocol, wheel_ui, wheel_cip, wheel_canvas, wheel_view, wheel_atelier, wheel_workshop, wheel ]
+  scripts: [ wheel_data, wheel_texts, wheel_model, wheel_codec, wheel_protocol, wheel_ui, wheel_cip, wheel_canvas, wheel_view, wheel_atelier, wheel_workshop, wheel_presets, wheel ]
   @onLoad: init()
   @onUnload: terminate()

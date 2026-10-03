@@ -216,6 +216,37 @@ function actions.apply()
 	refreshAll()
 end
 
+-- a preset into the draft (slots, vessels by domain), or the server's wheel again when slots is nil
+function actions.loadWheel(slots, vessels)
+	remember()
+	if not slots then
+		state.draft = WheelModel.copy(state.base)
+		state.preset = nil
+	else
+		for i = 1, 36 do
+			state.draft.slots[i] = slots[i] or 0
+		end
+		state.draft.vessels = {}
+		for domain, index in pairs(vessels or {}) do
+			state.draft.vessels[domain] = index
+		end
+	end
+	state.pathPreview = nil
+	refreshAll()
+end
+
+function actions.hasChanges()
+	return hasChanges()
+end
+
+function actions.notice(text)
+	notice(text)
+end
+
+function actions.presetsChanged()
+	fillPresets()
+end
+
 function actions.searchChanged(text)
 	state.search = text
 	refreshAll()
@@ -352,13 +383,39 @@ local function onTabChange(_, tab)
 	refreshAll()
 end
 
-local function fillPresets()
-	local combo = window.presetCombo
-	combo:clearOptions()
-	combo:addOption(tr("Current Wheel"), "current")
-	for _, preset in ipairs(state.presets or {}) do
-		combo:addOption(preset.name .. " (" .. WheelTexts.number(preset.points or 0) .. ")", preset.name)
+-- the header's list: the current wheel and every preset (with its points); choosing one loads it into the draft
+function fillPresets()
+	if not window then
+		return
 	end
+	local combo = window.presetCombo
+	combo.filling = true
+	combo:clearOptions()
+	combo:addOption(tr("Current Wheel"), 0)
+	for i, preset in ipairs(WheelPresets.list()) do
+		combo:addOption(preset.name .. " (" .. WheelTexts.number(preset.points or 0) .. ")", i)
+	end
+	combo:setCurrentOptionByData(state.preset or 0, true)
+	combo.filling = false
+end
+
+local function onPresetChosen(combo, _, index)
+	if combo.filling then
+		return
+	end
+	local list = WheelPresets.list()
+	local entry = list[index]
+	WheelPresets.load(entry, function()
+		state.preset = entry and index or nil
+	end)
+	-- (the list shows what is loaded: if the player kept editing, it goes back)
+	scheduleEvent(function()
+		if window then
+			combo.filling = true
+			combo:setCurrentOptionByData(state.preset or 0, true)
+			combo.filling = false
+		end
+	end, 50)
 end
 
 local function createWindow()
@@ -388,6 +445,11 @@ local function createWindow()
 	local workshopTab = window.tabBar:addTab(tr("Fragment Workshop"), g_ui.createWidget("WheelWorkshopPanel"))
 	workshopTab.wheelKey = "workshop"
 	currentTab = "wheel"
+	WheelPresets.attach(state, actions)
+	window.presetCombo.onOptionChange = onPresetChosen
+	WheelUI.onTap(window.presetsButton, function()
+		WheelPresets.open()
+	end)
 	WheelAtelier.attach(state, actions)
 	WheelWorkshop.attach(state, actions)
 	WheelView.build(wheelPanel, state, actions)
@@ -401,6 +463,7 @@ local function createWindow()
 end
 
 local function destroyWindow()
+	WheelPresets.close()
 	WheelUI.hideCard()
 	WheelView.destroy()
 	WheelAtelier.destroy()
@@ -540,7 +603,6 @@ local function onWheel(w)
 	local oldDraft = keep and state.draft or nil
 	local hadChanges = keep and hasChanges()
 	adopt(stateFrom(w, own and "live" or "readonly"))
-	state.presets = loadPresets()
 	if applying then
 		-- what the server kept against what was sent
 		local refused = {}
@@ -577,26 +639,6 @@ local function onTextMessage(_, text)
 			WheelNet.requestWheel()
 		end, 1100)
 	end
-end
-
--- ------------------------------------------------------------------------------------------- presets (g_settings)
-local function characterKey()
-	local player = g_game.getLocalPlayer()
-	return player and (SETTINGS .. "/presets/" .. player:getName()) or (SETTINGS .. "/presets/preview")
-end
-
-function loadPresets()
-	local list = {}
-	local stored = g_settings.getNode(characterKey()) or {}
-	for _, entry in pairs(stored) do
-		if type(entry) == "table" and entry.name then
-			list[#list + 1] = { name = entry.name, code = entry.code, points = tonumber(entry.points) or 0, order = tonumber(entry.order) or 0 }
-		end
-	end
-	table.sort(list, function(a, b)
-		return a.order < b.order
-	end)
-	return list
 end
 
 -- ------------------------------------------------------------------------------------------- preview
@@ -659,7 +701,6 @@ function preview(tabName, _, colourBlind, selected, mobile)
 		s.mode = "live"
 		s.canTakeOut = true
 		s.demo = { BANK_BALANCE = 48250000, GOLD_EQUIPPED = 1234567, LESSER_GEMS = 12, REGULAR_GEMS = 4, GREATER_GEMS = 1, LESSER_FRAGMENT = 23, GREATER_FRAGMENT = 6 }
-		s.presets = { { name = "Hunting", points = 520 }, { name = "Boss Fights", points = 520 }, { name = "Team Hunt", points = 498 } }
 		local base = WheelModel.newState(w)
 		base.vessels = vesselsFrom(w)
 		-- a saved wheel: the paths to a few perks filled, centre first
@@ -682,6 +723,8 @@ function preview(tabName, _, colourBlind, selected, mobile)
 				break
 			end
 		end
+		local saved = WheelCodec.encode(4, base.slots, {})
+		s.presets = { { name = "Hunting", points = WheelModel.spent(base), code = saved }, { name = "Boss Fights", points = WheelModel.spent(base), code = saved }, { name = "Team Hunt", points = WheelModel.spent(base), code = saved } }
 		s.history = { WheelModel.copy(base) }
 		s.selected = selected or 8
 		if not WheelModel.isOpen(s.draft, s.selected) then

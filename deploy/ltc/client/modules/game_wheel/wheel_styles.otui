@@ -496,3 +496,129 @@ WheelConfirmWindow < LunarisWindow
     anchors.right: parent.right
     margin-bottom: 14
     margin-right: 18
+
+// presets: a row of the list (the name, the points), the window, and a one-line question (a name, a code)
+WheelPresetRow < UIWidget
+  height: 30
+  background-color: #ffffff09
+  border-width: 1
+  border-color: #00000000
+  focusable: false
+  $hover:
+    background-color: #ffffff14
+  $checked:
+    border-color: #f0d68a
+    background-color: #ffffff14
+
+  Label
+    id: name
+    font: verdana-11px-rounded
+    color: #ffffff
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: info
+    font: verdana-11px-rounded
+    color: #9aa3c0
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    text-auto-resize: true
+    phantom: true
+
+WheelPresetsWindow < LunarisWindow
+  size: 560 430
+  @onEscape: self.closeButton:onClick()
+
+  UIWidget
+    id: list
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 40
+    margin-left: 18
+    size: 320 300
+    layout:
+      type: verticalBox
+      spacing: 3
+
+  UIWidget
+    id: buttons
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 40
+    margin-right: 18
+    width: 190
+    height: 340
+    layout:
+      type: verticalBox
+      spacing: 5
+
+  UIWidget
+    id: notes
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 18
+    margin-bottom: 14
+    width: 320
+    height: 56
+    layout:
+      type: verticalBox
+      spacing: 1
+
+WheelInputWindow < LunarisWindow
+  size: 460 200
+  @onEscape: self.cancel:onClick()
+
+  Label
+    id: question
+    font: verdana-11px-rounded
+    color: #dfe4f6
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 42
+    margin-left: 18
+    text-auto-resize: true
+
+  LunarisTextEdit
+    id: field
+    anchors.top: question.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    margin-left: 18
+    margin-right: 18
+
+  Label
+    id: problem
+    font: verdana-11px-rounded
+    color: #f5965a
+    anchors.top: field.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    margin-left: 18
+    margin-right: 18
+    height: 30
+    text-wrap: true
+
+  LunarisDarkButton
+    id: cancel
+    !text: tr('Cancel')
+    size: 110 28
+    anchors.bottom: parent.bottom
+    anchors.right: ok.left
+    margin-bottom: 14
+    margin-right: 8
+
+  LunarisGoldButton
+    id: ok
+    !text: tr('OK')
+    size: 120 28
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 14
+    margin-right: 18

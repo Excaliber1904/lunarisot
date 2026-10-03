@@ -56,6 +56,8 @@ LunarisDarkButton < UIButton
   $pressed:
     image-source: /images/lunaris/button_dark_pressed
     text-offset: 0 1
+  $disabled:
+    color: #dfe4f650
 
 // the event schedule on the login screen: a column header ("Active", "Tomorrow" or the next day with events) and its
 // column of events. The children have the ids UICalendar works with; the day number and the "seasonal" mark stay
