@@ -196,6 +196,23 @@ final class Site
 .srv .srv-legend .srv-band { padding: 1px 8px; border-radius: 999px; }
 .srv .srv-important { margin: 4px 0 0; }
 .srv .srv-et-yours { color: var(--lx-ink-soft, #5c4a33); font-weight: normal; }
+/* phones (website chat 2, Part 5): sections fold to their title, a compact way to jump, Back to Top */
+.srv .srv-pick[hidden] { display: none; }
+.srv .srv-totop { display: none; }
+.srv .srv-pick { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.srv .srv-pick__label { color: var(--lx-ink-soft, #5c4a33); font-size: 12px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
+.srv .srv-pick__select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid rgba(120, 88, 36, .45); border-radius: var(--lx-radius, 6px); background: #fffaf0; color: var(--lx-ink, #2b2115); font: 15px/1.3 var(--lx-text, Verdana, Arial, sans-serif); }
+@media (max-width: 800px) {
+	.srv .srv-totop { display: block; margin: 10px 0 0; text-align: right; font-size: 13px; }
+	.srv .srv-totop a::before { content: '\2191\00a0'; }
+	.srv.srv--phone .site-anchor:not(#top) .CaptionContainer { position: relative; padding-right: 34px; cursor: pointer; }
+	.srv.srv--phone .site-anchor:not(#top) .CaptionContainer::after { content: '\2212'; position: absolute; right: 12px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border: 1px solid rgba(240, 214, 138, .6); border-radius: 50%; color: var(--lx-gold-light, #f0d68a); font: bold 15px/21px var(--lx-text, Verdana, Arial, sans-serif); text-align: center; }
+	.srv.srv--phone .site-anchor.is-folded:not(#top) .CaptionContainer::after { content: '+'; }
+	.srv.srv--phone .site-anchor.is-folded .TableContainer > table { display: none; }
+	.srv.srv--phone .site-anchor:not(#top) + br { display: none; }
+	.srv.srv--phone .site-anchor:not(#top) { margin-bottom: 8px; }
+	.srv.srv--phone .srv-jump { display: none; } /* the drop-down list instead (D-W17) */
+}
 
 @media (max-width: 760px) {
 	.land .land-pillars, .land .land-packs { grid-template-columns: minmax(0, 1fr); }

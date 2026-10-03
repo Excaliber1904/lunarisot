@@ -27,5 +27,6 @@ echo (static function (): string {
 		'picture' => [Site::class, 'picture'],
 		'box' => [Site::class, 'box'],
 	]);
+	// phones (website chat 2, Part 5; owner D-W17, 2026-10-03): the sections fold, a drop-down list to jump, Back to Top
 	return Site::styles() . '<div class="srv" id="srv">' . $html . '</div>' . ServerInfo::script();
 })();

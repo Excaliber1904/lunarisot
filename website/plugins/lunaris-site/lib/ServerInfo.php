@@ -114,15 +114,21 @@ final class ServerInfo
 
 		// ---------------------------------------------------------------------------------------- the top
 		$jump = '<nav class="lx-jump srv-jump" aria-label="Sections">';
+		$options = '';
 		foreach ($doc['sections'] as $section) {
 			[$kind, $id] = self::icon($section['title'], self::SECTION_ICONS);
 			// short labels: "What differs from real Tibia (and why)" -> "What differs from real Tibia"
 			$label = trim((string)preg_replace('/\s*\([^()]*\)/', '', $section['title'])) ?: $section['title'];
 			$jump .= '<a href="' . Markdown::e($here . '#' . $section['id']) . '">' . $picture($kind, $id, 24) . '<span>' . Markdown::inline($label) . '</span></a>';
+			$options .= '<option value="' . Markdown::e($section['id']) . '">' . Markdown::e(Markdown::plain($label)) . '</option>';
 		}
 		$jump .= '</nav>';
+		// phones (website chat 2, Part 5): a drop-down list instead of the pills (shown by the page script; without
+		// JavaScript the pills stay)
+		$pick = '<p class="srv-pick" hidden><label class="srv-pick__label" for="srv-pick">Jump to a Section</label>'
+			. '<select class="srv-pick__select" id="srv-pick"><option value="">Choose a section</option>' . $options . '</select></p>';
 		$intro = '<p class="srv-lead">Every rate and rule on ' . Markdown::e($env['server']) . ', in one place. In the game, <code>!serverinfo</code> shows the same values.</p>'
-			. '<p class="srv-updated">Updated ' . Markdown::e(date('F j, Y', $env['updated'])) . '</p>' . $jump;
+			. '<p class="srv-updated">Updated ' . Markdown::e(date('F j, Y', $env['updated'])) . '</p>' . $jump . $pick;
 		$html = $box(Markdown::inline($doc['title'] !== '' ? $doc['title'] : 'Rates and rules'), $intro, 'top');
 
 		// ---------------------------------------------------------------------------------------- the sections
@@ -151,12 +157,17 @@ final class ServerInfo
 				$body .= '<div class="lx-note srv-important"><b>Important:</b> loyalty is earned with time only and is never sold.'
 					. (str_contains($text, 'vip days do not add loyalty') ? ' VIP days do not add to it.' : '') . '</div>';
 			}
+			// phones: a way back up at the end of every section (website chat 2, Part 5)
+			$body .= '<p class="srv-totop"><a href="' . Markdown::e($here . '#top') . '">Back to Top</a></p>';
 			$html .= $box($picture($kind, $id, 24) . '<span>' . Markdown::inline($section['title']) . '</span>', $body, $section['id']);
 		}
 		return $html;
 	}
 
-	/** Adds "(your time: 12:00)" after each "06:00 US Eastern" when the visitor's clock is in another zone. */
+	/**
+	 * Adds "(your time: 12:00)" after each "06:00 US Eastern" when the visitor's clock is in another zone; on phones the
+	 * sections fold and a drop-down list jumps to them (D-W17).
+	 */
 	public static function script(): string
 	{
 		return <<<'HTML'
@@ -188,6 +199,66 @@ final class ServerInfo
 		note.textContent = ' (your time: ' + new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(at) + ')';
 		el.appendChild(note);
 	});
+})();
+(function () {
+	// Phones (website chat 2, Part 5; owner D-W17): every section folds to its title (a tap opens it; At a Glance, or the
+	// section the address names, starts open), a drop-down list jumps to a section, and any link to a section opens it
+	// first. Without JavaScript everything stays open, with the pills.
+	var srv = document.getElementById('srv');
+	if (!srv || !window.matchMedia) { return; }
+	var phone = window.matchMedia('(max-width: 800px)');
+	var sections = Array.prototype.filter.call(srv.querySelectorAll('.site-anchor'), function (s) { return s.id && s.id !== 'top'; });
+	var open = function (section, on) {
+		section.classList.toggle('is-folded', !on);
+		var head = section.querySelector('.CaptionContainer');
+		if (head) { head.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+	};
+	var find = function (id) { for (var i = 0; i < sections.length; i++) { if (sections[i].id === id) { return sections[i]; } } return null; };
+	var go = function (id) {
+		var section = find(id);
+		if (!section) { return; }
+		open(section, true);
+		section.scrollIntoView({ block: 'start' });
+		if (history.replaceState) { history.replaceState(null, '', '#' + id); }
+	};
+	var setUp = function () {
+		srv.classList.toggle('srv--phone', phone.matches);
+		var wanted = location.hash.length > 1 && find(location.hash.slice(1)) ? location.hash.slice(1) : (sections[0] ? sections[0].id : '');
+		sections.forEach(function (section) {
+			var head = section.querySelector('.CaptionContainer');
+			if (!head) { return; }
+			if (phone.matches) {
+				head.setAttribute('role', 'button');
+				head.setAttribute('tabindex', '0');
+				open(section, section.id === wanted);
+			} else {
+				head.removeAttribute('role');
+				head.removeAttribute('tabindex');
+				head.removeAttribute('aria-expanded');
+				section.classList.remove('is-folded');
+			}
+		});
+		var pick = srv.querySelector('.srv-pick');
+		if (pick) { pick.hidden = !phone.matches; }
+	};
+	sections.forEach(function (section) {
+		var head = section.querySelector('.CaptionContainer');
+		if (!head) { return; }
+		var toggle = function () { if (phone.matches) { open(section, section.classList.contains('is-folded')); } };
+		head.addEventListener('click', toggle);
+		head.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+	});
+	var select = srv.querySelector('.srv-pick__select');
+	if (select) { select.addEventListener('change', function () { if (select.value) { go(select.value); select.value = ''; } }); }
+	srv.addEventListener('click', function (e) {
+		var a = e.target.closest ? e.target.closest('a[href*="#"]') : null;
+		if (!a || !phone.matches) { return; }
+		var id = a.getAttribute('href').split('#')[1];
+		if (id === 'top') { return; }
+		if (find(id)) { e.preventDefault(); go(id); }
+	});
+	setUp();
+	if (phone.addEventListener) { phone.addEventListener('change', setUp); }
 })();
 </script>
 HTML;

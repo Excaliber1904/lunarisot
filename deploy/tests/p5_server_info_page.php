@@ -123,6 +123,12 @@ preg_match_all('~href="([^"]+)"~', $jump, $links);
 check(count($links[1]) === $sections, "the jump bar has a link to each of the $sections sections");
 $bad = array_filter($links[1], static fn($href) => !preg_match('~^/(index\.php/)?server-info#[a-z0-9-]+$~', $href) || !str_contains($page, 'id="' . substr($href, strpos($href, '#') + 1) . '"'));
 check($links[1] && !$bad, 'every jump link carries the page path (/server-info#...) and has its section' . ($bad ? ': ' . implode(', ', $bad) : ''));
+// phones (website chat 2, Part 5; D-W17): a drop-down list with every section (shown by the script, hidden without it),
+// the sections fold (the script, every section's content still in the page), and Back to Top at the end of each
+preg_match_all('~<option value="([a-z0-9-]+)">~', $page, $opts);
+check(str_contains($page, '<p class="srv-pick" hidden>') && $opts[1] === array_map(static fn($h) => substr($h, strpos($h, '#') + 1), $links[1]), 'phones: a "Jump to a Section" list with the same ' . count($opts[1]) . ' sections, shown only by the script');
+check(str_contains($body, "srv.classList.toggle('srv--phone', phone.matches);") && str_contains($body, "section.classList.toggle('is-folded', !on);") && str_contains($body, "window.matchMedia('(max-width: 800px)')"), 'phones: the sections fold to their titles (the page script)');
+check(substr_count($page, '<p class="srv-totop"><a href="') === $sections, "phones: Back to Top at the end of each of the $sections sections");
 check(!preg_match('/href="#/', $page), 'no bare #anchor links');
 $c = curl_init(SITE . '//evil.example/?subtopic=server-info');
 curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_PATH_AS_IS => true]);
