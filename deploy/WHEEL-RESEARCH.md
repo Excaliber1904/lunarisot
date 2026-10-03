@@ -1,0 +1,686 @@
+# Wheel of Destiny for the Lunaris Client: research (2026-10-03)
+
+Gathered in the Helper 2 chat for the chat that builds the wheel (D52, prompt `deploy/WHEEL-AND-LOGIN-ART-PROMPT.md`).
+Six read-only research passes:
+- real Tibia (TibiaWiki, tibia.com);
+- our server's own code (Canary v3.6.1 in `server/src`, read, never run);
+- OTClient 4.1's code (GitHub, tag 4.1 and main);
+- the Standard Client 15.11 in `client\` and RubinOT's client, looked at only;
+- Aurera, Gunzodus and other servers' public pages.
+
+Nothing was copied from CipSoft, RubinOT or OTClient's proprietary wheel module.
+
+**How to use this file:** the numbers that matter for our players are the ones **our server computes**. Section 2 holds them, from Canary's source with file and line. Real Tibia's numbers (section 1) explain the names and the expected behaviour, but real Tibia changed the wheel after 15.11 (the "Vocation Adjustments 2026", version 15.25, June 2026). So where the two differ, **our server wins**, and the window must show what our server does.
+
+Every fact here was read, not run: check each one against the source and in the game before relying on it. Line numbers are for the files as they were on 2026-10-03.
+
+Path keys (under `server\src` unless the path starts otherwise):
+
+| Key | Path |
+|---|---|
+| PW | `creatures\players\components\wheel\player_wheel.cpp` |
+| PWH | `creatures\players\components\wheel\player_wheel.hpp` |
+| WDEF | `creatures\players\components\wheel\wheel_definitions.hpp` |
+| WG | `creatures\players\components\wheel\wheel_gems.cpp` |
+| EN | `enums\player_wheel.hpp` |
+| IOW | `io\io_wheel.cpp` |
+| PG | `server\network\protocol\protocolgame.cpp` |
+| GM | `game\game.cpp` |
+| PL | `creatures\players\player.cpp` |
+| DP | `server\data` (relative to the repo root) |
+
+---
+
+## 1. What players expect (real Tibia)
+
+**Who can use it**
+- A promoted character on a Premium account, level 51 or higher.
+- A free account can look at the wheel, but it does nothing for them.
+- Our server: `freePremium = true`, so every account counts as Premium.
+
+**Points**
+- One promotion point per level above 50.
+- Extra points:
+  - five promotion scrolls, worth 3, 5, 9, 13 and 20 (50 in total);
+  - the monk quest (Path of Insight), 10;
+  - one point for every mod brought to its highest grade, up to 69 (46 basic and 23 supreme mods);
+  - the Hunting Task Shop, up to 50. It is not in the 15.11 client, and our server does not send it.
+
+**Layout**
+- 36 slices in four domains of nine slices.
+- Each domain holds 1,000 points: one slice of 50, two of 75, three of 100, two of 150 and one of 200.
+- A slice can take points only if it connects to the centre through full slices.
+- Each domain's points (plus some extras) unlock its **Revelation** perk in three stages, at 250, 500 and 1,000 points.
+
+**Perks**
+- **Dedication:** every point gives a small bonus (hit points, mana, capacity or mitigation), by vocation.
+- **Conviction:** a full slice gives its perk. These are spell augments in two grades, leech, +1 skill, vessel resonance, and the 200-slices' special perks.
+- **Revelation:**
+  - Gift of Life (top left, every vocation);
+  - a vocation spell (top right);
+  - the vocation's Avatar (bottom right);
+  - a vocation perk (bottom left).
+
+**Gem Atelier (December 2023)**
+- Gems:
+  - Gems come in lesser, regular and greater, one kind per vocation.
+  - Revealing a gem gives it a random domain and mods: lesser has 1 basic mod, regular 2 basic mods, greater 2 basic plus 1 supreme.
+- Vessels:
+  - Each domain has one vessel; a gem goes into the vessel of its own domain.
+  - The vessel's resonance (how many of the domain's 3 vessel slices are full) decides which of the gem's mods work.
+- Actions:
+  - Gems can be locked, moved one domain on (for gold), and dismantled into fragments. The last gem of a domain can never be dismantled.
+  - Every change needs a temple.
+
+**Fragment Workshop (summer 2024)**
+- Lesser and greater fragments raise a mod from grade I to II, III and IV.
+- A grade belongs to the mod, not to one gem: every gem with that mod gains.
+- A mod at grade IV gives one more promotion point.
+
+**Presets (June 2023)**
+- Several presets per character, switched in a temple.
+- Each preset has a name and can be imported and exported as a code.
+- The tibia.com planner reads and writes the same codes.
+
+**Rules shown in the Standard Client's help texts**
+- Right-click fills or empties a slice; modifier keys change the step.
+- A spell's cooldown never drops below half of its base cooldown.
+
+**Sources:** TibiaWiki (https://tibia.fandom.com/wiki/Wheel_of_Destiny and its sub-pages), tibia.com news (https://www.tibia.com/news/?subtopic=newsarchive&id=7336 and the update articles), and the Standard Client's own texts. Section 6 says how to check the 15.11-era numbers.
+
+---
+
+## 2. Our server (Canary v3.6.1): the numbers and the protocol
+
+`server\src` is the v3.6.1 release (`core.hpp:17-18`: release 3.6.1, client 1511), shipped with `server\canary.exe` (only strings compared).
+- **History and our changes:**
+  - `server\src` is not in git.
+  - No wheel file exists in `deploy\server-overrides`.
+  - The wheel datapack files (`wheel_scrolls.lua`, `gematelier.lua`, `ondroploot_gem_atelier.lua`) are unchanged since the baseline.
+- **Config** (`server\config.lua` 248-264):
+
+  | Key | Value |
+  |---|---|
+  | `wheelSystemEnabled` | true |
+  | `wheelPointsPerLevel` | 1 |
+  | `monkQuestTotalShrines` | 11 |
+  | `wheelMonkQuestBonus` | 10 |
+  | Rotate cost, lesser / regular / greater | 125,000 / 250,000 / 500,000 |
+  | Reveal cost, lesser / regular / greater | 125,000 / 1,000,000 / 6,000,000 |
+
+  `deploy\config-settings.lua` overrides none of these.
+
+### 2.1 Packets (15.11 has one layout; all little-endian)
+
+#### Client to server
+
+**0x61, open the wheel:** u32 ownerId.
+- It must be **the player's own creature id** (`g_game.getLocalPlayer():getId()`). Anything else only logs a server error.
+- Clicks within 250 ms of another UI action get "You are exhausted." (GM 11199-11217).
+
+**0xE5, Cyclopedia character info, type 12:** u32 0 (self), u8 12.
+- Opens the wheel the same way (GM 9557-9559).
+- Another character's id gets an error: nobody can view someone else's wheel.
+
+**0x62, save:** 36 × u16 (slices 1-36), then for each vessel in the order Green, Red, Blue, Purple: u8 hasGem, plus u16 gem index if 1.
+- Refused within **1,000 ms** of any UI action ("You are exhausted.", nothing sent back). Silently ignored if the wheel can't be used.
+- How it is checked: section 2.3.
+
+**0xE7, gem action:** u8 action, u8 param, plus u8 pos for action 4 only.
+
+| Action | What | param |
+|---|---|---|
+| 0 | Destroy (dismantle) | gem index |
+| 1 | Reveal | quality: 0 lesser, 1 regular, 2 greater |
+| 2 | Switch domain (rotate) | gem index |
+| 3 | Toggle lock | gem index |
+| 4 | Improve grade | fragment type: **0 = greater** (supreme mod), **1 = lesser** (basic mod). pos = the mod id |
+
+- Gem actions have a 250 ms exhaustion.
+- They have no level, promotion or premium check (GM 11234-11271).
+
+#### Server to client: 0x5F, the whole wheel (PW 1503-1547)
+
+| # | Type | Field | Notes |
+|---|---|---|---|
+| 1 | u32 | ownerId | |
+| 2 | u8 | canUse | **0 ends the packet here** |
+| 3 | u8 | options | 0 = not the owner; 1 = may add and remove (in a protection zone near a temple); 2 = may only add. See bug 11 |
+| 4 | u8 | vocation | 1 knight, 2 paladin, 3 sorcerer, 4 druid, 5 monk |
+| 5 | u16 | points | (level − 50) × `wheelPointsPerLevel` |
+| 6 | u16 | extraPoints | Scrolls used plus the monk bonus |
+| 7 | 36 × u16 | slice points | Slices 1-36 |
+| 8 | u16 n, then n × (u16 itemId, u8 points) | scrolls used | |
+| 9 | u8 | monk bonus | **Already inside extraPoints: don't add it twice** |
+| 10 | u8 n, then n × u16 | socketed gems | Revealed-gem indexes, in vessel order Green, Red, Blue, Purple, empty vessels skipped. The vessel isn't sent: take it from the gem's domain. 0x00FF means the gem is gone (bug 6) |
+| 11 | u16 n, then n gems | revealed gems | Each: u16 index (always 0..n-1), u8 locked, u8 domain (0 Green, 1 Red, 2 Blue, 3 Purple), u8 quality (0/1/2), u8 basic mod 1, [u8 basic mod 2 if quality ≥ 1], [u8 supreme mod if quality = 2] |
+| 12 | u8 46, then 46 × (u8 modId, u8 grade) | basic mod grades | |
+| 13 | u8 23, then 23 × (u8 modId, u8 grade) | supreme mod grades | The vocation's own 23 mods |
+
+- **Gem indexes are positions.** They change after a reveal or a destroy, so always redraw from the latest 0x5F.
+- **Resource balances (0xEE):** every 0x5F comes after seven 0xEE packets: u8 type, u64 value.
+
+  | Type | Value |
+  |---|---|
+  | 0x00 | bank |
+  | 0x01 | carried money |
+  | 0x51 / 0x52 / 0x53 | lesser / regular / greater gems of the player's vocation, carried only |
+  | 0x54 / 0x55 | lesser / greater fragments, carried plus stash |
+
+  OTClient keeps them: `g_game.getLocalPlayer():getResourceBalance(type)` and the signal `g_game.onResourcesBalanceChange`.
+- **0x5E, Gift of Life cooldown:** u8 1, u8 0, u32 remaining seconds, u32 total, u8 running. It is sent at login, on a zone change and after it fires; OTClient fires `g_game.onPassiveData(current, max, canDecay)`.
+- **What the server sends after each event:**
+
+  | Event | Server sends |
+  |---|---|
+  | Open | 0xEE ×7, then 0x5F (or only 0x5F with canUse 0) |
+  | Save | An optional error text; the player's new stats, skills and spells; 0x5E; then 0xEE ×7 and 0x5F |
+  | Reveal, rotate, lock | 0xEE ×7, 0x5F, with no bonus change |
+  | Destroy | 0xEE (fragments) ×2, then as reveal |
+  | Improve grade | As save |
+  | Any Gem Atelier failure | **Nothing** (a server log line only) |
+  | A promotion scroll used, a level gained, gold or gems gained | **Nothing about the wheel.** Ask again (0x61) |
+
+- **Wheel effects inside other packets** (to check results):
+  - Stats (0xA0): max health, max mana and capacity include the wheel.
+  - Skills (0xA1): skills and magic level include it, and so do leech, crit, mitigation and resistances.
+  - Basic data (0x9F): a wheel or revelation spell is listed only once it is usable.
+  - Cyclopedia 0xDA, types 13 / 14 / 15 (offence, defence, misc): they carry the wheel's crit, leech, dodge, defence, mitigation and momentum, and the list of wheel spell augments.
+
+### 2.2 The 36 slices (WDEF 19-67; PW 370-889, 2032-2064; IOW 199-222, 433-1045)
+
+**Placement (inferred, check in the Standard Client on our server):** Green top left, Red top right, Blue bottom left, Purple bottom right.
+- The Standard Client's names (TOPLEFT, TOPRIGHT, BOTTOMLEFT, BOTTOMRIGHT) agree.
+- So does the rotate order, Green → Red → Purple → Blue → Green (`utils\tools.cpp` 2190-2204).
+- Rings from the centre: the four 50s, eight 75s, twelve 100s, eight 150s, four 200s.
+
+**Column meanings**
+- **Min total:** the slice takes points only if the player's total points (level plus extras, not counting grade-3 mod points) are at least this.
+- **Opened by:** the slice takes points only if one of these slices is **full**. The 50-slices are always open.
+- **Per point / when full:** see 2.4 and 2.5.
+
+| Id | Name | Domain | Max | Min total | Opened by (full) | Per point | When full |
+|---|---|---|---|---|---|---|---|
+| 1 | GREEN_200 | Green | 200 | 375 | 2, 7 | HP+MP | Green 200 perk |
+| 2 | GREEN_TOP_150 | Green | 150 | 225 | 3, 8, 7 | MIT | mana leech +0.25% |
+| 3 | GREEN_TOP_100 | Green | 100 | 125 | 4, 9, 8 (bug 10: 8 twice, 2 missing) | HP | vessel (Green) |
+| 4 | RED_TOP_100 | Red | 100 | 125 | 10, 3, 11, 5 | MP | +1 skill |
+| 5 | RED_TOP_150 | Red | 150 | 225 | 4, 11, 12 | HP | vessel (Red) |
+| 6 | RED_200 | Red | 200 | 375 | 5, 12 | HP+MP | spell pair A |
+| 7 | GREEN_BOTTOM_150 | Green | 150 | 225 | 8, 13, 2 | MIT | vessel (Green) |
+| 8 | GREEN_MIDDLE_100 | Green | 100 | 125 | 3, 9, 14, 13 | HP | spell pair B |
+| 9 | GREEN_TOP_75 | Green | 75 | 50 | 15, 10, 14, 8, 3 | MP | life leech +0.75% |
+| 10 | RED_TOP_75 | Red | 75 | 50 | 16, 9, 4, 11, 17 | CAP | vessel (Red) |
+| 11 | RED_MIDDLE_100 | Red | 100 | 125 | 10, 17, 18, 4 | MP | spell pair C |
+| 12 | RED_BOTTOM_150 | Red | 150 | 225 | 11, 18, 5 | HP | mana leech +0.25% |
+| 13 | GREEN_BOTTOM_100 | Green | 100 | 125 | 8, 14, 19, 7 | HP | spell pair D |
+| 14 | GREEN_BOTTOM_75 | Green | 75 | 50 | 15, 20, 8, 13, 9 | MP | +1 skill |
+| 15 | GREEN_50 | Green | 50 | - | always | CAP | vessel (Green) |
+| 16 | RED_50 | Red | 50 | - | always | MIT | spell pair E |
+| 17 | RED_BOTTOM_75 | Red | 75 | 50 | 16, 23, 18, 11, 10 | CAP | life leech +0.75% |
+| 18 | RED_BOTTOM_100 | Red | 100 | 125 | 17, 24, 11, 12 | MP | vessel (Red) |
+| 19 | BLUE_TOP_100 | Blue | 100 | 125 | 20, 13, 26, 25 | MIT | vessel (Blue) |
+| 20 | BLUE_TOP_75 | Blue | 75 | 50 | 21, 14, 27, 26, 19 | HP | mana leech +0.25% |
+| 21 | BLUE_50 | Blue | 50 | - | always | MP | spell pair A |
+| 22 | PURPLE_50 | Purple | 50 | - | always | HP | vessel (Purple) |
+| 23 | PURPLE_TOP_75 | Purple | 75 | 50 | 22, 17, 28, 29, 24 | MIT | +1 skill |
+| 24 | PURPLE_TOP_100 | Purple | 100 | 125 | 23, 18, 29, 30 | CAP | spell pair B |
+| 25 | BLUE_TOP_150 | Blue | 150 | 225 | 26, 19, 32 | CAP | life leech +0.75% |
+| 26 | BLUE_MIDDLE_100 | Blue | 100 | 125 | 20, 27, 33, 19 | MIT | spell pair C |
+| 27 | BLUE_BOTTOM_75 | Blue | 75 | 50 | 21, 28, 20, 26, 33 | HP | vessel (Blue) |
+| 28 | PURPLE_BOTTOM_75 | Purple | 75 | 50 | 22, 27, 23, 29, 34 | MIT | mana leech +0.25% |
+| 29 | PURPLE_MIDDLE_100 | Purple | 100 | 125 | 23, 28, 34, 24 | CAP | spell pair D |
+| 30 | PURPLE_TOP_150 | Purple | 150 | 225 | 29, 24, 35 | MP | vessel (Purple) |
+| 31 | BLUE_200 | Blue | 200 | 375 | 25, 32 | HP+MP | spell pair E |
+| 32 | BLUE_BOTTOM_150 | Blue | 150 | 225 | 26, 33, 25 | CAP | vessel (Blue) |
+| 33 | BLUE_BOTTOM_100 | Blue | 100 | 125 | 27, 34, 26, 32 | MIT | +1 skill |
+| 34 | PURPLE_BOTTOM_100 | Purple | 100 | 125 | 28, 33, 29, 35 | CAP | vessel (Purple) |
+| 35 | PURPLE_BOTTOM_150 | Purple | 150 | 225 | 29, 34, 30 | MP | life leech +0.75% |
+| 36 | PURPLE_200 | Purple | 200 | 375 | 30, 35 | HP+MP | Purple 200 perk |
+
+The Standard Client keeps the same 36 slices with the same capacities and per-vocation perks in its own table. Its layout matches Canary's slot ids exactly: the Standard Client survey checked it on slots 1-5, 9, 10 and 36.
+
+### 2.3 How the server checks a save (PW 1600-1683)
+
+**Steps**
+1. **Any slice over its maximum** rejects the whole save. The player gets "Something went wrong, try relogging and try again or contact and adminstrator" [sic], nothing changes, and nothing is sent back.
+2. The slices are taken ring by ring from the centre (in no fixed order inside a ring). Each non-zero slice must meet "opened by" and "min total" (2.2), and fit in the points still unused.
+3. A slice that fails is retried, up to 6 more passes. Slices that still fail are set to 0, the player gets "Something went wrong, try relogging and try again", and the window is sent again.
+4. The vessels are read. A gem whose domain doesn't match the vessel is refused, and the old gem stays.
+5. All bonuses are worked out again, and 0x5F is sent.
+
+**Points**
+- unused = available − (sum of the 36 slices)
+- available = points + extraPoints + **the number of mods at grade 3**
+- The client counts grade-3 mods from the two grade lists, because the server doesn't send that number.
+
+**A client rule that always passes:**
+- Keep every slice at or under its maximum, and the total at or under the points available.
+- In the final state, every non-zero slice other than the 50s must have a **full** neighbour from the server's list, linked back to a 50-slice.
+- Removing points never needs a check.
+
+**Note:** the `options` byte is **never enforced** on save. The client should still keep real Tibia's rule: only adding points outside a temple; moving or removing them only in a temple.
+
+### 2.4 Points per invested point, by vocation (IOW 433-1045)
+
+| Per point | Knight | Paladin | Sorcerer | Druid | Monk |
+|---|---|---|---|---|---|
+| HP slices | 3 HP | 2 | 1 | 1 | 2 |
+| MP slices | 1 mana | 3 | 6 | 6 | 2 |
+| CAP slices | 5 oz | 4 | 2 | 2 | 5 |
+| 200-slices | 3 HP + 1 MP | 2 + 3 | 1 + 6 | 1 + 6 | 2 + 2 |
+| MIT slices | +0.03% mitigation per point (all vocations) | | | | |
+
+Partly filled slices count too.
+
+### 2.5 Full-slice perks
+
+**Leech:**
+- mana leech +0.25% on slices 2, 12, 20 and 28;
+- life leech +0.75% on 9, 17, 25 and 35.
+
+**+1 skill** on slices 4, 14, 23 and 33:
+- knight: club, sword and axe;
+- paladin: distance;
+- sorcerer and druid: magic level;
+- monk: fist.
+
+**Vessel slices** (3 per domain):
+
+| Domain | Slices |
+|---|---|
+| Green | 3, 7, 15 |
+| Red | 5, 10, 18 |
+| Blue | 19, 27, 32 |
+| Purple | 22, 30, 34 |
+
+**Spells:** each spell has two slices. One of them full gives grade 1; both full gives grade 2. The effects add up (IOW 234-350, `combat\spells.cpp` 708-720).
+
+| Pair (slices) | Knight | Paladin | Sorcerer | Druid | Monk |
+|---|---|---|---|---|---|
+| A (6, 21) | Front Sweep. G1: life leech 5%. G2: damage +14% | Sharpshooter. G1: secondary group cooldown −8 s. G2: cooldown −6 s | The focus spells. G1: damage +5%. G2: cooldown and secondary cooldown −4 s | Strong Ice Wave. G1: mana leech 3%. G2: damage +10% | Sweeping Takedown. G1: mana leech 3%. G2: crit damage +25%, crit chance +10% |
+| B (8, 24) | Groundshaker. G1: damage +13%. G2: cooldown −2 s | Strong Ethereal Spear. G1: cooldown −2 s. G2: damage **+380%** (as coded; looks wrong) | Magic Shield. G1: shield ×1.25. G2: cooldown −6 s | Mass Healing. G1: healing +4%. G2: larger area | Mass Spirit Mend. G1: healing +8%. G2: larger area |
+| C (11, 26) | Chivalrous Challenge. G1: mana −20. G2: +1 target | Divine Dazzle. G1: +1 target. G2: duration +4 s, cooldown −4 s | Sap Strength. G1: larger area. G2: damage reduction +1 | Nature's Embrace. G1: healing +11%. G2: cooldown −10 s | Mystic Repulse. G1: cooldown −4 s. G2: damage +40% |
+| D (13, 29) | Intense Wound Cleansing. G1: healing +125%. G2: cooldown −300 s | Swift Foot. G1: secondary cooldown −8 s. G2: cooldown −6 s | Energy Wave. G1: damage +5%. G2: larger area | Terra Wave. G1: damage +7%. G2: life leech 5% | Chained Penance. G1: +1 target. G2: +2 targets |
+| E (16, 31) | Fierce Berserk. G1: mana −30. G2: damage +10% | Divine Caldera. G1: mana −20. G2: damage +9% | Great Fire Wave. G1: crit damage +15%, crit chance +10%. G2: damage +5% | Heal Friend. G1: mana −10. G2: healing +6% | Flurry of Blows. G1: life leech 5%. G2: damage +12% |
+
+Notes:
+- The sorcerer's "focus spells" are Eternal Winter, Hell's Core, Rage of the Skies and Wrath of Nature (IOW 32-37). Two of them are druid spells: bug 23.
+- Spell scripts add their own effects (`DP\scripts\spells\...`).
+
+**The 200-slices' perks:**
+
+| Vocation | Green 200 (slice 1) | Purple 200 (slice 36) |
+|---|---|---|
+| Knight | **Battle Instinct**: with 5 or more monsters next to you, shielding goes up (its melee part never applies: bug 18) | **Battle Healing**: heals you when a monster targets you, more at low health |
+| Paladin | **Positional Tactics**: no monster next to you gives distance +3; otherwise holy and healing magic +3 | **Ballistic Mastery**: bolts give crit damage +10%; arrows ignore 2% of the monster's physical and holy resistance |
+| Sorcerer | **Runic Mastery**: 25% chance a rune uses magic level +20% | **Focus Mastery**: after a focus spell, the next damage within 12 s is +35% |
+| Druid | **Healing Link**: Nature's Embrace and Heal Friend also heal you for 10% | **Runic Mastery** (as the sorcerer's) |
+| Monk | **Guiding Presence**: party mantra sharing | **Sanctuary**: harmony spenders give +2% damage and healing per harmony for 5 s |
+
+### 2.6 Revelation (PW 2676-2864; WDEF 76-80)
+
+**Domain total** = the domain's 9 slices + revelation-mastery points from socketed supreme mods + the number of grade-3 mods.
+
+**Stages**
+- 250 points = stage 1, 500 = stage 2, 1,000 = stage 3.
+- Each domain at stage 1/2/3 also adds +4/+9/+20 flat damage **and** healing. This adds up across domains and is not shown in any packet.
+
+| Domain | Knight | Paladin | Sorcerer | Druid | Monk |
+|---|---|---|---|---|---|
+| Green (every vocation) | **Gift of Life**: a killing blow is survived if the overkill is at most 20/25/30% of max HP; you are healed by that %, spell cooldowns drop by 60 s; it can fire again after 30/20/10 h. Bug 2: it never fires again after the first time | same | same | same | same |
+| Red | **Executioner's Throw**: +100/125/150% damage on targets at 30% HP or less, bounces 2/3/4 | **Divine Grenade** (bug 21: maybe boosted twice) | **Beam Mastery** (Great Death Beam unlocked) | **Blessing of the Grove**: more healing on hurt targets | **Spiritual Outburst** |
+| Purple | **Avatar of Steel** | **Avatar of Light** | **Avatar of Storm** | **Avatar of Nature** | **Avatar of Balance** |
+| Blue | **Combat Mastery** (bug 4: the stage counts twice) | **Divine Empowerment** | **Drain Body** (bug 5: one stage high) | **Twin Bursts** (Terra and Ice Burst unlocked) | **Ascetic** |
+
+- **Avatars:** 15 s, cooldown 2 h (−30 min at stage 2 and again at stage 3), damage reduction 5/10/15%, crit chance 100%, crit damage +5/10/15%.
+- **Exact numbers per stage:** read PW 2112-2395, 2994-3296 and the spell scripts.
+
+### 2.7 Gems (PW 1121-1501, WG, `DP\libs\functions\gematelier.lua`)
+
+**Items:**
+
+| Vocation | Lesser | Regular | Greater |
+|---|---|---|---|
+| Knight (guardian) | 44602 | 44603 | 44604 |
+| Paladin (marksman) | 44605 | 44606 | 44607 |
+| Sorcerer (sage) | 44608 | 44609 | 44610 |
+| Druid (mystic) | 44611 | 44612 | 44613 |
+| Monk (spiritualist) | 49371 | 49372 | 49373 |
+
+- Lesser fragment 46625; greater fragment 46626.
+- OTClient tells gems apart by the appearance flag:
+  - `g_things.getThingType(id, ThingCategoryItem):hasSkillWheelGem()`;
+  - its quality and vocation ids;
+  - the gem's vocation id is the wheel's vocation minus 1.
+
+**Reveal**
+- Costs one **carried** gem of that quality (the stash doesn't count) plus gold (the bank is allowed): 125k / 1M / 6M.
+- Rolls:
+  - the domain at random;
+  - mod 1 from 20 basic mods;
+  - mod 2 (regular and greater) from 30, never the same as mod 1;
+  - the supreme mod (greater) from the vocation's 23.
+- The first time a usable wheel opens, the server gives **8 starter gems** (each domain × lesser and regular). They only appear after the next login: bug 7.
+
+**Vessels**
+- One per domain. A gem goes only into the vessel of its own domain, with no other unlock rule.
+- Resonance = how many of the domain's 3 vessel slices are full:
+  - 1 or more: mod 1 works;
+  - 2 or more: mod 2 works;
+  - 3: the supreme mod works.
+- The Standard Client names the stages Sealed (0), Dormant (I), Awakened (II) and Radiant (III).
+
+**Basic mods** (WG 34-226, 710-948; 100 = 1% less damage of that element; grade 0 values):
+
+| Id | Mod | Value |
+|---|---|---|
+| 0, 1, 2 | Physical / holy / death resistance | +1% |
+| 3-6 | Fire / earth / ice / energy resistance | +2% |
+| 7 | Holy resistance + death weakness | +1.5% / −1% |
+| 8 | Death resistance + holy weakness | +1.5% / −1% |
+| 9-14 | Two elements at once | +1% each |
+| 15-26 | Element A resistance + element B weakness | +3% / −2% |
+| 27, 28, 29 | Mana drain, life drain, both | +3% / +3% / +1.5% each |
+| 30 | Mitigation | +5% |
+| 31 | Health | K300 / P200 / S100 / D100 / M200 |
+| 33-36 | Mana + one element | mana K50 / P150 / S300 / D300 / M100, +1% |
+| 37 | Mana | K100 / P300 / S600 / D600 / M200 |
+| 38-41 | Health + one element | HP K150 / P100 / S50 / D50 / M100, +1% |
+| 44-47 | Capacity + one element | K250 / P200 / S100 / D100 / **M0**, +1% |
+| 48 | Capacity | K500 / P400 / S200 / D200 / **M0** |
+
+- Ids 32, 42 and 43 never appear.
+- K, P, S, D, M = knight, paladin, sorcerer, druid, monk.
+
+**Supreme mods** (WG 228-702; EN 104-204):
+- **For every vocation:**
+  - 0: dodge 0.28%;
+  - 1: crit damage +2%;
+  - 2: life leech +2%;
+  - 3: mana leech +0.8%;
+  - 4: Ultimate Healing +5% (sorcerer and druid);
+  - 5: Gift of Life revelation mastery +150 (Green). Bug 3: it counts twice.
+- **Per vocation,** 23 each:
+  - avatar cooldown −900 s;
+  - spell damage and crit;
+  - cooldowns;
+  - healing;
+  - revelation mastery for Purple, Red and Blue.
+- The full list with values is in the server research notes (EN 104-204, WG 228-702). Generate it from the source; don't type it.
+
+**Grades (Fragment Workshop):**
+- Canary's grades are 0-3; **show them as I-IV**.
+- The value is multiplied by 1.0 / 1.1 / 1.2 / 1.5 and cut to a whole number.
+- Cooldown mods don't scale; they add momentum instead (0 / 0.33 / 0.66 / 1).
+- A grade belongs to the mod id, for every gem with it.
+- Each mod at grade 3 adds 1 point to the wheel **and** to every domain's revelation total.
+
+| Upgrade to | Lesser fragments (basic mods) | Greater fragments (supreme mods) |
+|---|---|---|
+| II (grade 1) | 2,000,000 gold + 5 | 5,000,000 gold + 5 |
+| III (grade 2) | 5,000,000 + 15 | 12,000,000 + 15 |
+| IV (grade 3) | 30,000,000 + 30 | 75,000,000 + 30 |
+
+The costs are fixed in code (PW 1477-1501), not in config. The gold may come from the bank; fragments count from inventory plus stash.
+
+**Rotate, lock, destroy:**
+- **Rotate:** moves the gem one domain on, for 125k / 250k / 500k by quality.
+- **Lock:** free. A locked gem can't be rotated or destroyed (refused silently).
+- **Destroy:** free.
+  - A lesser gem gives 1-5 lesser fragments, a regular gem 2-10 lesser fragments, a greater gem 1-5 greater fragments.
+  - If the player can't carry the fragments: "An error has occurred, please contact your administrator." and the gem stays.
+  - After a destroy, later gems' indexes shift down by one.
+
+**Limits:**
+- Revealed gems: no limit.
+- Gem actions address a gem by a u8, so only the first 256 can be acted on.
+
+**Where gems come from:** a random vocation's gem drops from monsters (`gematelier.lua`, `ondroploot_gem_atelier.lua`) and from boss reward chests (`DP\scripts\systems\reward_chest.lua:125`). Chances per 100,000:
+
+| Gem | Influenced | Fiendish | Archfoe |
+|---|---|---|---|
+| Lesser | 9,000 | 3,000 | - |
+| Regular | - | 3,000 | 9,000 |
+| Greater | - | 9,000 | 3,000 |
+
+**Promotion scrolls on our server:**
+- **The five scrolls** (43946-43950: abridged +3, basic +5, revised +9, extended +13, advanced +20):
+  - Each needs level 51 and can be read once (`DP\scripts\actions\items\wheel_scrolls.lua`; KV `player.<guid>.wheel-of-destiny.scrolls.<name>`).
+  - **Nothing drops them yet:** they come from Bakragore's Final Taint, left out until the taint system exists (owner D38).
+- **The monk bonus:** monks only, once all 11 shrines are done (storage 49102).
+
+### 2.8 Where it is saved
+
+- **Slices:** table `player_wheeldata`, one blob per player.
+- **Everything else:** KV `player.<guid>.wheel-of-destiny.*`: scrolls, starter gems, revealed gems, the socketed gem per domain, mod grades.
+- **Presets:** the server keeps none. The Standard Client stores them locally per character (`client\characterdata\<id>\wheelOfDestiny.json`); RubinOT's client does the same. Ours stores them in `g_settings`, like the Helper.
+
+### 2.9 Refusals the player must understand
+
+The server explains almost nothing, so **the window must**.
+
+| Case | What the server does |
+|---|---|
+| Below level 51, not promoted, no vocation | 0x5F with canUse 0, no text: the window says why, plainly |
+| Too fast | "You are exhausted.": wait 1 s after any UI action before saving, 250 ms between gem actions |
+| Every Gem Atelier failure (no gem, no gold, locked, no fragments, grade already IV, a full backpack on destroy) | **Silent**: check everything first and say why |
+| Bad save | One of the two "Something went wrong" texts above |
+| Scroll | "Only a hero of level 51 or above can decipher this scroll." / "You have already deciphered this scroll." / "You have gained N promotion points..." |
+| Gift of Life | "That was close! Fortunately, your were saved by the Gift of Life." [sic] |
+
+### 2.10 Bugs in our server's wheel code (read, not run; the engine is off-limits without the owner)
+
+| # | Bug | Where | The client's part |
+|---|---|---|---|
+| 1 | **Security:** Fragment Workshop upgrades use the mod id from the client as an array index without a bounds check, so a modified client can read and write past the arrays (it costs gold and fragments) | PW 1417-1469; arrays PWH 504-505 | Send only mod ids from the grade lists. The engine fix needs the owner |
+| 2 | Gift of Life never fires again after the first time | PW 3933-3941; GM 8039 | Show its cooldown from 0x5E |
+| 3 | Revelation-mastery supreme mods count twice | WG 254-327 | |
+| 4 | Combat Mastery's stage counts twice | PW 2142-2148, 2363-2369 | |
+| 5 | Drain Body acts one stage high | PW 2759-2761 | |
+| 6 | Destroying a socketed gem keeps its bonus | PW 1196-1254 | Fixed upstream (Canary #4118). The client refuses to dismantle a socketed gem |
+| 7 | The 8 starter gems appear only after a relog | PW 1950-1977 | Say so on the first open |
+| 8 | Rotating a socketed gem leaves a stale copy | PW 1256-1275, 1286-1297 | The client takes the gem out (save) before rotating |
+| 9 | Spells lose their grade-1 effect at grade 2 (Sap Strength loses its area, Divine Dazzle its extra target) | PW 305-352, 907-980 | Fixed upstream (Canary #4117) |
+| 10 | Slice 3's neighbour list is wrong | PW 412-428 | Follow the server's list, or saves fail |
+| 11 | "Near a temple" means x ±1, y ±10 on any floor; the `options` byte is never enforced | PW 2010-2030 | Keep the add-only rule outside temples |
+| 12 | Save checks depend on order; at most 7 passes | PW 1611-1664 | Always send a valid wheel |
+| 13 | Losing levels never takes points back: spent points over the available ones wrap around (uint16) and the bonuses stay | PW 891-905 | Show "over the limit" and ask the player to remove points in a temple |
+| 14 | Gem actions use a u8 index; socketing uses a u16 | GM 11246; PW 1673 | |
+| 15 | Reveal and upgrade take the gold first, so a failed step can lose it; Atelier failures are silent | PW 1131-1139, 1455-1463 | Check everything first |
+| 16 | The monk bonus is sent twice (in extraPoints and its own byte) | PW 1521, 1526-1527 | Count it once |
+| 17 | A net weakness never adds damage but shows in the absorb lists | PW 4009-4016 | |
+| 18 | Battle Instinct's melee part never applies | PL 7317-7318; PW 2895-2899 | |
+| 19 | Monk capacity mods are worth 0 but can be rolled | WG 876-938 | Show 0 honestly |
+| 20 | The Gift of Life countdown runs outside fights too | PW 3319-3321 | |
+| 21 | Divine Grenade may be boosted twice; Strong Ethereal Spear G2 "+380%" | `divine_grenade.lua` 10-16; GM 8025; IOW 285 | |
+| 22 | Cyclopedia units look mixed (wheel dodge, augment cooldowns) | PG 4680-4685; PWH 213; IOW 245 | |
+| 23 | Minor | | See below |
+| 24 | No server push after a scroll, a level-up, or gold or gems gained | | The window asks again (0x61) when these happen while it is open |
+
+Bug 23, minor issues:
+- The sorcerer's focus spells include two druid spells.
+- No monk branch for spell durations.
+- Points underflow below level 50 (harmless).
+- The grade header is sent with no supreme list.
+- The drop loop stops early.
+- Fragments have no `items.xml` entry.
+- The scrolls drop from nothing.
+
+The tracker has the finding (LAUNCH-PLAN.md, "Canary v3.6.1's own Wheel of Destiny code has bugs"). An engine fix or a Canary update is the owner's decision.
+
+---
+
+## 3. Our client (OTClient 4.1 exe): what Lua can use
+
+The C++ is byte-identical between 4.1 and main for all of this. So a wheel written in Lua alone is possible, and no C++ change is needed.
+
+### Receiving
+- **`g_game.onDestinyWheel(...)`** gets 13 arguments: playerId, canView, changeState, vocationId, points, extraPoints, pointInvested[36], usedPromotionScrolls, equipedGems, atelierGems, basicUpgraded, supremeUpgraded, 0.
+  - Each atelier gem is `{gemID, locked, gemDomain, gemType, lesserBonus, regularBonus, supremeBonus}`.
+  - The grade tables map position to grade.
+- **4.1's parser has a bug: write our own (finding in the tracker).**
+  - For protocol 1510 and up, it reads one byte our server never sends, then throws away **the rest of the network packet**. Canary batches messages every 10 ms, so a message right after a 0x5F can be lost.
+  - It also drops the scrolls' points and the monk byte.
+  - Fix: `ProtocolGame.registerOpcode(0x5F, parser)` (`gamelib\protocolgame.lua` 7-15, 49-59). C++ calls Lua's opcode handler first and skips its own when Lua returns true.
+    - Read exactly the 2.1 layout with `msg:getU8/16/32`.
+    - Then handle the UI in `addEvent`, so a UI error can't make C++ parse the packet a second time.
+    - Never read "until empty": `getUnreadSize()` counts the whole network packet, not just this message.
+  - `Controller:registerOpcode` unregisters on module unload.
+- **Resources:** `g_game.getLocalPlayer():getResourceBalance(type)` and `g_game.onResourcesBalanceChange(value, old, type)`, using `ResourceTypes.*` in `gamelib\const.lua` 440-467.
+- **Gift of Life:** `g_game.onPassiveData(current, max, canDecay)`.
+- **Wheel stats:** `g_game.requestCharacterInfo(0, 13|14|15)`, answered by `onCyclopediaCharacterOffenceStats`, `...DefenceStats` and `...MiscStats`.
+  - Fields: `critChanceWheel`, `critDamageWheel`, `lifeLeechWheel`, `manaLeechWheel`, `flatDamageWheel`, `dodgeWheel`, `defenseWheel`, `mitigationWheel`, `momentumWheel`, `wheelAugments`.
+  - Use the defence `dodgeWheel`: the misc one is a fixed 0.09.
+
+### Sending
+- **`g_game.openWheel(playerId)`** writes 0x61 with your own creature id.
+- **`g_game.sendApplyWheelPoints(slots, green, red, blue, purple)`** writes 0x62 plus one extra 0 byte, which the server ignores.
+  - Pass a **dense array 1..36**: holes shift the slots.
+  - Pass **65535 for "no gem"**: a missing argument becomes 0, which means gem 0.
+- **`g_game.gemAction(action, param, pos)`** writes 0xE7. The param is written as a u16 for actions 0, 2 and 3, while the server reads a u8. That works for indexes up to 255, or send raw.
+- **Raw sending:** `OutputMessage.create()` with `addU8/16/32`, then `g_game.getProtocolGame():send(msg)`. Check `g_game.isOnline()` yourself.
+- **Never call `g_game.reportRuleViolation`:** it also writes 0xE7, which our server would read as a gem action.
+
+### Keep working
+- **The module name `game_wheel` and its `toggle()`.** `game_cyclopedia\tab\character\character.otui:182` calls `modules.game_wheel.toggle()`, and `game_interface\interface.otmod:59` loads it.
+- **"Show Wheel" in Inspect:** hide it for other players, since the server refuses (`game_inspect\inspect.lua` 556-562).
+
+### Licence: never use OTClient's own wheel
+- `modules/game_wheel` in the OTClient release is under "JP CLIENT — EULA (JP Proprietary License) v1.0" (JP / Elemental, 2025). It forbids sharing, changing and competing products, and covers "assets". The build removes it (`build-ltc.ps1` step 2), and we never open, read or copy it.
+- The same commit (OTClient PR #1578) brought images our build still ships, unused: `data/images/game/wheel/*` (607 files) and `data/images/options/button_skillwheeldialog.png`.
+- `data/json/SkillwheelStringsJsonLibrary.json` (187 KB, PR #1593, unclear origin) is also unused.
+- Remove all three in `build-ltc.ps1` and draw our own art (finding in the tracker).
+- Other research may call the OTClient wheel "MIT" or suggest starting from it. That is wrong for the module: only the C++ and the shared Lua are MIT.
+
+---
+
+## 4. How others show it (look, never copy)
+
+### The Standard Client 15.11 (CipSoft, `client\`)
+
+**Window:** one dialog with three tabs: Wheel, Gem Atelier, Fragment Workshop.
+
+**Presets manager:**
+- new empty, copy, import from a code or a planner link;
+- rename;
+- delete (never the last one);
+- a maximum count;
+- a check that the preset's vocation matches.
+
+**Other parts:**
+- a "Copy URL" button that opens the tibia.com planner;
+- a hotkey (open own wheel);
+- a link from the Cyclopedia character page.
+
+**Texts:** about 305 wheel texts in `bin\client.en.qm`. Their rules are in section 1.
+
+**Art:** `bin\graphics_resources.rcc` has 79 wheel pictures. They show the look but must never be used:
+- a 522 px wheel backdrop per vocation;
+- revelation art per corner for each stage;
+- sockets and markers;
+- icon strips for small, medium and large perks and for basic and supreme mods;
+- gem pictures for 5 vocations × 4 domains × 3 qualities;
+- mod-grade art.
+
+**Data:**
+- The slice table (36 × capacity, dedication type, conviction perk per vocation) and the mod values for grades I-IV are inside `client.exe`, and they match Canary.
+- **Use the Standard Client as the reference for look and behaviour:** log in on our server with a test account at level 51 or more, promoted, and compare.
+
+### RubinOT ("RTC", their own heavily changed OTClient, `C:\Program Files (x86)\RubinOT 2.0`)
+
+- **A wheel window written in C++,** with presets: manage, rename, delete, import and export codes, and a default preset, saved per character.
+- **The other parts:** Gem Atelier, Fragment Workshop, vessel resonance, revelation mastery, a hotkey, and "show wheel" in the Cyclopedia.
+- **Extra art:** a menu for wheel, gems and fragments, a summary and progress bars, lock icons, per-vocation backgrounds, and colour-themed revelation backgrounds.
+- **Texts:** mostly CipSoft's English texts, with the numbers filled in (250/500/1,000, level 51).
+- **Their only wheel rule change found:** VIP gives a 30% shorter cooldown on Gift of Life and the Avatar spell (https://rubinot.com.br/vip).
+- **Planner and news:** they had a planner (`rubinot.net/?subtopic=wheelofdestinyplanner`), and their news says the Fragment Workshop and presets work.
+
+### Aurera Global
+
+- **No wheel window in their clients.** Players plan on a website planner (Kylh's open-source planner, LGPL-3, data CC BY-SA, images from CipSoft's files), copy a `!wheel ...` chat command, and paste it in a temple.
+- **Pay-for-power extras:** a store "wheel card" (+25 points, up to +300) and roulette gem chests.
+- **Player confusion:**
+  - gem resistances don't show in the character's stats;
+  - resistances stack by multiplying (5% + 5% shows 9.75%) and nothing explains it.
+
+### Gunzodus
+
+- **They use CipSoft's own window** in their repackaged 15.30 Standard Client. Players on their older client swap clients to change the wheel.
+- **Complaints:**
+  - "Only in a temple" is the most requested change; players want any protection zone.
+  - The wheel button was hidden by default in one client.
+  - Crashes when opening it.
+  - Points that "didn't apply" because the player wasn't in a temple.
+  - Nothing explains that wheel life leech only adds to imbuement leech.
+- **Liked:** DPS dummies in the temple, to test a build.
+
+### Other planners and wikis worth a look
+
+| Site | What it has |
+|---|---|
+| TibiaPal planner (https://tibiapal.com/wheel-planner) | Gems and mods; imports official codes |
+| Giveria wiki planner (https://wiki.giveria.com/wheel-of-destiny/) | Vessel tiers, hover tooltips, URL sharing |
+| IGLA wiki (https://wiki.iglaots.net/categories/wheel-of-destiny) | A clear "changes compared to real Tibia" page |
+| TibiaTrade (https://tibiatrade.gg/wheel-of-destiny) | Community presets by vocation, level and hunting ground |
+| Tibia Watch | Named saved builds and rule checks |
+
+### Lessons for ours
+1. **The wheel works in our client itself, on PC and phone.** Both Aurera and Gunzodus frustrate players with clients that can't do it.
+2. **Every lock is explained:**
+   - not promoted;
+   - below level 51;
+   - not in a temple (removing points), with real Tibia's rule: outside a temple you may only add new points;
+   - a gem that needs a vessel slice;
+   - too little gold or too few fragments;
+   - a locked gem.
+   The wheel button is visible by default.
+3. **Points are quick to enter:**
+   - left click +1;
+   - right click fills or empties;
+   - +1 / +10 / max and −1 / −10 / −max with modifier keys or buttons, and on a phone by press-and-hold;
+   - "fill the path to here";
+   - "show this spell's two slices".
+4. **The sources and totals are shown:**
+   - Points by source: level, scrolls, monk quest, grade IV mods.
+   - Unused points.
+   - The summary: dedication totals, conviction perks, each revelation stage with points to the next, vessel resonance and gem bonuses.
+   - A tooltip on how resistances stack.
+5. **Presets with codes,** ideally the same code format as the Standard Client and tibia.com's planner (check whether it is documented; see section 6).
+6. **The data comes from our server's source, generated by a script** like `helper_data.lua`, never typed by hand. A test fails when client and server disagree.
+7. **Ship it whole:** the wheel, presets, Gem Atelier and Fragment Workshop together. Gunzodus added parts over two years and players chased every missing one.
+8. **Later, for the website:** a planner, the wheel on the character page, and a "differences from real Tibia" table. These are tracker ideas, not part of this chat.
+
+---
+
+## 5. What our build has today
+
+- **The stub:** `deploy/ltc/client/modules/game_wheel/wheel.lua` shows a note, "set your wheel in the Standard Client". The proprietary module is removed in `build-ltc.ps1` step 2.
+- **Texts that say the wheel is missing:**
+  - `build-ltc.ps1` `default_info` (the login hint "Wheel of Destiny");
+  - `deploy/ltc/LICENSES.txt` 36-38;
+  - `deploy/ltc/ANDROID.md` 44;
+  - the website's Downloads page (`website/plugins/lunaris-client/pages/downloads.php` 91, 98; the website chat owns it);
+  - `deploy/CLIENT-PLAN.md` (rows 77-78, section 4 item 1, section 5).
+- **Tests that check the stub:**
+  - `deploy/ltc/feasibility/feasibility.lua` 149-160 (step "wheel");
+  - `deploy/tests/p4_android_apk.ps1` 77-79.
+- **D31 and D44:** "Recommended" on the Downloads page moves to the Lunaris Client once the wheel and the self-update pass their tests. Ask the owner when the wheel is done.
+
+---
+
+## 6. Still open (to settle in the chat)
+
+1. **Domain placement and colours on screen.** Check in the Standard Client on our server (inferred: Green top left, Red top right, Blue bottom left, Purple bottom right).
+2. **The exact 15.11-era names and descriptions of every perk.**
+   - Sources: the Standard Client's texts (look only, write our own words), TibiaWiki's page history from before 15.25, and Canary's own names.
+   - **The values always come from our server's source.**
+3. **The official preset code format.**
+   - Check whether it is documented: TibiaPal and the tibia.com planner read it. Kylh's planner is LGPL: read to learn the format only, write our own code.
+   - If it can't be confirmed, use our own documented format and say so.
+4. **What "a vessel's level matching the gem's quality gives an extra bonus" means** in the Standard Client's help, and whether Canary does it.
+5. **The owner's decisions:**
+   - engine fixes for the server bugs above (bug 1 above all);
+   - how players get promotion scrolls before the taint system;
+   - the temple rule;
+   - presets' maximum.
