@@ -35,8 +35,8 @@ What LunarisOT changed (Lua modules, settings and pictures only):
 - reconnecting after a lost connection never undoes the server's idle logout;
 - OTClient's Wheel of Destiny window is not included (it comes under a separate
   licence that does not allow sharing it); LunarisOT's own Wheel of Destiny,
-  Gem Atelier and Fragment Workshop replace it, with our own art (the perk icons'
-  outlines from game-icons.net, below);
+  Gem Atelier and Fragment Workshop replace it, with our own art and the real
+  wheel's icons (below);
 - the login request is kept alive while it runs (a crash fix);
 - the store, help and new-account links open our website; the login screen
   shows LunarisOT's hints instead of OTClient's title, developer hint and
@@ -60,10 +60,13 @@ Lato Bold (data/fonts/ttf/lato-bold.ttf), the login screen's titles and buttons:
     with Reserved Font Name "Lato". Licensed under the SIL Open Font License,
     Version 1.1; the licence is in data/fonts/ttf/Lato-OFL.txt.
 
-The Wheel of Destiny's perk icons are drawn by LunarisOT on outlines from
-game-icons.net (https://game-icons.net), licensed under Creative Commons
-Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/): icons made by
-Lorc, Delapouite, Skoll, Sbed, Carl Olsen and Caro Asercion.
+The Wheel of Destiny's slice, revelation, mod, gem and badge icons (in
+data/images/lunaris/wheel/cip) come from CipSoft's game client and are used
+with CipSoft's permission. Our own icons (used when those are missing, and the
+window's small marks) are drawn by LunarisOT on outlines from game-icons.net
+(https://game-icons.net), licensed under Creative Commons Attribution 3.0
+(https://creativecommons.org/licenses/by/3.0/): icons made by Lorc, Delapouite,
+Skoll, Sbed, Carl Olsen and Caro Asercion.
 
 The Android app (LunarisClient-<version>-android.apk and -android-sounds.apk) is
 OTClient's own release app for Android, release 4.1, with the same changes, our

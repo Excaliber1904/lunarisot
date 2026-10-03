@@ -282,6 +282,21 @@ Copy-Item "$client\assets\*" "$stage\data\things\1511" -Recurse -Force
 Copy-Item "$client\assets.json", "$client\assets.json.sha256" "$stage\data\things\1511" -Force
 Copy-Item "$client\sounds\*" "$stage\data\sounds\1511" -Recurse -Force
 
+# 5b. the real wheel's icons (CipSoft's art; owner D56, 2026-10-03: shipped with CipSoft's permission), unpacked from
+#     the Standard Client's own resource file into the build, never into git; without it the wheel shows our own icons
+$wheelIcons = 'icons-skillwheel-smallperks.png', 'icons-skillwheel-mediumperks.png', 'icons-skillwheel-largeperks.png',
+	'icons-skillwheel-basicmods.png', 'icons-skillwheel-suprememods.png', 'icons-gematelier-gemvariants.png',
+	'icons-gematelier-domainaffinity.png', 'icon-augmentation1-active.png', 'icon-augmentation1-inactive.png',
+	'icon-augmentation2-active.png', 'icon-augmentation2-inactive.png', 'icon-fragments-lesser.png',
+	'icon-fragments-greater.png', 'icon-socketed.png'
+$rcc = "$client\bin\graphics_resources.rcc"
+if (Test-Path $rcc) {
+	& "$R\tools\php\php.exe" -d memory_limit=1G "$PSScriptRoot\wheelart\cip-icons.php" $rcc --out "$stage\data\images\lunaris\wheel\cip" --flat --names ($wheelIcons -join ',')
+	if ($LASTEXITCODE -ne 0) { throw "the wheel's icons could not be unpacked from $rcc" }
+} else {
+	Write-Warning "no $rcc : the wheel shows our own icons"
+}
+
 # 6. licences and a short read-me
 Copy-Item "$PSScriptRoot\LICENSES.txt" "$stage\LICENSES.txt" -Force
 

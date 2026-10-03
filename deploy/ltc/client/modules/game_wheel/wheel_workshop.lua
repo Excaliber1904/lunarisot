@@ -156,7 +156,10 @@ local function drawList()
 			row.modRef = mod
 			local effects = WheelTexts.shownEffects(WheelView.modEffects(mod.id, mod.supreme, mod.grade))
 			local icon = WheelTexts.effectIcon(effects[1])
-			if icon then
+			if WheelCip.available() then
+				local file, cut = WheelCip.mod(mod.id, mod.supreme)
+				WheelCip.show(row.icon, file, cut, 30)
+			elseif icon then
 				WheelCanvas.setIcon(row.icon, icon, 26)
 				row.icon:setSize({ width = 26, height = 26 })
 			else

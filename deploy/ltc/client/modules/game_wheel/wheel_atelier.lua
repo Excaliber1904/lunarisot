@@ -261,7 +261,7 @@ local function drawVessels()
 			end
 		end
 		if gem then
-			WheelCanvas.setGem(card.gem, gem.quality, colour(domain), 30)
+			WheelCanvas.setGemFor(card.gem, gem, state.draft.vocation, colour(domain), 30)
 		else
 			card.gem:setVisible(false)
 		end
@@ -283,7 +283,7 @@ local function drawCards()
 		card:setVisible(gem ~= nil)
 		if gem then
 			card.gemRef = gem
-			WheelCanvas.setGem(card.gem, gem.quality, colour(gem.domain), 44)
+			WheelCanvas.setGemFor(card.gem, gem, state.draft.vocation, colour(gem.domain), 44)
 			card.title:setText(qualityName(gem.quality))
 			card.domain:setText(WheelTexts.DOMAINS[gem.domain].name)
 			card.lock:setVisible(gem.locked)
@@ -339,7 +339,7 @@ local function drawGem()
 	picture:setSize({ width = 64, height = 64 })
 	picture:addAnchor(AnchorLeft, "parent", AnchorLeft)
 	picture:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-	WheelCanvas.setGem(picture, gem.quality, colour(gem.domain), 64)
+	WheelCanvas.setGemFor(picture, gem, state.draft.vocation, colour(gem.domain), 64)
 	local title = g_ui.createWidget("WheelCardTitle", head)
 	title:setText(qualityName(gem.quality))
 	title:addAnchor(AnchorLeft, "parent", AnchorLeft)

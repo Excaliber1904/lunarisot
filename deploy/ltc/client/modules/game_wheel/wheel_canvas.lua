@@ -154,6 +154,27 @@ function WheelCanvas.setDeco(widget, look, name)
 	widget:setImageClip(clipRect(c))
 end
 
+-- a revealed gem's picture: the real wheel's own (each vocation's cut, drawn crisp: at its own 32 px inside a larger
+-- box, or at exactly twice its size) when the build has it, else ours tinted with the domain's colour
+function WheelCanvas.setGemFor(widget, gem, vocation, colour, cell)
+	if WheelCip.available() then
+		local file, cut = WheelCip.gem(vocation, gem.domain, gem.quality)
+		local scale = cell >= 64 and 2 or 1
+		widget:setImageSmooth(cell < 32)
+		widget:setImageSource(file)
+		widget:setImageClip(cut)
+		if cell >= 32 then
+			local s = 32 * scale
+			local o = math.floor((cell - s) / 2)
+			widget:setImageRect({ x = o, y = o, width = s, height = s })
+		end
+		widget:setImageColor("#ffffff")
+		widget:setVisible(true)
+		return
+	end
+	WheelCanvas.setGem(widget, gem.quality, colour, cell)
+end
+
 -- a gem picture (quality 0-2) tinted with a colour
 function WheelCanvas.setGem(widget, quality, colour, cell)
 	local gems = WheelCanvas.icons().gems[cell]
@@ -224,7 +245,25 @@ function WheelCanvas:build(colourBlind)
 	-- inlay (its corners hidden), our glyph over a closed one (a dark window behind it)
 	local d = g.deco
 	local decoSheetPath = dir .. "deco_" .. S
-	for id = 1, 36 do
+	self.cip = WheelCip.available()
+	if self.cip then
+		-- the real wheel's icons (owner D56): the perk's round icon, its dedication badge, a spell's augment marker
+		local size = S >= 500 and 30 or (S >= 400 and 25 or 21)
+		local badge = S >= 500 and 16 or (S >= 400 and 13 or 11)
+		local aug = S >= 500 and 11 or (S >= 400 and 9 or 8)
+		self.cipSizes = { icon = size, badge = badge, aug = aug }
+		for id = 1, 36 do
+			local s = self.slots[id]
+			local ix, iy = s.geo.icon[1], s.geo.icon[2]
+			s.cip = layer(holder, ix - size / 2, iy - size / 2, size, size)
+			s.cip:setVisible(false)
+			s.cipBadge = layer(holder, ix - 0.42 * size - badge / 2, iy + 0.34 * size - badge / 2, badge, badge)
+			s.cipBadge:setVisible(false)
+			s.cipAug = layer(holder, ix + 0.40 * size - aug / 2, iy + 0.38 * size - aug / 2, aug, aug)
+			s.cipAug:setVisible(false)
+		end
+	end
+	for id = 1, self.cip and 0 or 36 do
 		local s = self.slots[id]
 		local ix, iy = s.geo.icon[1], s.geo.icon[2]
 		s.spell = layer(holder, ix - d.inlaySpell / 2, iy - d.inlaySpell / 2, d.inlaySpell, d.inlaySpell)
@@ -356,6 +395,34 @@ function WheelCanvas:setSlot(id, view)
 	else
 		s.glow:setVisible(false)
 	end
+	if self.cip then
+		local z = self.cipSizes
+		local file, cut = nil, nil
+		if view.perk then
+			file, cut = WheelCip.slice(view.perk)
+		end
+		if file then
+			WheelCip.show(s.cip, file, cut, z.icon)
+			s.cip:setOpacity(view.iconOn and 1 or 0.72)
+		else
+			s.cip:setVisible(false)
+		end
+		local bfile, bcut = WheelCip.dedication(view.perPoint)
+		if bfile then
+			WheelCip.show(s.cipBadge, bfile, bcut, z.badge)
+		else
+			s.cipBadge:setVisible(false)
+		end
+		if view.augment then
+			local name = view.augment >= 2 and "icon-augmentation2-active" or (view.augment == 1 and "icon-augmentation1-active" or "icon-augmentation1-inactive")
+			s.cipAug:setImageSmooth(z.aug ~= 11)
+			s.cipAug:setImageSource(WheelCip.file(name))
+			s.cipAug:setVisible(true)
+		else
+			s.cipAug:setVisible(false)
+		end
+		return
+	end
 	local d = self.g.deco
 	local clip = view.icon and view.icon.spell and WheelCanvas.spellClip20(view.icon.spell)
 	local on = view.iconOn and "On" or ""
@@ -416,7 +483,19 @@ function WheelCanvas:setCorner(domain, view)
 		frame = 24
 	end
 	c.ring:setImageClip(clipRect(self.g.deco.clips["ring" .. frame]))
-	if view.icon then
+	local rfile, rcut = nil, nil
+	if self.cip and view.revelation then
+		rfile, rcut = WheelCip.revelation(view.revelation)
+	end
+	if rfile then
+		local size = self.size >= 500 and 34 or (self.size >= 400 and 28 or 24)
+		local mx, my = c.medallionAt[1], c.medallionAt[2]
+		c.icon:setMarginLeft(math.floor(mx - size / 2))
+		c.icon:setMarginTop(math.floor(my - size / 2))
+		WheelCip.show(c.icon, rfile, rcut, size)
+		c.icon:setOpacity((view.stage or 0) > 0 and 1 or 0.6)
+		c.frame:setVisible(false)
+	elseif view.icon then
 		-- a spell's own icon, or our painted orb (as on the slices)
 		local size = self.g.deco.medallionIcon
 		local orbs = WheelCanvas.icons().orbs[size]

@@ -225,11 +225,24 @@ function V.drawCanvas()
 		local slot = D().slots[id]
 		local p = V.perk(id)
 		local open = WheelModel.isOpen(s, id)
+		-- a spell slice's grade (its pair: one full slice I, both II), for the augment marker
+		local augment
+		if p.kind == "spell" and p.spell then
+			augment = 0
+			for _, other in ipairs(p.spell.slots) do
+				if WheelModel.isFull(s, other) then
+					augment = augment + 1
+				end
+			end
+		end
 		canvas:setSlot(id, {
 			points = s.slots[id],
 			max = slot.max,
 			domain = slot.domain,
 			open = open and state.mode ~= "readonly" and WheelModel.unused(s) > 0,
+			perk = p,
+			perPoint = slot.perPoint[vocation()],
+			augment = augment,
 			icon = p.icon,
 			iconOn = WheelModel.isFull(s, id),
 			badges = V.badges(id),
@@ -256,6 +269,7 @@ function V.drawCanvas()
 		canvas:setCorner(domain, {
 			stage = r.stage,
 			progress = progress,
+			revelation = perk and perk.key,
 			icon = icon or { glyph = WheelTexts.DOMAINS[domain].glyph },
 			gem = gem and { quality = gem.quality } or nil,
 			resonance = conviction.resonance[domain],
@@ -431,7 +445,13 @@ function V.drawSlice()
 	local slot = D().slots[id]
 	local p = V.perk(id)
 	parts.sliceIcon:setVisible(p.icon ~= nil)
-	if p.icon then
+	local cipFile, cipCut = nil, nil
+	if WheelCip.available() then
+		cipFile, cipCut = WheelCip.slice(p)
+	end
+	if cipFile then
+		WheelCip.show(parts.sliceIcon, cipFile, cipCut, 22)
+	elseif p.icon then
 		WheelCanvas.setIcon(parts.sliceIcon, p.icon, 22)
 	end
 	parts.sliceTitle:setText(p.name)
