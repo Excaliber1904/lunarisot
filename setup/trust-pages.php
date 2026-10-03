@@ -15,7 +15,10 @@
 // (deploy/ltc/client/modules/game_lunaris_helpers/engine.lua, D43, D46-D48), !report and !here
 // (data/libs/systems/anti_bot.lua), the forced rename (/namelock), bans per account (/ban).
 
-$contact = '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}';
+// The support e-mail as a link, or the site's one fallback while config.lua's ownerEmail is empty: "our support e-mail
+// (coming before the launch)" (owner, 2026-10-03, D-W14). The words live in one place:
+// website/plugins/lunaris-site/lib/Contact.php (Twig lunaris_contact(); the Discord invite: lunaris_discord()).
+$contact = '{{ lunaris_contact() }}';
 
 return [
 	'rules' => ['Server Rules', <<<HTML
@@ -68,7 +71,7 @@ return [
 <h3>8. Reports and Appeals</h3>
 <ul>
 <li><b>Report a player</b> (a bot, a scam, a bad name): in the game, type <code>!report</code> with the name and the reason, for example <code>!report Some Name, never answers</code>. Only the team sees reports, and the player is never told. You can report from level 20, up to 5 players a day.</li>
-<li><b>Found a bug?</b> {% if config.social_discord is defined and config.social_discord %}Post it in #bug-reports on our <a href="{{ config.social_discord }}" target="_blank" rel="noopener">Discord</a>, or open a private ticket there for a bug that copies items or gold.{% else %}Write to {$contact}.{% endif %} Never tell other players how a bug works.</li>
+<li><b>Found a bug?</b> {% if lunaris_discord() %}Post it in #bug-reports on our <a href="{{ lunaris_discord() }}" target="_blank" rel="noopener">Discord</a>, or open a private ticket there for a bug that copies items or gold.{% else %}Write to {$contact}.{% endif %} Never tell other players how a bug works.</li>
 <li><b>Appeals:</b> write to {$contact} with your character name. Staff answer every appeal.</li>
 </ul>
 HTML],

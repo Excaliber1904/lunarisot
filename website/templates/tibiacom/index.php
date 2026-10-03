@@ -74,11 +74,9 @@ foreach ($lxCategories as $lxCat) {
 
 // players online, staff not counted (system/functions_custom.php): the top strip shows this
 $lxOnline = function_exists('tibiaot_public_online_ids') ? count(tibiaot_public_online_ids()) : (int)($status['players'] ?? 0);
-// the Discord invite: config.ini social_discord, only a real invite link (the landing and the social box read the same)
-$lxDiscord = trim((string)($config['social_discord'] ?? ''));
-if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~', $lxDiscord)) {
-	$lxDiscord = '';
-}
+// the Discord invite: config.ini social_discord, only a real invite link; the landing, the social box, the Support page
+// and the trust pages read it through the same function (plugins/lunaris-site/lib/Contact.php, deploy/OWNER-INPUTS.md)
+$lxDiscord = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::discord() : '';
 
 // the home page: MyAAC's news page, not the archive or one post (plugins/lunaris-site puts its landing first there)
 $lxHome = PAGE === 'news' && !isset($_GET['archive']) && !isset($_GET['id']);

@@ -21,6 +21,10 @@
 			"type": "STARTUP",
 			"file": "plugins/lunaris-site/hooks/outfit.php",
 			"priority": 1
+		},
+		"lunaris-site-twig": {
+			"type": "TWIG",
+			"file": "plugins/lunaris-site/hooks/twig.php"
 		}
 	},
 	"routes": {
@@ -42,7 +46,7 @@
 		"admin-pages-sub-folders": false,
 		"commands": false,
 		"themes": false,
-		"settings": false,
+		"settings": true,
 		"install": false,
 		"init": false
 	},

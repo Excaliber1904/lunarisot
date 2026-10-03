@@ -59,13 +59,12 @@ final class Site
 
 	/**
 	 * The Discord invite, from the one place it is set: the template's config.ini (social_discord, also read by the
-	 * template's social box). Only a real invite link counts (https://discord.gg/... or https://discord.com/invite/...);
-	 * empty = no Discord button anywhere on our pages.
+	 * template's social box and status bar). Only a real invite link counts (https://discord.gg/... or
+	 * https://discord.com/invite/...); empty = no Discord button anywhere on our pages. See lib/Contact.php.
 	 */
 	public static function discordInvite(): string
 	{
-		$url = trim((string)(config('social_discord') ?? ''));
-		return preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~', $url) ? $url : '';
+		return Contact::discord();
 	}
 
 	/** Players online now, staff not counted (website/system/functions_custom.php). */

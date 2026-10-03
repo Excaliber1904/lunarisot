@@ -14,10 +14,9 @@ foreach ([
 	'instagram' => 'Instagram',
 	'x' => 'X',
 ] as $lxKey => $lxLabel) {
-	$lxUrl = trim((string)($config['social_' . $lxKey] ?? ''));
-	// Discord: only a real invite link, like the status bar and the home page (plugins/lunaris-site)
-	$lxPattern = $lxKey === 'discord' ? '~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~' : '~^https?://[^\s"<>]+$~i';
-	if ($lxUrl !== '' && preg_match($lxPattern, $lxUrl)) {
+	// Discord: only a real invite link, read like the status bar and the home page (plugins/lunaris-site/lib/Contact.php)
+	$lxUrl = $lxKey === 'discord' ? (class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::discord() : '') : trim((string)($config['social_' . $lxKey] ?? ''));
+	if ($lxUrl !== '' && preg_match('~^https://[^\s"<>]+$~i', $lxUrl)) {
 		$lxSocial[] = ['key' => $lxKey, 'label' => $lxLabel, 'url' => $lxUrl];
 	}
 }

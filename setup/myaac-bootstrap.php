@@ -542,6 +542,19 @@ foreach ([
 // bot). Swapped in only while the page is still exactly our previous version (v1 with the D48 Helper line, after the
 // replacements above; its MD5 without carriage returns), so a page the owner edited in Admin > Pages is left alone.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'rules' AND MD5(REPLACE(body, CHAR(13), '')) = 'a5d69ee27db5d753b9db61e296c609ba'")->execute([$trustPages['rules'][1]]);
+// D-W14 (owner, 2026-10-03; website chat 2): the support e-mail and the Discord invite come from their one place each,
+// with one fallback while the e-mail is empty ("our support e-mail (coming before the launch)"): the pages' own Twig
+// lines become the shared functions (website/plugins/lunaris-site/lib/Contact.php, deploy/OWNER-INPUTS.md). After the
+// v2 swap above (it compares the old text), as exact replacements, so the rest of a page the owner edited is kept.
+foreach ([
+	['rules', '{% if config.social_discord is defined and config.social_discord %}Post it in #bug-reports on our <a href="{{ config.social_discord }}" target="_blank" rel="noopener">Discord</a>', '{% if lunaris_discord() %}Post it in #bug-reports on our <a href="{{ lunaris_discord() }}" target="_blank" rel="noopener">Discord</a>'],
+	['rules', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
+	['terms', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
+	['refunds', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
+	['privacy', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
+] as [$pageName, $old, $new]) {
+	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
+}
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 $pdo->exec("UPDATE guilds SET description = 'This guild has not written its description yet.' WHERE description = 'New guild. Leader must edit this text :)'");
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under

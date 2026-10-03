@@ -110,7 +110,7 @@ $config = (string)@file_get_contents("$root/server/config.lua");
 check(preg_match('/^worldType\s*=\s*"no-pvp"/m', $config) === 1 && str_contains($text, 'is an Optional PvP world: players can\'t attack each other outside arenas.'), 'Optional PvP (config.lua worldType "no-pvp")');
 
 // --- the page's links ---------------------------------------------------------------------------------------------------
-preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $body, $links, PREG_SET_ORDER);
+preg_match_all('~<a href="(?!mailto:)([^"]+)">([^<]+)</a>~', $body, $links, PREG_SET_ORDER); // the support e-mail's links: p5_contact_info
 $ok = count($links) === 3;
 $seen = [];
 foreach ($links as [, $href, $label]) {
@@ -120,16 +120,16 @@ foreach ($links as [, $href, $label]) {
 }
 check($ok, 'its links open: ' . implode(', ', $seen));
 
-// --- the support e-mail line (every trust page) ---------------------------------------------------------------------------
-$email = preg_match('/^ownerEmail\s*=\s*"([^"]*)"/m', $config, $em) ? $em[1] : '';
+// --- the support e-mail line (every trust page; D-W14, the whole site: p5_contact_info) ------------------------------------
+$email = preg_match('/^ownerEmail\s*=\s*"([^"]*)"/m', $config, $em) && filter_var($em[1], FILTER_VALIDATE_EMAIL) ? $em[1] : '';
 $bad = [];
 foreach (['rules', 'terms', 'refunds', 'privacy'] as $page) {
 	[, $p] = get(SITE . '/' . $page);
-	if (str_contains($p, 'the support address on this page') || ($email === '' ? !str_contains($p, 'our support e-mail (shown here before the launch)') : !str_contains($p, 'mailto:' . $email))) {
+	if (str_contains($p, 'the support address on this page') || ($email === '' ? !str_contains($p, 'our support e-mail (coming before the launch)') : !str_contains($p, 'mailto:' . $email))) {
 		$bad[] = $page;
 	}
 }
-check(!$bad, $email === '' ? 'no e-mail in config.lua yet: every trust page says "our support e-mail (shown here before the launch)"' . ($bad ? ' (not: ' . implode(', ', $bad) . ')' : '') : 'every trust page links the support e-mail');
+check(!$bad, $email === '' ? 'no e-mail in config.lua yet: every trust page says "our support e-mail (coming before the launch)"' . ($bad ? ' (not: ' . implode(', ', $bad) . ')' : '') : 'every trust page links the support e-mail');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
