@@ -9,7 +9,7 @@
 -- options byte; owner, 2026-10-03: any protection zone). Same module name and toggle(), so the Cyclopedia's wheel
 -- button keeps working.
 
-local window, topButton, currentTab
+local window, topButton, currentTab, tourCard
 -- the window's state: one table for the whole session (the tabs keep a reference to it), refilled by adopt()
 local state = {}
 local WINDOW_KEY = "Ctrl+Shift+W"
@@ -463,6 +463,10 @@ local function createWindow()
 end
 
 local function destroyWindow()
+	if tourCard and not tourCard:isDestroyed() then
+		tourCard:destroy()
+	end
+	tourCard = nil
 	WheelPresets.close()
 	WheelUI.hideCard()
 	WheelView.destroy()
@@ -498,6 +502,11 @@ function show(tabName)
 		topButton:setOn(true)
 	end
 	refreshAll()
+	if state.mode == "live" and not state.demo and not g_settings.getBoolean(SETTINGS .. "/toured", false) then
+		scheduleEvent(function()
+			showTour(1)
+		end, 400)
+	end
 end
 
 function hide()
@@ -547,7 +556,7 @@ function showHelp(page)
 	page = math.max(1, math.min(#WheelTexts.HELP, page or 1))
 	local entry = WheelTexts.HELP[page]
 	helpWindow = g_ui.createWidget("WheelConfirmWindow", rootWidget)
-	helpWindow:setSize({ width = 440, height = 230 })
+	helpWindow:setSize({ width = 460, height = 268 })
 	helpWindow.windowTitle:setText(tr("How It Works") .. " (" .. page .. " of " .. #WheelTexts.HELP .. ")")
 	WheelUI.lines(helpWindow.lines, entry.title, "WheelCardTitle", nil, 400)
 	for _, line in ipairs(entry.lines) do
@@ -574,9 +583,78 @@ function showHelp(page)
 			close()
 		end
 	end
+	-- the colour-blind colours (Okabe-Ito), on every page
+	local toggle = g_ui.createWidget("LunarisToggle", helpWindow)
+	toggle:addAnchor(AnchorLeft, "parent", AnchorLeft)
+	toggle:addAnchor(AnchorBottom, "parent", AnchorBottom)
+	toggle:setMarginLeft(18)
+	toggle:setMarginBottom(54)
+	toggle:setChecked(state.colourBlind == true)
+	local label = g_ui.createWidget("WheelLine", helpWindow)
+	label:setText(tr("Colour-blind colours"))
+	label:addAnchor(AnchorLeft, "parent", AnchorLeft)
+	label:addAnchor(AnchorBottom, "parent", AnchorBottom)
+	label:setMarginLeft(74)
+	label:setMarginBottom(60)
+	connect(toggle, { onCheckChange = function(_, checked)
+		g_settings.set(SETTINGS .. "/colourBlind", checked)
+		state.colourBlind = checked
+		if window then
+			WheelView.buildCanvas()
+			refreshAll()
+		end
+	end })
 	helpWindow:show()
 	helpWindow:raise()
 	helpWindow:focus()
+end
+
+-- ------------------------------------------------------------------------------------------- the first-time tour
+local TOUR = {
+	{ title = "Your Wheel", lines = { "Click a slice to see what it gives.", "Right click fills it (on a phone: hold it)." }, target = "canvasHolder" },
+	{ title = "Adding Points", lines = { "Use + and Max, or choose a step.", "Changes wait until you press Apply." }, target = "slicePanel" },
+	{ title = "Saving", lines = { "Apply saves your wheel.", "Moving points needs a protection zone." }, target = "applyButton" },
+}
+
+local function closeTour()
+	if tourCard and not tourCard:isDestroyed() then
+		tourCard:destroy()
+	end
+	tourCard = nil
+end
+
+function showTour(step)
+	closeTour()
+	local entry = TOUR[step]
+	if not entry or not window then
+		g_settings.set(SETTINGS .. "/toured", true)
+		return
+	end
+	tourCard = g_ui.createWidget("WheelTourCard", rootWidget)
+	tourCard.step:setText(step .. " of " .. #TOUR)
+	tourCard.title:setText(tr(entry.title))
+	for _, line in ipairs(entry.lines) do
+		WheelUI.lines(tourCard.lines, tr(line), "WheelLine", nil, 280)
+	end
+	tourCard.next:setText(step < #TOUR and tr("Next") or tr("Done"))
+	WheelUI.onTap(tourCard.next, function()
+		showTour(step + 1)
+	end)
+	WheelUI.onTap(tourCard.skip, function()
+		g_settings.set(SETTINGS .. "/toured", true)
+		closeTour()
+	end)
+	-- beside its part of the window, inside the screen
+	local target = window:recursiveGetChildById(entry.target)
+	local root = rootWidget:getSize()
+	local x, y = 40, 40
+	if target then
+		local at, size = target:getPosition(), target:getSize()
+		x = at.x + math.floor((size.width - tourCard:getWidth()) / 2)
+		y = entry.target == "applyButton" and (at.y - tourCard:getHeight() - 10) or (at.y + math.floor((size.height - tourCard:getHeight()) / 2))
+	end
+	tourCard:setPosition({ x = math.max(8, math.min(root.width - tourCard:getWidth() - 8, x)), y = math.max(8, math.min(root.height - tourCard:getHeight() - 8, y)) })
+	tourCard:raise()
 end
 
 -- ------------------------------------------------------------------------------------------- the server
@@ -638,6 +716,20 @@ local function onTextMessage(_, text)
 		scheduleEvent(function()
 			WheelNet.requestWheel()
 		end, 1100)
+	elseif text:find("promotion points", 1, true) then
+		-- a promotion scroll was read: the points changed, and the server does not say so
+		scheduleEvent(askAgain, 600)
+	end
+end
+
+-- gold, gems and fragments come as balances: the open window shows the new numbers (no request needed)
+local balanceEvent
+local function onBalance()
+	if window and not balanceEvent then
+		balanceEvent = scheduleEvent(function()
+			balanceEvent = nil
+			refreshAll()
+		end, 200)
 	end
 end
 
@@ -758,7 +850,7 @@ function init()
 	WheelModel.setData(WheelData)
 	WheelNet.register()
 	table.insert(WheelNet.listeners, onWheel)
-	connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onTextMessage })
+	connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onTextMessage, onResourcesBalanceChange = onBalance })
 	connect(LocalPlayer, { onLevelChange = askAgain })
 	if modules.client_topmenu then
 		topButton = modules.client_topmenu.addRightGameToggleButton("lunarisWheelButton", tr("Wheel of Destiny") .. " (" .. WINDOW_KEY .. ")", "/images/lunaris/wheel_button", toggle)
@@ -777,7 +869,7 @@ function init()
 end
 
 function terminate()
-	disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onTextMessage })
+	disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onTextMessage, onResourcesBalanceChange = onBalance })
 	disconnect(LocalPlayer, { onLevelChange = askAgain })
 	WheelNet.unregister()
 	WheelNet.listeners = {}

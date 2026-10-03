@@ -255,6 +255,10 @@ Edit-Text $md "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidt
 
 # the Inspect window's "Copy information" button used a picture from that proprietary wheel art: our own copy button
 Edit-Text 'modules\game_inspect\template\html\inspect.html' '--image-source: /images/game/wheel/change_preset_icon;' '--image-source: /images/lunaris/copy_button;'
+# "Show Wheel" in Inspect only on your own character (the server shows no one else's wheel), opening our wheel window
+$inspect = 'modules\game_inspect\inspect.lua'
+Edit-Text $inspect "        btn:setIcon(isOutfit and InspectConst.CYCLOPEDIA_EQUIPMENT_ICON or InspectConst.CYCLOPEDIA_PLAYER_ICON)`n    end`nend" "        btn:setIcon(isOutfit and InspectConst.CYCLOPEDIA_EQUIPMENT_ICON or InspectConst.CYCLOPEDIA_PLAYER_ICON)`n    end`n    -- Lunaris Client: `"Show Wheel`" only on your own character (the server shows no one else's wheel)`n    local wheelButton = self:findWidget(`"#previewWheel`")`n    if wheelButton then`n        local player = g_game.getLocalPlayer()`n        wheelButton:setVisible(player ~= nil and s.creatureId == player:getId())`n    end`nend"
+Edit-Text $inspect "    g_game.openWheel(s.creatureId)`nend" "    -- Lunaris Client: our own wheel window, for your own character only`n    local player = g_game.getLocalPlayer()`n    if player and s.creatureId == player:getId() and modules.game_wheel then`n        modules.game_wheel.toggle()`n    end`nend"
 
 # 4a. nothing may use the proprietary wheel art and data left out in step 2 (a newer OTClient could point at them again)
 $wheelUse = Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in '.lua', '.otui', '.otmod', '.html', '.css', '.json', '.otml' } |
