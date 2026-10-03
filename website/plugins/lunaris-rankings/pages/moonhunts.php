@@ -53,77 +53,80 @@ echo (static function (): string {
 	// service cuts Orion's hunter outfit at the edges)
 	$orion = HallOfFame::picture('werewolf') ?? '';
 
+	// the site's colours (templates/tibiacom/lunaris.css: parchment, ink, navy bands, gold), with fallbacks
 	$html = '<style>
-.mh { color: #5A2800; }
+.mh { color: var(--lx-ink, #2b2115); }
 .mh .InnerTableContainer { padding: 8px 10px; box-sizing: border-box; }
-.mh p { margin: 4px 0 8px; line-height: 1.45; }
+.mh p { margin: 4px 0 8px; line-height: 1.5; }
 .mh .wrap { overflow-x: auto; }
-.mh .muted { color: #6b5a3e; font-size: 11px; }
+.mh .muted { color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; }
 .mh .mh-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
 .mh .mh-mark { width: 18px; height: 18px; margin: -3px 1px 0 0; }
 .mh-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
-.mh-hero .orion { width: 96px; height: 96px; flex: none; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 6px; overflow: hidden; }
+.mh-hero .orion { width: 96px; height: 96px; flex: none; background: var(--lx-paper-3, #e7d6b8); border: 1px solid rgba(120, 88, 36, .35); border-radius: 6px; overflow: hidden; }
 .mh-hero .orion img { display: block; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
-.mh-hero .pitch { font-size: 14px; line-height: 1.5; }
-.mh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.mh-hero .pitch { font-size: 14.5px; line-height: 1.55; }
+.mh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .mh-card > div { min-width: 0; }
-.mh-card { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 8px; box-shadow: 0 1px 0 rgba(90, 40, 0, .12); }
-.mh-card b { display: block; font-size: 13px; }
-.mh-card span { display: block; font-size: 11px; color: #6b5a3e; line-height: 1.35; }
+.mh-card { display: flex; align-items: center; gap: 8px; background: var(--lx-paper-2, #f1e0c6); border: 1px solid rgba(120, 88, 36, .3); border-radius: 6px; padding: 8px; box-shadow: 0 1px 0 rgba(90, 40, 0, .1); }
+.mh-card b { display: block; font-size: 14px; }
+.mh-card span { display: block; font-size: 12.5px; color: var(--lx-ink-soft, #5c4a33); line-height: 1.35; }
 .mh-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
-.mh-jump a { padding: 3px 10px; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 12px; font-size: 12px; text-decoration: none; }
-.mh-jump a:hover { background: #505050; color: #fff; }
-.mh-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin-bottom: 10px; }
-.mh-step { position: relative; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
-.mh-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #505050; color: #fff; font-size: 11px; font-weight: bold; }
+.mh-jump a { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 12px; box-sizing: border-box; background: var(--lx-paper-3, #e7d6b8); border: 1px solid rgba(120, 88, 36, .35); border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
+.mh-jump a:hover { background: var(--lx-band-bottom, #1b2340); border-color: var(--lx-gold, #d9b45a); color: var(--lx-cream, #f3eedb); text-decoration: none; }
+.mh-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.mh-step { position: relative; background: var(--lx-paper-2, #f1e0c6); border: 1px solid rgba(120, 88, 36, .3); border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
+.mh-step .n { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--lx-band-bottom, #1b2340); box-shadow: 0 0 0 1px var(--lx-gold, #d9b45a); color: var(--lx-cream, #f3eedb); font-size: 12px; font-weight: bold; }
 .mh-step .mh-sprite { width: 48px; height: 48px; }
-.mh-step b { display: block; margin: 4px 0 2px; font-size: 13px; }
-.mh-step span { display: block; font-size: 11px; line-height: 1.4; }
+.mh-step b { display: block; margin: 4px 0 2px; font-size: 14px; }
+.mh-step span { display: block; font-size: 12.5px; line-height: 1.45; }
 .mh-good { margin: 0; padding: 0; list-style: none; columns: 2 300px; column-gap: 18px; }
-.mh-good li { padding: 2px 0 2px 20px; position: relative; break-inside: avoid; font-size: 12px; }
+.mh-good li { padding: 2px 0 2px 20px; position: relative; break-inside: avoid; font-size: 13px; }
 .mh-good li::before { content: "\2713"; position: absolute; left: 2px; color: #2e7d32; font-weight: bold; }
-.mh-ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
-.mh-rank { background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px; text-align: center; }
-.mh-rank b { display: block; font-size: 12px; }
-.mh-rank .need { font-size: 11px; margin: 2px 0 4px; white-space: nowrap; }
+.mh-ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.mh-rank { background: var(--lx-paper-2, #f1e0c6); border: 1px solid rgba(120, 88, 36, .3); border-radius: 6px; padding: 6px; text-align: center; }
+.mh-rank b { display: block; font-size: 13px; }
+.mh-rank .need { font-size: 12.5px; margin: 2px 0 4px; white-space: nowrap; }
 .mh-rank .opens { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; min-height: 48px; }
 .mh-rank .opens img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
-.mh-rank.top { background: #505050; color: #fff; border-color: #333; }
-.mh-rank.top .need { color: #ddd; }
+.mh-rank.top { background: linear-gradient(180deg, var(--lx-band-top, #2e3a6b), var(--lx-band-bottom, #1b2340)); color: var(--lx-cream, #f3eedb); border-color: var(--lx-gold, #d9b45a); }
+.mh-rank.top .need { color: var(--lx-gold-light, #f0d68a); }
 .mh-rank { position: relative; }
 .mh-rank.you { outline: 2px solid #2e7d32; outline-offset: -1px; }
-.mh-rank .mh-badge.first { position: absolute; top: -7px; right: 4px; }
-.mh-shop h3 { margin: 10px 0 6px; font-size: 13px; border-bottom: 1px solid #C9AE82; padding-bottom: 2px; }
+.mh-rank .mh-badge.first { position: absolute; top: -8px; right: 4px; }
+.mh-shop h3 { margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(120, 88, 36, .35); font-family: var(--lx-title, Georgia, serif); font-size: 16px; font-weight: normal; letter-spacing: .3px; }
 .mh-shop h3:first-child { margin-top: 2px; }
-.mh-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
-.mh-offer { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px; }
-.mh-offer .pic { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; background: #E2D2B4; border-radius: 4px; }
+.mh-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.mh-offer { display: flex; align-items: center; gap: 8px; background: var(--lx-paper-2, #f1e0c6); border: 1px solid rgba(120, 88, 36, .3); border-radius: 6px; padding: 6px; }
+.mh-offer .pic { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--lx-paper-3, #e7d6b8); border-radius: 4px; }
 .mh-offer .pic img { max-width: 64px; max-height: 64px; image-rendering: pixelated; }
-.mh-offer b { display: block; font-size: 12px; line-height: 1.3; }
+.mh-offer b { display: block; font-size: 13px; line-height: 1.3; }
 .mh-offer > div:last-child { min-width: 0; }
-.mh-offer .price { font-size: 12px; line-height: 1.6; }
+.mh-offer .price { font-size: 13px; line-height: 1.6; }
 .mh-offer.wide { grid-column: span 2; }
-.mh-offer .lines { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 8px; align-items: center; font-size: 11px; margin-top: 2px; }
+.mh-offer .lines { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 8px; align-items: center; font-size: 12.5px; margin-top: 2px; }
 .mh-offer .lines .p { white-space: nowrap; }
-.mh-badge { display: inline-block; padding: 0 5px; border-radius: 3px; background: #505050; color: #fff; font-size: 10px; white-space: nowrap; }
+.mh-badge { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--lx-band-bottom, #1b2340); color: var(--lx-cream, #f3eedb); font-size: 11.5px; font-weight: 600; line-height: 1.7; white-space: nowrap; }
 .mh .mh-badge.first { background: #2e7d32; color: #fff; }
-.mh-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin-bottom: 8px; }
-.mh-lists a { display: block; text-align: center; padding: 6px 4px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; text-decoration: none; line-height: 1.3; }
-.mh-lists a b { display: block; font-size: 13px; }
-.mh-lists a span { font-size: 11px; color: #6b5a3e; }
+.mh-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.mh-lists a { display: block; text-align: center; padding: 7px 4px; background: var(--lx-paper-2, #f1e0c6); border: 1px solid rgba(120, 88, 36, .3); border-radius: 6px; text-decoration: none; line-height: 1.3; transition: background-color .15s ease, border-color .15s ease; }
+.mh-lists a:hover { border-color: var(--lx-gold, #d9b45a); text-decoration: none; }
+.mh-lists a b { display: block; font-size: 14px; }
+.mh-lists a span { font-size: 12.5px; color: var(--lx-ink-soft, #5c4a33); }
 .mh-lists a span.mine { display: block; margin-top: 2px; color: #2e7d32; font-weight: bold; }
 .mh-lists a.on span.mine { color: #9be29f; }
-.mh-lists a.on { background: #505050; border-color: #333; }
-.mh-lists a.on b, .mh-lists a.on span { color: #fff; }
+.mh-lists a.on { background: linear-gradient(180deg, var(--lx-band-top, #2e3a6b), var(--lx-band-bottom, #1b2340)); border-color: var(--lx-gold, #d9b45a); }
+.mh-lists a.on b { color: var(--lx-cream, #f3eedb); }
+.mh-lists a.on span { color: var(--lx-gold-light, #f0d68a); }
 .mh-js .mh-list { display: none; }
 .mh-js .mh-list.on { display: block; }
-.mh-list h3 { margin: 4px 0; font-size: 13px; }
+.mh-list h3 { margin: 6px 0; font-family: var(--lx-title, Georgia, serif); font-size: 16px; font-weight: normal; }
 .mh .mh-list td, .mh #yours td, .mh #top td { vertical-align: middle; }
 .mh-hunt { display: flex; align-items: center; gap: 8px; }
 .mh-hunt .pic { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; }
 .mh-hunt .pic img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
-.mh-hunt b { font-size: 13px; }
-.mh-hunt .who { font-size: 11px; color: #6b5a3e; line-height: 1.35; }
+.mh-hunt b { font-size: 14px; }
+.mh-hunt .who { font-size: 12.5px; color: var(--lx-ink-soft, #5c4a33); line-height: 1.4; }
 .mh .num { text-align: right; white-space: nowrap; }
 .mh .bar { display: inline-block; width: 90px; height: 8px; background: #E2D2B4; border-radius: 4px; vertical-align: middle; overflow: hidden; }
 .mh .bar span { display: block; height: 100%; background: #3f6b8f; }
@@ -141,7 +144,7 @@ echo (static function (): string {
 	foreach ($facts as [$icon, $title, $line]) {
 		$cards .= '<div class="mh-card">' . $item($icon) . '<div><b>' . $e($title) . '</b><span>' . $e($line) . '</span></div></div>';
 	}
-	$jump = ['how' => 'How it works', 'ranks' => 'Ranks', 'shop' => 'Shop', 'hunts' => 'The hunts', 'top' => 'Top hunters'];
+	$jump = ['how' => 'How It Works', 'ranks' => 'Ranks', 'shop' => 'Shop', 'hunts' => 'The Hunts', 'top' => 'Top Hunters'];
 	$yours = [];
 	$bestEarned = -1; // the visitor's best character (logged in): its rank is marked on the ladder
 	$bestLevel = 0; // and the list its level reaches opens first
@@ -161,7 +164,7 @@ echo (static function (): string {
 		. '<div class="pitch">Orion the Moonhunter sends you on hunts. Finish one for <b>experience</b> and <b>' . $mark . 'Moon Marks</b>. Marks raise your hunter rank and buy outfits and mounts that no coins can buy.</div></div>'
 		. '<div class="mh-cards">' . $cards . '</div>'
 		. '<div class="mh-jump">' . implode('', array_map(static fn($id, $label) => '<a href="' . Ui::e($here) . '#' . $id . '">' . Ui::e($label) . '</a>', array_keys($jump), $jump)) . '</div>';
-	$html .= Ui::box('Moon Hunts', $top, 'top-of-page');
+	$html .= Ui::box('Orion the Moonhunter', $top, 'top-of-page'); // not "Moon Hunts" again: the page's own title says that
 
 	// ---------------------------------------------------------------------------------------- your characters
 	if ($yours) {
@@ -181,7 +184,7 @@ echo (static function (): string {
 			$rows[] = ['<b>' . $e($character['name']) . '</b><br/><span class="mh-badge">' . $e($rank['name']) . '</span>', $running ? implode('<br/>', $running) : '<span class="muted">none running</span>',
 				'<span class="num">' . $mark . number_format($data['marks']) . '</span><br/><span class="muted">' . number_format($data['earned']) . ' earned = ' . number_format($data['marks']) . ' + ' . number_format($data['spent']) . ' spent</span>', number_format($data['finished'])];
 		}
-		$html .= Ui::box('Your Characters', '<div class="wrap">' . Ui::table($rows, ['Character', 'Running hunts', 'Moon Marks', 'Finished'], ['24%', '42%', '22%']) . '</div><p class="muted">Marks change the moment you claim or buy. Kills are saved at least every minute while you play.</p>', 'yours');
+		$html .= Ui::box('Your Characters', '<div class="wrap">' . Ui::table($rows, ['Character', 'Running Hunts', 'Moon Marks', 'Finished'], ['24%', '42%', '22%']) . '</div><p class="muted">Marks change the moment you claim or buy. Kills are saved at least every minute while you play.</p>', 'yours');
 	}
 
 	// ---------------------------------------------------------------------------------------- how it works
@@ -295,8 +298,8 @@ echo (static function (): string {
 		$rows[] = [(string)($i + 1), '<a href="' . $e(getPlayerLink((string)$r['name'], false)) . '">' . $e($r['name']) . '</a><br/><span class="muted">Level ' . number_format((int)$r['level']) . ' ' . $e($vocations[(int)$r['vocation']] ?? '') . '</span>', '<span class="mh-badge">' . $e($rank['name']) . '</span>', '<span class="num">' . $mark . number_format((int)$r['earned']) . '</span>', '<span class="num">' . number_format((int)$r['finished']) . '</span>'];
 	}
 	$html .= Ui::box('Top Hunters', $rows
-		? '<div class="wrap">' . Ui::table($rows, ['#', 'Name', 'Rank', 'Moon Marks earned', 'Hunts finished'], ['6%', '40%']) . '</div><p class="muted">All of them: <a href="' . getLink('highscores') . '/moonmarks">Highscores, Moon Marks</a>. The same Moon Marks: the character created first is higher.</p>'
-		: '<p><b>No hunter yet.</b> The first hunt finished opens the list.</p>', 'top');
+		? '<div class="wrap">' . Ui::table($rows, ['#', 'Name', 'Rank', 'Moon Marks Earned', 'Hunts Finished'], ['6%', '40%']) . '</div><p class="muted">All of them: <a href="' . getLink('highscores') . '/moonmarks">Highscores, Moon Marks</a>. The same Moon Marks: the character created first is higher.</p>'
+		: '<div class="lx-empty"><img src="images/items/25975.png" width="32" height="32" alt=""/><p><b>No hunter yet.</b> The first hunt finished opens the list.</p></div>', 'top');
 
 	// one list at a time (RubinOT's room buttons); without JavaScript every list stays open
 	$html .= '<script>

@@ -141,8 +141,9 @@ try {
 	$player = new Browser('bot3');
 	if (check($player->login('@bot3', $m[1] ?? ''), 'the account of Bot Tester 3 logs in')) {
 		$mine = $player->get(SITE . '/moonhunts')['body'];
-		$yours = strpos($mine, '>Your Characters<');
-		check($yours !== false && $yours < strpos($mine, '>How It Works<') && str_contains($mine, 'href="/moonhunts#yours"'), 'Your Characters comes right after the top, with its own jump link');
+		// by the boxes' anchors (the jump bar names them too, in Title Case)
+		$yours = strpos($mine, 'id="yours"');
+		check($yours !== false && $yours > strpos($mine, 'id="top-of-page"') && $yours < strpos($mine, 'id="how"') && str_contains($mine, 'href="/moonhunts#yours"'), 'Your Characters comes right after the top, with its own jump link');
 		check(preg_match('/Dragons <span class="bar"><span style="width: 30%"><\/span><\/span> 123 of 400/', $mine) === 1 && preg_match('/Hydras <span class="bar done"><span style="width: 100%"><\/span><\/span> 400 of 400 <span class="mh-badge first">claim<\/span>/', $mine) === 1, 'Your Characters: Dragons 123 of 400 (30%), Hydras done (claim)');
 		check(str_contains($mine, '2,500 earned = 300 + 2,200 spent') && !str_contains($mine, 'Trolls <span'), 'the Marks add up (2,500 = 300 + 2,200); a dropped hunt is not running');
 		check(preg_match('/<div class="mh-rank top you"><span class="mh-badge first">You<\/span><b>Lunar Legend<\/b>/', $mine) === 1 && substr_count($mine, 'mh-rank top you') === 1, 'the ladder marks the rank of the best character (Lunar Legend): "You"');
@@ -153,9 +154,10 @@ try {
 
 	// the character page
 	$char = $web->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
-	check(preg_match('/<b>Moon Hunts<\/b>.*?Hunter rank:.*?<b>Lunar Legend<\/b>.*?2,500 earned.*?Hunts finished:<\/td><td>400/s', $char) === 1, "the character page: Moon Hunts box (Lunar Legend, 2,500 earned, 400 hunts)");
+	// the polished character page (Records tab, plugins/lunaris-rankings/hooks/character.php): a section with a list
+	check(preg_match('/class="lx-char__record lx-char__hunts">.*?Moon Hunts<\/h4>.*?<dt>Hunter Rank<\/dt><dd><b>Lunar Legend<\/b><\/dd>.*?2,500 earned.*?<dt>Hunts Finished<\/dt><dd>400<\/dd>/s', $char) === 1, "the character page: Moon Hunts section (Lunar Legend, 2,500 earned, 400 hunts)");
 	$none = $web->get(SITE . '/characters/' . rawurlencode('Bot Tester 6'))['body'];
-	check(!str_contains($none, '<b>Moon Hunts</b>'), 'a character without Moon Marks has no box');
+	check(!str_contains($none, 'lx-char__hunts'), 'a character without Moon Marks has no Moon Hunts section');
 
 	// the highscore
 	$hs = $web->get(SITE . '/highscores/moonmarks/all')['body'];
