@@ -17,7 +17,7 @@ return [
 <ul>
 <li>Bots, cavebots, macros and any program that plays for you are banned.</li>
 <li>Allowed: the official client, and the Lunaris Client with its built-in Helper (both on the Downloads page).</li>
-<li><b>The Helper</b> may heal you, use potions and food, keep you hasted, change gold, skin corpses and start your next exercise weapon. <b>Attacking monsters with it (auto-target, spells and runes) is allowed only while you are at the keyboard:</b> it stops by itself after 5 minutes without keyboard or mouse, never walks, never attacks players and waits in arenas.</li>
+<li><b>The Helper</b> may heal and cure you, use potions, runes and food, keep you hasted or shielded, put your ring and amulet back on, change gold, skin corpses, train your magic level with a spell and start your next exercise weapon. <b>Attacking monsters with it (auto-target, spells and runes) is allowed only while you are at the keyboard:</b> it stops by itself after 5 minutes without keyboard or mouse, never walks, never attacks players and waits in arenas. After 15 minutes away everything stops but exercise training.</li>
 <li><b>Multi-client:</b> at most <b>2 characters online at the same time</b> per person, and each one played by hand.</li>
 <li>Using a bug on purpose (copying items, reaching places you shouldn't) gets you banned, and what you gained is removed. Report bugs instead: finding one is welcome.</li>
 </ul>

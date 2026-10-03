@@ -22,7 +22,7 @@ class Hints
 		['The Store', 'What you buy in the Store arrives in your Store inbox, which weighs nothing.'],
 		['VIP', 'VIP gives +10% experience, faster exercise training, extra regeneration, and its own outfit and mounts. Get it on the website.'],
 		['Fair Play', 'Bots, cavebots and selling characters or gold for real money are forbidden. You may play up to two characters at once, each by hand.'],
-		['Lunaris Client Helper', 'The Lunaris Client can heal you, eat, change gold and train for you, and attack monsters while you play. It never walks and stops attacking after 5 minutes away.'],
+		['Lunaris Client Helper', 'The Lunaris Client\'s Helper heals and cures you, eats, keeps your ring and amulet on, trains and attacks monsters while you play. Drag a potion or rune onto its boxes; open it with Ctrl+J. It never walks.'],
 		['Optional PvP', 'LunarisOT is an Optional PvP world: players cannot attack each other outside the arenas.'],
 		['Stamina', 'Stamina also refills while you stay in a protection zone, such as a temple, a depot or your house.'],
 		['Loyalty', 'Your account earns loyalty every day, which slowly raises your skills. It is earned with time only, never bought.'],

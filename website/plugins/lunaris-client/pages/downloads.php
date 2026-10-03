@@ -91,7 +91,7 @@ echo (static function (): string {
 		['Every feature of the game', 'Already set up for ' . $server],
 		[], 'bin\\client.exe');
 	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helper Built In', false,
-		['Helper: healing, potions, food, training', 'Attacks monsters while you play', 'Same account and characters'],
+		['Helper: healing, cures, supplies, training', 'Attacks monsters while you play', 'Same account and characters'],
 		['Wheel of Destiny: set it in the game client (it is saved on your character)'], 'LunarisClient.exe');
 	// Android (deploy/ltc/ANDROID.md), two downloads of the same app (owner, 2026-10-01): without sounds (recommended)
 	// and with them, each with what it gives and what the phone needs. The app keeps its whole game package in the phone's
