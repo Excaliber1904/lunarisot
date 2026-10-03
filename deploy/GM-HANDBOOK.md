@@ -44,14 +44,20 @@ Most staff commands also write a line to `data/logs/<character name> commands.lo
    `SELECT bidder, COUNT(*) FROM houses WHERE bidder > 0 GROUP BY bidder HAVING COUNT(*) > 1` and cancel the extra bids.
 4. **Hall of Fame** (Admin > Hall of Fame): void a first that came from a bug or a staff/test character, with a reason.
 
-## The Lunaris Client's Helper (D43, D46, D47)
+## The Lunaris Client's Helper (D43, D46, D47, D48)
 
 The Lunaris Client has a Helper that the rules allow. Players turn each part on themselves; everything is off at first.
 
-**It may:** heal with spells and potions in the player's order, drink mana potions, keep haste and a ring on, eat when
-hungry, change stacks of exactly 100 coins in open backpacks, skin and stake corpses next to the player of monsters the
-player attacked, start the next exercise weapon, reconnect after a lost connection, and, **while the player is at the
-keyboard**, attack monsters (auto-target) and cast attack spells and runes at them (the Caster).
+**It may:** heal with spells, potions (spirit potions too) and healing runes in the player's order, drink mana potions,
+cure paralysis, poison, burning, electrification, bleeding and curses with the player's spell or rune, keep haste and
+magic shield up, keep a ring and an amulet on, eat when hungry, change stacks of exactly 100 coins in open backpacks,
+skin and stake corpses next to the player of monsters the player attacked, start the next exercise weapon, cast a light
+or healing spell while mana is high to train magic level (out of fights only; nothing is made, no runes), reconnect
+after a lost connection, and, **while the player is at the keyboard**, attack monsters (auto-target) and cast attack
+spells and runes at them (the Caster). Players can turn attacking off with a key (Alt+A) without stopping the rest.
+
+**It tells the player** (it never acts on these): a sound and a flashing status when a team check arrives, supplies
+running low, and, if the player turned it on, a bell when another player comes on screen.
 
 **It never:** walks (no cavebot: walking from spawn to spawn by itself is another program), attacks players, NPCs or
 summons, says anything but a listed spell (so never `!here`), attacks or casts haste in a protection zone, or acts in an
@@ -69,6 +75,9 @@ player touches the keyboard or mouse. It does not log back in after the server's
    fight point to a third-party bot. The server sees the Standard Client and the Lunaris Client the same way (the
    server stays the authority, D22); the Lunaris Client is plain Lua that someone could change, so judge by what the
    character does, never by the client's name.
+4. A character standing still and casting light or healing spells is the Helper's magic level training while the
+   player is around: it stops after 15 minutes without keyboard or mouse. Hours of it with no answer to a check is
+   not the Helper.
 
 ## Server control
 

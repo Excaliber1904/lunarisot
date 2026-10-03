@@ -84,11 +84,18 @@ Legend: **Have** / **Part** / **No**. "How hard" assumes Lua, settings and pictu
 
 | Helper part | RubinOT (RTC) | Lunaris Client (D33) | Lunaris Client, Helper 2 (2026-10-02) | Where it sat (D6; D43 moved the line) |
 |---|---|---|---|---|
-| Heal below a health % | 3 spells + 3 potions, with priorities, presets | 1 heal (spell or potion) | 6 slots, spells or potions, checked from the top | inside the line |
-| Mana potion below a mana % | Have | Have | 2 slots | inside |
+| Heal below a health % | 3 spells + 3 potions, with priorities, presets | 1 heal (spell or potion) | 6 slots, spells, potions (spirit too) or healing runes, checked from the top; items dragged onto the boxes (D48) | inside the line |
+| Mana potion below a mana % | Have | Have | 2 slots (spirit potions too) | inside |
+| Cures (paralysis, poison, burning, energy, bleeding, curse) | - | No | Have, the player's spell or rune (D48) | inside |
 | Keep hasted | Have (safe cast) | Have | Have (outside protection zones) | inside |
-| Keep a ring on | - | Have | Have | inside |
-| Eat food | Have | No | Have (when hungry; the server's food list, no souvenirs) | inside (uses an item on yourself) |
+| Keep magic shield up | - | No | Have (outside protection zones, D48) | inside |
+| Keep a ring on | - | Have | Have (drag a ring; a worn ring counts too) | inside |
+| Keep an amulet on | - | No | Have (D48) | inside |
+| Eat food | Have | No | Have (when hungry: a chosen food, else the server's list, no souvenirs) | inside (uses an item on yourself) |
+| Magic level training spell | Have | No | Have (out of fights; stops after 15 minutes away; D48) | near the line (owner's pick) |
+| Presets, suggested setup, copy, share as text | Presets | No | Have (D48) | inside |
+| Alerts: team check, low supplies, a player on screen | - | No | Have (they only tell; the player alarm is off at first; D48) | inside |
+| Attack on/off key | - | No | Have (Alt+A, D48) | inside |
 | Change gold (100 gold to platinum) | Have | No | Have (stacks of exactly 100 in backpacks you carry) | inside |
 | Heal party members (exura sio, gran sio, potions on others) | Have (up to 2) | No | No (owner: not built) | **near the line** (acts on other players) |
 | Exercise weapon training loop | Have (training is tolerated by their rules) | No | Have (the next weapon of the same kind) | **near the line** (away-from-keyboard skill gain; offline training exists) |
