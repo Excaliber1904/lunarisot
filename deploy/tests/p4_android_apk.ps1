@@ -71,11 +71,16 @@ try {
 	Check ($init.Contains('g_app.setName("Lunaris Client")')) 'init.lua: the window and settings are "Lunaris Client"'
 	Check ($init -match 'clientAssets = \{\s*enabled = false') 'init.lua: no download of game files from a third-party repository'
 	Check (-not ($names -like 'mods/game_bot/*')) 'no bot (vBot: cavebot, targeting; D6)'
-	Check (($names -like 'modules/game_lunaris_helpers/*').Count -gt 0) 'our helpers (D33)'
+	$helperFiles = 'helpers.otmod', 'settings.lua', 'presence.lua', 'engine.lua', 'window.lua', 'helper_data.lua', 'helpers.otui', 'helper_styles.otui' | ForEach-Object { "modules/game_lunaris_helpers/$_" }
+	$helperMissing = @($helperFiles | Where-Object { $names -notcontains $_ }) + @('data/styles/41-lunaris-controls.otui', 'data/images/lunaris/helper_on.png', 'data/images/lunaris/window.png' | Where-Object { $names -notcontains $_ })
+	Check ($helperMissing.Count -eq 0) ('the Helper (D43, D46, D47): its module, controls and art' + $(if ($helperMissing.Count) { '; missing ' + ($helperMissing -join ', ') } else { '' }))
 	$wheel = $inner.GetEntry('modules/game_wheel/wheel.lua')
 	$wheelText = if ($wheel) { (New-Object IO.StreamReader ($wheel.Open())).ReadToEnd() } else { '' }
 	Check ($wheelText -match 'Lunaris Client') 'the Wheel of Destiny module is our stub (OTClient''s is under a proprietary licence)'
-	Check (-not ($names -like 'data/fonts/*.ttf')) 'no TrueType fonts (Microsoft and unknown licences)'
+	# only Lato Bold, the login screen's font (owner's pick 2026-10-02, SIL Open Font License), with its licence beside it
+	$otherFonts = @($names -like 'data/fonts/*.ttf' | Where-Object { $_ -ne 'data/fonts/ttf/lato-bold.ttf' })
+	Check ($otherFonts.Count -eq 0) ('no TrueType fonts but Lato Bold (Microsoft and unknown licences dropped)' + $(if ($otherFonts.Count) { ': ' + ($otherFonts -join ', ') } else { '' }))
+	Check (($names -notcontains 'data/fonts/ttf/lato-bold.ttf') -or ($names -contains 'data/fonts/ttf/Lato-OFL.txt')) 'Lato Bold comes with its licence (data/fonts/ttf/Lato-OFL.txt)'
 	if ($Sounds) {
 		Check (($names -like 'data/sounds/1511/*').Count -gt 100) 'the game sounds (data/sounds/1511)'
 	} else {
