@@ -438,32 +438,33 @@ apply_tibiaot_settings();
 // Replace MyAAC's placeholder Commands page ("!example"). Only while it still holds the default or one of our older lists,
 // so edits made later in Admin > Pages are kept.
 $commandsBody = <<<'HTML'
-<!-- lunarisot-commands v3: same list as !commands in the game -->
-<table class="myaac-table" style="border-collapse: collapse; width: 100%;" border="1">
-<thead><tr><td style="text-align: center;"><strong>Command</strong></td><td style="text-align: center;"><strong>Description</strong></td></tr></thead>
+<!-- lunarisot-commands v4: same list as !commands in the game -->
+<p>Type a command in the game's chat. The same list is in the game: <code>!commands</code>.</p>
+<div class="lx-scroll"><table class="lx-table lx-commands">
+<thead><tr><th>Command</th><th>What It Does</th></tr></thead>
 <tbody>
-<tr><td>!serverinfo</td><td>The rates and rules, and your own rates right now.</td></tr>
-<tr><td>!commands</td><td>This list, in the game.</td></tr>
-<tr><td>!online</td><td>Who is playing.</td></tr>
-<tr><td>!uptime</td><td>How long the server has been online, and when the next server save is.</td></tr>
-<tr><td>!autoloot on|all|off</td><td>Loot the monsters you kill automatically (all = bosses too).</td></tr>
-<tr><td>!bless</td><td>Buy the blessings you are missing (free up to level 50).</td></tr>
-<tr><td>!aol</td><td>Buy an amulet of loss.</td></tr>
-<tr><td>!balance</td><td>Your bank balance.</td></tr>
-<tr><td>!deposit &lt;amount|all&gt;</td><td>Put gold into the bank.</td></tr>
-<tr><td>!withdraw &lt;amount&gt;</td><td>Take gold out of the bank.</td></tr>
-<tr><td>!transfer &lt;name&gt;, &lt;amount&gt;</td><td>Send gold from your bank to another character.</td></tr>
-<tr><td>!flask on|off</td><td>On: empty flasks vanish when you drink a potion. Off: you keep them.</td></tr>
-<tr><td>!refill</td><td>Recharge rings and amulets for silver tokens.</td></tr>
-<tr><td>!hiddenshop on|off</td><td>On: NPC sell lists show only the items you carry. Off: every item again.</td></tr>
-<tr><td>!livestream help</td><td>Stream your game to viewers (level 200+).</td></tr>
-<tr><td>!time</td><td>The time in the game world.</td></tr>
-<tr><td>!checktaint</td><td>Your Soul War taint level.</td></tr>
-<tr><td>!b &lt;message&gt;</td><td>Guild leader and vice-leaders: a message to every guild member online (once every 30 seconds).</td></tr>
-<tr><td>!outfit</td><td>Guild leader: your outfit colours for every guild member online (once every 5 minutes; they keep their own outfit).</td></tr>
+<tr><td><code>!serverinfo</code></td><td>The rates and rules, and your own rates right now.</td></tr>
+<tr><td><code>!commands</code></td><td>This list, in the game.</td></tr>
+<tr><td><code>!online</code></td><td>Who is playing.</td></tr>
+<tr><td><code>!uptime</code></td><td>How long the server has been online, and when the next server save is.</td></tr>
+<tr><td><code>!autoloot on|all|off</code></td><td>Loot the monsters you kill automatically (all = bosses too).</td></tr>
+<tr><td><code>!bless</code></td><td>Buy the blessings you are missing (free up to level 50).</td></tr>
+<tr><td><code>!aol</code></td><td>Buy an amulet of loss.</td></tr>
+<tr><td><code>!balance</code></td><td>Your bank balance.</td></tr>
+<tr><td><code>!deposit &lt;amount|all&gt;</code></td><td>Put gold into the bank.</td></tr>
+<tr><td><code>!withdraw &lt;amount&gt;</code></td><td>Take gold out of the bank.</td></tr>
+<tr><td><code>!transfer &lt;name&gt;, &lt;amount&gt;</code></td><td>Send gold from your bank to another character.</td></tr>
+<tr><td><code>!flask on|off</code></td><td>On: empty flasks vanish when you drink a potion. Off: you keep them.</td></tr>
+<tr><td><code>!refill</code></td><td>Recharge rings and amulets for silver tokens.</td></tr>
+<tr><td><code>!hiddenshop on|off</code></td><td>On: NPC sell lists show only the items you carry. Off: every item again.</td></tr>
+<tr><td><code>!livestream help</code></td><td>Stream your game to viewers (level 200+).</td></tr>
+<tr><td><code>!time</code></td><td>The time in the game world.</td></tr>
+<tr><td><code>!checktaint</code></td><td>Your Soul War taint level.</td></tr>
+<tr><td><code>!b &lt;message&gt;</code></td><td>Guild leader and vice-leaders: a message to every guild member online (once every 30 seconds).</td></tr>
+<tr><td><code>!outfit</code></td><td>Guild leader: your outfit colours for every guild member online (once every 5 minutes; they keep their own outfit).</td></tr>
 </tbody>
-</table>
-<p>Houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the client.</p>
+</table></div>
+<p class="lx-muted">There is no house command: houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the game client.</p>
 HTML;
 // The website copies every item of a "... Sample" character into each new character, and the game gives the vocation's
 // starting gear at a character's first login (send_first_items.lua). A Sample that was ever logged in has that gear
@@ -478,7 +479,7 @@ $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = '
 // Its old text said "The server is up." under the landing's countdown (Phase 5): replaced only while it is unedited.
 $pdo->prepare("UPDATE myaac_news SET body = ? WHERE title = 'Welcome to LunarisOT' AND body = 'The server is up. Create an account, make a character and log in with your e-mail in the client.'")->execute([LUNARIS_FIRST_NEWS]);
 // Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
-$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR (body LIKE '%<td>!serverinfo</td>%' AND body NOT LIKE '%lunarisot-commands v3%'))")->execute([$commandsBody]);
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR body LIKE '%<td>!serverinfo</td>%' OR body LIKE '%lunarisot-commands v3%')")->execute([$commandsBody]);
 // The Downloads page is the lunaris-client plugin's (the clients with sizes and checksums, Phase 4). MyAAC routes database
 // pages before plugin pages, so MyAAC's placeholder (a random Google Drive link) and our own older default page are removed;
 // a page the owner wrote in Admin > Pages stays.

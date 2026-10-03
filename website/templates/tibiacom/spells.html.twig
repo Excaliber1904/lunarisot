@@ -1,0 +1,95 @@
+{# LunarisOT: Spells (replaces MyAAC's system/templates/spells.html.twig for this template). How spells come (D29, A4), then
+   one box: the vocations as chips (system/pages/spells.php filters by vocation_id), the three kinds as tabs and each
+   list in the site's table, sortable and searchable (DataTables, set up by spells.php; our words for its labels). A
+   spell's vocations show once each, without the promoted names. #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/3059.png" width="24" height="24" alt="" />Spells Come with Your Level{% endset %}
+{% set content %}
+<ul class="lx-check">
+	<li>Every spell of your vocation is yours from its level on.</li>
+	<li>No teacher, no gold. A level up tells you the new ones.</li>
+	<li>Wheel of Destiny and quest spells are still earned.</li>
+</ul>
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+{% macro vocs(spell, post_vocation_id) %}
+	{% if spell.vocations|length > 0 %}
+		{% set all = spell.vocations|split('<br/>') %}
+		{% set base = all|filter(v => ' ' not in v) %}
+		{{ (base is empty ? all : base)|join(', ') }}
+	{% else %}
+		{{ config.vocations[post_vocation_id] }}
+	{% endif %}
+{% endmacro %}
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/3059.png" width="24" height="24" alt="" />All Spells{% endset %}
+{% set content %}
+<nav class="lx-chips lx-spells__vocations" aria-label="Vocation">
+	<a class="no-pic{% if post_vocation_id == 'all' %} is-on{% endif %}" href="{{ getLink('spells') }}?vocation_id=all"{% if post_vocation_id == 'all' %} aria-current="page"{% endif %}>All</a>
+	{% for id, vocation in config.vocations %}
+	{% if ' ' not in vocation and vocation != 'None' %}
+	<a class="no-pic{% if id == post_vocation_id and post_vocation_id != 'all' and post_vocation_id != '' %} is-on{% endif %}" href="{{ getLink('spells') }}?vocation_id={{ id }}">{{ vocation }}s</a>
+	{% endif %}
+	{% endfor %}
+</nav>
+
+<div class="ts_Spells lx-spells">
+	<input type="radio" name="ts_Spells" id="tab_instant" aria-controls="instant" checked>
+	<label for="tab_instant">Instant</label>
+	<input type="radio" name="ts_Spells" id="tab_conjure" aria-controls="conjure">
+	<label for="tab_conjure">Conjure</label>
+	<input type="radio" name="ts_Spells" id="tab_rune" aria-controls="rune">
+	<label for="tab_rune">Runes</label>
+
+	<div class="tab-panels">
+		<section id="instant" class="tab-panel">
+			<table id="tb_instantSpells" class="lx-table">
+				<thead><tr><th>Name</th><th>Words</th><th>Level</th><th>Mana</th><th>Vocations</th></tr></thead>
+				<tbody>
+				{% for spell in spells %}{% if spell.type == 1 %}
+					<tr><td><b>{{ spell.name }}</b></td><td><code>{{ spell.words }}</code></td><td>{{ spell.level }}</td><td>{{ spell.mana }}</td><td class="lx-spells__vocs">{{ _self.vocs(spell, post_vocation_id) }}</td></tr>
+				{% endif %}{% endfor %}
+				</tbody>
+			</table>
+		</section>
+		<section id="conjure" class="tab-panel">
+			<table id="tb_conjureSpells" class="lx-table">
+				<thead><tr><th>Name</th><th>Words</th><th>Level</th><th>Mana</th><th>Soul</th><th>Makes</th><th>Needs</th><th>Vocations</th></tr></thead>
+				<tbody>
+				{% for spell in spells %}{% if spell.type == 2 %}
+					<tr>
+						<td><b>{{ spell.name }}</b></td><td><code>{{ spell.words }}</code></td><td>{{ spell.level }}</td><td>{{ spell.mana }}</td><td>{{ spell.soul }}</td>
+						<td class="lx-spells__item"><img src="{{ item_path|trim('/', 'right') }}/{{ spell.conjure_id }}{{ setting('core.item_images_extension') }}" width="32" height="32" alt="" loading="lazy" />{% if spell.conjure_count < 150 and spell.conjure_count > 0 %}<small>{{ spell.conjure_count }}x</small>{% endif %}</td>
+						<td class="lx-spells__item">{% if spell.reagent > 0 %}<img src="{{ item_path|trim('/', 'right') }}/{{ spell.reagent }}{{ setting('core.item_images_extension') }}" width="32" height="32" alt="" loading="lazy" />{% else %}<span class="lx-muted">Nothing</span>{% endif %}</td>
+						<td class="lx-spells__vocs">{{ _self.vocs(spell, post_vocation_id) }}</td>
+					</tr>
+				{% endif %}{% endfor %}
+				</tbody>
+			</table>
+		</section>
+		<section id="rune" class="tab-panel">
+			<table id="tb_runeSpells" class="lx-table">
+				<thead><tr><th>Name</th><th>Level</th><th>Magic Level</th><th>Rune</th><th>Vocations</th></tr></thead>
+				<tbody>
+				{% for spell in spells %}{% if spell.type == 3 %}
+					<tr><td><b>{{ spell.name }}</b></td><td>{{ spell.level }}</td><td>{{ spell.maglevel }}</td><td class="lx-spells__item"><img src="{{ item_path|trim('/', 'right') }}/{{ spell.item_id }}{{ setting('core.item_images_extension') }}" width="32" height="32" alt="" loading="lazy" /></td><td class="lx-spells__vocs">{{ _self.vocs(spell, post_vocation_id) }}</td></tr>
+				{% endif %}{% endfor %}
+				</tbody>
+			</table>
+		</section>
+	</div>
+</div>
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+<script>
+// our words for the lists' labels, set before spells.php turns the tables into DataTables (both on page ready, ours first)
+$(function () {
+	if (!$.fn.dataTable) { return; }
+	$.extend(true, $.fn.dataTable.defaults, {
+		pageLength: 25,
+		lengthMenu: [10, 25, 50, 100],
+		language: { lengthMenu: 'Show _MENU_ Spells', search: 'Search:', info: 'Spells _START_ to _END_ of _TOTAL_',
+			infoEmpty: 'No Spells', infoFiltered: '(of _MAX_)', zeroRecords: 'No spell matches.', paginate: { previous: 'Previous', next: 'Next' } }
+	});
+});
+</script>
