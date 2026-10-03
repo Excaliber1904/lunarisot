@@ -1580,6 +1580,19 @@ a.lx-guilds__card:hover { border-color: var(--lx-frame); background: #fff8e8; te
 .lx-change__where:empty { display: none; }
 .lx-change__date { grid-area: date; justify-self: end; color: var(--lx-ink-soft); font-size: 12.5px; white-space: nowrap; }
 .lx-change__text { grid-area: text; margin: 0; font-size: 14px; line-height: 1.55; }
+/* website chat 2: an area per change (its icon), chips to filter by area */
+.lx-change--area { grid-template-columns: 32px auto auto 1fr; grid-template-areas: "icon kind where date" "icon text text text"; column-gap: 10px; }
+.lx-change__icon { grid-area: icon; align-self: start; margin-top: 2px; }
+.lx-changes__lead { margin: 0 0 10px; font-size: 14px; }
+.lx-changes__areas { margin: 0 0 14px; }
+.lx-changes__areas a { gap: 6px; }
+.lx-changes__areas .lx-sprite { width: 24px; height: 24px; }
+.lx-changes__count { padding: 0 6px; border-radius: 999px; background: rgba(43, 33, 21, .1); color: var(--lx-ink-soft); font-size: 11px; font-weight: 700; line-height: 1.6; }
+.lx-changes__areas a.is-on .lx-changes__count { background: rgba(255, 255, 255, .18); color: var(--lx-cream); }
+@media (max-width: 600px) {
+	.lx-change--area { grid-template-columns: 32px auto 1fr; grid-template-areas: "icon kind date" "icon where where" "icon text text"; }
+	.lx-change--area .lx-change__where { justify-self: start; }
+}
 .lx-change__admin { grid-column: 1 / -1; font-size: 12px; }
 .lx-pager { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 0; }
 .lx-pager__older { margin-left: auto; }

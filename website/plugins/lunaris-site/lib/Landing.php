@@ -233,7 +233,8 @@ final class Landing
 		$e = [Site::class, 'e'];
 		$info = getLink('server-info');
 		$pillars = [
-			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses work as in the real game. Every change we made is listed, with the reason.', 'What We Changed', $info . '#what-differs-from-real-tibia-and-why'],
+			// the proof is the Changelog (owner, 2026-10-03, D-W20: from now on; its menu entry still comes with the launch, D51)
+			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses work as in the real game. Every fix is listed.', 'What We Changed', getLink('change-log')],
 			[2979, 'English First, for Everyone', 'One English-speaking world, with short and plain rules that keep it fair and friendly.', 'Read the Rules', getLink('rules')],
 			[3011, 'A Fair Shop', 'VIP is comfort and looks: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP Gives', $info . '#vip'],
 			[3423, 'Here to Stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'All Rates and Rules', $info],

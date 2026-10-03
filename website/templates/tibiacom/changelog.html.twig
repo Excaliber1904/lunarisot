@@ -1,15 +1,28 @@
 {# LunarisOT: the Changelog (replaces MyAAC's system/templates/changelog.html.twig for this template; D51: in the menu from
-   the launch). Every change is a row: what kind (Added, Changed, Fixed, Removed) and where (Game, Website) as badges,
-   the date as "1 Oct 2026" and the text; newest first, 30 a page, Newer and Older buttons. #}
+   the launch; website chat 2, Part 3: our entries, by area). A line on what this is, chips that filter by area (each
+   with its icon and count; the address keeps ?area=), then every change newest first: the area's icon, what kind
+   (Added, Changed, Fixed, Removed), the area, the date as "1 Oct 2026" and one short line. 30 a page, Newer and Older.
+   A row is filed under an area by "[Area]" at the start of its text (system/pages/change-log.php,
+   plugins/lunaris-site/lib/Changelog.php). #}
 {% set lxKinds = {added: 'Added', changed: 'Changed', fixed: 'Fixed', removed: 'Removed'} %}
 {% set lxWhere = {server: 'Game', website: 'Website'} %}
+{% set lxQuery = lx_area is defined and lx_area != '' ? '?area=' ~ lx_area : '' %}
+<p class="lx-changes__lead">What we fixed and added, newest first. Pick an area to see only its changes.</p>
 {% if canEdit %}
-<p class="lx-char__admin"><a href="{{ constant('ADMIN_URL') }}?p=changelog&amp;action=new" target="_blank" rel="noopener">Add a Change</a></p>
+<p class="lx-char__admin"><a href="{{ constant('ADMIN_URL') }}?p=changelog&amp;action=new" target="_blank" rel="noopener">Add a Change</a> <span class="lx-muted">Start the text with an area in brackets, for example [Quests], to file it under that area.</span></p>
+{% endif %}
+{% if lx_areas is defined and lx_areas is not empty %}
+<nav class="lx-chips lx-changes__areas" aria-label="Areas">
+	<a href="{{ getLink('change-log') }}"{% if lx_area == '' %} class="is-on" aria-current="page"{% endif %}>All <span class="lx-changes__count">{{ lx_total }}</span></a>
+	{% for area in lx_areas %}
+	<a href="{{ getLink('change-log') }}?area={{ area.key }}"{% if area.on %} class="is-on" aria-current="page"{% endif %}><img class="lx-sprite" src="images/items/{{ area.icon }}.png" width="24" height="24" alt="" />{{ area.name }} <span class="lx-changes__count">{{ area.count }}</span></a>
+	{% endfor %}
+</nav>
 {% endif %}
 <div class="TableContainer">
 	<div class="CaptionContainer">
 		<div class="CaptionInnerContainer">
-			<div class="Text"><img class="lx-sprite site-pic" src="images/items/7994.png" width="24" height="24" alt="" />All Changes</div>
+			<div class="Text"><img class="lx-sprite site-pic" src="images/items/7994.png" width="24" height="24" alt="" />{% if lx_area is defined and lx_area != '' %}{% for area in lx_areas %}{% if area.on %}{{ area.name }}{% endif %}{% endfor %}{% else %}All Changes{% endif %}</div>
 		</div>
 	</div>
 	<table class="Table3" cellpadding="0" cellspacing="0">
@@ -21,9 +34,10 @@
 					{% else %}
 					<ul class="lx-changes">
 						{% for log in changelogs %}
-						<li class="lx-change">
+						<li class="lx-change{% if log.area_icon is defined and log.area_icon %} lx-change--area{% endif %}">
+							{% if log.area_icon is defined and log.area_icon %}<img class="lx-sprite lx-change__icon" src="images/items/{{ log.area_icon }}.png" width="32" height="32" alt="" />{% endif %}
 							<span class="lx-change__kind lx-change__kind--{{ log.type }}">{{ lxKinds[log.type] ?? 'Other' }}</span>
-							<span class="lx-change__where">{{ lxWhere[log.where] ?? '' }}</span>
+							<span class="lx-change__where">{{ log.area ?? (lxWhere[log.where] ?? '') }}</span>
 							<time class="lx-change__date" datetime="{{ log.date|date('c') }}">{{ log.date|date('j M Y') }}</time>
 							<p class="lx-change__text">{{ log.body|nl2br }}</p>
 							{% if canEdit %}<span class="lx-change__admin">{{ include('admin.links.html.twig', {page: 'changelog', id: log.id, hide: log.hide}) }}</span>{% endif %}
@@ -33,8 +47,8 @@
 					{% endif %}
 					{% if page > 0 or next_page %}
 					<p class="lx-pager">
-						{% if page > 0 %}<a class="lx-btn" href="{{ getLink('changelog/' ~ (page - 1)) }}">&lsaquo; Newer</a>{% endif %}
-						{% if next_page %}<a class="lx-btn lx-pager__older" href="{{ getLink('changelog/' ~ (page + 1)) }}">Older &rsaquo;</a>{% endif %}
+						{% if page > 0 %}<a class="lx-btn" href="{{ getLink('changelog/' ~ (page - 1)) }}{{ lxQuery }}">&lsaquo; Newer</a>{% endif %}
+						{% if next_page %}<a class="lx-btn lx-pager__older" href="{{ getLink('changelog/' ~ (page + 1)) }}{{ lxQuery }}">Older &rsaquo;</a>{% endif %}
 					</p>
 					{% endif %}
 				</div>

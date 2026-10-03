@@ -673,6 +673,22 @@ foreach (require __DIR__ . '/faq-entries.php' as $seedKey => [$question, $answer
 	}
 }
 $pdo->exec("UPDATE `myaac_faq` SET `hide` = 1 WHERE `question` = 'What is this?' AND `answer` = 'This is website for OTS powered by MyAAC.'");
+// The player changelog (website chat 2, Part 3; setup/changelog-entries.php): each entry added ONCE by its key, as
+// "[Area] text" (the page files it under that area); on one day the file's order is kept (a second apart, the first
+// entry newest). Rows the owner adds in Admin > Changelog are never touched.
+$addChange = $pdo->prepare('INSERT INTO `myaac_changelog` (`body`, `type`, `where`, `date`, `player_id`, `hide`) VALUES (?, ?, ?, ?, 0, 0)');
+$changeTypes = ['added' => 1, 'removed' => 2, 'changed' => 3, 'fixed' => 4];
+$changeEntries = require __DIR__ . '/changelog-entries.php';
+$changeIndex = 0;
+foreach ($changeEntries as $seedKey => $entry) {
+	$changeIndex++;
+	$seeded->execute(['changelog', $seedKey]);
+	if ((int)$seeded->fetchColumn() === 0) {
+		$when = (new DateTimeImmutable($entry['date'] . ' 12:00:00', new DateTimeZone(TIMEZONE)))->getTimestamp() + (count($changeEntries) - $changeIndex);
+		$addChange->execute(['[' . $entry['area'] . '] ' . $entry['text'], $changeTypes[$entry['type']], $entry['where'] === 'website' ? 2 : 1, $when]);
+		$rememberSeed->execute(['changelog', $seedKey, (int)$pdo->lastInsertId()]);
+	}
+}
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";
