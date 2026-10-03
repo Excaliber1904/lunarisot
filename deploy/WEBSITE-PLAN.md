@@ -470,7 +470,7 @@ Prompt `deploy/WEBSITE-CHAT2-PROMPT.md`; decisions D-W14..D-W22 (section 11); tr
   `{discord}`, `[discord]..[/discord]`, `[nodiscord]..[/nodiscord]`, `{launch}`: an entry with `{launch}` shows only
   before the launch), answers escaped with a few tags and same-site links allowed (`lib/Faq.php`). Our Team
   (`/team`, was Support List): by role (God to Tutor), languages from the setting, online state for Tutor to CM.
-- **Changelog** (Part 3, D-W20): 94 entries from `setup/changelog-entries.php` (each with its source commit or test),
+- **Changelog** (Part 3, D-W20): 96 entries (94, then the wheel and the login painting) from `setup/changelog-entries.php` (each with its source commit or test),
   areas as a "[Area] text" tag (`lib/Changelog.php`: 12 areas, icons), filter chips and paging (`?area=`).
 - **Seeding once:** `myaac_lunaris_seed(kind, seed_key, row_id)` remembers what the bootstrap added (FAQ, changelog),
   so an entry the owner edits or deletes in Admin is never put back. A new entry needs a new key.

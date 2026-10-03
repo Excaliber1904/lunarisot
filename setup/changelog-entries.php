@@ -176,6 +176,12 @@ return [
 	// sources: LAUNCH-PLAN Phase 4 row "Client improvements" (eleven OTClient fixes); PATCHES "Fixes OTClient made after its 4.1 release"
 	'otclient-fixes' => ['area' => 'Client', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'Eleven Lunaris Client fixes from newer OTClient code, among them market offer amounts and the inventory at login.', 'commit' => '9e839265', 'test' => 'feasibility run 42/42 (a real market offer of 19 pieces)'],
 
+	// sources: the wheel chat's feat(wheel)/fix(wheel) commits of 2026-10-03 (D52-D56; eec1ee84 to 7494a1e8, then the quality pass to 1dfa6b53), the downloads rebuilt in 393597cb (Android version code 4); wheel chat's message 2026-10-03
+	'wheel-of-destiny' => ['area' => 'Client', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-03', 'text' => 'The Lunaris Client has its own Wheel of Destiny, Gem Atelier and Fragment Workshop.', 'commit' => '7494a1e8, 1dfa6b53, 393597cb', 'test' => 'wheel suite client 52/52, server 29/29; feasibility run 42/42; p4_downloads_page 30/30; p4_android_apk.ps1 31/31 (both files)'],
+
+	// sources: D58 (five heroes, one of each vocation, the moon, a werewolf, the castle; logo C, the epic gold; warm embers); 24a4abd2 (also the window and Android moon icons)
+	'login-painting' => ['area' => 'Client', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-03', 'text' => 'A new Lunaris Client login painting: a hero of each vocation facing a werewolf, our gold logo and new moon icons.', 'commit' => '24a4abd2, 393597cb', 'test' => 'feasibility run 42/42; p4_android_apk.ps1 31/31 (both files)'],
+
 	// sources: LAUNCH-PLAN Phase 3 rows "#1 Login server: calendar dates", "Client zip shipped this PC's client data", "#2 additions" (Hint panel, players online + Compendium); PATCHES login server rows, "The client's Hint panel"
 	'standard-client-login' => ['area' => 'Client', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Standard Client login screen: players online, our news, our tips, and our events on their right days.', 'commit' => '2e3539cc, 6c39a91a, 2692671a, c524082e', 'test' => 'p3_login_screen.php, p3_client_hints.php, p3_event_calendar.ps1'],
 
@@ -324,9 +330,9 @@ return [
  * Left out, and why (2026-10-03):
  *
  * Not done yet (tracker row todo / in progress / owner to-do):
- * - Wheel of Destiny in the Lunaris Client, our own Canary build, the login art and the wordmark (wheel chat, D52-D55:
- *   in progress). Our wheel-message parser (1736aa72, wheel suite round 1) is done, but the downloads are rebuilt only
- *   at the end of that chat.
+ * - Our own Canary build with the wheel's engine fixes (wheel chat, D54/D55): a line when it runs on the live server
+ *   (Phase 6). (The Wheel of Destiny in the Lunaris Client and the new login painting are listed since 2026-10-03, when
+ *   the downloads were rebuilt.)
  * - The Changelog's own entries (this draft), Duelling Arenas, Narai's quiz lines, the Isle of Destiny route and
  *   vocation (N4), Nimmersatt's Breeding Ground (its Moon Hunt stays closed), Lower Ingol's deeper floors, Kilmaresh
  *   Saideh's part, The Curse Spreads, health/mana regeneration only in resting areas (D45, engine), house bid rules
