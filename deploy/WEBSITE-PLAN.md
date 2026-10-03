@@ -418,3 +418,23 @@ request. What looked wrong (all changed unless noted):
 
 Checked: the website tests (18 files, 711 checks) on the live site, the web crawl (150 pages, 0 problems) and the page
 check (40 pages x 1280/375, nothing flagged but the 404 test page) after the merge (`logs/page-check-polish-after/`).
+
+### Follow-up after the owner's look-over (2026-10-03)
+
+The owner: "looks great! only thing i want to improve on is the server rules page" (the layout stays; the wording
+should be easier to understand, every fact accurate), and the privacy setting in three.
+
+- **Server Rules v2** (`setup/trust-pages.php`): every line led by its point in bold, one idea each; "waits in arenas"
+  became "In arenas it pauses completely, healing too, so fights between players stay fair". The owner's four
+  additions: Team Checks (`!here` within 5 minutes), If You Break a Rule (a ban covers the whole account; the Bans
+  page), Reports and Appeals (`!report`, level 20, 5 players a day), and "only the Helper as we ship it is allowed".
+  Commands as the site's code chips. `deploy/tests/p5_rules_page.php` checks every number and promise against the
+  code (the Helper's engine, `anti_bot.lua`, `/namelock`, `/ban`, `config.lua`), the links and the clients' names.
+- **The clients' names** (D32): the Lunaris Client is "our official client", the 15.11 client the **Standard Client**
+  (owner's pick over "Classic Client" and "Client 15.11") on the rules, the Downloads page (still "Recommended"
+  until D44's switch; the Lunaris card's badge "Official Client"), /livestreams, the Discord texts and the GM handbook.
+- **The support e-mail line**: Terms, Refunds and Privacy said "the support address on this page", which was nowhere
+  on them; now "our support e-mail (shown here before the launch)" until the owner's address is in `config.lua`.
+- **Privacy in three switches** (D50): equipment, outfits and mounts each on their own. A hidden part shows "Private"
+  in its place (the empty slots under a seal, a lock on its tab, a note in it; "Mount: Private" and the outfit
+  without its mount), and nothing of it reaches the page. `p5_character_page` 40 checks.

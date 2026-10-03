@@ -66,7 +66,7 @@ player touches the keyboard or mouse. It does not log back in after the server's
 2. `/botcheck <name>`: a player who is away stops killing within 5 minutes, and at once when the check arrives, so
    "kept hunting without answering" (Admin > Anti-Bot) means another program or a player who ignores the team.
 3. Walking between spawns alone, attacking for hours with no chat and no check answered, or healing during an arena
-   fight point to a third-party bot. The server sees the official client and the Lunaris Client the same way (the
+   fight point to a third-party bot. The server sees the Standard Client and the Lunaris Client the same way (the
    server stays the authority, D22); the Lunaris Client is plain Lua that someone could change, so judge by what the
    character does, never by the client's name.
 
