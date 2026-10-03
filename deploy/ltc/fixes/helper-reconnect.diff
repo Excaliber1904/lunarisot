@@ -1,0 +1,45 @@
+diff --git a/modules/client_entergame/characterlist.lua b/modules/client_entergame/characterlist.lua
+index c6b980b..2fb1639 100644
+--- a/modules/client_entergame/characterlist.lua
++++ b/modules/client_entergame/characterlist.lua
+@@ -1057,8 +1057,15 @@ function onLogout()
+     lastLogout = g_clock.millis()
+ end
+ 
++-- Lunaris Client (D46): the Helper says no after the server's idle logout and for a character away from keyboard
++-- and mouse for 15 minutes or more that was not training, so reconnecting never undoes the idle logout
++function lunarisReconnectBlocked()
++    local helpers = modules.game_lunaris_helpers
++    return helpers and helpers.blockReconnect and helpers.blockReconnect() or false
++end
++
+ function scheduleAutoReconnect()
+-    if not g_settings.getBoolean('autoReconnect') or lastLogout + 2000 > g_clock.millis() then
++    if not g_settings.getBoolean('autoReconnect') or lastLogout + 2000 > g_clock.millis() or lunarisReconnectBlocked() then
+         return
+     end
+ 
+@@ -1067,7 +1074,7 @@ function scheduleAutoReconnect()
+ end
+ 
+ function executeAutoReconnect()
+-    if not g_settings.getBoolean('autoReconnect') then
++    if not g_settings.getBoolean('autoReconnect') or lunarisReconnectBlocked() then
+         return
+     end
+ 
+diff --git a/modules/game_playerdeath/playerdeath.lua b/modules/game_playerdeath/playerdeath.lua
+index 8fe6de2..773a53f 100644
+--- a/modules/game_playerdeath/playerdeath.lua
++++ b/modules/game_playerdeath/playerdeath.lua
+@@ -94,7 +94,9 @@ function openWindow(deathType, penalty)
+ end
+ 
+ function scheduleReconnect()
+-    if not g_settings.getBoolean('autoReconnect') then
++    -- Lunaris Client (D46): not for a character the Helper says is away (see client_entergame/characterlist.lua)
++    local helpers = modules.game_lunaris_helpers
++    if not g_settings.getBoolean('autoReconnect') or (helpers and helpers.blockReconnect and helpers.blockReconnect()) then
+         return
+     end
+     deathController:scheduleEvent(function()
