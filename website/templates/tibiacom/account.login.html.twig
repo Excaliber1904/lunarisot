@@ -1,62 +1,46 @@
+{# LunarisOT: the login page (replaces MyAAC's system/templates/account.login.html.twig for this template): the login box
+   and, beside it, a card for newcomers with the Create Account button (one under the other on a phone). The field
+   names, the token and MyAAC's hooks stay. #}
 {{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_PAGE') }}
-<form action="{{ getLink('account/manage') }}" method="post" class="lx-form">
-	{{ csrf() }}
-
-	{% if redirect is not null %}
+<div class="lx-loginpage">
+	<form action="{{ getLink('account/manage') }}" method="post" class="lx-form lx-loginpage__form">
+		{{ csrf() }}
+		{% if redirect is not null %}
 		<input type="hidden" name="redirect" value="{{ redirect }}" />
-	{% endif %}
-
-	<div class="TableContainer">
-		<div class="CaptionContainer">
-			<div class="CaptionInnerContainer">
-				<div class="Text">Account Login</div>
-			</div>
+		{% endif %}
+		{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />Account Login{% endset %}
+		{% set content %}
+		{{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_ACCOUNT') }}
+		<div class="lx-stackfield">
+			<label for="account_login"{% if error is not null %} class="is-bad"{% endif %}>{{ account_login_by }}</label>
+			<input id="account_login" type="text" name="account_login" maxlength="{{ setting('core.account_login_by_email') ? '255' : '30' }}" autocomplete="username" />
 		</div>
-		<table class="Table4" cellpadding="0" cellspacing="0">
-			<tr>
-				<td>
-					<div class="InnerTableContainer">
-						<table class="lx-form__table">
-							<tbody>
-								{{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_ACCOUNT') }}
-								<tr>
-									<td class="LabelV">
-										<label for="account_login"{% if error is not null %} class="red"{% endif %}>{{ account_login_by }}:</label>
-									</td>
-									<td><input id="account_login" type="text" name="account_login" size="35" maxlength="{{ setting('core.account_login_by_email') ? '255' : '30' }}" autocomplete="username" /></td>
-								</tr>
-								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_ACCOUNT') }}
-								<tr>
-									<td class="LabelV"><label for="password_login"{% if error is not null %} class="red"{% endif %}>Password:</label></td>
-									<td><input id="password_login" type="password" name="password_login" size="35" maxlength="29" autocomplete="current-password" /></td>
-								</tr>
-								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PASSWORD') }}
-								<tr>
-									<td class="LabelV"></td>
-									<td><label class="lx-form__check"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> Remember Me</label></td>
-								</tr>
-								{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_REMEMBER_ME') }}
-							</tbody>
-						</table>
-						<div class="lx-form__actions">
-							{% set button_color = 'gold' %}
-							{{ include('buttons.login.html.twig') }}
-							<a class="lx-form__link" href="{{ getLink('account/lost') }}">Lost Your Account?</a>
-						</div>
-					</div>
-				</td>
-			</tr>
-		</table>
-	</div>
-</form>
+		{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_ACCOUNT') }}
+		<div class="lx-stackfield">
+			<label for="password_login"{% if error is not null %} class="is-bad"{% endif %}>Password</label>
+			<input id="password_login" type="password" name="password_login" maxlength="29" autocomplete="current-password" />
+		</div>
+		{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PASSWORD') }}
+		<label class="lx-check-line"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> <span>Remember Me</span></label>
+		{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_REMEMBER_ME') }}
+		<div class="lx-form__actions">
+			{% set button_color = 'gold' %}
+			{{ include('buttons.login.html.twig') }}
+			<a class="lx-form__link" href="{{ getLink('account/lost') }}">Lost Your Account?</a>
+		</div>
+		{% endset %}
+		{% include 'tables.headline.html.twig' %}
+	</form>
 
-<div class="lx-card lx-newplayer">
-	<h2 class="lx-h">New to {{ config.lua.serverName }}?</h2>
-	<ul class="lx-check">
-		<li>The real map, with client 15.11.</li>
-		<li>Loyalty is earned by playing, never bought.</li>
-		<li>Never wiped after the launch.</li>
-	</ul>
-	<a class="lx-btn lx-btn--gold" href="{{ getLink('account/create') }}">Create Account</a>
+	<aside class="lx-newplayer">
+		<img class="lx-newplayer__moon" src="images/lunaris/moon/moon-64.png" width="56" height="56" alt="" />
+		<h2 class="lx-newplayer__title">New to {{ config.lua.serverName }}?</h2>
+		<ul class="lx-check">
+			<li>The real map, with client 15.11.</li>
+			<li>Loyalty is earned by playing, never bought.</li>
+			<li>Never wiped after the launch.</li>
+		</ul>
+		<a class="lx-btn lx-btn--gold" href="{{ getLink('account/create') }}">Create Account</a>
+	</aside>
 </div>
 {{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PAGE') }}

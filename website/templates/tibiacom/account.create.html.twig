@@ -1,0 +1,151 @@
+{# LunarisOT: the sign-up form (replaces MyAAC's system/templates/account.create.html.twig for this template). One box with
+   two parts, "Your Account" and "Your First Character", fields of one width with their label beside them (above them on
+   a phone) and the error under the field, the choices as buttons, the rules, the robot check inside the form and one
+   gold "Create Account" button. Every field name, element id (the page's checks in account.create.js.html.twig and
+   tools/check_name.js use them) and hook of MyAAC's form stays. #}
+{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_FORM') }}
+<form action="{{ getLink('account/create') }}" method="post" id="createaccount" class="lx-signup">
+	{{ csrf() }}
+	{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />Create Your {{ config.lua.serverName }} Account{% endset %}
+	{% set content %}
+	{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_BOXES') }}
+	<fieldset class="lx-signup__part">
+		<legend class="lx-signup__legend">Your Account</legend>
+		{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_ACCOUNT') }}
+		{% if not config.account_login_by_email %}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.account is defined %} is-bad{% endif %}" for="account_input">Account {% if constant('USE_ACCOUNT_NAME') %}Name{% else %}Number{% endif %}</label>
+			<div class="lx-field__input">
+				<input type="text" name="account" id="account_input" maxlength="{% if constant('USE_ACCOUNT_NAME') %}30{% else %}10{% endif %}" value="{{ account }}" autofocus />
+				<img id="account_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.account is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
+				{% if not constant('USE_ACCOUNT_NAME') %}<div id="SuggestAccountNumber"><a href="#">Suggest a number</a></div>{% endif %}
+				<span id="account_error" class="FormFieldError">{% if errors.account is defined %}{{ errors.account }}{% endif %}</span>
+			</div>
+		</div>
+		{% else %}
+		<span id="account_error" class="FormFieldError" hidden></span>
+		{% endif %}
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_ACCOUNT') }}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.email is defined %} is-bad{% endif %}" for="email">E-mail Address</label>
+			<div class="lx-field__input">
+				<input type="email" name="email" id="email" maxlength="50" value="{{ email }}" autocomplete="email" />
+				<img id="email_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.email is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
+				<span id="email_error" class="FormFieldError">{% if errors.email is defined %}{{ errors.email }}{% endif %}</span>
+				{% if setting('core.mail_enabled') and setting('core.account_mail_verify') %}<span class="lx-field__help">Please use a real address: we send a link to confirm it.</span>{% endif %}
+			</div>
+		</div>
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_EMAIL') }}
+		{% if setting('core.account_country') %}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.country[0] is defined %} is-bad{% endif %}" for="account_country">Country</label>
+			<div class="lx-field__input">
+				<span class="lx-field__with-flag">
+					<select name="country" id="account_country">
+						{% for code, country_ in countries %}
+						<option value="{{ code }}"{% if (country is defined and country == code) or (country is null and country_recognized == code) %} selected{% endif %}>{{ country_ }}</option>
+						{% endfor %}
+					</select>
+					<img src="images/flags/{{ country ?? country_recognized ?? 'us' }}.gif" id="account_country_img" alt="" />
+				</span>
+				{% if errors.country is defined %}<span class="FormFieldError">{{ errors.country }}</span>{% endif %}
+			</div>
+		</div>
+		{% endif %}
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_COUNTRY') }}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.password is defined %} is-bad{% endif %}" for="password">Password</label>
+			<div class="lx-field__input">
+				<input type="password" name="password" id="password" value="" maxlength="29" autocomplete="new-password" />
+				<img id="password_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.password is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
+				<span id="password_error" class="FormFieldError">{% if errors.password is defined %}{{ errors.password }}{% endif %}</span>
+			</div>
+		</div>
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_PASSWORD') }}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.password is defined %} is-bad{% endif %}" for="password_confirm">Repeat Password</label>
+			<div class="lx-field__input">
+				<input type="password" name="password_confirm" id="password_confirm" value="" maxlength="29" autocomplete="new-password" />
+				<img id="password_confirm_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.password is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
+				<span id="password_confirm_error" class="FormFieldError">{% if errors.password is defined %}{{ errors.password }}{% endif %}</span>
+			</div>
+		</div>
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_PASSWORDS') }}
+	</fieldset>
+	{{ hook('HOOK_ACCOUNT_CREATE_BETWEEN_BOXES_1') }}
+
+	{% if setting('core.account_create_character_create') %}
+	<fieldset class="lx-signup__part">
+		<legend class="lx-signup__legend">Your First Character</legend>
+		{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_CHARACTER_NAME') }}
+		<div class="lx-field">
+			<label class="lx-field__label{% if errors.name is defined %} is-bad{% endif %}" for="character_name">Character Name</label>
+			<div class="lx-field__input">
+				<input type="text" id="character_name" name="name" maxlength="{{ setting('core.create_character_name_max_length') }}" value="{{ name }}" autocomplete="off" />
+				<img id="character_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.name is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
+				<span id="character_error" class="FormFieldError">{% if errors.name is defined %}{{ errors.name }}{% endif %}</span>
+			</div>
+		</div>
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_CHARACTER_NAME') }}
+		<div class="lx-field" role="radiogroup" aria-labelledby="lx-sex-label">
+			<span class="lx-field__label{% if errors.sex is defined %} is-bad{% endif %}" id="lx-sex-label">Sex</span>
+			<div class="lx-field__input">
+				<div class="lx-choices">
+					{% set i = 0 %}
+					{% for id, gender in config.genders|reverse(true) %}
+					{% set i = i + 1 %}
+					<label class="lx-choice OptionContainer"><input type="radio" name="sex" id="sex{{ i }}" value="{{ id }}"{% if sex is not null and sex == id %} checked="checked"{% endif %} /><span>{{ gender|capitalize }}</span></label>
+					{% endfor %}
+				</div>
+				<span id="sex_error" class="FormFieldError">{% if errors.sex is defined %}{{ errors.sex }}{% endif %}</span>
+			</div>
+		</div>
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_SEX') }}
+		{% if config.character_samples|length > 1 %}
+		<div class="lx-field" role="radiogroup" aria-labelledby="lx-vocation-label">
+			<span class="lx-field__label{% if errors.vocation is defined %} is-bad{% endif %}" id="lx-vocation-label">Vocation</span>
+			<div class="lx-field__input">
+				<div class="lx-choices">
+					{% for key, sample_char in config.character_samples %}
+					<label class="lx-choice OptionContainer"><input type="radio" name="vocation" id="vocation{{ key }}" value="{{ key }}"{% if vocation is not null and vocation == key %} checked="checked"{% endif %} /><span>{{ config['vocations'][key] }}</span></label>
+					{% endfor %}
+				</div>
+				<span id="vocation_error" class="FormFieldError">{% if errors.vocation is defined %}{{ errors.vocation }}{% endif %}</span>
+			</div>
+		</div>
+		{% endif %}
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_VOCATION') }}
+		{% if config.character_towns|length > 1 %}
+		<div class="lx-field" role="radiogroup" aria-labelledby="lx-town-label">
+			<span class="lx-field__label{% if errors.town is defined %} is-bad{% endif %}" id="lx-town-label">Town</span>
+			<div class="lx-field__input">
+				<div class="lx-choices">
+					{% for town_id in config.character_towns %}
+					<label class="lx-choice OptionContainer"><input type="radio" name="town" id="town{{ town_id }}" value="{{ town_id }}"{% if town is not null and town == town_id %} checked="checked"{% endif %} /><span>{{ config.towns[town_id] }}</span></label>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+		{% endif %}
+		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_TOWNS') }}
+	</fieldset>
+	{% endif %}
+	{{ hook('HOOK_ACCOUNT_CREATE_BETWEEN_BOXES_2') }}
+
+	<fieldset class="lx-signup__part lx-signup__rules">
+		<legend class="lx-signup__legend">Server Rules</legend>
+		<label class="lx-check-line"><input type="checkbox" id="accept_rules" name="accept_rules" value="true"{% if accept_rules %} checked{% endif %} /> <span>I agree to the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">{{ config.lua.serverName }} Rules</a>.</span></label>
+		{% if errors.accept_rules is defined %}<span class="FormFieldError">{{ errors.accept_rules }}</span>{% endif %}
+	</fieldset>
+	{{ hook('HOOK_ACCOUNT_CREATE_AFTER_BOXES') }}
+
+	<div class="lx-signup__send">
+		{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_SUBMIT_BUTTON') }}
+		<input type="hidden" name="save" value="1" />
+		<button type="submit" class="lx-btn lx-btn--gold lx-signup__button">Create Account</button>
+	</div>
+	{% endset %}
+	{% include 'tables.headline.html.twig' %}
+</form>
+{{ hook('HOOK_ACCOUNT_CREATE_AFTER_FORM') }}
+<script type="text/javascript" src="{{ constant('BASE_URL') }}tools/check_name.js"></script>
