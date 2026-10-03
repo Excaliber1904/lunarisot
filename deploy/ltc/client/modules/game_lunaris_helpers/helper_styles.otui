@@ -3,7 +3,7 @@
 
 // the first time attacking is turned on: what the Helper may do (D43)
 HelperRulesWindow < LunarisWindow
-  size: 420 252
+  size: 420 200
   @onEscape: self:destroy()
 
   Panel
