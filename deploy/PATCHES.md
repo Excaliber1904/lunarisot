@@ -194,6 +194,23 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 | `toggleDownloadMap` | `false` | map is installed by the installer |
 | `coinImagesURL` | `https://<domain>/images/store/` (local: `http://127.0.0.1:8080/images/store/`) | where players' clients download store pictures; the default 127.0.0.1 would point every player at their own computer |
 
+### Our own engine build (D54, D55: the Wheel of Destiny's C++ fixes only)
+
+`server/src` stays Canary v3.6.1's release source. `deploy/canary/build-canary.ps1` copies it (with `cmake/`, `tests/`
+and the build files) into `deploy/out/canary-build/canary`, applies `deploy/canary/fixes/*.diff` in name order (each
+must apply and undo cleanly, as the client's fixes), and builds Canary's own `windows-release` preset with the owner's
+Visual Studio Build Tools 2022 (`C:\CrystalBuildTools`, MSVC 14.44, used through `VsDevCmd.bat`, never changed), our
+own vcpkg at Canary's baseline (`tools\vcpkg`, cloned read-only from the side project's full copy; vcpkg's program
+2026-05-27 downloaded and signature-checked, Microsoft) and every vcpkg cache in `tools\vcpkg-cache` (13 library
+sources copied read-only from the side project, 7 more downloaded by vcpkg, SHA-512 checked). `-DTOGGLE_BIN_FOLDER=ON`
+keeps the exe in the build folder; `-Install` puts it in `server\canary.exe` after keeping the official one once as
+`server\canary-official-3.6.1.exe` (checked by its sha256), and `deploy/canary/use-official.ps1` puts the official one
+back. Owner-approved plan and downloads: `deploy/WHEEL-ENGINE-PLAN.md`, D55. First build (no fixes, 2026-10-03): it
+compiles with MSVC 14.44 (Canary's release used 14.51), 8.6 MB; it starts with no warnings and passes the wheel suite.
+
+| Fix (`deploy/canary/fixes/`) | Change |
+|---|---|
+
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 
 Game and branding settings live in **`deploy/config-settings.lua`** (tracked, no secrets). `deploy/apply-config.ps1`
