@@ -8,7 +8,8 @@ Everything below the line is the prompt.
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`): an Optional PvP server on Canary 3.6.1 (client
 15.11) with a MyAAC 2.0 website, opening Sat 12 Dec 2026. This chat has one job, **website only**: make the site look
 as polished and modern as RubinOT's (rubinot.com.br, our model server) while keeping our own identity, rebuild the
-character page, and give the home page a News Ticker and News section like RubinOT's.
+character page, give the home page a News Ticker and News section like RubinOT's, and replace the background with a
+detailed, anime-style moonlit scene.
 
 My words (2026-10-02): "I love our layout but for example Rubin ot's website have like a nice header design around its
 edges and what should be centered is centered. ... We need to use modern designs like they do. ... I also want
@@ -83,8 +84,9 @@ speed. Use subagents where they save time (the RubinOT study, the page audit, ch
    list what to change, page by page, in the same section.
 3. **Build the direction** on a style guide first (a page only admins can open, or a static HTML file in `logs/`): the
    new frame, box title band, side box, buttons, menu, tiles, tabs and tables in our colours, then 2-3 real pages
-   restyled (home with the News Ticker and News of Part 4, a character page, Moon Hunts). Send me screenshots (SendUserFile) with 2-3 options where taste
-   matters (the frame ornament, the title band, the menu buttons), recommended first. 🛑 Wait for my pick (if I am away
+   restyled (home with the News Ticker and News of Part 4, a character page, Moon Hunts), on the new background of
+   Part 2b. Send me screenshots (SendUserFile) with 2-3 options where taste matters (the background and moon, the frame
+   ornament, the title band, the menu buttons), recommended first. 🛑 Wait for my pick (if I am away
    and have delegated, take the recommended option and mark it "to confirm"). Record the picks as a new decision
    number in the tracker (the next free D number; D47 was the last on 2026-10-02, check again).
 
@@ -103,6 +105,31 @@ speed. Use subagents where they save time (the RubinOT study, the page audit, ch
   play. No wipes.", our colours (navy, parchment, gold) unless I pick otherwise, and the phone layer, which must look
   just as good at 375 px.
 - Light and fast: CSS and small inline SVG, no outside fonts or scripts, no big pictures.
+
+## Part 2b: the background and the moon (I asked for it)
+
+My words: "I want the background updated, I like the moon but it looks too cartoony, would like more of an anime style
+cool looking moon. But make it similar to how rubin ot has it just with our own style and detailed."
+
+- **Today:** a navy gradient with small stars and a wave at the bottom (`lunaris.css`), and the moon from the Lunaris
+  Client's placeholder art (`templates/tibiacom/images/lunaris/moon.png`, `moon-128.png`, `moon-full.svg`) in the
+  logo, the launch box and a few other places.
+- **Wanted:** a full-page illustrated background like RubinOT's (their painted scene fills the page behind and around
+  the three columns, with the logo centred at the top), in our own style: a detailed, **anime-style night scene** with a
+  big moon (craters and seas in detail, a soft glow and halo, light on its rim), moonlit clouds, a starry sky in deep
+  blues and violets, and a distant landscape in silhouette (mountains, a castle or a town on a hill, pines). Not
+  cartoony: the painterly detail of the night skies in anime films.
+- **The logo and launch box moon:** the same new moon, small. Check that it still reads at 64-96 px. 🛑 Ask me
+  whether the logo's moon changes too (the favicon and the share picture `images/lunaris/share.png`, 1200x630, follow it).
+- **How** (options with samples at the 🛑 in Part 1, recommended first): (a) we draw it ourselves in layered SVG and CSS
+  (gradients, SVG filters for the moon's surface, layered clouds, stars): crisp at every size, small, with gentle motion
+  such as twinkling stars or slowly drifting clouds (none with prefers-reduced-motion); (b) a picture from an image
+  generator I approve (for example Canva's or Figma's, if connected), only under terms that allow commercial use,
+  recorded in a SOURCES.txt next to it; 🛑 ask before using any outside service; (c) an artist I commission (my job;
+  you fit the result in). Never RubinOT's art or any picture we have no rights to.
+- **Fit:** on wide screens the scene shows around the columns and above them; the boxes stay readable (a dark veil
+  behind the content where needed, text contrast AA). Phones get their own crop with the moon visible behind the top
+  bar. Keep it light (a few hundred KB at most, modern formats with a fallback, from our own server, no layout shift).
 
 ## Part 3: the character page
 
