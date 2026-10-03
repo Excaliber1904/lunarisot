@@ -108,7 +108,7 @@ check($level !== null && $perDay !== null && str_contains($supportSrc, "REPORT_L
 check(str_contains($text, 'Only the team sees reports, and the player is never told.') && str_contains($antiBot, 'the reported character is never told'), 'reports: only the team sees them, the player is never told (anti_bot.lua)');
 check(str_contains($page, 'it starts with <code>LN-</code>') && str_contains((string)file_get_contents("$root/website/plugins/lunaris-payments/lib/Payments.php"), "\$ref = 'LN-'"), 'order numbers start with LN- (the payments plugin makes them so)');
 $refunds = (string)db()->query("SELECT body FROM myaac_pages WHERE name = 'refunds'")->fetchColumn();
-check(str_contains($text, 'Lunari you have not spent, within 14 days.') && str_contains($refunds, '<b>14 days</b>'), 'refunds: unspent Lunari within 14 days, as the Refunds page (D18)');
+check(str_contains($text, 'Lunari you have not spent, within 14 days.') && str_contains($refunds, 'refunded within 14 days'), 'refunds: unspent Lunari within 14 days, as the Refunds page (D18)');
 check(str_contains($text, 'In the Game') && str_contains($text, 'E-mail') && str_contains($text, 'Help channel (our team writes in orange there)'), 'How to Reach Us: in the game (the Help channel), e-mail (Discord only with the invite: p5_contact_info)');
 $help = source('data/chatchannels/scripts/help.lua');
 check(str_contains($help, 'if playerGroupType >= GROUP_TYPE_TUTOR or player:hasFlag(PlayerFlag_TalkOrangeHelpChannel) then') && str_contains($help, 'type = TALKTYPE_CHANNEL_O') && str_contains(source('data/chatchannels/chatchannels.xml'), 'name="Help"'),
