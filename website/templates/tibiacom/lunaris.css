@@ -1394,7 +1394,7 @@ a.lx-guilds__card:hover { border-color: var(--lx-frame); background: #fff8e8; te
 /* the figure only (a trimmed picture), scaled up to fill the tile and centred (owner, 2026-10-02: "looks too small in
    the square and could be centered a bit better") */
 .lx-team__outfit { display: flex; align-items: center; justify-content: center; }
-.lx-team__outfit img { width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated; }
+.lx-team__outfit img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
 .lx-team__who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .lx-team__who b { font-size: 15px; }
 .lx-team__who small { color: var(--lx-ink-soft); font-size: 12.5px; }
@@ -1505,7 +1505,8 @@ a.lx-ticker__row:hover .lx-ticker__go { border-color: var(--lx-link); }
 	border-radius: 50%;
 	background: radial-gradient(closest-side, rgba(0, 0, 0, .45), transparent);
 }
-.lx-char__figure { position: relative; z-index: 1; width: 128px; height: 128px; margin: 0 0 0 -14px; image-rendering: pixelated; }
+/* the figure only (a trimmed picture) scaled to fill the frame, centred, standing on the floor shadow */
+.lx-char__figure { position: relative; z-index: 1; width: 132px; height: 132px; margin: 0 0 8px; object-fit: contain; object-position: center bottom; image-rendering: pixelated; }
 .lx-char__mount { display: flex; flex-direction: column; align-items: center; margin: 0; font-size: 12.5px; line-height: 1.3; text-align: center; }
 .lx-char__mount span { color: var(--lx-ink-soft); font-family: var(--lx-title); font-size: 12px; letter-spacing: .8px; }
 .lx-char__private b::before { content: ''; display: inline-block; width: 11px; height: 13px; margin-right: 5px; vertical-align: -1px;
@@ -1594,7 +1595,7 @@ a.lx-ticker__row:hover .lx-ticker__go { border-color: var(--lx-link); }
 }
 .lx-wardrobe__item.is-riding { border-color: var(--lx-frame); box-shadow: 0 0 0 2px rgba(212, 176, 98, .45); }
 .lx-wardrobe__item .lx-tile--lg { width: 84px; height: 84px; }
-.lx-wardrobe__item .lx-tile img { max-width: 76px; max-height: 76px; }
+.lx-wardrobe__item .lx-tile img { width: 68px; height: 68px; max-width: none; max-height: none; object-fit: contain; } /* the trimmed figure, scaled up */
 .lx-wardrobe__item b { font-size: 12.5px; line-height: 1.3; }
 .lx-wardrobe__item small { color: var(--lx-ink-soft); font-size: 12px; }
 .lx-char__free { margin: 6px 0 0; }

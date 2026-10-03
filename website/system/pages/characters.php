@@ -89,8 +89,10 @@ if($player->isLoaded() && !$player->isDeleted())
 		require_once PLUGINS . 'lunaris-site/lib/Wardrobe.php';
 		$wardrobe = \LunarisSite\Wardrobe::ofPlayer((int)$player->getId(), (int)$player->getSex());
 		$lookRow = $db->query('SELECT `lookmounthead`, `lookmountbody`, `lookmountlegs`, `lookmountfeet` FROM `players` WHERE `id` = ' . (int)$player->getId())->fetch();
+		// the figure only (trimmed): the theme scales it to fill the frame, standing on its floor (owner, 2026-10-02: the
+		// character looked too small in the square)
 		$portrait = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(),
-			false, $wardrobe['riding']['look'] ?? 0, $lookRow ? array_values(array_map('intval', $lookRow)) : []);
+			true, $wardrobe['riding']['look'] ?? 0, $lookRow ? array_values(array_map('intval', $lookRow)) : []);
 		foreach ($wardrobe['outfits'] as &$lxOwned) {
 			$lxOwned['picture'] = tibiaot_outfit_url($lxOwned['look'], $lxOwned['addons'], (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(), true);
 		}
@@ -113,7 +115,7 @@ if($player->isLoaded() && !$player->isDeleted())
 	}
 	if ($looksHidden) {
 		$wardrobe = null;
-		$portrait = $outfit ?? null;
+		$portrait = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(), true);
 	}
 
 	$flag = '';
