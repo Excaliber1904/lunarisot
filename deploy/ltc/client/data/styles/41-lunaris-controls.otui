@@ -1,0 +1,221 @@
+// Lunaris Client: the controls of our own windows (the Helper first, D43/D46), in the login screen's look: our panel,
+// navy fields with a silver edge, gold for what is on or chosen, Lato Bold for titles and buttons. Loaded at the start
+// with OTClient's styles. Art: deploy/ltc/make-helper-art.ps1 (slot, combo, close, arrows) and make-login-art.ps1.
+
+// a movable window: our panel, its title at the top in the middle, a close button in the corner
+LunarisWindow < UIWindow
+  image-source: /images/lunaris/window
+  image-border: 12
+  anchors.centerIn: parent
+  $dragging:
+    opacity: 0.85
+
+  LunarisPanelTitle
+    id: windowTitle
+    margin-top: 9
+
+  UIButton
+    id: closeButton
+    size: 18 18
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-right: 9
+    image-source: /images/lunaris/close
+    $hover:
+      image-source: /images/lunaris/close_hover
+
+// tabs: a row of our buttons, the open tab gold
+LunarisTabBar < UITabBar
+  height: 26
+  Panel
+    id: buttonsPanel
+    anchors.fill: parent
+    layout:
+      type: horizontalBox
+      spacing: 5
+
+LunarisTabBarPanel < Panel
+
+LunarisTabBarButton < UIButton
+  height: 26
+  ttf-font: lato-bold
+  ttf-font-size: 13
+  color: #dfe4f6
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  padding: 0 13 0 13
+  $hover !checked:
+    image-source: /images/lunaris/button_dark_hover
+  $checked:
+    image-source: /images/lunaris/button_gold
+    color: #241805
+
+// on/off: gold "On", navy "Off" (the text follows the state)
+LunarisToggle < UICheckBox
+  size: 48 26
+  ttf-font: lato-bold
+  ttf-font-size: 13
+  text-align: center
+  text-offset: 0 0
+  color: #9aa3c0
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  !text: tr('Off')
+  @onCheckChange: self:setText(self:isChecked() and tr('On') or tr('Off'))
+  $hover !checked:
+    image-source: /images/lunaris/button_dark_hover
+  $checked:
+    image-source: /images/lunaris/button_gold
+    color: #241805
+  $hover checked:
+    image-source: /images/lunaris/button_gold_hover
+
+// a small navy button (order arrows, the stepper's - and +)
+LunarisSmallButton < UIButton
+  size: 24 26
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #dfe4f6
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  icon-align: center
+  $hover !disabled:
+    image-source: /images/lunaris/button_dark_hover
+  $pressed:
+    image-source: /images/lunaris/button_dark_pressed
+  $disabled:
+    color: #dfe4f655
+    icon-color: #dfe4f655
+
+// a number with - and + (percent, monster count): big enough to tap on a phone
+LunarisStepper < UIWidget
+  size: 96 26
+
+  LunarisSmallButton
+    id: minus
+    anchors.top: parent.top
+    anchors.left: parent.left
+    text: -
+
+  Label
+    id: value
+    anchors.left: minus.right
+    anchors.right: plus.left
+    anchors.verticalCenter: parent.verticalCenter
+    text-align: center
+    font: verdana-11px-rounded
+    color: #ffffff
+
+  LunarisSmallButton
+    id: plus
+    anchors.top: parent.top
+    anchors.right: parent.right
+    text: +
+
+// a choice (spell, potion, rune...): the navy field with an arrow
+LunarisCombo < UIComboBox
+  height: 26
+  font: verdana-11px-rounded
+  color: #dfe4f6
+  text-align: left
+  text-offset: 8 0
+  image-source: /images/lunaris/combo
+  image-border: 5
+  image-border-right: 22
+  $hover !disabled:
+    image-source: /images/lunaris/combo_hover
+  $disabled:
+    color: #dfe4f666
+
+LunarisComboPopupMenu < UIPopupMenu
+  image-source: /images/lunaris/window
+  image-border: 12
+  padding: 5
+
+LunarisComboPopupMenuButton < UIButton
+  height: 20
+  font: verdana-11px-rounded
+  text-align: left
+  text-offset: 6 0
+  color: #dfe4f6
+  background-color: alpha
+  $hover !disabled:
+    color: #ffffff
+    background-color: #2c3878
+  $disabled:
+    color: #dfe4f666
+
+LunarisComboPopupScrollMenu < UIPopupScrollMenu
+  image-source: /images/lunaris/window
+  image-border: 12
+  padding: 5
+
+LunarisComboPopupScrollMenuButton < LunarisComboPopupMenuButton
+
+// a text field
+LunarisTextEdit < UITextEdit
+  height: 26
+  font: verdana-11px-rounded
+  color: #ffffff
+  padding: 6 8 4 8
+  image-source: /images/lunaris/field
+  image-border: 5
+  selection-color: #ffffff
+  selection-background-color: #4a548c
+  $focus:
+    image-source: /images/lunaris/field_focus
+
+// a picture frame (item or spell): the dark well with the silver edge
+LunarisSlot < UIWidget
+  size: 36 36
+  image-source: /images/lunaris/slot
+  image-border: 5
+  phantom: true
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.centerIn: parent
+    virtual: true
+    phantom: true
+    font: verdana-11px-rounded
+    color: #ffffff
+
+  UIWidget
+    id: spell
+    size: 32 32
+    anchors.centerIn: parent
+    image-source: /images/game/spells/spell-icons-32x32
+    image-clip: 0 0 32 32
+    phantom: true
+    visible: false
+
+// a heading inside a window, and the thin line under or between parts
+LunarisSectionTitle < Label
+  ttf-font: lato-bold
+  ttf-font-size: 13
+  color: #f2e2b4
+  height: 18
+  text-auto-resize: true
+
+LunarisLine < UIWidget
+  height: 1
+  background-color: #4a548c
+  phantom: true
+
+// body text and quieter notes
+LunarisText < Label
+  font: verdana-11px-rounded
+  color: #dfe4f6
+  text-auto-resize: true
+
+LunarisNote < Label
+  font: verdana-11px-rounded
+  color: #9aa3c0
+  text-auto-resize: true
+
+// one line of a list (a slot): a faint band so the lines read apart
+LunarisRow < UIWidget
+  height: 38
+  background-color: #ffffff09
