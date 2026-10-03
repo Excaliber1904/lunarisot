@@ -1336,6 +1336,13 @@ a.lx-top__row:hover b { color: var(--lx-link); text-decoration: underline; }
 .lx-spells__item img { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
 .lx-spells__item small { margin-left: 4px; }
 
+/* the character search: one wide field and a gold button */
+.lx-charsearch { margin: 0; }
+.lx-charsearch__row { display: flex; gap: 8px; }
+.Content .BoxContent .lx-charsearch__row input { flex: 1 1 auto; min-width: 0; min-height: 40px; font-size: 15px; }
+.lx-charsearch__row .lx-btn { min-height: 40px; padding: 6px 22px; }
+.lx-charsearch__more { margin: 10px 0 0; color: var(--lx-ink-soft); font-size: 13px; }
+
 /* a short lead above a form */
 .lx-lead { margin: 0 0 14px; padding: 10px 14px; border: 1px solid rgba(120, 88, 36, .22); border-left: 4px solid var(--lx-gold); border-radius: var(--lx-radius); background: var(--lx-paper-4); font-size: 14px; line-height: 1.5; }
 .lx-lead p { margin: 0; }

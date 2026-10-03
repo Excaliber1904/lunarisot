@@ -47,7 +47,7 @@ if(isset($_REQUEST['name']))
 
 if(empty($name))
 {
-	echo 'Here you can get detailed information about a certain player on ' . $config['lua']['serverName'] . '.<br/>';
+	echo '<p class="lx-lead">Look up any character on ' . htmlspecialchars($config['lua']['serverName']) . ': level and vocation, equipment, outfits and mounts, deaths and records.</p>'; // TibiaOT (polish): our words
 	echo generate_search_form(true);
 	return;
 }

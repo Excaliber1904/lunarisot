@@ -1,0 +1,15 @@
+{# LunarisOT: the character search (replaces MyAAC's system/templates/characters.form.html.twig for this template): one
+   wide field and a gold button, with the ways to browse characters under it. Shown on Characters, under a character
+   and on Who Is Online. #}
+<form class="lx-charsearch" action="{{ getLink('characters') }}" method="post">
+	{% set title %}<img class="lx-sprite site-pic" src="images/items/4100.png" width="24" height="24" alt="" />Find a Character{% endset %}
+	{% set content %}
+	<div class="lx-charsearch__row">
+		<label class="lx-sr" for="lx-charsearch-name">Character Name</label>
+		<input id="lx-charsearch-name" name="name" value="" maxlength="29" placeholder="Character name" autocomplete="off"{% if autofocus is defined and autofocus %} autofocus{% endif %} />
+		<button type="submit" class="lx-btn lx-btn--gold">Search</button>
+	</div>
+	<p class="lx-charsearch__more">Or browse: <a href="{{ getLink('online') }}">Who Is Online?</a> &middot; <a href="{{ getLink('highscores') }}">Highscores</a> &middot; <a href="{{ getLink('guilds') }}">Guilds</a></p>
+	{% endset %}
+	{{ include('tables.headline.html.twig') }}
+</form>
