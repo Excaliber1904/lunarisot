@@ -13,7 +13,7 @@ local REFUSAL_WAIT = 2000
 -- until the server's cooldown arrives, an action of the same kind waits this long (never faster than the game)
 local FALLBACK = { heal = 1100, potion = 1100, attack = 2100, support = 2100, use = 1000, target = 600, ring = 2000 }
 local GROUP_CHANNEL = { [1] = "attack", [2] = "heal", [3] = "support" }
-local ZONE_OPCODE = 101 -- the server's note (data/scripts/creaturescripts/player/tibiaot_helper_zone.lua)
+local ZONE_OPCODE = 101 -- the server's note (data/scripts/eventcallbacks/player/tibiaot_helper_zone.lua)
 
 -- test hooks: run.ps1 suites shorten these (setAwayLimits); players always have 5 and 15 minutes
 awayAttackMillis, awayAllMillis = 5 * 60 * 1000, 15 * 60 * 1000
@@ -32,6 +32,7 @@ local attackedIds = {} -- monsters the player attacked (by hand or by the Helper
 local watchedTarget, watchedPos -- the monster being attacked, for its corpse
 local killSpots = {} -- "x,y,z" -> until when its corpse may be skinned (monsters the player was attacking)
 local foodWait, goldWait = 0, 0
+local enteredAt -- when the character entered the game
 training = { active = false, want = false, weapon = 0, retryAt = 0, tries = 0, status = "" }
 
 local function now()
@@ -155,7 +156,7 @@ end
 
 -- hungry = no food time left (the client's Hungry icon; PlayerStates.Hungry is an old alias of Lesser Hex)
 local function food(player, at)
-	if not settings.food.on or at < foodWait or not free("use", at) or player:getRegenerationTime() ~= 0 then
+	if not settings.food.on or at < foodWait or (slotWait.food or 0) > at or not free("use", at) or player:getRegenerationTime() ~= 0 then
 		return
 	end
 	for _, id in ipairs(HelperData.foods) do
@@ -172,12 +173,12 @@ end
 -- where each open container came from: OTClient does not say, so the item the player opened (or used) is noted when
 -- the server opens a container right after. Coins are changed only in containers opened from the character's
 -- equipment or from another such container: never in a corpse, a depot, the Store inbox or anything on the floor.
-local containerCarried = {} -- container id -> true when it was opened from the equipment or a carried container
+-- The answer is kept on the container itself: a bag opened in the same window takes the old container's number, and
+-- OTClient closes the old one only after the bag opened.
 local pendingOpen
-local realOpen, realUse
+local realOpen, realUse, realUseById, realToggleById
 
--- decided when the player opens it, while the container it is in is still open (a bag opened in the same window
--- replaces that container)
+-- decided when the player opens it, while the container it is in is still open
 local function fromCarried(pos)
 	if not pos or pos.x ~= 65535 then
 		return false
@@ -185,7 +186,8 @@ local function fromCarried(pos)
 	if pos.y < 64 then
 		return pos.y >= InventorySlotFirst and pos.y <= InventorySlotLast
 	end
-	return containerCarried[pos.y - 64] == true
+	local container = g_game.getContainer(pos.y - 64)
+	return container ~= nil and container.lunarisCarried == true
 end
 
 local function noteOpen(thing)
@@ -194,24 +196,34 @@ local function noteOpen(thing)
 	end
 end
 
+-- a hotkey or the action bar opens a backpack by its item id: the server looks for it on the character only
+local function noteOpenById(id)
+	id = tonumber(id)
+	local item = id and id > 0 and Item.create(id)
+	if item and item:isContainer() then
+		pendingOpen = { carried = true, at = g_clock.millis() }
+	end
+end
+
+-- (at login the server opens again the containers the character had open when it left: only its own carried ones)
 local function onContainerOpen(container)
-	local fresh = pendingOpen and g_clock.millis() - pendingOpen.at < 3000
-	containerCarried[container:getId()] = fresh and pendingOpen.carried or nil
+	local at = g_clock.millis()
+	if pendingOpen and at - pendingOpen.at < 3000 then
+		container.lunarisCarried = pendingOpen.carried
+	else
+		container.lunarisCarried = not g_game.isOnline() or (enteredAt ~= nil and at - enteredAt < 5000)
+	end
 	pendingOpen = nil
 end
 
-local function onContainerClose(container)
-	containerCarried[container:getId()] = nil
-end
-
 local function carried(container)
-	return containerCarried[container:getId()] == true
+	return container.lunarisCarried == true
 end
 
 -- only a stack of exactly 100 is used: change_gold.lua changes any smaller platinum stack (and every crystal coin)
 -- back down into 100 smaller coins
 local function gold(player, at)
-	if not settings.gold.on or at < goldWait or not free("use", at) then
+	if not settings.gold.on or at < goldWait or (slotWait.gold or 0) > at or not free("use", at) then
 		return
 	end
 	local coins = HelperData.gold
@@ -221,7 +233,13 @@ local function gold(player, at)
 				local id = item:getId()
 				if (id == coins.gold or id == coins.platinum) and item:getCount() == 100 then
 					send("use", "gold", "change " .. id, function()
-						g_game.use(item)
+						-- coins are "use with" items in 15.11 (a plain use is refused): the stack is used on itself, as a
+						-- player does with "Use with" and a click on the coins
+						if item:isMultiUse() then
+							g_game.useWith(item, item)
+						else
+							g_game.use(item)
+						end
 					end)
 					goldWait = at + 1200
 					return
@@ -743,6 +761,9 @@ local REFUSALS = {
 	"You cannot throw there.", "There is no way.", "Too far away.", "You can only use this rune on creatures.",
 	"You have to wait a while.", "You are not allowed to shoot directly on players.",
 }
+-- conveniences that can wait: after a refusal they try again only after half a minute (never the same message every
+-- second)
+local LONG_REFUSAL_WAIT = { food = 30000, gold = 30000 }
 
 local function onTextMessage(mode, text)
 	if type(text) ~= "string" then
@@ -759,7 +780,7 @@ local function onTextMessage(mode, text)
 			wait(lastSent.slot, REFUSAL_WAIT)
 		end
 	elseif recent and table.contains(REFUSALS, text) then
-		wait(lastSent.slot, REFUSAL_WAIT)
+		wait(lastSent.slot, LONG_REFUSAL_WAIT[lastSent.slot] or REFUSAL_WAIT)
 	elseif text == "You are full." then
 		foodWait = at + 60000
 	elseif text:find("say !here", 1, true) then
@@ -833,6 +854,7 @@ function engineStart()
 	channelUntil, spellUntil, groupUntil, slotWait, killSpots, attackedIds = {}, {}, {}, {}, {}, {}
 	ourTarget, targetLostAt, cancelledAt, watchedTarget, watchedPos, lastSent = nil, nil, nil, nil, nil, nil
 	foodWait, goldWait = 0, 0
+	enteredAt = g_clock.millis()
 	training = { active = false, want = false, weapon = 0, retryAt = 0, tries = 0, status = "" }
 	startTraining()
 	if not tickEvent then
@@ -855,10 +877,11 @@ function engineInit()
 		onMultiUseCooldown = onMultiUseCooldown,
 	})
 	connect(LocalPlayer, { onSpellsChange = onSpellsChange })
-	connect(Container, { onOpen = onContainerOpen, onClose = onContainerClose })
+	connect(Container, { onOpen = onContainerOpen })
 	ProtocolGame.registerExtendedOpcode(ZONE_OPCODE, onZoneNote)
-	-- (the player's own opening of a container, by any window or hotkey, goes through these two)
+	-- (the player's own opening of a container, by any window, hotkey or the action bar, goes through these four)
 	realOpen, realUse = g_game.open, g_game.use
+	realUseById, realToggleById = g_game.useInventoryItem, g_game.closeContainerByItemId
 	g_game.open = function(item, ...)
 		noteOpen(item)
 		return realOpen(item, ...)
@@ -866,6 +889,16 @@ function engineInit()
 	g_game.use = function(thing, ...)
 		noteOpen(thing)
 		return realUse(thing, ...)
+	end
+	g_game.useInventoryItem = function(id, ...)
+		noteOpenById(id)
+		return realUseById(id, ...)
+	end
+	if realToggleById then
+		g_game.closeContainerByItemId = function(id, ...)
+			noteOpenById(id)
+			return realToggleById(id, ...)
+		end
 	end
 end
 
@@ -878,9 +911,10 @@ function engineTerminate()
 		onMultiUseCooldown = onMultiUseCooldown,
 	})
 	disconnect(LocalPlayer, { onSpellsChange = onSpellsChange })
-	disconnect(Container, { onOpen = onContainerOpen, onClose = onContainerClose })
+	disconnect(Container, { onOpen = onContainerOpen })
 	ProtocolGame.unregisterExtendedOpcode(ZONE_OPCODE)
 	if realOpen then
 		g_game.open, g_game.use = realOpen, realUse
+		g_game.useInventoryItem, g_game.closeContainerByItemId = realUseById, realToggleById
 	end
 end

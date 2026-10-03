@@ -283,6 +283,8 @@ return function(t, write)
 		end
 	end
 	t.check(data.gold.gold and data.gold.platinum and data.gold.crystal, string.format("coins: gold %s, platinum %s, crystal %s", tostring(data.gold.gold), tostring(data.gold.platinum), tostring(data.gold.crystal)))
+	-- the Helper changes coins with "use with" on the stack itself when the game files say so (15.11: all three)
+	t.check(data.gold.gold and data.gold.platinum and ItemType(data.gold.gold):isMultiUse() and ItemType(data.gold.platinum):isMultiUse(), "coins are \"use with\" items (the Helper uses a stack on itself)")
 
 	-- foods, in the order of foods.lua, without the skipped ones
 	local foodTables, foodSource = scriptTables("data/scripts/actions/items/foods.lua", { "foods" })
@@ -308,6 +310,14 @@ return function(t, write)
 	end
 	t.check(#missingSkip == 0, "every skipped food is still in foods.lua (" .. table.concat(missingSkip, ", ") .. ")")
 	t.check(#data.foods > 50, string.format("foods: %d eaten in the server's order, %d skipped", #data.foods, skipped))
+	-- the Helper eats with a plain use (a hotkey's "Use"): a "use with" food would be refused
+	local multiUseFoods = {}
+	for _, id in ipairs(data.foods) do
+		if ItemType(id):isMultiUse() then
+			table.insert(multiUseFoods, id)
+		end
+	end
+	t.check(#multiUseFoods == 0, "no food in the list is a \"use with\" item (" .. table.concat(multiUseFoods, ", ") .. ")")
 
 	-- exercise weapons and dummies
 	local exercise = scriptTables("data/scripts/actions/items/exercise_training_weapons.lua", { "exerciseWeaponsTable" }).exerciseWeaponsTable
