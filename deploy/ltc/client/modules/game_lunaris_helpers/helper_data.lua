@@ -2,6 +2,312 @@
 -- (run.ps1 p4_helper_data_write). Do not edit by hand: run.ps1 p4_helper_data fails when this file and the
 -- server no longer match. Vocations are the client's ids (Knight 1, Paladin 2, Sorcerer 3, Druid 4, Monk 5, +10 promoted).
 HelperData = {
+	amulets = {
+		[814] = {
+			name = "Terra Amulet",
+		},
+		[815] = {
+			name = "Glacier Amulet",
+		},
+		[816] = {
+			name = "Lightning Pendant",
+		},
+		[817] = {
+			name = "Magma Amulet",
+		},
+		[3008] = {
+			name = "Crystal Necklace",
+		},
+		[3009] = {
+			name = "Bronze Necklace",
+		},
+		[3012] = {
+			name = "Wolf Tooth Chain",
+		},
+		[3013] = {
+			name = "Golden Amulet",
+		},
+		[3014] = {
+			name = "Star Amulet",
+		},
+		[3015] = {
+			name = "Silver Necklace",
+		},
+		[3016] = {
+			name = "Ruby Necklace",
+		},
+		[3018] = {
+			name = "Scarab Amulet",
+		},
+		[3019] = {
+			name = "Demonbone Amulet",
+		},
+		[3021] = {
+			name = "Sapphire Amulet",
+		},
+		[3025] = {
+			name = "Ancient Amulet",
+		},
+		[3045] = {
+			name = "Strange Talisman",
+		},
+		[3054] = {
+			name = "Silver Amulet",
+		},
+		[3055] = {
+			name = "Platinum Amulet",
+		},
+		[3056] = {
+			name = "Bronze Amulet",
+		},
+		[3057] = {
+			name = "Amulet of Loss",
+		},
+		[3080] = {
+			name = "Broken Amulet",
+		},
+		[3081] = {
+			name = "Stone Skin Amulet",
+		},
+		[3082] = {
+			name = "Elven Amulet",
+		},
+		[3083] = {
+			name = "Garlic Necklace",
+		},
+		[3084] = {
+			name = "Protection Amulet",
+		},
+		[3085] = {
+			name = "Dragon Necklace",
+		},
+		[3102] = {
+			name = "Paw Amulet",
+		},
+		[3572] = {
+			name = "Scarf",
+		},
+		[5940] = {
+			name = "Wolf Tooth Chain",
+		},
+		[7532] = {
+			name = "Koshei's Ancient Amulet",
+		},
+		[7754] = {
+			name = "Jerom's Family Necklace",
+		},
+		[9215] = {
+			name = "Gold Medal",
+		},
+		[9216] = {
+			name = "Silver Medal",
+		},
+		[9217] = {
+			name = "Bronze Medal",
+		},
+		[9301] = {
+			name = "Bonfire Amulet",
+		},
+		[9302] = {
+			name = "Sacred Tree Amulet",
+		},
+		[9303] = {
+			name = "Leviathan's Amulet",
+		},
+		[9304] = {
+			name = "Shockwave Amulet",
+		},
+		[9802] = {
+			name = "Friendship Amulet",
+		},
+		[9803] = {
+			name = "Friendship Amulet",
+		},
+		[10412] = {
+			name = "Wailing Widow's Necklace",
+		},
+		[10457] = {
+			name = "Beetle Necklace",
+		},
+		[10476] = {
+			name = "Lucky Clover Amulet",
+		},
+		[11468] = {
+			name = "Ornamented Brooch",
+		},
+		[12542] = {
+			name = "Golden Scorpion Pendant",
+		},
+		[12543] = {
+			name = "Golden Hyaena Pendant",
+		},
+		[13990] = {
+			name = "Necklace of the Deep",
+		},
+		[16108] = {
+			name = "Gill Necklace",
+		},
+		[16113] = {
+			name = "Prismatic Necklace",
+		},
+		[19153] = {
+			name = "Friendship Amulet",
+		},
+		[19357] = {
+			name = "Shrunken Head Necklace",
+		},
+		[20342] = {
+			name = "Jade Amulet",
+		},
+		[21170] = {
+			name = "Gearwheel Chain",
+		},
+		[21183] = {
+			name = "Glooth Amulet",
+		},
+		[21439] = {
+			name = "Lion's Heart",
+		},
+		[22060] = {
+			name = "Werewolf Amulet",
+		},
+		[22061] = {
+			name = "Enchanted Werewolf Amulet",
+			worn = 22134,
+		},
+		[22195] = {
+			name = "Onyx Pendant",
+		},
+		[22746] = {
+			name = "Ancient Amulet",
+		},
+		[22767] = {
+			name = "Ferumbras' Amulet",
+		},
+		[22768] = {
+			name = "Ferumbras' Amulet",
+		},
+		[23542] = {
+			name = "Collar of Blue Plasma",
+			worn = 23526,
+		},
+		[23543] = {
+			name = "Collar of Green Plasma",
+			worn = 23527,
+		},
+		[23544] = {
+			name = "Collar of Red Plasma",
+			worn = 23528,
+		},
+		[25296] = {
+			name = "Rubbish Amulet",
+		},
+		[25297] = {
+			name = "Glowing Rubbish Amulet",
+		},
+		[27565] = {
+			name = "Foxtail Amulet",
+		},
+		[27653] = {
+			name = "Suspicious Device",
+		},
+		[29428] = {
+			name = "Sleep Shawl",
+		},
+		[29429] = {
+			name = "Pendulet",
+		},
+		[30323] = {
+			name = "Rainbow Necklace",
+		},
+		[30342] = {
+			name = "Enchanted Sleep Shawl",
+			worn = 30343,
+		},
+		[30344] = {
+			name = "Enchanted Pendulet",
+			worn = 30345,
+		},
+		[30401] = {
+			name = "Amulet of Theurgy",
+		},
+		[30403] = {
+			name = "Enchanted Theurgic Amulet",
+			worn = 30402,
+		},
+		[31268] = {
+			name = "Jade Amulet",
+		},
+		[31556] = {
+			name = "Rainbow Amulet",
+		},
+		[31631] = {
+			name = "Cobra Amulet",
+		},
+		[31676] = {
+			name = "Note About Two Souls",
+		},
+		[32101] = {
+			name = "Traditional Neckerchief",
+		},
+		[34158] = {
+			name = "Lion Amulet",
+		},
+		[35523] = {
+			name = "Exotic Amulet",
+		},
+		[35604] = {
+			name = "Sapphire Necklace",
+		},
+		[35605] = {
+			name = "Emerald Necklace",
+		},
+		[35606] = {
+			name = "Garnet Necklace",
+		},
+		[35607] = {
+			name = "Diamond Necklace",
+		},
+		[35608] = {
+			name = "Rhodolith Necklace",
+		},
+		[35609] = {
+			name = "Amethyst Necklace",
+		},
+		[36708] = {
+			name = "The Eye of Suon",
+		},
+		[37059] = {
+			name = "Lucky Clover Amulet",
+		},
+		[39233] = {
+			name = "Enchanted Turtle Amulet",
+			worn = 39234,
+		},
+		[39235] = {
+			name = "Turtle Amulet",
+		},
+		[45641] = {
+			name = "Candy Necklace",
+		},
+		[50152] = {
+			name = "Collar of Orange Plasma",
+			worn = 50153,
+		},
+		[50154] = {
+			name = "Enchanted Merudri Brooch",
+			worn = 50155,
+		},
+		[50156] = {
+			name = "Merudri Brooch",
+		},
+		[50195] = {
+			name = "Harmony Amulet",
+		},
+		[51275] = {
+			name = "Greater Garlic Necklace",
+		},
+	},
 	areas = {
 		AREA_BEAM5 = {
 			{ 1 },
@@ -146,6 +452,14 @@ HelperData = {
 			{ 0, 1, 1, 1, 0 },
 			{ 0, 1, 1, 1, 0 },
 			{ 0, 0, 3, 0, 0 },
+		},
+	},
+	cureRunes = {
+		[3153] = {
+			cures = "poison",
+			level = 15,
+			magicLevel = 0,
+			name = "Cure Poison Rune",
 		},
 	},
 	dummies = {
@@ -320,11 +634,114 @@ HelperData = {
 			skill = "fist",
 		},
 	},
+	foodNames = {
+		[169] = "Scarab Cheese",
+		[836] = "Walnut",
+		[841] = "Peanut",
+		[3577] = "Meat",
+		[3578] = "Fish",
+		[3579] = "Salmon",
+		[3580] = "Northern Pike",
+		[3581] = "Shrimp",
+		[3582] = "Ham",
+		[3583] = "Dragon Ham",
+		[3584] = "Pear",
+		[3585] = "Red Apple",
+		[3586] = "Orange",
+		[3587] = "Banana",
+		[3588] = "Blueberry",
+		[3589] = "Coconut",
+		[3590] = "Cherry",
+		[3591] = "Strawberry",
+		[3592] = "Grapes",
+		[3593] = "Melon",
+		[3594] = "Pumpkin",
+		[3595] = "Carrot",
+		[3596] = "Tomato",
+		[3597] = "Corncob",
+		[3598] = "Cookie",
+		[3600] = "Bread",
+		[3601] = "Roll",
+		[3602] = "Brown Bread",
+		[3606] = "Egg",
+		[3607] = "Cheese",
+		[3723] = "White Mushroom",
+		[3724] = "Red Mushroom",
+		[3725] = "Brown Mushroom",
+		[3726] = "Orange Mushroom",
+		[3727] = "Wood Mushroom",
+		[3728] = "Dark Mushroom",
+		[3729] = "Some Mushrooms",
+		[3730] = "Some Mushrooms",
+		[3731] = "Fire Mushroom",
+		[3732] = "Green Mushroom",
+		[5096] = "Mango",
+		[5678] = "Tortoise Egg",
+		[6277] = "Cake",
+		[6393] = "Cream Cake",
+		[7158] = "Rainbow Trout",
+		[7159] = "Green Perch",
+		[8010] = "Potato",
+		[8011] = "Plum",
+		[8012] = "Raspberry",
+		[8013] = "Lemon",
+		[8014] = "Cucumber",
+		[8015] = "Onion",
+		[8016] = "Jalapeno Pepper",
+		[8017] = "Beetroot",
+		[8197] = "Bulb of Garlic",
+		[10219] = "Crocodile Steak",
+		[10329] = "Rice Ball",
+		[10453] = "Terramite Eggs",
+		[11459] = "Pineapple",
+		[11460] = "Aubergine",
+		[11461] = "Broccoli",
+		[11462] = "Cauliflower",
+		[11681] = "Ectoplasmic Sushi",
+		[11682] = "Dragonfruit",
+		[11683] = "Peas",
+		[12310] = "Haunch of Boar",
+		[13992] = "Sandfish",
+		[14084] = "Larvae",
+		[14085] = "Deepling Filet",
+		[16103] = "Mushroom Pie",
+		[17457] = "Insectoid Eggs",
+		[17820] = "Soft Cheese",
+		[17821] = "Rat Cheese",
+		[21143] = "Glooth Sandwich",
+		[21144] = "Bowl of Glooth Soup",
+		[21145] = "Bottle of Glooth Wine",
+		[21146] = "Glooth Steak",
+		[22185] = "Prickly Pear",
+		[22187] = "Roasted Meat",
+		[23535] = "Energy Bar",
+		[23545] = "Energy Drink",
+		[24382] = "Bug Meat",
+		[24383] = "Cave Turnip",
+		[25692] = "Fresh Fruit",
+		[31560] = "Goanna Meat",
+	},
 	foods = { 3606, 3577, 21145, 21144, 21143, 3578, 3579, 23535, 23545, 3580, 3581, 3582, 3583, 3584, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3594, 3595, 3596, 3597, 3598, 3600, 3601, 3602, 3607, 3723, 3724, 3725, 3726, 3727, 3728, 3729, 3730, 3731, 3732, 5096, 5678, 6277, 6393, 7158, 7159, 836, 841, 169, 8010, 8011, 8012, 8013, 8014, 8015, 8016, 8017, 8197, 10329, 10453, 10219, 11459, 11460, 11461, 11462, 11681, 11682, 11683, 12310, 13992, 14084, 14085, 16103, 17457, 17820, 17821, 21146, 22187, 22185, 24382, 24383, 25692, 31560 },
 	gold = {
 		crystal = 3043,
 		gold = 3031,
 		platinum = 3035,
+	},
+	healRunes = {
+		[3152] = {
+			cures = "paralysis",
+			id = 4,
+			level = 15,
+			magicLevel = 1,
+			name = "Intense Healing Rune",
+		},
+		[3160] = {
+			cures = "paralysis",
+			id = 5,
+			level = 24,
+			magicLevel = 4,
+			name = "Ultimate Healing Rune",
+		},
 	},
 	healthPotions = {
 		[236] = {
@@ -394,6 +811,213 @@ HelperData = {
 			level = 130,
 			name = "Ultimate Spirit Potion",
 			vocations = { 2, 5, 12, 15 },
+		},
+	},
+	rings = {
+		[349] = {
+			name = "Suspicious Signet Ring",
+		},
+		[406] = {
+			name = "Family Signet Ring",
+		},
+		[907] = {
+			name = "Shapeshifter Ring",
+		},
+		[908] = {
+			name = "Shapeshifter Ring",
+		},
+		[3004] = {
+			name = "Wedding Ring",
+		},
+		[3006] = {
+			name = "Ring of the Sky",
+		},
+		[3007] = {
+			name = "Crystal Ring",
+		},
+		[3048] = {
+			name = "Might Ring",
+		},
+		[3049] = {
+			name = "Stealth Ring",
+			worn = 3086,
+		},
+		[3050] = {
+			name = "Power Ring",
+			worn = 3087,
+		},
+		[3051] = {
+			name = "Energy Ring",
+			worn = 3088,
+		},
+		[3052] = {
+			name = "Life Ring",
+			worn = 3089,
+		},
+		[3053] = {
+			name = "Time Ring",
+			worn = 3090,
+		},
+		[3063] = {
+			name = "Gold Ring",
+		},
+		[3091] = {
+			name = "Sword Ring",
+			worn = 3094,
+		},
+		[3092] = {
+			name = "Axe Ring",
+			worn = 3095,
+		},
+		[3093] = {
+			name = "Club Ring",
+			worn = 3096,
+		},
+		[3097] = {
+			name = "Dwarven Ring",
+			worn = 3099,
+		},
+		[3098] = {
+			name = "Ring of Healing",
+			worn = 3100,
+		},
+		[3245] = {
+			name = "Ring of Wishes",
+		},
+		[6299] = {
+			name = "Death Ring",
+			worn = 6300,
+		},
+		[9393] = {
+			name = "Claw of 'The Noxious Spawn'",
+			worn = 9392,
+		},
+		[9395] = {
+			name = "Claw of 'The Noxious Spawn'",
+		},
+		[9398] = {
+			name = "Claw of 'The Noxious Spawn'",
+		},
+		[9585] = {
+			name = "Engraved Wedding Ring",
+		},
+		[9593] = {
+			name = "Broken Wedding Ring",
+		},
+		[12669] = {
+			name = "Star Ring",
+			worn = 12670,
+		},
+		[12737] = {
+			name = "Broken Ring of Ending",
+		},
+		[16114] = {
+			name = "Prismatic Ring",
+			worn = 16264,
+		},
+		[18935] = {
+			name = "Vampire's Signet Ring",
+		},
+		[19359] = {
+			name = "Horn",
+		},
+		[20182] = {
+			name = "Ring of Ending",
+		},
+		[20209] = {
+			name = "Unstable Ring of Ending",
+		},
+		[21955] = {
+			name = "Sweetheart Ring",
+		},
+		[22170] = {
+			name = "House Silversun's Signet Ring",
+		},
+		[23529] = {
+			name = "Ring of Blue Plasma",
+			worn = 23530,
+		},
+		[23531] = {
+			name = "Ring of Green Plasma",
+			worn = 23532,
+		},
+		[23533] = {
+			name = "Ring of Red Plasma",
+			worn = 23534,
+		},
+		[25698] = {
+			name = "Butterfly Ring",
+		},
+		[30279] = {
+			name = "Frozen Claw",
+		},
+		[31263] = {
+			name = "Ring of Secret Thoughts",
+		},
+		[31306] = {
+			name = "Ring of Secret Thoughts",
+		},
+		[31431] = {
+			name = "Symbol of Sun And Sea",
+		},
+		[31557] = {
+			name = "Enchanted Blister Ring",
+			worn = 31616,
+		},
+		[31621] = {
+			name = "Blister Ring",
+		},
+		[32621] = {
+			name = "Enchanted Ring of Souls",
+			worn = 32635,
+		},
+		[32636] = {
+			name = "Ring of Souls",
+		},
+		[34080] = {
+			name = "Lion Ring",
+		},
+		[39177] = {
+			name = "Charged Spiritthorn Ring",
+			worn = 39178,
+		},
+		[39179] = {
+			name = "Spiritthorn Ring",
+		},
+		[39180] = {
+			name = "Charged Alicorn Ring",
+			worn = 39181,
+		},
+		[39182] = {
+			name = "Alicorn Ring",
+		},
+		[39183] = {
+			name = "Charged Arcanomancer Sigil",
+			worn = 39184,
+		},
+		[39185] = {
+			name = "Arcanomancer Sigil",
+		},
+		[39186] = {
+			name = "Charged Arboreal Ring",
+			worn = 39187,
+		},
+		[39188] = {
+			name = "Arboreal Ring",
+		},
+		[45642] = {
+			name = "Ring of Temptation",
+		},
+		[50147] = {
+			name = "Charged Ethereal Ring",
+			worn = 50148,
+		},
+		[50149] = {
+			name = "Ethereal Ring",
+		},
+		[50150] = {
+			name = "Ring of Orange Plasma",
+			worn = 50151,
 		},
 	},
 	runes = {
@@ -583,6 +1207,55 @@ HelperData = {
 		},
 	},
 	spells = {
+		["exana flam"] = {
+			cures = "fire",
+			id = 145,
+			kind = "cure",
+			level = 30,
+			mana = 30,
+			name = "Cure Burning",
+			premium = true,
+			vocations = { 4, 14 },
+		},
+		["exana kor"] = {
+			cures = "bleeding",
+			id = 144,
+			kind = "cure",
+			level = 45,
+			mana = 30,
+			name = "Cure Bleeding",
+			premium = true,
+			vocations = { 1, 4, 11, 14 },
+		},
+		["exana mort"] = {
+			cures = "curse",
+			id = 147,
+			kind = "cure",
+			level = 80,
+			mana = 40,
+			name = "Cure Curse",
+			premium = true,
+			vocations = { 2, 12 },
+		},
+		["exana pox"] = {
+			cures = "poison",
+			id = 29,
+			kind = "cure",
+			level = 10,
+			mana = 30,
+			name = "Cure Poison",
+			vocations = { 1, 2, 3, 4, 5, 11, 12, 13, 14, 15 },
+		},
+		["exana vis"] = {
+			cures = "energy",
+			id = 146,
+			kind = "cure",
+			level = 22,
+			mana = 30,
+			name = "Cure Electrification",
+			premium = true,
+			vocations = { 4, 14 },
+		},
 		["exevo dis flam hur"] = {
 			aim = "direction",
 			area = "AREA_WAVE4",
@@ -1264,6 +1937,7 @@ HelperData = {
 			vocations = { 3, 4, 13, 14 },
 		},
 		exura = {
+			cures = "paralysis",
 			id = 1,
 			kind = "heal",
 			level = 8,
@@ -1272,6 +1946,7 @@ HelperData = {
 			vocations = { 2, 3, 4, 5, 12, 13, 14, 15 },
 		},
 		["exura dis"] = {
+			cures = "paralysis",
 			id = 166,
 			kind = "heal",
 			level = 1,
@@ -1280,6 +1955,7 @@ HelperData = {
 			vocations = { 0 },
 		},
 		["exura gran"] = {
+			cures = "paralysis",
 			id = 2,
 			kind = "heal",
 			level = 20,
@@ -1288,6 +1964,7 @@ HelperData = {
 			vocations = { 2, 3, 4, 5, 12, 13, 14, 15 },
 		},
 		["exura gran ico"] = {
+			cures = "paralysis",
 			id = 158,
 			kind = "heal",
 			level = 80,
@@ -1297,6 +1974,7 @@ HelperData = {
 			vocations = { 1, 11 },
 		},
 		["exura gran san"] = {
+			cures = "paralysis",
 			id = 36,
 			kind = "heal",
 			level = 60,
@@ -1306,6 +1984,7 @@ HelperData = {
 			vocations = { 2, 12 },
 		},
 		["exura gran tio"] = {
+			cures = "paralysis",
 			id = 273,
 			kind = "heal",
 			level = 80,
@@ -1315,6 +1994,7 @@ HelperData = {
 			vocations = { 5, 15 },
 		},
 		["exura ico"] = {
+			cures = "paralysis",
 			id = 123,
 			kind = "heal",
 			level = 8,
@@ -1323,6 +2003,7 @@ HelperData = {
 			vocations = { 1, 11 },
 		},
 		["exura infir"] = {
+			cures = "paralysis",
 			id = 174,
 			kind = "heal",
 			level = 1,
@@ -1331,6 +2012,7 @@ HelperData = {
 			vocations = { 2, 3, 4, 5, 12, 13, 14, 15 },
 		},
 		["exura infir ico"] = {
+			cures = "paralysis",
 			id = 170,
 			kind = "heal",
 			level = 1,
@@ -1339,6 +2021,7 @@ HelperData = {
 			vocations = { 1, 11 },
 		},
 		["exura max vita"] = {
+			cures = "paralysis",
 			id = 241,
 			kind = "heal",
 			level = 300,
@@ -1347,6 +2030,7 @@ HelperData = {
 			vocations = { 3, 4, 13, 14 },
 		},
 		["exura med ico"] = {
+			cures = "paralysis",
 			id = 239,
 			kind = "heal",
 			level = 300,
@@ -1356,6 +2040,7 @@ HelperData = {
 			vocations = { 1, 11 },
 		},
 		["exura san"] = {
+			cures = "paralysis",
 			id = 125,
 			kind = "heal",
 			level = 35,
@@ -1364,6 +2049,7 @@ HelperData = {
 			vocations = { 2, 12 },
 		},
 		["exura vita"] = {
+			cures = "paralysis",
 			id = 3,
 			kind = "heal",
 			level = 30,
@@ -1379,6 +2065,14 @@ HelperData = {
 			name = "Swift Foot",
 			premium = true,
 			vocations = { 2, 12 },
+		},
+		["utamo vita"] = {
+			id = 44,
+			kind = "shield",
+			level = 14,
+			mana = 50,
+			name = "Magic Shield",
+			vocations = { 3, 4, 13, 14 },
 		},
 		["utani gran hur"] = {
 			id = 39,
@@ -1405,6 +2099,31 @@ HelperData = {
 			name = "Charge",
 			premium = true,
 			vocations = { 1, 11 },
+		},
+		["utevo gran lux"] = {
+			id = 11,
+			kind = "light",
+			level = 13,
+			mana = 60,
+			name = "Great Light",
+			vocations = { 1, 2, 3, 4, 5, 11, 12, 13, 14, 15 },
+		},
+		["utevo lux"] = {
+			id = 10,
+			kind = "light",
+			level = 8,
+			mana = 20,
+			name = "Light",
+			vocations = { 1, 2, 3, 4, 5, 11, 12, 13, 14, 15 },
+		},
+		["utevo vis lux"] = {
+			id = 75,
+			kind = "light",
+			level = 26,
+			mana = 140,
+			name = "Ultimate Light",
+			premium = true,
+			vocations = { 3, 4, 13, 14 },
 		},
 		["utori flam"] = {
 			aim = "target",
@@ -1466,5 +2185,46 @@ HelperData = {
 			range = 3,
 			vocations = { 3, 13 },
 		},
+	},
+	wornAmulets = {
+		[22134] = 22061,
+		[23526] = 23542,
+		[23527] = 23543,
+		[23528] = 23544,
+		[30343] = 30342,
+		[30345] = 30344,
+		[30402] = 30403,
+		[39234] = 39233,
+		[50153] = 50152,
+		[50155] = 50154,
+	},
+	wornRings = {
+		[3086] = 3049,
+		[3087] = 3050,
+		[3088] = 3051,
+		[3089] = 3052,
+		[3090] = 3053,
+		[3094] = 3091,
+		[3095] = 3092,
+		[3096] = 3093,
+		[3099] = 3097,
+		[3100] = 3098,
+		[6300] = 6299,
+		[9392] = 9393,
+		[9394] = 9393,
+		[9397] = 9398,
+		[12670] = 12669,
+		[16264] = 16114,
+		[23530] = 23529,
+		[23532] = 23531,
+		[23534] = 23533,
+		[31616] = 31557,
+		[32635] = 32621,
+		[39178] = 39177,
+		[39181] = 39180,
+		[39184] = 39183,
+		[39187] = 39186,
+		[50148] = 50147,
+		[50151] = 50150,
 	},
 }

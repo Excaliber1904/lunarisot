@@ -334,6 +334,56 @@ return function(t, write)
 		end
 	end
 	t.check(#multiUseFoods == 0, "no food in the list is a \"use with\" item (" .. table.concat(multiUseFoods, ", ") .. ")")
+	-- their names, for the food box (a player can drag one food into it)
+	data.foodNames = {}
+	for _, id in ipairs(data.foods) do
+		data.foodNames[id] = itemName(id)
+	end
+
+	-- rings and amulets a player can wear (the Helper puts the chosen one back on). Many change their id when worn (a
+	-- life ring is 3052 in a backpack, 3089 on the finger): the worn id leads back to the one carried, which is the id
+	-- the Helper equips (Game::playerEquipItem looks for exactly that id)
+	local SLOTP_NECKLACE, SLOTP_RING = 2, 256 -- items_definitions.hpp: 1 << 1, 1 << 8
+	data.rings, data.wornRings, data.amulets, data.wornAmulets = {}, {}, {}, {}
+	for id = 100, 65535 do
+		local itemType = ItemType(id)
+		if itemType and itemType:getId() == id and itemType:isPickupable() then
+			local slot = itemType:getSlotPosition()
+			local list, worn
+			if bit.band(slot, SLOTP_RING) ~= 0 then
+				list, worn = data.rings, data.wornRings
+			elseif bit.band(slot, SLOTP_NECKLACE) ~= 0 then
+				list, worn = data.amulets, data.wornAmulets
+			end
+			if list then
+				local back = itemType:getTransformDeEquipId()
+				if back ~= 0 then
+					worn[id] = back
+				else
+					local equip = itemType:getTransformEquipId()
+					list[id] = { name = itemName(id), worn = equip ~= 0 and equip or nil }
+				end
+			end
+		end
+	end
+	local function wearCheck(list, worn, label)
+		local count, wornCount, unmatched = 0, 0, {}
+		for _ in pairs(list) do
+			count = count + 1
+		end
+		for id, back in pairs(worn) do
+			wornCount = wornCount + 1
+			if not list[back] then
+				table.insert(unmatched, id .. "->" .. back)
+			end
+		end
+		table.sort(unmatched)
+		t.check(count > 20 and #unmatched == 0, string.format("%s: %d to carry, %d worn ids, each worn id leads to one carried (%s)", label, count, wornCount, table.concat(unmatched, ", ")))
+	end
+	wearCheck(data.rings, data.wornRings, "rings")
+	wearCheck(data.amulets, data.wornAmulets, "amulets")
+	t.check(data.rings[3052] and data.rings[3052].worn == 3089 and data.wornRings[3089] == 3052, "life ring: 3052 carried, 3089 worn")
+	t.check(data.amulets[3081] ~= nil and data.rings[3081] == nil, "stone skin amulet is an amulet (3081)")
 
 	-- exercise weapons and dummies
 	local exercise = scriptTables("data/scripts/actions/items/exercise_training_weapons.lua", { "exerciseWeaponsTable" }).exerciseWeaponsTable
@@ -436,7 +486,7 @@ return function(t, write)
 		data.areas[name] = area.area
 		return name
 	end
-	data.spells, data.runes = {}, {}
+	data.spells, data.runes, data.healRunes, data.cureRunes = {}, {}, {}, {}
 	local errors, nilParams, scanned = {}, {}, 0
 	local function noteNilParams(path, record)
 		scanned = scanned + 1
@@ -444,6 +494,8 @@ return function(t, write)
 			table.insert(nilParams, path .. " (" .. record.nilParams .. ")")
 		end
 	end
+	-- what a cure spell takes away (COMBAT_PARAM_DISPEL); every healing spell also takes away paralysis
+	local CURES = { [CONDITION_POISON] = "poison", [CONDITION_FIRE] = "fire", [CONDITION_ENERGY] = "energy", [CONDITION_BLEEDING] = "bleeding", [CONDITION_CURSED] = "curse" }
 	local function addSpells(dir)
 		for _, path in ipairs(listFiles(dir)) do
 			local record = captureSpells(path)
@@ -451,19 +503,32 @@ return function(t, write)
 			if record.error then
 				table.insert(errors, path .. ": " .. record.error)
 			end
+			local source = readFile(path) or ""
 			for _, spell in ipairs(record.spells) do
 				local c = spell.calls
 				local group = c.group and c.group[1]
 				local words = c.words
 				local combat = record.combats[1]
 				local damage = combat and combat.params[COMBAT_PARAM_TYPE]
+				local dispel = combat and combat.params[COMBAT_PARAM_DISPEL]
 				local params = c.hasParams or c.hasPlayerNameParam
 				if spell.kind == "instant" and type(words) == "string" and not words:match("^#") and not params then
 					local entry = { id = c.id, name = c.name, level = c.level or 0, mana = c.mana or 0, vocations = clientVocations(spell.vocations), learn = c.needLearn and true or nil, premium = c.isPremium and true or nil }
 					if group == "healing" and damage == COMBAT_HEALING then
 						entry.kind = "heal"
+						entry.cures = dispel == CONDITION_PARALYZE and "paralysis" or nil
+					elseif group == "healing" and not damage and CURES[dispel] then
+						entry.kind = "cure"
+						entry.cures = CURES[dispel]
 					elseif group == "support" and record.conditions[CONDITION_HASTE] then
 						entry.kind = "haste"
+					elseif group == "support" and source:find("%f[%w_]Condition%(CONDITION_MANASHIELD%)") then
+						-- (magic shield makes its condition while it is cast, so only its text shows it; "removeCondition"
+						-- of exana vita does not count)
+						entry.kind = "shield"
+					elseif group == "support" and record.conditions[CONDITION_LIGHT] then
+						-- a light spell: no fight, no item made; the mana training spell can be one (or a healing spell)
+						entry.kind = "light"
 					elseif group == "attack" and damage and damage ~= COMBAT_HEALING then
 						entry.kind = "attack"
 						entry.area = areaOf(combat, words)
@@ -486,6 +551,17 @@ return function(t, write)
 					entry.area = areaOf(combat, c.name)
 					entry.aim = c.needTarget and (entry.area and "targetArea" or "target") or (entry.area and "area" or "target")
 					data.runes[c.runeId] = entry
+				elseif spell.kind == "rune" and c.runeId and group == "healing" then
+					-- (D48) healing runes for the heal slots (they also take paralysis away), cure runes for the cures; the
+					-- Helper uses them on the character itself
+					local entry = { id = c.id, name = itemName(c.runeId), level = c.level or 0, magicLevel = c.magicLevel or 0, vocations = #spell.vocations > 0 and clientVocations(spell.vocations) or nil }
+					if damage == COMBAT_HEALING then
+						entry.cures = dispel == CONDITION_PARALYZE and "paralysis" or nil
+						data.healRunes[c.runeId] = entry
+					elseif CURES[dispel] then
+						entry.cures = CURES[dispel]
+						data.cureRunes[c.runeId] = entry
+					end
 				end
 			end
 		end
@@ -502,7 +578,7 @@ return function(t, write)
 		end
 	end
 	t.check(#nilParams == 0 and scanned > 700, string.format("no spell or rune script names a parameter that does not exist (%d scripts)", scanned) .. (#nilParams > 0 and (": " .. table.concat(nilParams, ", ")) or ""))
-	local counts = { heal = 0, haste = 0, attack = 0 }
+	local counts = { heal = 0, haste = 0, attack = 0, cure = 0, shield = 0, light = 0 }
 	for _, entry in pairs(data.spells) do
 		counts[entry.kind] = counts[entry.kind] + 1
 	end
@@ -513,6 +589,31 @@ return function(t, write)
 	-- (mass healing spells heal everyone around through a callback: left out, party healing is not built, owner)
 	t.check(counts.heal >= 13 and counts.haste >= 4 and counts.attack >= 60 and runes >= 15, string.format("spells: healing %d, haste %d, attack %d; attack runes %d", counts.heal, counts.haste, counts.attack, runes))
 	t.check(not data.spells["exura sio"] and not data.spells["exura gran mas res"], "no healing of others (exura sio, mass healing)")
+	-- cures (D48): the five exana spells, paralysis by every healing spell; magic shield; light spells for mana training
+	local cureWords = { ["exana pox"] = "poison", ["exana flam"] = "fire", ["exana vis"] = "energy", ["exana kor"] = "bleeding", ["exana mort"] = "curse" }
+	local wrongCures = {}
+	for words, condition in pairs(cureWords) do
+		local spell = data.spells[words]
+		if not spell or spell.kind ~= "cure" or spell.cures ~= condition then
+			table.insert(wrongCures, words)
+		end
+	end
+	local paralysisCures = 0
+	for _, spell in pairs(data.spells) do
+		if spell.kind == "heal" and spell.cures == "paralysis" then
+			paralysisCures = paralysisCures + 1
+		end
+	end
+	t.check(#wrongCures == 0 and counts.cure == 5, string.format("cure spells: %d (exana pox, flam, vis, kor, mort, each its condition) %s", counts.cure, table.concat(wrongCures, ", ")))
+	t.check(paralysisCures >= 12 and data.spells["exura"] and data.spells["exura"].cures == "paralysis", string.format("healing spells that take away paralysis: %d of %d (exura among them)", paralysisCures, counts.heal))
+	t.check(counts.shield == 1 and data.spells["utamo vita"] and data.spells["utamo vita"].kind == "shield" and not data.spells["exana vita"], "magic shield: utamo vita only (exana vita takes it away)")
+	t.check(counts.light == 3 and data.spells["utevo lux"] and data.spells["utevo lux"].kind == "light", string.format("light spells for mana training: %d (utevo lux, gran lux, vis lux)", counts.light))
+	-- every item for its part (owner: "make sure it works with all items for its respective functions such as mana and
+	-- health potions, spirit potions, runes"): healing runes, the antidote rune, spirit potions in both potion lists
+	t.check(data.healRunes[3152] and data.healRunes[3160] and data.healRunes[3160].cures == "paralysis" and data.healRunes[3160].magicLevel == 4, "healing runes: intense healing (3152) and ultimate healing (3160, magic level 4), both take paralysis away")
+	t.check(data.cureRunes[3153] and data.cureRunes[3153].cures == "poison", "the cure poison rune (3153, once the antidote rune) cures poison")
+	t.check(data.healthPotions[7642] and data.manaPotions[7642] and data.healthPotions[23374] and data.manaPotions[23374], "spirit potions (7642, 23374) in the health and the mana potion lists")
+	t.check(data.healthPotions[7642].level == 80 and table.contains(data.healthPotions[7642].vocations, 2) and table.contains(data.healthPotions[7642].vocations, 12) and not table.contains(data.healthPotions[7642].vocations, 1), "great spirit potion: paladins and monks from level 80, not knights")
 	t.check(data.spells["exura ico"] and data.spells["exura ico"].kind == "heal", "exura ico is a heal spell")
 	t.check(data.spells["utani hur"] and data.spells["utani hur"].kind == "haste", "utani hur is a haste spell")
 	t.check(data.spells["exori gran"] and data.spells["exori gran"].aim == "self" and data.spells["exori gran"].area == "AREA_SQUARE1X1", "exori gran hits the squares around you")
