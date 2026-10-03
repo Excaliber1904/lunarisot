@@ -1,0 +1,60 @@
+The Wheel of Destiny's perk icons in the Lunaris Client (wheel chat, D52; owner's choice 2026-10-03: game-icons.net)
+
+Source: game-icons.net, from github.com/game-icons/icons (master), downloaded 2026-10-03 (49 SVG files and
+license.txt, 59.5 KB). Licence: Creative Commons Attribution 3.0 (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/).
+Credit as the set asks: "Icons made by Lorc, Delapouite, Skoll, Sbed, Carl Olsen and Caro Asercion (game-icons.net),
+CC BY 3.0" - in deploy/ltc/LICENSES.txt, which ships with the client.
+
+Changes: deploy/ltc/wheelart/icons.php takes each icon's outline only and draws it in our own finish (engraved gold,
+or a cream sign on a coloured badge for the elements), at the sizes the client needs; render.ps1 renders the sheets.
+
+Icon (our name)         File                              Author
+health                  skoll/hearts.svg                  Skoll
+mana                    sbed/water-drop.svg               Sbed
+capacity                delapouite/backpack.svg           Delapouite
+mitigation              lorc/bordered-shield.svg          Lorc
+lifeLeech               lorc/heart-drop.svg               Lorc
+manaLeech               delapouite/bolt-drop.svg          Delapouite
+melee                   lorc/broadsword.svg               Lorc
+distance                delapouite/bow-arrow.svg          Delapouite
+magic                   lorc/crystal-wand.svg             Lorc
+fist                    lorc/fist.svg                     Lorc
+vessel                  lorc/cut-diamond.svg              Lorc
+battleInstinct          lorc/swords-emblem.svg            Lorc
+battleHealing           delapouite/healing-shield.svg     Delapouite
+positionalTactics       delapouite/convergence-target.svg Delapouite
+ballisticMastery        lorc/arrowhead.svg                Lorc
+runicMastery            lorc/rune-stone.svg               Lorc
+focusMastery            delapouite/eye-target.svg         Delapouite
+healingLink             lorc/linked-rings.svg             Lorc
+guidingPresence         lorc/aura.svg                     Lorc
+sanctuary               lorc/lotus.svg                    Lorc
+giftOfLife              lorc/ankh.svg                     Lorc
+combatMastery           lorc/crossed-axes.svg             Lorc
+blessingOfTheGrove      lorc/sprout.svg                   Lorc
+drainBody               delapouite/vampire-cape.svg       Delapouite
+ascetic                 lorc/meditation.svg               Lorc
+leaf                    lorc/linden-leaf.svg              Lorc
+flame                   carl-olsen/flame.svg              Carl Olsen
+wave                    lorc/waves.svg                    Lorc
+star                    delapouite/polar-star.svg         Delapouite
+lock                    delapouite/plain-padlock.svg      Delapouite
+search                  lorc/magnifying-glass.svg         Lorc
+help                    sbed/help.svg                     Sbed
+check                   delapouite/check-mark.svg         Delapouite
+cross                   lorc/cross-mark.svg               Lorc
+physical                lorc/sword-wound.svg              Lorc
+holy                    caro-asercion/heraldic-sun.svg    Caro Asercion
+death                   lorc/dread-skull.svg              Lorc
+fire                    lorc/fireball.svg                 Lorc
+earth                   lorc/mountains.svg                Lorc
+ice                     lorc/snowflake-2.svg              Lorc
+energy                  lorc/focused-lightning.svg        Lorc
+manaDrain               lorc/magic-swirl.svg              Lorc
+lifeDrain               lorc/broken-heart.svg             Lorc
+dodge                   lorc/dodging.svg                  Lorc
+critical                lorc/explosion-rays.svg           Lorc
+momentum                lorc/hourglass.svg                Lorc
+gem                     lorc/gems.svg                     Lorc
+fragment                lorc/crystal-bars.svg             Lorc
+gold                    delapouite/two-coins.svg          Delapouite
