@@ -1,0 +1,90 @@
+# The Lunaris Client Helper 2 suite (D43, D46, D47): a test build of the Lunaris Client plays "Bot Tester 9" with the
+# client timeline helper_suite.lua while deploy/tests/p4_helper_suite.lua does the server side (Bot Tester 1 joins for
+# the cases with another player). About 5 minutes. Results: the client's "[HELPER]" lines and the server's checks, in
+# logs\helper-suite-<stamp>\.
+#   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\helper-run.ps1 [-Client deploy\out\helper2\LunarisClient]
+# Bot Tester 9 becomes a level 100 Elite Knight for the run; its database rows (character, items, storages) are copied
+# before and put back after it logged out, so skills, magic level, bestiary and supplies are as before. The credentials
+# file the client reads exists only during the run (never printed).
+param([string]$Client = '')
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+$client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\helper2\LunarisClient" }
+$exe = "$client\LunarisClient.exe"
+if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client (deploy\ltc\build-ltc.ps1 -Out deploy\out\helper2 -SettingsName lunarisclient-helper2)" }
+$compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
+$logName = "$compact.log"
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$out = "$R\logs\helper-suite-$stamp"
+New-Item -ItemType Directory -Force $out | Out-Null
+
+function Invoke-Sql([string]$query) {
+	$pw = [regex]::Match([IO.File]::ReadAllText("$R\server\config.lua"), '(?m)^mysqlPass\s*=\s*"([^"]*)"').Groups[1].Value
+	$env:MYSQL_PWD = $pw
+	try { & "$R\mariadb\bin\mariadb.exe" -h 127.0.0.1 -u canary canary --batch --skip-column-names -e $query } finally { $env:MYSQL_PWD = $null }
+	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
+}
+function Get-OurClient { Get-Process ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } }
+function Test-Online([string]$name) { (Invoke-Sql "SELECT COUNT(*) FROM players_online po JOIN players p ON p.id = po.player_id WHERE p.name = '$name'") -ne '0' }
+
+if (Get-OurClient) { throw 'this test client is already running' }
+if (Test-Online 'Bot Tester 9') { throw 'Bot Tester 9 is online' }
+$id = Invoke-Sql "SELECT id FROM players WHERE name = 'Bot Tester 9'"
+
+# 1. copies of the character's rows, put back at the end
+Invoke-Sql "DROP TABLE IF EXISTS helper_suite_players; CREATE TABLE helper_suite_players AS SELECT * FROM players WHERE id = $id; DROP TABLE IF EXISTS helper_suite_items; CREATE TABLE helper_suite_items AS SELECT * FROM player_items WHERE player_id = $id; DROP TABLE IF EXISTS helper_suite_storage; CREATE TABLE helper_suite_storage AS SELECT * FROM player_storage WHERE player_id = $id"
+$temple = (Invoke-Sql 'SELECT posx, posy, posz FROM towns WHERE id = 8') -split "`t"
+# a level 100 Elite Knight in the Thais temple (experience for level L: (50 (L-1)^3 - 150 (L-1)^2 + 400 (L-1)) / 3)
+Invoke-Sql "UPDATE players SET level = 100, experience = 15694800, vocation = 8, health = 1565, healthmax = 1565, mana = 550, manamax = 550, cap = 2770, town_id = 8, posx = $($temple[0]), posy = $($temple[1]), posz = $($temple[2]) WHERE id = $id"
+
+# 2. the client: the suite's mod and the credentials (run only)
+$mod = "$client\mods\lunaris_helper_suite"
+New-Item -ItemType Directory -Force $mod | Out-Null
+Copy-Item "$PSScriptRoot\lunaris_helper_suite.otmod", "$PSScriptRoot\helper_suite.lua" $mod -Force
+$botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Raw), 'password: (\S+)').Groups[1].Value
+[IO.File]::WriteAllText("$mod\creds.txt", "@bot9`n$botPassword`nBot Tester 9`n", (New-Object Text.UTF8Encoding $false))
+if (Test-Path "$client\$logName") { [IO.File]::WriteAllText("$client\$logName", '') }
+
+$restored = $false
+try {
+	# 3. the server side (GOD runs /test p4_helper_suite; Bot Tester 1 joins)
+	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Bots', '1', '-Seconds', '330', 'p4_helper_suite' `
+		-RedirectStandardOutput "$out\server.txt" -RedirectStandardError "$out\server.err.txt" -WindowStyle Hidden -PassThru
+	Start-Sleep 8
+	# 4. the client (it logs in at 9 s and picks the character)
+	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
+	$deadline = (Get-Date).AddSeconds(340)
+	while ((Get-Date) -lt $deadline) {
+		Start-Sleep 5
+		if ((Test-Path "$client\$logName") -and (Select-String -Path "$client\$logName" -Pattern '\[HELPER\] DONE' -Quiet)) { break }
+		if ($otc.HasExited) { break }
+	}
+	Start-Sleep 2
+} finally {
+	try { [IO.File]::WriteAllText("$mod\creds.txt", '') } catch {}
+	try { Get-OurClient | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
+	try { if ($helper) { $helper | Wait-Process -Timeout 360 -ErrorAction SilentlyContinue } } catch {}
+	# 5. the character's rows back, once it is out of the game
+	try {
+		for ($i = 0; $i -lt 60 -and (Test-Online 'Bot Tester 9'); $i++) { Start-Sleep 2 }
+		if (Test-Online 'Bot Tester 9') { throw 'Bot Tester 9 is still online' }
+		$cols = 'level,vocation,health,healthmax,experience,maglevel,mana,manamax,manaspent,soul,town_id,posx,posy,posz,conditions,cap,stamina,skill_fist,skill_fist_tries,skill_club,skill_club_tries,skill_sword,skill_sword_tries,skill_axe,skill_axe_tries,skill_dist,skill_dist_tries,skill_shielding,skill_shielding_tries,skill_fishing,skill_fishing_tries,manashield,max_manashield,offlinetraining_time,offlinetraining_skill' -split ','
+		$set = ($cols | ForEach-Object { "p.$_ = s.$_" }) -join ', '
+		Invoke-Sql "UPDATE players p JOIN helper_suite_players s ON s.id = p.id SET $set WHERE p.id = $id; DELETE FROM player_items WHERE player_id = $id; INSERT INTO player_items SELECT * FROM helper_suite_items; DELETE FROM player_storage WHERE player_id = $id; INSERT INTO player_storage SELECT * FROM helper_suite_storage"
+		$check = Invoke-Sql "SELECT (SELECT COUNT(*) FROM player_items WHERE player_id = $id) - (SELECT COUNT(*) FROM helper_suite_items), (SELECT COUNT(*) FROM player_storage WHERE player_id = $id) - (SELECT COUNT(*) FROM helper_suite_storage), (SELECT level FROM players WHERE id = $id)"
+		Invoke-Sql 'DROP TABLE helper_suite_players; DROP TABLE helper_suite_items; DROP TABLE helper_suite_storage'
+		$restored = $true
+		Write-Host "Bot Tester 9 put back (item rows, storage rows difference and level: $check)"
+	} catch { Write-Host "Bot Tester 9 NOT put back (copies kept in helper_suite_*): $_" }
+	try { Copy-Item "$client\$logName" "$out\client.log" -ErrorAction SilentlyContinue } catch {}
+	try {
+		$shots = "$env:APPDATA\lunarisot\$compact\$compact"
+		Get-ChildItem $shots -Filter 'helper_*.png' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-15) } | Copy-Item -Destination $out
+	} catch {}
+	try { [IO.Directory]::Delete($mod, $true) } catch {}
+}
+Write-Host '--- client'
+Get-Content "$out\client.log" -ErrorAction SilentlyContinue | Select-String '\[HELPER\]|LUA ERROR|\[error\]' | Where-Object { $_.Line -notmatch 'Invalid thing type client id 0' } | ForEach-Object { $_.Line }
+Write-Host '--- server'
+Get-Content "$out\server.txt" -ErrorAction SilentlyContinue | Select-String 'PASS|FAIL|DONE|error' | ForEach-Object { $_.Line }
+Write-Host "Results in $out (character restored: $restored)"
