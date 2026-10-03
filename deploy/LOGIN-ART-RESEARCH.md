@@ -210,6 +210,23 @@ Rules:
 - **Icons:** the client's window icon and the Android launcher icons (`deploy\ltc\make-placeholder-art.ps1`, `deploy\ltc\android\res`) still show the old placeholder moon. `brand.php` can make them from the new moon (tracker finding).
 - **Raise the APK version code** for a release (`deploy\ltc\ANDROID.md`).
 
+## 9. Outcome (wheel chat, 2026-10-03, D58)
+
+- **Option A** (`tools\moonart\login.php`, our own script): dropped by the owner after its first figures. Coded figures
+  could not reach painted key art; the owner showed RubinOT's client login screen as the quality bar.
+- **Option B, the AI painting** (`deploy\ltc\client\data\images\background.png`, sources in `SOURCES.txt` beside it):
+  the owner's new brief: five heroes from behind (the monk added), the moon in the middle, a big werewolf on the right,
+  our castle on the left, mostly symmetrical. Made with Nano Banana Pro in Figma Weave from our prompt and our layout
+  guide (`tools\moonart\login_guide.php`); kept as it is, only scaled to 2560x1440 (`tools\moonart\login_finish.php`).
+- **Brightness:** mean 38 %, far above section 2's 18-24 % target. The owner keeps it, and the logo, the login box and
+  the panels read at every size (pictures in `logs\ai-login\final-*.png`). File size 4.3 MB (over the 3 MB guide).
+- **The moon in the middle sits behind the logo**, so the website's cream logo lost contrast and its small moon doubled
+  the big one. Three looks were shown (`tools\moonart\wordmark.html?v=website|clean|epic`); the owner picked the
+  **epic** gold one. The logo widget grows with the window (540 to 760 wide).
+- **Particles:** warm embers (`login-screen-look.diff`). OTClient places emitters from the widget's middle unless
+  `reference-pos` is set, and its "addition" blending is one minus the source colour (amber turned teal): use normal.
+- **Icons** from the website's moon: `tools\moonart\client_icons.php`.
+
 **Sources:**
 - OTClient source (`uiwidgetimage.cpp`, `texturemanager.cpp`, `texture.cpp`, `graphicalapplication.cpp`).
 - Terms: https://www.canva.com/policies/ai-product-terms/, https://content.weave.figma.com/terms-of-service, https://weave.figma.com/pricing, https://spritecook.ai/terms.

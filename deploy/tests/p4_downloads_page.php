@@ -59,7 +59,7 @@ foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know'
 	check(str_contains($html, $text), "the page says \"$text\"");
 }
 check(!preg_match('/class="(button|note)[ "]/', $html), 'no class the template also styles (button, note)');
-check(str_contains($html, 'Wheel of Destiny: set it in the Standard Client'), 'the Lunaris Client card explains the Wheel of Destiny');
+check(str_contains($html, '<li>Wheel of Destiny, Gem Atelier and Fragment Workshop</li>') && !str_contains($html, 'set it in the Standard Client'), 'the Lunaris Client card lists its own Wheel of Destiny (wheel chat, 2026-10-03)');
 
 // a changed file gets a new checksum (the cache follows size and time)
 $probe = $files . 'LunarisClient-0.0-android.apk';

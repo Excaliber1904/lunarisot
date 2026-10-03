@@ -88,14 +88,14 @@ echo (static function (): string {
 		return $html . '</div>';
 	};
 	// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client;
-	// "Recommended" stays on the Standard Client until the Lunaris Client's own Wheel of Destiny window and self-update
-	// pass their tests (D44)
+	// "Recommended" stays on the Standard Client until the Lunaris Client's self-update passes its tests too (D44; its own
+	// Wheel of Destiny window passed its tests in the wheel chat, 2026-10-03)
 	$cards = $client('official', 3059, 'Standard Client', 'Recommended', true,
 		['Every feature of the game', 'Already set up for ' . $server],
 		[], 'bin\\client.exe');
 	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Official Client', false,
-		['Helper: healing, cures, supplies, training', 'Attacks monsters while you play', 'Same account and characters'],
-		['Wheel of Destiny: set it in the Standard Client (it is saved on your character)'], 'LunarisClient.exe');
+		['Helper: healing, cures, supplies, training', 'Attacks monsters while you play', 'Wheel of Destiny, Gem Atelier and Fragment Workshop', 'Same account and characters'],
+		[], 'LunarisClient.exe');
 	// Android (deploy/ltc/ANDROID.md), two downloads of the same app (owner, 2026-10-01): without sounds (recommended)
 	// and with them, each with what it gives and what the phone needs. The app keeps its whole game package in the phone's
 	// memory, hence the memory advice; free space = the download plus the installed app (about twice the file + 30 MB).

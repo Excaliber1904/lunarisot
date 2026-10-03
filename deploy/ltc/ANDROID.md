@@ -31,8 +31,8 @@ powershell -ExecutionPolicy Bypass -File deploy\ltc\build-ltc.ps1 -Android [-Log
 Steps (all checked, the build stops on any surprise): the Windows stage is built first; then OTClient's release APK is
 opened with apktool; `assets/data.zip` is replaced by our package; the app name becomes "Lunaris Client", the package id
 `com.lunarisot.client` (manifest: package, the startup provider's authority and the receiver permission, 4 places), the
-version `4.1-lunaris-<code>`; the launcher icon is our placeholder moon (`deploy\ltc\android\res`, drawn by
-`make-placeholder-art.ps1`; Android 8+ shows it as an adaptive icon on our dark blue); then `apktool b`,
+version `4.1-lunaris-<code>`; the launcher icon is our moon (`deploy\ltc\android\res`, made from the website's moon
+by `tools\moonart\client_icons.php`; Android 8+ shows it as an adaptive icon on our dark blue); then `apktool b`,
 `zipalign -p 4`, `apksigner sign` with our key, `apksigner verify` (our certificate), `aapt2 dump badging` (name and
 package id). Output: both APKs and a `.sha256` file for each in `deploy\out\`. Copy them to `website\files\` (VPS:
 `/var/www/tibiaot/files/`, DEPLOY.md step 5); the Downloads page lists them with sizes, checksums and the advice above.
