@@ -1,9 +1,9 @@
-{% set title = 'Pass leadership' %}
+{% set title = 'Pass Leadership' %}
 {% set background = config('darkborder') %}
 {% set content %}
 <table style="width:100%;">
 	<tr>
-		<td><strong>Pass leadership to: </strong><br>
+		<td><strong>New leader (a member of the guild): </strong><br>
 			<form action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=pass_leadership" method="post">
 				{{ csrf() }}
 				<input type="hidden" name="todo" value="save"/>

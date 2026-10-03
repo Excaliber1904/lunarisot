@@ -23,7 +23,7 @@ $sex_changed = false;
 $player_id = isset($_POST['player_id']) ? (int)$_POST['player_id'] : NULL;
 $new_sex = isset($_POST['new_sex']) ? (int)$_POST['new_sex'] : NULL;
 if((!setting('core.account_change_character_sex')))
-	echo 'You cant change your character sex';
+	echo '<p>A character\'s sex can\'t be changed on the website.</p>'; // TibiaOT (website chat 2, Part 6): plain words
 else
 {
 	$points = $account_logged->getCustomField(setting('core.donate_column'));

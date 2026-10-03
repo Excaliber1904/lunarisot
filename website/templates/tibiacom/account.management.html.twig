@@ -1,6 +1,9 @@
+{# LunarisOT (website chat 2, Part 6): the welcome line and Log Out in one bar; the recovery-key hint as one plain line
+   with its button. Every form, field, token and hook of MyAAC's page stays. #}
 <div class="SmallBox">
 	<div class="MessageContainer">
 		<div class="Message lx-manage-bar">
+			<p class="lx-welcome">{{ welcome_message|raw }}</p>
 			<form action="{{ getLink('account/logout') }}" method="post">
 				{{ csrf() }}
 				{{ include('buttons.logout.html.twig') }}
@@ -9,24 +12,16 @@
 	</div>
 </div>
 <br/>
-<div class="lx-welcome">{{ welcome_message|raw }}</div>
 {# if account dont have recovery key show hint #}
 {% if recovery_key is empty %}
 <div class="SmallBox">
 	<div class="MessageContainer">
-		<div class="Message">
-			<table>
-				<tr>
-					<td class="LabelV">Hint:</td>
-					<td style="width:100%;">Register your account for extra protection: click "Register Account" to get your free recovery key.</td>
-				</tr>
-			</table>
-			<div style="text-align:center">
-				<form action="{{ getLink('account/register') }}" method="post">
-					{{ csrf() }}
-					{{ include('buttons.register_account.html.twig') }}
-				</form>
-			</div>
+		<div class="Message lx-manage-hint">
+			<p><b>Protect your account:</b> register it to get a free recovery key. Keep the key somewhere safe: it proves the account is yours.</p>
+			<form action="{{ getLink('account/register') }}" method="post">
+				{{ csrf() }}
+				{{ include('buttons.register_account.html.twig') }}
+			</form>
 		</div>
 	</div>
 </div>
@@ -188,9 +183,11 @@
 			{% set i = i + 1 %}
 		<tr style="background-color: {{ getStyle(i) }}">
 			<td>{{ action.action }}</td>
-			<td>{{ action.date|date("jS F Y H:i:s") }}</td>
+			<td>{{ action.date|date("j F Y, G:i") }}</td>
 			<td>{{ action.ip }}</td>
 		</tr>
+		{% else %}
+		<tr><td colspan="3" class="lx-muted">Nothing logged yet: changes to your password, e-mail or characters show up here.</td></tr>
 		{% endfor %}
 		{% endautoescape %}
 	</table>
@@ -221,17 +218,17 @@
 						{% set i = i + 1 %}
 					<tr style="background-color: {{ getStyle(i) }};">
 						<td>
-							<nobr>{{ i }}. {{ player.getName() }}{% if player.isDeleted() %}<span style="color: red"><b> [ DELETED ] </b></span>{% endif %}</nobr>
+							<nobr>{{ i }}. <a href="{{ getLink('characters/' ~ player.getName|url_encode) }}">{{ player.getName() }}</a>{% if player.isDeleted() %} <span class="lx-badge lx-badge--bad">Deleted</span>{% endif %}</nobr>
 						</td>
 						<td>
 							<nobr>{{ player.getLevel() }} {{ config.vocations[player.getVocation()] }}</nobr>
 						</td>
 						{% if player.isOnline() %}
-						<td><span style="color: green"><b>Online</b></span></td>
+						<td><span class="lx-badge lx-badge--good">Online</span></td>
 						{% else %}
-						<td><span style="color: red"><b>Offline</b></span></td>
+						<td><span class="lx-muted">Offline</span></td>
 						{% endif %}
-						<td>{% if not player.isDeleted() %}[<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName|urlencode) }}">Edit</a>]{% endif %}</td>
+						<td>{% if not player.isDeleted() %}<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName|urlencode) }}" title="Edit what this character's page says">Edit</a>{% endif %}</td>
 					</tr>
 					{% endfor %}
 				</table>

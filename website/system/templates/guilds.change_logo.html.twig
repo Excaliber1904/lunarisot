@@ -1,10 +1,10 @@
-{% set title = 'Change guild logo' %}
+{% set title = 'Change Guild Logo' %}
 {% set background = config('darkborder') %}
 {% set content %}
 <table style="width:100%;" >
 	<tr>
 		<td>
-			Here you can change logo of your guild.<br/>Current logo: <img src="{{ constant('GUILD_IMAGES_DIR') }}{{ guild_logo }}" height="64" width="64"><br/><br/>
+			Pick a new picture for your guild.<br/>Current logo: <img src="{{ constant('GUILD_IMAGES_DIR') }}{{ guild_logo }}" height="64" width="64"><br/><br/>
 			<form enctype="multipart/form-data" action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_logo" method="post" id="upload_form">
 
 				{{ csrf() }}

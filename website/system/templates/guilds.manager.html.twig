@@ -1,5 +1,5 @@
-<div style="text-align:center"><h2>Welcome to guild manager!</h2></div>
-Here you can change names of ranks, delete and add ranks, pass leadership to other guild member and delete guild.
+<div style="text-align:center"><h2>Guild Manager</h2></div>
+Rename, add and delete ranks, pass the leadership to another member, or delete the guild.
 <br/><br/>
 <table style="clear:both" border="0" cellpadding="0" cellspacing="0" width="100%">
 	<tr bgcolor="{{ config.darkborder }}">
@@ -15,7 +15,7 @@ Here you can change names of ranks, delete and add ranks, pass leadership to oth
 			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=pass_leadership">Pass Leadership</a></b>
 		</td>
 		<td>
-			<b>Pass leadership of guild to other guild member.</b>
+			<b>Make another member the leader.</b>
 		</td>
 	</tr>
 	<tr bgcolor="{{ config.darkborder }}">
@@ -37,16 +37,16 @@ Here you can change names of ranks, delete and add ranks, pass leadership to oth
 	{% if constant('MOTD_EXISTS') %}
 	<tr bgcolor="{{ config.darkborder }}">
 		<td width="170">
-			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_motd">Change MOTD</a></b>
+			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_motd">Change Message</a></b>
 		</td>
 		<td>
-			<b>Change MOTD of guild.</b>
+			<b>Change the message of the day.</b>
 		</td>
 	</tr>
 	{% endif %}
 	<tr bgcolor="{{ config.lightborder }}">
 		<td width="170">
-			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_logo">Change guild logo</a></b>
+			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_logo">Change Guild Logo</a></b>
 		</td>
 		<td>
 			<b>Upload new guild logo.</b>
@@ -54,7 +54,7 @@ Here you can change names of ranks, delete and add ranks, pass leadership to oth
 	</tr>
 </table>
 <br/>
-{% set title = 'Add new rank' %}
+{% set title = 'Add a New Rank' %}
 {% set content %}
 <table style="width:100%;">
 	<tr>
@@ -71,7 +71,7 @@ Here you can change names of ranks, delete and add ranks, pass leadership to oth
 {% endset %}
 {% include 'tables.headline.html.twig' %}
 
-{% set title = 'Change rank names and levels' %}
+{% set title = 'Rank Names and Levels' %}
 {% set content %}
 <form action="{{ getLink('guilds') }}?action=save_ranks&guild={{ guild.getName() }}" method="post">
 	{{ csrf() }}

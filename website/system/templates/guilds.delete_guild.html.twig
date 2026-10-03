@@ -3,11 +3,11 @@
 {% set content %}
 <table style="width:100%;" >
 	<tr>
-		<td>Are you sure you want delete guild <b>{{ guild.getName() }}</b>?<br/>
+		<td>Delete the guild <b>{{ guild.getName() }}</b>? This can't be undone.<br/>
 			<form action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=delete_guild" method="post">
 				{{ csrf() }}
 				<input type="hidden" name="todo" value="save"/>
-				<input type="submit" value="Yes, delete"/>
+				<input type="submit" value="Yes, Delete"/>
 			</form>
 		</td>
 	</tr>

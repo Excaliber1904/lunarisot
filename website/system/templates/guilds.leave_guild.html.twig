@@ -5,7 +5,7 @@
 	<input type="hidden" name="todo" value="save" />
 <table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr bgcolor="{{ config.vdarkborder }}">
-		<td class="white"><b>Leave guild</b></td></tr>
+		<td class="white"><b>Leave Guild</b></td></tr>
 	{% if players|length > 0 %}
 	<tr bgcolor="{{ config.lightborder }}">
 		<td width="100%">Select a character to leave the guild:</td>
@@ -18,7 +18,7 @@
 		</td>
 	</tr>
 	{% else %}
-	<tr bgcolor="{{ config.lightborder }}"><td width="100%">Any of your characters can't leave guild.</td></tr>
+	<tr bgcolor="{{ config.lightborder }}"><td width="100%">None of your characters can leave this guild. A leader can't leave: pass the leadership first.</td></tr>
 	{% endif %}
 </table>
 <table border="0" cellspacing="0" cellpadding="0" width="100%">

@@ -113,7 +113,7 @@ else {
 		$guild->invite($player);
 
 		$twig->display('success.html.twig', array(
-			'title' => 'Invite player',
+			'title' => 'Invite a Character',
 			'description' => 'Player with name <b>' . $player->getName() . '</b> has been invited to your guild.',
 			'custom_buttons' => ''
 		));
@@ -124,7 +124,7 @@ else {
 
 if($show) {
 	$twig->display('success.html.twig', array(
-		'title' => 'Invite player',
+		'title' => 'Invite a Character',
 		'description' => $twig->render('guilds.invite.html.twig', array(
 			'guild_name' => $guild->getName()
 		)),

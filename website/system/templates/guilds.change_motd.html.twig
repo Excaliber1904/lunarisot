@@ -1,15 +1,15 @@
-{% set title = 'Change guild MOTD' %}
+{% set title = 'Change Guild Message' %}
 {% set background = config('darkborder') %}
 {% set content %}
 <table style="width:100%;" >
 	<tr>
 		<td>
-			Here you can change MOTD (Message of the Day, showed in game!) of your guild.<br/>
+			The message of the day your members see in the guild channel in the game.<br/>
 			<form action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_motd" method="post">
 				{{ csrf() }}
 				<input type="hidden" name="todo" value="save"/>
 				<textarea name="motd" cols="60" rows="3">{{ guild.getCustomField('motd')|raw }}</textarea><br/>
-				(max. {{ setting('core.guild_motd_chars_limit') }} chars) <input type="submit" value="Save MOTD" />
+				(at most {{ setting('core.guild_motd_chars_limit') }} letters) <input type="submit" value="Save Message" />
 			</form>
 		</td>
 	</tr>

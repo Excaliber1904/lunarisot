@@ -1,5 +1,4 @@
-Here you can see and edit the information about your character.<br/>
-If you do not want to specify a certain field, just leave it blank.<br/><br/>
+{# TibiaOT (website chat 2, Part 6): plainer words #}<p>Write what your character's page says about it. Leave it empty if you like.</p>
 <form action="{{ getLink('account/characters/change-comment') }}" method="post">
 	{{ csrf() }}
 	<div class="TableContainer" >
@@ -65,7 +64,7 @@ If you do not want to specify a certain field, just leave it blank.<br/><br/>
 											<table class="TableContent" width="100%">
 												<tr>
 													<td class="LabelV" ><span>Comment:</span></td>
-													<td style="width:80%;"><textarea name="comment" rows="10" cols="50" wrap="virtual">{{ player.comment|raw }}</textarea><br>[max. length: 2000 chars, 50 lines (ENTERs)]</td>
+													<td style="width:80%;"><textarea name="comment" rows="10" cols="50" wrap="virtual">{{ player.comment|raw }}</textarea><br><span class="lx-muted">At most 2,000 letters and 50 lines.</span></td>
 												</tr>
 												{{ hook('HOOK_ACCOUNT_CHARACTERS_CHANGE_COMMENT_AFTER_COMMENT') }}
 											</table>

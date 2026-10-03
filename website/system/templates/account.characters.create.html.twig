@@ -1,7 +1,6 @@
-Please choose a name{% if config.character_samples|length > 1 %}, vocation{% endif %}
-{% if config.character_towns|length > 1 %}, town{% endif %}
- and sex for your character. <br/>
-In any case the name must not violate the naming conventions stated in the <a href="?subtopic=rules" target="_blank" >{{ config.lua.serverName }} Rules</a>, or your character might get deleted or name locked.
+{# TibiaOT (website chat 2, Part 6): plainer words; the rules link is the page's own address #}
+<p>Pick a name{% if config.character_samples|length > 1 %}, a vocation{% endif %}{% if config.character_towns|length > 1 %}, a town{% endif %} and a sex for your new character.</p>
+<p><b>The name must follow the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">Server Rules</a></b>, or staff may lock it (you then pick a new one for free) or delete the character.</p>
 {% if account_logged.getPlayersList(true)|length >= setting('core.characters_per_account') %}
 <b><span style="color: red"> You have maximum number of characters per account on your account. Delete one before you make new.</span></b>
 {% endif %}

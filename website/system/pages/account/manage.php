@@ -50,7 +50,8 @@ $vipSystemEnabled = isset($config['lua']['vipSystemEnabled']) && getBoolean($con
 $premiumLabel = $vipSystemEnabled ? 'VIP' : 'Premium Account';
 
 if ($freePremium && !$vipSystemEnabled) {
-	$account_status = '<b><span style="color: green">Free Premium Account</span></b>';
+	// TibiaOT (website chat 2, Part 6): every account is premium for free (D5); VIP is shown in its own box above
+	$account_status = '<b><span style="color: green">Premium</span></b> (free for everyone)';
 } else if(!$account_logged->isPremium()) {
 	$account_status = '<b><span style="color: red">Free Account</span></b>';
 } else {

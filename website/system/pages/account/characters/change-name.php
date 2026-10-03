@@ -22,7 +22,8 @@ csrfProtect();
 $player_id = isset($_POST['player_id']) ? (int)$_POST['player_id'] : NULL;
 $name = isset($_POST['name']) ? stripslashes(ucwords(strtolower($_POST['name']))) : NULL;
 if((!setting('core.account_change_character_name')))
-	echo 'Changing character name for premium points is disabled on this server.';
+	// TibiaOT (website chat 2, Part 6): plain words, and what happens to a name that breaks the rules
+	echo '<p>Names can\'t be changed on the website.</p><p>If staff lock a name that breaks the rules, you pick a new one in the game for free.</p>';
 else
 {
 	$points = $account_logged->getCustomField(setting('core.donate_column'));
