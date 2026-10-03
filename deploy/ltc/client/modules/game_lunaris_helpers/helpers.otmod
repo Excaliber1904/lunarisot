@@ -1,11 +1,11 @@
 Module
   name: game_lunaris_helpers
-  description: LunarisOT's built-in helpers - heal, mana, haste, keep a ring on (D6; no walking, targeting or looting)
+  description: LunarisOT's Helper (D33, D43, D46, D47) - healing, supplies, training, auto-target and Caster while you play; never walks
   author: LunarisOT
   sandboxed: true
   autoload: true
   // after the game interface and the top menu (at 999 the module loaded before them and got no button)
   autoload-priority: 1200
-  scripts: [ helpers ]
+  scripts: [ helper_data, settings, presence, engine, window ]
   @onLoad: init()
   @onUnload: terminate()

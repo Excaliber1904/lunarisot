@@ -1,133 +1,505 @@
-HelperLabel < Label
-  text-auto-resize: true
-  color: #c0c0c0
+// The Helper window (D47, owner-approved design): tabs Healing, Supplies, Training, Targeting, Caster, Settings; one
+// line per slot. Controls from data/styles/41-lunaris-controls.otui. Every change is saved at once.
 
-MainWindow
-  id: lunarisHelpersWindow
-  !text: tr('Helpers')
-  size: 320 330
-  @onEscape: modules.game_lunaris_helpers.hide()
+// one slot: on/off, its picture, the choice, a number (percent or monsters) and its place in the order
+HelperSlotRow < LunarisRow
+  LunarisToggle
+    id: enabled
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
 
-  CheckBox
-    id: healEnabled
-    !text: tr('Heal when health is below (percent):')
+  LunarisSlot
+    id: slot
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  LunarisCombo
+    id: action
+    width: 206
+    anchors.left: slot.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    &menuScroll: true
+    &menuHeight: 220
+
+  LunarisStepper
+    id: amount
+    anchors.right: up.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 14
+
+  LunarisNote
+    id: condition
+    !text: tr('Below')
+    anchors.right: amount.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+
+  LunarisSmallButton
+    id: down
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    icon-source: /images/lunaris/arrow_down
+    !tooltip: tr('Move Down')
+
+  LunarisSmallButton
+    id: up
+    anchors.right: down.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    icon-source: /images/lunaris/arrow_up
+    !tooltip: tr('Move Up')
+
+// one tool: on/off, its picture, a name with a note under it
+HelperToolRow < LunarisRow
+  LunarisToggle
+    id: enabled
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  LunarisSlot
+    id: slot
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  LunarisText
+    id: name
+    anchors.left: slot.right
+    anchors.top: parent.top
+    margin-left: 10
+    margin-top: 5
+
+  LunarisNote
+    id: note
+    anchors.left: name.left
+    anchors.top: name.bottom
+    margin-top: 2
+
+HelperSlotList < Panel
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout:
+    type: verticalBox
+    spacing: 2
+    fit-children: true
+
+HelperHealingPanel < Panel
+  LunarisSectionTitle
+    id: healTitle
+    !text: tr('Heal Slots')
     anchors.top: parent.top
     anchors.left: parent.left
+
+  LunarisNote
+    !text: tr('Checked from the top: the first one that fits is used.')
+    anchors.left: healTitle.right
+    anchors.bottom: healTitle.bottom
+    margin-left: 10
+
+  HelperSlotList
+    id: healSlots
+    anchors.top: healTitle.bottom
+    margin-top: 6
+
+  LunarisSectionTitle
+    id: manaTitle
+    !text: tr('Mana Potions')
+    anchors.top: healSlots.bottom
+    anchors.left: parent.left
+    margin-top: 12
+
+  HelperSlotList
+    id: manaSlots
+    anchors.top: manaTitle.bottom
+    margin-top: 6
+
+HelperSuppliesPanel < Panel
+  HelperSlotList
+    id: tools
+    anchors.top: parent.top
+
+  LunarisNote
+    !text: tr('Skinning and staking: only corpses next to you, of monsters you were attacking.')
+    anchors.top: tools.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+HelperTrainingPanel < Panel
+  HelperSlotList
+    id: tools
+    anchors.top: parent.top
+
+  LunarisNote
+    id: weaponLabel
+    !text: tr('Weapon')
+    anchors.left: parent.left
+    anchors.top: tools.bottom
+    margin-left: 10
+    margin-top: 16
+
+  LunarisCombo
+    id: weapon
+    width: 260
+    anchors.top: tools.bottom
+    anchors.left: weaponLabel.right
+    margin-top: 10
+    margin-left: 12
+
+  LunarisNote
+    id: weaponCount
+    anchors.left: weapon.right
+    anchors.verticalCenter: weapon.verticalCenter
+    margin-left: 12
+
+  LunarisSectionTitle
+    id: howTitle
+    !text: tr('How It Works')
+    anchors.top: weapon.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  Panel
+    id: howLines
+    anchors.top: howTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    layout:
+      type: verticalBox
+      spacing: 3
+      fit-children: true
+
+  LunarisSectionTitle
+    id: statusTitle
+    !text: tr('Status')
+    anchors.top: howLines.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisText
+    id: trainingStatus
+    anchors.top: statusTitle.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+HelperTargetingPanel < Panel
+  HelperSlotList
+    id: tools
+    anchors.top: parent.top
+
+  LunarisSectionTitle
+    id: orderTitle
+    !text: tr('Which Monster First')
+    anchors.top: tools.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  Panel
+    id: order
+    height: 26
+    anchors.top: orderTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    layout:
+      type: horizontalBox
+      spacing: 5
+
+  LunarisSectionTitle
+    id: ignoreTitle
+    !text: tr('Ignore List')
+    anchors.top: order.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisNote
+    !text: tr('Monsters the Helper never attacks.')
+    anchors.left: ignoreTitle.right
+    anchors.bottom: ignoreTitle.bottom
+    margin-left: 10
+
+  LunarisTextEdit
+    id: ignoreName
     width: 220
-
-  SpinBox
-    id: healPercent
-    anchors.top: healEnabled.top
-    anchors.right: parent.right
-    width: 50
-    minimum: 10
-    maximum: 90
-    focusable: true
-
-  HelperLabel
-    id: healHint
-    !text: tr('Spell words, or the item id of a potion:')
-    anchors.top: healEnabled.bottom
+    max-length: 32
+    !placeholder: tr('Monster name')
+    anchors.top: ignoreTitle.bottom
     anchors.left: parent.left
-    margin-top: 4
+    margin-top: 6
 
-  TextEdit
-    id: healAction
-    anchors.top: healHint.bottom
+  LunarisDarkButton
+    id: ignoreAdd
+    !text: tr('Add')
+    size: 64 26
+    anchors.left: ignoreName.right
+    anchors.top: ignoreName.top
+    margin-left: 6
+
+  Panel
+    id: ignoreList
+    anchors.top: ignoreName.bottom
     anchors.left: parent.left
     anchors.right: parent.right
+    margin-top: 6
+    layout:
+      type: grid
+      cell-size: 132 26
+      cell-spacing: 5
+      flow: true
+      fit-children: true
+
+  LunarisSectionTitle
+    id: alwaysTitle
+    !text: tr('Always')
+    anchors.top: ignoreList.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  Panel
+    id: alwaysLines
+    anchors.top: alwaysTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    layout:
+      type: verticalBox
+      spacing: 3
+      fit-children: true
+
+HelperCasterPanel < Panel
+  LunarisToggle
+    id: casterEnabled
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 6
+
+  LunarisText
+    id: casterLabel
+    !text: tr('Caster')
+    anchors.left: casterEnabled.right
+    anchors.verticalCenter: casterEnabled.verticalCenter
+    margin-left: 10
+
+  LunarisNote
+    id: keepManaLabel
+    !text: tr('Keep Mana')
+    anchors.left: casterLabel.right
+    anchors.verticalCenter: casterEnabled.verticalCenter
+    margin-left: 34
+
+  LunarisStepper
+    id: keepMana
+    anchors.left: keepManaLabel.right
+    anchors.verticalCenter: casterEnabled.verticalCenter
+    margin-left: 8
+
+  LunarisNote
+    id: turnLabel
+    !text: tr('Turn to Aim')
+    anchors.left: keepMana.right
+    anchors.verticalCenter: casterEnabled.verticalCenter
+    margin-left: 30
+
+  LunarisToggle
+    id: turnToAim
+    anchors.left: turnLabel.right
+    anchors.verticalCenter: casterEnabled.verticalCenter
+    margin-left: 8
+
+  LunarisSectionTitle
+    id: slotsTitle
+    !text: tr('Spells and Runes')
+    anchors.top: casterEnabled.bottom
+    anchors.left: parent.left
+    margin-top: 12
+
+  LunarisNote
+    !text: tr('Checked from the top, at the monster you attack.')
+    anchors.left: slotsTitle.right
+    anchors.bottom: slotsTitle.bottom
+    margin-left: 10
+
+  HelperSlotList
+    id: attackSlots
+    anchors.top: slotsTitle.bottom
+    margin-top: 6
+
+  LunarisNote
+    !text: tr('Healing always goes first. Area attacks wait while another player is in reach.')
+    anchors.top: attackSlots.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+HelperSettingsPanel < Panel
+  LunarisRow
+    id: pauseRow
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    LunarisText
+      id: pauseLabel
+      !text: tr('Pause Key')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+
+    Label
+      id: pauseKey
+      ttf-font: lato-bold
+      ttf-font-size: 14
+      color: #f2e2b4
+      text-auto-resize: true
+      anchors.left: pauseLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 16
+
+    LunarisDarkButton
+      id: changeKey
+      !text: tr('Change Key')
+      size: 110 26
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+
+  HelperSlotList
+    id: tools
+    anchors.top: pauseRow.bottom
     margin-top: 2
 
-  CheckBox
-    id: manaEnabled
-    !text: tr('Restore mana when below (percent):')
-    anchors.top: healAction.bottom
+  Panel
+    id: infoLines
+    anchors.top: tools.bottom
     anchors.left: parent.left
-    width: 220
+    anchors.right: parent.right
+    margin-top: 12
+    layout:
+      type: verticalBox
+      spacing: 3
+      fit-children: true
+
+// the first time attacking is turned on: what the Helper may do (D43)
+HelperRulesWindow < LunarisWindow
+  size: 420 252
+  @onEscape: self:destroy()
+
+  Panel
+    id: lines
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 40
+    margin-left: 18
+    margin-right: 18
+    layout:
+      type: verticalBox
+      spacing: 4
+      fit-children: true
+
+  LunarisDarkButton
+    id: cancel
+    !text: tr('Not Now')
+    size: 100 26
+    anchors.bottom: parent.bottom
+    anchors.right: ok.left
+    margin-bottom: 14
+    margin-right: 8
+
+  LunarisGoldButton
+    id: ok
+    !text: tr('I Understand')
+    size: 130 26
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 14
+    margin-right: 18
+
+// the Helper's state on the game screen (tap to pause or resume; phones have no pause key)
+HelperStatusButton < LunarisDarkButton
+  size: 150 26
+  ttf-font-size: 13
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 6
+  margin-left: 6
+  !tooltip: tr('Pause or resume the Helper')
+
+LunarisWindow
+  id: lunarisHelpersWindow
+  size: 580 512
+  @onEscape: modules.game_lunaris_helpers.hide()
+
+  LunarisTabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 36
+    margin-left: 14
+    margin-right: 14
+
+  LunarisLine
+    id: tabLine
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    margin-left: 14
+    margin-right: 14
+
+  Panel
+    id: tabContent
+    anchors.top: tabLine.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: footerLine.top
     margin-top: 10
-
-  SpinBox
-    id: manaPercent
-    anchors.top: manaEnabled.top
-    anchors.right: parent.right
-    width: 50
-    minimum: 10
-    maximum: 90
-    focusable: true
-
-  HelperLabel
-    id: manaHint
-    !text: tr('Item id of a mana potion (268 = mana potion):')
-    anchors.top: manaEnabled.bottom
-    anchors.left: parent.left
-    margin-top: 4
-
-  TextEdit
-    id: manaAction
-    anchors.top: manaHint.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 2
-
-  CheckBox
-    id: hasteEnabled
-    !text: tr('Keep hasted (outside safe zones), spell:')
-    anchors.top: manaAction.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 10
-
-  TextEdit
-    id: hasteAction
-    anchors.top: hasteEnabled.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 4
-
-  CheckBox
-    id: ringEnabled
-    !text: tr('Keep this ring on (item id):')
-    anchors.top: hasteAction.bottom
-    anchors.left: parent.left
-    width: 200
-    margin-top: 10
-
-  TextEdit
-    id: ringItem
-    anchors.top: ringEnabled.top
-    anchors.left: ringEnabled.right
-    anchors.right: parent.right
-    margin-left: 4
-
-  Button
-    id: currentRing
-    !text: tr('Use the ring I wear')
-    anchors.top: ringItem.bottom
-    anchors.right: parent.right
-    width: 130
-    margin-top: 4
-    @onClick: modules.game_lunaris_helpers.useCurrentRing()
-
-  HorizontalSeparator
-    id: separator
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: okButton.top
+    margin-left: 14
+    margin-right: 14
     margin-bottom: 8
 
-  Button
-    id: okButton
-    !text: tr('Save')
-    width: 64
-    anchors.right: cancelButton.left
-    anchors.bottom: parent.bottom
-    margin-right: 6
-    @onClick: modules.game_lunaris_helpers.apply()
-
-  Button
-    id: cancelButton
-    !text: tr('Cancel')
-    width: 64
+  LunarisLine
+    id: footerLine
+    anchors.bottom: footer.top
+    anchors.left: parent.left
     anchors.right: parent.right
+    margin-bottom: 8
+    margin-left: 14
+    margin-right: 14
+
+  Panel
+    id: footer
+    height: 26
     anchors.bottom: parent.bottom
-    @onClick: modules.game_lunaris_helpers.hide()
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 12
+    margin-left: 14
+    margin-right: 14
+
+    Label
+      id: status
+      ttf-font: lato-bold
+      ttf-font-size: 14
+      text-auto-resize: true
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+
+    LunarisNote
+      id: pauseHint
+      anchors.left: status.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 16
+
+    LunarisGoldButton
+      id: pauseButton
+      size: 140 26
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      @onClick: modules.game_lunaris_helpers.togglePause()
