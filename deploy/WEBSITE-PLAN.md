@@ -489,6 +489,13 @@ Prompt `deploy/WEBSITE-CHAT2-PROMPT.md`; decisions D-W14..D-W22 (section 11); tr
 - **Today's Boosted badges** (owner, mid-chat): 16 px, in a top strip of the frame the picture never enters.
   `scripts/page-check.ps1` now flags a picture covered by a badge or ribbon (`covered=N`) and loads lazy pictures
   before checking, so a phone page's lower pictures are checked and show in the screenshots.
+- **The night scene's left third** (owner, mid-chat): a waterfall in a gorge under a stone bridge, into a pool at the
+  lake with foam, spray, mist and rings; the lantern path from the gate over the bridge and down a spur to the
+  boathouse; a forested slope under the castle in bands of pines and mist; the banner and pennants lit like the night
+  (`tools/moonart/land.php`, a712ee67). New parts of the painting draw from their own generator (`$GLOBALS['rng']`,
+  see `rnd()`), so the rest stays pixel-identical: render, then diff against the last render outside the changed
+  area. Avoid a blur filter on a `<g>` there (it changed how Edge drew unrelated parts); use a gradient instead.
+  `lunaris.css` loads `land.webp?v=`: bump it with each new painting.
 - **Checks at the end:** 24 website tests (819 checks), the crawl (250 pages), page-check of every touched page
   (32 pages at 1280/375, `logs/page-check-chat2-final`), and the covered-picture check over all 250 crawled pages
   at 1280/375 (500 checks, `logs/page-check-covered-sweep`), all passed. Findings (1)-(4) in the tracker.
