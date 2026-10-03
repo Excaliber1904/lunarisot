@@ -433,6 +433,111 @@ $body[] = '<path d="M' . f($tx - 18) . ' ' . f($ty - 140) . 'L' . f($tx - 24) . 
 $body[] = '<rect x="' . f($tx - 4) . '" y="' . f($ty - 118) . '" width="8" height="14" rx="3" fill="#ffd27a" filter="url(#lightglow)"/>';
 $body[] = '<rect x="' . f($tx - 4) . '" y="' . f(2 * WATER - $ty + 104) . '" width="8" height="18" rx="3" fill="#ffc062" opacity=".3" filter="url(#blur2)"/>';
 
+// ---- 3b. something in the lake (launch kit chat, 2026-10-03, owner: "a mysterious monster in the lake ... not fully
+// visible ... in the tibia theme ... make it fit in properly", then "dangerous and ominous ... blend it in a bit better
+// with that water and make the water slightly affected by its movement"): a sea serpent stalking through the open
+// water left of the moon's glitter. Three spined coils of its back break the surface; its neck arches forward with the
+// head lowered, the jaw a little open on pale fangs, a narrow ember eye under a heavy brow, horns swept back. Its body
+// fades into the water's own colour at the waterline, and a darker shape under the surface hints at how much more of
+// it there is. The water answers: a V-shaped wake behind it with broken moonlit ripples, a bow wave where its neck
+// cuts the surface, foam around its coils, water running off its back; mist lies over its coils. Fixed shapes, no
+// random numbers, so nothing else in the painting moves.
+$wl = 1150; // where it breaks the surface
+$y = static fn(float $d): string => f($wl - $d);
+$defs[] = '<linearGradient id="g-serpent" gradientUnits="userSpaceOnUse" x1="0" y1="' . ($wl - 84) . '" x2="0" y2="' . $wl . '"><stop offset="0" stop-color="#262d6a"/><stop offset=".35" stop-color="#161b49"/><stop offset=".8" stop-color="#121641"/><stop offset="1" stop-color="#1d225b"/></linearGradient>';
+$defs[] = '<radialGradient id="ember"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff5a24" stop-opacity=".55"/><stop offset="1" stop-color="#ff3a10" stop-opacity="0"/></radialGradient>';
+$coil = static function (float $cx, float $hw, float $h, float $t) use ($wl): array {
+	// a point on a coil's arch, t from 0 (the tail side) to 1 (the head side); the arch leans toward the head
+	return [$cx - $hw + 2 * $hw * $t, $wl - $h * pow(sin(M_PI * $t), 0.75) * (0.9 + 0.2 * $t)];
+};
+$serpent = '';
+$serpentRims = '';
+$spines = '';
+$foam = '';
+foreach ([[1792, 28, 19], [1848, 38, 30], [1906, 32, 24]] as [$cx, $hw, $h]) { // [centre, half width, height], tail first
+	$arch = [];
+	for ($i = 0; $i <= 24; $i++) {
+		$arch[] = $coil($cx, $hw, $h, $i / 24);
+	}
+	$serpent .= pts($arch, true);
+	$serpentRims .= pts(array_slice($arch, 10, 12));
+	foreach ([0.26, 0.38, 0.5, 0.62, 0.74] as $t) { // sharp spines, swept back as it swims
+		[$fx, $fy] = $coil($cx, $hw, $h, $t);
+		$fh = 6 + $h * 0.34;
+		$spines .= 'M' . f($fx - 2.5) . ' ' . f($fy + 2) . 'L' . f($fx - $fh * 0.8) . ' ' . f($fy - $fh) . 'L' . f($fx + 3) . ' ' . f($fy + 2) . 'Z';
+	}
+	// a touch of foam where it breaks the surface, on the side it swims toward
+	$foam .= 'M' . f($cx + $hw * 0.55) . ' ' . f($wl + 1) . 'h' . f($hw * 0.45);
+}
+// the neck arching forward and the head lowered toward the glitter, the jaw a little open (the mouth is a notch)
+$head = 'M1940 ' . $wl
+	. 'C1937 ' . $y(38) . ' 1948 ' . $y(68) . ' 1976 ' . $y(78)
+	. 'C1996 ' . $y(85) . ' 2016 ' . $y(77) . ' 2030 ' . $y(68)
+	. 'C2044 ' . $y(61) . ' 2058 ' . $y(55) . ' 2070 ' . $y(47)
+	. 'C2073 ' . $y(45) . ' 2071 ' . $y(42) . ' 2066 ' . $y(42)
+	. 'L2031 ' . $y(50.5) . 'L2056 ' . $y(37)
+	. 'C2058 ' . $y(35) . ' 2054 ' . $y(33) . ' 2048 ' . $y(33)
+	. 'C2032 ' . $y(33) . ' 2016 ' . $y(36) . ' 2004 ' . $y(34)
+	. 'C1992 ' . $y(30) . ' 1985 ' . $y(16) . ' 1987 ' . $wl . 'Z';
+// two horns swept back from the crest of its head, and spines down the back of its neck
+$spines .= 'M2002 ' . $y(79) . 'Q1986 ' . $y(90) . ' 1968 ' . $y(100) . 'Q1994 ' . $y(94) . ' 2022 ' . $y(74) . 'Z'
+	. 'M2016 ' . $y(76) . 'Q2002 ' . $y(87) . ' 1986 ' . $y(95) . 'Q2008 ' . $y(89) . ' 2030 ' . $y(70) . 'Z';
+foreach ([[1972, 77, 16, 10], [1958, 71, 18, 8], [1948, 58, 18, 5], [1942, 44, 17, 3], [1939, 29, 15, 1], [1939, 14, 13, 0]] as [$bx, $bd, $dx, $dd]) {
+	$spines .= 'M' . $bx . ' ' . $y($bd + 3) . 'L' . ($bx - $dx) . ' ' . $y($bd + $dd + 3) . 'L' . ($bx + 2) . ' ' . $y($bd - 3) . 'Z';
+}
+$serpentRims .= 'M1976 ' . $y(78) . 'C1996 ' . $y(85) . ' 2016 ' . $y(77) . ' 2030 ' . $y(68) . 'C2044 ' . $y(61) . ' 2058 ' . $y(55) . ' 2070 ' . $y(47);
+// the mouth and its fangs (upper ones hang from the upper jaw, lower ones stand on the dropped jaw)
+$fangs = '';
+foreach ([0.22, 0.46, 0.7] as $u) {
+	$fx = 2066 - 35 * $u;
+	$fd = 42 + 8.5 * $u;
+	$fangs .= 'M' . f($fx - 1.4) . ' ' . $y($fd + 0.3) . 'L' . f($fx) . ' ' . $y($fd - 4.6) . 'L' . f($fx + 1.4) . ' ' . $y($fd - 0.3) . 'Z';
+}
+foreach ([0.5, 0.78] as $u) {
+	$fx = 2031 + 25 * $u;
+	$fd = 50.5 - 13.5 * $u;
+	$fangs .= 'M' . f($fx - 1.2) . ' ' . $y($fd - 0.3) . 'L' . f($fx) . ' ' . $y($fd + 3.6) . 'L' . f($fx + 1.2) . ' ' . $y($fd + 0.3) . 'Z';
+}
+// the wake: two arms of broken moonlit ripples spreading back from its neck
+$wake = '';
+$wakeFaint = '';
+foreach ([[1700, -9], [1716, 30]] as [$ex, $ed]) {
+	for ($k = 1; $k <= 9; $k++) {
+		$s = $k / 9;
+		$px = 1966 + ($ex - 1966) * $s;
+		$py = $wl + 2 + $ed * $s;
+		$len = 9 + 9 * $s + ($k % 2) * 4;
+		$dir = atan2($ed, $ex - 1966);
+		$seg = 'M' . f($px) . ' ' . f($py) . 'l' . f(cos($dir) * $len) . ' ' . f(sin($dir) * $len);
+		if ($s < 0.5) {
+			$wake .= $seg;
+		} else {
+			$wakeFaint .= $seg;
+		}
+	}
+}
+// drawing, from beneath the surface up: its body under the water, its reflection, the wake, the body, the moonlight
+// on it, the mouth and fangs, the eye, the soft waterline, foam and the bow wave, then the mist
+$body[] = '<ellipse cx="1836" cy="' . ($wl + 9) . '" rx="176" ry="9" fill="#090c2b" opacity=".3" filter="url(#blur8)"/>'
+	. '<ellipse cx="1684" cy="' . ($wl + 6) . '" rx="62" ry="5" fill="#090c2b" opacity=".2" filter="url(#blur8)"/>';
+$body[] = '<g transform="translate(0 ' . (2 * $wl) . ') scale(1 -1)" opacity=".22" filter="url(#blur2)"><path d="' . $serpent . $head . $spines . '" fill="#0b0e2e"/></g>';
+$body[] = '<g fill="none" stroke="#b8c2f5" stroke-width="1.4" stroke-linecap="round"><path d="' . $wake . '" opacity=".42"/><path d="' . $wakeFaint . '" opacity=".22"/></g>';
+$body[] = '<path d="' . $serpent . $head . $spines . '" fill="url(#g-serpent)"/>';
+$body[] = '<path d="' . $serpentRims . '" fill="none" stroke="#c3cbff" stroke-width="1.4" stroke-linecap="round" opacity=".26" filter="url(#softglow)"/>';
+$body[] = '<path d="M2066 ' . $y(42) . 'L2031 ' . $y(50.5) . 'L2056 ' . $y(37) . 'Z" fill="#07040e"/><path d="' . $fangs . '" fill="#d4d8ec" opacity=".85"/>';
+$body[] = '<ellipse cx="2028" cy="' . $y(63) . '" rx="11" ry="5" fill="url(#ember)" opacity=".55"/>'
+	. '<path d="M2019 ' . $y(64) . 'Q2028 ' . $y(67) . ' 2036 ' . $y(60.5) . 'Q2027 ' . $y(61.5) . ' 2019 ' . $y(64) . 'Z" fill="#ff7a38" filter="url(#softglow)"/>'
+	. '<path d="M2028 ' . $y(65.4) . 'L2028.8 ' . $y(61.4) . '" stroke="#1a0604" stroke-width="1.1" stroke-linecap="round"/>'
+	. '<path d="M2014 ' . $y(66.6) . 'L2041 ' . $y(61.8) . '" stroke="#080a24" stroke-width="2.8" stroke-linecap="round"/>'
+	. '<ellipse cx="2028" cy="' . ($wl + 63) . '" rx="3" ry="1.4" fill="#ff7a38" opacity=".14" filter="url(#blur2)"/>';
+$body[] = '<rect x="1752" y="' . ($wl - 3) . '" width="248" height="7" fill="#1f245c" opacity=".7" filter="url(#blur2)"/>';
+$body[] = '<path d="' . $foam . 'M1988 ' . ($wl + 2) . 'Q2002 ' . ($wl + 5) . ' 2012 ' . ($wl + 2) . '" fill="none" stroke="#dfe4ff" stroke-width="1.3" stroke-linecap="round" opacity=".3"/>'
+	. '<g fill="#e3e8ff" opacity=".35"><circle cx="2000" cy="' . ($wl - 3) . '" r=".8"/><circle cx="2006" cy="' . ($wl - 2) . '" r=".7"/></g>';
+// a soft veil of haze over its coils and the foot of its neck (its head stays clear), then the drifting mist
+$body[] = '<ellipse cx="1856" cy="' . ($wl - 10) . '" rx="118" ry="22" fill="url(#fogfill)" opacity=".12" filter="url(#blur8)"/>'
+	. '<ellipse cx="1958" cy="' . ($wl - 12) . '" rx="34" ry="13" fill="url(#fogfill)" opacity=".16" filter="url(#blur8)"/>';
+$body[] = fog(1836, $wl - 12, 128, 24, .45) . fog(1910, $wl + 4, 190, 11, .3);
+
 // ---- 4. the cliff and its castle (left third) ----------------------------------------------------------------------
 $crown = jag([-60, 600], [430, 560], 10, 4);
 $face = jag([430, 560], [520, 900], 26, 5);
@@ -457,54 +562,137 @@ $body[] = '<g clip-path="url(#cliffclip)"><path d="' . $cracks . '" stroke="#080
 	. '<rect x="-60" y="760" width="780" height="560" fill="url(#g-cliffshade)"/></g>';
 $body[] = '<path d="' . pts(array_merge(array_slice($crown, -3), array_slice($face, 1), array_slice($foot, 1))) . '" fill="none" stroke="#c6ceff" stroke-width="2.4" opacity=".6" filter="url(#softglow)"/>';
 
-// the castle on the crown
+// the castle on the crown. Launch kit chat, 2026-10-03 (owner: the corner turret was "hanging off" past the wall's
+// end over the cliff, and "a bit more detail"): the corner turret now stands on the wall's end, with the lit gate the
+// lantern path starts from at its foot; stones and a plinth into the rock on the wall, arrow slits, round shading and
+// corbels on the towers, courses and gilded finials on the roofs, braziers on the wall walk. The new details draw from
+// their own small generator ($cr); the painting's generator still gives the tower windows the same 8 numbers as before,
+// so every tree, star and firefly after the castle stays where it was.
+$cs = ($seed * 7919 + 17) % 2147483648;
+$cr = static function (float $a = 0.0, float $b = 1.0) use (&$cs): float {
+	$cs = ($cs * 1103515245 + 12345) % 2147483648;
+	return $a + ($b - $a) * ($cs / 2147483648);
+};
+// one horizontal gradient over the whole castle (it was one path's bounding box), so the wall and the towers match
+$defs[] = '<linearGradient id="g-castle" gradientUnits="userSpaceOnUse" x1="-40" y1="0" x2="459" y2="0"><stop offset="0" stop-color="#11153b"/><stop offset=".7" stop-color="#181d4b"/><stop offset="1" stop-color="#2a3274"/></linearGradient>';
+// a tower's roundness: shade on the side away from the moon, a soft light toward it
+$defs[] = '<linearGradient id="g-round" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05071c" stop-opacity=".55"/><stop offset=".45" stop-color="#05071c" stop-opacity="0"/><stop offset=".84" stop-color="#97a2ee" stop-opacity=".15"/><stop offset="1" stop-color="#05071c" stop-opacity=".1"/></linearGradient>';
 $wallTop = 518;
 $castle = '';
 $roofs = '';
 $win = '';
 $rims = '';
+$dark = '';     // arrow slits, corbels
+$shade = '';    // the towers' round shading
+$courses = '';  // lines across the roofs
+$finials = '';
 $wall = 'M-40 ' . f(at($crown, -40) + 6) . 'V' . $wallTop . 'H430V' . f(at($crown, 430) + 6);
 foreach (array_reverse($crown) as [$x, $y]) {
 	$wall .= 'L' . f($x) . ' ' . f($y + 6);
 }
-$castle .= $wall . 'Z';
+$wall .= 'Z';
+$defs[] = '<clipPath id="wallclip"><path d="' . $wall . '"/></clipPath>';
 for ($x = -40; $x < 430; $x += 15) {
 	$castle .= 'M' . $x . ' ' . $wallTop . 'h9v-9h-9Z';
 }
 $rims .= '<path d="M430 ' . $wallTop . 'V' . f(at($crown, 430) + 6) . '"/>';
+// the wall's stones: courses with staggered joints; and a darker plinth where it grows out of the rock
+$stones = '';
+for ($row = 0, $y = $wallTop + 10; $y < 600; $row++, $y += 11) {
+	$stones .= 'M-40 ' . $y . 'H430';
+	for ($x = -40 + ($row % 2) * 10; $x < 430; $x += 17 + (int)$cr(0, 7)) {
+		$stones .= 'M' . $x . ' ' . ($y - 11) . 'V' . $y;
+	}
+}
+$plinthTop = [];
+$plinthFoot = [];
+foreach ($crown as [$x, $y]) {
+	if ($x >= -40 && $x <= 430) {
+		$plinthTop[] = [$x, $y - 10];
+		$plinthFoot[] = [$x, $y + 6];
+	}
+}
+$plinth = pts(array_merge($plinthTop, [[430, at($crown, 430) - 10], [430, at($crown, 430) + 6]], array_reverse($plinthFoot)), true);
+// the great hall
 $castle .= 'M150 ' . $wallTop . 'V430H330V' . $wallTop . 'Z';
 $roofs .= 'M140 432L240 352L340 432Z';
+foreach ([0.45, 0.72] as $t) {
+	$courses .= 'M' . f(240 - 100 * $t) . ' ' . f(352 + 80 * $t) . 'H' . f(240 + 100 * $t);
+}
 foreach ([[180, 470], [222, 470], [264, 470], [306, 470]] as [$x, $y]) {
 	$win .= '<rect x="' . $x . '" y="' . $y . '" width="7" height="16" rx="3.5"/>';
 }
-foreach ([[20, 46, 400, 70], [110, 40, 430, 60], [372, 52, 372, 78], [440, 38, 470, 52]] as [$x, $w, $top, $rh]) {
-	$castle .= 'M' . f($x - $w / 2) . ' ' . f($wallTop + 30) . 'V' . f($top) . 'H' . f($x + $w / 2) . 'V' . f($wallTop + 30) . 'Z';
+// the towers [x, width, top, roof height]; the corner turret (last) stands on the wall's end, flush with its edge
+foreach ([[20, 46, 400, 70], [110, 40, 430, 60], [372, 52, 372, 78], [417, 26, 476, 48]] as $n => [$x, $w, $top, $rh]) {
+	$foot = $wallTop + 30;
+	$apex = $top - 3 - $rh;
+	$castle .= 'M' . f($x - $w / 2) . ' ' . f($foot) . 'V' . f($top) . 'H' . f($x + $w / 2) . 'V' . f($foot) . 'Z';
 	$castle .= 'M' . f($x - $w / 2 - 3) . ' ' . f($top + 6) . 'V' . f($top - 4) . 'H' . f($x + $w / 2 + 3) . 'V' . f($top + 6) . 'Z';
-	$roofs .= 'M' . f($x - $w / 2 - 6) . ' ' . f($top - 3) . 'L' . f($x) . ' ' . f($top - 3 - $rh) . 'L' . f($x + $w / 2 + 6) . ' ' . f($top - 3) . 'Z';
-	$rims .= '<path d="M' . f($x + $w / 2) . ' ' . f($wallTop + 20) . 'V' . f($top) . 'M' . f($x) . ' ' . f($top - 3 - $rh) . 'L' . f($x + $w / 2 + 6) . ' ' . f($top - 3) . '"/>';
+	$roofs .= 'M' . f($x - $w / 2 - 6) . ' ' . f($top - 3) . 'L' . f($x) . ' ' . f($apex) . 'L' . f($x + $w / 2 + 6) . ' ' . f($top - 3) . 'Z';
+	$rims .= '<path d="M' . f($x + $w / 2) . ' ' . f($wallTop + 20) . 'V' . f($top) . 'M' . f($x) . ' ' . f($apex) . 'L' . f($x + $w / 2 + 6) . ' ' . f($top - 3) . '"/>';
+	$shade .= '<rect x="' . f($x - $w / 2) . '" y="' . f($top + 6) . '" width="' . f($w) . '" height="' . f($foot - $top - 6) . '"/>';
+	for ($cx = $x - $w / 2 - 1; $cx < $x + $w / 2 - 1; $cx += 6) {
+		$dark .= 'M' . f($cx) . ' ' . f($top + 6) . 'h3v5h-3Z';
+	}
+	foreach ([0.4, 0.66, 0.86] as $t) {
+		$half = ($w / 2 + 6) * $t;
+		$courses .= 'M' . f($x - $half) . ' ' . f($apex + $rh * $t) . 'H' . f($x + $half);
+	}
+	if ($n === 1 || $n === 3) { // the towers without a pennant: a gilded spike with a ball
+		$finials .= '<path d="M' . f($x) . ' ' . f($apex) . 'V' . f($apex - 9) . '"/><circle cx="' . f($x) . '" cy="' . f($apex - 10.5) . '" r="1.8" stroke="none" fill="#e6c36a"/>';
+	}
 	for ($yy = $top + 26; $yy < $wallTop - 10; $yy += 46) {
 		if (rnd() < 0.8) {
 			$win .= '<rect x="' . f($x - 3) . '" y="' . f($yy) . '" width="6" height="12" rx="3"/>';
 		}
 	}
+	if ($n < 3) { // an arrow slit low on the big towers
+		$dark .= 'M' . f($x - 1) . ' ' . f($wallTop + 6) . 'h2v14h-2Z';
+	}
 }
+// arrow slits in the curtain wall between the towers
+foreach ([56, 74, 140, 339] as $x) {
+	$dark .= 'M' . $x . ' ' . ($wallTop + 12) . 'h2v13h-2Z';
+}
+// the keep
 $kx = 250;
 $castle .= 'M' . ($kx - 34) . ' 440V280H' . ($kx + 34) . 'V440Z M' . ($kx - 40) . ' 286V272H' . ($kx + 40) . 'V286Z';
 for ($x = $kx - 40; $x < $kx + 40; $x += 11) {
 	$castle .= 'M' . $x . ' 272h6v-8h-6Z';
 }
+for ($x = $kx - 38; $x < $kx + 38; $x += 7) {
+	$dark .= 'M' . $x . ' 286h3v5h-3Z';
+}
 $castle .= 'M' . ($kx - 18) . ' 264V200H' . ($kx + 18) . 'V264Z';
 $roofs .= 'M' . ($kx - 24) . ' 202L' . $kx . ' 112L' . ($kx + 24) . ' 202Z';
+foreach ([0.42, 0.7] as $t) {
+	$courses .= 'M' . f($kx - 24 * $t) . ' ' . f(112 + 90 * $t) . 'H' . f($kx + 24 * $t);
+}
 $castle .= 'M' . ($kx - 1.5) . ' 114V46h3V114Z'; // the flag pole on the spire
 $rims .= '<path d="M' . ($kx + 34) . ' 430V280M' . ($kx + 18) . ' 262V200M' . $kx . ' 112L' . ($kx + 24) . ' 202"/>';
+$shade .= '<rect x="' . ($kx - 34) . '" y="292" width="68" height="138"/><rect x="' . ($kx - 18) . '" y="200" width="36" height="64"/>';
 foreach ([[$kx - 4, 300], [$kx - 4, 352], [$kx - 4, 404], [$kx - 3, 222]] as [$x, $y]) {
 	$win .= '<rect x="' . $x . '" y="' . $y . '" width="8" height="16" rx="4"/>';
 }
-$body[] = '<path d="' . $castle . '" fill="url(#g-wall)"/>';
+$body[] = '<path d="' . $wall . '" fill="url(#g-castle)"/>';
+$body[] = '<g clip-path="url(#wallclip)"><path d="' . $stones . '" stroke="#090c2a" stroke-width="1" fill="none" opacity=".55"/>'
+	. '<path d="' . $plinth . '" fill="#070920" opacity=".45"/></g>';
+$body[] = '<path d="' . $castle . '" fill="url(#g-castle)"/>';
+$body[] = '<g fill="url(#g-round)">' . $shade . '</g>';
 $body[] = '<path d="' . $roofs . '" fill="url(#g-roof)"/>';
+$body[] = '<path d="' . $courses . '" stroke="#0b0f33" stroke-width="1.2" fill="none" opacity=".6"/>';
+$body[] = '<path d="' . $dark . '" fill="#06081d"/>';
 $body[] = '<g fill="none" stroke="#cfd5ff" stroke-width="2" opacity=".62" filter="url(#softglow)">' . $rims . '</g>';
+$body[] = '<g stroke="#d9b45a" stroke-width="1.8" fill="none" stroke-linecap="round" filter="url(#softglow)">' . $finials . '</g>';
 $body[] = '<ellipse cx="230" cy="420" rx="260" ry="110" fill="url(#warm)" opacity=".13"/>';
+// the gate at the corner turret's foot, where the lantern path starts, and braziers on the wall walk
+$win .= '<path d="M411 558V545a6 6 0 0 1 12 0V558Z"/>';
+foreach ([64, 140, 338] as $x) {
+	$win .= '<circle cx="' . $x . '" cy="' . ($wallTop - 12) . '" r="2.2"/>';
+}
+$body[] = '<ellipse cx="417" cy="560" rx="26" ry="9" fill="url(#warm)" opacity=".3"/>';
 $body[] = '<g fill="#ffd27a" filter="url(#lightglow)">' . $win . '</g>';
+$body[] = '<path d="M411 558V545a6 6 0 0 1 12 0V558" fill="none" stroke="#06081d" stroke-width="2"/>';
 // LunarisOT's banner on the keep: navy, gold edged, waving toward the moon, our full moon on it (owner, 2026-10-02)
 $fx = $kx + 1.5;
 $flag = 'M' . $fx . ' 50C' . ($fx + 24) . ' 40 ' . ($fx + 44) . ' 60 ' . ($fx + 70) . ' 50C' . ($fx + 78) . ' 47 ' . ($fx + 84) . ' 46 ' . ($fx + 88) . ' 47'
@@ -612,6 +800,31 @@ for ($i = 0; $i < 54; $i++) {
 	$flies .= '<circle cx="' . f($x) . '" cy="' . f($y) . '" r="' . f($r * 3.2) . '" fill="url(#fly)" opacity="' . number_format(rnd(0.4, 0.85), 2) . '"/><circle cx="' . f($x) . '" cy="' . f($y) . '" r="' . f($r * 0.4) . '" fill="#fbffe0"/>';
 }
 $body[] = $flies;
+// a few more, farther away so smaller and dimmer: around the cliff's trees, the near banks' trees, and just over the
+// lake's edge with a faint reflection in the water (owner, 2026-10-03: "a bit more lantern fly effect near the trees
+// and near the lake, don't over do it"). Drawn last, so nothing before them moves.
+$spots = [];
+for ($i = 0; $i < 10; $i++) {
+	$spots[] = [rnd(20, 470), rnd(600, 860), rnd(1.3, 2.4), false];
+}
+for ($i = 0; $i < 10; $i++) {
+	$left = rnd() < 0.5;
+	$spots[] = [$left ? rnd(80, 880) : rnd(1920, 2480), rnd(1110, 1225), rnd(1.7, 2.9), false];
+}
+for ($i = 0; $i < 12; $i++) {
+	$left = rnd() < 0.5;
+	$spots[] = [$left ? rnd(580, 1000) : rnd(1880, 2300), rnd(WATER - 36, WATER + 26), rnd(1.3, 2.3), true];
+}
+$far = '';
+$glints = '';
+foreach ($spots as [$x, $y, $r, $overWater]) {
+	$o = rnd(0.35, 0.7);
+	$far .= '<circle cx="' . f($x) . '" cy="' . f($y) . '" r="' . f($r * 3) . '" fill="url(#fly)" opacity="' . number_format($o, 2) . '"/><circle cx="' . f($x) . '" cy="' . f($y) . '" r="' . f($r * 0.4) . '" fill="#fbffe0" opacity=".9"/>';
+	if ($overWater && $y < WATER - 2) {
+		$glints .= '<circle cx="' . f($x) . '" cy="' . f(2 * WATER - $y) . '" r="' . f($r * 2.2) . '" fill="url(#fly)" opacity="' . number_format($o * 0.4, 2) . '"/>';
+	}
+}
+$body[] = '<g filter="url(#blur2)">' . $glints . '</g>' . $far;
 
 $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . W . ' ' . H . '" width="' . W . '" height="' . H . '">'
 	. '<defs>' . implode('', $defs) . '</defs>' . implode("\n", $body) . '</svg>';
