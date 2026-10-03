@@ -1,7 +1,7 @@
 # Phase 4 (Android, deploy/ltc/ANDROID.md): checks a built Lunaris Client APK without a phone: our signature, name,
-# package id and version, the phones it runs on, the game package inside (our server address, our helpers, no bot, no
-# Wheel of Destiny window, no proprietary fonts, our 15.11 graphics, no sounds: owner D34), stored for the app's
-# in-memory load, and its checksum file.
+# package id and version, the phones it runs on, the game package inside (our server address, our helpers, no bot, our
+# own Wheel of Destiny window without OTClient's, no proprietary fonts, our 15.11 graphics, no sounds: owner D34),
+# stored for the app's in-memory load, and its checksum file.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\p4_android_apk.ps1 [-Sounds] [-Apk <file>] [-LoginUrl http://127.0.0.1:8088/login]
 # Two downloads (owner, 2026-10-01): LunarisClient-<version>-android.apk without the sounds (the default here) and
 # LunarisClient-<version>-android-sounds.apk with them (-Sounds).
@@ -54,6 +54,15 @@ Check (($badging -match "^application-icon-\d+:'res/mipmap-[^']*/ic_launcher\.(p
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($Apk)
 try {
+	# the start-up change (owner D57): our class, called by the app's start, unpacks a new package after an update
+	$dexText = ''
+	foreach ($dex in @($zip.Entries | Where-Object { $_.FullName -match '^classes\d*\.dex$' })) {
+		$ms = New-Object IO.MemoryStream
+		$s = $dex.Open(); $s.CopyTo($ms); $s.Dispose()
+		$dexText += [Text.Encoding]::ASCII.GetString($ms.ToArray())
+	}
+	Check ($dexText.Contains('Lcom/otclient/LunarisStartup;') -and $dexText.Contains('refreshGameData') -and $dexText.Contains('lunaris-version.txt')) 'the app unpacks a new game package after an update (LunarisStartup, D57)'
+	Check ($dexText.Contains('waitForGameThread')) 'the start-up race fixed: the app waits for the game thread before nativeInit (every start after the first crashed on the emulator)'
 	$data = $zip.GetEntry('assets/data.zip')
 	Check ($null -ne $data) 'assets/data.zip (the game package)'
 	Check ($data.CompressedLength -eq $data.Length) 'the game package is stored, not compressed again (the app reads it whole into memory)'
@@ -64,6 +73,11 @@ try {
 $inner = [IO.Compression.ZipFile]::OpenRead($tmp)
 try {
 	$names = $inner.Entries | ForEach-Object { $_.FullName }
+	# the package's last entry: the version it belongs to (the app compares it at start, D57)
+	$versionCode = [regex]::Match(($badging -join "`n"), "versionCode='(\d+)'").Groups[1].Value
+	$last = $inner.Entries[$inner.Entries.Count - 1]
+	$markerText = if ($last.FullName -eq 'lunaris-version.txt') { $r2 = New-Object IO.StreamReader ($last.Open()); $r2.ReadToEnd().Trim(); $r2.Dispose() } else { '' }
+	Check ($markerText -ne '' -and $markerText -eq $versionCode) "the package ends with lunaris-version.txt = the version code ($markerText, app $versionCode)"
 	$reader = New-Object IO.StreamReader ($inner.GetEntry('init.lua').Open())
 	$init = $reader.ReadToEnd()
 	$reader.Dispose()
@@ -74,9 +88,16 @@ try {
 	$helperFiles = 'helpers.otmod', 'settings.lua', 'presence.lua', 'engine.lua', 'window.lua', 'helper_data.lua', 'helpers.otui', 'helper_styles.otui' | ForEach-Object { "modules/game_lunaris_helpers/$_" }
 	$helperMissing = @($helperFiles | Where-Object { $names -notcontains $_ }) + @('data/styles/41-lunaris-controls.otui', 'data/images/lunaris/helper_on.png', 'data/images/lunaris/window.png' | Where-Object { $names -notcontains $_ })
 	Check ($helperMissing.Count -eq 0) ('the Helper (D43, D46, D47): its module, controls and art' + $(if ($helperMissing.Count) { '; missing ' + ($helperMissing -join ', ') } else { '' }))
+	# our own Wheel of Destiny window (D52); OTClient's module and its pictures are under a proprietary licence and stay
+	# out; the wheel's original icons are unpacked from the Standard Client at build time (owner D56)
 	$wheel = $inner.GetEntry('modules/game_wheel/wheel.lua')
 	$wheelText = if ($wheel) { (New-Object IO.StreamReader ($wheel.Open())).ReadToEnd() } else { '' }
-	Check ($wheelText -match 'Lunaris Client') 'the Wheel of Destiny module is our stub (OTClient''s is under a proprietary licence)'
+	$wheelFiles = 'wheel.otmod', 'wheel.lua', 'wheel.otui', 'wheel.mobile.otui', 'wheel_styles.otui', 'wheel_data.lua', 'wheel_model.lua', 'wheel_protocol.lua', 'wheel_codec.lua', 'wheel_view.lua', 'wheel_canvas.lua', 'wheel_atelier.lua', 'wheel_workshop.lua', 'wheel_presets.lua', 'wheel_texts.lua', 'wheel_ui.lua', 'wheel_cip.lua', 'wheel_icons.lua', 'wheel_geometry_361.lua', 'wheel_geometry_431.lua', 'wheel_geometry_523.lua' | ForEach-Object { "modules/game_wheel/$_" }
+	$wheelMissing = @($wheelFiles | Where-Object { $names -notcontains $_ })
+	Check ($wheelText -match 'Lunaris Client: the Wheel of Destiny window' -and $wheelMissing.Count -eq 0) ('the Wheel of Destiny window is our own (D52)' + $(if ($wheelMissing.Count) { '; missing ' + ($wheelMissing -join ', ') } else { '' }))
+	Check (-not ($names -like 'data/images/game/wheel/*') -and -not ($names -contains 'data/json/SkillwheelStringsJsonLibrary.json')) 'no pictures or texts of OTClient''s proprietary wheel'
+	$cip = @($names -like 'data/images/lunaris/wheel/cip/*.png').Count
+	Check ($cip -eq 14) "the wheel's original icons (D56): $cip of 14"
 	# only Lato Bold, the login screen's font (owner's pick 2026-10-02, SIL Open Font License), with its licence beside it
 	$otherFonts = @($names -like 'data/fonts/*.ttf' | Where-Object { $_ -ne 'data/fonts/ttf/lato-bold.ttf' })
 	Check ($otherFonts.Count -eq 0) ('no TrueType fonts but Lato Bold (Microsoft and unknown licences dropped)' + $(if ($otherFonts.Count) { ': ' + ($otherFonts -join ', ') } else { '' }))

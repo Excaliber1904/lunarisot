@@ -1,7 +1,8 @@
 # Lunaris Client for Android
 
 The Android app is OTClient 4.1's own release app (github.com/opentibiabr/otclient, MIT) with our game package, name,
-icon and package id, signed with LunarisOT's own key. Nothing is recompiled: only the app's files, name and icon change.
+icon and package id, signed with LunarisOT's own key. Nothing is recompiled; the app's code is OTClient's but for one
+small class of ours, called twice at start (`android/LunarisStartup.smali`, below).
 Built by `deploy\ltc\build-ltc.ps1 -Android` from the same files as the Windows Lunaris Client (one source of truth:
 the overlay `deploy\ltc\client\` and the checked text patches), and by `deploy\build-bundle.ps1 -Domain` when the
 signing key is on the PC.
@@ -39,9 +40,28 @@ package id). Output: both APKs and a `.sha256` file for each in `deploy\out\`. C
 **Every new release for players needs a higher `-AndroidVersionCode`** (2, 3, ...): Android refuses to install an
 older version code over a newer one. The same code installs as a reinstall.
 
+**Our start-up class** (`android/LunarisStartup.smali`, wheel chat 2026-10-03; apktool assembles it, the build adds two
+calls to OTClient's `MainActivity.onCreate`):
+- **An update unpacks its new game files (owner D57).** OTClient unpacks `assets/data.zip` into the app's
+  `files/game_data` only when `game_data/init.lua` is missing, so an update kept the first install's files. The build
+  writes `lunaris-version.txt` (the version code) as the package's last entry; at start, when `game_data` has no such
+  file or another version's, `game_data` goes and OTClient unpacks the new package (also after an unpacking that was
+  cut short). The player's settings are in `files/.lunarisclient`, outside it: they stay.
+- **OTClient 4.1's start-up race.** `onCreate` starts the game thread, then calls `nativeInit`, which reads a pointer the
+  game thread sets when it begins; on the emulator every start after the first lost that race and crashed (Android
+  14's runtime app image makes the Java side fast; the version 3 APK too). The class waits 250 ms before `nativeInit`.
+
+**Testing on the emulator** (`LunarisPhone`, D53): a test build with the phone test mod
+(`build-ltc.ps1 -Out <repo>\deploy\out\phone -SettingsName lunarisclient-wheel -Android -AndroidVersionCode <n>
+-TestMods <repo>\deploy\ltc\feasibility\phone_test`), then `deploy\ltc\feasibility\phone.ps1 -Do install|start|files|
+login|lua|tap|tapid|hold|drag|shot|logcat` one step at a time: `login` logs a bot account in through `adb reverse`
+(the password goes from `setup\bot-accounts.local.sql` into a file on the phone, never printed, removed after), `lua`
+runs client Lua and `geo()` tells where a widget is, so taps hit it at any scale. Pictures go to `logs\phone-<date>`.
+
 Check a built APK without a phone: `deploy\tests\p4_android_apk.ps1` (and `-Sounds` for the other file): our signature,
-name, package id, version, Android 5+, 64-bit, the icon, our login address in `init.lua`, our helpers, no bot, our
-Wheel of Destiny stub, no proprietary fonts, our 15.11 graphics, sounds only in the `-sounds` file, the package stored.
+name, package id, version, Android 5+, 64-bit, the icon, the start-up class and the package's version file, our login
+address in `init.lua`, our helpers, no bot, our own Wheel of Destiny window (no OTClient wheel art, the 14 original
+icons), no proprietary fonts, our 15.11 graphics, sounds only in the `-sounds` file, the package stored.
 
 Tools (owner-approved downloads, git-ignored, in `tools\`): `jdk17` (Microsoft Build of OpenJDK 17.0.20.1, GPLv2 with
 the Classpath Exception), `android-sdk\build-tools\36.1.0` (Google's zipalign, apksigner, aapt2; Android SDK License),

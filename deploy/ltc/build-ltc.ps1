@@ -57,8 +57,9 @@ $apk = [IO.Compression.ZipFile]::OpenRead("$tmp\android\app-release.apk")
 try { [IO.Compression.ZipFileExtensions]::ExtractToFile($apk.GetEntry('assets/data.zip'), "$tmp\data.zip", $true) } finally { $apk.Dispose() }
 [IO.Compression.ZipFile]::ExtractToDirectory("$tmp\data.zip", $stage)
 
-# 2. what LTC leaves out: the bot (cavebot/targeting, D6) and the Wheel of Destiny window (proprietary licence,
-#    replaced by our stub), plus the Microsoft and unknown-licence TrueType fonts the client does not need
+# 2. what LTC leaves out: the bot (cavebot/targeting, D6) and OTClient's Wheel of Destiny window (proprietary licence,
+#    replaced by our own, the overlay's modules/game_wheel), plus the Microsoft and unknown-licence TrueType fonts the
+#    client does not need
 Remove-Item "$stage\mods\game_bot" -Recurse -Force
 Remove-Item "$stage\modules\game_wheel" -Recurse -Force
 # the art and data that came with OTClient's proprietary wheel window (its PR #1578 brought the module and these
@@ -218,7 +219,7 @@ local default_info = {
     {
         image = "images/randomhint",
         Title = "Wheel of Destiny",
-        description = "The Wheel of Destiny window is not in the Lunaris Client. Set your wheel in the Standard Client: your choices are saved on your character."
+        description = "From level 51, once promoted: open the Wheel of Destiny (the top bar or Ctrl+Shift+W) to spend your promotion points, socket gems and upgrade mods."
     },
 }
 '@
@@ -373,12 +374,20 @@ function New-DataZip([string]$path, [bool]$sounds) {
 		[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $rel, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
 		$entries++
 	}
+	# the last entry: the version the files belong to (owner D57; android\LunarisStartup.smali unpacks the package again
+	# when it is missing or another version's)
+	$marker = $archive.CreateEntry('lunaris-version.txt')
+	$writer = New-Object IO.StreamWriter ($marker.Open())
+	$writer.Write("$AndroidVersionCode`n")
+	$writer.Dispose()
+	$entries++
 	$archive.Dispose()
 	$stream.Dispose()
 	"data.zip ({0}): {1} files, {2:N1} MB" -f $(if ($sounds) { 'with sounds' } else { 'without sounds' }), $entries, ((Get-Item $path).Length / 1MB)
 }
 
-# 8. OTClient's release APK, opened with apktool (resources and manifest; the code stays as built)
+# 8. OTClient's release APK, opened with apktool (resources, manifest and code; the code stays OTClient's but for one
+#    call at start, below)
 [IO.Compression.ZipFile]::ExtractToDirectory($androidZip, "$atmp\release")
 $apkDir = "$atmp\apk"
 Invoke-Tool "$jdk\bin\java.exe" @('-jar', "`"$apktool`"", 'd', '-f', '--frame-path', "`"$atmp\framework`"", '-o', "`"$apkDir`"", "`"$atmp\release\app-release.apk`"") 'apktool-decode' | Out-Null
@@ -389,6 +398,13 @@ function Edit-Apk([string]$file, [string]$pattern, [string]$replacement, [int]$e
 	if ($count -ne $expected) { throw "Android patch for $file matched $count times (expected $expected): $pattern" }
 	[IO.File]::WriteAllText($path, [regex]::Replace($text, $pattern, $replacement), (New-Object Text.UTF8Encoding $false))
 }
+# an updated app unpacks its new game package (owner D57): our class, called first thing in the app's start
+Copy-Item "$PSScriptRoot\android\LunarisStartup.smali" "$apkDir\smali\com\otclient\LunarisStartup.smali" -Force
+Edit-Apk 'smali\com\otclient\MainActivity.smali' '(\r?\n)(\s*)(invoke-super \{p0, p1\}, Lcom/google/androidgamesdk/GameActivity;->onCreate\(Landroid/os/Bundle;\)V)' '${1}${2}invoke-static {p0}, Lcom/otclient/LunarisStartup;->refreshGameData(Landroid/content/Context;)V${1}${1}${2}${3}'
+# OTClient 4.1's start-up race (wheel chat, 2026-10-03): nativeInit reads a pointer the game thread sets when it starts;
+# a fast start got there first and crashed (every start after the first on the emulator, Android 14's runtime app image
+# making the Java side fast; the version 3 APK too). A short wait first (LunarisStartup.waitForGameThread)
+Edit-Apk 'smali\com\otclient\MainActivity.smali' '(\r?\n)(\s*)(invoke-virtual \{v2\}, Lcom/otclient/AndroidManager;->nativeInit\(\)V)' '${1}${2}invoke-static {}, Lcom/otclient/LunarisStartup;->waitForGameThread()V${1}${1}${2}${3}'
 # the app's name on the phone, its own package id (installs beside a stock OTClient; one id for every update), version
 Edit-Apk 'res\values\strings.xml' '<string name="app_name">otclient</string>' '<string name="app_name">Lunaris Client</string>'
 Edit-Apk 'AndroidManifest.xml' 'com\.github\.otclient' 'com.lunarisot.client' 4

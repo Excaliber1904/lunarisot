@@ -1,0 +1,9 @@
+Module
+  name: lunaris_phone_test
+  description: Lunaris Client phone test, driven over adb by deploy/ltc/feasibility/phone-run.ps1 (test builds only)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ phone_test ]
+  @onLoad: LunarisPhoneTest.init()
+  @onUnload: LunarisPhoneTest.terminate()
