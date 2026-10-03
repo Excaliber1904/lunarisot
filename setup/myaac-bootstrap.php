@@ -528,9 +528,20 @@ foreach ([
 	['where-your-money-goes', "<h3>What money can't buy</h3>", "<h3>What Money Can't Buy</h3>"],
 	// outfit and mount pictures come from our own server since 2026-10-02 (website/plugins/lunaris-site/lib/Outfit.php)
 	['privacy', "<p>Pages that show a character's outfit load that picture from an outfit picture service (outfit-images.ots.me), which sees your IP address like any site you visit. We never sell or share your data for advertising.</p>", "<p>Every picture on our pages, outfits included, comes from our own server: no picture service sees your visit. We never sell or share your data for advertising.</p>"],
+	// until the owner's e-mail is in config.lua the pages named "the support address on this page", which is nowhere on
+	// them (2026-10-03, with the Server Rules v2 below)
+	['terms', '{% else %}the support address on this page (published before the launch){% endif %}', '{% else %}our support e-mail (shown here before the launch){% endif %}'],
+	['refunds', '{% else %}the support address on this page (published before the launch){% endif %}', '{% else %}our support e-mail (shown here before the launch){% endif %}'],
+	['privacy', '{% else %}the support address on this page (published before the launch){% endif %}', '{% else %}our support e-mail (shown here before the launch){% endif %}'],
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
+// Server Rules v2 (owner, 2026-10-03: "better wording so people understand things better"; setup/trust-pages.php): plain
+// lines led by their point in bold, the Lunaris Client our official client and the 15.11 client the Standard Client
+// (D32), and the owner's four additions (team checks, how to report, what a broken rule brings, a changed client is a
+// bot). Swapped in only while the page is still exactly our previous version (v1 with the D48 Helper line, after the
+// replacements above; its MD5 without carriage returns), so a page the owner edited in Admin > Pages is left alone.
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'rules' AND MD5(REPLACE(body, CHAR(13), '')) = 'a5d69ee27db5d753b9db61e296c609ba'")->execute([$trustPages['rules'][1]]);
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 $pdo->exec("UPDATE guilds SET description = 'This guild has not written its description yet.' WHERE description = 'New guild. Leader must edit this text :)'");
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under

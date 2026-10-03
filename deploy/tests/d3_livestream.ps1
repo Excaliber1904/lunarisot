@@ -52,7 +52,7 @@ $names = @($open.playdata.characters | ForEach-Object { $_.name })
 Check ($names -contains 'Bot Tester 1') "login server while streaming: @livestream lists Bot Tester 1 ($($names -join ', '))"
 $html = Page
 Check ($html.Contains('Bot Tester 1') -and $html.Contains('Free to Watch')) 'website /livestreams: Bot Tester 1, Free to Watch'
-Check ($html.Contains('Official client') -or $html.Contains('Lunaris Client')) 'website: says which client to watch with'
+Check ($html.Contains('Standard Client') -or $html.Contains('Lunaris Client')) 'website: says which client to watch with'
 $v1 = Start-Viewer 'viewer1' 'watch' 60
 
 $passwordPhase = Wait-Phase 'password' 90

@@ -5,42 +5,72 @@
 // reviews them (and may have them checked) before going live.
 //
 // setup/myaac-bootstrap.php adds each page when it is missing and replaces MyAAC's default rules. After that the
-// pages are edited in Admin > Pages, and the bootstrap leaves them alone.
+// pages are edited in Admin > Pages, and the bootstrap leaves them alone (it only swaps in a newer version of ours, or
+// exact lines, while a page still holds our previous text).
+//
+// Server Rules v2 (owner, 2026-10-03: "better wording so people understand things better"): one idea per line, each
+// line led by its point in bold; the Lunaris Client is "our official client", the 15.11 client the Standard Client
+// (D32); the owner's four additions: team checks, how to report, what a broken rule brings, a changed client is a bot.
+// Every fact is the game's own and deploy/tests/p5_rules_page.php checks it against the code: the Helper
+// (deploy/ltc/client/modules/game_lunaris_helpers/engine.lua, D43, D46-D48), !report and !here
+// (data/libs/systems/anti_bot.lua), the forced rename (/namelock), bans per account (/ban).
 
-$contact = '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}the support address on this page (published before the launch){% endif %}';
+$contact = '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}';
 
 return [
 	'rules' => ['Server Rules', <<<HTML
-<!-- lunarisot-trust v1 -->
-<p>These rules keep {{ config.lua.serverName }} fair and friendly. Staff decide on warnings, bans and deletions depending on how serious a case is.</p>
+<!-- lunarisot-trust v2 -->
+<p>These rules keep {{ config.lua.serverName }} fair and friendly for everyone. They count in the game, on this website and on our Discord.</p>
 <h3>1. Play the Game Yourself</h3>
 <ul>
-<li>Bots, cavebots, macros and any program that plays for you are banned.</li>
-<li>Allowed: the official client, and the Lunaris Client with its built-in Helper (both on the Downloads page).</li>
-<li><b>The Helper</b> may heal and cure you, use potions, runes and food, keep you hasted or shielded, put your ring and amulet back on, change gold, skin corpses, train your magic level with a spell and start your next exercise weapon. <b>Attacking monsters with it (auto-target, spells and runes) is allowed only while you are at the keyboard:</b> it stops by itself after 5 minutes without keyboard or mouse, never walks, never attacks players and waits in arenas. After 15 minutes away everything stops but exercise training.</li>
-<li><b>Multi-client:</b> at most <b>2 characters online at the same time</b> per person, and each one played by hand.</li>
-<li>Using a bug on purpose (copying items, reaching places you shouldn't) gets you banned, and what you gained is removed. Report bugs instead: finding one is welcome.</li>
+<li><b>No bots.</b> Bots, cavebots, macros and any other program that plays for you are banned.</li>
+<li><b>Allowed clients:</b> the <b>Lunaris Client</b>, our official client, and the <b>Standard Client</b>, the regular 15.11 game client set up for {{ config.lua.serverName }}. Both are on the <a href="{{ getLink('downloads') }}">Downloads</a> page.</li>
+<li><b>The Helper in the Lunaris Client is allowed.</b> It can heal and cure you, use potions, runes and food, keep haste and magic shield up, keep your ring and amulet on, change gold, skin corpses, and train your skills and magic level.</li>
+<li><b>The Helper may attack monsters only while you are at the keyboard.</b> After 5 minutes without a key press, click or tap, its attacks (auto-target, attack spells and runes) stop by themselves. After 15 minutes the whole Helper stops, except exercise training.</li>
+<li><b>The Helper never walks for you and never attacks players.</b> In arenas it pauses completely, healing too, so fights between players stay fair.</li>
+<li><b>Only the Helper as we ship it is allowed.</b> A changed Lunaris Client that does more (for example walks, hunts while you are away or heals in arenas) counts as a bot.</li>
+<li><b>Multi-client:</b> up to <b>2 characters online at the same time</b> per person. Play each of them yourself.</li>
+<li><b>Bugs:</b> using a bug on purpose (for example to copy items or to reach places you shouldn't) gets you banned, and everything you gained with it is taken away. <b>Report bugs instead:</b> we're glad when you find one.</li>
 </ul>
 <h3>2. Names</h3>
 <ul>
-<li>No names that insult, are racist, sexual or hateful, or look like staff (GM, CM, God, Admin, Support).</li>
-<li>Such characters are renamed or deleted.</li>
+<li>No names that insult anyone, or that are racist, sexual or hateful.</li>
+<li>No names that look like staff, such as GM, CM, God, Admin or Support.</li>
+<li><b>Staff can lock a name like that.</b> The character then stays in its temple until you pick a new name, and the name change is free. Staff may also delete such a character.</li>
 </ul>
 <h3>3. Behaviour</h3>
 <ul>
-<li>No harassment, hate speech, threats, spam, or advertising for other servers.</li>
-<li>Never pretend to be staff. <b>Staff never ask for your password.</b></li>
+<li>No harassment, hate speech or threats.</li>
+<li>No spam, and no advertising for other servers.</li>
+<li><b>Never pretend to be staff.</b> The <a href="{{ getLink('team') }}">Support List</a> shows who our staff are.</li>
+<li><b>Staff never ask for your password.</b> Anyone who does is not staff.</li>
 </ul>
 <h3>4. Accounts and Trading</h3>
 <ul>
-<li>Keep your password to yourself. If you share your account, what happens to it is your responsibility.</li>
-<li><b>Real-money trading is forbidden:</b> selling or buying characters, items or gold for real money outside the game gets the accounts involved banned.</li>
-<li>Trades inside the game are your own choice: staff do not return items or gold lost to scams.</li>
+<li><b>Keep your password to yourself.</b> If you share your account, you are responsible for what happens to it.</li>
+<li><b>No trading for real money.</b> Buying or selling characters, items or gold for real money gets every account involved banned.</li>
+<li><b>Trades in the game are your own choice.</b> Staff don't give back items or gold lost to scams.</li>
 </ul>
 <h3>5. PvP</h3>
-<p>On this world (Optional PvP) players cannot attack each other outside arenas.</p>
-<h3>6. Appeals</h3>
-<p>Write to {$contact} with your character name. Staff answer every appeal.</p>
+<p>{{ config.lua.serverName }} is an <b>Optional PvP</b> world: players can't attack each other outside arenas.</p>
+<h3>6. Team Checks</h3>
+<ul>
+<li>Now and then a team member checks that you are really playing. A message on your screen asks you to <b>say <code>!here</code> in the chat within 5 minutes</b>.</li>
+<li><b>Type <code>!here</code> and play on.</b> A character that keeps hunting without answering gets a closer look.</li>
+<li>A team check also pauses the Helper's attacks until you press a key, click or tap.</li>
+</ul>
+<h3>7. If You Break a Rule</h3>
+<ul>
+<li>Staff decide by how serious it is: a warning, a ban for some days, or a permanent ban.</li>
+<li><b>A ban covers the whole account:</b> every character on it.</li>
+<li>Bans are listed on the <a href="{{ getLink('bans') }}">Bans</a> page.</li>
+</ul>
+<h3>8. Reports and Appeals</h3>
+<ul>
+<li><b>Report a player</b> (a bot, a scam, a bad name): in the game, type <code>!report</code> with the name and the reason, for example <code>!report Some Name, never answers</code>. Only the team sees reports, and the player is never told. You can report from level 20, up to 5 players a day.</li>
+<li><b>Found a bug?</b> {% if config.social_discord is defined and config.social_discord %}Post it in #bug-reports on our <a href="{{ config.social_discord }}" target="_blank" rel="noopener">Discord</a>, or open a private ticket there for a bug that copies items or gold.{% else %}Write to {$contact}.{% endif %} Never tell other players how a bug works.</li>
+<li><b>Appeals:</b> write to {$contact} with your character name. Staff answer every appeal.</li>
+</ul>
 HTML],
 
 	'terms' => ['Terms of Service', <<<HTML

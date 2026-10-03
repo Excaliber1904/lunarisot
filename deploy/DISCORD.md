@@ -218,23 +218,25 @@ Discord needs at least 7, and 5 where everyone can write: #general, #help, #trad
 
 No rules inside the questions: Discord's own advice. At most 6 answers per question.
 
-**Rules Screening** (members accept the rules before they can talk). Turn it on, then paste these 14 rules,
-one per line:
+**Rules Screening** (members accept the rules before they can talk). Turn it on, then paste these 16 rules,
+one per line (Discord takes up to 16, each up to 300 letters):
 
 1. Play your characters yourself. No bots, cavebots or macros.
-2. Allowed: the official client and the Lunaris Client. Its Helper attacks only while you play.
-3. Up to 2 characters online at once, each played by hand.
-4. Using a bug on purpose is a ban. Report bugs instead.
-5. No trading for real money: every account involved is banned.
-6. Refunds follow the Refunds page on our website.
-7. Be respectful: no harassment, hate speech or threats.
-8. No scams. Staff don't return what scams take.
-9. No spam and no ads for other servers.
-10. No names that insult, are hateful or sexual, or look like staff.
-11. Never pretend to be staff. Staff never ask for your password.
-12. English in the main channels. Keep each channel on its topic.
-13. Never post personal data, yours or anyone's.
-14. Appeals: write to [support e-mail]. Full rules in #rules.
+2. Allowed: the Lunaris Client (our official client) and the Standard Client.
+3. The Lunaris Client's Helper attacks only while you play. A changed client that does more is a bot.
+4. Up to 2 characters online at once, each played by you.
+5. A team check in the game? Say !here within 5 minutes.
+6. Using a bug on purpose is a ban. Report bugs instead.
+7. No trading for real money: every account involved is banned.
+8. Refunds follow the Refunds page on our website.
+9. Be respectful: no harassment, hate speech or threats.
+10. No scams. Staff don't return what scams take.
+11. No spam and no ads for other servers.
+12. No names that insult, are hateful or sexual, or look like staff.
+13. Never pretend to be staff. Staff never ask for your password.
+14. English in the main channels. Keep each channel on its topic.
+15. Never post personal data, yours or anyone's.
+16. Appeals: write to [support e-mail]. Full rules in #rules.
 
 **Server Guide** (part of Onboarding):
 
@@ -246,27 +248,33 @@ Test it with your second account: join with the invite, answer the questions, ac
 
 ## Step 6: Texts to Paste
 
-### #rules (three messages)
+### #rules (four messages)
 
 ```
 # LunarisOT Rules
-These rules count in the game and here.
-Staff decide on warnings, bans and deletions.
+These rules count in the game, on our website and here.
 
 ## Play Fair
 - Play your characters yourself.
 - No bots, cavebots or macros.
-- Allowed: the official client.
-- Allowed: the Lunaris Client and its built-in Helper.
-- The Helper may attack monsters only while you play.
+- Allowed: the Lunaris Client, our official client.
+- Allowed: the Standard Client (the regular 15.11 client).
+- The Lunaris Client's Helper is allowed.
+- It may attack monsters only while you play.
 - It never walks and never attacks players.
+- In arenas it pauses, healing too.
+- A changed client that does more is a bot.
 - Up to 2 characters online at the same time.
-- Play each of them by hand.
+- Play each of them yourself.
+
+## Team Checks
+- A team member may ask you to say !here.
+- Say it in the game chat within 5 minutes.
 
 ## Bugs
 - Using a bug on purpose gets you banned.
 - What you gained with it is taken away.
-- Found a bug? Report it. That is welcome.
+- Found a bug? Post it in #bug-reports.
 - Serious bugs (copying items): open a ticket.
 - Never post how a bug is used.
 ```
@@ -277,7 +285,9 @@ Staff decide on warnings, bans and deletions.
 - No racist, sexual or hateful names.
 - No staff-like names (GM, CM, God, Admin, Support).
 - This counts for Discord names too.
-- Such names are changed or removed.
+- Staff can lock such a name in the game.
+- The character waits in its temple for a new name (free).
+- Staff may also delete such a character.
 
 ## Be Kind
 - No harassment, hate speech or threats.
@@ -311,6 +321,19 @@ Staff decide on warnings, bans and deletions.
 ## PvP
 - Lunara is Optional PvP.
 - Players can't attack each other outside arenas.
+```
+
+```
+## If You Break a Rule
+- Staff decide by how serious it is.
+- A warning, a ban for some days, or a permanent ban.
+- A ban covers the whole account.
+- Bans are listed on [website]/bans
+
+## Reports
+- Report a player in the game: !report name, reason
+- From level 20, up to 5 players a day.
+- Only the team sees reports.
 
 ## Discord
 - English in the main channels.
@@ -325,9 +348,11 @@ Staff decide on warnings, bans and deletions.
 ```
 
 These say the same as the website's Server Rules, Terms and Refunds pages (setup/trust-pages.php, owner
-decision D18). When those pages change, change these too. Both say the Lunaris Client (on the Downloads page)
-is allowed with its built-in Helper, which may attack monsters only while the player is at the keyboard (D43, D46: it
-stops by itself after 5 minutes without keyboard or mouse).
+decision D18; Server Rules v2, 2026-10-03). When those pages change, change these too. Both call the Lunaris Client
+our official client and the 15.11 client the Standard Client (D32), and say the Helper may attack monsters only while
+the player is at the keyboard (D43, D46: it stops by itself after 5 minutes without keyboard or mouse). The website
+says more (what the Helper may do, the team check, how to report); these are the short version.
+`deploy/tests/p5_rules_page.php` checks that both name the clients the same way.
 
 ### #welcome
 

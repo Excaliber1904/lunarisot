@@ -23,11 +23,14 @@ function get(string $path): array
 
 [$status, $html] = get('/downloads');
 check(str_contains($status, '200'), "/downloads answers ($status)");
-check(preg_match_all('/class="dl-client( dl-wide)?"/', $html) === 3 && substr_count($html, 'class="dl-client dl-wide"') === 1, 'three client cards (game client, Lunaris Client, and Android across the page)');
+check(preg_match_all('/class="dl-client( dl-wide)?"/', $html) === 3 && substr_count($html, 'class="dl-client dl-wide"') === 1, 'three client cards (Standard Client, Lunaris Client, and Android across the page)');
+// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client,
+// still "Recommended" until D44's switch; never "official" for the 15.11 client
+check(str_contains($html, '<b>Standard Client</b><span class="badge best">Recommended</span>') && str_contains($html, '<b>Lunaris Client</b><span class="badge">Official Client</span>') && !preg_match('/Game Client|official 15\.11/i', $html), 'the cards are named: Standard Client (Recommended) and Lunaris Client (Official Client)');
 check(!str_contains($html, 'bin\\client.exe</strong>'), "MyAAC's old database page is gone (the plugin's page shows)");
 
 $files = $root . '/website/files/';
-foreach (['LunarisOT-client.zip' => 'game client', 'LunarisClient-*-windows.zip' => 'Lunaris Client', 'LunarisClient-*-android.apk' => 'Android without sounds', 'LunarisClient-*-android-sounds.apk' => 'Android with sounds'] as $pattern => $label) {
+foreach (['LunarisOT-client.zip' => 'Standard Client', 'LunarisClient-*-windows.zip' => 'Lunaris Client', 'LunarisClient-*-android.apk' => 'Android without sounds', 'LunarisClient-*-android-sounds.apk' => 'Android with sounds'] as $pattern => $label) {
 	$found = glob($files . $pattern) ?: [];
 	usort($found, fn($a, $b) => filemtime($b) <=> filemtime($a));
 	if (!$found) {
@@ -56,7 +59,7 @@ foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know'
 	check(str_contains($html, $text), "the page says \"$text\"");
 }
 check(!preg_match('/class="(button|note)[ "]/', $html), 'no class the template also styles (button, note)');
-check(str_contains($html, 'Wheel of Destiny: set it in the game client'), 'the Lunaris Client card explains the Wheel of Destiny');
+check(str_contains($html, 'Wheel of Destiny: set it in the Standard Client'), 'the Lunaris Client card explains the Wheel of Destiny');
 
 // a changed file gets a new checksum (the cache follows size and time)
 $probe = $files . 'LunarisClient-0.0-android.apk';

@@ -88,7 +88,7 @@ echo (static function (): string {
 	if ($live) {
 		$rows = [];
 		foreach ($live as $row) {
-			$client = Kv::text($row['client'] ?? null) === 'lunaris' ? '<span class="ls-badge lunaris">Lunaris Client</span>' : '<span class="ls-badge">Official client</span>';
+			$client = Kv::text($row['client'] ?? null) === 'lunaris' ? '<span class="ls-badge lunaris">Lunaris Client</span>' : '<span class="ls-badge">Standard Client</span>'; // the 15.11 client's name (D32, 2026-10-03)
 			$access = (int)$row['status'] === 3 ? '<span class="ls-badge">Password</span>' : '<span class="ls-badge free">Free to Watch</span>';
 			$rows[] = [
 				'<b><a href="' . $e(getPlayerLink($row['name'], false)) . '">' . $e($row['name']) . '</a></b><br/><span class="muted">Level ' . number_format((int)$row['level']) . ' ' . $e($vocations[(int)$row['vocation']] ?? '') . '</span>',
