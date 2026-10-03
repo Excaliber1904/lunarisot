@@ -174,8 +174,8 @@ local default_info = {
     },
     {
         image = "images/randomhint",
-        Title = "Built-in Helpers",
-        description = "The Helpers button in the top bar can heal you, restore your mana, keep you hasted and keep a ring on. They are all off until you turn them on."
+        Title = "Built-in Helper",
+        description = "The Helper button in the top bar heals, eats, trains and, while you play, attacks monsters. Every part is off until you turn it on."
     },
     {
         image = "images/randomhint",

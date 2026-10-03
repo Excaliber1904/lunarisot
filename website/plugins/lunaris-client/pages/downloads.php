@@ -90,8 +90,8 @@ echo (static function (): string {
 	$cards = $client('official', 3059, 'Game Client', 'Recommended', true,
 		['Every feature of the game', 'Already set up for ' . $server],
 		[], 'bin\\client.exe');
-	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helpers Built In', false,
-		['Heal, mana, haste and ring helpers', 'Same account and characters'],
+	$cards .= $client('ltc', 25975, 'Lunaris Client', 'Helper Built In', false,
+		['Helper: healing, potions, food, training', 'Attacks monsters while you play', 'Same account and characters'],
 		['Wheel of Destiny: set it in the game client (it is saved on your character)'], 'LunarisClient.exe');
 	// Android (deploy/ltc/ANDROID.md), two downloads of the same app (owner, 2026-10-01): without sounds (recommended)
 	// and with them, each with what it gives and what the phone needs. The app keeps its whole game package in the phone's
@@ -103,7 +103,7 @@ echo (static function (): string {
 	];
 	$androidFiles = array_filter(array_intersect_key($files, $options));
 	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and Tablets</span></div></div><ul>';
-	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'Heal, mana, haste and ring helpers'] : ['Play on the go'] as $p) {
+	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'The same Helper as on a PC'] : ['Play on the go'] as $p) {
 		$android .= '<li>' . $e($p) . '</li>';
 	}
 	foreach ($androidFiles ? ['Android 5 or newer, 64-bit phone', 'Switch any time: install the other over it'] : ['Not ready yet: it will be listed here first'] as $n) {
@@ -149,8 +149,8 @@ echo (static function (): string {
 	$good = [
 		'Both clients work with the same account and characters.',
 		'Up to 2 characters online at once, each played by hand.',
-		'Helpers are allowed only as built into the Lunaris Client.',
-		'Other bots, cavebots and auto-targeting are not allowed.',
+		'Helpers are allowed only as built into the Lunaris Client: its Helper attacks monsters only while you are at the keyboard.',
+		'Other bots, cavebots and macros are not allowed.',
 		'To update, unzip over the old folder (phone: install the new app over the old one): your settings stay.',
 		'Problems? Ask in the Help channel in the game, or say !commands.',
 	];

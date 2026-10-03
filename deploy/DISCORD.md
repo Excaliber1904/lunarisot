@@ -221,8 +221,8 @@ No rules inside the questions: Discord's own advice. At most 6 answers per quest
 **Rules Screening** (members accept the rules before they can talk). Turn it on, then paste these 14 rules,
 one per line:
 
-1. Play your characters yourself. No bots, cavebots, auto-targeting or macros.
-2. Allowed: the official client and the Lunaris Client.
+1. Play your characters yourself. No bots, cavebots or macros.
+2. Allowed: the official client and the Lunaris Client. Its Helper attacks only while you play.
 3. Up to 2 characters online at once, each played by hand.
 4. Using a bug on purpose is a ban. Report bugs instead.
 5. No trading for real money: every account involved is banned.
@@ -255,9 +255,11 @@ Staff decide on warnings, bans and deletions.
 
 ## Play Fair
 - Play your characters yourself.
-- No bots, cavebots, auto-targeting or macros.
+- No bots, cavebots or macros.
 - Allowed: the official client.
-- Allowed: the Lunaris Client and its built-in helpers.
+- Allowed: the Lunaris Client and its built-in Helper.
+- The Helper may attack monsters only while you play.
+- It never walks and never attacks players.
 - Up to 2 characters online at the same time.
 - Play each of them by hand.
 
@@ -324,7 +326,8 @@ Staff decide on warnings, bans and deletions.
 
 These say the same as the website's Server Rules, Terms and Refunds pages (setup/trust-pages.php, owner
 decision D18). When those pages change, change these too. Both say the Lunaris Client (on the Downloads page)
-is allowed with its built-in helpers.
+is allowed with its built-in Helper, which may attack monsters only while the player is at the keyboard (D43, D46: it
+stops by itself after 5 minutes without keyboard or mouse).
 
 ### #welcome
 

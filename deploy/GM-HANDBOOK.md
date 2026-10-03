@@ -44,6 +44,32 @@ Most staff commands also write a line to `data/logs/<character name> commands.lo
    `SELECT bidder, COUNT(*) FROM houses WHERE bidder > 0 GROUP BY bidder HAVING COUNT(*) > 1` and cancel the extra bids.
 4. **Hall of Fame** (Admin > Hall of Fame): void a first that came from a bug or a staff/test character, with a reason.
 
+## The Lunaris Client's Helper (D43, D46, D47)
+
+The Lunaris Client has a Helper that the rules allow. Players turn each part on themselves; everything is off at first.
+
+**It may:** heal with spells and potions in the player's order, drink mana potions, keep haste and a ring on, eat when
+hungry, change stacks of exactly 100 coins in open backpacks, skin and stake corpses next to the player of monsters the
+player attacked, start the next exercise weapon, reconnect after a lost connection, and, **while the player is at the
+keyboard**, attack monsters (auto-target) and cast attack spells and runes at them (the Caster).
+
+**It never:** walks (no cavebot: walking from spawn to spawn by itself is another program), attacks players, NPCs or
+summons, says anything but a listed spell (so never `!here`), attacks or casts haste in a protection zone, or acts in an
+arena (it waits there, healing too).
+
+**Its limits:** after 5 minutes without keyboard or mouse it stops attacking, haste, changing gold and skinning; after
+15 minutes everything but exercise training stops. A team check (`/botcheck`) stops its attacking at once until the
+player touches the keyboard or mouse. It does not log back in after the server's idle logout.
+
+**A "bot" report about a Lunaris Client player:**
+1. Killing monsters with auto-target, spells and runes while the player plays and chats is the Helper: allowed.
+2. `/botcheck <name>`: a player who is away stops killing within 5 minutes, and at once when the check arrives, so
+   "kept hunting without answering" (Admin > Anti-Bot) means another program or a player who ignores the team.
+3. Walking between spawns alone, attacking for hours with no chat and no check answered, or healing during an arena
+   fight point to a third-party bot. The server sees the official client and the Lunaris Client the same way (the
+   server stays the authority, D22); the Lunaris Client is plain Lua that someone could change, so judge by what the
+   character does, never by the client's name.
+
 ## Server control
 
 | Command | Rank | Usage | What it does |

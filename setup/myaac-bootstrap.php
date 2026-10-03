@@ -506,6 +506,9 @@ foreach ([
 	['rules', '<h3>4. Accounts and trading</h3>', '<h3>4. Accounts and Trading</h3>'],
 	// the Lunaris Client is on the Downloads page since Phase 4: the rule no longer says "once it is released"
 	['rules', '<li>Allowed: the official client, and the {{ config.lua.serverName }} client with its built-in helpers once it is released.</li>', '<li>Allowed: the official client, and the Lunaris Client with its built-in helpers (both on the Downloads page).</li>'],
+	// the Lunaris Client's Helper may attack monsters while the player is at the keyboard (owner, D43/D46, 2026-10-02)
+	['rules', '<li>Bots, cavebots, auto-targeting, macros and any program that plays for you are banned.</li>', '<li>Bots, cavebots, macros and any program that plays for you are banned.</li>'],
+	['rules', '<li>Allowed: the official client, and the Lunaris Client with its built-in helpers (both on the Downloads page).</li>', '<li>Allowed: the official client, and the Lunaris Client with its built-in Helper (both on the Downloads page).</li>' . "\n" . '<li><b>The Helper</b> may heal you, use potions and food, keep you hasted, change gold, skin corpses and start your next exercise weapon. <b>Attacking monsters with it (auto-target, spells and runes) is allowed only while you are at the keyboard:</b> it stops by itself after 5 minutes without keyboard or mouse, never walks, never attacks players and waits in arenas.</li>'],
 	['terms', '<h3>Who we are</h3>', '<h3>Who We Are</h3>'],
 	['terms', '<h3>Your account</h3>', '<h3>Your Account</h3>'],
 	['terms', '<h3>Lunari, VIP and Founder packs</h3>', '<h3>Lunari, VIP and Founder Packs</h3>'],

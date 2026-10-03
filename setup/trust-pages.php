@@ -15,8 +15,9 @@ return [
 <p>These rules keep {{ config.lua.serverName }} fair and friendly. Staff decide on warnings, bans and deletions depending on how serious a case is.</p>
 <h3>1. Play the Game Yourself</h3>
 <ul>
-<li>Bots, cavebots, auto-targeting, macros and any program that plays for you are banned.</li>
-<li>Allowed: the official client, and the Lunaris Client with its built-in helpers (both on the Downloads page).</li>
+<li>Bots, cavebots, macros and any program that plays for you are banned.</li>
+<li>Allowed: the official client, and the Lunaris Client with its built-in Helper (both on the Downloads page).</li>
+<li><b>The Helper</b> may heal you, use potions and food, keep you hasted, change gold, skin corpses and start your next exercise weapon. <b>Attacking monsters with it (auto-target, spells and runes) is allowed only while you are at the keyboard:</b> it stops by itself after 5 minutes without keyboard or mouse, never walks, never attacks players and waits in arenas.</li>
 <li><b>Multi-client:</b> at most <b>2 characters online at the same time</b> per person, and each one played by hand.</li>
 <li>Using a bug on purpose (copying items, reaching places you shouldn't) gets you banned, and what you gained is removed. Report bugs instead: finding one is welcome.</li>
 </ul>
