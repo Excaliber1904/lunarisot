@@ -34,7 +34,7 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 
 ### Sun 11 Oct to Sat 17 Oct
 
-- [ ] **Buy the domain** (lunarisot.com was free on 2026-09-28: check again) · Owner
+- [x] **Buy the domain**: lunarisot.com bought 2026-10-03 at Cloudflare (paid to 2028-10-03, transfer lock on) · Owner
 - [ ] **Buy the host** (Phase 6's recommendation) · Owner
 - [ ] **Decide the Android update fix** (above) · Owner
 - [ ] Domain e-mail and SMTP (Brevo or SES, D-W4); the support address · Owner
