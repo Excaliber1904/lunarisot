@@ -144,4 +144,29 @@ $c = New-Canvas 20 20
 Crescent $c[1] (Color 255 140 148 176)
 Save-Canvas $c 'helper_waiting'
 
-Get-ChildItem $lunaris -Filter *.png | Where-Object { $_.Name -match '^(window|slot|combo|field|close|arrow_|helper_)' } | Select-Object Name, Length | Format-Table -AutoSize | Out-String
+# a copy button (20x40: up, then pressed below it) for the Inspect window's "Copy information" (it used a picture of
+# OTClient's proprietary wheel art, which the build leaves out): two pages on our navy button
+$c = New-Canvas 20 40
+foreach ($state in @(@(0, 20, 26, 56, 120, 132, 180, 0), @(20, 12, 16, 38, 160, 170, 215, 1))) {
+	$y = $state[0]
+	$p = Rounded 0.5 ($y + 0.5) 19 19 3
+	Fill-Path $c[1] $p (Color 255 $state[1] $state[2] $state[3])
+	Draw-Path $c[1] $p (Color 255 $state[4] $state[5] $state[6]) 1
+	$p.Dispose()
+	# (crisp 1 px page edges on whole pixels: anti-aliased curves blur at this size)
+	$c[1].SmoothingMode = 'None'
+	$o = $y + $state[7]
+	$pen = New-Object Drawing.Pen (Color 255 160 170 205), 1
+	$c[1].DrawRectangle($pen, 5, $o + 4, 7, 8)
+	$pen.Dispose()
+	$fill = New-Object Drawing.SolidBrush (Color 255 $state[1] $state[2] $state[3])
+	$c[1].FillRectangle($fill, 8, $o + 7, 7, 8)
+	$fill.Dispose()
+	$pen = New-Object Drawing.Pen (Color 255 230 234 248), 1
+	$c[1].DrawRectangle($pen, 8, $o + 7, 7, 8)
+	$pen.Dispose()
+	$c[1].SmoothingMode = 'AntiAlias'
+}
+Save-Canvas $c 'copy_button'
+
+Get-ChildItem $lunaris -Filter *.png | Where-Object { $_.Name -match '^(window|slot|combo|field|close|arrow_|helper_|copy_)' } | Select-Object Name, Length | Format-Table -AutoSize | Out-String

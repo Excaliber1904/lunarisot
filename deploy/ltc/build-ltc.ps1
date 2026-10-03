@@ -57,6 +57,12 @@ try { [IO.Compression.ZipFileExtensions]::ExtractToFile($apk.GetEntry('assets/da
 #    replaced by our stub), plus the Microsoft and unknown-licence TrueType fonts the client does not need
 Remove-Item "$stage\mods\game_bot" -Recurse -Force
 Remove-Item "$stage\modules\game_wheel" -Recurse -Force
+# the art and data that came with OTClient's proprietary wheel window (its PR #1578 brought the module and these
+# pictures in one commit, and its "JP CLIENT EULA" covers "assets"; the strings file has the same keys as tibia.com's
+# planner strings, so it is almost certainly CipSoft's). Our own wheel window draws its own art
+foreach ($wheelFile in 'data\images\game\wheel', 'data\images\options\button_skillwheeldialog.png', 'data\json\SkillwheelStringsJsonLibrary.json') {
+	if (Test-Path "$stage\$wheelFile") { Remove-Item "$stage\$wheelFile" -Recurse -Force }
+}
 Get-ChildItem "$stage\data\fonts" -Recurse -Filter *.ttf | Remove-Item -Force
 # developer tools players should not have (each had a button in the top bar): a Lua terminal (Ctrl+T) that runs any
 # script, an interface editor and an HTML sample window
@@ -219,6 +225,17 @@ Edit-Text $md "    local buttonsWidth = 0`n" "    local buttonsWidth = 0`n    lo
 Edit-Text $md "                choiceWidget.choiceIndex = i`n" "                choiceWidget.choiceIndex = i`n                choicesWidth = math.max(choicesWidth, choiceWidget:getTextSize().width, #displayName * 7) -- (text size is 0 before layout: ~7 px a letter)`n"
 Edit-Text $md "    calculateAndSetWidth(ui, messageLabel, buttonsWidth, message)`n" "    calculateAndSetWidth(ui, messageLabel, buttonsWidth, message, choicesWidth)`n"
 Edit-Text $md "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidth() * 0.9) -- html not work `"Width:100%`"`n" "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidth() * 0.9) -- html not work `"Width:100%`"`n    local list = controllerModal:findWidget('#choiceList') -- Lunaris Client: each choice as wide as the list`n    for _, child in ipairs(list:getChildren()) do`n        child:setWidth(list:getWidth() - 16)`n    end`n"
+
+# the Inspect window's "Copy information" button used a picture from that proprietary wheel art: our own copy button
+Edit-Text 'modules\game_inspect\template\html\inspect.html' '--image-source: /images/game/wheel/change_preset_icon;' '--image-source: /images/lunaris/copy_button;'
+
+# 4a. nothing may use the proprietary wheel art and data left out in step 2 (a newer OTClient could point at them again)
+$wheelUse = Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in '.lua', '.otui', '.otmod', '.html', '.css', '.json', '.otml' } |
+	Select-String -Pattern '(?i)images/game/wheel/|button_skillwheeldialog|SkillwheelStringsJsonLibrary'
+if ($wheelUse) { throw ("OTClient's proprietary wheel art or data is used by: " + (($wheelUse | Select-Object -First 5 | ForEach-Object { "$($_.Path.Substring($stage.Length + 1)):$($_.LineNumber)" }) -join ', ')) }
+foreach ($wheelFile in 'data\images\game\wheel', 'data\images\options\button_skillwheeldialog.png', 'data\json\SkillwheelStringsJsonLibrary.json') {
+	if (Test-Path "$stage\$wheelFile") { throw "OTClient's proprietary wheel file $wheelFile is in the build" }
+}
 
 # 4b. nothing a player reads may name another server (OTClient 4.1 shipped "RubinOT" in three tooltips): the build
 #     stops when a new OTClient brings such a text back
