@@ -54,65 +54,69 @@ echo (static function (): string {
 	};
 
 	$css = '<style>
-.cr { color: #5A2800; }
+.cr { color: var(--lx-ink, #2b2115); }
 .cr .InnerTableContainer { padding: 8px 10px; box-sizing: border-box; }
 .cr p { margin: 4px 0 8px; line-height: 1.45; }
-.cr .muted { color: #6b5a3e; font-size: 11px; }
+.cr .muted { color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; }
 .cr .cr-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
-.cr-tag { display: inline-block; padding: 1px 6px; border-radius: 3px; background: #505050; color: #fff; font-size: 10px; white-space: nowrap; vertical-align: middle; }
-.cr-tag.Bane { background: #7a5a1e; } .cr-tag.Archfoe { background: #8f2f1b; } .cr-tag.Nemesis { background: #4a1f66; } .cr-tag.Boss { background: #505050; }
+.cr-tag { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--lx-band-bottom, #1b2340); color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1.7; white-space: nowrap; vertical-align: middle; }
+.cr-tag.Bane { background: #7a5a1e; } .cr-tag.Archfoe { background: #8f2f1b; } .cr-tag.Nemesis { background: #4a1f66; } .cr-tag.Boss { background: var(--lx-band-bottom, #1b2340); }
 .cr-card .cr-tag { color: #fff; }
-.cr-tag.light { background: #E2D2B4; color: #5A2800; border: 1px solid #C9AE82; }
+.cr-tag.light { background: var(--lx-paper-3, #e7d6b8); color: var(--lx-ink, #2b2115); border: 1px solid rgba(120, 88, 36, .35); }
 .cr-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-.cr-tools input, .cr-tools select { padding: 3px 6px; border: 1px solid #C9AE82; border-radius: 4px; background: #fff8ec; color: #5A2800; font-size: 12px; }
+.cr-tools input, .cr-tools select { min-height: 34px; padding: 4px 8px; border: 1px solid rgba(120, 88, 36, .45); border-radius: 6px; background: #fffaf0; color: var(--lx-ink, #2b2115); font-size: 13.5px; }
 .cr-tools input { flex: 1 1 180px; min-width: 0; }
 .cr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cr-chips a { padding: 3px 10px; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 12px; font-size: 12px; text-decoration: none; cursor: pointer; }
-.cr-chips a.on { background: #505050; border-color: #333; color: #fff; }
-.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
-.cr-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; text-decoration: none; text-align: center; min-width: 0; }
-.cr-card:hover { background: #E2D2B4; }
-.cr-card .pic { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
-.cr-card .pic img { max-width: 64px; max-height: 64px; image-rendering: pixelated; }
-.cr-card b { font-size: 12px; line-height: 1.25; word-break: break-word; }
-.cr-card span { font-size: 10px; color: #6b5a3e; line-height: 1.3; }
+.cr-chips a { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 12px; box-sizing: border-box; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .35); border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.cr-chips a.on { background: linear-gradient(180deg, var(--lx-band-top, #2e3a6b), var(--lx-band-bottom, #1b2340)); border-color: var(--lx-gold, #d9b45a); color: var(--lx-cream, #f3eedb); }
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.cr-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .28); border-radius: 8px; text-decoration: none; text-align: center; min-width: 0; transition: border-color .15s ease, background-color .15s ease; }
+.cr-card:hover { background: #fff8e8; border-color: var(--lx-gold, #d9b45a); text-decoration: none; }
+.cr-card .pic { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; }
+.cr-card .pic img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; } /* small creatures scaled up, big ones fit: every card the same size */
+.cr-card b { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.cr-card span { font-size: 12px; color: var(--lx-ink-soft, #5c4a33); line-height: 1.35; }
 .cr-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
-.cr-hero .pic { width: 136px; height: 136px; flex: none; display: flex; align-items: center; justify-content: center; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 6px; }
+.cr-hero .pic { width: 136px; height: 136px; flex: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 38%, #2c3d7c, #16204a 70%, #0f1634); border: 2px solid var(--lx-frame, #a8822e); border-radius: 10px; }
 .cr-hero .pic img { image-rendering: pixelated; }
-.cr-hero h2 { margin: 0 0 4px; font-size: 20px; }
+.Content .BoxContent .cr-hero h2 { margin: 0 0 4px; font-family: var(--lx-title, Georgia, serif); font-size: 24px; font-weight: normal; }
 .cr-hero .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.cr-where { margin: 0 0 10px; }
+.cr-where b { display: block; margin: 0 0 6px; font-size: 13px; }
+.cr-where ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cr-where li { padding: 3px 10px; border: 1px solid rgba(120, 88, 36, .3); border-radius: 999px; background: var(--lx-paper-4, #f8eedb); font-size: 12.5px; line-height: 1.4; }
 .cr-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.cr-fact { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 6px 8px; min-width: 0; }
+.cr-fact { display: flex; align-items: center; gap: 8px; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .28); border-radius: 8px; padding: 7px 9px; min-width: 0; }
 .cr-fact b { display: block; font-size: 14px; }
-.cr-fact span { display: block; font-size: 11px; color: #6b5a3e; }
+.cr-fact span { display: block; font-size: 12px; color: var(--lx-ink-soft, #5c4a33); }
 .cr-elements { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-.cr-el { text-align: center; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 5px 4px; }
+.cr-el { text-align: center; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .28); border-radius: 8px; padding: 6px 4px; }
 .cr-el b { display: block; font-size: 15px; }
-.cr-el span { display: block; font-size: 11px; }
+.cr-el span { display: block; font-size: 12px; }
 .cr-el.weak { background: #dcebd3; border-color: #8fb67c; } .cr-el.weak b { color: #2e7d32; }
 .cr-el.strong { background: #f2d9c9; border-color: #c99a7c; } .cr-el.strong b { color: #a33a12; }
 .cr-el.immune { background: #ddd5c7; border-color: #a99d88; } .cr-el.immune b { color: #555; }
 .cr-chiplist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cr-loot { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
-.cr-item { display: flex; align-items: center; gap: 8px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 4px 6px; min-width: 0; }
+.cr-item { display: flex; align-items: center; gap: 8px; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .28); border-radius: 8px; padding: 5px 8px; min-width: 0; }
 .cr-item > div { min-width: 0; }
-.cr-item b { display: block; font-size: 12px; line-height: 1.25; }
-.cr-item span { font-size: 11px; color: #6b5a3e; }
-.cr-r, .cr-item .cr-r { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 10px; color: #fff; }
+.cr-item b { display: block; font-size: 13px; line-height: 1.25; }
+.cr-item span { font-size: 12px; color: var(--lx-ink-soft, #5c4a33); }
+.cr-r, .cr-item .cr-r { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.7; color: #fff; }
 .cr-r.always { background: #2e7d32; } .cr-r.common { background: #3f6b8f; } .cr-r.uncommon { background: #6b5a3e; }
 .cr-r.semi-rare { background: #8f6a1b; } .cr-r.rare { background: #8f2f1b; } .cr-r.very-rare { background: #4a1f66; }
 .cr-voices { margin: 0; padding: 0; list-style: none; }
-.cr-voices li { display: inline-block; margin: 0 8px 4px 0; font-weight: bold; font-size: 11px; color: #FE6500; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; }
+.cr-voices li { display: inline-block; margin: 0 8px 6px 0; padding: 4px 10px; border: 1px solid rgba(120, 88, 36, .3); border-radius: 12px 12px 12px 2px; background: #fffaf0; color: #8a4400; font-size: 13px; font-style: italic; font-weight: 600; } /* speech bubbles: the creature words, readable on parchment */
 .cr-js .cr-hidden, .cr-js .cr-off { display: none !important; }
 .cr:not(.cr-js) .cr-jsonly { display: none !important; }
-.cr-per { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.cr-per { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .cr-pager { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; margin-top: 10px; }
-.cr-pager button { min-width: 30px; padding: 3px 8px; background: #E2D2B4; border: 1px solid #C9AE82; border-radius: 4px; color: #5A2800; font-size: 12px; cursor: pointer; }
-.cr-pager button:hover:not(:disabled) { background: #d6c29e; }
-.cr-pager button.on { background: #505050; border-color: #333; color: #fff; cursor: default; }
+.cr-pager button { min-width: 34px; min-height: 34px; padding: 3px 10px; background: var(--lx-paper-4, #f8eedb); border: 1px solid rgba(120, 88, 36, .35); border-radius: 6px; color: var(--lx-ink, #2b2115); font-size: 13px; cursor: pointer; }
+.cr-pager button:hover:not(:disabled) { border-color: var(--lx-gold, #d9b45a); background: #fff8e8; }
+.cr-pager button.on { background: var(--lx-band-bottom, #1b2340); border-color: var(--lx-gold, #d9b45a); color: var(--lx-cream, #f3eedb); cursor: default; }
 .cr-pager button:disabled:not(.on) { opacity: .45; cursor: default; }
 .cr-pager .gap { padding: 0 2px; color: #6b5a3e; }
-.cr-pager-info { width: 100%; text-align: center; font-size: 11px; color: #6b5a3e; margin-top: 4px; }
+.cr-pager-info { width: 100%; text-align: center; font-size: 12.5px; color: var(--lx-ink-soft, #5c4a33); margin-top: 4px; }
 </style>';
 
 	// ------------------------------------------------------------------------------------------ the list
@@ -255,14 +259,14 @@ echo (static function (): string {
 	apply(true);
 })();
 </script>';
-		return $css . '<div class="cr" id="cr">' . $box('Creatures', $tools . '<br/><div class="cr-grid" id="cr-grid">' . $cards . '</div>') . '</div>' . $script;
+		return $css . '<div class="cr" id="cr">' . $box('Every Creature', $tools . '<br/><div class="cr-grid" id="cr-grid">' . $cards . '</div>') . '</div>' . $script;
 	}
 
 	// ------------------------------------------------------------------------------------------ one creature
 	$name = trim(urldecode(stripslashes((string)$_REQUEST['name'])));
 	$model = Monster::where('hide', '!=', 1)->where('name', $name)->first();
 	if (!$model) {
-		return $css . '<div class="cr">' . $box('Creatures', '<p>There is no creature called <b>' . $e($name) . '</b>. <a href="' . $e(getLink('monsters')) . '">See every creature</a>.</p>') . '</div>';
+		return $css . '<div class="cr">' . $box('Not Found', '<p>There is no creature called <b>' . $e($name) . '</b>. <a href="' . $e(getLink('monsters')) . '">See every creature</a>.</p>') . '</div>';
 	}
 	$m = $model->toArray();
 	$d = $detailsOf($m);
@@ -289,10 +293,16 @@ echo (static function (): string {
 	if (!empty($d['raceId']) && $boss === '' && isset($occurrence[(int)($d['occurrence'] ?? 0)])) {
 		$tags .= '<span class="cr-tag light" title="How often it is found">' . $occurrence[(int)$d['occurrence']] . '</span>';
 	}
+	// where to find it: each place a chip under the picture and name (polish chat: the long sentence beside the picture
+	// was a wall of text, 33 lines on a phone)
+	$where = '';
+	if (!empty($d['locations'])) {
+		$places = array_values(array_filter(array_map('trim', preg_split('/,\s+|\s+and\s+(?=[A-Z])/', rtrim((string)$d['locations'], ". \t\n")))));
+		$where = '<div class="cr-where"><b>Where to Find It</b><ul>' . implode('', array_map(static fn($place) => '<li>' . $e(ucfirst($place)) . '</li>', $places)) . '</ul></div>';
+	}
 	$hero = '<div class="cr-hero"><div class="pic"><img src="' . $e($picture) . '"' . $imgAttr . ' alt="' . $e($m['name']) . '"/></div><div>'
 		. '<h2>' . $e($m['name']) . '</h2><div class="tags">' . $tags . '</div>'
-		. (!empty($d['locations']) ? '<p><b>Where:</b> ' . $e($d['locations']) . '</p>' : '')
-		. '</div></div>';
+		. '</div></div>' . $where;
 
 	// facts with icons
 	$facts = [
@@ -305,7 +315,7 @@ echo (static function (): string {
 		$facts[] = [3415, rtrim(rtrim(number_format((float)$d['mitigation'], 2, '.', ''), '0'), '.') . '%', 'Mitigation'];
 	}
 	if (!empty($d['charms'])) {
-		$facts[] = [3114, $num($d['charms']), 'Charm points'];
+		$facts[] = [3114, $num($d['charms']), 'Charm Points'];
 	}
 	if (!empty($m['summonable']) || !empty($m['convinceable'])) {
 		$facts[] = [3147, $num($m['mana']) . ' mana', trim((!empty($m['summonable']) ? 'Summon' : '') . (!empty($m['summonable']) && !empty($m['convinceable']) ? ' / ' : '') . (!empty($m['convinceable']) ? 'Convince' : ''))];
@@ -323,7 +333,7 @@ echo (static function (): string {
 	$immune = array_map('strtolower', json_decode((string)$m['immunities'], true) ?: []);
 	$elements = [
 		'physical' => ['Physical', 3264], 'fire' => ['Fire', 3191], 'earth' => ['Earth', 3179], 'energy' => ['Energy', 3202],
-		'ice' => ['Ice', 3158], 'holy' => ['Holy', 3182], 'death' => ['Death', 3155], 'lifedrain' => ['Life drain', 3061], 'drown' => ['Drowning', 619],
+		'ice' => ['Ice', 3158], 'holy' => ['Holy', 3182], 'death' => ['Death', 3155], 'lifedrain' => ['Life Drain', 3061], 'drown' => ['Drowning', 619],
 	];
 	$elHtml = '';
 	foreach ($elements as $key => [$label, $icon]) {
@@ -372,7 +382,7 @@ echo (static function (): string {
 			. '<span class="cr-r ' . $rClass . '">' . $rText . '</span></div></div>';
 	}
 	$lootBox = $lootHtml !== ''
-		? '<p class="muted">' . count($loot) . ' items, the most frequent first. Amounts and items as on TibiaWiki; hover an item for its chance here.</p><div class="cr-loot">' . $lootHtml . '</div>'
+		? '<p class="muted">' . count($loot) . ' items, the most frequent first. Amounts and items as on TibiaWiki; point at an item for its chance.</p><div class="cr-loot">' . $lootHtml . '</div>'
 		: '<p>It drops nothing.</p>';
 
 	$extra = '';
@@ -394,7 +404,7 @@ echo (static function (): string {
 	}
 
 	return $css . '<div class="cr">'
-		. $box($m['name'], $hero . '<div class="cr-facts">' . $factHtml . '</div>')
+		. $box('At a Glance', $hero . '<div class="cr-facts">' . $factHtml . '</div>')
 		. $box('Damage It Takes', $elementsBox)
 		. $box('Loot', $lootBox)
 		. $extra
