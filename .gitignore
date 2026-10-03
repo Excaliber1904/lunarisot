@@ -53,6 +53,7 @@
 /tools/appearanceids/*.exe
 !/tools/npc-audit/
 !/tools/npc-shops.php
+!/tools/stock-pictures.php
 !/tools/copy-to-overrides.ps1
 !/tools/loot-audit/
 !/tools/creatureimages/
