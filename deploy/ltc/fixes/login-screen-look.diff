@@ -1,63 +1,154 @@
 diff --git a/data/particles/background_particles.otps b/data/particles/background_particles.otps
-index d6a8b89..778d000 100644
+index d6a8b89..eb19907 100644
 --- a/data/particles/background_particles.otps
 +++ b/data/particles/background_particles.otps
-@@ -4,12 +4,12 @@ Particle
-   duration: 3.5
+@@ -1,15 +1,45 @@
++// Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): warm embers and a few sparks rising slowly over the login
++// painting (owner 2026-10-03, matching the embers painted in it); emitters along the foot of the window, placed from
++// its bottom middle (background.otui reference-pos 0.5 1), so the smallest window and a maximized one both get them
++// (angles: 0 right, 90 down, 270 up). Normal blending: OTClient's "addition" blends by one minus the source colour,
++// which turned the amber teal
+ Particle
+   name: background_particle
+ 
+-  duration: 3.5
++  min-duration: 4
++  max-duration: 7
    min-position-radius: 0
-   max-position-radius: 800
+-  max-position-radius: 800
 -  velocity: 150
-+  velocity: 26
-   min-velocity-angle: 30
-   max-velocity-angle: 55
+-  min-velocity-angle: 30
+-  max-velocity-angle: 55
 -  colors: #FFFFFF00 #fa8c0f #05050500
-+  colors: #FFFFFF00 #c9d6ff70 #05050500
-   colors-stops: 0 0.80 1
+-  colors-stops: 0 0.80 1
 -  size: 20 20
-+  size: 9 9
++  max-position-radius: 520
++  min-velocity: 12
++  max-velocity: 30
++  min-velocity-angle: 252
++  max-velocity-angle: 288
++  min-acceleration: 0
++  max-acceleration: 3
++  min-acceleration-angle: 200
++  max-acceleration-angle: 340
++  colors: #ffd08000 #ffb24cd0 #ff7a2690 #ff4a1000
++  colors-stops: 0 0.15 0.65 1
++  start-size: 7 7
++  final-size: 3 3
++  texture: /particles/particle2
++  composition-mode: normal
++
++Particle
++  name: background_spark
++
++  min-duration: 2.2
++  max-duration: 3.6
++  min-position-radius: 0
++  max-position-radius: 520
++  min-velocity: 28
++  max-velocity: 55
++  min-velocity-angle: 258
++  max-velocity-angle: 282
++  colors: #fff4c800 #ffe9a8ff #ffb44a00
++  colors-stops: 0 0.2 1
++  start-size: 4 4
++  final-size: 2 2
    texture: /particles/particle2
    composition-mode: normal
  
-@@ -22,6 +22,6 @@ Effect
+@@ -21,7 +51,43 @@ Effect
+     position: 0 0
  
      Emitter
-       position: -5 -5
+-      position: -5 -5
 -      burst-rate: 25
-+      burst-rate: 6
++      position: -1100 -140
++      burst-rate: 1.1
++      burst-count: 1
++      particle-type: background_particle
++
++    Emitter
++      position: -560 -100
++      burst-rate: 1.1
++      burst-count: 1
++      particle-type: background_particle
++
++    Emitter
++      position: 0 -60
++      burst-rate: 1.1
++      burst-count: 1
++      particle-type: background_particle
++
++    Emitter
++      position: 560 -100
++      burst-rate: 1.1
++      burst-count: 1
++      particle-type: background_particle
++
++    Emitter
++      position: 1100 -140
++      burst-rate: 1.1
++      burst-count: 1
++      particle-type: background_particle
++
++    Emitter
++      position: -800 -120
++      burst-rate: 0.6
++      burst-count: 1
++      particle-type: background_spark
++
++    Emitter
++      position: 800 -120
++      burst-rate: 0.6
        burst-count: 1
-       particle-type: background_particle
+-      particle-type: background_particle
 \ No newline at end of file
-diff --git a/data/particles/background_particles2.otps b/data/particles/background_particles2.otps
-index 7fdbd82..2f138f5 100644
---- a/data/particles/background_particles2.otps
-+++ b/data/particles/background_particles2.otps
-@@ -4,12 +4,12 @@ Particle
-   duration: 3.5
-   min-position-radius: 0
-   max-position-radius: 800
--  velocity: 200
-+  velocity: 22
-   min-velocity-angle: 210
-   max-velocity-angle: 235
--  colors: #4080FF80 #2060FF40  
-+  colors: #b8c8ff60 #8fa8ff20
-   colors-stops: 0 1  
--  size: 20 20
-+  size: 8 8
-   texture: /particles/particle2
-   composition-mode: normal
++      particle-type: background_spark
+diff --git a/modules/client_background/background.lua b/modules/client_background/background.lua
+index da7be29..b64790e 100644
+--- a/modules/client_background/background.lua
++++ b/modules/client_background/background.lua
+@@ -76,33 +76,16 @@ function getBackground()
+ end
  
-@@ -22,6 +22,6 @@ Effect
+ -- 🔄 example of how to use the particles widget
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): one steady effect, the login painting's embers (switching
++-- between two effects every 5 seconds cleared every particle on the screen at once)
+ function startBackgroundEffectLoop()
+     if bgEffectEvent then
+         removeEvent(bgEffectEvent)
+         bgEffectEvent = nil
+     end
  
-     Emitter
-       position: -5 -5
--      burst-rate: 25
-+      burst-rate: 6
-       burst-count: 1
-       particle-type: background_particle2
-\ No newline at end of file
+-    local function switchEffect()
+-        if not background then
+-            return
+-        end
+-
+-        local particlesWidget = background:getChildById('particles') -- background is the root widget of the background module
+-        if not particlesWidget then
+-            return
+-        end
+-
+-        if toggleState then
+-            particlesWidget:setEffect('background-effect')
+-        else
+-            particlesWidget:setEffect('background2-effect')
+-        end
+-        toggleState = not toggleState
+-
+-        -- repeat every 5 seconds (adjust the time you want)
+-        bgEffectEvent = scheduleEvent(switchEffect, timeLoopBackgroundEffect)
++    local particlesWidget = background and background:getChildById('particles') -- background is the root widget of the background module
++    if particlesWidget then
++        particlesWidget:setEffect('background-effect')
+     end
+-
+-    -- start the first effect change
+-    switchEffect()
+ end
 diff --git a/modules/client_background/background.otui b/modules/client_background/background.otui
-index ca90b5f..042e4b3 100644
+index ca90b5f..b28db04 100644
 --- a/modules/client_background/background.otui
 +++ b/modules/client_background/background.otui
 @@ -1,7 +1,7 @@
@@ -69,7 +160,7 @@ index ca90b5f..042e4b3 100644
    image-fixed-ratio: true
    anchors.top: parent.top
    anchors.left: parent.left
-@@ -10,17 +10,18 @@ Panel
+@@ -10,20 +10,23 @@ Panel
    margin-top: 1
    focusable: false
  
@@ -93,8 +184,14 @@ index ca90b5f..042e4b3 100644
 +    color: #8e97bf
 +    font: verdana-11px-rounded
  
++  // the embers' emitters are placed from the bottom middle of the window (OTClient's default is the middle)
    UIParticles
      id: particles
+     effect: background-effect
++    reference-pos: 0.5 1
+     anchors.fill: parent
+     phantom: true
+\ No newline at end of file
 diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
 index eca92a6..e51c552 100644
 --- a/modules/client_bottommenu/bottommenu.lua
@@ -639,7 +736,7 @@ index 2827053..bedfbf4 100644
 +        !text: tr('Boss')
 +        anchors.top: bossBox.bottom
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index 5691763..29341bf 100644
+index 5691763..a7ed4f6 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -146,9 +146,9 @@ end
@@ -654,12 +751,21 @@ index 5691763..29341bf 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -165,8 +165,26 @@ local function loadServerListModule()
+@@ -165,8 +165,36 @@ local function loadServerListModule()
  end
  
  -- public functions
-+-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the LunarisOT logo above the login window, shown with it
++-- Lunaris Client (deploy/ltc/fixes/login-screen-look.diff): the LunarisOT logo above the login window, shown with it;
++-- 540 x 150 in small windows, growing with the window up to 760 wide so it is not lost over the painting's moon
 +local lunarisLogo
++
++local function fitLunarisLogo()
++    if not lunarisLogo then
++        return
++    end
++    local width = math.max(540, math.min(760, math.floor(rootWidget:getWidth() * 0.34)))
++    lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
++end
 +
  function EnterGame.init()
      enterGame = g_ui.displayUI('entergame')
@@ -667,7 +773,8 @@ index 5691763..29341bf 100644
 +    lunarisLogo:setId('lunarisLogo')
 +    lunarisLogo:setImageSource('/images/lunaris/logo')
 +    lunarisLogo:setImageSmooth(true)
-+    lunarisLogo:setSize({ width = 520, height = 144 })
++    fitLunarisLogo()
++    connect(rootWidget, { onGeometryChange = fitLunarisLogo })
 +    lunarisLogo:setPhantom(true)
 +    lunarisLogo:addAnchor(AnchorBottom, 'enterGame', AnchorTop)
 +    lunarisLogo:addAnchor(AnchorHorizontalCenter, 'enterGame', AnchorHorizontalCenter)
@@ -681,10 +788,11 @@ index 5691763..29341bf 100644
      Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
      Keybind.bind("Misc.", "Change Character", {
        {
-@@ -365,6 +383,10 @@ function EnterGame.terminate()
+@@ -365,6 +393,11 @@ function EnterGame.terminate()
          onGameEnd = EnterGame.showPanels
      })
  
++    disconnect(rootWidget, { onGeometryChange = fitLunarisLogo })
 +    if lunarisLogo then
 +        lunarisLogo:destroy()
 +        lunarisLogo = nil
@@ -692,7 +800,7 @@ index 5691763..29341bf 100644
      if enterGame then
          enterGame:destroy()
          enterGame = nil
-@@ -917,6 +939,12 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -917,6 +950,12 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      clientLabel:setVisible(false)
      clientLabel:setHeight(0)
  
@@ -705,7 +813,7 @@ index 5691763..29341bf 100644
      local httpLoginBox = enterGame:getChildById('httpLoginBox')
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
-@@ -934,7 +962,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -934,7 +973,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then

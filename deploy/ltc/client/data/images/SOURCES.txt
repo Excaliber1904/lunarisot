@@ -1,0 +1,84 @@
+Lunaris Client - where the login screen's pictures come from
+============================================================
+
+background.png - the login painting (2560 x 1440)
+  Made with an AI image model; picked by the LunarisOT owner on 2026-10-03 (D52).
+  - Tool:      Figma Weave (https://weave.figma.com), run by the owner in Weave's website.
+  - Model:     Nano Banana Pro (Google's Gemini 3 Pro Image), aspect 16:9, resolution 2K
+               (it gave 2752 x 1536).
+  - Date:      2026-10-03.
+  - Prompt:    LunarisOT's own words, below. No game, studio or artist names.
+  - Reference: only LunarisOT's own layout guide (tools/moonart/login_guide.php in our
+               repository), per the steps given to the owner; no other pictures.
+  - Terms:     Weave's pricing page (checked 2026-10-03): every plan, the free one included,
+               comes with a commercial licence; Weave's FAQ: the platform gives full
+               commercial rights and never trains on its users' work
+               (https://weave.figma.com/pricing,
+               https://content.weave.figma.com/terms-of-service).
+  - Finished by LunarisOT: cropped to 16:9 from the middle and scaled to 2560 x 1440
+    (tools/moonart/login_finish.php); nothing painted over it; shrunk without loss (oxipng).
+  - Copyright: in the US a picture made by AI alone cannot be copyrighted (US Copyright
+    Office, January 2025), so others may reuse it. The logo and the window's frame are
+    LunarisOT's own.
+
+lunaris/logo.png - the LunarisOT logo (1080 x 300, shown at 540 x 150 and larger)
+  LunarisOT's own: tools/moonart/wordmark.html?v=epic shot by headless Edge. The name in
+  Uncial Antiqua, the tagline in Marcellus SC (both SIL Open Font License 1.1).
+
+clienticon.png - the window icon (and the Android launcher icons in deploy/ltc/android/res)
+  LunarisOT's own: the website's moon (tools/moonart/moon.php) on a navy disc,
+  tools/moonart/client_icons.php.
+
+The prompt given to the model:
+
+  Use the attached picture only as a rough layout guide for where things stand (the castle,
+  the moon, the werewolf, the road and the five heroes). Do not copy its flat shapes or
+  colours: paint a complete, richly detailed scene.
+
+  Epic fantasy key art for the login screen of a classic medieval fantasy online
+  role-playing game. Highly detailed digital painting, cinematic, heroic and dramatic,
+  16:9, mostly symmetrical composition.
+
+  Composition, left to right: a castle fills the left third, an enormous full moon is
+  centred in the upper half of the sky, a colossal werewolf fills the right third, and five
+  heroes seen from behind stand along the bottom edge with their heads at about two-thirds
+  of the image height. The centre below the moon stays open and calm, a little darker: a
+  road, mist and a distant valley, because a logo and a login box will sit on top of it.
+
+  The moon: bright silver-white with detailed craters, a soft glowing halo and thin wisps of
+  cloud. Beneath it, far away, a misty valley, dark pine forests and snow-capped mountains,
+  with a stone road winding up the middle toward the horizon.
+
+  On the left: a grand medieval stone castle on a high rocky cliff, tall round towers with
+  conical slate roofs, battlements, warm golden light in the windows, torches on the walls,
+  navy-blue banners with a silver full-moon emblem.
+
+  On the right, balancing the castle: a colossal werewolf towering on a jagged rocky crag,
+  hunched and massively muscled, shaggy charcoal-black and grey fur, long arms with huge
+  claws spread wide, glowing red eyes, snarling jaws full of fangs, silver moonlight rimming
+  its fur, mist curling around its legs. It glares down at the heroes.
+
+  In the foreground along the bottom, five heroes seen from behind, standing on rocky ground
+  and facing the werewolf, arranged symmetrically: two on the left, one smaller in the
+  middle further back on the road, two on the right.
+  - Far left: a paladin in a green hooded cloak and leather armour, aiming a crossbow whose
+    bolt glows with golden holy light.
+  - Left of the middle: a knight in polished steel plate armour with a crimson cape, a
+    longsword raised, a kite shield on his back bearing a silver full-moon emblem.
+  - The middle: a monk in a simple belted robe with a sash, arms bare, cloth-wrapped hands,
+    fists blazing with golden energy, in a fighting stance.
+  - Right of the middle: a sorcerer in a deep violet robe and a tall pointed wizard hat with
+    a wide brim, holding up a staff topped with a crackling violet energy orb, fire swirling
+    in his other hand.
+  - Far right: a druid in a green robe wearing a wolf-pelt hood with the wolf's head and
+    ears, holding a gnarled staff with a glowing icy-blue crystal, frost and leaves swirling
+    around it.
+
+  Lighting: cool silver-blue moonlight from the centre rim-lights every figure; warm orange
+  torchlight from the castle; each hero's magic throws coloured light (gold, violet, orange,
+  icy blue). Palette: deep indigo, midnight blue and violet with gold accents, dark but
+  readable, never pitch black. Atmosphere: drifting mist, glowing embers and sparks, a few
+  fireflies.
+
+  Ultra detailed, sharp, strong details, epic, professional game key art. No text, no
+  letters, no logos, no watermark, no user interface.

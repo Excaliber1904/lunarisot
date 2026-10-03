@@ -47,18 +47,26 @@ What LunarisOT changed (Lua modules, settings and pictures only):
 - OTClient's later fixes from its main branch (market offers, the inventory at
   login, forge timers and more), the event calendar's days, the Character page,
   Report Player, and the developer tools left out;
-- our own login screen: a night landscape, the LunarisOT logo, panels and
-  buttons, drawn for LunarisOT (the logo's letters are Uncial Antiqua, SIL Open
-  Font License 1.1); every text kept inside its panel;
+- our own login screen: panels and buttons drawn for LunarisOT, the login
+  painting (made with an AI image model, below) with warm embers rising over
+  it, and the LunarisOT logo (the name in Uncial Antiqua and the tagline in
+  Marcellus SC, both SIL Open Font License 1.1, drawn into the picture); every
+  text kept inside its panel;
 - OTClient's TrueType fonts are not included (licences unknown or not for
   sharing); the login screen's titles and buttons use Lato Bold (below);
-- a placeholder LunarisOT icon.
+- the LunarisOT icon: our moon, the same as our website's.
 
 Lato Bold (data/fonts/ttf/lato-bold.ttf), the login screen's titles and buttons:
 
     Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com)
     with Reserved Font Name "Lato". Licensed under the SIL Open Font License,
     Version 1.1; the licence is in data/fonts/ttf/Lato-OFL.txt.
+
+The login painting (data/images/background.png) was made with an AI image model
+(Nano Banana Pro, through Figma Weave, whose terms give a commercial licence on
+every plan) from LunarisOT's own description and layout guide, and only scaled
+by LunarisOT; data/images/SOURCES.txt has the tool, the date and the prompt. A
+picture made by AI alone cannot be copyrighted.
 
 The Wheel of Destiny's slice, revelation, mod, gem and badge icons (in
 data/images/lunaris/wheel/cip) come from CipSoft's game client and are used
@@ -70,7 +78,7 @@ Skoll, Sbed, Carl Olsen and Caro Asercion.
 
 The Android app (LunarisClient-<version>-android.apk and -android-sounds.apk) is
 OTClient's own release app for Android, release 4.1, with the same changes, our
-app name ("Lunaris Client"), app id (com.lunarisot.client), placeholder icon and
+app name ("Lunaris Client"), app id (com.lunarisot.client), our moon icon and
 LunarisOT's signature; its program is not changed. It also carries the Android
 libraries OTClient's app was built with (AndroidX, Material Components, Kotlin
 and kotlinx.coroutines: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0).

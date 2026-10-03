@@ -1,7 +1,12 @@
 # Placeholder art for the Lunaris Client until the Phase 5 brand art exists: the login background (1920x1080, a night
 # sky with a full moon and the server name) and the window icon (256x256 moon). Drawn here, nothing downloaded.
-#   powershell -ExecutionPolicy Bypass -File deploy\ltc\make-placeholder-art.ps1
+#   powershell -ExecutionPolicy Bypass -File deploy\ltc\make-placeholder-art.ps1 -Force
+# Retired (D52, 2026-10-03): the background is the login painting (tools/moonart/login_finish.php) and the window and
+# Android icons come from the website's moon (tools/moonart/client_icons.php). Kept for the record; it refuses to run
+# without -Force, since it would overwrite all of them.
+param([switch]$Force)
 $ErrorActionPreference = 'Stop'
+if (-not $Force) { throw 'make-placeholder-art.ps1 is retired (D52): it would overwrite the login painting and the icons. Use tools\moonart\client_icons.php for the icons.' }
 Add-Type -AssemblyName System.Drawing
 $out = "$PSScriptRoot\client\data\images"
 New-Item -ItemType Directory -Force $out | Out-Null

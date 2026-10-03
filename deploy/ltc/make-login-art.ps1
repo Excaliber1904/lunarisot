@@ -2,7 +2,11 @@
 # bit bland"), drawn here, nothing downloaded: a moonlit night landscape for the background (no text in it), the
 # LunarisOT logo (the website's moon and Uncial Antiqua, SIL Open Font License, website/templates/tibiacom), and the
 # login window's panel and gold button pieces. Our own drawing; same colours as the website's theme A (D41, D-W1).
-#   powershell -ExecutionPolicy Bypass -File deploy\ltc\make-login-art.ps1
+#   powershell -ExecutionPolicy Bypass -File deploy\ltc\make-login-art.ps1 [-OldBackgroundAndLogo]
+# Since D52 (2026-10-03) the background is the login painting (tools/moonart/login_finish.php) and the logo the
+# website's wordmark (tools/moonart/wordmark.html): a plain run redraws only the window pieces, and writes this
+# script's 2026-10-02 background and logo only with -OldBackgroundAndLogo.
+param([switch]$OldBackgroundAndLogo)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -180,7 +184,7 @@ foreach ($side in @(@('left', 260), @('right', 260), @('top', 160), @('bottom', 
 	}
 }
 $g.Dispose()
-$bmp.Save("$images\background.png", [Drawing.Imaging.ImageFormat]::Png)
+if ($OldBackgroundAndLogo) { $bmp.Save("$images\background.png", [Drawing.Imaging.ImageFormat]::Png) }
 $bmp.Dispose()
 
 # ---------------------------------------------------------------------------------------------- logo
@@ -212,7 +216,7 @@ $fill = Vertical 40 180 (Color 255 255 255 255) (Color 255 176 188 222)
 $g.FillPath($fill, $text)
 $fill.Dispose(); $text.Dispose()
 $g.Dispose()
-$bmp.Save("$lunaris\logo.png", [Drawing.Imaging.ImageFormat]::Png)
+if ($OldBackgroundAndLogo) { $bmp.Save("$lunaris\logo.png", [Drawing.Imaging.ImageFormat]::Png) }
 $bmp.Dispose()
 
 # ---------------------------------------------------------------------------------------------- 9-slice pieces
