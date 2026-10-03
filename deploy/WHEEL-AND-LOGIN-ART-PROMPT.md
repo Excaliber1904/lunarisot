@@ -100,14 +100,34 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - **points by source** (level, scrolls, monk quest, grade IV mods), spent and unused;
      - the summary: dedication totals, conviction perks with their grades, each domain's revelation stage with the
        points to the next, vessel resonance and the gem bonuses that are active.
-   - **Fast input:**
-     - the same mouse and key controls as the Standard Client: right click fills or empties a slice, and modifier
-       keys change the step (check the exact controls there);
-     - modifier keys and buttons for ±1, ±10 and max, which also work by touch;
-     - "fill the path to here" and "show this spell's two slices";
-     - tooltips everywhere.
+   - **Fast input:** the Standard Client's controls (WHEEL-RESEARCH section 4; check them in that client):
+     - left click selects, and adds nothing;
+     - right click fills or empties;
+     - +1/−1/+Max/−Max with hold-to-repeat;
+     - Alt 1, Shift 10, Ctrl 100, Ctrl+Shift 1,000.
+
+     On touch:
+     - tap selects;
+     - a 0.5 s long-press acts as the right click;
+     - a visible step choice (1 / 10 / 100 / Max).
+
+     Plus what no planner has:
+     - **search** by spell, perk or stat, highlighting slices, gems and mods;
+     - **"fill the path to here"**, with its point cost and the level that gives it;
+     - **a spell's two slices** highlighted together, saying that either slice gives bonus I and both give II.
+   - **Domains told apart without colour:** a position name and a glyph each, neighbours of clearly different
+     lightness, and a colour-blind palette option. Stages and active states are always written in words too.
+   - **Easy to find:**
+     - a menu entry;
+     - a default key;
+     - a badge on the button while points are unspent;
+     - a three-step first-time tour;
+     - "?" help on each tab;
+     - a read-only **Preview** for a character who can't use the wheel yet.
+   - The whole first-release list in WHEEL-RESEARCH section 4 ("Lessons for ours") is part of this job.
    - **Saving:**
-     - Changes wait for **Apply**; Reset and Undo are there too. Leaving with unsaved changes asks first.
+     - Changes wait for **Apply**, with "unspent X of Y" and a list of the pending changes always in view. Reset and
+       Undo are there too. Leaving with unsaved changes asks first.
      - After Apply the window shows **the server's result**. If the server refused part of it, say what and why.
    - **Real Tibia's rule:** outside a temple a player may only **add** new points (the server's `options` byte says
      which; the server doesn't enforce it, so we do). Moving or removing points needs a temple, and the window says
@@ -130,24 +150,36 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - **Reveal:** choose the quality; the cost is shown and confirmed.
      - **Socket:** drag a gem onto its vessel or click it. Only its own domain fits, and it is saved with Apply,
        because the vessels travel in the save packet.
-     - **Rotate:** shows the cost. A socketed gem is taken out first (server bug 8).
+     - **Rotate** (Switch Domain): the cost is on the button. As in the Standard Client, a socketed gem is taken out
+       first (it also avoids server bug 8).
      - **Lock or unlock.**
-     - **Dismantle:** shows the fragments it gives. It is refused for a locked gem, a socketed gem (server bug 6)
-       and the last gem of a domain.
-   - Filters by domain, quality and mod.
+     - **Dismantle:** shows the fragments it gives, and it is the only action that asks first.
+     - Rotate and Dismantle need the gem unlocked, not in a vessel, and not the last gem of its domain. Say so before
+       the player tries.
+   - **Filters** by domain (named by position), quality, mod and locked. Clicking a vessel filters by its domain.
+   - **A gem counter.** The real limit was 600 since June 2024; check it in the Standard Client. Our server has no
+     limit, but its actions reach only the first 256 gems.
    - **Check everything before sending** (gold, gems, fragments, lock), because the server fails silently and can
      take the gold first (bug 15).
 5. **The Fragment Workshop tab.**
    - The vocation's 46 basic and 23 supreme mods, with their grade shown as I-IV (Canary counts 0-3).
    - Each mod's value now and at the next grade, and the cost (gold plus fragments).
    - The fragments owned (inventory plus stash).
+   - How many of the player's gems carry each mod, and how many of those sit in vessels.
+   - Filters: all, basic, supreme, grade, in a vessel.
    - Upgrade with a confirmation. Say that grade IV gives one more point.
+   - Real Tibia caps a mod on a gem at the grade of the mods before it; **our server doesn't**. Show what our server
+     does, and ask me whether to match real Tibia (WHEEL-RESEARCH 2.12).
    - **Send only mod ids that came in the server's grade lists** (security bug 1).
 6. **Presets.**
    - Saved per character in `g_settings`, like the Helper.
    - New, copy, rename, delete (never the last one).
+   - The list shows each preset's points.
    - Import and export a code, with a vocation check. Use the official code format of the Standard Client and the
-     tibia.com planner if you can confirm it (TibiaPal reads it); otherwise our own documented code, and say so.
+     tibia.com planner if you can confirm it (WHEEL-RESEARCH section 6); otherwise our own documented code, and say
+     so.
+   - **Check imported codes against our 15.11 wheel:** tibia.com's planner follows the live game, which changed the
+     wheel in June 2026. Show what doesn't fit instead of failing silently.
    - Loading a preset fills the editor; Apply and the temple rule still apply.
 7. **Help for new players.**
    - A short "How It Works" for the first open, which can be opened again with "?". In plain words with small
@@ -166,7 +198,11 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - Ask the server again (0x61) when the level or the gold changes, or after a scroll is used, while the window is
      open: the server never pushes these.
 9. **Phone and small windows.**
-   - It works by touch with big targets.
+   - It works by touch:
+     - one panel at a time;
+     - targets of 44-48 px;
+     - a quadrant zoom or a list view for the thin rim slices;
+     - details in a panel, never on hover alone.
    - It fits the phone layout (1600x720 at the default 1.5x scale) and the smallest PC window (1020x644).
 10. **Stability.**
     - Dense arrays and 65535 for "no gem" when calling `sendApplyWheelPoints`.
@@ -191,15 +227,28 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
 ### 🛑 Ask me first (recommendation first)
 1. **The design.** Show pictures of two or three looks for the wheel tab, the Gem Atelier and the Fragment Workshop,
    at 1280x800, 1020x644 and the phone layout, before building.
-2. **The server's wheel bugs** (WHEEL-RESEARCH 2.10). "No engine C++" is my rule. Ask me whether to:
-   - fix the security bug (1) and the gameplay bugs (2-5, 13);
-   - or update Canary to a version with the upstream fixes (#4117, #4118);
-   - or leave them, with the client working around what it can.
-   Recommend; it is my call.
+2. **Where our server differs from real Tibia** (WHEEL-RESEARCH 2.10 and 2.12).
+   - **(a) The datapack's spell scripts (Lua):** Divine Grenade's damage (×4 against real ×1.32 at stage 3), Sap
+     Strength II, Chained Penance II, Drain Body's leech, Magic Shield's augment. These can be brought to real Tibia's
+     values without engine C++, as `deploy/server-overrides` changes with tests. Recommend whether to do them in this
+     chat.
+   - **(b) The C++ ones:**
+     - the security bug (1);
+     - Gift of Life firing only once;
+     - Great Fire Wave's crit chance (0.1% instead of 10%);
+     - Combat Mastery;
+     - the revelation counting;
+     - the missing vessel bonus and grade cap;
+     - monk gem values and costs.
+     "No engine C++" is my rule. Ask me whether to fix them in the engine, update Canary to a version with the
+     upstream fixes (#4117, #4118), or leave them with the client working around what it can. Recommend; it is my
+     call.
 3. **Promotion scrolls.** Nothing drops them until Bakragore's taint exists (D38), so players can only earn level
    points (and the monk quest's 10). Keep it so, or another source?
-4. **The temple rule:** real Tibia's (add anywhere, move or remove only in a temple), or any protection zone (what
-   Gunzodus players ask for)?
+4. **The temple rule:** real Tibia's (add anywhere; move, remove, switch presets, Gem Atelier and Fragment Workshop
+   only in a temple), or any protection zone? Any protection zone is the most requested change, on tibia.com and at
+   Gunzodus: some cities have no temple, and people set the wheel once and never touch it again. Note that the
+   server's own check (`options`) only knows its temple rule, and doesn't enforce even that.
 5. **Presets:** how many, and whether codes must match the official format.
 6. **Anything where real Tibia, RubinOT and our server differ.** Show it and recommend.
 

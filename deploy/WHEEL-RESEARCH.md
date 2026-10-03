@@ -299,7 +299,7 @@ Partly filled slices count too.
 | Pair (slices) | Knight | Paladin | Sorcerer | Druid | Monk |
 |---|---|---|---|---|---|
 | A (6, 21) | Front Sweep. G1: life leech 5%. G2: damage +14% | Sharpshooter. G1: secondary group cooldown −8 s. G2: cooldown −6 s | The focus spells. G1: damage +5%. G2: cooldown and secondary cooldown −4 s | Strong Ice Wave. G1: mana leech 3%. G2: damage +10% | Sweeping Takedown. G1: mana leech 3%. G2: crit damage +25%, crit chance +10% |
-| B (8, 24) | Groundshaker. G1: damage +13%. G2: cooldown −2 s | Strong Ethereal Spear. G1: cooldown −2 s. G2: damage **+380%** (as coded; looks wrong) | Magic Shield. G1: shield ×1.25. G2: cooldown −6 s | Mass Healing. G1: healing +4%. G2: larger area | Mass Spirit Mend. G1: healing +8%. G2: larger area |
+| B (8, 24) | Groundshaker. G1: damage +13%. G2: cooldown −2 s | Strong Ethereal Spear. G1: cooldown −2 s. G2: damage +380% (real Tibia's value too; section 2.12) | Magic Shield. G1: shield ×1.25. G2: cooldown −6 s | Mass Healing. G1: healing +4%. G2: larger area | Mass Spirit Mend. G1: healing +8%. G2: larger area |
 | C (11, 26) | Chivalrous Challenge. G1: mana −20. G2: +1 target | Divine Dazzle. G1: +1 target. G2: duration +4 s, cooldown −4 s | Sap Strength. G1: larger area. G2: damage reduction +1 | Nature's Embrace. G1: healing +11%. G2: cooldown −10 s | Mystic Repulse. G1: cooldown −4 s. G2: damage +40% |
 | D (13, 29) | Intense Wound Cleansing. G1: healing +125%. G2: cooldown −300 s | Swift Foot. G1: secondary cooldown −8 s. G2: cooldown −6 s | Energy Wave. G1: damage +5%. G2: larger area | Terra Wave. G1: damage +7%. G2: life leech 5% | Chained Penance. G1: +1 target. G2: +2 targets |
 | E (16, 31) | Fierce Berserk. G1: mana −30. G2: damage +10% | Divine Caldera. G1: mana −20. G2: damage +9% | Great Fire Wave. G1: crit damage +15%, crit chance +10%. G2: damage +5% | Heal Friend. G1: mana −10. G2: healing +6% | Flurry of Blows. G1: life leech 5%. G2: damage +12% |
@@ -493,7 +493,7 @@ The server explains almost nothing, so **the window must**.
 | 18 | Battle Instinct's melee part never applies | PL 7317-7318; PW 2895-2899 | |
 | 19 | Monk capacity mods are worth 0 but can be rolled | WG 876-938 | Show 0 honestly |
 | 20 | The Gift of Life countdown runs outside fights too | PW 3319-3321 | |
-| 21 | Divine Grenade may be boosted twice; Strong Ethereal Spear G2 "+380%" | `divine_grenade.lua` 10-16; GM 8025; IOW 285 | |
+| 21 | **Divine Grenade is boosted twice** (confirmed): ×1.3/1.6/2.0 in Lua and +30/60/100% in C++, so ×1.69/2.56/4.00 against real Tibia's ×1.00/1.16/1.32. Its −2 s supreme mod does nothing (the script sets its own cooldown). (Strong Ethereal Spear's +380% is real Tibia's value: not a bug) | `divine_grenade.lua` 10-16, 78-88; GM 8024-8030; PW 3082-3099 | Lua half fixable in the datapack |
 | 22 | Cyclopedia units look mixed (wheel dodge, augment cooldowns) | PG 4680-4685; PWH 213; IOW 245 | |
 | 23 | Minor | | See below |
 | 24 | No server push after a scroll, a level-up, or gold or gems gained | | The window asks again (0x61) when these happen while it is open |
@@ -528,7 +528,66 @@ The tracker has the finding (LAUNCH-PLAN.md, "Canary v3.6.1's own Wheel of Desti
 
 **Gems live in KV,** and KV is cached while the server runs and written at the server save. A run can't put it back the way it does the database rows (memory otclient-ltc). Use a dedicated test character whose wheel KV may change (the owner is not worried about test characters' progress).
 
-### 2.12 Spell icons
+### 2.12 Our server against real Tibia (the 15.11 era)
+
+A separate research pass checked every number against TibiaWiki's revisions from before the "Vocation Adjustments
+2026" (15.25, 16 June 2026) and tibia.com's news. 15.11 was live from 5 August to 21 October 2025. Between 15.11 and
+15.25 only three wheel-related things changed:
+- 15.12: the monks' Harmony base went from 8% to 7%.
+- 15.20: Ballistic Mastery's bow part, and the Task Board shop's 50 points.
+- 15.24: a fix to the Task Board points.
+
+**What matches:**
+- dedication per point (all five vocations);
+- leech, +1 skill and vessel resonance;
+- most spell augments, including Strong Ethereal Spear's +380%;
+- the 200-slice perks;
+- the thresholds 250/500/1,000 and the flat +4/+9/+20;
+- Gift of Life's, Executioner's Throw's, the Avatars' and most revelation perks' values;
+- reveal and rotate costs;
+- the general basic mods;
+- 22 of every vocation's 23 supreme mods;
+- the grade multipliers;
+- the scroll and monk-quest points.
+
+**Differences, most important first** (sources: TibiaWiki oldids and tibia.com news 7071, 7101, 7625, 7913, 7944, 8833):
+
+| # | Difference | Ours | Real (15.11 era) | Where | Fixable in |
+|---|---|---|---|---|---|
+| 1 | Gift of Life | fires once ever (bug 2); its timer runs outside battle; agony damage triggers it | re-arms; the timer only runs in battle; agony doesn't trigger it | PW 3933-3941, 3319-3321; GM 8037-8049 | C++ |
+| 2 | Divine Grenade damage | ×1.69 / 2.56 / 4.00 | ×1.00 / 1.16 / 1.32 | `divine_grenade.lua` 10-16 + GM 8024-8030 | Lua (the script can make up the difference) |
+| 3 | Great Fire Wave I crit chance, and Sweeping Takedown's extra | +0.10% (missing ×100) | +10% (Sweeping Takedown has none in real Tibia) | PW 3467, 3478 → `combat.cpp` 2510 | C++ |
+| 4 | Combat Mastery | the stage counts twice | stages 1/2/3 | PW 2142-2148, 2363-2369 | C++ |
+| 5 | Revelation progress | supreme mastery mods count twice; every grade IV mod adds 1 to **every** domain | mastery once; grade IV only adds a point to spend | WG 254-327; PW 2851 | C++ |
+| 6 | Monks | Chained Penance II +1 target; Flurry of Blows II +12%; capacity gem mods 0 | Chained Penance II +18% base damage (since 22 July 2025); Flurry II +15%; capacity mods 250 oz +1% and 500 oz | `chained_penance.lua` 28-35; IOW; WG 876-938 | Chained Penance in Lua; the rest C++ |
+| 7 | Sap Strength II | monsters deal −20%; and the larger area is lost at II (bug 9) | −11%, keeping the area | `sap_strength.lua` 11-16; PW 305-352 | the −20% in Lua; the area C++ |
+| 8 | Drain Body | mana leech 2/3/4%, and acts one stage high | mana leech 1/2/3%, life leech 3/4/5% | PW 2757-2761; `expose_weakness.lua` 15-19 | partly Lua |
+| 9 | Magic Shield augment I | the whole shield ×1.25 | the formula's factors rise (8×magic level + 8.6×level instead of 7× and 7.6×) | `magic_shield.lua` 11-15 | Lua |
+| 10 | Vessel matching gem size | missing | +1 damage and healing (lesser in 1 vessel, regular in 2), +2 (greater in 3) | PW 2635-2667 | C++ |
+| 11 | Grade cap | missing | a mod can't be upgraded above the grade of the mods before it on the gem | PW 1417-1475 | C++ |
+| 12 | Supreme upgrade to grade III | 12,000,000 gold | 12,500,000 | PW 1490-1501 | C++ |
+| 13 | Focus Serenity supreme mod | −300 s | −150 s | WG | C++ |
+| 14 | Spirit Mend supreme mod | a flat +6% at every grade | 6 / 6.6 / 7.2 / 9% | WG | C++ |
+| 15 | Second basic mod pool | includes mitigation, lacks plain death resistance | resistance mods only | PW 56-87 | C++ |
+| 16 | Starter gems | 8 with random first mods, visible after a relog | 8 with elemental-resistance mods | PW 1950-1977 | C++ |
+| 17 | Revealed gems | no limit (actions reach the first 256) | at most 225 | PW, GM 11246 | C++ (the client can warn at 225) |
+| 18 | Net weakness | never raises damage taken | it does | PW 4009-4016 | C++ |
+| 19 | Rounding | Groundshaker 13%, Divine Caldera 9%, Terra Wave 7%, Heal Friend 6% (`std::round` of 12.5, 8.5, 6.5, 5.5); supreme grades truncated (5% → 5/5/6/7) | 12.5%, 8.5%, 6.5%, 5.5%; 5/5.5/6/7.5% | IOW 248, 253, 262, 298; WG | C++ |
+| 20 | Small ones | Battle Instinct's melee part never applies; Runic Mastery's level-formula runes get no bonus; Spiritual Outburst chains 6 (real 7); Executioner's Throw may chain one too many (check in game); the dodge mod 0.30/0.33% at II/III (real 0.31/0.34%); momentum mods need a tiered helmet | | PL 7312-7318; `combat.cpp` 39-49; scripts | mixed |
+
+**Still to check in the Standard Client or in game:**
+- the monk spells' slice layout after CipSoft moved Chained Penance on 11 June 2025;
+- the chain counts of Executioner's Throw and Spiritual Outburst;
+- Divine Grenade's exact damage per stage in 15.11;
+- Battle Healing's factor;
+- the vessel bonus for a regular gem (+1 or +2).
+
+**What this means for the window:**
+- It shows what our server **does**; where that differs from real Tibia, nothing claims otherwise.
+- The values that come from datapack Lua (rows 2, 6, 7, 8, 9) can be brought to real Tibia's without engine C++, as `deploy/server-overrides` changes with tests.
+- The C++ rows need the owner's decision.
+
+### 2.13 Spell icons
 OTClient's `modules\gamelib\spells.lua` already lists the wheel and revelation spells with their icon ids (`clientId`) in the spell icon sheet the Helper uses (`/images/game/spells/spell-icons-32x32`):
 
 | Spell | Icon id |
@@ -621,6 +680,136 @@ The C++ is byte-identical between 4.1 and main for all of this. So a wheel writt
 - The slice table (36 × capacity, dedication type, conviction perk per vocation) and the mod values for grades I-IV are inside `client.exe`, and they match Canary.
 - **Use the Standard Client as the reference for look and behaviour:** log in on our server with a test account at level 51 or more, promoted, and compare.
 
+### The Standard Client's controls and flows (paraphrased)
+
+Sources: its text file `client\bin\client.en.qm`, read only; the step sizes come from the script of CipSoft's
+tibia.com planner (`static.tibia.com/javascripts/wheelofdestiny/wheelofdestinyplanner.min.js`). Check these in the
+client itself.
+
+**Opening**
+- **Button:** an optional button that lights up while there are unspent points.
+- **Hotkey:** a key binding exists, with no default.
+- **Inspect:** shows another player's wheel read-only; our server refuses this.
+- **Not yet eligible** (below level 51, not promoted, or no Premium): a notice says what is missing and offers a
+  **Preview** of the vocation's wheel.
+
+**Layout**
+- Tabs: Wheel of Destiny, Gem Atelier, Fragment Workshop.
+- **Available Promotion Points**, with a tooltip breaking them down by source.
+- A **Selection** panel (the slice clicked) and a separate **Information** panel (the slice under the mouse).
+- A **Summary** that shows either all of it added up or grouped by source.
+- The **preset bar**: a Current Preset list, Manage Presets, and copy as **Code** or **URL** (a tibia.com planner
+  link).
+- **Fixed notes:**
+  - spell cooldowns never go below half their base;
+  - mitigation multiplies, it doesn't add;
+  - dedication shows its gain per point.
+
+**Spending points**
+
+| Input | Effect |
+|---|---|
+| Left click | Selects a slice and shows its details. **It adds no points** |
+| Hover | Fills the Information panel |
+| +1 / −1 | One point; Shift 10, Ctrl 100, Ctrl+Shift 1,000. Holding repeats after about 0.45 s, then fast |
+| +Max / −Max | Fills the slice as far as the points reach, or empties it |
+| Right click | Fills the slice. If it is full or there are no points left, it empties it instead (where removing is allowed). Alt 1, Shift 10, Ctrl 100, Ctrl+Shift 1,000 |
+| Touch (planner) | Tap selects. A press of 0.5 s or more acts as a right click |
+
+**Rules the texts explain**
+- You start from the four centre slices, and a slice takes points only through a full chain to the centre.
+- **Adding works anywhere; removing or resetting only in a temple.**
+- You can't remove points if that would cut off a filled slice further out.
+- Every spell augment appears twice on the wheel: either slice gives bonus I, both give bonus II, shown as two small
+  icons.
+- The vessels are Sealed, Dormant, Awakened and Radiant (resonance 0-3). Each level turns on one more gem mod.
+
+**Saving**
+- Changes wait until saved. Closing with unsaved changes asks first, and so does switching presets.
+
+**Presets**
+- New (empty, a copy, or an imported code or planner link), rename, and delete with a confirmation (never the last).
+- The list shows each preset's points.
+- Switching and editing only for your own wheel, in a temple.
+- An import is refused if the code is invalid or for another vocation.
+- There is a maximum number of presets; the text file doesn't give it.
+
+**Gem Atelier**
+- **Revelation:** shows the gems carried by size. Reveal costs gold and binds the gem.
+- **The gem list:**
+  - filters by domain (named by position: Top Left, Top Right, Bottom Left, Bottom Right), size and locked;
+  - split into pages;
+  - clicking a vessel filters the list by its domain.
+- **Place in or remove from a vessel:** only in its own domain's vessel.
+- **Switch Domain** (a fee, one domain clockwise) and **Dismantle** (asks first, gives fragments) need the gem to be:
+  - unlocked;
+  - not in a vessel;
+  - not the last gem of its domain.
+  Vessel changes must be saved first.
+- **Mods past the vessel's resonance** show as inactive, with a hint to put more points in.
+- **The gem limit:** 90 at the first preview, then 225, and **600 since June 2024**. Another research pass found 225
+  in a TibiaWiki revision; check in the Standard Client.
+
+**Fragment Workshop**
+- The mod list, split into pages, with filters (all, basic, supreme, grade I-IV, in a vessel). Each mod shows how many
+  gems carry it.
+- Select a mod to see its grades and effects, then Enhance (needs a temple).
+- A grade upgrades the mod on every gem. In real Tibia a mod on a gem can't go above the grade of the mods before it
+  on that gem (marked with an icon). **Our server has no such cap** (2.12 row 11): show what our server does.
+
+### What players struggle with (forums, Reddit, tibia.com comments)
+
+**1. "Why can't I spend here?" and "why no stage II?"**
+- The connected-path rule.
+- Paired augment slices sit on opposite sides of the wheel.
+- The answers hide in small tooltips.
+
+**2. Not knowing what a build costs.** Players measured the slice sizes themselves, and asked for a level or points
+budget and "points needed".
+
+**3. The temple rule:** the top complaint, 2023-2024.
+- Some cities have no temple.
+- People set the wheel once and never touch it again.
+
+**4. Vessels, resonance and domains.**
+- Gems "not working" because their domain has no resonance yet.
+- Players needed step-by-step help to socket one.
+- CipSoft added, during testing:
+  - resonance perks showing their bonus;
+  - a locked filter;
+  - a clearer selected vessel;
+  - click-to-filter vessels.
+
+**5. Paying for nothing:** Fragment Workshop upgrades that never applied because of the grade cap, which players
+didn't understand.
+
+**6. Resistances and mitigation multiply,** while players expect them to add.
+
+**7. Presets:** players asked how new level points reach each preset.
+
+**8. Clicks:** players asked for +10/+20, the mouse wheel, and click-and-hold.
+
+**9. Phones:** planners failed; there is no hover and no Shift or Ctrl; and rim slices are too thin for touch.
+
+**10. Learning:** "not very intuitive at first glance". There are no good guides, and even video makers were confused.
+
+**11. Colour:**
+- Green and red sit side by side; red-green colour blindness affects about 1 in 12 men.
+- Blue against purple is hard too.
+- Stages, active and inactive icons, and the grade-cap marker are told apart by colour alone.
+
+**Planners do better with:**
+- the build always as a shareable code or link;
+- a points-needed and level-budget display;
+- separate pinned and hover panels;
+- totals with a by-source switch;
+- revelation progress in points ("412 of 500 for Stage 2");
+- galleries filtered by goal;
+- side-by-side comparison;
+- long-press on touch.
+
+**None has search or automatic path filling.** That is ours to win.
+
 ### RubinOT ("RTC", their own heavily changed OTClient, `C:\Program Files (x86)\RubinOT 2.0`)
 
 - **A wheel window written in C++,** with presets: manage, rename, delete, import and export codes, and a default preset, saved per character.
@@ -660,6 +849,89 @@ The C++ is byte-identical between 4.1 and main for all of this. So a wheel writt
 | Tibia Watch | Named saved builds and rule checks |
 
 ### Lessons for ours
+
+**For the first release (the UX research's priorities):**
+
+1. **The Standard Client's controls,** for veterans:
+   - left click selects;
+   - right click fills or empties;
+   - +1/−1/+Max/−Max with hold-to-repeat;
+   - Alt 1, Shift 10, Ctrl 100, Ctrl+Shift 1,000.
+
+   For touch:
+   - tap selects;
+   - a 0.5 s long-press acts as the right click;
+   - a visible step choice (1 / 10 / 100 / Max) instead of modifier keys;
+   - details in a panel, never only on hover.
+2. **Draft and Apply:**
+   - "unspent X of Y" always shown;
+   - a list of pending changes;
+   - Apply and Discard, and a question on close;
+   - which changes need a temple (removals) and which work anywhere (additions).
+3. **Reasons shown in the window, not only in tooltips:**
+   - not connected (highlight the missing path);
+   - temple needed;
+   - slice full;
+   - no points left;
+   - the vessel too weak.
+4. **Path and cost preview:** pick a locked slice to see the cheapest path, the points it needs and the level that
+   gives them. Revelation progress reads "412 of 500 for Stage 2".
+5. **Paired augments linked:**
+   - selecting one slice highlights its twin;
+   - say that bonus I needs either slice and bonus II both;
+   - a list of the spell augments that highlights their slices.
+6. **Search** by spell, perk or stat, highlighting slices, gems and mods.
+7. **The summary** shows totals and a by-source view. Every inactive item says why.
+8. **Vessels and gems made clear:**
+   - each vessel's resonance and how many mods it switches on;
+   - each gem's mods as active or inactive.
+9. **Domains told apart without colour:**
+   - the position name and a glyph each;
+   - neighbours of clearly different lightness;
+   - a colour-blind palette option (Okabe-Ito: #009E73, #D55E00, #56B4E9, #CC79A7);
+   - "Stage 2 of 3" in words.
+10. **Presets:**
+    - points shown per preset;
+    - codes **checked against our 15.11 wheel**: tibia.com's planner follows the live game, which changed the wheel in
+      June 2026, so show what doesn't fit instead of failing silently.
+11. **The Gem Atelier:**
+    - a gem counter;
+    - costs on the buttons;
+    - the last-gem rule said up front;
+    - a confirmation only for dismantling.
+12. **The Fragment Workshop:**
+    - how many gems carry each mod and how many sit in vessels;
+    - the cost against the fragments owned;
+    - the next grade's value;
+    - the +1 point at grade IV.
+13. **Easy to find:**
+    - a menu entry;
+    - a default key;
+    - a badge for unspent points;
+    - a three-step first-time tour;
+    - "?" help on each tab.
+14. **A Preview** for characters who can't use the wheel yet.
+15. **Phone layout:**
+    - one panel at a time;
+    - targets of 44-48 px;
+    - a quadrant zoom or a list view for the thin rim slices.
+
+**Later** (tracker ideas):
+- a build gallery on our website that opens in the client;
+- comparing two presets;
+- planning for a target level;
+- spending new level points along a saved plan;
+- undo and redo.
+
+**Avoid:**
+- colour-only, hover-only or modifier-only controls;
+- tiny targets;
+- purchases that silently do nothing;
+- hidden two-step commits;
+- walls of text and unexplained short forms.
+
+**From the other servers' players:**
+
 1. **The wheel works in our client itself, on PC and phone.** Both Aurera and Gunzodus frustrate players with clients that can't do it.
 2. **Every lock is explained:**
    - not promoted;
