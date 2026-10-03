@@ -26,7 +26,7 @@ complete on my end briefly"). A chat adds an item when it hands something over a
 | Playtest An Ancient Feud with `deploy/LION-SANCTUM-PLAYTEST.md`, then say how to proceed | Lion Sanctum follow-up chat, 2026-10-02 (kept open) |
 | Confirm D41 (D-W1..D-W13) and the Discord choices; build the Discord server (`deploy/DISCORD.md`) | Phase 5 chat 1, 2026-10-02 |
 | Website admin password and `--admin-ip` | Phase 5 chat 1, 2026-10-02 |
-| SMTP (SES or Brevo, D-W4). The domain is done: **lunarisot.com** bought 2026-10-03 at Cloudflare (registry check: paid to 2028-10-03, transfer lock on, Cloudflare name servers). Still yours: click the contact-verification e-mail (by 2026-10-18 or the domain is suspended), two-step login on Cloudflare and Gmail, auto-renew on; no DNS records until Phase 6 | Phase 5 row "Mail"; domain chat, 2026-10-03 |
+| SMTP (SES or Brevo, D-W4). The domain is done: **lunarisot.com** bought 2026-10-03 at Cloudflare (registry check: paid to 2028-10-03, transfer lock on, Cloudflare name servers). Contact e-mail verified and auto-renew on (owner, 2026-10-03). Still yours: two-step login on Cloudflare and Gmail (not confirmed yet); no DNS records until Phase 6 | Phase 5 row "Mail"; domain chat, 2026-10-03 |
 | Card network marks (Visa, Mastercard, Amex: agreements on their sites) | Phase 5 row "Card network marks" |
 | PayPal approval for virtual currency (when opening the PayPal business account) | Phase 5 row "PayPal approval" |
 | Start the Wheel of Destiny and login art chat (`deploy/WHEEL-AND-LOGIN-ART-PROMPT.md`, max Opus), then sign off Phase 4 (the Helper itself was signed off 2026-10-03) | Chat 5, 2026-10-01 (Phase 4 row); Helper 2 chat, 2026-10-03 (D52) |
