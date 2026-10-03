@@ -59,6 +59,7 @@ $json.RecursionLimit = 512
 #     (overflow-x not visible), elements not displayed, hidden or of zero size with nothing visible, decoration
 #     parked left of the page, and positioned decoration without content (background-image corners, edges and
 #     shadows that overlap a border by design: counted in decorativeSkipped). Largest first, 15 listed.
+# (c) a picture covered by a positioned badge or ribbon next to it (covered=N in the summary, details in results.json).
 # Also the HTTP status, the viewport meta tag, the page scale, and every request and link to another host.
 $checkJs = @'
 (() => {
@@ -188,6 +189,34 @@ $checkJs = @'
     out.overflowCount = found.length;
     out.overflow = found.slice(0, 15);
 
+    // (c) a picture covered by something laid on it: a positioned sibling, painted above it, that draws a box or a
+    //     picture of its own (a badge, a ribbon) whose box overlaps the picture's by more than MIN px both ways
+    //     (2026-10-03: the Today box's badges sat on the creature). Text-only overlays (an item's count), layers painted
+    //     below it and invisible pictures (opacity 0: a checkbox's tick before it is ticked) are left alone.
+    const covered = [];
+    const zOf = cs => (cs.zIndex === 'auto' ? 0 : parseInt(cs.zIndex, 10));
+    const above = (sib, cs, pic, ps) => {   // the sibling is painted over the picture
+      if (ps.position === 'static') return zOf(cs) >= 0;   // in-flow content is painted under positioned layers
+      if (zOf(cs) !== zOf(ps)) return zOf(cs) > zOf(ps);
+      return !!(pic.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING);
+    };
+    document.querySelectorAll('img, svg, canvas, video').forEach(pic => {
+      if (pic instanceof SVGElement && !(pic instanceof SVGSVGElement)) return;
+      const ps = style(pic), pr = pic.getBoundingClientRect();
+      if (ps.display === 'none' || ps.visibility === 'hidden' || parseFloat(ps.opacity) === 0 || pr.width < 8 || pr.height < 8 || !pic.parentElement) return;
+      for (const sib of pic.parentElement.children) {
+        if (sib === pic) continue;
+        const cs = style(sib);
+        if (!/^(absolute|fixed)$/.test(cs.position) || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0 || !above(sib, cs, pic, ps)) continue;
+        if (!paints(sib, cs) && !sib.querySelector('img,svg,canvas,video')) continue;
+        const sr = sib.getBoundingClientRect();
+        const w = Math.min(pr.right, sr.right) - Math.max(pr.left, sr.left), h = Math.min(pr.bottom, sr.bottom) - Math.max(pr.top, sr.top);
+        if (w > MIN && h > MIN) covered.push({ path: path(pic), by: name(sib), w: Math.round(w), h: Math.round(h) });
+      }
+    });
+    out.coveredCount = covered.length;
+    out.covered = covered.slice(0, 10);
+
     const ownHosts = new Set([location.hostname, 'localhost', '127.0.0.1', '[::1]']);
     const other = (u, set) => {
       try {
@@ -209,6 +238,15 @@ $checkJs = @'
 })()
 '@
 $checkJs = $checkJs.Replace('__MIN__', [string]$MinOverflowPx)
+$eagerJs = @'
+(async () => {
+  const lazy = [...document.querySelectorAll('img[loading="lazy"]')];
+  lazy.forEach(i => { i.loading = 'eager'; });
+  const done = i => i.complete ? null : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); });
+  await Promise.race([Promise.all(lazy.map(done)), new Promise(r => setTimeout(r, 5000))]);
+  return lazy.length;
+})()
+'@
 
 # --- DevTools connection: one websocket; replies matched by id, events handled or skipped -------------------------
 $script:ws = $null
@@ -356,7 +394,7 @@ function Get-EdgeTree([int]$rootId, [datetime]$since) {
 }
 
 function Format-Line($r) {
-	$flag = if ("$($r.status)" -ne '200' -or $r.horizontalScroll -or $r.overflowCount -or $r.jsErrors.Count -or
+	$flag = if ("$($r.status)" -ne '200' -or $r.horizontalScroll -or $r.overflowCount -or $r.coveredCount -or $r.jsErrors.Count -or
 		$r.failedRequests.Count -or $r.timedOut -or $r.error) { 'FLAG' } else { 'ok  ' }
 	$path = $r.url
 	if ($path.StartsWith($BaseUrl.TrimEnd('/'))) { $path = $path.Substring($BaseUrl.TrimEnd('/').Length) }
@@ -364,6 +402,7 @@ function Format-Line($r) {
 	$extra = ''
 	if ($r.width -lt 800 -and -not $r.viewportMeta) { $extra += ' no-viewport-meta' }
 	if ($r.pageScale -and [double]$r.pageScale -lt 1) { $extra += ' scale=' + $r.pageScale }
+	if ($r.coveredCount) { $extra += ' covered=' + $r.coveredCount + ' (' + @($r.covered)[0]['path'] + ' under ' + @($r.covered)[0]['by'] + ')' }
 	if ($r.timedOut) { $extra += ' TIMEOUT' }
 	if ($r.error) { $extra += ' ERROR: ' + $r.error }
 	'{0} {1,4} {2,-4} scroll={3,-3} {4,5}/{5,-5} overflow={6,-10} js={7,-2} failed={8,-2} ext={9,-2} {10,6} ms  {11}{12}' -f $flag,
@@ -375,7 +414,7 @@ function Test-Page([string]$u, [int]$w, [string]$slug, [bool]$withHtml) {
 	$rec = [ordered]@{
 		url = (Get-FullUrl $u); width = $w; status = $null; title = ''; horizontalScroll = $false; scrollWidth = 0
 		innerWidth = 0; clientWidth = 0; viewportMeta = $null; pageScale = 1; compatMode = ''; baseHost = ''; overflowCount = 0
-		decorativeSkipped = 0; overflow = @(); jsErrors = (New-Object Collections.ArrayList)
+		decorativeSkipped = 0; overflow = @(); coveredCount = 0; covered = @(); jsErrors = (New-Object Collections.ArrayList)
 		failedRequests = (New-Object Collections.ArrayList); externalRequests = @(); outboundLinks = @()
 		contentWidth = 0; contentHeight = 0; screenshot = ''; html = ''; loadMs = 0; timedOut = $false; error = $null
 	}
@@ -389,12 +428,16 @@ function Test-Page([string]$u, [int]$w, [string]$slug, [bool]$withHtml) {
 		$rec.loadMs = $sw.ElapsedMilliseconds
 		if ($rec.timedOut) { try { Invoke-Cdp 'Page.stopLoading' | Out-Null } catch { } }
 		Wait-Cdp $SettleMs $null | Out-Null
+		# pictures the page loads lazily (loading="lazy") are loaded now, at most 5 s: a visitor scrolls to them, the
+		# full-page screenshot does not, and the checks (a covered picture) need their size (2026-10-03: the Today box
+		# far down a phone's front page showed empty frames)
+		try { Invoke-Cdp 'Runtime.evaluate' @{ expression = $eagerJs; awaitPromise = $true; returnByValue = $true } 15000 | Out-Null } catch { }
 
 		$v = (Invoke-Cdp 'Runtime.evaluate' @{ expression = $checkJs; returnByValue = $true } 60000)['result']['value']
 		if ($v['checkError']) { $rec.error = 'check script: ' + $v['checkError'] }
 		else {
 			foreach ($k in 'title', 'horizontalScroll', 'scrollWidth', 'innerWidth', 'clientWidth', 'viewportMeta', 'pageScale',
-				'compatMode', 'baseHost', 'overflowCount', 'decorativeSkipped', 'overflow', 'externalRequests', 'outboundLinks') { $rec[$k] = $v[$k] }
+				'compatMode', 'baseHost', 'overflowCount', 'decorativeSkipped', 'overflow', 'coveredCount', 'covered', 'externalRequests', 'outboundLinks') { $rec[$k] = $v[$k] }
 			if (-not $rec.status) { $rec.status = $v['status'] }
 		}
 
@@ -512,7 +555,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 [IO.File]::WriteAllText((Join-Path $Out 'results.json'), (ConvertTo-Json -InputObject $sorted -Depth 10), $utf8)
 $lines = @($sorted | ForEach-Object { Format-Line $_ })
 $flagged = @($lines | Where-Object { $_.StartsWith('FLAG') }).Count
-$head = "page-check {0}  base {1}  widths {2}  checks {3}  flagged {4}  (overflow=N(largest px); FLAG = status not 200, page scroll, overflow, JS error, failed request, timeout)" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $BaseUrl, ($widthList -join ','), $lines.Count, $flagged
+$head = "page-check {0}  base {1}  widths {2}  checks {3}  flagged {4}  (overflow=N(largest px); FLAG = status not 200, page scroll, overflow, a covered picture, JS error, failed request, timeout)" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $BaseUrl, ($widthList -join ','), $lines.Count, $flagged
 # pages whose <base href> names another host than -BaseUrl load their fonts cross-origin (CORS errors in the results)
 $otherBase = @($sorted | Where-Object { $_.baseHost -and $_.url.StartsWith($BaseUrl.TrimEnd('/')) -and $_.baseHost -ne ([Uri]$BaseUrl).Authority } | ForEach-Object { $_.baseHost } | Select-Object -Unique)
 if ($otherBase.Count) { $head += "`r`nNOTE: the site's <base href> uses $($otherBase -join ', '), not $(([Uri]$BaseUrl).Authority): fonts load cross-origin and fail. Run again with -BaseUrl http://$($otherBase[0])" }

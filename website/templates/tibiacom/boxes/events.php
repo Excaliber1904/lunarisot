@@ -18,8 +18,8 @@ require_once PLUGINS . 'lunaris-events/lib/bootstrap.php';
 	$next = $active ?? (\LunarisEvents\EventCalendar::upcoming($now, 1)[0] ?? null);
 	// small badges of our own: crossed swords for the creature, a skull for the boss
 	$badges = [
-		'Creature' => '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 2.5l6 6M13.5 2.5l-6 6M4 11l-2 2M12 11l2 2M3 9l4 4M13 9l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-		'Boss' => '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6c-3.3 0-5.6 2.3-5.6 5.3 0 1.8.9 3.1 2.1 3.9v2.4h1.8v-1.4h1.1v1.4h1.2v-1.4h1.1v1.4h1.8v-2.4c1.2-.8 2.1-2.1 2.1-3.9 0-3-2.3-5.3-5.6-5.3zM5.6 6.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm4.8 0a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="currentColor"/></svg>',
+		'Creature' => '<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M2.5 2.5l6 6M13.5 2.5l-6 6M4 11l-2 2M12 11l2 2M3 9l4 4M13 9l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+		'Boss' => '<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M8 1.6c-3.3 0-5.6 2.3-5.6 5.3 0 1.8.9 3.1 2.1 3.9v2.4h1.8v-1.4h1.1v1.4h1.2v-1.4h1.1v1.4h1.8v-2.4c1.2-.8 2.1-2.1 2.1-3.9 0-3-2.3-5.3-5.6-5.3zM5.6 6.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm4.8 0a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="currentColor"/></svg>',
 	];
 	$boost = function (?array $b, string $label) use ($e, $badges) {
 		if ($b === null) {

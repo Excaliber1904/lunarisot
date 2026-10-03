@@ -1129,13 +1129,17 @@ a.lx-download:visited {
 	gap: 4px;
 	min-width: 0;
 }
+/* the badge sits on the frame's top edge, inside the frame only over the top padding, which the picture never enters
+   (badge height + top = padding-top): it cannot cover the creature (owner, 2026-10-03; page-check.ps1 flags it) */
 .lx-today__frame {
 	position: relative;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 76px;
-	height: 76px;
+	width: 78px;
+	height: 78px;
+	padding: 6px 4px 2px;
 	border: 1px solid var(--lx-frame);
 	border-radius: 7px;
 	background: radial-gradient(circle at 50% 40%, #2c3d7c, #16204a 70%, #0f1634);
@@ -1146,12 +1150,13 @@ a.lx-download:visited {
 	position: absolute;
 	top: -10px;
 	left: 50%;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 22px;
-	height: 22px;
-	margin-left: -11px;
+	width: 16px;
+	height: 16px;
+	margin-left: -8px;
 	border: 1px solid var(--lx-frame);
 	border-radius: 50%;
 	background: linear-gradient(180deg, #33478e, #1b2756);
