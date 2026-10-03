@@ -76,92 +76,132 @@ return [
 </ul>
 HTML],
 
+	// Terms v2, Refunds v2, Privacy v3, Where Your Money Goes v2 (website chat 2, Part 4; the method of the Server Rules
+	// v2): the layout kept, each line led by its point in bold, one idea per line, order numbers as code chips, and
+	// every fact checked against the code by deploy/tests/p5_trust_pages.php. Fixed on the way: Privacy named
+	// NOWPayments (off at launch, D-W11) and "one cookie to keep you logged in" (the session cookie, set for every
+	// visitor); Refunds promised crypto refunds (no crypto at launch) and an unlock when the case closes (only a case
+	// closed in our favour unlocks); Terms said "no compensation for downtime" (D20 makes up for long outages in the
+	// game). Not legal advice: the owner reviews them (and may have them checked).
 	'terms' => ['Terms of Service', <<<HTML
-<!-- lunarisot-trust v1 -->
-<p>By creating an account or buying anything on {{ config.lua.serverName }} you agree to these terms, the <a href="/rules">Server Rules</a> and the <a href="/refunds">refund policy</a>. They are written in plain words; if something is unclear, ask us.</p>
+<!-- lunarisot-trust v2 -->
+<p>By creating an account or buying anything on {{ config.lua.serverName }}, you agree to these terms, the <a href="/rules">Server Rules</a> and the <a href="/refunds">refund policy</a>. If something is unclear, ask us: {$contact}.</p>
 <h3>Who We Are</h3>
-<p>{{ config.lua.serverName }} is an independent fan-made game server. It is not made, endorsed or supported by CipSoft GmbH. Tibia is a trademark of CipSoft GmbH.</p>
+<ul>
+<li><b>An independent fan-made game server.</b> {{ config.lua.serverName }} is not made, endorsed or supported by CipSoft GmbH.</li>
+<li><b>Tibia is a trademark of CipSoft GmbH.</b></li>
+</ul>
 <h3>Your Account</h3>
 <ul>
-<li>You must be at least 13 years old. If you are under 18, ask a parent before you buy anything.</li>
-<li>You are responsible for your account and password. One person may own several accounts; the multi-client limit in the rules still applies.</li>
+<li><b>You must be at least 13 years old.</b> Under 18? Ask a parent before you buy anything.</li>
+<li><b>You are responsible for your account</b> and its password.</li>
+<li><b>You may own several accounts.</b> The rules still allow at most 2 characters online at the same time.</li>
 </ul>
 <h3>Lunari, VIP and Founder Packs</h3>
 <ul>
-<li>Lunari are store coins for use on {{ config.lua.serverName }} only. They have no cash value, cannot be exchanged back for money, and cannot be moved to another account.</li>
-<li>VIP gives the perks listed on the <a href="/vip">VIP page</a> while it lasts. Everyone plays with premium for free.</li>
-<li>Founder packs are sold only until the launch; their exclusive items are never sold or given again.</li>
-<li>Money can't buy power you can't earn by playing. We may change the game, including the store, but we don't take away what you bought except under the refund policy or for breaking the rules.</li>
+<li><b>Lunari are store coins for {{ config.lua.serverName }} only.</b> They have no cash value: they can't be changed back into money or moved to another account.</li>
+<li><b>VIP gives the perks on the <a href="/vip">VIP page</a></b> while it lasts. Everyone plays with premium for free.</li>
+<li><b>Founder packs are sold only until the launch.</b> Their exclusive outfits and mounts are never sold or given again.</li>
+<li><b>Money can't buy power</b> you can't earn by playing.</li>
+<li><b>We may change the game, the store included.</b> We don't take away what you bought, except under the refund policy or for breaking the rules.</li>
 </ul>
 <h3>The Server</h3>
 <ul>
 <li><b>We never wipe characters after the launch.</b> The beta before the launch may be reset.</li>
-<li>The server restarts daily and may be down for maintenance or problems. We don't pay compensation for downtime, but we tell you in the news when something big happens.</li>
-<li>Accounts that break the rules can be banned or closed without a refund.</li>
+<li><b>The server restarts every day</b> at the 06:00 US Eastern server save. It may also be down for maintenance or problems.</li>
+<li><b>No money back for downtime.</b> After a long outage we didn't plan, we may make up for it in the game, and we tell you in the news when something big happens.</li>
+<li><b>Accounts that break the rules can be banned or closed</b>, without a refund.</li>
 </ul>
 <h3>Changes</h3>
-<p>If these terms change, we post it in the news before the change applies.</p>
+<ul>
+<li><b>If these terms change, we post it in the news</b> before the change applies.</li>
+</ul>
 <h3>Contact</h3>
 <p>{$contact}</p>
 HTML],
 
 	'refunds' => ['Refunds and Chargebacks', <<<HTML
-<!-- lunarisot-trust v1 -->
+<!-- lunarisot-trust v2 -->
 <h3>Refunds</h3>
 <ul>
-<li><b>Lunari you have not spent</b> can be refunded within <b>14 days</b> of buying them. Write to {$contact} with your order number (it starts with LN-, see <a href="/coins">Buy Lunari</a>).</li>
-<li>Lunari already spent, VIP time that has started, and store items can't be refunded.</li>
-<li><b>Founder packs</b> can be refunded until the launch. After they are delivered in the game, they can't.</li>
-<li>Card and PayPal refunds go back to the same card or account. Crypto refunds go to a wallet address you give us, in the same coin, minus the network fee.</li>
-<li>Bought the wrong pack by mistake? Write to us within 14 days and we sort it out.</li>
+<li><b>Lunari you have not spent: refunded within 14 days</b> of buying them. Write to {$contact} with your order number. It starts with <code>LN-</code>; your orders are on <a href="/coins">Buy Lunari</a> under Your Payments.</li>
+<li><b>Spent Lunari can't be refunded</b>, nor VIP time that has started, nor store items.</li>
+<li><b>Founder packs: refunded until the launch.</b> Once a pack is delivered in the game, it can't be.</li>
+<li><b>The money goes back the way you paid:</b> to the same card or PayPal account.</li>
+<li><b>Bought the wrong pack by mistake?</b> Write to us within 14 days and we sort it out.</li>
 </ul>
 <h3>Chargebacks and Disputes</h3>
-<p>Please write to us before asking your bank or PayPal to reverse a payment: we answer faster, and it costs nobody a fee.</p>
 <ul>
-<li>When a payment is reversed, the Lunari from it are taken back.</li>
-<li>If they were already spent, the account is locked until the case is closed. If the case is closed in our favour, the account is unlocked and the Lunari come back.</li>
-<li>We keep a record of every purchase and what was delivered, so we can answer disputes.</li>
+<li><b>Please write to us first</b>, before asking your bank or PayPal to reverse a payment: we answer faster, and nobody pays a fee.</li>
+<li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is cancelled.</li>
+<li><b>Lunari already spent? The account is locked</b> until it is sorted out.</li>
+<li><b>Closed in our favour?</b> The account opens again and the Lunari come back.</li>
+<li><b>We keep a record of every purchase</b> and what was delivered, to answer disputes.</li>
 </ul>
 <p><i>Nothing here limits rights the law gives you.</i></p>
 HTML],
 
 	'privacy' => ['Privacy', <<<HTML
-<!-- lunarisot-trust v2 -->
+<!-- lunarisot-trust v3 -->
 <h3>What We Store</h3>
 <ul>
-<li>Your account: e-mail address, password (stored scrambled, never readable), country if you give one, and when you created the account and last logged in.</li>
-<li>Your characters and everything in the game.</li>
-<li>IP addresses of logins and purchases, to stop cheating, fraud and attacks.</li>
-<li>Purchases: order number, what you bought, the amount, the payment provider's reference and what was delivered.</li>
+<li><b>Your account:</b> your e-mail address, your password (stored scrambled, never readable), your country if you give one, and when you made the account and last logged in.</li>
+<li><b>Your characters</b> and everything they have in the game.</li>
+<li><b>IP addresses</b> of logins, purchases, player reports and big gold transfers, to stop cheating, fraud and attacks.</li>
+<li><b>How long each character hunts</b> every day, to spot bots.</li>
+<li><b>Purchases:</b> the order number, what you bought, the amount, the payment provider's reference and what was delivered.</li>
+<li><b>We never see or store card numbers or bank details.</b> Payments are handled by Stripe and PayPal, under their own privacy policies.</li>
 </ul>
-<p><b>We never see or store card numbers or bank details.</b> Payments are handled by Stripe, PayPal and NOWPayments under their own privacy policies.</p>
 <h3>Why</h3>
-<p>To run the game, keep it fair, answer support, and answer payment disputes.</p>
+<ul>
+<li><b>To run the game</b> and keep it fair.</li>
+<li><b>To answer you</b> when you write to us.</li>
+<li><b>To answer payment disputes.</b></li>
+</ul>
 <h3>Who Else Sees It</h3>
-<p>Only the payment providers (for your payment), our hosting company (the server it runs on) and Discord: our Discord server shows what the website already shows (news, deaths from level 150, Hall of Fame firsts, players online) and, in a staff-only channel, anti-bot flags to review (character name and reason). Never IP addresses, e-mail addresses or payment details.</p>
-<p>Every picture on our pages, outfits included, comes from our own server: no picture service sees your visit. We never sell or share your data for advertising.</p>
+<ul>
+<li><b>The payment providers</b> (Stripe and PayPal), for your payment.</li>
+<li><b>Our hosting company</b>, whose servers the game and this website run on.</li>
+<li><b>Discord:</b> our Discord server shows what this website already shows: news, deaths from level 150, Hall of Fame firsts and the players online. A staff-only channel gets anti-bot flags to review (the character's name and the reason) and the world's weekly gold totals.</li>
+<li><b>Never IP addresses, e-mail addresses or payment details</b> on Discord.</li>
+<li><b>Every picture on our pages comes from our own server</b>, outfits included: no picture service sees your visit.</li>
+<li><b>We never sell or share your data</b> for advertising.</li>
+</ul>
 <h3>Cookies</h3>
-<p>The website uses one cookie to keep you logged in. No advertising or tracking cookies.</p>
+<ul>
+<li><b>One cookie:</b> the session cookie. It keeps you logged in and protects our forms, and it ends when you close your browser.</li>
+<li><b>No advertising or tracking cookies.</b></li>
+<li><b>Your browser also remembers</b> which menu sections you opened and how many creatures a list shows. That stays in your browser: we never see it.</li>
+</ul>
 <h3>How Long We Keep It</h3>
-<p>Account and game data: as long as the account exists. Purchase records: as long as needed for disputes and taxes.</p>
+<ul>
+<li><b>Account and game data:</b> as long as the account exists.</li>
+<li><b>Hunting time:</b> 90 days.</li>
+<li><b>Gold transfers of 1kk or more:</b> 180 days.</li>
+<li><b>Purchase records:</b> as long as needed for disputes and taxes.</li>
+</ul>
 <h3>Your Choices</h3>
-<p>Write to {$contact} to get a copy of your data or to delete your account. Deleting an account removes its characters; purchase records are kept as long as the law requires.</p>
+<ul>
+<li><b>A copy of your data, or your account deleted:</b> write to {$contact}.</li>
+<li><b>Deleting an account removes its characters.</b> Purchase records are kept as long as the law requires.</li>
+<li><b>Hide your equipment, outfits or mounts</b> from others on your character pages: <a href="/account/manage">Account Management</a>, Character Page.</li>
+</ul>
 HTML],
 
 	'where-your-money-goes' => ['Where Your Money Goes', <<<HTML
-<!-- lunarisot-trust v1 -->
-<p>{{ config.lua.serverName }} has no investors and no ads. It runs on the players who buy Lunari, VIP and Founder packs. This is what that money pays for:</p>
+<!-- lunarisot-trust v2 -->
+<p>{{ config.lua.serverName }} has no investors and no ads. <b>It runs on the players</b> who buy Lunari, VIP and Founder packs. Your money pays for:</p>
 <ul>
-<li><b>The Server</b>: a fast machine with protection against DDoS attacks, so the game stays online. This is the biggest cost, every month.</li>
-<li><b>Staying Safe</b>: backups, monitoring and the domain.</li>
-<li><b>Finding New Players</b>: advertising on server lists around the launch.</li>
-<li><b>Making the Game Better</b>: development and testing time, events, and later a second world.</li>
+<li><b>The Server:</b> a fast machine with protection against DDoS attacks, so the game stays online. The biggest cost, every month.</li>
+<li><b>Staying Safe:</b> backups, monitoring and the domain.</li>
+<li><b>Finding New Players:</b> advertising on server lists around the launch.</li>
+<li><b>Making the Game Better:</b> development and testing time, events, and later a second world.</li>
 </ul>
 <h3>What Money Can't Buy</h3>
 <ul>
-<li>No gear, damage or power you can't earn by playing.</li>
-<li>Loyalty comes from time played, never from buying.</li>
-<li>Everyone plays with premium for free. VIP adds comfort and a small experience bonus (all listed on the <a href="/vip">VIP page</a>), never gear or damage.</li>
+<li><b>No gear, damage or power</b> you can't earn by playing.</li>
+<li><b>Loyalty comes from time played</b>, never from buying.</li>
+<li><b>Everyone plays with premium for free.</b> VIP adds comfort and +10% experience (every perk is on the <a href="/vip">VIP page</a>), never gear or damage.</li>
 </ul>
 <p>Thank you for keeping {{ config.lua.serverName }} online.</p>
 HTML],

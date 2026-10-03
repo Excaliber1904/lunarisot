@@ -85,7 +85,7 @@ Set the permissions on the category, then let its channels follow it ("Sync now"
 | #server-status | Text, read-only | ONE message with the players online (bridge); restarts and maintenance. | staff, the status webhook | - |
 | #events | Text, read-only | Weekend events, Full Moon, the calendar. | staff | - |
 
-### LUNARA (the world's feeds)
+### LUNARISOT (the world's feeds)
 
 | Channel | Type | What it is for | Who writes | Slow mode |
 |---|---|---|---|---|
@@ -240,7 +240,7 @@ one per line (Discord takes up to 16, each up to 300 letters):
 
 **Server Guide** (part of Onboarding):
 
-- Welcome sign: `Welcome to LunarisOT: the classic world on the real map, Optional PvP. We open on Saturday 12 December 2026.`
+- Welcome sign: `Welcome to LunarisOT: the real map, Optional PvP. We open on Saturday 12 December 2026.`
 - To-dos (4): Read the rules (#rules). Get the game (#welcome has the link). Say hi (#general). Pick your vocation (Channels & Roles).
 - Resources: Start here (#welcome), Get help (#support-info), Events (#events).
 
@@ -313,13 +313,13 @@ These rules count in the game, on our website and here.
 - Founder packs: refund until the launch.
 - A payment problem? Write to us first.
 - A bank or PayPal took a payment back? Its Lunari are taken back.
-- Lunari already spent? The account is locked until the case is closed.
+- Lunari already spent? The account is locked until it is sorted out.
 - Closed in our favour? The account opens and the Lunari come back.
 - Payments by e-mail only. Never post order numbers here.
 - Refunds page: [website]/refunds
 
 ## PvP
-- Lunara is Optional PvP.
+- LunarisOT is Optional PvP.
 - Players can't attack each other outside arenas.
 ```
 
@@ -381,6 +381,8 @@ We open <t:1797051600:F> (<t:1797051600:R>).
 
 ```
 # Support
+We answer every e-mail and ticket within 24 hours, every day.
+Everything in one place: [website]/support
 
 ## Questions About the Game
 Ask in #help. Tutors and players answer.
@@ -432,7 +434,7 @@ The website posts to Discord through five webhooks, one per channel.
 | Webhook name | Channel | What it posts |
 |---|---|---|
 | LunarisOT News | #announcements | Website news: the title, a short text, a link. A normal post (no role ping). |
-| Lunara Deaths | #deaths | Deaths from level 150, up to 10 in one message. Silent. |
+| LunarisOT Deaths | #deaths | Deaths from level 150, up to 10 in one message. Silent. |
 | Hall of Fame | #hall-of-fame | Who did something first. Edited when a GM voids a first. Silent. |
 | Server Status | #server-status | ONE message with the players online, edited when the number changes (at most every 5 minutes). |
 | Staff Reports | #staff-reports | The weekly economy summary (after Monday's snapshot), anti-bot flags to review, notes about the bridge. |
@@ -507,7 +509,7 @@ A custom address (discord.gg/lunarisot) needs Boost Level 3: later.
 - **Portuguese and Spanish:** add the Language question, the roles Português and Español and their hidden
   categories. The English rules stay the binding text; pin a translation in each category. The bridge stays in English.
 - **Discovery** (Discord's server search): Community on, 2FA for moderators, at least 8 weeks old, 1,000 members.
-  The earliest is about 26 December 2026 (8 weeks after 31 October). Discord's rules ask to respect others' brands:
+  The earliest is 8 weeks after the Discord server is created. Discord's rules ask to respect others' brands:
   a fan server can be refused.
 - **Founder role:** by hand for now.
 - **A ticket bot**, if tickets get busy.

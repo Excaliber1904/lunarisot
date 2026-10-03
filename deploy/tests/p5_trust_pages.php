@@ -1,0 +1,196 @@
+<?php
+// The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03): Terms v2, Refunds v2,
+// Privacy v3 and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
+// our current text (the database copy equals the file), keeps its layout with most lines led by their point in bold,
+// and every number and promise is checked against the code and config that make it true: the payments plugin (coins,
+// LN- order numbers, the chargeback lock and what unlocks it, Founder packs), the providers switched on at launch,
+// the cookies and browser storage the site really uses, every table that keeps an IP address, how long the game keeps
+// hunting time and gold transfers, what the Discord bridge posts, loyalty, VIP and premium. Also: deploy/DISCORD.md's
+// "Lunari and Payments" says the same. Reads only. Needs the website (http://127.0.0.1:8080).
+//   tools\php\php.exe deploy\tests\p5_trust_pages.php
+const SITE = 'http://127.0.0.1:8080';
+$root = dirname(__DIR__, 2);
+
+$failed = 0;
+$passed = 0;
+function check(bool $ok, string $what): bool
+{
+	global $passed, $failed;
+	$ok ? $passed++ : $failed++;
+	echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
+	return $ok;
+}
+function get(string $url, array &$headers = []): array
+{
+	$headers = [];
+	$ch = curl_init($url);
+	curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60,
+		CURLOPT_HEADERFUNCTION => static function ($ch, string $line) use (&$headers): int {
+			if (stripos($line, 'Set-Cookie:') === 0) {
+				$headers[] = trim(substr($line, 11));
+			}
+			return strlen($line);
+		}]);
+	$body = (string)curl_exec($ch);
+	$status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+	curl_close($ch);
+	return [$status, $body];
+}
+function source(string $path): string
+{
+	global $root;
+	foreach (["$root/deploy/server-overrides/$path", "$root/server/$path", "$root/$path"] as $file) {
+		if (is_file($file)) {
+			return (string)file_get_contents($file);
+		}
+	}
+	return '';
+}
+function plain(string $html): string
+{
+	return trim((string)preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES)));
+}
+function db(): PDO
+{
+	static $pdo;
+	if ($pdo === null) {
+		preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', (string)file_get_contents(dirname(__DIR__, 2) . '/server/config.lua'), $m);
+		$pdo = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+	}
+	return $pdo;
+}
+$num = static fn(string $src, string $key): ?int => preg_match('/\b' . preg_quote($key, '/') . '\s*=\s*(\d+)/', $src, $m) ? (int)$m[1] : null;
+$config = (string)@file_get_contents("$root/server/config.lua");
+$lua = static fn(string $key): ?string => preg_match('/^' . preg_quote($key, '/') . '\s*=\s*"?([^"\r\n]*?)"?\s*(--.*)?$/m', $config, $m) ? trim($m[1]) : null;
+$payments = (string)file_get_contents("$root/website/plugins/lunaris-payments/lib/Payments.php");
+$offers = (string)file_get_contents("$root/website/plugins/lunaris-payments/lib/offers.php");
+$plan = (string)file_get_contents("$root/deploy/LAUNCH-PLAN.md");
+$file = require "$root/setup/trust-pages.php";
+
+$pages = [];
+foreach (['terms' => 'v2', 'refunds' => 'v2', 'privacy' => 'v3', 'where-your-money-goes' => 'v2'] as $name => $version) {
+	[$status, $html] = get(SITE . '/' . $name);
+	$start = strpos($html, '<!-- lunarisot-trust ' . $version . ' -->');
+	$body = $start !== false ? substr($html, $start, (int)strpos($html, '</main>') - $start) : '';
+	$pages[$name] = ['html' => $body, 'text' => plain($body)];
+	$dbBody = (string)db()->query('SELECT body FROM myaac_pages WHERE name = ' . db()->quote($name))->fetchColumn();
+	preg_match_all('~<li>(.*?)</li>~s', $body, $li);
+	$bold = count(array_filter($li[1] ?? [], static fn($l) => str_starts_with(trim($l), '<b>')));
+	check($status === 200 && $start !== false && !preg_match('/Fatal error|Warning:|Notice:|Deprecated:|Uncaught/', $html)
+		&& md5(str_replace("\r", '', $dbBody)) === md5(str_replace("\r", '', $file[$name][1])) && $bold >= (int)ceil(count($li[1]) * 0.8),
+		"/$name: our text $version (the database copy equals setup/trust-pages.php), $bold of " . count($li[1]) . ' lines led by their point in bold');
+}
+$t = static fn(string $page): string => $pages[$page]['text'];
+
+// --- Terms ------------------------------------------------------------------------------------------------------------
+preg_match_all('~<h3>([^<]+)</h3>~', $pages['terms']['html'], $h);
+check(($h[1] ?? []) === ['Who We Are', 'Your Account', 'Lunari, VIP and Founder Packs', 'The Server', 'Changes', 'Contact'], 'Terms keeps its sections: ' . implode(', ', $h[1] ?? []));
+check(str_contains($payments, "UPDATE `accounts` SET `coins` = `coins` + ?") && !str_contains($payments, "`coins_transferable` = `coins_transferable` +")
+	&& str_contains($t('terms'), "they can't be changed back into money or moved to another account"), 'Lunari can\'t be moved to another account: the plugin credits the non-transferable coins');
+check($num(source('data/libs/systems/anti_bot.lua'), 'sharedIpMin') === 3 && str_contains($t('terms'), 'at most 2 characters online at the same time'), 'several accounts, still at most 2 characters online (the rules, the IP watch from 3)');
+$ini = (string)file_get_contents("$root/website/templates/tibiacom/config.ini");
+check(str_contains($offers, "'until' => '2026-12-12 00:00'") && str_contains($ini, 'launch_utc = "2026-12-12T05:00:00Z"') && str_contains($t('terms'), 'Founder packs are sold only until the launch.'), 'Founder packs are sold until the launch (offers.php = config.ini launch_utc)');
+check($lua('globalServerSaveTime') === '06:00:00' && $lua('globalServerSaveShutdown') === 'true' && str_contains((string)file_get_contents("$root/deploy/linux/install.sh"), 'TIMEZONE="America/New_York"')
+	&& str_contains($t('terms'), 'The server restarts every day at the 06:00 US Eastern server save.'), 'a restart every day at the 06:00 US Eastern server save (config.lua, the VPS time zone)');
+check(str_contains($plan, '**Double Loot only as compensation**') && str_contains($t('terms'), 'we may make up for it in the game') && !str_contains($t('terms'), "We don't pay compensation"), 'downtime: no money back, but we may make up for a long outage in the game (D20)');
+check(str_contains($t('terms'), 'We never wipe characters after the launch.') && str_contains($t('terms'), 'You must be at least 13 years old.'), 'no wipes after the launch; 13 years and up');
+
+// --- Refunds ----------------------------------------------------------------------------------------------------------
+check(preg_match('/\*\*Refunds: unspent Lunari within 14 days on request/', $plan) === 1 && str_contains($t('refunds'), 'Lunari you have not spent: refunded within 14 days'), 'unspent Lunari: 14 days (D18)');
+check(str_contains($payments, "\$ref = 'LN-'") && str_contains($pages['refunds']['html'], 'It starts with <code>LN-</code>')
+	&& str_contains((string)file_get_contents("$root/website/plugins/lunaris-payments/pages/coins.php"), "Ui::box('Your Payments'") && str_contains($t('refunds'), 'under Your Payments'),
+	'order numbers start with LN- and are listed on Buy Lunari under Your Payments');
+$provider = (string)file_get_contents("$root/deploy/payments.example.php");
+check(preg_match("~'nowpayments' => \[\s*'enabled' => false~", $provider) === 1 && !preg_match('/crypto|wallet|coin you|network fee/i', $t('refunds')) && str_contains($t('refunds'), 'to the same card or PayPal account'),
+	'refunds go back to the card or PayPal account; no crypto line while crypto is off (D-W11)');
+check((bool)preg_match("~case 'dispute':.*?takeBack\(.*?if \(\\\$short > 0 && self::lockAccount~s", $payments) && str_contains($t('refunds'), 'A reversed payment takes its Lunari back.') && str_contains($t('refunds'), 'Lunari already spent? The account is locked until it is sorted out.'),
+	'a reversed payment takes its Lunari back; already spent locks the account (Payments dispute)');
+check(substr_count($payments, 'self::unlockAccount(') === 2 && (bool)preg_match("~case 'dispute_won':.*?self::unlockAccount\(~s", $payments) && str_contains($payments, 'public static function adminUnlock')
+	&& str_contains($t('refunds'), 'Closed in our favour? The account opens again and the Lunari come back.'), 'only a case closed in our favour (or an admin) unlocks it, and the Lunari come back (dispute_won)');
+check((bool)preg_match("~case 'dispute':.*?setFounderRevoked\(\\\$id, true\)~s", $payments) && str_contains($t('refunds'), 'A reversed Founder pack is cancelled.'), 'a reversed Founder pack is cancelled');
+check(str_contains($payments, "'Founder pack cancelled before delivery'") && str_contains($t('refunds'), 'Founder packs: refunded until the launch. Once a pack is delivered in the game, it can\'t be.'), 'Founder packs: refunded before delivery, not after');
+
+// --- Privacy ----------------------------------------------------------------------------------------------------------
+check(preg_match("~'stripe' => \[~", $provider) && preg_match("~'paypal' => \[~", $provider) && !preg_match('/NOWPayments/i', $t('privacy'))
+	&& str_contains($t('privacy'), 'Payments are handled by Stripe and PayPal'), 'the payment providers: Stripe and PayPal (NOWPayments off at launch, D-W11)');
+$cookies = [];
+foreach (['/', '/privacy', '/account/create', '/support', '/server-info'] as $page) {
+	$set = [];
+	get(SITE . $page, $set);
+	foreach ($set as $c) {
+		$cookies[strtok($c, '=')] = $c;
+	}
+}
+$code = '';
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/website", FilesystemIterator::SKIP_DOTS));
+$storage = [];
+$setcookie = [];
+foreach ($it as $f) {
+	$p = str_replace('\\', '/', $f->getPathname());
+	if (preg_match('~/website/(vendor|node_modules|system/cache|tools/ext|files|install|images)/~', $p) || !preg_match('/\.(php|twig|js)$/', $p) || str_ends_with($p, '.min.js')) {
+		continue;
+	}
+	$src = (string)file_get_contents($p);
+	if (preg_match_all('~localStorage\.(?:setItem|getItem)\(\s*[\'"]([^\'"]+)~', $src, $sm)) {
+		$storage = array_merge($storage, $sm[1]);
+	}
+	if (preg_match('~(?<![\'"/])\bsetcookie\s*\(|document\.cookie\s*=~i', preg_replace('~^\s*//.*$~m', '', $src))) {
+		$setcookie[] = substr($p, strlen(str_replace('\\', '/', $root)) + 1);
+	}
+}
+$storage = array_values(array_unique($storage));
+sort($storage);
+check(array_keys($cookies) === ['PHPSESSID'] && !preg_match('/expires=|max-age=/i', $cookies['PHPSESSID'] ?? '') && str_contains($cookies['PHPSESSID'] ?? '', 'HttpOnly') && !$setcookie
+	&& str_contains($t('privacy'), 'One cookie: the session cookie.') && str_contains($t('privacy'), 'it ends when you close your browser'),
+	'one cookie for every visitor, the session cookie, ending with the browser (' . implode(', ', array_keys($cookies)) . ')' . ($setcookie ? '; other cookies set in: ' . implode(', ', $setcookie) : ''));
+check($storage === ['cr-per', 'menus'] && str_contains($t('privacy'), 'which menu sections you opened and how many creatures a list shows'), 'browser storage: the menu sections and the creature list size only (' . implode(', ', $storage) . ')');
+// every table that keeps an IP address, by what the page says it is for
+$ipTables = [];
+foreach (db()->query("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND (column_name = 'ip' OR column_name LIKE '%\\_ip' OR column_name = 'lastip' OR column_name = 'ip_key')") as $row) {
+	$ipTables[$row['table_name']] = true;
+}
+$known = ['players' => 'logins', 'myaac_account_actions' => 'logins', 'account_sessions' => 'logins', 'lunaris_payments' => 'purchases', 'lunaris_payment_events' => 'purchases (the provider\'s call)',
+	'lunaris_player_reports' => 'player reports', 'lunaris_gold_transfers' => 'big gold transfers', 'lunaris_bot_flags' => 'cheating', 'lunaris_shared_ips' => 'cheating', 'ip_bans' => 'attacks', 'myaac_visitors' => 'MyAAC\'s visitor counter (off)',
+	'myaac_forum' => 'MyAAC\'s forum (off, D-W12)'];
+$unknown = array_diff(array_keys($ipTables), array_keys($known));
+check(!$unknown && str_contains($t('privacy'), 'IP addresses of logins, purchases, player reports and big gold transfers, to stop cheating, fraud and attacks.'),
+	'every table that keeps an IP (' . count($ipTables) . ') is one the page covers' . ($unknown ? ': new, add it to Privacy: ' . implode(', ', $unknown) : ''));
+check((int)db()->query('SELECT COUNT(*) FROM myaac_visitors')->fetchColumn() === 0 && (string)(db()->query("SELECT value FROM myaac_settings WHERE name = 'core' AND `key` = 'visitors_counter'")->fetchColumn() ?: 'false') !== 'true', "MyAAC's visitor counter keeps no IPs (off, empty)");
+check((int)db()->query('SELECT COUNT(*) FROM myaac_forum')->fetchColumn() === 0 && (string)db()->query("SELECT value FROM myaac_settings WHERE name = 'core' AND `key` = 'forum'")->fetchColumn() === '', "MyAAC's forum keeps no IPs (off, no posts; turning it on means adding it to Privacy)");
+$antiBot = source('data/libs/systems/anti_bot.lua');
+$economy = source('data/libs/systems/economy.lua');
+check($num($antiBot, 'keepDays') === 90 && str_contains($antiBot, 'DELETE FROM `lunaris_activity` WHERE `day` <') && str_contains($t('privacy'), 'How long each character hunts every day, to spot bots.') && str_contains($t('privacy'), 'Hunting time: 90 days.'),
+	'hunting time: kept 90 days (anti_bot.lua keepDays)');
+check($num($economy, 'keepTransferDays') === 180 && $num($economy, 'transferMin') === 1000000 && str_contains($t('privacy'), 'Gold transfers of 1kk or more: 180 days.'), 'gold transfers of 1kk or more: kept 180 days (economy.lua)');
+$discordConfig = (string)file_get_contents("$root/website/plugins/lunaris-discord/lib/Config.php");
+$feeds = (string)file_get_contents("$root/website/plugins/lunaris-discord/lib/Feeds.php");
+check(str_contains($discordConfig, 'public int $deathMinLevel = 150;') && str_contains($t('privacy'), 'news, deaths from level 150, Hall of Fame firsts and the players online'), 'Discord: news, deaths from level 150, firsts, players online (the bridge)');
+check(preg_match("~'fields' => \[\s*\['name' => 'Gold in the world'.*?\['name' => 'Open alerts'~s", $feeds) === 1 && str_contains($t('privacy'), 'anti-bot flags to review (the character\'s name and the reason) and the world\'s weekly gold totals'),
+	'Discord staff channel: anti-bot flags and the weekly gold totals (no names in the summary)');
+check(str_contains((string)file_get_contents("$root/website/plugins/lunaris-site/hooks/account-privacy.php"), "'Character Page'") && str_contains($t('privacy'), 'Account Management, Character Page'), 'hide equipment, outfits or mounts: Account Management, Character Page (D50)');
+
+// --- Where Your Money Goes ----------------------------------------------------------------------------------------------
+check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && str_contains($t('where-your-money-goes'), 'Loyalty comes from time played, never from buying.'), 'loyalty: time played only (config.lua)');
+check($num(source('data/libs/systems/vip.lua'), 'expPercent') === 10 && $lua('freePremium') === 'true' && str_contains($t('where-your-money-goes'), 'VIP adds comfort and +10% experience'), 'premium for everyone, VIP +10% experience (vip.lua)');
+
+// --- every page ---------------------------------------------------------------------------------------------------------
+$all = implode(' ', array_map(static fn($p) => $p['text'], $pages));
+check(!preg_match('/the official client|NOWPayments|shown here before the launch|on this page/i', $all), 'no stale words (official client, NOWPayments, "shown here", "on this page")');
+preg_match_all('~<a href="(/[^"]*)"~', implode('', array_map(static fn($p) => $p['html'], $pages)), $links);
+$bad = [];
+foreach (array_unique($links[1]) as $href) {
+	[$code] = get(SITE . html_entity_decode($href));
+	if ($code !== 200) {
+		$bad[] = "$href $code";
+	}
+}
+check(!$bad, 'every link opens (' . implode(', ', array_unique($links[1])) . ')' . ($bad ? ' - not: ' . implode(', ', $bad) : ''));
+
+// --- deploy/DISCORD.md says the same -----------------------------------------------------------------------------------
+$discord = (string)file_get_contents("$root/deploy/DISCORD.md");
+check(str_contains($discord, '- Unspent Lunari: refund within 14 days.') && str_contains($discord, '- A bank or PayPal took a payment back? Its Lunari are taken back.')
+	&& str_contains($discord, '- Lunari already spent? The account is locked until it is sorted out.') && str_contains($discord, '- Closed in our favour? The account opens and the Lunari come back.'),
+	"DISCORD.md's \"Lunari and Payments\" matches the Refunds page");
+
+echo "$passed passed, $failed failed\n";
+exit($failed ? 1 : 0);
