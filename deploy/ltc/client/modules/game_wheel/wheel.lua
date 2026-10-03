@@ -3,6 +3,7 @@
 -- Same module name, so the buttons that open the wheel (Cyclopedia, inspect) keep working: they explain where to set it.
 -- The wheel is saved on the character by the server, so choices made in the Standard Client (CipSoft's 15.11 client;
 -- the owner's name for it since 2026-10-03, the Lunaris Client being our official client) apply in both clients.
+-- The server's wheel message is read by our own parser (wheel_protocol.lua), which leaves the messages after it alone.
 
 local MESSAGE = "The Wheel of Destiny window is not in the Lunaris Client yet.\n\n" ..
 	"Set your wheel in the Standard Client: your choices are saved\n" ..
@@ -40,15 +41,17 @@ function toggle()
 	end
 end
 
-local function onDestinyWheel()
+local function onWheel()
 	show()
 end
 
 function init()
-	connect(g_game, { onDestinyWheel = onDestinyWheel })
+	WheelNet.register()
+	table.insert(WheelNet.listeners, onWheel)
 end
 
 function terminate()
-	disconnect(g_game, { onDestinyWheel = onDestinyWheel })
+	WheelNet.unregister()
+	WheelNet.listeners = {}
 	hide()
 end

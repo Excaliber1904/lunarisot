@@ -1,0 +1,10 @@
+Module
+  name: lunaris_wheel_suite
+  description: Lunaris Client Wheel of Destiny suite (test only, never shipped; deploy/ltc/feasibility/wheel-run.ps1)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ wheel_suite ]
+  @onLoad: LunarisWheelSuite.init()
+  @onUnload: LunarisWheelSuite.terminate()
