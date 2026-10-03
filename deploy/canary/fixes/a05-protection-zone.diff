@@ -1,0 +1,43 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 2b5b221..d31d247 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2122,13 +2122,10 @@ uint8_t PlayerWheel::getOptions(uint32_t ownerId) const {
+ 		return 0;
+ 	}
+ 
+-	// Check if is in the temple range (we assume the temple is within the range of 10 sqms)
++	// Any protection zone: temples, depots, houses, boats (owner D55; the old test, a strip 3 squares wide and 21 tall
++	// through each temple on any floor, missed most of a temple and took some streets)
+ 	if (m_player.getZoneType() == ZONE_PROTECTION) {
+-		for (const auto &[townid, town] : g_game().map.towns.getTowns()) {
+-			if (Position::areInRange<1, 10>(town->getTemplePosition(), m_player.getPosition())) {
+-				return 1;
+-			}
+-		}
++		return 1;
+ 	}
+ 
+ 	return 2;
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index 11fb557..2f35161 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -277,12 +277,12 @@ private:
+ 	 * The function starts by checking if the player ID matches the provided owner ID.
+ 	 * If they do not match, the function returns 0, indicating that the player cannot change points.
+ 
+-	 * If the player ID does match the owner ID, the function checks if the player is within the temple range,
+-	 * assumed to be within 10 square meters. If the player is within the temple range,
+-	 * the function returns 1, indicating that the player can increase and decrease points.
++	 * If the player ID does match the owner ID, the function checks if the player is in a protection zone (any:
++	 * temples, depots, houses, boats). If so, the function returns 1, indicating that the player can increase and
++	 * decrease points (and change gems and mods).
+ 
+-	 * If the player is not within the temple range, the function returns 2,
+-	 * indicating that the player can increase points but cannot decrease the ID.
++	 * If the player is not in a protection zone, the function returns 2,
++	 * indicating that the player can increase points but cannot decrease them.
+ 	 */
+ 	uint8_t getOptions(uint32_t ownerId) const;
+ 

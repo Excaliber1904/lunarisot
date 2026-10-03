@@ -1,0 +1,14 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 0ea4f9b..6b2df50 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -448,7 +448,8 @@ bool PlayerWheel::canPlayerSelectPointOnSlot(WheelSlots_t slot, bool recursive)
+ 		if (canSelectSlotFullOrPartial(WheelSlots_t::SLOT_GREEN_MIDDLE_100)) {
+ 			return true;
+ 		}
+-		if (canSelectSlotFullOrPartial(WheelSlots_t::SLOT_GREEN_MIDDLE_100)) {
++		// (slot 2, the 150 beside it: the list named slot 8 a second time instead, as RED_TOP_100's names RED_TOP_150)
++		if (canSelectSlotFullOrPartial(WheelSlots_t::SLOT_GREEN_TOP_150)) {
+ 			return true;
+ 		}
+ 	} else if (slot == WheelSlots_t::SLOT_GREEN_MIDDLE_100) {

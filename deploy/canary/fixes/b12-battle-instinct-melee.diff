@@ -1,0 +1,13 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index ba2dff8..65d5b71 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -7317,6 +7317,8 @@ uint16_t Player::getSkillLevel(skills_t skill) const {
+ 		skillLevel += m_wheelPlayer.getStat(WheelStat_t::FIST);
+ 	} else if (skill >= SKILL_CLUB && skill <= SKILL_AXE) {
+ 		skillLevel += m_wheelPlayer.getStat(WheelStat_t::MELEE);
++		// (Battle Instinct's melee part: the wheel worked it out, nothing added it)
++		skillLevel += m_wheelPlayer.getMajorStatConditional("Battle Instinct", WheelMajor_t::MELEE);
+ 	} else if (skill == SKILL_DISTANCE) {
+ 		skillLevel += m_wheelPlayer.getMajorStatConditional("Positional Tactics", WheelMajor_t::DISTANCE);
+ 		skillLevel += m_wheelPlayer.getStat(WheelStat_t::DISTANCE);

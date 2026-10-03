@@ -1,0 +1,48 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 98bc2d5..e7855c9 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1440,12 +1440,43 @@ void PlayerWheel::addGradeModifiers(NetworkMessage &msg) const {
+ 	}
+ }
+ 
++namespace {
++	// A mod id the Fragment Workshop may upgrade: one of the basic mods, or one of the vocation's own supreme mods (the
++	// lists sent in the wheel message). The id comes from the client and is a position in the grade arrays.
++	bool isWorkshopModifier(WheelFragmentType_t fragmentType, uint8_t pos, uint8_t vocationBaseId) {
++		if (fragmentType == WheelFragmentType_t::Lesser) {
++			return std::ranges::any_of(modsBasicPosition, [pos](const auto &modifier) {
++				return static_cast<uint8_t>(modifier) == pos;
++			});
++		}
++
++		const auto modsSupremeIt = modsSupremePositionByVocation.find(vocationBaseId);
++		if (modsSupremeIt == modsSupremePositionByVocation.end()) {
++			return false;
++		}
++		return std::ranges::any_of(modsSupremeIt->second.get(), [pos](const auto &modifier) {
++			return static_cast<uint8_t>(modifier) == pos;
++		});
++	}
++} // namespace
++
+ void PlayerWheel::improveGemGrade(WheelFragmentType_t fragmentType, uint8_t pos) {
+ 	uint16_t fragmentId = 0;
+ 	uint32_t value = 0;
+ 	uint8_t quantity = 0;
+ 	uint8_t grade = 0;
+ 
++	// The fragment kind first, then the mod id: only the player's own mods (a modified client could send any byte,
++	// read and written as a position in m_basicGrades / m_supremeGrades)
++	if (fragmentType != WheelFragmentType_t::Lesser && fragmentType != WheelFragmentType_t::Greater) {
++		g_logger().error("[{}] Player {} sent the invalid fragment type {}", std::source_location::current().function_name(), m_player.getName(), static_cast<uint8_t>(fragmentType));
++		return;
++	}
++	if (!isWorkshopModifier(fragmentType, pos, m_player.getVocation()->getBaseId())) {
++		g_logger().error("[{}] Player {} sent the mod id {}, which is not one of their {} mods", std::source_location::current().function_name(), m_player.getName(), pos, fragmentType == WheelFragmentType_t::Lesser ? "basic" : "supreme");
++		return;
++	}
++
+ 	if (fragmentType == WheelFragmentType_t::Lesser) {
+ 		grade = m_basicGrades[pos];
+ 	} else {

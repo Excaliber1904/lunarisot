@@ -1,0 +1,53 @@
+diff --git a/src/creatures/players/components/wheel/wheel_gems.cpp b/src/creatures/players/components/wheel/wheel_gems.cpp
+index e2ba998..9d05c44 100644
+--- a/src/creatures/players/components/wheel/wheel_gems.cpp
++++ b/src/creatures/players/components/wheel/wheel_gems.cpp
+@@ -845,6 +845,8 @@ int32_t WheelGemUtils::getManaValue(Vocation_t vocation, WheelGemBasicModifier_t
+ }
+ 
+ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifier_t modifier) {
++	// (the monk's capacity mods: 250 oz with an element, 500 oz alone, as in real Tibia; they had no monk entry, so
++	// a monk could roll them for 0)
+ 	static const std::unordered_map<WheelGemBasicModifier_t, std::unordered_map<Vocation_t, int32_t>> stats = {
+ 		{
+ 			WheelGemBasicModifier_t::Vocation_Capacity_FireResistance,
+@@ -853,6 +855,7 @@ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifi
+ 				{ Vocation_t::VOCATION_PALADIN, 200 },
+ 				{ Vocation_t::VOCATION_SORCERER, 100 },
+ 				{ Vocation_t::VOCATION_DRUID, 100 },
++				{ Vocation_t::VOCATION_MONK, 250 },
+ 			},
+ 		},
+ 		{
+@@ -862,6 +865,7 @@ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifi
+ 				{ Vocation_t::VOCATION_PALADIN, 200 },
+ 				{ Vocation_t::VOCATION_SORCERER, 100 },
+ 				{ Vocation_t::VOCATION_DRUID, 100 },
++				{ Vocation_t::VOCATION_MONK, 250 },
+ 			},
+ 		},
+ 		{
+@@ -871,6 +875,7 @@ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifi
+ 				{ Vocation_t::VOCATION_PALADIN, 200 },
+ 				{ Vocation_t::VOCATION_SORCERER, 100 },
+ 				{ Vocation_t::VOCATION_DRUID, 100 },
++				{ Vocation_t::VOCATION_MONK, 250 },
+ 			},
+ 		},
+ 		{
+@@ -880,6 +885,7 @@ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifi
+ 				{ Vocation_t::VOCATION_PALADIN, 200 },
+ 				{ Vocation_t::VOCATION_SORCERER, 100 },
+ 				{ Vocation_t::VOCATION_DRUID, 100 },
++				{ Vocation_t::VOCATION_MONK, 250 },
+ 			},
+ 		},
+ 		{
+@@ -889,6 +895,7 @@ int32_t WheelGemUtils::getCapacityValue(Vocation_t vocation, WheelGemBasicModifi
+ 				{ Vocation_t::VOCATION_PALADIN, 400 },
+ 				{ Vocation_t::VOCATION_SORCERER, 200 },
+ 				{ Vocation_t::VOCATION_DRUID, 200 },
++				{ Vocation_t::VOCATION_MONK, 500 },
+ 			},
+ 		},
+ 		{

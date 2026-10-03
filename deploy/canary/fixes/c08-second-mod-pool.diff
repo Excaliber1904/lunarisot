@@ -1,0 +1,29 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 2c28cf1..001fa9a 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -53,6 +53,8 @@ const static std::vector<WheelGemBasicModifier_t> wheelGemBasicSlot1Allowed = {
+ 	WheelGemBasicModifier_t::Vocation_Capacity_IceResistance,
+ };
+ 
++// The second basic mod: resistances only, plain death resistance included (15.11; it could be mitigation and never
++// plain death resistance). Gems revealed before keep their mods.
+ const static std::vector<WheelGemBasicModifier_t> wheelGemBasicSlot2Allowed = {
+ 	WheelGemBasicModifier_t::General_FireResistance,
+ 	WheelGemBasicModifier_t::General_IceResistance,
+@@ -60,6 +62,7 @@ const static std::vector<WheelGemBasicModifier_t> wheelGemBasicSlot2Allowed = {
+ 	WheelGemBasicModifier_t::General_EarthResistance,
+ 	WheelGemBasicModifier_t::General_PhysicalResistance,
+ 	WheelGemBasicModifier_t::General_HolyResistance,
++	WheelGemBasicModifier_t::General_DeathResistance,
+ 	WheelGemBasicModifier_t::General_HolyResistance_DeathWeakness,
+ 	WheelGemBasicModifier_t::General_DeathResistance_HolyWeakness,
+ 	WheelGemBasicModifier_t::General_FireResistance_EarthResistance,
+@@ -83,7 +86,6 @@ const static std::vector<WheelGemBasicModifier_t> wheelGemBasicSlot2Allowed = {
+ 	WheelGemBasicModifier_t::General_ManaDrainResistance,
+ 	WheelGemBasicModifier_t::General_LifeDrainResistance,
+ 	WheelGemBasicModifier_t::General_ManaDrainResistance_LifeDrainResistance,
+-	WheelGemBasicModifier_t::General_MitigationMultiplier,
+ };
+ 
+ const static std::vector<WheelGemBasicModifier_t> modsBasicPosition = {

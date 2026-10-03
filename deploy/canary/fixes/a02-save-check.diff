@@ -1,0 +1,140 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index e7855c9..c8b71eb 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1665,70 +1665,89 @@ void PlayerWheel::saveSlotPointsOnPressSaveButton(NetworkMessage &msg) {
+ 		return;
+ 	}
+ 
+-	// Creates a vector to store slot information in order.
+-	std::vector<SlotInfo> sortedTable;
+-	// Iterates over all slots, getting the points for each slot from the message. If the slot points exceed
++	// The whole save is read first and checked as a whole, on the wheel it asks for (never slice by slice against the
++	// wheel as it is now, which let a crafted save keep slices cut off from the centre): every slice within its maximum,
++	// the total within the player's points, every slice reached from the centre through full slices, every gem in its
++	// own vessel. All of it is taken, or nothing, with a plain message.
++	std::array<uint16_t, magic_enum::enum_count<WheelSlots_t>() + 1> slots = {};
++	bool overSlotMaximum = false;
+ 	for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
+-		auto slotPoints = msg.get<uint16_t>(); // Points per Slot
+-		auto maxPointsPerSlot = getMaxPointsPerSlot(static_cast<WheelSlots_t>(slot));
+-		if (slotPoints > maxPointsPerSlot) {
+-			m_player.sendTextMessage(MESSAGE_TRADE, "Something went wrong, try relogging and try again or contact and adminstrator");
+-			g_logger().error("[{}] possible manipulation of client package using unauthorized program", __FUNCTION__);
+-			g_logger().warn("Player: {}, error on slot: {}, total points: {}, max points: {}", m_player.getName(), slotPoints, slot, maxPointsPerSlot);
+-			return;
++		const auto slotPoints = msg.get<uint16_t>(); // Points per Slot
++		if (slotPoints > getMaxPointsPerSlot(slot)) {
++			g_logger().warn("[{}] Player {} sent {} points for slot {} (at most {})", __FUNCTION__, m_player.getName(), slotPoints, fmt::underlying(slot), getMaxPointsPerSlot(slot));
++			overSlotMaximum = true;
+ 		}
++		slots[enumToValue(slot)] = slotPoints;
++	}
+ 
+-		const auto order = g_game().getIOWheel()->getSlotPrioritaryOrder(static_cast<WheelSlots_t>(slot));
+-		if (order == -1) {
+-			continue;
++	// Gem Vessels: the revealed gem's index, or -1 for none
++	std::array<int32_t, 4> vesselGems = { -1, -1, -1, -1 };
++	for (const auto &affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
++		if (msg.getByte()) {
++			vesselGems[static_cast<uint8_t>(affinity)] = msg.get<uint16_t>();
+ 		}
+-
+-		// The slot information is then added to the vector in order.
+-		sortedTable.emplace_back(order, enumToValue(slot), slotPoints);
+ 	}
+ 
+-	// After iterating over all slots, the vector is sorted according to the slot order.
+-	std::ranges::sort(sortedTable, [](const SlotInfo &a, const SlotInfo &b) {
+-		return a.order < b.order;
+-	});
++	const auto refuse = [this](const std::string &reason) {
++		m_player.sendCancelMessage(fmt::format("Your wheel was not saved: {}", reason));
++		g_logger().warn("[parseSaveWheel] Player '{}': {}", m_player.getName(), reason);
++		// (the window shows the wheel as it really is again)
++		sendOpenWheelWindow(m_player.getID());
++	};
++	if (overSlotMaximum) {
++		refuse("a slice holds more points than it can.");
++		return;
++	}
+ 
+-	int errors = 0;
+-	std::vector<SlotInfo> sortedTableRetry;
++	uint32_t spentPoints = 0;
++	for (const auto points : slots) {
++		spentPoints += points;
++	}
++	if (spentPoints > static_cast<uint32_t>(getWheelPoints()) + m_modsMaxGrade) {
++		refuse("it uses more points than you have.");
++		return;
++	}
+ 
+-	// Processes the vector in the correct order. If it is not possible to save points for a slot,
+-	for (const auto &data : sortedTable) {
+-		const auto canSave = checkSavePointsBySlotType(static_cast<WheelSlots_t>(data.slot), data.points);
+-		if (!canSave) {
+-			sortedTableRetry.emplace_back(data);
+-			errors++;
++	// A slice is reached once a slice next to it (the server's own list) is full and reached, and the player has the
++	// total it needs; the 50-point slices are always open. Worked out in passes until nothing more is reached, so the
++	// order of the slices does not matter.
++	const auto currentSlots = m_wheelSlots;
++	m_wheelSlots = {};
++	for (bool reached = true; reached;) {
++		reached = false;
++		for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
++			const auto index = enumToValue(slot);
++			if (slots[index] > 0 && m_wheelSlots[index] == 0 && canPlayerSelectPointOnSlot(slot, false)) {
++				m_wheelSlots[index] = slots[index];
++				reached = true;
++			}
+ 		}
+ 	}
++	const bool allReached = m_wheelSlots == slots;
++	m_wheelSlots = currentSlots;
++	if (!allReached) {
++		refuse("a slice is not linked to the centre, or not unlocked yet.");
++		return;
++	}
+ 
+-	// The slot data is added to a retry vector and the error counter is incremented.
+-	if (!sortedTableRetry.empty()) {
+-		int maxLoop = 0;
+-		// The function then enters an error loop to handle possible errors in the slot tree
+-		while (maxLoop <= 5) {
+-			maxLoop++;
+-			saveSlotPointsHandleRetryErrors(sortedTableRetry, errors);
++	for (const auto &affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
++		const auto gemIndex = vesselGems[static_cast<uint8_t>(affinity)];
++		if (gemIndex >= 0 && (static_cast<size_t>(gemIndex) >= m_revealedGems.size() || m_revealedGems[gemIndex].affinity != affinity)) {
++			refuse("a gem does not fit its vessel.");
++			return;
+ 		}
+ 	}
+ 
+-	// If there is still data in the retry vector after the error loop, an error message is sent to the player.
+-	if (!sortedTableRetry.empty()) {
+-		m_player.sendTextMessage(MESSAGE_TRADE, "Something went wrong, try relogging and try again");
+-		g_logger().error("[parseSaveWheel] Player '{}' tried to select a slot without the valid requirements", m_player.getName());
++	for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
++		setPointsBySlotType(enumToValue(slot), slots[enumToValue(slot)]);
+ 	}
+-
+-	// Gem Vessels
+ 	for (const auto &affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
+-		const bool hasGem = msg.getByte();
+-		if (!hasGem) {
++		const auto gemIndex = vesselGems[static_cast<uint8_t>(affinity)];
++		if (gemIndex < 0) {
+ 			removeActiveGem(affinity);
+-			continue;
++		} else {
++			setActiveGem(affinity, static_cast<uint16_t>(gemIndex));
+ 		}
+-		const auto gemIndex = msg.get<uint16_t>();
+-		setActiveGem(affinity, gemIndex);
+ 	}
+ 
+ 	// Player's bonus data is loaded, initialized, registered, and the function logs

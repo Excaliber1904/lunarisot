@@ -1,0 +1,16 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 001fa9a..73d88f5 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2199,10 +2199,7 @@ bool PlayerWheel::canOpenWheel() const {
+ }
+ 
+ bool PlayerWheel::hasCompletedMonkQuest() const {
+-	if (m_player.getPlayerVocationEnum() != Vocation_t::VOCATION_MONK_CIP) {
+-		return false;
+-	}
+-
++	// (every vocation that finishes it gets the points, as since 15.00: it was monks only)
+ 	const auto requiredShrines = std::max<int32_t>(1, g_configManager().getNumber(MONK_QUEST_TOTAL_SHRINES));
+ 	return m_player.getStorageValue(STORAGEVALUE_WAY_OF_THE_MONK_SHRINES_COUNT) >= requiredShrines;
+ }

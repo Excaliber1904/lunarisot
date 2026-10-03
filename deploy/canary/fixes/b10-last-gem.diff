@@ -1,0 +1,20 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 8d57fa6..27a452d 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1261,6 +1261,15 @@ void PlayerWheel::destroyGem(uint16_t index) {
+ 		return;
+ 	}
+ 
++	// the last gem of a domain stays (real Tibia; it could be dismantled)
++	const auto gemsInDomain = std::ranges::count_if(m_revealedGems, [&gem](const auto &other) {
++		return other.affinity == gem.affinity;
++	});
++	if (gemsInDomain <= 1) {
++		m_player.sendCancelMessage("The last gem of a domain cannot be dismantled.");
++		return;
++	}
++
+ 	uint8_t lesserFragments = 0;
+ 	uint8_t greaterFragments = 0;
+ 

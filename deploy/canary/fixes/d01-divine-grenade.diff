@@ -1,0 +1,37 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index ef34757..9f2da19 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2390,9 +2390,11 @@ void PlayerWheel::registerPlayerBonusData() {
+ 		for (int i = 0; i < m_playerBonusData.stages.divineGrenade; ++i) {
+ 			setSpellInstant("Divine Grenade", true);
+ 		}
++		// (26 / 20 / 14 s by stage, as the spell script had it: the spell now takes its cooldown from here, so its
++		// supreme mod's -2 s works too)
+ 		if (m_playerBonusData.stages.divineGrenade >= 2) {
+ 			WheelSpells::Bonus bonus;
+-			bonus.decrease.cooldown = 4 * 1000;
++			bonus.decrease.cooldown = 6 * 1000;
+ 			addSpellBonus("Divine Grenade", bonus);
+ 		}
+ 		if (m_playerBonusData.stages.divineGrenade >= 3) {
+@@ -3306,15 +3308,15 @@ int32_t PlayerWheel::checkDivineGrenade(const std::shared_ptr<Creature> &target)
+ 		return 0;
+ 	}
+ 
++	// x1.00 / 1.16 / 1.32 by stage in 15.11 (it was +30 / 60 / 100% here and x1.3 / 1.6 / 2.0 again in the spell
++	// script: x1.69 / 2.56 / 4.00 in all; the script no longer multiplies)
+ 	int32_t damageBonus = 0;
+ 	const uint8_t stage = getStage(WheelStage_t::DIVINE_GRENADE);
+ 
+ 	if (stage >= 3) {
+-		damageBonus = 100;
++		damageBonus = 32;
+ 	} else if (stage >= 2) {
+-		damageBonus = 60;
+-	} else if (stage >= 1) {
+-		damageBonus = 30;
++		damageBonus = 16;
+ 	}
+ 
+ 	return damageBonus;

@@ -1,0 +1,31 @@
+diff --git a/src/creatures/players/components/wheel/wheel_gems.cpp b/src/creatures/players/components/wheel/wheel_gems.cpp
+index 9d05c44..4cc13ff 100644
+--- a/src/creatures/players/components/wheel/wheel_gems.cpp
++++ b/src/creatures/players/components/wheel/wheel_gems.cpp
+@@ -552,10 +552,11 @@ void WheelModifierContext::addStrategies(WheelGemSupremeModifier_t modifier, uin
+ 			break;
+ 
+ 		/**
+-		 * @brief Increases healing of Spirit Mend by a flat value.
++		 * @brief Increases healing of Spirit Mend based on grade multiplier: 6 / 6 / 7 / 9% (15.11: 6 / 6.6 / 7.2 / 9;
++		 * it was a flat 6% at every grade).
+ 		 */
+ 		case WheelGemSupremeModifier_t::Monk_SpiritMend_HealingIncreased:
+-			bonus.increase.heal = 6;
++			bonus.increase.heal = 6 * gradeMultiplier;
+ 			m_strategies.emplace_back(std::make_unique<GemModifierSpellBonusStrategy>(m_wheel, "Spirit Mend", bonus));
+ 			break;
+ 
+@@ -642,10 +643,10 @@ void WheelModifierContext::addStrategies(WheelGemSupremeModifier_t modifier, uin
+ 			break;
+ 
+ 		/**
+-		 * @brief Reduces cooldown of Focus Serenity by 300s and adds momentum based on grade.
++		 * @brief Reduces cooldown of Focus Serenity by 150s (15.11; it was 300s) and adds momentum based on grade.
+ 		 */
+ 		case WheelGemSupremeModifier_t::Monk_FocusSerenity_Cooldown:
+-			bonus.decrease.cooldown = 300 * 1000;
++			bonus.decrease.cooldown = 150 * 1000;
+ 			wheelBonus.momentum += grade < 3 ? 0.33 * grade : 1;
+ 			m_strategies.emplace_back(std::make_unique<GemModifierSpellBonusStrategy>(m_wheel, "Focus Serenity", bonus));
+ 			break;

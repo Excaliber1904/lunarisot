@@ -1,0 +1,31 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 8069c8a..61f3045 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2527,15 +2527,7 @@ void PlayerWheel::registerPlayerBonusData() {
+ 		setSpellInstant("Spiritual Outburst", false);
+ 	}
+ 
+-	// Stages (Revelation)
+-	if (m_playerBonusData.stages.combatMastery > 0) {
+-		for (int i = 0; i < m_playerBonusData.stages.combatMastery; ++i) {
+-			setSpellInstant("Combat Mastery", true);
+-		}
+-	} else {
+-		setSpellInstant("Combat Mastery", false);
+-	}
+-
++	// Stages (Revelation): Combat Mastery is set once, above (it was set here a second time, which doubled its stage)
+ 	if (m_playerBonusData.stages.ascetic > 0) {
+ 		for (int i = 0; i < m_playerBonusData.stages.ascetic; ++i) {
+ 			setSpellInstant("Ascetic", true);
+@@ -2930,7 +2922,8 @@ void PlayerWheel::applyBlueStageBonus(uint8_t stageValue, Vocation_t vocationEnu
+ 		m_playerBonusData.stages.combatMastery = stageValue;
+ 	} else if (vocationEnum == Vocation_t::VOCATION_SORCERER_CIP) {
+ 		m_playerBonusData.stages.drainBody = stageValue;
+-		for (uint8_t i = 0; i <= stageValue; ++i) {
++		// (once per stage: the loop from 0 made Drain Body act one stage high)
++		for (uint8_t i = 1; i <= stageValue; ++i) {
+ 			addSpellToVector("Drain_Body_Spells");
+ 		}
+ 	} else if (vocationEnum == Vocation_t::VOCATION_PALADIN_CIP) {

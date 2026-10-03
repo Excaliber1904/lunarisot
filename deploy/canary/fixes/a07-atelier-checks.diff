@@ -1,0 +1,155 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 5f69d5e..c9c0f4d 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -372,6 +372,17 @@ namespace {
+ 
+ 	// At most 600 revealed gems, as in real Tibia (13.40); gem actions reach every one of them by a two-byte index
+ 	constexpr size_t MAX_REVEALED_GEMS = 600;
++
++	// A Gem Atelier or Fragment Workshop price: carried money and the bank count (as Game::removeMoney takes it)
++	bool canPayGold(const Player &player, uint64_t cost) {
++		return player.getMoney() + player.getBankBalance() >= cost;
++	}
++
++	// The gold of a step that failed after it was taken goes back, to the bank
++	void refundGold(Player &player, uint64_t cost) {
++		player.setBankBalance(player.getBankBalance() + cost);
++		player.sendResourceBalance(RESOURCE_BANK, player.getBankBalance());
++	}
+ } // namespace
+ 
+ PlayerWheel::PlayerWheel(Player &initPlayer) :
+@@ -1144,26 +1155,39 @@ uint64_t PlayerWheel::getGemRevealCost(WheelGemQuality_t quality) {
+ }
+ 
+ void PlayerWheel::revealGem(WheelGemQuality_t quality) {
++	// Everything is checked before anything is taken (the gold went first, so a failed step could keep it), and every
++	// refusal tells the player why (they were silent)
++	if (quality > WheelGemQuality_t::Greater) {
++		g_logger().error("[{}] Player {} sent the invalid gem quality {}", __FUNCTION__, m_player.getName(), fmt::underlying(quality));
++		return;
++	}
+ 	uint16_t gemId = m_player.getVocation()->getWheelGemId(quality);
+ 	if (gemId == 0) {
+ 		g_logger().error("[{}] Failed to get gem id for quality {} and vocation {}", __FUNCTION__, fmt::underlying(quality), m_player.getVocation()->getVocName());
+ 		return;
+ 	}
+ 	if (!m_player.hasItemCountById(gemId, 1, false)) {
+-		g_logger().error("[{}] Player {} does not have gem with id {}", __FUNCTION__, m_player.getName(), gemId);
++		m_player.sendCancelMessage(fmt::format("You need a {} in your inventory.", Item::items[gemId].name));
+ 		return;
+ 	}
+ 	if (m_revealedGems.size() >= MAX_REVEALED_GEMS) {
+ 		m_player.sendCancelMessage(fmt::format("You can keep at most {} revealed gems: dismantle some first.", MAX_REVEALED_GEMS));
+ 		return;
+ 	}
+-	auto goldCost = getGemRevealCost(quality);
++	const auto goldCost = getGemRevealCost(quality);
++	if (!canPayGold(m_player, goldCost)) {
++		m_player.sendCancelMessage(fmt::format("Revealing this gem costs {} gold (your bank counts too).", formatNumber(goldCost)));
++		return;
++	}
+ 	if (!g_game().removeMoney(m_player.getPlayer(), goldCost, 0, true)) {
+ 		g_logger().error("[{}] Failed to remove {} gold from player with name {}", __FUNCTION__, goldCost, m_player.getName());
++		m_player.sendCancelMessage(fmt::format("Revealing this gem costs {} gold (your bank counts too).", formatNumber(goldCost)));
+ 		return;
+ 	}
+ 	if (!m_player.removeItemCountById(gemId, 1, false)) {
+ 		g_logger().error("[{}] Failed to remove gem with id {} from player with name {}", __FUNCTION__, gemId, m_player.getName());
++		refundGold(m_player, goldCost);
++		m_player.sendCancelMessage(fmt::format("You need a {} in your inventory.", Item::items[gemId].name));
+ 		return;
+ 	}
+ 	const auto supremeModifiers = m_player.getVocation()->getSupremeGemModifiers();
+@@ -1226,11 +1250,13 @@ uint16_t PlayerWheel::getGemIndex(const std::string &uuid) const {
+ void PlayerWheel::destroyGem(uint16_t index) {
+ 	const auto &gem = getGem(index);
+ 	if (!gem) {
++		m_player.sendCancelMessage("That gem was not found.");
+ 		return;
+ 	}
+ 
+ 	if (gem.locked) {
+ 		g_logger().error("[{}] Player {} destroyed locked gem with index {}", std::source_location::current().function_name(), m_player.getName(), index);
++		m_player.sendCancelMessage("This gem is locked: unlock it first.");
+ 		return;
+ 	}
+ 
+@@ -1254,7 +1280,7 @@ void PlayerWheel::destroyGem(uint16_t index) {
+ 		auto returnValue = g_game().internalPlayerAddItem(m_player.getPlayer(), fragmentsItem, false, CONST_SLOT_WHEREEVER);
+ 		if (returnValue != RETURNVALUE_NOERROR) {
+ 			g_logger().error("Failed to add {} lesser fragments to player with name {}", lesserFragments, m_player.getName());
+-			m_player.sendCancelMessage(getReturnMessage(RETURNVALUE_CONTACTADMINISTRATOR));
++			m_player.sendCancelMessage("You cannot carry the fragments: make room or free some capacity first.");
+ 			return;
+ 		}
+ 		g_logger().debug("[{}] Player {} destroyed a gem and received {} lesser fragments", std::source_location::current().function_name(), m_player.getName(), lesserFragments);
+@@ -1265,7 +1291,7 @@ void PlayerWheel::destroyGem(uint16_t index) {
+ 		auto returnValue = g_game().internalPlayerAddItem(m_player.getPlayer(), fragmentsItem, false, CONST_SLOT_WHEREEVER);
+ 		if (returnValue != RETURNVALUE_NOERROR) {
+ 			g_logger().error("Failed to add {} greater fragments to player with name {}", greaterFragments, m_player.getName());
+-			m_player.sendCancelMessage(getReturnMessage(RETURNVALUE_CONTACTADMINISTRATOR));
++			m_player.sendCancelMessage("You cannot carry the fragments: make room or free some capacity first.");
+ 			return;
+ 		}
+ 		g_logger().debug("[{}] Player {} destroyed a gem and received {} greater fragments", std::source_location::current().function_name(), m_player.getName(), greaterFragments);
+@@ -1301,16 +1327,19 @@ void PlayerWheel::destroyGem(uint16_t index) {
+ void PlayerWheel::switchGemDomain(uint16_t index) {
+ 	auto &gem = getGem(index);
+ 	if (!gem) {
++		m_player.sendCancelMessage("That gem was not found.");
+ 		return;
+ 	}
+ 
+ 	if (gem.locked) {
+ 		g_logger().error("[{}] Player {} trying to destroy locked gem with index {}", __FUNCTION__, m_player.getName(), index);
++		m_player.sendCancelMessage("This gem is locked: unlock it first.");
+ 		return;
+ 	}
+ 	auto goldCost = getGemRotateCost(gem.quality);
+-	if (!g_game().removeMoney(m_player.getPlayer(), goldCost, 0, true)) {
++	if (!canPayGold(m_player, goldCost) || !g_game().removeMoney(m_player.getPlayer(), goldCost, 0, true)) {
+ 		g_logger().error("[{}] Failed to remove {} gold from player with name {}", __FUNCTION__, goldCost, m_player.getName());
++		m_player.sendCancelMessage(fmt::format("Switching this gem's domain costs {} gold (your bank counts too).", formatNumber(goldCost)));
+ 		return;
+ 	}
+ 
+@@ -1322,6 +1351,7 @@ void PlayerWheel::switchGemDomain(uint16_t index) {
+ void PlayerWheel::toggleGemLock(uint16_t index) {
+ 	auto &gem = getGem(index);
+ 	if (!gem) {
++		m_player.sendCancelMessage("That gem was not found.");
+ 		return;
+ 	}
+ 	gem.locked = !gem.locked;
+@@ -1527,21 +1557,28 @@ void PlayerWheel::improveGemGrade(WheelFragmentType_t fragmentType, uint8_t pos)
+ 
+ 	if (value == 0 && quantity == 0) {
+ 		g_logger().error("[{}] Player {} trying to upgrade gem to grade greater than 3", std::source_location::current().function_name(), m_player.getName());
++		m_player.sendCancelMessage("This mod is already at its highest grade.");
+ 		return;
+ 	}
+ 
++	// (everything is checked before anything is taken: the gold went first, so a failed step could keep it)
++	const auto fragmentKind = fragmentType == WheelFragmentType_t::Lesser ? "lesser" : "greater";
+ 	if (!m_player.hasItemCountById(fragmentId, quantity, true)) {
+ 		g_logger().error("[{}] Player {} does not have the required {} fragments with id {}", std::source_location::current().function_name(), m_player.getName(), quantity, fragmentId);
++		m_player.sendCancelMessage(fmt::format("This upgrade needs {} {} fragments (your stash counts too).", quantity, fragmentKind));
+ 		return;
+ 	}
+ 
+-	if (!g_game().removeMoney(m_player.getPlayer(), value, 0, true)) {
++	if (!canPayGold(m_player, value) || !g_game().removeMoney(m_player.getPlayer(), value, 0, true)) {
+ 		g_logger().error("[{}] Failed to remove {} gold from player {}", std::source_location::current().function_name(), value, m_player.getName());
++		m_player.sendCancelMessage(fmt::format("This upgrade costs {} gold (your bank counts too).", formatNumber(value)));
+ 		return;
+ 	}
+ 
+ 	if (!m_player.removeItemCountById(fragmentId, quantity, true)) {
+ 		g_logger().error("[{}] Failed to remove {} fragments with id {} from player {}", std::source_location::current().function_name(), quantity, fragmentId, m_player.getName());
++		refundGold(m_player, value);
++		m_player.sendCancelMessage(fmt::format("This upgrade needs {} {} fragments (your stash counts too).", quantity, fragmentKind));
+ 		return;
+ 	}
+ 

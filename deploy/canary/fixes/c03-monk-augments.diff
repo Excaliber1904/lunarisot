@@ -1,0 +1,25 @@
+diff --git a/src/io/io_wheel.cpp b/src/io/io_wheel.cpp
+index 79d06b4..9c63bba 100644
+--- a/src/io/io_wheel.cpp
++++ b/src/io/io_wheel.cpp
+@@ -332,15 +332,16 @@ void IOWheel::initializeMonkSpells() {
+ 	m_wheelBonusData.spells.monk[1].grade[1].decrease.cooldown = 4;
+ 	m_wheelBonusData.spells.monk[1].grade[2].increase.damage = 40;
+ 
+-	// Chained Penance: Grade 1 adds 1 extra target; Grade 2 adds 2 extra targets
++	// Chained Penance: Grade 1 adds 1 extra target; Grade 2 adds 18% base damage and keeps grade 1's target (15.11,
++	// since 22 July 2025; it was a second extra target)
+ 	m_wheelBonusData.spells.monk[2].name = "Chained Penance";
+ 	m_wheelBonusData.spells.monk[2].grade[1].increase.additionalTarget = 1;
+-	m_wheelBonusData.spells.monk[2].grade[2].increase.additionalTarget = 2;
++	m_wheelBonusData.spells.monk[2].grade[2].increase.damage = 18;
+ 
+-	// Flurry of Blows: Grade 1 grants life leech; Grade 2 increases damage
++	// Flurry of Blows: Grade 1 grants life leech; Grade 2 increases damage (15%, 15.11; it was 12%)
+ 	m_wheelBonusData.spells.monk[3].name = "Flurry of Blows";
+ 	m_wheelBonusData.spells.monk[3].grade[1].leech.life = 5;
+-	m_wheelBonusData.spells.monk[3].grade[2].increase.damage = 12;
++	m_wheelBonusData.spells.monk[3].grade[2].increase.damage = 15;
+ 
+ 	// Sweeping Takedown: Grade 1 grants mana leech; Grade 2 increases critical extra damage (no critical hit chance on
+ 	// spell augments in 15.11: its "+10" worked as 0.10%)

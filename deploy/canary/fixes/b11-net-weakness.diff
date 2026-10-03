@@ -1,0 +1,15 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 27a452d..9e5d9b5 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -4222,8 +4222,9 @@ void PlayerWheel::healIfBattleHealingActive() const {
+ }
+ 
+ void PlayerWheel::adjustDamageBasedOnResistanceAndSkill(int32_t &damage, CombatType_t combatType) const {
++	// (a net weakness, below 0, adds damage, as in real Tibia: it only showed in the lists)
+ 	const int32_t wheelOfDestinyElementAbsorb = getResistance(combatType);
+-	if (wheelOfDestinyElementAbsorb > 0) {
++	if (wheelOfDestinyElementAbsorb != 0) {
+ 		damage -= std::ceil((damage * wheelOfDestinyElementAbsorb) / 10000.);
+ 	}
+ 

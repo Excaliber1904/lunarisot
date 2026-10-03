@@ -1,0 +1,35 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 4f59668..9d79aae 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2845,21 +2845,27 @@ void PlayerWheel::processActiveGems() {
+ 			continue;
+ 		}
+ 
++		// A mod on a gem works at most at the grade of the mods before it (real Tibia): the second basic mod at the first
++		// one's grade, the supreme mod at the second one's
++		const uint8_t grade1 = getGemGrade(WheelFragmentType_t::Lesser, static_cast<uint8_t>(basicModifier1));
++		const uint8_t grade2 = std::min(getGemGrade(WheelFragmentType_t::Lesser, static_cast<uint8_t>(basicModifier2)), grade1);
++		const uint8_t gradeSupreme = std::min(getGemGrade(WheelFragmentType_t::Greater, static_cast<uint8_t>(supremeModifier)), grade2);
++
+ 		auto count = m_playerBonusData.unlockedVesselResonances[static_cast<uint8_t>(affinity)];
+ 		if (count >= 1) {
+-			uint8_t grade = getGemGrade(WheelFragmentType_t::Lesser, static_cast<uint8_t>(basicModifier1));
++			uint8_t grade = grade1;
+ 			std::string modifierName(magic_enum::enum_name(basicModifier1));
+ 			g_logger().debug("[{}] Adding basic modifier 1 {} to player {} from {} gem affinity {}", __FUNCTION__, modifierName, playerName, magic_enum::enum_name(quality), magic_enum::enum_name(affinity));
+ 			m_modifierContext->addStrategies(basicModifier1, grade);
+ 		}
+ 		if (count >= 2 && quality >= WheelGemQuality_t::Regular) {
+-			uint8_t grade = getGemGrade(WheelFragmentType_t::Lesser, static_cast<uint8_t>(basicModifier2));
++			uint8_t grade = grade2;
+ 			std::string modifierName(magic_enum::enum_name(basicModifier2));
+ 			g_logger().debug("[{}] Adding basic modifier 2 {} to player {} from {} gem affinity {}", __FUNCTION__, modifierName, playerName, magic_enum::enum_name(quality), magic_enum::enum_name(affinity));
+ 			m_modifierContext->addStrategies(basicModifier2, grade);
+ 		}
+ 		if (count >= 3 && quality >= WheelGemQuality_t::Greater) {
+-			uint8_t grade = getGemGrade(WheelFragmentType_t::Greater, static_cast<uint8_t>(supremeModifier));
++			uint8_t grade = gradeSupreme;
+ 			std::string modifierName(magic_enum::enum_name(supremeModifier));
+ 			g_logger().debug("[{}] Adding supreme modifier {} to player {} from {} gem affinity {}", __FUNCTION__, modifierName, playerName, magic_enum::enum_name(quality), magic_enum::enum_name(affinity));
+ 			m_modifierContext->addStrategies(supremeModifier, grade);

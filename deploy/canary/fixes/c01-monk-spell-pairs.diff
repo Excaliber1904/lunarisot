@@ -1,0 +1,60 @@
+diff --git a/src/io/io_wheel.cpp b/src/io/io_wheel.cpp
+index 1e6fc48..763a44d 100644
+--- a/src/io/io_wheel.cpp
++++ b/src/io/io_wheel.cpp
+@@ -540,7 +540,9 @@ void IOWheel::slotRed200(const std::shared_ptr<Player> &player, uint16_t points,
+ 		bonusData.stats.health += 1 * points;
+ 		bonusData.stats.mana += 6 * points;
+ 	} else {
+-		addSpell(player, bonusData, WheelSlots_t::SLOT_RED_200, points, "Sweeping Takedown");
++		// (the monk's three spell pairs on the 15.11 client's own slices: Chained Penance on 6 + 21, Sweeping Takedown
++		// on 16 + 31, Flurry of Blows on 13 + 29; they sat one pair round)
++		addSpell(player, bonusData, WheelSlots_t::SLOT_RED_200, points, "Chained Penance");
+ 		bonusData.stats.health += 2 * points;
+ 		bonusData.stats.mana += 2 * points;
+ 	}
+@@ -646,7 +648,7 @@ void IOWheel::slotGreenBottom100(const std::shared_ptr<Player> &player, uint16_t
+ 		if (isPaladin(vocationCipId)) {
+ 			addSpell(player, bonusData, WheelSlots_t::SLOT_GREEN_BOTTOM_100, points, "Swift Foot");
+ 		} else {
+-			addSpell(player, bonusData, WheelSlots_t::SLOT_GREEN_BOTTOM_100, points, "Chained Penance");
++			addSpell(player, bonusData, WheelSlots_t::SLOT_GREEN_BOTTOM_100, points, "Flurry of Blows");
+ 		}
+ 		bonusData.stats.health += 2 * points;
+ 	} else {
+@@ -709,7 +711,7 @@ void IOWheel::slotRed50(const std::shared_ptr<Player> &player, uint16_t points,
+ 	} else if (isDruid(vocationCipId)) {
+ 		addSpell(player, bonusData, WheelSlots_t::SLOT_RED_50, points, "Heal Friend");
+ 	} else {
+-		addSpell(player, bonusData, WheelSlots_t::SLOT_RED_50, points, "Flurry of Blows");
++		addSpell(player, bonusData, WheelSlots_t::SLOT_RED_50, points, "Sweeping Takedown");
+ 	}
+ }
+ 
+@@ -779,7 +781,7 @@ void IOWheel::slotBlue50(const std::shared_ptr<Player> &player, uint16_t points,
+ 		}
+ 		bonusData.stats.mana += 6 * points;
+ 	} else {
+-		addSpell(player, bonusData, WheelSlots_t::SLOT_BLUE_50, points, "Sweeping Takedown");
++		addSpell(player, bonusData, WheelSlots_t::SLOT_BLUE_50, points, "Chained Penance");
+ 		bonusData.stats.mana += 2 * points;
+ 	}
+ }
+@@ -899,7 +901,7 @@ void IOWheel::slotPurpleMiddle100(const std::shared_ptr<Player> &player, uint16_
+ 		if (isKnight(vocationCipId)) {
+ 			addSpell(player, bonusData, WheelSlots_t::SLOT_PURPLE_MIDDLE_100, points, "Intense Wound Cleansing");
+ 		} else {
+-			addSpell(player, bonusData, WheelSlots_t::SLOT_PURPLE_MIDDLE_100, points, "Chained Penance");
++			addSpell(player, bonusData, WheelSlots_t::SLOT_PURPLE_MIDDLE_100, points, "Flurry of Blows");
+ 		}
+ 		bonusData.stats.capacity += 5 * points;
+ 	} else if (isPaladin(vocationCipId)) {
+@@ -948,7 +950,7 @@ void IOWheel::slotBlue200(const std::shared_ptr<Player> &player, uint16_t points
+ 		bonusData.stats.health += 1 * points;
+ 		bonusData.stats.mana += 6 * points;
+ 	} else {
+-		addSpell(player, bonusData, WheelSlots_t::SLOT_BLUE_200, points, "Flurry of Blows");
++		addSpell(player, bonusData, WheelSlots_t::SLOT_BLUE_200, points, "Sweeping Takedown");
+ 		bonusData.stats.health += 2 * points;
+ 		bonusData.stats.mana += 2 * points;
+ 	}

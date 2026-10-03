@@ -1,0 +1,90 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 3c5ad98..c3f86d6 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1677,16 +1677,18 @@ void PlayerWheel::sendGiftOfLifeCooldown() const {
+ 	msg.addByte(0x00); // Cooldown ENUM
+ 	msg.add<uint32_t>(getGiftOfCooldown());
+ 	msg.add<uint32_t>(getGiftOfLifeTotalCooldown());
+-	// Checking if the cooldown if decreasing or it's stopped
+-	if (m_player.getZoneType() != ZONE_PROTECTION && m_player.hasCondition(CONDITION_INFIGHT)) {
+-		msg.addByte(0x01);
+-	} else {
+-		msg.addByte(0x00);
+-	}
++	// Checking if the cooldown if decreasing or it's stopped (onThink tells the client again when that changes)
++	m_giftOfLifeRunningSent = isGiftOfLifeCountingDown();
++	msg.addByte(m_giftOfLifeRunningSent ? 0x01 : 0x00);
+ 
+ 	m_player.client->writeToOutputBuffer(msg);
+ }
+ 
++bool PlayerWheel::isGiftOfLifeCountingDown() const {
++	// in a fight, outside protection zones (real Tibia)
++	return m_player.getZoneType() != ZONE_PROTECTION && m_player.hasCondition(CONDITION_INFIGHT);
++}
++
+ bool PlayerWheel::checkSavePointsBySlotType(WheelSlots_t slotType, uint16_t points) {
+ 	if (points > 0 && !canPlayerSelectPointOnSlot(slotType, false)) {
+ 		g_logger().debug("[{}] Failed to save points: {}, from slot {}", __FUNCTION__, points, fmt::underlying(slotType));
+@@ -3487,9 +3489,16 @@ int32_t PlayerWheel::checkElementSensitiveReduction(CombatType_t type) const {
+ void PlayerWheel::onThink(bool force /* = false*/) {
+ 	bool updateClient = false;
+ 	m_creaturesNearby = 0;
+-	// Gift of life (Cooldown)
+-	if (getGiftOfCooldown() > 0 /*getInstant("Gift of Life")*/ && getOnThinkTimer(WheelOnThink_t::GIFT_OF_LIFE) <= OTSYS_TIME()) {
+-		decreaseGiftOfCooldown(1);
++	// Gift of life (Cooldown): it counts down only in a fight outside protection zones (it counted all the time), and
++	// the client is told when it pauses or runs again
++	if (getGiftOfCooldown() > 0) {
++		const bool countingDown = isGiftOfLifeCountingDown();
++		if (countingDown && getOnThinkTimer(WheelOnThink_t::GIFT_OF_LIFE) <= OTSYS_TIME()) {
++			decreaseGiftOfCooldown(1);
++		}
++		if (countingDown != m_giftOfLifeRunningSent) {
++			sendGiftOfLifeCooldown();
++		}
+ 	}
+ 	if (!m_player.hasCondition(CONDITION_INFIGHT) || m_player.getZoneType() == ZONE_PROTECTION || (!getInstant("Battle Instinct") && !getInstant("Positional Tactics") && !getInstant("Ballistic Mastery") && !getInstant("Gift of Life") && !getInstant("Combat Mastery") && !getInstant("Divine Empowerment") && getGiftOfCooldown() == 0)) {
+ 		bool mustReset = false;
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index 2f35161..59b4d9b 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -133,6 +133,10 @@ public:
+ 	bool checkGemAtelierAccess() const;
+ 	void sendOpenWheelWindow(NetworkMessage &msg, uint32_t ownerId);
+ 	void sendGiftOfLifeCooldown() const;
++	/**
++	 * @brief Whether Gift of Life's cooldown counts down now: in a fight, outside protection zones.
++	 */
++	bool isGiftOfLifeCountingDown() const;
+ 
+ 	/*
+ 	 * Functions for load relevant wheel data
+@@ -526,6 +530,8 @@ private:
+ 
+ 	std::array<uint8_t, static_cast<size_t>(WheelStage_t::STAGE_COUNT)> m_stages = { 0 };
+ 	std::array<int64_t, static_cast<size_t>(WheelOnThink_t::TOTAL_COUNT)> m_onThink = { 0 };
++	// what the client was last told: Gift of Life's cooldown counting down or paused (sendGiftOfLifeCooldown)
++	mutable bool m_giftOfLifeRunningSent = false;
+ 	std::array<int32_t, static_cast<size_t>(WheelStat_t::TOTAL_COUNT)> m_stats = { 0 };
+ 	std::array<int32_t, static_cast<size_t>(WheelMajor_t::TOTAL_COUNT)> m_majorStats = { 0 };
+ 	std::array<bool, static_cast<size_t>(WheelInstant_t::INSTANT_COUNT)> m_instant = { false };
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index f02f857..c572824 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -8034,9 +8034,10 @@ void Game::applyWheelOfDestinyEffectsToDamage(CombatDamage &damage, const std::s
+ int32_t Game::applyHealthChange(const CombatDamage &damage, const std::shared_ptr<Creature> &target) const {
+ 	int32_t targetHealth = target->getHealth();
+ 
+-	// Wheel of destiny (Gift of Life)
++	// Wheel of destiny (Gift of Life; never for agony damage, as in real Tibia)
+ 	if (std::shared_ptr<Player> targetPlayer = target->getPlayer()) {
+-		if (targetPlayer->wheel().getInstant("Gift of Life") && targetPlayer->wheel().getGiftOfCooldown() == 0 && (damage.primary.value + damage.secondary.value) >= targetHealth) {
++		const bool agony = damage.primary.type == COMBAT_AGONYDAMAGE || damage.secondary.type == COMBAT_AGONYDAMAGE;
++		if (!agony && targetPlayer->wheel().getInstant("Gift of Life") && targetPlayer->wheel().getGiftOfCooldown() == 0 && (damage.primary.value + damage.secondary.value) >= targetHealth) {
+ 			int32_t overkillMultiplier = (damage.primary.value + damage.secondary.value) - targetHealth;
+ 			overkillMultiplier = (overkillMultiplier * 100) / targetPlayer->getMaxHealth();
+ 			if (overkillMultiplier <= targetPlayer->wheel().getGiftOfLifeValue()) {

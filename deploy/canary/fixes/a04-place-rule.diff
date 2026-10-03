@@ -1,0 +1,81 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 8448d63..2b5b221 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1749,6 +1749,24 @@ void PlayerWheel::saveSlotPointsOnPressSaveButton(NetworkMessage &msg) {
+ 		}
+ 	}
+ 
++	// Outside a protection zone points can only be added: no slice may lose points and every vessel keeps its gem
++	// (moving or removing points, switching presets and changing gems need one, D55; the options byte tells the client)
++	if (getOptions(m_player.getID()) != 1) {
++		bool removes = false;
++		for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
++			removes = removes || slots[enumToValue(slot)] < getPointsBySlotType(slot);
++		}
++		for (const auto &affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
++			const auto gemIndex = vesselGems[static_cast<uint8_t>(affinity)];
++			const auto &newGemUuid = gemIndex >= 0 ? m_revealedGems[gemIndex].uuid : emptyGem.uuid;
++			removes = removes || newGemUuid != m_activeGems[static_cast<uint8_t>(affinity)].uuid;
++		}
++		if (removes) {
++			refuse("outside a protection zone you can only add points.");
++			return;
++		}
++	}
++
+ 	for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
+ 		setPointsBySlotType(enumToValue(slot), slots[enumToValue(slot)]);
+ 	}
+@@ -2116,6 +2134,18 @@ uint8_t PlayerWheel::getOptions(uint32_t ownerId) const {
+ 	return 2;
+ }
+ 
++bool PlayerWheel::checkGemAtelierAccess() const {
++	if (!canOpenWheel()) {
++		m_player.sendCancelMessage("The Wheel of Destiny needs level 51, a promotion and Premium.");
++		return false;
++	}
++	if (getOptions(m_player.getID()) != 1) {
++		m_player.sendCancelMessage("Gems and mods can only be changed in a protection zone.");
++		return false;
++	}
++	return true;
++}
++
+ bool PlayerWheel::canSelectSlotFullOrPartial(WheelSlots_t slot) const {
+ 	if (getPointsBySlotType(slot) == getMaxPointsPerSlot(slot)) {
+ 		g_logger().debug("[{}] points on slot {}, max points {}", __FUNCTION__, getPointsBySlotType(slot), getMaxPointsPerSlot(slot));
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index e8db11e..11fb557 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -126,6 +126,11 @@ public:
+ 	void addGems(NetworkMessage &msg) const;
+ 	void addGradeModifiers(NetworkMessage &msg) const;
+ 	void improveGemGrade(WheelFragmentType_t fragmentType, uint8_t pos);
++	/**
++	 * @brief Whether the Gem Atelier and the Fragment Workshop may be used now: a wheel the player can use, in a
++	 * protection zone (the same place rule as moving or removing points). Tells the player why not.
++	 */
++	bool checkGemAtelierAccess() const;
+ 	void sendOpenWheelWindow(NetworkMessage &msg, uint32_t ownerId);
+ 	void sendGiftOfLifeCooldown() const;
+ 
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index da638ac..a2a7810 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -11242,6 +11242,12 @@ void Game::playerWheelGemAction(uint32_t playerId, NetworkMessage &msg) {
+ 		return;
+ 	}
+ 
++	// the Gem Atelier and the Fragment Workshop: a wheel the player can use, in a protection zone (it says why not)
++	if (!player->wheel().checkGemAtelierAccess()) {
++		player->updateUIExhausted();
++		return;
++	}
++
+ 	const auto action = msg.getByte();
+ 	const auto param = msg.getByte();
+ 	uint8_t pos = 0;

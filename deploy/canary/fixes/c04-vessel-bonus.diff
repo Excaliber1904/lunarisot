@@ -1,0 +1,21 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index bd19586..4f59668 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2864,6 +2864,16 @@ void PlayerWheel::processActiveGems() {
+ 			g_logger().debug("[{}] Adding supreme modifier {} to player {} from {} gem affinity {}", __FUNCTION__, modifierName, playerName, magic_enum::enum_name(quality), magic_enum::enum_name(affinity));
+ 			m_modifierContext->addStrategies(supremeModifier, grade);
+ 		}
++
++		// A gem that matches its vessel (real Tibia): +1 damage and healing for a lesser gem in a vessel at I and a
++		// regular gem at II, +2 for a greater gem at III
++		if ((quality == WheelGemQuality_t::Lesser && count == 1) || (quality == WheelGemQuality_t::Regular && count == 2)) {
++			m_playerBonusData.stats.damage += 1;
++			m_playerBonusData.stats.healing += 1;
++		} else if (quality == WheelGemQuality_t::Greater && count == 3) {
++			m_playerBonusData.stats.damage += 2;
++			m_playerBonusData.stats.healing += 2;
++		}
+ 	}
+ 
+ 	g_logger().debug("[{}] active gems: {} ", __FUNCTION__, activeGems.size());

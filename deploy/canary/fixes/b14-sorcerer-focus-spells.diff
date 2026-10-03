@@ -1,0 +1,20 @@
+diff --git a/src/io/io_wheel.cpp b/src/io/io_wheel.cpp
+index a9c4910..1e6fc48 100644
+--- a/src/io/io_wheel.cpp
++++ b/src/io/io_wheel.cpp
+@@ -28,12 +28,11 @@
+  * @details It enhances code organization and readability, and provides a clear context for the elements defined within it.
+  */
+ namespace InternalPlayerWheel {
+-	// Spells vector
++	// Spells vector: the sorcerer's focus spells (Eternal Winter and Wrath of Nature, the druid's, were in it too, so
++	// a sorcerer learned them through the wheel)
+ 	std::vector<std::string> m_focusSpells {
+-		"Eternal Winter",
+ 		"Hell's Core",
+-		"Rage of the Skies",
+-		"Wrath of Nature"
++		"Rage of the Skies"
+ 	};
+ 
+ 	/**

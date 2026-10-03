@@ -1,0 +1,14 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 9d79aae..2c28cf1 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1638,7 +1638,8 @@ std::tuple<int, int> PlayerWheel::getGreaterGradeCost(uint8_t grade) const {
+ 		case 1:
+ 			return std::make_tuple(5000000, 5);
+ 		case 2:
+-			return std::make_tuple(12000000, 15);
++			// (12,500,000 in 15.11, news 7944; it was 12,000,000)
++			return std::make_tuple(12500000, 15);
+ 		case 3:
+ 			return std::make_tuple(75000000, 30);
+ 		default:

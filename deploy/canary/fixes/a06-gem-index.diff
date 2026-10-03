@@ -1,0 +1,176 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index d31d247..5f69d5e 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -369,6 +369,9 @@ namespace {
+ 		{ 43949, "extended", 13 },
+ 		{ 43950, "advanced", 20 },
+ 	};
++
++	// At most 600 revealed gems, as in real Tibia (13.40); gem actions reach every one of them by a two-byte index
++	constexpr size_t MAX_REVEALED_GEMS = 600;
+ } // namespace
+ 
+ PlayerWheel::PlayerWheel(Player &initPlayer) :
+@@ -1150,6 +1153,10 @@ void PlayerWheel::revealGem(WheelGemQuality_t quality) {
+ 		g_logger().error("[{}] Player {} does not have gem with id {}", __FUNCTION__, m_player.getName(), gemId);
+ 		return;
+ 	}
++	if (m_revealedGems.size() >= MAX_REVEALED_GEMS) {
++		m_player.sendCancelMessage(fmt::format("You can keep at most {} revealed gems: dismantle some first.", MAX_REVEALED_GEMS));
++		return;
++	}
+ 	auto goldCost = getGemRevealCost(quality);
+ 	if (!g_game().removeMoney(m_player.getPlayer(), goldCost, 0, true)) {
+ 		g_logger().error("[{}] Failed to remove {} gold from player with name {}", __FUNCTION__, goldCost, m_player.getName());
+@@ -1212,7 +1219,8 @@ uint16_t PlayerWheel::getGemIndex(const std::string &uuid) const {
+ 		}
+ 	}
+ 	g_logger().error("[{}] Failed to find gem with uuid {}", __FUNCTION__, uuid);
+-	return 0xFF;
++	// (not 0xFF: with more than 255 gems that is a gem's index)
++	return std::numeric_limits<uint16_t>::max();
+ }
+ 
+ void PlayerWheel::destroyGem(uint16_t index) {
+@@ -1399,13 +1407,20 @@ int32_t PlayerWheel::getSpellBonus(const std::string &spellName, WheelSpellBoost
+ }
+ 
+ void PlayerWheel::addGems(NetworkMessage &msg) const {
+-	const auto activeGems = getActiveGems();
+-	msg.addByte(activeGems.size());
+-	g_logger().debug("[{}] Player {} has {} active gems", __FUNCTION__, m_player.getName(), activeGems.size());
+-	for (const auto &gem : activeGems) {
+-		auto index = getGemIndex(gem.uuid);
++	// the socketed gems by their index in the revealed list (a socketed gem missing from it is left out: no index stands
++	// for "gone" now that an index can be any number below 600)
++	std::vector<uint16_t> activeIndexes;
++	for (const auto &gem : getActiveGems()) {
++		const auto index = getGemIndex(gem.uuid);
+ 		g_logger().debug("[{}] Adding active gem: {} with index {}", __FUNCTION__, gem.toString(), index);
+-		msg.add<uint16_t>(getGemIndex(gem.uuid));
++		if (index < m_revealedGems.size()) {
++			activeIndexes.emplace_back(index);
++		}
++	}
++	msg.addByte(activeIndexes.size());
++	g_logger().debug("[{}] Player {} has {} active gems", __FUNCTION__, m_player.getName(), activeIndexes.size());
++	for (const auto index : activeIndexes) {
++		msg.add<uint16_t>(index);
+ 	}
+ 
+ 	msg.add<uint16_t>(m_revealedGems.size());
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index a2a7810..f02f857 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -11231,7 +11231,7 @@ void Game::playerSaveWheel(uint32_t playerId, NetworkMessage &msg) {
+ 	player->wheel().saveSlotPointsOnPressSaveButton(msg);
+ }
+ 
+-void Game::playerWheelGemAction(uint32_t playerId, NetworkMessage &msg) {
++void Game::playerWheelGemAction(uint32_t playerId, uint8_t action, uint16_t param, uint8_t pos) {
+ 	const auto &player = getPlayerByID(playerId);
+ 	if (!player) {
+ 		return;
+@@ -11248,16 +11248,12 @@ void Game::playerWheelGemAction(uint32_t playerId, NetworkMessage &msg) {
+ 		return;
+ 	}
+ 
+-	const auto action = msg.getByte();
+-	const auto param = msg.getByte();
+-	uint8_t pos = 0;
+-
+ 	switch (static_cast<WheelGemAction_t>(action)) {
+ 		case WheelGemAction_t::Destroy:
+ 			player->wheel().destroyGem(param);
+ 			break;
+ 		case WheelGemAction_t::Reveal:
+-			player->wheel().revealGem(static_cast<WheelGemQuality_t>(param));
++			player->wheel().revealGem(static_cast<WheelGemQuality_t>(static_cast<uint8_t>(param)));
+ 			break;
+ 		case WheelGemAction_t::SwitchDomain:
+ 			player->wheel().switchGemDomain(param);
+@@ -11266,8 +11262,7 @@ void Game::playerWheelGemAction(uint32_t playerId, NetworkMessage &msg) {
+ 			player->wheel().toggleGemLock(param);
+ 			break;
+ 		case WheelGemAction_t::ImproveGrade:
+-			pos = msg.getByte();
+-			player->wheel().improveGemGrade(static_cast<WheelFragmentType_t>(param), pos);
++			player->wheel().improveGemGrade(static_cast<WheelFragmentType_t>(static_cast<uint8_t>(param)), pos);
+ 			break;
+ 		default:
+ 			g_logger().error("[{}] player {} is trying to do invalid action {} on wheel", __FUNCTION__, player->getName(), action);
+diff --git a/src/game/game.hpp b/src/game/game.hpp
+index 0759370..983c955 100644
+--- a/src/game/game.hpp
++++ b/src/game/game.hpp
+@@ -419,7 +419,8 @@ public:
+ 
+ 	void playerOpenWheel(uint32_t playerId, uint32_t ownerId);
+ 	void playerSaveWheel(uint32_t playerId, NetworkMessage &msg);
+-	void playerWheelGemAction(uint32_t playerId, NetworkMessage &msg);
++	// action: WheelGemAction_t; param: the gem's index, the quality to reveal or the fragment kind; pos: the mod id
++	void playerWheelGemAction(uint32_t playerId, uint8_t action, uint16_t param, uint8_t pos);
+ 
+ 	void updatePlayerHelpers(const std::shared_ptr<Player> &player);
+ 
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 110cb58..a7176d6 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -57,6 +57,7 @@
+ #include "enums/player_cyclopedia.hpp"
+ #include "enums/container_type.hpp"
+ #include "enums/imbuement.hpp"
++#include "enums/player_wheel.hpp"
+ 
+ /*
+  * NOTE: This namespace is used so that we can add functions without having to declare them in the ".hpp/.hpp" file
+@@ -74,6 +75,14 @@ namespace {
+ 		return msg.getLength() > consumedBytes ? msg.getLength() - consumedBytes : 0;
+ 	}
+ 
++	// The bytes of a client message not read yet, exactly: after Protocol::XTEA_decrypt the payload starts at position
++	// 7 and holds getLength() - 1 bytes (the length counts the padding-size byte), the arithmetic parseAutoWalk uses
++	size_t getClientBytesLeft(const NetworkMessage &msg) {
++		const auto end = static_cast<size_t>(msg.getLength()) + 6;
++		const auto position = static_cast<size_t>(msg.getBufferPosition());
++		return end > position ? end - position : 0;
++	}
++
+ 	std::string getMarketDetailImbuementEffect(uint16_t itemId) {
+ 		if (const auto* imbuement = g_imbuements().getImbuementByScrollID(itemId); imbuement != nullptr) {
+ 			return imbuement->getDescription();
+@@ -10251,7 +10260,30 @@ void ProtocolGame::parseWheelGemAction(NetworkMessage &msg) {
+ 		return;
+ 	}
+ 
+-	g_game().playerWheelGemAction(player->getID(), msg);
++	// u8 action, then the gem's index (dismantle, switch domain, lock) or the quality to reveal, or for an upgrade the
++	// fragment kind and the mod id. Clients send the index as one byte or as two (OTClient and the Lunaris Client):
++	// two are read when two are there, so a gem past the 256th is the right gem (one byte reached only the first 256)
++	const auto action = msg.getByte();
++	uint16_t param = 0;
++	uint8_t pos = 0;
++	switch (static_cast<WheelGemAction_t>(action)) {
++		case WheelGemAction_t::Destroy:
++		case WheelGemAction_t::SwitchDomain:
++		case WheelGemAction_t::ToggleLock:
++			param = getClientBytesLeft(msg) >= 2 ? msg.get<uint16_t>() : msg.getByte();
++			break;
++		case WheelGemAction_t::ImproveGrade: {
++			param = msg.getByte();
++			// (a mod id past 255 is no mod: 0xFF is refused)
++			const uint16_t modId = getClientBytesLeft(msg) >= 2 ? msg.get<uint16_t>() : msg.getByte();
++			pos = static_cast<uint8_t>(std::min<uint16_t>(modId, 0xFF));
++			break;
++		}
++		default:
++			param = msg.getByte();
++			break;
++	}
++	g_game().playerWheelGemAction(player->getID(), action, param, pos);
+ }
+ 
+ void ProtocolGame::sendOpenWheelWindow(uint32_t ownerId) {

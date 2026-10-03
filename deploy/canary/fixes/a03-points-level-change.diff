@@ -1,0 +1,150 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index c8b71eb..8448d63 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -900,19 +900,30 @@ bool PlayerWheel::canPlayerSelectPointOnSlot(WheelSlots_t slot, bool recursive)
+ }
+ 
+ uint16_t PlayerWheel::getUnusedPoints() const {
+-	auto totalPoints = getWheelPoints();
+-
+-	if (totalPoints == 0) {
++	// (never below 0: after a level loss the slices can hold more than the player has, which used to wrap round to a
++	// huge number of unused points)
++	const auto availablePoints = getAvailablePoints();
++	const auto spentPoints = getSpentPoints();
++	if (spentPoints >= availablePoints) {
+ 		return 0;
+ 	}
++	return static_cast<uint16_t>(std::min<uint32_t>(availablePoints - spentPoints, std::numeric_limits<uint16_t>::max()));
++}
+ 
+-	totalPoints += m_modsMaxGrade;
++uint32_t PlayerWheel::getAvailablePoints() const {
++	return static_cast<uint32_t>(getWheelPoints()) + m_modsMaxGrade;
++}
+ 
++uint32_t PlayerWheel::getSpentPoints() const {
++	uint32_t spentPoints = 0;
+ 	for (auto slot : magic_enum::enum_values<WheelSlots_t>()) {
+-		totalPoints -= getPointsBySlotType(slot);
++		spentPoints += getPointsBySlotType(slot);
+ 	}
++	return spentPoints;
++}
+ 
+-	return totalPoints;
++bool PlayerWheel::isOverPointLimit() const {
++	return getSpentPoints() > getAvailablePoints();
+ }
+ 
+ bool PlayerWheel::getSpellAdditionalArea(const std::string &spellName) const {
+@@ -1703,7 +1714,7 @@ void PlayerWheel::saveSlotPointsOnPressSaveButton(NetworkMessage &msg) {
+ 	for (const auto points : slots) {
+ 		spentPoints += points;
+ 	}
+-	if (spentPoints > static_cast<uint32_t>(getWheelPoints()) + m_modsMaxGrade) {
++	if (spentPoints > getAvailablePoints()) {
+ 		refuse("it uses more points than you have.");
+ 		return;
+ 	}
+@@ -2471,18 +2482,24 @@ void PlayerWheel::registerPlayerBonusData() {
+ }
+ 
+ void PlayerWheel::loadPlayerBonusData() {
+-	// Check if the player can use the wheel, otherwise we dont need to do unnecessary loops and checks
+-	if (!canOpenWheel()) {
++	// A wheel the player can't use (below level 51 after a level loss, no Premium, not promoted) or with more points in
++	// its slices than the player has (a level loss) gives nothing, until points are removed: what it gave is taken back
++	// (it used to stay). A player who never had anything from it is left alone, without unnecessary loops and checks.
++	const bool usable = canOpenWheel() && !isOverPointLimit();
++	if (!usable && !m_bonusesApplied) {
+ 		return;
+ 	}
+ 
+ 	// Reset data to prevent stats from accumulating
+ 	resetPlayerData();
+-	// Initialize the relevant IOWheel data in the PlayerWheel
+-	loadDedicationAndConvictionPerks();
+-	loadRevelationPerks();
++	if (usable) {
++		// Initialize the relevant IOWheel data in the PlayerWheel
++		loadDedicationAndConvictionPerks();
++		loadRevelationPerks();
++	}
+ 
+ 	registerPlayerBonusData();
++	m_bonusesApplied = usable;
+ 
+ 	const auto &party = m_player.getParty();
+ 	if (party) {
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index a70d950..e8db11e 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -168,6 +168,19 @@ public:
+ 	uint16_t getExtraPoints() const;
+ 	uint8_t getMaxPointsPerSlot(WheelSlots_t slot) const;
+ 	uint16_t getUnusedPoints() const;
++	/**
++	 * @brief The points the player has to spend: levels, extra points and one for every mod at grade IV.
++	 */
++	uint32_t getAvailablePoints() const;
++	/**
++	 * @brief The points in the 36 slices.
++	 */
++	uint32_t getSpentPoints() const;
++	/**
++	 * @brief After a level loss the slices can hold more points than the player has: the wheel then gives nothing until
++	 * points are removed (as in real Tibia).
++	 */
++	bool isOverPointLimit() const;
+ 
+ 	void setPlayerCombatStats(CombatType_t type, int32_t leechAmount);
+ 
+@@ -499,6 +512,8 @@ private:
+ 
+ 	PlayerWheelMethodsBonusData m_playerBonusData;
+ 	std::unique_ptr<WheelModifierContext> m_modifierContext;
++	// whether the wheel's bonuses are on the player now (loadPlayerBonusData takes them back when it can't be used)
++	bool m_bonusesApplied = false;
+ 
+ 	uint8_t m_modsMaxGrade = {};
+ 	std::array<uint8_t, 49> m_basicGrades = { 0 };
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index f1c8ed9..ba2dff8 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -3643,6 +3643,9 @@ void Player::addExperience(const std::shared_ptr<Creature> &target, uint64_t exp
+ 			m_party->updateSharedExperience();
+ 		}
+ 
++		// Wheel of destiny: its points follow the level
++		m_wheelPlayer.loadPlayerBonusData();
++
+ 		g_creatureEvents().playerAdvance(static_self_cast<Player>(), SKILL_LEVEL, prevLevel, level);
+ 
+ 		std::ostringstream ss;
+@@ -3730,6 +3733,9 @@ void Player::removeExperience(uint64_t exp, bool sendText /* = false*/) {
+ 			m_party->updateSharedExperience();
+ 		}
+ 
++		// Wheel of destiny: its points follow the level (a wheel over its points gives nothing)
++		m_wheelPlayer.loadPlayerBonusData();
++
+ 		std::ostringstream ss;
+ 		ss << "You were downgraded from Level " << oldLevel << " to Level " << level << '.';
+ 		sendTextMessage(MESSAGE_EVENT_ADVANCE, ss.str());
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 7666318..90cf5ba 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -1687,6 +1687,8 @@ int PlayerFunctions::luaPlayerSetLevel(lua_State* L) {
+ 		const uint16_t level = Lua::getNumber<uint16_t>(L, 2);
+ 		player->level = level;
+ 		player->experience = Player::getExpForLevel(level);
++		// (the Wheel of Destiny's points follow the level)
++		player->wheel().loadPlayerBonusData();
+ 		player->sendStats();
+ 		player->sendSkills();
+ 		Lua::pushBoolean(L, true);

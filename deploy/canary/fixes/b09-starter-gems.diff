@@ -1,0 +1,25 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 6b2df50..8d57fa6 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2145,9 +2145,20 @@ void PlayerWheel::addInitialGems() {
+ 					gem.basicModifier2 = selectBasicModifier2(gem.basicModifier1);
+ 				}
+ 				gem.save(gemsKV());
++				// (in the list at once: they went only to the store, and showed after the next login)
++				m_revealedGems.emplace_back(gem);
+ 			}
+ 		}
+ 		gemsKV()->set("initialGems", true);
++
++		// the same order as a login gives
++		std::ranges::sort(m_revealedGems, [](const auto &gem1, const auto &gem2) {
++			if (std::ranges::all_of(gem1.uuid, ::isdigit) && std::ranges::all_of(gem2.uuid, ::isdigit)) {
++				return std::stoull(gem1.uuid) < std::stoull(gem2.uuid);
++			} else {
++				return gem1.uuid < gem2.uuid;
++			}
++		});
+ 	}
+ }
+ 

@@ -1,0 +1,28 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 61f3045..0ea4f9b 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1343,8 +1343,23 @@ void PlayerWheel::switchGemDomain(uint16_t index) {
+ 		return;
+ 	}
+ 
++	// A socketed gem leaves its vessel, which it no longer fits (a copy of it stayed in the vessel, bonus and all), the
++	// same way a dismantled one does (Canary #4118)
++	bool removedActiveGem = false;
++	for (const auto affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
++		auto &activeGem = m_activeGems[static_cast<uint8_t>(affinity)];
++		if (activeGem && activeGem.uuid == gem.uuid) {
++			activeGem = emptyGem;
++			gemsKV()->scoped("active")->remove(std::string(magic_enum::enum_name(affinity)));
++			removedActiveGem = true;
++		}
++	}
++
+ 	auto gemAffinity = convertWheelGemAffinityToDomain(static_cast<uint8_t>(gem.affinity));
+ 	gem.affinity = static_cast<WheelGemAffinity_t>(gemAffinity);
++	if (removedActiveGem) {
++		loadPlayerBonusData();
++	}
+ 	sendOpenWheelWindow(m_player.getID());
+ }
+ 

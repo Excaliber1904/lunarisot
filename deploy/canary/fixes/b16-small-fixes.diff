@@ -1,0 +1,120 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 9e5d9b5..bd19586 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1505,18 +1505,19 @@ void PlayerWheel::addGradeModifiers(NetworkMessage &msg) const {
+ 		msg.addByte(m_basicGrades[pos]);
+ 	}
+ 
+-	msg.addByte(0x17); // Modifiers for specific per Vocations
+-
+ 	const auto vocationBaseId = m_player.getVocation()->getBaseId();
+ 	const auto modsSupremeIt = modsSupremePositionByVocation.find(vocationBaseId);
+ 
++	// Modifiers for specific per Vocations: their real count (23; it was 23 even when none followed)
+ 	if (modsSupremeIt != modsSupremePositionByVocation.end()) {
++		msg.addByte(static_cast<uint8_t>(modsSupremeIt->second.get().size()));
+ 		for (const auto &modPosition : modsSupremeIt->second.get()) {
+ 			const auto pos = static_cast<uint8_t>(modPosition);
+ 			msg.addByte(pos);
+ 			msg.addByte(m_supremeGrades[pos]);
+ 		}
+ 	} else {
++		msg.addByte(0x00);
+ 		g_logger().error("[{}] vocation base id: {}", std::source_location::current().function_name(), m_player.getVocation()->getBaseId());
+ 	}
+ }
+@@ -2121,7 +2122,8 @@ uint16_t PlayerWheel::getExtraPoints() const {
+ 
+ uint16_t PlayerWheel::getWheelPoints(bool includeExtraPoints /* = true*/) const {
+ 	const uint32_t level = m_player.getLevel();
+-	auto totalPoints = std::max(0u, (level - m_minLevelToStartCountPoints)) * m_pointsPerLevel;
++	// (none up to level 50: level - 50 wrapped round below it, std::max came too late)
++	uint32_t totalPoints = level > m_minLevelToStartCountPoints ? (level - m_minLevelToStartCountPoints) * m_pointsPerLevel : 0;
+ 
+ 	if (includeExtraPoints) {
+ 		const auto extraPoints = getExtraPoints();
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index 59b4d9b..c7061a2 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -232,8 +232,10 @@ public:
+ 			addValue(Augment_t::BaseHealing, bonus.increase.heal / 100.0);
+ 			addValue(Augment_t::DurationIncreased, bonus.increase.duration);
+ 			addValue(Augment_t::AdditionalTargets, bonus.increase.additionalTarget);
+-			addValue(Augment_t::Cooldown, -(bonus.decrease.cooldown / 1000.0));
+-			addValue(Augment_t::SecondaryGroupCooldown, -(bonus.decrease.secondaryGroupCooldown / 1000.0));
++			// (the spell tables' cooldowns are seconds already, as the Cyclopedia wants them: divided by 1000, a 2 s
++			// augment showed as 0.002 s)
++			addValue(Augment_t::Cooldown, -static_cast<double>(bonus.decrease.cooldown));
++			addValue(Augment_t::SecondaryGroupCooldown, -static_cast<double>(bonus.decrease.secondaryGroupCooldown));
+ 			addValue(Augment_t::AffectedAreaEnlarged, bonus.increase.area);
+ 			addValue(Augment_t::IncreasedDamageReduction, bonus.increase.damageReduction / 100.0);
+ 			addValue(Augment_t::LifeLeech, bonus.leech.life / 100.0);
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index a7176d6..43c94b3 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -4461,10 +4461,12 @@ void ProtocolGame::sendCyclopediaCharacterOffenceStats() {
+ 	}
+ 
+ 	const auto flatBonus = player->calculateFlatDamageHealing();
+-	uint16_t flatDamageHealingUnknown = 0;
+-	msg.add<uint16_t>(flatBonus); // Flat Damage and Healing Total
++	// (the wheel's own flat damage and healing, its revelation stages and gems matching their vessels, added in combat:
++	// it was sent as 0)
++	const auto flatWheel = static_cast<uint16_t>(std::max<int32_t>(0, player->wheel().getStat(WheelStat_t::DAMAGE)));
++	msg.add<uint16_t>(flatBonus + flatWheel); // Flat Damage and Healing Total
+ 	msg.add<uint16_t>(flatBonus);
+-	msg.add<uint16_t>(flatDamageHealingUnknown);
++	msg.add<uint16_t>(flatWheel);
+ 
+ 	const auto &weapon = player->getWeapon();
+ 	if (weapon) {
+@@ -4686,12 +4688,15 @@ void ProtocolGame::sendCyclopediaCharacterDefenceStats() {
+ 	msg.addByte(CYCLOPEDIA_CHARACTERINFO_DEFENCESTATS);
+ 	msg.addByte(0x00); // 0x00 Here means 'no error'
+ 
+-	const double dodgeTotal = getForgeSkillStat(CONST_SLOT_ARMOR) + player->wheel().getStat(WheelStat_t::DODGE);
++	// (these fields are fractions, 0.0028 = 0.28%, as getForgeSkillStat gives them; the wheel's dodge is kept in
++	// hundredths of a percent, 28 = 0.28%, as Player::getDodgeChance adds it: it was sent unconverted, 2800% too much)
++	const double wheelDodge = player->wheel().getStat(WheelStat_t::DODGE) / 10000.;
++	const double dodgeTotal = getForgeSkillStat(CONST_SLOT_ARMOR) + wheelDodge;
+ 	msg.addDouble(dodgeTotal);
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_ARMOR, false));
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_ARMOR) - getForgeSkillStat(CONST_SLOT_ARMOR, false));
+ 	msg.addDouble(0.00);
+-	msg.addDouble(player->wheel().getStat(WheelStat_t::DODGE));
++	msg.addDouble(wheelDodge);
+ 
+ 	msg.add<uint32_t>(player->getMagicShieldCapacityFlat() * (1 + player->getMagicShieldCapacityPercent()));
+ 	msg.add<uint16_t>(static_cast<uint16_t>(player->getMagicShieldCapacityFlat())); // Direct bonus
+@@ -4746,11 +4751,14 @@ void ProtocolGame::sendCyclopediaCharacterMiscStats() {
+ 	msg.addByte(CYCLOPEDIA_CHARACTERINFO_MISCSTATS);
+ 	msg.addByte(0x00); // 0x00 Here means 'no error'
+ 
+-	const double momentumTotal = getForgeSkillStat(CONST_SLOT_HEAD) + player->wheel().getBonusData().momentum;
++	// (fractions too: the wheel's momentum is in percent, 0.33 = 0.33%, as Player's momentum roll uses it: it was sent
++	// unconverted)
++	const double wheelMomentum = player->wheel().getBonusData().momentum / 100.;
++	const double momentumTotal = getForgeSkillStat(CONST_SLOT_HEAD) + wheelMomentum;
+ 	msg.addDouble(momentumTotal);
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_HEAD, false));
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_HEAD) - getForgeSkillStat(CONST_SLOT_HEAD, false));
+-	msg.addDouble(player->wheel().getBonusData().momentum);
++	msg.addDouble(wheelMomentum);
+ 	msg.addDouble(0.00);
+ 
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEGS));
+@@ -8643,8 +8651,9 @@ void ProtocolGame::AddPlayerSkills(NetworkMessage &msg) {
+ 	msg.add<uint32_t>(player->getCapacity()); // Total Capacity
+ 	msg.add<uint32_t>(player->getBaseCapacity()); // Base Total Capacity
+ 
+-	const auto flatBonus = player->calculateFlatDamageHealing();
+-	msg.add<uint16_t>(flatBonus); // Flat Damage and Healing Total
++	// (with the wheel's own flat damage and healing, as the combat adds it)
++	const auto flatBonus = player->calculateFlatDamageHealing() + std::max<int32_t>(0, player->wheel().getStat(WheelStat_t::DAMAGE));
++	msg.add<uint16_t>(static_cast<uint16_t>(flatBonus)); // Flat Damage and Healing Total
+ 
+ 	const auto &weapon = player->getWeapon();
+ 	if (weapon) {
