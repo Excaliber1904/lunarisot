@@ -152,7 +152,7 @@ check(str_contains(substr($body, strpos($body, 'Skill Marks'), 3000), '<b>Magic 
 $bosses = substr($body, strpos($body, '>Bosses<'), 20000);
 check((bool)preg_match('/<b>Nemesis \d+\/\d+<\/b>/', $bosses) && str_contains($bosses, '?class=archfoe#bosses') && str_contains($bosses, '?class=bane#bosses'), 'boss tabs with defeated/all counts');
 check((bool)preg_match('/<b>Grorlam<\/b><\/span><\/td><td valign="top"><a[^>]+>Bot Tester 3<\/a> <span class="lunaris-muted">60%<\/span>, <a[^>]+>Bot Tester 4<\/a> <span class="lunaris-muted">40%<\/span>.*?2\. <a[^>]+>Bot Tester 5<\/a> \+1/s', $bosses), 'Grorlam: the first team with shares (Bot Tester 3 60%, 4 40%), then the second kill (Bot Tester 5 +1)');
-check((bool)preg_match('/Not defeated yet<\/b> \(\d+\):.*<span>Robby the Reckless<\/span>/s', $bosses), 'a voided kill leaves the boss "not defeated yet"');
+check((bool)preg_match('/Not Defeated Yet<\/b> \(\d+\):.*<span>Robby the Reckless<\/span>/s', $bosses), 'a voided kill leaves the boss "not defeated yet"');
 // owner, 2026-10-02: the creature pictures move here too (the creature pages' picture, HallOfFame::picture)
 check(str_contains($bosses, 'images/monsters/animated/grorlam.gif') && !preg_match('#images/monsters/(?!animated/)[^"]+\.gif#', $bosses), 'the bosses are pictured with their animated pictures');
 $count = (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_monster_races` WHERE `boss_class` = 'Nemesis'")->fetchColumn();

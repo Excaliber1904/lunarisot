@@ -41,7 +41,8 @@ echo (static function (): string {
 
 	$chip = function (array $e, string $mark = '') {
 		$tip = $e['name'] . ': ' . EventCalendar::formatTime($e['start']) . ' to ' . EventCalendar::formatTime($e['end']) . '. ' . EventCalendar::summary($e);
-		return '<div class="lunaris-chip" style="background:' . Ui::e($e['light']) . ';border-left-color:' . Ui::e($e['dark']) . '" title="' . Ui::e($tip) . '">' . $mark . Ui::e($e['name']) . '</div>';
+		// the event's colours as custom properties: the theme tints the chip with them (dark text on a light tint)
+		return '<div class="lunaris-chip" style="--chip:' . Ui::e($e['light']) . ';--chip-edge:' . Ui::e($e['dark']) . '" title="' . Ui::e($tip) . '">' . $mark . Ui::e($e['name']) . '</div>';
 	};
 
 	// colours from the site theme's tokens (templates/tibiacom/lunaris.css), with the old values as fallbacks; below
@@ -50,26 +51,26 @@ echo (static function (): string {
 .lunaris-events p { margin: 4px 0 8px; }
 .lunaris-events ul { margin: 4px 0 4px 18px; padding: 0; }
 .lunaris-grid { width: 100%; border-collapse: separate; border-spacing: 1px; table-layout: fixed; }
-.lunaris-grid th { background: var(--lx-indigo-2, #2e3a6b); color: #f3eedb; font-size: 11px; padding: 4px 3px; }
-.lunaris-grid td { vertical-align: top; height: 62px; padding: 2px; background: var(--lx-paper, #F1E0C6); font-size: 10px; }
+.lunaris-grid th { background: var(--lx-indigo-2, #2e3a6b); color: #f3eedb; font-size: 12px; padding: 5px 3px; }
+.lunaris-grid td { vertical-align: top; height: 66px; padding: 3px; background: var(--lx-paper-4, #F1E0C6); font-size: 11.5px; }
 .lunaris-grid td.other { background: var(--lx-paper-3, #E2D2B4); color: #8a7b62; }
 .lunaris-grid td.today { box-shadow: inset 0 0 0 2px var(--lx-gold-dark, #a8822e); }
-.lunaris-grid .day { font-weight: bold; font-size: 11px; margin-bottom: 1px; }
-.lunaris-chip { color: #fff; border-left: 3px solid; padding: 1px 3px; margin: 1px 0; border-radius: 2px; line-height: 1.2; overflow-wrap: anywhere; cursor: help; text-shadow: 1px 1px 0 rgba(0,0,0,.4); }
+.lunaris-grid .day { font-weight: bold; font-size: 12.5px; margin-bottom: 2px; }
+.lunaris-chip { margin: 2px 0; padding: 2px 5px; border-left: 3px solid var(--chip-edge, #1b2340); border-radius: 3px; background: var(--chip, #e7d6b8); background: color-mix(in srgb, var(--chip, #e7d6b8) 26%, #fffaf0); color: var(--lx-ink, #2b2115); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; cursor: help; }
 .lunaris-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: bold; }
 .lunaris-now { border-left: 4px solid; padding: 6px 8px; margin-bottom: 6px; background: var(--lx-paper, #F1E0C6); }
 .lunaris-now b { font-size: 13px; }
-.lunaris-local { color: var(--lx-ink-soft, #6b5a3e); font-size: 10px; }
+.lunaris-local { color: var(--lx-ink-soft, #6b5a3e); font-size: 12px; }
 .lunaris-boosts { display: flex; gap: 8px; }
 .lunaris-boost { flex: 1; text-align: center; background: var(--lx-paper, #F1E0C6); padding: 8px; }
 .lunaris-boost img { width: 64px; height: 64px; object-fit: scale-down; image-rendering: pixelated; }
-.lunaris-muted { color: var(--lx-ink-soft, #6b5a3e); font-size: 10px; }
+.lunaris-muted { color: var(--lx-ink-soft, #6b5a3e); font-size: 12.5px; }
 .lunaris-list { display: none; margin: 0 0 6px; padding: 0; list-style: none; }
 .lunaris-list li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(43, 33, 21, .15); }
 .lunaris-list li.today { box-shadow: inset 3px 0 0 var(--lx-gold-dark, #a8822e); }
 .lunaris-list__date { flex: none; width: 64px; padding-top: 3px; font-weight: bold; font-size: 12px; }
 .lunaris-list__events { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.lunaris-list .lunaris-chip { margin: 0; padding: 4px 7px; font-size: 12px; }
+.lunaris-list .lunaris-chip { margin: 0; padding: 4px 8px; font-size: 13px; }
 @media (max-width: 600px) {
 	.lunaris-grid { display: none; }
 	.lunaris-list { display: block; }
@@ -122,7 +123,7 @@ echo (static function (): string {
 			foreach ($events as $e) {
 				if ($e['start'] < $dayEnd && $e['end'] > $day) {
 					$edge = ($e['start'] >= $day && $e['start'] < $dayEnd) || ($e['end'] > $day && $e['end'] <= $dayEnd);
-					$chips .= $chip($e, $edge ? '*' : '');
+					$chips .= $chip($e, $edge ? '<span class="lunaris-edge" title="Starts or ends at the server save">&#9789;</span>' : '');
 				}
 			}
 			$grid .= $chips . '</td>';
@@ -134,8 +135,8 @@ echo (static function (): string {
 		$grid .= '</tr>';
 	}
 	$grid .= '</table><ol class="lunaris-list">' . ($list !== '' ? $list : '<li>No events this month.</li>') . '</ol>';
-	$grid .= '<p class="lunaris-muted">* The event starts or ends at the server save of that day (' . Ui::e($saveHour . ' ' . $zone) . ' time). Hover over an event for its details.</p>';
-	$html .= Ui::box('Event Schedule', $grid, 'calendar');
+	$grid .= '<p class="lunaris-muted"><span class="lunaris-edge">&#9789;</span>The event starts or ends at the server save of that day (' . Ui::e($saveHour . ' ' . $zone) . ' time). Point at an event for its details.</p>';
+	$html .= Ui::box('Calendar', $grid, 'calendar'); // not the page title again
 
 	// Coming Up
 	$rows = [];

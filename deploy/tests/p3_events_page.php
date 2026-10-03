@@ -59,10 +59,11 @@ $now = time();
 $next = EventCalendar::current($now, $events)[0] ?? null;
 $expected = $next && $next['start'] >= strtotime('+1 month', mktime(0, 0, 0, (int)date('n'), 1)) ? date('F Y', $next['start']) : date('F Y');
 check(str_contains($html, '<span>' . $expected . '</span>'), "it opens on $expected (this month, or the next event's when this month has none)");
-check(str_contains($html, '>*LunarisOT Launch</div>') || !str_contains($expected, 'December 2026'), 'the launch is marked on its day');
+// the mark of an event that starts or ends at that day's server save: a small crescent (it was a "*")
+check(str_contains($html, '&#9789;</span>LunarisOT Launch</div>') || !str_contains($expected, 'December 2026'), 'the launch is marked on its day');
 [, $jan] = get('/events?month=2027-01');
 $grid = between($jan, '<table class="lunaris-grid">', '</table>');
-check(str_contains($jan, '<span>January 2027</span>') && preg_match_all('#>\*?Rapid Respawn</div>#', $grid) === 4 && str_contains($grid, '>*Feroxa</div>'), '?month=2027-01: January, Rapid Respawn on 8-11 Jan, Feroxa marked');
+check(str_contains($jan, '<span>January 2027</span>') && preg_match_all('#(>|&\#9789;</span>)Rapid Respawn</div>#', $grid) === 4 && str_contains($grid, '&#9789;</span>Feroxa</div>'), '?month=2027-01: January, Rapid Respawn on 8-11 Jan, Feroxa marked');
 [$badStatus, $bad] = get('/events?month=2027-13');
 check(str_contains($badStatus, '200') && str_contains($bad, '<span>' . $expected . '</span>'), 'a wrong month falls back to the default');
 $coming = between($html, 'Coming Up', 'Today&#039;s Boosts');

@@ -52,17 +52,17 @@ echo (static function (): string {
 .lunaris-hof p { margin: 4px 0 8px; }
 .lunaris-hof ul { margin: 4px 0 4px 18px; padding: 0; }
 .lunaris-hof .wrap { overflow-x: auto; }
-.lunaris-hof .lunaris-muted { color: #6b5a3e; font-size: 10px; }
-.lunaris-local { color: #6b5a3e; font-size: 10px; }
-.lunaris-hof .open td { color: #8a7b62; font-style: italic; }
-.lunaris-hof .hof-beta { background: #6b5a3e; color: #fff; font-size: 9px; padding: 0 3px; border-radius: 2px; vertical-align: 1px; cursor: help; }
-.lunaris-hof .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.lunaris-hof .tabs a, .lunaris-hof .tabs b { padding: 3px 8px; background: #E2D2B4; border-radius: 3px; }
-.lunaris-hof .tabs b { background: #505050; color: #fff; }
+.lunaris-hof .lunaris-muted { color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; }
+.lunaris-local { color: var(--lx-ink-soft, #5c4a33); font-size: 12px; }
+.lunaris-hof .open td { color: var(--lx-ink-soft, #5c4a33); font-style: italic; }
+.lunaris-hof .hof-beta { background: var(--lx-ink-soft, #5c4a33); color: #fff; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 999px; vertical-align: 1px; cursor: help; }
+.lunaris-hof .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.lunaris-hof .tabs a, .lunaris-hof .tabs b { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 14px; box-sizing: border-box; border: 1px solid rgba(120, 88, 36, .35); border-radius: 999px; background: var(--lx-paper-4, #f8eedb); font-size: 13px; font-weight: 600; text-decoration: none; }
+.lunaris-hof .tabs b { border-color: var(--lx-gold, #d9b45a); background: linear-gradient(180deg, var(--lx-band-top, #2e3a6b), var(--lx-band-bottom, #1b2340)); color: var(--lx-cream, #f3eedb); }
 .lunaris-hof .boss { display: flex; align-items: center; gap: 6px; }
 .lunaris-hof .boss img { width: 32px; height: 32px; flex: none; object-fit: scale-down; image-rendering: pixelated; }
-.lunaris-hof .notyet { line-height: 1.7; }
-.lunaris-hof .notyet span { display: inline-block; background: #E2D2B4; color: #6b5a3e; padding: 0 5px; margin: 1px; border-radius: 2px; font-size: 10px; }
+.lunaris-hof .notyet-box { margin: 10px 0; border: 1px solid rgba(120, 88, 36, .25); border-radius: 8px; background: var(--lx-paper-4, #f8eedb); }
+.lunaris-hof .notyet span { display: inline-block; padding: 2px 9px; border: 1px solid rgba(120, 88, 36, .25); border-radius: 999px; background: #fffaf0; color: var(--lx-ink, #2b2115); font-size: 12px; }
 </style><div class="lunaris-hof">';
 
 	// ---------------------------------------------------------------------------------------- latest
@@ -153,7 +153,8 @@ echo (static function (): string {
 	$notYet = array_filter($inClass, static fn($b) => $b['kills'] === []);
 	$body = $tabs . ($rows ? '<div class="wrap">' . Ui::table($rows, ['Boss', 'First team (share of the fight)', 'When (' . Ui::e($zone) . ')', 'Then'], ['26%', '36%', '20%']) . '</div>' : '<p>No ' . Ui::e(strtolower(HallOfFame::CLASSES[$class])) . ' defeated yet.</p>');
 	if ($notYet) {
-		$body .= '<p><b>Not defeated yet</b> (' . count($notYet) . '):</p><div class="notyet">' . implode(' ', array_map(static fn($b) => '<span>' . Ui::e($b['name']) . '</span>', $notYet)) . '</div>';
+		// a list that opens on a click: 83 names were a wall of text under the table
+		$body .= '<details class="notyet-box"><summary><b>Not Defeated Yet</b> (' . count($notYet) . '): show them</summary><div class="notyet">' . implode(' ', array_map(static fn($b) => '<span>' . Ui::e($b['name']) . '</span>', $notYet)) . '</div></details>';
 	}
 	$body .= '<p class="lunaris-muted">Every boss of the Bosstiary. The team is everyone who took part in the kill: who dealt damage, took damage from the boss or healed a teammate (the same players who get loot). The one who did the most is listed first.</p>';
 	$html .= Ui::box('Bosses', $body, 'bosses');
@@ -170,7 +171,7 @@ echo (static function (): string {
 				$first = $m['podium'][0];
 				$rows[] = ['<b>' . Ui::e($info['title']) . '</b>', $who($first) . $beta((int)$first['beta']), $when((int)$first['achieved_at']), $then($m['podium']), number_format($m['reached'])];
 			} else {
-				$rows[] = ['<b>' . Ui::e($info['title']) . '</b>', '<span class="lunaris-muted">Nobody yet</span>', '', '', '0'];
+				$rows[] = ['<b>' . Ui::e($info['title']) . '</b>', '<span class="lunaris-muted">Nobody yet</span>', '<span class="lunaris-muted">-</span>', '<span class="lunaris-muted">-</span>', '0'];
 			}
 		}
 		if ($rows) {
