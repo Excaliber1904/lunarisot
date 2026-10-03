@@ -4,10 +4,13 @@
    spell's vocations show once each, without the promoted names. #}
 {% set title %}<img class="lx-sprite site-pic" src="images/items/3059.png" width="24" height="24" alt="" />Spells Come with Your Level{% endset %}
 {% set content %}
+{# owner, 2026-10-02: plainer words (was "Every spell of your vocation is yours from its level on." and "No teacher, no
+   gold. A level up tells you the new ones."); the game's level-up message is "New spells: ..." (tibiaot_spell_levels.lua) #}
 <ul class="lx-check">
-	<li>Every spell of your vocation is yours from its level on.</li>
-	<li>No teacher, no gold. A level up tells you the new ones.</li>
-	<li>Wheel of Destiny and quest spells are still earned.</li>
+	<li>You learn your vocation's spells automatically when you reach their level.</li>
+	<li>No need to visit a teacher or pay gold.</li>
+	<li>When you level up, the game tells you which new spells you can use.</li>
+	<li>Spells from the Wheel of Destiny and from quests still have to be earned.</li>
 </ul>
 {% endset %}
 {% include 'tables.headline.html.twig' %}
@@ -88,6 +91,10 @@ $(function () {
 	$.extend(true, $.fn.dataTable.defaults, {
 		pageLength: 25,
 		lengthMenu: [10, 25, 50, 100],
+		// the controls above and the pages below; the table itself in a box that scrolls sideways on a narrow screen
+		dom: '<"lx-dt__bar"lf>t<"lx-dt__foot"ip>',
+		scrollX: true,
+		autoWidth: false,
 		language: { lengthMenu: 'Show _MENU_ Spells', search: 'Search:', info: 'Spells _START_ to _END_ of _TOTAL_',
 			infoEmpty: 'No Spells', infoFiltered: '(of _MAX_)', zeroRecords: 'No spell matches.', paginate: { previous: 'Previous', next: 'Next' } }
 	});

@@ -121,8 +121,9 @@ VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do
 - Prey, task hunting, bestiary, bosstiary, daily reward, boosted creature and boss, forge, Wheel of Destiny, weapon
   proficiency: as in Tibia.
 - Idle characters are logged out after 15 minutes.
-- Spells come with your level: no need to buy them from an NPC. A level up tells you the new ones. Wheel of Destiny
-  and quest spells are still earned.
+- Spells come with your level: you learn your vocation's spells automatically when you reach their level, with no
+  teacher to visit and no gold to pay. When you level up, the game tells you which new spells you can use. Spells from
+  the Wheel of Destiny and from quests still have to be earned.
 
 ## Starting Out
 

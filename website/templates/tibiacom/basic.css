@@ -361,6 +361,9 @@ img {
 	padding: 0;
 	border: 0;
 	border-collapse: collapse;
+	/* the box's one cell keeps the box's width: wide content (a long table) scrolls inside its own wrapper on a phone
+	   instead of stretching the whole box past the screen */
+	table-layout: fixed;
 	background-color: transparent;
 }
 .TableContainer .Table2 td,
