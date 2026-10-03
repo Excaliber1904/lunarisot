@@ -117,7 +117,7 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 	<link rel="apple-touch-icon" href="<?php echo $lxImages; ?>/apple-touch-icon.png" />
 	<link href="<?php echo $template_path; ?>/basic.css?v=<?php echo (int)@filemtime(__DIR__ . '/basic.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="<?php echo $template_path; ?>/lunaris.css?v=<?php echo (int)@filemtime(__DIR__ . '/lunaris.css'); /* a changed file reaches visitors at once */ ?>" rel="stylesheet" type="text/css" />
-	<link rel="preload" as="image" href="<?php echo $lxArt; ?>/moon/moon-512.webp" type="image/webp" />
+	<link rel="preload" as="image" href="<?php echo $lxArt; ?>/moon/moon-512.webp" imagesrcset="<?php echo $lxArt; ?>/moon/moon-512.webp 1x, <?php echo $lxArt; ?>/moon/moon-1024.webp 2x" type="image/webp" />
 	<script src="tools/basic.js"></script>
 	<script src="<?php echo $template_path; ?>/ticker.js"></script>
 	<script>

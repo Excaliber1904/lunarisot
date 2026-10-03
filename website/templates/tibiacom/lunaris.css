@@ -614,11 +614,14 @@ body.lx-body {
 		radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .44) 24%, rgba(210, 219, 255, .34) 27%,
 			rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%);
 }
-/* the moon picture as a background: the whole scene is decoration (index.php preloads the WebP) */
+/* the moon picture as a background: the whole scene is decoration (index.php preloads the WebP). It shows at about
+   250-340 CSS px, so sharp (2x) screens get the 1024 px moon drawn from a 2048 master (tools/moonart, the brand: owner
+   2026-10-03 "as high quality as possible"), other screens the 512 one */
 .lx-scene__moon {
 	width: 24.29%;
 	background: url('../../images/lunaris/moon/moon-512.png') center / contain no-repeat;
-	background-image: image-set(url('../../images/lunaris/moon/moon-512.webp') type('image/webp'), url('../../images/lunaris/moon/moon-512.png') type('image/png'));
+	background-image: image-set(url('../../images/lunaris/moon/moon-512.webp') 1x type('image/webp'), url('../../images/lunaris/moon/moon-1024.webp') 2x type('image/webp'),
+		url('../../images/lunaris/moon/moon-512.png') 1x type('image/png'), url('../../images/lunaris/moon/moon-1024.png') 2x type('image/png'));
 }
 .lx-scene__fog {
 	inset: 0;
