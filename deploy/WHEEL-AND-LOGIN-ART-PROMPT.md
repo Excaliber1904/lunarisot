@@ -32,9 +32,9 @@ done until it has been seen working.
     brightness targets, the figures, the AI tools, the wordmark.
 - **The tracker, `deploy/LAUNCH-PLAN.md`:**
   - decisions D6, D31, D32 (naming), D38 (no promotion scrolls until Bakragore's taint), D44, D49 (the website's
-    look), D52;
-  - the Phase 4 rows and its findings: the wheel packet over-read, the unused wheel art, Canary's wheel bugs, the
-    old icons.
+    look), D52, D53 (tools) and D54 (engine changes for the wheel);
+  - the Phase 4 rows and its findings: the wheel packet over-read, the unused wheel art, Canary's wheel bugs,
+    OTClient's touch and tooltip quirks, the old icons.
 - **The other plans:** `deploy/CLIENT-PLAN.md` (sections 2-5) and `deploy/PATCHES.md` (section "Lunaris Client").
 - **The memory notes:** otclient-ltc, client-naming, website-page-design, website-capitalization,
   ingame-text-style, use-existing-resources, quest-bot-testing, rankings-and-player-text.
@@ -126,8 +126,9 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
 
      On touch:
      - tap selects;
-     - a 0.5 s long-press acts as the right click;
-     - a visible step choice (1 / 10 / 100 / Max).
+     - a visible step choice (1 / 10 / 100 / Max) and big buttons, which always work;
+     - a 0.5 s long-press as the right click only if the prototype shows it works reliably (OTClient's Android long
+       press is shaky).
 
      Plus what no planner has:
      - **search** by spell, perk or stat, highlighting slices, gems and mods;
@@ -305,7 +306,12 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
 
 ### Tests
 - **A wheel suite of its own**, like the Helper suite (`deploy/ltc/feasibility/helper-run.ps1`): a client timeline
-  plus a server helper. A test character's database rows (and its wheel KV) are copied before and put back after.
+  plus a server helper.
+  - The test character's database rows are copied before and put back after.
+  - Its gems live in KV, which can't be put back while the server runs, so use a dedicated test character.
+  - The server's Lua can read stages and spell grades but can't set points: the client sets them, which is what we
+    test (WHEEL-RESEARCH 2.11).
+
   It checks:
   - the window opens and its numbers match the server;
   - canUse 0 below level 51 or unpromoted, with the right explanation;
@@ -403,8 +409,8 @@ whether the client should rotate between them or let players pick.
       PC's servers.
   - Android may refuse plain HTTP to the login server; if it does, report it and recommend a fix.
   - The same adb steps work for a real phone over USB.
-- **Already here, not downloaded:** Visual Studio Build Tools 2022 (`C:\CrystalBuildTools`, from my side project).
-  Use them only if I approve engine fixes, and ask first.
+- **Already here, not downloaded:** Visual Studio Build Tools 2022 (`C:\CrystalBuildTools`, from my side project),
+  for the wheel's engine fixes (D54), after showing me the build plan.
 - **AI image tools:** Canva works now. Figma Weave needs me to link my account; SpriteCook needs my sign-in.
 - **Missing a tool?** Tell me the source, files and size (official sources only), and I approve before you download.
 
@@ -459,5 +465,7 @@ whether the client should rotate between them or let players pick.
 - **Rebuild my copy and the downloads:** the Windows zip and both APKs, with the Android version code +1 (it is 3
   now; read it from the APK as the APK test does). Copy them to `website/files` and run the APK and Downloads page
   tests.
-- **Update** the tracker rows (D52, Phase 4, the findings), PATCHES, CLIENT-PLAN, `LICENSES.txt` and memory.
+- **If the engine changed:** our `canary.exe` is in place (the official one kept), its diffs and build script are
+  committed, and the Linux build for the VPS is planned in a tracker row.
+- **Update** the tracker rows (D52, D54, Phase 4, the findings), PATCHES, CLIENT-PLAN, `LICENSES.txt` and memory.
 - **Give me a short plain summary:** what is done, what is tested, what is blocked, and my decisions still waiting.
