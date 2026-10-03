@@ -44,7 +44,8 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
 ## Part 1: the Wheel of Destiny
 
 ### What exists
-- **Server:** Canary v3.6.1. Its source is in `server/src`, to read only (no engine C++).
+- **Server:** Canary v3.6.1. Its source is in `server/src`. Engine changes are allowed for the wheel only (D54,
+  with the plan shown to me first).
   - The wheel lives in `server/src/creatures/players/components/wheel/`; its settings are in `server/config.lua`
     248-264.
   - It saves to `player_wheeldata` and the KV keys `player.<guid>.wheel-of-destiny.*`.
@@ -229,20 +230,37 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    at 1280x800, 1020x644 and the phone layout, before building.
 2. **Where our server differs from real Tibia** (WHEEL-RESEARCH 2.10 and 2.12).
    - **(a) The datapack's spell scripts (Lua):** Divine Grenade's damage (×4 against real ×1.32 at stage 3), Sap
-     Strength II, Chained Penance II, Drain Body's leech, Magic Shield's augment. These can be brought to real Tibia's
-     values without engine C++, as `deploy/server-overrides` changes with tests. Recommend whether to do them in this
-     chat.
-   - **(b) The C++ ones:**
-     - the security bug (1);
+     Strength II, Chained Penance II, Drain Body's leech, Magic Shield's augment. Bring them to real Tibia's values in
+     this chat (I said: whatever the feature needs), as `deploy/server-overrides` changes with tests. Check the "still
+     to check" items in game first.
+   - **(b) The C++ ones are decided (D54):** "Whatever we need to do to get this feature to function properly, do
+     it", and for the engine: "Yes, for the wheel". Fix them in Canary's C++ with tests:
+     - the security bug (1) first;
      - Gift of Life firing only once;
      - Great Fire Wave's crit chance (0.1% instead of 10%);
      - Combat Mastery;
      - the revelation counting;
      - the missing vessel bonus and grade cap;
-     - monk gem values and costs.
-     "No engine C++" is my rule. Ask me whether to fix them in the engine, update Canary to a version with the
-     upstream fixes (#4117, #4118), or leave them with the client working around what it can. Recommend; it is my
-     call.
+     - monk gem values and costs;
+     - the rest of WHEEL-RESEARCH 2.10 and 2.12.
+
+     **First show me the list and the build plan:**
+     - **How our changes are kept:** diffs against v3.6.1's `server/src`, applied by a build script, each with a
+       PATCHES row, like the client's `fixes/*.diff`.
+     - **The toolchain:** Visual Studio Build Tools 2022 at `C:\CrystalBuildTools`, from my side project. Use it
+       without changing it, and keep all build output inside our repo.
+       - It has MSVC 14.44, CMake, Ninja and vcpkg (`VC\vcpkg\vcpkg.exe`), with `Common7\Tools\VsDevCmd.bat` for the
+         environment.
+       - Canary's build is defined in `server/CMakePresets.json` (the `windows-release` preset) and
+         `server/vcpkg.json`.
+       - `server/AGENTS.md` is Canary upstream's guide for their own contributors. Its build notes help; its git and
+         branch rules are theirs, not ours.
+     - **Downloads**, such as the C++ libraries: source, files and size first.
+     - **The official `canary.exe`** stays as a backup.
+     - **The VPS:** `deploy/linux/install.sh` installs Canary's official Linux release, pinned by sha256, so we need a
+       Linux build of ours (for example in WSL with Ubuntu 24.04, or on the VPS). Plan it and add a tracker row.
+     - **Canary #4117 and #4118:** upstream already fixed two of the bugs; take their changes where they fit.
+     - "No engine C++" still holds for anything that isn't the wheel.
 3. **Promotion scrolls.** Nothing drops them until Bakragore's taint exists (D38), so players can only earn level
    points (and the monk quest's 10). Keep it so, or another source?
 4. **The temple rule:** real Tibia's (add anywhere; move, remove, switch presets, Gem Atelier and Fragment Workshop
@@ -376,7 +394,8 @@ whether the client should rotate between them or let players pick.
 
 ## Hard rules (as always)
 
-- **Limits:** no engine C++ (the wheel's server bugs: ask me), no 15.13+ packets, no .otbm edits.
+- **Limits:** no engine C++ except the wheel's (D54: with the plan shown to me first), no 15.13+ packets, no .otbm
+  edits.
 - **🛑 Before downloading anything,** tell me the source, files and size. Keep binaries out of git unless I agree.
 - **Accounts:** use the test accounts in `setup/`, and never print passwords (nor list process command lines that hold
   them).
