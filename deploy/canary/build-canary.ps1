@@ -65,6 +65,12 @@ if (-not $NoFixes) {
 	}
 }
 "fixes applied: $($applied.Count)$(if ($applied) { ' (' + ($applied -join ', ') + ')' })"
+# a copy of the diffs the stage carries: deploy/tests/p4_wheel_data.lua reads the client's wheel data from this
+# stage and checks first that it carries exactly the fixes in deploy\canary\fixes
+$appliedDir = "$stage\applied-fixes"
+if (Test-Path $appliedDir) { Remove-Item $appliedDir -Recurse -Force }
+New-Item -ItemType Directory -Force $appliedDir | Out-Null
+foreach ($name in $applied) { Copy-Item "$PSScriptRoot\fixes\$name.diff" "$appliedDir\$name.diff" }
 if ($StageOnly) {
 	"stage in $stage"
 	return
