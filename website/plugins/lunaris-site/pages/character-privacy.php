@@ -1,6 +1,6 @@
 <?php
 /**
- * /character-privacy: the Account Management setting "hide the equipment, outfits and mounts of my characters" (D49,
+ * /character-privacy: the Account Management setting "hide the equipment, outfits and mounts of my characters" (D50,
  * lib/Privacy.php). A POST with the form's token saves it, notes it in the account's logs and goes back to Account
  * Management; a GET shows the setting on its own. Logged-in accounts only.
  * (Pages run in MyAAC's global scope.)

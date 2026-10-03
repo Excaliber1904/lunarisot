@@ -40,7 +40,7 @@ else {
 }
 
 // the launch (D8: Saturday 12 Dec 2026, 00:00 US Eastern): until then the top strip counts the days, from then on it
-// shows the players online, and the Changelog joins the menu (D50). config.ini launch_utc; the same moment as the
+// shows the players online, and the Changelog joins the menu (D51). config.ini launch_utc; the same moment as the
 // landing's countdown (plugins/lunaris-site) and the end of the Founder pack sales (plugins/lunaris-payments/lib/offers.php)
 $lxLaunchAt = (int)strtotime((string)($config['launch_utc'] ?? '')) ?: (int)strtotime('2026-12-12T05:00:00Z');
 $lxNow = function_exists('tibiaot_now') ? tibiaot_now() : time(); // a test copy can look at another moment (functions_custom.php)
@@ -57,7 +57,7 @@ foreach ($config['menu_categories'] as $lxId => $lxCat) {
 	$lxHasActive = false;
 	foreach ($lxMenus[$lxId] as $lxMenu) {
 		if ($lxMenu['link'] === 'change-log' && $lxNow < $lxLaunchAt) {
-			continue; // the Changelog from the launch on (D50)
+			continue; // the Changelog from the launch on (D51)
 		}
 		$lxKey = str_replace('/', '_', $lxMenu['link']);
 		$lxOn = $lxKey === $lxActive;

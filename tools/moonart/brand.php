@@ -1,6 +1,6 @@
 <?php
 /**
- * moonart/brand.php - the logo's small pictures from the new moon (owner, 2026-10-02, D48: "New moon everywhere"): the
+ * moonart/brand.php - the logo's small pictures from the new moon (owner, 2026-10-02, D49: "New moon everywhere"): the
  * browser-tab icons and the phone home-screen icon, written to templates/tibiacom/images/lunaris/:
  *
  *   favicon-32.png         the moon, 32 x 32

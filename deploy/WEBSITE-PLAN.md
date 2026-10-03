@@ -315,7 +315,7 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 | D-W11 | Payment marks; Apple Pay off; NOWPayments off at launch; PayPal pre-approval | owner 2026-10-02 |
 | D-W12 | Stock pages hidden; menu of working, current pages | pre-approved, to confirm |
 | D-W13 | No outside requests except checkout (outfit pictures ours since 2026-10-02) | pre-approved, to confirm; built |
-| D48-D50 | The polish (section 14): the look and the new moon everywhere, our own drawn scene; the character page (a privacy setting, earned outfits only); the Changelog from the launch and the extras | owner 2026-10-02 (details in the launch plan) |
+| D49-D51 | The polish (section 14): the look and the new moon everywhere, our own drawn scene; the character page (a privacy setting, earned outfits only); the Changelog from the launch and the extras | owner 2026-10-02 (details in the launch plan) |
 
 ## 12. Owner actions
 
@@ -329,7 +329,7 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
    (`social_discord`): the landing, the status bar and the social box show the Discord button only then.
 7. Confirm or change the pre-approved decisions (section 11) and the Discord choices (section 6).
 8. Real brand art when ready (logo, background, share picture): the theme takes it through `lunaris.css` and
-   `images/lunaris/`. Since the polish (D48) the night scene, the moon, the favicons and the share picture are our own
+   `images/lunaris/`. Since the polish (D49) the night scene, the moon, the favicons and the share picture are our own
    drawings (`tools/moonart`); an artist's piece can replace them later.
 
 Done by the owner's word (2026-10-02): the launch at 00:00 in the game too; MyAAC's kathrine template deleted.
@@ -368,7 +368,7 @@ MyAAC: https://github.com/slawkens/myaac (branches 2.x, main, develop; details a
 
 ## 14. Polish: RubinOT study, audit and the new look (2026-10-02)
 
-Prompt `deploy/WEBSITE-POLISH-PROMPT.md`; the owner's picks are D48-D50 in `deploy/LAUNCH-PLAN.md`; every changed
+Prompt `deploy/WEBSITE-POLISH-PROMPT.md`; the owner's picks are D49-D51 in `deploy/LAUNCH-PLAN.md`; every changed
 file is in `deploy/PATCHES.md` ("Website polish" rows).
 
 ### RubinOT study (looked at, nothing copied)
@@ -409,10 +409,10 @@ request. What looked wrong (all changed unless noted):
 
 ### What the polish built
 
-- The theme and the night scene (D48), the home page before and after the launch with a News Ticker, the character page
-  with mounts, equipment and a privacy setting (D49), every MyAAC page in the theme, the plugin pages restyled, a
-  friendly 404, the Changelog from the launch (D50), Highscores with a podium, guilds and houses as cards, empty states.
-- The new moon in the logo, the favicons, the home-screen icon and the share picture (D48).
+- The theme and the night scene (D49), the home page before and after the launch with a News Ticker, the character page
+  with mounts, equipment and a privacy setting (D50), every MyAAC page in the theme, the plugin pages restyled, a
+  friendly 404, the Changelog from the launch (D51), Highscores with a podium, guilds and houses as cards, empty states.
+- The new moon in the logo, the favicons, the home-screen icon and the share picture (D49).
 - On phones the side boxes show only under the home page; wide tables scroll inside their box.
 - The VPS: nginx compresses CSS, scripts and SVG and lets browsers keep the site's pictures, fonts and styles a week.
 

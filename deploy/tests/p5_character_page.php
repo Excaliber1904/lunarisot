@@ -5,7 +5,7 @@
 // layout with the item's name or "Empty", name, level, vocation, residence, online state), the tabs (General,
 // Equipment, Outfits and Mounts with its count, Skills, Deaths, Records, Characters; every section in the HTML, so the
 // page works without JavaScript), outfits and mounts checked against the game's own storage and XML files, MyAAC's
-// hooks still in place (the VIP and Founder rows), and the D49 setting that hides a character's equipment, outfits
+// hooks still in place (the VIP and Founder rows), and the D50 setting that hides a character's equipment, outfits
 // and mounts from others (Account Management): a guest then sees "Private", the owner everything and a note. The
 // setting is set and put back through the website (its own table, myaac_lunaris_privacy); nothing of the game is written.
 // Needs the website (http://127.0.0.1:8080), the database and setup/bot-accounts.local.sql (Bot Tester 3's account).
@@ -222,7 +222,7 @@ if ($founder !== false) {
 $urls = json_decode((string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper outfit-url 2>&1'), true);
 check(is_array($urls) && !str_contains($urls['plain'], 'mount') && !preg_match('~-m\d~', $urls['plain']) && $urls['plain'] !== $urls['mount'] && (str_contains($urls['mount'], 'mount=1727') || str_contains($urls['mount'], '-m1727')), 'tibiaot_outfit_url(): without a mount as before, with one it names it');
 
-// --- the D49 privacy setting, through the website as the account's owner would set it ----------------------------------
+// --- the D50 privacy setting, through the website as the account's owner would set it ----------------------------------
 preg_match('/password: (\S+)/', (string)@file_get_contents($root . '/setup/bot-accounts.local.sql'), $m);
 $bot = $pdo->query("SELECT `id`, `account_id` FROM `players` WHERE `name` = 'Bot Tester 3'")->fetch();
 $owner = new Browser('bot3');

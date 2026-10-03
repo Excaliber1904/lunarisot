@@ -1,6 +1,6 @@
 <?php
 /**
- * The character page's privacy (owner, 2026-10-02, D49: "Add a setting to hide"): an account can hide its characters'
+ * The character page's privacy (owner, 2026-10-02, D50: "Add a setting to hide"): an account can hide its characters'
  * equipment, outfits and mounts on the website. Others then see the outfit worn and nothing more; the account's owner,
  * logged in, still sees everything. Set on Account Management (hooks/account-privacy.php, pages/character-privacy.php),
  * read by the character page (system/pages/characters.php).

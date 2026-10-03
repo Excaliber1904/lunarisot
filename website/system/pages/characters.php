@@ -103,7 +103,7 @@ if($player->isLoaded() && !$player->isDeleted())
 		unset($lxOwned, $lookRow);
 	}
 
-	// LunarisOT (D49): an account can hide its characters' equipment, outfits and mounts (plugins/lunaris-site/lib/
+	// LunarisOT (D50): an account can hide its characters' equipment, outfits and mounts (plugins/lunaris-site/lib/
 	// Privacy.php); others then see the outfit worn and nothing more, the owner (logged in) still sees everything
 	$looksPrivate = false;
 	$looksHidden = false;
