@@ -630,6 +630,10 @@ The server explains almost nothing, so **the window must**.
 
 ### 2.10 Bugs in our server's wheel code (read, not run; the engine is off-limits without the owner)
 
+**Fixed 2026-10-03** by our own engine build and datapack overrides (D54, D55): `deploy/canary/fixes/` and
+`deploy/server-overrides/`, every row in `deploy/PATCHES.md` "Our own engine build", status in
+`deploy/WHEEL-ENGINE-PLAN.md` section 0. This section and 2.1 to 2.9 describe v3.6.1 as released.
+
 | # | Bug | Where | The client's part |
 |---|---|---|---|
 | 1 | **Security:** Fragment Workshop upgrades use the mod id from the client as an array index without a bounds check, so a modified client can read and write past the arrays (it costs gold and fragments) | PW 1417-1469; arrays PWH 504-505 | Send only mod ids from the grade lists. The engine fix needs the owner |
@@ -688,6 +692,9 @@ The tracker has the finding (LAUNCH-PLAN.md, "Canary v3.6.1's own Wheel of Desti
 **Gems live in KV,** and KV is cached while the server runs and written at the server save. A run can't put it back the way it does the database rows (memory otclient-ltc). Use a dedicated test character whose wheel KV may change (the owner is not worried about test characters' progress).
 
 ### 2.12 Our server against real Tibia (the 15.11 era)
+
+**Brought to 15.11 on 2026-10-03** by the same build and overrides (plan lists C and D), except the decimals of row 19
+and what `deploy/WHEEL-ENGINE-PLAN.md` section E leaves out; the gem limit is 600 (7.1).
 
 A separate research pass checked every number against TibiaWiki's revisions from before the "Vocation Adjustments
 2026" (15.25, 16 June 2026) and tibia.com's news. 15.11 was live from 5 August to 21 October 2025. Between 15.11 and

@@ -1,7 +1,7 @@
 -- Lunaris Client Wheel of Destiny suite, server side (D52, and the engine fixes D54/D55: deploy/canary/fixes). Runs while
 -- a test build of the Lunaris Client plays "Wheel Tester" with the client timeline deploy/ltc/feasibility/wheel_suite.lua
--- (same seconds, counted from the character's login), via deploy/ltc/feasibility/wheel-run.ps1 -Seconds 200. Needs our
--- own Canary build (deploy/canary/build-canary.ps1 -Install): the official exe fails rounds 2 to 4.
+-- (same seconds, counted from the character's login), via deploy/ltc/feasibility/wheel-run.ps1. Needs our own Canary
+-- build (deploy/canary/build-canary.ps1 -Install): the official exe fails rounds 2 to 4.
 --
 -- Round 1, the wheel message (0x5F) and our client's own parser of it:
 --   T+6   one network packet with three messages back to back: a whole wheel message with known values, a second
@@ -18,6 +18,8 @@
 --   vessel bonus, b06 a socketed gem switched out of its vessel
 -- Round 4 (T+152), server only: b01/b02 Gift of Life's countdown, b12 Battle Instinct's melee part, c09 The Way of the
 --   Monk's points for a knight
+-- Round 5 (T+172), the client's window itself (Apply with every point, the presets, layouts); the character logs out
+--   and in: what the wheel gives is the same
 -- The character's rows are put back by wheel-run.ps1; its gems and mod grades live in the KV store (they may change).
 local NAME = "Wheel Tester"
 local KNIGHT_LESSER, KNIGHT_GREATER = 44602, 44604
@@ -315,12 +317,38 @@ return function(t)
 		end)
 	end
 
+	-- round 5: the client uses the window itself; here what the wheel gives before it logs out (T+199.5) and after it
+	-- logged in again (about T+206): the same
+	local function round5()
+		local STAGES = { "Gift of Life", "Battle Instinct", "Battle Healing", "Combat Mastery", "Executioner's Throw", "Avatar of Steel" }
+		local SPELLS = { "Front Sweep", "Groundshaker", "Chivalrous Challenge", "Intense Wound Cleansing", "Fierce Berserk", "Annihilation" }
+		local function given(p)
+			local parts = { "health " .. p:getMaxHealth(), "mana " .. p:getMaxMana(), "capacity " .. p:getCapacity() }
+			for _, name in ipairs(STAGES) do
+				parts[#parts + 1] = name .. " " .. tostring(p:revelationStageWOD(name))
+			end
+			for _, name in ipairs(SPELLS) do
+				parts[#parts + 1] = name .. " " .. tostring(p:upgradeSpellsWOD(name))
+			end
+			return table.concat(parts, ", ")
+		end
+		at(196, "round 5: what the wheel gives before logging out", function(p)
+			saved.given = given(p)
+			return saved.given
+		end)
+		at(216, "after logging out and in: the same", function(p)
+			local now = given(p)
+			return now == saved.given and "the same", "before: " .. tostring(saved.given) .. "; now: " .. now
+		end)
+	end
+
 	local function schedule()
 		round1()
 		round2()
 		round3()
 		round4()
-		t.after(math.max(0, (start + 176) * 1000 - os.time() * 1000), function(t)
+		round5()
+		t.after(math.max(0, (start + 232) * 1000 - os.time() * 1000), function(t)
 			t.done()
 		end)
 	end

@@ -423,6 +423,9 @@ local function createWindow()
 	local L = layout()
 	window = g_ui.displayUI(forceMobile and "wheel.mobile" or "wheel")
 	window:setSize({ width = L.width, height = L.height })
+	-- (an opaque backing in the window's own colour, under everything: the shared window art is 98% opaque, and a
+	-- bright screen behind showed faintly through the lists)
+	g_ui.createWidget("WheelWindowBacking", window):lower()
 	window.windowTitle:setText(tr("Wheel of Destiny"))
 	window.closeButton.onClick = requestClose
 	if window.closeTarget then
@@ -548,7 +551,18 @@ function toggle()
 end
 
 -- ------------------------------------------------------------------------------------------- help
-local helpWindow
+local helpWindow, helpVeil
+
+local function closeHelp()
+	if helpWindow then
+		helpWindow:destroy()
+		helpWindow = nil
+	end
+	if helpVeil and not helpVeil:isDestroyed() then
+		helpVeil:destroy()
+	end
+	helpVeil = nil
+end
 
 function showHelp(page)
 	if helpWindow then
@@ -556,6 +570,9 @@ function showHelp(page)
 	end
 	page = math.max(1, math.min(#WheelTexts.HELP, page or 1))
 	local entry = WheelTexts.HELP[page]
+	if not helpVeil or helpVeil:isDestroyed() then
+		helpVeil = WheelUI.veil()
+	end
 	helpWindow = g_ui.createWidget("WheelConfirmWindow", rootWidget)
 	helpWindow:setSize({ width = 460, height = 268 })
 	helpWindow.windowTitle:setText(tr("How It Works") .. " (" .. page .. " of " .. #WheelTexts.HELP .. ")")
@@ -565,23 +582,19 @@ function showHelp(page)
 	end
 	helpWindow.cancel:setText(page > 1 and tr("Back") or tr("Close"))
 	helpWindow.ok:setText(page < #WheelTexts.HELP and tr("Next") or tr("Done"))
-	local function close()
-		helpWindow:destroy()
-		helpWindow = nil
-	end
-	helpWindow.closeButton.onClick = close
+	helpWindow.closeButton.onClick = closeHelp
 	helpWindow.cancel.onClick = function()
 		if page > 1 then
 			showHelp(page - 1)
 		else
-			close()
+			closeHelp()
 		end
 	end
 	helpWindow.ok.onClick = function()
 		if page < #WheelTexts.HELP then
 			showHelp(page + 1)
 		else
-			close()
+			closeHelp()
 		end
 	end
 	-- the colour-blind colours (Okabe-Ito), on every page
@@ -884,10 +897,7 @@ function terminate()
 	WheelNet.unregister()
 	WheelNet.listeners = {}
 	destroyWindow()
-	if helpWindow then
-		helpWindow:destroy()
-		helpWindow = nil
-	end
+	closeHelp()
 	Keybind.delete(KEY_CATEGORY, KEY_ACTION)
 	if topButton then
 		topButton:destroy()

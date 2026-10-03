@@ -5,6 +5,31 @@ the build plan"). Facts: `deploy/WHEEL-RESEARCH.md` 2.10, 2.12 and section 7 (ev
 source; the Standard Client's own data read for the 15.11 values). "No engine C++" still holds for everything that is
 not the wheel.
 
+## 0. Status (2026-10-03): built, installed and tested
+
+- **All of lists A, B and C, and D1's C++ half, are diffs** in `deploy/canary/fixes/` (35 files, one per item, made
+  with `deploy/canary/make-fix.ps1`; every row in `deploy/PATCHES.md` "Our own engine build"). B7 is Canary #4117 as it
+  is. Canary #4117 and #4118 are named `00-upstream-4117.diff` and `00-upstream-4118.diff` (not `upstream-*.diff` as
+  section 2 says), so they apply before ours.
+- **Beyond the list, the same kind of fix, found while fixing:** B15 also gives Runic Mastery's level-formula runes the
+  raised magic level (they used the plain one); B16 also fixes the Cyclopedia's momentum unit and shows the wheel's flat
+  damage and healing (always sent as 0); D1 needed a C++ half (its stage bonus x1.00 / 1.16 / 1.32 and cooldown steps
+  of 6 + 6 s) so the script can leave its cooldown to the engine and the -2 s supreme mod works; D4: Spiritual Outburst
+  already hits 7 (the engine counts one more when a chain starts from the caster), only Executioner's Throw changed.
+- **The datapack half:** D1 to D6 and C9's shrines in `deploy/server-overrides/` (PATCHES rows).
+- **Installed** in `server\canary.exe` (the official exe kept as `server\canary-official-3.6.1.exe`;
+  `deploy/canary/use-official.ps1` puts it back). It starts with no warnings or errors.
+- **Tests:** `p4_wheel_data` 19/19 (the wheel's functions translated from this source; the client's `wheel_data.lua`
+  made again from it), `p4_wheel_codec` 45/45, `p4_wheel_engine` 6/6 (fragments, drop rates), and the wheel suite
+  (`deploy/ltc/feasibility/wheel-run.ps1`, rounds 2 to 4: saves, points after a level loss, the place rule, two-byte gem
+  numbers, the Gem Atelier and Fragment Workshop checks, foreign mod ids, Gift of Life, Battle Instinct, the vessel bonus,
+  the monk quest; crafted messages for A1, A2, A3, A4 and A6) 34/34 client and 27/27 server checks, and with round 5
+  (the window itself, logging out and in) 51/51 and 29/29 (`logs/wheel-suite-20261003-164732`); the storage check 0;
+  the soak test, 10 minutes with 10 bots (11/11, no warnings: `logs/soak-20261003-154902.txt`).
+- **Still open:** the Linux build on the VPS (section 5; tracker row, Phase 6); the in-game checks that need real fights
+  (Divine Grenade, Sap Strength and Magic Shield numbers, Executioner's Throw's targets, a net weakness, Drain Body's
+  leech, Runic Mastery's rate, agony and Gift of Life) and the same character in the Standard Client (tracker row).
+
 ## 1. What changes
 
 ### A. Security and exploits (first)

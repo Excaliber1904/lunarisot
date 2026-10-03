@@ -94,7 +94,9 @@ WheelGlyph < UIWidget
   size: 16 16
   phantom: true
 
-// the wheel's own label: the points still to spend, over the moon (a dark outline keeps it readable)
+// the wheel's own label: the points still to spend, over the moon (a dark outline keeps it readable). OTClient centres
+// the text without its outline, which drew the digits 2.5 px left of and 2 px above the moon's centre (measured at all
+// three wheel sizes, 1 to 4 digits): the offset puts them back
 WheelHubLabel < Label
   anchors.top: parent.top
   anchors.left: parent.left
@@ -102,9 +104,19 @@ WheelHubLabel < Label
   ttf-font-size: 20
   color: #fff6dc
   text-align: center
+  text-offset: 2 2
   ttf-stroke-width: 3
   ttf-stroke-color: #0a0f29
   phantom: true
+
+// the same for a number too wide for the moon at 20 px (four digits; three on the smallest wheel), and the last resort
+WheelHubLabelSmall < WheelHubLabel
+  ttf-font-size: 15
+
+WheelHubLabelTiny < WheelHubLabel
+  ttf-font-size: 12
+  ttf-stroke-width: 2
+  text-offset: 1 2
 
 // a list that scrolls with the mouse wheel, its slim bar, or a finger drag (wheel_view.lua)
 WheelScrollArea < UIScrollArea
@@ -240,22 +252,19 @@ WheelGemCard < UIWidget
     margin-left: 6
     phantom: true
 
+  // (badges on the gem picture's lower corners: the title and domain keep the card's width, also on the smaller wheel)
   UIWidget
     id: lock
     size: 16 16
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-top: 5
-    margin-right: 5
+    anchors.right: gem.right
+    anchors.bottom: gem.bottom
     phantom: true
 
   UIWidget
     id: vessel
     size: 16 16
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-top: 5
-    margin-right: 24
+    anchors.left: gem.left
+    anchors.bottom: gem.bottom
     phantom: true
 
   Label
@@ -461,6 +470,21 @@ WheelTourCard < UIWidget
     margin-bottom: 8
     margin-right: 10
 
+// the wheel window's opaque backing (wheel.lua createWindow): the window art's own navy, inside its rounded edge
+WheelWindowBacking < UIWidget
+  anchors.fill: parent
+  margin: 3
+  background-color: #0d122a
+  phantom: true
+  focusable: false
+
+// the veil behind the wheel's small windows (WheelUI.veil): the screen dimmed, clicks pass through
+WheelVeil < UIWidget
+  anchors.fill: parent
+  background-color: #03050fa6
+  phantom: true
+  focusable: false
+
 // a question with two answers (unsaved changes, dismantle, upgrade, reveal)
 WheelConfirmWindow < LunarisWindow
   size: 400 190
@@ -530,8 +554,9 @@ WheelPresetRow < UIWidget
     text-auto-resize: true
     phantom: true
 
+// (the list scrolls: wheel_presets.lua puts a WheelScrollArea in it; ten rows fit on a PC without scrolling)
 WheelPresetsWindow < LunarisWindow
-  size: 560 430
+  size: 560 460
   @onEscape: self.closeButton:onClick()
 
   UIWidget
@@ -540,10 +565,7 @@ WheelPresetsWindow < LunarisWindow
     anchors.left: parent.left
     margin-top: 40
     margin-left: 18
-    size: 320 300
-    layout:
-      type: verticalBox
-      spacing: 3
+    size: 320 330
 
   UIWidget
     id: buttons

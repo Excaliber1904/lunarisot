@@ -148,16 +148,24 @@ step(54, 'wheel', function()
 	pcall(module('game_prey').toggle)
 	module('game_wheel').toggle()
 end, function(before)
-	-- the Lunaris Client ships a stub (the real module's licence forbids sharing it): it shows a note instead
+	-- our own Wheel of Destiny window (D52; OTClient's module is under a licence we never use): the button asks the
+	-- server, and the window opens with its answer (a level 100 Elite Knight: 50 points from levels)
 	local wheel = module('game_wheel')
-	if wheel and wheel.isShown then
-		return wheel.isShown(), 'Lunaris Client stub: the note to set the wheel in the Standard Client is shown'
+	local st = wheel and wheel.get and wheel.get()
+	local w = st and st.server
+	if not (wheel and wheel.isShown and wheel.isShown()) or not w then
+		local n = count('onDestinyWheel') - (before.onDestinyWheel or 0)
+		return false, string.format('the window is not shown (onDestinyWheel x%d)', n)
 	end
-	local n = count('onDestinyWheel') - (before.onDestinyWheel or 0)
-	return n > 0, string.format('onDestinyWheel x%d', n)
+	local spent = 0
+	for i = 1, 36 do
+		spent = spent + (w.slots[i] or 0)
+	end
+	return st.mode == 'live' and w.canUse and w.vocation == 1 and w.points == 50,
+		string.format('the window is shown (%s): knight %s, %d points from levels, %d spent, %d gems', tostring(st.mode), tostring(w.vocation == 1), w.points or 0, spent, #(w.gems or {}))
 end)
 step(60, 'forge', function()
-	pcall(module('game_wheel').toggle)
+	pcall(module('game_wheel').hide)
 	-- the server helper opens the forge now (player:openForge)
 end, { 'onOpenForge' })
 local function cyclopedia(tab)

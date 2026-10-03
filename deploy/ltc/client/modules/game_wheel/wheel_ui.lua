@@ -238,8 +238,17 @@ function U.hideCard()
 end
 
 -- ------------------------------------------------------------------------------------------- a question
+-- a dark veil over the screen behind one of the wheel's small windows (the windows are nearly opaque, and the wheel's
+-- bright art showed faintly through them); the caller destroys it with its window
+function U.veil()
+	local veil = g_ui.createWidget("WheelVeil", rootWidget)
+	veil:raise()
+	return veil
+end
+
 -- texts: lines; okText; onOk(); the window is modal over the wheel's
 function U.confirm(title, texts, okText, onOk, cancelText)
+	local veil = U.veil()
 	local window = g_ui.createWidget("WheelConfirmWindow", rootWidget)
 	window.windowTitle:setText(title)
 	for _, text in ipairs(texts) do
@@ -252,7 +261,11 @@ function U.confirm(title, texts, okText, onOk, cancelText)
 			window:unlock()
 			window:destroy()
 		end
+		if not veil:isDestroyed() then
+			veil:destroy()
+		end
 	end
+	window.onDestroy = close -- (also when something else closes it)
 	window.closeButton.onClick = close
 	window.cancel.onClick = close
 	window.ok.onClick = function()
@@ -283,8 +296,11 @@ function U.scrollList(parent, top)
 	bar:addAnchor(AnchorBottom, "parent", AnchorBottom)
 	bar:setMarginTop(top)
 	area:setVerticalScrollBar(bar)
+	-- (shown only while there is something to scroll: hidden from the start, then after every change of the content's
+	-- height; it stayed shown over a short list)
+	bar:setVisible(false)
 	area.onScrollHeightChange = function()
-		bar:setVisible(area.lastScrollHeight ~= nil and bar:getMaximum() > 0)
+		bar:setVisible(bar:getMaximum() > 0)
 	end
 	-- finger drag
 	area.onMousePress = function(self, pos, button)

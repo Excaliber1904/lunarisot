@@ -1,13 +1,15 @@
 -- Lunaris Client Wheel of Destiny suite, client side (test only, never shipped). Run by
--- deploy/ltc/feasibility/wheel-run.ps1 -Seconds 200 together with the server helper deploy/tests/p4_wheel_suite.lua (same
--- seconds, counted from entering the world). It logs in as "Wheel Tester" (credentials from a temporary creds.txt) and
--- checks the window's parts against what the server sent and did. Lines "[WHEEL] PASS/FAIL name: detail", then
--- "[WHEEL] DONE". Rounds 2 to 4 test our Canary build's wheel fixes (deploy/canary/fixes): saves and gem actions as the
--- window sends them, and crafted ones as a modified client would (raw messages).
+-- deploy/ltc/feasibility/wheel-run.ps1 together with the server helper deploy/tests/p4_wheel_suite.lua (same seconds,
+-- counted from entering the world). It logs in as "Wheel Tester" (credentials from a temporary creds.txt) and checks the
+-- window's parts against what the server sent and did. Lines "[WHEEL] PASS/FAIL name: detail", then "[WHEEL] DONE".
+-- Rounds 2 to 4 test our Canary build's wheel fixes (deploy/canary/fixes): saves and gem actions as the window sends
+-- them, and crafted ones as a modified client would (raw messages). Round 5 uses the window as a player does: its
+-- buttons, the presets, a layout check of every tab, logging out and in, and the layouts at three screen sizes.
 LunarisWheelSuite = {}
 
 local cfg, results = {}, {}
 local loginAt, started = nil, false
+local pickCharacter -- (defined at the end; round 5 logs in again with it)
 local texts = {} -- the server's texts: { at, text, parsedBefore = wheel messages parsed when it arrived }
 local wheels = {} -- each wheel message our parser delivered: { at, w }
 local legacy = {} -- g_game.onDestinyWheel calls: { args }
@@ -347,7 +349,11 @@ local function round2()
 		return text ~= nil and sameSlots(w.slots, mem.kept), (text or 'no refusal text') .. '; wheel ' .. slotsText(w.slots)
 	end)
 	at(42, function()
-		rawSave(slots({ [15] = 50, [9] = 10, [16] = 11 }))
+		-- one point more than the character has: levels, extras and its grade IV mods (each a point; the mods keep their
+		-- grades between runs, so the first run has none)
+		local s = W().WheelModel.newState(latest())
+		mem.over = W().WheelModel.available(s) + 1 - 60
+		rawSave(slots({ [15] = 50, [9] = 10, [16] = mem.over }))
 	end)
 	check(44, 'r2_total_refused (a02)', function()
 		local text, w = textSince(42, 'more points than you have'), latest()
@@ -668,9 +674,823 @@ local function round4()
 	end)
 end
 
--- ------------------------------------------------------------------------------------------------- the end
-local function finish()
+-- ------------------------------------------------------------------------------- helpers for round 5
+local function S()
+	return W().get()
+end
+
+local function wheelWindow()
+	return rootWidget:recursiveGetChildById('wheelWindow')
+end
+
+local function copyTable(t)
+	if type(t) ~= 'table' then
+		return t
+	end
+	local c = {}
+	for k, v in pairs(t) do
+		c[k] = copyTable(v)
+	end
+	return c
+end
+
+-- a tap as a player makes it on our buttons, which act on release (WheelUI.onTap and onHold): the widget must be shown,
+-- on, and laid out (a step after it was made)
+local function tap(widget)
+	if not widget or widget:isDestroyed() or not widget:isVisible() or not widget:isEnabled() or not widget.onMouseRelease then
+		return false
+	end
+	local r = widget:getRect()
+	if r.width <= 0 or r.height <= 0 then
+		return false
+	end
+	local pos = { x = r.x + math.floor(r.width / 2), y = r.y + math.floor(r.height / 2) }
+	if widget.onMousePress then
+		widget.onMousePress(widget, pos, MouseLeftButton)
+	end
+	widget.onMouseRelease(widget, pos, MouseLeftButton)
+	return true
+end
+
+-- a plain button (the small windows' OK and Cancel)
+local function click(widget)
+	if widget and not widget:isDestroyed() and widget:isEnabled() and widget.onClick then
+		widget.onClick(widget)
+		return true
+	end
+	return false
+end
+
+-- the newest small window on the screen with these parts (the wheel's small windows have no ids)
+local function smallWindow(...)
+	local ids = { ... }
+	local children = rootWidget:getChildren()
+	for i = #children, 1, -1 do
+		local c = children[i]
+		if c:isVisible() and c:getId() ~= 'wheelWindow' then
+			local all = true
+			for _, id in ipairs(ids) do
+				if not c:recursiveGetChildById(id) then
+					all = false
+					break
+				end
+			end
+			if all then
+				return c
+			end
+		end
+	end
+	return nil
+end
+
+local function presetsWindow()
+	return smallWindow('list', 'buttons', 'notes')
+end
+
+local function inputWindow()
+	return smallWindow('field', 'question', 'problem')
+end
+
+local function confirmWindow()
+	return smallWindow('lines', 'ok', 'cancel')
+end
+
+-- every text in a part of a window, in order
+local function textOf(panel)
+	local parts = {}
+	local function walk(w)
+		for _, c in ipairs(w:getChildren()) do
+			if c:getText() ~= '' then
+				parts[#parts + 1] = c:getText()
+			end
+			walk(c)
+		end
+	end
+	if panel then
+		walk(panel)
+	end
+	return table.concat(parts, ' ')
+end
+
+local function presetButton(text)
+	local pw = presetsWindow()
+	local box = pw and pw:recursiveGetChildById('buttons')
+	for _, b in ipairs(box and box:getChildren() or {}) do
+		if b:getText() == text then
+			return b
+		end
+	end
+	return nil
+end
+
+-- the preset rows, in order (inside the list's scroll area)
+local function presetRows()
+	local pw = presetsWindow()
+	local list = pw and pw:recursiveGetChildById('list')
+	local rows = {}
+	local function walk(w)
+		for _, c in ipairs(w:getChildren()) do
+			if c:getChildById('info') and c:getChildById('name') then
+				rows[#rows + 1] = c
+			else
+				walk(c)
+			end
+		end
+	end
+	if list then
+		walk(list)
+	end
+	return rows
+end
+
+local function presetNames()
+	local names = {}
+	for _, e in ipairs(W().WheelPresets.list()) do
+		names[#names + 1] = e.name
+	end
+	return table.concat(names, ', ')
+end
+
+-- a text into the input window, then OK: the window's complaint, or nil when it took the text and closed
+local function answer(text)
+	local iw = inputWindow()
+	if not iw then
+		return 'no input window'
+	end
+	iw:recursiveGetChildById('field'):setText(text)
+	click(iw:recursiveGetChildById('ok'))
+	if iw:isDestroyed() then
+		return nil
+	end
+	return iw:recursiveGetChildById('problem'):getText()
+end
+
+-- the window's text, as the Helper suite checks it: wider than its box, past the window's edge, or under another part
+-- of its row; by set (live, size_1280, size_1020, phone), with a picture (wheel_<picture>.png, collected by the runner)
+local layoutSets = {}
+local function textSpan(widget)
+	local rect, size = widget:getRect(), widget:getTextSize()
+	local width = (size and size.width > 0) and size.width or rect.width
+	local align, offset = widget:getTextAlign(), widget:getTextOffset()
+	local x = rect.x + offset.x
+	if math.floor(align / AlignHorizontalCenter) % 2 == 1 then
+		x = rect.x + math.floor((rect.width - width) / 2)
+	elseif math.floor(align / AlignRight) % 2 == 1 then
+		x = rect.x + rect.width - width
+	end
+	return x, width, rect
+end
+
+-- the part of rectangle a inside b (no width or height when outside)
+local function clipTo(a, b)
+	local x, y = math.max(a.x, b.x), math.max(a.y, b.y)
+	local right, bottom = math.min(a.x + a.width, b.x + b.width), math.min(a.y + a.height, b.y + b.height)
+	return { x = x, y = y, width = math.max(0, right - x), height = math.max(0, bottom - y) }
+end
+
+local function overlaps(a, b)
+	return a.width > 0 and a.height > 0 and b.width > 0 and b.height > 0 and a.x < b.x + b.width and b.x < a.x + a.width
+		and a.y < b.y + b.height and b.y < a.y + a.height
+end
+
+-- a part that shows something a text can disappear under: a text, a picture, an item, a colour
+local function paints(w)
+	if w:getText() ~= '' or w:getImageSource() ~= '' then
+		return true
+	end
+	local class = w:getClassName()
+	if class == 'UIItem' or class == 'UICreature' then
+		return true
+	end
+	local colour = w:getBackgroundColor()
+	return colour ~= nil and (colour.a or 0) > 0
+end
+
+local function describe(w)
+	local id = w:getId()
+	if id ~= '' and not id:find('^widget%d+$') then
+		return id
+	end
+	if w:getText() ~= '' then
+		return w:getClassName() .. ' "' .. w:getText():sub(1, 20) .. '"'
+	end
+	local source = w:getImageSource()
+	return w:getClassName() .. (source ~= '' and (' ' .. (source:match('[^/]+$') or source)) or '')
+end
+
+local function checkLayout(set, picture, root)
+	local L = layoutSets[set] or { issues = {}, texts = 0, pictures = 0 }
+	layoutSets[set] = L
+	local function issue(text)
+		L.issues[#L.issues + 1] = picture .. ': ' .. text
+	end
+	if not root or root:isDestroyed() or not root:isVisible() then
+		issue('not shown')
+		return
+	end
+	L.pictures = L.pictures + 1
+	L.screen = rootWidget:getSize()
+	local frame = root:getRect()
+	local edge = frame.x + frame.width - 6 -- (inside the window's frame)
+	-- every shown part in drawing order (a part before its children, the children in order), with the area its
+	-- clipping parents leave on screen; a part's descendants are the next ones up to its `last`
+	local all, count = {}, 0
+	local function walk(w, clip, onArt)
+		count = count + 1
+		local rect = w:getRect()
+		local entry = { w = w, order = count, rect = rect, clip = clip, seen = clipTo(rect, clip), onArt = onArt }
+		all[#all + 1] = entry
+		local inner = w:isClipping() and clipTo(rect, clip) or clip
+		for _, child in ipairs(w:getChildren()) do
+			if child:isVisible() then
+				walk(child, inner, onArt or w:getId() == 'canvasHolder')
+			end
+		end
+		entry.last = count
+	end
+	walk(root, frame, false)
+	for _, e in ipairs(all) do
+		local text = e.w:getText()
+		if text ~= '' and e.w:getClassName() ~= 'UITextEdit' then
+			L.texts = L.texts + 1
+			local x, width, rect = textSpan(e.w)
+			local label = '"' .. (text:gsub('\n', ' ')):sub(1, 40) .. '"'
+			if width > rect.width + 1 then
+				issue(string.format('%s is wider than its box (%d > %d px)', label, width, rect.width))
+			elseif x + width > edge then
+				issue(string.format('%s runs past the window edge by %d px', label, x + width - edge))
+			end
+			-- under any part drawn after it that shows something (the wheel's own drawing is layers by design: its
+			-- centre label sits on the art, so only its width is checked)
+			local span = clipTo({ x = x, y = rect.y, width = width, height = rect.height }, e.clip)
+			if not e.onArt and span.width > 0 and span.height > 0 then
+				for _, o in ipairs(all) do
+					if o.order > e.last and overlaps(span, o.seen) and paints(o.w) then
+						issue(string.format('%s runs under %s', label, describe(o.w)))
+						break
+					end
+				end
+			end
+		end
+	end
+	pcall(g_app.doScreenshot, 'wheel_' .. picture .. '.png')
+end
+
+-- every unused point into the wheel with the slice card's +Max, slice after slice, centre first (as a player fills it)
+local function fillAll()
+	local st, M, V = S(), W().WheelModel, W().WheelView
+	local win = wheelWindow()
+	local addAll = win and win:recursiveGetChildById('addAllButton')
+	local taps = 0
+	for _ = 1, 12 do
+		local before = taps
+		for id = 1, 36 do
+			if M.unused(st.draft) <= 0 then
+				return taps
+			end
+			if V.canAdd(id) > 0 then
+				st.selected = id
+				V.refresh()
+				if tap(addAll) then
+					taps = taps + 1
+				end
+			end
+		end
+		if taps == before then
+			break
+		end
+	end
+	return taps
+end
+
+-- ------------------------------------------------------------------------------- round 5: the window itself
+-- On the server's wheel, through the window's own buttons: every point placed with +Max and saved with Apply (a grade IV
+-- mod's point included: the server counts it without sending it), allocations the rules forbid, the presets, a layout
+-- check of every tab, the same wheel after logging out and in (the server checks its side), then the layouts at
+-- 1280x800, 1020x644 and the phone's on the preview (a druid's wheel with gems and presets)
+local function round5()
+	local presetsKey = 'lunaris-wheel/presets/' .. cfg.character
 	at(172, function()
+		-- (what earlier rounds left open: the first-time tour, the "not yet" question of round 1)
+		W().showTour(99)
+		for _ = 1, 5 do
+			local cw = confirmWindow()
+			if not cw then
+				break
+			end
+			click(cw:recursiveGetChildById('cancel'))
+		end
+		W().WheelPresets.close()
+		request()
+	end)
+	at(173, function()
+		W().show('Wheel of Destiny')
+	end)
+	-- every point with +Max, then Apply
+	at(174, function()
+		local st, M = S(), W().WheelModel
+		mem.g = { mode = st and st.mode }
+		if not st or st.mode ~= 'live' then
+			return
+		end
+		mem.g.gradeIV = st.draft.gradeIV
+		mem.g.plain = M.minimumTotal(st.draft)
+		mem.g.available = M.available(st.draft)
+		mem.g.taps = fillAll()
+		mem.g.unused = M.unused(st.draft)
+		mem.g.spent = M.spent(st.draft)
+		mem.g.sent = copyTable(st.draft.slots)
+		local apply = wheelWindow():recursiveGetChildById('applyButton')
+		mem.g.applyOn = apply ~= nil and apply:isEnabled()
+		tap(apply)
+	end)
+	check(177, 'r5_apply_every_point (b04: a grade IV mod gives a point)', function()
+		local w, st, g = latestSince(174), S(), mem.g or {}
+		local refused = textSince(174, 'Your wheel was not saved')
+		local kept = w and g.sent and sameSlots(w.slots, g.sent)
+		local ok = kept and (g.gradeIV or 0) >= 1 and g.unused == 0 and g.spent == g.available and g.spent > g.plain and not refused
+			and st and #W().WheelModel.changes(st.base, st.draft) == 0
+		return ok, string.format('%s; %d taps on +Max; %d points spent = %d from levels and extras + %d from grade IV mods; Apply on %s; the server kept %s%s',
+			tostring(g.mode), g.taps or 0, g.spent or 0, g.plain or 0, g.gradeIV or 0, tostring(g.applyOn),
+			kept and 'every slice' or (w and slotsText(w.slots) or 'nothing (no wheel)'), refused and ('; ' .. refused) or '')
+	end)
+	-- what the rules forbid: no point anywhere at 0 unused, none out of a slice an outer one needs, none into a closed one
+	at(178, function()
+		local st, M, V = S(), W().WheelModel, W().WheelView
+		local win = wheelWindow()
+		local r = {}
+		mem.rules = r
+		local before = copyTable(st.draft.slots)
+		r.addable = 0
+		for id = 1, 36 do
+			r.addable = r.addable + V.canAdd(id)
+			if not r.open and M.isOpen(st.draft, id) and not M.isFull(st.draft, id) then
+				r.open = id
+			end
+		end
+		if r.open then
+			st.selected = r.open
+			V.refresh()
+			r.openTapped = tap(win:recursiveGetChildById('addButton')) or tap(win:recursiveGetChildById('addAllButton'))
+		end
+		r.noAdd = sameSlots(st.draft.slots, before)
+		for id = 1, 36 do
+			local ok, why = M.canRemove(st.draft, id, 1)
+			if st.draft.slots[id] > 0 and not ok and why == 'needed' then
+				r.needed = id
+				break
+			end
+		end
+		if r.needed then
+			st.selected = r.needed
+			V.refresh()
+			tap(win:recursiveGetChildById('removeAllButton'))
+		end
+		r.noCut = sameSlots(st.draft.slots, before)
+		for id = 36, 1, -1 do
+			if st.draft.slots[id] > 0 and M.canRemove(st.draft, id, st.draft.slots[id]) then
+				r.outer = id
+				break
+			end
+		end
+		if r.outer then
+			st.selected = r.outer
+			V.refresh()
+			tap(win:recursiveGetChildById('removeAllButton'))
+		end
+		r.freed = M.unused(st.draft)
+		local mid = copyTable(st.draft.slots)
+		for id = 1, 36 do
+			if not M.isOpen(st.draft, id) then
+				r.closed = id
+				break
+			end
+		end
+		if r.closed then
+			st.selected = r.closed
+			V.refresh()
+			local addAll = win:recursiveGetChildById('addAllButton')
+			r.closedOff = not (addAll:isVisible() and addAll:isEnabled())
+			tap(addAll)
+		end
+		r.noClosed = sameSlots(st.draft.slots, mid)
+		tap(win:recursiveGetChildById('resetButton'))
+		r.reset = sameSlots(st.draft.slots, st.base.slots)
+	end)
+	check(178.5, 'r5_wrong_allocations_impossible', function()
+		local r = mem.rules or {}
+		local ok = r.addable == 0 and r.noAdd and r.openTapped ~= true and r.needed ~= nil and r.noCut and r.outer ~= nil and (r.freed or 0) > 0
+			and r.closed ~= nil and r.closedOff and r.noClosed and r.reset
+		return ok, string.format('at 0 unused: %d addable, + on open slice %s %s; -Max on slice %s (needed further out) took %s; %d points freed from slice %s, then slice %s (closed: +Max hidden or off %s) took %s; Reset back to the saved wheel %s',
+			r.addable or -1, tostring(r.open), r.noAdd and 'did nothing' or 'ADDED', tostring(r.needed), r.noCut and 'nothing' or 'POINTS',
+			r.freed or 0, tostring(r.outer), tostring(r.closed), tostring(r.closedOff), r.noClosed and 'nothing' or 'POINTS', tostring(r.reset))
+	end)
+	-- the presets: from the current wheel, names, an import (refused codes, a planner link with a vessel), the export
+	at(179, function()
+		g_settings.remove(presetsKey)
+		g_settings.save()
+		W().fillPresets()
+		mem.p = {}
+		tap(wheelWindow():recursiveGetChildById('presetsButton'))
+	end)
+	at(179.5, function()
+		mem.p.openedEmpty = presetsWindow() ~= nil and #W().WheelPresets.list() == 0
+		tap(presetButton('New From Current'))
+		mem.p.newProblem = answer('Suite Preset')
+	end)
+	check(180, 'r5_preset_from_current', function()
+		local list, st = W().WheelPresets.list(), S()
+		local e = list[1] or {}
+		local same = e.code == W().WheelPresets.codeOf(st.draft) and e.points == W().WheelModel.spent(st.draft)
+		return mem.p.openedEmpty and mem.p.newProblem == nil and #list == 1 and e.name == 'Suite Preset' and same,
+			string.format('opened empty %s, presets: %s (%s points), the wheel\'s own code %s', tostring(mem.p.openedEmpty), presetNames(), tostring(e.points), tostring(same))
+	end)
+	at(180.2, function()
+		tap(presetButton('New Empty'))
+		mem.p.dupProblem = answer('suite PRESET')
+		mem.p.longProblem = answer(string.rep('x', 25))
+		mem.p.emptyProblem = answer('Empty One')
+	end)
+	check(180.6, 'r5_preset_names', function()
+		local list = W().WheelPresets.list()
+		local e = list[2] or {}
+		local w = e.code and W().WheelCodec.decode(e.code)
+		local zero = w ~= nil
+		for i = 1, 36 do
+			if w and w.slots[i] ~= 0 then
+				zero = false
+			end
+		end
+		local ok = tostring(mem.p.dupProblem):find('exists already', 1, true) and tostring(mem.p.longProblem):find('24 letters', 1, true)
+			and mem.p.emptyProblem == nil and #list == 2 and e.name == 'Empty One' and zero
+		return ok and true, string.format('"suite PRESET": %s; 25 letters: %s; then %s (empty wheel %s)', tostring(mem.p.dupProblem), tostring(mem.p.longProblem), presetNames(), tostring(zero))
+	end)
+	at(180.8, function()
+		local C, st = W().WheelCodec, S()
+		local empty = {}
+		for i = 1, 36 do
+			empty[i] = 0
+		end
+		tap(presetButton('Import Code'))
+		mem.p.vocProblem = answer(C.encode(4, empty, {}))
+		local over = copyTable(empty)
+		over[15] = 60
+		mem.p.capProblem = answer(C.encode(st.draft.vocation, over, {}))
+		-- a small wheel with one vessel: the mods of our first gem (the import finds the gem itself)
+		local small = copyTable(empty)
+		small[15], small[14], small[9] = 50, 75, 10
+		local gem = (st.server.gems or {})[1]
+		local vessels = {}
+		if gem then
+			vessels[gem.domain] = gem.mods
+		end
+		mem.p.importGem = gem and gem.index
+		mem.p.importSlots = small
+		mem.p.importCode = C.encode(st.draft.vocation, small, vessels)
+		mem.p.linkProblem = answer('  ' .. C.link(mem.p.importCode) .. ' ')
+		local cw = confirmWindow() -- ("Code Imported" with its notes, if any)
+		mem.p.importNotes = cw and textOf(cw:recursiveGetChildById('lines')) or 'none'
+		if cw then
+			click(cw:recursiveGetChildById('cancel'))
+		end
+	end)
+	check(181.2, 'r5_preset_import', function()
+		local e = W().WheelPresets.list()[3] or {}
+		local ok = tostring(mem.p.vocProblem):find('for a Druid', 1, true) and tostring(mem.p.capProblem):find('holds 50', 1, true)
+			and mem.p.linkProblem == nil and e.name == 'Imported 3' and e.code == mem.p.importCode
+		return ok and true, string.format('a druid\'s code: %s; 60 points in a 50 slice: %s; a planner link with gem %s: %s, notes %s',
+			tostring(mem.p.vocProblem), tostring(mem.p.capProblem), tostring(mem.p.importGem), tostring(e.name), mem.p.importNotes)
+	end)
+	at(181.4, function()
+		tap(presetRows()[3])
+	end)
+	-- (the clipboard is read a moment after each copy: Windows' clipboard history opens it right after a change; the
+	-- player's own clipboard text is put back after)
+	at(181.9, function()
+		mem.p.clipSaved = g_window.getClipboardText() or ''
+		tap(presetButton('Copy Code'))
+	end)
+	at(182.2, function()
+		mem.p.clipCode = g_window.getClipboardText()
+		tap(presetButton('Copy Planner Link'))
+	end)
+	at(182.5, function()
+		mem.p.clipLink = g_window.getClipboardText()
+		g_window.setClipboardText(mem.p.clipSaved)
+	end)
+	check(182.6, 'r5_preset_export', function()
+		local r = W().WheelPresets.check(tostring(mem.p.clipLink))
+		local vessel = r and (mem.p.importGem == nil or next(r.vessels) ~= nil)
+		local ok = mem.p.clipCode == mem.p.importCode and mem.p.clipLink == W().WheelCodec.link(mem.p.importCode) and r and sameSlots(r.slots, mem.p.importSlots) and vessel
+		return ok and true, string.format('code copied %s, link copied %s, the link reads back as the wheel %s with its gem %s',
+			tostring(mem.p.clipCode == mem.p.importCode), tostring(mem.p.clipLink == W().WheelCodec.link(mem.p.importCode)),
+			tostring(r and sameSlots(r.slots, mem.p.importSlots)), tostring(vessel))
+	end)
+	-- Load (the imported preset, still picked), then Apply: the server keeps it, the gem in its vessel
+	at(182.8, function()
+		if g_window.getClipboardText() ~= mem.p.clipSaved then
+			g_window.setClipboardText(mem.p.clipSaved)
+		end
+		tap(presetButton('Load'))
+		mem.p.loaded = copyTable(S().draft.slots)
+		mem.p.closedAfterLoad = presetsWindow() == nil
+	end)
+	at(183.3, function()
+		tap(wheelWindow():recursiveGetChildById('applyButton'))
+	end)
+	check(185.3, 'r5_preset_load_apply', function()
+		local w = latestSince(183.3)
+		local socketed = mem.p.importGem == nil or isSocketed(w, mem.p.importGem)
+		local ok = w and sameSlots(mem.p.loaded, mem.p.importSlots) and sameSlots(w.slots, mem.p.importSlots) and socketed and mem.p.closedAfterLoad
+		return ok and true, string.format('loaded %s, window closed %s; the server kept %s, gem %s socketed %s', slotsText(mem.p.loaded),
+			tostring(mem.p.closedAfterLoad), w and slotsText(w.slots) or 'nothing (no wheel)', tostring(mem.p.importGem), tostring(socketed))
+	end)
+	-- the header's list: every preset with its points; with changes waiting it asks first
+	at(185.5, function()
+		local st, M, V = S(), W().WheelModel, W().WheelView
+		local combo = wheelWindow():recursiveGetChildById('presetCombo')
+		mem.p.comboCount = combo and #combo.options or 0
+		for id = 36, 1, -1 do
+			if st.draft.slots[id] > 0 and M.canRemove(st.draft, id, 1) then
+				mem.p.changedSlot = id
+				break
+			end
+		end
+		st.selected = mem.p.changedSlot
+		V.refresh()
+	end)
+	at(185.9, function()
+		local st = S()
+		local before = st.draft.slots[mem.p.changedSlot]
+		tap(wheelWindow():recursiveGetChildById('removeButton'))
+		mem.p.changed = st.draft.slots[mem.p.changedSlot] == before - 1
+		mem.p.changedDraft = copyTable(st.draft.slots)
+		wheelWindow():recursiveGetChildById('presetCombo'):setCurrentOptionByData(1)
+		local cw = confirmWindow()
+		mem.p.askedFirst = cw ~= nil and textOf(cw:recursiveGetChildById('lines')):find('not saved yet', 1, true) ~= nil
+		if cw then
+			checkLayout('live', 'live_confirm', cw)
+			click(cw:recursiveGetChildById('cancel'))
+		end
+		mem.p.keptEditing = sameSlots(S().draft.slots, mem.p.changedDraft)
+	end)
+	at(186.3, function()
+		wheelWindow():recursiveGetChildById('presetCombo'):setCurrentOptionByData(1)
+		local cw = confirmWindow()
+		if cw then
+			click(cw:recursiveGetChildById('ok'))
+		end
+		local r = W().WheelPresets.check((W().WheelPresets.list()[1] or {}).code)
+		mem.p.loadedFromList = r ~= nil and sameSlots(S().draft.slots, r.slots)
+	end)
+	at(186.7, function()
+		wheelWindow():recursiveGetChildById('presetCombo'):setCurrentOptionByData(0)
+		local cw = confirmWindow()
+		if cw then
+			click(cw:recursiveGetChildById('ok'))
+		end
+		local st = S()
+		mem.p.backToCurrent = sameSlots(st.draft.slots, st.base.slots)
+	end)
+	check(186.9, 'r5_preset_header_list', function()
+		local ok = mem.p.comboCount == 4 and mem.p.changed and mem.p.askedFirst and mem.p.keptEditing and mem.p.loadedFromList and mem.p.backToCurrent
+		return ok and true, string.format('%d entries (Current Wheel and 3 presets); a point out of slice %s %s; choosing a preset asked first %s, Keep Editing kept it %s; Load loaded it %s; Current Wheel went back %s',
+			mem.p.comboCount or 0, tostring(mem.p.changedSlot), tostring(mem.p.changed), tostring(mem.p.askedFirst), tostring(mem.p.keptEditing),
+			tostring(mem.p.loadedFromList), tostring(mem.p.backToCurrent))
+	end)
+	-- Save Current Here, Rename, Delete (never the last)
+	at(187.1, function()
+		tap(wheelWindow():recursiveGetChildById('presetsButton'))
+	end)
+	at(187.6, function()
+		tap(presetRows()[1])
+	end)
+	at(188.1, function()
+		tap(presetButton('Save Current Here'))
+		local cw = confirmWindow()
+		if cw then
+			click(cw:recursiveGetChildById('ok'))
+		end
+		local e, st = W().WheelPresets.list()[1] or {}, S()
+		mem.p.savedHere = e.code == W().WheelPresets.codeOf(st.draft) and e.points == W().WheelModel.spent(st.draft)
+	end)
+	at(188.6, function()
+		tap(presetRows()[2])
+	end)
+	at(189.1, function()
+		tap(presetButton('Rename'))
+		mem.p.renameProblem = answer('Renamed Preset')
+		mem.p.renamed = (W().WheelPresets.list()[2] or {}).name == 'Renamed Preset'
+	end)
+	at(189.6, function()
+		tap(presetButton('Delete'))
+		local cw = confirmWindow()
+		if cw then
+			click(cw:recursiveGetChildById('ok'))
+		end
+		mem.p.afterDelete = presetNames()
+	end)
+	at(190.1, function()
+		tap(presetButton('Delete'))
+		local cw = confirmWindow()
+		if cw then
+			click(cw:recursiveGetChildById('ok'))
+		end
+		mem.p.afterDelete2 = presetNames()
+	end)
+	at(190.6, function()
+		local b = presetButton('Delete')
+		mem.p.lastKept = b ~= nil and not b:isEnabled() and #W().WheelPresets.list() == 1
+	end)
+	check(190.7, 'r5_preset_edit', function()
+		local ok = mem.p.savedHere and mem.p.renameProblem == nil and mem.p.renamed and mem.p.afterDelete == 'Suite Preset, Imported 3'
+			and mem.p.afterDelete2 == 'Suite Preset' and mem.p.lastKept
+		return ok and true, string.format('saved into the first %s; renamed the second %s; after deleting it: %s; again: %s; the last one kept (Delete off) %s',
+			tostring(mem.p.savedHere), tostring(mem.p.renamed), tostring(mem.p.afterDelete), tostring(mem.p.afterDelete2), tostring(mem.p.lastKept))
+	end)
+	-- ten presets (written as the window stores them), the window opened again: no more can be added
+	at(190.9, function()
+		W().WheelPresets.close()
+		local first = W().WheelPresets.list()[1] or {}
+		local node = {}
+		for i = 1, 10 do
+			node[tostring(i)] = { name = i == 1 and first.name or ('Preset ' .. i), code = first.code, points = first.points, order = i }
+		end
+		g_settings.setNode(presetsKey, node)
+		g_settings.save()
+		W().fillPresets()
+		tap(wheelWindow():recursiveGetChildById('presetsButton'))
+	end)
+	at(191.4, function()
+		local function off(text)
+			local b = presetButton(text)
+			return b ~= nil and not b:isEnabled()
+		end
+		local pw = presetsWindow()
+		local rows = presetRows()
+		local list = pw and pw:recursiveGetChildById('list')
+		local last = rows[#rows]
+		mem.p.full = off('New From Current') and off('New Empty') and off('Import Code')
+		mem.p.fullNote = pw and textOf(pw:recursiveGetChildById('notes')) or ''
+		mem.p.fullRows = #rows
+		-- every row in view, or the list scrolls to it
+		local inside = list ~= nil and last ~= nil and last:getRect().y + last:getRect().height <= list:getRect().y + list:getRect().height
+		local scrolls = false
+		for _, c in ipairs(list and list:getChildren() or {}) do
+			if c:getClassName() == 'UIScrollBar' and c:isVisible() and c:getMaximum() > 0 then
+				scrolls = true
+			end
+		end
+		mem.p.rowsReach = inside and 'all in view' or (scrolls and 'the list scrolls' or nil)
+		local combo = wheelWindow():recursiveGetChildById('presetCombo')
+		mem.p.fullCombo = combo and #combo.options or 0
+		checkLayout('live', 'live_presets', pw)
+		W().WheelPresets.close()
+	end)
+	check(191.6, 'r5_preset_limit', function()
+		local ok = mem.p.full and mem.p.fullNote:find('10 of 10', 1, true) and mem.p.fullRows == 10 and mem.p.rowsReach and mem.p.fullCombo == 11
+		return ok and true, string.format('New and Import off %s; "%s"; %d rows, %s; %d entries in the header list',
+			tostring(mem.p.full), mem.p.fullNote:sub(1, 30), mem.p.fullRows or 0, mem.p.rowsReach or 'the last one out of view', mem.p.fullCombo or 0)
+	end)
+	-- a layout check of every tab and window part (the slice card, the Atelier, the Workshop, the help's pages)
+	at(192, function()
+		W().show('Wheel of Destiny')
+	end)
+	at(192.6, function()
+		checkLayout('live', 'live_wheel', wheelWindow())
+		W().show('Gem Atelier')
+	end)
+	at(193.2, function()
+		checkLayout('live', 'live_atelier', wheelWindow())
+		W().show('Fragment Workshop')
+	end)
+	at(193.8, function()
+		checkLayout('live', 'live_workshop', wheelWindow())
+		W().show('Wheel of Destiny')
+		W().showHelp(1)
+	end)
+	local pages = #W().WheelTexts.HELP
+	for page = 1, pages do
+		at(194.3 + (page - 1) * 0.5, function()
+			local cw = confirmWindow()
+			checkLayout('live', 'live_help' .. page, cw)
+			if page < pages then
+				W().showHelp(page + 1)
+			elseif cw then
+				click(cw:recursiveGetChildById('closeButton'))
+			end
+		end)
+	end
+	-- logging out and in: the same wheel, gems, grades and presets (the server checks what the wheel gives)
+	at(197, request)
+	at(199.5, function()
+		mem.relog = { before = copyTable(latest()), presets = presetNames() }
+		W().hide()
+		g_game.safeLogout()
+	end)
+	check(201.5, 'r5_logged_out', function()
+		return not g_game.isOnline(), 'online ' .. tostring(g_game.isOnline())
+	end)
+	at(202, function()
+		pickCharacter(0)
+	end)
+	at(211, request)
+	check(213.5, 'r5_reconnect_same', function()
+		local w = latestSince(211)
+		if not w or not mem.relog or not mem.relog.before then
+			return false, 'no wheel after logging in again'
+		end
+		local expected = copyTable(mem.relog.before)
+		expected.ownerId, expected.at = w.ownerId, w.at -- (the player's id and the message's arrival may differ)
+		local d = difference(w, expected, 'wheel')
+		local names = presetNames()
+		local shown = wheelWindow() ~= nil
+		return d == nil and names == mem.relog.presets and shown,
+			string.format('%s; %d gems, %d socketed; presets %s; the window opened again %s', d or 'every field the same', #w.gems, #w.socketed,
+				names == mem.relog.presets and 'the same' or names, tostring(shown))
+	end)
+	-- the layouts at 1280x800 and 1020x644 (the wheel's two sizes) and the phone's: the preview, with gems and presets
+	local function previewSet(set, from, mobile)
+		local steps = {
+			function()
+				W().preview('Wheel of Destiny', nil, false, nil, mobile)
+			end,
+		}
+		local names = mobile and { 'slice', 'summary', 'points', 'search' } or { 'wheel' }
+		for i, name in ipairs(names) do
+			steps[#steps + 1] = function()
+				checkLayout(set, set .. '_' .. name, wheelWindow())
+				if mobile and names[i + 1] then
+					W().WheelView.showSide(names[i + 1] .. 'Panel')
+				else
+					W().show('Gem Atelier')
+				end
+			end
+		end
+		steps[#steps + 1] = function()
+			checkLayout(set, set .. '_atelier', wheelWindow())
+			W().show('Fragment Workshop')
+		end
+		steps[#steps + 1] = function()
+			checkLayout(set, set .. '_workshop', wheelWindow())
+			W().WheelPresets.open()
+		end
+		steps[#steps + 1] = function()
+			checkLayout(set, set .. '_presets', presetsWindow())
+			W().WheelPresets.close()
+		end
+		for i, fn in ipairs(steps) do
+			at(from + (i - 1) * 0.6, fn)
+		end
+		return from + #steps * 0.6
+	end
+	at(214, function()
+		mem.window = { maximized = g_window.isMaximized(), size = g_window.getSize() }
+		g_window.resize({ width = 1280, height = 800 })
+	end)
+	local t = previewSet('size_1280', 214.8, false)
+	at(t, function()
+		g_window.resize({ width = 1020, height = 644 })
+	end)
+	t = previewSet('size_1020', t + 0.8, false)
+	t = previewSet('phone', t, true)
+	at(t, function()
+		-- back to the PC layout and the window's own size, then the live wheel again
+		W().preview(nil, nil, false, nil, false)
+		W().hide()
+		if mem.window and mem.window.maximized then
+			g_window.maximize()
+		elseif mem.window then
+			g_window.resize(mem.window.size)
+		end
+	end)
+	at(t + 0.8, request)
+	check(t + 2.5, 'r5_live_again', function()
+		local st = S()
+		return st ~= nil and st.mode == 'live' and wheelWindow() ~= nil, 'the window ' .. (st and st.mode or 'not shown')
+	end)
+	for _, set in ipairs({ 'live', 'size_1280', 'size_1020', 'phone' }) do
+		check(t + 2.6, 'r5_layout_' .. set, function()
+			local L = layoutSets[set]
+			if not L then
+				return false, 'never checked'
+			end
+			for _, text in ipairs(L.issues) do
+				log('layout ' .. set .. ': ' .. text)
+			end
+			local head = string.format('%d texts in %d pictures (screen %dx%d)', L.texts, L.pictures, L.screen and L.screen.width or 0, L.screen and L.screen.height or 0)
+			if #L.issues == 0 then
+				return true, head .. ': every text fits'
+			end
+			return false, head .. ': ' .. #L.issues .. ' issues, the first: ' .. L.issues[1]
+		end)
+	end
+	return t + 3
+end
+
+-- ------------------------------------------------------------------------------------------------- the end
+local function finish(seconds)
+	at(seconds, function()
 		local pass, fail = 0, 0
 		for _, r in ipairs(results) do
 			if r.ok then
@@ -688,7 +1508,7 @@ local function runPlan()
 	round2()
 	round3()
 	round4()
-	finish()
+	finish(round5())
 	table.sort(plan, function(a, b)
 		return a.at < b.at
 	end)
@@ -713,7 +1533,7 @@ local function onGameStart()
 	runPlan()
 end
 
-local function pickCharacter(tries)
+function pickCharacter(tries)
 	local list = rootWidget:recursiveGetChildById('characters')
 	if list and list:getChildCount() > 0 and list:isVisible() then
 		for _, child in ipairs(list:getChildren()) do

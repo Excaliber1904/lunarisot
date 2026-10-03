@@ -156,6 +156,7 @@ end
 
 -- ------------------------------------------------------------------------------------------- the small windows
 local function ask(title, question, value, onOk)
+	local veil = WheelUI.veil()
 	local w = g_ui.createWidget("WheelInputWindow", rootWidget)
 	w.windowTitle:setText(title)
 	w.question:setText(question)
@@ -168,7 +169,11 @@ local function ask(title, question, value, onOk)
 			w:unlock()
 			w:destroy()
 		end
+		if not veil:isDestroyed() then
+			veil:destroy()
+		end
 	end
+	w.onDestroy = close
 	w.closeButton.onClick = close
 	w.cancel.onClick = close
 	w.ok.onClick = function()
@@ -277,9 +282,9 @@ refresh = function()
 	if selected and selected > #list then
 		selected = #list > 0 and #list or nil
 	end
-	window.list:destroyChildren()
+	window.rows:destroyChildren()
 	for i, entry in ipairs(list) do
-		local row = g_ui.createWidget("WheelPresetRow", window.list)
+		local row = g_ui.createWidget("WheelPresetRow", window.rows)
 		row:setHeight(state.mobile and 44 or 30)
 		row.name:setText(entry.name)
 		row.info:setText(WheelTexts.number(entry.points) .. " points")
@@ -290,7 +295,7 @@ refresh = function()
 		end)
 	end
 	if #list == 0 then
-		WheelUI.lines(window.list, tr("No presets yet. Save your current wheel as one, or import a code."), "WheelNoteLine", nil, 300)
+		WheelUI.lines(window.rows, tr("No presets yet. Save your current wheel as one, or import a code."), "WheelNoteLine", nil, 300)
 	end
 	window.buttons:destroyChildren()
 	local entry = selected and list[selected]
@@ -385,13 +390,22 @@ function P.open(select)
 		window:raise()
 		return
 	end
+	local veil = WheelUI.veil()
 	window = g_ui.createWidget("WheelPresetsWindow", rootWidget)
+	window.onDestroy = function()
+		if not veil:isDestroyed() then
+			veil:destroy()
+		end
+	end
 	window.windowTitle:setText(tr("Presets"))
 	if state.mobile then
 		window:setSize({ width = 640, height = 560 })
 		window.list:setSize({ width = 380, height = 420 })
 		window.buttons:setHeight(460)
 	end
+	-- the rows scroll (a finger drags them on a phone)
+	window.rows = WheelUI.scrollList(window.list, 0)
+	window.rows:getLayout():setSpacing(3)
 	window.closeButton.onClick = function()
 		if window and not window:isDestroyed() then
 			window:destroy()

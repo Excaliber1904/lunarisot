@@ -291,14 +291,26 @@ local function drawVessels()
 	end
 end
 
+-- the cards that fit between the filters and the pager: three rows on the larger wheel, two on the smaller one and on
+-- phones (a third row ran under the page buttons)
+local function perPage()
+	local height = parts.centre:getHeight()
+	if height <= 0 then
+		height = state.metrics.tabHeight or 0
+	end
+	local free = height - parts.cardsTop - parts.pagerHeight - 4
+	return 3 * math.max(1, math.min(PAGE / 3, math.floor((free + 8) / 104)))
+end
+
 local function drawCards()
 	local list = A.filtered()
-	local pages = math.max(1, math.ceil(#list / PAGE))
+	local onPage = perPage()
+	local pages = math.max(1, math.ceil(#list / onPage))
 	state.gemPage = math.max(1, math.min(state.gemPage or 1, pages))
-	local first = (state.gemPage - 1) * PAGE
+	local first = (state.gemPage - 1) * onPage
 	for i = 1, PAGE do
 		local card = parts.gemCards[i]
-		local gem = list[first + i]
+		local gem = i <= onPage and list[first + i] or nil
 		card:setVisible(gem ~= nil)
 		if gem then
 			card.gemRef = gem
@@ -486,8 +498,9 @@ local function buildCentre(centre)
 	parts.qualityChips:addAnchor(AnchorLeft, "parent", AnchorLeft)
 	parts.qualityChips:addAnchor(AnchorRight, "parent", AnchorRight)
 	parts.qualityChips:setMarginTop(104 + h + 6)
-	-- the cards, three by three
+	-- the cards, three by three (as many rows as fit: perPage)
 	local top = 104 + 2 * (h + 6) + 2
+	parts.cardsTop, parts.pagerHeight = top, mobile and 44 or 26
 	local cw = math.floor((state.metrics.centre - 2 * 8) / 3)
 	parts.gemCards = {}
 	for i = 1, PAGE do

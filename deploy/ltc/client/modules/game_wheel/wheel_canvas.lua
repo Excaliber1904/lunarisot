@@ -152,12 +152,14 @@ function WheelCanvas.setDeco(widget, look, name)
 	widget:setImageClip(clipRect(c))
 end
 
--- a revealed gem's picture: the real wheel's own (each vocation's cut, drawn crisp: at its own 32 px inside a larger
--- box, or at exactly twice its size) when the build has it, else ours tinted with the domain's colour
+-- a revealed gem's picture: the real wheel's own (each vocation's cut, drawn crisp: at exactly twice its size from a
+-- 40 px box up, else at its own 32 px) when the build has it, else ours tinted with the domain's colour. (Its lesser and
+-- regular gems fill only 10x11 and 10x14 of their 32 px: at their own size they looked like dots on the gem cards; at
+-- twice, a greater gem's 48 px reach just past a 44 px box, which the card leaves free)
 function WheelCanvas.setGemFor(widget, gem, vocation, colour, cell)
 	if WheelCip.available() then
 		local file, cut = WheelCip.gem(vocation, gem.domain, gem.quality)
-		local scale = cell >= 64 and 2 or 1
+		local scale = cell >= 40 and 2 or 1
 		widget:setImageSmooth(cell < 32)
 		widget:setImageSource(file)
 		widget:setImageClip(cut)
@@ -326,11 +328,17 @@ function WheelCanvas:build(colourBlind)
 		c.socketAt = { sx, sy }
 		self.corners[domain] = c
 	end
-	-- the hub: the points still to spend, over the moon
+	-- the hub: the points still to spend, over the moon; a smaller size when a long number would not fit the moon
 	self.hub = g_ui.createWidget("WheelHubLabel", holder)
-	self.hub:setSize({ width = g.hub * 2, height = g.hub * 2 })
-	self.hub:setMarginTop(math.floor(g.centre - g.hub))
-	self.hub:setMarginLeft(math.floor(g.centre - g.hub))
+	self.hubSmall = g_ui.createWidget("WheelHubLabelSmall", holder)
+	self.hubTiny = g_ui.createWidget("WheelHubLabelTiny", holder)
+	for _, label in ipairs({ self.hub, self.hubSmall, self.hubTiny }) do
+		label:setSize({ width = g.hub * 2, height = g.hub * 2 })
+		label:setMarginTop(math.floor(g.centre - g.hub))
+		label:setMarginLeft(math.floor(g.centre - g.hub))
+	end
+	self.hubSmall:setVisible(false)
+	self.hubTiny:setVisible(false)
 	-- the hit layer: everything the mouse or a finger does on the wheel
 	self.hit = g_ui.createWidget("UIWidget", holder)
 	self.hit:addAnchor(AnchorTop, "parent", AnchorTop)
@@ -520,8 +528,39 @@ function WheelCanvas:setCorner(domain, view)
 	end
 end
 
+-- a number in thousands ("1,234" -> "1.2k", "12,345" -> "12k"), or the text as it is
+local function compact(text)
+	local n = tonumber((text:gsub(",", "")))
+	if not n or math.abs(n) < 1000 then
+		return text
+	end
+	local k = n / 1000
+	return (math.abs(k) < 10 and string.format("%.1f", k):gsub("%.0$", "") or string.format("%d", k >= 0 and math.floor(k) or -math.floor(-k))) .. "k"
+end
+
+-- the number always stays inside the moon's gold ring: 20 px while it fits with room to spare, else 15 px, then
+-- without its commas, then in thousands, then the same at 12 px (only very large numbers, or the smallest wheel)
 function WheelCanvas:setHub(text)
-	self.hub:setText(text or "")
+	text = text or ""
+	local room = self.hub:getWidth()
+	local tries = { { self.hub, text, 14 } }
+	for _, label in ipairs({ self.hubSmall, self.hubTiny }) do
+		for _, form in ipairs({ text, (text:gsub(",", "")), compact(text) }) do
+			tries[#tries + 1] = { label, form, 10 }
+		end
+	end
+	local pick = tries[#tries]
+	for _, try in ipairs(tries) do
+		try[1]:setText(try[2])
+		if try[1]:getTextSize().width <= room - try[3] then
+			pick = try
+			break
+		end
+	end
+	for _, label in ipairs({ self.hub, self.hubSmall, self.hubTiny }) do
+		label:setText(label == pick[1] and pick[2] or "")
+		label:setVisible(label == pick[1])
+	end
 end
 
 function WheelCanvas:colour(domain)

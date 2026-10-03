@@ -856,7 +856,14 @@ function V.drawBar()
 		if #changes > 2 then
 			text = text .. " and " .. (#changes - 2) .. " more"
 		end
-		parts.pendingLabel:setText("Waiting: " .. text)
+		-- (only as wide as the room left of the buttons; the tooltip lists every change)
+		local room = parts.bottomBar:getWidth() - parts.applyButton:getWidth() - parts.resetButton:getWidth() - parts.undoButton:getWidth() - 24
+		if room > 40 then
+			text = WheelUI.fit("Waiting: " .. text, room, "WheelNoteLine")
+		else
+			text = "Waiting: " .. text
+		end
+		parts.pendingLabel:setText(text)
 		parts.pendingLabel:setColor("#dfe4f6")
 		local all = {}
 		for _, c in ipairs(changes) do
@@ -874,18 +881,22 @@ end
 local function buildBar(bar)
 	local mobile = state.mobile
 	local h = mobile and 44 or 28
+	-- (ids: the first-time tour points at the Apply button, and the wheel suite presses these)
 	parts.applyButton = g_ui.createWidget("LunarisGoldButton", bar)
+	parts.applyButton:setId("applyButton")
 	parts.applyButton:setText(tr("Apply"))
 	parts.applyButton:setSize({ width = mobile and 120 or 96, height = h })
 	parts.applyButton:addAnchor(AnchorRight, "parent", AnchorRight)
 	parts.applyButton:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
 	parts.resetButton = g_ui.createWidget("LunarisDarkButton", bar)
+	parts.resetButton:setId("resetButton")
 	parts.resetButton:setText(tr("Reset"))
 	parts.resetButton:setSize({ width = mobile and 100 or 78, height = h })
 	parts.resetButton:addAnchor(AnchorRight, "prev", AnchorLeft)
 	parts.resetButton:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
 	parts.resetButton:setMarginRight(6)
 	parts.undoButton = g_ui.createWidget("LunarisDarkButton", bar)
+	parts.undoButton:setId("undoButton")
 	parts.undoButton:setText(tr("Undo"))
 	parts.undoButton:setSize({ width = mobile and 100 or 78, height = h })
 	parts.undoButton:addAnchor(AnchorRight, "prev", AnchorLeft)

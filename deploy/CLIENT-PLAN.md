@@ -74,8 +74,8 @@ Legend: **Have** / **Part** / **No**. "How hard" assumes Lua, settings and pictu
 | Store, market, prey, imbuing, forge, Cyclopedia, highscores, proficiency, quest log, daily reward, blessings, outfits, stash, NPC trade, party | Have | Have (feasibility run 34/35) | Have | - | - | - |
 | Market offer amounts | Have | **Fixed today** (OTClient read 10 as 8; 19 made no offer) | Have | done | - | - |
 | NPC keywords on the game screen | Have | **Fixed today** (267 of 2,456 NPC lines showed broken braces, 29 vanished) | Have | done | - | - |
-| **Wheel of Destiny** | Have | **No: a note** (OTClient's window is under a licence that forbids sharing) | Have | **Large**: our own window and art | none if ours | **Essential** for a main client |
-| Gem Atelier (wheel gems) | Have | No | Have | Large (with the wheel) | none if ours | High |
+| **Wheel of Destiny** | Have | **Have: our own window** (wheel chat, 2026-10-03, D52; OTClient's is under a licence that forbids sharing): our art, the real wheel's icons (D56), presets, help, phone layout | Have | done | none (ours) | **Essential** for a main client |
+| Gem Atelier and Fragment Workshop (wheel gems and mods) | Have | **Have** (with the wheel) | Have | done | none (ours) | High |
 | Cyclopedia > Character details | Have | Part: three lines show "?" | Have | Easy (Lua) | none | Low |
 | Report a player (bot, name, insults) | Have (Ctrl+right-click "Report bot") | No (OTClient's report window is for staff only) | Part: its report window sends a message our server ignores (Blocked table); `!report` works | Easy: a right-click "Report" that sends `!report` (D22) | none | Medium |
 | Battle Pass, Castle, roulette | Have (their server) | - | - | server systems (section 3) | - | - |
@@ -141,10 +141,10 @@ out, 120-140 ms ping for US players.
 
 ## 4. What the Lunaris Client needs to be the main client
 
-1. **Our own Wheel of Destiny window** (and the Gem Atelier): the one big gap. OTClient 4.1's program already reads
-   and sends every wheel message (`g_game.onDestinyWheel`, `g_game.sendApplyWheelPoints`, `g_game.gemAction`,
-   `g_game.openWheel`); only the window (Lua) and its pictures are missing. Our own drawing, not OTClient's or
-   CipSoft's.
+1. **Our own Wheel of Destiny window** (and the Gem Atelier): built in the wheel chat (2026-10-03, D52): our own
+   window and art (the real wheel's icons by owner D56), our own exact parser of the wheel message, presets, the
+   Fragment Workshop, and 35 fixes to Canary's own wheel code (D54, D55). The wheel suite tests it against the server
+   (client 51/51, server 29/29). Still open: the owner's look, the phone test by touch.
 2. **It updates itself** (OTClient's updater against our website), so a fix reaches every player at once.
 3. **An installer** and, before launch, a **code-signing certificate** (owner).
 4. **The small gaps closed**: developer tools out, boosted creature, Cyclopedia details, the report window, the login
@@ -161,7 +161,7 @@ out, 120-140 ms ping for US players.
 | Event calendar on the login screen (owner: "check if the event calendar is showing everything correct") | done | eefda05f, 49ba3b95 | `p4_client_calendar` 25/25 |
 | Login screen (owner: "make readability better and more pleasing"; then "make sure everything lines up properly and displays well") | done (owner's picks: Lato for titles and buttons; no Debug Info button) | 725f5237, c7dcfd43, 6c40d0ff (build guard fa5f66e4) | feasibility run 42 of 42 with `login_layout` and `debug_info`, 0 client errors (`logs/otc-feasibility-20261002-180010`); pictures at 1020 x 644, 1280 x 800, 1920 x 1080 and maximized (`deploy/ltc/login-shot.ps1`), the game's two longest names and five long events |
 | Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle; then D48: window key, drag and drop, cures, amulet, magic shield, mana training, setups, alerts, attack key | done; **signed off by the owner 2026-10-03** (more features may come later; rules D46, window and defaults D47, additions D48; the phone test open) | bd27689f, 6dbe5b57, e12083ff, d51e81a6, cbca3ba2, e07311c0, b291fbf4, e565be50, f780f9d5, 952ef446, 38d8f729, aec688ae; D48: c27311f4, 6c2b2517, 8d0d19cf, c569cefd | Helper suite client 64/64, server 34/34 (`logs/helper-suite-20261003-004548`); `p4_helper_data` 33/33; `p4_helper_syntax` 7/7; feasibility run 42/42, 0 client errors (`logs/otc-feasibility-20261003-005623`); `p4_android_apk.ps1` 26/26 each; overview `logs/helper2-d48/helper-d48-overview.png` |
-| Wheel of Destiny and Gem Atelier (our own window and art) | todo: next, with the login background and wordmark (D52, prompt `deploy/WHEEL-AND-LOGIN-ART-PROMPT.md`) | | |
+| Wheel of Destiny and Gem Atelier (our own window and art) | done in the wheel chat (2026-10-03, D52 with D54-D57); owner's look and the phone test open (tracker Phase 4) | the `feat(wheel)`/`fix(wheel)` commits of 2026-10-03 (eec1ee84 to 7494a1e8), engine df18d611, d108e2b5, 3b786649, then the quality pass | wheel suite client 51/51, server 29/29 (`logs/wheel-suite-20261003-*`); `p4_wheel_data` 19/19, `p4_wheel_codec` 45/45, `p4_wheel_engine` 6/6; feasibility run's wheel step on the real window |
 | Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
 | Installer (Inno Setup 6.7.3) | todo | | |
 | Whole-world minimap with marks | todo | | |

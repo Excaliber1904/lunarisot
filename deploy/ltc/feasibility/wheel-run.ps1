@@ -8,9 +8,10 @@
 # it logged out. The credentials file the client reads exists only during the run (never printed).
 # -RestoreOnly: a run that ended with "Wheel Tester NOT put back" kept its copies (wheel_suite_* tables); this puts them
 # back once the character is out of the game (the runner refuses to start while such copies exist).
-# -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in; the four
-# rounds take 176 s after that)
-param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 230)
+# -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in; the five
+# rounds take about 230 s after that). Round 5 sizes the client's window (1280x800, 1020x644): it is restored from
+# maximized at the start, and its presets are looked for on disk at the end.
+param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 290)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\wheel\LunarisClient" }
@@ -87,8 +88,17 @@ try {
 	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$R\deploy\tests\run.ps1`"", '-Seconds', "$Seconds", 'p4_wheel_suite' `
 		-RedirectStandardOutput "$out\server.txt" -RedirectStandardError "$out\server.err.txt" -WindowStyle Hidden -PassThru
 	Start-Sleep 8
-	# 4. the client (it logs in at 9 s and picks the character)
+	# 4. the client (it logs in at 9 s and picks the character); a window saved maximized is restored, since the client's
+	# Lua can resize a window but not restore one
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
+	if (-not ('LtcWheelWindow' -as [type])) {
+		Add-Type 'using System; using System.Runtime.InteropServices; public class LtcWheelWindow { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); }'
+	}
+	for ($i = 0; $i -lt 40 -and $otc.MainWindowHandle -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $otc.Refresh() }
+	if ($otc.MainWindowHandle -ne [IntPtr]::Zero) {
+		Start-Sleep -Milliseconds 500
+		[void][LtcWheelWindow]::ShowWindow($otc.MainWindowHandle, 9) # (SW_RESTORE)
+	}
 	$deadline = (Get-Date).AddSeconds($Seconds + 10)
 	while ((Get-Date) -lt $deadline) {
 		Start-Sleep 3
@@ -114,6 +124,10 @@ try {
 }
 Write-Host '--- client'
 Get-Content "$out\client.log" -ErrorAction SilentlyContinue | Select-String '\[WHEEL\]|LUA ERROR|\[error\]|\[wheel\]' | Where-Object { $_.Line -notmatch 'Invalid thing type client id 0' } | ForEach-Object { $_.Line }
+# the presets round 5 left (ten, the first "Suite Preset") are in the settings file the client wrote
+$settings = "$env:APPDATA\lunarisot\$compact\$compact\config.otml"
+$kept = (Test-Path $settings) -and (Select-String -Path $settings -Pattern 'Suite Preset' -SimpleMatch -Quiet) -and (Select-String -Path $settings -Pattern 'Preset 10' -SimpleMatch -Quiet)
+Write-Host ("[WHEEL] {0} r5_presets_on_disk: {1}" -f $(if ($kept) { 'PASS' } else { 'FAIL' }), $(if ($kept) { 'the ten presets are in the settings file' } else { "not found in $settings" }))
 Write-Host '--- server'
 Get-Content "$out\server.txt" -ErrorAction SilentlyContinue | Select-String 'PASS|FAIL|DONE|error' | ForEach-Object { $_.Line }
 Write-Host "Results in $out (character restored: $restored)"
