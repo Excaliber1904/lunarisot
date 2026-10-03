@@ -335,9 +335,10 @@ function apply_tibiaot_settings(): void
 		// Canary updates players_online on every login/logout (tibiaot_players_online.lua); no cache, so the list
 		// always matches the header count (the query is a small indexed join).
 		'online_cache_ttl' => '0',
-		// Staff never show as online (system/functions_custom.php); the Team page therefore shows neither
-		// online status nor last login, which would reveal when a gamemaster/god is playing.
-		'team_status' => 'false',
+		// Staff never show as online elsewhere (system/functions_custom.php). Our Team shows the online state of its listed
+		// (not hidden) Tutors, Senior Tutors, Gamemasters and Community Managers, never a god's (owner, 2026-10-03,
+		// D-W16; system/pages/team.php); no last login.
+		'team_status' => 'true',
 		'team_lastlogin' => 'false',
 		'online_datacenter' => env_or('TIBIAOT_DATACENTER', 'United States'),
 		'account_countries_most_popular' => 'us,ca,br,mx,gb',
@@ -552,6 +553,8 @@ foreach ([
 	['terms', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
 	['refunds', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
 	['privacy', '{% if config.lua.ownerEmail %}<a href="mailto:{{ config.lua.ownerEmail }}">{{ config.lua.ownerEmail }}</a>{% else %}our support e-mail (shown here before the launch){% endif %}', '{{ lunaris_contact() }}'],
+	// MyAAC's "Support List" is "Our Team" (website chat 2; the address stays /team)
+	['rules', '<li><b>Never pretend to be staff.</b> The <a href="{{ getLink(\'team\') }}">Support List</a> shows who our staff are.</li>', '<li><b>Never pretend to be staff.</b> <a href="{{ getLink(\'team\') }}">Our Team</a> shows who our staff are.</li>'],
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
@@ -628,6 +631,36 @@ if ($menuVersion < 2) {
 	$pdo->exec("INSERT INTO myaac_config (`name`, `value`) VALUES ('lunaris_menu_version', '2') ON DUPLICATE KEY UPDATE `value` = '2'");
 	echo "Menu: the Changelog is on (the theme shows it from the launch).\n";
 }
+
+// Support and the FAQ (website chat 2, Part 2): the Support page under Account, right after the Server Rules (plugin
+// lunaris-site, /support), added only when missing; MyAAC's "Support List" is "Our Team" (the address stays /team).
+foreach (['tibiacom'] as $menuTemplate) {
+	$menuExists->execute([$menuTemplate, 'support']);
+	if ((int)$menuExists->fetchColumn() === 0) {
+		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'rules' AND `category` = 2");
+		$after->execute([$menuTemplate]);
+		$position = (int)($after->fetchColumn() ?: 3) + 1;
+		$pdo->prepare('UPDATE myaac_menu SET ordering = ordering + 1 WHERE `template` = ? AND `category` = 2 AND ordering >= ?')->execute([$menuTemplate, $position]);
+		$insertMenu->execute([$menuTemplate, 'Support', 'support', 2, $position]);
+	}
+}
+$pdo->exec("UPDATE myaac_menu SET name = 'Our Team' WHERE link = 'team' AND name = 'Support List'");
+// Our entries, each added ONCE by its key (myaac_lunaris_seed remembers it): an entry the owner edits, hides or deletes
+// later is never touched again, and a new key in the file reaches existing sites. FAQ: setup/faq-entries.php, after
+// the entries already there; MyAAC's demo entry ("What is this?") is hidden while unedited.
+$pdo->exec("CREATE TABLE IF NOT EXISTS `myaac_lunaris_seed` (`kind` VARCHAR(20) NOT NULL, `seed_key` VARCHAR(64) NOT NULL, `row_id` INT NOT NULL DEFAULT 0, `created_at` INT NOT NULL DEFAULT 0, PRIMARY KEY (`kind`, `seed_key`)) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4");
+$seeded = $pdo->prepare('SELECT COUNT(*) FROM `myaac_lunaris_seed` WHERE `kind` = ? AND `seed_key` = ?');
+$rememberSeed = $pdo->prepare('INSERT INTO `myaac_lunaris_seed` (`kind`, `seed_key`, `row_id`, `created_at`) VALUES (?, ?, ?, UNIX_TIMESTAMP())');
+$faqOrdering = (int)$pdo->query('SELECT COALESCE(MAX(`ordering`), 0) FROM `myaac_faq`')->fetchColumn();
+$addFaq = $pdo->prepare('INSERT INTO `myaac_faq` (`question`, `answer`, `ordering`, `hide`) VALUES (?, ?, ?, 0)');
+foreach (require __DIR__ . '/faq-entries.php' as $seedKey => [$question, $answer]) {
+	$seeded->execute(['faq', $seedKey]);
+	if ((int)$seeded->fetchColumn() === 0) {
+		$addFaq->execute([$question, $answer, ++$faqOrdering]);
+		$rememberSeed->execute(['faq', $seedKey, (int)$pdo->lastInsertId()]);
+	}
+}
+$pdo->exec("UPDATE `myaac_faq` SET `hide` = 1 WHERE `question` = 'What is this?' AND `answer` = 'This is website for OTS powered by MyAAC.'");
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

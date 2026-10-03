@@ -1,0 +1,68 @@
+{# LunarisOT: the FAQ (replaces MyAAC's system/templates/faq.html.twig for this template; website chat 2, Part 2). Shown on
+   /faq and inside the Support page (embedded). Each question opens its answer (a <details>, so it works without
+   JavaScript: then every question is listed and opens on a click). With JavaScript a search box filters as you type.
+   Answers go through lunaris_faq (plugins/lunaris-site/lib/Faq.php: a few marks, our own links, the support e-mail and
+   Discord from their one place). An admin keeps MyAAC's Edit, Delete, Hide and Move buttons (the same forms and fields). #}
+{% set lxEmbedded = embedded is defined and embedded %}
+<div class="lx-faq" data-lx-faq>
+	<p class="lx-faq__search" data-lx-faq-search hidden>
+		<label class="lx-faq__label" for="lx-faq-q{{ lxEmbedded ? '-s' : '' }}">Search the Questions</label>
+		<input type="search" id="lx-faq-q{{ lxEmbedded ? '-s' : '' }}" class="lx-faq__input" placeholder="For example: refund, houses, Helper" autocomplete="off" />
+	</p>
+	<p class="lx-faq__none" data-lx-faq-none hidden>No question matches. Try another word, or ask in the game's Help channel.</p>
+	<div class="lx-faq__list">
+	{% set i = 0 %}
+	{% for faq in faqs %}
+		{% set i = i + 1 %}
+		<details class="lx-faq__item{% if faq.hide is defined and faq.hide == 1 %} is-hidden{% endif %}" id="faq-{{ faq.id }}" data-lx-faq-item>
+			<summary class="lx-faq__q">{{ faq.question }}{% if faq.hide is defined and faq.hide == 1 %} <span class="lx-badge">Hidden</span>{% endif %}</summary>
+			<div class="lx-faq__a">{{ faq.answer|lunaris_faq }}</div>
+			{% if canEdit %}
+			<div class="lx-faq__admin">
+				<form method="post" id="faq_edit_{{ i }}">{{ csrf() }}<input type="hidden" name="action" value="edit" /><input type="hidden" name="id" value="{{ faq.id }}" /><button type="submit" class="lx-btn lx-btn--small">Edit</button></form>
+				<form method="post" id="faq_delete_{{ i }}" onsubmit="return confirm('Delete this question?');">{{ csrf() }}<input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value="{{ faq.id }}" /><button type="submit" class="lx-btn lx-btn--small">Delete</button></form>
+				<form method="post" id="faq_hide_{{ i }}">{{ csrf() }}<input type="hidden" name="action" value="hide" /><input type="hidden" name="id" value="{{ faq.id }}" /><button type="submit" class="lx-btn lx-btn--small">{% if faq.hide != 1 %}Hide{% else %}Show{% endif %}</button></form>
+				{% if i != 1 %}<form method="post" id="faq_moveup_{{ i }}">{{ csrf() }}<input type="hidden" name="action" value="moveup" /><input type="hidden" name="id" value="{{ faq.id }}" /><button type="submit" class="lx-btn lx-btn--small">Move Up</button></form>{% endif %}
+				{% if i != last %}<form method="post" id="faq_movedown_{{ i }}">{{ csrf() }}<input type="hidden" name="action" value="movedown" /><input type="hidden" name="id" value="{{ faq.id }}" /><button type="submit" class="lx-btn lx-btn--small">Move Down</button></form>{% endif %}
+			</div>
+			{% endif %}
+		</details>
+	{% endfor %}
+	</div>
+	{% if not lxEmbedded %}
+	<p class="lx-faq__more">Didn't find it? The <a href="{{ getLink('support') }}">Support</a> page says who helps and how to reach us.</p>
+	{% endif %}
+</div>
+<script>
+(function () {
+	// the search box (shown only with JavaScript) hides the questions that don't hold every word typed and opens the rest;
+	// the launch time also gets the reader's own clock
+	var faq = document.currentScript && document.currentScript.previousElementSibling;
+	if (!faq || !faq.hasAttribute('data-lx-faq')) { return; }
+	Array.prototype.forEach.call(faq.querySelectorAll('.lx-localtime[data-utc]'), function (el) {
+		var at = new Date(el.getAttribute('data-utc'));
+		if (isNaN(at.getTime()) || !window.Intl) { return; }
+		try {
+			el.textContent = ' That is ' + at.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' where you are.';
+		} catch (e) { /* an old browser: the US Eastern and UTC times stay */ }
+	});
+	var box = faq.querySelector('[data-lx-faq-search]');
+	var input = box && box.querySelector('input');
+	var none = faq.querySelector('[data-lx-faq-none]');
+	var items = Array.prototype.slice.call(faq.querySelectorAll('[data-lx-faq-item]'));
+	if (!input || !items.length) { return; }
+	box.hidden = false;
+	var texts = items.map(function (item) { return (item.textContent || '').toLowerCase(); });
+	input.addEventListener('input', function () {
+		var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+		var shown = 0;
+		items.forEach(function (item, n) {
+			var match = words.every(function (w) { return texts[n].indexOf(w) !== -1; });
+			item.hidden = !match;
+			item.open = match && words.length > 0;
+			if (match) { shown++; }
+		});
+		if (none) { none.hidden = shown > 0; }
+	});
+})();
+</script>

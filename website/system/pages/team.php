@@ -9,7 +9,10 @@
  * @link      https://my-aac.org
  */
 defined('MYAAC') or die('Direct access not allowed!');
-$title = 'Support List';
+// TibiaOT (website chat 2): "Our Team" (the address stays /team): role cards, each member's languages (Admin > Settings >
+// LunarisOT Support, plugins/lunaris-site/lib/Contact.php) and how to tell real staff (templates/tibiacom/team.html.twig).
+$title = 'Our Team';
+$tibiaotTeamLanguages = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::languages() : [];
 
 if(setting('core.account_country'))
 	require SYSTEM . 'countries.conf.php';
@@ -57,7 +60,11 @@ foreach($groupList as $id => $group)
 			'group_name' => $group->getName(),
 			'player' => $member,
 			'outfit' => setting('core.team_outfit') ? tibiaot_outfit_url((int)$member->getLookType(), $outfit_addons ? (int)$member->getLookAddons() : 0, (int)$member->getLookHead(), (int)$member->getLookBody(), (int)$member->getLookLegs(), (int)$member->getLookFeet(), true) : null, // TibiaOT: our animated pictures, the figure only (the theme's tile scales it up, centred)
-			'status' => setting('core.team_status') ? $member->isOnlinePublic() : null,
+			// TibiaOT: staff never count as online elsewhere (isOnlinePublic); here, with team_status on, a listed staff
+			// character shows its real state (hidden ones are never listed for visitors), except a god's (owner,
+			// 2026-10-03, D-W16: "Show online/offline for game master and tutors and cm's but not god")
+			'status' => setting('core.team_status') && $id < 6 ? $member->isOnline() : null,
+			'languages' => $tibiaotTeamLanguages[mb_strtolower($member->getName())] ?? [],
 			'link' => getPlayerLink($member->getName()),
 			'flag_image' => setting('core.account_country') ? getFlagImage($member->getAccount()->getCountry()) : null,
 			'world_name' => (setting('core.multiworld') || setting('core.team_world')) ? getWorldName($member->getWorldId()) : null,
@@ -66,6 +73,7 @@ foreach($groupList as $id => $group)
 	}
 
 	$groupMember[] = array(
+		'group_id' => $id, // TibiaOT: the role card's text (team.html.twig)
 		'group_name' => $group->getName(),
 		'members' => $members
 	);

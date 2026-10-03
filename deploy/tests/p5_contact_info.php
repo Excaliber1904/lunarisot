@@ -90,6 +90,8 @@ $points = [
 	'/refunds' => ['email' => true],
 	'/privacy' => ['email' => true],
 	'/account/lost' => ['email' => true],
+	'/support' => ['email' => true, 'discord' => true, 'channels' => ['#help', '#bug-reports', '#open-a-ticket']],
+	'/faq' => ['email' => true, 'discord' => true, 'channels' => ['#general']],
 ];
 
 /**

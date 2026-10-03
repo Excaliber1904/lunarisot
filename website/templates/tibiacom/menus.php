@@ -13,6 +13,7 @@ return [
 		'Create Account' => 'account/create',
 		'Lost Account?' => 'account/lost',
 		'Server Rules' => 'rules',
+		'Support' => 'support',
 		'Downloads' => 'downloads',
 	],
 	MENU_CATEGORY_COMMUNITY => [
@@ -26,7 +27,7 @@ return [
 		'Houses' => 'houses',
 		'Guilds' => 'guilds',
 		'Bans' => 'bans',
-		'Support List' => 'team',
+		'Our Team' => 'team',
 	],
 	MENU_CATEGORY_LIBRARY => [
 		'Server Info' => 'server-info',

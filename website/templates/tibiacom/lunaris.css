@@ -1508,9 +1508,62 @@ a.lx-guilds__card:hover { border-color: var(--lx-frame); background: #fff8e8; te
 .lx-team__who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .lx-team__who b { font-size: 15px; }
 .lx-team__who small { color: var(--lx-ink-soft); font-size: 12.5px; }
+/* Our Team (website chat 2): what each role does, languages on the cards, how to tell real staff */
+.lx-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; margin: 0 0 6px; padding: 0; list-style: none; }
+.lx-roles__role { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); background: var(--lx-paper-4); font-size: 13px; line-height: 1.45; }
+.lx-roles__role b { display: block; margin-bottom: 1px; font-family: var(--lx-title); font-size: 15px; font-weight: normal; letter-spacing: .4px; }
+.lx-team__langs { display: flex; flex-wrap: wrap; gap: 4px; }
+.lx-team__lang { padding: 0 8px; border: 1px solid rgba(120, 88, 36, .4); border-radius: 999px; color: var(--lx-ink-soft); font-size: 11.5px; font-weight: 600; line-height: 1.7; }
+.lx-team__real { font-size: 13.5px; }
 
 /* Bans */
 .lx-bans__who a { font-weight: 700; }
+
+/* Support (website chat 2): the promise, six topic tiles, the ways to reach us; plugins/lunaris-site/lib/Support.php */
+.lx-help .lx-help__lead p { font-size: 14px; }
+.lx-help .lx-help__warn { font-size: 14px; }
+.lx-help__topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lx-help__topic { display: flex; flex-direction: column; padding: 12px; }
+.Content .BoxContent .lx-help__title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.lx-help__title .lx-sprite { width: 32px; height: 32px; }
+.lx-help__lines { margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.lx-help__lines li + li { margin-top: 4px; }
+.Content .BoxContent .lx-help__pages { margin: auto 0 0; padding-top: 4px; }
+.lx-help__pages a, .lx-help__pages a:visited { min-height: 28px; padding: 1px 10px; font-size: 12.5px; }
+.lx-help__ways { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lx-help__way { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); background: var(--lx-paper-4); }
+.lx-help__way > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+.lx-help__way > div > b { font-family: var(--lx-title); font-size: 16px; font-weight: normal; letter-spacing: .4px; }
+.lx-help__way .lx-help__discord { margin-top: 4px; border-color: #8891f2; background: linear-gradient(180deg, #6974f5, #4752c4); color: #fff; }
+.lx-help__staff { font-size: 13.5px; }
+.lx-help__jump .lx-sprite { width: 24px; height: 24px; }
+.lx-help .site-anchor { scroll-margin-top: 70px; }
+@media (max-width: 600px) { .lx-help__topics { grid-template-columns: minmax(0, 1fr); } .lx-help__way { padding: 9px 10px; } }
+
+/* the FAQ (website chat 2): a search box, each question opens its answer; templates/tibiacom/faq.html.twig */
+.lx-faq__search { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; }
+.lx-faq__search[hidden], .lx-faq__none[hidden], .lx-faq__item[hidden] { display: none; }
+.lx-faq__label { color: var(--lx-ink-soft); font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; }
+.lx-faq__input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid rgba(120, 88, 36, .45); border-radius: var(--lx-radius); background: #fffaf0; color: var(--lx-ink); font: 14px/1.4 var(--lx-text); }
+.lx-faq__input:focus { outline: 2px solid var(--lx-gold); outline-offset: 1px; }
+.lx-faq__none { margin: 0 0 10px; color: var(--lx-ink-soft); font-size: 13.5px; }
+.lx-faq__list { border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); overflow: hidden; background: var(--lx-paper-4); }
+.lx-faq__item + .lx-faq__item { border-top: 1px solid rgba(120, 88, 36, .16); }
+.lx-faq__item:nth-child(even) { background: rgba(227, 207, 171, .3); }
+.lx-faq__item.is-hidden { opacity: .6; }
+.lx-faq__q { position: relative; padding: 10px 36px 10px 12px; color: var(--lx-ink); font-size: 14px; font-weight: 700; line-height: 1.4; list-style: none; cursor: pointer; }
+.lx-faq__q::-webkit-details-marker { display: none; }
+.lx-faq__q::after { content: '+'; position: absolute; right: 12px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border: 1px solid rgba(120, 88, 36, .45); border-radius: 50%; color: var(--lx-ink-soft); font: bold 14px/19px var(--lx-text); text-align: center; }
+.lx-faq__item[open] > .lx-faq__q::after { content: '\2212'; }
+.lx-faq__q:hover { color: var(--lx-link); }
+.lx-faq__q:focus-visible { outline: 2px solid var(--lx-gold); outline-offset: -2px; }
+.lx-faq__a { padding: 0 12px 12px; color: var(--lx-ink); font-size: 13.5px; line-height: 1.6; }
+.lx-faq__a .lx-localtime { font-weight: normal; }
+.lx-faq__admin { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+.lx-faq__admin form { margin: 0; }
+.lx-faq__more { margin: 10px 0 0; font-size: 13px; }
+.lx-faq__form { margin: 0 0 14px; }
+.lx-faq__form textarea { min-height: 110px; resize: vertical; }
 
 /* the Changelog: kind and place as badges, the date, the text */
 .lx-changes { margin: 0; padding: 0; list-style: none; border: 1px solid rgba(120, 88, 36, .2); border-radius: var(--lx-radius); overflow: hidden; }

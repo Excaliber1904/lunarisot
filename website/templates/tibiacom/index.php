@@ -95,6 +95,7 @@ $lxPageIcons = [
 	'guilds' => 3422, 'bans' => 3266, 'team' => 2818, 'monsters' => 3420, 'creatures' => 3420, 'spells' => 3059,
 	'commands' => 2850, 'server-info' => 2822, 'coins' => 3043, 'vip' => 22721, 'founder' => 3229,
 	'where-your-money-goes' => 3031, 'gifts' => 5674, 'change-log' => 7994, 'changelog' => 7994,
+	'support' => 3505, 'faq' => 2816,
 ];
 $lxPageIcon = $lxPageIcons[$lxPageKey] ?? 2817;
 if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']))) {
@@ -287,6 +288,7 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 				<a href="<?php echo $lxE(getLink('terms')); ?>">Terms</a>
 				<a href="<?php echo $lxE(getLink('refunds')); ?>">Refunds</a>
 				<a href="<?php echo $lxE(getLink('privacy')); ?>">Privacy</a>
+				<a href="<?php echo $lxE(getLink('support')); ?>">Support</a>
 			</nav>
 			<p class="lx-footer__note">Not affiliated with CipSoft GmbH.</p>
 <?php if ($lxFooter) { ?>

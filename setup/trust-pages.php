@@ -45,7 +45,7 @@ return [
 <ul>
 <li>No harassment, hate speech or threats.</li>
 <li>No spam, and no advertising for other servers.</li>
-<li><b>Never pretend to be staff.</b> The <a href="{{ getLink('team') }}">Support List</a> shows who our staff are.</li>
+<li><b>Never pretend to be staff.</b> <a href="{{ getLink('team') }}">Our Team</a> shows who our staff are.</li>
 <li><b>Staff never ask for your password.</b> Anyone who does is not staff.</li>
 </ul>
 <h3>4. Accounts and Trading</h3>

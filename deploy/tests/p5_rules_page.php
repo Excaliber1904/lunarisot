@@ -116,7 +116,7 @@ $seen = [];
 foreach ($links as [, $href, $label]) {
 	[$code, $page] = get(html_entity_decode($href));
 	$seen[] = "$label $code";
-	$ok = $ok && $code === 200 && str_contains($page, $label === 'Support List' ? 'Support List' : $label);
+	$ok = $ok && $code === 200 && str_contains($page, $label);
 }
 check($ok, 'its links open: ' . implode(', ', $seen));
 

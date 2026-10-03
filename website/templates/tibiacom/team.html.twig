@@ -1,21 +1,34 @@
-{# LunarisOT: the Support List (replaces MyAAC's system/templates/team.html.twig for this template): each group with its
-   members as cards (outfit in a framed tile, name, online state, last login as the settings say), the highest group
-   first; nothing floats over the rows any more. #}
+{# LunarisOT: Our Team (replaces MyAAC's system/templates/team.html.twig for this template; MyAAC's "Support List"; website
+   chat 2, Part 2). Three boxes: what each staff role does (the game's groups, data/XML/groups.xml, and the account types
+   of deploy/GM-HANDBOOK.md), the members as cards by role (outfit, name, languages from Admin > Settings > LunarisOT
+   Support, the online state when the team_status setting is on, never a god's: D-W16), and how to tell real staff (what the game shows:
+   Player::getDescription names the role of a gamemaster, community manager or god instead of a level; the Help channel
+   shows staff in orange). The address stays /team: the Server Rules link to it. #}
+{% set lxRoles = {
+	6: {name: 'God', icon: 3011, does: 'The owner. Runs the server, the website, the Store and payments.'},
+	5: {name: 'Community Manager', icon: 15827, does: 'A Gamemaster\'s powers in the game, and helps run our Discord.'},
+	4: {name: 'Gamemaster', icon: 5460, does: 'Reads reports, runs team checks for bots, locks bad names and gives bans. Helps with accounts and bugs. Can\'t fight or pick up items.'},
+	3: {name: 'Senior Tutor', icon: 3059, does: 'An experienced Tutor. Can also write in red for important notes.'},
+	2: {name: 'Tutor', icon: 2816, does: 'Answers questions in the game\'s Help channel, in orange. Can mute a player who misuses it.'}
+} %}
 {% set groups = groupmember|reverse|filter(g => g.members is not empty) %}
-{% set title %}<img class="lx-sprite site-pic" src="images/items/2818.png" width="24" height="24" alt="" />Our Team{% endset %}
+<div class="lx-lead"><p><b>Our team runs {{ config.lua.serverName }} and helps players.</b> Only the characters on this page are staff.</p><p><b>Staff never ask for your password.</b> Need help? See <a href="{{ getLink('support') }}">Support</a>.</p></div>
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/6579.png" width="24" height="24" alt="" />The Team{% endset %}
 {% set content %}
 {% if groups is empty %}
 <div class="lx-empty"><img src="images/items/2818.png" width="32" height="32" alt="" /><p>No team members are listed yet.</p></div>
 {% else %}
 {% for group in groups %}
-<h3 class="lx-team__group">{{ group.group_name|capitalize }}</h3>
+<h3 class="lx-team__group">{{ lxRoles[group.group_id].name ?? group.group_name|capitalize }}</h3>
 <ul class="lx-team">
 	{% for member in group.members %}
 	<li class="lx-team__member">
 		{% if setting('core.team_outfit') %}<span class="lx-tile lx-tile--lg lx-team__outfit"><img src="{{ member.outfit }}" alt="" width="68" height="68" loading="lazy" /></span>{% endif %}
 		<span class="lx-team__who">
 			<b>{% if setting('core.account_country') %}{{ member.flag_image|raw }} {% endif %}{{ member.link|raw }}</b>
-			{% if setting('core.team_status') %}{% if member.status %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-muted">Offline</span>{% endif %}{% endif %}
+			{% if setting('core.team_status') and member.status is not null %}{% if member.status %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-muted">Offline</span>{% endif %}{% endif %}
+			{% if member.languages is defined and member.languages is not empty %}<span class="lx-team__langs" aria-label="Languages">{% for language in member.languages %}<span class="lx-team__lang">{{ language }}</span>{% endfor %}</span>{% endif %}
 			{% if setting('core.multiworld') or setting('core.team_world') %}<small>{{ member.world_name }}</small>{% endif %}
 			{% if setting('core.team_lastlogin') %}<small>Last Login: {{ member.last_login }}</small>{% endif %}
 		</span>
@@ -24,5 +37,31 @@
 </ul>
 {% endfor %}
 {% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+<br/>
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2818.png" width="24" height="24" alt="" />Who Does What{% endset %}
+{% set content %}
+<ul class="lx-roles">
+	{% for id, role in lxRoles %}
+	<li class="lx-roles__role">
+		<img class="lx-sprite" src="images/items/{{ role.icon }}.png" width="32" height="32" alt="" />
+		<span><b>{{ role.name }}</b>{{ role.does }}</span>
+	</li>
+	{% endfor %}
+</ul>
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+<br/>
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2821.png" width="24" height="24" alt="" />How to Tell Real Staff{% endset %}
+{% set content %}
+<ul class="lx-check lx-team__real">
+	<li><b>Check the name on this page.</b> Anyone else who says they are staff is not.</li>
+	<li><b>Look at them in the game.</b> A Gamemaster, Community Manager or God shows its role instead of a level, for example: <code>You see Name. He is gamemaster.</code></li>
+	<li><b>Tutors look like other players</b>, with a level and a vocation: check their name here. In the Help channel our team writes in orange.</li>
+	<li><b>Staff never ask for your password</b>, and never ask you to log in on another website.</li>
+</ul>
 {% endset %}
 {% include 'tables.headline.html.twig' %}

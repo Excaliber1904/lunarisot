@@ -1,0 +1,20 @@
+{# LunarisOT: the FAQ editor for admins on /faq (replaces MyAAC's system/templates/faq.form.html.twig for this template).
+   The same form and fields (csrf, id, question, answer, the action in the address); MyAAC's form cut questions at 29
+   letters and answers at 300, so our longer entries could not be edited: now the table's own limits (255 / 1,020). #}
+<form method="post" action="{{ link }}" class="lx-card lx-faq__form">
+	{{ csrf() }}
+	{% if action == 'edit' %}
+		<input type="hidden" name="id" value="{{ id }}" />
+	{% endif %}
+	<h3 class="lx-h lx-h--sm">{% if action == 'edit' %}Edit a Question{% else %}Add a Question{% endif %}</h3>
+	<p class="lx-field">
+		<label class="lx-field__label" for="lx-faq-question">Question</label>
+		<input class="lx-field__input" id="lx-faq-question" name="question" value="{% if question is not null %}{{ question }}{% endif %}" maxlength="255" />
+	</p>
+	<p class="lx-field">
+		<label class="lx-field__label" for="lx-faq-answer">Answer</label>
+		<textarea class="lx-field__input" id="lx-faq-answer" name="answer" maxlength="1020" rows="5">{% if answer is not null %}{{ answer }}{% endif %}</textarea>
+		<span class="lx-field__help">Two or three short lines. Allowed: &lt;b&gt;, &lt;i&gt;, &lt;code&gt;, &lt;br&gt;, links to our own pages (&lt;a href="/refunds"&gt;Refunds&lt;/a&gt;); {contact} = the support e-mail; [discord]...[/discord] = only while the Discord invite is set; {launch} = the launch time (shown until the launch).</span>
+	</p>
+	<p class="lx-form__actions"><button type="submit" class="lx-btn lx-btn--gold">{% if action == 'edit' %}Save{% else %}Add{% endif %}</button></p>
+</form>
