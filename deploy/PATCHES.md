@@ -6,7 +6,8 @@ ever update either one.
 ## Canary (game server)
 
 Custom files live in `deploy/server-overrides/` and are copied over the server by `install.sh` (and were
-copied into the local `server/`). Nothing in Canary's own C++ is changed; the official release binary is used.
+copied into the local `server/`). Canary's own C++ is changed only for the Wheel of Destiny (owner D54, D55): diffs on
+the release source, built by our own script ("Our own engine build" below); everything else is the release's code.
 
 | File | Why |
 |---|---|
@@ -208,8 +209,64 @@ keeps the exe in the build folder; `-Install` puts it in `server\canary.exe` aft
 back. Owner-approved plan and downloads: `deploy/WHEEL-ENGINE-PLAN.md`, D55. First build (no fixes, 2026-10-03): it
 compiles with MSVC 14.44 (Canary's release used 14.51), 8.6 MB; it starts with no warnings and passes the wheel suite.
 
+Each fix is made the same way with `deploy/canary/make-fix.ps1` (`-Start -Name <fix> -Files src\...` builds the base
+with the fixes that sort before it; `-Name <fix>` writes the diff and checks that every fix still applies in order).
+Names sort in the order they apply: `00-` Canary's own upstream fixes, then the plan's lists A (security), B (Canary's
+bugs), C (15.11 values), D (with a datapack half). Installed 2026-10-03 with all 35; tests: `p4_wheel_data` 19/19 (the
+wheel functions translated from this source), `p4_wheel_codec` 45/45, `p4_wheel_engine` 6/6, and the wheel suite
+(`deploy/ltc/feasibility/wheel-run.ps1`: a test client playing "Wheel Tester", saves and gem actions as the window sends
+them and crafted ones as a modified client would) 34/34 client and 27/27 server checks. Server messages for refusals
+are plain sentences in the status bar; the client window shows the save refusal's reason.
+
 | Fix (`deploy/canary/fixes/`) | Change |
 |---|---|
+| `00-upstream-4117.diff` (`player_wheel.cpp`) | **Canary #4117**, taken as it is (plan B7): a spell's grade I effects stay at grade II (area, extra target, duration). Sap Strength lost its larger area and Divine Dazzle its extra target at grade II. |
+| `00-upstream-4118.diff` (`player_wheel.cpp`) | **Canary #4118**, as it is (plan B6, first half): a dismantled gem leaves its vessel and its bonus goes (it stayed). `00-` makes both apply before ours. |
+| `a01-workshop-mod-id.diff` (`player_wheel.cpp`) | **Security:** the Fragment Workshop used the mod id a client sends as a position in the grade arrays with no bounds check (a modified client could read and write past them). Only the two fragment kinds and the player's own mod ids (the lists the wheel message carries) are taken. Suite `r3_foreign_mod_ids` (nothing changed, nothing taken, the server answers on). |
+| `a02-save-check.diff` (`player_wheel.cpp`) | **Security:** a save was checked slice by slice against the wheel as it was, ring by ring with retries: a crafted save could keep slices cut off from the centre, and a slice that failed kept its old points. The save is read whole and checked as a whole on the wheel it asks for (each slice within its maximum, the total within the points, every slice reached from the centre through full slices with its minimum total, each gem in its own vessel): all or nothing, with "Your wheel was not saved: ..." and the real wheel sent back. Suite `r2_cut_refused`, `r2_order_refused`, `r2_total_refused`. |
+| `a03-points-level-change.diff` (`player_wheel.cpp`/`.hpp`, `player.cpp`, `player_functions.cpp`) | **Security:** after a level loss the unused points wrapped round (uint16), so a save could fill the wheel past the points, and the bonuses were never worked out again on a level change. The points are counted without wrapping (`getAvailablePoints`, `getSpentPoints`, `isOverPointLimit`); the bonuses are recalculated on every level change (and Lua `setLevel`); a wheel over its points gives nothing until points come out (real Tibia; the window says so). Suite `r2_over_limit_*`, server T+45 and T+55 (mana and capacity go and come back). |
+| `a04-place-rule.diff` (`player_wheel.cpp`/`.hpp`, `game.cpp`) | **Security:** the options byte ("may only add") was never enforced, and gem and fragment actions had no level, promotion or Premium check. Outside a protection zone a save may only add points and keeps every vessel's gem; Gem Atelier and Fragment Workshop actions need a wheel the player can use and a protection zone (owner D55), each refusal with a message. Suite `r2_outside_take_refused`, `r2_outside_add_kept`, `r2_outside_gem_refused`. |
+| `a05-protection-zone.diff` (`player_wheel.cpp`/`.hpp`) | The "near a temple" test took a strip 3 squares wide and 21 tall through each temple's centre on any floor: any protection zone now (owner D55: temples, depots, houses, boats). Suite `r2_outside_options`, `r2_any_protection_zone` (a temple square the old test missed). |
+| `a06-gem-index.diff` (`player_wheel.cpp`, `game.cpp`/`.hpp`, `protocolgame.cpp`) | Gem actions read the gem's number as one byte while OTClient (and our client) send two: a gem past the 256th was the wrong gem. Two bytes are read when two come (an exact count of what is left, the arithmetic `parseAutoWalk` uses), one otherwise (both clients work); at most 600 revealed gems (13.40); no index stands for "gone" any more (a socketed gem missing from the list is left out). Suite `r3_two_byte_index`, `r3_one_byte_lock`, `r3_two_byte_lock`. |
+| `a07-atelier-checks.diff` (`player_wheel.cpp`) | A reveal or upgrade took the gold first, so a failed step could keep it, and every refusal was silent. Everything is checked first (the gem, gold with the bank, fragments with the stash, the gem limit, the grade), gold of a step that fails after it goes back to the bank, and each refusal says why ("Revealing this gem costs 125,000 gold (your bank counts too).", "This gem is locked: unlock it first.", "You cannot carry the fragments: ..."). Suite `r3_reveal_no_gold`, `r3_reveal`, server T+98.5/T+102.5. |
+| `b01-gift-of-life-rearm.diff` (`player_wheel.cpp`) | Gift of Life worked once: its countdown stopped at its last second. It reaches 0 and re-arms (30 / 20 / 10 h by stage); the client is told. Server T+160, suite `r4_gift_of_life_told`. |
+| `b02-gift-of-life-countdown.diff` (`player_wheel.cpp`/`.hpp`, `game.cpp`) | Its countdown ran everywhere, agony damage could trigger it, and the client was not told when it paused. It counts only in a fight outside protection zones, never fires on agony, and the client gets the paused or running state when it changes. Server T+155, suite `r4_gift_of_life_told`. |
+| `b03-revelation-mastery-once.diff` (`wheel_gems.cpp`) | The 16 revelation mastery supreme mods added their points twice (at once and through their strategy): once. `p4_wheel_data` (no second entries). |
+| `b04-grade-four-revelation.diff` (`player_wheel.cpp`) | Every grade IV mod added a point to every domain's revelation besides its point to spend: only the point to spend (real Tibia). Suite `r3_grade_iv` and server T+133 (249 Blue points and a grade IV mod: no stage). |
+| `b05-revelation-stages.diff` (`player_wheel.cpp`) | Combat Mastery's stage was set twice (stage 2 at 250 points); Drain Body's spells were added once too often (a stage high). Server T+86 (300 Blue points: stage 1). |
+| `b06-rotate-socketed-gem.diff` (`player_wheel.cpp`) | Switching a socketed gem's domain left a copy in its vessel, bonus and all: the vessel is emptied, as #4118 does for a dismantled gem. Suite `r3_rotate_empties_vessel`. |
+| `b08-slot-3-neighbour.diff` (`player_wheel.cpp`) | Slice 3's neighbour list named slice 8 twice and missed slice 2: slice 2 added (codes from the official planner load as they are). Suite `r2_slot3_through_2`, `p4_wheel_codec`. |
+| `b09-starter-gems.diff` (`player_wheel.cpp`) | The 8 starter gems showed only after the next login: at once. Suite `r3_starter_gems_at_once`. |
+| `b10-last-gem.diff` (`player_wheel.cpp`) | The last gem of a domain could be dismantled: refused ("The last gem of a domain cannot be dismantled."), as in real Tibia; the window blocks it too. |
+| `b11-net-weakness.diff` (`player_wheel.cpp`) | A net weakness from gem mods never added damage taken (it showed in the lists only): it does. |
+| `b12-battle-instinct-melee.diff` (`player.cpp`) | Battle Instinct worked out its melee part but nothing added it: sword, axe and club fighting get it. Server T+161 (five monsters: +1 sword, +6 shielding). |
+| `b13-monk-capacity-mods.diff` (`wheel_gems.cpp`) | Monk capacity mods had no monk value, so a monk could roll them for 0: 250 oz with an element, 500 oz alone (real Tibia). `p4_wheel_data`. |
+| `b14-sorcerer-focus-spells.diff` (`io_wheel.cpp`) | The sorcerer's focus spell list held the druid's Eternal Winter and Wrath of Nature, learned through the wheel: removed. `p4_wheel_data`. |
+| `b15-runic-mastery.diff` (`combat.cpp`) | Runic Mastery's 25% roll used `normal_random` (about 15%), and the level-formula runes used the plain magic level, so they never gained: an even 25%, and the raised magic level. |
+| `b16-small-fixes.diff` (`player_wheel.cpp`/`.hpp`, `protocolgame.cpp`) | Points below level 50 wrapped round; an empty supreme list was announced as 23; the Cyclopedia showed the wheel's dodge (x10,000), momentum (x100) and augment cooldowns (/1,000) in the wrong units and its flat damage and healing as 0 (now shown, and in the totals). The Cyclopedia parts are display only. Suite `r2_supreme_list`, `r3_vessel_bonus` (reads the flat damage). |
+| `c01-monk-spell-pairs.diff` (`io_wheel.cpp`) | The monk's spell pairs sat one pair round: Chained Penance on 6 + 21, Sweeping Takedown on 16 + 31, Flurry of Blows on 13 + 29 (the 15.11 client's own slice table). `p4_wheel_data`. |
+| `c02-augment-crit-chance.diff` (`io_wheel.cpp`) | Great Fire Wave I and Sweeping Takedown II added a "+10" critical hit chance (0.10%, shown as +10%); 15.11 has none on augments. Their critical extra damage stays. |
+| `c03-monk-augments.diff` (`io_wheel.cpp`) | Chained Penance II: +18% base damage, keeping grade I's extra target (a second target; 15.11 since 22 July 2025). Flurry of Blows II: +15% (12%). |
+| `c04-vessel-bonus.diff` (`player_wheel.cpp`) | A gem matching its vessel adds damage and healing: +1 for a lesser gem at I and a regular one at II, +2 for a greater one at III (missing). Suite `r3_vessel_bonus`. |
+| `c05-grade-cap.diff` (`player_wheel.cpp`) | A mod on a gem works at most at the grade of the mods before it (missing; the window marks a capped mod). |
+| `c06-supreme-grade-cost.diff` (`player_wheel.cpp`) | A supreme mod to grade III: 12,500,000 gold (12,000,000). Suite `r3_supreme_at_grade_iii`, server T+121.5 (the exact price). |
+| `c07-monk-supreme-values.diff` (`wheel_gems.cpp`) | Focus Serenity's supreme mod -150 s (-300 s); Spirit Mend's 6 / 6 / 7 / 9% by grade (a flat 6%). |
+| `c08-second-mod-pool.diff` (`player_wheel.cpp`) | The second basic mod: resistances only, plain death resistance included (it could be mitigation and never plain death resistance). New gems only. |
+| `c09-monk-quest-everyone.diff` (`player_wheel.cpp`) | The Way of the Monk's 10 points: every vocation that finishes it (15.00; monks only), with the shrines change below. Suite `r4_monk_quest_knight`. |
+| `c10-drain-body-leech.diff` (`player_wheel.cpp`) | Drain Body's mana leech 1 / 2 / 3% (2 / 3 / 4%); its life leech 3 / 4 / 5% as it was. |
+| `d01-divine-grenade.diff` (`player_wheel.cpp`) | Divine Grenade's stage bonus x1.00 / 1.16 / 1.32 (+30 / 60 / 100%, and the spell script multiplied again: x1.69 / 2.56 / 4.00 in all), and its stage cooldown steps 6 + 6 s, so the script can leave its cooldown to the engine (26 / 20 / 14 s as before) and its supreme mod's -2 s works. With the script change below. |
+
+The plan's datapack half (D list, and C9's quest side), in `deploy/server-overrides/` and `server/` as every override:
+
+| File | Change |
+|---|---|
+| `data/scripts/spells/attack/divine_grenade.lua` | D1: no second multiplier (the engine's stage bonus is the only one); its cooldown is the engine's 26 s (26 / 20 / 14 by stage with `d01`, minus its supreme mod's 2 s). |
+| `data/scripts/spells/support/sap_strength.lua` | D2: grade II makes monsters deal 11% less (20%), 15.11's "+1 damage reduction"; the larger area stays (#4117). |
+| `data/scripts/spells/support/magic_shield.lua` | D3: grade I raises the formula's factors (8.6 x level and 8 x magic level instead of 7.6 and 7); it multiplied the whole shield by 1.25. |
+| `data/scripts/spells/attack/executioners_throw.lua` | D4: it hit one target too many (the engine hits the first target, then the count the script returns, `Combat::pickChainTargets`): 3 / 4 / 5 targets by stage. Spiritual Outburst already hits 7 (no target to start from: the engine counts one more), unchanged. |
+| `data/items/items.xml` (2 entries) | D5: the lesser and greater fragments (46625, 46626) had no item entry: names, plurals, 0.05 / 0.10 oz (TibiaWiki), valuables. `p4_wheel_engine`. |
+| `data/libs/functions/gematelier.lua` | D6 (owner D55): a failed gem roll ended that quality's rolls, so fewer gems dropped than the chances say: every roll on its own (influenced monsters: 0.18 lesser gems a kill, it was 0.098). `p4_wheel_engine`. |
+| `data-otservbr-global/scripts/quests/the_way_of_the_monk/shrines.lua` | C9, the quest side: a character who never started stands at the first shrine, so every vocation can walk the Three-Fold Path (only monks started it, through Ambassador Manop on Dawnport). |
 
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 

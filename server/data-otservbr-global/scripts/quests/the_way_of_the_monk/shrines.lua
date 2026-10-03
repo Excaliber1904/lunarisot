@@ -38,8 +38,10 @@ function Shrines.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 				item:transform(50242)
 			end, 30 * 1000)
 
+			-- (a character who never started stands at the first shrine: every vocation may walk the path, as in 15.00,
+			-- and the wheel's 10 points follow; only monks started it, through Ambassador Manop. LunarisOT C9)
 			local shrinesStorage = Storage.Quest.U14_15.TheWayOfTheMonk.ShrinesCount
-			if player:getStorageValue(shrinesStorage) ~= index or player:getLevel() < shrine.level then
+			if math.max(1, player:getStorageValue(shrinesStorage)) ~= index or player:getLevel() < shrine.level then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Three-Fold Path dictates the order of the shrines to visit and when to do this. This is either not the time for this shrine or you are not yet experienced enough to prepare yourself for the gifts of the Merudri.")
 				return false
 			end

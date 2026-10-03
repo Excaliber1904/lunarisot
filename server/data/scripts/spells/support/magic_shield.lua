@@ -9,10 +9,13 @@ function spell.onCastSpell(creature, var)
 	condition:setParameter(CONDITION_PARAM_TICKS, 180000)
 	local player = creature:getPlayer()
 	local grade = player:upgradeSpellsWOD("Magic Shield")
-	local shield = 300 + 7.6 * player:getLevel() + 7 * player:getMagicLevel()
+	-- the wheel's grade I raises the formula's factors (15.11: 8.6 x level and 8 x magic level instead of 7.6 and 7; it
+	-- made the whole shield x1.25, LunarisOT D3)
+	local levelFactor, magicFactor = 7.6, 7
 	if grade >= WHEEL_GRADE_REGULAR then
-		shield = shield * 1.25
+		levelFactor, magicFactor = 8.6, 8
 	end
+	local shield = 300 + levelFactor * player:getLevel() + magicFactor * player:getMagicLevel()
 	if player then
 		condition:setParameter(CONDITION_PARAM_MANASHIELD, math.min(player:getMaxMana(), shield))
 	end

@@ -4,19 +4,10 @@ combatGrenade:setArea(createCombatArea(AREA_CIRCLE2X2))
 combatGrenade:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYDAMAGE)
 
 function onGetFormulaValues(player, level, maglevel)
+	-- (the stage's bonus, x1.00 / 1.16 / 1.32 as in 15.11, is added by the engine: PlayerWheel::checkDivineGrenade;
+	-- this script multiplied by 1.3 / 1.6 / 2.0 on top of it, LunarisOT D1)
 	local min = (level / 5) + (maglevel * 4)
 	local max = (level / 5) + (maglevel * 6)
-
-	local grade = player:upgradeSpellsWOD("Divine Grenade")
-
-	local multiplier = 1.0
-	if grade ~= WHEEL_GRADE_NONE then
-		local multiplierByGrade = { 1.3, 1.6, 2.0 }
-		multiplier = multiplierByGrade[grade]
-	end
-
-	min = min * multiplier
-	max = max * multiplier
 
 	return -min, -max
 end
@@ -75,17 +66,11 @@ function spell.onCastSpell(creature, var)
 		return false
 	end
 
-	local cooldownByGrade = { 26, 20, 14 }
-	local cooldown = cooldownByGrade[grade]
-
 	var.instantName = "Divine Grenade Cast"
 	if combatCast:execute(creature, var) then
 		local target = Creature(var:getNumber())
 		local position = creature:getPosition():getWithinRange(target:getPosition(), 4)
 		position:sendMagicEffect(CONST_ME_DIVINE_GRENADE)
-		local condition = Condition(CONDITION_SPELLCOOLDOWN, CONDITIONID_DEFAULT, 258)
-		condition:setTicks((cooldown * 1000) / configManager.getFloat(configKeys.RATE_SPELL_COOLDOWN))
-		creature:addCondition(condition)
 		return true
 	end
 	return false
@@ -101,7 +86,9 @@ spell:isPremium(true)
 spell:range(7)
 spell:needTarget(true)
 spell:blockWalls(true)
-spell:cooldown(1000) -- Cooldown is calculated on the casting
+-- 26 s; the engine takes off what the wheel gives: 6 s at stage 2, 6 more at stage 3 (26 / 20 / 14, as this script set
+-- them itself before), and the supreme mod's 2 s, which never worked while the script set its own (LunarisOT D1)
+spell:cooldown(26 * 1000)
 spell:groupCooldown(2 * 1000)
 spell:needLearn(true)
 spell:vocation("paladin;true", "royal paladin;true")

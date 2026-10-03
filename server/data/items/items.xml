@@ -77692,6 +77692,16 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="creature products" />
 		<attribute key="weight" value="30" />
 	</item>
+	<item id="46625" article="a" name="lesser fragment" plural="lesser fragments">
+		<attribute key="loottype" value="valuable" />
+		<attribute key="primarytype" value="valuables" />
+		<attribute key="weight" value="5" />
+	</item>
+	<item id="46626" article="a" name="greater fragment" plural="greater fragments">
+		<attribute key="loottype" value="valuable" />
+		<attribute key="primarytype" value="valuables" />
+		<attribute key="weight" value="10" />
+	</item>
 	<item id="46627" article="a" name="crusher">
 		<attribute key="loottype" value="tools"/>
 		<attribute key="showCharges" value="1"/>

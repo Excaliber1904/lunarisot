@@ -8,11 +8,13 @@ local function targetFunction(creature, target)
 		return true
 	end
 
+	-- monsters deal 10% less, 11% less with the wheel's grade II (15.11: "damage reduction +1"; it was 20%, LunarisOT D2;
+	-- grade I's larger area stays at grade II, Canary #4117)
 	local buff = 90
 	if creature and creature:getPlayer() then
 		local grade = creature:upgradeSpellsWOD("Sap Strength")
-		if grade == WHEEL_GRADE_UPGRADED then
-			buff = 80
+		if grade >= WHEEL_GRADE_UPGRADED then
+			buff = 89
 		end
 	end
 

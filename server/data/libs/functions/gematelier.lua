@@ -64,6 +64,8 @@ function Monster:generateGemAtelierLoot()
 		return {}
 	end
 
+	-- every roll on its own (a failed roll ended this quality's rolls, so fewer gems dropped than the chances say;
+	-- LunarisOT D6, owner D55)
 	local loot = {}
 	for _, gemConfig in pairs(config) do
 		local chance = gemConfig.chance[category] or 0
@@ -71,24 +73,18 @@ function Monster:generateGemAtelierLoot()
 		local maxCount = gemConfig.maxCount
 		if chance > 0 then
 			for i = 1, maxCount do
-				local roll = math.random(1, 100000)
-				if roll > chance then
-					goto continue
-				end
-
-				local name = names[math.random(1, #names)]
-				local itemType = ItemType(name)
-				if not itemType then
-					goto continue
-				end
-				if loot[itemType:getId()] then
-					loot[itemType:getId()].count = loot[itemType:getId()].count + 1
-				else
-					loot[itemType:getId()] = { count = 1 }
+				if math.random(1, 100000) <= chance then
+					local itemType = ItemType(names[math.random(1, #names)])
+					if itemType and itemType:getId() ~= 0 then
+						if loot[itemType:getId()] then
+							loot[itemType:getId()].count = loot[itemType:getId()].count + 1
+						else
+							loot[itemType:getId()] = { count = 1 }
+						end
+					end
 				end
 			end
 		end
-		::continue::
 	end
 	return loot
 end

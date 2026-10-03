@@ -26,7 +26,9 @@ function getChainValue(creature)
 		bounces = 2
 	end
 
-	return bounces + 1, 3, false
+	-- the engine hits the first target and then this many more (Combat::pickChainTargets): the bounces (bounces + 1
+	-- made it one too many, LunarisOT D4)
+	return bounces, 3, false
 end
 
 combat:setCallback(CALLBACK_PARAM_CHAINVALUE, "getChainValue")
