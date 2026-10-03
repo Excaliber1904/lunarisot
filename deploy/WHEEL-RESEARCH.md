@@ -914,6 +914,80 @@ didn't understand.
 
 **None has search or automatic path filling.** That is ours to win.
 
+### Build codes: the official format (decoded and tested on tibia.com's live planner)
+
+**The current "v0" code** (since about December 2023): `<V>0<base64url(raw DEFLATE(48 bytes))>`.
+
+**Its parts:**
+- **V** is the vocation letter: K, P, S, D or M.
+- **0** is the format version. A code with 1 there is refused.
+- **base64url:** `A-Z a-z 0-9 - _`, no `=` padding, **no checksum**.
+- **The deflate stream:** raw, with no zlib or gzip header. **Any** valid stream is accepted: a single stored block
+  works too (73 characters). CipSoft's tools make 13-62 characters.
+- The web planner accepts 3-90 characters of `-_.~a-zA-Z0-9`.
+
+**The 48 bytes:**
+- **Bytes 0-35:** the points of each slice, **byte i = our server's slot i+1** (2.2), as u8.
+- **Bytes 36-47:** the four vessels in the order Green (top left), Red (top right), Blue (bottom left), Purple
+  (bottom right), 3 bytes each: `[basic mod 1, basic mod 2, supreme mod]`.
+  - `FF` means none.
+  - The quality follows from how many mods there are: `[b1,FF,FF]` lesser, `[b1,b2,FF]` regular, `[b1,b2,s]` greater.
+  - The mod ids are **Canary's own enum values**.
+- **Not in the code:** grades, locks, which gem it is, level or points, scrolls, the preset name.
+
+**The legacy code** (2023, still accepted):
+- 2 letters (`EK`, `RP`, `MS`, `ED`, `EM`) plus 48 base64 characters = the 36 slice bytes, with no gems.
+- The planner turns it into v0.
+- The 15.11 client's import hint shows one.
+
+**The planner link:** `https://www.tibia.com/community/?subtopic=wheelofdestinyplanner&code=<code>`. This is exactly
+the Standard Client's built-in `wheelOfDestinyPlannerDirectUrl`.
+
+**The Standard Client's presets** (`characterdata\<id>\wheelOfDestiny.json`): `{"presets": [{"name": "...",
+"exportString": "<code>"}]}`. So a preset is a code: points plus each vessel's mods.
+
+**How the official decoder checks a code** (observed):
+- **The whole code is refused** if any slice is over its capacity or can't be reached. It is all or nothing.
+- **Bad gems are dropped quietly** (a mod id out of range, or mod 2 without mod 1).
+- **A short payload** read the missing gem bytes as 0 (physical resistance gems): always write all 48 bytes.
+
+**Our server is stricter in one place:** slot 3 has no slot 2 among its neighbours (bug 10). So a code the official
+planner accepts (`K0Y5iWwsDAMI0BBFK8jRiwgf9IAAA`) would be emptied by our server. **The import must check
+reachability with the server's own neighbour lists**, and warn or fix.
+
+**Codes from today's tibia.com planner:**
+- They carry over (the capacities haven't changed), but tibia.com shows today's perk values, which differ from our
+  15.11-era server.
+- Mod ids added after 15.11 should be dropped, as the planner does.
+
+**Building it in our client:**
+- **base64url:** OTClient's corelib `base64` takes a custom alphabet (`makeencoder('-','_','=')`). Pad to a multiple
+  of 4 before decoding, and strip `=` after encoding.
+- **No zlib for Lua:** write our own small inflate (stored, fixed and dynamic blocks) and deflate. A stored block is
+  valid; fixed Huffman gives CipSoft-like lengths.
+- **Tests compare the decoded bytes, not the strings.**
+- **Never reuse CipSoft's compiled codec** (`skillgrid.js` and its WASM, which TibiaPal, TibiaForge and TibiaTrade
+  embed). The format is documented here; the code is ours.
+
+**Test codes with known results:**
+
+| Code | Holds |
+|---|---|
+| `K0Y2AgDP4jAQA` | an empty knight wheel (the same payload with D/P/S/M) |
+| `K0Y2BABlwiIFJOA0WQ4T8SAAA` | slots 15=10, 16=20, 21=30, 22=40; on a knight: HP +120, mana +30, cap +50, mitigation 1.50% |
+| `K0OzEthYGBYVqKN5BM8TZiwAb-IwEA` | slots 1, 2, 3, 7, 8, 9, 13, 14 and 15 full: Gift of Life stage 3, Top Left vessel resonance III |
+| `K0Y2BABkYM2ID8fwQAAA` | slot 15 plus a lesser gem (mod 31) in vessel 0: active |
+| `K0Y2BABkYM2MD____l_0MBAA` | the same gem in vessel 1: inactive |
+| `D0Y2BAAUbeDEYMIMSQwuCdAqKAxH8kAAA` | a druid with 700 points (slots 16=50, 17=75, 19=50, 22=50, 26=100, 28=75, 29=100, 33=100, 34=100) |
+| `EDAAAAAAAAAAAAAAAAAAAAMksAMgAAMgAAAGQAS2QAAABkZAAA` | the same druid build as a legacy code |
+| `K0Y2BgYJhmDSS8U4AEgxEDkDIyYkAB8v__q3OI____X_7_fwA` | a knight with 634 points and gems [31], [39,8,23], none, [31] |
+| `D0OzEtJWXaiWkp3t4pQMLIyDsFQkJEToBlmRmYmFmYmGUZmFkYAQ` | a full wheel, 4,000 points |
+| `K0Y2BABjYM2MB_JAAA` | slot 15 = 60, over capacity: refused |
+| `K0O8FAGPxHAgA` | a slice that can't be reached: refused |
+
+**`data/json/SkillwheelStringsJsonLibrary.json`** in our build has the same 10 top-level keys as tibia.com's planner
+string file, so it is almost certainly CipSoft's: one more reason to remove it.
+
 ### RubinOT ("RTC", their own heavily changed OTClient, `C:\Program Files (x86)\RubinOT 2.0`)
 
 - **A wheel window written in C++,** with presets: manage, rename, delete, import and export codes, and a default preset, saved per character.
@@ -1085,9 +1159,10 @@ didn't understand.
 2. **The exact 15.11-era names and descriptions of every perk.**
    - Sources: the Standard Client's texts (look only, write our own words), TibiaWiki's page history from before 15.25, and Canary's own names.
    - **The values always come from our server's source.**
-3. **The official preset code format.**
-   - Check whether it is documented: TibiaPal and the tibia.com planner read it. Kylh's planner is LGPL: read to learn the format only, write our own code.
-   - If it can't be confirmed, use our own documented format and say so.
+3. **The official preset code format:** decoded and tested (section 4, "Build codes"). Still unknown:
+   - what the Standard Client does with a preset whose gems the player doesn't own, or whose points exceed the level
+     (check in that client);
+   - its maximum number of presets.
 4. **What "a vessel's level matching the gem's quality gives an extra bonus" means** in the Standard Client's help, and whether Canary does it.
 5. **The owner's decisions:**
    - engine fixes for the server bugs above (bug 1 above all);

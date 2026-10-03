@@ -193,11 +193,21 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - Saved per character in `g_settings`, like the Helper.
    - New, copy, rename, delete (never the last one).
    - The list shows each preset's points.
-   - Import and export a code, with a vocation check. Use the official code format of the Standard Client and the
-     tibia.com planner if you can confirm it (WHEEL-RESEARCH section 6); otherwise our own documented code, and say
-     so.
-   - **Check imported codes against our 15.11 wheel:** tibia.com's planner follows the live game, which changed the
-     wheel in June 2026. Show what doesn't fit instead of failing silently.
+   - **Codes in the official format,** decoded and tested in WHEEL-RESEARCH section 4, "Build codes":
+     `<vocation letter>0<base64url(raw deflate of 48 bytes)>`, where the 36 slice bytes come in our server's slot
+     order and 12 gem-mod bytes follow.
+     - Import v0 codes, legacy 2023 codes and tibia.com planner links; export v0 codes and a planner link.
+     - Write our own small Lua inflate and deflate: OTClient gives Lua no zlib. Never reuse CipSoft's compiled codec.
+     - Its tests use the known codes listed there and compare the decoded bytes.
+   - **Check imported codes:**
+     - the vocation;
+     - all 48 bytes;
+     - each slice's capacity;
+     - reachability **with our server's own neighbour lists**: it is stricter than the official planner at slot 3;
+     - mod ids our server knows.
+     - Then match each vessel's mods to a revealed gem the player owns.
+     tibia.com's planner shows today's perk values, which differ from our 15.11-era server. Show what doesn't fit,
+     never fail silently.
    - Loading a preset fills the editor; Apply and the temple rule still apply.
 8. **Help for new players.**
    - A short "How It Works" for the first open, which can be opened again with "?". In plain words with small
@@ -290,7 +300,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    only in a temple), or any protection zone? Any protection zone is the most requested change, on tibia.com and at
    Gunzodus: some cities have no temple, and people set the wheel once and never touch it again. Note that the
    server's own check (`options`) only knows its temple rule, and doesn't enforce even that.
-5. **Presets:** how many, and whether codes must match the official format.
+5. **Presets:** how many (the Standard Client's maximum is still unknown: check it there).
 6. **Anything where real Tibia, RubinOT and our server differ.** Show it and recommend.
 
 ### Tests
