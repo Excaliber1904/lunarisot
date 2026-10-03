@@ -24,6 +24,7 @@ public class LtcShotWindow {
 	[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
 	[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 	[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+	[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
 	public struct RECT { public int Left, Top, Right, Bottom; }
 }
 '@
@@ -60,7 +61,12 @@ try {
 	[void][LtcShotWindow]::GetWindowRect($h, [ref]$r)
 	$bmp = New-Object Drawing.Bitmap ($r.Right - $r.Left), ($r.Bottom - $r.Top)
 	$g = [Drawing.Graphics]::FromImage($bmp)
-	$g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
+	# the window's own picture (PrintWindow, full content): right even when another window lies over it (the owner may be
+	# using the PC); copying the screen only when Windows cannot give it
+	$hdc = $g.GetHdc()
+	$printed = [LtcShotWindow]::PrintWindow($h, $hdc, 2)
+	$g.ReleaseHdc($hdc)
+	if (-not $printed) { $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size) }
 	New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 	$bmp.Save($Out, [Drawing.Imaging.ImageFormat]::Png)
 	$g.Dispose(); $bmp.Dispose()
