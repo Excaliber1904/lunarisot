@@ -7,8 +7,9 @@
  *
  * Composition (the columns cover the middle; on a wide screen the outer thirds show beside them):
  *   left third   a faceted cliff with the castle built into its crown (walls on the edge, round towers, a keep with a
- *                spire, lit windows, moonlight on the edges facing the moon), pines on its ledges and in front of its
- *                walls, a waterfall into the lake, a lantern path down to a boathouse
+ *                spire, lit windows, moonlight on the edges facing the moon), a forested slope under it in bands of
+ *                pines and mist, a gorge where a stream from a ravine runs under a stone bridge and falls into a pool
+ *                at the lake, and the lantern path from the castle gate over the bridge and down a spur to a boathouse
  *   middle       jagged mountain ranges in three hazy depths with snow lit by the moon, a valley in mist, the lake
  *   right third  the moon's glitter on the water (under the page's moon, MOON_X), a watchtower on the shore, a lantern
  *   corners      big framing pines with moonlit edges, rocks, ferns, fireflies
@@ -38,9 +39,16 @@ const MOON_X = 2290;   // the moon's centre in this frame (lunaris.css places th
 const MOON_Y = 200;    // third, right of the columns on a wide screen, so its reflection shows too (scene.php: same)
 const WATER = 1070;    // the lake's surface line
 
+/** A random number. While $GLOBALS['rng'] holds a generator, from that one: a part drawn with its own generator never
+ * shifts the numbers of the parts drawn after it (website chat 2, 2026-10-03: the cliff, the waterfall and the path). */
 function rnd(float $a = 0.0, float $b = 1.0): float
 {
-	return $a + ($b - $a) * (mt_rand() / mt_getrandmax());
+	$u = isset($GLOBALS['rng']) ? ($GLOBALS['rng'])() : mt_rand() / mt_getrandmax();
+	return $a + ($b - $a) * $u;
+}
+function rint(int $a, int $b): int
+{
+	return isset($GLOBALS['rng']) ? min($b, $a + (int)floor(rnd(0, $b - $a + 1))) : mt_rand($a, $b);
 }
 function f(float $v): string
 {
@@ -170,7 +178,7 @@ function rim(array $p, string $color, float $width, float $opacity, float $minSl
 function pine(float $x, float $y, float $h, float $lean = 0.0): string
 {
 	$w = $h * rnd(0.30, 0.40);
-	$tiers = max(4, (int)round($h / 24)) + mt_rand(0, 2);
+	$tiers = max(4, (int)round($h / 24)) + rint(0, 2);
 	$d = 'M' . f($x - $w * 0.05) . ' ' . f($y) . 'V' . f($y - $h * 0.14) . 'H' . f($x + $w * 0.05) . 'V' . f($y) . 'Z';
 	for ($t = 0; $t < $tiers; $t++) {
 		$k = $t / $tiers;
@@ -212,6 +220,32 @@ function forest(array $ground, float $minH, float $maxH, int $count, array $gaps
 function litForest(string $d, string $dark, string $light, float $shift, float $lightOpacity): string
 {
 	return '<g><path d="' . $d . '" fill="' . $light . '" opacity="' . $lightOpacity . '" transform="translate(' . f($shift) . ' ' . f(-abs($shift) * 0.4) . ')"/><path d="' . $d . '" fill="' . $dark . '"/></g>';
+}
+/** A rough, nearly vertical rock edge from top to bottom (a gorge wall): sideways nicks up to $amp, the ends exact. */
+function rockEdge(float $x0, float $y0, float $x1, float $y1, float $amp, int $steps): array
+{
+	$p = [];
+	for ($i = 0; $i <= $steps; $i++) {
+		$t = $i / $steps;
+		$p[] = [$x0 + ($x1 - $x0) * $t + ($i === 0 || $i === $steps ? 0.0 : rnd(-$amp, $amp)), $y0 + ($y1 - $y0) * $t];
+	}
+	return $p;
+}
+/** A broadleaf tree: a trunk and a crown of overlapping round clumps (for litForest, like the pines); path data. */
+function broadleaf(float $x, float $y, float $h): string
+{
+	$r = $h * rnd(0.27, 0.33);
+	$cy = $y - $h + $r;
+	$d = 'M' . f($x - 1.6) . ' ' . f($y) . 'L' . f($x - 1) . ' ' . f($cy + $r * 0.4) . 'H' . f($x + 1) . 'L' . f($x + 1.6) . ' ' . f($y) . 'Z';
+	for ($k = 0; $k < 8; $k++) {
+		$a = rnd(0, 2 * M_PI);
+		$dist = $k === 0 ? 0.0 : rnd(0.25, 0.62) * $r;
+		$cr = $r * ($k === 0 ? 0.62 : rnd(0.34, 0.5));
+		$cx = $x + cos($a) * $dist;
+		$cyy = $cy + sin($a) * $dist * 0.75;
+		$d .= 'M' . f($cx - $cr) . ' ' . f($cyy) . 'a' . f($cr) . ' ' . f($cr) . ' 0 1 0 ' . f(2 * $cr) . ' 0a' . f($cr) . ' ' . f($cr) . ' 0 1 0 ' . f(-2 * $cr) . ' 0Z';
+	}
+	return $d;
 }
 /** Smooth unevenness along x (a few slow sine waves): small bumps that never zigzag. */
 function wobble(float $x, array $waves): float
@@ -521,13 +555,84 @@ $body[] = '<ellipse cx="1670" cy="' . ($wl + 1) . '" rx="90" ry="14" fill="url(#
 	. fog(1672, $wl - 6, 130, 18, .5) . fog(1790, $wl + 2, 170, 8, .22);
 
 // ---- 4. the cliff and its castle (left third) ----------------------------------------------------------------------
+// Website chat 2, 2026-10-03 (owner: "there is a trail that leads straight through the waterfall and just doesnt make
+// sense", "the waterfall should also look more detailed and properly placed and should show the effect of it hitting
+// the water", "a bit more detail in the area around the trees leading up to the castle", "everything should be blended
+// in properly and look like it belongs"; the fireflies stay as they are): the castle's cliff now ends at a gorge. A
+// stream comes out of a wooded ravine, runs under a stone bridge and drops into a pool that opens to the lake; a rocky
+// spur on the far side of the gorge carries the lantern path from the bridge down to the boathouse; bands of pines with
+// mist between them, boulders and a few broadleaf trees climb the slope under the castle. The new parts draw from their
+// own generator ($lr); the parts they replace still take their numbers from the painting's (and throw them away), so
+// everything drawn after them (the near banks, the foreground, the fireflies) stays exactly where it was.
 $crown = jag([-60, 600], [430, 560], 10, 4);
-$face = jag([430, 560], [520, 900], 26, 5);
-$foot = jag([520, 900], [700, WATER + 4], 18, 4);
-$cliff = array_merge([[-60, 1300]], $crown, array_slice($face, 1), array_slice($foot, 1), [[700, 1300]]);
+jag([430, 560], [520, 900], 26, 5);                // the old face and foot: their numbers only
+jag([520, 900], [700, WATER + 4], 18, 4);
+$ls = ($seed * 4111 + 29) % 2147483648;
+$lr = static function () use (&$ls): float {
+	$ls = ($ls * 1103515245 + 12345) % 2147483648;
+	return $ls / 2147483648;
+};
+$lipY = 676;                                       // the stream goes over the edge here
+$poolY = WATER + 2;                                // the falls meets the water
+$GLOBALS['rng'] = $lr;
+// the bluff: its edge from the castle's corner to the lip, its wall down the gorge, its shore along the pool
+$bluffEdge = array_merge(jag([430, 560], [448, 632], 5, 3), array_slice(jag([448, 632], [466, $lipY], 4, 3), 1));
+$gorgeL = rockEdge(466, $lipY, 470, $poolY, 3.5, 24);
+$shoreL = [[470, $poolY], [465, WATER + 20], [457, WATER + 50], [448, WATER + 92], [441, WATER + 134]];
+$GLOBALS['rng'] = null;
+$cliff = array_merge([[-60, 1300]], $crown, array_slice($bluffEdge, 1), array_slice($gorgeL, 1), array_slice($shoreL, 1), [[441, 1300]]);
 $cliffD = pts($cliff, true);
 $defs[] = '<clipPath id="cliffclip"><path d="' . $cliffD . '"/></clipPath>';
-$body[] = '<path d="' . $cliffD . '" fill="url(#g-cliff)"/>';
+// the rock's colours over the same span as before (x -60 to 700), so the cliff under the castle looks as it did and
+// the spur across the gorge takes the moonlit end
+$defs[] = '<linearGradient id="g-rock" gradientUnits="userSpaceOnUse" x1="-60" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#0f1236"/><stop offset=".5" stop-color="#171b48"/><stop offset=".86" stop-color="#232a66"/><stop offset="1" stop-color="#2c3477"/></linearGradient>';
+// the ravine behind the gorge (drawn before the bluff, which stands in front of it): its far slope fading into mist,
+// small pines on its rim, and the stream: dim where it comes out of the mist, brighter and quicker as it nears the lip,
+// stones along its banks
+$defs[] = '<linearGradient id="g-ravine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3272"/><stop offset=".4" stop-color="#1c2257"/><stop offset="1" stop-color="#0e1236"/></linearGradient>';
+$defs[] = '<linearGradient id="g-stream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b68b6" stop-opacity=".5"/><stop offset=".45" stop-color="#8794dc" stop-opacity=".75"/><stop offset=".8" stop-color="#b9c4f8" stop-opacity=".9"/><stop offset="1" stop-color="#dce3ff" stop-opacity=".95"/></linearGradient>';
+$GLOBALS['rng'] = $lr;
+$ravineRim = jag([434, 578], [566, 620], 5, 3);
+$body[] = '<path d="' . pts(array_merge([[430, 700]], $ravineRim, [[566, 700]]), true) . '" fill="url(#g-ravine)"/>';
+$body[] = litForest(forest($ravineRim, 6, 15, 20, [], 3), '#1b2155', '#5965b6', 1, .42);
+$body[] = fog(504, 598, 56, 12, .55);
+// the banks waver a little; the stream widens toward us, fills the channel between the bridge's piers and narrows
+// again over the lip
+$banks = [];
+foreach ([[592, 501, 3], [602, 499, 5.5], [614, 496, 8.5], [627, 490, 13.5], [640, 482, 21], [651, 473, 28.5], [661, 467, 32.5], [669, 467, 30.5], [$lipY + 2, 471.5, 24.5]] as [$y, $cx, $half]) {
+	$banks[] = [$y, $cx, $half, rnd(-1, 1)];
+}
+$left = [];
+$right = [];
+foreach ($banks as [$y, $cx, $half, $j]) {
+	$left[] = [$cx + $j, $y];
+	$right[] = [$cx + 2 * $half + $j * 0.6, $y];
+}
+$body[] = '<path d="' . pts(array_merge($left, array_reverse($right)), true) . '" fill="url(#g-stream)"/>';
+// ripples across it, longer and brighter toward the lip; a glint down its middle
+$ripples = '';
+foreach ($banks as $i => [$y, $cx, $half]) {
+	if ($i === 0 || $i === count($banks) - 1) {
+		continue;
+	}
+	for ($k = 0; $k < 1 + (int)($i / 2); $k++) {
+		$yy = $y + rnd(-4, 4);
+		$x0 = $cx + rnd(0.1, 0.5) * 2 * $half;
+		$ripples .= 'M' . f($x0) . ' ' . f($yy) . 'q' . f($half * 0.35) . ' ' . f(-rnd(1, 2.4)) . ' ' . f($half * rnd(0.5, 0.9)) . ' ' . f(rnd(-0.5, 0.8));
+	}
+}
+$body[] = '<path d="' . $ripples . '" fill="none" stroke="#eef2ff" stroke-width="1" stroke-linecap="round" opacity=".42"/>';
+$body[] = '<path d="M501 596Q497 622 489 646T474 ' . ($lipY + 1) . '" fill="none" stroke="#f2f5ff" stroke-width="1.4" opacity=".28" filter="url(#softglow)"/>';
+// stones along the banks, seen under the bridge's arch
+$stones = '';
+$tops = '';
+foreach ([[466, 662, 9, 6], [459, 668, 7, 5], [527, 660, 10, 6], [535, 667, 8, 5], [473, 650, 6, 4]] as [$x, $y, $w, $h]) {
+	$stones .= 'M' . f($x - $w / 2) . ' ' . f($y) . 'C' . f($x - $w * 0.45) . ' ' . f($y - $h * 0.8) . ' ' . f($x + $w * 0.2) . ' ' . f($y - $h) . ' ' . f($x + $w / 2) . ' ' . f($y) . 'Z';
+	$tops .= 'M' . f($x - $w * 0.1) . ' ' . f($y - $h * 0.9) . 'Q' . f($x + $w * 0.3) . ' ' . f($y - $h * 0.85) . ' ' . f($x + $w * 0.45) . ' ' . f($y - 0.5);
+}
+$body[] = '<path d="' . $stones . '" fill="#0b0e2e"/><path d="' . $tops . '" fill="none" stroke="#a3adf2" stroke-width="1" opacity=".45"/>';
+$GLOBALS['rng'] = null;
+$body[] = '<path d="' . $cliffD . '" fill="url(#g-rock)"/>';
 // rock strata: long vertical cracks (dark) with a moonlit lip on their right, then the cliff darkens toward its foot
 $cracks = '';
 $lips = '';
@@ -536,13 +641,23 @@ for ($i = 0; $i < 48; $i++) {
 	$y0 = rnd(570, 990);
 	$len = rnd(70, 230);
 	$bend = rnd(-9, 9);
-	$cracks .= 'M' . f($x) . ' ' . f($y0) . 'q' . f($bend) . ' ' . f($len / 2) . ' ' . f(rnd(-6, 6)) . ' ' . f($len);
-	$lips .= 'M' . f($x + 2.4) . ' ' . f($y0 + 6) . 'q' . f($bend) . ' ' . f($len * 0.4) . ' ' . f(rnd(-5, 5)) . ' ' . f($len * 0.75);
+	$end = rnd(-6, 6);
+	$lipEnd = rnd(-5, 5);
+	// since the forest climbs the slope (website chat 2), only the bare rock under the castle shows its cracks; the
+	// others still take their numbers
+	if ($y0 > 630) {
+		continue;
+	}
+	$len = min($len, 650 - $y0);
+	$cracks .= 'M' . f($x) . ' ' . f($y0) . 'q' . f($bend) . ' ' . f($len / 2) . ' ' . f($end) . ' ' . f($len);
+	$lips .= 'M' . f($x + 2.4) . ' ' . f($y0 + 6) . 'q' . f($bend) . ' ' . f($len * 0.4) . ' ' . f($lipEnd) . ' ' . f($len * 0.75);
 }
 $body[] = '<g clip-path="url(#cliffclip)"><path d="' . $cracks . '" stroke="#080a24" stroke-width="2.4" fill="none" opacity=".6" stroke-linecap="round"/>'
 	. '<path d="' . $lips . '" stroke="#5560b4" stroke-width="1.2" fill="none" opacity=".3" stroke-linecap="round"/>'
 	. '<rect x="-60" y="760" width="780" height="560" fill="url(#g-cliffshade)"/></g>';
-$body[] = '<path d="' . pts(array_merge(array_slice($crown, -3), array_slice($face, 1), array_slice($foot, 1))) . '" fill="none" stroke="#c6ceff" stroke-width="2.4" opacity=".6" filter="url(#softglow)"/>';
+// moonlight along the bluff's edge to the lip, and a wet sheen down the gorge wall beside the falls
+$body[] = '<path d="' . pts(array_merge(array_slice($crown, -3), array_slice($bluffEdge, 1))) . '" fill="none" stroke="#c6ceff" stroke-width="2.4" opacity=".6" filter="url(#softglow)"/>';
+$body[] = '<path d="' . pts(array_slice($gorgeL, 0, 18)) . '" fill="none" stroke="#b4bff5" stroke-width="1.3" opacity=".34" filter="url(#softglow)"/>';
 
 // the castle on the crown. Launch kit chat, 2026-10-03 (owner: the corner turret was "hanging off" past the wall's
 // end over the cliff, and "a bit more detail"): the corner turret now stands on the wall's end, with the lit gate the
@@ -679,47 +794,430 @@ $body[] = '<path d="M411 558V545a6 6 0 0 1 12 0V558" fill="none" stroke="#06081d
 $fx = $kx + 1.5;
 $flag = 'M' . $fx . ' 50C' . ($fx + 24) . ' 40 ' . ($fx + 44) . ' 60 ' . ($fx + 70) . ' 50C' . ($fx + 78) . ' 47 ' . ($fx + 84) . ' 46 ' . ($fx + 88) . ' 47'
 	. 'L' . ($fx + 80) . ' 69L' . ($fx + 88) . ' 92C' . ($fx + 84) . ' 91 ' . ($fx + 78) . ' 92 ' . ($fx + 70) . ' 95C' . ($fx + 44) . ' 105 ' . ($fx + 24) . ' 85 ' . $fx . ' 95Z';
-$body[] = '<path d="' . $flag . '" fill="#1d2c70" stroke="#d9b45a" stroke-width="2.4" stroke-linejoin="round"/>';
-$body[] = '<path d="M' . ($fx + 8) . ' 56C' . ($fx + 26) . ' 49 ' . ($fx + 44) . ' 64 ' . ($fx + 64) . ' 57" stroke="#9fb0ff" stroke-width="1.4" fill="none" opacity=".45"/>';
-$body[] = '<circle cx="' . ($fx + 38) . '" cy="72" r="13.5" fill="none" stroke="#d9b45a" stroke-width="1.6"/>';
-$body[] = '<circle cx="' . ($fx + 38) . '" cy="72" r="10.5" fill="#f4ecd2" filter="url(#softglow)"/>';
-$body[] = '<g fill="#b9b3a0" opacity=".75"><circle cx="' . ($fx + 34.5) . '" cy="68.5" r="3.2"/><circle cx="' . ($fx + 41) . '" cy="70" r="2.4"/><circle cx="' . ($fx + 36) . '" cy="76" r="2.6"/><circle cx="' . ($fx + 42) . '" cy="75.5" r="1.4"/></g>';
-// pennants on two towers
-$body[] = '<path d="M19 328V294h2V328Z M21 295l26 7l-26 7Z M371 292V258h2V292Z M373 259l26 7l-26 7Z" fill="#1d2c70" stroke="#d9b45a" stroke-width="1.2" stroke-linejoin="round"/>';
+// Owner, 2026-10-03 (website chat 2): "fix the flags to blend in a bit with the environment, they look too drawn in".
+// So the cloth is lit like the rest of the night: shaded along its folds (the crests catch the moon, the troughs fall
+// dark), darker toward its lower edge, a thin muted gold hem instead of a bright outline, moonlight only along the top
+// edge, the moon on it dimmed to the night's colours and shaded by the fold it lies in
+$defs[] = '<linearGradient id="g-banner" gradientUnits="userSpaceOnUse" x1="' . $fx . '" y1="0" x2="' . ($fx + 88) . '" y2="0">'
+	. '<stop offset="0" stop-color="#111847"/><stop offset=".18" stop-color="#1d2a69"/><stop offset=".34" stop-color="#29387f"/><stop offset=".54" stop-color="#141d52"/>'
+	. '<stop offset=".76" stop-color="#25347a"/><stop offset="1" stop-color="#1a255e"/></linearGradient>';
+$defs[] = '<linearGradient id="g-bannershade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05071c" stop-opacity="0"/><stop offset=".55" stop-color="#05071c" stop-opacity=".1"/><stop offset="1" stop-color="#05071c" stop-opacity=".42"/></linearGradient>';
+$defs[] = '<clipPath id="bannerclip"><path d="' . $flag . '"/></clipPath>';
+$body[] = '<path d="' . $flag . '" fill="url(#g-banner)"/><path d="' . $flag . '" fill="url(#g-bannershade)"/>';
+$body[] = '<circle cx="' . ($fx + 38) . '" cy="72" r="13" fill="none" stroke="#a3884b" stroke-width="1.1" opacity=".62"/>';
+$body[] = '<circle cx="' . ($fx + 38) . '" cy="72" r="10.5" fill="#c4bfac" opacity=".86"/>';
+$body[] = '<g fill="#8b8676" opacity=".6"><circle cx="' . ($fx + 34.5) . '" cy="68.5" r="3.2"/><circle cx="' . ($fx + 41) . '" cy="70" r="2.4"/><circle cx="' . ($fx + 36) . '" cy="76" r="2.6"/><circle cx="' . ($fx + 42) . '" cy="75.5" r="1.4"/></g>';
+// the fold's shade over the emblem, and the cloth's lower part in shadow
+$body[] = '<g clip-path="url(#bannerclip)"><rect x="' . ($fx + 42) . '" y="40" width="16" height="70" fill="#05071c" opacity=".26" filter="url(#blur2)"/></g>';
+$body[] = '<path d="' . $flag . '" fill="none" stroke="#a3884b" stroke-width="1.1" stroke-linejoin="round" opacity=".68"/>';
+$body[] = '<path d="M' . $fx . ' 50C' . ($fx + 24) . ' 40 ' . ($fx + 44) . ' 60 ' . ($fx + 70) . ' 50C' . ($fx + 78) . ' 47 ' . ($fx + 84) . ' 46 ' . ($fx + 88) . ' 47" fill="none" stroke="#c9d1ff" stroke-width="1.1" opacity=".36" filter="url(#softglow)"/>';
+// pennants on two towers: dark iron poles lit on the moon's side, the cloth darker by the pole and lighter toward its
+// tip, its edges curved a little like cloth, a thin muted gold hem
+$defs[] = '<linearGradient id="g-pennant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121a4c"/><stop offset=".55" stop-color="#1f2c70"/><stop offset="1" stop-color="#2a3881"/></linearGradient>';
+$body[] = '<path d="M19 328V294h2V328Z M371 292V258h2V292Z" fill="#0d1034"/><path d="M20.6 328V294M372.6 292V258" fill="none" stroke="#9aa5ee" stroke-width=".8" opacity=".5"/>';
+foreach ([[21, 295], [373, 259]] as [$px, $py]) {
+	$body[] = '<path d="M' . $px . ' ' . $py . 'Q' . ($px + 13) . ' ' . ($py + 1.6) . ' ' . ($px + 26) . ' ' . ($py + 7) . 'Q' . ($px + 13) . ' ' . ($py + 9.6) . ' ' . $px . ' ' . ($py + 14) . 'Z" fill="url(#g-pennant)" stroke="#a3884b" stroke-width=".8" stroke-opacity=".62" stroke-linejoin="round"/>';
+}
 $crownTrees = forest(array_map(static fn($q) => [$q[0], $q[1] + 10], $crown), 34, 80, 24, [[200, 300]], 4);
 $body[] = litForest($crownTrees, '#0e1236', '#4c57a8', 1.6, .6);
 $body[] = fog(300, 760, 420, 60, .55);
 $body[] = fog(520, 930, 300, 46, .42);
 
-// the waterfall: a dark cleft, the falling water in many thin bright strands, a glow, foam and spray at its foot
-$body[] = '<path d="M484 688C488 800 494 920 500 ' . WATER . 'H536C528 920 522 800 514 688Z" fill="#080a24" opacity=".75"/>';
-$body[] = '<path d="M490 694C496 700 498 800 504 920S510 1020 512 ' . WATER . 'H526C522 1020 518 920 514 800S510 700 506 694Z" fill="url(#g-fall)" opacity=".3" filter="url(#blur2)"/>';
-$strands = '';
+// the parts the gorge replaces (the old waterfall's 34 strands, the pines on the old ledge and on the old foot): their
+// numbers only, so everything after them stays where it was
+for ($i = 0; $i < 204; $i++) {
+	mt_rand();
+}
+forest(jag([-60, 840], [470, 800], 14, 5), 30, 70, 30);
+forest(jag([-60, 990], [760, WATER - 4], 18, 6), 40, 120, 60, [[470, 560]]);
+
+$GLOBALS['rng'] = $lr;
+$lamps = [];        // [x, y]: every lantern of the new parts, lit together at the end
+$posts = '';
+$lantern = static function (float $x, float $y, float $h = 11) use (&$lamps, &$posts): void {
+	$posts .= 'M' . f($x - 0.8) . ' ' . f($y) . 'h1.6v' . f(-$h) . 'h-1.6Z M' . f($x - 2.6) . ' ' . f($y - $h - 1) . 'h5.2v1.6h-5.2Z';
+	$lamps[] = [$x, $y - $h - 3.4];
+};
+/** A cluster of moonlit boulders among the trees: two to four rounded rocks lit on top toward the moon, shade under them. */
+$boulders = static function (float $x, float $y, float $size) use (&$body): void {
+	$list = [];
+	for ($k = 0, $n = rint(2, 4); $k < $n; $k++) {
+		$w = $size * rnd(0.5, 1.0);
+		$list[] = [$x + rnd(-0.8, 0.8) * $size, $y + rnd(-0.12, 0.22) * $size, $w, $w * rnd(0.5, 0.75)];
+	}
+	usort($list, static fn($a, $b) => $a[1] <=> $b[1]);   // the nearer (lower) ones in front
+	$rocks = '';
+	foreach ($list as [$cx, $cy, $w, $h]) {
+		$rocks .= '<path d="M' . f($cx - $w / 2) . ' ' . f($cy) . 'C' . f($cx - $w * 0.5) . ' ' . f($cy - $h * 0.7) . ' ' . f($cx - $w * 0.12) . ' ' . f($cy - $h) . ' ' . f($cx + $w * 0.12) . ' ' . f($cy - $h)
+			. 'S' . f($cx + $w * 0.52) . ' ' . f($cy - $h * 0.45) . ' ' . f($cx + $w / 2) . ' ' . f($cy) . 'Z" fill="#0c0f30"/>'
+			. '<path d="M' . f($cx - $w * 0.05) . ' ' . f($cy - $h + 0.8) . 'Q' . f($cx + $w * 0.3) . ' ' . f($cy - $h * 0.95) . ' ' . f($cx + $w * 0.45) . ' ' . f($cy - $h * 0.4) . '" fill="none" stroke="#a3adf2" stroke-width="1.3" opacity=".4" filter="url(#softglow)"/>';
+	}
+	$body[] = '<ellipse cx="' . f($x) . '" cy="' . f($y + 2) . '" rx="' . f($size * 1.3) . '" ry="' . f($size * 0.22) . '" fill="#05071c" opacity=".45" filter="url(#blur2)"/>' . $rocks;
+};
+
+// ---- 4b. the slope under the castle: bands of pines climbing it, each with a hazy row behind it and mist drifting
+// along it, boulders among the trees, a few broadleaf trees low down
+$bands = [
+	// ground line, pine heights and count, back row heights and count, broadleaf heights and count, boulders [x, size], colours (dark, light, opacity, shift)
+	[jag([-60, 650], [446, 644], 16, 4), [12, 28], 18, [8, 14], 18, [0, 0], 0, [], ['#121640', '#4f5aac', .55, 1.2]],
+	[jag([-60, 716], [450, 700], 26, 4), [16, 44], 60, [10, 20], 54, [0, 0], 0, [[60, 18], [300, 14]], ['#11153c', '#4d58aa', .55, 1.3]],
+	[jag([-60, 812], [454, 798], 28, 4), [20, 54], 64, [12, 24], 56, [0, 0], 0, [[150, 22], [392, 16]], ['#0f1338', '#4a54a3', .55, 1.4]],
+	[jag([-60, 910], [458, 894], 28, 4), [24, 66], 64, [14, 28], 56, [0, 0], 0, [[30, 26], [250, 20]], ['#0e1236', '#4852a1', .53, 1.5]],
+	[jag([-60, 1006], [458, 996], 30, 4), [30, 80], 60, [18, 34], 50, [40, 58], 2, [[120, 24], [410, 18]], ['#0d1135', '#4650a0', .52, 1.5]],
+	[jag([-60, 1104], [444, 1108], 30, 4), [40, 100], 48, [22, 40], 44, [50, 72], 3, [[300, 28]], ['#0c1033', '#434d9d', .5, 1.6]],
+];
+foreach ($bands as $n => [$ground, [$pMin, $pMax], $pCount, [$bMin, $bMax], $bCount, [$lMin, $lMax], $lCount, $rocks, [$dark, $light, $lop, $shift]]) {
+	$mid = $ground[(int)(count($ground) / 2)][1];
+	$back = array_map(static fn($q) => [$q[0], $q[1] - 10], $ground);
+	$body[] = '<path d="' . forest($back, $bMin, $bMax, $bCount, [[446, 520]], 3) . '" fill="#1a1f55" opacity=".9"/>';
+	$body[] = fog(rnd(120, 300), $mid - 14, rnd(200, 300), 10, rnd(0.18, 0.3));
+	foreach ($rocks as [$x, $size]) {
+		$boulders($x, at($ground, $x) + 4, $size);
+	}
+	$trees = forest($ground, $pMin, $pMax, $pCount, [[444, 520]], 7) . forest($ground, $pMax, $pMax * 1.45, 3, [[430, 520]], 7);
+	for ($k = 0; $k < $lCount; $k++) {
+		$x = rnd(-20, 410);
+		$trees .= broadleaf($x, at($ground, $x) + 6, rnd($lMin, $lMax));
+	}
+	$body[] = litForest($trees, $dark, $light, $shift, $lop);
+	$body[] = fog(rnd(150, 290), $mid + 8, rnd(220, 320), 14, rnd(0.16, 0.26));
+}
+
+// ---- 4c. the gorge: its far wall in deep shade behind the falling water, wet and glistening near the water ---------
+$gorgeR = rockEdge(525, 668, 535, $poolY, 2.5, 24);
+$defs[] = '<linearGradient id="g-gorge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05071c"/><stop offset=".65" stop-color="#080b27"/><stop offset="1" stop-color="#1a2052"/></linearGradient>';
+$body[] = '<path d="' . pts(array_merge($gorgeL, array_reverse($gorgeR)), true) . '" fill="url(#g-gorge)"/>';
+// the falls' own light on the wet rock beside it, stronger low down in the spray (soft gradients, not a blur filter:
+// a blurred group here made headless Edge draw the whole lower painting slightly differently)
+$defs[] = '<radialGradient id="g-sheen"><stop offset="0" stop-color="#7480d2" stop-opacity=".3"/><stop offset=".6" stop-color="#7480d2" stop-opacity=".12"/><stop offset="1" stop-color="#7480d2" stop-opacity="0"/></radialGradient>';
+$body[] = '<ellipse cx="470" cy="940" rx="9" ry="190" fill="url(#g-sheen)"/><ellipse cx="531" cy="940" rx="10" ry="190" fill="url(#g-sheen)"/>';
+// the arch's shade on the water under the bridge
+$defs[] = '<linearGradient id="g-archshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05071c" stop-opacity=".75"/><stop offset=".7" stop-color="#05071c" stop-opacity=".25"/><stop offset="1" stop-color="#05071c" stop-opacity="0"/></linearGradient>';
+$body[] = '<path d="M463.5 668V666A36.5 22.3 0 0 1 536.5 666V668Z" fill="url(#g-archshade)"/>';
+$wet = '';
+for ($k = 0; $k < 16; $k++) {
+	$x = rnd(469, 536);
+	$y = rnd($lipY + 6, 1000);
+	$wet .= 'M' . f($x) . ' ' . f($y) . 'q' . f(rnd(-2, 2)) . ' ' . f(rnd(20, 50)) . ' ' . f(rnd(-1.5, 1.5)) . ' ' . f(rnd(40, 110));
+}
+$body[] = '<path d="' . $wet . '" stroke="#3d4794" stroke-width="1.1" fill="none" opacity=".32" stroke-linecap="round"/>';
+
+// ---- 4d. the waterfall: the stream bends smoothly over the lip and falls as one sheet that widens a little, its edges
+// wavering. Across it, bands of lighter and darker water, fine strands, a few bright streaks on the moon's side and
+// white water tumbling down; thin spray drifts off its edges near the bottom
+$wave = [rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)];
+$tOf = static fn(float $y): float => max(0.0, min(1.0, ($y - $lipY) / ($poolY - $lipY)));
+$xL = static fn(float $y): float => 472 - 1.5 * $tOf($y) + (1.1 * sin($y * 0.043 + $wave[0]) + 0.7 * sin($y * 0.11 + $wave[1])) * min(1.0, $tOf($y) * 5);
+$xR = static fn(float $y): float => 520 + 11 * $tOf($y) + (1.3 * sin($y * 0.039 + $wave[2]) + 0.8 * sin($y * 0.13 + $wave[3])) * min(1.0, $tOf($y) * 5);
+$across = static fn(float $u, float $y): float => $xL($y) + $u * ($xR($y) - $xL($y));
+$sheet = [[471, $lipY + 2], [483, $lipY - 2.5], [496, $lipY - 3.8], [509, $lipY - 2.5], [521, $lipY + 2]];
+for ($y = $lipY + 8; $y < $poolY; $y += 10) {
+	$sheet[] = [$xR($y), $y];
+}
+$sheet[] = [$xR($poolY), $poolY];
+$sheet[] = [$xL($poolY), $poolY];
+for ($y = $poolY - 10; $y > $lipY + 4; $y -= 10) {
+	$sheet[] = [$xL($y), $y];
+}
+$sheetD = pts($sheet, true);
+$defs[] = '<linearGradient id="g-fall2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ff" stop-opacity=".9"/><stop offset=".07" stop-color="#c4cdf9" stop-opacity=".78"/><stop offset=".45" stop-color="#8a98de" stop-opacity=".58"/><stop offset=".82" stop-color="#a6b2ee" stop-opacity=".68"/><stop offset="1" stop-color="#dbe2ff" stop-opacity=".82"/></linearGradient>';
+$defs[] = '<clipPath id="fallclip"><path d="' . $sheetD . '"/></clipPath>';
+$body[] = '<path d="' . $sheetD . '" fill="#a9b5ec" opacity=".07" filter="url(#lightglow)"/>';
+$body[] = '<path d="' . $sheetD . '" fill="url(#g-fall2)"/>';
+// bands of lighter and darker water down the sheet
+$bandsD = ['light' => '', 'dark' => ''];
+$u = 0.0;
+$k = 0;
+while ($u < 0.98) {
+	$w = rnd(0.06, 0.15);
+	$u1 = min(1.0, $u + $w);
+	$ph = rnd(0, 6.28);
+	$fq = rnd(0.02, 0.05);
+	$amp = rnd(0.4, 1.2);
+	$l = [];
+	$r = [];
+	for ($y = $lipY + rnd(2, 26); $y <= $poolY - rnd(0, 40); $y += 14) {
+		$s = $amp * sin($y * $fq + $ph);
+		$l[] = [$across($u, $y) + $s, $y];
+		$r[] = [$across($u1, $y) + $s * 0.8, $y];
+	}
+	if (count($l) > 2) {
+		$bandsD[$k % 2 ? 'dark' : 'light'] .= pts(array_merge($l, array_reverse($r)), true);
+	}
+	$u = $u1 + rnd(0, 0.05);
+	$k++;
+}
+$strand = static function (float $u, float $t0, float $t1, float $amp, float $phase, float $freq) use ($across, $lipY, $poolY): string {
+	$p = [];
+	for ($y = $lipY + ($poolY - $lipY) * $t0; $y <= $lipY + ($poolY - $lipY) * $t1 + 0.01; $y += 16) {
+		$p[] = [$across($u, $y) + $amp * sin($freq * $y + $phase), $y];
+	}
+	return count($p) > 1 ? pts($p) : '';
+};
+$fine = '';
+for ($i = 0; $i < 50; $i++) {
+	$fu = rnd(0.04, 0.96);
+	$d = $strand($fu, rnd() < 0.6 ? rnd(0, 0.06) : rnd(0.06, 0.55), rnd(0.6, 1.0), rnd(0.3, 1.2), rnd(0, 6.28), rnd(0.02, 0.05));
+	if ($d !== '') {
+		$fine .= '<path d="' . $d . '" stroke-width="' . f(rnd(0.5, 1.1)) . '" opacity="' . number_format(rnd(0.14, 0.36) + 0.12 * $fu, 2) . '"/>';
+	}
+}
+$bright = '';
+for ($i = 0; $i < 7; $i++) {
+	$bright .= '<path d="' . $strand(rnd(0.5, 0.94), rnd(0, 0.15), rnd(0.55, 0.95), rnd(0.4, 1.0), rnd(0, 6.28), rnd(0.02, 0.04)) . '" stroke-width="' . f(rnd(1.1, 1.8)) . '" opacity="' . number_format(rnd(0.32, 0.5), 2) . '" stroke-dasharray="' . rint(40, 110) . ' ' . rint(6, 16) . '"/>';
+}
+$tumble = '';
 for ($i = 0; $i < 34; $i++) {
-	$x = rnd(494, 510);
-	$y0 = rnd(694, 760);
-	$strands .= '<path d="M' . f($x) . ' ' . f($y0) . 'C' . f($x + 2) . ' ' . f($y0 + 120) . ' ' . f($x + rnd(4, 10)) . ' ' . f(WATER - 140) . ' ' . f($x + rnd(6, 16)) . ' ' . f(WATER) . '" stroke-width="' . f(rnd(0.6, 1.6)) . '" opacity="' . number_format(rnd(0.25, 0.75), 2) . '"/>';
+	$y = $lipY + ($poolY - $lipY) * rnd(0.12, 0.92);
+	$tumble .= '<ellipse cx="' . f($across(rnd(0.12, 0.88), $y)) . '" cy="' . f($y) . '" rx="' . f(rnd(2.5, 6) + 4 * $tOf($y)) . '" ry="' . f(rnd(1.2, 3.2)) . '" opacity="' . number_format(rnd(0.12, 0.3), 2) . '"/>';
 }
-$body[] = '<g stroke="#b9c3ee" fill="none" stroke-linecap="round">' . $strands . '</g>';
-$body[] = '<path d="M490 694C496 700 498 800 504 920S510 1020 512 ' . WATER . 'H526C522 1020 518 920 514 800S510 700 506 694Z" fill="#a9b5ec" opacity=".1" filter="url(#lightglow)"/>';
-$body[] = fog(520, WATER - 10, 120, 44, .9);
-$body[] = fog(540, WATER + 14, 170, 30, .6);
-
-$ledge = jag([-60, 840], [470, 800], 14, 5);
-$body[] = litForest(forest($ledge, 30, 70, 30), '#0f1338', '#4a54a3', 1.4, .55);
-$footR = jag([-60, 990], [760, WATER - 4], 18, 6);
-$body[] = litForest(forest($footR, 40, 120, 60, [[470, 560]]), '#0c1033', '#434d9d', 1.6, .5);
-
-// ---- 5. the lantern path from the castle gate down to a boathouse ------------------------------------------------------
-$body[] = '<path d="M410 560C452 610 380 660 444 724S412 830 470 900S560 1000 600 1060" fill="none" stroke="#252b68" stroke-width="5" opacity=".9"/>';
-$lamps = '';
-foreach ([[424, 590], [414, 664], [440, 726], [432, 806], [470, 902], [526, 980], [592, 1050]] as [$x, $y]) {
-	$lamps .= '<circle cx="' . $x . '" cy="' . $y . '" r="3"/>';
+$body[] = '<g clip-path="url(#fallclip)"><path d="' . $bandsD['light'] . '" fill="#eef2ff" opacity=".2" filter="url(#blur2)"/>'
+	. '<path d="' . $bandsD['dark'] . '" fill="#4b57ab" opacity=".26" filter="url(#blur2)"/>'
+	. '<g fill="none" stroke="#d3dbfb" stroke-linecap="round">' . $fine . '</g>'
+	. '<g fill="none" stroke="#f6f8ff" stroke-linecap="round">' . $bright . '</g>'
+	. '<g fill="#e8ecff" filter="url(#blur2)">' . $tumble . '</g></g>';
+// the lip: a soft highlight where the water bends over it
+$body[] = '<path d="M473 ' . ($lipY + 0.5) . 'C484 ' . ($lipY - 3.6) . ' 508 ' . ($lipY - 3.6) . ' 519 ' . ($lipY + 0.5) . '" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".5" filter="url(#softglow)"/>';
+// spray drifting off its edges low down
+$spray = '';
+foreach ([-1, 1] as $side) {
+	for ($i = 0; $i < 7; $i++) {
+		$y0 = rnd(860, 1010);
+		$x0 = $side < 0 ? $xL($y0) : $xR($y0);
+		$spray .= 'M' . f($x0) . ' ' . f($y0) . 'q' . f($side * rnd(2, 5)) . ' ' . f(rnd(20, 40)) . ' ' . f($side * rnd(4, 9)) . ' ' . f(rnd(40, 80));
+	}
 }
-$body[] = '<g fill="#ffd58a" filter="url(#lightglow)">' . $lamps . '</g>';
-$body[] = '<path d="M590 ' . (WATER - 2) . 'h96v6h-96Z M650 ' . (WATER - 2) . 'V1040L672 1024L694 1040V' . (WATER - 2) . 'Z" fill="#12163e"/>';
-$body[] = '<rect x="668" y="1042" width="6" height="9" rx="1" fill="#ffd27a" filter="url(#lightglow)"/>';
-$body[] = '<rect x="667" y="' . (WATER + 6) . '" width="8" height="26" rx="3" fill="#ffc062" opacity=".3" filter="url(#blur2)"/>';
+$body[] = '<path d="' . $spray . '" fill="none" stroke="#dfe5ff" stroke-width="1.2" opacity=".2" stroke-linecap="round" filter="url(#blur2)"/>';
+// rocks of the left wall jutting into the water's edge, wet and lit, the water breaking white below them
+$teeth = '';
+$wetTops = '';
+$breaks = '';
+foreach ([[764, 5, 16], [886, 4, 20], [1006, 6, 18]] as [$y, $out, $h]) {
+	$x = at(array_map(static fn($q) => [$q[1], $q[0]], $gorgeL), $y);
+	$teeth .= 'M' . f($x - 3) . ' ' . f($y - $h / 2) . 'L' . f($x + $out) . ' ' . f($y - $h * 0.15) . 'L' . f($x + $out - 1) . ' ' . f($y + $h * 0.35) . 'L' . f($x - 3) . ' ' . f($y + $h / 2) . 'Z';
+	$wetTops .= 'M' . f($x - 1) . ' ' . f($y - $h / 2 + 1) . 'L' . f($x + $out) . ' ' . f($y - $h * 0.15);
+	$breaks .= 'M' . f($x + $out - 1) . ' ' . f($y + $h * 0.4) . 'q3 4 7 3M' . f($x + $out) . ' ' . f($y + $h * 0.5) . 'q2 5 5 6';
+}
+$body[] = '<path d="' . $teeth . '" fill="url(#g-rock)"/><path d="' . $wetTops . '" fill="none" stroke="#c6ceff" stroke-width="1.3" opacity=".45" filter="url(#softglow)"/>'
+	. '<path d="' . $breaks . '" fill="none" stroke="#e6ebff" stroke-width="1" stroke-linecap="round" opacity=".45"/>';
+
+// ---- 4e. the spur across the gorge: a stepped ridge lit on the moon's side, its face in layers of rock, the lantern
+// path cut into it in five legs down to the boathouse, pines and bushes on its ledges and its ridge
+$ridgePts = [[562, 626], [586, 662], [600, 694], [618, 703], [634, 748], [648, 796], [668, 807], [684, 856], [698, 904], [716, 915], [732, 968], [744, 1024], [752, WATER + 4]];
+$slope = [$ridgePts[0]];
+for ($i = 1; $i < count($ridgePts); $i++) {
+	$slope = array_merge($slope, array_slice(jag($ridgePts[$i - 1], $ridgePts[$i], 4, 2), 1));
+}
+$spur = array_merge($gorgeR, [[752, WATER + 4]], array_reverse($slope), [[548, 636], [541, 652], [534, 664]]);
+$spurD = pts($spur, true);
+$defs[] = '<clipPath id="spurclip"><path d="' . $spurD . '"/></clipPath>';
+$body[] = '<path d="' . $spurD . '" fill="url(#g-rock)"/>';
+// its rock: short fractures running down toward the ridge, each with a moonlit lip, a few cracks, lighter rock along
+// the ridge
+$strata = '';
+$strataLips = '';
+for ($k = 0; $k < 18; $k++) {
+	$x = rnd(540, 730);
+	$y = rnd(660, 1030);
+	$len = rnd(16, 38);
+	$dy = $len * rnd(0.35, 0.6);
+	$strata .= 'M' . f($x) . ' ' . f($y) . 'q' . f($len * 0.5) . ' ' . f($dy * 0.3) . ' ' . f($len) . ' ' . f($dy);
+	$strataLips .= 'M' . f($x + 1) . ' ' . f($y + 2.2) . 'q' . f($len * 0.5) . ' ' . f($dy * 0.3) . ' ' . f($len * 0.8) . ' ' . f($dy * 0.8);
+}
+$cracks2 = '';
+for ($i = 0; $i < 14; $i++) {
+	$x = rnd(538, 740);
+	$y0 = rnd(650, 1010);
+	$len = rnd(30, 90);
+	$cracks2 .= 'M' . f($x) . ' ' . f($y0) . 'q' . f(rnd(-5, 5)) . ' ' . f($len / 2) . ' ' . f(rnd(-4, 4)) . ' ' . f($len);
+}
+$glow = array_merge($slope, array_reverse(array_map(static fn($q) => [$q[0] - 34, $q[1] + 14], $slope)));
+$body[] = '<g clip-path="url(#spurclip)"><path d="' . pts($glow, true) . '" fill="#8f9be6" opacity=".07" filter="url(#blur8)"/>'
+	. '<path d="' . $strata . '" stroke="#080a24" stroke-width="1.8" fill="none" opacity=".42"/>'
+	. '<path d="' . $strataLips . '" stroke="#5a65b8" stroke-width="1" fill="none" opacity=".24"/>'
+	. '<path d="' . $cracks2 . '" stroke="#080a24" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>'
+	. '<rect x="520" y="800" width="240" height="300" fill="url(#g-cliffshade)"/>'
+	. '<path d="' . pts($gorgeR) . '" fill="none" stroke="#8f9be6" stroke-width="5" opacity=".1" filter="url(#blur2)"/></g>';
+$body[] = '<path d="' . pts($slope) . '" fill="none" stroke="#c6ceff" stroke-width="2.4" opacity=".6" filter="url(#softglow)"/>';
+// pines along the ridge, black against the far mountains
+$ridge = array_map(static fn($q) => [$q[0] - 7, $q[1] + 4], array_slice($slope, 1, count($slope) - 6));
+$body[] = litForest(forest($ridge, 18, 40, 10, [], 3), '#0e1236', '#4c57a8', 1.4, .55);
+// the path: from the bridge down the spur in five legs cut into the rock, lanterns at the turns, to the boathouse
+$turns = [[549, 634], [590, 700], [553, 778], [652, 862], [566, 946], [706, 1048], [716, 1062]];
+$trail = 'M' . f($turns[0][0]) . ' ' . f($turns[0][1]);
+for ($i = 1; $i < count($turns) - 1; $i++) {
+	$m = [($turns[$i][0] + $turns[$i + 1][0]) / 2, ($turns[$i][1] + $turns[$i + 1][1]) / 2];
+	$trail .= 'Q' . f($turns[$i][0]) . ' ' . f($turns[$i][1]) . ' ' . f($m[0]) . ' ' . f($m[1]);
+}
+$trail .= 'L' . f(end($turns)[0]) . ' ' . f(end($turns)[1]);
+// pines on the slope above each leg, so the path runs between trees
+for ($i = 0; $i < count($turns) - 2; $i++) {
+	$a = $turns[$i];
+	$b = $turns[$i + 1];
+	$above = [];
+	foreach ([0.12, 0.36, 0.6, 0.84] as $t) {
+		$above[] = [$a[0] + ($b[0] - $a[0]) * $t, $a[1] + ($b[1] - $a[1]) * $t - 3];
+	}
+	usort($above, static fn($p, $q) => $p[0] <=> $q[0]);
+	$body[] = litForest(forest($above, 12 + $i * 2, 26 + $i * 4, 6, [], 2), '#10143a', '#4c57a8', 1.3, .5);
+}
+$path = static fn(string $d, float $w): string => '<path d="' . $d . '" fill="none" stroke="#05071c" stroke-width="' . f($w + 1) . '" opacity=".55" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3.2)"/>'
+	. '<path d="' . $d . '" fill="none" stroke="#373f8b" stroke-width="' . f($w) . '" stroke-linecap="round" stroke-linejoin="round"/>'
+	. '<path d="' . $d . '" fill="none" stroke="#8a95e5" stroke-width="1" opacity=".42" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1.7)"/>';
+$body[] = $path($trail, 4.2);
+// a lantern at each turn
+foreach ([1, 2, 3, 4] as $i) {
+	$lantern($turns[$i][0] + ($i % 2 ? 2 : -2), $turns[$i][1] - 1);
+}
+// pines and bushes below each leg (some in front of the path), bigger pines at the spur's foot
+for ($i = 0; $i < count($turns) - 2; $i++) {
+	$a = $turns[$i];
+	$b = $turns[$i + 1];
+	$leg = [];
+	foreach ([0.08, 0.3, 0.52, 0.74, 0.94] as $t) {
+		$leg[] = [$a[0] + ($b[0] - $a[0]) * $t, $a[1] + ($b[1] - $a[1]) * $t + 11];
+	}
+	usort($leg, static fn($p, $q) => $p[0] <=> $q[0]);
+	$d = forest($leg, 14 + $i * 3, 32 + $i * 6, 10, [], 3);
+	for ($k = 0; $k < 3; $k++) {
+		$t = rnd(0.2, 0.8);
+		$d .= broadleaf($a[0] + ($b[0] - $a[0]) * $t, $a[1] + ($b[1] - $a[1]) * $t + 6, rnd(10, 16));
+	}
+	$body[] = litForest($d, '#0e1236', '#4a54a3', 1.4, .55);
+}
+$body[] = litForest(forest([[556, 1060], [600, 1064], [640, 1066], [672, 1068]], 40, 80, 7, [], 2), '#0c1033', '#434d9d', 1.6, .5);
+
+// where the channel narrows to the lip: a stone at each corner, the water breaking white against them
+$body[] = '<path d="M462 676L465 667L471 664L476 668L477 676ZM517 676L519 668L525 664L531 667L534 676Z" fill="#0b0e2e"/>'
+	. '<path d="M465 667L471 664L476 668M519 668L525 664L531 667" fill="none" stroke="#a3adf2" stroke-width="1.1" opacity=".5" stroke-linejoin="round"/>'
+	. '<g fill="#e8ecff" filter="url(#blur2)" opacity=".55"><ellipse cx="478" cy="671" rx="5" ry="2.4"/><ellipse cx="515" cy="670" rx="5" ry="2.4"/><ellipse cx="496" cy="664" rx="9" ry="1.6"/></g>';
+
+// ---- 4f. the stone bridge just above the lip: an arch of cut stone with its ring and keystone, courses of stone, a
+// parapet lit along its top, a lantern at each end; and the path from the castle gate down the bluff's edge to it ----
+$defs[] = '<linearGradient id="g-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d357b"/><stop offset=".45" stop-color="#20275d"/><stop offset="1" stop-color="#151a47"/></linearGradient>';
+$body[] = '<path d="M444 622Q498 614 554 622V668H536.5V666A36 22 0 0 0 463.5 666V668H444Z" fill="url(#g-bridge)"/>';
+$ring = 'M543 666A43 28 0 0 0 457 666';
+$joints = '';
+for ($k = 0; $k <= 10; $k++) {
+	$a = M_PI * (0.05 + 0.9 * $k / 10);
+	$joints .= 'M' . f(500 + 36.5 * cos($a)) . ' ' . f(666 - 22.3 * sin($a)) . 'L' . f(500 + 43 * cos($a)) . ' ' . f(666 - 28 * sin($a));
+}
+foreach ([[630, 0], [638, 9], [646, 4]] as [$y, $off]) {
+	$joints .= 'M446 ' . $y . 'H' . ($y < 640 ? 552 : 472) . ($y >= 640 ? 'M528 ' . $y . 'H552' : '');
+	for ($x = 452 + $off; $x < 552; $x += 15) {
+		if ($y < 640 || $x < 470 || $x > 530) {
+			$joints .= 'M' . $x . ' ' . ($y - 8) . 'V' . $y;
+		}
+	}
+}
+$body[] = '<path d="' . $joints . '" fill="none" stroke="#0a0d2c" stroke-width="1" opacity=".7"/>'
+	. '<path d="' . $ring . '" fill="none" stroke="#2f3880" stroke-width="1.4" opacity=".8"/>'
+	. '<path d="M495.5 641.5h9l-1.6 -6.4h-5.8Z" fill="#2c3478" stroke="#0a0d2c" stroke-width=".8"/>'
+	. '<path d="M536.5 666A36 22 0 0 0 463.5 666" fill="none" stroke="#04061a" stroke-width="3.2"/>'
+	. '<path d="M528 650A30 16 0 0 0 502 644.2" fill="none" stroke="#7d88d8" stroke-width=".9" opacity=".35"/>';
+$body[] = '<path d="M443 622V614Q498 606 555 614V622Q498 614 443 622Z" fill="#252c6c"/>'
+	. '<path d="M443 614Q498 606 555 614" fill="none" stroke="#c9d1ff" stroke-width="1.4" opacity=".62" filter="url(#softglow)"/>'
+	. '<path d="M443 611h5v3h-5ZM550 611h5v3h-5Z" fill="#2a3274"/>'
+	. '<path d="M554.5 614V668" fill="none" stroke="#b9c3ee" stroke-width="1.2" opacity=".45" filter="url(#softglow)"/>';
+$lantern(446, 611, 8);
+$lantern(552, 611, 8);
+// from the gate along the bluff's edge to the bridge
+$body[] = $path('M417 559Q426 568 430 580T440 604Q444 614 446 621', 3.8);
+$lantern(433, 590, 9);
+
+// ---- 4g. where the falls hits the pool: white water churning, a cloud of spray and mist rising from it, rings
+// spreading over the pool and foam drifting off toward the lake, the falls and the gorge's walls mirrored in the
+// water and broken by the rings, wet stones half under water
+$pool = array_merge($shoreL, [[441, 1214], [780, 1214], [780, WATER + 4], [752, WATER + 4]], [[538, $poolY]]);
+$defs[] = '<clipPath id="poolclip"><path d="' . pts($pool, true) . '"/></clipPath>';
+$defs[] = '<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+$defs[] = '<mask id="poolfade" maskUnits="userSpaceOnUse" x="420" y="' . $poolY . '" width="380" height="150"><rect x="420" y="' . $poolY . '" width="380" height="150" fill="url(#g-fade)"/></mask>';
+$mirror = static fn(array $p): array => array_map(static fn($q) => [$q[0], 2 * $poolY - $q[1]], $p);
+$walls = pts($mirror(array_merge($gorgeL, [[420, $poolY], [420, $lipY]])), true) . pts($mirror($spur), true);
+$fallsMirror = '';
+for ($y = $poolY + 5; $y < $poolY + 96; $y += rnd(3.5, 6.5)) {
+	$t = ($y - $poolY) / 96;
+	$w = (60 - 30 * $t) * rnd(0.55, 1.0);
+	$fallsMirror .= '<rect x="' . f(502 - $w / 2 + rnd(-4, 4)) . '" y="' . f($y) . '" width="' . f($w) . '" height="' . f(rnd(1.2, 2.4)) . '" rx="1" opacity="' . number_format(0.3 * (1 - $t), 2) . '"/>';
+}
+$rings = '';
+foreach ([[26, .5], [44, .4], [66, .3], [94, .21], [128, .14], [168, .08]] as [$rx, $o]) {
+	$rings .= '<ellipse cx="502" cy="' . ($poolY + 3) . '" rx="' . $rx . '" ry="' . f($rx * 0.15) . '" opacity="' . $o . '" stroke-dasharray="' . f($rx * 0.55) . ' ' . f($rx * 0.16) . '"/>';
+}
+$drift = '';
+for ($k = 0; $k < 10; $k++) {
+	$sx = 506 + rnd(-8, 30);
+	$sy = $poolY + rnd(5, 12);
+	$ex = $sx + rnd(70, 200);
+	$ey = $sy + rnd(8, 40);
+	$drift .= 'M' . f($sx) . ' ' . f($sy) . 'Q' . f(($sx + $ex) / 2) . ' ' . f(($sy + $ey) / 2 - rnd(2, 8)) . ' ' . f($ex) . ' ' . f($ey);
+}
+$flats = '';
+for ($k = 0; $k < 16; $k++) {   // foam spreading flat over the water
+	$dx = rnd(-46, 70);
+	$flats .= '<ellipse cx="' . f(502 + $dx) . '" cy="' . f($poolY + 4 + abs($dx) * 0.12 + rnd(0, 6)) . '" rx="' . f(rnd(6, 18)) . '" ry="' . f(rnd(1, 2.2)) . '" opacity="' . number_format(max(0.06, 0.34 - abs($dx) / 260), 2) . '"/>';
+}
+$body[] = '<g clip-path="url(#poolclip)"><g mask="url(#poolfade)"><path d="' . $walls . '" fill="#090c2c" opacity=".55" filter="url(#blur2)"/></g>'
+	. '<ellipse cx="502" cy="' . ($poolY + 26) . '" rx="70" ry="20" fill="#b8c2ff" opacity=".11" filter="url(#blur8)"/>'
+	. '<g fill="#c9d2ff" filter="url(#blur2)">' . $fallsMirror . '</g>'
+	. '<g fill="none" stroke="#b9c3f6" stroke-width="1">' . $rings . '</g>'
+	. '<path d="' . $drift . '" fill="none" stroke="#c9d2ff" stroke-width=".9" opacity=".28" stroke-dasharray="22 6 12 9" stroke-linecap="round"/>'
+	. '<g fill="#dfe5ff" filter="url(#blur2)">' . $flats . '</g></g>';
+// wet stones half under water, foam on the side facing the falls
+$stones = '';
+$wetRims = '';
+$froth = '';
+foreach ([[477, $poolY + 4, 18, 7], [532, $poolY + 7, 24, 8], [557, $poolY + 2, 13, 5], [459, $poolY + 16, 13, 5]] as [$x, $y, $w, $h]) {
+	$stones .= 'M' . f($x - $w / 2) . ' ' . f($y) . 'L' . f($x - $w * 0.3) . ' ' . f($y - $h * 0.75) . 'L' . f($x + $w * 0.05) . ' ' . f($y - $h) . 'L' . f($x + $w * 0.36) . ' ' . f($y - $h * 0.6) . 'L' . f($x + $w / 2) . ' ' . f($y) . 'Z';
+	$wetRims .= 'M' . f($x - $w * 0.3) . ' ' . f($y - $h * 0.75) . 'L' . f($x + $w * 0.05) . ' ' . f($y - $h) . 'L' . f($x + $w * 0.36) . ' ' . f($y - $h * 0.6);
+	$toward = $x < 502 ? 1 : -1;
+	$froth .= '<ellipse cx="' . f($x + $toward * $w * 0.42) . '" cy="' . f($y - 0.5) . '" rx="' . f($w * 0.3) . '" ry="1.8"/><ellipse cx="' . f($x) . '" cy="' . f($y + 0.8) . '" rx="' . f($w * 0.58) . '" ry="1.2" opacity=".6"/>';
+}
+// the churning white water, spray thrown up and out, droplets in the mist
+$foam = '';
+for ($k = 0; $k < 40; $k++) {
+	$foam .= '<ellipse cx="' . f(502 + rnd(-32, 36)) . '" cy="' . f($poolY + rnd(-7, 8)) . '" rx="' . f(rnd(4, 14)) . '" ry="' . f(rnd(1.5, 4.5)) . '" opacity="' . number_format(rnd(0.22, 0.6), 2) . '"/>';
+}
+$spurts = '';
+for ($k = 0; $k < 16; $k++) {
+	$x = 502 + rnd(-30, 34);
+	$dir = $x < 502 ? -1 : 1;
+	$y = $poolY - rnd(0, 5);
+	$spurts .= 'M' . f($x) . ' ' . f($y) . 'q' . f($dir * rnd(1, 4)) . ' ' . f(-rnd(8, 22)) . ' ' . f($dir * rnd(5, 12)) . ' ' . f(-rnd(12, 30));
+}
+$drops = '';
+for ($k = 0; $k < 30; $k++) {
+	$dx = rnd(-50, 54);
+	$drops .= '<circle cx="' . f(502 + $dx) . '" cy="' . f($poolY - rnd(6, 50) * (1 - min(0.85, abs($dx) / 64))) . '" r="' . f(rnd(0.6, 1.4)) . '" opacity="' . number_format(rnd(0.25, 0.7), 2) . '"/>';
+}
+$body[] = '<ellipse cx="502" cy="' . ($poolY - 10) . '" rx="74" ry="30" fill="#c9d1ff" opacity=".2" filter="url(#blur8)"/>';
+$body[] = '<path d="' . $stones . '" fill="#0a0c27"/><path d="' . $wetRims . '" fill="none" stroke="#a3adf2" stroke-width="1.1" opacity=".5" stroke-linejoin="round" filter="url(#softglow)"/>'
+	. '<g fill="#e6ebff" filter="url(#blur2)" opacity=".7">' . $froth . '</g>';
+$body[] = '<g fill="#e8ecff" filter="url(#blur2)">' . $foam . '</g>'
+	. '<ellipse cx="502" cy="' . ($poolY - 1) . '" rx="34" ry="8" fill="#f2f5ff" opacity=".5" filter="url(#softglow)"/>';
+$body[] = '<path d="' . $spurts . '" fill="none" stroke="#e6ebff" stroke-width="1.1" stroke-linecap="round" opacity=".3" filter="url(#blur2)"/>'
+	. '<g fill="#eef2ff">' . $drops . '</g>';
+$body[] = fog(502, $poolY - 22, 100, 40, .9) . fog(508, $poolY - 70, 66, 50, .45) . fog(566, $poolY + 2, 160, 22, .5)
+	. fog(468, $poolY + 6, 80, 16, .34) . fog(506, 910, 66, 28, .18);
+
+// ---- 5. the boathouse at the spur's foot, its dock, a boat; the lanterns' light -----------------------------------------
+$body[] = '<path d="M650 ' . (WATER - 2) . 'h110v6h-110Z M696 ' . (WATER - 2) . 'V1040L717 1024L738 1040V' . (WATER - 2) . 'Z" fill="#12163e"/>'
+	. '<path d="M717 1024L738 1040" fill="none" stroke="#b9c2ff" stroke-width="1.6" opacity=".5" filter="url(#softglow)"/>'
+	. '<path d="M656 ' . (WATER + 4) . 'q18 7 38 0l-3 -5h-32Z" fill="#0d1034"/><path d="M657 ' . (WATER - 1) . 'h33" fill="none" stroke="#a3adf2" stroke-width="1" opacity=".45"/>';
+$body[] = '<rect x="713" y="1042" width="6" height="9" rx="1" fill="#ffd27a" filter="url(#lightglow)"/>'
+	. '<rect x="712" y="' . (WATER + 6) . '" width="8" height="26" rx="3" fill="#ffc062" opacity=".3" filter="url(#blur2)"/>';
+$lantern(758, WATER - 2, 12);
+$pools = '';
+$lights = '';
+foreach ($lamps as [$x, $y]) {
+	$pools .= '<ellipse cx="' . f($x) . '" cy="' . f($y + 10) . '" rx="16" ry="6"/>';
+	$lights .= '<circle cx="' . f($x) . '" cy="' . f($y) . '" r="2.4"/>';
+}
+$body[] = '<path d="' . $posts . '" fill="#0a0c2a"/>';
+$body[] = '<g fill="url(#warm)" opacity=".26">' . $pools . '</g>';
+$body[] = '<g fill="#ffd58a" filter="url(#lightglow)">' . $lights . '</g>';
+$body[] = '<rect x="755" y="' . (WATER + 4) . '" width="6" height="20" rx="3" fill="#ffc062" opacity=".28" filter="url(#blur2)"/>';
+$GLOBALS['rng'] = null;
 
 // ---- 6. near banks, reeds and the framing foreground ------------------------------------------------------------------
 $nearL = array_merge(jag([-40, 1190], [900, 1236], 22, 7), array_slice(jag([900, 1236], [1080, H + 10], 14, 4), 1));

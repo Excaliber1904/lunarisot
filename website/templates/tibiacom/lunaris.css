@@ -585,9 +585,10 @@ body.lx-body {
 	transform: translateX(-50%);
 }
 .lx-scene__box > * { position: absolute; }
+/* ?v= changes with each new painting (tools/moonart/render.ps1), so browsers that keep pictures a week fetch it at once */
 .lx-scene__land {
 	inset: 0;
-	background: url('../../images/lunaris/scene/land.webp') 0 0 / 100% 100% no-repeat;
+	background: url('../../images/lunaris/scene/land.webp?v=20261003b') 0 0 / 100% 100% no-repeat;
 }
 .lx-scene__clouds {
 	inset: 0;
