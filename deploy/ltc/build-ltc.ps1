@@ -231,6 +231,15 @@ if ($foreign) { throw ("another server's name in the client: " + (($foreign | Se
 & "$PSScriptRoot\check-styles.ps1" -Client $stage
 if ($LASTEXITCODE -ne 0) { throw "a state of our styles changes a property the style never sets (listed above, deploy/ltc/check-styles.ps1)" }
 
+# 4d. our client Lua uses no name that nothing defines (a function that a later `local function` defines is nil where it
+#     is used above it) and has no syntax error (deploy/ltc/check-lua.ps1 with luacheck): the build stops
+if (Test-Path "$R\tools\luacheck\luacheck.exe") {
+	& "$PSScriptRoot\check-lua.ps1" -Client $stage
+	if ($LASTEXITCODE -ne 0) { throw "our client Lua uses a name nothing defines (listed above, deploy/ltc/check-lua.ps1)" }
+} else {
+	Write-Warning "tools\luacheck\luacheck.exe is missing: the Lua check (step 4d) was skipped"
+}
+
 # 5. the game files of our 15.11 client (assets, sounds)
 $client = "$R\client"
 New-Item -ItemType Directory -Force "$stage\data\things\1511", "$stage\data\sounds\1511" | Out-Null

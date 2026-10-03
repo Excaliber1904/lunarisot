@@ -509,6 +509,40 @@ Bug 23, minor issues:
 
 The tracker has the finding (LAUNCH-PLAN.md, "Canary v3.6.1's own Wheel of Destiny code has bugs"). An engine fix or a Canary update is the owner's decision.
 
+### 2.11 Aids for tests (server Lua, `lua\functions\creatures\player\player_functions.cpp`)
+
+**What exists in Lua**
+- `player:wheelUnlockScroll(name)`: unlocks a scroll's points.
+- `player:revelationStageWOD([name[, set]])`: a revelation perk's stage.
+- `player:upgradeSpellsWOD([name[, add]])`: a spell's wheel grade.
+- `player:instantSkillWOD(name[, value])`: the 200-slices' perks.
+- `player:avatarTimer`, `player:onThinkWheelOfDestiny([force])`.
+- `player:getWheelSpellAdditionalArea/Target/Duration(name)`.
+- `player:reloadData()`.
+
+**What doesn't:** no Lua sets slice points or gems. So a test sets the wheel up **through the client** (which is what we test anyway), gives gem and fragment items and gold on the server, and reads back:
+- stages and spell grades through the functions above;
+- max health, mana and capacity;
+- item counts;
+- `player_wheeldata` after the character logs out.
+
+**Gems live in KV,** and KV is cached while the server runs and written at the server save. A run can't put it back the way it does the database rows (memory otclient-ltc). Use a dedicated test character whose wheel KV may change (the owner is not worried about test characters' progress).
+
+### 2.12 Spell icons
+OTClient's `modules\gamelib\spells.lua` already lists the wheel and revelation spells with their icon ids (`clientId`) in the spell icon sheet the Helper uses (`/images/game/spells/spell-icons-32x32`):
+
+| Spell | Icon id |
+|---|---|
+| Avatar of Steel / Nature / Light / Storm / Balance | 148 / 149 / 150 / 151 / 171 |
+| Executioner's Throw | 152 |
+| Ice Burst / Terra Burst | 153 / 154 |
+| Divine Grenade | 155 |
+| Great Death Beam | 157 |
+| Divine Empowerment | 158 |
+| Spiritual Outburst | 183 |
+
+Other perks (dedication, leech, skills, vessels, revelation without a spell) need our own glyphs.
+
 ---
 
 ## 3. Our client (OTClient 4.1 exe): what Lua can use
