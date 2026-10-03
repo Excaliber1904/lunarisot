@@ -327,6 +327,10 @@ a.lx-card:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(25
 .lx-muted { color: var(--lx-ink-soft); font-size: 12px; }
 
 .lx-scroll { position: relative; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* a table wider than the screen (index.php's script marks it): a line above and a fade at the edge until its end */
+.lx-scroll.is-scrollable:not(.is-at-end) { -webkit-mask-image: linear-gradient(to right, #000 82%, rgba(0, 0, 0, .25)); mask-image: linear-gradient(to right, #000 82%, rgba(0, 0, 0, .25)); }
+.lx-scroll-hint { margin: 0 0 4px; color: var(--lx-ink-soft); font-size: 12px; font-weight: 600; text-align: right; }
+.lx-scroll-hint[hidden] { display: none; }
 .lx-table { width: 100%; border-collapse: collapse; background: var(--lx-paper-4); font-size: 13px; }
 .lx-table th,
 .Content .lx-table th {

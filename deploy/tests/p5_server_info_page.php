@@ -129,6 +129,11 @@ preg_match_all('~<option value="([a-z0-9-]+)">~', $page, $opts);
 check(str_contains($page, '<p class="srv-pick" hidden>') && $opts[1] === array_map(static fn($h) => substr($h, strpos($h, '#') + 1), $links[1]), 'phones: a "Jump to a Section" list with the same ' . count($opts[1]) . ' sections, shown only by the script');
 check(str_contains($body, "srv.classList.toggle('srv--phone', phone.matches);") && str_contains($body, "section.classList.toggle('is-folded', !on);") && str_contains($body, "window.matchMedia('(max-width: 800px)')"), 'phones: the sections fold to their titles (the page script)');
 check(substr_count($page, '<p class="srv-totop"><a href="') === $sections, "phones: Back to Top at the end of each of the $sections sections");
+// every page (the theme, D-W22): a table wider than the screen says "Scroll sideways for more" and fades at its edge; a
+// folded section's tables are measured again when they open (a ResizeObserver)
+$theme = (string)file_get_contents($root . '/website/templates/tibiacom/index.php');
+check(str_contains($body, "note.textContent = 'Scroll sideways for more ") && str_contains($body, 'new ResizeObserver(') && str_contains($theme, "var layout = /\\bTable[1-5]\\b/;"),
+	'wide tables: the scroll hint, measured again when a folded section opens (the theme script)');
 check(!preg_match('/href="#/', $page), 'no bare #anchor links');
 $c = curl_init(SITE . '//evil.example/?subtopic=server-info');
 curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_PATH_AS_IS => true]);

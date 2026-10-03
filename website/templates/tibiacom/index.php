@@ -335,6 +335,46 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 				});
 			}
 		});
+		// a wide table that scrolls inside its box (.lx-scroll) says so: a line above it and a fade at its edge until the
+		// reader reaches the end (website chat 2, Part 9; owner D-W22). Only while it really is wider than the screen.
+		// a table of the content that is wider than its box and not yet in one (/spells, /halloffame) gets the wrapper first
+		// (the template's own frame tables, Table1-Table5, are layout: only the content tables inside them count)
+		var layout = /\bTable[1-5]\b/;
+		Array.prototype.forEach.call(document.querySelectorAll('#ContentColumn table'), function (table) {
+			if (!table.parentElement || table.closest('.lx-scroll') || layout.test(table.className)) { return; }
+			for (var up = table.parentElement.closest('table'); up; up = up.parentElement ? up.parentElement.closest('table') : null) {
+				if (!layout.test(up.className)) { return; } // inside another content table: that one is measured
+			}
+			var area = table.closest('.InnerTableContainer') || table.closest('.BoxContent') || table.parentElement;
+			if (table.offsetWidth > area.clientWidth + 4 || table.scrollWidth > table.parentElement.clientWidth + 4) {
+				var wrap = document.createElement('div');
+				wrap.className = 'lx-scroll';
+				table.parentNode.insertBefore(wrap, table);
+				wrap.appendChild(table);
+			}
+		});
+		var scrolls = document.querySelectorAll('.lx-scroll');
+		var hint = function (box) {
+			var wide = box.scrollWidth > box.clientWidth + 4;
+			box.classList.toggle('is-scrollable', wide);
+			box.classList.toggle('is-at-end', !wide || box.scrollLeft + box.clientWidth >= box.scrollWidth - 4);
+			var note = box.previousElementSibling;
+			if (wide && !(note && note.classList.contains('lx-scroll-hint'))) {
+				note = document.createElement('p');
+				note.className = 'lx-scroll-hint';
+				note.textContent = 'Scroll sideways for more ›';
+				box.parentNode.insertBefore(note, box);
+			}
+			if (note && note.classList.contains('lx-scroll-hint')) { note.hidden = !wide; }
+		};
+		// a box that opens later (a folded Server Info section, a tab) is measured when its size changes
+		var watch = window.ResizeObserver ? new ResizeObserver(function (items) { items.forEach(function (item) { hint(item.target); }); }) : null;
+		Array.prototype.forEach.call(scrolls, function (box) {
+			hint(box);
+			box.addEventListener('scroll', function () { hint(box); }, { passive: true });
+			if (watch) { watch.observe(box); }
+		});
+		window.addEventListener('resize', function () { Array.prototype.forEach.call(scrolls, hint); });
 		var button = document.getElementById('lx-menu-btn');
 		var page = document.getElementById('lx-page');
 		if (button && page) {
