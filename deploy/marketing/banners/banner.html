@@ -1,0 +1,261 @@
+<!doctype html>
+<!-- deploy/marketing/banners/banner.html - LunarisOT's banners for the server lists and social headers (launch kit,
+     2026-10-03). render.ps1 screenshots it with headless Edge, one size at a time:
+       banner.html#w=468&h=60&v=pre&f=1      (v: pre = before the launch, live = from the launch; f: the frame of an
+                                               animated banner; big=x|yt|card: the large pictures; logo=light|dark:
+                                               the logo on a see-through background)
+     Our own art only, read from the website folder: the night scene and the moon (tools/moonart drew them) and the
+     fonts Marcellus SC and Uncial Antiqua (SIL Open Font License). No game sprites: they are CipSoft's.
+     Layout: every block of text is a flex stack (name, gold rule, lines), centred as a whole; once the fonts are
+     loaded, fit() shrinks any line that is wider than its room, so nothing touches an edge, the moon or another line. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunarisOT banner</title>
+<style>
+@font-face { font-family: 'Uncial Antiqua'; src: url('../../../website/templates/tibiacom/uncial-antiqua.ttf'); }
+@font-face { font-family: 'Marcellus SC'; src: url('../../../website/templates/tibiacom/marcellus-sc.ttf'); }
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+#b { position: absolute; left: 0; top: 0; overflow: hidden; background: linear-gradient(180deg, #03050f 0, #070b22 22%, #0d1336 48%, #191a4c 70%, #261f5c 88%, #1d1a4a 100%); }
+#b.logo { background: transparent; }
+#b > * { position: absolute; }
+.stars { inset: 0; background: url('../../../website/images/lunaris/scene/stars.svg') 0 0 / 1200px 700px repeat; opacity: .9; }
+.twinkle { inset: 0; background: url('../../../website/images/lunaris/scene/stars-twinkle-a.svg') 120px 30px / 1000px 600px repeat; opacity: .7; }
+.paint { background-repeat: no-repeat; background-size: 100% 100%; }
+.clouds { background-image: url('../../../website/images/lunaris/scene/clouds-back.svg'); opacity: .9; }
+.land { background-image: url('../../../website/images/lunaris/scene/land.webp'); }
+.halo { border-radius: 50%; transform: translate(-50%, -50%); background:
+	radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .42) 24%, rgba(210, 219, 255, .3) 30%,
+		rgba(192, 202, 255, .18) 38%, rgba(170, 180, 250, .1) 50%, rgba(150, 160, 240, .05) 64%, transparent 100%); }
+.moon { transform: translate(-50%, -50%); }
+.veil { background: radial-gradient(closest-side, rgba(4, 7, 22, .72), rgba(4, 7, 22, .35) 60%, transparent); }
+.shade { background: linear-gradient(90deg, rgba(4, 7, 22, .78), rgba(4, 7, 22, .45) 70%, rgba(4, 7, 22, 0)); }
+.stack { display: flex; flex-direction: column; justify-content: center; }
+.txt { margin: 0; white-space: nowrap; line-height: 1.2; }
+.name { color: #f3eedb; font-family: 'Uncial Antiqua', serif; line-height: 1.05; letter-spacing: .02em;
+	text-shadow: 0 0 2px #000, 0 2px 8px rgba(0, 0, 0, .85), 0 0 30px rgba(120, 140, 255, .35); }
+.logo.dark .name { color: #1b2150; text-shadow: none; }
+.rule { flex: none; height: 2px; background: linear-gradient(90deg, transparent, #d9b45a 18%, #f0d68a 50%, #d9b45a 82%, transparent); }
+.tag { color: #e9c86f; font-family: 'Marcellus SC', serif; letter-spacing: .06em; text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+.info { color: #e6e9f7; font-family: 'Marcellus SC', serif; letter-spacing: .04em; text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+.date { color: #f0d68a; font-family: 'Marcellus SC', serif; letter-spacing: .05em; text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+.plate { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(217, 180, 90, .85);
+	border-radius: 4px; background: rgba(6, 9, 30, .72); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .5); }
+.frame { inset: 0; border: 1px solid rgba(217, 180, 90, .9); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="b"></div>
+<script>
+// The texts, before the launch (v=pre) and from the launch (v=live). Every fact is in deploy/marketing/FACTS.md.
+// Always "LunarisOT", never the old world name (owner, 2026-10-03).
+const T = {
+	pre: {
+		tag: 'Real map. Fair play. No wipes.',
+		info: 'Optional PvP · Client 15.11',
+		date: 'Opens Sat 12 Dec · 00:00 US Eastern',
+		dateSmall: 'Opens Sat 12 Dec',
+		dateShort: 'Opens Sat 12 Dec',
+		dateHour: '00:00 US Eastern',
+		frames: [
+			['Real map. Fair play. No wipes.', 'Optional PvP · Client 15.11'],
+			['Opens Saturday 12 December', '00:00 US Eastern'],
+			['Free Premium for Everyone', 'Moon Hunts · Hall of Fame'],
+		],
+	},
+	live: {
+		tag: 'Real map. Fair play. No wipes.',
+		info: 'Optional PvP · Client 15.11',
+		date: 'Now Open · Free Premium for Everyone',
+		dateSmall: 'Now Open · Free to Play',
+		dateShort: 'Now Open',
+		dateHour: 'Free to Play',
+		frames: [
+			['Real map. Fair play. No wipes.', 'Optional PvP · Client 15.11'],
+			['Now Open', 'Free to Play'],
+			['Moon Hunts · Hall of Fame', 'Weekend Events · Full Moon'],
+		],
+	},
+};
+const q = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const W = +q.w || 468, H = +q.h || 60, t = T[q.v] || T.pre, f = Math.max(1, Math.min(3, +q.f || 0)), anim = !!q.f;
+const b = document.getElementById('b');
+b.style.width = W + 'px';
+b.style.height = H + 'px';
+const px = (n) => n + 'px';
+
+function el(cls, css, parent = b) {
+	const e = document.createElement('div');
+	e.className = cls;
+	Object.assign(e.style, css);
+	parent.appendChild(e);
+	return e;
+}
+// the night scene: sky, stars, the painting (2560 x 1440: castle left, mountains, lake) pw px wide, its corner at x, y
+function scene(pw, x, y) {
+	el('stars', {});
+	el('twinkle', {});
+	const ph = pw * 1440 / 2560;
+	el('paint clouds', { left: px(x), top: px(y), width: px(pw), height: px(ph) });
+	el('paint land', { left: px(x), top: px(y), width: px(pw), height: px(ph) });
+}
+function moon(x, y, d, halo = 2.6) {
+	if (halo) el('halo', { left: px(x), top: px(y), width: px(d * halo), height: px(d * halo) });
+	const m = document.createElement('img');
+	m.className = 'moon';
+	m.src = '../../../website/images/lunaris/moon/moon-512.png';
+	Object.assign(m.style, { position: 'absolute', left: px(x), top: px(y), width: px(d), height: px(d) });
+	b.appendChild(m);
+}
+
+// A stack of rows inside `box` (a flex column). Rows: ['name' | 'tag' | 'info' | 'date', size, text, max width,
+// margin above] or ['rule', width, margin above and below]. fit() shrinks a text row until it is at most its max wide
+// (a number, or a function measured after the rows before it are fitted).
+const fits = [];
+function rows(box, list, align = 'center') {
+	box.style.alignItems = { center: 'center', left: 'flex-start', right: 'flex-end' }[align];
+	const spans = [];
+	for (const r of list) {
+		if (r[0] === 'rule') {
+			el('rule', { width: px(r[1]), margin: px(r[2] || 0) + ' 0' }, box);
+			continue;
+		}
+		const [cls, size, s, max, mt] = r;
+		const p = document.createElement('p');
+		p.className = 'txt ' + cls;
+		p.style.fontSize = px(size);
+		if (mt) p.style.marginTop = px(mt);
+		const span = document.createElement('span');
+		span.textContent = s;
+		p.appendChild(span);
+		box.appendChild(p);
+		fits.push([p, span, max, size]);
+		spans.push(span);
+	}
+	return spans;
+}
+function stack(css, list, align = 'center') {
+	const box = el('stack', css);
+	return rows(box, list, align);
+}
+function plate(x, y, w, h, list) {
+	const box = el('plate', { left: px(x), top: px(y), width: px(w), height: px(h) });
+	return rows(box, list.map((r) => [r[0], r[1], r[2], w - 14, r[3] || 0]));
+}
+function fit() {
+	for (const [p, span, limit, size] of fits) {
+		const max = typeof limit === 'function' ? limit() : limit;
+		let s = size;
+		while (span.getBoundingClientRect().width > max && s > 6) {
+			s -= 0.5;
+			p.style.fontSize = px(s);
+		}
+	}
+}
+
+// small banners say less rather than shrink: a line under about 11 px is hard to read
+const lines = anim ? t.frames[f - 1] : [t.info, W < 600 ? t.dateSmall : t.date];
+const ratio = W / H;
+
+if (q.logo) {
+	// the logo on a see-through background, for the creator kit: the moon and the name, centred together
+	b.classList.add('logo');
+	if (q.logo === 'dark') b.classList.add('dark');
+	moon(H * 0.5, H * 0.5, H * 0.8, q.logo === 'dark' ? 0 : 1.6);
+	stack({ left: px(H * 1.0), top: 0, height: px(H), width: px(W - H * 1.05) }, [['name', H * 0.5, 'LunarisOT', W - H * 1.1]], 'left');
+} else if (q.big) {
+	// the large pictures: X header 1500 x 500, YouTube channel art 2560 x 1440, video end card 1280 x 720
+	const pw = Math.max(W, H * 2560 / 1440) * (q.big === 'x' ? 1.05 : 1);
+	// the X header is a thin strip: show the castle's hill and the mountain peaks, not the lake
+	scene(pw, (W - pw) / 2, q.big === 'x' ? -pw * 1440 / 2560 * 0.2 : H - pw * 1440 / 2560);
+	// the text sits in the safe area: YouTube shows only the centre 1546 x 423 on every device; on X the profile
+	// picture covers the bottom left, so the text sits right of the centre
+	const safeW = q.big === 'yt' ? 1546 : W * 0.8, safeH = q.big === 'yt' ? 423 : H * 0.7;
+	const cx = q.big === 'x' ? W * 0.56 : W / 2, cy = q.big === 'x' ? H * 0.42 : H / 2;
+	if (q.big === 'x') moon(W * 0.88, H * 0.22, safeH * 0.3);
+	else if (q.big === 'card') moon(W * 0.88, H * 0.17, safeH * 0.3);
+	else moon(cx + safeW * 0.43, cy - safeH * 0.2, safeH * 0.34);
+	el('veil', { left: px(cx - safeW * 0.5), top: px(cy - safeH * 0.62), width: px(safeW), height: px(safeH * 1.24) });
+	const n = Math.round(safeH * ({ yt: 0.36, x: 0.32, card: 0.27 }[q.big] || 0.3));
+	stack({ left: px(cx - safeW / 2), top: px(cy - safeH / 2), width: px(safeW), height: px(safeH) }, [
+		['name', n, 'LunarisOT', safeW * 0.8],
+		['rule', safeW * 0.44, n * 0.1],
+		['tag', Math.round(n * 0.3), t.tag, safeW * 0.9, n * 0.04],
+		['date', Math.round(n * 0.24), (q.v === 'live' ? 'Now Open · ' : t.date + ' · ') + t.info, safeW * 0.94, n * 0.08],
+	]);
+} else if (ratio >= 3.5) {
+	// wide: 468 x 60, 728 x 90: the moon and the name on the left, two lines on the right, both centred in height
+	scene(W * 1.35, -W * 0.18, -W * 1.35 * 1440 / 2560 * 0.42);
+	el('shade', { left: 0, top: 0, width: px(W * 0.62), height: px(H) });
+	// the lines on the right sit over the bright peaks: a second shade from the right keeps them readable
+	el('shade', { right: 0, top: 0, width: px(W * 0.55), height: px(H), transform: 'scaleX(-1)' });
+	moon(H * 0.5 + 2, H * 0.5, H * 0.7);
+	const [name] = stack({ left: px(H * 1.02), top: 0, height: px(H), width: px(W * 0.5) }, [['name', Math.round(H * 0.5), 'LunarisOT', W * 0.42]], 'left');
+	const right = Math.round(H * 0.22);
+	const room = () => W - right - name.getBoundingClientRect().right - H * 0.3;
+	stack({ right: px(right), top: 0, height: px(H), width: px(W * 0.6) }, [
+		['tag', Math.round(H * 0.235), lines[0], room],
+		['date', Math.round(H * 0.215), lines[1], room, Math.round(H * 0.06)],
+	], 'right');
+	el('frame', {});
+} else if (ratio >= 2.2) {
+	// short and wide: 250 x 90: the moon in the top right corner, the name and two lines centred below it
+	scene(W * 1.7, -W * 0.45, -H * 1.55);
+	el('veil', { left: '-10%', top: '-30%', width: '120%', height: '160%' });
+	moon(W - 18, 18, 24, 2.2);
+	stack({ left: 0, top: 0, width: px(W), height: px(H) }, [
+		['name', Math.round(H * 0.32), 'LunarisOT', W - 84],
+		['rule', W * 0.64, 2],
+		['info', Math.round(H * 0.135), anim ? lines[0] : t.info, W - 16, 1],
+		['date', Math.round(H * 0.135), anim ? lines[1] : (q.v === 'live' ? t.dateSmall : t.date), W - 16, 1],
+	]);
+	el('frame', {});
+} else if (ratio >= 0.7) {
+	// square-ish: 300 x 250, 250 x 250, 125 x 125
+	const small = W < 200;
+	scene(W * 2.1, -W * 0.55, H - W * 2.1 * 1440 / 2560 * 0.86);
+	moon(W * 0.79, H * 0.19, W * (small ? 0.28 : 0.24));
+	el('veil', { left: '-15%', top: small ? '10%' : '14%', width: '130%', height: small ? '62%' : '52%' });
+	if (small) {
+		stack({ left: 0, top: px(H * 0.3), width: px(W), height: px(H * 0.62) }, [
+			['name', Math.round(W * 0.168), 'LunarisOT', W * 0.86],
+			['rule', W * 0.7, 3],
+			['date', Math.round(W * 0.1), t.dateShort, W * 0.9],
+			['info', Math.round(W * 0.085), 'Optional PvP', W * 0.9, 2],
+		]);
+	} else {
+		const ph = Math.round(H * 0.16), py = H - ph - Math.round(H * 0.06);
+		stack({ left: 0, top: px(H * 0.24), width: px(W), height: px(py - H * 0.26) }, [
+			['name', Math.round(W * 0.155), 'LunarisOT', W * 0.86],
+			['rule', W * 0.7, 4],
+			['tag', Math.round(W * 0.054), t.tag, W * 0.92, 2],
+			['info', Math.round(W * 0.047), t.info, W * 0.92, 3],
+		]);
+		// one line where it fits at a readable size (300 wide), else the day and the hour on two lines
+		plate(Math.round(W * 0.07), py, Math.round(W * 0.86), ph, W >= 280 || q.v === 'live'
+			? [['date', Math.round(W * 0.05), t.dateShort + ' · ' + t.dateHour]]
+			: [['date', 13, t.dateShort], ['date', 11, t.dateHour, 1]]);
+	}
+	el('frame', {});
+} else {
+	// tall: 160 x 600: the moon on top, the name and the lines in the middle, the date plate at the bottom
+	scene(W * 3.6, -W * 0.7, H - W * 3.6 * 1440 / 2560 * 0.95);
+	moon(W * 0.5, H * 0.11, W * 0.42);
+	el('veil', { left: '-40%', top: '19%', width: '180%', height: '48%' });
+	stack({ left: 0, top: px(H * 0.22), width: px(W), height: px(H * 0.42) }, [
+		['name', Math.round(W * 0.15), 'LunarisOT', W * 0.88],
+		['rule', W * 0.76, 5],
+		...['Real map.', 'Fair play.', 'No wipes.'].map((s, i) => ['tag', Math.round(W * 0.095), s, W * 0.9, i ? 2 : 4]),
+		['info', Math.round(W * 0.078), 'Optional PvP', W * 0.9, 12],
+		['info', Math.round(W * 0.078), 'Client 15.11', W * 0.9, 2],
+	]);
+	plate(Math.round(W * 0.08), Math.round(H * 0.68), Math.round(W * 0.84), Math.round(W * 0.5), [
+		['date', Math.round(W * 0.09), t.dateShort.replace(' Sat ', ' ')],
+		['date', Math.round(W * 0.078), t.dateHour, Math.round(W * 0.04)],
+	]);
+	el('frame', {});
+}
+document.fonts.ready.then(fit);
+</script>
+</body>
+</html>

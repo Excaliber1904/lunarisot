@@ -1,0 +1,78 @@
+LAUNCH-DAY.md SQL check, 2026-10-03 16:27 UTC, database "canary" version 58 (read only)
+
+== A-wipe.sql
+  OK    W1        1 rows  UPDATE accounts a LEFT JOIN (SELECT l.account_id, SUM(l.coins) AS bought FROM lunaris_coin_ledger l JOIN lu...
+  OK    W2       15 rows  UPDATE accounts SET creation = 1797051600 WHERE creation < 1797051600
+  OK    W3    9,212 rows  DELETE FROM store_history
+  OK    W3   21,830 rows  DELETE FROM coins_transactions
+  OK    W4       19 rows  DELETE FROM players WHERE account_id IN (SELECT id FROM accounts WHERE type < 4)
+  OK    W5        0 rows  DELETE FROM guildwar_kills
+  OK    W5        0 rows  DELETE FROM guild_wars
+  OK    W5        1 rows  DELETE FROM guilds
+  OK    W6        0 rows  UPDATE houses SET owner = 0, new_owner = -1, paid = 0, warnings = 0, guildid = NULL, bidder = 0, bidder_nam...
+  OK    W6        0 rows  DELETE FROM house_lists
+  OK    W6    2,916 rows  DELETE FROM tile_store
+  OK    W7        0 rows  DELETE FROM kv_store WHERE key_name LIKE 'player.%' AND SUBSTRING_INDEX(SUBSTRING_INDEX(key_name, '.', 2), ...
+  OK    W8        0 rows  DELETE FROM lunaris_hof_kill_members
+  OK    W8        0 rows  DELETE FROM lunaris_hof_kills
+  OK    W8        0 rows  DELETE FROM lunaris_hof_marks
+  OK    W8        0 rows  DELETE FROM lunaris_hunts_log
+  OK    W8        0 rows  DELETE FROM lunaris_hunts_progress
+  OK    W8        0 rows  DELETE FROM lunaris_hunts_players
+  OK    W8      203 rows  DELETE FROM lunaris_highscores
+  OK    W8        7 rows  DELETE FROM lunaris_activity
+  OK    W8        0 rows  DELETE FROM lunaris_bot_checks
+  OK    W8        5 rows  DELETE FROM lunaris_bot_flag_log
+  OK    W8        0 rows  DELETE FROM lunaris_bot_flags
+  OK    W8        0 rows  DELETE FROM lunaris_player_reports
+  OK    W8        0 rows  DELETE FROM lunaris_economy_alerts
+  OK    W8        4 rows  DELETE FROM lunaris_economy_daily
+  OK    W8        8 rows  DELETE FROM lunaris_economy_holders
+  OK    W8      154 rows  DELETE FROM lunaris_economy_items
+  OK    W8        0 rows  DELETE FROM lunaris_gold_transfers
+  OK    W9        1 rows  UPDATE server_config SET value = '0' WHERE config = 'players_record'
+  OK    W10       1 rows  DELETE FROM lunaris_founders WHERE payment_id IN (SELECT id FROM lunaris_payments WHERE sandbox = 1)
+  OK    W10     306 rows  DELETE FROM lunaris_coin_ledger WHERE payment_id IN (SELECT id FROM lunaris_payments WHERE sandbox = 1)
+  OK    W10     450 rows  DELETE FROM lunaris_payment_events WHERE payment_id IN (SELECT id FROM lunaris_payments WHERE sandbox = 1)
+  OK    W10     194 rows  DELETE FROM lunaris_payments WHERE sandbox = 1
+
+== A-check.sql
+  OK    SELECT (SELECT COUNT(*) FROM players) AS characters_left, (SELECT COUNT(*) FROM players p JOIN accounts a O...
+        characters_left=26 | player_characters=19 | guilds=1 | owned_houses=0 | hall_of_fame=0 | test_payments=194 | lunari_on_accounts=10225 | founder_packs_waiting=1
+
+== W1: the Lunari each account gets back (real purchases before the launch; Founder packs come at the first login)
+  1 accounts; Lunari now 10,225, after the wipe 0
+    account 111    now   10,225  after        0  VIP ends  Sebhazard
+  Hand-made Lunari changes: 28 (counted at the wipe only when tied to a real payment)
+    #16 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #17 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #34 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #35 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #55 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #56 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #76 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #77 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #94 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #95 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #119 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #120 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #146 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #147 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #173 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #174 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #201 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #202 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #229 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #230 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #260 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #261 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #290 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #291 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #319 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #320 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+    #354 account 110 +25 manual_credit, payment none: not counted; note: test: lost coins after a crash
+    #355 account 110 -25 manual_debit, payment none: not counted; note: test: undo
+
+  OK    all 33 tables the wipe writes are InnoDB (one transaction, all or nothing)
+
+RESULT: PASS (every statement explained and counted, nothing written)
