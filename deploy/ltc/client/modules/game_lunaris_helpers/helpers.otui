@@ -80,6 +80,14 @@ HelperToolRow < LunarisRow
     anchors.top: name.bottom
     margin-top: 2
 
+// a dark button that looks off while it cannot be used ("Eat Any Food" without a chosen food); the opacity is set here
+// too, else the disabled look stayed after the button was enabled again
+HelperDarkButton < LunarisDarkButton
+  opacity: 1.0
+  $disabled:
+    color: #dfe4f655
+    opacity: 0.6
+
 HelperSlotList < Panel
   anchors.left: parent.left
   anchors.right: parent.right
@@ -124,8 +132,41 @@ HelperSuppliesPanel < Panel
     anchors.top: parent.top
 
   LunarisNote
+    id: skinNote
     !text: tr('Skinning and staking: only corpses next to you, of monsters you were attacking.')
     anchors.top: tools.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  LunarisNote
+    !text: tr('Drag a ring, an amulet or a food from your backpack onto its box. It stays where it is.')
+    anchors.top: skinNote.bottom
+    anchors.left: parent.left
+    margin-top: 4
+
+// cures (D48): one line per condition, the spell that takes it away
+HelperCuresPanel < Panel
+  LunarisSectionTitle
+    id: curesTitle
+    !text: tr('Cures')
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  LunarisNote
+    !text: tr('When you have the condition, the chosen spell or rune takes it away.')
+    anchors.left: curesTitle.right
+    anchors.bottom: curesTitle.bottom
+    margin-left: 10
+
+  HelperSlotList
+    id: cureRows
+    anchors.top: curesTitle.bottom
+    margin-top: 6
+
+  LunarisNote
+    id: curesNote
+    !text: tr('Healing goes first. Only the conditions your vocation can cure are shown.')
+    anchors.top: cureRows.bottom
     anchors.left: parent.left
     margin-top: 10
 
@@ -156,10 +197,29 @@ HelperTrainingPanel < Panel
     anchors.verticalCenter: weapon.verticalCenter
     margin-left: 12
 
+  // mana training (D48): a light or healing spell while mana is above the percent
+  LunarisSectionTitle
+    id: manaTitle
+    !text: tr('Magic Level Training')
+    anchors.top: weapon.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisNote
+    !text: tr('Out of fights, while you play. Nothing is made.')
+    anchors.left: manaTitle.right
+    anchors.bottom: manaTitle.bottom
+    margin-left: 10
+
+  HelperSlotList
+    id: manaTools
+    anchors.top: manaTitle.bottom
+    margin-top: 6
+
   LunarisSectionTitle
     id: howTitle
-    !text: tr('How It Works')
-    anchors.top: weapon.bottom
+    !text: tr('Exercise Training: How It Works')
+    anchors.top: manaTools.bottom
     anchors.left: parent.left
     margin-top: 14
 
@@ -335,6 +395,144 @@ HelperCasterPanel < Panel
     anchors.left: parent.left
     margin-top: 10
 
+// setups (D48): presets, a suggested setup, a copy from another character, a setup shared as text
+HelperSetupsPanel < Panel
+  LunarisSectionTitle
+    id: presetsTitle
+    !text: tr('Presets')
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  LunarisNote
+    !text: tr('Your whole Helper under a name. Click a preset to switch to it.')
+    anchors.left: presetsTitle.right
+    anchors.bottom: presetsTitle.bottom
+    margin-left: 10
+
+  LunarisTextEdit
+    id: presetName
+    width: 220
+    max-length: 20
+    !placeholder: tr('Preset name')
+    anchors.top: presetsTitle.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+  LunarisDarkButton
+    id: presetSave
+    !text: tr('Save')
+    size: 80 26
+    anchors.left: presetName.right
+    anchors.top: presetName.top
+    margin-left: 6
+
+  LunarisDarkButton
+    id: presetDelete
+    !text: tr('Delete')
+    size: 80 26
+    anchors.left: presetSave.right
+    anchors.top: presetName.top
+    margin-left: 6
+
+  Panel
+    id: presetList
+    anchors.top: presetName.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    layout:
+      type: grid
+      cell-size: 148 26
+      cell-spacing: 5
+      flow: true
+      fit-children: true
+
+  LunarisSectionTitle
+    id: suggestTitle
+    !text: tr('Suggested Setup')
+    anchors.top: presetList.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisNote
+    !text: tr('Healing, mana, cures and food for your vocation and level.')
+    anchors.left: suggestTitle.right
+    anchors.bottom: suggestTitle.bottom
+    margin-left: 10
+
+  LunarisDarkButton
+    id: suggest
+    !text: tr('Suggest a Setup')
+    size: 160 26
+    anchors.top: suggestTitle.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+  LunarisNote
+    !text: tr('From the spells you know and the potions and food you carry.')
+    anchors.left: suggest.right
+    anchors.verticalCenter: suggest.verticalCenter
+    margin-left: 10
+
+  LunarisSectionTitle
+    id: copyTitle
+    !text: tr('Copy from a Character')
+    anchors.top: suggest.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisNote
+    !text: tr('Characters with a Helper on this computer.')
+    anchors.left: copyTitle.right
+    anchors.bottom: copyTitle.bottom
+    margin-left: 10
+
+  LunarisCombo
+    id: copySource
+    width: 300
+    anchors.top: copyTitle.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    &menuScroll: true
+    &menuHeight: 160
+
+  LunarisDarkButton
+    id: copyButton
+    !text: tr('Copy')
+    size: 80 26
+    anchors.left: copySource.right
+    anchors.top: copySource.top
+    margin-left: 6
+
+  LunarisSectionTitle
+    id: shareTitle
+    !text: tr('Share as Text')
+    anchors.top: copySource.bottom
+    anchors.left: parent.left
+    margin-top: 14
+
+  LunarisNote
+    !text: tr('For Discord or a friend. Every value is checked when it is pasted.')
+    anchors.left: shareTitle.right
+    anchors.bottom: shareTitle.bottom
+    margin-left: 10
+
+  LunarisDarkButton
+    id: shareCopy
+    !text: tr('Copy My Setup')
+    size: 160 26
+    anchors.top: shareTitle.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+  LunarisDarkButton
+    id: sharePaste
+    !text: tr('Paste a Setup')
+    size: 160 26
+    anchors.left: shareCopy.right
+    anchors.top: shareCopy.top
+    margin-left: 6
+
 HelperSettingsPanel < Panel
   LunarisRow
     id: pauseRow
@@ -345,6 +543,8 @@ HelperSettingsPanel < Panel
     LunarisText
       id: pauseLabel
       !text: tr('Pause Key')
+      text-auto-resize: false
+      width: 90
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 10
@@ -367,9 +567,83 @@ HelperSettingsPanel < Panel
       anchors.verticalCenter: parent.verticalCenter
       margin-right: 6
 
+  LunarisRow
+    id: windowRow
+    anchors.top: pauseRow.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+
+    LunarisText
+      id: windowLabel
+      !text: tr('Window Key')
+      text-auto-resize: false
+      width: 90
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+
+    Label
+      id: windowKey
+      ttf-font: lato-bold
+      ttf-font-size: 14
+      color: #f2e2b4
+      text-auto-resize: true
+      anchors.left: windowLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 16
+
+    LunarisDarkButton
+      id: changeKey
+      !text: tr('Change Key')
+      size: 110 26
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+
+  LunarisRow
+    id: attackRow
+    anchors.top: windowRow.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+
+    LunarisText
+      id: attackLabel
+      !text: tr('Attack Key')
+      text-auto-resize: false
+      width: 90
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+
+    Label
+      id: attackKey
+      ttf-font: lato-bold
+      ttf-font-size: 14
+      color: #f2e2b4
+      text-auto-resize: true
+      anchors.left: attackLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 16
+
+    LunarisNote
+      !text: tr('Auto-target and the Caster on or off')
+      anchors.left: attackKey.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 14
+
+    LunarisDarkButton
+      id: changeKey
+      !text: tr('Change Key')
+      size: 110 26
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+
   HelperSlotList
     id: tools
-    anchors.top: pauseRow.bottom
+    anchors.top: attackRow.bottom
     margin-top: 2
 
   Panel
@@ -385,7 +659,7 @@ HelperSettingsPanel < Panel
 
 LunarisWindow
   id: lunarisHelpersWindow
-  size: 580 512
+  size: 640 560
   @onEscape: modules.game_lunaris_helpers.hide()
 
   LunarisTabBar

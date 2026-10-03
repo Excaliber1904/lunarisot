@@ -11,7 +11,7 @@
 local TICK = 100
 local REFUSAL_WAIT = 2000
 -- until the server's cooldown arrives, an action of the same kind waits this long (never faster than the game)
-local FALLBACK = { heal = 1100, potion = 1100, attack = 2100, support = 2100, use = 1000, target = 600, ring = 2000 }
+local FALLBACK = { heal = 1100, potion = 1100, attack = 2100, support = 2100, use = 1000, target = 600, ring = 2000, amulet = 2000 }
 local GROUP_CHANNEL = { [1] = "attack", [2] = "heal", [3] = "support" }
 local ZONE_OPCODE = 101 -- the server's note (data/scripts/eventcallbacks/player/tibiaot_helper_zone.lua)
 
@@ -89,6 +89,16 @@ local function potionReady(id, list, player)
 	return potion and player:getLevel() >= potion.level and vocationFits(potion.vocations, player) and player:getInventoryCount(id, 0) > 0
 end
 
+-- a healing or cure rune the character can use on itself now (level, magic level, vocation, one carried)
+local function runeReady(id, player)
+	local rune = HelperData.healRunes[id] or HelperData.cureRunes[id]
+	return rune and player:getLevel() >= rune.level and player:getMagicLevel() >= rune.magicLevel and vocationFits(rune.vocations, player) and player:getInventoryCount(id, 0) > 0
+end
+
+local function useOnSelf(id, player)
+	g_game.useInventoryItemWith(id, player, -1)
+end
+
 local function percentOf(value, max)
 	return max > 0 and value * 100 / max or 100
 end
@@ -104,6 +114,14 @@ local function healing(player, at)
 				if castable(slot.value, "heal", player, at) then
 					send("heal", key, slot.value, function()
 						g_game.talk(slot.value)
+					end)
+					spellDone = true
+				end
+			elseif slot.kind == "item" and HelperData.healRunes[slot.value] then
+				-- a healing rune: the healing spells' cooldown, like a spell
+				if not spellDone and free("heal", at) and runeReady(slot.value, player) then
+					send("heal", key, tostring(slot.value), function()
+						useOnSelf(slot.value, player)
 					end)
 					spellDone = true
 				end
@@ -154,19 +172,211 @@ local function ring(player, at)
 	end
 end
 
+-- an amulet put back on when the neck slot is empty (D48; like the ring, the id carried in a backpack)
+local function amulet(player, at)
+	local a = settings.amulet
+	if a.on and free("amulet", at) and not player:getInventoryItem(InventorySlotNeck) and player:getInventoryCount(a.itemId, 0) > 0 then
+		send("amulet", "amulet", "amulet " .. a.itemId, function()
+			g_game.equipItemId(a.itemId, 0)
+		end)
+	end
+end
+
+-- cures (D48): a condition the client shows is taken away by the chosen spell; healing goes first (a healing spell
+-- takes paralysis away too)
+local CURE_STATE = { paralysis = "Paralyze", poison = "Poison", fire = "Burn", energy = "Energy", bleeding = "Bleeding", curse = "Cursed" }
+local function cures(player, at)
+	if not free("heal", at) then
+		return
+	end
+	for _, key in ipairs(CURE_KEYS) do
+		local c = settings.cures[key]
+		local slotKey = "cure" .. key
+		if c.on and player:hasState(PlayerStates[CURE_STATE[key]]) and (slotWait[slotKey] or 0) <= at then
+			if c.kind == "spell" then
+				local spell = castable(c.value, key == "paralysis" and "heal" or "cure", player, at)
+				if spell and spell.cures == key then
+					send("heal", slotKey, c.value, function()
+						g_game.talk(c.value)
+					end)
+					return
+				end
+			elseif c.kind == "item" and runeReady(c.value, player) then
+				-- (a cure or healing rune on the character itself: the healing spells' cooldown)
+				send("heal", slotKey, tostring(c.value), function()
+					useOnSelf(c.value, player)
+				end)
+				return
+			end
+		end
+	end
+end
+
+-- magic shield kept up (D48), like haste: outside protection zones, while the player is at the keyboard
+local function shield(player, at)
+	local s = settings.shield
+	local shielded = player:hasState(PlayerStates.ManaShield) or player:hasState(PlayerStates.NewManaShield)
+	if s.on and not shielded and free("support", at) and (slotWait.shield or 0) <= at and castable(s.words, "shield", player, at) then
+		send("support", "shield", s.words, function()
+			g_game.talk(s.words)
+		end)
+	end
+end
+
+-- mana training (D48): a light or healing spell while mana is above the set percent, to train magic level. Only out
+-- of fights, so a healing spell used for it never holds back a heal; nothing is made (no runes)
+local function manaTraining(player, at)
+	local m = settings.manaTraining
+	if not m.on or player:hasState(PlayerStates.Swords) or player:hasState(PlayerStates.RedSwords) then
+		return
+	end
+	local spell = HelperData.spells[m.words]
+	local channel = spell and (spell.kind == "heal" and "heal" or "support")
+	if not channel or not free(channel, at) or (slotWait.manaTraining or 0) > at then
+		return
+	end
+	if percentOf(player:getMana(), player:getMaxMana()) < m.percent or not castable(m.words, spell.kind, player, at) then
+		return
+	end
+	send(channel, "manaTraining", m.words, function()
+		g_game.talk(m.words)
+	end)
+end
+
+-- ------------------------------------------------------------------------------------------- alerts (D48 round 4)
+-- they only tell, they never act: the window shows them (onLowSupplies, onPlayerAlarm, alertTeamCheck)
+local SUPPLY_EVERY, ALARM_EVERY = 2000, 500
+local nextSupplyCheck, nextAlarmCheck, lastSupplyText = 0, 0, nil
+local seenPlayers = {}
+
+local function supplyName(id)
+	local entry = HelperData.healthPotions[id] or HelperData.manaPotions[id] or HelperData.runes[id] or HelperData.healRunes[id] or HelperData.cureRunes[id] or HelperData.rings[id] or HelperData.amulets[id]
+	return entry and entry.name or HelperData.foodNames[id] or tostring(id)
+end
+
+-- what runs low: potions and runes the Helper uses below the set number, a ring or amulet with none left to put on
+-- next, no food it eats
+function lowSupplyList(player)
+	local alerts = settings.alerts
+	local list = {}
+	if not alerts.lowSupply then
+		return list
+	end
+	local seen = {}
+	local function watch(id, below)
+		if id and id > 0 and not seen[id] then
+			seen[id] = true
+			local count = player:getInventoryCount(id, 0)
+			if count < below then
+				table.insert(list, { id = id, name = supplyName(id), count = count })
+			end
+		end
+	end
+	for _, slot in ipairs(settings.heal) do
+		if slot.on and slot.kind == "item" then
+			watch(slot.value, alerts.lowCount)
+		end
+	end
+	for _, slot in ipairs(settings.mana) do
+		if slot.on then
+			watch(slot.value, alerts.lowCount)
+		end
+	end
+	if settings.caster.on then
+		for _, slot in ipairs(settings.caster.slots) do
+			if slot.on and slot.kind == "item" then
+				watch(slot.value, alerts.lowCount)
+			end
+		end
+	end
+	for _, key in ipairs(CURE_KEYS) do
+		local cure = settings.cures[key]
+		if cure.on and cure.kind == "item" then
+			watch(cure.value, alerts.lowCount)
+		end
+	end
+	if settings.ring.on then
+		watch(settings.ring.itemId, 1)
+	end
+	if settings.amulet.on then
+		watch(settings.amulet.itemId, 1)
+	end
+	if settings.food.on and not nextFood(player) then
+		table.insert(list, { id = 0, name = "Food", count = 0 })
+	end
+	return list
+end
+
+local function supplyCheck(player, at)
+	if at < nextSupplyCheck then
+		return
+	end
+	nextSupplyCheck = at + SUPPLY_EVERY
+	local list = lowSupplyList(player)
+	local parts = {}
+	for _, entry in ipairs(list) do
+		table.insert(parts, entry.name .. " " .. entry.count)
+	end
+	local text = table.concat(parts, ", ")
+	if text ~= lastSupplyText then
+		lastSupplyText = text
+		if onLowSupplies then
+			onLowSupplies(list)
+		end
+	end
+end
+
+-- a player who comes on screen (not the character, not its party, not its guild)
+local PARTY_SHIELDS = { [ShieldBlue] = true, [ShieldYellow] = true, [ShieldBlueSharedExp] = true, [ShieldYellowSharedExp] = true, [ShieldBlueNoSharedExpBlink] = true, [ShieldYellowNoSharedExpBlink] = true, [ShieldBlueNoSharedExp] = true, [ShieldYellowNoSharedExp] = true }
+local alarmWatching = false
+local function playerAlarm(player, at)
+	if not settings.alerts.playerAlarm then
+		seenPlayers, alarmWatching = {}, false
+		return
+	end
+	if at < nextAlarmCheck then
+		return
+	end
+	nextAlarmCheck = at + ALARM_EVERY
+	local now = {}
+	for _, creature in ipairs(g_map.getSpectators(player:getPosition(), false)) do
+		if creature:isPlayer() and not creature:isLocalPlayer() and not PARTY_SHIELDS[creature:getShield()] and creature:getEmblem() ~= EmblemGreen and creature:getEmblem() ~= EmblemMember then
+			now[creature:getId()] = creature:getName()
+			-- (players already on screen when the alarm is turned on do not ring it)
+			if alarmWatching and not seenPlayers[creature:getId()] and onPlayerAlarm then
+				onPlayerAlarm(creature:getName())
+			end
+		end
+	end
+	seenPlayers, alarmWatching = now, true
+end
+
+-- the food the Helper eats next: the one the player chose while it is carried, else the first carried in the server's
+-- order (nil when the character carries none of them)
+function nextFood(player)
+	local chosen = settings and settings.food.itemId or 0
+	if chosen > 0 and player:getInventoryCount(chosen, 0) > 0 then
+		return chosen
+	end
+	for _, id in ipairs(HelperData.foods) do
+		if player:getInventoryCount(id, 0) > 0 then
+			return id
+		end
+	end
+	return nil
+end
+
 -- hungry = no food time left (the client's Hungry icon; PlayerStates.Hungry is an old alias of Lesser Hex)
 local function food(player, at)
 	if not settings.food.on or at < foodWait or (slotWait.food or 0) > at or not free("use", at) or player:getRegenerationTime() ~= 0 then
 		return
 	end
-	for _, id in ipairs(HelperData.foods) do
-		if player:getInventoryCount(id, 0) > 0 then
-			send("use", "food", "eat " .. id, function()
-				g_game.useInventoryItem(id)
-			end)
-			foodWait = at + 3000 -- the server's new food time arrives meanwhile
-			return
-		end
+	local id = nextFood(player)
+	if id then
+		send("use", "food", "eat " .. id, function()
+			g_game.useInventoryItem(id)
+		end)
+		foodWait = at + 3000 -- the server's new food time arrives meanwhile
 	end
 end
 
@@ -720,16 +930,23 @@ function tick()
 	local present = away < awayAttackMillis
 	local awake = away < awayAllMillis
 	local inPz = player:hasState(PlayerStates.Pz)
-	releaseTarget(settings.target.on and present and not inPz and not paused and not inPvpZone and not teamCheckPending())
+	local attacking = not settings.attackOff -- (the attack key, D48)
+	releaseTarget(settings.target.on and attacking and present and not inPz and not paused and not inPvpZone and not teamCheckPending())
+	-- alerts tell even while the Helper is paused or in an arena
+	supplyCheck(player, at)
+	playerAlarm(player, at)
 	if paused or inPvpZone then
 		return
 	end
 	if awake then
 		local potionUsed = healing(player, at)
+		cures(player, at)
 		if not potionUsed then
 			manaPotions(player, at)
 		end
 		ring(player, at)
+		amulet(player, at)
+		manaTraining(player, at)
 	end
 	if awake or training.active then
 		food(player, at)
@@ -737,12 +954,13 @@ function tick()
 	if present then
 		if not inPz then
 			haste(player, at)
+			shield(player, at)
 		end
 		gold(player, at)
 		skinning(player, at)
 	end
 	exercise(player, at, inPz)
-	if present and not inPz and not teamCheckPending() then
+	if present and not inPz and not teamCheckPending() and attacking then
 		autoTarget(player, at)
 		caster(player, at)
 	end
@@ -785,6 +1003,9 @@ local function onTextMessage(mode, text)
 		foodWait = at + 60000
 	elseif text:find("say !here", 1, true) then
 		teamCheckAt = at -- a GM team check: attacking waits for the player
+		if alertTeamCheck then
+			alertTeamCheck()
+		end
 	elseif text:find("no variation in your behaviour", 1, true) then
 		idleWarnedAt = at
 	elseif text == "You have started training on an exercise dummy." or text == "You are already training!" then
@@ -854,6 +1075,7 @@ function engineStart()
 	channelUntil, spellUntil, groupUntil, slotWait, killSpots, attackedIds = {}, {}, {}, {}, {}, {}
 	ourTarget, targetLostAt, cancelledAt, watchedTarget, watchedPos, lastSent = nil, nil, nil, nil, nil, nil
 	foodWait, goldWait = 0, 0
+	nextSupplyCheck, nextAlarmCheck, lastSupplyText, seenPlayers, alarmWatching = 0, 0, nil, {}, false
 	enteredAt = g_clock.millis()
 	training = { active = false, want = false, weapon = 0, retryAt = 0, tries = 0, status = "" }
 	startTraining()

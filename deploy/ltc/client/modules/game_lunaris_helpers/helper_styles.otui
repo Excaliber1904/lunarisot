@@ -46,3 +46,12 @@ HelperStatusButton < LunarisDarkButton
   margin-top: 6
   margin-left: 6
   !tooltip: tr('Pause or resume the Helper')
+
+// under the status box: the key that opens the Helper window (a click or a tap opens it too; anchored in Lua)
+HelperKeyHint < LunarisDarkButton
+  ttf-font-size: 11
+  color: #c8cde0
+  text-auto-resize: true
+  padding: 3 8 3 8
+  margin-top: 2
+  !tooltip: tr('Open or close the Helper window')
