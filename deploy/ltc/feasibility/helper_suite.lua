@@ -8,7 +8,7 @@ LunarisHelperSuite = {}
 
 local cfg, results = {}, {}
 local loginAt, started = nil, false
-local actions, texts = {}, {}
+local actions, texts, notices = {}, {}, {} -- notices: the Helper's own messages on the game screen
 local originalWarning
 
 local function log(text)
@@ -105,9 +105,66 @@ local function pressPauseKey()
 	signalcall(rootWidget.onKeyDown, rootWidget, KeyH, KeyboardAltModifier)
 end
 
+-- the Helper window's text, at every picture of it: a text wider than its box, running under another widget of its
+-- line or past the window's edge (found by eye: the amulet note ran under its button); checked at the end
+local layoutIssues, layoutPictures, layoutTexts = {}, {}, 0
+local function textSpan(widget)
+	local rect, size = widget:getRect(), widget:getTextSize()
+	local width = (size and size.width > 0) and size.width or rect.width
+	local align, offset = widget:getTextAlign(), widget:getTextOffset()
+	local x = rect.x + offset.x
+	if math.floor(align / AlignHorizontalCenter) % 2 == 1 then
+		x = rect.x + math.floor((rect.width - width) / 2)
+	elseif math.floor(align / AlignRight) % 2 == 1 then
+		x = rect.x + rect.width - width
+	end
+	return x, width, rect
+end
+local function checkLayout(picture)
+	local w = rootWidget:recursiveGetChildById('lunarisHelpersWindow')
+	if not w or not w:isVisible() then
+		return
+	end
+	layoutPictures[#layoutPictures + 1] = picture
+	local frame = w:getRect()
+	local edge = frame.x + frame.width - 10 -- (inside the window's frame)
+	local function walk(parent)
+		local children = parent:getChildren()
+		for _, child in ipairs(children) do
+			if child:isVisible() then
+				local text = child:getText()
+				if text ~= '' and child:getClassName() ~= 'UITextEdit' then
+					layoutTexts = layoutTexts + 1
+					local x, width, rect = textSpan(child)
+					local label = string.format('%s "%s"', picture, text)
+					if width > rect.width + 1 then
+						layoutIssues[#layoutIssues + 1] = string.format('%s is wider than its box (%d > %d px)', label, width, rect.width)
+					elseif x + width > edge then
+						layoutIssues[#layoutIssues + 1] = string.format('%s runs past the window edge by %d px', label, x + width - edge)
+					end
+					for _, other in ipairs(children) do
+						local o = other:getRect()
+						if other ~= child and other:isVisible() and o.x > x and o.x < x + width and o.y < rect.y + rect.height and rect.y < o.y + o.height then
+							layoutIssues[#layoutIssues + 1] = string.format('%s runs under %s', label, other:getId())
+						end
+					end
+				end
+				walk(child)
+			end
+		end
+	end
+	walk(w)
+end
+
 -- a picture of the game screen (helper_<name>.png in the client's settings folder; the runner collects them)
 local function shot(name)
 	pcall(g_app.doScreenshot, 'helper_' .. name .. '.png')
+	if name:find('^window_') then
+		local ok, err = pcall(checkLayout, name)
+		if not ok then
+			layoutIssues[#layoutIssues + 1] = name .. ': the check failed: ' .. tostring(err)
+		end
+	end
 end
 
 -- ------------------------------------------------------------------------------------------- the timeline
@@ -342,12 +399,26 @@ at(167, function()
 	H().presenceTouch()
 	H().set('target', { on = true })
 end)
+-- the team-check alert (D48): the game's notification sound and the status box flashing until the player answers
+check(172.5, 'team_check_alert', function()
+	local alert = H().lastAlert
+	local status = rootWidget:recursiveGetChildById('helperStatus')
+	local shown = status and status:isVisible() and status:getText() or 'hidden'
+	-- (this PC build has the sounds: the notification's file must have played)
+	local ok = alert ~= nil and alert.kind == 'teamCheck' and alert.file ~= nil and shown == 'Team Check: say !here'
+	return ok, string.format('alert %s, sound file %s%s; the status box "%s"', alert and alert.kind or 'none', alert and tostring(alert.file) or '-', alert and alert.why and (' (' .. alert.why .. ')') or '', shown)
+end)
 check(175, 'team_check_pauses_attacking', function()
 	local stop, attack = count(actions, 'stop attacking', 169), count(actions, 'attack ', 171)
 	return stop >= 1 and attack == 0 and attacking() == 'nobody' and count(texts, 'say !here', 168) >= 1, string.format('after the team check: stopped x%d, new attacks x%d, state %s', stop, attack, H().get().state)
 end)
 at(176, function()
 	H().presenceTouch()
+end)
+check(178, 'team_check_alert_ends', function()
+	local status = rootWidget:recursiveGetChildById('helperStatus')
+	local shown = status and status:getText() or ''
+	return shown:find('Team Check', 1, true) == nil, string.format('after a key at 176 the status box says "%s"', shown)
 end)
 check(181, 'team_check_back', function()
 	return count(actions, 'attack ', 176) >= 1, string.format('after a key: attacks x%d (the Helper never says !here: %d)', count(actions, 'attack ', 176), count(actions, '!here', 0))
@@ -373,16 +444,11 @@ check(227, 'training', function()
 	return starts >= 2 and gone >= 2, string.format('weapons started x%d, "disappeared" x%d', starts, gone)
 end)
 
--- settings kept for the character and reconnect (the server kicks at 233 and, after 12 s away, at 258)
-at(229, function()
-	H().presenceTouch()
-	offAll()
-	H().setSlot('heal', 6, { on = false, kind = 'spell', value = 'exura', percent = 45 })
-	g_settings.set('autoReconnect', true)
-end)
-
--- containers the server opens again at login are the character's own: a bag with 100 gold (the server puts it in the
--- backpack at 229.5), open in a window of its own at the kick, then changed after the reconnect
+-- ------------------------------------------------------------------------------------------- the window key, item boxes
+-- (owner 2026-10-02) The window key shown under the status box, and items dragged onto the Helper's boxes. The server
+-- puts a bag with brown mushrooms, a ham, a ring of healing and strong health potions in the backpack at 229.5. Each
+-- drag uses the real widgets as OTClient does it: the item in the bag's window starts it, the drop goes to the widgets
+-- under the mouse from the top until one takes it, the item ends it.
 local function windowOf(id)
 	for _, container in pairs(g_game.getContainers()) do
 		local item = container:getContainerItem()
@@ -391,13 +457,600 @@ local function windowOf(id)
 		end
 	end
 end
-at(230, function()
+
+local function helperWindow()
+	return rootWidget:recursiveGetChildById('lunarisHelpersWindow')
+end
+
+local function box(rowId)
+	local w = helperWindow()
+	local row = w and w:recursiveGetChildById(rowId)
+	return row and row:getChildById('slot')
+end
+
+local function itemWidgetFor(id)
+	for _, container in pairs(g_game.getContainers()) do
+		if container.itemsPanel then
+			for _, child in ipairs(container.itemsPanel:getChildren()) do
+				local item = child.getItem and child:getItem()
+				if item and item:getId() == id then
+					return child
+				end
+			end
+		end
+	end
+end
+
+-- the equipment's ring slot (game_inventory: the slot panel "ring" holds the item widget "item"; "ring.ring" is the
+-- empty slot's button)
+local function wornRingWidget()
+	local inventory = modules.game_inventory
+	local ui = inventory and inventory.inventoryController and inventory.inventoryController.ui
+	local panel = ui and (ui.onPanel:isVisible() and ui.onPanel or ui.offPanel)
+	return panel and panel.ring and panel.ring.item
+end
+
+local function within(widget, parent)
+	while widget do
+		if widget == parent then
+			return true
+		end
+		widget = widget:getParent()
+	end
+	return false
+end
+
+-- returns the widget that took the drop (nil and why when the drag could not be made)
+local function dragOnto(source, target)
+	if not source or not target then
+		return nil, 'no ' .. (source and 'box' or 'item to drag')
+	end
+	local rect = target:getRect()
+	local pos = { x = rect.x + math.floor(rect.width / 2), y = rect.y + math.floor(rect.height / 2) }
+	local under = rootWidget:recursiveGetChildrenByPos(pos)
+	-- (only when the Helper's window is on top there: a drop on the map would throw the item)
+	if not (under[1] and within(under[1], helperWindow())) then
+		return nil, 'the box is not on top'
+	end
+	if not source:onDragEnter(pos) then
+		return nil, 'the drag did not start'
+	end
+	local taker
+	for _, child in ipairs(under) do
+		local onDrop = child.onDrop
+		if onDrop and onDrop(child, source, pos) then
+			taker = child
+			break
+		end
+	end
+	source:onDragLeave(taker, pos)
+	return taker
+end
+
+local function rightClick(widget)
+	local rect = widget:getRect()
+	signalcall(widget.onMouseRelease, widget, { x = rect.x + math.floor(rect.width / 2), y = rect.y + math.floor(rect.height / 2) }, MouseRightButton)
+end
+
+local function pressWindowKey()
+	signalcall(rootWidget.onKeyDown, rootWidget, KeyJ, KeyboardCtrlModifier)
+end
+
+local function noticeSince(from)
+	return notices[from + 1] and notices[from + 1].text or 'nothing'
+end
+
+at(229, function()
+	H().presenceTouch()
+	offAll()
+	H().hide()
+	H().set('gold', { on = true }) -- (something on: the status box and the hint under it show)
+	H().set('food', { on = false, itemId = 0 }) -- (no food chosen: "Eat Any Food" starts disabled)
+end)
+at(230.5, function()
 	local backpack = g_game.getLocalPlayer():getInventoryItem(InventorySlotBack)
 	if backpack and not windowOf(backpack:getId()) then
 		g_game.open(backpack, nil)
 	end
 end)
-at(231, function()
+at(231.5, function()
+	for _, container in pairs(g_game.getContainers()) do
+		for _, item in ipairs(container:getItems()) do
+			if item:getId() == 2853 then
+				g_game.open(item, nil)
+				return
+			end
+		end
+	end
+	log('item boxes: the bag was not found in an open container')
+end)
+check(233, 'window_key', function()
+	local hint = rootWidget:recursiveGetChildById('helperKeyHint')
+	local hintText = hint and hint:isVisible() and hint:getText() or 'none'
+	pressWindowKey()
+	local w = helperWindow()
+	local opened = w ~= nil and w:isVisible()
+	pressWindowKey()
+	local closed = not (w and w:isVisible())
+	return hintText == 'Open Helper: Ctrl+J' and opened and closed, string.format('under the status box: "%s"; Ctrl+J opened the window %s, closed it again %s', hintText, tostring(opened), tostring(closed))
+end)
+local anyFoodBefore = 'not seen'
+at(233.5, function()
+	shot('status_hint')
+	H().show('Supplies')
+	local button = helperWindow() and helperWindow():recursiveGetChildById('anyFood')
+	anyFoodBefore = button and string.format('enabled %s, opacity %.2f', tostring(button:isEnabled()), button:getOpacity()) or 'no button'
+end)
+check(234.5, 'drop_food', function()
+	local source = itemWidgetFor(3725)
+	local before = source and source:getItem():getCount() or 0
+	local taker, why = dragOnto(source, box('foodRow'))
+	local after = itemWidgetFor(3725)
+	local stays = after ~= nil and after == source and after:getItem():getCount() == before
+	local s = H().get()
+	return taker ~= nil and within(taker, helperWindow()) and s.food.itemId == 3725 and stays, string.format('food box: %d (taken by %s%s); the %d mushrooms stay in the bag: %s', s.food.itemId, taker and taker:getId() or 'nothing', why and (', ' .. why) or '', before, tostring(stays))
+end)
+-- "Eat Any Food" (the way back once a food is chosen) is enabled and looks it: its disabled look's opacity stayed when
+-- the style itself set none
+check(235, 'any_food_button', function()
+	local w = helperWindow()
+	local button = w and w:recursiveGetChildById('anyFood')
+	local enabled, opacity = button and button:isEnabled(), button and button:getOpacity() or 0
+	local wasOff = anyFoodBefore:find('enabled false', 1, true) ~= nil
+	return wasOff and enabled and opacity == 1, string.format('no food chosen: %s; with a food chosen: enabled %s, opacity %.2f', anyFoodBefore, tostring(enabled), opacity)
+end)
+check(235.5, 'drop_ring', function()
+	local taker, why = dragOnto(itemWidgetFor(3098), box('ringRow'))
+	local s = H().get()
+	return taker ~= nil and s.ring.itemId == 3098 and itemWidgetFor(3098) ~= nil, string.format('ring box: %d%s; the ring stays in the bag: %s', s.ring.itemId, why and (' (' .. why .. ')') or '', tostring(itemWidgetFor(3098) ~= nil))
+end)
+check(236.5, 'drop_refused', function()
+	local from = #notices
+	local taker = dragOnto(itemWidgetFor(3725), box('ringRow'))
+	local s = H().get()
+	local said = noticeSince(from)
+	return taker ~= nil and s.ring.itemId == 3098 and said == 'This box takes a ring.', string.format('a mushroom on the ring box: ring box %d; the Helper said "%s"', s.ring.itemId, said)
+end)
+check(237.5, 'drop_outside', function()
+	local w = helperWindow()
+	local from = #notices
+	local taker, why = dragOnto(itemWidgetFor(3725), w and w:getChildById('windowTitle'))
+	local s = H().get()
+	local said = noticeSince(from)
+	return taker == w and s.food.itemId == 3725 and s.ring.itemId == 3098 and said:find('Drop it on a box', 1, true) ~= nil, string.format('a mushroom on the window title: taken by %s%s; the Helper said "%s"', taker and taker:getId() or 'nothing', why and (', ' .. why) or '', said)
+end)
+at(238, function()
+	shot('window_supplies_chosen')
+	H().show('Healing')
+end)
+check(238.5, 'drop_potion', function()
+	local taker, why = dragOnto(itemWidgetFor(236), box('healRow3'))
+	local slot = H().get().heal[3]
+	return slot.kind == 'item' and slot.value == 236 and itemWidgetFor(236) ~= nil, string.format('heal slot 3: %s %s%s; the potions stay in the bag: %s', slot.kind, tostring(slot.value), why and (' (' .. why .. ')') or '', tostring(itemWidgetFor(236) ~= nil))
+end)
+-- the chosen food is eaten (not the ham, first in the server's list) and the chosen ring put on
+at(240.5, function()
+	H().hide()
+	H().setSlot('heal', 3, { on = false })
+	H().set('food', { on = true })
+	H().set('ring', { on = true })
+end)
+check(247.5, 'chosen_food_and_ring', function()
+	local mushroom, ham, ring = count(actions, 'eat 3725', 240.5), count(actions, 'eat 3582', 240.5), count(actions, 'ring 3098', 240.5)
+	return mushroom == 1 and ham == 0 and ring >= 1, string.format('ate the chosen mushroom x%d (the ham, first in the list: x%d); put on the ring of healing x%d', mushroom, ham, ring)
+end)
+-- a right-click clears the ring box; the worn ring dragged from the equipment becomes the one carried (3100 -> 3098)
+at(248.5, function()
+	H().set('ring', { on = false })
+	H().show('Supplies')
+end)
+check(249.5, 'right_click_and_worn_ring', function()
+	local ringBox = box('ringRow')
+	rightClick(ringBox)
+	local cleared = H().get().ring.itemId
+	local worn = wornRingWidget()
+	local wornId = worn and worn:getItem() and worn:getItem():getId() or 0
+	local _, why = dragOnto(worn, ringBox)
+	local s = H().get()
+	local still = worn and worn:getItem() and worn:getItem():getId() or 0
+	return cleared == 0 and wornId == 3100 and s.ring.itemId == 3098 and still == 3100, string.format('right-click cleared the ring box: %d; the worn ring %d dragged onto it: %d%s; still worn: %d', cleared, wornId, s.ring.itemId, why and (' (' .. why .. ')') or '', still)
+end)
+check(250.5, 'wear_button', function()
+	H().set('ring', { itemId = 0 })
+	local button = helperWindow():recursiveGetChildById('wearRing')
+	signalcall(button.onClick, button)
+	local id = H().get().ring.itemId
+	return id == 3098, string.format('"Use the Ring I Wear" with the worn ring (3100): %d', id)
+end)
+check(251.5, 'food_back_to_any', function()
+	local foodBox = box('foodRow')
+	rightClick(foodBox)
+	local afterClick = H().get().food.itemId
+	dragOnto(itemWidgetFor(3725), foodBox)
+	local again = H().get().food.itemId
+	local button = helperWindow():recursiveGetChildById('anyFood')
+	local enabled = button:isEnabled()
+	signalcall(button.onClick, button)
+	local afterButton = H().get().food.itemId
+	return afterClick == 0 and again == 3725 and enabled and afterButton == 0 and not button:isEnabled(), string.format('right-click: %d; dragged again: %d; "Eat Any Food" (enabled %s): %d', afterClick, again, tostring(enabled), afterButton)
+end)
+at(252.5, function()
+	H().hide()
+	offAll()
+end)
+
+-- ------------------------------------------------------------------------------------------- cures, amulet, training, shield
+-- (D48 round 2, and the owner: "make sure it works with all items for its respective functions such as mana and
+-- health potions, spirit potions, runes"). The server puts a bag in the backpack at 254.5: two ultimate healing runes,
+-- two cure poison runes, three great spirit potions, a great fireball rune and a stone skin amulet. Every item goes to
+-- its box by dragging.
+at(254, function()
+	H().presenceTouch()
+	offAll()
+end)
+at(255.5, function()
+	local backpack = g_game.getLocalPlayer():getInventoryItem(InventorySlotBack)
+	if backpack and not windowOf(backpack:getId()) then
+		g_game.open(backpack, nil)
+	end
+end)
+at(256.5, function()
+	for _, container in pairs(g_game.getContainers()) do
+		for _, item in ipairs(container:getItems()) do
+			if item:getId() == 2853 then
+				g_game.open(item, nil)
+				return
+			end
+		end
+	end
+	log('items: the bag was not found in an open container')
+end)
+-- a healing rune in a heal box, an attack rune in the Caster, the antidote rune on the poison cure; a great spirit
+-- potion is refused while the character is a knight (paladins and monks only)
+check(257.5, 'drop_each_kind', function()
+	local done = {}
+	H().show('Healing')
+	dragOnto(itemWidgetFor(3160), box('healRow1'))
+	local from = #notices
+	dragOnto(itemWidgetFor(7642), box('healRow2'))
+	local spiritRefused = noticeSince(from)
+	from = #notices
+	dragOnto(itemWidgetFor(7642), box('manaRow1'))
+	local spiritManaRefused = noticeSince(from)
+	H().show('Caster')
+	local _, casterWhy = dragOnto(itemWidgetFor(3191), box('casterRow1'))
+	H().show('Cures')
+	dragOnto(itemWidgetFor(3153), box('poisonCureRow'))
+	H().hide()
+	local s = H().get()
+	done[#done + 1] = string.format('heal 1: %s %s', s.heal[1].kind, tostring(s.heal[1].value))
+	done[#done + 1] = string.format('heal 2: %s (spirit potion as a knight: "%s")', s.heal[2].kind, spiritRefused)
+	done[#done + 1] = string.format('mana 1: %d ("%s")', s.mana[1].value, spiritManaRefused)
+	done[#done + 1] = string.format('caster 1: %s %s%s', s.caster.slots[1].kind, tostring(s.caster.slots[1].value), casterWhy and (' (' .. casterWhy .. ')') or '')
+	done[#done + 1] = string.format('poison cure: %s %s', s.cures.poison.kind, tostring(s.cures.poison.value))
+	local ok = s.heal[1].kind == 'item' and s.heal[1].value == 3160 and s.heal[2].kind == 'none' and s.mana[1].value == 0
+		and spiritRefused == 'Your vocation cannot use this potion.' and spiritManaRefused == spiritRefused
+		and s.caster.slots[1].kind == 'item' and s.caster.slots[1].value == 3191 and s.cures.poison.kind == 'item' and s.cures.poison.value == 3153
+	return ok, table.concat(done, '; ')
+end)
+at(258, function()
+	H().setSlot('heal', 1, { on = true, percent = 50 })
+	H().setSlot('caster', 1, { on = false })
+	H().set('cures', { poison = { on = true, kind = 'item', value = 3153 }, paralysis = { on = true, kind = 'spell', value = 'exura ico' } })
+	H().show('Cures')
+end)
+-- pictures of the new tabs, drawn by the client itself (nothing else on the screen gets in)
+at(258.4, function()
+	shot('window_cures')
+	H().show('Supplies')
+end)
+at(258.8, function()
+	shot('window_supplies')
+	H().show('Training')
+end)
+at(259.2, function()
+	shot('window_training')
+	H().hide()
+end)
+check(263, 'heal_rune', function()
+	local uses = count(actions, '3160', 258)
+	return uses >= 1, string.format('health 40%% at 259: ultimate healing rune x%d', uses)
+end)
+check(269, 'cure_poison_rune', function()
+	local uses = count(actions, '3153', 264)
+	return uses >= 1, string.format('poisoned at 264: antidote rune x%d', uses)
+end)
+check(275, 'cure_paralysis', function()
+	local casts = count(actions, 'exura ico', 270)
+	return casts >= 1, string.format('paralysed at 270 at full health: exura ico x%d', casts)
+end)
+-- an amulet dragged onto its box and put back on
+check(276, 'drop_amulet', function()
+	H().setSlot('heal', 1, { on = false })
+	H().set('cures', { poison = { on = false }, paralysis = { on = false } })
+	H().show('Supplies')
+	local taker, why = dragOnto(itemWidgetFor(3081), box('amuletRow'))
+	local id = H().get().amulet.itemId
+	H().set('amulet', { on = true })
+	H().hide()
+	return id == 3081 and taker ~= nil, string.format('amulet box: %d%s', id, why and (' (' .. why .. ')') or '')
+end)
+check(281, 'amulet_put_on', function()
+	local equips = count(actions, 'amulet 3081', 276)
+	return equips >= 1, string.format('put on the stone skin amulet x%d', equips)
+end)
+-- mana training: utevo lux while mana is above 50%; nothing while it is below 95%
+at(282, function()
+	H().set('amulet', { on = false })
+	H().set('manaTraining', { on = true, words = 'utevo lux', percent = 50 })
+end)
+check(288, 'mana_training', function()
+	local casts = count(actions, 'utevo lux', 282)
+	H().set('manaTraining', { percent = 95 })
+	return casts >= 2, string.format('mana full, out of fights: utevo lux x%d in 6 s', casts)
+end)
+check(294, 'mana_training_waits', function()
+	local casts = count(actions, 'utevo lux', 289.5)
+	H().set('manaTraining', { on = false })
+	return casts == 0, string.format('mana at half, the line at 95%%: utevo lux x%d', casts)
+end)
+-- spirit potions as a paladin (the server makes the character a royal paladin at 295): dragged into a heal box and a
+-- mana box, then drunk for health and for mana
+check(296.5, 'drop_spirit_as_paladin', function()
+	H().show('Healing')
+	dragOnto(itemWidgetFor(7642), box('healRow2'))
+	dragOnto(itemWidgetFor(7642), box('manaRow1'))
+	H().hide()
+	local s = H().get()
+	H().setSlot('heal', 2, { on = true, percent = 60 })
+	H().setSlot('mana', 1, { on = true, percent = 30 })
+	return s.heal[2].kind == 'item' and s.heal[2].value == 7642 and s.mana[1].value == 7642, string.format('as a royal paladin: heal 2 %s %s, mana 1 %d', s.heal[2].kind, tostring(s.heal[2].value), s.mana[1].value)
+end)
+check(306, 'spirit_potions', function()
+	local drinks = count(actions, '7642', 296.5)
+	H().setSlot('heal', 2, { on = false })
+	H().setSlot('mana', 1, { on = false })
+	return drinks >= 2, string.format('health 50%% at 298, mana 10%% at 302.5: great spirit potion x%d', drinks)
+end)
+-- magic shield (the server makes the character a master sorcerer at 306.5, outside a protection zone)
+at(308, function()
+	H().set('shield', { on = true, words = 'utamo vita' })
+end)
+check(313, 'magic_shield', function()
+	local casts = count(actions, 'utamo vita', 308)
+	local p = g_game.getLocalPlayer()
+	-- (the client's shield icon is what keeps the Helper from casting it again once its cooldown is over)
+	local shown = p:hasState(PlayerStates.ManaShield) or p:hasState(PlayerStates.NewManaShield)
+	H().set('shield', { on = false })
+	return casts == 1 and shown, string.format('as a master sorcerer outside a protection zone: utamo vita x%d; the client shows the shield: %s', casts, tostring(shown))
+end)
+
+-- ------------------------------------------------------------------------------------------- setups (D48 round 3)
+-- presets, the suggested setup, a copy from another character's Helper (the suite puts one on this computer) and a
+-- setup shared as text, there and back (without the clipboard, which belongs to whoever uses this computer)
+local function copySourceKey()
+	return g_game.getWorldName() .. '/Helper Copy Source'
+end
+
+local function confirmOk()
+	local dialog = rootWidget:recursiveGetChildById('helperConfirm')
+	local ok = dialog and dialog:getChildById('ok')
+	if ok then
+		signalcall(ok.onClick, ok)
+	end
+	return ok ~= nil
+end
+
+local function click(id)
+	local w = helperWindow()
+	local button = w and w:recursiveGetChildById(id)
+	if button then
+		signalcall(button.onClick, button)
+	end
+	return button ~= nil
+end
+
+at(315.5, function()
+	offAll()
+	-- another character's Helper on this computer: a sorcerer's exura vita in heal slot 1, exura ico in slot 2, strong haste
+	local all = g_settings.getNode('lunaris_helper') or {}
+	all[copySourceKey()] = { version = 2, heal = { { on = true, kind = 'spell', value = 'exura vita', percent = 40 }, { on = true, kind = 'spell', value = 'exura ico', percent = 70 } }, haste = { on = true, words = 'utani gran hur' } }
+	g_settings.setNode('lunaris_helper', all)
+	H().show('Setups')
+end)
+local presetSaved
+at(316.3, function()
+	H().setSlot('heal', 4, { on = false, kind = 'spell', value = 'exura', percent = 45 })
+	helperWindow():recursiveGetChildById('presetName'):setText('Suite Hunt')
+	click('presetSave')
+	presetSaved = table.contains(H().presetNames(), 'Suite Hunt')
+end)
+at(316.7, function()
+	shot('window_setups')
+end)
+check(317.1, 'presets', function()
+	local w = helperWindow()
+	local saved = presetSaved
+	H().setSlot('heal', 4, { kind = 'none', value = 0 })
+	local chip = w:recursiveGetChildById('preset:Suite Hunt')
+	if chip then
+		signalcall(chip.onClick, chip)
+	end
+	local back = H().get().heal[4]
+	local restored = back.kind == 'spell' and back.value == 'exura' and back.percent == 45
+	w:recursiveGetChildById('presetName'):setText('Suite Hunt')
+	click('presetDelete')
+	local gone = not table.contains(H().presetNames(), 'Suite Hunt')
+	return saved and chip ~= nil and restored and gone, string.format('saved %s; its button %s; switched back to it: heal 4 %s %s %s%%; deleted %s', tostring(saved), chip and 'shown' or 'missing', back.kind, tostring(back.value), tostring(back.percent), tostring(gone))
+end)
+check(318, 'suggested_setup', function()
+	click('suggest')
+	local asked = confirmOk()
+	local s = H().get()
+	local slots = {}
+	for i = 1, 3 do
+		slots[i] = string.format('%s %s %d%%%s', s.heal[i].kind, tostring(s.heal[i].value), s.heal[i].percent, s.heal[i].on and '' or ' (off)')
+	end
+	-- a level 100 Elite Knight: exura gran ico for emergencies, the best health potion it carries, exura ico; a mana
+	-- potion; paralysis by its cheapest healing spell, poison by exana pox
+	local ok = asked and s.heal[1].kind == 'spell' and s.heal[1].value == 'exura gran ico' and s.heal[1].on and s.heal[2].kind == 'item' and s.heal[3].value == 'exura ico'
+		and s.mana[1].value > 0 and s.cures.paralysis.kind == 'spell' and s.cures.poison.value == 'exana pox'
+	return ok, string.format('asked first %s; heal %s; mana %d; paralysis %s, poison %s', tostring(asked), table.concat(slots, ' | '), s.mana[1].value, tostring(s.cures.paralysis.value), tostring(s.cures.poison.value))
+end)
+check(320, 'copy_from_character', function()
+	local combo = helperWindow():recursiveGetChildById('copySource')
+	combo:setCurrentOptionByData(copySourceKey(), true)
+	local from = #notices
+	click('copyButton')
+	local asked = confirmOk()
+	local s = H().get()
+	local said = noticeSince(from)
+	-- exura vita (sorcerers and druids) and utani gran hur (not for knights) are left out; exura ico is kept
+	local ok = asked and s.heal[1].kind == 'none' and s.heal[2].kind == 'spell' and s.heal[2].value == 'exura ico' and s.haste.words == 'none' and said:find('2 line', 1, true) ~= nil
+	return ok, string.format('heal 1 %s, heal 2 %s %s, haste %s; the Helper said "%s"', s.heal[1].kind, s.heal[2].kind, tostring(s.heal[2].value), s.haste.words, said)
+end)
+check(322, 'share_as_text', function()
+	H().setSlot('heal', 5, { on = true, kind = 'spell', value = 'exura ico', percent = 65 })
+	H().set('target', { on = false, order = 'health', ignore = { 'rat', 'cave rat' } })
+	local text = H().shareText()
+	offAll()
+	H().set('target', { order = 'nearest', ignore = {} })
+	local pasted = H().pasteSetup(text) and confirmOk()
+	local after = H().get()
+	local same = after.heal[5].value == 'exura ico' and after.heal[5].percent == 65 and after.target.order == 'health' and #after.target.ignore == 2
+	local from = #notices
+	local refused = not H().pasteSetup('LH1-not a setup')
+	local said = noticeSince(from)
+	return text:sub(1, 4) == 'LH1-' and #text < 2000 and pasted and same and refused and said == 'That setup text is broken: copy it again.', string.format('%d letters (starts %s); pasted back: heal 5 %s %s%%, order %s, ignore %d; a broken text: "%s"', #text, text:sub(1, 4), tostring(after.heal[5].value), tostring(after.heal[5].percent), after.target.order, #after.target.ignore, said)
+end)
+at(323, function()
+	H().hide()
+	offAll()
+	H().set('target', { order = 'nearest', ignore = {} })
+	local all = g_settings.getNode('lunaris_helper') or {}
+	all[copySourceKey()] = nil
+	g_settings.setNode('lunaris_helper', all)
+end)
+
+-- ------------------------------------------------------------------------------------------- alerts and the attack key
+-- (D48 round 4) The attack key (Alt+A) stops auto-target and the Caster and starts them again (a rat east of the
+-- character from 325.5); Bot Tester 1 coming on screen rings the player alarm; potions below the number show under the
+-- status box. (The team-check alert is checked with the team check at 169.)
+local function pressAttackKey()
+	signalcall(rootWidget.onKeyDown, rootWidget, KeyA, KeyboardAltModifier)
+end
+
+local function hintText(id)
+	local hint = rootWidget:recursiveGetChildById(id)
+	return hint and hint:isVisible() and hint:getText() or 'hidden'
+end
+
+at(324, function()
+	H().presenceTouch()
+	offAll()
+	H().set('target', { on = true, order = 'nearest', ignore = {} })
+	pressAttackKey()
+end)
+check(329, 'attack_key_off', function()
+	local attacks = count(actions, 'attack ', 325.5)
+	local s = H().get()
+	local hint = hintText('helperAttackHint')
+	return s.attackOff and attacks == 0 and hint == 'Attacking: Off (Alt+A)', string.format('Alt+A: attacking off %s; a rat east from 325.5: attacks x%d; under the status box "%s"', tostring(s.attackOff), attacks, hint)
+end)
+at(329.5, function()
+	pressAttackKey()
+end)
+check(333, 'attack_key_on', function()
+	local attacks = count(actions, 'attack ', 329.5)
+	local hint = hintText('helperAttackHint')
+	return not H().get().attackOff and attacks >= 1 and hint == 'Attacking: On (Alt+A)', string.format('Alt+A again: attacks x%d; under the status box "%s"', attacks, hint)
+end)
+at(333.5, function()
+	H().set('target', { on = false })
+	H().set('alerts', { playerAlarm = true })
+end)
+check(337, 'player_alarm', function()
+	local alert = H().lastAlert
+	local status = rootWidget:recursiveGetChildById('helperStatus')
+	local shown = status and status:getText() or ''
+	H().set('alerts', { playerAlarm = false })
+	local ok = alert ~= nil and alert.kind == 'player' and alert.text == 'Bot Tester 1' and alert.at >= since(334) and alert.file ~= nil
+	return ok, string.format('Bot Tester 1 came on screen at 335: alarm %s for %s, sound file %s%s; the status box "%s"', alert and alert.kind or 'none', alert and alert.text or '-', alert and tostring(alert.file) or '-', alert and alert.why and (' (' .. alert.why .. ')') or '', shown)
+end)
+at(338, function()
+	-- health potions in heal slot 1 (on, below 5%: not drunk); the warning below 500 pieces
+	H().setSlot('heal', 1, { on = true, kind = 'item', value = 266, percent = 5 })
+	H().set('alerts', { lowSupply = true, lowCount = 500 })
+end)
+at(340.5, function()
+	shot('status_alerts')
+end)
+check(341, 'low_supply_warning', function()
+	local shown = hintText('helperSupplyHint')
+	H().set('alerts', { lowCount = 5 })
+	return shown:find('Low: Health Potion', 1, true) ~= nil, string.format('health potions in heal slot 1, the warning below 500: "%s"', shown)
+end)
+check(344, 'low_supply_clears', function()
+	local shown = hintText('helperSupplyHint')
+	H().setSlot('heal', 1, { on = false })
+	H().set('alerts', { lowCount = 20 })
+	H().show('Settings')
+	return shown == 'hidden', string.format('the warning below 5 now: "%s"', shown)
+end)
+at(344.5, function()
+	shot('window_settings')
+	H().show('Targeting')
+end)
+at(344.8, function()
+	shot('window_targeting')
+	H().show('Supplies')
+end)
+-- the layout check itself finds a text under a button: the amulet note's first wording, put back for a moment
+check(345, 'layout_check_finds', function()
+	local w = helperWindow()
+	local row = w and w:recursiveGetChildById('amuletRow')
+	if not row then
+		return false, 'no amulet row'
+	end
+	local before, pictures, texts, text = #layoutIssues, #layoutPictures, layoutTexts, row.note:getText()
+	row.note:setText('Drag an amulet here, or wear it and press the button')
+	checkLayout('selftest')
+	row.note:setText(text)
+	layoutTexts = texts
+	local found = {}
+	for i = #layoutIssues, before + 1, -1 do
+		table.insert(found, 1, layoutIssues[i])
+		layoutIssues[i] = nil
+	end
+	layoutPictures[pictures + 1] = nil -- (not a picture)
+	H().hide()
+	local hit = table.concat(found, '; ')
+	return hit:find('runs under wearAmulet', 1, true) ~= nil, 'the first amulet note: ' .. (hit ~= '' and hit or 'nothing found')
+end)
+check(345.2, 'layout_text_fits', function()
+	local shown = #layoutIssues > 0 and table.concat(layoutIssues, '; ') or 'every text fits'
+	return #layoutPictures >= 9 and #layoutIssues == 0, string.format('%d window pictures, %d texts checked (%s): %s', #layoutPictures, layoutTexts, table.concat(layoutPictures, ', '), shown)
+end)
+
+-- settings kept for the character and reconnect: every step counted from R (the server kicks at R + 4 and, after 12 s
+-- away, at R + 29)
+local R = 346
+at(R, function()
+	H().presenceTouch()
+	offAll()
+	H().setSlot('heal', 6, { on = false, kind = 'spell', value = 'exura', percent = 45 })
+	g_settings.set('autoReconnect', true)
+end)
+
+-- containers the server opens again at login are the character's own: a bag with 100 gold (the server puts it in the
+-- backpack at R + 0.5), open in a window of its own at the kick, then changed after the reconnect
+at(R + 1, function()
+	local backpack = g_game.getLocalPlayer():getInventoryItem(InventorySlotBack)
+	if backpack and not windowOf(backpack:getId()) then
+		g_game.open(backpack, nil)
+	end
+end)
+at(R + 2, function()
 	for _, container in pairs(g_game.getContainers()) do
 		for _, item in ipairs(container:getItems()) do
 			if item:getId() == 2853 then
@@ -408,28 +1061,28 @@ at(231, function()
 	end
 	log('login gold: the bag was not found in an open container')
 end)
-at(238, function()
+at(R + 9, function()
 	H().set('gold', { on = true })
 end)
-check(242, 'login_containers', function()
-	local up, bag = count(actions, 'change 3031', 238), windowOf(2853)
+check(R + 13, 'login_containers', function()
+	local up, bag = count(actions, 'change 3031', R + 9), windowOf(2853)
 	H().set('gold', { on = false })
 	local ok = up == 1 and bag ~= nil
-	return ok, string.format('the bag opened again by the server at login: %s; its 100 gold changed x%d%s', bag and 'open' or 'not open', up, ok and '' or ('; server: ' .. textsBetween(238, 242)))
+	return ok, string.format('the bag opened again by the server at login: %s; its 100 gold changed x%d%s', bag and 'open' or 'not open', up, ok and '' or ('; server: ' .. textsBetween(R + 9, R + 13)))
 end)
 
-check(244, 'reconnect_and_settings_kept', function()
+check(R + 15, 'reconnect_and_settings_kept', function()
 	local s = g_game.isOnline() and H().get()
 	local slot = s and s.heal[6]
 	return s and slot.kind == 'spell' and slot.value == 'exura' and slot.percent == 45, string.format('online again %s; heal slot 6 %s %s %s%%', tostring(g_game.isOnline()), slot and slot.kind or '-', slot and tostring(slot.value) or '-', slot and tostring(slot.percent) or '-')
 end)
-at(244.5, function()
+at(R + 15.5, function()
 	H().setAwayLimits(10, 12)
 end)
-check(270, 'no_reconnect_when_away', function()
+check(R + 41, 'no_reconnect_when_away', function()
 	return not g_game.isOnline(), 'online ' .. tostring(g_game.isOnline()) .. ' after the second kick (away 12 s and more)'
 end)
-at(271, function()
+at(R + 42, function()
 	g_settings.set('autoReconnect', false)
 	H().setAwayLimits(300, 900)
 	local pass, fail = 0, 0
@@ -534,6 +1187,14 @@ function LunarisHelperSuite.init()
 			actions[#actions + 1] = { at = now(), text = message:sub(11) }
 		end
 		return originalWarning(message, ...)
+	end
+	local textmessage = modules.game_textmessage
+	if textmessage and textmessage.displayFailureMessage then
+		local display = textmessage.displayFailureMessage
+		textmessage.displayFailureMessage = function(message, ...)
+			notices[#notices + 1] = { at = now(), text = tostring(message) }
+			return display(message, ...)
+		end
 	end
 	connect(g_game, {
 		onGameStart = onGameStart,
