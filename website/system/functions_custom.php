@@ -26,6 +26,25 @@ function tibiaot_public_player_sql(string $players = 'players', string $accounts
 	return "`{$players}`.`group_id` < " . TIBIAOT_STAFF_LEVEL . " AND `{$accounts}`.`type` < " . TIBIAOT_STAFF_LEVEL;
 }
 
+/**
+ * The website's clock for what it shows around the launch (the home page, the top strip, the Founder and Today's
+ * Boosted boxes): the time, or in a test copy the local config's 'lunaris_preview_now' (a date PHP understands, e.g.
+ * "2026-12-13 12:00 America/New_York"), so both sides of the launch can be looked at without touching the computer's
+ * clock. Never set on the live server; sales, payments and the game keep the real time.
+ */
+function tibiaot_now(): int
+{
+	global $config;
+	$preview = $config['lunaris_preview_now'] ?? '';
+	if (is_string($preview) && $preview !== '') {
+		$at = strtotime($preview);
+		if ($at !== false) {
+			return $at;
+		}
+	}
+	return time();
+}
+
 /** Ids of online non-staff players, as [id => true]. One query per page load. */
 function tibiaot_public_online_ids(): array
 {
@@ -99,12 +118,17 @@ function tibiaot_creature_image(string $name, array $look, bool $animated = true
  * it. If the setting core.outfit_images_url names another service, that one (MyAAC's way). $trim: only the figure
  * (for icons), not the whole 64x64 picture the templates place by its corner.
  */
-function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0, bool $trim = false): string
+function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0, bool $trim = false, int $mount = 0, array $mountColors = []): string
 {
 	$service = (string)setting('core.outfit_images_url');
+	// $mount: a mount's look id (mounts.xml clientid), drawn under the outfit like the client shows a rider; its colours
+	// [head, body, legs, feet] for the few mounts that have them (polish chat, the character page)
 	$look = [$type, $addons, $head, $body, $legs, $feet];
+	if ($mount > 0) {
+		$look = array_merge($look, [$mount], array_map('intval', array_pad(array_slice($mountColors, 0, 4), 4, 0)));
+	}
 	if ($service !== '' && !preg_match('#(^|/)outfit$#', rtrim((string)parse_url($service, PHP_URL_PATH), '/'))) {
-		return $service . '?' . http_build_query(['id' => $type, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet]);
+		return $service . '?' . http_build_query(['id' => $type, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet] + ($mount > 0 ? ['mount' => $mount] : []));
 	}
 	require_once PLUGINS . 'lunaris-site/lib/Outfit.php';
 	return \LunarisSite\Outfit::url(array_map('intval', $look), $trim);

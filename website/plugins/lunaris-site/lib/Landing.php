@@ -1,10 +1,18 @@
 <?php
 /**
- * The home page's landing sections above the news (deploy/WEBSITE-PLAN.md D-W8), in this order: the launch box
- * (countdown to the launch with the visitor's own time; after the launch "N online now", staff not counted), Join in
- * 3 steps, the four pillars (each with a link to its proof), At a glance (the first six rows of SERVER-INFO.md's "At
- * a glance"), and the Founder packs while they are sold (after the pillars on purpose: the store never comes first).
- * The news follows as before. Shown by hooks/landing.php on MyAAC's news page only.
+ * The home page (deploy/WEBSITE-PLAN.md D-W8 and "Polish", Part 4), in place of MyAAC's news list (hooks/landing.php
+ * marks the spot, hooks/home.php puts this there):
+ *
+ *   before the launch  the launch box (countdown with the visitor's own time), Join in 3 Steps, Why LunarisOT (four
+ *                      pillars, each with a link to its proof), At a Glance (the first six rows of SERVER-INFO.md's
+ *                      "At a glance"), the Founder Packs (after the pillars on purpose: the store never comes first),
+ *                      then the news (owner, 2026-10-02: keep everything that tells people about the server first)
+ *   from the launch    the News Ticker and the news first, then Join in 3 Steps, Why LunarisOT and At a Glance; the
+ *                      countdown and the Founder Packs are gone (the top strip shows the players online)
+ *
+ * The news: the newest post in full, up to four older ones by title and first lines, and a link to the archive. The
+ * ticker merges MyAAC's short news ("tickers") with the news posts, newest first, so it is never empty and every
+ * row opens the full text; each row and post shows its category's picture (CATEGORIES).
  */
 
 namespace LunarisSite;
@@ -19,26 +27,55 @@ final class Landing
 	/** The launch: Saturday 12 December 2026, 00:00 US Eastern (D8) = 05:00 UTC. The Founder packs are sold until then. */
 	public const LAUNCH = '2026-12-12T05:00:00Z';
 
+	/**
+	 * The news categories (MyAAC's myaac_news_categories 1-5, whose names are empty there; their icon_id is the id
+	 * minus one): our names and the item pictures that stand for them.
+	 */
+	public const CATEGORIES = [
+		1 => ['General', 2820],    // a scroll
+		2 => ['Community', 4100],  // a figure
+		3 => ['Updates', 7994],    // a toolbox
+		4 => ['Events', 6578],     // a party hat
+		5 => ['Technical', 8775],  // a gear wheel
+	];
+
 	public static function launch(): int
 	{
 		return (int)strtotime(self::LAUNCH);
 	}
 
-	/** All sections. */
-	public static function render(int $now, bool $logged): string
+	/** The whole home page for the moment $now (before or from the launch). */
+	public static function home(int $now, bool $logged): string
 	{
 		$doc = ServerInfo::load();
-		return Site::styles() . '<div class="land" id="land">'
-			. self::launchBox($now, $now >= self::launch() ? Site::onlineCount() : 0, Site::discordInvite(), $logged)
+		$glance = $doc !== null ? self::glance($doc['doc']) : '';
+		if ($now < self::launch()) {
+			return Site::styles() . '<div class="land" id="land">'
+				. self::launchBox($now, Site::discordInvite(), $logged)
+				. self::steps($now, $logged)
+				. self::pillars()
+				. $glance
+				. self::founder($now)
+				. self::news()
+				. '</div>' . self::script();
+		}
+		return Site::styles() . '<div class="land land--open" id="land">'
+			. self::ticker()
+			. self::news()
 			. self::steps($now, $logged)
 			. self::pillars()
-			. ($doc !== null ? self::glance($doc['doc']) : '')
-			. self::founder($now)
-			. '</div>' . self::script();
+			. $glance
+			. '</div>';
 	}
 
-	/** The launch box: before the launch a countdown, after it the number of players online. */
-	public static function launchBox(int $now, int $online, string $discord, bool $logged): string
+	/** A box title: the item picture and the words. */
+	private static function title(int $sprite, string $text): string
+	{
+		return Site::picture('item', $sprite, 24) . Site::e($text);
+	}
+
+	/** The launch box: the countdown to the launch (only shown before it). */
+	public static function launchBox(int $now, string $discord, bool $logged): string
 	{
 		$e = [Site::class, 'e'];
 		$launch = self::launch();
@@ -47,26 +84,128 @@ final class Landing
 				? '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('downloads')) . '">Download the Client</a>'
 				: '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create Account</a>')
 			. ($discord !== '' ? '<a class="lx-btn land-discord" href="' . $e($discord) . '" target="_blank" rel="noopener">Join Our Discord</a>' : '');
-		$moon = Site::own('moon-full.svg', 64, 'land-launch__moon');
-		if ($now < $launch) {
-			$left = $launch - $now;
-			$cells = '';
-			foreach (['d' => [intdiv($left, 86400), 'Days'], 'h' => [intdiv($left % 86400, 3600), 'Hours'], 'm' => [intdiv($left % 3600, 60), 'Minutes'], 's' => [$left % 60, 'Seconds']] as $unit => [$value, $label]) {
-				$cells .= '<div class="land-count__cell"><b data-unit="' . $unit . '">' . ($unit === 'd' ? $value : str_pad((string)$value, 2, '0', STR_PAD_LEFT)) . '</b><span>' . $label . '</span></div>';
-			}
-			$when = (new \DateTimeImmutable('@' . $launch))->setTimezone(new \DateTimeZone('America/New_York'))->format('l, F j, Y, H:i') . ' US Eastern';
-			$inner = $moon . '<p class="land-launch__kicker">The Launch</p>'
-				. '<h2 class="land-launch__title" data-open-text="' . $e($name . ' Is Open') . '">' . $e($name) . ' Opens In</h2>'
-				. '<div class="land-count" role="timer">' . $cells . '</div>'
-				. '<p class="land-launch__when"><time datetime="' . self::LAUNCH . '">' . $e($when) . '</time></p>'
-				. '<p class="land-launch__local" hidden></p>';
-		} else {
-			$inner = $moon . '<p class="land-launch__kicker">The World Is Open</p>'
-				. '<h2 class="land-launch__title">' . $e($name) . ' Is Open</h2>'
-				. '<a class="land-online" href="' . $e(getLink('online')) . '"><span class="land-online__dot" aria-hidden="true"></span><b data-online="' . $online . '">' . number_format($online) . '</b> ' . ($online === 1 ? 'Player' : 'Players') . ' Online</a>';
+		$left = max(0, $launch - $now);
+		$cells = '';
+		foreach (['d' => [intdiv($left, 86400), 'Days'], 'h' => [intdiv($left % 86400, 3600), 'Hours'], 'm' => [intdiv($left % 3600, 60), 'Minutes'], 's' => [$left % 60, 'Seconds']] as $unit => [$value, $label]) {
+			$cells .= '<div class="land-count__cell"><b data-unit="' . $unit . '">' . ($unit === 'd' ? $value : str_pad((string)$value, 2, '0', STR_PAD_LEFT)) . '</b><span>' . $label . '</span></div>';
 		}
-		return '<section class="land-launch' . ($now >= $launch ? ' land-launch--open' : '') . '" id="land-launch" data-launch="' . self::LAUNCH . '">' . $inner
+		$when = (new \DateTimeImmutable('@' . $launch))->setTimezone(new \DateTimeZone('America/New_York'))->format('l, F j, Y, H:i') . ' US Eastern';
+		return '<section class="land-launch" id="land-launch" data-launch="' . self::LAUNCH . '">'
+			. '<picture class="land-launch__moon"><source srcset="images/lunaris/moon/moon-128.webp" type="image/webp"/><img src="images/lunaris/moon/moon-128.png" width="72" height="72" alt=""/></picture>'
+			. '<p class="land-launch__kicker">The Launch</p>'
+			. '<h2 class="land-launch__title" data-open-text="' . $e($name . ' Is Open') . '">' . $e($name) . ' Opens In</h2>'
+			. '<div class="land-count" role="timer">' . $cells . '</div>'
+			. '<p class="land-launch__when"><time datetime="' . self::LAUNCH . '">' . $e($when) . '</time></p>'
+			. '<p class="land-launch__local" hidden></p>'
 			. '<div class="land-launch__buttons">' . $buttons . '</div></section>';
+	}
+
+	/** The newest short news and news posts, newest first (MyAAC's types TICKER and NEWS), each row a link to its text. */
+	public static function ticker(): string
+	{
+		global $db;
+		$e = [Site::class, 'e'];
+		$limit = max(3, min(10, (int)(setting('core.news_ticker_limit') ?: 5)));
+		$rows = $db->query('SELECT `id`, `title`, `body`, `date`, `category` FROM `' . TABLE_PREFIX . 'news` WHERE `type` IN (' . NEWS . ', ' . TICKER . ') AND ' . self::shown() . ' ORDER BY `date` DESC, `id` DESC LIMIT ' . $limit)->fetchAll();
+		if (!$rows) {
+			return '';
+		}
+		$list = '<ul class="lx-ticker__list">';
+		foreach ($rows as $row) {
+			[$category, $sprite] = self::CATEGORIES[(int)$row['category']] ?? self::CATEGORIES[1];
+			$title = trim(stripslashes((string)$row['title']));
+			$list .= '<li><a class="lx-ticker__row" href="' . $e(getLink('news/archive') . '/' . (int)$row['id']) . '">'
+				. '<img class="lx-ticker__icon" src="images/items/' . $sprite . '.png" width="32" height="32" alt="' . $e($category) . '" title="' . $e($category) . '"/>'
+				. self::date((int)$row['date'], 'lx-ticker__date')
+				. '<span class="lx-ticker__text">' . ($title !== '' ? '<b>' . $e($title) . '</b> ' : '') . $e(self::excerpt((string)$row['body'], 220)) . '</span>'
+				. '<span class="lx-ticker__go" aria-hidden="true"></span></a></li>';
+		}
+		return Site::box(self::title(2834, 'News Ticker'), $list . '</ul>', 'land-ticker');
+	}
+
+	/** The news: the newest post in full, up to four older ones by title and first lines, and the archive. */
+	public static function news(): string
+	{
+		global $db;
+		$e = [Site::class, 'e'];
+		$limit = max(1, min(5, (int)(setting('core.news_limit') ?: 5)));
+		$rows = $db->query('SELECT `id`, `title`, `body`, `date`, `category`, `player_id`, `hide` FROM `' . TABLE_PREFIX . 'news` WHERE `type` = ' . NEWS . ' AND ' . self::shown() . ' ORDER BY `date` DESC, `id` DESC LIMIT ' . $limit)->fetchAll();
+		if (!$rows) {
+			return Site::box(self::title(2820, 'Latest News'), '<div class="lx-empty">' . Site::picture('item', 2820) . '<p>No news yet.</p></div>', 'land-news');
+		}
+		$first = array_shift($rows);
+		[$category, $sprite] = self::CATEGORIES[(int)$first['category']] ?? self::CATEGORIES[1];
+		$author = setting('core.news_author') ? self::author((int)$first['player_id']) : '';
+		$html = '<article class="lx-news land-post">'
+			. '<header class="lx-news__head"><img class="lx-news__icon" src="images/items/' . $sprite . '.png" width="32" height="32" alt="' . $e($category) . '" title="' . $e($category) . '"/>'
+			. '<h2 class="lx-news__title"><a href="' . $e(self::link($first)) . '">' . $e(stripslashes((string)$first['title'])) . '</a></h2>'
+			. self::date((int)$first['date'], 'lx-news__date') . ($author !== '' ? '<span class="lx-news__author">by ' . $e($author) . '</span>' : '') . '</header>'
+			. '<div class="lx-news__body">' . $first['body'] . '</div>' . self::adminLinks($first) . '</article>';
+		if ($rows) {
+			$html .= '<div class="lx-divider" role="separator"></div><h3 class="land-older__title">Older News</h3><ul class="land-older">';
+			foreach ($rows as $row) {
+				[$category, $sprite] = self::CATEGORIES[(int)$row['category']] ?? self::CATEGORIES[1];
+				$html .= '<li><a class="land-older__row" href="' . $e(self::link($row)) . '">'
+					. '<img class="land-older__icon" src="images/items/' . $sprite . '.png" width="32" height="32" alt="' . $e($category) . '" title="' . $e($category) . '"/>'
+					. '<span class="land-older__text"><b>' . $e(stripslashes((string)$row['title'])) . '</b><span>' . $e(self::excerpt((string)$row['body'], 180)) . '</span></span>'
+					. self::date((int)$row['date'], 'land-older__date') . '</a></li>';
+			}
+			$html .= '</ul>';
+		}
+		$html .= '<p class="land-news__more"><a class="lx-btn" href="' . $e(getLink('news/archive')) . '">News Archive</a></p>';
+		return Site::box(self::title(2820, 'Latest News'), $html, 'land-news');
+	}
+
+	/**
+	 * Which posts show: the ones not hidden. A test copy can show hidden ones (drafts) as well, to look at the page
+	 * with them before they go out (local config 'lunaris_preview_drafts' = true; never on the live server).
+	 */
+	private static function shown(): string
+	{
+		return config('lunaris_preview_drafts') === true ? '`hide` IN (0, 1)' : '`hide` != 1';
+	}
+
+	/** A post's own page (MyAAC's archive shows any post by its id). */
+	private static function link(array $row): string
+	{
+		return getLink('news/archive') . '/' . (int)$row['id'];
+	}
+
+	/** A date as "1 Oct 2026". */
+	private static function date(int $at, string $class): string
+	{
+		return '<time class="' . $class . '" datetime="' . date('c', $at) . '">' . Site::e(date('j M Y', $at)) . '</time>';
+	}
+
+	/** The plain text of a post's start: tags gone, cut after a word with "…" when longer than $max letters. */
+	public static function excerpt(string $html, int $max): string
+	{
+		$html = (string)preg_replace('~<(br|/p|/li|/h[1-6]|/div)\b[^>]*>~i', ' $0', $html);
+		$text = trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+		if (mb_strlen($text) <= $max) {
+			return $text;
+		}
+		$cut = mb_substr($text, 0, $max);
+		$space = mb_strrpos($cut, ' ');
+		return rtrim(mb_substr($cut, 0, $space !== false && $space > $max * 0.6 ? $space : $max), ' ,.;:-') . '…';
+	}
+
+	/** The author's character name (MyAAC shows it when core.news_author is on). */
+	private static function author(int $playerId): string
+	{
+		global $db;
+		$name = $db->query('SELECT `name` FROM `players` WHERE `id` = ' . $playerId . ' LIMIT 1')->fetchColumn();
+		return is_string($name) ? $name : '';
+	}
+
+	/** Edit and hide links for staff who may edit news (as on MyAAC's own news list). */
+	private static function adminLinks(array $row): string
+	{
+		global $twig;
+		if (!(hasFlag(FLAG_CONTENT_NEWS) || superAdmin())) {
+			return '';
+		}
+		return '<div class="land-post__admin">' . $twig->render('admin.links.html.twig', ['page' => 'news', 'id' => (int)$row['id'], 'hide' => (int)$row['hide']]) . '</div>';
 	}
 
 	/** Join in 3 steps. */
@@ -85,7 +224,7 @@ final class Landing
 		foreach ($steps as [$picture, $title, $line, $button]) {
 			$html .= '<li class="lx-step">' . $picture . '<b class="land-step__title">' . $e($title) . '</b><span class="land-step__line">' . $e($line) . '</span><span class="land-step__button">' . $button . '</span></li>';
 		}
-		return Site::box('Join in 3 Steps', $html . '</ol>', 'land-steps');
+		return Site::box(self::title(2818, 'Join in 3 Steps'), $html . '</ol>', 'land-steps');
 	}
 
 	/** The four pillars, each with one plain line and a link to its proof. */
@@ -104,7 +243,7 @@ final class Landing
 			$html .= '<div class="lx-card lx-card--icon land-pillar">' . Site::picture('item', $sprite) . '<div><b class="land-pillar__title">' . $e($title) . '</b><span class="land-pillar__line">' . $e($line) . '</span>'
 				. '<a class="land-pillar__proof" href="' . $e($link) . '">' . $e($proof) . ' &rsaquo;</a></div></div>';
 		}
-		return Site::box('Why ' . $e(Site::serverName()), $html . '</div>', 'land-pillars');
+		return Site::box(self::title(25975, 'Why ' . Site::serverName()), $html . '</div>', 'land-pillars');
 	}
 
 	/** At a glance: the first six rows of SERVER-INFO.md's "At a glance", each cut to its first clause. */
@@ -124,7 +263,7 @@ final class Landing
 			$html .= '<div class="land-tile">' . Site::picture($kind, $id) . '<div><span class="land-tile__label">' . Markdown::inline($label) . '</span><span class="land-tile__value">' . Markdown::inline(self::short($value)) . '</span></div></div>';
 		}
 		$html .= '</div><p class="land-glance-foot"><a class="lx-btn" href="' . Site::e(getLink('server-info')) . '">All Rates and Rules</a></p>';
-		return Site::box('At a Glance', $html, 'land-glance');
+		return Site::box(self::title(2822, 'At a Glance'), $html, 'land-glance');
 	}
 
 	/** A value cut to its first clause: "**Optional PvP**: players cannot ..." -> "**Optional PvP**"; asides in brackets go. */
@@ -194,7 +333,7 @@ final class Landing
 		}
 		$foot = '<div class="land-packs-foot"><p>Sold only until the launch: <b>' . $e(ShopUi::timeLeft($until - $now)) . ' left</b>. Every pack has the Founder mark. Never sold again, refundable until the launch.</p>'
 			. '<a class="lx-btn" href="' . $e(getLink('founder')) . '">See the Founder Packs</a></div>';
-		return Site::box('Founder Packs', '<div class="land-packs">' . $cards . '</div>' . $foot, 'land-founder');
+		return Site::box(self::title(3229, 'Founder Packs'), '<div class="land-packs">' . $cards . '</div>' . $foot, 'land-founder');
 	}
 
 	/** The countdown (every second) and the launch in the visitor's own time. */
