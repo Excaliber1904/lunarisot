@@ -403,10 +403,10 @@ HTML;
 	private const CSS = <<<'CSS'
 /* LunarisOT shop pages (plugins/lunaris-payments/lib/Ui.php) */
 .shop { color: var(--lx-ink, #2b2115); font-family: var(--lx-text, Verdana, Arial, sans-serif); }
-.shop .InnerTableContainer { box-sizing: border-box; padding: 10px 12px; color: var(--lx-ink, #2b2115); font-size: 12px; line-height: 1.5; }
+.shop .InnerTableContainer { box-sizing: border-box; padding: 10px 12px; color: var(--lx-ink, #2b2115); font-size: 13px; line-height: 1.5; }
 .shop p { margin: 0 0 8px; }
-.shop .shop-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.55; }
-.shop .shop-muted { color: var(--lx-ink-soft, #5c4a33); font-size: 11px; }
+.shop .shop-lead { margin: 0 0 12px; font-size: 14px; line-height: 1.55; }
+.shop .shop-muted { color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; }
 .shop .shop-center { text-align: center; }
 .shop .shop-nowrap { white-space: nowrap; }
 .shop .shop-anchor { scroll-margin-top: 70px; }
@@ -425,16 +425,16 @@ HTML;
 .shop .shop-fact { align-items: center; padding: 8px 10px; }
 .shop .shop-fact__pic, .shop .shop-perk__pic { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; }
 .shop .shop-perk__pic { width: 64px; height: 64px; }
-.shop .shop-perk__pair { display: flex; flex-direction: column; width: 64px; height: 64px; }
-.shop .shop-perk__pair img:last-child { align-self: flex-end; }
-.shop .shop-fact__title { display: block; font-size: 12px; line-height: 1.35; }
-.shop .shop-fact__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 11px; line-height: 1.4; }
+.shop .shop-perk__pair { display: flex; flex-direction: row; align-items: center; justify-content: center; width: 64px; height: 64px; } /* the two potions side by side (they stood corner to corner) */
+.shop .shop-perk__pair img { width: 30px; height: 30px; }
+.shop .shop-fact__title { display: block; font-size: 13.5px; line-height: 1.35; }
+.shop .shop-fact__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; line-height: 1.4; }
 
 /* steps */
 .shop .shop-steps { margin: 0 0 10px; }
 .shop .shop-steps .lx-step { display: flex; flex-direction: column; align-items: center; }
-.shop .shop-step__title { display: block; margin: 2px 0; font-size: 12px; }
-.shop .shop-step__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 11px; line-height: 1.4; }
+.shop .shop-step__title { display: block; margin: 2px 0; font-size: 14px; }
+.shop .shop-step__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; line-height: 1.45; }
 .shop .shop-step__button { display: block; margin-top: auto; padding-top: 8px; }
 
 /* Founder packs */
@@ -444,7 +444,7 @@ HTML;
 .shop .shop-pack__ribbon { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); }
 .shop .shop-pack__head { margin-bottom: 6px; text-align: center; }
 .shop .shop-moon { display: block; margin: 0 auto 2px; image-rendering: pixelated; }
-.shop .shop-pack__name { margin: 0; color: var(--lx-ink, #2b2115); font-family: var(--lx-display, 'Uncial Antiqua', Georgia, serif); font-size: 19px; font-weight: normal; line-height: 1.3; }
+.shop .shop-pack__name { margin: 0; color: var(--lx-ink, #2b2115); font-family: var(--lx-title, Georgia, serif); font-size: 21px; font-weight: normal; letter-spacing: .4px; line-height: 1.3; }
 .shop .shop-pack__price { margin: 2px 0 0; color: var(--lx-ink, #2b2115); font-size: 22px; font-weight: bold; line-height: 1.2; }
 .shop .shop-rewards { flex: 1 1 auto; margin: 0 0 10px; padding: 0; list-style: none; }
 .shop .shop-rewards li { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 3px 0; border-top: 1px dashed rgba(43, 33, 21, .2); }
@@ -452,10 +452,10 @@ HTML;
 .shop .shop-reward__pics { display: flex; flex: none; align-items: flex-end; justify-content: center; gap: 0; min-width: 64px; }
 .shop .shop-reward__pics .shop-coin, .shop .shop-reward__pics .shop-reward__sprite { margin: 0 16px; }
 .shop .shop-reward__img { display: block; max-width: none; image-rendering: pixelated; }
-.shop .shop-reward__name { display: block; min-width: 0; font-size: 12px; font-weight: bold; line-height: 1.35; }
+.shop .shop-reward__name { display: block; min-width: 0; font-size: 13px; font-weight: bold; line-height: 1.35; }
 .shop .shop-reward__name::first-letter { text-transform: uppercase; }
 .shop .shop-pack__buy { margin-top: auto; }
-.shop .shop-pack__state { margin: 0; padding: 8px; border-radius: 4px; background: rgba(255, 255, 255, .35); font-size: 12px; text-align: center; }
+.shop .shop-pack__state { margin: 0; padding: 8px; border-radius: 4px; background: rgba(255, 255, 255, .35); font-size: 13px; text-align: center; }
 .shop .shop-pack__state .lx-badge { margin-right: 4px; }
 .shop .shop-packs-foot { margin: 4px 0 0; }
 
@@ -468,33 +468,33 @@ HTML;
 .shop .shop-paybtn img { display: block; width: auto; height: 20px; }
 .shop .shop-cardicon { flex: none; }
 .shop .shop-gpay { display: block; width: auto; height: 38px; margin: 2px auto 0; }
-.shop .shop-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0 0; font-size: 12px; }
+.shop .shop-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font-size: 13px; }
 .shop .shop-marks__label { font-weight: bold; }
-.shop .shop-mark { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 38px; }
-.shop .shop-mark__paypal { display: block; width: auto; height: 20px; }
-.shop .shop-mark__gpay { display: block; width: auto; height: 38px; }
-.shop .shop-mark__chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid rgba(43, 33, 21, .3); border-radius: 4px; background: var(--lx-paper, #f1e0c6); font-weight: bold; }
+.shop .shop-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 76px; box-sizing: border-box; padding: 0 10px; border: 1px solid rgba(43, 33, 21, .25); border-radius: 6px; background: #fffaf0; } /* every payment mark in the same chip */
+.shop .shop-mark__paypal { display: block; width: auto; height: 18px; }
+.shop .shop-mark__gpay { display: block; width: auto; height: 30px; margin: 0 -8px; }
+.shop .shop-mark__chip { display: inline-flex; align-items: center; gap: 6px; font-weight: bold; }
 
 /* VIP */
 .shop .shop-perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 8px; margin: 0 0 12px; }
 .shop .shop-perk { align-items: center; padding: 8px 10px; }
-.shop .shop-perk__title { display: block; font-size: 13px; line-height: 1.3; }
-.shop .shop-perk__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 11px; line-height: 1.4; }
+.shop .shop-perk__title { display: block; font-size: 14px; line-height: 1.3; }
+.shop .shop-perk__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; line-height: 1.45; }
 .shop .shop-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); gap: 8px; margin: 0 0 8px; }
 .shop .shop-look { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px; text-align: center; }
 .shop .shop-look__pics { display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 64px; }
-.shop .shop-look b { font-size: 12px; line-height: 1.3; }
-.shop .shop-look span { color: var(--lx-ink-soft, #5c4a33); font-size: 11px; }
+.shop .shop-look b { font-size: 13px; line-height: 1.3; }
+.shop .shop-look span { color: var(--lx-ink-soft, #5c4a33); font-size: 12px; }
 .shop .shop-prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
 .shop .shop-price { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; box-sizing: border-box; padding: 12px 8px 10px; border: 1px solid rgba(43, 33, 21, .22); border-radius: var(--lx-radius, 6px); background: var(--lx-paper-3, #e7d6b8); text-align: center; }
 .shop .shop-price.shop-price--best { border: 2px solid var(--lx-gold, #d9b45a); background: linear-gradient(180deg, #f8ebc9, var(--lx-paper-3, #e7d6b8) 60%); }
-.shop .shop-price__days { margin: 2px 0 0; font-family: var(--lx-display, 'Uncial Antiqua', Georgia, serif); font-size: 17px; line-height: 1.3; }
+.shop .shop-price__days { margin: 2px 0 0; font-family: var(--lx-title, Georgia, serif); font-size: 19px; letter-spacing: .4px; line-height: 1.3; }
 .shop .shop-price__cost { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 4px 0 0; font-size: 17px; font-weight: bold; }
-.shop .shop-price__per { color: var(--lx-ink-soft, #5c4a33); font-size: 11px; }
+.shop .shop-price__per { color: var(--lx-ink-soft, #5c4a33); font-size: 12px; }
 .shop .shop-price__save { min-height: 22px; margin: 4px 0 0; }
 .shop .shop-price__buy { width: 100%; margin-top: auto; padding-top: 8px; }
 .shop .shop-price__buy form { margin: 0; }
-.shop .shop-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 6px; padding: 8px 10px; border-radius: var(--lx-radius, 6px); background: var(--lx-paper-2, #d4c0a1); font-size: 12px; }
+.shop .shop-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 6px; padding: 8px 10px; border-radius: var(--lx-radius, 6px); background: var(--lx-paper-2, #d4c0a1); font-size: 13px; }
 
 /* Buy Lunari */
 .shop .shop-pkgs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; }
@@ -504,7 +504,7 @@ HTML;
 .shop .shop-pkg__radio:checked + .shop-pkg__body { border: 2px solid var(--lx-gold-dark, #a8822e); background: #f8ebc9; box-shadow: 0 0 0 2px rgba(217, 180, 90, .45); }
 .shop .shop-pkg__radio:focus-visible + .shop-pkg__body { outline: 2px solid var(--lx-link, #23408f); outline-offset: 2px; }
 .shop .shop-pkg__total { font-size: 15px; line-height: 1.3; }
-.shop .shop-pkg__split { color: var(--lx-ink-soft, #5c4a33); font-size: 11px; line-height: 1.35; }
+.shop .shop-pkg__split { color: var(--lx-ink-soft, #5c4a33); font-size: 12px; line-height: 1.35; }
 .shop .shop-pkg__price { margin-top: 4px; font-size: 16px; }
 .shop .shop-pkg .lx-badge { margin-top: 4px; }
 .shop .shop-paybox { padding: 10px; border-radius: var(--lx-radius, 6px); background: var(--lx-paper-2, #d4c0a1); }

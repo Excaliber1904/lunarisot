@@ -51,7 +51,7 @@ if (!$logged) {
 			. $packages(null)
 			. Ui::payMarks(Payments::enabledProviders())
 			. '<p class="shop-muted">Log in below to buy. <a href="' . Ui::e(getLink('where-your-money-goes')) . '">Where Your Money Goes</a></p>';
-		return Ui::styles() . '<div class="shop shop--coins">' . Ui::box('Buy Lunari', $intro) . '</div>';
+		return Ui::styles() . '<div class="shop shop--coins">' . Ui::box('Lunari Packages', $intro) . '</div>';
 	})($lunarisPackages);
 	// the login form (account/base.php shows it to visitors and sets the title to "Login")
 	require SYSTEM . 'pages/account/base.php';
@@ -96,7 +96,7 @@ if (!$logged) {
 	$pay = $providers !== []
 		? '<div class="shop-paybox"><p class="shop-paybox__label">Pay With</p>' . Ui::payButtons($providers) . '</div>'
 		: '<p><b>Buying Lunari opens soon.</b> Check the news for the date.</p>';
-	$html .= Ui::box('Buy Lunari', '<form method="post" action="' . $e(getLink('coins')) . '">' . csrf(true)
+	$html .= Ui::box('Lunari Packages', '<form method="post" action="' . $e(getLink('coins')) . '">' . csrf(true)
 		. '<p class="shop-lead">Lunari are the store coins of ' . $e(Payments::serverName()) . ': spend them in the store in the game (the coin button) or on <a href="' . $e(getLink('vip')) . '">VIP</a>.</p>'
 		. '<div class="shop-status"><span>You have ' . Ui::lunari(Payments::balance($accountId)) . '</span><span>Pick a package, then how to pay.</span></div>'
 		. $packages($selected)
