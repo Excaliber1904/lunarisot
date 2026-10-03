@@ -175,7 +175,7 @@ local default_info = {
     {
         image = "images/randomhint",
         Title = "Built-in Helper",
-        description = "The Helper button in the top bar heals, eats, trains and, while you play, attacks monsters. Every part is off until you turn it on."
+        description = "The Helper (the top bar or Ctrl+J) heals, cures, eats, trains and, while you play, attacks monsters. Every part is off until you turn it on."
     },
     {
         image = "images/randomhint",
@@ -185,7 +185,7 @@ local default_info = {
     {
         image = "images/randomhint",
         Title = "Wheel of Destiny",
-        description = "The Wheel of Destiny window is not in the Lunaris Client. Set your wheel in the official client: it is saved on your character."
+        description = "The Wheel of Destiny window is not in the Lunaris Client. Set your wheel in the Standard Client: your choices are saved on your character."
     },
 }
 '@
@@ -225,6 +225,11 @@ Edit-Text $md "    controllerModal:findWidget('#choiceList'):setWidth(ui:getWidt
 $foreign = Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in '.lua', '.otui', '.html', '.css', '.json', '.otml' } |
 	Select-String -Pattern '(?i)\b(rubinot|aurera|gunzodus|kivera)\b' | Where-Object { $_.Line -notmatch '^\s*(--|//)' -and $_.Line -notmatch 'description:\s*Preys, sponsored by' }
 if ($foreign) { throw ("another server's name in the client: " + (($foreign | Select-Object -First 5 | ForEach-Object { "$($_.Path.Substring($stage.Length + 1)):$($_.LineNumber)" }) -join ', ')) }
+
+# 4c. every property a state of our styles changes ($pressed, $disabled, $dragging...) is set by the style too, else it
+#     stays after the state ends (the Helper's "Eat Any Food" kept its disabled look, D48): the build stops
+& "$PSScriptRoot\check-styles.ps1" -Client $stage
+if ($LASTEXITCODE -ne 0) { throw "a state of our styles changes a property the style never sets (listed above, deploy/ltc/check-styles.ps1)" }
 
 # 5. the game files of our 15.11 client (assets, sounds)
 $client = "$R\client"

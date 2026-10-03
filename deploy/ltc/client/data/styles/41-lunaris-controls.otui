@@ -7,6 +7,8 @@ LunarisWindow < UIWindow
   image-source: /images/lunaris/window
   image-border: 12
   anchors.centerIn: parent
+  // (every property a state changes is set here too, or it stays after the state: deploy/ltc/check-styles.ps1)
+  opacity: 1.0
   $dragging:
     opacity: 0.85
 
@@ -80,6 +82,7 @@ LunarisSmallButton < UIButton
   image-source: /images/lunaris/button_dark
   image-border: 6
   icon-align: center
+  icon-color: #ffffff
   $hover !disabled:
     image-source: /images/lunaris/button_dark_hover
   $pressed:

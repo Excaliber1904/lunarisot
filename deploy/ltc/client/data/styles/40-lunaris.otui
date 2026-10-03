@@ -49,6 +49,8 @@ LunarisDarkButton < UIButton
   color: #dfe4f6
   image-source: /images/lunaris/button_dark
   image-border: 6
+  // (a state's change comes back only when the style sets it too: deploy/ltc/check-styles.ps1)
+  text-offset: 0 0
   $hover !disabled:
     image-source: /images/lunaris/button_dark_hover
   $pressed:

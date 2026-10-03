@@ -151,7 +151,7 @@ end, function(before)
 	-- the Lunaris Client ships a stub (the real module's licence forbids sharing it): it shows a note instead
 	local wheel = module('game_wheel')
 	if wheel and wheel.isShown then
-		return wheel.isShown(), 'Lunaris Client stub: the note to set the wheel in the official client is shown'
+		return wheel.isShown(), 'Lunaris Client stub: the note to set the wheel in the Standard Client is shown'
 	end
 	local n = count('onDestinyWheel') - (before.onDestinyWheel or 0)
 	return n > 0, string.format('onDestinyWheel x%d', n)

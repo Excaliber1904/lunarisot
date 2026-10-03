@@ -1,10 +1,11 @@
 -- Lunaris Client: stands in for OTClient's Wheel of Destiny window, which comes under a separate proprietary licence
 -- (modules/game_wheel/LICENSE, "JP CLIENT EULA") that forbids sharing it, so the Lunaris Client cannot ship it.
 -- Same module name, so the buttons that open the wheel (Cyclopedia, inspect) keep working: they explain where to set it.
--- The wheel is saved on the character by the server, so choices made in the official client apply in both clients.
+-- The wheel is saved on the character by the server, so choices made in the Standard Client (CipSoft's 15.11 client;
+-- the owner's name for it since 2026-10-03, the Lunaris Client being our official client) apply in both clients.
 
 local MESSAGE = "The Wheel of Destiny window is not in the Lunaris Client yet.\n\n" ..
-	"Set your wheel in the official client: your choices are saved\n" ..
+	"Set your wheel in the Standard Client: your choices are saved\n" ..
 	"on your character and work in both clients."
 
 local box

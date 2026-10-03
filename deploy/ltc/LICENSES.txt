@@ -28,12 +28,13 @@ What LunarisOT changed (Lua modules, settings and pictures only):
 - our server as the only server, our website links, no download of game files
   from third parties;
 - OTClient's bot module (cavebot, targeting, scripts) removed; LunarisOT's own
-  Helper instead, written for LunarisOT: healing, supplies, exercise training,
-  and auto-target and attack spells only while the player is at the keyboard
-  (it never walks and never attacks players);
+  Helper instead, written for LunarisOT: healing and cures, supplies, exercise
+  and magic level training, presets and alerts, and auto-target and attack
+  spells only while the player is at the keyboard (it never walks and never
+  attacks players);
 - reconnecting after a lost connection never undoes the server's idle logout;
 - OTClient's Wheel of Destiny window is not included (it comes under a separate
-  licence that does not allow sharing it); set your wheel in the official client,
+  licence that does not allow sharing it); set your wheel in the Standard Client,
   it is saved on your character;
 - the login request is kept alive while it runs (a crash fix);
 - the store, help and new-account links open our website; the login screen
