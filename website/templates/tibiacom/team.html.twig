@@ -1,0 +1,28 @@
+{# LunarisOT: the Support List (replaces MyAAC's system/templates/team.html.twig for this template): each group with its
+   members as cards (outfit in a framed tile, name, online state, last login as the settings say), the highest group
+   first; nothing floats over the rows any more. #}
+{% set groups = groupmember|reverse|filter(g => g.members is not empty) %}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2818.png" width="24" height="24" alt="" />Our Team{% endset %}
+{% set content %}
+{% if groups is empty %}
+<div class="lx-empty"><img src="images/items/2818.png" width="32" height="32" alt="" /><p>No team members are listed yet.</p></div>
+{% else %}
+{% for group in groups %}
+<h3 class="lx-team__group">{{ group.group_name|capitalize }}</h3>
+<ul class="lx-team">
+	{% for member in group.members %}
+	<li class="lx-team__member">
+		{% if setting('core.team_outfit') %}<span class="lx-tile lx-tile--lg lx-team__outfit"><img src="{{ member.outfit }}" alt="" width="68" height="68" loading="lazy" /></span>{% endif %}
+		<span class="lx-team__who">
+			<b>{% if setting('core.account_country') %}{{ member.flag_image|raw }} {% endif %}{{ member.link|raw }}</b>
+			{% if setting('core.team_status') %}{% if member.status %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-muted">Offline</span>{% endif %}{% endif %}
+			{% if setting('core.multiworld') or setting('core.team_world') %}<small>{{ member.world_name }}</small>{% endif %}
+			{% if setting('core.team_lastlogin') %}<small>Last Login: {{ member.last_login }}</small>{% endif %}
+		</span>
+	</li>
+	{% endfor %}
+</ul>
+{% endfor %}
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}

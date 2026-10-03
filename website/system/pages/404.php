@@ -11,6 +11,12 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Not Found';
 
 header('HTTP/1.0 404 Not Found');
+// TibiaOT (polish): a friendly page in the site's style when the template has one (templates/tibiacom/404.html.twig)
+if (isset($twig) && $twig->getLoader()->exists('404.html.twig')) {
+	$title = 'Page Not Found';
+	$twig->display('404.html.twig', ['path' => (string)strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '?#')]);
+	return;
+}
 ?>
 <h1>Not Found</h1>
 <p>The requested URL <?= escapeHtml($_SERVER['REQUEST_URI']); ?> was not found on this server.</p>

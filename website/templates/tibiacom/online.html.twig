@@ -1,0 +1,60 @@
+{# LunarisOT: Who Is Online (replaces MyAAC's system/templates/online.html.twig for this template). The world's facts in one
+   box, then the players as rows with their outfit (in its own cell, nothing floating), name, level and vocation; the
+   headings sort the list (an arrow shows the order); an empty list says so. No skull legend: an Optional PvP world has
+   no skulls. #}
+{% set onlineTTL = setting('core.online_cache_ttl') %}
+{% set worldType = config('lua')['worldType']|lower %}
+{% if worldType in ['pvp', '2', 'normal', 'open', 'openpvp'] %}{% set pvpType = 'Open PvP' %}
+{% elseif worldType in ['pvp-enforced', 'pvpenforced', 'pvp-enfo', 'pvpenfo', 'pvpe', 'enforced', 'enfo', '3', 'war', 'hardcore', 'hardcorepvp'] %}{% set pvpType = 'Hardcore PvP' %}
+{% else %}{% set pvpType = 'Optional PvP' %}{% endif %}
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2822.png" width="24" height="24" alt="" />World Information{% endset %}
+{% set content %}
+<dl class="lx-facts">
+	<div><dt>Status</dt><dd>{% if status.online %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-badge lx-badge--bad">Offline</span>{% endif %}</dd></div>
+	<div><dt>Players Online</dt><dd><b>{{ players|length }}</b></dd></div>
+	{% if setting('core.online_record') and record|length > 0 %}<div><dt>Online Record</dt><dd>{{ record }}</dd></div>{% endif %}
+	<div><dt>PvP Type</dt><dd>{{ pvpType }}</dd></div>
+	<div><dt>Location</dt><dd>{{ setting('core.online_datacenter')|striptags }}</dd></div>
+	<div><dt>Server Time</dt><dd>{{ "now"|date("D j M, H:i T") }}</dd></div>
+</dl>
+{% if onlineTTL > 0 and cache.enabled() %}<p class="lx-muted lx-facts__note">The list is updated every {{ onlineTTL > 1 ? onlineTTL ~ ' minutes' : 'minute' }}.</p>{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+{% macro sortable(label, key, order) %}
+	{% set on = order == key ~ '_asc' or order == key ~ '_desc' %}
+	<a class="lx-sort{% if on %} is-on{% endif %}" href="{{ getLink('online') }}?order={{ key }}_{{ order == key ~ '_asc' ? 'desc' : 'asc' }}">{{ label }}{% if on %}<span class="lx-sort__arrow" aria-hidden="true">{{ order == key ~ '_asc' ? '▲' : '▼' }}</span>{% endif %}</a>
+{% endmacro %}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/6579.png" width="24" height="24" alt="" />Players Online{% endset %}
+{% set content %}
+{% if players is empty %}
+<div class="lx-empty"><img src="images/items/6579.png" width="32" height="32" alt="" /><p>Nobody is online right now.</p></div>
+{% else %}
+<div class="lx-scroll">
+<table class="lx-table lx-online">
+	<thead>
+		<tr>
+			{% if setting('core.account_country') %}<th class="lx-online__flag"><span class="lx-sr">Country</span></th>{% endif %}
+			{% if setting('core.online_outfit') %}<th class="lx-online__outfit"><span class="lx-sr">Outfit</span></th>{% endif %}
+			<th>{{ _self.sortable('Name', 'name', order) }}</th>
+			<th class="num">{{ _self.sortable('Level', 'level', order) }}</th>
+			<th>{{ _self.sortable('Vocation', 'vocation', order) }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for player in players %}
+		<tr>
+			{% if setting('core.account_country') %}<td class="lx-online__flag">{{ player.country_image|raw }}</td>{% endif %}
+			{% if setting('core.online_outfit') %}<td class="lx-online__outfit"><img src="{{ player.outfit }}" alt="" width="64" height="64" loading="lazy" /></td>{% endif %}
+			<td class="lx-online__name">{{ player.name|raw }}{{ player.skull|raw }}</td>
+			<td class="num">{{ player.level }}</td>
+			<td>{{ player.vocation }}</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+</table>
+</div>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}

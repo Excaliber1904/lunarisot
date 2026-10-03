@@ -1,0 +1,19 @@
+{# LunarisOT: Last Kills (replaces MyAAC's system/templates/lastkills.html.twig for this template): one row per death, the
+   date as "2 Oct 2026, 21:34" and MyAAC's sentence; an empty list says so. #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/3114.png" width="24" height="24" alt="" />Most Recent First{% endset %}
+{% set content %}
+{% if lastkills|length <= 0 %}
+<div class="lx-empty"><img src="images/items/3114.png" width="32" height="32" alt="" /><p>Nobody has died on {{ config.lua.serverName }} yet.</p></div>
+{% else %}
+<ol class="lx-kills">
+	{% for lastkill in lastkills %}
+	<li class="lx-kills__row">
+		<time class="lx-kills__date" datetime="{{ lastkill.time|date('c') }}">{{ lastkill.time|date('j M Y, H:i') }}</time>
+		<span class="lx-kills__text">{{ lastkill.killers_string|raw }}</span>
+		{% if config.multiworld %}<span class="lx-kills__world">{{ lastkill.world_id }}</span>{% endif %}
+	</li>
+	{% endfor %}
+</ol>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}

@@ -1,0 +1,44 @@
+{# LunarisOT: the guild list (replaces MyAAC's system/templates/guilds.list.html.twig for this template): one card per
+   guild (logo in a frame, name, the start of its description), each card a link to the guild; then founding a guild
+   (logged in) or logging in to found one. MyAAC's forms and their tokens stay as they were. #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/3422.png" width="24" height="24" alt="" />Active Guilds on {{ config.lua.serverName }}{% endset %}
+{% set content %}
+{% if guilds|length > 0 %}
+<ul class="lx-guilds">
+	{% for guild in guilds %}
+	<li class="lx-guilds__item">
+		<a class="lx-guilds__card" href="{{ guild.link }}">
+			<span class="lx-tile lx-tile--lg lx-guilds__logo"><img src="{{ constant('GUILD_IMAGES_DIR') }}{{ guild.logo }}" width="64" height="64" alt="" loading="lazy" /></span>
+			<span class="lx-guilds__text">
+				<b>{{ guild.name }}</b>
+				<span>{{ guild.description is not empty ? guild.description : 'No description yet.' }}</span>
+			</span>
+		</a>
+		{% if isAdmin %}<a class="lx-guilds__admin" href="{{ getLink('guilds') }}?action=delete_by_admin&amp;guild={{ guild.name|url_encode }}">Delete (Admin)</a>{% endif %}
+	</li>
+	{% endfor %}
+</ul>
+{% else %}
+<div class="lx-empty"><img src="images/items/3422.png" width="32" height="32" alt="" /><p>There is no guild yet.{% if logged %} Found the first one!{% endif %}</p></div>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+<div class="lx-guilds__found">
+	{% if logged %}
+	<p>No guild that suits you?</p>
+	<form action="{{ getLink('guilds') }}?action=create" method="post">
+		{{ csrf() }}
+		{% set button_name = 'Found Guild' %}
+		{% set button_image = '_sbutton_foundguild' %}
+		{% include('buttons.base.html.twig') %}
+	</form>
+	<p class="lx-muted">Can't join, be invited or found a guild? Try <a href="{{ getLink('guilds') }}?action=cleanup_players">Cleanup Players</a>. Founded a guild but not on its list? Try <a href="{{ getLink('guilds') }}?action=cleanup_guilds">Cleanup Guilds</a>.</p>
+	{% else %}
+	<p>Log in to found a guild.</p>
+	<form action="{{ getLink('account/manage') }}?redirect={{ getLink('guilds') }}" method="post">
+		{{ csrf() }}
+		{% include('buttons.login.html.twig') %}
+	</form>
+	{% endif %}
+</div>

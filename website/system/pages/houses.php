@@ -51,11 +51,12 @@ if(isset($_REQUEST['name']))
 		}
 
 		$bedsMessage = null;
-		$houseBeds = $house['beds'];
+		$houseBeds = (int)$house['beds'];
+		// TibiaOT (polish): plain English ("House have two beds", "This house dont have any beds")
 		if($houseBeds > 0)
-			$bedsMessage = 'House have ' . (isset($beds[$houseBeds]) ? $beds[$houseBeds] : $houseBeds) . ' bed' . ($houseBeds > 1 ? 's' : '');
+			$bedsMessage = 'The house has ' . ($houseBeds === 1 ? 'one bed' : ($houseBeds === 2 ? 'two beds' : $houseBeds . ' beds'));
 		else
-			$bedsMessage = 'This house dont have any beds';
+			$bedsMessage = 'The house has no beds';
 
 		$houseOwner = $house['owner'];
 		if($houseOwner > 0)
@@ -101,7 +102,11 @@ if(isset($_REQUEST['name']))
 		'houseSize' => isset($house['size']) ? $house['size'] : null,
 		'houseRent' => isset($house['rent']) ? $house['rent'] : null,
 		'owner' => isset($owner) ? $owner : null,
-		'rentType' => $rentType
+		'rentType' => $rentType,
+		// TibiaOT (polish): for the house card
+		'houseBeds' => isset($houseBeds) ? $houseBeds : 0,
+		'houseTown' => isset($house['town_id']) ? ($config['towns'][(int)$house['town_id']] ?? null) : null,
+		'houseGuildhall' => !empty($house['guild']),
 	));
 
 	if (count($errors) > 0) {
@@ -134,6 +139,15 @@ foreach (['town', 'state', 'order', 'type'] as $field) {
 }
 if (isset($_POST['town']) && !isset($config['towns'][(int)$_POST['town']])) {
 	unset($_POST['town']);
+}
+
+// TibiaOT (polish): the first view lists a town's houses right away (Thais when it has houses, else the first town
+// with houses) as if it had been searched; the search above the list picks another
+if (!isset($_POST['town']) && !isset($_REQUEST['name']) && $houseTowns) {
+	$lxThais = array_search('Thais', $config['towns'], true);
+	$_POST['town'] = (string)($lxThais !== false && in_array((int)$lxThais, $houseTowns, true) ? $lxThais : min($houseTowns));
+	$_POST += ['state' => '', 'order' => '', 'type' => ''];
+	unset($lxThais);
 }
 
 $housesSearch = false;

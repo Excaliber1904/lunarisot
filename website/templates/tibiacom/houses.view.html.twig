@@ -1,0 +1,26 @@
+{# LunarisOT: one house (replaces MyAAC's system/templates/houses.view.html.twig for this template): a card with the house
+   key in a frame, the name and town, then its size, beds, weekly rent and who rents it (MyAAC's placeholder map picture
+   is not shown). The house search follows. #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />{{ houseName ?? 'House' }}{% endset %}
+{% set content %}
+{% if errors is not empty %}
+<div class="lx-alert lx-alert--error" role="alert"><ul class="lx-alert__list">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% else %}
+<section class="lx-house">
+	<span class="lx-tile lx-tile--xl lx-house__pic"><img src="images/items/{{ houseGuildhall ? 3422 : 2972 }}.png" width="32" height="32" alt="" /></span>
+	<div class="lx-house__facts">
+		<h2 class="lx-house__name">{{ houseName }}</h2>
+		{% if houseTown is not empty %}<p class="lx-house__town">{{ houseGuildhall ? 'Guildhall' : 'House' }} in {{ houseTown }}</p>{% endif %}
+		<dl class="lx-facts">
+			<div><dt>Size</dt><dd>{{ houseSize }} sqm</dd></div>
+			<div><dt>Beds</dt><dd>{{ houseBeds > 0 ? houseBeds : 'None' }}</dd></div>
+			<div><dt>Rent</dt><dd>{{ houseRent|number_format }} gold a week</dd></div>
+			<div><dt>Status</dt><dd>{% if owner is not empty %}Rented{% else %}<span class="lx-badge lx-badge--good">Free</span>{% endif %}</dd></div>
+		</dl>
+		{% if owner is not empty %}<p class="lx-house__owner">Rented by {{ owner|raw }}</p>{% else %}<p class="lx-house__owner">Nobody rents this house yet: bid for it in the game client's Cyclopedia.</p>{% endif %}
+	</div>
+</section>
+<p class="lx-house__back"><a class="lx-btn" href="{{ getLink('houses') }}">All Houses</a></p>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}

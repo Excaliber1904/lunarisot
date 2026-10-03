@@ -1,0 +1,12 @@
+{# LunarisOT: the page for an address that leads nowhere (system/pages/404.php shows it when the template has one): a
+   picture, one plain sentence and the ways on. #}
+<div class="lx-notfound">
+	<img class="lx-notfound__pic" src="images/items/2822.png" width="64" height="64" alt="" />
+	<h2 class="lx-notfound__title">We Could Not Find This Page</h2>
+	<p class="lx-notfound__text">Nothing lives at <code>{{ path }}</code>. The address may be mistyped, or the page has moved.</p>
+	<div class="lx-notfound__ways">
+		<a class="lx-btn lx-btn--gold" href="{{ getLink('news') }}">Home</a>
+		<a class="lx-btn" href="{{ getLink('server-info') }}">Server Info</a>
+		<a class="lx-btn" href="{{ getLink('characters') }}">Find a Character</a>
+	</div>
+</div>

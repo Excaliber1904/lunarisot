@@ -133,7 +133,7 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 	</script>
 	<?php echo template_place_holder('head_end'); ?>
 </head>
-<body class="lx-body">
+<body class="lx-body<?php echo $lxHome ? ' lx-home' : ''; ?>">
 	<?php echo template_place_holder('body_start'); ?>
 	<div id="top"></div>
 	<!-- the night scene, fixed behind the page and always filling the window (decoration only): sky and stars, and in
@@ -148,10 +148,7 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 			<div class="lx-scene__clouds"></div>
 			<div class="lx-scene__moonset">
 				<div class="lx-scene__halo"></div>
-				<picture class="lx-scene__moon">
-					<source srcset="<?php echo $lxArt; ?>/moon/moon-512.webp" type="image/webp" />
-					<img src="<?php echo $lxArt; ?>/moon/moon-512.png" width="512" height="512" alt="" />
-				</picture>
+				<div class="lx-scene__moon"></div>
 				<div class="lx-scene__fog"></div>
 			</div>
 			<div class="lx-scene__land"></div>

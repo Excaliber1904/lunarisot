@@ -1,0 +1,34 @@
+{# LunarisOT: the Bans list (replaces MyAAC's system/templates/bans.html.twig for this template): the site's table, Newer
+   and Older buttons. system/pages/bans.php shows an empty state when there are none. #}
+<div class="lx-scroll">
+<table class="lx-table lx-bans">
+	<thead>
+		<tr>
+			<th>Character</th>
+			{% if configBans.hasType %}<th>Type</th>{% endif %}
+			<th>Expires</th>
+			{% if configBans.hasReason %}<th>Reason</th>{% endif %}
+			<th>Comment</th>
+			<th>Added By</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for ban in bans %}
+		<tr>
+			<td class="lx-bans__who">{{ ban.player|raw }}</td>
+			{% if configBans.hasType %}<td>{{ ban.type }}</td>{% endif %}
+			<td>{{ ban.expires|raw }}</td>
+			{% if configBans.hasReason %}<td>{{ ban.reason }}</td>{% endif %}
+			<td>{{ ban.comment }}</td>
+			<td>{{ ban.addedBy|raw }}<br/><small class="lx-muted">{{ ban.addedTime|raw }}</small></td>
+		</tr>
+		{% endfor %}
+	</tbody>
+</table>
+</div>
+{% if page > 1 or nextPage %}
+<p class="lx-pager">
+	{% if page > 1 %}<a class="lx-btn" href="{{ getLink('bans') }}/{{ page - 1 }}">&lsaquo; Newer</a>{% endif %}
+	{% if nextPage %}<a class="lx-btn lx-pager__older" href="{{ getLink('bans') }}/{{ page + 1 }}">Older &rsaquo;</a>{% endif %}
+</p>
+{% endif %}

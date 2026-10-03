@@ -1,0 +1,10 @@
+{# LunarisOT: MyAAC's error box in the site's style (system/templates/error_box.html.twig drew tibia.com's frame pictures,
+   which this template does not have): a parchment box with a red edge, a heading and the list. #}
+<div class="lx-alert lx-alert--error" role="alert">
+	<p class="lx-alert__title">Please Check the Following</p>
+	<ul class="lx-alert__list">
+		{% for error in errors %}
+		<li>{{ error|safe_message }}</li>
+		{% endfor %}
+	</ul>
+</div>

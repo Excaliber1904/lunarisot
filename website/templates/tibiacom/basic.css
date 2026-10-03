@@ -229,6 +229,43 @@ img {
 	text-align: center;
 }
 
+/* our error box (templates/tibiacom/error_box.html.twig) */
+.lx-alert {
+	position: relative;
+	margin: 0 0 14px;
+	padding: 12px 14px 12px 50px;
+	border: 1px solid rgba(179, 38, 30, .45);
+	border-left: 4px solid var(--lx-bad);
+	border-radius: var(--lx-radius);
+	background: #f8e1dc;
+	color: #7f1d17;
+	font-size: 13.5px;
+}
+.lx-alert::before {
+	content: '!';
+	position: absolute;
+	top: 11px;
+	left: 14px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--lx-bad);
+	color: #fff;
+	font: bold 15px/24px var(--lx-text);
+	text-align: center;
+}
+.lx-alert__title { margin: 0 0 4px; font-weight: 700; }
+.lx-alert__list { margin: 0; padding-left: 18px; }
+.lx-alert__list li { margin: 2px 0; }
+
+/* the page for an address that leads nowhere (templates/tibiacom/404.html.twig) */
+.lx-notfound { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 12px 18px; text-align: center; }
+.lx-notfound__pic { width: 64px; height: 64px; image-rendering: pixelated; }
+.Content .BoxContent .lx-notfound__title { margin: 4px 0 0; color: var(--lx-ink); font-family: var(--lx-title); font-size: 24px; font-weight: normal; }
+.lx-notfound__text { max-width: 52ch; margin: 0; color: var(--lx-ink-soft); font-size: 14px; }
+.lx-notfound__text code { overflow-wrap: anywhere; }
+.lx-notfound__ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+
 /* ---------- boxes inside a page: tibiacom's "TableContainer" ---------- */
 
 .TableContainer {

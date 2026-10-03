@@ -350,6 +350,25 @@ a.lx-card:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(25
 }
 .lx-table tbody tr:nth-child(even) td { background: rgba(227, 207, 171, .38); }
 .lx-table tbody tr:hover td { background: rgba(240, 214, 138, .25); }
+.lx-table th.num, .lx-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* text for screen readers only */
+.lx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* a table heading that sorts the list: the heading is the link, an arrow shows the order */
+.lx-sort, .lx-sort:visited { color: inherit; text-decoration: none; }
+.lx-sort:hover { color: var(--lx-link); text-decoration: underline; }
+.lx-sort__arrow { margin-left: 5px; color: var(--lx-frame); font-size: 10px; }
+/* facts as small label/value tiles */
+.lx-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.lx-facts > div { min-width: 0; padding: 8px 10px; border: 1px solid rgba(120, 88, 36, .22); border-radius: var(--lx-radius); background: var(--lx-paper-4); }
+.lx-facts dt { color: var(--lx-ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.lx-facts dd { margin: 2px 0 0; font-size: 14px; }
+.lx-facts__note { margin: 8px 0 0; }
+/* Who Is Online: the outfit in its own cell */
+.lx-online__outfit { width: 56px; }
+.lx-table td.lx-online__outfit { padding: 0 4px; }
+.lx-online__outfit img { display: block; width: 64px; height: 64px; margin: -6px 0 -6px -10px; image-rendering: pixelated; }
+.lx-online__flag { width: 24px; }
+.lx-online__name a { font-weight: 700; }
 
 /* a title band: navy, gold rules top and bottom, our crescent end caps; the icon is an item sprite */
 .lx-band {
@@ -595,8 +614,12 @@ body.lx-body {
 		radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .44) 24%, rgba(210, 219, 255, .34) 27%,
 			rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%);
 }
-.lx-scene__moon { width: 24.29%; }
-.lx-scene__moon img { display: block; width: 100%; height: 100%; }
+/* the moon picture as a background: the whole scene is decoration (index.php preloads the WebP) */
+.lx-scene__moon {
+	width: 24.29%;
+	background: url('../../images/lunaris/moon/moon-512.png') center / contain no-repeat;
+	background-image: image-set(url('../../images/lunaris/moon/moon-512.webp') type('image/webp'), url('../../images/lunaris/moon/moon-512.png') type('image/png'));
+}
 .lx-scene__fog {
 	inset: 0;
 	background: url('../../images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat;
@@ -1287,6 +1310,98 @@ a.lx-top__row:hover b { color: var(--lx-link); text-decoration: underline; }
 	.lx-news__title { font-size: 19px; }
 }
 
+/* a row of buttons (forms side by side), the last one pushed right */
+.lx-buttonrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lx-buttonrow form { margin: 0; }
+.lx-buttonrow .lx-buttonrow__end { margin-left: auto; }
+.lx-btn--small, .Content .lx-btn--small { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.lx-tile--xl { width: 96px; height: 96px; }
+
+/* Guilds: the list as cards, a guild's header card, its members */
+.lx-guilds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lx-guilds__item { position: relative; min-width: 0; }
+a.lx-guilds__card, a.lx-guilds__card:visited { display: flex; align-items: center; gap: 12px; height: 100%; box-sizing: border-box; padding: 10px; border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); background: var(--lx-paper-4); color: var(--lx-ink); text-decoration: none; transition: border-color var(--lx-ease), background-color var(--lx-ease); }
+a.lx-guilds__card:hover { border-color: var(--lx-frame); background: #fff8e8; text-decoration: none; }
+.lx-guilds__logo img { width: 64px; height: 64px; object-fit: contain; }
+.lx-guilds__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lx-guilds__text b { color: var(--lx-link); font-size: 15px; overflow-wrap: anywhere; }
+.lx-guilds__text span { display: -webkit-box; overflow: hidden; color: var(--lx-ink-soft); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.lx-guilds__admin { position: absolute; top: 4px; right: 8px; font-size: 11.5px; }
+.lx-guilds__found { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 8px; text-align: center; }
+.lx-guilds__found p { margin: 0; }
+.lx-guild { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 14px; border: 1px solid rgba(120, 88, 36, .3); border-radius: var(--lx-radius); background: linear-gradient(180deg, var(--lx-paper-4), var(--lx-paper-3)); }
+.lx-guild__logo img { width: 64px; height: 64px; object-fit: contain; }
+.lx-guild__facts { flex: 1 1 auto; min-width: 0; }
+.Content .BoxContent .lx-guild__name { margin: 0 0 4px; color: var(--lx-ink); font-family: var(--lx-title); font-size: 26px; font-weight: normal; overflow-wrap: anywhere; }
+.lx-guild__facts p { margin: 2px 0 0; color: var(--lx-ink-soft); font-size: 13.5px; }
+.lx-guild__description { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.lx-guild__about > :last-child { margin-bottom: 0; }
+.lx-guild__rank { color: var(--lx-ink-soft); font-weight: 600; white-space: nowrap; }
+.lx-guild__nick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.Content .BoxContent .lx-guild__nick input[type="text"] { width: 120px; min-height: 28px; padding: 2px 6px; }
+.lx-guild__title { color: var(--lx-ink-soft); }
+.lx-guild__kick { margin-left: auto; font-size: 12px; }
+.lx-guild__invited { margin: 0; padding: 0; list-style: none; }
+.lx-guild__invited li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(120, 88, 36, .14); }
+.lx-guild__none { margin: 0; }
+@media (max-width: 600px) {
+	.lx-guild { flex-wrap: wrap; }
+	.lx-guild__manage { width: 100%; }
+	.Content .BoxContent .lx-guild__name { font-size: 22px; }
+}
+
+/* Houses: the rules, a compact search, the list; one house as a card */
+.lx-houses__rules { margin: 0 0 12px; }
+.lx-houses__search { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 8px 10px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); background: var(--lx-paper-3); }
+.lx-houses__search label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.lx-houses__search label span { color: var(--lx-ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.Content .BoxContent .lx-houses__search select { width: 100%; min-width: 0; }
+.Content .BoxContent .lx-houses__title { margin: 4px 0 8px; color: var(--lx-ink); font-family: var(--lx-title); font-size: 17px; font-weight: normal; }
+.lx-houses td a b { font-weight: 700; }
+.lx-houses__count { margin: 8px 0 0; }
+.lx-house { display: flex; align-items: flex-start; gap: 16px; }
+.lx-house__pic img { width: 64px; height: 64px; image-rendering: pixelated; }
+.lx-house__facts { flex: 1 1 auto; min-width: 0; }
+.Content .BoxContent .lx-house__name { margin: 0; color: var(--lx-ink); font-family: var(--lx-title); font-size: 24px; font-weight: normal; }
+.lx-house__town { margin: 2px 0 10px; color: var(--lx-ink-soft); font-size: 13.5px; }
+.lx-house__owner { margin: 10px 0 0; font-size: 14px; }
+.lx-house__back { margin: 14px 0 0; }
+@media (max-width: 600px) {
+	.lx-houses__search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.lx-houses__search .lx-btn { grid-column: 1 / -1; }
+	.lx-house { flex-direction: column; align-items: center; text-align: center; }
+	.lx-house .lx-facts { text-align: left; }
+}
+
+/* Last Kills: one row per death */
+.lx-kills { margin: 0; padding: 0; list-style: none; border: 1px solid rgba(120, 88, 36, .2); border-radius: var(--lx-radius); overflow: hidden; counter-reset: lx-kill; }
+.lx-kills__row { display: grid; grid-template-columns: 30px 132px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 8px 12px; font-size: 13.5px; counter-increment: lx-kill; }
+.lx-kills__row::before { content: counter(lx-kill) '.'; color: var(--lx-ink-soft); font-size: 12.5px; text-align: right; }
+.lx-kills__row + .lx-kills__row { border-top: 1px solid rgba(120, 88, 36, .14); }
+.lx-kills__row:nth-child(even) { background: rgba(227, 207, 171, .35); }
+.lx-kills__date { color: var(--lx-ink-soft); font-size: 12.5px; white-space: nowrap; }
+.lx-kills__text a { font-weight: 700; }
+@media (max-width: 600px) {
+	.lx-kills__row { grid-template-columns: 26px minmax(0, 1fr); row-gap: 1px; }
+	.lx-kills__row::before { grid-row: span 2; }
+	.lx-kills__date { font-size: 12px; }
+}
+
+/* the Support List: a card per team member */
+.Content .BoxContent .lx-team__group { margin: 4px 0 8px; color: var(--lx-ink-soft); font-family: var(--lx-title); font-size: 16px; font-weight: normal; letter-spacing: .4px; }
+.lx-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.lx-team__member { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid rgba(120, 88, 36, .25); border-radius: var(--lx-radius); background: var(--lx-paper-4); }
+/* the figure only (a trimmed picture), scaled up to fill the tile and centred (owner, 2026-10-02: "looks too small in
+   the square and could be centered a bit better") */
+.lx-team__outfit { display: flex; align-items: center; justify-content: center; }
+.lx-team__outfit img { width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated; }
+.lx-team__who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.lx-team__who b { font-size: 15px; }
+.lx-team__who small { color: var(--lx-ink-soft); font-size: 12.5px; }
+
+/* Bans */
+.lx-bans__who a { font-weight: 700; }
+
 /* the Changelog: kind and place as badges, the date, the text */
 .lx-changes { margin: 0; padding: 0; list-style: none; border: 1px solid rgba(120, 88, 36, .2); border-radius: var(--lx-radius); overflow: hidden; }
 .lx-change { display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "kind where date" "text text text"; align-items: center; gap: 4px 8px; padding: 9px 12px; }
@@ -1542,6 +1657,8 @@ a.lx-ticker__row:hover .lx-ticker__go { border-color: var(--lx-link); }
 		grid-template-rows: auto;
 		padding: 0 10px 30px;
 	}
+	/* the side boxes only under the home page: on every other page they repeated the same 1,300 px of promotion */
+	body:not(.lx-home) .lx-right { display: none; }
 	/* the sticky top bar: the logo and the Menu button over a see-through dark glass (the moon shows behind it) */
 	.lx-header {
 		position: sticky;

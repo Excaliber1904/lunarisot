@@ -305,7 +305,9 @@ $form = ['account' => 'p5security', 'email' => 'not-an-email', 'password' => 'ab
 // the robot check's own errors, looked for in the error box only (the sign-up hint above the form says "robot check")
 $captchaError = '/Please tick the robot check|robot check did not work|robot check expired|already used/i';
 $errorBox = function (string $body): string {
-	$a = strpos($body, 'The Following Errors Have Occurred');
+	// the theme's error box (templates/tibiacom/error_box.html.twig), else MyAAC's own
+	$a = strpos($body, 'class="lx-alert lx-alert--error"');
+	$a = $a !== false ? $a : strpos($body, 'The Following Errors Have Occurred');
 	return $a === false ? '' : substr($body, $a, (strpos($body, '</div>', $a) ?: strlen($body)) - $a);
 };
 [, , $b] = p5_http('POST', '/index.php/account/create', $form, $cookie);

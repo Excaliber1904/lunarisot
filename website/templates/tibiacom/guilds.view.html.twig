@@ -1,0 +1,145 @@
+{# LunarisOT: a guild's page (replaces MyAAC's system/templates/guilds.view.html.twig for this template): a header card (the
+   logo once, in a frame; name, founding date, leader, members and how many are online; Manage Guild for its leader),
+   the description, the members as the site's table (rank once per rank, Online/Offline badges), the invitations, and
+   the buttons. Every form, token, link and hook of MyAAC's page stays. #}
+{{ hook('HOOK_GUILDS_BEFORE_GUILD_HEADER') }}
+{% set memberCount, onlineCount = 0, 0 %}
+{% for rank in guild_members %}
+	{% for player in rank.members %}
+		{% set memberCount = memberCount + 1 %}
+		{% if player.isOnlinePublic() %}{% set onlineCount = onlineCount + 1 %}{% endif %}
+	{% endfor %}
+{% endfor %}
+{% set guildOwnerName = guild_owner is not empty ? guild_owner.getName() : '' %}
+<section class="lx-guild">
+	<span class="lx-tile lx-tile--xl lx-guild__logo"><img src="{{ constant('GUILD_IMAGES_DIR') }}{{ logo }}" width="64" height="64" alt="" /></span>
+	<div class="lx-guild__facts">
+		<h2 class="lx-guild__name">{{ guild_name }}</h2>
+		<p>Founded on {{ guild_creation_date|date("j M Y") }}{% if guildOwnerName is not empty %} &middot; Leader <a href="{{ getPlayerLink(guildOwnerName, false) }}"><b>{{ guildOwnerName }}</b></a>{% endif %}</p>
+		<p><b>{{ memberCount }}</b> {{ memberCount == 1 ? 'Member' : 'Members' }}{% if onlineCount > 0 %} <span class="lx-badge lx-badge--good">{{ onlineCount }} Online</span>{% endif %}</p>
+	</div>
+	{% if isLeader %}
+	<a class="lx-btn lx-guild__manage" href="{{ getLink('guilds') }}?action=manager&amp;guild={{ guild_name|url_encode }}">Manage Guild</a>
+	{% endif %}
+</section>
+{{ hook('HOOK_GUILDS_AFTER_GUILD_HEADER') }}
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2821.png" width="24" height="24" alt="" />Guild Information{% endset %}
+{% set content %}
+<div id="GuildInformationContainer" class="lx-guild__about">
+	{% if description is not empty %}<div class="lx-guild__description">{{ description|raw }}</div>{% else %}<p class="lx-muted">This guild has not written its description yet.</p>{% endif %}
+	{{ hook('HOOK_GUILDS_AFTER_MANAGE_BUTTON') }}
+</div>
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+{{ hook('HOOK_GUILDS_AFTER_GUILD_INFORMATION') }}
+
+{% set title %}<img class="lx-sprite site-pic" src="images/items/4100.png" width="24" height="24" alt="" />Guild Members{% endset %}
+{% set content %}
+{% if memberCount == 0 %}
+<div class="lx-empty"><img src="images/items/4100.png" width="32" height="32" alt="" /><p>No members yet.</p></div>
+{% else %}
+<div class="lx-scroll">
+<table class="lx-table lx-guild__members">
+	<thead>
+		<tr><th>Rank</th><th>Name{% if useGuildNick %} and Title{% endif %}</th><th>Vocation</th><th class="num">Level</th><th>Status</th></tr>
+	</thead>
+	<tbody>
+		{% for rank in guild_members %}
+		{% for player in rank.members %}
+		{% set playerName = player.getName() %}
+		{% set guildNick = player.getGuildNick() %}
+		<tr>
+			<td class="lx-guild__rank">{% if loop.first %}{{ rank.rank_name }}{% endif %}</td>
+			<td class="lx-guild__who">
+				<form class="lx-guild__nick" action="{{ getLink('guilds') }}?action=change_nick&amp;name={{ playerName|url_encode }}&amp;guild={{ guild_name|url_encode }}" method="post">
+					{{ csrf() }}
+					<b>{{ getPlayerLink(playerName, true)|raw }}</b>
+					{% if logged and player.getId() in players_from_account_ids %}
+					<input type="text" name="nick" value="{{ guildNick }}" maxlength="40" aria-label="Title in the guild" placeholder="Title" /><button type="submit" class="lx-btn lx-btn--small">Change</button>
+					{% elseif guildNick is not empty %}
+					<span class="lx-guild__title">({{ guildNick }})</span>
+					{% endif %}
+					{% if logged and (level_in_guild > rank.rank_level or isLeader) and guildOwnerName != playerName %}
+					<a class="lx-guild__kick" href="{{ getLink('guilds') }}?action=kick_player&amp;guild={{ guild_name|url_encode }}&amp;name={{ playerName|url_encode }}">Kick</a>
+					{% endif %}
+				</form>
+			</td>
+			<td>{{ player.getVocationName() }}</td>
+			<td class="num">{{ player.getLevel() }}</td>
+			<td>{% if player.isOnlinePublic() %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-muted">Offline</span>{% endif %}</td>
+		</tr>
+		{% endfor %}
+		{% endfor %}
+	</tbody>
+</table>
+</div>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+{{ hook('HOOK_GUILDS_AFTER_GUILD_MEMBERS') }}
+{% set invited = invited_list|filter(p => p.isLoaded()) %}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2834.png" width="24" height="24" alt="" />Invited Characters{% endset %}
+{% set content %}
+{% if invited is empty %}
+<p class="lx-muted lx-guild__none">No invitations right now.</p>
+{% else %}
+<ul class="lx-guild__invited">
+	{% for invited_player in invited %}
+	<li>
+		<b>{{ getPlayerLink(invited_player.getName(), true)|raw }}</b>
+		{% if isVice %}<a class="lx-guild__kick" href="{{ getLink('guilds') }}?action=delete_invite&amp;guild={{ guild_name|url_encode }}&amp;name={{ invited_player.getName()|url_encode }}">Cancel Invitation</a>{% endif %}
+	</li>
+	{% endfor %}
+</ul>
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
+
+{{ hook('HOOK_GUILDS_AFTER_INVITED_CHARACTERS', { 'guild': guild, 'isLeader': isLeader }) }}
+
+<div class="lx-buttonrow lx-guild__buttons">
+	{% if not logged %}
+	<form action="{{ getLink('account/manage') }}?redirect={{ getGuildLink(guild_name|url_encode, false) }}" method="post">
+		{{ csrf() }}
+		{{ include('buttons.login.html.twig') }}
+	</form>
+	{% else %}
+		{% if show_accept_invite > 0 %}
+		<form action="{{ getLink('guilds') }}?action=accept_invite&amp;guild={{ guild_name|url_encode }}" method="post">
+			{{ csrf() }}
+			{% set button_name = 'Accept Invite' %}{{ include('buttons.base.html.twig') }}
+		</form>
+		{% endif %}
+		{% if isVice %}
+			{% if db.hasTableAndColumns('guild_invites', ['player_id']) %}
+			<form action="{{ getLink('guilds') }}?action=invite&amp;guild={{ guild_name|url_encode }}" method="post">
+				{{ csrf() }}
+				{% set button_name = 'Invite Character' %}
+				{% set button_image = '_sbutton_invitecharacter' %}
+				{% include('buttons.base.html.twig') %}
+			</form>
+			{% endif %}
+			<form action="{{ getLink('guilds') }}?action=change_rank&amp;guild={{ guild_name|url_encode }}" method="post">
+				{{ csrf() }}
+				{% set button_name = 'Edit Ranks' %}
+				{% set button_image = '_sbutton_editranks' %}
+				{% include('buttons.base.html.twig') %}
+			</form>
+		{% endif %}
+		{% if players_from_account_in_guild|length > 0 %}
+		<form action="{{ getLink('guilds') }}?action=leave&amp;guild={{ guild_name|url_encode }}" method="post">
+			{{ csrf() }}
+			{% set button_name = 'Leave Guild' %}
+			{% set button_image = '_sbutton_leaveguild' %}
+			{% include('buttons.base.html.twig') %}
+		</form>
+		{% endif %}
+	{% endif %}
+	<form class="lx-buttonrow__end" action="{{ getLink('guilds') }}" method="post">
+		{{ csrf() }}
+		{{ include('buttons.back.html.twig') }}
+	</form>
+</div>

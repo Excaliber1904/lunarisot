@@ -1,0 +1,75 @@
+{# LunarisOT: Houses (replaces MyAAC's system/templates/houses.html.twig for this template). How houses work in three
+   lines, a compact search (town, status, kind, order as menus, one button) and the list of the town's houses right
+   away (system/pages/houses.php picks Thais at first): the name links the house, its size, its weekly rent, and Free or
+   who rents it. #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />Houses, Flats and Guildhalls{% endset %}
+{% set content %}
+{% if errors is not empty %}
+<div class="lx-alert lx-alert--error" role="alert"><ul class="lx-alert__list">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% else %}
+<ul class="lx-check lx-houses__rules">
+	<li>Buy a house through the auction in the game client's Cyclopedia ({{ config.lua.daysToCloseBid }}-day auctions).</li>
+	<li>The rent is taken from your bank every 7 days.</li>
+	<li>A house is lost after {{ config.lua.houseLoseAfterInactivity }} days without logging in (10 for VIP accounts).</li>
+</ul>
+
+<form class="lx-houses__search" action="{{ getLink('houses') }}" method="post">
+	<label><span>Town</span>
+		<select name="town">
+			{% for id, name in config.towns %}
+			{% if id > 0 and (houseTowns is empty or id in houseTowns) %}
+			<option value="{{ id }}"{% if townId is not empty and id == townId %} selected{% endif %}>{{ name }}</option>
+			{% endif %}
+			{% endfor %}
+		</select>
+	</label>
+	<label><span>Status</span>
+		<select name="state">
+			<option value=""{% if state is empty %} selected{% endif %}>All</option>
+			<option value="free"{% if state == 'free' %} selected{% endif %}>Free</option>
+			<option value="rented"{% if state == 'rented' %} selected{% endif %}>Rented</option>
+		</select>
+	</label>
+	<label><span>Kind</span>
+		<select name="type">
+			<option value=""{% if type is empty %} selected{% endif %}>All</option>
+			<option value="houses"{% if type == 'houses' %} selected{% endif %}>Houses and Flats</option>
+			<option value="guildhalls"{% if type == 'guildhalls' %} selected{% endif %}>Guildhalls</option>
+		</select>
+	</label>
+	<label><span>Order</span>
+		<select name="order">
+			<option value=""{% if order is empty %} selected{% endif %}>By Name</option>
+			<option value="size"{% if order == 'size' %} selected{% endif %}>By Size</option>
+			<option value="rent"{% if order == 'rent' %} selected{% endif %}>By Rent</option>
+		</select>
+	</label>
+	<button type="submit" class="lx-btn lx-btn--gold">Show</button>
+</form>
+
+{% if housesSearch %}
+<h3 class="lx-houses__title">{{ type == 'guildhalls' ? 'Guildhalls' : (type == 'houses' ? 'Houses and Flats' : 'Houses, Flats and Guildhalls') }}{% if townName is not empty %} in {{ townName }}{% endif %}{% if state == 'free' %}, Free{% elseif state == 'rented' %}, Rented{% endif %}</h3>
+{% if houses is empty %}
+<div class="lx-empty"><img src="images/items/2972.png" width="32" height="32" alt="" /><p>No house matches this search.</p></div>
+{% else %}
+<div class="lx-scroll">
+<table class="lx-table lx-houses">
+	<thead><tr><th>Name</th><th class="num">Size</th><th class="num">Rent a Week</th><th>Status</th></tr></thead>
+	<tbody>
+		{% for house in houses %}
+		<tr>
+			<td><a href="{{ house.link }}"><b>{{ house.name }}</b></a></td>
+			<td class="num">{{ house.size }} sqm</td>
+			<td class="num">{{ house.rent|number_format }} gold</td>
+			<td>{% if house.rentedBy == 'Free' %}<span class="lx-badge lx-badge--good">Free</span>{% else %}{{ house.rentedBy|raw }}{% endif %}</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+</table>
+</div>
+<p class="lx-muted lx-houses__count">{{ houses|length }} {{ houses|length == 1 ? 'place' : 'places' }}.</p>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endset %}
+{% include 'tables.headline.html.twig' %}
