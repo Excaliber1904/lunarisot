@@ -6,7 +6,7 @@
 	"contact": "",
 	"hooks": {
 		"lunaris-rankings-character": {
-			"type": "CHARACTERS_AFTER_INFORMATIONS",
+			"type": "CHARACTERS_AFTER_EQUIPMENT",
 			"file": "plugins/lunaris-rankings/hooks/character.php"
 		}
 	},

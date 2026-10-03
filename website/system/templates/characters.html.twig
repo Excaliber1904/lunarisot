@@ -1,437 +1,262 @@
-<script type="text/javascript" src="tools/js/tipped.js"></script>
-<link rel="stylesheet" type="text/css" href="tools/css/tipped.css"/>
-<script>
-	$(document).ready(function() {
-	    Tipped.create('.item_image');
-	});
-</script>
-{% set rows = 0 %}
-<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
-	<td><img src="{{ template_path }}/images/general/blank.gif" width="10" height="1" border="0"></td>
-	<td>
-        {{ hook('HOOK_CHARACTERS_BEFORE_INFORMATIONS') }}
-		{% if canEdit %}
-			<a href="{{ constant('ADMIN_URL') }}?p=players&id={{ player.getId() }}" title="Edit in Admin Panel" target="_blank">
-				<img src="images/edit.png"/>Edit
-			</a>
-		{% endif %}
-		<table border="0" cellspacing="1" cellpadding="4" width="100%">
-			{% if config.characters.outfit %}
-			<div style="width:64px;height:64px;border:2px solid #F1E0C6; border-radius:50px; padding:13px; margin-top:38px;margin-left:376px;position:absolute;"><img style="margin-left:-60px;margin-top:-60px;width:128px;height:128px;" src="{{ outfit }}" alt="player outfit"/></div>
+{# LunarisOT character page (polish chat; deploy/WEBSITE-PLAN.md "Polish"). A header card: the character riding its mount in
+   its own framed box (no more floating picture), the ten equipment slots in the client's inventory layout, then name,
+   level, vocation, residence and online state. Below, tabs (vertical with icons on a wide screen, a row that scrolls
+   sideways on a phone): General, Equipment, Outfits and Mounts, Skills, Deaths, Records, Characters; one shown at a
+   time with JavaScript, every section one after another without it. MyAAC's hooks keep a place: BEFORE_INFORMATIONS
+   above the card, AFTER_INFORMATIONS inside the General table (rows: VIP, Founder), AFTER_EQUIPMENT in Records (Hall of
+   Fame and Moon Hunts), BEFORE/AFTER_SKILLS, BEFORE_DEATHS, AFTER_ACCOUNT and AFTER_CHARACTERS in their tabs.
+   An account that hides its characters' equipment, outfits and mounts (D49, looks_hidden) shows others the outfit worn
+   and "Private"; its owner sees everything with a note (looks_private). #}
+{% set name = player.getName() %}
+{% set online = player.isOnlinePublic() %}
+{% set hasWardrobe = wardrobe is not null %}
+<div class="lx-char">
+	{{ hook('HOOK_CHARACTERS_BEFORE_INFORMATIONS') }}
+	{% if canEdit %}
+	<p class="lx-char__admin"><a href="{{ constant('ADMIN_URL') }}?p=players&amp;id={{ player.getId() }}" target="_blank" rel="noopener">Edit in the Admin Panel</a></p>
+	{% endif %}
+
+	<section class="lx-char__card" aria-label="{{ name }}">
+		<div class="lx-char__portrait">
+			<div class="lx-char__frame">
+				{% if portrait %}<img class="lx-char__figure" src="{{ portrait }}" width="128" height="128" alt="{{ name }}{% if hasWardrobe and wardrobe.riding %} riding {{ wardrobe.riding.name }}{% endif %}"/>{% endif %}
+			</div>
+			{% if hasWardrobe %}
+			<p class="lx-char__mount">{% if wardrobe.riding %}<span>Mount</span><b>{{ wardrobe.riding.name }}</b>{% else %}<span>Mount</span><b>No Mount</b>{% endif %}</p>
+			{% elseif looks_hidden %}
+			<p class="lx-char__mount lx-char__private"><span>Equipment and Mounts</span><b>Private</b></p>
 			{% endif %}
-
-			<tr bgcolor="{{ config.vdarkborder }}">
-				<td colspan="2" class="white"><b>Character Information</b></td>
-			</tr>
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td width="20%">Name:</td>
-				<td>{{ flag|raw }} <span style="color: {% if player.isOnlinePublic() %}green{% else %}red{% endif %}"><b>{{ player.getName() }}</b></span>{{ oldName }}</td>
-			</tr>
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Sex:</td>
-				<td>{{ sex|capitalize }}</td>
-			</tr>
-
-			{% if marriage_enabled %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Marital Status:</td>
-				<td>{{ marital_status }}</td>
-			</tr>
-			{% endif %}
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Vocation:</td>
-				<td>{{ vocation }}</td>
-			</tr>
-
-			{% if config.characters.level %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Level:</td>
-				<td>{{ player.getLevel() }}</td>
-			</tr>
-			{% endif %}
-
-			{% if config.characters.experience %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Experience:</td>
-				<td>{{ player.getExperience() }}</td>
-			</tr>
-			{% endif %}
-
-			{% if config.characters.magic_level %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Magic Level:</td>
-				<td>{{ player.getMagLevel() }}</td>
-			</tr>
-			{% endif %}
-
-			{% if frags_enabled %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Frags:</td>
-				<td>{{ frags_count }}</td>
-			</tr>
-			{% endif %}
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Residence:</td>
-				<td>{{ town }}</td>
-			</tr>
-
-			{% if config.characters.balance %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Balance:</td>
-				<td>{{ player.getBalance() }} Gold Coins.</td>
-			</tr>
-			{% endif %}
-
-			{% if house.found %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>House:</td>
-				<td>
-					<table border="0">
-						<tr>
-							<td>{{ house.name ~ house.town ~ house.add }}</td>
-							<td>
-								<form action="?subtopic=houses&page=view" method="post">
-									{{ csrf() }}
-									<input type="hidden" name="house" value="{{ house.name }}">
-									{{ include('buttons.view.html.twig') }}
-								</form>
-							</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-			{% endif %}
-
-			{% if guild.rank is not null %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Guild Membership:</td>
-				<td>{{ guild.rank }} of the {{ guild.link|raw }}</td>
-			</tr>
-			{% endif %}
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Last Login:</td>
-				<td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("M d Y, H:i:s T") }}{% endif %}</td>
-			</tr>
-
-			{% if config.characters.creation_date %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Created:</td>
-				<td>{{ player.getCreated()|date("M d Y, H:i:s T") }}</td>
-			</tr>
-			{% endif %}
-
-			{% if comment is not null %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td valign="top">Comment:</td>
-				<td style="word-break: break-all">{{ comment|raw }}</td>
-			</tr>
-			{% endif %}
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Account Status:</td>
-				<td>{% if account.isPremium() %}Premium Account{% else %}Free Account{% endif %}</td>
-			</tr>
-		</table>
-		{{ hook('HOOK_CHARACTERS_AFTER_INFORMATIONS') }}
-		<br/>
-		<table border="0" width="100%">
-			<tr>
-				{{ hook('HOOK_CHARACTERS_BEFORE_SKILLS') }}
-
-				{% if config.characters.skills %}
-				<!-- SKILLS -->
-				<td width="30%" valign="top">
-					<table border="0" cellspacing="1" cellpadding="4" width="100%">
-						<tr bgcolor="{{ config.vdarkborder }}">
-							<td colspan="2" class="white"><B>Skills</b></td>
-						</tr>
-						{% set i = 0 %}
-						{% for skill in skills %}
-						{% set i = i + 1 %}
-						<tr bgcolor="{{ getStyle(i) }}">
-							<td valign="top">{{ skill.name|title }}</td>
-							<td>{{ skill.value }}</td>
-						</tr>
-						{% endfor %}
-					</table>
-				</td>
-				<!-- SKILLS_END -->
-				{% endif %}
-
-				{{ hook('HOOK_CHARACTERS_AFTER_SKILLS') }}
-
-				{% if quests_enabled %}
-				<!-- QUESTS -->
-				<td width="40%" valign="top">
-					<table border="0" cellspacing="1" cellpadding="4" width="100%">
-						<tr bgcolor="{{ config.vdarkborder }}">
-							<td colspan="2" class="white"><b>Quests</b></td>
-						</tr>
-						{% set i = 0 %}
-						{% for name, done in quests %}
-						{% set i = i + 1 %}
-						<tr bgcolor="{{ getStyle(i) }}">
-							<td valign="top">{{ name }}</TD>
-							<td><img src="images/{% if done %}true{% else %}false{% endif %}.png" border="0"/></td>
-						</tr>
-						{% endfor %}
-					</table>
-				</td>
-				<!-- QUESTS_END -->
-				{% endif %}
-
-				{{ hook('HOOK_CHARACTERS_AFTER_QUESTS') }}
-
-				{% if config.characters.equipment %}
-				<!-- EQUIPMENT -->
-				<td width="100" valign="top">
-					<table border="0" cellspacing="1" cellpadding="4" width="100%">
-						<tr bgcolor="{{ config.vdarkborder}}">
-							<td colspan="2" class="white"><b>Equipment</b></td>
-						</tr>
-						<tr bgcolor="{{ getStyle(1) }}">
-							<td>
-								<table width="100" align="center" cellspacing="0" cellpadding="0" style="background: #808080; border:1px solid #808080;">
-									<tr>
-										<td>
-											<table cellspacing="0" style="background: #292929;">
-												<tr><td style="border:1px solid #808080;">{{ equipment[2]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[6]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[9]|raw }}</td></tr>
-												<tr height="11px"><td>{% if skull is not null %}<img src="images/{{ skull }}.gif">{% endif %}</td></tr>
-											</table>
-										</td>
-										<td>
-											<table cellspacing="0" style="background: #292929;">
-												<tr><td style="border:1px solid #808080;">{{ equipment[1]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[4]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[7]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[8]|raw }}</td></tr>
-											</table>
-										</td>
-										<td>
-											<table cellspacing="0" style="background: #292929;">
-												<tr><td style="border:1px solid #808080;">{{ equipment[3]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[5]|raw }}</td></tr><tr><td style="border:1px solid #808080;">{{ equipment[10]|raw }}</td></tr>
-											</table>
-										</td>
-									</tr>
-								</table>
-							</td>
-						</tr>
-					</table>
-				</td>
-				<!-- EQUIPMENT_END -->
-
-				{% endif %}
-
-				{{ hook('HOOK_CHARACTERS_AFTER_EQUIPMENT') }}
-			</tr>
-		</table>
-
-		{{ hook('HOOK_CHARACTERS_BEFORE_DEATHS') }}
-
-		{% if deaths|length > 0 %}
-		<!-- DEATHS -->
-		<br/>
-		<table border="0" cellspacing="1" cellpadding="4" width="100%">
-			<tr bgcolor="{{ config.vdarkborder }}">
-				<td colspan="2" class="white"><b>Character Deaths</b></td>
-			</tr>
-			{% set i = 0 %}
-			{% for death in deaths %}
-			<tr bgcolor="{{ getStyle(i) }}">
-				<td width="20%" align="center">{{ death.time|date("j M Y, H:i") }}</td>
-				<td>{{ death.description|raw }}</td>
-			</tr>
-
-			{% set i = i + 1 %}
+		</div>
+		{% if slots is not empty %}
+		<ul class="lx-char__gear" aria-label="Equipment">
+			{% for slot in slots %}
+			<li class="lx-tile lx-char__slot{% if not slot.item %} lx-tile--empty{% endif %}" title="{{ slot.label }}: {{ slot.name ?? 'Empty' }}">
+				<img src="{{ slot.image }}" width="32" height="32" alt="{{ slot.label }}: {{ slot.name ?? 'Empty' }}"/>
+				{% if slot.count > 1 %}<b class="lx-char__count">{{ slot.count }}</b>{% endif %}
+			</li>
 			{% endfor %}
-		</table>
-		<!-- DEATHS_END -->
+		</ul>
 		{% endif %}
-		{% if frags|length > 0 %}
-		<!-- FRAGS -->
-		<br/>
-		<table border="0" cellspacing="1" cellpadding="4" width="100%">
-			<tr bgcolor="{{ config.vdarkborder }}">
-				<td colspan="2" class="white"><b>Victims</b></td>
-			</tr>
-			{% set i = 0 %}
-			{% for frag in frags %}
-			<tr bgcolor="{{ getStyle(i) }}">
-				<td width="20%" align="center">{{ frag.time|date("j M Y, H:i") }}</td>
-				<td>{{ frag.description|raw }} ({% if frag.unjustified %}<span style="color: red; font-size: 10px">Unjustified</span>{% else %}<span style="color: green; font-size: 10px">Justified</span>{% endif %})</td>
-			</tr>
-			{% set i = i + 1 %}
-			{% endfor %}
-		</table>
-		<!-- FRAGS_END -->
+		<div class="lx-char__facts">
+			<h2 class="lx-char__name">{{ name }}</h2>
+			{% if oldName %}<p class="lx-char__former">{{ oldName|striptags }}</p>{% endif %}
+			<p class="lx-char__level">Level <b>{{ player.getLevel() }}</b> {{ vocation }}</p>
+			<p class="lx-char__state{% if online %} is-online{% endif %}"><span class="lx-char__dot" aria-hidden="true"></span>{{ online ? 'Online' : 'Offline' }}</p>
+			<dl class="lx-char__quick">
+				<div><dt>Residence</dt><dd>{{ town }}</dd></div>
+				{% if guild.rank is not null %}<div><dt>Guild</dt><dd>{{ guild.link|raw }}</dd></div>{% endif %}
+				<div><dt>Last Login</dt><dd>{% if player.getLastLogin() == 0 %}Never{% else %}{{ player.getLastLogin()|date("j M Y") }}{% endif %}</dd></div>
+			</dl>
+		</div>
+	</section>
+	{% if looks_private and not looks_hidden %}
+	<p class="lx-char__note">Only you can see this character's equipment, outfits and mounts. <a href="{{ getLink('account/manage') }}#Character+Page">Change This</a></p>
+	{% endif %}
+
+	{% set deathsCount = deaths|length %}
+	<div class="lx-tabs lx-char__tabs" id="lx-char-tabs" data-tabs>
+		<div class="lx-tabs__list" role="tablist" aria-label="Character sections">
+			<button type="button" class="lx-tabs__tab" role="tab" data-tab="general"><img src="images/items/2821.png" width="32" height="32" alt=""/>General</button>
+			{% if slots is not empty %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="equipment"><img src="images/items/3357.png" width="32" height="32" alt=""/>Equipment</button>{% endif %}
+			{% if hasWardrobe %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="outfits"><img src="images/items/2856.png" width="32" height="32" alt=""/>Outfits and Mounts<small>{{ wardrobe.outfits|length + wardrobe.mounts|length }}</small></button>{% endif %}
+			{% if config.characters.skills %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="skills"><img src="images/items/3264.png" width="32" height="32" alt=""/>Skills</button>{% endif %}
+			<button type="button" class="lx-tabs__tab" role="tab" data-tab="deaths"><img src="images/items/3114.png" width="32" height="32" alt=""/>Deaths<small>{{ deathsCount }}</small></button>
+			<button type="button" class="lx-tabs__tab" role="tab" data-tab="records"><img src="images/items/3011.png" width="32" height="32" alt=""/>Records</button>
+			{% if not player.isHidden() %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="characters"><img src="images/items/4100.png" width="32" height="32" alt=""/>Characters<small>{{ account_players|length }}</small></button>{% endif %}
+		</div>
+
+		<section class="lx-tabs__panel" id="general" role="tabpanel" aria-labelledby="general-title">
+			<h3 class="lx-char__title" id="general-title">General</h3>
+			<table class="lx-table lx-char__info">
+				<tbody>
+					<tr><th scope="row">Name</th><td><b>{{ name }}</b>{% if online %} <span class="lx-badge lx-badge--good">Online</span>{% endif %}</td></tr>
+					<tr><th scope="row">Sex</th><td>{{ sex|capitalize }}</td></tr>
+					{% if marriage_enabled %}<tr><th scope="row">Marital Status</th><td>{{ marital_status|capitalize|raw }}</td></tr>{% endif %}
+					<tr><th scope="row">Vocation</th><td>{{ vocation }}</td></tr>
+					{% if config.characters.level %}<tr><th scope="row">Level</th><td>{{ player.getLevel() }}</td></tr>{% endif %}
+					{% if config.characters.experience %}<tr><th scope="row">Experience</th><td>{{ player.getExperience()|number_format }}</td></tr>{% endif %}
+					{% if config.characters.magic_level %}<tr><th scope="row">Magic Level</th><td>{{ player.getMagLevel() }}</td></tr>{% endif %}
+					{% if frags_enabled %}<tr><th scope="row">Frags</th><td>{{ frags_count }}</td></tr>{% endif %}
+					<tr><th scope="row">Residence</th><td>{{ town }}</td></tr>
+					{% if config.characters.balance %}<tr><th scope="row">Balance</th><td>{{ player.getBalance()|number_format }} gold coins</td></tr>{% endif %}
+					{% if house.found %}<tr><th scope="row">House</th><td>{{ house.name ~ house.town ~ house.add }}</td></tr>{% endif %}
+					{% if guild.rank is not null %}<tr><th scope="row">Guild</th><td>{{ guild.rank }} of the {{ guild.link|raw }}</td></tr>{% endif %}
+					<tr><th scope="row">Last Login</th><td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("j M Y, H:i T") }}{% endif %}</td></tr>
+					{% if config.characters.creation_date %}<tr><th scope="row">Created</th><td>{{ player.getCreated()|date("j M Y, H:i T") }}</td></tr>{% endif %}
+					{% if comment is not null %}<tr><th scope="row">Comment</th><td class="lx-char__comment">{{ comment|raw }}</td></tr>{% endif %}
+					<tr><th scope="row">Account Status</th><td>{% if account.isPremium() %}Premium Account{% else %}Free Account{% endif %}</td></tr>
+					{{ hook('HOOK_CHARACTERS_AFTER_INFORMATIONS') }}
+				</tbody>
+			</table>
+			{% if not player.isHidden() %}
+			<table class="lx-table lx-char__info lx-char__account">
+				<tbody>
+					{% set realName = account.getRLName() %}
+					{% if realName is not empty %}<tr><th scope="row">Real Name</th><td>{{ realName }}</td></tr>{% endif %}
+					{% set group = player.getGroup() %}
+					{% if group.isLoaded() and group.getId() != 1 %}<tr><th scope="row">Position</th><td>{{ group.getName()|capitalize }}</td></tr>{% endif %}
+					{% set realLocation = account.getLocation() %}
+					{% if realLocation is not empty %}<tr><th scope="row">Location</th><td>{{ realLocation }}</td></tr>{% endif %}
+					<tr><th scope="row">Account Created</th><td>{{ account.getCreated()|date("j M Y") }}
+						{% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %}
+						<span class="lx-badge lx-badge--bad">Banished {% if bannedUntil == '-1' or bannedUntil == '0' %}Forever{% else %}until {{ bannedUntil|date('j M Y') }}{% endif %}</span>
+						{% endif %}
+					</td></tr>
+				</tbody>
+			</table>
+			{{ hook('HOOK_CHARACTERS_AFTER_ACCOUNT') }}
+			{% endif %}
+		</section>
+
+		{% if slots is not empty %}
+		<section class="lx-tabs__panel" id="equipment" role="tabpanel" aria-labelledby="equipment-title">
+			<h3 class="lx-char__title" id="equipment-title">Equipment</h3>
+			<ul class="lx-char__items">
+				{% for slot in slots %}
+				<li class="{% if not slot.item %}is-empty{% endif %}">
+					<span class="lx-tile{% if not slot.item %} lx-tile--empty{% endif %}"><img src="{{ slot.image }}" width="32" height="32" alt="" loading="lazy"/></span>
+					<span class="lx-char__itemtext"><small>{{ slot.label }}</small><b>{{ slot.name ?? 'Empty' }}{% if slot.count > 1 %} ({{ slot.count }}){% endif %}</b></span>
+				</li>
+				{% endfor %}
+			</ul>
+		</section>
 		{% endif %}
 
-		{{ hook('HOOK_CHARACTERS_BEFORE_SIGNATURE') }}
-
-		{% if setting('core.signature_enabled') %}
-		<!-- SIGNATURE -->
-		<script type="text/javascript">
-			function showSignLinks()
-			{
-				if(document.getElementById('signLinks').style.display == "none")
-				{
-					document.getElementById('signLinks').style.display = "inline";
-					document.getElementById('signText').innerHTML = "Hide links";
-				}
-				else
-				{
-					document.getElementById('signLinks').style.display = "none";
-					document.getElementById('signText').innerHTML = "Show links";
-				}
-			}
-		</script>
-		<br/>
-		<table border="0" cellspacing="1" cellpadding="4" width="100%"><tr bgcolor="{{ config.vdarkborder }}"><td colspan=2 class="white"><b>Signature</b></td></tr>
-			<tr bgcolor="{{ config.lightborder }}"><td align="center" valign="top">
-				<img src="{{ signature_url }}" alt="Signature for player {{ player.getName() }}">
-				<br/>
-				<b><a href="#" onclick="showSignLinks(); return false;" id="signText">Show links</a></b>
-				<br/>
-				<table id="signLinks" style="display: none;">
-					<tr>
-						<td>Website:</td>
-						<td><input type="text" value="<a href=&quot;{{ player_link }}&quot;><img src=&quot;{{ signature_url }}&quot;></a>" style="width: 400px;" onclick="this.select()"></td>
-					</tr>
-					<tr>
-						<td>Forum:</td>
-						<td><input type="text" value="[URL={{ player_link }}][IMG]{{ signature_url }}[/IMG][/URL]" style="width: 400px;" onclick="this.select()"></td>
-					</tr>
-					<tr>
-						<td>Direct Link:</td>
-						<td><input type="text" value="{{ signature_url }}" style="width: 400px;" onclick="this.select()"></td>
-					</tr>
-				</table>
-			</td></tr>
-		</table>
-		<!-- SIGNATURE_END -->
+		{% if hasWardrobe %}
+		<section class="lx-tabs__panel" id="outfits" role="tabpanel" aria-labelledby="outfits-title">
+			<h3 class="lx-char__title" id="outfits-title">Outfits and Mounts</h3>
+			<h4 class="lx-char__subtitle">Outfits <span class="lx-badge">{{ wardrobe.outfits|length }}</span></h4>
+			{% if wardrobe.outfits is empty %}
+			<p class="lx-empty">No outfits earned or bought yet.</p>
+			{% else %}
+			<ul class="lx-wardrobe">
+				{% for item in wardrobe.outfits %}
+				<li class="lx-wardrobe__item">
+					<span class="lx-tile lx-tile--lg"><img src="{{ item.picture }}" alt="" loading="lazy"/></span>
+					<b>{{ item.name }}</b>
+					<small>{% if item.addons == 3 %}Both Addons{% elseif item.addons == 1 %}First Addon{% elseif item.addons == 2 %}Second Addon{% else %}No Addons{% endif %}</small>
+				</li>
+				{% endfor %}
+			</ul>
+			{% endif %}
+			<p class="lx-muted lx-char__free">Every character also has the {{ wardrobe.freeCount }} starting outfits.</p>
+			<h4 class="lx-char__subtitle">Mounts <span class="lx-badge">{{ wardrobe.mounts|length }}</span></h4>
+			{% if wardrobe.mounts is empty %}
+			<p class="lx-empty">No mounts yet.</p>
+			{% else %}
+			<ul class="lx-wardrobe">
+				{% for item in wardrobe.mounts %}
+				<li class="lx-wardrobe__item{% if wardrobe.riding and wardrobe.riding.id == item.id %} is-riding{% endif %}">
+					<span class="lx-tile lx-tile--lg"><img src="{{ item.picture }}" alt="" loading="lazy"/></span>
+					<b>{{ item.name }}</b>
+					{% if wardrobe.riding and wardrobe.riding.id == item.id %}<small>Riding</small>{% endif %}
+				</li>
+				{% endfor %}
+			</ul>
+			{% endif %}
+		</section>
 		{% endif %}
-		{{ hook('HOOK_CHARACTERS_AFTER_SIGNATURE') }}
+
+		{% if config.characters.skills %}
+		<section class="lx-tabs__panel" id="skills" role="tabpanel" aria-labelledby="skills-title">
+			<h3 class="lx-char__title" id="skills-title">Skills</h3>
+			{{ hook('HOOK_CHARACTERS_BEFORE_SKILLS') }}
+			<ul class="lx-char__skills">
+				{% for skill in skills %}
+				<li><img src="images/items/{{ skill_icons[skill.skillid] ?? 3264 }}.png" width="32" height="32" alt=""/><span>{{ skill.name|title }}</span><b>{{ skill.value }}</b></li>
+				{% endfor %}
+			</ul>
+			{{ hook('HOOK_CHARACTERS_AFTER_SKILLS') }}
+		</section>
+		{% endif %}
+
+		<section class="lx-tabs__panel" id="deaths" role="tabpanel" aria-labelledby="deaths-title">
+			<h3 class="lx-char__title" id="deaths-title">Deaths</h3>
+			{{ hook('HOOK_CHARACTERS_BEFORE_DEATHS') }}
+			{% if deaths is empty %}
+			<p class="lx-empty"><img src="images/items/3114.png" width="32" height="32" alt=""/>No deaths yet.</p>
+			{% else %}
+			<ol class="lx-char__deaths">
+				{% for death in deaths %}
+				<li><time datetime="{{ death.time|date('c') }}">{{ death.time|date("j M Y, H:i") }}</time><span>{{ death.description|raw }}</span></li>
+				{% endfor %}
+			</ol>
+			{% endif %}
+			{% if frags|length > 0 %}
+			<h4 class="lx-char__subtitle">Victims</h4>
+			<ol class="lx-char__deaths">
+				{% for frag in frags %}
+				<li><time>{{ frag.time|date("j M Y, H:i") }}</time><span>{{ frag.description|raw }} ({% if frag.unjustified %}Unjustified{% else %}Justified{% endif %})</span></li>
+				{% endfor %}
+			</ol>
+			{% endif %}
+		</section>
+
+		<section class="lx-tabs__panel" id="records" role="tabpanel" aria-labelledby="records-title">
+			<h3 class="lx-char__title" id="records-title">Records</h3>
+			<div class="lx-char__records">{{ hook('HOOK_CHARACTERS_AFTER_EQUIPMENT') }}</div>
+			<p class="lx-empty lx-char__norecords"><img src="images/items/3011.png" width="32" height="32" alt=""/>No Hall of Fame firsts or Moon Hunts yet.</p>
+		</section>
+
 		{% if not player.isHidden() %}
-		{% set rows = 0 %}
-		<!-- ACCOUNT_INFORMATION -->
-		<br/><br/>
-		<table border="0" cellspacing="1" cellpadding="4" width="100%">
-			<tr bgcolor="{{ config.vdarkborder }}">
-				<td colspan="2" class="white"><b>Account Information</b></td>
-			</tr>
-
-			{% set realName = account.getRLName() %}
-			{% if realName is not empty %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td width="20%">Real Name:</td>
-				<td>{{ realName }}</td>
-			</tr>
-			{% endif %}
-
-			{% set group = player.getGroup() %}
-			{% if group.isLoaded() and group.getId() != 1 %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td>Position:</td>
-				<td>{{ group.getName()|capitalize }}</td>
-			</tr>
-			{% endif %}
-
-			{% set realLocation = account.getLocation() %}
-			{% if realLocation is not empty %}
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td width="20%">Location:</td>
-				<td>{{ realLocation }}</td>
-			</tr>
-			{% endif %}
-
-			{% set rows = rows + 1 %}
-			<tr bgcolor="{{ getStyle(rows) }}">
-				<td width="20%">Created:</td>
-				<td>{{ account.getCreated()|date("j F Y, g:i a") }}
-					{% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %}
-						<span style="color: red">[Banished {% if bannedUntil == '-1' %}forever{% else %}until {{ bannedUntil|date('d F Y, h:s') }}{% endif %}]</span>
-					{% else %}
-					{{ bannedUntil|raw }}
+		<section class="lx-tabs__panel" id="characters" role="tabpanel" aria-labelledby="characters-title">
+			<h3 class="lx-char__title" id="characters-title">Characters on This Account</h3>
+			<table class="lx-table lx-char__alts">
+				<thead><tr><th>Name</th><th>Level</th><th>Vocation</th><th>Status</th></tr></thead>
+				<tbody>
+					{% for alt in account_players %}
+					{% if not alt.isHidden() and (config('characters')['deleted'] or not alt.isDeleted()) %}
+					<tr>
+						<td><a href="{{ getPlayerLink(alt.getName(), false) }}">{{ alt.getName() }}</a>{% if alt.isDeleted() %} <span class="lx-badge lx-badge--bad">Deleted</span>{% endif %}</td>
+						<td>{{ alt.getLevel() }}</td>
+						<td>{{ alt.getVocationName() }}</td>
+						<td>{% if alt.isOnlinePublic() %}<span class="lx-badge lx-badge--good">Online</span>{% else %}<span class="lx-muted">Offline</span>{% endif %}</td>
+					</tr>
 					{% endif %}
-				</td>
-			</tr>
-		</table>
-		<!-- ACCOUNT_INFORMATION_END -->
-		{{ hook('HOOK_CHARACTERS_AFTER_ACCOUNT') }}
-		<!-- CHARACTERS_LIST -->
-		<br/><br/>
-		<table border="0" cellspacing="1" cellpadding="4" width="100%">
-			<tr bgcolor="{{ config.vdarkborder }}">
-				<td colspan=4 class="white"><b>Characters</b></td>
-			</tr>
-			<tr bgcolor="{{ config.darkborder }}">
-				<td width="62%"><B>Name</b></td>
-				<td width="30%"><B>Level</b></td>
-				<td width="8%"><b>Status</b></td>
-				<td><b>&#160;</b></td>
-			</tr>
-			{% set i = 0 %}
-			{% for player in account_players %}
-				{% if not player.isHidden() and (config('characters')['deleted'] or not player.isDeleted()) %}
-				{% set i = i + 1 %}
-			<tr bgcolor="{{ getStyle(i) }}">
-				<td>
-					<nobr>{{ i }}.&#160;{{ player.getName() }}{% if player.isDeleted() %}<span style="color: red"> [DELETED]</span>{% endif %}</nobr>
-				</td>
+					{% endfor %}
+				</tbody>
+			</table>
+			{{ hook('HOOK_CHARACTERS_AFTER_CHARACTERS') }}
+		</section>
+		{% endif %}
+	</div>
 
-				<td>{{ player.getLevel() }} {{ player.getVocationName() }}</td>
-				<td>{% if player.isOnlinePublic() %}<b><span style="color: green">Online</span></b>{% endif %}</td>
-				<td>
-					<table border="0" cellspacing="0" cellpadding="0">
-						<form action="{{ getLink('characters') }}" method="post">
-							{{ csrf() }}
-							<tr>
-								<td>
-									<input type="hidden" name="name" value="{{ player.getName() }}"/>
-									{% set button_name = "View" %}
-									{{ include('buttons.base.html.twig') }}
-								</td>
-							</tr>
-						</form>
-					</table>
-				</td>
-			</tr>
-				{% endif %}
-			{% endfor %}
-		</table>
-		<!-- CHARACTERS_LIST_END -->
-		{% endif %}
-		{{ hook('HOOK_CHARACTERS_AFTER_CHARACTERS') }}
-		{% if canEdit %}
-			<a href="{{ constant('ADMIN_URL') }}?p=players&id={{ player.getId() }}" title="Edit in Admin Panel" target="_blank">
-				<img src="images/edit.png"/>Edit
-			</a>
-		{% endif %}
-		</td>
-		<td>
-			<img src="{{ template_path }}/images/general/blank.gif" width="10" height="1" border="0">
-		</td>
-	</tr>
-</table>
-<br/><br/>{{ search_form|raw }}
+	{{ hook('HOOK_CHARACTERS_BEFORE_SIGNATURE') }}
+	{{ hook('HOOK_CHARACTERS_AFTER_SIGNATURE') }}
+</div>
+<script>
+(function () {
+	// Tabs: one section at a time; the address keeps the open tab (#outfits) so it can be shared and reloaded.
+	var box = document.getElementById('lx-char-tabs');
+	if (!box) { return; }
+	var tabs = Array.prototype.slice.call(box.querySelectorAll('.lx-tabs__tab'));
+	var panels = {};
+	tabs.forEach(function (tab) { panels[tab.getAttribute('data-tab')] = document.getElementById(tab.getAttribute('data-tab')); });
+	var show = function (id, focus) {
+		if (!panels[id]) { id = tabs[0].getAttribute('data-tab'); }
+		tabs.forEach(function (tab) {
+			var on = tab.getAttribute('data-tab') === id;
+			tab.setAttribute('aria-selected', on ? 'true' : 'false');
+			tab.tabIndex = on ? 0 : -1;
+			if (on && focus) { tab.focus(); }
+			var panel = panels[tab.getAttribute('data-tab')];
+			if (panel) { panel.hidden = !on; }
+		});
+	};
+	tabs.forEach(function (tab, i) {
+		tab.id = 'tab-' + tab.getAttribute('data-tab');
+		tab.setAttribute('aria-controls', tab.getAttribute('data-tab'));
+		tab.addEventListener('click', function () {
+			show(tab.getAttribute('data-tab'));
+			try { history.replaceState(null, '', location.pathname + location.search + '#' + tab.getAttribute('data-tab')); } catch (e) { /* old browser */ }
+		});
+		tab.addEventListener('keydown', function (ev) {
+			var step = (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') ? 1 : (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') ? -1 : 0;
+			if (step) { ev.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length].getAttribute('data-tab'), true); }
+		});
+	});
+	box.classList.add('is-ready');
+	show((location.hash || '').replace('#', ''));
+})();
+</script>
+<div class="lx-char__search">{{ search_form|raw }}</div>

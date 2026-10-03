@@ -176,10 +176,10 @@ check(substr_count($body, '<time class="lunaris-time"') >= 10 && str_contains($b
 
 // the character page
 $char = $web->get(SITE . '/characters/Bot+Tester+3')['body'];
-check(str_contains($char, '<b>Hall of Fame</b>') && str_contains($char, 'First to reach level 100') && str_contains($char, 'First to reach magic level 50') && str_contains($char, 'First to defeat Grorlam (team of 2)') && str_contains($char, '3 Hall of Fame firsts in all'), 'Bot Tester 3\'s page: its 3 firsts (level 100, magic level 50, Grorlam with a team of 2)');
+check(str_contains($char, 'class="lx-char__record lx-char__fame"') && str_contains($char, 'First to reach level 100') && str_contains($char, 'First to reach magic level 50') && str_contains($char, 'First to defeat Grorlam (team of 2)') && str_contains($char, '3 Hall of Fame firsts in all'), 'Bot Tester 3\'s page: its 3 firsts (level 100, magic level 50, Grorlam with a team of 2)');
 $char5 = $web->get(SITE . '/characters/Bot+Tester+5')['body'];
 check(str_contains($char5, 'First knight to reach level 100') && str_contains($char5, 'First to reach level 150') && !str_contains($char5, 'Grorlam'), 'Bot Tester 5\'s page: first knight to 100, first to 150; the second Grorlam kill is not a first');
-check(!str_contains($web->get(SITE . '/characters/Bot+Tester+7')['body'], '<b>Hall of Fame</b>'), 'a character without firsts has no box');
+check(!str_contains($web->get(SITE . '/characters/Bot+Tester+7')['body'], 'lx-char__fame'), 'a character without firsts has no Hall of Fame section');
 
 // the GM's void and restore
 $admin = new Browser('admin');

@@ -11,6 +11,8 @@
 // nothing (an invisible trap) gives "effect": <effect id>, the client animation players see when it acts. "gif":
 // <path> copies a GIF taken from elsewhere (TibiaWiki): it is decoded and written anew, so only the frames are kept.
 // (tools/fetch-creature-images.php --animated writes it from the website's creature list and runs this tool.)
+// "mount": <look id> (with "mounthead"... "mountfeet") draws the outfit riding that mount, as the client shows a mounted
+// character: the mount, then the outfit's mounted pattern on top (the website's character pages, 2026-10).
 package main
 
 import (
@@ -51,6 +53,14 @@ type job struct {
 	Effect int    `json:"effect"` // an effect id: draw that effect (invisible creatures)
 	GIF    string `json:"gif"`    // a GIF file to copy (decoded and re-encoded)
 	Full   bool   `json:"full"`   // keep the whole 64x64 canvas (the website's outfit pictures, placed like the outfit service's)
+	// a mount under the outfit (the website's character pages): the mount's look id and colours. The client draws the
+	// mount first and then the outfit's "mounted" pattern on the same square (OTClient's Creature::internalDraw:
+	// mounts have no displacement, the outfit's own 8 px shift is taken back), so both sit bottom-right here.
+	Mount     int `json:"mount"`
+	MountHead int `json:"mounthead"`
+	MountBody int `json:"mountbody"`
+	MountLegs int `json:"mountlegs"`
+	MountFeet int `json:"mountfeet"`
 }
 
 // copyGIF decodes a GIF from elsewhere and encodes its frames anew (no comments, extensions or trailing data kept); it
@@ -431,17 +441,38 @@ const canvas = 64
 // frame draws one animation phase: base outfit and addons, facing south, coloured, bottom-right on a 64x64 canvas
 func frame(sp *sprites, info spriteInfo, j job, phase int) *image.NRGBA {
 	out := image.NewNRGBA(image.Rect(0, 0, canvas, canvas))
+	drawLayer(sp, out, info, j.Item == 0 && j.Effect == 0, 0, j.Addons, [4]int{j.Head, j.Body, j.Legs, j.Feet}, phase)
+	return out
+}
+
+// mountedFrame draws one phase of an outfit on its mount: the mount, then the outfit's mounted pattern (z = 1)
+func mountedFrame(sp *sprites, mountInfo, riderInfo spriteInfo, j job, phase int) *image.NRGBA {
+	out := image.NewNRGBA(image.Rect(0, 0, canvas, canvas))
+	drawLayer(sp, out, mountInfo, true, 0, 0, [4]int{j.MountHead, j.MountBody, j.MountLegs, j.MountFeet}, phase)
+	z := 0
+	if riderInfo.patternZ > 1 {
+		z = 1
+	}
+	drawLayer(sp, out, riderInfo, true, z, j.Addons, [4]int{j.Head, j.Body, j.Legs, j.Feet}, phase)
+	return out
+}
+
+// drawLayer draws one thing (an outfit with its addons, a mount, an object) onto out at the bottom right
+func drawLayer(sp *sprites, out *image.NRGBA, info spriteInfo, directional bool, z int, addons int, look [4]int, phase int) {
 	x := 0
-	if j.Item == 0 && j.Effect == 0 && info.patternX >= 3 {
+	if directional && info.patternX >= 3 {
 		x = 2 // south (objects and effects have no directions)
 	}
-	colors := [4]color.NRGBA{outfitColor(j.Head), outfitColor(j.Body), outfitColor(j.Legs), outfitColor(j.Feet)}
+	if z >= info.patternZ {
+		z = info.patternZ - 1
+	}
+	colors := [4]color.NRGBA{outfitColor(look[0]), outfitColor(look[1]), outfitColor(look[2]), outfitColor(look[3])}
 	for y := 0; y < info.patternY; y++ {
-		if y > 0 && j.Addons&(1<<(y-1)) == 0 {
+		if y > 0 && addons&(1<<(y-1)) == 0 {
 			continue
 		}
 		index := func(layer int) int {
-			return ((((phase%info.phases())*info.patternZ+0)*info.patternY+y)*info.patternX+x)*info.layers + layer
+			return ((((phase%info.phases())*info.patternZ+z)*info.patternY+y)*info.patternX+x)*info.layers + layer
 		}
 		base := index(0)
 		if base >= len(info.sprites) {
@@ -488,7 +519,6 @@ func frame(sp *sprites, info spriteInfo, j job, phase int) *image.NRGBA {
 			}
 		}
 	}
-	return out
 }
 
 // paletted turns a frame into a GIF frame: index 0 transparent, the frame's colours (the most frequent 255 when it
@@ -667,11 +697,55 @@ func main() {
 				if g, has := o.groups[2]; has && !ok {
 					info, ok = g, true
 				}
+				// on a mount: the mount's idle animation when it has one (the rider stands still on it, as in the
+				// client), else both walk in step; the mount's timing
+				mount, mounted := outfits[j.Mount]
+				var mountInfo, riderInfo spriteInfo
+				phases := info.phases()
+				// an outfit without the client's mounted pattern cannot ride (the client dismounts it): drawn standing
+				canRide := false
+				for _, g := range o.groups {
+					if g.patternZ > 1 {
+						canRide = true
+					}
+				}
+				if mounted && canRide && j.Mount > 0 && j.Item == 0 && j.Effect == 0 {
+					idle, hasIdle := mount.groups[0]
+					moving, hasMoving := mount.groups[1]
+					riderIdle, riderHasIdle := o.groups[0]
+					riderMoving, riderHasMoving := o.groups[1]
+					switch {
+					case hasIdle && idle.phases() > 1 && riderHasIdle:
+						mountInfo, riderInfo = idle, riderIdle
+					case hasMoving && riderHasMoving:
+						mountInfo, riderInfo = moving, riderMoving
+					default:
+						mountInfo, riderInfo = idle, riderIdle
+						if !hasIdle {
+							mountInfo = moving
+						}
+						if !riderHasIdle {
+							riderInfo = riderMoving
+						}
+					}
+					phases = mountInfo.phases()
+					if riderInfo.phases() > phases {
+						phases = riderInfo.phases()
+					}
+					info = mountInfo // the timing below
+				} else {
+					mounted = false
+				}
 				// all frames, then trimmed to what any of them shows (a rat is not left in a corner of the canvas)
 				var frames []*image.NRGBA
 				used := image.Rectangle{}
-				for phase := 0; phase < info.phases(); phase++ {
-					f := frame(sp, info, j, phase)
+				for phase := 0; phase < phases; phase++ {
+					var f *image.NRGBA
+					if mounted {
+						f = mountedFrame(sp, mountInfo, riderInfo, j, phase)
+					} else {
+						f = frame(sp, info, j, phase)
+					}
 					frames = append(frames, f)
 					for y := 0; y < canvas; y++ {
 						for x := 0; x < canvas; x++ {

@@ -13,6 +13,10 @@
 			"type": "AFTER_PAGE",
 			"file": "plugins/lunaris-site/hooks/home.php"
 		},
+		"lunaris-site-account-privacy": {
+			"type": "ACCOUNT_MANAGE_BEFORE_ACCOUNT_LOGS",
+			"file": "plugins/lunaris-site/hooks/account-privacy.php"
+		},
 		"lunaris-site-outfit": {
 			"type": "STARTUP",
 			"file": "plugins/lunaris-site/hooks/outfit.php",

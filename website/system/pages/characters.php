@@ -81,6 +81,41 @@ if($player->isLoaded() && !$player->isDeleted())
 	if($config['characters']['outfit'])
 		$outfit = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet()); // TibiaOT: our animated pictures
 
+	// LunarisOT (polish chat): what the character owns and rides (plugins/lunaris-site/lib/Wardrobe.php reads Canary's
+	// storage), and its picture riding that mount, as the client draws it
+	$wardrobe = null;
+	$portrait = null;
+	if (is_file(PLUGINS . 'lunaris-site/lib/Wardrobe.php')) {
+		require_once PLUGINS . 'lunaris-site/lib/Wardrobe.php';
+		$wardrobe = \LunarisSite\Wardrobe::ofPlayer((int)$player->getId(), (int)$player->getSex());
+		$lookRow = $db->query('SELECT `lookmounthead`, `lookmountbody`, `lookmountlegs`, `lookmountfeet` FROM `players` WHERE `id` = ' . (int)$player->getId())->fetch();
+		$portrait = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(),
+			false, $wardrobe['riding']['look'] ?? 0, $lookRow ? array_values(array_map('intval', $lookRow)) : []);
+		foreach ($wardrobe['outfits'] as &$lxOwned) {
+			$lxOwned['picture'] = tibiaot_outfit_url($lxOwned['look'], $lxOwned['addons'], (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(), true);
+		}
+		unset($lxOwned);
+		foreach ($wardrobe['mounts'] as &$lxOwned) {
+			$lxOwned['picture'] = tibiaot_outfit_url($lxOwned['look'], 0, 0, 0, 0, 0, true);
+		}
+		unset($lxOwned, $lookRow);
+	}
+
+	// LunarisOT (D49): an account can hide its characters' equipment, outfits and mounts (plugins/lunaris-site/lib/
+	// Privacy.php); others then see the outfit worn and nothing more, the owner (logged in) still sees everything
+	$looksPrivate = false;
+	$looksHidden = false;
+	if (is_file(PLUGINS . 'lunaris-site/lib/Privacy.php')) {
+		require_once PLUGINS . 'lunaris-site/lib/bootstrap.php';
+		require_once PLUGINS . 'lunaris-site/lib/Privacy.php';
+		$looksPrivate = \LunarisSite\Privacy::hidesLooks((int)$account->getId());
+		$looksHidden = $looksPrivate && !($logged && isset($account_logged) && (int)$account_logged->getId() === (int)$account->getId());
+	}
+	if ($looksHidden) {
+		$wardrobe = null;
+		$portrait = $outfit ?? null;
+	}
+
 	$flag = '';
 	if(setting('core.account_country')) {
 		$flag = getFlagImage($account->getCountry());
@@ -201,28 +236,34 @@ if($player->isLoaded() && !$player->isDeleted())
 		unset($storage);
 	}
 
-	if ($db->hasTableAndColumns('player_items', ['pid', 'sid', 'itemtype'])) {
-		$eq_sql = $db->query('SELECT `pid`, `itemtype` FROM player_items WHERE player_id = '.$player->getId().' AND (`pid` >= 1 and `pid` <= 10)');
+	// LunarisOT (polish chat): the ten equipment slots in the client's inventory layout, each with its item (sprite,
+	// name) or an empty frame with a faded placeholder; Canary's slots: 1 head, 2 necklace, 3 backpack, 4 armor,
+	// 5 right hand, 6 left hand, 7 legs, 8 feet, 9 ring, 10 ammunition
+	$slots = [];
+	if (!$looksHidden && $db->hasTableAndColumns('player_items', ['pid', 'sid', 'itemtype'])) {
+		$eq_sql = $db->query('SELECT `pid`, `itemtype`, `count` FROM player_items WHERE player_id = '.$player->getId().' AND (`pid` >= 1 and `pid` <= 10)');
 		$equipment = [];
 		foreach($eq_sql as $eq) {
-			$equipment[$eq['pid']] = $eq['itemtype'];
+			$equipment[(int)$eq['pid']] = [(int)$eq['itemtype'], (int)$eq['count']];
 		}
-
-		$empty_slots = ["", "no_helmet", "no_necklace", "no_backpack", "no_armor", "no_handleft", "no_handright", "no_legs", "no_boots", "no_ring", "no_ammo"];
-
-		for($i = 0; $i <= 10; $i++) {
-			if(!isset($equipment[$i]) || $equipment[$i] == 0)
-				$equipment[$i] = $empty_slots[$i];
+		$imageUrl = (string)(setting('core.item_images_url') ?: 'images/items/');
+		$imageExt = (string)(setting('core.item_images_extension') ?: '.png');
+		// [slot, label, placeholder sprite]: in the client's order, row by row (amulet, helmet, backpack / left hand,
+		// armor, right hand / ring, legs, ammunition / boots)
+		foreach ([[2, 'Amulet', 3083], [1, 'Helmet', 3355], [3, 'Backpack', 2854], [6, 'Left Hand', 3264], [4, 'Armor', 3361], [5, 'Right Hand', 3412],
+			[9, 'Ring', 3007], [7, 'Legs', 3559], [10, 'Ammunition', 3447], [8, 'Boots', 3552]] as [$slotId, $slotLabel, $placeholder]) {
+			[$itemId, $itemCount] = $equipment[$slotId] ?? [0, 0];
+			$itemName = $itemId > 0 ? getItemNameById($itemId) : '';
+			$slots[] = [
+				'id' => $slotId,
+				'label' => $slotLabel,
+				'item' => $itemId,
+				'count' => $itemCount,
+				'name' => $itemId > 0 ? ($itemName !== '' ? tibiaot_title($itemName) : 'Item ' . $itemId) : null,
+				'image' => $imageUrl . ($itemId > 0 ? $itemId : $placeholder) . $imageExt,
+			];
 		}
-
-		for($i = 1; $i < 11; $i++) {
-			if(Validator::number($equipment[$i])) {
-				$equipment[$i] = getItemImage($equipment[$i]);
-			}
-			else {
-				$equipment[$i] = '<img src="images/items/' . $equipment[$i] . '.gif" width="32" height="32" border="0" alt=" ' . $equipment[$i] . '" />';
-			}
-		}
+		unset($equipment, $imageUrl, $imageExt, $slotId, $slotLabel, $placeholder, $itemId, $itemCount, $itemName);
 	}
 
 	$skulls = [
@@ -396,6 +437,14 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 
 	$twig->display('characters.html.twig', array(
 		'outfit' => isset($outfit) ? $outfit : null,
+		// LunarisOT (polish chat): the header card and the Outfits and Mounts tab
+		'portrait' => $portrait,
+		'wardrobe' => $wardrobe,
+		'slots' => $slots,
+		'looks_hidden' => $looksHidden,
+		'looks_private' => $looksPrivate,
+		'skill_icons' => [POT::SKILL_MAGIC => 3059, POT::SKILL_FIST => 17828, POT::SKILL_CLUB => 3270, POT::SKILL_SWORD => 3264,
+			POT::SKILL_AXE => 3266, POT::SKILL_DIST => 3350, POT::SKILL_SHIELD => 3412, POT::SKILL_FISH => 3483],
 		'player' => $player,
 		'account' => $account,
 		'flag' => $flag,
