@@ -169,18 +169,43 @@ local function food(player, at)
 	end
 end
 
--- a container the character carries (not a depot, a browse field or the Store inbox)
-local function carried(container, depth)
-	local item = container:getContainerItem()
-	local pos = item and item:getPosition()
-	if not pos or pos.x ~= 65535 or (depth or 0) > 8 then
+-- where each open container came from: OTClient does not say, so the item the player opened (or used) is noted when
+-- the server opens a container right after. Coins are changed only in containers opened from the character's
+-- equipment or from another such container: never in a corpse, a depot, the Store inbox or anything on the floor.
+local containerCarried = {} -- container id -> true when it was opened from the equipment or a carried container
+local pendingOpen
+local realOpen, realUse
+
+-- decided when the player opens it, while the container it is in is still open (a bag opened in the same window
+-- replaces that container)
+local function fromCarried(pos)
+	if not pos or pos.x ~= 65535 then
 		return false
 	end
 	if pos.y < 64 then
-		return pos.y >= InventorySlotFirst and pos.y <= InventorySlotLast and pos.y ~= InventorySlotPurse
+		return pos.y >= InventorySlotFirst and pos.y <= InventorySlotLast
 	end
-	local parent = g_game.getContainers()[pos.y - 64]
-	return parent ~= nil and carried(parent, (depth or 0) + 1)
+	return containerCarried[pos.y - 64] == true
+end
+
+local function noteOpen(thing)
+	if thing and thing.isItem and thing:isItem() then
+		pendingOpen = { carried = fromCarried(thing:getPosition()), at = g_clock.millis() }
+	end
+end
+
+local function onContainerOpen(container)
+	local fresh = pendingOpen and g_clock.millis() - pendingOpen.at < 3000
+	containerCarried[container:getId()] = fresh and pendingOpen.carried or nil
+	pendingOpen = nil
+end
+
+local function onContainerClose(container)
+	containerCarried[container:getId()] = nil
+end
+
+local function carried(container)
+	return containerCarried[container:getId()] == true
 end
 
 -- only a stack of exactly 100 is used: change_gold.lua changes any smaller platinum stack (and every crystal coin)
@@ -830,7 +855,18 @@ function engineInit()
 		onMultiUseCooldown = onMultiUseCooldown,
 	})
 	connect(LocalPlayer, { onSpellsChange = onSpellsChange })
+	connect(Container, { onOpen = onContainerOpen, onClose = onContainerClose })
 	ProtocolGame.registerExtendedOpcode(ZONE_OPCODE, onZoneNote)
+	-- (the player's own opening of a container, by any window or hotkey, goes through these two)
+	realOpen, realUse = g_game.open, g_game.use
+	g_game.open = function(item, ...)
+		noteOpen(item)
+		return realOpen(item, ...)
+	end
+	g_game.use = function(thing, ...)
+		noteOpen(thing)
+		return realUse(thing, ...)
+	end
 end
 
 function engineTerminate()
@@ -842,5 +878,9 @@ function engineTerminate()
 		onMultiUseCooldown = onMultiUseCooldown,
 	})
 	disconnect(LocalPlayer, { onSpellsChange = onSpellsChange })
+	disconnect(Container, { onOpen = onContainerOpen, onClose = onContainerClose })
 	ProtocolGame.unregisterExtendedOpcode(ZONE_OPCODE)
+	if realOpen then
+		g_game.open, g_game.use = realOpen, realUse
+	end
 end

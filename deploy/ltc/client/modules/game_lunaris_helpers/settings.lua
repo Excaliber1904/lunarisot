@@ -85,11 +85,28 @@ local function validItem(value, list)
 end
 
 -- checks every value (settings files are plain text a player could change): anything not in the lists is dropped
+-- a numbered list in order, whether its keys are numbers or the text the settings file gives back ("1", "2")
+function listOf(t)
+	local keys, list = {}, {}
+	for k in pairs(t) do
+		if tonumber(k) then
+			table.insert(keys, tonumber(k))
+		end
+	end
+	table.sort(keys)
+	for _, k in ipairs(keys) do
+		table.insert(list, t[k] ~= nil and t[k] or t[tostring(k)])
+	end
+	return list
+end
+
 local function sanitize(raw)
 	local s = blank()
 	raw = type(raw) == "table" and raw or {}
+	-- (the client's settings file gives numbered lists back with the numbers as text: "1", "2", ...)
 	local function slot(list, i)
-		return type(list) == "table" and type(list[i]) == "table" and list[i] or {}
+		local entry = type(list) == "table" and (list[i] or list[tostring(i)])
+		return type(entry) == "table" and entry or {}
 	end
 	for i = 1, SLOTS.heal do
 		local r = slot(raw.heal, i)
@@ -127,7 +144,7 @@ local function sanitize(raw)
 	s.target.on = bool(r.on)
 	s.target.order = table.contains(ORDERS, r.order) and r.order or "nearest"
 	if type(r.ignore) == "table" then
-		for _, name in ipairs(r.ignore) do
+		for _, name in ipairs(listOf(r.ignore)) do
 			name = words(tostring(name))
 			if name ~= "" and #name <= IGNORE_NAME_MAX and #s.target.ignore < IGNORE_MAX and not table.contains(s.target.ignore, name) then
 				table.insert(s.target.ignore, name)
