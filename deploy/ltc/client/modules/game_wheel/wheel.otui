@@ -1,0 +1,193 @@
+// The Wheel of Destiny window on a PC (wheel chat, D52): three tabs (the wheel, the Gem Atelier, the Fragment Workshop),
+// the preset choice and help at the top. The wheel's size (523 or 431 px) and the window's follow the game window; the
+// phone layout is wheel.mobile.otui (OTClient picks it on phones). The panels below are styles: wheel.lua creates them
+// and fills them; the wheel itself is drawn in wheel_canvas.lua. Parts are anchored only to their parent or to a sibling
+// declared before them, never to each other both ways (a crash).
+
+// ------------------------------------------------------------------------------------------------- the wheel tab
+WheelTabPanel < Panel
+  Panel
+    id: leftColumn
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 40
+    width: 250
+
+    WheelCard
+      id: slicePanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 330
+      layout:
+        type: verticalBox
+        spacing: 3
+
+    WheelCard
+      id: pointsPanel
+      anchors.top: slicePanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 8
+      layout:
+        type: verticalBox
+        spacing: 2
+
+  Panel
+    id: canvasHolder
+    anchors.top: parent.top
+    anchors.left: leftColumn.right
+    margin-left: 10
+    size: 523 523
+
+  Panel
+    id: rightColumn
+    anchors.top: parent.top
+    anchors.left: canvasHolder.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    margin-bottom: 40
+
+    WheelCard
+      id: searchPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 84
+      layout:
+        type: verticalBox
+        spacing: 4
+
+    WheelCard
+      id: summaryPanel
+      anchors.top: searchPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 8
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 32
+
+// ------------------------------------------------------------------------------------------------- the Gem Atelier
+WheelAtelierPanel < Panel
+  WheelCard
+    id: revealPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 250
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  Panel
+    id: centre
+    anchors.top: parent.top
+    anchors.left: revealPanel.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    width: 523
+
+  WheelCard
+    id: gemPanel
+    anchors.top: parent.top
+    anchors.left: centre.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    layout:
+      type: verticalBox
+      spacing: 4
+
+// ------------------------------------------------------------------------------------------------- the Fragment Workshop
+WheelWorkshopPanel < Panel
+  WheelCard
+    id: filterPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 250
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  Panel
+    id: centre
+    anchors.top: parent.top
+    anchors.left: filterPanel.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    width: 523
+
+  WheelCard
+    id: modPanel
+    anchors.top: parent.top
+    anchors.left: centre.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    layout:
+      type: verticalBox
+      spacing: 4
+
+// ------------------------------------------------------------------------------------------------- the window
+LunarisWindow
+  id: wheelWindow
+  size: 1072 650
+  &mobile: false
+  @onEscape: modules.game_wheel.requestClose()
+
+  LunarisTabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 36
+    margin-left: 14
+    width: 520
+
+  LunarisSmallButton
+    id: helpButton
+    size: 26 26
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 36
+    margin-right: 14
+    !tooltip: tr('How It Works')
+
+  LunarisDarkButton
+    id: presetsButton
+    !text: tr('Presets')
+    size: 84 26
+    anchors.top: parent.top
+    anchors.right: helpButton.left
+    margin-top: 36
+    margin-right: 6
+
+  LunarisCombo
+    id: presetCombo
+    width: 210
+    anchors.top: parent.top
+    anchors.right: presetsButton.left
+    margin-top: 36
+    margin-right: 6
+    &menuScroll: true
+    &menuHeight: 220
+
+  Panel
+    id: tabContent
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+    margin-left: 14
+    margin-right: 14
+    margin-bottom: 14

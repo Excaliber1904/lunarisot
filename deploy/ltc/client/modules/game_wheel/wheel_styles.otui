@@ -1,0 +1,498 @@
+// The Wheel of Destiny window's parts (wheel chat, D52), in the Helper's look (data/styles/41-lunaris-controls.otui):
+// cards, chips, step buttons, the details lines, gem cards, mod rows and our own tooltip card. Imported in init, so
+// every part exists before the window opens. Every state-changed property is set in the base style too
+// (deploy/ltc/check-styles.ps1).
+
+// a card: a dark well with a thin silver-blue edge
+WheelCard < UIWidget
+  background-color: #070b1fcc
+  border-width: 1
+  border-color: #3a4478
+  padding: 8 10 8 10
+  phantom: true
+
+// a card's heading and the quiet line beside it
+WheelCardTitle < Label
+  ttf-font: lato-bold
+  ttf-font-size: 13
+  color: #f2e2b4
+  height: 18
+  text-auto-resize: true
+  phantom: true
+
+// one line of text inside a card (pre-wrapped in Lua to the card's width: OTClient's own wrap cuts the last word)
+WheelLine < Label
+  font: verdana-11px-rounded
+  color: #dfe4f6
+  height: 14
+  text-auto-resize: true
+  phantom: true
+
+WheelNoteLine < WheelLine
+  color: #9aa3c0
+
+// a label and its value on one line: "Level" ... "412"
+WheelPair < UIWidget
+  height: 16
+  phantom: true
+
+  Label
+    id: key
+    font: verdana-11px-rounded
+    color: #9aa3c0
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: value
+    font: verdana-11px-rounded
+    color: #ffffff
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    phantom: true
+
+// a choice among a few (the step size, the summary's view, filters): gold when chosen
+WheelChip < UIButton
+  height: 24
+  ttf-font: lato-bold
+  ttf-font-size: 12
+  color: #dfe4f6
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  padding: 0 9 0 9
+  text-offset: 0 0
+  $hover !checked !disabled:
+    image-source: /images/lunaris/button_dark_hover
+  $checked:
+    image-source: /images/lunaris/button_gold
+    color: #241805
+  $disabled:
+    color: #dfe4f655
+
+// the - and + buttons and their bigger "Max" brothers (hold to repeat; Shift 10, Ctrl 100, Ctrl+Shift 1,000)
+WheelStepButton < UIButton
+  size: 44 30
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #dfe4f6
+  image-source: /images/lunaris/button_dark
+  image-border: 6
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/button_dark_hover
+  $pressed:
+    image-source: /images/lunaris/button_dark_pressed
+    text-offset: 0 1
+  $disabled:
+    color: #dfe4f644
+
+// a glyph from the wheel's icon sheet (the clip is set in Lua)
+WheelGlyph < UIWidget
+  size: 16 16
+  phantom: true
+
+// the wheel's own label: the points still to spend, over the moon (a dark outline keeps it readable)
+WheelHubLabel < Label
+  anchors.top: parent.top
+  anchors.left: parent.left
+  ttf-font: lato-bold
+  ttf-font-size: 20
+  color: #fff6dc
+  text-align: center
+  ttf-stroke-width: 3
+  ttf-stroke-color: #0a0f29
+  phantom: true
+
+// a list that scrolls with the mouse wheel, its slim bar, or a finger drag (wheel_view.lua)
+WheelScrollArea < UIScrollArea
+  layout:
+    type: verticalBox
+    spacing: 1
+
+WheelScrollBar < UIScrollBar
+  orientation: vertical
+  width: 8
+  background-color: #0b102999
+  pixels-scroll: true
+  step: 28
+
+  UIButton
+    id: decrementButton
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 8 0
+
+  UIButton
+    id: incrementButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 8 0
+
+  UIButton
+    id: sliderButton
+    anchors.centerIn: parent
+    size: 8 12
+    background-color: #4a548c
+    opacity: 1
+    $hover:
+      background-color: #6d78b8
+    $disabled:
+      opacity: 0
+
+// a progress bar: a dark track and a coloured fill (the fill's width is set in Lua)
+WheelBar < UIWidget
+  height: 8
+  background-color: #1a2148
+  border-width: 1
+  border-color: #3a4478
+  phantom: true
+
+  UIWidget
+    id: fill
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin: 1
+    width: 0
+    background-color: #f0d68a
+    phantom: true
+
+// a vessel in the Gem Atelier: the domain's sign and name, the socket with its gem, the stage in words
+WheelVesselCard < UIWidget
+  size: 124 96
+  background-color: #070b1fcc
+  border-width: 1
+  border-color: #3a4478
+  focusable: false
+  $hover:
+    border-color: #6d78b8
+  $checked:
+    border-color: #f0d68a
+
+  UIWidget
+    id: glyph
+    size: 16 16
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 7
+    phantom: true
+
+  Label
+    id: name
+    ttf-font: lato-bold
+    ttf-font-size: 12
+    color: #f2e2b4
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 27
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: socket
+    size: 41 41
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 26
+    phantom: true
+
+  UIWidget
+    id: gem
+    size: 30 30
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 31
+    phantom: true
+
+  Label
+    id: stage
+    font: verdana-11px-rounded
+    color: #dfe4f6
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 5
+    text-auto-resize: true
+    phantom: true
+
+// a revealed gem in the Gem Atelier's list
+WheelGemCard < UIWidget
+  size: 166 96
+  background-color: #070b1fcc
+  border-width: 1
+  border-color: #3a4478
+  focusable: false
+  $hover:
+    border-color: #6d78b8
+  $checked:
+    border-color: #f0d68a
+
+  UIWidget
+    id: gem
+    size: 44 44
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 6
+    phantom: true
+
+  UIWidget
+    id: lock
+    size: 16 16
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5
+    margin-right: 5
+    phantom: true
+
+  UIWidget
+    id: vessel
+    size: 16 16
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5
+    margin-right: 24
+    phantom: true
+
+  Label
+    id: title
+    ttf-font: lato-bold
+    ttf-font-size: 12
+    color: #f2e2b4
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 56
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: domain
+    font: verdana-11px-rounded
+    color: #9aa3c0
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 22
+    margin-left: 56
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: mods
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 54
+    margin-left: 6
+    margin-right: 4
+    height: 40
+    phantom: true
+    layout:
+      type: verticalBox
+      spacing: 0
+
+// one mod line on a gem card or in the details: a mark (works now / not yet), the effect
+WheelModLine < UIWidget
+  height: 14
+  phantom: true
+
+  UIWidget
+    id: mark
+    size: 12 12
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    phantom: true
+
+  Label
+    id: text
+    font: verdana-11px-rounded
+    color: #dfe4f6
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 15
+    text-auto-resize: true
+    phantom: true
+
+// a mod in the Fragment Workshop's list
+WheelModRow < UIWidget
+  height: 40
+  background-color: #ffffff09
+  border-width: 1
+  border-color: #00000000
+  focusable: false
+  $hover:
+    background-color: #ffffff12
+  $checked:
+    border-color: #f0d68a
+    background-color: #ffffff12
+
+  UIWidget
+    id: icon
+    size: 26 26
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    phantom: true
+
+  Label
+    id: name
+    font: verdana-11px-rounded
+    color: #ffffff
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 41
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: info
+    font: verdana-11px-rounded
+    color: #9aa3c0
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 21
+    margin-left: 41
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: pips
+    size: 58 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    phantom: true
+
+  Label
+    id: grade
+    ttf-font: lato-bold
+    ttf-font-size: 12
+    color: #f2e2b4
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 76
+    margin-top: 5
+    text-auto-resize: true
+    phantom: true
+
+// a grade pip (I-IV): gold when reached
+WheelPip < UIWidget
+  size: 12 12
+  background-color: #1a2148
+  border-width: 1
+  border-color: #6d78b8
+  phantom: true
+
+// our own tooltip card (the corelib tooltip runs off the screen at a HUD scale over 1 and shows text only)
+WheelTooltip < UIWidget
+  background-color: #070b1ff2
+  border-width: 1
+  border-color: #c9a85a
+  padding: 7 9 7 9
+  phantom: true
+  focusable: false
+  layout:
+    type: verticalBox
+    fit-children: true
+    spacing: 1
+
+// the first-time tour's bubble: a card with a heading, two lines and Next/Done
+WheelTourCard < UIWidget
+  size: 300 118
+  background-color: #0b1029f7
+  border-width: 1
+  border-color: #f0d68a
+  focusable: false
+
+  Label
+    id: step
+    font: verdana-11px-rounded
+    color: #9aa3c0
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-right: 10
+    text-auto-resize: true
+
+  Label
+    id: title
+    ttf-font: lato-bold
+    ttf-font-size: 14
+    color: #f2e2b4
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 10
+    text-auto-resize: true
+
+  UIWidget
+    id: lines
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 30
+    margin-left: 10
+    margin-right: 10
+    height: 44
+    layout:
+      type: verticalBox
+      spacing: 1
+
+  LunarisDarkButton
+    id: skip
+    !text: tr('Skip')
+    size: 70 26
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-bottom: 8
+    margin-left: 10
+
+  LunarisGoldButton
+    id: next
+    !text: tr('Next')
+    size: 80 26
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 8
+    margin-right: 10
+
+// a question with two answers (unsaved changes, dismantle, upgrade, reveal)
+WheelConfirmWindow < LunarisWindow
+  size: 400 190
+  @onEscape: self.cancel:onClick()
+
+  UIWidget
+    id: lines
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 40
+    margin-left: 18
+    margin-right: 18
+    height: 90
+    layout:
+      type: verticalBox
+      spacing: 3
+
+  LunarisDarkButton
+    id: cancel
+    !text: tr('Cancel')
+    size: 110 28
+    anchors.bottom: parent.bottom
+    anchors.right: ok.left
+    margin-bottom: 14
+    margin-right: 8
+
+  LunarisGoldButton
+    id: ok
+    !text: tr('OK')
+    size: 140 28
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 14
+    margin-right: 18

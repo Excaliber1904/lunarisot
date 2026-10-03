@@ -1,8 +1,9 @@
 Module
   name: game_wheel
-  description: Lunaris Client - the Wheel of Destiny (our own window; OTClient's wheel window is not licensed for sharing)
+  description: Lunaris Client - the Wheel of Destiny, Gem Atelier and Fragment Workshop (our own window and art; OTClient's wheel window is not licensed for sharing)
   author: LunarisOT
   sandboxed: true
-  scripts: [ wheel_protocol, wheel ]
+  // data and rules first, then the parts, the tabs and the window
+  scripts: [ wheel_data, wheel_texts, wheel_model, wheel_protocol, wheel_ui, wheel_canvas, wheel_view, wheel_atelier, wheel_workshop, wheel ]
   @onLoad: init()
   @onUnload: terminate()
