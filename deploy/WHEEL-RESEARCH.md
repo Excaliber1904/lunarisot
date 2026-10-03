@@ -1337,3 +1337,78 @@ string file, so it is almost certainly CipSoft's: one more reason to remove it.
    - how players get promotion scrolls before the taint system;
    - the temple rule;
    - presets' maximum.
+
+---
+
+## 7. Settled in the wheel chat (2026-10-03)
+
+Checked in this chat: three read-only passes (the Standard Client's own data, every bug in our source, the C++
+toolchain) and a prototype run on PC and on the Android emulator. These replace the open points of section 6 where
+they differ.
+
+### 7.1 The Standard Client's own wheel data (client 15.11.c9d1cf, read only, nothing copied)
+
+- **The slice table** (`client.exe`, file offset 0x18CA240, 36 records of 11 numbers: capacity, 5 dedications, 5
+  convictions in the order knight, paladin, sorcerer, druid, monk) **matches Canary on every capacity, dedication,
+  leech, skill, vessel and 200-slice perk, and on every knight, paladin, sorcerer and druid spell pair.** The druid's
+  pairs are Canary's (Heal Friend on 16 + 31, Strong Ice Wave on 6 + 21): today's planner layout is 15.25's.
+- **The monk's spell pairs are rotated on our server:**
+
+  | Slices | 15.11 client | Canary v3.6.1 |
+  |---|---|---|
+  | 13 + 29 | Flurry of Blows | Chained Penance |
+  | 16 + 31 | Sweeping Takedown | Flurry of Blows |
+  | 6 + 21 | Chained Penance | Sweeping Takedown |
+
+  Slices 8 + 24 (Mass Spirit Mend) and 11 + 26 (Mystic Repulse) match. A C++ fix (D54 list).
+- **Presets: at most 10** (the client allows a new one below 10; the last one can never be deleted).
+- **Placement:** Green top left, Red top right, Blue bottom left, Purple bottom right, confirmed (the vessel perks
+  named by position sit on those slices). Revelation thresholds 250 / 500 / 1,000; vessel stages Sealed, Dormant,
+  Awakened, Radiant.
+- **The ring layout:** five rings of equal width; ring 0 is the whole quarter (one slice), ring 1 two 45° slices, ring
+  2 three 30° slices, and **rings 3 and 4 cover only the middle 60° of each quarter** (two 30° slices, then one 60°
+  slice). Our window uses this layout (it is how players know the wheel), drawn in our own art.
+- **Critical hit chance (settles 2.12 row 3 against 1.1):** the 15.11 client has no "critical hit chance" text for
+  spell augments, only "critical extra damage", and Canary's supreme mods already have no crit chance. So in 15.11
+  Great Fire Wave I and Sweeping Takedown II give critical extra damage only: the fix removes Canary's stray "+10"
+  crit chance (IOW 315, 349; applied as 0.10% and shown as +10% in the Cyclopedia), it does not multiply it.
+- **The gem limit is 600** (13.40, news 7944; 2.12 row 17's 225 is stale).
+
+### 7.2 Our source, every bug checked (read only)
+
+Every item of 2.10 and 2.12 is confirmed. New:
+- **Bug 12 is exploitable:** a crafted save can keep slices that are not connected, and a slice that fails keeps its
+  old points (not 0).
+- **Bug 13 is exploitable:** after a level loss the unused points wrap (uint16), so a crafted save can fill the wheel
+  past the points available; the bonuses are never recalculated on a level change (`loadPlayerBonusData` returns early
+  without resetting when the wheel can't be used).
+- **The last gem of a domain can be dismantled** (no check), and gem actions never check level, promotion or Premium.
+- **Sorcerers learn Eternal Winter and Wrath of Nature** through the focus spell list (IOW 32-37).
+- **Runic Mastery fires about 15% of the time, not 25%** (`normal_random(0, 100) <= 25`).
+- **Fragment yields follow a bell curve** (`normal_random`), not an even spread.
+- **Gem actions:** our server reads the gem index as one byte; OTClient sends two (its comment says Canary reads two),
+  so a gem past the 256th would be the wrong gem. The engine fix reads two bytes when two are sent, one otherwise.
+- **The Way of the Monk:** non-monks cannot do the shrines in our datapack (`data-otservbr-global`: only Ambassador
+  Manop starts the counter, inside monk-only answers); the 10 points for every vocation need the C++ change and a
+  datapack change (the shrine count may start for anyone).
+- **Upstream:** Canary #4117 (lower-grade spell effects kept) and #4118 (a dismantled socketed gem leaves its vessel)
+  both apply cleanly to our v3.6.1.
+
+### 7.3 The prototype (test only: `deploy/ltc/feasibility/wheel_proto/`)
+
+| Question | Answer (PC and phone alike unless said) |
+|---|---|
+| Which way does `setRotation` turn? | **Positive degrees turn clockwise.** |
+| Where is the pivot? | **The corner of the centre pixel:** `(x + floor((w-1)/2), y + floor((h-1)/2))`, so odd sizes sit 0.5 px off the true centre and even sizes 1 px. Placement formula: want the sprite's centre at C, then pivot P = C - R(θ)·(0.5, 0.5) for odd sizes. Rings assembled from one rotated sprite per ring close seamlessly |
+| Rects | `setRect` takes **window coordinates**, not the parent's: the real window anchors its parts to their parent |
+| Image changes without a repaint | Shown within 22-41 ms either way, because the screen redraws at 60 fps (login particles, the game map). Still end each batch with a repainting setter (opacity, icon, rotation), as the research says, for a still screen |
+| Frame time | 150 extra rotated widgets: about +0.03 ms a frame on PC (0.16-0.2 ms for the whole interface); on the emulator the interface takes about 1.4 ms a frame with 190 widgets, 60 fps |
+| 1.5x on the phone | UI 1509 x 720 at 1.5x (Pixel 7 profile, the camera cut-out takes 136 px). 1 px lines look soft but readable: draw 2 px strokes |
+| Long press | A still press of 0.8 s (or with under 10 px of jitter) comes back as a **right-button release, no click**; with 20 px of jitter it is an ordinary click. Usable as an extra shortcut (when it fails it only selects); visible step buttons stay the main touch control |
+| Click after a long press | **The next tap fires `onClick` twice** (a stale one first): act on `onMouseRelease` with our own press record, never `onClick` |
+| Double tap | fires `onDoubleClick` |
+| Drag and drop | fast (0.3 s) and slow (2.5 s) drags both dropped on their target (adb swipes; a real finger may pause: keep tap-to-socket) |
+
+**Android updates never refresh the game files:** OTClient 4.1's `AndroidManager::unZipAssetData` unpacks `data.zip`
+into `files/game_data` only when `game_data/init.lua` does not exist yet, so an updated APK keeps running the first
+install's Lua and data (seen on the emulator: two newer test builds still ran the first one's files). Tracker finding.

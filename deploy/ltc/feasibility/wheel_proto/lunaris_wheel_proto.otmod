@@ -1,0 +1,10 @@
+Module
+  name: lunaris_wheel_proto
+  description: Lunaris Client wheel prototype (test only, never shipped; deploy/ltc/feasibility/wheel_proto)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ proto_geometry, wheel_proto ]
+  @onLoad: LunarisWheelProto.init()
+  @onUnload: LunarisWheelProto.terminate()

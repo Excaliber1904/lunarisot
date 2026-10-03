@@ -24,7 +24,11 @@ param(
 	[string]$SettingsName = 'lunarisclient',
 	# stop after step 2c: OTClient's files with the upstream fixes and ours, before our overlay and text patches (the
 	# base deploy/ltc/make-fix.ps1 makes new fixes against)
-	[switch]$FixBase
+	[switch]$FixBase,
+	# test builds only: folders of test mods copied into mods\ (e.g. the wheel prototype, a suite that must run on the
+	# phone: the APK carries only what the build put in); refused for the players' folder deploy\out. Several folders:
+	# comma-separated (powershell -File passes "a,b" as one text)
+	[string[]]$TestMods = @()
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -106,6 +110,20 @@ if ($FixBase) {
 
 # 3. our overlay (helpers, wheel stub, art)
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
+# 3b. test mods (test builds only)
+$TestMods = @($TestMods | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+if ($TestMods.Count -gt 0) {
+	if ($Out.TrimEnd('\') -eq "$R\deploy\out") { throw '-TestMods: only for a test build (give -Out a folder of its own)' }
+	foreach ($testMod in $TestMods) {
+		$testDir = (Resolve-Path $testMod).Path
+		# (the folder is named after the module: its files are found as /<module>/<file>)
+		$otmod = @(Get-ChildItem $testDir -Filter *.otmod)
+		$target = "$stage\mods\$(if ($otmod.Count -eq 1) { $otmod[0].BaseName } else { Split-Path -Leaf $testDir })"
+		New-Item -ItemType Directory -Force $target | Out-Null
+		Get-ChildItem $testDir -File | Where-Object { $_.Extension -in '.otmod', '.lua', '.otui', '.png' } | Copy-Item -Destination $target
+	}
+	Write-Warning ("test build: test mods inside (" + (($TestMods | ForEach-Object { Split-Path -Leaf $_ }) -join ', ') + ')')
+}
 
 # 4. patches (each must match exactly once)
 function Edit-Text([string]$file, [string]$old, [string]$new) {
@@ -150,7 +168,7 @@ Edit-Text 'init.lua' 'g_app.setOrganizationName("otcr");' 'g_app.setOrganization
 # built and the git commit; "+" when the tree had changes not committed yet)
 $gitHead = (& "$R\tools\git\cmd\git.exe" -C $R rev-parse --short=8 HEAD).Trim()
 $gitDirty = [bool](& "$R\tools\git\cmd\git.exe" -C $R status --porcelain -- deploy/ltc)
-$buildId = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $gitHead + $(if ($gitDirty) { '+' } else { '' })
+$buildId = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $gitHead + $(if ($gitDirty) { '+' } else { '' }) + $(if ($TestMods.Count -gt 0) { ' test' } else { '' })
 Edit-Text 'init.lua' 'g_app.setOrganizationName("lunarisot");' ('g_app.setOrganizationName("lunarisot");' + "`nLUNARIS_VERSION = `"$Version`"`nLUNARIS_BUILD = `"$buildId`"")
 Edit-Regex 'modules\client_background\background.lua' '(?s)clientVersionLabel:setText\(g_app\.getName\(\).*?g_app\.getBuildArch\(\)\)' "clientVersionLabel:setText('Lunaris Client ' .. LUNARIS_VERSION .. ', build ' .. LUNARIS_BUILD) -- Lunaris Client (was OTClient's ""Rev 0.000 (desenv)"")"
 # the bot is gone, so the mod loader must not ask for it; nor the client for the terminal
