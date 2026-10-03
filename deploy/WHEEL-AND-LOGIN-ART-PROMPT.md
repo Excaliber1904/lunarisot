@@ -85,7 +85,24 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - Run the UI in `addEvent`, outside the parse.
    - Keep `g_game.onDestinyWheel` firing for other modules.
    - Test that a message sent right after a 0x5F still arrives.
-2. **The wheel's data, generated from our server's source,** like `helper_data.lua`, never typed by hand, for all five
+2. **A prototype first, on PC and the Android emulator** (WHEEL-RESEARCH section 3, "Building the window in OTClient
+   4.1"), before building it all. Check:
+   - which way rotation turns, and its pivot;
+   - how late image changes show without a repaint;
+   - long press and slow drag on Android;
+   - how soft the phone's 1.5x scale looks;
+   - the frame time (Ctrl+Alt+D).
+
+   Then build it as the research recommends:
+   - a base picture;
+   - 36 slice sprites coloured by state;
+   - rotated ring sprites for partly filled slices;
+   - edge and icon layers;
+   - one hit layer that works out the slice from the angle and radius;
+   - real widgets for the vessels and the centre.
+
+   The art comes in 2-3 sizes drawn 1:1 (about 523, 431 and 361 px), with a phone layout in `wheel.mobile.otui`.
+3. **The wheel's data, generated from our server's source,** like `helper_data.lua`, never typed by hand, for all five
    vocations, the monk too. The values sit in C++ tables (`io_wheel.cpp`, `wheel_gems.cpp`, `player_wheel.cpp`), so
    the generator reads that source text, and its test proves every value was found. It covers:
    - slices, maximum points, the server's own neighbour lists and minimum totals;
@@ -94,7 +111,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - basic and supreme mods with values per vocation, grade multipliers, costs;
    - gem and fragment item ids, scroll names.
    A `run.ps1` test fails when the client's data and the server's source no longer match.
-3. **The Wheel tab.**
+4. **The Wheel tab.**
    - **Layout:** the wheel with its four coloured domains, and beside it:
      - the selected slice: its name, points out of its maximum, what each point gives this vocation, its perk, and
        why it is locked if it is;
@@ -140,7 +157,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - not enough points;
      - a slice not connected yet.
    - **A wheel over its limit** (after a level was lost; server bug 13) is shown, with how to fix it.
-4. **The Gem Atelier tab.**
+5. **The Gem Atelier tab.**
    - **What it shows:**
      - the gems still to reveal, by quality: carried only (the stash doesn't count; say so);
      - gold: the bank and carried;
@@ -162,7 +179,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      limit, but its actions reach only the first 256 gems.
    - **Check everything before sending** (gold, gems, fragments, lock), because the server fails silently and can
      take the gold first (bug 15).
-5. **The Fragment Workshop tab.**
+6. **The Fragment Workshop tab.**
    - The vocation's 46 basic and 23 supreme mods, with their grade shown as I-IV (Canary counts 0-3).
    - Each mod's value now and at the next grade, and the cost (gold plus fragments).
    - The fragments owned (inventory plus stash).
@@ -172,7 +189,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - Real Tibia caps a mod on a gem at the grade of the mods before it; **our server doesn't**. Show what our server
      does, and ask me whether to match real Tibia (WHEEL-RESEARCH 2.12).
    - **Send only mod ids that came in the server's grade lists** (security bug 1).
-6. **Presets.**
+7. **Presets.**
    - Saved per character in `g_settings`, like the Helper.
    - New, copy, rename, delete (never the last one).
    - The list shows each preset's points.
@@ -182,7 +199,7 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - **Check imported codes against our 15.11 wheel:** tibia.com's planner follows the live game, which changed the
      wheel in June 2026. Show what doesn't fit instead of failing silently.
    - Loading a preset fills the editor; Apply and the temple rule still apply.
-7. **Help for new players.**
+8. **Help for new players.**
    - A short "How It Works" for the first open, which can be opened again with "?". In plain words with small
      pictures, it covers:
      - where points come from;
@@ -192,25 +209,31 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - temples and Apply.
    - Labels and buttons in Title Case. In-game messages follow the in-game text style.
    - Include the tooltip players miss elsewhere: resistances stack by multiplying.
-8. **Entry points.**
+9. **Entry points.**
    - A top-bar button, and a key in the client's key bindings (changeable).
    - The Cyclopedia's wheel button.
    - "Show Wheel" in Inspect only for your own character (the server refuses others).
    - Ask the server again (0x61) when the level or the gold changes, or after a scroll is used, while the window is
      open: the server never pushes these.
-9. **Phone and small windows.**
+10. **Phone and small windows.**
    - It works by touch:
      - one panel at a time;
      - targets of 44-48 px;
      - a quadrant zoom or a list view for the thin rim slices;
      - details in a panel, never on hover alone.
    - It fits the phone layout (1600x720 at the default 1.5x scale) and the smallest PC window (1020x644).
-10. **Stability.**
+11. **Stability.**
     - Dense arrays and 65535 for "no gem" when calling `sendApplyWheelPoints`.
     - A save at least 1 s after any other UI action, and gem actions 250 ms apart. On "You are exhausted.", ask for
       the wheel again.
     - Treat gem indexes as positions that change after every reveal or dismantle.
     - Never call `g_game.reportRuleViolation` (it sends 0xE7, which our server reads as a gem action).
+    - **Act on `onMouseRelease`,** with your own record of the press: Android's long press can leave the pressed
+      widget set and fire `onClick` twice.
+    - **Use our own tooltip cards:** the corelib tooltip shows text only and runs off the screen at a HUD scale over 1.
+    - **End each batch of image changes with a setter that repaints** (opacity, icon or rotation): image setters
+      don't repaint.
+    - **Anchor widgets only to their parent:** two widgets anchored to each other crash the client.
     - Handle 256+ gems: actions only reach the first 256, so say so.
     - Keep OTClient's crash pitfalls in mind (memory otclient-ltc).
 

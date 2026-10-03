@@ -635,6 +635,110 @@ The C++ is byte-identical between 4.1 and main for all of this. So a wheel writt
 - **Raw sending:** `OutputMessage.create()` with `addU8/16/32`, then `g_game.getProtocolGame():send(msg)`. Check `g_game.isOnline()` yourself.
 - **Never call `g_game.reportRuleViolation`:** it also writes 0xE7, which our server would read as a gem action.
 
+### Building the window in OTClient 4.1 (UI research, from its C++ at tag 4.1 and the release's modules)
+
+**What OTUI and Lua can do**
+
+Images:
+- clip (sprite sheets), tint (`image-color`), opacity, rect and offset;
+- fixed ratio, smooth, auto-resize, 9-slice, tiling, APNG.
+- Tint only multiplies, so it darkens and never brightens.
+- `image-smooth` is chosen when the texture **loads**, and it is shared by every widget using that file. Call
+  `setImageSmooth` before `setImageSource`, and use one setting per file.
+
+Rotation:
+- `rotation:` / `setRotation(deg)` turns the widget and its children around its centre. There is no scale, flip or
+  skew.
+- The hit test stays the unrotated rectangle.
+- The pivot is 0.5-1 px off centre (odd sizes are better).
+- Which way positive degrees turn wasn't checked.
+
+**What it can't do**
+- **No drawing primitives or draw callbacks.** Every arc and ring is an image.
+- **Shaders on widgets exist but don't fit the wheel:** atlas texture coordinates, no custom uniforms, a forced redraw
+  20 times a second, and raw-pointer timing.
+
+**Input**
+- **Mouse handlers:** `onMousePress/Release(self, pos, button)`, `onMouseMove(self, pos, moved)` and
+  `onHoverChange`, all in UI pixels.
+- **Hit tests are rectangles only.** Use one transparent hit layer and work out the slice from the angle and radius
+  in Lua (`math.atan2`, as the release's joystick does).
+- **Hover goes to only the topmost non-phantom widget,** so per-slice hover is worked out in `onMouseMove`.
+- **Modifier keys:** `g_keyboard.isShiftPressed/isCtrlPressed/isAltPressed`, always false on phones.
+
+**Android touch** (`androidwindow.cpp`, read from source; test on the emulator)
+- A touch is the left button, and there is **no hover**.
+- A press held over 500 ms comes back as a **right** release. This is unreliable: finger jitter over 15 px between
+  moves counts as a drag. A slow drag can end as a right release, which loses the drop.
+- After a long press the pressed widget stays set, so the next tap fires `onClick` twice. **Do actions in
+  `onMouseRelease`, with your own record of the press.**
+- A second finger makes the pointer jump.
+- Tooltips never show while a button is down.
+- Double-tap is impractical (a 200 ms window).
+- A drag starts after 4 px.
+
+**Scaling**
+- The whole UI is drawn into a framebuffer of window size ÷ HUD scale, then stretched with bilinear filtering. So at
+  the phones' 1.5x everything is equally soft, and 2x art gains nothing.
+- **Draw the art 1:1 at the size it is shown**, with bold shapes (strokes of 2 px or more, no text baked in).
+- **Ship 2-3 sizes**, for example about 523, 431 and 361 px, picked from the root's height and again on
+  `onGeometryChange`.
+- A phone at 1.5x is about 1066x480 UI pixels, so a 522 px wheel doesn't fit; about 360 does.
+- `g_ui.displayUI('wheel')` also looks for `wheel.mobile.otui` and `wheel.android.otui` for a phone layout.
+- Read the scale with `g_window.getDisplayDensity()`.
+- Phone buttons should be at least 36-40 UI pixels.
+
+**Performance**
+- **Redraws:** the UI redraws about 10 times a second when idle, and at once after `repaint()`.
+- **Image setters** (`setImageSource/Clip/Color/Rect`) **don't** repaint: end each batch with a setter that does
+  (opacity, icon, rotation).
+- **About 150 widgets is cheap:** create them once on the first open, change only what changed, and use
+  `disableUpdateTemporarily()` for bulk work.
+- **Keep animations short** (`g_effects.fadeIn/fadeOut/startBlink`, or `scheduleEvent` steps). Avoid APNG, particles
+  and shaders on phones.
+- **Sheets:** keep them at 2,048 px or less (the atlas size), with 2 px gaps.
+- **Debug info:** Ctrl+Alt+D shows the UI's draw time.
+
+**Tooltips**
+- The corelib tooltip shows text only (coloured, with `[color=...]`), and only for the hovered widget, never on touch.
+- **It can run off the screen at a HUD scale over 1:** it compares UI pixels with physical ones.
+- Build our own tooltip card (a phantom panel moved in `onMouseMove`, kept inside `rootWidget:getSize()`), and a fixed
+  details card on phones.
+
+**Lists**
+- Tabs (`UITabBar`): only the open tab's panel is in the tree, so build the Atelier and Workshop panels on their
+  first `onTabChange`.
+- Scroll areas scroll with the mouse wheel only: add drag-to-scroll for touch, and ignore the click that ends a drag.
+- Reuse rows (`ObjectPool`), page long lists, and debounce filters (`game_stash.lua` shows all three).
+- For gems, offer **tap-to-socket as well as drag**.
+
+**The recommended build** (B + A, with C for partly filled slices):
+1. `base`: one static picture, S×S.
+2. `fill[36]`: one trimmed sprite per slice from a single sheet, coloured by state with `image-color`.
+3. `part[36]`: for a partly filled slice, its ring's one sprite rotated into place and clipped from the inner edge.
+   An area-to-height table per ring keeps the filled area true to the points.
+4. `edge[36]`: an outline or glow sprite. Opacity shows the state: none, "can take points", or hovered/selected.
+5. `icon[36]`: a 32 px glyph at the slice's centre point; spell icons come from `spell-icons-32x32` (2.13).
+6. `hit`: one transparent layer that works out the slice from the angle and radius.
+7. `vessel[4]` and `centre`: real widgets above `hit`.
+
+That is about 150 widgets. All are anchored to the top left of the parent; never anchor two widgets to each other (a
+crash).
+
+**The art script** makes, for each size S:
+- `base_S.png`;
+- `sheet_S.png`;
+- `wheel_geometry_S.lua`:
+  - per slice: id, ring, quarter, rects, clips, centre point, angles and radii;
+  - per ring: the area-to-height table.
+
+**Prototype first, on PC and the emulator:**
+- which way rotation turns, and the pivot error;
+- how late image changes show without a repaint;
+- long press and slow drag on Android;
+- how soft 1.5x looks;
+- the frame time.
+
 ### Keep working
 - **The module name `game_wheel` and its `toggle()`.** `game_cyclopedia\tab\character\character.otui:182` calls `modules.game_wheel.toggle()`, and `game_interface\interface.otmod:59` loads it.
 - **"Show Wheel" in Inspect:** hide it for other players, since the server refuses (`game_inspect\inspect.lua` 556-562).
