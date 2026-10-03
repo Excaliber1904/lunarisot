@@ -131,6 +131,14 @@ local function captureSpells(path)
 	for _, kind in ipairs({ "Action", "MoveEvent", "CreatureEvent", "GlobalEvent", "TalkAction", "EventCallback" }) do
 		env[kind] = inert
 	end
+	-- a misspelt constant is nil in Lua, and setParameter(nil, value) quietly sets parameter 0 instead: counted
+	local function nilKey(method, key)
+		if method == "setParameter" and key == nil then
+			record.nilParams = (record.nilParams or 0) + 1
+			return true
+		end
+		return false
+	end
 	env.createCombatArea = function(area, diagonal)
 		return { area = area, diagonal = diagonal }
 	end
@@ -140,8 +148,9 @@ local function captureSpells(path)
 		return setmetatable(combat, {
 			__index = function(self, method)
 				return function(_, a, b)
-					-- (a nil key is a script's own typo, e.g. inflict_wound.lua's COMBATPARAM_USECHARGES)
-					if method == "setParameter" and a ~= nil then
+					if nilKey(method, a) then
+						return true
+					elseif method == "setParameter" then
 						self.params[a] = b
 					elseif method == "setArea" then
 						table.insert(self.areas, a)
@@ -155,7 +164,14 @@ local function captureSpells(path)
 		if conditionType ~= nil then
 			record.conditions[conditionType] = true
 		end
-		return inert()
+		return setmetatable({}, {
+			__index = function(_, method)
+				return function(_, a)
+					nilKey(method, a)
+					return true
+				end
+			end,
+		})
 	end
 	env.Spell = function(kind)
 		local spell = { kind = kind, calls = {}, vocations = {} }
@@ -421,10 +437,17 @@ return function(t, write)
 		return name
 	end
 	data.spells, data.runes = {}, {}
-	local errors = {}
+	local errors, nilParams, scanned = {}, {}, 0
+	local function noteNilParams(path, record)
+		scanned = scanned + 1
+		if record.nilParams then
+			table.insert(nilParams, path .. " (" .. record.nilParams .. ")")
+		end
+	end
 	local function addSpells(dir)
 		for _, path in ipairs(listFiles(dir)) do
 			local record = captureSpells(path)
+			noteNilParams(path, record)
 			if record.error then
 				table.insert(errors, path .. ": " .. record.error)
 			end
@@ -471,6 +494,14 @@ return function(t, write)
 		addSpells(dir)
 	end
 	t.check(#errors == 0, "every spell and rune script ran with the stand-ins" .. (#errors > 0 and (": " .. table.concat(errors, " | ")) or ""))
+	-- the other spells too (conjuring, house, party, familiars, monsters): no parameter by a misspelt name
+	-- (inflict_wound.lua said COMBATPARAM_USECHARGES until 2026-10-02, which set the damage type instead)
+	for _, dir in ipairs({ "data/scripts/spells/conjuring", "data/scripts/spells/familiar", "data/scripts/spells/house", "data/scripts/spells/party", "data-otservbr-global/scripts/spells/monster" }) do
+		for _, path in ipairs(listFiles(dir)) do
+			noteNilParams(path, captureSpells(path))
+		end
+	end
+	t.check(#nilParams == 0 and scanned > 700, string.format("no spell or rune script names a parameter that does not exist (%d scripts)", scanned) .. (#nilParams > 0 and (": " .. table.concat(nilParams, ", ")) or ""))
 	local counts = { heal = 0, haste = 0, attack = 0 }
 	for _, entry in pairs(data.spells) do
 		counts[entry.kind] = counts[entry.kind] + 1
