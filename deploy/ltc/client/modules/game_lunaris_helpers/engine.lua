@@ -434,6 +434,19 @@ local function watchKills(at)
 	end
 end
 
+-- our own attack stops as soon as attacking may not go on (away, a team check, paused, an arena, auto-target off);
+-- an attack the player started by hand stays the player's
+local function releaseTarget(allowed)
+	if ourTarget and not allowed then
+		local attacking = g_game.getAttackingCreature()
+		if attacking and attacking:getId() == ourTarget then
+			g_game.cancelAttack()
+			note("stop attacking")
+		end
+		ourTarget, targetLostAt = nil, nil
+	end
+end
+
 local function autoTarget(player, at)
 	if not settings.target.on then
 		ourTarget = nil
@@ -660,13 +673,14 @@ function tick()
 	if onHelperTick then
 		onHelperTick()
 	end
-	if paused or inPvpZone then
-		return
-	end
 	local away = presenceAwayMillis()
 	local present = away < awayAttackMillis
 	local awake = away < awayAllMillis
 	local inPz = player:hasState(PlayerStates.Pz)
+	releaseTarget(settings.target.on and present and not inPz and not paused and not inPvpZone and not teamCheckPending())
+	if paused or inPvpZone then
+		return
+	end
 	if awake then
 		local potionUsed = healing(player, at)
 		if not potionUsed then

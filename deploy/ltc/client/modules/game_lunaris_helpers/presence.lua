@@ -10,9 +10,22 @@ local lastInput = 0
 local lastMouse
 local pollEvent
 local watched = {}
+local testMode = false -- tests: real keys and mouse are ignored, only presenceTouch() counts
 
 function presenceTouch()
 	lastInput = g_clock.millis()
+end
+
+local function realInput()
+	if not testMode then
+		presenceTouch()
+	end
+end
+
+-- for tests (the Helper suite): ignore the real keyboard and mouse, so the away times can be tested while someone uses
+-- the computer
+function presenceTestMode(on)
+	testMode = on and true or false
 end
 
 function presenceAwayMillis()
@@ -20,7 +33,7 @@ function presenceAwayMillis()
 end
 
 local function seen()
-	presenceTouch()
+	realInput()
 	return false -- never takes the event: the game handles it as usual
 end
 
@@ -46,12 +59,12 @@ local function poll()
 	pollEvent = scheduleEvent(poll, POLL)
 	local mouse = g_window.getMousePosition()
 	if lastMouse and (mouse.x ~= lastMouse.x or mouse.y ~= lastMouse.y) then
-		presenceTouch()
+		realInput()
 	end
 	lastMouse = mouse
 	for key = FirstKey + 1, LastKey do
 		if g_window.isKeyPressed(key) then
-			presenceTouch()
+			realInput()
 			break
 		end
 	end

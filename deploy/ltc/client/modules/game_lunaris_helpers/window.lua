@@ -929,6 +929,7 @@ local function onGameStart()
 	presenceWatchGame()
 	if not statusButton and modules.game_interface then
 		statusButton = g_ui.createWidget("HelperStatusButton", modules.game_interface.getMapPanel())
+		statusButton:setId("helperStatus")
 		statusButton.onClick = togglePause
 	end
 	lastState = nil
@@ -956,6 +957,7 @@ local function onGameEnd()
 end
 
 function init()
+	g_ui.importStyle("helper_styles")
 	engineInit()
 	presenceStart()
 	connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })

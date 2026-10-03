@@ -1,0 +1,48 @@
+// The Helper's styles used outside its window (loaded when the module starts): the rules note the first time
+// attacking is turned on, and the status button on the game screen.
+
+// the first time attacking is turned on: what the Helper may do (D43)
+HelperRulesWindow < LunarisWindow
+  size: 420 252
+  @onEscape: self:destroy()
+
+  Panel
+    id: lines
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 40
+    margin-left: 18
+    margin-right: 18
+    layout:
+      type: verticalBox
+      spacing: 4
+      fit-children: true
+
+  LunarisDarkButton
+    id: cancel
+    !text: tr('Not Now')
+    size: 100 26
+    anchors.bottom: parent.bottom
+    anchors.right: ok.left
+    margin-bottom: 14
+    margin-right: 8
+
+  LunarisGoldButton
+    id: ok
+    !text: tr('I Understand')
+    size: 130 26
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 14
+    margin-right: 18
+
+// the Helper's state on the game screen (tap to pause or resume; phones have no pause key)
+HelperStatusButton < LunarisDarkButton
+  size: 150 26
+  ttf-font-size: 13
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 6
+  margin-left: 6
+  !tooltip: tr('Pause or resume the Helper')
