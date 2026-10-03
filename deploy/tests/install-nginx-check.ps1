@@ -49,6 +49,9 @@ foreach ($name in $sites.Keys) {
 	Check ($s.Contains('limit_req_zone $tibiaot_login_key zone=tibiaot_login') -and $s.Contains('limit_req zone=tibiaot_login burst=') -and $s.Contains('limit_req zone=tibiaot_create burst=') -and $s.Contains('limit_req zone=tibiaot_captcha burst=') -and $s.Contains('limit_req zone=tibiaot_admin burst=') -and $s.Contains('"~^POST:/(index\.php/)?account/create"') -and $s.Contains('limit_req zone=tibiaot_outfit burst=') -and $s.Contains('"~^/outfit" $binary_remote_addr;')) "${name}: rate limits for login, sign-up, captcha, admin and outfit drawing (POSTs only for the account pages)"
 	Check ($s.Contains('location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt;')) "${name}: the certificate check path is served"
 	Check ($s.Contains('location = /login.php {') -and $s.Contains('proxy_pass http://127.0.0.1:8088/login.php;')) "${name}: the game client login still goes to the login server"
+	# the website polish (2026-10-02): the theme's text files compressed, its pictures, fonts and styles cached a week
+	Check ($s.Contains('gzip on;') -and $s.Contains('gzip_types text/css application/javascript text/javascript image/svg+xml text/plain;')) "${name}: CSS, scripts and SVG compressed"
+	Check ([regex]::IsMatch($s, 'location ~\* \^/\(images/\(lunaris\|items\|monsters\|outfits\|store\|payments\)\|templates/\[a-z0-9_-\]\+\)/\.\+\\\.\(png\|gif\|jpe\?g\|webp\|svg\|ico\|ttf\|css\)\$ \{\s*expires 7d;\s*try_files \$uri =404;\s*\}') -and -not $s.Contains('images/guilds')) "${name}: the site's pictures, fonts and styles cached a week (not uploaded guild logos)"
 }
 Check (-not $sites['http'].Contains('Strict-Transport-Security') -and $sites['http'].Contains('listen 80;') -and -not $sites['http'].Contains('listen 443')) 'http: no HSTS, plain HTTP site'
 foreach ($name in 'https', 'https-admin') {

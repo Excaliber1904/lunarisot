@@ -506,6 +506,14 @@ ${redirect_server}server {
 	server_tokens off;
 	limit_req_status 429;
 
+	# Compression for the theme's text files (lunaris.css, the night scene's SVG layers, scripts); the pictures (WebP,
+	# PNG, GIF) are compressed already, and nginx compresses HTML by default.
+	gzip on;
+	gzip_vary on;
+	gzip_comp_level 5;
+	gzip_min_length 1024;
+	gzip_types text/css application/javascript text/javascript image/svg+xml text/plain;
+
 	add_header X-Content-Type-Options "nosniff" always;
 	add_header X-Frame-Options "SAMEORIGIN" always;
 	add_header Referrer-Policy "strict-origin-when-cross-origin" always;
@@ -530,6 +538,14 @@ ${redirect_server}server {
 
 	# Client download (not /downloads/, which is MyAAC's Downloads page).
 	location /files/ { try_files \$uri =404; }
+
+	# The site's own pictures (the night scene, the moon, item and creature sprites, drawn outfits) and the theme's
+	# fonts and stylesheets: kept by browsers for a week (a stylesheet's address carries its change time, so a new one
+	# reaches visitors at once). Uploaded guild logos are left out (a new logo keeps its file name).
+	location ~* ^/(images/(lunaris|items|monsters|outfits|store|payments)|templates/[a-z0-9_-]+)/.+\.(png|gif|jpe?g|webp|svg|ico|ttf|css)\$ {
+		expires 7d;
+		try_files \$uri =404;
+	}
 
 	# The admin panel: rate-limited, and only from --admin-ip addresses when a list is set.
 	location ^~ /admin {
