@@ -228,8 +228,8 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
   - the Helper suite;
   - `p4_android_apk.ps1` (its stub check changes) and `p4_downloads_page`.
 - **Pictures** of every tab at 1280x800, 1020x644 and the phone layout.
-- **On my phone over the USB cable** (adb, D53), when I'm available: the wheel by touch, plus the Helper's touch and
-  drag test that is still open.
+- **On the Android emulator** (`LunarisPhone`, D53): the wheel by touch, plus the Helper's touch and drag test that is
+  still open. Pictures and `adb logcat` with no errors.
 
 ## Part 2: the login background (two options)
 
@@ -292,12 +292,17 @@ whether the client should rotate between them or let players pick.
   its later `local function` fails. Run it alone while working.
 - **`tools\oxipng\oxipng.exe`:** shrinks PNG art without loss. Use it on the new background and the wheel's art (the
   phone app loads all art into memory).
-- **`tools\android-sdk\platform-tools\adb.exe`:** the phone test over a USB cable, no VPS needed.
-  - `adb install -r <apk>`, and `adb logcat` for crashes.
-  - `adb reverse tcp:8088 tcp:8088`, and the same for 7171, 7172 and 8080: the phone's 127.0.0.1 then reaches this
-    PC's servers.
-  - I turn on USB debugging on my phone first.
+- **The Android emulator** (`tools\android-sdk`, test phone `LunarisPhone`, Android 14), since I have no Android
+  phone. It runs our ARM64 app through the image's translation, and needs Windows Hypervisor Platform turned on (I do
+  it; check with `tools\android-sdk\emulator\emulator.exe -accel-check`).
+  - Start it with `emulator.exe -avd LunarisPhone`, setting `ANDROID_AVD_HOME=tools\android-sdk\avd` and
+    `ANDROID_SDK_ROOT=tools\android-sdk`.
+  - Then use `tools\android-sdk\platform-tools\adb.exe`:
+    - `adb install -r <apk>`, and `adb logcat` for crashes;
+    - `adb reverse tcp:8088 tcp:8088`, and the same for 7171, 7172 and 8080: the phone's 127.0.0.1 then reaches this
+      PC's servers.
   - Android may refuse plain HTTP to the login server; if it does, report it and recommend a fix.
+  - The same adb steps work for a real phone over USB.
 - **Already here, not downloaded:** Visual Studio Build Tools 2022 (`C:\CrystalBuildTools`, from my side project).
   Use them only if I approve engine fixes, and ask first.
 - **AI image tools:** Canva works now. Figma Weave needs me to link my account; SpriteCook needs my sign-in.
