@@ -7,8 +7,8 @@ Everything below the line is the prompt.
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`): an Optional PvP server on Canary 3.6.1 (client
 15.11) with a MyAAC 2.0 website, opening Sat 12 Dec 2026. This chat has one job, **website only**: make the site look
-as polished and modern as RubinOT's (rubinot.com.br, our model server) while keeping our own identity, and rebuild the
-character page.
+as polished and modern as RubinOT's (rubinot.com.br, our model server) while keeping our own identity, rebuild the
+character page, and give the home page a News Ticker and News section like RubinOT's.
 
 My words (2026-10-02): "I love our layout but for example Rubin ot's website have like a nice header design around its
 edges and what should be centered is centered. ... We need to use modern designs like they do. ... I also want
@@ -83,7 +83,7 @@ speed. Use subagents where they save time (the RubinOT study, the page audit, ch
    list what to change, page by page, in the same section.
 3. **Build the direction** on a style guide first (a page only admins can open, or a static HTML file in `logs/`): the
    new frame, box title band, side box, buttons, menu, tiles, tabs and tables in our colours, then 2-3 real pages
-   restyled (home, a character page, Moon Hunts). Send me screenshots (SendUserFile) with 2-3 options where taste
+   restyled (home with the News Ticker and News of Part 4, a character page, Moon Hunts). Send me screenshots (SendUserFile) with 2-3 options where taste
    matters (the frame ornament, the title band, the menu buttons), recommended first. 🛑 Wait for my pick (if I am away
    and have delegated, take the recommended option and mark it "to confirm"). Record the picks as a new decision
    number in the tracker (the next free D number; D47 was the last on 2026-10-02, check again).
@@ -140,17 +140,41 @@ speed. Use subagents where they save time (the RubinOT study, the page audit, ch
   against the database), every equipment slot against the database (`player_items`), the tabs, owned outfits and mounts
   checked against the database for a test character, nothing escaped wrongly, and the phone layout.
 
-## Part 4: other improvements (my recommended list; confirm it with me at the 🛑 in Part 1)
+## Part 4: the home page's middle: a News Ticker, then the News (I asked for it)
+
+My picture of RubinOT's home page: `logs/reference/rubinot-news-ticker-and-news.jpg` (open it; it is not committed).
+My words: "I also like this middle section for the news ticker and news after it, see if we can do something similar,
+the countdown can stay but it'll go away after launch to open up space for this."
+
+- **A News Ticker box** (title band with an icon, like every box): the latest short news, one row each: a small
+  category icon, the date ("1 Oct 2026"), the title in bold in brackets, then the start of the text cut with "..." on
+  one line, and a ">" at the end; the whole row is a link to that news; rows alternate softly and light up on hover.
+  On phones: the date above the title, the text cut to one or two lines, no sideways scrolling. Use MyAAC's own
+  tickers (news type "ticker", `system/pages/news.php`; setting `core.news_ticker_limit`) and/or the newest news
+  titles: decide which and say why.
+- **Then a News box:** the newest post featured (its icon and title, the text, pictures), older posts below or behind
+  "Older News". Long posts are split into sections by **our own divider** (for example a thin gold line with a small
+  moon in the middle: inline SVG or CSS, never RubinOT's vine and arrow), and lists look neat.
+- **Category icons:** MyAAC's news icons (`images/news/`) may be tibia.com art (a Phase 5 finding: still to review);
+  draw or pick our own (item sprites from the client work well, as on our other pages).
+- **The countdown:** keep the launch box with the countdown on top until the launch moment (Sat 12 Dec 2026, 00:00 US
+  Eastern, `plugins/lunaris-site/lib/Landing.php`). **At launch it goes away** (today it turns into "LunarisOT Is
+  Open" with the players online: drop that; the top strip and the Players Online box already show the count), so the
+  News Ticker and the News lead the page. Check both states (set the clock in a test, never the PC's clock).
+- Where the other landing sections go (Join in 3 Steps, the four pillars, At a Glance, the Founder Packs while they are
+  sold, D-W8): propose an order before and after the launch, with screenshots, at the 🛑 in Part 1.
+- Update `deploy/tests/p5_landing_page.php` (before and after the launch) and add the ticker and news checks.
+
+## Part 5: other improvements (my recommended list; confirm it with me at the 🛑 in Part 1)
 
 1. **Today's Boosted** as two framed tiles (like RubinOT's Boosted box), title still centred.
-2. **News:** news cards with a category icon and the date; a compact latest-news strip on the home page.
-3. **Highscores:** a podium for the top 3 with their animated outfits above the table; vocation filter chips.
-4. **A Guides box** on the right linking our Library pages (Server Info, Creatures, Moon Hunts, Event Schedule), like
+2. **Highscores:** a podium for the top 3 with their animated outfits above the table; vocation filter chips.
+3. **A Guides box** on the right linking our Library pages (Server Info, Creatures, Moon Hunts, Event Schedule), like
    RubinOT's Wiki box.
-5. **Guilds and houses:** the guild logo in a frame and members in a modern table with outfits; houses as cards.
-6. **A friendly 404 and error box** in the theme (Phase 5 finding (17): MyAAC's error box still names tibia.com's frame
+4. **Guilds and houses:** the guild logo in a frame and members in a modern table with outfits; houses as cards.
+5. **A friendly 404 and error box** in the theme (Phase 5 finding (17): MyAAC's error box still names tibia.com's frame
    pictures in its HTML).
-7. **Empty states** in plain words everywhere ("No deaths yet.", "Nobody online right now.").
+6. **Empty states** in plain words everywhere ("No deaths yet.", "Nobody online right now.").
 
 Not in this chat: a Char Bazaar (Canary has none), more languages (D4, later), and the chat 2 rows already in the
 tracker (player changelog, support page, crypto research), unless I add them.
@@ -172,4 +196,4 @@ tracker (player changelog, support page, crypto research), unless I add them.
 - **Tracker:** one row per part in LAUNCH-PLAN.md (Phase 5) with commits and tests; anything not fixed on the spot
   goes into the Phase 5 findings; a D number for each decision I make.
 - **At the end:** update the memory note website-page-design, and send me a short summary with before and after
-  screenshots of the home page, a character page and Moon Hunts at both widths.
+  screenshots of the home page (before and after the launch), a character page and Moon Hunts at both widths.
