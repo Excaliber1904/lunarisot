@@ -507,11 +507,17 @@ function V.drawPoints()
 		scrolls = scrolls + (scroll.points or 0)
 	end
 	local monk = w.monkBonus or 0
-	WheelUI.pair(card, tr("From Levels"), WheelTexts.number(s.points))
-	WheelUI.pair(card, tr("Promotion Scrolls"), WheelTexts.number(scrolls))
-	WheelUI.pair(card, tr("The Way of the Monk"), WheelTexts.number(monk))
-	WheelUI.pair(card, tr("Grade IV Mods"), WheelTexts.number(s.gradeIV))
-	WheelUI.rule(card)
+	local compact = state.metrics.compactPoints
+	if compact then
+		-- (beside the smaller wheel: the sources on one line under the totals)
+		WheelUI.lines(card, "Levels " .. WheelTexts.number(s.points) .. ", scrolls " .. WheelTexts.number(scrolls) .. ", The Way of the Monk " .. WheelTexts.number(monk) .. ", grade IV mods " .. WheelTexts.number(s.gradeIV) .. ".", "WheelNoteLine", nil, state.metrics.cardInner)
+	else
+		WheelUI.pair(card, tr("From Levels"), WheelTexts.number(s.points))
+		WheelUI.pair(card, tr("Promotion Scrolls"), WheelTexts.number(scrolls))
+		WheelUI.pair(card, tr("The Way of the Monk"), WheelTexts.number(monk))
+		WheelUI.pair(card, tr("Grade IV Mods"), WheelTexts.number(s.gradeIV))
+		WheelUI.rule(card)
+	end
 	WheelUI.pair(card, tr("Total"), WheelTexts.number(WheelModel.available(s)), "#f2e2b4")
 	WheelUI.pair(card, tr("Spent"), WheelTexts.number(WheelModel.spent(s)))
 	local unused = WheelModel.unused(s)

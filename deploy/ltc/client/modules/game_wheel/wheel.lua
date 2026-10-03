@@ -323,7 +323,8 @@ local function layout()
 		local height = math.min(root.height - 8, size + 100)
 		return { mobile = true, size = size, width = width, height = height, metrics = { cardInner = side - 22, listInner = side - 34, centre = size, tabHeight = height - 100 } }
 	end
-	return { mobile = false, size = size, width = size + 548, height = size + 124, metrics = { cardInner = 228, listInner = 216, centre = size, tabHeight = size + 40 } }
+	-- (on the smaller wheel the slice card is shorter and the points card compact, so both fit beside it)
+	return { mobile = false, size = size, width = size + 548, height = size + 124, metrics = { cardInner = 228, listInner = 216, centre = size, tabHeight = size + 40, sliceHeight = size >= 500 and 330 or 295, compactPoints = size < 500 } }
 end
 
 local function sizePanel(panel, L)
@@ -390,6 +391,10 @@ local function createWindow()
 	WheelAtelier.attach(state, actions)
 	WheelWorkshop.attach(state, actions)
 	WheelView.build(wheelPanel, state, actions)
+	local slicePanel = wheelPanel:recursiveGetChildById("slicePanel")
+	if slicePanel and L.metrics.sliceHeight then
+		slicePanel:setHeight(L.metrics.sliceHeight)
+	end
 	-- (connected last: adding the first tab selects it, and the tabs draw only once built)
 	connect(window.tabBar, { onTabChange = onTabChange })
 	fillPresets()
