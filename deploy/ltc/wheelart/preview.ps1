@@ -19,7 +19,7 @@ $slots = @{}
 foreach ($m in [regex]::Matches($geo, '\[(\d+)\] = \{ ring = (\d), domain = (\d), angle = ([\d.]+), from = [-\d.]+, to = [\d.]+, rect = \{ (-?\d+), (-?\d+), (\d+), (\d+) \}')) {
 	$slots[[int]$m.Groups[1].Value] = @{ ring = [int]$m.Groups[2].Value; domain = [int]$m.Groups[3].Value; angle = [double]$m.Groups[4].Value; x = [int]$m.Groups[5].Value; y = [int]$m.Groups[6].Value; w = [int]$m.Groups[7].Value; h = [int]$m.Groups[8].Value }
 }
-$colours = @{ a = @('#7cbf3a', '#c8365f', '#2a9fb8', '#9c45cf'); b = @('#45b873', '#b52a40', '#2a5cb4', '#b07ee6'); c = @('#22a35c', '#c4262f', '#2150d6', '#8a35d6') }[$Look]
+$colours = @{ a = @('#7cbf3a', '#c8365f', '#2a9fb8', '#9c45cf') }[$Look]
 $pad = 60
 $canvas = New-Object Drawing.Bitmap ($Size + 2 * $pad), ($Size + 2 * $pad)
 $g = [Drawing.Graphics]::FromImage($canvas)

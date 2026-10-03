@@ -1,11 +1,11 @@
 # wheelart/render.ps1 - draws the Lunaris Client's Wheel of Destiny art (wheel chat, D52): wheel.php writes the SVG
 # layers, headless Edge renders each one (as the website's art, tools/moonart/render.ps1), oxipng shrinks the PNGs
 # without loss (the phone app keeps all art in memory). Nothing is downloaded; everything is drawn from our own code.
-#   powershell -ExecutionPolicy Bypass -File deploy\ltc\wheelart\render.ps1 [-Looks a,b,c] [-Sizes 523,431,361]
+#   powershell -ExecutionPolicy Bypass -File deploy\ltc\wheelart\render.ps1 [-Looks a] [-Sizes 523,431,361]
 # Output: deploy\ltc\client\data\images\lunaris\wheel\<look>\{base,lines,sheet,deco}_<size>.png, the glyphs and gems
 # (wheel\icons_<cell>.png, wheel\gems_<cell>.png) and the layouts deploy\ltc\client\modules\game_wheel\wheel_geometry_<size>.lua
 # and wheel_icons.lua. Work files: logs\wheelart.
-param([string]$Looks = 'a,b,c', [string]$Sizes = '523,431,361')
+param([string]$Looks = 'a', [string]$Sizes = '523,431,361')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $php = "$R\tools\php\php.exe"

@@ -108,7 +108,16 @@ if ($FixBase) {
 	return
 }
 
-# 3. our overlay (helpers, wheel stub, art)
+# 3. our overlay (helpers, wheel, art). The wheel's art is drawn first when its scripts changed since the last drawing
+#    or it is missing (deploy/ltc/wheelart/render.ps1: our own PHP drawings rendered by headless Edge; not in git)
+$wheelArt = "$PSScriptRoot\client\data\images\lunaris\wheel"
+$wheelSource = Get-ChildItem "$PSScriptRoot\wheelart" -Recurse -File | Where-Object { $_.Extension -in '.php', '.ps1', '.svg' -and $_.Name -ne 'cip-icons.php' } |
+	Sort-Object LastWriteTimeUtc | Select-Object -Last 1
+$wheelPngs = @(Get-ChildItem $wheelArt -Recurse -File -Filter *.png -ErrorAction SilentlyContinue | Sort-Object LastWriteTimeUtc)
+if ($wheelPngs.Count -eq 0 -or $wheelPngs[0].LastWriteTimeUtc -lt $wheelSource.LastWriteTimeUtc) {
+	& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\wheelart\render.ps1"
+	if ($LASTEXITCODE -ne 0) { throw "the wheel's art could not be drawn (deploy/ltc/wheelart/render.ps1)" }
+}
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
 # 3b. test mods (test builds only)
 $TestMods = @($TestMods | ForEach-Object { $_ -split ',' } | Where-Object { $_ })

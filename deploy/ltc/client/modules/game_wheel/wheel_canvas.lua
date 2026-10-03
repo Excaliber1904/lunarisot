@@ -18,12 +18,10 @@ local MODULE = "/modules/game_wheel/"
 WheelCanvas.SIZES = { 523, 431, 361 }
 local GEM_CELL = { [523] = 30, [431] = 30, [361] = 30 }
 
--- the domains' colours in each look (Green, Red, Blue, Purple: top left, top right, bottom left, bottom right) and the
--- colour-blind palette (Okabe-Ito), the same as the art script's
+-- the domains' colours (Green, Red, Blue, Purple: top left, top right, bottom left, bottom right) in the look the owner
+-- chose (Classic Stone, D57) and the colour-blind palette (Okabe-Ito), the same as the art script's
 WheelCanvas.LOOKS = {
 	a = { name = "Classic Stone", colours = { [0] = "#7cbf3a", "#c8365f", "#2a9fb8", "#9c45cf" } },
-	b = { name = "Gold Moon", colours = { [0] = "#45b873", "#b52a40", "#2a5cb4", "#b07ee6" } },
-	c = { name = "Stained Glass", colours = { [0] = "#22a35c", "#c4262f", "#2150d6", "#8a35d6" } },
 }
 WheelCanvas.COLOUR_BLIND = { [0] = "#009e73", "#d55e00", "#56b4e9", "#cc79a7" }
 

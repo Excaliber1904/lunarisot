@@ -23,6 +23,10 @@
 # Build output
 /deploy/out/
 /deploy/bundle/
+# the Lunaris Client's wheel art: drawn by deploy/ltc/wheelart/render.ps1 when the client is built (build-ltc.ps1 step 3)
+/deploy/ltc/client/data/images/lunaris/wheel/
+/deploy/ltc/client/data/images/lunaris/wheel_button.png
+/deploy/ltc/client/data/images/lunaris/wheel_button_badge.png
 
 # Server: only the datapacks (engine source and binaries are the official v3.6.1 release)
 /server/*

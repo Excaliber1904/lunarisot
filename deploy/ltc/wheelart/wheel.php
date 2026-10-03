@@ -5,7 +5,7 @@
  * the shapes are computed from the wheel's layout (36 slices in five rings, the outer two rings only in the middle 60
  * degrees of each quarter, as the Standard Client lays them out, deploy/WHEEL-RESEARCH.md 7.1) and the colours are ours.
  *
- *   tools\php\php.exe deploy\ltc\wheelart\wheel.php <work dir> [--look a|b|c] [--sizes 523,431,361]
+ *   tools\php\php.exe deploy\ltc\wheelart\wheel.php <work dir> [--look a] [--sizes 523,431,361]
  *
  * For each size S and look it writes, into the work dir:
  *   base-<look>-<S>.svg     the plate: every slice in its empty look, the hub and the corner sockets
@@ -23,10 +23,10 @@ if (PHP_SAPI !== 'cli') {
 }
 $work = $argv[1] ?? '';
 if ($work === '' || (!is_dir($work) && !mkdir($work, 0775, true))) {
-	fwrite(STDERR, "usage: wheel.php <work dir> [--look a|b|c] [--sizes 523,431,361]\n");
+	fwrite(STDERR, "usage: wheel.php <work dir> [--look a] [--sizes 523,431,361]\n");
 	exit(2);
 }
-$looks = ['a', 'b', 'c'];
+$looks = ['a'];
 $sizes = [523, 431, 361];
 foreach ($argv as $i => $a) {
 	if ($a === '--look' && isset($argv[$i + 1])) {
@@ -122,7 +122,8 @@ function spriteBox(array $g, int $ring): array
 // ---- the looks ----------------------------------------------------------------------------------------------------
 // colours per domain (Green, Red, Blue, Purple): neighbours differ in lightness, so the domains read apart without
 // colour too; the client also has a colour-blind palette of its own. Every look has the engraved maze on its plate,
-// gold filigree in the gaps and the corners, and the round icon inlays.
+// gold filigree in the gaps and the corners, and the round icon inlays. The owner chose Classic Stone (D57, 2026-10-03;
+// Gold Moon and Stained Glass, the other two shown, are in the git history).
 const LOOKS = [
 	'a' => [ // Classic Stone: grey stone with an engraved maze and gold, colours of the real wheel's family (the closest)
 		'name' => 'Classic Stone',
@@ -130,20 +131,6 @@ const LOOKS = [
 		'line' => '#08080a', 'lineWidth' => 2.2, 'ringLine' => 'rgba(230,200,120,0.24)',
 		'slate' => '#27282d', 'empty' => 0.10, 'stone' => 0.08, 'domains' => ['#7cbf3a', '#c8365f', '#2a9fb8', '#9c45cf'],
 		'fill' => 'soft', 'hubRing' => '#d6b25c', 'maze' => ['rgba(0,0,0,0.42)', 'rgba(255,255,255,0.07)'],
-	],
-	'b' => [ // Gold Moon: our navy plate, gold rim and lines, jewel colours with a soft light
-		'name' => 'Gold Moon',
-		'plate' => ['#141c45', '#0a0f29'], 'rim' => '#d9b45a', 'rimDark' => '#7a5d22', 'notch' => '#0c1230',
-		'line' => '#060914', 'lineWidth' => 2.2, 'ringLine' => 'rgba(217,180,90,0.30)',
-		'slate' => '#141a36', 'empty' => 0.22, 'stone' => 0.06, 'domains' => ['#45b873', '#b52a40', '#2a5cb4', '#b07ee6'],
-		'fill' => 'soft', 'hubRing' => '#d9b45a', 'maze' => ['rgba(0,0,0,0.40)', 'rgba(150,170,255,0.06)'],
-	],
-	'c' => [ // Stained Glass: dark lead between the panes, deep glass colours with a mottled light
-		'name' => 'Stained Glass',
-		'plate' => ['#191b26', '#0b0c12'], 'rim' => '#d9b45a', 'rimDark' => '#5a4518', 'notch' => '#101118',
-		'line' => '#07080c', 'lineWidth' => 4.0, 'ringLine' => 'rgba(217,180,90,0.20)',
-		'slate' => '#18191f', 'empty' => 0.28, 'stone' => 0.07, 'domains' => ['#22a35c', '#c4262f', '#2150d6', '#8a35d6'],
-		'fill' => 'glass', 'hubRing' => '#a8822e', 'maze' => ['rgba(0,0,0,0.45)', 'rgba(255,255,255,0.05)'],
 	],
 ];
 

@@ -59,7 +59,7 @@ local function stateFrom(w, mode)
 		mobile = old and old.mobile or nil,
 		size = old and old.size or nil,
 		metrics = old and old.metrics or nil,
-		look = g_settings.getString(SETTINGS .. "/look", "a"),
+		look = "a", -- (Classic Stone, the owner's choice: D57)
 		colourBlind = g_settings.getBoolean(SETTINGS .. "/colourBlind", false),
 	}
 end
@@ -624,13 +624,11 @@ function openPreview(voc, level, demo)
 end
 
 -- ------------------------------------------------------------------------------------------- pictures and tests
--- the design pictures (deploy/ltc/login-shot.ps1 -Lua "modules.game_wheel.preview('Gem Atelier', 'b')"): a level 570
+-- the pictures (deploy/ltc/login-shot.ps1 -Lua "modules.game_wheel.preview('Gem Atelier')"; the second argument, once the
+-- look, is no longer used): a level 570
 -- druid with a planned wheel, gems and grades, shown as if live; in the game the window shows the character's own
-function preview(tabName, look, colourBlind, selected, mobile)
+function preview(tabName, _, colourBlind, selected, mobile)
 	forceMobile = mobile == true
-	if look then
-		g_settings.set(SETTINGS .. "/look", look)
-	end
 	g_settings.set(SETTINGS .. "/colourBlind", colourBlind == true)
 	openPreview(4, 570, function(s)
 		local w = s.server
