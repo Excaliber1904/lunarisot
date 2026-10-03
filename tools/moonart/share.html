@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- moonart/share.html - the website's share picture (templates/tibiacom/images/lunaris/share.png, 1200 x 630, the
+     og:image link previews show): the site's own night scene (tools/moonart) with the logo's name and tagline.
+     render.ps1 -Only brand screenshots it with headless Edge. Our fonts and pictures only, read from the website folder. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunarisOT share picture</title>
+<style>
+@font-face { font-family: 'Uncial Antiqua'; src: url('../../website/templates/tibiacom/uncial-antiqua.ttf'); }
+@font-face { font-family: 'Marcellus SC'; src: url('../../website/templates/tibiacom/marcellus-sc.ttf'); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #070b22; }
+.scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #03050f 0, #070b22 18%, #0d1336 40%, #191a4c 62%, #261f5c 80%, #1d1a4a 100%); }
+.scene > * { position: absolute; }
+.stars { inset: 0; background: url('../../website/images/lunaris/scene/stars.svg') 0 0 / 1200px 700px repeat; }
+.twinkle { inset: 0; background: url('../../website/images/lunaris/scene/stars-twinkle-a.svg') 120px 30px / 1000px 600px repeat; opacity: .8; }
+/* the painting's frame (2560 x 1440) at 1200 px wide, from the top like the site */
+.box { left: 0; top: 0; width: 1200px; height: 675px; }
+.box > * { position: absolute; }
+.clouds { inset: 0; background: url('../../website/images/lunaris/scene/clouds-back.svg') 0 0 / 100% 100% no-repeat; }
+.land { inset: 0; background: url('../../website/images/lunaris/scene/land.webp') 0 0 / 100% 100% no-repeat; }
+.moonset { left: 89.45%; top: 13.89%; width: 54.69%; aspect-ratio: 1400 / 900; transform: translate(-50%, -40%); }
+.moonset > * { position: absolute; }
+.halo, .moon { left: 50%; top: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.halo { width: 100%; border-radius: 50%; background:
+	radial-gradient(closest-side, transparent 50.2%, rgba(216, 224, 255, .085) 52%, transparent 53.8%),
+	radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .44) 24%, rgba(210, 219, 255, .34) 27%,
+		rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%); }
+.moon { width: 24.29%; }
+.fog { inset: 0; background: url('../../website/images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat; }
+/* the name and tagline, on a soft dark veil */
+.veil { left: 190px; top: 30px; width: 700px; height: 260px; background: radial-gradient(closest-side, rgba(4, 7, 22, .55), transparent); }
+.brand { position: absolute; left: 0; right: 120px; top: 74px; text-align: center; }
+.name { margin: 0; color: #f3eedb; font: 112px/1 'Uncial Antiqua', serif; letter-spacing: 1px; text-shadow: 0 0 2px #000, 0 3px 10px rgba(0, 0, 0, .8), 0 0 40px rgba(120, 140, 255, .35); }
+.rule { width: 420px; height: 2px; margin: 16px auto 14px; background: linear-gradient(90deg, transparent, #d9b45a 20%, #f0d68a 50%, #d9b45a 80%, transparent); }
+.tag { margin: 0; color: #e9c86f; font: 34px/1.2 'Marcellus SC', serif; letter-spacing: 2px; text-shadow: 0 2px 6px rgba(0, 0, 0, .85); }
+</style>
+</head>
+<body>
+<div class="scene">
+	<div class="stars"></div>
+	<div class="twinkle"></div>
+	<div class="box">
+		<div class="clouds"></div>
+		<div class="moonset">
+			<div class="halo"></div>
+			<img class="moon" src="../../website/images/lunaris/moon/moon-512.png" alt="">
+			<div class="fog"></div>
+		</div>
+		<div class="land"></div>
+	</div>
+	<div class="veil"></div>
+	<div class="brand">
+		<p class="name">LunarisOT</p>
+		<div class="rule"></div>
+		<p class="tag">Real map. Fair play. No wipes.</p>
+	</div>
+</div>
+</body>
+</html>
