@@ -86,7 +86,15 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
    - Keep `g_game.onDestinyWheel` firing for other modules.
    - Test that a message sent right after a 0x5F still arrives.
 2. **A prototype first, on PC and the Android emulator** (WHEEL-RESEARCH section 3, "Building the window in OTClient
-   4.1"), before building it all. Check:
+   4.1"), before building it all.
+   - **Prove the emulator works first.** It has never been booted:
+     1. Start `LunarisPhone` (the first boot takes a few minutes).
+     2. Install the current APK.
+     3. `adb reverse` the ports.
+     4. Log in with a test account and take a picture.
+     If Android refuses plain HTTP to the login server, report it with a recommended fix.
+
+   Then check:
    - which way rotation turns, and its pivot;
    - how late image changes show without a repaint;
    - long press and slow drag on Android;
@@ -401,8 +409,8 @@ whether the client should rotate between them or let players pick.
 - **`tools\oxipng\oxipng.exe`:** shrinks PNG art without loss. Use it on the new background and the wheel's art (the
   phone app loads all art into memory).
 - **The Android emulator** (`tools\android-sdk`, test phone `LunarisPhone`, Android 14), since I have no Android
-  phone. It runs our ARM64 app through the image's translation, and needs Windows Hypervisor Platform turned on (I do
-  it; check with `tools\android-sdk\emulator\emulator.exe -accel-check`).
+  phone. It runs our ARM64 app through the image's translation. Windows Hypervisor Platform is on (2026-10-03:
+  `tools\android-sdk\emulator\emulator.exe -accel-check` says WHPX is usable).
   - Start it with `emulator.exe -avd LunarisPhone`, setting `ANDROID_AVD_HOME=tools\android-sdk\avd` and
     `ANDROID_SDK_ROOT=tools\android-sdk`.
   - Then use `tools\android-sdk\platform-tools\adb.exe`:
