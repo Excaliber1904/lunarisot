@@ -593,6 +593,14 @@ if ($menuVersion < 1) {
 	$pdo->exec("INSERT INTO myaac_config (`name`, `value`) VALUES ('lunaris_menu_version', '1') ON DUPLICATE KEY UPDATE `value` = '1'");
 	echo "Menu: stock and demo pages hidden, the Shop entries on (once; change them in Admin > Menus).\n";
 }
+// Polish (D50, owner 2026-10-02): the Changelog comes back, styled; the theme shows it in the menu from the launch on
+// (templates/tibiacom/index.php). Once (version 2), so a later choice in Admin > Menus stays.
+if ($menuVersion < 2) {
+	$pdo->exec("UPDATE myaac_menu SET enabled = 1 WHERE link = 'change-log'");
+	$pdo->exec("UPDATE myaac_changelog SET hide = 1 WHERE body = 'MyAAC installed. (:'"); // MyAAC's own first row
+	$pdo->exec("INSERT INTO myaac_config (`name`, `value`) VALUES ('lunaris_menu_version', '2') ON DUPLICATE KEY UPDATE `value` = '2'");
+	echo "Menu: the Changelog is on (the theme shows it from the launch).\n";
+}
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

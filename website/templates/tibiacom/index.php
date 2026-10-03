@@ -39,6 +39,12 @@ else {
 	$lxActive = 'news';
 }
 
+// the launch (D8: Saturday 12 Dec 2026, 00:00 US Eastern): until then the top strip counts the days, from then on it
+// shows the players online, and the Changelog joins the menu (D50). config.ini launch_utc; the same moment as the
+// landing's countdown (plugins/lunaris-site) and the end of the Founder pack sales (plugins/lunaris-payments/lib/offers.php)
+$lxLaunchAt = (int)strtotime((string)($config['launch_utc'] ?? '')) ?: (int)strtotime('2026-12-12T05:00:00Z');
+$lxNow = function_exists('tibiaot_now') ? tibiaot_now() : time(); // a test copy can look at another moment (functions_custom.php)
+
 // menu categories that are shown, each with an item sprite (website/images/items) instead of tibia.com's icon images
 $lxMenus = get_template_menus();
 $lxIcons = ['news' => 2820, 'account' => 2972, 'community' => 4100, 'forum' => 2817, 'library' => 3059, 'shops' => 5674];
@@ -50,6 +56,9 @@ foreach ($config['menu_categories'] as $lxId => $lxCat) {
 	$lxItems = [];
 	$lxHasActive = false;
 	foreach ($lxMenus[$lxId] as $lxMenu) {
+		if ($lxMenu['link'] === 'change-log' && $lxNow < $lxLaunchAt) {
+			continue; // the Changelog from the launch on (D50)
+		}
 		$lxKey = str_replace('/', '_', $lxMenu['link']);
 		$lxOn = $lxKey === $lxActive;
 		$lxHasActive = $lxHasActive || $lxOn;
@@ -65,11 +74,6 @@ foreach ($lxCategories as $lxCat) {
 
 // players online, staff not counted (system/functions_custom.php): the top strip shows this
 $lxOnline = function_exists('tibiaot_public_online_ids') ? count(tibiaot_public_online_ids()) : (int)($status['players'] ?? 0);
-// the launch (D8: Saturday 12 Dec 2026, 00:00 US Eastern): until then the top strip counts the days, from then on it
-// shows the players online. config.ini launch_utc; the same moment as the landing's countdown (plugins/lunaris-site)
-// and the end of the Founder pack sales (plugins/lunaris-payments/lib/offers.php)
-$lxLaunchAt = (int)strtotime((string)($config['launch_utc'] ?? '')) ?: (int)strtotime('2026-12-12T05:00:00Z');
-$lxNow = function_exists('tibiaot_now') ? tibiaot_now() : time(); // a test copy can look at another moment (functions_custom.php)
 // the Discord invite: config.ini social_discord, only a real invite link (the landing and the social box read the same)
 $lxDiscord = trim((string)($config['social_discord'] ?? ''));
 if (!preg_match('~^https://(discord\.gg|(www\.)?discord\.com/invite)/[A-Za-z0-9-]{2,64}/?$~', $lxDiscord)) {
@@ -90,7 +94,7 @@ $lxPageIcons = [
 	'halloffame' => 3011, 'moonhunts' => 25975, 'livestreams' => 9104, 'last-kills' => 3114, 'houses' => 2972,
 	'guilds' => 3422, 'bans' => 3266, 'team' => 2818, 'monsters' => 3420, 'creatures' => 3420, 'spells' => 3059,
 	'commands' => 2850, 'server-info' => 2822, 'coins' => 3043, 'vip' => 22721, 'founder' => 3229,
-	'where-your-money-goes' => 3031, 'gifts' => 5674,
+	'where-your-money-goes' => 3031, 'gifts' => 5674, 'change-log' => 7994, 'changelog' => 7994,
 ];
 $lxPageIcon = $lxPageIcons[$lxPageKey] ?? 2817;
 if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']))) {
