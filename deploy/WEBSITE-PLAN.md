@@ -416,5 +416,5 @@ request. What looked wrong (all changed unless noted):
 - On phones the side boxes show only under the home page; wide tables scroll inside their box.
 - The VPS: nginx compresses CSS, scripts and SVG and lets browsers keep the site's pictures, fonts and styles a week.
 
-Checked: the website tests (18 files, 691 checks) on the live site, the web crawl (150 pages, 0 problems) and the page
+Checked: the website tests (18 files, 711 checks) on the live site, the web crawl (150 pages, 0 problems) and the page
 check (40 pages x 1280/375, nothing flagged but the 404 test page) after the merge (`logs/page-check-polish-after/`).
