@@ -85,6 +85,8 @@ $lxHome = PAGE === 'news' && !isset($_GET['archive']) && !isset($_GET['id']);
 // ... and it is titled "Welcome to <server>" instead of "Latest News"
 // (page titles in Title Case: MyAAC's own are "Who is online?", "Bans list"...; owner 2026-10-02)
 $lxTitle = $lxHome ? 'Welcome to ' . $lxName : (function_exists('tibiaot_title') ? tibiaot_title((string)$title) : ucfirst((string)$title));
+// the browser tab's title in the same words (MyAAC's said "Who is online? - LunarisOT"); the home page: name and tagline
+$title_full = $lxHome ? $lxName . ' - Real map. Fair play. No wipes.' : $lxTitle . ' - ' . $lxName;
 
 // the page title's icon (an item sprite in the title band); pages not listed get the scroll
 $lxPageKey = explode('/', PAGE)[0];
