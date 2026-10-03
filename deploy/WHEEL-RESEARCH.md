@@ -42,7 +42,8 @@ Path keys (under `server\src` unless the path starts otherwise):
 - One promotion point per level above 50.
 - Extra points:
   - five promotion scrolls, worth 3, 5, 9, 13 and 20 (50 in total);
-  - the monk quest (Path of Insight), 10;
+  - The Way of the Monk quest, 10, for **every** vocation in real Tibia; our server gives it to monks only (2.12
+    row 20a);
   - one point for every mod brought to its highest grade, up to 69 (46 basic and 23 supreme mods);
   - the Hunting Task Shop, up to 50. It is not in the 15.11 client, and our server does not send it.
 
@@ -87,6 +88,164 @@ Path keys (under `server\src` unless the path starts otherwise):
 - A spell's cooldown never drops below half of its base cooldown.
 
 **Sources:** TibiaWiki (https://tibia.fandom.com/wiki/Wheel_of_Destiny and its sub-pages), tibia.com news (https://www.tibia.com/news/?subtopic=newsarchive&id=7336 and the update articles), and the Standard Client's own texts. Section 6 says how to check the 15.11-era numbers.
+
+### 1.1 The 15.11-era details
+
+**Source:** CipSoft's own planner data as it stood during 15.11 (its strings and values file, archived 12 August
+2025), the live planner's code, the manual and the update news. That file is CipSoft's: read it for facts, never ship
+it.
+
+**Timeline**
+
+| Version | Date | What came |
+|---|---|---|
+| 13.10 | 28 Nov 2022 | the wheel |
+| 13.20 | 10 Jul 2023 | presets in the client, the website planner, promotion scrolls (Bakragore; from 25 Jul 2023 only under the Final Taint) |
+| 13.30 | 4 Dec 2023 | the Gem Atelier (see below) |
+| 13.40 | 1 Jul 2024 | the Fragment Workshop (see below) |
+| 15.00 | 8 Apr 2025 | the monk's wheel and Spiritualist gems; **The Way of the Monk quest gives +10 points to every vocation** |
+| 15.10 / 15.11 | 21 Jul / 5 Aug 2025 | the crit rework: the "+10% crit chance" removed from Great Fire Wave I, Sweeping Takedown II and every supreme crit mod; Chained Penance II → +18% base damage; Flurry II → +15% |
+| after 15.11 | | 15.20: the Hunting Task Shop's points. 15.25: mitigation 0.075% per point, and perks reworked **and moved** |
+
+What 13.30 and 13.40 brought:
+- **13.30:**
+  - 3 vessel-resonance perks per domain replaced the old resistance perks;
+  - 8 free gems (one lesser and one regular per domain) with resistance mods;
+  - reveal 125k / 1M / 6M and switch domain 125k / 250k / 500k;
+  - gems can be locked.
+- **13.40:**
+  - "Dismantle";
+  - the gem limit went from 225 to **600**;
+  - cooldowns never below 50%;
+  - +1 point per mod at grade IV.
+
+**Points**
+- 1 per level from 51.
+- Scrolls 3 / 5 / 9 / 13 / 20, each used once. The scroll message reads like "You have successfully used the item and
+  received bonus promotion points."
+- The Way of the Monk quest: 10, for every vocation.
+- Grade IV mods: up to 69.
+- **In 15.11 the extras top out at 129**, and the wheel holds 4,000 points.
+- When Premium ends, all wheel bonuses wait until it returns; our server has free Premium.
+
+**The unlock rule** (checked in the live planner):
+- The four 50s are always open.
+- Any other slice opens when **any neighbouring slice is completely full**: on its own ring, inward, or across a domain
+  border on rings 1-2. A slice with 49 of 50 points opens nothing.
+- A full slice can't be lowered while a slice that depends on it alone has points.
+- Canary's neighbour lists match this geometry, except slot 3 (bug 10).
+
+**Revelation progress**
+- It counts every point in the domain, partly filled slices too, plus revelation mastery.
+- The corner's progress ring runs from one threshold to the next (550 points = stage 2 at 10%).
+
+**Where the spell augments sit** (15.11 = Canary's layout; tile names from the planner, see "Build codes"):
+
+| Pair | Slices | Knight | Paladin | Sorcerer | Druid | Monk |
+|---|---|---|---|---|---|---|
+| A | 13 + 29 | Intense Wound Cleansing | Swift Foot | Energy Wave | Terra Wave | Chained Penance |
+| B | 8 + 24 | Groundshaker | Strong Ethereal Spear | Magic Shield | Mass Healing | Mass Spirit Mend |
+| C | 16 (50) + 31 (200) | Fierce Berserk | Divine Caldera | Great Fire Wave | Heal Friend ✱ | Flurry of Blows ✱ |
+| D | 11 + 26 | Chivalrous Challenge | Divine Dazzle | Sap Strength | Nature's Embrace | Mystic Repulse |
+| E | 6 (200) + 21 (50) | Front Sweep | Sharpshooter | Focus Spells | Strong Ice Wave ✱ | Sweeping Takedown ✱ |
+
+- The 200-slice perks are Battle Instinct / Battle Healing (knight), Positional Tactics / Ballistic Mastery (paladin),
+  Runic Mastery / Focus Mastery (sorcerer), Healing Link / Runic Mastery (druid) and Guiding Presence / Sanctuary
+  (monk).
+- **✱ The druid's and monk's C/E split is unresolved.** Canary puts Heal Friend and Flurry in C; today's official
+  layout has them the other way round. Decode the Standard Client's own slice table (`client.exe` at 0x18CA240, 36
+  records, a conviction id per vocation; WHEEL-RESEARCH section 4) to settle it.
+
+**Augment unlock levels** (pre-2026 TibiaWiki BR):
+- A, B and D: grades I/II at level 275/500.
+- C and E: 100/675.
+- The 200-slice perks: 625.
+
+**The official window** (CipSoft's screenshots and planner; look only):
+
+*Wheel tab*
+- **Left:**
+  - **Selection:** a bar "x / max", the dedication and conviction text. For a vessel: the gem's name, active mods in
+    white and inactive in grey, the vessel state, "+N Damage and Healing", and "Change Gem".
+  - "Available Promotion Points 1500 / 1950".
+  - **Information:** the hovered slice, and the control hint.
+- **Centre:** the wheel in a gold frame. Each corner has its revelation icon with a progress ring, and its vessel
+  socket.
+- **Right:**
+  - Dedication Perks (hit points, mana, capacity, mitigation);
+  - Conviction Perks ("Aug. Great Fire Wave I", "VR Top Right II");
+  - Vessels;
+  - Revelation Perks (Locked or Stage N, and the damage and healing).
+- **Bottom:** gold, the current preset, and Ok / Apply / Reset / Cancel. Later versions have Close; Ok and Apply stay
+  grey until something changes.
+
+*Slice looks*
+- locked: no tint;
+- open: a faint domain tint;
+- points: a stronger tint filling outward from the inner edge, in proportion to the points;
+- hovered: grey;
+- selected: a 2 px white outline.
+
+Each slice shows its perk icon, with a small dedication icon below it. A full vessel slice with a matching gem shows
+the gem's mod icon.
+
+*Gem Atelier tab*
+- **Left:** a vessels mini-wheel, and Gem Revelation (each size with its count, Reveal and the price).
+- **Top:** the selected gem's three mods, its domain, "Place in Vessel" or "Remove from Vessel", "Switch Domain
+  [price]" and "Dismantle".
+- **Filters:** search, affinity, quality, locked only, and pages ("Page 1 / 1 (11 Gems)").
+- **Cards:** a lock icon, the gem, its domain and its mod icons.
+- **Bottom:** gold, lesser and greater fragments, the preset.
+
+*Fragment Workshop tab*
+- **Left:** "Enhance Mod Grade", with grades IV down to I and their values, and Enhance with its cost.
+- **Right:** all 69 mods, 30 per page, "×N" for how many gems carry each, search and filter.
+
+*Presets*
+- From level 50 with Premium; switching only in a temple.
+- Manage Presets has New (empty, a copy, or an import), Rename, Delete, Apply, Import and Export.
+- The list shows the name and points.
+- The maximum isn't documented.
+
+**Gems and fragments**
+- **Gem names** per vocation: Guardian, Marksman, Sage, Mystic, Spiritualist (Lesser / plain / Greater).
+- **Drops:** lesser mostly from influenced creatures; regular mostly from archfoe bosses with co-op loot; greater mostly
+  from fiendish creatures.
+- **Unrevealed gems are tradeable;** revealing binds them.
+- **The vessel match bonus:** +1 damage and healing when the resonance equals the gem size (lesser I, regular II), +2
+  for a greater gem at III.
+- **Fragment costs:**
+
+  | Grade | Fragments | Basic mod gold | Supreme mod gold |
+  |---|---|---|---|
+  | II | 5 | 2,000,000 | 5,000,000 |
+  | III | 15 | 5,000,000 | **12,500,000** |
+  | IV | 30 | 30,000,000 | 75,000,000 |
+
+- **The grade cap:** a mod on a gem is capped at the grade of the mods before it, with a "limited" icon.
+- **Fragment yields:**
+
+  | Gem | Unrevealed, crushed | Revealed, dismantled |
+  |---|---|---|
+  | Lesser | 1-4 lesser fragments | 1-5 lesser |
+  | Regular | 2-8 lesser | 2-10 lesser |
+  | Greater | 1-4 greater | 1-5 greater |
+
+- **Getting fragments:**
+  - The **Crusher** costs 500 gold at equipment NPCs and has 10 charges. The **Amber Crusher** is a quest reward with
+    no limit, up to 10 gems at once.
+  - **Fragments are tradeable:** jewel NPCs sell lesser at 750,000 and greater at 2,250,000, and buy them for 500 and
+    2,500.
+
+**RubinOT extras:**
+- They hand out promotion scrolls through their drop and roulette system (season 5 lists an Advanced scroll) and event
+  bosses (Birthday 2025: a very rare Extended scroll).
+- Their FAQ says perks regress when levels are lost.
+- Their planner was a copy at `rubinot.net/?subtopic=wheelofdestinyplanner`.
+
+**Wiki errors against CipSoft's data:**
+- Nature's Embrace supreme mod: −10 s, not −5 s.
+- The fragment numbers and gem limit in the manual and on TibiaWiki are stale; news 7944 has the current ones.
 
 ---
 
@@ -573,6 +732,7 @@ A separate research pass checked every number against TibiaWiki's revisions from
 | 17 | Revealed gems | no limit (actions reach the first 256) | at most 225 | PW, GM 11246 | C++ (the client can warn at 225) |
 | 18 | Net weakness | never raises damage taken | it does | PW 4009-4016 | C++ |
 | 19 | Rounding | Groundshaker 13%, Divine Caldera 9%, Terra Wave 7%, Heal Friend 6% (`std::round` of 12.5, 8.5, 6.5, 5.5); supreme grades truncated (5% → 5/5/6/7) | 12.5%, 8.5%, 6.5%, 5.5%; 5/5.5/6/7.5% | IOW 248, 253, 262, 298; WG | C++ |
+| 20a | The Way of the Monk quest's 10 points | monks only (`hasCompletedMonkQuest`, PW 2001-2008) | every vocation that completes it (15.00) | PW 2001-2008 | C++ |
 | 20 | Small ones | Battle Instinct's melee part never applies; Runic Mastery's level-formula runes get no bonus; Spiritual Outburst chains 6 (real 7); Executioner's Throw may chain one too many (check in game); the dodge mod 0.30/0.33% at II/III (real 0.31/0.34%); momentum mods need a tiered helmet | | PL 7312-7318; `combat.cpp` 39-49; scripts | mixed |
 
 **Still to check in the Standard Client or in game:**
@@ -851,8 +1011,8 @@ client itself.
   - not the last gem of its domain.
   Vessel changes must be saved first.
 - **Mods past the vessel's resonance** show as inactive, with a hint to put more points in.
-- **The gem limit:** 90 at the first preview, then 225, and **600 since June 2024**. Another research pass found 225
-  in a TibiaWiki revision; check in the Standard Client.
+- **The gem limit:** 90 at the first preview, 225 in 13.30, and **600 since 13.40** (news 7944; TibiaWiki's 225 is
+  stale).
 
 **Fragment Workshop**
 - The mod list, split into pages, with filters (all, basic, supreme, grade I-IV, in a vessel). Each mod shows how many
@@ -1163,9 +1323,17 @@ string file, so it is almost certainly CipSoft's: one more reason to remove it.
    - what the Standard Client does with a preset whose gems the player doesn't own, or whose points exceed the level
      (check in that client);
    - its maximum number of presets.
-4. **What "a vessel's level matching the gem's quality gives an extra bonus" means** in the Standard Client's help, and whether Canary does it.
-5. **The owner's decisions:**
-   - engine fixes for the server bugs above (bug 1 above all);
+4. **The vessel match bonus:** settled. It is +1 damage and healing for lesser in I and regular in II, and +2 for
+   greater in III (section 1.1). Canary lacks it (2.12 row 10).
+5. **The druid's and monk's C/E augment placement** (section 1.1 ✱): decode the Standard Client's slice table to
+   settle it.
+6. **On our server, check:**
+   - that crushers (`crushers.lua`) turn unrevealed gems into fragments as in real Tibia;
+   - whether the jewel NPCs trade fragments (real Tibia sells them at 750,000 and 2,250,000 and buys them at 500 and
+     2,500);
+   - whether non-monks can do The Way of the Monk quest's shrines.
+7. **The owner's decisions:**
+   - engine fixes: decided (D54, "Yes, for the wheel"). The chat shows the list and the build plan first;
    - how players get promotion scrolls before the taint system;
    - the temple rule;
    - presets' maximum.

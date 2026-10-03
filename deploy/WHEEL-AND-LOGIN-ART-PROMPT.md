@@ -176,8 +176,8 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - Rotate and Dismantle need the gem unlocked, not in a vessel, and not the last gem of its domain. Say so before
        the player tries.
    - **Filters** by domain (named by position), quality, mod and locked. Clicking a vessel filters by its domain.
-   - **A gem counter.** The real limit was 600 since June 2024; check it in the Standard Client. Our server has no
-     limit, but its actions reach only the first 256 gems.
+   - **A gem counter.** The real limit is 600 (since 13.40). Our server has no limit, but its actions reach only the
+     first 256 gems: show "x of 600" and warn before 256.
    - **Check everything before sending** (gold, gems, fragments, lock), because the server fails silently and can
      take the gold first (bug 15).
 6. **The Fragment Workshop tab.**
@@ -296,7 +296,9 @@ At every 🛑 ask me with AskUserQuestion: recommended option first, in plain wo
      - **Canary #4117 and #4118:** upstream already fixed two of the bugs; take their changes where they fit.
      - "No engine C++" still holds for anything that isn't the wheel.
 3. **Promotion scrolls.** Nothing drops them until Bakragore's taint exists (D38), so players can only earn level
-   points (and the monk quest's 10). Keep it so, or another source?
+   points (and the monk quest's 10). Keep it so, or another source? For comparison, RubinOT hands them out through
+   its drop and roulette system and event bosses (WHEEL-RESEARCH 1.1). Real Tibia gives The Way of the Monk quest's 10
+   points to every vocation, and our server to monks only: that one is a C++ fix under D54.
 4. **The temple rule:** real Tibia's (add anywhere; move, remove, switch presets, Gem Atelier and Fragment Workshop
    only in a temple), or any protection zone? Any protection zone is the most requested change, on tibia.com and at
    Gunzodus: some cities have no temple, and people set the wheel once and never touch it again. Note that the
