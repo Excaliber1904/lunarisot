@@ -40,7 +40,7 @@ $title = 'Anti-Bot';
 			case 'review':
 				$status = (string)($_POST['status'] ?? '');
 				$flagId = (int)($_POST['flag'] ?? 0);
-				$stmt = $db->prepare('SELECT `id`, `level`, `player_id`, `ip_key` FROM `lunaris_bot_flags` WHERE `id` = ?');
+				$stmt = $db->prepare('SELECT `id`, `level`, `player_id`, `ip_key`, `kind`, `status`, `note`, `reviewed_by`, `reviewed_at` FROM `lunaris_bot_flags` WHERE `id` = ?');
 				$stmt->execute([$flagId]);
 				$flag = $stmt->fetch(PDO::FETCH_ASSOC);
 				if (!$flag || !isset($statusNames[$status])) {
@@ -49,6 +49,10 @@ $title = 'Anti-Bot';
 				}
 				$db->prepare('UPDATE `lunaris_bot_flags` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ?')
 					->execute([$status, $adminId, $now, $note, $flagId]);
+				// the history (website chat 2): the note and review are overwritten in the flag, the audit log keeps them
+				Gm::audit($adminId, 'antibot', 'review flag', ($kindNames[$flag['kind']] ?? $flag['kind']) . ' flag ' . $flagId . ((int)$flag['player_id'] > 0 ? ' (player ' . (int)$flag['player_id'] . ')' : ' (' . Gm::ip((int)$flag['ip_key']) . ')'),
+					['status' => $flag['status'], 'note' => $flag['note'], 'reviewed_by' => (int)$flag['reviewed_by'], 'reviewed_at' => (int)$flag['reviewed_at']],
+					['status' => $status, 'note' => $note, 'reviewed_by' => $adminId, 'reviewed_at' => $now]);
 				$db->prepare('INSERT INTO `lunaris_bot_flag_log` (`flag_id`, `level`, `text`, `created_at`) VALUES (?, ?, ?, ?)')
 					->execute([$flagId, (int)$flag['level'], mb_substr('Reviewed by account ' . $adminId . ': ' . $statusNames[$status] . ($note !== '' ? ' - ' . $note : ''), 0, 512), $now]);
 				$messages[] = ['success', 'Saved: ' . $statusNames[$status] . '.'];
@@ -65,8 +69,12 @@ $title = 'Anti-Bot';
 					$messages[] = ['danger', 'Give an IPv4 address and a note (who plays there).'];
 					break;
 				}
+				$stmt = $db->prepare('SELECT `max_chars`, `note`, `added_by`, `added_at` FROM `lunaris_shared_ips` WHERE `ip` = ?');
+				$stmt->execute([$ip]);
+				$was = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 				$db->prepare('REPLACE INTO `lunaris_shared_ips` (`ip`, `max_chars`, `note`, `added_by`, `added_at`) VALUES (?, ?, ?, ?, ?)')
 					->execute([$ip, $max, mb_substr($note, 0, 255), $adminId, $now]);
+				Gm::audit($adminId, 'antibot', $was ? 'change home mark' : 'mark home', Gm::ip($ip), $was, ['max_chars' => $max, 'note' => mb_substr($note, 0, 255), 'added_by' => $adminId, 'added_at' => $now]);
 				// the open flag about this IP is answered by the mark
 				$stmt = $db->prepare("SELECT `id`, `level` FROM `lunaris_bot_flags` WHERE `kind` = 'multiclient' AND `ip_key` = ? AND `status` IN ('open', 'watching')");
 				$stmt->execute([$ip]);
@@ -80,7 +88,14 @@ $title = 'Anti-Bot';
 				$_GET['ip'] = $ip;
 				break;
 			case 'unshare':
+				// the history (website chat 2): the mark is deleted, the audit log keeps what it said
+				$stmt = $db->prepare('SELECT `max_chars`, `note`, `added_by`, `added_at` FROM `lunaris_shared_ips` WHERE `ip` = ?');
+				$stmt->execute([(int)($_POST['ip'] ?? 0)]);
+				$was = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 				$db->prepare('DELETE FROM `lunaris_shared_ips` WHERE `ip` = ?')->execute([(int)($_POST['ip'] ?? 0)]);
+				if ($was) {
+					Gm::audit($adminId, 'antibot', 'remove home mark', Gm::ip((int)($_POST['ip'] ?? 0)), $was, null);
+				}
 				$messages[] = ['success', Gm::ip((int)($_POST['ip'] ?? 0)) . ' is no longer marked.'];
 				break;
 		}
@@ -354,4 +369,5 @@ $title = 'Anti-Bot';
 		. '<li><b>Several characters, one IP</b>: ' . $v('sharedIpMin', 3) . '+ hunting at the same time for ' . $v('sharedIpMinutes', 30) . ' minutes (review from ' . $v('sharedIpReview', 5) . '); the rule is at most 2 per person, but families and cafes share IPs.</li>'
 		. '<li>Review flags message the GMs online. A false alarm comes back only at a higher level or after ' . $v('reopenDays', 7) . ' days. Settings: <code>data/libs/systems/anti_bot.lua</code>.</li>'
 		. '</ul></div></div>';
+	echo Gm::auditBox('antibot');
 })($account_logged);

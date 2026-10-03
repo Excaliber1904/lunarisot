@@ -65,6 +65,10 @@ $title = 'Hall of Fame';
 				\MyAAC\Cache\Cache::getInstance()->delete('lunaris_hof_page');
 			}
 			$what = $type === 'kill' ? $row['boss'] . ' kill' : $row['name'] . ': ' . $subjectTitle($row['subject']);
+			// the history: a restore clears who voided and why from the row, the audit log keeps it (website chat 2)
+			Gm::audit($adminId, 'halloffame', $_POST['action'] === 'void' ? 'void' : 'restore', $what . ' (' . $type . ' ' . $id . ')',
+				['voided_at' => (int)$row['voided_at'], 'voided_by' => (int)$row['voided_by'], 'void_reason' => (string)$row['void_reason']],
+				$_POST['action'] === 'void' ? ['voided_at' => $now, 'voided_by' => $adminId, 'void_reason' => $reason] : ['voided_at' => 0, 'voided_by' => 0, 'void_reason' => '']);
 			$messages[] = ['success', ($_POST['action'] === 'void' ? 'Voided: ' : 'Restored: ') . $what . '. The website shows it now, the game within a minute.'];
 		}
 	}
@@ -168,4 +172,5 @@ $title = 'Hall of Fame';
 	}
 	echo '<div class="card"><div class="card-header p-0 border-bottom-0"><ul class="nav nav-tabs">' . $tabs . '</ul></div><div class="card-body table-responsive">' . $form . $body
 		. '<p class="text-muted mb-0">Place 1 is the first. Voiding keeps the record (with your reason) but leaves it out: the next in line moves up on the website now and in the game within a minute. A voided character does not become a first again for the same mark. Firsts recorded before the launch are marked beta and are emptied on launch day.</p></div></div>';
+	echo Gm::auditBox('halloffame');
 })($account_logged);

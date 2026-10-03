@@ -102,6 +102,11 @@ function cleanup(int $since): void
 	$pdo->exec('DELETE FROM `lunaris_player_reports` WHERE `target_id` = ' . TARGET . ' AND `created_at` >= ' . ($since - 86400));
 	$pdo->exec('DELETE FROM `lunaris_bot_checks` WHERE `player_id` = ' . TARGET . ' AND `sent_at` >= ' . ($since - 86400));
 	$pdo->exec('DELETE FROM `lunaris_shared_ips` WHERE `ip` = ' . IP);
+	// the GM audit log's rows of this test's flags and IP (website chat 2; the table exists after the first change)
+	try {
+		$pdo->exec("DELETE FROM `myaac_lunaris_gm_audit` WHERE `page` = 'antibot' AND (`subject` LIKE '%(player " . TARGET . ")' OR `subject` IN ('10.99.0.9') OR `subject` LIKE '%(10.99.0.9)')");
+	} catch (PDOException) {
+	}
 }
 
 $now = time();
@@ -173,6 +178,13 @@ check(str_contains($r['body'], '10.99.0.9 is a known home or cafe for up to 3 ch
 check((int)one('SELECT `max_chars` FROM `lunaris_shared_ips` WHERE `ip` = ?', [IP]) === 3 && one('SELECT `status` FROM `lunaris_bot_flags` WHERE `id` = ?', [$ipFlag]) === 'cleared', 'stored for the game (IP in Canary\'s byte order), the open flag answered');
 $r = $admin->post(SITE . '/admin/?p=antibot', ['action' => 'shared', 'ip' => 'not an ip', 'max' => 3, 'note' => 'x', 'csrf_token' => $admin->csrf(SITE . '/admin/?p=antibot')]);
 check(str_contains($r['body'], 'Give an IPv4 address and a note'), 'a wrong IP is refused');
+// removing the mark: gone from the table, kept in the GM audit log with the review and the mark (website chat 2, D-W22)
+$r = $admin->post(SITE . '/admin/?p=antibot', ['action' => 'unshare', 'ip' => IP, 'csrf_token' => $admin->csrf(SITE . '/admin/?p=antibot')]);
+$audit = db()->query("SELECT `action`, `before`, `after` FROM `myaac_lunaris_gm_audit` WHERE `page` = 'antibot' AND (`subject` = '10.99.0.9' OR `subject` LIKE '%flag $huntFlag (player " . TARGET . ")') ORDER BY `id`")->fetchAll();
+$actions = array_column($audit, 'action');
+$removed = json_decode((string)(end($audit)['before'] ?? ''), true) ?: [];
+check(one('SELECT COUNT(*) FROM `lunaris_shared_ips` WHERE `ip` = ?', [IP]) === 0 && $actions === ['review flag', 'mark home', 'remove home mark'] && ($removed['note'] ?? '') === 'Three brothers' && end($audit)['after'] === null
+	&& str_contains($r['body'], 'Recent Changes on This Page'), 'the GM audit log keeps the review, the mark and what the removal deleted; the page shows them');
 
 // a player account cannot open it
 $player = new Browser('player');

@@ -199,6 +199,14 @@ $after = $web->get(SITE . '/halloffame')['body'];
 check((bool)preg_match('/<b>Level 100<\/b><\/td><td valign="top"><a href="[^"]+">Bot Tester 5<\/a>.*?<td valign="top">3<\/td>/s', substr($after, strpos($after, 'Level Marks'), 8000)), 'on the page: Bot Tester 5 moved up, reached by 3');
 $r = $admin->request('POST', SITE . '/admin/?p=halloffame&show=voided', ['action' => 'restore', 'type' => 'mark', 'id' => $record, 'csrf_token' => $admin->csrf(SITE . '/admin/?p=halloffame&show=voided')]);
 check(str_contains($r['body'], 'Restored:') && (int)$pdo->query("SELECT `voided_at` FROM `lunaris_hof_marks` WHERE `id` = $record")->fetchColumn() === 0, 'restore');
+// the GM audit log (website chat 2, D-W22): the restore cleared who voided and why from the record, the log keeps both
+$audit = $pdo->query("SELECT `action`, `account_id`, `before`, `after` FROM `myaac_lunaris_gm_audit` WHERE `page` = 'halloffame' AND `subject` LIKE '%(mark $record)' ORDER BY `id`")->fetchAll();
+$voidAfter = json_decode((string)($audit[0]['after'] ?? ''), true) ?: [];
+$restoreBefore = json_decode((string)($audit[1]['before'] ?? ''), true) ?: [];
+check(count($audit) === 2 && $audit[0]['action'] === 'void' && $audit[1]['action'] === 'restore' && (int)$audit[0]['account_id'] === 1 && ($voidAfter['void_reason'] ?? '') === 'Bug abuse'
+	&& ($restoreBefore['void_reason'] ?? '') === 'Bug abuse' && (int)($restoreBefore['voided_by'] ?? 0) === 1, 'the audit log keeps the void (reason, GM) and what the restore cleared');
+check(str_contains($r['body'], 'Recent Changes on This Page') && str_contains($r['body'], 'Bug abuse'), 'Admin > Hall of Fame shows the recent changes, the reason included');
+$pdo->exec("DELETE FROM `myaac_lunaris_gm_audit` WHERE `page` = 'halloffame' AND `subject` LIKE '%(mark $record)'"); // the test's own rows only
 $r = $admin->request('POST', SITE . '/admin/?p=halloffame', ['action' => 'void', 'type' => 'kill', 'id' => $killId, 'reason' => 'Test kill']);
 check((int)$pdo->query("SELECT `voided_at` FROM `lunaris_hof_kills` WHERE `id` = $killId")->fetchColumn() === 0, 'without the CSRF token nothing changes');
 $player = new Browser('player');

@@ -166,6 +166,10 @@ check(str_contains($r['body'], 'Saved: Checked.'), 'alert checked');
 $row = $pdo->query('SELECT `status`, `reviewed_by`, `note` FROM `lunaris_economy_alerts` WHERE `id` = ' . $alertId)->fetch();
 check($row['status'] === 'checked' && (int)$row['reviewed_by'] === 1 && $row['note'] === 'Sold his house, fine', 'saved with the admin and the note');
 check(str_contains($admin->get(SITE . '/admin/?p=economy&status=checked')['body'], 'Sold his house, fine'), 'listed under "Checked" with the note');
+// the GM audit log keeps the review (website chat 2, D-W22), then this test's row goes
+$audit = $pdo->query("SELECT `before`, `after` FROM `myaac_lunaris_gm_audit` WHERE `page` = 'economy' AND `subject` = 'Account jump alert $alertId'")->fetchAll();
+check(count($audit) === 1 && (json_decode((string)$audit[0]['after'], true)['note'] ?? '') === 'Sold his house, fine' && (json_decode((string)$audit[0]['before'], true)['status'] ?? '') === 'open', 'the GM audit log keeps the review, before and after');
+$pdo->exec("DELETE FROM `myaac_lunaris_gm_audit` WHERE `page` = 'economy' AND `subject` = 'Account jump alert $alertId'");
 $r = $admin->post(SITE . '/admin/?p=economy', ['action' => 'review', 'alert' => $alertId, 'status' => 'gone', 'csrf_token' => $admin->csrf(SITE . '/admin/?p=economy')]);
 check(str_contains($r['body'], 'Unknown alert or review.'), 'an unknown check is refused');
 $admin->post(SITE . '/admin/?p=economy', ['action' => 'review', 'alert' => $alertId, 'status' => 'false', 'note' => 'x']);

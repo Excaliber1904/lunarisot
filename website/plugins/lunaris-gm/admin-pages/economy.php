@@ -54,11 +54,17 @@ $title = 'Economy';
 		csrfProtect();
 		$status = (string)($_POST['status'] ?? '');
 		$id = (int)($_POST['alert'] ?? 0);
-		if (!isset($statusNames[$status]) || !(int)$db->query('SELECT COUNT(*) FROM `lunaris_economy_alerts` WHERE `id` = ' . $id)->fetchColumn()) {
+		$was = $db->query('SELECT `kind`, `status`, `note`, `reviewed_by`, `reviewed_at` FROM `lunaris_economy_alerts` WHERE `id` = ' . $id)->fetch(PDO::FETCH_ASSOC);
+		if (!isset($statusNames[$status]) || !$was) {
 			$messages[] = ['danger', 'Unknown alert or review.'];
 		} else {
+			$alertNote = mb_substr(trim((string)($_POST['note'] ?? '')), 0, 512);
 			$db->prepare('UPDATE `lunaris_economy_alerts` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `note` = ? WHERE `id` = ?')
-				->execute([$status, $adminId, $now, mb_substr(trim((string)($_POST['note'] ?? '')), 0, 512), $id]);
+				->execute([$status, $adminId, $now, $alertNote, $id]);
+			// the history (website chat 2): the alert's note is overwritten by the next review, the audit log keeps it
+			Gm::audit($adminId, 'economy', 'review alert', ($kindNames[$was['kind']] ?? $was['kind']) . ' alert ' . $id,
+				['status' => $was['status'], 'note' => $was['note'], 'reviewed_by' => (int)$was['reviewed_by'], 'reviewed_at' => (int)$was['reviewed_at']],
+				['status' => $status, 'note' => $alertNote, 'reviewed_by' => $adminId, 'reviewed_at' => $now]);
 			$messages[] = ['success', 'Saved: ' . $statusNames[$status] . '.'];
 		}
 	}
@@ -331,4 +337,5 @@ $title = 'Economy';
 		. '<li><b>Market price</b>: a sale at ' . $v('marketTimes', 10) . 'x the item\'s 30-day average (' . $v('marketMinTrades', 3) . '+ earlier trades, ' . $gold($s['marketMinPrice'] ?? 1000000) . '+ in total): real money dressed up as a market sale.</li>'
 		. '<li>Transfers and trades of ' . $gold($s['transferMin'] ?? 1000000) . '+ are logged. Staff characters are left out of every number. Settings: <code>data/libs/systems/economy.lua</code>.</li>'
 		. '</ul></div></div>';
+	echo Gm::auditBox('economy');
 })($account_logged);
