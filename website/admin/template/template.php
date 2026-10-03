@@ -142,7 +142,7 @@
 		<aside class="control-sidebar control-sidebar-dark">
 			<div class="p-3">
 				<h4>Account:</h4>
-				<p><h5><a href="?action=logout"><i class="fas fa-sign-out-alt text-danger"></i> Log out</h5></a>
+				<form method="post" action="?action=logout" style="margin:0"><?php echo csrf(true); /* TibiaOT: log out by POST only */ ?><h5><button type="submit" class="btn btn-link p-0" style="font-size:inherit"><i class="fas fa-sign-out-alt text-danger"></i> Log out</button></h5></form>
 				<small>This will log you out</small></p>
 			</div>
 			<div class="p-3">

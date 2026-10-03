@@ -35,7 +35,9 @@ require __DIR__ . '/includes/functions.php';
 $twig->addGlobal('config', $config);
 $twig->addGlobal('status', $status);
 
-if (ACTION == 'logout') {
+// TibiaOT (website chat 2, Part 9; Phase 5 chat 1 finding (3)): a plain link (GET ?action=logout) logged an admin out, so
+// any other site could do it with a hidden picture. Only a POST with the page's own token logs out; the links are forms.
+if (ACTION == 'logout' && isRequestMethod('post') && isValidToken()) {
 	require SYSTEM . 'logout.php';
 }
 

@@ -119,7 +119,8 @@ html { margin-top: 32px !important; }
 			<a class="ab-item" href="#">Hello, {{ username }}</a>
 			<div class="dropdown-content">
 				<a href="{{ getLink('account/manage') }}">Manage Account</a>
-				<a href="{{ constant('ADMIN_URL') }}?action=logout">Logout</a>
+				{# TibiaOT: log out by POST only (a plain link could be followed by another site) #}
+				<form method="post" action="{{ constant('ADMIN_URL') }}?action=logout" style="margin:0">{{ csrf() }}<a href="javascript:void(0);" onclick="$(this).closest('form').submit()">Logout</a></form>
 			</div>
 		</li>
 	</ul>
