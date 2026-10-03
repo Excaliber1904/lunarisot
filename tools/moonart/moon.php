@@ -6,11 +6,15 @@
  * cast in the seas, a soft bright rim and a thin glow. Everything is computed here (a sphere, noise, crater
  * profiles): nothing is copied or downloaded.
  *
- *   tools\php\php.exe tools\moonart\moon.php <output dir> [--seed N]
+ *   tools\php\php.exe tools\moonart\moon.php <output dir> [--seed N] [--master 2048 --sizes 1024,2048]
  *
  * Writes moon-<size>.webp and moon-<size>.png (transparent outside the glow) for 512, 256, 128, 96 and 64 px, and
  * moon-32.png for the favicon. The picture is drawn once at 768 px and scaled down with GD's resampling, so every
  * size shows the same face; the small ones are softened so the seas still read as a face.
+ * --master draws the same face at a bigger size (sharper detail) and --sizes picks the sizes written (then no
+ * favicon): for sharp screens and the banners (launch kit chat, 2026-10-03, owner: "as high quality as possible ...
+ * the moon in particular since it is our brand"). Measures in pixels scale with the master, so at 768 every number
+ * is the same as before and the default pictures stay byte for byte as they were.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -22,17 +26,24 @@ if ($out === '' || (!is_dir($out) && !mkdir($out, 0775, true))) {
 	exit(2);
 }
 $seed = 1212; // the launch day (12/12): another number gives another, equally valid crater field
+$master = 768;
+$sizes = null;
 foreach ($argv as $i => $a) {
 	if ($a === '--seed' && isset($argv[$i + 1])) {
 		$seed = (int)$argv[$i + 1];
+	} elseif ($a === '--master' && isset($argv[$i + 1])) {
+		$master = max(256, (int)$argv[$i + 1]);
+	} elseif ($a === '--sizes' && isset($argv[$i + 1])) {
+		$sizes = array_values(array_filter(array_map('intval', explode(',', $argv[$i + 1])), static fn($s) => $s >= 16 && $s <= $master));
 	}
 }
 mt_srand($seed);
 $started = microtime(true);
 
-const N = 768;          // master size (px)
-const R = 330.0;        // moon radius in the master (the rest is room for the glow)
-const C = N / 2;        // centre
+define('N', $master);           // master size (px)
+define('R', 330.0 * N / 768);   // moon radius in the master (the rest is room for the glow)
+define('C', N / 2);             // centre
+define('K', R / 330.0);         // pixel measures scale with the master (1 at the default 768)
 
 function smooth(float $t): float
 {
@@ -135,37 +146,46 @@ $sea = array_fill(0, $size, 0.0);
 $inside = array_fill(0, $size, false);
 
 // ---- 1. the sea mask (domain-warped, so the coasts are ragged and the seas run into each other) -------------------
+/** How much sea there is at a point of the disc (dx, dy from -1 to 1); 0 outside. */
+function seaAt(float $dx, float $dy): float
+{
+	global $maria;
+	$r2 = $dx * $dx + $dy * $dy;
+	if ($r2 > 1.0) {
+		return 0.0;
+	}
+	$nz = sqrt(1 - $r2);
+	// warp the point a little before measuring the distance to each sea
+	$wx = $dx + 0.17 * (fbm($dx * 1.3, $dy * 1.3, $nz * 1.3, 5, 2.0) - 0.5) + 0.07 * (fbm($dx * 4.0, $dy * 4.0, $nz * 4.0, 4, 2.1) - 0.5);
+	$wy = $dy + 0.17 * (fbm($dx * 1.3 + 31, $dy * 1.3, $nz * 1.3, 5, 2.0) - 0.5) + 0.07 * (fbm($dx * 4.0 + 7, $dy * 4.0, $nz * 4.0, 4, 2.1) - 0.5);
+	$wz = $nz;
+	$best = 0.0;
+	foreach ($maria as $m) {
+		$p = $m[5];
+		$ddx = ($wx - $p[0]) / $m[4];
+		$ddy = $wy - $p[1];
+		$ddz = $wz - $p[2];
+		$dist = sqrt($ddx * $ddx + $ddy * $ddy + $ddz * $ddz);
+		$rad = deg2rad($m[2]);
+		if ($dist < $rad * 1.7) {
+			$t = 1 - smooth(($dist - $rad * 0.62) / ($rad * 0.60));
+			$best = max($best, $t * $m[3]);
+		}
+	}
+	// patchy inside: lighter and darker lava flows
+	$patch = fbm($dx * 5.0, $dy * 5.0, $nz * 5.0, 3, 2.0);
+	return min(1.0, $best * (0.78 + 0.45 * $patch));
+}
 for ($y = 0; $y < N; $y++) {
 	for ($x = 0; $x < N; $x++) {
 		$dx = ($x + 0.5 - C) / R;
 		$dy = ($y + 0.5 - C) / R;
-		$r2 = $dx * $dx + $dy * $dy;
-		if ($r2 > 1.0) {
+		if ($dx * $dx + $dy * $dy > 1.0) {
 			continue;
 		}
 		$i = $y * N + $x;
 		$inside[$i] = true;
-		$nz = sqrt(1 - $r2);
-		// warp the point a little before measuring the distance to each sea
-		$wx = $dx + 0.17 * (fbm($dx * 1.3, $dy * 1.3, $nz * 1.3, 5, 2.0) - 0.5) + 0.07 * (fbm($dx * 4.0, $dy * 4.0, $nz * 4.0, 4, 2.1) - 0.5);
-		$wy = $dy + 0.17 * (fbm($dx * 1.3 + 31, $dy * 1.3, $nz * 1.3, 5, 2.0) - 0.5) + 0.07 * (fbm($dx * 4.0 + 7, $dy * 4.0, $nz * 4.0, 4, 2.1) - 0.5);
-		$wz = $nz;
-		$best = 0.0;
-		foreach ($maria as $m) {
-			$p = $m[5];
-			$ddx = ($wx - $p[0]) / $m[4];
-			$ddy = $wy - $p[1];
-			$ddz = $wz - $p[2];
-			$dist = sqrt($ddx * $ddx + $ddy * $ddy + $ddz * $ddz);
-			$rad = deg2rad($m[2]);
-			if ($dist < $rad * 1.7) {
-				$t = 1 - smooth(($dist - $rad * 0.62) / ($rad * 0.60));
-				$best = max($best, $t * $m[3]);
-			}
-		}
-		// patchy inside: lighter and darker lava flows
-		$patch = fbm($dx * 5.0, $dy * 5.0, $nz * 5.0, 3, 2.0);
-		$sea[$i] = min(1.0, $best * (0.78 + 0.45 * $patch));
+		$sea[$i] = seaAt($dx, $dy);
 	}
 }
 
@@ -192,10 +212,11 @@ for ($i = 0; $i < 3200; $i++) {
 	$phi = 2 * M_PI * rnd();
 	$s = sqrt(max(0.0, 1 - $z * $z));
 	$p = [$s * cos($phi), $s * sin($phi), $z];
-	// the seas are young: most craters there never formed
-	$sx = (int)(C + $p[0] * R);
-	$sy = (int)(C + $p[1] * R);
-	$seaHere = ($sx >= 0 && $sy >= 0 && $sx < N && $sy < N) ? $sea[$sy * N + $sx] : 0.0;
+	// the seas are young: most craters there never formed. The sea is looked up where the 768-px master's pixel was,
+	// so every master size makes the same choices and draws the same craters (the same face)
+	$sx = (int)(384 + $p[0] * 330.0);
+	$sy = (int)(384 + $p[1] * 330.0);
+	$seaHere = ($sx >= 0 && $sy >= 0 && $sx < 768 && $sy < 768) ? seaAt(($sx + 0.5 - 384) / 330.0, ($sy + 0.5 - 384) / 330.0) : 0.0;
 	if (rnd() < $seaHere * 0.85) {
 		continue;
 	}
@@ -217,7 +238,7 @@ foreach ($craters as $cr) {
 	$len = sqrt($cr['p'][0] ** 2 + $cr['p'][1] ** 2);
 	[$ax, $ay] = $len > 1e-6 ? [$cr['p'][0] / $len, $cr['p'][1] / $len] : [1.0, 0.0];
 	$squash = max(0.10, $z);
-	$depth = 0.55 + 0.35 * min(1.0, $rpx / 25);
+	$depth = 0.55 + 0.35 * min(1.0, $rpx / K / 25);
 	$reach = (int)ceil($rpx * 2.2) + 2;
 	for ($y = max(0, (int)floor($cy - $reach)); $y <= min(N - 1, (int)ceil($cy + $reach)); $y++) {
 		for ($x = max(0, (int)floor($cx - $reach)); $x <= min(N - 1, (int)ceil($cx + $reach)); $x++) {
@@ -242,7 +263,7 @@ foreach ($craters as $cr) {
 	for ($k = 0; $k < $cr['rays']; $k++) {
 		$ang = 2 * M_PI * rnd();
 		$rayLen = $cr['rayLen'] * R * (0.25 + 0.75 * rnd() * rnd());
-		$width = 1.4 + 2.4 * rnd();
+		$width = (1.4 + 2.4 * rnd()) * K;
 		$str = 0.07 + 0.08 * rnd();
 		$dxr = cos($ang);
 		$dyr = sin($ang);
@@ -251,7 +272,7 @@ foreach ($craters as $cr) {
 			$fx = $cx + $dxr * $t;
 			$fy = $cy + $dyr * $t;
 			$f = ($t - $start) / max(1.0, $rayLen - $start);
-			$fade = $str * min(1.0, ($t - $start) / ($rpx * 3 + 1)) * (1 - $f) * (1 - $f) * (0.35 + 1.3 * vnoise($fx * 0.06, $fy * 0.06, $k * 1.7));
+			$fade = $str * min(1.0, ($t - $start) / ($rpx * 3 + 1)) * (1 - $f) * (1 - $f) * (0.35 + 1.3 * vnoise($fx / K * 0.06, $fy / K * 0.06, $k * 1.7));
 			$w = $width * (1 + 1.4 * $f);
 			$span = (int)ceil($w * 2.2);
 			for ($o = -$span; $o <= $span; $o++) {
@@ -321,7 +342,8 @@ for ($y = 0; $y < N; $y++) {
 }
 
 // ---- 4. the sizes ------------------------------------------------------------------------------------------------
-foreach ([512 => 84, 256 => 86, 128 => 90, 96 => 92, 64 => 92] as $px => $quality) {
+$list = $sizes === null ? [512 => 84, 256 => 86, 128 => 90, 96 => 92, 64 => 92] : array_fill_keys($sizes, 94);
+foreach ($list as $px => $quality) {
 	$small = imagecreatetruecolor($px, $px);
 	imagealphablending($small, false);
 	imagesavealpha($small, true);
@@ -331,10 +353,12 @@ foreach ([512 => 84, 256 => 86, 128 => 90, 96 => 92, 64 => 92] as $px => $qualit
 	imagepng($small, "$out/moon-$px.png", 9);
 	imagedestroy($small);
 }
-$fav = imagecreatetruecolor(32, 32);
-imagealphablending($fav, false);
-imagesavealpha($fav, true);
-imagefill($fav, 0, 0, imagecolorallocatealpha($fav, 0, 0, 0, 127));
-imagecopyresampled($fav, $img, 0, 0, 0, 0, 32, 32, N, N);
-imagepng($fav, "$out/moon-32.png", 9);
+if ($sizes === null) {
+	$fav = imagecreatetruecolor(32, 32);
+	imagealphablending($fav, false);
+	imagesavealpha($fav, true);
+	imagefill($fav, 0, 0, imagecolorallocatealpha($fav, 0, 0, 0, 127));
+	imagecopyresampled($fav, $img, 0, 0, 0, 0, 32, 32, N, N);
+	imagepng($fav, "$out/moon-32.png", 9);
+}
 printf("moon drawn: %d craters, %d seas, seed %d, %.1f s\n", count($craters), count($maria), $seed, microtime(true) - $started);
