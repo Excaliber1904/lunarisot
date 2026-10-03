@@ -108,7 +108,10 @@ $web = new Browser('guest');
 $page = $web->get(SITE . '/highscores');
 $body = $page['body'];
 check($page['status'] === 200 && str_contains($body, 'Highscores: Experience Points') && !str_contains($body, 'Fatal error'), 'GET /highscores: ' . $page['status']);
-check(substr_count($body, '<option value="') === 19 + 7 && substr_count($body, '<optgroup label="') === 5, 'the filter: 19 lists in 5 groups, 7 vocations');
+// the polished page: the category menu, the vocations as chips (links)
+$chips = (string)strstr((string)strstr($body, '<nav class="lunaris-hs-chips"'), '</nav>', true);
+check(substr_count($body, '<option value="') === 19 && substr_count($body, '<optgroup label="') === 5 && substr_count($chips, '<a ') === 7, 'the filter: 19 lists in 5 groups, 7 vocations as chips');
+check(substr_count($body, 'class="lx-podium__step lx-podium__step--') === min(3, (int)$pdo->query("SELECT COUNT(*) FROM `lunaris_highscores` WHERE `list` = 'experience'")->fetchColumn()), 'the top three on a podium, with their outfits');
 
 // every list: the characters the game's data says, no staff
 $staff = $pdo->query('SELECT `name` FROM `players` WHERE `group_id` >= 4')->fetchAll(PDO::FETCH_COLUMN);
@@ -168,11 +171,11 @@ foreach ($ranks as $i => $r) {
 	}
 }
 $page1 = $web->get(SITE . '/highscores/experience/all')['body'];
-preg_match_all('/<td class="num" style="text-align:left">(\d+)\.<\/td>/', $page1, $m);
+preg_match_all('/<td class="lx-hs__place">(\d+)<\/td>/', $page1, $m);
 check($ok && $ties > 0 && array_map('intval', $m[1]) === range(1, count($m[1])), 'places 1, 2, 3, ... with no shared place; ' . $ties . ' ties, each with the older character (created first) higher');
 $knights = $web->get(SITE . '/highscores/experience/knights')['body'];
 $knightRows = $pdo->query("SELECT `name`, `position_voc` FROM `lunaris_highscores` WHERE `list` = 'experience' AND `vocation_base` = 4 ORDER BY `position_voc`")->fetchAll();
-preg_match_all('/<tr[^>]*><td class="num" style="text-align:left">(\d+)\.<\/td><td><a href="[^"]+">([^<]+)<\/a>/', $knights, $m, PREG_SET_ORDER);
+preg_match_all('/<tr[^>]*><td class="lx-hs__place">(\d+)<\/td><td class="lx-hs__name"><a href="[^"]+">([^<]+)<\/a>/', $knights, $m, PREG_SET_ORDER);
 $shown = array_map(static fn($x) => [$x[2], (int)$x[1]], $m);
 check(str_contains($knights, 'Highscores: Experience Points (Knights)') && $shown === array_map(static fn($x) => [$x['name'], (int)$x['position_voc']], $knightRows), 'the knights: ' . count($shown) . ' rows numbered 1, 2, 3... among the knights');
 check(str_contains($web->get(SITE . '/highscores/shield/knight/2')['body'], 'Highscores: Shielding (Knights)'), "MyAAC's old names (shield, knight) still work");
