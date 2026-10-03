@@ -82,20 +82,20 @@ Legend: **Have** / **Part** / **No**. "How hard" assumes Lua, settings and pictu
 
 ### 2.5 The Helper (D6 and D22)
 
-| Helper part | RubinOT (RTC) | Lunaris Client today (D33) | Where it sits |
-|---|---|---|---|
-| Heal below a health % | 3 spells + 3 potions, with priorities, presets | 1 heal (spell or potion) | inside the line |
-| Mana potion below a mana % | Have | Have | inside |
-| Keep hasted | Have (safe cast) | Have | inside |
-| Keep a ring on | - | Have | inside |
-| Eat food | Have | No | inside (uses an item on yourself) |
-| Change gold (100 gold to platinum) | Have | No | inside |
-| Heal party members (exura sio, gran sio, potions on others) | Have (up to 2) | No | **near the line** (acts on other players) |
-| Exercise weapon training loop | Have (training is tolerated by their rules) | No | **near the line** (away-from-keyboard skill gain; offline training exists) |
-| Reconnect after a disconnect | Have | No | **near the line** (helps idle play) |
-| Skin / stake corpses | Have | No | **near the line** (gives loot items) |
-| Auto-target monsters | Have | No | **over the line** (attacks by itself, D6) |
-| Caster: attack spells and runes at targets | Have | No | **over the line** (D6) |
+| Helper part | RubinOT (RTC) | Lunaris Client (D33) | Lunaris Client, Helper 2 (2026-10-02) | Where it sat (D6; D43 moved the line) |
+|---|---|---|---|---|
+| Heal below a health % | 3 spells + 3 potions, with priorities, presets | 1 heal (spell or potion) | 6 slots, spells or potions, checked from the top | inside the line |
+| Mana potion below a mana % | Have | Have | 2 slots | inside |
+| Keep hasted | Have (safe cast) | Have | Have (outside protection zones) | inside |
+| Keep a ring on | - | Have | Have | inside |
+| Eat food | Have | No | Have (when hungry; the server's food list, no souvenirs) | inside (uses an item on yourself) |
+| Change gold (100 gold to platinum) | Have | No | Have (stacks of exactly 100 in backpacks you carry) | inside |
+| Heal party members (exura sio, gran sio, potions on others) | Have (up to 2) | No | No (owner: not built) | **near the line** (acts on other players) |
+| Exercise weapon training loop | Have (training is tolerated by their rules) | No | Have (the next weapon of the same kind) | **near the line** (away-from-keyboard skill gain; offline training exists) |
+| Reconnect after a disconnect | Have | No | OTClient's own, never after the idle logout | **near the line** (helps idle play) |
+| Skin / stake corpses | Have | No | Have (monsters you attacked, next to you) | **near the line** (gives loot items) |
+| Auto-target monsters | Have | No | Have, only while you play (D43, D46) | **over the line** (attacks by itself, D6) |
+| Caster: attack spells and runes at targets | Have | No | Have, only while you play; an area needs N monsters and no other player | **over the line** (D6) |
 
 RubinOT's players praise the Helper as convenience that replaces paid bots, and criticise it as "the game plays
 itself". Paid cavebots for their client are still sold.
@@ -153,7 +153,7 @@ out, 120-140 ms ping for US players.
 | Small gaps: developer tools out, boosted creature, Cyclopedia details, font error, zip paths, login news and hints, right-click Report | done | db9426b4, 2e69d50b (the Helpers button never showed) | feasibility run: 40 of 40 client checks, 0 client errors (`logs/otc-feasibility-20261002-163216`) |
 | Event calendar on the login screen (owner: "check if the event calendar is showing everything correct") | done | eefda05f, 49ba3b95 | `p4_client_calendar` 25/25 |
 | Login screen (owner: "make readability better and more pleasing"; then "make sure everything lines up properly and displays well") | done (owner's picks: Lato for titles and buttons; no Debug Info button) | 725f5237, c7dcfd43, 6c40d0ff (build guard fa5f66e4) | feasibility run 42 of 42 with `login_layout` and `debug_info`, 0 client errors (`logs/otc-feasibility-20261002-180010`); pictures at 1020 x 644, 1280 x 800, 1920 x 1080 and maximized (`deploy/ltc/login-shot.ps1`), the game's two longest names and five long events |
-| Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | todo: a chat of its own (owner; prompt `deploy/HELPER2-CHAT-PROMPT.md`) | | |
+| Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle | done (Helper 2 chat, 2026-10-02; rules D46, window and defaults D47; the owner's try and the phone test open) | bd27689f, 6dbe5b57, e12083ff, d51e81a6, cbca3ba2, e07311c0, b291fbf4, e565be50, f780f9d5, 952ef446, 38d8f729, aec688ae | Helper suite client 29/29, server 20/20 (`logs/helper-suite-20261002-211927`); `p4_helper_data` 20/20; feasibility run 42/42, 0 client errors (`logs/otc-feasibility-20261002-213016`); `p4_android_apk.ps1` 26/26 each; pictures `logs/helper2-final` |
 | Wheel of Destiny and Gem Atelier (our own window and art) | todo | | |
 | Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
 | Installer (Inno Setup 6.7.3) | todo | | |
@@ -189,6 +189,15 @@ Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosme
 9. The top bar has OTClient's "Debug Info" button (engine statistics) on the login screen and in the game: a developer
    tool like the ones removed, though support could ask for its numbers on a slow PC. **Owner (2026-10-02): no button,
    Ctrl+Alt+D still opens it** (done).
+10. (Helper 2 chat) OTClient 4.1's `g_keyboard.isInUse` is broken, and an input event reaches only the first widget that
+    takes it: the Helper watches the keyboard and mouse on the game panels itself. `PlayerStates.Hungry` is an old alias
+    of Lesser Hex: hunger is the food timer. Handled in the Helper.
+11. (Helper 2 chat) When a bag opens in the same window, OTClient opens the new container first and closes the old one
+    after, with the same number: anything kept by container number is lost. **Fixed in the Helper** (kept on the
+    container object).
+12. (Helper 2 chat) 15.11 marks coins, potions, runes and exercise weapons as "use with" items; a plain use of coins is
+    refused. Players changing coins by hand in the Lunaris Client pick "Use with ..." and click the coins; the Helper
+    does that itself. `p4_helper_data` fails if the game files change this.
 
 ## 9. Sources
 
