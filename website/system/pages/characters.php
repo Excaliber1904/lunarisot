@@ -81,6 +81,22 @@ if($player->isLoaded() && !$player->isDeleted())
 	if($config['characters']['outfit'])
 		$outfit = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet()); // TibiaOT: our animated pictures
 
+	// LunarisOT (D50; three separate switches since 2026-10-03): an account can hide its characters' equipment, outfits
+	// and mounts, each on its own (plugins/lunaris-site/lib/Privacy.php). Others then see "Private" in its place (the
+	// outfit worn always shows) and nothing of it reaches the page; the owner (logged in) sees everything, with a note.
+	$privacy = ['equipment' => false, 'outfits' => false, 'mounts' => false];
+	$hiddenParts = $privacy;
+	$privateList = '';
+	if (is_file(PLUGINS . 'lunaris-site/lib/Privacy.php')) {
+		require_once PLUGINS . 'lunaris-site/lib/bootstrap.php';
+		require_once PLUGINS . 'lunaris-site/lib/Privacy.php';
+		$privacy = \LunarisSite\Privacy::hidden((int)$account->getId());
+		$privateList = \LunarisSite\Privacy::listOf($privacy);
+		if (!($logged && isset($account_logged) && (int)$account_logged->getId() === (int)$account->getId())) {
+			$hiddenParts = $privacy;
+		}
+	}
+
 	// LunarisOT (polish chat): what the character owns and rides (plugins/lunaris-site/lib/Wardrobe.php reads Canary's
 	// storage), and its picture riding that mount, as the client draws it
 	$wardrobe = null;
@@ -88,6 +104,13 @@ if($player->isLoaded() && !$player->isDeleted())
 	if (is_file(PLUGINS . 'lunaris-site/lib/Wardrobe.php')) {
 		require_once PLUGINS . 'lunaris-site/lib/Wardrobe.php';
 		$wardrobe = \LunarisSite\Wardrobe::ofPlayer((int)$player->getId(), (int)$player->getSex());
+		if ($hiddenParts['outfits']) {
+			$wardrobe['outfits'] = [];
+		}
+		if ($hiddenParts['mounts']) {
+			$wardrobe['mounts'] = [];
+			$wardrobe['riding'] = null;
+		}
 		$lookRow = $db->query('SELECT `lookmounthead`, `lookmountbody`, `lookmountlegs`, `lookmountfeet` FROM `players` WHERE `id` = ' . (int)$player->getId())->fetch();
 		// the figure only (trimmed): the theme scales it to fill the frame, standing on its floor (owner, 2026-10-02: the
 		// character looked too small in the square)
@@ -101,21 +124,6 @@ if($player->isLoaded() && !$player->isDeleted())
 			$lxOwned['picture'] = tibiaot_outfit_url($lxOwned['look'], 0, 0, 0, 0, 0, true);
 		}
 		unset($lxOwned, $lookRow);
-	}
-
-	// LunarisOT (D50): an account can hide its characters' equipment, outfits and mounts (plugins/lunaris-site/lib/
-	// Privacy.php); others then see the outfit worn and nothing more, the owner (logged in) still sees everything
-	$looksPrivate = false;
-	$looksHidden = false;
-	if (is_file(PLUGINS . 'lunaris-site/lib/Privacy.php')) {
-		require_once PLUGINS . 'lunaris-site/lib/bootstrap.php';
-		require_once PLUGINS . 'lunaris-site/lib/Privacy.php';
-		$looksPrivate = \LunarisSite\Privacy::hidesLooks((int)$account->getId());
-		$looksHidden = $looksPrivate && !($logged && isset($account_logged) && (int)$account_logged->getId() === (int)$account->getId());
-	}
-	if ($looksHidden) {
-		$wardrobe = null;
-		$portrait = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet(), true);
 	}
 
 	$flag = '';
@@ -242,7 +250,7 @@ if($player->isLoaded() && !$player->isDeleted())
 	// name) or an empty frame with a faded placeholder; Canary's slots: 1 head, 2 necklace, 3 backpack, 4 armor,
 	// 5 right hand, 6 left hand, 7 legs, 8 feet, 9 ring, 10 ammunition
 	$slots = [];
-	if (!$looksHidden && $db->hasTableAndColumns('player_items', ['pid', 'sid', 'itemtype'])) {
+	if (!$hiddenParts['equipment'] && $db->hasTableAndColumns('player_items', ['pid', 'sid', 'itemtype'])) {
 		$eq_sql = $db->query('SELECT `pid`, `itemtype`, `count` FROM player_items WHERE player_id = '.$player->getId().' AND (`pid` >= 1 and `pid` <= 10)');
 		$equipment = [];
 		foreach($eq_sql as $eq) {
@@ -443,8 +451,8 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 		'portrait' => $portrait,
 		'wardrobe' => $wardrobe,
 		'slots' => $slots,
-		'looks_hidden' => $looksHidden,
-		'looks_private' => $looksPrivate,
+		'hidden_parts' => $hiddenParts, // what this visitor may not see (D50): equipment, outfits, mounts ('hidden' below is MyAAC's own)
+		'private_list' => $privateList, // what the account hides, in words, for the owner's note
 		'skill_icons' => [POT::SKILL_MAGIC => 3059, POT::SKILL_FIST => 17828, POT::SKILL_CLUB => 3270, POT::SKILL_SWORD => 3264,
 			POT::SKILL_AXE => 3266, POT::SKILL_DIST => 3350, POT::SKILL_SHIELD => 3412, POT::SKILL_FISH => 3483],
 		'player' => $player,

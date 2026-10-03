@@ -1,8 +1,8 @@
 <?php
 /**
- * /character-privacy: the Account Management setting "hide the equipment, outfits and mounts of my characters" (D50,
- * lib/Privacy.php). A POST with the form's token saves it, notes it in the account's logs and goes back to Account
- * Management; a GET shows the setting on its own. Logged-in accounts only.
+ * /character-privacy: the Account Management setting "hide the equipment / outfits / mounts of my characters" (D50, three
+ * separate switches since 2026-10-03, lib/Privacy.php). A POST with the form's token saves it, notes it in the account's
+ * logs and goes back to Account Management; a GET shows the setting on its own. Logged-in accounts only.
  * (Pages run in MyAAC's global scope.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
@@ -18,9 +18,15 @@ if (empty($logged) || !isset($account_logged) || !$account_logged->isLoaded()) {
 }
 if (isRequestMethod('post')) {
 	csrfProtect();
-	$lunarisHide = !empty($_POST['hide_looks']);
-	\LunarisSite\Privacy::setHidesLooks((int)$account_logged->getId(), $lunarisHide);
-	$account_logged->logAction($lunarisHide ? 'Hid the equipment, outfits and mounts of the characters on the website.' : 'Showed the equipment, outfits and mounts of the characters on the website again.');
+	$lunarisHide = [];
+	foreach (array_keys(\LunarisSite\Privacy::PARTS) as $lunarisPart) {
+		$lunarisHide[$lunarisPart] = !empty($_POST['hide_' . $lunarisPart]);
+	}
+	if ($lunarisHide !== \LunarisSite\Privacy::hidden((int)$account_logged->getId())) {
+		\LunarisSite\Privacy::setHidden((int)$account_logged->getId(), $lunarisHide);
+		$lunarisList = \LunarisSite\Privacy::listOf($lunarisHide);
+		$account_logged->logAction('Character pages: ' . ($lunarisList === '' ? 'equipment, outfits and mounts shown to everyone.' : $lunarisList . ' hidden from others.'));
+	}
 	header('Location: ' . getLink('account/manage') . '#Character+Page', true, 303);
 	exit;
 }
