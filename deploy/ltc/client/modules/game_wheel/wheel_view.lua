@@ -522,11 +522,9 @@ function V.drawPoints()
 	WheelUI.pair(card, tr("Spent"), WheelTexts.number(WheelModel.spent(s)))
 	local unused = WheelModel.unused(s)
 	WheelUI.pair(card, tr("Unused"), WheelTexts.number(unused), unused < 0 and BAD or (unused > 0 and WARN or "#ffffff"))
-	if unused < 0 then
+	-- (the bar's line says it too: the compact card beside the smaller wheel has no room, and the lines ran out of it)
+	if unused < 0 and not state.metrics.compactPoints then
 		WheelUI.lines(card, "Your wheel holds " .. WheelTexts.number(-unused) .. " points more than you have (after losing a level). Take points out to fix it.", "WheelLine", BAD, state.metrics.cardInner)
-	end
-	if state.mode == "preview" then
-		WheelUI.lines(card, tr("Preview: plan freely; nothing is saved."), "WheelNoteLine", nil, state.metrics.cardInner)
 	end
 end
 
@@ -841,7 +839,20 @@ function V.drawBar()
 	parts.unspentLabel:setText("Unspent: " .. WheelTexts.number(unused) .. " of " .. WheelTexts.number(WheelModel.available(s)))
 	parts.unspentLabel:setColor(unused < 0 and BAD or "#f2e2b4")
 	local changes = WheelModel.changes(state.base, s)
-	if #changes == 0 then
+	-- the preview's level sits where Apply sits in the live wheel (a character below level 51 had 0 points to plan
+	-- with); the hidden Apply keeps the box's room, since Reset and Undo are anchored to its left
+	local planning = state.mode == "preview" and not state.demo
+	parts.applyButton:setWidth(planning and parts.levelBox:getWidth() or (state.mobile and 120 or 96))
+	-- (a line only as wide as the room left of the buttons)
+	local room = parts.bottomBar:getWidth() - parts.applyButton:getWidth() - parts.resetButton:getWidth() - parts.undoButton:getWidth() - 24
+	local function fitted(text)
+		return room > 40 and (WheelUI.fit(text, room, "WheelNoteLine")) or text
+	end
+	if #changes == 0 and unused < 0 then
+		parts.pendingLabel:setText(fitted("Take " .. WheelTexts.number(-unused) .. " points out: the wheel holds more than you have."))
+		parts.pendingLabel:setColor(BAD)
+		parts.pendingLabel:setTooltip(tr("After losing a level the wheel gives nothing until it fits your points again."))
+	elseif #changes == 0 then
 		parts.pendingLabel:setText(state.applying and tr("Saving...") or tr("No changes waiting."))
 		parts.pendingLabel:setColor(QUIET)
 		parts.pendingLabel:setTooltip("")
@@ -856,14 +867,8 @@ function V.drawBar()
 		if #changes > 2 then
 			text = text .. " and " .. (#changes - 2) .. " more"
 		end
-		-- (only as wide as the room left of the buttons; the tooltip lists every change)
-		local room = parts.bottomBar:getWidth() - parts.applyButton:getWidth() - parts.resetButton:getWidth() - parts.undoButton:getWidth() - 24
-		if room > 40 then
-			text = WheelUI.fit("Waiting: " .. text, room, "WheelNoteLine")
-		else
-			text = "Waiting: " .. text
-		end
-		parts.pendingLabel:setText(text)
+		-- (the tooltip lists every change)
+		parts.pendingLabel:setText(fitted("Waiting: " .. text))
 		parts.pendingLabel:setColor("#dfe4f6")
 		local all = {}
 		for _, c in ipairs(changes) do
@@ -876,6 +881,13 @@ function V.drawBar()
 	parts.resetButton:setEnabled(#changes > 0)
 	parts.applyButton:setEnabled(editable and #changes > 0 and not state.applying)
 	parts.applyButton:setVisible(state.mode ~= "preview")
+	parts.levelBox:setVisible(planning)
+	if planning then
+		parts.levelValue:setText("Lv " .. WheelTexts.number(state.previewLevel or 0))
+		if #changes == 0 and unused >= 0 then
+			parts.pendingLabel:setText(tr("A preview: nothing is saved."))
+		end
+	end
 end
 
 local function buildBar(bar)
@@ -910,6 +922,36 @@ local function buildBar(bar)
 	parts.pendingLabel:addAnchor(AnchorLeft, "parent", AnchorLeft)
 	parts.pendingLabel:addAnchor(AnchorBottom, "parent", AnchorBottom)
 	parts.pendingLabel:setPhantom(false)
+	-- the preview's level (shown in the preview only, over the hidden Apply): - and + step 25 levels, hold to repeat
+	parts.levelBox = g_ui.createWidget("UIWidget", bar)
+	parts.levelBox:setPhantom(true)
+	parts.levelBox:setSize({ width = mobile and 170 or 132, height = h })
+	parts.levelBox:addAnchor(AnchorRight, "parent", AnchorRight)
+	parts.levelBox:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+	parts.levelMinus = g_ui.createWidget("LunarisDarkButton", parts.levelBox)
+	parts.levelMinus:setId("previewLevelMinus")
+	parts.levelMinus:setText("-")
+	parts.levelMinus:setSize({ width = h, height = h })
+	parts.levelMinus:addAnchor(AnchorLeft, "parent", AnchorLeft)
+	parts.levelMinus:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+	parts.levelPlus = g_ui.createWidget("LunarisDarkButton", parts.levelBox)
+	parts.levelPlus:setId("previewLevelPlus")
+	parts.levelPlus:setText("+")
+	parts.levelPlus:setSize({ width = h, height = h })
+	parts.levelPlus:addAnchor(AnchorRight, "parent", AnchorRight)
+	parts.levelPlus:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+	parts.levelValue = g_ui.createWidget("WheelCardTitle", parts.levelBox)
+	parts.levelValue:setId("previewLevel")
+	parts.levelValue:addAnchor(AnchorHorizontalCenter, "parent", AnchorHorizontalCenter)
+	parts.levelValue:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+	parts.levelBox:setTooltip(tr("The level the preview plans for"))
+	parts.levelBox:setVisible(false)
+	WheelUI.onHold(parts.levelMinus, function()
+		actions.previewLevel(-25)
+	end)
+	WheelUI.onHold(parts.levelPlus, function()
+		actions.previewLevel(25)
+	end)
 	WheelUI.onTap(parts.applyButton, function()
 		actions.apply()
 	end)

@@ -217,6 +217,29 @@ function actions.apply()
 	refreshAll()
 end
 
+-- the preview's level (the preview only): its points follow; from level 51 up to the level that fills every slice
+function actions.previewLevel(delta)
+	if state.mode ~= "preview" or state.demo or not state.server then
+		return
+	end
+	local base, perLevel, capacity = D().levelBase or 50, D().pointsPerLevel or 1, 0
+	for id = 1, 36 do
+		capacity = capacity + D().slots[id].max
+	end
+	local top = base + math.ceil(capacity / perLevel)
+	local level = math.max(base + 1, math.min(top, (state.previewLevel or base + 1) + delta))
+	if level == state.previewLevel then
+		return
+	end
+	state.previewLevel = level
+	local points = (level - base) * perLevel
+	state.server.points, state.base.points, state.draft.points = points, points, points
+	for _, h in ipairs(state.history or {}) do
+		h.points = points
+	end
+	refreshAll()
+end
+
 -- a preset into the draft (slots, vessels by domain), or the server's wheel again when slots is nil
 function actions.loadWheel(slots, vessels)
 	remember()
@@ -683,7 +706,7 @@ local function onWheel(w)
 		local voc = player and player:getVocation() or 0
 		hide()
 		WheelUI.confirm(tr("Wheel of Destiny"), {
-			tr("Your wheel opens at level 51, once your character is promoted and has Premium."),
+			tr("Your wheel opens at level 51, once your character is promoted."),
 			tr("Meanwhile, plan one in the Preview: nothing is saved."),
 		}, tr("Preview"), function()
 			openPreview(voc)
@@ -762,7 +785,9 @@ function openPreview(voc, level, demo)
 	local player = g_game.getLocalPlayer()
 	voc = voc or 1
 	local wheelVoc = voc % 10 -- (the client's ids: 1-5, promoted 11-15; the wheel's: 1 knight .. 5 monk)
-	level = level or (player and player:getLevel()) or 51
+	-- (the character's own level, at least 100: below level 51 there would be no point to plan with; the bar's
+	-- level buttons change it)
+	level = level or math.max(100, player and player:getLevel() or 0)
 	local w = {
 		ownerId = player and player:getId() or 0, canUse = true, options = 1, vocation = math.max(1, math.min(5, wheelVoc)),
 		points = math.max(0, level - (D().levelBase or 50)), extraPoints = 0, slots = {}, scrolls = {}, monkBonus = 0,
@@ -773,6 +798,7 @@ function openPreview(voc, level, demo)
 	end
 	destroyWindow()
 	adopt(stateFrom(w, "preview"))
+	state.previewLevel = level
 	state.presets = {}
 	if demo then
 		demo(state)

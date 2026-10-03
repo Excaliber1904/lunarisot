@@ -1454,9 +1454,31 @@ local function round5()
 	end)
 	t = previewSet('size_1020', t + 0.8, false)
 	t = previewSet('phone', t, true)
+	-- the preview a character opens before its wheel does (no demo): it plans at its own level, at least 100, and the
+	-- bar's - and + change the level (a level 8 character had 0 points to plan with)
 	at(t, function()
-		-- back to the PC layout and the window's own size, then the live wheel again
-		W().preview(nil, nil, false, nil, false)
+		W().preview(nil, nil, false, nil, false) -- (back to the PC layout)
+		W().openPreview(g_game.getLocalPlayer():getVocation())
+	end)
+	at(t + 0.7, function()
+		local st = S()
+		mem.plan = { level = st and st.previewLevel, points = st and st.draft.points }
+		local value = wheelWindow() and wheelWindow():recursiveGetChildById('previewLevel')
+		mem.plan.shown = value and value:isVisible() and value:getText() or 'not shown'
+		checkLayout('size_1020', 'size_1020_plan', wheelWindow())
+		tap(wheelWindow():recursiveGetChildById('previewLevelPlus'))
+	end)
+	check(t + 1.3, 'r5_preview_level', function()
+		local st, p = S(), mem.plan or {}
+		local level = g_game.getLocalPlayer():getLevel()
+		local ok = p.level == math.max(100, level) and p.points == p.level - 50 and p.shown == 'Lv ' .. W().WheelTexts.number(p.level)
+			and st and st.previewLevel == p.level + 25 and st.draft.points == p.points + 25
+		return ok and true, string.format('opened at level %s (%s shown, %s points); + made it level %s with %s points',
+			tostring(p.level), tostring(p.shown), tostring(p.points), tostring(st and st.previewLevel), tostring(st and st.draft.points))
+	end)
+	t = t + 1.5
+	at(t, function()
+		-- back to the window's own size, then the live wheel again
 		W().hide()
 		if mem.window and mem.window.maximized then
 			g_window.maximize()
