@@ -316,6 +316,15 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 | D-W12 | Stock pages hidden; menu of working, current pages | pre-approved, to confirm |
 | D-W13 | No outside requests except checkout (outfit pictures ours since 2026-10-02) | pre-approved, to confirm; built |
 | D49-D51 | The polish (section 14): the look and the new moon everywhere, our own drawn scene; the character page (a privacy setting, earned outfits only); the Changelog from the launch and the extras | owner 2026-10-02 (details in the launch plan) |
+| D-W14 | Until the owner's inputs are set, pages say "our support e-mail (coming before the launch)" and leave out what is missing (no Discord button without an invite). The inputs live in two files (`config.lua` `ownerEmail`, `config.ini` `social_discord`) and Admin > Settings > LunarisOT Support; every page reads them through `LunarisSite\Contact` (`deploy/OWNER-INPUTS.md`) | owner 2026-10-03 (chat 2) |
+| D-W15 | We answer every e-mail and ticket within **24 hours, every day**, no set hours (Admin > Settings can change both) | owner 2026-10-03 |
+| D-W16 | The Support page and Our Team as pictured; the FAQ inside Support (also at /faq, not in the menu); Our Team shows online or offline for Tutors, Senior Tutors, Gamemasters and Community Managers, **never the God** | owner 2026-10-03 (the online rule the owner's own words) |
+| D-W17 | Server Info on a phone: a drop-down list instead of the 14 jump pills, sections folding, Back to Top | owner 2026-10-03 |
+| D-W18 | Crypto: **Stripe's stablecoin payments if Stripe approves LunarisOT**; the owner asks Stripe first; built only after their yes; if no, cards and PayPal at launch (`deploy/CRYPTO-PROVIDERS.md`) | owner 2026-10-03 |
+| D-W19 | Terms v2, Refunds v2, Privacy v3, Where Your Money Goes v2 in plain words, every fact checked against the code (`p5_trust_pages`); plain-words texts, not legal advice | owner 2026-10-03 |
+| D-W20 | The Changelog as pictured (12 areas, chips, newest first); the landing's pillar "Faithful to the Real Game" points at it from now on | owner 2026-10-03 |
+| D-W21 | MyAAC's unused stock pictures deleted (102); the ones still shown redrawn as ours (`tools/stock-pictures.php`) | owner 2026-10-03 |
+| D-W22 | Part 9 picks: log out by POST only; a scroll hint on wide tables on phones; the GM audit table. Not picked: a public "bans this week" line | owner 2026-10-03 |
 
 ## 12. Owner actions
 
@@ -331,6 +340,11 @@ Later, as decided. Everything new uses real text (no text drawn into images), so
 8. Real brand art when ready (logo, background, share picture): the theme takes it through `lunaris.css` and
    `images/lunaris/`. Since the polish (D49) the night scene, the moon, the favicons and the share picture are our own
    drawings (`tools/moonart`); an artist's piece can replace them later.
+
+9. The contact inputs in `deploy/OWNER-INPUTS.md` (the support e-mail, the Discord invite, the reply time, the
+   team's languages): every page picks them up (chat 2, D-W14).
+10. Ask Stripe whether they will take stablecoin payments for LunarisOT (D-W18); a chat builds it after their yes.
+11. Before taking real money: have Terms, Refunds and Privacy read by someone who knows the law where you live.
 
 Done by the owner's word (2026-10-02): the launch at 00:00 in the game too; MyAAC's kathrine template deleted.
 
@@ -438,3 +452,43 @@ should be easier to understand, every fact accurate), and the privacy setting in
 - **Privacy in three switches** (D50): equipment, outfits and mounts each on their own. A hidden part shows "Private"
   in its place (the empty slots under a seal, a lock on its tab, a note in it; "Mount: Private" and the outfit
   without its mount), and nothing of it reaches the page. `p5_character_page` 40 checks.
+
+## 15. Chat 2 (2026-10-03): support, trust and the last pages
+
+Prompt `deploy/WEBSITE-CHAT2-PROMPT.md`; decisions D-W14..D-W22 (section 11); tracker rows in Phase 5.
+
+- **Contact in one place** (Part 1, D-W14/D-W15): `plugins/lunaris-site/lib/Contact.php` reads the e-mail
+  (`config.lua` `ownerEmail`), the Discord invite (`config.ini` `social_discord`, an https discord.gg or discord.com/invite link only) and
+  Admin > Settings > LunarisOT Support (reply hours, days, team languages). In templates: `{{ lunaris_contact() }}`
+  (the e-mail as a link, or the fallback line), `lunaris_email()`, `lunaris_discord()`; in PHP `Contact::emailHtml()`,
+  `Contact::replyLine()`. Never write an address or invite into a page: use these. `deploy/OWNER-INPUTS.md` lists
+  every input with its file and line; `p5_contact_info` proves both states (unset, and every input set in memory by
+  its own PHP server on port 8097 that evals MyAAC's index.php, so no real config file changes).
+- **Support, FAQ, Our Team** (Part 2, D-W16): `/support` (`lib/Support.php`): the reply promise, the password
+  warning, six topic tiles, How to Reach Us, the FAQ, How to Tell Real Staff. The FAQ is MyAAC's table (Admin > FAQ)
+  shown by `templates/tibiacom/faq.html.twig`: open/close items, a search box, placeholders in answers (`{contact}`,
+  `{discord}`, `[discord]..[/discord]`, `[nodiscord]..[/nodiscord]`, `{launch}`: an entry with `{launch}` shows only
+  before the launch), answers escaped with a few tags and same-site links allowed (`lib/Faq.php`). Our Team
+  (`/team`, was Support List): by role (God to Tutor), languages from the setting, online state for Tutor to CM.
+- **Changelog** (Part 3, D-W20): 94 entries from `setup/changelog-entries.php` (each with its source commit or test),
+  areas as a "[Area] text" tag (`lib/Changelog.php`: 12 areas, icons), filter chips and paging (`?area=`).
+- **Seeding once:** `myaac_lunaris_seed(kind, seed_key, row_id)` remembers what the bootstrap added (FAQ, changelog),
+  so an entry the owner edits or deletes in Admin is never put back. A new entry needs a new key.
+- **Trust pages** (Part 4, D-W19): Terms v2, Refunds v2, Privacy v3, Where Your Money Goes v2 (`setup/trust-pages.php`,
+  MD5-guarded swaps in the bootstrap: a page the owner edited is left alone). `p5_trust_pages` checks each fact
+  against the code (refund days, Founder packs, chargebacks, what is kept and for how long, Discord, loyalty, VIP).
+  Plain words written from our code, not legal advice (owner to-do: a review before taking real money).
+- **Server Info on a phone** (Part 5, D-W17): under 800 px a drop-down list replaces the jump pills, sections fold,
+  each has Back to Top; the desktop page is unchanged.
+- **Logged-in pages** (Part 6): Account Management, character and guild pages checked with a test account at
+  1280/375 (nothing submitted), titles in Title Case, plain words; field names, tokens and hooks unchanged.
+- **Pictures** (Part 7, D-W21): MyAAC's stock pictures still shown redrawn as ours (`tools/stock-pictures.php`), 102
+  unused ones deleted. **Crypto** (Part 8, D-W18): `deploy/CRYPTO-PROVIDERS.md`.
+- **Part 9** (D-W22): log out by POST with the token only (`p5_logout`); "Scroll sideways for more ›" over wide
+  tables on phones; the GM audit table `myaac_lunaris_gm_audit` (`Gm::audit()`, "Recent Changes on This Page").
+- **Today's Boosted badges** (owner, mid-chat): 16 px, in a top strip of the frame the picture never enters.
+  `scripts/page-check.ps1` now flags a picture covered by a badge or ribbon (`covered=N`) and loads lazy pictures
+  before checking, so a phone page's lower pictures are checked and show in the screenshots.
+- **Checks at the end:** 24 website tests (819 checks), the crawl (250 pages), page-check of every touched page
+  (32 pages at 1280/375, `logs/page-check-chat2-final`), and the covered-picture check over all 250 crawled pages
+  at 1280/375 (500 checks, `logs/page-check-covered-sweep`), all passed. Findings (1)-(4) in the tracker.
