@@ -57,7 +57,7 @@ Ten posts, the first three as one row on the profile grid.
 
 | # | Kind | Content | Caption |
 |---|---|---|---|
-| 1 | Picture | `../banners/png/lunarisot-youtube-2560x1440.jpg` cropped square | `LunarisOT: the real map, Optional PvP, client 15.11. Real map. Fair play. No wipes.` |
+| 1 | Picture | `../banners/png/lunarisot-youtube-2560x1440.png` cropped square | `LunarisOT: the real map, Optional PvP, client 15.11. Real map. Fair play. No wipes.` |
 | 2 | Carousel | The rates: the experience table, skills, loot, blessings (one card each) | `Every rate and rule, in one place: link in our profile.` |
 | 3 | Reel | CLIPS 1 | as in CLIPS.md |
 | 4 | Carousel | Moon Hunts: Orion, the lists, the ranks, the shop | `63 hunts. An earned-only shop.` |

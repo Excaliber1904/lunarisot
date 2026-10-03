@@ -11,7 +11,7 @@ So: the beta thread on **Sat 14 Nov 2026**, the launch thread on **Sat 5 Dec 202
 submit at that minute: moderation takes time). **English only on OTLand** (its rule; D-L1's Portuguese and Spanish lines
 are left out here).
 
-Pictures: upload `../banners/png/lunarisot-endcard-1280x720.jpg` and a few game screenshots
+Pictures: upload `../banners/png/lunarisot-endcard-1280x720.png` and a few game screenshots
 (`../creator-kit/README.md`, "Screenshots") to imgur, then add them to the post.
 
 ## The Beta Thread (Test Server Gala, Sat 14 Nov 2026)

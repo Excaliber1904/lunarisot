@@ -5,8 +5,9 @@ The owner creates the accounts (D-W7): **Discord** is the hub, **YouTube** and *
 
 - **Handle:** `lunarisot` everywhere (YouTube `@LunarisOT`). If one is taken: `lunarisot.official` (YouTube, TikTok,
   Instagram) or `LunarisOT_` (X). Never "Tibia" in a handle, name or picture (trademark: platforms act on complaints).
-- **Picture:** the moon (`website/templates/tibiacom/images/lunaris/moon.png`, cropped round by each platform).
-- **Banner/header:** `../banners/png/lunarisot-youtube-2560x1440.jpg` (YouTube), `lunarisot-x-header-1500x500.jpg`
+- **Picture:** `../banners/png/lunarisot-avatar-1024.png`: the moon on the night sky, 1024 × 1024, made for the round
+  crop every platform does (YouTube, TikTok, Instagram, X, and the Discord server's icon).
+- **Banner/header:** `../banners/png/lunarisot-youtube-2560x1440.png` (YouTube), `lunarisot-x-header-1500x500.png`
   (X); the `-live` versions from the launch.
 - **After making each account:** put its full `https://` link in `website/templates/tibiacom/config.ini`
   (`social_youtube`, `social_tiktok`, `social_instagram`, `social_x`; `deploy/OWNER-INPUTS.md`), then run `fill.php`.

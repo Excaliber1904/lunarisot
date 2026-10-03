@@ -2,8 +2,8 @@
 <!-- deploy/marketing/banners/banner.html - LunarisOT's banners for the server lists and social headers (launch kit,
      2026-10-03). render.ps1 screenshots it with headless Edge, one size at a time:
        banner.html#w=468&h=60&v=pre&f=1      (v: pre = before the launch, live = from the launch; f: the frame of an
-                                               animated banner; big=x|yt|card: the large pictures; logo=light|dark:
-                                               the logo on a see-through background)
+                                               animated banner; big=x|yt|card: the large pictures; avatar=1: the
+                                               profile picture; logo=light|dark: the logo on a see-through background)
      Our own art only, read from the website folder: the night scene and the moon (tools/moonart drew them) and the
      fonts Marcellus SC and Uncial Antiqua (SIL Open Font License). No game sprites: they are CipSoft's.
      Layout: every block of text is a flex stack (name, gold rule, lines), centred as a whole; once the fonts are
@@ -103,7 +103,9 @@ function moon(x, y, d, halo = 2.6) {
 	if (halo) el('halo', { left: px(x), top: px(y), width: px(d * halo), height: px(d * halo) });
 	const m = document.createElement('img');
 	m.className = 'moon';
-	m.src = '../../../website/images/lunaris/moon/moon-512.png';
+	// the 2048 px moon render.ps1 makes (sharper), else the website's own
+	m.onerror = () => { m.onerror = null; m.src = '../../../website/images/lunaris/moon/moon-512.png'; };
+	m.src = 'work/moon/moon-2048.png';
 	Object.assign(m.style, { position: 'absolute', left: px(x), top: px(y), width: px(d), height: px(d) });
 	b.appendChild(m);
 }
@@ -163,6 +165,11 @@ if (q.logo) {
 	if (q.logo === 'dark') b.classList.add('dark');
 	moon(H * 0.5, H * 0.5, H * 0.8, q.logo === 'dark' ? 0 : 1.6);
 	stack({ left: px(H * 1.0), top: 0, height: px(H), width: px(W - H * 1.05) }, [['name', H * 0.5, 'LunarisOT', W - H * 1.1]], 'left');
+} else if (q.avatar) {
+	// the profile picture (YouTube, TikTok, Discord, X show it round): the moon in the middle of the night sky
+	el('stars', {});
+	el('twinkle', {});
+	moon(W / 2, H / 2, W * 0.64, 1.45);
 } else if (q.big) {
 	// the large pictures: X header 1500 x 500, YouTube channel art 2560 x 1440, video end card 1280 x 720
 	const pw = Math.max(W, H * 2560 / 1440) * (q.big === 'x' ? 1.05 : 1);

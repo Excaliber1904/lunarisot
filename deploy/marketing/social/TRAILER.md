@@ -8,7 +8,7 @@ it), real play by a player (mid-game, not the tutorial), and end on the date and
 - **Teaser:** Tue 3 Nov (the announcement), filmed on this PC's server before then.
 - **Trailer:** Sat 28 Nov (two weeks before), with beta footage of real players (ask them first; blur names otherwise).
 - **Every line on screen is a fact** from `../FACTS.md`. Our fonts: Marcellus SC for the lines, the end card for the
-  name (`../banners/png/lunarisot-endcard-1280x720.jpg`, and its 1920×1080 version if you re-render it bigger).
+  name (`../banners/png/lunarisot-endcard-1280x720.png`, and its 1920×1080 version if you re-render it bigger).
 
 ## How to Film
 
@@ -35,7 +35,7 @@ it), real play by a player (mid-game, not the tutorial), and end on the date and
 | 0:58-1:06 | "Premium free for everyone." / "VIP: comfort and looks only." | The Celestial Avenger on a Pegasus, riding through a city |
 | 1:06-1:14 | "Our own client, on PC and Android." | The Lunaris Client's Helper window, then the same character on a phone (the emulator `LunarisPhone` or a real phone) |
 | 1:14-1:20 | "No bots. No wipes after the launch." | A calm hunt at sunset |
-| 1:20-1:30 | "Saturday 12 December 2026" / "00:00 US Eastern" / "[website]" / "Discord: [invite]" | The end card (`lunarisot-endcard-1280x720.jpg`) |
+| 1:20-1:30 | "Saturday 12 December 2026" / "00:00 US Eastern" / "[website]" / "Discord: [invite]" | The end card (`lunarisot-endcard-1280x720.png`) |
 
 ## The 30-Second Teaser (Tue 3 Nov)
 
@@ -70,5 +70,5 @@ Music: {track name and artist, from YouTube's Audio Library}
 LunarisOT is a fan-made server, not affiliated with CipSoft GmbH.
 ```
 
-**Thumbnail:** `../banners/png/lunarisot-endcard-1280x720.jpg`. **Not "Made for kids".** No paid promotion box
+**Thumbnail:** `../banners/png/lunarisot-endcard-1280x720.png`. **Not "Made for kids".** No paid promotion box
 (it's our own channel).

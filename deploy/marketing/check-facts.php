@@ -356,7 +356,8 @@ $facts['founder.addons'] = function () {
 	return fact('both addons', 'server/data/libs/systems/founder.lua', $n);
 };
 $facts['founder.refund'] = function () {
-	[, $n] = find('setup/trust-pages.php', '/<b>Founder packs<\/b> can be refunded until the launch/');
+	// Refunds v1 "<b>Founder packs</b> can be refunded until the launch", v2 "<b>Founder packs: refunded until the launch.</b>"
+	[, $n] = find('setup/trust-pages.php', '/<b>Founder packs(?:<\/b> can be refunded|: refunded) until the launch/');
 	return fact('refundable until the launch', 'setup/trust-pages.php', $n);
 };
 
@@ -484,7 +485,7 @@ $facts['rule.teamcheck'] = fn() => $rule('/say <code>!here<\/code> in the chat w
 $facts['rule.report'] = fn() => $rule('/You can report from level (\d+), up to (\d+) players a day/', fn($m) => "!report from level $m[1], up to $m[2] players a day");
 $facts['rule.rmt'] = fn() => $rule('/for real money gets every account involved banned/', fn($m) => 'real-money trading bans every account involved');
 $facts['rule.nowipe'] = fn() => $rule('/<b>(We never wipe characters after the launch\.)<\/b> (The beta before the launch may be reset\.)/', fn($m) => "$m[1] $m[2]");
-$facts['rule.refund'] = fn() => $rule('/can be refunded within <b>(\d+) days<\/b>/', fn($m) => "unspent Lunari within $m[1] days");
+$facts['rule.refund'] = fn() => $rule('/Lunari you have not spent(?:<\/b> can be refunded within <b>|: refunded within )(\d+) days/', fn($m) => "unspent Lunari within $m[1] days");
 $facts['live.bonus'] = function () {
 	[$v, $n] = cfg('livestreamExperienceMultiplier');
 	return fact('+' . num(round(((float)$v - 1) * 100, 1)) . '%', 'deploy/config-settings.lua', $n);

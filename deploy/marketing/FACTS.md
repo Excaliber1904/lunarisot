@@ -189,7 +189,7 @@ druid, monk.
 | `founder.halfmoon` | $49.99: 1,300 Lunari, Jousting Eagle, Lion of War | website/plugins/lunaris-payments/lib/offers.php:34 |
 | `founder.fullmoon` | $99.99: 2,700 Lunari, 30 days of VIP, Jousting Eagle, Cerberus Champion, Lion of War | website/plugins/lunaris-payments/lib/offers.php:36 |
 | `founder.addons` | both addons | server/data/libs/systems/founder.lua:153 |
-| `founder.refund` | refundable until the launch | setup/trust-pages.php:114 |
+| `founder.refund` | refundable until the launch | setup/trust-pages.php:129 |
 
 - **VIP is comfort and looks**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
   are yours while VIP lasts; VIP days add no loyalty. Never call VIP "pay to win" or the opposite in a way that
@@ -261,8 +261,8 @@ no event on the weekend of 18-21 December. **Double Loot only as compensation** 
 | `rule.teamcheck` | say !here within 5 minutes | setup/trust-pages.php:61 |
 | `rule.report` | !report from level 20, up to 5 players a day | setup/trust-pages.php:73 |
 | `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:54 |
-| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:98 |
-| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:112 |
+| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:110 |
+| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:127 |
 | `live.bonus` | +5% | deploy/config-settings.lua:76 |
 | `live.level` | 200 | server/config.lua:520 |
 | `live.viewers` | 20 a stream, 2 from one internet address | server/config.lua:519 |

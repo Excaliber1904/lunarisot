@@ -29,8 +29,9 @@ as they are; don't change the name's spelling (LunarisOT, one word).
 |---|---|---|
 | The logo, light (for dark backgrounds), see-through | `../banners/png/lunarisot-logo-light-1200x300.png` | Overlays, thumbnails |
 | The logo, dark (for light backgrounds), see-through | `../banners/png/lunarisot-logo-dark-1200x300.png` | Overlays, panels |
-| The moon | `website/templates/tibiacom/images/lunaris/moon.png` | A small mark, a profile picture |
-| The end card (16:9) | `../banners/png/lunarisot-endcard-1280x720.jpg` (`-live` from the launch) | "Starting soon" screen, thumbnails |
+| The moon, 1024 px, see-through | `../banners/png/lunarisot-moon-1024.png` | A mark on overlays and thumbnails, at any size up to 1024 |
+| The moon on the night sky, 1024 × 1024 | `../banners/png/lunarisot-avatar-1024.png` | A profile picture (made for a round crop) |
+| The end card (16:9) | `../banners/png/lunarisot-endcard-1280x720.png` (`-live` from the launch) | "Starting soon" screen, thumbnails |
 | Panel banners | `../banners/png/lunarisot-468x60.png`, `-300x250.png` | Twitch panels, descriptions |
 
 ## Screenshots Worth Taking
