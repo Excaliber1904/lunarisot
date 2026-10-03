@@ -1,5 +1,5 @@
-<section class="lx-panel lx-sbox lx-founder" id="FounderBox">
-	<h2 class="lx-sbox__head">Founder Packs</h2>
+<section class="lx-sbox lx-founder" id="FounderBox">
+	<h2 class="lx-sbox__head"><img class="lx-sbox__icon" src="images/items/3229.png" width="32" height="32" alt="" />Founder Packs</h2>
 	<ul class="lx-founder__packs">
 		{% for pack in packs %}
 		<li>
@@ -9,7 +9,7 @@
 		</li>
 		{% endfor %}
 	</ul>
-	<p class="lx-founder__left">Sold until the launch.<br/><b>{{ wait }} left</b></p>
+	<p class="lx-founder__left">Sold until the launch: <b>{{ wait }} left</b></p>
 	<div class="lx-sbox__foot">
 		<a class="lx-btn lx-btn--block" href="{{ link }}">See the Packs</a>
 	</div>

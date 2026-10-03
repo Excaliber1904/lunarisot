@@ -1,9 +1,11 @@
-{# LunarisOT: the news archive list (replaces MyAAC's system/templates/news.archive.html.twig for this template), without
-   the category icons. #}
+{# LunarisOT: the news archive list (replaces MyAAC's system/templates/news.archive.html.twig for this template): one
+   row per post with its category's picture (our item sprites, as on the home page), the title and the date, each row
+   a link to the post. #}
+{% set lxCategories = {0: ['General', 2820], 1: ['Community', 4100], 2: ['Updates', 7994], 3: ['Events', 6578], 4: ['Technical', 8775]} %}
 <div class="TableContainer">
 	<div class="CaptionContainer">
 		<div class="CaptionInnerContainer">
-			<div class="Text">All News</div>
+			<div class="Text"><img class="lx-sprite site-pic" src="images/items/2817.png" width="24" height="24" alt="" />All News</div>
 		</div>
 	</div>
 	<table class="Table3" cellpadding="0" cellspacing="0">
@@ -11,16 +13,18 @@
 			<td>
 				<div class="InnerTableContainer">
 					{% if newses is empty %}
-					<p class="lx-muted">No news yet.</p>
+					<div class="lx-empty"><img src="images/items/2820.png" width="32" height="32" alt="" /><p>No news yet.</p></div>
 					{% else %}
-					<table class="TableContent lx-archive" width="100%">
+					<ul class="lx-archive">
 						{% for news in newses %}
-						<tr style="background-color: {{ getStyle(loop.index) }};">
-							<td class="lx-archive__date">{{ news.date|date('j M Y') }}</td>
-							<td><a href="{{ news.link }}">{{ news.title }}</a></td>
-						</tr>
+						{% set lxCategory = lxCategories[news.icon_id ?? 0] ?? lxCategories[0] %}
+						<li><a class="lx-archive__row" href="{{ news.link }}">
+							<img class="lx-archive__icon" src="images/items/{{ lxCategory[1] }}.png" width="32" height="32" alt="{{ lxCategory[0] }}" title="{{ lxCategory[0] }}" />
+							<span class="lx-archive__title">{{ news.title }}</span>
+							<time class="lx-archive__date" datetime="{{ news.date|date('c') }}">{{ news.date|date('j M Y') }}</time>
+						</a></li>
 						{% endfor %}
-					</table>
+					</ul>
 					{% endif %}
 				</div>
 			</td>

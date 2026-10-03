@@ -1,5 +1,5 @@
-<section class="lx-panel lx-sbox lx-top" id="Topbar">
-	<h2 class="lx-sbox__head">Top Levels</h2>
+<section class="lx-sbox lx-top" id="Topbar">
+	<h2 class="lx-sbox__head"><img class="lx-sbox__icon" src="images/items/24390.png" width="32" height="32" alt="" />Top Levels</h2>
 	{% if topPlayers is empty %}
 	<p class="lx-sbox__empty">No players yet.</p>
 	{% else %}
@@ -7,11 +7,12 @@
 		{% for player in topPlayers %}
 		<li>
 			<a class="lx-top__row" href="{{ player['link'] }}">
+				<span class="lx-top__rank lx-top__rank--{{ player['rank'] }}">{{ player['rank'] }}</span>
 				{% if setting('core.online_outfit') %}
-				<span class="lx-top__outfit"><img src="{{ player.outfit }}" alt="" loading="lazy" /></span>
+				<span class="lx-top__outfit"><img src="{{ player.outfit }}" alt="" loading="lazy" width="64" height="64" /></span>
 				{% endif %}
 				<span class="lx-top__who">
-					<b>{{ player['rank'] }}. {{ player['name'] }}</b>
+					<b>{{ player['name'] }}</b>
 					<small>Level {{ player['level'] }}{% if player['online'] %} <span class="lx-top__on">Online</span>{% endif %}</small>
 				</span>
 			</a>

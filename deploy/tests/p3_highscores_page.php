@@ -179,10 +179,13 @@ check(str_contains($web->get(SITE . '/highscores/shield/knight/2')['body'], 'Hig
 
 // the right column's box = the snapshot's top 5
 $top = $pdo->query("SELECT `name`, `position` FROM `lunaris_highscores` WHERE `list` = 'experience' ORDER BY `position` LIMIT 5")->fetchAll();
-// the Phase 5 theme's box (templates/tibiacom/boxes/highscores.php): one "<b>1. Name</b>" per row
-$topBox = (string)strstr((string)strstr($body, 'id="Topbar"'), '</section>', true);
-preg_match_all('/<b>(\d+)\. ([^<]+)<\/b>/', $topBox, $m, PREG_SET_ORDER);
+// the theme's box (templates/tibiacom/boxes/highscores.php): a place badge and "<b>Name</b>" per row; other pages
+// only (the highscores pages show the whole list instead)
+$infoPage = (string)$web->get(SITE . '/server-info')['body'];
+$topBox = (string)strstr((string)strstr($infoPage, 'id="Topbar"'), '</section>', true);
+preg_match_all('~<span class="lx-top__rank lx-top__rank--(\d+)">\1</span>.*?<b>([^<]+)</b>~s', $topBox, $m, PREG_SET_ORDER);
 check(array_map(static fn($x) => [html_entity_decode(trim($x[2]), ENT_QUOTES), (int)$x[1]], $m) === array_map(static fn($x) => [$x['name'], (int)$x['position']], $top), 'the right column box shows the same top 5 and places');
+check(!str_contains($body, 'id="Topbar"'), 'the highscores page itself has no Top Levels box (the list is on the page)');
 
 // last update and cost
 $meta = $pdo->query("SELECT * FROM `lunaris_highscores_meta` WHERE `list` = 'experience'")->fetch();

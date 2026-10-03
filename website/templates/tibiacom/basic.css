@@ -1,7 +1,9 @@
 /* The content area's classes from MyAAC's tibiacom template (MyAAC's own pages and our plugins use these names),
- * restyled for LunarisOT theme A with the tokens in lunaris.css (loaded after this file). The page frame (columns,
- * menu, login, boxes, footer) and the phone layer are in lunaris.css. No images: tibia.com's frame pieces, shadows and
- * corners that MyAAC's pages still print as inline backgrounds are hidden here, so they are never loaded. */
+ * restyled for LunarisOT with the tokens in lunaris.css (loaded after this file). The page frame (scene, header,
+ * columns, menu, boxes, footer) and the phone layer are in lunaris.css. No images: tibia.com's frame pieces, shadows
+ * and corners that MyAAC's pages still print as inline backgrounds are hidden here, so they are never loaded.
+ * One look for every box and table inside a page (polish, 2026-10): a slim navy band with gold rules over a light
+ * parchment card, a tan header row, soft zebra rows, no stacked borders. */
 
 body {
 	margin: 0;
@@ -13,7 +15,7 @@ img {
 }
 
 :focus-visible {
-	outline: 2px solid var(--lx-gold, #d9b45a);
+	outline: 2px solid var(--lx-gold-light, #f0d68a);
 	outline-offset: 2px;
 }
 
@@ -35,43 +37,58 @@ img {
 }
 
 .Content .BoxContent {
-	padding: 14px;
 	font-family: var(--lx-text);
-	font-size: 12px;
-	line-height: 1.5;
+	font-size: 13.5px;
+	line-height: 1.6;
 	color: var(--lx-ink);
 	overflow-wrap: break-word;
 }
+/* running text on its own (the text pages: rules, terms...) keeps lines short enough to read */
+.Content .BoxContent > p,
+.Content .BoxContent > ul,
+.Content .BoxContent > ol { max-width: 78ch; }
+/* zero specificity (:where): any component's own heading style wins */
+:where(.Content .BoxContent) :where(h2, h3) {
+	margin: 18px 0 8px;
+	font-family: var(--lx-title);
+	font-weight: normal;
+	letter-spacing: .4px;
+	color: var(--lx-ink);
+}
+:where(.Content .BoxContent) :where(h2) { font-size: 20px; }
+:where(.Content .BoxContent) :where(h3) { font-size: 17px; }
+:where(.Content .BoxContent) :where(h2, h3):first-child { margin-top: 0; }
 
 .Content th {
 	font-family: var(--lx-text);
 	font-size: 12px;
-	font-weight: bold;
+	font-weight: 700;
 	text-align: left;
-	color: #f3eedb;
-	background-color: var(--lx-indigo-2);
+	color: var(--lx-ink);
+	background-color: var(--lx-paper-2);
 }
 
 .Content .BoxContent td {
 	font-family: var(--lx-text);
-	font-size: 10pt;
+	font-size: 13.5px;
 	color: var(--lx-ink);
 }
 
 .Content a {
 	font-family: var(--lx-text);
-	font-weight: bold;
+	font-weight: 600;
 	color: var(--lx-link);
 	text-decoration: none;
+	transition: color .15s ease;
 }
 
 .Content a:hover {
 	text-decoration: underline;
-	color: #2f56b8;
+	color: var(--lx-link-hover);
 }
 
 .Content .HelpLink {
-	font-size: 7pt;
+	font-size: 11px;
 	cursor: pointer;
 }
 
@@ -85,43 +102,46 @@ img {
 .Content .BoxContent textarea {
 	box-sizing: border-box;
 	max-width: 100%;
-	padding: 5px 7px;
-	border: 1px solid #a89071;
-	border-radius: 4px;
+	min-height: 36px;
+	padding: 6px 10px;
+	border: 1px solid #b39a72;
+	border-radius: 5px;
 	background: #fffaf0;
+	box-shadow: inset 0 1px 2px rgba(60, 40, 10, .12);
 	color: var(--lx-ink);
 	font-family: var(--lx-text);
-	font-size: 13px;
+	font-size: 14px;
+	transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .Content .BoxContent input:focus,
 .Content .BoxContent select:focus,
 .Content .BoxContent textarea:focus {
-	border-color: var(--lx-link);
-	outline: 2px solid rgba(35, 64, 143, .25);
-	outline-offset: 0;
+	border-color: var(--lx-frame);
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(212, 176, 98, .35);
 }
 
 /* old colour classes */
 .Content .BoxContent td .white,
 .Content .BoxContent .white {
-	color: #f3eedb;
+	color: var(--lx-cream);
 	visibility: visible;
 }
 .Content .BoxContent td .whites {
-	color: #f3eedb;
+	color: var(--lx-cream);
 	visibility: visible;
-	font-size: 9pt;
+	font-size: 12px;
 }
 .Content .BoxContent td.white,
 .Content .BoxContent tr.white td {
-	color: #f3eedb;
+	color: var(--lx-cream);
 }
 .Content .BoxContent td .green { color: var(--lx-good); }
-.Content .BoxContent td .yellow { color: #a87400; }
+.Content .BoxContent td .yellow { color: #8a5f00; }
 .Content .BoxContent td .red { color: var(--lx-bad); }
 .Content .BoxContent td .grey { color: #6d6253; }
-.Content .BoxContent td .orange { color: #b45a00; }
+.Content .BoxContent td .orange { color: #a14f00; }
 .Content .BoxContent .red { color: var(--lx-bad); }
 
 /* old forum classes */
@@ -134,21 +154,21 @@ img {
 	color: var(--lx-ink);
 	visibility: visible;
 }
-.Content .BoxContent .ff_info { font-size: 8pt; }
-.Content .BoxContent .ff_infotext { font-size: 8pt; line-height: 12pt; }
-.Content .BoxContent .ff_smallinfo { font-size: 7pt; }
-.Content .BoxContent .ff_large { font-size: 12pt; }
-.Content .BoxContent .ff_pagetext { font-size: 9pt; line-height: 13pt; }
-.Content .BoxContent .ff_pagetextgrey { font-family: var(--lx-text); font-size: 9pt; color: #505050; line-height: 13pt; }
-.Content .BoxContent .ff_pagetextred { font-family: var(--lx-text); font-size: 9pt; color: var(--lx-bad); line-height: 13pt; }
-.Content .BoxContent .ff_correct { font-family: var(--lx-text); font-size: 11pt; color: var(--lx-bad); font-weight: bold; }
+.Content .BoxContent .ff_info { font-size: 11px; }
+.Content .BoxContent .ff_infotext { font-size: 11px; line-height: 16px; }
+.Content .BoxContent .ff_smallinfo { font-size: 11px; }
+.Content .BoxContent .ff_large { font-size: 16px; }
+.Content .BoxContent .ff_pagetext { font-size: 12px; line-height: 17px; }
+.Content .BoxContent .ff_pagetextgrey { font-family: var(--lx-text); font-size: 12px; color: #505050; line-height: 17px; }
+.Content .BoxContent .ff_pagetextred { font-family: var(--lx-text); font-size: 12px; color: var(--lx-bad); line-height: 17px; }
+.Content .BoxContent .ff_correct { font-family: var(--lx-text); font-size: 14px; color: var(--lx-bad); font-weight: bold; }
 .Content .ff_white a { color: #fff; }
-.Content .BoxContent .ff_white { font-family: var(--lx-text); color: #f3eedb; font-size: 7pt; font-weight: bold; }
-.Content .BoxContent .ff_red { font-family: var(--lx-text); color: var(--lx-bad); font-size: 8pt; font-weight: bold; }
-.Content .BoxContent .ff_whitelarge { font-family: var(--lx-text); color: #f3eedb; font-size: 9pt; font-weight: bold; }
+.Content .BoxContent .ff_white { font-family: var(--lx-text); color: var(--lx-cream); font-size: 11px; font-weight: bold; }
+.Content .BoxContent .ff_red { font-family: var(--lx-text); color: var(--lx-bad); font-size: 11px; font-weight: bold; }
+.Content .BoxContent .ff_whitelarge { font-family: var(--lx-text); color: var(--lx-cream); font-size: 12px; font-weight: bold; }
 
 .FormFieldError {
-	font-size: 8pt;
+	font-size: 12px;
 	color: var(--lx-bad);
 }
 
@@ -156,8 +176,8 @@ img {
 
 .SmallBox {
 	position: relative;
-	margin: 0 0 12px;
-	font-size: 12px;
+	margin: 0 0 14px;
+	font-size: 13px;
 }
 .SmallBox .MessageContainer {
 	position: relative;
@@ -173,29 +193,29 @@ img {
 }
 .SmallBox .Message {
 	position: relative;
-	padding: 10px 12px;
-	border: 1px solid rgba(43, 33, 21, .25);
+	padding: 12px 14px;
+	border: 1px solid rgba(120, 88, 36, .35);
 	border-radius: var(--lx-radius);
-	background-color: var(--lx-paper-2);
-	font-size: 12px;
+	background-color: var(--lx-paper-4);
+	font-size: 13px;
 }
 .SmallBox .ErrorMessage {
 	position: relative;
-	padding: 10px 12px 10px 46px;
+	padding: 12px 14px 12px 50px;
 	border: 1px solid rgba(179, 38, 30, .45);
 	border-left: 4px solid var(--lx-bad);
 	border-radius: var(--lx-radius);
 	background-color: #f8e1dc;
-	color: var(--lx-bad);
-	font-size: 12px;
+	color: #7f1d17;
+	font-size: 13px;
 }
 .SmallBox .ErrorMessage ul {
 	padding-left: 15px;
 }
 .SmallBox .AttentionSign {
 	position: absolute;
-	top: 9px;
-	left: 12px;
+	top: 11px;
+	left: 14px;
 	width: 24px;
 	height: 24px;
 	border-radius: 50%;
@@ -209,65 +229,90 @@ img {
 	text-align: center;
 }
 
-/* ---------- tables: tibiacom's "TableContainer" boxes ---------- */
+/* ---------- boxes inside a page: tibiacom's "TableContainer" ---------- */
 
 .TableContainer {
 	box-sizing: border-box;
 	position: relative;
 	width: 100%;
 	max-width: 100%;
-	margin: 0 0 12px;
-	border: 1px solid var(--lx-silver-dark);
-	border-radius: var(--lx-radius);
-	background: var(--lx-paper);
-	box-shadow: 0 1px 4px rgba(43, 33, 21, .25);
-	font-size: 12px;
+	margin: 0 0 18px;
+	border: 1px solid rgba(160, 120, 50, .75);
+	border-radius: 6px;
+	background: var(--lx-paper-4);
+	box-shadow: inset 0 0 0 1px rgba(255, 248, 230, .7), 0 2px 6px rgba(60, 40, 10, .16);
+	font-size: 13px;
 	overflow-x: auto;
 }
-.TableContainer .Odd { background-color: var(--lx-paper); }
-.TableContainer .Even { background-color: var(--lx-paper-2); }
+.TableContainer .Odd { background-color: transparent; }
+.TableContainer .Even { background-color: rgba(227, 207, 171, .38); }
 
+/* the box's title: a slim navy band with gold rules, the title on the left (its content starts there) */
 .TableContainer .CaptionContainer {
 	position: relative;
-	background: linear-gradient(180deg, var(--lx-indigo-2), var(--lx-indigo)) !important;
-	border-bottom: 1px solid var(--lx-silver-dark);
+	margin: 0;
+	border-top: 1px solid #d4b062;
+	border-bottom: 1px solid #d4b062;
+	border-radius: 6px 6px 0 0;
+	background: linear-gradient(180deg, var(--lx-band-top, #2a3b7a), var(--lx-band-mid, #1a2656) 55%, var(--lx-band-bottom, #111a3f)) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 238, 190, .2), inset 0 -1px 0 rgba(0, 0, 0, .3);
 	text-align: left;
 }
 .TableContainer .CaptionContainer .CaptionInnerContainer {
 	position: relative;
-	padding: 6px 12px;
+	display: flex;
+	align-items: center;
+	min-height: 38px;
+	padding: 3px 14px;
+	box-sizing: border-box;
 	background: none;
 }
 .TableContainer .CaptionContainer .Text {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 0;
-	font-family: var(--lx-text);
-	font-size: 13px;
-	font-weight: bold;
-	line-height: 1.4;
-	letter-spacing: .2px;
+	font-family: var(--lx-title);
+	font-size: 15.5px;
+	font-weight: normal;
+	line-height: 1.3;
+	letter-spacing: .6px;
 	text-align: left;
-	color: #f3eedb;
+	color: var(--lx-cream);
+	text-shadow: 0 1px 2px #000;
 }
-.TableContainer .CaptionContainer .Text a { color: #f3eedb; }
+/* a small gold crescent before a title that has no picture of its own */
+.TableContainer .CaptionContainer .Text::before {
+	content: '';
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	box-shadow: inset -4px -1px 0 0 var(--lx-gold-light, #f0d68a);
+	transform: rotate(-20deg);
+}
+.TableContainer .CaptionContainer .Text:has(img)::before { display: none; }
+.TableContainer .CaptionContainer .Text img { flex: none; }
+.TableContainer .CaptionContainer .Text a { color: var(--lx-cream); }
 .CaptionEdgeLeftTop, .CaptionEdgeRightTop, .CaptionEdgeLeftBottom, .CaptionEdgeRightBottom,
 .CaptionBorderTop, .CaptionBorderBottom, .CaptionVerticalLeft, .CaptionVerticalRight {
 	display: none !important;
 }
 
-/* the table inside */
+/* the table inside: no border of its own (the box is the frame) */
 .TableContentContainer {
 	position: relative;
 	margin: 0;
 	padding: 0;
-	border: 1px solid rgba(43, 33, 21, .22);
-	background-color: var(--lx-paper-2);
+	border: 0;
+	background-color: transparent;
 }
 .TableContent {
 	width: 100%;
 	border-collapse: collapse;
 }
 .TableContent td {
-	padding: 3px 6px;
+	padding: 7px 10px;
 }
 .TableContainer .Table1,
 .TableContainer .Table2,
@@ -279,9 +324,8 @@ img {
 	padding: 0;
 	border: 0;
 	border-collapse: collapse;
-	background-color: var(--lx-paper);
+	background-color: transparent;
 }
-.TableContainer .Table1 { background-color: var(--lx-paper-2); }
 .TableContainer .Table2 td,
 .TableContainer .Table1 > tbody > tr > td,
 .TableContainer .Table3 > tbody > tr > td,
@@ -294,26 +338,28 @@ img {
 	position: relative;
 	width: auto;
 	margin: 0;
-	padding: 8px;
+	padding: 12px 14px;
 }
 .TableContainer .Table2 .InnerTableContainer { padding: 0; }
 .TableContainer .Table2 .InnerTableContainer table { border-collapse: collapse; }
 .TableContainer .Table2 .InnerTableContainer td,
 .TableContainer .Table3 .TableContentAndRightShadow td {
-	padding: 3px 6px;
-	border: 1px solid #faf0d7;
+	padding: 7px 10px;
+	border: 0;
+	border-top: 1px solid rgba(90, 66, 30, .14);
 }
 .TableContainer .Table4 .TableContentAndRightShadow .TableContent td,
 .TableContainer .Table5 .TableContentAndRightShadow .TableContent td {
-	padding: 3px 6px;
+	padding: 7px 10px;
 }
+.TableContainer .TableContent tr:hover > td { background-color: rgba(240, 214, 138, .22); }
 
 /* tibia.com's table shadows and corners (MyAAC's own pages still print them): never drawn, never loaded */
 .TableContentAndRightShadow {
 	position: relative;
 	margin: 0;
 	background-image: none !important;
-	font-size: 12px;
+	font-size: 13px;
 }
 .TableShadowContainerRightTop, .TableShadowRightTop, .TableShadowContainer, .TableBottomShadow,
 .TableBottomLeftShadow, .TableBottomRightShadow {
@@ -321,43 +367,54 @@ img {
 }
 
 .HeadlessTable {
-	border: 1px solid rgba(43, 33, 21, .25);
+	border: 1px solid rgba(120, 88, 36, .3);
 	margin-left: 15px;
 }
 
-/* labels */
+/* labels and header rows */
 .LabelV,
 .LabelV120,
 .LabelV150,
 .LabelV200 {
-	font-weight: bold;
-	padding-right: 10px;
+	font-weight: 700;
+	padding-right: 12px;
 	white-space: nowrap;
-	vertical-align: top;
+	vertical-align: middle;
+	color: var(--lx-ink-soft);
 }
 .LabelV120 { width: 120px; }
 .LabelV150 { width: 150px; }
 .LabelV200 { width: 200px; }
 .LabelH {
-	font-weight: bold;
+	font-weight: 700;
 	padding-right: 10px;
 	white-space: nowrap;
 	background-color: var(--lx-paper-2);
 }
-.LabelH td {
-	padding: 4px 6px;
+.LabelH td,
+.LabelH th {
+	padding: 8px 10px;
 	background-color: var(--lx-paper-2);
-	border-bottom: 1px solid rgba(43, 33, 21, .25);
+	border-bottom: 2px solid var(--lx-frame);
+	color: var(--lx-ink);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .3px;
+	text-transform: uppercase;
 }
 
 .Content .BoxContent .Odd {
-	background-color: var(--lx-paper-2);
+	background-color: transparent;
 	padding: 2px;
 }
 .Content .BoxContent .Even {
-	background-color: var(--lx-paper);
+	background-color: rgba(227, 207, 171, .38);
 	padding: 2px;
 }
+
+/* MyAAC's plain tables with bgcolor rows (old pages): the same calm rows */
+.Content .BoxContent table[cellspacing="1"] { border-collapse: collapse; }
+.Content .BoxContent table[cellspacing="1"] td { border-top: 1px solid rgba(90, 66, 30, .12); }
 
 /* the "back to top" links in account management */
 .TopButtonContainer {
@@ -370,8 +427,8 @@ img {
 	top: 6px;
 }
 .Content a.lx-toplink {
-	color: #f3eedb;
-	font-size: 11px;
+	color: var(--lx-cream);
+	font-size: 12px;
 	font-weight: normal;
 }
 
@@ -379,4 +436,53 @@ img {
 .moduleRowOver {
 	background-color: var(--lx-paper-2);
 	cursor: pointer;
+}
+
+/* DataTables (the /spells lists): our table, search field and page buttons */
+.Content .dataTables_wrapper { color: var(--lx-ink); font-size: 13px; }
+.Content .dataTables_wrapper .dataTables_length,
+.Content .dataTables_wrapper .dataTables_filter,
+.Content .dataTables_wrapper .dataTables_info { margin: 6px 0 10px; color: var(--lx-ink-soft); font-size: 13px; }
+.Content table.dataTable { border-collapse: collapse !important; background: var(--lx-paper-4); }
+.Content table.dataTable thead th,
+.Content table.dataTable thead td {
+	padding: 8px 22px 8px 10px;
+	border-bottom: 2px solid var(--lx-frame) !important;
+	background-color: var(--lx-paper-2);
+	color: var(--lx-ink);
+	font-size: 12px;
+	letter-spacing: .3px;
+	text-transform: uppercase;
+}
+.Content table.dataTable tbody td { padding: 7px 10px; border-top: 1px solid rgba(90, 66, 30, .12); background: transparent; }
+.Content table.dataTable tbody tr { background: transparent !important; }
+.Content table.dataTable tbody tr:nth-child(even) td { background: rgba(227, 207, 171, .38); }
+.Content table.dataTable.no-footer { border-bottom: 0 !important; }
+.Content .dataTables_wrapper .dataTables_paginate { margin: 10px 0 0; }
+.Content .dataTables_wrapper .dataTables_paginate .paginate_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 34px;
+	min-height: 34px;
+	margin: 0 2px;
+	padding: 0 10px !important;
+	border: 1px solid rgba(120, 88, 36, .4) !important;
+	border-radius: 5px;
+	background: var(--lx-paper-4) !important;
+	color: var(--lx-ink) !important;
+	font-weight: 600;
+}
+.Content .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.Content .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+	border-color: #d4b062 !important;
+	background: linear-gradient(180deg, var(--lx-band-top, #2a3b7a), var(--lx-band-bottom, #111a3f)) !important;
+	color: var(--lx-cream) !important;
+}
+.Content .dataTables_wrapper .dataTables_paginate .paginate_button.disabled { opacity: .45; }
+
+@media (max-width: 800px) {
+	.Content .BoxContent { font-size: 14px; }
+	.TableContainer .InnerTableContainer { padding: 10px; }
+	.TableContainer .CaptionContainer .Text { font-size: 16px; }
 }

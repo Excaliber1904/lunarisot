@@ -24,7 +24,7 @@ if (!is_file($lxOffersFile) || !empty($lxHome) || PAGE === 'founder') {
 	} catch (Exception) {
 		return;
 	}
-	$left = $until->getTimestamp() - time();
+	$left = $until->getTimestamp() - (function_exists('tibiaot_now') ? tibiaot_now() : time());
 	if ($left <= 0) {
 		return;
 	}
