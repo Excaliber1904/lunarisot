@@ -37,7 +37,7 @@ T.SKILLS = {
 -- the 200-point slices' perks (key = the server's own name)
 T.INSTANT = {
 	battleInstinct = { name = "Battle Instinct", text = "With five or more monsters next to you, your shielding and melee fighting rise." },
-	battleHealing = { name = "Battle Healing", text = "Monsters that target you heal you a little, more when your health is low." },
+	battleHealing = { name = "Battle Healing", text = "Each monster you challenge with Challenge or Chivalrous Challenge heals you, based on your shielding; more when your health is low." },
 	positionalTactics = { name = "Positional Tactics", text = "No monster next to you: more distance fighting. Otherwise: more holy and healing magic." },
 	ballisticMastery = { name = "Ballistic Mastery", text = "Bolts deal more critical damage; arrows pierce part of a monster's physical and holy protection." },
 	runicMastery = { name = "Runic Mastery", text = "A chance that a rune uses a higher magic level." },
@@ -201,15 +201,22 @@ function T.modShort(e)
 		end
 		return string.format("%s +%s%% %s", spellName(e.spell), T.decimal(value or 0), BONUS_NAMES[key] or "")
 	elseif e.kind == "momentum" then
-		return string.format("Momentum +%s", T.decimal(e.value))
+		-- (a chance in percent, as the server counts it: 0.33 is 0.33%)
+		return string.format("Momentum +%s%%", T.decimal(e.value))
 	end
 	return "?"
 end
 
+-- a weakness (a resistance below 0): more damage taken, never shown as a gain
+function T.isWeakness(e)
+	return e ~= nil and e.kind == "resist" and (e.value or 0) < 0
+end
+
 function T.modEffectText(e)
 	if e.kind == "resist" then
+		-- (a weakness is more damage taken: "+1% Death Weakness"; "-1% Death Weakness" read as less weakness, a gain)
 		local pct = T.decimal(math.abs(e.value) / 100)
-		return string.format("%s%s%% %s %s", e.value >= 0 and "+" or "-", pct, ELEMENTS[e.element] or e.element, e.value >= 0 and "Resistance" or "Weakness")
+		return string.format("+%s%% %s %s", pct, ELEMENTS[e.element] or e.element, e.value >= 0 and "Resistance" or "Weakness")
 	elseif e.kind == "stat" then
 		if e.stat == "health" or e.stat == "mana" or e.stat == "capacity" then
 			return string.format("+%s %s", T.number(e.value), STATS[e.stat])
@@ -220,17 +227,40 @@ function T.modEffectText(e)
 	elseif e.kind == "spell" then
 		return spellName(e.spell) .. ": " .. T.effectText(e.bonus)
 	elseif e.kind == "momentum" then
-		return string.format("+%s Momentum", T.decimal(e.value))
+		return string.format("+%s%% Momentum", T.decimal(e.value))
 	end
 	return "?"
 end
 
--- the help pages ("How It Works"): short lines, plain words
+-- the numbers the help names, from wheel_data.lua (made from our server's source) when a page is drawn
+local COUNTS = { "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten" }
+
+local function data()
+	return (WheelModel and WheelModel.data and WheelModel.data()) or WheelData or {}
+end
+
+local function pointsLine()
+	local d = data()
+	local per, base = d.pointsPerLevel or 1, d.levelBase or 50
+	local points = per == 1 and "one point" or ((COUNTS[per] or T.number(per)) .. " points")
+	return "You get " .. points .. " for each level above " .. T.number(base) .. "."
+end
+
+local function stagesLine()
+	local list = {}
+	for _, threshold in ipairs(data().thresholds or {}) do
+		list[#list + 1] = T.number(threshold)
+	end
+	local named = #list > 1 and (table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list]) or (list[1] or "")
+	return "Each quarter's points open its big perk in " .. (COUNTS[#list] or tostring(#list)) .. " stages: " .. named .. "."
+end
+
+-- the help pages ("How It Works"): short lines, plain words (a line may be a function: worked out when drawn)
 T.HELP = {
 	{
 		title = "Where Points Come From",
 		lines = {
-			"You get one point for each level above 50.",
+			pointsLine,
 			"Promotion scrolls and The Way of the Monk add more.",
 			"Each mod raised to grade IV adds one more.",
 		},
@@ -248,7 +278,7 @@ T.HELP = {
 		lines = {
 			"Every point gives a little: hit points, mana, capacity or mitigation.",
 			"A full slice gives its perk: a spell bonus, leech, a skill or a vessel.",
-			"Each quarter's points open its big perk in three stages: 250, 500 and 1,000.",
+			stagesLine,
 		},
 	},
 	{
@@ -269,4 +299,6 @@ T.HELP = {
 	},
 }
 
-T.RESISTANCE_NOTE = "Resistances from different sources multiply, they do not add: two 5% resistances make 9.75%."
+-- (our server adds the gems' resistances of one element, then applies that total after the equipment's: wheel_gems.cpp,
+-- player_wheel.cpp)
+T.RESISTANCE_NOTE = "Gem resistances of one element add up. That total multiplies with your equipment's: 5% from gems and 5% from equipment make 9.75%, not 10%."

@@ -5966,7 +5966,7 @@ WheelData = {
 	},
 	source = {
 		canary = "3.6.1",
-		fixes = { "00-upstream-4117.diff", "00-upstream-4118.diff", "a01-workshop-mod-id.diff", "a02-save-check.diff", "a03-points-level-change.diff", "a04-place-rule.diff", "a05-protection-zone.diff", "a06-gem-index.diff", "a07-atelier-checks.diff", "b01-gift-of-life-rearm.diff", "b02-gift-of-life-countdown.diff", "b03-revelation-mastery-once.diff", "b04-grade-four-revelation.diff", "b05-revelation-stages.diff", "b06-rotate-socketed-gem.diff", "b08-slot-3-neighbour.diff", "b09-starter-gems.diff", "b10-last-gem.diff", "b11-net-weakness.diff", "b12-battle-instinct-melee.diff", "b13-monk-capacity-mods.diff", "b14-sorcerer-focus-spells.diff", "b15-runic-mastery.diff", "b16-small-fixes.diff", "c01-monk-spell-pairs.diff", "c02-augment-crit-chance.diff", "c03-monk-augments.diff", "c04-vessel-bonus.diff", "c05-grade-cap.diff", "c06-supreme-grade-cost.diff", "c07-monk-supreme-values.diff", "c08-second-mod-pool.diff", "c09-monk-quest-everyone.diff", "c10-drain-body-leech.diff", "d01-divine-grenade.diff" },
+		fixes = { "00-upstream-4117.diff", "00-upstream-4118.diff", "a01-workshop-mod-id.diff", "a02-save-check.diff", "a03-points-level-change.diff", "a04-place-rule.diff", "a05-protection-zone.diff", "a06-gem-index.diff", "a07-atelier-checks.diff", "a08-gems-saved-with-player.diff", "b01-gift-of-life-rearm.diff", "b02-gift-of-life-countdown.diff", "b03-revelation-mastery-once.diff", "b04-grade-four-revelation.diff", "b05-revelation-stages.diff", "b06-rotate-socketed-gem.diff", "b08-slot-3-neighbour.diff", "b09-starter-gems.diff", "b10-last-gem.diff", "b11-net-weakness.diff", "b13-monk-capacity-mods.diff", "b14-sorcerer-focus-spells.diff", "b16-small-fixes.diff", "c01-monk-spell-pairs.diff", "c02-augment-crit-chance.diff", "c03-monk-augments.diff", "c04-vessel-bonus.diff", "c05-grade-cap.diff", "c06-supreme-grade-cost.diff", "c07-monk-supreme-values.diff", "c08-second-mod-pool.diff", "c09-monk-quest-everyone.diff", "c10-drain-body-leech.diff", "c11-starter-gem-mods.diff", "d01-divine-grenade.diff" },
 	},
 	spells = {
 		{
@@ -6188,4 +6188,9 @@ WheelData = {
 		{ damage = 20, healing = 20 },
 	},
 	thresholds = { 250, 500, 1000 },
+	vesselMatch = {
+		[0] = { bonus = 1, resonance = 1 },
+		[1] = { bonus = 1, resonance = 2 },
+		[2] = { bonus = 2, resonance = 3 },
+	},
 }

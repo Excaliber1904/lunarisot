@@ -115,6 +115,8 @@ WheelAtelierPanel < Panel
       anchors.left: parent.left
       anchors.right: parent.right
 
+    // (no layout: wheel_atelier.lua puts a list in each that scrolls by finger, as a gem's buttons ran past the card
+    // beside the smallest wheel)
     WheelCard
       id: gemPanel
       anchors.top: sideTabs.bottom
@@ -122,9 +124,6 @@ WheelAtelierPanel < Panel
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin-top: 8
-      layout:
-        type: verticalBox
-        spacing: 4
 
     WheelCard
       id: revealPanel
@@ -134,9 +133,6 @@ WheelAtelierPanel < Panel
       anchors.bottom: parent.bottom
       margin-top: 8
       visible: false
-      layout:
-        type: verticalBox
-        spacing: 4
 
 // ------------------------------------------------------------------------------------------------- the Fragment Workshop
 WheelWorkshopPanel < Panel
@@ -161,6 +157,7 @@ WheelWorkshopPanel < Panel
       anchors.left: parent.left
       anchors.right: parent.right
 
+    // (no layout: wheel_workshop.lua puts a list in each that scrolls by finger)
     WheelCard
       id: modPanel
       anchors.top: sideTabs.bottom
@@ -168,9 +165,6 @@ WheelWorkshopPanel < Panel
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin-top: 8
-      layout:
-        type: verticalBox
-        spacing: 4
 
     WheelCard
       id: filterPanel
@@ -180,9 +174,6 @@ WheelWorkshopPanel < Panel
       anchors.bottom: parent.bottom
       margin-top: 8
       visible: false
-      layout:
-        type: verticalBox
-        spacing: 4
 
 // ------------------------------------------------------------------------------------------------- the window
 LunarisWindow

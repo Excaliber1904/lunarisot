@@ -131,7 +131,9 @@ function U.setChip(row, id)
 	end
 end
 
--- a tap or click acts on release, with our own record of the press (after a long press Android fires onClick twice)
+-- a tap or click acts on release, with our own record of the press (after a long press Android fires onClick twice).
+-- Never at the end of a finger drag that scrolled the list it sits in: the list takes that release (the list moves
+-- with the finger, so the drag ended on the row it started on, and picked it)
 function U.onTap(widget, fn)
 	widget.onMousePress = function(self, _, button)
 		if button == MouseLeftButton then
@@ -142,6 +144,13 @@ function U.onTap(widget, fn)
 	widget.onMouseRelease = function(self, pos, button)
 		local armed = self.tapArmed
 		self.tapArmed = false
+		local parent = self:getParent()
+		while parent do
+			if parent.dragging then
+				return false
+			end
+			parent = parent:getParent()
+		end
 		if armed and button == MouseLeftButton and self:containsPoint(pos) and self:isEnabled() then
 			fn(self)
 			return true
@@ -237,6 +246,10 @@ function U.hideCard()
 	end
 end
 
+function U.cardShown()
+	return card ~= nil and not card:isDestroyed() and card:isVisible()
+end
+
 -- ------------------------------------------------------------------------------------------- a question
 -- a dark veil over the screen behind one of the wheel's small windows (the windows are nearly opaque, and the wheel's
 -- bright art showed faintly through them); the caller destroys it with its window
@@ -246,10 +259,38 @@ function U.veil()
 	return veil
 end
 
+-- the wheel's small windows that are open (questions, the presets' names and codes): they close with the wheel's window
+-- and at logout (they stayed over the character list, and their buttons acted on a wheel that was gone)
+local dialogs = {}
+
+function U.track(window)
+	local open = {}
+	for _, w in ipairs(dialogs) do
+		if not w:isDestroyed() and w ~= window then
+			open[#open + 1] = w
+		end
+	end
+	open[#open + 1] = window
+	dialogs = open
+end
+
+function U.closeAll()
+	local list = dialogs
+	dialogs = {}
+	for _, w in ipairs(list) do
+		-- (its own onDestroy takes its veil away)
+		if not w:isDestroyed() then
+			w:unlock()
+			w:destroy()
+		end
+	end
+end
+
 -- texts: lines; okText; onOk(); the window is modal over the wheel's
 function U.confirm(title, texts, okText, onOk, cancelText)
 	local veil = U.veil()
 	local window = g_ui.createWidget("WheelConfirmWindow", rootWidget)
+	U.track(window)
 	window.windowTitle:setText(title)
 	for _, text in ipairs(texts) do
 		U.lines(window.lines, text, "WheelLine", nil, window:getWidth() - 36)
@@ -305,7 +346,8 @@ function U.scrollList(parent, top)
 	-- finger drag
 	area.onMousePress = function(self, pos, button)
 		if button == MouseLeftButton then
-			self.dragFrom = { y = pos.y, value = bar:getValue() }
+			-- (a new press starts afresh: a drag that ended outside the list never had its release here)
+			self.dragFrom, self.dragging = { y = pos.y, value = bar:getValue() }, false
 		end
 		return false
 	end

@@ -310,12 +310,35 @@ local function buildSliceCard(card)
 	parts.sliceDetails:setLayout(UIVerticalLayout.create(parts.sliceDetails))
 	parts.sliceDetails:getLayout():setFitChildren(true)
 	parts.sliceDetails:getLayout():setSpacing(1)
-	-- the steps: -Max, -, +, +Max (hold to repeat) and the step size
-	local buttonHeight = mobile and 46 or 30
+	-- the steps: -Max, -, +, +Max (hold to repeat) and the step size. Beside the smallest wheel on a phone the card is
+	-- short: the step size goes into the steps' row (on its own row below, it fell out of the card)
+	local compact = mobile and (state.size or 523) < 431
+	local buttonHeight = compact and 42 or (mobile and 46 or 30)
 	local stepRow = g_ui.createWidget("UIWidget", card)
 	stepRow:setPhantom(true)
 	stepRow:setHeight(buttonHeight)
 	parts.stepRow = stepRow
+	local chipRoom = 0
+	if compact then
+		-- the chips at the row's right (finger-wide), "Step" before them; the buttons share what is left
+		parts.stepChips = WheelUI.chips(stepRow, { { 1, "1" }, { 10, "10" }, { 100, "100" } }, state.step or 1, function(step)
+			state.step = step
+		end, 40)
+		local width = 0
+		for i, chip in ipairs(parts.stepChips.buttons) do
+			chip:setWidth(math.max(40, chip:getWidth()))
+			width = width + chip:getWidth() + (i > 1 and 4 or 0)
+		end
+		parts.stepChips:setWidth(width)
+		parts.stepChips:addAnchor(AnchorRight, "parent", AnchorRight)
+		parts.stepChips:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+		local stepLabel = g_ui.createWidget("WheelNoteLine", stepRow)
+		stepLabel:setText(tr("Step"))
+		stepLabel:addAnchor(AnchorRight, "prev", AnchorLeft)
+		stepLabel:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+		stepLabel:setMarginRight(6)
+		chipRoom = width + 6 + stepLabel:getTextSize().width + 10
+	end
 	local defs = {
 		{ "removeAll", tr("-Max"), function()
 			actions.change(state.selected, -math.huge)
@@ -330,7 +353,7 @@ local function buildSliceCard(card)
 			actions.change(state.selected, math.huge)
 		end },
 	}
-	local inner = state.metrics.cardInner
+	local inner = state.metrics.cardInner - chipRoom
 	local gap = 6
 	local wide = math.floor((inner - 3 * gap) * 0.29)
 	local narrow = math.floor((inner - 3 * gap - 2 * wide) / 2)
@@ -352,23 +375,30 @@ local function buildSliceCard(card)
 		end
 		parts[def[1] .. "Button"] = b
 	end
-	parts.addButton:setTooltip(tr("Add points (hold to repeat). Shift: 10, Ctrl: 100, Ctrl+Shift: 1,000"))
-	parts.removeButton:setTooltip(tr("Take points out (hold to repeat). Shift: 10, Ctrl: 100, Ctrl+Shift: 1,000"))
-	local chipRow = g_ui.createWidget("UIWidget", card)
-	chipRow:setPhantom(true)
-	chipRow:setHeight(mobile and 40 or 24)
-	parts.chipRow = chipRow
-	local stepLabel = g_ui.createWidget("WheelNoteLine", chipRow)
-	stepLabel:setText(tr("Step"))
-	stepLabel:addAnchor(AnchorLeft, "parent", AnchorLeft)
-	stepLabel:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-	parts.stepChips = WheelUI.chips(chipRow, { { 1, "1" }, { 10, "10" }, { 100, "100" } }, state.step or 1, function(step)
-		state.step = step
-	end, mobile and 40 or 24)
-	parts.stepChips:addAnchor(AnchorLeft, "parent", AnchorLeft)
-	parts.stepChips:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-	parts.stepChips:setMarginLeft(40)
-	parts.stepChips:setWidth(mobile and 230 or 150)
+	-- (no corelib tooltip on a phone: it never shows on touch, and a phone has no Shift or Ctrl)
+	if not mobile then
+		parts.addButton:setTooltip(tr("Add points (hold to repeat). Shift: 10, Ctrl: 100, Ctrl+Shift: 1,000"))
+		parts.removeButton:setTooltip(tr("Take points out (hold to repeat). Shift: 10, Ctrl: 100, Ctrl+Shift: 1,000"))
+	end
+	if compact then
+		parts.chipRow = stepRow -- (one row: drawSlice shows and hides both by these names)
+	else
+		local chipRow = g_ui.createWidget("UIWidget", card)
+		chipRow:setPhantom(true)
+		chipRow:setHeight(mobile and 40 or 24)
+		parts.chipRow = chipRow
+		local stepLabel = g_ui.createWidget("WheelNoteLine", chipRow)
+		stepLabel:setText(tr("Step"))
+		stepLabel:addAnchor(AnchorLeft, "parent", AnchorLeft)
+		stepLabel:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+		parts.stepChips = WheelUI.chips(chipRow, { { 1, "1" }, { 10, "10" }, { 100, "100" } }, state.step or 1, function(step)
+			state.step = step
+		end, mobile and 40 or 24)
+		parts.stepChips:addAnchor(AnchorLeft, "parent", AnchorLeft)
+		parts.stepChips:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+		parts.stepChips:setMarginLeft(40)
+		parts.stepChips:setWidth(mobile and 230 or 150)
+	end
 	-- the path: fill every slice up to this one
 	parts.pathButton = g_ui.createWidget("LunarisDarkButton", card)
 	parts.pathButton:setText(tr("Fill Path Here"))
@@ -565,14 +595,22 @@ local function buildSearchCard(card)
 	WheelUI.title(card, tr("Search"))
 	parts.searchField = g_ui.createWidget("LunarisTextEdit", card)
 	parts.searchField:mergeStyle({ placeholder = tr("Spell, perk or stat"), ["placeholder-color"] = "#6d78b8" })
+	-- (a search is a few words: a huge paste froze the client in the trim, which costs the square of its length)
+	parts.searchField:setMaxLength(60)
 	if state.mobile then
 		parts.searchField:setHeight(40)
 	end
 	parts.searchField.onTextChange = function(_, text)
+		if not parts then
+			return
+		end
 		if parts.searchEvent then
 			removeEvent(parts.searchEvent)
 		end
 		parts.searchEvent = scheduleEvent(function()
+			if not parts then
+				return -- (the window closed meanwhile)
+			end
 			parts.searchEvent = nil
 			V.runSearch(text)
 		end, 200)
@@ -784,7 +822,7 @@ local function summaryTotals(add)
 				anyM = true
 			end
 			for _, e in ipairs(WheelTexts.shownEffects(V.modEffects(m.id, m.supreme, m.grade))) do
-				add(WheelTexts.modEffectText(e))
+				add(WheelTexts.modEffectText(e), WheelTexts.isWeakness(e) and WARN or nil) -- (a weakness: more damage taken)
 			end
 			if m.capped then
 				add("   (at Grade " .. WheelTexts.GRADES[m.grade + 1] .. ", not " .. WheelTexts.GRADES[m.own + 1] .. ": capped by the mod before it on the gem)", QUIET)
@@ -833,6 +871,33 @@ local function changeText(c)
 	return p.name .. " " .. (delta > 0 and "+" or "") .. WheelTexts.number(delta)
 end
 
+-- the pending line's whole text: a tooltip on a PC; on a phone (no hover, and the corelib tooltip never shows on
+-- touch) a tap on the line shows it in our own card, which stays inside the screen. lines: card lines, or nil
+local function setPendingFull(tooltip, lines)
+	if not state.mobile then
+		parts.pendingLabel:setTooltip(tooltip or "")
+		return
+	end
+	parts.pendingLines = lines
+	if parts.pendingShown and WheelUI.cardShown() then
+		V.showPending() -- (kept up to date while it is open)
+	else
+		parts.pendingShown = false
+	end
+end
+
+function V.showPending()
+	if not parts or not parts.pendingLines then
+		WheelUI.hideCard()
+		if parts then
+			parts.pendingShown = false
+		end
+		return
+	end
+	WheelUI.showCard(parts.pendingLines, parts.pendingLabel:getPosition())
+	parts.pendingShown = true
+end
+
 function V.drawBar()
 	local s = state.draft
 	local unused = WheelModel.unused(s)
@@ -849,13 +914,15 @@ function V.drawBar()
 		return room > 40 and (WheelUI.fit(text, room, "WheelNoteLine")) or text
 	end
 	if #changes == 0 and unused < 0 then
-		parts.pendingLabel:setText(fitted("Take " .. WheelTexts.number(-unused) .. " points out: the wheel holds more than you have."))
+		local line = "Take " .. WheelTexts.number(-unused) .. " points out: the wheel holds more than you have."
+		local why = tr("After losing a level the wheel gives nothing until it fits your points again.")
+		parts.pendingLabel:setText(fitted(line))
 		parts.pendingLabel:setColor(BAD)
-		parts.pendingLabel:setTooltip(tr("After losing a level the wheel gives nothing until it fits your points again."))
+		setPendingFull(why, { { line, BAD }, { why } })
 	elseif #changes == 0 then
 		parts.pendingLabel:setText(state.applying and tr("Saving...") or tr("No changes waiting."))
 		parts.pendingLabel:setColor(QUIET)
-		parts.pendingLabel:setTooltip("")
+		setPendingFull(nil, nil)
 	else
 		local names = {}
 		for i, c in ipairs(changes) do
@@ -867,19 +934,29 @@ function V.drawBar()
 		if #changes > 2 then
 			text = text .. " and " .. (#changes - 2) .. " more"
 		end
-		-- (the tooltip lists every change)
+		-- (the tooltip, or on a phone the card, lists every change: one a line, or after each other when there are many)
 		parts.pendingLabel:setText(fitted("Waiting: " .. text))
 		parts.pendingLabel:setColor("#dfe4f6")
 		local all = {}
 		for _, c in ipairs(changes) do
 			all[#all + 1] = changeText(c)
 		end
-		parts.pendingLabel:setTooltip(table.concat(all, "\n"))
+		local lines = { { tr("Changes Waiting"), "#f2e2b4", "WheelCardTitle" } }
+		if #all <= 20 then
+			for _, change in ipairs(all) do
+				lines[#lines + 1] = { change }
+			end
+		else
+			lines[#lines + 1] = { table.concat(all, ", ") }
+		end
+		setPendingFull(table.concat(all, "\n"), lines)
 	end
 	local editable = state.mode == "live"
 	parts.undoButton:setEnabled(#(state.history or {}) > 0)
 	parts.resetButton:setEnabled(#changes > 0)
-	parts.applyButton:setEnabled(editable and #changes > 0 and not state.applying)
+	-- (also off while a gem action is on its way: its answer can move the gems the draft's vessels name)
+	local gemBusy = actions.gemBusy and actions.gemBusy()
+	parts.applyButton:setEnabled(editable and #changes > 0 and not state.applying and not gemBusy)
 	parts.applyButton:setVisible(state.mode ~= "preview")
 	parts.levelBox:setVisible(planning)
 	if planning then
@@ -922,6 +999,17 @@ local function buildBar(bar)
 	parts.pendingLabel:addAnchor(AnchorLeft, "parent", AnchorLeft)
 	parts.pendingLabel:addAnchor(AnchorBottom, "parent", AnchorBottom)
 	parts.pendingLabel:setPhantom(false)
+	if mobile then
+		-- (a tap shows the whole line, every waiting change, in our own card; another tap hides it)
+		WheelUI.onTap(parts.pendingLabel, function()
+			if parts.pendingShown and WheelUI.cardShown() then
+				WheelUI.hideCard()
+				parts.pendingShown = false
+			else
+				V.showPending()
+			end
+		end)
+	end
 	-- the preview's level (shown in the preview only, over the hidden Apply): - and + step 25 levels, hold to repeat
 	parts.levelBox = g_ui.createWidget("UIWidget", bar)
 	parts.levelBox:setPhantom(true)
@@ -944,7 +1032,9 @@ local function buildBar(bar)
 	parts.levelValue:setId("previewLevel")
 	parts.levelValue:addAnchor(AnchorHorizontalCenter, "parent", AnchorHorizontalCenter)
 	parts.levelValue:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-	parts.levelBox:setTooltip(tr("The level the preview plans for"))
+	if not mobile then
+		parts.levelBox:setTooltip(tr("The level the preview plans for"))
+	end
 	parts.levelBox:setVisible(false)
 	WheelUI.onHold(parts.levelMinus, function()
 		actions.previewLevel(-25)
@@ -1100,6 +1190,9 @@ end
 
 function V.destroy()
 	WheelUI.hideCard()
+	if parts and parts.searchEvent then
+		removeEvent(parts.searchEvent)
+	end
 	if canvas then
 		canvas:destroy()
 		canvas = nil

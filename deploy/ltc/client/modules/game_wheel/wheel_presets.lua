@@ -14,8 +14,13 @@ WheelPresets = {}
 local P = WheelPresets
 local MAX = 10
 local WARN, QUIET = "#f0d68a", "#9aa3c0"
+-- a stored name starts with this: OTClient's settings file reads some whole values back as something else ("~" and "|"
+-- as nothing, "[a, b]" as a list, numbers and yes/no as values), and a preset whose name came back as nothing was
+-- dropped, then erased by the next save
+local NAME_TAG = "n:"
 
 local state, actions, window, selected
+local buttonHeight = 28 -- (the buttons' height: on a phone from the screen, P.open)
 
 function P.attach(st, acts)
 	state, actions = st, acts
@@ -27,6 +32,23 @@ local function key()
 	return "lunaris-wheel/presets/" .. (player and player:getName() or "preview")
 end
 
+-- a name as the settings file gives it back: with its tag, or one stored before the tag as the file read it (a number,
+-- yes/no, a list); nil when nothing is left of it
+local function storedName(value)
+	if type(value) == "string" then
+		return value:sub(1, #NAME_TAG) == NAME_TAG and value:sub(#NAME_TAG + 1) or value
+	elseif type(value) == "number" or type(value) == "boolean" then
+		return tostring(value)
+	elseif type(value) == "table" then
+		local parts = {}
+		for _, v in ipairs(value) do
+			parts[#parts + 1] = tostring(v)
+		end
+		return #parts > 0 and ("[" .. table.concat(parts, ", ") .. "]") or nil
+	end
+	return nil
+end
+
 function P.list()
 	if state.mode == "preview" or state.demo then
 		state.presets = state.presets or {}
@@ -35,13 +57,19 @@ function P.list()
 	local list = {}
 	-- (g_settings gives a numbered list back with text keys "1", "2": read every entry and sort by its order)
 	for _, entry in pairs(g_settings.getNode(key()) or {}) do
-		if type(entry) == "table" and entry.name and entry.code then
-			list[#list + 1] = { name = tostring(entry.name), code = tostring(entry.code), points = tonumber(entry.points) or 0, order = tonumber(entry.order) or 0 }
+		if type(entry) == "table" and entry.code ~= nil then
+			list[#list + 1] = { name = storedName(entry.name), code = tostring(entry.code), points = tonumber(entry.points) or 0, order = tonumber(entry.order) or 0 }
 		end
 	end
 	table.sort(list, function(a, b)
 		return a.order < b.order
 	end)
+	-- (a preset whose name was lost stays, under a plain one: its wheel is still there)
+	for i, entry in ipairs(list) do
+		if not entry.name or entry.name == "" then
+			entry.name = "Preset " .. i
+		end
+	end
 	return list
 end
 
@@ -55,10 +83,20 @@ local function store(list)
 	end
 	local node = {}
 	for i, entry in ipairs(list) do
-		node[tostring(i)] = { name = entry.name, code = entry.code, points = entry.points, order = i }
+		node[tostring(i)] = { name = NAME_TAG .. entry.name, code = entry.code, points = entry.points, order = i }
 	end
 	g_settings.setNode(key(), node)
 	g_settings.save()
+end
+
+-- a name as typed, made safe to keep: control signs (a pasted line break would break the settings file) as spaces, no
+-- spaces around it; nil for a text far too long to be a name (trimmed only after: a trim costs the square of its length)
+local function cleanName(name)
+	name = tostring(name or "")
+	if #name > 200 then
+		return nil
+	end
+	return (name:gsub("%c", " "):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 local function spent(slots)
@@ -86,6 +124,9 @@ end
 -- ------------------------------------------------------------------------------------------- checking a code
 -- a code for this character: { slots, vessels (gem index by domain), notes = { { text, colour } } } or nil, why
 function P.check(code)
+	if not (state.server and state.draft) then
+		return nil, tr("The wheel is closed.") -- (a question left open over a logout: nothing to check against)
+	end
 	local w, why = WheelCodec.decode(code)
 	if not w then
 		return nil, why
@@ -158,6 +199,7 @@ end
 local function ask(title, question, value, onOk)
 	local veil = WheelUI.veil()
 	local w = g_ui.createWidget("WheelInputWindow", rootWidget)
+	WheelUI.track(w) -- (closed with the wheel's window and at logout)
 	w.windowTitle:setText(title)
 	w.question:setText(question)
 	w.field:setText(value or "")
@@ -244,11 +286,11 @@ local function addPreset(name, code)
 	if #list >= MAX then
 		return "You have " .. MAX .. " presets, the most there can be. Delete one first."
 	end
-	name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	name = cleanName(name)
 	if name == "" then
 		return tr("Give it a name.")
 	end
-	if #name > 24 then
+	if not name or #name > 24 then
 		return tr("A name of 24 letters or fewer, please.")
 	end
 	for _, e in ipairs(list) do
@@ -268,7 +310,7 @@ end
 local function button(text, enabled, fn)
 	local b = g_ui.createWidget(enabled == "gold" and "LunarisGoldButton" or "LunarisDarkButton", window.buttons)
 	b:setText(text)
-	b:setHeight(state.mobile and 40 or 28)
+	b:setHeight(state.mobile and buttonHeight or 28)
 	b:setEnabled(enabled ~= false)
 	WheelUI.onTap(b, fn)
 	return b
@@ -329,7 +371,17 @@ refresh = function()
 			if r.legacy then
 				code = WheelCodec.encode(state.draft.vocation, r.slots, {})
 			end
-			local problem = addPreset("Imported " .. (#P.list() + 1), code)
+			-- (the first free number from the count up: after a delete, "Imported" and the count could be taken, and every
+			-- import was refused as a name that exists already)
+			local list, taken = P.list(), {}
+			for _, e in ipairs(list) do
+				taken[e.name:lower()] = true
+			end
+			local n = #list + 1
+			while taken["imported " .. n] do
+				n = n + 1
+			end
+			local problem = addPreset("Imported " .. n, code)
 			if problem then
 				return problem
 			end
@@ -351,11 +403,20 @@ refresh = function()
 	end)
 	button(tr("Rename"), entry ~= nil, function()
 		ask(tr("Rename Preset"), tr("A new name:"), entry.name, function(name)
-			name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
-			if name == "" or #name > 24 then
+			name = cleanName(name)
+			if not name or name == "" or #name > 24 then
 				return tr("A name of 1 to 24 letters, please.")
 			end
 			local l = P.list()
+			if not l[selected] then
+				return tr("That preset is gone.")
+			end
+			-- (names stay apart, as New checks; its own name, in any case, stays allowed)
+			for i, e in ipairs(l) do
+				if i ~= selected and e.name:lower() == name:lower() then
+					return tr("A preset with that name exists already.")
+				end
+			end
 			l[selected].name = name
 			store(l)
 			refresh()
@@ -399,9 +460,23 @@ function P.open(select)
 	end
 	window.windowTitle:setText(tr("Presets"))
 	if state.mobile then
-		window:setSize({ width = 640, height = 560 })
-		window.list:setSize({ width = 380, height = 420 })
-		window.buttons:setHeight(460)
+		-- (sized from the screen: a phone's UI can be 480 px tall, and the fixed 560 put the title bar with its close
+		-- button above the screen; the list and the button column follow, the nine buttons 36-40 px)
+		local root = rootWidget:getSize()
+		local width, height = math.max(400, math.min(640, root.width - 8)), math.max(300, math.min(560, root.height - 8))
+		window:setSize({ width = width, height = height })
+		window.list:setSize({ width = math.min(380, width - 238), height = math.min(420, height - 118) })
+		window.buttons:setHeight(math.min(460, height - 48))
+		buttonHeight = math.max(36, math.min(40, math.floor((height - 48 - 8 * 5) / 9)))
+		-- a finger-sized target over the small close button (as the wheel window's)
+		local target = g_ui.createWidget("UIButton", window)
+		target:setId("closeTarget")
+		target:setSize({ width = 44, height = 40 })
+		target:addAnchor(AnchorTop, "parent", AnchorTop)
+		target:addAnchor(AnchorRight, "parent", AnchorRight)
+		WheelUI.onTap(target, function()
+			P.close()
+		end)
 	end
 	-- the rows scroll (a finger drags them on a phone)
 	window.rows = WheelUI.scrollList(window.list, 0)

@@ -8,10 +8,17 @@ WheelWorkshop = {}
 local W = WheelWorkshop
 
 local state, actions, parts
-local GOOD, BAD, QUIET = "#8fe0a0", "#f5965a", "#9aa3c0"
+local GOOD, WARN, BAD, QUIET = "#8fe0a0", "#f0d68a", "#f5965a", "#9aa3c0"
 
 local function D()
 	return WheelModel.data()
+end
+
+-- the width of a side card's lines (on a phone the cards scroll, their bar beside the lines; beside the smallest wheel
+-- the side column is narrower here: wheel.lua layout's tab sizes)
+local function lineWidth()
+	local m = state.metrics
+	return state.mobile and (m.tabListInner or m.listInner) or (m.tabCardInner or m.cardInner)
 end
 
 local function balance(kind)
@@ -57,6 +64,25 @@ function W.carriers(mod)
 		end
 	end
 	return n, inVessel
+end
+
+-- on how many of the player's gems a mod would work below a grade (0-3): on a gem a mod works at most at the grade of
+-- the mod before it (c05-grade-cap.diff; WheelModel.gemGrades)
+function W.cappedOn(mod, grade)
+	local n = 0
+	for _, gem in ipairs(state.server.gems or {}) do
+		local grades
+		for i, id in ipairs(gem.mods or {}) do
+			if id == mod.id and (i == 3) == mod.supreme then
+				grades = grades or WheelModel.gemGrades(gem, state.server.basicGrades, state.server.supremeGrades)
+				local cap = i > 1 and grades[i - 1].works or 3
+				if cap < grade then
+					n = n + 1
+				end
+			end
+		end
+	end
+	return n
 end
 
 local function matches(mod)
@@ -109,6 +135,9 @@ local function blocker(mod)
 	local place = WheelAtelier.placeBlocker()
 	if place then
 		return place
+	end
+	if actions and actions.gemBusy and actions.gemBusy() then
+		return tr("Waiting for the server.")
 	end
 	if mod.grade >= 3 then
 		return tr("Grade IV: the highest.")
@@ -185,7 +214,7 @@ local function drawList()
 end
 
 local function drawFilters()
-	local card = parts.filterPanel
+	local card = parts.filterList or parts.filterPanel
 	if not card.built then
 		card.built = true
 		local h = state.mobile and 40 or 24
@@ -193,7 +222,7 @@ local function drawFilters()
 		card.lesser = WheelUI.pair(card, tr("Lesser Fragments"), "0")
 		card.greater = WheelUI.pair(card, tr("Greater Fragments"), "0")
 		card.gold = WheelUI.pair(card, tr("Gold"), "0")
-		WheelUI.lines(card, tr("Fragments count from your backpack and your stash, gold from your bank and your backpack."), "WheelNoteLine", nil, state.metrics.cardInner)
+		WheelUI.lines(card, tr("Fragments count from your backpack and your stash, gold from your bank and your backpack."), "WheelNoteLine", nil, lineWidth())
 		WheelUI.gap(card, 6)
 		WheelUI.title(card, tr("Show"))
 		WheelUI.chips(card, { { "all", tr("All") }, { "basic", tr("Basic") }, { "supreme", tr("Supreme") } }, "all", function(id)
@@ -213,7 +242,7 @@ local function drawFilters()
 			W.refresh()
 		end, h)
 		WheelUI.gap(card, 6)
-		WheelUI.lines(card, tr("A grade counts for every gem with that mod. Each mod at grade IV adds one wheel point."), "WheelNoteLine", nil, state.metrics.cardInner)
+		WheelUI.lines(card, tr("A grade counts for every gem with that mod. Each mod at grade IV adds one wheel point."), "WheelNoteLine", nil, lineWidth())
 	end
 	card.lesser.value:setText(WheelTexts.number(balance("LESSER_FRAGMENT")))
 	card.greater.value:setText(WheelTexts.number(balance("GREATER_FRAGMENT")))
@@ -221,9 +250,9 @@ local function drawFilters()
 end
 
 local function drawMod()
-	local card = parts.modPanel
+	local card = parts.modList or parts.modPanel
 	card:destroyChildren()
-	local inner = state.metrics.cardInner
+	local inner = lineWidth()
 	local mod = state.selectedMod
 	if mod then
 		-- the grade may have changed since it was picked
@@ -234,6 +263,12 @@ local function drawMod()
 		end
 		state.selectedMod = mod
 	end
+	-- (another mod: its card from the top)
+	local shown = mod and ((mod.supreme and "s" or "b") .. mod.id) or nil
+	if parts.modBar and parts.modShown ~= shown then
+		parts.modBar:setValue(0)
+	end
+	parts.modShown = shown
 	if not mod then
 		WheelUI.title(card, tr("Pick a Mod"))
 		WheelUI.lines(card, tr("Click a mod to see its grades, what the next one gives and what it costs."), "WheelNoteLine", nil, inner)
@@ -245,12 +280,13 @@ local function drawMod()
 	WheelUI.gap(card, 4)
 	WheelUI.lines(card, tr("Now:"), "WheelLine", "#f2e2b4", inner)
 	for _, e in ipairs(effects) do
-		WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", nil, inner)
+		WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", WheelTexts.isWeakness(e) and WARN or nil, inner)
 	end
 	if mod.grade < 3 then
 		WheelUI.lines(card, "At Grade " .. WheelTexts.GRADES[mod.grade + 2] .. ":", "WheelLine", "#f2e2b4", inner)
 		for _, e in ipairs(WheelTexts.shownEffects(WheelView.modEffects(mod.id, mod.supreme, mod.grade + 1))) do
-			WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", GOOD, inner)
+			-- (a weakness is no gain: never in the gain's green)
+			WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", WheelTexts.isWeakness(e) and WARN or GOOD, inner)
 		end
 		if mod.grade + 1 == 3 then
 			WheelUI.lines(card, "   +1 wheel point", "WheelLine", GOOD, inner)
@@ -261,6 +297,13 @@ local function drawMod()
 	end
 	local n, inVessel = W.carriers(mod)
 	WheelUI.lines(card, "On " .. n .. " of your gems" .. (n > 0 and (", " .. inVessel .. " in a vessel") or "") .. ".", "WheelNoteLine", nil, inner)
+	-- the gems where the mod before it holds it lower (at the grade the card is about: the next one, or IV)
+	local grade = math.min(mod.grade + 1, 3)
+	local capped = W.cappedOn(mod, grade)
+	if capped > 0 then
+		local text = mod.grade < 3 and ("At Grade " .. WheelTexts.GRADES[grade + 1] .. " it is capped on " .. capped .. " of them by the mod before it.") or ("Capped on " .. capped .. " of them by the mod before it.")
+		WheelUI.lines(card, text, "WheelNoteLine", WARN, inner)
+	end
 	WheelUI.gap(card, 4)
 	if mod.grade < 3 then
 		local why = blocker(mod)
@@ -276,7 +319,8 @@ local function drawMod()
 		end
 	end
 	WheelUI.gap(card, 6)
-	WheelUI.lines(card, tr("On LunarisOT a mod's grade is not held back by the other mods on a gem."), "WheelNoteLine", QUIET, inner)
+	-- (c05-grade-cap.diff: the server caps a mod at the grade of the mod before it on each gem)
+	WheelUI.lines(card, tr("On a gem, a mod works at most at the grade of the mod before it."), "WheelNoteLine", QUIET, inner)
 end
 
 -- ------------------------------------------------------------------------------------------- building
@@ -353,6 +397,14 @@ function W.build(panel, st, acts)
 	end
 	state.modFilter = state.modFilter or {}
 	buildCentre(parts.centre)
+	if state.mobile then
+		-- (on a phone the side cards scroll by finger: beside the smallest wheel the Upgrade button and the last lines ran
+		-- past the card's bottom; wheel.mobile.otui gives these cards no layout of their own)
+		parts.modList, parts.modBar = WheelUI.scrollList(parts.modPanel, 0)
+		parts.modList:getLayout():setSpacing(4)
+		parts.filterList = WheelUI.scrollList(parts.filterPanel, 0)
+		parts.filterList:getLayout():setSpacing(4)
+	end
 	if parts.sideTabs then
 		local choices = {}
 		for _, entry in ipairs(SIDE) do

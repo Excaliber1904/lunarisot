@@ -12,11 +12,28 @@ WheelAtelier = {}
 local A = WheelAtelier
 
 local state, actions, parts
-local GOOD, BAD, QUIET = "#8fe0a0", "#f5965a", "#9aa3c0"
+local GOOD, WARN, BAD, QUIET = "#8fe0a0", "#f0d68a", "#f5965a", "#9aa3c0"
 local PAGE = 9
 
 local function D()
 	return WheelModel.data()
+end
+
+-- the width of a side card's lines (on a phone the cards scroll, their bar beside the lines; beside the smallest wheel
+-- the side column is narrower here: wheel.lua layout's tab sizes)
+local function lineWidth()
+	local m = state.metrics
+	return state.mobile and (m.tabListInner or m.listInner) or (m.tabCardInner or m.cardInner)
+end
+
+-- the centre's width (the wheel's size, wider beside the smallest wheel on a phone)
+local function centreWidth()
+	return state.metrics.tabCentre or state.metrics.centre
+end
+
+-- a gem action on its way to the server: the buttons wait for its answer (a second click paid twice)
+local function busy()
+	return actions ~= nil and actions.gemBusy ~= nil and actions.gemBusy()
 end
 
 -- the most revealed gems a character keeps (the server's MAX_REVEALED_GEMS)
@@ -92,6 +109,9 @@ local function blocker(gem, action)
 	local place = A.placeBlocker()
 	if place then
 		return place
+	end
+	if busy() then
+		return tr("Waiting for the server.")
 	end
 	if action == "rotate" or action == "dismantle" then
 		if gem.locked then
@@ -195,11 +215,23 @@ end
 
 -- ------------------------------------------------------------------------------------------- the reveal card
 local function drawReveal()
-	local card = parts.revealPanel
+	local card = parts.revealList or parts.revealPanel
 	card:destroyChildren()
-	local inner = state.metrics.cardInner
+	local inner = lineWidth()
 	WheelUI.title(card, tr("Reveal Gems"))
 	local voc = state.draft.vocation
+	-- why no gem can be revealed now, for all three (written on the card: a phone shows no tooltips, and a PC none on an
+	-- off button)
+	local shared
+	if state.mode ~= "live" then
+		shared = state.mode == "preview" and tr("Not in the preview.") or tr("Only the wheel's owner can do this.")
+	elseif A.placeBlocker() then
+		shared = A.placeBlocker()
+	elseif busy() then
+		shared = tr("Waiting for the server.")
+	elseif #gems() >= gemLimit() then
+		shared = WheelTexts.number(gemLimit()) .. " revealed gems are the most you can keep. Dismantle some first."
+	end
 	for q = 0, 2 do
 		local row = g_ui.createWidget("UIWidget", card)
 		row:setPhantom(true)
@@ -231,23 +263,28 @@ local function drawReveal()
 		button:setSize({ width = state.mobile and 96 or 70, height = state.mobile and 40 or 26 })
 		button:addAnchor(AnchorRight, "parent", AnchorRight)
 		button:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-		local why
-		if state.mode ~= "live" then
-			why = state.mode == "preview" and tr("Not in the preview.") or tr("Only the wheel's owner can do this.")
-		elseif A.placeBlocker() then
-			why = A.placeBlocker()
-		elseif carried(q) <= 0 then
-			why = "You carry no " .. WheelTexts.QUALITIES[q]:lower() .. " gem."
-		elseif A.gold() < D().gems.reveal[q + 1] then
-			why = tr("Not enough gold (bank and carried).")
-		elseif #gems() >= gemLimit() then
-			why = WheelTexts.number(gemLimit()) .. " revealed gems are the most you can keep. Dismantle some first."
+		-- this size's own reason, under its row
+		local why = shared
+		if not why then
+			if carried(q) <= 0 then
+				why = "You carry no " .. WheelTexts.QUALITIES[q]:lower() .. " gem."
+			elseif A.gold() < D().gems.reveal[q + 1] then
+				why = tr("Not enough gold (bank and carried).")
+			end
+			if why then
+				WheelUI.lines(card, why, "WheelNoteLine", BAD, inner)
+			end
 		end
 		button:setEnabled(why == nil)
-		button:setTooltip(why or "")
+		if not state.mobile then
+			button:setTooltip(why or "")
+		end
 		WheelUI.onTap(button, function()
 			actions.reveal(q)
 		end)
+	end
+	if shared then
+		WheelUI.lines(card, shared, "WheelNoteLine", BAD, inner)
 	end
 	WheelUI.rule(card)
 	WheelUI.pair(card, tr("Gold in the Bank"), WheelTexts.number(balance("BANK_BALANCE")))
@@ -287,7 +324,10 @@ local function drawVessels()
 		card.stage:setText(WheelTexts.VESSEL_STAGES[resonance] .. (gem and (" - " .. math.min(resonance, #gem.mods) .. "/" .. #gem.mods) or ""))
 		card.stage:setColor(resonance > 0 and "#dfe4f6" or QUIET)
 		card:setChecked(state.gemFilter.domain == domain)
-		card:setTooltip(gem and (qualityName(gem.quality) .. ": " .. math.min(resonance, #gem.mods) .. " of " .. #gem.mods .. " mods work") or tr("No gem in this vessel. Pick a gem of this domain and place it here."))
+		-- (no corelib tooltip on a phone: it never shows on touch; the card's stage line says how many mods work)
+		if not state.mobile then
+			card:setTooltip(gem and (qualityName(gem.quality) .. ": " .. math.min(resonance, #gem.mods) .. " of " .. #gem.mods .. " mods work") or tr("No gem in this vessel. Pick a gem of this domain and place it here."))
+		end
 	end
 end
 
@@ -332,8 +372,10 @@ local function drawCards()
 				local text = m.effects[1] and WheelTexts.modShort(m.effects[1]) or "?"
 				local shown, cut = WheelUI.fit(text, card:getWidth() - 27, "WheelLine")
 				line.text:setText(shown)
-				line:setTooltip(cut and (m.effects[1] and WheelTexts.modEffectText(m.effects[1]) or text) or "")
-				line:setPhantom(not cut) -- (a cut line shows its whole text on hover)
+				-- (a cut line shows its whole text on hover; on a phone a tap picks the gem, whose card shows it all)
+				local hover = cut and not state.mobile
+				line:setTooltip(hover and (m.effects[1] and WheelTexts.modEffectText(m.effects[1]) or text) or "")
+				line:setPhantom(not hover)
 				line.text:setColor(m.on and "#dfe4f6" or QUIET)
 			end
 			card:setChecked(state.selectedGem == gem.index)
@@ -346,15 +388,20 @@ end
 
 -- ------------------------------------------------------------------------------------------- the chosen gem
 local function drawGem()
-	local card = parts.gemPanel
+	local card = parts.gemList or parts.gemPanel
 	card:destroyChildren()
-	local inner = state.metrics.cardInner
+	local inner = lineWidth()
 	local gem
 	for _, g in ipairs(gems()) do
 		if g.index == state.selectedGem then
 			gem = g
 		end
 	end
+	-- (another gem: its card from the top)
+	if parts.gemBar and parts.gemShown ~= state.selectedGem then
+		parts.gemBar:setValue(0)
+	end
+	parts.gemShown = state.selectedGem
 	if not gem then
 		WheelUI.title(card, tr("Pick a Gem"))
 		WheelUI.lines(card, tr("Click a gem to see its mods and what you can do with it."), "WheelNoteLine", nil, inner)
@@ -398,7 +445,9 @@ local function drawGem()
 			WheelUI.lines(card, "   Works at Grade " .. WheelTexts.GRADES[m.grade + 1] .. " on this gem: a mod works at most at the grade of the mod before it.", "WheelNoteLine", nil, inner)
 		end
 		for _, e in ipairs(m.effects) do
-			WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", m.on and GOOD or QUIET, inner)
+			-- (a weakness is no gain: never in the gain's green)
+			local colour = m.on and (WheelTexts.isWeakness(e) and WARN or GOOD) or QUIET
+			WheelUI.lines(card, "   " .. WheelTexts.modEffectText(e), "WheelLine", colour, inner)
 		end
 		if not m.on then
 			local why = vesselOf(gem) and ("Works at " .. WheelTexts.VESSEL_STAGES[m.need] .. ": fill " .. (m.need - resonance) .. " more vessel slice" .. ((m.need - resonance) > 1 and "s" or "") .. " in the " .. WheelTexts.DOMAINS[gem.domain].name .. ".") or tr("Works only in its vessel.")
@@ -447,7 +496,7 @@ local function buildCentre(centre)
 	row:addAnchor(AnchorRight, "parent", AnchorRight)
 	row:setHeight(96)
 	row.cards = {}
-	local width = math.floor((state.metrics.centre - 3 * 8) / 4)
+	local width = math.floor((centreWidth() - 3 * 8) / 4)
 	for domain = 0, 3 do
 		local card = g_ui.createWidget("WheelVesselCard", row)
 		card:setWidth(width)
@@ -501,7 +550,7 @@ local function buildCentre(centre)
 	-- the cards, three by three (as many rows as fit: perPage)
 	local top = 104 + 2 * (h + 6) + 2
 	parts.cardsTop, parts.pagerHeight = top, mobile and 44 or 26
-	local cw = math.floor((state.metrics.centre - 2 * 8) / 3)
+	local cw = math.floor((centreWidth() - 2 * 8) / 3)
 	parts.gemCards = {}
 	for i = 1, PAGE do
 		local card = g_ui.createWidget("WheelGemCard", centre)
@@ -571,6 +620,14 @@ function A.build(panel, st, acts)
 	end
 	state.gemFilter = state.gemFilter or {}
 	buildCentre(parts.centre)
+	if state.mobile then
+		-- (on a phone the side cards scroll by finger: beside the smallest wheel a gem's Lock and Dismantle ran past the
+		-- card's bottom, out of reach; wheel.mobile.otui gives these cards no layout of their own)
+		parts.gemList, parts.gemBar = WheelUI.scrollList(parts.gemPanel, 0)
+		parts.gemList:getLayout():setSpacing(4)
+		parts.revealList = WheelUI.scrollList(parts.revealPanel, 0)
+		parts.revealList:getLayout():setSpacing(4)
+	end
 	if parts.sideTabs then
 		local choices = {}
 		for _, entry in ipairs(SIDE) do

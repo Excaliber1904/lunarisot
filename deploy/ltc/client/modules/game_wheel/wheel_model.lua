@@ -338,13 +338,13 @@ function M.gemGrades(gem, basicGrades, supremeGrades)
 	return out
 end
 
--- a gem in its vessel at the resonance that matches its size (lesser at I, regular at II: +1; greater at III: +2) adds
--- that much damage and healing (c04-vessel-bonus.diff, as real Tibia). quality: 0-2; resonance: 0-3
+-- a gem in its vessel at the resonance that matches its size adds damage and healing (c04-vessel-bonus.diff, as real
+-- Tibia): the data's vesselMatch, by quality { resonance, bonus }, made from the server's source; 0 while the data has
+-- none. quality: 0-2; resonance: 0-3
 function M.vesselBonus(quality, resonance)
-	if (quality == 0 and resonance == 1) or (quality == 1 and resonance == 2) then
-		return 1
-	elseif quality == 2 and resonance == 3 then
-		return 2
+	local match = D and type(D.vesselMatch) == "table" and D.vesselMatch[quality]
+	if type(match) == "table" and match.resonance == resonance then
+		return tonumber(match.bonus) or 0
 	end
 	return 0
 end

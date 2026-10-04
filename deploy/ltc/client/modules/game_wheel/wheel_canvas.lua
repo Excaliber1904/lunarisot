@@ -593,17 +593,19 @@ function WheelCanvas:pick(x, y)
 			end
 		end
 	end
+	-- (in drawing order, the top first: the vessel's socket is drawn over the edge of the medallion's progress ring, and
+	-- a tap on that edge of the socket opened the summary instead of the Gem Atelier)
 	local deco = g.deco
 	for domain = 0, 3 do
 		local c = self.corners[domain]
 		if c then
-			local mx, my = c.medallionAt[1], c.medallionAt[2]
-			if (x - mx) ^ 2 + (y - my) ^ 2 <= (deco.ring / 2) ^ 2 then
-				return { kind = "medallion", domain = domain }
-			end
 			local sx, sy = c.socketAt[1], c.socketAt[2]
 			if (x - sx) ^ 2 + (y - sy) ^ 2 <= (deco.socket / 2 + 2) ^ 2 then
 				return { kind = "socket", domain = domain }
+			end
+			local mx, my = c.medallionAt[1], c.medallionAt[2]
+			if (x - mx) ^ 2 + (y - my) ^ 2 <= (deco.ring / 2) ^ 2 then
+				return { kind = "medallion", domain = domain }
 			end
 		end
 	end

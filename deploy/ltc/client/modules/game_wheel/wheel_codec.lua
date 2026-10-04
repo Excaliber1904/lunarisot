@@ -352,8 +352,16 @@ function C.encode(vocation, slots, vessels)
 end
 
 -- a code or a planner link -> { vocation, slots[1..36], vessels[0..3] = { mod ids } or nil, legacy, short } or nil, why
+C.MAX_TEXT = 512 -- (a planner link is about 130 characters: a longer text is no code)
+
 function C.decode(text)
-	text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	text = tostring(text or "")
+	-- (refused before the trim: trimming a long run of spaces or "=" costs the square of its length, and a pasted text of
+	-- a few hundred thousand froze the client)
+	if #text > C.MAX_TEXT then
+		return nil, "This is not a wheel code."
+	end
+	text = text:gsub("^%s+", ""):gsub("%s+$", "")
 	local fromLink = text:match("[?&]code=([%w%-_%.~]+)")
 	if fromLink then
 		text = fromLink

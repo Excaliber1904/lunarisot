@@ -471,7 +471,7 @@ Notes:
 
 | Vocation | Green 200 (slice 1) | Purple 200 (slice 36) |
 |---|---|---|
-| Knight | **Battle Instinct**: with 5 or more monsters next to you, shielding goes up (its melee part never applies: bug 18) | **Battle Healing**: heals you when a monster targets you, more at low health |
+| Knight | **Battle Instinct**: with 5 or more monsters next to you, shielding goes up (its melee part never applies: bug 18) | **Battle Healing**: heals you for each monster you challenge (Challenge, Chivalrous Challenge; `Monster::challengeCreature`), by your shielding, more at low health (corrected in the wheel review, 2026-10-04: it read "when a monster targets you") |
 | Paladin | **Positional Tactics**: no monster next to you gives distance +3; otherwise holy and healing magic +3 | **Ballistic Mastery**: bolts give crit damage +10%; arrows ignore 2% of the monster's physical and holy resistance |
 | Sorcerer | **Runic Mastery**: 25% chance a rune uses magic level +20% | **Focus Mastery**: after a focus spell, the next damage within 12 s is +35% |
 | Druid | **Healing Link**: Nature's Embrace and Heal Friend also heal you for 10% | **Runic Mastery** (as the sorcerer's) |

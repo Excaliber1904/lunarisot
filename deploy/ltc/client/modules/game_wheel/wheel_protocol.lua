@@ -12,7 +12,8 @@
 -- the 36 slices and 65535 for an empty vessel) and the gem actions (0xE7, written here: a gem's index as two bytes,
 -- which our server reads when two come, deploy/canary/fixes/a06-gem-index.diff, so all 600 gems can be reached). The
 -- server refuses any of them within 250 ms of another window action, and a save within 1 s ("You are exhausted.",
--- nothing else): every send goes through one queue that keeps those gaps.
+-- nothing else): every send goes through one queue that keeps those gaps. A save or gem action can say when it really
+-- went out (onSent): its answer is a wheel message parsed after that (WheelNet.serial), never an older one.
 
 WheelNet = {}
 
@@ -99,7 +100,15 @@ end
 
 WheelNet.last = nil -- the latest wheel message
 WheelNet.received = 0
+WheelNet.parsed = 0 -- wheel messages parsed so far (counted in the parse, before the window gets them)
 WheelNet.listeners = {} -- function(w), called outside the parse
+-- the number each message was parsed as (kept beside the message: the tests compare its fields)
+local serials = setmetatable({}, { __mode = 'k' })
+
+-- the number a message was parsed as; 0 for one that never came through the parse (a test's own)
+function WheelNet.serial(w)
+	return serials[w] or 0
+end
 
 function WheelNet.deliver(w)
 	WheelNet.last = w
@@ -119,6 +128,8 @@ local function onWheelMessage(protocol, msg)
 	end
 	local w = WheelNet.parse(msg)
 	w.at = g_clock.millis()
+	WheelNet.parsed = WheelNet.parsed + 1
+	serials[w] = WheelNet.parsed
 	addEvent(function()
 		WheelNet.deliver(w)
 	end)
@@ -165,6 +176,13 @@ local function sendNow(entry)
 		g_game.getProtocolGame():send(msg)
 	end
 	WheelNet.lastSendAt = g_clock.millis()
+	if entry.onSent then
+		-- (its own call: a failing callback must not stop the queue)
+		local ok, err = pcall(entry.onSent)
+		if not ok then
+			g_logger.error('[wheel] ' .. tostring(err))
+		end
+	end
 end
 
 local function pump()
@@ -204,8 +222,12 @@ function WheelNet.isBusy()
 	return #queue > 0
 end
 
--- the wheel again (the server never says when levels, gold, gems or scrolls changed)
-function WheelNet.requestWheel()
+-- the wheel again (the server never says when levels, gold, gems or scrolls changed). Asked this way it is for the
+-- window (WheelNet.onAsk: wheel.lua opens it with the answer); refresh: only to bring the window's state up to date
+function WheelNet.requestWheel(refresh)
+	if not refresh and WheelNet.onAsk then
+		WheelNet.onAsk()
+	end
 	for _, entry in ipairs(queue) do
 		if entry.kind == 'open' then
 			return -- (one is waiting already)
@@ -214,8 +236,9 @@ function WheelNet.requestWheel()
 	push({ kind = 'open' })
 end
 
--- slots: the 36 slices' points; vessels: the gem index in each vessel (Green, Red, Blue, Purple) or nil
-function WheelNet.save(slots, vessels)
+-- slots: the 36 slices' points; vessels: the gem index in each vessel (Green, Red, Blue, Purple) or nil; onSent: called
+-- when the queue sends it
+function WheelNet.save(slots, vessels, onSent)
 	local dense, v = {}, {}
 	for i = 1, 36 do
 		dense[i] = math.max(0, math.floor(tonumber(slots[i]) or 0))
@@ -223,16 +246,17 @@ function WheelNet.save(slots, vessels)
 	for i = 1, 4 do
 		v[i] = (vessels and vessels[i]) and vessels[i] or WheelNet.NO_GEM
 	end
-	push({ kind = 'save', slots = dense, vessels = v })
+	push({ kind = 'save', slots = dense, vessels = v, onSent = onSent })
 end
 
 -- action: WheelNet.GEM_ACTIONS.*; param: the gem's index (0-65535: the server keeps at most 600), the quality to
--- reveal (0-2), or the fragment kind (0 greater for a supreme mod, 1 lesser for a basic one); pos: the mod id to upgrade
-function WheelNet.gemAction(action, param, pos)
+-- reveal (0-2), or the fragment kind (0 greater for a supreme mod, 1 lesser for a basic one); pos: the mod id to upgrade;
+-- onSent: called when the queue sends it
+function WheelNet.gemAction(action, param, pos, onSent)
 	local byte = action == WheelNet.GEM_ACTIONS.reveal or action == WheelNet.GEM_ACTIONS.upgrade
 	if param < 0 or param > (byte and 255 or 65535) or (pos and (pos < 0 or pos > 255)) then
 		return false
 	end
-	push({ kind = 'gem', action = action, param = param, pos = pos or 0 })
+	push({ kind = 'gem', action = action, param = param, pos = pos or 0, onSent = onSent })
 	return true
 end

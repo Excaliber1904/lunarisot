@@ -605,6 +605,7 @@ WheelInputWindow < LunarisWindow
     margin-left: 18
     text-auto-resize: true
 
+  // (a name or a code: a planner link is about 130 letters; a huge paste froze the client in the trim)
   LunarisTextEdit
     id: field
     anchors.top: question.bottom
@@ -613,6 +614,7 @@ WheelInputWindow < LunarisWindow
     margin-top: 8
     margin-left: 18
     margin-right: 18
+    max-length: 512
 
   Label
     id: problem
