@@ -37,7 +37,9 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [x] **Buy the domain**: lunarisot.com bought 2026-10-03 at Cloudflare (paid to 2028-10-03, transfer lock on) · Owner
 - [ ] **Buy the host** (Phase 6's recommendation) · Owner
 - [ ] **Decide the Android update fix** (above) · Owner
-- [ ] Domain e-mail and SMTP (Brevo or SES, D-W4); the support address · Owner
+- [ ] Domain e-mail and SMTP (Brevo or SES, D-W4); **the support address receives mail**: Cloudflare Email Routing
+  for support@lunarisot.com (tracker Phase 6 host row, step c), then send it a test mail from another address. Before
+  Tue 3 Nov at the latest: the website shows it, and the launch-week texts and the creator outreach (from Sat 21 Nov) give it · Owner
 - [ ] Confirm D41's pre-approved website decisions (D-W1..D-W13) · Owner
 
 ### Sun 18 Oct to Sat 24 Oct
@@ -45,7 +47,7 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [ ] **The VPS installed** (`deploy/DEPLOY.md`: bundle, `install.sh --domain`), HTTPS, the admin password and
   `--admin-ip`; **closed** (`LAUNCH-DAY.md` 0.1, the beta message) · Owner (a chat prepares the bundle)
 - [ ] Backups copied off the VPS and **one restore tested** · Owner
-- [ ] **`ownerEmail`** set (`deploy/OWNER-INPUTS.md`) · Owner
+- [x] **`ownerEmail`** set: support@lunarisot.com (2026-10-03, `deploy/config-settings.lua`, D-W14; `fill.php` reads it) · Owner
 - [ ] **The Discord server built** (`deploy/DISCORD.md`, about two hours), the never-expiring invite in `config.ini`
   (`social_discord`), the five webhooks in `/opt/tibiaot/discord.local.php` · Owner
 - [ ] **YouTube and TikTok accounts** (`marketing/social/PROFILES.md`), their links in `config.ini` · Owner
