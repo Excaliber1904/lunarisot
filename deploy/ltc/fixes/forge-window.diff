@@ -1,0 +1,874 @@
+diff --git a/modules/game_forge/game_forge.css b/modules/game_forge/game_forge.css
+index 6c3af4a..768a467 100644
+--- a/modules/game_forge/game_forge.css
++++ b/modules/game_forge/game_forge.css
+@@ -356,6 +356,28 @@
+ }
+ /* CONVERSION MENU */
+ 
++/* Lunaris Client (forge-window.diff): the Fusion and Transfer tabs away from a forge */
++.remote-container {
++  height: 310px;
++  width: 465px;
++}
++.remote-notice {
++  --image-source: "/images/ui/2pixel_up_frame_borderimage";
++  --image-border: 3;
++  margin-top: 95px;
++  height: 100px;
++  width: 465px;
++  text-align: center;
++  padding: 22px 8px 8px 8px;
++}
++/* (one line each, stacked: centring the box's children put them all on the same line) */
++.remote-text {
++  width: 449px;
++  height: 15px;
++  text-align: center;
++  color: #c0c0c0;
++}
++
+ /* HISTORY MENU */
+ .history-container {
+   height: 290px;
+diff --git a/modules/game_forge/game_forge.html b/modules/game_forge/game_forge.html
+index 7f18bda..dac1324 100644
+--- a/modules/game_forge/game_forge.html
++++ b/modules/game_forge/game_forge.html
+@@ -36,7 +36,7 @@
+       </div>
+ 
+       <div class="content">
+-        <div *if="self.currentTab == 'fusion'" class="transfer-container">
++        <div *if="self.currentTab == 'fusion' and not self.remote" class="transfer-container">
+           <div class="transfer-select-container">
+             <span class="transfer-header">Select Item For Fusion</span>
+             <div class="transfer-select-wrapper">
+@@ -153,7 +153,7 @@
+               >
+                 <div
+                   *for="local item in (self.fusion.convergenceItems or {})"
+-                  *if="self.fusion.isConvergence and item.tier == self.fusion.selected.tier and self.fusion.selected.id ~= -1"
++                  *if="self.fusion.isConvergence and item.tier == self.fusion.selected.tier and item.slot == self.fusion.selected.slot and self.fusion.selected.id ~= -1"
+                   onclick="self:handleSelectTarget(item, false)"
+                 >
+                   <div class="item-to-select">
+@@ -429,7 +429,7 @@
+           </div>
+           <div class="transfer-description">{{self.description}}</div>
+         </div>
+-        <div *if="self.currentTab == 'transfer'" class="transfer-container">
++        <div *if="self.currentTab == 'transfer' and not self.remote" class="transfer-container">
+           <div class="transfer-select-container">
+             <span class="transfer-header">Select Items for the Transfer</span>
+             <div class="transfer-select-wrapper">
+@@ -739,6 +739,17 @@
+           <div class="transfer-description">{{self.description}}</div>
+         </div>
+ 
++        <div
++          *if="(self.currentTab == 'fusion' or self.currentTab == 'transfer') and self.remote"
++          class="remote-container"
++        >
++          <div class="remote-notice">
++            <p class="remote-text">{{self.remoteLines[1]}}</p>
++            <p class="remote-text">{{self.remoteLines[2]}}</p>
++            <p class="remote-text" style="margin-top: 12px">{{self.remoteLines[3]}}</p>
++          </div>
++        </div>
++
+         <div *if="self.currentTab == 'conversion'" class="conversion-container">
+           <div class="conversion-wrapper">
+             <div class="conversion-column">
+diff --git a/modules/game_forge/game_forge.lua b/modules/game_forge/game_forge.lua
+index 09b909e..806d60b 100644
+--- a/modules/game_forge/game_forge.lua
++++ b/modules/game_forge/game_forge.lua
+@@ -1,6 +1,24 @@
+ ForgeController = Controller:new()
+ ForgeButton = nil
+ 
++-- Lunaris Client (deploy/ltc/fixes/forge-window.diff): our server sends the forge's exact prices as text through this
++-- extended opcode (data/scripts/creaturescripts/player/tibiaot_forge_prices.lua): the forge message's 64-bit prices
++-- reach this Lua cut to 32 bits on Windows, and 13 class 4 prices are above 2,147,483,647 (getPrice)
++local FORGE_PRICES_OPCODE = 102
++-- Fusions and transfers only at the forge the player used, within 3 squares of where it was used (the server's own
++-- rule, Player::isForgeSessionOpen); converting dust and slivers, the dust limit and the history work anywhere (real
++-- Tibia since 14.10). The side button opens the window anywhere ("remote": the Fusion and Transfer tabs say so)
++local FORGE_SESSION_RANGE = 3
++ForgeController.exactPrices = nil
++ForgeController.forgeSession = nil
++ForgeController.remote = true
++-- (one line each: the window places the next paragraph as if a wrapped one had a single line)
++ForgeController.remoteLines = {
++    "Fusions and transfers need an exaltation forge.",
++    "You find one in the Adventurers' Guild.",
++    "The Conversion and History tabs work anywhere."
++}
++
+ local cloneValue = Helpers.cloneValue
+ local replaceTableContents = Helpers.replaceTableContents
+ local normalizeClassPriceEntries = Helpers.normalizeClassPriceEntries
+@@ -43,16 +61,39 @@ function ForgeController:onGameStart()
+         -- Store event callbacks to prevent garbage collection
+         self.callbacks.onBrowseForgeHistory = onBrowseForgeHistory
+         self.callbacks.forgeData = forgeData
+-        self.callbacks.onOpenForge = onOpenForge
++        -- Lunaris Client (forge-window.diff): the forge's item lists come when the player used a forge, so its session
++        -- starts where the player stands (as on the server); the window's own calls of onOpenForge do not move it
++        self.callbacks.onOpenForge = function(data)
++            ForgeController:startForgeSession()
++            onOpenForge(data)
++        end
+         self.callbacks.forgeResultData = forgeResultData
+-        self.callbacks.onResourcesBalanceChange = function() self:updateResourceBalances() end
+-        
++        self.callbacks.onResourcesBalanceChange = function()
++            self:updateResourceBalances()
++            ForgeController:updateDustFullGlow()
++        end
++        -- (the server's refusals: a message box, then "close the forge window")
++        self.callbacks.onServerError = function(code, message)
++            ForgeController:onServerError(code, message)
++        end
++        self.callbacks.onCloseForgeCloseWindows = function()
++            ForgeController:onServerClose()
++        end
++        self.callbacks.onPositionChange = function()
++            ForgeController:updateRemote()
++        end
++
+         self:registerEvents(g_game, {
+             onBrowseForgeHistory = self.callbacks.onBrowseForgeHistory,
+             forgeData = self.callbacks.forgeData,
+             onOpenForge = self.callbacks.onOpenForge,
+             onResourcesBalanceChange = self.callbacks.onResourcesBalanceChange,
+-            forgeResultData = self.callbacks.forgeResultData
++            forgeResultData = self.callbacks.forgeResultData,
++            onServerError = self.callbacks.onServerError,
++            onCloseForgeCloseWindows = self.callbacks.onCloseForgeCloseWindows
++        })
++        self:registerEvents(LocalPlayer, {
++            onPositionChange = self.callbacks.onPositionChange
+         })
+ 
+         if not ForgeButton then
+@@ -62,6 +103,10 @@ function ForgeController:onGameStart()
+                 end)
+         end
+         self.currentTab = 'conversion'
++        self.forgeSession = nil
++        self.remote = true
++        self.dustFull = nil
++        self:updateDustFullGlow()
+     else
+         -- Store unload callback
+         self.callbacks.unloadModule = function()
+@@ -88,8 +133,7 @@ local function resetInfo()
+     ForgeController.fusion.isConvergence = false
+     ForgeController.fusion.canTransfer = false
+     ForgeController.fusion.canFusion = false
+-    ForgeController.fusion.chanceImprovedChecked = false
+-    ForgeController.fusion.reduceTierLossChecked = false
++    ForgeController.fusion.resetCoreOptions()
+     ForgeController.fusion.dustLabel = ForgeController.fusion.dust
+     replaceTableContents(ForgeController.fusion.currentList, ForgeController.fusion.items)
+     ForgeController.showResult = false
+@@ -107,6 +151,117 @@ function ForgeController:handleDescription(currentType)
+     Helpers.handleDescription(ForgeController, currentType)
+ end
+ 
++-- Lunaris Client (forge-window.diff): the forge session, as the server keeps it (FORGE_SESSION_RANGE)
++function ForgeController:startForgeSession()
++    local player = g_game.getLocalPlayer()
++    local position = player and player:getPosition()
++    self.forgeSession = position and { x = position.x, y = position.y, z = position.z } or nil
++    self:updateRemote()
++end
++
++function ForgeController:atForge()
++    local session = self.forgeSession
++    local player = g_game.getLocalPlayer()
++    local position = player and player:getPosition()
++    if not session or not position then
++        return false
++    end
++    return position.z == session.z and math.abs(position.x - session.x) <= FORGE_SESSION_RANGE and
++        math.abs(position.y - session.y) <= FORGE_SESSION_RANGE
++end
++
++function ForgeController:updateRemote()
++    local remote = not self:atForge()
++    if remote ~= self.remote then
++        self.remote = remote
++    end
++end
++
++-- The server's refusals come as a message box (0xED: "You need 130 dust for this fusion.") and then "close the forge
++-- window" (0x89). Nothing here listened: the window waited 5 seconds and reloaded, and when the reward wall had been
++-- open before, its own box showed the text and then the reward wall
++function ForgeController:onServerError(code, message)
++    local visible = self.ui and not self.ui:isDestroyed() and self.ui:isVisible()
++    if not visible and not self.waitingForResult then
++        return
++    end
++    self.waitingForResult = false
++    if self.resultTimeout then
++        removeEvent(self.resultTimeout)
++        self.resultTimeout = nil
++    end
++    if self.messageBox and not self.messageBox:isDestroyed() then
++        self.messageBox:destroy()
++    end
++    self.messageBox = displayInfoBox(tr('Exaltation Forge'), tostring(message or ''))
++end
++
++function ForgeController:onServerClose()
++    self.forgeSession = nil
++    self.waitingForResult = false
++    if self.resultTimeout then
++        removeEvent(self.resultTimeout)
++        self.resultTimeout = nil
++    end
++    if self.ui and not self.ui:isDestroyed() then
++        self:hide()
++    end
++    self:updateRemote()
++end
++
++-- "forge-prices:1;r1=25000;r2=750000,5000000;...;cf=55000000,...;ct=65000000,..." (tibiaot_forge_prices.lua):
++-- r<class>: the regular price of tier 1, 2, ... (a fusion into that tier, a transfer from a donor of that tier);
++-- cf: a convergence fusion into tier 1-10; ct: a convergence transfer from a donor of tier 1-10
++function ForgeController:onForgePrices(buffer)
++    if type(buffer) ~= 'string' or not buffer:find('^forge%-prices:1;') then
++        return
++    end
++    local prices = { regular = {}, convergenceFusion = {}, convergenceTransfer = {} }
++    for key, list in buffer:gmatch('(%w+)=([%d,]*)') do
++        local values = {}
++        for number in list:gmatch('%d+') do
++            values[#values + 1] = tonumber(number)
++        end
++        local classification = key:match('^r(%d+)$')
++        if classification then
++            prices.regular[tonumber(classification)] = values
++        elseif key == 'cf' then
++            prices.convergenceFusion = values
++        elseif key == 'ct' then
++            prices.convergenceTransfer = values
++        end
++    end
++    self.exactPrices = prices
++end
++
++-- Real Tibia (13.11): the forge's control button gets a golden highlight while the dust is at its limit
++function ForgeController:updateDustFullGlow()
++    if not ForgeButton then
++        return
++    end
++    local player = g_game.getLocalPlayer()
++    local limit = self.conversion.dustLimitKnown and tonumber(self.conversion.dustMax) or 0
++    local dust = player and player:getResourceBalance(ResourceTypes.FORGE_DUST or 70) or 0
++    local full = limit > 0 and dust >= limit
++    if full == self.dustFull then
++        return
++    end
++    self.dustFull = full
++    local glow = ForgeButton:getChildById('lunarisDustFull')
++    if full and not glow then
++        glow = g_ui.createWidget('UIWidget', ForgeButton)
++        glow:setId('lunarisDustFull')
++        glow:setPhantom(true)
++        glow:fill('parent')
++        glow:setBorderWidth(1)
++        glow:setBorderColor('#f4c542')
++        glow:setBackgroundColor('#f4c54250')
++    elseif not full and glow then
++        glow:destroy()
++    end
++    ForgeButton:setTooltip(full and tr('Open Exaltation Forge (your dust is at its limit)') or tr('Open Exaltation Forge'))
++end
++
+ function ForgeController:show(skipRequest)
+     if not g_game.getFeature(GameForgeConvergence) then
+         return ForgeController:hide()
+@@ -122,8 +277,10 @@ function ForgeController:show(skipRequest)
+     end
+ 
+     if not skipRequest then
++        -- (0xED: the server answers with the resource balances; nothing opens on its side)
+         g_game.openPortableForgeRequest()
+     end
++    self:updateRemote()
+ 
+     self.ui:centerIn('parent')
+     self.ui:show()
+@@ -148,9 +305,9 @@ function ForgeController:hide()
+     if ForgeButton then
+         ForgeButton:setOn(false)
+     end
+-    if self.ui and not self.ui:isDestroyed() then
+-        self.ui:destroy()
+-    end
++    -- Lunaris Client (forge-window.diff): destroyUI frees the window's HTML document too (ui:destroy() left one behind
++    -- at every close)
++    self:destroyUI()
+     self.ui = nil
+ end
+ 
+@@ -205,12 +362,23 @@ ForgeController.baseSelected = {
+ }
+ 
+ function ForgeController:onInit()
++    -- Lunaris Client (forge-window.diff): the exact prices arrive at login, so the opcode is ours from the start (a copy
++    -- an earlier load of this module left registered is replaced)
++    pcall(ProtocolGame.unregisterExtendedOpcode, FORGE_PRICES_OPCODE)
++    ProtocolGame.registerExtendedOpcode(FORGE_PRICES_OPCODE, function(protocol, opcode, buffer)
++        ForgeController:onForgePrices(buffer)
++    end)
+ end
+ 
+ function ForgeController:terminate()
+     -- Clean up any pending events
+     removeForgeEvents()
+     ForgeController.resultTimeout = nil
++    pcall(ProtocolGame.unregisterExtendedOpcode, FORGE_PRICES_OPCODE)
++    if ForgeController.messageBox then
++        ForgeController.messageBox:destroy()
++        ForgeController.messageBox = nil
++    end
+ 
+     -- Clean up all stored callbacks
+     if ForgeController.callbacks then
+@@ -237,42 +405,35 @@ function ForgeController:terminate()
+     end
+ end
+ 
++-- Lunaris Client (forge-window.diff): the price the server charges (Player::forgeFuseItems, forgeTransferItemTier):
++-- a fusion costs the regular price of tier + 1, a convergence fusion its own price of tier + 1, a transfer the regular
++-- price of the donor's tier, a convergence transfer its own price of the donor's tier. From our server's exact table
++-- (onForgePrices) when it came, else from the forge message, which keys convergence transfer prices one tier higher.
++-- (A transfer took whichever of two tiers pairs() met first, and prices above 2,147,483,647 arrived cut to 32 bits)
+ function ForgeController:getPrice(prices, itemId, currentTier, isConvergence, isTransfer)
+     local price = 0
+-    local tierIndex = (tonumber(currentTier) or 0) + 1
++    local tier = tonumber(currentTier) or 0
++    local priceTier = isTransfer and tier or tier + 1
++    local exact = self.exactPrices
+ 
+-    if isTransfer and isConvergence then
+-        for tier, _price in pairs(prices) do
+-            if isConvergence then
+-                tier = tier > 1 and (tier - 1) or tier
+-            end
+-            if currentTier == tier then
+-                price = tonumber(_price) or 0
+-                break
+-            end
+-        end
+-    elseif isConvergence then
+-        for tier, _price in pairs(prices) do
+-            if tierIndex == tier then
+-                price = tonumber(_price) or 0
+-                break
+-            end
++    if isConvergence then
++        if exact then
++            price = (isTransfer and exact.convergenceTransfer or exact.convergenceFusion)[priceTier] or 0
++        else
++            price = tonumber(prices[isTransfer and priceTier + 1 or priceTier]) or 0
+         end
+     else
+         local itemPtr = Item.create(itemId, 1)
+ 
+         local classification = itemPtr and itemPtr.getClassification and itemPtr:getClassification() or 0
+-        if classification <= 0 then return 0 end
+-
+-        for class, tiers in pairs(prices) do
+-            if class == classification then
+-                for tier, _price in pairs(tiers) do
+-                    if tier == tierIndex or (isTransfer and tier == currentTier) then
+-                        price = tonumber(_price) or 0
+-                        break
+-                    end
+-                end
+-            end
++        -- (no classification: price 0, which blocks the action; it returned early and kept the last item's price)
++        if classification <= 0 then
++            price = 0
++        elseif exact and exact.regular[classification] then
++            price = exact.regular[classification][priceTier] or 0
++        else
++            local tiers = prices[classification]
++            price = tiers and tonumber(tiers[priceTier]) or 0
+         end
+     end
+ 
+@@ -320,15 +481,25 @@ function ForgeController:closeResult()
+ end
+ 
+ function ForgeController:forgeAction(isTransfer)
++    -- Lunaris Client (forge-window.diff): one request at a time (a second click sent another before the result came)
++    if ForgeController.waitingForResult then return end
+     local data = isTransfer and ForgeController.transfer or ForgeController.fusion
+     local canDoAction = isTransfer and data.canTransfer or data.canFusion
+     if data.selected.id == -1 then return end
+     if data.selectedTarget.id == -1 then return end
+     if not canDoAction then return end
+ 
++    -- (the server takes fusions and transfers only at the forge the player used)
++    if not ForgeController:atForge() then
++        ForgeController:updateRemote()
++        return
++    end
++
+     if ForgeController.rawPrice <= 0 then return end
+     if ForgeController.rawCurrentGold < ForgeController.rawPrice then return end
+-    if ForgeController.currentDust < data.dust then return end
++    -- (convergence costs its own dust: 130 for a fusion, 160 for a transfer; it checked 100)
++    local necessaryDust = data.isConvergence and data.convergenceDust or data.dust
++    if ForgeController.currentDust < necessaryDust then return end
+ 
+     if isTransfer then
+         if ForgeController.currentExaltedCores < data.necessaryExaltedCores then return end
+@@ -339,10 +510,16 @@ function ForgeController:forgeAction(isTransfer)
+     local chanceImproved = false
+     local reduceTierLoss = false
+ 
+-    if not isTransfer then
++    -- (a convergence fusion always succeeds and takes no cores: the two core options were sent if checked before
++    -- switching to convergence, and the server took the cores)
++    if not isTransfer and not data.isConvergence then
+         chanceImproved = data.chanceImprovedChecked
+         reduceTierLoss = data.reduceTierLossChecked
++        local coresNeeded = (chanceImproved and 1 or 0) + (reduceTierLoss and 1 or 0)
++        if ForgeController.currentExaltedCores < coresNeeded then return end
+     end
++    -- (the gold a "gold kept" bonus gives back: this request's price)
++    ForgeController.requestPrice = ForgeController.rawPrice
+ 
+     -- Set a flag to indicate we're waiting for a result
+     ForgeController.waitingForResult = true
+@@ -419,9 +596,12 @@ function ForgeController:resultSystemEvent()
+             ForgeController.result.buttonLabel = "Next"
+         end
+ 
++        -- Lunaris Client (forge-window.diff): "fusion" or "transfer" by the result's own action (it always said transfer)
++        local attempt = ForgeController.result.actionType == forgeActions.TRANSFER and "Your transfer attempt was " or
++            "Your fusion attempt was "
+         if ForgeController.result.success then
+             ForgeController.result.rightShader = "Outfit - ForgeSuccess"
+-            ForgeController.result.label = "Your transfer attempt was "
++            ForgeController.result.label = attempt
+             ForgeController.result.labelResult = "successful."
+             ForgeController.result.color = Helpers.green
+ 
+@@ -429,7 +609,7 @@ function ForgeController:resultSystemEvent()
+             ForgeController.result.leftItemId = -1
+             ForgeController.result.leftTier = 0
+         else
+-            ForgeController.result.label = "Your transfer attempt was "
++            ForgeController.result.label = attempt
+             ForgeController.result.labelResult = "failed."
+             ForgeController.result.rightShader = "Outfit - ForgeFailed"
+             ForgeController.result.leftShader = ""
+@@ -499,49 +679,57 @@ function forgeResultData(rawData)
+ 
+ 
+     ForgeController.result.label = ""
+-    if ForgeController.fusion.selected and ForgeController.fusion.selected.id ~= -1 then
+-        if ForgeController.fusion.isConvergence then
+-            ForgeController.result.title = "Convergence Fusion Result"
+-        else
+-            ForgeController.result.title = "Fusion Result"
+-        end
+-    end
+-    if ForgeController.transfer.selected and ForgeController.transfer.selected.id ~= -1 then
+-        if ForgeController.transfer.isConvergence then
+-            ForgeController.result.title = "Convergence Transfer Result"
+-        else
+-            ForgeController.result.title = "Transfer Result"
+-        end
+-    end
+-    if ForgeController.result.bonus == 0 then
++    -- Lunaris Client (forge-window.diff): the title, texts and bonus pictures from the result itself (they came from
++    -- what was selected in the window, and bonuses 5 to 8 had no text or picture). Bonuses (Player::forgeFuseItems):
++    -- 1 dust kept, 2 cores kept, 3 gold kept, 4 the second item kept a tier lower, 5 kept as it was, 6 kept a tier
++    -- higher, 7 two tiers at once; 8 a failed fusion whose second item kept its tier. leftItemId and leftTier are the
++    -- second item and the tier both items had; rightTier the tier the first item reached
++    local result = ForgeController.result
++    local isTransfer = result.actionType == forgeActions.TRANSFER
++    if isTransfer then
++        result.title = result.convergence and "Convergence Transfer Result" or "Transfer Result"
++    else
++        result.title = result.convergence and "Convergence Fusion Result" or "Fusion Result"
++    end
++    local function bonusPicture(itemId, tier)
++        result.bonusItem = itemId
++        result.bonusTier = math.max(tonumber(tier) or 0, 0)
++        result.bonusItemClip = result.bonusTier > 0 and ItemsDatabase.getTierClip(result.bonusTier) or nil
++    end
++    local bonus = isTransfer and 0 or (tonumber(result.bonus) or 0)
++    if bonus == 1 then
++        bonusPicture(37160, 0)
++        -- (only a normal fusion has bonuses: its dust)
++        result.bonusLabel = string.format("Near! The %d dust you used\nwas not consumed.", ForgeController.fusion.dust)
++    elseif bonus == 2 then
++        bonusPicture(37110, 0)
++        local cores = tonumber(result.coreCount) or 1
++        result.bonusLabel = string.format("Fantastic! The %d exalted %s you used\n%s not consumed.", cores,
++            cores == 1 and "core" or "cores", cores == 1 and "was" or "were")
++    elseif bonus == 3 then
++        bonusPicture(3031, 0)
++        result.bonusLabel = string.format("Awesome! The %s gold you paid\nwas not consumed.",
++            comma_value(ForgeController.requestPrice or ForgeController.rawPrice))
++    elseif bonus == 4 then
++        bonusPicture(result.leftItemId, (tonumber(result.leftTier) or 0) - 1)
++        result.bonusLabel = "What luck! The second item was kept\nwith one tier less."
++    elseif bonus == 5 then
++        bonusPicture(result.leftItemId, result.leftTier)
++        result.bonusLabel = "What luck! The second item was kept\nwith its tier."
++    elseif bonus == 6 then
++        bonusPicture(result.leftItemId, (tonumber(result.leftTier) or 0) + 1)
++        result.bonusLabel = "What luck! The second item was kept\nand gained a tier."
++    elseif bonus == 7 then
++        bonusPicture(result.rightItemId, result.rightTier)
++        result.bonusLabel = "Amazing! Your item gained\ntwo tiers instead of one."
++    elseif bonus == 8 then
++        bonusPicture(result.leftItemId, result.leftTier)
++        result.bonusLabel = "Lucky! The second item\nkept its tier."
++    end
++    if result.bonusItem == -1 then
+         ForgeController.result.bonusAction = ForgeController.callbacks.closeResultCallback
+     else
+         ForgeController.result.buttonLabel = "Next"
+-
+-        local isConvergence = ForgeController.transfer.selected == -1 and ForgeController.fusion.isConvergence
+-        if ForgeController.result.bonus == 1 then
+-            ForgeController.result.bonusItem = 37160
+-            local dust = isConvergence and ForgeController.fusion.convergenceDust or ForgeController.transfer.dust
+-            ForgeController.result.bonusLabel = string.format("Near! The used %s where not consumed.", dust)
+-        elseif ForgeController.result.bonus == 2 then
+-            if ForgeController.fusion.chanceImprovedChecked or ForgeController.fusion.reduceTierLossChecked then
+-                ForgeController.result.bonusItem = 37110
+-                ForgeController.result.bonusLabel = string.format("Fantastic! The used %s where not consumed.",
+-                    ForgeController.result.coreCount)
+-            end
+-        elseif ForgeController.result.bonus == 3 then
+-            ForgeController.result.bonusItem = 3031
+-            ForgeController.result.bonusLabel = string.format("Awesome! The used %s where not consumed.",
+-                comma_value(ForgeController.rawPrice))
+-        elseif ForgeController.result.bonus == 4 then
+-            ForgeController.result.bonusItem = ForgeController.result.leftItemId
+-            if ForgeController.result.rightTier >= 2 then
+-                ForgeController.result.bonusTier = ForgeController.result.rightTier - 1
+-                ForgeController.result.bonusItemClip = ItemsDatabase.getTierClip(ForgeController.result.bonusTier)
+-            end
+-            ForgeController.result.bonusLabel = "What luck! Your item only lost one tier instead of being\nconsumed."
+-        end
+-
+         ForgeController.result.bonusAction = ForgeController.callbacks.showBonusCallback
+     end
+ 
+@@ -616,6 +804,18 @@ ForgeController.fusion.exaltedCoreImprovements = function(currentType)
+     end
+ end
+ 
++-- Lunaris Client (forge-window.diff): both core options off, with their buttons and chances (only the flags were
++-- reset, so a reopened window could show 65% with the option off)
++ForgeController.fusion.resetCoreOptions = function()
++    local fusion = ForgeController.fusion
++    fusion.chanceImprovedChecked = false
++    fusion.reduceTierLossChecked = false
++    fusion.chanceImprovedButtonClip = buttonClip
++    fusion.reduceTierLossButtonClip = buttonClip
++    fusion.chanceImprovedLabel = tostring(fusion.chanceBase) .. "%"
++    fusion.reduceTierLossLabel = tostring(fusion.reduceTierLossBase) .. "%"
++end
++
+ function ForgeController:toggleFusionMenu()
+     self:resetTabsClip()
+     self.currentTab = 'fusion'
+@@ -739,9 +939,11 @@ function ForgeController:handleSelect(data, item, isTransfer)
+     local prices = isConvergence and data.convergencePrices or data.prices
+     ForgeController:getPrice(prices, item.id, data.selected.tier, isConvergence, isTransfer)
+ 
++    -- Lunaris Client (forge-window.diff): only a normal fusion is ready here (its second item is the same kind); a
++    -- transfer and a convergence fusion wait for their second item (handleSelectTarget). A transfer set canFusion
++    if isTransfer or isConvergence then return end
+     if ForgeController.rawPrice > 0 and ForgeController.rawCurrentGold >= ForgeController.rawPrice then
+         if ForgeController.currentDust >= ForgeController.fusion.dust then
+-            if isConvergence then return end
+             ForgeController.fusion.canFusion = true
+         end
+     end
+@@ -765,6 +967,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+     if not item then
+         return
+     end
++    -- Lunaris Client (forge-window.diff): a convergence fusion's partner has the first item's tier and slot (the list
++    -- below the first item shows only those; the server refuses others)
++    if not isTransfer and data.isConvergence and (item.tier ~= data.selected.tier or item.slot ~= data.selected.slot) then
++        return
++    end
+ 
+     data.selectedTarget = cloneValue(item)
+     local targetTier = 0
+@@ -782,7 +989,9 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+         data.selectedTarget.rarityClipObject = rarityClipObject
+     end
+ 
+-    if ForgeController.currentDust < data.dust then return end
++    -- Lunaris Client (forge-window.diff): convergence costs its own dust (130 for a fusion, 160 for a transfer)
++    local necessaryDust = data.isConvergence and data.convergenceDust or data.dust
++    if ForgeController.currentDust < necessaryDust then return end
+ 
+     if ForgeController.rawPrice > 0 and ForgeController.rawCurrentGold >= ForgeController.rawPrice then
+         if isTransfer then
+@@ -791,9 +1000,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+             end
+             data.canTransfer = true
+         else
+-            -- For convergence fusion, we need at least 2 items of the same type
++            -- A convergence fusion takes two items of the same tier for the same slot, different ones too: two copies
++            -- only when both partners are the same item (it asked for two copies of every partner, so the usual case,
++            -- two different items, never worked, and one copy could be both partners)
+             if data.isConvergence then
+-                if item.count >= 2 then
++                if item.key ~= data.selected.key or (tonumber(item.count) or 0) >= 2 then
+                     data.canFusion = true
+                 end
+             else
+@@ -905,30 +1116,37 @@ function onOpenForge(data)
+         return
+     end
+     
+-    ForgeController.fusion.chanceImprovedChecked = false
+-    ForgeController.fusion.reduceTierLossChecked = false
++    ForgeController.fusion.resetCoreOptions()
+     ForgeController.conversion.dustMax = data.dustLevel or ForgeController.conversion.dustMax or 100
++    -- Lunaris Client (forge-window.diff): the dust limit's price follows the limit (it kept the last one)
++    ForgeController.conversion.dustMaxIncreaseCost = ForgeController.conversion.dustMax -
++        (ForgeController.conversion.dustUpgradeBase or 75)
++    ForgeController.conversion.dustLimitKnown = true
+ 
+     -- FUSION ITEMS
+     local items = cloneValue(data.fusionItems or {})
+     local fusionItems = handleFusionItems(items)
+     ForgeController.fusion.items = fusionItems
+-    replaceTableContents(ForgeController.fusion.currentList, fusionItems)
+     local convergenceFusion = cloneValue(data.convergenceFusion or {})
+     local _, convergenceItemsBySlot = handleParseConvergenceFusionItems(convergenceFusion)
+     ForgeController.fusion.convergenceItems = convergenceItemsBySlot
++    -- (the list the Convergence box shows: a new list while it was ticked put the normal items under it)
++    replaceTableContents(ForgeController.fusion.currentList,
++        ForgeController.fusion.isConvergence and convergenceItemsBySlot or fusionItems)
+     -- FUSION ITEMS
+ 
+     -- TRANSFER ITEMS
+     local transfers = cloneValue(data.transfers or {})
+     local transferItems = handleTransferItems(transfers)
+     ForgeController.transfer.items = transferItems
+-    replaceTableContents(ForgeController.transfer.currentList, transferItems)
+ 
+     local convergenceTransfers = cloneValue(data.convergenceTransfers or {})
+     local convergenceTransferItems = handleTransferItems(convergenceTransfers)
+     ForgeController.transfer.convergenceItems = convergenceTransferItems
++    replaceTableContents(ForgeController.transfer.currentList,
++        ForgeController.transfer.isConvergence and convergenceTransferItems or transferItems)
+     -- TRANSFER ITEMS
++    ForgeController:updateDustFullGlow()
+ 
+     local shouldShow = not ForgeController.ui or ForgeController.ui:isDestroyed() or not ForgeController.ui:isVisible()
+     if shouldShow then
+@@ -952,7 +1170,9 @@ function forgeData(data)
+     end
+ 
+     ForgeController.fusion.grades = data.fusionGrades or {}
+-    ForgeController.fusion.convergenceDust = data.convergenceFusionDust or 130
++    -- Lunaris Client (forge-window.diff): the message's own names (convergenceDustFusion, dustToSliver, dustPercent,
++    -- dustPercentUpgrade); the wrong ones fell back to fixed numbers
++    ForgeController.fusion.convergenceDust = data.convergenceDustFusion or 130
+     ForgeController.fusion.dust = data.normalDustFusion or 100
+     ForgeController.fusion.reduceTierLoss = data.fusionReduceTierLoss or 50
+     ForgeController.fusion.chanceImproved = data.fusionChanceImproved or 15
+@@ -975,16 +1195,21 @@ function forgeData(data)
+     -- TRANSFER
+ 
+     -- CONVERSION
+-    ForgeController.conversion.necessaryDustToSliver = 60
+-    ForgeController.conversion.dustToSilver = data.dustToSilver or 3
+-    ForgeController.conversion.dustToSilverLabel = string.format("Generate %d", ForgeController.conversion.dustToSilver)
++    -- (dust for one conversion = dust per sliver x slivers made: 20 x 3 = 60)
++    ForgeController.conversion.dustToSliver = data.dustToSliver or 3
++    ForgeController.conversion.necessaryDustToSliver = (data.dustPercent or 20) * ForgeController.conversion.dustToSliver
++    ForgeController.conversion.dustToSilverLabel = string.format("Generate %d", ForgeController.conversion.dustToSliver)
+     ForgeController.conversion.sliverToCore = data.sliverToCore or 50
+     ForgeController.conversion.sliverToCoreLabel = "Generate 1"
+     ForgeController.conversion.dustCap = data.maxDustCap or 225
+     local dustMax = data.maxDustLevel or 100
+     ForgeController.conversion.dustMax = dustMax
+-    ForgeController.conversion.dustMaxIncreaseCost = dustMax - 75
++    -- (raising the limit costs the limit minus this: 75)
++    ForgeController.conversion.dustUpgradeBase = data.dustPercentUpgrade or 75
++    ForgeController.conversion.dustMaxIncreaseCost = dustMax - ForgeController.conversion.dustUpgradeBase
++    ForgeController.conversion.dustLimitKnown = true
+     ForgeController.conversion:handleButtons()
++    ForgeController:updateDustFullGlow()
+     -- CONVERSION
+ end
+ 
+@@ -1146,9 +1371,10 @@ function ForgeController.conversion.toggle(conversionType)
+         return
+     end
+ 
++    -- Lunaris Client (forge-window.diff): exactly 60 dust or 50 slivers are enough (it asked for one more)
+     if conversionType == ForgeController.conversion.types.DUST2SLIVER then
+         local dustBalance = player:getResourceBalance(ResourceTypes.FORGE_DUST) or 0
+-        if dustBalance <= ForgeController.conversion.necessaryDustToSliver then
++        if dustBalance < ForgeController.conversion.necessaryDustToSliver then
+             return
+         end
+         g_game.forgeRequest(conversionType)
+@@ -1157,7 +1383,7 @@ function ForgeController.conversion.toggle(conversionType)
+ 
+     if conversionType == ForgeController.conversion.types.SLIVER2CORE then
+         local sliverBalance = player:getResourceBalance(ResourceTypes.FORGE_SLIVER) or 0
+-        if sliverBalance <= ForgeController.conversion.sliverToCore then
++        if sliverBalance < ForgeController.conversion.sliverToCore then
+             return
+         end
+         g_game.forgeRequest(conversionType)
+@@ -1221,11 +1447,12 @@ local historyActionLabels = {
+ }
+ 
+ function onBrowseForgeHistory(page, lastPage, currentCount, historyList)
+-    page = math.max(tonumber(page) or 0, 1)
+-    lastPage = math.max(tonumber(lastPage) or page, 1)
++    -- Lunaris Client (forge-window.diff): the server numbers pages from 0 and sends how many there are (pages are
++    -- shown from 1). Read as 1-based with one page taken off, page 2 of 2 could not be reached and 3 pages skipped one
++    lastPage = math.max(tonumber(lastPage) or 1, 1)
++    page = math.min(math.max(tonumber(page) or 0, 0) + 1, lastPage)
+     currentCount = tonumber(currentCount) or 0
+-    lastPage = lastPage > 1 and lastPage - 1 or lastPage
+-
++    historyList = historyList or {}
+ 
+     ForgeController.history.currentPage = page
+     ForgeController.history.lastPage = lastPage
+@@ -1255,7 +1482,8 @@ function ForgeController.history.onHistoryPreviousPage()
+         return
+     end
+ 
+-    g_game.sendForgeBrowseHistoryRequest(currentPage - 1)
++    -- (the request counts from 0: the page before page n is n - 2)
++    g_game.sendForgeBrowseHistoryRequest(currentPage - 2)
+ end
+ 
+ function ForgeController.history.onHistoryNextPage()
+@@ -1266,5 +1494,6 @@ function ForgeController.history.onHistoryNextPage()
+         return
+     end
+ 
+-    g_game.sendForgeBrowseHistoryRequest(currentPage + 1)
++    -- (the request counts from 0: the page after page n is n)
++    g_game.sendForgeBrowseHistoryRequest(currentPage)
+ end
+diff --git a/modules/game_forge/game_forge_helpers.lua b/modules/game_forge/game_forge_helpers.lua
+index 1c39609..9c2ccd7 100644
+--- a/modules/game_forge/game_forge_helpers.lua
++++ b/modules/game_forge/game_forge_helpers.lua
+@@ -164,14 +164,16 @@ function Helpers.handleDescription(data, currentType)
+         return
+     end
+ 
++    -- Lunaris Client (deploy/ltc/fixes/forge-window.diff): the slivers are counted here (it counted the dust and said
++    -- "dust")
+     if currentType == "convert-sliver-cost" then
+-        local dusts = data.currentDust or 0
++        local slivers = data.currentSlivers or 0
+         local necessarySliver = data.conversion.sliverToCore or 0
+-        if dusts < necessarySliver then
+-            data.description = "You do not have enough dust to generate a sliver."
++        if slivers < necessarySliver then
++            data.description = "You do not have enough slivers to generate an exalted core."
+         else
+-            data.description = string.format("Click here to convert %d slivers into %d exalted cores.",
+-                necessarySliver, 1)
++            data.description = string.format("Click here to convert %d slivers into 1 exalted core.",
++                necessarySliver)
+         end
+         return
+     end
+@@ -211,7 +213,7 @@ function Helpers.handleDescription(data, currentType)
+             "You can transfer the tier of a classification 4 item to another item of the same classification. To do this, you must have at least one tier 1 item that will be consumed during the transfer and additional resources. The other item will receive the tier of the consumed item."
+         else
+             data.description =
+-            "You can transfer the tier of an item to another item of the same classification. To do so, you need at least a tier 2 item that will be consumed during the transfer and additional resources. The other item will received the consumed item's tier reduced by one."
++            "You can transfer the tier of an item to another item of the same classification. To do so, you need at least a tier 2 item that will be consumed during the transfer and additional resources. The other item will receive the consumed item's tier reduced by one."
+         end
+         return
+     end
+@@ -234,8 +236,9 @@ function Helpers.handleDescription(data, currentType)
+             return
+         end
+ 
+-        data.description = string.format("%s with tier %d will be consumed during the transfer.",
+-            "Unknown Item", data.transfer.selected.tier or 0)
++        -- (Lunaris Client, forge-window.diff: it named the item "Unknown Item")
++        data.description = string.format("The selected item (tier %d) will be consumed during the transfer.",
++            data.transfer.selected.tier or 0)
+         return
+     end
+ 
+@@ -259,14 +262,15 @@ function Helpers.handleDescription(data, currentType)
+             return
+         end
+ 
+-        local dusts = data.currentExaltedCores or 0
+-        local necessaryDusts = data.transfer.necessaryExaltedCores or 0
+-        if dusts < necessaryDusts then
++        -- (Lunaris Client, forge-window.diff: with enough cores it said "spend <cores> dust")
++        local cores = data.currentExaltedCores or 0
++        local necessaryCores = data.transfer.necessaryExaltedCores or 0
++        local coreWord = necessaryCores == 1 and "exalted core" or "exalted cores"
++        if cores < necessaryCores then
+             data.description = string.format(
+-                "A transfer requires %d exalted cores. Unfortunately you do not have the needed amount.", necessaryDusts)
++                "A transfer requires %d %s. Unfortunately you do not have the needed amount.", necessaryCores, coreWord)
+         else
+-            data.description = string.format("Click here to spend %d dust to perform the transfer.",
+-                necessaryDusts)
++            data.description = string.format("A transfer requires %d %s.", necessaryCores, coreWord)
+         end
+         return
+     end
+diff --git a/modules/game_rewardwall/game_rewardwall.lua b/modules/game_rewardwall/game_rewardwall.lua
+index b195ab3..29323fd 100644
+--- a/modules/game_rewardwall/game_rewardwall.lua
++++ b/modules/game_rewardwall/game_rewardwall.lua
+@@ -315,6 +315,15 @@ local function onDailyReward(data)
+ end
+ 
+ local function onServerError(code, error)
++    -- Lunaris Client (deploy/ltc/fixes/forge-window.diff): only while the reward wall or one of its boxes is open. The
++    -- handler stayed connected after the wall closed, so every later server message box (the forge's refusals too)
++    -- came up as the wall's box, and its button then opened the wall
++    local function open(widget)
++        return widget and not widget:isDestroyed() and widget:isVisible()
++    end
++    if not (open(rewardWallController.ui) or open(generalBox) or open(windowsPickWindow)) then
++        return
++    end
+     generalBox = destroyWindows(generalBox)
+     local cancelCallback = function()
+         generalBox = destroyWindows(generalBox)
+@@ -489,6 +498,8 @@ function rewardWallController:onGameEnd()
+         ButtonRewardWall:setOn(false)
+     end
+     generalBox, windowsPickWindow = destroyWindows({generalBox, windowsPickWindow})
++    -- (Lunaris Client, forge-window.diff: the next character starts without the wall's message handler)
++    disconnectOnServerError()
+ end
+ -- /*=============================================
+ -- =            Call css onClick                =
