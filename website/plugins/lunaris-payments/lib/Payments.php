@@ -712,7 +712,7 @@ final class Payments
 				$back = max(0, $recovered - $refundNew);
 				if ($back > 0) {
 					self::addCoins($account, $back, $id, 'dispute_won', "{$ref} dispute won", null,
-						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($back)));
+						sprintf('Payment %s dispute closed in your favor: %s Lunari back', $ref, number_format($back)));
 				}
 				$refundShort = max(0, $refundNew - $recovered);
 				$lock = '';
@@ -1050,13 +1050,13 @@ final class Payments
 			->execute([$status, substr($note, 0, 255), time(), $id]);
 	}
 
-	/** Player-facing status text. */
-	public static function statusText(string $status): string
+	/** Player-facing status text. A paid Founder pack is delivered at the launch, so it says only "Paid". */
+	public static function statusText(string $status, bool $founder = false): string
 	{
 		return [
 			'pending' => 'Waiting for payment',
-			'paid' => 'Paid, coins delivered',
-			'cancelled' => 'Cancelled',
+			'paid' => $founder ? 'Paid' : 'Paid, Lunari delivered',
+			'cancelled' => 'Canceled',
 			'failed' => 'Failed',
 			'expired' => 'Expired',
 			'review' => 'Being checked by support',
@@ -1064,6 +1064,15 @@ final class Payments
 			'part_refunded' => 'Partly refunded',
 			'chargeback' => 'Reversed by the bank',
 		][$status] ?? $status;
+	}
+
+	/**
+	 * A time in US Eastern, the server's zone, day first like every date on the site (wording review W-25, S-3):
+	 * "4 Oct 2026, 13:00". (Ui::eastern does the same for the pages; the webhook path loads no Ui.)
+	 */
+	private static function eastern(int $time, string $format): string
+	{
+		return (new \DateTimeImmutable('@' . $time))->setTimezone(new \DateTimeZone('America/New_York'))->format($format);
 	}
 
 	public static function sendReceipt(int $paymentId): void
@@ -1075,17 +1084,17 @@ final class Payments
 		$server = self::serverName();
 		$founder = self::offers()['founder']['packs'][$p['package_id']] ?? null;
 		$delivery = $founder !== null
-			? 'Your Founder pack (' . htmlspecialchars(implode(', ', self::founderContents($founder + ['id' => $p['package_id']]))) . ') is delivered to every character on your account at its first login from the launch on (' . date('F j, Y', self::founderUntil()) . ').'
-			: 'The coins are on your account now: open the store in the game.';
+			? 'Your Founder pack (' . htmlspecialchars(implode(', ', self::founderContents($founder + ['id' => $p['package_id']]))) . ') is delivered to every character on your account at its first login from the launch on (' . self::eastern(self::founderUntil(), 'j F Y') . ').'
+			: 'Your Lunari are on your account now: open the Store in the game to spend them.';
 		$html = sprintf(
-			'<p>Thank you for supporting %1$s.</p><p><b>Receipt %2$s</b><br/>%3$s for %4$s %5$s<br/>Paid with %6$s on %7$s (server time)<br/>Payment reference: %8$s</p>'
+			'<p>Thank you for supporting %1$s.</p><p><b>Receipt %2$s</b><br/>%3$s for %4$s %5$s<br/>Paid with %6$s on %7$s<br/>Payment reference: %8$s</p>'
 			. '<p>%10$s Keep this e-mail for your records.</p>%9$s',
 			htmlspecialchars($server), $p['order_ref'], htmlspecialchars(self::itemName($p)), Provider::money((int)$p['amount_cents']), $p['currency'],
-			htmlspecialchars(self::provider($p['provider'])?->label() ?? $p['provider']), date('Y-m-d H:i', (int)$p['paid_at']),
+			htmlspecialchars(self::provider($p['provider'])?->label() ?? $p['provider']), self::eastern((int)$p['paid_at'], 'j M Y, H:i') . ' US Eastern',
 			htmlspecialchars((string)$p['provider_payment_id']), $p['sandbox'] ? '<p><i>Test mode: no real money was charged.</i></p>' : '', $delivery);
 		$state = 'logged';
 		if (setting('core.mail_enabled') && filter_var($p['email'], FILTER_VALIDATE_EMAIL)) {
-			$state = _mail($p['email'], "{$server} receipt {$p['order_ref']}", $html) ? 'mailed' : 'mail_failed';
+			$state = _mail($p['email'], "Your {$server} receipt {$p['order_ref']}", $html) ? 'mailed' : 'mail_failed';
 		}
 		self::db()->prepare('UPDATE `lunaris_payments` SET `receipt` = ? WHERE `id` = ?')->execute([$state, $paymentId]);
 		self::log("receipt {$p['order_ref']}: {$state}");

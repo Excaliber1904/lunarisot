@@ -36,8 +36,8 @@ $title = 'VIP';
 			try {
 				$days = (int)$_POST['days'];
 				$result = Payments::buyVip((int)$account->getId(), $days);
-				$success = sprintf('You bought %d days of VIP. It lasts until %s (server time). If you are online, the VIP outfit, mounts and bonuses arrive within two minutes.',
-					$days, Ui::date($result['vip_until']));
+				$success = sprintf('You bought %d days of VIP. It lasts until %s. If you are online, the VIP outfit, mounts and bonuses arrive within two minutes.',
+					$days, Ui::date($result['vip_until'], true));
 			} catch (UserError $e) {
 				$errors[] = $e->getMessage();
 			}
@@ -70,7 +70,8 @@ $title = 'VIP';
 	foreach ($perks as [$picture, $name, $line]) {
 		$cards .= '<div class="lx-card lx-card--icon shop-perk"><span class="shop-perk__pic">' . $picture . '</span><div><b class="shop-perk__title">' . $e($name) . '</b><span class="shop-perk__line">' . $line . '</span></div></div>';
 	}
-	$intro = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. <b>VIP is the paid layer:</b> comfort and looks, nothing you can\'t earn in the game. It counts for every character on your account.</p>'
+	// VIP's +10% experience is named (owner, wording review W-08: the same words on every page and in the marketing)
+	$intro = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. <b>VIP is optional and paid:</b> comfort, looks and +10% experience, nothing you can\'t earn in the game. It counts for every character on your account.</p>'
 		. '<div class="shop-perks">' . $cards . '</div>'
 		. Ui::jump($here, ['looks' => 'Outfit and Mounts', 'prices' => 'Prices', 'how' => 'How It Works']);
 	$html .= Ui::box('What VIP Gives', $intro, 'perks');
@@ -93,7 +94,7 @@ $title = 'VIP';
 		$nonce = bin2hex(random_bytes(16));
 		setSession('lunaris_vip_nonce', $nonce);
 		$status = '<div class="shop-status"><span>' . ($vipUntil > time()
-				? 'Your VIP lasts until <b>' . Ui::date($vipUntil) . '</b> (server time). Buying more adds the days after that.'
+				? 'Your VIP lasts until <b>' . Ui::date($vipUntil, true) . '</b>. Buying more adds the days after that.'
 				: 'Your account has no VIP right now.')
 			. '</span><span>You have ' . Ui::lunari($balance) . '</span></div>';
 	}
@@ -129,13 +130,12 @@ $title = 'VIP';
 	// ------------------------------------------------------------------------------------------------- how it works
 	$how = Ui::steps([
 		[Ui::coin(32), 'Get Lunari', 'The store coins: buy them here.', '<a class="lx-btn" href="' . $e(getLink('coins')) . '">Buy Lunari</a>'],
-		[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'Pick Your Days', 'Here or in the game\'s store (VIP Shop), same price.', '<a class="lx-btn" href="' . $e($here . '#prices') . '">Prices</a>'],
+		[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'Pick Your Days', 'Here or in the game\'s Store (VIP Shop).', '<a class="lx-btn" href="' . $e($here . '#prices') . '">Prices</a>'],
 		[Ui::item(3264), 'Play', 'Online? VIP starts within two minutes. <b>!checkvip</b> shows it.', ''],
 	]) . Ui::check([
-		'VIP is for the whole account: every character gets it.',
-		'Everyone is premium for free; VIP comes on top of that.',
+		// only what the page has not said yet (wording review W-43): the whole account, free premium, the outfit and the
+		// mounts are in the intro and the Outfit and Mounts box, the same prices under the price cards
 		'Buying more adds the days after your current VIP.',
-		'The outfit and mounts are yours while VIP lasts.',
 		'VIP days add no loyalty: loyalty comes only with the account\'s age.',
 	]) . Ui::important('VIP time that has started can\'t be refunded (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
 	$html .= Ui::box('How It Works', $how, 'how');

@@ -44,8 +44,9 @@ $title = 'Founder Packs';
 	$here = Ui::here('founder');
 	$server = Payments::serverName();
 	$providers = Payments::enabledProviders();
-	$launchText = Ui::eastern($launch, 'D, M j, Y, H:i');
-	$launchDay = Ui::eastern($launch, 'F j, Y', false);
+	// day first, like every date on the site (wording review S-3): "Sat 12 Dec 2026, 00:00 US Eastern", "12 December 2026"
+	$launchText = Ui::eastern($launch, 'D j M Y, H:i');
+	$launchDay = Ui::eastern($launch, 'j F Y', false);
 
 	// the visitor's packs: bought and not refunded = "yours" on the pack's card
 	$owned = [];
@@ -57,7 +58,7 @@ $title = 'Founder Packs';
 			if (!$revoked) {
 				$owned[(string)$row['pack']] = $delivered;
 			}
-			$state = $revoked ? 'Cancelled (refunded or charged back)' : ($delivered ? 'Delivered ' . Ui::date($row['delivered_at']) : 'Waiting for the launch');
+			$state = $revoked ? 'Canceled (refunded or charged back)' : ($delivered ? 'Delivered ' . Ui::eastern((int)$row['delivered_at'], 'j M Y', false) : 'Waiting for the launch');
 			$mine[] = [$e($row['name']), Ui::date($row['created_at']), $e($state)];
 		}
 	}
@@ -123,13 +124,13 @@ $title = 'Founder Packs';
 		[Ui::item(3505), 'Log In', $account === null ? 'No account yet? Making one takes a minute.' : 'You are logged in.',
 			$account === null ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">Log In</a>' : ''],
 		[Ui::coin(32), 'Pick a Pack and Pay', 'PayPal or card. Each pack once per account.', '<a class="lx-btn" href="' . $e($here . '#packs') . '">See the Packs</a>'],
-		[Ui::item(9604), 'Log In After the Launch', 'From ' . $e(Ui::eastern($launch, 'F j', false)) . ' your pack waits at your first login.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Download</a>'],
+		[Ui::item(9604), 'Log In After the Launch', 'From ' . $e(Ui::eastern($launch, 'j F', false)) . ' your pack waits at your first login.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Download</a>'],
 	];
+	// wording review W-44: who gets what and when is in the facts at the top and the questions below, "each pack once
+	// per account" in step 2; the promise stays whole here (Where Your Money Goes and FACTS.md: "never sold or given again")
 	$how = Ui::steps($steps) . Ui::check([
-		'The Lunari and VIP days arrive once, at the account\'s first login after the launch.',
-		'The outfits, mounts and the Founder mark go to every character on the account, at its first login.',
 		'The outfits and mounts are never sold or given again.',
-		'Buy each pack once per account; every pack you buy is delivered in full.',
+		'Every pack you buy is delivered in full.',
 	]) . Ui::important('a pack can be refunded only until the launch. Once it is delivered in the game, it can\'t be (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
 	$html .= Ui::box('How It Works', $how, 'how');
 
@@ -143,7 +144,7 @@ $title = 'Founder Packs';
 
 	// ------------------------------------------------------------------------------------------------- yours
 	if ($mine) {
-		$html .= Ui::box('Your Founder Packs', Ui::table($mine, ['Pack', 'Bought', 'Status']), 'yours');
+		$html .= Ui::box('Your Founder Packs', Ui::table($mine, ['Pack', 'Bought (US Eastern)', 'Status']), 'yours');
 	}
 
 	echo $html . '</div>' . Ui::localTimeScript();

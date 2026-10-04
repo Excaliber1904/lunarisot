@@ -63,9 +63,10 @@ final class Ui
 		return $html . '</table>';
 	}
 
-	public static function date(int|string|null $time): string
+	/** "4 Oct 2026, 13:00" in US Eastern, day first like every date on the site (wording review S-3); $zone adds "US Eastern". */
+	public static function date(int|string|null $time, bool $zone = false): string
 	{
-		return (int)$time > 0 ? date('M j Y, H:i', (int)$time) : '-';
+		return (int)$time > 0 ? self::eastern((int)$time, 'j M Y, H:i', $zone) : '-';
 	}
 
 	public static function price(int $cents, string $currency): string
@@ -349,8 +350,8 @@ final class Ui
 		return ($whole > 0 ? number_format($whole) : ($part[0] === ' ' ? '0' : '')) . $part;
 	}
 
-	/** A date (and time) in US Eastern, the server's zone: "Saturday, December 12, 2026, 00:00 US Eastern". */
-	public static function eastern(int $time, string $format = 'l, F j, Y, H:i', bool $zone = true): string
+	/** A date (and time) in US Eastern, the server's zone, day first: "Saturday, 12 December 2026, 00:00 US Eastern". */
+	public static function eastern(int $time, string $format = 'l, j F Y, H:i', bool $zone = true): string
 	{
 		return (new \DateTimeImmutable('@' . $time))->setTimezone(new \DateTimeZone(self::ZONE))->format($format) . ($zone ? ' US Eastern' : '');
 	}

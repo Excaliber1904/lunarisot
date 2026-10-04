@@ -88,10 +88,10 @@ if (!$logged) {
 		$html .= Ui::notice($e($error), 'error');
 	}
 	if (Payments::isSandbox()) {
-		$html .= Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged, and the coins are only for testing.');
+		$html .= Ui::notice('<b>Test mode.</b> Payments go to the providers\' test systems. No real money is charged, and the Lunari are only for testing.');
 	}
 	if (Payments::founderOnSale()) {
-		$html .= Ui::notice('<b>Founder packs</b> are on sale until the launch on ' . $e(Ui::eastern(Payments::founderUntil(), 'F j, Y', false)) . ', with outfits and mounts that never come back. <a href="' . $e(getLink('founder')) . '">See the Founder Packs</a>');
+		$html .= Ui::notice('<b>Founder packs</b> are on sale until the launch on ' . $e(Ui::eastern(Payments::founderUntil(), 'j F Y', false)) . ', with outfits and mounts that never come back. <a href="' . $e(getLink('founder')) . '">See the Founder Packs</a>');
 	}
 
 	// ------------------------------------------------------------------------------------------------- buy
@@ -110,7 +110,8 @@ if (!$logged) {
 	$html .= Ui::box('Good to Know', Ui::check([
 		'The Lunari are added to this account (' . $e($account->getEMail()) . ') as soon as the payment is confirmed. Cards and PayPal take a few seconds' . (isset($providers['nowpayments']) ? ', crypto takes as long as the blockchain needs' : '') . '.',
 		'Every character on this account can use them. Lunari bought here can\'t be sent to other accounts.',
-		'You get a receipt on this site (and by e-mail when e-mail is set up). Keep the order number (it starts with LN-) if you need support.',
+		// the e-mail only once mail is on (wording review W-45; Payments::sendReceipt mails only then)
+		'You get a receipt on this site' . (setting('core.mail_enabled') ? ' and by e-mail' : '') . '. Keep the order number (it starts with LN-) if you need support.',
 		'Unspent Lunari can be refunded within 14 days (<a href="' . $e(getLink('refunds')) . '">refund policy</a>). By buying you accept the <a href="' . $e(getLink('terms')) . '">Terms of Service</a>.',
 	]) . Ui::important('a payment that is charged back or refunded takes its Lunari back. If they were already spent, the account is locked until it is sorted out with support.'), 'good');
 
@@ -123,11 +124,11 @@ if (!$logged) {
 			$e(Payments::itemName($payment)),
 			Ui::price((int)$payment['amount_cents'], $payment['currency']),
 			$e(Ui::methodName((string)$payment['provider'])),
-			$e(Payments::statusText($payment['status'])) . ($payment['sandbox'] ? ' (test)' : ''),
+			$e(Payments::statusText($payment['status'], Payments::package((string)$payment['package_id'])['founder'] ?? false)) . ($payment['sandbox'] ? ' (test)' : ''),
 		];
 	}
 	if ($history) {
-		$html .= Ui::box('Your Payments', '<div class="lx-scroll">' . Ui::table($history, ['Date', 'Order', 'Bought', 'Price', 'Paid With', 'Status']) . '</div>', 'history');
+		$html .= Ui::box('Your Payments', '<div class="lx-scroll">' . Ui::table($history, ['Date (US Eastern)', 'Order', 'Bought', 'Price', 'Paid With', 'Status']) . '</div>', 'history');
 	}
 
 	echo $html . '</div>';

@@ -11,7 +11,7 @@ use LunarisPayments\Ui;
 
 require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 
-$title = 'Your payment';
+$title = 'Your Payment';
 
 require SYSTEM . 'pages/account/base.php';
 if (!$logged) {
@@ -36,13 +36,13 @@ echo Ui::styles() . '<div class="shop shop--return">';
 	$coins = number_format((int)$payment['coins']);
 	$founder = Payments::package($payment['package_id'])['founder'] ?? false;
 	$message = $state === 'paid' && $founder
-		? '<b>Thank you, Founder!</b> Your ' . Ui::e(Payments::itemName($payment)) . ' is delivered to every character on your account at its first login from the launch on (' . date('F j, Y', Payments::founderUntil()) . '). <a href="' . getLink('founder') . '">Your Founder packs</a>'
+		? '<b>Thank you, Founder!</b> Your ' . Ui::e(Payments::itemName($payment)) . ' is delivered to every character on your account at its first login from the launch on (' . Ui::eastern(Payments::founderUntil(), 'j F Y', false) . '). <a href="' . getLink('founder') . '">Your Founder packs</a>'
 		: match ($state) {
 			'paid' => "<b>Thank you!</b> {$coins} Lunari were added to your account. You now have <b>" . number_format(Payments::balance($accountId)) . ' Lunari</b>. Open the store in the game to spend them.',
 			'pending' => 'We are waiting for the payment provider to confirm the payment. This page checks again every few seconds; you can also close it, the purchase arrives on its own.',
-			'cancelled' => 'You cancelled this payment. Nothing was charged. <a href="' . getLink('coins') . '">Try again</a>',
+			'cancelled' => 'You canceled this payment. Nothing was charged. <a href="' . getLink('coins') . '">Try again</a>',
 			'review' => 'The payment arrived but needs a quick check by support (for example the amount did not match). Support will sort it out; you do not need to pay again.',
-			default => Ui::e(Payments::statusText($state)) . '.',
+			default => Ui::e(Payments::statusText($state, $founder)) . '.',
 		};
 	echo Ui::notice($message, in_array($state, ['failed', 'expired', 'chargeback'], true) ? 'error' : 'note');
 	if ($state === 'pending' && empty($_GET['cancel'])) {
@@ -62,9 +62,9 @@ echo Ui::styles() . '<div class="shop shop--return">';
 		['<b>Bought:</b>', Ui::e(Payments::itemName($payment))],
 		['<b>Price:</b>', Ui::price((int)$payment['amount_cents'], $payment['currency'])],
 		['<b>Paid With:</b>', Ui::e(Ui::methodName((string)$payment['provider']))],
-		['<b>Status:</b>', Ui::e(Payments::statusText($state))],
-		['<b>Ordered:</b>', Ui::date($payment['created_at'])],
-		['<b>Paid:</b>', Ui::date($payment['paid_at'])],
+		['<b>Status:</b>', Ui::e(Payments::statusText($state, $founder))],
+		['<b>Ordered:</b>', Ui::date($payment['created_at'], true)],
+		['<b>Paid:</b>', Ui::date($payment['paid_at'], true)],
 		['<b>Payment Reference:</b>', Ui::e($payment['provider_payment_id'] ?? '-')],
 	]) . '<p style="text-align: center;"><a href="' . getLink('coins') . '">Back to Buy Lunari</a></p>');
 })($account_logged);
