@@ -1,0 +1,47 @@
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 9a25b42..0d7733b 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -1038,17 +1038,21 @@ void ProtocolGame::disconnectClient(const std::string &message) const {
+ }
+ 
+ void ProtocolGame::writeToOutputBuffer(NetworkMessage &msg) {
+-	auto writeMessage = [self = getThis(), msg]() mutable {
+-		self->getOutputBuffer(msg.getLength())->append(msg);
+-		if (self->m_isLivestreamBroadcaster && self->player && !self->m_isLivestreamViewer) {
+-			g_livestream().broadcastPacket(self->player, self, msg);
+-		}
+-	};
+-
++	// A NetworkMessage holds a 65,500-byte buffer: the lambda that captured it by value copied all of it on every send
++	// (twice when the send was queued). A send now appends directly, and only a queued one keeps a copy, once
+ 	if (g_dispatcher().context().isAsync()) {
+-		g_dispatcher().addEvent(std::move(writeMessage), __FUNCTION__);
++		g_dispatcher().addEvent([self = getThis(), copy = std::make_shared<NetworkMessage>(msg)] {
++			self->appendToOutputBuffer(*copy);
++		}, __FUNCTION__);
+ 	} else {
+-		writeMessage();
++		appendToOutputBuffer(msg);
++	}
++}
++
++void ProtocolGame::appendToOutputBuffer(NetworkMessage &msg) {
++	getOutputBuffer(msg.getLength())->append(msg);
++	if (m_isLivestreamBroadcaster && player && !m_isLivestreamViewer) {
++		g_livestream().broadcastPacket(player, getThis(), msg);
+ 	}
+ }
+ 
+diff --git a/src/server/network/protocol/protocolgame.hpp b/src/server/network/protocol/protocolgame.hpp
+index 6488db1..eb16f3a 100644
+--- a/src/server/network/protocol/protocolgame.hpp
++++ b/src/server/network/protocol/protocolgame.hpp
+@@ -124,6 +124,7 @@ private:
+ 	void connect(const std::string &playerName, OperatingSystem_t operatingSystem);
+ 	void disconnectClient(const std::string &message) const;
+ 	void writeToOutputBuffer(NetworkMessage &msg);
++	void appendToOutputBuffer(NetworkMessage &msg);
+ 
+ 	void release() override;
+ 
