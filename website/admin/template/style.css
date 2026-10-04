@@ -13,3 +13,10 @@
 .myaac-table tbody tr:nth-child(odd) {background: #CCC} /* dark border */
 .myaac-table thead td {background: #000000; color: #ffffff !important;} /* vdark border */
 .myaac-table tfoot td {background: #000000; color: #ffffff !important;} /* vdark border */
+
+/* TibiaOT (Phase 5 chat 1 finding (10)): a table wider than its card scrolls inside the card instead of sticking out of
+   it (the dashboard's small cards by up to 61 px) or widening the whole page on a phone (Admin > Payments was 877 px) */
+.card-body.p-0 {overflow-x: auto;}
+@media (max-width: 767px) {
+	.card-body {overflow-x: auto;}
+}

@@ -72,6 +72,14 @@ html { margin-top: 32px !important; }
 
 .dropdown:hover .dropdown-content {display: block;}
 
+/* TibiaOT (Phase 5 chat 1 finding (10)): on a phone the bar fits the screen (it was 600 px wide at least) */
+@media (max-width: 599px) {
+	#ma-admin-bar {min-width: 0;}
+	#ma-admin-bar .brand-text, #ma-admin-bar .bi-house-door {display: none;}
+	#ma-admin-bar ul, #ma-admin-bar ul li {padding-right: 8px;}
+	#ma-admin-bar .ab-top-secondary>li {margin-right: 4px;}
+}
+
 </style>
 
 <div id="ma-admin-bar">
