@@ -6,8 +6,9 @@ ever update either one.
 ## Canary (game server)
 
 Custom files live in `deploy/server-overrides/` and are copied over the server by `install.sh` (and were
-copied into the local `server/`). Canary's own C++ is changed only for the Wheel of Destiny (owner D54, D55): diffs on
-the release source, built by our own script ("Our own engine build" below); everything else is the release's code.
+copied into the local `server/`). Canary's own C++ is changed only for the Wheel of Destiny (owner D54, D55) and the
+Exaltation Forge (owner D60): diffs on the release source, built by our own script ("Our own engine build" below);
+everything else is the release's code.
 
 | File | Why |
 |---|---|
@@ -195,7 +196,7 @@ Each fix is its own git commit and has a test in `deploy/tests/` (run with `depl
 | `toggleDownloadMap` | `false` | map is installed by the installer |
 | `coinImagesURL` | `https://<domain>/images/store/` (local: `http://127.0.0.1:8080/images/store/`) | where players' clients download store pictures; the default 127.0.0.1 would point every player at their own computer |
 
-### Our own engine build (D54, D55: the Wheel of Destiny's C++ fixes only)
+### Our own engine build (D54, D55: the Wheel of Destiny's C++ fixes; D60: the Exaltation Forge's)
 
 `server/src` stays Canary v3.6.1's release source. `deploy/canary/build-canary.ps1` copies it (with `cmake/`, `tests/`
 and the build files) into `deploy/out/canary-build/canary`, applies `deploy/canary/fixes/*.diff` in name order (each
@@ -267,6 +268,18 @@ The plan's datapack half (D list, and C9's quest side), in `deploy/server-overri
 | `data/items/items.xml` (2 entries) | D5: the lesser and greater fragments (46625, 46626) had no item entry: names, plurals, 0.05 / 0.10 oz (TibiaWiki), valuables. `p4_wheel_engine`. |
 | `data/libs/functions/gematelier.lua` | D6 (owner D55): a failed gem roll ended that quality's rolls, so fewer gems dropped than the chances say: every roll on its own (influenced monsters: 0.18 lesser gems a kill, it was 0.098). `p4_wheel_engine`. |
 | `data-otservbr-global/scripts/quests/the_way_of_the_monk/shrines.lua` | C9, the quest side: a character who never started stands at the first shrine, so every vocation can walk the Three-Fold Path (only monks started it, through Ambassador Manop on Dawnport). |
+
+The Exaltation Forge's fixes (owner D60, 2026-10-04; the map is `deploy/FORGE-ENGINE-AUDIT.md`, whose numbers E1-E15
+the rows use). They apply in name order with the wheel's: Canary's own fixes (`00-`) first, then the wheel's lists, then
+the forge's own (`e`). Installed 2026-10-04 with the wheel's 35 (49 in all). Tests: the forge suite
+(`deploy/ltc/feasibility/forge-run.ps1`: a test client playing "Forge Tester" with `forge_suite.lua`, the server side
+`deploy/tests/p4_forge_suite.lua`; round 1 the window in all four control modes, round 2 every request as the window
+sends it and crafted ones as a modified client would, round 3 the engine-wide fixes) 32/32 client and 31/31 server
+checks, `p4_zone_cache` 11/11, and a wrong-password login.
+
+| Fix (`deploy/canary/fixes/`) | Change |
+|---|---|
+| `00-upstream-4010.diff` (`player.cpp`/`.hpp`) | **Canary #4010**, as it is (E1): a normal fusion names the same item twice, and both lookups found the same copy: one item was destroyed and an empty Exaltation Chest given. The second partner is looked up without the first (a transfer's receiver too). Suite `r2_fusion` (two copies, each used once, a chest that holds the result). |
 
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 
