@@ -112,7 +112,7 @@ if (!$logged) {
 		'Every character on this account can use them. Lunari bought here can\'t be sent to other accounts.',
 		'You get a receipt on this site (and by e-mail when e-mail is set up). Keep the order number (it starts with LN-) if you need support.',
 		'Unspent Lunari can be refunded within 14 days (<a href="' . $e(getLink('refunds')) . '">refund policy</a>). By buying you accept the <a href="' . $e(getLink('terms')) . '">Terms of Service</a>.',
-	]) . Ui::important('a payment that is charged back through the bank takes the Lunari back. If they were already spent, the account is locked until it is sorted out with support.'), 'good');
+	]) . Ui::important('a payment that is charged back or refunded takes its Lunari back. If they were already spent, the account is locked until it is sorted out with support.'), 'good');
 
 	// ------------------------------------------------------------------------------------------------- the buyer's payments
 	$history = [];

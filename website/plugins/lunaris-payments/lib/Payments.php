@@ -12,10 +12,12 @@
  * Every coin change is in lunaris_coin_ledger (the dispute record), in Canary's coins_transactions and in
  * store_history (the player sees it in the in-game store history).
  *
- * Refunds take the refunded share of the coins back. Chargebacks (disputes) take back all remaining coins; if
- * they were already spent, the account is locked with a Canary ban (reason LOCK_REASON) until an admin unlocks it.
- * A dispute that is won gives the coins back and lifts the lock, unless another reversed payment of the account
- * still misses coins (one ban per account: that payment then holds the lock).
+ * Refunds take the refunded share of the coins back. Chargebacks (disputes) take back all remaining coins. If coins a
+ * chargeback or a refund takes back were already spent, the account is locked with a Canary ban (reason LOCK_REASON)
+ * (owner, 2026-10-04: refunds too, since with Stripe's Managed Payments Stripe may refund a card purchase on its own);
+ * a refund made or marked in the admin panel never locks: the admin chose it. One ban per account, and every payment
+ * that still misses spent coins is marked `locked`: a won dispute (or an admin's own refund) releases its payment, and
+ * the ban goes when no payment of the account holds it any more. An admin's unlock releases them all for good.
  *
  * Canary reads accounts.coins from the database on every store action (Account::getCoins), so crediting while the
  * player is online is safe. Canary's own coin updates are read-then-write, so a website change in the same
@@ -49,7 +51,10 @@ class SchemaBehind extends \RuntimeException
 final class Payments
 {
 	public const SCHEMA_VERSION = 4;
-	public const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
+	// the reason the game shows a locked account at login (refunds lock too since 2026-10-04); a lock made with the old
+	// wording still counts and is lifted the same way, and the bans page hides both (system/pages/bans.php)
+	public const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
+	public const LOCK_REASON_OLD = 'Payment reversed (chargeback). Contact support on the website.';
 	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
 	private const MAX_BODY = 262144;
 	private const MAX_PENDING_PER_HOUR = 5;
@@ -383,7 +388,7 @@ final class Payments
 			throw new UserError('That payment method is not available.');
 		}
 		if (self::isLocked($accountId)) {
-			throw new UserError('This account is locked because of a reversed payment. Please contact support.');
+			throw new UserError('This account is locked because of a reversed or refunded payment. Please contact support.');
 		}
 		$db = self::db();
 		if ($package['founder']) {
@@ -643,10 +648,26 @@ final class Payments
 					[, $short] = self::takeBack($account, $take, $id, 'refund', "{$ref} refunded " . Provider::money($refunded) . ' ' . $p['currency'], null,
 						sprintf('Refund of %s: %s Lunari removed', $ref, number_format($take)));
 				}
+				// coins it could not take back were spent: the account is locked as for a chargeback (owner, 2026-10-04;
+				// Stripe may refund a card purchase on its own). A refund made or marked in the admin panel ('approved')
+				// never locks, and lifts a lock this payment holds: the provider's webhook for that same refund may
+				// have come first
+				$locked = (int)$p['locked'];
+				$lock = '';
+				if (!empty($event['approved'])) {
+					if ($locked === 1) {
+						$locked = 0;
+						$lock = ', lock lifted (an admin refund)' . self::releaseLock($account, $id);
+					}
+				} elseif ($short > 0) {
+					[$holds, $words] = self::holdLock($account);
+					$locked = max($locked, $holds);
+					$lock = ", account {$words}";
+				}
 				$status = $p['status'] === 'chargeback' ? 'chargeback' : ($refunded >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded');
-				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `updated_at` = ? WHERE `id` = ?')
-					->execute([$status, $refunded, max(0, $take), $short, time(), $id]);
-				return ['refunded', sprintf('-%d coins%s', max(0, $take), $short > 0 ? ", {$short} already spent" : '')];
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, $refunded, max(0, $take), $short, $locked, time(), $id]);
+				return ['refunded', sprintf('-%d coins%s', max(0, $take), $short > 0 ? ", {$short} already spent" : '') . $lock];
 
 			case 'dispute':
 				if ((int)$p['dispute_coins'] > 0 || $p['status'] === 'chargeback') {
@@ -664,17 +685,19 @@ final class Payments
 				}
 				$short = 0;
 				$locked = (int)$p['locked'];
+				$words = '';
 				if ($remaining > 0) {
 					[, $short] = self::takeBack($account, $remaining, $id, 'chargeback', "{$ref} disputed: " . $event['note'], null,
 						sprintf('Payment %s was reversed: %s Lunari removed', $ref, number_format($remaining)));
-					if ($short > 0 && self::lockAccount($account)) {
-						$locked = 1;
+					if ($short > 0) {
+						// every payment that misses spent coins holds the lock (2026-10-04: not only the one that made the ban)
+						[$holds, $words] = self::holdLock($account);
+						$locked = max($locked, $holds);
 					}
 				}
 				self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'chargeback', `dispute_coins` = ?, `dispute_short` = ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?")
 					->execute([max(0, $remaining), $short, $locked, time(), $id]);
-				return ['charged_back', sprintf('-%d coins%s', max(0, $remaining), $short > 0 ? ", {$short} already spent, account " . ($locked ? 'locked'
-					: (self::isLocked($account) ? 'already locked by another reversed payment' : 'NOT locked (already banned, or no GOD character)')) : '')];
+				return ['charged_back', sprintf('-%d coins%s', max(0, $remaining), $short > 0 ? ", {$short} already spent, account {$words}" : '')];
 
 			case 'dispute_won':
 				if ((int)$p['dispute_coins'] === 0 && $p['status'] !== 'chargeback') {
@@ -691,28 +714,25 @@ final class Payments
 					self::addCoins($account, $back, $id, 'dispute_won', "{$ref} dispute won", null,
 						sprintf('Payment %s dispute closed in your favour: %s Lunari back', $ref, number_format($back)));
 				}
+				$refundShort = max(0, $refundNew - $recovered);
 				$lock = '';
-				if ((int)$p['locked'] === 1) {
-					// the lock is one ban per account: a second chargeback found it and stayed unmarked (locked 0). So
-					// the ban stays while another reversed payment of the account still misses coins, and that payment
-					// holds the lock from now on (its own won dispute, or an admin, lifts it)
-					$stmt = self::db()->prepare("SELECT `id` FROM `lunaris_payments` WHERE `account_id` = ? AND `id` <> ? AND `status` = 'chargeback' AND `dispute_short` > 0 LIMIT 1 FOR UPDATE");
-					$stmt->execute([$account, $id]);
-					$other = $stmt->fetchColumn();
-					if ($other === false) {
-						self::unlockAccount($account);
-						$lock = ', account unlocked';
-					} else {
-						self::db()->prepare('UPDATE `lunaris_payments` SET `locked` = 1, `updated_at` = ? WHERE `id` = ?')->execute([time(), $other]);
-						$lock = ", account stays locked (payment {$other} is still reversed)";
-					}
+				$locked = 0;
+				if ($refundShort > 0) {
+					// that refund (the provider's: an admin cannot refund a payment in dispute) misses coins already
+					// spent, so this payment keeps (or takes) the lock, as any refund of spent coins does (2026-10-04)
+					[$locked, $words] = self::holdLock($account);
+					$lock = $locked ? ', account ' . ($words === 'locked' ? 'locked' : 'stays locked') . ": the refund misses {$refundShort} spent coins" : ", account {$words}";
+				} elseif ((int)$p['locked'] === 1) {
+					// one ban per account, held by every payment that still misses spent coins (a chargeback's or a
+					// refund's): it stays while another one holds it (its own won dispute, or an admin, releases that)
+					$lock = self::releaseLock($account, $id);
 				}
 				if ($pack !== null && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
 					self::setFounderRevoked($id, false); // the pack is theirs again
 				}
 				$status = (int)$p['refunded_cents'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
-				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = 0, `updated_at` = ? WHERE `id` = ?')
-					->execute([$status, $refundNew, max(0, $refundNew - $recovered), time(), $id]);
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, $refundNew, $refundShort, $locked, time(), $id]);
 				return ['dispute_won', "+{$back} coins back" . ($refundNew > 0 ? ", {$refundNew} stay taken for the refund" : '') . $lock];
 
 			case 'failed':
@@ -864,9 +884,34 @@ final class Payments
 
 	public static function isLocked(int $accountId): bool
 	{
-		$stmt = self::db()->prepare('SELECT 1 FROM `account_bans` WHERE `account_id` = ? AND `reason` = ?');
-		$stmt->execute([$accountId, self::LOCK_REASON]);
+		$stmt = self::db()->prepare('SELECT 1 FROM `account_bans` WHERE `account_id` = ? AND `reason` IN (?, ?)');
+		$stmt->execute([$accountId, self::LOCK_REASON, self::LOCK_REASON_OLD]);
 		return (bool)$stmt->fetchColumn();
+	}
+
+	/**
+	 * A payment whose spent coins could not be taken back keeps the account locked: bans it if it is not yet (one ban
+	 * per account). @return array{0: int, 1: string} 1 when the account is locked now, and the words for the event log
+	 */
+	private static function holdLock(int $accountId): array
+	{
+		if (self::lockAccount($accountId)) {
+			return [1, 'locked'];
+		}
+		return self::isLocked($accountId) ? [1, 'already locked by another reversed payment'] : [0, 'NOT locked (already banned, or no GOD character)'];
+	}
+
+	/** After a payment stopped holding the lock: the ban goes unless another payment of the account still holds it. */
+	private static function releaseLock(int $accountId, int $paymentId): string
+	{
+		$stmt = self::db()->prepare('SELECT `id` FROM `lunaris_payments` WHERE `account_id` = ? AND `id` <> ? AND `locked` = 1 LIMIT 1 FOR UPDATE');
+		$stmt->execute([$accountId, $paymentId]);
+		$other = $stmt->fetchColumn();
+		if ($other === false) {
+			self::unlockAccount($accountId);
+			return ', account unlocked';
+		}
+		return ", account stays locked (payment {$other} is still reversed)";
 	}
 
 	/** Bans the account (permanent until unlocked) in the name of the lock character; false if it could not. */
@@ -890,7 +935,7 @@ final class Payments
 
 	private static function unlockAccount(int $accountId): void
 	{
-		self::db()->prepare('DELETE FROM `account_bans` WHERE `account_id` = ? AND `reason` = ?')->execute([$accountId, self::LOCK_REASON]);
+		self::db()->prepare('DELETE FROM `account_bans` WHERE `account_id` = ? AND `reason` IN (?, ?)')->execute([$accountId, self::LOCK_REASON, self::LOCK_REASON_OLD]);
 	}
 
 	// ------------------------------------------------------------------------------------------------------------
@@ -955,9 +1000,11 @@ final class Payments
 			$refunded = max((int)$payment['refunded_cents'], (int)$result['refunded_cents']);
 			$message = $result['message'];
 		}
+		// 'approved': the admin chose this refund, so it never locks the account even when the coins were spent, and it
+		// lifts a lock this payment got from the provider's webhook for the same refund (if that came first)
 		$event = ['id' => 'admin-refund-' . $payment['order_ref'] . '-' . $refunded, 'type' => 'admin refund by account ' . $adminId, 'action' => 'refund',
 			'order' => $payment['order_ref'], 'provider_ref' => null, 'payment_id' => null, 'amount_cents' => null, 'currency' => $payment['currency'],
-			'refunded_cents' => $refunded, 'note' => $message];
+			'refunded_cents' => $refunded, 'note' => $message, 'approved' => true];
 		$outcome = self::processEvent($payment['provider'], $event, self::clientIp(), '');
 		return "{$message}. Coins: {$outcome}.";
 	}

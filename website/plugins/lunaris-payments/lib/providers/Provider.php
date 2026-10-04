@@ -12,6 +12,8 @@
  *   amount_cents, currency   what the provider says was paid (checked against the order)
  *   refunded_cents           total refunded so far (refund events)
  *   note          short text for the log
+ * (Payments::adminRefund adds 'approved' => true to its own refund events: a refund the admin chose never locks the
+ * account. Providers never set it.)
  */
 
 namespace LunarisPayments\Providers;

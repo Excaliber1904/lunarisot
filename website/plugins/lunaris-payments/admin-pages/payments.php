@@ -134,7 +134,8 @@ $title = 'Payments';
 				echo '<form method="post" action="' . $self . '" onsubmit="return confirm(\'Refund ' . $e($p['order_ref']) . ' and take the coins back?\');">' . $csrf
 					. '<input type="hidden" name="action" value="refund"/><input type="hidden" name="payment" value="' . (int)$p['id'] . '"/>'
 					. '<button class="btn btn-danger" type="submit">Refund through ' . $e($p['provider']) . '</button> '
-					. '<label class="ml-3"><input type="checkbox" name="by_hand" value="1"/> I already refunded it by hand (only take the coins back)</label></form>';
+					. '<label class="ml-3"><input type="checkbox" name="by_hand" value="1"/> I already refunded it by hand (only take the coins back)</label></form>'
+					. '<p class="text-muted small mt-2 mb-0">A refund made or marked here never locks the account, even when the Lunari were already spent. A refund made elsewhere (the provider\'s dashboard, or Stripe on its own) that takes back spent Lunari locks it: if you agree with that refund, unlock the account on its page.</p>';
 			}
 			echo '</div></div>';
 
@@ -162,7 +163,7 @@ $title = 'Payments';
 			$locked = Payments::isLocked($accountId);
 			echo '<div class="card"><div class="card-header"><h5 class="m-0">Account ' . $accountId . ' (' . $e($acc['email']) . ')</h5></div><div class="card-body">'
 				. '<p>Coins: <b>' . (int)$acc['coins'] . '</b>, transferable: ' . (int)$acc['coins_transferable'] . ', VIP until: ' . ((int)$acc['vip_until'] > time() ? date('Y-m-d H:i', (int)$acc['vip_until']) : 'none')
-				. ($locked ? ' &mdash; <b class="text-danger">locked by a reversed payment</b>' : '') . '</p>';
+				. ($locked ? ' &mdash; <b class="text-danger">locked by a reversed or refunded payment whose Lunari were already spent</b>' : '') . '</p>';
 			if ($locked && $canEdit) {
 				echo '<form method="post" action="' . $self . '">' . $csrf . '<input type="hidden" name="action" value="unlock"/><input type="hidden" name="account" value="' . $accountId . '"/><button class="btn btn-warning" type="submit">Unlock account</button></form>';
 			}

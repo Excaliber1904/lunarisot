@@ -24,7 +24,8 @@ require __DIR__ . '/payments-mock/lib.php';
 const SITE = 'http://localhost:8080'; // the site_url: providers send the buyer back there, so the login cookie must match
 const BUYER = 110;   // @bot10, "Bot Tester 10" (also used in the game rounds)
 const SPENDER = 109; // @bot9, spends its coins and gets charged back (lock test)
-const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
+const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
+const LOCK_REASON_OLD = 'Payment reversed (chargeback). Contact support on the website.'; // locks made before 2026-10-04
 
 $root = dirname(__DIR__, 2);
 $passed = 0;
@@ -176,7 +177,7 @@ function lastEvent(string $provider): ?array
 function reset_accounts(): void
 {
 	db()->exec('UPDATE accounts SET coins = 0, coins_transferable = 0, vip_until = 0 WHERE id IN (' . BUYER . ', ' . SPENDER . ')');
-	db()->prepare('DELETE FROM account_bans WHERE account_id IN (' . BUYER . ', ' . SPENDER . ') AND reason = ?')->execute([LOCK_REASON]);
+	db()->prepare('DELETE FROM account_bans WHERE account_id IN (' . BUYER . ', ' . SPENDER . ') AND reason IN (?, ?)')->execute([LOCK_REASON, LOCK_REASON_OLD]);
 	db()->exec("UPDATE lunaris_payments SET status = 'expired', note = 'closed by the test reset' WHERE account_id IN (" . BUYER . ', ' . SPENDER . ") AND status = 'pending'");
 	db()->exec('UPDATE lunaris_payments SET locked = 0 WHERE account_id IN (' . BUYER . ', ' . SPENDER . ')');
 	// Founder packs: test packs gone, and their payments no longer count as "already bought"
@@ -429,13 +430,29 @@ send_stripe_event('charge.dispute.created', ['id' => 'dp_4', 'payment_intent' =>
 send_stripe_event('charge.dispute.created', ['id' => 'dp_5', 'payment_intent' => $sp2['provider_payment_id'], 'reason' => 'fraudulent']);
 $sp1 = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp1['id']]);
 $sp2 = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp2['id']]);
-check((int)$sp1['locked'] === 1 && (int)$sp2['locked'] === 0 && (int)$sp2['dispute_short'] === 790 && one('SELECT reason FROM account_bans WHERE account_id = ?', [SPENDER]) === LOCK_REASON,
-	'two chargebacks with the coins spent: one ban, held by the first');
+check((int)$sp1['locked'] === 1 && (int)$sp2['locked'] === 1 && (int)$sp2['dispute_short'] === 790 && one('SELECT reason FROM account_bans WHERE account_id = ?', [SPENDER]) === LOCK_REASON
+	&& (int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 1, 'two chargebacks with the coins spent: one ban, held by both payments');
 send_stripe_event('charge.dispute.closed', ['id' => 'dp_4', 'payment_intent' => $sp1['provider_payment_id'], 'status' => 'won']);
 check((int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 1 && (int)row('SELECT locked FROM lunaris_payments WHERE id = ?', [$sp2['id']])['locked'] === 1,
 	'the first dispute won: still locked, the second chargeback holds the lock now');
 send_stripe_event('charge.dispute.closed', ['id' => 'dp_5', 'payment_intent' => $sp2['provider_payment_id'], 'status' => 'won']);
 check((int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 0, 'the second dispute won too: the lock is lifted');
+
+// a refund that takes back Lunari already spent locks the account as a chargeback does (owner, 2026-10-04; Stripe may refund on
+// its own); the admin page's Unlock lifts it
+$sp3 = purchase($spender, SPENDER, 'stripe');
+db()->prepare('UPDATE accounts SET coins = 100 WHERE id = ?')->execute([SPENDER]); // 690 spent in the game
+[$status, $body] = send_stripe_event('charge.refunded', ['id' => 'ch_sp3', 'payment_intent' => $sp3['provider_payment_id'], 'amount' => 2999, 'amount_refunded' => 2999, 'currency' => 'usd']);
+$sp3 = row('SELECT * FROM lunaris_payments WHERE id = ?', [$sp3['id']]);
+check($status === 200 && $sp3['status'] === 'refunded' && (int)$sp3['refund_short'] === 690 && (int)$sp3['locked'] === 1 && coins(SPENDER) === 0
+	&& one('SELECT reason FROM account_bans WHERE account_id = ?', [SPENDER]) === LOCK_REASON, 'Stripe refunds a purchase whose Lunari were mostly spent: the 100 left are taken, the account is locked');
+check(str_contains($spender->get(SITE . '/account/manage')['body'], 'A payment was reversed or refunded after its Lunari were spent, so the account is locked.'), 'the account page says why');
+$page = $admin->get(SITE . '/admin/?p=payments&account=' . SPENDER)['body'];
+check(str_contains($page, 'locked by a reversed or refunded payment whose Lunari were already spent'), 'Admin > Payments shows the account locked');
+$token = $admin->csrf(SITE . '/admin/?p=payments&account=' . SPENDER);
+$admin->post(SITE . '/admin/?p=payments', ['action' => 'unlock', 'account' => SPENDER, 'csrf_token' => $token]);
+check((int)one('SELECT COUNT(*) FROM account_bans WHERE account_id = ?', [SPENDER]) === 0 && (int)row('SELECT locked FROM lunaris_payments WHERE id = ?', [$sp3['id']])['locked'] === 0,
+	'an admin unlocks it on the account page: no ban, the payment no longer holds it');
 
 // PayPal reversal (chargeback) and a dispute resolved for us
 $pp = purchase($b, BUYER, 'paypal');

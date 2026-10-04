@@ -1,7 +1,7 @@
 <?php
 // The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03), then Terms v3, Refunds
 // v3 and Privacy v4 (2026-10-04: card payments sold through Link with Stripe's 60-day refunds, D64; remembered devices
-// and Log Out Everywhere) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
+// and Log Out Everywhere), Refunds v4 (a refund of Lunari already spent locks the account) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
 // our current text (the database copy equals the file), keeps its layout with most lines led by their point in bold,
 // and every number and promise is checked against the code and config that make it true: the payments plugin (coins,
 // LN- order numbers, the chargeback lock and what unlocks it, Founder packs), the providers switched on at launch,
@@ -69,7 +69,7 @@ $plan = (string)file_get_contents("$root/deploy/LAUNCH-PLAN.md");
 $file = require "$root/setup/trust-pages.php";
 
 $pages = [];
-foreach (['terms' => 'v3', 'refunds' => 'v3', 'privacy' => 'v4', 'where-your-money-goes' => 'v2'] as $name => $version) {
+foreach (['terms' => 'v3', 'refunds' => 'v4', 'privacy' => 'v4', 'where-your-money-goes' => 'v2'] as $name => $version) {
 	[$status, $html] = get(SITE . '/' . $name);
 	$start = strpos($html, '<!-- lunarisot-trust ' . $version . ' -->');
 	$body = $start !== false ? substr($html, $start, (int)strpos($html, '</main>') - $start) : '';
@@ -104,9 +104,12 @@ check(str_contains($payments, "\$ref = 'LN-'") && str_contains($pages['refunds']
 $provider = (string)file_get_contents("$root/deploy/payments.example.php");
 check(preg_match("~'nowpayments' => \[\s*'enabled' => false~", $provider) === 1 && !preg_match('/crypto|wallet|coin you|network fee/i', $t('refunds')) && str_contains($t('refunds'), 'to the same card or PayPal account'),
 	'refunds go back to the card or PayPal account; no crypto line while crypto is off (D-W11)');
-check((bool)preg_match("~case 'dispute':.*?takeBack\(.*?if \(\\\$short > 0 && self::lockAccount~s", $payments) && str_contains($t('refunds'), 'A reversed payment takes its Lunari back.') && str_contains($t('refunds'), 'Lunari already spent? The account is locked until it is sorted out.'),
+check((bool)preg_match("~case 'dispute':.*?takeBack\(.*?if \(\\\$short > 0\) \{.*?self::holdLock\(~s", $payments) && str_contains($t('refunds'), 'A reversed payment takes its Lunari back.') && str_contains($t('refunds'), 'Lunari already spent? The account is locked until it is sorted out.'),
 	'a reversed payment takes its Lunari back; already spent locks the account (Payments dispute)');
-check(substr_count($payments, 'self::unlockAccount(') === 2 && (bool)preg_match("~case 'dispute_won':.*?self::unlockAccount\(~s", $payments) && str_contains($payments, 'public static function adminUnlock')
+// the lock goes only through releaseLock (a won dispute, an admin's own refund: when no other payment holds it) or an
+// admin's unlock
+check(substr_count($payments, 'self::unlockAccount(') === 2 && (bool)preg_match("~private static function releaseLock.*?if \(\\\$other === false\) \{\s*self::unlockAccount\(~s", $payments)
+	&& (bool)preg_match("~case 'dispute_won':.*?self::releaseLock\(~s", $payments) && (bool)preg_match("~public static function adminUnlock.*?self::unlockAccount\(~s", $payments)
 	&& str_contains($t('refunds'), 'Closed in our favour? The account opens again and the Lunari come back.'), 'only a case closed in our favour (or an admin) unlocks it, and the Lunari come back (dispute_won)');
 check((bool)preg_match("~case 'dispute':.*?setFounderRevoked\(\\\$id, true\)~s", $payments) && str_contains($t('refunds'), 'A reversed Founder pack is cancelled.'), 'a reversed Founder pack is cancelled');
 check(str_contains($payments, "'Founder pack cancelled before delivery'") && str_contains($t('refunds'), 'Founder packs: refunded until the launch. Once a pack is delivered in the game, it can\'t be.'), 'Founder packs: refunded before delivery, not after');
@@ -124,9 +127,12 @@ $linkLines = str_contains($t('terms'), 'Card payments are sold through Link, Str
 	&& str_contains($t('privacy'), 'Card payments are sold through Link') && str_contains($t('privacy'), 'Stripe with its Link checkout');
 check($managed === $linkLines && $managed && str_contains($stripeSource, "\$form['managed_payments'] = ['enabled' => 'true'];"),
 	'card payments sold through Link and Stripe\'s 60-day refunds on Terms, Refunds and Privacy, as the VPS template turns Managed Payments on (D64)');
-check((bool)preg_match("~case 'refund':.*?takeBack\(.*?return \['refunded'~s", $payments) && !preg_match("~case 'refund':(?:(?!case 'dispute').)*lockAccount~s", $payments)
-	&& str_contains($t('refunds'), 'A refund takes back the Lunari it paid for, as many as are still on your account.'),
-	'a refund (ours or Stripe\'s) takes back the Lunari still there, and never locks the account (only chargebacks do)');
+// owner, 2026-10-04: a refund that takes back Lunari already spent locks the account as a chargeback does (Stripe may
+// refund on its own), except a refund the admin made or marked in the admin panel ('approved')
+check((bool)preg_match("~case 'refund':(?:(?!case 'dispute').)*if \(!empty\(\\\$event\['approved'\]\)\).*?\} elseif \(\\\$short > 0\) \{\s*\[\\\$holds, \\\$words\] = self::holdLock\(~s", $payments)
+	&& (bool)preg_match("~public static function adminRefund.*?'approved' => true~s", $payments)
+	&& str_contains($t('refunds'), 'A refund takes back the Lunari it paid for. Some already spent? Then the account is locked until it is sorted out, as with a chargeback.'),
+	'a refund takes back its Lunari; some already spent locks the account as a chargeback does (not an admin\'s own refund)');
 $cookies = [];
 foreach (['/', '/privacy', '/account/create', '/support', '/server-info'] as $page) {
 	$set = [];
@@ -212,7 +218,7 @@ check(!$bad, 'every link opens (' . implode(', ', array_unique($links[1])) . ')'
 
 // --- deploy/DISCORD.md says the same -----------------------------------------------------------------------------------
 $discord = (string)file_get_contents("$root/deploy/DISCORD.md");
-check(str_contains($discord, '- Unspent Lunari: refund within 14 days.') && str_contains($discord, '- A bank or PayPal took a payment back? Its Lunari are taken back.')
+check(str_contains($discord, '- Unspent Lunari: refund within 14 days.') && str_contains($discord, '- A bank, PayPal or Link took a payment back or refunded it? Its Lunari are taken back.')
 	&& str_contains($discord, '- Lunari already spent? The account is locked until it is sorted out.') && str_contains($discord, '- Closed in our favour? The account opens and the Lunari come back.'),
 	"DISCORD.md's \"Lunari and Payments\" matches the Refunds page");
 check(str_contains($discord, '- Paid by card? Link (Stripe\'s checkout) may also refund it within 60 days.') === str_contains($t('refunds'), 'Stripe may refund one within 60 days'),

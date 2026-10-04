@@ -313,7 +313,7 @@ These rules count in the game, on our website and here.
 - Founder packs: refund until the launch.
 - Paid by card? Link (Stripe's checkout) may also refund it within 60 days.
 - A payment problem? Write to us first.
-- A bank or PayPal took a payment back? Its Lunari are taken back.
+- A bank, PayPal or Link took a payment back or refunded it? Its Lunari are taken back.
 - Lunari already spent? The account is locked until it is sorted out.
 - Closed in our favour? The account opens and the Lunari come back.
 - Payments by e-mail only. Never post order numbers here.

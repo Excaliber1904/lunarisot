@@ -30,7 +30,7 @@ if (isset($account_logged) && $account_logged->isLoaded() && !Payments::schemaRe
 	if (Payments::isLocked($lunarisId)) {
 		// the support e-mail from its one place (plugins/lunaris-site/lib/Contact.php; D-W14 fallback while it is empty)
 		$lunarisContact = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::emailHtml() : 'our support e-mail';
-		$lunarisRows[] = ['<b>Locked:</b>', '<span style="color: #b00;">A payment was reversed, so the account is locked.</span> Write to ' . $lunarisContact
+		$lunarisRows[] = ['<b>Locked:</b>', '<span style="color: #b00;">A payment was reversed or refunded after its Lunari were spent, so the account is locked.</span> Write to ' . $lunarisContact
 			. ' with your order number (it starts with <code>LN-</code>): <a href="' . getLink('support') . '">Support</a>.'];
 		unset($lunarisContact);
 	}

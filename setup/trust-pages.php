@@ -87,7 +87,8 @@ HTML],
 	// Stripe's checkout, with Stripe as the seller of record (sales tax, the statement LINK.COM* LUNARISOT), and Stripe may
 	// refund a card purchase within 60 days whatever our policy says (Stripe Services Agreement, Managed Payments 3;
 	// docs.stripe.com/payments/managed-payments/how-it-works). If Stripe refuses Managed Payments, these lines go
-	// (p5_trust_pages ties them to 'managed_payments' in deploy/payments.example.php).
+	// (p5_trust_pages ties them to 'managed_payments' in deploy/payments.example.php). Refunds v4 (owner, the same day): a
+	// refund that takes back Lunari already spent locks the account as a chargeback does (Payments 'refund').
 	'terms' => ['Terms of Service', <<<HTML
 <!-- lunarisot-trust v3 -->
 <p>By creating an account or buying anything on {{ config.lua.serverName }}, you agree to these terms, the <a href="/rules">Server Rules</a> and the <a href="/refunds">refund policy</a>. If something is unclear, ask us: {$contact}.</p>
@@ -127,12 +128,12 @@ HTML],
 HTML],
 
 	'refunds' => ['Refunds and Chargebacks', <<<HTML
-<!-- lunarisot-trust v3 -->
+<!-- lunarisot-trust v4 -->
 <h3>Refunds</h3>
 <ul>
 <li><b>Lunari you have not spent: refunded within 14 days</b> of buying them. Write to {$contact} with your order number. It starts with <code>LN-</code>; your orders are on <a href="/coins">Buy Lunari</a> under Your Payments.</li>
 <li><b>Paid by card? You can also ask Link.</b> Card payments are sold through Link, Stripe's checkout, and Stripe may refund one within 60 days, even when this page would not. Link's help: <a href="https://support.link.com/topics/sold-through-link" rel="noopener">support.link.com</a>.</li>
-<li><b>A refund takes back the Lunari it paid for</b>, as many as are still on your account.</li>
+<li><b>A refund takes back the Lunari it paid for.</b> Some already spent? Then the account is locked until it is sorted out, as with a chargeback.</li>
 <li><b>Spent Lunari can't be refunded</b>, nor VIP time that has started, nor store items.</li>
 <li><b>Founder packs: refunded until the launch.</b> Once a pack is delivered in the game, it can't be.</li>
 <li><b>The money goes back the way you paid:</b> to the same card or PayPal account.</li>

@@ -17,7 +17,10 @@
  * one event (a body forged to the same CRC32 is refused) and only within its transmission time window; Stripe: the
  * event's livemode must match the payments mode; Admin > Payments refuses to refund a charged-back payment. Stripe
  * Managed Payments (the owner's choice, 2026-10-04): the checkout's fields, and the order finished on the return page
- * (credited once even when the webhook follows) against a local stand-in for Stripe's API on port 8097.
+ * (credited once even when the webhook follows) against a local stand-in for Stripe's API on port 8097. S6 (the owner,
+ * 2026-10-04): a refund that takes back Lunari already spent locks the account as a chargeback does, except one the
+ * admin made or marked (which also lifts a lock the provider's webhook for it put first); every payment that misses
+ * spent coins holds the one ban, an admin's unlock releases them for good, and a lock with the old wording still counts.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -409,8 +412,8 @@ paypal('CUSTOMER.DISPUTE.CREATED', ['dispute_id' => 'PP-P5-1', 'reason' => 'MERC
 	'links' => [['rel' => 'up', 'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/' . $q2['provider_payment_id']]]]);
 $q1 = payment((int)$q1['id']);
 $q2 = payment((int)$q2['id']);
-check($result === 'charged_back' && (int)$q1['locked'] === 1 && (int)$q2['locked'] === 0 && (int)$q1['dispute_short'] === 250 && (int)$q2['dispute_short'] === 7200 && locked($a),
-	'both reversed with the coins spent: one ban, held by the first payment');
+check($result === 'charged_back' && (int)$q1['locked'] === 1 && (int)$q2['locked'] === 1 && (int)$q1['dispute_short'] === 250 && (int)$q2['dispute_short'] === 7200 && locked($a)
+	&& (int)one('SELECT COUNT(*) FROM `account_bans` WHERE `account_id` = ?', [$a]) === 1, 'both reversed with the coins spent: one ban, held by both payments (2026-10-04: every payment that misses spent coins holds it)');
 check(str_contains(lastEvent()['message'], 'already locked by another reversed payment'), 'the second reversal says the account was already locked');
 [, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', ['dispute_id' => 'PP-P5-1', 'dispute_outcome' => ['outcome_code' => 'CANCELED_BY_BUYER'],
 	'disputed_transactions' => [['seller_transaction_id' => $q1['provider_payment_id']]]]);
@@ -425,7 +428,7 @@ try {
 } catch (UserError $ex) {
 	$refused = $ex->getMessage();
 }
-check(str_contains($refused, 'locked because of a reversed payment'), 'the locked account still cannot buy');
+check(str_contains($refused, 'locked because of a reversed or refunded payment'), 'the locked account still cannot buy');
 
 // Stripe: two disputes with the coins spent, the first one won, then the second
 $s = account();
@@ -511,15 +514,16 @@ check(coins($y) === 0 && locked($y) && (int)payment((int)$k['id'])['dispute_shor
 $refund($k, 12000);
 $close($k, 'dp_p5_13', 'won');
 $k = payment((int)$k['id']);
-check(coins($y) === 0 && $k['status'] === 'part_refunded' && (int)$k['refund_coins'] === 3601 && (int)$k['refund_short'] === 1401 && !locked($y),
-	'half refunded during it, dispute won: nothing back (the 2,200 cover part of the 3,601), 1,401 short for the refund, unlocked');
+check(coins($y) === 0 && $k['status'] === 'part_refunded' && (int)$k['refund_coins'] === 3601 && (int)$k['refund_short'] === 1401 && locked($y) && (int)$k['locked'] === 1
+	&& str_contains(lastEvent()['message'], 'account stays locked: the refund misses 1401 spent coins'),
+	'half refunded during it, dispute won: nothing back (the 2,200 cover part of the 3,601), 1,401 short for the refund: stays locked (a refund of spent coins locks, 2026-10-04)');
 $z = account();
 $l = paidStripe($z, 'p6000');
 setCoins($z, 2200);
 $refund($l, 12000);
 $l = payment((int)$l['id']);
-check(coins($z) === 0 && $l['status'] === 'part_refunded' && (int)$l['refund_coins'] === 3601 && (int)$l['refund_short'] === 1401 && !locked($z),
-	'the same refund without a dispute ends the same way (0 Lunari, 3,601 refunded, 1,401 short)');
+check(coins($z) === 0 && $l['status'] === 'part_refunded' && (int)$l['refund_coins'] === 3601 && (int)$l['refund_short'] === 1401 && locked($z) && (int)$l['locked'] === 1,
+	'the same refund without a dispute ends the same way (0 Lunari, 3,601 refunded, 1,401 short, locked)');
 
 $pq = account();
 $n = paidPayPal($pq, 'p750');
@@ -739,6 +743,100 @@ check(count(array_filter($refusals, static fn($m) => str_starts_with($m, 'This p
 $ok = paidStripe($ar, 'p250');
 Payments::adminRefund((int)$ok['id'], ADMIN, true);
 check(payment((int)$ok['id'])['status'] === 'refunded' && coins($ar) === 0, 'a paid one can still be refunded (marked by hand): its 250 coins taken back');
+
+// ================================================================================================ S6
+echo "S6 refund lock (owner, 2026-10-04): a refund that takes back Lunari already spent locks the account, as a chargeback does\n";
+$stripeRefund = static fn(array $p, int $cents) => stripe('charge.refunded', ['id' => 'ch_' . $p['order_ref'], 'payment_intent' => $p['provider_payment_id'],
+	'amount' => (int)$p['amount_cents'], 'amount_refunded' => $cents, 'currency' => 'usd']);
+$bans = static fn(int $account): int => (int)one('SELECT COUNT(*) FROM `account_bans` WHERE `account_id` = ?', [$account]);
+
+$r1 = account();
+$rp = paidStripe($r1, 'p750');
+[, $result] = $stripeRefund($rp, (int)$rp['amount_cents']);
+$rp = payment((int)$rp['id']);
+check($result === 'refunded' && coins($r1) === 0 && $rp['status'] === 'refunded' && (int)$rp['refund_short'] === 0 && (int)$rp['locked'] === 0 && !locked($r1),
+	'a refund with every Lunari still there: all 790 taken back, no lock');
+
+$r2 = account();
+$rp2 = paidStripe($r2, 'p750');
+setCoins($r2, 90); // 700 spent in the game
+[, $result] = $stripeRefund($rp2, (int)$rp2['amount_cents']);
+$rp2 = payment((int)$rp2['id']);
+check($result === 'refunded' && coins($r2) === 0 && (int)$rp2['refund_short'] === 700 && (int)$rp2['locked'] === 1 && locked($r2) && $bans($r2) === 1
+	&& one('SELECT `reason` FROM `account_bans` WHERE `account_id` = ?', [$r2]) === Payments::LOCK_REASON && str_contains(lastEvent()['message'], '-790 coins, 700 already spent, account locked'),
+	'Stripe refunds it on its own after 700 of the 790 were spent: the 90 left are taken, the account is locked ("' . Payments::LOCK_REASON . '")');
+$refused = '';
+try {
+	Payments::createOrder($r2, 'p5@example.invalid', 'p250', 'stripe', '127.0.0.1');
+} catch (UserError $ex) {
+	$refused = $ex->getMessage();
+}
+check(str_contains($refused, 'locked because of a reversed or refunded payment'), 'the locked account cannot buy ("' . $refused . '")');
+$stripeRefund($rp2, (int)$rp2['amount_cents']); // the same total in another delivery
+check(locked($r2) && $bans($r2) === 1 && (int)payment((int)$rp2['id'])['refund_short'] === 700 && coins($r2) === 0, 'the same refund again: nothing changes');
+
+$r3 = account();
+$rp3 = paidStripe($r3, 'p6000'); // 7,200 Lunari for 23999 cents: half = 3,601 Lunari
+setCoins($r3, 2000);
+$stripeRefund($rp3, 12000);
+$rp3 = payment((int)$rp3['id']);
+check(coins($r3) === 0 && $rp3['status'] === 'part_refunded' && (int)$rp3['refund_coins'] === 3601 && (int)$rp3['refund_short'] === 1601 && locked($r3),
+	'half refunded after spending: its share (3,601) taken as far as there (2,000), 1,601 short, locked');
+
+$r4 = account();
+$rp4 = paidStripe($r4, 'p750');
+setCoins($r4, 0);
+$said = Payments::adminRefund((int)$rp4['id'], ADMIN, true);
+$rp4 = payment((int)$rp4['id']);
+check(!locked($r4) && $bans($r4) === 0 && (int)$rp4['locked'] === 0 && $rp4['status'] === 'refunded' && (int)$rp4['refund_short'] === 790 && !str_contains($said, 'locked'),
+	'an admin marks a refund of spent Lunari in Admin > Payments: no lock (the admin chose it)');
+$stripeRefund($rp4, (int)$rp4['amount_cents']); // the provider's webhook for that same refund, after it
+check(!locked($r4) && (int)payment((int)$rp4['id'])['locked'] === 0, "... and the provider's webhook for it afterwards changes nothing");
+
+$r5 = account();
+$rp5 = paidStripe($r5, 'p6000');
+setCoins($r5, 0);
+$stripeRefund($rp5, 12000); // the provider's webhook came first ...
+check(locked($r5) && (int)payment((int)$rp5['id'])['locked'] === 1, "the provider's refund webhook comes first: locked");
+Payments::adminRefund((int)$rp5['id'], ADMIN, true); // ... then the admin marks the whole refund
+$rp5 = payment((int)$rp5['id']);
+check(!locked($r5) && $bans($r5) === 0 && (int)$rp5['locked'] === 0 && $rp5['status'] === 'refunded' && str_contains(lastEvent()['message'], 'lock lifted (an admin refund), account unlocked'),
+	'then the admin marks the refund in Admin > Payments: the lock is lifted');
+
+$r6 = account();
+$g1 = paidStripe($r6, 'p250');
+$g2 = paidStripe($r6, 'p750');
+$g3 = paidStripe($r6, 'p250');
+setCoins($r6, 0);
+$dispute($g1, 'dp_p5_30');
+$stripeRefund($g2, (int)$g2['amount_cents']);
+check(locked($r6) && $bans($r6) === 1 && (int)payment((int)$g1['id'])['locked'] === 1 && (int)payment((int)$g2['id'])['locked'] === 1,
+	'a chargeback and a refund, both with the Lunari spent: one ban, both payments hold it');
+[, $result] = $close($g1, 'dp_p5_30', 'won');
+check($result === 'dispute_won' && locked($r6) && (int)payment((int)$g1['id'])['locked'] === 0 && str_contains(lastEvent()['message'], "account stays locked (payment {$g2['id']} is still reversed)"),
+	'the dispute won: still locked, the refund holds the lock');
+Payments::adminUnlock($r6, ADMIN);
+check(!locked($r6) && (int)one('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `locked` = 1', [$r6]) === 0, "an admin unlocks: no ban, no payment holds it");
+$dispute($g3, 'dp_p5_31');
+check(locked($r6) && (int)payment((int)$g3['id'])['locked'] === 1, 'later a new chargeback with the Lunari spent: locked again');
+$close($g3, 'dp_p5_31', 'won');
+check(!locked($r6) && $bans($r6) === 0, 'its dispute won: unlocked (what the admin forgave does not hold the lock again)');
+
+$r7 = account();
+$db->prepare('INSERT INTO `account_bans` (`account_id`, `reason`, `banned_at`, `expires_at`, `banned_by`) VALUES (?, ?, ?, 0, ?)')->execute([$r7, Payments::LOCK_REASON_OLD, time(), GOD]);
+check(locked($r7), 'a lock made with the old wording ("' . Payments::LOCK_REASON_OLD . '") still counts');
+Payments::adminUnlock($r7, ADMIN);
+check(!locked($r7) && $bans($r7) === 0, "... and an admin's unlock lifts it");
+
+$r8 = account();
+$fp = paidStripe($r8, 'f_crescent');
+$packCoins = (int)Payments::offers()['founder']['packs']['f_crescent']['coins'];
+$db->prepare('UPDATE `lunaris_founders` SET `delivered_at` = ? WHERE `payment_id` = ?')->execute([time(), $fp['id']]); // the game delivered it at the launch
+$db->prepare('UPDATE `lunaris_payments` SET `coins_credited` = ? WHERE `id` = ?')->execute([$packCoins, $fp['id']]);
+setCoins($r8, 0); // its Lunari spent
+$stripeRefund(payment((int)$fp['id']), (int)$fp['amount_cents']);
+check($packCoins > 0 && locked($r8) && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$fp['id']]) === 1 && (int)payment((int)$fp['id'])['refund_short'] === $packCoins,
+	"a delivered Founder pack refunded after its {$packCoins} Lunari were spent: the pack is taken back and the account locked");
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

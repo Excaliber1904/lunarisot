@@ -28,13 +28,14 @@ $configBans['hasType'] = false;
 $configBans['hasReason'] = false;
 
 $limit = 'LIMIT ' . ($configBansPerPage + 1) . ' OFFSET ' . $offset;
-// TibiaOT (Phase 5 security pass): a chargeback lock (plugins/lunaris-payments, Payments::LOCK_REASON) is an account
-// lock, not a rule ban, and a player's payment dispute is private: it never shows on this public list (staff see it
-// in Admin > Payments).
+// TibiaOT (Phase 5 security pass): a payment lock (plugins/lunaris-payments, Payments::LOCK_REASON; a chargeback, or
+// since 2026-10-04 a refund of coins already spent) is an account lock, not a rule ban, and a player's payments are
+// private: it never shows on this public list (staff see it in Admin > Payments). The lock's old wording too.
 $hiddenReasons = [];
 if (is_file(PLUGINS . 'lunaris-payments/lib/Payments.php')) {
 	require_once PLUGINS . 'lunaris-payments/lib/Payments.php';
 	$hiddenReasons[] = \LunarisPayments\Payments::LOCK_REASON;
+	$hiddenReasons[] = \LunarisPayments\Payments::LOCK_REASON_OLD;
 }
 if ($db->hasTable('account_bans')) {
 	$bansQuery = $db->prepare('SELECT * FROM `account_bans`' . ($hiddenReasons ? ' WHERE `reason` NOT IN (' . implode(', ', array_fill(0, count($hiddenReasons), '?')) . ')' : '') . ' ORDER BY `banned_at` DESC ' . $limit);

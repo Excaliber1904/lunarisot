@@ -1,12 +1,13 @@
 <?php
-// Phase 5 security pass: the public Bans list (MyAAC's system/pages/bans.php) never shows a chargeback lock (a
-// player's payment dispute is private; plugins/lunaris-payments, Payments::LOCK_REASON) and calls a permanent ban
+// Phase 5 security pass: the public Bans list (MyAAC's system/pages/bans.php) never shows a payment lock (a chargeback,
+// or since 2026-10-04 a refund of Lunari already spent; with either wording; a player's payments are private; plugins/lunaris-payments, Payments::LOCK_REASON) and calls a permanent ban
 // (Canary's expires_at 0) "Never". Writes two rows into the game's account_bans for the test accounts @bot7 and @bot8
 // (offline, without bans of their own) and deletes exactly those rows again, also when a check fails. Run it only
 // while no other chat uses the game's tables. Needs the website (http://127.0.0.1:8080) and the database.
 //   tools\php\php.exe deploy\tests\p5_bans_page.php
 $root = dirname(__DIR__, 2);
-const LOCK_REASON = 'Payment reversed (chargeback). Contact support on the website.';
+const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
+const LOCK_REASON_OLD = 'Payment reversed (chargeback). Contact support on the website.'; // locks made before 2026-10-04
 const RULE_REASON = 'p5_bans_page: a rule ban (test row)';
 
 $failed = 0;
@@ -25,7 +26,8 @@ $db = new PDO('mysql:host=127.0.0.1;dbname=' . ($get('mysqlDatabase') ?: 'canary
 
 // the plugin's lock reason is the one this test (and the page) hides
 $payments = (string)file_get_contents($root . '/website/plugins/lunaris-payments/lib/Payments.php');
-check(str_contains($payments, "public const LOCK_REASON = '" . LOCK_REASON . "';"), 'the payments plugin locks with the reason this test uses');
+check(str_contains($payments, "public const LOCK_REASON = '" . LOCK_REASON . "';") && str_contains($payments, "public const LOCK_REASON_OLD = '" . LOCK_REASON_OLD . "';"),
+	'the payments plugin locks with the reason this test uses (and knows the old one)');
 
 $accounts = [];
 foreach (['@bot7', '@bot8'] as $email) {
@@ -58,10 +60,15 @@ try {
 	$name = fn(string $n): string => htmlspecialchars($n, ENT_QUOTES);
 	check(str_contains($html, RULE_REASON) && str_contains($html, '>' . $name($accounts['@bot8']['name']) . '<'), 'a rule ban is listed with its character and reason');
 	check((bool)preg_match('#<td>\s*Never\s*</td>#', $html) && !str_contains($html, '1969') && !str_contains($html, '1970'), "a permanent ban (expires_at 0) expires \"Never\", not in 1969");
-	check(!str_contains($html, 'Payment reversed') && !str_contains($html, '>' . $name($accounts['@bot7']['name']) . '<'), 'a chargeback lock is not on the public list (neither the reason nor the character)');
+	check(!str_contains($html, 'Payment reversed') && !str_contains($html, '>' . $name($accounts['@bot7']['name']) . '<'), 'a payment lock is not on the public list (neither the reason nor the character)');
+	// a lock made with the old wording (before 2026-10-04) stays private too
+	$db->prepare('UPDATE account_bans SET reason = ? WHERE account_id = ? AND reason = ?')->execute([LOCK_REASON_OLD, $locked, LOCK_REASON]);
+	$html = (string)@file_get_contents('http://127.0.0.1:8080/bans', false, $ctx);
+	check(!str_contains($html, 'Payment reversed') && !str_contains($html, '>' . $name($accounts['@bot7']['name']) . '<') && str_contains($html, RULE_REASON), 'a lock with the old wording is not listed either');
 } finally {
 	$delete = $db->prepare('DELETE FROM account_bans WHERE account_id = ? AND reason = ?');
 	$delete->execute([$locked, LOCK_REASON]);
+	$delete->execute([$locked, LOCK_REASON_OLD]);
 	$delete->execute([$banned, RULE_REASON]);
 	$left = $db->prepare('SELECT COUNT(*) FROM account_bans WHERE account_id IN (?, ?)');
 	$left->execute([$locked, $banned]);
