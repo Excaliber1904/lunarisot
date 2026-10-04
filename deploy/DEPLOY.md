@@ -252,6 +252,47 @@ Turn the posts on (once):
 
 Firewall (ufw) allows only SSH, 80, 443, 7171 and 7172. The database and login server only listen on localhost.
 
+## Security
+
+What `install.sh` sets up on every run:
+
+| Part | Setting |
+|---|---|
+| Firewall (ufw) | Everything coming in is dropped except SSH, 80, 443, 7171 (login and status) and 7172 (game) |
+| fail2ban | Bans addresses that guess SSH passwords, and addresses that keep hitting nginx's rate limits (login, sign-up, robot check, admin) |
+| Updates | Security updates install every day; no automatic reboots. needrestart never restarts the game server mid-day (it picks updates up at the 06:00 restart) |
+| MariaDB | Listens on 127.0.0.1 only; LOAD DATA LOCAL off; no anonymous logins, no test database |
+| Services | Canary and the login server run as the `tibiaot` user (not root), with no way to gain privileges, their own /tmp and no access to /home |
+| Files | Root owns everything root's cron runs (`/opt/tibiaot/setup`), the backups, the payment keys (readable by PHP only) and `/opt/tibiaot` itself; the game user owns only `server/` and `login-server/`; Canary's `key.pem` is the game's alone |
+| nginx | Security headers, PHP only at the website's entry points, rate limits, `--admin-ip`; any other host name (www., the bare IP) is sent to the domain; behind Cloudflare the visitor's real address is read from Cloudflare's header (only from Cloudflare's own addresses) |
+
+**Cloudflare:** the website and `login.php` can go through Cloudflare's proxy (orange cloud) safely. The game ports
+can't: the game client connects to the VPS's address directly, so the host's own DDoS protection covers 7171/7172
+(`deploy/HOSTING-RESEARCH.md`). Optional, once the proxy works: allow 80/443 only from Cloudflare's addresses in the
+host's firewall panel (certificate renewals then also have to go through Cloudflare, which they do while the DNS record
+is proxied).
+
+**SSH (recommended, by hand).** `install.sh` never changes SSH: one wrong line locks you out of the VPS. Do these once,
+in this order, with a second terminal open as a safety line:
+
+1. Check you can log in with your SSH key (step 1) and find the host's web console (KVM, VNC or "rescue mode"): the
+   way back in if SSH ever refuses you.
+2. A user of your own with sudo: `adduser lunaris`, `usermod -aG sudo lunaris`,
+   `rsync --archive --chown=lunaris:lunaris ~/.ssh /home/lunaris`. In a NEW terminal: `ssh lunaris@YOUR_VPS_IP`, then
+   `sudo -v`. Only continue when both work.
+3. `sudo nano /etc/ssh/sshd_config.d/10-lunaris.conf` (the `10-` matters: SSH takes the first value it reads, and a
+   cloud image's `50-cloud-init.conf` may turn passwords back on):
+   ```
+   PasswordAuthentication no
+   KbdInteractiveAuthentication no
+   PermitRootLogin no
+   MaxAuthTries 3
+   ```
+4. `sudo sshd -t` (must print nothing), then `sudo systemctl restart ssh`. Keep the old session open, log in again in
+   a new terminal as `lunaris`. If it fails, undo the file from the old session.
+5. From then on run the installer with `sudo` as `lunaris`. Changing the SSH port is not needed with keys and
+   fail2ban.
+
 ## Payments (Lunari coins)
 
 The website sells Lunari with Stripe (cards), PayPal and NOWPayments (crypto). All three are **off** until you add
@@ -284,4 +325,3 @@ you press **Unlock** in Admin > Payments. Every coin change is in the payment's 
 
 - **E-mail** (SMTP) for password recovery and verification: admin panel → Settings → Mail
 - **Rates / stages**, PvP type: `config.lua` (`rateExp`, `rateSkill`, `rateLoot`, `rateMagic`, `worldType`; currently all 1x like real Tibia) and `data/stages.lua` with `rateUseStages = true`
-- **Hardening SSH**: once key login works, set `PasswordAuthentication no` in `/etc/ssh/sshd_config`
