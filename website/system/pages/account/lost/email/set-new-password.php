@@ -77,19 +77,18 @@ if($account->isLoaded()) {
 
 					$mailBody = $twig->render('mail.account.lost.new-password.html.twig', [
 						'account' => $account,
-						'newPassword' => $newPassword,
 					]);
 
+					// TibiaOT: the e-mail says the password changed, never what it is (mail.account.lost.new-password.html.twig)
 					$statusMsg = '';
-					if (_mail($account->getCustomField('email'), configLua('serverName') . ' - Your new password', $mailBody)) {
-						$statusMsg = '<br /><small>New password work! Sent e-mail with your password and account name. You should receive this e-mail in 15 minutes. You can login now with new password!';
+					if (_mail($account->getCustomField('email'), configLua('serverName') . ' - Your password was reset', $mailBody)) {
+						$statusMsg = '<br /><small>You can log in with your new password now. We sent a note about the change to your e-mail address.</small>';
 					} else {
-						$statusMsg = '<br /><p class="error">New password work! An error occurred while sending email! You will not receive e-mail with new password. For Admin: More info can be found in system/logs/mailer-error.log';
+						$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent. For Admin: More info can be found in system/logs/mailer-error.log</p>';
 					}
 
 					$twig->display('account/lost/finish.new-password.html.twig', [
 						'statusMsg' => $statusMsg,
-						'newPassword' => $newPassword,
 					]);
 				}
 			} else {

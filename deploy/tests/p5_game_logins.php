@@ -225,6 +225,7 @@ $newPassword = 'Lx' . bin2hex(random_bytes(5)) . '7';
 $done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $password, 'new_password' => $newPassword,
 	'new_password_confirm' => $newPassword, 'csrf_token' => $browser->token(SITE . '/account/change-password')]);
 check(str_contains($done, 'Your password has been changed.'), 'Change Password works');
+check(!str_contains($done, $newPassword), '... and its page never shows the new password');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
 	'... and ends every remembered device and game login session of the account (only)');
 $browser->request('POST', SITE . '/account/logout', ['csrf_token' => $browser->token(SITE . '/account/manage')]);
@@ -240,6 +241,7 @@ $finish = $reset->request('POST', SITE . '/account/lost/email/set-new-password',
 	'password' => $resetPassword, 'password_repeat' => $resetPassword, 'csrf_token' => $reset->token(SITE . '/account/manage')]);
 $hash = (string)$live->query("SELECT `password` FROM `accounts` WHERE `id` = $bot3")->fetchColumn();
 check($hash !== (string)$snapshot['password'] && !str_contains($finish, 'Wrong code'), 'the lost-account reset by e-mail code sets a new password');
+check(str_contains($finish, 'Your password has been changed.') && !str_contains($finish, $resetPassword), '... and its page says so without showing the password');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
 	'... and ends every remembered device and game login session of the account (only)');
 

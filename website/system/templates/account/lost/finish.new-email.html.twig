@@ -1,10 +1,10 @@
-Your account name, new password and new e-mail.<br/>
+{# TibiaOT: the new password is not shown again (the player just typed it; a shared screen or a cached page could keep it) #}
 <table class="myaac-table" style="width: 100%;">
 
 	<thead>
 	<tr>
 		<th class="white">
-			<b>Your account name, new password and new e-mail</b>
+			<b>Account Recovered</b>
 		</th>
 	</tr>
 	</thead>
@@ -24,14 +24,6 @@ Your account name, new password and new e-mail.<br/>
 				</tr>
 				<tr>
 					<td>
-						New password:
-					</td>
-					<td>
-						<b>{{ newPassword }}</b>
-					</td>
-				</tr>
-				<tr>
-					<td>
 						New e-mail address:
 					</td>
 					<td>
@@ -40,6 +32,7 @@ Your account name, new password and new e-mail.<br/>
 				</tr>
 			</table>
 
+			Your password and e-mail address have been changed.<br/>
 			{{ statusMsg|raw }}
 		</td>
 	</tr>

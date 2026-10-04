@@ -59,8 +59,6 @@ else {
 		$twig->display('account.change-password.html.twig');
 	}
 	else {
-		$org_pass = $new_password;
-
 		if(USE_ACCOUNT_SALT) {
 			$salt = generateRandomString(10, false, true, true);
 			$new_password = $salt . $new_password;
@@ -76,12 +74,12 @@ else {
 		$message = '';
 		if(setting('core.mail_enabled') && setting('core.mail_send_when_change_password')) {
 			$mailBody = $twig->render('mail.password_changed.html.twig', array(
-				'new_password' => $org_pass,
 				'ip' => get_browser_real_ip(),
 			));
 
 			if(_mail($account_logged->getEMail(), $config['lua']['serverName']." - Changed password", $mailBody)) {
-				$message = '<br/><small>Your new password were send on email address <b>' . $account_logged->getEMail() . '</b>.</small>';
+				// TibiaOT: the e-mail says the password changed, never what it is (mail.password_changed.html.twig)
+				$message = '<br/><small>We sent a note about the change to <b>' . escapeHtml($account_logged->getEMail()) . '</b>.</small>';
 			}
 			else {
 				$message = '<br/><p class="error">An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log</p>';
