@@ -87,10 +87,11 @@ if($save)
 	if (setting('core.account_country'))
 	{
 		$country = $_POST['country'];
+		// TibiaOT (wording review W-11): the sign-up messages in plain words that say what to do
 		if(!isset($country))
-			$errors['country'] = 'Country is not set.';
+			$errors['country'] = 'Please pick your country.';
 		elseif(!isset($config['countries'][$country]))
-			$errors['country'] = 'Country is invalid.';
+			$errors['country'] = 'Please pick your country.';
 	}
 
 	// password
@@ -98,7 +99,7 @@ if($save)
 		$errors['password'] = 'Please enter the password for your new account.';
 	}
 	elseif($password != $password_confirm) {
-		$errors['password'] = 'Passwords are not the same.';
+		$errors['password'] = "The two passwords don't match.";
 	}
 	else if(!Validator::password($password)) {
 		$errors['password'] = Validator::getLastError();
@@ -114,7 +115,7 @@ if($save)
 		$test_email_account = new OTS_Account();
 		$test_email_account->findByEMail($email);
 		if($test_email_account->isLoaded())
-			$errors['email'] = 'Account with this e-mail address already exist.';
+			$errors['email'] = 'An account with this e-mail address already exists. Log in, or use Lost Account if you forgot your password.';
 	}
 
 	$account_db = new OTS_Account();
@@ -132,7 +133,7 @@ if($save)
 
 	if($account_db->isLoaded()) {
 		if (config('account_login_by_email') && !setting('core.account_mail_unique')) {
-			$errors['account'] = 'Account with this email already exist.';
+			$errors['account'] = 'An account with this e-mail address already exists. Log in, or use Lost Account if you forgot your password.';
 		}
 		else if (!config('account_login_by_email')) {
 			if (USE_ACCOUNT_NAME)
@@ -143,7 +144,7 @@ if($save)
 	}
 
 	if(!isset($_POST['accept_rules']) || $_POST['accept_rules'] !== 'true')
-		$errors['accept_rules'] = 'You have to agree to the ' . $config['lua']['serverName'] . ' Rules in order to create an account!';
+		$errors['accept_rules'] = 'Please tick the box to agree to the Server Rules.';
 
 	$params = array(
 		'account' => $account_db,
@@ -243,6 +244,29 @@ if($save)
 			$tmp_account = (USE_ACCOUNT_NAME ? $account_name : $account_id);
 		}
 
+		// TibiaOT (wording review W-12, W-20, W-21): one box after the sign-up that says how to log in and what comes next,
+		// with the next steps as buttons (MyAAC said "account Email Address" four times and offered no next step). Shown
+		// after the character is made, so it never says the character is ready when it is not. $mailLine: what happened
+		// to this sign-up's e-mail, if one was sent.
+		$tibiaotCreated = static function (?string $character, string $mailLine) use ($email, $tmp_account, $account_type, $hasBeenCreatedByEMail): array {
+			$server = escapeHtml(configLua('serverName'));
+			$launchAt = (int)strtotime((string)(config('launch_utc') ?? '')) ?: (int)strtotime('2026-12-12T05:00:00Z');
+			$login = $hasBeenCreatedByEMail ? 'your e-mail address, <b>' . escapeHtml($email) . '</b>,'
+				: 'your account ' . $account_type . ', <b>' . escapeHtml((string)$tmp_account) . '</b>,';
+			return [
+				'title' => 'Account Created',
+				'description' => '<p><b>Welcome to ' . $server . '!</b> ' . ($character !== null ? 'Your account and your first character, <b>' . escapeHtml($character) . '</b>, are ready.' : 'Your account is ready: log in to make your first character.') . '</p>'
+					. '<p>You log in with ' . $login . ' and your password: on this website and in the game.</p>'
+					. $mailLine
+					. '<p>' . (tibiaot_now() < $launchAt
+						? $server . ' opens on ' . (new DateTimeImmutable('@' . $launchAt))->setTimezone(new DateTimeZone('America/New_York'))->format('l, j F Y, \a\t H:i') . ' US Eastern. You can download the client now.'
+						: 'Download the client and log in.') . '</p>'
+					. '<p>Keep your password to yourself: staff never ask for it.</p>',
+				'custom_buttons' => '<p class="lx-buttonrow"><a class="lx-btn lx-btn--gold" href="' . getLink('downloads') . '">Download the Client</a> <a class="lx-btn" href="' . getLink('account/manage') . '">My Account</a></p>',
+			];
+		};
+		$tibiaotMailLine = '';
+
 		if(setting('core.mail_enabled') && setting('core.account_mail_verify'))
 		{
 			$hash = md5(generateRandomString(16, true, true) . $email);
@@ -259,23 +283,13 @@ if($save)
 				'verify_url' => generateLink($verify_url, $verify_url, true)
 			));
 
-			if(_mail($email, 'New account on ' . $config['lua']['serverName'], $body_html))
+			if(_mail($email, 'Confirm your ' . $config['lua']['serverName'] . ' e-mail address', $body_html))
 			{
-				echo 'Your account has been created.<br/><br/>';
-
-				warning("Before you can login - you need to verify your E-Mail. The verification link has been sent to $email. If the message is not coming - remember to check the SPAM folder.");
-
-				$twig->display('success.html.twig', array(
-					'title' => 'Account Created',
-					'description' => 'Your account ' . $account_type . ' is <b>' . $tmp_account . '</b><br/>You will need the account ' . $account_type . ' and your password to play on ' . configLua('serverName') . '.
-						Please keep your account ' . $account_type . ' and password in a safe place and
-						never give your account ' . $account_type . ' or password to anybody.',
-					'custom_buttons' => setting('core.account_create_character_create') ? '' : null
-				));
+				$tibiaotMailLine = '<p><b>Before you can log in, confirm your e-mail address:</b> we sent a link to <b>' . escapeHtml($email) . '</b>. No e-mail after a few minutes? Check your spam folder.</p>';
 			}
 			else
 			{
-				error('An error occurred while sending email! Account not created. Try again. For Admin: More info can be found in system/logs/mailer-error.log');
+				error(tibiaot_mail_failed('We could not send the e-mail right now, so your account was not made.'));
 				$new_account->delete();
 
 				return;
@@ -297,51 +311,37 @@ if($save)
 				header('Location: ' . getLink('account/manage'));
 			}
 
-			echo 'Your account';
-			if(setting('core.account_create_character_create')) {
-				echo ' and character have';
-			}
-			else {
-				echo ' has';
-			}
-
-			echo ' been created.';
-			if(!setting('core.account_create_character_create')) {
-				echo ' Now you can login and create your first character.';
-			}
-
-			echo ' See you in the game!<br/><br/>';
-			$twig->display('success.html.twig', array(
-				'title' => 'Account Created',
-				'description' => 'Your account ' . $account_type . ' is <b>' . $tmp_account . '</b><br/>You will need the account ' . $account_type . ' and your password to play on ' . configLua('serverName') . '.
-						Please keep your account ' . $account_type . ' and password in a safe place and
-						never give your account ' . $account_type . ' or password to anybody.',
-				'custom_buttons' => setting('core.account_create_character_create') ? '' : null
-			));
-
 			if(setting('core.mail_enabled') && setting('core.account_welcome_mail'))
 			{
 				$mailBody = $twig->render('account.welcome_mail.html.twig', array(
 					'account' => $tmp_account
 				));
 
-				if(_mail($email, 'Your account on ' . $config['lua']['serverName'], $mailBody))
-					echo '<br /><small>These informations were send on email address <b>' . $email . '</b>.';
-				else {
-					error('An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log');
-				}
+				// a failed welcome e-mail stops nothing: the account is made (wording review W-16f: no file path)
+				$tibiaotMailLine = _mail($email, 'Welcome to ' . $config['lua']['serverName'], $mailBody)
+					? '<p>We sent a welcome e-mail to <b>' . escapeHtml($email) . '</b>.</p>'
+					: '<p>We could not send the welcome e-mail. Your account is ready all the same.</p>';
 			}
 		}
 
+		$tibiaotCharacter = null;
 		if(setting('core.account_create_character_create')) {
-			// character creation
+			// character creation; its own "Character Created" box is left out (the Account Created box names the
+			// character) and shown only when something went wrong
+			ob_start();
 			$character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $new_account, $errors);
-			if (!$character_created) {
-				error('There was an error creating your character. Please create your character later in account management page.');
+			$tibiaotCharacterOutput = ob_get_clean();
+			if ($character_created) {
+				$tibiaotCharacter = (string)$character_name;
+			}
+			else {
+				echo $tibiaotCharacterOutput;
+				error('Your account is ready, but your character could not be made. Make one in Account Management: Create Character.');
 				error(implode(' ', $errors));
 			}
 		}
 
+		$twig->display('success.html.twig', $tibiaotCreated($tibiaotCharacter, $tibiaotMailLine));
 		return;
 	}
 }

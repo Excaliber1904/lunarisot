@@ -112,7 +112,7 @@ class Validator
 	 */
 	public static function email($email) {
 		if(empty($email)) {
-			self::$lastError = 'Please enter your new email address.';
+			self::$lastError = 'Please enter your e-mail address.';
 			return false;
 		}
 
@@ -124,13 +124,13 @@ class Validator
 		if(setting('core.account_mail_block_plus_sign')) {
 			$explode = explode('@', $email);
 			if(isset($explode[0]) && (strpos($explode[0],'+') !== false)) {
-				self::$lastError = 'Please do not use plus (+) sign in your e-mail.';
+				self::$lastError = 'Please use an e-mail address without a plus sign (+).';
 				return false;
 			}
 		}
 
 		if(!preg_match('/^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9_](?:[A-z0-9_\-](?!\.)){0,61}[a-zA-Z0-9_]?\.)+[a-zA-Z0-9_](?:[a-zA-Z0-9_\-](?!$)){0,61}[a-zA-Z0-9_]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/', $email)) {
-			self::$lastError = 'Invalid e-mail format.';
+			self::$lastError = "This doesn't look like an e-mail address.";
 			return false;
 		}
 
@@ -152,17 +152,18 @@ class Validator
 		}
 
 		if (strlen($password) < 8 || strlen($password) > 29) {
-			self::$lastError = 'The password must have at least 8 and maximum 29 letters!';
+			// TibiaOT (wording review W-11): every message below in plain, calm words that say what to do
+			self::$lastError = 'Your password needs 8 to 29 characters.';
 			return false;
 		}
 
 		if(!preg_match('/[a-zA-Z]/', $password)) {
-			self::$lastError = 'The password must contain at least one letter A-Z or a-z!';
+			self::$lastError = 'Your password needs at least one letter (A-Z).';
 			return false;
 		}
 
 		if(!preg_match('/[0-9]/', $password)) {
-			self::$lastError = 'The password must contain at least one number!';
+			self::$lastError = 'Your password needs at least one number (0-9).';
 			return false;
 		}
 
@@ -209,13 +210,13 @@ class Validator
 
 		if(strspn($name, "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM ") != $length)
 		{
-			self::$lastError = "This name contains invalid letters. Please use only A-Z, a-z and space!";
+			self::$lastError = 'Use only the letters A-Z and spaces.';
 			return false;
 		}
 
 		if(preg_match('/ {2,}/', $name))
 		{
-			self::$lastError = 'Invalid character name format. Use only A-Z, a-z and no double spaces.';
+			self::$lastError = 'Use only letters and single spaces.';
 			return false;
 		}
 
@@ -244,23 +245,24 @@ class Validator
 		$first_words_blocked = array_merge(["'", '-'], setting('core.create_character_name_blocked_prefix'));
 		foreach($first_words_blocked as $word) {
 			if($word == substr($name_lower, 0, strlen($word))) {
-				self::$lastError = 'Your name contains blocked words.';
+				self::$lastError = "This name isn't allowed. Please pick another one.";
 				return false;
 			}
 		}
 
+		// TibiaOT (wording review W-11): a space as the second or the next-to-last letter = a one-letter word
 		if(substr($name_lower, 1, 1) == ' ') {
-			self::$lastError = 'Your name contains illegal space.';
+			self::$lastError = 'Each word of the name needs at least two letters.';
 			return false;
 		}
 
 		if(substr($name_lower, -2, 1) == " ") {
-			self::$lastError = 'Your name contains illegal space.';
+			self::$lastError = 'Each word of the name needs at least two letters.';
 			return false;
 		}
 
 		if(preg_match('/ {2,}/', $name)) {
-			self::$lastError = 'Invalid character name format. Use only A-Z and no double spaces.';
+			self::$lastError = 'Use only letters and single spaces.';
 			return false;
 		}
 
@@ -280,7 +282,7 @@ class Validator
 			}
 
 			if (strlen($word) == 1) {
-				self::$lastError = 'This name contains a word with only one letter. Please use more than one letter for each word.';
+				self::$lastError = 'Each word of the name needs at least two letters.';
 				return false;
 			}
 
@@ -294,14 +296,14 @@ class Validator
 		}
 
 		if(strtolower(configLua('serverName')) == $name_lower) {
-			self::$lastError = 'Your name cannot be same as server name.';
+			self::$lastError = "The name can't be the server's name.";
 			return false;
 		}
 
 		$names_blocked = setting('core.create_character_name_blocked_names');
 		foreach($names_blocked as $word) {
 			if($word == $name_lower) {
-				self::$lastError = 'Your name contains blocked words.';
+				self::$lastError = "This name isn't allowed. Please pick another one.";
 				return false;
 			}
 		}
@@ -309,7 +311,7 @@ class Validator
 		$words_blocked = array_merge(['--', "''","' ", " '", '- ', ' -', "-'", "'-"], setting('core.create_character_name_blocked_words'));
 		foreach($words_blocked as $word) {
 			if(str_contains($name_lower, $word)) {
-				self::$lastError = 'Your name contains illegal words.';
+				self::$lastError = "This name isn't allowed. Please pick another one.";
 				return false;
 			}
 		}
@@ -318,7 +320,7 @@ class Validator
 		for($i = 0; $i < $name_length; $i++)
 		{
 			if(isset($name_lower[$i]) && isset($name_lower[$i + 1]) && $name_lower[$i] == $name_lower[$i + 1] && isset($name_lower[$i + 2]) && $name_lower[$i] == $name_lower[$i + 2]) {
-				self::$lastError = 'Your name is invalid.';
+				self::$lastError = "A name can't have the same letter three times in a row.";
 				return false;
 			}
 		}
@@ -327,7 +329,7 @@ class Validator
 		if($db->hasTable('player_namelocks') && $db->hasColumn('player_namelocks', 'name')) {
 			$namelock = $db->query('SELECT `player_id` FROM `player_namelocks` WHERE `name` = ' . $db->quote($name));
 			if($namelock->rowCount() > 0) {
-				self::$lastError =  'Character with this name has been namelocked.';
+				self::$lastError = 'This name is locked. Please pick another one.';
 				return false;
 			}
 		}
@@ -335,7 +337,7 @@ class Validator
 		$monstersCheck = setting('core.create_character_name_monsters_check');
 		if ($monstersCheck) {
 			if (Monster::where('name', 'like', $name_lower)->exists()) {
-				self::$lastError = 'Your name cannot contains monster name.';
+				self::$lastError = "This is a monster's name. Please pick another one.";
 				return false;
 			}
 		}
@@ -343,12 +345,12 @@ class Validator
 		$spellsCheck = setting('core.create_character_name_spells_check');
 		if ($spellsCheck) {
 			if (Spell::where('name', 'like', $name_lower)->exists()) {
-				self::$lastError = 'Your name cannot contains spell name.';
+				self::$lastError = "This is a spell's name. Please pick another one.";
 				return false;
 			}
 
 			if (Spell::where('words', $name_lower)->exists()) {
-				self::$lastError = 'Your name cannot contains spell name.';
+				self::$lastError = "This is a spell's name. Please pick another one.";
 				return false;
 			}
 		}
@@ -361,7 +363,7 @@ class Validator
 					// TibiaOT patch: whole words only. With Canary's 1000+ NPCs a plain "contains" check
 					// blocked names like "Samuel" (Sam) or "Tomas" (Tom).
 					if(preg_match('/(?<![a-z])' . preg_quote($npc, '/') . '(?![a-z])/', $name_lower)) {
-						self::$lastError = 'Your name cannot contains NPC name.';
+						self::$lastError = "This name contains an NPC's name. Please pick another one.";
 						return false;
 					}
 				}

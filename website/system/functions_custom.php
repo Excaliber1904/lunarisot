@@ -157,6 +157,18 @@ function tibiaot_title(string $text): string
 }
 
 /**
+ * A mail that could not be sent, in plain words for the player (wording review W-16f): MyAAC's "For Admin: More info
+ * can be found in system/logs/mailer-error.log" showed players a file path; the log keeps the details for staff.
+ * $first: the sentence before "Please try again later", e.g. "We could not send the e-mail right now, so your account
+ * was not made." HTML (the support e-mail as a link): for error() and the pages' own message lines.
+ */
+function tibiaot_mail_failed(string $first = 'We could not send the e-mail right now.'): string
+{
+	$contact = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::emailHtml() : 'our support e-mail';
+	return $first . ' Please try again later, or write to ' . $contact . '.';
+}
+
+/**
  * A new password ends every remembered device and every game login session of the account (client launch chat's
  * request, 2026-10-04: lunaris-site lib/GameLogins.php). Called right after MyAAC saves a new password: change password,
  * both lost-account resets and the admin panel. Never stops the change; without the plugin it does nothing.

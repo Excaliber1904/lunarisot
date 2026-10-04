@@ -56,7 +56,8 @@ else if(isset($_GET['email']))
 
 	if(setting('core.account_mail_unique')) {
 		if(Account::where('email', '=', $email)->exists())
-			error_('Account with this e-mail already exist.');
+			// TibiaOT (wording review W-11): the same words as the sign-up page (system/pages/account/create.php)
+			error_('An account with this e-mail address already exists. Log in, or use Lost Account if you forgot your password.');
 	}
 
 	success_(1);
@@ -98,7 +99,7 @@ else if(isset($_GET['password']) && isset($_GET['password_confirm'])) {
 	}
 
 	if($password != $password_confirm) {
-		error_('Passwords are not the same.');
+		error_("The two passwords don't match.");
 	}
 
 	success_(1);

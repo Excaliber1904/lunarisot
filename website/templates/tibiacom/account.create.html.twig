@@ -59,6 +59,8 @@
 				<input type="password" name="password" id="password" value="" maxlength="29" autocomplete="new-password" />
 				<img id="password_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.password is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
 				<span id="password_error" class="FormFieldError">{% if errors.password is defined %}{{ errors.password }}{% endif %}</span>
+				{# the rules before the first try (wording review W-10): MyAAC's checks in system/src/Validator.php #}
+				<span class="lx-field__help">8 to 29 characters, with at least one letter and one number.</span>
 			</div>
 		</div>
 		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_PASSWORD') }}
@@ -84,6 +86,7 @@
 				<input type="text" id="character_name" name="name" maxlength="{{ setting('core.create_character_name_max_length') }}" value="{{ name }}" autocomplete="off" />
 				<img id="character_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.name is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
 				<span id="character_error" class="FormFieldError">{% if errors.name is defined %}{{ errors.name }}{% endif %}</span>
+				<span class="lx-field__help">{{ setting('core.create_character_name_min_length') }} to {{ setting('core.create_character_name_max_length') }} characters: letters and spaces only, starting with a capital letter.{% if setting('core.create_character_name_monsters_check') and setting('core.create_character_name_spells_check') and setting('core.create_character_name_npc_check') %} It can't be the name of a monster or a spell, or contain an NPC's name.{% endif %}</span>
 			</div>
 		</div>
 		{{ hook('HOOK_ACCOUNT_CREATE_AFTER_CHARACTER_NAME') }}
@@ -134,7 +137,7 @@
 
 	<fieldset class="lx-signup__part lx-signup__rules">
 		<legend class="lx-signup__legend">Server Rules</legend>
-		<label class="lx-check-line"><input type="checkbox" id="accept_rules" name="accept_rules" value="true"{% if accept_rules %} checked{% endif %} /> <span>I agree to the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">{{ config.lua.serverName }} Rules</a>.</span></label>
+		<label class="lx-check-line"><input type="checkbox" id="accept_rules" name="accept_rules" value="true"{% if accept_rules %} checked{% endif %} /> <span>I agree to the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">Server Rules</a>.</span></label>
 		{% if errors.accept_rules is defined %}<span class="FormFieldError">{{ errors.accept_rules }}</span>{% endif %}
 	</fieldset>
 	{{ hook('HOOK_ACCOUNT_CREATE_AFTER_BOXES') }}
