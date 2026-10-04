@@ -33,6 +33,10 @@ if($email_new_time < 10) {
 		if(!Validator::email($email_new)) {
 			$errors[] = Validator::getLastError();
 		}
+		// TibiaOT (owner, 2026-10-04): the e-mail address is the login, so no other account may already use it
+		elseif(tibiaot_email_taken($email_new, (int)$account_logged->getId())) {
+			$errors[] = 'Another account already uses this e-mail address.';
+		}
 
 		if(empty($post_password)) {
 			$errors[] = 'Please enter password to your account.';
@@ -75,7 +79,15 @@ if($email_new_time < 10) {
 else
 {
 	if($email_new_time < time()) {
-		if (isset($_POST['changeemailsave']) && $_POST['changeemailsave'] == 1) {
+		// TibiaOT: checked again when the change is confirmed: another account may have started using the address while
+		// this one waited. Then the request ends and the form asks for another address.
+		if (isset($_POST['changeemailsave']) && $_POST['changeemailsave'] == 1 && tibiaot_email_taken((string)$email_new, (int)$account_logged->getId())) {
+			$account_logged->setCustomField("email_new", "");
+			$account_logged->setCustomField("email_new_time", 0);
+			$twig->display('error_box.html.twig', ['errors' => ['Another account started using <b>' . escapeHtml((string)$email_new) . '</b> while you waited, so your e-mail address was not changed. Please pick another one.']]);
+			$twig->display('account.change-email.html.twig', ['new_email' => null]);
+		}
+		else if (isset($_POST['changeemailsave']) && $_POST['changeemailsave'] == 1) {
 			$account_logged->setCustomField("email_new", "");
 			$account_logged->setCustomField("email_new_time", 0);
 			$account_logged->setEmail($email_new);

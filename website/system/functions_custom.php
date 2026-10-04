@@ -169,6 +169,37 @@ function tibiaot_mail_failed(string $first = 'We could not send the e-mail right
 }
 
 /**
+ * Staff-like and vulgar names (owner, 2026-10-04; plugins/lunaris-site/lib/NameFilter.php): the message for a name a
+ * player may not use, or null. Called where players choose names: Validator::newCharacterName (the sign-up, Create
+ * Character, the live check, renames), guilds/create.php, Validator::rankName and guildNick. Admin accounts never get
+ * here (MyAAC skips the name rules for them). Without the plugin every name passes.
+ */
+function tibiaot_name_filter(string $name): ?string
+{
+	$lib = PLUGINS . 'lunaris-site/lib/NameFilter.php';
+	if (!is_file($lib)) {
+		return null;
+	}
+	require_once $lib;
+	return \LunarisSite\NameFilter::check($name);
+}
+
+/**
+ * Whether another account than $accountId already uses this e-mail address (owner, 2026-10-04: tell players clearly when
+ * a name is taken; the e-mail address is the account's login, so two accounts must never share one). MySQL compares
+ * without regard to capitals. The database has no unique key on it: the sign-up and Change E-mail check it.
+ */
+function tibiaot_email_taken(string $email, int $accountId = 0): bool
+{
+	if (!setting('core.account_mail_unique') && !config('account_login_by_email')) {
+		return false;
+	}
+	$other = new OTS_Account();
+	$other->findByEMail($email);
+	return $other->isLoaded() && (int)$other->getId() !== $accountId;
+}
+
+/**
  * A new password ends every remembered device and every game login session of the account (client launch chat's
  * request, 2026-10-04: lunaris-site lib/GameLogins.php). Called right after MyAAC saves a new password: change password,
  * both lost-account resets and the admin panel. Never stops the change; without the plugin it does nothing.

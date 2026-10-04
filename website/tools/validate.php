@@ -40,9 +40,10 @@ if(isset($_GET['account']))
 		$_account->load($account);
 	}
 
-	$accountNameOrNumber = (USE_ACCOUNT_NAME ? ' name' : 'number');
+	$accountNameOrNumber = (USE_ACCOUNT_NAME ? 'name' : 'number');
 	if($_account->isLoaded()) {
-		error_("Account with this $accountNameOrNumber already exist.");
+		// TibiaOT (owner, 2026-10-04: say clearly when a name is taken)
+		error_("An account with this $accountNameOrNumber already exists.");
 	}
 
 	success_("Good account $accountNameOrNumber ($account).");

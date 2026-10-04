@@ -745,6 +745,12 @@ map \$request_uri \$tibiaot_captcha_key {
 	"~^/captcha/challenge" \$binary_remote_addr;
 	default "";
 }
+# /suggest-name: a character name idea for the sign-up and Create Character (website/plugins/lunaris-site/lib/NameIdeas.php,
+# which also allows each session 40 per 10 minutes)
+map \$request_uri \$tibiaot_names_key {
+	"~^/(index\.php/)?suggest-name" \$binary_remote_addr;
+	default "";
+}
 # /outfit draws an outfit picture the first time a look is shown (website/plugins/lunaris-site/lib/Outfit.php); drawn
 # pictures are plain files under /images/outfits/ and not limited
 map \$request_uri \$tibiaot_outfit_key {
@@ -754,6 +760,7 @@ map \$request_uri \$tibiaot_outfit_key {
 limit_req_zone \$tibiaot_login_key zone=tibiaot_login:10m rate=20r/m;
 limit_req_zone \$tibiaot_create_key zone=tibiaot_create:10m rate=4r/m;
 limit_req_zone \$tibiaot_captcha_key zone=tibiaot_captcha:10m rate=30r/m;
+limit_req_zone \$tibiaot_names_key zone=tibiaot_names:10m rate=30r/m;
 limit_req_zone \$tibiaot_outfit_key zone=tibiaot_outfit:10m rate=300r/m;
 limit_req_zone \$binary_remote_addr zone=tibiaot_admin:10m rate=120r/m;
 # the game clients' login webservice (/login.php): an outer limit per address; the login server counts failed logins
@@ -858,6 +865,7 @@ ${ADMIN_ALLOW}		limit_req zone=tibiaot_admin burst=60 nodelay;
 		limit_req zone=tibiaot_login burst=10 nodelay;
 		limit_req zone=tibiaot_create burst=3 nodelay;
 		limit_req zone=tibiaot_captcha burst=10 nodelay;
+		limit_req zone=tibiaot_names burst=10 nodelay;
 		limit_req zone=tibiaot_outfit burst=150 nodelay;
 		$php
 	}

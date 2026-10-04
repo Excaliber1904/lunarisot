@@ -34,7 +34,8 @@ class CreateCharacter
 		}
 
 		if(Player::where('name', '=', $name)->exists()) {
-			$errors['name'] = 'Character with this name already exist.';
+			// TibiaOT (owner, 2026-10-04: tell players clearly when a name is taken)
+			$errors['name'] = 'A character with this name already exists. Please pick another one.';
 			return false;
 		}
 

@@ -32,7 +32,9 @@ function checkName()
 	{
 		if(timeNow - lastSend < 1100)
 		{
-			eventId = setInterval('checkName()', 1100)
+			// TibiaOT: the function, not a string: the Content-Security-Policy blocks code in strings, so a quick second
+			// check never ran and the page kept the first answer ("Good" for a taken name)
+			eventId = setTimeout(checkName, 1100)
 			return;
 		}
 	}

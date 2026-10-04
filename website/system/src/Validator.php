@@ -242,6 +242,13 @@ class Validator
 			return false;
 		}
 
+		// TibiaOT (owner, 2026-10-04): staff-like and vulgar names are refused first, with their own message
+		// (plugins/lunaris-site/lib/NameFilter.php). Admins never get here: MyAAC skips this check for them.
+		if(function_exists('tibiaot_name_filter') && ($tibiaotRefused = tibiaot_name_filter($name)) !== null) {
+			self::$lastError = $tibiaotRefused;
+			return false;
+		}
+
 		$first_words_blocked = array_merge(["'", '-'], setting('core.create_character_name_blocked_prefix'));
 		foreach($first_words_blocked as $word) {
 			if($word == substr($name_lower, 0, strlen($word))) {
@@ -434,6 +441,12 @@ class Validator
 			return false;
 		}
 
+		// TibiaOT: no staff-like or vulgar nicknames (only checked when a nickname is set; admins may)
+		if(!admin() && function_exists('tibiaot_name_filter') && ($tibiaotRefused = tibiaot_name_filter($name)) !== null) {
+			self::$lastError = $tibiaotRefused;
+			return false;
+		}
+
 		return true;
 	}
 
@@ -458,6 +471,12 @@ class Validator
 
 		if(!preg_match("/[A-z ]{1,32}/", $name)) {
 			self::$lastError = 'Invalid rank name. Please use only a-Z, 0-9 and spaces.';
+			return false;
+		}
+
+		// TibiaOT: no staff-like or vulgar rank names (only checked when ranks are named; admins may)
+		if(!admin() && function_exists('tibiaot_name_filter') && ($tibiaotRefused = tibiaot_name_filter($name)) !== null) {
+			self::$lastError = $tibiaotRefused;
 			return false;
 		}
 

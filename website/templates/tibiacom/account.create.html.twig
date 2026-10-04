@@ -85,7 +85,9 @@
 			<div class="lx-field__input">
 				<input type="text" id="character_name" name="name" maxlength="{{ setting('core.create_character_name_max_length') }}" value="{{ name }}" autocomplete="off" />
 				<img id="character_indicator" class="lx-field__mark" src="images/global/general/{% if not save or errors.name is defined %}n{% endif %}ok.gif" alt="" style="display: none;" />
-				<span id="character_error" class="FormFieldError">{% if errors.name is defined %}{{ errors.name }}{% endif %}</span>
+				{# a name idea per click (plugins/lunaris-site: js/suggest-name.js shows it, lib/NameIdeas.php makes it) #}
+				<button type="button" class="lx-suggest" id="suggest_name" data-url="{{ getLink('suggest-name') }}" hidden>Suggest a Name</button>
+				<span id="character_error" class="FormFieldError" aria-live="polite">{% if errors.name is defined %}{{ errors.name }}{% endif %}</span>
 				<span class="lx-field__help">{{ setting('core.create_character_name_min_length') }} to {{ setting('core.create_character_name_max_length') }} characters: letters and spaces only, starting with a capital letter.{% if setting('core.create_character_name_monsters_check') and setting('core.create_character_name_spells_check') and setting('core.create_character_name_npc_check') %} It can't be the name of a monster or a spell, or contain an NPC's name.{% endif %}</span>
 			</div>
 		</div>
@@ -151,4 +153,5 @@
 	{% include 'tables.headline.html.twig' %}
 </form>
 {{ hook('HOOK_ACCOUNT_CREATE_AFTER_FORM') }}
-<script type="text/javascript" src="{{ constant('BASE_URL') }}tools/check_name.js"></script>
+<script type="text/javascript" src="{{ constant('BASE_URL') }}tools/check_name.js?v=2"></script>
+<script src="{{ constant('BASE_URL') }}plugins/lunaris-site/js/suggest-name.js"></script>

@@ -1,6 +1,6 @@
 {
 	"name": "LunarisOT Site",
-	"description": "The home page: before the launch the landing sections (launch countdown, Join in 3 steps, the four pillars, At a glance, the Founder packs) and then the news; from the launch the News Ticker and the news first. Also the Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it. Also /outfit: outfit and mount pictures drawn from the game client, animated (lib/Outfit.php). Also the Game Logins box on Account Management with Log Out Everywhere (lib/GameLogins.php, /game-logins). Also /support (lib/Support.php: topics, the ways to reach us, the FAQ of lib/Faq.php) and the contact inputs in one place (lib/Contact.php, Admin > Settings > LunarisOT Support, the Twig functions of hooks/twig.php).",
+	"description": "The home page: before the launch the landing sections (launch countdown, Join in 3 steps, the four pillars, At a glance, the Founder packs) and then the news; from the launch the News Ticker and the news first. Also the Server Info page built from deploy/SERVER-INFO.md (/server-info). MyAAC's Server Info (/ots-info) and Exp Stages (/exp-stages) pages redirect to it. Also /outfit: outfit and mount pictures drawn from the game client, animated (lib/Outfit.php). Also the Game Logins box on Account Management with Log Out Everywhere (lib/GameLogins.php, /game-logins). Also /support (lib/Support.php: topics, the ways to reach us, the FAQ of lib/Faq.php) and the contact inputs in one place (lib/Contact.php, Admin > Settings > LunarisOT Support, the Twig functions of hooks/twig.php). Also /suggest-name: character name ideas beside the name field of the sign-up and Create Character (lib/NameIdeas.php, js/suggest-name.js).",
 	"version": "1.0",
 	"author": "LunarisOT",
 	"contact": "",
@@ -29,6 +29,11 @@
 		"lunaris-site-twig": {
 			"type": "TWIG",
 			"file": "plugins/lunaris-site/hooks/twig.php"
+		},
+		"lunaris-site-suggest-name": {
+			"type": "STARTUP",
+			"file": "plugins/lunaris-site/hooks/suggest-name.php",
+			"priority": 1
 		}
 	},
 	"routes": {

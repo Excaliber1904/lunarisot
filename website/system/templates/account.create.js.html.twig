@@ -64,7 +64,8 @@
 		{
 			if(timeNow - lastSend < 1100)
 			{
-				eventId = setInterval('checkAccount()', 1100)
+				// TibiaOT: the function, not a string (the Content-Security-Policy blocks code in strings: the check never ran)
+				eventId = setTimeout(checkAccount, 1100)
 				return;
 			}
 		}
@@ -112,7 +113,7 @@
 		{
 			if(timeNow - lastSend < 1100)
 			{
-				eventId = setInterval('checkEmail()', 1100)
+				eventId = setTimeout(checkEmail, 1100)
 				return;
 			}
 		}
@@ -168,7 +169,7 @@
 		{
 			if(timeNow - lastSend < 1100)
 			{
-				eventId = setInterval('checkPassword()', 1100)
+				eventId = setTimeout(checkPassword, 1100)
 				return;
 			}
 		}

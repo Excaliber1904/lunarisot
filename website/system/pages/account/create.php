@@ -137,9 +137,9 @@ if($save)
 		}
 		else if (!config('account_login_by_email')) {
 			if (USE_ACCOUNT_NAME)
-				$errors['account'] = 'Account with this name already exist.';
+				$errors['account'] = 'An account with this name already exists.';
 			else
-				$errors['account'] = 'Account with this id already exist.';
+				$errors['account'] = 'An account with this number already exists.';
 		}
 	}
 

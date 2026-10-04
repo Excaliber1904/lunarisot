@@ -54,6 +54,12 @@ if($todo == 'save')
 		$errors[] = Validator::getLastError();
 		$guild_name = '';
 	}
+	// TibiaOT (owner, 2026-10-04): no staff-like or vulgar guild names (here, where a name is chosen: guild pages check
+	// existing names with Validator::guildName too, so the filter is not in there; admins may)
+	elseif(!admin() && ($tibiaotRefused = tibiaot_name_filter($guild_name)) !== null) {
+		$errors[] = $tibiaotRefused;
+		$guild_name = '';
+	}
 
 	if(!Validator::characterName($name)) {
 		$errors[] = 'Invalid character name format.';
@@ -73,7 +79,7 @@ if($todo == 'save')
 		$guild = new OTS_Guild();
 		$guild->find($guild_name);
 		if($guild->isLoaded()) {
-			$errors[] = 'Guild <b>'.$guild_name.'</b> already exist. Select other name.';
+			$errors[] = 'A guild named <b>'.$guild_name.'</b> already exists. Please pick another name.';
 		}
 	}
 
