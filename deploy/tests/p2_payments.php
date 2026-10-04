@@ -474,7 +474,8 @@ check($offers['founder']['until'] === '2026-12-12 00:00', 'Founder packs are sol
 $packs = array_map(fn($p) => [$p['name'], $p['cents'], $p['coins']], $offers['founder']['packs']);
 check($packs === ['f_crescent' => ['Crescent', 1999, 500], 'f_halfmoon' => ['Half Moon', 4999, 1300], 'f_fullmoon' => ['Full Moon', 9999, 2700]], 'the three moon packs of D17');
 $page = $b->get(SITE . '/founder')['body'];
-check(str_contains($page, 'Become a Founder') && str_contains($page, 'the Cerberus Champion mount') && str_contains($page, '$99.99'), '/founder lists the packs and what they contain');
+// reward labels in Title Case like every label on the site (tibiaot_title, owner 2026-10-02; 754948c8)
+check(str_contains($page, 'Become a Founder') && str_contains($page, 'The Cerberus Champion Mount') && str_contains($page, '$99.99'), '/founder lists the packs and what they contain');
 $before = coins(BUYER);
 $hm = purchase($b, BUYER, 'nowpayments', 'f_halfmoon');
 $f = founderRow((int)$hm['id']);
