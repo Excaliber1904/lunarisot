@@ -25,7 +25,7 @@ Everyone here is welcome. Play, explore and help us find what's broken.
 
 ## What to Test
 - Quests, NPCs, bosses: tell us what doesn't work like the real game.
-- The Lunaris Client and its Helper, on PC and Android.
+- The Lunaris Client: its Helper and its own Wheel of Destiny.
 - Moon Hunts, the store, the website.
 
 ## Report It

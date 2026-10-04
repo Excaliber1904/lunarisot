@@ -33,7 +33,7 @@ it), real play by a player (mid-game, not the tutorial), and end on the date and
 | 0:36-0:48 | "Moon Hunts" / "Earned, never sold." | Orion in the Adventurers' Guild, the hunt window, a claim, the rank up, the Crimson Fang mount |
 | 0:48-0:58 | "The Hall of Fame" / "Be the first. Stay there for good." | The fireworks on a test character reaching level 100 (`/addskill`), framed without the Server Log (before the launch its line ends in "(beta)"), then the website's Hall of Fame page |
 | 0:58-1:06 | "Premium free for everyone." / "VIP: comfort and looks only." | The Celestial Avenger on a Pegasus, riding through a city |
-| 1:06-1:14 | "Our own client, on PC and Android." | The Lunaris Client's Helper window, then the same character on a phone (the emulator `LunarisPhone` or a real phone) |
+| 1:06-1:14 | "Our own client, with its own Wheel of Destiny." | The Lunaris Client's Helper window, then its Wheel of Destiny |
 | 1:14-1:20 | "No bots. No wipes after the launch." | A calm hunt at sunset |
 | 1:20-1:30 | "Saturday 12 December 2026" / "00:00 US Eastern" / "[website]" / "Discord: [invite]" | The end card (`lunarisot-endcard-1280x720.png`) |
 
@@ -60,7 +60,7 @@ LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: an Optional Pv
 - Premium free for everyone; VIP is comfort and looks only
 - Moon Hunts: 63 hunts, an earned-only shop
 - The Hall of Fame: be the first, stay there for good
-- The Lunaris Client, our official client, with its own Wheel of Destiny (Android too)
+- The Lunaris Client, our official client, with its own Wheel of Destiny
 - No wipes after the launch
 
 Website: [website]

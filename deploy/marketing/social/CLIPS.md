@@ -54,10 +54,10 @@ the edit, not the TikTok download).
 
 ## 6. Two Clients, One Character
 
-- **Hook:** the same character logging in on a PC and then on an Android phone.
-- **Show:** the Lunaris Client on PC (open its Wheel of Destiny), the Standard Client, the phone (the same wheel, by touch).
-- **On screen:** "The Lunaris Client, our official client" / "The Standard Client: the classic experience" / "Android too" / "One account".
-- **Caption:** `Play on PC or on your phone, same character. Downloads on our website.`
+- **Hook:** the same character logging in with the Lunaris Client and then with the Standard Client.
+- **Show:** the Lunaris Client (open its Wheel of Destiny, then the Helper window), the Standard Client.
+- **On screen:** "The Lunaris Client, our official client" / "The Standard Client: the classic experience" / "One account".
+- **Caption:** `Two clients, one character: pick yours. Downloads on our website.`
 
 ## 7. Founder Packs: Only Until the Launch
 

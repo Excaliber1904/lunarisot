@@ -14,7 +14,6 @@ started by the owner). The texts: `deploy/marketing/out/` after `fill.php`; the 
 | **The host and the VPS** (Phase 6: recommendation, purchase, `install.sh`, HTTPS, backups with a tested restore, monitoring) | The website on its domain for the announcement (Tue 3 Nov); the game for the beta (Sat 14 Nov) | Phase 6 has not started (tracker: every row "todo") | Start the Phase 6 chat **this week**; buy the host by Fri 16 Oct |
 | **Live payments** (Stripe live; PayPal business with approval for "virtual in-game currency") | The Founder Packs on sale at the announcement (Tue 3 Nov); never sell in sandbox mode | PayPal's pre-approval takes an unknown time; Stripe asks for business details | Open both accounts **now**. If not live by Fri 30 Oct: announce without Founder Packs (`discord/01` message 3 waits) and start the sale when they are |
 | **Our own Canary build on the VPS** (the wheel's engine fixes, D54/D55) | The beta (Sat 14 Nov), at the latest the freeze (Thu 10 Dec) | It needs the VPS first (built on it, tracker Phase 6 row) and the wheel chat's work | If not ready for the beta: the beta runs Canary's official build; the wheel fixes go in before Thu 10 Dec or after the launch in a maintenance window |
-| **The Android update problem** (an updated app keeps the first install's files) | The first public APK: the downloads at the announcement | 🛑 owner decision open (tracker Phase 4 "an updated Android app keeps the first install's game files") | Decide (recommended there: a small change in the app's start-up), fix in the client chat before Tue 3 Nov, or keep the Android download hidden until fixed |
 | **The load test** (300 / 500 / 700 bots, 60 min) and `maxPlayers` | The stress test (Fri 4 Dec) | The owner pauses the engine side project first (tracker Phase 6) | Plan it right after the VPS exists (week of 26 Oct) |
 | **The status port's player count vs otservlist's rules** (4 per IP, no idle or training players) | Listing at the beta (Sat 14 Nov) | Not checked yet (launch kit finding) | Phase 6 chat checks it; a wrong count means an IP ban from the list |
 
@@ -28,7 +27,8 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [ ] **Start the Phase 6 chat** (host recommendation, VPS plan, load test plan, the status-port check) · Owner
 - [ ] **Open the payment accounts:** Stripe; PayPal business with the virtual-currency approval (`deploy/DEPLOY.md`
   "Payments") · Owner
-- [ ] **Back up the Android signing key** (`deploy/ltc/ANDROID.md`) · Owner
+- [ ] **Back up the Android signing key** (`deploy/ltc/ANDROID.md`): the app is paused (D66, 2026-10-04), but an
+  update to it can only ever be signed with this key · Owner
 - [ ] The Wheel of Destiny and login art chat (D52) and website chat 2 go on · chats
 - [ ] Look over the launch kit (`deploy/marketing/README.md`) · Owner
 
@@ -36,7 +36,8 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 
 - [x] **Buy the domain**: lunarisot.com bought 2026-10-03 at Cloudflare (paid to 2028-10-03, transfer lock on) · Owner
 - [ ] **Buy the host** (Phase 6's recommendation) · Owner
-- [ ] **Decide the Android update fix** (above) · Owner
+- [x] ~~Decide the Android update fix~~: not needed, the Android app is paused, no Android download at the launch
+  (D66, 2026-10-04) · Owner
 - [x] **The support address receives mail** (2026-10-03): support@lunarisot.com is your Google Workspace user, sending
   as "LunarisOT Support"; Google's MX and SPF, DKIM (google._domainkey, 2048-bit) and DMARC (p=none, reports to
   support@) are in DNS (checked); your test mail went in and the reply came out (tracker 79d6008e) · Owner
