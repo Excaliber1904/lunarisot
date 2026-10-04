@@ -1844,7 +1844,26 @@ Storage = {
 				StoneChest = 44015, -- 1: Kurt's chest opened
 				LevelTen = 44016, -- 1: the level-10 messages ran
 			},
-			GoblinMerchant = {},
+			GoblinMerchant = { -- LunarisOT (2026-10-04): Rafzan's six tasks (data-otservbr-global/lib/quests/goblin_merchant.lua); 44031-44050 kept for it
+				Questline = 44031, -- 1 from the first task taken: the quest shows in the Quest Log (stays 1; set again = refresh)
+				Advertising = 44032, -- 1 running, 2 three signs placed (report), 3 paid (rests 20 hours)
+				AdvertisingSigns = 44033, -- 0-3
+				AdvertisingDone = 44034, -- os.time() of the last payment
+				Perfume = 44035, -- 1 running, 2 a gatherer filled while running, 3 paid
+				PerfumeDone = 44037,
+				Guards = 44038,
+				GuardsHit = 44039, -- 0-3
+				GuardsDone = 44040,
+				Busy = 44041, -- 1 running, 2 the pond marked, 3 paid
+				BusyDone = 44043,
+				Destroy = 44044,
+				DestroyTrunks = 44045, -- 0-3
+				DestroyDone = 44046,
+				Kill = 44047,
+				KillCount = 44048, -- 0-5
+				KillDone = 44049,
+				-- 44036 and 44042 unused (each task owns three keys: state, counter, paid time); 44050 free
+			},
 			VenoreDailyTasks = {},
 		},
 		U10_10 = { -- update 10.10 - Reserved Storages 44101 - 44300

@@ -54,6 +54,7 @@ local questModules = {
 	"053_the_cradle_of_monsters", -- LunarisOT: mission 1 (Vasko)
 	"054_grimvale_quest", -- LunarisOT: An Ancient Feud (the Lion Sanctum)
 	"055_child_of_destiny", -- LunarisOT: the Isle of Destiny route
+	"057_goblin_merchant", -- LunarisOT: Rafzan's six tasks
 }
 
 local catalog = dofile(CORE_DIRECTORY .. "/lib/core/quests/catalog.lua")

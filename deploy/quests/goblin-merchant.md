@@ -12,6 +12,21 @@ each can be done again **20 hours after it was paid**; all six together pay **5,
 **500 paid tasks** give the secret achievement **Task Manager**. Level 0 (35 recommended for the two cave tasks),
 free accounts too, rope (and a shovel per TibiaWiki) and a mouldy cheese needed.
 
+## Built (game content chat, 2026-10-04)
+
+Built as designed (PATCHES row "Goblin Merchant Quest"; owner: D-GM1 and D-GM5 confirmed, the rest to confirm), with
+these differences, all from the review and the tests:
+- **Rafzan's quest code stands in front of his N3 block**: `tools/npc-audit/n3-apply.php` rewrites its block just
+  above the FocusModule line on every run, so code placed after `-- N3 END` would swap places with it later.
+- **The Quest Log never shows "Goblin Merchant" completed** (`endStorageId` = the Questline key, which stays 1), as
+  real Tibia; without it the quest read "completed" once all six were paid.
+- The item messages (the pond, the perfume's parts) come after the state change, so the engine's "Your questlog has
+  been updated." does not replace them on the screen.
+- "about 1 hour" in the Quest Log (singular).
+- Tests: a summoned marsh stalker is a monster's summon (on our Optional PvP world the bot cannot hit a player's
+  summon), and its master is removed only after the check; the last kill's "Your questlog has been updated." is
+  checked; the test kills' corpses are removed.
+
 ## Sources
 
 - **CipSoft transcript** (github.com/s2ward/tibia `data/npcs/text/Venore/Rafzan.txt`, fetched 2026-10-04): greeting,

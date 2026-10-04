@@ -35716,7 +35716,20 @@
 	<item id="17671" article="a" name="bottle with rat urine">
 		<attribute key="weight" value="100"/>
 	</item>
-	<item fromid="17672" toid="17675" article="a" name="perfume gatherer">
+	<!-- LunarisOT (2026-10-04, D-GM20): one entry each, TibiaWiki's look texts (the range read "filled with smelly goo" for all four) -->
+	<item id="17672" article="a" name="perfume gatherer">
+		<attribute key="description" value="It is partly filled. The second odour you need is black swamp gas"/>
+		<attribute key="weight" value="350"/>
+	</item>
+	<item id="17673" article="a" name="perfume gatherer">
+		<attribute key="description" value="It is partly filled. The third odour you need is a rotworm fart"/>
+		<attribute key="weight" value="350"/>
+	</item>
+	<item id="17674" article="a" name="perfume gatherer">
+		<attribute key="description" value="It is partly filled. The final odour you need is that of mouldy cheese"/>
+		<attribute key="weight" value="350"/>
+	</item>
+	<item id="17675" article="a" name="perfume gatherer">
 		<attribute key="description" value="It is filled with smelly goo"/>
 		<attribute key="weight" value="350"/>
 	</item>
@@ -35733,9 +35746,12 @@
 	<item id="17679" article="a" name="cracked stone">
 		<attribute key="primarytype" value="rocks"/>
 	</item>
+	<!-- LunarisOT (2026-10-04, D-GM10): the sign on a cracked stone (Goblin Merchant) stays 240 s, then the stone is free again -->
 	<item id="17680" article="an" name="advertisement sign">
 		<attribute key="primarytype" value="quest items"/>
 		<attribute key="weight" value="15"/>
+		<attribute key="duration" value="240"/>
+		<attribute key="decayTo" value="17679"/>
 	</item>
 	<item id="17681" article="a" name="black swamp gas"/>
 	<item id="17682" article="a" name="dead lost husher">
