@@ -206,7 +206,9 @@ not to undo one player's problem.
 3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It stops cron, the game
    server (players are saved and kicked), the login server and the website's PHP, writes a safety dump of the database
    as they left it (`backups/pre-restore-<time>.sql.gz`), replaces the database, checks every table is there and starts
-   everything again.
+   everything again. Players can log in as soon as Canary is up: to check a few characters first, turn on maintenance
+   mode in `config.lua` before the restore and off after the check (`deploy/LAUNCH-DAY.md`: 0.1 closes, 0.2 opens, F3
+   is a rollback in that order).
 4. If the safety dump fails, nothing is changed and everything is started again. If a later step fails, everything
    stays stopped and it prints the command that puts the safety dump back.
 5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install; (b) put the key from your
