@@ -1,7 +1,5 @@
-Hello {{ account }}!<br/>
-<br/>
-You requested to resend the verify Email on {{ config.lua.serverName }}!<br/>
-<br/>
-
-To verify your email address please click the link below:<br/>
-{{ verify_url|raw }}
+{# TibiaOT (wording review W-21) #}
+<p>Hello,</p>
+<p>Here is the link to confirm your <b>{{ config.lua.serverName }}</b> e-mail address:<br/>
+{{ verify_url|raw }}</p>
+<p>Didn't ask for it? Then you can ignore this e-mail.</p>

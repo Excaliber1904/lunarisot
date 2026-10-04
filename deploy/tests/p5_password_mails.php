@@ -23,6 +23,7 @@ $twig->addFunction(new \Twig\TwigFunction('getLink', static fn(string $page): st
 $twig->addFunction(new \Twig\TwigFunction('config', static fn(string $key) => ['lua' => ['serverName' => 'LunarisOT']][$key] ?? null));
 $twig->addFunction(new \Twig\TwigFunction('lunaris_contact', static fn(): string => '<a href="mailto:support@example.com">support@example.com</a>', ['is_safe' => ['html']]));
 $twig->addGlobal('config', ['lua' => ['serverName' => 'LunarisOT']]);
+$twig->addFilter(new \Twig\TwigFilter('urlencode', static fn($s): string => urlencode((string)$s))); // MyAAC's own (system/twig.php)
 $account = new class {
 	public function getName(): string
 	{
@@ -34,14 +35,16 @@ $secret = 'Sekret4Mail99';
 $values = ['account' => $account, 'ip' => '203.0.113.57', 'newEmail' => 'new@example.com', 'statusMsg' => '<small>note</small>',
 	'newPassword' => $secret, 'new_password' => $secret, 'password' => $secret];
 
+// the wording review's words (W-23): no account name (players never use the random one), "IP address", the date day first
+// with US Eastern
 $mails = [
-	'mail.password_changed.html.twig' => ['changed on', 'from the address 203.0.113.57', BASE_URL . 'account/lost'],
-	'mail.account.lost.new-password.html.twig' => ['<b>lunaris_tester</b>', 'was reset with the code', BASE_URL . 'account/manage'],
-	'mail.account.lost.new-email.html.twig' => ['<b>lunaris_tester</b>', 'was recovered with its recovery key', 'this is now its e-mail address'],
+	'mail.password_changed.html.twig' => ['changed on', 'US Eastern, from the IP address 203.0.113.57', BASE_URL . 'account/lost'],
+	'mail.account.lost.new-password.html.twig' => ['was reset with the code we sent to this e-mail address', BASE_URL . 'account/manage'],
+	'mail.account.lost.new-email.html.twig' => ['was recovered with its recovery key', 'this is now its e-mail address'],
 ];
 foreach ($mails as $template => $says) {
 	$html = $twig->render($template, $values);
-	check(!str_contains($html, $secret), "$template: no password in the e-mail");
+	check(!str_contains($html, $secret) && !str_contains($html, 'lunaris_tester'), "$template: no password and no account name in the e-mail");
 	$missing = array_filter($says, static fn(string $s): bool => !str_contains($html, $s));
 	check($missing === [] && str_contains($html, 'Every remembered device and every game login was logged out')
 		&& str_contains($html, 'support@example.com') && str_contains($html, 'Staff never ask for your password.'),
@@ -51,10 +54,19 @@ foreach (['account/lost/finish.new-password.html.twig' => 'Your password has bee
 	$html = $twig->render($template, $values);
 	check(!str_contains($html, $secret) && str_contains($html, $says) && str_contains($html, '<small>note</small>'), "$template: the page says it is done, never shows the password");
 }
-// templates MyAAC still sends: they never had the password, and still do not
-foreach (['mail.account.verify.html.twig', 'account.welcome_mail.html.twig'] as $template) {
-	$html = $twig->render($template, ['account' => 'lunaris_tester'] + $values + ['verify_url' => BASE_URL . 'account/confirm-email/x']); // here the account is its name
-	check(!str_contains($html, $secret), "$template: no password");
+// templates MyAAC still sends: they never had the password, and still do not; their words (wording review W-20 to W-24)
+$says = [
+	'mail.account.verify.html.twig' => ['Please confirm your e-mail address with this link:', BASE_URL . 'account/confirm-email/x', 'You can log in once it is confirmed.'],
+	'mail.account.resend-email-verify.html.twig' => ['Here is the link to confirm your <b>LunarisOT</b> e-mail address:', BASE_URL . 'account/confirm-email/x'],
+	'account.welcome_mail.html.twig' => ['Your account is ready.', BASE_URL . 'downloads', BASE_URL . 'server-info', 'staff never ask for it', 'support@example.com', 'See you in the game!'],
+	'mail.account.lost.code.html.twig' => ['Open this link to choose a new one:', 'enter this code: <b>C0DE1234</b>', 'your password stays as it is'],
+	'mail.account.register.html.twig' => ['Here is the recovery key of your', '<b>KEY123</b>', 'Keep it somewhere safe.'],
+];
+foreach ($says as $template => $lines) {
+	$html = $twig->render($template, ['account' => 'lunaris_tester', 'verify_url' => BASE_URL . 'account/confirm-email/x', 'newCode' => 'C0DE1234', 'nick' => 'Bot Tester', 'recovery_key' => 'KEY123'] + $values); // here the account is its name
+	$missing = array_filter($lines, static fn(string $s): bool => !str_contains($html, $s));
+	check(!str_contains($html, $secret) && !str_contains($html, '****') && (!str_contains($html, 'lunaris_tester') || $template === 'account.welcome_mail.html.twig') && $missing === [],
+		"$template: no password (not even masked), no account name, and the plain words" . ($missing ? ' (missing: ' . implode(' | ', $missing) . ')' : ''));
 }
 
 // the pages: the password is no longer handed to a template, and no message promises it by e-mail

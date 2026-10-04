@@ -1,5 +1,6 @@
 {# TibiaOT: never the password itself in an e-mail (client launch chat's findings (18)); what happened, in plain words #}
 <p>Hello,</p>
-<p>Your {{ config('lua')['serverName'] }} account <b>{{ account.getName() }}</b> was recovered with its recovery key: it has a new password, and this is now its e-mail address.</p>
+{# wording review W-23: no account name a player never uses #}
+<p>Your {{ config('lua')['serverName'] }} account was recovered with its recovery key: it has a new password, and this is now its e-mail address.</p>
 <p>Log in with the new password you chose: <a href="{{ getLink('account/manage') }}">{{ getLink('account/manage') }}</a>. Every remembered device and every game login was logged out.</p>
 <p>If you did not do this, write to {{ lunaris_contact() }} right away. Staff never ask for your password.</p>

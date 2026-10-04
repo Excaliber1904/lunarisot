@@ -1,7 +1,6 @@
-<h3>Dear player,</h3>
-<p>Thanks for your registration at <a href="{{ constant('BASE_URL') }}"><b>{{ config.lua.serverName }}</b></a></p>
-<br/><br/>
-Your login details:
-<p>Account {% if constant('USE_ACCOUNT_NAME') %}name{% else %}number{% endif %}: <b>{{ account }}</b></p>
-<p>Password: <b>************</b> (hidden for security reasons)</p>
-<p>Kind Regards,</p>
+{# TibiaOT (wording review W-20): a welcome with the next steps, no account name a player never uses, no masked password #}
+<p>Hello,</p>
+<p>Welcome to <a href="{{ constant('BASE_URL') }}"><b>{{ config.lua.serverName }}</b></a>! Your account is ready. {% if config.account_login_by_email is defined and config.account_login_by_email %}You log in with this e-mail address, on the website and in the game.{% else %}You log in with your account {% if constant('USE_ACCOUNT_NAME') %}name{% else %}number{% endif %}, <b>{{ account }}</b>, on the website and in the game.{% endif %}</p>
+<p>Next: download the client at <a href="{{ getLink('downloads') }}">{{ getLink('downloads') }}</a> and read the rates and rules at <a href="{{ getLink('server-info') }}">{{ getLink('server-info') }}</a>.</p>
+<p>Keep your password to yourself: staff never ask for it. Didn't make this account? Write to {{ lunaris_contact() }}.</p>
+<p>See you in the game!<br/>The {{ config.lua.serverName }} team</p>

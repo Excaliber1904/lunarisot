@@ -4,7 +4,7 @@ use MyAAC\Models\AccountEmailVerify;
 
 defined('MYAAC') or die('Direct access not allowed!');
 
-$title = 'Resend Email';
+$title = 'Send the Confirmation Again'; // TibiaOT (wording review W-21)
 
 $errorWithBackButton = function ($msg) use ($twig) {
 	$errors = [$msg];
@@ -63,11 +63,11 @@ if (isset($_POST['submit']) && $_POST['submit'] == '1') {
 			'verify_url' => generateLink($verify_url, $verify_url, true)
 		));
 
-		if (_mail($account->getEMail(), configLua('serverName') . ' - Verify Account', $body_html)) {
+		if (_mail($account->getEMail(), 'Confirm your ' . configLua('serverName') . ' e-mail address', $body_html)) { // TibiaOT (W-21)
 			$message = "If account with this email exists - you will become an email with verification link.";
 			$showForm = false;
 		} else {
-			$message = "<p class='error'>An error occurred while sending email (<b>{$email}</b> )! Try again later. For Admin: More info can be found in system/logs/mailer-error.log</p>";
+			$message = "<p class='error'>" . tibiaot_mail_failed() . '</p>'; // TibiaOT (wording review W-16f): no file path for players
 		}
 	}
 	else {
