@@ -1,0 +1,85 @@
+diff --git a/modules/corelib/ui/uitable.lua b/modules/corelib/ui/uitable.lua
+index e1bae68..e289c8e 100644
+--- a/modules/corelib/ui/uitable.lua
++++ b/modules/corelib/ui/uitable.lua
+@@ -56,28 +56,40 @@ function UITable:onSetup()
+     end
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/html-deferred-style.diff): these styles are set a frame later; a table destroyed before
++-- that (its window closed right after it opened) has lost its table methods by then ("attempt to call method
++-- 'setHeaderRowStyle' (a nil value)")
++local function applyLater(self, methodName, fn)
++    addEvent(function()
++        if not self[methodName] or self:isDestroyed() then
++            return
++        end
++        fn()
++    end)
++end
++
+ -- Parse table related styles
+ function UITable:onStyleApply(styleName, styleNode)
+     for name, value in pairs(styleNode) do
+         if value ~= false then
+             if name == 'table-data' then
+-                addEvent(function()
++                applyLater(self, 'setTableData', function()
+                     self:setTableData(self:getParent():getChildById(value))
+                 end)
+             elseif name == 'column-style' then
+-                addEvent(function()
++                applyLater(self, 'setColumnStyle', function()
+                     self:setColumnStyle(value)
+                 end)
+             elseif name == 'row-style' then
+-                addEvent(function()
++                applyLater(self, 'setRowStyle', function()
+                     self:setRowStyle(value)
+                 end)
+             elseif name == 'header-column-style' then
+-                addEvent(function()
++                applyLater(self, 'setHeaderColumnStyle', function()
+                     self:setHeaderColumnStyle(value)
+                 end)
+             elseif name == 'header-row-style' then
+-                addEvent(function()
++                applyLater(self, 'setHeaderRowStyle', function()
+                     self:setHeaderRowStyle(value)
+                 end)
+             end
+diff --git a/modules/corelib/ui/uiwidget.lua b/modules/corelib/ui/uiwidget.lua
+index 42dce70..0cb68f7 100644
+--- a/modules/corelib/ui/uiwidget.lua
++++ b/modules/corelib/ui/uiwidget.lua
+@@ -50,6 +50,11 @@ local FOR_CTX = {
+     __values = nil
+ }
+ 
++-- Lunaris Client (deploy/ltc/fixes/html-deferred-style.diff): the dispatcher holds a Lua function only weakly, so the
++-- inherited styles' deferred calls are kept here until they ran (a garbage collection in between dropped them: "attempt
++-- to call an expired lua function from C++", and the style never reached the children)
++local pendingDeferred = {}
++
+ local function apply_for_ctx_to_new_tree(controller, html_insert_fn)
+     if not controller then return html_insert_fn() end
+     controller.__current_for_ctx = {
+@@ -215,9 +220,15 @@ function UIWidget:__applyOrBindHtmlAttribute(attr, value, isInheritable, control
+                 end
+             end
+ 
+-            g_dispatcher.deferEvent(function()
+-                method(self, value)
+-            end)
++            local deferred
++            deferred = function()
++                pendingDeferred[deferred] = nil
++                if not self:isDestroyed() then
++                    method(self, value)
++                end
++            end
++            pendingDeferred[deferred] = true
++            g_dispatcher.deferEvent(deferred)
+         elseif value ~= nil then
+             method(self, value)
+         end
