@@ -128,13 +128,10 @@ if ($Domain) {
 	# (downloaded once with the owner's approval); same login address and website as the game client
 	if (Test-Path "$R\otclient\4.1\otclient-windows-solution-opengl.zip") {
 		Write-Host "Client: building the Lunaris Client for https://$Domain"
-		# the Android app too when the signing key is on this PC (kept outside git, deploy/ltc/ANDROID.md)
+		# no Android app: paused by the owner (2026-10-04, D66: "lets halt for now ... we may continue in the future once we
+		# have a stable pc version"); build-ltc.ps1 -Android still works for when it comes back (deploy/ltc/ANDROID.md)
 		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out)
-		if (Test-Path "$env:USERPROFILE\LunarisOT-signing\lunaris-client-release.jks") {
-			$ltcArgs += '-Android'
-		} else {
-			Write-Host "Client: the Android app is skipped (no signing key in $env:USERPROFILE\LunarisOT-signing)"
-		}
+		Write-Host "Client: the Android app is paused (D66): no APK is built"
 		& powershell.exe @ltcArgs
 		if ($LASTEXITCODE -ne 0) { throw "Lunaris Client build failed" }
 	} else {

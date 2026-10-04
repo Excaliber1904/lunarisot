@@ -203,12 +203,9 @@ $facts['client.wheel'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/'(Wheel of Destiny[^']*)'/");
 	return fact($m[1], $dl, $n);
 };
-$facts['client.android-wheel'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/'(The same Wheel of Destiny[^']*)'/");
-	return fact($m[1], $dl, $n);
-};
-$facts['client.android'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/\['(Android [^']+)'/");
+// the Android app is paused (owner, 2026-10-04, D66): the Downloads page's Android card is greyed out with this line
+$facts['client.android-paused'] = function () use ($dl) {
+	[$m, $n] = find($dl, "/'(Paused for now:[^']*)'/");
 	return fact($m[1], $dl, $n);
 };
 

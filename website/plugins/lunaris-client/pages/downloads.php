@@ -47,6 +47,7 @@ echo (static function (): string {
 .dl-client .facts { font-size: 11px; color: #6b5a3e; }
 .dl-client .dl-btn { margin-top: auto; font-size: 13px; }
 .dl-client .sum { min-height: 26px; font-family: Consolas, monospace; font-size: 10px; word-break: break-all; color: #6b5a3e; }
+.dl-client.dl-paused { filter: grayscale(1); opacity: .7; }
 .dl-option { display: flex; flex-direction: column; gap: 4px; border: 1px solid #C9AE82; border-radius: 5px; padding: 7px; background: #FAF0DC; }
 .dl-option.best { border-color: #2e7d32; box-shadow: inset 3px 0 0 #2e7d32; }
 .dl-option .opt-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
@@ -106,6 +107,13 @@ echo (static function (): string {
 		'android-sounds' => ['With Sounds', false, 'Every game sound and music, as on a PC.', 4],
 	];
 	$androidFiles = array_filter(array_intersect_key($files, $options));
+	if (Downloads::ANDROID_PAUSED) {
+		// paused by the owner (2026-10-04, D66: "gray it out as unavailable ... we may continue in the future once we have a
+		// stable pc version"): greyed out, one plain line, no download
+		$cards .= '<div class="dl-client dl-wide dl-paused"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Unavailable</span></div></div>'
+			. '<ul><li class="dl-note">' . $e('Paused for now: we are finishing the PC client first.') . '</li></ul>'
+			. '<a class="dl-btn lx-btn lx-btn--block lx-btn--off" aria-disabled="true">Unavailable</a></div>';
+	}
 	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and Tablets</span></div></div><ul>';
 	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'The same Helper as on a PC', 'The same Wheel of Destiny, made for touch'] : ['Play on the go'] as $p) {
 		$android .= '<li>' . $e($p) . '</li>';
@@ -133,14 +141,16 @@ echo (static function (): string {
 	} else {
 		$android .= '<ul><li class="dl-note">First version: tell us what looks wrong</li></ul>';
 	}
-	$cards .= $android . '</div>';
+	if (!Downloads::ANDROID_PAUSED) {
+		$cards .= $android . '</div>';
+	}
 	$html .= Ui::box('Downloads', '<p class="dl-intro">Pick a client, download it and log in with your ' . $e($server) . ' account. Nothing else to install, no IP changer.</p><div class="dl-clients">' . $cards . '</div>');
 
 	// ------------------------------------------------------------------------------------------ steps
 	$steps = [
 		[3505, 'Create an Account', 'On this website: <a href="account/create">Create Account</a>.'],
 		[3503, 'Download', 'Pick a client above.'],
-		[2854, 'Unzip and Start', 'PC: unzip anywhere and start the program named on the card. Phone: open the file and allow the install.'],
+		[2854, 'Unzip and Start', 'Unzip anywhere and start the program named on the card.'],
 		[2972, 'Log In', 'With your e-mail address and password.'],
 	];
 	$stepHtml = '';
@@ -155,7 +165,7 @@ echo (static function (): string {
 		'Up to 2 characters online at once, each played by hand.',
 		'Helpers are allowed only as built into the Lunaris Client: its Helper attacks monsters only while you are at the keyboard.',
 		'Other bots, cavebots and macros are not allowed.',
-		'To update, unzip over the old folder (phone: install the new app over the old one): your settings stay.',
+		'To update, unzip over the old folder: your settings stay.',
 		'Problems? Ask in the Help channel in the game, or say !commands.',
 	];
 	$list = '<ul class="dl-good">';

@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:49 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:48 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -34,25 +34,23 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 
 | Fact | Value | Source |
 |---|---|---|
-| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:95 |
-| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:94 |
-| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:95 |
-| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:97 |
-| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:97 |
-| `client.android` | Android 5 or newer, 64-bit phone | website/plugins/lunaris-client/pages/downloads.php:113 |
-| `client.android-wheel` | The same Wheel of Destiny, made for touch | website/plugins/lunaris-client/pages/downloads.php:110 |
+| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:96 |
+| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:95 |
+| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:96 |
+| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:98 |
+| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:98 |
+| `client.android-paused` | Paused for now: we are finishing the PC client first. | website/plugins/lunaris-client/pages/downloads.php:114 |
 
 - **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
   card on the Downloads page, badge "Recommended". CipSoft's 15.11 client is the **Standard Client**, badge "Classic
   Experience": never "the official client", never "recommended". `check-facts.php` fails a text that calls the
   Standard Client recommended.
 - **The Wheel of Destiny** is in the Lunaris Client now, with the Gem Atelier and the Fragment Workshop (D59; the
-  Downloads page lists them). It is also in the Standard Client. On Android it is "the same Wheel of Destiny, made for
-  touch" (the Downloads page's Android card; tested by touch on the emulator, the wheel chat, 2026-10-03; a test on a
-  real phone is still to do).
+  Downloads page lists them). It is also in the Standard Client.
 - **The self-update** (the Lunaris Client updating itself) is still a todo (D44): don't promise it.
-- **Android:** the Lunaris Client for phones, two downloads (with and without sounds, D34), "first version" on the
-  Downloads page.
+- **Android: paused** (owner, D66, 2026-10-04: "lets halt for now ... we may continue in the future once we have a
+  stable pc version"). The Downloads page's Android card is greyed out "Unavailable" with the line above, and no APK is
+  offered. Promise no Android app and no phone play; the website itself still works on phones.
 - **Download sizes change with every build:** don't quote them in texts; link the Downloads page.
 
 ## The Launch Moment

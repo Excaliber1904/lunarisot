@@ -9,6 +9,10 @@ namespace LunarisClient;
 
 final class Downloads
 {
+	/** The Android app is paused (owner, 2026-10-04, D66: "lets stop updating or doing anything with the android part.
+	 *  lets gray it out as unavailable in website"): its card is greyed out and no APK is listed, even one left in files/. */
+	public const ANDROID_PAUSED = true;
+
 	/** The clients, in the order the page shows them; "pattern" finds the newest matching file in files/. */
 	public const CLIENTS = [
 		'official' => ['pattern' => 'LunarisOT-client.zip'],
@@ -32,6 +36,10 @@ final class Downloads
 		$changed = false;
 		$result = [];
 		foreach (self::CLIENTS as $key => $client) {
+			if (self::ANDROID_PAUSED && str_starts_with($key, 'android')) {
+				$result[$key] = null;
+				continue;
+			}
 			$files = glob(self::dir() . $client['pattern']) ?: [];
 			usort($files, fn($a, $b) => filemtime($b) <=> filemtime($a));
 			$path = $files[0] ?? null;
