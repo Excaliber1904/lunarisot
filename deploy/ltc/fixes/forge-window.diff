@@ -81,7 +81,7 @@ index 7f18bda..dac1324 100644
            <div class="conversion-wrapper">
              <div class="conversion-column">
 diff --git a/modules/game_forge/game_forge.lua b/modules/game_forge/game_forge.lua
-index 09b909e..8d39dce 100644
+index 09b909e..5294508 100644
 --- a/modules/game_forge/game_forge.lua
 +++ b/modules/game_forge/game_forge.lua
 @@ -1,6 +1,24 @@
@@ -109,7 +109,35 @@ index 09b909e..8d39dce 100644
  local cloneValue = Helpers.cloneValue
  local replaceTableContents = Helpers.replaceTableContents
  local normalizeClassPriceEntries = Helpers.normalizeClassPriceEntries
-@@ -42,17 +60,39 @@ function ForgeController:onGameStart()
+@@ -12,19 +30,22 @@ local normalizeTierPriceEntries = Helpers.normalizeTierPriceEntries
+ ForgeController.callbacks = {}
+ 
+ -- scheduleEvent holds callbacks weakly; cancel every pending event before callbacks is dropped
+-ForgeController.events = {}
++-- Lunaris Client (forge-window.diff, client launch chat 2026-10-04): a name of its own. "events" is the module
++-- Controller's table of game signal handlers (modulelib/controller.lua), so the terminate below called removeEvent
++-- on those handlers ("attempt to call method 'cancel'") and the module failed to unload at every exit
++ForgeController.timerEvents = {}
+ 
+ local function scheduleForgeEvent(name, callback, delay)
+-    removeEvent(ForgeController.events[name])
++    removeEvent(ForgeController.timerEvents[name])
+     local event = scheduleEvent(callback, delay)
+-    ForgeController.events[name] = event
++    ForgeController.timerEvents[name] = event
+     return event
+ end
+ 
+ local function removeForgeEvents()
+-    for name, event in pairs(ForgeController.events) do
++    for name, event in pairs(ForgeController.timerEvents) do
+         removeEvent(event)
+-        ForgeController.events[name] = nil
++        ForgeController.timerEvents[name] = nil
+     end
+ end
+ 
+@@ -42,17 +63,39 @@ function ForgeController:onGameStart()
          
          -- Store event callbacks to prevent garbage collection
          self.callbacks.onBrowseForgeHistory = onBrowseForgeHistory
@@ -155,7 +183,7 @@ index 09b909e..8d39dce 100644
          })
  
          if not ForgeButton then
-@@ -62,6 +102,10 @@ function ForgeController:onGameStart()
+@@ -62,6 +105,10 @@ function ForgeController:onGameStart()
                  end)
          end
          self.currentTab = 'conversion'
@@ -166,7 +194,7 @@ index 09b909e..8d39dce 100644
      else
          -- Store unload callback
          self.callbacks.unloadModule = function()
-@@ -88,8 +132,7 @@ local function resetInfo()
+@@ -88,8 +135,7 @@ local function resetInfo()
      ForgeController.fusion.isConvergence = false
      ForgeController.fusion.canTransfer = false
      ForgeController.fusion.canFusion = false
@@ -176,7 +204,7 @@ index 09b909e..8d39dce 100644
      ForgeController.fusion.dustLabel = ForgeController.fusion.dust
      replaceTableContents(ForgeController.fusion.currentList, ForgeController.fusion.items)
      ForgeController.showResult = false
-@@ -107,6 +150,117 @@ function ForgeController:handleDescription(currentType)
+@@ -107,6 +153,117 @@ function ForgeController:handleDescription(currentType)
      Helpers.handleDescription(ForgeController, currentType)
  end
  
@@ -294,7 +322,7 @@ index 09b909e..8d39dce 100644
  function ForgeController:show(skipRequest)
      if not g_game.getFeature(GameForgeConvergence) then
          return ForgeController:hide()
-@@ -122,8 +276,10 @@ function ForgeController:show(skipRequest)
+@@ -122,8 +279,10 @@ function ForgeController:show(skipRequest)
      end
  
      if not skipRequest then
@@ -305,7 +333,7 @@ index 09b909e..8d39dce 100644
  
      self.ui:centerIn('parent')
      self.ui:show()
-@@ -148,9 +304,9 @@ function ForgeController:hide()
+@@ -148,9 +307,9 @@ function ForgeController:hide()
      if ForgeButton then
          ForgeButton:setOn(false)
      end
@@ -318,7 +346,7 @@ index 09b909e..8d39dce 100644
      self.ui = nil
  end
  
-@@ -205,12 +361,40 @@ ForgeController.baseSelected = {
+@@ -205,12 +364,40 @@ ForgeController.baseSelected = {
  }
  
  function ForgeController:onInit()
@@ -359,7 +387,7 @@ index 09b909e..8d39dce 100644
  
      -- Clean up all stored callbacks
      if ForgeController.callbacks then
-@@ -237,42 +421,35 @@ function ForgeController:terminate()
+@@ -237,42 +424,35 @@ function ForgeController:terminate()
      end
  end
  
@@ -423,7 +451,7 @@ index 09b909e..8d39dce 100644
          end
      end
  
-@@ -320,15 +497,25 @@ function ForgeController:closeResult()
+@@ -320,15 +500,25 @@ function ForgeController:closeResult()
  end
  
  function ForgeController:forgeAction(isTransfer)
@@ -450,7 +478,7 @@ index 09b909e..8d39dce 100644
  
      if isTransfer then
          if ForgeController.currentExaltedCores < data.necessaryExaltedCores then return end
-@@ -339,10 +526,16 @@ function ForgeController:forgeAction(isTransfer)
+@@ -339,10 +529,16 @@ function ForgeController:forgeAction(isTransfer)
      local chanceImproved = false
      local reduceTierLoss = false
  
@@ -468,7 +496,7 @@ index 09b909e..8d39dce 100644
  
      -- Set a flag to indicate we're waiting for a result
      ForgeController.waitingForResult = true
-@@ -419,9 +612,12 @@ function ForgeController:resultSystemEvent()
+@@ -419,9 +615,12 @@ function ForgeController:resultSystemEvent()
              ForgeController.result.buttonLabel = "Next"
          end
  
@@ -482,7 +510,7 @@ index 09b909e..8d39dce 100644
              ForgeController.result.labelResult = "successful."
              ForgeController.result.color = Helpers.green
  
-@@ -429,7 +625,7 @@ function ForgeController:resultSystemEvent()
+@@ -429,7 +628,7 @@ function ForgeController:resultSystemEvent()
              ForgeController.result.leftItemId = -1
              ForgeController.result.leftTier = 0
          else
@@ -491,7 +519,7 @@ index 09b909e..8d39dce 100644
              ForgeController.result.labelResult = "failed."
              ForgeController.result.rightShader = "Outfit - ForgeFailed"
              ForgeController.result.leftShader = ""
-@@ -499,49 +695,57 @@ function forgeResultData(rawData)
+@@ -499,49 +698,57 @@ function forgeResultData(rawData)
  
  
      ForgeController.result.label = ""
@@ -589,7 +617,7 @@ index 09b909e..8d39dce 100644
          ForgeController.result.bonusAction = ForgeController.callbacks.showBonusCallback
      end
  
-@@ -616,6 +820,18 @@ ForgeController.fusion.exaltedCoreImprovements = function(currentType)
+@@ -616,6 +823,18 @@ ForgeController.fusion.exaltedCoreImprovements = function(currentType)
      end
  end
  
@@ -608,7 +636,7 @@ index 09b909e..8d39dce 100644
  function ForgeController:toggleFusionMenu()
      self:resetTabsClip()
      self.currentTab = 'fusion'
-@@ -739,9 +955,11 @@ function ForgeController:handleSelect(data, item, isTransfer)
+@@ -739,9 +958,11 @@ function ForgeController:handleSelect(data, item, isTransfer)
      local prices = isConvergence and data.convergencePrices or data.prices
      ForgeController:getPrice(prices, item.id, data.selected.tier, isConvergence, isTransfer)
  
@@ -621,7 +649,7 @@ index 09b909e..8d39dce 100644
              ForgeController.fusion.canFusion = true
          end
      end
-@@ -765,6 +983,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+@@ -765,6 +986,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
      if not item then
          return
      end
@@ -633,7 +661,7 @@ index 09b909e..8d39dce 100644
  
      data.selectedTarget = cloneValue(item)
      local targetTier = 0
-@@ -782,7 +1005,9 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+@@ -782,7 +1008,9 @@ function ForgeController:handleSelectTarget(item, isTransfer)
          data.selectedTarget.rarityClipObject = rarityClipObject
      end
  
@@ -644,7 +672,7 @@ index 09b909e..8d39dce 100644
  
      if ForgeController.rawPrice > 0 and ForgeController.rawCurrentGold >= ForgeController.rawPrice then
          if isTransfer then
-@@ -791,9 +1016,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
+@@ -791,9 +1019,11 @@ function ForgeController:handleSelectTarget(item, isTransfer)
              end
              data.canTransfer = true
          else
@@ -658,7 +686,7 @@ index 09b909e..8d39dce 100644
                      data.canFusion = true
                  end
              else
-@@ -905,30 +1132,37 @@ function onOpenForge(data)
+@@ -905,30 +1135,37 @@ function onOpenForge(data)
          return
      end
      
@@ -700,7 +728,7 @@ index 09b909e..8d39dce 100644
  
      local shouldShow = not ForgeController.ui or ForgeController.ui:isDestroyed() or not ForgeController.ui:isVisible()
      if shouldShow then
-@@ -952,7 +1186,9 @@ function forgeData(data)
+@@ -952,7 +1189,9 @@ function forgeData(data)
      end
  
      ForgeController.fusion.grades = data.fusionGrades or {}
@@ -711,7 +739,7 @@ index 09b909e..8d39dce 100644
      ForgeController.fusion.dust = data.normalDustFusion or 100
      ForgeController.fusion.reduceTierLoss = data.fusionReduceTierLoss or 50
      ForgeController.fusion.chanceImproved = data.fusionChanceImproved or 15
-@@ -975,16 +1211,21 @@ function forgeData(data)
+@@ -975,16 +1214,21 @@ function forgeData(data)
      -- TRANSFER
  
      -- CONVERSION
@@ -737,7 +765,7 @@ index 09b909e..8d39dce 100644
      -- CONVERSION
  end
  
-@@ -1146,9 +1387,10 @@ function ForgeController.conversion.toggle(conversionType)
+@@ -1146,9 +1390,10 @@ function ForgeController.conversion.toggle(conversionType)
          return
      end
  
@@ -749,7 +777,7 @@ index 09b909e..8d39dce 100644
              return
          end
          g_game.forgeRequest(conversionType)
-@@ -1157,7 +1399,7 @@ function ForgeController.conversion.toggle(conversionType)
+@@ -1157,7 +1402,7 @@ function ForgeController.conversion.toggle(conversionType)
  
      if conversionType == ForgeController.conversion.types.SLIVER2CORE then
          local sliverBalance = player:getResourceBalance(ResourceTypes.FORGE_SLIVER) or 0
@@ -758,7 +786,7 @@ index 09b909e..8d39dce 100644
              return
          end
          g_game.forgeRequest(conversionType)
-@@ -1221,11 +1463,12 @@ local historyActionLabels = {
+@@ -1221,11 +1466,12 @@ local historyActionLabels = {
  }
  
  function onBrowseForgeHistory(page, lastPage, currentCount, historyList)
@@ -775,7 +803,7 @@ index 09b909e..8d39dce 100644
  
      ForgeController.history.currentPage = page
      ForgeController.history.lastPage = lastPage
-@@ -1255,7 +1498,8 @@ function ForgeController.history.onHistoryPreviousPage()
+@@ -1255,7 +1501,8 @@ function ForgeController.history.onHistoryPreviousPage()
          return
      end
  
@@ -785,7 +813,7 @@ index 09b909e..8d39dce 100644
  end
  
  function ForgeController.history.onHistoryNextPage()
-@@ -1266,5 +1510,6 @@ function ForgeController.history.onHistoryNextPage()
+@@ -1266,5 +1513,6 @@ function ForgeController.history.onHistoryNextPage()
          return
      end
  
