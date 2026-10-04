@@ -1,0 +1,114 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 0a3c55a..f7cac76 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -4425,6 +4425,31 @@ void Player::sendForgingData() const {
+ 	}
+ }
+ 
++// After items were added: the money, sliver and core balances, once, when the current task is done (adding items sent
++// the forge's whole price table and eleven balances after every single item)
++void Player::scheduleItemBalanceUpdate() {
++	if (!client || m_itemBalanceUpdatePending) {
++		return;
++	}
++	m_itemBalanceUpdatePending = true;
++	g_dispatcher().addEvent([playerId = getID()] {
++		if (const auto &player = g_game().getPlayerByID(playerId)) {
++			player->sendItemBalances();
++		}
++	}, __FUNCTION__);
++}
++
++void Player::sendItemBalances() {
++	m_itemBalanceUpdatePending = false;
++	if (!client) {
++		return;
++	}
++	client->sendResourceBalance(RESOURCE_INVENTORY_MONEY, getMoney());
++	const auto [sliverCount, coreCount] = getForgeSliversAndCores();
++	client->sendResourceBalance(RESOURCE_FORGE_SLIVER, sliverCount);
++	client->sendResourceBalance(RESOURCE_FORGE_CORES, coreCount);
++}
++
+ bool Player::hasCapacity(const std::shared_ptr<Item> &item, uint32_t count) const {
+ 	if (hasFlag(PlayerFlags_t::CannotPickupItem)) {
+ 		return false;
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index 36249c0..7cc42cf 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -330,6 +330,8 @@ public:
+ 	void sendItemsPrice() const;
+ 
+ 	void sendForgingData() const;
++	void scheduleItemBalanceUpdate();
++	void sendItemBalances();
+ 
+ 	bool addOfflineTrainingTries(skills_t skill, uint64_t tries);
+ 
+@@ -1716,6 +1718,7 @@ private:
+ 	uint64_t forgeDustLevel = 0;
+ 	bool m_forgeSessionOpen = false;
+ 	Position m_forgeSessionPosition;
++	bool m_itemBalanceUpdatePending = false;
+ 	int64_t lastFailedFollow = 0;
+ 	int64_t skullTicks = 0;
+ 	mutable int64_t m_lastKillTimeCache = 0;
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 180807e..2f52110 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -2779,8 +2779,10 @@ std::tuple<ReturnValue, uint32_t, uint32_t> Game::addItemBatch(const std::shared
+ 			ret = internalAddItem(destination->getTile(), item, INDEX_WHEREEVER, FLAG_NOLIMIT);
+ 		}
+ 
++		// (one money, sliver and core update after the batch: it sent the forge's whole price table and eleven balances
++		// after every item, two inventory walks each)
+ 		if (player && ret == RETURNVALUE_NOERROR) {
+-			player->sendForgingData();
++			player->scheduleItemBalanceUpdate();
+ 		}
+ 		if (ret != RETURNVALUE_NOERROR) {
+ 			break;
+@@ -2851,8 +2853,9 @@ ReturnValue Game::internalPlayerAddItem(const std::shared_ptr<Player> &player, c
+ 		ret = internalAddItem(player->getTile(), item, INDEX_WHEREEVER, FLAG_NOLIMIT);
+ 	}
+ 
++	// (one money, sliver and core update once the adds are done, as in addItemBatch)
+ 	if (ret == RETURNVALUE_NOERROR) {
+-		player->sendForgingData();
++		player->scheduleItemBalanceUpdate();
+ 	}
+ 
+ 	return ret;
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index dc9cade..9a25b42 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -1532,7 +1532,11 @@ void ProtocolGame::parsePacketFromDispatcher(NetworkMessage &msg, uint8_t recvby
+ 			parsePreyAction(msg);
+ 			break;
+ 		case 0xED:
+-			parseSendResourceBalance();
++			// (each request walks the inventory twice and answers with eleven messages: at most four a second)
++			if (OTSYS_TIME() - m_lastResourceBalanceRequest >= 250) {
++				m_lastResourceBalanceRequest = OTSYS_TIME();
++				parseSendResourceBalance();
++			}
+ 			break;
+ 		case 0xEE:
+ 			parseGreet(msg);
+diff --git a/src/server/network/protocol/protocolgame.hpp b/src/server/network/protocol/protocolgame.hpp
+index 9acb992..6488db1 100644
+--- a/src/server/network/protocol/protocolgame.hpp
++++ b/src/server/network/protocol/protocolgame.hpp
+@@ -602,6 +602,8 @@ private:
+ 	// ProtocolGame instances are per-connection and handled on the connection thread,
+ 	// so the fine-grained throttle here does not require cross-thread synchronization.
+ 	uint64_t m_nextPartyAnalyzerUpdate = 0;
++	// the client's resource balance request (0xED): at most one every 250 ms
++	int64_t m_lastResourceBalanceRequest = 0;
+ 
+ 	void sendOpenStash();
+ 	void parseStashWithdraw(NetworkMessage &msg);
