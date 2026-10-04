@@ -213,8 +213,10 @@ The stress test ends at the 06:00 save. Then every character except staff is del
   Then post `discord/06-last-week.md` (Monday) and publish `news/05-wipe-done.md`.
   - **Check:** the bridge's dry run (`sudo -u www-data php /var/www/tibiaot/plugins/lunaris-discord/bridge.php --once --dry-run`)
     shows no error for the deaths webhook.
-- [ ] **A10 If you must undo the wipe: restore the backup.** Owner, VPS, Canary stopped:
-  `gunzip -c /opt/tibiaot/backups/<file>.sql.gz | sudo mariadb canary`, then A8.
+- [ ] **A10 If you must undo the wipe: restore the backup.** Owner, VPS:
+  `sudo /opt/tibiaot/setup/restore.sh --yes /opt/tibiaot/backups/<file>.sql.gz` (A4's file). It checks the file, keeps
+  a copy of the wiped database (`pre-restore-<time>.sql.gz`), puts the backup back, checks every table and starts
+  everything again (still closed from A2); then A8. DEPLOY.md "Restore".
 
 ## Part B: The Days Before (Mon 7 to Fri 11 December)
 
@@ -224,8 +226,9 @@ The stress test ends at the 06:00 save. Then every character except staff is del
   security and crash fixes (tracker Phase 6 "Upstream sync").
   - **Check:** after the deploy, the 06:00 restart's log has no `[warning]` or `[error]` about the settings.
 - [ ] **B2 Tue 8 Dec: the website on the VPS.** Owner:
-  - open the site under every other name (the bare IP, `www.` or not): each must redirect to the website's own address
-    (tracker Phase 5 chat 1 finding (20)), and its pictures load;
+  - open the site under every other name (`http://` + the bare IP, `http://www.`): each must redirect to the website's
+    own address (tracker Phase 5 chat 1 finding (20)), and its pictures load; `https://www.` only works with
+    Cloudflare's redirect rule (DEPLOY.md step 2), and `https://` + the bare IP is refused (no certificate for it);
   - after any plugin change: clear the caches (A8's command; tracker Phase 3 chat 1 finding (1));
   - the server lists: the status port answers (`sudo tibiaot status` prints players online), the listings show us.
 - [ ] **B3 Wed 9 Dec: one launch moment everywhere.** A chat on this PC:

@@ -243,8 +243,9 @@ reported; a crash that doesn't come back, a crash loop or a hang is. **A crash t
 Canary again within seconds) is posted once too, from systemd's journal: "Canary stopped by itself at 14:32
 (code=killed, status=11/SEGV)" or "(killed by the out-of-memory killer)"; the server save and `systemctl stop` are never
 reported. Details: `sudo journalctl -u tibiaot-canary -n 200`; give them to a chat. A stop reported at about 06:00 means
-Canary crashed while closing for the server save (check that the save happened). Every change is also written to
-`/var/log/tibiaot-health.log`.
+Canary crashed while closing for the server save (check that the save happened). A planned stop longer than 5 minutes
+(the wipe, maintenance) is posted as well, then "Recovered" when the game is back: expected, nothing to do (a restore
+stops cron, so nothing is posted during one). Every change is also written to `/var/log/tibiaot-health.log`.
 
 Turn the posts on (once):
 
