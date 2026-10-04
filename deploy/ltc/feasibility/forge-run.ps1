@@ -11,8 +11,10 @@
 # client's window at those window coordinates, so a click also goes through the client's own input path.
 # -RestoreOnly: a run that ended with "Forge Tester NOT put back" kept its copies (forge_suite_* tables); this puts them
 # back once the character is out of the game (the runner refuses to start while such copies exist).
+# -SetupOnly: only sets Forge Tester up at the forge (its rows copied, as for a run), e.g. for the phone test
+# (deploy/ltc/feasibility/phone.ps1 -Do login -Account @forge -Character "Forge Tester"); -RestoreOnly puts it back after.
 # -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in).
-param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 360)
+param([string]$Client = '', [switch]$RestoreOnly, [switch]$SetupOnly, [int]$Seconds = 360)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\forge\LunarisClient" }
@@ -52,6 +54,19 @@ function Restore-Character([string]$id) {
 	return "$name put back (item, storage and history rows difference; level, bank, dust: $check)"
 }
 
+# copies of the character's rows (put back by Restore-Character), then a level 300 Elite Knight in front of the
+# Adventurers' Guild's forge (experience for level L: (50 (L-1)^3 - 150 (L-1)^2 + 400 (L-1)) / 3; a knight's health,
+# mana and capacity: 185 / 90 / 470 at level 8, +15 / +5 / +25 a level) with 20 old forge history rows (round 4 pages
+# through them: conversions a minute apart, a day ago)
+function Set-UpCharacter([string]$id) {
+	Invoke-Sql "DROP TABLE IF EXISTS forge_suite_players; CREATE TABLE forge_suite_players AS SELECT * FROM players WHERE id = $id; DROP TABLE IF EXISTS forge_suite_items; CREATE TABLE forge_suite_items AS SELECT * FROM player_items WHERE player_id = $id; DROP TABLE IF EXISTS forge_suite_storage; CREATE TABLE forge_suite_storage AS SELECT * FROM player_storage WHERE player_id = $id; DROP TABLE IF EXISTS forge_suite_history; CREATE TABLE forge_suite_history AS SELECT * FROM forge_history WHERE player_id = $id"
+	Invoke-Sql "UPDATE players SET level = 300, experience = 441084800, vocation = 8, health = 4565, healthmax = 4565, mana = 1550, manamax = 1550, cap = 7770, town_id = 8, posx = 32208, posy = 32275, posz = 7 WHERE id = $id"
+	$day = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - 86400
+	# (oldest first, as a player's rows are written: the server lists them in the order they were added)
+	$rows = (20..1 | ForEach-Object { "($id, 2, 'Converted 60 dust to 3 slivers.', $(($day - $_ * 60) * 1000), 1)" }) -join ', '
+	Invoke-Sql "INSERT INTO forge_history (player_id, action_type, description, done_at, is_success) VALUES $rows"
+}
+
 # the test character and its account, the first time (the bot accounts' password: its hash is copied, never read)
 if ((Invoke-Sql "SELECT COUNT(*) FROM accounts WHERE email = '@forge'") -eq '0') {
 	Invoke-Sql "INSERT INTO accounts (name, email, password, type, premdays, lastday, creation, created, email_verified) SELECT 'forgetester', '@forge', password, type, premdays, lastday, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), email_verified FROM accounts WHERE email = '@bot10'"
@@ -67,6 +82,13 @@ if ($RestoreOnly) {
 	Write-Host (Restore-Character $id)
 	exit 0
 }
+if ($SetupOnly) {
+	if (Test-Copies) { throw 'copies of an earlier run are still kept (forge_suite_*): run forge-run.ps1 -RestoreOnly first' }
+	if (Test-Online) { throw "$name is online" }
+	Set-UpCharacter $id
+	Write-Host "$name is set up at the forge (rows copied): play it, then forge-run.ps1 -RestoreOnly once it is out of the game"
+	exit 0
+}
 if (Get-OurClient) { throw 'this test client is already running' }
 # (a new copy would overwrite the one an interrupted run kept: the character's real rows would be lost)
 if (Test-Copies) { throw 'copies of an earlier run are still kept (forge_suite_*): run forge-run.ps1 -RestoreOnly first' }
@@ -77,16 +99,8 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $dumps = "$env:LOCALAPPDATA\CrashDumps"
 $started = Get-Date
 
-# 1. copies of the character's rows, put back at the end
-Invoke-Sql "DROP TABLE IF EXISTS forge_suite_players; CREATE TABLE forge_suite_players AS SELECT * FROM players WHERE id = $id; DROP TABLE IF EXISTS forge_suite_items; CREATE TABLE forge_suite_items AS SELECT * FROM player_items WHERE player_id = $id; DROP TABLE IF EXISTS forge_suite_storage; CREATE TABLE forge_suite_storage AS SELECT * FROM player_storage WHERE player_id = $id; DROP TABLE IF EXISTS forge_suite_history; CREATE TABLE forge_suite_history AS SELECT * FROM forge_history WHERE player_id = $id"
-# a level 300 Elite Knight in front of the Adventurers' Guild's forge (experience for level L:
-# (50 (L-1)^3 - 150 (L-1)^2 + 400 (L-1)) / 3; a knight's health, mana and capacity: 185 / 90 / 470 at level 8, +15 / +5 / +25 a level)
-Invoke-Sql "UPDATE players SET level = 300, experience = 441084800, vocation = 8, health = 4565, healthmax = 4565, mana = 1550, manamax = 1550, cap = 7770, town_id = 8, posx = 32208, posy = 32275, posz = 7 WHERE id = $id"
-# 20 old forge history rows (round 4 pages through them): conversions a minute apart, a day ago (the copies put the
-# character's own rows back at the end)
-$day = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - 86400
-$rows = (1..20 | ForEach-Object { "($id, 2, 'Converted 60 dust to 3 slivers.', $(($day - $_ * 60) * 1000), 1)" }) -join ', '
-Invoke-Sql "INSERT INTO forge_history (player_id, action_type, description, done_at, is_success) VALUES $rows"
+# 1. copies of the character's rows, put back at the end; the character set up at the forge
+Set-UpCharacter $id
 
 # 2. the client: the suite's mod and the credentials (run only)
 $mod = "$client\mods\lunaris_forge_suite"

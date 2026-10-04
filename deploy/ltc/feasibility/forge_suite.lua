@@ -196,6 +196,15 @@ local tabs = {
 -- ------------------------------------------------------------------------------------------------- round 1: clicks
 local clickLog = {}
 local function round1()
+	-- (before the server first opens the forge at T+4: what the login brought. The forge's data message comes in the login
+	-- messages, before the module's game start runs; its handler missed it, so the window showed defaults)
+	check(3, 'r1_login_forge_data', function()
+		local c = F()
+		local conv = c and c.conversion
+		return conv ~= nil and conv.dustLimitKnown == true and conv.dustCap == 325 and c.exactPrices ~= nil, string.format(
+			'at login: dust limit known %s (%s), its maximum %s (325 expected), exact prices %s', tostring(conv and conv.dustLimitKnown),
+			tostring(conv and conv.dustMax), tostring(conv and conv.dustCap), tostring(c and c.exactPrices ~= nil))
+	end)
 	local R = 6
 	check(R, 'r1_window_open', function()
 		local w = forgeWindow()

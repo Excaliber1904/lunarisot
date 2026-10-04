@@ -51,7 +51,9 @@ function Push-Text([string]$devicePath, [string]$content) {
 	try { Adb @('push', "`"$local`"", $devicePath) | Out-Null } finally { [IO.File]::Delete($local) }
 	Adb @('shell', "chmod 644 $devicePath") | Out-Null
 }
-function Get-Log { return Adb @('shell', "cat $logFile 2>/dev/null") }
+# (no log yet right after an update unpacks the game files: an empty text, not a failure, or `login` stopped before
+# it removed the password file)
+function Get-Log { return Adb @('shell', "cat $logFile 2>/dev/null; true") }
 # the client's screen line ("[PHONE] screen ui W H window W H") and the window's place on the phone (the camera
 # cut-out shifts it): device = left + ui * scale
 function Get-Screen {
