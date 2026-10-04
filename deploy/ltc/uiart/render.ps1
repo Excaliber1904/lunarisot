@@ -39,6 +39,23 @@ foreach ($s in $steps) {
 	$s.corner = Rnd (18 * $u)
 	$s.badgeW = Rnd (78 * $u); $s.badgeH = Rnd (19 * $u); $s.badgeFont = 10.5 * $u; $s.badgeRadius = Rnd (3 * $u)
 	$s.track = Rnd (8 * $u)
+	# the login screen's parts (D68): text fields as tall as the buttons, the check box, the bottom bar, its icons and
+	# the green "online" dot
+	$s.fieldRadius = Rnd (4 * $u)
+	$s.check = Rnd (18 * $u); $s.checkRadius = Rnd (3 * $u)
+	$s.bar = Rnd (64 * $u)
+	$s.icon = Rnd (20 * $u)
+	$s.dot = Rnd (10 * $u)
+	$s.row = Rnd (64 * $u); $s.rowRadius = Rnd (6 * $u)
+}
+# the icons: Font Awesome Free 5.11.2 glyphs (the website's own copy, website/tools/webfonts; icons CC BY 4.0, credited
+# in deploy/ltc/LICENSES.txt), cream on nothing
+$fa = "$R\website\tools\webfonts"
+$icons = [ordered]@{
+	'options' = @('fas', 0xF013); 'sound' = @('fas', 0xF028); 'mute' = @('fas', 0xF6A9); 'whatsnew' = @('fas', 0xF005)
+	'discord' = @('fab', 0xF392); 'website' = @('fas', 0xF186); 'guides' = @('fas', 0xF518); 'exit' = @('fas', 0xF2F5)
+	# (Log Out on the character list's bar: back to Sign In, an arrow to the left)
+	'logout' = @('fas', 0xF060)
 }
 
 # --- the page: every part in a cell of its own, 8 px apart; $cells records where to cut
@@ -110,6 +127,34 @@ foreach ($s in $steps) {
 	Cell "track_$th" $tw $th "<div class=""box"" style=""width:${tw}px;height:${th}px;border-radius:$($th / 2)px;border:1px solid rgba(184,145,63,.78);background:rgba(5,8,22,.86)""></div>"
 	$fh = $th - 2; $fw = $fh + 10
 	Cell "fill_$fh" $fw $fh "<div class=""box"" style=""width:${fw}px;height:${fh}px;border-radius:$($fh / 2)px;background:linear-gradient(180deg,#f9e5a4 0%,#e3bc60 55%,#c08f38 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)""></div>"
+	# a text field (as tall as the buttons): dark, a blue-grey edge, gold when it has the focus
+	$fr = $s.fieldRadius; $fieldW = 2 * ($fr + 3) + 8
+	Cell "field_$bh" $fieldW $bh "<div class=""box"" style=""width:${fieldW}px;height:${bh}px;border-radius:${fr}px;border:1px solid #5a6aa8;background:rgba(5,8,22,.88);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)""></div>"
+	Cell "field_focus_$bh" $fieldW $bh "<div class=""box"" style=""width:${fieldW}px;height:${bh}px;border-radius:${fr}px;border:1px solid #d9b45a;background:rgba(5,8,22,.92);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(217,180,90,.25)""></div>"
+	# the check box: off, on (a gold tick), and the edge brighter under the mouse
+	$c = $s.check; $cr2 = $s.checkRadius
+	$tick = "<svg xmlns='http://www.w3.org/2000/svg' width='$c' height='$c' viewBox='0 0 18 18'><path d='M4.2 9.4l3.1 3.1 6.5-7' fill='none' stroke='#f0d68a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+	Cell "check_$k" $c $c "<div class=""box"" style=""width:${c}px;height:${c}px;border-radius:${cr2}px;border:1px solid #b8913f;background:rgba(5,8,22,.9)""></div>"
+	Cell "check_hover_$k" $c $c "<div class=""box"" style=""width:${c}px;height:${c}px;border-radius:${cr2}px;border:1px solid #f0d68a;background:rgba(5,8,22,.9)""></div>"
+	Cell "check_on_$k" $c $c "<div class=""box"" style=""width:${c}px;height:${c}px;border-radius:${cr2}px;border:1px solid #d9b45a;background:rgba(21,32,73,.95)""></div><div style=""position:absolute;left:0;top:0"">$tick</div>"
+	# the bottom bar: deep navy, a gold line on top with a faint glow under it (an 8 px middle repeated sideways)
+	$barH = $s.bar
+	Cell "bar_$barH" 16 $barH "<div class=""box"" style=""width:16px;height:${barH}px;background:linear-gradient(180deg,rgba(14,20,48,.96),rgba(7,11,29,.98));border-top:1px solid #b8913f;box-shadow:inset 0 1px 0 rgba(240,214,138,.15)""></div>"
+	# the green "online" dot with a soft glow
+	$d = $s.dot; $dc = $d + 8
+	Cell "dot_$k" $dc $dc "<div style=""position:absolute;left:4px;top:4px;width:${d}px;height:${d}px;border-radius:50%;background:#4caf50;box-shadow:0 0 $([int]($d * 0.6))px #4caf50""></div>"
+	# a character's row in the character list: navy, a faint gold edge; brighter under the mouse; chosen: lighter, gold
+	$rh = $s.row; $rr = $s.rowRadius; $rw = 2 * ($rr + 3) + 8
+	Cell "row_$rh" $rw $rh "<div class=""box"" style=""width:${rw}px;height:${rh}px;border-radius:${rr}px;border:1px solid rgba(184,145,63,.45);background:rgba(21,32,73,.82)""></div>"
+	Cell "row_hover_$rh" $rw $rh "<div class=""box"" style=""width:${rw}px;height:${rh}px;border-radius:${rr}px;border:1px solid rgba(240,214,138,.75);background:rgba(27,40,90,.88)""></div>"
+	Cell "row_on_$rh" $rw $rh "<div class=""box"" style=""width:${rw}px;height:${rh}px;border-radius:${rr}px;border:1px solid #f0d68a;background:rgba(40,58,122,.94);box-shadow:inset 0 0 0 1px rgba(240,214,138,.35)""></div>"
+	# the icons
+	$ic = $s.icon
+	foreach ($name in $icons.Keys) {
+		$family = $(if ($icons[$name][0] -eq 'fab') { 'FABrands' } else { 'FASolid' })
+		$glyph = '&#x{0:X};' -f $icons[$name][1]
+		Cell "icon_${name}_$k" $ic $ic "<div class=""box icon"" style=""width:${ic}px;height:${ic}px;font-family:'$family';font-size:$([int]($ic * 0.86))px"">$glyph</div>"
+	}
 }
 # stretched to their place (no frame): the card's sheen, the card's shadow (a frame of its own), the dark shade behind
 # the launch line, the glint that runs along the line while something loads
@@ -122,10 +167,15 @@ Cell 'glint' 256 16 "<div class=""box"" style=""width:256px;height:16px;backgrou
 $pageH = $y + $rowH + 8
 
 $latoUrl = 'file:///' + ($lato -replace '\\', '/')
+$faSolidUrl = 'file:///' + ("$fa\fa-solid-900.ttf" -replace '\\', '/')
+$faBrandsUrl = 'file:///' + ("$fa\fa-brands-400.ttf" -replace '\\', '/')
 $page = @"
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
 @font-face { font-family: 'Lato'; font-weight: 700; src: url('$latoUrl'); }
+@font-face { font-family: 'FASolid'; font-weight: 900; src: url('$faSolidUrl'); }
+@font-face { font-family: 'FABrands'; font-weight: 400; src: url('$faBrandsUrl'); }
+.icon { display: flex; align-items: center; justify-content: center; color: #f6ecd0; line-height: 1; }
 html, body { margin: 0; padding: 0; background: transparent; width: ${pageW}px; height: ${pageH}px; overflow: hidden; }
 .cell { position: absolute; overflow: hidden; }
 .cell svg { display: block; }
@@ -234,6 +284,72 @@ foreach ($s in $steps) {
 	[void]$o.AppendLine("  image-border-bottom: $([int]($s.track / 4))")
 	[void]$o.AppendLine('  phantom: true')
 	[void]$o.AppendLine('')
+	# a text field: Lato at the body size, the text in the middle of its height
+	$fieldFont = Rnd (14 * $s.u); $padX = Rnd (10 * $s.u); $padY = [int][Math]::Floor(($s.button - (Rnd ($fieldFont * 1.2))) / 2)
+	[void]$o.AppendLine("LunarisUiField$k < UITextEdit")
+	[void]$o.AppendLine("  height: $($s.button)")
+	[void]$o.AppendLine("  image-source: /images/lunaris/ui/field_$($s.button)")
+	[void]$o.AppendLine("  image-border: $($s.fieldRadius + 3)")
+	[void]$o.AppendLine('  ttf-font: lato-bold')
+	[void]$o.AppendLine("  ttf-font-size: $fieldFont")
+	[void]$o.AppendLine('  color: #eef1fb')
+	[void]$o.AppendLine("  padding: $padY $padX $padY $padX")
+	[void]$o.AppendLine('  selection-color: #ffffff')
+	[void]$o.AppendLine('  selection-background-color: #4a548c')
+	[void]$o.AppendLine('  text-align: left')
+	[void]$o.AppendLine('  $focus:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/field_focus_$($s.button)")
+	[void]$o.AppendLine('')
+	# the check box: the box at the left, in the middle of the height, the words after it
+	$checkFont = Rnd (14 * $s.u); $checkH = [Math]::Max($s.check, (Rnd ($checkFont * 1.3)))
+	[void]$o.AppendLine("LunarisUiCheck$k < UICheckBox")
+	[void]$o.AppendLine("  height: $checkH")
+	[void]$o.AppendLine("  image-source: /images/lunaris/ui/check_$k")
+	[void]$o.AppendLine("  image-rect: 0 $([int][Math]::Floor(($checkH - $s.check) / 2)) $($s.check) $($s.check)")
+	[void]$o.AppendLine('  ttf-font: lato-bold')
+	[void]$o.AppendLine("  ttf-font-size: $checkFont")
+	[void]$o.AppendLine('  color: #dfe4f6')
+	[void]$o.AppendLine('  text-align: left')
+	[void]$o.AppendLine("  text-offset: $($s.check + (Rnd (10 * $s.u))) 0")
+	[void]$o.AppendLine('  $hover !checked:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/check_hover_$k")
+	[void]$o.AppendLine('  $checked:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/check_on_$k")
+	[void]$o.AppendLine('')
+	# a square navy button with an icon in its middle (the icon is set per button: icon-source)
+	[void]$o.AppendLine("LunarisUiIconButton$k < UIButton")
+	[void]$o.AppendLine("  size: $($s.button) $($s.button)")
+	[void]$o.AppendLine("  image-source: /images/lunaris/ui/btn_navy_$($s.button)")
+	[void]$o.AppendLine("  image-border: $edgeW")
+	[void]$o.AppendLine('  icon-align: center')
+	[void]$o.AppendLine('  icon-color: #ffffff')
+	[void]$o.AppendLine('  $hover !disabled:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/btn_navy_hover_$($s.button)")
+	[void]$o.AppendLine('  $pressed:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/btn_navy_pressed_$($s.button)")
+	[void]$o.AppendLine('  $disabled:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/btn_navy_disabled_$($s.button)")
+	[void]$o.AppendLine('    icon-color: #ffffff66')
+	[void]$o.AppendLine('')
+	# a character's row: chosen ($focus, kept while the list has the focus) gold; the mouse over it, brighter
+	[void]$o.AppendLine("LunarisUiRow$k < UIWidget")
+	[void]$o.AppendLine("  height: $($s.row)")
+	[void]$o.AppendLine("  image-source: /images/lunaris/ui/row_$($s.row)")
+	[void]$o.AppendLine("  image-border: $($s.rowRadius + 3)")
+	[void]$o.AppendLine('  focusable: true')
+	[void]$o.AppendLine('  $hover !on:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/row_hover_$($s.row)")
+	[void]$o.AppendLine('  $on:')
+	[void]$o.AppendLine("    image-source: /images/lunaris/ui/row_on_$($s.row)")
+	[void]$o.AppendLine('')
+	[void]$o.AppendLine("LunarisUiBar$k < UIWidget")
+	[void]$o.AppendLine("  height: $($s.bar)")
+	[void]$o.AppendLine("  image-source: /images/lunaris/ui/bar_$($s.bar)")
+	[void]$o.AppendLine('  image-border-left: 2')
+	[void]$o.AppendLine('  image-border-right: 2')
+	[void]$o.AppendLine('  image-border-top: 3')
+	[void]$o.AppendLine('  image-border-bottom: 1')
+	[void]$o.AppendLine('')
 	[void]$o.AppendLine("LunarisUiFill$k < UIWidget")
 	[void]$o.AppendLine("  height: $($s.track - 2)")
 	[void]$o.AppendLine("  image-source: /images/lunaris/ui/fill_$($s.track - 2)")
@@ -251,7 +367,7 @@ $l = New-Object Text.StringBuilder
 [void]$l.AppendLine('-- (data/images/lunaris/ui, data/styles/42-lunaris-ui.otui). Used by modules/client_launch/ui.lua.')
 [void]$l.AppendLine('LunarisUiSteps = {')
 foreach ($s in $steps) {
-	[void]$l.AppendLine(("	{{ name = '{0}', u = {1}, button = {2}, pill = {3}, band = {4}, cap = {5}, cardRadius = {6}, cardBorder = {7}, corner = {8}, badgeW = {9}, badgeH = {10}, track = {11} }}," -f $s.name, (Px $s.u), $s.button, $s.pill, $s.band, $s.cap, $s.cardRadius, $s.cardBorder, $s.corner, $s.badgeW, $s.badgeH, $s.track))
+	[void]$l.AppendLine(("	{{ name = '{0}', u = {1}, button = {2}, pill = {3}, band = {4}, cap = {5}, cardRadius = {6}, cardBorder = {7}, corner = {8}, badgeW = {9}, badgeH = {10}, track = {11}, check = {12}, bar = {13}, icon = {14}, dot = {15}, row = {16} }}," -f $s.name, (Px $s.u), $s.button, $s.pill, $s.band, $s.cap, $s.cardRadius, $s.cardBorder, $s.corner, $s.badgeW, $s.badgeH, $s.track, $s.check, $s.bar, $s.icon, ($s.dot + 8), $s.row))
 }
 [void]$l.AppendLine('}')
 [void]$l.AppendLine('-- the card''s shadow picture (card_shadow, framed by 64): how far it reaches past the card on each side')

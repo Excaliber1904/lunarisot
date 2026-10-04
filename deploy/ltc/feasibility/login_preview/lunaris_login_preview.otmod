@@ -1,0 +1,10 @@
+Module
+  name: lunaris_login_preview
+  description: Lunaris Client login screen at several window sizes, for pictures (test only, never shipped; client launch chat)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1300
+  dependencies: [ corelib ]
+  scripts: [ login_preview ]
+  @onLoad: LoginPreview.init()

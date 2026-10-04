@@ -5,13 +5,15 @@
 # button pairs centred, every text inside its box, every part inside its card and the window. Never the owner's copy.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\launch-preview.ps1 -Client deploy\out\launch-ui\LunarisClient
 # Output: logs\launch-preview-<time>\ (<size>-<scenario>.png, geo.txt, summary.txt).
-param([Parameter(Mandatory = $true)][string]$Client, [int]$TimeoutSec = 600)
+# -Mod lunaris_login_preview takes the login screen's pictures the same way (modules/client_lunaris_screen, D68; build
+# with -TestMods deploy\ltc\feasibility\login_preview).
+param([Parameter(Mandatory = $true)][string]$Client, [int]$TimeoutSec = 600, [string]$Mod = 'lunaris_launch_preview')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $Client = (Resolve-Path $Client).Path
 if ($Client.TrimEnd('\') -eq "$R\deploy\out\LunarisClient") { throw 'not the owner''s copy: give a test build (-Out a folder of its own)' }
 $exe = "$Client\LunarisClient.exe"
-if (-not (Test-Path "$Client\mods\lunaris_launch_preview\launch_preview.lua")) { throw "no preview mod in $Client (build with -TestMods deploy\ltc\feasibility\launch_preview)" }
+if (-not (Test-Path "$Client\mods\$Mod")) { throw "no $Mod in $Client (build with -TestMods deploy\ltc\feasibility\<its folder>)" }
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$Client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 $log = "$Client\$compact.log"
@@ -124,7 +126,7 @@ foreach ($g in $geo) {
 foreach ($k in $rects.Keys) {
 	$f = $k -split ' '
 	$id = $f[2]
-	if ($id -notin @('logo', 'pill', 'line', 'status', 'card', 'band', 'continueButton', 'divider', 'pageLabel', 'heading', 'date', 'intro', 'stopText', 'progressTrack')) { continue }
+	if ($id -notin @('logo', 'pill', 'line', 'status', 'card', 'band', 'continueButton', 'divider', 'pageLabel', 'heading', 'date', 'intro', 'stopText', 'progressTrack', 'bar')) { continue }
 	$w = $windows["$($f[0]) $($f[1])"]
 	if (-not $w) { continue }
 	$r = $rects[$k]
@@ -134,7 +136,13 @@ foreach ($k in $rects.Keys) {
 # pairs: the same gap to the window's middle on both sides, the same size
 foreach ($k in $windows.Keys) {
 	$w = $windows[$k]
-	foreach ($pair in @(@('olderButton', 'newerButton'), @('exitButton', 'downloadsButton'), @('cornerLeft', 'cornerRight'))) {
+	# the login screen's bar: its left group (Options .. Guides) and right group (Website .. Exit) mirror each other
+	$o = $rects["$k optionsButton"]; $g = $rects["$k guidesButton"]; $s = $rects["$k websiteButton"]; $e = $rects["$k exitButton"]
+	if ($o -and $g -and $s -and $e) {
+		$outer = [Math]::Abs($o[0] - ($w - ($e[0] + $e[2]))); $innerEdge = [Math]::Abs(($g[0] + $g[2]) - ($w - $s[0]))
+		if ($outer -gt 1.01 -or $innerEdge -gt 1.01) { $problems += "$k the bar's two button groups are not mirrored (outer $outer, inner $innerEdge)" }
+	}
+	foreach ($pair in @(@('olderButton', 'newerButton'), @('exitButton', 'downloadsButton'), @('cornerLeft', 'cornerRight'), @('signCard', 'eventsCard'))) {
 		$a = $rects["$k $($pair[0])"]; $b = $rects["$k $($pair[1])"]
 		if (-not $a -or -not $b) { continue }
 		$leftGap = $w / 2 - ($a[0] + $a[2]); $rightGap = $b[0] - $w / 2

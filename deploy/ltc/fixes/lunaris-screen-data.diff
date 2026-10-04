@@ -1,0 +1,30 @@
+diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
+index e51c552..635fd31 100644
+--- a/modules/client_bottommenu/bottommenu.lua
++++ b/modules/client_bottommenu/bottommenu.lua
+@@ -232,6 +232,12 @@ function showLunarisEntry()
+     end
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/lunaris-screen-data.diff): the news and hints, for the login screen's Latest News
++-- card (modules/client_lunaris_screen hears of them through showLunarisEntry)
++function getLunarisEntries()
++    return lunarisEntries
++end
++
+ function loadLunarisEntries()
+     lunarisLoadEvent = nil
+     local news, hints -- nil = no answer yet; false/{} = nothing to show
+@@ -282,7 +288,11 @@ function loadLunarisEntries()
+                     news = {
+                         title = 'Latest News, ' .. os.date('%d %b %Y', tonumber(first.publishdate) or os.time()),
+                         text = plainText(first.headline) .. (Services.news and ' (click to read it)' or ''),
+-                        url = Services.news
++                        url = Services.news,
++                        -- Lunaris Client (deploy/ltc/fixes/lunaris-screen-data.diff): the headline and its date apart,
++                        -- for the login screen's Latest News card (modules/client_lunaris_screen)
++                        headline = plainText(first.headline),
++                        date = tonumber(first.publishdate)
+                     }
+                 end
+             end

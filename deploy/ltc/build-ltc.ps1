@@ -175,7 +175,16 @@ Edit-Text 'init.lua' '--websites = "http://localhost/?subtopic=accountmanagement
 Edit-Text 'init.lua' '--createAccount = "http://localhost/clientcreateaccount.php"' "createAccount = `"$WebsiteUrl/account/create`""
 # (hints and news: the login screen's panel, deploy/ltc/fixes/login-news-hints.diff; the same hints as the official
 # client's Hint panel)
-Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' "getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`""
+# (the login screen's links, modules/client_lunaris_screen, D68: the website, a lost password, the guides, the event
+# schedule and the Discord invite, which the website's config.ini holds: an empty one means no Discord button, as on
+# the website)
+$discordInvite = ''
+$siteConfig = "$R\website\templates\tibiacom\config.ini"
+if (Test-Path $siteConfig) {
+	$m = [regex]::Match([IO.File]::ReadAllText($siteConfig), '(?m)^social_discord\s*=\s*"([^"]*)"')
+	if ($m.Success -and $m.Groups[1].Value -match '^https://(discord\.gg|discord\.com/invite)/[A-Za-z0-9-]+$') { $discordInvite = $m.Groups[1].Value }
+}
+Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' ("getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`"," + "`n    website = `"$WebsiteUrl`", lostAccount = `"$WebsiteUrl/account/lost`", guides = `"$WebsiteUrl/server-info`", events = `"$WebsiteUrl/events`", discord = `"$discordInvite`", --./client_lunaris_screen")
 Edit-Regex 'init.lua' '(clientAssets = \{\s*enabled = )true' '${1}false'
 Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' ('["' + $LoginUrl + '"] = {' + "`n            port = $($loginUri.Port),")
 # plain HTTP only for an http:// address (local tests); https:// (the VPS) makes the client use HTTPS

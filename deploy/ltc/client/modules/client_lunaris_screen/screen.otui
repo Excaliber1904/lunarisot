@@ -1,0 +1,275 @@
+// LunarisOT's login screen (client launch chat, 2026-10-04; owner D68 "Build as pictured", and "readable ... fits well
+// with the background ... symmetrical"). Over the login painting: the logo on the moon, the Sign In card on the left and
+// the Events, Latest News and Boosted Today cards on the right (mirrored columns), the bar at the bottom. Places and
+// sizes are set in screen.lua from the window's size (the size steps of modules/client_launch/ui.lua). The order below
+// is the drawing order: every card's shadow first, then the cards, then their title bands.
+
+UIWidget
+  id: lunarisScreen
+  anchors.fill: parent
+  phantom: true
+  focusable: false
+
+  UIWidget
+    id: logo
+    image-source: /images/lunaris/logo
+    image-smooth: true
+    phantom: true
+
+  UIWidget
+    id: signShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: eventsShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: newsShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: boostedShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  // Sign In: the e-mail, the password, "Remember Me on This Device", Log In; under a gold line, a new player's way in
+  LunarisUiCardS
+    id: signCard
+
+    UIWidget
+      id: signSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: signCornerLeft
+      phantom: true
+
+    UIWidget
+      id: signCornerRight
+      phantom: true
+
+    UILabel
+      id: emailLabel
+      !text: tr('E-mail')
+      text-align: left
+      phantom: true
+
+    LunarisUiFieldS
+      id: emailField
+
+    UILabel
+      id: passwordLabel
+      !text: tr('Password')
+      text-align: left
+      phantom: true
+
+    LunarisUiFieldS
+      id: passwordField
+      text-hidden: true
+
+    // inside the empty password field when this computer is remembered (the field's placeholder is a style setting
+    // only; this shows the same words)
+    UILabel
+      id: passwordHint
+      !text: tr('Remembered on this device')
+      text-align: left
+      phantom: true
+      visible: false
+
+    LunarisUiCheckS
+      id: rememberBox
+      !text: tr('Remember Me on This Device')
+
+    LunarisUiGoldButtonS
+      id: loginButton
+      !text: tr('Log In')
+
+    UIButton
+      id: forgotLink
+      !text: tr('Forgot Password?')
+      text-align: center
+
+    UIWidget
+      id: signDivider
+      background-color: #b8913f66
+      phantom: true
+
+    UILabel
+      id: newHereLabel
+      !text: tr('New to LunarisOT?')
+      text-align: center
+      phantom: true
+
+    LunarisUiNavyButtonS
+      id: createButton
+      !text: tr('Create Account')
+
+  LunarisUiCardS
+    id: eventsCard
+
+    UIWidget
+      id: eventsSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: eventsCornerLeft
+      phantom: true
+
+    UIWidget
+      id: eventsCornerRight
+      phantom: true
+
+    UILabel
+      id: activeHeading
+      !text: tr('Active')
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: activeText
+      text-align: topLeft
+      phantom: true
+
+    UILabel
+      id: nextHeading
+      !text: tr('Next')
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: nextText
+      text-align: topLeft
+      phantom: true
+
+  LunarisUiCardS
+    id: newsCard
+
+    UIWidget
+      id: newsSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: newsCornerLeft
+      phantom: true
+
+    UIWidget
+      id: newsCornerRight
+      phantom: true
+
+    UILabel
+      id: newsTitle
+      text-align: topLeft
+      phantom: true
+
+    UILabel
+      id: newsText
+      text-align: topLeft
+      phantom: true
+
+  LunarisUiCardS
+    id: boostedCard
+
+    UIWidget
+      id: boostedSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: boostedCornerLeft
+      phantom: true
+
+    UIWidget
+      id: boostedCornerRight
+      phantom: true
+
+    UICreature
+      id: boostedCreature
+      phantom: false
+
+    UILabel
+      id: boostedCreatureName
+      text-align: top
+      phantom: true
+
+    UICreature
+      id: boostedBoss
+      phantom: false
+
+    UILabel
+      id: boostedBossName
+      text-align: top
+      phantom: true
+
+  LunarisUiBandS
+    id: signBand
+    !text: tr('Sign In')
+
+  LunarisUiBandS
+    id: eventsBand
+    !text: tr('Events')
+
+  LunarisUiBandS
+    id: newsBand
+    !text: tr('Latest News')
+
+  LunarisUiBandS
+    id: boostedBand
+    !text: tr('Boosted Today')
+
+  // the bar: the client's things on the left, our links and Exit on the right (the two groups equally wide), the
+  // players online in the middle
+  LunarisUiBarS
+    id: bar
+
+    LunarisUiIconButtonS
+      id: optionsButton
+      !tooltip: tr('Options')
+
+    LunarisUiIconButtonS
+      id: soundButton
+      !tooltip: tr('Sound')
+
+    LunarisUiIconButtonS
+      id: whatsNewButton
+      !tooltip: tr("What's New")
+
+    LunarisUiIconButtonS
+      id: guidesButton
+      !tooltip: tr('Guides')
+
+    UIWidget
+      id: onlineDot
+      phantom: true
+
+    UILabel
+      id: onlineLabel
+      text-align: left
+      phantom: true
+
+    LunarisUiIconButtonS
+      id: websiteButton
+      !tooltip: tr('Website')
+
+    LunarisUiIconButtonS
+      id: discordButton
+      !tooltip: tr('Discord')
+
+    LunarisUiNavyButtonS
+      id: exitButton
+      !text: tr('Exit')
+      icon-align: left

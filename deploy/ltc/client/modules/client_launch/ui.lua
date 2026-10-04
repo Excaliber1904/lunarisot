@@ -147,10 +147,11 @@ function U.artRect(w, h)
 	return math.floor((w - aw) / 2), math.floor((h - ah) / 2), aw, ah, s
 end
 
--- the moon in the window: its centre's height and its radius
-function U.moon(w, h)
+-- the moon in the window: its centre's height and its radius (the launch painting's, or another painting's moon given
+-- in its 2560 x 1440 picture)
+function U.moon(w, h, moonY, moonR)
 	local _, y, _, _, s = U.artRect(w, h)
-	return y + U.MOON_Y * s, U.MOON_R * s
+	return y + (moonY or U.MOON_Y) * s, (moonR or U.MOON_R) * s
 end
 
 -- a widget at a place in the window (the launch screens lay out everything themselves, from the window's size)

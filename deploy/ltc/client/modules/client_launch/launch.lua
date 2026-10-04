@@ -299,6 +299,10 @@ local function layoutCard(w, h, moonY, moonR)
 	-- the logo stays on the moon when the card fits under it; else it moves up, smaller, to make room
 	local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
 	local function roomUnder()
+		if view.browse then
+			-- (a dialog over the login screen: the whole window's height)
+			return h - 2 * margin - overhang - headTop
+		end
 		return h - margin - (logoY + logoH + P(16) + overhang) - headTop
 	end
 	local stopLines, partH
@@ -325,11 +329,16 @@ local function layoutCard(w, h, moonY, moonR)
 		end
 	end
 	U.place(child('logo'), logoX, logoY, logoW, logoH)
+	child('logo'):setVisible(not view.browse)
 
 	-- the card under the moon when there is room, never over the logo, never past the window's foot
 	local cardH = headTop + partH
 	local topMin = logoY + logoH + P(16) + overhang
 	local top = math.max(topMin, math.min(math.floor(moonY + moonR) + P(26) + overhang, h - margin - cardH))
+	if view.browse then
+		-- over the login screen it is a dialog: in the middle of the window
+		top = math.max(overhang + margin, math.floor((h - cardH) / 2))
+	end
 	local x = math.floor(w / 2 - cw / 2)
 	U.place(card, x, top, cw, cardH)
 	local shadow = LunarisUiShadow
@@ -473,6 +482,9 @@ local function layout()
 	end
 	local ax, ay, aw, ah = U.artRect(w, h)
 	U.place(child('art'), ax, ay, aw, ah)
+	-- What's New from the login screen: no painting, the screen behind dimmed, its logo stays the only one
+	child('art'):setVisible(not view.browse)
+	overlay:setBackgroundColor(view.browse and '#05081acc' or '#0b0f24')
 	local moonY, moonR = U.moon(w, h)
 	if view.mode == 'launch' then
 		local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
@@ -794,10 +806,7 @@ local function turnPage(delta)
 	end
 end
 
-local function startOverlay()
-	-- the fonts and styles the screen uses (OTClient loads them later, with the client module; loaded here once, the
-	-- client module finds them in)
-	g_modules.ensureModuleLoaded('client_styles')
+local function openOverlay()
 	overlay = g_ui.displayUI('launch')
 	connect(rootWidget, { onGeometryChange = layout })
 	-- the arrows in the client's Latin-1 (\171 and \187)
@@ -822,17 +831,52 @@ local function startOverlay()
 	child('exitButton').onClick = function()
 		g_app.exit()
 	end
-	-- Enter is Continue too
+	-- Enter is Continue too (and Escape closes What's New opened from the login screen)
 	overlay.onKeyDown = function(_, keyCode)
-		if keyCode == KeyEnter and view.onContinue and child('continueButton'):isVisible() then
+		if (keyCode == KeyEnter or (keyCode == KeyEscape and view.browse)) and view.onContinue and child('continueButton'):isVisible() then
 			child('continueButton').onClick()
 			return true
 		end
 		return false
 	end
 	overlay:focus()
+end
+
+local function startOverlay()
+	-- the fonts and styles the screen uses (OTClient loads them later, with the client module; loaded here once, the
+	-- client module finds them in)
+	g_modules.ensureModuleLoaded('client_styles')
+	openOverlay()
 	view.mode, view.pill, view.status = 'launch', tr('Launching...'), ''
 	layout()
+end
+
+-- What's New from the login screen's button: the installed release's notes, newest first, over the dimmed screen, with
+-- Close (false when this version has no notes)
+function L.showWhatsNew()
+	local notes = L.installedNotes()
+	if overlay or type(notes) ~= 'table' or type(notes.releases) ~= 'table' or #notes.releases == 0 then
+		return false
+	end
+	openOverlay()
+	view.browse = true
+	child('continueButton'):setText(tr('Close'))
+	local shown = showNotes(tr("What's New"), notes.releases, function()
+		view.browse = false
+		if overlay then
+			disconnect(rootWidget, { onGeometryChange = layout })
+			destroyRows()
+			overlay:destroy()
+			overlay = nil
+		end
+	end)
+	if not shown and overlay then
+		view.browse = false
+		disconnect(rootWidget, { onGeometryChange = layout })
+		overlay:destroy()
+		overlay = nil
+	end
+	return shown
 end
 
 function L.start(loadModules)

@@ -62,6 +62,13 @@ Lato Bold (data/fonts/ttf/lato-bold.ttf), the login screen's titles and buttons:
     with Reserved Font Name "Lato". Licensed under the SIL Open Font License,
     Version 1.1; the licence is in data/fonts/ttf/Lato-OFL.txt.
 
+The login screen's small icons (data/images/lunaris/ui/icon_*.png: options,
+sound, What's New, guides, website, Discord, exit, log out) are drawn from Font
+Awesome Free 5.11.2 by @fontawesome - https://fontawesome.com, the same set our
+website uses; the icons are licensed under Creative Commons Attribution 4.0
+(https://fontawesome.com/license/free). The Discord mark belongs to Discord Inc.
+and only links to LunarisOT's Discord server.
+
 Marcellus SC (data/fonts/ttf/marcellus-sc.ttf), the titles of the launch screens
 (the same font as our website's headings):
 

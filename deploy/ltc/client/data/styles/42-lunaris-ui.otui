@@ -77,6 +77,66 @@ LunarisUiTrackS < UIWidget
   image-border-bottom: 2
   phantom: true
 
+LunarisUiFieldS < UITextEdit
+  height: 34
+  image-source: /images/lunaris/ui/field_34
+  image-border: 7
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #eef1fb
+  padding: 8 10 8 10
+  selection-color: #ffffff
+  selection-background-color: #4a548c
+  text-align: left
+  $focus:
+    image-source: /images/lunaris/ui/field_focus_34
+
+LunarisUiCheckS < UICheckBox
+  height: 18
+  image-source: /images/lunaris/ui/check_S
+  image-rect: 0 0 18 18
+  ttf-font: lato-bold
+  ttf-font-size: 14
+  color: #dfe4f6
+  text-align: left
+  text-offset: 28 0
+  $hover !checked:
+    image-source: /images/lunaris/ui/check_hover_S
+  $checked:
+    image-source: /images/lunaris/ui/check_on_S
+
+LunarisUiIconButtonS < UIButton
+  size: 34 34
+  image-source: /images/lunaris/ui/btn_navy_34
+  image-border: 8
+  icon-align: center
+  icon-color: #ffffff
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_34
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_34
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_34
+    icon-color: #ffffff66
+
+LunarisUiRowS < UIWidget
+  height: 64
+  image-source: /images/lunaris/ui/row_64
+  image-border: 9
+  focusable: true
+  $hover !on:
+    image-source: /images/lunaris/ui/row_hover_64
+  $on:
+    image-source: /images/lunaris/ui/row_on_64
+
+LunarisUiBarS < UIWidget
+  height: 64
+  image-source: /images/lunaris/ui/bar_64
+  image-border-left: 2
+  image-border-right: 2
+  image-border-top: 3
+  image-border-bottom: 1
+
 LunarisUiFillS < UIWidget
   height: 6
   image-source: /images/lunaris/ui/fill_6
@@ -160,6 +220,66 @@ LunarisUiTrackM < UIWidget
   image-border-top: 2
   image-border-bottom: 2
   phantom: true
+
+LunarisUiFieldM < UITextEdit
+  height: 43
+  image-source: /images/lunaris/ui/field_43
+  image-border: 8
+  ttf-font: lato-bold
+  ttf-font-size: 18
+  color: #eef1fb
+  padding: 10 13 10 13
+  selection-color: #ffffff
+  selection-background-color: #4a548c
+  text-align: left
+  $focus:
+    image-source: /images/lunaris/ui/field_focus_43
+
+LunarisUiCheckM < UICheckBox
+  height: 23
+  image-source: /images/lunaris/ui/check_M
+  image-rect: 0 0 23 23
+  ttf-font: lato-bold
+  ttf-font-size: 18
+  color: #dfe4f6
+  text-align: left
+  text-offset: 36 0
+  $hover !checked:
+    image-source: /images/lunaris/ui/check_hover_M
+  $checked:
+    image-source: /images/lunaris/ui/check_on_M
+
+LunarisUiIconButtonM < UIButton
+  size: 43 43
+  image-source: /images/lunaris/ui/btn_navy_43
+  image-border: 9
+  icon-align: center
+  icon-color: #ffffff
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_43
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_43
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_43
+    icon-color: #ffffff66
+
+LunarisUiRowM < UIWidget
+  height: 80
+  image-source: /images/lunaris/ui/row_80
+  image-border: 11
+  focusable: true
+  $hover !on:
+    image-source: /images/lunaris/ui/row_hover_80
+  $on:
+    image-source: /images/lunaris/ui/row_on_80
+
+LunarisUiBarM < UIWidget
+  height: 80
+  image-source: /images/lunaris/ui/bar_80
+  image-border-left: 2
+  image-border-right: 2
+  image-border-top: 3
+  image-border-bottom: 1
 
 LunarisUiFillM < UIWidget
   height: 8
@@ -245,6 +365,66 @@ LunarisUiTrackL < UIWidget
   image-border-bottom: 3
   phantom: true
 
+LunarisUiFieldL < UITextEdit
+  height: 51
+  image-source: /images/lunaris/ui/field_51
+  image-border: 9
+  ttf-font: lato-bold
+  ttf-font-size: 21
+  color: #eef1fb
+  padding: 13 15 13 15
+  selection-color: #ffffff
+  selection-background-color: #4a548c
+  text-align: left
+  $focus:
+    image-source: /images/lunaris/ui/field_focus_51
+
+LunarisUiCheckL < UICheckBox
+  height: 27
+  image-source: /images/lunaris/ui/check_L
+  image-rect: 0 0 27 27
+  ttf-font: lato-bold
+  ttf-font-size: 21
+  color: #dfe4f6
+  text-align: left
+  text-offset: 42 0
+  $hover !checked:
+    image-source: /images/lunaris/ui/check_hover_L
+  $checked:
+    image-source: /images/lunaris/ui/check_on_L
+
+LunarisUiIconButtonL < UIButton
+  size: 51 51
+  image-source: /images/lunaris/ui/btn_navy_51
+  image-border: 11
+  icon-align: center
+  icon-color: #ffffff
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_51
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_51
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_51
+    icon-color: #ffffff66
+
+LunarisUiRowL < UIWidget
+  height: 96
+  image-source: /images/lunaris/ui/row_96
+  image-border: 12
+  focusable: true
+  $hover !on:
+    image-source: /images/lunaris/ui/row_hover_96
+  $on:
+    image-source: /images/lunaris/ui/row_on_96
+
+LunarisUiBarL < UIWidget
+  height: 96
+  image-source: /images/lunaris/ui/bar_96
+  image-border-left: 2
+  image-border-right: 2
+  image-border-top: 3
+  image-border-bottom: 1
+
 LunarisUiFillL < UIWidget
   height: 10
   image-source: /images/lunaris/ui/fill_10
@@ -328,6 +508,66 @@ LunarisUiTrackXL < UIWidget
   image-border-top: 4
   image-border-bottom: 4
   phantom: true
+
+LunarisUiFieldXL < UITextEdit
+  height: 68
+  image-source: /images/lunaris/ui/field_68
+  image-border: 11
+  ttf-font: lato-bold
+  ttf-font-size: 28
+  color: #eef1fb
+  padding: 17 20 17 20
+  selection-color: #ffffff
+  selection-background-color: #4a548c
+  text-align: left
+  $focus:
+    image-source: /images/lunaris/ui/field_focus_68
+
+LunarisUiCheckXL < UICheckBox
+  height: 36
+  image-source: /images/lunaris/ui/check_XL
+  image-rect: 0 0 36 36
+  ttf-font: lato-bold
+  ttf-font-size: 28
+  color: #dfe4f6
+  text-align: left
+  text-offset: 56 0
+  $hover !checked:
+    image-source: /images/lunaris/ui/check_hover_XL
+  $checked:
+    image-source: /images/lunaris/ui/check_on_XL
+
+LunarisUiIconButtonXL < UIButton
+  size: 68 68
+  image-source: /images/lunaris/ui/btn_navy_68
+  image-border: 13
+  icon-align: center
+  icon-color: #ffffff
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_68
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_68
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_68
+    icon-color: #ffffff66
+
+LunarisUiRowXL < UIWidget
+  height: 128
+  image-source: /images/lunaris/ui/row_128
+  image-border: 15
+  focusable: true
+  $hover !on:
+    image-source: /images/lunaris/ui/row_hover_128
+  $on:
+    image-source: /images/lunaris/ui/row_on_128
+
+LunarisUiBarXL < UIWidget
+  height: 128
+  image-source: /images/lunaris/ui/bar_128
+  image-border-left: 2
+  image-border-right: 2
+  image-border-top: 3
+  image-border-bottom: 1
 
 LunarisUiFillXL < UIWidget
   height: 14
