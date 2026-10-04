@@ -252,6 +252,30 @@ keywordHandler:addKeyword({ "key" }, StdModule.say, {
 		He lives in a cave somewhere to the west of the isle. On a map, that would be on the left-hand side.",
 })
 
+-- TibiaOT: the trip to Rookgaard cannot be undone (town, vocation, equipment). An answer with "no", "not", "don't" or
+-- "never" in it never counts ("I'm not sure"); "sure" and "leave" count only for the second question.
+local function rookgaardAnswer(message, topic)
+	for _, word in ipairs({ "no", "not", "don't", "dont", "never" }) do
+		if MsgContains(message, word) then
+			return false
+		end
+	end
+	return MsgContains(message, "yes") or (topic == 2 and (MsgContains(message, "sure") or MsgContains(message, "leave")))
+end
+
+-- TibiaOT: both Rookgaard questions must be answered right away, as CipSoft's NPCs do: any other message to Inigo
+-- (also one his keywords answer) drops the question.
+npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, type, message)
+	local player = Player(creature)
+	if player and type == TALKTYPE_PRIVATE_PN and npcHandler:checkInteraction(npc, player) then
+		local topic = npcHandler:getTopic(player:getId())
+		if (topic == 1 or topic == 2) and not rookgaardAnswer(message, topic) then
+			npcHandler:setTopic(player:getId(), 0)
+		end
+	end
+	return true
+end)
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -563,14 +587,16 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say("I'm sorry, but I cannot let you go there, you'll get much better training here than on that ancient isle.", npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		end
-	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
+	elseif npcHandler:getTopic(playerId) == 1 and rookgaardAnswer(message, 1) then
 		npcHandler:say({
 			"Careful, careful, it's a one-way ticket only! \z
-			You can never come back here if you leave now, and you will loso all your Dawnport equipment and products! ...",
+			You can never come back here if you leave now, and you will lose all your Dawnport equipment and products! ...",
 			"Are you {SURE} you want to {LEAVE} Dawnport for ROOKGAARD?",
 		}, npc, creature, 10)
 		npcHandler:setTopic(playerId, 2)
-	elseif npcHandler:getTopic(playerId) == 2 and MsgContains(message, "yes") or MsgContains(message, "sure") or MsgContains(message, "leave") then
+	elseif npcHandler:getTopic(playerId) == 2 and rookgaardAnswer(message, 2) then
+		-- TibiaOT: brackets (it read "topic 2 and yes or sure or leave": any "sure" or "leave" at any time sent the
+		-- player to Rookgaard, took the vocation and deleted the equipment)
 		local town = Town(TOWNS_LIST.ROOKGAARD)
 		player:setTown(town)
 		-- Change to none vocation, convert magic level and skills and set proper stats
