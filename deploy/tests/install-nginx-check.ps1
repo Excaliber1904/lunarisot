@@ -48,7 +48,7 @@ foreach ($name in $sites.Keys) {
 	Check ($s.Contains("`nreal_ip_header CF-Connecting-IP;`n") -and $realFrom.Count -gt 0 -and -not $s.Contains('set_real_ip_from 0.0.0.0') -and -not ($realFrom -match '<|>')) "${name}: the real address comes from CF-Connecting-IP, only from listed ranges ($($realFrom.Count))"
 	# any other host name goes to the site's own name (Phase 5 finding (20))
 	$scheme = if ($name -eq 'http') { 'http' } else { 'https' }
-	Check ([regex]::IsMatch($s, 'server \{\s*listen 80 default_server;\s*listen \[::\]:80 default_server;\s*server_name _;\s*server_tokens off;\s*return 301 ' + $scheme + '://play\.example\.com\$request_uri;\s*\}')) "${name}: other host names on port 80 are redirected to ${scheme}://play.example.com"
+	Check ([regex]::IsMatch($s, 'server \{\s*listen 80 default_server;\s*listen \[::\]:80 default_server;\s*server_name _;\s*server_tokens off;\s*access_log /var/log/nginx/access\.log tibiaot;\s*return 301 ' + $scheme + '://play\.example\.com\$request_uri;\s*\}')) "${name}: other host names on port 80 are redirected to ${scheme}://play.example.com"
 	Check ($s.Contains('$request_uri') -and $s.Contains('$binary_remote_addr') -and $s.Contains('try_files $uri $uri/ /index.php?$query_string;')) "${name}: nginx's own variables kept"
 	Check (([regex]::Matches($s, 'fastcgi_pass unix:/run/php/php8\.3-fpm\.sock;')).Count -eq 2 -and ([regex]::Matches($s, 'fastcgi_hide_header X-Powered-By;')).Count -eq 2 -and ([regex]::Matches($s, 'fastcgi_hide_header X-Frame-Options;')).Count -eq 2) "${name}: PHP in two places only (site, admin), PHP's header copies hidden"
 	Check (([regex]::Matches($s, 'location ~ \\\.php\$ \{ return 404; \}')).Count -eq 2) "${name}: any other .php answers 404 (site and admin)"
@@ -67,6 +67,49 @@ foreach ($name in $sites.Keys) {
 	# the website polish (2026-10-02): the theme's text files compressed, its pictures, fonts and styles cached a week
 	Check ($s.Contains('gzip on;') -and $s.Contains('gzip_types text/css application/javascript text/javascript image/svg+xml text/plain;')) "${name}: CSS, scripts and SVG compressed"
 	Check ([regex]::IsMatch($s, 'location ~\* \^/\(images/\(lunaris\|items\|monsters\|outfits\|store\|payments\)\|templates/\[a-z0-9_-\]\+\)/\.\+\\\.\(png\|gif\|jpe\?g\|webp\|svg\|ico\|ttf\|css\)\$ \{\s*expires 7d;\s*try_files \$uri =404;\s*\}') -and -not $s.Contains('images/guilds')) "${name}: the site's pictures, fonts and styles cached a week (not uploaded guild logos)"
+	# the access log keeps no password-reset or e-mail code and no payment token (client launch chat's findings (18))
+	$logFormat = $s.IndexOf('log_format tibiaot ')
+	$servers = @([regex]::Matches($s, '(?s)server \{(.*?)\n\}') | Where-Object { -not $_.Value.Contains('ssl_reject_handshake on;') })
+	Check ($logFormat -ge 0 -and $logFormat -lt $s.IndexOf('server {') -and $s.Contains('"$request_method $tibiaot_log_uri $server_protocol"') -and $s.Contains('"$tibiaot_log_referer"') -and -not $s.Contains('$request "')) "${name}: the log format (before the first server) logs the cleaned address and referrer, never the raw request line"
+	Check ($servers.Count -ge 2 -and @($servers | Where-Object { -not $_.Value.Contains('access_log /var/log/nginx/access.log tibiaot;') }).Count -eq 0) "${name}: every server that answers requests logs in that format ($($servers.Count))"
+}
+# what the two maps do, on sample requests (nginx regexes are PCRE; .NET reads these the same way)
+$https = $sites['https']
+$mapRules = { param([string]$mapName)
+	$body = [regex]::Match($https, '(?s)map \$\S+ \$' + $mapName + ' \{(.*?)\n\}').Groups[1].Value
+	@([regex]::Matches($body, '"~(.*?)" "(.*?)";') | ForEach-Object { , @($_.Groups[1].Value, $_.Groups[2].Value) })
+}
+$apply = { param($rules, [string]$value)
+	foreach ($rule in $rules) {
+		$m = [regex]::Match($value, $rule[0])
+		if ($m.Success) { return [regex]::Replace($rule[1], '\$([a-z_]+)', { param($v) $m.Groups[$v.Groups[1].Value].Value }) }
+	}
+	return $value
+}
+$uriRules = & $mapRules 'tibiaot_log_uri'
+$refRules = & $mapRules 'tibiaot_log_referer'
+$samples = [ordered]@{
+	'/account/lost/check-code?code=5f2a9c&character=Bot+Tester+3' = '/account/lost/check-code?(hidden)'
+	'/index.php/account/lost/check-code?code=5f2a9c' = '/index.php/account/lost/check-code?(hidden)'
+	'/account/confirm-email/9b7c1d2e3f' = '/account/confirm-email/(hidden)'
+	'/coins/return?order=LX-1&session_id=cs_test_1' = '/coins/return?(hidden)'
+	'/?subtopic=lostaccount&action=checkcode&code=5f2a9c' = '/?subtopic=lostaccount&(hidden)'
+	'/account/manage' = '/account/manage'
+	'/highscores?list=experience&page=2' = '/highscores?list=experience&page=2'
+}
+foreach ($in in $samples.Keys) {
+	$out = & $apply $uriRules $in
+	Check ($out -eq $samples[$in]) "the log writes $in as $out"
+}
+$refSamples = [ordered]@{
+	'https://play.example.com/account/lost/check-code?code=5f2a9c&character=X' = 'https://play.example.com/account/lost/check-code?(hidden)'
+	'https://play.example.com/account/confirm-email/9b7c1d2e3f' = 'https://play.example.com/account/confirm-email/(hidden)'
+	'https://www.google.com/search?q=lunarisot' = 'https://www.google.com/search?(hidden)'
+	'https://play.example.com/news' = 'https://play.example.com/news'
+}
+foreach ($in in $refSamples.Keys) {
+	$out = & $apply $refRules $in
+	Check ($out -eq $refSamples[$in]) "the log writes the referrer $in as $out"
 }
 Check (-not $sites['http'].Contains('Strict-Transport-Security') -and $sites['http'].Contains('listen 80;') -and -not $sites['http'].Contains('listen 443')) 'http: no HSTS, plain HTTP site'
 # Cloudflare's list: the known copy when Cloudflare can't be read, its answer (junk dropped) when it can
@@ -82,7 +125,7 @@ foreach ($name in 'https', 'https-admin', 'https-cf') {
 foreach ($name in 'https', 'https-admin') {
 	$s = $sites[$name]
 	Check ($s.Contains('listen 443 ssl http2;') -and $s.Contains('ssl_certificate /etc/letsencrypt/live/play.example.com/fullchain.pem;') -and $s.Contains('add_header Strict-Transport-Security "max-age=31536000" always;')) "${name}: HTTPS with HSTS"
-	Check ([regex]::IsMatch($s, 'server \{\s*listen 80;\s*listen \[::\]:80;\s*server_name play\.example\.com;\s*server_tokens off;\s*location \^~ /\.well-known/acme-challenge/[^\n]*\n\s*location / \{ return 301 https://\$host\$request_uri; \}')) "${name}: HTTP only redirects (and answers the certificate check)"
+	Check ([regex]::IsMatch($s, 'server \{\s*listen 80;\s*listen \[::\]:80;\s*server_name play\.example\.com;\s*server_tokens off;\s*access_log /var/log/nginx/access\.log tibiaot;\s*location \^~ /\.well-known/acme-challenge/[^\n]*\n\s*location / \{ return 301 https://\$host\$request_uri; \}')) "${name}: HTTP only redirects (and answers the certificate check)"
 }
 Check (-not $sites['https'].Contains('deny all;')) 'no admin list: /admin open (rate-limited)'
 Check ([regex]::IsMatch($sites['https-admin'], 'location \^~ /admin \{\s*allow 203\.0\.113\.7;\s*allow 198\.51\.100\.0/24;\s*deny all;\s*limit_req zone=tibiaot_admin')) 'admin list: only the listed addresses reach /admin'

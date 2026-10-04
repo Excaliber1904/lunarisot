@@ -661,6 +661,7 @@ write_nginx() {
 	listen [::]:80;
 	server_name $DOMAIN;
 	server_tokens off;
+	access_log /var/log/nginx/access.log tibiaot;
 	$acme
 	location / { return 301 https://\$host\$request_uri; }
 }
@@ -672,6 +673,7 @@ write_nginx() {
 	listen [::]:80 default_server;
 	server_name _;
 	server_tokens off;
+	access_log /var/log/nginx/access.log tibiaot;
 	return 301 https://$DOMAIN\$request_uri;
 }
 server {
@@ -693,12 +695,30 @@ server {
 	listen [::]:80 default_server;
 	server_name _;
 	server_tokens off;
+	access_log /var/log/nginx/access.log tibiaot;
 	return 301 http://$DOMAIN\$request_uri;
 }
 "
 	fi
 	cat > /etc/nginx/sites-available/tibiaot <<EOF
 # Written by deploy/linux/install.sh on every run: change install.sh, not this file.
+
+# The access log never keeps a password-reset code, an e-mail confirmation code or a payment return's token (client
+# launch chat's findings (18): the lost-account link's code landed in the log): those addresses are logged without
+# their code, and every referrer without its query (a page's own pictures would send the code along as their referrer).
+map \$request_uri \$tibiaot_log_uri {
+	"~^(?<tibiaot_log_path>/(index\.php/)?(account/lost|coins/return)[^?]*)\?" "\$tibiaot_log_path?(hidden)";
+	"~^(?<tibiaot_log_verify>/(index\.php/)?account/confirm-email)/" "\$tibiaot_log_verify/(hidden)";
+	"~^/(index\.php)?\?(.*&)?subtopic=lostaccount" "/?subtopic=lostaccount&(hidden)";
+	default \$request_uri;
+}
+map \$http_referer \$tibiaot_log_referer {
+	"~^(?<tibiaot_log_referer_verify>[^?]*/account/confirm-email)/" "\$tibiaot_log_referer_verify/(hidden)";
+	"~^(?<tibiaot_log_referer_path>[^?]*)\?" "\$tibiaot_log_referer_path?(hidden)";
+	default \$http_referer;
+}
+log_format tibiaot '\$remote_addr - \$remote_user [\$time_local] "\$request_method \$tibiaot_log_uri \$server_protocol" '
+	'\$status \$body_bytes_sent "\$tibiaot_log_referer" "\$http_user_agent"';
 
 # The visitor's real address behind Cloudflare: from CF-Connecting-IP, on requests from Cloudflare's ranges only
 ${CF_REAL_IP:-}
@@ -747,6 +767,7 @@ ${redirect_server}server {
 	client_max_body_size 10M;
 	server_tokens off;
 	limit_req_status 429;
+	access_log /var/log/nginx/access.log tibiaot;
 
 	# Compression for the theme's text files (lunaris.css, the night scene's SVG layers, scripts); the pictures (WebP,
 	# PNG, GIF) are compressed already, and nginx compresses HTML by default.

@@ -319,7 +319,7 @@ What `install.sh` sets up on every run:
 | MariaDB | Listens on 127.0.0.1 only; LOAD DATA LOCAL off; no anonymous logins, no test database |
 | Services | Canary and the login server run as the `tibiaot` user (not root), with no way to gain privileges, their own /tmp and no access to /home |
 | Files | Root owns everything root's cron runs (`/opt/tibiaot/setup`), the backups, the payment keys (readable by PHP only) and `/opt/tibiaot` itself; the game user owns only `server/` and `login-server/`; Canary's `key.pem` is the game's alone |
-| nginx | Security headers, PHP only at the website's entry points, rate limits, `--admin-ip`; any other host name (www., the bare IP) is sent to the domain; behind Cloudflare the visitor's real address is read from Cloudflare's header (only from Cloudflare's own addresses) |
+| nginx | Security headers, PHP only at the website's entry points, rate limits, `--admin-ip`; any other host name (www., the bare IP) is sent to the domain; behind Cloudflare the visitor's real address is read from Cloudflare's header (only from Cloudflare's own addresses); the access log never keeps a password-reset or e-mail confirmation code or a payment return's token (those addresses, and every referrer, are logged without their code) |
 
 **Cloudflare:** the website and `login.php` can go through Cloudflare's proxy (orange cloud) safely. The game ports
 can't: the game client connects to the VPS's address directly, so the host's own DDoS protection covers 7171/7172
