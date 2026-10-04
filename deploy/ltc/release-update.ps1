@@ -124,6 +124,12 @@ if (Test-Path $Releases) {
 		$prevDate = $rel.date
 		$count = 0
 		foreach ($text in @($rel.title, $rel.intro)) { if ($text -match '<|>|&#|http' -or $text.Length -gt 200) { throw "$Releases : $($rel.id) title or intro (plain, 200 letters or fewer)" } }
+		# the client draws Latin-1 (modules/client_launch/ui.lua turns curly quotes, dashes and "..." into plain ones and
+		# anything else past Latin-1 into "?"): no letter it cannot show
+		foreach ($text in @($rel.title, $rel.intro) + @($rel.sections | ForEach-Object { $_.items } | ForEach-Object { $_.text })) {
+			$plain = ([string]$text) -replace "[‘’]", "'" -replace "[“”]", '"' -replace "[–—]", '-' -replace "…", '...'
+			if ($plain -match '[^\x20-\x7E\xA0-\xFF]') { throw "$Releases : $($rel.id) has a letter the client cannot show ('$($Matches[0])'): plain letters, Latin-1 accents at most" }
+		}
 		foreach ($section in $rel.sections) {
 			if ($section.kind -notin @('added', 'changed', 'fixed', 'removed')) { throw "$Releases : $($rel.id) kind '$($section.kind)'" }
 			foreach ($item in $section.items) {

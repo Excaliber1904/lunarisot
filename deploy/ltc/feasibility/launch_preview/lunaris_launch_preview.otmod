@@ -1,0 +1,10 @@
+Module
+  name: lunaris_launch_preview
+  description: Lunaris Client launch screens at several window sizes, for pictures (test only, never shipped; client launch chat)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1200
+  dependencies: [ corelib ]
+  scripts: [ launch_preview ]
+  @onLoad: LaunchPreview.init()

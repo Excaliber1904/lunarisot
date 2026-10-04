@@ -6,9 +6,13 @@
 -- the login screen. Nothing here can keep the client from starting: any failure says one calm line and plays the
 -- installed version. Only an update its signed release marks as required, and that fails, stops with the Downloads
 -- page.
+-- The screen (owner 2026-10-04: readable, fitting the painting, symmetrical, crisp): everything is centred on the
+-- window, which is the painting's and its moon's middle; the logo sits on the moon, the launch line under it, a card in
+-- the valley below. Sizes come in four steps by the window's size (ui.lua), each part drawn for its step.
 
 LunarisLaunch = {}
 local L = LunarisLaunch
+local U = LunarisUi
 
 local ROOT = '.lunaris-update/'
 local CHECK_SECONDS = 5
@@ -35,182 +39,518 @@ local function megabytes(bytes)
 	return string.format('%.1f MB', (tonumber(bytes) or 0) / 1000000)
 end
 
--- the words of a text in lines no wider than width, measured in the label's own font (word wrap cuts the last word)
-local measure
-local function wrap(text, width, font)
-	if not measure then
-		measure = g_ui.createWidget('Label', rootWidget)
-		measure:setVisible(false)
-		measure:setTextAutoResize(true)
-	end
-	measure:setFont(font or 'verdana-11px-rounded')
-	local lines, line = {}, ''
-	for word in tostring(text):gmatch('%S+') do
-		local try = line == '' and word or (line .. ' ' .. word)
-		measure:setText(try)
-		if line ~= '' and measure:getTextSize().width > width then
-			lines[#lines + 1] = line
-			line = word
-		else
-			line = try
-		end
-	end
-	if line ~= '' then
-		lines[#lines + 1] = line
-	end
-	return lines
+-- 1. the screen: its state, drawn by layout() at the window's size
+local view = {
+	-- 'launch' (the line under the moon), 'notes' (What's New), 'coming' (What's Coming beside the download), 'stop'
+	mode = 'launch',
+	pill = 'Launching...',
+	status = '',
+	-- the line: a share of the work done (0-1), or nil for a glint running along it while something loads
+	share = nil,
+	title = '',
+	releases = nil,
+	page = 1,
+	pages = nil,
+	several = false,
+	onContinue = nil,
+	progressLabel = '',
+	progressShare = 0,
+	progressDetail = '',
+	stopText = '',
+}
+local step
+
+-- the parts drawn per size step, and their styles (data/styles/42-lunaris-ui.otui)
+local STYLED = {
+	pill = 'LunarisUiPill', line = 'LunarisUiTrack', lineFill = 'LunarisUiFill', card = 'LunarisUiCard',
+	band = 'LunarisUiBand', progressTrack = 'LunarisUiTrack', progressFill = 'LunarisUiFill',
+	olderButton = 'LunarisUiNavyButton', newerButton = 'LunarisUiNavyButton', exitButton = 'LunarisUiNavyButton',
+	continueButton = 'LunarisUiGoldButton', downloadsButton = 'LunarisUiGoldButton',
+}
+
+local function P(value)
+	return U.px(step, value)
 end
 
--- the logo and the line under it, scaled with the window (as the login screen's)
-local function layout()
-	if not overlay then
-		return
+local function applyStep(newStep)
+	step = newStep
+	for id, style in pairs(STYLED) do
+		child(id):setStyle(style .. step.name)
 	end
-	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
-	local logoW = math.max(420, math.min(760, math.floor(w * 0.36)))
-	local logo = child('logo')
-	logo:setSize({ width = logoW, height = math.floor(logoW * 150 / 540) })
-	local notes = child('notesPanel')
-	local panelW = math.min(640, w - 40)
-	notes:setWidth(panelW)
-	child('progressBox'):setWidth(panelW)
-	if notes:isVisible() then
-		-- the logo small at the top, the panel under it
-		logo:setSize({ width = 420, height = math.floor(420 * 150 / 540) })
-		logo:setMarginTop(math.max(8, math.floor(h * 0.03)))
-		notes:setMarginTop(logo:getMarginTop() + logo:getHeight() + 10)
-		child('pill'):setVisible(false)
-		child('line'):setVisible(false)
-		child('status'):setVisible(false)
-	else
-		logo:setMarginTop(math.floor(h * 0.30) - math.floor(logo:getHeight() / 2))
-		child('pill'):setVisible(true)
-		child('line'):setVisible(true)
-		child('status'):setVisible(true)
-	end
+	child('cornerLeft'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_l')
+	child('cornerRight'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_r')
 end
 
-local function setStatus(pill, status)
-	if not overlay then
-		return
-	end
-	if pill then
-		child('pill'):setText(pill)
-	end
-	child('status'):setText(status or '')
-end
-
--- the thin gold line: a share of the work done (0-1), or nil for a gentle moving glint while something loads
-local glint
-local function setLine(share)
-	if not overlay then
-		return
-	end
-	if glint then
-		removeEvent(glint)
-		glint = nil
-	end
-	local fill = child('lineFill')
-	local width = child('line'):getWidth()
-	if share then
-		fill:setMarginLeft(0)
-		fill:setWidth(math.floor(width * math.max(0, math.min(1, share))))
-		return
-	end
-	local step = 0
-	fill:setWidth(math.floor(width / 4))
-	glint = cycleEvent(function()
-		step = (step + 6) % (width + math.floor(width / 4))
-		fill:setMarginLeft(step - math.floor(width / 4))
-	end, 30)
-end
-
--- 1. What's Coming / What's New: one release of the signed notes per page
-local pages, page, onContinue
-local KIND_LABELS = { added = 'New', changed = 'Changed', fixed = 'Fixed', removed = 'Removed' }
-local KIND_COLORS = { added = '#e8c66a', changed = '#7fa2ff', fixed = '#7fd49b', removed = '#c9cfe6' }
-
--- "Sat 14 Nov 2026" (English names whatever the computer's language)
-local DAYS = { 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat' }
-local MONTHS = { 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' }
+-- "Saturday 14 November 2026" (English names whatever the computer's language)
+local DAYS = { 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' }
+local MONTHS = { 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' }
 local function formatDate(iso)
 	local y, m, d = tostring(iso):match('^(%d+)-(%d+)-(%d+)$')
 	if not y then
-		return tostring(iso)
+		return tostring(iso or '')
 	end
 	local t = os.date('*t', os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 12 }))
 	return string.format('%s %d %s %d', DAYS[t.wday], t.day, MONTHS[t.month], t.year)
 end
 
-local function showPage()
-	local release = pages[page]
-	if not release then
+-- the logo on the moon, a little wider than the moon
+local function logoOnMoon(w, moonY, moonR)
+	local width = math.floor(math.max(360, math.min(w - 40, moonR * 2 * 1.35)))
+	local height = math.floor(width * 300 / 1080)
+	return width, height, math.floor(w / 2 - width / 2), math.floor(moonY - height / 2)
+end
+
+-- the line: the gold fill for a share, or the glint going back and forth along it (always inside the line: OTClient
+-- pulls a part that sticks out of its parent back in)
+local glintEvent
+local function moveGlint()
+	local line, glint = child('line'), child('lineGlint')
+	if not line or not glint then
 		return
 	end
-	local inner = child('notesPanel'):getWidth() - 32
-	child('notesHeading'):setText(formatDate(release.date) .. '  -  ' .. tostring(release.title))
-	local intro = child('notesIntro')
-	local introLines = wrap(release.intro, inner)
-	intro:setText(table.concat(introLines, '\n'))
-	intro:setHeight(#introLines * 14)
-	local box = child('notesItems')
-	box:destroyChildren()
-	local y = 0
-	for _, section in ipairs(release.sections or {}) do
-		for _, item in ipairs(section.items or {}) do
-			local row = g_ui.createWidget('LaunchItem', box)
-			local badge = row:getChildById('badge')
-			badge:setText(tr(KIND_LABELS[section.kind] or 'New'))
-			badge:setBackgroundColor(KIND_COLORS[section.kind] or '#e8c66a')
-			local textLines = wrap(item.text, inner - 74)
-			row:getChildById('text'):setText(table.concat(textLines, '\n'))
-			local rowH = math.max(15, #textLines * 14)
-			row:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-			row:addAnchor(AnchorRight, 'parent', AnchorRight)
-			row:addAnchor(AnchorTop, 'parent', AnchorTop)
-			row:setMarginTop(y)
-			row:setHeight(rowH)
-			row:getChildById('text'):setHeight(rowH)
-			y = y + rowH + 6
+	local r = line:getRect()
+	local inner = r.width - 2
+	local gw = math.floor(inner * 0.3)
+	local t = (g_clock.millis() % 2400) / 1200
+	if t > 1 then
+		t = 2 - t
+	end
+	t = t * t * (3 - 2 * t)
+	U.place(glint, r.x + 1 + math.floor((inner - gw) * t), r.y + 1, gw, r.height - 2)
+end
+
+local function drawLine()
+	if not overlay or not step then
+		return
+	end
+	local line, fill, glint = child('line'), child('lineFill'), child('lineGlint')
+	local r = line:getRect()
+	if view.share then
+		if glintEvent then
+			removeEvent(glintEvent)
+			glintEvent = nil
+		end
+		glint:setVisible(false)
+		local fw = math.floor((r.width - 2) * math.max(0, math.min(1, view.share)))
+		fill:setVisible(fw >= r.height - 2)
+		U.place(fill, r.x + 1, r.y + 1, fw, r.height - 2)
+	else
+		fill:setVisible(false)
+		glint:setVisible(true)
+		if not glintEvent then
+			glintEvent = cycleEvent(moveGlint, 20)
+		end
+		moveGlint()
+	end
+end
+
+local function drawProgress()
+	if not overlay or not step or view.mode ~= 'coming' then
+		return
+	end
+	child('progressLabel'):setText(view.progressLabel)
+	child('progressDetail'):setText(view.progressDetail)
+	local r = child('progressTrack'):getRect()
+	local fill = child('progressFill')
+	local fw = math.floor((r.width - 2) * math.max(0, math.min(1, view.progressShare)))
+	fill:setVisible(fw >= r.height - 2)
+	U.place(fill, r.x + 1, r.y + 1, fw, r.height - 2)
+end
+
+-- the launch line and its words under the moon (a soft dark patch behind them)
+local function layoutLaunch(w, h, moonY, moonR, logoBottom)
+	local pill, line, status = child('pill'), child('line'), child('status')
+	for _, id in ipairs({ 'pill', 'line', 'status', 'shade' }) do
+		child(id):setVisible(true)
+	end
+	for _, id in ipairs({ 'card', 'cardShadow', 'band' }) do
+		child(id):setVisible(false)
+	end
+	pill:setText(view.pill)
+	U.setText(status, 'status', step)
+	local lines = U.wrap(view.status, P(640), 'status', step)
+	status:setText(table.concat(lines, '\n'))
+	local statusH = #lines > 0 and status:getTextSize().height or 0
+	local lineW = P(360)
+	local groupH = step.pill + P(18) + step.track + (statusH > 0 and P(14) + statusH or 0)
+	local top = math.max(logoBottom + P(14), math.min(moonY + moonR + P(36), h - P(28) - groupH))
+	local cx = math.floor(w / 2)
+	U.place(pill, cx - P(115), top, P(230), step.pill)
+	U.place(line, cx - lineW / 2, top + step.pill + P(18), lineW, step.track)
+	U.place(status, cx - P(330), top + step.pill + P(18) + step.track + P(14), P(660), statusH)
+	local shadeW, shadeH = math.min(P(940), w), math.min(groupH + P(160), h)
+	local shadeY = math.max(0, math.min(h - shadeH, top + groupH / 2 - shadeH / 2))
+	U.place(child('shade'), cx - shadeW / 2, shadeY, shadeW, shadeH)
+	drawLine()
+end
+
+-- 2. What's Coming / What's New: a release per page (a long one goes on over pages)
+local BADGES = { added = 'new', changed = 'changed', fixed = 'fixed', removed = 'removed' }
+
+local function releaseItems(release)
+	local items = {}
+	for _, section in ipairs(type(release.sections) == 'table' and release.sections or {}) do
+		for _, item in ipairs(type(section.items) == 'table' and section.items or {}) do
+			if type(item) == 'table' and type(item.text) == 'string' then
+				items[#items + 1] = { badge = BADGES[section.kind] or 'new', text = item.text }
+			end
 		end
 	end
-	-- the panel fits its page (at least the intro and the buttons)
-	local panel = child('notesPanel')
-	panel:setHeight(34 + 16 + 6 + intro:getHeight() + 10 + y + 52)
-	child('olderButton'):setEnabled(page < #pages)
-	child('newerButton'):setEnabled(page > 1)
-	child('pageLabel'):setText(string.format('%d of %d', page, #pages))
-	local several = #pages > 1
-	child('olderButton'):setVisible(several)
-	child('newerButton'):setVisible(several)
-	child('pageLabel'):setVisible(several)
+	return items
 end
 
-local function showNotes(title, releases, withContinue, continueFn)
-	if not overlay or type(releases) ~= 'table' or #releases == 0 then
-		return false
+-- a page's words wrapped for a content width (in the client's Latin-1: the notes come as UTF-8 JSON)
+local function measurePage(release, items, first, width)
+	local title = U.latin1(release.title)
+	local page = {
+		heading = U.wrap(first and title or (title .. ' ' .. tr('(continued)')), width, 'heading', step),
+		date = formatDate(release.date),
+		intro = first and U.wrap(U.latin1(release.intro), width, 'body', step) or {},
+		rows = {},
+	}
+	local textW = width - step.badgeW - P(12)
+	for _, item in ipairs(items) do
+		page.rows[#page.rows + 1] = { badge = item.badge, lines = U.wrap(U.latin1(item.text), textW, 'body', step) }
 	end
-	pages, page, onContinue = releases, 1, continueFn
-	child('notesTitle'):setText(title)
-	child('notesPanel'):setVisible(true)
-	child('continueButton'):setVisible(withContinue)
-	if withContinue then
-		child('continueButton'):focus()
-	end
-	layout()
-	showPage()
-	return true
+	return page
 end
 
-local function hideNotes()
-	if overlay then
-		child('notesPanel'):setVisible(false)
-		child('progressBox'):setVisible(false)
+-- the height of a page's part of the card: its words and rows, then the controls
+local function pageHeight(page, withPager)
+	local lb = U.lineHeight('body', step)
+	local height = #page.heading * U.lineHeight('heading', step) + P(4) + U.lineHeight('date', step) + P(14)
+	if #page.intro > 0 then
+		height = height + #page.intro * lb + P(14)
+	end
+	height = height + 1 + P(14)
+	for i, row in ipairs(page.rows) do
+		height = height + math.max(step.badgeH, #row.lines * lb) + (i < #page.rows and P(9) or 0)
+	end
+	height = height + P(24)
+	if withPager then
+		height = height + step.button + P(12)
+	end
+	if view.mode == 'coming' then
+		height = height + U.lineHeight('label', step) + P(8) + step.track + P(8) + U.lineHeight('note', step)
+	else
+		height = height + step.button
+	end
+	return height + P(24)
+end
+
+-- the releases as pages that fit in a card part of room's height; a release too long goes on over pages
+local function paginate(width, room)
+	local pages = {}
+	local releases = view.releases or {}
+	local several = #releases > 1
+	for _, release in ipairs(releases) do
+		local items = releaseItems(release)
+		local whole = measurePage(release, items, true, width)
+		if pageHeight(whole, several) <= room or #items <= 1 then
+			pages[#pages + 1] = whole
+		else
+			several = true
+			local start, first = 1, true
+			while start <= #items do
+				local count = 1
+				while start + count <= #items do
+					local try = measurePage(release, { unpack(items, start, start + count) }, first, width)
+					if pageHeight(try, true) > room then
+						break
+					end
+					count = count + 1
+				end
+				pages[#pages + 1] = measurePage(release, { unpack(items, start, start + count - 1) }, first, width)
+				start = start + count
+				first = false
+			end
+		end
+	end
+	return pages, #pages > 1
+end
+
+local function destroyRows()
+	local box = child('items')
+	if box then
+		box:destroyChildren()
+	end
+end
+
+-- the card: What's Coming, What's New or a required update that failed
+local function layoutCard(w, h, moonY, moonR)
+	for _, id in ipairs({ 'pill', 'line', 'status', 'shade' }) do
+		child(id):setVisible(false)
+	end
+	if glintEvent then
+		removeEvent(glintEvent)
+		glintEvent = nil
+	end
+	local card = child('card')
+	card:setVisible(true)
+	child('cardShadow'):setVisible(true)
+	local cw = math.min(P(640), w - 32)
+	local pad = P(28)
+	local inner = cw - 2 * pad
+	local overhang = P(12)
+	local headTop = step.band - overhang + P(18)
+	local margin = P(20)
+	local stop = view.mode == 'stop'
+
+	-- the logo stays on the moon when the card fits under it; else it moves up, smaller, to make room
+	local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
+	local function roomUnder()
+		return h - margin - (logoY + logoH + P(16) + overhang) - headTop
+	end
+	local stopLines, partH
+	if stop then
+		stopLines = U.wrap(view.stopText, inner, 'body', step)
+		partH = #stopLines * U.lineHeight('body', step) + P(24) + step.button + P(24)
+		if partH > roomUnder() then
+			logoW = math.min(logoW, P(340))
+			logoH = math.floor(logoW * 300 / 1080)
+			logoX, logoY = math.floor(w / 2 - logoW / 2), P(14)
+		end
+	else
+		view.pages, view.several = paginate(inner, roomUnder())
+		if #view.pages > #(view.releases or {}) then
+			logoW = math.min(logoW, P(340))
+			logoH = math.floor(logoW * 300 / 1080)
+			logoX, logoY = math.floor(w / 2 - logoW / 2), P(14)
+			view.pages, view.several = paginate(inner, roomUnder())
+		end
+		view.page = math.max(1, math.min(view.page, #view.pages))
+		partH = 0
+		for _, page in ipairs(view.pages) do
+			partH = math.max(partH, pageHeight(page, view.several))
+		end
+	end
+	U.place(child('logo'), logoX, logoY, logoW, logoH)
+
+	-- the card under the moon when there is room, never over the logo, never past the window's foot
+	local cardH = headTop + partH
+	local topMin = logoY + logoH + P(16) + overhang
+	local top = math.max(topMin, math.min(math.floor(moonY + moonR) + P(26) + overhang, h - margin - cardH))
+	local x = math.floor(w / 2 - cw / 2)
+	U.place(card, x, top, cw, cardH)
+	local shadow = LunarisUiShadow
+	U.place(child('cardShadow'), x - shadow.left, top - shadow.top, cw + shadow.left + shadow.right, cardH + shadow.top + shadow.bottom)
+	local sheenIn = step.cardBorder + math.ceil(step.cardRadius / 2)
+	U.place(child('sheen'), x + sheenIn, top + sheenIn, cw - 2 * sheenIn, cardH - 2 * sheenIn)
+	U.place(child('cornerLeft'), x + P(5), top + cardH - P(5) - step.corner, step.corner, step.corner)
+	U.place(child('cornerRight'), x + cw - P(5) - step.corner, top + cardH - P(5) - step.corner, step.corner, step.corner)
+	local band = child('band')
+	band:setVisible(true)
+	band:setText(view.title)
+	local bandW = math.min(cw + P(14), w)
+	U.place(band, w / 2 - bandW / 2, top - overhang, bandW, step.band)
+
+	local left = x + pad
+	local bottom = top + cardH - P(24)
+	local cx = math.floor(w / 2)
+	local pageIds = { 'heading', 'date', 'intro', 'divider', 'items', 'olderButton', 'pageLabel', 'newerButton', 'continueButton', 'progressLabel', 'progressTrack', 'progressDetail' }
+	for _, id in ipairs(pageIds) do
+		child(id):setVisible(not stop)
+	end
+	child('stopText'):setVisible(stop)
+	child('exitButton'):setVisible(stop)
+	child('downloadsButton'):setVisible(stop)
+	destroyRows()
+
+	if stop then
+		local text = child('stopText')
+		U.setText(text, 'body', step)
+		text:setText(table.concat(stopLines, '\n'))
+		U.place(text, left, top + headTop, inner, #stopLines * U.lineHeight('body', step))
+		-- the two buttons the same width, side by side in the middle
+		local bw = math.max(P(150), U.textSize(tr('Open the Downloads Page'), 'button', step).width + P(44))
+		local by = bottom - step.button
+		U.place(child('exitButton'), cx - P(8) - bw, by, bw, step.button)
+		U.place(child('downloadsButton'), cx + P(8), by, bw, step.button)
+		return
+	end
+
+	-- the page: heading, date, the intro, a short gold line, the items
+	local page = view.pages[view.page]
+	local y = top + headTop
+	local heading = child('heading')
+	U.setText(heading, 'heading', step)
+	heading:setText(table.concat(page.heading, '\n'))
+	local headingH = #page.heading * U.lineHeight('heading', step)
+	U.place(heading, left, y, inner, headingH)
+	y = y + headingH + P(4)
+	local date = child('date')
+	U.setText(date, 'date', step)
+	date:setText(page.date)
+	U.place(date, left, y, inner, U.lineHeight('date', step))
+	y = y + U.lineHeight('date', step) + P(14)
+	local intro = child('intro')
+	U.setText(intro, 'body', step)
+	intro:setText(table.concat(page.intro, '\n'))
+	local lb = U.lineHeight('body', step)
+	U.place(intro, left, y, inner, #page.intro * lb)
+	if #page.intro > 0 then
+		y = y + #page.intro * lb + P(14)
+	end
+	U.place(child('divider'), cx - math.floor(inner * 0.35), y, math.floor(inner * 0.7), 1)
+	y = y + 1 + P(14)
+	-- the rows as one block in the middle: badges in a column, each text beside its badge
+	local widest = 0
+	for _, row in ipairs(page.rows) do
+		widest = math.max(widest, U.widest(row.lines, 'body', step))
+	end
+	local gap = P(12)
+	local blockW = math.min(inner, step.badgeW + gap + widest)
+	local blockX = cx - math.floor(blockW / 2)
+	-- (the box holds every row, a little more above and below: a row outside it would be pulled back in)
+	local rowsH = 0
+	for i, row in ipairs(page.rows) do
+		rowsH = rowsH + math.max(step.badgeH, #row.lines * lb) + (i < #page.rows and P(9) or 0)
+	end
+	local box = child('items')
+	U.place(box, blockX, y - P(4), blockW, rowsH + P(8))
+	for _, row in ipairs(page.rows) do
+		local badge = g_ui.createWidget('UIWidget', box)
+		badge:setPhantom(true)
+		badge:setImageSource('/images/lunaris/ui/badge_' .. row.badge .. '_' .. step.name)
+		U.place(badge, blockX, y + math.floor((lb - step.badgeH) / 2), step.badgeW, step.badgeH)
+		local text = g_ui.createWidget('UILabel', box)
+		text:setPhantom(true)
+		text:setTextAlign(AlignTopLeft)
+		U.setText(text, 'body', step)
+		text:setText(table.concat(row.lines, '\n'))
+		U.place(text, blockX + step.badgeW + gap, y, blockW - step.badgeW - gap, #row.lines * lb)
+		y = y + math.max(step.badgeH, #row.lines * lb) + P(9)
+	end
+
+	-- the controls, from the card's foot up (they stay put while the pages turn)
+	local controlsTop
+	if view.mode == 'coming' then
+		local noteH, labelH = U.lineHeight('note', step), U.lineHeight('label', step)
+		local detail, label = child('progressDetail'), child('progressLabel')
+		U.setText(detail, 'note', step)
+		U.setText(label, 'label', step)
+		U.place(detail, left, bottom - noteH, inner, noteH)
+		local trackY = bottom - noteH - P(8) - step.track
+		U.place(child('progressTrack'), left, trackY, inner, step.track)
+		U.place(label, left, trackY - P(8) - labelH, inner, labelH)
+		controlsTop = trackY - P(8) - labelH
+		child('continueButton'):setVisible(false)
+		drawProgress()
+	else
+		for _, id in ipairs({ 'progressLabel', 'progressTrack', 'progressDetail' }) do
+			child(id):setVisible(false)
+		end
+		local button = child('continueButton')
+		button:setVisible(view.onContinue ~= nil)
+		U.place(button, cx - P(105), bottom - step.button, P(210), step.button)
+		controlsTop = bottom - step.button
+	end
+	local pagerY = controlsTop - P(12) - step.button
+	local older, newer, label = child('olderButton'), child('newerButton'), child('pageLabel')
+	for _, widget in ipairs({ older, newer, label }) do
+		widget:setVisible(view.several)
+	end
+	U.setText(label, 'label', step)
+	label:setText(string.format('%d of %d', view.page, #view.pages))
+	U.place(older, cx - P(50) - P(10) - P(124), pagerY, P(124), step.button)
+	U.place(label, cx - P(50), pagerY, P(100), step.button)
+	U.place(newer, cx + P(50) + P(10), pagerY, P(124), step.button)
+	older:setEnabled(view.page < #view.pages)
+	newer:setEnabled(view.page > 1)
+end
+
+local function layout()
+	if not overlay then
+		return
+	end
+	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
+	if w <= 0 or h <= 0 then
+		return
+	end
+	local newStep = U.pickStep(w, h)
+	if newStep ~= step then
+		applyStep(newStep)
+	end
+	local ax, ay, aw, ah = U.artRect(w, h)
+	U.place(child('art'), ax, ay, aw, ah)
+	local moonY, moonR = U.moon(w, h)
+	if view.mode == 'launch' then
+		local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
+		U.place(child('logo'), logoX, logoY, logoW, logoH)
+		layoutLaunch(w, h, moonY, moonR, logoY + logoH)
+	else
+		layoutCard(w, h, moonY, moonR)
+	end
+end
+
+local function setStatus(pill, status)
+	if pill then
+		view.pill = pill
+	end
+	view.status = status or ''
+	if overlay and view.mode == 'launch' then
 		layout()
 	end
 end
 
--- 2. loading the client under the painting, then into the login screen
+local function setLine(share)
+	view.share = share
+	drawLine()
+end
+
+-- the download's progress: in the card beside What's Coming, or on the launch line when the update has no notes
+local function setProgress(label, share, detail)
+	view.progressLabel, view.progressShare, view.progressDetail = label, share, detail
+	if view.mode == 'coming' then
+		drawProgress()
+	else
+		view.share = share
+		setStatus(nil, detail ~= '' and (label .. '  \183  ' .. detail) or label)
+		drawLine()
+	end
+end
+
+-- the releases after one (newest first); when that one is not in the list, only the newest
+local function releasesAfter(releases, id)
+	if type(releases) ~= 'table' or #releases == 0 then
+		return nil
+	end
+	local newer = {}
+	for _, release in ipairs(releases) do
+		if type(release) ~= 'table' then
+			return nil
+		end
+		if id and release.id == id then
+			return newer
+		end
+		newer[#newer + 1] = release
+	end
+	return { releases[1] }
+end
+
+local function showNotes(title, releases, continueFn)
+	if not overlay or type(releases) ~= 'table' or #releases == 0 then
+		return false
+	end
+	view.mode = continueFn and 'notes' or 'coming'
+	view.title, view.releases, view.page, view.onContinue = title, releases, 1, continueFn
+	layout()
+	if continueFn then
+		child('continueButton'):focus()
+	end
+	return true
+end
+
+local function hideNotes()
+	view.mode = 'launch'
+	view.onContinue = nil
+	if overlay then
+		destroyRows()
+		layout()
+	end
+end
+
+-- 3. loading the client under the painting, then into the login screen
 function L.load()
 	if loaded then
 		return
@@ -233,9 +573,9 @@ function L.load()
 			setLine(1)
 			g_effects.fadeOut(overlay, 500)
 			scheduleEvent(function()
-				if glint then
-					removeEvent(glint)
-					glint = nil
+				if glintEvent then
+					removeEvent(glintEvent)
+					glintEvent = nil
 				end
 				if overlay then
 					overlay:destroy()
@@ -246,19 +586,22 @@ function L.load()
 	end)
 end
 
--- What's New once per new version (the signed notes of the installed release), then the load
+-- What's New once per new version (the signed notes of the installed release: those since the last one seen), then the
+-- load
 function L.whatsNewThenLoad(payload)
 	payload = payload or installedPayload
 	local notes = type(payload) == 'table' and payload.notes
-	if type(notes) == 'table' and type(notes.current) == 'string' and type(notes.releases) == 'table'
-		and g_settings.getString(SEEN_KEY) ~= notes.current then
-		local shown = showNotes(tr("What's New"), notes.releases, true, function()
-			g_settings.set(SEEN_KEY, notes.current)
-			g_configs.saveSettings()
-			L.load()
-		end)
-		if shown then
-			return
+	if type(notes) == 'table' and type(notes.current) == 'string' and type(notes.releases) == 'table' then
+		local seen = g_settings.getString(SEEN_KEY)
+		if seen ~= notes.current then
+			local shown = showNotes(tr("What's New"), releasesAfter(notes.releases, seen ~= '' and seen or nil), function()
+				g_settings.set(SEEN_KEY, notes.current)
+				g_configs.saveSettings()
+				L.load()
+			end)
+			if shown then
+				return
+			end
 		end
 	end
 	L.load()
@@ -269,7 +612,7 @@ function L.installedNotes()
 	return type(installedPayload) == 'table' and installedPayload.notes or nil
 end
 
--- 3. the update
+-- 4. the update
 local function clearLock()
 	if LunarisFS.exists(ROOT .. 'check.lock') then
 		LunarisFS.delete(ROOT .. 'check.lock')
@@ -280,18 +623,13 @@ end
 local function stopRequired(why)
 	warn('a required update failed: ' .. tostring(why))
 	clearLock()
-	hideNotes()
-	child('pill'):setVisible(false)
-	child('line'):setVisible(false)
-	child('status'):setVisible(false)
-	local text = child('stopText')
-	text:setText(table.concat(wrap(tr('This update is needed to play, and it could not be installed. Download the Lunaris Client again from the Downloads page, then start it.'), 480), '\n'))
-	child('stopPanel'):setVisible(true)
-	child('downloadsButton').onClick = function()
-		g_platform.openUrl(Services.downloads or Services.websites or '')
-	end
-	child('exitButton').onClick = function()
-		g_app.exit()
+	view.mode = 'stop'
+	view.title = tr('An Update Is Needed')
+	view.stopText = tr('This update is needed to play, and it could not be installed. Download the Lunaris Client again from the Downloads page, then start it.')
+	view.onContinue = nil
+	if overlay then
+		destroyRows()
+		layout()
 	end
 end
 
@@ -299,7 +637,9 @@ local function couldNotUpdate(why, payload)
 	warn(why)
 	clearLock()
 	hideNotes()
+	view.share = nil
 	setStatus(tr('Launching...'), tr('Could not check for updates. Playing the installed version.'))
+	drawLine()
 	scheduleEvent(function()
 		L.whatsNewThenLoad(payload)
 	end, 1600)
@@ -307,6 +647,7 @@ end
 
 local function restart()
 	log('restarting into the new version')
+	hideNotes()
 	setStatus(tr('Restarting...'), tr('The update is in place. Starting the new version.'))
 	setLine(1)
 	-- the new process waits for this one to end before it reads the settings (lunaris_boot.lua)
@@ -321,14 +662,14 @@ end
 local function update(feed, check, installed)
 	local payload = check.payload
 	log(string.format('update to serial %s (%s)', tostring(payload.serial), tostring(payload.label)))
-	-- What's Coming: the new release's notes beside the progress
+	-- What's Coming: the new release's notes (those after the installed one) beside the progress
 	local notes = type(payload.notes) == 'table' and payload.notes.releases
-	if not showNotes(tr("What's Coming"), notes, false) then
+	local installedNotes = installed and type(installed.payload) == 'table' and installed.payload.notes
+	local after = releasesAfter(notes, type(installedNotes) == 'table' and installedNotes.current or nil)
+	if not showNotes(tr("What's Coming"), after, nil) then
 		setStatus(tr('Updating...'), '')
 	end
-	child('progressBox'):setVisible(true)
-	child('progressPercent'):setText('0%')
-	child('progressDetail'):setText(tr('Checking what changed...'))
+	setProgress(tr('Updating the Lunaris Client'), 0, tr('Checking what changed...'))
 	local function fail(why)
 		if payload.required then
 			stopRequired(why)
@@ -342,26 +683,24 @@ local function update(feed, check, installed)
 			return
 		end
 		log(string.format('%d files to download (%s), %d to drop, %d kept', #plan.downloads, megabytes(plan.bytes), #plan.drops, plan.kept))
-		local track = child('progressTrack')
 		LunarisFeed.download(feed, plan, function(done, total, speed)
 			if not overlay then
 				return
 			end
 			local share = total > 0 and done / total or 1
-			child('progressFill'):setWidth(math.floor(track:getWidth() * share))
-			child('progressPercent'):setText(string.format('%d%%', math.floor(share * 100)))
-			local detail = megabytes(done) .. ' of ' .. megabytes(total)
+			-- (\183 is the middle dot in the client's Latin-1)
+			local detail = string.format('%d%%  \183  %s of %s', math.floor(share * 100), megabytes(done), megabytes(total))
 			if speed and speed > 0 then
-				detail = detail .. '  -  ' .. megabytes(speed) .. '/s'
+				detail = detail .. '  \183  ' .. megabytes(speed) .. '/s'
 			end
-			child('progressDetail'):setText(detail)
+			setProgress(tr('Updating the Lunaris Client'), share, detail)
 		end, function(ok, err)
 			if not ok then
 				LunarisFeed.cleanStaging(plan)
 				fail(err)
 				return
 			end
-			child('progressDetail'):setText(tr('Installing the update...'))
+			setProgress(tr('Updating the Lunaris Client'), 1, tr('Installing the update...'))
 			addEvent(function()
 				local installedOk, installErr = LunarisFeed.install(check, plan)
 				if not installedOk then
@@ -447,42 +786,53 @@ local function loadPlain()
 	signalcall(g_app.onUpdateFinished, g_app)
 end
 
+local function turnPage(delta)
+	local target = view.page + delta
+	if view.pages and target >= 1 and target <= #view.pages then
+		view.page = target
+		layout()
+	end
+end
+
 local function startOverlay()
 	-- the fonts and styles the screen uses (OTClient loads them later, with the client module; loaded here once, the
 	-- client module finds them in)
 	g_modules.ensureModuleLoaded('client_styles')
 	overlay = g_ui.displayUI('launch')
-	layout()
 	connect(rootWidget, { onGeometryChange = layout })
+	-- the arrows in the client's Latin-1 (\171 and \187)
+	child('olderButton'):setText('\171 ' .. tr('Older'))
+	child('newerButton'):setText(tr('Newer') .. ' \187')
 	child('olderButton').onClick = function()
-		if page < #pages then
-			page = page + 1
-			showPage()
-		end
+		turnPage(1)
 	end
 	child('newerButton').onClick = function()
-		if page > 1 then
-			page = page - 1
-			showPage()
-		end
+		turnPage(-1)
 	end
 	child('continueButton').onClick = function()
-		if onContinue then
-			local fn = onContinue
-			onContinue = nil
+		if view.onContinue then
+			local fn = view.onContinue
+			view.onContinue = nil
 			fn()
 		end
 	end
+	child('downloadsButton').onClick = function()
+		g_platform.openUrl(Services.downloads or Services.websites or '')
+	end
+	child('exitButton').onClick = function()
+		g_app.exit()
+	end
 	-- Enter is Continue too
 	overlay.onKeyDown = function(_, keyCode)
-		if keyCode == KeyEnter and onContinue and child('continueButton'):isVisible() then
+		if keyCode == KeyEnter and view.onContinue and child('continueButton'):isVisible() then
 			child('continueButton').onClick()
 			return true
 		end
 		return false
 	end
 	overlay:focus()
-	setStatus(tr('Launching...'), '')
+	view.mode, view.pill, view.status = 'launch', tr('Launching...'), ''
+	layout()
 end
 
 function L.start(loadModules)
@@ -519,14 +869,11 @@ end
 
 function L.terminate()
 	disconnect(rootWidget, { onGeometryChange = layout })
-	if glint then
-		removeEvent(glint)
-		glint = nil
+	if glintEvent then
+		removeEvent(glintEvent)
+		glintEvent = nil
 	end
-	if measure then
-		measure:destroy()
-		measure = nil
-	end
+	U.terminate()
 	if overlay then
 		overlay:destroy()
 		overlay = nil

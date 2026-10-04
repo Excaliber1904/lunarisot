@@ -1,38 +1,8 @@
 // Lunaris Client (client launch chat, 2026-10-04; brief A, B, C; the owner's picks D67, D68): the launch screen. The
-// painting with the logo, "Launching..." and a thin gold line while the client loads; while an update downloads, What's
-// Coming beside its progress; What's New once per new version. Laid out in Lua (modules/client_launch/launch.lua) from
-// the window's size.
-
-LaunchBadge < Label
-  font: verdana-11px-rounded
-  text-align: center
-  size: 64 15
-  color: #241805
-  background-color: #e8c66a
-  phantom: true
-
-LaunchItem < UIWidget
-  phantom: true
-  LaunchBadge
-    id: badge
-    anchors.left: parent.left
-    anchors.top: parent.top
-  Label
-    id: text
-    anchors.left: badge.right
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-left: 10
-    font: verdana-11px-rounded
-    color: #dfe4f6
-    text-align: topLeft
-    phantom: true
-
-LaunchText < Label
-  font: verdana-11px-rounded
-  color: #dfe4f6
-  text-align: topLeft
-  phantom: true
+// painting with the logo on its moon; under the moon "Launching..." and a thin gold line while the client loads; a
+// framed card for What's Coming (with the download's progress), What's New and a required update that failed. Every
+// place and size is set in Lua (launch.lua, ui.lua) from the window's size: one of four size steps, each part drawn
+// for it (deploy/ltc/uiart/render.ps1), everything centred.
 
 UIWidget
   id: launchOverlay
@@ -44,236 +14,142 @@ UIWidget
     id: art
     image-source: /images/launch
     image-smooth: true
-    image-fixed-ratio: true
-    anchors.fill: parent
+    phantom: true
+
+  // a soft dark patch under the launch line and its words, so they read on the painting
+  UIWidget
+    id: shade
+    image-source: /images/lunaris/ui/shade
+    image-smooth: true
     phantom: true
 
   UIWidget
     id: logo
     image-source: /images/lunaris/logo
     image-smooth: true
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: parent.top
     phantom: true
 
-  UILabel
+  LunarisUiPillS
     id: pill
     !text: tr('Launching...')
-    image-source: /images/lunaris/button_dark
-    image-border: 6
-    ttf-font: lato-bold
-    ttf-font-size: 14
-    color: #f2e2b4
-    text-align: center
-    size: 170 32
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: logo.bottom
-    margin-top: 10
-    phantom: true
 
-  UIWidget
+  LunarisUiTrackS
     id: line
-    size: 320 4
-    background-color: #1b2147cc
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: pill.bottom
-    margin-top: 14
-    phantom: true
+    clipping: true
+
+    LunarisUiFillS
+      id: lineFill
+      visible: false
 
     UIWidget
-      id: lineFill
-      background-color: #e8c66a
-      anchors.left: parent.left
-      anchors.top: parent.top
-      anchors.bottom: parent.bottom
-      width: 0
+      id: lineGlint
+      image-source: /images/lunaris/ui/glint
+      image-smooth: true
       phantom: true
+      visible: false
 
   UILabel
     id: status
-    font: verdana-11px-rounded
-    color: #c9cfe6
     text-align: center
-    text-auto-resize: true
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: line.bottom
-    margin-top: 8
     phantom: true
 
-  LunarisPanel
-    id: notesPanel
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: parent.top
-    size: 600 330
+  UIWidget
+    id: cardShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
     visible: false
 
-    LunarisPanelTitle
-      id: notesTitle
-
-    Label
-      id: notesHeading
-      ttf-font: lato-bold
-      ttf-font-size: 13
-      color: #e8c66a
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: parent.top
-      margin-top: 34
-      margin-left: 16
-      margin-right: 16
-      height: 16
-      phantom: true
-
-    LaunchText
-      id: notesIntro
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: notesHeading.bottom
-      margin-top: 6
-      margin-left: 16
-      margin-right: 16
+  LunarisUiCardS
+    id: card
+    visible: false
 
     UIWidget
-      id: notesItems
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: notesIntro.bottom
-      anchors.bottom: parent.bottom
-      margin-top: 10
-      margin-left: 16
-      margin-right: 16
-      margin-bottom: 52
+      id: sheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
       phantom: true
 
-    LunarisDarkButton
+    UIWidget
+      id: cornerLeft
+      phantom: true
+
+    UIWidget
+      id: cornerRight
+      phantom: true
+
+    UILabel
+      id: heading
+      text-align: center
+      phantom: true
+
+    UILabel
+      id: date
+      text-align: center
+      phantom: true
+
+    UILabel
+      id: intro
+      text-align: center
+      phantom: true
+
+    UIWidget
+      id: divider
+      background-color: #b8913f66
+      phantom: true
+
+    UIWidget
+      id: items
+      phantom: true
+
+    UILabel
+      id: stopText
+      text-align: center
+      phantom: true
+
+    // (their texts with the arrows are set in launch.lua: the client draws Latin-1 codes, not UTF-8)
+    LunarisUiNavyButtonS
       id: olderButton
-      !text: tr('Older')
-      size: 76 26
-      anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      margin-left: 16
-      margin-bottom: 14
 
-    LunarisDarkButton
-      id: newerButton
-      !text: tr('Newer')
-      size: 76 26
-      anchors.left: olderButton.right
-      anchors.bottom: parent.bottom
-      margin-left: 8
-      margin-bottom: 14
-
-    Label
+    UILabel
       id: pageLabel
-      font: verdana-11px-rounded
-      color: #c9cfe6
-      text-auto-resize: true
-      anchors.left: newerButton.right
-      anchors.verticalCenter: newerButton.verticalCenter
-      margin-left: 12
+      text-align: center
       phantom: true
 
-    LunarisGoldButton
+    LunarisUiNavyButtonS
+      id: newerButton
+
+    LunarisUiGoldButtonS
       id: continueButton
       !text: tr('Continue')
-      size: 128 28
-      anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      margin-right: 16
-      margin-bottom: 13
 
-  UIWidget
-    id: progressBox
-    size: 600 52
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: notesPanel.bottom
-    margin-top: 16
-    visible: false
-    phantom: true
-
-    Label
-      id: progressTitle
-      !text: tr('Updating the Lunaris Client')
-      font: verdana-11px-rounded
-      color: #dfe4f6
-      anchors.left: parent.left
-      anchors.top: parent.top
-      text-auto-resize: true
+    UILabel
+      id: progressLabel
+      text-align: center
       phantom: true
 
-    Label
-      id: progressPercent
-      font: verdana-11px-rounded
-      color: #e8c66a
-      anchors.right: parent.right
-      anchors.top: parent.top
-      text-auto-resize: true
-      phantom: true
-
-    UIWidget
+    LunarisUiTrackS
       id: progressTrack
-      height: 8
-      background-color: #1b2147dd
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: progressTitle.bottom
-      margin-top: 6
-      phantom: true
 
-      UIWidget
+      LunarisUiFillS
         id: progressFill
-        background-color: #e8c66a
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: 0
-        phantom: true
+        visible: false
 
-    Label
+    UILabel
       id: progressDetail
-      font: verdana-11px-rounded
-      color: #c9cfe6
-      anchors.left: parent.left
-      anchors.top: progressTrack.bottom
-      margin-top: 6
-      text-auto-resize: true
+      text-align: center
       phantom: true
 
-  UIWidget
-    id: stopPanel
-    visible: false
-    size: 520 150
-    anchors.centerIn: parent
-    image-source: /images/lunaris/panel
-    image-border: 12
-
-    LunarisPanelTitle
-      id: stopTitle
-      !text: tr('An Update Is Needed')
-
-    LaunchText
-      id: stopText
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: parent.top
-      margin-top: 36
-      margin-left: 18
-      margin-right: 18
-
-    LunarisGoldButton
-      id: downloadsButton
-      !text: tr('Open the Downloads Page')
-      size: 210 28
-      anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      margin-right: 16
-      margin-bottom: 14
-
-    LunarisDarkButton
+    LunarisUiNavyButtonS
       id: exitButton
       !text: tr('Exit')
-      size: 90 28
-      anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      margin-left: 16
-      margin-bottom: 14
+
+    LunarisUiGoldButtonS
+      id: downloadsButton
+      !text: tr('Open the Downloads Page')
+
+  // the card's title band: over the card's top edge and a little past its sides (OTClient pulls a part that sticks out
+  // of its parent back inside it, so the band is the screen's, not the card's)
+  LunarisUiBandS
+    id: band
+    visible: false

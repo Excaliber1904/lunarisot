@@ -1,0 +1,339 @@
+// Lunaris Client: the framed look's parts at four sizes (S, M, L, XL = 1, 1.25, 1.5, 2 times the 1280 x 800 layout).
+// MADE BY deploy/ltc/uiart/render.ps1 - do not edit by hand. The launch screens choose the size by the window's size
+// (modules/client_launch/ui.lua); each picture is drawn for its exact height, so it stays sharp.
+
+LunarisUiGoldButtonS < UIButton
+  height: 34
+  image-source: /images/lunaris/ui/btn_gold_34
+  image-border: 8
+  ttf-font: lato-bold
+  ttf-font-size: 15
+  color: #2b1d08
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_gold_hover_34
+  $pressed:
+    image-source: /images/lunaris/ui/btn_gold_pressed_34
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_gold_disabled_34
+    color: #4a4436
+
+LunarisUiNavyButtonS < UIButton
+  height: 34
+  image-source: /images/lunaris/ui/btn_navy_34
+  image-border: 8
+  ttf-font: lato-bold
+  ttf-font-size: 15
+  color: #f6ecd0
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_34
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_34
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_34
+    color: #7f86a6
+
+LunarisUiPillS < UILabel
+  height: 44
+  image-source: /images/lunaris/ui/pill_44
+  image-border-left: 23
+  image-border-right: 23
+  image-border-top: 11
+  image-border-bottom: 11
+  ttf-font: marcellus-sc
+  ttf-font-size: 21
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiBandS < UILabel
+  height: 38
+  image-source: /images/lunaris/ui/band_38
+  image-border-left: 23
+  image-border-right: 23
+  image-border-top: 2
+  image-border-bottom: 2
+  ttf-font: marcellus-sc
+  ttf-font-size: 19
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiCardS < UIWidget
+  image-source: /images/lunaris/ui/card_S
+  image-border: 9
+
+LunarisUiTrackS < UIWidget
+  height: 8
+  image-source: /images/lunaris/ui/track_8
+  image-border-left: 5
+  image-border-right: 5
+  image-border-top: 2
+  image-border-bottom: 2
+  phantom: true
+
+LunarisUiFillS < UIWidget
+  height: 6
+  image-source: /images/lunaris/ui/fill_6
+  image-border-left: 4
+  image-border-right: 4
+  image-border-top: 2
+  image-border-bottom: 2
+  phantom: true
+
+LunarisUiGoldButtonM < UIButton
+  height: 43
+  image-source: /images/lunaris/ui/btn_gold_43
+  image-border: 9
+  ttf-font: lato-bold
+  ttf-font-size: 19
+  color: #2b1d08
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_gold_hover_43
+  $pressed:
+    image-source: /images/lunaris/ui/btn_gold_pressed_43
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_gold_disabled_43
+    color: #4a4436
+
+LunarisUiNavyButtonM < UIButton
+  height: 43
+  image-source: /images/lunaris/ui/btn_navy_43
+  image-border: 9
+  ttf-font: lato-bold
+  ttf-font-size: 19
+  color: #f6ecd0
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_43
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_43
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_43
+    color: #7f86a6
+
+LunarisUiPillM < UILabel
+  height: 55
+  image-source: /images/lunaris/ui/pill_55
+  image-border-left: 29
+  image-border-right: 29
+  image-border-top: 14
+  image-border-bottom: 14
+  ttf-font: marcellus-sc
+  ttf-font-size: 26
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiBandM < UILabel
+  height: 48
+  image-source: /images/lunaris/ui/band_48
+  image-border-left: 29
+  image-border-right: 29
+  image-border-top: 2
+  image-border-bottom: 2
+  ttf-font: marcellus-sc
+  ttf-font-size: 24
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiCardM < UIWidget
+  image-source: /images/lunaris/ui/card_M
+  image-border: 11
+
+LunarisUiTrackM < UIWidget
+  height: 10
+  image-source: /images/lunaris/ui/track_10
+  image-border-left: 6
+  image-border-right: 6
+  image-border-top: 2
+  image-border-bottom: 2
+  phantom: true
+
+LunarisUiFillM < UIWidget
+  height: 8
+  image-source: /images/lunaris/ui/fill_8
+  image-border-left: 5
+  image-border-right: 5
+  image-border-top: 2
+  image-border-bottom: 2
+  phantom: true
+
+LunarisUiGoldButtonL < UIButton
+  height: 51
+  image-source: /images/lunaris/ui/btn_gold_51
+  image-border: 11
+  ttf-font: lato-bold
+  ttf-font-size: 23
+  color: #2b1d08
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_gold_hover_51
+  $pressed:
+    image-source: /images/lunaris/ui/btn_gold_pressed_51
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_gold_disabled_51
+    color: #4a4436
+
+LunarisUiNavyButtonL < UIButton
+  height: 51
+  image-source: /images/lunaris/ui/btn_navy_51
+  image-border: 11
+  ttf-font: lato-bold
+  ttf-font-size: 23
+  color: #f6ecd0
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_51
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_51
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_51
+    color: #7f86a6
+
+LunarisUiPillL < UILabel
+  height: 66
+  image-source: /images/lunaris/ui/pill_66
+  image-border-left: 34
+  image-border-right: 34
+  image-border-top: 16
+  image-border-bottom: 16
+  ttf-font: marcellus-sc
+  ttf-font-size: 32
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiBandL < UILabel
+  height: 57
+  image-source: /images/lunaris/ui/band_57
+  image-border-left: 34
+  image-border-right: 34
+  image-border-top: 2
+  image-border-bottom: 2
+  ttf-font: marcellus-sc
+  ttf-font-size: 29
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiCardL < UIWidget
+  image-source: /images/lunaris/ui/card_L
+  image-border: 12
+
+LunarisUiTrackL < UIWidget
+  height: 12
+  image-source: /images/lunaris/ui/track_12
+  image-border-left: 7
+  image-border-right: 7
+  image-border-top: 3
+  image-border-bottom: 3
+  phantom: true
+
+LunarisUiFillL < UIWidget
+  height: 10
+  image-source: /images/lunaris/ui/fill_10
+  image-border-left: 6
+  image-border-right: 6
+  image-border-top: 2
+  image-border-bottom: 2
+  phantom: true
+
+LunarisUiGoldButtonXL < UIButton
+  height: 68
+  image-source: /images/lunaris/ui/btn_gold_68
+  image-border: 13
+  ttf-font: lato-bold
+  ttf-font-size: 30
+  color: #2b1d08
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_gold_hover_68
+  $pressed:
+    image-source: /images/lunaris/ui/btn_gold_pressed_68
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_gold_disabled_68
+    color: #4a4436
+
+LunarisUiNavyButtonXL < UIButton
+  height: 68
+  image-source: /images/lunaris/ui/btn_navy_68
+  image-border: 13
+  ttf-font: lato-bold
+  ttf-font-size: 30
+  color: #f6ecd0
+  text-align: center
+  text-offset: 0 0
+  $hover !disabled:
+    image-source: /images/lunaris/ui/btn_navy_hover_68
+  $pressed:
+    image-source: /images/lunaris/ui/btn_navy_pressed_68
+    text-offset: 0 1
+  $disabled:
+    image-source: /images/lunaris/ui/btn_navy_disabled_68
+    color: #7f86a6
+
+LunarisUiPillXL < UILabel
+  height: 88
+  image-source: /images/lunaris/ui/pill_88
+  image-border-left: 45
+  image-border-right: 45
+  image-border-top: 22
+  image-border-bottom: 22
+  ttf-font: marcellus-sc
+  ttf-font-size: 42
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiBandXL < UILabel
+  height: 76
+  image-source: /images/lunaris/ui/band_76
+  image-border-left: 46
+  image-border-right: 46
+  image-border-top: 2
+  image-border-bottom: 2
+  ttf-font: marcellus-sc
+  ttf-font-size: 38
+  color: #f6ecd0
+  text-align: center
+  phantom: true
+
+LunarisUiCardXL < UIWidget
+  image-source: /images/lunaris/ui/card_XL
+  image-border: 16
+
+LunarisUiTrackXL < UIWidget
+  height: 16
+  image-source: /images/lunaris/ui/track_16
+  image-border-left: 9
+  image-border-right: 9
+  image-border-top: 4
+  image-border-bottom: 4
+  phantom: true
+
+LunarisUiFillXL < UIWidget
+  height: 14
+  image-source: /images/lunaris/ui/fill_14
+  image-border-left: 8
+  image-border-right: 8
+  image-border-top: 4
+  image-border-bottom: 4
+  phantom: true

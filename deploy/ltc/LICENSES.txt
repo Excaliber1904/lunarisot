@@ -62,6 +62,14 @@ Lato Bold (data/fonts/ttf/lato-bold.ttf), the login screen's titles and buttons:
     with Reserved Font Name "Lato". Licensed under the SIL Open Font License,
     Version 1.1; the licence is in data/fonts/ttf/Lato-OFL.txt.
 
+Marcellus SC (data/fonts/ttf/marcellus-sc.ttf), the titles of the launch screens
+(the same font as our website's headings):
+
+    Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI)
+    (astigma@astigmatic.com), with Reserved Font Names "Marcellus". Licensed
+    under the SIL Open Font License, Version 1.1; the licence is in
+    data/fonts/ttf/Marcellus-SC-OFL.txt.
+
 The login painting (data/images/background.png) was made with an AI image model
 (Nano Banana Pro, through Figma Weave, whose terms give a commercial licence on
 every plan) from LunarisOT's own description and layout guide, and only scaled
