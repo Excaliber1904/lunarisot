@@ -1,0 +1,279 @@
+// Lunaris Client (client launch chat, 2026-10-04; brief A, B, C; the owner's picks D67, D68): the launch screen. The
+// painting with the logo, "Launching..." and a thin gold line while the client loads; while an update downloads, What's
+// Coming beside its progress; What's New once per new version. Laid out in Lua (modules/client_launch/launch.lua) from
+// the window's size.
+
+LaunchBadge < Label
+  font: verdana-11px-rounded
+  text-align: center
+  size: 64 15
+  color: #241805
+  background-color: #e8c66a
+  phantom: true
+
+LaunchItem < UIWidget
+  phantom: true
+  LaunchBadge
+    id: badge
+    anchors.left: parent.left
+    anchors.top: parent.top
+  Label
+    id: text
+    anchors.left: badge.right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-left: 10
+    font: verdana-11px-rounded
+    color: #dfe4f6
+    text-align: topLeft
+    phantom: true
+
+LaunchText < Label
+  font: verdana-11px-rounded
+  color: #dfe4f6
+  text-align: topLeft
+  phantom: true
+
+UIWidget
+  id: launchOverlay
+  anchors.fill: parent
+  background-color: #0b0f24
+  focusable: true
+
+  UIWidget
+    id: art
+    image-source: /images/launch
+    image-smooth: true
+    image-fixed-ratio: true
+    anchors.fill: parent
+    phantom: true
+
+  UIWidget
+    id: logo
+    image-source: /images/lunaris/logo
+    image-smooth: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    phantom: true
+
+  UILabel
+    id: pill
+    !text: tr('Launching...')
+    image-source: /images/lunaris/button_dark
+    image-border: 6
+    ttf-font: lato-bold
+    ttf-font-size: 14
+    color: #f2e2b4
+    text-align: center
+    size: 170 32
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: logo.bottom
+    margin-top: 10
+    phantom: true
+
+  UIWidget
+    id: line
+    size: 320 4
+    background-color: #1b2147cc
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: pill.bottom
+    margin-top: 14
+    phantom: true
+
+    UIWidget
+      id: lineFill
+      background-color: #e8c66a
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      width: 0
+      phantom: true
+
+  UILabel
+    id: status
+    font: verdana-11px-rounded
+    color: #c9cfe6
+    text-align: center
+    text-auto-resize: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: line.bottom
+    margin-top: 8
+    phantom: true
+
+  LunarisPanel
+    id: notesPanel
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    size: 600 330
+    visible: false
+
+    LunarisPanelTitle
+      id: notesTitle
+
+    Label
+      id: notesHeading
+      ttf-font: lato-bold
+      ttf-font-size: 13
+      color: #e8c66a
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin-top: 34
+      margin-left: 16
+      margin-right: 16
+      height: 16
+      phantom: true
+
+    LaunchText
+      id: notesIntro
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: notesHeading.bottom
+      margin-top: 6
+      margin-left: 16
+      margin-right: 16
+
+    UIWidget
+      id: notesItems
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: notesIntro.bottom
+      anchors.bottom: parent.bottom
+      margin-top: 10
+      margin-left: 16
+      margin-right: 16
+      margin-bottom: 52
+      phantom: true
+
+    LunarisDarkButton
+      id: olderButton
+      !text: tr('Older')
+      size: 76 26
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-left: 16
+      margin-bottom: 14
+
+    LunarisDarkButton
+      id: newerButton
+      !text: tr('Newer')
+      size: 76 26
+      anchors.left: olderButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      margin-bottom: 14
+
+    Label
+      id: pageLabel
+      font: verdana-11px-rounded
+      color: #c9cfe6
+      text-auto-resize: true
+      anchors.left: newerButton.right
+      anchors.verticalCenter: newerButton.verticalCenter
+      margin-left: 12
+      phantom: true
+
+    LunarisGoldButton
+      id: continueButton
+      !text: tr('Continue')
+      size: 128 28
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 16
+      margin-bottom: 13
+
+  UIWidget
+    id: progressBox
+    size: 600 52
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: notesPanel.bottom
+    margin-top: 16
+    visible: false
+    phantom: true
+
+    Label
+      id: progressTitle
+      !text: tr('Updating the Lunaris Client')
+      font: verdana-11px-rounded
+      color: #dfe4f6
+      anchors.left: parent.left
+      anchors.top: parent.top
+      text-auto-resize: true
+      phantom: true
+
+    Label
+      id: progressPercent
+      font: verdana-11px-rounded
+      color: #e8c66a
+      anchors.right: parent.right
+      anchors.top: parent.top
+      text-auto-resize: true
+      phantom: true
+
+    UIWidget
+      id: progressTrack
+      height: 8
+      background-color: #1b2147dd
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: progressTitle.bottom
+      margin-top: 6
+      phantom: true
+
+      UIWidget
+        id: progressFill
+        background-color: #e8c66a
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 0
+        phantom: true
+
+    Label
+      id: progressDetail
+      font: verdana-11px-rounded
+      color: #c9cfe6
+      anchors.left: parent.left
+      anchors.top: progressTrack.bottom
+      margin-top: 6
+      text-auto-resize: true
+      phantom: true
+
+  UIWidget
+    id: stopPanel
+    visible: false
+    size: 520 150
+    anchors.centerIn: parent
+    image-source: /images/lunaris/panel
+    image-border: 12
+
+    LunarisPanelTitle
+      id: stopTitle
+      !text: tr('An Update Is Needed')
+
+    LaunchText
+      id: stopText
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin-top: 36
+      margin-left: 18
+      margin-right: 18
+
+    LunarisGoldButton
+      id: downloadsButton
+      !text: tr('Open the Downloads Page')
+      size: 210 28
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 16
+      margin-bottom: 14
+
+    LunarisDarkButton
+      id: exitButton
+      !text: tr('Exit')
+      size: 90 28
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-left: 16
+      margin-bottom: 14

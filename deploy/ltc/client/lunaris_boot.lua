@@ -1,0 +1,288 @@
+-- LunarisOT's boot step (client launch chat, 2026-10-04; brief Security 6; deploy/CLIENT-LAUNCH-RESEARCH.md 1.5). init.lua
+-- runs it first, before the settings and any module: it finishes an update that a crash or a power cut cut short
+-- (.lunaris-update/journal.lua), forward when every new file is there and right, back from the previous version's
+-- copies when one is not. It also gives the launch module (modules/client_launch) the file moves it needs: LuaJIT ffi
+-- with Windows' MoveFileExW (Unicode paths, replaces, works on the running exe), plain os.rename elsewhere.
+-- No corelib here: g_resources, g_logger, io and ffi only. Every error is caught: the client always starts.
+
+LunarisFS = {}
+
+local work = g_resources.getWorkDir()
+LunarisFS.work = work
+LunarisFS.root = '.lunaris-update/'
+
+local okFfi, ffi = pcall(require, 'ffi')
+local windows = okFfi and ffi.os == 'Windows'
+local C
+if windows then
+	local okDef = pcall(ffi.cdef, [[
+		int MultiByteToWideChar(unsigned int cp, uint32_t flags, const char *str, int cb, uint16_t *wstr, int cch);
+		int MoveFileExW(const uint16_t *from, const uint16_t *to, uint32_t flags);
+		int CreateDirectoryW(const uint16_t *path, void *sa);
+		int RemoveDirectoryW(const uint16_t *path);
+		int DeleteFileW(const uint16_t *path);
+		uint32_t GetFileAttributesW(const uint16_t *path);
+		uint32_t GetLastError(void);
+		void *OpenProcess(uint32_t access, int inherit, uint32_t pid);
+		uint32_t WaitForSingleObject(void *handle, uint32_t ms);
+		int CloseHandle(void *handle);
+	]])
+	-- (a second load of this file in the same Lua state finds the declarations made: that is fine)
+	C = ffi.C
+	windows = okDef or pcall(function() return C.GetLastError end)
+end
+
+local function wide(s)
+	local n = C.MultiByteToWideChar(65001, 0, s, -1, nil, 0)
+	local buf = ffi.new('uint16_t[?]', n)
+	C.MultiByteToWideChar(65001, 0, s, -1, buf, n)
+	return buf
+end
+
+local INVALID = 0xFFFFFFFF
+local DIRECTORY = 0x10
+
+-- the full path of a work-dir path ("modules/x/y.lua")
+function LunarisFS.full(path)
+	return work .. path
+end
+
+function LunarisFS.exists(path)
+	if windows then
+		return C.GetFileAttributesW(wide(work .. path)) ~= INVALID
+	end
+	local f = io.open(work .. path, 'rb')
+	if f then
+		f:close()
+		return true
+	end
+	return false
+end
+
+function LunarisFS.isDir(path)
+	if windows then
+		local a = C.GetFileAttributesW(wide(work .. path))
+		return a ~= INVALID and bit.band(a, DIRECTORY) ~= 0
+	end
+	return false
+end
+
+-- every folder of a file's path, made when missing
+function LunarisFS.makeParents(path)
+	local dir = ''
+	for part in path:gmatch('([^/]+)/') do
+		dir = dir .. part .. '/'
+		if windows then
+			C.CreateDirectoryW(wide(work .. dir), nil)
+		elseif not LunarisFS.exists(dir) then
+			os.execute('mkdir "' .. (work .. dir):gsub('"', '') .. '"')
+		end
+	end
+end
+
+-- moves a file (replacing the target), its folders made first; true on success
+function LunarisFS.move(from, to)
+	LunarisFS.makeParents(to)
+	if windows then
+		-- MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+		return C.MoveFileExW(wide(work .. from), wide(work .. to), 1 + 8) ~= 0
+	end
+	os.remove(work .. to)
+	return os.rename(work .. from, work .. to) == true
+end
+
+function LunarisFS.delete(path)
+	if windows then
+		return C.DeleteFileW(wide(work .. path)) ~= 0
+	end
+	return os.remove(work .. path) == true
+end
+
+function LunarisFS.removeDir(path)
+	if windows then
+		return C.RemoveDirectoryW(wide(work .. path)) ~= 0
+	end
+	return os.remove(work .. path) == true
+end
+
+function LunarisFS.read(path)
+	local f = io.open(work .. path, 'rb')
+	if not f then
+		return nil
+	end
+	local text = f:read('*a')
+	f:close()
+	return text
+end
+
+-- a file written whole: to a temporary name first, then moved into place (a cut write never leaves half a file)
+function LunarisFS.write(path, text)
+	LunarisFS.makeParents(path)
+	local tmp = path .. '.tmp'
+	local f = io.open(work .. tmp, 'wb')
+	if not f then
+		return false
+	end
+	local ok = f:write(text) ~= nil
+	ok = f:close() and ok
+	return ok and LunarisFS.move(tmp, path)
+end
+
+-- a Lua table file our own update code wrote ("return { ... }"), read without letting it call anything
+function LunarisFS.readTable(path)
+	local text = LunarisFS.read(path)
+	if not text then
+		return nil
+	end
+	local chunk = loadstring(text, '=' .. path)
+	if not chunk then
+		return nil
+	end
+	setfenv(chunk, {})
+	local ok, value = pcall(chunk)
+	if ok and type(value) == 'table' then
+		return value
+	end
+	return nil
+end
+
+-- a value as Lua source (strings, numbers, booleans and tables of them)
+function LunarisFS.serialize(value, indent)
+	indent = indent or ''
+	local t = type(value)
+	if t == 'string' then
+		return string.format('%q', value)
+	elseif t == 'number' or t == 'boolean' then
+		return tostring(value)
+	elseif t == 'table' then
+		local out = { '{\n' }
+		local inner = indent .. '\t'
+		local n = #value
+		for i = 1, n do
+			out[#out + 1] = inner .. LunarisFS.serialize(value[i], inner) .. ',\n'
+		end
+		local keys = {}
+		for k in pairs(value) do
+			if type(k) == 'string' then
+				keys[#keys + 1] = k
+			end
+		end
+		table.sort(keys)
+		for _, k in ipairs(keys) do
+			out[#out + 1] = inner .. '[' .. string.format('%q', k) .. '] = ' .. LunarisFS.serialize(value[k], inner) .. ',\n'
+		end
+		out[#out + 1] = indent .. '}'
+		return table.concat(out)
+	end
+	return 'nil'
+end
+
+local function log(text)
+	if g_logger then
+		g_logger.info('[update] ' .. text)
+	end
+end
+
+-- the swap a journal describes, forward; on a missing or wrong new file, back. Returns true when the new version is in
+-- place. (The launch module calls it after staging; at the start it finishes a cut one.)
+-- Each update keeps the files it replaces in rollback/<serial>/ (one rollback: the launch module deletes the older set
+-- after a good update), so going back never takes a file from an older update.
+function LunarisFS.applyJournal(journal)
+	local root = LunarisFS.root
+	local backDir = root .. 'rollback/' .. tostring(journal.serial) .. '/'
+	local failed = nil
+	journal.state = 'swapping'
+	LunarisFS.write(root .. 'journal.lua', 'return ' .. LunarisFS.serialize(journal))
+	for _, e in ipairs(journal.files) do
+		local staged = root .. 'staging/' .. e.p
+		local back = backDir .. e.p
+		if e.action == 'drop' then
+			if LunarisFS.exists(e.p) and not LunarisFS.move(e.p, back) then
+				failed = 'could not set aside ' .. e.p
+				break
+			end
+		elseif LunarisFS.exists(staged) then
+			if g_resources.fileSha256InWorkDir(staged) ~= e.h then
+				failed = 'the new ' .. e.p .. ' is not the signed one'
+				break
+			end
+			if LunarisFS.exists(e.p) and g_resources.fileSha256InWorkDir(e.p) ~= e.h and not LunarisFS.move(e.p, back) then
+				failed = 'could not set aside ' .. e.p
+				break
+			end
+			if not LunarisFS.move(staged, e.p) then
+				failed = 'could not put ' .. e.p .. ' in place'
+				break
+			end
+		elseif g_resources.fileSha256InWorkDir(e.p) ~= e.h then
+			failed = 'the new ' .. e.p .. ' is missing'
+			break
+		end
+	end
+	if failed then
+		-- back: what this update set aside returns, what it added goes
+		for _, e in ipairs(journal.files) do
+			local back = backDir .. e.p
+			if LunarisFS.exists(back) then
+				LunarisFS.move(back, e.p)
+			elseif e.action == 'add' and LunarisFS.exists(e.p) and g_resources.fileSha256InWorkDir(e.p) == e.h then
+				LunarisFS.delete(e.p)
+			end
+		end
+		LunarisFS.delete(root .. 'journal.lua')
+		log('rolled back the update to serial ' .. tostring(journal.serial) .. ': ' .. failed)
+		return false, failed
+	end
+	if journal.installed then
+		LunarisFS.write(root .. 'installed.json', journal.installed)
+	end
+	LunarisFS.delete(root .. 'journal.lua')
+	log('update to serial ' .. tostring(journal.serial) .. ' in place (' .. #journal.files .. ' files)')
+	return true
+end
+
+-- after an update's restart: the new process waits (10 s at most) until the old one has ended, so it never reads the
+-- settings while the old one still writes them
+local okWait, errWait = pcall(function()
+	local restart = LunarisFS.readTable(LunarisFS.root .. 'restart.lua')
+	if not restart then
+		return
+	end
+	LunarisFS.delete(LunarisFS.root .. 'restart.lua')
+	local pid = tonumber(restart.pid)
+	if windows and pid and pid > 0 and pid ~= g_platform.getProcessId() then
+		local SYNCHRONIZE = 0x00100000
+		local handle = C.OpenProcess(SYNCHRONIZE, 0, pid)
+		if handle ~= nil then
+			C.WaitForSingleObject(handle, 10000)
+			C.CloseHandle(handle)
+		end
+	end
+end)
+if not okWait and g_logger then
+	g_logger.warning('[update] waiting for the old process failed: ' .. tostring(errWait))
+end
+
+-- at the start: a journal left behind is finished now
+local ok, err = pcall(function()
+	local journal = LunarisFS.readTable(LunarisFS.root .. 'journal.lua')
+	if not journal then
+		if LunarisFS.exists(LunarisFS.root .. 'journal.lua') then
+			LunarisFS.delete(LunarisFS.root .. 'journal.lua')
+		end
+		return
+	end
+	if type(journal.files) ~= 'table' then
+		LunarisFS.delete(LunarisFS.root .. 'journal.lua')
+		return
+	end
+	if journal.state == 'ready' or journal.state == 'swapping' then
+		log('finishing an update a stop cut short (serial ' .. tostring(journal.serial) .. ')')
+		LunarisFS.applyJournal(journal)
+	else
+		LunarisFS.delete(LunarisFS.root .. 'journal.lua')
+	end
+end)
+if not ok and g_logger then
+	g_logger.warning('[update] the boot step failed: ' .. tostring(err))
+end

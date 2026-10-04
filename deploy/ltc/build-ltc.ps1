@@ -33,7 +33,13 @@ param(
 	# here, deploy/linux/install.sh on the VPS). Default: server\key.pub.txt for a build that logs in on this PC, and
 	# deploy\keys\game-key-production.txt (copied from the VPS) for any other login address; a build for another address
 	# without it stops (it could never enter the game)
-	[string]$GameKeyFile = ''
+	[string]$GameKeyFile = '',
+	# the self-update (client launch chat, 2026-10-04; brief A): the channel this build follows (stable: the players';
+	# test: the owner's copy and our test builds, whose key players' clients never trust) and the feed's address.
+	# Defaults: a build that logs in on this PC is "test" with no feed (no update check unless -UpdateUrl is given);
+	# any other is "stable" with <WebsiteUrl>/files/update/. Plain http:// only to this computer, for the test channel
+	[ValidateSet('', 'stable', 'test')][string]$Channel = '',
+	[string]$UpdateUrl = ''
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -193,6 +199,39 @@ if ($GameKeyFile) {
 	Edit-Regex 'modules\gamelib\const.lua' "(?s)OTSERV_RSA = '1091201329673994292788609605089955415282375029027981291234687579' \.\..*?'07119674283982419152118103759076030616683978566631413'" ("OTSERV_RSA = '" + $gameKey.decimal + "' -- Lunaris Client: LunarisOT's own game login key (fingerprint " + $gameKey.fingerprint + ")")
 	"game key: $($gameKey.fingerprint) ($GameKeyFile)"
 }
+# the self-update (client launch chat, 2026-10-04; brief A and Security 1-9; modules/client_launch, lunaris_boot.lua):
+# the channel, the feed and the update keys this build trusts (their public halves; deploy\ltc\new-update-key.ps1)
+if (-not $Channel) { $Channel = if ($localLogin) { 'test' } else { 'stable' } }
+if (-not $PSBoundParameters.ContainsKey('UpdateUrl')) { $UpdateUrl = if ($localLogin) { '' } else { "$WebsiteUrl/files/update/" } }
+if ($UpdateUrl -and -not $UpdateUrl.EndsWith('/')) { $UpdateUrl += '/' }
+if ($UpdateUrl -and $UpdateUrl -notmatch '^https://' -and -not ($Channel -eq 'test' -and $UpdateUrl -match '^http://(127\.0\.0\.1|localhost)[:/]')) {
+	throw '-UpdateUrl must be https:// (plain http:// only to this computer, for the test channel)'
+}
+$updateKeyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
+$trustedNames = if ($Channel -eq 'stable') { @('stable-a', 'stable-b') } else { @('test') }
+$keyEntries = @()
+foreach ($keyName in $trustedNames) {
+	$pubFile = Join-Path $updateKeyDir "$keyName.pub.txt"
+	if (-not (Test-Path $pubFile)) {
+		if ($UpdateUrl) { throw "no $keyName update key (deploy\ltc\new-update-key.ps1 -Name $keyName)" }
+		continue
+	}
+	$k = @{}
+	foreach ($line in Get-Content $pubFile) { if ($line -match '^(\w+)=(.+)$') { $k[$Matches[1]] = $Matches[2].Trim() } }
+	if ($k.hex -cnotmatch '^[0-9A-F]{768}$' -or $k.decimal -notmatch '^\d{920,926}$') { throw "$pubFile : not a 3072-bit key" }
+	$keyEntries += "    ['$keyName'] = { hex = '$($k.hex)', decimal = '$($k.decimal)', fingerprint = '$($k.fingerprint)' },"
+}
+$keysLua = "-- written by deploy/ltc/build-ltc.ps1: the update keys this $Channel build trusts (their public halves)`nLunarisKeys = {`n  channel = '$Channel',`n  trusted = {`n" + ($keyEntries -join "`n") + "`n  }`n}`n"
+[IO.File]::WriteAllText("$stage\modules\client_launch\keys.lua", $keysLua, (New-Object Text.UTF8Encoding $false))
+"update: channel $Channel, feed $(if ($UpdateUrl) { $UpdateUrl } else { 'none' }), keys $(if ($keyEntries) { ($trustedNames -join ', ') } else { 'none' })"
+Edit-Text 'init.lua' '--updater = "http://localhost/api/updater.php", --./updater' "update = `"$UpdateUrl`", downloads = `"$WebsiteUrl/downloads`", --./client_launch (Lunaris Client: the signed self-update)"
+Edit-Text 'init.lua' "g_app.hasUpdater = function()`n    return (Services.updater and Services.updater ~= `"`" and g_modules.getModule(`"updater`"))`nend" "-- Lunaris Client: client, client_locales and game_interface start when our launch module has finished`ng_app.hasUpdater = function()`n    return true`nend"
+Edit-Text 'init.lua' "g_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" ("g_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" + "`n-- Lunaris Client (client launch chat): an update a crash or a power cut cut short is finished first, before the settings`n-- and any module (lunaris_boot.lua)`nif g_resources.fileExists('/lunaris_boot.lua') then`n    local okBoot, errBoot = pcall(dofile, '/lunaris_boot.lua')`n    if not okBoot then g_logger.warning('[update] ' .. tostring(errBoot)) end`nend`n")
+Edit-Text 'init.lua' "g_modules.ensureModuleLoaded('game_shaders') -- pre load`n" "g_modules.ensureModuleLoaded('game_shaders') -- pre load`ng_modules.ensureModuleLoaded('client_launch') -- Lunaris Client: the launch screen, the update check, What's New`n"
+Edit-Text 'init.lua' "-- run updater, must use data.zip`nif g_app.hasUpdater() then`n    g_modules.ensureModuleLoaded(`"updater`")`n    return Updater.init(loadModules)`nend`n`nloadModules()" "-- Lunaris Client (client launch chat): the launch screen, the signed update check and What's New, then the modules`nif LunarisLaunch and LunarisLaunch.start then`n    return LunarisLaunch.start(loadModules)`nend`ng_app.hasUpdater = function() return false end`nloadModules()"
+# OTClient's own updater (unsigned, CRC32 only, its server picks the files: deploy/CLIENT-LAUNCH-RESEARCH.md 1.1) is not
+# shipped
+if (Test-Path "$stage\modules\updater") { Remove-Item "$stage\modules\updater" -Recurse -Force }
 Edit-Text 'init.lua' 'g_app.setName("OTClient - Redemption");' 'g_app.setName("Lunaris Client");'
 if ($SettingsName -notmatch '^[a-z0-9-]+$') { throw "-SettingsName: lower-case letters, digits and - only" }
 Edit-Text 'init.lua' 'g_app.setCompactName("otclient");' "g_app.setCompactName(`"$SettingsName`");"
@@ -202,7 +241,7 @@ Edit-Text 'init.lua' 'g_app.setOrganizationName("otcr");' 'g_app.setOrganization
 $gitHead = (& "$R\tools\git\cmd\git.exe" -C $R rev-parse --short=8 HEAD).Trim()
 $gitDirty = [bool](& "$R\tools\git\cmd\git.exe" -C $R status --porcelain -- deploy/ltc)
 $buildId = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $gitHead + $(if ($gitDirty) { '+' } else { '' }) + $(if ($TestMods.Count -gt 0) { ' test' } else { '' })
-Edit-Text 'init.lua' 'g_app.setOrganizationName("lunarisot");' ('g_app.setOrganizationName("lunarisot");' + "`nLUNARIS_VERSION = `"$Version`"`nLUNARIS_BUILD = `"$buildId`"")
+Edit-Text 'init.lua' 'g_app.setOrganizationName("lunarisot");' ('g_app.setOrganizationName("lunarisot");' + "`nLUNARIS_VERSION = `"$Version`"`nLUNARIS_BUILD = `"$buildId`"`nLUNARIS_CHANNEL = `"$Channel`"")
 Edit-Regex 'modules\client_background\background.lua' '(?s)clientVersionLabel:setText\(g_app\.getName\(\).*?g_app\.getBuildArch\(\)\)' "clientVersionLabel:setText('Lunaris Client ' .. LUNARIS_VERSION .. ', build ' .. LUNARIS_BUILD) -- Lunaris Client (was OTClient's ""Rev 0.000 (desenv)"")"
 # the bot is gone, so the mod loader must not ask for it; nor the client for the terminal
 Edit-Text 'mods\client_mods\mods.otmod' "    - game_bot`n" ''

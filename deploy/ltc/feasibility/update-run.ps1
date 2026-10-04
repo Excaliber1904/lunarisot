@@ -1,0 +1,283 @@
+# The self-update's launch suite (client launch chat, 2026-10-04; brief Security 1-9 and 19): a test build of the
+# Lunaris Client against a local feed, every case an attacker or a bad connection could bring. Each case prepares the
+# feed (or the client's folder), starts the client, lets it run, closes it and reads its log and files:
+#   none       the feed down: one calm line, the installed version plays
+#   forged     a payload changed after signing: refused
+#   untrusted  signed with a key this build does not trust, and a trusted name with another key's signature: refused
+#   older      a correctly signed release with a lower serial: refused (no going back to an old version)
+#   big        an answer over 64 KiB: refused before it is read as JSON
+#   garbage    an HTML error page: refused
+#   paths      lists with "..", absolute, drive, device, trailing-dot and unknown root paths: refused, nothing written
+#   swapped    a file in the feed that is not the signed one: refused after three tries, nothing replaced
+#   update     the same release with the right file: applied
+#   resume     a half-written staged file from a cut-off download: downloaded again, applied
+#   powercut   a journal left half-swapped (the client stopped mid-swap): finished at the next start, before anything
+#   lock       a start that stopped during the last check: this check is skipped once
+#   required   a required release that cannot install: the client stops with the Downloads page, plays nothing
+# Signs test releases with the "test" key (players' clients never trust it) and throwaway keys; never prints a key.
+#   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\update-run.ps1 -Client deploy\out\update-test\LunarisClient
+#     [-Feed deploy\out\update-test-feed] [-Port 8099] [-Only none,forged,...]
+# The client must be a test build for this feed (build-ltc.ps1 -Channel test -UpdateUrl http://127.0.0.1:8099/) with a
+# baseline (release-update.ps1 -Baseline); the feed holds its release.
+param([Parameter(Mandatory = $true)][string]$Client, [string]$Feed = '', [int]$Port = 8099, [string[]]$Only = @())
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Security
+$R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+if (-not $Feed) { $Feed = "$R\deploy\out\update-test-feed" }
+$Client = (Resolve-Path $Client).Path
+$Feed = (Resolve-Path $Feed).Path
+$Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+$exe = "$Client\LunarisClient.exe"
+$init = [IO.File]::ReadAllText("$Client\init.lua")
+$compact = [regex]::Match($init, 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
+if ($compact -eq 'lunarisclient') { throw 'a test build only' }
+if ($init -notmatch "update = `"http://127\.0\.0\.1:$Port/`"") { throw "the client's feed is not http://127.0.0.1:$Port/" }
+$logFile = "$Client\$compact.log"
+$utf8 = New-Object Text.UTF8Encoding $false
+$failed = 0
+function Check([bool]$ok, [string]$text) { if ($ok) { Write-Host "PASS $text" } else { Write-Host "FAIL $text"; $script:failed++ } }
+function Want([string]$name) { return $Only.Count -eq 0 -or $Only -contains $name }
+
+# --- the feed server (PHP's built-in one, static files)
+function Test-Feed { try { (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$Port/test/release.json" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+$server = $null
+function Start-Feed {
+	if (Test-Feed) { return }
+	$script:server = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList '-S', "127.0.0.1:$Port", '-t', "`"$Feed`"" -WindowStyle Hidden -PassThru `
+		-RedirectStandardOutput "$R\logs\update-feed.out.txt" -RedirectStandardError "$R\logs\update-feed.err.txt"
+	for ($i = 0; $i -lt 20 -and -not (Test-Feed); $i++) { Start-Sleep -Milliseconds 250 }
+}
+function Stop-Feed {
+	# only the server this suite started (another one on the port: the suite refuses to start, see below)
+	if ($script:server -and -not $script:server.HasExited) { Stop-Process -Id $script:server.Id -Force; $script:server.WaitForExit() }
+	$script:server = $null
+	for ($i = 0; $i -lt 20 -and (Test-Feed); $i++) { Start-Sleep -Milliseconds 250 }
+}
+
+# --- signing (the test key from %USERPROFILE%\LunarisOT-signing\update-keys, or a throwaway key)
+$keyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
+function Get-TestSigner {
+	$blob = [System.Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes("$keyDir\test.key"), [Text.Encoding]::UTF8.GetBytes('LunarisOT update key test'), [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+	$csp = New-Object System.Security.Cryptography.RSACryptoServiceProvider; $csp.PersistKeyInCsp = $false
+	$csp.ImportCspBlob($blob); [Array]::Clear($blob, 0, $blob.Length)
+	$rsa = New-Object System.Security.Cryptography.RSACng; $rsa.ImportParameters($csp.ExportParameters($true)); $csp.Clear()
+	return $rsa
+}
+function New-Envelope([byte[]]$payload, $rsa, [string]$keyName) {
+	$sig = $rsa.SignData($payload, [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+	return ([ordered]@{ format = 1; key = $keyName; payload = [Convert]::ToBase64String($payload); sig = [Convert]::ToBase64String($sig) } | ConvertTo-Json -Compress)
+}
+$testSigner = Get-TestSigner
+$throwaway = New-Object System.Security.Cryptography.RSACng(3072)
+
+# --- the client
+function Read-Log {
+	if (-not (Test-Path $logFile)) { return '' }
+	$fs = [IO.File]::Open($logFile, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+	try { return (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
+}
+function Get-InstalledSerial {
+	$t = [IO.File]::ReadAllText("$Client\.lunaris-update\installed.json") | ConvertFrom-Json
+	return [int64](($utf8.GetString([Convert]::FromBase64String($t.envelope.payload)) | ConvertFrom-Json).serial)
+}
+# starts the client, lets it run, closes it; returns its log (the client writes info lines when it closes)
+function Invoke-Client([int]$seconds = 12) {
+	Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | ForEach-Object { $_.Kill(); $_.WaitForExit() }
+	$p = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru
+	Start-Sleep -Seconds $seconds
+	# (an update's restart starts a new process from the same exe: close whichever runs)
+	foreach ($q in @(Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })) {
+		[void]$q.CloseMainWindow()
+		if (-not $q.WaitForExit(10000)) { $q.Kill(); $q.WaitForExit() }
+	}
+	Start-Sleep -Milliseconds 300
+	return Read-Log
+}
+function Get-Release { return [IO.File]::ReadAllText("$Feed\test\release.json") }
+function Set-Release([string]$text) { [IO.File]::WriteAllText("$Feed\test\release.json", $text, $utf8) }
+function Get-Payload([string]$releaseText) { return ($utf8.GetString([Convert]::FromBase64String(($releaseText | ConvertFrom-Json).payload)) | ConvertFrom-Json) }
+function Get-Files { $r = @{}; foreach ($f in Get-ChildItem $Client -Recurse -File -Force | Where-Object { $_.FullName -notlike '*\.lunaris-update\*' -and $_.Extension -ne '.log' }) { $r[$f.FullName] = $f.Length }; return $r }
+function Same-Files($a, $b) { if ($a.Count -ne $b.Count) { return $false }; foreach ($k in $a.Keys) { if ($b[$k] -ne $a[$k]) { return $false } }; return $true }
+
+# no What's New in the suite (a release without notes)
+$noNotes = Join-Path ([IO.Path]::GetTempPath()) 'lunaris-no-notes.json'
+if (Test-Path $noNotes) { Remove-Item $noNotes }
+
+if (Test-Feed) { throw "something already answers on port ${Port}: stop it first (the suite starts its own feed server)" }
+Start-Feed
+$good = Get-Release
+$goodPayload = Get-Payload $good
+if ((Get-InstalledSerial) -ne [int64]$goodPayload.serial) { throw "the client is not at the feed's release (client $(Get-InstalledSerial), feed $($goodPayload.serial)): give it the feed's baseline first" }
+$baseSerial = Get-InstalledSerial
+"suite: client at serial $baseSerial, feed http://127.0.0.1:$Port/"
+
+try {
+	if (Want 'none') {
+		Stop-Feed
+		$before = Get-Files
+		$log = Invoke-Client 14
+		Check ($log.Contains('no answer from the update feed') -and $log.Contains('modules loaded')) 'none: the feed down: one calm line, then the client loads'
+		Check ((Same-Files $before (Get-Files)) -and (Get-InstalledSerial) -eq $baseSerial) 'none: nothing changed'
+		Start-Feed
+	}
+
+	if (Want 'forged') {
+		$env = $good | ConvertFrom-Json
+		$payload = $utf8.GetString([Convert]::FromBase64String($env.payload)).Replace("`"serial`":$baseSerial", "`"serial`":$($baseSerial + 5)")
+		$env.payload = [Convert]::ToBase64String($utf8.GetBytes($payload))
+		Set-Release ($env | ConvertTo-Json -Compress)
+		$log = Invoke-Client
+		Check ($log.Contains('the signature does not check out') -and $log.Contains('modules loaded') -and (Get-InstalledSerial) -eq $baseSerial) 'forged: a payload changed after signing is refused'
+		Set-Release $good
+	}
+
+	if (Want 'untrusted') {
+		$bytes = $utf8.GetBytes(($goodPayload | ConvertTo-Json -Depth 12 -Compress).Replace("`"serial`":$baseSerial", "`"serial`":$($baseSerial + 6)"))
+		Set-Release (New-Envelope $bytes $throwaway 'stable-a')
+		$log = Invoke-Client
+		Check ($log.Contains('a key this client does not trust (stable-a)') -and (Get-InstalledSerial) -eq $baseSerial) 'untrusted: a key this build does not trust is refused'
+		Set-Release (New-Envelope $bytes $throwaway 'test')
+		$log = Invoke-Client
+		Check ($log.Contains('the signature does not check out') -and (Get-InstalledSerial) -eq $baseSerial) 'untrusted: the trusted name with another key''s signature is refused'
+		Set-Release $good
+	}
+
+	if (Want 'older') {
+		$bytes = $utf8.GetBytes(($goodPayload | ConvertTo-Json -Depth 12 -Compress).Replace("`"serial`":$baseSerial", "`"serial`":$($baseSerial - 1)"))
+		Set-Release (New-Envelope $bytes $testSigner 'test')
+		$log = Invoke-Client
+		Check ($log.Contains('an older release than this client') -and (Get-InstalledSerial) -eq $baseSerial) 'older: a signed release with a lower serial is refused'
+		Set-Release $good
+	}
+
+	if (Want 'big') {
+		Set-Release ('{"format":1,"pad":"' + ('x' * 70000) + '"}')
+		$log = Invoke-Client
+		Check ($log.Contains('an answer too big to be a release') -and $log.Contains('modules loaded')) 'big: an answer over 64 KiB is refused'
+		Set-Release $good
+	}
+
+	if (Want 'garbage') {
+		Set-Release '<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>Bad gateway</body></html>'
+		$log = Invoke-Client
+		Check ($log.Contains('not a release (an error page?)') -and $log.Contains('modules loaded')) 'garbage: an HTML error page is refused'
+		Set-Release $good
+	}
+
+	if (Want 'paths') {
+		$i = 0
+		foreach ($bad in @('../evil.txt', 'modules/../../evil.txt', 'C:/Windows/evil.txt', '/etc/evil', 'data/CON.txt', 'data/evil.txt.', 'evil.exe', 'data\evil.txt', 'modules/x/../evil.lua')) {
+			$i++
+			$list = '{"files":[{"p":"' + $bad.Replace('\', '\\') + '","s":4,"h":"' + ('a' * 64) + '"}]}'
+			$lb = $utf8.GetBytes($list)
+			$lh = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($lb) | ForEach-Object { $_.ToString('x2') }) -join ''
+			[IO.File]::WriteAllBytes("$Feed\lists\$lh.json", $lb)
+			$p = $goodPayload | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+			$p.serial = $baseSerial + 10 + $i
+			$p.lists = [pscustomobject]@{ core = [pscustomobject]@{ sha256 = $lh; size = $lb.Length; count = 1 } }
+			Set-Release (New-Envelope ($utf8.GetBytes(($p | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test')
+			$log = Invoke-Client 10
+			Check ($log.Contains('a path an update may not touch') -and -not (Test-Path "$Client\evil.exe") -and -not (Test-Path "$Client\data\evil.txt") -and (Get-InstalledSerial) -eq $baseSerial) "paths: '$bad' refused, nothing written"
+		}
+		Set-Release $good
+	}
+
+	# a real release D: one mods file changes
+	$coreList = [IO.File]::ReadAllText("$Feed\lists\$($goodPayload.lists.core.sha256).json") | ConvertFrom-Json
+	$target = @($coreList.files | Where-Object { $_.p -like 'mods/client_mods/*' } | Select-Object -First 1)[0]
+	$newBytes = $utf8.GetBytes(([IO.File]::ReadAllText("$Client\$($target.p.Replace('/', '\'))")) + "`n-- update suite D`n")
+	$newHash = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($newBytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+	foreach ($e in $coreList.files) { if ($e.p -eq $target.p) { $e.h = $newHash; $e.s = $newBytes.Length } }
+	$listJson = '{"files":[' + (($coreList.files | ForEach-Object { '{"p":"' + $_.p + '","s":' + $_.s + ',"h":"' + $_.h + '"}' }) -join ',') + ']}'
+	$lb = $utf8.GetBytes($listJson)
+	$lh = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($lb) | ForEach-Object { $_.ToString('x2') }) -join ''
+	[IO.File]::WriteAllBytes("$Feed\lists\$lh.json", $lb)
+	$pD = $goodPayload | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+	$pD.serial = $baseSerial + 100
+	$pD.lists.core.sha256 = $lh; $pD.lists.core.size = $lb.Length
+	$releaseD = New-Envelope ($utf8.GetBytes(($pD | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test'
+	$objD = "$Feed\objects\$newHash"
+	$targetFile = "$Client\$($target.p.Replace('/', '\'))"
+	$targetBefore = [IO.File]::ReadAllText($targetFile)
+
+	if (Want 'swapped') {
+		[IO.File]::WriteAllBytes($objD, $utf8.GetBytes('this is not the signed file'))
+		Set-Release $releaseD
+		$log = Invoke-Client 20
+		Check ($log.Contains('a file is not the signed one') -and [IO.File]::ReadAllText($targetFile) -eq $targetBefore -and (Get-InstalledSerial) -eq $baseSerial) 'swapped: a file that is not the signed one is refused after three tries; nothing replaced'
+		Check (-not (Test-Path "$Client\.lunaris-update\staging\$($target.p.Replace('/', '\'))")) 'swapped: the wrong file is not left in staging'
+	}
+
+	if (Want 'resume') {
+		# a cut-off download left half a file in staging; the right object is in the feed now
+		[IO.File]::WriteAllBytes($objD, $newBytes)
+		$staged = "$Client\.lunaris-update\staging\$($target.p.Replace('/', '\'))"
+		New-Item -ItemType Directory -Force (Split-Path $staged) | Out-Null
+		[IO.File]::WriteAllBytes($staged, [byte[]]$newBytes[0..([math]::Floor($newBytes.Length / 2))])
+		Set-Release $releaseD
+		$log = Invoke-Client 14
+		Check ([IO.File]::ReadAllText($targetFile).Contains('-- update suite D') -and (Get-InstalledSerial) -eq ($baseSerial + 100)) 'resume: a half-written staged file is downloaded again; the update applies'
+	} elseif (Want 'update') {
+		[IO.File]::WriteAllBytes($objD, $newBytes)
+		Set-Release $releaseD
+		$log = Invoke-Client 14
+		Check ([IO.File]::ReadAllText($targetFile).Contains('-- update suite D') -and (Get-InstalledSerial) -eq ($baseSerial + 100)) 'update: the release with the right file applies'
+	}
+
+	if (Want 'powercut') {
+		# the client stopped mid-swap: staging holds the new file, the journal says "swapping"; the feed is down, so only
+		# the boot step can finish it
+		Stop-Feed
+		$cur = Get-InstalledSerial
+		$pE = $goodPayload | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+		$pE.serial = $cur + 1
+		$envE = New-Envelope ($utf8.GetBytes(($pE | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test'
+		$eBytes = $utf8.GetBytes(([IO.File]::ReadAllText($targetFile)) + "-- power cut E`n")
+		$eHash = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($eBytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+		$staged = "$Client\.lunaris-update\staging\$($target.p.Replace('/', '\'))"
+		New-Item -ItemType Directory -Force (Split-Path $staged) | Out-Null
+		[IO.File]::WriteAllBytes($staged, $eBytes)
+		$installedText = '{"format":1,"envelope":' + $envE + '}'
+		$q = [char]34
+		$journal = "return {`n`t[${q}files${q}] = {`n`t`t{ [${q}action${q}] = ${q}replace${q}, [${q}h${q}] = $q$eHash$q, [${q}p${q}] = $q$($target.p)$q },`n`t},`n`t[${q}installed${q}] = " + ('"' + $installedText.Replace('\', '\\').Replace('"', '\"') + '"') + ",`n`t[${q}serial${q}] = $($cur + 1),`n`t[${q}state${q}] = ${q}swapping${q},`n}"
+		[IO.File]::WriteAllText("$Client\.lunaris-update\journal.lua", $journal, $utf8)
+		$log = Invoke-Client 14
+		Check ($log.Contains('finishing an update a stop cut short') -and [IO.File]::ReadAllText($targetFile).Contains('-- power cut E') -and (Get-InstalledSerial) -eq ($cur + 1) -and -not (Test-Path "$Client\.lunaris-update\journal.lua")) 'powercut: a half-swapped update is finished at the next start, before anything loads'
+		Start-Feed
+		# the feed's release is older than the client now: the suite's own next release goes above it
+	}
+
+	if (Want 'lock') {
+		[IO.File]::WriteAllText("$Client\.lunaris-update\check.lock", 'started')
+		$log = Invoke-Client 10
+		Check ($log.Contains('the last start stopped during an update check: skipped this time') -and -not (Test-Path "$Client\.lunaris-update\check.lock") -and $log.Contains('modules loaded')) 'lock: a start that stopped during the last check skips one check, then plays'
+	}
+
+	if (Want 'required') {
+		$cur = Get-InstalledSerial
+		$pG = $pD | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+		$pG.serial = $cur + 50
+		$pG.required = $true
+		$gBytes = $utf8.GetBytes(([IO.File]::ReadAllText($targetFile)) + "-- required G`n")
+		$gHash = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($gBytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+		$gList = [IO.File]::ReadAllText("$Feed\lists\$($pD.lists.core.sha256).json") | ConvertFrom-Json
+		foreach ($e in $gList.files) { if ($e.p -eq $target.p) { $e.h = $gHash; $e.s = $gBytes.Length } }
+		$gJson = '{"files":[' + (($gList.files | ForEach-Object { '{"p":"' + $_.p + '","s":' + $_.s + ',"h":"' + $_.h + '"}' }) -join ',') + ']}'
+		$glb = $utf8.GetBytes($gJson)
+		$glh = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($glb) | ForEach-Object { $_.ToString('x2') }) -join ''
+		[IO.File]::WriteAllBytes("$Feed\lists\$glh.json", $glb)
+		$pG.lists.core.sha256 = $glh; $pG.lists.core.size = $glb.Length
+		# the object is wrong on purpose: the required update cannot install
+		[IO.File]::WriteAllBytes("$Feed\objects\$gHash", $utf8.GetBytes('wrong'))
+		Set-Release (New-Envelope ($utf8.GetBytes(($pG | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test')
+		$log = Invoke-Client 20
+		Check ($log.Contains('a required update failed') -and -not $log.Contains('modules loaded') -and (Get-InstalledSerial) -eq $cur) 'required: a required release that cannot install stops the client at the Downloads page; nothing plays'
+		[IO.File]::Delete("$Feed\objects\$gHash")
+	}
+} finally {
+	Set-Release $good
+	$testSigner.Dispose(); $throwaway.Dispose()
+	Stop-Feed
+}
+if ($failed) { Write-Host "update-run: $failed failed"; exit 1 }
+Write-Host 'update-run: all passed'

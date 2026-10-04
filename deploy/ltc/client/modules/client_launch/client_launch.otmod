@@ -1,0 +1,11 @@
+Module
+  name: client_launch
+  description: LunarisOT's launch - the signed self-update, What's New and the launch screen (client launch chat)
+  author: LunarisOT
+  // loaded by init.lua right after the libraries (corelib, gamelib, modulelib, startup, game_shaders), never by
+  // autoload: init.lua ends with LunarisLaunch.start(loadModules)
+  reloadable: false
+  sandboxed: false
+  scripts: [ keys, rsa, feed, launch ]
+  @onLoad: LunarisLaunch.init()
+  @onUnload: LunarisLaunch.terminate()
