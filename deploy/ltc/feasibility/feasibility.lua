@@ -164,10 +164,64 @@ end, function(before)
 	return st.mode == 'live' and w.canUse and w.vocation == 1 and w.points == 50,
 		string.format('the window is shown (%s): knight %s, %d points from levels, %d spent, %d gems', tostring(st.mode), tostring(w.vocation == 1), w.points or 0, spent, #(w.gems or {}))
 end)
+-- the server helper opens the forge at 61 (player:openForge) with 60 dust. Then, as a player does: an item picture of
+-- the window is clicked with the left button (the client closed at such a click: deploy/ltc/fixes/item-click-no-
+-- position.diff) and the window's Convert Dust makes 3 slivers (one real forge action; the helper checks them at 65 and
+-- puts the dust back)
+local forgeStep = {}
 step(60, 'forge', function()
 	pcall(module('game_wheel').hide)
-	-- the server helper opens the forge now (player:openForge)
-end, { 'onOpenForge' })
+	forgeStep = {}
+	scheduleEvent(function()
+		local forge = module('game_forge') and module('game_forge').ForgeController
+		if not (forge and forge.ui and not forge.ui:isDestroyed() and forge.ui:isVisible()) then
+			forgeStep.problem = 'no forge window'
+			return
+		end
+		forge:toggleConversionMenu()
+		scheduleEvent(function()
+			local picture
+			local function walk(w)
+				for _, child in ipairs(w:getChildren()) do
+					if picture then
+						return
+					end
+					if child:isVisible() then
+						if child:getClassName() == 'UIItem' and child:getItem() then
+							picture = child
+							return
+						end
+						walk(child)
+					end
+				end
+			end
+			walk(forge.ui)
+			if picture then
+				local r = picture:getRect()
+				local pos = { x = r.x + math.floor(r.width / 2), y = r.y + math.floor(r.height / 2) }
+				forgeStep.picture = picture:getItem():getId()
+				if picture.onMousePress then
+					pcall(picture.onMousePress, picture, pos, MouseLeftButton)
+				end
+				local ok, err = pcall(picture.onMouseRelease, picture, pos, MouseLeftButton)
+				forgeStep.clicked = ok
+				forgeStep.problem = not ok and ('click: ' .. tostring(err)) or nil
+			else
+				forgeStep.problem = 'no item picture in the window'
+			end
+			forgeStep.slivers = localPlayer():getResourceBalance(ResourceTypes.FORGE_SLIVER)
+			forge.conversion.toggle(2)
+		end, 600)
+	end, 2200)
+end, function(before)
+	local opened = count('onOpenForge') - (before.onOpenForge or 0)
+	local forge = module('game_forge') and module('game_forge').ForgeController
+	local shown = forge and forge.ui and not forge.ui:isDestroyed() and forge.ui:isVisible() or false
+	local made = forgeStep.slivers and (localPlayer():getResourceBalance(ResourceTypes.FORGE_SLIVER) - forgeStep.slivers) or -1
+	return opened > 0 and forgeStep.clicked == true and shown and made == 3, string.format(
+		'forge opened x%d; item %s clicked (left button), the window %s; Convert Dust made %d slivers%s', opened,
+		tostring(forgeStep.picture), shown and 'still open' or 'gone', made, forgeStep.problem and ('; ' .. forgeStep.problem) or '')
+end)
 local function cyclopedia(tab)
 	return function()
 		module('game_cyclopedia').Cyclopedia.openTab(tab)

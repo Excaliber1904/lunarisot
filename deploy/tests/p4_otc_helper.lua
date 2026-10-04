@@ -35,8 +35,28 @@ return function(t)
 	end
 
 	local function schedule()
+		-- the forge step (feasibility.lua "forge"): 60 dust, so the window's Convert Dust makes 3 slivers at 63; checked at
+		-- 65, then the slivers go and the dust is put back
+		local dustBefore, sliversBefore
+		at(59, "60 dust for the forge step", function(p)
+			dustBefore = p:getForgeDusts()
+			sliversBefore = p:getItemCount(37109)
+			p:setForgeDusts(60)
+		end)
 		at(61, "opened the forge", function(p)
 			p:openForge()
+		end)
+		at(65, "the forge window's Convert Dust made 3 slivers", function(p)
+			local made = p:getItemCount(37109) - (sliversBefore or 0)
+			local dust = p:getForgeDusts()
+			if made > 0 then
+				p:removeItem(37109, made)
+			end
+			if dustBefore then
+				p:setForgeDusts(dustBefore)
+			end
+			t.log(string.format("forge: %d slivers made, dust %d (slivers taken out, dust put back to %s)", made, dust, tostring(dustBefore)))
+			return made == 3 and dust == 0
 		end)
 		-- the client makes one buy offer of 19 pieces at 1 gold at 144 (feasibility.lua "market_offer", upstream fix #1816):
 		-- 1,000 gold in the bank for it, then the offer is looked up, removed and the bank balance put back
