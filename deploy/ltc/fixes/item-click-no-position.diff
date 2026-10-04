@@ -1,0 +1,177 @@
+diff --git a/modules/game_imbuing/new_design/classes/imbuementselection.lua b/modules/game_imbuing/new_design/classes/imbuementselection.lua
+index a8aca63..b9cf7a2 100644
+--- a/modules/game_imbuing/new_design/classes/imbuementselection.lua
++++ b/modules/game_imbuing/new_design/classes/imbuementselection.lua
+@@ -79,7 +79,9 @@ return function()
+       end
+     end
+ 
+-    if item and item:isPickupable() then
++    -- (Lunaris Client: only a real item; a picture in a window has no position, and a nil position makes OTClient
++    -- 4.1's C++ throw inside the Lua call, which corrupts the heap on Windows: deploy/ltc/fixes/item-click-no-position.diff)
++    if item and item:isPickupable() and item:getPosition() then
+       local pos = item:getPosition()
+       local itemId = item:getId()
+       local stackPos = item:getStackPos()
+diff --git a/modules/game_interface/gameinterface.lua b/modules/game_interface/gameinterface.lua
+index 54c29b8..d8611d4 100644
+--- a/modules/game_interface/gameinterface.lua
++++ b/modules/game_interface/gameinterface.lua
+@@ -704,10 +704,14 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+ 
+         if g_game.getFeature(GameBrowseField) and useThing and useThing:getPosition() and useThing:getPosition().x ~= 0xffff then
+             menu:addOption(tr('Browse Field'), function()
+-                g_game.browseField(useThing:getPosition())
++                -- (checked again on the click: the thing may be gone by then, and a nil position crashes the client)
++                local position = useThing:getPosition()
++                if position then
++                    g_game.browseField(position)
++                end
+             end)
+         end
+-        if useThing:isLyingCorpse() and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot and useThing:getPosition().x ~= 0xffff then
++        if useThing:isLyingCorpse() and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot and useThing:getPosition() and useThing:getPosition().x ~= 0xffff then
+             menu.addOption(menu, tr("Loot corpse"), function()
+                 g_game.sendQuickLoot(1, useThing)
+             end)
+@@ -930,7 +934,8 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+     end
+ 
+     if g_game.getClientVersion() >= 1410 then
+-        if lookThing and not lookThing:isCreature() and not lookThing:isNotMoveable() and lookThing:isPickupable() then
++        -- (only a real item can be stowed: one drawn in a window has no position, and a nil position crashes the client)
++        if lookThing and not lookThing:isCreature() and not lookThing:isNotMoveable() and lookThing:isPickupable() and lookThing:getPosition() then
+             local player = g_game.getLocalPlayer()
+             if player and player:isSupplyStashAvailable() then
+                 local itemTier = lookThing:getTier() or 0
+@@ -940,15 +945,19 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+                         stashItem(lookThing)
+                     end)
+                     menu:addOption(tr("Stow all items of this type"), function()
+-                        g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
+-                            lookThing:getStackPos(), 2)
++                        local position = lookThing:getPosition()
++                        if position then
++                            g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 2)
++                        end
+                     end)
+ 
+                     local isContainer = lookThing:isContainer()
+                     if isContainer then
+                         menu:addOption(tr('Stow container\'s content'), function()
+-                            g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
+-                                lookThing:getStackPos(), 1)
++                            local position = lookThing:getPosition()
++                            if position then
++                                g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 1)
++                            end
+                         end)
+                     end
+                 end
+@@ -1121,7 +1130,9 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+ 
+                 -- If we couldn't use the item through any of the above methods,
+                 -- but it's pickupable, try to pick it up (like in Classic Control mode)
+-                if useThing:isPickupable() then
++                -- (Lunaris Client: never with a nil position, an item drawn in a window: OTClient 4.1's C++ throws
++                -- inside the Lua call and corrupts the heap on Windows; deploy/ltc/fixes/item-click-no-position.diff)
++                if useThing:isPickupable() and useThing:getPosition() then
+                     g_game.move(useThing, useThing:getPosition(), 1)
+                     return true
+                 end
+@@ -1280,8 +1291,8 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                     end
+                 end
+ 
+-                -- Handle pickupable items if no container/corpse was handled
+-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
++                -- Handle pickupable items if no container/corpse was handled (never with a nil position: see above)
++                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() and lookThing:getPosition() then
+                     g_game.move(lookThing, lookThing:getPosition(), 1)
+                     return true
+                 end
+@@ -1361,8 +1372,8 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                     end
+                 end
+ 
+-                -- Handle pickupable items
+-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
++                -- Handle pickupable items (never with a nil position: see above)
++                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() and lookThing:getPosition() then
+                     g_game.move(lookThing, lookThing:getPosition(), 1)
+                     return true
+                 end
+@@ -1393,8 +1404,8 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                     end
+                 end
+ 
+-                -- Handle pickupable items in the game world
+-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
++                -- Handle pickupable items in the game world (never with a nil position: see above)
++                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() and lookThing:getPosition() then
+                     g_game.move(lookThing, lookThing:getPosition(), 1)
+                     return true
+                 end
+@@ -1593,6 +1604,10 @@ local function handleItemInteraction(item, widget, callback)
+ end
+ 
+ function stashItem(item)
++    -- (never with a nil position: OTClient 4.1's C++ throws inside the Lua call and corrupts the heap on Windows)
++    if not item:getPosition() then
++        return
++    end
+     local count = item:getCount()
+     if count == 1 then
+         g_game.stashStowItem(item:getPosition(), item:getId(), count,
+@@ -1609,13 +1624,20 @@ function stashItem(item)
+     countWindow = g_ui.createWidget('CountStashWindow', rootWidget)
+ 
+     handleItemInteraction(item, countWindow, function(amount)
+-        g_game.stashStowItem(item:getPosition(), item:getId(), amount,
+-            item:getStackPos(), 0)
++        -- (the item may be gone by the time the amount is chosen)
++        local position = item:getPosition()
++        if position then
++            g_game.stashStowItem(position, item:getId(), amount, item:getStackPos(), 0)
++        end
+         countWindow = nil
+     end)
+ end
+ 
+ function moveStackableItem(item, toPos)
++    -- (never to a nil position: OTClient 4.1's C++ throws inside the Lua call and corrupts the heap on Windows)
++    if not toPos then
++        return
++    end
+     if countWindow then
+         if countWindow:isDestroyed() then
+             countWindow = nil
+diff --git a/modules/game_interface/widgets/uiitem.lua b/modules/game_interface/widgets/uiitem.lua
+index 9e2aa62..87c8b4c 100644
+--- a/modules/game_interface/widgets/uiitem.lua
++++ b/modules/game_interface/widgets/uiitem.lua
+@@ -71,7 +71,8 @@ function UIItem:onDrop(widget, mousePos, forced)
+         return false
+     end
+ 
+-    if not itemPos then
++    -- (an item or a place without a position: g_game.move would throw in C++, see onMouseRelease below)
++    if not itemPos or not toPos then
+         return false
+     end
+ 
+@@ -178,6 +179,14 @@ function UIItem:onMouseRelease(mousePosition, mouseButton)
+         return false
+     end
+ 
++    -- Lunaris Client (deploy/ltc/fixes/item-click-no-position.diff): an item drawn in a window (the forge, the market,
++    -- the Cyclopedia...) has no position in the game. The mouse actions below would use it like a hotkey or move it
++    -- to nowhere, and a nil position makes OTClient 4.1's C++ throw inside its Lua call, which corrupts the heap on
++    -- Windows (the client closes, 0xC0000374). Such a picture is only a picture: its window handles the click.
++    if not item:getPosition() then
++        return false
++    end
++
+     if modules.client_options.getOption('classicControl') and not g_platform.isMobile() and
+         ((g_mouse.isPressed(MouseLeftButton) and mouseButton == MouseRightButton) or
+             (g_mouse.isPressed(MouseRightButton) and mouseButton == MouseLeftButton)) then

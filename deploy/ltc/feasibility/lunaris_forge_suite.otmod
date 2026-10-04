@@ -1,0 +1,10 @@
+Module
+  name: lunaris_forge_suite
+  description: Lunaris Client Exaltation Forge suite (test only, never shipped; deploy/ltc/feasibility/forge-run.ps1)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ forge_suite ]
+  @onLoad: LunarisForgeSuite.init()
+  @onUnload: LunarisForgeSuite.terminate()
