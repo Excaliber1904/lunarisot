@@ -5,6 +5,13 @@ extra-high effort). It runs beside the client launch chat (`deploy/CLIENT-LAUNCH
 way: this chat changes only the datapack, its tests and the records. It also takes over `deploy/NARAI-CHAT-PROMPT.md`
 (Narai's lines, step 3). Everything below the line is the prompt.
 
+**To start the chat, paste this** (Opus 5.5, extra effort; switch to max for the Isle of Destiny step if you like). Stay
+a few minutes for its first round of questions:
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/GAME-CONTENT-CHAT-PROMPT.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section: my open to-dos, ListAgents and the message to the client launch chat, the reading list, then one round of decisions for me. After that, work through "The work, in order", following its rules on sharing the server, commits and records. Quality over speed: each step tested and committed before the next.
+```
+
 ---
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`). The server is not deployed yet and the new host
