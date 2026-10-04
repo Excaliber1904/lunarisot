@@ -3,229 +3,6 @@
 	"note": "N3 (deploy/LAUNCH-PLAN.md), built from CipSoft's transcripts (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny) with the owner's choices of 2026-10-01: the vocation masters' topics and quiz now, the vocation itself later; the festival talk now, the tour steps and gifts later; Kurt's city talk now, his passage later; Willem included. The questions that depend on the vocation or the last question run in IsleOfDestiny.dialogue (data-otservbr-global/lib/others/isle_of_destiny.lua). Left as it is: the Weaponmaster (his first weapon is the route). The route (N4): the masters' last \"yes\", the festival steps, the training weapons, Kurt's passage, the greetings that depend on the tour.",
 	"npcs": [
 		{
-			"name": "Captain Kurt",
-			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Captain_Kurt.txt); greeting for players without a vocation; vocations keep the usual greeting (theirs offers the passage: N4)",
-			"keywords": [
-				{
-					"words": [
-						"kurt"
-					],
-					"text": "Hrm?"
-				},
-				{
-					"words": [
-						"vocation"
-					],
-					"text": "Ya must have one if ya wanna leave here. Need some power before going to the main continent, aye!"
-				},
-				{
-					"words": [
-						"main"
-					],
-					"text": "Y'chose a peaceful world. Ain't much danger from other guys. Just beware the monsters, y'know. Wanna go there, ask fo' a passage."
-				},
-				{
-					"words": [
-						"masters"
-					],
-					"text": "Lemme get this right, ahum. Estrella, Hykrion, Narai and Yandur. Aye, that's it."
-				},
-				{
-					"words": [
-						"ship"
-					],
-					"text": "She's pretty, ain't she? Will bring ya almost anywhere. Though a young seadog such as you should consider to travel to Hector's Peninsula first. The traver is fo' free. Just once though! Gotta ask fo' a passage."
-				},
-				{
-					"words": [
-						"hykrion"
-					],
-					"text": "Harr. My training partner, aye. Talk t'him for knight info."
-				},
-				{
-					"words": [
-						"knight"
-					],
-					"text": "Rock solid vocation. Easy t'play, hard t'master."
-				},
-				{
-					"words": [
-						"yandur"
-					],
-					"text": "Can be nice t'have a healer around. Talk t'him for druid info."
-				},
-				{
-					"words": [
-						"druid"
-					],
-					"text": "Decent vocation. Healing's always nice."
-				},
-				{
-					"words": [
-						"estrella"
-					],
-					"text": "Scary lady. Makes me feel sorta stupid at times. Talk t'her for sorcerer info."
-				},
-				{
-					"words": [
-						"sorcerer"
-					],
-					"text": "Turns out pretty powerful in the end."
-				},
-				{
-					"words": [
-						"narai"
-					],
-					"text": "Harrrrrrrrrr. Nuff said. Talk t'her for paladin info."
-				},
-				{
-					"words": [
-						"paladin"
-					],
-					"text": "I prefer t'have my enemies closer to my face than those distance fighters. Harrr."
-				},
-				{
-					"words": [
-						"raffael"
-					],
-					"text": "A shop without rum or beer ain't a good shop. Just my opinion, man."
-				},
-				{
-					"words": [
-						"tibia"
-					],
-					"text": "That's how the whole place is called."
-				},
-				{
-					"words": [
-						"rookgaard"
-					],
-					"text": "Nah, y'dun wanna go back there."
-				},
-				{
-					"words": [
-						"ab'dendriel"
-					],
-					"text": "Ab... Den... wha'ever, I never get that spelling right. Main city of the elves, lots of trees 'n stuff. Very cosy and safe I guess if yer fond of nature. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"ankrahmun"
-					],
-					"text": "Only for premium travellers! Desert pyramid city close to the ocean, far too hot and dry for my taste. But word is there are good hunting grounds nearby. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"carlin"
-					],
-					"text": "A city ruled by crazy amazon women! Blimey! Depends on yer taste whether ya think that's good or not. Harr. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"darashia"
-					],
-					"text": "Only for premium travellers! One of the two desert cities. Built around an oasis. Decent location for a newcomer. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"edron"
-					],
-					"text": "Only for premium travellers! Quiet little castle city on an island in the north-eastern part of Tibia. Good place for starters, really. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"liberty bay"
-					],
-					"text": "Only for premium travellers! Liberty Bay is on an island group in the South Seas. Pirates 'n stuff, y'know. Gotta be careful, but good hunting location. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"port hope"
-					],
-					"text": "Only for premium travellers! Port Hope is an outpost right in the middle of the jungle. Who'd want to go there?? Except for really crazy adventurers? I can sail there if ya like."
-				},
-				{
-					"words": [
-						"thais"
-					],
-					"text": "Old-school city. Actually the oldest main city in Tibia. Be careful on those streets, there're bandits everywhere. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"venore"
-					],
-					"text": "Harrr, one of the richest cities, filled with merchants. Dunno though why they built it over a stinking swamp though. I can sail there if ya like."
-				},
-				{
-					"words": [
-						"kazordoon"
-					],
-					"text": "The underground dwarven city. Doesn't have a real harbour, so I can't bring ya there, y'know."
-				},
-				{
-					"words": [
-						"yalahar"
-					],
-					"text": "Now that must be one o' the biggest cities I've ever seen. Might be not cosy for a newcomer like yerself though. And I can't sail there anyway... they don't let everyone enter their fine pretty harbour, y'know."
-				},
-				{
-					"words": [
-						"rathleton"
-					],
-					"text": "Curious place for sure. Full of strange machines and monsters. Would be quite dangerous for ye'. I don't know who to traverse the treacherous reefs around the isle anyway."
-				},
-				{
-					"words": [
-						"svargrond"
-					],
-					"text": "Nah, can't bring ya there. Those nordic barbarians have their own rules of who they wanna let live in their city. But go there sometime, heard it's quite interesting."
-				},
-				{
-					"words": [
-						"roshamuul"
-					],
-					"text": "Dangerous area, for sure. Far too dangerous for someone like you. A place of demons and nightmares they say. The inquisition would never allow me to drop you into your sure death."
-				},
-				{
-					"words": [
-						"krailos"
-					],
-					"text": "That's a faraway grassland, inhabited by savage ogres."
-				},
-				{
-					"words": [
-						"premium"
-					],
-					"text": "Some regions in the world can't be accessed by everyone. Gotta pay, y'know? If y'spend some real cash fo' premium time, I can bring ya t'much cooler locations."
-				}
-			],
-			"farewell": "Hrrrm. Better y'stay here for a bit, aight.",
-			"walkaway": "Hrrrrm. And a good day to you, too!",
-			"dialogue": {
-				"greet": {
-					"none": "How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
-				}
-			},
-			"test": [
-				[
-					"bye",
-					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrrrm. Better y'stay here for a bit, aight.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
-					}
-				],
-				[
-					"hi",
-					"How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
-				],
-				[
-					"kurt",
-					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrm?\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
-					}
-				]
-			]
-		},
-		{
 			"name": "Druid Yandur",
 			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Druid_Yandur.txt); the lecture and quiz for players without a vocation; becoming a druid is the island route (N4)",
 			"keywords": [
@@ -802,7 +579,7 @@
 				[
 					"bye",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, may you always have friends in your company.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, may you always have friends in your company.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) bot:setStorageValue(44001, 2) end return ok, table.concat(answers, \" | \") end"
 					}
 				],
 				[
@@ -928,7 +705,7 @@
 				[
 					"name",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Yandur Brighthand. I was told I had some elvish roots.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Yandur Brighthand. I was told I had some elvish roots.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) bot:setStorageValue(44001, -1) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
 					}
 				]
 			]
@@ -1476,7 +1253,7 @@
 				[
 					"bye",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, and may your weapon and mind stay sharp!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Farewell Bot Tester 1, and may your weapon and mind stay sharp!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) bot:setStorageValue(44001, 2) end return ok, table.concat(answers, \" | \") end"
 					}
 				],
 				[
@@ -1502,10 +1279,6 @@
 				[
 					"knighthood",
 					"Are you sure that you can fulfil the duties of a knight and that you have all needed information?"
-				],
-				[
-					"yes",
-					false
 				],
 				[
 					"bye",
@@ -1638,14 +1411,14 @@
 				[
 					"hykrion",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Yes, that's my name. But that's another story and shall be told another time.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Yes, that's my name. But that's another story and shall be told another time.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) bot:setStorageValue(44001, -1) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
 					}
 				]
 			]
 		},
 		{
 			"name": "Paladin Narai",
-			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Paladin_Narai.txt); the lecture and quiz for players without a vocation (right answers without a line of their own go on with her next question); becoming a paladin is the island route (N4)",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Paladin_Narai.txt); the lecture and quiz for players without a vocation (right answers without a line of their own go on with her next question); becoming a paladin is the island route (N4). Her replies to the four right quiz answers (bow, holy, distance, arrows) are ours: no source has them (D37; written in her voice, approved by the owner 2026-10-04)",
 			"keywords": [
 				{
 					"words": [
@@ -2150,7 +1923,7 @@
 								"words": [
 									"bow"
 								],
-								"text": "One more question! Which magic is exclusively for paladins? Is it death, holy or fire?",
+								"text": "Yay, bows! Twang! That's the paladin way, together with spears and other throwing weapons. One more question! Which magic is exclusively for paladins? Is it death, holy or fire?",
 								"next": "q2"
 							}
 						],
@@ -2172,7 +1945,7 @@
 								"words": [
 									"holy"
 								],
-								"text": "Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?",
+								"text": "Yes yes, holy! Skeletons and mummies hate it, nyahahaha! Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?",
 								"next": "q3"
 							}
 						]
@@ -2197,7 +1970,7 @@
 								"words": [
 									"distance"
 								],
-								"text": "One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?",
+								"text": "Duh, distance of course! Bleh, it can be boring, but every shot makes you better! One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?",
 								"next": "q4"
 							}
 						]
@@ -2210,6 +1983,14 @@
 									"rune"
 								],
 								"text": "Noooooo so close! There are some people for whom 50/50 chances aren't quite enough. <giggles> Anyway, that quiz was just for fun, so if you really like to be a paladin, I can turn you into one even if you sorta... failed. What do you think?",
+								"next": "turn"
+							},
+							{
+								"words": [
+									"arrows",
+									"arrow"
+								],
+								"text": "Arrows! Hooray, all correct! You were listening, smartypants! I can turn you into a paladin right away if you like. What do you think?",
 								"next": "turn"
 							}
 						]
@@ -2228,7 +2009,7 @@
 				[
 					"bye",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Seeeeee you Bot Tester 1 and take care!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Seeeeee you Bot Tester 1 and take care!\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) bot:setStorageValue(44001, 2) end return ok, table.concat(answers, \" | \") end"
 					}
 				],
 				[
@@ -2325,7 +2106,7 @@
 				],
 				[
 					"bow",
-					"One more question! Which magic is exclusively for paladins? Is it death, holy or fire?"
+					"Yay, bows! Twang! That's the paladin way, together with spears and other throwing weapons. One more question! Which magic is exclusively for paladins? Is it death, holy or fire?"
 				],
 				[
 					"death",
@@ -2337,7 +2118,7 @@
 				],
 				[
 					"distance",
-					"One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?"
+					"Duh, distance of course! Bleh, it can be boring, but every shot makes you better! One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?"
 				],
 				[
 					"runes",
@@ -2385,7 +2166,7 @@
 				],
 				[
 					"holy",
-					"Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?"
+					"Yes yes, holy! Skeletons and mummies hate it, nyahahaha! Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?"
 				],
 				[
 					"fishing",
@@ -2400,9 +2181,61 @@
 					"Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
 				],
 				[
+					"information",
+					"You'd like some information? I got lots and lots and lots! Sit down and listen to some details! Or... do you want the tiny short version?"
+				],
+				[
+					"detailed",
+					"Okaaaay, here we go! Being a paladin means to be always on the run. Not like running cowardly, of course, but we paladins like to keep our distance. Because - distance fighting is what we're best at! Got that, yes?"
+				],
+				[
+					"yes",
+					"We can handle all sorts of bows and throwing weapons instinctively well. Paladins can even use some magic, including the class-exclusive holy spells! Undead creatures will fear you, nyahahaha! Got that?"
+				],
+				[
+					"yes",
+					"We also aren't as wimpy as those mages but have enough health to take a hit or two. Actually we can be quite good blockers with a shield. But as I said, it's all about being on the move! Run run run like the wind! Yay! Got that?"
+				],
+				[
+					"yes",
+					"Um, what else to tell you... well, one thing you might need patience for is training. You will not hit anything well unless you invest some time in improving your distance skills. Got that?"
+				],
+				[
+					"yes",
+					"Bleh, training can be boring! And well, you have to buy ammunition and carry all that stuff around with you. But that's really the only thing which I can think of that's not pure fun! You'll like being a paladin! Right?"
+				],
+				[
+					"yes",
+					"Oh, the best part! You can even get a vocation promotion and become a royal paladin once you've reached level 20! Doesn't that simply sound... royal? Teehee! Got that?"
+				],
+				[
+					"yes",
+					"Great! So umm, I love quizzes, so let's do a little quiz about paladins! Tell me a weapon used by paladins - is it a sword or a bow?"
+				],
+				[
+					"bow",
+					"Yay, bows! Twang! That's the paladin way, together with spears and other throwing weapons. One more question! Which magic is exclusively for paladins? Is it death, holy or fire?"
+				],
+				[
+					"holy",
+					"Yes yes, holy! Skeletons and mummies hate it, nyahahaha! Okay, next question: What does a paladin need to spend some time on? Is it training the fishing or distance skill?"
+				],
+				[
+					"distance",
+					"Duh, distance of course! Bleh, it can be boring, but every shot makes you better! One last question for you, smartypants. As a paladin, what would you rather buy - arrows or blank runes?"
+				],
+				[
+					"arrows",
+					"Arrows! Hooray, all correct! You were listening, smartypants! I can turn you into a paladin right away if you like. What do you think?"
+				],
+				[
+					"no",
+					"Aww, really? I promise, being a paladin is really fun! Come back if you change your mind and in the meantime talk to Hykrion, Estrella and Yandur, too. Ask me for information anytime!"
+				],
+				[
 					"name",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Just Narai for you.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Just Narai for you.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) bot:setStorageValue(44001, -1) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
 					}
 				]
 			]
@@ -2937,7 +2770,7 @@
 				[
 					"bye",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"May the elements fill your soul and enrich it.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"May the elements fill your soul and enrich it.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) bot:setStorageValue(44001, 2) end return ok, table.concat(answers, \" | \") end"
 					}
 				],
 				[
@@ -2967,10 +2800,6 @@
 				[
 					"yes",
 					"Be aware that this decision is final, |PLAYERNAME|! Step in front of me and announce it proudly: DO YOU WANT TO BE A SORCERER?"
-				],
-				[
-					"yes",
-					false
 				],
 				[
 					"bye",
@@ -3063,7 +2892,7 @@
 				[
 					"name",
 					{
-						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Estrella d'Amina, a name which was passed down by generations of wizards and sorcerers.\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Estrella d'Amina, a name which was passed down by generations of wizards and sorcerers.\" if bot then if N3IsleVocation then bot:setStorageValue(44001, 1) bot:setStorageValue(44002, -1) end end return ok, table.concat(answers, \" | \") end"
 					}
 				]
 			]
@@ -3167,7 +2996,9 @@
 				],
 				[
 					"name",
-					"My name is Neill McNeill of the clan of the McNeills."
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"My name is Neill McNeill of the clan of the McNeills.\" if bot then local n = bot:getItemCount(17109) if n > 0 then bot:removeItem(17109, n) end bot:setStorageValue(44002, -1) bot:setStorageValue(44004, -1) end return ok, table.concat(answers, \" | \") .. \" (the training sword taken back, festival reset)\" end"
+					}
 				]
 			]
 		},
@@ -3274,6 +3105,12 @@
 				[
 					"no",
 					"<chuckles> Intimidated by magic, are you? Try the paladin's distance fighting next door, then. Come back anytime!"
+				],
+				[
+					"name",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"<bows> My name is Tylius. Delighted to make your acquaintance.\" if bot then bot:setStorageValue(44002, 2) end return ok, table.concat(answers, \" | \") .. \" (now festival 2 for Shanoya)\" end"
+					}
 				]
 			]
 		},
@@ -3353,7 +3190,9 @@
 				],
 				[
 					"bye",
-					"Good hunting!"
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Good hunting!\" if bot then bot:setStorageValue(44002, 2) end return ok, table.concat(answers, \" | \") .. \" (festival 2 again)\" end"
+					}
 				],
 				[
 					"hi",
@@ -3366,6 +3205,229 @@
 				[
 					"hi",
 					"Hi there, stranger. Come on in and grab a spear! Tylius explains how to fire shots with fancy magic staffs, but they are not truly a distance weapon, oh no. In here, it's the real McCoy! Shall I go on? Yes?"
+				]
+			]
+		},
+		{
+			"name": "Captain Kurt",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Captain_Kurt.txt); greeting for players without a vocation; vocations keep the usual greeting (theirs offers the passage: N4); his greeting for players with a vocation, the stone and the passage are the Child of Destiny route (lib/quests/child_of_destiny.lua)",
+			"keywords": [
+				{
+					"words": [
+						"kurt"
+					],
+					"text": "Hrm?"
+				},
+				{
+					"words": [
+						"vocation"
+					],
+					"text": "Ya must have one if ya wanna leave here. Need some power before going to the main continent, aye!"
+				},
+				{
+					"words": [
+						"main"
+					],
+					"text": "Y'chose a peaceful world. Ain't much danger from other guys. Just beware the monsters, y'know. Wanna go there, ask fo' a passage."
+				},
+				{
+					"words": [
+						"masters"
+					],
+					"text": "Lemme get this right, ahum. Estrella, Hykrion, Narai and Yandur. Aye, that's it."
+				},
+				{
+					"words": [
+						"ship"
+					],
+					"text": "She's pretty, ain't she? Will bring ya almost anywhere. Though a young seadog such as you should consider to travel to Hector's Peninsula first. The traver is fo' free. Just once though! Gotta ask fo' a passage."
+				},
+				{
+					"words": [
+						"hykrion"
+					],
+					"text": "Harr. My training partner, aye. Talk t'him for knight info."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "Rock solid vocation. Easy t'play, hard t'master."
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "Can be nice t'have a healer around. Talk t'him for druid info."
+				},
+				{
+					"words": [
+						"druid"
+					],
+					"text": "Decent vocation. Healing's always nice."
+				},
+				{
+					"words": [
+						"estrella"
+					],
+					"text": "Scary lady. Makes me feel sorta stupid at times. Talk t'her for sorcerer info."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "Turns out pretty powerful in the end."
+				},
+				{
+					"words": [
+						"narai"
+					],
+					"text": "Harrrrrrrrrr. Nuff said. Talk t'her for paladin info."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "I prefer t'have my enemies closer to my face than those distance fighters. Harrr."
+				},
+				{
+					"words": [
+						"raffael"
+					],
+					"text": "A shop without rum or beer ain't a good shop. Just my opinion, man."
+				},
+				{
+					"words": [
+						"tibia"
+					],
+					"text": "That's how the whole place is called."
+				},
+				{
+					"words": [
+						"rookgaard"
+					],
+					"text": "Nah, y'dun wanna go back there."
+				},
+				{
+					"words": [
+						"ab'dendriel"
+					],
+					"text": "Ab... Den... wha'ever, I never get that spelling right. Main city of the elves, lots of trees 'n stuff. Very cosy and safe I guess if yer fond of nature. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"ankrahmun"
+					],
+					"text": "Only for premium travellers! Desert pyramid city close to the ocean, far too hot and dry for my taste. But word is there are good hunting grounds nearby. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"carlin"
+					],
+					"text": "A city ruled by crazy amazon women! Blimey! Depends on yer taste whether ya think that's good or not. Harr. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"darashia"
+					],
+					"text": "Only for premium travellers! One of the two desert cities. Built around an oasis. Decent location for a newcomer. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"edron"
+					],
+					"text": "Only for premium travellers! Quiet little castle city on an island in the north-eastern part of Tibia. Good place for starters, really. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"liberty bay"
+					],
+					"text": "Only for premium travellers! Liberty Bay is on an island group in the South Seas. Pirates 'n stuff, y'know. Gotta be careful, but good hunting location. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"port hope"
+					],
+					"text": "Only for premium travellers! Port Hope is an outpost right in the middle of the jungle. Who'd want to go there?? Except for really crazy adventurers? I can sail there if ya like."
+				},
+				{
+					"words": [
+						"thais"
+					],
+					"text": "Old-school city. Actually the oldest main city in Tibia. Be careful on those streets, there're bandits everywhere. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"venore"
+					],
+					"text": "Harrr, one of the richest cities, filled with merchants. Dunno though why they built it over a stinking swamp though. I can sail there if ya like."
+				},
+				{
+					"words": [
+						"kazordoon"
+					],
+					"text": "The underground dwarven city. Doesn't have a real harbour, so I can't bring ya there, y'know."
+				},
+				{
+					"words": [
+						"yalahar"
+					],
+					"text": "Now that must be one o' the biggest cities I've ever seen. Might be not cosy for a newcomer like yerself though. And I can't sail there anyway... they don't let everyone enter their fine pretty harbour, y'know."
+				},
+				{
+					"words": [
+						"rathleton"
+					],
+					"text": "Curious place for sure. Full of strange machines and monsters. Would be quite dangerous for ye'. I don't know who to traverse the treacherous reefs around the isle anyway."
+				},
+				{
+					"words": [
+						"svargrond"
+					],
+					"text": "Nah, can't bring ya there. Those nordic barbarians have their own rules of who they wanna let live in their city. But go there sometime, heard it's quite interesting."
+				},
+				{
+					"words": [
+						"roshamuul"
+					],
+					"text": "Dangerous area, for sure. Far too dangerous for someone like you. A place of demons and nightmares they say. The inquisition would never allow me to drop you into your sure death."
+				},
+				{
+					"words": [
+						"krailos"
+					],
+					"text": "That's a faraway grassland, inhabited by savage ogres."
+				},
+				{
+					"words": [
+						"premium"
+					],
+					"text": "Some regions in the world can't be accessed by everyone. Gotta pay, y'know? If y'spend some real cash fo' premium time, I can bring ya t'much cooler locations."
+				}
+			],
+			"farewell": "Hrrrm. Better y'stay here for a bit, aight.",
+			"walkaway": "Hrrrrm. And a good day to you, too!",
+			"dialogue": {
+				"greet": {
+					"none": "How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
+				}
+			},
+			"test": [
+				[
+					"bye",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrrrm. Better y'stay here for a bit, aight.\" if bot then N3IsleVocation = N3IsleVocation or bot:getVocation():getId() bot:setVocation(0) end return ok, table.concat(answers, \" | \") end"
+					}
+				],
+				[
+					"hi",
+					"How cute, a freshly hatched newcomer. Harr. Can't leave this island without a vocation, y'know? Y'should talk to the four vocation masters first, |PLAYERNAME|."
+				],
+				[
+					"kurt",
+					{
+						"lua": "function(answers, bot) local ok = #answers == 1 and answers[1] == \"Hrm?\" if bot then if N3IsleVocation then bot:setVocation(N3IsleVocation) for _, k in ipairs({ 44001, 44002, 44003, 44004, 44005, 44006, 44007, 44008 }) do bot:setStorageValue(k, -1) end N3IsleVocation = nil end end return ok, table.concat(answers, \" | \") end"
+					}
 				]
 			]
 		},
@@ -3570,6 +3632,267 @@
 				"Wizards wield a mean staff!",
 				"Fry your foes!"
 			]
+		},
+		{
+			"name": "Salbra",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Salbra.txt); her greetings and the three chapters are the Child of Destiny route (lib/quests/child_of_destiny.lua)",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "My name is Salbra de Ungua."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "I am a runes and spells teacher. I used to be a druidic docent at the magic academy in Edron, but I decided to retire and help here at the festival."
+				}
+			],
+			"farewell": "Goodbye.",
+			"walkaway": "These youngsters. Always in a hurry.",
+			"voices": [
+				"How to heal your party? I can teach you!",
+				"The fine arts of magic - rune and spellcraft!",
+				"It's a kind of magic!"
+			],
+			"dialogue": {}
+		},
+		{
+			"name": "Willow",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Willow.txt)",
+			"greet": "Hi there, friend. Follow the path of nature!",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "I am Willow, a fellowcraft druid of the sage Yandur."
+				},
+				{
+					"words": [
+						"willow"
+					],
+					"text": "I am called that because it is my favourite tree. A gentle creature is the willow tree, and the wind sings in its boughs."
+				},
+				{
+					"words": [
+						"yandur"
+					],
+					"text": "Our beloved master. He is the druid vocation trainer on the Island of Destiny. ...\nGo visit him straight after the festival if you know your destiny is to be a druid."
+				},
+				{
+					"words": [
+						"tylius"
+					],
+					"text": "A young sorcerer-to-be. I heard he's gifted in the use of magic weapons, like staves and rods. ...\nHe's in the northwestern tent, and will show you how to use these weapons, if you wish to learn. We druids use them too, if need be."
+				},
+				{
+					"words": [
+						"shanoya"
+					],
+					"text": "A fine huntress, and a nemesis to the undead. Go see her if you wish to learn how paladins fight."
+				},
+				{
+					"words": [
+						"neill"
+					],
+					"text": "A brave soul, who saw many hardships. Retired now, I believe. I wish him peace."
+				},
+				{
+					"words": [
+						"ula"
+					],
+					"text": "Another young sorcerer apprentice. Swooning for Tylius and indeed, for any good-looking young magician."
+				},
+				{
+					"words": [
+						"salbra"
+					],
+					"text": "She is wise in the craft. A master of spells and runes, and a gentle teacher to all young initiates. ...\nGo see her in her tent northeast from here to learn about the different ways of magic."
+				},
+				{
+					"words": [
+						"nature"
+					],
+					"text": "Mother Nature is our element, the element of the druids. ...\nIf you want to learn how to use the magical forces of nature, and not just use a crude weapon, talk to Salbra. She will teach you the use of runes and spells."
+				},
+				{
+					"words": [
+						"druids"
+					],
+					"text": "We are healers, and versed in the use of ice and earth magic. We seek the balance of things. ...\nSalbra will teach you how to use spells and runes, should you wish to learn the ways of magic."
+				},
+				{
+					"words": [
+						"sorcerers"
+					],
+					"text": "Our dark brothers in the magic arts. ...\nWhere we rely on nature's magic to defend ourselves and heal our friends, they cast fire, death and energy spells to wound their foes. ...\nGo visit Tylius in the northwestern tent if you wish to learn more."
+				},
+				{
+					"words": [
+						"paladins"
+					],
+					"text": "Hunters, skilled with bow and spear. ...\nTheir magic is different from ours. It is for slaying the unholy, the undead. ...\nGo visit Shanoya in the northern tent if you wish to learn how to hunt with spear or bow."
+				},
+				{
+					"words": [
+						"spells"
+					],
+					"text": "Spells are words of wisdom and power that perform magic in the world. ...\nSalbra will tell you how to learn them."
+				},
+				{
+					"words": [
+						"runes"
+					],
+					"text": "Runes are stones that store spells. ...\nEach rune can hold only one spell and can be used only once. ...\nSalbra will tell you how to make spell runes, if you wish to learn."
+				},
+				{
+					"words": [
+						"magic"
+					],
+					"text": "We druids have the unique gift of healing our allies. Unlike sorcerers, who use fire, death and energy magic. And only the strong paladins use holy magic, to slay undead creatures."
+				}
+			],
+			"farewell": "Be well.",
+			"walkaway": "Follow your nature.",
+			"voices": [
+				"Make runes, not death!",
+				"Druids rock!"
+			]
+		},
+		{
+			"name": "The Destiny Seer",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/The_Destiny_Seer.txt); its answer to \"close\" and its farewell from TibiaWiki's transcript (CipSoft's file lacks them, D-IoD22)",
+			"greet": "Hello, child. Ask, and I will answer with a question.",
+			"keywords": [
+				{
+					"words": [
+						"name"
+					],
+					"text": "I am the Destiny Seer, child. I can tell you your future."
+				},
+				{
+					"words": [
+						"job"
+					],
+					"text": "I help all who are lost. All who cannot decide. All who do not know what to choose. Just ask me your question."
+				},
+				{
+					"words": [
+						"the destiny seer"
+					],
+					"text": "Once, I was... someone different. Then I was given this form, to guide you on your way."
+				},
+				{
+					"words": [
+						"trainer"
+					],
+					"text": "The vocation trainers live close by. Follow the path to the north and you will reach the square where their houses stand around a lively fountain."
+				},
+				{
+					"words": [
+						"knight"
+					],
+					"text": "Chivalrous and strong is a knight, straightforward and with their hands they fight."
+				},
+				{
+					"words": [
+						"paladin"
+					],
+					"text": "With bow and spear all foes he will fight, with his holy magic the undead he will blight."
+				},
+				{
+					"words": [
+						"sorcerer"
+					],
+					"text": "The master of arcane energy, casting death and fire at his foes, the secret of magical runes he knows."
+				},
+				{
+					"words": [
+						"druid"
+					],
+					"text": "Nature and ice are at his magic command, to heal his friends, to defend his land."
+				}
+			],
+			"farewell": "Goodbye, child.",
+			"walkaway": "Choose well, child.",
+			"voices": [
+				"Feeling lost, child? Ask me, and I will guide you.",
+				"Let me help you find your destiny.",
+				"I can help you find your vocation."
+			],
+			"dialogue": {
+				"entries": [
+					{
+						"words": [
+							"question"
+						],
+						"text": "Tell me: Do you like to keep your distance, or do you like close combat?",
+						"next": "q"
+					}
+				],
+				"states": {
+					"q": {
+						"answers": [
+							{
+								"words": [
+									"distance"
+								],
+								"text": "Tell me: Do you prefer to fight with bow and spear, or do you want to cast magic?",
+								"next": "d"
+							},
+							{
+								"words": [
+									"close"
+								],
+								"text": "Your destiny is this: go seek the knight Hykrion on this island to join the knights and become a noble defender of Tibia, a feared fighter with sword and shield."
+							}
+						]
+					},
+					"d": {
+						"answers": [
+							{
+								"words": [
+									"bow",
+									"spear"
+								],
+								"text": "Your destiny is this: Go seek the Paladin Narai on this island to join the ranks of the paladins, noble hunters and rangers of the wild."
+							},
+							{
+								"words": [
+									"magic"
+								],
+								"text": "Tell me: Do you prefer to heal and defend with the power of nature, or cast fire and death?",
+								"next": "m"
+							}
+						]
+					},
+					"m": {
+						"answers": [
+							{
+								"words": [
+									"heal"
+								],
+								"text": "Your destiny is this: Go seek the druid Yandur on this island to be taught the ways of the sage healers and powerful masters of natural magic."
+							},
+							{
+								"words": [
+									"death"
+								],
+								"text": "Your destiny is this: Go seek the sorcerer Estrella on this island to become a sorcerer, a mighty wielder of deathly energies and arcane fire."
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Weaponmaster",
+			"source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Isle_of_Destiny/Weaponmaster.txt); his greetings, the choice and the weapon are the Child of Destiny route (lib/quests/child_of_destiny.lua)",
+			"farewell": "Farewell then, adventurer!",
+			"dialogue": {}
 		}
 	]
 }
