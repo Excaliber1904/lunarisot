@@ -1,0 +1,10 @@
+Module
+  name: lunaris_launch_probe
+  description: Lunaris Client start-up and updater probe (test only, never shipped; client launch chat)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1
+  dependencies: [ corelib ]
+  scripts: [ probe_vector, launch_probe ]
+  @onLoad: LaunchProbe.init()
