@@ -16,7 +16,14 @@ New-Item -ItemType Directory -Force $work | Out-Null
 $lookList = @($Looks -split ',' | Where-Object { $_ })
 $sizeList = @($Sizes -split ',' | Where-Object { $_ } | ForEach-Object { [int]$_ })
 
-& $php "$PSScriptRoot\wheel.php" $work --look ($lookList -join ',') --sizes ($sizeList -join ',')
+# the hub's moon: the sharp one, drawn by tools/moonart/moon.php at its 2048 px master (the owner's request, 2026-10-03:
+# "update the moon to the best version we got now"); about a minute, kept in the work folder for later runs
+$moonDir = "$work\moon"
+if (-not (Test-Path "$moonDir\moon-512.png")) {
+	& $php -d memory_limit=3G "$R\tools\moonart\moon.php" $moonDir --master 2048 --sizes 512
+	if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$moonDir\moon-512.png")) { throw 'moon.php failed' }
+}
+& $php "$PSScriptRoot\wheel.php" $work --look ($lookList -join ',') --sizes ($sizeList -join ',') --moon "$moonDir\moon-512.png"
 if ($LASTEXITCODE -ne 0) { throw 'wheel.php failed' }
 & $php "$PSScriptRoot\icons.php" $work
 if ($LASTEXITCODE -ne 0) { throw 'icons.php failed' }

@@ -5,7 +5,10 @@
  * the shapes are computed from the wheel's layout (36 slices in five rings, the outer two rings only in the middle 60
  * degrees of each quarter, as the Standard Client lays them out, deploy/WHEEL-RESEARCH.md 7.1) and the colours are ours.
  *
- *   tools\php\php.exe deploy\ltc\wheelart\wheel.php <work dir> [--look a] [--sizes 523,431,361]
+ *   tools\php\php.exe deploy\ltc\wheelart\wheel.php <work dir> [--look a] [--sizes 523,431,361] [--moon <png>]
+ *
+ * --moon: our moon for the hub (render.ps1 gives the sharp one, drawn by tools/moonart/moon.php at its 2048 px master;
+ * without it the website's moon-256.png).
  *
  * For each size S and look it writes, into the work dir:
  *   base-<look>-<S>.svg     the plate: every slice in its empty look, the hub and the corner sockets
@@ -28,12 +31,16 @@ if ($work === '' || (!is_dir($work) && !mkdir($work, 0775, true))) {
 }
 $looks = ['a'];
 $sizes = [523, 431, 361];
+$moonArg = '';
 foreach ($argv as $i => $a) {
 	if ($a === '--look' && isset($argv[$i + 1])) {
 		$looks = explode(',', $argv[$i + 1]);
 	}
 	if ($a === '--sizes' && isset($argv[$i + 1])) {
 		$sizes = array_map('intval', explode(',', $argv[$i + 1]));
+	}
+	if ($a === '--moon' && isset($argv[$i + 1])) {
+		$moonArg = $argv[$i + 1];
 	}
 }
 
@@ -732,9 +739,9 @@ function geometryLua(array $g, array $clips, int $W, int $H, array $deco): strin
 	return $lua;
 }
 
-$moon = realpath(__DIR__ . '/../../../website/images/lunaris/moon/moon-256.png');
+$moon = realpath($moonArg !== '' ? $moonArg : __DIR__ . '/../../../website/images/lunaris/moon/moon-256.png');
 if (!$moon) {
-	fwrite(STDERR, "missing website/images/lunaris/moon/moon-256.png (tools/moonart)\n");
+	fwrite(STDERR, 'missing the moon picture ' . ($moonArg !== '' ? $moonArg : 'website/images/lunaris/moon/moon-256.png') . " (tools/moonart)\n");
 	exit(1);
 }
 $moonUri = 'file:///' . str_replace('\\', '/', $moon);
