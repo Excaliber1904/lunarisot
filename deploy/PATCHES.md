@@ -280,6 +280,7 @@ checks, `p4_zone_cache` 11/11, and a wrong-password login.
 | Fix (`deploy/canary/fixes/`) | Change |
 |---|---|
 | `00-upstream-4010.diff` (`player.cpp`/`.hpp`) | **Canary #4010**, as it is (E1): a normal fusion names the same item twice, and both lookups found the same copy: one item was destroyed and an empty Exaltation Chest given. The second partner is looked up without the first (a transfer's receiver too). Suite `r2_fusion` (two copies, each used once, a chest that holds the result). |
+| `00-upstream-4058.diff` (`game.cpp`) | **Canary #4058**, as it is (E8): everything said during a step's walk delay (after each step, longer while paralysed) was dropped: spells such as exura and utani hur, chat, channels, NPC talk, private messages. It is said; using items keeps its walk delay checks. Suite `r3_speech_paralysed` (exura ico cast and a chat line sent right after a paralysed step). |
 
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 
