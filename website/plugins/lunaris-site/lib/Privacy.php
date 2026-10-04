@@ -6,9 +6,12 @@
  * account's owner, logged in, still sees everything. Set on Account Management (hooks/account-privacy.php,
  * pages/character-privacy.php), read by the character page (system/pages/characters.php).
  *
- * A website table of our own, made on first use: myaac_lunaris_privacy (account id, hide_equipment, hide_outfits,
- * hide_mounts, changed at). A table made before the split had one switch for all three (hide_looks): it becomes the
- * three switches, set as it was.
+ * A website table of our own: myaac_lunaris_privacy (account id, hide_equipment, hide_outfits, hide_mounts, changed at),
+ * made and upgraded by the installer (migrate(): setup/myaac-bootstrap.php, which install.sh runs on every install). A
+ * table made before the split had one switch for all three (hide_looks): it becomes the three switches, set as it was.
+ * A page view only reads and writes rows (it made the table on every character page view until 2026-10-04; Phase 5
+ * chat 1 finding (8), as the payment tables): while the table is missing nothing reads as hidden (nobody can have saved
+ * anything yet) and a save says the setting is being updated.
  */
 
 namespace LunarisSite;
@@ -25,13 +28,10 @@ final class Privacy
 		'mounts' => ['Mounts', 'The mounts they own, and the one they ride', 30319],
 	];
 
-	public static function ensureSchema(): void
+	/** The installer's step (setup/myaac-bootstrap.php): makes the table and upgrades an old one. Safe to repeat. */
+	public static function migrate(): void
 	{
 		global $db;
-		static $done = false;
-		if ($done) {
-			return;
-		}
 		$db->exec('CREATE TABLE IF NOT EXISTS `' . self::TABLE . '` (`account_id` INT UNSIGNED NOT NULL PRIMARY KEY,'
 			. ' `hide_equipment` TINYINT(1) NOT NULL DEFAULT 0, `hide_outfits` TINYINT(1) NOT NULL DEFAULT 0, `hide_mounts` TINYINT(1) NOT NULL DEFAULT 0,'
 			. ' `updated_at` INT UNSIGNED NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
@@ -46,7 +46,6 @@ final class Privacy
 			$db->exec('UPDATE `' . self::TABLE . '` SET `hide_equipment` = `hide_looks`, `hide_outfits` = `hide_looks`, `hide_mounts` = `hide_looks`');
 			$db->exec('ALTER TABLE `' . self::TABLE . '` DROP COLUMN `hide_looks`');
 		}
-		$done = true;
 	}
 
 	/** What the account hides from others: ['equipment' => bool, 'outfits' => bool, 'mounts' => bool]. */
@@ -57,30 +56,40 @@ final class Privacy
 		if ($accountId <= 0) {
 			return $hidden;
 		}
-		self::ensureSchema();
-		$row = $db->query('SELECT `hide_equipment`, `hide_outfits`, `hide_mounts` FROM `' . self::TABLE . '` WHERE `account_id` = ' . $accountId)->fetch(\PDO::FETCH_ASSOC);
+		try {
+			$row = $db->query('SELECT `hide_equipment`, `hide_outfits`, `hide_mounts` FROM `' . self::TABLE . '` WHERE `account_id` = ' . $accountId)->fetch(\PDO::FETCH_ASSOC);
+		} catch (\PDOException) {
+			return $hidden; // the installer has not made the table yet: nobody can have hidden anything
+		}
 		foreach ($hidden as $part => $_) {
 			$hidden[$part] = !empty($row['hide_' . $part]);
 		}
 		return $hidden;
 	}
 
-	/** @param array<string, bool> $hide the parts to hide (missing parts are shown) */
-	public static function setHidden(int $accountId, array $hide): void
+	/**
+	 * @param array<string, bool> $hide the parts to hide (missing parts are shown)
+	 * @return bool false when the table is not there yet (the installer makes it)
+	 */
+	public static function setHidden(int $accountId, array $hide): bool
 	{
 		global $db;
 		if ($accountId <= 0) {
-			return;
+			return false;
 		}
-		self::ensureSchema();
 		$values = [];
 		foreach (array_keys(self::PARTS) as $part) {
 			$values[$part] = !empty($hide[$part]) ? 1 : 0;
 		}
-		$db->exec('INSERT INTO `' . self::TABLE . '` (`account_id`, `hide_equipment`, `hide_outfits`, `hide_mounts`, `updated_at`) VALUES ('
-			. $accountId . ', ' . $values['equipment'] . ', ' . $values['outfits'] . ', ' . $values['mounts'] . ', ' . time() . ')'
-			. ' ON DUPLICATE KEY UPDATE `hide_equipment` = VALUES(`hide_equipment`), `hide_outfits` = VALUES(`hide_outfits`),'
-			. ' `hide_mounts` = VALUES(`hide_mounts`), `updated_at` = VALUES(`updated_at`)');
+		try {
+			$db->exec('INSERT INTO `' . self::TABLE . '` (`account_id`, `hide_equipment`, `hide_outfits`, `hide_mounts`, `updated_at`) VALUES ('
+				. $accountId . ', ' . $values['equipment'] . ', ' . $values['outfits'] . ', ' . $values['mounts'] . ', ' . time() . ')'
+				. ' ON DUPLICATE KEY UPDATE `hide_equipment` = VALUES(`hide_equipment`), `hide_outfits` = VALUES(`hide_outfits`),'
+				. ' `hide_mounts` = VALUES(`hide_mounts`), `updated_at` = VALUES(`updated_at`)');
+		} catch (\PDOException) {
+			return false;
+		}
+		return true;
 	}
 
 	/** The hidden parts in plain words: "equipment", "equipment and mounts", "equipment, outfits and mounts" ('' for none). */

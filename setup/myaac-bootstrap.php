@@ -415,6 +415,9 @@ function apply_tibiaot_settings(): void
 	require_once WEB . '/plugins/lunaris-payments/lib/bootstrap.php';
 	\LunarisPayments\Payments::migrate();
 	echo 'Payment tables at version ' . \LunarisPayments\Payments::SCHEMA_VERSION . ".\n";
+	// the character pages' privacy setting (plugins/lunaris-site/lib/Privacy.php): its table, here and not on a page view
+	require_once WEB . '/plugins/lunaris-site/lib/Privacy.php';
+	\LunarisSite\Privacy::migrate();
 	if (function_exists('clearCache')) {
 		clearCache();
 	}

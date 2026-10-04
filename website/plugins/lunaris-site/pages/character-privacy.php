@@ -23,7 +23,13 @@ if (isRequestMethod('post')) {
 		$lunarisHide[$lunarisPart] = !empty($_POST['hide_' . $lunarisPart]);
 	}
 	if ($lunarisHide !== \LunarisSite\Privacy::hidden((int)$account_logged->getId())) {
-		\LunarisSite\Privacy::setHidden((int)$account_logged->getId(), $lunarisHide);
+		if (!\LunarisSite\Privacy::setHidden((int)$account_logged->getId(), $lunarisHide)) {
+			// the installer has not made the setting's table yet (lib/Privacy.php): say so instead of a blank error
+			echo \LunarisSite\Site::box(\LunarisSite\Site::picture('item', 4100, 24) . 'Character Page',
+				'<div class="lx-alert lx-alert--error">Your setting could not be saved right now: this part of the website is being updated. Please try again in a few minutes.</div>', 'character-page');
+			echo '<p><a class="lx-btn" href="' . \LunarisSite\Site::e(getLink('account/manage')) . '">Back to Account Management</a></p>';
+			return;
+		}
 		$lunarisList = \LunarisSite\Privacy::listOf($lunarisHide);
 		$account_logged->logAction('Character pages: ' . ($lunarisList === '' ? 'equipment, outfits and mounts shown to everyone.' : $lunarisList . ' hidden from others.'));
 	}
