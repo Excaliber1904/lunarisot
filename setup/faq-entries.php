@@ -19,7 +19,9 @@ return [
 	'client' => ['Which client should I download?',
 		'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Lunaris Client</b>: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.<br><b>Standard Client</b>: the regular 15.11 game client, the classic experience.'],
 	'phone' => ['Can I play on my phone?',
-		'Yes, with the <b>Lunaris Client for Android</b> (Android 5 or newer, a 64-bit phone).<br>The same account and characters as on a PC: <a href="/downloads">Downloads</a>.'],
+		// D66 (owner, 2026-10-04): no phone app on the website for the launch, it comes later (the bootstrap swaps this in
+		// while an answer is still the first text, which offered the phone app)
+		'<b>Not for now.</b> LunarisOT is played on a Windows PC: <a href="/downloads">Downloads</a>.<br>This website works on your phone.'],
 	'launch' => ['When does LunarisOT open?',
 		'<b>{launch}</b>.<br>The countdown on the <a href="/">home page</a> shows how long is left.'],
 	'helper' => ['Is the Helper allowed?',

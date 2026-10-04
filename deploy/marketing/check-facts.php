@@ -203,10 +203,12 @@ $facts['client.wheel'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/'(Wheel of Destiny[^']*)'/");
 	return fact($m[1], $dl, $n);
 };
-// the Android app is paused (owner, 2026-10-04, D66): the Downloads page's Android card is greyed out with this line
-$facts['client.android-paused'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/'(Paused for now:[^']*)'/");
-	return fact($m[1], $dl, $n);
+// no phone app on the website for the launch (owner, 2026-10-04, D66: "remove the android references from the website
+// for now ... They will come later"): the Downloads page offers the PC clients only
+$facts['client.pc-only'] = function () {
+	$lib = 'website/plugins/lunaris-client/lib/Downloads.php';
+	[$m, $n] = find($lib, '/(PC clients only)/');
+	return fact($m[1], $lib, $n);
 };
 
 // the launch moment, in every place that holds it
@@ -699,9 +701,9 @@ $banned = [
 	'/\bLunara\b/' => 'say "LunarisOT" (owner, 2026-10-03: "our Server is LunarisOT"; Lunara was only D1\'s world name)',
 	'/guild wars? (on|in) LunarisOT/i' => 'Optional PvP: no guild wars (D2)',
 ];
-// while the Downloads page says the Android app is paused (D66), no text promises one
-if (isset($results['client.android-paused'])) {
-	$banned['/\bandroid\b|\bapk\b/i'] = 'the Android app is paused (owner, D66): no Android app at the launch';
+// while the Downloads page offers the PC clients only (D66), no text promises a phone app
+if (isset($results['client.pc-only'])) {
+	$banned['/\bandroid\b|\bapk\b/i'] = 'no phone app at the launch (owner, D66: none on the website, it comes later)';
 }
 $scanned = 0;
 $problems = 0;

@@ -17,11 +17,11 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:48 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:51 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
-| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:92 |
+| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:97 |
 
 Say it like this: "LunarisOT: the real map, Optional PvP, client 15.11. One English-speaking world, hosted in the US
 (East)." Optional PvP means players can't attack each other outside arenas: **no skulls and no guild wars**.
@@ -34,12 +34,12 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 
 | Fact | Value | Source |
 |---|---|---|
-| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:96 |
-| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:95 |
-| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:96 |
-| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:98 |
-| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:98 |
-| `client.android-paused` | Paused for now: we are finishing the PC client first. | website/plugins/lunaris-client/pages/downloads.php:114 |
+| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:87 |
+| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:86 |
+| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:87 |
+| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:89 |
+| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:89 |
+| `client.pc-only` | PC clients only | website/plugins/lunaris-client/lib/Downloads.php:13 |
 
 - **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
   card on the Downloads page, badge "Recommended". CipSoft's 15.11 client is the **Standard Client**, badge "Classic
@@ -48,9 +48,9 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 - **The Wheel of Destiny** is in the Lunaris Client now, with the Gem Atelier and the Fragment Workshop (D59; the
   Downloads page lists them). It is also in the Standard Client.
 - **The self-update** (the Lunaris Client updating itself) is still a todo (D44): don't promise it.
-- **Android: paused** (owner, D66, 2026-10-04: "lets halt for now ... we may continue in the future once we have a
-  stable pc version"). The Downloads page's Android card is greyed out "Unavailable" with the line above, and no APK is
-  offered. Promise no Android app and no phone play; the website itself still works on phones.
+- **No phone app at the launch** (owner, D66, 2026-10-04: first "lets halt for now", then "remove the android references
+  from the website for now ... They will come later"). The website names no phone app anywhere: Downloads offers the two
+  PC clients only. Promise no phone app and no phone play; the website itself still works on phones.
 - **Download sizes change with every build:** don't quote them in texts; link the Downloads page.
 
 ## The Launch Moment
@@ -63,7 +63,7 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 | `launch.founder` | 2026-12-12 00:00 | website/plugins/lunaris-payments/lib/offers.php:30 |
 | `launch.hof` | 2026-12-12 00:00 | server/data/libs/systems/hall_of_fame.lua:33 |
 | `launch.calendar` | 2026-12-12 00:00 | server/data/json/eventscheduler/events.json:4 |
-| `launch.discord` | 1797051600 | deploy/DISCORD.md:363 |
+| `launch.discord` | 1797051600 | deploy/DISCORD.md:364 |
 
 The checker also makes sure all seven say the same moment (WEBSITE-PLAN section 8 counts five places; the Discord
 guide and `discord.local.php` on the VPS hold it too).
@@ -142,22 +142,22 @@ save (`<t:1797073200>`) and the calendar's event times in the texts, so a mistyp
 | `magic.101-120` | x4 | server/data/stages.lua:36 |
 | `magic.121-130` | x3 | server/data/stages.lua:37 |
 | `magic.131+` | x2 | server/data/stages.lua:38 |
-| `exp.lowlevel` | +50% up to level 50 | deploy/config-settings.lua:26 |
-| `rate.loot` | x1 | deploy/config-settings.lua:24 |
-| `rate.spawn` | x1 | deploy/config-settings.lua:25 |
-| `premium` | free for everyone | deploy/config-settings.lua:29 |
-| `bless.free` | all blessings free up to level 50 | deploy/config-settings.lua:67 |
+| `exp.lowlevel` | +50% up to level 50 | deploy/config-settings.lua:31 |
+| `rate.loot` | x1 | deploy/config-settings.lua:29 |
+| `rate.spawn` | x1 | deploy/config-settings.lua:30 |
+| `premium` | free for everyone | deploy/config-settings.lua:34 |
+| `bless.free` | all blessings free up to level 50 | deploy/config-settings.lua:72 |
 | `party` | +20% / +30% / +60% / +100% | deploy/SERVER-INFO.md:18 |
 | `stamina.happy` | +50% between 42:00 and 39:00 | deploy/SERVER-INFO.md:40 |
-| `loyalty.points` | 7 a day | deploy/config-settings.lua:31 |
+| `loyalty.points` | 7 a day | deploy/config-settings.lua:36 |
 | `loyalty.max` | +50% at 3,600 points (day 515) | deploy/SERVER-INFO.md:88 |
-| `house.offline` | 7 days | deploy/config-settings.lua:64 |
-| `house.auction` | 3 days | deploy/config-settings.lua:60 |
+| `house.offline` | 7 days | deploy/config-settings.lua:69 |
+| `house.auction` | 3 days | deploy/config-settings.lua:65 |
 | `house.rent` | every 7 days | deploy/SERVER-INFO.md:95 |
-| `idle` | 15 minutes | deploy/config-settings.lua:81 |
-| `spells` | learned automatically at their level | deploy/config-settings.lua:71 |
-| `autoloot` | opt-in | deploy/config-settings.lua:79 |
-| `prey.reroll` | 150 gold per level | deploy/config-settings.lua:85 |
+| `idle` | 15 minutes | deploy/config-settings.lua:86 |
+| `spells` | learned automatically at their level | deploy/config-settings.lua:76 |
+| `autoloot` | opt-in | deploy/config-settings.lua:84 |
+| `prey.reroll` | 150 gold per level | deploy/config-settings.lua:90 |
 | `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:130 |
 | `vocations` | five | deploy/SERVER-INFO.md:130 |
 
@@ -192,7 +192,7 @@ druid, monk.
 | `founder.halfmoon` | $49.99: 1,300 Lunari, Jousting Eagle, Lion of War | website/plugins/lunaris-payments/lib/offers.php:34 |
 | `founder.fullmoon` | $99.99: 2,700 Lunari, 30 days of VIP, Jousting Eagle, Cerberus Champion, Lion of War | website/plugins/lunaris-payments/lib/offers.php:36 |
 | `founder.addons` | both addons | server/data/libs/systems/founder.lua:153 |
-| `founder.refund` | refundable until the launch | setup/trust-pages.php:129 |
+| `founder.refund` | refundable until the launch | setup/trust-pages.php:137 |
 
 - **VIP is comfort and looks**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
   are yours while VIP lasts; VIP days add no loyalty. Never call VIP "pay to win" or the opposite in a way that
@@ -264,9 +264,9 @@ no event on the weekend of 18-21 December. **Double Loot only as compensation** 
 | `rule.teamcheck` | say !here within 5 minutes | setup/trust-pages.php:61 |
 | `rule.report` | !report from level 20, up to 5 players a day | setup/trust-pages.php:73 |
 | `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:54 |
-| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:110 |
-| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:127 |
-| `live.bonus` | +5% | deploy/config-settings.lua:76 |
+| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:116 |
+| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:133 |
+| `live.bonus` | +5% | deploy/config-settings.lua:81 |
 | `live.level` | 200 | server/config.lua:520 |
 | `live.viewers` | 20 a stream, 2 from one internet address | server/config.lua:519 |
 | `discord.high` | Saturday 12 December to Saturday 19 December 2026 | deploy/DISCORD.md:174 |

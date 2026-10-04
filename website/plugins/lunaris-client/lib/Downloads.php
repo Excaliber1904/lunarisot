@@ -9,17 +9,14 @@ namespace LunarisClient;
 
 final class Downloads
 {
-	/** The Android app is paused (owner, 2026-10-04, D66: "lets stop updating or doing anything with the android part.
-	 *  lets gray it out as unavailable in website"): its card is greyed out and no APK is listed, even one left in files/. */
-	public const ANDROID_PAUSED = true;
-
-	/** The clients, in the order the page shows them; "pattern" finds the newest matching file in files/. */
+	/**
+	 * The clients, in the order the page shows them; "pattern" finds the newest matching file in files/. PC clients only
+	 * (owner, 2026-10-04, D66: the phone app is not on the website for the launch; it comes later): any other file left in
+	 * files/ is never listed.
+	 */
 	public const CLIENTS = [
 		'official' => ['pattern' => 'LunarisOT-client.zip'],
 		'ltc' => ['pattern' => 'LunarisClient-*-windows.zip'],
-		// Android in two downloads (owner, 2026-10-01): without the sounds (recommended) and with them
-		'android' => ['pattern' => 'LunarisClient-*-android.apk'],
-		'android-sounds' => ['pattern' => 'LunarisClient-*-android-sounds.apk'],
 	];
 
 	public static function dir(): string
@@ -36,10 +33,6 @@ final class Downloads
 		$changed = false;
 		$result = [];
 		foreach (self::CLIENTS as $key => $client) {
-			if (self::ANDROID_PAUSED && str_starts_with($key, 'android')) {
-				$result[$key] = null;
-				continue;
-			}
 			$files = glob(self::dir() . $client['pattern']) ?: [];
 			usort($files, fn($a, $b) => filemtime($b) <=> filemtime($a));
 			$path = $files[0] ?? null;

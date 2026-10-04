@@ -216,7 +216,7 @@ final class Landing
 		$steps = [
 			[Site::picture('item', 3505), $logged ? 'Your Account Is Ready' : 'Create Your Account', $logged ? 'You are logged in.' : 'It takes a minute. You log in with your e-mail.',
 				$logged ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">My Account</a>' : '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create Account</a>'],
-			[Site::picture('item', 9604), 'Download the Client', 'For Windows or Android, free.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Downloads</a>'],
+			[Site::picture('item', 9604), 'Download the Client', 'For Windows, free.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Downloads</a>'],
 			[Site::picture('item', 3264), $open ? 'Log In and Play' : 'Log In on ' . (new \DateTimeImmutable('@' . self::launch()))->setTimezone(new \DateTimeZone('America/New_York'))->format('F j'),
 				'Start at level 8 in Thais, Carlin or Venore.', '<a class="lx-btn" href="' . $e(getLink('server-info') . '#starting-out') . '">How to Start</a>'],
 		];

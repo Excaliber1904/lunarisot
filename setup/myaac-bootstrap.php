@@ -691,6 +691,10 @@ $pdo->exec("UPDATE `myaac_faq` SET `hide` = 1 WHERE `question` = 'What is this?'
 // Downloads). The client answer the first seed wrote is swapped only while it is exactly that text (an edit stays).
 $pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([(require __DIR__ . '/faq-entries.php')['client'][1],
 	'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Standard Client</b>: the regular 15.11 game client, with every feature. Recommended if you are not sure.<br><b>Lunaris Client</b>: our official client, with the Helper built in.']);
+// D66 (owner, 2026-10-04): no phone app anywhere on the website for the launch (it comes later), so the phone answer says
+// the game is played on a Windows PC; swapped only while the answer is still the first text.
+$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([(require __DIR__ . '/faq-entries.php')['phone'][1],
+	'Yes, with the <b>Lunaris Client for Android</b> (Android 5 or newer, a 64-bit phone).<br>The same account and characters as on a PC: <a href="/downloads">Downloads</a>.']);
 // The player changelog (website chat 2, Part 3; setup/changelog-entries.php): each entry added ONCE by its key, as
 // "[Area] text" (the page files it under that area); on one day the file's order is kept (a second apart, the first
 // entry newest). Rows the owner adds in Admin > Changelog are never touched.
@@ -707,6 +711,12 @@ foreach ($changeEntries as $seedKey => $entry) {
 		$rememberSeed->execute(['changelog', $seedKey, (int)$pdo->lastInsertId()]);
 	}
 }
+// D66 (owner, 2026-10-04): no phone app anywhere on the website for the launch (it comes later): its changelog entry is
+// hidden (the file no longer has it) and the Downloads page's entry names the PC clients only, each only while it is
+// still our first text (an entry the owner edited stays).
+$pdo->prepare('UPDATE `myaac_changelog` SET `hide` = 1 WHERE `body` = ?')->execute(["[Client] The Lunaris Client for Android, in two downloads: with or without the game's sounds."]);
+$pdo->prepare('UPDATE `myaac_changelog` SET `body` = ? WHERE `body` = ?')->execute(['[Website] ' . $changeEntries['downloads-page']['text'],
+	'[Website] Downloads page: both PC clients and the Android app, with their sizes and checksums.']);
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

@@ -6,7 +6,7 @@
 //     the FAQ inside it (the same list as /faq) and How to Tell Real Staff; in the menu and the footer.
 //   - the FAQ: our entries (setup/faq-entries.php) each in the database once, MyAAC's demo hidden, 15-25 shown, a search
 //     box that only JavaScript shows, every link opens, and each fact against the code (prices, refund window, houses,
-//     the team check, !report, multi-client, premium, spells, Android, the launch moment, events, Orion).
+//     the team check, !report, multi-client, premium, spells, phones (PC only, D66), the launch moment, events, Orion).
 //   - Our Team: the address /team, the menu name, the five roles as the game's groups have them, no online state for a
 //     god, the look text and the Help channel's orange as the engine and help.lua do them.
 // The e-mail and Discord on these pages: p5_contact_info.php. Reads only. Needs the website (http://127.0.0.1:8080).
@@ -179,7 +179,12 @@ check($lua('freePremium') === 'true' && str_contains($a('Is premium free?'), 'Ev
 check($lua('toggleLearnSpells') === 'false' && str_contains($a('Do I have to buy my spells?'), 'automatically when you reach their level'), 'spells come with the level (config.lua toggleLearnSpells = false, D29)');
 check($lua('worldType') === 'no-pvp' && str_contains($a('What is Optional PvP?'), "can't attack each other outside arenas"), 'Optional PvP (config.lua worldType)');
 [, $downloads] = get(SITE . '/downloads');
-check(str_contains(plain($downloads), 'Android 5 or newer, 64-bit phone') && str_contains($a('Can I play on my phone?'), 'Android 5 or newer, a 64-bit phone'), 'phones: Android 5 or newer, 64-bit (the Downloads page)');
+// D66 (owner, 2026-10-04): no phone app anywhere on the website for the launch (it comes later): Downloads lists the two
+// PC clients only, and the FAQ says the game is played on a Windows PC
+$downloadsLib = (string)file_get_contents("$root/website/plugins/lunaris-client/lib/Downloads.php");
+check(!preg_match('/android|\.apk/i', plain($downloads) . $a('Can I play on my phone?')) && !preg_match("~'pattern' => '[^']*\.apk'~", $downloadsLib)
+	&& str_contains($a('Can I play on my phone?'), 'Not for now. LunarisOT is played on a Windows PC: Downloads.'),
+	'phones: the FAQ says the game is played on a Windows PC, and Downloads offers no phone app (D66)');
 // D59 (owner, 2026-10-03): the Lunaris Client is "Recommended" on Downloads, the Standard Client the "Classic
 // Experience"; the FAQ says the same
 check(preg_match('~<b>Lunaris Client</b>\s*<span class="badge[^"]*">Recommended</span>~', $downloads) === 1 && preg_match('~<b>Standard Client</b>\s*<span class="badge[^"]*">Classic Experience</span>~', $downloads) === 1

@@ -158,8 +158,6 @@ return [
 	// sources: LAUNCH-PLAN Phase 4 rows "Branding (Lua modules, config and assets only)", "Packaging"; D31, D32; PATCHES "Lunaris Client" init.lua, game_bot rows
 	'lunaris-client-windows' => ['area' => 'Client', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'The Lunaris Client, our official client for Windows, with a Helper built in and no third-party bot.', 'commit' => 'd36ccac5', 'test' => 'Lunaris Client feasibility run (deploy/ltc/feasibility/run.ps1 -Ltc, 33 of 34)'],
 
-	// sources: LAUNCH-PLAN Phase 4 row "Android APK"; D34; PATCHES "Lunaris Client for Android"
-	'lunaris-client-android' => ['area' => 'Client', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'The Lunaris Client for Android, in two downloads: with or without the game\'s sounds.', 'commit' => 'c68ef482', 'test' => 'p4_android_apk.ps1 (both files)'],
 
 	// sources: LAUNCH-PLAN Phase 4 row "Helper 2 (D43, D46, D47, D48)" (before 2026-10-02 part); D43, D46, D47; PATCHES Helper rows, "Reconnecting never undoes the server's idle logout", "The Lunaris Client's Helper hears PvP zones"
 	'helper' => ['area' => 'Client', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'The Helper heals, trains, targets and casts while you play, pauses in arenas, and stops attacking when you go idle.', 'commit' => 'e12083ff, d51e81a6, cbca3ba2', 'test' => 'Helper suite (helper-run.ps1 + p4_helper_suite) client 29/29, server 20/20; p4_helper_data'],
@@ -206,7 +204,7 @@ return [
 	'event-schedule-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-09-29', 'text' => 'Event Schedule page: the month\'s events, what is coming up, today\'s boosts and the weekly raids.', 'commit' => 'd21c79b4', 'test' => 'p3_events_page.php'],
 
 	// sources: LAUNCH-PLAN Phase 4 row "Website Downloads page"; PATCHES Downloads rows
-	'downloads-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-01', 'text' => 'Downloads page: both PC clients and the Android app, with their sizes and checksums.', 'commit' => 'cede8d3b, 570917f4', 'test' => 'p4_downloads_page.php'],
+	'downloads-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-01', 'text' => 'Downloads page: both PC clients, with their sizes and checksums.', 'commit' => 'cede8d3b, 570917f4', 'test' => 'p4_downloads_page.php'],
 
 	// sources: website chat 2 Part 2 (D-W16); PATCHES "Support, the FAQ and Our Team"
 	'support-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-03', 'text' => 'Support page: who helps with what, how to reach us, and answers to common questions with a search box.', 'commit' => '75ecd8f3', 'test' => 'p5_support_page.php, p5_contact_info.php'],
