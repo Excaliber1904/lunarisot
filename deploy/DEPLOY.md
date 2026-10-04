@@ -143,6 +143,7 @@ Players create their account and character on the website, then log in to the cl
 | `sudo tibiaot stop` / `start` | save and stop / start |
 | `sudo tibiaot backup` | database and secrets backup now |
 | `sudo tibiaot drill` | restore drill now (the newest backup into a scratch database; the game keeps running) |
+| `sudo tibiaot health` | every health check now (ports, login server, website, database, disk, memory, backups) |
 | `sudo tibiaot test-login` | log the GOD character in to check everything works |
 
 - The server saves and restarts itself every day at 06:00 (real Tibia style), and restarts after a crash.
@@ -214,6 +215,28 @@ The same drill on the Windows PC (against the local database, read only):
 `powershell -ExecutionPolicy Bypass -File deploy\tests\restore-drill.ps1` (writes `logs\restore-drill-<date>.txt`;
 first run 2026-10-04: passed, 103 tables, the restored copy dumped again gave the same SQL).
 
+## Monitoring
+
+Every minute `/opt/tibiaot/setup/healthcheck.sh` checks: the game ports 7171 and 7172 accept connections, the login
+server answers (it reads the players online from the database; nobody logs in), the website answers 200, MariaDB
+answers, free disk (warns below 10%), Canary's memory (warns above 80% of the machine's), the last backup (ok and
+younger than 26 hours) and the last restore drill. See them all now: `sudo tibiaot health`.
+
+When a check fails twice in a row it posts **once** to your staff Discord channel, and once more when it recovers.
+The game ports count only after 5 minutes closed: a restart or the 06:00 server save takes 1-3 minutes and is not
+reported; a crash that doesn't come back, a crash loop or a hang is. Every change is also written to
+`/var/log/tibiaot-health.log`.
+
+Turn the posts on (once):
+
+1. In Discord: a staff-only channel (e.g. `#staff-alerts`) > Edit Channel > Integrations > Webhooks > New Webhook >
+   Copy Webhook URL. **Never** a public channel's webhook, and not Canary's `discordWebhookURL` (that one stays empty).
+2. `sudo nano /etc/tibiaot/monitor.conf` and paste it: `STAFF_WEBHOOK="https://discord.com/api/webhooks/..."`. The
+   same file holds the thresholds (free disk, memory, the game ports' 5 minutes). It is made once and never
+   overwritten by `install.sh`.
+3. Test it: `sudo systemctl stop nginx`, wait 2-3 minutes for the "Problem: the website answers ..." post, then
+   `sudo systemctl start nginx` and wait for "Recovered".
+
 ## Where things are on the VPS
 
 | Path | Contents |
@@ -224,6 +247,8 @@ first run 2026-10-04: passed, 103 tables, the restored copy dumped again gave th
 | `/etc/tibiaot/credentials.env` | database + admin passwords |
 | `/opt/tibiaot/backups` | database and secrets backups, restore safety dumps, website update copies (`website-<time>/`), `last-backup.status`, `restore-drill.log` |
 | `/etc/tibiaot/offsite.conf`, `offsite.key` | the off-site backup destination (empty = off) and the key its copies are encrypted with |
+| `/etc/tibiaot/monitor.conf`, `site.env` | the health check's staff webhook and thresholds (made once), the domain (written every run) |
+| `/var/log/tibiaot-health.log` | every problem and recovery the health check saw |
 
 Firewall (ufw) allows only SSH, 80, 443, 7171 and 7172. The database and login server only listen on localhost.
 
