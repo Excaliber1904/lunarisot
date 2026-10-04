@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# TibiaOT management helper. Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|test-login
+# TibiaOT management helper. Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|drill|test-login
+# (a real restore: sudo /opt/tibiaot/setup/restore.sh --yes <file>, deploy/DEPLOY.md "Restore")
 set -euo pipefail
 
 need_root() { [[ $EUID -eq 0 ]] || { echo "Run with sudo: sudo tibiaot $1" >&2; exit 1; }; }
@@ -18,11 +19,12 @@ case "${1:-status}" in
 	logs)       journalctl -u tibiaot-canary -f -n 100 ;;
 	login-logs) journalctl -u tibiaot-login -f -n 100 ;;
 	backup)  need_root backup;  /opt/tibiaot/setup/backup.sh ;;
+	drill)   need_root drill;   /opt/tibiaot/setup/restore.sh --drill latest ;;
 	test-login)
 		need_root test-login
 		# shellcheck source=/dev/null
 		. /etc/tibiaot/credentials.env
 		php /opt/tibiaot/setup/test-game-login.php "$ADMIN_EMAIL" "$ADMIN_PASSWORD" GOD 127.0.0.1 7172
 		;;
-	*) echo "Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|test-login" >&2; exit 2 ;;
+	*) echo "Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|drill|test-login" >&2; exit 2 ;;
 esac

@@ -82,7 +82,7 @@ CANARY_BIN_SHA256="6a2b7381a2dc38ce0845bc2eb47e1fc57e29ed161466bff0992b05ef18174
 MAP_URL="https://github.com/opentibiabr/canary/releases/download/${CANARY_TAG}/otservbr.otbm"
 MAP_SHA256="a80de1dda6a9aca3956a9d5b7fb2e0caebb451570d26853fc21beb40d5f31da2"
 
-for f in canary-src.zip login-server/login-server setup/myaac-bootstrap.php website/index.php; do
+for f in canary-src.zip login-server/login-server setup/myaac-bootstrap.php setup/backup.sh setup/restore.sh website/index.php; do
 	[[ -e "$BUNDLE/$f" ]] || die "Bundle incomplete: $f missing. Upload and unpack the whole tibiaot-bundle."
 done
 
@@ -112,7 +112,7 @@ APT_OPTS=(-y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confo
 apt-get update
 apt-get "${APT_OPTS[@]}" upgrade
 apt-get "${APT_OPTS[@]}" install --no-install-recommends \
-	mariadb-server nginx unzip curl ca-certificates python3 ufw fail2ban unattended-upgrades \
+	mariadb-server nginx unzip curl ca-certificates python3 ufw fail2ban unattended-upgrades openssl \
 	certbot python3-certbot-nginx \
 	php-fpm php-cli php-mysql php-gd php-intl php-zip php-mbstring php-xml php-curl
 PHPV="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')"
@@ -153,6 +153,24 @@ ADMIN_PASSWORD=$ADMIN_PASSWORD
 EOF
 	umask 022
 	echo "Generated new passwords in $CREDS"
+fi
+# Off-site backup copies (setup/backup.sh, DEPLOY.md "Backups"): the settings file made once and never overwritten
+# (empty = off), and the key the copies are encrypted with (made once; the owner keeps a copy off the server)
+if [[ ! -f /etc/tibiaot/offsite.conf ]]; then
+	cat > /etc/tibiaot/offsite.conf <<'EOF'
+# Off-site copies of the daily backups (deploy/DEPLOY.md, "Backups"). Made once by install.sh, never overwritten.
+# Empty = off. To turn it on: sudo apt install rclone, make a remote for your storage (sudo rclone config), then put
+# "<remote>:<bucket>/<folder>" here, e.g. OFFSITE_REMOTE="r2:lunarisot-backups/vps1". Every copy is encrypted
+# with /etc/tibiaot/offsite.key before it leaves the server.
+OFFSITE_REMOTE=""
+# Off-site copies older than this many days are deleted (0 = keep them all)
+OFFSITE_KEEP_DAYS=30
+EOF
+	chmod 600 /etc/tibiaot/offsite.conf
+fi
+if [[ ! -s /etc/tibiaot/offsite.key ]]; then
+	(umask 077 && openssl rand -base64 48 > /etc/tibiaot/offsite.key)
+	echo "Made /etc/tibiaot/offsite.key: keep a copy off the server (password manager); without it the off-site copies can't be read"
 fi
 
 id tibiaot &>/dev/null || useradd --system --home-dir "$BASE" --shell /usr/sbin/nologin tibiaot
@@ -286,6 +304,7 @@ EOF
 
 cp "$BUNDLE"/setup/*.php "$BASE/setup/"
 install -m 755 "$BUNDLE/setup/backup.sh" "$BASE/setup/backup.sh"
+install -m 755 "$BUNDLE/setup/restore.sh" "$BASE/setup/restore.sh"
 install -m 755 "$BUNDLE/setup/tibiaot" /usr/local/bin/tibiaot
 # Outfit and mount pictures for the website (website/plugins/lunaris-site/lib/Outfit.php draws each look on its first
 # view): the drawing tool (tools/creatureimages, Linux build) and the 15.11 client's sprites it draws from.
@@ -674,8 +693,12 @@ systemctl restart tibiaot-canary # saves and restarts if it was already running 
 cat > /etc/cron.d/tibiaot <<EOF
 # MyAAC scheduled tasks
 * * * * * www-data /usr/bin/php $WEB/aac cronjob >> $WEB/system/logs/cron.log 2>&1
-# Daily database backup right after the 06:00 server save (kept 14 days in $BASE/backups)
+# Daily database and secrets backup right after the 06:00 server save (kept 14 days in $BASE/backups; off-site copies
+# when /etc/tibiaot/offsite.conf names a destination); the result in $BASE/backups/last-backup.status
 20 6 * * * root $BASE/setup/backup.sh >/dev/null 2>&1
+# Restore drill every Monday: the newest backup restored into the scratch database tibiaot_restore_drill, dumped again,
+# compared and dropped (the game keeps running); the result in $BASE/backups/restore-drill.log
+40 6 * * 1 root $BASE/setup/restore.sh --drill latest > $BASE/backups/restore-drill.log 2>&1
 # Discord bridge (deploy/DISCORD.md): every minute, only when its settings file exists; one line per post
 * * * * * www-data [ -f $BASE/discord.local.php ] && /usr/bin/php $WEB/plugins/lunaris-discord/bridge.php --once >> $WEB/system/logs/discord.log 2>&1
 EOF
