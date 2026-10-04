@@ -1,0 +1,27 @@
+diff --git a/modules/game_cyclopedia/tab/character/character.lua b/modules/game_cyclopedia/tab/character/character.lua
+index db6219e..183e04e 100644
+--- a/modules/game_cyclopedia/tab/character/character.lua
++++ b/modules/game_cyclopedia/tab/character/character.lua
+@@ -1728,15 +1728,18 @@ end
+             {name = "     from Wheel", value = data.momentumWheel or 0, align = "center", percent = true, icon = false},
+             {name = "     from Event Bonus", value = data.momentumEvent or 0, align = "center", percent = true, icon = false},
+ 
+-            -- Dodge
+-            {name = "Dodge", value = data.dodgeTotal or 0, icon = false, percent = true},
++            -- Lunaris Client (deploy/ltc/fixes/cyclopedia-forge-values.diff): in 15.11 these two groups are the legs'
++            -- Transcendence and the boots' Amplification (OTClient reads them into fields named dodge and damage
++            -- reflection, and they were labelled so)
++            -- Transcendence
++            {name = "Transcendence", value = data.dodgeTotal or 0, icon = false, percent = true},
+             {name = "     from Equipment", value = data.dodgeBase or 0, align = "center", percent = true, icon = false},
+             {name = "     from Amplification", value = data.dodgeBonus or 0, align = "center", percent = true, icon = false},
+             {name = "     from Wheel", value = data.dodgeWheel or 0, align = "center", percent = true, icon = false},
+             {name = "     from Event Bonus", value = data.dodgeEvent or 0, align = "center", percent = true, icon = false},
+ 
+-            -- Damage Reflection
+-            {name = "Damage Reflection", value = data.damageReflectionTotal or 0, icon = false, percent = true},
++            -- Amplification
++            {name = "Amplification", value = data.damageReflectionTotal or 0, icon = false, percent = true},
+             {name = "     from Equipment", value = data.damageReflectionBase or 0, align = "center", percent = true, icon = false},
+             {name = "     from Amplification", value = data.damageReflectionBonus or 0, align = "center", percent = true, icon = false},
+             {name = "     from Event Bonus", value = data.damageReflectionEvent or 0, align = "center", percent = true, icon = false},
