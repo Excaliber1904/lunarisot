@@ -31,7 +31,8 @@ nothing is done until it is tested, and every step must be easy to undo.
 `memory` (MEMORY.md, especially vps-deploy-ops, payments-providers, tibiaot-project-basics, owner-reminders),
 `deploy/LAUNCH-PLAN.md` (Owner to-do, Phase 6 rows, the session log's last rows), `deploy/DEPLOY.md` (all of it),
 `deploy/HOSTING-RESEARCH.md` ("First Steps", the morning update), `deploy/WHEEL-ENGINE-PLAN.md` sections 2, 5, 7, 8,
-`deploy/canary/` (build-canary.ps1, `fixes/*.diff`: 52 engine diffs), `deploy/linux/install.sh`,
+`deploy/canary/` (build-canary.ps1, `fixes/*.diff`: 56 engine diffs on 2026-10-04, after the client launch chat's
+f01-f04; count them again), `deploy/linux/install.sh`,
 `deploy/OVERNIGHT-REPORT-2026-10-04.md` (what install.sh, backup/restore and the health check do now),
 `deploy/LAUNCH-DAY.md` (maintenance mode, the closed periods) and `deploy/LAUNCH-TIMELINE.md` (beta opens Sat 14 Nov).
 
@@ -56,6 +57,12 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
    `https://lunarisot.com/login.php`: coordinate with the client launch chat), `scp` it, unpack into an empty folder,
    `sudo bash install.sh --domain lunarisot.com --email support@lunarisot.com --admin-ip <the owner's home IP>`. The
    installer prints the admin password: the owner keeps it (password manager), never in the chat or a file in git.
+   **The game login key** (client launch chat, b75a3278: our own key instead of the public OTServ one; engine diff
+   f04 requires it): the first install makes the VPS's own key. Its public half is copied back to
+   `deploy\keys\game-key-production.txt`, and only then are the clients built for lunarisot.com (`build-bundle.ps1
+   -Domain` refuses to build clients until that file exists); later bundles carry it, and install.sh refuses a
+   `key.pem` that does not match. Follow that chat's steps (DEPLOY.md, `deploy/new-game-key.ps1`), never print the
+   private key, and back up `key.pem` with the secrets archive.
 5. **Closed until the beta:** the game in maintenance mode (LAUNCH-DAY.md 0.1), the payment providers off, until the
    owner opens them. Decide with the owner what the website shows meanwhile (it is the launch countdown page today).
 6. **Check it all:** `sudo tibiaot status`, `sudo tibiaot health`, `sudo tibiaot drill`, a login test, the client
