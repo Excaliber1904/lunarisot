@@ -1,0 +1,33 @@
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 0d7733b..47c34d9 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -4769,10 +4769,12 @@ void ProtocolGame::sendCyclopediaCharacterMiscStats() {
+ 	msg.addDouble(wheelMomentum);
+ 	msg.addDouble(0.00);
+ 
++	// Transcendence: total, equipment, bonus, wheel. The equipment value passed `false` as addDouble's precision (it
++	// arrived as 0), and the wheel value was a constant 0.09 (the wheel gives no transcendence)
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEGS));
+-	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEGS), false);
++	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEGS, false));
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEGS) - getForgeSkillStat(CONST_SLOT_LEGS, false));
+-	msg.addDouble(0.09);
++	msg.addDouble(0.00);
+ 
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_FEET, false));
+ 	msg.addDouble(getForgeSkillStat(CONST_SLOT_FEET, false));
+@@ -5571,6 +5573,13 @@ void ProtocolGame::sendResourceBalance(Resource_t resourceType, uint64_t value)
+ 	if (oldProtocol && resourceType > RESOURCE_PREY_CARDS) {
+ 		return;
+ 	}
++	// Types 0x56 and 0x57 (the wheel's) are read as 4 bytes, not 8, by the 15.11 clients we serve (OTClient 4.1 at
++	// least): one would desync the rest of the packet. Nothing sends them today; a future wheel feature must write them
++	// as 4 bytes before taking this out
++	if (static_cast<uint8_t>(resourceType) == 0x56 || static_cast<uint8_t>(resourceType) == 0x57) {
++		g_logger().warn("[{}] resource type {} is not sent to 15.11 clients", __FUNCTION__, static_cast<uint8_t>(resourceType));
++		return;
++	}
+ 
+ 	NetworkMessage msg;
+ 	msg.addByte(0xEE);
