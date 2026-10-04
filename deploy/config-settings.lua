@@ -84,6 +84,10 @@ kickIdlePlayerAfterMinutes = 15
 -- hunting-task list reroll stays at Canary's 200 (owner decision; real Tibia's old value is no longer published).
 preyRerollPricePerLevel = 150
 
+-- Exaltation Forge (owner D62, 2026-10-04): the dust limit can be raised up to 325, as in real Tibia since 13.11
+-- (February 2023; Canary's default is the old 225). Each step still costs the current limit minus 75 dust.
+forgeMaxDust = 325
+
 -- Server save (server-local time; the VPS runs in America/New_York)
 globalServerSaveTime = "06:00:00"
 globalServerSaveShutdown = true
