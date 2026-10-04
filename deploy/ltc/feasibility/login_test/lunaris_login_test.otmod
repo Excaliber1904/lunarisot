@@ -1,0 +1,7 @@
+Module
+  name: lunaris_login_test
+  description: Remember Me on This Device, end to end (test only: deploy/ltc/feasibility/login-run.ps1)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ login_test ]

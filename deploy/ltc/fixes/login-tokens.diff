@@ -1,0 +1,468 @@
+diff --git a/modules/client_entergame/characterlist.lua b/modules/client_entergame/characterlist.lua
+index 2fb1639..5d6a55a 100644
+--- a/modules/client_entergame/characterlist.lua
++++ b/modules/client_entergame/characterlist.lua
+@@ -390,7 +390,8 @@ local function tryLogin(charInfo, tries)
+ 
+     CharacterList.hide()
+ 
+-    g_game.loginWorld(G.account, G.password, charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
++    -- Lunaris Client (login-tokens.diff): the game gets the session key only; no password is kept after the login
++    g_game.loginWorld(G.account, '', charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
+                       charInfo.characterName, G.authenticatorToken, G.sessionKey)
+ 
+     loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
+diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
+index a7ed4f6..767b8cb 100644
+--- a/modules/client_entergame/entergame.lua
++++ b/modules/client_entergame/entergame.lua
+@@ -19,6 +19,9 @@ local motdEnabled = true
+ local tokenWindow
+ local authErrorBox
+ local hasAttemptedAuthenticator = false
++-- Lunaris Client (login-tokens.diff): the login server's codes this module acts on
++local CODE_WRONG_PASSWORD = 3
++local CODE_TOKEN_INVALID = 32
+ 
+ -- private functions
+ local function onError(protocol, message, errorCode)
+@@ -46,8 +49,10 @@ local function onError(protocol, message, errorCode)
+         return
+     end
+ 
+-    if not errorCode then
+-        EnterGame.clearAccountFields()
++    -- Lunaris Client (login-tokens.diff): a wrong password clears the password only; the e-mail stays (it was cleared,
++    -- with the remembered e-mail, on any error without a code, such as no connection)
++    if errorCode == CODE_WRONG_PASSWORD then
++        enterGame:getChildById('accountPasswordTextEdit'):clearText()
+     end
+ 
+     local errorBox = displayErrorBox(tr('Login Error'), message)
+@@ -75,26 +80,16 @@ local function onCharacterList(protocol, characters, account, otui)
+     g_settings.set('staylogged', enterGame:getChildById('stayLoggedBox'):isChecked())
+     g_settings.set('httpLogin', httpLogin)
+ 
++    -- Lunaris Client (login-tokens.diff): the e-mail is kept only with "Remember Me on This Device", a password never
++    -- (the device keeps its own token, saved when the login's answer came)
+     if enterGame:getChildById('rememberEmailBox'):isChecked() then
+-        local account = g_crypt.encrypt(G.account)
+-        local password = g_crypt.encrypt(G.password)
+-
+-        g_settings.set('account', account)
+-        g_settings.set('password', password)
+-
+         ServerList.setServerAccount(G.host, G.account)
+-        ServerList.setServerPassword(G.host, G.password)
+-        ServerList.setServerAutologin(G.host, enterGame:getChildById('autoLoginBox'):isChecked())
+-
+-        g_settings.set('autologin', enterGame:getChildById('autoLoginBox'):isChecked())
+-        ServerList.save()
+     else
+-        -- reset server list account/password
+         ServerList.setServerAccount(G.host, '')
+-        ServerList.setServerPassword(G.host, '')
+-
+         EnterGame.clearAccountFields()
+     end
++    ServerList.save()
++    enterGame:getChildById('accountPasswordTextEdit'):clearText()
+ 
+     if loadBox then
+         loadBox:destroy()
+@@ -148,7 +143,7 @@ local function updateLabelText()
+     if enterGame:getChildById('clientComboBox') and tonumber(enterGame:getChildById('clientComboBox'):getText()) > 1080 then
+         enterGame:setText("Log In") -- Lunaris Client (was "Journey Onwards")
+         enterGame:getChildById('emailLabel'):setText("Email:")
+-        enterGame:getChildById('rememberEmailBox'):setText("Remember Email") -- Lunaris Client (was "Remember Email:")
++        enterGame:getChildById('rememberEmailBox'):setText("Remember Me on This Device") -- Lunaris Client (login-tokens.diff, D74; was "Remember Email:")
+     else
+         enterGame:setText("Enter Game")
+         enterGame:getChildById('emailLabel'):setText("Acc Name:")
+@@ -177,7 +172,89 @@ local function fitLunarisLogo()
+     lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/login-tokens.diff; brief Security 11, owner D74): "Remember Me on This Device". The
++-- login server gives the device a token (30 days from its last use, at most 180; replaced at every use; ended by a
++-- password change); the client keeps it with the e-mail, scrambled (g_crypt), never the password. Passwords saved by
++-- older versions are deleted at every start. The login itself goes over g_http (EnterGame.tryHttpLogin).
++local DEVICE_NODE = 'lunarisDevice'
++local LOGIN_TIMEOUT = 15
++local REMEMBERED_TEXT = 'Remembered on this device'
++
++local function forgetSavedPasswords()
++    g_settings.remove('password')
++    g_settings.remove('autologin')
++    local servers = g_settings.getNode('ServerList')
++    if type(servers) == 'table' then
++        local changed = false
++        for _, data in pairs(servers) do
++            if type(data) == 'table' and (data.password ~= nil or data.autologin ~= nil) then
++                data.password = nil
++                data.autologin = nil
++                changed = true
++            end
++        end
++        if changed then
++            g_settings.setNode('ServerList', servers)
++            g_configs.saveSettings()
++        end
++    end
++end
++
++local function getDevice(host)
++    local devices = g_settings.getNode(DEVICE_NODE) or {}
++    local device = devices[host or '']
++    if type(device) ~= 'table' then
++        return nil
++    end
++    local account, token = safeDecrypt(device.account), safeDecrypt(device.token)
++    if account == '' or #token ~= 64 or not token:match('^%x+$') then
++        return nil
++    end
++    return { account = account, token = token }
++end
++
++local function setDevice(host, account, token)
++    local devices = g_settings.getNode(DEVICE_NODE) or {}
++    if account and token then
++        devices[host] = { account = g_crypt.encrypt(account), token = g_crypt.encrypt(token) }
++    else
++        devices[host] = nil
++    end
++    g_settings.setNode(DEVICE_NODE, devices)
++    g_configs.saveSettings()
++end
++
++local function showRemembered(remembered)
++    local password = enterGame and enterGame:getChildById('accountPasswordTextEdit')
++    if password and password.setPlaceholder then
++        password:setPlaceholder(remembered and tr(REMEMBERED_TEXT) or '')
++    end
++end
++
++local function postJson(url, body, callback)
++    local operation = g_http.post(url, json.encode(body), LOGIN_TIMEOUT, true)
++    HTTP.operations[operation] = { type = 'post', json = true, url = url, callback = callback }
++    return operation
++end
++
++-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options)
++function EnterGame.forgetDevice(host)
++    host = host or (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
++    local device = getDevice(host)
++    setDevice(host, nil, nil)
++    if device and host:find('^https?://') then
++        postJson(host, { type = 'forgettoken', token = device.token }, function() end)
++    end
++    showRemembered(false)
++end
++
++function EnterGame.hasRememberedDevice(host)
++    host = host or (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
++    return getDevice(host) ~= nil
++end
++
+ function EnterGame.init()
++    forgetSavedPasswords()
+     enterGame = g_ui.displayUI('entergame')
+     lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
+     lunarisLogo:setId('lunarisLogo')
+@@ -220,17 +297,16 @@ function EnterGame.init()
+ 
+     local servers = g_settings.getNode("ServerList") or {}
+     local serverData = servers[host] or {}
++    -- Lunaris Client (login-tokens.diff): the remembered e-mail, never a password
+     if serverData and serverData.account then
+         EnterGame.setAccountName(serverData.account)
+-        EnterGame.setPassword(serverData.password)
+-        enterGame:getChildById('rememberEmailBox'):setChecked(true)
+     else
+         EnterGame.setAccountName('')
+-        EnterGame.setPassword('')
+-        enterGame:getChildById('rememberEmailBox'):setChecked(false)
+     end
+-    
+-    enterGame:getChildById('autoLoginBox'):setChecked(serverData.autologin == true)
++    EnterGame.setPassword('')
++    enterGame:getChildById('rememberEmailBox'):setChecked(getDevice(host) ~= nil)
++    showRemembered(getDevice(host) ~= nil)
++
+     enterGame:getChildById('serverHostTextEdit'):setText(host)
+     enterGame:getChildById('serverPortTextEdit'):setText(port)
+     enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
+@@ -275,24 +351,19 @@ function EnterGame.init()
+         onOptionChange = EnterGame.onClientVersionChange
+     })
+ 
++    -- Lunaris Client (login-tokens.diff): ticked, the next login asks for a device token; unticked, this computer forgets
++    -- the e-mail and the token (the server ends it too)
+     connect(enterGame:getChildById('rememberEmailBox'), {
+         onCheckChange = function(self, checked)
++            if checked then
++                return
++            end
+             local host = enterGame:getChildById('serverHostTextEdit'):getText()
+-            local account = enterGame:getChildById('accountNameTextEdit'):getText()
+-            local password = enterGame:getChildById('accountPasswordTextEdit'):getText()
+-
+-            if checked and #account > 0 then
+-                ServerList.setServerAccount(host, account)
+-                ServerList.setServerPassword(host, password)
+-                ServerList.setServerAutologin(host, enterGame:getChildById('autoLoginBox'):isChecked() or false)
+-                g_settings.set('host', host)
+-            else
++            EnterGame.forgetDevice(host)
++            if ServerList then
+                 ServerList.setServerAccount(host, '')
+-                ServerList.setServerPassword(host, '')
+-                ServerList.setServerAutologin(host, false)
++                ServerList.save()
+             end
+-
+-            ServerList.save()
+             g_configs.saveSettings()
+         end
+     })
+@@ -355,21 +426,8 @@ end
+ function EnterGame.firstShow()
+     EnterGame.show()
+ 
+-    local host = g_settings.get('host')
+-    local servers = g_settings.getNode('ServerList') or {}
+-    local serverData = servers[host] or {}
+-    local account = safeDecrypt(serverData.account)
+-    local password = safeDecrypt(serverData.password)
+-    local autologin = serverData.autologin == true
+-    if #host > 0 and #password > 0 and #account > 0 and autologin then
+-        addEvent(function()
+-            if not g_settings.getBoolean('autologin') then
+-                return
+-            end
+-            EnterGame.doLogin()
+-        end)
+-    end
+-
++    -- Lunaris Client (login-tokens.diff): no auto login with a saved password any more (none is kept); a remembered
++    -- device logs in with one click on Log In
+     if Services and Services.status then
+         if g_modules.getModule("client_bottommenu"):isLoaded()  then
+             EnterGame.postCacheInfo()
+@@ -685,36 +743,78 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+         end
+     })
+ 
+-    local host, path = G.host, "/"
+-    if G.host:find("https?://") then
+-        local url = G.host:gsub("https?://", "")
+-        host, path = url:match("([^/]+)(/.*)")
+-        if not host then
+-            host = url
+-            path = "/"
+-        elseif not path or path == "" then
+-            path = "/"
+-        end
+-        local hostPort = host:match(":(%d+)$")
+-        if hostPort then
+-            host = host:gsub(":%d+$", "")
+-            G.port = tonumber(hostPort)
+-        end
++    -- Lunaris Client (login-tokens.diff; brief Security 2, 11): the login goes over g_http, which checks the server's
++    -- certificate and host name, to the login address as it is (https:// on the VPS, http:// only on this PC), and is
++    -- never retried over plain HTTP: OTClient's C++ LoginHttp turned the certificate checks off and sent the e-mail and
++    -- password again over plain HTTP whenever the first try failed. The password leaves memory once it is sent.
++    G.requestId = (tonumber(G.requestId) or 0) + 1
++    local request = {
++        id = G.requestId,
++        host = G.host,
++        account = G.account,
++        remember = G.rememberDevice == true,
++        usedPassword = G.loginToken == nil
++    }
++    local body = { type = 'login', email = G.account, stayloggedin = false, remember = request.remember }
++    if G.loginToken then
++        body.token = G.loginToken
++    else
++        body.password = G.password or ''
+     end
++    G.password = nil
++    G.loginToken = nil
++    postJson(G.host, body, function(data, err)
++        EnterGame.onHttpLogin(request, data, err)
++    end)
++end
+ 
+-    if not G.port then
+-        if G.host:find("https") then
+-            G.port = 443
+-        else
+-            G.port = 80
++-- keeps the device's token in step with the server's, even for an answer that comes after Cancel (every use replaces
++-- the token: dropping the new one would make the next login look like a copied token)
++local function keepDeviceToken(request, data)
++    if type(data) ~= 'table' or data.errorMessage then
++        return
++    end
++    local old = getDevice(request.host)
++    if request.remember and type(data.remembertoken) == 'string' then
++        -- a login with the password while another token was kept: that one ends on the server
++        if old and request.usedPassword and old.token ~= data.remembertoken then
++            postJson(request.host, { type = 'forgettoken', token = old.token }, function() end)
+         end
++        setDevice(request.host, request.account, data.remembertoken)
++    elseif not request.remember and old then
++        EnterGame.forgetDevice(request.host)
+     end
++end
+ 
+-    math.randomseed(os.time())
+-    G.requestId = math.random(1)
++-- the login server's answer (EnterGame.tryHttpLogin)
++function EnterGame.onHttpLogin(request, data, err)
++    keepDeviceToken(request, data)
++    local requestId = request.id
++    if G.requestId ~= requestId then
++        return
++    end
++    if err or type(data) ~= 'table' then
++        g_logger.warning('[Login] no answer from the login server: ' .. tostring(err))
++        EnterGame.loginFailed(requestId, tr('The login server could not be reached. Check your connection, then try again.'), nil)
++        return
++    end
++    if data.errorMessage then
++        local code = tonumber(data.errorCode)
++        if code == CODE_TOKEN_INVALID then
++            setDevice(request.host, nil, nil) -- the server has ended it already
++            showRemembered(false)
++        end
++        EnterGame.loginFailed(requestId, tostring(data.errorMessage), code)
++        return
++    end
++    if type(data.session) ~= 'table' or type(data.playdata) ~= 'table' then
++        EnterGame.loginFailed(requestId, tr('The login server sent an answer this client cannot read. Please try again later.'), nil)
++        return
++    end
+ 
+-    local http = LoginHttp.create()
+-    http:httpLogin(host, path, G.port, G.account, G.password, G.requestId, httpLogin, G.authenticatorToken)
++    showRemembered(request.remember and getDevice(request.host) ~= nil)
++    EnterGame.loginSuccess(requestId, json.encode(data.session), json.encode(data.playdata.worlds or {}),
++        json.encode(data.playdata.characters or {}))
+ end
+ 
+ function printTable(t)
+@@ -829,6 +929,30 @@ function EnterGame.doLogin()
+         return
+     end
+ 
++    -- Lunaris Client (login-tokens.diff): with no password typed, this device's token logs in for its own e-mail; an
++    -- empty field never reaches the server (it would count as a failed login)
++    G.rememberDevice = enterGame:getChildById('rememberEmailBox'):isChecked()
++    G.loginToken = nil
++    local missing = nil
++    if G.account == '' then
++        missing = tr('Please enter your e-mail.')
++    elseif G.password == '' then
++        local device = getDevice(G.host)
++        if device and device.account:lower() == G.account:lower() then
++            G.loginToken = device.token
++        else
++            missing = tr('Please enter your password.')
++        end
++    end
++    if missing then
++        G.password = nil
++        local errorBox = displayErrorBox(tr('Login Error'), missing)
++        connect(errorBox, {
++            onOk = EnterGame.show
++        })
++        return
++    end
++
+     g_settings.set('host', G.host)
+     g_settings.set('port', G.port)
+     g_settings.set('client-version', clientVersion)
+@@ -960,6 +1084,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+     httpLoginBox:setVisible(false)
+     httpLoginBox:setHeight(0)
+ 
++    -- Lunaris Client (login-tokens.diff): no Auto Login (its style sizes it to its text, so it is collapsed here), and
++    -- with the server fields gone their closing line would sit right on the line above
++    local autoLoginBox = enterGame:getChildById('autoLoginBox')
++    autoLoginBox:setVisible(false)
++    autoLoginBox:setHeight(0)
++    autoLoginBox:setMarginTop(0)
++    local serverFieldsSeparator = enterGame:getChildById('serverFieldsSeparator')
++    serverFieldsSeparator:setVisible(false)
++    serverFieldsSeparator:setHeight(0)
++    serverFieldsSeparator:setMarginTop(0)
++
+     local serverListButton = enterGame:getChildById('serverListButton')
+     serverListButton:setVisible(false)
+     serverListButton:setHeight(0)
+@@ -973,7 +1108,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+     end
+     enterGame:setWidth(windowWidth)
+     if not windowHeight then
+-        windowHeight = 216 -- Lunaris Client: room for the taller buttons, none for the hidden server fields (was 229)
++        windowHeight = 182 -- Lunaris Client: room for the taller buttons, none for the hidden server fields or Auto Login (was 229)
+     end
+ 
+     enterGame:setHeight(windowHeight)
+diff --git a/modules/client_entergame/entergame.otui b/modules/client_entergame/entergame.otui
+index 74c3421..0d34343 100644
+--- a/modules/client_entergame/entergame.otui
++++ b/modules/client_entergame/entergame.otui
+@@ -66,23 +66,24 @@ EnterGameWindow
+     anchors.verticalCenter: passwordLabel.verticalCenter
+     margin-left: 5
+ 
++  // Lunaris Client (deploy/ltc/fixes/login-tokens.diff, D74): "Remember Me on This Device" keeps the e-mail and a sign-in
++  // key from the server, never the password (the box saved the password before)
+   QtCheckBox
+     id: rememberEmailBox
+-    !text: tr('Remember password')
+-    !tooltip: tr('Remember account and password when starts client')
++    !text: tr('Remember Me on This Device')
++    !tooltip: tr('Log in without your password on this computer for 30 days.\nUntick it to forget this computer.')
+     anchors.left: passwordLabel.left
+     anchors.right: parent.right
+     anchors.top: accountPasswordTextEdit.bottom
+     margin-top: 10
+     color: #c9cfe6
+     @onCheckChange: |
+-      self:getParent():getChildById('autoLoginBox'):setEnabled(self:isChecked())
+       self:getParent():getChildById('rememberEmailTip'):setOn(self:isChecked())
+ 
+   UIWidget
+     id: rememberEmailTip
+     image-source: /images/icons/show_gui_help_grey
+-    !specialtooltip: 'Be aware that your email address will be stored on your configuration file "config.otml" if you activate this option.'
++    !specialtooltip: 'Your e-mail and a sign-in key are kept on this computer, never your password. The key ends after 30 days without a login, when your password changes, or when you untick the box.'
+     anchors.right: accountNameTextEdit.right
+     anchors.verticalCenter: rememberEmailBox.verticalCenter
+     visible: false
+@@ -194,11 +195,13 @@ EnterGameWindow
+     anchors.top: clientComboBox.top
+     margin-left: 3
+ 
++  // Lunaris Client (login-tokens.diff): no auto login (it needed the saved password); hidden, collapsed by
++  // EnterGame.setUniqueServer
+   QtCheckBox
+     id: autoLoginBox
+     enabled: false
++    visible: false
+     !text: tr('Auto Login')
+-    !tooltip: tr('Open charlist automatically when starting client')
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+@@ -216,6 +219,7 @@ EnterGameWindow
+     margin-top: 2
+ 
+   HorizontalSeparator
++    id: serverFieldsSeparator
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom

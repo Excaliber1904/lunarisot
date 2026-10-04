@@ -50,8 +50,9 @@ $downloads = Invoke-WebRequest -UseBasicParsing 'http://localhost:8080/downloads
 Check ($downloads.Content -match ('["/]files/' + [regex]::Escape($name) + '-client\.zip')) "Downloads page links files/$name-client.zip"
 Check (Test-Path "$R\website\files\$name-client.zip") "local client zip website\files\$name-client.zip exists"
 
-# Game login with that character (checks the game server accepts logins after the rename).
-$out = & "$R\tools\php\php.exe" "$R\setup\test-game-login.php" '@player1' $password $character 2>&1
+# Game login with that character (checks the game server accepts logins after the rename). The password goes in over
+# standard input ("-"), never on a command line (a process list shows those)
+$out = $password | & "$R\tools\php\php.exe" "$R\setup\test-game-login.php" '@player1' - $character 2>&1
 Check ($LASTEXITCODE -eq 0) "game login as '$character': $($out | Select-Object -Last 1)"
 
 if ($failed) { Write-Host "$failed check(s) failed"; exit 1 }

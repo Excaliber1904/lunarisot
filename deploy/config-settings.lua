@@ -16,6 +16,11 @@ location = "USA"
 -- World
 worldType = "no-pvp"
 
+-- Game login (client launch chat, 2026-10-04; brief Security 11): real sessions. The login server checks the password
+-- and hands the client a random session key (24 hours); the game login carries only that key, never the password.
+-- Canary and the login server read it at their start: change it with both restarted together.
+authType = "session"
+
 -- Rates (experience/skill/magic stages are in data/stages.lua)
 rateUseStages = true
 rateExp = 1

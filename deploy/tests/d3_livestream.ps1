@@ -61,6 +61,10 @@ $html = Page
 Check ($html.Contains('Bot Tester 1') -and $html -match 'ls-badge">Password') 'website: the stream now shows Password'
 $v2 = Start-Viewer 'viewer2' 'nope' 10
 $v2 | Wait-Process -Timeout 40 -ErrorAction SilentlyContinue
+# Canary's connection guard (Ban::acceptConnection) refuses, for 3 s and without a word, an address's 6th connection
+# within 5-second gaps that comes half a second or less after the one before: every client here is 127.0.0.1, and
+# viewer 3 right behind viewer 2 was cut off at connect (client launch chat, 2026-10-04). A pause breaks the run
+Start-Sleep -Seconds 6
 $v3 = Start-Viewer 'viewer3' 'secret' 15
 
 Check (Wait-Phase 'done' 120) 'the test ends (phase "done")'

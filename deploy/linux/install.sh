@@ -310,6 +310,8 @@ SQL
 # ---------------------------------------------------------------------------
 step "Login server"
 install -m 755 "$BUNDLE/login-server/login-server" "$BASE/login-server/login-server"
+# requests per address: 30 at once, then 5 a second (the clients' login screen sends 5 at its start, then the login;
+# 5/2 refused a quick login). Failed logins are counted on their own (client launch chat, 2026-10-04)
 cat > "$BASE/login-server/.env" <<EOF
 SERVER_PATH=$SERVER
 MYSQL_DBNAME=canary
@@ -322,8 +324,8 @@ ENV_LOG_FILE=logs/login-server.txt
 LOGIN_IP=127.0.0.1
 LOGIN_HTTP_PORT=8088
 LOGIN_GRPC_PORT=9090
-RATE_LIMITER_BURST=5
-RATE_LIMITER_RATE=2
+RATE_LIMITER_BURST=30
+RATE_LIMITER_RATE=5
 SERVER_IP=$PUBLIC_IP
 SERVER_NAME=$SERVER_NAME
 SERVER_PORT=7172
@@ -733,6 +735,8 @@ limit_req_zone \$tibiaot_create_key zone=tibiaot_create:10m rate=4r/m;
 limit_req_zone \$tibiaot_captcha_key zone=tibiaot_captcha:10m rate=30r/m;
 limit_req_zone \$tibiaot_outfit_key zone=tibiaot_outfit:10m rate=300r/m;
 limit_req_zone \$binary_remote_addr zone=tibiaot_admin:10m rate=120r/m;
+# the game clients' login webservice (/login.php): an outer limit per address; the login server counts failed logins
+limit_req_zone \$binary_remote_addr zone=tibiaot_gamelogin:10m rate=120r/m;
 
 ${redirect_server}server {
 	$listen
@@ -759,13 +763,22 @@ ${redirect_server}server {
 	$hsts
 	$acme
 
-	# Game client login webservice -> login-server (overwrite forwarding headers so they can't be spoofed).
+	# Game client login webservice -> login-server (overwrite forwarding headers so they can't be spoofed). Its refusals
+	# are HTTP 200 in the login error format (client launch chat, 2026-10-04): any other status made the clients' C++
+	# login send the e-mail and password again over plain HTTP. Small requests only.
 	location = /login.php {
+		limit_req zone=tibiaot_gamelogin burst=40 nodelay;
+		client_max_body_size 16k;
+		error_page 413 429 = @tibiaot_login_busy;
 		proxy_pass http://127.0.0.1:8088/login.php;
 		proxy_set_header Host \$host;
 		proxy_set_header X-Real-IP \$remote_addr;
 		proxy_set_header X-Forwarded-For \$remote_addr;
 		proxy_set_header X-Forwarded-Proto \$scheme;
+	}
+	location @tibiaot_login_busy {
+		default_type application/json;
+		return 200 '{"errorCode":30,"errorMessage":"Too many requests from your connection. Please wait a moment, then try again."}';
 	}
 
 	# Keep MyAAC internals, secrets and version-revealing files private.
@@ -881,6 +894,23 @@ logpath = /var/log/nginx/error.log
 maxretry = 10
 findtime = 10m
 bantime = 1h
+
+[tibiaot-login]
+enabled = true
+port = http,https,7171,7172
+filter = tibiaot-login
+logpath = /opt/tibiaot/login-server/logs/login-server.txt
+maxretry = 20
+findtime = 10m
+bantime = 1h
+EOF
+# the game login's failed logins: the login server writes one line per failure and per refused retry, with the
+# player's address and never the e-mail, a password or a token (client launch chat, 2026-10-04)
+cat > /etc/fail2ban/filter.d/tibiaot-login.conf <<'EOF'
+# Written by deploy/linux/install.sh on every run: change install.sh, not this file.
+[Definition]
+failregex = (?:Failed login|Login refused) from \[<HOST>\]:
+ignoreregex =
 EOF
 systemctl enable fail2ban >/dev/null
 systemctl restart fail2ban || warn "fail2ban did not start. Check: sudo fail2ban-client status; journalctl -u fail2ban -n 50"

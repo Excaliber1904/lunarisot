@@ -72,6 +72,13 @@ check "$(ok has 'LOGIN_IP=127.0.0.1')" 'the login server listens on 127.0.0.1 (n
 check "$(ok bash -c "grep -q '^\[sshd\]' <<<\"\$0\" && grep -q '^\[nginx-limit-req\]' <<<\"\$0\"" "$src")" 'fail2ban: the SSH jail and the nginx rate-limit jail'
 check "$(ok has 'logpath = /var/log/nginx/error.log')" "fail2ban: the nginx jail reads nginx's error log (the rate-limit lines)"
 check "$(ok has 'systemctl restart fail2ban || warn')" "fail2ban: a jail that can't start warns instead of stopping the install"
+# the game login's failed logins (client launch chat, 2026-10-04): the login server's own lines, the game ports too
+check "$(ok bash -c "grep -q '^\[tibiaot-login\]' <<<\"\$0\"" "$src")" 'fail2ban: a jail for failed game logins'
+check "$(ok has 'logpath = /opt/tibiaot/login-server/logs/login-server.txt')" "fail2ban: it reads the login server's log (ENV_LOG_FILE)"
+check "$(ok has 'port = http,https,7171,7172')" 'fail2ban: a banned address loses the game ports too'
+check "$(ok has 'failregex = (?:Failed login|Login refused) from \[<HOST>\]:')" "fail2ban: the filter matches the login server's lines"
+logline='Oct  4 12:00:00.000 [WARN] Failed login from [203.0.113.7]: wrong e-mail or password (account key 1a2b3c4d)'
+check "$(ok bash -c "grep -qE 'Failed login from \[[0-9.]+\]:' <<<\"\$0\" && ! grep -qiE '@|password:' <<<\"\$0\"" "$logline")" 'the line it reads names the address, never an e-mail'
 check "$(ok has 'APT::Periodic::Unattended-Upgrade "1";')" 'security updates every day (unattended-upgrades)'
 # shellcheck disable=SC2016 # needrestart's Perl line, matched as it is
 check "$(ok has '$nrconf{override_rc}{qr(^tibiaot-canary)} = 0;')" 'needrestart never restarts the game server in the middle of the day'

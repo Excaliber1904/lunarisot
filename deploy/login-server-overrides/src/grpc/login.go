@@ -2,6 +2,7 @@ package grpc_login_server
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -29,20 +30,27 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 		return buildLoginErrorResponse(err, false), nil
 	}
 
+	return BuildAccountLogin(ctx, ls.DB, acc), nil
+}
+
+// BuildAccountLogin answers the login of an account already checked: by its password (Login) or, in the HTTP API, by a
+// Lunaris Client "Remember Me on This Device" token (LunarisOT, client launch chat, 2026-10-04): its characters, the
+// world, and a new game session.
+func BuildAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account) *login_proto_messages.LoginResponse {
 	if err := configs.ValidateGameServerName(configs.GetGameServerConfigs()); err != nil {
 		logger.Error(err)
 		configErr := toConfigurationError(err)
-		return buildConfigurationErrorResponse(configErr, acc.IsAdmin()), nil
+		return buildConfigurationErrorResponse(configErr, acc.IsAdmin())
 	}
 
-	characters, err := database.LoadPlayers(ls.DB, acc)
+	characters, err := database.LoadPlayers(db, acc)
 	if err != nil {
-		return buildLoginErrorResponse(err, acc.IsAdmin()), nil
+		return buildLoginErrorResponse(err, acc.IsAdmin())
 	}
 
-	sessionKey, err := acc.CreateSession(ctx, ls.DB)
+	sessionKey, err := acc.CreateSession(ctx, db)
 	if err != nil {
-		return buildLoginErrorResponse(err, acc.IsAdmin()), nil
+		return buildLoginErrorResponse(err, acc.IsAdmin())
 	}
 
 	session := acc.GetGrpcSession(sessionKey)
@@ -63,7 +71,7 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 		"1": "login",
 	}).Debug("processed")
 
-	return &res, nil
+	return &res
 }
 
 func buildLoginErrorResponse(err error, includeAdminHint bool) *login_proto_messages.LoginResponse {

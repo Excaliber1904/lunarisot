@@ -215,9 +215,7 @@ Edit-All 'modules\gamelib\player.lua' 'RubinOT' 'LunarisOT' 4
 # the login screen's "Manage Account" button was too narrow for its text (it showed "nage Acco"), and grey on our blue
 # top bar: our dark button (data/styles/40-lunaris.otui)
 Edit-Text 'modules\client_topmenu\topmenu.lua' "            nil, openManagerAccounts)`n" "            nil, openManagerAccounts)`n        managerAccountsButton:setStyle('LunarisDarkButton') -- Lunaris Client: our button`n        managerAccountsButton:setWidth(110) -- Lunaris Client: room for the whole text`n"
-# keep the login request alive while it runs: it was only a local, and the garbage collector could free it while the
-# request ran on another thread (OTClient 4.1 crashed after loading the game files in our feasibility run)
-Edit-Text 'modules\client_entergame\entergame.lua' "    local http = LoginHttp.create()`n" "    G.loginHttp = LoginHttp.create() -- Lunaris Client: kept until the next login (used by another thread)`n    local http = G.loginHttp`n"
+# (the C++ LoginHttp request, kept alive here once, is gone: the login goes over g_http, fixes/login-tokens.diff)
 # what players see of OTClient itself: a developer hint about the boosted-creature panel with OTClient's wiki, the
 # store's "get coins" button and Options > Help opening OTClient's GitHub, and "Create New Account" opening an in-client
 # form that talks to CipSoft's account API (our website makes accounts). (The login screen's big "OTClient Redemption"

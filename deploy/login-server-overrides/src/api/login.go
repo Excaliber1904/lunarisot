@@ -2,12 +2,17 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/opentibiabr/login-server/src/api/limiter"
 	"github.com/opentibiabr/login-server/src/api/models"
 	"github.com/opentibiabr/login-server/src/database"
+	grpc_login_server "github.com/opentibiabr/login-server/src/grpc"
 	"github.com/opentibiabr/login-server/src/grpc/login_proto_messages"
 	"github.com/opentibiabr/login-server/src/logger"
 	"github.com/opentibiabr/login-server/src/serviceerrors"
@@ -16,10 +21,25 @@ import (
 const temporaryErrorCode = 2
 const temporaryErrorMessage = "Internal error. Please try again later or contact customer support if the problem persists."
 
+// LunarisOT (client launch chat, 2026-10-04; brief Security 11-12). Every refusal is HTTP 200 in the login error format
+// (another status made the clients' C++ login retry over plain HTTP); codes 30-33 are ours.
+const (
+	CodeRememberTokenInvalid = 32
+	CodeBadRequest           = 33
+	maxLoginBodyBytes        = 8 << 10
+	loginTimeout             = 10 * time.Second
+)
+
+const rememberTokenInvalidMessage = "Please log in with your password again."
+const badRequestMessage = "The login request could not be read. Please try again."
+
 func (_api *Api) login(c *gin.Context) {
+	if c.Request.Body != nil {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxLoginBodyBytes)
+	}
 	var payload models.RequestPayload
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: CodeBadRequest, ErrorMessage: badRequestMessage})
 		return
 	}
 
@@ -36,39 +56,17 @@ func (_api *Api) login(c *gin.Context) {
 	case "boostedcreature":
 		database.HandleBoostedCreature(c, _api.DB, &_api.BoostedCreatureID, &_api.BoostedBossID)
 	case "login":
-		if _api.GrpcConnection == nil {
-			writePublicError(c, serviceerrors.LoginService(
-				serviceerrors.CodeLoginServiceUnavailable,
-				"LOGIN_SERVICE_UNAVAILABLE",
-				fmt.Errorf("grpc connection is nil"),
-			))
-			return
+		_api.loginAccount(c, payload)
+	case "forgettoken":
+		// the Lunaris Client's "Forget This Device": that device's tokens end (always answered the same way)
+		if _api.DB != nil && payload.Token != "" {
+			ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
+			if err := database.ForgetRememberToken(ctx, _api.DB, payload.Token); err != nil {
+				logger.Error(fmt.Errorf("forgetting a remember token failed: %w", err))
+			}
+			cancel()
 		}
-
-		grpcClient := login_proto_messages.NewLoginServiceClient(_api.GrpcConnection)
-
-		res, err := grpcClient.Login(
-			context.Background(),
-			&login_proto_messages.LoginRequest{Email: payload.Email, Password: payload.Password},
-		)
-
-		if err != nil {
-			writePublicError(c, serviceerrors.LoginService(
-				serviceerrors.CodeLoginServiceUnavailable,
-				"LOGIN_SERVICE_UNAVAILABLE",
-				err,
-			))
-			return
-		}
-
-		if res.GetError() != nil {
-			c.JSON(http.StatusOK, buildErrorPayloadFromMessage(res))
-			return
-		}
-
-		response := buildPayloadFromMessage(res, payload)
-		response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), payload.Email, payload.Password)
-		c.JSON(http.StatusOK, response)
+		c.JSON(http.StatusOK, gin.H{})
 	default:
 		writePublicError(c, serviceerrors.LoginService(
 			serviceerrors.CodeUnsupportedRequestType,
@@ -78,11 +76,193 @@ func (_api *Api) login(c *gin.Context) {
 	}
 }
 
+// loginAccount: an e-mail with its password (both clients), or with a Lunaris Client remember token
+func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
+	ip := c.ClientIP()
+	email := strings.TrimSpace(payload.Email)
+	livestream := database.IsLivestreamLogin(email)
+
+	if wait, scope := _api.Failures.Blocked(ip, email); wait > 0 {
+		logger.Warn(fmt.Sprintf("Login refused from [%s]: still waiting %s after failed logins (%s, account key %s)", ip, wait.Round(time.Second), scopeName(scope), accountKey(email)))
+		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
+		return
+	}
+
+	if payload.Token != "" && !livestream {
+		_api.loginWithToken(c, payload, ip, email)
+		return
+	}
+
+	if _api.GrpcConnection == nil {
+		writePublicError(c, serviceerrors.LoginService(
+			serviceerrors.CodeLoginServiceUnavailable,
+			"LOGIN_SERVICE_UNAVAILABLE",
+			fmt.Errorf("grpc connection is nil"),
+		))
+		return
+	}
+
+	grpcClient := login_proto_messages.NewLoginServiceClient(_api.GrpcConnection)
+
+	ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
+	defer cancel()
+	res, err := grpcClient.Login(ctx, &login_proto_messages.LoginRequest{Email: payload.Email, Password: payload.Password})
+
+	if err != nil {
+		writePublicError(c, serviceerrors.LoginService(
+			serviceerrors.CodeLoginServiceUnavailable,
+			"LOGIN_SERVICE_UNAVAILABLE",
+			err,
+		))
+		return
+	}
+
+	if res.GetError() != nil {
+		if !livestream && res.GetError().GetCode() == uint32(serviceerrors.CodeInvalidCredentials) {
+			if wait, scope := _api.loginFailed(ip, email, "wrong e-mail or password"); wait > 0 {
+				c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
+				return
+			}
+		}
+		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(res))
+		return
+	}
+
+	if !livestream {
+		_api.Failures.Succeeded(ip, email)
+	}
+	response := buildPayloadFromMessage(res, payload)
+	response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), payload.Email, payload.Password)
+	_api.setPvpType(&response)
+	if payload.Remember && !livestream {
+		response.RememberToken = _api.newRememberToken(ctx, res.GetSession().GetSessionKey(), ip)
+	}
+	c.JSON(http.StatusOK, response)
+}
+
+// loginWithToken: "Remember Me on This Device" (session mode only: the game session is the only key the game sees)
+func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, ip, email string) {
+	refuse := func() {
+		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: CodeRememberTokenInvalid, ErrorMessage: rememberTokenInvalidMessage})
+	}
+	if _api.DB == nil || !_api.authTypeIsSession() {
+		refuse()
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
+	defer cancel()
+	acc, next, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now())
+	if err != nil {
+		reason := "unknown or ended remember token"
+		if errors.Is(err, database.ErrRememberTokenReused) {
+			reason = "a remember token used again after it was replaced: that device's tokens end"
+			if acc != nil {
+				reason += fmt.Sprintf(" (account id %d)", acc.ID)
+			}
+		} else if !errors.Is(err, database.ErrRememberTokenInvalid) {
+			writePublicError(c, serviceerrors.LoginService(
+				serviceerrors.CodeAccountDataUnavailable,
+				"ACCOUNT_DATA_UNAVAILABLE",
+				fmt.Errorf("remember token check failed: %w", err),
+			))
+			return
+		}
+		if wait, scope := _api.loginFailed(ip, email, reason); wait > 0 {
+			c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
+			return
+		}
+		refuse()
+		return
+	}
+
+	res := grpc_login_server.BuildAccountLogin(ctx, _api.DB, acc)
+	if res.GetError() != nil {
+		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(res))
+		return
+	}
+	_api.Failures.Succeeded(ip, email)
+	response := buildPayloadFromMessage(res, payload)
+	_api.setPvpType(&response)
+	response.RememberToken = next
+	c.JSON(http.StatusOK, response)
+}
+
+// newRememberToken makes a device token for the account a login just made a game session for ("" when it can't)
+func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip string) string {
+	if _api.DB == nil {
+		return ""
+	}
+	if !_api.authTypeIsSession() {
+		logger.Warn("Remember Me on This Device needs authType = \"session\" in config.lua: no token made")
+		return ""
+	}
+	accountID, err := database.AccountIDBySession(ctx, _api.DB, sessionKey)
+	if err != nil {
+		logger.Error(fmt.Errorf("remember token not made (session not found): %w", err))
+		return ""
+	}
+	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now())
+	if err != nil {
+		logger.Error(fmt.Errorf("remember token not made: %w", err))
+		return ""
+	}
+	return token
+}
+
+// loginFailed counts a failed login and logs one line: the address, the reason and a short key of the e-mail (never the
+// e-mail, a password or a token), the line a fail2ban jail can read
+func (_api *Api) loginFailed(ip, email, reason string) (time.Duration, limiter.Scope) {
+	wait, scope := _api.Failures.Failed(ip, email)
+	line := fmt.Sprintf("Failed login from [%s]: %s (account key %s)", ip, reason, accountKey(email))
+	if wait > 0 {
+		line += fmt.Sprintf("; now waits %s (%s)", wait.Round(time.Second), scopeName(scope))
+	}
+	logger.Warn(line)
+	return wait, scope
+}
+
+// accountKey: the first 8 hex digits of the SHA-256 of the e-mail as typed (lower case), enough to match repeated tries
+func accountKey(email string) string {
+	return database.HashToken(strings.ToLower(strings.TrimSpace(email)))[:8]
+}
+
+func scopeName(scope limiter.Scope) string {
+	if scope == limiter.ScopeAddress {
+		return "the address"
+	}
+	return "this account from this address"
+}
+
 func (api *Api) authTypeIsPassword() bool {
 	if api == nil || api.LuaConfigManager == nil {
 		return false
 	}
 	return api.LuaConfigManager.GetString("authType") == "password"
+}
+
+func (api *Api) authTypeIsSession() bool {
+	if api == nil || api.LuaConfigManager == nil {
+		return false
+	}
+	return api.LuaConfigManager.GetString("authType") == "session"
+}
+
+// setPvpType: the world's PvP type for the clients' character list, from config.lua's worldType (the 15.x login's
+// pvptype: 0 Open PvP, 1 Optional PvP, 2 Hardcore PvP; it was always 0, so our Optional PvP world showed "Open PvP")
+func (api *Api) setPvpType(response *models.ResponsePayload) {
+	var pvp uint32
+	if api != nil && api.LuaConfigManager != nil {
+		switch strings.ToLower(api.LuaConfigManager.GetString("worldType")) {
+		case "no-pvp":
+			pvp = 1
+		case "pvp-enforced":
+			pvp = 2
+		}
+	}
+	for i := range response.PlayData.Worlds {
+		response.PlayData.Worlds[i].PvpType = pvp
+	}
 }
 
 func buildSessionKey(defaultSessionKey string, authTypeIsPassword bool, email, password string) string {

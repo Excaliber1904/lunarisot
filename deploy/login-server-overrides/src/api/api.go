@@ -1,0 +1,160 @@
+package api
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/opentibiabr/login-server/src/api/limiter"
+	"github.com/opentibiabr/login-server/src/configs"
+	"github.com/opentibiabr/login-server/src/database"
+	"github.com/opentibiabr/login-server/src/logger"
+	"github.com/opentibiabr/login-server/src/server"
+	"google.golang.org/grpc"
+)
+
+type Api struct {
+	Router         *gin.Engine
+	DB             *sql.DB
+	GrpcConnection *grpc.ClientConn
+	server.ServerInterface
+	BoostedCreatureID uint32
+	BoostedBossID     uint32
+	ServerPath        string
+	CorePath          string
+	LuaConfigManager  *configs.LuaConfigManager
+	// LunarisOT (client launch chat, 2026-10-04): failed logins per address and per account (nil: none counted)
+	Failures *limiter.FailureLimiter
+}
+
+func Initialize(gConfigs configs.GlobalConfigs) *Api {
+	var _api Api
+	var err error
+
+	_api.DB = database.PullConnection(gConfigs)
+
+	ipLimiter := &limiter.IPRateLimiter{
+		Visitors: make(map[string]*limiter.Visitor),
+		Mu:       &sync.RWMutex{},
+	}
+
+	ipLimiter.Init()
+	_api.Failures = limiter.NewFailureLimiter()
+	go _api.Failures.Run()
+
+	gin.SetMode(gin.ReleaseMode)
+
+	_api.Router = gin.New()
+	// LunarisOT (client launch chat, 2026-10-04): no CORS (only the game clients call this, never a web page: upstream
+	// let any website's script call it), and the forwarded address is believed only from nginx on this computer (gin
+	// believed it from anyone, so the per-address limits could be dodged with a made-up X-Forwarded-For)
+	if err := _api.Router.SetTrustedProxies([]string{"127.0.0.1", "::1"}); err != nil {
+		logger.Error(fmt.Errorf("trusted proxies: %w", err))
+	}
+	_api.Router.Use(logger.LogRequest())
+	_api.Router.Use(gin.Recovery())
+	_api.Router.Use(ipLimiter.Limit())
+	_api.ServerPath = strings.TrimSpace(configs.GetEnvStr("SERVER_PATH", ""))
+	if _api.ServerPath != "" {
+		configPath := filepath.Join(_api.ServerPath, "config.lua")
+		if _, statErr := os.Stat(configPath); statErr != nil {
+			distPath := filepath.Join(_api.ServerPath, "config.lua.dist")
+			if _, distErr := os.Stat(distPath); distErr == nil {
+				configPath = distPath
+			}
+		}
+
+		_api.LuaConfigManager, err = configs.NewLuaConfigManager(configPath)
+		if err != nil {
+			logger.Error(fmt.Errorf("error to load Lua configurations: %v", err))
+		}
+	}
+
+	if _api.ServerPath != "" {
+		_api.CorePath = filepath.ToSlash(_api.ServerPath)
+
+		coreDirectory := strings.TrimSpace(_api.LuaConfigManager.GetString("coreDirectory"))
+		if coreDirectory != "" {
+			_api.CorePath = filepath.ToSlash(filepath.Join(_api.ServerPath, coreDirectory))
+		}
+	}
+
+	// LunarisOT: the game login's mode, and the Lunaris Client's "Remember Me on This Device" tokens
+	if authType := _api.LuaConfigManager.GetString("authType"); authType != "session" {
+		logger.Warn(fmt.Sprintf("config.lua has authType = %q: game logins carry the password, and Remember Me on This Device is off (LunarisOT runs \"session\")", authType))
+	}
+	if _api.DB != nil {
+		go _api.housekeeping()
+	}
+
+	_api.initializeRoutes()
+
+	/* Generate HTTP/GRPC reverse proxy */
+
+	_api.GrpcConnection, err = grpc.Dial(gConfigs.LoginServerConfigs.Grpc.Format(), grpc.WithInsecure())
+	if err != nil {
+		logger.Error(errors.New("couldn't start GRPC reverse proxy server, check if the login server is running and the GRPC port is open"))
+	}
+
+	return &_api
+}
+
+// housekeeping (LunarisOT): makes the remember-token table when it is missing (at once, then again until it exists: the
+// database may start after the login server), and deletes ended game sessions and tokens once an hour (upstream kept
+// every session row for good)
+func (_api *Api) housekeeping() {
+	tableReady := false
+	for {
+		if !tableReady {
+			if err := database.EnsureRememberTokens(_api.DB); err != nil {
+				logger.Error(fmt.Errorf("the lunaris_login_tokens table could not be made yet (Remember Me on This Device refuses until it is): %w", err))
+			} else {
+				tableReady = true
+			}
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		if err := database.PruneLoginRows(ctx, _api.DB, time.Now()); err != nil && tableReady {
+			logger.Error(fmt.Errorf("pruning ended sessions and tokens: %w", err))
+		}
+		cancel()
+		if tableReady {
+			time.Sleep(time.Hour)
+		} else {
+			time.Sleep(time.Minute)
+		}
+	}
+}
+
+func (_api *Api) Run(gConfigs configs.GlobalConfigs) error {
+	err := http.ListenAndServe(gConfigs.LoginServerConfigs.Http.Format(), _api.Router)
+
+	/* Make sure we free the reverse proxy connection */
+	if _api.GrpcConnection != nil {
+		closeErr := _api.GrpcConnection.Close()
+		if closeErr != nil {
+			logger.Error(closeErr)
+		}
+	}
+
+	return err
+}
+
+func (_api *Api) GetName() string {
+	return "api"
+}
+
+func (_api *Api) initializeRoutes() {
+	_api.Router.POST("/", _api.login)
+	_api.Router.POST("/login", _api.login)
+	_api.Router.POST("/login.php", _api.login)
+	_api.Router.POST("/crash-report", _api.crashReport)
+}
