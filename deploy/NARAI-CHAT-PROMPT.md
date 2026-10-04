@@ -50,7 +50,8 @@ and let me pick or edit before anything goes into the game.
 - A PATCHES.md row, the tracker (D37: "to confirm" becomes "owner: written in her tone, chat <n>"), and a short plain
   summary.
 
-Hard rules (as always): no engine C++, no 15.13+ packets, no .otbm edits. Datapack changes in both `server/` and
+Hard rules (as always): engine C++ only where truly necessary (D65; not expected for dialogue lines), no 15.13+
+packets, no .otbm edits. Datapack changes in both `server/` and
 `deploy/server-overrides/` with a PATCHES.md row. Use the test accounts in `setup/` (never print passwords); bot tests
 one per `run.ps1` call; never pipe or redirect `run.ps1` (Start-Process with output files); pick our canary.exe by path.
 Commit with `git commit -F` and a BOM-less UTF-8 message file, staging only your own files.

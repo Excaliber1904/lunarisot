@@ -30,9 +30,11 @@ both players stand on PvP-zone tiles (`server/src` combat.cpp ~439-449); kills t
 skull (player.cpp `onKilledPlayer`, creature.cpp ~519). The PvP-zone flag comes only from the map file (`iomap.cpp`
 ~166-172): Lua cannot set tile flags and the Zone API has no PvP setting. A scan found 7,643 PvP-zone tiles (the Thais
 block 32239-32271 / 32166-32196 on floors 9, 11, 12, 13, and an unused area 30872-30960 / 32513-32597 floor 8) and
-**none within 25 squares of the four supervisors**. So the real arenas need my exception to our "no .otbm edits" rule
-for a flags-only change (🛑: explain it plainly, how it is done safely with a backup and a check that nothing else
-changed, and the alternatives, e.g. using existing PvP-zone rooms). On the Lua side `data/events/scripts/creature.lua`
+**none within 25 squares of the four supervisors**. So the real arenas need either my exception to our "no .otbm edits"
+rule for a flags-only change, or a small engine change that lets Lua mark the arena squares as PvP zones (C++ is
+allowed where truly necessary since 2026-10-04, D65). 🛑: explain both plainly, how each is done safely (the map: a
+backup and a check that nothing else changed; the engine: one small diff, a test and the soak test), and the other
+alternatives, e.g. using existing PvP-zone rooms. On the Lua side `data/events/scripts/creature.lua`
 refuses PvP while secure mode is on and hits on party members: both need an arena exception; a death hook must move a
 loser out at full health.
 
@@ -50,7 +52,9 @@ Deliverables:
    arena changes), the GM handbook (`deploy/GM-HANDBOOK.md`) and the website/`!serverinfo` texts.
 4. Tracker rows, PATCHES rows, memory, and a short plain summary (done, tested, blocked, my decisions still waiting).
 
-Hard rules (as always): no engine C++, no 15.13+ packets, no .otbm edits unless I approve the exception above. Datapack
+Hard rules (as always): engine C++ only where truly necessary, the safe way (D65: one small diff made with
+`make-fix.ps1`, a PATCHES row, a test and the soak test; protocol 15.11 and the Standard Client unchanged); no 15.13+
+packets; no .otbm edits unless I approve the exception above. Datapack
 changes in both `server/` and `deploy/server-overrides/` (`tools\copy-to-overrides.ps1`) with a PATCHES.md row; config
 values only via `deploy/config-settings.lua` + `deploy\apply-config.ps1`. 🛑 before downloading anything. Use the test
 accounts in `setup/` (never print passwords); bot tests one per `run.ps1` call; never pipe or redirect `run.ps1`

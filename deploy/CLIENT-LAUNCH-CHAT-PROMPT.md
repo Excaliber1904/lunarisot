@@ -2,7 +2,8 @@
 
 Written 2026-10-04 in the forge chat for the owner to paste into a new chat (Opus 5.5, **max effort**; see "How to run
 this chat"). Its "Security" section holds the forge chat's security recommendations, written at the owner's request:
-pasting the prompt agrees to them, so change any first if you disagree. Everything below the line is the prompt.
+pasting the prompt agrees to them, so change any first if you disagree. The owner widened the C++ rule the same day
+(D65: client and engine C++ where truly necessary). Everything below the line is the prompt.
 
 ---
 
@@ -21,6 +22,8 @@ My words:
   need a quality product to ensure we attract as many players as possible."
 - "We need to keep security in mind with functionality ... in a way that is not restrictive but we also need to deliver
   a solid product to players."
+- On C++: "If it's truly necessary and we can maintain stability and compatibility, let's make the necessary changes ...
+  I don't want limitations that will take away from our ability to deliver a quality, reliable and safe product."
 
 Quality over speed: one commit per change, every change tested, nothing called done until seen working on PC and phone.
 Security is part of quality: build with the defaults in "Security" below. They are there so we can ship every
@@ -93,11 +96,15 @@ RubinOT's program, art and texts are theirs. Our own art, code and words only; d
 - **Release:** `deploy/ltc/build-ltc.ps1` builds the Windows zip and, with `-Android -AndroidVersionCode N`, the APKs
   (Android is at version code 6). It stamps the version label "date commit", and its style and Lua checks
   (`check-styles.ps1`, `check-lua.ps1`) stop a bad build. It puts the downloads in `deploy/out` and `website/files`.
-  The Downloads page belongs to the website chat.
+  The client exe is OTClient 4.1's own release build; the APK is its release APK, repacked. The Downloads page belongs
+  to the website chat.
 - **Server:** Canary v3.6.1 with ported upstream fixes, protocol 15.11, our engine build of 52 diffs
   (`deploy/canary/fixes`, `make-fix.ps1`, `build-canary.ps1`; `deploy/WHEEL-ENGINE-PLAN.md`). The login server is
   opentibiabr/login-server (Go), patched through `deploy/login-server-overrides` and `deploy/build-login-server.ps1`
   (PATCHES, "Login server").
+- **Building C++ here:** our engine builds on this PC (`deploy/canary/build-canary.ps1`: Visual Studio's build tools
+  at `C:\CrystalBuildTools`, our own vcpkg in `tools\vcpkg`). For the client we hold only D44's 31 OTClient source files
+  (0.9 MB). Its full 4.1 source, its vcpkg packages and, for Android, the NDK would be new downloads.
 
 ## The work
 
@@ -110,7 +117,7 @@ Priorities: **must** before launch, **should** if it fits, **could** only if all
     our unpacked folder, how `updateFiles`, `updateExecutable` and `restart` behave on Windows and Android, and what
     can't be replaced while running.
   - Its licence, and how RubinOT and others ship updates.
-  - What the client's Lua can use to check a signature without client C++ (Security, 2).
+  - How the client can check a signature: in Lua, or with a small C++ binding (Security, 2).
 - **Decided** (no need to ask; 🛑 only if research shows one can't work):
   - Updates are static files under `website/files/update/<channel>/`: a signed manifest plus the files, stored under
     their hash and served by the web server. No PHP, nothing that can break.
@@ -145,7 +152,8 @@ Priorities: **must** before launch, **should** if it fits, **could** only if all
 - **What it is:** after Continue, a **launch animation** in our theme while the modules load (as RubinOT's
   "Launching..").
 - **Research how:** what OTClient can draw that early, and how to keep it moving while modules load: a module loaded
-  first, and the rest loaded in steps between frames, without making any module start out of order.
+  first, and the rest loaded in steps between frames, without making any module start out of order. If only a small
+  C++ change can show it early and smoothly, make it (see "C++, engine and server").
 - **The art:** 🛑 show me two or three options, recommended first.
   - Our existing art in motion (the logo, moon, embers, heroes cropped from the painting) costs nothing.
   - New AI art goes through Weave (memory ai-art-weave: a quote and my OK for every run).
@@ -163,7 +171,7 @@ Priorities: **must** before launch, **should** if it fits, **could** only if all
   bot features (D6; the Helper's limits, D43 and D46), plain player words, phones as first-class. 🛑 Show me the list
   grouped as the window will be, with pictures of the new window.
 - **Every option shown must work end to end:**
-  - Built through the client, plus the server or datapack where needed. No fake toggles.
+  - Built through the client, plus the server or datapack where needed (C++ where truly necessary). No fake toggles.
   - Kept in the settings, taking effect without a restart where possible; Reset restores the defaults.
   - The (i) help opens **our own card**: corelib tooltips never show on touch (LAUNCH-PLAN's finding "OTClient 4.1's
     touch and tooltip quirks").
@@ -175,10 +183,11 @@ Priorities: **must** before launch, **should** if it fits, **could** only if all
   - Show Spell Preview Tooltips.
   - Ask Before Buying Products and Ask Before Stowing Container Content: our store and stash windows.
   - Stay Logged In for Session and Quick Login: see Security, Logins (10-12).
-  - Optimise Connection Stability: is it possible in Lua at all?
+  - Optimise Connection Stability: what it would really do, and whether Lua or C++.
   - Repair Minimap: we have no world map download yet (a D44 todo).
-  - The clip recorder (Recordings): video encoding is C++. Research the ways (Windows Game Bar or OBS help in the
-    window, a separate program, an OTClient build) and lay them out with costs (memory offer-ways-not-limits).
+  - The clip recorder (Recordings): the ways are a recorder built into our client in C++ (e.g. with Windows' own
+    Media Foundation encoder, NVENC where present), Windows Game Bar or OBS help in the window, or a separate program.
+    Lay them out with costs, risks and licences (memory offer-ways-not-limits); 🛑 I pick.
   - ExitLag: not ours; say why.
 - **Character list:** RubinOT sorts by level. Add sorting if you recommend it.
 
@@ -192,8 +201,9 @@ Priorities: **must** before launch, **should** if it fits, **could** only if all
 
 ### F. DirectX (could, D44)
 
-Ship OTClient 4.1's DirectX build beside the OpenGL one, with a Graphics choice (the updater or a restart picks the
-exe). Research its stability first, and keep OpenGL as the safe fallback.
+Ship OTClient 4.1's DirectX build beside the OpenGL one (or our own DirectX build, if we build the exe), with a
+Graphics choice (the updater or a restart picks the exe). Research its stability first, and keep OpenGL as the safe
+fallback.
 
 ### G. Client findings to fold in when you touch the same files
 
@@ -224,13 +234,14 @@ login, repair) without giving anyone a way into players' PCs or accounts.
      key is then replaced by an update signed with the other.
    - The test channel has a key of its own, which players' clients don't trust.
 2. **The signature protects players; HTTPS is a second layer.**
-   - Find out whether the client's HTTPS checks certificates, and design so a hostile Wi-Fi changes nothing either
-     way.
-   - Use a scheme the client's Lua checks reliably on PC and Android without client C++. Recommended: RSA-3072
-     (e = 65537, PKCS#1 v1.5, SHA-256). Windows' own .NET signs it with no download, and Lua checks it with a few
+   - Find out whether the client's HTTPS checks certificates (logins go through it too). If it doesn't, turning the
+     checks on is a necessary C++ fix. Either way, design so a hostile Wi-Fi changes nothing.
+   - Recommended scheme: RSA-3072 (e = 65537, PKCS#1 v1.5, SHA-256). Windows' own .NET signs it with no download.
+   - The client checks it on PC and Android in the more reliable of two ways: OpenSSL's own verify through a small
+     C++ binding (preferred if we build our own exe; check that the client links OpenSSL), or pure Lua with a few
      big-number multiplications, comparing the whole expected block byte for byte (never parsing it).
-   - Ed25519 is fine if a pure-Lua check proves itself.
-   - Prove either one with official test vectors and our own good and bad signatures.
+   - Ed25519 is fine too, if its check proves itself.
+   - Prove it with official test vectors and our own good and bad signatures.
 3. **SHA-256 for every file** (`g_crypt.sha256`), checked against the signed manifest before anything is replaced.
    The built-in checksums only spot changes; never rely on them for safety.
 4. **The manifest:**
@@ -260,7 +271,7 @@ login, repair) without giving anyone a way into players' PCs or accounts.
 **Logins** (the login key, Stay Logged In for Session, Quick Login)
 
 10. **Our own game-login key.**
-    - Make a new RSA key for the game login, 1024-bit (the 15.11 protocol's size).
+    - Make a new RSA key for the game login, 1024-bit (the 15.11 protocol's size, which the Standard Client needs).
     - The private half goes in `key.pem`: the VPS makes its own at install, never in git.
     - The public half goes in the Lunaris Client and in the Standard Client download (find how that one gets the OT
       key today; it gets ours the same way), and in our test tools (`setup/tibia-protocol.php`, `bot.php`,
@@ -276,7 +287,9 @@ login, repair) without giving anyone a way into players' PCs or accounts.
       - random, and stored on the server only as a hash;
       - for the game only: never the website, never enough to change the password or e-mail;
       - expiring (e.g. 30 days, renewed on use) and revoked by a password change;
-      - tied to the device cookie the client already sends, if that helps.
+      - tied to the device cookie the client already sends, if that helps;
+      - kept on the PC with Windows' own protection (DPAPI; Android: its Keystore) if we build our own exe, otherwise
+        with `g_crypt.encrypt`'s scramble (a token, unlike a password, can be cancelled).
       The website chat adds "log out everywhere" to the account page (message it).
     - **Remember Password** goes, replaced by Quick Login (the e-mail can still be remembered). The first start of the
       new version deletes any saved password from the settings.
@@ -324,14 +337,39 @@ login, repair) without giving anyone a way into players' PCs or accounts.
     - another player's gear read without permission.
     Every hole found is fixed and gets a test.
 
-## Engine and server
+## C++, engine and server
 
-- **Prefer datapack Lua and client Lua.** Engine C++ is approved only for the wheel and forge items (D54, D60):
-  🛑 anything an option needs in C++ (e.g. the inspect permission) gets my OK first. Each such change is one diff made
-  with `make-fix.ps1`, with a PATCHES row and a test.
+**C++ in the client and the engine is allowed where truly necessary** (D65, my words above). No need to ask first; do it
+the safe way, and tell me about each change in the summary:
+- **Truly necessary:** Lua, the datapack or config can't do it properly (or only with a fragile workaround), and it
+  matters for quality, reliability or safety. Likely examples:
+  - certificate checks, if the client's HTTPS lacks them;
+  - a trusted signature check;
+  - DPAPI for Quick Login;
+  - a crash fix;
+  - a rule the server must enforce (the inspect permission).
+  Where Lua does the job just as well, use Lua.
+- **Small and on record:**
+  - Each change is one small diff, kept like the engine's (`deploy/canary/fixes` with `make-fix.ps1`; for the client,
+    a fixes folder and a build script of the same kind, with the source pinned to 4.1's tag and commit and vcpkg to a
+    fixed baseline, so every build is the same).
+  - Each has a PATCHES row, a tracker line and a test.
+  - OTClient is MIT; mind the licence of anything new we link (e.g. FFmpeg's LGPL).
+- **Compatible:**
+  - Protocol 15.11 only. The Standard Client keeps working, and saves and the database stay compatible.
+  - Android never breaks: a client change ships in the Android build too, or Android keeps a Lua fallback.
+- **Stable:**
+  - Before the first client change, build OTClient 4.1's tagged source unchanged (Windows OpenGL and DirectX; Android
+    if its native part must change) and prove it behaves like the release with the full suites. Then add the diffs.
+  - Engine changes pass the soak test.
+  - Keep the previous exe and engine ready to roll back.
+- **Downloads** (sources, toolchains, SDKs) still follow the download rule.
+- 🛑 Only when a change alters how the game plays, or adds a big new part (such as a built-in clip recorder).
+
+**The server:**
 - **Login server changes** (sessions, Quick Login tokens, rate limits) are patched as before, through
   `deploy/login-server-overrides` and `build-login-server.ps1`, with PATCHES rows and Go tests.
-- **The new game key** needs no C++: Canary reads `key.pem`, the clients and tools take the public half.
+- **The new game key** needs no C++: Canary reads `key.pem`, and the clients and tools take the public half.
 
 ## How to run this chat (efficiency)
 
@@ -339,17 +377,25 @@ login, repair) without giving anyone a way into players' PCs or accounts.
   - OTClient's updater, HTTP and crypto;
   - RubinOT;
   - real Tibia's options and ours;
-  - the login (sessions, the game key, what each could break).
+  - the login (sessions, the game key, what each could break);
+  - what, if anything, truly needs C++, and what our own client build would take (Windows and Android).
   Then one synthesis. Cite every claim, and mark what you could not verify.
 - **Phase 2, decisions:** one round of questions (the 🛑s), with pictures.
 - **Phase 3, build:**
-  - Order: the game key and sessions (they touch every login, so first, while nothing else moves), the updater and
-    its tooling, the changelog screen, the launch screen, options by category, the installer, then DirectX.
+  - Order:
+    1. the game key and sessions (they touch every login, so first, while nothing else moves);
+    2. our own client build, if research shows client C++ is needed (unchanged first, proven by the suites);
+    3. the updater and its tooling;
+    4. the changelog screen;
+    5. the launch screen;
+    6. options by category;
+    7. the installer;
+    8. DirectX.
   - One build, one server and one suite at a time.
   - Reuse the harnesses: feasibility, the Helper, wheel and forge runners' pattern, `login-shot.ps1`,
     `deploy/ltc/feasibility/phone.ps1`, and `build-ltc.ps1 -TestMods` (with `-Out` a folder of your own).
-- **Phase 4, review:** the adversarial security review (Security, 19) and a review of each new option's behaviour (a
-  workflow is fine). Then fix what is confirmed.
+- **Phase 4, review:** the adversarial security review (Security, 19), a review of each C++ diff for crashes and
+  compatibility, and a review of each new option's behaviour (a workflow is fine). Then fix what is confirmed.
 - **Keep it lean:** don't re-read big files you've already summarised, run targeted tests while building, and run the
   full suites once at the end.
 
@@ -382,24 +428,26 @@ login, repair) without giving anyone a way into players' PCs or accounts.
   - Check the layout at 1280x800, 1020x644 and both phone sizes, with a bottom-edge check as the wheel suite does.
 - **By hand:** the phone by touch (`phone.ps1`) for the changelog, the launch screen, options and the (i) cards. Then
   the installer on a clean Windows user profile.
-- **Must stay green:** the feasibility run, the Helper, wheel and forge suites, the APK test, the Downloads page test,
-  `check-facts.php`, and the soak test if the engine changed.
+- **Must stay green:**
+  - the feasibility run, the Helper, wheel and forge suites, the APK test, the Downloads page test, `check-facts.php`;
+  - the soak test, if the engine changed;
+  - a client we build ourselves passes all of them unchanged first, then again with our diffs (Android too, if its
+    native part is rebuilt).
 
 ## Read first
 
 - `deploy/CLIENT-PLAN.md` (the RubinOT comparison, sections 2 and 5) and the tracker `deploy/LAUNCH-PLAN.md` (D6, D31,
-  D43-D48, D52, D57-D59, the Phase 4 rows and findings).
+  D43-D48, D52, D57-D59, D65, the Phase 4 rows and findings).
 - `deploy/PATCHES.md` (Lunaris Client; Login server), `deploy/ltc/ANDROID.md`, `deploy/DEPLOY.md` (`key.pem`,
-  Cloudflare), `deploy/WHEEL-ENGINE-PLAN.md` (how engine diffs are made).
+  Cloudflare), `deploy/WHEEL-ENGINE-PLAN.md` and `deploy/canary/build-canary.ps1` (how our C++ builds are made).
 - Memory notes: otclient-ltc, client-naming, canary-engine-pitfalls, ingame-text-style, website-capitalization,
   use-existing-resources, offer-ways-not-limits, ai-art-weave, say-lunarisot, security-enables-features.
 
 ## Hard rules (as always)
 
 - **Limits:**
-  - No client C++ (the OTClient exe stays 4.1's, OpenGL or its DirectX build).
-  - Engine C++ only as above, with my OK.
-  - No 15.13+ packets, no .otbm edits.
+  - Client and engine C++: where truly necessary, the safe way ("C++, engine and server").
+  - Compatibility: no 15.13+ packets (our clients speak 15.11), no .otbm edits.
 - **🛑 Before downloading anything,** tell me the source, files and size. Keep binaries out of git unless I agree.
 - **Keys and accounts:**
   - Signing keys and `key.pem` never go in git and never into a printed command line.
@@ -436,4 +484,5 @@ login, repair) without giving anyone a way into players' PCs or accounts.
 - **Keys:** tell me in plain words how to back up the new private keys (the update key, its spare, and the game key on
   the VPS), as `deploy/ltc/ANDROID.md` does for the APK key, and add that to my to-do.
 - **Update** the tracker (D44's rows, the new decisions, the findings), PATCHES, CLIENT-PLAN and memory.
-- **Give me a short plain summary:** what was built, what is tested, what is blocked, and my decisions still waiting.
+- **Give me a short plain summary:** what was built, what is tested, what is blocked, every C++ change and why it was
+  necessary, and my decisions still waiting.
