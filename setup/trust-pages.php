@@ -41,7 +41,7 @@ return [
 <li>No names that look like staff, such as GM, CM, God, Admin or Support.</li>
 <li><b>Staff can lock a name like that.</b> The character then stays in its temple until you pick a new name, and the name change is free. Staff may also delete such a character.</li>
 </ul>
-<h3>3. Behaviour</h3>
+<h3>3. Behavior</h3>
 <ul>
 <li>No harassment, hate speech or threats.</li>
 <li>No spam, and no advertising for other servers.</li>
@@ -142,9 +142,9 @@ HTML],
 <h3>Chargebacks and Disputes</h3>
 <ul>
 <li><b>Please write to us first</b>, before asking your bank, Link or PayPal to reverse a payment: we answer faster, and nobody pays a fee.</li>
-<li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is cancelled.</li>
+<li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is canceled.</li>
 <li><b>Lunari already spent? The account is locked</b> until it is sorted out.</li>
-<li><b>Closed in our favour?</b> The account opens again and the Lunari come back.</li>
+<li><b>Closed in our favor?</b> The account opens again and the Lunari come back.</li>
 <li><b>We keep a record of every purchase</b> and what was delivered, to answer disputes.</li>
 </ul>
 <p><i>Nothing here limits rights the law gives you.</i></p>
@@ -188,7 +188,7 @@ HTML],
 <li><b>Account and game data:</b> as long as the account exists.</li>
 <li><b>Remembered devices:</b> until they end, 30 days after their last use and 180 days at most.</li>
 <li><b>Hunting time:</b> 90 days.</li>
-<li><b>Gold transfers of 1kk or more:</b> 180 days.</li>
+<li><b>Gold transfers of 1,000,000 gold (1kk) or more:</b> 180 days.</li>
 <li><b>Purchase records:</b> as long as needed for disputes and taxes.</li>
 </ul>
 <h3>Your Choices</h3>
@@ -207,12 +207,12 @@ HTML],
 <li><b>The Server:</b> a fast machine with protection against DDoS attacks, so the game stays online. The biggest cost, every month.</li>
 <li><b>Staying Safe:</b> backups, monitoring and the domain.</li>
 <li><b>Finding New Players:</b> advertising on server lists around the launch.</li>
-<li><b>Making the Game Better:</b> development and testing time, events, and later a second world.</li>
+<li><b>Making the Game Better:</b> development and testing time, and events.</li>
 </ul>
 <h3>What Money Can't Buy</h3>
 <ul>
 <li><b>No gear, damage or power</b> you can't earn by playing.</li>
-<li><b>Loyalty comes from time played</b>, never from buying.</li>
+<li><b>Loyalty comes with the account's age</b>, never from buying.</li>
 <li><b>Everyone plays with premium for free.</b> VIP adds comfort and +10% experience (every perk is on the <a href="/vip">VIP page</a>), never gear or damage.</li>
 </ul>
 <p>Thank you for keeping {{ config.lua.serverName }} online.</p>

@@ -54,7 +54,7 @@ $text = plain($body);
 
 // --- the layout the owner likes: numbered sections, a bold point at the start of most lines --------------------------------
 preg_match_all('~<h3>(\d+)\. ([^<]+)</h3>~', $body, $h);
-check(($h[2] ?? []) === ['Play the Game Yourself', 'Names', 'Behaviour', 'Accounts and Trading', 'PvP', 'Team Checks', 'If You Break a Rule', 'Reports and Appeals'] && ($h[1] ?? []) === array_map('strval', range(1, 8)),
+check(($h[2] ?? []) === ['Play the Game Yourself', 'Names', 'Behavior', 'Accounts and Trading', 'PvP', 'Team Checks', 'If You Break a Rule', 'Reports and Appeals'] && ($h[1] ?? []) === array_map('strval', range(1, 8)),
 	'eight numbered sections, the four additions among them: ' . implode(', ', $h[2] ?? []));
 preg_match_all('~<li>(.*?)</li>~s', $body, $li);
 $bold = count(array_filter($li[1] ?? [], static fn($l) => str_starts_with($l, '<b>')));

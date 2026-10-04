@@ -590,6 +590,20 @@ foreach ([
 		$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = ? AND MD5(REPLACE(body, CHAR(13), '')) = ?")->execute([$trustPages[$pageName][1], $pageName, $previousMd5]);
 	}
 }
+// Wording review (owner, 2026-10-04; deploy/WEBSITE-WORDING-REVIEW.md W-07, W-09, W-41): US spelling, a plain number, and
+// two facts on Where Your Money Goes (loyalty comes with the account's age; no second world promised, FACTS.md "Never
+// promise"). After the version swaps above (they compare the old texts), as exact replacements of our own sentences, so
+// the rest of a page the owner edited stays.
+foreach ([
+	['rules', '<h3>3. Behaviour</h3>', '<h3>3. Behavior</h3>'],
+	['refunds', '<li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is cancelled.</li>', '<li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is canceled.</li>'],
+	['refunds', '<li><b>Closed in our favour?</b> The account opens again and the Lunari come back.</li>', '<li><b>Closed in our favor?</b> The account opens again and the Lunari come back.</li>'],
+	['privacy', '<li><b>Gold transfers of 1kk or more:</b> 180 days.</li>', '<li><b>Gold transfers of 1,000,000 gold (1kk) or more:</b> 180 days.</li>'],
+	['where-your-money-goes', '<li><b>Making the Game Better:</b> development and testing time, events, and later a second world.</li>', '<li><b>Making the Game Better:</b> development and testing time, and events.</li>'],
+	['where-your-money-goes', '<li><b>Loyalty comes from time played</b>, never from buying.</li>', '<li><b>Loyalty comes with the account\'s age</b>, never from buying.</li>'],
+] as [$pageName, $old, $new]) {
+	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
+}
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 // one word for the creature list: the page, its title and the Guides box say Creatures (owner, wording review W-50)
 $pdo->exec("UPDATE myaac_menu SET name = 'Creatures' WHERE link = 'monsters' AND name = 'Monsters'");

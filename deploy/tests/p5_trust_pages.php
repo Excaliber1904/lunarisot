@@ -110,8 +110,8 @@ check((bool)preg_match("~case 'dispute':.*?takeBack\(.*?if \(\\\$short > 0\) \{.
 // admin's unlock
 check(substr_count($payments, 'self::unlockAccount(') === 2 && (bool)preg_match("~private static function releaseLock.*?if \(\\\$other === false\) \{\s*self::unlockAccount\(~s", $payments)
 	&& (bool)preg_match("~case 'dispute_won':.*?self::releaseLock\(~s", $payments) && (bool)preg_match("~public static function adminUnlock.*?self::unlockAccount\(~s", $payments)
-	&& str_contains($t('refunds'), 'Closed in our favour? The account opens again and the Lunari come back.'), 'only a case closed in our favour (or an admin) unlocks it, and the Lunari come back (dispute_won)');
-check((bool)preg_match("~case 'dispute':.*?setFounderRevoked\(\\\$id, true\)~s", $payments) && str_contains($t('refunds'), 'A reversed Founder pack is cancelled.'), 'a reversed Founder pack is cancelled');
+	&& str_contains($t('refunds'), 'Closed in our favor? The account opens again and the Lunari come back.'), 'only a case closed in our favor (or an admin) unlocks it, and the Lunari come back (dispute_won)');
+check((bool)preg_match("~case 'dispute':.*?setFounderRevoked\(\\\$id, true\)~s", $payments) && str_contains($t('refunds'), 'A reversed Founder pack is canceled.'), 'a reversed Founder pack is canceled');
 check(str_contains($payments, "'Founder pack cancelled before delivery'") && str_contains($t('refunds'), 'Founder packs: refunded until the launch. Once a pack is delivered in the game, it can\'t be.'), 'Founder packs: refunded before delivery, not after');
 
 // --- Privacy ----------------------------------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ $antiBot = source('data/libs/systems/anti_bot.lua');
 $economy = source('data/libs/systems/economy.lua');
 check($num($antiBot, 'keepDays') === 90 && str_contains($antiBot, 'DELETE FROM `lunaris_activity` WHERE `day` <') && str_contains($t('privacy'), 'How long each character hunts every day, to spot bots.') && str_contains($t('privacy'), 'Hunting time: 90 days.'),
 	'hunting time: kept 90 days (anti_bot.lua keepDays)');
-check($num($economy, 'keepTransferDays') === 180 && $num($economy, 'transferMin') === 1000000 && str_contains($t('privacy'), 'Gold transfers of 1kk or more: 180 days.'), 'gold transfers of 1kk or more: kept 180 days (economy.lua)');
+check($num($economy, 'keepTransferDays') === 180 && $num($economy, 'transferMin') === 1000000 && str_contains($t('privacy'), 'Gold transfers of 1,000,000 gold (1kk) or more: 180 days.'), 'gold transfers of 1,000,000 gold or more: kept 180 days (economy.lua)');
 $discordConfig = (string)file_get_contents("$root/website/plugins/lunaris-discord/lib/Config.php");
 $feeds = (string)file_get_contents("$root/website/plugins/lunaris-discord/lib/Feeds.php");
 check(str_contains($discordConfig, 'public int $deathMinLevel = 150;') && str_contains($t('privacy'), 'news, deaths from level 150, Hall of Fame firsts and the players online'), 'Discord: news, deaths from level 150, firsts, players online (the bridge)');
@@ -200,7 +200,7 @@ check(preg_match("~'fields' => \[\s*\['name' => 'Gold in the world'.*?\['name' =
 check(str_contains((string)file_get_contents("$root/website/plugins/lunaris-site/hooks/account-privacy.php"), "'Character Page'") && str_contains($t('privacy'), 'Account Management, Character Page'), 'hide equipment, outfits or mounts: Account Management, Character Page (D50)');
 
 // --- Where Your Money Goes ----------------------------------------------------------------------------------------------
-check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && str_contains($t('where-your-money-goes'), 'Loyalty comes from time played, never from buying.'), 'loyalty: time played only (config.lua)');
+check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && str_contains($t('where-your-money-goes'), 'Loyalty comes with the account\'s age, never from buying.'), 'loyalty: the account\'s age only, never bought (config.lua)');
 check($num(source('data/libs/systems/vip.lua'), 'expPercent') === 10 && $lua('freePremium') === 'true' && str_contains($t('where-your-money-goes'), 'VIP adds comfort and +10% experience'), 'premium for everyone, VIP +10% experience (vip.lua)');
 
 // --- every page ---------------------------------------------------------------------------------------------------------
