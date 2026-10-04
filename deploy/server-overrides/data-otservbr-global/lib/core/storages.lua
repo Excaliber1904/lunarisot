@@ -2977,6 +2977,17 @@ Storage = {
 				AccessDoor = 47952,
 			},
 		},
+		U13_32 = { -- update 13.32 - Reserved Storages 47971 - 47990 (LunarisOT: Canary has no 13.32 block)
+			RavenousMadness = { -- LunarisOT (2026-10): Hector the Mentor's quest (data-otservbr-global/lib/quests/ravenous_madness.lua)
+				Questline = 47971, -- steps 1-7 (Tibia Tales mission "Ravenous Madness")
+				WolfKills = 47972, -- 0-20 rabid wolves at step 1
+				TrollwutDoor = 47973, -- 1: the quest door 32531,32176,9 opens (door_quest.lua key)
+				DenGate = 47974, -- 1: the gate 32529,32161,9 to Trollwut's den opens (door_quest.lua key)
+				Reward = 47975, -- 1: Scholar Thimos' equipment taken (one vocation reward)
+				ChestUpper = 47976, -- os.time() the brass-shod chest 32542,32236,8 was last opened
+				ChestLower = 47977, -- os.time() the brass-shod chest 32567,32157,9 was last opened
+			},
+		},
 		U14_15 = { -- update 14.15 - Reserved Storages 49101 - 49150
 			TheWayOfTheMonk = {
 				QuestLine = 49101,

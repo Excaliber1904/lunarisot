@@ -1,7 +1,7 @@
 -- TibiaOT: Hector the Mentor (Thais Peninsula, real Tibia 13.32). Canary's datapack never had him.
 -- Dialogue: TibiaWiki transcript. Trades and prices: the 15.11 client's own NPC data (CipSoft); the
 -- vocation limits on what he buys: TibiaWiki. Spells: TibiaWiki BR, at the prices the other teachers use.
--- His quest (Ravenous Madness) is not built yet, so the greeting leaves out the {mission}.
+-- His quest, Ravenous Madness (LunarisOT, 2026-10): data-otservbr-global/lib/quests/ravenous_madness.lua.
 local internalNpcName = "Hector the Mentor"
 local npcType = Game.createNpcType(internalNpcName)
 local npcConfig = {}
@@ -28,6 +28,13 @@ npcConfig.flags = {
 	profession = "trader",
 }
 npcConfig.speechBubble = SPEECHBUBBLE_TRADE
+
+-- his sound (TibiaWiki)
+npcConfig.voices = {
+	interval = 15000,
+	chance = 50,
+	{ text = "Be careful out there!" },
+}
 
 local shopItems = {
 	{ itemName = "antidote potion", clientId = 7644, buy = 50 },
@@ -179,6 +186,11 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- Ravenous Madness: "mission"/"quest" and the answers to his question
+	if RavenousMadness.onHector(npc, creature, message, npcHandler) then
+		return true
+	end
+
 	npc:parseBank(message, npc, creature, npcHandler)
 	npc:parseGuildBank(message, npc, creature, playerId, npcHandler)
 	npc:parseBankMessages(message, npc, creature, npcHandler)
@@ -186,16 +198,20 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 -- While the bank waits for an answer (amount, name, yes/no) and for "transfer ... to <name>", the bank reads the
--- message first: a recipient called e.g. "Lightbane" would otherwise start the Light spell offer.
+-- message first: a recipient called e.g. "Lightbane" would otherwise start the Light spell offer. The bank uses topics
+-- 1-22 and 122-128; Ravenous Madness' question (topic 200) takes the normal way to the quest.
 npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
 	if msgtype ~= TALKTYPE_PRIVATE_PN or not npcHandler:checkInteraction(npc, creature) or not npcHandler:isInRange(npc, creature) then
 		return true
 	end
+	-- Ravenous Madness: his question must be answered right away
+	RavenousMadness.dropQuestion(npcHandler, creature, message, RavenousMadness.TOPIC_OFFER)
 	if MsgContains(message, "bye") or MsgContains(message, "farewell") then
 		return true
 	end
 	local playerId = creature:getId()
-	if (npcHandler:getTopic(playerId) or 0) == 0 and not MsgContains(message, "transfer") then
+	local topic = npcHandler:getTopic(playerId) or 0
+	if (topic == 0 or topic >= RavenousMadness.TOPIC_OFFER) and not MsgContains(message, "transfer") then
 		return true
 	end
 	creatureSayCallback(npc, creature, msgtype, message)
@@ -299,7 +315,7 @@ end)
 keywordHandler:addKeyword({ "heal" }, StdModule.say, { npcHandler = npcHandler, text = "You aren't looking really bad. Eat some food to regain strength." })
 
 -- Talk (TibiaWiki transcript)
-keywordHandler:addKeyword({ "started" }, StdModule.say, { npcHandler = npcHandler, text = "Besides all of the {services} I can provide, there are also many fellow adventurers in Tibia, don't hesitate to ask them for help or even join forces with others to overcome the many perils of this world!" })
+keywordHandler:addKeyword({ "started" }, StdModule.say, { npcHandler = npcHandler, text = RavenousMadness.LINES.STARTED })
 keywordHandler:addKeyword({ "services" }, StdModule.say, { npcHandler = npcHandler, text = "I offer what equipment is left from my fellow students for {trade} as well as {banking} services, teach {spells} and provide {healing}." })
 -- the bank's own texts answer "bank" (whole word only), so "banking" gets the same answer here
 keywordHandler:addKeyword({ "banking" }, StdModule.say, { npcHandler = npcHandler, text = "We can {change} money for you. You can also access your {bank account}." })
@@ -314,7 +330,7 @@ keywordHandler:addKeyword({ "eclesius" }, StdModule.say, { npcHandler = npcHandl
 keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHandler, text = "A tall tale, some warriors are quite obsessed with it." })
 keywordHandler:addKeyword({ "temple" }, StdModule.say, { npcHandler = npcHandler, text = "I took my vows to help any adventurer in need, including {healing} and other {services}." })
 
-npcHandler:setMessage(MESSAGE_GREET, "Hail, traveller and welcome! I can help you getting {started} or offer various {services}, what shall it be.")
+npcHandler:setMessage(MESSAGE_GREET, RavenousMadness.LINES.GREETING)
 npcHandler:setMessage(MESSAGE_FAREWELL, "Farewell, traveller and take care!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Farewell, traveller and take care!")
 npcHandler:setMessage(MESSAGE_SENDTRADE, "Certainly, surely you can make some use of this for a small obolus.")

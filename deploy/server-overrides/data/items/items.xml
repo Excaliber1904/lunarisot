@@ -76720,6 +76720,34 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="trophies"/>
 		<attribute key="weight" value="500"/>
 	</item>
+	<!-- LunarisOT (2026-10): Ravenous Madness (deploy/quests/ravenous-madness.md): the maddening mushroom (TibiaWiki: 0.10 oz,
+	quest item) and the ragged rabid wolf's corpse, the 15.11 client's unused black wolf corpse chain (D-RM16) -->
+	<item id="44180" article="a" name="maddening mushroom">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="10"/>
+	</item>
+	<item id="44184" article="a" name="dead ragged rabid wolf">
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="60"/>
+	</item>
+	<item id="44185" article="a" name="dead ragged rabid wolf">
+		<attribute key="containerSize" value="10"/>
+		<attribute key="decayTo" value="44184"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="44186" article="a" name="dead ragged rabid wolf">
+		<attribute key="containerSize" value="10"/>
+		<attribute key="decayTo" value="44185"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
+	<item id="44187" article="a" name="dead ragged rabid wolf">
+		<attribute key="containerSize" value="10"/>
+		<attribute key="decayTo" value="44186"/>
+		<attribute key="duration" value="10"/>
+		<attribute key="fluidSource" value="blood"/>
+	</item>
 	<item id="44270" article="a" name="stairs" />
 	<item id="44271" article="a" name="stairs">
 		<attribute key="primarytype" value="stairs"/>

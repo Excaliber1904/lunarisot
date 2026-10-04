@@ -93,7 +93,7 @@ LunarisOT is a fan-made server, not affiliated with CipSoft GmbH.
 
 [b]What waits for you[/b]
 - [b]Moon Hunts:[/b] Orion the Moonhunter sends you on 63 hunts in six lists. Moon Marks raise your hunter rank and buy outfits and mounts no coins can buy.
-- [b]Hall of Fame:[/b] the first to every level mark, each of 242 bosses and ten classic quests stay there for good. It starts empty at the launch.
+- [b]Hall of Fame:[/b] the first to every level mark, each of 243 bosses and ten classic quests stay there for good. It starts empty at the launch.
 - [b]Events:[/b] the Full Moon at the launch, Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January.
 - [b]Livestreams:[/b] from level 200, stream in the game with !livestream on: +5% experience without a password.
 - [b]Two clients, one account:[/b] the Lunaris Client (our official client and the recommended one: its own Wheel of Destiny and a Helper) and the Standard Client (Classic Experience: the regular 15.11 client).

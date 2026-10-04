@@ -15,6 +15,19 @@ rabid wolves, report, go back down to find the cause, kill the mini boss **Troll
 **maddening mushroom** from a dead scholar's remains, take your vocation's reward behind a barred gate, report to
 Hector, who has you bring the mushroom to **Benjamin** (Thais post office) to send it to the Edron academy.
 
+## Built (game content chat, 2026-10-04)
+
+Built as designed (PATCHES row "Ravenous Madness"; owner: D-RM1 and D-RM2 confirmed, the rest to confirm), with these
+differences, all from the review and the tests:
+- The four piles of bones are found by an **action id (47978)** set at startup, not by position: their squares are
+  walkable, and a position action there would refuse every item a player standing on them uses (`Actions::getAction`).
+- Hector's and Benjamin's questions must be answered right away (`RavenousMadness.dropQuestion` in their
+  CALLBACK_ON_SAY); the quest never takes a message with "transfer" or one the bank is waiting for.
+- A reward needs a free backpack slot for every stack it gives.
+- Tests: Trollwut's credit is checked with a stand-in of the dead boss (a real kill would change the Bosstiary and the
+  Hall of Fame); kills are 5 energy damage by the bot plus a finishing hit by no one, so the bot gets the credit but no
+  weapon proficiency (the last hit decides that).
+
 ## Sources
 
 - **TibiaWiki EN** (MediaWiki API, 2026-10-04): "Ravenous Madness Quest" (steps, level 8 / 10, rewards per vocation,

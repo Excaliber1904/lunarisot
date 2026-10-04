@@ -780,6 +780,19 @@ QuestDoorAction = {
 			{ x = 33159, y = 32322, z = 12 },
 		},
 	},
+	-- LunarisOT: Ravenous Madness, the door to Trollwut's room (Hector's report) and the gate to his den (Trollwut killed)
+	[Storage.Quest.U13_32.RavenousMadness.TrollwutDoor] = {
+		itemId = 6260,
+		itemPos = {
+			{ x = 32531, y = 32176, z = 9 },
+		},
+	},
+	[Storage.Quest.U13_32.RavenousMadness.DenGate] = {
+		itemId = 36547,
+		itemPos = {
+			{ x = 32529, y = 32161, z = 9 },
+		},
+	},
 	[Storage.Quest.U10_90.FerumbrasAscension.TarbazDoor] = {
 		itemId = 22508,
 		itemPos = {

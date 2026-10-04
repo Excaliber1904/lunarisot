@@ -187078,4 +187078,65 @@
 		<monster name="Mahrdis" x="1" y="4" z="15" spawntime="90" />
 		<monster name="Flamethrower" x="4" y="4" z="15" spawntime="90" />
 	</monster>
+	<!-- LunarisOT (2026-10): Ravenous Madness, the Thais Wolf Den (deploy/quests/ravenous-madness.md, D-RM8) -->
+	<monster centerx="32514" centery="32282" centerz="8" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32546" centery="32270" centerz="8" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32551" centery="32241" centerz="8" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32566" centery="32208" centerz="8" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32563" centery="32257" centerz="8" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32532" centery="32184" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32547" centery="32187" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32563" centery="32190" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32549" centery="32197" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32533" centery="32216" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32557" centery="32210" centerz="9" radius="3">
+		<monster name="Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32527" centery="32279" centerz="9" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32537" centery="32272" centerz="9" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32558" centery="32221" centerz="8" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32550" centery="32263" centerz="8" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32566" centery="32230" centerz="8" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32556" centery="32250" centerz="8" radius="2">
+		<monster name="Cave Rat" x="0" y="0" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="32557" centery="32192" centerz="9" radius="1">
+		<monster name="Ragged Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32537" centery="32210" centerz="9" radius="2">
+		<monster name="Ragged Rabid Wolf" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32525" centery="32167" centerz="9" radius="4">
+		<monster name="Trollwut" x="0" y="0" z="9" spawntime="120" />
+	</monster>
 </monsters>

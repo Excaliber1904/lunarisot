@@ -33,7 +33,7 @@ the edit, not the TikTok download).
 
 - **Hook:** the Server Log line "is the first to reach level 100" and the fireworks.
 - **Show:** the website's Hall of Fame page with the name.
-- **On screen:** "The first to every level mark, 242 bosses and ten classic quests" / "Stays there for good".
+- **On screen:** "The first to every level mark, 243 bosses and ten classic quests" / "Stays there for good".
 - **When:** after the launch (beta firsts say "(beta)" and are emptied at the launch).
 - **Caption:** `First to level 100 on LunarisOT. Who takes the first boss?`
 

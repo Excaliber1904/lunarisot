@@ -297,7 +297,19 @@ local quest = {
 				[2] = "You navigated the ship to the right location. You are now able to dive down and explore the caves.",
 			},
 		},
-		-- [17] = {
+		-- LunarisOT (2026-10): Ravenous Madness, Hector the Mentor's quest (lib/quests/ravenous_madness.lua). Its own
+		-- words: CipSoft's Quest Log text is not known (D-RM3)
+		[17] = {
+			name = "Ravenous Madness",
+			storageId = Storage.Quest.U13_32.RavenousMadness.Questline,
+			missionId = 58001,
+			startValue = 1,
+			endValue = 7,
+			description = function(player)
+				return RavenousMadness.questLog(player)
+			end,
+		},
+		-- [18] = {
 		-- name = "Nomads Land",
 		-- storageId = PLACEHOLDER,
 		-- missionId = PLACEHOLDER,

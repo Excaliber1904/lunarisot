@@ -18,9 +18,10 @@ function AFT.reset(bot)
 end
 
 --- How many of each test item the bot holds (so the test can give back exactly what it took and take what it gave).
-function AFT.snapshot(bot)
-	local snap = {}
-	for _, id in ipairs(AFT.ITEMS) do
+--- `items`: the ids to watch (default AFT.ITEMS, An Ancient Feud's); the snapshot remembers them for restoreItems.
+function AFT.snapshot(bot, items)
+	local snap = { _ids = items or AFT.ITEMS }
+	for _, id in ipairs(snap._ids) do
 		snap[id] = bot:getItemCount(id)
 	end
 	return snap
@@ -29,7 +30,7 @@ end
 --- Removes what the test added and gives back what it took (items the bot held before keep their count).
 function AFT.restoreItems(bot, snap)
 	local fixed = {}
-	for _, id in ipairs(AFT.ITEMS) do
+	for _, id in ipairs(snap._ids or AFT.ITEMS) do
 		local now, before = bot:getItemCount(id), snap[id] or 0
 		if now > before then
 			bot:removeItem(id, now - before)
@@ -182,10 +183,10 @@ end
 AFT.ITEMS_SCRIPT = "data-otservbr-global/scripts/quests/grimvale/ancient_feud_items.lua"
 
 --- The quest tracker keeps a mission once a quest storage started it, also after the storage is reset (GOD auto-tracks
---- new quests): removes the Grimvale Quest from the player's tracked missions and known quests (data/libs/functions/
---- quests.lua, kv scope "quest-tracker"). Returns how many entries it removed.
-function AFT.forgetTracker(player)
-	local questId = Game.getQuestIdByName("Grimvale Quest")
+--- new quests): removes the quest (the Grimvale Quest unless named) from the player's tracked missions and known quests
+--- (data/libs/functions/quests.lua, kv scope "quest-tracker"). Returns how many entries it removed.
+function AFT.forgetTracker(player, questName)
+	local questId = Game.getQuestIdByName(questName or "Grimvale Quest")
 	if not questId then
 		return 0
 	end

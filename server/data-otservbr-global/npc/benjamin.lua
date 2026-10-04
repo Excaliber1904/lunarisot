@@ -68,6 +68,11 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- LunarisOT: Ravenous Madness, Hector's mushroom for the academy in Edron (lib/quests/ravenous_madness.lua)
+	if RavenousMadness.onBenjamin(npc, creature, message, npcHandler) then
+		return true
+	end
+
 	if MsgContains(message, "measurements") then
 		local player = Player(creature)
 		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) >= 1 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsBenjamin) ~= 1 then
@@ -87,6 +92,13 @@ npcHandler:setMessage(MESSAGE_GREET, "Hello. How may I help you |PLAYERNAME|? As
 npcHandler:setMessage(MESSAGE_FAREWELL, "It was a pleasure to help you.")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+-- LunarisOT: Ravenous Madness, his question must be answered right away (any other message drops it)
+npcHandler:setCallback(CALLBACK_ON_SAY, function(npc, creature, msgtype, message)
+	if msgtype == TALKTYPE_PRIVATE_PN and npcHandler:checkInteraction(npc, creature) then
+		RavenousMadness.dropQuestion(npcHandler, creature, message, RavenousMadness.TOPIC_BENJAMIN)
+	end
+	return true
+end)
 
 -- Dialogue keywords the NPC answers on the official server
 keywordHandler:addKeyword({ "ferumbras" }, StdModule.say, { npcHandler = npcHandler, text = "TO THE ARMS! MAN THE WALLS! FERUMBRAS IS NEAR!" })

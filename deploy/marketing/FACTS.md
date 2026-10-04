@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:51 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:52 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -228,10 +228,10 @@ coins can buy." The shop is earned only: no gold reward, nothing sold for Lunari
 | `hof.skills` | 80, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:28 |
 | `hof.bestiary` | 100, 250, 500, all | server/data/libs/systems/hall_of_fame.lua:30 |
 | `hof.quests` | 10 | server/data/libs/systems/hall_of_fame.lua:36 |
-| `hof.bosses` | 242 (83 nemeses, 99 archfoes, 60 banes) | page /halloffame |
+| `hof.bosses` | 243 (83 nemeses, 99 archfoes, 61 banes) | page /halloffame |
 | `hof.beta` | beta firsts are emptied at the launch | server/data/libs/systems/hall_of_fame.lua:21 |
 
-Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 242
+Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 243
 Bosstiary bosses or finish one of ten classic quests. Recognition only: no item, no power. It starts empty at the
 launch."
 
