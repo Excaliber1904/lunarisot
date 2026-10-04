@@ -190,7 +190,12 @@ function reset_accounts(): void
 // ------------------------------------------------------------------------------------------------------------------
 $mode = $argv[1] ?? 'all';
 $cfg = mock_config();
-if (!check(($cfg['mode'] ?? '') === 'sandbox' && str_starts_with($cfg['api_base']['stripe'] ?? '', MOCK_BASE), 'payments.local.php is in sandbox mode and points at the mock')) {
+$onMock = ($cfg['mode'] ?? '') === 'sandbox';
+foreach (['stripe', 'paypal', 'nowpayments'] as $p) {
+	$onMock = $onMock && str_starts_with($cfg['api_base'][$p] ?? '', MOCK_BASE);
+}
+if (!check($onMock, 'payments.local.php is in sandbox mode and points every provider at the mock')) {
+	echo "  The local website may be on the providers' real sandboxes: powershell -ExecutionPolicy Bypass -File scripts\\payments-config.ps1 mock\n";
 	exit(1);
 }
 
