@@ -43,8 +43,18 @@ Write-Lf "$PSScriptRoot\discord.example.php" "$Stage\setup\discord.example.php"
 # a key.pem that does not match it (a new host without the old key would otherwise lock every client out)
 $gameKeyFile = "$PSScriptRoot\keys\game-key-production.txt"
 if (Test-Path $gameKeyFile) {
-	Copy-Item $gameKeyFile "$Stage\game-key.pub.txt"
-	Write-Host "Bundle: the production game key's public half ($((Get-Content $gameKeyFile | Where-Object { $_ -like 'fingerprint=*' }) -replace 'fingerprint=', 'fingerprint '))"
+	# checked whole (a copy saved as UTF-16, cut short or edited must not reach the clients or install.sh's guard): the
+	# hex is a 1024-bit modulus, the decimal is the same number, the fingerprint is sha256(hex)'s first 16; the bundle
+	# gets a plain ASCII copy with LF line ends (install.sh reads it with sed)
+	$gk = @{}
+	foreach ($line in Get-Content $gameKeyFile) { if ($line -match '^(hex|decimal|fingerprint)=(.+)$') { $gk[$Matches[1]] = $Matches[2].Trim() } }
+	if ($gk.hex -cnotmatch '^[89A-F][0-9A-F]{255}$') { throw "$gameKeyFile : no 1024-bit hex= line (copy /opt/tibiaot/server/key.pub.txt again: deploy/DEPLOY.md, step 4)" }
+	Add-Type -AssemblyName System.Numerics
+	if ([System.Numerics.BigInteger]::Parse('0' + $gk.hex, 'AllowHexSpecifier').ToString() -ne $gk.decimal) { throw "$gameKeyFile : decimal= is not the hex= number" }
+	$fp = (([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($gk.hex)) | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 16)
+	if ($gk.fingerprint -ne $fp) { throw "$gameKeyFile : fingerprint= is not this key's ($fp)" }
+	[IO.File]::WriteAllText("$Stage\game-key.pub.txt", "hex=$($gk.hex)`ndecimal=$($gk.decimal)`nfingerprint=$fp`n", [Text.Encoding]::ASCII)
+	Write-Host "Bundle: the production game key's public half (fingerprint $fp)"
 } else {
 	Write-Host "Bundle: no production game key yet (the first install makes it: deploy/DEPLOY.md, step 4: The game login key)"
 }

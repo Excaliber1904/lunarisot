@@ -121,6 +121,11 @@ scp root@YOUR_VPS_IP:/opt/tibiaot/server/key.pub.txt deploy\keys\game-key-produc
 powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yourdomain.com
 ```
 
+Logging in as a sudo user instead of root (OVH: `ubuntu`)? The server folder is closed to it: copy the file out first,
+`ssh ubuntu@YOUR_VPS_IP "sudo install -m 644 /opt/tibiaot/server/key.pub.txt ~/key.pub.txt"`, then
+`scp ubuntu@YOUR_VPS_IP:key.pub.txt deploy\keys\game-key-production.txt`. Copy it with `scp`, not PowerShell's `>`
+(which writes UTF-16); `build-bundle.ps1` checks the file whole (hex, decimal, fingerprint) and refuses a broken one.
+
 Check that the `fingerprint=` line in the copied file is the one the installer printed, then give players the clients
 (step 5). The file is public (every client holds it) and stays in git. From then on every bundle carries it, and an
 install whose `key.pem` does not match it stops with a message: a new key would lock out every client players have.
