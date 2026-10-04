@@ -1,0 +1,13 @@
+diff --git a/src/account/account.cpp b/src/account/account.cpp
+index c48a288..e97d51a 100644
+--- a/src/account/account.cpp
++++ b/src/account/account.cpp
+@@ -308,7 +308,7 @@ bool Account::authenticatePassword(const std::string &password) {
+ 		return true;
+ 	}
+ 
+-	g_logger().error("Password '{}' doesn't match any account", getPassword());
++	g_logger().error("Password doesn't match for account id [{}]", m_account->id);
+ 	return false;
+ }
+ 
