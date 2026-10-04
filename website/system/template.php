@@ -20,7 +20,9 @@ if(setting('core.template_allow_change'))
 {
 	if(isset($_GET['template']))
 	{
-		if(!preg_match("/[^A-z0-9_\-]/", $template_name)) { // validate template
+		// TibiaOT: validate the requested name (MyAAC checked the configured one, so any value passed), letters, digits,
+		// _ and - only ("A-z" also let [ \ ] ^ ` through)
+		if(is_string($_GET['template']) && preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $_GET['template'])) {
 			//setcookie('template', $template_name, 0, BASE_DIR . '/', $_SERVER["SERVER_NAME"]);
 			$template_name = $_GET['template'];
 
@@ -37,7 +39,7 @@ if(setting('core.template_allow_change'))
 	else {
 		$template_session = getSession('template');
 		if ($template_session) {
-			if (!preg_match("/[^A-z0-9_\-]/", $template_session)) {
+			if (is_string($template_session) && preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $template_session)) { // TibiaOT: same check
 				$template_name = $template_session;
 			}
 		}

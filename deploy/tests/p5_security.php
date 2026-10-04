@@ -9,6 +9,29 @@
 const SITE = 'http://127.0.0.1:8080';
 $root = dirname(__DIR__, 2);
 
+// The theme switch (system/template.php, Phase 5 chat 1 finding (5)): its block alone, with switching ON and stand-ins
+// for MyAAC's setting and session functions, so no setting, session or database changes. Prints the result as JSON.
+//   --template-switch <$_GET as JSON, base64> <remembered template, base64, or ->
+if (($argv[1] ?? '') === '--template-switch') {
+	$remembered = ($argv[3] ?? '-') === '-' ? '' : (string)base64_decode((string)$argv[3]);
+	$session = $remembered !== '' ? ['template' => $remembered] : [];
+	function setting(string $key) { return $key === 'core.template_allow_change' ? true : 'tibiacom'; }
+	function getSession(string $key) { global $session; return $session[$key] ?? false; }
+	function setSession(string $key, $value): void { global $session; $session[$key] = $value; }
+	define('SERVER_URL', 'http://localhost:8080/');
+	$_SERVER['REQUEST_URI'] = '/';
+	$_GET = json_decode((string)base64_decode((string)($argv[2] ?? '')), true) ?: [];
+	$src = (string)file_get_contents($root . '/website/system/template.php');
+	$a = strpos($src, "\$template_name = setting('core.template');");
+	$b = strpos($src, '$themes = Plugins::getThemes();');
+	if ($a === false || $b === false) {
+		exit("template.php's switch block not found\n");
+	}
+	eval(substr($src, $a, $b - $a));
+	echo json_encode(['template' => $template_name, 'session' => $session['template'] ?? null]);
+	exit;
+}
+
 if (($argv[1] ?? '') === '--helper') {
 	chdir($root . '/website');
 	require 'common.php';
@@ -342,6 +365,32 @@ foreach ($arrayProbes as [$method, $path, $fields]) {
 	}
 }
 p5_check($crashed === [], 'fields sent as arrays never crash a page (' . count($arrayProbes) . ' forms and pages)' . ($crashed ? ': ' . implode(', ', $crashed) : ''));
+
+// --- 12. The theme switch (?template=) checks the name it is given (Phase 5 chat 1 finding (5)) --------------------
+// Switching is off on our site (the bootstrap), so first that the site ignores it; then the code itself with it on.
+[$s, , $b] = p5_http('GET', '/?template=kathrine');
+p5_check($s === 200 && str_contains($b, 'lunaris.css'), '?template= is ignored on our site (switching off): the page keeps our theme');
+$switch = static function (array $get, string $session = ''): array {
+	// base64: the Windows shell would mangle quotes and backslashes in the arguments
+	$args = base64_encode(json_encode($get)) . ' ' . (base64_encode($session) ?: '-');
+	$out = (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --template-switch ' . $args . ' 2>&1');
+	return json_decode($out, true) ?: ['error' => trim($out)];
+};
+$r = $switch(['template' => 'tibiacom']);
+p5_check(($r['template'] ?? '') === 'tibiacom' && ($r['session'] ?? '') === 'tibiacom', 'switching on: a plain theme name is taken and remembered');
+$refused = [];
+foreach (['../../system', 'a\\b', 'tibia[com]', 'x`y', 'a b', '', str_repeat('a', 65)] as $bad) {
+	$r = $switch(['template' => $bad]);
+	if (($r['template'] ?? '') !== 'tibiacom' || ($r['session'] ?? null) !== null) {
+		$refused[] = $bad;
+	}
+}
+p5_check($refused === [], 'switching on: a name with other characters (path, backslash, brackets, backtick, space, empty, too long) is never taken' . ($refused ? ': ' . implode(' | ', $refused) : ''));
+$r = $switch(['template' => ['tibiacom']]);
+p5_check(($r['template'] ?? '') === 'tibiacom' && ($r['session'] ?? null) === null && !isset($r['error']), 'switching on: ?template[]= (an array) is ignored without an error');
+$r = $switch([], 'evil\\[1]');
+$r2 = $switch([], 'other-theme');
+p5_check(($r['template'] ?? '') === 'tibiacom' && ($r2['template'] ?? '') === 'other-theme', 'switching on: a remembered name is checked the same way (a plain one is used, a bad one ignored)');
 
 echo $failed ? "$failed check(s) failed\n" : "all checks passed\n";
 exit($failed ? 1 : 0);
