@@ -40,95 +40,76 @@ function ForgeMonster:getTimeLeftToChangeMonster(creature)
 	return 0
 end
 
+-- TibiaOT (forge chat, 2026-10-04): dust as in real Tibia (TibiaWiki "Fiendish and Influenced Creatures"). The killer
+-- (or the summon's master) gets 1 to 3 dust a stack, and every member of its party who has a logout block and stands
+-- within shared experience range of the creature (30 squares, the same floor or one above or below) gets the same
+-- amount; only Premium characters get dust. Canary gave every member of a party with shared experience switched on a
+-- roll of their own wherever they were (a member resting in a depot or another town got dust from every kill), and in
+-- a party without it, nobody but the killer
+local DUST_SHARE_RANGE = 30
+
+local function giveForgeDust(player, amount)
+	local totalDusts = player:getForgeDusts()
+	local limitDusts = player:getForgeDustLevel()
+	if totalDusts < limitDusts then
+		-- (the amount really added: the limit can cut it)
+		local given = math.min(amount, limitDusts - totalDusts)
+		player:addForgeDusts(given)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You received " .. given .. " dust for the Exaltation Forge. You now have " .. player:getForgeDusts() .. " out of a maximum of " .. limitDusts .. " dust.")
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You did not receive " .. amount .. " dust" .. " for the Exaltation Forge because you have already reached the maximum of " .. limitDusts .. " dust.")
+	end
+end
+
+-- the players who get a forge creature's dust: the killer, and its party's members with a logout block within range
+function ForgeMonster.dustReceivers(creature, playerKiller)
+	local receivers = { playerKiller }
+	local party = playerKiller:getParty()
+	if not party then
+		return receivers
+	end
+	local position = creature:getPosition()
+	local members = party:getMembers() or {}
+	members[#members + 1] = party:getLeader()
+	local seen = { [playerKiller:getId()] = true }
+	for _, member in ipairs(members) do
+		if member and not seen[member:getId()] then
+			seen[member:getId()] = true
+			local where = member:getPosition()
+			if where and math.abs(where.z - position.z) <= 1 and math.abs(where.x - position.x) <= DUST_SHARE_RANGE and math.abs(where.y - position.y) <= DUST_SHARE_RANGE and member:hasCondition(CONDITION_INFIGHT) then
+				receivers[#receivers + 1] = member
+			end
+		end
+	end
+	return receivers
+end
+
 function ForgeMonster:onDeath(creature, corpse, killer, mostDamageKiller, unjustified, mostDamageUnjustified)
 	if not creature then
 		return true
 	end
 
-	local forgeAmountMultiplier = (configManager.getFloat(configKeys.FORGE_AMOUNT_MULTIPLIER) or 3)
-
 	local stack = creature:getForgeStack()
-	if stack > 0 then
-		local party = nil
-		if killer then
-			if killer:isPlayer() then
-				party = killer:getParty()
-			elseif killer:getMaster() and killer:getMaster():isPlayer() then
-				party = killer:getMaster():getParty()
-			end
-		end
+	if stack <= 0 or not killer then
+		return true
+	end
 
-		if party and party:isSharedExperienceEnabled() then
-			local killers = { party:getLeader() }
-			local partyMembers = party:getMembers()
+	local playerKiller = nil
+	if killer:isPlayer() then
+		playerKiller = killer
+	elseif killer:getMaster() and killer:getMaster():isPlayer() then
+		playerKiller = killer:getMaster()
+	end
+	if not playerKiller then
+		return true
+	end
 
-			for i = 1, #partyMembers do
-				local member = partyMembers[i]
-				if member and member:isPlayer() then
-					if not table.contains(killers, member) then
-						table.insert(killers, member)
-					end
-				end
-			end
-
-			for i = 1, #killers do
-				local playerKiller = killers[i]
-				if playerKiller then
-					-- Each stack can multiplied from 1x to 3x
-					-- Example monster with 5 stack and system randomize multiplier 3x, players will receive 15x dusts
-
-					local amount = math.random(stack, forgeAmountMultiplier * stack)
-
-					local totalDusts = playerKiller:getForgeDusts()
-					local limitDusts = playerKiller:getForgeDustLevel()
-
-					if totalDusts < limitDusts then
-						if totalDusts + amount > limitDusts then
-							playerKiller:addForgeDusts(limitDusts - totalDusts)
-						else
-							playerKiller:addForgeDusts(amount)
-						end
-
-						local actualTotalDusts = playerKiller:getForgeDusts()
-						playerKiller:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You received " .. amount .. " dust" .. " for the Exaltation Forge. You now have " .. actualTotalDusts .. " out of a maximum of " .. limitDusts .. " dusts.")
-					else
-						playerKiller:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You did not receive " .. amount .. " dust" .. " for the Exaltation Forge because you have already reached the maximum of " .. limitDusts .. " dust.")
-					end
-				end
-			end
-		else
-			local playerKiller = nil
-
-			if killer then
-				if killer:isPlayer() then
-					playerKiller = killer
-				elseif killer:getMaster() and killer:getMaster():isPlayer() then
-					playerKiller = killer:getMaster()
-				end
-			end
-
-			if playerKiller then
-				-- Each stack can multiplied from 1x to 3x
-				-- Example monster with 5 stack and system randomize multiplier 3x, players will receive 15x dusts
-
-				local amount = math.random(stack, forgeAmountMultiplier * stack)
-
-				local totalDusts = playerKiller:getForgeDusts()
-				local limitDusts = playerKiller:getForgeDustLevel()
-
-				if totalDusts < limitDusts then
-					if totalDusts + amount > limitDusts then
-						playerKiller:addForgeDusts(limitDusts - totalDusts)
-					else
-						playerKiller:addForgeDusts(amount)
-					end
-
-					local actualTotalDusts = playerKiller:getForgeDusts()
-					playerKiller:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You received " .. amount .. " dust" .. " for the Exaltation Forge. You now have " .. actualTotalDusts .. " out of a maximum of " .. limitDusts .. " dusts.")
-				else
-					playerKiller:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You did not receive " .. amount .. " dust" .. " for the Exaltation Forge because you have already reached the maximum of " .. limitDusts .. " dust.")
-				end
-			end
+	-- one roll for everyone: each stack 1 to 3 dust (a fiendish creature counts as 15 stacks)
+	local forgeAmountMultiplier = (configManager.getFloat(configKeys.FORGE_AMOUNT_MULTIPLIER) or 3)
+	local amount = math.random(stack, forgeAmountMultiplier * stack)
+	for _, player in ipairs(ForgeMonster.dustReceivers(creature, playerKiller)) do
+		if player:isPremium() then
+			giveForgeDust(player, amount)
 		end
 	end
 	return true
