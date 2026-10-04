@@ -331,6 +331,323 @@ local function round1()
 	return t + 4
 end
 
+-- ------------------------------------------------------------------------------------------------- round 2: engine
+-- The server sets each scene and says "[forge-suite] go <n>"; the request goes out 0.3 s later, as a modified client
+-- could send it (g_game.forgeRequest takes any values), and the server compares the character's items, dust and gold
+-- (p4_forge_suite.lua). Here: the refusal the server showed, or the forge result it sent.
+local serverErrors = {} -- g_game.onServerError: { at, code, text }
+local forgeResults = {} -- g_game.forgeResultData: { at, data }
+local histories = {} -- g_game.onBrowseForgeHistory: { at, page, lastPage, list (copies) }
+
+local AT_FORGE = 'You can only fuse or transfer items at an exaltation forge.'
+local CONVERGENCE_FUSION = 'A convergence fusion needs two items of classification 4 for the same body slot.'
+local function fuse(first, tier, second, convergence)
+	return function()
+		g_game.forgeRequest(0, convergence and true or false, first, tier, second, false, false)
+	end
+end
+local function transfer(donor, tier, receiver, convergence)
+	return function()
+		g_game.forgeRequest(1, convergence and true or false, donor, tier, receiver, false, false)
+	end
+end
+local round2Cases = {
+	{ 'r2_no_session', fuse(34092, 0, 34092), AT_FORGE },
+	{ 'r2_too_far', fuse(34092, 0, 34092), AT_FORGE },
+	{ 'r2_conversion_anywhere', function() g_game.forgeRequest(2) end, false },
+	{ 'r2_fusion_two_kinds', fuse(34092, 0, 34093), 'A fusion needs two items of the same kind and tier.' },
+	{ 'r2_convergence_class2', fuse(821, 0, 821, true), CONVERGENCE_FUSION },
+	{ 'r2_convergence_two_slots', fuse(34092, 0, 34097, true), CONVERGENCE_FUSION },
+	{ 'r2_fusion_no_classification', fuse(3003, 0, 3003), 'This item cannot reach a higher tier.' },
+	{ 'r2_convergence_transfer_class2', transfer(812, 2, 821, true), 'A convergence transfer needs items of classification 4.' },
+	{ 'r2_transfer_class4_to_class1', transfer(28720, 2, 3557), 'A transfer needs two items of the same classification.' },
+	{ 'r2_transfer_two_slots', transfer(28720, 2, 34097), 'A transfer needs two items for the same body slot.' },
+	{ 'r2_fusion_past_class_max', fuse(812, 2, 812), 'This item cannot reach a higher tier.' },
+	{ 'r2_fusion', fuse(34092, 0, 34092), 'result' },
+	{ 'r2_convergence_fusion', fuse(34092, 0, 34093, true), 'result' },
+	{ 'r2_transfer', transfer(28720, 2, 34092), 'result' },
+	{ 'r2_convergence_transfer', transfer(28720, 2, 34097, true), 'result' },
+	{ 'r2_transfer_class2', transfer(812, 2, 821), 'result' },
+	{ 'r2_conversions_no_capacity', function()
+		g_game.forgeRequest(2)
+		scheduleEvent(function()
+			g_game.forgeRequest(3)
+		end, 400)
+	end, 'There is no room for the' },
+}
+
+local function since(from)
+	local list = {}
+	for _, entry in ipairs(serverErrors) do
+		if entry.at >= from then
+			list[#list + 1] = entry.text
+		end
+	end
+	return list
+end
+
+local function runCase(n)
+	local case = round2Cases[n]
+	if not case then
+		-- the burst: a normal fusion every 260 ms for about 11 s, with 99 dust (the server reopens the forge meanwhile)
+		local startedAt = now()
+		for i = 0, 39 do
+			scheduleEvent(function()
+				g_game.forgeRequest(0, false, 34092, 0, 34092, false, false)
+			end, i * 260)
+		end
+		scheduleEvent(function()
+			local dust, other = 0, {}
+			for _, text in ipairs(since(startedAt)) do
+				if text == 'You need 100 dust for this fusion.' then
+					dust = dust + 1
+				elseif text ~= AT_FORGE and text ~= 'You are exhausted.' then
+					other[#other + 1] = text
+				end
+			end
+			local resultCount = 0
+			for _, entry in ipairs(forgeResults) do
+				if entry.at >= startedAt then
+					resultCount = resultCount + 1
+				end
+			end
+			result('r2_burst_client', dust >= 25 and resultCount == 0 and #other == 0,
+				string.format('40 fusions sent with 99 dust: %d refused for the dust, %d results%s', dust, resultCount,
+					#other > 0 and ('; other messages: ' .. table.concat(other, ' | ')) or ''))
+			-- the history of round 2 (E3 dates, E10 convergence rows, E15 texts)
+			g_game.sendForgeBrowseHistoryRequest(0)
+		end, 40 * 260 + 600)
+		return
+	end
+	local name, send, expected = case[1], case[2], case[3]
+	local sentAt = now()
+	log('request ' .. name)
+	send()
+	scheduleEvent(function()
+		local refusals = since(sentAt)
+		local gotResult = false
+		for _, entry in ipairs(forgeResults) do
+			if entry.at >= sentAt then
+				gotResult = true
+			end
+		end
+		if expected == 'result' then
+			result(name .. '_client', gotResult and #refusals == 0, gotResult and 'the forge result arrived' or
+				('no result; server said: ' .. table.concat(refusals, ' | ')))
+		elseif expected == false then
+			result(name .. '_client', #refusals == 0 and not gotResult, #refusals == 0 and 'no refusal' or ('refused: ' .. table.concat(refusals, ' | ')))
+		else
+			local found = false
+			for _, text in ipairs(refusals) do
+				if text:sub(1, #expected) == expected then
+					found = true
+				end
+			end
+			result(name .. '_client', found and not gotResult, found and ('refused: ' .. expected) or
+				('expected "' .. expected .. '", got: ' .. (#refusals > 0 and table.concat(refusals, ' | ') or 'nothing')))
+		end
+	end, 2400)
+end
+
+-- ------------------------------------------------------------------------------------------------- round 3: engine-wide
+local talks = {} -- g_game.onTalk: { at, name, mode, message }
+local openForges = {} -- g_game.onOpenForge: { at, fusionCount }
+local forgeDatas = {} -- g_game.forgeData (0x86): { at }
+local balanceChanges = {} -- g_game.onResourcesBalanceChange: { at }
+local marketEnters = {} -- g_game.onMarketEnter: { at }
+local miscStats = {} -- g_game.onCyclopediaCharacterMiscStats: { at, data }
+local expectedPairs
+
+local function countSince(list, from)
+	local n = 0
+	for _, entry in ipairs(list) do
+		if entry.at >= from then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+local function balance(kind)
+	local player = g_game.getLocalPlayer()
+	return player and player:getResourceBalance(kind) or -1
+end
+
+local round3Cases = {
+	-- 101: speech while paralysed: a step sets the walk delay, then a chat line and a spell inside it (#4058)
+	function(goAt)
+		g_game.walk(Directions.South)
+		scheduleEvent(function()
+			g_game.talk('forge-suite speech test')
+		end, 500)
+		scheduleEvent(function()
+			g_game.talk('exura ico')
+		end, 900)
+		scheduleEvent(function()
+			local heard = false
+			local me = g_game.getCharacterName()
+			for _, entry in ipairs(talks) do
+				if entry.at >= goAt and entry.name == me and entry.message == 'forge-suite speech test' then
+					heard = true
+				end
+			end
+			result('r3_speech_paralysed_client', heard, heard and 'the chat line said in the walk delay arrived (it was dropped)' or
+				'the chat line said in the walk delay never came back')
+		end, 3000)
+	end,
+	-- 102: a prey card's and a task point's balance updates must not zero the dust, slivers and cores (e03)
+	function(goAt)
+		local before
+		scheduleEvent(function()
+			before = string.format('dust %s, slivers %s, cores %s', tostring(balance(ResourceTypes.FORGE_DUST)),
+				tostring(balance(ResourceTypes.FORGE_SLIVER)), tostring(balance(ResourceTypes.FORGE_CORES)))
+		end, 400)
+		scheduleEvent(function()
+			local dust, slivers, cores = balance(ResourceTypes.FORGE_DUST), balance(ResourceTypes.FORGE_SLIVER), balance(ResourceTypes.FORGE_CORES)
+			result('r3_balances_after_prey_card', dust == 200 and slivers == 77 and cores == 5,
+				string.format('before: %s; after the prey card and the task point: dust %s, slivers %s, cores %s (200, 77, 5 expected: all three became 0)',
+					tostring(before), tostring(dust), tostring(slivers), tostring(cores)))
+		end, 2600)
+	end,
+	-- 103: 1,000 gold added in 10 stacks: no forge price table, a few balance messages (e11)
+	function(goAt)
+		scheduleEvent(function()
+			local datas, changes = countSince(forgeDatas, goAt), countSince(balanceChanges, goAt)
+			local gold = balance(ResourceTypes.GOLD_EQUIPPED)
+			result('r3_item_balance_updates', datas == 0 and changes >= 1 and changes <= 6 and gold == 1000,
+				string.format('after 10 stacks: %d forge price tables (was one per stack), %d balance messages (was 11 per stack), gold %s',
+					datas, changes, tostring(gold)))
+		end, 2800)
+	end,
+	-- 104: the Cyclopedia's transcendence with tier 2 legs worn (e14): the equipment value arrived as 0
+	function(goAt)
+		scheduleEvent(function()
+			local cyclopedia = modules.game_cyclopedia
+			local handler = cyclopedia and cyclopedia.onCyclopediaCharacterMiscStats
+			if handler then
+				disconnect(g_game, { onCyclopediaCharacterMiscStats = handler })
+			end
+			g_game.requestCharacterInfo(0, CyclopediaCharacterInfoTypes.Miscstats)
+			scheduleEvent(function()
+				if handler then
+					connect(g_game, { onCyclopediaCharacterMiscStats = handler })
+				end
+			end, 1500)
+		end, 800)
+		scheduleEvent(function()
+			local entry = miscStats[#miscStats]
+			local d = entry and entry.at >= goAt and entry.data
+			if not d then
+				result('r3_cyclopedia_transcendence', false, 'no misc stats arrived')
+				return
+			end
+			local ok = (d.dodgeBase or 0) > 0 and (d.dodgeWheel or 1) == 0 and (d.dodgeTotal or 0) >= (d.dodgeBase or 0)
+			result('r3_cyclopedia_transcendence', ok, string.format('transcendence total %s, equipment %s, bonus %s, wheel %s',
+				tostring(d.dodgeTotal), tostring(d.dodgeBase), tostring(d.dodgeBonus), tostring(d.dodgeWheel)))
+		end, 3200)
+	end,
+	-- 105: a forge list past 255 fusable pairs (e03): every one arrives, and the message after it too ("go" itself)
+	function(goAt)
+		scheduleEvent(function()
+			local entry = openForges[#openForges]
+			local count = entry and entry.at >= goAt - 1500 and entry.fusionCount
+			result('r3_big_forge_list', count ~= nil and expectedPairs ~= nil and count == expectedPairs,
+				string.format('the forge list had %s fusable pairs, the server made %s (a one-byte count wrapped past 255)', tostring(count),
+					tostring(expectedPairs)))
+		end, 1500)
+	end,
+	-- 106: the dust limit raised from 300 (forgeMaxDust 325, D62), then refused at 325
+	function(goAt)
+		scheduleEvent(function()
+			g_game.forgeRequest(4)
+		end, 300)
+		scheduleEvent(function()
+			g_game.forgeRequest(4)
+		end, 4600)
+		scheduleEvent(function()
+			local found = false
+			for _, text in ipairs(since(goAt + 4000)) do
+				if text == 'Your dust limit is already at its maximum.' then
+					found = true
+				end
+			end
+			result('r3_dust_limit_maximum', found, found and 'refused at 325: "Your dust limit is already at its maximum."' or
+				('no refusal at 325: ' .. table.concat(since(goAt + 4000), ' | ')))
+		end, 5600)
+	end,
+	-- 107: the dust maths, server only
+	function()
+	end,
+	-- 108: Soulshanks in the Store inbox: not listed, and a fusion of them refused (e15)
+	function(goAt)
+		local requestAt
+		scheduleEvent(function()
+			requestAt = now()
+			g_game.forgeRequest(0, false, 34092, 0, 34092, false, false)
+		end, 1000)
+		scheduleEvent(function()
+			local entry = openForges[#openForges]
+			local listed = entry and entry.at >= goAt - 1500 and entry.fusionCount
+			local refused = #since(requestAt or goAt) > 0
+			local resultCount = 0
+			for _, r in ipairs(forgeResults) do
+				if r.at >= (requestAt or goAt) then
+					resultCount = resultCount + 1
+				end
+			end
+			result('r3_store_inbox', listed == 0 and refused and resultCount == 0, string.format('fusion list %s (0 expected), the fusion %s',
+				tostring(listed), (refused and resultCount == 0) and 'refused' or 'not refused'))
+		end, 3000)
+	end,
+}
+
+local function onGo(n)
+	scheduleEvent(function()
+		local ok, err
+		if n > 100 then
+			ok, err = pcall(round3Cases[n - 100] or function() end, now())
+		else
+			ok, err = pcall(runCase, n)
+		end
+		if not ok then
+			result('case_' .. n, false, 'error ' .. tostring(err))
+		end
+	end, 300)
+end
+
+-- the history of round 2, newest first: dates in seconds (E3), the convergence fusion "Successful" (E10), a transfer's
+-- real costs and receiver (E15)
+local function checkHistory(entry)
+	local list = entry.list
+	local nowSeconds = os.time()
+	local dated, badDates = 0, {}
+	for _, row in ipairs(list) do
+		local seconds = tonumber(row.createdAt)
+		if seconds and math.abs(seconds - nowSeconds) <= 900 then
+			dated = dated + 1
+		else
+			badDates[#badDates + 1] = tostring(row.createdAt)
+		end
+	end
+	result('r2_history_dates', #list > 0 and dated == #list, string.format('%d rows, %d dated within 15 minutes of now%s', #list,
+		dated, #badDates > 0 and ('; not: ' .. table.concat(badDates, ', ')) or ''))
+	local convergence, transferText
+	for _, row in ipairs(list) do
+		local text = row.description or ''
+		if row.actionType == 0 and text:find('(convergence)', 1, true) and not convergence then
+			convergence = text
+		end
+		if row.actionType == 1 and text:lower():find('magma legs', 1, true) and not transferText then
+			transferText = text
+		end
+	end
+	result('r2_history_convergence_success', convergence ~= nil and convergence:sub(1, 10) == 'Successful',
+		convergence and convergence:sub(1, 60) or 'no convergence fusion row')
+	local ok = transferText and transferText:find('100 dust', 1, true) and transferText:find('1 core<', 1, true) and
+		transferText:lower():find('second item: magma legs, tier 1', 1, true)
+	result('r2_history_transfer_text', ok and true or false, transferText and transferText:gsub('<[^>]+>', ' '):gsub('%s+', ' '):sub(1, 220) or 'no transfer row')
+end
+
 -- ------------------------------------------------------------------------------------------------- the end
 local function finish(seconds)
 	at(seconds, function()
@@ -347,7 +664,19 @@ local function finish(seconds)
 end
 
 local function runPlan()
-	finish(round1())
+	round1()
+	-- round 2 runs on the server's "go" messages (onGo); its history check comes about 12 s after the burst started.
+	-- The server's timeline: round 2 from T+52, 17 cases 4 s apart, then the burst (forge_suite's DONE after it)
+	check(52 + 17 * 4 + 16, 'r2_history', function()
+		local entry = histories[#histories]
+		if not entry then
+			return false, 'no forge history arrived'
+		end
+		checkHistory(entry)
+		return true, string.format('page %d of %d, %d rows', entry.page, entry.lastPage, #entry.list)
+	end)
+	-- round 3 runs on the server's "go 101".."go 108" from T+140, 6 s apart (its last check about 3 s after go 108)
+	finish(140 + 8 * 6 + 6)
 	table.sort(plan, function(a, b)
 		return a.at < b.at
 	end)
@@ -415,7 +744,47 @@ function LunarisForgeSuite.init()
 		onTextMessage = function(mode, message)
 			if type(message) == 'string' then
 				texts[#texts + 1] = { at = now(), text = message }
+				local n = message:match('^%[forge%-suite%] go (%d+)$')
+				if n then
+					onGo(tonumber(n))
+				end
+				local expect = message:match('^%[forge%-suite%] expect (%d+)$')
+				if expect then
+					expectedPairs = tonumber(expect)
+				end
 			end
+		end,
+		onServerError = function(code, text)
+			serverErrors[#serverErrors + 1] = { at = now(), code = code, text = tostring(text) }
+		end,
+		forgeResultData = function(data)
+			forgeResults[#forgeResults + 1] = { at = now(), data = data }
+		end,
+		-- (connected before the forge window's own handler, which rewrites the rows in place: copies of the raw rows)
+		onBrowseForgeHistory = function(page, lastPage, count, list)
+			local copy = {}
+			for i, row in ipairs(list or {}) do
+				copy[i] = { createdAt = row.createdAt, actionType = row.actionType, description = row.description, bonus = row.bonus }
+			end
+			histories[#histories + 1] = { at = now(), page = page, lastPage = lastPage, list = copy }
+		end,
+		onTalk = function(name, level, mode, message)
+			talks[#talks + 1] = { at = now(), name = name, mode = mode, message = message }
+		end,
+		onOpenForge = function(data)
+			openForges[#openForges + 1] = { at = now(), fusionCount = data and data.fusionItems and #data.fusionItems or -1 }
+		end,
+		forgeData = function()
+			forgeDatas[#forgeDatas + 1] = { at = now() }
+		end,
+		onResourcesBalanceChange = function()
+			balanceChanges[#balanceChanges + 1] = { at = now() }
+		end,
+		onMarketEnter = function()
+			marketEnters[#marketEnters + 1] = { at = now() }
+		end,
+		onCyclopediaCharacterMiscStats = function(data)
+			miscStats[#miscStats + 1] = { at = now(), data = data }
 		end,
 	})
 	scheduleEvent(function()

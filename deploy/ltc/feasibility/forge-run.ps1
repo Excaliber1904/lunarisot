@@ -12,7 +12,7 @@
 # -RestoreOnly: a run that ended with "Forge Tester NOT put back" kept its copies (forge_suite_* tables); this puts them
 # back once the character is out of the game (the runner refuses to start while such copies exist).
 # -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in).
-param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 110)
+param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 245)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\forge\LunarisClient" }
@@ -44,7 +44,7 @@ function Test-Copies { (Invoke-Sql "SELECT COUNT(*) FROM information_schema.tabl
 function Restore-Character([string]$id) {
 	for ($i = 0; $i -lt 60 -and (Test-Online); $i++) { Start-Sleep 2 }
 	if (Test-Online) { throw "$name is still online (log it out, then forge-run.ps1 -RestoreOnly)" }
-	$cols = 'level,vocation,health,healthmax,experience,maglevel,mana,manamax,manaspent,soul,town_id,posx,posy,posz,conditions,cap,stamina,balance,forge_dusts,forge_dust_level,skill_fist,skill_fist_tries,skill_club,skill_club_tries,skill_sword,skill_sword_tries,skill_axe,skill_axe_tries,skill_dist,skill_dist_tries,skill_shielding,skill_shielding_tries,skill_fishing,skill_fishing_tries' -split ','
+	$cols = 'level,vocation,health,healthmax,experience,maglevel,mana,manamax,manaspent,soul,town_id,posx,posy,posz,conditions,cap,stamina,balance,forge_dusts,forge_dust_level,prey_wildcard,task_points,skill_fist,skill_fist_tries,skill_club,skill_club_tries,skill_sword,skill_sword_tries,skill_axe,skill_axe_tries,skill_dist,skill_dist_tries,skill_shielding,skill_shielding_tries,skill_fishing,skill_fishing_tries' -split ','
 	$set = ($cols | ForEach-Object { "p.$_ = s.$_" }) -join ', '
 	Invoke-Sql "UPDATE players p JOIN forge_suite_players s ON s.id = p.id SET $set WHERE p.id = $id; DELETE FROM player_items WHERE player_id = $id; INSERT INTO player_items SELECT * FROM forge_suite_items; DELETE FROM player_storage WHERE player_id = $id; INSERT INTO player_storage SELECT * FROM forge_suite_storage; DELETE FROM forge_history WHERE player_id = $id; INSERT INTO forge_history SELECT * FROM forge_suite_history"
 	$check = Invoke-Sql "SELECT (SELECT COUNT(*) FROM player_items WHERE player_id = $id) - (SELECT COUNT(*) FROM forge_suite_items), (SELECT COUNT(*) FROM player_storage WHERE player_id = $id) - (SELECT COUNT(*) FROM forge_suite_storage), (SELECT COUNT(*) FROM forge_history WHERE player_id = $id) - (SELECT COUNT(*) FROM forge_suite_history), (SELECT CONCAT(level, ' ', balance, ' ', forge_dusts, '/', forge_dust_level) FROM players WHERE id = $id)"
