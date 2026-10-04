@@ -1,0 +1,86 @@
+# VPS Deploy Chat (Phase 6): LunarisOT on the new server
+
+Copy everything below the line into a new chat (Opus, high effort). The owner is present: ask before anything
+outward-facing (DNS, firewall, purchases, public posts) and confirm each step on the server.
+
+---
+
+You are putting LunarisOT on its new server, carefully and step by step, with the owner present. Quality over speed:
+nothing is done until it is tested, and every step must be easy to undo.
+
+## Where things stand (2026-10-04)
+
+- **The server:** OVHcloud RISE-GAME-1 (bare metal, Ryzen 5 5600X 6c/12t, 32 GB ECC, 2 x 512 GB NVMe soft RAID 1),
+  Vint Hill (US East), monthly, order #9060485. Name `ns1009207.ip-135-148-136.us`, **IPv4 135.148.136.8**, IPv6
+  2604:2dc0:100:4008::/64. **Ubuntu Server 24.04 LTS** installed by OVH (partitions: `/boot` 1 GB RAID 1, `/` 475 GB
+  RAID 1, swap 2 x 512 MB), hostname `lunarisot`. **Login: `ssh ubuntu@135.148.136.8`** with the owner's key
+  (`~/.ssh/id_ed25519` on this PC, passphrase in the owner's password manager; OVH's Ubuntu user is `ubuntu`, not
+  root). OVH's Anti-DDoS shows "Automatic"; the Edge Network Firewall is off and the Game firewall "available" (not set
+  up yet). TCP 22 answers from this PC.
+- **The domain:** lunarisot.com at Cloudflare, **no A record yet**. Its mail is Google Workspace (MX, SPF, DKIM
+  `google._domainkey`, DMARC): never touch those records.
+- **Why the host:** `deploy/HOSTING-RESEARCH.md` (the morning update: OVH picked, Tempest the fallback).
+- **Payments:** PayPal and Stripe accounts open and tested in their sandboxes on this PC (D64: Stripe Managed
+  Payments). Stripe's "Get Stripe Verified" waits for lunarisot.com to be online. Live keys and live webhooks go on the
+  VPS only, at go-live, never on this PC. **Never run the public site in sandbox mode** (`deploy/payments.example.php`:
+  sandbox orders credit real Lunari): on the VPS the providers stay **off** until go-live.
+- **Android paused (D66, client launch chat):** no APKs in the bundle; that chat changes `deploy/build-bundle.ps1`.
+
+## Read first
+
+`memory` (MEMORY.md, especially vps-deploy-ops, payments-providers, tibiaot-project-basics, owner-reminders),
+`deploy/LAUNCH-PLAN.md` (Owner to-do, Phase 6 rows, the session log's last rows), `deploy/DEPLOY.md` (all of it),
+`deploy/HOSTING-RESEARCH.md` ("First Steps", the morning update), `deploy/WHEEL-ENGINE-PLAN.md` sections 2, 5, 7, 8,
+`deploy/canary/` (build-canary.ps1, `fixes/*.diff`: 52 engine diffs), `deploy/linux/install.sh`,
+`deploy/OVERNIGHT-REPORT-2026-10-04.md` (what install.sh, backup/restore and the health check do now),
+`deploy/LAUNCH-DAY.md` (maintenance mode, the closed periods) and `deploy/LAUNCH-TIMELINE.md` (beta opens Sat 14 Nov).
+
+At the start: list the owner's open to-dos briefly (memory: owner-reminders), then `ListAgents` and message the busy
+chats (the client launch chat changes `build-bundle.ps1`; wait for its commits before building the bundle).
+
+## The work, in order
+
+1. **Access.** The owner logs in once (`ssh ubuntu@135.148.136.8`, "yes" to the fingerprint, the passphrase). To let
+   you run commands on the server, offer the owner Windows' ssh-agent (the owner runs it: the "OpenSSH Authentication
+   Agent" service on automatic, then `ssh-add`), so the key is unlocked for this Windows session only; otherwise the
+   owner pastes your commands. Never ask for the passphrase or any password in the chat.
+2. **Our Canary build on the VPS** (tracker row "Our own Canary build on the VPS"; WHEEL-ENGINE-PLAN section 5): add the
+   "build ours" step to `install.sh`: Canary's documented Ubuntu 24.04 packages, vcpkg at Canary's baseline, the v3.6.1
+   source the bundle carries, our `deploy/canary/fixes/*.diff` applied in name order (stop when one no longer
+   applies), `-DTOGGLE_BIN_FOLDER=ON`, built as a normal user, the exe replaced only when its checksum changed, the
+   official release kept as the fallback. Test what can be tested on this PC first (shellcheck, a harness like the
+   overnight install checks), then on the VPS. Show the owner the downloads it needs (official sources only) first.
+3. **DNS:** with the owner, in Cloudflare: an A record `lunarisot.com` -> 135.148.136.8, **DNS only (grey cloud)** for
+   the first install (simpler, and certbot reaches the server directly); check it resolves.
+4. **The bundle and the install:** `deploy\build-bundle.ps1 -Domain lunarisot.com` (it also points the clients at
+   `https://lunarisot.com/login.php`: coordinate with the client launch chat), `scp` it, unpack into an empty folder,
+   `sudo bash install.sh --domain lunarisot.com --email support@lunarisot.com --admin-ip <the owner's home IP>`. The
+   installer prints the admin password: the owner keeps it (password manager), never in the chat or a file in git.
+5. **Closed until the beta:** the game in maintenance mode (LAUNCH-DAY.md 0.1), the payment providers off, until the
+   owner opens them. Decide with the owner what the website shows meanwhile (it is the launch countdown page today).
+6. **Check it all:** `sudo tibiaot status`, `sudo tibiaot health`, `sudo tibiaot drill`, a login test, the client
+   connecting with a GOD or test account (the owner), `scripts\page-check.ps1 -BaseUrl https://lunarisot.com` at 1280
+   and 375 px, `scripts\web-crawl-test.ps1` against the live site, `deploy\marketing\check-facts.php
+   --site=https://lunarisot.com`.
+7. **OVH's firewall** (HOSTING-RESEARCH "First Steps" 2): the Edge Network Firewall and the Game firewall for
+   135.148.136.8: allow TCP 7171, 7172, 80, 443, 22 and established TCP, deny the rest. Before turning it on, agree with
+   the owner how SSH stays reachable if the home IP changes (OVH's IPMI/KVM console is the way back in). Test every
+   port from this PC after each change.
+8. **Cloudflare:** the proxy (orange cloud) for the website once HTTPS works, SSL/TLS **Full (strict)**, the www
+   decision (DEPLOY.md step 2). Re-test the site.
+9. **With the owner:** Stripe's "Get Stripe Verified" (the site must show the name, what is sold, prices, Terms,
+   Refunds and contact); the SSH hardening by hand (DEPLOY.md "Security"); off-site backups to Cloudflare R2 and the copy
+   of `/etc/tibiaot/offsite.key` in the password manager (DEPLOY.md "Backups"); the staff webhook later, once the
+   Discord server exists.
+10. **Record it:** the tracker (Phase 6 rows, Owner to-do, a session-log row), DEPLOY.md where reality differed, PATCHES.md
+    for code, memory (vps-deploy-ops).
+
+## Rules
+
+- One commit per change (`tools\git\cmd\git.exe`, `commit --only` with a BOM-less message file; shared files
+  LAUNCH-PLAN.md and PATCHES.md: re-read before editing, only your rows; if another chat left unsaved rows there, stage
+  HEAD + your edits only: memory tibiaot-project-basics).
+- Never print or commit secrets (`credentials.env`, `payments.local.php`, keys, the admin password).
+- Ask before outward-facing steps (DNS, firewall, anything public); explain each server command in plain words.
+- Player-facing text: plain words, Title Case labels, "LunarisOT" (never "Lunara"), D32/D59 client names.
+- Anything not fixed on the spot goes into the tracker (memory: track-unfixed-findings).
