@@ -1,0 +1,102 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 36c4f40..0a3c55a 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -11003,6 +11003,19 @@ namespace {
+ 		}
+ 		return nullptr;
+ 	}
++
++	// A conversion's slivers or core go into the player's inventory, or the conversion does not happen: it is tried
++	// first. They were added with internalPlayerAddItem's default, which drops what does not fit on the floor where the
++	// player stands (a forge, or now anywhere), and the dust or slivers were taken all the same
++	ReturnValue addForgeOutput(const std::shared_ptr<Player> &player, const std::shared_ptr<Item> &item) {
++		if (!item) {
++			return RETURNVALUE_NOTPOSSIBLE;
++		}
++		if (const auto ret = g_game().internalAddItem(player, item, INDEX_WHEREEVER, 0, true); ret != RETURNVALUE_NOERROR) {
++			return ret;
++		}
++		return g_game().internalPlayerAddItem(player, item, false);
++	}
+ } // namespace
+ 
+ void Player::forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemId, uint8_t tier, uint16_t secondItemId, bool success, bool reduceTierLoss, bool convergence, uint8_t bonus, uint8_t coreCount) {
+@@ -11491,45 +11504,37 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
+ 		auto dusts = getForgeDusts();
+ 		auto cost = static_cast<uint16_t>(g_configManager().getNumber(FORGE_COST_ONE_SLIVER) * g_configManager().getNumber(FORGE_SLIVER_AMOUNT));
+ 		if (cost > dusts) {
+-			g_logger().error("[{}] Not enough dust", __FUNCTION__);
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++			sendForgeErrorMessage(fmt::format("You need {} dust to make slivers.", cost));
+ 			return;
+ 		}
+ 
+ 		auto itemCount = static_cast<uint16_t>(g_configManager().getNumber(FORGE_SLIVER_AMOUNT));
+-		const auto &item = Item::CreateItem(ITEM_FORGE_SLIVER, itemCount);
+-		returnValue = g_game().internalPlayerAddItem(static_self_cast<Player>(), item);
++		returnValue = addForgeOutput(static_self_cast<Player>(), Item::CreateItem(ITEM_FORGE_SLIVER, itemCount));
+ 		if (returnValue != RETURNVALUE_NOERROR) {
+-			g_logger().error("Failed to add {} slivers to player with name {}", itemCount, getName());
+-			sendCancelMessage(getReturnMessage(returnValue));
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++			sendForgeErrorMessage(fmt::format("There is no room for the slivers: {}", getReturnMessage(returnValue)));
+ 			return;
+ 		}
+ 		history.cost = cost;
+-		history.gained = 3;
++		history.gained = itemCount;
+ 		setForgeDusts(dusts - cost);
+ 	} else if (actionType == ForgeAction_t::SLIVERSTOCORES) {
+ 		const auto &[sliverCount, coreCount] = getForgeSliversAndCores();
+ 		auto cost = static_cast<uint16_t>(g_configManager().getNumber(FORGE_CORE_COST));
+ 		if (cost > sliverCount) {
+-			g_logger().error("[{}] Not enough sliver", __FUNCTION__);
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++			sendForgeErrorMessage(fmt::format("You need {} slivers to make an exalted core.", cost));
+ 			return;
+ 		}
+ 
+-		if (!removeItemCountById(ITEM_FORGE_SLIVER, cost)) {
+-			g_logger().error("[{}] Failed to remove item 'id: {}, count {}' from player {}", __FUNCTION__, fmt::underlying(ITEM_FORGE_SLIVER), cost, getName());
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++		// the core first, then the slivers (a core that could not be added cost the slivers all the same)
++		returnValue = addForgeOutput(static_self_cast<Player>(), Item::CreateItem(ITEM_FORGE_CORE, 1));
++		if (returnValue != RETURNVALUE_NOERROR) {
++			sendForgeErrorMessage(fmt::format("There is no room for the exalted core: {}", getReturnMessage(returnValue)));
+ 			return;
+ 		}
+-
+-		if (const auto &item = Item::CreateItem(ITEM_FORGE_CORE, 1);
+-		    item) {
+-			returnValue = g_game().internalPlayerAddItem(static_self_cast<Player>(), item);
+-		}
+-		if (returnValue != RETURNVALUE_NOERROR) {
+-			g_logger().error("Failed to add one core to player with name {}", getName());
+-			sendCancelMessage(getReturnMessage(returnValue));
++		if (!removeItemCountById(ITEM_FORGE_SLIVER, cost)) {
++			g_logger().error("[{}] Failed to remove item 'id: {}, count {}' from player {}", __FUNCTION__, fmt::underlying(ITEM_FORGE_SLIVER), cost, getName());
++			// (the core goes again: it may have joined a stack, so by count)
++			removeItemCountById(ITEM_FORGE_CORE, 1);
+ 			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+ 			return;
+ 		}
+@@ -11539,16 +11544,14 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
+ 	} else {
+ 		auto dustLevel = getForgeDustLevel();
+ 		if (dustLevel >= g_configManager().getNumber(FORGE_MAX_DUST)) {
+-			g_logger().error("[{}] Maximum level reached", __FUNCTION__);
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++			sendForgeErrorMessage("Your dust limit is already at its maximum.");
+ 			return;
+ 		}
+ 
+ 		const auto upgradeCost = dustLevel - 75;
+ 		if (const auto dusts = getForgeDusts();
+ 		    upgradeCost > dusts) {
+-			g_logger().error("[{}] Not enough dust", __FUNCTION__);
+-			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
++			sendForgeErrorMessage(fmt::format("You need {} dust to raise your dust limit.", upgradeCost));
+ 			return;
+ 		}
+ 
