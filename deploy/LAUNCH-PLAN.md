@@ -30,6 +30,7 @@ complete on my end briefly"). A chat adds an item when it hands something over a
 | Card network marks (Visa, Mastercard, Amex: agreements on their sites) | Phase 5 row "Card network marks" |
 | PayPal approval for virtual currency (when opening the PayPal business account) | Phase 5 row "PayPal approval" |
 | Start the Exaltation Forge chat (`deploy/FORGE-CHAT-PROMPT.md`, max Opus): the client crashed in the forge, and it must be perfect before launch; engine changes approved (D60) | Wheel chat, 2026-10-03 (Phase 4 finding "the Lunaris Client crashed in the Exaltation Forge") |
+| Start the website background chat (`deploy/WEBSITE-BACKGROUND-AI-PROMPT.md`, max Opus): our night scene painted again with Figma Weave, more polished and detailed, keeping its identity (our moon, the castle and banner, the lake, the palette) | Wheel chat, 2026-10-03 (owner request) |
 | Back up the Android signing key (`deploy/ltc/ANDROID.md`) | Chat 5, 2026-10-01 |
 | A real Android phone test later (the VPS, or a phone over USB with `adb reverse`): the emulator test is done (wheel chat, 2026-10-03: the Helper by touch and a potion dragged onto its box, the wheel by touch, the update fix, a start-up crash found and fixed; pictures `logs/phone-20261003`) | Phase 4 Android APK row; Helper 2 chat (D53); wheel chat, 2026-10-03 |
 | Later: the payment providers' sandbox accounts (at the end); the host (Phase 6 recommendation, then you buy); pause your engine side project before the load tests; revisit D30 (health/experience) | Phase 4, Phase 2, Phase 6 rows; pre-phase requests |
