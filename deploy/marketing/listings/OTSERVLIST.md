@@ -44,7 +44,7 @@ RATES
 - Premium free for everyone, all blessings free up to level 50
 
 WHAT YOU GET
-- Quests, NPCs and bosses as in the real game, every change listed with its reason
+- Quests, NPCs and bosses built to match the real game, more restored every week; every change listed with its reason
 - Moon Hunts: 63 hunts with Moon Marks and a shop no coins can buy
 - Hall of Fame: the first to every level mark, 243 bosses and ten classic quests
 - An event every weekend from January, the Full Moon every month
@@ -52,7 +52,7 @@ WHAT YOU GET
 
 FAIR PLAY
 - Bots and cavebots banned, up to 2 characters online per person
-- VIP is comfort and looks only
+- VIP adds comfort, looks and +10% experience
 - No wipes after the launch
 
 Website: [website]

@@ -46,8 +46,8 @@ I run LunarisOT, a new Optional PvP world on the real map (client 15.11), Englis
 I'd like to invite you to play and stream it, if it fits your channel.
 
 What it is:
-- The real map, quests and bosses as in the real game, x50 → x80 → … → x1 stages.
-- Free premium for everyone; VIP is comfort and looks only.
+- The real map, quests and bosses built to match the real game, x50 → x80 → … → x1 stages.
+- Free premium for everyone; VIP adds comfort, looks and +10% experience.
 - Our own client (the Lunaris Client) with a Helper that attacks monsters only while you play. Bots are banned.
 - Moon Hunts with an earned-only shop, a Hall of Fame for the first to every boss, no wipes after the launch.
 

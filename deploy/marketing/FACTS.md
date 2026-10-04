@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:52 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:55 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -34,11 +34,11 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 
 | Fact | Value | Source |
 |---|---|---|
-| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:87 |
-| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:86 |
-| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:87 |
-| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:89 |
-| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:89 |
+| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:93 |
+| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:92 |
+| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:93 |
+| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:95 |
+| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:95 |
 | `client.pc-only` | PC clients only | website/plugins/lunaris-client/lib/Downloads.php:13 |
 
 - **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
@@ -150,16 +150,16 @@ save (`<t:1797073200>`) and the calendar's event times in the texts, so a mistyp
 | `party` | +20% / +30% / +60% / +100% | deploy/SERVER-INFO.md:18 |
 | `stamina.happy` | +50% between 42:00 and 39:00 | deploy/SERVER-INFO.md:40 |
 | `loyalty.points` | 7 a day | deploy/config-settings.lua:36 |
-| `loyalty.max` | +50% at 3,600 points (day 515) | deploy/SERVER-INFO.md:88 |
+| `loyalty.max` | +50% at 3,600 points (day 515) | deploy/SERVER-INFO.md:91 |
 | `house.offline` | 7 days | deploy/config-settings.lua:69 |
 | `house.auction` | 3 days | deploy/config-settings.lua:65 |
-| `house.rent` | every 7 days | deploy/SERVER-INFO.md:95 |
+| `house.rent` | every 7 days | deploy/SERVER-INFO.md:98 |
 | `idle` | 15 minutes | deploy/config-settings.lua:86 |
 | `spells` | learned automatically at their level | deploy/config-settings.lua:76 |
 | `autoloot` | opt-in | deploy/config-settings.lua:84 |
 | `prey.reroll` | 150 gold per level | deploy/config-settings.lua:90 |
-| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:130 |
-| `vocations` | five | deploy/SERVER-INFO.md:130 |
+| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:133 |
+| `vocations` | five | deploy/SERVER-INFO.md:133 |
 
 Say it like this: "Experience x50 at levels 1-8, x80 from 9 to 50, then lower by level down to x1 from level 1401;
 +50% up to level 50. Skills and magic x10 at the start, down to x2. Loot x1."
@@ -192,9 +192,9 @@ druid, monk.
 | `founder.halfmoon` | $49.99: 1,300 Lunari, Jousting Eagle, Lion of War | website/plugins/lunaris-payments/lib/offers.php:34 |
 | `founder.fullmoon` | $99.99: 2,700 Lunari, 30 days of VIP, Jousting Eagle, Cerberus Champion, Lion of War | website/plugins/lunaris-payments/lib/offers.php:36 |
 | `founder.addons` | both addons | server/data/libs/systems/founder.lua:153 |
-| `founder.refund` | refundable until the launch | setup/trust-pages.php:137 |
+| `founder.refund` | refundable until the launch | setup/trust-pages.php:138 |
 
-- **VIP is comfort and looks**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
+- **VIP adds comfort, looks and +10% experience**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
   are yours while VIP lasts; VIP days add no loyalty. Never call VIP "pay to win" or the opposite in a way that
   promises more than the list above.
 - **Founder packs are sold only until the launch** (Sat 12 Dec 2026, 00:00 US Eastern), delivered at the first login
@@ -264,8 +264,8 @@ no event on the weekend of 18-21 December. **Double Loot only as compensation** 
 | `rule.teamcheck` | say !here within 5 minutes | setup/trust-pages.php:61 |
 | `rule.report` | !report from level 20, up to 5 players a day | setup/trust-pages.php:73 |
 | `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:54 |
-| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:116 |
-| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:133 |
+| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:117 |
+| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:134 |
 | `live.bonus` | +5% | deploy/config-settings.lua:81 |
 | `live.level` | 200 | server/config.lua:520 |
 | `live.viewers` | 20 a stream, 2 from one internet address | server/config.lua:519 |

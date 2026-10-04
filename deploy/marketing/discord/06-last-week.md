@@ -32,8 +32,7 @@ One account works in every client.
 - **The Standard Client** (Classic Experience): the regular 15.11 client.
 
 Download: [website]/downloads
-Each download shows a SHA-256 code, so you can check your file is ours.
-Only download our clients from our website.
+Only download our clients from our website: other sites can hide harmful programs in fake copies.
 ```
 
 ## Wed 9 Dec: 3 Days, the Last Days of the Founder Packs

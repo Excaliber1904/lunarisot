@@ -14,8 +14,8 @@ A new world on the real map: Optional PvP, client 15.11, English-speaking.
 We open <t:1797051600:F> (<t:1797051600:R>).
 
 ## Why LunarisOT
-- **The real game, done right:** quests, NPCs and bosses work as in the real game. Every change we made is listed with its reason.
-- **A fair shop:** premium is free for everyone. VIP is comfort and looks, nothing you can't earn by playing.
+- **The real game, done right:** quests, NPCs and bosses are built to match the real game, and more are restored every week. Every change we made is listed with its reason.
+- **A fair shop:** premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing.
 - **Fair play:** bots and cavebots are banned. Our own client's Helper attacks only while you play.
 - **Here to stay:** no wipes after the launch.
 

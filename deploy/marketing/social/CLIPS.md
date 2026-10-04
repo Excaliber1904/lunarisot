@@ -87,5 +87,5 @@ the edit, not the TikTok download).
 
 - **Hook:** "Is it pay to win?" on screen over a quiet hunt.
 - **Show:** the VIP page's perk cards, the Celestial Avenger and the three Pegasus.
-- **On screen:** "Premium is free for everyone" / "VIP: comfort and looks" / "Loyalty comes with time, never sold".
-- **Caption:** `Free premium for everyone. VIP adds comfort and looks, nothing you can't earn by playing.`
+- **On screen:** "Premium is free for everyone" / "VIP: comfort, looks, +10% experience" / "Loyalty comes with time, never sold".
+- **Caption:** `Free premium for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing.`

@@ -27,12 +27,12 @@ it), real play by a player (mid-game, not the tutorial), and end on the date and
 |---|---|---|
 | 0:00-0:04 | none | **Hook:** a team's last hit on a big boss, the corpse, the loot window. No logo first |
 | 0:04-0:08 | "LunarisOT" (the end card's name, fading over the night scene) | The moon over our night scene (the end card picture, slow zoom) |
-| 0:08-0:18 | "The real map." / "Quests, NPCs and bosses as in the real game." | Six quick cuts, 1.5 s each: Thais temple at dawn, the Venore swamp, Edron's castle, the Port Hope jungle, a boat leaving, a quest door opening |
+| 0:08-0:18 | "The real map." / "Quests, NPCs and bosses built to match the real game." | Six quick cuts, 1.5 s each: Thais temple at dawn, the Venore swamp, Edron's castle, the Port Hope jungle, a boat leaving, a quest door opening |
 | 0:18-0:26 | "Optional PvP. One English-speaking world." | A party of four hunting together; the shared experience message |
 | 0:26-0:36 | "x50 → x80 → … → x1 by level" / "+50% up to level 50" | Three level-up messages in a row (`/addskill` on a test character); skills rising on an exercise dummy |
 | 0:36-0:48 | "Moon Hunts" / "Earned, never sold." | Orion in the Adventurers' Guild, the hunt window, a claim, the rank up, the Crimson Fang mount |
 | 0:48-0:58 | "The Hall of Fame" / "Be the first. Stay there for good." | The fireworks on a test character reaching level 100 (`/addskill`), framed without the Server Log (before the launch its line ends in "(beta)"), then the website's Hall of Fame page |
-| 0:58-1:06 | "Premium free for everyone." / "VIP: comfort and looks only." | The Celestial Avenger on a Pegasus, riding through a city |
+| 0:58-1:06 | "Premium free for everyone." / "VIP: comfort, looks, +10% experience." | The Celestial Avenger on a Pegasus, riding through a city |
 | 1:06-1:14 | "Our own client, with its own Wheel of Destiny." | The Lunaris Client's Helper window, then its Wheel of Destiny |
 | 1:14-1:20 | "No bots. No wipes after the launch." | A calm hunt at sunset |
 | 1:20-1:30 | "Saturday 12 December 2026" / "00:00 US Eastern" / "[website]" / "Discord: [invite]" | The end card (`lunarisot-endcard-1280x720.png`) |
@@ -57,7 +57,7 @@ it), real play by a player (mid-game, not the tutorial), and end on the date and
 LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: an Optional PvP world on the real map, with client 15.11. English-speaking, hosted in the US (East).
 
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50
-- Premium free for everyone; VIP is comfort and looks only
+- Premium free for everyone; VIP adds comfort, looks and +10% experience
 - Moon Hunts: 63 hunts, an earned-only shop
 - The Hall of Fame: be the first, stay there for good
 - The Lunaris Client, our official client, with its own Wheel of Destiny
