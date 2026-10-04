@@ -91,6 +91,36 @@ password**, which is also saved in `/etc/tibiaot/credentials.env` (root only).
 If DNS wasn't pointing at the server yet, it skips HTTPS and tells you. Fix DNS, then run the
 same command again. Re-running is safe.
 
+### Updating the server (a new bundle)
+
+Build a new bundle on this PC (step 3), upload it, delete the old unpacked folder (only the upload folder: the installed
+server lives in `/opt/tibiaot` and `/var/www/tibiaot`), unpack the new one and run the installer again with the same
+options. Unpacking over the old folder would leave files the new bundle dropped, and the installer would keep them:
+
+```bash
+rm -rf ~/tibiaot-bundle
+tar -xzf tibiaot-bundle.tar.gz
+cd tibiaot-bundle
+sudo bash install.sh --domain play.yourdomain.com --email you@example.com
+```
+
+What a re-run changes and what it keeps:
+
+| Part | On a re-run |
+|---|---|
+| Website code (plugins, templates, pages, `system/`, `admin/`, pictures) | **New and changed files arrive.** Files the new bundle no longer has are moved out. The old copies of both go to `/opt/tibiaot/backups/website-<time>/` (`replaced/`, `removed/`), kept 30 days. The installer prints one line, e.g. "Website: 2 new, 5 changed, 1 removed" |
+| `config.local.php`, client downloads (`files/`), drawn outfit pictures, logs, sessions | **Never touched** |
+| Uploads (guild logos, editor and gallery pictures) | **Kept.** The bundle's own pictures in those folders are updated |
+| The Discord invite and social links (`templates/tibiacom/config.ini`) | **A link set on the VPS is kept.** A link left empty there takes the bundle's. Everything else in that file comes from the bundle |
+| Payment keys, Discord bridge settings (`/opt/tibiaot/*.local.php`) | **Never touched** (made once) |
+| MyAAC's caches | **Cleared**, so new pages and plugins show at once |
+| The database, passwords, the map | **Kept** |
+| Canary's datapack overrides (`server-overrides`), `config-settings.lua` values | **Applied again**, then Canary restarts (players are saved and kicked: update at a quiet time, or right after the 06:00 server save) |
+
+To put a website file back after a bad update: copy it from the newest `/opt/tibiaot/backups/website-<time>/replaced/`
+(or `removed/`) to the same place under `/var/www/tibiaot/`, then clear the cache:
+`sudo TIBIAOT_WEB=/var/www/tibiaot php /opt/tibiaot/setup/myaac-clear-cache.php`.
+
 ## 5. Give players the client
 
 ```powershell
