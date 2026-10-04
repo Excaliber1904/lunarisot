@@ -1,6 +1,7 @@
 <?php
 // Minimal Tibia 15.11 game-protocol client for Canary, used by test-game-login.php and bot.php.
-// Implements: login challenge, RSA login packet, XTEA + sequence-checksum framing, (de)compression.
+// Implements: the session from the login server (as the clients get it), login challenge, RSA login packet,
+// XTEA + sequence-checksum framing, (de)compression.
 
 declare(strict_types=1);
 
@@ -20,7 +21,54 @@ final class TibiaGameClient
 	public array $opcodes = [];
 	public ?string $refusal = null;
 
-	public function __construct(private string $host, private int $port, private string $keyPemPath) {}
+	/** The login server the session comes from (as the clients do); TIBIAOT_LOGIN_URL overrides it. */
+	private string $loginUrl;
+
+	/**
+	 * $keyPemPath: the game key's PUBLIC half (server/key.pub.pem) or, for older setups, server/key.pem (only its public
+	 * half is used). keyPath() picks the public file when it exists.
+	 */
+	public function __construct(private string $host, private int $port, private string $keyPemPath, ?string $loginUrl = null)
+	{
+		$this->loginUrl = $loginUrl ?? ((string)getenv('TIBIAOT_LOGIN_URL') ?: 'http://127.0.0.1:8088/login');
+	}
+
+	/** The game key file to give the constructor: the public half when the server folder has one. */
+	public static function keyPath(string $serverDir): string
+	{
+		$serverDir = rtrim($serverDir, '/\\');
+		return is_file($serverDir . '/key.pub.pem') ? $serverDir . '/key.pub.pem' : $serverDir . '/key.pem';
+	}
+
+	/**
+	 * The session key for the game login, from the login server as the clients get it (client launch chat,
+	 * 2026-10-04): "<e-mail>\n<password>" while Canary runs authType "password", a random key in "session" mode,
+	 * "@livestream\n<password>" for a livestream viewer. Null (and $refusal) when the login server refuses or is
+	 * unreachable; a busy answer (HTTP 429) is retried a few times.
+	 */
+	private function session(string $email, string $password): ?string
+	{
+		$body = json_encode(['type' => 'login', 'email' => $email, 'password' => $password]);
+		$reply = null;
+		foreach ([0, 300000, 800000, 1500000, 2500000] as $wait) {
+			usleep($wait);
+			$ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 10, 'ignore_errors' => true,
+				'header' => "Content-Type: application/json\r\n", 'content' => $body]]);
+			$text = @file_get_contents($this->loginUrl, false, $ctx);
+			$status = isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m) ? (int)$m[1] : 0;
+			if ($status === 429 || $text === false) {
+				continue;
+			}
+			$reply = json_decode((string)$text, true);
+			break;
+		}
+		$key = is_array($reply) ? ($reply['session']['sessionkey'] ?? null) : null;
+		if (!is_string($key) || $key === '') {
+			$this->refusal = is_array($reply) && isset($reply['errorMessage']) ? (string)$reply['errorMessage'] : 'the login server did not answer (' . $this->loginUrl . ')';
+			return null;
+		}
+		return $key;
+	}
 
 	private static function u16(int $v): string { return pack('v', $v); }
 	private static function u32(int $v): string { return pack('V', $v); }
@@ -84,14 +132,35 @@ final class TibiaGameClient
 		return $out;
 	}
 
+	/** The last login's RSA block, before and after encryption (tests check what a recorded login reveals). */
+	public ?string $lastRsaPlain = null;
+	public ?string $lastRsaCipher = null;
+
 	/** Logs in. Returns true when the character entered the world; otherwise $refusal says why. */
 	public function login(string $email, string $password, string $character): bool
 	{
-		$priv = openssl_pkey_get_private((string)file_get_contents($this->keyPemPath));
-		if ($priv === false) {
-			throw new RuntimeException('cannot read RSA key ' . $this->keyPemPath);
+		$sessionKey = $this->session($email, $password);
+		if ($sessionKey === null) {
+			return false;
 		}
-		$pub = openssl_pkey_get_public(openssl_pkey_get_details($priv)['key']);
+		return $this->loginWithSession($sessionKey, $character);
+	}
+
+	/**
+	 * Logs in with a session string given as it is, without the login server (tests: a wrong or forged session must
+	 * be refused). Returns true when the character entered the world; otherwise $refusal says why.
+	 */
+	public function loginWithSession(string $sessionKey, string $character): bool
+	{
+		$pem = (string)@file_get_contents($this->keyPemPath);
+		$pub = openssl_pkey_get_public($pem);
+		if ($pub === false) {
+			$priv = openssl_pkey_get_private($pem);
+			if ($priv === false) {
+				throw new RuntimeException('cannot read RSA key ' . $this->keyPemPath);
+			}
+			$pub = openssl_pkey_get_public(openssl_pkey_get_details($priv)['key']);
+		}
 
 		$sock = @stream_socket_client("tcp://{$this->host}:{$this->port}", $errno, $errstr, 5);
 		if (!$sock) {
@@ -110,7 +179,7 @@ final class TibiaGameClient
 
 		$this->key = [random_int(0, 0x7FFFFFFF), random_int(0, 0x7FFFFFFF), random_int(0, 0x7FFFFFFF), random_int(0, 0x7FFFFFFF)];
 		$rsa = "\x00" . pack('V4', ...$this->key) . "\x00"
-			. self::str16($email . "\n" . $password) . self::str16($character)
+			. self::str16($sessionKey) . self::str16($character)
 			. self::u32($timestamp) . chr($random) . self::u16(0);
 		if (strlen($rsa) > 128) {
 			throw new RuntimeException('credentials too long for one RSA block');
@@ -119,6 +188,8 @@ final class TibiaGameClient
 		if (!openssl_public_encrypt($rsa, $cipher, $pub, OPENSSL_NO_PADDING)) {
 			throw new RuntimeException('RSA encryption failed');
 		}
+		$this->lastRsaPlain = $rsa;
+		$this->lastRsaCipher = $cipher;
 		$payload = self::u16(self::CLIENTOS_NEW_WINDOWS) . self::u16(self::CLIENT_VERSION) . self::u32(self::CLIENT_VERSION)
 			. self::str16('15.11.c9d1cf') . self::str16('tibiaot-test') . "\x00" . $cipher;
 		// Server skips 2 bytes after the checksum (padding amount + protocol id).

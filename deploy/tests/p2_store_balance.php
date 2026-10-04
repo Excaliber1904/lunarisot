@@ -62,7 +62,7 @@ $db->exec("UPDATE players SET prey_wildcard = 0 WHERE name = 'Bot Tester 10'");
 $coins = (int)$db->query('SELECT coins FROM accounts WHERE id = 110')->fetchColumn();
 
 preg_match('/password: (\S+)/', file_get_contents($root . '/setup/bot-accounts.local.sql'), $pw);
-$client = new TibiaGameClient('127.0.0.1', 7172, $root . '/server/key.pem');
+$client = new TibiaGameClient('127.0.0.1', 7172, TibiaGameClient::keyPath($root . '/server'));
 if (!$client->login('@bot10', $pw[1], 'Bot Tester 10')) {
 	exit("login failed\n");
 }

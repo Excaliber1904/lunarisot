@@ -51,7 +51,7 @@ foreach (array_keys($lists) as $list) {
 }
 
 preg_match('/email: @player1\s+password: (\S+)/', file_get_contents("$R/setup/accounts.local.sql"), $m);
-$client = new TibiaGameClient('127.0.0.1', 7172, "$R/server/key.pem");
+$client = new TibiaGameClient('127.0.0.1', 7172, TibiaGameClient::keyPath("$R/server"));
 if (!check($client->login('@player1', $m[1] ?? '', 'Test Sorcerer'), 'Test Sorcerer logs in (15.11 protocol)')) {
 	exit(1);
 }

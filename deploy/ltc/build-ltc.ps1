@@ -28,7 +28,12 @@ param(
 	# test builds only: folders of test mods copied into mods\ (e.g. the wheel prototype, a suite that must run on the
 	# phone: the APK carries only what the build put in); refused for the players' folder deploy\out. Several folders:
 	# comma-separated (powershell -File passes "a,b" as one text)
-	[string[]]$TestMods = @()
+	[string[]]$TestMods = @(),
+	# LunarisOT's own game-login key, its public half (key.pub.txt: hex=, decimal=, fingerprint=; deploy\new-game-key.ps1
+	# here, deploy/linux/install.sh on the VPS). Default: server\key.pub.txt for a build that logs in on this PC, and
+	# deploy\keys\game-key-production.txt (copied from the VPS) for any other login address; a build for another address
+	# without it stops (it could never enter the game)
+	[string]$GameKeyFile = ''
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -170,6 +175,24 @@ Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' (
 # plain HTTP only for an http:// address (local tests); https:// (the VPS) makes the client use HTTPS
 Edit-Regex 'init.lua' ('(\["' + [regex]::Escape($LoginUrl) + '"\] = \{\s*port = \d+,\s*protocol = 1511,\s*httpLogin = )true') ('${1}' + $(if ($loginUri.Scheme -eq 'http') { 'true' } else { 'false' }))
 Edit-Regex 'init.lua' '(?s)\s*-- External server.*?\["ip\.net"\] = \{.*?\}\s*(?=\}\s*end)' "`n    "
+# our own game-login key instead of the OTServ key every OT server shares (client launch chat, 2026-10-04, Security 10):
+# g_game.chooseRsa uses OTSERV_RSA for every host that is not CipSoft's
+$localLogin = $loginUri.Host -in @('127.0.0.1', 'localhost', '::1')
+if (-not $GameKeyFile) {
+	$GameKeyFile = if ($localLogin) { "$R\server\key.pub.txt" } else { "$R\deploy\keys\game-key-production.txt" }
+	if (-not (Test-Path $GameKeyFile)) {
+		if (-not $localLogin) { throw "no game key for $LoginUrl : copy the VPS's /opt/tibiaot/server/key.pub.txt to $GameKeyFile (deploy/DEPLOY.md)" }
+		Write-Warning "no $GameKeyFile : this local build keeps the public OTServ key (make ours with deploy\new-game-key.ps1)"
+		$GameKeyFile = ''
+	}
+}
+if ($GameKeyFile) {
+	$gameKey = @{}
+	foreach ($line in Get-Content $GameKeyFile) { if ($line -match '^(\w+)=(.+)$') { $gameKey[$Matches[1]] = $Matches[2].Trim() } }
+	if ($gameKey.decimal -notmatch '^\d{300,310}$' -or $gameKey.hex -cnotmatch '^[0-9A-F]{256}$') { throw "$GameKeyFile : not a 1024-bit game key (hex=, decimal=)" }
+	Edit-Regex 'modules\gamelib\const.lua' "(?s)OTSERV_RSA = '1091201329673994292788609605089955415282375029027981291234687579' \.\..*?'07119674283982419152118103759076030616683978566631413'" ("OTSERV_RSA = '" + $gameKey.decimal + "' -- Lunaris Client: LunarisOT's own game login key (fingerprint " + $gameKey.fingerprint + ")")
+	"game key: $($gameKey.fingerprint) ($GameKeyFile)"
+}
 Edit-Text 'init.lua' 'g_app.setName("OTClient - Redemption");' 'g_app.setName("Lunaris Client");'
 if ($SettingsName -notmatch '^[a-z0-9-]+$') { throw "-SettingsName: lower-case letters, digits and - only" }
 Edit-Text 'init.lua' 'g_app.setCompactName("otclient");' "g_app.setCompactName(`"$SettingsName`");"

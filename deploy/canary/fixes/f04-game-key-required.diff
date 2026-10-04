@@ -1,0 +1,50 @@
+diff --git a/src/canary_server.cpp b/src/canary_server.cpp
+index 8284d8c..e707b74 100644
+--- a/src/canary_server.cpp
++++ b/src/canary_server.cpp
+@@ -118,7 +118,12 @@ int CanaryServer::run() {
+ 				}
+ 				g_metrics().init(metricsOptions);
+ #endif
+-				rsa.start();
++				// LunarisOT (f04): a missing or broken game login key stops the start-up
++				try {
++					rsa.start();
++				} catch (const std::runtime_error &e) {
++					throw FailedToInitializeCanary(e.what());
++				}
+ 				initializeDatabase();
+ 				loadModules();
+ 				setWorldType();
+diff --git a/src/security/rsa.cpp b/src/security/rsa.cpp
+index 26ae66d..f0a2cd5 100644
+--- a/src/security/rsa.cpp
++++ b/src/security/rsa.cpp
+@@ -24,18 +24,17 @@ RSAManager &RSAManager::getInstance() {
+ }
+ 
+ void RSAManager::start(const std::string &filename) {
+-	const char* p = "14299623962416399520070177382898895550795403345466153217470516082934737582776038882967213386204600674145392845853859217990626450972452084065728686565928113";
+-	const char* q = "7630979195970404721891201847792002125535401292779123937207447574596692788513647179235335529307251350570728407373705564708871762033017096809910315212884101";
+-
++	// LunarisOT (f04): no fallback to the public OTServ key every OT server shares. A missing or broken key.pem made
++	// Canary run on it with one error line, so anyone holding that key could read a recorded login; the start-up stops
++	// instead (canary_server.cpp turns this into FailedToInitializeCanary)
++	bool loaded = false;
+ 	try {
+-		if (!loadPEM(filename)) {
+-			logger.error("File {} not found or valid... Setting standard rsa key\n", filename);
+-			setKey(p, q);
+-		}
++		loaded = loadPEM(filename);
+ 	} catch (const std::exception &e) {
+-		logger.error("Loading RSA Key from {} failed with error: {}\n", filename, e.what());
+-		logger.error("Switching to a default key...");
+-		setKey(p, q);
++		logger.error("Loading RSA Key from {} failed with error: {}", filename, e.what());
++	}
++	if (!loaded) {
++		throw std::runtime_error("The game login key " + filename + " is missing or not a 1024-bit RSA key: make it with deploy/new-game-key.ps1 (this PC) or the installer (the VPS), or restore it from the backups.");
+ 	}
+ }
+ 

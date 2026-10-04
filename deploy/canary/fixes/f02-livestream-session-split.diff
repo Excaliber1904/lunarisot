@@ -1,0 +1,15 @@
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 9d24c4f..c252be3 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -883,7 +883,9 @@ void ProtocolGame::onRecvFirstMessage(NetworkMessage &msg) {
+ 	std::string accountDescriptor = sessionKey;
+ 	std::string password;
+ 
+-	if (authType != "session") {
++	// LunarisOT (f02): a livestream viewer's key stays "@livestream\n<stream password>" in session mode too (the login
++	// server makes no session for viewers), so it is split as in password mode and castViewerLogin still runs
++	if (authType != "session" || sessionKey.starts_with("@livestream\n")) {
+ 		size_t pos = sessionKey.find('\n');
+ 		if (pos == std::string::npos) {
+ 			ss << "You must enter your " << (oldProtocol ? "username" : "email") << ".";

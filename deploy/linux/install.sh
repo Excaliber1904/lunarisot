@@ -357,6 +357,33 @@ if [[ ! -f "$BASE/discord.local.php" ]]; then
 	echo "Created $BASE/discord.local.php (the Discord bridge is off until you add webhooks)"
 fi
 
+# ---------------------------------------------------------------------------
+# LunarisOT's own game-login key (client launch chat, 2026-10-04): Canary's shipped key.pem is the public OTServ key
+# every OT server shares (anyone holding it could read a recorded login). On the first install this server makes its
+# own; its public half (key.pub.txt) goes into the clients: copy it to deploy\keys\game-key-production.txt on the PC
+# and build the clients (deploy/DEPLOY.md). Once the bundle carries that file (game-key.pub.txt), a key.pem that does not
+# match it stops the install: every client in players' hands would be locked out (restore key.pem from the backups).
+step "Game login key"
+OT_MODULUS="9B646903B45B07AC956568D87353BD7165139DD7940703B03E6DD079399661B4A837AA60561D7CCB9452FA0080594909882AB5BCA58A1A1B35F8B1059B72B1212611C6152AD3DBB3CFBEE7ADC142A75D3D75971509C321C5C24A5BD51FD460F01B4E15BEB0DE1930528A5D3F15C1E3CBF5C401D6777E10ACAAB33DBE8D5B7FF5"
+GAME_KEY="$SERVER/key.pem"
+EXPECTED_MODULUS="$(sed -n 's/^hex=//p' "$BUNDLE/game-key.pub.txt" 2>/dev/null | tr -d '\r' || true)"
+current_modulus() { openssl rsa -in "$GAME_KEY" -noout -modulus 2>/dev/null | sed 's/^Modulus=//' || true; }
+modulus="$(current_modulus)"
+if [[ -n "$EXPECTED_MODULUS" && "$modulus" != "$EXPECTED_MODULUS" ]]; then
+	die "key.pem is not the game key the clients were built with. Restore $GAME_KEY from the newest $BASE/backups/secrets-*.tar.gz (deploy/DEPLOY.md, Restore)"
+elif [[ -z "$EXPECTED_MODULUS" && ( -z "$modulus" || "$modulus" == "$OT_MODULUS" ) ]]; then
+	(umask 077 && { openssl genrsa -traditional -out "$GAME_KEY.new" 1024 2>/dev/null || openssl genrsa -out "$GAME_KEY.new" 1024 2>/dev/null; }) || die "could not make the game key"
+	mv -f "$GAME_KEY.new" "$GAME_KEY"
+	modulus="$(current_modulus)"
+	echo "Made this server's own game login key"
+fi
+[[ ${#modulus} -eq 256 && "$modulus" != "$OT_MODULUS" ]] || die "key.pem must be our own 1024-bit RSA key"
+openssl rsa -in "$GAME_KEY" -pubout -out "$SERVER/key.pub.pem" 2>/dev/null || die "could not write key.pub.pem"
+GAME_KEY_FP="$(printf '%s' "$modulus" | sha256sum | cut -c1-16)"
+printf 'hex=%s\ndecimal=%s\nfingerprint=%s\n' "$modulus" "$(python3 -c 'import sys; print(int(sys.argv[1], 16))' "$modulus")" "$GAME_KEY_FP" > "$SERVER/key.pub.txt"
+chmod 644 "$SERVER/key.pub.pem" "$SERVER/key.pub.txt"
+echo "Game login key fingerprint $GAME_KEY_FP (public half: $SERVER/key.pub.txt)"
+
 # --- ownership (deploy/tests/install-hardening-check.sh replays this block) ---
 # The game's own user (tibiaot) owns only what Canary and the login server write: their folders. Everything root runs
 # (cron starts setup/backup.sh, restore.sh and healthcheck.sh as root) and the drawing tool PHP runs stay root's, and
@@ -919,7 +946,8 @@ if [[ "$LOGIN_REPLY" == *'"sessionkey"'* ]]; then
 else
 	warn "Login webservice check failed. Check: journalctl -u tibiaot-login -n 50"
 fi
-php "$BASE/setup/test-game-login.php" '@admin' "$ADMIN_PASSWORD" 'GOD' 127.0.0.1 7172 || warn "Game login test failed. Check: journalctl -u tibiaot-canary -n 100"
+# (the password through stdin, never on a command line; the session comes from the login server, as the clients get it)
+printf '%s' "$ADMIN_PASSWORD" | php "$BASE/setup/test-game-login.php" '@admin' - 'GOD' 127.0.0.1 7172 || warn "Game login test failed. Check: journalctl -u tibiaot-canary -n 100"
 
 "$BASE/setup/backup.sh" && echo "  First database backup written to $BASE/backups"
 
@@ -932,6 +960,8 @@ cat <<EOF
  Admin panel:    $SCHEME://$DOMAIN/admin/
  Client login:   $SCHEME://$DOMAIN/login.php   (build the client with this domain)
  Game server:    $PUBLIC_IP:7172
+ Game key:       fingerprint $GAME_KEY_FP. Copy $SERVER/key.pub.txt to the PC as
+                 deploy\keys\game-key-production.txt, then build the clients (DEPLOY.md step 5)
 
  Admin account:  admin  (in the game client use: @admin)
  Password:       $ADMIN_PASSWORD

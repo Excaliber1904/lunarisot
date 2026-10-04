@@ -25,7 +25,8 @@ case "${1:-status}" in
 		need_root test-login
 		# shellcheck source=/dev/null
 		. /etc/tibiaot/credentials.env
-		php /opt/tibiaot/setup/test-game-login.php "$ADMIN_EMAIL" "$ADMIN_PASSWORD" GOD 127.0.0.1 7172
+		# (the password through stdin, never on a command line)
+		printf '%s' "$ADMIN_PASSWORD" | php /opt/tibiaot/setup/test-game-login.php "$ADMIN_EMAIL" - GOD 127.0.0.1 7172
 		;;
 	*) echo "Usage: tibiaot status|start|stop|restart|logs|login-logs|backup|drill|health|test-login" >&2; exit 2 ;;
 esac

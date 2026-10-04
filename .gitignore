@@ -19,6 +19,9 @@
 /payments.local.php
 /discord.local.php
 .env
+# the game key's public half from the VPS (deploy/linux/install.sh) is kept: the clients are built from it; nothing else
+/deploy/keys/*
+!/deploy/keys/game-key-production.txt
 
 # Build output
 /deploy/out/

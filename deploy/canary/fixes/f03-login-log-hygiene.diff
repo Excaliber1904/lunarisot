@@ -1,0 +1,38 @@
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index b32bc0e..492a2e6 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -25,8 +25,10 @@ bool IOLoginData::gameWorldAuthentication(const std::string &accountDescriptor,
+ 	Account account(accountDescriptor);
+ 	account.setProtocolCompat(oldProtocol);
+ 
++	// LunarisOT (f03): never the descriptor itself in the log (an e-mail, a session key, or in a login mode mismatch
++	// "e-mail\npassword"): the address and the first 8 hex of its SHA-256, enough to match repeated tries
+ 	if (AccountErrors_t::Ok != account.load()) {
+-		g_logger().error("Couldn't load account [{}].", account.getDescriptor());
++		g_logger().error("Couldn't load account (login from IP [{}], key {}).", convertIPToString(ip), transformToSHA256(accountDescriptor).substr(0, 8));
+ 		return false;
+ 	}
+ 
+@@ -46,18 +48,18 @@ bool IOLoginData::gameWorldAuthentication(const std::string &accountDescriptor,
+ 	}
+ 
+ 	if (AccountErrors_t::Ok != account.load()) {
+-		g_logger().error("Failed to load account [{}]", accountDescriptor);
++		g_logger().error("Failed to load account [{}]", account.getID());
+ 		return false;
+ 	}
+ 
+ 	auto [players, result] = account.getAccountPlayers();
+ 	if (AccountErrors_t::Ok != result) {
+-		g_logger().error("Failed to load account [{}] players", accountDescriptor);
++		g_logger().error("Failed to load account [{}] players", account.getID());
+ 		return false;
+ 	}
+ 
+ 	if (players[characterName] != 0) {
+-		g_logger().error("Account [{}] player [{}] not found or deleted.", accountDescriptor, characterName);
++		g_logger().error("Account [{}] player [{}] not found or deleted.", account.getID(), characterName);
+ 		return false;
+ 	}
+ 

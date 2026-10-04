@@ -38,6 +38,17 @@ Write-Lf "$PSScriptRoot\payments.example.php" "$Stage\setup\payments.example.php
 # The Discord bridge settings template: install.sh makes /opt/tibiaot/discord.local.php from it once (deploy/DISCORD.md).
 Write-Lf "$PSScriptRoot\discord.example.php" "$Stage\setup\discord.example.php"
 
+# LunarisOT's own game-login key (client launch chat, 2026-10-04): the VPS makes it at its first install; its public half,
+# copied back to deploy\keys\game-key-production.txt, goes into the clients and into the bundle, where install.sh refuses
+# a key.pem that does not match it (a new host without the old key would otherwise lock every client out)
+$gameKeyFile = "$PSScriptRoot\keys\game-key-production.txt"
+if (Test-Path $gameKeyFile) {
+	Copy-Item $gameKeyFile "$Stage\game-key.pub.txt"
+	Write-Host "Bundle: the production game key's public half ($((Get-Content $gameKeyFile | Where-Object { $_ -like 'fingerprint=*' }) -replace 'fingerprint=', 'fingerprint '))"
+} else {
+	Write-Host "Bundle: no production game key yet (the first install makes it: deploy/DEPLOY.md step 4)"
+}
+
 Write-Host "Bundle: Canary v3.6.1 datapack + TibiaOT server overrides"
 Copy-Item "$R\_downloads\canary-src.zip" "$Stage\canary-src.zip"
 robocopy "$PSScriptRoot\server-overrides" "$Stage\server-overrides" /E /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -89,6 +100,12 @@ $hash = (Get-FileHash "$Out\tibiaot-bundle.tar.gz" -Algorithm SHA256).Hash.ToLow
 "{0}  tibiaot-bundle.tar.gz" -f $hash | Set-Content -Encoding ascii "$Out\tibiaot-bundle.tar.gz.sha256"
 Write-Host ("  {0:N1} MB  sha256 {1}" -f ((Get-Item "$Out\tibiaot-bundle.tar.gz").Length / 1MB), $hash)
 
+if ($Domain -and -not (Test-Path $gameKeyFile)) {
+	# the clients carry the server's game key: without it they could never enter the game
+	Write-Host "Client: skipped. Install the bundle first; then copy the VPS's /opt/tibiaot/server/key.pub.txt to"
+	Write-Host "        $gameKeyFile and run this again for the clients (deploy/DEPLOY.md step 5)."
+	$Domain = ''
+}
 if ($Domain) {
 	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
 	Write-Host "Client: building LunarisOT-client for https://$Domain"
@@ -115,6 +132,10 @@ if ($Domain) {
 	$ini = $ini -replace '(?m)^hintsUrl=.*$', "hintsUrl=$base/client/hints"
 	[IO.File]::WriteAllText("$cs\conf\config.ini", $ini, (New-Object Text.UTF8Encoding $false))
 	if ($ini -match '127\.0\.0\.1') { throw "config.ini still references 127.0.0.1" }
+	# the server's own game key instead of the OTServ key (on the staged copy; this PC's client keeps its own)
+	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\patch-standard-client.ps1" -Exe "$cs\bin\client.exe" -KeyFile $gameKeyFile
+	if ($LASTEXITCODE -ne 0) { throw "the Standard Client's game key could not be set" }
+	if (Test-Path "$cs\bin\client.exe.otkey") { [IO.File]::Delete("$cs\bin\client.exe.otkey") }
 
 	$zip = "$Out\LunarisOT-client.zip"
 	tar -a -cf $zip -C (Split-Path $cs) LunarisOT-client
@@ -130,7 +151,7 @@ if ($Domain) {
 		Write-Host "Client: building the Lunaris Client for https://$Domain"
 		# no Android app: paused by the owner (2026-10-04, D66: "lets halt for now ... we may continue in the future once we
 		# have a stable pc version"); build-ltc.ps1 -Android still works for when it comes back (deploy/ltc/ANDROID.md)
-		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out)
+		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out, '-GameKeyFile', $gameKeyFile)
 		Write-Host "Client: the Android app is paused (D66): no APK is built"
 		& powershell.exe @ltcArgs
 		if ($LASTEXITCODE -ne 0) { throw "Lunaris Client build failed" }

@@ -25,7 +25,7 @@ if ($email === null || $password === null || $character === null || $seconds ===
 }
 
 $tag = str_pad($character, 16);
-$client = new TibiaGameClient($host, $port, __DIR__ . '/../server/key.pem');
+$client = new TibiaGameClient($host, $port, TibiaGameClient::keyPath(__DIR__ . '/../server'));
 $stats = ['moves' => 0, 'says' => 0, 'pings' => 0, 'messages' => 0, 'bytes' => 0];
 $start = microtime(true);
 

@@ -3,6 +3,8 @@
 // 15.11 client does and confirms it entered the world, then logs out cleanly.
 //
 // Usage: php setup/test-game-login.php <email> <password> "<character name>" [host] [port]
+// A password of "-" is read from standard input (so it never shows in a process list).
+// The session comes from the login server (TIBIAOT_LOGIN_URL, default http://127.0.0.1:8088/login), as the clients do.
 
 declare(strict_types=1);
 require __DIR__ . '/tibia-protocol.php';
@@ -11,11 +13,14 @@ require __DIR__ . '/tibia-protocol.php';
 $host = $argv[4] ?? '127.0.0.1';
 $port = (int)($argv[5] ?? 7172);
 if ($email === null || $password === null || $character === null) {
-	fwrite(STDERR, "Usage: php {$script} <email> <password> \"<character name>\" [host] [port]\n");
+	fwrite(STDERR, "Usage: php {$script} <email> <password|-> \"<character name>\" [host] [port]\n");
 	exit(2);
 }
+if ($password === '-') {
+	$password = rtrim((string)stream_get_contents(STDIN), "\r\n");
+}
 
-$client = new TibiaGameClient($host, $port, __DIR__ . '/../server/key.pem');
+$client = new TibiaGameClient($host, $port, TibiaGameClient::keyPath(__DIR__ . '/../server'));
 try {
 	if (!$client->login($email, $password, $character)) {
 		echo "REFUSED: {$client->refusal}\n";
