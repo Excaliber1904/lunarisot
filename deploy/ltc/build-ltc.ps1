@@ -39,7 +39,10 @@ param(
 	# Defaults: a build that logs in on this PC is "test" with no feed (no update check unless -UpdateUrl is given);
 	# any other is "stable" with <WebsiteUrl>/files/update/. Plain http:// only to this computer, for the test channel
 	[ValidateSet('', 'stable', 'test')][string]$Channel = '',
-	[string]$UpdateUrl = ''
+	[string]$UpdateUrl = '',
+	# our own exe (deploy\ltc\build-otc.ps1, D73) in place of the OTClient release's otclient_gl_x64.exe, which stays the
+	# default and the rollback (D65)
+	[string]$Exe = ''
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -62,7 +65,22 @@ $tmp = "$Out\ltc-tmp"
 if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
 New-Item -ItemType Directory -Force $tmp | Out-Null
 [IO.Compression.ZipFile]::ExtractToDirectory($winZip, "$tmp\win")
-Copy-Item "$tmp\win\otclient_gl_x64.exe" "$stage\LunarisClient.exe"
+if ($Exe) {
+	$Exe = (Resolve-Path $Exe).Path
+	Copy-Item $Exe "$stage\LunarisClient.exe"
+	"exe: ours, $Exe (sha256 $((Get-FileHash $Exe -Algorithm SHA256).Hash.ToLower().Substring(0, 16))...)"
+	# what build-otc.ps1 puts beside it: OpenAL Soft as a DLL (the exe needs it to start) and the licence notices
+	foreach ($beside in 'OpenAL32.dll', 'THIRD-PARTY-NOTICES.txt') {
+		$from = Join-Path (Split-Path $Exe) $beside
+		if (Test-Path $from) { Copy-Item $from "$stage\$beside"; "  with $beside" }
+	}
+	# an exe that loads OpenAL32.dll never starts without it
+	if (-not (Test-Path "$stage\OpenAL32.dll") -and [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($Exe)).Contains('OpenAL32.dll')) {
+		throw "$Exe loads OpenAL32.dll, which is not beside it"
+	}
+} else {
+	Copy-Item "$tmp\win\otclient_gl_x64.exe" "$stage\LunarisClient.exe"
+}
 [IO.Compression.ZipFile]::ExtractToDirectory($androidZip, "$tmp\android")
 $apk = [IO.Compression.ZipFile]::OpenRead("$tmp\android\app-release.apk")
 try { [IO.Compression.ZipFileExtensions]::ExtractToFile($apk.GetEntry('assets/data.zip'), "$tmp\data.zip", $true) } finally { $apk.Dispose() }
@@ -184,7 +202,9 @@ if (Test-Path $siteConfig) {
 	$m = [regex]::Match([IO.File]::ReadAllText($siteConfig), '(?m)^social_discord\s*=\s*"([^"]*)"')
 	if ($m.Success -and $m.Groups[1].Value -match '^https://(discord\.gg|discord\.com/invite)/[A-Za-z0-9-]+$') { $discordInvite = $m.Groups[1].Value }
 }
-Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' ("getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`"," + "`n    website = `"$WebsiteUrl`", lostAccount = `"$WebsiteUrl/account/lost`", guides = `"$WebsiteUrl/server-info`", events = `"$WebsiteUrl/events`", discord = `"$discordInvite`", --./client_lunaris_screen")
+# (reports: the login server's /client-report, beside the login address: modules/client_reports)
+$reportsUrl = "$($loginUri.Scheme)://$($loginUri.Authority)/client-report"
+Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' ("getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`"," + "`n    website = `"$WebsiteUrl`", lostAccount = `"$WebsiteUrl/account/lost`", guides = `"$WebsiteUrl/server-info`", events = `"$WebsiteUrl/events`", discord = `"$discordInvite`", --./client_lunaris_screen" + "`n    reports = `"$reportsUrl`", --./client_reports")
 Edit-Regex 'init.lua' '(clientAssets = \{\s*enabled = )true' '${1}false'
 Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' ('["' + $LoginUrl + '"] = {' + "`n            port = $($loginUri.Port),")
 # plain HTTP only for an http:// address (local tests); https:// (the VPS) makes the client use HTTPS
@@ -235,7 +255,10 @@ $keysLua = "-- written by deploy/ltc/build-ltc.ps1: the update keys this $Channe
 "update: channel $Channel, feed $(if ($UpdateUrl) { $UpdateUrl } else { 'none' }), keys $(if ($keyEntries) { ($trustedNames -join ', ') } else { 'none' })"
 Edit-Text 'init.lua' '--updater = "http://localhost/api/updater.php", --./updater' "update = `"$UpdateUrl`", downloads = `"$WebsiteUrl/downloads`", --./client_launch (Lunaris Client: the signed self-update)"
 Edit-Text 'init.lua' "g_app.hasUpdater = function()`n    return (Services.updater and Services.updater ~= `"`" and g_modules.getModule(`"updater`"))`nend" "-- Lunaris Client: client, client_locales and game_interface start when our launch module has finished`ng_app.hasUpdater = function()`n    return true`nend"
-Edit-Text 'init.lua' "g_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" ("g_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" + "`n-- Lunaris Client (client launch chat): an update a crash or a power cut cut short is finished first, before the settings`n-- and any module (lunaris_boot.lua)`nif g_resources.fileExists('/lunaris_boot.lua') then`n    local okBoot, errBoot = pcall(dofile, '/lunaris_boot.lua')`n    if not okBoot then g_logger.warning('[update] ' .. tostring(errBoot)) end`nend`n")
+# the boot step (lunaris_boot.lua) runs before the log is set up: OTClient empties the log file at every start, so the
+# step keeps the last session's log first (<name>.previous.log: modules/client_reports sends it with a report about
+# that session); its own lines wait until the log is there
+Edit-Text 'init.lua' "-- setup logger`ng_logger.setLogFile(g_resources.getWorkDir() .. g_app.getCompactName() .. '.log')`ng_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" ("-- Lunaris Client (client launch chat): first the boot step (lunaris_boot.lua): an update a crash or a power cut cut short`n-- is finished before the settings and any module, and the last session's log is kept as <name>.previous.log before this`n-- session's log starts over it (a report about that session sends it: modules/client_reports)`nlocal lunarisBootError = nil`nif g_resources.fileExists('/lunaris_boot.lua') then`n    local okBoot, errBoot = pcall(dofile, '/lunaris_boot.lua')`n    if not okBoot then lunarisBootError = tostring(errBoot) end`nend`n`n-- setup logger`ng_logger.setLogFile(g_resources.getWorkDir() .. g_app.getCompactName() .. '.log')`ng_logger.info(`"Operating system: `" .. g_platform.getOSName())`n" + "-- (the boot step's lines, kept until the log was set up)`nif LunarisFS and LunarisFS.flushLog then LunarisFS.flushLog() end`nif lunarisBootError then g_logger.warning('[update] ' .. lunarisBootError) end`n")
 Edit-Text 'init.lua' "g_modules.ensureModuleLoaded('game_shaders') -- pre load`n" "g_modules.ensureModuleLoaded('game_shaders') -- pre load`ng_modules.ensureModuleLoaded('client_launch') -- Lunaris Client: the launch screen, the update check, What's New`n"
 Edit-Text 'init.lua' "-- run updater, must use data.zip`nif g_app.hasUpdater() then`n    g_modules.ensureModuleLoaded(`"updater`")`n    return Updater.init(loadModules)`nend`n`nloadModules()" "-- Lunaris Client (client launch chat): the launch screen, the signed update check and What's New, then the modules`nif LunarisLaunch and LunarisLaunch.start then`n    return LunarisLaunch.start(loadModules)`nend`ng_app.hasUpdater = function() return false end`nloadModules()"
 # OTClient's own updater (unsigned, CRC32 only, its server picks the files: deploy/CLIENT-LAUNCH-RESEARCH.md 1.1) is not

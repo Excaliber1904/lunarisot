@@ -1,9 +1,11 @@
 -- LunarisOT's boot step (client launch chat, 2026-10-04; brief Security 6; deploy/CLIENT-LAUNCH-RESEARCH.md 1.5). init.lua
 -- runs it first, before the settings and any module: it finishes an update that a crash or a power cut cut short
 -- (.lunaris-update/journal.lua), forward when every new file is there and right, back from the previous version's
--- copies when one is not. It also gives the launch module (modules/client_launch) the file moves it needs: LuaJIT ffi
--- with Windows' MoveFileExW (Unicode paths, replaces, works on the running exe), plain os.rename elsewhere.
--- No corelib here: g_resources, g_logger, io and ffi only. Every error is caught: the client always starts.
+-- copies when one is not. It also gives the launch module (modules/client_launch) the file work it needs: on Windows
+-- through LuaJIT ffi with Unicode paths (MoveFileExW replaces and works on the running exe; reads and writes go through
+-- CreateFileW, because io.open and OTClient's g_resources.*InWorkDir read a folder such as C:\Users\Usuário\...
+-- wrongly: unicode-path.ps1), io and os elsewhere.
+-- No corelib here: g_resources, g_crypt, g_logger, io and ffi only. Every error is caught: the client always starts.
 
 LunarisFS = {}
 
@@ -31,6 +33,19 @@ if windows then
 	C = ffi.C
 	windows = okDef or pcall(function() return C.GetLastError end)
 end
+-- reads and writes with Unicode paths (declared apart: an older copy of this file may have made the ones above)
+local fileApi = false
+if windows then
+	pcall(ffi.cdef, [[
+		void *CreateFileW(const uint16_t *name, uint32_t access, uint32_t share, void *sa, uint32_t disposition,
+			uint32_t flags, void *templateFile);
+		int GetFileSizeEx(void *file, int64_t *size);
+		int ReadFile(void *file, void *buffer, uint32_t toRead, uint32_t *done, void *overlapped);
+		int WriteFile(void *file, const void *buffer, uint32_t toWrite, uint32_t *done, void *overlapped);
+		int FlushFileBuffers(void *file);
+	]])
+	fileApi = pcall(function() return C.CreateFileW and C.GetFileSizeEx and C.ReadFile and C.WriteFile and C.FlushFileBuffers end)
+end
 
 local function wide(s)
 	local n = C.MultiByteToWideChar(65001, 0, s, -1, nil, 0)
@@ -41,6 +56,58 @@ end
 
 local INVALID = 0xFFFFFFFF
 local DIRECTORY = 0x10
+local INVALID_HANDLE = windows and ffi.cast('void *', -1)
+local CHUNK = 16 * 1024 * 1024
+
+-- a whole file through CreateFileW (nil when it cannot be read)
+local function readWide(full)
+	local GENERIC_READ, SHARE_ALL, OPEN_EXISTING, NORMAL = 0x80000000, 7, 3, 0x80
+	local h = C.CreateFileW(wide(full), GENERIC_READ, SHARE_ALL, nil, OPEN_EXISTING, NORMAL, nil)
+	if h == INVALID_HANDLE then
+		return nil
+	end
+	local text = nil
+	local size = ffi.new('int64_t[1]')
+	if C.GetFileSizeEx(h, size) ~= 0 and size[0] >= 0 and size[0] < 0x7FFFFFFF then
+		local n = tonumber(size[0])
+		local buf = ffi.new('uint8_t[?]', math.max(n, 1))
+		local done = ffi.new('uint32_t[1]')
+		local at = 0
+		while at < n do
+			if C.ReadFile(h, buf + at, math.min(n - at, CHUNK), done, nil) == 0 or done[0] == 0 then
+				break
+			end
+			at = at + done[0]
+		end
+		if at == n then
+			text = ffi.string(buf, n)
+		end
+	end
+	C.CloseHandle(h)
+	return text
+end
+
+-- a whole file written through CreateFileW and flushed to the disk (true on success)
+local function writeWide(full, text)
+	local GENERIC_WRITE, CREATE_ALWAYS, NORMAL = 0x40000000, 2, 0x80
+	local h = C.CreateFileW(wide(full), GENERIC_WRITE, 0, nil, CREATE_ALWAYS, NORMAL, nil)
+	if h == INVALID_HANDLE then
+		return false
+	end
+	local n = #text
+	local p = ffi.cast('const uint8_t *', text)
+	local done = ffi.new('uint32_t[1]')
+	local at = 0
+	while at < n do
+		if C.WriteFile(h, p + at, math.min(n - at, CHUNK), done, nil) == 0 or done[0] == 0 then
+			break
+		end
+		at = at + done[0]
+	end
+	local ok = at == n and C.FlushFileBuffers(h) ~= 0
+	C.CloseHandle(h)
+	return ok
+end
 
 -- the full path of a work-dir path ("modules/x/y.lua")
 function LunarisFS.full(path)
@@ -106,6 +173,9 @@ function LunarisFS.removeDir(path)
 end
 
 function LunarisFS.read(path)
+	if fileApi then
+		return readWide(work .. path)
+	end
 	local f = io.open(work .. path, 'rb')
 	if not f then
 		return nil
@@ -119,6 +189,9 @@ end
 function LunarisFS.write(path, text)
 	LunarisFS.makeParents(path)
 	local tmp = path .. '.tmp'
+	if fileApi then
+		return writeWide(work .. tmp, text) and LunarisFS.move(tmp, path)
+	end
 	local f = io.open(work .. tmp, 'wb')
 	if not f then
 		return false
@@ -126,6 +199,15 @@ function LunarisFS.write(path, text)
 	local ok = f:write(text) ~= nil
 	ok = f:close() and ok
 	return ok and LunarisFS.move(tmp, path)
+end
+
+-- a file's SHA-256 (lower-case hex), '' when it cannot be read
+function LunarisFS.sha256(path)
+	local text = LunarisFS.read(path)
+	if not text then
+		return ''
+	end
+	return tostring(g_crypt.sha256(text)):lower()
 end
 
 -- a Lua table file our own update code wrote ("return { ... }"), read without letting it call anything
@@ -177,10 +259,98 @@ function LunarisFS.serialize(value, indent)
 	return 'nil'
 end
 
-local function log(text)
-	if g_logger then
-		g_logger.info('[update] ' .. text)
+-- init.lua runs this step before it sets up the log file: its lines wait in earlyLog until init.lua calls flushLog
+LunarisFS.earlyLog = LunarisFS.earlyLog or {}
+local function log(text, warning)
+	local line = '[update] ' .. text
+	if LunarisFS.earlyLog then
+		LunarisFS.earlyLog[#LunarisFS.earlyLog + 1] = { line = line, warning = warning }
+	elseif g_logger then
+		if warning then
+			g_logger.warning(line)
+		else
+			g_logger.info(line)
+		end
 	end
+end
+
+function LunarisFS.flushLog()
+	local lines = LunarisFS.earlyLog or {}
+	LunarisFS.earlyLog = nil
+	for _, entry in ipairs(lines) do
+		log(entry.line:sub(#'[update] ' + 1), entry.warning)
+	end
+end
+
+-- the last session's log, kept as <name>.previous.log before this session's log starts over it (OTClient empties its
+-- log at every start): a report about that session sends it (modules/client_reports). Before the log is set up, so
+-- the file is not open yet.
+local okKeep, errKeep = pcall(function()
+	local name = g_app.getCompactName()
+	if name ~= '' and LunarisFS.exists(name .. '.log') then
+		LunarisFS.move(name .. '.log', name .. '.previous.log')
+	end
+end)
+if not okKeep then
+	log('keeping the last log failed: ' .. tostring(errKeep), true)
+end
+
+-- this session, marked in .lunaris-update/sessions.lua until it closes normally (LunarisFS.endSession, called by
+-- modules/client_reports when the client closes): a mark left by a session whose process is gone means that session did
+-- not close normally (a crash, or a forced stop). One that started before Windows last started is left out (the PC was
+-- shut down or lost power). LunarisFS.lastSessions lists them for client_reports, which offers a report.
+local SESSIONS = LunarisFS.root .. 'sessions.lua'
+LunarisFS.lastSessions = {}
+local uptime = nil
+if windows then
+	pcall(ffi.cdef, 'uint64_t GetTickCount64(void);')
+	pcall(function() uptime = tonumber(C.GetTickCount64()) / 1000 end)
+end
+
+local function processAlive(pid)
+	if not windows then
+		return false
+	end
+	local SYNCHRONIZE, WAIT_TIMEOUT = 0x00100000, 258
+	local handle = C.OpenProcess(SYNCHRONIZE, 0, pid)
+	if handle == nil then
+		return false
+	end
+	local running = C.WaitForSingleObject(handle, 0) == WAIT_TIMEOUT
+	C.CloseHandle(handle)
+	return running
+end
+
+local okSession, errSession = pcall(function()
+	local booted = uptime and (os.time() - uptime - 60) or 0
+	local keep = {}
+	for _, s in ipairs(LunarisFS.readTable(SESSIONS) or {}) do
+		local pid, started = tonumber(type(s) == 'table' and s.pid), tonumber(type(s) == 'table' and s.started)
+		if pid and started then
+			if processAlive(pid) then
+				keep[#keep + 1] = s
+			elseif started >= booted then
+				LunarisFS.lastSessions[#LunarisFS.lastSessions + 1] = { started = started, build = tostring(s.build or '') }
+			end
+		end
+	end
+	keep[#keep + 1] = { pid = g_platform.getProcessId(), started = os.time(), build = tostring(LUNARIS_BUILD or '') }
+	LunarisFS.write(SESSIONS, 'return ' .. LunarisFS.serialize(keep))
+end)
+if not okSession then
+	log('the session mark failed: ' .. tostring(errSession), true)
+end
+
+-- this session closed normally: its mark goes
+function LunarisFS.endSession()
+	local pid = g_platform.getProcessId()
+	local keep = {}
+	for _, s in ipairs(LunarisFS.readTable(SESSIONS) or {}) do
+		if type(s) == 'table' and tonumber(s.pid) ~= pid then
+			keep[#keep + 1] = s
+		end
+	end
+	return LunarisFS.write(SESSIONS, 'return ' .. LunarisFS.serialize(keep))
 end
 
 -- the swap a journal describes, forward; on a missing or wrong new file, back. Returns true when the new version is in
@@ -202,11 +372,11 @@ function LunarisFS.applyJournal(journal)
 				break
 			end
 		elseif LunarisFS.exists(staged) then
-			if g_resources.fileSha256InWorkDir(staged) ~= e.h then
+			if LunarisFS.sha256(staged) ~= e.h then
 				failed = 'the new ' .. e.p .. ' is not the signed one'
 				break
 			end
-			if LunarisFS.exists(e.p) and g_resources.fileSha256InWorkDir(e.p) ~= e.h and not LunarisFS.move(e.p, back) then
+			if LunarisFS.exists(e.p) and LunarisFS.sha256(e.p) ~= e.h and not LunarisFS.move(e.p, back) then
 				failed = 'could not set aside ' .. e.p
 				break
 			end
@@ -214,7 +384,7 @@ function LunarisFS.applyJournal(journal)
 				failed = 'could not put ' .. e.p .. ' in place'
 				break
 			end
-		elseif g_resources.fileSha256InWorkDir(e.p) ~= e.h then
+		elseif LunarisFS.sha256(e.p) ~= e.h then
 			failed = 'the new ' .. e.p .. ' is missing'
 			break
 		end
@@ -225,7 +395,7 @@ function LunarisFS.applyJournal(journal)
 			local back = backDir .. e.p
 			if LunarisFS.exists(back) then
 				LunarisFS.move(back, e.p)
-			elseif e.action == 'add' and LunarisFS.exists(e.p) and g_resources.fileSha256InWorkDir(e.p) == e.h then
+			elseif e.action == 'add' and LunarisFS.exists(e.p) and LunarisFS.sha256(e.p) == e.h then
 				LunarisFS.delete(e.p)
 			end
 		end
@@ -259,8 +429,8 @@ local okWait, errWait = pcall(function()
 		end
 	end
 end)
-if not okWait and g_logger then
-	g_logger.warning('[update] waiting for the old process failed: ' .. tostring(errWait))
+if not okWait then
+	log('waiting for the old process failed: ' .. tostring(errWait), true)
 end
 
 -- at the start: a journal left behind is finished now
@@ -283,6 +453,6 @@ local ok, err = pcall(function()
 		LunarisFS.delete(LunarisFS.root .. 'journal.lua')
 	end
 end)
-if not ok and g_logger then
-	g_logger.warning('[update] the boot step failed: ' .. tostring(err))
+if not ok then
+	log('the boot step failed: ' .. tostring(err), true)
 end

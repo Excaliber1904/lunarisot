@@ -1,0 +1,44 @@
+diff --git a/src/otcicon.rc b/src/otcicon.rc
+index 52a9a6e..266058b 100644
+--- a/src/otcicon.rc
++++ b/src/otcicon.rc
+@@ -1 +1,36 @@
+-IDI_ICON1    ICON  DISCARDABLE    "otcicon.ico"
+\ No newline at end of file
++// Lunaris Client (deploy/ltc/cxx/c5-exe-resources.diff; deploy/CLIENT-LAUNCH-RESEARCH.md 8.1): our moon icon and the
++// exe's version information (Windows' Properties > Details; SmartScreen, antivirus and the installer read them).
++// deploy/ltc/build-otc.ps1 puts deploy/ltc/installer/lunarisot.ico here and writes lunaris_version.h (the version).
++#include <winver.h>
++#include "lunaris_version.h"
++
++IDI_ICON1    ICON  DISCARDABLE    "lunarisot.ico"
++
++VS_VERSION_INFO VERSIONINFO
++ FILEVERSION LUNARIS_FILEVERSION
++ PRODUCTVERSION LUNARIS_FILEVERSION
++ FILEFLAGSMASK 0x3fL
++ FILEFLAGS 0x0L
++ FILEOS VOS_NT_WINDOWS32
++ FILETYPE VFT_APP
++ FILESUBTYPE VFT2_UNKNOWN
++BEGIN
++    BLOCK "StringFileInfo"
++    BEGIN
++        BLOCK "040904b0"
++        BEGIN
++            VALUE "CompanyName", "LunarisOT"
++            VALUE "FileDescription", "Lunaris Client"
++            VALUE "FileVersion", LUNARIS_VERSION_TEXT
++            VALUE "InternalName", "LunarisClient"
++            VALUE "LegalCopyright", "LunarisOT; built on OTClient (MIT licence)"
++            VALUE "OriginalFilename", "LunarisClient.exe"
++            VALUE "ProductName", "Lunaris Client"
++            VALUE "ProductVersion", LUNARIS_VERSION_TEXT
++        END
++    END
++    BLOCK "VarFileInfo"
++    BEGIN
++        VALUE "Translation", 0x409, 1200
++    END
++END
+\ No newline at end of file

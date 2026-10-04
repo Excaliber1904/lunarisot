@@ -1,0 +1,14 @@
+Module
+  name: client_reports
+  description: LunarisOT's problem reports - after a crash, and Options > Help > Report a Problem (client launch chat)
+  author: LunarisOT
+  // after the login screen (client_lunaris_screen, 1200): the question after a crash waits for it. Not reloadable: its
+  // unload marks this session as closed normally (lunaris_boot.lua)
+  autoload: true
+  autoload-priority: 1250
+  reloadable: false
+  sandboxed: false
+  dependencies: [ client_launch ]
+  scripts: [ reports ]
+  @onLoad: LunarisReports.init()
+  @onUnload: LunarisReports.terminate()

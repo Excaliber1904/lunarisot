@@ -51,6 +51,15 @@ try {
 	Remove-Item $config -Force -ErrorAction SilentlyContinue
 }
 $found = @($out | Where-Object { $_ -match ':\d+:\d+:' })
+# a client folder whose name is not plain ASCII (C:\Users\Usuário\...): Lua's io.open and OTClient's
+# g_resources.*InWorkDir reads miss its files (deploy/ltc/feasibility/unicode-path.ps1); our code goes through LunarisFS
+# (lunaris_boot.lua, whose io fallback is for other systems)
+if (-not $Path) {
+	foreach ($hit in Get-ChildItem "$R\deploy\ltc\client" -Recurse -File -Filter *.lua | Where-Object { $_.Name -ne 'lunaris_boot.lua' } |
+		Select-String -Pattern 'io\.open\s*\(|io\.lines\s*\(|g_resources\.(fileSha256InWorkDir|readFileContentsFromWorkDir|fileExistsInWorkDir)') {
+		$found += "$($hit.Path.Replace("$R\", '')):$($hit.LineNumber):1: (U) not Unicode-safe, use LunarisFS: $($hit.Line.Trim())"
+	}
+}
 if ($found.Count -gt 0) {
 	$found | ForEach-Object { $_.Replace("$R\", '') }
 	"$($found.Count) problem(s) (W113: used but defined nowhere; E: syntax), $($names.Count) known globals"

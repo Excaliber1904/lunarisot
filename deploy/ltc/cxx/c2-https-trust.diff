@@ -1,0 +1,186 @@
+diff --git a/src/framework/net/httplogin.cpp b/src/framework/net/httplogin.cpp
+index d4ce90c..1914834 100644
+--- a/src/framework/net/httplogin.cpp
++++ b/src/framework/net/httplogin.cpp
+@@ -33,8 +33,10 @@
+ #include <framework/core/asyncdispatcher.h>
+ #include <framework/core/eventdispatcher.h>
+ #include <framework/core/logger.h>
++#include <framework/core/resourcemanager.h>
+ #include <nlohmann/json.hpp>
+ #include <cctype>
++#include <filesystem>
+ #include <spdlog/spdlog.h>
+ 
+ #ifdef __EMSCRIPTEN__
+@@ -225,13 +227,11 @@ void LoginHttp::httpLogin(const std::string& host, const std::string& path,
+     g_asyncDispatcher->detach_task(
+         [this, host, path, port, email, password, token, request_id, httpLogin] {
+         if (cancelled.load()) return;
++        // Lunaris Client (deploy/ltc/cxx/c2-https-trust.diff; brief Security 2): an HTTPS login that fails is never sent
++        // again over plain HTTP (OTClient resent the e-mail and password in the clear after any HTTPS failure)
+         HttpResponse result = httpLogin
+             ? this->loginHttpJson(host, path, port, email, password, token)
+             : this->loginHttpsJson(host, path, port, email, password, token);
+-        if (!httpLogin && (!result || result.status != Success)) {
+-            if (cancelled.load()) return;
+-            result = loginHttpJson(host, path, port, email, password, token);
+-        }
+ 
+         if (result && result.status == Success && parseJsonResponse(result.body)) {
+             g_dispatcher.addEvent([this, request_id] {
+@@ -380,9 +380,20 @@ LoginHttp::HttpResponse LoginHttp::loginHttpsJson(const std::string& host,
+     client.set_logger(
+         [this](const auto& req, const auto& res) { LoginHttp::Logger(req, res); });
+ 
+-    client.set_ca_cert_path("./cacert.pem");
+-    client.enable_server_certificate_verification(false);
+-    client.enable_server_hostname_verification(false);
++    // Lunaris Client (c2-https-trust.diff): the certificate and the host name are checked (OTClient turned both off),
++    // against the client's own cacert.pem (when there) and the system's roots, as for g_http
++    const auto caFile = g_resources.getWorkDir() + "cacert.pem";
++    std::error_code ec;
++#ifdef WIN32
++    const bool hasCaFile = std::filesystem::is_regular_file(std::filesystem::path(stdext::utf8_to_utf16(caFile)), ec);
++#else
++    const bool hasCaFile = std::filesystem::is_regular_file(std::filesystem::path(caFile), ec);
++#endif
++    if (hasCaFile)
++        client.set_ca_cert_path(caFile);
++    client.enable_system_ca(true);
++    client.enable_server_certificate_verification(true);
++    client.enable_server_hostname_verification(true);
+ 
+     json body = {
+         {"email", email},
+diff --git a/src/framework/net/protocolhttp.cpp b/src/framework/net/protocolhttp.cpp
+index c1943ba..aa7c3a6 100644
+--- a/src/framework/net/protocolhttp.cpp
++++ b/src/framework/net/protocolhttp.cpp
+@@ -32,6 +32,13 @@
+ #else
+ #include <fmt/format.h>
+ #include <ixwebsocket/IXNetSystem.h>
++#include "framework/core/resourcemanager.h"
++#include <filesystem>
++#include <fstream>
++#include <iterator>
++#ifdef WIN32
++#include <wincrypt.h>
++#endif
+ #endif
+ #include <utility>
+ #include <vector>
+@@ -605,12 +612,96 @@ bool Http::cancel(int id)
+ #else
+ std::shared_ptr<ix::HttpClient> g_ixHttpClient;
+ 
++namespace {
++    // Lunaris Client (deploy/ltc/cxx/c2-https-trust.diff; brief Security 2): every HTTPS request and websocket checks
++    // the server's certificate against Mozilla's roots in the client's own cacert.pem (shipped and updated with the
++    // client) together with Windows' trusted roots, and checks the host name. IX alone trusted Windows' store, which
++    // lacks newer roots on many PCs (GTS Root R1/R4 on ours), so a login over HTTPS could fail there. Without a
++    // readable cacert.pem, Windows' store alone, as before.
++    ix::SocketTLSOptions s_tlsOptions;
++
++    constexpr std::string_view s_pemCertificate = "-----BEGIN CERTIFICATE-----";
++
++    size_t countCertificates(const std::string& pem)
++    {
++        size_t count = 0;
++        for (auto at = pem.find(s_pemCertificate); at != std::string::npos; at = pem.find(s_pemCertificate, at + 1))
++            ++count;
++        return count;
++    }
++
++    // the work folder's cacert.pem (its path read as Unicode: a user folder with accents is common)
++    std::string readBundle()
++    {
++#ifdef WIN32
++        const auto file = std::filesystem::path(stdext::utf8_to_utf16(g_resources.getWorkDir())) / L"cacert.pem";
++#else
++        const auto file = std::filesystem::path(g_resources.getWorkDir()) / "cacert.pem";
++#endif
++        std::ifstream in(file, std::ios::binary);
++        if (!in.is_open())
++            return {};
++        return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
++    }
++
++#ifdef WIN32
++    // the roots Windows trusts for this user (the machine's included), as PEM
++    std::string windowsRoots(size_t& count)
++    {
++        std::string pem;
++        const HCERTSTORE store = CertOpenStore(CERT_STORE_PROV_SYSTEM_W, 0, 0,
++                                               CERT_STORE_READONLY_FLAG | CERT_STORE_OPEN_EXISTING_FLAG | CERT_SYSTEM_STORE_CURRENT_USER,
++                                               L"Root");
++        if (!store)
++            return pem;
++
++        PCCERT_CONTEXT cert = nullptr;
++        while ((cert = CertEnumCertificatesInStore(store, cert)) != nullptr) {
++            if ((cert->dwCertEncodingType & X509_ASN_ENCODING) == 0)
++                continue;
++            DWORD size = 0;
++            if (!CryptBinaryToStringA(cert->pbCertEncoded, cert->cbCertEncoded, CRYPT_STRING_BASE64HEADER, nullptr, &size) || size == 0)
++                continue;
++            std::string block(size, '\0');
++            if (!CryptBinaryToStringA(cert->pbCertEncoded, cert->cbCertEncoded, CRYPT_STRING_BASE64HEADER, block.data(), &size))
++                continue;
++            block.resize(size);
++            pem += block;
++            ++count;
++        }
++        CertCloseStore(store, 0);
++        return pem;
++    }
++#endif
++
++    void setupTls()
++    {
++        std::string bundle = readBundle();
++        const size_t ours = countCertificates(bundle);
++        if (ours == 0)
++            bundle.clear();
++        size_t windows = 0;
++#ifdef WIN32
++        if (ours > 0)
++            bundle += "\n" + windowsRoots(windows);
++#endif
++        // a PEM text in caFile is parsed from memory by IX (isUsingInMemoryCAs) at each connection
++        s_tlsOptions.caFile = ours > 0 ? bundle : std::string("SYSTEM");
++        s_tlsOptions.disable_hostname_validation = false;
++        if (ours > 0)
++            g_logger.info("HTTPS checks certificates against {} roots from cacert.pem and {} from Windows", ours, windows);
++        else
++            g_logger.warning("HTTPS checks certificates against Windows' roots only: cacert.pem is missing or unreadable");
++    }
++}
++
+ void Http::init()
+ {
+     if (m_working.load())
+         return;
+ 
+     ix::initNetSystem();
++    setupTls();
+ 
+     // Construct the client eagerly so every subsequent get/post/download/ws
+     // call can rely on it being available. Lazy initialization from each
+@@ -618,6 +709,7 @@ void Http::init()
+     // if a request came in after Http::terminate() reset the pointer.
+     if (!g_ixHttpClient) {
+         g_ixHttpClient = std::make_shared<ix::HttpClient>(true);
++        g_ixHttpClient->setTLSOptions(s_tlsOptions);
+     }
+     m_working.store(true);
+ }
+@@ -933,6 +1025,7 @@ int Http::ws(const std::string& url, int timeout)
+     }
+ 
+     auto websocket = std::make_shared<ix::WebSocket>();
++    websocket->setTLSOptions(s_tlsOptions); // Lunaris Client (c2-https-trust.diff)
+     websocket->setUrl(url);
+     websocket->setHandshakeTimeout(timeout);
+     websocket->setPingInterval(10);

@@ -1,0 +1,9 @@
+Module
+  name: lunaris_net_test
+  description: HTTPS trust and size caps against local servers (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ net_test ]
+  @onLoad: NetTest.init()

@@ -1,0 +1,120 @@
+diff --git a/src/framework/luaengine/luainterface.cpp b/src/framework/luaengine/luainterface.cpp
+index dcb7bc8..7e3dece 100644
+--- a/src/framework/luaengine/luainterface.cpp
++++ b/src/framework/luaengine/luainterface.cpp
+@@ -580,20 +580,25 @@ int LuaInterface::luaScriptLoader(lua_State* L)
+     }
+ }
+ 
++// Lunaris Client (deploy/ltc/cxx/c1-lua-error-outside-catch.diff, D73): every Lua error below is raised after its catch
++// block has ended. LuaJIT on Windows x64 raises a Lua error as an exception of its own; raised while a C++ exception was
++// still being handled, it corrupted the heap (0xC0000374: the Exaltation Forge crash, deploy/FORGE-ENGINE-AUDIT.md)
+ int LuaInterface::lua_dofile(lua_State* L)
+ {
+     ScopedState scopedState(g_lua, L);
+     const auto& file = g_lua.popString();
+ 
++    std::string error;
+     try {
+         g_lua.loadScript(file);
+         g_lua.call(0, LUA_MULTRET);
+         return g_lua.stackSize();
+     } catch (stdext::exception& e) {
+-        g_lua.pushString(e.what());
+-        scopedState.restore();
+-        return lua_error(L);
++        error = e.what();
+     }
++    g_lua.pushString(error);
++    scopedState.restore();
++    return lua_error(L);
+ }
+ 
+ int LuaInterface::lua_dofiles(lua_State* L)
+@@ -621,15 +626,17 @@ int LuaInterface::lua_loadfile(lua_State* L)
+     ScopedState scopedState(g_lua, L);
+     const auto& fileName = g_lua.popString();
+ 
++    std::string error;
+     try {
+         g_lua.loadScript(fileName);
+         return 1;
+     } catch (stdext::exception& e) {
+-        g_lua.pushNil();
+-        g_lua.pushString(e.what());
+-        scopedState.restore();
+-        return lua_error(L);
++        error = e.what();
+     }
++    g_lua.pushNil();
++    g_lua.pushString(error);
++    scopedState.restore();
++    return lua_error(L);
+ }
+ 
+ int LuaInterface::luaErrorHandler(lua_State* L)
+@@ -657,6 +664,8 @@ int LuaInterface::luaCppFunctionCallback(lua_State* L)
+     assert(funcPtr);
+ 
+     int numRets = 0;
++    // (the message of a failed call: raised after the catch, see lua_dofile)
++    std::string error;
+ 
+     // do the call
+     try {
+@@ -666,27 +675,20 @@ int LuaInterface::luaCppFunctionCallback(lua_State* L)
+         assert(numRets == g_lua.stackSize());
+     } catch (stdext::exception& e) {
+         --g_lua.m_cppCallbackDepth;
+-        // cleanup stack
+-        while (g_lua.stackSize() > 0)
+-            g_lua.pop();
+-        numRets = 0;
+-        g_lua.pushString(fmt::format("C++ call failed: {}", g_lua.traceback(e.what())));
+-        scopedState.restore();
+-        return lua_error(L);
++        error = fmt::format("C++ call failed: {}", g_lua.traceback(e.what()));
+     } catch (const std::exception& e) {
+         --g_lua.m_cppCallbackDepth;
+-        while (g_lua.stackSize() > 0)
+-            g_lua.pop();
+-        numRets = 0;
+-        g_lua.pushString(fmt::format("C++ std::exception: {}", g_lua.traceback(e.what())));
+-        scopedState.restore();
+-        return lua_error(L);
++        error = fmt::format("C++ std::exception: {}", g_lua.traceback(e.what()));
+     } catch (...) {
+         --g_lua.m_cppCallbackDepth;
++        error = g_lua.traceback("Unknown C++ exception");
++    }
++
++    if (!error.empty()) {
++        // cleanup stack
+         while (g_lua.stackSize() > 0)
+             g_lua.pop();
+-        numRets = 0;
+-        g_lua.pushString(g_lua.traceback("Unknown C++ exception"));
++        g_lua.pushString(error);
+         scopedState.restore();
+         return lua_error(L);
+     }
+@@ -1413,11 +1415,18 @@ void LuaInterface::loadFiles(const std::string& directory, const bool recursive,
+         if (!contains.empty() && fileName.find(contains) == std::string::npos)
+             continue;
+ 
++        // (raised after the catch, see lua_dofile)
++        bool failed = false;
++        std::string error;
+         try {
+             g_lua.loadScript(fullPath);
+             g_lua.call(0, 0);
+         } catch (stdext::exception& e) {
+-            g_lua.pushString(e.what());
++            failed = true;
++            error = e.what();
++        }
++        if (failed) {
++            g_lua.pushString(error);
+             g_lua.error();
+         }
+     }

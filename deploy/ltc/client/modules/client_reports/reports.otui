@@ -1,0 +1,77 @@
+MainWindow
+  id: lunarisProblemWindow
+  !text: tr('Report a Problem')
+  size: 400 316
+  @onEscape: LunarisReports.hide()
+
+  Label
+    id: intro
+    !text: tr('Tell us what went wrong: what you were doing, what you expected, and what happened instead.')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    color: #c0c0c0
+
+  MultilineTextEdit
+    id: description
+    anchors.top: intro.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 112
+    max-length: 1000
+    text-wrap: true
+
+  CheckBox
+    id: includeLog
+    !text: tr('Include the client\'s recent log (it helps us find the cause)')
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+
+  Label
+    id: note
+    !text: tr('The report also holds your client and Windows versions and your graphics card. Never your password.')
+    anchors.top: includeLog.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    text-wrap: true
+    text-auto-resize: true
+    color: #a0a0a0
+
+  Label
+    id: status
+    anchors.top: note.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text-wrap: true
+    text-auto-resize: true
+    color: #e0c070
+
+  HorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: sendButton.top
+    margin-bottom: 8
+
+  Button
+    id: sendButton
+    !text: tr('Send Report')
+    width: 96
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    @onClick: LunarisReports.sendFromWindow()
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 64
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: LunarisReports.hide()

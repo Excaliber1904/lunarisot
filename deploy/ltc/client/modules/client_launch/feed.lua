@@ -21,8 +21,9 @@ end
 
 -- which paths an update may touch: the same rules as deploy/ltc/release-update.ps1
 local ROOT_FILES = {
-	['LunarisClient.exe'] = true, ['LunarisClientDX.exe'] = true, ['init.lua'] = true, ['lunaris_boot.lua'] = true,
-	['otclientrc.lua'] = true, ['cacert.pem'] = true, ['LICENSES.txt'] = true, ['THIRD-PARTY-NOTICES.txt'] = true
+	['LunarisClient.exe'] = true, ['LunarisClientDX.exe'] = true, ['OpenAL32.dll'] = true, ['init.lua'] = true,
+	['lunaris_boot.lua'] = true, ['otclientrc.lua'] = true, ['cacert.pem'] = true, ['LICENSES.txt'] = true,
+	['THIRD-PARTY-NOTICES.txt'] = true
 }
 local TOP_FOLDERS = { data = true, modules = true, mods = true }
 local DEVICE_NAMES = { con = true, prn = true, aux = true, nul = true }
@@ -186,16 +187,22 @@ function F.readInstalled(channel, trusted)
 	return { payload = payload, envelope = inst.envelope, files = files }
 end
 
--- one GET with its own timeout, through corelib's HTTP dispatcher: callback(data, err)
-local function get(url, timeout, callback)
-	local operation = g_http.get(url, timeout)
+-- one GET with its own timeout and size cap (our own exe stops an answer past maxBytes: deploy/ltc/cxx/c3-size-caps.diff;
+-- OTClient's release exe ignores the cap, and the checks after the download still hold), through corelib's HTTP
+-- dispatcher: callback(data, err)
+local function get(url, timeout, maxBytes, callback)
+	local operation = g_http.get(url, timeout, maxBytes)
 	HTTP.operations[operation] = { type = 'get', url = url, callback = callback }
 	return operation
 end
 
 -- 1. the check: the signed release, when its serial is above this client's
 function F.check(feedUrl, channel, trusted, installed, timeout, done)
-	get(feedUrl .. channel .. '/release.json', timeout, function(data, err)
+	get(feedUrl .. channel .. '/release.json', timeout, F.MAX_ENVELOPE, function(data, err)
+		if err == 'http_error::too_large' then
+			done({ status = 'error', why = 'an answer too big to be a release (stopped while it downloaded)' })
+			return
+		end
 		if err or type(data) ~= 'string' then
 			done({ status = 'error', why = 'no answer from the update feed: ' .. tostring(err) })
 			return
@@ -278,7 +285,7 @@ function F.plan(feedUrl, check, installed, timeout, done)
 				local inst = installed and installed.files[e.p]
 				if inst and inst.h == h and FS().exists(e.p) then
 					plan.kept = plan.kept + 1
-				elseif FS().exists(e.p) and g_resources.fileSha256InWorkDir(e.p) == h then
+				elseif FS().exists(e.p) and FS().sha256(e.p) == h then
 					plan.kept = plan.kept + 1
 				else
 					plan.downloads[#plan.downloads + 1] = { p = e.p, h = h, s = e.s, action = FS().exists(e.p) and 'replace' or 'add' }
@@ -293,7 +300,7 @@ function F.plan(feedUrl, check, installed, timeout, done)
 		if localText then
 			useList(localText)
 		else
-			get(feedUrl .. 'lists/' .. pin.sha256 .. '.json', timeout, function(data, err)
+			get(feedUrl .. 'lists/' .. pin.sha256 .. '.json', timeout, math.max(1, pin.size), function(data, err)
 				if err or type(data) ~= 'string' then
 					done(nil, 'the list ' .. name .. ' did not download: ' .. tostring(err))
 					return
@@ -320,14 +327,15 @@ function F.download(feedUrl, plan, onProgress, done)
 	local function fetch(e, try)
 		local dest = ROOT .. 'staging/' .. e.p
 		-- a file staged before (an update cut short) that is already right is kept
-		if FS().exists(dest) and g_resources.fileSha256InWorkDir(dest) == e.h then
+		if FS().exists(dest) and FS().sha256(dest) == e.h then
 			doneBytes = doneBytes + e.s
 			onProgress(doneBytes, plan.bytes, 0)
 			addEvent(nextFileClosure)
 			return
 		end
 		local timeout = math.max(20, math.ceil(e.s / (64 * 1024)))
-		local operation = g_http.download(feedUrl .. 'objects/' .. e.h, DOWNLOAD_KEY, timeout)
+		-- (the signed size is the cap: a download that grows past it stops)
+		local operation = g_http.download(feedUrl .. 'objects/' .. e.h, DOWNLOAD_KEY, timeout, math.max(1, e.s))
 		HTTP.operations[operation] = {
 			type = 'download', url = feedUrl .. 'objects/' .. e.h, file = DOWNLOAD_KEY,
 			callback = function(path, checksum, err)
@@ -338,7 +346,7 @@ function F.download(feedUrl, plan, onProgress, done)
 				if not err then
 					FS().makeParents(dest)
 					g_resources.writeDownloadedFileToWorkDir(DOWNLOAD_KEY, dest, false)
-					good = g_resources.fileSha256InWorkDir(dest) == e.h
+					good = FS().sha256(dest) == e.h
 					if not good and FS().exists(dest) then
 						FS().delete(dest)
 					end
@@ -396,15 +404,28 @@ function F.install(check, plan)
 		installed = json.encode({ format = 1, envelope = check.envelope })
 	}
 	local setAside = {}
-	for _, e in ipairs(plan.downloads) do
+	-- the programs go in last: a stop part-way leaves the old program, which never needs the new files, while a new
+	-- program may need one before it can even start (our own exe loads OpenAL32.dll)
+	local programs = {}
+	local function add(e)
 		journal.files[#journal.files + 1] = { p = e.p, h = e.h, action = e.action }
 		if e.action == 'replace' then
 			setAside[#setAside + 1] = e.p
 		end
 	end
+	for _, e in ipairs(plan.downloads) do
+		if e.p == 'LunarisClient.exe' or e.p == 'LunarisClientDX.exe' then
+			programs[#programs + 1] = e
+		else
+			add(e)
+		end
+	end
 	for _, p in ipairs(plan.drops) do
 		journal.files[#journal.files + 1] = { p = p, h = '', action = 'drop' }
 		setAside[#setAside + 1] = p
+	end
+	for _, e in ipairs(programs) do
+		add(e)
 	end
 	if not fs.write(ROOT .. 'journal.lua', 'return ' .. fs.serialize(journal)) then
 		return false, 'could not write the journal'

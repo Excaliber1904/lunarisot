@@ -228,6 +228,48 @@ check "$(ok grep -q '^fail   Canary stopped by itself 2 time(s) in the last 24 h
 check "$(ok test "$(posts)" -eq $((n + 2)))" '... and posts nothing'
 rm -f "$J"
 
+# ======================================================================== the Lunaris Client's problem reports
+RD="$T/reports"
+mkdir -p "$RD"
+export TIBIAOT_REPORTS_DIR="$RD"
+IDX="$RD/index-$(date -u +%Y-%m).tsv"
+iso() { date -u -d "@$1" '+%Y-%m-%dT%H:%M:%SZ'; }
+report() { # <seconds from now> <number> <kind> <signature> <place>
+	printf '%s\t%s\t%s\t2026-10-04 abc123\t%s\t%s\twords\n' "$(iso $(($(date +%s) + $1)))" "$2" "$3" "$4" "$5" >> "$IDX"
+}
+n="$(posts)"
+report -3600 LR-AAAAAA crash crash-aaaaaaaaaa 'LunarisClient.exe+0x10'
+run
+check "$(ok test "$(posts)" -eq "$n" -a -f "$T/state/reports.last")" 'reports: the first run posts nothing from before it'
+report 5 LR-BBBBBB crash crash-bbbbbbbbbb 'LunarisClient.exe+0x20'
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'reports: a new kind of crash is posted at once'
+check "$(ok grep -q 'New kind of client crash: report LR-BBBBBB, build 2026-10-04 abc123, at LunarisClient.exe+0x20' <<<"$(lastpost)")" '... with its number, build and place'
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" '... once'
+report 6 LR-CCCCCC crash crash-bbbbbbbbbb 'LunarisClient.exe+0x20'
+report 7 LR-DDDDDD problem problem ''
+report 8 LR-EEEEEE closed closed ''
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'reports: the same kind again, a problem report, a close: no post (the day count has them)'
+touch "$FLAGS/discord.down"
+report 9 LR-FFFFFF crash crash-ffffffffff 'ntdll.dll+0x30'
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'reports: a new kind while Discord is down: nothing arrives yet'
+rm -f "$FLAGS/discord.down"
+run
+check "$(ok grep -q 'report LR-FFFFFF.*at ntdll.dll+0x30' <<<"$(lastpost)")" '... Discord back: posted then'
+run
+check "$(ok test "$(posts)" -eq $((n + 2)))" '... once'
+echo $(($(date +%s) - 90000)) > "$T/state/reports.day"
+run
+check "$(ok bash -c "grep -q 'Client reports in the last 24 hours: 6 (' <<<'$(lastpost)' && grep -q 'crash 4' <<<'$(lastpost)' && grep -q 'problem 1' <<<'$(lastpost)' && grep -q 'closed 1' <<<'$(lastpost)'")" 'reports: once every 24 hours, the day'"'"'s count by kind'
+run
+check "$(ok test "$(posts)" -eq $((n + 3)))" '... not again for 24 hours'
+st="$(bash "$HC" --status)"
+check "$(ok grep -q '^ok     client reports: 6 in the last 24 hours' <<<"$st")" 'reports: --status counts them'
+unset TIBIAOT_REPORTS_DIR
+
 # ======================================================================== without a webhook, and with a wrong one
 n="$(posts)"
 sed -i 's|^STAFF_WEBHOOK=.*|STAFF_WEBHOOK=""|' "$T/monitor.conf"

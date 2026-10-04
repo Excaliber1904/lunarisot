@@ -153,7 +153,10 @@ try {
 	if (Want 'big') {
 		Set-Release ('{"format":1,"pad":"' + ('x' * 70000) + '"}')
 		$log = Invoke-Client
-		Check ($log.Contains('an answer too big to be a release') -and $log.Contains('modules loaded')) 'big: an answer over 64 KiB is refused'
+		# (our own exe stops it while it downloads, at the cap the feed asks for: c3-size-caps.diff; the release exe's
+		# answer is refused by its size after the download)
+		$stopped = $log.Contains('an answer too big to be a release') -or $log.Contains('http_error::too_large')
+		Check ($stopped -and $log.Contains('modules loaded')) 'big: an answer over 64 KiB is refused'
 		Set-Release $good
 	}
 

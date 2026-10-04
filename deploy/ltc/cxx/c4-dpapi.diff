@@ -1,0 +1,101 @@
+diff --git a/src/framework/luafunctions.cpp b/src/framework/luafunctions.cpp
+index a0b4000..66d111e 100644
+--- a/src/framework/luafunctions.cpp
++++ b/src/framework/luafunctions.cpp
+@@ -170,6 +170,9 @@ void Application::registerLuaFunctions()
+     g_lua.bindSingletonFunction("g_crypt", "rsaGetSize", &Crypt::rsaGetSize, &g_crypt);
+     g_lua.bindSingletonFunction("g_crypt", "crc32", &Crypt::crc32, &g_crypt);
+     g_lua.bindSingletonFunction("g_crypt", "sha256", &Crypt::sha256, &g_crypt);
++    // Lunaris Client (deploy/ltc/cxx/c4-dpapi.diff)
++    g_lua.bindSingletonFunction("g_crypt", "protect", &Crypt::protect, &g_crypt);
++    g_lua.bindSingletonFunction("g_crypt", "unprotect", &Crypt::unprotect, &g_crypt);
+ 
+     // Clock
+     g_lua.registerSingletonClass("g_clock");
+diff --git a/src/framework/util/crypt.cpp b/src/framework/util/crypt.cpp
+index ac2047b..5cbf558 100644
+--- a/src/framework/util/crypt.cpp
++++ b/src/framework/util/crypt.cpp
+@@ -57,6 +57,12 @@
+ #include <openssl/rsa.h>
+ #endif
+ 
++#ifdef WIN32
++// (after OpenSSL's headers: wincrypt.h names macros OpenSSL also uses)
++#include <windows.h>
++#include <wincrypt.h>
++#endif
++
+ constexpr std::size_t CHECKSUM_BYTES = sizeof(uint32_t);
+ 
+ Crypt g_crypt;
+@@ -332,3 +338,55 @@ std::string Crypt::sha256(const std::string& decoded_string)
+ 
+     return ss.str();
+ }
++
++// Lunaris Client (deploy/ltc/cxx/c4-dpapi.diff; brief Security 11): Windows' own protection (DPAPI, this user's key)
++// for what the client keeps for this device (the Remember Me token). A copy of the settings on another PC or user
++// account cannot read it. Base64 text out and in; "" where unsupported or on any failure.
++#ifdef WIN32
++namespace {
++    constexpr char s_protectEntropy[] = "LunarisOT device";
++}
++#endif
++
++std::string Crypt::protect(const std::string& data)
++{
++#ifdef WIN32
++    DATA_BLOB in{ static_cast<DWORD>(data.size()), reinterpret_cast<BYTE*>(const_cast<char*>(data.data())) };
++    DATA_BLOB entropy{ static_cast<DWORD>(sizeof(s_protectEntropy) - 1), reinterpret_cast<BYTE*>(const_cast<char*>(s_protectEntropy)) };
++    DATA_BLOB out{};
++    if (!CryptProtectData(&in, L"LunarisOT", &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
++        return {};
++    const std::string blob(reinterpret_cast<const char*>(out.pbData), out.cbData);
++    LocalFree(out.pbData);
++    return base64Encode(blob);
++#else
++    (void)data;
++    return {};
++#endif
++}
++
++std::string Crypt::unprotect(const std::string& data)
++{
++#ifdef WIN32
++    std::string blob;
++    try {
++        blob = base64Decode(data);
++    } catch (...) {
++        return {};
++    }
++    if (blob.empty())
++        return {};
++    DATA_BLOB in{ static_cast<DWORD>(blob.size()), reinterpret_cast<BYTE*>(blob.data()) };
++    DATA_BLOB entropy{ static_cast<DWORD>(sizeof(s_protectEntropy) - 1), reinterpret_cast<BYTE*>(const_cast<char*>(s_protectEntropy)) };
++    DATA_BLOB out{};
++    if (!CryptUnprotectData(&in, nullptr, &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
++        return {};
++    std::string result(reinterpret_cast<const char*>(out.pbData), out.cbData);
++    SecureZeroMemory(out.pbData, out.cbData);
++    LocalFree(out.pbData);
++    return result;
++#else
++    (void)data;
++    return {};
++#endif
++}
+diff --git a/src/framework/util/crypt.h b/src/framework/util/crypt.h
+index c906943..55b92c1 100644
+--- a/src/framework/util/crypt.h
++++ b/src/framework/util/crypt.h
+@@ -70,6 +70,9 @@ public:
+ 
+     std::string crc32(const std::string& decoded_string, bool upperCase);
+     std::string sha256(const std::string& decoded_string);
++    // Lunaris Client (deploy/ltc/cxx/c4-dpapi.diff): Windows' DPAPI for this user, base64 text; "" where unsupported
++    std::string protect(const std::string& data);
++    std::string unprotect(const std::string& data);
+ 
+ private:
+     std::string _encrypt(const std::string& decrypted_string, bool useMachineUUID);

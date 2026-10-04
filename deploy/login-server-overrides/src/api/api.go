@@ -34,6 +34,8 @@ type Api struct {
 	LuaConfigManager  *configs.LuaConfigManager
 	// LunarisOT (client launch chat, 2026-10-04): failed logins per address and per account (nil: none counted)
 	Failures *limiter.FailureLimiter
+	// LunarisOT (client launch chat, 2026-10-04): the Lunaris Client's problem reports (client_report.go)
+	Reports *ReportDesk
 }
 
 func Initialize(gConfigs configs.GlobalConfigs) *Api {
@@ -50,6 +52,13 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 	ipLimiter.Init()
 	_api.Failures = limiter.NewFailureLimiter()
 	go _api.Failures.Run()
+	_api.Reports = NewReportDesk(reportsDir())
+	go func() {
+		for {
+			_api.Reports.Prune(time.Now())
+			time.Sleep(time.Hour)
+		}
+	}()
 
 	gin.SetMode(gin.ReleaseMode)
 
@@ -157,4 +166,6 @@ func (_api *Api) initializeRoutes() {
 	_api.Router.POST("/login", _api.login)
 	_api.Router.POST("/login.php", _api.login)
 	_api.Router.POST("/crash-report", _api.crashReport)
+	// LunarisOT: the Lunaris Client's problem reports (upstream's /crash-report above only discards what it gets)
+	_api.Router.POST("/client-report", _api.clientReport)
 }

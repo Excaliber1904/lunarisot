@@ -1,0 +1,360 @@
+diff --git a/src/framework/platform/win32crashhandler.cpp b/src/framework/platform/win32crashhandler.cpp
+index c9f8a4d..f845c19 100644
+--- a/src/framework/platform/win32crashhandler.cpp
++++ b/src/framework/platform/win32crashhandler.cpp
+@@ -39,6 +39,16 @@
+ #endif
+ 
+ #include <framework/core/graphicalapplication.h>
++// Lunaris Client (c6-crash-reports.diff)
++#include <framework/core/resourcemanager.h>
++#include <atomic>
++#include <csignal>
++#include <cstdlib>
++#include <cstring>
++#include <exception>
++#include <filesystem>
++#include <fstream>
++#include <sstream>
+ 
+ const char* getExceptionName(const DWORD exceptionCode)
+ {
+@@ -69,136 +79,230 @@ const char* getExceptionName(const DWORD exceptionCode)
+     return "Unknown exception";
+ }
+ 
+-void Stacktrace(LPEXCEPTION_POINTERS e, std::stringstream& ss)
+-{
+-    STACKFRAME sf;
+-    HANDLE process, thread;
+-    ULONG_PTR dwModBase, Disp;
+-    BOOL more = FALSE;
+-    DWORD machineType;
+-    int count = 0;
+-    char modname[MAX_PATH];
+-    char symBuffer[sizeof(IMAGEHLP_SYMBOL) + 255];
+-
+-    auto* pSym = (PIMAGEHLP_SYMBOL)symBuffer;
+-
+-    ZeroMemory(&sf, sizeof(sf));
++// Lunaris Client (deploy/ltc/cxx/c6-crash-reports.diff; owner, 2026-10-04: crashes players can report, recorded so they
++// can be analysed and fixed fast). A crash writes, into the settings folder's crashes/ (the client_reports module offers
++// to send them at the next start):
++//   crash-<UTC time>.dmp  a small minidump (each thread's stack and registers, the module list; no heap)
++//   crash-<UTC time>.txt  what stopped the client and where, as module+offset: our kept PDB of this exe (named by
++//                         its "exe pdb" line) turns those into function names (deploy/ltc/reports.ps1)
++// Module paths are left out (they hold the Windows user name). OTClient's own report lost every address (its fmt
++// format strings held printf placeholders), went into the current folder and named no PDB. std::terminate, abort, a
++// pure virtual call and a C runtime invalid parameter, which never reach the exception filter, are recorded too. (A
++// heap the Windows heap manager finds corrupted ends the process at once: the module sees only that the last session
++// did not close.)
++namespace {
++    constexpr DWORD kStopCode = 0xE04C4E01; // our code for a stop that is not an exception
++    std::atomic_flag s_crashing = ATOMIC_FLAG_INIT;
++
++    std::string fileNameOf(const char* path)
++    {
++        const char* slash = strrchr(path, '\\');
++        return slash ? slash + 1 : path;
++    }
++
++    // "LunarisClient.exe+0x1a2b3c", or the bare address outside every module
++    std::string where(const HANDLE process, const DWORD64 address)
++    {
++        const DWORD64 base = SymGetModuleBase64(process, address);
++        char path[MAX_PATH] = {};
++        if (!base || !GetModuleFileNameA(reinterpret_cast<HMODULE>(base), path, MAX_PATH))
++            return fmt::format("0x{:x}", address);
++        return fmt::format("{}+0x{:x}", fileNameOf(path), address - base);
++    }
++
++    // this exe's PDB as symbol stores name it: its GUID and age (the CodeView record of its debug directory)
++    std::string pdbIdentity()
++    {
++        const auto* base = reinterpret_cast<const BYTE*>(GetModuleHandleW(nullptr));
++        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
++        if (!base || dos->e_magic != IMAGE_DOS_SIGNATURE)
++            return "unknown";
++        const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
++        const auto& directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG];
++        const auto* debug = reinterpret_cast<const IMAGE_DEBUG_DIRECTORY*>(base + directory.VirtualAddress);
++        for (DWORD i = 0; directory.VirtualAddress && i < directory.Size / sizeof(IMAGE_DEBUG_DIRECTORY); ++i) {
++            if (debug[i].Type != IMAGE_DEBUG_TYPE_CODEVIEW || !debug[i].AddressOfRawData || debug[i].SizeOfData < 24)
++                continue;
++            const BYTE* cv = base + debug[i].AddressOfRawData;
++            if (memcmp(cv, "RSDS", 4) != 0)
++                continue;
++            GUID guid;
++            DWORD age;
++            memcpy(&guid, cv + 4, sizeof(guid));
++            memcpy(&age, cv + 20, sizeof(age));
++            return fmt::format("{:08X}{:04X}{:04X}{:02X}{:02X}{:02X}{:02X}{:02X}{:02X}{:02X}{:02X}{:X}", guid.Data1, guid.Data2,
++                               guid.Data3, guid.Data4[0], guid.Data4[1], guid.Data4[2], guid.Data4[3], guid.Data4[4],
++                               guid.Data4[5], guid.Data4[6], guid.Data4[7], age);
++        }
++        return "unknown";
++    }
++
++    // the settings folder's crashes\ (the current folder before the settings are set up)
++    std::wstring crashFolder()
++    {
++        std::wstring folder = stdext::utf8_to_utf16(g_resources.getWriteDir());
++        if (folder.empty()) {
++            wchar_t current[MAX_PATH] = {};
++            const DWORD length = GetCurrentDirectoryW(MAX_PATH, current);
++            folder.assign(current, length < MAX_PATH ? length : 0);
++        }
++        for (auto& c : folder) {
++            if (c == L'/')
++                c = L'\\';
++        }
++        if (!folder.empty() && folder.back() != L'\\')
++            folder += L'\\';
++        folder += L"crashes";
++        CreateDirectoryW(folder.c_str(), nullptr);
++        return folder + L"\\";
++    }
++
++    void stackWalk(const HANDLE process, const EXCEPTION_POINTERS* e, std::ostringstream& out)
++    {
++        CONTEXT context = *e->ContextRecord; // (StackWalk64 changes the one it is given)
++        STACKFRAME64 frame{};
+ #ifdef _WIN64
+-    sf.AddrPC.Offset = e->ContextRecord->Rip;
+-    sf.AddrStack.Offset = e->ContextRecord->Rsp;
+-    sf.AddrFrame.Offset = e->ContextRecord->Rbp;
+-    machineType = IMAGE_FILE_MACHINE_AMD64;
++        const DWORD machine = IMAGE_FILE_MACHINE_AMD64;
++        frame.AddrPC.Offset = context.Rip;
++        frame.AddrStack.Offset = context.Rsp;
++        frame.AddrFrame.Offset = context.Rbp;
+ #else
+-    sf.AddrPC.Offset = e->ContextRecord->Eip;
+-    sf.AddrStack.Offset = e->ContextRecord->Esp;
+-    sf.AddrFrame.Offset = e->ContextRecord->Ebp;
+-    machineType = IMAGE_FILE_MACHINE_I386;
++        const DWORD machine = IMAGE_FILE_MACHINE_I386;
++        frame.AddrPC.Offset = context.Eip;
++        frame.AddrStack.Offset = context.Esp;
++        frame.AddrFrame.Offset = context.Ebp;
+ #endif
++        frame.AddrPC.Mode = AddrModeFlat;
++        frame.AddrStack.Mode = AddrModeFlat;
++        frame.AddrFrame.Mode = AddrModeFlat;
++        const HANDLE thread = GetCurrentThread();
++        for (int i = 0; i < 64; ++i) {
++            if (!StackWalk64(machine, process, thread, &frame, &context, nullptr, SymFunctionTableAccess64, SymGetModuleBase64, nullptr)
++                || frame.AddrPC.Offset == 0)
++                break;
++            out << "  " << i << " " << where(process, frame.AddrPC.Offset);
++            // a name where this PC has one (Windows' own libraries); ours come from our kept PDBs
++            char buffer[sizeof(IMAGEHLP_SYMBOL64) + 256] = {};
++            auto* symbol = reinterpret_cast<IMAGEHLP_SYMBOL64*>(buffer);
++            symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL64);
++            symbol->MaxNameLength = 255;
++            DWORD64 displacement = 0;
++            if (SymGetSymFromAddr64(process, frame.AddrPC.Offset, &displacement, symbol))
++                out << fmt::format(" {}+0x{:x}", symbol->Name, displacement);
++            out << "\n";
++        }
++    }
++
++    void writeCrash(const char* reason, EXCEPTION_POINTERS* e)
++    {
++        if (s_crashing.test_and_set())
++            return;
++        const HANDLE process = GetCurrentProcess();
++        SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
++        SymInitialize(process, nullptr, TRUE);
+ 
+-    sf.AddrPC.Mode = AddrModeFlat;
+-    sf.AddrStack.Mode = AddrModeFlat;
+-    sf.AddrFrame.Mode = AddrModeFlat;
++        SYSTEMTIME now;
++        GetSystemTime(&now);
++        const std::string stamp = fmt::format("{:04}{:02}{:02}-{:02}{:02}{:02}", now.wYear, now.wMonth, now.wDay, now.wHour,
++                                              now.wMinute, now.wSecond);
++        const std::wstring base = crashFolder() + L"crash-" + stdext::utf8_to_utf16(stamp);
+ 
+-    process = GetCurrentProcess();
+-    thread = GetCurrentThread();
++        // the minidump first: it is the most useful part
++        bool dumped = false;
++        const HANDLE file = CreateFileW((base + L".dmp").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
++        if (file != INVALID_HANDLE_VALUE) {
++            MINIDUMP_EXCEPTION_INFORMATION info{ GetCurrentThreadId(), e, FALSE };
++            dumped = MiniDumpWriteDump(process, GetCurrentProcessId(), file,
++                                       static_cast<MINIDUMP_TYPE>(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules),
++                                       &info, nullptr, nullptr) != FALSE;
++            CloseHandle(file);
++        }
+ 
+-    while (true) {
+-        more = StackWalk(machineType, process, thread, &sf, e->ContextRecord, nullptr, SymFunctionTableAccess, SymGetModuleBase, nullptr);
+-        if (!more || sf.AddrFrame.Offset == 0)
+-            break;
++        const DWORD code = e->ExceptionRecord->ExceptionCode;
++        std::ostringstream text;
++        text << "LunarisOT crash report 1\n"
++             << "reason: " << reason << fmt::format(" (0x{:08X})\n", code)
++             << "address: " << where(process, reinterpret_cast<DWORD64>(e->ExceptionRecord->ExceptionAddress)) << "\n"
++             << "exe pdb: " << pdbIdentity() << "\n"
++             << fmt::format("app: {} {} ({} {}, built {})\n", g_app.getName(), g_app.getVersion(), g_app.getBuildType(),
++                            g_app.getBuildArch(), g_app.getBuildDate())
++             << "time (UTC): " << stamp << "\n"
++             << "minidump: " << (dumped ? "written" : "not written") << "\n"
++             << "frames:\n";
++        stackWalk(process, e, text);
++        SymCleanup(process);
+ 
+-        dwModBase = SymGetModuleBase(process, sf.AddrPC.Offset);
+-        if (dwModBase)
+-            GetModuleFileName(reinterpret_cast<HINSTANCE>(dwModBase), modname, MAX_PATH);
+-        else {
+-#ifdef _MSC_VER
+-            strcpy_s(modname, sizeof(modname), "Unknown");
++        std::ofstream out(std::filesystem::path(base + L".txt"), std::ios::binary);
++        out << text.str();
++        out.close();
++        g_logger.info(text.str());
++    }
++
++    void tellPlayer()
++    {
++        MessageBoxW(nullptr,
++                    L"LunarisOT closed because of an error.\n\nThe next time you start the client, you can send us a report so we can fix it.",
++                    L"Lunaris Client", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
++    }
++
++    // a stop that is not an exception: recorded from here, with this thread's stack
++    void recordStop(const char* reason)
++    {
++        CONTEXT context{};
++        RtlCaptureContext(&context);
++        EXCEPTION_RECORD record{};
++        record.ExceptionCode = kStopCode;
++#ifdef _WIN64
++        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Rip);
+ #else
+-            strncpy(modname, "Unknown", sizeof(modname));
+-            modname[sizeof(modname) - 1] = '\0';
++        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Eip);
+ #endif
++        EXCEPTION_POINTERS pointers{ &record, &context };
++        if (!s_crashing.test()) {
++            writeCrash(reason, &pointers);
++            tellPlayer();
+         }
+-
+-        Disp = 0;
+-        pSym->SizeOfStruct = sizeof(symBuffer);
+-        pSym->MaxNameLength = 254;
+-
+-        if (SymGetSymFromAddr(process, sf.AddrPC.Offset, &Disp, pSym))
+-            ss << fmt::format("    {}: {}({}+%#0lx) [0x%016lX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
+-        else
+-            ss << fmt::format("    {}: {} [0x%016lX]\n", count, modname, sf.AddrPC.Offset);
+-        ++count;
+     }
+-    GlobalFree(pSym);
+-}
+ 
+-LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
+-{
+-    SymInitialize(GetCurrentProcess(), nullptr, TRUE);
+-
+-    std::string crashReport = fmt::format(
+-        "== application crashed\n"
+-        "app name: {}\n"
+-        "app version: {}\n"
+-        "build compiler: {} - {}\n"
+-        "build date: {}\n"
+-        "build type: {}\n"
+-        "build revision: {} ({})\n"
+-        "crash date: {}\n"
+-        "exception: {} (0x{:08X})\n"
+-        "exception address: 0x{:08X}\n"
+-        "  backtrace:\n",
+-        g_app.getName(),
+-        g_app.getVersion(),
+-        g_app.getBuildCompiler(), g_app.getBuildArch(),
+-        g_app.getBuildDate(),
+-        g_app.getBuildType(),
+-        g_app.getBuildRevision(), g_app.getBuildCommit(),
+-        stdext::date_time_string(),
+-        getExceptionName(e->ExceptionRecord->ExceptionCode), e->ExceptionRecord->ExceptionCode,
+-        reinterpret_cast<std::uintptr_t>(e->ExceptionRecord->ExceptionAddress)
+-    );
+-
+-    std::stringstream oss;
+-    oss << crashReport;
+-    Stacktrace(e, oss);
+-    oss << "\n";
+-
+-    SymCleanup(GetCurrentProcess());
+-
+-    g_logger.info(oss.str());
+-
+-    char dir[MAX_PATH];
+-    DWORD len = GetCurrentDirectory(sizeof(dir), dir);
+-    if (len == 0 || len >= sizeof(dir)) {
+-        g_logger.error("Failed to get current directory for crash report");
+-        return EXCEPTION_CONTINUE_SEARCH;
++    void onTerminate()
++    {
++        recordStop("std::terminate (an exception nothing caught)");
++        std::abort();
+     }
+ 
+-    std::string fileName = fmt::format("{}\\crashreport.log", dir);
++    void onPureCall()
++    {
++        recordStop("a pure virtual function call");
++        std::abort();
++    }
+ 
+-    std::ofstream fout(fileName, std::ios::out | std::ios::app);
+-    if (fout.is_open()) {
+-        fout << oss.str();
+-        fout.close();
+-        g_logger.info("Crash report saved to file {}", fileName);
+-    } else {
+-        g_logger.error("Failed to save crash report to {}", fileName);
++    void onInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
++    {
++        recordStop("a C runtime invalid parameter");
++        TerminateProcess(GetCurrentProcess(), 0xC0000417); // STATUS_INVALID_CRUNTIME_PARAMETER, as the runtime would
+     }
+ 
+-    std::string msg = fmt::format(
+-        "The application has crashed.\n\n"
+-        "A crash report has been written to:\n{}",
+-        fileName
+-    );
+-    MessageBoxA(nullptr, msg.c_str(), "Application crashed", MB_OK | MB_ICONERROR);
++    void onAbort(int)
++    {
++        recordStop("abort");
++    }
++}
+ 
++LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
++{
++    if (s_crashing.test())
++        return EXCEPTION_CONTINUE_SEARCH;
++    writeCrash(getExceptionName(e->ExceptionRecord->ExceptionCode), e);
++    tellPlayer();
+     return EXCEPTION_CONTINUE_SEARCH;
+ }
+ 
+ void installCrashHandler()
+ {
+     SetUnhandledExceptionFilter(ExceptionHandler);
++    std::set_terminate(onTerminate);
++    _set_purecall_handler(onPureCall);
++    _set_invalid_parameter_handler(onInvalidParameter);
++    signal(SIGABRT, onAbort);
+ }
+-
+ #endif
+\ No newline at end of file

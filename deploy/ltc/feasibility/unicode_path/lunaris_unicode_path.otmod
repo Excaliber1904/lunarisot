@@ -1,0 +1,9 @@
+Module
+  name: lunaris_unicode_path
+  description: The client in a folder whose name is not plain ASCII (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ unicode_path ]
+  @onLoad: UnicodePath.init()

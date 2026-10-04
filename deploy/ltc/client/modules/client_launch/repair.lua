@@ -154,7 +154,7 @@ function R.start()
 		while i < #list and g_clock.millis() < untilTime do
 			i = i + 1
 			local e = list[i]
-			if g_resources.fileSha256InWorkDir(e.p) ~= e.h then
+			if LunarisFS.sha256(e.p) ~= e.h then
 				broken[#broken + 1] = e
 			end
 		end

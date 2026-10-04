@@ -1,0 +1,9 @@
+Module
+  name: lunaris_lua_error
+  description: Lua calls into C++ that throw, many times over (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ lua_error ]
+  @onLoad: LuaErrorTest.init()

@@ -1,0 +1,183 @@
+diff --git a/src/framework/net/protocolhttp.cpp b/src/framework/net/protocolhttp.cpp
+index aa7c3a6..bc025b8 100644
+--- a/src/framework/net/protocolhttp.cpp
++++ b/src/framework/net/protocolhttp.cpp
+@@ -281,7 +281,7 @@ void Http::onFetchError(emscripten_fetch_t* fetch)
+         context->http->completeFetch(context, fetch, {});
+ }
+ 
+-int Http::get(const std::string& url, int timeout)
++int Http::get(const std::string& url, int timeout, int /*maxBytes: the browser holds the answer*/)
+ {
+     if (!timeout)
+         timeout = 2;
+@@ -388,7 +388,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+     return operationId;
+ }
+ 
+-int Http::download(const std::string& url, const std::string& path, int timeout)
++int Http::download(const std::string& url, const std::string& path, int timeout, int /*maxBytes: the browser holds the answer*/)
+ {
+     if (!timeout)
+         timeout = 2;
+@@ -758,7 +758,57 @@ void Http::terminate()
+     ix::uninitNetSystem();
+ }
+ 
+-int Http::get(const std::string& url, int timeout)
++namespace {
++    // Lunaris Client (deploy/ltc/cxx/c3-size-caps.diff; brief Security 5): an answer stops as soon as it grows past its
++    // cap: the size the caller states (g_http.get/download's maxBytes, e.g. a file's size in the signed manifest), else
++    // 128 MiB. IX kept whatever a server sent in memory (and gzip could multiply it), so a lying server could exhaust a
++    // player's memory before Lua saw a byte. The body is now collected here, through IX's chunk callback (which also
++    // leaves gzip off), and a stated length above the cap is refused at its first bytes.
++    constexpr size_t s_defaultMaxBytes = 128u * 1024u * 1024u;
++
++    struct CappedBody
++    {
++        std::string data;
++        size_t limit = s_defaultMaxBytes;
++        bool tooLarge = false; // (IX's thread only: the callbacks and the response all run there)
++    };
++
++    std::shared_ptr<CappedBody> capBody(ix::HttpRequestArgs& request, const int maxBytes)
++    {
++        auto capped = std::make_shared<CappedBody>();
++        if (maxBytes > 0)
++            capped->limit = static_cast<size_t>(maxBytes);
++        // (a raw pointer: the request holds these callbacks, and they only run while IX performs it)
++        ix::HttpRequestArgs* const args = &request;
++        const auto refuse = [capped, args] {
++            capped->tooLarge = true;
++            capped->data.clear();
++            capped->data.shrink_to_fit();
++            args->cancel = true;
++        };
++        request.onChunkCallback = [capped, refuse](const std::string& chunk) {
++            if (capped->tooLarge)
++                return;
++            if (chunk.size() > capped->limit - capped->data.size()) {
++                refuse();
++                return;
++            }
++            capped->data += chunk;
++        };
++        // the length a server states (or a chunk's) above the cap
++        auto progress = std::move(request.onProgressCallback);
++        request.onProgressCallback = [capped, refuse, progress](int current, int total) {
++            if (!capped->tooLarge && (total < 0 || static_cast<size_t>(total) > capped->limit))
++                refuse();
++            if (capped->tooLarge)
++                return false;
++            return progress ? progress(current, total) : true;
++        };
++        return capped;
++    }
++}
++
++int Http::get(const std::string& url, int timeout, int maxBytes)
+ {
+     if (!timeout)
+         timeout = 2;
+@@ -792,18 +842,19 @@ int Http::get(const std::string& url, int timeout)
+         });
+         return true;
+     };
++    const auto capped = capBody(*request, maxBytes); // Lunaris Client (c3-size-caps.diff)
+ 
+-    const auto callback = [this, operationId, result](const ix::HttpResponsePtr& response) {
++    const auto callback = [this, operationId, result, capped](const ix::HttpResponsePtr& response) {
+         std::string error;
+         std::string body;
+         result->finished = true;
+         if (response) {
+             result->status = response->statusCode;
+-            result->response = response->body;
+-            result->size = static_cast<int>(response->body.size());
++            result->response = std::move(capped->data);
++            result->size = static_cast<int>(result->response.size());
+             result->progress = 100;
+         }
+-        error = describeHttpError(response, result->canceled.load());
++        error = capped->tooLarge ? std::string("http_error::too_large") : describeHttpError(response, result->canceled.load());
+         result->error = error;
+         body = result->response;
+         unregisterOperation(operationId);
+@@ -874,18 +925,19 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+         });
+         return true;
+     };
++    const auto capped = capBody(*request, 0); // Lunaris Client (c3-size-caps.diff): the default cap
+ 
+-    const auto callback = [this, operationId, result](const ix::HttpResponsePtr& response) {
++    const auto callback = [this, operationId, result, capped](const ix::HttpResponsePtr& response) {
+         std::string error;
+         std::string body;
+         result->finished = true;
+         if (response) {
+             result->status = response->statusCode;
+-            result->response = response->body;
+-            result->size = static_cast<int>(response->body.size());
++            result->response = std::move(capped->data);
++            result->size = static_cast<int>(result->response.size());
+             result->progress = 100;
+         }
+-        error = describeHttpError(response, result->canceled.load());
++        error = capped->tooLarge ? std::string("http_error::too_large") : describeHttpError(response, result->canceled.load());
+         result->error = error;
+         body = result->response;
+         unregisterOperation(operationId);
+@@ -910,7 +962,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+     return operationId;
+ }
+ 
+-int Http::download(const std::string& url, const std::string& path, int timeout)
++int Http::download(const std::string& url, const std::string& path, int timeout, int maxBytes)
+ {
+     if (!timeout)
+         timeout = 2;
+@@ -958,18 +1010,19 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
+         });
+         return true;
+     };
++    const auto capped = capBody(*request, maxBytes); // Lunaris Client (c3-size-caps.diff)
+ 
+-    const auto callback = [this, operationId, result, path](const ix::HttpResponsePtr& response) {
++    const auto callback = [this, operationId, result, path, capped](const ix::HttpResponsePtr& response) {
+         std::string error;
+         std::string body;
+         result->finished = true;
+         if (response) {
+             result->status = response->statusCode;
+-            result->response = response->body;
+-            result->size = static_cast<int>(response->body.size());
++            result->response = std::move(capped->data);
++            result->size = static_cast<int>(result->response.size());
+             result->progress = 100;
+         }
+-        error = describeHttpError(response, result->canceled.load());
++        error = capped->tooLarge ? std::string("http_error::too_large") : describeHttpError(response, result->canceled.load());
+         result->error = error;
+         body = result->response;
+ 
+diff --git a/src/framework/net/protocolhttp.h b/src/framework/net/protocolhttp.h
+index 8ddbb27..96867d9 100644
+--- a/src/framework/net/protocolhttp.h
++++ b/src/framework/net/protocolhttp.h
+@@ -68,12 +68,14 @@ public:
+     void init();
+     void terminate();
+ 
+-    int get(const std::string& url, int timeout = 5);
++    // Lunaris Client (deploy/ltc/cxx/c3-size-caps.diff): maxBytes, the most an answer may hold (0: the default cap). Lua
++    // may leave it out; an exe without it ignores it.
++    int get(const std::string& url, int timeout = 5, int maxBytes = 0);
+     // The trailing checkContentLength parameter is preserved for Lua binding
+     // compatibility. ixwebsocket does not expose the old Content-Length hook,
+     // so new call-sites should omit it.
+     int post(const std::string& url, const std::string& data, int timeout = 5, bool isJson = false, bool checkContentLength = true);
+-    int download(const std::string& url, const std::string& path, int timeout = 5);
++    int download(const std::string& url, const std::string& path, int timeout = 5, int maxBytes = 0);
+     int ws(const std::string& url, int timeout = 5);
+     bool wsSend(int operationId, const std::string& message);
+     bool wsClose(int operationId);

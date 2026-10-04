@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..767b8cb 100644
+index a7ed4f6..af108b6 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,17 +79,45 @@ index a7ed4f6..767b8cb 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,89 @@ local function fitLunarisLogo()
+@@ -177,7 +172,117 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
 +-- Lunaris Client (deploy/ltc/fixes/login-tokens.diff; brief Security 11, owner D74): "Remember Me on This Device". The
 +-- login server gives the device a token (30 days from its last use, at most 180; replaced at every use; ended by a
-+-- password change); the client keeps it with the e-mail, scrambled (g_crypt), never the password. Passwords saved by
-+-- older versions are deleted at every start. The login itself goes over g_http (EnterGame.tryHttpLogin).
++-- password change); the client keeps it with the e-mail, never the password: with Windows' own protection (DPAPI,
++-- g_crypt.protect: our own exe, deploy/ltc/cxx/c4-dpapi.diff), so a copy of the settings on another PC or user account
++-- cannot use it; where that is missing, scrambled (g_crypt.encrypt). Passwords saved by older versions are deleted at
++-- every start. The login itself goes over g_http (EnterGame.tryHttpLogin).
 +local DEVICE_NODE = 'lunarisDevice'
 +local LOGIN_TIMEOUT = 15
 +local REMEMBERED_TEXT = 'Remembered on this device'
++local SEALED = 'dpapi:'
++
++local function seal(text)
++    if g_crypt.protect then
++        local sealed = g_crypt.protect(text)
++        if sealed ~= '' then
++            return SEALED .. sealed
++        end
++    end
++    return g_crypt.encrypt(text)
++end
++
++-- '' when it cannot be read (sealed on another PC or account, or by an exe this one is not)
++local function unseal(text)
++    if type(text) ~= 'string' or text == '' then
++        return ''
++    end
++    if text:sub(1, #SEALED) == SEALED then
++        if not g_crypt.unprotect then
++            return ''
++        end
++        local ok, plain = pcall(g_crypt.unprotect, text:sub(#SEALED + 1))
++        return ok and type(plain) == 'string' and plain or ''
++    end
++    return safeDecrypt(text)
++end
 +
 +local function forgetSavedPasswords()
 +    g_settings.remove('password')
@@ -117,7 +145,7 @@ index a7ed4f6..767b8cb 100644
 +    if type(device) ~= 'table' then
 +        return nil
 +    end
-+    local account, token = safeDecrypt(device.account), safeDecrypt(device.token)
++    local account, token = unseal(device.account), unseal(device.token)
 +    if account == '' or #token ~= 64 or not token:match('^%x+$') then
 +        return nil
 +    end
@@ -127,7 +155,7 @@ index a7ed4f6..767b8cb 100644
 +local function setDevice(host, account, token)
 +    local devices = g_settings.getNode(DEVICE_NODE) or {}
 +    if account and token then
-+        devices[host] = { account = g_crypt.encrypt(account), token = g_crypt.encrypt(token) }
++        devices[host] = { account = seal(account), token = seal(token) }
 +    else
 +        devices[host] = nil
 +    end
@@ -169,7 +197,7 @@ index a7ed4f6..767b8cb 100644
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +297,16 @@ function EnterGame.init()
+@@ -220,17 +325,16 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -192,7 +220,7 @@ index a7ed4f6..767b8cb 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +351,19 @@ function EnterGame.init()
+@@ -275,24 +379,19 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -225,7 +253,7 @@ index a7ed4f6..767b8cb 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +426,8 @@ end
+@@ -355,21 +454,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -249,7 +277,7 @@ index a7ed4f6..767b8cb 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -685,36 +743,78 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -685,36 +771,78 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
          end
      })
  
@@ -352,7 +380,7 @@ index a7ed4f6..767b8cb 100644
  end
  
  function printTable(t)
-@@ -829,6 +929,30 @@ function EnterGame.doLogin()
+@@ -829,6 +957,30 @@ function EnterGame.doLogin()
          return
      end
  
@@ -383,7 +411,7 @@ index a7ed4f6..767b8cb 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1084,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1112,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -401,7 +429,7 @@ index a7ed4f6..767b8cb 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1108,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1136,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then

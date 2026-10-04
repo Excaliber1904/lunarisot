@@ -1,0 +1,9 @@
+Module
+  name: lunaris_reports_test
+  description: Problem reports end to end (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ reports_test ]
+  @onLoad: LunarisReportsTest.init()

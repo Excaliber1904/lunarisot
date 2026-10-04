@@ -3,7 +3,8 @@
 #   the game ports 7171 and 7172 accept connections, the login server answers (its "cacheinfo" request: it reads the
 #   database, nobody logs in), the website answers 200, MariaDB answers, enough free disk, Canary's memory, the last
 #   backup and the last restore drill; and Canary stopping by itself (a crash, the out-of-memory killer: systemd's
-#   journal), which is posted once per stop even though systemd starts it again within seconds.
+#   journal), which is posted once per stop even though systemd starts it again within seconds. The Lunaris Client's
+#   problem reports too: a new kind of crash at once, a count of the day's reports once every 24 hours.
 # A check that fails twice in a row posts ONCE to the STAFF Discord webhook in /etc/tibiaot/monitor.conf (made once by
 # install.sh and never overwritten; empty = nothing is posted, changes are still logged; never Canary's public
 # discordWebhookURL), and once more when it recovers. The game ports count as failed only after being closed for
@@ -13,7 +14,7 @@
 #   healthcheck.sh            one run (cron)
 #   healthcheck.sh --status   prints every check now (`tibiaot health`); posts nothing, changes nothing
 # Test overrides (deploy/tests/healthcheck-check.ps1): TIBIAOT_HEALTH_CONF, TIBIAOT_HEALTH_STATE, TIBIAOT_HEALTH_LOG,
-# TIBIAOT_SITE_ENV, TIBIAOT_PROC, TIBIAOT_BACKUP_DIR.
+# TIBIAOT_SITE_ENV, TIBIAOT_PROC, TIBIAOT_BACKUP_DIR, TIBIAOT_REPORTS_DIR.
 set -uo pipefail # no -e: one failing check must not stop the others
 
 MODE=run
@@ -41,6 +42,7 @@ GAME_PORTS="7171 7172"
 LOGIN_URL="http://127.0.0.1:8088/login.php"
 WEBSITE_URL="" # empty: http://<DOMAIN>/ from site.env, asked on this machine (redirects to HTTPS followed)
 DISK_PATHS="/ /opt/tibiaot"
+REPORTS_DIR="/opt/tibiaot/login-server/reports" # the Lunaris Client's problem reports (the login server's REPORTS_DIR)
 DOMAIN=""
 # shellcheck source=/dev/null
 [[ -r "$SITE_ENV" ]] && . "$SITE_ENV"
@@ -199,6 +201,51 @@ if command -v journalctl >/dev/null; then
 	fi
 fi
 
+# --- the Lunaris Client's problem reports (client launch chat, 2026-10-04; deploy/PLAYER-REPORTS.md): a crash of a kind
+# not seen before is posted at once with its report number, build and place (where acting on it starts); once every 24
+# hours one line counts the day's reports. The login server keeps them (index-<month>.tsv: time, number, kind, build,
+# signature, place, words). The first run posts nothing from before it.
+REPORTS_DIR="${TIBIAOT_REPORTS_DIR:-$REPORTS_DIR}"
+report_lines=() reports_newest="" reports_day_due=0
+rm -f "$STATE/reports.seen.pending"
+if [[ -d "$REPORTS_DIR" ]]; then
+	if [[ "$MODE" == status ]]; then
+		since="$(date -u -d "@$((NOW - 86400))" '+%Y-%m-%dT%H:%M:%SZ')"
+		counts="$(cat "$REPORTS_DIR"/index-*.tsv 2>/dev/null | awk -F'\t' -v s="$since" '$1 > s { n[$3]++; t++ } END { out = (t ? t : 0) " in the last 24 hours"; for (k in n) out = out ", " k " " n[k]; print out }')"
+		set_check reports ok "client reports: $counts"
+	elif [[ ! -f "$STATE/reports.last" ]]; then
+		date -u -d "@$NOW" '+%Y-%m-%dT%H:%M:%SZ' > "$STATE/reports.last"
+		echo "$NOW" > "$STATE/reports.day"
+		touch "$STATE/reports.seen"
+	else
+		last="$(<"$STATE/reports.last")"
+		reports_newest="$last"
+		touch "$STATE/reports.seen"
+		while IFS=$'\t' read -r time id kind build signature where _; do
+			[[ "$time" > "$last" ]] || continue
+			[[ "$time" > "$reports_newest" ]] && reports_newest="$time"
+			if [[ "$kind" == crash ]] && ! grep -qxF "$signature" "$STATE/reports.seen" "$STATE/reports.seen.pending" 2>/dev/null; then
+				echo "$signature" >> "$STATE/reports.seen.pending"
+				report_lines+=("New kind of client crash: report $id, build $build, at ${where:-an unknown place} (deploy\\ltc\\reports.ps1 -Show $id)")
+			fi
+		done < <(cat "$REPORTS_DIR"/index-*.tsv 2>/dev/null | LC_ALL=C sort)
+		day_last="$(cat "$STATE/reports.day" 2>/dev/null || echo 0)"
+		[[ "$day_last" =~ ^[0-9]+$ ]] || day_last=0
+		if ((NOW - day_last >= 86400)); then
+			reports_day_due=1
+			since="$(date -u -d "@$((NOW - 86400))" '+%Y-%m-%dT%H:%M:%SZ')"
+			counts="$(cat "$REPORTS_DIR"/index-*.tsv 2>/dev/null | awk -F'\t' -v s="$since" '$1 > s { n[$3]++; t++ } END { if (t) { out = t " (" ; sep = ""; for (k in n) { out = out sep k " " n[k]; sep = ", " } print out ")" } }')"
+			[[ -n "$counts" ]] && report_lines+=("Client reports in the last 24 hours: $counts (deploy\\ltc\\reports.ps1 for the summary)")
+		fi
+	fi
+fi
+# (the reports' state moves on once what they bring is posted, or when nothing is to be posted)
+reports_done() {
+	if [[ -n "$reports_newest" ]]; then echo "$reports_newest" > "$STATE/reports.last"; fi
+	if [[ -f "$STATE/reports.seen.pending" ]]; then cat "$STATE/reports.seen.pending" >> "$STATE/reports.seen"; rm -f "$STATE/reports.seen.pending"; fi
+	if ((reports_day_due)); then echo "$NOW" > "$STATE/reports.day"; fi
+}
+
 if [[ "$MODE" == status ]]; then
 	for k in "${ORDER[@]}"; do printf '%-6s %s\n' "${result[$k]}" "${detail[$k]}"; done
 	exit 0
@@ -230,8 +277,10 @@ done
 for s in "${stops[@]}"; do
 	problems+=("Problem: Canary stopped by itself at $s; systemd started it again (details: sudo journalctl -u tibiaot-canary -n 200)")
 done
+for line in "${report_lines[@]}"; do problems+=("$line"); done
 if ((${#problems[@]} + ${#recoveries[@]} == 0)); then
 	echo "$NOW" > "$STATE/journal.since"
+	reports_done
 	exit 0
 fi
 
@@ -258,4 +307,5 @@ if ((posted)); then
 	for k in "${p_keys[@]}"; do touch "$STATE/$k.alerted"; done
 	for k in "${r_keys[@]}"; do rm -f "$STATE/$k.alerted"; done
 	echo "$NOW" > "$STATE/journal.since"
+	reports_done
 fi

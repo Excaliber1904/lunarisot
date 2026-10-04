@@ -1,0 +1,9 @@
+Module
+  name: lunaris_exe_facts
+  description: The exe's facts for comparing our own build with the OTClient release (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ exe_facts ]
+  @onLoad: ExeFacts.init()

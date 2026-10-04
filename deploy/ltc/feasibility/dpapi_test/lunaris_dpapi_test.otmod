@@ -1,0 +1,9 @@
+Module
+  name: lunaris_dpapi_test
+  description: Windows' DPAPI round trip for the Remember Me token (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ dpapi_test ]
+  @onLoad: DpapiTest.init()

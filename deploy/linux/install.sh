@@ -330,6 +330,7 @@ SERVER_IP=$PUBLIC_IP
 SERVER_NAME=$SERVER_NAME
 SERVER_PORT=7172
 SERVER_LOCATION=$LOCATION
+REPORTS_DIR=$BASE/login-server/reports
 EOF
 
 cp "$BUNDLE"/setup/*.php "$BASE/setup/"
@@ -757,6 +758,8 @@ limit_req_zone \$tibiaot_outfit_key zone=tibiaot_outfit:10m rate=300r/m;
 limit_req_zone \$binary_remote_addr zone=tibiaot_admin:10m rate=120r/m;
 # the game clients' login webservice (/login.php): an outer limit per address; the login server counts failed logins
 limit_req_zone \$binary_remote_addr zone=tibiaot_gamelogin:10m rate=120r/m;
+# the Lunaris Client's problem reports (/client-report): an outer limit per address; the login server keeps its own
+limit_req_zone \$binary_remote_addr zone=tibiaot_reports:10m rate=10r/m;
 
 ${redirect_server}server {
 	$listen
@@ -800,6 +803,24 @@ ${redirect_server}server {
 	location @tibiaot_login_busy {
 		default_type application/json;
 		return 200 '{"errorCode":30,"errorMessage":"Too many requests from your connection. Please wait a moment, then try again."}';
+	}
+
+	# The Lunaris Client's problem reports -> login-server (client launch chat, 2026-10-04; modules/client_reports): a
+	# player sends one only by choice, a crash's with its minidump (2 MB at most); the login server also limits each
+	# address and keeps them 90 days (REPORTS_DIR)
+	location = /client-report {
+		limit_req zone=tibiaot_reports burst=5 nodelay;
+		client_max_body_size 2m;
+		error_page 413 429 = @tibiaot_report_busy;
+		proxy_pass http://127.0.0.1:8088/client-report;
+		proxy_set_header Host \$host;
+		proxy_set_header X-Real-IP \$remote_addr;
+		proxy_set_header X-Forwarded-For \$remote_addr;
+		proxy_set_header X-Forwarded-Proto \$scheme;
+	}
+	location @tibiaot_report_busy {
+		default_type application/json;
+		return 200 '{"errorMessage":"Too many reports from your connection. Please try again later."}';
 	}
 
 	# Keep MyAAC internals, secrets and version-revealing files private.

@@ -32,7 +32,7 @@ $keyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
 $utf8 = New-Object Text.UTF8Encoding $false
 
 # --- the rules every client checks too (modules/client_launch/feed.lua): which paths an update may touch
-$rootFiles = @('LunarisClient.exe', 'LunarisClientDX.exe', 'init.lua', 'lunaris_boot.lua', 'otclientrc.lua', 'cacert.pem', 'LICENSES.txt', 'THIRD-PARTY-NOTICES.txt')
+$rootFiles = @('LunarisClient.exe', 'LunarisClientDX.exe', 'OpenAL32.dll', 'init.lua', 'lunaris_boot.lua', 'otclientrc.lua', 'cacert.pem', 'LICENSES.txt', 'THIRD-PARTY-NOTICES.txt')
 $topFolders = @('data', 'modules', 'mods')
 $deviceNames = '^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$'
 function Test-UpdatePath([string]$p) {
@@ -76,7 +76,7 @@ foreach ($f in Get-ChildItem $Client -Recurse -File -Force) {
 	if ($f.Length -gt 64MB) { throw "$p is over 64 MiB" }
 	$stream = [IO.File]::OpenRead($f.FullName)
 	try { $h = ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) -join '' } finally { $stream.Dispose() }
-	$component = if ($p -in @('LunarisClient.exe', 'LunarisClientDX.exe')) { 'windows' } elseif ($p -like 'data/sounds/*') { 'sounds' } else { 'core' }
+	$component = if ($p -in @('LunarisClient.exe', 'LunarisClientDX.exe', 'OpenAL32.dll')) { 'windows' } elseif ($p -like 'data/sounds/*') { 'sounds' } else { 'core' }
 	$files.Add([pscustomobject]@{ p = $p; s = $f.Length; h = $h; c = $component; full = $f.FullName })
 }
 $files = @($files | Sort-Object { $_.p } -CaseSensitive)
@@ -127,8 +127,18 @@ if (Test-Path $Releases) {
 		# the client draws Latin-1 (modules/client_launch/ui.lua turns curly quotes, dashes and "..." into plain ones and
 		# anything else past Latin-1 into "?"): no letter it cannot show
 		foreach ($text in @($rel.title, $rel.intro) + @($rel.sections | ForEach-Object { $_.items } | ForEach-Object { $_.text })) {
-			$plain = ([string]$text) -replace "[‘’]", "'" -replace "[“”]", '"' -replace "[–—]", '-' -replace "…", '...'
+			# (the curly quotes, dashes and ... made from their codes: Windows PowerShell reads a script without a BOM in the
+			# ANSI code page)
+			$curly = @{ single = [string][char]0x2018 + [char]0x2019; double = [string][char]0x201C + [char]0x201D; dash = [string][char]0x2013 + [char]0x2014; dots = [string][char]0x2026 }
+			$plain = ([string]$text) -replace "[$($curly.single)]", "'" -replace "[$($curly.double)]", '"' -replace "[$($curly.dash)]", '-' -replace $curly.dots, '...'
 			if ($plain -match '[^\x20-\x7E\xA0-\xFF]') { throw "$Releases : $($rel.id) has a letter the client cannot show ('$($Matches[0])'): plain letters, Latin-1 accents at most" }
+			# words players use (owner, 2026-10-04: clear, short, accurate, easy to follow without coding; deploy/PLAYER-REPORTS.md 5)
+			if ($plain -match '(?i)\b(lua|nil|null|exceptions?|opcodes?|packets?|callbacks?|modules?|minidumps?|crash ?dumps?|pdb|dlls?|api|json|heap|segfaults?|asserts?|refactor\w*|regressions?)\b|\bc\+\+') {
+				throw "$Releases : $($rel.id) says '$($Matches[0])', a program word: write what players saw and what is different now"
+			}
+			if ($plain -match '(?i)\b(various|minor|general|several|some) (bug ?)?(fixes|improvements|changes|tweaks)\b|\bbug ?fixes\b|\b(stability|performance) improvements\b') {
+				throw "$Releases : $($rel.id) says '$($Matches[0])': name what got better instead"
+			}
 		}
 		foreach ($section in $rel.sections) {
 			if ($section.kind -notin @('added', 'changed', 'fixed', 'removed')) { throw "$Releases : $($rel.id) kind '$($section.kind)'" }

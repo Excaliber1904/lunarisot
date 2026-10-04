@@ -1645,10 +1645,10 @@ index 733a96f..bc8cf24 100644
 +      !text: tr('Show Expiry in Containers')
 +      !tooltip: tr('On: the items in your open containers show how much time or\nhow many charges they have left.')
 diff --git a/modules/client_options/styles/misc/help.otui b/modules/client_options/styles/misc/help.otui
-index 5680dae..f9d80c8 100644
+index 5680dae..7348775 100644
 --- a/modules/client_options/styles/misc/help.otui
 +++ b/modules/client_options/styles/misc/help.otui
-@@ -1,49 +1,54 @@
+@@ -1,49 +1,80 @@
  UIWidget
    anchors.fill: parent
    visible: false
@@ -1683,9 +1683,6 @@ index 5680dae..f9d80c8 100644
 -      margin-top: 5
 -     
 -      anchors.top: prev.bottom
--      anchors.left: parent.left
--
--      @onClick: g_platform.openUrl("https://github.com/mehah/otclient/wiki")
 +      id: supportButton
 +      !text: tr('Support and FAQ')
 +      size: 170 20
@@ -1693,9 +1690,36 @@ index 5680dae..f9d80c8 100644
 +      anchors.verticalCenter: parent.verticalCenter
 +      margin-left: 10
 +      @onClick: modules.client_options.openWebsite('support')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 32
++
++    QtButton
++      id: whatsNewButton
++      !text: tr("What's New")
++      size: 170 20
+       anchors.left: parent.left
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWhatsNew()
+ 
+-      @onClick: g_platform.openUrl("https://github.com/mehah/otclient/wiki")
++    QtButton
++      id: websiteButton
++      !text: tr('Our Website')
++      size: 170 20
++      anchors.left: prev.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWebsite('website')
  
 -  // Lunaris Client (deploy/ltc/fixes/english-only.diff, owner D69): English only for now, so no "Change language" (its
 -  // window had one flag)
++  // a crash or anything else that went wrong, straight to the team (modules/client_reports)
    SmallReversedQtPanel
      anchors.left: parent.left
      anchors.right: parent.right
@@ -1710,8 +1734,8 @@ index 5680dae..f9d80c8 100644
 -      size: 130 20
 -      margin-bottom: 10
 -      margin-right: 10
-+      id: whatsNewButton
-+      !text: tr("What's New")
++      id: reportProblemButton
++      !text: tr('Report a Problem...')
 +      size: 170 20
        anchors.left: parent.left
 -      anchors.top: parent.top
@@ -1722,16 +1746,16 @@ index 5680dae..f9d80c8 100644
 -        end, 1000)
 +      anchors.verticalCenter: parent.verticalCenter
 +      margin-left: 10
-+      @onClick: modules.client_options.openWhatsNew()
++      @onClick: if LunarisReports then LunarisReports.show() end
 +
-+    QtButton
-+      id: websiteButton
-+      !text: tr('Our Website')
-+      size: 170 20
++    Label
++      id: reportProblemHint
++      !text: tr('A crash, or anything that went wrong')
 +      anchors.left: prev.right
++      anchors.right: parent.right
 +      anchors.verticalCenter: parent.verticalCenter
 +      margin-left: 10
-+      @onClick: modules.client_options.openWebsite('website')
++      color: #a0a0a0
 diff --git a/modules/client_options/styles/misc/misc.otui b/modules/client_options/styles/misc/misc.otui
 index ec69a87..5c396a2 100644
 --- a/modules/client_options/styles/misc/misc.otui
