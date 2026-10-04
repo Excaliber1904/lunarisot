@@ -1,0 +1,425 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 7f7c712..7c59f1f 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -10152,7 +10152,7 @@ void Player::sendPreyData() const {
+ 			client->sendPreyData(slot);
+ 		}
+ 
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ }
+ 
+@@ -10165,7 +10165,7 @@ void Player::sendPreyTimeLeft(const std::unique_ptr<PreySlot> &slot) const {
+ void Player::reloadPreySlot(PreySlot_t slotid) {
+ 	if (g_configManager().getBoolean(PREY_ENABLED) && client) {
+ 		client->sendPreyData(getPreySlotById(slotid));
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ }
+ 
+@@ -10196,7 +10196,7 @@ bool Player::usePreyCards(uint16_t amount) {
+ 
+ 	preyCards -= amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ 	return true;
+ }
+@@ -10204,7 +10204,7 @@ bool Player::usePreyCards(uint16_t amount) {
+ void Player::addPreyCards(uint64_t amount) {
+ 	preyCards += amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ }
+ 
+@@ -10346,7 +10346,7 @@ uint32_t Player::getIP() const {
+ void Player::reloadTaskSlot(PreySlot_t slotid) {
+ 	if (g_configManager().getBoolean(TASK_HUNTING_ENABLED) && client) {
+ 		client->sendTaskHuntingData(getTaskHuntingSlotById(slotid));
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ }
+ 
+@@ -10379,7 +10379,7 @@ std::vector<uint16_t> Player::getTaskHuntingBlackList() const {
+ 
+ void Player::sendTaskHuntingData() const {
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 		for (const std::unique_ptr<TaskHuntingSlot> &slot : taskHunting) {
+ 			if (slot) {
+ 				client->sendTaskHuntingData(slot);
+@@ -10391,7 +10391,7 @@ void Player::sendTaskHuntingData() const {
+ void Player::addTaskHuntingPoints(uint64_t amount) {
+ 	taskHuntingPoints += amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ }
+ 
+@@ -10402,7 +10402,7 @@ bool Player::useTaskHuntingPoints(uint64_t amount) {
+ 
+ 	taskHuntingPoints -= amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
++		client->sendMoneyAndHuntingBalances(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints());
+ 	}
+ 	return true;
+ }
+@@ -11563,24 +11563,25 @@ void Player::closeForgeWindow() const {
+ 	}
+ }
+ 
++// The dust setters update the dust balance only (they sent all seven resources, with 0 slivers and cores)
+ void Player::setForgeDusts(uint64_t amount) {
+ 	forgeDusts = amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts());
++		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+ }
+ 
+ void Player::addForgeDusts(uint64_t amount) {
+ 	forgeDusts += amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts());
++		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+ }
+ 
+ void Player::removeForgeDusts(uint64_t amount) {
+ 	forgeDusts = std::max<uint64_t>(0, forgeDusts - amount);
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts());
++		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+ }
+ 
+@@ -11591,14 +11592,14 @@ uint64_t Player::getForgeDusts() const {
+ void Player::addForgeDustLevel(uint64_t amount) {
+ 	forgeDustLevel += amount;
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts());
++		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+ }
+ 
+ void Player::removeForgeDustLevel(uint64_t amount) {
+ 	forgeDustLevel = std::max<uint64_t>(0, forgeDustLevel - amount);
+ 	if (client) {
+-		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts());
++		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+ }
+ 
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 43c94b3..dc9cade 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -5546,6 +5546,19 @@ void ProtocolGame::sendResourcesBalance(uint64_t money /*= 0*/, uint64_t bank /*
+ 	sendResourceBalance(RESOURCE_FORGE_CORES, forgeCores);
+ }
+ 
++// Money, bank, prey cards and hunting task points only: sendResourcesBalance sends all seven resources with 0 for any
++// left out, so its callers that passed four told the client it had no dust, slivers or cores until the next full update
++void ProtocolGame::sendMoneyAndHuntingBalances(uint64_t money, uint64_t bank, uint64_t preyCards, uint64_t taskHunting) {
++	if (m_isLivestreamViewer) {
++		return;
++	}
++
++	sendResourceBalance(RESOURCE_BANK, bank);
++	sendResourceBalance(RESOURCE_INVENTORY_MONEY, money);
++	sendResourceBalance(RESOURCE_PREY_CARDS, preyCards);
++	sendResourceBalance(RESOURCE_TASK_HUNTING, taskHunting);
++}
++
+ void ProtocolGame::sendResourceBalance(Resource_t resourceType, uint64_t value) {
+ 	if (oldProtocol && resourceType > RESOURCE_PREY_CARDS) {
+ 		return;
+@@ -5701,7 +5714,7 @@ void ProtocolGame::sendMarketEnter(uint32_t depotId) {
+ 	writeToOutputBuffer(msg);
+ 
+ 	updateCoinBalance();
+-	sendResourcesBalance(player->getMoney(), player->getBankBalance(), player->getPreyCards(), player->getTaskHuntingPoints());
++	sendMoneyAndHuntingBalances(player->getMoney(), player->getBankBalance(), player->getPreyCards(), player->getTaskHuntingPoints());
+ }
+ 
+ void ProtocolGame::sendCoinBalance() {
+@@ -6113,16 +6126,6 @@ void ProtocolGame::sendOpenForge() {
+ 		}
+ 	}
+ 
+-	// Checking size of map to send in the addByte (total fusion items count)
+-	uint8_t fusionTotalItemsCount = 0;
+-	for (const auto &[itemId, tierAndCountMap] : fusionItemsMap) {
+-		for (const auto &[itemTier, itemCount] : tierAndCountMap) {
+-			if (itemCount >= 2) {
+-				fusionTotalItemsCount++;
+-			}
+-		}
+-	}
+-
+ 	/*
+ 	 * Start - Sending bytes
+ 	 */
+@@ -6131,17 +6134,29 @@ void ProtocolGame::sendOpenForge() {
+ 	// Header byte (135)
+ 	msg.addByte(0x87);
+ 
+-	msg.add<uint16_t>(fusionTotalItemsCount);
++	// Every count is the number of entries really written, and a list stops where the message could no longer hold the
++	// fields after it (the next lists' counts and the dust limit). The counts used to be worked out before writing: the
++	// fusion count was one byte (wrapping past 255) while the client reads two, one-byte counts had no cap, and writes
++	// past the end of the buffer are dropped, so the client read past its entries ("InputMessage eof reached")
++	static constexpr size_t tailBytes = 2 + 1 + 1 + 2;
++	auto fusionCountPosition = msg.getBufferPosition();
++	msg.skipBytes(2);
++	uint16_t fusionTotalItemsCount = 0;
+ 	for (const auto &[itemId, tierAndCountMap] : fusionItemsMap) {
+ 		for (const auto &[itemTier, itemCount] : tierAndCountMap) {
+-			if (itemCount >= 2) {
++			if (itemCount >= 2 && msg.canAdd(6 + tailBytes)) {
+ 				msg.addByte(0x01); // Number of friend items?
+ 				msg.add<uint16_t>(itemId);
+ 				msg.addByte(itemTier);
+ 				msg.add<uint16_t>(itemCount);
++				++fusionTotalItemsCount;
+ 			}
+ 		}
+ 	}
++	auto afterFusionPosition = msg.getBufferPosition();
++	msg.setBufferPosition(fusionCountPosition);
++	msg.add<uint16_t>(fusionTotalItemsCount);
++	msg.setBufferPosition(afterFusionPosition);
+ 
+ 	// msg.add<uint16_t>(convergenceItemsMap.size());
+ 	auto convergenceFusionCountPosition = msg.getBufferPosition();
+@@ -6149,13 +6164,16 @@ void ProtocolGame::sendOpenForge() {
+ 	uint16_t convergenceFusionCount = 0;
+ 	/*
+ 	for each convergence fusion (1 per item slot, only class 4):
+-	1 byte: count fusable items
++	1 byte: count fusable items (at most 255)
+ 	for each fusable item:
+ 	    2 bytes: item id
+ 	    1 byte: tier
+ 	    2 bytes: count
+ 	*/
+ 	for (const auto &[slot, itemMap] : convergenceFusionItemsMap) {
++		if (!msg.canAdd(1 + 5 + tailBytes)) {
++			break;
++		}
+ 		uint8_t totalItemsCount = 0;
+ 		auto totalItemsCountPosition = msg.getBufferPosition();
+ 		msg.skipBytes(1); // Total items count
+@@ -6164,6 +6182,9 @@ void ProtocolGame::sendOpenForge() {
+ 				if (tier >= maxConfigTier) {
+ 					continue;
+ 				}
++				if (totalItemsCount == std::numeric_limits<uint8_t>::max() || !msg.canAdd(5 + tailBytes)) {
++					break;
++				}
+ 				totalItemsCount++;
+ 				msg.add<uint16_t>(itemId);
+ 				msg.addByte(tier);
+@@ -6184,62 +6205,62 @@ void ProtocolGame::sendOpenForge() {
+ 	msg.add<uint16_t>(convergenceFusionCount);
+ 	msg.setBufferPosition(transferTotalCountPosition);
+ 
+-	auto transferTotalCount = donorTierItemMap.size();
+-	msg.addByte(transferTotalCount);
+-	if (transferTotalCount > 0) {
+-		for (const auto &[itemId, tierAndCountMap] : donorTierItemMap) {
+-			// Let's access the itemType to check the item's (donator of tier) classification level
+-			// Must be the same as the item that will receive the tier
+-			const ItemType &donorType = Item::items[itemId];
+-			auto donorSlotPosition = donorType.slotPosition;
+-			if ((donorSlotPosition & SLOTP_TWO_HAND) != 0) {
+-				donorSlotPosition = SLOTP_HAND;
+-			}
+-
+-			// Total count of item (donator of tier)
+-			auto donorTierTotalItemsCount = tierAndCountMap.size();
+-			msg.add<uint16_t>(donorTierTotalItemsCount);
+-			for (const auto &[donorItemTier, donorItemCount] : tierAndCountMap) {
+-				msg.add<uint16_t>(itemId);
+-				msg.addByte(donorItemTier);
+-				msg.add<uint16_t>(donorItemCount);
+-			}
+-
+-			uint16_t receiveTierTotalItemCount = 0;
+-			for (const auto &[iteratorItemId, unusedTierAndCountMap] : receiveTierItemMap) {
+-				// Let's access the itemType to check the item's (receiver of tier) classification level
+-				const ItemType &receiveType = Item::items[iteratorItemId];
+-				auto receiveSlotPosition = receiveType.slotPosition;
+-				if ((receiveSlotPosition & SLOTP_TWO_HAND) != 0) {
+-					receiveSlotPosition = SLOTP_HAND;
+-				}
+-				if (donorType.upgradeClassification == receiveType.upgradeClassification && donorSlotPosition == receiveSlotPosition) {
+-					receiveTierTotalItemCount++;
++	// one byte counts the donor item kinds (at most 255); each kind with its tiers and the receivers it may give to
++	// (same classification and same slot)
++	msg.skipBytes(1);
++	uint8_t transferTotalCount = 0;
++	for (const auto &[itemId, tierAndCountMap] : donorTierItemMap) {
++		if (transferTotalCount == std::numeric_limits<uint8_t>::max()) {
++			break;
++		}
++		// Let's access the itemType to check the item's (donator of tier) classification level
++		// Must be the same as the item that will receive the tier
++		const ItemType &donorType = Item::items[itemId];
++		auto donorSlotPosition = donorType.slotPosition;
++		if ((donorSlotPosition & SLOTP_TWO_HAND) != 0) {
++			donorSlotPosition = SLOTP_HAND;
++		}
++
++		std::vector<std::pair<uint16_t, uint16_t>> receivers;
++		for (const auto &[receiveItemId, receiveTierAndCountMap] : receiveTierItemMap) {
++			// Let's access the itemType to check the item's (receiver of tier) classification level
++			const ItemType &receiveType = Item::items[receiveItemId];
++			auto receiveSlotPosition = receiveType.slotPosition;
++			if ((receiveSlotPosition & SLOTP_TWO_HAND) != 0) {
++				receiveSlotPosition = SLOTP_HAND;
++			}
++			if (donorType.upgradeClassification == receiveType.upgradeClassification && donorSlotPosition == receiveSlotPosition) {
++				for (const auto &[receiveItemTier, receiveItemCount] : receiveTierAndCountMap) {
++					receivers.emplace_back(receiveItemId, receiveItemCount);
+ 				}
+ 			}
++		}
+ 
+-			// Total count of item (receiver of tier)
+-			msg.add<uint16_t>(receiveTierTotalItemCount);
+-			if (receiveTierTotalItemCount > 0) {
+-				for (const auto &[receiveItemId, receiveTierAndCountMap] : receiveTierItemMap) {
+-					// Let's access the itemType to check the item's (receiver of tier) classification level
+-					const ItemType &receiveType = Item::items[receiveItemId];
+-					auto receiveSlotPosition = receiveType.slotPosition;
+-					if ((receiveSlotPosition & SLOTP_TWO_HAND) != 0) {
+-						receiveSlotPosition = SLOTP_HAND;
+-					}
+-					if (donorType.upgradeClassification == receiveType.upgradeClassification && donorSlotPosition == receiveSlotPosition) {
+-						for (const auto &[receiveItemTier, receiveItemCount] : receiveTierAndCountMap) {
+-							msg.add<uint16_t>(receiveItemId);
+-							msg.add<uint16_t>(receiveItemCount);
+-						}
+-					}
+-				}
+-			}
++		// (the whole kind, or none of it)
++		if (!msg.canAdd(2 + tierAndCountMap.size() * 5 + 2 + receivers.size() * 4 + 1 + 2)) {
++			break;
++		}
++		// Total count of item (donator of tier)
++		msg.add<uint16_t>(static_cast<uint16_t>(tierAndCountMap.size()));
++		for (const auto &[donorItemTier, donorItemCount] : tierAndCountMap) {
++			msg.add<uint16_t>(itemId);
++			msg.addByte(donorItemTier);
++			msg.add<uint16_t>(donorItemCount);
+ 		}
+-	}
+ 
++		// Total count of item (receiver of tier)
++		msg.add<uint16_t>(static_cast<uint16_t>(receivers.size()));
++		for (const auto &[receiveItemId, receiveItemCount] : receivers) {
++			msg.add<uint16_t>(receiveItemId);
++			msg.add<uint16_t>(receiveItemCount);
++		}
++		++transferTotalCount;
++	}
+ 	auto convergenceCountPosition = msg.getBufferPosition();
++	msg.setBufferPosition(transferTotalCountPosition);
++	msg.addByte(transferTotalCount);
++	msg.setBufferPosition(convergenceCountPosition);
++
+ 	msg.skipBytes(1);
+ 	uint8_t convergenceTransferCount = 0;
+ 
+@@ -6256,19 +6277,31 @@ void ProtocolGame::sendOpenForge() {
+ 	        2 bytes: count
+ 	*/
+ 	for (const auto &[slot, itemMap] : convergenceTransferItemsMap) {
++		if (convergenceTransferCount == std::numeric_limits<uint8_t>::max() || !msg.canAdd(2 + 2 + 2)) {
++			break;
++		}
+ 		uint16_t donorCount = 0;
+ 		uint16_t receiverCount = 0;
+ 		auto donorCountPosition = msg.getBufferPosition();
+ 		msg.skipBytes(2); // Donor count
+ 		for (const auto &[itemId, tierAndCountMap] : itemMap) {
+ 			for (const auto [tier, itemCount] : tierAndCountMap) {
+-				if (tier >= 1) {
++				if (tier >= 1 && msg.canAdd(5 + 2 + 2)) {
+ 					donorCount++;
+ 					msg.add<uint16_t>(itemId);
+ 					msg.addByte(tier);
+ 					msg.add<uint16_t>(itemCount);
+-				} else {
++				}
++			}
++		}
++		auto receiverCountPosition = msg.getBufferPosition();
++		msg.skipBytes(2); // Receiver count
++		for (const auto &[itemId, tierAndCountMap] : itemMap) {
++			for (const auto [tier, itemCount] : tierAndCountMap) {
++				if (tier == 0 && msg.canAdd(4 + 2)) {
+ 					receiverCount++;
++					msg.add<uint16_t>(itemId);
++					msg.add<uint16_t>(itemCount);
+ 				}
+ 			}
+ 		}
+@@ -6276,20 +6309,13 @@ void ProtocolGame::sendOpenForge() {
+ 			msg.setBufferPosition(donorCountPosition);
+ 			continue;
+ 		}
+-		auto receiverCountPosition = msg.getBufferPosition();
++		auto endPosition = msg.getBufferPosition();
+ 		msg.setBufferPosition(donorCountPosition);
+ 		msg.add<uint16_t>(donorCount);
+-		++convergenceTransferCount;
+ 		msg.setBufferPosition(receiverCountPosition);
+ 		msg.add<uint16_t>(receiverCount);
+-		for (const auto &[itemId, tierAndCountMap] : itemMap) {
+-			for (const auto [tier, itemCount] : tierAndCountMap) {
+-				if (tier == 0) {
+-					msg.add<uint16_t>(itemId);
+-					msg.add<uint16_t>(itemCount);
+-				}
+-			}
+-		}
++		msg.setBufferPosition(endPosition);
++		++convergenceTransferCount;
+ 	}
+ 	auto dustLevelPosition = msg.getBufferPosition();
+ 	msg.setBufferPosition(convergenceCountPosition);
+@@ -6412,7 +6438,8 @@ void ProtocolGame::sendForgeHistory(uint8_t page) {
+ 	if (historyPageToSend > 0) {
+ 		for (const auto &history : historyPerPage) {
+ 			auto action = magic_enum::enum_integer(history.actionType);
+-			msg.add<uint32_t>(static_cast<uint32_t>(history.createdAt));
++			// the clients read Unix seconds (the history keeps milliseconds: cut to 32 bits they gave wrong dates)
++			msg.add<uint32_t>(static_cast<uint32_t>(history.createdAt / 1000));
+ 			msg.addByte(action);
+ 			msg.addString(history.description);
+ 			msg.addByte((history.bonus >= 1 && history.bonus < 8) ? 0x01 : 0x00);
+diff --git a/src/server/network/protocol/protocolgame.hpp b/src/server/network/protocol/protocolgame.hpp
+index 9a05753..9acb992 100644
+--- a/src/server/network/protocol/protocolgame.hpp
++++ b/src/server/network/protocol/protocolgame.hpp
+@@ -384,6 +384,7 @@ private:
+ 	void sendClientCheck();
+ 	void sendGameNews();
+ 	void sendResourcesBalance(uint64_t money = 0, uint64_t bank = 0, uint64_t preyCards = 0, uint64_t taskHunting = 0, uint64_t forgeDust = 0, uint64_t forgeSliver = 0, uint64_t forgeCores = 0);
++	void sendMoneyAndHuntingBalances(uint64_t money, uint64_t bank, uint64_t preyCards, uint64_t taskHunting);
+ 	void sendResourceBalance(Resource_t resourceType, uint64_t value);
+ 	void sendCharmResourcesBalance(uint32_t charm = 0, uint32_t minorCharm = 0, uint32_t maxCharm = 0, uint32_t maxMinorCharm = 0);
+ 	void sendCharmResourceBalance(CharmResource_t resourceType, uint32_t value);
