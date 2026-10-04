@@ -89,7 +89,8 @@ final class Landing
 		foreach (['d' => [intdiv($left, 86400), 'Days'], 'h' => [intdiv($left % 86400, 3600), 'Hours'], 'm' => [intdiv($left % 3600, 60), 'Minutes'], 's' => [$left % 60, 'Seconds']] as $unit => [$value, $label]) {
 			$cells .= '<div class="land-count__cell"><b data-unit="' . $unit . '">' . ($unit === 'd' ? $value : str_pad((string)$value, 2, '0', STR_PAD_LEFT)) . '</b><span>' . $label . '</span></div>';
 		}
-		$when = (new \DateTimeImmutable('@' . $launch))->setTimezone(new \DateTimeZone('America/New_York'))->format('l, F j, Y, H:i') . ' US Eastern';
+		// day first, like every date on the site (wording review S-3): "Saturday, 12 December 2026, 00:00 US Eastern"
+		$when = (new \DateTimeImmutable('@' . $launch))->setTimezone(new \DateTimeZone('America/New_York'))->format('l, j F Y, H:i') . ' US Eastern';
 		return '<section class="land-launch" id="land-launch" data-launch="' . self::LAUNCH . '">'
 			. '<picture class="land-launch__moon"><source srcset="images/lunaris/moon/moon-128.webp" type="image/webp"/><img src="images/lunaris/moon/moon-128.png" width="72" height="72" alt=""/></picture>'
 			. '<p class="land-launch__kicker">The Launch</p>'
@@ -217,7 +218,7 @@ final class Landing
 			[Site::picture('item', 3505), $logged ? 'Your Account Is Ready' : 'Create Your Account', $logged ? 'You are logged in.' : 'It takes a minute. You log in with your e-mail.',
 				$logged ? '<a class="lx-btn" href="' . $e(getLink('account/manage')) . '">My Account</a>' : '<a class="lx-btn lx-btn--gold" href="' . $e(getLink('account/create')) . '">Create Account</a>'],
 			[Site::picture('item', 9604), 'Download the Client', 'For Windows, free.', '<a class="lx-btn" href="' . $e(getLink('downloads')) . '">Downloads</a>'],
-			[Site::picture('item', 3264), $open ? 'Log In and Play' : 'Log In on ' . (new \DateTimeImmutable('@' . self::launch()))->setTimezone(new \DateTimeZone('America/New_York'))->format('F j'),
+			[Site::picture('item', 3264), $open ? 'Log In and Play' : 'Log In on ' . (new \DateTimeImmutable('@' . self::launch()))->setTimezone(new \DateTimeZone('America/New_York'))->format('j F'),
 				'Start at level 8 in Thais, Carlin or Venore.', '<a class="lx-btn" href="' . $e(getLink('server-info') . '#starting-out') . '">How to Start</a>'],
 		];
 		$html = '<ol class="lx-steps land-steps">';
@@ -233,13 +234,18 @@ final class Landing
 		$e = [Site::class, 'e'];
 		$info = getLink('server-info');
 		$pillars = [
-			// the proof is the Changelog (owner, 2026-10-03, D-W20: from now on; its menu entry still comes with the launch, D51)
-			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses work as in the real game. Every fix is listed.', 'What We Changed', getLink('change-log')],
+			// the proof is the Changelog (owner, 2026-10-03, D-W20: from now on; its menu entry still comes with the launch, D51).
+			// D-QC16 (owner, wording review 2026-10-04): the claim says what is true until the quest register shows P0 and P1
+			// verified (deploy/QUESTS-AND-CONTENT-PLAN.md section 13)
+			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses are built to match the real game, and more are restored every week. Every fix is listed.', 'What We Changed', getLink('change-log')],
 			[2979, 'English First, for Everyone', 'One English-speaking world, with short and plain rules that keep it fair and friendly.', 'Read the Rules', getLink('rules')],
-			[3011, 'A Fair Shop', 'VIP is comfort and looks: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP Gives', $info . '#vip'],
-			[3423, 'Here to Stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'All Rates and Rules', $info],
+			// VIP's +10% experience is named (owner, wording review W-08: the same words on every page and in the marketing)
+			[3011, 'A Fair Shop', 'VIP adds comfort, looks and +10% experience: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP Gives', $info . '#vip'],
+			// "Server Info" here: At a Glance's button below already says "All Rates and Rules" (W-28)
+			[3423, 'Here to Stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'Server Info', $info],
 		];
-		$html = '<div class="land-pillars">';
+		// one line on what LunarisOT is, for a visitor who arrives from a search or a share (W-32)
+		$html = '<p class="land-pillars__lead">' . $e(Site::serverName()) . ' is the classic game on the full real map, with faster levels and premium free for everyone.</p><div class="land-pillars">';
 		foreach ($pillars as [$sprite, $title, $line, $proof, $link]) {
 			$html .= '<div class="lx-card lx-card--icon land-pillar">' . Site::picture('item', $sprite) . '<div><b class="land-pillar__title">' . $e($title) . '</b><span class="land-pillar__line">' . $e($line) . '</span>'
 				. '<a class="land-pillar__proof" href="' . $e($link) . '">' . $e($proof) . ' &rsaquo;</a></div></div>';
@@ -332,7 +338,8 @@ final class Landing
 				. ($extra ? '<span class="land-pack__extra">Also: ' . $e(implode(', ', $extra)) . '</span>' : '')
 				. '</div>';
 		}
-		$foot = '<div class="land-packs-foot"><p>Sold only until the launch: <b>' . $e(ShopUi::timeLeft($until - $now)) . ' left</b>. Every pack has the Founder mark. Never sold again, refundable until the launch.</p>'
+		// "the Founder mark" said in plain words (W-27): it is what others see when they look at you
+		$foot = '<div class="land-packs-foot"><p>Sold only until the launch: <b>' . $e(ShopUi::timeLeft($until - $now)) . ' left</b>. Every pack marks you as a Founder: others see it when they look at you. Their outfits and mounts are never sold again, and packs are refundable until the launch.</p>'
 			. '<a class="lx-btn" href="' . $e(getLink('founder')) . '">See the Founder Packs</a></div>';
 		return Site::box(self::title(3229, 'Founder Packs'), '<div class="land-packs">' . $cards . '</div>' . $foot, 'land-founder');
 	}

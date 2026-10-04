@@ -10,7 +10,12 @@ if ($logged || !empty($lxHome) || in_array(PAGE, ['account/create', 'account/man
 	return;
 }
 
+// before the launch the third step names the day, like the home page's own steps (plugins/lunaris-site lib/Landing.php;
+// wording review W-29): "Log In and Play" only once playing is possible. $lxLaunchAt/$lxNow come from index.php.
+$lxJoinOpen = !isset($lxLaunchAt, $lxNow) || $lxNow >= $lxLaunchAt;
 $twig->display('join.html.twig', [
 	'link_create' => getLink('account/create'),
 	'link_downloads' => getLink('downloads'),
+	'login_step' => $lxJoinOpen ? 'Log In and Play'
+		: 'Log In on ' . (new DateTimeImmutable('@' . $lxLaunchAt))->setTimezone(new DateTimeZone('America/New_York'))->format('j F'),
 ]);

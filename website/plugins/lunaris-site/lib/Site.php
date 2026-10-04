@@ -116,6 +116,7 @@ final class Site
 .land .land-step__title { display: block; margin: 2px 0; font-size: 14px; }
 .land .land-step__line { display: block; color: var(--lx-ink-soft, #5c4a33); font-size: 12.5px; line-height: 1.45; }
 .land .land-step__button { display: block; margin-top: auto; padding-top: 8px; }
+.land .land-pillars__lead { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
 .land .land-pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .land .land-pillar { align-items: flex-start; }
 .land .land-pillar__title { display: block; margin: 0 0 2px; font-size: 14px; }

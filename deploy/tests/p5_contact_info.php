@@ -135,8 +135,9 @@ function checkSite(string $base, string $email, string $discord, string $label, 
 	check($discord === '' ? !str_contains($landing, 'Join Our Discord') : str_contains($landing, 'href="' . htmlspecialchars($discord) . '" target="_blank" rel="noopener">Join Our Discord'),
 		"$label the home page: " . ($discord === '' ? 'no "Join Our Discord"' : '"Join Our Discord" opens the invite'));
 	[, $rules] = get($base . '/rules');
-	$social = preg_match('~<section[^>]*class="[^"]*lx-sbox[^"]*"[^>]*>(?:(?!</section>).)*Join our Discord.*?</section>~s', $rules, $sm) ? $sm[0] : '';
-	check($discord === '' ? !str_contains($rules, 'Join our Discord') : ($social !== '' && str_contains($social, htmlspecialchars($discord))),
+	// the box says "Join Our Discord", in Title Case like the home page's button (wording review W-30)
+	$social = preg_match('~<section[^>]*class="[^"]*lx-sbox[^"]*"[^>]*>(?:(?!</section>).)*Join Our Discord.*?</section>~s', $rules, $sm) ? $sm[0] : '';
+	check($discord === '' ? !str_contains($rules, 'Join Our Discord') : ($social !== '' && str_contains($social, htmlspecialchars($discord))),
 		"$label the social box: " . ($discord === '' ? 'no Discord link' : 'the Discord link'));
 }
 

@@ -141,7 +141,8 @@ if ($beforeLaunch) {
 	$left = ($shown['d'] ?? 0) * 86400 + ($shown['h'] ?? 0) * 3600 + ($shown['m'] ?? 0) * 60 + ($shown['s'] ?? 0);
 	check(count($shown) === 4 && abs($left - (strtotime(LAUNCH) - $requested)) <= 5, "the countdown shows the time left as the page is made ({$shown['d']}d {$shown['h']}h {$shown['m']}m {$shown['s']}s)");
 	check(str_contains($land, 'class="land-launch__local" hidden') && str_contains($body, 'Intl.DateTimeFormat'), "the visitor's own time is added under it (script)");
-	check(str_contains(text($land), 'Saturday, December 12, 2026, 00:00 US Eastern'), 'the date in US Eastern for visitors without JavaScript');
+	// day first, like every date on the site (owner, wording review 2026-10-04, S-3)
+	check(str_contains(text($land), 'Saturday, 12 December 2026, 00:00 US Eastern'), 'the date in US Eastern for visitors without JavaScript');
 }
 check((bool)preg_match('~class="lx-btn lx-btn--gold" href="[^"]*account/create">Create Account</a>~', $land), 'a gold "Create Account" button');
 

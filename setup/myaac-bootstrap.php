@@ -381,9 +381,10 @@ function apply_tibiaot_settings(): void
 		'footer_visitors_counter' => 'false',
 		'footer_views_counter' => 'false',
 		'forum' => '',
-		'meta_description' => 'LunarisOT: real map, fair play, no wipes. The real map with client 15.11, Optional PvP, English first.',
+		// "real map" once (wording review W-31)
+		'meta_description' => 'LunarisOT: real map, fair play, no wipes. Client 15.11, Optional PvP, premium free for everyone, English first.',
 		'meta_keywords' => 'LunarisOT, OT server, 15.11, real map, Optional PvP, MMORPG, English',
-		'meta_og_description' => 'LunarisOT: real map, fair play, no wipes. The real map with client 15.11, Optional PvP, English first.',
+		'meta_og_description' => 'LunarisOT: real map, fair play, no wipes. Client 15.11, Optional PvP, premium free for everyone, English first.',
 		// our moon (the theme's pictures, from the Lunaris Client's placeholder art) instead of MyAAC's "M"; a shared link
 		// shows the 1200x630 picture (it must be an absolute address)
 		'meta_favicon' => '/templates/tibiacom/images/lunaris/favicon-32.png',

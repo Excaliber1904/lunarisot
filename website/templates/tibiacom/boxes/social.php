@@ -8,7 +8,7 @@ defined('MYAAC') or die('Direct access not allowed!');
 
 $lxSocial = [];
 foreach ([
-	'discord' => 'Join our Discord',
+	'discord' => 'Join Our Discord', // Title Case like the home page's button (wording review W-30)
 	'youtube' => 'YouTube',
 	'tiktok' => 'TikTok',
 	'instagram' => 'Instagram',
