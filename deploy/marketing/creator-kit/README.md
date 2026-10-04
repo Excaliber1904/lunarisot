@@ -23,8 +23,9 @@ launch (owner, D-L6: decided after the first month), so this kit promises none.
 
 ## Logo and Pictures
 
-All drawn by us (our night scene and moon, the fonts Marcellus SC and Uncial Antiqua, SIL Open Font License). Use them
-as they are; don't change the name's spelling (LunarisOT, one word).
+Our moon and logo are drawn by us; the night scene behind the banners is the one on our website, painted with an AI
+tool from our own drawing. The fonts are Marcellus SC and Uncial Antiqua (SIL Open Font License). Use them as they
+are; don't change the name's spelling (LunarisOT, one word).
 
 | Picture | File | Use |
 |---|---|---|

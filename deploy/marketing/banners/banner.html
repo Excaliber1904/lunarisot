@@ -4,8 +4,10 @@
        banner.html#w=468&h=60&v=pre&f=1      (v: pre = before the launch, live = from the launch; f: the frame of an
                                                animated banner; big=x|yt|card: the large pictures; avatar=1: the
                                                profile picture; logo=light|dark: the logo on a see-through background)
-     Our own art only, read from the website folder: the night scene and the moon (tools/moonart drew them) and the
-     fonts Marcellus SC and Uncial Antiqua (SIL Open Font License). No game sprites: they are CipSoft's.
+     The pictures, read from the website folder: the website's night scene (D61, 2026-10-03: painted.webp, painted by
+     an AI model from our own drawn scene; how, with which tool and on which terms: website/images/lunaris/scene/
+     SOURCES.txt), our own moon (tools/moonart drew it) and the fonts Marcellus SC and Uncial Antiqua (SIL Open Font
+     License). No game sprites: they are CipSoft's. The owner moved the banners to the painted scene (2026-10-03).
      Layout: every block of text is a flex stack (name, gold rule, lines), centred as a whole; once the fonts are
      loaded, fit() shrinks any line that is wider than its room, so nothing touches an edge, the moon or another line. -->
 <html lang="en">
@@ -21,9 +23,18 @@ html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
 #b > * { position: absolute; }
 .stars { inset: 0; background: url('../../../website/images/lunaris/scene/stars.svg') 0 0 / 1200px 700px repeat; opacity: .9; }
 .twinkle { inset: 0; background: url('../../../website/images/lunaris/scene/stars-twinkle-a.svg') 120px 30px / 1000px 600px repeat; opacity: .7; }
-.paint { background-repeat: no-repeat; background-size: 100% 100%; }
-.clouds { background-image: url('../../../website/images/lunaris/scene/clouds-back.svg'); opacity: .9; }
-.land { background-image: url('../../../website/images/lunaris/scene/land.webp'); }
+.painting { background: url('../../../website/images/lunaris/scene/painted.webp') 0 0 / 100% 100% no-repeat; }
+/* our moon over the painted one, as on the website (lunaris.css .lx-scene--painted, tools/moonart/share.html) */
+.moonset { transform: translate(-50%, -40%); -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 80%); mask-image: linear-gradient(180deg, #000 62%, transparent 80%); }
+.moonset > * { position: absolute; }
+.moonset .ring, .moonset img { left: 50%; top: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.moonset .ring { width: 100%; border-radius: 50%; background:
+	radial-gradient(closest-side, transparent 50.2%, rgba(216, 224, 255, .085) 52%, transparent 53.8%),
+	radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .44) 24%, rgba(210, 219, 255, .34) 27%,
+		rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%); }
+.moonset img { width: 24.29%; }
+.moonset .fog { inset: 0; background: url('../../../website/images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat; }
+.problem { inset: 0; outline: 6px solid red; outline-offset: -6px; z-index: 9; }
 .halo { border-radius: 50%; transform: translate(-50%, -50%); background:
 	radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .42) 24%, rgba(210, 219, 255, .3) 30%,
 		rgba(192, 202, 255, .18) 38%, rgba(170, 180, 250, .1) 50%, rgba(150, 160, 240, .05) 64%, transparent 100%); }
@@ -91,21 +102,42 @@ function el(cls, css, parent = b) {
 	parent.appendChild(e);
 	return e;
 }
-// the night scene: sky, stars, the painting (2560 x 1440: castle left, mountains, lake) pw px wide, its corner at x, y
-function scene(pw, x, y) {
-	el('stars', {});
-	el('twinkle', {});
-	const ph = pw * 1440 / 2560;
-	el('paint clouds', { left: px(x), top: px(y), width: px(pw), height: px(ph) });
-	el('paint land', { left: px(x), top: px(y), width: px(pw), height: px(ph) });
+// a mistake in a layout outlines the banner in red, so the screenshot shows it
+function problem(s) {
+	console.error(s);
+	document.title = 'PROBLEM: ' + s;
+	el('problem', {});
 }
-function moon(x, y, d, halo = 2.6) {
-	if (halo) el('halo', { left: px(x), top: px(y), width: px(d * halo), height: px(d * halo) });
+// the night scene: the painting (2560 x 1440 with its own sky: castle left, mountains, the lake, the moon upper right)
+// pw px wide, its corner at x, y. It always covers the whole banner. The model painted a moon (its centre at 88.59 % /
+// 15.28 % of the frame, its disc and glow about 8 % of the frame's width round it): over = true puts OUR moon exactly
+// over it, as the website does; otherwise the crop must leave it out (a banner never shows two moons).
+function scene(pw, x, y, over = false) {
+	const ph = pw * 1440 / 2560;
+	el('painting', { left: px(x), top: px(y), width: px(pw), height: px(ph) });
+	if (x > 0.5 || y > 0.5 || x + pw < W - 0.5 || y + ph < H - 0.5) problem('the painting does not cover the banner');
+	const mx = x + 0.8859 * pw, my = y + 0.1528 * ph, r = 0.08 * pw;
+	if (over) {
+		const set = el('moonset', { left: px(mx), top: px(my), width: px(0.65 * pw), height: px(0.65 * pw * 900 / 1400) });
+		el('ring', {}, set);
+		set.appendChild(moonImg());
+		el('fog', {}, set);
+	} else if (mx + r > 0 && mx - r < W && my + r > 0 && my - r < H) {
+		problem('the painted moon shows');
+	}
+}
+// the 2048 px moon render.ps1 makes (sharper), else the website's own
+function moonImg() {
 	const m = document.createElement('img');
-	m.className = 'moon';
-	// the 2048 px moon render.ps1 makes (sharper), else the website's own
 	m.onerror = () => { m.onerror = null; m.src = '../../../website/images/lunaris/moon/moon-512.png'; };
 	m.src = 'work/moon/moon-2048.png';
+	return m;
+}
+// our moon on its own (the logo's moon): beside the name, or in a corner of the sky
+function moon(x, y, d, halo = 2.6) {
+	if (halo) el('halo', { left: px(x), top: px(y), width: px(d * halo), height: px(d * halo) });
+	const m = moonImg();
+	m.className = 'moon';
 	Object.assign(m.style, { position: 'absolute', left: px(x), top: px(y), width: px(d), height: px(d) });
 	b.appendChild(m);
 }
@@ -166,23 +198,29 @@ if (q.logo) {
 	moon(H * 0.5, H * 0.5, H * 0.8, q.logo === 'dark' ? 0 : 1.6);
 	stack({ left: px(H * 1.0), top: 0, height: px(H), width: px(W - H * 1.05) }, [['name', H * 0.5, 'LunarisOT', W - H * 1.1]], 'left');
 } else if (q.avatar) {
-	// the profile picture (YouTube, TikTok, Discord, X show it round): the moon in the middle of the night sky
-	el('stars', {});
-	el('twinkle', {});
+	// the profile picture (YouTube, TikTok, Discord, X show it round): the moon in the middle of the night sky, a
+	// 450 px square of the painted sky left of the middle (x 1000, y 60 of the 2560 frame: the end of the Milky Way and
+	// a cloud, above the peaks; not the painted moon, and clear of a straight edge the model left at x 1730, y 0-60)
+	if (q.avatar === 'drawn') {
+		el('stars', {});
+		el('twinkle', {});
+	} else {
+		const pw = W * 2560 / 450;
+		scene(pw, -1000 / 450 * W, -60 / 450 * W);
+	}
 	moon(W / 2, H / 2, W * 0.64, 1.45);
 } else if (q.big) {
-	// the large pictures: X header 1500 x 500, YouTube channel art 2560 x 1440, video end card 1280 x 720
+	// the large pictures: X header 1500 x 500, YouTube channel art 2560 x 1440, video end card 1280 x 720: the whole
+	// scene as on the website, our moon over the painted one
 	const pw = Math.max(W, H * 2560 / 1440) * (q.big === 'x' ? 1.05 : 1);
-	// the X header is a thin strip: show the castle's hill and the mountain peaks, not the lake
-	scene(pw, (W - pw) / 2, q.big === 'x' ? -pw * 1440 / 2560 * 0.2 : H - pw * 1440 / 2560);
-	// the text sits in the safe area: YouTube shows only the centre 1546 x 423 on every device; on X the profile
-	// picture covers the bottom left, so the text sits right of the centre
+	// the X header is a thin strip: the top of the painting (the castle, the moon, the peaks), not the lake
+	scene(pw, (W - pw) / 2, q.big === 'x' ? 0 : H - pw * 1440 / 2560, true);
+	// the text sits in the safe area: YouTube shows only the centre 1546 x 423 on every device (the moon shows on TVs);
+	// on X the profile picture covers the bottom left, so the text sits right of the centre, short of the moon
 	const safeW = q.big === 'yt' ? 1546 : W * 0.8, safeH = q.big === 'yt' ? 423 : H * 0.7;
 	const cx = q.big === 'x' ? W * 0.56 : W / 2, cy = q.big === 'x' ? H * 0.42 : H / 2;
-	if (q.big === 'x') moon(W * 0.88, H * 0.22, safeH * 0.3);
-	else if (q.big === 'card') moon(W * 0.88, H * 0.17, safeH * 0.3);
-	else moon(cx + safeW * 0.43, cy - safeH * 0.2, safeH * 0.34);
-	el('veil', { left: px(cx - safeW * 0.5), top: px(cy - safeH * 0.62), width: px(safeW), height: px(safeH * 1.24) });
+	const veilW = safeW * (q.big === 'x' ? 0.85 : 1);
+	el('veil', { left: px(cx - veilW * 0.5), top: px(cy - safeH * 0.62), width: px(veilW), height: px(safeH * 1.24) });
 	const n = Math.round(safeH * ({ yt: 0.36, x: 0.32, card: 0.27 }[q.big] || 0.3));
 	stack({ left: px(cx - safeW / 2), top: px(cy - safeH / 2), width: px(safeW), height: px(safeH) }, [
 		['name', n, 'LunarisOT', safeW * 0.8],
@@ -245,8 +283,10 @@ if (q.logo) {
 	}
 	el('frame', {});
 } else {
-	// tall: 160 x 600: the moon on top, the name and the lines in the middle, the date plate at the bottom
-	scene(W * 3.6, -W * 0.7, H - W * 3.6 * 1440 / 2560 * 0.95);
+	// tall: 160 x 600: the moon on top, the name and the lines in the middle, the date plate at the bottom; the painting
+	// as tall as the banner, a slice left of the middle (a cloud by the moon, peaks, the lake; not the painted moon, and
+	// not the lake's humps, which would peek out under the date plate)
+	scene(H * 2560 / 1440, -0.41 * H * 2560 / 1440, 0);
 	moon(W * 0.5, H * 0.11, W * 0.42);
 	el('veil', { left: '-40%', top: '19%', width: '180%', height: '48%' });
 	stack({ left: 0, top: px(H * 0.22), width: px(W), height: px(H * 0.42) }, [

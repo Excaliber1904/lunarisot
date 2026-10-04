@@ -7,7 +7,8 @@
 # its size and scaled down; the moon comes from a 2048 px drawing (tools/moonart/moon.php --master 2048, made once into
 # banners/work/moon/); every picture is a lossless PNG, made smaller by oxipng (tools\oxipng, D53) without changing a
 # pixel. Writes deploy/marketing/banners/png/ (committed: the finished banners) and banners/work/ (git-ignored).
-# Nothing is downloaded; our own art and fonts only. Re-run after changing banner.html.
+# Nothing is downloaded: the website's night scene (painted.webp, D61; its sources in website/images/lunaris/scene/
+# SOURCES.txt), our own moon and our fonts. Re-run after changing banner.html or the website's scene.
 param(
 	[string]$Only = '',
 	[ValidateSet('pre', 'live', 'all')]
