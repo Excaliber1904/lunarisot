@@ -5,7 +5,38 @@ providers' own pages and OVH's public catalog API the same night). **Nothing was
 Prices in US dollars without tax, as the providers show them. Tracker: Phase 6 row "Host recommendation; owner buys"
 (steps (a)-(d)); timeline: buy the host by **Fri 16 Oct** (`deploy/LAUNCH-TIMELINE.md`, "At Risk").
 
-## The Short Answer
+## Update, 2026-10-04 morning (owner present): the pick is now OVH
+
+Re-checked live before the owner buys (owner: "make sure we have the most up to date info and are choosing the best
+option"). **Pick: OVHcloud RISE-GAME-1, 32 GB, Vint Hill (US East), monthly: $90 a month + $90 setup** (12 months:
+$1,026, no setup). **Tempest is no longer recommended.**
+
+- **Tempest:** the plan and price are unchanged ($99.99, checked on tempest.net/vds), but its Trustpilot reviews turned
+  clearly negative in 2026 (2.8 of 5, 203 reviews): from June to August 2026 several 1-star reviews (a server dead
+  within a day and the refund ignored, "becoming very shady", "went from greatness to killing my business", support
+  blaming its upstream, refunds only as credit; a January 2026 review: DDoS protection not working), several pointing
+  at new management. Its terms ban hosting "unlicensed copyrighted material" (the Open Tibia risk). Too much risk for
+  the one server everything runs on.
+- **OVH RISE-GAME-1:** price unchanged (OVH's public catalog API); **in stock** in Vint Hill and Hillsboro ("1H-high":
+  delivered within an hour; the availabilities API). OVH's Game DDoS Protection page (us.ovhcloud.com/security/
+  game-ddos-protection) now says it is **"permanently turned on, working from the very first bad/malicious packet"**,
+  unmetered and included; the game firewall has profiles for listed games only (none for Tibia: custom rules for TCP
+  7171/7172 with "default deny"). Bare metal: no neighbours, **2 × 512 GB NVMe in RAID 1** (a failed disk doesn't stop
+  the server), 32 GB ECC. Ryzen 5 5600X: single-thread about 3 % below the Tempest VDS's 5950X (PassMark 3,366 vs
+  3,477), not noticeable. OTLand's 2025 advice for Open Tibia hosting: "OVH or Hetzner" (Hetzner has no US bare metal).
+  Vint Hill vs Miami: Brazil about 113 ms vs 108 ms (WonderNetwork), the US East coast closer.
+- **Also checked this morning and not better:** Bloom.host Miami VPS (Ryzen 9 9950X, Cloudflare Magic Transit):
+  every location on a waitlist. ExtraVM Miami 32 GB $112 (shared "Ryzen 9 / EPYC" cores, DDoS via DataPacket or
+  ReliableSite, game-port filtering not described). ReliableSite Miami bare metal from $129 (DDoS capacity not
+  published; an older announcement: 10 Gbps). GameServerKings (Cosmic Guard network, per-port firewall) Ashburn:
+  Ryzen 5600X $100, 5950X $200; Trustpilot 3.5 of 419 with recent DDoS complaints. Cosmic Guard direct: no Miami or
+  Ashburn below $400. Pufferfish 9950X: $380. INANetworks Miami 9950X VPS: a small unknown provider.
+- OVH's known weak spot: slow support. Keep the off-site backups on (DEPLOY.md "Backups") so a move to another host
+  takes hours, not days.
+
+The tables below are last night's comparison (Tempest as the pick then).
+
+## The Short Answer (last night's)
 
 | | Pick | Runner-up |
 |---|---|---|
