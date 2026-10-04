@@ -24,6 +24,7 @@ complete on my end briefly"). A chat adds an item when it hands something over a
 | What | Where it came from |
 |---|---|
 | **By mid-October: sign up for Microsoft Artifact Signing** (Basic, as an individual, $9.99 a month; D72): it signs the Lunaris Client and Setup so Windows shows your name instead of "unknown publisher" and Smart App Control lets them run. The identity check takes 1-20 business days; the steps come in `deploy/CODE-SIGNING.md` (client launch chat) | Client launch chat, 2026-10-04 |
+| **Back up the Lunaris Client's update signing keys** (about 2 minutes; a USB stick): in PowerShell, `powershell -ExecutionPolicy Bypass -File deploy\ltc\backup-update-keys.ps1 -Out E:\LunarisOT-update-keys.lunbak -RemoveOffline` (E: = the stick). It asks you for a passphrase twice: keep it in your password manager. The file holds the keys that sign every client update (`stable-a`, `test`) and the spare `stable-b`, which `-RemoveOffline` then deletes from this PC so it exists only on the stick. Without a backup, a dead PC means players' clients can never be updated again (they would need a new download) | Client launch chat, 2026-10-04 |
 | Playtest An Ancient Feud with `deploy/LION-SANCTUM-PLAYTEST.md`, then say how to proceed | Lion Sanctum follow-up chat, 2026-10-02 (kept open) |
 | Confirm D41 (D-W1..D-W13) and the Discord choices; build the Discord server (`deploy/DISCORD.md`) | Phase 5 chat 1, 2026-10-02 |
 | Website admin password and `--admin-ip` | Phase 5 chat 1, 2026-10-02 |
