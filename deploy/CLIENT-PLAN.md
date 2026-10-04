@@ -207,6 +207,29 @@ Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosme
 12. (Helper 2 chat) 15.11 marks coins, potions, runes and exercise weapons as "use with" items; a plain use of coins is
     refused. Players changing coins by hand in the Lunaris Client pick "Use with ..." and click the coins; the Helper
     does that itself. `p4_helper_data` fails if the game files change this.
+13. (Forge chat, 2026-10-04) **The client closed when an item picture in a window was clicked** (the owner's forge
+    crash): OTClient 4.1 calls `lua_error` inside a C++ catch block, so any Lua-to-C++ call that throws (here
+    `g_game.move` with no position) corrupts the heap on Windows. **Fixed in Lua** (`fixes/item-click-no-position.diff`,
+    every such call guarded); the C++ flaw itself needs an OTClient build (left for later, tracker).
+14. (Forge chat) **The Exaltation Forge window** is real Tibia's now (`fixes/forge-window.diff`, D62): the side button
+    opens it anywhere for conversions and the history, fusion and transfer at a forge, the button gold at full dust, the
+    exact prices above 2^31 (our server sends them through extended opcode 102), convergence that works, the server's
+    refusals in its own box, history pages, the result texts, no HTML document left behind. Suite
+    `deploy/ltc/feasibility/forge-run.ps1`.
+15. (Forge chat) OTClient's HTML windows set inherited styles a frame later through a weakly held Lua function: a garbage
+    collection in between dropped them (log errors, wrong fonts, overlapping texts). **Fixed**
+    (`fixes/html-deferred-style.diff`, with OTClient's tables' own deferred styles on a destroyed table).
+16. (Forge chat) OTClient's HTML forge window takes about 7 seconds to show 300 fusable pairs (it makes a few widgets with
+    bindings for every entry of every list). Real inventories are far smaller; left as is (tracker finding).
+17. (Forge chat) A window built in the same frame as the client window's resize lays its flex rows out for the old size
+    (the forge's fusion panel overlapped); a moment later it is right. Players do not meet it; left as is.
+18. (Forge chat, the phone test) **Phones never showed the forge, Cyclopedia, highscores, bosstiary or reward wall
+    buttons**: the phone layout moves the control panel's buttons to the top bar one frame after game start, and those
+    buttons are made at game start, after the move. **Fixed** (`fixes/mainpanel-late-buttons.diff`).
+19. (Forge chat, the phone test) OTClient runs a module's `onGameStart` one frame late, after the login messages: a
+    handler connected there misses what the server sends at login (the forge's data message: the window showed the
+    default dust limit until a forge was used). **Fixed for the forge** (its data handler connects at module load);
+    other modules that rely on login messages may have the same gap (none seen).
 
 ## 9. Sources
 

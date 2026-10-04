@@ -64,6 +64,36 @@ ports named `00-upstream-NNNN.diff`), or server Lua where said.
 | E14 | could | Small packet value fixes: resource type 0x56, Cyclopedia transcendence |
 | E15 | could | Forge hardening for rare paths (dust maths, Store inbox, history text) |
 
+## What each item became (forge chat, 2026-10-04)
+
+Every item was confirmed in the code first and done; each engine diff is in `deploy/canary/fixes/`, built and installed
+in our Canary (`server\canary.exe`, the official one kept), with its PATCHES row ("Our own engine build"). Tests: the
+forge suite `deploy/ltc/feasibility/forge-run.ps1` (rounds 1-4, client and server checks), `p4_zone_cache`,
+`p4_forge_dust_party`, a wrong-password login, the wheel suite, the Helper suite, the feasibility run, the soak test and
+the forge on a phone by touch (numbers in `deploy/LAUNCH-PLAN.md`, Phase 4 forge row). Where the result differs from the plan above, it says so.
+
+| Id | Became | Commit |
+|---|---|---|
+| C1 | `deploy/ltc/fixes/item-click-no-position.diff`: guards in `uiitem.lua` and every `g_game.move`/use path without a position in `gameinterface.lua` and the imbuing window. The crash reproduced in a test build (same stack as the owner's dump) and gone: 150+ clicks in four control modes plus a real posted click | b7083968 |
+| E1 | `00-upstream-4010.diff`, as upstream | 0a176096 |
+| E2 | `00-upstream-4120.diff`, its `player.cpp` half; the same-slot rule for a normal transfer kept (TibiaWiki: changing slots is what convergence adds), enforced by E5 | a0759053 |
+| E3 | `e03-forge-packets.diff`: the four-value balance sender for prey, task points and the market; counts written as entries are written and capped; history dates in seconds | 99cc9929 |
+| E4 | `e04-forge-session.diff`: the session as planned. **Differs:** the client's side button was not made history-only; by the owner's choice (D62) it opens real Tibia's window anywhere, conversions and the history work, Fusion and Transfer say a forge is needed (C3) | d5dfadc0 |
+| E5, E10 | `e05-forge-checks.diff`: every check before the roll, pairing rules, plain-words refusals; the two-tier bonus by the class's maximum, convergence saved as successful. E10 checked by review: Canary's `forge_it.cpp` needs its test build (more downloads; not done) | 05b72317 |
+| E6 | `e06-zone-weak-cache.diff`: owner-ordered sets, no locks | ba4c2237 |
+| E7 | `00-upstream-4143.diff`, as upstream | 4510cc43 |
+| E8 | `00-upstream-4058.diff`, as upstream | a5a38ef8 |
+| E9 | `e09-forge-conversions.diff`: a dry run first, the core before its slivers go | 8e27c440 |
+| E11 | `e11-forge-data-refresh.diff`: one money, sliver and core update after the current task; 0xED answered at most every 250 ms | 21f85dea |
+| E12 | `00-upstream-4133.diff`, its C++ half | 0e80eadc |
+| E13 | `e13-output-buffer-copy.diff`: a direct append; one copy for a queued send | 763032a6 |
+| E14 | `e14-packet-values.diff`: transcendence values; 0x56/0x57 never sent to 15.11 clients | 25e3f4b9 |
+| E15 | `e15-forge-hardening.diff`: all four parts | 3edeebff |
+| C2 | Owner's choice (D62): the exact table through extended opcode 102 (`tibiaot_forge_prices.lua`), the client's window prefers it; 0x86 unchanged | e9b8bab4, 9b8c7522 |
+| C3 | `deploy/ltc/fixes/forge-window.diff`, all four parts. **Differs:** the reward wall's handler now listens only while the wall or one of its boxes is open, and stops at logout (rather than disconnecting in every hide path, which its own boxes need). The phone test found the forge's data message at login missed (OTClient starts a module's game one frame late): its handler connects at module load | 9b8c7522, 16c8219b |
+| C4 | The same diff for (a)-(d); (e) as `cyclopedia-forge-values.diff` | 9b8c7522, 0d31ac2f |
+| Found on the way | `html-deferred-style.diff` (HTML windows lost inherited styles: weakly held deferred calls; OTClient's tables' own deferred styles on a destroyed table); dust from influenced and fiendish creatures shared as in real Tibia (`data/libs/systems/exaltation_forge.lua`); the dust limit to 325 (`forgeMaxDust`, D62); phones never showed the forge's side button, nor the Cyclopedia's, the highscores', the bosstiary's or the reward wall's (`mainpanel-late-buttons.diff`, the phone test) | a8660b88, b1d180d8, 1b8c42f7, 84d32753 |
+
 ## Must (before launch)
 
 ### C1. Client crash fix: Left Smart-Click on a forge item calls g_game.move with a nil position (client Lua)

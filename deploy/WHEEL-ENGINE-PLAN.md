@@ -26,6 +26,8 @@ not the wheel.
   the monk quest; crafted messages for A1, A2, A3, A4 and A6) 34/34 client and 27/27 server checks, and with round 5
   (the window itself, logging out and in) 51/51 and 29/29 (`logs/wheel-suite-20261003-164732`); the storage check 0;
   the soak test, 10 minutes with 10 bots (11/11, no warnings: `logs/soak-20261003-154902.txt`).
+- **2026-10-04, the forge chat (D60):** 14 more diffs in the same build (5 Canary upstream ports and 9 of our own for
+  the Exaltation Forge and the engine's stability); 49 in all. Section 7.
 - **Still open:** the Linux build on the VPS (section 5; tracker row, Phase 6); the in-game checks that need real fights
   (Divine Grenade, Sap Strength and Magic Shield numbers, Executioner's Throw's targets, a net weakness, Drain Body's
   leech, Runic Mastery's rate, agony and Gift of Life) and the same character in the Standard Client (tracker row).
@@ -154,3 +156,19 @@ there yet. Our fixes need a Linux build of our own. WSL is not installed on this
 - A1, A2, A3 and A6 also get "attack" tests: crafted messages from a test client, checked to be refused.
 - Then the usual checks: the storage check, a soak test, the Helper suite, the feasibility run; and the same character
   in the Standard Client shows the same totals.
+
+## 7. The Exaltation Forge's engine fixes (D60, forge chat, 2026-10-04)
+
+The owner widened the engine permission for the forge and the engine's stability (D60; the map
+`deploy/FORGE-ENGINE-AUDIT.md`, its section "What each item became"). Same build, same rules: one diff per item in
+`deploy/canary/fixes/`, made with `make-fix.ps1`, each with a PATCHES row and a test.
+- **Canary's own fixes, ported** (named `00-upstream-<PR>.diff`, so they apply before ours): #4010 (a normal fusion
+  destroyed an item), #4058 (paralysed players lost their speech), #4120's `player.cpp` half (transfers by
+  classification, priced at the donor's tier), #4133's C++ half (empty proficiency heals, VIP sounds), #4143 (the
+  password hash in the log).
+- **Ours** (`e03` to `e15`, after the wheel's `a`-`d`): forge message values, the forge session (fusions and transfers
+  only at the forge used), every check before the roll, the zone caches (heap corruption on Windows builds), conversions
+  that keep their output, one balance update after items are added, no whole-message copy on every send, the
+  Cyclopedia's transcendence, and the forge's rare-path hardening.
+- **Built and installed** (49 diffs; the official exe kept); 0 startup warnings. Tests in `deploy/LAUNCH-PLAN.md`, Phase
+  4 forge row. The VPS build (section 5) takes the same 49.
