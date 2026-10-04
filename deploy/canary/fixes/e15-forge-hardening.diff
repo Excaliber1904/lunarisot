@@ -1,0 +1,350 @@
+diff --git a/src/creatures/players/components/player_forge_history.cpp b/src/creatures/players/components/player_forge_history.cpp
+index 3046bd6..cd92e02 100644
+--- a/src/creatures/players/components/player_forge_history.cpp
++++ b/src/creatures/players/components/player_forge_history.cpp
+@@ -58,6 +58,10 @@ bool PlayerForgeHistory::load() {
+ 		history.description = result->getString("description");
+ 		history.createdAt = result->getNumber<uint64_t>("done_at");
+ 		history.success = result->getNumber<bool>("is_success");
++		// (saved since our e15 fix: the bonus mark in the history list, and what was paid and gained)
++		history.bonus = result->getNumber<uint8_t>("bonus");
++		history.cost = result->getNumber<uint64_t>("cost");
++		history.gained = result->getNumber<uint64_t>("gained");
+ 		m_history.push_back(history);
+ 	} while (result->next());
+ 
+@@ -88,10 +92,11 @@ bool PlayerForgeHistory::save() {
+ 		m_removedHistoryIds.clear();
+ 	}
+ 
+-	DBInsert insertQuery("INSERT INTO `forge_history` (`player_id`, `action_type`, `description`, `done_at`, `is_success`) VALUES ");
++	// (the bonus, cost and gained columns were never written: a fusion's bonus mark was gone after the next login)
++	DBInsert insertQuery("INSERT INTO `forge_history` (`player_id`, `action_type`, `description`, `done_at`, `is_success`, `bonus`, `cost`, `gained`) VALUES ");
+ 
+ 	for (const auto &history : m_modifiedHistory) {
+-		auto row = fmt::format("{}, {}, {}, {}, {}", playerGUID, static_cast<int>(history.actionType), g_database().escapeString(history.description), history.createdAt, history.success ? 1 : 0);
++		auto row = fmt::format("{}, {}, {}, {}, {}, {}, {}, {}", playerGUID, static_cast<int>(history.actionType), g_database().escapeString(history.description), history.createdAt, history.success ? 1 : 0, history.bonus, history.cost, history.gained);
+ 
+ 		if (!insertQuery.addRow(row)) {
+ 			g_logger().warn("Failed to add forge history entry for player with ID: {}", playerGUID);
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index f7cac76..9829c5f 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -5282,15 +5282,19 @@ bool Player::removeItemCountById(uint16_t itemId, uint32_t itemAmount, bool remo
+ 		}
+ 
+ 		// If the item quantity is already needed, remove the quantity and stop the loop
++		// (only what was really removed counts: a failed removal was counted as done, so the caller got its items free)
+ 		if (item->getItemAmount() >= amountToRemove) {
+-			g_game().internalRemoveItem(item, amountToRemove);
+-			return true;
++			if (g_game().internalRemoveItem(item, amountToRemove) == RETURNVALUE_NOERROR) {
++				return true;
++			}
++			continue;
+ 		}
+ 
+ 		// If not, we continue removing items and checking the next slot.
+ 		const auto removedAmount = item->getItemAmount();
+-		g_game().internalRemoveItem(item);
+-		amountToRemove -= removedAmount;
++		if (g_game().internalRemoveItem(item) == RETURNVALUE_NOERROR) {
++			amountToRemove -= removedAmount;
++		}
+ 	}
+ 
+ 	// If there are not enough items in the inventory, we will remove the remaining from stash
+@@ -5758,13 +5762,16 @@ ItemsTierCountList Player::getDepotInboxItemsId() const {
+ 	return inventoryCache;
+ }
+ 
+-std::vector<std::shared_ptr<Item>> Player::getAllInventoryItems(bool ignoreEquiped /*= false*/, bool ignoreItemWithTier /* false*/) const {
++std::vector<std::shared_ptr<Item>> Player::getAllInventoryItems(bool ignoreEquiped /*= false*/, bool ignoreItemWithTier /* false*/, bool ignoreStoreInbox /* false*/) const {
+ 	std::vector<std::shared_ptr<Item>> itemVector;
+ 	for (int i = CONST_SLOT_FIRST; i <= CONST_SLOT_LAST; ++i) {
+ 		const auto &item = inventory[i];
+ 		if (!item) {
+ 			continue;
+ 		}
++		if (ignoreStoreInbox && i == CONST_SLOT_STORE_INBOX) {
++			continue;
++		}
+ 
+ 		// Only get equiped items if ignored equipped is false
+ 		if (!ignoreEquiped) {
+@@ -5911,11 +5918,12 @@ void Player::getAllItemTypeCountAndSubtype(std::map<uint32_t, uint32_t> &countMa
+ }
+ 
+ std::shared_ptr<Item> Player::getForgeItemFromId(uint16_t itemId, uint8_t tier, const std::shared_ptr<Item> &exclude /*= nullptr*/) const {
+-	for (const auto &item : getAllInventoryItems(true)) {
++	// (never a store item or one in the Store inbox: the forge's results are new items without the store mark)
++	for (const auto &item : getAllInventoryItems(true, false, true)) {
+ 		if (!item || item == exclude) {
+ 			continue;
+ 		}
+-		if (item->hasImbuements()) {
++		if (item->hasImbuements() || item->isStoreItem()) {
+ 			continue;
+ 		}
+ 
+@@ -11291,6 +11299,7 @@ void Player::forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemId, uint
+ 			}
+ 			bonus = (isTierLost ? 0 : 8);
+ 			history.coresCost = coreCount;
++			history.dustCost = dustCost;
+ 
+ 			if (getForgeDusts() < dustCost) {
+ 				g_logger().error("[Log 7] Failed to remove fuse dusts from player with name {}", getName());
+@@ -11508,6 +11517,8 @@ void Player::forgeTransferItemTier(ForgeAction_t actionType, uint16_t donorItemI
+ 		return;
+ 	}
+ 	history.cost = cost;
++	history.dustCost = dustCost;
++	history.coresCost = coresAmount;
+ 	g_metrics().addCounter("balance_decrease", cost, { { "player", getName() }, { "context", "forge_transfer" } });
+ 
+ 	history.firstItemName = Item::items[donorItemId].name;
+@@ -11527,7 +11538,8 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
+ 	ReturnValue returnValue = RETURNVALUE_NOERROR;
+ 	if (actionType == ForgeAction_t::DUSTTOSLIVERS) {
+ 		auto dusts = getForgeDusts();
+-		auto cost = static_cast<uint16_t>(g_configManager().getNumber(FORGE_COST_ONE_SLIVER) * g_configManager().getNumber(FORGE_SLIVER_AMOUNT));
++		// (in 64 bits: a 16-bit cost wrapped round with large settings)
++		const auto cost = static_cast<uint64_t>(g_configManager().getNumber(FORGE_COST_ONE_SLIVER)) * static_cast<uint64_t>(g_configManager().getNumber(FORGE_SLIVER_AMOUNT));
+ 		if (cost > dusts) {
+ 			sendForgeErrorMessage(fmt::format("You need {} dust to make slivers.", cost));
+ 			return;
+@@ -11573,6 +11585,11 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
+ 			return;
+ 		}
+ 
++		// (the cost is the limit minus 75; a limit set below 75 from Lua wrapped round to a huge cost)
++		if (dustLevel < 75) {
++			sendForgeErrorMessage("Your dust limit cannot be raised.");
++			return;
++		}
+ 		const auto upgradeCost = dustLevel - 75;
+ 		if (const auto dusts = getForgeDusts();
+ 		    upgradeCost > dusts) {
+@@ -11662,7 +11679,8 @@ void Player::addForgeDusts(uint64_t amount) {
+ }
+ 
+ void Player::removeForgeDusts(uint64_t amount) {
+-	forgeDusts = std::max<uint64_t>(0, forgeDusts - amount);
++	// (never below 0: std::max came after the unsigned subtraction had already wrapped round)
++	forgeDusts = amount >= forgeDusts ? 0 : forgeDusts - amount;
+ 	if (client) {
+ 		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+@@ -11680,7 +11698,8 @@ void Player::addForgeDustLevel(uint64_t amount) {
+ }
+ 
+ void Player::removeForgeDustLevel(uint64_t amount) {
+-	forgeDustLevel = std::max<uint64_t>(0, forgeDustLevel - amount);
++	// (never below 0, as removeForgeDusts)
++	forgeDustLevel = amount >= forgeDustLevel ? 0 : forgeDustLevel - amount;
+ 	if (client) {
+ 		client->sendResourceBalance(RESOURCE_FORGE_DUST, getForgeDusts());
+ 	}
+@@ -11695,26 +11714,46 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 	std::string historyTierString = history.tier > 0 ? "tier - 1" : "consumed";
+ 	std::string price = history.bonus != 3 ? formatPrice(std::to_string(history.cost), true) : "0";
+ 	std::stringstream detailsResponse;
+-	auto itemId = Item::items.getItemIdByName(history.firstItemName);
+-	const ItemType &itemType = Item::items[itemId];
++	// Each partner by its own name ("a soulshanks", or the name alone when it has no article), and the costs really
++	// paid: the texts said "100 dust" and "1 cores" whatever was paid, and a transfer named the donor four times
++	const auto named = [](const std::string &name) {
++		const ItemType &type = Item::items[Item::items.getItemIdByName(name)];
++		return type.article.empty() ? name : fmt::format("{} {}", type.article, name);
++	};
++	const auto cores = [](uint64_t count) {
++		return fmt::format("{} {}", count, count == 1 ? "core" : "cores");
++	};
++	const std::string firstItem = named(history.firstItemName);
++	const std::string secondItem = named(history.secondItemName.empty() ? history.firstItemName : history.secondItemName);
+ 	if (history.actionType == ForgeAction_t::FUSION) {
+ 		if (history.success) {
++			// what became of the second item: consumed, or kept by a bonus (4: a tier lower, 5: unchanged, 6: a tier higher)
++			std::string secondResult = "consumed";
++			if (!history.convergence) {
++				if (history.bonus == 4) {
++					secondResult = history.tier > 0 ? "tier - 1" : "unchanged";
++				} else if (history.bonus == 5) {
++					secondResult = "unchanged";
++				} else if (history.bonus == 6) {
++					secondResult = "tier + 1";
++				}
++			}
+ 			detailsResponse << fmt::format(
+ 				"{:s}{:s} <br><br>"
+ 				"Fusion partners:"
+ 				"<ul> "
+ 				"<li>"
+-				"First item: {:s} {:s}, tier {:s}"
++				"First item: {:s}, tier {:d}"
+ 				"</li>"
+ 				"<li>"
+-				"Second item: {:s} {:s}, tier {:s}"
++				"Second item: {:s}, tier {:d}"
+ 				"</li>"
+ 				"</ul>"
+ 				"<br>"
+ 				"Result:"
+ 				"<ul> "
+ 				"<li>"
+-				"First item: tier + 1"
++				"First item: tier + {:d}"
+ 				"</li>"
+ 				"<li>"
+ 				"Second item: {:s}"
+@@ -11724,7 +11763,7 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 				"Invested:"
+ 				"<ul>"
+ 				"<li>"
+-				"{:d} cores"
++				"{:s}"
+ 				"</li>"
+ 				"<li>"
+ 				"{:d} dust"
+@@ -11735,10 +11774,11 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 				"</ul>",
+ 				successfulString,
+ 				history.convergence ? " (convergence)" : "",
+-				itemType.article, itemType.name, std::to_string(history.tier),
+-				itemType.article, itemType.name, std::to_string(history.tier),
+-				history.bonus == 8 ? "unchanged" : "consumed",
+-				history.coresCost, history.dustCost, price
++				firstItem, history.tier,
++				secondItem, history.tier,
++				history.bonus == 7 ? 2 : 1,
++				secondResult,
++				cores(history.coresCost), history.dustCost, price
+ 			);
+ 		} else {
+ 			detailsResponse << fmt::format(
+@@ -11746,10 +11786,10 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 				"Fusion partners:"
+ 				"<ul> "
+ 				"<li>"
+-				"First item: {:s} {:s}, tier {:s}"
++				"First item: {:s}, tier {:d}"
+ 				"</li>"
+ 				"<li>"
+-				"Second item: {:s} {:s}, tier {:s}"
++				"Second item: {:s}, tier {:d}"
+ 				"</li>"
+ 				"</ul>"
+ 				"<br>"
+@@ -11766,10 +11806,10 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 				"Invested:"
+ 				"<ul>"
+ 				"<li>"
+-				"{:d} cores"
++				"{:s}"
+ 				"</li>"
+ 				"<li>"
+-				"100 dust"
++				"{:d} dust"
+ 				"</li>"
+ 				"<li>"
+ 				"{:s} gold"
+@@ -11777,42 +11817,44 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 				"</ul>",
+ 				successfulString,
+ 				history.convergence ? " (convergence)" : "",
+-				itemType.article, itemType.name, std::to_string(history.tier),
+-				itemType.article, itemType.name, std::to_string(history.tier),
++				firstItem, history.tier,
++				secondItem, history.tier,
+ 				history.bonus == 8 ? "unchanged" : historyTierString,
+-				history.coresCost, price
++				cores(history.coresCost), history.dustCost, price
+ 			);
+ 		}
+ 	} else if (history.actionType == ForgeAction_t::TRANSFER) {
++		// the donor gives its tier (one less without convergence) to the receiver, a tier 0 item, and is consumed
++		const uint8_t resultTier = history.convergence ? history.tier : (history.tier > 0 ? history.tier - 1 : 0);
+ 		detailsResponse << fmt::format(
+ 			"{:s}{:s} <br><br>"
+ 			"Transfer partners:"
+ 			"<ul> "
+ 			"<li>"
+-			"First item: {:s} {:s}, tier {:s}"
++			"First item: {:s}, tier {:d}"
+ 			"</li>"
+ 			"<li>"
+-			"Second item: {:s} {:s}, tier {:s}"
++			"Second item: {:s}, tier 0"
+ 			"</li>"
+ 			"</ul>"
+ 			"<br>"
+ 			"Result:"
+ 			"<ul> "
+ 			"<li>"
+-			"First item: {:s} {:s}, tier {:s}"
++			"First item: consumed"
+ 			"</li>"
+ 			"<li>"
+-			"Second item: {:s} {:s}, {:s}"
++			"Second item: {:s}, tier {:d}"
+ 			"</li>"
+ 			"</ul>"
+ 			"<br>"
+ 			"Invested:"
+ 			"<ul>"
+ 			"<li>"
+-			"1 cores"
++			"{:s}"
+ 			"</li>"
+ 			"<li>"
+-			"100 dust"
++			"{:d} dust"
+ 			"</li>"
+ 			"<li>"
+ 			"{:s} gold"
+@@ -11820,10 +11862,10 @@ void Player::registerForgeHistoryDescription(ForgeHistory history) {
+ 			"</ul>",
+ 			successfulString,
+ 			history.convergence ? " (convergence)" : "",
+-			itemType.article, itemType.name, std::to_string(history.tier),
+-			itemType.article, itemType.name, std::to_string(history.tier),
+-			itemType.article, itemType.name, std::to_string(history.tier),
+-			itemType.article, itemType.name, std::to_string(history.tier),
++			firstItem, history.tier,
++			secondItem,
++			secondItem, resultTier,
++			cores(history.coresCost), history.dustCost,
+ 			price
+ 		);
+ 	} else if (history.actionType == ForgeAction_t::DUSTTOSLIVERS) {
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index 7cc42cf..09aac4b 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -1467,7 +1467,7 @@ public:
+ 	ItemsTierCountList getDepotInboxItemsId() const;
+ 
+ 	// This get all player inventory items
+-	std::vector<std::shared_ptr<Item>> getAllInventoryItems(bool ignoreEquiped = false, bool ignoreItemWithTier = false) const;
++	std::vector<std::shared_ptr<Item>> getAllInventoryItems(bool ignoreEquiped = false, bool ignoreItemWithTier = false, bool ignoreStoreInbox = false) const;
+ 
+ 	// This get all players slot items
+ 	phmap::flat_hash_map<uint8_t, std::shared_ptr<Item>> getAllSlotItems() const;
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 47c34d9..90da186 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -6107,8 +6107,9 @@ void ProtocolGame::sendOpenForge() {
+ 	/*
+ 	 *Start - Parsing items informations
+ 	 */
+-	for (const auto &item : player->getAllInventoryItems(true)) {
+-		if (item->hasImbuements()) {
++	// (never a store item or one in the Store inbox, as Player::getForgeItemFromId)
++	for (const auto &item : player->getAllInventoryItems(true, false, true)) {
++		if (item->hasImbuements() || item->isStoreItem()) {
+ 			continue;
+ 		}
+ 
