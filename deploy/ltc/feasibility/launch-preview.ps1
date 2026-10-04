@@ -126,7 +126,7 @@ foreach ($g in $geo) {
 foreach ($k in $rects.Keys) {
 	$f = $k -split ' '
 	$id = $f[2]
-	if ($id -notin @('logo', 'pill', 'line', 'status', 'card', 'band', 'continueButton', 'divider', 'pageLabel', 'heading', 'date', 'intro', 'stopText', 'progressTrack', 'bar')) { continue }
+	if ($id -notin @('logo', 'pill', 'line', 'status', 'card', 'band', 'continueButton', 'divider', 'pageLabel', 'heading', 'date', 'intro', 'stopText', 'progressTrack', 'bar', 'enterButton')) { continue }
 	$w = $windows["$($f[0]) $($f[1])"]
 	if (-not $w) { continue }
 	$r = $rects[$k]
@@ -136,13 +136,17 @@ foreach ($k in $rects.Keys) {
 # pairs: the same gap to the window's middle on both sides, the same size
 foreach ($k in $windows.Keys) {
 	$w = $windows[$k]
-	# the login screen's bar: its left group (Options .. Guides) and right group (Website .. Exit) mirror each other
-	$o = $rects["$k optionsButton"]; $g = $rects["$k guidesButton"]; $s = $rects["$k websiteButton"]; $e = $rects["$k exitButton"]
-	if ($o -and $g -and $s -and $e) {
-		$outer = [Math]::Abs($o[0] - ($w - ($e[0] + $e[2]))); $innerEdge = [Math]::Abs(($g[0] + $g[2]) - ($w - $s[0]))
-		if ($outer -gt 1.01 -or $innerEdge -gt 1.01) { $problems += "$k the bar's two button groups are not mirrored (outer $outer, inner $innerEdge)" }
+	# the bar: its left group (login: Options .. Guides; character list: Log Out .. What's New) and right group (Website
+	# .. Exit) mirror each other
+	foreach ($group in @(@('optionsButton', 'guidesButton'), @('logoutButton', 'whatsNewButton'))) {
+		$o = $rects["$k $($group[0])"]; $g = $rects["$k $($group[1])"]; $s = $rects["$k websiteButton"]; $e = $rects["$k exitButton"]
+		if ($group[0] -eq 'optionsButton' -and $rects["$k logoutButton"]) { continue }
+		if ($o -and $g -and $s -and $e) {
+			$outer = [Math]::Abs($o[0] - ($w - ($e[0] + $e[2]))); $innerEdge = [Math]::Abs(($g[0] + $g[2]) - ($w - $s[0]))
+			if ($outer -gt 1.01 -or $innerEdge -gt 1.01) { $problems += "$k the bar's two button groups are not mirrored (outer $outer, inner $innerEdge)" }
+		}
 	}
-	foreach ($pair in @(@('olderButton', 'newerButton'), @('exitButton', 'downloadsButton'), @('cornerLeft', 'cornerRight'), @('signCard', 'eventsCard'))) {
+	foreach ($pair in @(@('olderButton', 'newerButton'), @('exitButton', 'downloadsButton'), @('cornerLeft', 'cornerRight'), @('signCard', 'eventsCard'), @('listCard', 'accountCard'))) {
 		$a = $rects["$k $($pair[0])"]; $b = $rects["$k $($pair[1])"]
 		if (-not $a -or -not $b) { continue }
 		$leftGap = $w / 2 - ($a[0] + $a[2]); $rightGap = $b[0] - $w / 2

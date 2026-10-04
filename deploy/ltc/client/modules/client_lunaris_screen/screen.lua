@@ -1,19 +1,26 @@
--- LunarisOT's login screen (client launch chat, 2026-10-04; owner D68 "Build as pictured": the website's gold frames,
--- Marcellus SC titles, navy cards, gold buttons; and "readable ... fits well with the background ... symmetrical").
--- OTClient's own login modules stay the logic: client_entergame logs in (its window stays hidden: our Sign In card
--- hands it the e-mail, the password and "Remember Me on This Device", then calls EnterGame.doLogin), client_bottommenu
--- and client_topmenu fetch the events, the news, the boosted creature and boss and the players online (their panels stay
--- hidden on this screen: our cards show the same data), client_background draws the painting and the embers. Every
--- place and size comes from the window's size: one of four size steps (modules/client_launch/ui.lua), everything
--- mirrored about the middle, which is the painting's moon.
+-- LunarisOT's login screen and character list (client launch chat, 2026-10-04; owner D68 "Build as pictured": the
+-- website's gold frames, Marcellus SC titles, navy cards, gold buttons; and "readable ... fits well with the background
+-- ... symmetrical"). OTClient's own login modules stay the logic:
+-- - client_entergame logs in: its window stays hidden, our Sign In card hands it the e-mail, the password and
+--   "Remember Me on This Device", then calls EnterGame.doLogin;
+-- - its character list chooses and enters: its window stays hidden, our list focuses the chosen character in it, then
+--   calls CharacterList.doLogin (the waiting list, the errors and the reconnect stay its own);
+-- - client_bottommenu and client_topmenu fetch the events, the news, the boosted creature and boss and the players
+--   online: their panels stay hidden here, our cards hear of the data through their functions;
+-- - client_background draws the painting and the embers.
+-- Every place and size comes from the window's size: one of four size steps (modules/client_launch/ui.lua), the two
+-- columns mirrored about the middle, which is the painting's moon.
 
 LunarisScreen = {}
 local S = LunarisScreen
 local U = LunarisUi
 
-local screen
+-- the two screens, each its own root (screen.otui, characters.otui), and the size step each is drawn at
+local roots = {}
+local styledAt = {}
+local shown = { login = false, chars = false }
 local step
-local shown = false
+
 local entries = {}
 local entryIndex = 0
 local calendar = nil
@@ -25,8 +32,12 @@ local wrapped = {}
 -- as the launch painting's, so the logo stays put from one screen to the next
 local MOON_Y, MOON_R = 368, 306
 
+local function find(which, id)
+	local root = roots[which]
+	return root and root:recursiveGetChildById(id)
+end
 local function child(id)
-	return screen and screen:recursiveGetChildById(id)
+	return find('login', id)
 end
 local function P(value)
 	return U.px(step, value)
@@ -34,19 +45,39 @@ end
 local function enterGameWindow()
 	return rootWidget:getChildById('enterGame')
 end
+local function charactersWindow()
+	return rootWidget:getChildById('charactersWindow')
+end
 
 -- the parts drawn per size step and their styles (data/styles/42-lunaris-ui.otui)
-local STYLED = {
-	signCard = 'LunarisUiCard', eventsCard = 'LunarisUiCard', newsCard = 'LunarisUiCard', boostedCard = 'LunarisUiCard',
-	signBand = 'LunarisUiBand', eventsBand = 'LunarisUiBand', newsBand = 'LunarisUiBand', boostedBand = 'LunarisUiBand',
-	emailField = 'LunarisUiField', passwordField = 'LunarisUiField', rememberBox = 'LunarisUiCheck',
-	loginButton = 'LunarisUiGoldButton', createButton = 'LunarisUiNavyButton', exitButton = 'LunarisUiNavyButton',
-	optionsButton = 'LunarisUiIconButton', soundButton = 'LunarisUiIconButton', whatsNewButton = 'LunarisUiIconButton',
-	guidesButton = 'LunarisUiIconButton', websiteButton = 'LunarisUiIconButton', discordButton = 'LunarisUiIconButton',
+local BAR = {
+	exitButton = 'LunarisUiNavyButton', optionsButton = 'LunarisUiIconButton', soundButton = 'LunarisUiIconButton',
+	whatsNewButton = 'LunarisUiIconButton', websiteButton = 'LunarisUiIconButton', discordButton = 'LunarisUiIconButton',
 	bar = 'LunarisUiBar',
 }
-local CARDS = { 'sign', 'events', 'news', 'boosted' }
-local ICONS = { optionsButton = 'options', whatsNewButton = 'whatsnew', guidesButton = 'guides', websiteButton = 'website', discordButton = 'discord' }
+local STYLED = {
+	login = {
+		signCard = 'LunarisUiCard', eventsCard = 'LunarisUiCard', newsCard = 'LunarisUiCard', boostedCard = 'LunarisUiCard',
+		signBand = 'LunarisUiBand', eventsBand = 'LunarisUiBand', newsBand = 'LunarisUiBand', boostedBand = 'LunarisUiBand',
+		emailField = 'LunarisUiField', passwordField = 'LunarisUiField', rememberBox = 'LunarisUiCheck',
+		loginButton = 'LunarisUiGoldButton', createButton = 'LunarisUiNavyButton', guidesButton = 'LunarisUiIconButton',
+	},
+	chars = {
+		listCard = 'LunarisUiCard', accountCard = 'LunarisUiCard', eventsCard = 'LunarisUiCard', newsCard = 'LunarisUiCard',
+		listBand = 'LunarisUiBand', accountBand = 'LunarisUiBand', eventsBand = 'LunarisUiBand', newsBand = 'LunarisUiBand',
+		createCharacterButton = 'LunarisUiNavyButton', enterButton = 'LunarisUiGoldButton', logoutButton = 'LunarisUiIconButton',
+	},
+}
+for _, styles in pairs(STYLED) do
+	for id, style in pairs(BAR) do
+		styles[id] = style
+	end
+end
+local CARDS = { login = { 'sign', 'events', 'news', 'boosted' }, chars = { 'list', 'account', 'events', 'news' } }
+local ICONS = {
+	optionsButton = 'options', whatsNewButton = 'whatsnew', guidesButton = 'guides', websiteButton = 'website',
+	discordButton = 'discord', logoutButton = 'logout', exitButton = 'exit',
+}
 
 local function soundOn()
 	local options = modules.client_options
@@ -64,53 +95,65 @@ function S.setIcon(widget, name)
 	widget:setIconRect({ x = x, y = math.floor((b - i) / 2), width = i, height = i })
 end
 
-local function applyStep(newStep)
-	step = newStep
-	for id, style in pairs(STYLED) do
-		local widget = child(id)
+local function setHeadingFont(widget)
+	U.setText(widget, 'smallheading', step)
+end
+local function setLinkFont(widget)
+	U.setText(widget, 'link', step)
+end
+
+-- a screen's parts at a new size step: their styles, corner marks, icons and fonts
+local function applyStep(which)
+	styledAt[which] = step
+	for id, style in pairs(STYLED[which]) do
+		local widget = find(which, id)
 		if widget then
 			widget:setStyle(style .. step.name)
 		end
 	end
-	child('passwordField'):setTextHidden(true)
-	for _, name in ipairs(CARDS) do
-		child(name .. 'CornerLeft'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_l')
-		child(name .. 'CornerRight'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_r')
+	for _, name in ipairs(CARDS[which]) do
+		find(which, name .. 'CornerLeft'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_l')
+		find(which, name .. 'CornerRight'):setImageSource('/images/lunaris/ui/corner_' .. step.name .. '_r')
 	end
 	for id, icon in pairs(ICONS) do
-		S.setIcon(child(id), icon)
+		local widget = find(which, id)
+		if widget then
+			S.setIcon(widget, icon)
+		end
 	end
-	S.setIcon(child('soundButton'), soundOn() and 'sound' or 'mute')
-	S.setIcon(child('exitButton'), 'exit')
-	child('onlineDot'):setImageSource('/images/lunaris/ui/dot_' .. step.name)
-	for _, kind in ipairs({ 'emailLabel', 'passwordLabel' }) do
-		U.setText(child(kind), 'label', step)
-	end
-	local forgot = child('forgotLink')
-	forgot:setTTFFont('lato-bold', P(13))
-	forgot:setColor('#f0d68a')
-	U.setText(child('newHereLabel'), 'note', step)
+	S.setIcon(find(which, 'soundButton'), soundOn() and 'sound' or 'mute')
 	for _, id in ipairs({ 'activeHeading', 'nextHeading' }) do
-		local heading = child(id)
-		heading:setTTFFont('marcellus-sc', P(16))
-		heading:setColor('#f0d68a')
+		setHeadingFont(find(which, id))
 	end
-	U.setText(child('onlineLabel'), 'button', step)
+	if which == 'login' then
+		child('passwordField'):setTextHidden(true)
+		child('onlineDot'):setImageSource('/images/lunaris/ui/dot_' .. step.name)
+		U.setText(child('emailLabel'), 'label', step)
+		U.setText(child('passwordLabel'), 'label', step)
+		setLinkFont(child('forgotLink'))
+		U.setText(child('newHereLabel'), 'note', step)
+		U.setText(child('onlineLabel'), 'button', step)
+	else
+		U.setText(find('chars', 'listSubtitle'), 'note', step)
+		U.setText(find('chars', 'emptyText'), 'body', step)
+		U.setText(find('chars', 'accountStatus'), 'subheading', step)
+		setLinkFont(find('chars', 'manageLink'))
+	end
 end
 
 -- a framed card: its shadow, its sheen, its corner marks, and its title band over its top edge (the band and the
 -- shadow are the screen's: OTClient pulls a part that sticks out of its parent back inside)
-local function placeCard(name, x, y, w, h)
+local function placeCard(which, name, x, y, w, h)
 	local overhang = P(12)
 	local shadow = LunarisUiShadow
-	U.place(child(name .. 'Shadow'), x - shadow.left, y - shadow.top, w + shadow.left + shadow.right, h + shadow.top + shadow.bottom)
-	U.place(child(name .. 'Card'), x, y, w, h)
+	U.place(find(which, name .. 'Shadow'), x - shadow.left, y - shadow.top, w + shadow.left + shadow.right, h + shadow.top + shadow.bottom)
+	U.place(find(which, name .. 'Card'), x, y, w, h)
 	local sheenIn = step.cardBorder + math.ceil(step.cardRadius / 2)
-	U.place(child(name .. 'Sheen'), x + sheenIn, y + sheenIn, w - 2 * sheenIn, h - 2 * sheenIn)
-	U.place(child(name .. 'CornerLeft'), x + P(5), y + h - P(5) - step.corner, step.corner, step.corner)
-	U.place(child(name .. 'CornerRight'), x + w - P(5) - step.corner, y + h - P(5) - step.corner, step.corner, step.corner)
+	U.place(find(which, name .. 'Sheen'), x + sheenIn, y + sheenIn, w - 2 * sheenIn, h - 2 * sheenIn)
+	U.place(find(which, name .. 'CornerLeft'), x + P(5), y + h - P(5) - step.corner, step.corner, step.corner)
+	U.place(find(which, name .. 'CornerRight'), x + w - P(5) - step.corner, y + h - P(5) - step.corner, step.corner, step.corner)
 	local bandW = w + P(14)
-	U.place(child(name .. 'Band'), x + w / 2 - bandW / 2, y - overhang, bandW, step.band)
+	U.place(find(which, name .. 'Band'), x + w / 2 - bandW / 2, y - overhang, bandW, step.band)
 end
 
 -- where a card's words start below its top edge (under its band)
@@ -183,8 +226,8 @@ local function block(widget, kind, text, width)
 	local lines = {}
 	for line in (text .. '\n'):gmatch('([^\n]*)\n') do
 		if line ~= '' then
-			for _, wrapped in ipairs(U.wrap(line, width, kind, step)) do
-				lines[#lines + 1] = wrapped
+			for _, wrappedLine in ipairs(U.wrap(line, width, kind, step)) do
+				lines[#lines + 1] = wrappedLine
 			end
 		end
 	end
@@ -192,54 +235,90 @@ local function block(widget, kind, text, width)
 	return #lines * U.lineHeight(kind, step)
 end
 
--- 2. the layout
-local function layout()
-	if not screen or not shown then
-		return
+-- the Latest News card's words (both screens): the newest news (a click opens it) or a hint; returns its height and the
+-- placing
+local function newsContent(which, inner)
+	local news = newsEntry()
+	local title, text, url
+	if news and news.headline then
+		title = day(tonumber(news.date) or os.time()) .. ' \183 ' .. U.latin1(news.headline)
+		text = news.url and tr('Click to read it on the website.') or ''
+		url = news.url
+	elseif news then
+		title = U.latin1(news.title or '')
+		text = U.latin1(news.text or '')
+	else
+		title, text = tr('No news yet.'), ''
 	end
-	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
-	if w <= 0 or h <= 0 then
-		return
+	find(which, 'newsBand'):setText(news and not news.headline and tr('Did You Know?') or tr('Latest News'))
+	local titleH = block(find(which, 'newsTitle'), 'body', title, inner)
+	local textH = block(find(which, 'newsText'), 'note', text, inner)
+	find(which, 'newsTitle'):setColor(news and news.headline and '#f0d68a' or '#dfe4f6')
+	local height = contentTop() + titleH + (textH > 0 and (P(6) + textH) or 0) + P(22)
+	local function placeAt(x, y)
+		U.place(find(which, 'newsTitle'), x, y + contentTop(), inner, titleH)
+		U.place(find(which, 'newsText'), x, y + contentTop() + titleH + P(6), inner, textH)
+		find(which, 'newsCard').lunarisUrl = url
 	end
-	local newStep = U.pickStep(w, h)
-	if newStep ~= step then
-		applyStep(newStep)
-	end
-	local cx = math.floor(w / 2)
+	return height, placeAt
+end
 
-	-- the bar along the foot of the window: four square buttons on the left, two and Exit (as wide as two) on the right
-	local barH = step.bar
-	local bar = child('bar')
-	U.place(bar, 0, h - barH, w, barH)
-	local b = step.button
-	local gap = P(10)
-	local edge = P(22)
-	local by = h - barH + math.floor((barH - b) / 2) + 1
-	local left = { 'optionsButton', 'soundButton', 'whatsNewButton', 'guidesButton' }
-	for i, id in ipairs(left) do
-		U.place(child(id), edge + (i - 1) * (b + gap), by, b, b)
+-- the Events card's words (both screens): measured for a width, then placed; returns its height and the placing
+local function eventsContent(which, inner)
+	local lh = U.lineHeight('smallheading', step) + P(4)
+	local activeLines, nextLines = eventLines()
+	local none = #activeLines == 0 and #nextLines == 0
+	if none then
+		activeLines = { tr('No events planned right now.') }
 	end
-	-- (Exit is as wide as two buttons; without a Discord invite, as wide as three, so the groups still mirror)
+	local activeH = block(find(which, 'activeText'), 'body', table.concat(activeLines, '\n'), inner)
+	local nextH = block(find(which, 'nextText'), 'body', table.concat(nextLines, '\n'), inner)
+	local hasActive, hasNext = not none and activeH > 0, nextH > 0
+	local nextGap = activeH > 0 and P(10) or 0
+	local height = contentTop() + (hasActive and (lh + activeH) or activeH) + (hasNext and (nextGap + lh + nextH) or 0) + P(22)
+	local function placeAt(x, y)
+		local ey = y + contentTop()
+		find(which, 'activeHeading'):setVisible(hasActive)
+		if hasActive then
+			U.place(find(which, 'activeHeading'), x, ey, inner, lh)
+			ey = ey + lh
+		end
+		U.place(find(which, 'activeText'), x, ey, inner, activeH)
+		ey = ey + activeH
+		find(which, 'nextHeading'):setVisible(hasNext)
+		find(which, 'nextText'):setVisible(hasNext)
+		if hasNext then
+			ey = ey + nextGap
+			U.place(find(which, 'nextHeading'), x, ey, inner, lh)
+			U.place(find(which, 'nextText'), x, ey + lh, inner, nextH)
+		end
+	end
+	return height, placeAt
+end
+
+-- 2. the layout shared by both screens: the bar, the logo, the two columns
+local function frame(which, w, h, centerId)
+	local cx = math.floor(w / 2)
+	-- the bar along the foot: four square buttons on the left; two and Exit (as wide as two, or three without a Discord
+	-- invite) on the right, so the two groups mirror; the middle's own content
+	local barH = step.bar
+	U.place(find(which, 'bar'), 0, h - barH, w, barH)
+	local b, gap, edge = step.button, P(10), P(22)
+	local by = h - barH + math.floor((barH - b) / 2) + 1
+	local left = which == 'login' and { 'optionsButton', 'soundButton', 'whatsNewButton', 'guidesButton' } or { 'logoutButton', 'optionsButton', 'soundButton', 'whatsNewButton' }
+	for i, id in ipairs(left) do
+		U.place(find(which, id), edge + (i - 1) * (b + gap), by, b, b)
+	end
 	local discord = (Services.discord or '') ~= ''
 	local exitW = discord and (2 * b + gap) or (3 * b + 2 * gap)
-	U.place(child('exitButton'), w - edge - exitW, by, exitW, b)
-	child('exitButton'):setTextOffset({ x = math.floor(step.icon / 2) + P(4), y = 0 })
-	child('discordButton'):setVisible(discord)
-	U.place(child('discordButton'), w - edge - exitW - gap - b, by, b, b)
-	U.place(child('websiteButton'), w - edge - exitW - (discord and 2 or 1) * (gap + b), by, b, b)
-	-- the players online in the middle, the dot before the words
-	local online = child('onlineLabel')
-	online:setText(playersOnline and (playersOnline == 1 and tr('1 Player Online') or (tostring(playersOnline) .. ' ' .. tr('Players Online'))) or tr('Players Online'))
-	local textW = U.textSize(online:getText(), 'button', step).width
-	local dotW = step.dot
-	local lineH = U.lineHeight('button', step)
-	local groupW = dotW + P(6) + textW
-	local gx = cx - math.floor(groupW / 2)
-	U.place(child('onlineDot'), gx, h - barH + math.floor((barH - dotW) / 2) + 1, dotW, dotW)
-	child('onlineDot'):setOpacity(playersOnline and 1 or 0.35)
-	U.place(online, gx + dotW + P(6), h - barH + math.floor((barH - lineH) / 2) + 1, textW + 2, lineH)
+	local exit = find(which, 'exitButton')
+	U.place(exit, w - edge - exitW, by, exitW, b)
+	exit:setTextOffset({ x = math.floor(step.icon / 2) + P(4), y = 0 })
+	find(which, 'discordButton'):setVisible(discord)
+	U.place(find(which, 'discordButton'), w - edge - exitW - gap - b, by, b, b)
+	U.place(find(which, 'websiteButton'), w - edge - exitW - (discord and 2 or 1) * (gap + b), by, b, b)
 
-	-- the two columns, mirrored: as wide as fits beside the logo, the same margin from each side
+	-- the columns: as wide as fits beside the logo, the same margin from each side
 	local colW = P(340)
 	local margin = math.max(P(24), math.min(P(80), math.floor((w - 2 * colW) * 0.12)))
 	local moonY, moonR = U.moon(w, h, MOON_Y, MOON_R)
@@ -250,103 +329,75 @@ local function layout()
 		logoW = math.floor(math.min(moonR * 2 * 1.35, w - 2 * (margin + colW) - 2 * P(16)))
 	end
 	local logoH = math.floor(logoW * 300 / 1080)
-	U.place(child('logo'), cx - math.floor(logoW / 2), math.floor(moonY - logoH / 2), logoW, logoH)
+	U.place(find(which, 'logo'), cx - math.floor(logoW / 2), math.floor(moonY - logoH / 2), logoW, logoH)
+	return {
+		cx = cx, b = b, barH = barH, colW = colW, margin = margin, inner = colW - 2 * P(24),
+		leftX = margin, rightX = w - margin - colW, bottom = h - barH - P(26), gapCards = P(18) + P(12),
+	}
+end
 
-	local inner = colW - 2 * P(24)
-	local top0 = contentTop()
-	local overhang = P(12)
-	local gapCards = P(18) + overhang
+-- 2a. the login screen
+local function layoutLogin()
+	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
+	if not shown.login or w <= 0 or h <= 0 then
+		return
+	end
+	step = U.pickStep(w, h)
+	if styledAt.login ~= step then
+		applyStep('login')
+	end
+	local f = frame('login', w, h)
+	local b, inner, top0 = f.b, f.inner, contentTop()
+
+	-- the players online in the middle of the bar, the dot before the words
+	local online = child('onlineLabel')
+	online:setText(playersOnline and (playersOnline == 1 and tr('1 Player Online') or (tostring(playersOnline) .. ' ' .. tr('Players Online'))) or tr('Players Online'))
+	local textW = U.textSize(online:getText(), 'button', step).width
+	local dotW, lineH = step.dot, U.lineHeight('button', step)
+	local gx = f.cx - math.floor((dotW + P(6) + textW) / 2)
+	U.place(child('onlineDot'), gx, h - f.barH + math.floor((f.barH - dotW) / 2) + 1, dotW, dotW)
+	child('onlineDot'):setOpacity(playersOnline and 1 or 0.35)
+	U.place(online, gx + dotW + P(6), h - f.barH + math.floor((f.barH - lineH) / 2) + 1, textW + 2, lineH)
 
 	-- the right column: Events, Latest News, Boosted Today, each as tall as its words
-	local lh, lb, ln = P(16) + P(4), U.lineHeight('body', step), U.lineHeight('note', step)
-	local activeLines, nextLines = eventLines()
-	local eventsH
-	if #activeLines == 0 and #nextLines == 0 then
-		activeLines = { tr('No events planned right now.') }
-	end
-	local activeText = table.concat(activeLines, '\n')
-	local nextText = table.concat(nextLines, '\n')
-	local news = newsEntry()
-	local newsTitle, newsText, newsUrl
-	if news and news.headline then
-		newsTitle = day(tonumber(news.date) or os.time()) .. ' \183 ' .. U.latin1(news.headline)
-		newsText = news.url and tr('Click to read it on the website.') or ''
-		newsUrl = news.url
-	elseif news then
-		newsTitle = U.latin1(news.title or '')
-		newsText = U.latin1(news.text or '')
-	else
-		newsTitle, newsText = tr('No news yet.'), ''
-	end
-	child('newsBand'):setText(news and not news.headline and tr('Did You Know?') or tr('Latest News'))
-	local creatureSize = P(64)
-
-	-- measure the words, then the cards' heights
-	local activeH = block(child('activeText'), 'body', activeText, inner)
-	local nextH = block(child('nextText'), 'body', nextText, inner)
-	local hasNext = nextH > 0
-	local hasActive = #activeLines > 0 and activeLines[1] ~= tr('No events planned right now.')
-	local nextGap = activeH > 0 and P(10) or 0
-	eventsH = top0 + (hasActive and (lh + activeH) or activeH) + (hasNext and (nextGap + lh + nextH) or 0) + P(22)
-	local newsTitleH = block(child('newsTitle'), 'body', newsTitle, inner)
-	local newsTextH = block(child('newsText'), 'note', newsText, inner)
-	child('newsTitle'):setColor(news and news.headline and '#f0d68a' or '#dfe4f6')
-	local newsH = top0 + newsTitleH + (newsTextH > 0 and (P(6) + newsTextH) or 0) + P(22)
+	local eventsH, placeEvents = eventsContent('login', inner)
+	local newsH, placeNews = newsContent('login', inner)
+	-- (the outfits at a whole multiple of their own 64 px: pixel art stays sharp)
+	local creatureSize = U.pixelSize(64, P(64))
 	local nameW = math.floor((inner - P(12)) / 2)
 	local creatureNameH = block(child('boostedCreatureName'), 'note', boosted and boosted.creature or '', nameW)
 	local bossNameH = block(child('boostedBossName'), 'note', boosted and boosted.boss or '', nameW)
-	local namesH = math.max(creatureNameH, bossNameH, ln)
+	local namesH = math.max(creatureNameH, bossNameH, U.lineHeight('note', step))
 	local boostedH = top0 + creatureSize + P(6) + namesH + P(18)
 
-	local columnH = eventsH + gapCards + newsH + gapCards + boostedH
-	local bottom = h - barH - P(26)
-	local top = math.max(overhang + P(8), math.min(math.floor(h * 0.30), bottom - columnH))
-	local rightX = w - margin - colW
-	local y = top
-	placeCard('events', rightX, y, colW, eventsH)
-	local ey = y + top0
-	child('activeHeading'):setVisible(hasActive)
-	if hasActive then
-		U.place(child('activeHeading'), rightX + P(24), ey, inner, lh)
-		ey = ey + lh
-	end
-	U.place(child('activeText'), rightX + P(24), ey, inner, activeH)
-	ey = ey + activeH
-	child('nextHeading'):setVisible(hasNext)
-	child('nextText'):setVisible(hasNext)
-	if hasNext then
-		ey = ey + nextGap
-		U.place(child('nextHeading'), rightX + P(24), ey, inner, lh)
-		U.place(child('nextText'), rightX + P(24), ey + lh, inner, nextH)
-	end
-	y = y + eventsH + gapCards
-	placeCard('news', rightX, y, colW, newsH)
-	U.place(child('newsTitle'), rightX + P(24), y + top0, inner, newsTitleH)
-	U.place(child('newsText'), rightX + P(24), y + top0 + newsTitleH + P(6), inner, newsTextH)
-	child('newsCard').lunarisUrl = newsUrl
-	y = y + newsH + gapCards
-	placeCard('boosted', rightX, y, colW, boostedH)
-	local colLeft = rightX + P(24)
+	local columnH = eventsH + f.gapCards + newsH + f.gapCards + boostedH
+	local top = math.max(P(20), math.min(math.floor(h * 0.30), f.bottom - columnH))
+	local x, y = f.rightX, top
+	placeCard('login', 'events', x, y, f.colW, eventsH)
+	placeEvents(x + P(24), y)
+	y = y + eventsH + f.gapCards
+	placeCard('login', 'news', x, y, f.colW, newsH)
+	placeNews(x + P(24), y)
+	y = y + newsH + f.gapCards
+	placeCard('login', 'boosted', x, y, f.colW, boostedH)
 	local half = math.floor(inner / 2)
 	for i, id in ipairs({ 'boostedCreature', 'boostedBoss' }) do
-		local x0 = colLeft + (i - 1) * half
+		local x0 = x + P(24) + (i - 1) * half
 		local creature = child(id)
 		creature:setVisible(boosted ~= nil)
 		U.place(creature, x0 + math.floor((half - creatureSize) / 2), y + top0, creatureSize, creatureSize)
 		-- the outfit drawn as big as its box at every step
 		creature:setCreatureSize(creatureSize)
-		local name = child(id .. 'Name')
-		U.place(name, x0 + math.floor((half - nameW) / 2), y + top0 + creatureSize + P(6), nameW, namesH)
+		U.place(child(id .. 'Name'), x0 + math.floor((half - nameW) / 2), y + top0 + creatureSize + P(6), nameW, namesH)
 	end
 
 	-- the left column: Sign In, the same top and foot as the right column; the form in the middle of the room above a
 	-- new player's way in
-	local leftX = margin
-	local signH = columnH
-	placeCard('sign', leftX, top, colW, signH)
+	local leftX, signH = f.leftX, columnH
+	placeCard('login', 'sign', leftX, top, f.colW, signH)
 	local labelH = U.lineHeight('label', step)
 	local check = child('rememberBox')
-	local forgotH = U.lineHeight('label', step) + P(6)
+	local forgotH = labelH + P(6)
 	local noteH = U.lineHeight('note', step)
 	local formH = 2 * (labelH + P(4) + b) + P(12) + P(14) + check:getHeight() + P(16) + b + P(10) + forgotH
 	local createY = top + signH - P(24) - b
@@ -374,10 +425,191 @@ local function layout()
 	-- a new player's way in, at the card's foot
 	U.place(child('createButton'), sx, createY, inner, b)
 	U.place(child('newHereLabel'), sx, createY - P(8) - noteH, inner, noteH)
-	U.place(child('signDivider'), leftX + math.floor(colW * 0.2), dividerY, math.floor(colW * 0.6), 1)
+	U.place(child('signDivider'), leftX + math.floor(f.colW * 0.2), dividerY, math.floor(f.colW * 0.6), 1)
 	local roomForCreate = dividerY - (sy + forgotH + P(8))
 	for _, id in ipairs({ 'createButton', 'newHereLabel', 'signDivider' }) do
 		child(id):setVisible(roomForCreate >= 0)
+	end
+end
+
+-- 2b. the character list
+local characters = {}
+local chosen = 1
+local firstRow = 1
+local rowsShown = 0
+
+-- the characters, highest level first (characters the player hid on the website stay hidden, as before)
+local function sortedCharacters()
+	local list = {}
+	for _, info in ipairs(type(G.characters) == 'table' and G.characters or {}) do
+		if not info.hidden then
+			list[#list + 1] = info
+		end
+	end
+	table.sort(list, function(a, b)
+		local la, lb = tonumber(a.level) or 0, tonumber(b.level) or 0
+		if la ~= lb then
+			return la > lb
+		end
+		return tostring(a.name) < tostring(b.name)
+	end)
+	return list
+end
+
+local function outfitOf(info)
+	return { type = tonumber(info.outfitid) or 128, head = tonumber(info.headcolor) or 0, body = tonumber(info.torsocolor) or 0,
+		legs = tonumber(info.legscolor) or 0, feet = tonumber(info.detailcolor) or 0, addons = tonumber(info.addonsflags) or 0 }
+end
+
+-- "VIP · 24 Days Left", "Free Account", a frozen or suspended account
+local function accountWords()
+	local account = type(G.characterAccount) == 'table' and G.characterAccount or {}
+	if AccountStatus and account.status == AccountStatus.Frozen then
+		return tr('Frozen Account'), tr('This account is frozen. See the website for why.')
+	elseif AccountStatus and account.status == AccountStatus.Suspended then
+		return tr('Suspended Account'), tr('This account is suspended. See the website for why.')
+	end
+	local days = tonumber(account.premDays) or 0
+	if SubscriptionStatus and account.subStatus == SubscriptionStatus.Premium and days > 0 then
+		local left = days >= 65535 and '' or (' \183 ' .. (days == 1 and tr('1 Day Left') or (tostring(days) .. ' ' .. tr('Days Left'))))
+		return tr('VIP') .. left, tr('Manage your account and characters on our website.')
+	end
+	return tr('Free Account'), tr('Manage your account and characters on our website.')
+end
+
+local function layoutRows(list, x, y, width, height)
+	local box = find('chars', 'listBox')
+	box:destroyChildren()
+	U.place(box, x, y, width, math.max(1, height))
+	local rowH, gap = step.row, P(8)
+	rowsShown = math.max(1, math.floor((height + gap) / (rowH + gap)))
+	firstRow = math.max(1, math.min(firstRow, #list - rowsShown + 1))
+	if chosen < firstRow then
+		firstRow = chosen
+	elseif chosen >= firstRow + rowsShown then
+		firstRow = chosen - rowsShown + 1
+	end
+	-- (the outfit at a whole multiple of its own 64 px, no taller than the row: pixel art stays sharp)
+	local outfit = math.min(rowH, U.pixelSize(64, rowH))
+	for i = firstRow, math.min(#list, firstRow + rowsShown - 1) do
+		local info = list[i]
+		local ry = y + (i - firstRow) * (rowH + gap)
+		local row = g_ui.createWidget('LunarisUiRow' .. step.name, box)
+		U.place(row, x, ry, width, rowH)
+		row:setOn(i == chosen)
+		row.onClick = function()
+			chosen = i
+			S.layoutCharacters()
+		end
+		row.onDoubleClick = function()
+			chosen = i
+			S.enterGame()
+			return true
+		end
+		local creature = g_ui.createWidget('UICreature', row)
+		creature:setPhantom(true)
+		U.place(creature, x + P(8), ry + math.floor((rowH - outfit) / 2), outfit, outfit)
+		creature:setCreatureSize(outfit)
+		creature:setOutfit(outfitOf(info))
+		local textX = x + P(8) + outfit + P(10)
+		local textW = width - (textX - x) - P(10)
+		local name = g_ui.createWidget('UILabel', row)
+		name:setPhantom(true)
+		name:setTextAlign(AlignLeft)
+		U.setText(name, 'name', step)
+		name:setColor(i == chosen and '#fff6dc' or '#f6ecd0')
+		local nameH = U.lineHeight('name', step) + P(2)
+		local detail = g_ui.createWidget('UILabel', row)
+		detail:setPhantom(true)
+		detail:setTextAlign(AlignLeft)
+		U.setText(detail, 'note', step)
+		local detailH = U.lineHeight('note', step)
+		local textTop = ry + math.floor((rowH - nameH - P(2) - detailH) / 2)
+		U.place(name, textX, textTop, textW, nameH)
+		U.place(detail, textX, textTop + nameH + P(2), textW, detailH)
+		-- (a name too long for the row ends with "...")
+		name:setText(U.fitLine(U.latin1(info.name or ''), textW, 'name', step))
+		local vocation = U.latin1(tostring(info.vocation or ''))
+		detail:setText(U.fitLine(tr('Level') .. ' ' .. tostring(info.level or '?') .. (vocation ~= '' and (' \183 ' .. vocation) or ''), textW, 'note', step))
+	end
+end
+
+function S.layoutCharacters()
+	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
+	if not shown.chars or w <= 0 or h <= 0 then
+		return
+	end
+	step = U.pickStep(w, h)
+	if styledAt.chars ~= step then
+		applyStep('chars')
+	end
+	local f = frame('chars', w, h)
+	local b, inner, top0 = f.b, f.inner, contentTop()
+	-- Enter: the big gold button in the middle of the bar
+	local enterW = P(220)
+	U.place(find('chars', 'enterButton'), f.cx - math.floor(enterW / 2), h - f.barH + math.floor((f.barH - b) / 2) + 1, enterW, b)
+
+	-- the right column: Your Account, Events and Latest News, each as tall as its words; the list beside them as tall as
+	-- the three (or taller when the characters need it, the last card then reaching down with it)
+	local status, words = accountWords()
+	local statusLine = find('chars', 'accountStatus')
+	statusLine:setText(U.fitLine(status, inner, 'subheading', step))
+	local statusH = U.lineHeight('subheading', step) + P(2)
+	local textH = block(find('chars', 'accountText'), 'note', words, inner)
+	local linkH = U.lineHeight('link', step) + P(6)
+	local accountH = top0 + statusH + P(6) + textH + P(10) + linkH + P(18)
+	local eventsH, placeEvents = eventsContent('chars', inner)
+	local newsH, placeNews = newsContent('chars', inner)
+	local columnH = accountH + f.gapCards + eventsH + f.gapCards + newsH
+	characters = sortedCharacters()
+	local subH = U.lineHeight('note', step)
+	local rowsNeeded = math.max(1, #characters)
+	local listNeed = top0 + subH + P(12) + rowsNeeded * (step.row + P(8)) - P(8) + P(22)
+	local blockH = math.max(columnH, listNeed)
+	local top = math.max(P(20), math.min(math.floor(h * 0.30), f.bottom - blockH))
+	blockH = math.min(blockH, f.bottom - top)
+	local x = f.rightX
+	placeCard('chars', 'account', x, top, f.colW, accountH)
+	U.place(statusLine, x + P(24), top + top0, inner, statusH)
+	U.place(find('chars', 'accountText'), x + P(24), top + top0 + statusH + P(6), inner, textH)
+	U.place(find('chars', 'manageLink'), x + P(24), top + top0 + statusH + P(6) + textH + P(10), inner, linkH)
+	local ey = top + accountH + f.gapCards
+	placeCard('chars', 'events', x, ey, f.colW, eventsH)
+	placeEvents(x + P(24), ey)
+	local ny = ey + eventsH + f.gapCards
+	placeCard('chars', 'news', x, ny, f.colW, math.max(newsH, top + blockH - ny))
+	placeNews(x + P(24), ny)
+
+	-- the left column: the list, the same top and foot as the right column
+	local listH = blockH
+	placeCard('chars', 'list', f.leftX, top, f.colW, listH)
+	chosen = math.max(1, math.min(chosen, #characters))
+	local subtitle = find('chars', 'listSubtitle')
+	local areaY = top + top0 + subH + P(12)
+	local areaH = top + listH - P(22) - areaY
+	local rowsFit = math.max(1, math.floor((areaH + P(8)) / (step.row + P(8))))
+	subtitle:setText(#characters > rowsFit and (tr('Highest level first') .. ' \183 ' .. tr('scroll for more')) or tr('Highest level first'))
+	U.place(subtitle, f.leftX + P(24), top + top0, inner, subH)
+	local empty = #characters == 0
+	find('chars', 'emptyText'):setVisible(empty)
+	find('chars', 'createCharacterButton'):setVisible(empty)
+	find('chars', 'enterButton'):setEnabled(not empty)
+	if empty then
+		find('chars', 'listBox'):destroyChildren()
+		local emptyH = block(find('chars', 'emptyText'), 'body', tr('You have no characters yet. Make one on the website.'), inner)
+		U.place(find('chars', 'emptyText'), f.leftX + P(24), areaY + P(10), inner, emptyH)
+		U.place(find('chars', 'createCharacterButton'), f.leftX + P(24), areaY + P(10) + emptyH + P(16), inner, b)
+		return
+	end
+	layoutRows(characters, f.leftX + P(24), areaY, inner, areaH)
+end
+
+local function layout()
+	if shown.login then
+		layoutLogin()
+	end
+	if shown.chars then
+		S.layoutCharacters()
 	end
 end
 
@@ -395,7 +627,7 @@ end
 
 local function syncFromEnterGame()
 	local window = enterGameWindow()
-	if not window or not screen then
+	if not window or not roots.login then
 		return
 	end
 	syncing = true
@@ -422,37 +654,6 @@ function S.login()
 	EnterGame.doLogin()
 end
 
--- the screen shows while client_entergame's window would: its window and the old panels stay hidden
-function S.show()
-	if not screen then
-		return
-	end
-	local window = enterGameWindow()
-	if window and window:isVisible() then
-		window:hide()
-	end
-	S.hideOldPanels()
-	if not shown then
-		shown = true
-		screen:show()
-		syncFromEnterGame()
-		layout()
-		local email = child('emailField')
-		if email:getText() == '' then
-			email:focus()
-		else
-			child('passwordField'):focus()
-		end
-	end
-end
-
-function S.hide()
-	shown = false
-	if screen then
-		screen:hide()
-	end
-end
-
 function S.hideOldPanels()
 	-- (the two bars are locals of their modules: found by their ids)
 	for _, id in ipairs({ 'topMenu', 'bottomMenu' }) do
@@ -464,6 +665,109 @@ function S.hideOldPanels()
 	local version = rootWidget:recursiveGetChildById('clientVersionLabel')
 	if version then
 		version:hide()
+	end
+end
+
+-- the login screen shows while client_entergame's window would: its window and the old panels stay hidden
+function S.show()
+	if not roots.login then
+		return
+	end
+	local window = enterGameWindow()
+	if window and window:isVisible() then
+		window:hide()
+	end
+	S.hideOldPanels()
+	if not shown.login then
+		S.hideCharacters()
+		shown.login = true
+		roots.login:show()
+		syncFromEnterGame()
+		layoutLogin()
+		local email = child('emailField')
+		if email:getText() == '' then
+			email:focus()
+		else
+			child('passwordField'):focus()
+		end
+	end
+end
+
+function S.hide()
+	shown.login = false
+	if roots.login then
+		roots.login:hide()
+	end
+end
+
+-- 3b. the character list drives client_entergame's (hidden) character list
+function S.showCharacters()
+	if not roots.chars then
+		return
+	end
+	local window = charactersWindow()
+	if window and window:isVisible() then
+		window:hide()
+	end
+	S.hideOldPanels()
+	S.hide()
+	if not shown.chars then
+		shown.chars = true
+		roots.chars:show()
+		-- the last character played first chosen, as before
+		local list = sortedCharacters()
+		local lastName, lastWorld = g_settings.get('last-used-character'), g_settings.get('last-used-world')
+		chosen = 1
+		for i, info in ipairs(list) do
+			if info.name == lastName and info.worldName == lastWorld then
+				chosen = i
+			end
+		end
+		firstRow = 1
+		S.layoutCharacters()
+		find('chars', 'listCard'):focus()
+	end
+end
+
+function S.hideCharacters()
+	shown.chars = false
+	if roots.chars then
+		roots.chars:hide()
+	end
+end
+
+-- Enter: the chosen character focused in client_entergame's list, then its own login
+function S.enterGame()
+	local info = characters[chosen]
+	local window = charactersWindow()
+	local list = window and window:getChildById('characters')
+	if not info or not list or not CharacterList or not CharacterList.doLogin then
+		return
+	end
+	for _, row in ipairs(list:getChildren()) do
+		if row.characterName == info.name and row.worldName == info.worldName then
+			list:focusChild(row, KeyboardFocusReason)
+			S.hideCharacters()
+			CharacterList.doLogin()
+			return
+		end
+	end
+	g_logger.warning('[screen] ' .. tostring(info.name) .. ' is not in the character list')
+end
+
+local function hookCharactersWindow()
+	local window = charactersWindow()
+	if not window or window.lunarisHooked then
+		return
+	end
+	window.lunarisHooked = true
+	connect(window, { onVisibilityChange = function(widget, visible)
+		if visible then
+			S.showCharacters()
+		end
+	end })
+	if window:isVisible() then
+		S.showCharacters()
 	end
 end
 
@@ -537,39 +841,55 @@ local function onEntry()
 end
 
 -- 5. setup
-function S.init()
-	screen = g_ui.displayUI('screen')
-	screen:hide()
-	-- the bar's buttons
-	child('optionsButton').onClick = function()
+local function setupBar(which)
+	find(which, 'optionsButton').onClick = function()
 		if modules.client_options and modules.client_options.toggle then
 			modules.client_options.toggle()
 		end
 	end
-	child('soundButton').onClick = function()
+	find(which, 'soundButton').onClick = function()
 		if modules.client_options and modules.client_options.toggleOption then
 			modules.client_options.toggleOption('enableAudio')
 		end
-		S.setIcon(child('soundButton'), soundOn() and 'sound' or 'mute')
+		for _, other in ipairs({ 'login', 'chars' }) do
+			if styledAt[other] then
+				local saved = step
+				step = styledAt[other]
+				S.setIcon(find(other, 'soundButton'), soundOn() and 'sound' or 'mute')
+				step = saved
+			end
+		end
 	end
-	child('whatsNewButton').onClick = function()
+	find(which, 'whatsNewButton').onClick = function()
 		if LunarisLaunch and LunarisLaunch.showWhatsNew then
 			LunarisLaunch.showWhatsNew()
 		end
 	end
+	find(which, 'websiteButton').onClick = function() g_platform.openUrl(Services.website or '') end
+	find(which, 'discordButton').onClick = function() g_platform.openUrl(Services.discord or '') end
+	find(which, 'exitButton').onClick = function() g_app.exit() end
+end
+
+function S.init()
+	roots.login = g_ui.displayUI('screen')
+	roots.login:hide()
+	roots.chars = g_ui.displayUI('characters')
+	roots.chars:hide()
+	setupBar('login')
+	setupBar('chars')
+
+	-- the login screen
 	child('guidesButton').onClick = function() g_platform.openUrl(Services.guides or Services.website or '') end
-	child('websiteButton').onClick = function() g_platform.openUrl(Services.website or '') end
-	child('discordButton').onClick = function() g_platform.openUrl(Services.discord or '') end
-	child('exitButton').onClick = function() g_app.exit() end
-	-- the cards
 	child('loginButton').onClick = S.login
 	child('createButton').onClick = function() g_platform.openUrl(Services.createAccount or Services.website or '') end
 	local forgot = child('forgotLink')
 	forgot.onClick = function() g_platform.openUrl(Services.lostAccount or Services.websites or '') end
 	forgot.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
-	child('newsCard').onClick = function(widget)
-		if widget.lunarisUrl then
-			g_platform.openUrl(widget.lunarisUrl)
+	for _, which in ipairs({ 'login', 'chars' }) do
+		find(which, 'newsCard').onClick = function(widget)
+			if widget.lunarisUrl then
+				g_platform.openUrl(widget.lunarisUrl)
+			end
 		end
 	end
 	child('eventsCard').onClick = function() g_platform.openUrl(Services.events or Services.website or '') end
@@ -603,7 +923,47 @@ function S.init()
 		end
 	end
 
-	-- client_entergame's window: whenever it would show, this screen shows instead
+	-- the character list
+	local logout = find('chars', 'logoutButton')
+	logout.onClick = function()
+		S.hideCharacters()
+		if CharacterList and CharacterList.hide then
+			CharacterList.hide(true)
+		end
+	end
+	find('chars', 'enterButton').onClick = S.enterGame
+	find('chars', 'createCharacterButton').onClick = function() g_platform.openUrl(Services.websites or Services.website or '') end
+	local manage = find('chars', 'manageLink')
+	manage.onClick = function() g_platform.openUrl(Services.websites or Services.website or '') end
+	manage.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
+	find('chars', 'eventsCard').onClick = function() g_platform.openUrl(Services.events or Services.website or '') end
+	local listCard = find('chars', 'listCard')
+	-- Up and Down choose, Enter enters
+	listCard.onKeyDown = function(widget, keyCode)
+		if keyCode == KeyUp or keyCode == KeyDown then
+			chosen = math.max(1, math.min(#characters, chosen + (keyCode == KeyUp and -1 or 1)))
+			S.layoutCharacters()
+			return true
+		elseif keyCode == KeyEnter then
+			S.enterGame()
+			return true
+		end
+		return false
+	end
+	-- the mouse wheel scrolls a long list a row at a time
+	listCard.onMouseWheel = function(widget, mousePos, direction)
+		local last = math.max(1, #characters - rowsShown + 1)
+		firstRow = math.max(1, math.min(last, firstRow + (direction == MouseWheelUp and -1 or 1)))
+		if chosen < firstRow then
+			chosen = firstRow
+		elseif chosen >= firstRow + rowsShown then
+			chosen = firstRow + rowsShown - 1
+		end
+		S.layoutCharacters()
+		return true
+	end
+
+	-- client_entergame's windows: whenever one would show, our screen shows instead
 	local window = enterGameWindow()
 	if window then
 		connect(window, { onVisibilityChange = function(widget, visible)
@@ -613,29 +973,47 @@ function S.init()
 		end })
 	end
 	wrap(EnterGame, 'hide', function() S.hide() end)
-	wrap(EnterGame, 'showPanels', function() if shown then S.hideOldPanels() end end)
+	wrap(EnterGame, 'showPanels', function() if shown.login or shown.chars then S.hideOldPanels() end end)
+	wrap(CharacterList, 'create', hookCharactersWindow)
+	wrap(CharacterList, 'hide', function() S.hideCharacters() end)
 	wrap(modules.client_topmenu, 'setPlayersOnline', onPlayersOnline)
 	wrap(modules.client_bottommenu, 'setEventsSchedulerCalender', onCalendar)
 	wrap(modules.client_bottommenu, 'setBoostedCreatureAndBoss', setBoosted)
 	wrap(modules.client_bottommenu, 'showLunarisEntry', onEntry)
 	connect(rootWidget, { onGeometryChange = layout })
-	connect(g_game, { onGameStart = S.hide })
+	connect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd })
+	hookCharactersWindow()
 	if window and window:isVisible() then
 		S.show()
 	end
 end
 
+function S.onGameStart()
+	S.hide()
+	S.hideCharacters()
+end
+
+-- after a game the old panels come back with client_entergame's own showPanels: hidden again behind our screens
+function S.onGameEnd()
+	addEvent(function()
+		if shown.login or shown.chars then
+			S.hideOldPanels()
+		end
+	end)
+end
+
 function S.terminate()
 	disconnect(rootWidget, { onGeometryChange = layout })
-	disconnect(g_game, { onGameStart = S.hide })
+	disconnect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd })
 	for i = #wrapped, 1, -1 do
 		local w = wrapped[i]
 		w[1][w[2]] = w[3]
 	end
 	wrapped = {}
-	if screen then
-		screen:destroy()
-		screen = nil
+	for which, root in pairs(roots) do
+		root:destroy()
+		roots[which] = nil
 	end
-	shown = false
+	shown.login, shown.chars = false, false
+	styledAt = {}
 end

@@ -18,6 +18,10 @@ U.TEXT = {
 	pill = { font = 'marcellus-sc', size = 21, color = '#f6ecd0' },
 	band = { font = 'marcellus-sc', size = 19, color = '#f6ecd0' },
 	heading = { font = 'marcellus-sc', size = 20, color = '#f0d68a' },
+	subheading = { font = 'marcellus-sc', size = 18, color = '#f0d68a' },
+	smallheading = { font = 'marcellus-sc', size = 16, color = '#f0d68a' },
+	link = { font = 'lato-bold', size = 13, color = '#f0d68a' },
+	name = { font = 'lato-bold', size = 16, color = '#f6ecd0' },
 	date = { font = 'lato-bold', size = 12, color = '#a9b2d6' },
 	body = { font = 'lato-bold', size = 14, color = '#dfe4f6' },
 	status = { font = 'lato-bold', size = 14, color = '#e4e8f6' },
@@ -126,6 +130,30 @@ function U.wrap(text, width, kind, step)
 		lines[#lines + 1] = line
 	end
 	return lines
+end
+
+-- a text cut to one line of a width, with "..." when it did not fit
+function U.fitLine(text, width, kind, step)
+	local m = measuring(kind, step)
+	text = tostring(text or '')
+	m:setText(text)
+	if m:getTextSize().width <= width then
+		return text
+	end
+	local cut = text
+	while #cut > 1 do
+		cut = cut:sub(1, -2):gsub('%s+$', '')
+		m:setText(cut .. '...')
+		if m:getTextSize().width <= width then
+			return cut .. '...'
+		end
+	end
+	return '...'
+end
+
+-- a pixel-art picture's size for a box: a whole multiple of its own size (sharp), as large as fits
+function U.pixelSize(native, box)
+	return native * math.max(1, math.floor(box / native))
 end
 
 -- the widest of some lines

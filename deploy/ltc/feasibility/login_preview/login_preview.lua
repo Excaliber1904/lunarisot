@@ -32,16 +32,31 @@ local NOTES = {
 	},
 }
 
-local function screen()
-	return rootWidget:getChildById('lunarisScreen')
+-- made-up characters for the character list (no login: CharacterList.create gets them directly)
+local CHARACTERS = {
+	{ name = 'Mira Nightveil', level = 187, vocation = 'Master Sorcerer', outfitid = 138, headcolor = 95, torsocolor = 94, legscolor = 94, detailcolor = 95, addonsflags = 3 },
+	{ name = 'Sir Aldric', level = 312, vocation = 'Elite Knight', outfitid = 131, headcolor = 78, torsocolor = 94, legscolor = 58, detailcolor = 76, addonsflags = 3 },
+	{ name = 'Brother Kael', level = 94, vocation = 'Exalted Monk', outfitid = 128, headcolor = 78, torsocolor = 76, legscolor = 76, detailcolor = 78, addonsflags = 0 },
+	{ name = 'Lyra Swiftshot', level = 41, vocation = 'Paladin', outfitid = 137, headcolor = 82, torsocolor = 101, legscolor = 101, detailcolor = 82, addonsflags = 1 },
+	{ name = 'Old Thorn', level = 8, vocation = 'Druid', outfitid = 130, headcolor = 82, torsocolor = 101, legscolor = 101, detailcolor = 82, addonsflags = 0 },
+	{ name = 'A Hidden One', level = 500, vocation = 'Knight', outfitid = 131, headcolor = 0, torsocolor = 0, legscolor = 0, detailcolor = 0, addonsflags = 0, hidden = true },
+	{ name = 'Fennick', level = 23, vocation = 'Sorcerer', outfitid = 130, headcolor = 95, torsocolor = 94, legscolor = 94, detailcolor = 95, addonsflags = 0 },
+	{ name = 'Gwyneth Of The Long Name Hills', level = 156, vocation = 'Royal Paladin', outfitid = 137, headcolor = 78, torsocolor = 69, legscolor = 58, detailcolor = 76, addonsflags = 2 },
+}
+for _, c in ipairs(CHARACTERS) do
+	c.worldName, c.worldIp, c.worldPort, c.pvptype = 'LunarisOT', '127.0.0.1', 7172, 1
+end
+
+local function screen(sc)
+	return rootWidget:getChildById(sc and sc:find('^characters') and 'lunarisCharacters' or 'lunarisScreen')
 end
 
 local function dump(size, sc)
 	local W, H = rootWidget:getWidth(), rootWidget:getHeight()
 	log(string.format('window %s %s %dx%d', size, sc, W, H))
-	local root = screen()
+	local root = screen(sc)
 	if not root or not root:isVisible() then
-		log('problem ' .. size .. ' ' .. sc .. ' the login screen is not showing')
+		log('problem ' .. size .. ' ' .. sc .. ' the screen is not showing')
 		return
 	end
 	-- the old login window and panels must stay hidden behind ours
@@ -50,6 +65,7 @@ local function dump(size, sc)
 		topMenu = rootWidget:getChildById('topMenu'),
 		bottomMenu = rootWidget:getChildById('bottomMenu'),
 		lunarisLogo = rootWidget:getChildById('lunarisLogo'),
+		charactersWindow = rootWidget:getChildById('charactersWindow'),
 	}
 	for name, widget in pairs(old) do
 		if widget and widget.isVisible and widget:isVisible() then
@@ -134,6 +150,43 @@ local function scenarios(size, done)
 					end, 300)
 				end, 1500)
 			end, 500)
+		end,
+		-- the character list: made-up characters (one hidden), highest level first; then one row down; then Log Out
+		function(nextStep)
+			CharacterList.create(CHARACTERS, { status = '', premDays = 24, subStatus = SubscriptionStatus.Premium })
+			CharacterList.show()
+			scheduleEvent(function()
+				dump(size.name, 'characters')
+				log('shot ' .. size.name .. ' characters')
+				scheduleEvent(function()
+					local card = rootWidget:recursiveGetChildById('lunarisCharacters')
+					local list = card and card:recursiveGetChildById('listCard')
+					if list and list.onKeyDown then
+						list.onKeyDown(list, KeyDown)
+						list.onKeyDown(list, KeyDown)
+					end
+					scheduleEvent(function()
+						dump(size.name, 'characters-down')
+						log('shot ' .. size.name .. ' characters-down')
+						scheduleEvent(function()
+							local logout = card and card:recursiveGetChildById('logoutButton')
+							if logout then
+								logout.onClick()
+							end
+							scheduleEvent(function()
+								local login = screen('login')
+								if not login or not login:isVisible() then
+									log('problem ' .. size.name .. ' logout the login screen did not come back')
+								end
+								if rootWidget:getChildById('lunarisCharacters'):isVisible() then
+									log('problem ' .. size.name .. ' logout the character list stayed')
+								end
+								nextStep()
+							end, 600)
+						end, 1500)
+					end, 400)
+				end, 1500)
+			end, 700)
 		end,
 	}
 	local i = 0

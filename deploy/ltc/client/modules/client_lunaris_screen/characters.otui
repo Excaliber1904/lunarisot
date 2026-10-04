@@ -1,0 +1,228 @@
+// LunarisOT's character list (client launch chat, 2026-10-04; owner D68 "Build as pictured": "Select Your Character",
+// highest level first, cards with outfits, Your Account and Events cards, one big gold Enter). The same frame as the
+// login screen: the list on the left, the account and the events on the right (mirrored), the bar at the foot with
+// Enter in its middle. Places and sizes are set in screen.lua; the order below is the drawing order.
+
+UIWidget
+  id: lunarisCharacters
+  anchors.fill: parent
+  phantom: true
+  focusable: false
+
+  UIWidget
+    id: logo
+    image-source: /images/lunaris/logo
+    image-smooth: true
+    phantom: true
+
+  UIWidget
+    id: listShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: accountShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: eventsShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  UIWidget
+    id: newsShadow
+    image-source: /images/lunaris/ui/card_shadow
+    image-border: 64
+    phantom: true
+
+  // the characters: one row each (made in screen.lua), the chosen one gold
+  LunarisUiCardS
+    id: listCard
+    focusable: true
+
+    UIWidget
+      id: listSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: listCornerLeft
+      phantom: true
+
+    UIWidget
+      id: listCornerRight
+      phantom: true
+
+    UILabel
+      id: listSubtitle
+      text-align: center
+      phantom: true
+
+    UIWidget
+      id: listBox
+
+    UILabel
+      id: emptyText
+      !text: tr('You have no characters yet. Make one on the website.')
+      text-align: center
+      phantom: true
+
+    LunarisUiNavyButtonS
+      id: createCharacterButton
+      !text: tr('Create a Character')
+
+  LunarisUiCardS
+    id: accountCard
+
+    UIWidget
+      id: accountSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: accountCornerLeft
+      phantom: true
+
+    UIWidget
+      id: accountCornerRight
+      phantom: true
+
+    UILabel
+      id: accountStatus
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: accountText
+      text-align: topLeft
+      phantom: true
+
+    UIButton
+      id: manageLink
+      !text: tr('Manage Account')
+      text-align: left
+
+  LunarisUiCardS
+    id: eventsCard
+
+    UIWidget
+      id: eventsSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: eventsCornerLeft
+      phantom: true
+
+    UIWidget
+      id: eventsCornerRight
+      phantom: true
+
+    UILabel
+      id: activeHeading
+      !text: tr('Active')
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: activeText
+      text-align: topLeft
+      phantom: true
+
+    UILabel
+      id: nextHeading
+      !text: tr('Next')
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: nextText
+      text-align: topLeft
+      phantom: true
+
+  LunarisUiCardS
+    id: newsCard
+
+    UIWidget
+      id: newsSheen
+      image-source: /images/lunaris/ui/card_sheen
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: newsCornerLeft
+      phantom: true
+
+    UIWidget
+      id: newsCornerRight
+      phantom: true
+
+    UILabel
+      id: newsTitle
+      text-align: topLeft
+      phantom: true
+
+    UILabel
+      id: newsText
+      text-align: topLeft
+      phantom: true
+
+  LunarisUiBandS
+    id: listBand
+    !text: tr('Select Your Character')
+
+  LunarisUiBandS
+    id: accountBand
+    !text: tr('Your Account')
+
+  LunarisUiBandS
+    id: eventsBand
+    !text: tr('Events')
+
+  LunarisUiBandS
+    id: newsBand
+    !text: tr('Latest News')
+
+  // the bar: Log Out and the client's things on the left, our links and Exit on the right, Enter in the middle
+  LunarisUiBarS
+    id: bar
+
+    LunarisUiIconButtonS
+      id: logoutButton
+      !tooltip: tr('Log Out')
+
+    LunarisUiIconButtonS
+      id: optionsButton
+      !tooltip: tr('Options')
+
+    LunarisUiIconButtonS
+      id: soundButton
+      !tooltip: tr('Sound')
+
+    LunarisUiIconButtonS
+      id: whatsNewButton
+      !tooltip: tr("What's New")
+
+    LunarisUiGoldButtonS
+      id: enterButton
+      !text: tr('Enter')
+
+    LunarisUiIconButtonS
+      id: websiteButton
+      !tooltip: tr('Website')
+
+    LunarisUiIconButtonS
+      id: discordButton
+      !tooltip: tr('Discord')
+
+    LunarisUiNavyButtonS
+      id: exitButton
+      !text: tr('Exit')
+      icon-align: left

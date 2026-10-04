@@ -1,6 +1,6 @@
 Module
   name: client_lunaris_screen
-  description: LunarisOT's login screen in our framed look - Sign In, Events, Latest News, Boosted Today and the bottom bar (client launch chat, D68)
+  description: LunarisOT's login screen and character list in our framed look (client launch chat, D68)
   author: LunarisOT
   // after the client's own login modules (client_entergame, client_bottommenu, client_topmenu, client_background):
   // this screen shows their data and drives their login; they stay the logic
