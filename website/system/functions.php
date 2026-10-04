@@ -1740,19 +1740,14 @@ function truncate($string, $length)
 
 function getAccountLoginByLabel()
 {
-	$ret = '';
+	// TibiaOT (wording review W-13): players log in with their e-mail address, and the label says only that. Logging in
+	// with an account name still works for the old test and staff accounts (account_login_by_email_fallback), but players
+	// never get to know one, so "or Account Name" only confused them.
 	if (config('account_login_by_email')) {
-		$ret = 'Email Address';
-		if (config('account_login_by_email_fallback')) {
-			$ret .= ' or ';
-		}
+		return 'E-mail Address';
 	}
 
-	if (!config('account_login_by_email') || config('account_login_by_email_fallback')) {
-		$ret .= 'Account ' . (USE_ACCOUNT_NAME ? 'Name' : 'Number');
-	}
-
-	return $ret;
+	return 'Account ' . (USE_ACCOUNT_NAME ? 'Name' : 'Number');
 }
 
 function camelCaseToUnderscore($input)

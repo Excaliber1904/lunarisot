@@ -257,16 +257,18 @@ try {
 	$answers = [];
 	for ($i = 1; $i <= 6; $i++) {
 		[, , $b] = p5_http('POST', '/index.php/account/manage', ['account_login' => 'p5-nobody@invalid.test', 'password_login' => 'wrong-password-' . $i, 'csrf_token' => $token], $cookie);
-		$answers[$i] = str_contains($b, 'unable to log into your account for the next') ? 'locked' : (str_contains($b, 'is not correct') ? 'wrong' : 'other');
+		// the words of the wording review (W-13): "The e-mail address or password is not right." / "Too many wrong passwords:
+		// logging in from your connection is paused for 30 minutes."
+		$answers[$i] = str_contains($b, 'logging in from your connection is paused for') ? 'locked' : (str_contains($b, 'The e-mail address or password is not right.') ? 'wrong' : 'other');
 	}
-	p5_check($answers[1] === 'wrong' && $answers[4] === 'wrong', 'wrong passwords 1-4 say "not correct"');
+	p5_check($answers[1] === 'wrong' && $answers[4] === 'wrong', 'wrong passwords 1-4 say "The e-mail address or password is not right."');
 	p5_check($answers[5] === 'locked' && $answers[6] === 'locked', 'the 5th wrong password locks the address, the 6th is still locked');
 } finally {
 	p5_helper('reset-login');
 }
 [$cookie, $token] = p5_session('/account/manage');
 [, , $b] = p5_http('POST', '/index.php/account/manage', ['account_login' => 'p5-nobody@invalid.test', 'password_login' => 'wrong-password-7', 'csrf_token' => $token], $cookie);
-p5_check(str_contains($b, 'is not correct') && !str_contains($b, 'unable to log into'), 'after the test the address is unlocked again');
+p5_check(str_contains($b, 'is not right.') && !str_contains($b, 'logging in from your connection is paused'), 'after the test the address is unlocked again');
 
 // --- 8. Session cookie ----------------------------------------------------------------------------------------------
 [, $h] = p5_http('GET', '/');

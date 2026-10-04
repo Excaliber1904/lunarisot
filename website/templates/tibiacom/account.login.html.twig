@@ -21,7 +21,9 @@
 			<input id="password_login" type="password" name="password_login" maxlength="29" autocomplete="current-password" />
 		</div>
 		{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PASSWORD') }}
-		<label class="lx-check-line"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> <span>Remember Me</span></label>
+		{# wording review W-13: it stops MyAAC's logout after 15 minutes away (system/login.php); not "(until you close the
+		   browser)": PHP drops a session after 24 idle minutes by default (session.gc_maxlifetime; LAUNCH-PLAN finding) #}
+		<label class="lx-check-line"><input type="checkbox" id="remember_me" name="remember_me" value="true" /> <span>Stay Logged In</span></label>
 		{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_REMEMBER_ME') }}
 		<div class="lx-form__actions">
 			{% set button_color = 'gold' %}

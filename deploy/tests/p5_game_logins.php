@@ -89,8 +89,10 @@ check($left($db, 'lunaris_login_tokens', 7) === 0 && $left($db, 'account_session
 check($left($db, 'lunaris_login_tokens', 8) === 1 && $left($db, 'account_sessions', 8) === 1, 'another account is untouched');
 check(GameLogins::maskAddress('') === 'unknown' && GameLogins::maskAddress('not an address') === 'unknown' && GameLogins::maskAddress('10.0.0.1') === '10.0.0.x'
 	&& GameLogins::maskAddress('::1') === '0:0:0:x', 'maskAddress: empty, rubbish, IPv4, IPv6');
-check(GameLogins::doneText(['devices' => 1, 'sessions' => 2]) === 'Logged out everywhere: 1 remembered device and 2 game login sessions ended.'
-	&& GameLogins::doneText([]) === 'Logged out everywhere: 0 remembered devices and 0 game login sessions ended.', 'the done note: singular and plural');
+// the wording review's words (W-17): "remembered devices forgotten", "game logins ended"
+check(GameLogins::doneText(['devices' => 1, 'sessions' => 2]) === 'Logged out everywhere: 1 remembered device forgotten and 2 game logins ended.'
+	&& GameLogins::doneText(['devices' => 2, 'sessions' => 1]) === 'Logged out everywhere: 2 remembered devices forgotten and 1 game login ended.'
+	&& GameLogins::doneText([]) === 'Logged out everywhere: 0 remembered devices forgotten and 0 game logins ended.', 'the done note: singular and plural');
 $db = null;
 $server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
 echo 'Scratch database ' . SCRATCH . " dropped.\n";
@@ -190,13 +192,13 @@ check(str_contains($page, 'Lunari and VIP'), 'Bot Tester 3\'s account logs in');
 check(str_contains($page, 'Game Logins') && str_contains($page, 'id="game-logins"') && strpos($page, 'Game Logins') < strpos($page, 'Character Page'),
 	'Account Management shows the Game Logins box (before Character Page)');
 check(str_contains($page, 'Remembered Devices: 1<'), 'one remembered device (the expired one not counted)');
-check(str_contains($page, 'Game Login Sessions: ' . $open($bot3) . '<'), 'the open game login sessions counted (' . $open($bot3) . ')');
+check(str_contains($page, 'Recent Game Logins: ' . $open($bot3) . '<'), 'the open game login sessions counted as "Recent Game Logins" (' . $open($bot3) . ')');
 check(str_contains($page, 'from 203.0.113.x') && !str_contains($page, '203.0.113.57') && !str_contains($page, '198.51.100'), 'the address shown in part; the expired device not listed');
 $secret = $live->query("SELECT `id`, `chain`, `salt`, `password_check` FROM `lunaris_login_tokens` WHERE `account_id` = $bot3")->fetch(PDO::FETCH_ASSOC);
 check(!str_contains($page, $secret['id']) && !str_contains($page, $secret['chain']) && !str_contains($page, $secret['salt']) && !str_contains($page, $secret['password_check']),
 	'no token id, chain, salt or check on the page');
 check(preg_match('~<form class="lx-gamelogins__form" action="[^"]*/game-logins" method="post"><input type="hidden" name="csrf_token"~', $page) === 1
-	&& str_contains($page, '>Log Out Everywhere</button>') && str_contains($page, 'Characters in the game stay until they log out.'),
+	&& str_contains($page, '>Log Out Everywhere</button>') && str_contains($page, 'Characters already in the game stay until they log out.'),
 	'Log Out Everywhere is a form with the token, explained in plain words');
 
 $refused = $browser->request('POST', SITE . '/game-logins', []);
@@ -210,9 +212,9 @@ check(str_ends_with($browser->location, '/account/manage#Game+Logins'), 'Log Out
 $after = $browser->request('GET', SITE . '/account/manage');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0, 'Log Out Everywhere empties both tables for the account (expired rows too)');
 check($bot2Before() === $bot2Rows, 'Bot Tester 2\'s devices and sessions are untouched');
-$note = 'Logged out everywhere: 1 remembered device and ' . $sessionsBefore . ' game login session' . ($sessionsBefore === 1 ? '' : 's') . ' ended.';
+$note = 'Logged out everywhere: 1 remembered device forgotten and ' . $sessionsBefore . ' game login' . ($sessionsBefore === 1 ? '' : 's') . ' ended.';
 check(str_contains($after, 'Lunari and VIP') && str_contains($after, 'lx-alert--success') && str_contains($after, $note), "back on Account Management with the note \"$note\"");
-check(str_contains($after, 'Remembered Devices: 0<') && str_contains($after, 'Game Login Sessions: 0<') && !str_contains($after, '>Log Out Everywhere</button>'),
+check(str_contains($after, 'Remembered Devices: 0<') && str_contains($after, 'Recent Game Logins: 0<') && !str_contains($after, '>Log Out Everywhere</button>'),
 	'afterwards: nothing left, so no button');
 check(!str_contains($browser->request('GET', SITE . '/account/manage'), 'lx-alert--success'), 'the note shows only once');
 $logged = $live->query("SELECT `action` FROM `myaac_account_actions` WHERE `account_id` = $bot3 ORDER BY `date` DESC, `id` DESC LIMIT 1")->fetchColumn();

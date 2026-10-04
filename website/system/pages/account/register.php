@@ -10,7 +10,7 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
-$title = 'Register Account';
+$title = 'Recovery Key'; // TibiaOT (wording review W-15): "Register Account" read as if the account were not made yet
 require __DIR__ . '/base.php';
 
 if(!$logged) {
@@ -38,21 +38,24 @@ if(isset($_POST['registeraccountsave']) && $_POST['registeraccountsave'] == "1")
 				$mailBody = $twig->render('mail.account.register.html.twig', array(
 					'recovery_key' => $new_rec_key
 				));
-				if(_mail($account_logged->getEMail(), $config['lua']['serverName']." - Recovery Key", $mailBody))
-					$message = '<br /><small>Your recovery key were send on email address <b>'.$account_logged->getEMail().'</b>.</small>';
+				// TibiaOT (wording review W-24): the subject says what the e-mail is
+				if(_mail($account_logged->getEMail(), 'Your ' . $config['lua']['serverName'] . ' recovery key', $mailBody))
+					$message = '<p><small>We also sent it to <b>' . escapeHtml($account_logged->getEMail()) . '</b>.</small></p>';
 				else
-					$message = '<br /><p class="error">An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+					// the key is made and shown here, so nothing to try again (W-16f: no file path for players)
+					$message = '<p class="error">We could not send the e-mail with your key, so write it down now.</p>';
 			}
+			// TibiaOT (wording review W-15)
 			$twig->display('success.html.twig', array(
-				'title' => 'Account Registered',
-				'description' => 'Thank you for registering your account! You can now recover your account if you have lost access to the assigned email address by using the following<br/><br/><span style="font-size: 24px">&nbsp;&nbsp;&nbsp;<b>Recovery Key: '.$new_rec_key.'</b></span><br/><br/><br/><b>Important:</b><ul><li>Write down this recovery key carefully.</li><li>Store it at a safe place!</li>' . $message . '</ul>'
+				'title' => 'Your Recovery Key',
+				'description' => '<p>Write this key down and keep it somewhere safe, away from this computer:</p><p style="font-size: 24px"><b>' . $new_rec_key . '</b></p><p>It lets you set a new password and e-mail address if you ever lose them. We show it only this once.</p>' . $message
 			));
 		}
 		else
-			$errors[] = 'Your account is already registered.';
+			$errors[] = 'Your account already has a recovery key.';
 	}
 	else
-		$errors[] = 'Wrong password to account.';
+		$errors[] = 'That password is not right.';
 }
 
 if($show_form) {

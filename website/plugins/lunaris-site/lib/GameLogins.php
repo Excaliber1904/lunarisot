@@ -131,7 +131,8 @@ final class GameLogins
 			unsetSession(self::DONE);
 			$html .= '<div class="lx-alert lx-alert--success" role="status">' . Site::e(self::doneText($done)) . '</div>';
 		}
-		$html .= '<p class="lx-gamelogins__lead">Where your account can enter the game without your password.</p>'
+		// wording review W-17: "session" is a technical word; the meaning is unchanged
+		$html .= '<p class="lx-gamelogins__lead">These can enter the game without your password.</p>'
 			. '<h3 class="lx-gamelogins__head">Remembered Devices: ' . count($devices) . '</h3>';
 		if ($devices) {
 			$html .= '<ul class="lx-gamelogins__list">';
@@ -143,12 +144,12 @@ final class GameLogins
 		} else {
 			$html .= '<p class="lx-muted">None. A device is remembered when you tick "Remember Me on This Device" in the Lunaris Client.</p>';
 		}
-		$html .= '<h3 class="lx-gamelogins__head">Game Login Sessions: ' . $sessions . '</h3>'
-			. '<p class="lx-muted">Each login to the game opens one for up to 24 hours.</p>';
+		$html .= '<h3 class="lx-gamelogins__head">Recent Game Logins: ' . $sessions . '</h3>'
+			. '<p class="lx-muted">Each game login stays valid for up to 24 hours.</p>';
 		if ($devices || $sessions > 0) {
 			$html .= '<form class="lx-gamelogins__form" action="' . Site::e(getLink('game-logins')) . '" method="post">' . csrf(true)
 				. '<button type="submit" class="lx-btn lx-btn--gold">Log Out Everywhere</button>'
-				. '<p class="lx-gamelogins__note">Ends every remembered device and every game login session. Characters in the game stay until they log out. Changing your password does this too.</p>'
+				. '<p class="lx-gamelogins__note">Forgets every remembered device and ends every recent game login. Characters already in the game stay until they log out. Changing your password does this too.</p>'
 				. '</form>';
 		}
 		return '<div class="lx-gamelogins">' . $html . '</div>';
@@ -165,7 +166,7 @@ final class GameLogins
 	{
 		$devices = (int)($ended['devices'] ?? 0);
 		$sessions = (int)($ended['sessions'] ?? 0);
-		return 'Logged out everywhere: ' . $devices . ' remembered ' . ($devices === 1 ? 'device' : 'devices') . ' and '
-			. $sessions . ' game login ' . ($sessions === 1 ? 'session' : 'sessions') . ' ended.';
+		return 'Logged out everywhere: ' . $devices . ' remembered ' . ($devices === 1 ? 'device' : 'devices') . ' forgotten and '
+			. $sessions . ' game ' . ($sessions === 1 ? 'login' : 'logins') . ' ended.';
 	}
 }

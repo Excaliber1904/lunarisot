@@ -49,8 +49,8 @@ if(!empty($login_account) && !empty($login_password))
 	{
 		if (setting('core.account_mail_verify') && (int)$account_logged->getCustomField('email_verified') !== 1) {
 			$link = getLink('account/resend-email-verify');
-			$errors[] = 'Your account is not verified. Please verify your email address. If the message is not coming check the SPAM folder in your E-Mail client.<br/>' .
-				'You can resend the Email here: <a href="' . $link . '">' . $link . '</a>';
+			// TibiaOT (wording review W-21)
+			$errors[] = 'Please confirm your e-mail address first: open the link we sent you. No e-mail? Check your spam folder, or send it again: <a href="' . $link . '">' . $link . '</a>';
 		} else {
 			session_regenerate_id();
 			setSession('account', $account_logged->getId());
@@ -82,10 +82,11 @@ if(!empty($login_account) && !empty($login_password))
 	{
 		$hooks->trigger(HOOK_LOGIN_ATTEMPT, array('account' => $login_account, 'password' => $login_password, 'remember_me' => $remember_me));
 
-		$errorMessage = getAccountLoginByLabel() . ' or password is not correct.';
+		// TibiaOT (wording review W-13): plain words; the lock is on the connection (the address), not on the account
+		$errorMessage = 'The ' . strtolower(getAccountLoginByLabel()) . ' or password is not right.';
 		$limiter->increment($ip);
 		if ($limiter->exceeded($ip)) {
-			$errorMessage = 'A wrong password has been entered ' . $limiter->max_attempts . ' times in a row. You are unable to log into your account for the next ' . $limiter->ttl . ' minutes. Please wait.';
+			$errorMessage = 'Too many wrong passwords: logging in from your connection is paused for ' . $limiter->ttl . ' minutes. Lost your password? Use <a href="' . getLink('account/lost') . '">Lost Account</a>.';
 		}
 
 		$errors[] = $errorMessage;
@@ -93,7 +94,7 @@ if(!empty($login_account) && !empty($login_password))
 	}
 }
 else {
-	$errors[] = 'Please enter your ' . getAccountLoginByLabel() . ' and password.';
+	$errors[] = 'Please enter your ' . strtolower(getAccountLoginByLabel()) . ' and password.';
 
 	$hooks->trigger(HOOK_LOGIN_ATTEMPT, array('account' => $login_account, 'password' => $login_password, 'remember_me' => $remember_me));
 }

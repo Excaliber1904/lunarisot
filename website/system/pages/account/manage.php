@@ -58,15 +58,16 @@ if ($freePremium && !$vipSystemEnabled) {
 	$account_status = '<b><span style="color: green">' . $premiumLabel . ', ' . $premDays . ' '.$dayOrDays.' left</span></b>';
 }
 
+// TibiaOT (wording review W-15): the row says "Recovery Key" ("Registered" read as if the account were not made yet)
 $recovery_key = $account_logged->getCustomField('key');
 if(empty($recovery_key))
-	$account_registered = '<b><span style="color: red">No</span></b>';
+	$account_registered = '<b><span style="color: red">Not set yet</span></b>';
 else
 {
 	if(setting('core.account_generate_new_reckey') && setting('core.mail_enabled'))
-		$account_registered = '<b><span style="color: green">Yes ( <a href="' . getLink('account/register-new') . '"> Buy new Recovery Key </a> )</span></b>';
+		$account_registered = '<b><span style="color: green">Set ( <a href="' . getLink('account/register-new') . '"> Buy new Recovery Key </a> )</span></b>';
 	else
-		$account_registered = '<b><span style="color: green">Yes</span></b>';
+		$account_registered = '<b><span style="color: green">Set</span></b>';
 }
 
 $account_created = $account_logged->getCreated();
@@ -76,11 +77,14 @@ if($email_new_time > 1)
 	$email_new = $account_logged->getCustomField("email_new");
 $account_rlname = $account_logged->getRLName();
 $account_location = $account_logged->getLocation();
+// TibiaOT (wording review W-14 (d), (e)): plain words, how to appeal (the Rules: staff answer every appeal), dates as on
+// every page (S-3)
+$tibiaotAppeal = 'To appeal, write to ' . (class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::emailHtml() : 'our support e-mail') . '.';
 if($account_logged->isBanned())
 	if($account_logged->getBanTime() > 0)
-		$welcome_message = '<span style="color: red">Your account is banished until '.date("j F Y, G:i:s", $account_logged->getBanTime()).'!</span>';
+		$welcome_message = '<span style="color: red">Your account is banned until ' . date("j F Y, H:i", $account_logged->getBanTime()) . ' US Eastern.</span> ' . $tibiaotAppeal;
 	else
-		$welcome_message = '<span style="color: red">Your account is banished FOREVER!</span>';
+		$welcome_message = '<span style="color: red">Your account is banned permanently.</span> ' . $tibiaotAppeal;
 else
 	$welcome_message = 'Welcome to your account!';
 
@@ -89,10 +93,10 @@ $email_request = false;
 if($email_new_time > 1)
 {
 	if($email_new_time < time())
-		$email_change = '<br>(You can accept <b>'.$email_new.'</b> as a new email.)';
+		$email_change = '<br>(You can now confirm <b>' . escapeHtml((string)$email_new) . '</b> as the new address.)';
 	else
 	{
-		$email_change = ' <br>You can accept <b>new e-mail after '.date("j F Y", $email_new_time).".</b>";
+		$email_change = '<br>(The new address can be confirmed from <b>' . date("j F Y", $email_new_time) . '</b>.)';
 		$email_request = true;
 	}
 }

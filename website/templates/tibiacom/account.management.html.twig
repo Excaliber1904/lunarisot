@@ -17,7 +17,7 @@
 <div class="SmallBox">
 	<div class="MessageContainer">
 		<div class="Message lx-manage-hint">
-			<p><b>Protect your account:</b> register it to get a free recovery key. Keep the key somewhere safe: it proves the account is yours.</p>
+			<p><b>Protect your account:</b> get a free recovery key and keep it somewhere safe. It proves the account is yours if you ever lose your password or e-mail address.</p>
 			<form action="{{ getLink('account/register') }}" method="post">
 				{{ csrf() }}
 				{{ include('buttons.register_account.html.twig') }}
@@ -35,13 +35,15 @@
 			<table>
 				<tr>
 					<td class="LabelV">Note:</td>
-					<td style="width:100%;">A request has been submitted to change the email address of this account to <b>{{ email_new }}</b>. After <b>{{ email_new_time|date("j F Y, G:i:s") }}</b> you can accept the new email address and finish the process. Please cancel the request if you do not want your email address to be changed! Also cancel the request if you have no access to the new email address!</td>
+					{# wording review W-14 (c), dates as on every page (S-3) #}
+					<td style="width:100%;">You asked to change this account's e-mail address to <b>{{ email_new }}</b>. From <b>{{ email_new_time|date("j F Y, H:i") }} US Eastern</b> you can confirm the change. If you did not ask for it, or can't open that address, cancel the request.</td>
 				</tr>
 			</table>
 			<div style="text-align:center">
 				<form action="{{ getLink('account/change-email') }}" method="post">
 					{{ csrf() }}
-					{{ include('buttons.edit.html.twig') }}
+					{% set button_name = 'Confirm or Cancel' %}
+					{{ include('buttons.base.html.twig') }}
 				</form>
 			</div>
 		</div>
@@ -62,23 +64,25 @@
 		<td>
 			<div class="TableContentContainer">
 				<table class="TableContent" width="100%">
-					{% if not config.account_login_by_email or config.account_login_by_email_fallback %}
+					{# wording review W-14 (a): accounts log in by e-mail, so the random account name new accounts get is not
+					   shown (logging in with it still works for the old test and staff accounts) #}
+					{% if not config.account_login_by_email %}
 					<tr style="background-color: {{ config.lightborder }};">
 						<td class="LabelV">Account {% if constant('USE_ACCOUNT_NAME') %}Name{% else %}Number{% endif %}:</td>
 						<td style="width:90%;">{{ account }}</td>
 					</tr>
 					{% endif %}
 					<tr style="background-color: {{ config.darkborder }};">
-						<td class="LabelV">Email Address:</td>
+						<td class="LabelV">E-mail Address:</td>
 						<td style="width:90%;">{{ account_email }}{{ email_change|raw }}</td>
 					</tr>
 					<tr style="background-color: {{ config.lightborder }};">
 						<td class="LabelV">Created:</td>
-						<td>{{ account_created|date("j F Y, G:i:s") }}</td>
+						<td>{{ account_created|date("j F Y, H:i") }} US Eastern</td>
 					</tr>
 					<tr style="background-color: {{ config.darkborder }};">
 						<td class="LabelV">Last Login:</td>
-						<td>{{ account_logged.getCustomField('web_lastlogin')|date("j F Y, G:i:s") }}</td>
+						<td>{{ account_logged.getCustomField('web_lastlogin')|date("j F Y, H:i") }} US Eastern</td>
 					</tr>
 					{% autoescape false %}
 					<tr style="background-color: {{ config.lightborder }};">
@@ -86,7 +90,7 @@
 						<td>{{ account_status }}</td>
 					</tr>
 					<tr style="background-color: {{ config.darkborder }};">
-						<td class="LabelV">Registered:</td>
+						<td class="LabelV">Recovery Key:</td>
 						<td>{{ account_registered }}</td>
 					</tr>
 					{% endautoescape %}
@@ -173,9 +177,9 @@
 <div class="TableContentContainer">
 	<table class="TableContent" width="100%">
 		<tr class="LabelH">
-			<td style="width:60%">Action</td>
-			<td style="width:25%">Date</td>
-			<td style="width:15%">IP</td>
+			<td style="width:55%">Action</td>
+			<td style="width:27%">Date (US Eastern)</td>
+			<td style="width:18%">IP Address</td>
 		</tr>
 		{% autoescape false %}
 		{% set i = 0 %}
@@ -183,7 +187,7 @@
 			{% set i = i + 1 %}
 		<tr style="background-color: {{ getStyle(i) }}">
 			<td>{{ action.action }}</td>
-			<td>{{ action.date|date("j F Y, G:i") }}</td>
+			<td>{{ action.date|date("j F Y, H:i") }}</td>
 			<td>{{ action.ip }}</td>
 		</tr>
 		{% else %}

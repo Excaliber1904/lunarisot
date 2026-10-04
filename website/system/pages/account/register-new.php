@@ -24,7 +24,7 @@ if(isset($_POST['reg_password']))
 
 $reckey = $account_logged->getCustomField('key');
 if((!setting('core.account_generate_new_reckey') || !setting('core.mail_enabled')) || empty($reckey)) {
-	$errors[] = 'You cant get new recovery key.';
+	$errors[] = "New recovery keys can't be made here."; // TibiaOT (wording review W-15)
 	$twig->display('error_box.html.twig', array('errors' => $errors));
 }
 else
@@ -43,7 +43,7 @@ else
 					'recovery_key' => $new_rec_key
 				));
 
-				if(_mail($account_logged->getEMail(), $config['lua']['serverName']." - new recovery key", $mailBody))
+				if(_mail($account_logged->getEMail(), 'Your ' . $config['lua']['serverName'] . ' recovery key', $mailBody)) // TibiaOT (W-24)
 				{
 					$account_logged->setCustomField('key', $new_rec_key);
 					$account_logged->setCustomField(setting('core.donate_column'), $account_logged->getCustomField(setting('core.donate_column')) - setting('core.account_generate_new_reckey_price'));
@@ -51,7 +51,8 @@ else
 					$message = '<br />Your recovery key was sent on email address <b>'.$account_logged->getEMail().'</b> for '.setting('core.account_generate_new_reckey_price').' premium points.';
 				}
 				else
-					$message = '<br /><p class="error">An error occurred while sending email ( <b>'.$account_logged->getEMail().'</b> ) with recovery key! Recovery key not changed. Try again later. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+					// TibiaOT (wording review W-16f): no file path for players
+					$message = '<p class="error">' . tibiaot_mail_failed('We could not send the e-mail with your new key, so it was not changed.') . '</p>';
 
 				$twig->display('success.html.twig', array(
 					'title' => 'Account Registered',

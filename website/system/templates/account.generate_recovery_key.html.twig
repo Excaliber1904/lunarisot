@@ -1,5 +1,6 @@
-To generate a recovery key for your account, please enter your password.<br/><br/>
-{% set title = 'Generate Recovery Key' %}
+{# TibiaOT (wording review W-15) #}
+Enter your password to get your recovery key.<br/><br/>
+{% set title = 'Get Your Recovery Key' %}
 {% set background = config('darkborder') %}
 {% set content %}
 <table style="width:100%;" >
@@ -24,7 +25,9 @@ To generate a recovery key for your account, please enter your password.<br/><br
 						<form id="form" action="{{ getLink('account/register') }}" method="post">
 							{{ csrf() }}
 							<input type="hidden" name="registeraccountsave" value="1"/>
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Get My Key' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</form>
 					</td>
 				<tr>
