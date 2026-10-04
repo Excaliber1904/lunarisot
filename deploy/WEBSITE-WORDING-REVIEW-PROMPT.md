@@ -77,7 +77,7 @@ Build the list of everything a player reads, with the source of each text:
 
 ## Phase 2: review (no changes)
 
-Check every page against this list, and the site as a whole:
+Check every page against this list (13 checks), and the site as a whole:
 1. **Purpose in five seconds:** the heading and the first line say what the page is for and who it is for.
 2. **Plain words:** short sentences, active voice, no jargon a new player would not know; game terms explained once
    (or linked to where they are explained): Lunari, VIP, premium, Moon Hunts, Moon Marks, Hall of Fame, Founder Packs,
@@ -107,6 +107,23 @@ Check every page against this list, and the site as a whole:
 12. **Trust pages (Terms, Refunds, Privacy, Where Your Money Goes, Rules):** clearer wording only; **never change what
     they mean**. Anything that would change a rule, a right or a duty is a separate item marked "changes meaning: needs
     the owner's legal read" (the owner has a to-do for a legal read before real money).
+13. **No technical wording in player text.** Commands, code, file hashes, file paths, protocol or engine words don't
+    belong in what every player reads: most players, even adults who know Tibia well, don't code. Say what to do in
+    plain words; keep a technical detail only if it truly helps some players, and then out of the way (a closed
+    "For advanced players" section with `<details>`, which needs no script and keeps our CSP, or an FAQ entry). The
+    security purpose stays; only the delivery changes (memory: security-enables-features).
+
+**The owner's own example (make it item W-01):** the Downloads page's "Important" box
+(`website/plugins/lunaris-client/pages/downloads.php`, about line 125) says: "Only download clients from this page. To
+check a download, open PowerShell in its folder and run Get-FileHash <file name>: the code it shows must match the
+SHA-256 code on the card." Every card also shows a raw "SHA-256: ..." line (about line 75), and
+`deploy/marketing/discord/06-last-week.md` (about line 35) repeats it. The owner: players won't understand this unless
+they code. Propose: one plain safety line in the box (for example "Only download the client from this page. Other
+sites can hide harmful programs in fake copies."), the hash codes and the PowerShell steps moved into a closed
+"For advanced players: check your download" section (or the FAQ), and the Discord line reworded or dropped. Mention a
+stronger plain promise only when it is true: once the client and Setup are code-signed (D72, the owner's sign-up is in
+progress), Windows shows our publisher name when they open, and the page can say so then. Then look for every other
+text like it on the site (the Game Logins page, account security texts, error messages, Server Info, the Support FAQ).
 
 ## Phase 3: the report and the owner's review round
 
