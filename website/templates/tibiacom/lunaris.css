@@ -648,7 +648,7 @@ body.lx-body {
 .lx-scene--painted .lx-scene__box { isolation: isolate; } /* the painting's z-index -1 stays inside the box */
 .lx-scene--painted .lx-scene__land {
 	z-index: -1;
-	background-image: url('../../images/lunaris/scene/painted.webp?v=20261003p1');
+	background-image: url('../../images/lunaris/scene/painted.webp?v=20261003p2');
 }
 .lx-scene--painted .lx-scene__moonset {
 	-webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 80%);

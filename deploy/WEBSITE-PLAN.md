@@ -517,7 +517,9 @@ Prompt `deploy/WEBSITE-BACKGROUND-AI-PROMPT.md`; sources, prompt and terms in `w
   so at the drawn size (146 px) a pale rim of the painted moon showed. Painting the moon out with the sky around it
   left streaks: not used. On windows narrower than 16:9 the whole painting slides left (at most 6 % of the frame) so
   the moon stays whole; a 4:3 window still cuts its edge.
-- **Finishing:** `tools/moonart/scene_finish.php` (scale, optional levels, WebP under a size budget, the phone crop).
+- **Finishing:** `tools/moonart/scene_finish.php` (scale, optional levels, a seam blend, WebP under a size budget, the
+  phone crop). The model left one straight seam in the sky (x 1731, rows 0-64, where the Milky Way's haze stopped):
+  `--seam 1731,0,68` spreads its step over 80 px each side; a scan of the whole painting found no other.
   Quality 90: 288 KB at 43 dB (q95 was 466 KB for 44.7 dB). The share picture shows the painted scene
   (`share.html`, `?scene=drawn` for the old one).
 - **Pictures for checking:** `tools/moonart/scene-shot.html` draws the scene without the page (`?paint=`, `?disc=0`,

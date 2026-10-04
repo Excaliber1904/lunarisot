@@ -11,17 +11,19 @@
  *
  *   tools\php\php.exe -d memory_limit=3G tools\moonart\scene_finish.php <input png|jpg> <output dir> [--name painted]
  *       [--width 2560] [--phone-width 1600] [--max-kb 480] [--phone-max-kb 320] [--quality 86]
- *       [--gain 1] [--gamma 1] [--lift 0] [--png <full-size png copy>]
+ *       [--gain 1] [--gamma 1] [--lift 0] [--seam x,y0,y1] [--seam-width 80] [--png <full-size png copy>]
  *     --gain/--gamma/--lift  levels on every channel: out = lift + (1 - lift) * min(1, gain * in ^ gamma)
+ *     --seam                 blends a straight vertical seam the model left: x = the first column right of it (the
+ *                            one left of x may hold half the step), rows y0-y1 (output pixels)
  *     --max-kb               the WebP quality starts at --quality and steps down by 2 until the file fits
  */
 
 if (PHP_SAPI !== 'cli' || count($argv) < 3) {
-	fwrite(STDERR, "usage: scene_finish.php <input> <output dir> [--name N] [--width W] [--phone-width P] [--max-kb K] [--phone-max-kb K] [--quality Q] [--gain G] [--gamma G] [--lift L] [--png file]\n");
+	fwrite(STDERR, "usage: scene_finish.php <input> <output dir> [--name N] [--width W] [--phone-width P] [--max-kb K] [--phone-max-kb K] [--quality Q] [--gain G] [--gamma G] [--lift L] [--seam x,y0,y1] [--png file]\n");
 	exit(2);
 }
 $opt = ['name' => 'painted', 'width' => 2560, 'phone-width' => 1600, 'max-kb' => 480, 'phone-max-kb' => 320, 'quality' => 86,
-	'gain' => 1.0, 'gamma' => 1.0, 'lift' => 0.0, 'png' => ''];
+	'gain' => 1.0, 'gamma' => 1.0, 'lift' => 0.0, 'png' => '', 'seam' => '', 'seam-width' => 80];
 for ($i = 3; $i < count($argv); $i++) {
 	$k = ltrim($argv[$i], '-');
 	if (array_key_exists($k, $opt) && isset($argv[$i + 1])) {
@@ -64,6 +66,70 @@ if ($opt['lift'] != 0.0 || $opt['gamma'] != 1.0 || $opt['gain'] != 1.0) {
 		}
 	}
 	echo stats($out, 'levels') . "\n";
+}
+
+// a straight vertical seam the model left (its tiles): per row, the step between the columns just left and right of
+// x (stars left out) is spread into a smooth ramp over --seam-width px each side; the texture stays (an offset only)
+if ($opt['seam'] !== '') {
+	[$sx, $y0, $y1] = array_map('intval', explode(',', $opt['seam']));
+	$sw = $opt['seam-width'];
+	$side = static function (int $y, int $from, int $to) use ($out): array {
+		$sum = [0, 0, 0];
+		$n = 0;
+		for ($x = $from; $x <= $to; $x++) {
+			$c = imagecolorat($out, $x, $y);
+			$p = [($c >> 16) & 255, ($c >> 8) & 255, $c & 255];
+			if (max($p) > 90) {
+				continue; // a star
+			}
+			for ($k = 0; $k < 3; $k++) {
+				$sum[$k] += $p[$k];
+			}
+			$n++;
+		}
+		return $n ? [$sum[0] / $n, $sum[1] / $n, $sum[2] / $n] : [0, 0, 0];
+	};
+	$steps = [];
+	for ($y = $y0; $y <= $y1; $y++) {
+		$l = $side($y, $sx - 9, $sx - 2);
+		$r = $side($y, $sx + 1, $sx + 7);
+		$steps[$y] = [$l[0] - $r[0], $l[1] - $r[1], $l[2] - $r[2]];
+	}
+	$max = 0.0;
+	for ($y = $y0; $y <= $y1; $y++) {
+		// the step smoothed over 5 rows
+		$d = [0, 0, 0];
+		$n = 0;
+		for ($j = max($y0, $y - 2); $j <= min($y1, $y + 2); $j++, $n++) {
+			for ($k = 0; $k < 3; $k++) {
+				$d[$k] += $steps[$j][$k];
+			}
+		}
+		for ($k = 0; $k < 3; $k++) {
+			$d[$k] /= $n;
+		}
+		$max = max($max, abs(0.2126 * $d[0] + 0.7152 * $d[1] + 0.0722 * $d[2]));
+		for ($x = max(0, $sx - $sw); $x < min($ow, $sx + $sw); $x++) {
+			// left of the seam: minus half the step at the seam, fading out; right: plus half, fading out
+			$t = $x < $sx ? ($sx - 1 - $x) / $sw : ($x - $sx) / $sw;
+			$w = 0.5 * (1 - $t * $t * (3 - 2 * $t)) * ($x < $sx ? -1 : 1);
+			$c = imagecolorat($out, $x, $y);
+			$p = [($c >> 16) & 255, ($c >> 8) & 255, $c & 255];
+			for ($k = 0; $k < 3; $k++) {
+				$p[$k] = max(0, min(255, (int)round($p[$k] + $w * $d[$k])));
+			}
+			imagesetpixel($out, $x, $y, ($p[0] << 16) | ($p[1] << 8) | $p[2]);
+		}
+		// the column just left of x held half the step: it takes the mean of its new neighbours
+		$a = imagecolorat($out, $sx - 2, $y);
+		$b = imagecolorat($out, $sx, $y);
+		$m = 0;
+		foreach ([16, 8, 0] as $sh) {
+			$m |= (int)round(((($a >> $sh) & 255) + (($b >> $sh) & 255)) / 2) << $sh;
+		}
+		imagesetpixel($out, $sx - 1, $y, $m);
+	}
+	printf("seam at x %d, rows %d-%d blended over %d px each side (largest step %.1f of 255)\n", $sx, $y0, $y1, $sw, $max);
 }
 
 if ($opt['png'] !== '') {

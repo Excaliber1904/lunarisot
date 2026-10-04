@@ -21,7 +21,9 @@ painted.webp (2560 x 1440) and painted-phone.webp (its left 1600 x 1440) - the b
                https://content.weave.figma.com/terms-of-service).
   - Finished by LunarisOT (tools/moonart/scene_finish.php): the whole painting scaled to the
     scene's 2560 x 1440 frame (its edges match our reference's: checked by comparing the two),
-    no levels changed (mean brightness 23.7 %), WebP quality 90 (288 KB); the phone file is
+    no levels changed (mean brightness 23.7 %), one straight seam the model left in the sky blended
+    (where the Milky Way's haze stopped at x 1731, rows 0-64: the step spread over 80 px each side,
+    --seam 1731,0,68; found by the launch kit chat), WebP quality 90 (288 KB); the phone file is
     the frame's left 1600 px at the same sharpness (173 KB). Nothing painted over it. The
     model painted a moon; on the site OUR moon (moon.php, the logo's moon) stands exactly over
     it as a live layer with its glow, fog and the twinkling stars (lunaris.css,
