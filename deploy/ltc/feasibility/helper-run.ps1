@@ -8,6 +8,8 @@
 # file the client reads exists only during the run (never printed).
 # -RestoreOnly: a run that ended with "Bot Tester 9 NOT put back" kept its copies (helper_suite_* tables); this puts
 # them back once the character is out of the game (the runner refuses to start while such copies exist).
+# The client starts once the server half has started (its START in Canary's log): a Canary started without test mode has
+# no /test, and the run stops there (deploy\tests\run.ps1 -Restart once starts it with /test).
 param([string]$Client = '', [switch]$RestoreOnly)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -26,6 +28,35 @@ function Invoke-Sql([string]$query) {
 function Get-OurClient { Get-Process ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } }
 function Test-Online([string]$name) { (Invoke-Sql "SELECT COUNT(*) FROM players_online po JOIN players p ON p.id = po.player_id WHERE p.name = '$name'") -ne '0' }
 function Test-Copies { (Invoke-Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'helper_suite_players'") -ne '0' }
+
+# Canary's newest log, and where it ends now (the server half's START must come after that)
+function Get-CanaryLog { Get-ChildItem "$R\logs\canary-2*.log" -Exclude *.err.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 }
+function Get-LogMark {
+	$log = Get-CanaryLog
+	if ($log) { return @{ Path = $log.FullName; Length = $log.Length } }
+	return $null
+}
+# true once "[test <name>] START" is in Canary's log after the mark (a new log, after a restart, is read whole); false
+# when the helper ended first or $timeout seconds passed
+function Wait-TestStart([string]$test, $mark, $process, [int]$timeout = 90) {
+	$line = "[test $test] START"
+	$deadline = (Get-Date).AddSeconds($timeout)
+	while ((Get-Date) -lt $deadline) {
+		$log = Get-CanaryLog
+		if ($log) {
+			$from = if ($mark -and $log.FullName -eq $mark.Path) { $mark.Length } else { 0 }
+			$fs = [IO.File]::Open($log.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+			try {
+				if ($from -gt $fs.Length) { $from = 0 }
+				[void]$fs.Seek($from, [IO.SeekOrigin]::Begin)
+				if ((New-Object IO.StreamReader($fs)).ReadToEnd().Contains($line)) { return $true }
+			} finally { $fs.Dispose() }
+		}
+		if ($process.HasExited) { return $false }
+		Start-Sleep -Milliseconds 500
+	}
+	return $false
+}
 
 # the character's rows back from the copies, once it is out of the game (waits up to 2 minutes)
 function Restore-Character([string]$id) {
@@ -68,11 +99,16 @@ $botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Ra
 if (Test-Path "$client\$logName") { [IO.File]::WriteAllText("$client\$logName", '') }
 
 $restored = $false
+$serverStarted = $false
 try {
-	# 3. the server side (GOD runs /test p4_helper_suite; Bot Tester 1 joins)
+	# 3. the server side (GOD runs /test p4_helper_suite; Bot Tester 1 joins); the client only once it started
+	$mark = Get-LogMark
 	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Bots', '1', '-Seconds', '460', 'p4_helper_suite' `
 		-RedirectStandardOutput "$out\server.txt" -RedirectStandardError "$out\server.err.txt" -WindowStyle Hidden -PassThru
-	Start-Sleep 8
+	$serverStarted = Wait-TestStart 'p4_helper_suite' $mark $helper
+	if (-not $serverStarted) {
+		throw "the server half did not start: no '[test p4_helper_suite] START' in Canary's log within 90 s (a Canary started without test mode has no /test: run deploy\tests\run.ps1 -Restart once, then this again)"
+	}
 	# 4. the client (it logs in at 9 s and picks the character)
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	$deadline = (Get-Date).AddSeconds(470)
@@ -85,7 +121,8 @@ try {
 } finally {
 	try { [IO.File]::WriteAllText("$mod\creds.txt", '') } catch {}
 	try { Get-OurClient | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
-	try { if ($helper) { $helper | Wait-Process -Timeout 360 -ErrorAction SilentlyContinue } } catch {}
+	# (a server half that never started: GOD logs out by itself, nothing to wait for)
+	try { if ($helper -and $serverStarted) { $helper | Wait-Process -Timeout 360 -ErrorAction SilentlyContinue } } catch {}
 	# 5. the character's rows back, once it is out of the game
 	try {
 		Write-Host (Restore-Character $id)

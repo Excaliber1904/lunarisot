@@ -3,10 +3,12 @@
 -- build's stage, deploy/out/canary-build/canary (Canary v3.6.1 with deploy/canary/fixes applied: make it with
 -- deploy/canary/build-canary.ps1 -StageOnly, or any build); the test first checks that the stage carries exactly the
 -- fixes in deploy/canary/fixes. The wheel's functions are translated into Lua and run with stand-ins (wheel_lib.lua);
--- tables (enums, lists, maps) are read as they are. Every value must be found, or a check fails.
---   run.ps1 p4_wheel_data        checks deploy/ltc/client/modules/game_wheel/wheel_data.lua (FAIL = the server changed:
---                                run the write test, rebuild the client)
---   run.ps1 p4_wheel_data_write  writes that file
+-- tables (enums, lists, maps) are read as they are. Every value must be found, or a check fails. Section 7 then holds
+-- real Tibia's 15.11 values typed in from the research (never from this source), section 8 two Cyclopedia units.
+--   run.ps1 p4_wheel_data        checks deploy/ltc/client/modules/game_wheel/wheel_data.lua. Only the last check FAILs
+--                                (the snapshot): the server's wheel changed, run the write test and rebuild the client.
+--                                A "15.11 ..." check or any other FAILs: a fix is missing; writing the file is wrong
+--   run.ps1 p4_wheel_data_write  writes that file (not while any check fails)
 -- No bots. Vocations are the wheel's ids (1 Knight, 2 Paladin, 3 Sorcerer, 4 Druid, 5 Monk); domains 0 Green (top
 -- left), 1 Red (top right), 2 Blue (bottom left), 3 Purple (bottom right); gem qualities 0 lesser, 1 regular, 2 greater.
 local DEPLOY = (os.getenv("TIBIAOT_TEST_DIR"):gsub("/[^/]+$", ""))
@@ -14,6 +16,7 @@ local OUT = DEPLOY .. "/ltc/client/modules/game_wheel/wheel_data.lua"
 local STAGE = DEPLOY .. "/out/canary-build/canary"
 local SRC = STAGE .. "/src"
 local W = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/wheel_lib.lua")
+local INPUTS = {} -- the source files the data is made from (src below): the fixes that change one are named in it
 
 local VOCATIONS = { -- the wheel's ids: their CIP enum, their base vocation (Vocation_t) and the vocations.xml ids
 	{ cip = "VOCATION_KNIGHT_CIP", base = "VOCATION_KNIGHT", name = "Knight", promoted = 8 },
@@ -25,6 +28,7 @@ local VOCATIONS = { -- the wheel's ids: their CIP enum, their base vocation (Voc
 local DOMAIN_OF = { Green = 0, Red = 1, Blue = 2, Purple = 3 }
 
 local function src(path)
+	INPUTS[path] = true
 	return W.stripComments(assert(W.readFile(SRC .. "/" .. path), "cannot read " .. SRC .. "/" .. path))
 end
 
@@ -479,6 +483,45 @@ return function(t, write)
 	end
 	t.check(mods.upgrade.basic[1] and mods.upgrade.basic[3] and mods.upgrade.supreme[3], string.format("upgrade costs: basic %s, supreme %s", W.serialize(mods.upgrade.basic), W.serialize(mods.upgrade.supreme)))
 	data.mods = mods
+	-- the vessel match (c04): a gem in a vessel at its own resonance adds damage and healing. The if / else if chain in
+	-- processActiveGems that adds them (the rest of that function is more than the translator takes), run for each gem
+	-- quality at resonance 0-3; by quality (0 lesser, 1 regular, 2 greater): { resonance, bonus }
+	local active = W.body(PW, "void PlayerWheel::processActiveGems(")
+	local matchLua
+	for s in active:gmatch("()%f[%w_]if%s*%(") do
+		local chain = W.ifChain(active, s)
+		if chain:find("stats.damage", 1, true) then
+			matchLua = W.translate(chain, numeric)
+			break
+		end
+	end
+	local qualities, qualityOrder = W.enum(EN, "WheelGemQuality_t")
+	local matchProblems, matchText = {}, {}
+	data.vesselMatch = {}
+	for _, q in ipairs(qualityOrder) do
+		local found
+		for count = 0, 3 do
+			local bonusData = { stats = { damage = 0, healing = 0 } }
+			if matchLua then
+				W.run(matchLua, { quality = q, count = count, m_playerBonusData = bonusData }, "processActiveGems")
+			end
+			local s = bonusData.stats
+			if s.damage ~= 0 or s.healing ~= 0 then
+				-- (one resonance per quality, the same to damage and healing: the client shows it as one number)
+				if found or s.damage ~= s.healing then
+					matchProblems[#matchProblems + 1] = q
+				end
+				found = { resonance = count, bonus = s.damage }
+			end
+		end
+		if not found then
+			matchProblems[#matchProblems + 1] = q
+		end
+		data.vesselMatch[qualities[q]] = found
+		matchText[#matchText + 1] = found and string.format("%s at %d +%d", q:lower(), found.resonance, found.bonus) or (q:lower() .. " none")
+	end
+	t.check(matchLua ~= nil and #matchProblems == 0, "the vessel match (processActiveGems): " .. (matchLua and table.concat(matchText, ", ") or "the chain that adds damage and healing is not in the source")
+		.. (#matchProblems > 0 and ("; unclear for " .. table.concat(matchProblems, ", ")) or ""))
 
 	-- 6. gems, fragments, costs, scrolls, points (config.lua and the running server)
 	-- (the server's own config.lua, read from its folder: the running server uses these numbers)
@@ -519,18 +562,165 @@ return function(t, write)
 	end
 	t.check(#data.scrolls == 5, "the five promotion scrolls: " .. W.serialize(data.scrolls))
 
-	-- the result
-	data.source = { canary = "3.6.1", fixes = fixes }
+	-- 7. 15.11 expectations: real Tibia's values, typed in from deploy/WHEEL-RESEARCH.md (2.5, 2.12, 7.1) and
+	-- deploy/WHEEL-ENGINE-PLAN.md (lists B and C), never read from this source. A fix that goes missing (a Canary update, a
+	-- diff made again) fails here in the check and the write test alike; the snapshot below alone would only ask for the
+	-- file to be written again
+	local function sameList(a, b)
+		return W.serialize(a or {}) == W.serialize(b)
+	end
+	-- a mod's effects at a grade (index 1-4) for a vocation (1-5), wherever the data keeps them
+	local function effects(entry, voc, grade)
+		local grades = entry and (entry.byVocation and entry.byVocation[voc] or entry.grades)
+		return grades and grades[grade] or {}
+	end
+	local function modByKey(list, key)
+		for _, entry in pairs(list) do
+			if entry.key == key then
+				return entry
+			end
+		end
+		return nil
+	end
+	-- the first effect of a kind (and the count of that kind)
+	local function effect(list, kind)
+		local first, count = nil, 0
+		for _, e in ipairs(list) do
+			if e.kind == kind then
+				first = first or e
+				count = count + 1
+			end
+		end
+		return first, count
+	end
+
+	-- b14 (2.5): the sorcerer's focus spells were Eternal Winter, Hell's Core, Rage of the Skies and Wrath of Nature; two
+	-- are druid spells
+	t.check(sameList(data.focusSpells, { "Hell's Core", "Rage of the Skies" }), "15.11 b14: the sorcerer's focus spells are Hell's Core and Rage of the Skies (" .. table.concat(data.focusSpells, ", ") .. ")")
+	-- c01 (7.1, the Standard Client's own slice table): the monk's spell pairs
+	local monkSpells, pairsText, pairsOk = {}, {}, true
+	for _, spell in ipairs(data.spells[5] or {}) do
+		monkSpells[spell.name] = spell
+	end
+	for _, want in ipairs({ { "Chained Penance", { 6, 21 } }, { "Flurry of Blows", { 13, 29 } }, { "Sweeping Takedown", { 16, 31 } } }) do
+		local spell = monkSpells[want[1]]
+		pairsOk = pairsOk and spell ~= nil and sameList(spell.slots, want[2])
+		pairsText[#pairsText + 1] = want[1] .. " " .. (spell and table.concat(spell.slots, " + ") or "missing")
+	end
+	t.check(pairsOk, "15.11 c01: the monk's spells on 6 + 21 (Chained Penance), 13 + 29 (Flurry of Blows), 16 + 31 (Sweeping Takedown): " .. table.concat(pairsText, ", "))
+	-- c02 (7.1): no spell augment gives critical hit chance
+	local critical = {}
+	for voc, list in pairs(data.spells) do
+		for _, spell in ipairs(list) do
+			for grade = 1, 2 do
+				if spell.grades[grade] and spell.grades[grade].criticalChance then
+					critical[#critical + 1] = VOCATIONS[voc].name .. " " .. spell.name .. " " .. grade
+				end
+			end
+		end
+	end
+	t.check(#critical == 0, "15.11 c02: no spell augment adds critical hit chance" .. (#critical > 0 and (": " .. table.concat(critical, ", ")) or ""))
+	-- c03 (2.12 row 6): Chained Penance II +18% damage, Flurry of Blows II +15%
+	local penance = monkSpells["Chained Penance"] and monkSpells["Chained Penance"].grades[2] or {}
+	local flurry = monkSpells["Flurry of Blows"] and monkSpells["Flurry of Blows"].grades[2] or {}
+	t.check(penance.damage == 18 and flurry.damage == 15, string.format("15.11 c03: Chained Penance II +18%% damage (%s), Flurry of Blows II +15%% (%s)", tostring(penance.damage), tostring(flurry.damage)))
+	-- c07 (2.12 rows 13 and 14, in whole percents: the plan's list C): Spirit Mend +6/6/7/9%, Focus Serenity -150 s
+	local spiritMend, serenity = modByKey(data.mods.supreme, "Monk_SpiritMend_HealingIncreased"), modByKey(data.mods.supreme, "Monk_FocusSerenity_Cooldown")
+	local heals, cooldowns = {}, {}
+	for grade = 1, 4 do
+		local mend, sere = effect(effects(spiritMend, 5, grade), "spell"), effect(effects(serenity, 5, grade), "spell")
+		heals[grade] = mend and mend.bonus.heal or 0
+		cooldowns[grade] = sere and sere.bonus.cooldown or 0
+	end
+	t.check(sameList(heals, { 6, 6, 7, 9 }) and sameList(cooldowns, { 150, 150, 150, 150 }), string.format("15.11 c07: Spirit Mend's supreme mod +6/6/7/9%% healing (%s), Focus Serenity's -150 s (%s)", table.concat(heals, "/"), table.concat(cooldowns, "/")))
+	-- c08 (2.12 row 15): the second basic mod is a resistance, plain death resistance included
+	local notResist, death = {}, false
+	for _, id in ipairs(data.mods.pool2) do
+		local entry = data.mods.basic[id]
+		for _, e in ipairs(effects(entry, 1, 1)) do
+			if e.kind ~= "resist" then
+				notResist[#notResist + 1] = entry.key
+				break
+			end
+		end
+		death = death or (entry and entry.key == "General_DeathResistance")
+	end
+	t.check(#notResist == 0 and death, "15.11 c08: the second mod is always a resistance (" .. (#notResist > 0 and table.concat(notResist, ", ") or "every one") .. "), death resistance among them " .. tostring(death))
+	-- b03 (2.12 row 5): a revelation mastery mod counts once
+	local twice, masteries = {}, 0
+	for _, entry in pairs(data.mods.supreme) do
+		if entry.key:find("RevelationMastery", 1, true) then
+			masteries = masteries + 1
+			for _, voc in ipairs(entry.vocations) do
+				for grade = 1, 4 do
+					local _, count = effect(effects(entry, voc, grade), "revelation")
+					if count ~= 1 then
+						twice[#twice + 1] = string.format("%s %s grade %d: %d", entry.key, VOCATIONS[voc].name, grade, count)
+					end
+				end
+			end
+		end
+	end
+	t.check(masteries > 0 and #twice == 0, string.format("15.11 b03: each of the %d revelation mastery mods adds its points once", masteries) .. (#twice > 0 and (": " .. table.concat(twice, ", ")) or ""))
+	-- b13 (2.12 row 6): the monk's capacity mods, 250 oz (+1% of an element) and 500 oz
+	local capacities, capacityOk = {}, true
+	for _, want in ipairs({ { "Vocation_Capacity_FireResistance", 250 }, { "Vocation_Capacity_EnergyResistance", 250 }, { "Vocation_Capacity_EarthResistance", 250 }, { "Vocation_Capacity_IceResistance", 250 }, { "Vocation_Capacity", 500 } }) do
+		local stat = effect(effects(modByKey(data.mods.basic, want[1]), 5, 1), "stat")
+		local value = stat and stat.stat == "capacity" and stat.value or 0
+		capacityOk = capacityOk and value == want[2]
+		capacities[#capacities + 1] = value
+	end
+	t.check(capacityOk, "15.11 b13: the monk's capacity mods at grade I: 250 oz x4 and 500 oz (" .. table.concat(capacities, "/") .. ")")
+	-- b05 (the plan's list B): Drain Body (Blue, the sorcerer) at stage 1, 2 and 3, not one stage high
+	local drain = data.revelation[2] and data.revelation[2][3] or {}
+	t.check(sameList(drain.spellsByStage, { 1, 2, 3 }), "15.11 b05: Drain Body's stages 1/2/3 (" .. table.concat(drain.spellsByStage or {}, "/") .. ")")
+	-- c04 (2.12 row 10): +1 damage and healing for a lesser gem in a vessel at I and a regular one at II, +2 for a greater
+	-- one at III
+	local match = data.vesselMatch
+	local matchOk = true
+	for quality, want in pairs({ [0] = { 1, 1 }, [1] = { 2, 1 }, [2] = { 3, 2 } }) do
+		matchOk = matchOk and match[quality] ~= nil and match[quality].resonance == want[1] and match[quality].bonus == want[2]
+	end
+	t.check(matchOk, "15.11 c04: the vessel match: lesser at I +1, regular at II +1, greater at III +2 (" .. W.serialize(match) .. ")")
+	-- c06 (2.12 row 12) and 7.1: a supreme mod to grade III costs 12,500,000; at most 600 revealed gems
+	local third = data.mods.upgrade.supreme[2] or {}
+	t.check(third.gold == 12500000 and data.gems.limit == 600, string.format("15.11 c06 and the gem limit: a supreme mod to grade III costs 12,500,000 (%s), 600 gems at most (%s)", tostring(third.gold), tostring(data.gems.limit)))
+
+	-- 8. b16, the Cyclopedia's wheel units, read in the source: the dodge as a fraction (/ 10,000) and the momentum (/ 100).
+	-- (The wheel suite cannot see these two: only a greater gem's supreme mod gives a knight dodge or momentum, and which
+	-- one a gem rolls is chance)
+	local PG = W.stripComments(assert(W.readFile(SRC .. "/server/network/protocol/protocolgame.cpp"), "cannot read protocolgame.cpp"))
+	local dodge = W.body(PG, "void ProtocolGame::sendCyclopediaCharacterDefenceStats("):find("WheelStat_t::DODGE%)%s*/%s*10000%.") ~= nil
+	local momentum = W.body(PG, "void ProtocolGame::sendCyclopediaCharacterMiscStats("):find("%.momentum%s*/%s*100%.") ~= nil
+	t.check(dodge and momentum, string.format("b16: the Cyclopedia's wheel dodge divided by 10,000 %s, its momentum by 100 %s", tostring(dodge), tostring(momentum)))
+
+	-- the result (only the fixes that change a file read here: one elsewhere in the engine leaves this data as it is, and
+	-- would otherwise call for a new client)
+	local dataFixes = {}
+	for _, name in ipairs(fixes) do
+		for path in (W.readFile(DEPLOY .. "/canary/fixes/" .. name) or ""):gmatch("diff %-%-git a/src/(%S+)") do
+			if INPUTS[path] then
+				dataFixes[#dataFixes + 1] = name
+				break
+			end
+		end
+	end
+	data.source = { canary = "3.6.1", fixes = dataFixes }
 	local text = "-- Lunaris Client Wheel of Destiny (D52): data made from our server's C++ source by deploy/tests/p4_wheel_data.lua\n"
 		.. "-- (run.ps1 p4_wheel_data_write). Do not edit by hand: run.ps1 p4_wheel_data fails when this file and the server\n"
 		.. "-- no longer match. Vocations: 1 Knight, 2 Paladin, 3 Sorcerer, 4 Druid, 5 Monk. Domains: 0 Green (top left),\n"
 		.. "-- 1 Red (top right), 2 Blue (bottom left), 3 Purple (bottom right). Mod grades: index 1-4 = Canary's grades 0-3.\n"
 		.. "WheelData = " .. W.serialize(data) .. "\n"
 	if write then
-		local file = assert(io.open(OUT, "wb"))
-		file:write(text)
-		file:close()
-		t.check(W.readFile(OUT) == text, "wrote " .. OUT .. " (" .. #text .. " bytes)")
+		-- (never data from a server that fails a check: the client would show what the server does not do)
+		if t.failed > 0 then
+			t.check(false, string.format("not written: %d checks failed above", t.failed))
+		else
+			local file = assert(io.open(OUT, "wb"))
+			file:write(text)
+			file:close()
+			t.check(W.readFile(OUT) == text, "wrote " .. OUT .. " (" .. #text .. " bytes)")
+		end
 	else
 		local current = W.readFile(OUT)
 		t.check(current == text, "the client's wheel data match the server (" .. OUT .. (current and "" or ": missing") .. ")")

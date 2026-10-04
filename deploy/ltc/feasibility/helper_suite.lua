@@ -281,7 +281,9 @@ check(48.6, 'target', function()
 	return who == 'Minotaur' and count(actions, 'attack Minotaur', 46.5) >= 1, 'attacking ' .. who
 end)
 check(54, 'skin', function()
-	local n = count(actions, 'skin 5969', 49)
+	-- (from when skinning went on: the server's kill at its T+49 can come a little before this clock's 49, its clock
+	-- starting up to a few tenths earlier, and one knife at 48.99 was missed)
+	local n = count(actions, 'skin 5969', 46.5)
 	return n == 1, string.format('obsidian knife on the minotaur corpse x%d', n)
 end)
 
@@ -761,7 +763,8 @@ check(269, 'cure_poison_rune', function()
 	return uses >= 1, string.format('poisoned at 264: antidote rune x%d', uses)
 end)
 check(275, 'cure_paralysis', function()
-	local casts = count(actions, 'exura ico', 270)
+	-- (from a second early, as the skin check: the server paralyses at its T+270; no exura ico since the poison at 264)
+	local casts = count(actions, 'exura ico', 269)
 	return casts >= 1, string.format('paralysed at 270 at full health: exura ico x%d', casts)
 end)
 -- an amulet dragged onto its box and put back on

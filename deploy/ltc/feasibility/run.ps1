@@ -7,6 +7,8 @@
 # -Ltc runs the built Lunaris Client (deploy\out\LunarisClient, from deploy\ltc\build-ltc.ps1) instead of stock OTClient;
 # -Client <folder> runs a Lunaris Client built elsewhere (build-ltc.ps1 -Out <dir>: <dir>\LunarisClient), e.g. while
 # someone plays the default build.
+# The client starts once the server helper has started (its START in Canary's log): a Canary started without test mode
+# has no /test, and the run stops there (deploy\tests\run.ps1 -Restart once starts it with /test).
 param([string]$Version = '4.1', [switch]$Ltc, [string]$Client = '')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -29,6 +31,34 @@ function Invoke-Sql([string]$query) {
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 }
 function Get-OurOtc { Get-Process ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } }
+# Canary's newest log, and where it ends now (the server helper's START must come after that)
+function Get-CanaryLog { Get-ChildItem "$R\logs\canary-2*.log" -Exclude *.err.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 }
+function Get-LogMark {
+	$log = Get-CanaryLog
+	if ($log) { return @{ Path = $log.FullName; Length = $log.Length } }
+	return $null
+}
+# true once "[test <name>] START" is in Canary's log after the mark (a new log, after a restart, is read whole); false
+# when the helper ended first or $timeout seconds passed
+function Wait-TestStart([string]$test, $mark, $process, [int]$timeout = 90) {
+	$line = "[test $test] START"
+	$deadline = (Get-Date).AddSeconds($timeout)
+	while ((Get-Date) -lt $deadline) {
+		$log = Get-CanaryLog
+		if ($log) {
+			$from = if ($mark -and $log.FullName -eq $mark.Path) { $mark.Length } else { 0 }
+			$fs = [IO.File]::Open($log.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+			try {
+				if ($from -gt $fs.Length) { $from = 0 }
+				[void]$fs.Seek($from, [IO.SeekOrigin]::Begin)
+				if ((New-Object IO.StreamReader($fs)).ReadToEnd().Contains($line)) { return $true }
+			} finally { $fs.Dispose() }
+		}
+		if ($process.HasExited) { return $false }
+		Start-Sleep -Milliseconds 500
+	}
+	return $false
+}
 # a picture of the client's window from Windows (the client's own screenshot crashed it before entering the world)
 Add-Type -AssemblyName System.Drawing
 if (-not ('FeasWindow' -as [type])) {
@@ -86,11 +116,17 @@ $botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Ra
 [IO.File]::WriteAllText("$mod\creds.txt", "@bot9`n$botPassword`nBot Tester 9`n", (New-Object Text.UTF8Encoding $false))
 Remove-Item "$client\$logName" -ErrorAction SilentlyContinue
 
+$serverStarted = $false
 try {
-	# 3. the server helper (GOD runs /test p4_otc_helper; Bot Tester 1 stays online for the party step)
+	# 3. the server helper (GOD runs /test p4_otc_helper; Bot Tester 1 stays online for the party step); the client only
+	# once it started
+	$mark = Get-LogMark
 	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Bots', '1', '-Seconds', '370', 'p4_otc_helper' `
 		-RedirectStandardOutput "$out\server-helper.txt" -RedirectStandardError "$out\server-helper.err.txt" -WindowStyle Hidden -PassThru
-	Start-Sleep 8
+	$serverStarted = Wait-TestStart 'p4_otc_helper' $mark $helper
+	if (-not $serverStarted) {
+		throw "the server helper did not start: no '[test p4_otc_helper] START' in Canary's log within 90 s (a Canary started without test mode has no /test: run deploy\tests\run.ps1 -Restart once, then this again)"
+	}
 	# 4. the client
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	# the harness asks for the login-screen extras at 3 s, logs in at 9 s and picks the character 4 s after the list shows
@@ -114,7 +150,8 @@ try {
 		for ($i = 0; $i -lt 30 -and (Invoke-Sql "SELECT COUNT(*) FROM players_online po JOIN players p ON p.id = po.player_id WHERE p.name = 'Bot Tester 9'") -ne '0'; $i++) { Start-Sleep 2 }
 		Invoke-Sql "UPDATE players SET level = 8, experience = 4200, vocation = 4, health = 185, healthmax = 185, mana = 90, manamax = 90, cap = 470, posx = $($temple[0]), posy = $($temple[1]), posz = $($temple[2]) WHERE name = 'Bot Tester 9'"
 	} catch { Write-Host "Bot Tester 9 not put back: $_" }
-	try { if ($helper) { $helper | Wait-Process -Timeout 400 -ErrorAction SilentlyContinue } } catch {}
+	# (a server helper that never started: GOD logs out by itself, nothing to wait for)
+	try { if ($helper -and $serverStarted) { $helper | Wait-Process -Timeout 400 -ErrorAction SilentlyContinue } } catch {}
 	try {
 		Copy-Item "$client\$logName" "$out\otclient.log" -ErrorAction SilentlyContinue
 		$logText = if (Test-Path "$out\otclient.log") { [IO.File]::ReadAllText("$out\otclient.log") } else { '' }

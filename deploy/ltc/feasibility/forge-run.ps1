@@ -13,7 +13,9 @@
 # back once the character is out of the game (the runner refuses to start while such copies exist).
 # -SetupOnly: only sets Forge Tester up at the forge (its rows copied, as for a run), e.g. for the phone test
 # (deploy/ltc/feasibility/phone.ps1 -Do login -Account @forge -Character "Forge Tester"); -RestoreOnly puts it back after.
-# -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in).
+# The client starts once the server half has started (its START in Canary's log): a Canary started without test mode has
+# no /test, and the run stops there (deploy\tests\run.ps1 -Restart once starts it with /test).
+# -Seconds: how long the server side runs, counted from the start (the client enters the world about 15 s in).
 param([string]$Client = '', [switch]$RestoreOnly, [switch]$SetupOnly, [int]$Seconds = 360)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -41,6 +43,35 @@ function Read-ClientLog([string]$path) {
 }
 function Test-Online { (Invoke-Sql "SELECT COUNT(*) FROM players_online po JOIN players p ON p.id = po.player_id WHERE p.name = '$name'") -ne '0' }
 function Test-Copies { (Invoke-Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'forge_suite_players'") -ne '0' }
+
+# Canary's newest log, and where it ends now (the server half's START must come after that)
+function Get-CanaryLog { Get-ChildItem "$R\logs\canary-2*.log" -Exclude *.err.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 }
+function Get-LogMark {
+	$log = Get-CanaryLog
+	if ($log) { return @{ Path = $log.FullName; Length = $log.Length } }
+	return $null
+}
+# true once "[test <name>] START" is in Canary's log after the mark (a new log, after a restart, is read whole); false
+# when the helper ended first or $timeout seconds passed
+function Wait-TestStart([string]$test, $mark, $process, [int]$timeout = 90) {
+	$line = "[test $test] START"
+	$deadline = (Get-Date).AddSeconds($timeout)
+	while ((Get-Date) -lt $deadline) {
+		$log = Get-CanaryLog
+		if ($log) {
+			$from = if ($mark -and $log.FullName -eq $mark.Path) { $mark.Length } else { 0 }
+			$fs = [IO.File]::Open($log.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+			try {
+				if ($from -gt $fs.Length) { $from = 0 }
+				[void]$fs.Seek($from, [IO.SeekOrigin]::Begin)
+				if ((New-Object IO.StreamReader($fs)).ReadToEnd().Contains($line)) { return $true }
+			} finally { $fs.Dispose() }
+		}
+		if ($process.HasExited) { return $false }
+		Start-Sleep -Milliseconds 500
+	}
+	return $false
+}
 
 # the character's rows back from the copies, once it is out of the game (waits up to 2 minutes)
 function Restore-Character([string]$id) {
@@ -116,13 +147,18 @@ if (-not ('LtcForgeWindow' -as [type])) {
 }
 
 $restored = $false
+$serverStarted = $false
 $crash = $null
 $clicked = @{}
 try {
-	# 3. the server side (GOD runs /test p4_forge_suite)
+	# 3. the server side (GOD runs /test p4_forge_suite); the client only once it started
+	$mark = Get-LogMark
 	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$R\deploy\tests\run.ps1`"", '-Seconds', "$Seconds", 'p4_forge_suite' `
 		-RedirectStandardOutput "$out\server.txt" -RedirectStandardError "$out\server.err.txt" -WindowStyle Hidden -PassThru
-	Start-Sleep 8
+	$serverStarted = Wait-TestStart 'p4_forge_suite' $mark $helper
+	if (-not $serverStarted) {
+		throw "the server half did not start: no '[test p4_forge_suite] START' in Canary's log within 90 s (a Canary started without test mode has no /test: run deploy\tests\run.ps1 -Restart once, then this again)"
+	}
 	# 4. the client (it logs in at 9 s and picks the character); a window saved maximized is restored
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	for ($i = 0; $i -lt 40 -and $otc.MainWindowHandle -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $otc.Refresh() }
@@ -167,7 +203,8 @@ try {
 } finally {
 	try { [IO.File]::WriteAllText("$mod\creds.txt", '') } catch {}
 	try { Get-OurClient | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
-	try { if ($helper) { $helper | Wait-Process -Timeout ($Seconds + 60) -ErrorAction SilentlyContinue } } catch {}
+	# (a server half that never started: GOD logs out by itself after -Seconds, nothing to wait for)
+	try { if ($helper -and $serverStarted) { $helper | Wait-Process -Timeout ($Seconds + 60) -ErrorAction SilentlyContinue } } catch {}
 	# 5. the character's rows back, once it is out of the game
 	try {
 		Write-Host (Restore-Character $id)

@@ -105,6 +105,20 @@ function W.braced(src, marker)
 	return src:sub(open + 1, matchBrace(src, open) - 1)
 end
 
+-- an if / else if / else chain that starts at position s (its "if"), as text: for a chain inside a longer function that
+-- the translator cannot take as a whole
+function W.ifChain(src, s)
+	local i = s
+	while true do
+		local close = matchBrace(src, src:find("{", i, true))
+		local nextElse = src:match("^%s*()else", close + 1)
+		if not nextElse then
+			return src:sub(s, close)
+		end
+		i = nextElse
+	end
+end
+
 -- an enum's names and values (implicit values count on from the last one)
 function W.enum(src, name)
 	local inner = W.braced(src, "enum class " .. name)
