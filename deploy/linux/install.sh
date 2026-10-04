@@ -367,22 +367,112 @@ systemctl restart tibiaot-login
 
 # ---------------------------------------------------------------------------
 step "Website (MyAAC)"
+# A first install copies the whole website. A re-run delivers the bundle's new and changed files (plugins, templates,
+# pages, system/, admin/, pictures, the Server Info page's SERVER-INFO.md) and never touches what lives only on this
+# server: config.local.php, the client downloads (files/), drawn outfit pictures, logs, sessions and caches. Upload
+# folders (guild logos, editor and gallery pictures) get the bundle's own files, and uploads are never removed. The
+# owner's links in a template's config.ini (the Discord invite, social accounts) are kept once set here. Replaced files
+# and files the bundle no longer ships are copied/moved (never deleted) into $BASE/backups/website-<time>/ (kept 30
+# days), so a bad update can be put back by hand. Then MyAAC's file caches are cleared (route list, data caches,
+# compiled templates), as setup/myaac-clear-cache.php also does below with the database's.
+# --- website sync (deploy/tests/install-website-check.sh runs this block on test folders) ---
+WEBSITE_OWNER_KEYS="social_discord social_youtube social_tiktok social_instagram social_x"
+website_hashes() { # <dir>: "<sha1>  <path>" for every file under it, the paths relative to it
+	# (GNU sha1sum writes "<sha1>  ./path"; in binary mode, e.g. Git's bash on Windows, "<sha1> *./path")
+	(cd "$1" && find . -type f -print0 | xargs -0 -r sha1sum) | sed 's|^\([0-9a-f]\{40\}\) [ *]\./|\1  |'
+}
+website_merge_ini() { # <bundle config.ini> <installed config.ini> <output>: the bundle's file with the owner's links set here
+	awk -v keys="$WEBSITE_OWNER_KEYS" '
+		function key_of(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]*=.*$/, "", s); return s }
+		BEGIN { n = split(keys, k, " "); for (i = 1; i <= n; i++) own[k[i]] = 1 }
+		FILENAME == ARGV[1] { kk = key_of($0); if ((kk in own) && $0 ~ /=[ \t]*"[^"]+"/) set[kk] = $0; next }
+		{ kk = key_of($0); if (kk in set) { print set[kk]; done[kk] = 1 } else print }
+		END { for (kk in set) if (!(kk in done)) print set[kk] }
+	' "$2" "$1" > "$3"
+}
+website_server_only() { # <path>: files that exist only on this server (never copied, replaced or moved)
+	case "$1" in
+		config.local.php | install/install.lock | files/* | images/outfits/* | system/cache/* | system/logs/* | system/php_sessions/*) return 0 ;;
+	esac
+	return 1
+}
+sync_website() { # <bundle website dir> <installed website dir> <backup dir, made only when something is replaced or moved>
+	local src="$1" dst="$2" keep="$3" line rel dir merged new=0 changed=0 removed=0
+	local -A have=()
+	while IFS= read -r line; do
+		[[ "$line" == \\* ]] && continue # sha1sum escapes names with a backslash or a newline: none of ours
+		have["${line:42}"]="${line:0:40}"
+	done < <(website_hashes "$dst")
+	while IFS= read -r line; do
+		[[ "$line" == \\* ]] && { warn "Website: skipped a file with an unusual name: $line"; continue; }
+		rel="${line:42}"
+		website_server_only "$rel" && continue
+		dir=.
+		[[ "$rel" == */* ]] && dir="${rel%/*}"
+		if [[ "$rel" == templates/*/config.ini && -n "${have[$rel]+x}" ]]; then
+			merged="$(mktemp)"
+			website_merge_ini "$src/$rel" "$dst/$rel" "$merged"
+			if cmp -s "$merged" <(awk 1 "$src/$rel"); then
+				rm -f "$merged" # nothing of the owner's set here that the bundle lacks: the bundle's file as it is (below)
+			else
+				if ! cmp -s "$merged" "$dst/$rel"; then
+					mkdir -p "$keep/replaced/$dir"
+					cp -p "$dst/$rel" "$keep/replaced/$rel"
+					cat "$merged" > "$dst/$rel"
+					changed=$((changed + 1))
+				fi
+				rm -f "$merged"
+				unset 'have[$rel]'
+				continue
+			fi
+		fi
+		if [[ -z "${have[$rel]+x}" ]]; then
+			new=$((new + 1))
+		elif [[ "${have[$rel]}" != "${line:0:40}" ]]; then
+			mkdir -p "$keep/replaced/$dir"
+			cp -p "$dst/$rel" "$keep/replaced/$rel"
+			changed=$((changed + 1))
+		else
+			unset 'have[$rel]'
+			continue
+		fi
+		mkdir -p "$dst/$dir"
+		cp -p "$src/$rel" "$dst/$rel"
+		unset 'have[$rel]'
+	done < <(website_hashes "$src")
+	# what is left was installed before but the bundle no longer ships it: moved out, except this server's own files
+	for rel in "${!have[@]}"; do
+		website_server_only "$rel" && continue
+		case "$rel" in images/guilds/* | images/editor/* | images/gallery/*) continue ;; esac # uploads
+		dir=.
+		[[ "$rel" == */* ]] && dir="${rel%/*}"
+		mkdir -p "$keep/removed/$dir"
+		mv "$dst/$rel" "$keep/removed/$rel"
+		(cd "$dst" && rmdir -p --ignore-fail-on-non-empty "$dir" 2>/dev/null) || true # folders left empty
+		removed=$((removed + 1))
+	done
+	if ((changed + removed > 0)); then
+		echo "Website: $new new, $changed changed, $removed removed (the old copies in $keep)"
+	else
+		echo "Website: $new new, 0 changed, 0 removed"
+	fi
+}
+clear_website_cache() { # <installed website dir>: MyAAC's file caches (route list, data caches, compiled templates)
+	local cache="$1/system/cache"
+	[[ -d "$cache" ]] || return 0
+	rm -f "$cache/route.cache" "$cache"/myaac_*
+	find "$cache/twig" "$cache/signatures" -mindepth 1 ! -name index.html -delete 2>/dev/null || true
+}
+# --- end of website sync ---
 if [[ ! -f "$WEB/index.php" ]]; then
 	mkdir -p "$WEB"
 	cp -a "$BUNDLE/website/." "$WEB/"
 	echo "Installed website files"
+else
+	sync_website "$BUNDLE/website" "$WEB" "$BASE/backups/website-$(date +%Y%m%d-%H%M%S)"
+	clear_website_cache "$WEB"
 fi
-# Store pictures ship with every bundle (tools/store-images.php fills the gaps), so refresh them on re-runs too.
-if [[ -d "$BUNDLE/website/images/store" ]]; then
-	mkdir -p "$WEB/images/store"
-	cp -a "$BUNDLE/website/images/store/." "$WEB/images/store/"
-fi
-# The Server Info page reads its copy of SERVER-INFO.md (website/plugins/lunaris-site/data): refresh it on re-runs too,
-# so a rates change reaches the page with the next bundle.
-if [[ -f "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" ]]; then
-	mkdir -p "$WEB/plugins/lunaris-site/data"
-	cp -a "$BUNDLE/website/plugins/lunaris-site/data/SERVER-INFO.md" "$WEB/plugins/lunaris-site/data/"
-fi
+find "$BASE/backups" -maxdepth 1 -type d -name 'website-*' -mtime +30 -exec rm -rf {} + # old update copies
 rm -f "$WEB/login.php" # clients must use the login server, never MyAAC's login.php
 mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery,outfits} "$WEB/files"
 
