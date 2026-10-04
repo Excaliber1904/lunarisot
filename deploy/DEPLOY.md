@@ -2,17 +2,22 @@
 
 This moves the tested local setup onto a rented Ubuntu server. The installer sets up the same pieces
 you run locally: Canary v3.6.1 with the real map, the login server, the MyAAC website and MariaDB.
-On top of that it adds HTTPS, a firewall, automatic restarts, daily backups and security updates.
+On top of that it adds HTTPS, a firewall and fail2ban, automatic restarts, daily backups with a weekly restore drill
+(and optional encrypted off-site copies), a health check that warns staff on Discord, and security updates. Re-running
+it with a new bundle updates the server and keeps everything that lives only there ("Updating the server").
 
 ## 1. Rent a VPS
 
 | Setting | Choose |
 |---|---|
 | Image / OS | **Ubuntu 24.04 LTS** (x64). Canary's Linux build targets 24.04 |
-| Size | **4 vCPU, 8 GB RAM, 40 GB+ SSD**. Canary alone uses ~1.4 GB with the real map before any players join |
-| Location | Close to most of your players (lower ping) |
-| Extras | **DDoS protection** matters: OT servers are frequent DDoS targets. Prefer a provider that includes it for game traffic |
+| Size | **A fast single core first** (Canary runs the game on one main thread), 6-8 cores, **32 GB RAM**, NVMe, 1 Gbps unmetered: sized for 300-700 players. Canary alone uses about 1.5 GB with the real map before players join |
+| Location | US East / Miami (D4) |
+| Extras | **DDoS protection for the game ports** (7171, 7172): Cloudflare covers only the website. OT servers are frequent DDoS targets |
 | Login | Add an **SSH key** at creation (below), not just a password |
+
+**Which host and plan:** `deploy/HOSTING-RESEARCH.md` (2026-10-04: Tempest's Miami VDS after four questions to its
+sales chat, or OVHcloud's RISE-GAME-1 in Vint Hill; what to order and the first steps after buying).
 
 Create the SSH key once on this PC (PowerShell). Pick a passphrase you'll remember:
 
@@ -23,14 +28,16 @@ Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub   # paste this line into the pr
 
 ## 2. Get a domain and point it at the VPS
 
-Buy a domain from any registrar. In its DNS settings, add an **A record**:
+**Ours is `lunarisot.com`** (bought 2026-10-03 at Cloudflare Registrar; its mail is Google Workspace, already set up).
+In Cloudflare's DNS add an **A record**:
 
-| Type | Name | Value |
-|---|---|---|
-| A | `play` (or `@` for the bare domain) | your VPS's public IPv4 |
+| Type | Name | Value | Proxy |
+|---|---|---|---|
+| A | `@` (the bare domain, `lunarisot.com`) | your VPS's public IPv4 | proxied (orange cloud) or DNS only: both work; the installer reads the real visitor address behind Cloudflare |
 
-That gives you e.g. `play.yourdomain.com`. DNS can take a few minutes to an hour. Check with
-`nslookup play.yourdomain.com`.
+Leave the existing MX, SPF, DKIM (`google._domainkey`) and DMARC records alone (the support mail). DNS can take a few
+minutes to an hour. Check with `nslookup lunarisot.com`. The examples below say `play.yourdomain.com`: use
+`lunarisot.com`.
 
 ## 3. Build the upload bundle and the player client (on this PC)
 
@@ -48,7 +55,8 @@ powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yo
 ```
 
 Creates in `deploy\out\`:
-- `tibiaot-bundle.tar.gz` (~33 MB): installer, datapack, website, login server
+- `tibiaot-bundle.tar.gz` (well over 100 MB since the outfit pictures: it carries the client's sprite sheets for them,
+  about 110 MB): installer, datapack, website, login server, the outfit drawing tool
 - `LunarisOT-client.zip` (~360 MB): the 15.11 game client, pointed at `https://play.yourdomain.com/login.php`
 - `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`),
   pointed at the same address; built only when the OTClient release files are in `otclient\4.1\` (Phase 4)
@@ -321,7 +329,32 @@ Refunds (from the provider dashboard or Admin > Payments) take the coins back. A
 if the coins were already spent, the account is locked (a ban "Payment reversed ...") until the dispute is won or
 you press **Unlock** in Admin > Payments. Every coin change is in the payment's ledger, for answering disputes.
 
+## Game settings (rates, PvP type, names)
+
+Never edit the VPS's `config.lua` by hand: the values in `deploy/config-settings.lua` (rates on, D3's stages in
+`data/stages.lua`, Optional PvP, the server name and owner, the support e-mail...) are applied by `install.sh` on every
+run, and the VPS gets only what is in that file. Change it on this PC, test, build a new bundle, re-run the installer.
+Two exceptions stay on the VPS only (install.sh keeps them): Canary's maintenance mode for the beta and the closed days
+(`toggleMaintainMode`, `maintainModeMessage`: `deploy/LAUNCH-DAY.md`).
+
+## The website's look and texts on the VPS
+
+- **The background** is the AI painting (D61: `website/images/lunaris/scene/painted.webp`, `painted-phone.webp`, with
+  our moon over it) and **the share picture** (what Discord and social sites show for a link,
+  `templates/tibiacom/images/lunaris/share.png`): both ship with the bundle, nothing to do. To bring back the drawn
+  scene: `$config['lunaris_scene'] = 'drawn';` in `/var/www/tibiaot/config.local.php` (a VPS-only file: re-runs keep it).
+- **The share picture's address** uses the site's own name (`site_url`, set by `install.sh --domain`): open the site only
+  under `lunarisot.com` (every other name is redirected there by nginx).
+- **Contact inputs** (the Discord invite, social links, reply time, team languages): `deploy/OWNER-INPUTS.md`.
+
 ## Not set up yet (later steps)
 
-- **E-mail** (SMTP) for password recovery and verification: admin panel → Settings → Mail
-- **Rates / stages**, PvP type: `config.lua` (`rateExp`, `rateSkill`, `rateLoot`, `rateMagic`, `worldType`; currently all 1x like real Tibia) and `data/stages.lua` with `rateUseStages = true`
+- **The website's own e-mail** (SMTP: password recovery and e-mail confirmation, D-W4): off until a sender is chosen;
+  Lost Account tells players to write to support meanwhile. The domain's mail is already Google Workspace
+  (support@lunarisot.com works, with DKIM, SPF and DMARC), so one option is **Workspace's SMTP relay**
+  (Admin console > Apps > Google Workspace > Gmail > Routing > SMTP relay service, allowing the VPS's IP) instead of
+  Amazon SES or Brevo: the owner decides (D-W4 is still open). Whichever: keep **one** SPF record and add the sender's
+  `include:` to it; then Admin > Settings > Mail on the VPS, and the tracker row "Mail" lists what to check first.
+- **Our own Canary build** on the VPS (the wheel and forge engine fixes, D54/D55/D60): the tracker's Phase 6 row; until
+  then `install.sh` installs Canary's official v3.6.1 Linux release.
+- **World 2**: `deploy/MULTIWORLD.md` (a design).
