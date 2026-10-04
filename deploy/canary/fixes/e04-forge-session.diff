@@ -1,0 +1,130 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 7c59f1f..a3a2f89 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -11539,12 +11539,23 @@ void Player::sendOpenForge() const {
+ 	}
+ }
+ 
+-void Player::sendForgeError(ReturnValue returnValue) const {
++// (the client closes its forge window after the message: the session ends with it)
++void Player::sendForgeError(ReturnValue returnValue) {
++	m_forgeSessionOpen = false;
+ 	if (client) {
+ 		client->sendForgeError(returnValue);
+ 	}
+ }
+ 
++// A refusal the player can act on, in plain words, in the same message box as sendForgeError
++void Player::sendForgeErrorMessage(const std::string &message) {
++	m_forgeSessionOpen = false;
++	if (client) {
++		client->sendMessageDialog(message);
++		client->closeForgeWindow();
++	}
++}
++
+ void Player::sendForgeResult(ForgeAction_t actionType, uint16_t leftItemId, uint8_t leftTier, uint16_t rightItemId, uint8_t rightTier, bool success, uint8_t bonus, uint8_t coreCount, bool convergence) const {
+ 	if (client) {
+ 		client->sendForgeResult(actionType, leftItemId, leftTier, rightItemId, rightTier, success, bonus, coreCount, convergence);
+@@ -11557,12 +11568,22 @@ void Player::sendForgeHistory(uint8_t page) const {
+ 	}
+ }
+ 
+-void Player::closeForgeWindow() const {
++void Player::closeForgeWindow() {
++	m_forgeSessionOpen = false;
+ 	if (client) {
+ 		client->closeForgeWindow();
+ 	}
+ }
+ 
++void Player::openForgeSession() {
++	m_forgeSessionOpen = true;
++	m_forgeSessionPosition = getPosition();
++}
++
++bool Player::isForgeSessionOpen() const {
++	return m_forgeSessionOpen && Position::areInRange<3, 3, 0>(getPosition(), m_forgeSessionPosition);
++}
++
+ // The dust setters update the dust balance only (they sent all seven resources, with 0 slivers and cores)
+ void Player::setForgeDusts(uint64_t amount) {
+ 	forgeDusts = amount;
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index e0bb90d..36249c0 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -1390,10 +1390,17 @@ public:
+ 	void forgeHistory(uint8_t page) const;
+ 
+ 	void sendOpenForge() const;
+-	void sendForgeError(ReturnValue returnValue) const;
++	void sendForgeError(ReturnValue returnValue);
++	void sendForgeErrorMessage(const std::string &message);
+ 	void sendForgeResult(ForgeAction_t actionType, uint16_t leftItemId, uint8_t leftTier, uint16_t rightItemId, uint8_t rightTier, bool success, uint8_t bonus, uint8_t coreCount, bool convergence) const;
+ 	void sendForgeHistory(uint8_t page) const;
+-	void closeForgeWindow() const;
++	void closeForgeWindow();
++
++	// The forge window a player opened by using an exaltation forge (player:openForge): fusions and transfers are taken
++	// only while it is open and the player is within 3 squares of where it was opened. Converting dust and slivers,
++	// raising the dust limit and the history work anywhere (real Tibia since 14.10)
++	void openForgeSession();
++	bool isForgeSessionOpen() const;
+ 
+ 	void setForgeDusts(uint64_t amount);
+ 	void addForgeDusts(uint64_t amount);
+@@ -1707,6 +1714,8 @@ private:
+ 	uint8_t bossRemoveTimes = 1;
+ 	uint64_t forgeDusts = 0;
+ 	uint64_t forgeDustLevel = 0;
++	bool m_forgeSessionOpen = false;
++	Position m_forgeSessionPosition;
+ 	int64_t lastFailedFollow = 0;
+ 	int64_t skullTicks = 0;
+ 	mutable int64_t m_lastKillTimeCache = 0;
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index c5f110a..180807e 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -10870,6 +10870,12 @@ void Game::playerForgeFuseItems(uint32_t playerId, ForgeAction_t actionType, uin
+ 
+ 	player->updateUIExhausted();
+ 
++	// Only at a forge the player used, and near it: any client can send this message from anywhere
++	if (!player->isForgeSessionOpen()) {
++		player->sendForgeErrorMessage("You can only fuse or transfer items at an exaltation forge.");
++		return;
++	}
++
+ 	uint8_t coreCount = (usedCore ? 1 : 0) + (reduceTierLoss ? 1 : 0);
+ 	auto baseSuccess = static_cast<uint8_t>(g_configManager().getNumber(FORGE_BASE_SUCCESS_RATE));
+ 	if (const auto scopedForgeChance = g_kv().scoped("eventscheduler")->get("forge-chance")) {
+@@ -10901,6 +10907,13 @@ void Game::playerForgeTransferItemTier(uint32_t playerId, ForgeAction_t actionTy
+ 	}
+ 
+ 	player->updateUIExhausted();
++
++	// Only at a forge the player used, and near it (as a fusion)
++	if (!player->isForgeSessionOpen()) {
++		player->sendForgeErrorMessage("You can only fuse or transfer items at an exaltation forge.");
++		return;
++	}
++
+ 	player->forgeTransferItemTier(actionType, donorItemId, tier, receiveItemId, convergence);
+ }
+ 
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 90cf5ba..b313985 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -4072,6 +4072,8 @@ int PlayerFunctions::luaPlayerOpenForge(lua_State* L) {
+ 		return 0;
+ 	}
+ 
++	// (where the forge was used: fusions and transfers are taken near it only, Game::playerForgeFuseItems)
++	player->openForgeSession();
+ 	player->sendOpenForge();
+ 	Lua::pushBoolean(L, true);
+ 	return 1;
