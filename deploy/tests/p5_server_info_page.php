@@ -117,7 +117,8 @@ foreach ($rows as $cells) {
 check(!$missingRows, 'every table row of the file is on the page, its cells in order (' . count($rows) . ' rows)' . ($missingRows ? ': ' . implode(' || ', array_slice($missingRows, 0, 3)) : ''));
 
 // the top: one line, the file's date, a jump bar with a link per section that carries the page's path
-check(str_contains($pageText, 'Updated ' . date('F j, Y', (int)filemtime($file))), 'the intro says "Updated ' . date('F j, Y', (int)filemtime($file)) . '" (the file\'s date)');
+// day first, like every date on the site (owner, wording review 2026-10-04, S-3)
+check(str_contains($pageText, 'Updated ' . date('j F Y', (int)filemtime($file))), 'the intro says "Updated ' . date('j F Y', (int)filemtime($file)) . '" (the file\'s date)');
 $jump = preg_match('~<nav class="lx-jump srv-jump"[^>]*>(.*?)</nav>~s', $page, $j) ? $j[1] : '';
 preg_match_all('~href="([^"]+)"~', $jump, $links);
 check(count($links[1]) === $sections, "the jump bar has a link to each of the $sections sections");
@@ -146,7 +147,8 @@ check(substr_count($page, 'class="srv-tile') >= 10, 'At a glance is shown as pic
 check($experienceRates > 0 && substr_count($page, '<td class="srv-band srv-band--') === $experienceRates, "the $experienceRates experience rates are colour banded");
 check(substr_count($page, '<ul class="lx-check srv-check">') > 0 && substr_count(implode('', preg_match_all('~<ul class="lx-check srv-check">(.*?)</ul>~s', $page, $ul) ? $ul[1] : []), '<li>') === $listItems, "every list item of the file ($listItems) is in a checkmark list");
 check(substr_count($page, 'class="lx-note') === 1 && (bool)preg_match('~class="lx-note srv-important"><b>Important:</b> loyalty is earned with time only~', $page), 'one "Important" note: loyalty is earned with time only');
-check(str_contains($page, 'id="what-differs-from-real-tibia-and-why"') && str_contains($page, '<th scope="col">Real Tibia</th>'), 'the "What differs from real Tibia" table is kept');
+// "the real game" in our own sentences (owner, wording review 2026-10-04): the section and its column say so
+check(str_contains($page, 'id="what-differs-from-the-real-game-and-why"') && str_contains($page, '<th scope="col">The Real Game</th>'), 'the "What differs from the real game" table is kept');
 
 // MyAAC's old pages lead here
 [$s, , $loc] = get('/ots-info');

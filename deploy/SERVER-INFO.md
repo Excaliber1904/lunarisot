@@ -9,13 +9,13 @@ scripts named below. Change the setting first, then this file. `deploy\tests\ser
 
 | | |
 |---|---|
-| World Type | **Optional PvP**: players cannot attack each other or each other's summons (arenas excepted). No skulls, no guild wars on this world |
+| World Type | **Optional PvP**: players can't attack each other or each other's summons, except in arenas. No skulls and no guild wars |
 | Experience | **x50 → x80 → … → x1** by level (table below), **+50% up to level 50** |
 | Skills / Magic Level | **x10** at the start, down to **x2** (tables below) |
 | Loot | **x1** (the normal rate), respawn x1 |
-| Premium | **Free for everyone** (all boats, carpets, spells, promotion). VIP is the paid layer (see VIP) |
+| Premium | **Free for everyone** (all boats, carpets, spells, promotion). VIP is optional and paid (see VIP) |
 | Blessings | **All free up to level 50** |
-| Party Bonus | +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations (real Tibia) |
+| Party Bonus | +20% / +30% / +60% / +100% for 1 / 2 / 3 / 4 or 5 vocations (as in the real game) |
 | Houses | Weekly rent from your bank, lost after 7 days without logging in, 3-day auctions |
 | Server Save | Every day at **06:00 US Eastern**, with a restart |
 | Map and Client | The real map, client 15.11 |
@@ -33,18 +33,19 @@ scripts named below. Change the setting first, then this file. `deploy\tests\ser
 | 301-400 | x12 | | 1201-1400 | x1.2 |
 | 401-500 | x8 | | 1401+ | x1 |
 
-Up to level 400 this is the table of the biggest Global servers; from 401 every stage is 20% slower, for a longer
+Up to level 400 these are the rates of the biggest real-map servers; from 401 every stage is 20% slower, for a longer
 high-level chase and a slower economy. The rate multiplies the monster's experience together with these bonuses:
 
 - **Low level**: +50% up to level 50.
 - **Stamina**: +50% while stamina is between 42:00 and 39:00 ("happy hours"); half experience and **no loot** at 14:00
   and below; nothing at 0.
-- **Boosted creature**: double experience, extra loot and faster respawn for the day's boosted creature (picked like real
-  Tibia: never Hard or Challenging, always one that spawns, no repeat within 30 days; the boosted boss also has no repeat
-  within 30 days and resets everyone's cooldown for it). **Prey**: the prey bonus (list reroll 150 gold per level).
-- **XP boosts** from the store and the daily reward, as in Tibia.
+- **Boosted creature**: double experience, extra loot and faster respawn for the day's boosted creature (picked as in
+  the real game: never Hard or Challenging, always one that spawns, no repeat within 30 days; the boosted boss also has
+  no repeat within 30 days and resets everyone's cooldown for it). **Prey**: the prey bonus (list reroll 150 gold per
+  level).
+- **XP boosts** from the store and the daily reward, as in the real game.
 - **Livestream**: +5% while a level 200+ player streams without a password (`!livestream on`). Viewers log in with the
-  e-mail `@livestream`; the website's Livestreams page lists who is live.
+  e-mail `@livestream`; the [Livestreams](/livestreams) page lists who is live.
   <!-- owner 2026-10-01: Canary's +15% would have been a hidden rate for everyone 200+ -->
 
 
@@ -65,43 +66,45 @@ These also apply to exercise weapons and offline training.
 
 ## Party
 
-Shared experience as in Tibia: +20% (one vocation), +30% (two), +60% (three), +100% (four or five), divided between
-the members. Levels must be within 2/3 of each other.
+Shared experience as in the real game: +20% (one vocation), +30% (two), +60% (three), +100% (four or five), divided
+between the members. The lowest level in the party must be at least two thirds of the highest: a level 150 shares
+with level 100 and up.
 
 ## Death and Blessings
 
-- **Up to level 50** every login gives you all blessings for free (the Adventurer's Blessing, extended from Tibia's
-  level 20): you lose no items and less experience when you die.
-- From level 51: buy blessings from the priests or with `!bless` (Tibia's prices); `!aol` buys an amulet of loss.
+- **Up to level 50** every login gives you all blessings for free (the Adventurer's Blessing, extended from the real
+  game's level 20): you lose no items and less experience when you die.
+- From level 51: buy blessings from the priests or with `!bless` (the real game's prices); `!aol` buys an amulet of
+  loss.
 
 ## Stamina
 
-42 hours, as in Tibia. It refills:
+42 hours, as in the real game. It refills:
 - **Logged out**: after 10 minutes, 1 minute per 3 minutes; between 39:00 and 42:00, 1 minute per 6 minutes
   (so 39:00 → 42:00 takes 18 h 10 min).
 - **Online in a protection zone** (temples, depots, houses): 1 minute per 2 minutes, 1 per 4 minutes above 39:00
-  (1.5 times Tibia's resting-area rate).
+  (1.5 times the real game's resting-area rate).
 
 ## Loyalty
 
 Earned with time only, never bought: **7 loyalty points per day of account age**. Every 360 points give **+5% to all
 skills** (as a share of your skill progress), up to **+50% at 3,600 points** (day 515, about 17 months). The bonus is
-Tibia's own table; at the top it is worth about 4 skill or magic levels. VIP days do not add loyalty. Titles as in
-Tibia ("Scout of Tibia" at 50 points up to "Enlightened of Tibia" at 7,000).
+the real game's own table; at the top it is worth about 4 skill or magic levels. VIP days do not add loyalty. Titles
+as in the real game ("Scout of Tibia" at 50 points up to "Enlightened of Tibia" at 7,000).
 
 ## Houses
 
 - Bought through the **Cyclopedia house auction** in the client. Auctions last **3 days**. No level requirement.
-- **Rent every 7 days**, taken from the owner's bank: a quarter of the house's monthly rent in Tibia (the median house
-  costs 25,000 gold a week). If the bank does not cover it, the owner is told at each server save and loses the house
+- **Rent every 7 days**, taken from the owner's bank: a quarter of the house's monthly rent in the real game (a typical
+  house costs 25,000 gold a week). If the bank does not cover it, the owner is told at each server save and loses the house
   after **7 unpaid server saves**; its items go to the owner's depot.
 - A house is also lost after **7 days without logging in** (**10 days** for VIP accounts).
 - Owners get a message at their next login about due rent or a lost house.
 
 ## VIP
 
-Everyone is premium; VIP is the paid layer, for the whole account, bought with coins in the in-game store (VIP Shop)
-or on the website. Comfort and looks, nothing you can't earn in the game:
+Everyone is premium; VIP is optional and paid, for the whole account, bought with Lunari in the game's Store (VIP Shop)
+or on the website. Comfort, looks and +10% experience, nothing you can't earn in the game:
 
 - **+10% experience** from monsters (shown in the client's experience rate)
 - **Exercise weapons train 10% faster**
@@ -111,7 +114,7 @@ or on the website. Comfort and looks, nothing you can't earn in the game:
   yours while VIP lasts
 - Others see "He is VIP." when they look at you; `!checkvip` shows your VIP time
 
-VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do not add loyalty.
+VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 Lunari). VIP days do not add loyalty.
 
 ## Quality of Life
 
@@ -119,7 +122,7 @@ VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 coins). VIP days do
   settings. Off by default.
 - Gold stays gold: no automatic bank deposit (use the gold pouch and the bank).
 - Prey, task hunting, bestiary, bosstiary, daily reward, boosted creature and boss, forge, Wheel of Destiny, weapon
-  proficiency: as in Tibia.
+  proficiency: as in the real game.
 - Idle characters are logged out after 15 minutes.
 - Spells come with your level: you learn your vocation's spells automatically when you reach their level, with no
   teacher to visit and no gold to pay. When you level up, the game tells you which new spells you can use. Spells from
@@ -136,14 +139,15 @@ the rates at your level, the free blessings and the commands to know.
 `!serverinfo`, `!commands`, `!online`, `!uptime`, `!autoloot on|all|off`, `!bless`, `!aol`, `!balance`,
 `!deposit`, `!withdraw`, `!transfer`, `!flask`, `!refill`, `!hiddenshop`, `!livestream`, `!time`, `!checktaint`,
 `!checkvip`;
-guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in the game explains each one.
+guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. What each one does: the [Commands](/commands) page, or
+`!commands` in the game.
 
-## What Differs from Real Tibia (and Why)
+## What Differs from the Real Game (and Why)
 
-| | Real Tibia | Here | Why |
+| | The Real Game | Here | Why |
 |---|---|---|---|
-| Rates | x1 | Stages x80 → x1 | A fast, modern Global server |
-| Premium | Paid | Free for everyone | The paid layer is VIP (comfort, no power you can't earn) |
+| Rates | x1 | Stages x80 → x1 | A fast, modern real-map server |
+| Premium | Paid | Free for everyone | VIP is the optional paid part (comfort, no power you can't earn) |
 | Adventurer's Blessing | Up to level 20 | Up to level 50 | Fewer frustrating early deaths |
 | Stamina in Protection Zones | 1 per 3 min (with a daily-reward streak) | 1 per 2 min, always | Faster server |
 | House Rent | Monthly | Weekly, a quarter of the monthly price | Inactive owners' houses come free sooner |
@@ -153,4 +157,5 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. `!commands` in 
 | Autoloot | No | Opt-in `!autoloot` | Fewer reasons to use a bot |
 | Spells | Bought from NPCs | Known from their level on | Less running around |<!-- owner, D29 -->
 
-Everything else (quests, NPCs, monsters, spells, skills, death, market) follows Tibia.
+Everything else (monsters, skills, death, the market) follows the real game. Quests and NPCs are being checked one by
+one: the [Changelog](/change-log) lists every fix.

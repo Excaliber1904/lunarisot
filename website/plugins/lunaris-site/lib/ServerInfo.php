@@ -117,7 +117,7 @@ final class ServerInfo
 		$options = '';
 		foreach ($doc['sections'] as $section) {
 			[$kind, $id] = self::icon($section['title'], self::SECTION_ICONS);
-			// short labels: "What differs from real Tibia (and why)" -> "What differs from real Tibia"
+			// short labels: "What Differs from the Real Game (and Why)" -> "What Differs from the Real Game"
 			$label = trim((string)preg_replace('/\s*\([^()]*\)/', '', $section['title'])) ?: $section['title'];
 			$jump .= '<a href="' . Markdown::e($here . '#' . $section['id']) . '">' . $picture($kind, $id, 24) . '<span>' . Markdown::inline($label) . '</span></a>';
 			$options .= '<option value="' . Markdown::e($section['id']) . '">' . Markdown::e(Markdown::plain($label)) . '</option>';
@@ -128,7 +128,7 @@ final class ServerInfo
 		$pick = '<p class="srv-pick" hidden><label class="srv-pick__label" for="srv-pick">Jump to a Section</label>'
 			. '<select class="srv-pick__select" id="srv-pick"><option value="">Choose a section</option>' . $options . '</select></p>';
 		$intro = '<p class="srv-lead">Every rate and rule on ' . Markdown::e($env['server']) . ', in one place. In the game, <code>!serverinfo</code> shows the same values.</p>'
-			. '<p class="srv-updated">Updated ' . Markdown::e(date('F j, Y', $env['updated'])) . '</p>' . $jump . $pick;
+			. '<p class="srv-updated">Updated ' . Markdown::e(date('j F Y', $env['updated'])) . '</p>' . $jump . $pick; // day first (wording review S-3)
 		$html = $box(Markdown::inline($doc['title'] !== '' ? $doc['title'] : 'Rates and rules'), $intro, 'top');
 
 		// ---------------------------------------------------------------------------------------- the sections
