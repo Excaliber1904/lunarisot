@@ -203,11 +203,12 @@ not to undo one player's problem.
    (`rclone copy r2:lunarisot-backups/vps1/canary-2026-12-20-0620.sql.gz.enc /root/`).
 2. Check it without changing anything: `sudo /opt/tibiaot/setup/restore.sh --dry-run <file>` (or `latest`). It must say
    `Check: OK`.
-3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It writes a safety dump
-   of the current database first (`backups/pre-restore-<time>.sql.gz`), stops cron, the game server (players are saved
-   and kicked), the login server and the website's PHP, replaces the database, checks every table is there and starts
+3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It stops cron, the game
+   server (players are saved and kicked), the login server and the website's PHP, writes a safety dump of the database
+   as they left it (`backups/pre-restore-<time>.sql.gz`), replaces the database, checks every table is there and starts
    everything again.
-4. If it stops with an error, everything stays stopped and it prints the command that puts the safety dump back.
+4. If the safety dump fails, nothing is changed and everything is started again. If a later step fails, everything
+   stays stopped and it prints the command that puts the safety dump back.
 5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install; (b) put the key from your
    password manager into `/etc/tibiaot/offsite.key`, set up rclone (Backups, step 2) and download the newest
    `secrets-*.tar.gz.enc` and `canary-*.sql.gz.enc`; (c) decrypt the secrets

@@ -159,13 +159,24 @@ check "$(ok grep -q 'must not be the live one' <<<"$out")" "the drill refuses to
 : > "$CALLS"
 out="$(TIBIAOT_SKIP_ROOT_CHECK=1 bash "$RESTORE" --yes "$good" 2>&1)"; code=$?
 check "$(ok test "$code" -eq 0)" "--yes restores ($code)"
-first="$(grep -nE '^(mariadb-dump|systemctl stop|mariadb -e DROP)' "$CALLS" | head -n 1)"
-check "$(ok grep -q '^[0-9]*:mariadb-dump .*--single-transaction.* canary$' <<<"$first")" "step 1: a safety dump of the current database before anything is stopped or dropped ($first)"
-order="$(grep -oE 'systemctl (stop|start) [a-z0-9.-]+|mariadb -e DROP DATABASE|mariadb import' "$CALLS" | tr '\n' ',')"
-check "$(ok test "$order" = 'systemctl stop cron,systemctl stop tibiaot-canary,systemctl stop tibiaot-login,systemctl stop php8.3-fpm.service,mariadb -e DROP DATABASE,mariadb import,systemctl start php8.3-fpm.service,systemctl start tibiaot-login,systemctl start tibiaot-canary,systemctl start cron,')" "stop cron, game, login, PHP; replace; start them again ($order)"
+check "$(ok grep -q '^mariadb-dump .*--single-transaction.* canary$' "$CALLS")" 'the safety dump is one consistent snapshot of the live database'
+order="$(grep -oE 'systemctl (stop|start) [a-z0-9.-]+|mariadb-dump|mariadb -e DROP DATABASE|mariadb import' "$CALLS" | tr '\n' ',')"
+check "$(ok test "$order" = 'systemctl stop cron,systemctl stop tibiaot-canary,systemctl stop tibiaot-login,systemctl stop php8.3-fpm.service,mariadb-dump,mariadb -e DROP DATABASE,mariadb import,systemctl start php8.3-fpm.service,systemctl start tibiaot-login,systemctl start tibiaot-canary,systemctl start cron,')" "stop cron, game (it saves), login, PHP; then the safety dump; replace; start them again ($order)"
 check "$(ok test -n "$(find "$DIR" -name 'pre-restore-*.sql.gz')")" 'the safety dump is kept in the backups folder'
 # shellcheck disable=SC2016 # the backticks are SQL's, matched as they are
 check "$(ok grep -q 'DROP DATABASE IF EXISTS `canary`; CREATE DATABASE `canary`' "$CALLS")" 'the live database is recreated before the import'
+
+# a safety dump that fails: nothing is dropped and everything is started again
+: > "$CALLS"
+out="$(TIBIAOT_SKIP_ROOT_CHECK=1 FAKE_DUMP=short bash "$RESTORE" --yes "$good" 2>&1)"; code=$?
+check "$(ok test "$code" -ne 0)" "a safety dump cut short stops the restore ($code)"
+check "$(ok bash -c "! grep -q 'DROP DATABASE' '$CALLS' && ! grep -q 'mariadb import' '$CALLS'")" '... the live database is not touched'
+started="$(grep -oE 'systemctl start [a-z0-9.-]+' "$CALLS" | tr '\n' ',')"
+check "$(ok test "$started" = 'systemctl start php8.3-fpm.service,systemctl start tibiaot-login,systemctl start tibiaot-canary,systemctl start cron,')" "... everything is started again ($started)"
+check "$(ok grep -q 'nothing was changed' <<<"$out")" '... and it says nothing was changed'
+bad=0
+for f in "$DIR"/pre-restore-*.sql.gz; do [[ -e "$f" ]] || continue; gzip -dc "$f" | tail -n 1 | grep -q '^-- Dump completed' || bad=$((bad + 1)); done
+check "$(ok test "$bad" -eq 0)" "... and the incomplete safety dump is not kept ($bad)"
 
 # a failed import leaves everything stopped and says how to go back
 : > "$CALLS"

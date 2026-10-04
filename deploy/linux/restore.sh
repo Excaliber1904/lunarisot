@@ -10,10 +10,11 @@
 # <file>: a dump in /opt/tibiaot/backups (canary-*.sql.gz or pre-restore-*.sql.gz), "latest" (the newest canary-*),
 # or an off-site copy (*.sql.gz.enc, decrypted with /etc/tibiaot/offsite.key; keep that key off the server too).
 #
-# The real restore refuses without --yes. It checks the file, writes a safety dump of the current database
-# (backups/pre-restore-<time>.sql.gz), stops cron (MyAAC's jobs, the Discord bridge, the health check), the game server
-# (which saves first), the login server and the website's PHP, replaces the database with the dump, checks it and
-# starts everything again. If a step fails it leaves the services stopped and says how to go back (the safety dump).
+# The real restore refuses without --yes. It checks the file, stops cron (MyAAC's jobs, the Discord bridge, the health
+# check), the game server (which saves every player first), the login server and the website's PHP, writes a safety
+# dump of the database as they left it (backups/pre-restore-<time>.sql.gz; if that fails, everything is started again
+# and nothing was changed), replaces the database with the dump, checks it and starts everything again. If a later step
+# fails it leaves the services stopped and says how to go back (the safety dump).
 # deploy/DEPLOY.md, "Restore" and "Restore drill". Test overrides (deploy/tests/backup-restore-check.ps1):
 # TIBIAOT_BACKUP_DIR, TIBIAOT_ROOT, TIBIAOT_DB_NAME, TIBIAOT_MYSQL_DEFAULTS, TIBIAOT_OFFSITE_KEY, TIBIAOT_DRILL_DB,
 # TIBIAOT_SKIP_ROOT_CHECK.
@@ -142,16 +143,26 @@ systemctl_do() { systemctl "$@" || echo "WARNING: systemctl $* failed" >&2; }
 PHP_FPM="$(systemctl list-units --type=service --all --no-legend 'php*-fpm.service' 2>/dev/null | awk '{print $1}' | head -n 1 || true)"
 STAMP="$(date +%Y-%m-%d-%H%M%S)"
 SAFETY="$DIR/pre-restore-$STAMP.sql.gz"
+start_all() {
+	[[ -n "$PHP_FPM" ]] && systemctl_do start "$PHP_FPM"
+	systemctl_do start tibiaot-login
+	systemctl_do start tibiaot-canary
+	systemctl_do start cron
+}
 echo "Restore: $FILE into the live database $DB"
-echo "Step 1:  a safety dump of the current database: $SAFETY"
-(umask 077; mariadb-dump "${MYSQL_OPTS[@]}" --single-transaction --quick --routines --triggers --default-character-set=utf8mb4 "$DB" | gzip > "$SAFETY") \
-	|| die "the safety dump failed: nothing was changed"
-gzip -dc "$SAFETY" | tail -n 1 | grep -q '^-- Dump completed' || die "the safety dump is incomplete: nothing was changed"
-echo "Step 2:  stopping cron, the game server (it saves first), the login server and the website's PHP"
+# Stopped first: Canary saves every online player when it stops, and the safety dump must have that last save
+echo "Step 1:  stopping cron, the game server (it saves every player first), the login server and the website's PHP"
 systemctl_do stop cron
 systemctl_do stop tibiaot-canary
 systemctl_do stop tibiaot-login
 [[ -n "$PHP_FPM" ]] && systemctl_do stop "$PHP_FPM"
+echo "Step 2:  a safety dump of the database as the game left it: $SAFETY"
+if ! (umask 077; mariadb-dump "${MYSQL_OPTS[@]}" --single-transaction --quick --routines --triggers --default-character-set=utf8mb4 "$DB" | gzip > "$SAFETY") \
+	|| ! gzip -dc "$SAFETY" | tail -n 1 | grep -q '^-- Dump completed'; then
+	rm -f "$SAFETY" # never left where it could be taken for a good one
+	start_all
+	die "the safety dump failed or is incomplete: nothing was changed, everything was started again"
+fi
 back() {
 	echo "The services stay stopped. To go back to the database as it was before this restore:" >&2
 	echo "  sudo $0 --yes $SAFETY" >&2
@@ -172,8 +183,5 @@ if [[ "$n" != "$TABLES" ]]; then
 	die "$n tables after the restore, the dump has $TABLES"
 fi
 echo "Step 4:  $n tables restored; starting everything again"
-[[ -n "$PHP_FPM" ]] && systemctl_do start "$PHP_FPM"
-systemctl_do start tibiaot-login
-systemctl_do start tibiaot-canary
-systemctl_do start cron
+start_all
 echo "Done. The safety dump of the database before the restore: $SAFETY"
