@@ -1,0 +1,109 @@
+UIWidget
+  anchors.fill: parent
+  visible: false
+  // Lunaris Client (options-lunaris.diff, owner D70): real 15.11's Misc. > Gameplay. Auto Chase Off is OTClient's
+  // autoChaseOverride (it was on the Controls and Misc. pages, twice); Quick Loot Nearby Corpses picks the quick loot's
+  // kind (modules/game_interface); Auto Loot is the server's !autoloot setting (extended opcode 103); Exiva opens the
+  // window that already sends the server your choice. Allow All to Inspect Me waits for the engine work (the server
+  // answers no other character yet; in the tracker)
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    height: 22
+
+    OptionCheckBoxMarked
+      id: autoChaseOverride
+      !text: tr('Auto Chase Off')
+      !tooltip: tr('On: a step of your own while you attack in Chase mode switches\nto Stand, so you are not pulled after your target.')
+
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 22
+
+    OptionCheckBoxMarked
+      id: quickLootNearby
+      !text: tr('Quick Loot Nearby Corpses')
+      !tooltip: tr('On: looting a corpse next to you loots every corpse around\nyou; a corpse farther away loots every corpse on its square.\nOff: only the corpse you click is looted.')
+
+  // (Auto Loot is the server's own setting, the same as !autoloot: options.lua asks for it and changes it)
+  SmallReversedQtPanel
+    id: autoLootRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 32
+
+    Label
+      id: autoLootLabel
+      !text: tr('Auto Loot:')
+      anchors.left: parent.left
+      margin-left: 18
+      color: #c0c0c0ff
+      anchors.verticalCenter: parent.verticalCenter
+
+    QtComboBox
+      id: autoLootMode
+      width: 170
+      margin-left: 10
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      mouse-scroll: false
+
+    UIWidget
+      id: toolTipWidget
+      image-source: /images/icons/show_gui_help_grey
+      size: 12 12
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 3
+      !tooltip: tr('Your kills are looted by themselves into your loot containers.\nMonsters and Bosses: bosses too. The same as saying !autoloot.')
+
+    Label
+      id: autoLootNote
+      anchors.left: autoLootMode.right
+      anchors.right: toolTipWidget.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+      margin-right: 10
+      color: #8f8f8f
+
+  Label
+    id: privacyHeading
+    anchors.left: parent.left
+    anchors.top: prev.bottom
+    margin-top: 14
+    margin-left: 2
+    color: #dfdfdf
+    !text: tr('Privacy')
+
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 5
+    height: 32
+
+    QtButton
+      id: exivaButton
+      !text: tr('Who Can Find Me...')
+      width: 150
+      height: 20
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      @onClick: modules.client_options.openExivaOptions()
+
+    Label
+      id: exivaText
+      anchors.left: parent.left
+      anchors.right: exivaButton.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 18
+      margin-right: 10
+      color: #c0c0c0ff
+      !text: tr('Who may find you with Find Person (exiva).')

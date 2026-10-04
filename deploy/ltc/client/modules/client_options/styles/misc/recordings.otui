@@ -1,0 +1,116 @@
+UIWidget
+  anchors.fill: parent
+  visible: false
+  // Lunaris Client (options-lunaris.diff, owner D71): how to keep a great moment as a video. The client records
+  // nothing itself: Windows' Game Bar, the graphics card's own tool or OBS do it, and the videos stay on the player's
+  // computer. The card for the graphics card shows only for NVIDIA or AMD (options.lua)
+  Label
+    id: recordingsIntro
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 6
+    margin-right: 6
+    text-wrap: true
+    text-auto-resize: true
+    color: #c0c0c0ff
+    !text: tr('The client has no recorder of its own. These free tools keep the last moments of play when you press a key, and the videos stay on your computer.')
+
+  SmallReversedQtPanel
+    id: gameBarCard
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 10
+    height: 88
+
+    Label
+      id: gameBarTitle
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 10
+      margin-top: 6
+      color: #dfdfdf
+      !text: tr('Windows Game Bar')
+
+    Label
+      id: gameBarText
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: prev.bottom
+      margin-left: 10
+      margin-right: 10
+      margin-top: 4
+      text-wrap: true
+      text-auto-resize: true
+      color: #c0c0c0ff
+      !text: tr('Switch on "Record what happened" once, then Win+Alt+G saves the last moments. Win+G opens the bar.')
+
+    QtButton
+      id: gameBarButton
+      !text: tr('Open the Windows Settings')
+      width: 170
+      height: 20
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 6
+      margin-bottom: 5
+      @onClick: modules.client_options.openGameBarSettings()
+
+  SmallReversedQtPanel
+    id: gpuCard
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 60
+
+    Label
+      id: gpuTitle
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 10
+      margin-top: 6
+      color: #dfdfdf
+
+    Label
+      id: gpuText
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: prev.bottom
+      margin-left: 10
+      margin-right: 10
+      margin-top: 4
+      text-wrap: true
+      text-auto-resize: true
+      color: #c0c0c0ff
+
+  SmallReversedQtPanel
+    id: obsCard
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 60
+
+    Label
+      id: obsTitle
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 10
+      margin-top: 6
+      color: #dfdfdf
+      !text: tr('OBS Studio')
+
+    Label
+      id: obsText
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: prev.bottom
+      margin-left: 10
+      margin-right: 10
+      margin-top: 4
+      text-wrap: true
+      text-auto-resize: true
+      color: #c0c0c0ff
+      !text: tr('Free, with more choices: its Replay Buffer keeps the last moments for a key you choose (obsproject.com).')

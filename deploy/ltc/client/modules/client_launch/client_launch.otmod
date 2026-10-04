@@ -6,6 +6,8 @@ Module
   // autoload: init.lua ends with LunarisLaunch.start(loadModules)
   reloadable: false
   sandboxed: false
-  scripts: [ keys, rsa, feed, ui_steps, ui, launch ]
+  scripts: [ keys, rsa, feed, ui_steps, ui, launch, repair ]
   @onLoad: LunarisLaunch.init()
-  @onUnload: LunarisLaunch.terminate()
+  @onUnload: |
+    LunarisRepair.terminate()
+    LunarisLaunch.terminate()

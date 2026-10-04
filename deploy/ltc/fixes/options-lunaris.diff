@@ -1,0 +1,2345 @@
+diff --git a/modules/client_entergame/characterlist.lua b/modules/client_entergame/characterlist.lua
+index 5d6a55a..e580224 100644
+--- a/modules/client_entergame/characterlist.lua
++++ b/modules/client_entergame/characterlist.lua
+@@ -57,6 +57,11 @@ local SHOW_PREMIUM_WIDGETS = true
+ local autoReconnectButton
+ local autoReconnectEvent
+ local lastLogout = 0
++-- Lunaris Client (options-lunaris.diff): the reconnect's tries so far (it waits longer each time), a character switch
++-- under way, and the engine's two logouts (wrapped in init: OTClient 4.1 never sends the onLogout this module waits for)
++local reconnectTries = 0
++local switchingCharacter = false
++local realSafeLogout, realForceLogout
+ local function removeAutoReconnectEvent() --prevent
+     if autoReconnectEvent then
+         removeEvent(autoReconnectEvent)
+@@ -376,6 +381,7 @@ local function tryLogin(charInfo, tries)
+ 
+     if g_game.isOnline() then
+         if tries == 1 then
++            switchingCharacter = true
+             g_game.safeLogout()
+ 			if loginEvent then
+ 				removeEvent(loginEvent)
+@@ -389,6 +395,7 @@ local function tryLogin(charInfo, tries)
+     end
+ 
+     CharacterList.hide()
++    switchingCharacter = false
+ 
+     -- Lunaris Client (login-tokens.diff): the game gets the session key only; no password is kept after the login
+     g_game.loginWorld(G.account, '', charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
+@@ -609,6 +616,23 @@ function CharacterList.init()
+     connect(g_game, {
+         onLogout = onLogout
+     })
++    connect(g_game, {
++        onGameStart = onLunarisGameStart
++    })
++    -- Lunaris Client (options-lunaris.diff): a logout the player asks for (the logout button, Exit, the death window's
++    -- Ok, the Helper) is noted, so the reconnect never undoes it and Stay Logged In for Session can tell it from a lost
++    -- connection (OTClient 4.1's C++ never sends onLogout)
++    if not realSafeLogout then
++        realSafeLogout, realForceLogout = g_game.safeLogout, g_game.forceLogout
++        g_game.safeLogout = function(...)
++            onLogout()
++            return realSafeLogout(...)
++        end
++        g_game.forceLogout = function(...)
++            onLogout()
++            return realForceLogout(...)
++        end
++    end
+ 
+     if G.characters then
+         CharacterList.create(G.characters, G.characterAccount)
+@@ -640,6 +664,13 @@ function CharacterList.terminate()
+     disconnect(g_game, {
+         onLogout = onLogout
+     })
++    disconnect(g_game, {
++        onGameStart = onLunarisGameStart
++    })
++    if realSafeLogout then
++        g_game.safeLogout, g_game.forceLogout = realSafeLogout, realForceLogout
++        realSafeLogout, realForceLogout = nil, nil
++    end
+ 
+     if charactersWindow then
+         resetUIReferences()
+@@ -908,6 +939,16 @@ function CharacterList.hide(showLogin)
+ end
+ 
+ function CharacterList.showAgain()
++    -- Lunaris Client (options-lunaris.diff, owner D70): Stay Logged In for Session (real Tibia's option, on at first).
++    -- Off, a logout the player asked for ends the session as well: the login screen comes instead of the character
++    -- list. A lost connection never does (the list and the reconnect stay), nor a switch to another character
++    local options = modules.client_options
++    if not switchingCharacter and lastLogout + 5000 > g_clock.millis() and options and options.getOption
++        and options.getOption('stayLoggedIn') == false then
++        G.sessionKey = nil
++        CharacterList.hide(true)
++        return
++    end
+     if characterList and characterList:hasChildren() then
+         CharacterList.show()
+         scheduleAutoReconnect()
+@@ -1058,6 +1099,12 @@ function onLogout()
+     lastLogout = g_clock.millis()
+ end
+ 
++-- Lunaris Client (options-lunaris.diff): in the game again, the reconnect's next wait is the short one
++function onLunarisGameStart()
++    reconnectTries = 0
++    switchingCharacter = false
++end
++
+ -- Lunaris Client (D46): the Helper says no after the server's idle logout and for a character away from keyboard
+ -- and mouse for 15 minutes or more that was not training, so reconnecting never undoes the idle logout
+ function lunarisReconnectBlocked()
+@@ -1066,12 +1113,18 @@ function lunarisReconnectBlocked()
+ end
+ 
+ function scheduleAutoReconnect()
+-    if not g_settings.getBoolean('autoReconnect') or lastLogout + 2000 > g_clock.millis() or lunarisReconnectBlocked() then
++    -- (a logout the player asked for within the last 5 seconds: never undone; the logout can take a moment)
++    if not g_settings.getBoolean('autoReconnect') or lastLogout + 5000 > g_clock.millis() or lunarisReconnectBlocked() then
+         return
+     end
+ 
+     removeAutoReconnectEvent()
+-    autoReconnectEvent = scheduleEvent(executeAutoReconnect, 2500)
++    -- Lunaris Client (options-lunaris.diff): 2.5 seconds, then 5, 10, 20 and at most 30 between tries, each up to a
++    -- fifth shorter or longer (players cut off together do not all knock at once); short again once in the game
++    local wait = math.min(30000, 2500 * 2 ^ reconnectTries)
++    reconnectTries = reconnectTries + 1
++    wait = math.floor(wait * (0.8 + 0.4 * ((g_clock.millis() % 997) / 997)))
++    autoReconnectEvent = scheduleEvent(executeAutoReconnect, wait)
+ end
+ 
+ function executeAutoReconnect()
+diff --git a/modules/client_options/data_options.lua b/modules/client_options/data_options.lua
+index 8bd8c2e..c898d1f 100644
+--- a/modules/client_options/data_options.lua
++++ b/modules/client_options/data_options.lua
+@@ -155,6 +155,15 @@ return {
+     returnDisablesChat                = false,
+     smartWalk                         = false,
+     autoChaseOverride                 = true,
++    -- Lunaris Client (options-lunaris.diff, owner D70): real Tibia's options, each working end to end. A step into a
++    -- wall turns the character (game_walk); the store and stowing ask first (game_store, game_interface); a logout
++    -- keeps the session for the character list unless switched off (client_entergame); Quick Loot takes the corpses
++    -- around the character (game_interface)
++    alwaysTurnOnWall                  = true,
++    askBeforeBuying                   = true,
++    askBeforeStowing                  = true,
++    stayLoggedIn                      = true,
++    quickLootNearby                   = true,
+     talkOnRightClick                  = false,
+     moveStack                         = false,
+     showStatusMessagesInConsole       = true,
+@@ -199,11 +208,11 @@ return {
+         action = function(value, options, controller, panels, extraWidgets)
+             local text, v = value, value
+             if value <= 0 or value >= 501 then
+-                text = 'max'
++                text = 'Max'
+                 v = 0
+             end
+ 
+-            panels.graphicsPanel:recursiveGetChildById('backgroundFrameRate'):setText(tr('Game framerate limit: %s', text))
++            panels.graphicsPanel:recursiveGetChildById('backgroundFrameRate'):setText(tr('Frame Rate Limit: %s', text))
+             g_app.setMaxFps(v)
+         end
+     },
+@@ -312,7 +321,7 @@ return {
+         value = 100,
+         action = function(value, options, controller, panels, extraWidgets)
+             panels.generalPanel:recursiveGetChildById('walkTurnDelay'):setText(string.format(
+-                'Walk delay after turn: %sms',
++                'Walk Delay After Turning: %s ms',
+                 value))
+         end
+     },
+@@ -320,7 +329,7 @@ return {
+         value = 50,
+         action = function(value, options, controller, panels, extraWidgets)
+             panels.generalPanel:recursiveGetChildById('walkTeleportDelay'):setText(string.format(
+-                'Walk delay after teleport: %sms',
++                'Walk Delay After a Teleport: %s ms',
+                 value))
+         end
+     },
+@@ -328,15 +337,14 @@ return {
+         value = 50,
+         action = function(value, options, controller, panels, extraWidgets)
+             panels.generalPanel:recursiveGetChildById('walkStairsDelay'):setText(string.format(
+-                'Walk delay after floor change: %sms',
++                'Walk Delay After a Floor Change: %s ms',
+                 value))
+         end
+     },
++    -- (the old Hotkeys Manager's delay: its row is gone from the Controls page, General Hotkeys and the action bars
++    -- do its work; game_hotkeys still reads the value)
+     hotkeyDelay                       = {
+         value = 70,
+-        action = function(value, options, controller, panels, extraWidgets)
+-            panels.generalPanel:recursiveGetChildById('hotkeyDelay'):setText(string.format('Hotkey delay: %sms', value))
+-        end
+     },
+     crosshair                         = {
+         value = 'default',
+@@ -457,21 +465,6 @@ return {
+             panels.gameMapPanel:setFloorFading(tonumber(value))
+         end
+     },
+-    asyncTxtLoading                   = {
+-        value = false,
+-        action = function(value, options, controller, panels, extraWidgets)
+-            if g_game.isUsingProtobuf() then
+-                value = true
+-            elseif g_app.isEncrypted() then
+-                local asyncWidget = panels.graphicsPanel:recursiveGetChildById('asyncTxtLoading')
+-                asyncWidget:setEnabled(false)
+-                asyncWidget:setChecked(false)
+-                return
+-            end
+-
+-            g_app.setLoadingAsyncTexture(value)
+-        end
+-    },
+     hudScale                          = {
+         event = nil,
+         value = g_platform.isMobile() and 2 or 0,
+@@ -612,9 +605,6 @@ return {
+             modules.game_healthcircle.setCircleOpacity(bar:recursiveGetChildById('valueBar'):getValue() / 100)
+         end
+     },
+-    profile                           = {
+-        value = 1,
+-    },
+     rightJoystick                     = {
+         value = false,
+         action = function(value, options, controller, panels, extraWidgets)
+@@ -664,7 +654,6 @@ return {
+             end, 100)
+         end
+     },
+-    showExpiryOnUnusedItems           = true,
+     framesRarity                      = {
+         value = 'frames',
+         event = nil,
+diff --git a/modules/client_options/options.lua b/modules/client_options/options.lua
+index c9e03c3..e6555c0 100644
+--- a/modules/client_options/options.lua
++++ b/modules/client_options/options.lua
+@@ -1,4 +1,7 @@
+ local options = dofile("data_options")
++-- Lunaris Client (options-lunaris.diff, owner D70): each option's first value, kept before the saved ones load (Reset
++-- Page, Reset All Options)
++local defaults = {}
+ panels = {
+     generalPanel = nil,
+     graphicsPanel = nil,
+@@ -64,18 +67,22 @@ local buttons = { {
+         open = "UI_Sounds"
+     }} ]]
+ }, {
++    -- Lunaris Client (options-lunaris.diff, owner D70, D71): Gameplay (real 15.11's page), Screenshots (added by
++    -- game_notifications, before the pages marked last), Recordings and Help
+     text = "Misc.",
+     icon = "/images/icons/icon_misc",
+     open = "misc",
+-    subCategories = { --[[ {
+-        text = "GamePlay",
+-        open = "GamePlay"
+-    },  {
+-        text = "Screenshots",
+-        open = "Screenshots"
+-    }, ]] {
++    subCategories = { {
++        text = "Gameplay",
++        open = "gameplay"
++    }, {
++        text = "Recordings",
++        open = "recordings",
++        last = true
++    }, {
+         text = "Help",
+-        open = "miscHelp"
++        open = "miscHelp",
++        last = true
+     } }
+ } }
+ 
+@@ -132,7 +139,7 @@ local function setupComboBox()
+     mouseControlModeCombobox:addOption('Left Smart-Click', 2)
+ 
+     lootControlModeCombobox:addOption('Loot: Right', 0)
+-    lootControlModeCombobox:addOption('Loot: SHIFT+Right', 1)
++    lootControlModeCombobox:addOption('Loot: Shift+Right', 1)
+     lootControlModeCombobox:addOption('Loot: Left', 2)
+     
+     lootControlModeCombobox.onOptionChange = function(comboBox, option)
+@@ -172,16 +179,6 @@ local function setupComboBox()
+         setOption('framesRarity', comboBox:getCurrentOption().data)
+     end
+ 
+-    local profileCombobox = panels.misc:recursiveGetChildById('profile')
+-
+-    for i = 1, 10 do
+-        profileCombobox:addOption(tostring(i), i)
+-    end
+-
+-    profileCombobox.onOptionChange = function(comboBox, option)
+-        setOption('profile', comboBox:getCurrentOption().data)
+-    end
+-
+     for _, preset in ipairs(Keybind.presets) do
+         listKeybindsPanel:addOption(preset)
+     end
+@@ -272,8 +269,343 @@ local function setup()
+         parent:setHeight(0)
+         parent:setMarginTop(0)
+     end
++
++    attachInfoCards(controller.ui.optionsTabContent)
++end
++
++-- Lunaris Client (options-lunaris.diff, owner D70, D71) -------------------------------------------------------------
++
++-- (i): our own card on a click, with the tooltip's words (a tooltip needs a mouse to hover over it)
++local infoCard
++local function closeInfoCard()
++    if infoCard and not infoCard:isDestroyed() then
++        infoCard:destroy()
++    end
++    infoCard = nil
++end
++
++local function showInfoCard(icon)
++    if infoCard and infoCard.icon == icon then
++        closeInfoCard()
++        return true
++    end
++    closeInfoCard()
++    local text = icon:getTooltip()
++    if text == '' and icon:getParent() then
++        text = icon:getParent():getTooltip()
++    end
++    if text == '' then
++        return true
++    end
++    local card = g_ui.createWidget('OptionInfoCard', rootWidget)
++    infoCard = card
++    card.icon = icon
++    local label = card:getChildById('text')
++    label:setTextWrap(true)
++    label:setWidth(300)
++    label:setText(text)
++    label:resizeToText()
++    card:setSize({ width = label:getWidth() + 20, height = label:getHeight() + 16 })
++    local r = icon:getRect()
++    local x = math.max(4, math.min(rootWidget:getWidth() - card:getWidth() - 4, r.x + r.width - card:getWidth()))
++    local y = r.y + r.height + 4
++    if y + card:getHeight() > rootWidget:getHeight() - 4 then
++        y = math.max(4, r.y - card:getHeight() - 4)
++    end
++    card:setPosition({ x = x, y = y })
++    -- a click anywhere else or Escape closes it (after the click: a card is not destroyed in its own event)
++    card.onFocusChange = function(_, focused)
++        if not focused then
++            addEvent(function()
++                if infoCard == card then
++                    closeInfoCard()
++                end
++            end)
++        end
++    end
++    card.onKeyPress = function(_, keyCode)
++        if keyCode == KeyEscape then
++            addEvent(closeInfoCard)
++            return true
++        end
++        return false
++    end
++    card:raise()
++    card:focus()
++    return true
++end
++
++-- every (i) of a page: the card on a click, and the words on hover too
++function attachInfoCards(widget)
++    for _, child in ipairs(widget:getChildren()) do
++        if child:getId():sub(1, 13) == 'toolTipWidget' then
++            if child:getTooltip() == '' and child:getParent() then
++                child:setTooltip(child:getParent():getTooltip())
++            end
++            child:setPhantom(false)
++            child.onClick = showInfoCard
++        end
++        attachInfoCards(child)
++    end
++end
++
++-- the options a page shows, by their widgets' ids (a few comboboxes have ids of their own)
++local OPTION_OF_WIDGET = { frames = 'framesRarity' }
++local function pageOptions(page)
++    local keys = {}
++    if page then
++        for key in pairs(defaults) do
++            if page:recursiveGetChildById(key) then
++                keys[#keys + 1] = key
++            end
++        end
++        for id, key in pairs(OPTION_OF_WIDGET) do
++            if page:recursiveGetChildById(id) then
++                keys[#keys + 1] = key
++            end
++        end
++    end
++    return keys
++end
++
++-- the comboboxes show their options' values again (after a reset: without sending a change of their own)
++local COMBOBOX_OF_OPTION = { mouseControlMode = 'mouseControlMode', lootControlMode = 'lootControlMode', crosshair = 'crosshair',
++    antialiasingMode = 'antialiasingMode', floorViewMode = 'floorViewMode', framesRarity = 'frames' }
++local function syncComboBoxes()
++    for key, id in pairs(COMBOBOX_OF_OPTION) do
++        for _, name in ipairs({ 'generalPanel', 'interface', 'graphicsPanel', 'graphicsEffectsPanel' }) do
++            local box = panels[name] and panels[name]:recursiveGetChildById(id)
++            if box and box.setCurrentOptionByData and options[key] then
++                box:setCurrentOptionByData(options[key].value, true)
++            end
++        end
++    end
++end
++
++local function screenshotsPage()
++    local notifications = modules.game_notifications
++    return notifications and notifications.getOptionPanel and notifications.getOptionPanel() or nil
+ end
+ 
++-- This Device: Remember Me on this computer, and its Forget button
++function updateDevicePanel()
++    local page = panels.misc
++    if not page then
++        return
++    end
++    local remembered = EnterGame and EnterGame.hasRememberedDevice and EnterGame.hasRememberedDevice() or false
++    page:recursiveGetChildById('deviceText'):setText(remembered and tr('Remember Me is on: this computer signs in without your password.')
++        or tr('Remember Me is off for this computer.'))
++    page:recursiveGetChildById('forgetDeviceButton'):setEnabled(remembered)
++end
++
++-- a page shown: the footer's Reset Page only for a page with something to reset; This Device as it is now
++local function onPageShown()
++    local page = controller.ui.selectedOption
++    local button = controller.ui:recursiveGetChildById('resetPageButton')
++    if button then
++        button:setEnabled(page ~= nil and (page == screenshotsPage() or #pageOptions(page) > 0))
++    end
++    if page == panels.misc then
++        updateDevicePanel()
++    end
++end
++
++-- the footer's Reset Page: the page's options as they first came (Screenshots: its own reset)
++function resetPage()
++    local page = controller.ui.selectedOption
++    if not page then
++        return
++    end
++    if page == screenshotsPage() then
++        modules.game_notifications.resetValues()
++        return
++    end
++    for _, key in ipairs(pageOptions(page)) do
++        setOption(key, defaults[key])
++    end
++    syncComboBoxes()
++    g_settings.save()
++end
++
++-- Misc.'s Reset All Options (in place of Clear Cache): every option as it came, after a Yes. The hotkeys and the action
++-- bars' actions (their own files), the Helper's settings, Remember Me and the screenshots' choices stay
++local KEEP_ON_RESET = { listKeybindsPanel = true }
++function askResetAll()
++    local box
++    local function yes()
++        box:destroy()
++        for key, value in pairs(defaults) do
++            if not KEEP_ON_RESET[key] then
++                setOption(key, value)
++            end
++        end
++        syncComboBoxes()
++        g_settings.save()
++    end
++    local function no()
++        box:destroy()
++    end
++    box = displayGeneralBox(tr('Reset All Options'), tr('Every option goes back to how it came. Your hotkeys, action bars, Helper settings and Remember Me stay as they are.'),
++        { { text = tr('No'), callback = no }, { text = tr('Reset'), callback = yes } }, yes, no)
++end
++
++-- the Action Bars page's Clear buttons: a bar's actions are gone for good, so they ask first
++local BAR_NAMES = { 'Bottom Bar 1', 'Bottom Bar 2', 'Bottom Bar 3', 'Left Bar 1', 'Left Bar 2', 'Left Bar 3', 'Right Bar 1', 'Right Bar 2', 'Right Bar 3' }
++function askClearBar(barId)
++    local actionbar = modules.game_actionbar
++    if not actionbar or not actionbar.resetAction then
++        return
++    end
++    local question = barId and tr('Clear every action on %s?', tr(BAR_NAMES[barId])) or tr('Clear every action on all nine bars?')
++    local box
++    local function yes()
++        box:destroy()
++        if barId then
++            actionbar.resetAction(barId)
++        else
++            actionbar.resetActionBars()
++        end
++    end
++    local function no()
++        box:destroy()
++    end
++    box = displayGeneralBox(tr('Clear Action Bars'), question, { { text = tr('No'), callback = no }, { text = tr('Clear'), callback = yes } }, yes, no)
++end
++
++function forgetThisDevice()
++    if EnterGame and EnterGame.forgetDevice then
++        EnterGame.forgetDevice()
++    end
++    updateDevicePanel()
++end
++
++-- the Helper keeps its own settings (per character): its window opens on them
++function openHelperSettings()
++    local helpers = modules.game_lunaris_helpers
++    if not g_game.isOnline() or not helpers or not helpers.show then
++        displayInfoBox(tr('Helper Settings'), tr("The Helper's settings belong to each character: open them in the game."))
++        return
++    end
++    hide()
++    helpers.show('Settings')
++end
++
++-- Gameplay's Who Can Find Me: game_console's Exiva window, which sends the server the choice (each character's own)
++function openExivaOptions()
++    local console = modules.game_console
++    if not g_game.isOnline() or not console or not console.consoleController then
++        displayInfoBox(tr('Who Can Find Me'), tr('Each character chooses who may find it: open this in the game.'))
++        return
++    end
++    console.consoleController:openWindow()
++end
++
++-- Recordings: Windows' own settings page for Game Bar captures (Explorer opens the ms-settings: link; openUrl would
++-- put http:// before it)
++function openGameBarSettings()
++    g_platform.openDir('ms-settings:gaming-gamedvr')
++end
++
++function openWebsite(which)
++    local services = Services or {}
++    local url = which == 'support' and services.website and (services.website .. '/support') or services[which] or services.website
++    if url and url ~= '' then
++        g_platform.openUrl(url)
++    end
++end
++
++function openWhatsNew()
++    if LunarisLaunch and LunarisLaunch.showWhatsNew then
++        hide()
++        LunarisLaunch.showWhatsNew()
++    end
++end
++
++-- the footer's Repair Files: every installed file checked against the signed release, a broken one fetched again
++function repairFiles()
++    if LunarisRepair and LunarisRepair.start then
++        LunarisRepair.start()
++    end
++end
++
++-- Gameplay's Auto Loot: the server keeps it (the player's !autoloot setting); extended opcode 103 tells what it is and
++-- takes a change (the server's data/scripts/creaturescripts/player/lunaris_autoloot_option.lua). Nothing is kept here
++local AUTOLOOT_OPCODE = 103
++local AUTOLOOT_MODES = { { 'Off', 'off' }, { 'Monsters', 'monsters' }, { 'Monsters and Bosses', 'all' } }
++-- 'off', 'monsters', 'all', 'unavailable' (off on this server), or nil (not in the game, or not told yet)
++local autoLootState
++
++local function updateAutoLoot()
++    local page = panels.gameplay
++    if not page then
++        return
++    end
++    local box = page:recursiveGetChildById('autoLootMode')
++    local usable = g_game.isOnline() and autoLootState ~= nil and autoLootState ~= 'unavailable'
++    box:setEnabled(usable)
++    if usable then
++        box:setCurrentOptionByData(autoLootState, true)
++    end
++    local note = ''
++    if not g_game.isOnline() then
++        note = tr('In the game')
++    elseif autoLootState == 'unavailable' then
++        note = tr('Off on this server')
++    elseif autoLootState == nil then
++        note = tr('Asking the server...')
++    end
++    page:recursiveGetChildById('autoLootNote'):setText(note)
++end
++
++local function onAutoLootState(protocol, opcode, buffer)
++    local state = tostring(buffer):match('^autoloot:(%a+)$')
++    if state == 'off' or state == 'monsters' or state == 'all' or state == 'unavailable' then
++        autoLootState = state
++        updateAutoLoot()
++    end
++end
++
++local function setupAutoLoot()
++    local box = panels.gameplay:recursiveGetChildById('autoLootMode')
++    for _, mode in ipairs(AUTOLOOT_MODES) do
++        box:addOption(tr(mode[1]), mode[2])
++    end
++    box.onOptionChange = function(comboBox)
++        local mode = comboBox:getCurrentOption().data
++        local protocol = g_game.getProtocolGame()
++        if g_game.isOnline() and protocol and autoLootState and autoLootState ~= 'unavailable' and mode ~= autoLootState then
++            protocol:sendExtendedOpcode(AUTOLOOT_OPCODE, 'set:' .. mode)
++        end
++    end
++    ProtocolGame.registerExtendedOpcode(AUTOLOOT_OPCODE, onAutoLootState)
++    updateAutoLoot()
++end
++
++-- Recordings' card for the graphics card's own recorder: NVIDIA's or AMD's, none for others
++local function setupRecordings()
++    local page = panels.recordings
++    if not page then
++        return
++    end
++    page:getChildById('gameBarCard'):setVisible(not g_platform.isMobile())
++    local gpu = ((g_graphics.getVendor() or '') .. ' ' .. (g_graphics.getRenderer() or '')):lower()
++    local title, text
++    if gpu:find('nvidia', 1, true) then
++        title, text = tr('NVIDIA Instant Replay'), tr('Switch it on in the NVIDIA App (Alt+Z), then Alt+F10 saves the last moments.')
++    elseif gpu:find('amd', 1, true) or gpu:find('radeon', 1, true) or gpu:find('ati technologies', 1, true) then
++        title, text = tr('AMD Instant Replay'), tr('Switch it on in AMD Software (Alt+R, then Record & Stream), then Ctrl+Shift+S saves the last moments.')
++    end
++    local card = page:getChildById('gpuCard')
++    if title then
++        card:getChildById('gpuTitle'):setText(title)
++        card:getChildById('gpuText'):setText(text)
++    else
++        card:setVisible(false)
++        card:setHeight(0)
++        card:setMarginTop(0)
++    end
++end
+ 
+ controller = Controller:new()
+ controller:setUI('options')
+@@ -285,6 +617,7 @@ function controller:onInit()
+             options[k] = obj
+         end
+         g_settings.setDefault(k, obj.value)
++        defaults[k] = obj.value
+     end
+ 
+     extraWidgets.audioButton = modules.client_topmenu.addTopRightToggleButton('audioButton', tr('Audio'),
+@@ -311,6 +644,12 @@ function controller:onInit()
+ 
+     panels.misc = g_ui.loadUI('styles/misc/misc', controller.ui.optionsTabContent)
+     panels.miscHelp = g_ui.loadUI('styles/misc/help', controller.ui.optionsTabContent)
++    -- Lunaris Client (options-lunaris.diff, owner D70, D71): Gameplay and Recordings; the footer's version line
++    panels.gameplay = g_ui.loadUI('styles/misc/gameplay', controller.ui.optionsTabContent)
++    panels.recordings = g_ui.loadUI('styles/misc/recordings', controller.ui.optionsTabContent)
++    setupRecordings()
++    setupAutoLoot()
++    self.ui:recursiveGetChildById('versionLabel'):setText('Lunaris Client ' .. tostring(LUNARIS_VERSION or '') .. ', build ' .. tostring(LUNARIS_BUILD or ''))
+ 
+     self.ui:hide()
+ 
+@@ -383,6 +722,8 @@ function controller:onTerminate()
+     -- Disconnect from app exit
+     disconnect(g_app, { onExit = onAppExit })
+     
++    closeInfoCard()
++    ProtocolGame.unregisterExtendedOpcode(AUTOLOOT_OPCODE)
+     extraWidgets.optionsButton:destroy()
+     extraWidgets.audioButton:destroy()
+     panels = {}
+@@ -420,6 +761,14 @@ function controller:onGameStart()
+         panels.graphicsEffectsPanel.clientMissileOpacity:hide()
+         panels.graphicsEffectsPanel.GameEffectSource:show()
+     end
++    -- (Auto Loot's state may have come with the login already: a module's game starts a frame after the login messages)
++    updateAutoLoot()
++end
++
++-- Lunaris Client (options-lunaris.diff): out of the game Auto Loot waits for the next character's own setting
++function controller:onGameEnd()
++    autoLootState = nil
++    updateAutoLoot()
+ end
+ 
+ function setOption(key, value, force)
+@@ -491,6 +840,7 @@ end
+ function hide()
+     -- Save all settings when closing the options window
+     g_settings.save()
++    closeInfoCard()
+     controller.ui:hide()
+     if extraWidgets.optionsButton then
+         extraWidgets.optionsButton:setOn(false)
+@@ -518,6 +868,7 @@ function toggle()
+     end
+     show()
+     updateKeybinds()
++    onPageShown()
+ end
+ 
+ function addTab(name, panel, icon)
+@@ -600,6 +951,7 @@ local function createSubWidget(parent, subId, subButton)
+         if subWidget.callbackFunc then
+             subWidget.callbackFunc()
+         end
++        onPageShown()
+     end
+ 
+     subWidget:addAnchor(AnchorHorizontalCenter, "parent", AnchorHorizontalCenter)
+@@ -687,6 +1039,7 @@ function configureCharacterCategories()
+             end
+ 
+             controller.ui.openedCategory = parent
++            onPageShown()
+         end
+     end
+ end
+@@ -772,13 +1125,22 @@ function addButton(categoryText, buttonText, openPanel, callback)
+                 category.subCategories = {}
+             end
+             local panelName = type(openPanel) == "string" and openPanel or getPanelName(openPanel)
+-            table.insert(category.subCategories, {
++            -- Lunaris Client (options-lunaris.diff): before the pages marked last (Misc.'s Recordings and Help)
++            local at = #category.subCategories + 1
++            for i, subcategory in ipairs(category.subCategories) do
++                if subcategory.last then
++                    at = i
++                    break
++                end
++            end
++            table.insert(category.subCategories, at, {
+                 text = buttonText,
+                 open = panelName,
+                 callbackFunc = callback
+             })
+             if type(openPanel) ~= "string" then
+                 panels[panelName] = openPanel
++                attachInfoCards(openPanel)
+             end
+             configureCharacterCategories()
+             return
+diff --git a/modules/client_options/options.otui b/modules/client_options/options.otui
+index 1bad665..fda3c61 100644
+--- a/modules/client_options/options.otui
++++ b/modules/client_options/options.otui
+@@ -227,7 +227,19 @@ MainWindow
+     margin-left: 10
+     margin-bottom: 10
+ 
++  // Lunaris Client (options-lunaris.diff, owner D70): the footer: the client's version, Repair Files, Reset Page, Ok
++  // (changes still take effect at once; no Cancel that could not undo them)
++  Label
++    id: versionLabel
++    anchors.left: parent.left
++    anchors.bottom: parent.bottom
++    margin-left: 2
++    margin-bottom: -5
++    color: #8f8f8f
++    text-auto-resize: true
++
+   QtButton
++    id: okButton
+     !text: tr('Ok')
+     size: 64 20
+     anchors.right: parent.right
+@@ -236,3 +248,40 @@ MainWindow
+     @onClick: |
+       modules.client_options.saveOptions()
+       modules.client_options.hide()
++
++  QtButton
++    id: resetPageButton
++    !text: tr('Reset Page')
++    !tooltip: tr('This page\'s options as they came.')
++    size: 90 20
++    anchors.right: okButton.left
++    anchors.bottom: parent.bottom
++    margin-right: 6
++    margin-bottom: -8
++    @onClick: modules.client_options.resetPage()
++
++  QtButton
++    id: repairButton
++    !text: tr('Repair Files')
++    !tooltip: tr('Checks every file of the client against our signed release,\nand fetches any that is damaged or missing.')
++    size: 90 20
++    anchors.right: resetPageButton.left
++    anchors.bottom: parent.bottom
++    margin-right: 6
++    margin-bottom: -8
++    @onClick: modules.client_options.repairFiles()
++
++OptionInfoCard < UIWidget
++  background-color: #12172af0
++  border-width: 1
++  border-color: #b8893a
++  focusable: true
++  phantom: false
++
++  Label
++    id: text
++    anchors.top: parent.top
++    anchors.left: parent.left
++    margin-top: 8
++    margin-left: 10
++    color: #e4e8f6
+diff --git a/modules/client_options/styles/controls/general.otui b/modules/client_options/styles/controls/general.otui
+index 45ebc17..1b7b433 100644
+--- a/modules/client_options/styles/controls/general.otui
++++ b/modules/client_options/styles/controls/general.otui
+@@ -2,6 +2,9 @@ UIWidget
+   anchors.fill: parent
+   visible: false
+ 
++  // Lunaris Client (options-lunaris.diff, owner D70): plain names in Title Case; Always Turn When Walking Into a Wall
++  // added; the ping went to Interface and Auto Chase Off to Gameplay; the old Hotkeys Manager and its delay left out
++  // (General Hotkeys and the action bars do that work); the walk delays under Advanced, each with its own name
+   UIScrollArea
+     id: generalScrollArea
+     anchors.left: parent.left
+@@ -14,19 +17,7 @@ UIWidget
+       anchors.left: parent.left
+       anchors.right: parent.right
+       anchors.top: parent.top
+-      height: 22
+-
+-      OptionCheckBoxMarked
+-        id: showPing
+-        !text: tr('Show connection ping')
+-        !tooltip: tr('Display connection speed to the server (milliseconds)')
+-
+-    SmallReversedQtPanel
+-      anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: prev.bottom
+       height: 32
+-      margin-top: 7
+ 
+       $mobile:
+         height: 0
+@@ -40,7 +31,7 @@ UIWidget
+         color: #c0c0c0ff
+         anchors.verticalCenter: parent.verticalCenter
+         text-align: left
+-        !text: tr('Mouse Control:')
++        !text: tr('Mouse Preset:')
+ 
+       QtComboBox
+         id: mouseControlMode
+@@ -49,7 +40,7 @@ UIWidget
+         anchors.verticalCenter: prev.verticalCenter
+         anchors.left: prev.right
+         mouse-scroll: false
+-        !tooltip: tr('Regular Controls: Right-click opens menu, use Ctrl+Click for direct item use\nClassic Controls: Right-click for direct use\nLeft Smart-Click: Left-click for direct item use, look at non-walkable objects, or walk to walkable objects. Right-click opens menu')
++        !tooltip: tr('Regular Controls: a right click opens the menu; Ctrl and a click uses.\nClassic Controls: a right click uses or opens.\nLeft Smart-Click: a left click uses an item, looks at what you\ncannot walk on, or walks there; a right click opens the menu.')
+ 
+         $mobile:
+           visible: false
+@@ -61,7 +52,7 @@ UIWidget
+         anchors.verticalCenter: prev.verticalCenter
+         anchors.left: prev.right
+         mouse-scroll: false
+-        !tooltip: tr('Choose how to loot items when using Classic Controls\nLoot: Right - Use right-click to quickloot AND open containers/corpses\nLoot: SHIFT+Right - Use SHIFT+right-click for quick looting (right-click maintains normal use/open behavior)\nLoot: Left - Use left-click for quick looting only (right-click maintains normal use/open behavior)')
++        !tooltip: tr('With Classic Controls, how a click loots:\nLoot: Right - a right click loots, and opens containers and corpses\nLoot: Shift+Right - Shift and a right click loots\nLoot: Left - a left click loots')
+         visible: false
+ 
+     SmallReversedQtPanel
+@@ -71,9 +62,10 @@ UIWidget
+       margin-top: 7
+       height: 22
+ 
+-      OptionCheckBox
+-        id: autoChaseOverride
+-        !text: tr('Allow auto chase override')
++      OptionCheckBoxMarked
++        id: alwaysTurnOnWall
++        !text: tr('Always Turn When Walking Into a Wall')
++        !tooltip: tr('On: a step into a wall or anything that blocks the way\nturns your character to face it.')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -82,21 +74,15 @@ UIWidget
+       margin-top: 7
+       height: 22
+ 
+-      OptionCheckBox
+-        id: talkOnRightClick
+-        !text: tr('Right-click talk to NPC')
+-
+-    SmallReversedQtPanel
+-      anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: prev.bottom
+-      margin-top: 7
+-      height: 22
++      $mobile:
++        height: 0
++        margin-top: 0
++        visible: false
+ 
+       OptionCheckBoxMarked
+-        id: returnDisablesChat
+-        !text: tr('Enter to disable chat')
+-        !tooltip: tr('Enables disabling chat and enabling WASD when pressed Enter.')
++        id: smartWalk
++        !text: tr('Smart Walking')
++        !tooltip: tr('On: holding two arrow keys walks diagonally.')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -105,9 +91,10 @@ UIWidget
+       margin-top: 7
+       height: 22
+ 
+-      OptionCheckBox
++      OptionCheckBoxMarked
+         id: moveStack
+-        !text: tr('Move stacks directly')
++        !text: tr('Move Whole Stacks Without Asking')
++        !tooltip: tr('On: dragging a stack moves all of it (hold Ctrl to choose how many).\nOff: dragging a stack asks how many (hold Ctrl to move all of it).')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -117,9 +104,9 @@ UIWidget
+       height: 22
+ 
+       OptionCheckBoxMarked
+-        id: smartWalk
+-        !text: tr('Enable smart walking')
+-        !tooltip: tr('Will detect when to use diagonal step based on the\nkeys you are pressing')
++        id: returnDisablesChat
++        !text: tr('Enter Turns Chat Off')
++        !tooltip: tr('On: while the keys walk, Enter opens the chat for one message,\nthen the keys walk again. Enter on an empty line turns the chat off.')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -130,7 +117,7 @@ UIWidget
+ 
+       OptionCheckBox
+         id: openMaximized
+-        !text: tr('Open containers maximized')
++        !text: tr('Open Containers Maximized')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -139,46 +126,37 @@ UIWidget
+       margin-top: 7
+       height: 22
+ 
+-      OptionCheckBox
++      OptionCheckBoxMarked
+         id: displayText
+-        !text: tr('Display text messages')
++        !text: tr('Show Speech and Numbers on the Map')
++        !tooltip: tr('Off: no words over the heads of players and creatures, and no\nfloating damage, healing or experience numbers.')
+ 
+-    SmallReversedQtPanel
+-      id: hotkeyDelay_label
++    Label
++      id: advancedLabel
+       anchors.left: parent.left
+-      anchors.right: parent.right
+       anchors.top: prev.bottom
+-      margin-top: 7
+-      height: 22
+-
+-      OptionScaleScroll
+-        id: hotkeyDelay
+-        !text: tr('Hotkey delay: 30ms')
+-        anchors.fill: parent
+-        &minimumScrollValue: 30
+-        &maximumScrollValue: 250
+-        &scrollSize: 21
+-        @onSetup: |
+-          local value = modules.client_options.getOption('hotkeyDelay')
+-          self:setText(tr('Hotkey delay: %dms', value))
++      margin-top: 14
++      margin-left: 2
++      color: #dfdfdf
++      !text: tr('Advanced')
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+       anchors.right: parent.right
+       anchors.top: prev.bottom
+-      margin-top: 7
++      margin-top: 5
+       height: 22
+ 
+       OptionScaleScroll
+         id: walkTurnDelay
+-        !text: tr('Walk delay after turn: 50ms')
++        !text: tr('Walk Delay After Turning: 100 ms')
+         anchors.fill: parent
+         &minimumScrollValue: 10
+         &maximumScrollValue: 500
+         &scrollSize: 21
+         @onSetup: |
+           local value = modules.client_options.getOption('walkTurnDelay')
+-          self:setText(tr('Walk delay after turn: %dms', value))
++          self:setText(tr('Walk Delay After Turning: %d ms', value))
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -189,14 +167,14 @@ UIWidget
+ 
+       OptionScaleScroll
+         id: walkTeleportDelay
+-        !text: tr('Walk delay after teleport: 200ms')
++        !text: tr('Walk Delay After a Teleport: 50 ms')
+         anchors.fill: parent
+         &minimumScrollValue: 50
+         &maximumScrollValue: 500
+         &scrollSize: 21
+         @onSetup: |
+           local value = modules.client_options.getOption('walkTeleportDelay')
+-          self:setText(tr('Walk delay after turn: %dms', value))
++          self:setText(tr('Walk Delay After a Teleport: %d ms', value))
+ 
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -207,24 +185,14 @@ UIWidget
+ 
+       OptionScaleScroll
+         id: walkStairsDelay
+-        !text: tr('Walk delay after floor change: 200ms')
++        !text: tr('Walk Delay After a Floor Change: 50 ms')
+         anchors.fill: parent
+         &minimumScrollValue: 50
+         &maximumScrollValue: 500
+         &scrollSize: 21
+         @onSetup: |
+           local value = modules.client_options.getOption('walkStairsDelay')
+-          self:setText(tr('Walk delay after turn: %dms', value))
+-
+-    QtButton
+-      id: hotkeysButton
+-      !text: tr('Hotkeys Manager')
+-      @onClick: modules.game_hotkeys.show()
+-      anchors.top: prev.bottom
+-      anchors.left: parent.left
+-      margin-top: 12
+-
+-      size: 120 20
++          self:setText(tr('Walk Delay After a Floor Change: %d ms', value))
+ 
+   VerticalScrollBar
+     id: generalScrollBar
+@@ -234,4 +202,4 @@ UIWidget
+     step: 14
+     pixels-scroll: true
+     $!mobile:
+-      visible: false
+\ No newline at end of file
++      visible: false
+diff --git a/modules/client_options/styles/graphics/graphics.otui b/modules/client_options/styles/graphics/graphics.otui
+index 5f01102..ba03599 100644
+--- a/modules/client_options/styles/graphics/graphics.otui
++++ b/modules/client_options/styles/graphics/graphics.otui
+@@ -1,21 +1,30 @@
+ UIWidget
+   anchors.fill: parent
+   visible: false
++  // Lunaris Client (options-lunaris.diff, owner D70): plain names in Title Case; "Async texture loading" left out (a
++  // 15.11 client always loads the map's pictures that way: the box did nothing)
+ 
+-  Label
+-    !text: 'Antialiasing Mode:'
++  // (in a row of its own, as Crosshair: the box stuck out above the page)
++  SmallReversedQtPanel
+     anchors.left: parent.left
+-    margin-left: 18
+-    color: #c0c0c0ff
++    anchors.right: parent.right
+     anchors.top: parent.top
++    height: 32
+ 
+-  QtComboBox
+-    id: antialiasingMode
+-    width: 180
+-    margin-left: 10
+-    anchors.verticalCenter: prev.verticalCenter
+-    anchors.left: prev.right
+-    mouse-scroll: false
++    Label
++      !text: tr('Antialiasing Mode:')
++      anchors.left: parent.left
++      margin-left: 18
++      color: #c0c0c0ff
++      anchors.verticalCenter: parent.verticalCenter
++
++    QtComboBox
++      id: antialiasingMode
++      width: 180
++      margin-left: 10
++      anchors.verticalCenter: prev.verticalCenter
++      anchors.left: prev.right
++      mouse-scroll: false
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -23,11 +32,11 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+-  
++
+     OptionCheckBoxMarked
+       id: fullscreen
+-      !text: 'Full Screen Mode'
+-      !tooltip: 'Ctrl+Shift+F'
++      !text: tr('Full Screen')
++      !tooltip: tr('Ctrl+Shift+F switches it on and off as well.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -35,22 +44,20 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 5
+     height:55
+-    
++
+     OptionCheckBoxMarked
+       id: vsync
+       !text: tr('V-Sync')
+-      !tooltip: tr('Limits your fps based on monitor refresh rate')
++      !tooltip: tr('On: the frame rate follows your screen\'s refresh rate, which\nkeeps the picture from tearing.')
+ 
+-  
+-    OptionCheckBoxMarked
++    OptionCheckBox
+       id: showFps
+-      !tooltip: tr('Show frame rate')
+-      !text: tr('Show frame rate')
++      !text: tr('Show the Frame Rate')
+       anchors.top: prev.bottom
+ 
+     OptionScaleScroll
+       id: backgroundFrameRate
+-      !text: tr('Game framerate limit: %s', 'max')
++      !text: tr('Frame Rate Limit: %s', 'Max')
+       anchors.top: prev.bottom
+       margin-top: 5
+       &minimumScrollValue: 1
+@@ -60,10 +67,10 @@ UIWidget
+         local value = modules.client_options.getOption('backgroundFrameRate')
+         local text = value
+         if value <= 0 or value >= 501 then
+-          text = 'max'
++          text = 'Max'
+         end
+ 
+-        self:setText(tr('Game framerate limit: %s', text))
++        self:setText(tr('Frame Rate Limit: %s', text))
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -71,11 +78,11 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+-  
++
+     OptionCheckBoxMarked
+       id: optimizeFps
+       !text: tr('Optimize FPS')
+-      !tooltip: tr('Try to optimize when the frame rate is below 60. VISUAL PROBLEMS MAY OCCUR')
++      !tooltip: tr('On: while the frame rate is under 60, spell effects on the\nsame square are drawn fewer times.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -83,11 +90,11 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+-  
++
+     OptionCheckBoxMarked
+       id: forceEffectOptimization
+       !text: tr('Force Effect Optimization')
+-      !tooltip: tr('Will avoid drawing effects on certain occasions.')
++      !tooltip: tr('On: spell effects on the same square are always drawn\nfewer times.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -95,19 +102,7 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+-  
+-    OptionCheckBoxMarked
+-      id: asyncTxtLoading
+-      !text: tr('Async texture loading')
+-      !tooltip: tr('This option makes textures load asynchronously and uses less RAM.')
+ 
+-  SmallReversedQtPanel
+-    anchors.left: parent.left
+-    anchors.right: parent.right
+-    anchors.top: prev.bottom
+-    margin-top: 7
+-    height: 22
+-  
+     OptionCheckBox
+       id: dontStretchShrink
+-      !text: 'Don\'t stretch/shrink Game Window'
++      !text: tr('Don\'t Stretch or Shrink the Game Window')
+diff --git a/modules/client_options/styles/interface/HUD.otui b/modules/client_options/styles/interface/HUD.otui
+index 4ab5e22..5500b96 100644
+--- a/modules/client_options/styles/interface/HUD.otui
++++ b/modules/client_options/styles/interface/HUD.otui
+@@ -20,7 +20,7 @@ UIWidget
+     
+       OptionCheckBox
+         id: displayNames
+-        !text: tr('Display creature names')
++        !text: tr('Show Creature Names')
+   
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -31,7 +31,7 @@ UIWidget
+     
+       OptionCheckBox
+         id: displayHealth
+-        !text: tr('Display creature health bars')
++        !text: tr('Show Creature Health Bars')
+   
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -42,7 +42,7 @@ UIWidget
+     
+       OptionCheckBox
+         id: displayMana
+-        !text: tr('Display player mana bar')
++        !text: tr('Show Your Mana Bar')
+   
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -53,8 +53,8 @@ UIWidget
+   
+       OptionCheckBoxMarked
+         id: displayHarmony
+-        !text: tr('Display player Harmony bar')
+-        !tooltip: tr('Can be enabled only in version 15.00 or higher')
++        !text: tr('Show Your Harmony Bar')
++        !tooltip: tr('Monks: the bar of your Harmony points.')
+   
+     SmallReversedQtPanel
+       anchors.left: parent.left
+@@ -70,7 +70,7 @@ UIWidget
+     
+       OptionCheckBox
+         id: rightJoystick
+-        !text: tr('Joystick in RightPanel')
++        !text: tr('Joystick on the Right')
+   
+         $!mobile:
+           visible: false
+@@ -242,28 +242,8 @@ UIWidget
+       $pressed:
+         image-source: /images/ui/buttons/automap-button-movedown-down
+ 
+- 
+-  
+-    SmallReversedQtPanel
+-      anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: conditionsList.bottom
+-      margin-top: 7
+-      height: 22
+-      OptionCheckBox
+-        !text: tr('Show Customisable Status Bars')
+-        !tooltip: tr('Check this box to show the status bars for your character\'s most \nimportant attributes: their health and their mana. \nIf you have enabled this option and you right-click on the status \nbars field, a menu will open up which allows you to individualise \nyour status bars even further: \n* You can switch your status bars to one of the four sides \naround your game window. \n* You can display your status bars in different styles. \n* Additionally, you can decide to show the progress bars for \none, several or all of your skills or your experience level. If \nyou place your mouse pointer on one of the bars, a tooltip \nwill open up which shows your progress to the next skill or \nlevel in percent.')
+-  
+-  
+-    SmallReversedQtPanel
+-      anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: prev.bottom
+-      margin-top: 7
+-      height: 22
+-      OptionCheckBox
+-        !text: tr('Show Status Bars')
+-        !tooltip: tr('Check this box to show your character\'s status bars for mana and \nhealth in the sidebar.')
++    // Lunaris Client (options-lunaris.diff, owner D70): two boxes without an option behind them left out (Show Customisable
++    // Status Bars, Show Status Bars: ticking them did nothing)
+ 
+   VerticalScrollBar
+     id: hudScrollBar
+diff --git a/modules/client_options/styles/interface/actionbars.otui b/modules/client_options/styles/interface/actionbars.otui
+index 817566b..e27a5d3 100644
+--- a/modules/client_options/styles/interface/actionbars.otui
++++ b/modules/client_options/styles/interface/actionbars.otui
+@@ -204,6 +204,9 @@ UIWidget
+         !text: tr('Show Action Button Tooltip')
+         !tooltip: tr('Display tooltips when hovering over action buttons')
+ 
++    // Lunaris Client (options-lunaris.diff, owner D70): each Clear asks first (a bar's actions are gone for good); Right
++    // Bar 3 clears bar 9 (it cleared Right Bar 1), and Clear All Bars has an id of its own (it shared Right Bar 3's); the
++    // (i) that sat on the Bar 3 button is gone
+     SmallReversedQtPanel
+       anchors.left: parent.left
+       anchors.right: parent.right
+@@ -212,23 +215,13 @@ UIWidget
+       height: 75
+ 
+       Label
+-        !text: tr('Clear Bottom Action Bars:')
++        !text: tr('Clear the Bottom Bars:')
+         anchors.left: parent.left
+         anchors.top: parent.top
+         margin-left: 10
+         margin-top: 5
+         color: #c0c0c0ff
+ 
+-      UIWidget
+-        id: toolTipWidgetClearBottom
+-        image-source: /images/icons/show_gui_help_grey
+-        size: 12 12
+-        anchors.right: parent.right
+-        anchors.top: parent.top
+-        margin-right: 3
+-        margin-top: 5
+-        !tooltip: tr('Clear all assignments from bottom action bars')
+-
+       QtButton
+         id: clearBottomBar1
+         !text: tr('Bar 1')
+@@ -238,7 +231,7 @@ UIWidget
+         anchors.top: parent.top
+         margin-right: 130
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(1)
++        @onClick: modules.client_options.askClearBar(1)
+       QtButton
+         id: clearBottomBar2
+         !text: tr('Bar 2')
+@@ -248,7 +241,7 @@ UIWidget
+         anchors.top: parent.top
+         margin-right: 65
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(2)
++        @onClick: modules.client_options.askClearBar(2)
+       QtButton
+         id: clearBottomBar3
+         !text: tr('Bar 3')
+@@ -258,9 +251,9 @@ UIWidget
+         anchors.top: parent.top
+         margin-right: 0
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(3)
++        @onClick: modules.client_options.askClearBar(3)
+       Label
+-        !text: tr('Clear Left Action Bars:')
++        !text: tr('Clear the Left Bars:')
+         anchors.left: parent.left
+         anchors.top: clearBottomBar1.bottom
+         margin-left: 10
+@@ -276,7 +269,7 @@ UIWidget
+         anchors.top: clearBottomBar1.bottom
+         margin-right: 130
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(4)
++        @onClick: modules.client_options.askClearBar(4)
+       QtButton
+         id: clearLeftBar2
+         !text: tr('Bar 2')
+@@ -286,7 +279,7 @@ UIWidget
+         anchors.top: clearBottomBar2.bottom
+         margin-right: 65
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(5)
++        @onClick: modules.client_options.askClearBar(5)
+       QtButton
+         id: clearLeftBar3
+         !text: tr('Bar 3')
+@@ -296,9 +289,9 @@ UIWidget
+         anchors.top: clearBottomBar3.bottom
+         margin-right: 0
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(6)
++        @onClick: modules.client_options.askClearBar(6)
+       Label
+-        !text: tr('Clear Right Action Bars:')
++        !text: tr('Clear the Right Bars:')
+         anchors.left: parent.left
+         anchors.top: clearLeftBar1.bottom
+         margin-left: 10
+@@ -314,7 +307,7 @@ UIWidget
+         anchors.top: clearLeftBar1.bottom
+         margin-right: 130
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(7)
++        @onClick: modules.client_options.askClearBar(7)
+       QtButton
+         id: clearRightBar2
+         !text: tr('Bar 2')
+@@ -324,7 +317,7 @@ UIWidget
+         anchors.top: clearLeftBar2.bottom
+         margin-right: 65
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(8)
++        @onClick: modules.client_options.askClearBar(8)
+       QtButton
+         id: clearRightBar3
+         !text: tr('Bar 3')
+@@ -334,17 +327,17 @@ UIWidget
+         anchors.top: clearLeftBar3.bottom
+         margin-right: 0
+         margin-top: 3
+-        @onClick: modules.game_actionbar.resetAction(7)
++        @onClick: modules.client_options.askClearBar(9)
+ 
+     QtButton
+-      id: clearRightBar3
+-      !text: tr('reset')
+-      width: 60
++      id: clearAllBars
++      !text: tr('Clear All Bars')
++      width: 100
+       height: 18
+       anchors.right: parent.right
+       anchors.top: prev.bottom
+       margin-top: 12
+-      @onClick: modules.game_actionbar.resetActionBars()
++      @onClick: modules.client_options.askClearBar()
+ 
+   VerticalScrollBar
+     id: actionBarsScrollBar
+diff --git a/modules/client_options/styles/interface/interface.otui b/modules/client_options/styles/interface/interface.otui
+index 733a96f..bc8cf24 100644
+--- a/modules/client_options/styles/interface/interface.otui
++++ b/modules/client_options/styles/interface/interface.otui
+@@ -1,6 +1,8 @@
+ UIWidget
+   anchors.fill: parent
+   visible: false
++  // Lunaris Client (options-lunaris.diff, owner D70): plain names in Title Case; Show Connection Ping moved here from
++  // Controls; "Show Expiry On Unused Items" left out (it never worked: always greyed out)
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+@@ -9,31 +11,29 @@ UIWidget
+ 
+     OptionCheckBox
+       id: enableHighlightMouseTarget
+-      !text: tr('Highlight mouse target')
++      !text: tr('Highlight the Mouse Target')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+-    anchors.top: parent.top
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+ 
+     OptionCheckBox
+       id: nativeCursor
+-      !text: tr('Use Native Mouse Cursor')	 
++      !text: tr('Use the Native Mouse Cursor')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+-    anchors.top: parent.top
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+ 
+-    OptionCheckBoxMarked
++    OptionCheckBox
+       id: showAnimatedCursor
+-      !text: tr('Show Animated Mouse Cursor')	  	  
++      !text: tr('Show the Animated Mouse Cursor')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -44,7 +44,7 @@ UIWidget
+ 
+     OptionCheckBox
+       id: showDragIcon
+-      !text: tr('Show item icon while dragging')
++      !text: tr('Show the Item While Dragging')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -57,10 +57,10 @@ UIWidget
+       height: 0
+       margin-top: 0
+       visible: false
+-  
++
+     OptionCheckBox
+       id: showLeftPanel
+-      !text: tr('Show left panel')
++      !text: tr('Show the Left Panel')
+ 
+       $mobile:
+         visible: false
+@@ -71,35 +71,46 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 22
+-  
++
+     OptionCheckBox
+       id: showRightExtraPanel
+-      !text: tr('Show an extra right panel')
+-      
++      !text: tr('Show an Extra Right Panel')
++
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
++    margin-top: 7
+     height: 22
+-    margin-top: 5
+ 
+     OptionCheckBoxMarked
+       id: showSpellGroupCooldowns
+-      !text: tr('Show spell group cooldowns')
+-      !tooltip: tr('Can be enabled only in version 8.7x or higher')
++      !text: tr('Show Spell Group Cooldowns')
++      !tooltip: tr('On: shows when each group of spells (attack, healing,\nsupport) can be cast again.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
++    margin-top: 7
+     height: 22
+-    margin-top: 5
+ 
+     OptionCheckBoxMarked
+       id: showInfoBanner
+-      !text: tr('Show Info Banner')
+-      !tooltip: tr('Tick this box to display an info banner for certain in-game events.')
++      !text: tr('Show the Info Banner')
++      !tooltip: tr('On: a banner across the screen marks a level up, a new skill\nlevel, an achievement and other moments.')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 22
+ 
++    OptionCheckBoxMarked
++      id: showPing
++      !text: tr('Show Connection Ping')
++      !tooltip: tr('On: shows how long a message takes to the server and\nback, in milliseconds.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+@@ -107,9 +118,9 @@ UIWidget
+     anchors.top: prev.bottom
+     margin-top: 7
+     height: 32
+-  
++
+     Label
+-      !text: 'Crosshair:'
++      !text: tr('Crosshair:')
+       anchors.left: parent.left
+       margin-left: 18
+       color: #c0c0c0ff
+@@ -128,14 +139,12 @@ UIWidget
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+     margin-top: 7
+-    height: 86
++    height: 32
+ 
+     Label
+-      !text: 'Colourise Loot Value: '
++      !text: tr('Colourise Loot Value:')
+       anchors.left: parent.left
+-      anchors.top: parent.top
+-      margin-left: 10
+-      margin-top: -25
++      margin-left: 18
+       color: #c0c0c0ff
+       anchors.verticalCenter: parent.verticalCenter
+ 
+@@ -147,33 +156,35 @@ UIWidget
+       anchors.left: prev.right
+       mouse-scroll: false
+ 
+-      
+     UIWidget
+       id: toolTipWidget
+       image-source: /images/icons/show_gui_help_grey
+-      size: 12 12  
++      size: 12 12
+       anchors.right: parent.right
++      anchors.verticalCenter: parent.verticalCenter
+       margin-right: 3
+-      !tooltip: tr('If you select Frames or Corners, your loot will be marked with \ndifferent colours in loot messages, containers and the Bestiary.\n\nThe colour depends on the loot value, which can be determined in\n the Items Cyclopedia, either using the NPC buy value, the average\n Market price or your own preferred value.')
+-      
++      !tooltip: tr('Frames or Corners: your loot is marked in colours in loot\nmessages, containers and the Bestiary. The colour comes from\nthe loot value, set in the Items Cyclopedia: the NPC buy value,\nthe average Market price or your own value.')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 22
++
+     OptionCheckBoxMarked
+       id: showExpiryInInvetory
+-      anchors.top: frames.bottom
+-      margin-top: 5
+-      !text: tr('Show Expiry In Inventory')
+-      !tooltip: tr('Check this box to see how much time or how many charges are left \non your equipped items')
++      !text: tr('Show Expiry in the Inventory')
++      !tooltip: tr('On: your equipped items show how much time or how many\ncharges they have left.')
+ 
+-    OptionCheckBoxMarked
+-      id: showExpiryInContainers
+-      anchors.top: prev.bottom
+-      margin-top: 5
+-      !text: tr('Show Expiry In Containers')
+-      !tooltip: tr('Check this box to see how mmuch time or how many charges the \nitems in your open containers have left')
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 22
+ 
+     OptionCheckBoxMarked
+-      id: showExpiryOnUnusedItems
+-      anchors.top: prev.bottom
+-      margin-top: 5
+-      !text: tr('Show Expiry On Unused Items')
+-      !tooltip: tr('Check this box to see how much time or how many charges are left\n on items that have not been used yet')
+-      enabled: false
++      id: showExpiryInContainers
++      !text: tr('Show Expiry in Containers')
++      !tooltip: tr('On: the items in your open containers show how much time or\nhow many charges they have left.')
+diff --git a/modules/client_options/styles/misc/help.otui b/modules/client_options/styles/misc/help.otui
+index 5680dae..f9d80c8 100644
+--- a/modules/client_options/styles/misc/help.otui
++++ b/modules/client_options/styles/misc/help.otui
+@@ -1,49 +1,54 @@
+ UIWidget
+   anchors.fill: parent
+   visible: false
++  // Lunaris Client (options-lunaris.diff, owner D70): our website's guides, server facts and support, and What's New
++  // (Wiki and Info opened OTClient's GitHub). Clear Cache is gone: it wiped every setting, the Helper and the hotkeys
++  // without asking (Misc. > Reset All Options asks and keeps them). English only for now (english-only.diff, D69)
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: parent.top
+-    height: 60
++    height: 32
+ 
+     QtButton
+-      !text: tr('Wiki')
++      id: guidesButton
++      !text: tr('Guides and Server Info')
++      size: 170 20
+       anchors.left: parent.left
+-      anchors.top: parent.top
+-      size: 130 20
+-      margin-bottom: 10
+-      margin-right: 10
+-      @onClick: g_platform.openUrl("https://github.com/mehah/otclient/wiki")
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWebsite('guides')
+ 
+     QtButton
+-      !text: tr('Info')
+-      size: 130 20
+-      margin-top: 5
+-     
+-      anchors.top: prev.bottom
+-      anchors.left: parent.left
+-
+-      @onClick: g_platform.openUrl("https://github.com/mehah/otclient/wiki")
++      id: supportButton
++      !text: tr('Support and FAQ')
++      size: 170 20
++      anchors.left: prev.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWebsite('support')
+ 
+-  // Lunaris Client (deploy/ltc/fixes/english-only.diff, owner D69): English only for now, so no "Change language" (its
+-  // window had one flag)
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+-    height: 30
+-    margin-top: 5
++    margin-top: 7
++    height: 32
+ 
+     QtButton
+-      !text: tr('Clear Cache')
+-      size: 130 20
+-      margin-bottom: 10
+-      margin-right: 10
++      id: whatsNewButton
++      !text: tr("What's New")
++      size: 170 20
+       anchors.left: parent.left
+-      anchors.top: parent.top
+-      @onClick: |
+-        g_settings.clear()
+-        controller:scheduleEvent(function()
+-          g_app.restart()
+-        end, 1000)
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWhatsNew()
++
++    QtButton
++      id: websiteButton
++      !text: tr('Our Website')
++      size: 170 20
++      anchors.left: prev.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.openWebsite('website')
+diff --git a/modules/client_options/styles/misc/misc.otui b/modules/client_options/styles/misc/misc.otui
+index ec69a87..5c396a2 100644
+--- a/modules/client_options/styles/misc/misc.otui
++++ b/modules/client_options/styles/misc/misc.otui
+@@ -1,30 +1,111 @@
+ UIWidget
+   anchors.fill: parent
+   visible: false
++  // Lunaris Client (options-lunaris.diff, owner D70): real Tibia's Misc. options, each working end to end; This Device
++  // (Remember Me); the Helper's own settings; Reset All Options in place of Clear Cache (it wiped every setting, the
++  // Helper and the hotkeys without asking). Auto Chase Off moved to Gameplay; the dead "profile" list left out
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: parent.top
+     height: 22
+ 
+-    OptionCheckBox
+-      id: autoChaseOverride
+-      !text: tr('Allow auto chase override')
++    OptionCheckBoxMarked
++      id: askBeforeBuying
++      !text: tr('Ask Before Buying Products')
++      !tooltip: tr('On: the store asks before each purchase.\nOff: Buy buys at once.')
+ 
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+-    height: 55
+-    margin-top: 10
++    margin-top: 7
++    height: 22
++
++    OptionCheckBoxMarked
++      id: askBeforeStowing
++      !text: tr('Ask Before Stowing Container Content')
++      !tooltip: tr('On: stowing everything in a container, or every item of a kind,\nasks first.')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 22
++
++    OptionCheckBoxMarked
++      id: stayLoggedIn
++      !text: tr('Stay Logged In for Session')
++      !tooltip: tr('On: after a logout you come back to your character list.\nOff: a logout ends the session as well, and you sign in again.\nA lost connection always keeps the character list.')
++
++  Label
++    id: deviceHeading
++    anchors.left: parent.left
++    anchors.top: prev.bottom
++    margin-top: 14
++    margin-left: 2
++    color: #dfdfdf
++    !text: tr('This Device')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 5
++    height: 32
++
++    QtButton
++      id: forgetDeviceButton
++      !text: tr('Forget This Device')
++      width: 130
++      height: 20
++      anchors.right: parent.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-right: 6
++      @onClick: modules.client_options.forgetThisDevice()
++
+     Label
+-      text: Client user features profile
++      id: deviceText
+       anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: parent.top
+-    ComboBox
+-      id: profile
+-      margin-top: 3
++      anchors.right: forgetDeviceButton.left
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 18
++      margin-right: 10
++      color: #c0c0c0ff
++
++  Label
++    id: moreHeading
++    anchors.left: parent.left
++    anchors.top: prev.bottom
++    margin-top: 14
++    margin-left: 2
++    color: #dfdfdf
++    !text: tr('More')
++
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 5
++    height: 32
++
++    QtButton
++      id: helperSettingsButton
++      !text: tr('Helper Settings...')
++      width: 150
++      height: 20
+       anchors.left: parent.left
+-      anchors.right: parent.right
+-      anchors.top: prev.bottom
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 18
++      @onClick: modules.client_options.openHelperSettings()
++
++    QtButton
++      id: resetAllButton
++      !text: tr('Reset All Options...')
++      width: 150
++      height: 20
++      anchors.left: prev.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-left: 10
++      @onClick: modules.client_options.askResetAll()
+diff --git a/modules/game_interface/gameinterface.lua b/modules/game_interface/gameinterface.lua
+index d8611d4..33df09e 100644
+--- a/modules/game_interface/gameinterface.lua
++++ b/modules/game_interface/gameinterface.lua
+@@ -48,6 +48,40 @@ local mobileConfig = {
+ }
+ local isExtendedViewActive = false
+ 
++-- Lunaris Client (options-lunaris.diff, owner D70): Quick Loot Nearby Corpses, real 15.11's option. On, a corpse next to
++-- the character loots every corpse around it (variant 2), one farther away every corpse on its square after the walk
++-- there (1); off, only the corpse clicked (0). The server checks every corpse (rights, range, premium, the loot list).
++local function quickLootVariant(corpse)
++    if not modules.client_options.getOption('quickLootNearby') then
++        return 0
++    end
++    local player = g_game.getLocalPlayer()
++    local pos = corpse and corpse:getPosition()
++    local here = player and player:getPosition()
++    if pos and here and pos.x ~= 0xffff and pos.z == here.z and math.abs(pos.x - here.x) <= 1 and math.abs(pos.y - here.y) <= 1 then
++        return 2
++    end
++    return 1
++end
++
++-- Ask Before Stowing Container Content (owner D70, real Tibia's option, on at first): Yes or No before a whole container
++-- or every item of a kind goes to the stash
++local function askBeforeStowing(question, stow)
++    if not modules.client_options.getOption('askBeforeStowing') then
++        stow()
++        return
++    end
++    local box
++    local function yes()
++        box:destroy()
++        stow()
++    end
++    local function no()
++        box:destroy()
++    end
++    box = displayGeneralBox(tr('Stow'), question, { { text = tr('No'), callback = no }, { text = tr('Yes'), callback = yes } }, yes, no)
++end
++
+ local function updateSidePanelButtons()
+     leftIncreaseSidePanels:setEnabled(not modules.client_options.getOption('showLeftExtraPanel'))
+     if g_platform.isMobile() then
+@@ -629,7 +663,10 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+         end, shortcut)
+         local clientVersion = g_game.getClientVersion()
+         local canInspect = lookThing:isItem() and not lookThing:isNotMoveable() and lookThing:isPickupable()
+-        if clientVersion >= 1281 and modules.game_inspect and (lookThing:isCreature() or canInspect) then
++        -- Lunaris Client (options-lunaris.diff, owner D70): "Inspect" on your own character and on items only; the
++        -- server answers no other character yet (Allow All to Inspect Me waits for that engine work), so it did nothing
++        local inspectCreature = lookThing:isCreature() and lookThing:isLocalPlayer()
++        if clientVersion >= 1281 and modules.game_inspect and (inspectCreature or canInspect) then
+             menu:addOption(tr('Inspect'), function()
+                 if lookThing:isCreature() then
+                     g_game.inspectCharacter(lookThing:getId(), InspectCreaturesTypes.INSPECT_CREATURE)
+@@ -713,7 +750,7 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+         end
+         if useThing:isLyingCorpse() and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot and useThing:getPosition() and useThing:getPosition().x ~= 0xffff then
+             menu.addOption(menu, tr("Loot corpse"), function()
+-                g_game.sendQuickLoot(1, useThing)
++                g_game.sendQuickLoot(quickLootVariant(useThing), useThing)
+             end)
+         end
+     end
+@@ -945,19 +982,23 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
+                         stashItem(lookThing)
+                     end)
+                     menu:addOption(tr("Stow all items of this type"), function()
+-                        local position = lookThing:getPosition()
+-                        if position then
+-                            g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 2)
+-                        end
++                        askBeforeStowing(tr('Stow every item of this kind in your stash?'), function()
++                            local position = lookThing:getPosition()
++                            if position then
++                                g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 2)
++                            end
++                        end)
+                     end)
+ 
+                     local isContainer = lookThing:isContainer()
+                     if isContainer then
+                         menu:addOption(tr('Stow container\'s content'), function()
+-                            local position = lookThing:getPosition()
+-                            if position then
+-                                g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 1)
+-                            end
++                            askBeforeStowing(tr('Stow everything in this container in your stash?'), function()
++                                local position = lookThing:getPosition()
++                                if position then
++                                    g_game.stashStowItem(position, lookThing:getId(), 0, lookThing:getStackPos(), 1)
++                                end
++                            end)
+                         end)
+                     end
+                 end
+@@ -1114,7 +1155,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                         return true
+                     elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+                         -- For containers in the world (not inside another container), quickloot
+-                        g_game.sendQuickLoot(1, useThing)
++                        g_game.sendQuickLoot(quickLootVariant(useThing), useThing)
+                         return true
+                     end
+                 elseif useThing:isMultiUse() then
+@@ -1276,7 +1317,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                             return true
+                         elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+                             -- For containers in the world, quickloot
+-                            g_game.sendQuickLoot(1, useThing)
++                            g_game.sendQuickLoot(quickLootVariant(useThing), useThing)
+                             return true
+                         else
+                             g_game.open(useThing)
+@@ -1367,7 +1408,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+             if mouseButton == MouseRightButton and keyboardModifiers == KeyboardShiftModifier then
+                 if useThing and (useThing:isContainer() or useThing:isLyingCorpse()) then
+                     if g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+-                        g_game.sendQuickLoot(1, useThing)
++                        g_game.sendQuickLoot(quickLootVariant(useThing), useThing)
+                         return true
+                     end
+                 end
+@@ -1395,7 +1436,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
+                             g_game.open(useThing)
+                             return true
+                         elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+-                            g_game.sendQuickLoot(1, useThing)
++                            g_game.sendQuickLoot(quickLootVariant(useThing), useThing)
+                             return true
+                         else
+                             g_game.open(useThing)
+diff --git a/modules/game_notifications/controllers/screenshot.lua b/modules/game_notifications/controllers/screenshot.lua
+index fd6440b..05cc5c9 100644
+--- a/modules/game_notifications/controllers/screenshot.lua
++++ b/modules/game_notifications/controllers/screenshot.lua
+@@ -20,24 +20,18 @@ local ScreenshotType = {
+     GIFT_OF_LIFE_TRIGGERED = 16,
+     VALUABLE_LOOT = 17
+ }
++-- Lunaris Client (options-lunaris.diff, owner D70): only the moments our server sends (Canary: level and skill ups and
++-- achievements in the engine; a boss defeated, a death and a player kill in the datapack's scripts). Left out, as they
++-- never come: bestiary entries, valuable loot, kill assists, being attacked, highest damage or healing, low health,
++-- Gift of Life, and Treasure Found (one chest in Rookgaard only: a tracker finding)
+ local AutoScreenshotEvents = {
+     {id = ScreenshotType.LEVEL_UP, label = "Level Up", enableDefault = true},
+     {id = ScreenshotType.SKILL_UP, label = "Skill Up", enableDefault = true},
+     {id = ScreenshotType.ACHIEVEMENT, label = "Achievement", enableDefault = true},
+-    {id = ScreenshotType.BESTIARY_ENTRY_UNLOCKED, label = "Bestiary Entry Unlocked", enableDefault = false},
+-    {id = ScreenshotType.BESTIARY_ENTRY_COMPLETED, label = "Bestiary Entry Completed", enableDefault = false},
+-    {id = ScreenshotType.TREASURE_FOUND, label = "Treasure Found", enableDefault = false},
+-    {id = ScreenshotType.VALUABLE_LOOT, label = "Valuable Loot", enableDefault = false},
+     {id = ScreenshotType.BOSS_DEFEATED, label = "Boss Defeated", enableDefault = false},
+     {id = ScreenshotType.DEATH_PVE, label = "Death PvE", enableDefault = true},
+     {id = ScreenshotType.DEATH_PVP, label = "Death PvP", enableDefault = false},
+-    {id = ScreenshotType.PLAYER_KILL, label = "Player Kill", enableDefault = false},
+-    {id = ScreenshotType.PLAYER_KILL_ASSIST, label = "Player Kill Assist", enableDefault = false},
+-    {id = ScreenshotType.PLAYER_ATTACKING, label = "Player Attacking", enableDefault = false},
+-    {id = ScreenshotType.HIGHEST_DAMAGE_DEALT, label = "Highest Damage Dealt", enableDefault = false},
+-    {id = ScreenshotType.HIGHEST_HEALING_DONE, label = "Highest Healing Done", enableDefault = false},
+-    {id = ScreenshotType.LOW_HEALTH, label = "Low Health", enableDefault = false},
+-    {id = ScreenshotType.GIFT_OF_LIFE_TRIGGERED, label = "Gift of Life Triggered", enableDefault = true}
++    {id = ScreenshotType.PLAYER_KILL, label = "Player Kill", enableDefault = false}
+ }
+ -- LuaFormatter on
+ 
+@@ -50,12 +44,28 @@ local autoScreenshotDir = g_resources.getWriteDir() .. "/" .. autoScreenshotDirN
+ 
+ -- @
+ 
+-function screenshot_onTerminate()
+-    destroyOptionsModule()
++-- Lunaris Client (options-lunaris.diff, owner D70): the page is made once at the start (it showed only in the game),
++-- each choice is kept the moment it is made (a choice switched off read back as on: "false or default"), and a "Take
++-- Screenshot" key joins General Hotkeys
++local function settingKeyOf(screenshotEvent)
++    return (screenshotEvent.label:gsub("%s+", ""))
+ end
+ 
+-function screenshot_onGameStart()
+-    if g_game.getClientVersion() < 1180 then
++local function keptChoice(key, default)
++    if g_settings.exists(key) then
++        return g_settings.getBoolean(key)
++    end
++    return default
++end
++
++local function takeScreenshotNow()
++    local player = g_game.getLocalPlayer()
++    local name = player and player:getName() or "player"
++    takeScreenshot("/" .. autoScreenshotDirName .. "/" .. name .. "_" .. os.date("%Y%m%d%H%M%S") .. ".png")
++end
++
++function screenshot_onInit()
++    if g_game.getClientVersion() ~= 0 and g_game.getClientVersion() < 1180 then
+         return
+     end
+     optionPanel = g_ui.loadUI('/modules/game_notifications/templates/screenshot', modules.client_options:getPanel())
+@@ -67,63 +77,74 @@ function screenshot_onGameStart()
+ 
+     for _, screenshotEvent in ipairs(AutoScreenshotEvents) do
+         local label = g_ui.createWidget("ScreenshotType", optionPanel.allCheckBox)
+-        local settingKey = screenshotEvent.label:gsub("%s+", "")
+-        local settings = g_settings.getBoolean(settingKey) or screenshotEvent.enableDefault
++        local settings = keptChoice(settingKeyOf(screenshotEvent), screenshotEvent.enableDefault)
+         label.text:setText(screenshotEvent.label)
+-        label.enabled:setChecked(settings)
+         label.enabled.eventId = screenshotEvent.id
+         screenshotEvent.currentBoolean = settings
++        label.enabled:setChecked(settings)
+     end
+ 
+     optionPanel:recursiveGetChildById("enableScreenshots"):setChecked(g_settings.getBoolean("enableScreenshots"))
+     optionPanel:recursiveGetChildById("onlyCaptureGameWindow"):setChecked(g_settings.getBoolean("onlyCaptureGameWindow"))
++    -- (the screenshots stay on this computer: no button for a folder a phone cannot open)
++    optionPanel:recursiveGetChildById("openFolderButton"):setVisible(not g_platform.isMobile())
+ 
+     if not g_resources.directoryExists(autoScreenshotDir) then
+         g_resources.makeDir(autoScreenshotDirName)
+     end
+ 
++    modules.client_options.addButton("Misc.", "Screenshots", optionPanel)
++
++    Keybind.new("UI", "Take Screenshot", "", "")
++    Keybind.bind("UI", "Take Screenshot", { { type = KEY_DOWN, callback = takeScreenshotNow } })
++end
++
++function screenshot_onTerminate()
++    Keybind.delete("UI", "Take Screenshot")
++    destroyOptionsModule()
++end
++
++function screenshot_onGameStart()
++    if not optionPanel then
++        return
++    end
+     notificationsController:registerEvents(LocalPlayer, {
+         onTakeScreenshot = onScreenShot
+     })
+-    optionPanel:recursiveGetChildById("keepBlacklog"):disable() -- no compatibility 11/07/24
+-   
+-    modules.client_options.addButton("Misc.", "Screenshot", optionPanel)
+ end
+ 
+ function screenshot_onGameEnd()
+-    if g_game.getClientVersion() >= 1180 and optionPanel then
+-        g_settings.set("onlyCaptureGameWindow", optionPanel:recursiveGetChildById("onlyCaptureGameWindow"):isChecked())
+-        g_settings.set("enableScreenshots", optionPanel:recursiveGetChildById("enableScreenshots"):isChecked())
+-        destroyOptionsModule()
+-    end
+-
+-    for _, screenshotEvent in ipairs(AutoScreenshotEvents) do
+-        local labelScreenshotEvent = screenshotEvent.label:gsub("%s+", "")
+-        g_settings.set(labelScreenshotEvent, screenshotEvent.currentBoolean)
+-    end
+ end
+ 
+ function onUICheckBox(widget, checked)
+-    if not widget or not widget.eventId then
++    if not widget then
++        return
++    end
++    -- the two switches above the list
++    if widget:getId() == "enableScreenshots" or widget:getId() == "onlyCaptureGameWindow" then
++        g_settings.set(widget:getId(), checked)
++        return
++    end
++    if not widget.eventId then
+         return
+     end
+     for _, screenshotEvent in ipairs(AutoScreenshotEvents) do
+         if screenshotEvent.id == widget.eventId then
+             screenshotEvent.currentBoolean = checked
++            g_settings.set(settingKeyOf(screenshotEvent), checked)
+             break
+         end
+     end
+ end
+ 
+ -- LuaFormatter off
++-- the page as it came (the Options footer's Reset Page): the two switches off, each moment's first choice
+ function resetValues()
+-    for _, screenshotEvent in ipairs(AutoScreenshotEvents) do
+-        local labelScreenshotEvent = screenshotEvent.label:gsub("%s+", "")
+-        g_settings.set(labelScreenshotEvent, screenshotEvent.currentBoolean)
+-    end
+     if not optionPanel then
+         return
+     end
++    optionPanel:recursiveGetChildById("enableScreenshots"):setChecked(false)
++    optionPanel:recursiveGetChildById("onlyCaptureGameWindow"):setChecked(false)
+     for _, selectedCheckBox in pairs(optionPanel.allCheckBox:getChildren()) do
+         local checkBox = selectedCheckBox:getChildById('enabled')
+         if checkBox and checkBox.eventId then
+@@ -138,8 +159,12 @@ function resetValues()
+ end
+ -- LuaFormatter on
+ 
++function getOptionPanel()
++    return optionPanel
++end
++
+ function destroyOptionsModule()
+-    modules.client_options.removeButton("Misc.","Screenshot")
++    modules.client_options.removeButton("Misc.","Screenshots")
+     if optionPanel and not optionPanel:isDestroyed() then
+         optionPanel:destroy()
+         optionPanel = nil
+diff --git a/modules/game_notifications/game_notifications.lua b/modules/game_notifications/game_notifications.lua
+index e79156e..7a69bfc 100644
+--- a/modules/game_notifications/game_notifications.lua
++++ b/modules/game_notifications/game_notifications.lua
+@@ -5,6 +5,8 @@ function notificationsController:onInit()
+             self:onClientEvent(...)
+         end,
+     })
++    -- Lunaris Client (options-lunaris.diff, owner D70): the Screenshots page from the start, at the login screen too
++    screenshot_onInit()
+ end
+ function notificationsController:onTerminate()
+     screenshot_onTerminate()
+diff --git a/modules/game_notifications/templates/screenshot.otui b/modules/game_notifications/templates/screenshot.otui
+index 829ab4b..7e14c74 100644
+--- a/modules/game_notifications/templates/screenshot.otui
++++ b/modules/game_notifications/templates/screenshot.otui
+@@ -1,6 +1,8 @@
+ UIWidget
+   anchors.fill: parent
+   visible: false
++  // Lunaris Client (options-lunaris.diff, owner D70): our moments only, plain words, no backlog box (it never worked
++  // here); the two switches keep their own settings (they are not Options entries)
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+@@ -9,20 +11,9 @@ UIWidget
+ 
+     OptionCheckBoxMarked
+       id: onlyCaptureGameWindow
+-      !text: tr('Only Capture Game Window')
+-      !tooltip: tr('If you check this option, the screenshots will only be taken from\nthe game window instead of the complete client interface. This\nmight improve your game performance, particularly if you have\nticked the Screenshot Backlog option.')
+-
+-  SmallReversedQtPanel
+-    anchors.left: parent.left
+-    anchors.right: parent.right
+-    anchors.top: prev.bottom
+-    margin-top: 7
+-    height: 22
+-  
+-    OptionCheckBoxMarked
+-      id: keepBlacklog
+-      !text: tr('Keep Blacklog of the Screenshots of the Last 5 Seconds')
+-      !tooltip: tr('If you check this option, the client takes a screenshot every\nsecond and caches the last 5 of them. Whenever a screenshot is\ntaken either automatically for a selected event or manually using a\nhotkey, also the screenshots of the previous 5 seconds will be\nsaved.\nIf you experience frame stuttering, you should consider disabling\nthis option..')
++      !text: tr('Only Capture the Game Window')
++      !tooltip: tr('On: the screenshots show only the game window,\nnot the bars and windows around it.')
++      @onCheckChange: modules.game_notifications.onUICheckBox(self, self:isChecked())
+ 
+   SmallReversedQtPanel
+     id: Opciones3
+@@ -30,16 +21,17 @@ UIWidget
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+     margin-top: 7
+-    height: 234
++    height: 132
+ 
+     OptionCheckBoxMarked
+       id: enableScreenshots
+-      !text: tr('Enable Auto Screenshots')
+-      !tooltip: tr('Enable this option to save screenshots of the most important\nmoments of your Tibia career! Whenever one of the events you\nhave selected takes place, a screenshot will be taken\nautomatically.\n\nThe following events can be selected to trigger an auto screenshot:\n\n- Level Up: Your character has reached the next level\n- Skill Up: You advanced in one of your skills (e.g. Magic Level\nor Sword Fighting)\n- Achievement: You earned an achievement, either while\nplaying or upon login\n- Bestiary Entry Unlocked: You unlocked new information\nabout a creature in the Bestiary\n- Bestiary Entry Completed: You unlocked all information about\na creature in the Bestiary\n- Treasure Found: You received some reward from a container\nfor solving a quest or a riddle\n- Valuable Loot: You just found some loot which you have\nmarked in the Drop Tracker\n- Boss Defeated: You defeated a boss monster, either alone or\ntogether with other players, and are entitled to loot it\n- Death PvE: You were just killed by some creature (PvE)\n- Death PvP: You were just killed by another player (PvP)\n- Player Kill: You defeated another player\n- Player Killer Assist: You assisted the killing of another player\n- Player Attacking: Another player just started to attack you\n- Highest Damage Dealt: You dealt a new all-time high damage\non a foe. To see or reset your current all-time high, check\nthe Impact Analyser\n- Highest Healing Done: You healed someone with a new all-\ntime high healing value. To see or reset your current all-time\nhigh, check the Impact Analyser\n- Low Health: You have reached a threshold of deep red\nhealth Copy')
++      !text: tr('Take Screenshots by Themselves')
++      !tooltip: tr('On: the client saves a picture of the screen at the moments\nticked below. They stay on this computer, in the\nauto_screenshots folder; nothing is sent anywhere.\n\nBoss Defeated: a boss you may loot.\nPlayer Kill: you dealt the most damage to a player who died.')
+       checked: false
++      @onCheckChange: modules.game_notifications.onUICheckBox(self, self:isChecked())
+ 
+     Label
+-      !text: tr('Select all events that sould trigger auto Screenshots:')
++      !text: tr('Take a Screenshot When:')
+       anchors.left: parent.left
+       margin-left: 18
+       margin-top: 5
+@@ -48,7 +40,7 @@ UIWidget
+ 
+   Panel
+     id: allCheckBox
+-    width: 484
++    width: 474
+     margin-bottom:5
+     margin-left: 20
+     anchors.left: parent.left
+@@ -56,23 +48,18 @@ UIWidget
+ 
+     layout:
+       type: grid
+-      cell-size: 240 20
++      cell-size: 236 20
+       cell-spacing: 1
+       flow: true
+       fit-children: true
+ 
+   Button
+-    !text: tr('Reset')
+-    width: 64
+-    anchors.right: parent.right
+-    anchors.bottom: parent.bottom
+-    @onClick: modules.game_notifications.resetValues()
+-    
+-  Button
+-    !text: tr('Open Screenshots Folder') 
+-    width: 164
++    id: openFolderButton
++    !text: tr('Open the Screenshots Folder')
++    width: 180
+     anchors.left: parent.left
+-    anchors.bottom: parent.bottom
++    anchors.top: Opciones3.bottom
++    margin-top: 10
+     @onClick: modules.game_notifications.OpenFolder()
+ 
+ ScreenshotType < UIWidget
+@@ -97,4 +84,4 @@ ScreenshotType < UIWidget
+     margin-left: 8
+     anchors.left: prev.right
+     anchors.verticalCenter: parent.verticalCenter
+-    focusable: false
+\ No newline at end of file
++    focusable: false
+diff --git a/modules/game_store/game_store.lua b/modules/game_store/game_store.lua
+index 6c3e318..cb54450 100644
+--- a/modules/game_store/game_store.lua
++++ b/modules/game_store/game_store.lua
+@@ -1101,6 +1101,14 @@ function chooseOffert(self, focusedChild)
+                 destroyWindow(acceptWindow)
+             end
+ 
++            -- Lunaris Client (options-lunaris.diff, owner D70): Ask Before Buying Products (real Tibia's option, on at
++            -- first). Off, Buy buys at once: the coins check here and the server's own checks stay
++            if not modules.client_options.getOption('askBeforeBuying') then
++                acceptWindow = nil
++                acceptFunc()
++                return
++            end
++
+             local coinType = isTransferable and "transferable coins" or "regular coins"
+             local confirmationMessage = string.format(
+                 'Do you want to buy the product "%s" for %d %s?', 
+diff --git a/modules/game_walk/walk.lua b/modules/game_walk/walk.lua
+index 8c048d7..c3572de 100644
+--- a/modules/game_walk/walk.lua
++++ b/modules/game_walk/walk.lua
+@@ -71,6 +71,21 @@ local function canChangeFloor(pos, deltaZ)
+     return fromTile and fromTile:hasElevation(3) and toTile:isWalkable()
+ end
+ 
++-- Lunaris Client (options-lunaris.diff, owner D70): Always Turn When Walking Into a Wall (real Tibia's option, on at
++-- first): a blocked step turns the character that way (a diagonal one east or west), at most every 150 ms, and only
++-- when it faces elsewhere (one turn packet, the server's own rules)
++local TURN_ON_WALL = { [NorthEast] = East, [SouthEast] = East, [NorthWest] = West, [SouthWest] = West }
++local function turnOnWall(player, dir)
++    if not modules.client_options.getOption('alwaysTurnOnWall') then
++        return
++    end
++    local face = TURN_ON_WALL[dir] or dir
++    if player:getDirection() ~= face and lastTurn + 150 < g_clock.millis() then
++        g_game.turn(face)
++        lastTurn = g_clock.millis()
++    end
++end
++
+ --- Makes the player walk in the given direction.
+ local function walk(dir)
+     local player = g_game.getLocalPlayer()
+@@ -109,6 +124,7 @@ local function walk(dir)
+         local toTile = g_map.getTile(toPos)
+         if not toTile or not toTile:isWalkable() then
+             if not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
++                turnOnWall(player, dir)
+                 return false
+             end
+         else

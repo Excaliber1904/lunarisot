@@ -30,6 +30,11 @@ function feature.onSay(player, words, param)
 		player:setFeature(Features.AutoLoot, 0)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "AutoLoot is now disabled.")
 	end
+	-- LunarisOT (client launch chat, 2026-10-04): the Lunaris Client's Options show the new setting at once
+	-- (creaturescripts/player/lunaris_autoloot_option.lua)
+	if LunarisAutoLoot then
+		LunarisAutoLoot.sendTo(player)
+	end
 	return true
 end
 

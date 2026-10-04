@@ -91,6 +91,8 @@ function Test-Widget($node, [string]$base, [string]$file, [string]$label) {
 		if ($child.IsProperty -and $child.Tag.StartsWith('$')) { $states[($child.Tag -replace '\s+', ' ')] = Get-OwnProperties $child }
 	}
 	foreach ($child in $node.Children) {
+		# ($mobile and $!mobile never change while the client runs, a phone is a phone: nothing to put back after them)
+		if ($child.IsProperty -and ($child.Tag -replace '\s+', '') -in '$mobile', '$!mobile') { continue }
 		if ($child.IsProperty -and $child.Tag.StartsWith('$')) {
 			$tag = $child.Tag -replace '\s+', ' '
 			$pair = if ($tag -match '^\$!([A-Za-z]+)$') { '$' + $Matches[1] } elseif ($tag -match '^\$([A-Za-z]+)$') { '$!' + $Matches[1] } else { '' }

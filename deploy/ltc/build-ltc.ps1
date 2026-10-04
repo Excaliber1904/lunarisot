@@ -293,7 +293,7 @@ local default_info = {
 }
 '@
 Edit-Regex 'modules\client_bottommenu\bottommenu.lua' '(?s)local default_info = \{.*?\n\}\n' ($hints.Replace("`r`n", "`n"))
-Edit-All 'modules\client_options\styles\misc\help.otui' 'g_platform.openUrl("https://github.com/mehah/otclient/wiki")' "g_platform.openUrl(`"$WebsiteUrl`")" 2
+# (Options > Help's two GitHub links: gone with fixes/options-lunaris.diff, its buttons open our website through Services)
 Edit-Text 'modules\game_store\game_store.lua' 'WEBSITE_GETCOINS = "https://github.com/mehah/otclient",' "WEBSITE_GETCOINS = `"$WebsiteUrl/coins`","
 Edit-Text 'modules\client_entergame\entergame.otui' "    @onClick: |`n      self:disable()`n      createWidgetAccount()`n" "    @onClick: g_platform.openUrl(Services.createAccount)`n"
 # the first start's language picker: its title font (sans-bold-16px, cp1252 texture) draws garbled letters in 4.1

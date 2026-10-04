@@ -1,0 +1,9 @@
+Module
+  name: lunaris_options_preview
+  description: Lunaris Client options preview and checks (test only, never shipped; deploy/ltc/feasibility/launch-preview.ps1 -Mod lunaris_options_preview)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ options_preview ]
+  @onLoad: OptionsPreview.init()
