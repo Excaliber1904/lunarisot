@@ -61,8 +61,13 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
    f04 requires it): the first install makes the VPS's own key. Its public half is copied back to
    `deploy\keys\game-key-production.txt`, and only then are the clients built for lunarisot.com (`build-bundle.ps1
    -Domain` refuses to build clients until that file exists); later bundles carry it, and install.sh refuses a
-   `key.pem` that does not match. Follow that chat's steps (DEPLOY.md, `deploy/new-game-key.ps1`), never print the
-   private key, and back up `key.pem` with the secrets archive.
+   `key.pem` that does not match. Follow DEPLOY.md step 4, "The game login key" (90f60fdf), never print the private
+   key, and back up `key.pem` with the secrets archive. **On our host we log in as `ubuntu`, not root**, and install.sh
+   makes `/opt/tibiaot` and its `server/` 750, so DEPLOY.md's `root@` lines change: upload the bundle to
+   `/home/ubuntu/`, and fetch the key's public half through sudo (`ssh ubuntu@135.148.136.8 "sudo install -m 644
+   /opt/tibiaot/server/key.pub.txt /home/ubuntu/key.pub.txt"`, then `scp ubuntu@135.148.136.8:key.pub.txt
+   deploy\keys\game-key-production.txt`). Never write it with PowerShell's `>` (UTF-16), and check its `fingerprint=`
+   line against the one install.sh printed.
 5. **Closed until the beta:** the game in maintenance mode (LAUNCH-DAY.md 0.1), the payment providers off, until the
    owner opens them. Decide with the owner what the website shows meanwhile (it is the launch countdown page today).
 6. **Check it all:** `sudo tibiaot status`, `sudo tibiaot health`, `sudo tibiaot drill`, a login test, the client
