@@ -187139,4 +187139,35 @@
 	<monster centerx="32525" centery="32167" centerz="9" radius="4">
 		<monster name="Trollwut" x="0" y="0" z="9" spawntime="120" />
 	</monster>
+	<!-- LunarisOT (2026-10): Child of Destiny, the Party Skeletons in the festival's tents (D-IoD16) -->
+	<monster centerx="32070" centery="32020" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32072" centery="32021" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32074" centery="32022" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32075" centery="32009" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32077" centery="32011" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32079" centery="32010" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32089" centery="32010" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32091" centery="32012" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32100" centery="32010" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32102" centery="32012" centerz="7" radius="1">
+		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 </monsters>

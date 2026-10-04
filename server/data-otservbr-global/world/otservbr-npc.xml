@@ -1615,6 +1615,16 @@
 	<npc centerx="32076" centery="32027" centerz="7" radius="1">
 		<npc name="Neill" x="0" y="0" z="7" spawntime="60" />
 	</npc>
+	<!-- LunarisOT (2026-10): Child of Destiny, the festival's last three (they had no spawn) -->
+	<npc centerx="32097" centery="32011" centerz="7" radius="1">
+		<npc name="Salbra" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32079" centery="32019" centerz="7" radius="1">
+		<npc name="Willow" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32115" centery="32015" centerz="7" radius="1">
+		<npc name="The Destiny Seer" x="0" y="0" z="7" spawntime="60" />
+	</npc>
 	<npc centerx="32940" centery="32030" centerz="7" radius="1">
 		<npc name="Eustacio" x="0" y="0" z="7" spawntime="60" />
 	</npc>

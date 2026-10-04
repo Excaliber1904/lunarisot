@@ -1,3 +1,8 @@
+-- The Oracle (Rookgaard academy). LunarisOT (2026-10): as in real Tibia 15.11 (CipSoft's transcript,
+-- github.com/s2ward/tibia data/npcs/text/Rookgaard/The_Oracle.txt; owner D-IoD1/D-IoD2): she speaks only to level 8 or 9
+-- players without a vocation and sends them to the Isle of Destiny, where the four vocation masters give the vocation
+-- (lib/quests/child_of_destiny.lua, deploy/quests/isle-of-destiny.md). Canary's version picked Carlin/Thais/Venore and a
+-- vocation, Monk included, at the statue (the pre-8.2 Oracle): gone. Monk is chosen on Dawnport, as in 15.11.
 local internalNpcName = "The Oracle"
 local npcType = Game.createNpcType(internalNpcName)
 local npcConfig = {}
@@ -47,58 +52,37 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local vocation = {}
-local town = {}
-local config = {
-	towns = {
-		["venore"] = TOWNS_LIST.VENORE,
-		["thais"] = TOWNS_LIST.THAIS,
-		["carlin"] = TOWNS_LIST.CARLIN,
-	},
-	vocations = {
-		["sorcerer"] = {
-			text = "A SORCERER! ARE YOU SURE? THIS DECISION IS IRREVERSIBLE!",
-			vocationId = VOCATION.ID.SORCERER,
-		},
-		["druid"] = {
-			text = "A DRUID! ARE YOU SURE? THIS DECISION IS IRREVERSIBLE!",
-			vocationId = VOCATION.ID.DRUID,
-		},
-		["paladin"] = {
-			text = "A PALADIN! ARE YOU SURE? THIS DECISION IS IRREVERSIBLE!",
-			vocationId = VOCATION.ID.PALADIN,
-		},
-		["knight"] = {
-			text = "A KNIGHT! ARE YOU SURE? THIS DECISION IS IRREVERSIBLE!",
-			vocationId = VOCATION.ID.KNIGHT,
-		},
-		["monk"] = {
-			text = "A MONK! ARE YOU SURE? THIS DECISION IS IRREVERSIBLE!",
-			vocationId = VOCATION.ID.MONK,
-		},
-	},
-}
+local T = ChildOfDestiny.T
+local TOPIC_PREPARED, TOPIC_SURE = 1, 2
+
+-- the talk ends right after the greeting (NpcHandler:greet sets the talk up even when the greeting is refused)
+local function endTalk(npc, player)
+	addEvent(function(npcId, playerId)
+		local n, p = Npc(npcId), Player(playerId)
+		if n and p and npcHandler:checkInteraction(n, p) then
+			npcHandler:resetNpc(n, p)
+			npcHandler:removeInteraction(n, p)
+		end
+	end, 0, npc:getId(), player:getId())
+end
 
 local function greetCallback(npc, creature)
-	local playerId = creature:getId()
 	local player = Player(creature)
 	local level = player:getLevel()
+	local refusal
 	if level < 8 then
-		npcHandler:say("CHILD! COME BACK WHEN YOU HAVE GROWN UP!", npc, creature)
-		npcHandler:resetNpc(npc, creature)
-		return false
+		refusal = T["Oracle:2"]
 	elseif level >= 10 then
-		npcHandler:say(player:getName() .. ", I CAN'T LET YOU LEAVE - YOU ARE TOO STRONG ALREADY! \z
-		YOU CAN ONLY LEAVE WITH LEVEL 9 OR LOWER.", npc, creature)
-		npcHandler:resetNpc(npc, creature)
-		return false
+		refusal = T["Oracle:4"]:gsub("|PLAYERNAME|", player:getName())
 	elseif player:getVocation():getId() > VOCATION.ID.NONE then
-		npcHandler:say("YOU ALREADY HAVE A VOCATION!", npc, creature)
-		npcHandler:resetNpc(npc, creature)
-		return false
-	else
-		npcHandler:setMessage(MESSAGE_GREET, player:getName() .. ", ARE YOU PREPARED TO FACE YOUR DESTINY?")
+		refusal = "YOU ALREADY HAVE A VOCATION!" -- Canary's line (no CipSoft line for it, D-IoD4)
 	end
+	if refusal then
+		npcHandler:say(refusal, npc, creature)
+		endTalk(npc, player)
+		return false
+	end
+	npcHandler:setMessage(MESSAGE_GREET, T["Oracle:6"])
 	return true
 end
 
@@ -110,65 +94,40 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	if npcHandler:getTopic(playerId) == 0 then
-		if MsgContains(message, "yes") then
-			npcHandler:say("IN WHICH TOWN DO YOU WANT TO LIVE: {CARLIN}, {THAIS}, OR {VENORE}?", npc, creature)
-			npcHandler:setTopic(playerId, 1)
+	local topic = npcHandler:getTopic(playerId)
+	if topic == TOPIC_PREPARED or topic == TOPIC_SURE then
+		if not MsgContains(message, "yes") then
+			-- any other answer to either question ends the talk (CipSoft: "no / (any)")
+			npcHandler:say(T["Oracle:10"], npc, creature)
+			npcHandler:resetNpc(npc, creature)
+			npcHandler:removeInteraction(npc, creature)
+			return true
 		end
-	elseif npcHandler:getTopic(playerId) == 1 then
-		local cityTable = config.towns[message:lower()]
-		if cityTable then
-			town[playerId] = cityTable
-			npcHandler:say("IN " .. string.upper(message) .. "! AND WHAT PROFESSION HAVE YOU CHOSEN: \z
-			{KNIGHT}, {PALADIN}, {SORCERER}, {DRUID} OR {MONK}?", npc, creature)
-			npcHandler:setTopic(playerId, 2)
+		if topic == TOPIC_PREPARED then
+			npcHandler:say(T["Oracle:8"], npc, creature)
+			npcHandler:setTopic(playerId, TOPIC_SURE)
 		else
-			npcHandler:say("IN WHICH TOWN DO YOU WANT TO LIVE: {CARLIN}, {THAIS}, OR {VENORE}?", npc, creature)
-		end
-	elseif npcHandler:getTopic(playerId) == 2 then
-		local vocationTable = config.vocations[message:lower()]
-		if vocationTable then
-			npcHandler:say(vocationTable.text, npc, creature)
-			npcHandler:setTopic(playerId, 3)
-			vocation[playerId] = vocationTable.vocationId
-		else
-			npcHandler:say("{KNIGHT}, {PALADIN}, {SORCERER}, {DRUID}, OR {MONK}?", npc, creature)
-		end
-	elseif npcHandler:getTopic(playerId) == 3 then
-		if MsgContains(message, "yes") then
-			npcHandler:say("SO BE IT!", npc, creature)
-			player:setVocation(Vocation(vocation[playerId]))
-			player:setTown(Town(town[playerId]))
-			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-			player:teleportTo(Town(town[playerId]):getTemplePosition())
-			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-		else
-			npcHandler:say("THEN WHAT? {KNIGHT}, {PALADIN}, {SORCERER}, {DRUID} OR {MONK}?", npc, creature)
-			npcHandler:setTopic(playerId, 2)
+			npcHandler:say(T["Oracle:12"], npc, creature)
+			npcHandler:setTopic(playerId, 0)
+			ChildOfDestiny.toIsle(player)
+			-- the player is gone: the talk ends (no walk-away line after "SO BE IT!"; the line above still arrives)
+			npcHandler:resetNpc(npc, creature)
+			npcHandler:removeInteraction(npc, creature)
 		end
 	end
 	return true
 end
 
-local function onAddFocus(npc, player)
-	local playerId = player:getId()
-	town[playerId] = 0
-	vocation[playerId] = 0
-end
-
-local function onReleaseFocus(npc, player)
-	local playerId = player:getId()
-	town[playerId] = nil
-	vocation[playerId] = nil
-end
-
-npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
-npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+-- the greeting asks the first question
+npcHandler:setCallback(CALLBACK_SET_INTERACTION, function(npc, player)
+	npcHandler:setTopic(player:getId(), TOPIC_PREPARED)
+	return true
+end)
 npcHandler:setCallback(CALLBACK_GREET, greetCallback)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
-npcHandler:setMessage(MESSAGE_FAREWELL, "COME BACK WHEN YOU ARE PREPARED TO FACE YOUR DESTINY!")
-npcHandler:setMessage(MESSAGE_WALKAWAY, "COME BACK WHEN YOU ARE PREPARED TO FACE YOUR DESTINY!")
+npcHandler:setMessage(MESSAGE_FAREWELL, T["Oracle:14"])
+npcHandler:setMessage(MESSAGE_WALKAWAY, T["Oracle:14"])
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

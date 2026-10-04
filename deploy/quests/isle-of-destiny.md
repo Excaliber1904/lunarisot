@@ -16,6 +16,26 @@ one sitting.
 verbatim from the source; "Player" becomes `|PLAYERNAME|`, a named vocation becomes `|VOCATION|`). Only the lines we
 write ourselves are spelled out (section "Lines written by us"). Lines already in the repo are named by their N3 entry.
 
+## Built (game content chat, 2026-10-04)
+
+Built as designed (PATCHES row "The Isle of Destiny route, Child of Destiny"; owner: as 15.11 (D-IoD1, D-IoD2) and
+Narai's four lines (D37); the rest to confirm), with these differences, all from the review and the tests:
+- **Towns by number.** `TOWNS_LIST` is not loaded yet when the quest libraries load (lib.lua: core, others, quests,
+  tables), so the Isle's town and Kurt's destinations use the town ids.
+- **The quest chests stay put.** The festival's chests and boxes, Kurt's chest and Yandur's rune carry action id 44017
+  (set at startup). Their items are movable in the client's data, so two event callbacks refuse moving or turning
+  them (Canary refuses a move or turn when any callback says no); no change to the core files.
+- **Real steps in the tests.** The Gate of Initiates and the sorcerer dungeon's hole are walked onto with
+  `creature:move` (a teleport onto the gate would refuse the gate's own teleport back as recursive; a teleport onto
+  the hole would not change the floor).
+- **Narai's quiz.** Her four lines are our cheer in front of her existing question (the question never retyped); her
+  older test lines that give a right answer expect the new text.
+- **Looks (D-IoD17)**, matched by eye to TibiaWiki's sprites with outfit renders: Captain Kurt look type 96 and the
+  Destiny Seer item look 19131 (dark mage statue, standing still) are exact; the Weaponmaster Knight 131 (78/40/0/40)
+  and Willow Druid 148 (96/62/120/115) are close; **Salbra** matches no outfit exactly: the Assassin 156 with its
+  second addon (85/0/94/94) is the closest, **to confirm**.
+- The build scripts edit the server copy and its override together and refuse when they had drifted apart.
+
 ## Sources
 
 | Key | What | Where |

@@ -1826,7 +1826,24 @@ Storage = {
 				},
 				QuestLine = 52148,
 			},
-			ChildOfDestiny = {},
+			ChildOfDestiny = { -- LunarisOT (2026-10): the Isle of Destiny route (lib/quests/child_of_destiny.lua); 44001-44030 kept for it
+				Questline = 44001, -- 1 on the Isle, 2 festival done, 3 vocation chosen, 4 sailed with Kurt
+				Festival = 44002, -- 1 Neill, 2 Tylius, 3 Shanoya, 4-6 Salbra's chapters, 7 skipped
+				Gate = 44003, -- 1: through the Gate of Initiates after the festival (no way back)
+				SwordTime = 44004, -- os.time() of the last training sword (Neill)
+				StaffTime = 44005, -- the last staff (Tylius)
+				RuneTime = 44006, -- the last runes (Salbra)
+				SpearTime = 44007, -- the last spears (the spear box)
+				Boxes = 44008, -- bits: 1 food chest, 2 mana potion box
+				Chests = 44009, -- bits: cellar chest unique id - 61900
+				KnightDoor = 44010, -- 1: the knight cellar's door opens (door_quest.lua key)
+				PaladinDoor = 44011,
+				SorcererDoor = 44012,
+				DruidDoor = 44013,
+				Weapon = 44014, -- 1: the Weaponmaster's weapon taken
+				StoneChest = 44015, -- 1: Kurt's chest opened
+				LevelTen = 44016, -- 1: the level-10 messages ran
+			},
 			GoblinMerchant = {},
 			VenoreDailyTasks = {},
 		},

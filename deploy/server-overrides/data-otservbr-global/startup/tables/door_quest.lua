@@ -793,6 +793,31 @@ QuestDoorAction = {
 			{ x = 32529, y = 32161, z = 9 },
 		},
 	},
+	-- LunarisOT: Child of Destiny, the four vocation cellars on the Isle of Destiny (the master gives the key)
+	[Storage.Quest.U9_80.ChildOfDestiny.KnightDoor] = {
+		itemId = 1644,
+		itemPos = {
+			{ x = 32085, y = 31988, z = 8 },
+		},
+	},
+	[Storage.Quest.U9_80.ChildOfDestiny.PaladinDoor] = {
+		itemId = 1644,
+		itemPos = {
+			{ x = 32112, y = 31988, z = 8 },
+		},
+	},
+	[Storage.Quest.U9_80.ChildOfDestiny.SorcererDoor] = {
+		itemId = 1676,
+		itemPos = {
+			{ x = 32085, y = 32003, z = 8 },
+		},
+	},
+	[Storage.Quest.U9_80.ChildOfDestiny.DruidDoor] = {
+		itemId = 6203,
+		itemPos = {
+			{ x = 32111, y = 32003, z = 8 },
+		},
+	},
 	[Storage.Quest.U10_90.FerumbrasAscension.TarbazDoor] = {
 		itemId = 22508,
 		itemPos = {
