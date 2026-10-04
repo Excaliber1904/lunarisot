@@ -241,6 +241,12 @@ function ensure_canary_myaac_columns(PDO $pdo): void
 		add_column_if_missing($pdo, 'guilds', 'description', "VARCHAR(5000) NOT NULL DEFAULT ''");
 		add_column_if_missing($pdo, 'guilds', 'logo_name', "VARCHAR(255) NOT NULL DEFAULT 'default.gif'");
 	}
+
+	// The Discord bridge reads the last hour's deaths every minute and Last Kills sorts by time: an index on the time
+	// (Canary's schema has none; an online change for InnoDB; Phase 5 row "On the VPS", overnight chat 2026-10-04)
+	if (table_exists($pdo, 'player_deaths')) {
+		$pdo->exec('ALTER TABLE `player_deaths` ADD INDEX IF NOT EXISTS `time` (`time`)');
+	}
 }
 
 function already_installed(PDO $pdo): bool
