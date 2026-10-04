@@ -633,6 +633,44 @@ body.lx-body {
 	background: url('../../images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat;
 	animation: lx-drift 60s ease-in-out infinite alternate-reverse;
 }
+/* the painted scene (website background chat, 2026-10-03; index.php's .lx-scene--painted, $config['lunaris_scene']
+   'drawn' puts the drawn one back): one AI painting of the same scene, sky included (images/lunaris/scene/painted.webp,
+   sources in SOURCES.txt there; tools/moonart/scene_finish.php), under our live moon, its glow and fog and the twinkling
+   stars. The drawn sky layers and clouds go; the painting takes the landscape's place but lies under the moon set. Its
+   painted moon (centre 2268, 220, radius 167 of the frame) stays in it: our moon stands exactly over it on every
+   window (a narrow window slides the whole painting, below, never the moon alone as the drawn scene does), its set
+   drawn 1.19 times larger (the disc 174 px instead of 146: moon.php's picture leaves a margin round the disc) so no rim
+   of the painted one shows. Phones in portrait get the frame's left 1600 px only (what they show), at the same sharpness.
+   The moon set fades out above the mountains, which the painting draws in front of the moon's fog. */
+.lx-scene--painted .lx-scene__milky,
+.lx-scene--painted .lx-scene__stars,
+.lx-scene--painted .lx-scene__clouds { display: none; }
+.lx-scene--painted .lx-scene__box { isolation: isolate; } /* the painting's z-index -1 stays inside the box */
+.lx-scene--painted .lx-scene__land {
+	z-index: -1;
+	background-image: url('../../images/lunaris/scene/painted.webp?v=20261003p1');
+}
+.lx-scene--painted .lx-scene__moonset {
+	-webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 80%);
+	mask-image: linear-gradient(180deg, #000 62%, transparent 80%);
+}
+@media (min-width: 801px) {
+	.lx-scene--painted .lx-scene__moonset { left: 88.59%; top: 15.28%; width: 65%; }
+	/* a window narrower than 16:9 (16:10 laptops, 4:3) crops the frame's sides: the painting slides left as far as its
+	   moon needs (its disc ends at 95.4 % of the frame; 97.5 % keeps it clear of a scroll bar), at most 6 % of the frame
+	   more than centred, so the castle stays. From 16:9 on it is centred as before. */
+	.lx-scene--painted .lx-scene__box {
+		--lx-w: max(100vw, 177.78vh);
+		left: max(min(calc((100vw - var(--lx-w)) / 2), calc(100vw - .975 * var(--lx-w))), calc((100vw - var(--lx-w)) / 2 - .06 * var(--lx-w)));
+		transform: none;
+	}
+}
+@media (max-width: 800px) and (orientation: portrait) {
+	.lx-scene--painted .lx-scene__land {
+		background-image: url('../../images/lunaris/scene/painted-phone.webp?v=20261003p1');
+		background-size: 62.5% 100%;
+	}
+}
 @keyframes lx-twinkle { 0% { opacity: .25; } 50% { opacity: 1; } 100% { opacity: .45; } }
 @keyframes lx-drift { from { transform: translateX(-1.2%); } to { transform: translateX(1.2%); } }
 

@@ -1,0 +1,105 @@
+LunarisOT website - where the night scene's pictures come from
+==============================================================
+
+painted.webp (2560 x 1440) and painted-phone.webp (its left 1600 x 1440) - the background
+  Made with an AI image model from our own picture; picked by the LunarisOT owner on
+  2026-10-03 (website background chat: "M's painting, our moon over it", brightness kept).
+  - Tool:      Figma Weave (https://weave.figma.com), run through the Figma MCP on the owner's
+               Weave Starter plan; the owner approved the cost of every run (23 credits each,
+               3 runs = 69 credits; this is the third run, the other two were not used).
+  - Model:     Nano Banana Pro (Google's Gemini 3 Pro Image; fal-ai/nano-banana-pro/edit),
+               resolution 4K, aspect 16:9 (it gave 5504 x 3072), seed 1212.
+  - Date:      2026-10-03.
+  - Prompt:    LunarisOT's own words, below. No game, studio or artist names.
+  - Reference: one picture only, LunarisOT's own: today's drawn scene (tools/moonart, the
+               layers below) shot whole at 2560 x 1440 without the page and without the moon
+               disc (tools/moonart/scene-shot.html?disc=0), uploaded by the owner with
+               Weave's upload button. No other pictures.
+  - Terms:     Weave's pricing page (checked 2026-10-03): every plan comes with a commercial
+               licence; Weave's FAQ and terms: full commercial rights, no training on users'
+               work (https://weave.figma.com/pricing,
+               https://content.weave.figma.com/terms-of-service).
+  - Finished by LunarisOT (tools/moonart/scene_finish.php): the whole painting scaled to the
+    scene's 2560 x 1440 frame (its edges match our reference's: checked by comparing the two),
+    no levels changed (mean brightness 23.7 %), WebP quality 90 (288 KB); the phone file is
+    the frame's left 1600 px at the same sharpness (173 KB). Nothing painted over it. The
+    model painted a moon; on the site OUR moon (moon.php, the logo's moon) stands exactly over
+    it as a live layer with its glow, fog and the twinkling stars (lunaris.css,
+    .lx-scene--painted). The 5504 x 3072 originals stay on the owner's PC only
+    (logs/bg-ai/raw, not in git).
+  - Copyright: in the US a picture made by AI alone cannot be copyrighted (US Copyright
+    Office, January 2025), so others may reuse this painting. Our moon, the drawn scene and
+    the site's code stay LunarisOT's own.
+
+land.webp, clouds-back.svg, milkyway.svg, stars.svg, stars-twinkle-a/b.svg, moon-fog.svg
+  LunarisOT's own drawing: tools/moonart (land.php, scene.php; render.ps1). land.webp is the
+  drawn landscape, kept as the fallback: $config['lunaris_scene'] = 'drawn' in
+  config.local.php puts the drawn scene back.
+
+The prompt given to the model:
+
+  Use the attached picture as the exact layout. Repaint it as a finished, richly detailed
+  painting and keep every element where it is, at the same size, with the same skyline and
+  horizon, so the new picture lines up with the original when laid over it. Do not move, add
+  or remove any major element.
+
+  Style: classic medieval fantasy online game key art. A painterly digital painting, highly
+  detailed, cinematic night. Rich, soft brushwork with crisp details where the eye goes; not
+  photo-real, and no flat vector shapes.
+
+  The scene, from left to right:
+  - Upper left: a medieval stone castle on top of a high wooded cliff. Round towers with tall
+    conical slate roofs, a tall central keep with a spire, battlements, individual stones,
+    warm golden light in many small windows, a lit gate at the right-hand corner tower, which
+    stands on the wall. On top of the keep flies a banner: navy-blue cloth with a muted gold
+    edge and a pale full-moon emblem, gently waving, shaded cloth lit only along its edge by
+    moonlight.
+  - Under the castle, at the cliff's edge: a stone arch bridge spans a narrow gorge. Below the
+    bridge a waterfall pours from a rock lip down into the lake, with white foam, spray,
+    rising mist and rings on the water at its foot. A narrow path with a few small warm lamps
+    winds down the cliff beside it; it never crosses the waterfall.
+  - The cliff's slopes: dense, dark pine forest, with the most detail where the trees lead up
+    to the castle.
+  - Across the middle: a long range of natural, rugged snow-capped mountains spanning the
+    whole width, in layers fading into the distance. The snow is softly blended into the
+    rock, not hard flat shapes. Faces turned to the upper right are moonlit; faces turned
+    away are in shade. A band of mist lies at their feet, with a dark line of pine forest
+    along the far shore.
+  - Lower middle: a calm, dark lake reflecting the mountains, with thin mist drifting over it.
+    In the lake, right of the middle, something huge and unseen is swimming: only three dark
+    humps with thorny spines break the surface, the last one fading into the mist; ahead of
+    them the water swells over a head that stays under water, with a wake, foam and ripples
+    behind. Never show its head or face above the water.
+  - At the right, a shimmering path of moonlight on the water, under the moon.
+  - Right edge: tall dark pines, a slim stone watchtower half hidden among them, and a lantern
+    post glowing warm near the lower right corner.
+  - Foreground, in both bottom corners: dark grassy slopes, rocks, ferns and reeds, and many
+    fireflies (small yellow-green glowing dots) around the trees and over the lake, more of
+    them on the left.
+  - Sky: a deep night sky with many fine stars and a soft diagonal Milky Way band from the
+    upper left of the middle; a few long, low clouds with silver-lit edges; in the upper
+    right, the full moon with silver-lined clouds just below it.
+
+  The moon: centred on the glowing patch of sky in the upper right of the attached picture, a
+  large, bright full moon (its disc about 13% of the picture's width across, its centre 14% of
+  the picture's height below the top edge and 10% of its width in from the right edge),
+  silver-white with detailed craters and dark seas, lit from the upper left, with a soft
+  glowing halo, a faint ring around it and thin silver-lined clouds and fog drifting across
+  its lower edge. All the moonlight comes from it: cool silver-blue rim light on the mountain
+  faces, the castle's right sides, the tree tops and the water.
+
+  Palette: a deep navy, indigo and violet night (#070b1d, #152049, #24346f, #31458c), the sky
+  from near-black blue #03050f at the top to violet #261f5c near the horizon, silver-blue
+  moonlight (#c9d3e3), and warm gold only in the windows, the lamps, the gate and the
+  banner's edge (#d9b45a, #f0d68a). Dark but readable, never pitch black. The middle of the
+  picture stays calm and a little darker, because text will sit over it.
+
+  Give it more polish, depth, atmosphere and fine detail than the attached picture: textured
+  rock, stonework on the castle, layered mist, aerial perspective, glints on the water. Keep
+  its identity, its composition and its colours.
+
+  No text, no letters, no logos, no watermark, no frame, no people, no user interface.
+
+The two runs not used (same model, 4K, our same reference; prompt as above but "do NOT paint a
+moon", keeping a soft glow there): seed 1212 (good, a softer sky) and seed 2026 (it showed the
+creature's head above the water, against the owner's rule, D-L13).

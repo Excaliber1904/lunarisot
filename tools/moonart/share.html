@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- moonart/share.html - the website's share picture (templates/tibiacom/images/lunaris/share.png, 1200 x 630, the
-     og:image link previews show): the site's own night scene (tools/moonart) with the logo's name and tagline.
+     og:image link previews show): the site's own night scene with the logo's name and tagline: the painted scene as on
+     the site (lunaris.css .lx-scene--painted; share.html?scene=drawn for the drawn one).
      render.ps1 -Only brand screenshots it with headless Edge. Our fonts and pictures only, read from the website folder. -->
 <html lang="en">
 <head>
@@ -28,6 +29,12 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 		rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%); }
 .moon { width: 24.29%; }
 .fog { inset: 0; background: url('../../website/images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat; }
+/* the painted scene (lunaris.css .lx-scene--painted): the painting with its sky under the moon set, our moon over its
+   painted one */
+.painted .stars, .painted .clouds { display: none; }
+.painted .box { isolation: isolate; } /* the painting's z-index -1 stays inside the box */
+.painted .land { z-index: -1; background-image: url('../../website/images/lunaris/scene/painted.webp'); }
+.painted .moonset { left: 88.59%; top: 15.28%; width: 65%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 80%); mask-image: linear-gradient(180deg, #000 62%, transparent 80%); }
 /* the name and tagline, on a soft dark veil */
 .veil { left: 190px; top: 30px; width: 700px; height: 260px; background: radial-gradient(closest-side, rgba(4, 7, 22, .55), transparent); }
 .brand { position: absolute; left: 0; right: 120px; top: 74px; text-align: center; }
@@ -37,7 +44,7 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 </style>
 </head>
 <body>
-<div class="scene">
+<div class="scene painted" id="scene">
 	<div class="stars"></div>
 	<div class="twinkle"></div>
 	<div class="box">
@@ -56,5 +63,6 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 		<p class="tag">Real map. Fair play. No wipes.</p>
 	</div>
 </div>
+<script>if (new URLSearchParams(location.search).get('scene') === 'drawn') document.getElementById('scene').classList.remove('painted');</script>
 </body>
 </html>

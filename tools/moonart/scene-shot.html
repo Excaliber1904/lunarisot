@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- moonart/scene-shot.html - the website's whole night scene as one picture, without the page on it (website
+     background chat, 2026-10-03): the same layers and places as lunaris.css's .lx-scene, at the window size headless
+     Edge gives it (2560 x 1440 = the painting's own frame). Used as our own reference picture for the AI painting and
+     to compare a new landscape with the drawn one.
+       ?land=<url>   another landscape picture over the sky (default: the site's land.webp)
+       ?sky=0        no live sky layers (stars, Milky Way, clouds, moon): the landscape alone, e.g. a painted sky
+       ?moon=0       no moon set (halo, moon, fog)
+       ?disc=0       the moon set without the moon picture (its glow and fog only)
+       ?paint=<url>  a painting WITH its sky under the moon set (the site's painted mode): the drawn sky and clouds off
+       ?bg=rrggbb    a flat backdrop instead of the sky gradient
+       ?land=none    no landscape
+     Our pictures only, read from the website folder. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunarisOT night scene</title>
+<style>
+html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #070b22; }
+.scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #03050f 0, #070b22 18%, #0d1336 40%, #191a4c 62%, #261f5c 80%, #1d1a4a 100%); }
+.scene > * { position: absolute; }
+.stars { inset: 0; background: url('../../website/images/lunaris/scene/stars.svg') 0 0 / 1200px 700px repeat;
+	-webkit-mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 80%); mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 80%); }
+.twinkle { inset: 0; background: url('../../website/images/lunaris/scene/stars-twinkle-a.svg') 120px 30px / 1000px 600px repeat; opacity: .7;
+	-webkit-mask-image: linear-gradient(180deg, #000 0, #000 38%, transparent 70%); mask-image: linear-gradient(180deg, #000 0, #000 38%, transparent 70%); }
+.twinkle.b { background-image: url('../../website/images/lunaris/scene/stars-twinkle-b.svg'); background-position: 610px 260px; }
+.milky { left: calc(50% - 1150px); top: -160px; width: 1600px; height: 900px; background: url('../../website/images/lunaris/scene/milkyway.svg') 0 0 / 100% 100% no-repeat; opacity: .75; }
+.box { left: 50%; top: 0; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translateX(-50%); }
+.box > * { position: absolute; }
+.clouds { inset: 0; background: url('../../website/images/lunaris/scene/clouds-back.svg') 0 0 / 100% 100% no-repeat; }
+.land { inset: 0; background: url('../../website/images/lunaris/scene/land.webp') 0 0 / 100% 100% no-repeat; }
+.moonset { left: 89.45%; top: 13.89%; width: 54.69%; aspect-ratio: 1400 / 900; transform: translate(-50%, -40%); }
+.moonset > * { position: absolute; }
+.halo, .moon { left: 50%; top: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.halo { width: 100%; border-radius: 50%; background:
+	radial-gradient(closest-side, transparent 50.2%, rgba(216, 224, 255, .085) 52%, transparent 53.8%),
+	radial-gradient(closest-side, rgba(228, 234, 255, .5) 0, rgba(222, 229, 255, .44) 24%, rgba(210, 219, 255, .34) 27%,
+		rgba(192, 202, 255, .22) 33%, rgba(170, 180, 250, .13) 42%, rgba(150, 160, 240, .065) 56%, rgba(130, 138, 228, .025) 74%, transparent 100%); }
+.moon { width: 24.29%; background: url('../../website/images/lunaris/moon/moon-1024.png') center / contain no-repeat; }
+.fog { inset: 0; background: url('../../website/images/lunaris/scene/moon-fog.svg') 0 0 / 100% 100% no-repeat; }
+.nosky .stars, .nosky .twinkle, .nosky .milky, .nosky .clouds, .nomoon .moonset { display: none; }
+.nosky { background: transparent; }
+.painted .stars, .painted .milky, .painted .clouds { display: none; }
+.painted .box { isolation: isolate; }
+.painted .land { z-index: -1; }
+.painted .moonset { left: 88.59%; top: 15.28%; width: 65%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 80%); mask-image: linear-gradient(180deg, #000 62%, transparent 80%); }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+	<div class="milky"></div>
+	<div class="stars"></div>
+	<div class="twinkle"></div>
+	<div class="twinkle b"></div>
+	<div class="box">
+		<div class="clouds"></div>
+		<div class="moonset">
+			<div class="halo"></div>
+			<div class="moon"></div>
+			<div class="fog"></div>
+		</div>
+		<div class="land" id="land"></div>
+	</div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = document.getElementById('scene');
+const hide = (sel) => document.querySelectorAll(sel).forEach((e) => { e.style.display = 'none'; });
+if (q.get('land') === 'none') hide('.land');
+else if (q.get('land')) document.getElementById('land').style.backgroundImage = 'url("' + q.get('land').replace(/"/g, '') + '")';
+if (q.get('paint')) { scene.classList.add('painted'); document.getElementById('land').style.backgroundImage = 'url("' + q.get('paint').replace(/"/g, '') + '")'; }
+if (q.get('sky') === '0') scene.classList.add('nosky');
+if (q.get('moon') === '0') scene.classList.add('nomoon');
+if (q.get('disc') === '0') hide('.moon');
+if (q.get('twinkle') === '1') document.querySelectorAll('.twinkle').forEach((e) => { e.style.display = 'block'; });
+if (q.get('bg')) { scene.style.background = '#' + q.get('bg').replace(/[^0-9a-f]/gi, ''); document.body.style.background = scene.style.background; }
+</script>
+</body>
+</html>

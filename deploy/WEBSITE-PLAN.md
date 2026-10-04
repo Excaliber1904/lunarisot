@@ -499,3 +499,28 @@ Prompt `deploy/WEBSITE-CHAT2-PROMPT.md`; decisions D-W14..D-W22 (section 11); tr
 - **Checks at the end:** 24 website tests (819 checks), the crawl (250 pages), page-check of every touched page
   (32 pages at 1280/375, `logs/page-check-chat2-final`), and the covered-picture check over all 250 crawled pages
   at 1280/375 (500 checks, `logs/page-check-covered-sweep`), all passed. Findings (1)-(4) in the tracker.
+
+## 16. The background painted by AI (website background chat, 2026-10-03, D61)
+
+Prompt `deploy/WEBSITE-BACKGROUND-AI-PROMPT.md`; sources, prompt and terms in `website/images/lunaris/scene/SOURCES.txt`.
+
+- **How it joins the site (owner: option B):** one AI painting of our scene, sky included (`painted.webp`, 2560 x 1440,
+  288 KB; phones in portrait `painted-phone.webp`, the frame's left 1600 px, 173 KB), in the landscape's place but
+  under the moon set. Our moon, its glow, the drifting fog and the twinkling stars stay live; the drawn sky, Milky
+  Way and clouds are off. Switch: `$config['lunaris_scene'] = 'drawn'` in `config.local.php` brings the drawn scene
+  back (`lunaris.css` `.lx-scene--painted`, set by `index.php`).
+- **The painting:** Nano Banana Pro in Figma Weave at 4K (5504 x 3072, mapping onto the whole frame), from our drawn
+  scene shot whole without the page or the moon disc (`tools/moonart/scene-shot.html?disc=0`). Three runs (69
+  credits); the owner picked the one that painted its own moon, with **our moon over it**. Brightness as painted.
+- **Our moon over the painted one:** the moon set is 1.19 times larger on the painted scene and centred on the painted
+  moon (2268, 220 of the frame; radius 167): `moon.php`'s picture keeps a margin, its disc is 0.4297 of the picture,
+  so at the drawn size (146 px) a pale rim of the painted moon showed. Painting the moon out with the sky around it
+  left streaks: not used. On windows narrower than 16:9 the whole painting slides left (at most 6 % of the frame) so
+  the moon stays whole; a 4:3 window still cuts its edge.
+- **Finishing:** `tools/moonart/scene_finish.php` (scale, optional levels, WebP under a size budget, the phone crop).
+  Quality 90: 288 KB at 43 dB (q95 was 466 KB for 44.7 dB). The share picture shows the painted scene
+  (`share.html`, `?scene=drawn` for the old one).
+- **Pictures for checking:** `tools/moonart/scene-shot.html` draws the scene without the page (`?paint=`, `?disc=0`,
+  `?sky=0`, `?land=`, `?bg=`).
+- **Checks:** page-check of 7 pages at 1280/375 (`logs/bg-ai/page-check-after`, 14/14 as before) and the website
+  tests (see the tracker's session log); pictures at 1920, 1440, 1280, 1024 and 2560 x 1080 in `logs/bg-ai/`.

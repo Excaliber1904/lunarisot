@@ -16,6 +16,9 @@ $lxE = static fn($text): string => htmlspecialchars((string)$text, ENT_QUOTES, '
 $lxImages = $template_path . '/images/lunaris';
 $lxArt = 'images/lunaris'; // the moon and the scene (website/images/lunaris, drawn by tools/moonart)
 $lxName = (string)($config['lua']['serverName'] ?? 'LunarisOT');
+// the background: the AI-painted scene (owner, website background chat 2026-10-03), or the drawn one (tools/moonart)
+// with $config['lunaris_scene'] = 'drawn' in config.local.php
+$lxScene = ($config['lunaris_scene'] ?? 'painted') === 'drawn' ? '' : ' lx-scene--painted';
 
 // the menu item of this page (marked in the menu, its category opened)
 if(PAGE !== 'news') {
@@ -139,8 +142,8 @@ if (str_starts_with(PAGE, 'news/') || (PAGE === 'news' && isset($_GET['archive']
 	<div id="top"></div>
 	<!-- the night scene, fixed behind the page and always filling the window (decoration only): sky and stars, and in
 	     one box of the painting's shape the moonlit clouds, the moon with its glow and fog, and the landscape
-	     (tools/moonart) -->
-	<div class="lx-scene" aria-hidden="true">
+	     (tools/moonart); painted: the AI painting with its sky under the moon set (lunaris.css .lx-scene--painted) -->
+	<div class="lx-scene<?php echo $lxScene; ?>" aria-hidden="true">
 		<div class="lx-scene__milky"></div>
 		<div class="lx-scene__stars"></div>
 		<div class="lx-scene__twinkle"></div>
