@@ -40,13 +40,16 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 | `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:97 |
 | `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:97 |
 | `client.android` | Android 5 or newer, 64-bit phone | website/plugins/lunaris-client/pages/downloads.php:113 |
+| `client.android-wheel` | The same Wheel of Destiny, made for touch | website/plugins/lunaris-client/pages/downloads.php:110 |
 
 - **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
   card on the Downloads page, badge "Recommended". CipSoft's 15.11 client is the **Standard Client**, badge "Classic
   Experience": never "the official client", never "recommended". `check-facts.php` fails a text that calls the
   Standard Client recommended.
 - **The Wheel of Destiny** is in the Lunaris Client now, with the Gem Atelier and the Fragment Workshop (D59; the
-  Downloads page lists them). It is also in the Standard Client.
+  Downloads page lists them). It is also in the Standard Client. On Android it is "the same Wheel of Destiny, made for
+  touch" (the Downloads page's Android card; tested by touch on the emulator, the wheel chat, 2026-10-03; a test on a
+  real phone is still to do).
 - **The self-update** (the Lunaris Client updating itself) is still a todo (D44): don't promise it.
 - **Android:** the Lunaris Client for phones, two downloads (with and without sounds, D34), "first version" on the
   Downloads page.

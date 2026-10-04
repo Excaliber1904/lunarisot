@@ -203,6 +203,10 @@ $facts['client.wheel'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/'(Wheel of Destiny[^']*)'/");
 	return fact($m[1], $dl, $n);
 };
+$facts['client.android-wheel'] = function () use ($dl) {
+	[$m, $n] = find($dl, "/'(The same Wheel of Destiny[^']*)'/");
+	return fact($m[1], $dl, $n);
+};
 $facts['client.android'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/\['(Android [^']+)'/");
 	return fact($m[1], $dl, $n);

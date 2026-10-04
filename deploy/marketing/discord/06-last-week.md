@@ -30,7 +30,7 @@ The stress test is over. Thank you for filling the server!
 One account works in every client.
 - **The Lunaris Client** (Recommended), our official client, with its own Wheel of Destiny. Its Helper heals, cures, keeps your supplies up and trains; it attacks monsters only while you play.
 - **The Standard Client** (Classic Experience): the regular 15.11 client.
-- **Android:** the Lunaris Client on your phone, with or without sounds.
+- **Android:** the Lunaris Client on your phone (with or without sounds), the same Wheel of Destiny made for touch.
 
 Download: [website]/downloads
 Each download shows a SHA-256 code, so you can check your file is ours.
