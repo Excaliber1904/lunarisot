@@ -343,8 +343,16 @@ And:
 
 - **When (owner, D-L12):** only when copied items or gold can't be found and removed, and only to a save at most
   24 hours old. A rollback costs every player their progress since the backup; otherwise remove the copies and ban.
-- **Do:** GOD `/closeserver`; `sudo tibiaot stop`; `sudo tibiaot backup` (keep the state you leave); restore the
-  chosen backup (A10's command with its file); `sudo tibiaot start`; GOD `/openserver`.
+- **Do:** first close in the config, because the restore starts the server again and it must come back closed:
+  ```
+  sudo sed -i 's/^toggleMaintainMode = .*/toggleMaintainMode = true/' /opt/tibiaot/server/config.lua
+  sudo sed -i 's/^maintainModeMessage = .*/maintainModeMessage = "LunarisOT is back shortly: we are going back to an earlier save."/' /opt/tibiaot/server/config.lua
+  ```
+  Then GOD `/closeserver` (kicks everyone, saves), and restore the chosen backup with A10's command and its file
+  (`restore.sh` keeps a copy of the state you leave, `pre-restore-<time>.sql.gz`, and starts everything again,
+  closed). A8's cache command. Open with 0.2 (`sed` false, GOD `/openserver`) only after the check.
+  - **Check:** before opening, GOD logs in and a character you know shows its progress from the backup's time.
+  - **If it fails:** `restore.sh` prints how to go back (its `pre-restore` copy); keep the server closed and ask a chat.
 - **Discord (#announcements, @everyone), before:**
   ```
   **We are going back to the save of {time, <t:...:F>}.** {one plain line: why}. Progress after that time is lost. We're sorry: {the compensation}.

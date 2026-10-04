@@ -17,11 +17,11 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:46 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:49 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
-| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:88 |
+| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:92 |
 
 Say it like this: "LunarisOT: the real map, Optional PvP, client 15.11. One English-speaking world, hosted in the US
 (East)." Optional PvP means players can't attack each other outside arenas: **no skulls and no guild wars**.
