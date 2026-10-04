@@ -123,7 +123,7 @@ echo (static function (): string {
 			foreach ($events as $e) {
 				if ($e['start'] < $dayEnd && $e['end'] > $day) {
 					$edge = ($e['start'] >= $day && $e['start'] < $dayEnd) || ($e['end'] > $day && $e['end'] <= $dayEnd);
-					$chips .= $chip($e, $edge ? '<span class="lunaris-edge" title="Starts or ends at the server save">&#9789;</span>' : '');
+					$chips .= $chip($e, $edge ? '<span class="lunaris-edge" title="Starts or ends this day">&#9789;</span>' : '');
 				}
 			}
 			$grid .= $chips . '</td>';
@@ -135,7 +135,9 @@ echo (static function (): string {
 		$grid .= '</tr>';
 	}
 	$grid .= '</table><ol class="lunaris-list">' . ($list !== '' ? $list : '<li>No events this month.</li>') . '</ol>';
-	$grid .= '<p class="lunaris-muted"><span class="lunaris-edge">&#9789;</span>The event starts or ends at the server save of that day (' . Ui::e($saveHour . ' ' . $zone) . ' time). Point at an event for its details.</p>';
+	// the launch is the one event that does not start at the server save (deploy/EVENT-CALENDAR.md); "point at" does
+	// nothing on a phone, so the details are sent to Coming Up (wording review W-06)
+	$grid .= '<p class="lunaris-muted"><span class="lunaris-edge">&#9789;</span>The event starts or ends that day, at the server save (' . Ui::e($saveHour . ' ' . $zone) . '); the launch starts at 00:00. The next events and what they do are under Coming Up.</p>';
 	$html .= Ui::box('Calendar', $grid, 'calendar'); // not the page title again
 
 	// Coming Up
@@ -157,7 +159,7 @@ echo (static function (): string {
 	};
 	$html .= Ui::box("Today's Boosts", '<div class="lunaris-boosts">'
 		. $boost(Today::creature(), 'Boosted Creature', 'Double experience and loot, respawns twice as fast.')
-		. $boost(Today::boss(), 'Boosted Boss', 'More loot, three bosstiary kills per kill, and your cooldown is reset.')
+		. $boost(Today::boss(), 'Boosted Boss', 'More loot, each kill counts three times in the Bosstiary, and your cooldown for it is reset.')
 		. '</div><p class="lunaris-muted">New ones every day at the server save. In the game: say !events.</p>', 'today');
 
 	// Weekly Raids
@@ -171,7 +173,8 @@ echo (static function (): string {
 
 	// How Events Work
 	$html .= Ui::box('How Events Work', '<ul>'
-		. '<li>There is an event <b>every weekend</b>: Double XP &amp; Skill or Rapid Respawn on the first weekend of the month, then Double Bestiary, Fast Exercise and Forge Time.</li>'
+		// "from January": the weekend of 19-20 December has none (D20; wording review W-05)
+		. '<li>From January there is an event <b>every weekend</b>: Double XP &amp; Skill or Rapid Respawn on the first weekend of the month, then Double Bestiary, Fast Exercise and Forge Time.</li>'
 		. '<li>Events begin and end at the <b>server save</b> (' . Ui::e($saveHour . ' ' . $zone) . ' time), usually from Friday to Monday.</li>'
 		. '<li>The <b>full moon</b> rises over Grimvale from the 12th to the 15th of every month. On the 13th, Feroxa comes.</li>'
 		. '<li>In the game, say <b>!events</b>. In the client, the <b>Event Schedule</b> on the login screen shows the same calendar.</li>'

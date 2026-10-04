@@ -128,7 +128,7 @@ final class EventCalendar
 		}
 		if (isset($g['forgechance']) && (int)$g['forgechance'] !== 100) {
 			$base = (int)($config['lua']['forgeBaseSuccessRate'] ?? 50);
-			$list[] = sprintf('Forge success %d%%', max(0, min(100, $base + (int)$g['forgechance'] - 100)));
+			$list[] = sprintf('Forge fusion success %d%%', max(0, min(100, $base + (int)$g['forgechance'] - 100)));
 		}
 		return $list;
 	}
@@ -137,7 +137,17 @@ final class EventCalendar
 	public static function summary(array $event): string
 	{
 		$effects = self::effects($event);
-		return $effects ? implode(', ', $effects) . '.' : $event['text'];
+		if (!$effects) {
+			return $event['text'];
+		}
+		// one sentence: every part after the first starts in lower case, but the names Bestiary and Bosstiary keep their
+		// capital ("+100% experience, skills twice as fast."; wording review W-46)
+		foreach ($effects as $i => $effect) {
+			if ($i > 0 && !preg_match('/^(Bestiary|Bosstiary)\b/', $effect)) {
+				$effects[$i] = lcfirst($effect);
+			}
+		}
+		return implode(', ', $effects) . '.';
 	}
 
 	/** "Fri 5 Feb, 06:00" */
@@ -152,9 +162,12 @@ final class EventCalendar
 		return date('D j M', $time);
 	}
 
-	/** "EDT" / "EST" */
+	/**
+	 * The zone after a time: "US Eastern", the site's one word for its times (wording review S-3), which covers summer and
+	 * winter; the server runs on America/New_York (install.sh). $time is kept for the callers.
+	 */
 	public static function zone(?int $time = null): string
 	{
-		return date('T', $time ?? time());
+		return 'US Eastern';
 	}
 }

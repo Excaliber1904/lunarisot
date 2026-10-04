@@ -50,7 +50,7 @@ final class Ui
 
 	/**
 	 * A server time ("Fri 5 Feb, 06:00") that the page script can also show in the visitor's own time; with $withZone
-	 * the time's own zone follows ("Sat 12 Dec, 06:00 EST": December is EST even while today is EDT).
+	 * "US Eastern" follows ("Sat 12 Dec, 06:00 US Eastern"; the site's one word for its times, wording review S-3).
 	 */
 	public static function time(int $time, bool $withHour = true, bool $withZone = false): string
 	{
