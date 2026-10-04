@@ -339,6 +339,14 @@ it). Never paste them anywhere else.
 5. Going live (after the rules/refund pages are up): put in the **live** keys and live webhook secrets, set
    `'mode' => 'live'`, make one small real purchase and refund it from Admin > Payments.
 
+**Stripe Managed Payments** (owner's choice, 2026-10-04; `'managed_payments' => true` in the Stripe block, the
+default in the template): Stripe is the merchant of record and calculates, collects and pays sales tax and VAT in
+80+ countries, answers disputes and payment questions (buyers see "Sold through Link", card statements
+`LINK.COM* LUNARISOT`); 3.5% per sale on top of Stripe's fee. Prices stay tax-included (players pay what the pages
+show). Live use needs Stripe's approval in its review: if Stripe says no, set it to `false` (plain Stripe; the tax is
+then ours, e.g. Stripe Tax and an accountant). PayPal and crypto sales are not covered by it. The return page asks
+Stripe about the session, so coins arrive at once; the webhook stays the backup.
+
 Refunds (from the provider dashboard or Admin > Payments) take the coins back. A chargeback takes back what is left;
 if the coins were already spent, the account is locked (a ban "Payment reversed ...") until the dispute is won or
 you press **Unlock** in Admin > Payments. Every coin change is in the payment's ledger, for answering disputes.

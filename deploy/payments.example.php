@@ -22,6 +22,9 @@ return [
 		// Apple Pay: keep it off in the dashboard (see above).
 		'stripe' => [
 			'enabled' => false,
+			// Managed Payments (owner, 2026-10-04): Stripe is the merchant of record and handles sales tax and VAT (3.5% more
+			// per sale; prices stay tax-included). Live needs Stripe's approval: false = plain Stripe, tax is then ours.
+			'managed_payments' => true,
 			'secret_key' => '',      // sk_test_... (sandbox) / sk_live_... (live)
 			'webhook_secret' => '',  // whsec_... from the endpoint of the same mode (events of the other mode are refused)
 		],

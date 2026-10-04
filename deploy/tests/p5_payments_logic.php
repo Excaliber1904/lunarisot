@@ -15,7 +15,9 @@
  * that covers the amount; S4 the chargeback lock stays while another reversed payment of the account misses coins;
  * S5 a refund made while a dispute is open keeps its coins when the dispute closes; PayPal: a signed delivery serves
  * one event (a body forged to the same CRC32 is refused) and only within its transmission time window; Stripe: the
- * event's livemode must match the payments mode; Admin > Payments refuses to refund a charged-back payment.
+ * event's livemode must match the payments mode; Admin > Payments refuses to refund a charged-back payment. Stripe
+ * Managed Payments (the owner's choice, 2026-10-04): the checkout's fields, and the order finished on the return page
+ * (credited once even when the webhook follows) against a local stand-in for Stripe's API on port 8097.
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -97,21 +99,24 @@ function keys(): array
 	];
 }
 
-/** Writes the scratch key file and makes the plugin read it again. */
-function useMode(string $mode): void
+/**
+ * Writes the scratch key file and makes the plugin read it again. $stripeBase: where Stripe's API is (by default a
+ * port that refuses at once; the Managed Payments section points it at its local stub), $managed: Managed Payments.
+ */
+function useMode(string $mode, string $stripeBase = 'http://127.0.0.1:9/stripe', bool $managed = false): void
 {
 	global $tmp, $config;
 	$file = $tmp . '/payments.local.php';
 	file_put_contents($file, '<?php return ' . var_export([
 		'mode' => $mode,
 		'providers' => [
-			'stripe' => ['enabled' => true, 'secret_key' => 'sk_test_p5', 'webhook_secret' => keys()['stripe']],
+			'stripe' => ['enabled' => true, 'secret_key' => 'sk_test_p5', 'webhook_secret' => keys()['stripe'], 'managed_payments' => $managed],
 			'paypal' => ['enabled' => true, 'client_id' => 'p5', 'client_secret' => 'p5', 'webhook_id' => keys()['paypal']],
 			'nowpayments' => ['enabled' => true, 'api_key' => 'p5', 'ipn_secret' => keys()['nowpayments']],
 		],
 		'lock_banned_by' => 'GOD',
 		// sandbox only: the mock certificate's host; no provider API is ever called from here (port 9 refuses at once)
-		'api_base' => ['paypal' => MOCK_BASE . '/paypal', 'stripe' => 'http://127.0.0.1:9/stripe', 'nowpayments' => 'http://127.0.0.1:9/nowpayments'],
+		'api_base' => ['paypal' => MOCK_BASE . '/paypal', 'stripe' => $stripeBase, 'nowpayments' => 'http://127.0.0.1:9/nowpayments'],
 	], true) . ';');
 	$config['lunaris_payments_config'] = $file;
 	\Closure::bind(static function (): void {
@@ -592,6 +597,127 @@ $o = order($sl, 'stripe', 'p250');
 check($status === 400 && payment((int)$o['id'])['status'] === 'pending' && coins($sl) === 250, 'live site, a test-mode event: refused (400)');
 [$status, $result] = stripe('checkout.session.completed', $session($o), true);
 check($status === 200 && $result === 'credited' && coins($sl) === 500, 'live site, a live-mode event: credited');
+useMode('sandbox');
+
+// ================================================================================================ Stripe: Managed Payments, on return
+echo "Stripe: Managed Payments fields, and the order finished when the buyer comes back (a local stand-in for Stripe's API)\n";
+// The stand-in: records each request and the checkout's form; answers a session as control.json says
+$stub = $tmp . '/stripe-stub';
+mkdir($stub);
+file_put_contents($stub . '/router.php', <<<'PHP'
+<?php
+$dir = __DIR__;
+$path = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$auth = ($_SERVER['HTTP_AUTHORIZATION'] ?? '') === 'Bearer sk_test_p5' ? 'auth' : 'noauth';
+file_put_contents("$dir/requests.log", $_SERVER['REQUEST_METHOD'] . " $path $auth\n", FILE_APPEND);
+header('Content-Type: application/json');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $path === '/stripe/v1/checkout/sessions') {
+	$body = (string)file_get_contents('php://input');
+	file_put_contents("$dir/form.txt", $body);
+	parse_str($body, $form);
+	$n = (int)@file_get_contents("$dir/n") + 1;
+	file_put_contents("$dir/n", (string)$n);
+	$id = 'cs_test_stub' . $n;
+	file_put_contents("$dir/$id.json", json_encode(['client_reference_id' => $form['client_reference_id'] ?? null]));
+	echo json_encode(['id' => $id, 'url' => 'https://checkout.stripe.test/' . $id]);
+	return true;
+}
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^/stripe/v1/checkout/sessions/(cs_test_stub\d+)$#', $path, $m)) {
+	$control = json_decode((string)@file_get_contents("$dir/control.json"), true) ?: [];
+	if (!empty($control['http'])) {
+		http_response_code((int)$control['http']);
+		echo '{"error":{"message":"stub failure"}}';
+		return true;
+	}
+	$saved = json_decode((string)@file_get_contents("$dir/{$m[1]}.json"), true) ?: [];
+	echo json_encode(array_replace(['id' => $m[1], 'object' => 'checkout.session', 'livemode' => false, 'status' => 'open',
+		'payment_status' => 'unpaid', 'amount_total' => 999, 'currency' => 'usd', 'payment_intent' => null], $saved, $control['session'] ?? []));
+	return true;
+}
+http_response_code(404);
+echo '{"error":{"message":"no such route"}}';
+return true;
+PHP);
+$stubPort = 8097;
+if (@fsockopen('127.0.0.1', $stubPort, $errno, $errstr, 0.3)) {
+	exit("port {$stubPort} is busy: the Stripe stand-in needs it\n");
+}
+$stubProc = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . $stubPort, $stub . '/router.php'], [1 => ['file', 'NUL', 'w'], 2 => ['file', 'NUL', 'w']], $stubPipes);
+register_shutdown_function(static function () use ($stubProc): void {
+	proc_terminate($stubProc);
+	proc_close($stubProc);
+});
+for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $stubPort, $errno, $errstr, 0.2); $i++) {
+	usleep(100000);
+}
+$stubBase = 'http://127.0.0.1:' . $stubPort . '/stripe';
+$control = static fn(array $c) => file_put_contents($stub . '/control.json', json_encode($c));
+$requests = static fn(): array => file_exists($stub . '/requests.log') ? file($stub . '/requests.log', FILE_IGNORE_NEW_LINES) : [];
+$lastForm = static function () use ($stub): array {
+	parse_str((string)file_get_contents($stub . '/form.txt'), $form);
+	return $form;
+};
+$newest = static fn(int $account): array => payment((int)one('SELECT MAX(`id`) FROM `lunaris_payments` WHERE `account_id` = ?', [$account]));
+
+// 1. Managed Payments on: the checkout asks Stripe to be the merchant of record, tax included, the eligible tax code
+useMode('sandbox', $stubBase, true);
+$mp = account();
+$url = Payments::createOrder($mp, 'mp@example.invalid', 'p250', 'stripe', '127.0.0.1');
+$o = $newest($mp);
+$form = $lastForm();
+$price = $form['line_items'][0]['price_data'] ?? [];
+check(str_starts_with($url, 'https://checkout.stripe.test/') && ($form['managed_payments']['enabled'] ?? '') === 'true' && ($price['tax_behavior'] ?? '') === 'inclusive'
+	&& ($price['product_data']['tax_code'] ?? '') === 'txcd_10000000' && (int)($price['unit_amount'] ?? 0) === 999 && ($price['currency'] ?? '') === 'usd',
+	'Managed Payments on: managed_payments[enabled], the price tax-inclusive (players pay what the page shows), tax code txcd_10000000');
+check(($form['success_url'] ?? '') === getLink('coins/return') . '?order=' . $o['order_ref'] . '&session_id={CHECKOUT_SESSION_ID}'
+	&& ($form['customer_email'] ?? '') === 'mp@example.invalid' && ($form['client_reference_id'] ?? '') === $o['order_ref'],
+	'the success address carries the order and Stripe\'s {CHECKOUT_SESSION_ID}; the buyer\'s email and our order reference go along');
+
+// 2. Back on the return page: only this order's own session is asked about
+$before = count($requests());
+Payments::handleReturn($mp, $o['order_ref'], ['order' => $o['order_ref'], 'session_id' => 'cs_test_someone_else']);
+check(count($requests()) === $before && payment((int)$o['id'])['status'] === 'pending', 'another session id: Stripe is not asked, the order stays pending');
+$control(['session' => ['status' => 'open', 'payment_status' => 'unpaid']]);
+Payments::handleReturn($mp, $o['order_ref'], ['order' => $o['order_ref'], 'session_id' => $o['provider_ref']]);
+$asked = array_slice($requests(), $before);
+check($asked === ['GET /stripe/v1/checkout/sessions/' . $o['provider_ref'] . ' auth'] && payment((int)$o['id'])['status'] === 'pending' && coins($mp) === 0,
+	'its own session, not paid yet: asked once (with the key), still pending, no coins');
+$control(['session' => ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_stub_mp1']]);
+$p = Payments::handleReturn($mp, $o['order_ref'], ['order' => $o['order_ref'], 'session_id' => $o['provider_ref']]);
+check($p['status'] === 'paid' && coins($mp) === 250 && $p['provider_payment_id'] === 'pi_stub_mp1' && lastEvent()['event_id'] === 'return-session-' . $o['provider_ref'] . '-paid'
+	&& lastEvent()['result'] === 'credited', 'paid: credited on return (+250), the payment intent kept for refunds and disputes');
+[$status, $result] = stripe('checkout.session.completed', ['id' => $o['provider_ref'], 'object' => 'checkout.session', 'client_reference_id' => $o['order_ref'],
+	'payment_status' => 'paid', 'payment_intent' => 'pi_stub_mp1', 'amount_total' => 999, 'currency' => 'usd']);
+check($status === 200 && $result === 'already_credited' && coins($mp) === 250, 'the webhook arriving afterwards: already credited, never twice');
+
+// 3. What must not credit on return
+$o2 = (static function () use ($mp, $newest): array {
+	Payments::createOrder($mp, 'mp@example.invalid', 'p250', 'stripe', '127.0.0.1');
+	return $newest($mp);
+})();
+$control(['session' => ['status' => 'complete', 'payment_status' => 'paid', 'livemode' => true, 'payment_intent' => 'pi_stub_live']]);
+Payments::handleReturn($mp, $o2['order_ref'], ['order' => $o2['order_ref'], 'session_id' => $o2['provider_ref']]);
+check(payment((int)$o2['id'])['status'] === 'pending' && coins($mp) === 250, 'a live-mode session on a sandbox site: not credited');
+$control(['http' => 500]);
+Payments::handleReturn($mp, $o2['order_ref'], ['order' => $o2['order_ref'], 'session_id' => $o2['provider_ref']]);
+check(payment((int)$o2['id'])['status'] === 'pending' && str_contains(implode("\n", array_slice($paymentLog, -3)), 'Stripe session failed (HTTP 500)'),
+	'Stripe failing: the order stays pending (the webhook or the next check finishes it), the log says why');
+$control(['session' => ['status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 500, 'payment_intent' => 'pi_stub_short']]);
+Payments::handleReturn($mp, $o2['order_ref'], ['order' => $o2['order_ref'], 'session_id' => $o2['provider_ref']]);
+check(payment((int)$o2['id'])['status'] === 'review' && coins($mp) === 250, 'a paid session for less than the order: held for review, no coins');
+
+// 4. Managed Payments off: the checkout as before (no tax fields), the return check still works
+useMode('sandbox', $stubBase, false);
+$plain = account();
+Payments::createOrder($plain, 'plain@example.invalid', 'p250', 'stripe', '127.0.0.1');
+$o3 = $newest($plain);
+$form = $lastForm();
+$price = $form['line_items'][0]['price_data'] ?? [];
+check(!isset($form['managed_payments']) && !isset($price['tax_behavior']) && !isset($price['product_data']['tax_code'])
+	&& str_ends_with($form['success_url'] ?? '', '&session_id={CHECKOUT_SESSION_ID}'), 'Managed Payments off: no Managed Payments or tax fields, the session id still comes back');
+$control(['session' => ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_stub_plain']]);
+Payments::handleReturn($plain, $o3['order_ref'], ['order' => $o3['order_ref'], 'session_id' => $o3['provider_ref']]);
+check(payment((int)$o3['id'])['status'] === 'paid' && coins($plain) === 250, '... and a paid session is credited on return there too');
 useMode('sandbox');
 
 // ================================================================================================ adminRefund

@@ -48,9 +48,11 @@ echo Ui::styles() . '<div class="shop shop--return">';
 	if ($state === 'pending' && empty($_GET['cancel'])) {
 		$reloads = (int)($_GET['check'] ?? 0);
 		if ($reloads < 60) {
-			// keeps PayPal's token, so a capture that failed on the first visit is tried again (it is idempotent)
+			// keeps PayPal's token and Stripe's session id, so the provider is asked again (a capture that failed on the
+			// first visit is tried again, it is idempotent; a Stripe payment still processing is checked again)
 			$next = getLink('coins/return') . '?order=' . $ref . '&check=' . ($reloads + 1)
-				. (isset($_GET['token']) ? '&token=' . rawurlencode((string)$_GET['token']) : '');
+				. (is_string($_GET['token'] ?? null) ? '&token=' . rawurlencode($_GET['token']) : '')
+				. (is_string($_GET['session_id'] ?? null) ? '&session_id=' . rawurlencode($_GET['session_id']) : '');
 			echo '<script>setTimeout(function () { window.location.href = ' . json_encode($next) . '; }, 5000);</script>';
 		}
 	}
