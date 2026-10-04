@@ -1,188 +1,155 @@
-# Prompt for the Exaltation Forge chat (Phase 4 follow-up)
+# Prompt for the Exaltation Forge and engine chat (Phase 4 follow-up)
 
-Written 2026-10-03 in the wheel chat for the owner to paste into a new chat (Opus 5.5, max effort). Everything below
-the line is the prompt.
+Written 2026-10-03 in the wheel chat for the owner to paste into a new chat (Opus 5.5, **max effort**; see "How to run
+this chat"). Everything below the line is the prompt.
 
 ---
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`). This chat makes the **Exaltation Forge** perfect
-before launch, in the **Lunaris Client** (our branded OTClient Redemption 4.1 for PC and Android, "our official client"
-and since D59 the **recommended** one on our Downloads page) and on our server (Canary v3.6.1, protocol 15.11).
+before launch and applies the **engine fixes our server needs**: our Lunaris Client (branded OTClient Redemption 4.1 for
+PC and Android, "our official client", **recommended** on the Downloads page since D59) and our server (Canary v3.6.1,
+protocol 15.11, our own engine build).
 
-My words: "while i was testing out the exhaltation forge, it crashed my game ... that is another system that must be
-perfect before launch".
+My words:
+- "while i was testing out the exhaltation forge, it crashed my game ... that is another system that must be perfect
+  before launch";
+- "if c++ engine changes are required post it in the prompt clearly with what needs to be done. we need our engine
+  working properly";
+- "the idea is to apply necessary engine fixes to make sure we are optimized and without conflicting code that will
+  cause crashes like this".
 
-Quality over speed: find the real cause, fix it the right way, test every forge action, show me before calling it done.
-At every 🛑 ask me with AskUserQuestion: recommended option first, in plain words.
+Quality over speed: one commit per change, every change tested, nothing called done until seen working. At every 🛑 ask
+me with AskUserQuestion: recommended option first, in plain words.
 
-**Start by asking me** what I clicked before the crash (the forge button on the client's side panel, or a forge in a
-town; which tab; which item; how far I got), then reproduce it.
+**Your map is `deploy/FORGE-ENGINE-AUDIT.md`:** a read-only multi-agent audit run in the wheel chat (2026-10-03). It
+decoded the crash, compared every forge message between server and client, judged every upstream Canary engine commit
+since v3.6.1 and checked our 35 engine diffs for conflicts. Each item has what is wrong, the fix, the files, the source,
+its conflicts and its test. It is verified, but **confirm each item in the code before you change it**, and say so when
+something turns out different.
 
-## What happened (collected in the wheel chat, 2026-10-03; verify)
+## The crash (solved in the audit; confirm it)
 
-- **The client crashed, not the server.** My copy `deploy\out\LunarisClient` (build `2026-10-03 cfab3473`) closed at
-  **20:42:50**, about 2.5 minutes after it started. Windows logged **APPCRASH, exception `0xc0000374` (heap
-  corruption) in `ntdll.dll`** (Application log event 1000/1001, WER report `18e51a15-8450-4764-b69a-7791e751eea8`).
-- **The server kept running** (`server\canary.exe`, up since 15:21) and logged the character out at 20:43:47, as it
-  does when a client vanishes.
-- **The character:** Sebhazard, level 18 sorcerer, 0 forge dust, dust level 100. It is my own character: don't use it
-  for tests.
-- **No forge action reached the server:** `forge_history` is empty. The client died before or while sending one, or
-  just from opening and browsing the window.
-- **No client log:** `lunarisclient.log` is 0 bytes (the crash lost the buffered log), and the server logs only to its
-  console window.
+- **What happened:** my copy crashed at 20:42:50 with heap corruption (0xc0000374). Windows kept a full dump
+  (`%LOCALAPPDATA%\CrashDumps\LunarisClient.exe.14096.dmp`), and the audit read it with OTClient 4.1's matching release
+  symbols (`otclient\4.1\otclient-windows-solution-opengl.zip`, `otclient_gl_x64.pdb`).
+- **The cause:** I play with **Left Smart-Click** on. Clicking an item picture in the forge window made the client call
+  `g_game.move` with no position (an item in a window has no map position). The C++ binder threw, and OTClient 4.1's
+  `luaCppFunctionCallback` calls `lua_error` inside its catch block, which corrupts the heap on Windows. No forge request
+  was ever sent, and the server is not at fault.
+- **Wider lesson:** any Lua call into C++ that throws can crash the Windows client this way. The C++ can't change
+  (no client C++), so the fix is Lua that never passes nil or bad values to C++ on a click path (C1).
+- **First, ask me** which item I clicked and confirm Left Smart-Click is on (`config.otml`), then reproduce the crash in
+  your test build before fixing it.
+
+## The work list (details in `deploy/FORGE-ENGINE-AUDIT.md`)
+
+**Client Lua** (fix diffs with `make-fix.ps1`, never client C++):
+
+| Id | Priority | What |
+|---|---|---|
+| C1 | must | The crash: guard `UIItem:onMouseRelease` and every `g_game.move(x, x:getPosition(), 1)` against a nil position (uiitem.lua, gameinterface.lua); sweep the shipped modules for other C++ calls on click paths fed a value that can be nil |
+| C2 | must | 13 class-4 forge prices are above 2^31 and reach the Windows client's Lua as 32-bit values (8 become 0, so the button does nothing). 🛑 **My decision:** recommended, the server sends the exact price table to our client through an extended opcode, and the Standard Client keeps 0x86 as it is; the alternative caps the prices, which departs from real Tibia |
+| C3 | must | The forge's Lua rules that block or mislead players (the client half of E4 and E5), and error handling |
+| C4 | should | Display fixes: history paging, the result window, price lookup, a window leak |
+
+**Engine C++** (approved, D60): each item is one diff in `deploy/canary/fixes/` with a PATCHES row ("Our own engine
+build") and a test. Upstream ports are `00-upstream-NNNN.diff`; our own are named to sort after `d01`, for example
+`e01-...`.
+
+| Id | Priority | What |
+|---|---|---|
+| E1 | must | Canary #4010 (`bd6217f3`): **a normal fusion destroys one item and leaves an empty Exaltation Chest** (both lookups find the same copy). This is item loss, not an item-saving exploit as first thought |
+| E2 | must | Canary #4120 (`7ef12bc6`), **player.cpp hunks only**: transfer requires the same classification and costs the **donor** tier's gold. Leave out its protocolgame.cpp hunk so normal transfer keeps the same-slot rule. 🛑 Confirm on TibiaWiki; if normal transfer is cross-slot there, take the full patch |
+| E4 | must | **No forge session:** forge actions are accepted from anywhere. Add a forge-open state set by `player:openForge` and cleared on close and logout; refuse fusion, transfer and conversion unless it is open and the player is within 3 squares. The client's "portable forge" button sends 0xED, which is Canary's resource-balance request, so it can never open a forge: hide it in the client (C3) |
+| E5 | must | **The server trusts the client:** the roll happens before validation, so some outcomes skip the cost checks (resending can get a free success), and nothing checks pairing (convergence on class 1-3 for 0 gold, any tier-0 item fuses). Validate everything first, then roll |
+| E7 | must | Canary #4143 (`27226a63`): failed logins write the stored password hash to the log (security) |
+| E8 | must | Canary #4058 (`593de82e`): paralysed players lose all speech (spells, chat, NPC talk) during the walk delay |
+| E6 | should | Canary #4030's **zone part only** (`9365c1c4`): zone caches store creatures twice, and erasing expired entries **corrupts the heap on Windows builds** (Soul War's Ebb and Flow). The Linux VPS doesn't corrupt but leaks. It is a must while any Windows server serves players |
+| E3 | should | Forge message values: the history time, 0x87 counts, zero balances |
+| E9 | should | Conversions take the resources first and drop the output on the floor when there's no room |
+| E10 | should | Fusion results reported wrong (the two-tier bonus on class 4, convergence history rows) |
+| E11 | should | Forge data resent after every item added; 0xED has no throttle of its own (performance) |
+| E12 | should | Canary #4133's C++ half (`04b83b51`): two hidden healing combats and sounds on every health combat (performance) |
+| E13 | should | `writeToOutputBuffer` copies the whole 65,500-byte message on every send (performance) |
+| E14 | could | Small packet values: resource type 0x56, Cyclopedia transcendence (make it after `b16`, which edits the same function) |
+| E15 | could | Forge hardening for rare paths: dust maths, the Store inbox, the history text |
+
+**Conflicts:** the audit found none with our 35 diffs. Notes: E2 needs E1 first (name order does it). E5 and E10 edit
+the same functions as E1 and E2, so make them on the built tree after both. E14 goes after `b16`.
+
+**Left for later** (audit's reasons; add them to the tracker as findings, don't do them now):
+- Canary's performance rewrite (#4009, #4023, #4030 and follow-ups): about 10,500 lines, a new threading model, and it
+  conflicts with our diffs. It belongs to a proper Canary upgrade.
+- The 15.13/15.25 protocol move: **never** apply #4021, or #3982's version line alone; `CLIENT_VERSION 1513` would lock
+  out every 15.11 client.
+- #4080, #4134, #4073 and #4098: shutdown-only, or only matter on top of #4030. #4072 and #4078: unreachable with our
+  data. The config-gated ones, and the upstream watch list (#4126, #4142).
+- Client C++ (`lua_error` inside a catch block, unchanged on OTClient main): needs an OTClient build. 🛑 That is my
+  call, later; C1's Lua guards are the defence now.
+- The wheel (Phase 4 is signed off for now, with room to improve): d01's supreme cooldown step, b10's last-gem rule.
+- Forge history at scale (all rows loaded at login; a failed history save aborts the whole player save); forge results
+  lose item attributes; another client crash from 2026-10-02 (helper2 dumps: `UIAnchorLayout::updateWidget` recursion).
 
 ## What exists
 
-**Client: OTClient 4.1's own `modules/game_forge`** (in the build, `deploy\out\<build>\LunarisClient\modules\game_forge`):
-- It is built on OTClient's newer HTML/CSS interface engine: `game_forge.html` (44 KB), `game_forge.css`,
-  `game_forge.lua` (45 KB, `ForgeController`), `game_forge_helpers.lua`, and images.
-- **Its own side-panel button "Open Exaltation Forge"** (`modules.game_mainpanel.addToggleButton`, game_forge.lua 59)
-  calls `g_game.openPortableForgeRequest()` (line 125). Actions use `g_game.forgeRequest(...)` (369, 1154-1180), and the
-  history uses `g_game.sendForgeBrowseHistoryRequest(page)` (1211-1269).
-- We apply one upstream fix to it: `deploy/ltc/upstream/1818-forge-timers.diff` (OTClient #1818, cancel pending events
-  on terminate). We have no fix of our own in it yet.
-- **Licence:** no licence text was found in its files (OTClient is MIT). Check it anyway before changing it. The
-  wheel's module was a trap: never open `modules/game_wheel`, and never copy OTClient's proprietary wheel.
-- **No C++ changes in the client** (Lua modules, config and assets only: Phase 4 rule). The exe is OTClient's.
-
-**Server: Canary v3.6.1** (source in `server/src`):
-- `protocolgame.cpp`: `parseForgeEnter` (0xBF: 0 fusion, 1 transfer, 2 dust to slivers, 3 slivers to core, 4 raise the
-  dust limit, line 6288), `parseForgeBrowseHistory` (6319), `sendOpenForge` (6050), `sendForgeResult` (6327),
-  `sendForgeHistory` (6365) and `sendForgeError` (6408). Also `player_forge_history.cpp`, and the forge code in
-  `player.cpp` and `game.cpp`.
-- **Nothing called "portable forge" was found in `protocolgame.cpp`.** Find what the client's
-  `openPortableForgeRequest()` sends and what Canary does with it. Also check whether real Tibia 15.11 has a portable
-  forge at all. If it doesn't, the button should not exist in our client, and players use the forges in town.
-- **Settings:** `server/config.lua` 159-184 (`forgeMaxItemTier`, the dust and core costs, `forgeBaseSuccessRate`,
-  `forgeTierLossReduction`, the influenced/fiendish limits). The Phase 3 tuning pass recorded them as matching real
-  Tibia (tracker row "#3 Tuning built-in systems"): check again.
-- **Two upstream forge fixes we don't have yet** (engine C++, approved below as E1 and E2): Canary **#4010**
-  `bd6217f3` and **#4120** `7ef12bc6` (`deploy/upstream/canary-v3.6.1-to-main.md`, sections 1 and 76).
-- **We build our own Canary** (`deploy/WHEEL-ENGINE-PLAN.md` sections 0-3): `server/src` stays exactly v3.6.1, every
-  change is one diff in `deploy/canary/fixes/` (made with `deploy/canary/make-fix.ps1`; upstream ports are named
-  `00-upstream-NNNN.diff` so they apply first), `deploy/canary/build-canary.ps1` builds them in
-  `deploy\out\canary-build`, and the exe goes into `server\canary.exe` after its tests (the official one is kept as
+- **Client:** OTClient 4.1's own `modules/game_forge` (HTML/CSS interface engine + Lua; `game_forge.lua`,
+  `game_forge_helpers.lua`, `game_forge.html`, `game_forge.css`), with our upstream fix
+  `deploy/ltc/upstream/1818-forge-timers.diff`. Never open `modules/game_wheel` from OTClient (proprietary licence).
+- **Server:** Canary v3.6.1 in `server/src`: the forge in `player.cpp`, `game.cpp`, `protocolgame.cpp`,
+  `player_forge_history.cpp`; prices in `item_tiers.lua`; settings in `server/config.lua` 159-184.
+- **Our engine build** (`deploy/WHEEL-ENGINE-PLAN.md` sections 0-3 and 6): `server/src` stays v3.6.1; diffs in
+  `deploy/canary/fixes/` made with `deploy/canary/make-fix.ps1`; `deploy/canary/build-canary.ps1` builds in
+  `deploy\out\canary-build`; the exe goes into `server\canary.exe` after its tests (the official one is kept as
   `server\canary-official-3.6.1.exe`, and `deploy\canary\use-official.ps1` puts it back).
-
-**What our tests cover today:** the feasibility run's forge step (`deploy/ltc/feasibility/feasibility.lua` 167) only
-checks the `onOpenForge` signal after the server opens the forge (`player:openForge`). Nothing clicks a tab, makes an
-action or browses the history. That untested path is the first suspect.
-
-**Earlier heap-corruption crashes in our client** (memory otclient-ltc): C++ functions called from Lua with unexpected
-arguments, or objects used after they were freed (`EnterGame.setAccountName`/`setPassword`, asking the login server
-again during start-up). Look for the same pattern: a forge request with missing or wrong values, a window or callback
-used after `terminate`, or a packet the 4.1 exe parses differently from what Canary 3.6.1 sends.
-
-## Engine changes (approved: D60)
-
-My words: "if c++ engine changes are required post it in the prompt clearly with what needs to be done. we need our
-engine working properly". So **engine C++ for the forge is approved** (D60, as D54 was for the wheel). Do these, each as
-its own diff in `deploy/canary/fixes/` with a PATCHES row ("Our own engine build") and a test. E1 and E2 are described
-as upstream describes them: confirm each in our v3.6.1 source first (read the upstream patch, apply it to our copy).
-
-- **E1. Canary #4010, one item used twice** (`bd6217f3`, as `00-upstream-4010.diff`).
-  - **Today:** `Player::getForgeItemFromId(itemId, tier)` returns the first matching item. Fusion looks up its two items
-    with it, but a normal fusion uses two copies of the **same** item, so both lookups can return the same copy. The
-    second removal then fails halfway ("[Log 2] Failed to remove forge item"), and with only one copy the result can be
-    given while just one item is used up (an item-saving exploit). Transfer has the same flaw when the donor and the
-    receiver share an item id.
-  - **The fix:** `getForgeItemFromId(itemId, tier, exclude = nullptr)` skips `exclude`; `forgeFuseItems` excludes the
-    first item when it looks up the second, and `forgeTransferItemTier` excludes the donor when it looks up the
-    receiver (`player.cpp`, `player.hpp`).
-  - **Test:** fusion with two copies of one item uses both copies and gives the result; fusion with one copy changes
-    nothing (no chest, the item, dust and gold kept); the same for transfer.
-- **E2. Canary #4120, transfer by classification** (`7ef12bc6`, as `00-upstream-4120.diff`).
-  - **Today:** transfer candidates are matched by equipment slot, a tier-0 donor isn't refused, and the gold price is
-    taken from the result tier.
-  - **The fix:** `sendOpenForge` lists receivers by upgrade classification only (`protocolgame.cpp`);
-    `forgeTransferItemTier` refuses a tier-0 donor (normal transfer) and a receiver of another classification before
-    touching anything, and charges the **donor** tier's regular gold price with the **result** tier's core price
-    (`player.cpp`).
-  - **Check** that this matches real Tibia (TibiaWiki) before keeping it; if real Tibia differs, follow real Tibia and
-    write down why.
-- **E3. The forge packets against the 15.11 client.** Compare every forge message Canary 3.6.1 writes (`sendOpenForge`,
-  `sendForgeResult`, `sendForgeHistory`, `sendForgeError`, the dust and sliver balances) with what OTClient 4.1 reads and
-  with the Standard Client: every count must match the entries written, and every field must have the size and order
-  the client expects. A mismatch can make the client read garbage, which fits a heap-corruption crash. Fix every
-  mismatch in the engine.
-- **E4. The portable forge.** Find what the client's `openPortableForgeRequest()` sends and what Canary does with it
-  today (no handler was found).
-  - If real Tibia 15.11 has a portable forge, give the server a proper handler (its real conditions, a clean refusal
-    otherwise).
-  - If it doesn't, the server refuses the request cleanly (no crash, no disconnect) and our client's button goes (Lua).
-- **E5. Anything else the crash or the audit proves is the engine's fault**, the same way: a diff, a PATCHES row, a test.
-  Anything outside the forge still needs my OK (🛑).
-- **Build, test, install** as `deploy/WHEEL-ENGINE-PLAN.md` sections 3 and 6 say:
-  - `build-canary.ps1` must apply every diff, the wheel's included;
-  - run Canary's own forge integration tests (`tests/integration/game/forge_it.cpp`, upstream has the cases for E1 and
-    E2) if the test build works on this PC, plus our own server-side tests;
-  - the storage check, the wheel suite and a short soak test;
-  - then install into `server\canary.exe` (tell me before restarting the server: I may be playing).
-- **The VPS:** these diffs join the planned Linux build (tracker row "Our own Canary build on the VPS").
+- **Tests today:** the feasibility run's forge step only checks that the window opens. No tab, action or history was ever
+  clicked.
 
 ## The job
 
-### 1. Find the cause
-- **Reproduce it in your own test build** (`build-ltc.ps1 -Out <full path>\deploy\out\forge -SettingsName
-  lunarisclient-forge`) with a test account from `setup/`. Give a test character (Bot Tester 9 or similar) forge items,
-  dust, slivers, cores and gold through a test script, and put everything back after (the wheel suite's
-  `deploy/ltc/feasibility/wheel-run.ps1` shows how DB rows are copied and restored).
-- **Keep a trace that survives a crash:** a test-only mod that logs every forge call and packet to its own file and
-  flushes each line. The client's own log is lost when it crashes.
-- **Compare with the Standard Client** (CipSoft 15.11, `client\bin\client.exe`) doing the same steps on our server:
-  if it works there, the server's data is right and the fault is in OTClient (or in how it reads 3.6.1's packets).
-- **A crash dump if needed:** 🛑 Windows' LocalDumps is a system setting and Sysinternals ProcDump is a download. Ask me
-  first with the source, files and size.
-- **Check OTClient's main branch** after 4.1 for forge or HTML-UI crash fixes (`deploy/upstream/otclient-4.1-to-main.md`
-  stops at 396f0b39; look past it). Lua fixes can join `deploy/ltc/upstream/`; a fix that needs a newer exe is a
-  download (🛑).
+1. **Reproduce the crash** in your own test build (`build-ltc.ps1 -Out <full path>\deploy\out\forge -SettingsName
+   lunarisclient-forge`) with a test account from `setup/`, Left Smart-Click on. Then fix C1 and prove it: the same
+   clicks, no crash, in both control modes.
+2. **The client fixes C1-C4**, and **the engine fixes E1-E15** in priority order. Each engine fix gets its test:
+   Canary's own `tests/integration/game/forge_it.cpp` cases if the test build works on this PC, plus our server-side
+   tests (attack tests for E4 and E5: crafted 0xBF messages from a test client, refused).
+3. **Make the forge perfect against real Tibia** (TibiaWiki, via the API or firecrawl): fusion and convergence fusion,
+   transfer and convergence transfer, success rates and bonus outcomes, tier-loss protection, costs per class and tier,
+   the conversions, the dust limit, history, exalted cores, the dust and slivers from influenced and fiendish creatures,
+   and where players open the forge in our world.
+4. **A forge suite that stays,** like the wheel suite (client timeline + server helper, `wheel-run.ps1`):
+   - it clicks every tab and item and does every action, in both control modes;
+   - it checks the results against the server and the database;
+   - it checks the layout at 1280x800, 1020x644 and the phone layout;
+   - it puts every row back.
+   Add a feasibility step that clicks a forge item and does one real action. Test the phone by touch too
+   (`deploy/ltc/feasibility/phone.ps1`).
+5. **Build, test, install the engine** (WHEEL-ENGINE-PLAN sections 3 and 6):
+   - `build-canary.ps1` must apply every diff, the wheel's included;
+   - then the storage check, the wheel suite, the Helper suite, the feasibility run and a soak test;
+   - then install into `server\canary.exe` (tell me before restarting the server: I may be playing).
+   The diffs also join the planned Linux build (tracker row "Our own Canary build on the VPS").
 
-### 2. Fix it the right way
-- **Client Lua:** our own fix diff (`make-fix.ps1 -Start -Name <fix> -Files ...`, see memory otclient-ltc), never a
-  path that can call the crashing code. If the portable forge isn't real or isn't supported, take the button out
-  cleanly (the window still opens from the forges in town).
-- **Server Lua or datapack** where the server is at fault; **engine C++** as the approved list above says (E1-E5).
-- Record every change in `deploy/PATCHES.md`.
+## How to run this chat
 
-### 3. Make the forge perfect
-Check every rule against real Tibia (TibiaWiki's Exaltation Forge pages, via the API or firecrawl):
-- fusion and convergence fusion; transfer and convergence transfer (classification, tiers, the donor's tier, #4120);
-- success rates, bonus outcomes and tier-loss protection; costs in gold, dust and cores per class and tier;
-- the conversions: dust to slivers, slivers to cores, raising the dust limit (100 to its cap);
-- the history pages; exalted cores; dust and sliver drops from influenced and fiendish creatures;
-- where players open the forge in our world.
-
-Test every case end to end in our client, with the Standard Client as the reference:
-- normal cases;
-- not enough gold, dust or cores; no matching item; max tier; a full backpack; a capped dust limit;
-- the same item used twice (#4010); leaving or logging out mid-window; a history with 0, 1 and many pages;
-- the phone layout on the Android emulator by touch (`deploy/ltc/feasibility/phone.ps1`, memory otclient-ltc).
-
-Every text must be clear and player friendly (memory ingame-text-style), and every number must be the server's real
-number.
-
-### 4. A forge suite that stays
-Like the wheel suite (client timeline + server helper, `wheel-run.ps1`):
-- it clicks every tab and button and does every action;
-- it checks the results against the server and the database;
-- it checks the layout at 1280x800, 1020x644 and the phone layout;
-- it takes pictures and puts every row back.
-
-Add a forge step to the feasibility run that does at least one real action.
+Max effort fits: the hard search is done and verified, and what's left is careful, sequential work: one engine build,
+one server and one suite at a time. If I turn on **ultracode**, use workflows only for read-only work:
+- an adversarial review of each finished diff;
+- the real-Tibia rule check;
+- a final conflict review across every diff.
+Never run two builds, two server restarts or two test suites at once.
 
 ## Read first
-- The tracker `deploy/LAUNCH-PLAN.md`: D31, D32, D44, D54, D55, D59, D60, the Phase 4 rows (the forge finding), the
-  upstream sync row, the row "Our own Canary build on the VPS".
-- `deploy/CLIENT-PLAN.md`, `deploy/PATCHES.md` (section "Lunaris Client"), `deploy/WHEEL-ENGINE-PLAN.md` (how we
-  build and install our Canary), `deploy/upstream/canary-v3.6.1-to-main.md` and `otclient-4.1-to-main.md`.
-- Memory notes: otclient-ltc, client-naming, canary-engine-pitfalls, quest-bot-testing, ingame-text-style,
+- `deploy/FORGE-ENGINE-AUDIT.md` (the map), the tracker `deploy/LAUNCH-PLAN.md` (D31, D32, D44, D54, D55, D59, D60, the
+  Phase 4 rows and the forge finding, the upstream sync row, "Our own Canary build on the VPS"),
+  `deploy/WHEEL-ENGINE-PLAN.md`, `deploy/PATCHES.md` ("Our own engine build" and "Lunaris Client"),
+  `deploy/upstream/canary-v3.6.1-to-main.md`, `deploy/CLIENT-PLAN.md`.
+- Memory notes: otclient-ltc, canary-engine-pitfalls, client-naming, quest-bot-testing, ingame-text-style,
   use-existing-resources, offer-ways-not-limits.
 
 ## Hard rules (as always)
 
-- **Limits:** no client C++; engine C++ for the forge as listed above (D60) and for the wheel (D54), anything else only
-  with my OK; no 15.13+ packets; no .otbm edits.
+- **Limits:** no client C++. Engine C++: the work list above (D60), the wheel's (D54), and anything else only with my
+  OK. No 15.13+ packets, no .otbm edits.
 - **🛑 Before downloading anything,** tell me the source, files and size. Keep binaries out of git unless I agree.
 - **Accounts:** use the test accounts in `setup/`, and never print passwords (nor list process command lines that hold
   them). Don't use my own characters for tests.
@@ -199,8 +166,8 @@ Add a forge step to the feasibility run that does at least one real action.
   - Rebuild my copy `deploy\out\LunarisClient` only when no client of it is running.
   - Build your test client into your own folder.
   - Commit before a release build: the version label gets a "+" when `deploy/ltc` has uncommitted changes.
-- **Other chats:** another chat may be working (the website and launch kit chats). Message them before rebuilding
-  `deploy/out` or `website/files`, and when you change files they own. The launch kit's
+- **Other chats may be working:** the website chats, the launch kit chat and the website background chat. Message them
+  before rebuilding `deploy/out` or `website/files`, and when you change files they own. The launch kit's
   `deploy/marketing/check-facts.php` reads the Downloads page's card texts.
 - **Commits:** `git commit --only -F` with a BOM-less UTF-8 message file, staging only your own files.
 - **Findings:** anything not fixed on the spot goes into the tracker as a finding.
@@ -212,11 +179,12 @@ Add a forge step to the feasibility run that does at least one real action.
 - **Rebuild my copy and the downloads:** the Windows zip and both APKs, with the Android version code +1 (it is 4 now;
   read it from the APK as `deploy/tests/p4_android_apk.ps1` does). Copy them to `website/files`, then run the APK and
   Downloads page tests.
-- **Tests that must pass:** your forge suite, the feasibility run, the wheel suite (it shares the client and the
-  engine), the APK test and the Downloads page test.
+- **Tests that must pass:** your forge suite, the feasibility run, the wheel suite, the Helper suite, the APK test and
+  the Downloads page test; the engine's own checks and the soak test.
 - **If the engine changed:** our `canary.exe` is in place (the official one kept), every diff is committed, and the VPS
   build row lists the new diffs.
-- **Update** the tracker (the forge finding, Phase 4, D60, any new decision), PATCHES, CLIENT-PLAN,
-  `deploy/WHEEL-ENGINE-PLAN.md` (or a forge section beside it) and memory.
+- **Update** the tracker (the forge finding, D60, the left-for-later findings, any new decision), PATCHES, CLIENT-PLAN,
+  `deploy/WHEEL-ENGINE-PLAN.md` (or a forge and engine section beside it), `deploy/FORGE-ENGINE-AUDIT.md` (what each item
+  became) and memory.
 - **Give me a short plain summary:** what was wrong, what is fixed, what is tested, what is blocked, and my decisions
   still waiting.
