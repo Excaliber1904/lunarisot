@@ -23,7 +23,7 @@ Rename, add and delete ranks, pass the leadership to another member, or delete t
 			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=delete_guild">Delete Guild</a></b>
 		</td>
 		<td>
-			<b>Delete guild, kick all members.</b>
+			<b>Deletes the guild and removes every member.</b>
 		</td>
 	</tr>
 	<tr bgcolor="{{ config.lightborder }}">
@@ -31,7 +31,7 @@ Rename, add and delete ranks, pass the leadership to another member, or delete t
 			<b><a href="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=change_description">Change Description</a></b>
 		</td>
 		<td>
-			<b>Change description of guild.</b>
+			<b>Changes the guild's description.</b>
 		</td>
 	</tr>
 	{% if constant('MOTD_EXISTS') %}
@@ -137,25 +137,14 @@ Rename, add and delete ranks, pass the leadership to another member, or delete t
 	</table>
 </form>
 
-<h3>Ranks info:</h3>
-<b>0. Owner of guild</b> - it's highest rank, only one player in guild may has this rank. Player with this rank can:
-<li>Invite/Cancel Invitation/Kick Player from guild</li>
-<li>Change ranks of all players in guild</li>
-<li>Delete guild or pass leadership to other guild member</li>
-<li>Change names, levels (leader, vice, member), add and delete ranks</li>
-<li>Change {% if constant('MOTD_EXISTS') %}MOTD, {% endif %}logo and description of guild</li>
-<hr/>
-<b>1. Leader</b> - it's second rank in guild. Player with this rank can:
-<li>Invite/Cancel Invitation/Kick Player from guild (only with lower rank than his)</li>
-<li>Change ranks of players with lower rank level ("vice leader", "member") in guild</li>
-<hr>
-<b>2. Vice Leader</b> - it's third rank in guild. Player with this rank can:
-<li>Invite/Cancel Invitation</li>
-<li>Change ranks of players with lower rank level ("member") in guild</li>
-<hr>
-<b>3. Member</b> - it's lowest rank in guild. Player with this rank can:
-<li>Be a member of guild</li>
-<br/>
+{# TibiaOT (wording review W-55): the same rights, in plain words #}
+<h3>Who Can Do What</h3>
+<ul>
+<li><b>Guild owner</b> (one per guild): invites, cancels invitations and removes members; changes anyone's rank; renames, adds and deletes ranks; changes {% if constant('MOTD_EXISTS') %}the message of the day, {% endif %}the logo and the description; passes the leadership or deletes the guild.</li>
+<li><b>Leader:</b> invites, cancels invitations and removes members of a lower rank; changes the rank of vice-leaders and members.</li>
+<li><b>Vice-leader:</b> invites and cancels invitations; changes the rank of members.</li>
+<li><b>Member:</b> belongs to the guild.</li>
+</ul>
 {% endset %}
 {% include 'tables.headline.html.twig' %}
 	<div style="text-align:center">

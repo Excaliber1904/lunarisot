@@ -178,7 +178,7 @@ echo (static function (): string {
 	}
 	$minutes = max(0, intdiv($now - (int)$meta['built_at'], 60));
 	$body .= '<p class="lunaris-muted">Results: ' . number_format($total) . ' character' . ($total === 1 ? '' : 's') . ($total > Highscores::MAX_RANKS ? ' (the top ' . number_format(Highscores::MAX_RANKS) . ' are shown)' : '')
-		. ' &middot; Last update: ' . ($minutes === 0 ? 'less than a minute ago' : $minutes . ' minute' . ($minutes === 1 ? '' : 's') . ' ago') . ' (' . Ui::time((int)$meta['built_at']) . ' ' . Ui::e(date('T', (int)$meta['built_at'])) . ')</p>';
+		. ' &middot; Last update: ' . ($minutes === 0 ? 'less than a minute ago' : $minutes . ' minute' . ($minutes === 1 ? '' : 's') . ' ago') . ' (' . Ui::time((int)$meta['built_at']) . ' US Eastern)</p>'; // the zone named like every page (wording review S-3), not "EDT"
 	$html .= Ui::box('Highscores: ' . $listTitle . ($base !== null ? ' (' . Highscores::VOCATIONS[$vocation][0] . ')' : ''), $body, 'highscores');
 
 	// your characters

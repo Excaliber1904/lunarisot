@@ -150,7 +150,7 @@ echo (static function (): string {
 		foreach ($classes as $class => $n) {
 			$classOptions .= '<option value="' . $e($class) . '">' . $e($class) . ' (' . $n . ')</option>';
 		}
-		$tools = '<p>Every creature you can fight here, with the game\'s own numbers. Click one for its loot, weaknesses and where to find it. <span class="muted">(Data from the game server\'s last start.)</span></p>'
+		$tools = '<p>Every creature you can fight here, with the game\'s own numbers. Pick one for its loot, weaknesses and where to find it. <span class="muted">(Updated each time the game server starts.)</span></p>'
 			. '<div class="cr-tools">'
 			. '<input type="search" id="cr-search" placeholder="Search a creature..." aria-label="Search a creature"/>'
 			. '<select id="cr-class" aria-label="Kind">' . $classOptions . '</select>'
@@ -341,7 +341,7 @@ echo (static function (): string {
 		$class = $taken === 0 ? 'immune' : ($taken > 100 ? 'weak' : ($taken < 100 ? 'strong' : ''));
 		$elHtml .= '<div class="cr-el ' . $class . '">' . ($icon ? $sprite($icon) : '') . '<b>' . ($taken === 0 ? 'Immune' : $taken . '%') . '</b><span>' . $e($label) . '</span></div>';
 	}
-	$conditionText = ['paralyze' => "Can't Be Paralysed", 'invisible' => 'Sees Invisible Players', 'drunk' => "Can't Be Made Drunk", 'outfit' => "Can't Be Turned into Another Creature", 'root' => "Can't Be Rooted", 'fear' => "Can't Be Feared"];
+	$conditionText = ['paralyze' => "Can't Be Paralyzed", 'invisible' => 'Sees Invisible Players', 'drunk' => "Can't Be Made Drunk", 'outfit' => "Can't Be Turned into Another Creature", 'root' => "Can't Be Rooted", 'fear' => "Can't Be Feared"];
 	$chips = '';
 	foreach ($conditionText as $key => $text) {
 		if (in_array($key, $immune, true)) {
@@ -382,7 +382,7 @@ echo (static function (): string {
 			. '<span class="cr-r ' . $rClass . '">' . $rText . '</span></div></div>';
 	}
 	$lootBox = $lootHtml !== ''
-		? '<p class="muted">' . count($loot) . ' items, the most frequent first. Amounts and items as on TibiaWiki; point at an item for its chance.</p><div class="cr-loot">' . $lootHtml . '</div>'
+		? '<p class="muted">' . count($loot) . ' items, the most frequent first. Amounts and items as on TibiaWiki; on a computer, point at an item for its chance.</p><div class="cr-loot">' . $lootHtml . '</div>'
 		: '<p>It drops nothing.</p>';
 
 	$extra = '';

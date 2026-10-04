@@ -54,7 +54,7 @@ else {
 
 if(!$bansQuery->rowCount())
 {
-	echo '<div class="lx-empty"><img src="images/items/3266.png" width="32" height="32" alt=""/><p>There are no banishments yet.</p></div>'; // TibiaOT (polish): an empty state
+	echo '<div class="lx-empty"><img src="images/items/3266.png" width="32" height="32" alt=""/><p>No bans yet.</p></div>'; // TibiaOT (polish): an empty state
 	return;
 }
 

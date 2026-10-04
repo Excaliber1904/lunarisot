@@ -75,7 +75,7 @@ echo (static function (): string {
 	$facts = [
 		[3076, count($live) . ' Live Now', count($live) === 1 ? 'Player Streaming Right Now' : 'Players Streaming Right Now'],
 		[3484, 'Free to Watch', 'No Account Needed'],
-		[5805, $bonus > 0 ? '+' . $bonus . '% Experience' : 'Show Your Hunt', $bonus > 0 ? 'For Streamers, No Password' : 'Stream for Fun'],
+		[5805, $bonus > 0 ? '+' . $bonus . '% Experience' : 'Show Your Hunt', $bonus > 0 ? 'When You Stream Without a Password' : 'Stream for Fun'],
 		[3059, 'Level ' . number_format($minLevel) . '+', 'To Stream Yourself'],
 	];
 	$cards = '';
@@ -101,7 +101,7 @@ echo (static function (): string {
 	} else {
 		$body = '<p><b>Nobody is streaming right now.</b> Players of level ' . number_format($minLevel) . ' or higher start a stream in the game with <code>!livestream on</code>.</p>';
 	}
-	$html .= Ui::box('Live Now', $body . '<p class="muted">A snapshot of the moment you opened the page. The game updates the viewer counts every 10 seconds.</p>', 'live');
+	$html .= Ui::box('Live Now', $body . '<p class="muted">This list shows who was live when you opened the page. The game updates the viewer counts every 10 seconds.</p>', 'live');
 
 	// ---------------------------------------------------------------------------------------- how to watch
 	$steps = [
@@ -120,7 +120,7 @@ echo (static function (): string {
 	$good = [
 		'Say <code>!livestream on</code> in the game (level ' . number_format($minLevel) . ' or higher), <code>!livestream off</code> to stop.',
 		$bonus > 0 ? '<b>+' . $bonus . '% experience</b> while you stream without a password.' : 'Streaming gives no experience bonus.',
-		'Viewers see your screen: the map, your backpacks and your VIP list. <b>Private messages stay private.</b>',
+		'Viewers see your screen: the map, your backpacks and your friends list (VIP list). <b>Private messages stay private.</b>',
 		'Up to ' . number_format($viewers) . ' viewers a stream, ' . number_format($perIp) . ' from one internet address.',
 		'Set a password (<code>!livestream password, word</code>), kick, ban or mute a viewer.',
 		'<code>!livestream help</code> lists every command.',

@@ -16,7 +16,7 @@
 	{% if setting('core.online_record') and record|length > 0 %}<div><dt>Online Record</dt><dd>{{ record }}</dd></div>{% endif %}
 	<div><dt>PvP Type</dt><dd>{{ pvpType }}</dd></div>
 	<div><dt>Location</dt><dd>{{ setting('core.online_datacenter')|striptags }}</dd></div>
-	<div><dt>Server Time</dt><dd>{{ "now"|date("D j M, H:i T") }}</dd></div>
+	<div><dt>Server Time</dt><dd>{{ "now"|date("D j M, H:i") }} US Eastern</dd></div>
 </dl>
 {% if onlineTTL > 0 and cache.enabled() %}<p class="lx-muted lx-facts__note">The list is updated every {{ onlineTTL > 1 ? onlineTTL ~ ' minutes' : 'minute' }}.</p>{% endif %}
 {% endset %}

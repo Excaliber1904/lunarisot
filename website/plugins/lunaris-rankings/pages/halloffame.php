@@ -22,7 +22,7 @@ echo (static function (): string {
 	$data = class_exists('\MyAAC\Cache\Cache') ? \MyAAC\Cache\Cache::remember('lunaris_hof_page', 60, $load) : $load();
 	['marks' => $marks, 'bosses' => $bosses, 'titles' => $titles] = $data;
 	$vocations = config('vocations') ?? [];
-	$zone = date('T');
+	$zone = 'US Eastern'; // the site's zone (MyAAC date_timezone), named like every page (wording review W-48, S-3), not "EDT"
 
 	$who = static function (array $row) use ($vocations): string {
 		$name = (string)$row['name'];
@@ -84,7 +84,7 @@ echo (static function (): string {
 		$rows[] = ['<b>' . Ui::e(HallOfFame::title($subject, $titles)) . '</b>', $who($first) . $beta((int)$first['beta']), $when((int)$first['achieved_at']), $then($m['podium']), number_format($m['reached'])];
 	}
 	$next = HallOfFame::nextLevelMark($marks);
-	$html .= Ui::box('Level Marks', ($rows ? '<div class="wrap">' . Ui::table($rows, ['Mark', 'First', 'When (' . Ui::e($zone) . ')', 'Then', 'Reached by'], ['14%', '28%', '22%', '24%']) . '</div>' : '')
+	$html .= Ui::box('Level Marks', ($rows ? '<div class="wrap">' . Ui::table($rows, ['Mark', 'First', 'When (' . Ui::e($zone) . ')', '2nd and 3rd', 'Reached by'], ['14%', '28%', '22%', '24%']) . '</div>' : '')
 		. '<p>' . ($rows ? 'Next: ' : 'Nobody has reached the first mark yet: ') . '<b>level ' . number_format($next) . '</b>. Marks: level 100, 150, 200, 250, 300, 350, 400, 450, 500, then every 100.</p>', 'levels');
 
 	// the first of each vocation (every 100 levels)
@@ -118,7 +118,7 @@ echo (static function (): string {
 		$first = $m['podium'][0];
 		$rows[] = ['<b>' . Ui::e(HallOfFame::title($subject, $titles)) . '</b>', $who($first) . $beta((int)$first['beta']), $when((int)$first['achieved_at']), $then($m['podium']), number_format($m['reached'])];
 	}
-	$html .= Ui::box('Skill Marks', ($rows ? '<div class="wrap">' . Ui::table($rows, ['Mark', 'First', 'When (' . Ui::e($zone) . ')', 'Then', 'Reached by'], ['22%', '26%', '20%', '20%']) . '</div>' : '<p>No skill mark reached yet.</p>')
+	$html .= Ui::box('Skill Marks', ($rows ? '<div class="wrap">' . Ui::table($rows, ['Mark', 'First', 'When (' . Ui::e($zone) . ')', '2nd and 3rd', 'Reached by'], ['22%', '26%', '20%', '20%']) . '</div>' : '<p>No skill mark reached yet.</p>')
 		. '<p class="lunaris-muted">Marks: magic level 50, 70, 90, 100, then every 10; sword, axe, club, fist, distance and shielding 80, 90, 100, then every 10.</p>', 'skills');
 
 	// ---------------------------------------------------------------------------------------- bosses
@@ -151,7 +151,7 @@ echo (static function (): string {
 		$rows[] = ['<span class="boss">' . ($picture ? '<img src="' . Ui::e($picture) . '" alt=""/>' : '') . '<b>' . Ui::e($boss['name']) . '</b></span>', implode(', ', $team) . $beta((int)$kill['beta']), $when((int)$kill['killed_at']), $others ? implode('<br/>', $others) : '<span class="lunaris-muted">-</span>'];
 	}
 	$notYet = array_filter($inClass, static fn($b) => $b['kills'] === []);
-	$body = $tabs . ($rows ? '<div class="wrap">' . Ui::table($rows, ['Boss', 'First team (share of the fight)', 'When (' . Ui::e($zone) . ')', 'Then'], ['26%', '36%', '20%']) . '</div>' : '<p>No ' . Ui::e(strtolower(HallOfFame::CLASSES[$class])) . ' defeated yet.</p>');
+	$body = $tabs . ($rows ? '<div class="wrap">' . Ui::table($rows, ['Boss', 'First team (share of the fight)', 'When (' . Ui::e($zone) . ')', '2nd and 3rd'], ['26%', '36%', '20%']) . '</div>' : '<p>No ' . Ui::e(strtolower(HallOfFame::CLASSES[$class])) . ' defeated yet.</p>');
 	if ($notYet) {
 		// a list that opens on a click: 83 names were a wall of text under the table
 		$body .= '<details class="notyet-box"><summary><b>Not Defeated Yet</b> (' . count($notYet) . '): show them</summary><div class="notyet">' . implode(' ', array_map(static fn($b) => '<span>' . Ui::e($b['name']) . '</span>', $notYet)) . '</div></details>';
@@ -178,7 +178,7 @@ echo (static function (): string {
 			$note = $kind === 'quest'
 				? 'A quest counts when its last step is done: the reward, or the last mission. Grand Postman is the last rank of the Postman Missions; Warlord is the hardest mode of the Svargrond Arena.'
 				: 'Elite Hunter is Grizzly Adams\' highest rank. The Moon Hunts ranks come from Orion\'s hunts in the Adventurers\' Guild (<a href="' . getLink('moonhunts') . '">Moon Hunts</a>). Bestiary goals are checked every 10 minutes and when you log out, so their time can be up to 10 minutes late.';
-			$html .= Ui::box($boxTitle, '<div class="wrap">' . Ui::table($rows, [$kind === 'quest' ? 'Quest' : 'Goal', 'First', 'When (' . Ui::e($zone) . ')', 'Then', $countLabel], ['24%', '26%', '20%', '18%']) . '</div><p class="lunaris-muted">' . $note . '</p>', $kind === 'quest' ? 'quests' : 'hunting');
+			$html .= Ui::box($boxTitle, '<div class="wrap">' . Ui::table($rows, [$kind === 'quest' ? 'Quest' : 'Goal', 'First', 'When (' . Ui::e($zone) . ')', '2nd and 3rd', $countLabel], ['24%', '26%', '20%', '18%']) . '</div><p class="lunaris-muted">' . $note . '</p>', $kind === 'quest' ? 'quests' : 'hunting');
 		}
 	}
 

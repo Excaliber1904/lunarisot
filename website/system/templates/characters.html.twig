@@ -89,10 +89,12 @@
 					{% if config.characters.balance %}<tr><th scope="row">Balance</th><td>{{ player.getBalance()|number_format }} gold coins</td></tr>{% endif %}
 					{% if house.found %}<tr><th scope="row">House</th><td>{{ house.name ~ house.town ~ house.add }}</td></tr>{% endif %}
 					{% if guild.rank is not null %}<tr><th scope="row">Guild</th><td>{{ guild.rank }} of the {{ guild.link|raw }}</td></tr>{% endif %}
-					<tr><th scope="row">Last Login</th><td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("j M Y, H:i T") }}{% endif %}</td></tr>
-					{% if config.characters.creation_date %}<tr><th scope="row">Created</th><td>{{ player.getCreated()|date("j M Y, H:i T") }}</td></tr>{% endif %}
+					{# TibiaOT (wording review S-3): the zone named like every page ("US Eastern"), not "EDT" #}
+					<tr><th scope="row">Last Login</th><td>{% if player.getLastLogin() == 0 %}Never logged in.{% else %}{{ player.getLastLogin()|date("j M Y, H:i") }} US Eastern{% endif %}</td></tr>
+					{% if config.characters.creation_date %}<tr><th scope="row">Created</th><td>{{ player.getCreated()|date("j M Y, H:i") }} US Eastern</td></tr>{% endif %}
 					{% if comment is not null %}<tr><th scope="row">Comment</th><td class="lx-char__comment">{{ comment|raw }}</td></tr>{% endif %}
-					<tr><th scope="row">Account Status</th><td>{% if account.isPremium() %}Premium Account{% else %}Free Account{% endif %}</td></tr>
+					{# TibiaOT (wording review W-51 b): Account Management's words while premium is free for everyone (config.lua) #}
+					<tr><th scope="row">Account Status</th><td>{% if account.isPremium() %}Premium{% if config.lua.freePremium is defined and (config.lua.freePremium is same as(true) or config.lua.freePremium == 'true') %} (free for everyone){% endif %}{% else %}Free Account{% endif %}</td></tr>
 					{{ hook('HOOK_CHARACTERS_AFTER_INFORMATIONS') }}
 				</tbody>
 			</table>
@@ -107,7 +109,7 @@
 					{% if realLocation is not empty %}<tr><th scope="row">Location</th><td>{{ realLocation }}</td></tr>{% endif %}
 					<tr><th scope="row">Account Created</th><td>{{ account.getCreated()|date("j M Y") }}
 						{% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %}
-						<span class="lx-badge lx-badge--bad">Banished {% if bannedUntil == '-1' or bannedUntil == '0' %}Forever{% else %}until {{ bannedUntil|date('j M Y') }}{% endif %}</span>
+						<span class="lx-badge lx-badge--bad">Banned {% if bannedUntil == '-1' or bannedUntil == '0' %}Permanently{% else %}until {{ bannedUntil|date('j M Y') }}{% endif %}</span>
 						{% endif %}
 					</td></tr>
 				</tbody>

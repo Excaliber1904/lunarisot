@@ -1,7 +1,8 @@
 {# LunarisOT: one house (replaces MyAAC's system/templates/houses.view.html.twig for this template): a card with the house
    key in a frame, the name and town, then its size, beds, weekly rent and who rents it (MyAAC's placeholder map picture
    is not shown). The house search follows. #}
-{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />{{ houseName ?? 'House' }}{% endset %}
+{# the box says "House": the name is the heading right below it (wording review W-51: it showed three times) #}
+{% set title %}<img class="lx-sprite site-pic" src="images/items/2972.png" width="24" height="24" alt="" />House{% endset %}
 {% set content %}
 {% if errors is not empty %}
 <div class="lx-alert lx-alert--error" role="alert"><ul class="lx-alert__list">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>

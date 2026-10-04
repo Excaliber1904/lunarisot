@@ -138,7 +138,7 @@ echo (static function (): string {
 		[16277, "Adventurers' Guild", 'Reach it from any temple'],
 		[2815, $hunts . ' hunts', count($lists) . ' lists, level ' . number_format($firstLevel) . '-' . number_format($lastLevel) . '+'],
 		[12260, $slots . ' at once', 'Your party\'s kills count too'],
-		[2906, $rest . ' h rest', 'after you claim a hunt'],
+		[2906, $rest . ' h rest', 'before you can take the same hunt again'], // per hunt (wording review W-47)
 	];
 	$cards = '';
 	foreach ($facts as [$icon, $title, $line]) {
@@ -190,9 +190,9 @@ echo (static function (): string {
 	// ---------------------------------------------------------------------------------------- how it works
 	$steps = [
 		[16277, 'Go to Orion', 'Use the Adventurer\'s Stone in a temple. Orion is in the guild hall.'],
-		[2815, 'Pick a hunt', 'Say hi, then hunt. Any list up to your level.'],
+		[2815, 'Pick a hunt', 'Say "hi", then "hunt". Any list up to your level.'],
 		[12260, 'Hunt', 'Kill the creatures shown. Your summons and a sharing party count too.'],
-		[22083, 'Claim', 'Back at Orion, say claim: experience and Moon Marks.'],
+		[22083, 'Claim', 'Back at Orion, say "claim": experience and Moon Marks.'],
 	];
 	$stepHtml = '';
 	foreach ($steps as $i => [$icon, $title, $line]) {
