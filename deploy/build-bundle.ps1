@@ -46,7 +46,7 @@ if (Test-Path $gameKeyFile) {
 	Copy-Item $gameKeyFile "$Stage\game-key.pub.txt"
 	Write-Host "Bundle: the production game key's public half ($((Get-Content $gameKeyFile | Where-Object { $_ -like 'fingerprint=*' }) -replace 'fingerprint=', 'fingerprint '))"
 } else {
-	Write-Host "Bundle: no production game key yet (the first install makes it: deploy/DEPLOY.md step 4)"
+	Write-Host "Bundle: no production game key yet (the first install makes it: deploy/DEPLOY.md, step 4: The game login key)"
 }
 
 Write-Host "Bundle: Canary v3.6.1 datapack + TibiaOT server overrides"
@@ -103,7 +103,7 @@ Write-Host ("  {0:N1} MB  sha256 {1}" -f ((Get-Item "$Out\tibiaot-bundle.tar.gz"
 if ($Domain -and -not (Test-Path $gameKeyFile)) {
 	# the clients carry the server's game key: without it they could never enter the game
 	Write-Host "Client: skipped. Install the bundle first; then copy the VPS's /opt/tibiaot/server/key.pub.txt to"
-	Write-Host "        $gameKeyFile and run this again for the clients (deploy/DEPLOY.md step 5)."
+	Write-Host "        $gameKeyFile and run this again for the clients (deploy/DEPLOY.md, step 4: The game login key)."
 	$Domain = ''
 }
 if ($Domain) {

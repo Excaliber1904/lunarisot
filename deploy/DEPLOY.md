@@ -66,9 +66,13 @@ Creates in `deploy\out\`:
 - `LunarisOT-client.zip` (~360 MB): the 15.11 game client, pointed at `https://play.yourdomain.com/login.php`
 - `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`),
   pointed at the same address; built only when the OTClient release files are in `otclient\4.1\` (Phase 4)
-- `LunarisClient-4.1-android.apk` (~150 MB): the Lunaris Client for Android phones, same address; built only when the
-  signing key is on this PC (`%USERPROFILE%\LunarisOT-signing`, never in git: `deploy\ltc\ANDROID.md`)
 - a `.sha256` file next to each
+
+No Android app: it is paused (owner D66, 2026-10-04; `deploy\ltc\ANDROID.md` still builds one when it comes back).
+
+**The two clients carry the server's game login key**, which the VPS makes at its first install (step 4, "The game
+login key"). Until `deploy\keys\game-key-production.txt` exists, this command builds the bundle only and says so:
+upload and install it, then run the same command again for the clients.
 
 ## 4. Upload and install
 
@@ -105,6 +109,29 @@ password**, which is also saved in `/etc/tibiaot/credentials.env` (root only).
 If DNS wasn't pointing at the server yet, it skips HTTPS and tells you. Fix DNS, then run the
 same command again. Re-running is safe.
 
+### The game login key (after the first install)
+
+The game client encrypts each login (its session and the key for the rest of the connection) with the server's
+public key. Canary ships with the public OTServ key every OT server shares, so the first install makes this server's
+own: `/opt/tibiaot/server/key.pem`, the private half, which never leaves the VPS (only inside the backups), and prints
+its fingerprint ("Game login key fingerprint ..."). The clients need the public half. On this PC:
+
+```powershell
+scp root@YOUR_VPS_IP:/opt/tibiaot/server/key.pub.txt deploy\keys\game-key-production.txt
+powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.yourdomain.com
+```
+
+Check that the `fingerprint=` line in the copied file is the one the installer printed, then give players the clients
+(step 5). The file is public (every client holds it) and stays in git. From then on every bundle carries it, and an
+install whose `key.pem` does not match it stops with a message: a new key would lock out every client players have.
+
+- **Keep `key.pem`:** it is in the daily secrets backup (Backups). On a new VPS, put it back before anything else
+  (Restore, step 5).
+- **A new key on purpose** (only if `key.pem` leaked): every player must download the client again. Delete
+  `deploy\keys\game-key-production.txt` and build a bundle, delete `/opt/tibiaot/server/key.pem`, install (it makes a
+  new key), then copy the new `key.pub.txt` back as above and build and upload the clients.
+- This PC's test server has its own key too (`deploy\new-game-key.ps1`, in `server\`); the local client builds use it.
+
 ### Updating the server (a new bundle)
 
 Build a new bundle on this PC (step 3), upload it, delete the old unpacked folder (only the upload folder: the installed
@@ -138,7 +165,7 @@ To put a website file back after a bad update: copy it from the newest `/opt/tib
 ## 5. Give players the client
 
 ```powershell
-scp deploy\out\LunarisOT-client.zip* deploy\out\LunarisClient-4.1-windows.zip* deploy\out\LunarisClient-4.1-android.apk* root@YOUR_VPS_IP:/var/www/tibiaot/files/
+scp deploy\out\LunarisOT-client.zip* deploy\out\LunarisClient-4.1-windows.zip* root@YOUR_VPS_IP:/var/www/tibiaot/files/
 ```
 
 The website's **Downloads** page lists every client file in that folder with its size and SHA-256 checksum (worked out
@@ -211,7 +238,8 @@ not to undo one player's problem.
    is a rollback in that order).
 4. If the safety dump fails, nothing is changed and everything is started again. If a later step fails, everything
    stays stopped and it prints the command that puts the safety dump back.
-5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install; (b) put the key from your
+5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install (it stops at "Game login
+   key": the clients' key is in the backups, (c) brings it back); (b) put the key from your
    password manager into `/etc/tibiaot/offsite.key`, set up rclone (Backups, step 2) and download the newest
    `secrets-*.tar.gz.enc` and `canary-*.sql.gz.enc`; (c) decrypt the secrets
    (`sudo openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass stdin -in secrets-<time>.tar.gz.enc -out /root/secrets.tar.gz < /etc/tibiaot/offsite.key`)

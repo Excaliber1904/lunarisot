@@ -370,7 +370,7 @@ EXPECTED_MODULUS="$(sed -n 's/^hex=//p' "$BUNDLE/game-key.pub.txt" 2>/dev/null |
 current_modulus() { openssl rsa -in "$GAME_KEY" -noout -modulus 2>/dev/null | sed 's/^Modulus=//' || true; }
 modulus="$(current_modulus)"
 if [[ -n "$EXPECTED_MODULUS" && "$modulus" != "$EXPECTED_MODULUS" ]]; then
-	die "key.pem is not the game key the clients were built with. Restore $GAME_KEY from the newest $BASE/backups/secrets-*.tar.gz (deploy/DEPLOY.md, Restore)"
+	die "key.pem is not the game key the clients were built with (a new one would lock out every client players have). Put $GAME_KEY back from the newest secrets backup ($BASE/backups/secrets-*.tar.gz, or the off-site copy on a new VPS: deploy/DEPLOY.md, Restore step 5), then run the installer again"
 elif [[ -z "$EXPECTED_MODULUS" && ( -z "$modulus" || "$modulus" == "$OT_MODULUS" ) ]]; then
 	(umask 077 && { openssl genrsa -traditional -out "$GAME_KEY.new" 1024 2>/dev/null || openssl genrsa -out "$GAME_KEY.new" 1024 2>/dev/null; }) || die "could not make the game key"
 	mv -f "$GAME_KEY.new" "$GAME_KEY"
@@ -961,7 +961,8 @@ cat <<EOF
  Client login:   $SCHEME://$DOMAIN/login.php   (build the client with this domain)
  Game server:    $PUBLIC_IP:7172
  Game key:       fingerprint $GAME_KEY_FP. Copy $SERVER/key.pub.txt to the PC as
-                 deploy\keys\game-key-production.txt, then build the clients (DEPLOY.md step 5)
+                 deploy\keys\game-key-production.txt, then build the clients (DEPLOY.md, step 4:
+                 The game login key)
 
  Admin account:  admin  (in the game client use: @admin)
  Password:       $ADMIN_PASSWORD
