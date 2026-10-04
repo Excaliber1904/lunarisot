@@ -1,0 +1,46 @@
+diff --git a/modules/game_mainpanel/mainpanel.lua b/modules/game_mainpanel/mainpanel.lua
+index 9c4dd85..74e57bb 100644
+--- a/modules/game_mainpanel/mainpanel.lua
++++ b/modules/game_mainpanel/mainpanel.lua
+@@ -128,6 +128,10 @@ local function createButton_large(id, description, image, callback, special, fro
+     return button
+ end
+ 
++-- Lunaris Client (deploy/ltc/fixes/mainpanel-late-buttons.diff): whether the buttons live on the top bar (the extended
++-- view, which phones always use: toggleExtendedViewButtons)
++local buttonsOnTopBar = false
++
+ local function createButton(id, description, image, callback, special, front, index)
+     local panel
+     if special then
+@@ -138,7 +142,8 @@ local function createButton(id, description, image, callback, special, front, in
+         optionsAmount = optionsAmount + 1
+     end
+ 
+-    local button = panel:getChildById(id)
++    local topBar = buttonsOnTopBar and modules.client_topmenu and modules.client_topmenu.getRightGameButtonsPanel()
++    local button = panel:getChildById(id) or (topBar and topBar:getChildById(id))
+     if not button then
+         button = g_ui.createWidget('MainToggleButton')
+         if front then
+@@ -146,6 +151,12 @@ local function createButton(id, description, image, callback, special, front, in
+         else
+             panel:addChild(button)
+         end
++        -- (a button made after the move to the top bar joins it there: the forge's, the Cyclopedia's, the highscores'
++        -- and the reward wall's are made at game start, after the move, and stayed in the hidden panel on phones)
++        if topBar then
++            button.originalPanel = special and 'specials' or 'options'
++            topBar:addChild(button)
++        end
+     end
+ 
+     button:setId(id)
+@@ -264,6 +275,7 @@ function getButton(id)
+ end
+ 
+ function toggleExtendedViewButtons(extended)
++    buttonsOnTopBar = extended and true or false
+     local optionsPanel = optionsController.ui.onPanel.options
+     local specialsPanel = optionsController.ui.onPanel.store
+     local rightGamePanel = modules.client_topmenu.getRightGameButtonsPanel()
