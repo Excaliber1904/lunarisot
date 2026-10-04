@@ -27,6 +27,7 @@ Write-Lf "$PSScriptRoot\config-settings.lua" "$Stage\config-settings.lua"
 New-Item -ItemType Directory -Force "$Stage\setup", "$Stage\login-server" | Out-Null
 Write-Lf "$PSScriptRoot\linux\backup.sh" "$Stage\setup\backup.sh"
 Write-Lf "$PSScriptRoot\linux\restore.sh" "$Stage\setup\restore.sh"
+Write-Lf "$PSScriptRoot\linux\healthcheck.sh" "$Stage\setup\healthcheck.sh"
 Write-Lf "$PSScriptRoot\linux\tibiaot" "$Stage\setup\tibiaot"
 # Every setup PHP script except the local-only router for PHP's built-in web server.
 foreach ($f in Get-ChildItem "$R\setup\*.php" | Where-Object Name -ne 'php-router.php') {

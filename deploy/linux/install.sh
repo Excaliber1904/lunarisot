@@ -82,7 +82,7 @@ CANARY_BIN_SHA256="6a2b7381a2dc38ce0845bc2eb47e1fc57e29ed161466bff0992b05ef18174
 MAP_URL="https://github.com/opentibiabr/canary/releases/download/${CANARY_TAG}/otservbr.otbm"
 MAP_SHA256="a80de1dda6a9aca3956a9d5b7fb2e0caebb451570d26853fc21beb40d5f31da2"
 
-for f in canary-src.zip login-server/login-server setup/myaac-bootstrap.php setup/backup.sh setup/restore.sh website/index.php; do
+for f in canary-src.zip login-server/login-server setup/myaac-bootstrap.php setup/backup.sh setup/restore.sh setup/healthcheck.sh website/index.php; do
 	[[ -e "$BUNDLE/$f" ]] || die "Bundle incomplete: $f missing. Upload and unpack the whole tibiaot-bundle."
 done
 
@@ -172,6 +172,27 @@ if [[ ! -s /etc/tibiaot/offsite.key ]]; then
 	(umask 077 && openssl rand -base64 48 > /etc/tibiaot/offsite.key)
 	echo "Made /etc/tibiaot/offsite.key: keep a copy off the server (password manager); without it the off-site copies can't be read"
 fi
+# The health check (setup/healthcheck.sh, every minute; DEPLOY.md "Monitoring"): its settings made once and never
+# overwritten (the staff webhook stays empty until the owner adds it), the site's name written on every run
+if [[ ! -f /etc/tibiaot/monitor.conf ]]; then
+	cat > /etc/tibiaot/monitor.conf <<'EOF'
+# Health check settings (setup/healthcheck.sh runs every minute; deploy/DEPLOY.md "Monitoring"). Made once by
+# install.sh, never overwritten.
+# The webhook of a STAFF-only Discord channel (channel settings > Integrations > Webhooks > New Webhook > Copy Webhook
+# URL). Never a public channel's and never Canary's discordWebhookURL. Empty = nothing is posted (changes are still
+# logged to /var/log/tibiaot-health.log).
+STAFF_WEBHOOK=""
+# Warn when less than this share of the disk is free
+DISK_MIN_FREE_PERCENT=10
+# Warn when Canary uses more than this share of the machine's memory
+CANARY_MAX_MEMORY_PERCENT=80
+# The game ports count as down only after this many seconds (a restart or the 06:00 server save takes 1-3 minutes)
+GAME_GRACE_SECONDS=300
+EOF
+	chmod 600 /etc/tibiaot/monitor.conf
+fi
+printf '# Written by install.sh on every run\nDOMAIN=%s\n' "$DOMAIN" > /etc/tibiaot/site.env
+chmod 600 /etc/tibiaot/site.env
 
 id tibiaot &>/dev/null || useradd --system --home-dir "$BASE" --shell /usr/sbin/nologin tibiaot
 usermod -aG tibiaot www-data # the website reads the server's config.lua and XML files
@@ -305,6 +326,7 @@ EOF
 cp "$BUNDLE"/setup/*.php "$BASE/setup/"
 install -m 755 "$BUNDLE/setup/backup.sh" "$BASE/setup/backup.sh"
 install -m 755 "$BUNDLE/setup/restore.sh" "$BASE/setup/restore.sh"
+install -m 755 "$BUNDLE/setup/healthcheck.sh" "$BASE/setup/healthcheck.sh"
 install -m 755 "$BUNDLE/setup/tibiaot" /usr/local/bin/tibiaot
 # Outfit and mount pictures for the website (website/plugins/lunaris-site/lib/Outfit.php draws each look on its first
 # view): the drawing tool (tools/creatureimages, Linux build) and the 15.11 client's sprites it draws from.
@@ -701,6 +723,18 @@ cat > /etc/cron.d/tibiaot <<EOF
 40 6 * * 1 root $BASE/setup/restore.sh --drill latest > $BASE/backups/restore-drill.log 2>&1
 # Discord bridge (deploy/DISCORD.md): every minute, only when its settings file exists; one line per post
 * * * * * www-data [ -f $BASE/discord.local.php ] && /usr/bin/php $WEB/plugins/lunaris-discord/bridge.php --once >> $WEB/system/logs/discord.log 2>&1
+# Health check every minute: game ports, login server, website, MariaDB, disk, Canary's memory, backups; a problem and
+# its recovery go once to the staff Discord webhook in /etc/tibiaot/monitor.conf (empty until the owner sets it)
+* * * * * root $BASE/setup/healthcheck.sh >/dev/null 2>&1
+EOF
+cat > /etc/logrotate.d/tibiaot-health <<EOF
+/var/log/tibiaot-health.log {
+	monthly
+	rotate 12
+	compress
+	missingok
+	notifempty
+}
 EOF
 cat > /etc/logrotate.d/tibiaot-discord <<EOF
 $WEB/system/logs/discord.log {
