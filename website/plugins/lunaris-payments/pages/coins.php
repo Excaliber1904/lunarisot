@@ -61,7 +61,10 @@ if (!$logged) {
 }
 
 (static function (OTS_Account $account, callable $packages): void {
-	Payments::ensureSchema();
+	if (!Payments::schemaReady()) { // a page view never migrates: the installer does (Payments::migrate)
+		echo Ui::updating('Buy Lunari');
+		return;
+	}
 	$accountId = (int)$account->getId();
 	$providers = Payments::enabledProviders();
 	$errors = [];

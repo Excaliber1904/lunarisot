@@ -18,7 +18,10 @@ require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 $title = 'VIP';
 
 (static function (?OTS_Account $account): void {
-	Payments::ensureSchema();
+	if (!Payments::schemaReady()) { // a page view never migrates: the installer does (Payments::migrate)
+		echo Ui::updating('VIP');
+		return;
+	}
 	$errors = [];
 	$success = null;
 

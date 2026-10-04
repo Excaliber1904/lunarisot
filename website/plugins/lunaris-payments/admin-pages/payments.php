@@ -15,7 +15,14 @@ $title = 'Payments';
 
 // a closure: admin pages run in the global scope and must not overwrite the template's variables
 (static function (OTS_Account $adminAccount): void {
-	Payments::ensureSchema();
+	if (!Payments::schemaReady()) { // a page view never migrates (Payments::migrate is the installer's)
+		$version = 0;
+		$known = fetchDatabaseConfig('lunaris_payments_schema', $version);
+		echo '<div class="alert alert-warning"><b>The payment tables are behind this code</b> (database version ' . ($known ? (int)$version : 'none') . ', code version '
+			. Payments::SCHEMA_VERSION . '). Buying is paused and webhooks are answered "retry later" until the installer runs: on the VPS run '
+			. '<code>sudo bash install.sh</code> again with the same options (it keeps everything), on the Windows test PC <code>tools\php\php.exe setup\myaac-bootstrap.php</code>.</div>';
+		return;
+	}
 	$db = Payments::db();
 	$adminId = (int)$adminAccount->getId();
 	$canEdit = superAdmin();

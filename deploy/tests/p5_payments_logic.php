@@ -5,7 +5,7 @@
  *
  * It makes test_lunaris_payments (accounts, account_bans, store_history, coins_transactions, lunaris_founders and
  * players copied EMPTY from the live database with CREATE TABLE ... LIKE, then the plugin's own tables made by
- * Payments::ensureSchema), points the plugin at it for this run only (its own $db and key file with made-up
+ * Payments::migrate, the installer's step), points the plugin at it for this run only (its own $db and key file with made-up
  * secrets), sends it webhooks signed the way the providers sign them (deploy/tests/payments-mock/lib.php) and
  * checks every coin. The live database is only read (table layouts). The scratch database is dropped at the end.
  *
@@ -55,7 +55,7 @@ define('CACHE', $tmp . '/cache/');
 function fetchDatabaseConfig(string $name, &$value): bool
 {
 	$value = null;
-	return false; // the schema is new every run: ensureSchema makes the tables
+	return false; // the schema is new every run: Payments::migrate makes the tables
 }
 
 function registerDatabaseConfig(string $name, $value): void
@@ -159,7 +159,8 @@ foreach (['accounts', 'account_bans', 'store_history', 'coins_transactions', 'lu
 $db = $connect(SCRATCH); // the plugin's database for this run (Payments::db() reads the global $db)
 $db->exec("INSERT INTO `players` (`id`, `name`, `group_id`, `account_id`, `conditions`) VALUES (" . GOD . ", 'GOD', 6, 1, '')");
 useMode('sandbox');
-Payments::ensureSchema();
+// the installer's step (an older lib, LUNARIS_PAYMENTS_LIB, still migrated in ensureSchema)
+method_exists(Payments::class, 'migrate') ? Payments::migrate() : Payments::ensureSchema();
 
 // the mock PayPal certificate, where PayPal::certificate() keeps downloaded ones (so nothing is downloaded)
 $certUrl = MOCK_BASE . '/paypal/v1/notifications/certs/CERT-mock';

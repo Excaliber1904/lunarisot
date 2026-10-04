@@ -20,6 +20,10 @@ if (!$logged) {
 
 echo Ui::styles() . '<div class="shop shop--return">';
 (static function (OTS_Account $account): void {
+	if (!Payments::schemaReady()) { // the webhook credits the order once the installer has run (it is sent again)
+		echo Ui::notice('<b>Payments are being updated.</b> Your order is safe and arrives on its own once the update is done; you do not need to pay again. <a href="' . getLink('coins') . '">Back to Buy Lunari</a>');
+		return;
+	}
 	$accountId = (int)$account->getId();
 	$ref = is_string($_GET['order'] ?? null) ? $_GET['order'] : '';
 	$payment = preg_match('/^LN-[0-9A-F]{16}$/', $ref) ? Payments::handleReturn($accountId, $ref, $_GET) : null;

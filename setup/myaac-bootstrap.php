@@ -410,9 +410,11 @@ function apply_tibiaot_settings(): void
 	} else {
 		echo 'WARNING: weapon import failed: ' . \MyAAC\Weapons::getError() . "\n";
 	}
-	// Payments plugin tables (lunaris_payments, lunaris_payment_events, lunaris_coin_ledger)
+	// Payments plugin tables (lunaris_payments, lunaris_payment_events, lunaris_coin_ledger, lunaris_founders): migrated
+	// here only, never on a page view (Phase 5 chat 1 finding (8)); the pages check the version and pause until then
 	require_once WEB . '/plugins/lunaris-payments/lib/bootstrap.php';
-	\LunarisPayments\Payments::ensureSchema();
+	\LunarisPayments\Payments::migrate();
+	echo 'Payment tables at version ' . \LunarisPayments\Payments::SCHEMA_VERSION . ".\n";
 	if (function_exists('clearCache')) {
 		clearCache();
 	}

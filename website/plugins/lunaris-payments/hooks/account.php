@@ -8,8 +8,9 @@ use LunarisPayments\Ui;
 require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 
 global $account_logged;
-if (isset($account_logged) && $account_logged->isLoaded()) {
-	Payments::ensureSchema();
+if (isset($account_logged) && $account_logged->isLoaded() && !Payments::schemaReady()) {
+	echo Ui::updating('Lunari and VIP'); // a page view never migrates: the installer does (Payments::migrate)
+} elseif (isset($account_logged) && $account_logged->isLoaded()) {
 	$lunarisId = (int)$account_logged->getId();
 	$lunarisVip = Payments::vipUntil($lunarisId);
 	$lunarisVipText = $lunarisVip > time()

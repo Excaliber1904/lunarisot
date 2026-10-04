@@ -41,6 +41,11 @@ class UserError extends \RuntimeException
 {
 }
 
+/** The database's payment tables are older than this code: the installer has not run since the update. */
+class SchemaBehind extends \RuntimeException
+{
+}
+
 final class Payments
 {
 	public const SCHEMA_VERSION = 4;
@@ -54,6 +59,7 @@ final class Payments
 	private static ?array $config = null;
 	private static ?array $offers = null;
 	private static array $providers = [];
+	private static ?bool $schemaOk = null; // null: the stored version not read yet in this request
 
 	private const SCHEMA = [
 		"CREATE TABLE IF NOT EXISTS `lunaris_payments` (
@@ -158,21 +164,52 @@ final class Payments
 		return $db;
 	}
 
-	public static function ensureSchema(): void
+	/**
+	 * Brings the plugin's tables to SCHEMA_VERSION (every statement is safe to repeat). Only the installer runs it
+	 * (setup/myaac-bootstrap.php, which install.sh runs on every install) and the tests on their scratch databases: a
+	 * page view or a webhook never changes the database's structure (Phase 5 chat 1 finding (8)).
+	 */
+	public static function migrate(): void
 	{
-		static $done = false;
-		if ($done) {
-			return;
+		foreach (self::SCHEMA as $sql) {
+			self::db()->exec($sql);
 		}
 		$version = 0;
-		$known = fetchDatabaseConfig('lunaris_payments_schema', $version);
-		if (!$known || (int)$version < self::SCHEMA_VERSION) {
-			foreach (self::SCHEMA as $sql) {
-				self::db()->exec($sql);
+		fetchDatabaseConfig('lunaris_payments_schema', $version)
+			? updateDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION)
+			: registerDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION);
+		self::$schemaOk = true;
+	}
+
+	/**
+	 * Whether the database's payment tables match this code: one read of the stored version per request. When they are
+	 * behind (new code, installer not run yet) pages show Ui::updating(), webhooks answer 503 so the provider sends
+	 * them again later, and payments.log says so (at most every 10 minutes).
+	 */
+	public static function schemaReady(): bool
+	{
+		if (self::$schemaOk === null) {
+			$version = 0;
+			$known = fetchDatabaseConfig('lunaris_payments_schema', $version);
+			self::$schemaOk = $known && (int)$version >= self::SCHEMA_VERSION;
+			if (!self::$schemaOk) {
+				$mark = (defined('CACHE') ? CACHE : sys_get_temp_dir() . '/') . 'lunaris-payments-schema-behind';
+				if (!is_file($mark) || (int)@filemtime($mark) < time() - 600) {
+					@touch($mark);
+					self::log(sprintf('schema behind: the database has version %s, this code needs %d; buying is paused until the installer runs (setup/myaac-bootstrap.php)',
+						$known ? (string)(int)$version : 'none', self::SCHEMA_VERSION));
+				}
 			}
-			$known ? updateDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION) : registerDatabaseConfig('lunaris_payments_schema', self::SCHEMA_VERSION);
 		}
-		$done = true;
+		return self::$schemaOk;
+	}
+
+	/** For code that reads or writes the payment tables: refuses (SchemaBehind) while they are behind, never migrates. */
+	public static function ensureSchema(): void
+	{
+		if (!self::schemaReady()) {
+			throw new SchemaBehind('The payment tables are behind this code: run the installer.');
+		}
 	}
 
 	/** The owner's key file: next to the website folder, or where config.local.php points (VPS: /opt/tibiaot). */
@@ -437,7 +474,9 @@ final class Payments
 	/** @return array{0: int, 1: string} HTTP status and a short result */
 	public static function handleWebhook(string $providerName, array $headers, string $body, string $ip): array
 	{
-		self::ensureSchema();
+		if (!self::schemaReady()) {
+			return [503, 'payments are being updated, retry later']; // the providers send it again (Stripe and PayPal for 3 days)
+		}
 		$provider = self::provider($providerName);
 		if ($provider === null) {
 			return [404, 'unknown provider'];

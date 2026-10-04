@@ -80,6 +80,12 @@ final class Ui
 		return '<div class="shop-notice' . ($error ? ' shop-notice--error' : '') . '" role="' . ($error ? 'alert' : 'status') . '">' . $html . '</div>';
 	}
 
+	/** What a shop page shows instead of itself while the payment tables wait for the installer (Payments::schemaReady()). */
+	public static function updating(string $title): string
+	{
+		return self::styles() . '<div class="shop">' . self::box($title, self::notice('<b>Payments are being updated.</b> Buying is paused for a few minutes. Your Lunari, VIP days and Founder packs are safe. Please try again soon.')) . '</div>';
+	}
+
 	/** The one highlighted "Important" note of a page; $html is HTML. */
 	public static function important(string $html): string
 	{

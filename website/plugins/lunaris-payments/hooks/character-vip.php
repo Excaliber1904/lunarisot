@@ -7,8 +7,8 @@ defined('MYAAC') or die('Direct access not allowed!');
 require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 
 $lunarisAccount = $context['account'] ?? null;
-if (is_object($lunarisAccount) && method_exists($lunarisAccount, 'getId') && $lunarisAccount->getId() > 0) {
-	\LunarisPayments\Payments::ensureSchema();
+// (while the payment tables wait for the installer the two rows are left out: a page view never migrates)
+if (is_object($lunarisAccount) && method_exists($lunarisAccount, 'getId') && $lunarisAccount->getId() > 0 && \LunarisPayments\Payments::schemaReady()) {
 	if (\LunarisPayments\Payments::vipUntil((int)$lunarisAccount->getId()) > time()) {
 		echo '<tr><th scope="row">VIP</th><td><span class="lx-badge lx-badge--gold">VIP Account</span> <a href="' . htmlspecialchars(getLink('vip'), ENT_QUOTES) . '">What Is VIP?</a></td></tr>';
 	}

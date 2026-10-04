@@ -19,7 +19,10 @@ require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 $title = 'Founder Packs';
 
 (static function (?OTS_Account $account): void {
-	Payments::ensureSchema();
+	if (!Payments::schemaReady()) { // a page view never migrates: the installer does (Payments::migrate)
+		echo Ui::updating('Founder Packs');
+		return;
+	}
 	$onSale = Payments::founderOnSale();
 	$launch = Payments::founderUntil();
 	$errors = [];
