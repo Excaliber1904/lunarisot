@@ -64,4 +64,7 @@ return [
 		'Start at <a href="/account/lost">Lost Account</a>: it tells you what to do.<br><b>Staff never ask for your password.</b>'],
 	'community' => ['Where do players talk?',
 		'In the game: World Chat, English Chat, Help and Advertising.[discord]<br>And on our {discord}: #general, #trade and #looking-for-team.[/discord]'],
+	// the Lunaris Client's problem reports (client launch chat, owner 2026-10-04; deploy/PLAYER-REPORTS.md, Privacy v5)
+	'problem' => ['The client closed or something went wrong. What do I do?',
+		'In the Lunaris Client, use <b>Options > Help > Report a Problem</b>. After a crash, the client also offers to send a report the next time it starts.<br>You get a report number like <code>LR-7K2Q9X</code>: mention it [discord]on our {discord} or [/discord]when you write to {contact}.'],
 ];

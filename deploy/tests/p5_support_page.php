@@ -192,6 +192,15 @@ check(preg_match('~<b>Lunaris Client</b>\s*<span class="badge[^"]*">Recommended<
 	&& str_contains($a('Which client should I download?'), 'Lunaris Client: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.')
 	&& str_contains($a('Which client should I download?'), 'Standard Client: the regular 15.11 game client, the classic experience.') && !str_contains($downloads, 'Standard Client</b><span class="badge best">'),
 	'clients: the Lunaris Client, our official client, recommended (on Downloads and in the FAQ); the Standard Client the classic experience (D59, D32)');
+// the Lunaris Client's problem reports (client launch chat, owner 2026-10-04; deploy/PLAYER-REPORTS.md): the menu path the
+// client has and a report number the login server could give (LR- and six of its letters)
+$reportsLua = (string)@file_get_contents("$root/deploy/ltc/client/modules/client_reports/reports.lua");
+$reportGo = (string)@file_get_contents("$root/deploy/login-server-overrides/src/api/client_report.go");
+$problem = $a('The client closed or something went wrong. What do I do?');
+check(str_contains($reportsLua, '-- Options > Help > Report a Problem') && preg_match('/reportIDLetters\s*=\s*"([^"]+)"/', $reportGo, $letters) === 1
+	&& str_contains($reportGo, 'out := make([]byte, 6)') && str_contains($reportGo, 'return "LR-" + string(out)') && strspn('7K2Q9X', $letters[1]) === 6
+	&& str_contains($problem, 'use Options > Help > Report a Problem.') && str_contains($problem, 'like LR-7K2Q9X'),
+	'problem reports: Options > Help > Report a Problem, numbers like LR-7K2Q9X (the client and the login server)');
 $ini = (string)file_get_contents("$root/website/templates/tibiacom/config.ini");
 $launchUtc = preg_match('/^launch_utc\s*=\s*"([^"]+)"/m', $ini, $lm) ? $lm[1] : '';
 $launchAt = (new DateTimeImmutable($launchUtc))->setTimezone(new DateTimeZone('America/New_York'));

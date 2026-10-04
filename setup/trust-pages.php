@@ -151,7 +151,7 @@ HTML],
 HTML],
 
 	'privacy' => ['Privacy', <<<HTML
-<!-- lunarisot-trust v4 -->
+<!-- lunarisot-trust v5 -->
 <h3>What We Store</h3>
 <ul>
 <li><b>Your account:</b> your e-mail address, your password (stored scrambled, never readable), your country if you give one, and when you made the account and last logged in.</li>
@@ -183,11 +183,19 @@ HTML],
 <li><b>No advertising or tracking cookies.</b></li>
 <li><b>Your browser also remembers</b> which menu sections you opened and how many creatures a list shows. That stays in your browser: we never see it.</li>
 </ul>
+<h3>Problem Reports from the Lunaris Client</h3>
+<ul>
+<li><b>Only when you choose to send one:</b> after the client closed unexpectedly it asks you once (Send Report or Don't Send), or you send one yourself with Options &gt; Help &gt; Report a Problem.</li>
+<li><b>What a report holds:</b> what went wrong (where in the program it happened and a small crash file with no game data, or your own words), the client's recent log (e-mail addresses and long codes are taken out on your computer first), and your client and Windows versions, processor, memory, graphics card and driver, and screen size.</li>
+<li><b>Never a password, a Remember Me code or a payment detail.</b> We don't store your IP address with it: only a code made from it that changes every day, to stop floods of reports.</li>
+<li><b>Sent over HTTPS to our own server,</b> used only to find and fix problems, and deleted after 90 days.</li>
+</ul>
 <h3>How Long We Keep It</h3>
 <ul>
 <li><b>Account and game data:</b> as long as the account exists.</li>
 <li><b>Remembered devices:</b> until they end, 30 days after their last use and 180 days at most.</li>
 <li><b>Hunting time:</b> 90 days.</li>
+<li><b>Problem reports:</b> 90 days.</li>
 <li><b>Gold transfers of 1,000,000 gold (1kk) or more:</b> 180 days.</li>
 <li><b>Purchase records:</b> as long as needed for disputes and taxes.</li>
 </ul>

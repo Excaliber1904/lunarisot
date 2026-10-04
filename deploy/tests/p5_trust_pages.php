@@ -1,7 +1,8 @@
 <?php
 // The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03), then Terms v3, Refunds
 // v3 and Privacy v4 (2026-10-04: card payments sold through Link with Stripe's 60-day refunds, D64; remembered devices
-// and Log Out Everywhere), Refunds v4 (a refund of Lunari already spent locks the account) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
+// and Log Out Everywhere), Refunds v4 (a refund of Lunari already spent locks the account), Privacy v5 (the Lunaris
+// Client's problem reports) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
 // our current text (the database copy equals the file), keeps its layout with most lines led by their point in bold,
 // and every number and promise is checked against the code and config that make it true: the payments plugin (coins,
 // LN- order numbers, the chargeback lock and what unlocks it, Founder packs), the providers switched on at launch,
@@ -69,7 +70,7 @@ $plan = (string)file_get_contents("$root/deploy/LAUNCH-PLAN.md");
 $file = require "$root/setup/trust-pages.php";
 
 $pages = [];
-foreach (['terms' => 'v3', 'refunds' => 'v4', 'privacy' => 'v4', 'where-your-money-goes' => 'v2'] as $name => $version) {
+foreach (['terms' => 'v3', 'refunds' => 'v4', 'privacy' => 'v5', 'where-your-money-goes' => 'v2'] as $name => $version) {
 	[$status, $html] = get(SITE . '/' . $name);
 	$start = strpos($html, '<!-- lunarisot-trust ' . $version . ' -->');
 	$body = $start !== false ? substr($html, $start, (int)strpos($html, '</main>') - $start) : '';
@@ -198,6 +199,16 @@ check(str_contains($discordConfig, 'public int $deathMinLevel = 150;') && str_co
 check(preg_match("~'fields' => \[\s*\['name' => 'Gold in the world'.*?\['name' => 'Open alerts'~s", $feeds) === 1 && str_contains($t('privacy'), 'anti-bot flags to review (the character\'s name and the reason) and the world\'s weekly gold totals'),
 	'Discord staff channel: anti-bot flags and the weekly gold totals (no names in the summary)');
 check(str_contains((string)file_get_contents("$root/website/plugins/lunaris-site/hooks/account-privacy.php"), "'Character Page'") && str_contains($t('privacy'), 'Account Management, Character Page'), 'hide equipment, outfits or mounts: Account Management, Character Page (D50)');
+// the Lunaris Client's problem reports (Privacy v5; client launch chat, owner 2026-10-04; deploy/PLAYER-REPORTS.md): sent only
+// when the player chooses, no IP address kept (a code that changes every day), deleted after 90 days, as the client asks
+// and the login server keeps them
+$reportGo = (string)@file_get_contents("$root/deploy/login-server-overrides/src/api/client_report.go");
+$reportsLua = (string)@file_get_contents("$root/deploy/ltc/client/modules/client_reports/reports.lua");
+check(preg_match('/reportsKeepDays\s*=\s*90\b/', $reportGo) === 1 && str_contains($reportGo, 'senderSum := sha256.Sum256(append(append([]byte{}, d.salt...), []byte(day+"|"+address)...))')
+	&& str_contains($reportsLua, "tr('Send Report')") && str_contains($reportsLua, "tr('Don\\'t Send')") && str_contains($reportsLua, '-- Options > Help > Report a Problem')
+	&& str_contains($t('privacy'), "after the client closed unexpectedly it asks you once (Send Report or Don't Send), or you send one yourself with Options > Help > Report a Problem.")
+	&& str_contains($t('privacy'), 'only a code made from it that changes every day') && str_contains($t('privacy'), 'deleted after 90 days.') && str_contains($t('privacy'), 'Problem reports: 90 days.'),
+	'problem reports from the Lunaris Client: only when the player sends one, no IP address kept (a daily code), 90 days (client_report.go, the client)');
 
 // --- Where Your Money Goes ----------------------------------------------------------------------------------------------
 check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && str_contains($t('where-your-money-goes'), 'Loyalty comes with the account\'s age, never from buying.'), 'loyalty: the account\'s age only, never bought (config.lua)');

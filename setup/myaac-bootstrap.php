@@ -577,13 +577,15 @@ foreach ([
 // Terms v2, Refunds v2, Privacy v3, Where Your Money Goes v2 (owner, 2026-10-03, D-W19: "Apply all four";
 // setup/trust-pages.php): plain lines led by their point in bold, and the facts the code disagreed with fixed. Then
 // Terms v3, Refunds v3 and Privacy v4 (2026-10-04, D64: card payments sold through Link, Stripe's 60-day refunds), then
-// Refunds v4 (the owner, the same day: a refund of Lunari already spent locks the account, as a chargeback does).
+// Refunds v4 (the owner, the same day: a refund of Lunari already spent locks the account, as a chargeback does), then
+// Privacy v5 (the owner, the same day, wording review chat: problem reports from the Lunaris Client, deploy/PLAYER-REPORTS.md;
+// from v4 as first written and from v4 with the wording review's 1,000,000 gold line).
 // Swapped in only while a page is still exactly one of our previous versions (its MD5 without carriage returns, after
 // the replacements above), so a page the owner edited in Admin > Pages is left alone.
 foreach ([
 	'terms' => ['62ffed0ef499fbad21e01f4cd62362f1', '01c331b1a7f804d47ba473667c26816b'],
 	'refunds' => ['29cb324710864ad3f6550d01959b6cfc', 'e5192c98421f85da9c70f4639a7274ff', '7618ddb9db050e67ae89a7ed43f14b51'],
-	'privacy' => ['accf3b7c05d2eccfc0d62e0dac5e1eac', '89721f9b9a2abf13aa83e5feb5271b2b'],
+	'privacy' => ['accf3b7c05d2eccfc0d62e0dac5e1eac', '89721f9b9a2abf13aa83e5feb5271b2b', 'f018603cb490f6989f8a1ae559a0c09f', '3b792799a740e6e31c2d6500a2e5266d'],
 	'where-your-money-goes' => ['64c4ef650266f684e2830155f03467da'],
 ] as $pageName => $previousMd5s) {
 	foreach ($previousMd5s as $previousMd5) {
