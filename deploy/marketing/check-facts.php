@@ -699,6 +699,10 @@ $banned = [
 	'/\bLunara\b/' => 'say "LunarisOT" (owner, 2026-10-03: "our Server is LunarisOT"; Lunara was only D1\'s world name)',
 	'/guild wars? (on|in) LunarisOT/i' => 'Optional PvP: no guild wars (D2)',
 ];
+// while the Downloads page says the Android app is paused (D66), no text promises one
+if (isset($results['client.android-paused'])) {
+	$banned['/\bandroid\b|\bapk\b/i'] = 'the Android app is paused (owner, D66): no Android app at the launch';
+}
 $scanned = 0;
 $problems = 0;
 $discordMax = 0;
