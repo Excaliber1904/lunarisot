@@ -204,7 +204,10 @@ MEM_MB=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
 POOL_MB=$(( MEM_MB / 8 )); (( POOL_MB < 256 )) && POOL_MB=256; (( POOL_MB > 2048 )) && POOL_MB=2048
 cat > /etc/mysql/mariadb.conf.d/60-tibiaot.cnf <<EOF
 [mysqld]
+# only this machine can reach the database (the firewall does not open 3306 either)
 bind-address = 127.0.0.1
+# no LOAD DATA LOCAL: a SQL injection could not read the server's files through it
+local-infile = 0
 character-set-server = utf8mb4
 collation-server = utf8mb4_unicode_ci
 innodb_buffer_pool_size = ${POOL_MB}M
@@ -220,6 +223,10 @@ ALTER USER 'canary'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 ALTER USER 'canary'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON canary.* TO 'canary'@'localhost';
 GRANT ALL PRIVILEGES ON canary.* TO 'canary'@'127.0.0.1';
+-- what mysql_secure_installation removes, if this MariaDB has it: anonymous logins and the open test database
+DROP USER IF EXISTS ''@'localhost';
+DROP USER IF EXISTS ''@'$(hostname)';
+DROP DATABASE IF EXISTS test;
 FLUSH PRIVILEGES;
 SQL
 
@@ -350,11 +357,23 @@ if [[ ! -f "$BASE/discord.local.php" ]]; then
 	echo "Created $BASE/discord.local.php (the Discord bridge is off until you add webhooks)"
 fi
 
-chown -R tibiaot:tibiaot "$BASE"
+# --- ownership (deploy/tests/install-hardening-check.sh replays this block) ---
+# The game's own user (tibiaot) owns only what Canary and the login server write: their folders. Everything root runs
+# (cron starts setup/backup.sh, restore.sh and healthcheck.sh as root) and the drawing tool PHP runs stay root's, and
+# $BASE itself is root's, so a compromised game process can't change them or rename its way around them.
+chown -R tibiaot:tibiaot "$SERVER" "$BASE/login-server"
+chown root:tibiaot "$BASE"
 chmod 750 "$BASE" "$SERVER" "$BASE/login-server"
-# www-data (PHP) is in the tibiaot group and reads the payment keys; nobody else can
+chown -R root:root "$BASE/setup" "$BASE/backups"
+chmod 755 "$BASE/setup"
+chmod 700 "$BASE/backups"
+if [[ -d "$BASE/creatureimages" ]]; then chown -R root:root "$BASE/creatureimages"; fi
+# PHP (www-data, also in the tibiaot group) reads config.lua and the payment and Discord settings; the game doesn't need
+# the last two, so they are root's and www-data's only. Canary's RSA key is the game's alone.
+chown root:www-data "$BASE/payments.local.php" "$BASE/discord.local.php"
 chmod 640 "$SERVER/config.lua" "$BASE/login-server/.env" "$BASE/payments.local.php" "$BASE/discord.local.php"
-chown root:root "$BASE/backups" && chmod 700 "$BASE/backups"
+if [[ -f "$SERVER/key.pem" ]]; then chmod 600 "$SERVER/key.pem"; fi
+# --- end of ownership ---
 
 # ---------------------------------------------------------------------------
 step "Services"
@@ -378,6 +397,10 @@ Restart=always
 RestartSec=10
 LimitNOFILE=65535
 LimitCORE=infinity
+# No way to gain privileges, its own /tmp, no access to /home and /root (it lives in $SERVER)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
 
 [Install]
 WantedBy=multi-user.target
@@ -396,6 +419,9 @@ WorkingDirectory=$BASE/login-server
 ExecStart=$BASE/login-server/login-server
 Restart=always
 RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
 
 [Install]
 WantedBy=multi-user.target
@@ -557,8 +583,30 @@ fi
 # uploaded into images/, answers 404 and never runs. nginx sends the basic security headers on everything and hides
 # PHP's copies so each comes once; the Content-Security-Policy comes from PHP (website/plugins/lunaris-security).
 mkdir -p /var/www/letsencrypt
+# --- nginx site (deploy/tests/install-nginx-check.sh runs from here to the end of write_nginx) ---
+# Behind Cloudflare's proxy every visitor arrives from a Cloudflare address: MyAAC's login lock, the rate limits,
+# --admin-ip and fail2ban would all see Cloudflare (one visitor's wrong passwords would lock out thousands). nginx
+# takes the visitor's real address from CF-Connecting-IP, but only on requests from Cloudflare's own ranges, so nobody
+# can fake it by sending the header directly, and without Cloudflare nothing changes. The list is read from Cloudflare
+# on every run; the copy below (www.cloudflare.com/ips-v4 and ips-v6, read 2026-10-04) is used when it can't be.
+CF_IPS_KNOWN=(
+	173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20
+	188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13
+	131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+)
+cloudflare_ranges() { # one range per line: Cloudflare's current list, or the copy above
+	local list
+	list="$( { curl -fsS -m 10 https://www.cloudflare.com/ips-v4; echo; curl -fsS -m 10 https://www.cloudflare.com/ips-v6; } 2>/dev/null \
+		| tr -d '\r' | grep -E '^[0-9a-fA-F:.]+/[0-9]{1,3}$' || true)"
+	if (($(grep -c '\.' <<<"$list" || true) >= 10 && $(grep -c ':' <<<"$list" || true) >= 5)); then
+		printf '%s\n' "$list"
+	else
+		printf '%s\n' "${CF_IPS_KNOWN[@]}"
+	fi
+}
+CF_REAL_IP="$(cloudflare_ranges | sed 's/^/set_real_ip_from /; s/$/;/')"
 write_nginx() {
-	local listen tls_lines hsts acme redirect_server php
+	local listen tls_lines hsts acme redirect_server default_server php
 	acme="location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; default_type text/plain; }"
 	php="include snippets/fastcgi-php.conf;
 			fastcgi_pass unix:$PHP_SOCK;
@@ -589,15 +637,47 @@ write_nginx() {
 }
 "
 		acme=""
+		# any other name (www., the bare IP, scanners) goes to the site's own name; unknown names over TLS are refused
+		default_server="server {
+	listen 80 default_server;
+	listen [::]:80 default_server;
+	server_name _;
+	server_tokens off;
+	return 301 https://$DOMAIN\$request_uri;
+}
+server {
+	listen 443 ssl http2 default_server;
+	listen [::]:443 ssl http2 default_server;
+	server_name _;
+	server_tokens off;
+	ssl_reject_handshake on;
+}
+"
 	else
 		listen="listen 80;
 	listen [::]:80;"
 		tls_lines=""
 		hsts=""
 		redirect_server=""
+		default_server="server {
+	listen 80 default_server;
+	listen [::]:80 default_server;
+	server_name _;
+	server_tokens off;
+	return 301 http://$DOMAIN\$request_uri;
+}
+"
 	fi
 	cat > /etc/nginx/sites-available/tibiaot <<EOF
 # Written by deploy/linux/install.sh on every run: change install.sh, not this file.
+
+# The visitor's real address behind Cloudflare: from CF-Connecting-IP, on requests from Cloudflare's ranges only
+${CF_REAL_IP:-}
+real_ip_header CF-Connecting-IP;
+
+# Every other host name (www., the bare IP, scanners) is sent to $DOMAIN: the site's pictures and its
+# Content-Security-Policy work under that name only (Phase 5 finding (20)); unknown names over TLS are refused.
+${default_server}
 
 # Rate limits per visitor address (the account pages count POSTs only; the game client's login has its own limit in
 # the login server; MyAAC itself locks an address after 5 wrong passwords for 30 minutes).
@@ -748,14 +828,47 @@ $WEB/system/logs/discord.log {
 EOF
 
 # ---------------------------------------------------------------------------
-step "Firewall"
+step "Firewall and updates"
+# Only SSH, the website (80, 443) and the game (7171 login and status, 7172 game) are open; everything else that comes
+# in is dropped (MariaDB 3306, the login server's 8088 and 9090 listen on 127.0.0.1 anyway). SSH's own settings are
+# left alone (DEPLOY.md "Security": the recommended changes, done by hand).
 SSH_PORTS="$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2}' | sort -u)"
 [[ -n "$SSH_PORTS" ]] || SSH_PORTS=22
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
 for p in $SSH_PORTS; do ufw allow "$p/tcp" >/dev/null; done
 for p in 80 443 7171 7172; do ufw allow "$p/tcp" >/dev/null; done
 ufw --force enable >/dev/null
-ufw status | sed -n '1,20p'
-systemctl enable --now fail2ban >/dev/null
+ufw status verbose | sed -n '1,24p'
+# fail2ban: SSH password guessing, and addresses that keep hitting nginx's rate limits (login, sign-up, robot check,
+# admin; nginx logs the real address, also behind Cloudflare). Written on every run.
+cat > /etc/fail2ban/jail.d/tibiaot.conf <<'EOF'
+# Written by deploy/linux/install.sh on every run: change install.sh, not this file.
+[sshd]
+enabled = true
+
+[nginx-limit-req]
+enabled = true
+port = http,https
+logpath = /var/log/nginx/error.log
+maxretry = 10
+findtime = 10m
+bantime = 1h
+EOF
+systemctl enable fail2ban >/dev/null
+systemctl restart fail2ban || warn "fail2ban did not start. Check: sudo fail2ban-client status; journalctl -u fail2ban -n 50"
+# Security updates every day (Ubuntu's unattended-upgrades; no automatic reboots: DEPLOY.md "Day to day")
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+# needrestart restarts services that use an updated library; never the game server (it would kick every player in the
+# middle of the day): Canary picks the update up at the 06:00 server save restart
+mkdir -p /etc/needrestart/conf.d
+cat > /etc/needrestart/conf.d/tibiaot.conf <<'EOF'
+# Written by deploy/linux/install.sh: Canary restarts by itself every day at the 06:00 server save
+$nrconf{override_rc}{qr(^tibiaot-canary)} = 0;
+EOF
 
 # ---------------------------------------------------------------------------
 step "HTTPS certificate"

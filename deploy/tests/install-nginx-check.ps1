@@ -18,10 +18,14 @@ $failed = 0
 function Check([bool]$ok, [string]$text) { if ($ok) { Write-Host "PASS $text" } else { Write-Host "FAIL $text"; $script:failed++ } }
 
 [IO.File]::WriteAllText("$work\admin-allow.txt", "`t`tallow 203.0.113.7;`n`t`tallow 198.51.100.0/24;`n`t`tdeny all;", (New-Object Text.UTF8Encoding $false))
+# what "Cloudflare" answers in the last case (made-up ranges: 10 IPv4, 5 IPv6, and a junk line that must be dropped)
+$cfTest = @(1..10 | ForEach-Object { "192.0.$_.0/24" }) + @(1..5 | ForEach-Object { "2001:db8:$($_)::/48" }) + @('<html>not a range</html>')
+[IO.File]::WriteAllText("$work\cf-list.txt", ($cfTest -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 $cases = [ordered]@{
 	'http' = @('no')
 	'https' = @('yes')
 	'https-admin' = @('yes', 'admin-allow.txt')
+	'https-cf' = @('yes', '-', 'cf-list.txt')
 }
 $sites = @{}
 Push-Location $work
@@ -38,7 +42,13 @@ $routerList = [regex]::Match($router, "TIBIAOT_PHP_ENTRY_POINTS = '#\^/\((.*?)\)
 foreach ($name in $sites.Keys) {
 	$s = $sites[$name]
 	Check (($s.ToCharArray() | Where-Object { $_ -eq '{' }).Count -eq ($s.ToCharArray() | Where-Object { $_ -eq '}' }).Count) "${name}: braces balanced"
-	Check (-not ($s -match '\$\{|\$php|\$listen|\$tls_lines|\$hsts|\$acme|\$redirect_server|\$ADMIN_ALLOW')) "${name}: no shell variable left in the file"
+	Check (-not ($s -match '\$\{|\$php|\$listen|\$tls_lines|\$hsts|\$acme|\$redirect_server|\$default_server|\$CF_REAL_IP|\$ADMIN_ALLOW')) "${name}: no shell variable left in the file"
+	# the visitor's real address behind Cloudflare, only from Cloudflare's ranges (overnight chat, 2026-10-04)
+	$realFrom = @([regex]::Matches($s, '(?m)^set_real_ip_from (\S+);$') | ForEach-Object { $_.Groups[1].Value })
+	Check ($s.Contains("`nreal_ip_header CF-Connecting-IP;`n") -and $realFrom.Count -gt 0 -and -not $s.Contains('set_real_ip_from 0.0.0.0') -and -not ($realFrom -match '<|>')) "${name}: the real address comes from CF-Connecting-IP, only from listed ranges ($($realFrom.Count))"
+	# any other host name goes to the site's own name (Phase 5 finding (20))
+	$scheme = if ($name -eq 'http') { 'http' } else { 'https' }
+	Check ([regex]::IsMatch($s, 'server \{\s*listen 80 default_server;\s*listen \[::\]:80 default_server;\s*server_name _;\s*server_tokens off;\s*return 301 ' + $scheme + '://play\.example\.com\$request_uri;\s*\}')) "${name}: other host names on port 80 are redirected to ${scheme}://play.example.com"
 	Check ($s.Contains('$request_uri') -and $s.Contains('$binary_remote_addr') -and $s.Contains('try_files $uri $uri/ /index.php?$query_string;')) "${name}: nginx's own variables kept"
 	Check (([regex]::Matches($s, 'fastcgi_pass unix:/run/php/php8\.3-fpm\.sock;')).Count -eq 2 -and ([regex]::Matches($s, 'fastcgi_hide_header X-Powered-By;')).Count -eq 2 -and ([regex]::Matches($s, 'fastcgi_hide_header X-Frame-Options;')).Count -eq 2) "${name}: PHP in two places only (site, admin), PHP's header copies hidden"
 	Check (([regex]::Matches($s, 'location ~ \\\.php\$ \{ return 404; \}')).Count -eq 2) "${name}: any other .php answers 404 (site and admin)"
@@ -54,6 +64,16 @@ foreach ($name in $sites.Keys) {
 	Check ([regex]::IsMatch($s, 'location ~\* \^/\(images/\(lunaris\|items\|monsters\|outfits\|store\|payments\)\|templates/\[a-z0-9_-\]\+\)/\.\+\\\.\(png\|gif\|jpe\?g\|webp\|svg\|ico\|ttf\|css\)\$ \{\s*expires 7d;\s*try_files \$uri =404;\s*\}') -and -not $s.Contains('images/guilds')) "${name}: the site's pictures, fonts and styles cached a week (not uploaded guild logos)"
 }
 Check (-not $sites['http'].Contains('Strict-Transport-Security') -and $sites['http'].Contains('listen 80;') -and -not $sites['http'].Contains('listen 443')) 'http: no HSTS, plain HTTP site'
+# Cloudflare's list: the known copy when Cloudflare can't be read, its answer (junk dropped) when it can
+$known = @([regex]::Matches($sites['https'], '(?m)^set_real_ip_from (\S+);$') | ForEach-Object { $_.Groups[1].Value })
+$installText = [IO.File]::ReadAllText("$R\deploy\linux\install.sh")
+$copy = @([regex]::Match($installText, '(?s)CF_IPS_KNOWN=\((.*?)\)').Groups[1].Value -split '\s+' | Where-Object { $_ })
+Check ($known.Count -eq 22 -and $copy.Count -eq 22 -and (@(Compare-Object $known $copy).Count -eq 0) -and $known -contains '173.245.48.0/20' -and $known -contains '2c0f:f248::/32') "Cloudflare not reachable: the known copy of its 15 IPv4 and 7 IPv6 ranges is used ($($known.Count))"
+$fresh = @([regex]::Matches($sites['https-cf'], '(?m)^set_real_ip_from (\S+);$') | ForEach-Object { $_.Groups[1].Value })
+Check ($fresh.Count -eq 15 -and $fresh -contains '192.0.10.0/24' -and $fresh -contains '2001:db8:5::/48' -and -not ($fresh -contains '173.245.48.0/20')) "Cloudflare reachable: its current list is used, a junk line dropped ($($fresh.Count))"
+foreach ($name in 'https', 'https-admin', 'https-cf') {
+	Check ([regex]::IsMatch($sites[$name], 'server \{\s*listen 443 ssl http2 default_server;\s*listen \[::\]:443 ssl http2 default_server;\s*server_name _;\s*server_tokens off;\s*ssl_reject_handshake on;\s*\}')) "${name}: unknown names over TLS are refused (no certificate shown)"
+}
 foreach ($name in 'https', 'https-admin') {
 	$s = $sites[$name]
 	Check ($s.Contains('listen 443 ssl http2;') -and $s.Contains('ssl_certificate /etc/letsencrypt/live/play.example.com/fullchain.pem;') -and $s.Contains('add_header Strict-Transport-Security "max-age=31536000" always;')) "${name}: HTTPS with HSTS"
