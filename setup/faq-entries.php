@@ -17,7 +17,7 @@ return [
 	'account' => ['How do I make an account?',
 		'Go to <a href="/account/create">Create Account</a>: an e-mail address, a password and the name of your first character.<br>In the game you log in with the same e-mail and password.'],
 	'client' => ['Which client should I download?',
-		'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Standard Client</b>: the regular 15.11 game client, with every feature. Recommended if you are not sure.<br><b>Lunaris Client</b>: our official client, with the Helper built in.'],
+		'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Lunaris Client</b>: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.<br><b>Standard Client</b>: the regular 15.11 game client, the classic experience.'],
 	'phone' => ['Can I play on my phone?',
 		'Yes, with the <b>Lunaris Client for Android</b> (Android 5 or newer, a 64-bit phone).<br>The same account and characters as on a PC: <a href="/downloads">Downloads</a>.'],
 	'launch' => ['When does LunarisOT open?',

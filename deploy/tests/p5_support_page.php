@@ -180,10 +180,12 @@ check($lua('toggleLearnSpells') === 'false' && str_contains($a('Do I have to buy
 check($lua('worldType') === 'no-pvp' && str_contains($a('What is Optional PvP?'), "can't attack each other outside arenas"), 'Optional PvP (config.lua worldType)');
 [, $downloads] = get(SITE . '/downloads');
 check(str_contains(plain($downloads), 'Android 5 or newer, 64-bit phone') && str_contains($a('Can I play on my phone?'), 'Android 5 or newer, a 64-bit phone'), 'phones: Android 5 or newer, 64-bit (the Downloads page)');
-// when the Downloads page moves "Recommended" to the Lunaris Client (D44), the FAQ's "Recommended if you are not sure" must follow
-check(preg_match('~<b>Standard Client</b>\s*<span class="badge[^"]*">Recommended</span>~', $downloads) === 1 && str_contains($a('Which client should I download?'), 'Standard Client: the regular 15.11 game client, with every feature. Recommended if you are not sure.')
-	&& str_contains($a('Which client should I download?'), 'Lunaris Client: our official client'),
-	'clients: the Standard Client (recommended on Downloads, as in the FAQ) and the Lunaris Client, our official client (D32)');
+// D59 (owner, 2026-10-03): the Lunaris Client is "Recommended" on Downloads, the Standard Client the "Classic
+// Experience"; the FAQ says the same
+check(preg_match('~<b>Lunaris Client</b>\s*<span class="badge[^"]*">Recommended</span>~', $downloads) === 1 && preg_match('~<b>Standard Client</b>\s*<span class="badge[^"]*">Classic Experience</span>~', $downloads) === 1
+	&& str_contains($a('Which client should I download?'), 'Lunaris Client: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.')
+	&& str_contains($a('Which client should I download?'), 'Standard Client: the regular 15.11 game client, the classic experience.') && !str_contains($downloads, 'Standard Client</b><span class="badge best">'),
+	'clients: the Lunaris Client, our official client, recommended (on Downloads and in the FAQ); the Standard Client the classic experience (D59, D32)');
 $ini = (string)file_get_contents("$root/website/templates/tibiacom/config.ini");
 $launchUtc = preg_match('/^launch_utc\s*=\s*"([^"]+)"/m', $ini, $lm) ? $lm[1] : '';
 $launchAt = (new DateTimeImmutable($launchUtc))->setTimezone(new DateTimeZone('America/New_York'));

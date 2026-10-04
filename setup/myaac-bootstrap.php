@@ -673,6 +673,10 @@ foreach (require __DIR__ . '/faq-entries.php' as $seedKey => [$question, $answer
 	}
 }
 $pdo->exec("UPDATE `myaac_faq` SET `hide` = 1 WHERE `question` = 'What is this?' AND `answer` = 'This is website for OTS powered by MyAAC.'");
+// D59 (owner, 2026-10-03): the Lunaris Client is the recommended one, the Standard Client the classic experience (as on
+// Downloads). The client answer the first seed wrote is swapped only while it is exactly that text (an edit stays).
+$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([(require __DIR__ . '/faq-entries.php')['client'][1],
+	'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Standard Client</b>: the regular 15.11 game client, with every feature. Recommended if you are not sure.<br><b>Lunaris Client</b>: our official client, with the Helper built in.']);
 // The player changelog (website chat 2, Part 3; setup/changelog-entries.php): each entry added ONCE by its key, as
 // "[Area] text" (the page files it under that area); on one day the file's order is kept (a second apart, the first
 // entry newest). Rows the owner adds in Admin > Changelog are never touched.
