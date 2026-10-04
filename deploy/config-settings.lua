@@ -10,7 +10,7 @@
 serverName = "LunarisOT"
 serverMotd = "Welcome to LunarisOT! Say !serverinfo for the rates and rules, and !commands for every player command."
 ownerName = "LunarisOT Team"
-ownerEmail = ""
+ownerEmail = "support@lunarisot.com"
 location = "USA"
 
 -- World
