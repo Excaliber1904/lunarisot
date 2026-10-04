@@ -60,7 +60,7 @@ LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: an Optional Pv
 - Premium free for everyone; VIP is comfort and looks only
 - Moon Hunts: 63 hunts, an earned-only shop
 - The Hall of Fame: be the first, stay there for good
-- The Lunaris Client, our official client, on PC and Android
+- The Lunaris Client, our official client, with its own Wheel of Destiny (Android too)
 - No wipes after the launch
 
 Website: [website]

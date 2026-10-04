@@ -39,8 +39,8 @@ We open <t:1797051600:F> (<t:1797051600:R>).
 - **Livestreams:** from level 200, stream in the game with !livestream on: +5% experience while you stream without a password.
 
 ## Two Clients, One Account
-- **The Lunaris Client**, our official client, with a built-in Helper: healing, cures, supplies, training.
-- **The Standard Client**, the regular 15.11 client.
+- **The Lunaris Client** (Recommended), our official client: its own Wheel of Destiny and a built-in Helper for healing, cures, supplies and training.
+- **The Standard Client** (Classic Experience): the regular 15.11 client.
 - **Android:** the Lunaris Client on your phone.
 Get them now, play from the beta on: [website]/downloads
 

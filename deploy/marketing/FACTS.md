@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:44 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:46 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -34,18 +34,20 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 
 | Fact | Value | Source |
 |---|---|---|
-| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:96 |
-| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:93 |
-| `client.recommended` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:93 |
-| `client.android` | Android 5 or newer, 64-bit phone | website/plugins/lunaris-client/pages/downloads.php:112 |
+| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:95 |
+| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:94 |
+| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:95 |
+| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:97 |
+| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:97 |
+| `client.android` | Android 5 or newer, 64-bit phone | website/plugins/lunaris-client/pages/downloads.php:113 |
 
-- **The Lunaris Client is "our official client"** (owner, D32). CipSoft's 15.11 client is the **Standard Client**,
-  never "the official client".
-- **Recommended:** the Downloads page still marks the Standard Client "Recommended" until the Lunaris Client's own
-  Wheel of Destiny and self-update pass their tests (D44). When that changes, `client.recommended` fails here: update
-  the texts that say which client to pick.
-- **The Wheel of Destiny** is set in the Standard Client today (the Lunaris Client's own wheel is being built, D52).
-  Don't promise the wheel in the Lunaris Client until the Downloads page says so.
+- **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
+  card on the Downloads page, badge "Recommended". CipSoft's 15.11 client is the **Standard Client**, badge "Classic
+  Experience": never "the official client", never "recommended". `check-facts.php` fails a text that calls the
+  Standard Client recommended.
+- **The Wheel of Destiny** is in the Lunaris Client now, with the Gem Atelier and the Fragment Workshop (D59; the
+  Downloads page lists them). It is also in the Standard Client.
+- **The self-update** (the Lunaris Client updating itself) is still a todo (D44): don't promise it.
 - **Android:** the Lunaris Client for phones, two downloads (with and without sounds, D34), "first version" on the
   Downloads page.
 - **Download sizes change with every build:** don't quote them in texts; link the Downloads page.
@@ -286,7 +288,7 @@ Checked against the tracker on 2026-10-03. If one of these changes, the tracker 
 | Guild wars, PvP, skulls | Optional PvP: no player attacks outside arenas | D2, Blocked "Guild wars on world 1" |
 | A second world, or a date for it | Planned (Open PvP) when world 1 stays above ~250 peak for 3 weeks | D2, Phase 8 |
 | One account and coins across worlds | Engine-blocked today | Blocked table |
-| The Wheel of Destiny in the Lunaris Client | Set in the Standard Client until our own wheel ships | D44, D52 |
+| A Lunaris Client that updates itself | Not built yet; a new version is a new download | D44 |
 | Portuguese or Spanish website, support or channels | English first; PT/ES later | D4, DISCORD.md "Later" |
 | Crypto or Apple Pay at the launch | Crypto off (provider terms), Apple Pay off | D-W11 |
 | Double Loot weekends | Only as compensation | D20 |

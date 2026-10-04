@@ -175,18 +175,32 @@ $facts['world.save'] = function () {
 	return fact(substr($v, 0, 5) . ' US Eastern', 'deploy/config-settings.lua', $n);
 };
 
-// clients (the Downloads page's cards)
+// clients (the Downloads page's cards; D59, 2026-10-03: the Lunaris Client is "Recommended", its first bullet "Our
+// official client"; the Standard Client's badge is "Classic Experience")
 $dl = 'website/plugins/lunaris-client/pages/downloads.php';
 $facts['client.official'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/\\\$client\('\w+', \d+, '([^']+)', 'Official Client'/");
-	return fact($m[1], $dl, $n);
+	[, $n] = find($dl, "/\\['Our official client'/");
+	for ($i = $n; $i > 0; $i--) {
+		if (preg_match("/\\\$client\('\w+', \d+, '([^']+)'/", lines($dl)[$i], $m)) {
+			return fact($m[1], $dl, $n);
+		}
+	}
+	throw new RuntimeException("$dl: no client card above line $n");
 };
 $facts['client.standard'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/\\\$client\('official', \d+, '([^']+)'/");
 	return fact($m[1], $dl, $n);
 };
+$facts['client.classic'] = function () use ($dl) {
+	[$m, $n] = find($dl, "/\\\$client\('official', \d+, '[^']+', '([^']+)'/");
+	return fact($m[1], $dl, $n);
+};
 $facts['client.recommended'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/\\\$client\('\w+', \d+, '([^']+)', 'Recommended'/");
+	return fact($m[1], $dl, $n);
+};
+$facts['client.wheel'] = function () use ($dl) {
+	[$m, $n] = find($dl, "/'(Wheel of Destiny[^']*)'/");
 	return fact($m[1], $dl, $n);
 };
 $facts['client.android'] = function () use ($dl) {
@@ -674,6 +688,7 @@ $placeholders = ['website', 'support e-mail', 'invite', 'youtube', 'tiktok', 'in
 $banned = [
 	'/official 15\.11/i' => 'the 15.11 client is the "Standard Client", never "official" (D32)',
 	'/official (tibia|cipsoft)/i' => 'the Lunaris Client is our official client (D32)',
+	'/Standard Client[^.\n]{0,40}recommended|recommended[^.\n]{0,20}Standard Client/i' => 'the Lunaris Client is the recommended one; the Standard Client is the "Classic Experience" (D59)',
 	'/classic world, done right/i' => 'the old tagline the owner called cheesy; use "Real map. Fair play. No wipes."',
 	'/tibia coins?/i' => 'our store coins are Lunari',
 	'/\bTibiaOT\b/' => 'TibiaOT is the internal name; players see LunarisOT',

@@ -14,8 +14,9 @@ launch (owner, D-L6: decided after the first month), so this kit promises none.
 - **Free premium for everyone.** VIP is comfort and looks only. Loyalty comes with time, never sold.
 - **Moon Hunts:** Orion the Moonhunter, 63 hunts, Moon Marks, an earned-only shop.
 - **The Hall of Fame:** the first to every level mark, 242 bosses and ten classic quests stay there for good.
-- **Two clients, one account:** the Lunaris Client (our official client, with a Helper that attacks monsters only while
-  you play; also on Android) and the Standard Client (the regular 15.11 client).
+- **Two clients, one account:** the Lunaris Client (our official client and the recommended one: its own Wheel of
+  Destiny, a Helper that attacks monsters only while you play; also on Android) and the Standard Client (the Classic
+  Experience: the regular 15.11 client).
 - **Fair play:** bots and cavebots banned, up to 2 characters online per person, no wipes after the launch.
 - **Links:** website `[website]`, Discord `[invite]`, YouTube `[youtube]`, TikTok `[tiktok]`.
 - Every fact with its source: `../FACTS.md`. Please don't say "x80 server" alone: only levels 9-50 are x80.
