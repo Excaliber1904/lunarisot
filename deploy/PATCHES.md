@@ -281,6 +281,7 @@ checks, `p4_zone_cache` 11/11, and a wrong-password login.
 |---|---|
 | `00-upstream-4010.diff` (`player.cpp`/`.hpp`) | **Canary #4010**, as it is (E1): a normal fusion names the same item twice, and both lookups found the same copy: one item was destroyed and an empty Exaltation Chest given. The second partner is looked up without the first (a transfer's receiver too). Suite `r2_fusion` (two copies, each used once, a chest that holds the result). |
 | `00-upstream-4058.diff` (`game.cpp`) | **Canary #4058**, as it is (E8): everything said during a step's walk delay (after each step, longer while paralysed) was dropped: spells such as exura and utani hur, chat, channels, NPC talk, private messages. It is said; using items keeps its walk delay checks. Suite `r3_speech_paralysed` (exura ico cast and a chat line sent right after a paralysed step). |
+| `00-upstream-4120.diff` (`player.cpp`) | **Canary #4120**, its `player.cpp` half (E2): a transfer between two classifications and a normal transfer from a tier 0 donor are refused, and a transfer costs the donor tier's gold with the result tier's cores (a tier 2 class 4 donor cost 8,000,000 gold; real Tibia 20,000,000). Its `protocolgame.cpp` half, which lists receivers of any slot for a normal transfer, is left out: changing slots is what convergence adds (TibiaWiki). Suite `r2_transfer` (20,000,000), `r2_transfer_class2` (5,000,000), `r2_transfer_class4_to_class1`. |
 
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 
