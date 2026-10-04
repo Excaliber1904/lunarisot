@@ -1,0 +1,1025 @@
+CipSoft data: 436 areas, 196 masks, 1164 NPC entries (3.3s)
+maps loaded (5.5s): ours 17972761 tiles, Crystal 4.1.7 18800624 tiles
+spawns: ours 83306 monsters / 1056 npcs; Crystal 4.1.7 (git folder xml) 86304 monsters / 1025 npcs
+
+== A. Per floor: tiles, both, identical content, only ours, only Crystal (land = not plain sea)
+z  | ours | Crystal | both | identical item ids | same item names (variants ignored) | ground id differs | only ours (land) | only Crystal (land) | walkable ours / Crystal | walkable only ours / only Crystal
+ 0 | 27097 | 27494 | 27097 | 26988 (100%) | 26988 (100%) | 0 | 0 (0) | 397 (397) | 7695 / 8000 | 0 / 305
+ 1 | 48076 | 48861 | 48073 | 48033 (100%) | 48043 (100%) | 1 | 3 (3) | 788 (788) | 17632 / 18054 | 4 / 426
+ 2 | 82344 | 83122 | 82218 | 82099 (100%) | 82140 (100%) | 10 | 126 (126) | 904 (904) | 31613 / 32108 | 21 / 516
+ 3 | 124448 | 125102 | 124222 | 124011 (100%) | 124058 (100%) | 18 | 226 (212) | 880 (880) | 42225 / 42596 | 11 / 382
+ 4 | 207101 | 205463 | 203936 | 202922 (100%) | 203016 (100%) | 665 | 3165 (1152) | 1527 (1527) | 73577 / 73557 | 590 / 570
+ 5 | 343910 | 344693 | 342796 | 342147 (100%) | 342433 (100%) | 262 | 1114 (1075) | 1897 (1870) | 125752 / 126506 | 93 / 847
+ 6 | 524925 | 525942 | 523741 | 522615 (100%) | 522824 (100%) | 485 | 1184 (1176) | 2201 (2201) | 188171 / 189277 | 72 / 1178
+ 7 | 3764345 | 4529558 | 3757865 | 3223738 (86%) | 3750406 (100%) | 531314 | 6480 (1463) | 771693 (1) | 1160447 / 1159103 | 2822 / 1478
+ 8 | 2283831 | 2300736 | 2269097 | 2255754 (99%) | 2266771 (100%) | 12036 | 14734 (14731) | 31639 (31554) | 440876 / 443557 | 1968 / 4649
+ 9 | 2244492 | 2268393 | 2235128 | 2217763 (99%) | 2229824 (100%) | 15804 | 9364 (9364) | 33265 (33237) | 445580 / 449653 | 1517 / 5590
+10 | 2017362 | 2050622 | 2014862 | 1998463 (99%) | 2010884 (100%) | 15430 | 2500 (2482) | 35760 (35374) | 381428 / 388358 | 877 / 7807
+11 | 1614257 | 1614021 | 1595470 | 1580054 (99%) | 1583306 (99%) | 14250 | 18787 (18787) | 18551 (18428) | 294061 / 301217 | 217 / 7373
+12 | 1510367 | 1511641 | 1503105 | 1499861 (100%) | 1501754 (100%) | 1676 | 7262 (7262) | 8536 (8490) | 243385 / 243584 | 2 / 201
+13 | 1136885 | 1113760 | 1111012 | 1108835 (100%) | 1110744 (100%) | 1335 | 25873 (25873) | 2748 (2748) | 216858 / 216858 | 0 / 0
+14 | 1199704 | 1197667 | 1188967 | 1177821 (99%) | 1188572 (100%) | 10497 | 10737 (10516) | 8700 (8700) | 258775 / 256772 | 2146 / 143
+15 | 843617 | 853549 | 843483 | 836862 (99%) | 839653 (100%) | 4087 | 134 (134) | 10066 (9926) | 191091 / 192905 | 473 / 2287
+
+overviews written (8.6s): png/overview-z7.png, overview-z0-6.png, overview-z8-15.png; 1 px = 2x2 tiles from 31744,30848; grid every 256 tiles
+
+== C1. Walkable in Crystal, not walkable or missing in ours (blocks with >= 16 tiles; 10 clusters)
+ 1. 21277 tiles  box 32801,31360 - 32975,31532  floors z0:305 z1:421 z2:516 z3:379 z4:560 z5:799 z6:1123 z7:1342 z8:4096 z9:3509 z10:3346 z11:2752 z12:199 z14:125 z15:1805
+    names: near Yalahar / Yalahar Trade Quarter (51%); Zao / Norcferatu Fortress {NPC Anaztassja Moroia 37} (23%); Zao / Norcferatu Dungeons {NPC Anaztassja Moroia 28} (9%); near Yalahar / Yalahar Factory Quarter (6%)
+    CipSoft z0-7 under these tiles: land 5447, sea 14, no data 0
+    monsters spawned there: Norcferatu Heartless x120, Dworc Shadowstalker x116, Gloom Maw x107, Norcferatu Nightweaver x106, Orclops Bloodbreaker x103, Varg x84, Vampire Bride x63, Haunted Treeling x51, +51 more
+    NPCs there: Anaztassja Moroia x5, A Fading Memory x1, A Wandering Soul x1, An Orchish Ancestor Spirit x1, Harlow x1
+ 2. 11081 tiles  box 32516,32503 - 32678,32637  floors z8:479 z9:1959 z10:4068 z11:4575
+    names: near Tiquanda / Banuta (22%); near Tiquanda / Port Hope City (21%); near Vandura / Meriana (20%); Edron / Book World {NPC Death 17} (19%)
+    monsters spawned there: Lion Hydra x90, Bluebeak x81, Crusader x67, Headwalker x62, Bramble Wyrmling x37, Hawk Hopper x37, Swamp Troll x12, Crusader Guardian x9, +10 more
+    NPCs there: Quill x1
+ 3. 467 tiles  box 33033,31076 - 33109,31125  floors z15:467
+    names: Zao / Razachai (68%); Zao / Emperor's Castle {NPC Awareness Of The Emperor 34} (31%)
+    monsters spawned there: Draken Abomination x7, Undead Dragon x7, Ghastly Dragon x3
+ 4. 355 tiles  box 33231,31208 - 33256,31242  floors z9:45 z10:310
+    names: Zao / Zao {NPC A Sleeping Dragon 10} (80%); Zao / Muggy Plains (19%)
+    NPCs there: A Sleeping Dragon x1
+ 5. 58 tiles  box 32812,32326 - 32821,32331  floors z10:58
+    names: Venore / Plains of Havoc (100%)
+ 6. 34 tiles  box 33335,32220 - 33341,32227  floors z9:34
+    names: near Northern Darama / Daramian Minotaur Pyramid (100%)
+ 7. 31 tiles  box 32480,32280 - 32510,32286  floors z7:31
+    names: Thais / Thais Peninsula {NPC Hector the Mentor 24} (100%)
+    CipSoft z0-7 under these tiles: land 31, sea 0, no data 0
+ 8. 31 tiles  box 33358,31148 - 33375,31161  floors z8:31
+    names: near Zao / Muggy Plains (100%)
+    monsters spawned there: Lizard High Guard x1, Lizard Legionnaire x1
+ 9. 25 tiles  box 32438,32229 - 32447,32238  floors z7:25
+    names: Thais / Thais Surroundings {NPC Palomino 21} (100%)
+    CipSoft z0-7 under these tiles: land 25, sea 0, no data 0
+10. 18 tiles  box 34053,32391 - 34063,32405  floors z14:18
+    names: Edron / azzilon - events {NPC Ortelio 26} (100%)
+
+== C2. Walkable in ours, not walkable or missing in Crystal (blocks with >= 16 tiles; 23 clusters)
+ 1. 2107 tiles  box 34020,32361 - 34098,32529  floors z14:2107
+    names: Edron / azzilon - events {NPC Ortelio 2} (90%); outside CipSoft data (9%)
+ 2. 2079 tiles  box 32481,32152 - 32582,32286  floors z7:38 z8:844 z9:1197
+    names: near Thais / Thais Trolls' Cave (60%); near Venore / Outlaw Camp (25%); near Venore / Jakundaf Desert (10%); Thais / Thais Surroundings (1%)
+    CipSoft z0-7 under these tiles: land 50, sea 0, no data 0
+    monsters spawned there: Troll x13, Rabid Wolf x11, Wolf x10, Orc x8, Cave Rat x6, Troll Champion x4, Orc Warrior x2, Poison Spider x2, +7 more
+ 3. 1583 tiles  box 33751,30985 - 33916,31142  floors z7:1583
+    names: outside CipSoft data (87%); Secluded Island / Secluded Island {NPC Xaver 35} (12%)
+    CipSoft z0-7 under these tiles: land 0, sea 1612, no data 0
+    monsters spawned there: Schiach x33, Percht x28, Bonny Bunny x14, Baleful Bunny x12
+    NPCs there: Bright Percht Sleigh x1, Cold Percht Sleigh x1, Dark Percht Sleigh x1
+ 4. 987 tiles  box 32080,32118 - 32166,32205  floors z8:67 z9:216 z10:532 z11:172
+    names: Thais / Rookgaard {NPC Amber 11} (97%); near Thais / Greenshore (2%)
+    monsters spawned there: Rat x27, Skeleton x13, Spider x10, Wolf x7, Rotworm x5, Troll x3, Young Troll x3, Bear x2, +9 more
+    NPCs there: Amber x1, Paulie x1
+ 5. 878 tiles  box 17050,16888 - 17096,16934  floors z7:878
+    names: outside CipSoft data (100%)
+    CipSoft z0-7 under these tiles: land 0, sea 0, no data 886
+ 6. 468 tiles  box 33026,31072 - 33107,31120  floors z15:468
+    names: Zao / Razachai (66%); Zao / Emperor's Castle {NPC Awareness Of The Emperor 40} (33%)
+    monsters spawned there: Draken Abomination x7, Undead Dragon x7, Ghastly Dragon x3
+ 7. 391 tiles  box 2015,3584 - 2029,3614  floors z8:391
+    names: outside CipSoft data (100%)
+ 8. 319 tiles  box 33229,31220 - 33251,31254  floors z10:319
+    names: Zao / Zao {NPC A Sleeping Dragon 10} (89%); Zao / Muggy Plains (10%)
+    NPCs there: A Sleeping Dragon x1
+ 9. 310 tiles  box 33969,32039 - 33991,32056  floors z8:310
+    names: outside CipSoft data (100%)
+10. 215 tiles  box 1784,3596 - 1886,3632  floors z4:215
+    names: outside CipSoft data (100%)
+    CipSoft z0-7 under these tiles: land 0, sea 0, no data 242
+11. 138 tiles  box 33544,31415 - 33560,31438  floors z4:138
+    names: Quirefang / Blue Valley (100%)
+    CipSoft z0-7 under these tiles: land 138, sea 0, no data 0
+12. 126 tiles  box 33962,32113 - 33973,32127  floors z8:126
+    names: outside CipSoft data (100%)
+13. 108 tiles  box 33847,32025 - 33860,32034  floors z4:108
+    names: near Oramond / Oramond Minotaur Camp (100%)
+    CipSoft z0-7 under these tiles: land 0, sea 0, no data 119
+14. 96 tiles  box 33347,31144 - 33375,31166  floors z8:96
+    names: near Zao / Muggy Plains (100%)
+    monsters spawned there: Lizard High Guard x3, Lizard Legionnaire x2
+15. 80 tiles  box 33733,32096 - 33734,32159  floors z7:80
+    names: near Oramond / Oramond Marshes (100%)
+    CipSoft z0-7 under these tiles: land 0, sea 80, no data 0
+16. 76 tiles  box 32314,31924 - 32323,31931  floors z4:60 z6:16
+    names: near Carlin / Isle of the Kings (68%); near Carlin / Carlin City (31%)
+    CipSoft z0-7 under these tiles: land 0, sea 0, no data 80
+17. 44 tiles  box 31973,32150 - 31987,32163  floors z8:44
+    names: Thais / Rookgaard (100%)
+    monsters spawned there: Orc x4
+18. 42 tiles  box 1784,3554 - 1791,3561  floors z5:42
+    names: outside CipSoft data (100%)
+    CipSoft z0-7 under these tiles: land 0, sea 0, no data 42
+    monsters spawned there: Amazon x2, Bandit x1
+19. 28 tiles  box 32448,32229 - 32463,32254  floors z7:28
+    names: Thais / Thais Surroundings {NPC Palomino 19} (100%)
+    CipSoft z0-7 under these tiles: land 28, sea 0, no data 0
+    monsters spawned there: Wolf x3, Poison Spider x1
+20. 26 tiles  box 32265,32010 - 32281,32016  floors z8:26
+    names: Thais / Thais City (100%)
+    house tiles: 26
+21. 23 tiles  box 31936,32161 - 31953,32182  floors z11:23
+    names: near Thais / Rookgaard (100%)
+    monsters spawned there: Poison Spider x2
+22. 22 tiles  box 32813,32227 - 32818,32231  floors z9:22
+    names: Venore / Plains of Havoc (100%)
+23. 16 tiles  box 33926,32372 - 33945,32383  floors z14:16
+    names: outside CipSoft data (100%)
+    monsters spawned there: Lava Lurker x1
+
+== C3. Plain-sea tiles only in Crystal: 1 clusters
+   770586 tiles box 31840,30944 - 34047,33055 floors [7 10 11 15]
+
+previews (8.7s): png/conly-NN-x-y.png (rows = floors listed, most-different first 4; columns: ours | Crystal | diff | CipSoft)
+
+== D. CipSoft area masks (floor-7 footprint): share of CipSoft land present in ours vs Crystal
+area | z7 CipSoft land px | ours | Crystal | z0-6 CipSoft px in footprint | ours | Crystal
+511 Zao / Norcferatu Fortress | 2187 | 8% | 100% | 7939 | 5% | 99%
+478 Thais / Thais Peninsula | 974 | 100% | 100% | 113 | 99% | 100%
+317 Thais / Rookgaard | 26724 | 100% | 100% | 6615 | 99% | 99%
+125 Zao / Vengoth | 20271 | 100% | 100% | 42502 | 99% | 99%
+214 Oramond / Rathleton Workshops | 3380 | 100% | 100% | 4150 | 92% | 92%
+439 Marapur / Fading Isles | 3150 | 100% | 100% | 495 | 95% | 95%
+85 Southern Darama / Southern Darama Desert | 48567 | 100% | 100% | 1590 | 94% | 94%
+448 Kazordoon / Kazordoon | 1 | 100% | 100% | 5 | 80% | 80%
+286 Edron / Cormaya | 6802 | 100% | 100% | 1778 | 93% | 93%
+68 Northern Darama / Northern Darama Desert | 38795 | 100% | 100% | 2170 | 94% | 94%
+357 Kilmaresh / Issavi | 8551 | 100% | 100% | 13077 | 92% | 92%
+308 Feyrist / Fae Village | 1891 | 100% | 100% | 409 | 94% | 94%
+319 Zao / Falcon Bastion | 2462 | 90% | 90% | 6948 | 94% | 94%
+128 Yalahar / Yalahar Sunken Quarter | 2570 | 89% | 89% | 1852 | 97% | 97%
+314 Feyrist / Feyrist Meadows | 17706 | 100% | 100% | 2196 | 95% | 95%
+293 Thais / Temple of Light | 6190 | 0% | 0% | 604 | 0% | 0%
+292 Thais / Travora | 115 | 92% | 92% | 256 | 97% | 97%
+498 Feyrist / Candia | 5348 | 95% | 95% | 2497 | 85% | 85%
+450 Roshamuul / Roshamuul | 57 | 91% | 91% | 38 | 13% | 13%
+459 Tiquanda / Tiquanda | 122 | 97% | 97% | 8 | 100% | 100%
+75 Venore / Plains of Havoc | 35437 | 100% | 100% | 2993 | 89% | 89%
+200 Roshamuul / Roshamuul Mountains | 4879 | 100% | 100% | 3133 | 85% | 85%
+462 Vandura / Vandura | 41 | 68% | 68% | 15 | 60% | 60%
+254 Krailos / Krailos Steppe | 35393 | 99% | 99% | 941 | 89% | 89%
+195 Roshamuul / Upper Roshamuul | 28403 | 99% | 99% | 11168 | 75% | 75%
+306 Boss Lairs / Boss Lairs | 481 | 64% | 64% | 715 | 86% | 86%
+213 Oramond / Oramond Marshes | 6629 | 98% | 98% | 923 | 88% | 88%
+394 Kilmaresh / Rascacoon | 9570 | 98% | 98% | 8629 | 94% | 94%
+453 Oramond / Oramond | 5967 | 95% | 95% | 9416 | 96% | 96%
+279 Carlin / Ice Islands | 1668 | 99% | 99% | 209 | 75% | 75%
+120 Thais / Isle of Destiny | 2606 | 100% | 100% | 1033 | 54% | 54%
+92 Tiquanda / Port Hope Surroundings | 128350 | 100% | 100% | 19465 | 97% | 97%
+113 Hrodmir / Tyrsung | 19230 | 100% | 100% | 13362 | 100% | 100%
+78 Venore / Venore Surroundings | 11163 | 100% | 100% | 3251 | 100% | 100%
+391 Vandura / Bounac | 7396 | 98% | 98% | 10415 | 99% | 99%
+76 Venore / Shadowthorn | 3120 | 100% | 100% | 3522 | 100% | 100%
+365 Kilmaresh / Kilmaresh Mountains | 4663 | 100% | 100% | 7040 | 99% | 99%
+0 ? | 773 | 96% | 96% | 1263 | 99% | 99%
+109 Hrodmir / Nibelor | 5111 | 100% | 100% | 1464 | 100% | 100%
+33 Thais / Thais Trolls' Cave | 1076 | 100% | 100% | 571 | 100% | 100%
+73 Venore / Outlaw Camp | 10291 | 99% | 99% | 1515 | 100% | 100%
+145 Zao / Muggy Plains | 20950 | 100% | 100% | 9430 | 96% | 95%
+504 Edron / Azzilon Castle | 6131 | 100% | 100% | 11394 | 100% | 100%
+112 Hrodmir / Grimlund | 2051 | 100% | 100% | 1074 | 99% | 98%
+29 Thais / Thais Surroundings | 58898 | 100% | 100% | 4608 | 94% | 93%
+507 Quirefang / Blue Valley | 15365 | 68% | 61% | 16734 | 70% | 52%
+
+== E. CipSoft NPC positions (map.dat): tile present in ours / Crystal; NPC of that name placed within 30 tiles
+entries 1164: tile ours 1131, Crystal 1129; NPC placed nearby ours 929, Crystal 893
+  Boss Lairs / Boss Lairs:
+     Airclairebear 33394,31419,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+     Cheaty 33424,31505,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Dawnport / Dawnport Centre:
+     Menesto 32076,31846,13 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Edron / Book World:
+     Quill 32541,32519,8 [tile ours no / Crystal yes; placed ours no / Crystal no]
+     Quill 32539,32574,11 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Edron / Edron:
+     Anaztassja Moroia 33268,31787,8 [tile ours no / Crystal no; placed ours no / Crystal no]
+     Ghouliver 33270,31784,8 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Edron / Edron Castle:
+     Emilio 33489,31815,9 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Edron / Edron Surroundings:
+     Telas 33273,31788,9 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Edron / azzilon - events:
+     The Forgemaster 34068,32336,14 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Kazordoon / Dwelling of the Forgotten:
+     GNOPS Member 32424,31111,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Kazordoon / Grotto of the Lost:
+     Gnomnerdia 32060,31393,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+     GNOPS Member 32427,31152,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Kazordoon / Kazordoon City:
+     Alberto 32816,31812,12 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Kazordoon / Kazordoon Surroundings:
+     Uzon 32660,31914,0 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Krailos / Krailos Steppe:
+     A Runaway Goblin 33523,31669,8 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Nostalgia / Temporal Tides:
+     MUD 33328,30986,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Oramond / Rathleton City:
+     Fabiana 33539,31698,9 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Roshamuul / Roshamuul:
+     Morax 33670,32217,15 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Roshamuul / The Cube:
+     Planestrider 33938,32496,14 [tile ours no / Crystal no; placed ours no / Crystal no]
+     deepling idol 33824,32525,14 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Southern Darama / Ankrahmun City:
+     Agostina 33203,32963,10 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Thais / Temple of Light:
+     Lucius 31972,32045,6 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Thais / Thais City:
+     Lorenzo 32297,32203,11 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Thais / Thais Surroundings:
+     Eclesius 32291,32294,10 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Thais / Thais Underground:
+     Ghost Captain 32169,32305,8 [tile ours no / Crystal no; placed ours no / Crystal no]
+     Ghost Captain 32214,32312,11 [tile ours no / Crystal no; placed ours no / Crystal no]
+  The Void / The Dark Void:
+     Dread Guardian 32888,31534,10 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Vandura / Bounac:
+     Innkeeper Alphonse 32417,32501,7 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+     Bounac Guard 32400,32481,4 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Yalahar / Yalahar Trade Quarter:
+     Jimmy 32857,31383,6 [tile ours no / Crystal no; placed ours no / Crystal no]
+  Zao / Bloody Tusks:
+     an orchish ancestor spirit 32956,31420,6 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+  Zao / Emperor's Castle:
+     Awareness Of The Emperor 33062,31153,15 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Zao / Norcferatu Dungeons:
+     Anaztassja Moroia 32897,31422,12 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+     Anaztassja Moroia 32879,31436,10 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+     Anaztassja Moroia 32943,31503,14 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+     Anaztassja Moroia 32948,31462,15 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+  Zao / Norcferatu Fortress:
+     Anaztassja Moroia 32915,31445,6 [tile ours no / Crystal yes; placed ours no / Crystal yes]
+  Zao / Vengoth:
+     A Wandering Soul 32915,31490,7 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+     A Fading Memory 32952,31440,3 [tile ours yes / Crystal yes; placed ours no / Crystal yes]
+  Zao / Zao:
+     A Sleeping Dragon 33242,31213,10 [tile ours no / Crystal yes; placed ours yes / Crystal yes]
+area "Temple of the Moon Goddess" has neither mask nor NPCs
+area "Great Pearl Fan Reef" has neither mask nor NPCs
+
+== F. Named places: per floor tiles ours / Crystal / both / identical / only ours / only Crystal; CipSoft-land coverage (z0-7)
+-- Temple of Light  box 31900,31965 - 32041,32113 z0-15
+   z7    9279 /  21158 /   9279 /   9279 /      0 /  11879  CipSoft land 6392: ours 3%, Crystal 3%  walkable 172 / 173 (only ours 0, only Crystal 1)
+   z8    3591 /   4625 /   3172 /   3047 /    419 /   1453  walkable 8 / 8 (only ours 0, only Crystal 0)
+   z9    6325 /   6611 /   5792 /   5735 /    533 /    819  walkable 533 / 533 (only ours 0, only Crystal 0)
+   z10   7071 /   6829 /   6409 /   6332 /    662 /    420  walkable 961 / 961 (only ours 0, only Crystal 0)
+   z11   7292 /   7385 /   7274 /   7177 /     18 /    111  walkable 973 / 973 (only ours 0, only Crystal 0)
+   z12   8688 /   8337 /   7893 /   7634 /    795 /    444  walkable 641 / 641 (only ours 0, only Crystal 0)
+   z13   5500 /   5289 /   5266 /   5234 /    234 /     23  walkable 1191 / 1191 (only ours 0, only Crystal 0)
+   z14   4936 /   4936 /   4936 /   4936 /      0 /      0  walkable 1434 / 1434 (only ours 0, only Crystal 0)
+   z15     63 /     63 /     63 /     63 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 233 monsters (Arachnophobica x31, Crazed Summer Vanguard x29, Thanatursus x29, Crazed Summer Rearguard x28, Insane Siren x28, Spider x20, +13 more); NPCs: 
+   our spawns:     233 monsters (Arachnophobica x31, Crazed Summer Vanguard x29, Thanatursus x29, Crazed Summer Rearguard x28, Insane Siren x28, Spider x20, +13 more); NPCs: 
+   preview png/target-temple-of-light.png floors [8 10 11 12]
+-- Norcferatu Fortress  box 32886,31390 - 32977,31473 z0-7
+   z0      96 /    492 /     96 /     40 /      0 /    396  CipSoft land 492: ours 20%, Crystal 100%  walkable 0 / 305 (only ours 0, only Crystal 305)
+   z1     235 /   1021 /    235 /    234 /      0 /    786  CipSoft land 916: ours 26%, Crystal 100%  walkable 108 / 529 (only ours 0, only Crystal 421)
+   z2     882 /   1786 /    882 /    867 /      0 /    904  CipSoft land 1702: ours 52%, Crystal 98%  walkable 502 / 1018 (only ours 0, only Crystal 516)
+   z3    1115 /   1919 /   1115 /   1101 /      0 /    804  CipSoft land 1979: ours 56%, Crystal 95%  walkable 645 / 1024 (only ours 0, only Crystal 379)
+   z4    1665 /   3003 /   1665 /   1629 /      0 /   1338  CipSoft land 2995: ours 56%, Crystal 100%  walkable 984 / 1545 (only ours 0, only Crystal 561)
+   z5    1476 /   3163 /   1476 /   1440 /      0 /   1687  CipSoft land 3136: ours 47%, Crystal 100%  walkable 660 / 1466 (only ours 0, only Crystal 806)
+   z6    2095 /   4192 /   2095 /   1798 /      0 /   2097  CipSoft land 4141: ours 51%, Crystal 100%  walkable 1088 / 2202 (only ours 11, only Crystal 1125)
+   z7    7728 /   7728 /   7728 /   5069 /      0 /      0  CipSoft land 4897: ours 51%, Crystal 100%  walkable 747 / 2079 (only ours 16, only Crystal 1348)
+   Crystal spawns: 592 monsters (Norcferatu Heartless x86, Norcferatu Nightweaver x73, Vampire Bride x61, Varg x61, Gloom Maw x53, Orclops Bloodbreaker x48, +33 more); NPCs: Anaztassja Moroia x3, A Fading Memory x1, An Orchish Ancestor Spirit x1
+   our spawns:     214 monsters (Vampire Bride x63, Vampire x35, Hellspawn x15, Mutated Bat x13, Werewolf x9, Bat x8, +21 more); NPCs: 
+   preview png/target-norcferatu-fortress.png floors [4 5 6 7]
+-- Norcferatu Dungeons  box 32860,31400 - 32965,31515 z8-15
+   z8    2001 /   7120 /   1914 /   1914 /     87 /   5206  walkable 580 / 2135 (only ours 0, only Crystal 1555)
+   z9    2661 /   8282 /   2661 /   2614 /      0 /   5621  walkable 842 / 2732 (only ours 0, only Crystal 1890)
+   z10   2861 /   8024 /   2815 /   2789 /     46 /   5209  walkable 958 / 2239 (only ours 0, only Crystal 1281)
+   z11    548 /   5179 /    548 /    548 /      0 /   4631  walkable 0 / 1024 (only ours 0, only Crystal 1024)
+   z12      0 /   2265 /      0 /      0 /      0 /   2265  walkable 0 / 177 (only ours 0, only Crystal 177)
+   z14      0 /   5468 /      0 /      0 /      0 /   5468  walkable 0 / 123 (only ours 0, only Crystal 123)
+   z15      0 /   4711 /      0 /      0 /      0 /   4711  walkable 0 / 1487 (only ours 0, only Crystal 1487)
+   Crystal spawns: 700 monsters (Norcferatu Heartless x86, Norcferatu Nightweaver x77, Gloom Maw x60, Varg x60, Vampire Bride x55, Dworc Shadowstalker x48, +40 more); NPCs: Anaztassja Moroia x5, A Fading Memory x1, A Wandering Soul x1, An Orchish Ancestor Spirit x1
+   our spawns:     304 monsters (Vampire Bride x57, Vampire x41, Haunted Treeling x39, Slime x16, Hellspawn x15, Mutated Bat x13, +25 more); NPCs: 
+   preview png/target-norcferatu-dungeons.png floors [8 9 10 15]
+-- Blue Valley  box 33500,31370 - 33695,31545 z0-15
+   z1      12 /     12 /     12 /     12 /      0 /      0  CipSoft land 12: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z2     277 /    153 /    153 /    133 /    124 /      0  CipSoft land 390: ours 71%, Crystal 39%  walkable 27 / 8 (only ours 19, only Crystal 0)
+   z3     695 /    473 /    471 /    395 /    224 /      2  CipSoft land 881: ours 79%, Crystal 54%  walkable 40 / 30 (only ours 10, only Crystal 0)
+   z4    1803 /   1108 /   1103 /   1102 /    700 /      5  CipSoft land 2569: ours 70%, Crystal 43%  walkable 595 / 458 (only ours 138, only Crystal 1)
+   z5    2938 /   2022 /   2002 /   1984 /    936 /     20  CipSoft land 4080: ours 72%, Crystal 50%  walkable 522 / 520 (only ours 7, only Crystal 5)
+   z6    6076 /   5089 /   5038 /   4917 /   1038 /     51  CipSoft land 8997: ours 68%, Crystal 57%  walkable 1747 / 1749 (only ours 12, only Crystal 14)
+   z7   34496 /  34496 /  34496 /  33154 /      0 /      0  CipSoft land 16761: ours 63%, Crystal 57%  walkable 4069 / 4051 (only ours 24, only Crystal 6)
+   z8   17213 /  17213 /  17213 /  17211 /      0 /      0  walkable 5302 / 5302 (only ours 0, only Crystal 0)
+   z9   24591 /  24591 /  24591 /  24589 /      0 /      0  walkable 2471 / 2471 (only ours 0, only Crystal 0)
+   z10  18466 /  18466 /  18466 /  18466 /      0 /      0  walkable 2763 / 2763 (only ours 0, only Crystal 0)
+   z11     66 /     66 /     66 /     66 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z12      3 /      3 /      3 /      3 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z13   5234 /   5234 /   5234 /   5234 /      0 /      0  walkable 986 / 986 (only ours 0, only Crystal 0)
+   z14  12803 /  12803 /  12803 /  12803 /      0 /      0  walkable 2542 / 2542 (only ours 0, only Crystal 0)
+   z15  13063 /  13063 /  13063 /  13063 /      0 /      0  walkable 2434 / 2434 (only ours 0, only Crystal 0)
+   Crystal spawns: 502 monsters (Flimsy Lost Soul x145, Mean Lost Soul x104, Deathling Spellsinger x103, Deathling Scout x77, Freakish Lost Soul x48, Deepling Scout x10, +5 more); NPCs: Enpa Rudra x1, Enpa-Deia Pema x1, Flickering Soul x1, Navigator x1
+   our spawns:     448 monsters (Flimsy Lost Soul x145, Mean Lost Soul x104, Deathling Spellsinger x67, Deathling Scout x59, Freakish Lost Soul x48, Deepling Scout x10, +5 more); NPCs: Bodh The Kan x1, Chesa The Guardian x1, Dajcho The Monk x1, Dhar-Enpa Rahng x1, Enpa Rudra x1, Enpa-Deia Pema x1, Flickering Soul x1, Navigator x1, Saih The Guardian x1
+   preview png/target-blue-valley.png floors [3 4 6 7]
+-- Upper Roshamuul z6  box 33560,32256 - 33663,32335 z5-7
+   z5     339 /    339 /    339 /    339 /      0 /      0  CipSoft land 694: ours 49%, Crystal 49%  walkable 1 / 1 (only ours 0, only Crystal 0)
+   z6    1027 /   1027 /   1027 /   1027 /      0 /      0  CipSoft land 2113: ours 47%, Crystal 47%  walkable 46 / 46 (only ours 0, only Crystal 0)
+   z7    8320 /   8320 /   8320 /   8320 /      0 /      0  CipSoft land 7127: ours 99%, Crystal 99%  walkable 2873 / 2873 (only ours 0, only Crystal 0)
+   Crystal spawns: 175 monsters (Weakened Frazzlemaw x54, Enfeebled Silencer x44, Retching Horror x17, Dark Torturer x14, Choking Fear x12, Silencer x11, +8 more); NPCs: 
+   our spawns:     175 monsters (Weakened Frazzlemaw x54, Enfeebled Silencer x44, Retching Horror x17, Dark Torturer x14, Choking Fear x12, Silencer x11, +8 more); NPCs: 
+   preview png/target-upper-roshamuul-z6.png floors [5]
+-- Nargor z6  box 31890,32790 - 31945,32913 z5-7
+   z5    1951 /   1951 /   1951 /   1951 /      0 /      0  CipSoft land 2592: ours 75%, Crystal 75%  walkable 310 / 310 (only ours 0, only Crystal 0)
+   z6    2164 /   2164 /   2164 /   2164 /      0 /      0  CipSoft land 3089: ours 70%, Crystal 70%  walkable 461 / 461 (only ours 0, only Crystal 0)
+   z7    4900 /   6944 /   4900 /   4900 /      0 /   2044  CipSoft land 3546: ours 100%, Crystal 100%  walkable 230 / 230 (only ours 0, only Crystal 0)
+   Crystal spawns: 34 monsters (Pirate Marauder x15, Pirate Cutthroat x10, Smuggler x6, Thornback Tortoise x2, Pirate Corsair x1); NPCs: 
+   our spawns:     34 monsters (Pirate Marauder x15, Pirate Cutthroat x10, Smuggler x6, Thornback Tortoise x2, Pirate Corsair x1); NPCs: 
+   preview png/target-nargor-z6.png floors [5]
+-- Oramond Mountain Hideout z6  box 33505,31795 - 33615,31878 z5-7
+   z5    1257 /   1257 /   1257 /   1257 /      0 /      0  CipSoft land 1262: ours 100%, Crystal 100%  walkable 2 / 2 (only ours 0, only Crystal 0)
+   z6    1967 /   1967 /   1967 /   1967 /      0 /      0  CipSoft land 2108: ours 93%, Crystal 93%  walkable 612 / 612 (only ours 0, only Crystal 0)
+   z7    9324 /   9324 /   9324 /   9324 /      0 /      0  CipSoft land 3698: ours 89%, Crystal 89%  walkable 1034 / 1034 (only ours 0, only Crystal 0)
+   Crystal spawns: 182 monsters (Destroyer x16, Sea Serpent x15, Grim Reaper x14, Hellspawn x14, Dark Torturer x12, Quara Pincher Scout x11, +28 more); NPCs: Roughington x1
+   our spawns:     164 monsters (Destroyer x16, Sea Serpent x15, Grim Reaper x14, Hellspawn x14, Dark Torturer x12, Hellhound x9, +28 more); NPCs: Dr Merlay x1, Mr Brandon x1, Roughington x1
+   preview png/target-oramond-mountain-hideout-z6.png floors [5]
+-- The Cube  box 33800,32470 - 33960,32550 z13-15
+   z14   2754 /   2754 /   2754 /   2754 /      0 /      0  walkable 1869 / 1869 (only ours 0, only Crystal 0)  Crystal house tiles 3
+   z15    264 /    264 /    264 /    264 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 66 monsters (Boar Man x19, Carnivostrich x13, Liodile x13, Crape Man x8, Rhindeer x8, Harpy x5); NPCs: 
+   our spawns:     66 monsters (Boar Man x19, Carnivostrich x13, Liodile x13, Crape Man x8, Rhindeer x8, Harpy x5); NPCs: 
+   preview png/target-the-cube.png floors [14]
+-- Grotto of the Lost A  box 32020,31350 - 32100,31430 z14-15
+   z14    756 /    756 /    756 /    756 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 105 monsters (Breach Brood x19, Dread Intruder x14, Reality Reaver x14, Sparkion x14, Barbarian Headsplitter x13, Stabilizing Dread Intruder x7, +6 more); NPCs: 
+   our spawns:     105 monsters (Breach Brood x19, Dread Intruder x14, Reality Reaver x14, Sparkion x14, Barbarian Headsplitter x13, Stabilizing Dread Intruder x7, +6 more); NPCs: 
+   preview png/target-grotto-of-the-lost-a.png floors [14]
+-- Grotto of the Lost B / Dwelling  box 32390,31090 - 32460,31170 z14-15
+   Crystal spawns: 82 monsters (Chakoya Tribewarden x34, Chakoya Toolshaper x31, Chakoya Windcaller x6, Mummy x4, Demon Skeleton x3, Ghoul x3, +1 more); NPCs: 
+   our spawns:     82 monsters (Chakoya Tribewarden x34, Chakoya Toolshaper x31, Chakoya Windcaller x6, Mummy x4, Demon Skeleton x3, Ghoul x3, +1 more); NPCs: 
+-- Temporal Tides  box 33290,30976 - 33370,31020 z14-15
+   z14    662 /    662 /    662 /    662 /      0 /      0  walkable 9 / 9 (only ours 0, only Crystal 0)
+   Crystal spawns: 2 monsters (Memory of an Elf x2); NPCs: 
+   our spawns:     2 monsters (Memory of an Elf x2); NPCs: 
+   preview png/target-temporal-tides.png floors [14]
+-- Boss Lairs  box 33360,31390 - 33460,31530 z14-15
+   z14   5817 /   5817 /   5817 /   5817 /      0 /      0  walkable 908 / 908 (only ours 0, only Crystal 0)
+   z15   1268 /   1268 /   1268 /   1268 /      0 /      0  walkable 357 / 357 (only ours 0, only Crystal 0)
+   Crystal spawns: 17 monsters (Electric Sparks x8, Gang Member x2, Hellflayer x2, Hellhound x1, Mean Lost Soul x1, Vexclaw x1, +2 more); NPCs: Heavenly Messenger x1
+   our spawns:     17 monsters (Electric Sparks x8, Gang Member x2, Hellflayer x2, Hellhound x1, Mean Lost Soul x1, Vexclaw x1, +2 more); NPCs: Heavenly Messenger x1
+   preview png/target-boss-lairs.png floors [14]
+-- Book World  box 32490,32470 - 32590,32570 z7-9
+   z7   10201 /  10201 /  10201 /  10201 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z8     736 /   4581 /    736 /    736 /      0 /   3845  walkable 0 / 479 (only ours 0, only Crystal 479)
+   z9    1289 /   6583 /   1289 /   1289 /      0 /   5294  walkable 146 / 1339 (only ours 0, only Crystal 1193)
+   Crystal spawns: 266 monsters (Lion Hydra x54, Bluebeak x48, Bramble Wyrmling x29, Squid Warden x26, Hawk Hopper x24, Crusader x15, +14 more); NPCs: 
+   our spawns:     76 monsters (Squid Warden x19, Icecold Book x11, Poisonous Carnisylvan x10, Animated Feather x7, Dark Carnisylvan x5, Ghost x5, +7 more); NPCs: 
+   preview png/target-book-world.png floors [8 9]
+-- The Dark Void  box 32850,31500 - 32930,31570 z9-11
+   z9     422 /    411 /    411 /    403 /     11 /      0  walkable 126 / 126 (only ours 0, only Crystal 0)
+   z10   1274 /   1274 /   1274 /   1274 /      0 /      0  walkable 751 / 751 (only ours 0, only Crystal 0)
+   z11    455 /    455 /    455 /    455 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 79 monsters (Haunted Treeling x29, Slime x19, Scorpion x13, Demon Skeleton x6, Digestive Ooze x5, Tarantula x5, +2 more); NPCs: Harlow (Vengoth) x1
+   our spawns:     74 monsters (Haunted Treeling x29, Slime x19, Scorpion x13, Demon Skeleton x6, Tarantula x5, Elder Bonelord x1, +1 more); NPCs: Harlow (Vengoth) x1
+   preview png/target-the-dark-void.png floors [9]
+-- A Sleeping Dragon  box 33210,31180 - 33275,31245 z9-11
+   z9    1461 /   1475 /   1251 /   1242 /    210 /    224  walkable 145 / 151 (only ours 51, only Crystal 57)
+   z10   1332 /   2550 /   1228 /    394 /    104 /   1322  walkable 548 / 688 (only ours 181, only Crystal 321)
+   z11    549 /    550 /    549 /    549 /      0 /      1  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 94 monsters (Lizard Legionnaire x22, Killer Caiman x17, Lizard High Guard x15, Dragolisk x10, Brimstone Bug x7, Wardragon x7, +4 more); NPCs: A Sleeping Dragon x1
+   our spawns:     83 monsters (Lizard Legionnaire x22, Killer Caiman x17, Lizard High Guard x15, Brimstone Bug x7, Wardragon x6, Dragolisk x4, +4 more); NPCs: A Sleeping Dragon x1
+   preview png/target-a-sleeping-dragon.png floors [9 10]
+-- Menesto (Dawnport)  box 32040,31815 - 32110,31880 z12-14
+   Crystal spawns: 188 monsters (Brittle Skeleton x27, Lesser Fire Devil x23, Mountain Troll x19, Juvenile Cyclops x11, Minotaur Bruiser x11, Skeleton x11, +24 more); NPCs: 
+   our spawns:     189 monsters (Brittle Skeleton x27, Lesser Fire Devil x23, Mountain Troll x19, Juvenile Cyclops x11, Minotaur Bruiser x11, Skeleton x11, +24 more); NPCs: 
+-- Thais underground NPCs  box 32150,32180 - 32320,32330 z8-11
+   z8    9263 /   9308 /   9128 /   9126 /    135 /    180  walkable 1405 / 1405 (only ours 0, only Crystal 0)  Crystal house tiles 329
+   z9    8938 /   9620 /   8894 /   8865 /     44 /    726  walkable 907 / 907 (only ours 0, only Crystal 0)
+   z10   4094 /   4094 /   4094 /   4094 /      0 /      0  walkable 143 / 143 (only ours 0, only Crystal 0)
+   z11   4367 /   4261 /   4261 /   4260 /    106 /      0  walkable 582 / 582 (only ours 0, only Crystal 0)
+   Crystal spawns: 78 monsters (Wolf x13, Cave Rat x7, Skunk x6, Orc Spearman x5, Rabbit x5, Spider x5, +14 more); NPCs: A Confused Frog x1, Bozo x1, Captain Bluebear x1, Charos x1, Cledwyn x1, Dorian x1, Eclesius x1, Emael x1, Guide Luke x1, Henricus x1, Jorge x1, Kendra (Thais) x1, +11 more
+   our spawns:     78 monsters (Wolf x13, Cave Rat x7, Skunk x6, Orc Spearman x5, Rabbit x5, Spider x5, +14 more); NPCs: A Confused Frog x1, Bozo x1, Captain Bluebear x1, Charos x1, Cledwyn x1, Dorian x1, Eclesius x1, Emael x1, Guide Luke x1, Henricus x1, Jorge x1, Kendra (Thais) x1, +13 more
+-- area: Vandura / Bounac  box 32343,32439 - 32485,32543 z0-9
+   z0      53 /     53 /     53 /     53 /      0 /      0  CipSoft land 53: ours 100%, Crystal 100%  walkable 3 / 3 (only ours 0, only Crystal 0)
+   z1     304 /    304 /    304 /    304 /      0 /      0  CipSoft land 304: ours 100%, Crystal 100%  walkable 165 / 165 (only ours 0, only Crystal 0)
+   z2     825 /    825 /    825 /    825 /      0 /      0  CipSoft land 825: ours 100%, Crystal 100%  walkable 322 / 322 (only ours 0, only Crystal 0)
+   z3    1147 /   1147 /   1147 /   1147 /      0 /      0  CipSoft land 1147: ours 100%, Crystal 100%  walkable 428 / 428 (only ours 0, only Crystal 0)
+   z4    2071 /   2071 /   2071 /   2071 /      0 /      0  CipSoft land 2071: ours 100%, Crystal 100%  walkable 913 / 913 (only ours 0, only Crystal 0)
+   z5    2629 /   2629 /   2629 /   2629 /      0 /      0  CipSoft land 2640: ours 99%, Crystal 99%  walkable 840 / 840 (only ours 0, only Crystal 0)  Crystal house tiles 4
+   z6    3660 /   3657 /   3657 /   3656 /      3 /      0  CipSoft land 3726: ours 98%, Crystal 98%  walkable 1133 / 1130 (only ours 3, only Crystal 0)  Crystal house tiles 39
+   z7   15015 /  15015 /  15015 /  15012 /      0 /      0  CipSoft land 7786: ours 98%, Crystal 98%  walkable 4180 / 4180 (only ours 0, only Crystal 0)  Crystal house tiles 113
+   z8    7885 /   7885 /   7885 /   7885 /      0 /      0  walkable 554 / 554 (only ours 0, only Crystal 0)  Crystal house tiles 35
+   z9    5724 /   5724 /   5724 /   5724 /      0 /      0  walkable 2521 / 2521 (only ours 0, only Crystal 0)
+   Crystal spawns: 299 monsters (Usurper Knight x46, Crypt Warrior x38, Lion Knight x32, Lion Archer x23, Lion Warlock x21, Usurper Warlock x21, +26 more); NPCs: An Idol x1, Augustin x1, Bounac Guard x1, Innkeeper Alphonse x1, John (Bounac) x1
+   our spawns:     309 monsters (Usurper Knight x53, Crypt Warrior x38, Lion Knight x32, Lion Archer x23, Usurper Warlock x23, Lion Warlock x21, +26 more); NPCs: An Idol x1, Augustin x1, John (Bounac) x1
+-- area: Feyrist / Dream Labyrinth  box 32159,32017 - 33730,32200 z3-14
+   z3    4256 /   4254 /   4254 /   4245 /      2 /      0  CipSoft land 3961: ours 99%, Crystal 99%  walkable 1435 / 1435 (only ours 0, only Crystal 0)  Crystal house tiles 444
+   z4   12023 /  12024 /  12022 /  11987 /      1 /      2  CipSoft land 11360: ours 99%, Crystal 99%  walkable 3761 / 3761 (only ours 0, only Crystal 0)  Crystal house tiles 950
+   z5   18112 /  18108 /  18108 /  18079 /      4 /      0  CipSoft land 16492: ours 99%, Crystal 99%  walkable 6857 / 6857 (only ours 0, only Crystal 0)  Crystal house tiles 2873
+   z6   31173 /  31171 /  31171 /  31098 /      2 /      0  CipSoft land 29377: ours 99%, Crystal 99%  walkable 12718 / 12715 (only ours 4, only Crystal 1)  Crystal house tiles 4147
+   z7  286512 / 289247 / 286512 / 285989 /      0 /   2735  CipSoft land 159527: ours 100%, Crystal 100%  walkable 108905 / 108904 (only ours 10, only Crystal 9)  Crystal house tiles 5635
+   z8  184631 / 182840 / 181797 / 181755 /   2834 /   1043  walkable 29697 / 29696 (only ours 1, only Crystal 0)  Crystal house tiles 1174
+   z9  189940 / 186630 / 186468 / 185387 /   3472 /    162  walkable 27863 / 27184 (only ours 679, only Crystal 0)  Crystal house tiles 20
+   z10 169617 / 169877 / 169455 / 169203 /    162 /    422  walkable 40181 / 40149 (only ours 33, only Crystal 1)  Crystal house tiles 180
+   z11 109066 / 101565 / 101564 / 101476 /   7502 /      1  walkable 26730 / 26729 (only ours 1, only Crystal 0)  Crystal house tiles 126
+   z12  93901 /  94420 /  93094 /  92984 /    807 /   1326  walkable 9680 / 9681 (only ours 0, only Crystal 1)
+   z13  82636 /  82636 /  82636 /  82610 /      0 /      0  walkable 17891 / 17891 (only ours 0, only Crystal 0)
+   z14  66070 /  66070 /  66070 /  66048 /      0 /      0  walkable 9530 / 9530 (only ours 0, only Crystal 0)
+   Crystal spawns: 4541 monsters (Rotworm x227, Snake x146, Cyclops x113, Firestarter x109, Corym Charlatan x97, Nibblemaw x93, +193 more); NPCs: A Prisoner x1, A Strange Fellow x1, Abran Ironeye x1, Adrenius x1, Albinius x1, Aldo x1, Allen x1, Alwin x1, Appaloosa x1, Arnold x1, Ashtamor x1, Asrak x1, +107 more
+   our spawns:     4334 monsters (Rotworm x227, Snake x146, Cyclops x113, Corym Charlatan x97, Skeleton x92, Ghoul x91, +201 more); NPCs: A Prisoner x1, A Strange Fellow x1, Abran Ironeye x1, Adrenius x1, Albinius x1, Aldo x1, Allen x1, Alwin x1, Appaloosa x1, Arnold x1, Ashtamor x1, Asrak x1, +111 more
+-- area: Kilmaresh / Rascacoon  box 33640,31251 - 33939,31404 z0-8
+   z2      72 /     72 /     72 /     72 /      0 /      0  CipSoft land 113: ours 41%, Crystal 41%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z3     539 /    539 /    539 /    539 /      0 /      0  CipSoft land 541: ours 91%, Crystal 91%  walkable 26 / 26 (only ours 0, only Crystal 0)
+   z4    1342 /   1342 /   1342 /   1342 /      0 /      0  CipSoft land 1476: ours 91%, Crystal 91%  walkable 276 / 276 (only ours 0, only Crystal 0)
+   z5    2292 /   2292 /   2292 /   2292 /      0 /      0  CipSoft land 2353: ours 97%, Crystal 97%  walkable 415 / 415 (only ours 0, only Crystal 0)
+   z6    4591 /   4591 /   4591 /   4591 /      0 /      0  CipSoft land 4663: ours 98%, Crystal 98%  walkable 784 / 784 (only ours 0, only Crystal 0)
+   z7   46199 /  46199 /  46199 /  45940 /      0 /      0  CipSoft land 10109: ours 98%, Crystal 98%  walkable 11405 / 11405 (only ours 0, only Crystal 0)
+   z8    8870 /   8870 /   8870 /   8870 /      0 /      0  walkable 1754 / 1754 (only ours 0, only Crystal 0)
+   Crystal spawns: 236 monsters (Exotic Bat x87, Pirat Cutthroat x51, Pirat Scoundrel x48, Exotic Cave Spider x37, Pirat Bombardier x6, Pirat Mate x6, +1 more); NPCs: Captain Jack Rat x1
+   our spawns:     236 monsters (Exotic Bat x87, Pirat Cutthroat x51, Pirat Scoundrel x48, Exotic Cave Spider x37, Pirat Bombardier x6, Pirat Mate x6, +1 more); NPCs: Captain Jack Rat x1
+-- area: Kilmaresh / Trail to Rascacoon  box 33837,31312 - 33877,31352 z8-10
+   z8     902 /    902 /    902 /    902 /      0 /      0  walkable 345 / 345 (only ours 0, only Crystal 0)
+   z9    1681 /   1681 /   1681 /   1681 /      0 /      0  walkable 195 / 195 (only ours 0, only Crystal 0)
+   Crystal spawns: 33 monsters (Pirat Cutthroat x17, Pirat Scoundrel x16); NPCs: 
+   our spawns:     33 monsters (Pirat Cutthroat x17, Pirat Scoundrel x16); NPCs: 
+-- area: Feyrist / Candia  box 33323,32093 - 33456,32201 z0-8
+   z1       1 /      1 /      1 /      1 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z2      42 /     42 /     42 /     42 /      0 /      0  CipSoft land 47: ours 66%, Crystal 66%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z3     224 /    224 /    224 /    224 /      0 /      0  CipSoft land 215: ours 83%, Crystal 83%  walkable 14 / 14 (only ours 0, only Crystal 0)  Crystal house tiles 12
+   z4     543 /    543 /    543 /    543 /      0 /      0  CipSoft land 541: ours 86%, Crystal 86%  walkable 92 / 92 (only ours 0, only Crystal 0)  Crystal house tiles 63
+   z5     774 /    774 /    774 /    774 /      0 /      0  CipSoft land 679: ours 85%, Crystal 85%  walkable 185 / 185 (only ours 0, only Crystal 0)  Crystal house tiles 83
+   z6    1176 /   1176 /   1176 /   1176 /      0 /      0  CipSoft land 1053: ours 85%, Crystal 85%  walkable 288 / 288 (only ours 0, only Crystal 0)  Crystal house tiles 73
+   z7   14606 /  14606 /  14606 /  14605 /      0 /      0  CipSoft land 5529: ours 95%, Crystal 95%  walkable 5190 / 5191 (only ours 0, only Crystal 1)  Crystal house tiles 217
+   z8   14247 /  14247 /  14247 /  14238 /      0 /      0  walkable 2834 / 2834 (only ours 0, only Crystal 0)
+   Crystal spawns: 452 monsters (Nibblemaw x94, Candy Horror x61, Muddy Earth Elemental x44, angry sugar fairy x32, Goggle Cake x28, Candy Floss Elemental x23, +27 more); NPCs: 
+   our spawns:     292 monsters (Muddy Earth Elemental x44, Candy Horror x29, Nibblemaw x26, Goggle Cake x25, Candy Floss Elemental x24, Jagged Earth Elemental x15, +27 more); NPCs: 
+-- area: Marapur / Silvertides  box 33679,32805 - 33832,32887 z0-8
+   z0      10 /     10 /     10 /     10 /      0 /      0  CipSoft land 10: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z1      78 /     78 /     78 /     78 /      0 /      0  CipSoft land 78: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z2      54 /     54 /     54 /     54 /      0 /      0  CipSoft land 76: ours 71%, Crystal 71%  walkable 14 / 14 (only ours 0, only Crystal 0)  Crystal house tiles 17
+   z3      66 /     66 /     66 /     66 /      0 /      0  CipSoft land 66: ours 100%, Crystal 100%  walkable 27 / 27 (only ours 0, only Crystal 0)  Crystal house tiles 9
+   z4     266 /    266 /    266 /    266 /      0 /      0  CipSoft land 266: ours 100%, Crystal 100%  walkable 79 / 79 (only ours 0, only Crystal 0)  Crystal house tiles 10
+   z5     846 /    846 /    846 /    846 /      0 /      0  CipSoft land 846: ours 100%, Crystal 100%  walkable 276 / 276 (only ours 0, only Crystal 0)  Crystal house tiles 27
+   z6    1828 /   1828 /   1828 /   1828 /      0 /      0  CipSoft land 1828: ours 100%, Crystal 100%  walkable 597 / 597 (only ours 0, only Crystal 0)  Crystal house tiles 167
+   z7   12544 /  12782 /  12544 /  12543 /      0 /    238  CipSoft land 7084: ours 100%, Crystal 100%  walkable 5746 / 5746 (only ours 0, only Crystal 0)  Crystal house tiles 156
+   z8      17 /     17 /     17 /     17 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 185 monsters (Sulphur Spouter x23, Mantosaurus x19, Noxious Ripptor x19, Mercurial Menace x18, Shrieking Cry-Stal x13, Butterfly x12, +11 more); NPCs: Asphota x1, Gnomish Operative (Resonating) x1, Isika x1, Nipuna x1
+   our spawns:     185 monsters (Sulphur Spouter x23, Mantosaurus x19, Noxious Ripptor x19, Mercurial Menace x18, Shrieking Cry-Stal x13, Butterfly x12, +11 more); NPCs: Asphota x1, Gnomish Operative (Resonating) x1, Isika x1, Nipuna x1
+-- area: Marapur / Moonfall  box 33701,32714 - 33869,32808 z1-6
+   z1     768 /    768 /    768 /    768 /      0 /      0  CipSoft land 768: ours 100%, Crystal 100%  walkable 177 / 177 (only ours 0, only Crystal 0)  Crystal house tiles 15
+   z2    1487 /   1487 /   1487 /   1487 /      0 /      0  CipSoft land 1586: ours 94%, Crystal 94%  walkable 399 / 399 (only ours 0, only Crystal 0)  Crystal house tiles 70
+   z3    2595 /   2595 /   2595 /   2595 /      0 /      0  CipSoft land 2594: ours 100%, Crystal 100%  walkable 770 / 770 (only ours 0, only Crystal 0)  Crystal house tiles 113
+   z4    3854 /   3854 /   3854 /   3851 /      0 /      0  CipSoft land 3854: ours 100%, Crystal 100%  walkable 952 / 953 (only ours 0, only Crystal 1)  Crystal house tiles 105
+   z5    5385 /   5385 /   5385 /   5372 /      0 /      0  CipSoft land 5385: ours 100%, Crystal 100%  walkable 1195 / 1193 (only ours 3, only Crystal 1)  Crystal house tiles 82
+   z6    5970 /   5970 /   5970 /   5970 /      0 /      0  CipSoft land 5969: ours 100%, Crystal 100%  walkable 816 / 816 (only ours 0, only Crystal 0)  Crystal house tiles 95
+   Crystal spawns: 202 monsters (Two-Headed Turtle x113, Foam Stalker x42, Parder x20, Jungle Moa x16, Butterfly x11); NPCs: Sessek x2, Amra x1, Giri x1, Haani x1, Sundara x1, Ziyad x1
+   our spawns:     202 monsters (Two-Headed Turtle x113, Foam Stalker x42, Parder x20, Jungle Moa x16, Butterfly x11); NPCs: Amra x1, Giri x1, Haani x1, Sessek x1, Sissek x1, Sundara x1, Ziyad x1
+-- area: Edron / Book World  box 32519,32499 - 32666,32642 z7-12
+   z7   21312 /  21312 /  21312 /  21294 /      0 /      0  CipSoft land 3375: ours 100%, Crystal 100%  walkable 2916 / 2916 (only ours 0, only Crystal 0)
+   z8    4447 /  10067 /   4447 /   4447 /      0 /   5620  walkable 323 / 786 (only ours 0, only Crystal 463)
+   z9    4943 /  13604 /   4943 /   4842 /      0 /   8661  walkable 754 / 2651 (only ours 0, only Crystal 1897)
+   z10   2292 /  16130 /   2292 /   2007 /      0 /  13838  walkable 177 / 4248 (only ours 1, only Crystal 4072)
+   z11  17187 /  14884 /  12039 /   1705 /   5148 /   2845  walkable 0 / 4406 (only ours 0, only Crystal 4406)
+   z12  20559 /  20559 /  20559 /  20559 /      0 /      0  walkable 4264 / 4264 (only ours 0, only Crystal 0)
+   Crystal spawns: 823 monsters (Icecold Book x98, Lion Hydra x90, Bluebeak x81, Squid Warden x80, Crusader x67, Headwalker x62, +36 more); NPCs: Quill x1
+   our spawns:     316 monsters (Icecold Book x55, Squid Warden x41, Chakoya Windcaller x30, Animated Feather x27, Chakoya Toolshaper x17, Crocodile x17, +30 more); NPCs: 
+-- area: Edron / azzilon - events  box 34013,32316 - 34114,32517 z13-15
+   z13   3288 /      0 /      0 /      0 /   3288 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z14  13364 /   3620 /   3588 /   3381 /   9776 /     32  walkable 2677 / 715 (only ours 1980, only Crystal 18)
+   Crystal spawns: 2 monsters (Imp Minion x2); NPCs: The Forgemaster x1
+   our spawns:     0 monsters (); NPCs: 
+-- area: Edron / Azzilon Castle  box 33784,32315 - 33883,32419 z0-7
+   z1     256 /    256 /    256 /    256 /      0 /      0  CipSoft land 256: ours 100%, Crystal 100%  walkable 142 / 142 (only ours 0, only Crystal 0)
+   z2     196 /    196 /    196 /    196 /      0 /      0  CipSoft land 196: ours 100%, Crystal 100%  walkable 89 / 89 (only ours 0, only Crystal 0)
+   z3    1053 /   1127 /   1053 /   1052 /      0 /     74  CipSoft land 1053: ours 100%, Crystal 100%  walkable 613 / 613 (only ours 0, only Crystal 0)
+   z4    2205 /   2382 /   2205 /   2204 /      0 /    177  CipSoft land 2202: ours 100%, Crystal 100%  walkable 1330 / 1330 (only ours 0, only Crystal 0)
+   z5    2468 /   2584 /   2419 /   2419 /     49 /    165  CipSoft land 2465: ours 100%, Crystal 98%  walkable 1584 / 1582 (only ours 2, only Crystal 0)
+   z6    5223 /   5269 /   5217 /   5217 /      6 /     52  CipSoft land 5223: ours 100%, Crystal 100%  walkable 3286 / 3286 (only ours 0, only Crystal 0)
+   z7   10245 /  10500 /  10245 /  10245 /      0 /    255  CipSoft land 6131: ours 100%, Crystal 100%  walkable 2863 / 2863 (only ours 0, only Crystal 0)
+   Crystal spawns: 930 monsters (Spellreaper Inferniarch x285, Hellhunter Inferniarch x214, Sineater Inferniarch x133, Gorger Inferniarch x110, Broodrider Inferniarch x97, Brinebrute Inferniarch x66, +4 more); NPCs: Ortelio x1
+   our spawns:     930 monsters (Spellreaper Inferniarch x285, Hellhunter Inferniarch x214, Sineater Inferniarch x133, Gorger Inferniarch x110, Broodrider Inferniarch x97, Brinebrute Inferniarch x66, +4 more); NPCs: 
+-- area: Marapur / Murmuring Wilderness  box 33679,32654 - 33805,32706 z0-7
+   z3      71 /     71 /     71 /     71 /      0 /      0  CipSoft land 71: ours 100%, Crystal 100%  walkable 6 / 6 (only ours 0, only Crystal 0)
+   z4      87 /     87 /     87 /     87 /      0 /      0  CipSoft land 87: ours 100%, Crystal 100%  walkable 7 / 7 (only ours 0, only Crystal 0)
+   z5     600 /    600 /    600 /    600 /      0 /      0  CipSoft land 600: ours 100%, Crystal 100%  walkable 111 / 111 (only ours 0, only Crystal 0)
+   z6     629 /    629 /    629 /    629 /      0 /      0  CipSoft land 629: ours 100%, Crystal 100%  walkable 43 / 43 (only ours 0, only Crystal 0)
+   z7    6475 /   6731 /   6475 /   6475 /      0 /    256  CipSoft land 3205: ours 100%, Crystal 100%  walkable 2086 / 2086 (only ours 0, only Crystal 0)
+   Crystal spawns: 52 monsters (Parder x16, Jungle Moa x10, Hellfire Fighter x7, Vexclaw x7, Butterfly x3, Hellhound x3, +4 more); NPCs: 
+   our spawns:     52 monsters (Parder x16, Jungle Moa x10, Hellfire Fighter x7, Vexclaw x7, Butterfly x3, Hellhound x3, +4 more); NPCs: 
+-- area: Marapur / Silent Waters  box 33681,32693 - 33751,32749 z0-7
+   z6       2 /      2 /      2 /      2 /      0 /      0  CipSoft land 2: ours 100%, Crystal 100%  walkable 2 / 2 (only ours 0, only Crystal 0)
+   z7    4047 /   4047 /   4047 /   4047 /      0 /      0  CipSoft land 2255: ours 100%, Crystal 100%  walkable 1783 / 1783 (only ours 0, only Crystal 0)
+   Crystal spawns: 65 monsters (Two-Headed Turtle x31, Foam Stalker x13, Parder x7, Jungle Moa x6, Hellfire Fighter x3, Vexclaw x3, +2 more); NPCs: 
+   our spawns:     65 monsters (Two-Headed Turtle x31, Foam Stalker x13, Parder x7, Jungle Moa x6, Hellfire Fighter x3, Vexclaw x3, +2 more); NPCs: 
+-- area: Marapur / Fading Isles  box 33617,32693 - 33691,32825 z0-7
+   z3      12 /     12 /     12 /     12 /      0 /      0  CipSoft land 12: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z4      52 /     52 /     52 /     52 /      0 /      0  CipSoft land 52: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z5     161 /    161 /    161 /    161 /      0 /      0  CipSoft land 186: ours 87%, Crystal 87%  walkable 26 / 26 (only ours 0, only Crystal 0)
+   z6     456 /    456 /    456 /    456 /      0 /      0  CipSoft land 456: ours 100%, Crystal 100%  walkable 171 / 171 (only ours 0, only Crystal 0)
+   z7    9199 /   9975 /   9199 /   9199 /      0 /    776  CipSoft land 4502: ours 100%, Crystal 100%  walkable 3508 / 3508 (only ours 0, only Crystal 0)
+   Crystal spawns: 360 monsters (Naga Warrior x88, Makara x65, Naga Archer x41, Vexclaw x20, Parder x17, Jungle Moa x16, +14 more); NPCs: 
+   our spawns:     360 monsters (Naga Warrior x88, Makara x65, Naga Archer x41, Vexclaw x20, Parder x17, Jungle Moa x16, +14 more); NPCs: 
+-- area: Marapur / Emerald Gardens  box 33783,32681 - 33929,32797 z0-8
+   z0      11 /     11 /     11 /     11 /      0 /      0  CipSoft land 11: ours 100%, Crystal 100%  walkable 3 / 3 (only ours 0, only Crystal 0)
+   z1      78 /     78 /     78 /     78 /      0 /      0  CipSoft land 78: ours 100%, Crystal 100%  walkable 15 / 15 (only ours 0, only Crystal 0)
+   z2     303 /    303 /    303 /    303 /      0 /      0  CipSoft land 303: ours 100%, Crystal 100%  walkable 116 / 116 (only ours 0, only Crystal 0)
+   z3     827 /    827 /    827 /    827 /      0 /      0  CipSoft land 827: ours 100%, Crystal 100%  walkable 252 / 252 (only ours 0, only Crystal 0)
+   z4    1465 /   1465 /   1465 /   1465 /      0 /      0  CipSoft land 1465: ours 100%, Crystal 100%  walkable 431 / 431 (only ours 0, only Crystal 0)
+   z5    1968 /   1968 /   1968 /   1957 /      0 /      0  CipSoft land 1968: ours 100%, Crystal 100%  walkable 418 / 415 (only ours 3, only Crystal 0)  Crystal house tiles 5
+   z6    2160 /   2160 /   2160 /   2160 /      0 /      0  CipSoft land 2160: ours 100%, Crystal 100%  walkable 378 / 378 (only ours 0, only Crystal 0)
+   z7   15850 /  17199 /  15850 /  15850 /      0 /   1349  CipSoft land 8883: ours 100%, Crystal 100%  walkable 5536 / 5536 (only ours 0, only Crystal 0)
+   z8    2477 /   2477 /   2477 /   2477 /      0 /      0  walkable 247 / 247 (only ours 0, only Crystal 0)
+   Crystal spawns: 49 monsters (Jungle Moa x21, Parder x19, Butterfly x9); NPCs: Amra x1, Giri x1, Haani x1, Sessek x1, Sundara x1, Ziyad x1
+   our spawns:     49 monsters (Jungle Moa x21, Parder x19, Butterfly x9); NPCs: Amra x1, Giri x1, Haani x1, Sissek x1, Sundara x1, Ziyad x1
+-- area: Marapur / Sparkling Lagoon  box 33821,32796 - 33908,32870 z0-7
+   z3      17 /     17 /     17 /     17 /      0 /      0  CipSoft land 16: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z4     103 /    103 /    103 /    103 /      0 /      0  CipSoft land 103: ours 100%, Crystal 100%  walkable 27 / 27 (only ours 0, only Crystal 0)
+   z5     155 /    155 /    155 /    155 /      0 /      0  CipSoft land 155: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z6     714 /    714 /    714 /    714 /      0 /      0  CipSoft land 715: ours 100%, Crystal 100%  walkable 307 / 307 (only ours 0, only Crystal 0)
+   z7    6496 /   6600 /   6496 /   6496 /      0 /    104  CipSoft land 2926: ours 100%, Crystal 100%  walkable 1943 / 1943 (only ours 0, only Crystal 0)
+   Crystal spawns: 22 monsters (Butterfly x8, Azure Frog x5, Jungle Moa x5, Crocodile x2, Parder x1, Parrot x1); NPCs: 
+   our spawns:     22 monsters (Butterfly x8, Azure Frog x5, Jungle Moa x5, Crocodile x2, Parder x1, Parrot x1); NPCs: 
+-- area: Marapur / Stardance Mountains  box 33671,32707 - 33852,32837 z0-8
+   z0     189 /    189 /    189 /    189 /      0 /      0  CipSoft land 196: ours 96%, Crystal 96%  walkable 10 / 10 (only ours 0, only Crystal 0)
+   z1     788 /    788 /    788 /    788 /      0 /      0  CipSoft land 788: ours 100%, Crystal 100%  walkable 178 / 178 (only ours 0, only Crystal 0)  Crystal house tiles 15
+   z2    1507 /   1507 /   1507 /   1507 /      0 /      0  CipSoft land 1606: ours 94%, Crystal 94%  walkable 399 / 399 (only ours 0, only Crystal 0)  Crystal house tiles 70
+   z3    2689 /   2689 /   2689 /   2689 /      0 /      0  CipSoft land 2688: ours 100%, Crystal 100%  walkable 789 / 789 (only ours 0, only Crystal 0)  Crystal house tiles 113
+   z4    4099 /   4099 /   4099 /   4096 /      0 /      0  CipSoft land 4100: ours 100%, Crystal 100%  walkable 1001 / 1002 (only ours 0, only Crystal 1)  Crystal house tiles 105
+   z5    5879 /   5879 /   5879 /   5866 /      0 /      0  CipSoft land 5879: ours 100%, Crystal 100%  walkable 1307 / 1305 (only ours 3, only Crystal 1)  Crystal house tiles 82
+   z6    6854 /   6854 /   6854 /   6854 /      0 /      0  CipSoft land 6853: ours 100%, Crystal 100%  walkable 1081 / 1081 (only ours 0, only Crystal 0)  Crystal house tiles 123
+   z7   23842 /  23842 /  23842 /  23842 /      0 /      0  CipSoft land 15856: ours 100%, Crystal 100%  walkable 8398 / 8398 (only ours 0, only Crystal 0)  Crystal house tiles 35
+   z8    7109 /   7109 /   7109 /   7109 /      0 /      0  walkable 1370 / 1370 (only ours 0, only Crystal 0)
+   Crystal spawns: 317 monsters (Two-Headed Turtle x114, Foam Stalker x42, Parder x32, Jungle Moa x27, Butterfly x17, Sulphur Spouter x15, +17 more); NPCs: Sessek x2, Amra x1, Giri x1, Haani x1, Nipuna x1, Sundara x1, Ziyad x1
+   our spawns:     317 monsters (Two-Headed Turtle x114, Foam Stalker x42, Parder x32, Jungle Moa x27, Butterfly x17, Sulphur Spouter x15, +17 more); NPCs: Amra x1, Giri x1, Haani x1, Nipuna x1, Sessek x1, Sissek x1, Sundara x1, Ziyad x1
+-- area: Tiquanda / Oskayaat  box 32937,32889 - 33117,32999 z0-8
+   z0      11 /     11 /     11 /     11 /      0 /      0  CipSoft land 11: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z1     269 /    269 /    269 /    269 /      0 /      0  CipSoft land 269: ours 100%, Crystal 100%  walkable 91 / 91 (only ours 0, only Crystal 0)
+   z2     416 /    416 /    416 /    415 /      0 /      0  CipSoft land 416: ours 100%, Crystal 100%  walkable 152 / 152 (only ours 0, only Crystal 0)
+   z3     472 /    472 /    472 /    472 /      0 /      0  CipSoft land 473: ours 100%, Crystal 100%  walkable 161 / 161 (only ours 0, only Crystal 0)
+   z4     995 /    995 /    995 /    993 /      0 /      0  CipSoft land 995: ours 100%, Crystal 100%  walkable 390 / 390 (only ours 0, only Crystal 0)
+   z5    1516 /   1516 /   1516 /   1514 /      0 /      0  CipSoft land 1516: ours 100%, Crystal 100%  walkable 322 / 321 (only ours 1, only Crystal 0)
+   z6    2021 /   2021 /   2021 /   2020 /      0 /      0  CipSoft land 2023: ours 100%, Crystal 100%  walkable 341 / 341 (only ours 0, only Crystal 0)
+   z7   19955 /  20091 /  19955 /  19952 /      0 /    136  CipSoft land 8078: ours 98%, Crystal 98%  walkable 7556 / 7556 (only ours 0, only Crystal 0)
+   z8    9535 /   9691 /   9535 /   9524 /      0 /    156  walkable 2589 / 2589 (only ours 0, only Crystal 0)
+   Crystal spawns: 610 monsters (Werecrocodile x60, Stalker x59, Weretiger x50, Cunning Werepanther x47, Werepanther x42, Ghost x40, +30 more); NPCs: Tonar Oskayaat x1
+   our spawns:     295 monsters (Stalker x59, Ghost x40, Vampire x30, Mummy x20, Twisted Shaper x19, Broken Shaper x18, +18 more); NPCs: Tonar Oskayaat x1
+-- area: Tiquanda / Oskayaat Undercity  box 33010,32891 - 33050,32931 z8-10
+   z8    1330 /   1330 /   1330 /   1330 /      0 /      0  walkable 481 / 481 (only ours 0, only Crystal 0)
+   z9    1437 /   1437 /   1437 /   1437 /      0 /      0  walkable 391 / 391 (only ours 0, only Crystal 0)
+   z10   1517 /   1517 /   1517 /   1517 /      0 /      0  walkable 254 / 254 (only ours 0, only Crystal 0)
+   Crystal spawns: 63 monsters (Weretiger x12, Cunning Werepanther x10, White Weretiger x8, Cobra x5, Lion x5, Scorpion x5, +8 more); NPCs: 
+   our spawns:     18 monsters (Lion x5, Skeleton x5, Ghoul x2, Scorpion x2, Snake x2, Larva x1, +1 more); NPCs: 
+-- area: Oramond / Podzilla Maw  box 33788,31962 - 33865,32032 z0-8
+   z4    5460 /   4682 /   4682 /   4380 /    778 /      0  walkable 3500 / 3376 (only ours 124, only Crystal 0)
+   z5    1495 /   1495 /   1495 /   1495 /      0 /      0  CipSoft land 1496: ours 100%, Crystal 100%  walkable 145 / 145 (only ours 0, only Crystal 0)
+   z6    2464 /   2464 /   2464 /   2464 /      0 /      0  CipSoft land 2464: ours 100%, Crystal 100%  walkable 778 / 778 (only ours 0, only Crystal 0)
+   z7    5538 /   5538 /   5538 /   5536 /      0 /      0  CipSoft land 2950: ours 100%, Crystal 100%  walkable 809 / 809 (only ours 0, only Crystal 0)
+   z8    4659 /   4659 /   4659 /   4659 /      0 /      0  walkable 1304 / 1304 (only ours 0, only Crystal 0)
+   Crystal spawns: 7 monsters (Diremaw x5, Deepworm x2); NPCs: 
+   our spawns:     7 monsters (Diremaw x5, Deepworm x2); NPCs: 
+-- area: Zao / Vengoth Mountain Caves  box 32971,31444 - 33024,31519 z1-4
+   z1     446 /    446 /    446 /    446 /      0 /      0  CipSoft land 446: ours 100%, Crystal 100%  walkable 385 / 385 (only ours 0, only Crystal 0)
+   z2    1216 /   1216 /   1216 /   1216 /      0 /      0  CipSoft land 1216: ours 100%, Crystal 100%  walkable 700 / 700 (only ours 0, only Crystal 0)
+   z3    1949 /   1949 /   1949 /   1949 /      0 /      0  CipSoft land 1949: ours 100%, Crystal 100%  walkable 806 / 806 (only ours 0, only Crystal 0)
+   z4    2994 /   2994 /   2994 /   2994 /      0 /      0  CipSoft land 2996: ours 100%, Crystal 100%  walkable 846 / 846 (only ours 0, only Crystal 0)
+   Crystal spawns: 73 monsters (Werewolf x22, Skeleton x19, War Wolf x9, Bat x5, Ghoul x4, Spider x3, +7 more); NPCs: Lazaran x1, Murim x1, Ulala x1
+   our spawns:     73 monsters (Werewolf x22, Skeleton x19, War Wolf x9, Bat x5, Ghoul x4, Spider x3, +7 more); NPCs: Lazaran x1, Murim x1, Ulala x1
+-- area: Roshamuul / Deeper Ingol  box 33732,32523 - 33845,32611 z9-13
+   z9    9582 /   9582 /   9582 /   9582 /      0 /      0  walkable 1911 / 1911 (only ours 0, only Crystal 0)
+   z10   9855 /   9855 /   9855 /   9850 /      0 /      0  walkable 2748 / 2748 (only ours 0, only Crystal 0)
+   z11  10083 /  10083 /  10083 /  10083 /      0 /      0  walkable 3270 / 3270 (only ours 0, only Crystal 0)
+   z12   9062 /   9062 /   9062 /   9062 /      0 /      0  walkable 2734 / 2734 (only ours 0, only Crystal 0)
+   Crystal spawns: 334 monsters (Crape Man x68, Boar Man x63, Harpy x61, Rhindeer x60, Liodile x43, Carnivostrich x39); NPCs: 
+   our spawns:     334 monsters (Crape Man x68, Boar Man x63, Harpy x61, Rhindeer x60, Liodile x43, Carnivostrich x39); NPCs: Vasko x1
+-- area: Roshamuul / Ingol  box 33651,32494 - 33869,32636 z0-10
+   z4     197 /    197 /    197 /    197 /      0 /      0  CipSoft land 197: ours 100%, Crystal 100%  walkable 0 / 0 (only ours 0, only Crystal 0)
+   z5     963 /    963 /    963 /    963 /      0 /      0  CipSoft land 963: ours 100%, Crystal 100%  walkable 435 / 435 (only ours 0, only Crystal 0)
+   z6    1588 /   1588 /   1588 /   1588 /      0 /      0  CipSoft land 1587: ours 100%, Crystal 100%  walkable 255 / 255 (only ours 0, only Crystal 0)
+   z7   31317 /  31317 /  31317 /  31304 /      0 /      0  CipSoft land 13550: ours 100%, Crystal 100%  walkable 10655 / 10655 (only ours 0, only Crystal 0)
+   z8   21810 /  21810 /  21810 /  21810 /      0 /      0  walkable 3687 / 3687 (only ours 0, only Crystal 0)
+   z9   22394 /  22394 /  22394 /  22394 /      0 /      0  walkable 5164 / 5164 (only ours 0, only Crystal 0)
+   z10  21549 /  21549 /  21549 /  21544 /      0 /      0  walkable 7384 / 7384 (only ours 0, only Crystal 0)
+   Crystal spawns: 840 monsters (Crape Man x162, Rhindeer x159, Boar Man x118, Harpy x111, Liodile x99, Carnivostrich x93, +14 more); NPCs: Hawkhurst Ingol x1
+   our spawns:     840 monsters (Crape Man x162, Rhindeer x159, Boar Man x118, Harpy x111, Liodile x99, Carnivostrich x93, +14 more); NPCs: Hawkhurst Ingol x1, Vasko x1
+-- area: Kazordoon / Grotto of the Lost  box 32040,31132 - 32447,31413 z14-15
+   z14  44395 /  44395 /  44395 /  44394 /      0 /      0  walkable 6962 / 6962 (only ours 0, only Crystal 0)
+   z15   6621 /   6621 /   6621 /   6621 /      0 /      0  walkable 1498 / 1498 (only ours 0, only Crystal 0)
+   Crystal spawns: 2130 monsters (Novice Of The Cult x205, Sparkion x157, Reality Reaver x155, Breach Brood x146, Dread Intruder x121, Mammoth x112, +47 more); NPCs: Messenger Of Heaven x2, Baltim x1, Buddel x1, Buddel (Okolnir) x1, Buddel (Tyrsung) x1, Dankwart x1, Eirik x1, Fynn x1, Gelidrazah'S Thirst x1, Jessica x1, Kjesse x1, Lurik x1, +3 more
+   our spawns:     2135 monsters (Novice of the Cult x205, Sparkion x157, Reality Reaver x155, Breach Brood x146, Dread Intruder x121, Mammoth x112, +48 more); NPCs: Messenger of Heaven x2, Baltim x1, Buddel x1, Buddel (Okolnir) x1, Buddel (Tyrsung) x1, Dankwart x1, Eirik x1, Fynn x1, Gelidrazah'S Thirst x1, Jessica x1, Kjesse x1, Lurik x1, +3 more
+-- area: Nostalgia / Temporal Tides  box 33308,30966 - 33348,31006 z14-15
+   Crystal spawns: 0 monsters (); NPCs: 
+   our spawns:     0 monsters (); NPCs: 
+-- area: Roshamuul / The Cube  box 33804,32476 - 33958,32545 z13-15
+   z14   2437 /   2437 /   2437 /   2437 /      0 /      0  walkable 1679 / 1679 (only ours 0, only Crystal 0)  Crystal house tiles 3
+   z15    215 /    215 /    215 /    215 /      0 /      0  walkable 0 / 0 (only ours 0, only Crystal 0)
+   Crystal spawns: 43 monsters (Boar Man x16, Liodile x9, Carnivostrich x8, Crape Man x4, Rhindeer x4, Harpy x2); NPCs: 
+   our spawns:     43 monsters (Boar Man x16, Liodile x9, Carnivostrich x8, Crape Man x4, Rhindeer x4, Harpy x2); NPCs: 
+-- area: Zao / Norcferatu Dungeons  box 32859,31402 - 32968,31523 z9-15
+   z9    3248 /   8727 /   3248 /   3199 /      0 /   5479  walkable 1095 / 2933 (only ours 0, only Crystal 1838)
+   z10   3405 /   8460 /   3359 /   3333 /     46 /   5101  walkable 1250 / 2522 (only ours 0, only Crystal 1272)
+   z11    925 /   5463 /    925 /    925 /      0 /   4538  walkable 0 / 1016 (only ours 0, only Crystal 1016)
+   z12      0 /   2175 /      0 /      0 /      0 /   2175  walkable 0 / 177 (only ours 0, only Crystal 177)
+   z14      0 /   5892 /      0 /      0 /      0 /   5892  walkable 0 / 125 (only ours 0, only Crystal 125)
+   z15      0 /   5089 /      0 /      0 /      0 /   5089  walkable 0 / 1543 (only ours 0, only Crystal 1543)
+   Crystal spawns: 742 monsters (Norcferatu Heartless x87, Norcferatu Nightweaver x76, Vampire Bride x61, Gloom Maw x60, Varg x60, Dworc Shadowstalker x48, +40 more); NPCs: Anaztassja Moroia x5, A Fading Memory x1, A Wandering Soul x1, An Orchish Ancestor Spirit x1
+   our spawns:     342 monsters (Vampire Bride x63, Vampire x44, Haunted Treeling x43, Slime x19, Tarantula x18, Hellspawn x15, +25 more); NPCs: 
+-- area: Kazordoon / Kazordoon Dwarf Mines  box 32387,31886 - 32587,32042 z7-13
+   z7   31557 /  31557 /  31557 /  31550 /      0 /      0  CipSoft land 21818: ours 100%, Crystal 100%  walkable 12729 / 12729 (only ours 0, only Crystal 0)  Crystal house tiles 150
+   z8   28833 /  28833 /  28833 /  28825 /      0 /      0  walkable 5189 / 5189 (only ours 0, only Crystal 0)  Crystal house tiles 140
+   z9   30779 /  30779 /  30779 /  30763 /      0 /      0  walkable 6588 / 6588 (only ours 0, only Crystal 0)
+   z10  29993 /  30290 /  29993 /  29947 /      0 /    297  walkable 5790 / 5790 (only ours 0, only Crystal 0)
+   z11  26567 /  26564 /  26564 /  26533 /      3 /      0  walkable 4647 / 4647 (only ours 0, only Crystal 0)  Crystal house tiles 11
+   z12  25498 /  25498 /  25498 /  25476 /      0 /      0  walkable 4423 / 4423 (only ours 0, only Crystal 0)  Crystal house tiles 11
+   z13  22717 /  22474 /  22474 /  22461 /    243 /      0  walkable 3376 / 3376 (only ours 0, only Crystal 0)
+   Crystal spawns: 1214 monsters (Dwarf Guard x217, Dwarf Soldier x187, Dwarf x113, Rotworm x107, Skeleton x98, Wolf x42, +59 more); NPCs: A Dwarven Ghost x1, Budrik x1, Dronk x1, Jagran x1, Junkar (Robsons) x1, Kevin x1, Lesser Messenger Of Heaven x1, Lunch x1, Melfar x1, Pukosch x1, Riddler x1, Robson x1, +4 more
+   our spawns:     1214 monsters (Dwarf Guard x217, Dwarf Soldier x187, Dwarf x113, Rotworm x107, Skeleton x98, Wolf x42, +59 more); NPCs: A Dwarven Ghost x1, Budrik x1, Dronk x1, Jagran x1, Junkar (Robsons) x1, Kevin x1, Lesser Messenger of Heaven x1, Lunch x1, Melfar x1, Pukosch x1, Riddler x1, Robson x1, +5 more
+
+== G. Content differences where both maps have tiles (blocks with >= 200 shared tiles: 21378)
+compared by item names (id variants such as the 12 shallow-water ids count as equal)
+share of shared tiles whose item set differs, histogram 0-10%..100%: [21292 32 14 3 4 5 1 8 3 10 6]
+Top 20 blocks by number of shared tiles with a different item set (ours -> Crystal):
+ 1. block 32608,32544,11 (near Tiquanda / Banuta label 187): shared 1024, item names differ 996 (ids differ 996), ground id differs 994, only ours 0, only Crystal 0
+    more in Crystal: 50343 ? x281; 50344 ? x189; 50356 ? x172; 103 dirt x60; 28321 tessellated floor x38; 28323 tessellated floor x33
+    more in ours:    1128 mountain x994
+    ground: 1128 mountain -> 50343 ? x281; 1128 mountain -> 50344 ? x189; 1128 mountain -> 50356 ? x172
+ 2. block 32896,31424,7 (Zao / Norcferatu Fortress mask): shared 1024, item names differ 947 (ids differ 968), ground id differs 958, only ours 0, only Crystal 0
+    more in Crystal: 1128 mountain x167; 50815 ? x103; 50820 ? x92; 50817 ? x89; 50816 ? x88; 7062 rock x79
+    more in ours:    4597 shallow water x246; 4598 shallow water x109; 4599 shallow water x93; 4612 shallow water x62; 4611 shallow water x58; 4613 shallow water x55
+    ground: 4597 shallow water -> 1128 mountain x44; 4597 shallow water -> 50820 ? x29; 4597 shallow water -> 50815 ? x29
+ 3. block 32576,32544,11 (Edron / Book World NPC Death 26): shared 1024, item names differ 943 (ids differ 943), ground id differs 923, only ours 0, only Crystal 0
+    more in Crystal: 50343 ? x260; 13775 deep black gap x187; 622 water x139; 103 dirt x58; 50356 ? x54; 4515 grass x32
+    more in ours:    1128 mountain x923
+    ground: 1128 mountain -> 50343 ? x260; 1128 mountain -> 13775 deep black gap x187; 1128 mountain -> 622 water x139
+ 4. block 32576,32576,11 (Edron / Book World NPC Death 28): shared 1017, item names differ 927 (ids differ 927), ground id differs 915, only ours 7, only Crystal 0
+    more in Crystal: 50343 ? x309; 13775 deep black gap x285; 50356 ? x66; 4515 grass x55; 44493 ? x48; 50368 ? x34
+    more in ours:    1128 mountain x922
+    ground: 1128 mountain -> 50343 ? x309; 1128 mountain -> 13775 deep black gap x285; 1128 mountain -> 50356 ? x66
+ 5. block 32544,32544,11 (Edron / Book World NPC Death 17): shared 1024, item names differ 902 (ids differ 902), ground id differs 891, only ours 0, only Crystal 0
+    more in Crystal: 13775 deep black gap x686; 50343 ? x119; 4457 mountain x23; 50356 ? x22; 50623 ? x19; 4461 mountain x17
+    more in ours:    1128 mountain x891
+    ground: 1128 mountain -> 13775 deep black gap x686; 1128 mountain -> 50343 ? x119; 1128 mountain -> 50356 ? x22
+ 6. block 32512,32544,11 (Edron / Book World NPC Quill 18): shared 999, item names differ 845 (ids differ 845), ground id differs 834, only ours 0, only Crystal 25
+    more in Crystal: 13775 deep black gap x414; 4427 earth x128; 9246 earth x105; 50343 ? x69; 50623 ? x30; 50356 ? x28
+    more in ours:    1128 mountain x813
+    ground: 1128 mountain -> 13775 deep black gap x393; 1128 mountain -> 4427 earth x137; 1128 mountain -> 9246 earth x105
+ 7. block 33056,31072,15 (Zao / Razachai mask): shared 1010, item names differ 802 (ids differ 832), ground id differs 582, only ours 0, only Crystal 14
+    more in Crystal: 11213 ? x24; 6288 burning wall x1
+    more in ours:    11278 earth shrine x63; 11158 ? x38; 11279 unknown item x23; 11281 unknown item x19; 11280 unknown item x12; 5062 burning wall x6
+    ground: 11278 earth shrine -> 0 ? x116; 10592 sulphur -> 11278 earth shrine x83; 11278 earth shrine -> 10592 sulphur x62
+ 8. block 32544,32576,11 (Edron / Book World NPC Death 21): shared 868, item names differ 797 (ids differ 797), ground id differs 796, only ours 156, only Crystal 0
+    more in Crystal: 13775 deep black gap x600; 50623 ? x164; 50343 ? x29; 4463 mountain x8; 4458 mountain x7; 4467 mountain x7
+    more in ours:    1128 mountain x952
+    ground: 1128 mountain -> 13775 deep black gap x600; 1128 mountain -> 50623 ? x164; 1128 mountain -> 50343 ? x29
+ 9. block 32608,32576,11 (Edron / Book World NPC Grovebeast 30): shared 991, item names differ 775 (ids differ 775), ground id differs 766, only ours 33, only Crystal 0
+    more in Crystal: 50343 ? x319; 13775 deep black gap x180; 4515 grass x64; 622 water x50; 50356 ? x36; 4460 mountain x24
+    more in ours:    1128 mountain x799
+    ground: 1128 mountain -> 50343 ? x319; 1128 mountain -> 13775 deep black gap x180; 1128 mountain -> 4515 grass x64
+10. block 33024,31072,15 (Zao / Razachai mask): shared 887, item names differ 693 (ids differ 711), ground id differs 462, only ours 0, only Crystal 137
+    more in Crystal: 11213 ? x156
+    more in ours:    11278 earth shrine x95; 11158 ? x32; 11279 unknown item x19; 11281 unknown item x14; 11280 unknown item x7; 7807 large crystal x6
+    ground: 11278 earth shrine -> 0 ? x143; 10592 sulphur -> 11278 earth shrine x60; 11278 earth shrine -> 10592 sulphur x50
+11. block 32512,32192,9 (near Thais / Thais Trolls' Cave label 80): shared 640, item names differ 640 (ids differ 640), ground id differs 640, only ours 384, only Crystal 0
+    more in Crystal: 101 earth x640
+    more in ours:    1128 mountain x623; 4394 rock soil x51; 4406 rock soil x40; 4409 rock soil x34; 4405 rock soil x33; 4402 rock soil x32
+    ground: 1128 mountain -> 101 earth x438; 4394 rock soil -> 101 earth x31; 4406 rock soil -> 101 earth x21
+12. block 32544,32608,11 (Edron / Book World NPC Skullfrost 11): shared 640, item names differ 640 (ids differ 640), ground id differs 640, only ours 384, only Crystal 0
+    more in Crystal: 50623 ? x490; 50343 ? x81; 50356 ? x36; 50496 ? x18; 50505 ? x15; 50503 ? x13
+    more in ours:    1128 mountain x1024
+    ground: 1128 mountain -> 50623 ? x490; 1128 mountain -> 50343 ? x81; 1128 mountain -> 50356 ? x36
+13. block 32544,32192,9 (near Venore / Outlaw Camp label 86): shared 652, item names differ 613 (ids differ 652), ground id differs 652, only ours 372, only Crystal 0
+    more in Crystal: 101 earth x615; 5711 earth x5; 5725 earth x5; 5722 earth x4; 5712 earth x3; 5721 earth x3
+    more in ours:    1128 mountain x475; 4394 rock soil x79; 9246 earth x70; 4402 rock soil x47; 4409 rock soil x47; 4405 rock soil x39
+    ground: 1128 mountain -> 101 earth x342; 4394 rock soil -> 101 earth x43; 9246 earth -> 101 earth x38
+14. block 33056,31104,15 (Zao / Emperor's Castle NPC Awareness Of The Emperor 34): shared 755, item names differ 603 (ids differ 634), ground id differs 422, only ours 0, only Crystal 237
+    more in Crystal: 11213 ? x233; 11278 earth shrine x70; 11158 ? x38; 11279 unknown item x24; 11281 unknown item x19; 11280 unknown item x12
+    more in ours:    11305 unknown item x1; 11154 dragon spike x1; 11300 unknown item x1; 11309 unknown item x1; 6288 burning wall x1
+    ground: 11278 earth shrine -> 10592 sulphur x78; 10592 sulphur -> 11278 earth shrine x69; 11278 earth shrine -> 11281 unknown item x36
+15. block 33088,31072,15 (Zao / Razachai mask): shared 794, item names differ 575 (ids differ 601), ground id differs 347, only ours 0, only Crystal 230
+    more in Crystal: 11213 ? x230; 11309 unknown item x1; 11303 unknown item x1; 11153 dragon spike x1; 11302 unknown item x1
+    more in ours:    11278 earth shrine x46; 21477 lava x16; 7807 large crystal x7; 11299 unknown item x7; 11158 ? x6; 11281 unknown item x4
+    ground: 11278 earth shrine -> 0 ? x92; 10592 sulphur -> 11278 earth shrine x86; 11278 earth shrine -> 10592 sulphur x81
+16. block 32928,31392,7 (Zao / Norcferatu Fortress mask): shared 1024, item names differ 574 (ids differ 819), ground id differs 806, only ours 0, only Crystal 0
+    more in Crystal: 50820 ? x83; 50816 ? x82; 50817 ? x69; 50815 ? x67; 50818 ? x42; 50819 ? x41
+    more in ours:    4597 shallow water x107; 4610 shallow water x60; 4611 shallow water x60; 4614 shallow water x54; 4599 shallow water x51; 4609 shallow water x48
+    ground: 4610 shallow water -> 4598 shallow water x26; 4611 shallow water -> 4599 shallow water x22; 4597 shallow water -> 50816 ? x18
+17. block 32512,32576,11 (Edron / Book World NPC Quill 21): shared 974, item names differ 555 (ids differ 556), ground id differs 549, only ours 18, only Crystal 29
+    more in Crystal: 13775 deep black gap x345; 50623 ? x128; 50343 ? x20; 4460 mountain x11; 4543 gravel x8; 4458 mountain x8
+    more in ours:    1128 mountain x471; 4427 earth x28; 4418 earth x2
+    ground: 1128 mountain -> 13775 deep black gap x279; 1128 mountain -> 50623 ? x121; 4427 earth -> 13775 deep black gap x49
+18. block 32128,32128,10 (Thais / Rookgaard mask): shared 1024, item names differ 528 (ids differ 540), ground id differs 540, only ours 0, only Crystal 0
+    more in Crystal: 101 earth x540
+    more in ours:    351 dirt floor x259; 353 dirt floor x55; 354 dirt floor x52; 355 dirt floor x45; 5559 mossy wall x44; 352 dirt floor x44
+    ground: 351 dirt floor -> 101 earth x259; 0 ? -> 101 earth x73; 353 dirt floor -> 101 earth x55
+19. block 32576,32512,11 (near Venore / Dark Cathedral label 199): shared 512, item names differ 510 (ids differ 510), ground id differs 506, only ours 0, only Crystal 512
+    more in Crystal: 50343 ? x369; 13775 deep black gap x340; 103 dirt x111; 50356 ? x81; 50649 ? x21; 50681 ? x19
+    more in ours:    1128 mountain x490
+    ground: 1128 mountain -> 13775 deep black gap x236; 1128 mountain -> 50343 ? x168; 1128 mountain -> 103 dirt x42
+20. block 32544,32512,11 (near Venore / Dark Cathedral label 212): shared 512, item names differ 509 (ids differ 509), ground id differs 509, only ours 0, only Crystal 501
+    more in Crystal: 13775 deep black gap x775; 50343 ? x140; 103 dirt x44; 50356 ? x26; 50389 ? x15; 33748 ground x12
+    more in ours:    1128 mountain x509
+    ground: 1128 mountain -> 13775 deep black gap x453; 1128 mountain -> 50343 ? x36; 1128 mountain -> 50356 ? x8
+
+Clusters of blocks where >= 25% of shared tiles differ by item names: 15
+ 1. 10515 differing tiles box 32512,32480 - 32671,32639 floors [11]  names: Edron / Book World {NPC Quill 21} (62%); near Tiquanda / Banuta (21%); near Venore / Dark Cathedral (11%); near Vandura / Meriana (4%)
+    preview png/contentcluster-01-32512-32480-11.png
+ 2. 3578 differing tiles box 33024,31072 - 33119,31135 floors [15]  names: Zao / Razachai (69%); Zao / Emperor's Castle {NPC Awareness Of The Emperor 40} (30%)
+    preview png/contentcluster-02-33024-31072-15.png
+ 3. 2322 differing tiles box 32896,31392 - 32959,31455 floors [7]  names: Zao / Norcferatu Fortress (65%); near Yalahar / Yalahar Trade Quarter (34%)
+    preview png/contentcluster-03-32896-31392-7.png
+ 4. 1509 differing tiles box 32512,32160 - 32575,32223 floors [9]  names: near Thais / Thais Trolls' Cave (59%); near Venore / Outlaw Camp (40%)
+    preview png/contentcluster-04-32512-32160-9.png
+ 5. 914 differing tiles box 33216,31200 - 33279,31263 floors [10]  names: Zao / Zao {NPC A Sleeping Dragon 10} (83%); Zao / Muggy Plains (16%)
+    preview png/contentcluster-05-33216-31200-10.png
+ 6. 528 differing tiles box 32128,32128 - 32159,32159 floors [10]  names: Thais / Rookgaard (100%)
+    preview png/contentcluster-06-32128-32128-10.png
+ 7. 508 differing tiles box 32032,32032 - 32063,32063 floors [12]  names: near Thais / Temple of Light (100%)
+    preview png/contentcluster-07-32032-32032-12.png
+ 8. 500 differing tiles box 32608,32640 - 32639,32671 floors [7]  names: Tiquanda / Port Hope Surroundings {NPC Yawno 11} (100%)
+    preview png/contentcluster-08-32608-32640-7.png
+ 9. 474 differing tiles box 33536,31392 - 33567,31423 floors [7]  names: Quirefang / Blue Valley (100%)
+    preview png/contentcluster-09-33536-31392-7.png
+10. 397 differing tiles box 32800,31424 - 32863,31455 floors [9]  names: near Yalahar / Yalahar Trade Quarter (62%); near Yalahar / Isle of Evil (37%)
+    preview png/contentcluster-10-32800-31424-9.png
+11. 337 differing tiles box 33344,31136 - 33375,31167 floors [8]  names: near Zao / Muggy Plains (100%)
+    preview png/contentcluster-11-33344-31136-8.png
+12. 226 differing tiles box 32768,31488 - 32799,31519 floors [9]  names: near Yalahar / Isle of Evil (100%)
+    preview png/contentcluster-12-32768-31488-9.png
+13. 214 differing tiles box 33888,31968 - 33919,31999 floors [4]  names: near Oramond / Oramond Minotaur Camp (100%)
+    preview png/contentcluster-13-33888-31968-4.png
+14. 196 differing tiles box 32960,31392 - 32991,31423 floors [6]  names: Zao / Bloody Tusks {NPC an orchish ancestor spirit 23} (100%)
+    preview png/contentcluster-14-32960-31392-6.png
+15. 186 differing tiles box 34048,32384 - 34079,32415 floors [14]  names: Edron / azzilon - events {NPC Ortelio 26} (100%)
+    preview png/contentcluster-15-34048-32384-14.png
+
+Whole map: item ids used more in Crystal (top 25):
+     4597 shallow water                  +871066 (ours 431743, Crystal 1302809)
+     4602 shallow water                  +88721 (ours 160538, Crystal 249259)
+     4600 shallow water                  +88066 (ours 157949, Crystal 246015)
+     4598 shallow water                  +87348 (ours 285228, Crystal 372576)
+     4599 shallow water                  +75259 (ours 257752, Crystal 333011)
+     4601 shallow water                  +46051 (ours 195580, Crystal 241631)
+    50623 ?                              +19124 (ours 0, Crystal 19124)
+    24749 old tibia item                 +12583 (ours 6403, Crystal 18986)
+      101 earth                          +12574 (ours 2815089, Crystal 2827663)
+     7062 rock                           +8030 (ours 93380, Crystal 101410)
+    13775 deep black gap                 +7556 (ours 36084, Crystal 43640)
+     4427 earth                          +6581 (ours 958509, Crystal 965090)
+     7066 rock                           +4313 (ours 49985, Crystal 54298)
+    50343 ?                              +3994 (ours 0, Crystal 3994)
+     7063 rock                           +3034 (ours 34828, Crystal 37862)
+     7065 rock                           +2917 (ours 34431, Crystal 37348)
+    50344 ?                              +2792 (ours 0, Crystal 2792)
+     2123 fire field                     +2721 (ours 679, Crystal 3400)
+    50816 ?                              +2559 (ours 0, Crystal 2559)
+    50820 ?                              +2505 (ours 0, Crystal 2505)
+    50815 ?                              +2480 (ours 0, Crystal 2480)
+    50817 ?                              +2014 (ours 0, Crystal 2014)
+    50960 ?                              +1821 (ours 0, Crystal 1821)
+    50356 ?                              +1721 (ours 0, Crystal 1721)
+    11213 ?                              +1613 (ours 5941, Crystal 7554)
+Whole map: item ids used more in ours (top 25):
+     4610 shallow water                  -94062 (ours 94063, Crystal 1)
+     4614 shallow water                  -83579 (ours 83579, Crystal 0)
+     4613 shallow water                  -82645 (ours 82645, Crystal 0)
+     4609 shallow water                  -81316 (ours 81317, Crystal 1)
+     4612 shallow water                  -80595 (ours 80595, Crystal 0)
+     4611 shallow water                  -80413 (ours 80415, Crystal 2)
+     1128 mountain                       -13482 (ours 3338645, Crystal 3325163)
+    45490 ?                              -5533 (ours 10207, Crystal 4674)
+     2118 fire field                     -2706 (ours 2706, Crystal 0)
+    44353 ?                              -2644 (ours 7861, Crystal 5217)
+    48474 ?                              -2438 (ours 3850, Crystal 1412)
+    49330 dark floor                     -2023 (ours 2966, Crystal 943)
+    12370 ?                              -1911 (ours 6574, Crystal 4663)
+      351 dirt floor                     -1464 (ours 241474, Crystal 240010)
+     5639 stone wall                     -1345 (ours 17112, Crystal 15767)
+     2119 fire field                     -1319 (ours 1319, Crystal 0)
+     5641 stone wall                     -1199 (ours 16915, Crystal 15716)
+     2120 fire field                     -1164 (ours 1164, Crystal 0)
+     5640 stone wall                     -1133 (ours 15342, Crystal 14209)
+      629 shallow water                  -1060 (ours 13550, Crystal 12490)
+     5638 stone wall                     -989 (ours 15746, Crystal 14757)
+     4809 shallow water                  -643 (ours 643, Crystal 0)
+      352 dirt floor                     -616 (ours 114889, Crystal 114273)
+     5630 dirt wall                      -554 (ours 9439, Crystal 8885)
+     2127 poison gas                     -538 (ours 538, Crystal 0)
+item ids used only by Crystal: 850; only by ours: 82
+
+== H. summer-update-2025.otbm: 286241 tiles in 10 clusters
+    columns: tiles | ours: tile present / same item names | Crystal 4.1.7: present / same names | walkable tiles: total, not walkable/missing in ours, in neither map | z0-7 tiles on CipSoft 15.11 land (of those missing in ours)
+ 1. 93280 tiles box 32768,31328 - 32991,31551 floors [0 1 2 3 4 5 6 7 8 9 10 11 12 14 15] | ours 19% / 15% | Crystal 99% / 85% | walkable 24093, not walkable in ours 21390, in neither map 1800 | CipSoft land 16494 (7799 missing in ours) | near Yalahar / Yalahar Trade Quarter (44%); Zao / Norcferatu Fortress {NPC Anaztassja Moroia 37} (15%); Zao / Norcferatu Dungeons {NPC Anaztassja Moroia 33} (11%); Zao / Vengoth {NPC A Wandering Soul 38} (10%)
+    preview png/extra-summer-update-2025-01-32792-31350.png floors [8 9 10] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 2. 80806 tiles box 32480,32480 - 32703,32671 floors [7 8 9 10 11 12 13] | ours 52% / 35% | Crystal 94% / 78% | walkable 16179, not walkable in ours 11132, in neither map 1234 | CipSoft land 0 (0 missing in ours) | near Tiquanda / Port Hope City (25%); near Tiquanda / Banuta (19%); near Venore / Dark Cathedral (18%); near Vandura / Meriana (17%)
+    preview png/extra-summer-update-2025-02-32506-32496.png floors [9 10 11] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 3. 67767 tiles box 33152,31744 - 33471,31903 floors [0 1 2 3 4 5 6 7 8 9 10 11 12] | ours 59% / 50% | Crystal 59% / 50% | walkable 15237, not walkable in ours 4028, in neither map 4028 | CipSoft land 14596 (86 missing in ours) | near Edron / Stonehome (59%); Edron / Edron Castle {NPC Thomas 28} (25%); Edron / Edron Surroundings {NPC Telas Golem 36} (8%); near Oramond / Rathleton Slum (4%)
+    preview png/extra-summer-update-2025-03-33166-31757.png floors [9 10 11] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 4. 16875 tiles box 32320,31712 - 32607,31839 floors [1 2 3 4 5 6 7 8 9 10 11] | ours 75% / 71% | Crystal 75% / 70% | walkable 7618, not walkable in ours 458, in neither map 458 | CipSoft land 12061 (295 missing in ours) | Carlin / Carlin City {NPC Percybald 21} (36%); Kazordoon / Femor Hills (30%); Carlin / Carlin Surroundings {NPC Huntsman 39} (19%); Ab'Dendriel / Ab'Dendriel Surroundings {NPC Benevola 18} (7%)
+    preview png/extra-summer-update-2025-04-32333-31733.png floors [8 9 10] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 5. 12553 tiles box 32128,32800 - 32351,32927 floors [0 1 2 3 4 5 6 7 12 13 14 15] | ours 40% / 40% | Crystal 40% / 40% | walkable 3674, not walkable in ours 1151, in neither map 1151 | CipSoft land 3741 (1 missing in ours) | Vandura / Liberty Bay City {NPC Evan 34} (56%); Vandura / Liberty Bay Surroundings (26%); near Vandura / Vandura Quara Caves (16%); near Vandura / Liberty Bay City (0%)
+    preview png/extra-summer-update-2025-05-32141-32814.png floors [13 14 15] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 6. 7341 tiles box 32768,31200 - 32863,31295 floors [0 1 2 3 4 5 6 7] | ours 94% / 89% | Crystal 94% / 89% | walkable 3477, not walkable in ours 60, in neither map 60 | CipSoft land 7061 (408 missing in ours) | Yalahar / Yalahar Centre {NPC Chuckles 34} (93%); Yalahar / Yalahar Trade Quarter {NPC Julius 15} (6%)
+    preview png/extra-summer-update-2025-06-32771-31203.png floors [5 6 7] (columns: ours | summer-update-2025 | diff | CipSoft)
+ 7. 5901 tiles box 32928,32000 - 33023,32063 floors [0 1 2 3 4 5 6 7] | ours 100% / 96% | Crystal 100% / 96% | walkable 2350, not walkable in ours 76, in neither map 76 | CipSoft land 5515 (3 missing in ours) | Venore / Venore City {NPC Yberius 32} (93%); Venore / Venore Surroundings {NPC George the boyscout 24} (4%); near Venore (2%)
+ 8. 1715 tiles box 32160,31392 - 32223,31455 floors [2 3 4 5 6 7] | ours 100% / 100% | Crystal 100% / 100% | walkable 544, not walkable in ours 0, in neither map 0 | CipSoft land 1673 (0 missing in ours) | Hrodmir / Okolnir {NPC Buddel 32} (61%); near Hrodmir / Okolnir (38%)
+ 9. 2 tiles box 32608,31872 - 32639,31903 floors [11 13] | ours 100% / 100% | Crystal 100% / 100% | walkable 2, not walkable in ours 0, in neither map 0 | CipSoft land 0 (0 missing in ours) | Kazordoon / Kazordoon City {NPC Xelvar 27} (50%); Kazordoon / Kazordoon Surroundings (50%)
+10. 1 tiles box 33600,31424 - 33631,31455 floors [4] | ours 100% / 100% | Crystal 100% / 100% | walkable 1, not walkable in ours 0, in neither map 0 | CipSoft land 1 (0 missing in ours) | Quirefang / Blue Valley (100%)
+
+== H. blue_valley.otbm: 22802 tiles in 2 clusters
+    columns: tiles | ours: tile present / same item names | Crystal 4.1.7: present / same names | walkable tiles: total, not walkable/missing in ours, in neither map | z0-7 tiles on CipSoft 15.11 land (of those missing in ours)
+ 1. 22456 tiles box 33504,31392 - 33695,31519 floors [1 2 3 4 5 6 7] | ours 100% / 98% | Crystal 87% / 82% | walkable 6567, not walkable in ours 27, in neither map 4 | CipSoft land 22130 (86 missing in ours) | Quirefang / Blue Valley {NPC Enpa-Deia Pema 14} (94%); near Krailos / Krailos Ruins (4%); near Quirefang / Hive Pyramids (0%); near Quirefang / Gray Beach (0%)
+    preview png/extra-blue_valley-01-33531-31397.png floors [3 6 7] (columns: ours | blue_valley | diff | CipSoft)
+ 2. 346 tiles box 32160,32288 - 32223,32319 floors [6] | ours 100% / 97% | Crystal 100% / 98% | walkable 191, not walkable in ours 0, in neither map 0 | CipSoft land 346 (0 missing in ours) | Thais / Adventurers' Guild {NPC Kepar 18} (100%)
+
+== H. newheaven.otbm: 21637 tiles in 1 clusters
+    columns: tiles | ours: tile present / same item names | Crystal 4.1.7: present / same names | walkable tiles: total, not walkable/missing in ours, in neither map | z0-7 tiles on CipSoft 15.11 land (of those missing in ours)
+ 1. 21637 tiles box 32480,32384 - 32671,32543 floors [4 5 6 7 8 9 10] | ours 66% / 22% | Crystal 66% / 22% | walkable 4725, not walkable in ours 4709, in neither map 4709 | CipSoft land 0 (0 missing in ours) | near Venore / Dark Cathedral (85%); near Thais / Thais Trolls' Cave (11%); near Vandura / Meriana (1%); Edron / Book World {NPC Quill 30} (1%)
+    preview png/extra-newheaven-01-32500-32401.png floors [5 6 7] (columns: ours | newheaven | diff | CipSoft)
+
+== H. winter-update-2025.otbm: 137734 tiles in 14 clusters
+    columns: tiles | ours: tile present / same item names | Crystal 4.1.7: present / same names | walkable tiles: total, not walkable/missing in ours, in neither map | z0-7 tiles on CipSoft 15.11 land (of those missing in ours)
+ 1. 59859 tiles box 32672,31424 - 33023,31807 floors [6 7 9 10 11 13 14 15] | ours 5% / 4% | Crystal 5% / 4% | walkable 7930, not walkable in ours 7639, in neither map 7639 | CipSoft land 31 (0 missing in ours) | near Ab'Dendriel / Draconia (39%); near Kazordoon / Orc Lands (20%); Kazordoon / Orc Lands (13%); Zao / Vengoth (6%)
+    preview png/extra-winter-update-2025-01-32700-31444.png floors [11 13 15] (columns: ours | winter-update-2025 | diff | CipSoft)
+ 2. 58036 tiles box 33760,32064 - 33951,32287 floors [0 1 2 3 4 5 6 7 8] | ours 0% / 0% | Crystal 36% / 10% | walkable 15577, not walkable in ours 15577, in neither map 15577 | CipSoft land 0 (0 missing in ours) | outside CipSoft data (69%); near Oramond / Oramond Minotaur Camp (13%); near Roshamuul / Upper Roshamuul (9%); near Oramond / Oramond Marshes (7%)
+    preview png/extra-winter-update-2025-02-33761-32085.png floors [6 7 8] (columns: ours | winter-update-2025 | diff | CipSoft)
+ 3. 17056 tiles box 32320,32416 - 32479,32543 floors [0 1 2 3 4 5 6 7] | ours 100% / 97% | Crystal 100% / 97% | walkable 6638, not walkable in ours 8, in neither map 8 | CipSoft land 15751 (14 missing in ours) | Vandura / Bounac {NPC Bounac Guard 35} (98%); near Vandura / Meriana (0%); Vandura / Meriana {NPC Chondur 22} (0%)
+    preview png/extra-winter-update-2025-03-32351-32440.png floors [5 6 7] (columns: ours | winter-update-2025 | diff | CipSoft)
+ 4. 1815 tiles box 33024,32672 - 33087,32735 floors [0 1 2 3 4] | ours 100% / 98% | Crystal 100% / 98% | walkable 575, not walkable in ours 9, in neither map 9 | CipSoft land 1815 (0 missing in ours) | Tiquanda / Kha'zeel Mountains (71%); Southern Darama / Kha'zeel Dragon Lairs (28%); Southern Darama / Southern Darama Desert (0%)
+    preview png/extra-winter-update-2025-04-33040-32675.png floors [2 3 4] (columns: ours | winter-update-2025 | diff | CipSoft)
+ 5. 338 tiles box 32736,32288 - 32767,32319 floors [12] | ours 86% / 70% | Crystal 86% / 70% | walkable 89, not walkable in ours 14, in neither map 14 | CipSoft land 0 (0 missing in ours) | Venore / Plains of Havoc (100%)
+ 6. 291 tiles box 32256,32096 - 32287,32159 floors [9] | ours 95% / 79% | Crystal 95% / 79% | walkable 20, not walkable in ours 18, in neither map 18 | CipSoft land 0 (0 missing in ours) | Thais / Thais Surroundings (100%)
+ 7. 112 tiles box 33088,32800 - 33119,32895 floors [0 1 2 3] | ours 100% / 100% | Crystal 100% / 100% | walkable 37, not walkable in ours 0, in neither map 0 | CipSoft land 112 (0 missing in ours) | near Southern Darama / Ankrahmun City (66%); Southern Darama / Ankrahmun City (33%)
+ 8. 97 tiles box 33632,31392 - 33663,31423 floors [15] | ours 45% / 0% | Crystal 45% / 0% | walkable 58, not walkable in ours 58, in neither map 58 | CipSoft land 0 (0 missing in ours) | near Quirefang / Hive Pyramids (100%)
+ 9. 84 tiles box 32128,31424 - 32159,31487 floors [7] | ours 100% / 92% | Crystal 100% / 92% | walkable 34, not walkable in ours 0, in neither map 0 | CipSoft land 35 (0 missing in ours) | Hrodmir / Okolnir (83%); near Hrodmir / Okolnir (16%)
+10. 34 tiles box 32320,31104 - 32351,31135 floors [0 1 2 4] | ours 100% / 100% | Crystal 100% / 100% | walkable 0, not walkable in ours 0, in neither map 0 | CipSoft land 34 (0 missing in ours) | near Hrodmir / Nibelor (100%)
+11. 8 tiles box 32288,32192 - 32319,32223 floors [0 1 2] | ours 100% / 100% | Crystal 100% / 100% | walkable 0, not walkable in ours 0, in neither map 0 | CipSoft land 8 (0 missing in ours) | near Thais / Thais City (100%)
+12. 2 tiles box 32928,32000 - 32991,32031 floors [0] | ours 100% / 100% | Crystal 100% / 100% | walkable 0, not walkable in ours 0, in neither map 0 | CipSoft land 2 (0 missing in ours) | near Venore (100%)
+13. 1 tiles box 32128,32896 - 32159,32927 floors [7] | ours 100% / 0% | Crystal 100% / 0% | walkable 0, not walkable in ours 0, in neither map 0 | CipSoft land 1 (0 missing in ours) | Vandura / Treasure Island {NPC John 10} (100%)
+14. 1 tiles box 31936,31040 - 31967,31071 floors [6] | ours 100% / 0% | Crystal 100% / 0% | walkable 0, not walkable in ours 0, in neither map 0 | CipSoft land 0 (0 missing in ours) | Secret Area / Secret Subarea {NPC Captain Haba 11} (100%)
+
+== I1. Land in Crystal 4.1.7 but not in main (removed in main): 1 clusters, 53 tiles
+ 1. 53 tiles box 32832,31232 - 32863,31263 floors [10 11]  names: Yalahar / Yalahar Centre (100%)
+
+== I2. Land in Crystal main but not in 4.1.7 (added in main): 20 clusters, 191730 tiles
+ 1. 55850 tiles box 32704,31424 - 32991,31807 floors [9 10 11 13 14 15]  names: near Ab'Dendriel / Draconia (37%); near Kazordoon / Orc Lands (21%); Kazordoon / Orc Lands (14%); Zao / Vengoth (6%)
+ 2. 45696 tiles box 32608,30944 - 32959,31391 floors [8 9 10 11 12]  names: Yalahar / Yalahar Arena Quarter {NPC Tamerin 29} (13%); Yalahar / Yalahar Centre (12%); Yalahar / Yalahar Alchemist Quarter (10%); Yalahar / Yalahar Trade Quarter (10%)
+ 3. 37088 tiles box 33760,32064 - 33951,32287 floors [0 1 2 3 4 5 6 8]  names: outside CipSoft data (69%); near Oramond / Oramond Minotaur Camp (15%); near Roshamuul / Upper Roshamuul (8%); near Oramond / Oramond Marshes (6%)
+ 4. 16783 tiles box 31872,31840 - 31999,31999 floors [3 4 5 6 8 9]  names: near Dawnport / Dawnport Centre (52%); near Thais / Temple of Light (38%); Dawnport / Dawnport Underground Dungeons {NPC Woblin 38} (9%)
+ 5. 14859 tiles box 32384,32608 - 32543,32703 floors [11 12 13 14 15]  names: near Vandura / Vandura Cultist Hideout (65%); near Vandura / Meriana (24%); Vandura / Meriana (10%); near Tiquanda / Port Hope City (0%)
+ 6. 7245 tiles box 32512,32384 - 32639,32543 floors [4 5 6 8 9 10]  names: near Venore / Dark Cathedral (91%); Edron / Book World {NPC Quill 30} (4%); near Thais / Thais Trolls' Cave (1%); near Vandura / Meriana (1%)
+ 7. 6699 tiles box 33472,32672 - 33567,32767 floors [4 5 6 8]  names: near Roshamuul / Lower Roshamuul (64%); outside CipSoft data (35%)
+ 8. 4422 tiles box 992,992 - 1087,1119 floors [5 6 7]  names: outside CipSoft data (100%)
+ 9. 1252 tiles box 32864,32832 - 32991,32959 floors [9 10 12]  names: near Tiquanda / Medusa Tower (30%); near Tiquanda / Oskayaat (29%); Tiquanda / Chor (27%); Tiquanda / Oskayaat (7%)
+10. 1018 tiles box 32224,32192 - 32319,32351 floors [8]  names: Thais / Thais City {NPC Partos 31} (92%); Thais / Thais Surroundings (5%); near Thais / Adventurers' Guild (1%)
+11. 215 tiles box 33216,32480 - 33247,32511 floors [12]  names: Northern Darama / Darashia City (100%)
+12. 159 tiles box 32576,32608 - 32607,32639 floors [8]  names: near Tiquanda / Port Hope City (100%)
+13. 97 tiles box 33312,32800 - 33343,32831 floors [12]  names: near Southern Darama / Ankrahmun City (100%)
+14. 93 tiles box 33184,32576 - 33247,32607 floors [12]  names: Southern Darama / Southern Darama Desert (100%)
+15. 58 tiles box 33024,32896 - 33055,32927 floors [11]  names: Tiquanda / Oskayaat (100%)
+16. 53 tiles box 33632,31392 - 33663,31423 floors [15]  names: near Quirefang / Hive Pyramids (100%)
+17. 49 tiles box 32832,32832 - 32863,32863 floors [9]  names: Tiquanda / Port Hope Surroundings (100%)
+18. 48 tiles box 32736,32288 - 32767,32319 floors [12]  names: Venore / Plains of Havoc (100%)
+19. 30 tiles box 33024,32064 - 33055,32095 floors [12]  names: Venore / Venore Corym Dungeons {NPC Corym Ratter 12} (100%)
+20. 16 tiles box 32256,32096 - 32287,32127 floors [9]  names: Thais / Thais Surroundings (100%)
+4.1.7 vs main: tiles in both 18800491, identical item sets 18749055 (100%)
+
+== J. CipSoft NPC positions with no tile in ours: which other maps have a tile there
+   Agostina                   33203,32963,10 Southern Darama / Ankrahmun City         in: 
+   Alberto                    32816,31812,12 Kazordoon / Kazordoon City               in: 
+   Dread Guardian             32888,31534,10 The Void / The Dark Void                 in: 
+   Eclesius                   32291,32294,10 Thais / Thais Surroundings               in: 
+   Emilio                     33489,31815,9  Edron / Edron Castle                     in: 
+   Lucius                     31972,32045,6  Thais / Temple of Light                  in: 
+   Fabiana                    33539,31698,9  Oramond / Rathleton City                 in: 
+   Ghost Captain              32169,32305,8  Thais / Thais Underground                in: 
+   Ghost Captain              32214,32312,11 Thais / Thais Underground                in: 
+   Jimmy                      32857,31383,6  Yalahar / Yalahar Trade Quarter          in: 
+   Lorenzo                    32297,32203,11 Thais / Thais City                       in: 
+   Menesto                    32076,31846,13 Dawnport / Dawnport Centre               in: 
+   Morax                      33670,32217,15 Roshamuul / Roshamuul                    in: 
+   Planestrider               33938,32496,14 Roshamuul / The Cube                     in: 
+   deepling idol              33824,32525,14 Roshamuul / The Cube                     in: 
+   A Runaway Goblin           33523,31669,8  Krailos / Krailos Steppe                 in: 
+   A Sleeping Dragon          33242,31213,10 Zao / Zao                                in: crystal-4.1.7, crystal-main-world
+   Telas                      33273,31788,9  Edron / Edron Surroundings               in: 
+   Gnomnerdia                 32060,31393,15 Kazordoon / Grotto of the Lost           in: 
+   GNOPS Member               32427,31152,15 Kazordoon / Grotto of the Lost           in: 
+   GNOPS Member               32424,31111,15 Kazordoon / Dwelling of the Forgotten    in: 
+   MUD                        33328,30986,15 Nostalgia / Temporal Tides               in: 
+   Airclairebear              33394,31419,15 Boss Lairs / Boss Lairs                  in: 
+   Cheaty                     33424,31505,15 Boss Lairs / Boss Lairs                  in: 
+   Anaztassja Moroia          33268,31787,8  Edron / Edron                            in: 
+   Ghouliver                  33270,31784,8  Edron / Edron                            in: 
+   an orchish ancestor spirit 32956,31420,6  Zao / Bloody Tusks                       in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Quill                      32541,32519,8  Edron / Book World                       in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Anaztassja Moroia          32897,31422,12 Zao / Norcferatu Dungeons                in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Anaztassja Moroia          32915,31445,6  Zao / Norcferatu Fortress                in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Anaztassja Moroia          32879,31436,10 Zao / Norcferatu Dungeons                in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Anaztassja Moroia          32943,31503,14 Zao / Norcferatu Dungeons                in: crystal-4.1.7, summer-update-2025, crystal-main-world
+   Anaztassja Moroia          32948,31462,15 Zao / Norcferatu Dungeons                in: crystal-4.1.7, summer-update-2025, crystal-main-world
+
+== K1. NPC names placed in Crystal's world-npc.xml but not in ours (968 Crystal names, 1000 ours)
+count: 11
+name | positions | area | in CipSoft map.dat | our tile there | Crystal Lua (file) | our Lua by name | our file of same name
+A Fading Memory | 32952,31440,3 | Zao / Vengoth | yes | yes | npc\a_fading_memory.lua | yes | yes
+A Wandering Soul | 32914,31490,7 | Zao / Vengoth | yes | yes | npc\a_wandering_soul.lua | no | no
+An Orchish Ancestor Spirit | 32956,31420,6 | Zao / Bloody Tusks | yes | no | npc\an_orchish_ancestor_spirit.lua | no | no
+Anaztassja Moroia | 32914,31444,6 32881,31437,10 32898,31421,12 +2 | Zao / Norcferatu Fortress | yes | no | npc\anaztassja_moroia.lua | no | no
+Awareness Of The Emperor | 33062,31153,15 | Zao / Emperor's Castle | yes | yes | npc\awareness_of_the_emperor.lua | no | no
+Bounac Guard | 32401,32479,4 | Vandura / Bounac | yes | yes | npc\bounac_guard.lua | no | no
+Elgar | 32070,32335,7 | near Thais / Travora | no | yes | npc\elgar.lua | yes | yes
+Innkeeper Alphonse | 32417,32500,7 | Vandura / Bounac | yes | yes | npc\innkeeper_alphonse.lua | no | no
+Ortelio | 33874,32407,8 | near Roshamuul | yes | yes | npc\ortelio.lua | no | no
+Quill | 32538,32574,11 | Edron / Book World | yes | yes | npc\quill.lua | no | no
+The Forgemaster | 34068,32333,14 | Edron / azzilon - events | yes | yes | npc\the_forgemaster.lua | no | no
+
+NPC names placed in ours but not in Crystal: 43: Awarness Of The Emperor (33062,31153,15); Bambi Bonecrusher (32341,31749,7); Barney (32142,32926,7); Bodh The Kan (33573,31453,7); Boveas (32431,32089,15); Cerebrir (32726,32738,11); Chesa The Guardian (33606,31459,6); Coltrayne (32056,31881,5); Dajcho The Monk (33652,31454,7); Dhar-Enpa Rahng (33544,31447,5); Domizian (33262,32463,6); Dr Merlay (33579,31864,12); Dreadeye (32803,31572,14); Dregor (33539,31950,14); Eathar (33536,31948,13); Eranth (32121,32953,7); Gnomfurry (33529,32902,14); Gnomincia (32979,31868,9); Guardian of the Deep Seas (33547,31632,14); Guide Kunibert (33493,31983,7); Harkath Bloodblade (32342,32184,7); Heliodor (33135,32326,12); Hexel (33558,31945,14); Jean Claude (33006,32053,6); Jossel (33566,31948,13); Klesar (33542,31947,14); Maeryn (33331,31686,7); Milos (33259,31826,3); Mr Brandon (33548,31864,7); Nicholas (33640,31898,5); Normod (33550,31939,14); Orion (32203,32300,6); Paolo (32159,32965,7); Peremin (33550,31963,14); Prisoner (32315,32273,9); Rhargu (33171,32536,12); Saih The Guardian (33601,31459,6); Scutty (32577,31915,12); Sissek (33794,32755,5); Sylvester (32897,32145,4); Uzon Back (32661,31915,0); Vasko (33783,32571,8); a Skull (33165,32492,11)
+
+== K2. Monster names spawned by Crystal but never by us
+   Iks Yapunac x307 first 34071,31645,9 (near Kilmaresh) | our monster Lua: yes | Crystal Lua: yes
+   Bulltaur Alchemist x138 first 32874,32353,8 (near Northern Darama / Drefia) | our monster Lua: yes | Crystal Lua: yes
+   Bulltaur brute x135 first 32878,32325,8 (near Venore / Venore Southern Swamp) | our monster Lua: yes | Crystal Lua: yes
+   Norcferatu Heartless x120 first 32909,31418,1 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Bulltaur Forgepriest x120 first 32884,32322,8 (near Venore / Venore Southern Swamp) | our monster Lua: yes | Crystal Lua: yes
+   Dworc Shadowstalker x116 first 32912,31431,3 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Gloom Maw x107 first 32928,31415,1 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Norcferatu Nightweaver x106 first 32910,31413,1 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Orclops Bloodbreaker x104 first 32930,31418,1 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Werecrocodile x102 first 33010,32923,4 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Lion Hydra x90 first 32589,32509,10 (near Venore / Dark Cathedral) | our monster Lua: no | Crystal Lua: yes
+   Varg x84 first 32914,31413,1 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Bluebeak x81 first 32591,32510,10 (near Venore / Dark Cathedral) | our monster Lua: no | Crystal Lua: yes
+   Werepanther x75 first 33017,32952,4 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Crusader x67 first 32581,32507,11 (near Venore / Dark Cathedral) | our monster Lua: no | Crystal Lua: yes
+   Headwalker x62 first 32586,32510,11 (near Venore / Dark Cathedral) | our monster Lua: no | Crystal Lua: yes
+   Weretiger x50 first 33017,32947,4 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Cunning Werepanther x48 first 33020,32917,8 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Feral Werecrocodile x38 first 32948,32929,8 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Hawk Hopper x37 first 32521,32516,9 (near Vandura / Meriana) | our monster Lua: no | Crystal Lua: yes
+   Bramble Wyrmling x37 first 32542,32514,9 (near Venore / Dark Cathedral) | our monster Lua: no | Crystal Lua: yes
+   White Weretiger x25 first 33030,32906,8 (Tiquanda / Oskayaat) | our monster Lua: yes | Crystal Lua: yes
+   Digestive Ooze x13 first 32911,31499,15 (Zao / Vengoth) | our monster Lua: no | Crystal Lua: yes
+   Dark Soul x10 first 33029,31909,14 (near Edron / Edron Goblin Den) | our monster Lua: yes | Crystal Lua: yes
+   Sugar Cube Worker x10 first 33361,32117,7 (Feyrist / Candia) | our monster Lua: yes | Crystal Lua: yes
+   Crusader Guardian x9 first 32671,32539,11 (near Tiquanda / Banuta) | our monster Lua: no | Crystal Lua: yes
+   Vampiric Essence x4 first 32912,31455,15 (Zao / Norcferatu Dungeons) | our monster Lua: no | Crystal Lua: yes
+   Vampire Bat x3 first 32912,31462,15 (Zao / Norcferatu Dungeons) | our monster Lua: no | Crystal Lua: yes
+   Imp Minion x2 first 34024,32329,14 (Edron / azzilon - events) | our monster Lua: no | Crystal Lua: yes
+   Norcferatu Minion x2 first 32909,31403,15 (near Yalahar / Yalahar Trade Quarter) | our monster Lua: no | Crystal Lua: yes
+   Blind Monstrosity x1 first 32912,31420,5 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Norcferatu Abomination x1 first 32910,31405,15 (near Yalahar / Yalahar Trade Quarter) | our monster Lua: no | Crystal Lua: yes
+   Vladrukh x1 first 32912,31463,15 (Zao / Norcferatu Dungeons) | our monster Lua: no | Crystal Lua: yes
+   Blood Totem x1 first 32928,31418,5 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Lacewing Moth x1 first 33718,32193,7 (near Roshamuul / Upper Roshamuul) | our monster Lua: yes | Crystal Lua: yes
+   Blood Guardian x1 first 32913,31427,7 (Zao / Norcferatu Fortress) | our monster Lua: no | Crystal Lua: yes
+   Vampiric Flesh x1 first 32940,31501,15 (Zao / Norcferatu Dungeons) | our monster Lua: no | Crystal Lua: yes
+Monster names spawned by us but not by Crystal: 17: Brown Horse x3; Chocolate Blob x7; Crustacea Gigantica x2; Crystal Wolf x5; Dire Penguin x6; Glooth Bomb x1; Jailer x1; Pink Butterfly x2; Purple Butterfly x4; Rabid Wolf x11; Ragged Rabid Wolf x2; Sugar Daddy x1; Thornfire Wolf x5; Trollwut x1; Walker x56; Water Buffalo x22; White Deer x42
+
+== K3. Monster spawn areas only in Crystal (blocks with >= 3 Crystal monsters and none of ours): 18 clusters, 2202 monsters
+ 1. 602 monsters box 32800,31360 - 32991,31455 floors [1 2 3 4 5 6 7 8 9 10 11 15] | Dworc Shadowstalker x113, Norcferatu Heartless x110, Gloom Maw x104, Norcferatu Nightweaver x101, Orclops Bloodbreaker x100, Varg x78, Norcferatu Minion x2, Tarantula x2, +6 more | our tile under 9% of them
+    names: near Yalahar / Yalahar Trade Quarter (50%); Zao / Norcferatu Fortress {NPC Anaztassja Moroia 37} (29%); Zao / Norcferatu Dungeons {NPC Anaztassja Moroia 28} (8%); near Yalahar / Yalahar Factory Quarter (6%)
+ 2. 395 monsters box 32896,32896 - 33087,33023 floors [4 7 8 9] | Werecrocodile x101, Werepanther x74, Cunning Werepanther x48, Weretiger x48, Feral Werecrocodile x38, White Weretiger x25, Scorpion x21, Cobra x12, +5 more | our tile under 100% of them
+    names: near Tiquanda / Oskayaat (54%); Tiquanda / Oskayaat {NPC Tonar 28} (32%); Tiquanda / Oskayaat Undercity {NPC Niral 40} (13%)
+ 3. 392 monsters box 32768,32320 - 32959,32447 floors [8 9] | Bulltaur Alchemist x138, Bulltaur brute x134, Bulltaur Forgepriest x120 | our tile under 100% of them
+    names: near Northern Darama / Drefia (38%); near Tiquanda / Banuta (36%); near Venore / Plains of Havoc (12%); near Venore / Venore Southern Swamp (5%)
+ 4. 377 monsters box 32512,32480 - 32671,32639 floors [9 10 11 14] | Lion Hydra x88, Bluebeak x77, Crusader x67, Headwalker x62, Bramble Wyrmling x37, Hawk Hopper x37, Crusader Guardian x6, Icecold Book x5, +2 more | our tile under 27% of them
+    names: near Vandura / Meriana (29%); near Tiquanda / Port Hope City (24%); near Tiquanda / Banuta (23%); near Venore / Dark Cathedral (11%)
+ 5. 245 monsters box 33952,31424 - 34111,31679 floors [10 11] | Iks Yapunac x253 | our tile under 100% of them
+    names: near Kilmaresh (90%); outside CipSoft data (9%)
+ 6. 71 monsters box 32992,32512 - 33119,32575 floors [10] | Larva x34, Ancient Scarab x25, Scarab x13 | our tile under 100% of them
+    names: near Tiquanda / Forbidden Lands of Tiquanda (32%); Tiquanda / Kha'zeel Mountains (22%); near Northern Darama / Ashta'daramai (19%); Northern Darama / Ashta'daramai (12%)
+ 7. 47 monsters box 34016,31680 - 34111,31743 floors [9] | Iks Yapunac x47 | our tile under 100% of them
+    names: outside CipSoft data (57%); near Kilmaresh (42%)
+ 8. 21 monsters box 32896,31456 - 32959,31551 floors [15] | Digestive Ooze x13, Vampire Bat x3, Vampiric Essence x3, Vampiric Flesh x1, Vladrukh x1 | our tile under 0% of them
+    names: Zao / Vengoth (66%); Zao / Norcferatu Dungeons {NPC Anaztassja Moroia 37} (33%)
+ 9. 10 monsters box 33024,31904 - 33055,31935 floors [14] | Dark Soul x10 | our tile under 100% of them
+    names: near Edron / Edron Goblin Den (100%)
+10. 9 monsters box 33216,30976 - 33247,31007 floors [14] | Dragolisk x3, Mega Dragon x3, Wardragon x3 | our tile under 100% of them
+    names: near Zao / Spirittrails (100%)
+11. 7 monsters box 33280,31008 - 33311,31039 floors [14] | Wardragon x3, Dragolisk x2, Mega Dragon x2 | our tile under 100% of them
+    names: near Zao / Spirittrails (100%)
+12. 6 monsters box 32544,32672 - 32575,32703 floors [12] | Burning Book x4, Rage Squid x2 | our tile under 100% of them
+    names: Tiquanda / Port Hope Surroundings (100%)
+13. 4 monsters box 33088,32160 - 33119,32191 floors [6] | Firestarter x4 | our tile under 100% of them
+    names: Venore / Shadowthorn (100%)
+14. 4 monsters box 32128,32256 - 32159,32287 floors [8] | Fish x3, Calamary x1 | our tile under 0% of them
+    names: near Thais / Adventurers' Guild (100%)
+15. 3 monsters box 33024,32192 - 33055,32223 floors [6] | Firestarter x3 | our tile under 100% of them
+    names: Venore / Venore Southern Swamp (100%)
+16. 3 monsters box 33312,31040 - 33343,31071 floors [13] | Dragolisk x1, Mega Dragon x1, Wardragon x1 | our tile under 100% of them
+    names: near Zao / Spirittrails (100%)
+17. 3 monsters box 33088,32128 - 33119,32159 floors [3] | Firestarter x3 | our tile under 100% of them
+    names: Venore / Shadowthorn (100%)
+18. 3 monsters box 32480,32576 - 32511,32607 floors [13] | Icecold Book x3 | our tile under 100% of them
+    names: near Vandura / Meriana (100%)
+
+== K4. Monster spawn areas only in ours: 5 clusters, 41 monsters
+ 1. 22 monsters box 33312,31648 - 33375,31711 floors [7] | Werebadger x9, Wereboar x7, Badger x2, Bandit x2, Butterfly x2
+    names: Edron / Grimvale {NPC Gladys 15} (100%)
+ 2. 7 monsters box 32416,32224 - 32447,32255 floors [7] | Horse x4, Brown Horse x3
+    names: Thais / Thais Surroundings {NPC Palomino 21} (100%)
+ 3. 6 monsters box 32544,32224 - 32575,32287 floors [8] | Cave Rat x3, Rabid Wolf x3
+    names: near Thais / Thais Trolls' Cave (100%)
+ 4. 3 monsters box 32544,32192 - 32575,32223 floors [9] | Rabid Wolf x2, Ragged Rabid Wolf x1
+    names: near Venore / Outlaw Camp (100%)
+ 5. 3 monsters box 1760,3552 - 1791,3583 floors [5] | Amazon x2, Bandit x1
+    names: outside CipSoft data (100%)
+
+spawn xml in C:\Users\svega\TibiaOT\reference\crystalserver\extracted\4.1.7: 86312 monsters, 1020 npcs
+   NPC names here but not in the 4.1.7 git folder xml: 
+   NPC names in the 4.1.7 git folder xml but not here: A Fading Memory, A Wandering Soul, Augustin, Bounac Guard, Innkeeper Alphonse
+
+spawn xml in C:\Users\svega\TibiaOT\reference\crystalserver\crystalserver-main\crystalserver-main\data-global\world: 87330 monsters, 1051 npcs
+   NPC names here but not in the 4.1.7 git folder xml: A Seagull, Adrian, Anna, Aurelia, Avriel, Boveas, Camilla, Captain Indigo, Captain Marie-Denise Banner, Dal the Huntress, Dragon Ancestor Spirit, Dreadeye, Emiliana, Flavius, Golem Servant, Gustavo, The Guard, Jehan the Baker, Leonora, Lesh the Seer, Lizzie, Milos, Morla, S'Zallar M'Andar, Scutty, Sterling, Viola
+   NPC names in the 4.1.7 git folder xml but not here: Captain Haba (Open Sea), Innkeeper Alphonse, John (Bounac)
+done in 14.3s

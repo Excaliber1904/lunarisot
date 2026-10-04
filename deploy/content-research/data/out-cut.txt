@@ -1,0 +1,50 @@
+
+== A. Norcferatu Fortress + dungeons + Vengoth parts (Crystal 4.1.7)  box 32801,31360 - 32975,31532 z0-15
+source tiles 137077 (walkable 36689; ours walkable in box 15407); tiles in both 61401: same item names 51350, would change 10051; ours-only tiles left untouched 261
+house tiles in source 0; tiles carrying zone ids 0
+box edge tiles 11072: differing from ours 648; walkable source edge tiles touching walkable ours outside 201
+items with action id 6 (5 distinct, 1 not used anywhere in our map: [41731]), unique id 0 (0 distinct, 0 also used in our map), teleports 8 (0 lead outside the box)
+ground ids used 300, unknown to our appearances 0, without a name in our items.xml 16: 50692(x1) 50693(x1) 50694(x1) 50815(x2472) 50816(x2557) 50817(x2010) 50818(x1437) 50819(x1532) 50820(x2504) 51322(x24) 51323(x19) 51324(x16) 51325(x20) 51326(x21) 51327(x20) 5404(x4)
+
+== B. Book World / inkborn hunts under Port Hope-Meriana (Crystal 4.1.7)  box 32480,32480 - 32703,32671 z7-13
+source tiles 211892 (walkable 36423; ours walkable in box 25308); tiles in both 177412: same item names 154792, would change 22620; ours-only tiles left untouched 7365
+house tiles in source 0; tiles carrying zone ids 0
+box edge tiles 5796: differing from ours 241; walkable source edge tiles touching walkable ours outside 597
+items with action id 18 (4 distinct, 1 not used anywhere in our map: [29036]), unique id 1 (1 distinct, 1 also used in our map), teleports 7 (1 lead outside the box)
+ground ids used 405, unknown to our appearances 0, without a name in our items.xml 127: 12746(x23) 28911(x1) 44481(x1) 44486(x1) 44493(x48) 44494(x6) 50343(x3994) 50344(x2792) 50347(x5) 50348(x26) 50349(x18) 50350(x8) 50351(x5) 50352(x12) 50353(x5) 50354(x3) 50355(x3) 50356(x1721) 50357(x105) 50358(x79) 50359(x112) 50360(x113) 50361(x158) 50362(x64) 50363(x40) 50364(x132) 50365(x53) 50366(x4) 50367(x228) 50368(x235) +97 more
+
+== C. Edron inkborn hunt z8-12 (summer-update-2025.otbm, Crystal main only)  box 33152,31744 - 33471,31903 z8-12
+source tiles 51863 (walkable 6923; ours walkable in box 22787); tiles in both 24451: same item names 18731, would change 5720; ours-only tiles left untouched 126513
+house tiles in source 0; tiles carrying zone ids 0
+box edge tiles 4780: differing from ours 2993; walkable source edge tiles touching walkable ours outside 0
+items with action id 4 (4 distinct, 4 not used anywhere in our map: [29040 29041 29042 48023]), unique id 0 (0 distinct, 0 also used in our map), teleports 0 (0 lead outside the box)
+ground ids used 148, unknown to our appearances 0, without a name in our items.xml 1: 5404(x49)
+
+== C'. Carlin underground (summer-update-2025.otbm)  box 32320,31712 - 32607,31839 z8-11
+source tiles 4321 (walkable 325; ours walkable in box 15049); tiles in both 419: same item names 354, would change 65; ours-only tiles left untouched 84810
+house tiles in source 0; tiles carrying zone ids 0
+box edge tiles 3312: differing from ours 2380; walkable source edge tiles touching walkable ours outside 0
+items with action id 2 (1 distinct, 1 not used anywhere in our map: [29035]), unique id 0 (0 distinct, 0 also used in our map), teleports 0 (0 lead outside the box)
+ground ids used 26, unknown to our appearances 0, without a name in our items.xml 0: 
+
+== C''. Liberty Bay underground z12-15 (summer-update-2025.otbm)  box 32128,32800 - 32351,32927 z12-15
+source tiles 8353 (walkable 1261; ours walkable in box 635); tiles in both 834: same item names 677, would change 157; ours-only tiles left untouched 2201
+house tiles in source 0; tiles carrying zone ids 0
+box edge tiles 2800: differing from ours 95; walkable source edge tiles touching walkable ours outside 0
+items with action id 0 (0 distinct, 0 not used anywhere in our map: []), unique id 0 (0 distinct, 0 also used in our map), teleports 0 (0 lead outside the box)
+ground ids used 68, unknown to our appearances 0, without a name in our items.xml 2: 35072(x6) 44580(x1)
+
+A. Norcferatu Fortress + dungeons + Vengoth parts (Crystal 4.1.7): 2864 distinct top-level item ids; named in Crystal's items.xml but not in ours: 7: 51480 "blood hood" x1; 51484 "heart amphora" x1; 51529 "slain norcferatu nightweaver" x1; 51530 "slain norcferatu nightweaver" x1; 51536 "slain norcferatu heartless" x1; 51540 "slain dworc shadowstalker" x1; 51541 "slain dworc shadowstalker" x1; unnamed in both: 397
+
+B. Book World / inkborn hunts under Port Hope-Meriana (Crystal 4.1.7): 2548 distinct top-level item ids; named in Crystal's items.xml but not in ours: 3: 50547 "stairs" x1; 50551 "stairs" x1; 50555 "stairs" x2; unnamed in both: 531
+
+C. Edron inkborn hunt z8-12 (summer-update-2025.otbm, Crystal main only): 633 distinct top-level item ids; named in Crystal's items.xml but not in ours: 0: ; unnamed in both: 10
+
+C'. Carlin underground (summer-update-2025.otbm): 108 distinct top-level item ids; named in Crystal's items.xml but not in ours: 0: ; unnamed in both: 4
+
+C''. Liberty Bay underground z12-15 (summer-update-2025.otbm): 491 distinct top-level item ids; named in Crystal's items.xml but not in ours: 0: ; unnamed in both: 33
+
+C:\Users\svega\TibiaOT\reference\crystalserver\extracted\4.1.7\world.otbm: item ids that Crystal's items.xml names but ours does not: 237
+
+C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\maps\summer-update-2025.otbm: item ids that Crystal's items.xml names but ours does not: 12
+done in 4.8s

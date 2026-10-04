@@ -1,0 +1,486 @@
+## CipSoft minimap colour histogram (scale-32 tiles, palette index: count) per floor
+z0: 254(blank):4215826  86(102,102,102):11737  186(255,51,0):4915  129(153,153,153):3344  24(0,204,0):2863  0(0,0,0):2361  215(255,255,255):1577  179(204,255,255):273
+z1: 254(blank):4194099  86(102,102,102):18342  186(255,51,0):6019  24(0,204,0):5328  129(153,153,153):5132  0(0,0,0):4858  121(153,102,51):4100  215(255,255,255):3394
+z2: 254(blank):4208870  86(102,102,102):26278  186(255,51,0):11338  24(0,204,0):10090  129(153,153,153):9080  121(153,102,51):7029  179(204,255,255):6132  0(0,0,0):6038
+z3: 254(blank):4165572  86(102,102,102):46206  186(255,51,0):16972  129(153,153,153):16695  24(0,204,0):11569  179(204,255,255):9770  121(153,102,51):9444  0(0,0,0):8033
+z4: 254(blank):4092083  86(102,102,102):74927  129(153,153,153):29573  186(255,51,0):25280  24(0,204,0):18502  0(0,0,0):13574  179(204,255,255):12125  121(153,102,51):10606
+z5: 254(blank):3946828  86(102,102,102):117648  129(153,153,153):64296  186(255,51,0):42635  24(0,204,0):26975  0(0,0,0):26169  12(0,102,0):15838  215(255,255,255):13953
+z6: 254(blank):3765310  86(102,102,102):192200  129(153,153,153):100407  186(255,51,0):68712  0(0,0,0):41277  24(0,204,0):40181  121(153,102,51):22703  215(255,255,255):18518
+z7: 51(51,102,153):2655618  24(0,204,0):489201  86(102,102,102):329917  207(255,204,153):187813  129(153,153,153):182022  121(153,102,51):166393  12(0,102,0):142059  186(255,51,0):91590
+
+## Footprint inside window x 30720-34559, y 30720-34047
+z00:    26873 tiles (sea-only 0) bbox 31918,31008 - 33962,32947
+z01:    47701 tiles (sea-only 0) bbox 31912,31008 - 33963,32982
+z02:    82265 tiles (sea-only 0) bbox 31911,31002 - 33963,32982
+z03:   124427 tiles (sea-only 0) bbox 31911,31008 - 33963,32983
+z04:   206570 tiles (sea-only 0) bbox 31911,31008 - 33963,32983
+z05:   343766 tiles (sea-only 0) bbox 31912,31008 - 34143,32983
+z06:   524237 tiles (sea-only 0) bbox 31904,31008 - 33963,33000
+z07:  3757800 tiles (sea-only 2005276) bbox 31884,30976 - 34014,33026
+z08:  2282664 tiles (sea-only 0) bbox 30870,30978 - 34124,33812
+z09:  2244412 tiles (sea-only 0) bbox 31023,30972 - 34117,33022
+z10:  2017341 tiles (sea-only 0) bbox 31875,30974 - 34122,33021
+z11:  1614255 tiles (sea-only 0) bbox 31873,30977 - 34131,33020
+z12:  1510356 tiles (sea-only 0) bbox 31870,30926 - 34139,33019
+z13:  1136843 tiles (sea-only 0) bbox 31903,30978 - 34137,33015
+z14:  1199692 tiles (sea-only 0) bbox 31963,30975 - 34138,33020
+z15:   843592 tiles (sea-only 0) bbox 31962,31001 - 34137,32995
+
+## Runtime / custom maps inside the window (all must stay clear)
+- annual_events/winterlight_solstice/island.otbm: 33732,30985 - 33916,31142 floors 5,6,7,8,9
+- custom/otservbr-custom.otbm: 32353,32225 - 32373,32236 floors 7
+- custom/otservbr-custom.otbm: 31844,33044 - 31908,33118 floors 8,9
+- quest/cults_of_tibia/misguided/illusion.otbm: 32480,32319 - 32578,32479 floors 10
+- quest/cults_of_tibia/misguided/reality.otbm: 32480,32319 - 32578,32478 floors 10
+- quest/ferumbras_ascendant/habitats.otbm: 33610,32658 - 33649,32727 floors 12
+- quest/soul_war/ebb_and_flow/ebb-flow-empty.otbm: 33863,30981 - 33975,31160 floors 8
+- quest/soul_war/ebb_and_flow/ebb-flow-inundate.otbm: 33881,31008 - 33961,31136 floors 8
+- quest/soul_war/ebb_and_flow/ebb-flow.otbm: 33873,30993 - 33968,31150 floors 8,9
+- quest/the_dream_courts/alptramun.otbm: 32197,32033 - 32217,32059 floors 13,14
+- quest/the_dream_courts/izcandar_the_banished.otbm: 32197,32033 - 32217,32059 floors 13,14
+- quest/the_dream_courts/malofur_mangrinder.otbm: 32197,32033 - 32217,32059 floors 13,14
+- quest/the_dream_courts/maxxenius.otbm: 32197,32033 - 32217,32059 floors 13,14
+- quest/the_dream_courts/plagueroot.otbm: 32197,32033 - 32217,32059 floors 13,14
+- world_changes/full_moon/final.otbm: 33413,31520 - 33447,31554 floors 11
+- world_changes/full_moon/middle.otbm: 33413,31520 - 33447,31554 floors 11
+- world_changes/fury_gates/abdendriel.otbm: 32674,31716 - 32684,31728 floors 7
+- world_changes/fury_gates/ankrahmun.otbm: 33258,32835 - 33275,32846 floors 7
+- world_changes/fury_gates/carlin.otbm: 32257,31839 - 32267,31851 floors 7
+- world_changes/fury_gates/darashia.otbm: 33294,32365 - 33308,32377 floors 7
+- world_changes/fury_gates/edron.otbm: 33216,31912 - 33225,31927 floors 7
+- world_changes/fury_gates/kazordoon.otbm: 32566,31971 - 32578,31985 floors 7
+- world_changes/fury_gates/libertybay.otbm: 32345,32690 - 32357,32704 floors 7
+- world_changes/fury_gates/porthope.otbm: 32528,32710 - 32538,32724 floors 7
+- world_changes/fury_gates/thais.otbm: 32262,32157 - 32278,32171 floors 7
+- world_changes/fury_gates/venore.otbm: 32827,32078 - 32842,32093 floors 7
+- world_changes/nightmare_isle/ankrahmun-north.otbm: 33250,32672 - 33267,32686 floors 6,7
+- world_changes/nightmare_isle/darashia-north.otbm: 33211,32266 - 33227,32282 floors 6,7
+- world_changes/nightmare_isle/darashia-west.otbm: 33024,32394 - 33043,32410 floors 6,7
+- world_changes/oriental_trader/ankrahmun.otbm: 33097,32873 - 33107,32894 floors 1,2,3,4,5,6,7
+- world_changes/oriental_trader/carlin.otbm: 32393,31806 - 32404,31824 floors 1,2,3,4,5,6,7
+- world_changes/oriental_trader/libertybay.otbm: 32308,32884 - 32319,32904 floors 1,2,3,4,5,6,7
+
+CipSoft minimap files actually cover x 31872-34015, y 30976-33023 (floors 0-7); map.dat bounds say [31872 30976 0 34143 33023 7]
+
+## Missing regions (8x8 cells; CipSoft 15.11 minimap shows land/structures, our .otbm has (almost) nothing on that floor)
+
+Floor 7: 4 regions
+  - 31912,31976 - 32031,32103 (120x128), CipSoft land px 5812, ours 0, centre 31971,32039 | areas: Thais / Temple of Light (89%) | nearest label: Temple of Light (0)
+  - 33504,31376 - 33647,31535 (144x160), CipSoft land px 4701, ours 34, centre 33575,31455 | areas: Quirefang / Blue Valley (57%) | nearest label: Krailos Ruins (53)
+  - 32888,31400 - 32951,31463 (64x64), CipSoft land px 2268, ours 0, centre 32919,31431 | areas: Zao / Norcferatu Fortress (76%) | nearest label: Yalahar Trade Quarter (103)
+  - 33512,31800 - 33607,31871 (96x72), CipSoft land px 274, ours 17, centre 33559,31835 | areas:  | nearest label: Oramond Mountain Hideout (42)
+
+Floor 6: 4 regions
+  - 32896,31400 - 32951,31463 (56x64), CipSoft land px 1929, ours 0, centre 32923,31431 | areas: Zao / Norcferatu Fortress (84%) | nearest label: Yalahar Trade Quarter (109)
+  - 33504,31384 - 33639,31535 (136x152), CipSoft land px 1735, ours 16, centre 33571,31459 | areas: Quirefang / Blue Valley (81%) | nearest label: Krailos Ruins (53)
+  - 33568,32264 - 33655,32327 (88x64), CipSoft land px 872, ours 11, centre 33611,32295 | areas: Roshamuul / Upper Roshamuul (72%); Roshamuul / Roshamuul Mountains (20%); Feyrist / Feyrist Meadows (6%) | nearest label: Roshamuul Mountains (13)
+  - 31896,32800 - 31935,32903 (40x104), CipSoft land px 743, ours 9, centre 31915,32851 | areas: Vandura / Nargor (100%) | nearest label: Nargor (41)
+
+Floor 5: 1 regions
+  - 32896,31408 - 32959,31455 (64x48), CipSoft land px 1612, ours 9, centre 32927,31431 | areas: Zao / Norcferatu Fortress (93%) | nearest label: Yalahar Trade Quarter (115)
+
+Floor 4: 1 regions
+  - 32896,31408 - 32959,31455 (64x48), CipSoft land px 1293, ours 1, centre 32927,31431 | areas: Zao / Norcferatu Fortress (100%) | nearest label: Yalahar Trade Quarter (115)
+
+Floor 3: 1 regions
+  - 32904,31408 - 32959,31447 (56x40), CipSoft land px 847, ours 0, centre 32931,31427 | areas: Zao / Norcferatu Fortress (100%) | nearest label: Yalahar Trade Quarter (120)
+
+Floor 2: 1 regions
+  - 32904,31408 - 32951,31447 (48x40), CipSoft land px 813, ours 0, centre 32927,31427 | areas: Zao / Norcferatu Fortress (95%) | nearest label: Yalahar Trade Quarter (120)
+
+## Extra regions (8x8 cells; our .otbm has land/structures where CipSoft's minimap shows only water or blank)
+
+Floor 7: 8 regions
+  - 33760,31000 - 33903,31135 (144x136), CipSoft land px 0, ours 11535, centre 33831,31067 | areas:  | nearest label: Hive Secondary Structure (238)
+  - 33440,30984 - 33647,31071 (208x88), CipSoft land px 0, ours 8339, centre 33543,31027 | areas:  | nearest label: Hive Secondary Structure (161)
+  - 33656,32096 - 33735,32239 (80x144), CipSoft land px 0, ours 6051, centre 33695,32167 | areas:  | nearest label: Oramond Marshes (87)
+  - 32600,32536 - 32647,32583 (48x48), CipSoft land px 0, ours 1030, centre 32623,32559 | areas:  | nearest label: Banuta (164)
+  - 32144,32840 - 32175,32879 (32x40), CipSoft land px 6, ours 918, centre 32159,32859 | areas:  | nearest label: Vandura Quara Caves (28)
+  - 32336,31584 - 32375,31615 (40x32), CipSoft land px 0, ours 749, centre 32355,31599 | areas:  | nearest label: Fields of Glory (81)
+  - 32304,31920 - 32351,31951 (48x32), CipSoft land px 0, ours 577, centre 32327,31935 | areas:  | nearest label: Greenshore (129)
+  - 32800,32416 - 32839,32455 (40x40), CipSoft land px 0, ours 544, centre 32819,32435 | areas:  | nearest label: Banuta (93)
+
+Floor 6: 7 regions
+  - 33776,31008 - 33895,31095 (120x88), CipSoft land px 0, ours 2675, centre 33835,31051 | areas:  | nearest label: Hive Secondary Structure (270)
+  - 33656,32176 - 33735,32231 (80x56), CipSoft land px 0, ours 1668, centre 33695,32203 | areas:  | nearest label: Roshamuul Mountains (141)
+  - 33264,32016 - 33335,32103 (72x88), CipSoft land px 0, ours 1411, centre 33299,32059 | areas: ? (100%); Edron / Cake Keep Isle (69%); Edron / Cormaya (18%) | nearest label: Cormaya (18)
+  - 32144,32832 - 32183,32879 (40x48), CipSoft land px 0, ours 926, centre 32163,32855 | areas:  | nearest label: Vandura Quara Caves (20)
+  - 33536,31008 - 33591,31071 (56x64), CipSoft land px 0, ours 821, centre 33563,31039 | areas:  | nearest label: Hive Secondary Structure (161)
+  - 33680,32104 - 33719,32143 (40x40), CipSoft land px 0, ours 688, centre 33699,32123 | areas:  | nearest label: Oramond Marshes (109)
+  - 32808,31024 - 32927,31151 (120x128), CipSoft land px 16, ours 631, centre 32867,31087 | areas: Yalahar / Yalahar Magician Quarter (97%) | nearest label: Yalahar Magician Quarter (0)
+
+Floor 5: 3 regions
+  - 33288,32064 - 33335,32103 (48x40), CipSoft land px 0, ours 1141, centre 33311,32083 | areas: ? (100%); Edron / Cake Keep Isle (100%) | nearest label: Cormaya (66)
+  - 33672,32176 - 33711,32215 (40x40), CipSoft land px 0, ours 951, centre 33691,32195 | areas:  | nearest label: Feyrist (161)
+  - 33680,32104 - 33719,32143 (40x40), CipSoft land px 0, ours 782, centre 33699,32123 | areas:  | nearest label: Oramond Marshes (109)
+
+Floor 4: 1 regions
+  - 33288,32064 - 33335,32103 (48x40), CipSoft land px 0, ours 1141, centre 33311,32083 | areas: Edron / Cake Keep Isle (100%); ? (100%) | nearest label: Cormaya (66)
+
+## Per-area floor-7 coverage (CipSoft area masks; land px in mask vs. our land tiles there), areas below 85%
+- Thais / Temple of Light (area 293, mask 31910,31975 120x126): 0% of 5834 CipSoft land px present
+- Zao / Norcferatu Fortress (area 511, mask 32898,31406 69x58): 7% of 2187 CipSoft land px present
+- Boss Lairs / Boss Lairs (area 306, mask 33578,31177 158x178): 64% of 477 CipSoft land px present
+- Quirefang / Blue Valley (area 507, mask 33506,31379 184x158): 67% of 15365 CipSoft land px present
+
+Reserved for real CipSoft content we lack (missing regions, low-coverage area masks, NPC spots with no tile; +32..48 margin): 7729 cells of 8x8
+
+## Island candidates: free on ALL floors (only plain floor-7 sea water or nothing), no runtime/custom map tiles; greedy largest squares >= 152 tiles
+I1: square 30720,31064 - 31879,32223 (1160 tiles), max free rect 30720,31064 - 31879,32503 (1160x1440); inside: sea 0% void 100%; ring48: sea 1% void 92% used 7%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 1% land 0% blank 0% no-data 99% (inside CipSoft bounds: false); nearest town Dawnport 185; harbour NPC Captain Haba (Open Sea) 73; nearest CipSoft label Vega 682
+I2: square 30720,32752 - 31839,33871 (1120 tiles), max free rect 30720,32752 - 31839,34047 (1120x1296); inside: sea 0% void 100%; ring48: sea 0% void 91% used 9%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Liberty Bay 478; harbour NPC Captain Max (Calassa) 87; nearest CipSoft label Nargor 834
+I3: square 33216,33000 - 34263,34047 (1048 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); inside: sea 0% void 100%; ring48: sea 0% void 92% used 8%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 2% land 0% blank 0% no-data 98% (inside CipSoft bounds: false); nearest town Gnomprona 144; harbour NPC Captain Sinbeard 171; nearest CipSoft label Ankrahmun City 916
+I4: square 31888,33120 - 32719,33951 (832 tiles), max free rect 30720,33120 - 32719,34047 (2000x928); inside: sea 0% void 100%; ring48: sea 0% void 98% used 2%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Liberty Bay 294; harbour NPC Captain Waverider 189; nearest CipSoft label Treasure Island 610
+I5: square 34064,30720 - 34559,31215 (496 tiles), max free rect 34064,30720 - 34559,31375 (496x656); inside: sea 0% void 100%; ring48: sea 0% void 95% used 5%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Issavi 298; harbour NPC Captain Harava 295; nearest CipSoft label Kilmaresh 764
+I6: square 34088,32408 - 34559,32879 (472 tiles), max free rect 34088,32408 - 34559,34047 (472x1640); inside: sea 0% void 100%; ring48: sea 0% void 93% used 7%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Marapur 246; harbour NPC Captain Chelop 594; nearest CipSoft label Lower Roshamuul 727
+I7: square 31368,32272 - 31799,32703 (432 tiles), max free rect 31368,30720 - 31863,33047 (496x2328); inside: sea 0% void 100%; ring48: sea 0% void 93% used 7%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Rookgaard 303; harbour NPC Captain Max (Calassa) 116; nearest CipSoft label Ramoa 355
+I8: square 34136,31264 - 34559,31687 (424 tiles), max free rect 34136,30720 - 34559,31903 (424x1184); inside: sea 0% void 100%; ring48: sea 0% void 86% used 14%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Issavi 215; harbour NPC Captain Harava 234; nearest CipSoft label Kilmaresh 503
+I9: square 34144,31736 - 34559,32151 (416 tiles), max free rect 34144,30720 - 34559,34047 (416x3328); inside: sea 0% void 100%; ring48: sea 0% void 89% used 11%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Issavi 342; harbour NPC Captain Harava 366; nearest CipSoft label Kilmaresh 615
+I10: square 32768,33016 - 33167,33415 (400 tiles), max free rect 32696,33016 - 33175,33791 (480x776); inside: sea 0% void 100%; ring48: sea 5% void 82% used 12%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 2% land 0% blank 0% no-data 98% (inside CipSoft bounds: false); nearest town Ankrahmun 165; harbour NPC Captain Sinbeard 133; nearest CipSoft label Oskayaat 291
+I11: square 32768,33464 - 33167,33863 (400 tiles), max free rect 32760,33024 - 34559,34047 (1800x1024); inside: sea 0% void 100%; ring48: sea 0% void 99% used 1%; clearance to nearest used tile ~8 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Ankrahmun 612; harbour NPC Captain Sinbeard 581; nearest CipSoft label Oskayaat 736
+I12: square 30968,32272 - 31279,32583 (312 tiles), max free rect 30968,31064 - 31879,32583 (912x1520); inside: sea 0% void 100%; ring48: sea 0% void 76% used 24%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Rookgaard 820; harbour NPC Captain Max (Calassa) 649; nearest CipSoft label Ramoa 818
+I13: square 30720,30720 - 31015,31015 (296 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~856 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Svargrond 1203; harbour NPC Captain Haba (Open Sea) 935; nearest CipSoft label Chyllfroest Chakoya Caves 1176
+I14: square 31064,30720 - 31359,31015 (296 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~512 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Svargrond 861; harbour NPC Captain Haba (Open Sea) 592; nearest CipSoft label Chyllfroest Chakoya Caves 838
+I15: square 31408,30720 - 31703,31015 (296 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~168 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Svargrond 522; harbour NPC Captain Haba (Open Sea) 249; nearest CipSoft label Chyllfroest Chakoya Caves 509
+I16: square 32320,30720 - 32607,31007 (288 tiles), max free rect 32320,30720 - 32711,31007 (392x288); inside: sea 3% void 97%; ring48: sea 15% void 69% used 15%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 11% land 0% blank 0% no-data 89% (inside CipSoft bounds: false); nearest town Svargrond 165; harbour NPC Captain Breezelda 102; nearest CipSoft label Grimlund 215
+I17: square 32984,30720 - 33247,30983 (264 tiles), max free rect 32984,30720 - 33247,30983 (264x264); inside: sea 1% void 99%; ring48: sea 13% void 73% used 15%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 3% land 0% blank 0% no-data 97% (inside CipSoft bounds: false); nearest town Yalahar 353; harbour NPC Karith 338; nearest CipSoft label Chazorai 186
+I18: square 33568,30720 - 33831,30983 (264 tiles), max free rect 33568,30720 - 33911,30983 (344x264); inside: sea 0% void 100%; ring48: sea 1% void 80% used 19%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 3% land 0% blank 0% no-data 97% (inside CipSoft bounds: false); nearest town Gray Beach 361; harbour NPC Captain Jack Rat 400; nearest CipSoft label Hive Secondary Structure 412
+I19: square 31752,30720 - 32007,30975 (256 tiles), max free rect 30720,30720 - 32175,30975 (1456x256); inside: sea 0% void 100%; ring48: sea 3% void 91% used 6%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Svargrond 258; harbour NPC Captain Haba (Open Sea) 70; nearest CipSoft label Chyllfroest Icefire Caves 253
+I20: square 32656,30720 - 32903,30967 (248 tiles), max free rect 30720,30720 - 32975,30967 (2256x248); inside: sea 0% void 100%; ring48: sea 8% void 86% used 7%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Yalahar 309; harbour NPC Hal 223; nearest CipSoft label Yalahar Cemetery Quarter 226
+I21: square 34312,32928 - 34559,33175 (248 tiles), max free rect 33920,32544 - 34559,34047 (640x1504); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~384 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Marapur 476; harbour NPC Captain Chelop 894; nearest CipSoft label Lower Roshamuul 995
+I22: square 34312,33224 - 34559,33471 (248 tiles), max free rect 33912,32784 - 34559,34047 (648x1264); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~400 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Marapur 599; harbour NPC Captain Chelop 1049; nearest CipSoft label Lower Roshamuul 1187
+I23: square 34312,33520 - 34559,33767 (248 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~520 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Marapur 816; harbour NPC Captain Chelop 1255; nearest CipSoft label Lower Roshamuul 1415
+I24: square 34312,33816 - 34543,34047 (232 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~816 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Marapur 1072; harbour NPC Captain Chelop 1492; nearest CipSoft label Lower Roshamuul 1654
+I25: square 33296,30720 - 33519,30943 (224 tiles), max free rect 32984,30720 - 34559,30975 (1576x256); inside: sea 0% void 100%; ring48: sea 1% void 95% used 4%; clearance to nearest used tile ~32 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Gray Beach 380; harbour NPC Captain Jack Rat 517; nearest CipSoft label Spirittrails 298
+I26: square 32056,30720 - 32271,30935 (216 tiles), max free rect 30720,30720 - 32975,30967 (2256x248); inside: sea 0% void 100%; ring48: sea 0% void 97% used 3%; clearance to nearest used tile ~32 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Svargrond 197; harbour NPC Captain Haba (Open Sea) 153; nearest CipSoft label Chyllfroest Icefire Caves 240
+I27: square 30720,32272 - 30919,32471 (200 tiles), max free rect 30720,31064 - 31879,32503 (1160x1440); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~32 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Rookgaard 1179; harbour NPC Captain Max (Calassa) 1024; nearest CipSoft label Ramoa 1127
+I28: square 34120,32200 - 34279,32359 (160 tiles), max free rect 34120,32192 - 34559,34047 (440x1856); inside: sea 0% void 100%; ring48: sea 0% void 94% used 6%; clearance to nearest used tile ~0 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Moonfall 511; harbour NPC Captain Chelop 660; nearest CipSoft label Upper Roshamuul 579
+I29: square 34328,32200 - 34487,32359 (160 tiles), max free rect 34144,30720 - 34559,34047 (416x3328); inside: sea 0% void 100%; ring48: sea 0% void 100% used 0%; clearance to nearest used tile ~184 tiles; CipSoft z7: water 0% land 0% blank 0% no-data 100% (inside CipSoft bounds: false); nearest town Moonfall 662; harbour NPC Captain Harava 852; nearest CipSoft label Oramond Minotaur Camp 785
+
+## Underground candidates: free on floors 8-15 (main + runtime + custom maps)
+U1: square 33800,32768 - 33999,32967 (200 tiles), max free rect 33800,32768 - 34559,34047 (760x1280); surface above: land 16% sea 20% void 64%; nearest town Marapur 0 tiles; clearance 0
+U2: square 33888,32544 - 34055,32711 (168 tiles), max free rect 33888,32544 - 34559,32719 (672x176); surface above: land 0% sea 6% void 94%; nearest town Moonfall 101 tiles; clearance 0
+U3: square 33216,33000 - 34263,34047 (1048 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); surface above: land 0% sea 0% void 100%; nearest town Gnomprona 144 tiles; clearance 0
+U4: square 32040,30720 - 32287,30967 (248 tiles), max free rect 30720,30720 - 32975,30967 (2256x248); surface above: land 0% sea 0% void 100%; nearest town Svargrond 165 tiles; clearance 0
+U5: square 32320,30720 - 32607,31007 (288 tiles), max free rect 32320,30720 - 32711,31007 (392x288); surface above: land 0% sea 3% void 97%; nearest town Svargrond 165 tiles; clearance 0
+U6: square 32752,33024 - 33183,33455 (432 tiles), max free rect 32648,33024 - 34559,33791 (1912x768); surface above: land 0% sea 0% void 100%; nearest town Ankrahmun 171 tiles; clearance 0
+U7: square 30720,31064 - 31879,32223 (1160 tiles), max free rect 30720,31064 - 31879,32503 (1160x1440); surface above: land 0% sea 0% void 100%; nearest town Dawnport 185 tiles; clearance 0
+U8: square 33672,31120 - 33855,31303 (184 tiles), max free rect 33672,31120 - 33863,31303 (192x184); surface above: land 10% sea 78% void 13%; nearest town Issavi 186 tiles; clearance 0
+U9: square 34136,31248 - 34559,31671 (424 tiles), max free rect 34136,30720 - 34559,31903 (424x1184); surface above: land 0% sea 0% void 100%; nearest town Issavi 215 tiles; clearance 0
+U10: square 34088,32408 - 34559,32879 (472 tiles), max free rect 34088,32408 - 34559,34047 (472x1640); surface above: land 0% sea 0% void 100%; nearest town Marapur 246 tiles; clearance 0
+U11: square 31752,30720 - 32007,30975 (256 tiles), max free rect 30720,30720 - 32175,30975 (1456x256); surface above: land 0% sea 0% void 100%; nearest town Svargrond 258 tiles; clearance 0
+U12: square 31368,32256 - 31831,32719 (464 tiles), max free rect 31368,30720 - 31863,33047 (496x2328); surface above: land 0% sea 0% void 100%; nearest town Rookgaard 269 tiles; clearance 0
+U13: square 31872,33120 - 32719,33967 (848 tiles), max free rect 30720,33120 - 32719,34047 (2000x928); surface above: land 0% sea 0% void 100%; nearest town Liberty Bay 294 tiles; clearance 0
+U14: square 34064,30720 - 34559,31215 (496 tiles), max free rect 34064,30720 - 34559,31375 (496x656); surface above: land 0% sea 0% void 100%; nearest town Issavi 298 tiles; clearance 0
+U15: square 32640,30720 - 32887,30967 (248 tiles), max free rect 30720,30720 - 32975,30967 (2256x248); surface above: land 0% sea 0% void 100%; nearest town Yalahar 309 tiles; clearance 0
+U16: square 34144,31704 - 34559,32119 (416 tiles), max free rect 34144,30720 - 34559,34047 (416x3328); surface above: land 0% sea 0% void 100%; nearest town Issavi 318 tiles; clearance 0
+U17: square 33280,30720 - 33535,30975 (256 tiles), max free rect 32984,30720 - 34559,30975 (1576x256); surface above: land 0% sea 0% void 100%; nearest town Gray Beach 348 tiles; clearance 0
+U18: square 32984,30720 - 33247,30983 (264 tiles), max free rect 32984,30720 - 33247,30983 (264x264); surface above: land 0% sea 1% void 99%; nearest town Yalahar 353 tiles; clearance 0
+U19: square 33608,30720 - 33879,30991 (272 tiles), max free rect 33608,30720 - 33911,30991 (304x272); surface above: land 0% sea 1% void 99%; nearest town Gray Beach 369 tiles; clearance 0
+U20: square 34296,32912 - 34559,33175 (264 tiles), max free rect 33912,32544 - 34559,34047 (648x1504); surface above: land 0% sea 0% void 100%; nearest town Marapur 458 tiles; clearance 368
+U21: square 30720,32752 - 31839,33871 (1120 tiles), max free rect 30720,32752 - 31839,34047 (1120x1296); surface above: land 0% sea 0% void 100%; nearest town Liberty Bay 478 tiles; clearance 0
+U22: square 34120,32152 - 34343,32375 (224 tiles), max free rect 34120,32072 - 34559,34047 (440x1976); surface above: land 0% sea 0% void 100%; nearest town Moonfall 499 tiles; clearance 0
+U23: square 31408,30720 - 31719,31031 (312 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); surface above: land 0% sea 0% void 100%; nearest town Svargrond 503 tiles; clearance 152
+U24: square 34296,33208 - 34559,33471 (264 tiles), max free rect 33800,32768 - 34559,34047 (760x1280); surface above: land 0% sea 0% void 100%; nearest town Marapur 576 tiles; clearance 440
+U25: square 32760,33488 - 33183,33911 (424 tiles), max free rect 32760,33024 - 34559,34047 (1800x1024); surface above: land 0% sea 0% void 100%; nearest town Ankrahmun 635 tiles; clearance 0
+U26: square 34376,32152 - 34559,32335 (184 tiles), max free rect 34144,30720 - 34559,34047 (416x3328); surface above: land 0% sea 0% void 100%; nearest town Moonfall 715 tiles; clearance 232
+U27: square 34296,33504 - 34559,33767 (264 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); surface above: land 0% sea 0% void 100%; nearest town Marapur 794 tiles; clearance 504
+U28: square 30968,32256 - 31295,32583 (328 tiles), max free rect 30968,31064 - 31879,32583 (912x1520); surface above: land 0% sea 0% void 100%; nearest town Rookgaard 803 tiles; clearance 0
+U29: square 31064,30720 - 31375,31031 (312 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); surface above: land 0% sea 0% void 100%; nearest town Svargrond 843 tiles; clearance 496
+U30: square 34296,33800 - 34543,34047 (248 tiles), max free rect 33216,33000 - 34559,34047 (1344x1048); surface above: land 0% sea 0% void 100%; nearest town Marapur 1050 tiles; clearance 800
+U31: square 30720,32256 - 30935,32471 (216 tiles), max free rect 30720,31064 - 31879,32503 (1160x1440); surface above: land 0% sea 0% void 100%; nearest town Rookgaard 1163 tiles; clearance 32
+U32: square 30720,30720 - 31031,31031 (312 tiles), max free rect 30720,30720 - 31871,32503 (1152x1784); surface above: land 0% sea 0% void 100%; nearest town Svargrond 1185 tiles; clearance 840
+
+## Per town: nearest underground-free square (>=160 tiles, floors 8-15 empty) whose surface is mostly land
+- Ab'Dendriel: none
+- Ankrahmun: none
+- Bounac: none
+- Candia: none
+- Carlin: none
+- Cobra Bastion: none
+- Darashia: none
+- Dawnport: none
+- Dawnport Tutorial: none
+- Edron: none
+- Farmine: none
+- Feyrist: none
+- Gnomprona: none
+- Gray Beach: none
+- Island of Destiny: none
+- Issavi: none
+- Kazordoon: none
+- Krailos: none
+- Liberty Bay: none
+- Marapur: none
+- Moonfall: none
+- Port Hope: none
+- Rathleton: none
+- Rookgaard: none
+- Roshamuul: none
+- Silvertides: none
+- Svargrond: none
+- Thais: none
+- Venore: none
+- Yalahar: none
+
+## CipSoft NPC positions on floors 8-15 where our map has no tile (real underground content missing)
+- Agostina 33203,32963,10 (Southern Darama / Ankrahmun City)
+- Alberto 32816,31812,12 (Kazordoon / Kazordoon City)
+- Dread Guardian 32888,31534,10 (The Void / The Dark Void)
+- Eclesius 32291,32294,10 (Thais / Thais Surroundings)
+- Emilio 33489,31815,9 (Edron / Edron Castle)
+- Fabiana 33539,31698,9 (Oramond / Rathleton City)
+- Ghost Captain 32169,32305,8 (Thais / Thais Underground)
+- Ghost Captain 32214,32312,11 (Thais / Thais Underground)
+- Lorenzo 32297,32203,11 (Thais / Thais City)
+- Menesto 32076,31846,13 (Dawnport / Dawnport Centre)
+- Morax 33670,32217,15 (Roshamuul / Roshamuul)
+- Planestrider 33938,32496,14 (Roshamuul / The Cube)
+- deepling idol 33824,32525,14 (Roshamuul / The Cube)
+- A Runaway Goblin 33523,31669,8 (Krailos / Krailos Steppe)
+- A Sleeping Dragon 33242,31213,10 (Zao / Zao)
+- Telas 33273,31788,9 (Edron / Edron Surroundings)
+- Gnomnerdia 32060,31393,15 (Kazordoon / Grotto of the Lost)
+- GNOPS Member 32427,31152,15 (Kazordoon / Grotto of the Lost)
+- GNOPS Member 32424,31111,15 (Kazordoon / Dwelling of the Forgotten)
+- MUD 33328,30986,15 (Nostalgia / Temporal Tides)
+- Airclairebear 33394,31419,15 (Boss Lairs / Boss Lairs)
+- Cheaty 33424,31505,15 (Boss Lairs / Boss Lairs)
+- Anaztassja Moroia 33268,31787,8 (Edron / Edron)
+- Ghouliver 33270,31784,8 (Edron / Edron)
+- Quill 32541,32519,8 (Edron / Book World)
+- Anaztassja Moroia 32897,31422,12 (Zao / Norcferatu Dungeons)
+- Anaztassja Moroia 32879,31436,10 (Zao / Norcferatu Dungeons)
+- Anaztassja Moroia 32943,31503,14 (Zao / Norcferatu Dungeons)
+- Anaztassja Moroia 32948,31462,15 (Zao / Norcferatu Dungeons)
+
+## CipSoft NPC positions on floors 0-7 where our map has no tile
+- Lucius 31972,32045,6 (Thais / Temple of Light)
+- Jimmy 32857,31383,6 (Yalahar / Yalahar Trade Quarter)
+- an orchish ancestor spirit 32956,31420,6 (Zao / Bloody Tusks)
+- Anaztassja Moroia 32915,31445,6 (Zao / Norcferatu Fortress)
+
+## E: best island sites (200x200 tiles, nothing on ANY floor, >= 32 tiles from any existing tile; ranked by distance to the nearest travel NPC or temple)
+E1: 33840,32904 - 34039,33103 (centre 33939,33003); surface now: sea 0% void 100% land 0%; max free rect 33808,32872 - 34559,34047 (752x1176); nearest travel NPC Captain Chelop 482; nearest temple Marapur 51; nearest CipSoft label Lower Roshamuul 607; CipSoft z7 minimap: water 53% land 0% no data 47% (partly inside CipSoft minimap data)
+E2: 31632,32512 - 31831,32711 (centre 31731,32611); surface now: sea 0% void 100% land 0%; max free rect 31368,30720 - 31863,32751 (496x2032); nearest travel NPC Captain Max (Calassa) 84; nearest temple Rookgaard 396; nearest CipSoft label Ramoa 203; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E3: 31616,32744 - 31815,32943 (centre 31715,32843); surface now: sea 0% void 100% land 0%; max free rect 31368,30720 - 31847,33047 (480x2328); nearest travel NPC Captain Max (Calassa) 106; nearest temple Liberty Bay 502; nearest CipSoft label Nargor 261; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E4: 33952,32664 - 34151,32863 (centre 34051,32763); surface now: sea 0% void 100% land 0%; max free rect 33920,32552 - 34559,34047 (640x1496); nearest travel NPC Captain Chelop 468; nearest temple Marapur 110; nearest CipSoft label Lower Roshamuul 516; CipSoft z7 minimap: water 32% land 0% no data 68% (partly inside CipSoft minimap data)
+E5: 31640,30848 - 31839,31047 (centre 31739,30947); surface now: sea 0% void 100% land 0%; max free rect 30720,30720 - 31871,31927 (1152x1208); nearest travel NPC Captain Haba (Open Sea) 111; nearest temple Svargrond 383; nearest CipSoft label Chyllfroest Chakoya Caves 309; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E6: 31648,31096 - 31847,31295 (centre 31747,31195); surface now: sea 0% void 100% land 0%; max free rect 30720,31064 - 31879,31927 (1160x864); nearest travel NPC Captain Haba (Open Sea) 115; nearest temple Svargrond 365; nearest CipSoft label Bittermor 243; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E7: 32104,33040 - 32303,33239 (centre 32203,33139); surface now: sea 0% void 100% land 0%; max free rect 32072,33008 - 32479,34047 (408x1040); nearest travel NPC Captain Waverider 125; nearest temple Liberty Bay 214; nearest CipSoft label Treasure Island 201; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E8: 32352,30776 - 32551,30975 (centre 32451,30875); surface now: sea 0% void 100% land 0%; max free rect 32320,30720 - 32711,31007 (392x288); nearest travel NPC Captain Breezelda 134; nearest temple Svargrond 210; nearest CipSoft label Nibelor 200; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E9: 32928,33048 - 33127,33247 (centre 33027,33147); surface now: sea 0% void 100% land 0%; max free rect 32696,33016 - 33175,33791 (480x776); nearest travel NPC Captain Sinbeard 165; nearest temple Ankrahmun 206; nearest CipSoft label Oskayaat 219; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E10: 32336,33056 - 32535,33255 (centre 32435,33155); surface now: sea 0% void 100% land 0%; max free rect 31912,33024 - 32591,34047 (680x1024); nearest travel NPC Captain Max 165; nearest temple Liberty Bay 231; nearest CipSoft label Laguna Islands 219; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E11: 31664,31688 - 31863,31887 (centre 31763,31787); surface now: sea 0% void 100% land 0%; max free rect 30720,31400 - 31895,31927 (1176x528); nearest travel NPC Captain Dreadnought 168; nearest temple Dawnport 201; nearest CipSoft label Vega 229; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+E12: 33344,33032 - 33543,33231 (centre 33443,33131); surface now: sea 0% void 100% land 0%; max free rect 33256,33000 - 34559,34047 (1304x1048); nearest travel NPC Captain Sinbeard 294; nearest temple Gnomprona 176; nearest CipSoft label Ankrahmun City 427; CipSoft z7 minimap: water 0% land 0% no data 100% (fully outside CipSoft minimap data)
+
+## S: open-sea pockets INSIDE the world rectangle (31884,30976 - 34014,33026): nothing on any floor except plain sea water; largest first (min 64x64)
+S1: square 32552,31008 - 32631,31087 (80 tiles), max free rect 32552,30720 - 32631,31103 (80x384); nearest travel NPC Hal 117; temple Yalahar 245; label Inukaya 125; CipSoft z7: water 100% land 0% no data 0%
+S2: square 32296,31488 - 32375,31567 (80 tiles), max free rect 32296,31488 - 32375,31575 (80x88); nearest travel NPC Dalbrect 209; temple Carlin 215; label Okolnir 148; CipSoft z7: water 100% land 0% no data 0%
+S3: square 32416,31480 - 32487,31551 (72 tiles), max free rect 32416,31480 - 32487,31551 (72x72); nearest travel NPC Maris 248; temple Carlin 238; label Fields of Glory 150; CipSoft z7: water 100% land 0% no data 0%
+S4: square 32552,31104 - 32615,31167 (64 tiles), max free rect 32552,30720 - 32615,31191 (64x472); nearest travel NPC Hal 76; temple Yalahar 204; label Yalahar Alchemist Quarter 103; CipSoft z7: water 100% land 0% no data 0%
+S5: square 33408,32488 - 33471,32551 (64 tiles), max free rect 33408,32488 - 33479,32551 (72x64); nearest travel NPC Captain Chelop 29; temple Cobra Bastion 101; label Lower Roshamuul 175; CipSoft z7: water 100% land 0% no data 0%
+
+## T: surface-only island sites inside the world (floors 0-7 hold only sea water; existing dungeons may lie BELOW on 8-15), 152x152 + 24-tile clear ring, largest first
+T1: square 33744,32048 - 33975,32279 (232 tiles), max surface-free rect 33744,32048 - 34135,32279 (392x232); underground beneath: z8 13% z9 10% z10 10% z11 8% z13 4% z14 54% z15 15%; nearest travel NPC Captain Gulliver 272; temple Rathleton 211; label Oramond Minotaur Camp 280; CipSoft z7: water 100% land 0% no data 0%
+T2: square 32320,31376 - 32511,31567 (192 tiles), max surface-free rect 32320,31376 - 32511,31567 (192x192); underground beneath: z8 2% z9 5% z10 9% z11 19% z12 36% z13 25% z14 6%; nearest travel NPC Maris 161; temple Carlin 215; label Mistrock 176; CipSoft z7: water 100% land 0% no data 0%
+T3: square 33424,32584 - 33607,32767 (184 tiles), max surface-free rect 33424,32584 - 33607,34047 (184x1464); underground beneath: z8 8% z9 8% z10 6% z11 40% z12 6% z13 31% z14 42% z15 6%; nearest travel NPC Captain Chelop 16; temple Cobra Bastion 27; label Lower Roshamuul 207; CipSoft z7: water 100% land 0% no data 0%
+T4: square 33328,32328 - 33487,32487 (160 tiles), max surface-free rect 33328,32328 - 33495,32487 (168x160); underground beneath: z8 3% z9 3% z10 21% z11 31% z12 61% z13 72% z14 48% z15 29%; nearest travel NPC Petros 38; temple Roshamuul 26; label Daramian Minotaur Pyramid 159; CipSoft z7: water 100% land 0% no data 0%
+
+## G: underground sites (160x160 tiles free on ALL floors 8-15 incl. runtime maps, >= 16 tiles from other underground tiles), ranked by distance to the nearest temple
+G1: 33840,32832 - 33999,32991 (centre 33919,32911); surface above: land 4% sea 11% void 85%; max free rect 33800,32768 - 34559,34047 (760x1280); nearest temple Marapur 0; inside CipSoft minimap data
+G2: 33320,32928 - 33479,33087 (centre 33399,33007); surface above: land 0% sea 0% void 100%; max free rect 33288,32912 - 33495,34047 (208x1136); nearest temple Gnomprona 81; partly inside CipSoft minimap data
+G3: 33928,32656 - 34087,32815 (centre 34007,32735); surface above: land 0% sea 1% void 99%; max free rect 33912,32552 - 34559,34047 (648x1496); nearest temple Marapur 94; partly inside CipSoft minimap data
+G4: 31768,31752 - 31927,31911 (centre 31847,31831); surface above: land 0% sea 5% void 95%; max free rect 30720,31736 - 31943,31927 (1224x192); nearest temple Dawnport 137; partly inside CipSoft minimap data
+G5: 34016,31200 - 34175,31359 (centre 34095,31279); surface above: land 0% sea 0% void 100%; max free rect 34000,31120 - 34559,31375 (560x256); nearest temple Issavi 151; fully outside CipSoft minimap data
+G6: 33840,33008 - 33999,33167 (centre 33919,33087); surface above: land 0% sea 0% void 100%; max free rect 33800,32768 - 34559,34047 (760x1280); nearest temple Marapur 155; partly inside CipSoft minimap data
+G7: 33496,33016 - 33655,33175 (centre 33575,33095); surface above: land 0% sea 0% void 100%; max free rect 33256,33000 - 34559,34047 (1304x1048); nearest temple Gnomprona 160; partly inside CipSoft minimap data
+G8: 34016,32832 - 34175,32991 (centre 34095,32911); surface above: land 0% sea 0% void 100%; max free rect 33912,32552 - 34559,34047 (648x1496); nearest temple Marapur 174; fully outside CipSoft minimap data
+G9: 32240,30800 - 32399,30959 (centre 32319,30879); surface above: land 0% sea 0% void 100%; max free rect 32224,30720 - 32727,30975 (504x256); nearest temple Svargrond 175; fully outside CipSoft minimap data
+G10: 32000,30800 - 32159,30959 (centre 32079,30879); surface above: land 0% sea 0% void 100%; max free rect 30720,30720 - 32175,30975 (1456x256); nearest temple Svargrond 181; fully outside CipSoft minimap data
+G11: 33000,33032 - 33159,33191 (centre 33079,33111); surface above: land 0% sea 0% void 100%; max free rect 32696,33016 - 33175,33791 (480x776); nearest temple Ankrahmun 182; fully outside CipSoft minimap data
+G12: 32256,33016 - 32415,33175 (centre 32335,33095); surface above: land 0% sea 3% void 97%; max free rect 32224,33000 - 32479,34047 (256x1048); nearest temple Liberty Bay 190; partly inside CipSoft minimap data
+
+## Per town: nearest square free on ALL floors 8-15 (sizes 96 and 128 tiles), any surface above
+- Ab'Dendriel (32732,31634): 96: 32536,30976-32631,31071 at 572 tiles (above: land 0% sea 68% void 32%); 128: 32504,30920-32631,31047 at 596 tiles (above: land 0% sea 32% void 68%);
+- Ankrahmun (33194,32853): 96: 33256,32928-33351,33023 at 97 tiles (above: land 0% sea 0% void 100%); 128: 33256,32928-33383,33055 at 97 tiles (above: land 0% sea 0% void 100%);
+- Bounac (32424,32445): 96: 32232,32952-32327,33047 at 516 tiles (above: land 0% sea 52% void 48%); 128: 31768,32384-31895,32511 at 529 tiles (above: land 0% sea 0% void 100%);
+- Candia (33338,32125): 96: 34008,32080-34103,32175 at 670 tiles (above: land 0% sea 0% void 100%); 128: 34016,32072-34143,32199 at 678 tiles (above: land 0% sea 0% void 100%);
+- Carlin (32360,31782): 96: 31872,31752-31967,31847 at 393 tiles (above: land 0% sea 54% void 46%); 128: 31840,31752-31967,31879 at 393 tiles (above: land 0% sea 30% void 70%);
+- Cobra Bastion (33397,32651): 96: 33336,32872-33431,32967 at 221 tiles (above: land 0% sea 0% void 100%); 128: 33336,32880-33463,33007 at 229 tiles (above: land 0% sea 0% void 100%);
+- Darashia (33213,32454): 96: 33336,32872-33431,32967 at 436 tiles (above: land 0% sea 0% void 100%); 128: 33336,32880-33463,33007 at 443 tiles (above: land 0% sea 0% void 100%);
+- Dawnport (32064,31894): 96: 31872,31800-31967,31895 at 97 tiles (above: land 0% sea 26% void 74%); 128: 31840,31768-31967,31895 at 97 tiles (above: land 0% sea 25% void 75%);
+- Dawnport Tutorial (32069,31901): 96: 31872,31808-31967,31903 at 102 tiles (above: land 0% sea 22% void 78%); 128: 31840,31776-31967,31903 at 102 tiles (above: land 0% sea 23% void 77%);
+- Edron (33217,31814): 96: 33776,31208-33871,31303 at 757 tiles (above: land 15% sea 85% void 0%); 128: 32984,30864-33111,30991 at 830 tiles (above: land 0% sea 5% void 95%);
+- Farmine (33023,31521): 96: 32928,30944-33023,31039 at 482 tiles (above: land 0% sea 48% void 52%); 128: 32848,30872-32975,30999 at 524 tiles (above: land 0% sea 5% void 95%);
+- Feyrist (33490,32221): 96: 33888,32552-33983,32647 at 518 tiles (above: land 0% sea 8% void 92%); 128: 33888,32552-34015,32679 at 518 tiles (above: land 0% sea 6% void 94%);
+- Gnomprona (33517,32856): 96: 33400,32880-33495,32975 at 33 tiles (above: land 0% sea 0% void 100%); 128: 33368,32880-33495,33007 at 33 tiles (above: land 0% sea 0% void 100%);
+- Gray Beach (33447,31323): 96: 33776,31208-33871,31303 at 330 tiles (above: land 15% sea 85% void 0%); 128: 33384,30848-33511,30975 at 348 tiles (above: land 0% sea 0% void 100%);
+- Island of Destiny (32091,32027): 96: 31872,31832-31967,31927 at 159 tiles (above: land 0% sea 8% void 92%); 128: 31840,31800-31967,31927 at 159 tiles (above: land 0% sea 15% void 85%);
+- Issavi (33921,31477): 96: 33992,31280-34087,31375 at 124 tiles (above: land 0% sea 13% void 87%); 128: 33992,31248-34119,31375 at 124 tiles (above: land 0% sea 10% void 90%);
+- Kazordoon (32649,31925): 96: 31872,31832-31967,31927 at 682 tiles (above: land 0% sea 8% void 92%); 128: 31840,31800-31967,31927 at 682 tiles (above: land 0% sea 15% void 85%);
+- Krailos (33657,31665): 96: 33776,31208-33871,31303 at 381 tiles (above: land 15% sea 85% void 0%); 128: 33992,31248-34119,31375 at 443 tiles (above: land 0% sea 10% void 90%);
+- Liberty Bay (32317,32826): 96: 32232,32952-32327,33047 at 126 tiles (above: land 0% sea 52% void 48%); 128: 32224,32992-32351,33119 at 166 tiles (above: land 0% sea 10% void 90%);
+- Marapur (33842,32853): 96: 33800,32768-33895,32863 at 0 tiles (above: land 60% sea 40% void 0%); 128: 33800,32768-33927,32895 at 0 tiles (above: land 38% sea 48% void 14%);
+- Moonfall (33797,32755): 96: 33800,32768-33895,32863 at 13 tiles (above: land 60% sea 40% void 0%); 128: 33800,32768-33927,32895 at 13 tiles (above: land 38% sea 48% void 14%);
+- Port Hope (32594,32745): 96: 32744,32952-32839,33047 at 256 tiles (above: land 1% sea 8% void 91%); 128: 32744,32960-32871,33087 at 262 tiles (above: land 0% sea 5% void 95%);
+- Rathleton (33594,31899): 96: 34008,32080-34103,32175 at 452 tiles (above: land 0% sea 0% void 100%); 128: 34016,32072-34143,32199 at 456 tiles (above: land 0% sea 0% void 100%);
+- Rookgaard (32097,32219): 96: 31816,32152-31911,32247 at 186 tiles (above: land 0% sea 0% void 100%); 128: 31768,32152-31895,32279 at 202 tiles (above: land 0% sea 0% void 100%);
+- Roshamuul (33513,32363): 96: 33888,32552-33983,32647 at 420 tiles (above: land 0% sea 8% void 92%); 128: 33888,32552-34015,32679 at 420 tiles (above: land 0% sea 6% void 94%);
+- Silvertides (33776,32842): 96: 33800,32768-33895,32863 at 24 tiles (above: land 60% sea 40% void 0%); 128: 33800,32768-33927,32895 at 24 tiles (above: land 38% sea 48% void 14%);
+- Svargrond (32212,31132): 96: 32224,30880-32319,30975 at 157 tiles (above: land 0% sea 0% void 100%); 128: 32224,30848-32351,30975 at 157 tiles (above: land 0% sea 0% void 100%);
+- Thais (32369,32241): 96: 31816,32152-31911,32247 at 458 tiles (above: land 0% sea 0% void 100%); 128: 31768,32152-31895,32279 at 474 tiles (above: land 0% sea 0% void 100%);
+- Venore (32957,32076): 96: 33336,32872-33431,32967 at 882 tiles (above: land 0% sea 0% void 100%); 128: 32760,32960-32887,33087 at 887 tiles (above: land 0% sea 7% void 93%);
+- Yalahar (32787,31276): 96: 32536,30976-32631,31071 at 258 tiles (above: land 0% sea 68% void 32%); 128: 32576,30904-32703,31031 at 259 tiles (above: land 0% sea 24% void 76%);
+
+## Per floor inside the world rectangle: share of 8x8 cells used, largest free square on that floor alone
+z00: 1% of cells used; largest free square 600 tiles at 32968,31848 - 33567,32447
+z01: 2% of cells used; largest free square 512 tiles at 32448,32128 - 32959,32639
+z02: 4% of cells used; largest free square 424 tiles at 32488,32360 - 32911,32783
+z03: 6% of cells used; largest free square 328 tiles at 33496,31504 - 33823,31831
+z04: 10% of cells used; largest free square 288 tiles at 33352,32696 - 33639,32983
+z05: 16% of cells used; largest free square 288 tiles at 33352,32704 - 33639,32991
+z06: 24% of cells used; largest free square 272 tiles at 33352,32712 - 33623,32983
+z07: 49% of cells used (sea counted as free); largest free square 264 tiles at 33352,32752 - 33615,33015
+z08: 58% of cells used; largest free square 224 tiles at 33784,32768 - 34007,32991
+z09: 57% of cells used; largest free square 224 tiles at 33784,32728 - 34007,32951
+z10: 51% of cells used; largest free square 304 tiles at 33704,32712 - 34007,33015
+z11: 42% of cells used; largest free square 304 tiles at 33656,31272 - 33959,31575
+z12: 39% of cells used; largest free square 400 tiles at 33592,31240 - 33991,31639
+z13: 30% of cells used; largest free square 304 tiles at 32576,30976 - 32879,31279
+z14: 31% of cells used; largest free square 368 tiles at 33640,30976 - 34007,31343
+z15: 22% of cells used; largest free square 360 tiles at 31888,32104 - 32247,32463
+
+## Any-floor overview, 1 char = 64x64 tiles (x from 30720, y from 30720). '#': surface land; 'o': underground below sea/void only; '~': plain sea, nothing else; '.': nothing on any floor; 'R': runtime/custom map
+30720 ............................................................
+30784 ............................................................
+30848 .....................G10G9.E8...............................
+30912 ...............E5......,.......,...,........................
+30976 ..................oo####o#oo~~~###~~####oo####,RRRRoo.......
+31040 ..................oo########oS1####~#####o###o,RRRRoo.......
+31104 ..................oo######o#oS4####o######ooo~~RRRRo,.......
+31168 ................E6o#########o#############o##o~~##oo........
+31232 ..................o#####o##o#############o######~#o~G5......
+31296 ..................#####o###o#o#####o#########o###oo~........
+31360 ..................o######ooo##o##~~######ooo####ooooo,......
+31424 ..................,o#o##ooT2####oo########oo#######ooo......
+31488 ..................,o##oooS2S3oo#o########oRoo######ooo......
+31552 ..................,##o#oo###oo#o#o##oo#o##o########ooo......
+31616 ..................oo#o##########ooooo###ooo########ooo......
+31680 ..................o##oo#######R#####o####oo#######oooo......
+31744 ................E11~oo##############o####ooo###o#oooo,......
+31808 .................G4o######o#########o####ooo###o##ooo.......
+31872 ...................o###oooo#######oooo##ooo#######oooo......
+31936 ...................oo##ooo########ooooo###o####o##oooo......
+32000 ...................oo#oR#############oo###oo##o,##oooo......
+32064 ...................o##o##########R####oo###ooo#,oooo,,......
+32128 ..................o####oR#############oo#####o#ooT1o........
+32192 ..................,####o####o########oooo####o#ooooo........
+32256 ..................o#########o######ooo#R#o######oooo........
+32320 ..................oooo#####RR####oo#####Roo####o##ooo,......
+32384 ..................oo#######oRoo##oo#R####T4o###o#oooo.......
+32448 ..................oo###oo###Rooo#########oo####ooo.oo.......
+32512 ..oo..............#####o###oo###########ooS5#####o.oo.......
+32576 ..oooooooo,....E2,####oo###oo############ooo~o###o..........
+32640 ...,oooooo,......,o######Roo###########R##oT3R####..........
+32704 ...,oooooo,.......o##o#####oR############ooooR####.G34......
+32768 ..................###o#####o#############oooo#####~.........
+32832 ...............E3.###################R#Roooooo####..........
+32896 ..................#####oo###o#########ooo..ooooo,G1.G8......
+32960 ..................,,oo#o~####ooo.~o##oo,.G2ooooo,.E1........
+33024 .................RR..........,,..................G6.........
+33088 .................RR....E7G12........G11...E1G7..............
+33152 ..........................E10...............................
+33216 ............................................................
+33280 ............................................................
+33344 ............................................................
+33408 ............................................................
+33472 ............................................................
+33536 ............................................................
+33600 ............................................................
+33664 ............................................................
+33728 ............................................................
+33792 ...............................o............................
+33856 ............................................................
+33920 ............................................................
+33984 ............................................................
+
+## Towns (temple)
+- Ab'Dendriel 32732,31634
+- Ankrahmun 33194,32853
+- Bounac 32424,32445
+- Candia 33338,32125
+- Carlin 32360,31782
+- Cobra Bastion 33397,32651
+- Darashia 33213,32454
+- Dawnport 32064,31894
+- Dawnport Tutorial 32069,31901
+- Edron 33217,31814
+- Farmine 33023,31521
+- Feyrist 33490,32221
+- Gnomprona 33517,32856
+- Gray Beach 33447,31323
+- Island of Destiny 32091,32027
+- Issavi 33921,31477
+- Kazordoon 32649,31925
+- Krailos 33657,31665
+- Liberty Bay 32317,32826
+- Marapur 33842,32853
+- Moonfall 33797,32755
+- Port Hope 32594,32745
+- Rathleton 33594,31899
+- Rookgaard 32097,32219
+- Roshamuul 33513,32363
+- Silvertides 33776,32842
+- Svargrond 32212,31132
+- Thais 32369,32241
+- Venore 32957,32076
+- Yalahar 32787,31276
+
+## Harbour NPCs used for distances
+- Gewen 32588,31942
+- Karith 32818,31278
+- Captain Haba (Open Sea) 31950,31045
+- Captain Breezelda 32341,31109
+- Captain Haba 32353,31124
+- Captain Cookie 32804,31277
+- Maris 32648,31292
+- Captain Jack Rat 33791,31383
+- Captain Harava 33902,31462
+- Captain Seagull 32735,31670
+- Captain Pelagia 33491,31710
+- Dalbrect 32206,31756
+- Captain Seahorse 33175,31763
+- Captain Greyhound 32387,31822
+- Captain Dreadnought 32031,31872
+- Pemaret 33286,31955
+- Captain Jack 32190,31957
+- Captain Kurt 32097,31964
+- Captain Fearless 32957,32021
+- Captain Bluebear 32310,32209
+- Captain Tiberius 32062,32369
+- Petros 33290,32481
+- Captain Max (Calassa) 31915,32710
+- Charles 32529,32783
+- Captain Sinbeard 33091,32883
+- Jack Fate 32286,32891
+- Captain Max 32298,32895
+- Hal 32687,31190
+- Buddel 32255,31195
+- Harlow 32836,31364
+- Captain Gulliver 33479,31986
+- Shalmar 33220,32409
+- Ferryman Kamil 32152,32457
+- Captain Chelop 33494,32568
+- Sebastian 32349,32624
+- Old Adall 32629,32771
+- Lorek 32679,32775
+- Imbul 32558,32781
+- Captain Waverider 32346,32859
+- Captain Waverider (Island) 32131,32914
+- Captain Waverider 32043,32931
+- Thorgrin 33025,31553
+- Thorgrin 33024,31554
+- Thorgrin 33024,31554
+- Rapanaio 32683,31987
+- Brodrosch 32659,31957
+- Gurbasch 33311,31988

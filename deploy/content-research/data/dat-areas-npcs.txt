@@ -1,0 +1,651 @@
+bounds [31872 30976 0 34143 33023 7] areas 436 subarea masks 196 npcs 1164
+our npc spawns (all *-npc.xml) 1078 (distinct names 1009), npc scripts 994
+CipSoft NPC entries 1164, entries whose name has no spawn in our xml: 206
+
+REGIONS (type 1): id | name | hidden | child areas | label pos | NPC entries | missing in our xml (names) | missing w/o npc script | far (>30 tiles) from our spawn
+1 | Ab'Dendriel | 0 | 9 | 32623,31712,7 | 42 | 1: Gruffy | 1 | 0: 
+2 | Southern Darama | 0 | 14 | 33175,32707,7 | 30 | 2: Agostina, Secretive Rascoohan | 2 | 0: 
+3 | Carlin | 0 | 13 | 32364,31706,7 | 62 | 2: Rascalio x2 | 2 | 0: 
+4 | Northern Darama | 0 | 24 | 33172,32414,7 | 48 | 3: Inquisition Guardsman, A Bloodshade x2 | 3 | 0: 
+5 | Dawnport | 1 | 4 | 0,0,0 | 14 | 1: Menesto | 0 | 0: 
+7 | Edron | 0 | 37 | 33223,31784,7 | 96 | 27: Emilio, Ghostly Wolf, The Thaian, Gnominer, Gnomcruiter, Gnomish Operative, Ysbasra, Gunther, Fernlor, A vision of the past, The Forgemaster, Lai, Ortelio x5, an ominous bat, Anaztassja Moroia, Ghouliver, Quill x2, Death, Skullfrost, Thundergiant, Grovebeast, Omniphant | 24 | 2: Telas(100), Emberwing(1115)
+8 | Zao | 0 | 25 | 33222,31342,7 | 65 | 15: Demonic Messenger, Awareness Of The Emperor, Garzon, A Wandering Soul, Kito, Makao, Namasa, A Fading Memory, Tatak, an orchish ancestor spirit, Anaztassja Moroia x5 | 14 | 5: Broken Servant Sentry(104), Harlow(185), Prezil(104), Prezil(204), Zurak(178)
+9 | Feyrist | 0 | 8 | 33512,32233,7 | 40 | 29: Absaan, Barzak, Blubster, Boasty Twoeyes, Bulltus, Cheesy the Chosen, The Dentist, Gnomenace, Izzkl, Kalissa, Mandly, Olhan, Talila, Valindara, Yrlin, Jelly, Sugar Plum Fairy, Candis, Coco, Toffee, a stressed sugar cube worker, Dulcineo, a taffy bunny x2, a floating sugar ball x5 | 27 | 1: Tooth Fairy(964)
+10 | Gnome Deep Hub | 1 | 4 | 0,0,0 | 0 | 0:  | 0 | 0: 
+11 | Quirefang | 0 | 16 | 33528,31247,7 | 15 | 0:  | 0 | 0: 
+14 | Kazordoon | 0 | 34 | 32627,31887,7 | 115 | 18: Alberto, Dwarven Guard x2, Gnomenezer, Grodrik, Malech, Opticorder Forge, Brodraem Orcbeard, Gnomevisor, Gnomnerdia, Gnomoney, Gnomonster, Gnomystery, GNOPS Member x4, Wyrdin's Apprentice | 17 | 2: Uzon(346), Rapanaio(67)
+16 | Krailos | 0 | 6 | 33639,31653,7 | 11 | 1: A Runaway Goblin | 1 | 0: 
+17 | Vandura | 0 | 31 | 32274,32776,7 | 93 | 23: Innkeeper Alphonse, Bounac Guard, Dal the Huntress x2, Evrard the Miller, Evrard, Fitzmaurice, Fral the Butcher x2, Jehan the Baker x2, Kesar the Younger x2, Kesar's Valet x2, Onfroi x2, Wes the Blacksmith x2, John the Carpenter, Lesh the Seer, Rascalio, a Captive Forest Fury | 23 | 5: Jack Fate(358), Captain Waverider(90), Captain Max(427), Sebastian(374), John(716)
+18 | Nostalgia | 1 | 2 | 0,0,0 | 2 | 1: MUD | 1 | 0: 
+19 | Tiquanda | 0 | 29 | 0,0,0 | 39 | 7: Ben, Niral, Gerib, Yerga, Kiru, Tamru, Ahau's Dead Chamberlain | 7 | 1: Tonar(119)
+20 | Oramond | 0 | 25 | 33615,31929,7 | 52 | 7: Fabiana, Georgia Rainbird, Yeo, Atui, Two Lips, Petaloid, Sprout Sentinel | 7 | 0: 
+22 | Roshamuul | 0 | 19 | 33629,32423,7 | 20 | 9: Planestrider, deepling idol, Avan, Aletta, Ivora, Geoffray, Escaped Rascoohan, Mutated Assistant, Absentminded Assistant | 9 | 2: Morax(584), Hawkhurst(761)
+23 | Hrodmir | 0 | 19 | 32126,31162,7 | 37 | 0:  | 0 | 4: Buddel(256), Buddel(210), Buddel(188), Buddel(84)
+24 | Thais | 0 | 22 | 32415,32153,7 | 145 | 10: The Destiny Seer, Ghost Captain x2, Junkar, Lorenzo, Salbra, A Frog, Willow, Lost Traveler, Theodora | 5 | 3: Eclesius(152), Lucius(807), Ferryman Kamil(65)
+25 | Venore | 0 | 19 | 32939,32097,7 | 99 | 13: A Dead Bureaucrat x4, Corym Worker x5, Para Norbert, Spirit Speaker, Cheaty, The Draccoon | 4 | 0: 
+27 | Yalahar | 0 | 15 | 32802,31208,7 | 62 | 4: Tarak x2, Golem Servant, Jimmy | 1 | 3: Maris(138), Maris(196), Rapanaio(939)
+305 | Boss Lairs | 1 | 1 | 0,0,0 | 11 | 9: Yselda, Gnomish Operative x4, Airclairebear, Rascalio, Cheaty, wounded Atui | 5 | 0: 
+329 | The Void | 1 | 2 | 0,0,0 | 2 | 1: Dread Guardian | 1 | 0: 
+352 | Secluded Island | 1 | 1 | 0,0,0 | 1 | 1: Xaver | 1 | 0: 
+355 | Kilmaresh | 0 | 19 | 33855,31580,7 | 41 | 11: Captain Coohan, Eustacio's Spy Rat, Om'Wake Naha, Rascoohan citizen x6, Tik'hi Tak'he, Taya | 11 | 0: 
+434 | Marapur | 0 | 10 | 0,0,0 | 21 | 11: Candra, Nihaka, Tarisu, Vrisaki, Saraki, Nilavarna, Udu, Dhira, Nagging Naga, Kaumudi, Jata | 11 | 0: 
+466 | Secret Area | 1 | 3 | 0,0,0 | 1 | 0:  | 0 | 1: Captain Haba(411)
+467 | Water | 1 | 1 | 0,0,0 | 0 | 0:  | 0 | 0: 
+
+AREAS (type 2): id | name | region | has mask | label pos | NPC entries | missing
+28 | Thais City | Thais | true | 32369,32214,7 | 54 | Lorenzo, Theodora
+29 | Thais Surroundings | Thais | true | 32415,32103,7 | 16 | A Frog, Lost Traveler
+31 | Thais Underground | Thais | false | 0,0,0 | 2 | Ghost Captain x2
+32 | Thais Northern Dungeon | Thais | false | 0,0,0 | 1 | 
+33 | Thais Trolls' Cave | Thais | true | 32503,32284,7 | 0 | 
+34 | Mount Sternum | Thais | true | 32483,32070,7 | 1 | 
+35 | Fibula | Thais | true | 32177,32408,7 | 5 | 
+36 | Mintwallin | Thais | false | 0,0,0 | 4 | 
+37 | Carlin Underground | Carlin | false | 0,0,0 | 2 | 
+38 | Ghostlands | Carlin | true | 32201,31822,7 | 1 | 
+39 | Folda | Carlin | true | 32022,31564,7 | 1 | 
+40 | Fields of Glory | Carlin | true | 32439,31665,7 | 10 | 
+41 | Maze of the Lost Souls | Carlin | false | 0,0,0 | 0 | 
+42 | Demona | Carlin | false | 0,0,0 | 0 | 
+43 | Carlin Surroundings | Carlin | true | 32302,31711,7 | 8 | Rascalio
+44 | Kazordoon Underground | Kazordoon | false | 0,0,0 | 5 | 
+45 | Kazordoon Troll Den | Kazordoon | true | 0,0,0 | 0 | 
+46 | Orc Lands | Kazordoon | true | 32861,31725,7 | 0 | 
+47 | Femor Hills | Kazordoon | true | 32576,31804,7 | 3 | 
+48 | Kazordoon Dwarf Mines | Kazordoon | false | 0,0,0 | 4 | 
+49 | Horned Fox Lair | Kazordoon | true | 0,0,0 | 0 | 
+50 | Kazordoon Surroundings | Kazordoon | true | 32621,31898,7 | 15 | Wyrdin's Apprentice
+51 | Ab'Dendriel Underground | Ab'Dendriel | false | 0,0,0 | 1 | Gruffy
+52 | Hellgate | Ab'Dendriel | false | 0,0,0 | 10 | 
+53 | Draconia | Ab'Dendriel | true | 32803,31588,7 | 1 | 
+54 | Elvenbane | Ab'Dendriel | true | 32590,31651,7 | 0 | 
+55 | Ab'Dendriel Surroundings | Ab'Dendriel | true | 32592,31723,7 | 6 | 
+56 | Edron Rotworm Caves | Edron | false | 0,0,0 | 0 | 
+57 | Edron Troll Den | Edron | true | 33121,31778,7 | 0 | 
+58 | Edron Goblin Den | Edron | true | 33103,31852,7 | 0 | 
+59 | Edron Orc Lands | Edron | true | 33168,31875,7 | 0 | 
+60 | Edron Dragon Lair | Edron | true | 33097,31701,7 | 0 | 
+61 | Cyclopolis | Edron | true | 33251,31696,7 | 0 | 
+62 | Edron Northern Ruins | Edron | false | 0,0,0 | 0 | 
+63 | Edron Surroundings | Edron | true | 33190,31705,7 | 17 | The Thaian, an ominous bat
+64 | Daramian Minotaur Pyramid | Northern Darama | true | 33306,32284,7 | 0 | 
+65 | Daramian Rotworm Caves | Northern Darama | false | 0,0,0 | 0 | 
+66 | Drefia | Northern Darama | true | 33005,32425,7 | 2 | Inquisition Guardsman
+67 | Deeper Drefia | Northern Darama | false | 0,0,0 | 5 | A Bloodshade
+68 | Northern Darama Desert | Northern Darama | true | 33137,32417,7 | 1 | 
+69 | Amazon Camp | Venore | true | 32851,31925,7 | 0 | 
+70 | Black Knight Villa | Venore | true | 32827,31961,7 | 0 | 
+71 | Venore Dragon Lair | Venore | true | 0,0,0 | 0 | 
+72 | Green Claw Swamp | Venore | true | 32769,32037,7 | 1 | 
+73 | Outlaw Camp | Venore | true | 32641,32238,7 | 3 | 
+74 | Dark Cathedral | Venore | true | 32659,32341,7 | 1 | 
+75 | Plains of Havoc | Venore | true | 32755,32248,7 | 2 | 
+76 | Shadowthorn | Venore | true | 33091,32159,7 | 0 | 
+77 | Venore Southern Swamp | Venore | true | 32927,32206,7 | 2 | Cheaty
+78 | Venore Surroundings | Venore | true | 33069,32091,7 | 10 | 
+79 | Ankrahmun Underground | Southern Darama | false | 0,0,0 | 0 | 
+80 | Daramian Scarab Caves | Southern Darama | false | 0,0,0 | 0 | 
+81 | Ankrahmun Pharaoh Tombs | Southern Darama | true | 33042,32716,7 | 3 | 
+82 | Ashta'daramai | Northern Darama | true | 33102,32527,7 | 7 | 
+83 | Mal'ouquah | Southern Darama | true | 0,0,0 | 6 | 
+84 | Kha'zeel Dragon Lairs | Southern Darama | true | 33033,32667,7 | 0 | 
+85 | Southern Darama Desert | Southern Darama | true | 33190,32674,7 | 1 | 
+86 | Banuta | Tiquanda | true | 32811,32548,7 | 4 | 
+87 | Chor | Tiquanda | true | 0,0,0 | 0 | 
+88 | Trapwood | Tiquanda | false | 0,0,0 | 0 | 
+89 | Kha'zeel Hydra Falls | Tiquanda | false | 0,0,0 | 0 | 
+90 | Forbidden Lands of Tiquanda | Tiquanda | true | 32975,32550,7 | 0 | 
+91 | Port Hope Swamp Troll Den | Tiquanda | false | 0,0,0 | 0 | 
+92 | Port Hope Surroundings | Tiquanda | true | 32739,32862,7 | 6 | Ben
+93 | Vandura Rotworm Caves | Vandura | false | 0,0,0 | 0 | 
+94 | Vandura Cultist Hideout | Vandura | true | 32420,32764,7 | 0 | 
+95 | Liberty Bay Surroundings | Vandura | true | 32221,32737,7 | 11 | 
+96 | Meriana | Vandura | true | 32337,32596,7 | 9 | Rascalio
+97 | Nargor | Vandura | true | 31976,32853,7 | 8 | 
+98 | Talahu | Vandura | true | 31952,32660,7 | 0 | 
+99 | Hellgorge | Vandura | true | 32065,32608,7 | 0 | 
+100 | Laguna Islands | Vandura | true | 32457,32937,7 | 1 | 
+101 | Treasure Island | Vandura | true | 32150,32945,7 | 8 | 
+102 | Calassa | Vandura | true | 0,0,0 | 1 | 
+104 | Jakundaf Desert | Venore | true | 32636,32114,7 | 4 | Para Norbert
+105 | Kazordoon Prison | Kazordoon | false | 0,0,0 | 0 | 
+106 | Ulderek's Rock | Kazordoon | true | 32949,31771,7 | 1 | 
+107 | Kha'zeel Mountains | Tiquanda | true | 0,0,0 | 1 | 
+108 | Pits of Inferno | Venore | false | 0,0,0 | 10 | A Dead Bureaucrat x4
+109 | Nibelor | Hrodmir | true | 32355,31051,7 | 3 | 
+110 | Okolnir | Hrodmir | true | 32239,31415,7 | 1 | 
+111 | Helheim | Hrodmir | true | 32481,31184,7 | 1 | 
+112 | Grimlund | Hrodmir | true | 32443,31077,7 | 1 | 
+113 | Tyrsung | Hrodmir | true | 32388,31264,7 | 3 | 
+114 | Formorgar Glacier | Hrodmir | true | 32064,31195,7 | 0 | 
+115 | Formorgar Mines | Hrodmir | false | 0,0,0 | 2 | 
+116 | Krimhorn | Hrodmir | true | 32022,31369,7 | 3 | 
+117 | Svargrond Surroundings | Hrodmir | true | 32287,31062,7 | 4 | 
+118 | Frozen Trench | Hrodmir | false | 0,0,0 | 0 | 
+119 | Elemental Spheres | Edron | false | 0,0,0 | 0 | 
+120 | Isle of Destiny | Thais | true | 0,0,0 | 15 | The Destiny Seer, Salbra, Willow
+121 | Demon Forge | Edron | false | 0,0,0 | 0 | 
+122 | Sea Serpent Caves | Hrodmir | false | 0,0,0 | 0 | 
+124 | Beregar | Yalahar | false | 0,0,0 | 6 | 
+125 | Vengoth | Zao | true | 0,0,0 | 6 | Garzon, A Wandering Soul, A Fading Memory
+126 | Beregar Mines | Yalahar | false | 0,0,0 | 9 | 
+127 | Yalahar Trade Quarter | Yalahar | true | 32816,31326,7 | 6 | Jimmy
+128 | Yalahar Sunken Quarter | Yalahar | true | 32905,31194,7 | 4 | Tarak x2
+129 | Yalahar Factory Quarter | Yalahar | true | 32892,31276,7 | 2 | 
+130 | Yalahar Magician Quarter | Yalahar | true | 32866,31084,7 | 4 | 
+131 | Yalahar Cemetery Quarter | Yalahar | true | 32777,31069,7 | 1 | 
+132 | Yalahar Alchemist Quarter | Yalahar | true | 32686,31138,7 | 0 | 
+133 | Yalahar Arena Quarter | Yalahar | true | 32674,31231,7 | 2 | 
+134 | Yalahar Foreigner Quarter | Yalahar | true | 32712,31291,7 | 3 | 
+135 | Mistrock | Yalahar | true | 32588,31439,7 | 1 | 
+136 | Fenrock | Yalahar | true | 32542,31286,7 | 2 | Golem Servant
+137 | Vandura Mountains | Vandura | false | 0,0,0 | 0 | 
+138 | Isle of Evil | Yalahar | true | 32726,31468,7 | 1 | 
+139 | Darama Dragon Lair | Northern Darama | false | 0,0,0 | 0 | 
+140 | Vengoth Mountain Caves | Zao | false | 0,0,0 | 5 | Kito, Makao, Namasa, Tatak
+141 | Zao Orc Fortress | Zao | true | 0,0,0 | 0 | 
+142 | Zao Steppe | Zao | true | 33180,31445,7 | 3 | 
+143 | Zzaion | Zao | true | 33311,31559,7 | 0 | 
+144 | Dragonblaze Peaks | Zao | true | 33231,31316,7 | 1 | 
+145 | Muggy Plains | Zao | true | 33257,31204,7 | 3 | 
+146 | Black Serpent Dungeon | Zao | false | 0,0,0 | 0 | 
+148 | Razachai | Zao | true | 33075,31195,7 | 2 | 
+149 | Corrupted Gardens | Zao | true | 33156,31118,7 | 1 | 
+150 | Emperor's Castle | Zao | true | 33075,31109,7 | 2 | Awareness Of The Emperor
+151 | Chazorai | Zao | true | 33076,31033,7 | 2 | 
+152 | Spirittrails | Zao | true | 33225,31067,7 | 7 | 
+153 | Keeper's Lair | Zao | false | 0,0,0 | 0 | 
+154 | Zao Underground | Zao | false | 0,0,0 | 0 | 
+155 | Another Dimension | Zao | false | 0,0,0 | 0 | 
+156 | Underground Isle | Thais | false | 0,0,0 | 3 | Junkar
+157 | Eyes of the Deep | Kazordoon | false | 0,0,0 | 0 | 
+158 | Demonwar Dungeon | Edron | false | 0,0,0 | 1 | 
+159 | Deepling Outpost | Quirefang | false | 0,0,0 | 0 | 
+160 | Deepling Temple Complex | Quirefang | false | 0,0,0 | 0 | 
+161 | Drowned Library | Quirefang | false | 0,0,0 | 0 | 
+162 | Blue Grotto | Quirefang | false | 0,0,0 | 0 | 
+163 | Hatchery | Quirefang | false | 0,0,0 | 0 | 
+164 | Lava Grotto | Quirefang | false | 0,0,0 | 0 | 
+165 | Deepling Mining Area | Quirefang | false | 0,0,0 | 0 | 
+166 | Ancestorial Grounds | Quirefang | false | 0,0,0 | 0 | 
+167 | Hive Pools | Quirefang | true | 33466,31256,7 | 0 | 
+168 | Hive Pyramids | Quirefang | true | 33559,31286,7 | 0 | 
+169 | Hive Secondary Structure | Quirefang | true | 33543,31232,7 | 0 | 
+170 | Hive Main Structure | Quirefang | false | 0,0,0 | 0 | 
+172 | Gnomegate Fungus Dungeon | Kazordoon | false | 0,0,0 | 0 | 
+173 | Gnomegate Magma Dungeon | Kazordoon | false | 0,0,0 | 0 | 
+174 | Gnomegate Crystal Dungeon | Kazordoon | false | 0,0,0 | 0 | 
+175 | Gnomegate Golem Workshop | Kazordoon | false | 0,0,0 | 1 | Gnomenezer
+176 | Gnomegate Truffels Grounds | Kazordoon | false | 0,0,0 | 0 | 
+177 | Gnomegate Lava Hot Spot | Kazordoon | false | 0,0,0 | 0 | 
+178 | Gnomegate Crystal Grounds | Kazordoon | false | 0,0,0 | 0 | 
+179 | Gnomegate Mushroom Gardens | Kazordoon | false | 0,0,0 | 0 | 
+180 | Venore Corym Dungeons | Venore | false | 0,0,0 | 10 | Corym Worker x5
+181 | Venore Underground | Venore | false | 0,0,0 | 0 | 
+182 | Caves of the Lost | Kazordoon | false | 0,0,0 | 0 | 
+183 | Port Hope Corym Dungeons | Tiquanda | false | 0,0,0 | 0 | 
+184 | Southern Terramite Tunnels | Southern Darama | true | 0,0,0 | 0 | 
+185 | Upper Spike | Kazordoon | false | 0,0,0 | 2 | 
+186 | Middle Spike | Kazordoon | false | 0,0,0 | 1 | 
+187 | Lower Spike | Kazordoon | false | 0,0,0 | 17 | 
+188 | Drefia Vampire Crypts | Northern Darama | false | 0,0,0 | 0 | 
+189 | Drefia Grim Reaper Halls | Northern Darama | false | 0,0,0 | 0 | 
+190 | Drefia Wyrm Caves | Northern Darama | false | 0,0,0 | 0 | 
+191 | Fury Hell | Edron | false | 0,0,0 | 1 | 
+192 | Rorc Plains | Kazordoon | true | 32804,31798,7 | 0 | 
+193 | Changing Grounds | Ab'Dendriel | false | 0,0,0 | 0 | 
+194 | Drefia Spirit Grounds | Northern Darama | false | 0,0,0 | 1 | 
+195 | Upper Roshamuul | Roshamuul | true | 33627,32371,7 | 2 | 
+196 | Roshamuul Cistern | Roshamuul | false | 0,0,0 | 0 | 
+197 | Roshamuul Mines | Roshamuul | false | 0,0,0 | 0 | 
+198 | Lower Roshamuul | Roshamuul | true | 33612,32492,7 | 5 | 
+199 | Roshamuul Prison | Roshamuul | false | 0,0,0 | 0 | 
+200 | Roshamuul Mountains | Roshamuul | true | 33556,32331,7 | 1 | 
+201 | Chyllfroest Chakoya Caves | Hrodmir | true | 32028,31055,7 | 0 | 
+202 | Chyllfroest Icefire Caves | Hrodmir | true | 32046,31037,7 | 0 | 
+203 | Chyllfroest Lost World | Hrodmir | false | 0,0,0 | 0 | 
+204 | Rathleton Catacombs | Oramond | false | 0,0,0 | 0 | 
+205 | Rathleton Ancient Sewers | Oramond | false | 0,0,0 | 3 | 
+206 | Rathleton Fungi Sewers | Oramond | false | 0,0,0 | 0 | 
+207 | Rathleton Slime Pits | Oramond | false | 0,0,0 | 0 | 
+208 | Rathleton Slum | Oramond | true | 33563,31957,7 | 5 | 
+209 | Oramond Mountain Hideout | Oramond | true | 33649,31843,7 | 0 | 
+210 | Oramond Minotaur Camp | Oramond | true | 33704,31930,7 | 0 | 
+211 | Oramond Catacombs | Oramond | false | 0,0,0 | 0 | 
+212 | Rathleton New Sewers | Oramond | false | 0,0,0 | 0 | 
+213 | Oramond Marshes | Oramond | true | 33605,32025,7 | 2 | 
+214 | Rathleton Workshops | Oramond | true | 33636,31964,7 | 4 | Yeo
+215 | Dawnport High Hills | Dawnport | false | 0,0,0 | 0 | 
+216 | Dawnport Underground Dungeons | Dawnport | false | 0,0,0 | 1 | 
+217 | Lion's Rock | Northern Darama | true | 33145,32363,7 | 0 | 
+218 | Seacrest Grounds | Oramond | false | 0,0,0 | 1 | 
+219 | Lower Glooth Factory East | Oramond | false | 0,0,0 | 8 | 
+220 | Lower Glooth Factory South | Oramond | false | 0,0,0 | 0 | 
+221 | Lower Glooth Factory West | Oramond | false | 0,0,0 | 0 | 
+222 | Lower Glooth Factory | Oramond | false | 0,0,0 | 0 | 
+223 | Glooth Factory | Oramond | false | 0,0,0 | 3 | Georgia Rainbird
+224 | Vandura Wyrm Lairs | Vandura | false | 0,0,0 | 0 | 
+225 | Vandura Bonelord Dungeons | Vandura | false | 0,0,0 | 0 | 
+226 | Vandura Hive Outpost | Vandura | false | 0,0,0 | 0 | 
+227 | Chakoya Iceberg | Tiquanda | false | 0,0,0 | 0 | 
+228 | Vandura Quara Caves | Vandura | true | 32202,32886,7 | 0 | 
+229 | Dryad Gardens | Edron | false | 0,0,0 | 0 | 
+230 | Corym Black Market | Vandura | false | 0,0,0 | 3 | a Captive Forest Fury
+231 | Edron Forgotten Tomb | Edron | false | 0,0,0 | 0 | 
+232 | Daramian Scarab Lairs | Southern Darama | false | 0,0,0 | 0 | 
+233 | Tiquanda Spider Caves | Tiquanda | false | 0,0,0 | 0 | 
+234 | Northern Terramite Tunnels | Northern Darama | false | 0,0,0 | 0 | 
+235 | Asura Palace | Tiquanda | true | 32948,32681,7 | 0 | 
+236 | Edron Undead Lairs | Edron | false | 0,0,0 | 0 | 
+237 | Water Elemental Caverns | Tiquanda | false | 0,0,0 | 0 | 
+238 | Medusa Tower | Tiquanda | true | 32867,32832,7 | 0 | 
+239 | Gloom Caverns | Venore | true | 32696,31951,7 | 0 | 
+240 | Nightmare Isles | Roshamuul | false | 0,0,0 | 0 | 
+241 | Daramian Mountain Scarab Lair | Southern Darama | false | 0,0,0 | 0 | 
+242 | Edron Hero Fortress | Edron | true | 33224,31651,7 | 0 | 
+243 | Grimvale | Edron | true | 33339,31683,7 | 2 | 
+244 | Poacher Lair | Kazordoon | false | 0,0,0 | 0 | 
+245 | Forbidden Temple | Southern Darama | false | 0,0,0 | 0 | 
+246 | Krailos Spider Lair | Krailos | false | 0,0,0 | 1 | 
+247 | Grounds of Destruction | Roshamuul | false | 0,0,0 | 0 | 
+248 | Grounds of Undeath | Roshamuul | false | 0,0,0 | 0 | 
+249 | Grounds of Deceit | Roshamuul | false | 0,0,0 | 0 | 
+250 | Grounds of Fire | Roshamuul | false | 0,0,0 | 0 | 
+251 | Grounds of Despair | Roshamuul | false | 0,0,0 | 0 | 
+252 | Grounds of Damnation | Roshamuul | false | 0,0,0 | 0 | 
+253 | Grounds of Plague | Zao | false | 0,0,0 | 0 | 
+254 | Krailos Steppe | Krailos | true | 33586,31674,7 | 2 | A Runaway Goblin
+255 | Hell Hub | Roshamuul | false | 0,0,0 | 0 | 
+256 | Krailos Ruins | Krailos | true | 33578,31588,7 | 0 | 
+257 | Halls of Ascension | Zao | false | 0,0,0 | 2 | Demonic Messenger
+258 | The Dark Void | The Void | false | 0,0,0 | 2 | Dread Guardian
+259 | Black Sphinx Estate | Ab'Dendriel | false | 0,0,0 | 0 | 
+260 | Astral Shaper Ruins | Tiquanda | false | 0,0,0 | 0 | 
+261 | The First Dragon's Lair | Nostalgia | false | 0,0,0 | 1 | 
+262 | Caverna Exanima | Northern Darama | false | 0,0,0 | 1 | 
+263 | Misguided Hideout | Thais | false | 0,0,0 | 0 | 
+264 | Feyrist Surroundings | Feyrist | false | 0,0,0 | 0 | 
+265 | Feyrist Underground | Feyrist | false | 0,0,0 | 0 | 
+266 | Lycanthrope Grounds | Edron | false | 0,0,0 | 0 | 
+268 | Abandoned Headquarters | Gnome Deep Hub | false | 0,0,0 | 0 | 
+269 | Gnome Deep Hub | Kazordoon | false | 0,0,0 | 3 | 
+271 | Carlin City | Carlin | true | 32340,31789,7 | 31 | 
+272 | Kazordoon City | Kazordoon | true | 32582,31911,7 | 33 | Alberto, Dwarven Guard x2, Grodrik, Malech, Brodraem Orcbeard, Gnomystery
+273 | Ab'Dendriel City | Ab'Dendriel | true | 32664,31668,7 | 24 | 
+274 | Stonehome | Edron | true | 33303,31772,7 | 5 | 
+275 | Edron Castle | Edron | true | 33205,31823,7 | 38 | Emilio, Gnomcruiter, Gunther, Fernlor
+276 | Venore City | Venore | true | 32941,32099,7 | 53 | Spirit Speaker
+279 | Ice Islands | Carlin | true | 0,0,0 | 1 | Rascalio
+280 | Vega | Carlin | true | 31978,31709,7 | 2 | 
+281 | Senja | Carlin | true | 32168,31649,7 | 3 | 
+282 | Goroma | Vandura | true | 32101,32573,7 | 2 | 
+283 | Ramoa | Vandura | true | 31929,32565,7 | 0 | 
+284 | Malada | Vandura | true | 32012,32714,7 | 0 | 
+285 | Kharos | Vandura | true | 32122,32689,7 | 0 | 
+286 | Cormaya | Edron | true | 33310,31998,7 | 8 | Ghostly Wolf, Ysbasra
+287 | Inukaya | Hrodmir | true | 32483,31109,7 | 0 | 
+288 | Isle of the Kings | Carlin | true | 32174,31940,7 | 2 | 
+289 | Bittermor | Hrodmir | true | 31972,31288,7 | 0 | 
+290 | Ragnir | Hrodmir | true | 32133,31338,7 | 1 | 
+291 | Meluna | Thais | true | 32075,32439,7 | 5 | 
+292 | Travora | Thais | true | 32057,32368,7 | 2 | 
+293 | Temple of Light | Thais | true | 31977,32043,7 | 2 | 
+295 | Greenshore | Thais | true | 32255,32070,7 | 2 | 
+296 | Darashia City | Northern Darama | true | 33240,32436,7 | 24 | 
+297 | Ankrahmun City | Southern Darama | true | 33141,32829,7 | 20 | Agostina, Secretive Rascoohan
+298 | Svargrond City | Hrodmir | true | 32257,31159,7 | 18 | 
+299 | Yalahar Centre | Yalahar | true | 32799,31204,7 | 21 | 
+300 | Farmine City | Zao | false | 0,0,0 | 22 | 
+301 | Rathleton City | Oramond | true | 33628,31923,7 | 21 | Fabiana
+302 | Gray Beach | Quirefang | true | 33458,31322,7 | 8 | 
+303 | Ogre Village | Krailos | true | 33640,31670,7 | 6 | 
+306 | Boss Lairs | Boss Lairs | true | 0,0,0 | 11 | Yselda, Gnomish Operative x4, Airclairebear, Rascalio, Cheaty, wounded Atui
+307 | Adventurers' Guild | Thais | true | 32200,32303,7 | 8 | 
+308 | Fae Village | Feyrist | true | 33495,32237,7 | 6 | Talila, Valindara
+309 | Port Hope City | Tiquanda | true | 32621,32761,7 | 21 | 
+310 | Spike | Kazordoon | false | 0,0,0 | 0 | 
+312 | Liberty Bay City | Vandura | true | 32300,32812,7 | 23 | 
+313 | Krailos Mines | Krailos | true | 0,0,0 | 2 | 
+314 | Feyrist Meadows | Feyrist | true | 33439,32225,7 | 3 | 
+315 | Dawnport Centre | Dawnport | true | 32063,31893,7 | 13 | Menesto
+316 | Dawnport Pier | Dawnport | false | 0,0,0 | 0 | 
+317 | Rookgaard | Thais | true | 32066,32167,7 | 24 | 
+318 | Gnomegate | Kazordoon | false | 0,0,0 | 6 | 
+319 | Falcon Bastion | Zao | true | 33369,31341,7 | 1 | 
+321 | Ancient Ancestorial Grounds | Quirefang | false | 0,0,0 | 0 | 
+322 | Deep Desert | Northern Darama | false | 0,0,0 | 0 | 
+324 | Liberty Bay Fortress | Vandura | false | 0,0,0 | 3 | 
+325 | Sunken Temple | Tiquanda | false | 0,0,0 | 0 | 
+326 | The Extension Site | Thais | false | 0,0,0 | 0 | 
+327 | Cake Keep Isle | Edron | true | 0,0,0 | 0 | 
+345 | Carnivora's Rocks | Tiquanda | false | 0,0,0 | 0 | 
+346 | Dream Labyrinth | Feyrist | false | 0,0,0 | 17 | Absaan, Barzak, Blubster, Boasty Twoeyes, Bulltus, Cheesy the Chosen, The Dentist, Gnomenace, Izzkl, Kalissa, Mandly, Olhan, Yrlin
+348 | Haunted Nexus | Venore | false | 0,0,0 | 1 | 
+349 | Buried Cathedral | Roshamuul | false | 0,0,0 | 0 | 
+353 | Secluded Island | Secluded Island | false | 0,0,0 | 1 | Xaver
+354 | Cobra Bastion | Southern Darama | true | 0,0,0 | 0 | 
+356 | Nykri Delta | Kilmaresh | true | 0,0,0 | 2 | Taya
+357 | Issavi | Kilmaresh | true | 0,0,0 | 26 | 
+358 | Kilmaresh Catacombs | Kilmaresh | false | 0,0,0 | 0 | 
+359 | Issavi Sewers | Kilmaresh | false | 0,0,0 | 0 | 
+360 | Central Steppe | Kilmaresh | true | 0,0,0 | 0 | 
+361 | Southern Steppe | Kilmaresh | true | 0,0,0 | 0 | 
+362 | Green Belt | Kilmaresh | true | 0,0,0 | 0 | 
+364 | Ambassador's Mind | Kilmaresh | false | 0,0,0 | 0 | 
+365 | Kilmaresh Mountains | Kilmaresh | true | 0,0,0 | 2 | 
+366 | Barren Drift | Edron | false | 0,0,0 | 0 | 
+367 | Brain Grounds | Edron | false | 0,0,0 | 0 | 
+368 | Zarganash | Edron | false | 0,0,0 | 1 | 
+369 | Netherworld | Edron | false | 0,0,0 | 0 | 
+374 | The Cube | Roshamuul | false | 0,0,0 | 2 | Planestrider, deepling idol
+375 | Asura Vaults | Tiquanda | false | 0,0,0 | 0 | 
+377 | Warzone Four | Gnome Deep Hub | false | 0,0,0 | 0 | 
+378 | Warzone Five | Gnome Deep Hub | false | 0,0,0 | 0 | 
+379 | Warzone Six | Gnome Deep Hub | false | 0,0,0 | 0 | 
+380 | Secret Library Earth Section | Vandura | false | 0,0,0 | 0 | 
+381 | Secret Library Energy Section | Vandura | false | 0,0,0 | 0 | 
+382 | Secret Library Fire Section | Vandura | false | 0,0,0 | 0 | 
+383 | Secret Library Ice Section | Vandura | false | 0,0,0 | 0 | 
+385 | Ebb and Flow | Kilmaresh | false | 0,0,0 | 0 | 
+386 | Claustrophobic Inferno | Kilmaresh | false | 0,0,0 | 0 | 
+387 | Rotten Wasteland | Kilmaresh | false | 0,0,0 | 0 | 
+388 | Furious Crater | Kilmaresh | true | 0,0,0 | 0 | 
+389 | Mirrored Nightmare | Kilmaresh | false | 0,0,0 | 0 | 
+391 | Bounac | Vandura | true | 0,0,0 | 24 | Innkeeper Alphonse, Bounac Guard, Dal the Huntress x2, Evrard the Miller, Evrard, Fitzmaurice, Fral the Butcher x2, Jehan the Baker x2, Kesar the Younger x2, Kesar's Valet x2, Onfroi x2, Wes the Blacksmith x2, John the Carpenter, Lesh the Seer
+392 | Hyaena Lairs | Northern Darama | false | 0,0,0 | 3 | 
+393 | Lion Sanctum | Northern Darama | false | 0,0,0 | 1 | 
+394 | Rascacoon | Kilmaresh | true | 0,0,0 | 10 | Captain Coohan, Om'Wake Naha, Rascoohan citizen x6, Tik'hi Tak'he
+397 | The Wreckoning | Kilmaresh | true | 0,0,0 | 0 | 
+404 | Trail to Rascacoon | Kilmaresh | false | 0,0,0 | 1 | Eustacio's Spy Rat
+405 | The Void Underground | The Void | false | 0,0,0 | 0 | 
+412 | Antrum of the Fallen | Kazordoon | false | 0,0,0 | 2 | Gnomoney, Gnomonster
+413 | Grotto of the Lost | Kazordoon | false | 0,0,0 | 2 | Gnomnerdia, GNOPS Member
+414 | Dwelling of the Forgotten | Kazordoon | false | 0,0,0 | 3 | GNOPS Member x3
+415 | Too Hot To Handle | Kazordoon | false | 0,0,0 | 1 | Gnomevisor
+416 | Deathling Menace | Vandura | false | 0,0,0 | 0 | 
+417 | Bounacean Lion | Vandura | false | 0,0,0 | 0 | 
+418 | Forest of Life | Vandura | false | 0,0,0 | 0 | 
+419 | Ruins of Nuur | Kilmaresh | false | 0,0,0 | 0 | 
+420 | Salt Caves | Kilmaresh | false | 0,0,0 | 0 | 
+422 | Tibiadrome | Oramond | false | 0,0,0 | 0 | 
+424 | 25years | Secret Area | false | 0,0,0 | 0 | 
+425 | TTT Time Traveling Tourist | Secret Area | false | 0,0,0 | 0 | 
+426 | Temporal Tides | Nostalgia | false | 0,0,0 | 1 | MUD
+430 | Monster Graveyard | Edron | false | 0,0,0 | 0 | 
+431 | Sparkling Pools | Edron | false | 0,0,0 | 1 | Gnomish Operative
+432 | Crystal Enigma | Edron | false | 0,0,0 | 0 | 
+433 | Primal Gnome Hub | Edron | false | 0,0,0 | 4 | Gnominer
+435 | Great Pearl Fan Reef | Marapur | false | 0,0,0 | 0 | 
+436 | Temple of the Moon Goddess | Marapur | false | 0,0,0 | 0 | 
+437 | Murmuring Wilderness | Marapur | true | 0,0,0 | 0 | 
+438 | Silent Waters | Marapur | true | 0,0,0 | 0 | 
+439 | Fading Isles | Marapur | true | 0,0,0 | 0 | 
+440 | Emerald Gardens | Marapur | true | 0,0,0 | 1 | Nagging Naga
+441 | Sparkling Lagoon | Marapur | true | 0,0,0 | 0 | 
+442 | Stardance Mountains | Marapur | true | 0,0,0 | 1 | Kaumudi
+443 | Moonfall | Marapur | true | 0,0,0 | 11 | Nihaka, Vrisaki, Saraki, Udu
+444 | Silvertides | Marapur | true | 0,0,0 | 8 | Candra, Tarisu, Nilavarna, Dhira, Jata
+445 | Ingol | Roshamuul | true | 0,0,0 | 4 | Avan, Mutated Assistant
+446 | Deeper Ingol | Roshamuul | false | 0,0,0 | 5 | Aletta, Ivora, Geoffray, Escaped Rascoohan, Absentminded Assistant
+447 | Iksupan | Tiquanda | false | 0,0,0 | 1 | Ahau's Dead Chamberlain
+448 | Kazordoon | Kazordoon | true | 0,0,0 | 16 | Opticorder Forge
+449 | Zao | Zao | true | 0,0,0 | 2 | 
+450 | Roshamuul | Roshamuul | true | 0,0,0 | 1 | 
+451 | Ab'Dendriel | Ab'Dendriel | true | 0,0,0 | 0 | 
+452 | Northern Darama | Northern Darama | true | 0,0,0 | 1 | 
+453 | Oramond | Oramond | true | 0,0,0 | 1 | 
+454 | Thais | Thais | true | 0,0,0 | 0 | 
+455 | Edron | Edron | true | 0,0,0 | 2 | Anaztassja Moroia, Ghouliver
+456 | Carlin | Carlin | true | 0,0,0 | 1 | 
+457 | Southern Darama | Southern Darama | true | 0,0,0 | 0 | 
+458 | Hrodmir | Hrodmir | true | 0,0,0 | 0 | 
+459 | Tiquanda | Tiquanda | true | 0,0,0 | 0 | 
+460 | Venore | Venore | true | 0,0,0 | 2 | The Draccoon
+461 | Yalahar | Yalahar | true | 0,0,0 | 0 | 
+462 | Vandura | Vandura | true | 0,0,0 | 0 | 
+463 | Krailos | Krailos | true | 0,0,0 | 0 | 
+464 | Quirefang | Quirefang | false | 0,0,0 | 0 | 
+465 | Secret Subarea | Secret Area | false | 0,0,0 | 1 | 
+468 | Water | Water | false | 0,0,0 | 0 | 
+470 | Jaded Roots | Northern Darama | false | 0,0,0 | 0 | 
+471 | Putrefactory | Northern Darama | false | 0,0,0 | 0 | 
+472 | Gloom Pillars | Northern Darama | false | 0,0,0 | 0 | 
+473 | Darklight Core | Northern Darama | false | 0,0,0 | 0 | 
+474 | Blood Vestibule | Northern Darama | false | 0,0,0 | 2 | A Bloodshade
+475 | Oskayaat | Tiquanda | true | 33013,32928,7 | 5 | Gerib, Yerga, Kiru, Tamru
+476 | Murky Caverns | Tiquanda | false | 0,0,0 | 0 | 
+477 | Oskayaat Undercity | Tiquanda | false | 0,0,0 | 1 | Niral
+478 | Thais Peninsula | Thais | true | 0,0,0 | 1 | 
+479 | Thais Wolf Den | Thais | false | 0,0,0 | 0 | 
+482 | Iksupan Last Stand | Tiquanda | false | 0,0,0 | 0 | 
+483 | Iksupan Undercity | Tiquanda | false | 0,0,0 | 0 | 
+484 | Iksupan Occupied Sanctuary | Tiquanda | false | 0,0,0 | 0 | 
+485 | Iksupan Waterways | Tiquanda | false | 0,0,0 | 0 | 
+489 | Iksupan Passages | Tiquanda | false | 0,0,0 | 0 | 
+490 | Bulltaur Lair | Venore | false | 0,0,0 | 0 | 
+491 | Nimmersatt's Breeding Ground | Zao | false | 0,0,0 | 0 | 
+494 | Podzilla Stalk | Oramond | false | 0,0,0 | 1 | Sprout Sentinel
+495 | Podzilla Bottom | Oramond | false | 0,0,0 | 0 | 
+496 | Podzilla Maw | Oramond | true | 0,0,0 | 3 | Atui, Two Lips, Petaloid
+497 | Podzilla Events | Oramond | false | 0,0,0 | 0 | 
+498 | Candia | Feyrist | true | 0,0,0 | 8 | Jelly, Sugar Plum Fairy, Coco, Toffee, a stressed sugar cube worker, Dulcineo, a taffy bunny, a floating sugar ball
+499 | Chocolate Mines | Feyrist | false | 0,0,0 | 5 | Candis, a floating sugar ball x4
+500 | Dessert Dungeons | Feyrist | false | 0,0,0 | 1 | a taffy bunny
+501 | Podzilla Challenges | Oramond | false | 0,0,0 | 0 | 
+502 | azzilon - events | Edron | false | 0,0,0 | 7 | A vision of the past, The Forgemaster, Ortelio x5
+503 | Castle Catacombs | Edron | false | 0,0,0 | 0 | 
+504 | Azzilon Castle | Edron | true | 0,0,0 | 1 | Lai
+505 | Azzilon Challenges | Edron | false | 0,0,0 | 0 | 
+507 | Blue Valley | Quirefang | true | 0,0,0 | 7 | 
+508 | Bloody Tusks | Zao | false | 0,0,0 | 1 | an orchish ancestor spirit
+510 | Book World | Edron | false | 0,0,0 | 8 | Quill x2, Death, Skullfrost, Thundergiant, Grovebeast, Omniphant
+511 | Norcferatu Fortress | Zao | true | 0,0,0 | 1 | Anaztassja Moroia
+512 | Norcferatu Dungeons | Zao | false | 0,0,0 | 4 | Anaztassja Moroia x4
+
+ALL CIPSOFT NPC ENTRIES WITH NO SPAWN OF THAT NAME IN OUR *-npc.xml:
+A Bloodshade                   32956,32397, 9  Northern Darama / Deeper Drefia               script=false
+A Bloodshade                   34070,31983,14  Northern Darama / Blood Vestibule             script=false
+A Dead Bureaucrat              32729,32273,15  Venore / Pits of Inferno                      script=true
+A Dead Bureaucrat              32729,32293,15  Venore / Pits of Inferno                      script=true
+A Dead Bureaucrat              32737,32268,15  Venore / Pits of Inferno                      script=true
+A Dead Bureaucrat              32737,32283,15  Venore / Pits of Inferno                      script=true
+A Fading Memory                32952,31440, 3  Zao / Vengoth                                 script=true
+A Frog                         32364,32119, 7  Thais / Thais Surroundings                    script=true
+A Runaway Goblin               33523,31669, 8  Krailos / Krailos Steppe                      script=false
+A Wandering Soul               32915,31490, 7  Zao / Vengoth                                 script=false
+A vision of the past           34063,32373,14  Edron / azzilon - events                      script=false
+Absaan                         32200,32073,13  Feyrist / Dream Labyrinth                     script=false
+Absentminded Assistant         33752,32591,11  Roshamuul / Deeper Ingol                      script=false
+Agostina                       33203,32963,10  Southern Darama / Ankrahmun City              script=false
+Ahau's Dead Chamberlain        34040,31724,10  Tiquanda / Iksupan                            script=false
+Airclairebear                  33394,31419,15  Boss Lairs / Boss Lairs                       script=false
+Alberto                        32816,31812,12  Kazordoon / Kazordoon City                    script=false
+Aletta                         33797,32567,10  Roshamuul / Deeper Ingol                      script=false
+Anaztassja Moroia              32879,31436,10  Zao / Norcferatu Dungeons                     script=false
+Anaztassja Moroia              32897,31422,12  Zao / Norcferatu Dungeons                     script=false
+Anaztassja Moroia              32915,31445, 6  Zao / Norcferatu Fortress                     script=false
+Anaztassja Moroia              32943,31503,14  Zao / Norcferatu Dungeons                     script=false
+Anaztassja Moroia              32948,31462,15  Zao / Norcferatu Dungeons                     script=false
+Anaztassja Moroia              33268,31787, 8  Edron / Edron                                 script=false
+Atui                           33834,32012, 7  Oramond / Podzilla Maw                        script=false
+Avan                           33782,32572, 9  Roshamuul / Ingol                             script=false
+Awareness Of The Emperor       33062,31153,15  Zao / Emperor's Castle                        script=false
+Barzak                         32206,32069,13  Feyrist / Dream Labyrinth                     script=false
+Ben                            32697,32775, 7  Tiquanda / Port Hope Surroundings             script=false
+Blubster                       32198,32040,13  Feyrist / Dream Labyrinth                     script=false
+Boasty Twoeyes                 32204,32073,13  Feyrist / Dream Labyrinth                     script=false
+Bounac Guard                   32400,32481, 4  Vandura / Bounac                              script=false
+Brodraem Orcbeard              32613,31869, 9  Kazordoon / Kazordoon City                    script=false
+Bulltus                        32213,32059,13  Feyrist / Dream Labyrinth                     script=false
+Candis                         33362,32140, 8  Feyrist / Chocolate Mines                     script=false
+Candra                         33729,32828, 4  Marapur / Silvertides                         script=false
+Captain Coohan                 33762,31336, 7  Kilmaresh / Rascacoon                         script=false
+Cheaty                         32844,32136, 6  Venore / Venore Southern Swamp                script=false
+Cheaty                         33424,31505,15  Boss Lairs / Boss Lairs                       script=false
+Cheesy the Chosen              32206,32078,13  Feyrist / Dream Labyrinth                     script=false
+Coco                           33372,32181, 7  Feyrist / Candia                              script=false
+Corym Worker                   33002,32009,12  Venore / Venore Corym Dungeons                script=true
+Corym Worker                   33009,32050,12  Venore / Venore Corym Dungeons                script=true
+Corym Worker                   33013,32026,12  Venore / Venore Corym Dungeons                script=true
+Corym Worker                   33051,32007,12  Venore / Venore Corym Dungeons                script=true
+Corym Worker                   33053,32016,12  Venore / Venore Corym Dungeons                script=true
+Dal the Huntress               32434,32494, 4  Vandura / Bounac                              script=false
+Dal the Huntress               32435,32492, 5  Vandura / Bounac                              script=false
+Death                          32570,32574,11  Edron / Book World                            script=false
+Demonic Messenger              33296,31457,12  Zao / Halls of Ascension                      script=false
+Dhira                          33729,32858, 7  Marapur / Silvertides                         script=false
+Dread Guardian                 32888,31534,10  The Void / The Dark Void                      script=false
+Dulcineo                       33349,32164, 7  Feyrist / Candia                              script=false
+Dwarven Guard                  32604,31937,10  Kazordoon / Kazordoon City                    script=false
+Dwarven Guard                  32606,31937,10  Kazordoon / Kazordoon City                    script=false
+Emilio                         33489,31815, 9  Edron / Edron Castle                          script=false
+Escaped Rascoohan              33825,32561,10  Roshamuul / Deeper Ingol                      script=false
+Eustacio's Spy Rat             33857,31332, 9  Kilmaresh / Trail to Rascacoon                script=false
+Evrard                         32404,32493, 6  Vandura / Bounac                              script=false
+Evrard the Miller              32421,32463, 7  Vandura / Bounac                              script=false
+Fabiana                        33539,31698, 9  Oramond / Rathleton City                      script=false
+Fernlor                        33281,31848, 8  Edron / Edron Castle                          script=false
+Fitzmaurice                    32411,32486, 7  Vandura / Bounac                              script=false
+Fral the Butcher               32399,32495, 6  Vandura / Bounac                              script=false
+Fral the Butcher               32445,32481, 4  Vandura / Bounac                              script=false
+GNOPS Member                   32424,31111,15  Kazordoon / Dwelling of the Forgotten         script=false
+GNOPS Member                   32427,31152,15  Kazordoon / Grotto of the Lost                script=false
+GNOPS Member                   32533,31082,15  Kazordoon / Dwelling of the Forgotten         script=false
+GNOPS Member                   32538,31148,15  Kazordoon / Dwelling of the Forgotten         script=false
+Garzon                         32915,31491, 5  Zao / Vengoth                                 script=false
+Geoffray                       33782,32572,12  Roshamuul / Deeper Ingol                      script=false
+Georgia Rainbird               33588,31907,12  Oramond / Glooth Factory                      script=false
+Gerib                          33020,32930, 4  Tiquanda / Oskayaat                           script=false
+Ghost Captain                  32169,32305, 8  Thais / Thais Underground                     script=false
+Ghost Captain                  32214,32312,11  Thais / Thais Underground                     script=false
+Ghostly Wolf                   33335,32053, 7  Edron / Cormaya                               script=true
+Ghouliver                      33270,31784, 8  Edron / Edron                                 script=false
+Gnomcruiter                    33256,31842, 6  Edron / Edron Castle                          script=false
+Gnomenace                      32209,32037,13  Feyrist / Dream Labyrinth                     script=false
+Gnomenezer                     32957,31955, 9  Kazordoon / Gnomegate Golem Workshop          script=false
+Gnomevisor                     32661,31825,10  Kazordoon / Too Hot To Handle                 script=false
+Gnominer                       33520,32881,14  Edron / Primal Gnome Hub                      script=true
+Gnomish Operative              33587,32968,15  Boss Lairs / Boss Lairs                       script=true
+Gnomish Operative              33610,32836,15  Boss Lairs / Boss Lairs                       script=true
+Gnomish Operative              33670,32922,15  Edron / Sparkling Pools                       script=true
+Gnomish Operative              33701,32866,15  Boss Lairs / Boss Lairs                       script=true
+Gnomish Operative              33704,32945,15  Boss Lairs / Boss Lairs                       script=true
+Gnomnerdia                     32060,31393,15  Kazordoon / Grotto of the Lost                script=false
+Gnomoney                       32697,31769,10  Kazordoon / Antrum of the Fallen              script=false
+Gnomonster                     32677,31717,11  Kazordoon / Antrum of the Fallen              script=false
+Gnomystery                     32610,31878, 9  Kazordoon / Kazordoon City                    script=false
+Golem Servant                  32548,31251, 9  Yalahar / Fenrock                             script=false
+Grodrik                        32636,31879, 9  Kazordoon / Kazordoon City                    script=true
+Grovebeast                     32622,32622,11  Edron / Book World                            script=false
+Gruffy                         32569,31566, 8  Ab'Dendriel / Ab'Dendriel Underground         script=false
+Gunther                        33172,31777, 7  Edron / Edron Castle                          script=false
+Innkeeper Alphonse             32417,32501, 7  Vandura / Bounac                              script=false
+Inquisition Guardsman          33025,32428, 7  Northern Darama / Drefia                      script=false
+Ivora                          33800,32543,11  Roshamuul / Deeper Ingol                      script=false
+Izzkl                          32199,32057,13  Feyrist / Dream Labyrinth                     script=false
+Jata                           33810,32850, 7  Marapur / Silvertides                         script=false
+Jehan the Baker                32390,32459, 6  Vandura / Bounac                              script=false
+Jehan the Baker                32421,32481, 4  Vandura / Bounac                              script=false
+Jelly                          33367,32131, 7  Feyrist / Candia                              script=false
+Jimmy                          32857,31383, 6  Yalahar / Yalahar Trade Quarter               script=true
+John the Carpenter             32438,32473, 8  Vandura / Bounac                              script=false
+Junkar                         32524,32038,14  Thais / Underground Isle                      script=true
+Kalissa                        32217,32039,13  Feyrist / Dream Labyrinth                     script=false
+Kaumudi                        33705,32764, 7  Marapur / Stardance Mountains                 script=false
+Kesar the Younger              32365,32478, 2  Vandura / Bounac                              script=false
+Kesar the Younger              32368,32474, 3  Vandura / Bounac                              script=false
+Kesar's Valet                  32366,32476, 2  Vandura / Bounac                              script=false
+Kesar's Valet                  32372,32473, 3  Vandura / Bounac                              script=false
+Kiru                           33023,32913, 2  Tiquanda / Oskayaat                           script=false
+Kito                           32997,31464, 2  Zao / Vengoth Mountain Caves                  script=false
+Lai                            33834,32352, 4  Edron / Azzilon Castle                        script=false
+Lesh the Seer                  32406,32471, 6  Vandura / Bounac                              script=false
+Lorenzo                        32297,32203,11  Thais / Thais City                            script=false
+Lost Traveler                  32356,32161, 7  Thais / Thais Surroundings                    script=false
+MUD                            33328,30986,15  Nostalgia / Temporal Tides                    script=false
+Makao                          32994,31499, 3  Zao / Vengoth Mountain Caves                  script=false
+Malech                         32605,31939,10  Kazordoon / Kazordoon City                    script=false
+Mandly                         32214,32070,13  Feyrist / Dream Labyrinth                     script=false
+Menesto                        32076,31846,13  Dawnport / Dawnport Centre                    script=true
+Mutated Assistant              33809,32582, 9  Roshamuul / Ingol                             script=false
+Nagging Naga                   33909,32762, 7  Marapur / Emerald Gardens                     script=false
+Namasa                         32991,31496, 3  Zao / Vengoth Mountain Caves                  script=false
+Nihaka                         33721,32770, 3  Marapur / Moonfall                            script=false
+Nilavarna                      33730,32825, 6  Marapur / Silvertides                         script=false
+Niral                          33030,32911, 9  Tiquanda / Oskayaat Undercity                 script=false
+Olhan                          32197,32053,13  Feyrist / Dream Labyrinth                     script=false
+Om'Wake Naha                   33744,31332, 7  Kilmaresh / Rascacoon                         script=false
+Omniphant                      32646,32622,11  Edron / Book World                            script=false
+Onfroi                         32428,32488, 5  Vandura / Bounac                              script=false
+Onfroi                         32429,32489, 2  Vandura / Bounac                              script=false
+Opticorder Forge               32595,32010, 9  Kazordoon / Kazordoon                         script=false
+Ortelio                        34033,32364,14  Edron / azzilon - events                      script=false
+Ortelio                        34062,32426,14  Edron / azzilon - events                      script=false
+Ortelio                        34066,32497,14  Edron / azzilon - events                      script=false
+Ortelio                        34067,32459,14  Edron / azzilon - events                      script=false
+Ortelio                        34094,32390,14  Edron / azzilon - events                      script=false
+Para Norbert                   32627,32076, 7  Venore / Jakundaf Desert                      script=false
+Petaloid                       33824,31982, 6  Oramond / Podzilla Maw                        script=false
+Planestrider                   33938,32496,14  Roshamuul / The Cube                          script=false
+Quill                          32539,32574,11  Edron / Book World                            script=false
+Quill                          32541,32519, 8  Edron / Book World                            script=false
+Rascalio                       32231,31585, 7  Carlin / Ice Islands                          script=false
+Rascalio                       32258,31641, 7  Carlin / Carlin Surroundings                  script=false
+Rascalio                       32299,32538, 7  Vandura / Meriana                             script=false
+Rascalio                       32376,31591, 7  Boss Lairs / Boss Lairs                       script=false
+Rascoohan citizen              33721,31313, 5  Kilmaresh / Rascacoon                         script=false
+Rascoohan citizen              33726,31312, 7  Kilmaresh / Rascacoon                         script=false
+Rascoohan citizen              33729,31329, 7  Kilmaresh / Rascacoon                         script=false
+Rascoohan citizen              33749,31313, 6  Kilmaresh / Rascacoon                         script=false
+Rascoohan citizen              33764,31324, 7  Kilmaresh / Rascacoon                         script=false
+Rascoohan citizen              33779,31319, 7  Kilmaresh / Rascacoon                         script=false
+Salbra                         32097,32011, 7  Thais / Isle of Destiny                       script=true
+Saraki                         33721,32765, 4  Marapur / Moonfall                            script=false
+Secretive Rascoohan            33182,32773, 7  Southern Darama / Ankrahmun City              script=false
+Skullfrost                     32549,32622,11  Edron / Book World                            script=false
+Spirit Speaker                 32879,32112, 7  Venore / Venore City                          script=false
+Sprout Sentinel                33819,31998, 9  Oramond / Podzilla Stalk                      script=false
+Sugar Plum Fairy               33432,32143, 5  Feyrist / Candia                              script=false
+Talila                         33506,32222, 7  Feyrist / Fae Village                         script=true
+Tamru                          33036,32948, 2  Tiquanda / Oskayaat                           script=false
+Tarak                          32917,31199, 7  Yalahar / Yalahar Sunken Quarter              script=true
+Tarak                          32940,31182, 7  Yalahar / Yalahar Sunken Quarter              script=true
+Tarisu                         33797,32858, 6  Marapur / Silvertides                         script=false
+Tatak                          33004,31464, 3  Zao / Vengoth Mountain Caves                  script=false
+Taya                           33815,31463, 7  Kilmaresh / Nykri Delta                       script=false
+The Dentist                    32218,32054,13  Feyrist / Dream Labyrinth                     script=false
+The Destiny Seer               32115,32015, 7  Thais / Isle of Destiny                       script=true
+The Draccoon                   32973,32077, 8  Venore / Venore                               script=false
+The Forgemaster                34068,32336,14  Edron / azzilon - events                      script=false
+The Thaian                     33232,31696, 7  Edron / Edron Surroundings                    script=false
+Theodora                       32332,32183, 7  Thais / Thais City                            script=false
+Thundergiant                   32598,32622,11  Edron / Book World                            script=false
+Tik'hi Tak'he                  33729,31343, 7  Kilmaresh / Rascacoon                         script=false
+Toffee                         33379,32179, 7  Feyrist / Candia                              script=false
+Two Lips                       33808,31984, 6  Oramond / Podzilla Maw                        script=false
+Udu                            33849,32788, 2  Marapur / Moonfall                            script=false
+Valindara                      33507,32223, 7  Feyrist / Fae Village                         script=true
+Vrisaki                        33779,32734, 2  Marapur / Moonfall                            script=false
+Wes the Blacksmith             32374,32467, 6  Vandura / Bounac                              script=false
+Wes the Blacksmith             32422,32481, 5  Vandura / Bounac                              script=false
+Willow                         32079,32019, 7  Thais / Isle of Destiny                       script=true
+Wyrdin's Apprentice            32434,31984, 7  Kazordoon / Kazordoon Surroundings            script=false
+Xaver                          33776,31075, 7  Secluded Island / Secluded Island             script=false
+Yeo                            33660,31990, 7  Oramond / Rathleton Workshops                 script=false
+Yerga                          33020,32930, 2  Tiquanda / Oskayaat                           script=false
+Yrlin                          32213,32074,13  Feyrist / Dream Labyrinth                     script=false
+Ysbasra                        33394,31917, 8  Edron / Cormaya                               script=false
+Yselda                         32619,32488,12  Boss Lairs / Boss Lairs                       script=false
+a Captive Forest Fury          32296,32837,11  Vandura / Corym Black Market                  script=false
+a floating sugar ball          33351,32167, 7  Feyrist / Candia                              script=false
+a floating sugar ball          33356,32110, 8  Feyrist / Chocolate Mines                     script=false
+a floating sugar ball          33356,32111, 8  Feyrist / Chocolate Mines                     script=false
+a floating sugar ball          33360,32108, 8  Feyrist / Chocolate Mines                     script=false
+a floating sugar ball          33367,32138, 8  Feyrist / Chocolate Mines                     script=false
+a stressed sugar cube worker   33355,32170, 7  Feyrist / Candia                              script=false
+a taffy bunny                  33415,32187, 8  Feyrist / Dessert Dungeons                    script=false
+a taffy bunny                  33423,32148, 7  Feyrist / Candia                              script=false
+an ominous bat                 33264,31786, 7  Edron / Edron Surroundings                    script=false
+an orchish ancestor spirit     32956,31420, 6  Zao / Bloody Tusks                            script=false
+deepling idol                  33824,32525,14  Roshamuul / The Cube                          script=false
+wounded Atui                   32621,32905,15  Boss Lairs / Boss Lairs                       script=false

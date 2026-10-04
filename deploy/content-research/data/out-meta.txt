@@ -1,0 +1,406 @@
+appearances objects: 40921
+(loaded in 1.1s)
+== C:\Users\svega\TibiaOT\server\data-otservbr-global\world\otservbr.otbm
+OTBM version 4, header size 35143x34812, items major 4 minor 4
+description: ["Saved with Canary's Map Editor 4.0.0" "No map description available."]
+spawn file "otservbr-monster.xml", npc file "otservbr-npc.xml", house file "otservbr-house.xml", zone file "otservbr-zones.xml"
+nodes 25028687, item occurrences 23359571, attr parse stops 0
+  z00 tiles     27097 bbox 1356,3298 - 33962,32947
+  z01 tiles     48076 bbox 1341,3421 - 33963,32982
+  z02 tiles     82344 bbox 1340,3419 - 33963,32982
+  z03 tiles    124448 bbox 1340,3418 - 33963,32983
+  z04 tiles    207101 bbox 1340,3417 - 33963,32983
+  z05 tiles    343910 bbox 1340,3416 - 34143,32983
+  z06 tiles    524925 bbox 1376,1643 - 33963,33000
+  z07 tiles   3764345 bbox 4990,4995 - 34014,33026
+  z08 tiles   2283831 bbox 2014,3576 - 34124,33812
+  z09 tiles   2244492 bbox 10078,10022 - 34117,33022
+  z10 tiles   2017362 bbox 10273,10150 - 34122,33021
+  z11 tiles   1614257 bbox 13936,14029 - 34131,33020
+  z12 tiles   1510367 bbox 10201,10145 - 34139,33019
+  z13 tiles   1136885 bbox 12135,11936 - 34137,33015
+  z14 tiles   1199704 bbox 11805,11936 - 34138,33020
+  z15 tiles    843617 bbox 16735,16438 - 34137,32995
+total tiles 17972761, houses 993 (house tiles 109539), towns 30, waypoints 8, items with aid 2248, uid 587, teleports 838
+towns:
+    1 Dawnport Tutorial      32069,31901,6
+    2 Dawnport               32064,31894,6
+    3 Rookgaard              32097,32219,7
+    4 Island of Destiny      32091,32027,7
+    5 Ab'Dendriel            32732,31634,7
+    6 Carlin                 32360,31782,7
+    7 Kazordoon              32649,31925,11
+    8 Thais                  32369,32241,7
+    9 Venore                 32957,32076,7
+   10 Ankrahmun              33194,32853,8
+   11 Edron                  33217,31814,8
+   12 Farmine                33023,31521,11
+   13 Darashia               33213,32454,1
+   14 Liberty Bay            32317,32826,7
+   15 Port Hope              32594,32745,7
+   16 Svargrond              32212,31132,7
+   17 Yalahar                32787,31276,7
+   18 Gray Beach             33447,31323,9
+   19 Krailos                33657,31665,8
+   20 Rathleton              33594,31899,6
+   21 Roshamuul              33513,32363,6
+   22 Issavi                 33921,31477,5
+   24 Cobra Bastion          33397,32651,7
+   25 Bounac                 32424,32445,7
+   26 Feyrist                33490,32221,7
+   27 Gnomprona              33517,32856,14
+   28 Marapur                33842,32853,7
+   29 Candia                 33338,32125,7
+   30 Silvertides            33776,32842,7
+   31 Moonfall               33797,32755,5
+item ids used: 23852 distinct; NOT in our appearances.dat: 1 distinct, 1 occurrences
+   id   2141 x1       first at 33572,32528,14 names "RESERVED SPRITE" / "RESERVED SPRITE" / "RESERVED SPRITE"
+ids known to appearances but without a name in OUR items.xml: 4022 distinct, 533945 occurrences
+(loaded in 1.1s)
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\4.1.7\world.otbm
+OTBM version 2, header size 35143x34812, items major 3 minor 62
+description: ["Saved with Remere's Map Editor 3.8.0" "No map description available."]
+spawn file "world-monster.xml", npc file "world-npc.xml", house file "world-house.xml", zone file "world-zones.xml"
+nodes 25910805, item occurrences 24220357, attr parse stops 0
+  z00 tiles     27494 bbox 1356,3298 - 33962,32947
+  z01 tiles     48861 bbox 1341,3421 - 33963,32982
+  z02 tiles     83122 bbox 1340,3419 - 33963,32982
+  z03 tiles    125102 bbox 1340,3418 - 33963,32983
+  z04 tiles    205463 bbox 1340,3417 - 33963,32983
+  z05 tiles    344693 bbox 1340,3416 - 34143,32983
+  z06 tiles    525942 bbox 1376,1643 - 33963,33000
+  z07 tiles   4529558 bbox 4990,4995 - 34020,33049
+  z08 tiles   2300736 bbox 10282,10188 - 34124,33812
+  z09 tiles   2268393 bbox 10078,10022 - 34117,33022
+  z10 tiles   2050622 bbox 10273,10150 - 34122,33021
+  z11 tiles   1614021 bbox 13936,14029 - 34131,33020
+  z12 tiles   1511641 bbox 10201,10145 - 34139,33019
+  z13 tiles   1113760 bbox 12135,11936 - 34137,33015
+  z14 tiles   1197667 bbox 11805,11936 - 34138,33020
+  z15 tiles    853549 bbox 16735,16438 - 34137,32995
+total tiles 18800624, houses 993 (house tiles 109468), towns 31, waypoints 0, items with aid 2301, uid 599, teleports 856
+towns:
+    1 Dawnport Tutorial      32069,31901,6
+    2 Dawnport               32064,31894,6
+    3 Rookgaard              32097,32219,7
+    4 Island of Destiny      32091,32027,7
+    5 Ab'Dendriel            32732,31634,7
+    6 Carlin                 32360,31782,7
+    7 Kazordoon              32649,31925,11
+    8 Thais                  32369,32241,7
+    9 Venore                 32957,32076,7
+   10 Ankrahmun              33194,32853,8
+   11 Edron                  33217,31814,8
+   12 Farmine                33023,31521,11
+   13 Darashia               33213,32454,1
+   14 Liberty Bay            32317,32826,7
+   15 Port Hope              32594,32745,7
+   16 Svargrond              32212,31132,7
+   17 Yalahar                32787,31276,7
+   18 Gray Beach             33447,31323,9
+   19 Krailos                33657,31665,8
+   20 Rathleton              33594,31899,6
+   21 Roshamuul              33513,32363,6
+   22 Issavi                 33921,31477,5
+   24 Cobra Bastion          33397,32651,7
+   25 Bounac                 32424,32445,7
+   26 Feyrist                33490,32221,7
+   27 Gnomprona              33517,32856,14
+   28 Marapur                33842,32853,7
+   29 Candia                 33338,32125,7
+   30 Silvertides            33776,32842,7
+   31 Moonfall               33797,32755,5
+   32 Blue Valley            33614,31494,7
+item ids used: 24620 distinct; NOT in our appearances.dat: 1 distinct, 1 occurrences
+   id   2141 x1       first at 33572,32528,14 names "RESERVED SPRITE" / "RESERVED SPRITE" / "RESERVED SPRITE"
+ids known to appearances but without a name in OUR items.xml: 4776 distinct, 584256 occurrences
+(loaded in 1.8s)
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\world.otbm
+OTBM version 4, header size 35143x34812, items major 4 minor 4
+description: ["Saved with RME 4.0.0" "No map description available."]
+spawn file "world-monster.xml", npc file "world-npc.xml", house file "world-house.xml", zone file "world-zones.xml"
+nodes 25168791, item occurrences 24502036, attr parse stops 0
+  z00 tiles     28049 bbox 1356,3298 - 33962,32947
+  z01 tiles     50053 bbox 1341,3421 - 33963,32982
+  z02 tiles     84551 bbox 1340,3419 - 33963,32982
+  z03 tiles    126801 bbox 1340,3418 - 33963,32983
+  z04 tiles    210291 bbox 1340,3417 - 33963,32983
+  z05 tiles    355035 bbox 1027,1033 - 34143,32983
+  z06 tiles    544160 bbox 1023,1032 - 33963,33000
+  z07 tiles   4535848 bbox 1006,1013 - 34020,33049
+  z08 tiles   2335774 bbox 10282,10188 - 34124,33812
+  z09 tiles   2286726 bbox 10078,10022 - 34117,33022
+  z10 tiles   2068919 bbox 10273,10150 - 34122,33021
+  z11 tiles   1650283 bbox 13936,14029 - 34131,33020
+  z12 tiles   1514397 bbox 10201,10145 - 34139,33019
+  z13 tiles   1134136 bbox 12135,11936 - 34137,33015
+  z14 tiles   1205615 bbox 11805,11936 - 34138,33020
+  z15 tiles    867030 bbox 16735,16438 - 34137,32995
+total tiles 18997668, houses 995 (house tiles 109744), towns 33, waypoints 18, items with aid 0, uid 0, teleports 866
+towns:
+    1 Dawnport Tutorial      31934,31925,7
+    2 Dawnport               32064,31894,6
+    3 Rookgaard              32097,32219,7
+    4 Island of Destiny      32091,32027,7
+    5 Ab'Dendriel            32732,31634,7
+    6 Carlin                 32360,31782,7
+    7 Kazordoon              32649,31925,11
+    8 Thais                  32369,32241,7
+    9 Venore                 32957,32076,7
+   10 Ankrahmun              33194,32853,8
+   11 Edron                  33217,31814,8
+   12 Farmine                33023,31521,11
+   13 Darashia               33213,32454,1
+   14 Liberty Bay            32317,32826,7
+   15 Port Hope              32594,32745,7
+   16 Svargrond              32212,31132,7
+   17 Yalahar                32787,31276,7
+   18 Gray Beach             33447,31323,9
+   19 Krailos                33657,31665,8
+   20 Rathleton              33594,31899,6
+   21 Roshamuul              33513,32363,6
+   22 Issavi                 33921,31477,5
+   24 Cobra Bastion          33397,32651,7
+   25 Bounac                 32424,32445,7
+   26 Feyrist                33490,32221,7
+   27 Gnomprona              33517,32856,14
+   28 Marapur                33842,32853,7
+   29 Candia                 33338,32125,7
+   30 Silvertides            33776,32842,7
+   31 Moonfall               33797,32755,5
+   32 Blue Valley            33614,31494,7
+   33 Newhaven               32536,32514,7
+   34 Targuna                31934,31925,7
+item ids used: 25198 distinct; NOT in our appearances.dat: 544 distinct, 48682 occurrences
+   id  52458 x25049   first at 32862,31577,11 names "" / "" / ""
+   id  52068 x1634    first at 32819,31532,10 names "" / "" / ""
+   id  52067 x1595    first at 32825,31532,10 names "" / "" / ""
+   id  52069 x1575    first at 32815,31534,10 names "" / "" / ""
+   id  52071 x1572    first at 32815,31533,10 names "" / "" / ""
+   id  52072 x899     first at 32820,31533,10 names "" / "" / ""
+   id  52073 x897     first at 32822,31533,10 names "" / "" / ""
+   id  52265 x841     first at 32911,31598,11 names "" / "" / ""
+   id  52282 x826     first at 32910,31595,11 names "" / "" / ""
+   id  52076 x669     first at 32818,31534,10 names "" / "" / ""
+   id  52075 x534     first at 32818,31532,10 names "" / "" / ""
+   id  52074 x521     first at 32822,31532,10 names "" / "" / ""
+   id  51811 x420     first at 33861,32112,1 names "" / "" / ""
+   id  51799 x385     first at 33862,32116,1 names "" / "" / ""
+   id  52454 x361     first at 32902,31599,11 names "" / "" / ""
+   id  52078 x361     first at 32817,31533,10 names "" / "" / ""
+   id  52079 x356     first at 32822,31536,10 names "" / "" / ""
+   id  52077 x353     first at 32821,31532,10 names "" / "" / ""
+   id  52298 x347     first at 32874,31590,11 names "" / "" / ""
+   id  52080 x330     first at 32820,31539,10 names "" / "" / ""
+   id  52315 x321     first at 32873,31591,11 names "" / "" / ""
+   id  52085 x306     first at 32820,31540,10 names "" / "" / ""
+   id  52111 x302     first at 32819,31539,10 names "" / "" / ""
+   id  52108 x290     first at 32907,31624,11 names "" / "" / ""
+   id  52451 x288     first at 32895,31613,11 names "" / "" / ""
+   id  52101 x277     first at 32818,31539,10 names "" / "" / ""
+   id  52081 x275     first at 32901,31627,11 names "" / "" / ""
+   id  52098 x249     first at 32897,31628,11 names "" / "" / ""
+   id  52089 x246     first at 32904,31624,11 names "" / "" / ""
+   id  52862 x237     first at 32782,31562,15 names "" / "" / ""
+   id  52107 x235     first at 32904,31625,11 names "" / "" / ""
+   id  52097 x215     first at 32903,31625,11 names "" / "" / ""
+   id  51935 x211     first at 32840,31478,15 names "" / "" / ""
+   id  52102 x208     first at 32903,31625,11 names "" / "" / ""
+   id  52112 x202     first at 32902,31625,11 names "" / "" / ""
+   id  52093 x200     first at 32903,31624,11 names "" / "" / ""
+   id  51913 x148     first at 32572,32417,7 names "" / "" / ""
+   id  51902 x145     first at 32586,32416,7 names "" / "" / ""
+   id  51914 x124     first at 32575,32417,7 names "" / "" / ""
+   id  52321 x118     first at 32887,31593,11 names "" / "" / ""
+ids known to appearances but without a name in OUR items.xml: 4834 distinct, 596551 occurrences
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\maps\blue_valley.otbm
+OTBM version 4, header size 65000x65000, items major 4 minor 4
+description: ["Saved with Canary's Map Editor 3.8.0" "Saved with Remere's Map Editor 3.8.0 Created via jo3bingham's TibiaAPI"]
+spawn file "blue_valley-monster.xml", npc file "blue_valley-npc.xml", house file "blue_valley-house.xml", zone file "blue_valley-zones.xml"
+nodes 37158, item occurrences 31631, attr parse stops 0
+  z01 tiles        12 bbox 33605,31446 - 33605,31457
+  z02 tiles       271 bbox 33542,31402 - 33627,31458
+  z03 tiles       692 bbox 33540,31401 - 33629,31498
+  z04 tiles      1786 bbox 33534,31400 - 33671,31498
+  z05 tiles      2912 bbox 33533,31399 - 33673,31509
+  z06 tiles      6382 bbox 32189,31398 - 33684,32308
+  z07 tiles     10747 bbox 33531,31397 - 33684,31510
+total tiles 22802, houses 0 (house tiles 0), towns 0, waypoints 2, items with aid 0, uid 0, teleports 0
+towns:
+  
+item ids used: 922 distinct; NOT in our appearances.dat: 0 distinct, 0 occurrences
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\maps\newheaven.otbm
+OTBM version 4, header size 65000x65000, items major 4 minor 4
+description: ["Saved with Canary's Map Editor 4.0.0" "New Heaven RL Map\n\nTracked by LuN"]
+spawn file "newheaven-monster.xml", npc file "newheaven-npc.xml", house file "newheaven-house.xml", zone file "newheaven-zones.xml"
+nodes 36698, item occurrences 34581, attr parse stops 0
+  z04 tiles      1121 bbox 32578,32425 - 32620,32462
+  z05 tiles      1816 bbox 32567,32418 - 32622,32503
+  z06 tiles      3182 bbox 32515,32413 - 32628,32523
+  z07 tiles     14048 bbox 32500,32401 - 32640,32527
+  z08 tiles       490 bbox 32557,32483 - 32584,32501
+  z09 tiles       490 bbox 32556,32482 - 32583,32500
+  z10 tiles       490 bbox 32555,32481 - 32582,32499
+total tiles 21637, houses 0 (house tiles 0), towns 0, waypoints 1, items with aid 1, uid 0, teleports 0
+towns:
+  
+item ids used: 1155 distinct; NOT in our appearances.dat: 35 distinct, 1350 occurrences
+   id  51913 x148     first at 32572,32417,7 names "" / "" / ""
+   id  51902 x145     first at 32570,32419,7 names "" / "" / ""
+   id  51914 x124     first at 32572,32418,7 names "" / "" / ""
+   id  51905 x113     first at 32574,32418,7 names "" / "" / ""
+   id  51910 x105     first at 32570,32420,7 names "" / "" / ""
+   id  51917 x98      first at 32570,32418,7 names "" / "" / ""
+   id  51915 x92      first at 32571,32419,7 names "" / "" / ""
+   id  51916 x79      first at 32574,32422,7 names "" / "" / ""
+   id  51979 x75      first at 32553,32407,7 names "" / "" / ""
+   id  51911 x75      first at 32571,32418,7 names "" / "" / ""
+   id  51907 x74      first at 32569,32419,7 names "" / "" / ""
+   id  51906 x54      first at 32575,32418,7 names "" / "" / ""
+   id  51904 x33      first at 32585,32417,7 names "" / "" / ""
+   id  51912 x25      first at 32572,32421,7 names "" / "" / ""
+   id  51909 x24      first at 32571,32435,7 names "" / "" / ""
+   id  51903 x22      first at 32571,32416,7 names "" / "" / ""
+   id  51918 x14      first at 32572,32415,7 names "" / "" / ""
+   id  51908 x12      first at 32574,32432,7 names "" / "" / ""
+   id  51951 x11      first at 32557,32496,7 names "" / "" / ""
+   id  51980 x8       first at 32554,32407,7 names "" / "" / ""
+   id  52830 x4       first at 32568,32492,8 names "" / "" / "lit candlestick"
+   id  51780 x2       first at 32558,32497,6 names "" / "" / ""
+   id  51779 x1       first at 32557,32498,6 names "" / "" / ""
+   id  51782 x1       first at 32558,32497,7 names "" / "" / "glowing sign"
+   id  51781 x1       first at 32558,32499,6 names "" / "" / ""
+   id  51783 x1       first at 32557,32497,7 names "" / "" / "glowing sign"
+   id  51777 x1       first at 32556,32498,7 names "" / "" / "sealed door"
+   id  51921 x1       first at 32533,32513,7 names "" / "" / ""
+   id  51923 x1       first at 32583,32499,7 names "" / "" / ""
+   id  51924 x1       first at 32554,32492,7 names "" / "" / ""
+   id  51948 x1       first at 32566,32515,7 names "" / "" / ""
+   id  51784 x1       first at 32558,32498,7 names "" / "" / "glowing sign"
+   id  51778 x1       first at 32556,32497,7 names "" / "" / "sealed door"
+   id  51785 x1       first at 32557,32498,7 names "" / "" / "glowing sign"
+   id  51798 x1       first at 32544,32514,7 names "" / "" / ""
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\maps\summer-update-2025.otbm
+OTBM version 4, header size 65000x65000, items major 4 minor 4
+description: ["Saved with Canary's Map Editor 4.0.0" "Created via jo3bingham's TibiaAPI"]
+spawn file "summer-update-2025-monster.xml", npc file "summer-update-2025-npc.xml", house file "summer-update-2025-house.xml", zone file "summer-update-2025-zones.xml"
+nodes 412238, item occurrences 383277, attr parse stops 0
+  z00 tiles       668 bbox 32285,31268 - 33275,32893
+  z01 tiles      1203 bbox 32283,31268 - 33274,32900
+  z02 tiles      2914 bbox 32188,31208 - 33286,32900
+  z03 tiles      4180 bbox 32188,31208 - 33285,32900
+  z04 tiles      6473 bbox 32185,31206 - 33604,32900
+  z05 tiles      8871 bbox 32180,31205 - 33283,32901
+  z06 tiles     12589 bbox 32179,31204 - 33283,32900
+  z07 tiles     39100 bbox 32178,31203 - 33311,32899
+  z08 tiles     31650 bbox 32500,31350 - 33457,32620
+  z09 tiles     42086 bbox 32499,31350 - 33456,32643
+  z10 tiles     41241 bbox 32498,31356 - 33455,32642
+  z11 tiles     38596 bbox 32506,31363 - 33454,32641
+  z12 tiles     26148 bbox 32273,31387 - 33453,32831
+  z13 tiles     13263 bbox 32142,31884 - 32685,32852
+  z14 tiles     10373 bbox 32141,31394 - 32967,32851
+  z15 tiles      6886 bbox 32141,31393 - 32966,32842
+total tiles 286241, houses 0 (house tiles 0), towns 0, waypoints 2, items with aid 28, uid 0, teleports 0
+towns:
+  
+item ids used: 5813 distinct; NOT in our appearances.dat: 0 distinct, 0 occurrences
+== C:\Users\svega\TibiaOT\reference\crystalserver\extracted\main\maps\winter-update-2025.otbm
+OTBM version 4, header size 33939x33086, items major 4 minor 4
+description: ["Saved with Canary's Map Editor 4.0.0" "luanluciano93."]
+spawn file "winter-update-2025-monster.xml", npc file "winter-update-2025-npc.xml", house file "winter-update-2025-house.xml", zone file "winter-update-2025-zones.xml"
+nodes 217684, item occurrences 199045, attr parse stops 0
+  z00 tiles       676 bbox 32310,31108 - 33883,32891
+  z01 tiles      1737 bbox 32310,31106 - 33890,32885
+  z02 tiles      2698 bbox 32308,31108 - 33932,32890
+  z03 tiles      3572 bbox 32363,32091 - 33932,32890
+  z04 tiles      5820 bbox 32338,31108 - 33931,32697
+  z05 tiles      9829 bbox 32360,32091 - 33932,32514
+  z06 tiles     15703 bbox 31950,31045 - 33934,32533
+  z07 tiles     27929 bbox 32138,31446 - 33939,32904
+  z08 tiles      9242 bbox 33761,32131 - 33877,32223
+  z09 tiles       976 bbox 32261,31532 - 32830,32130
+  z10 tiles       847 bbox 32802,31527 - 32832,31564
+  z11 tiles     27611 bbox 32809,31577 - 32992,31798
+  z12 tiles       338 bbox 32747,32301 - 32766,32318
+  z13 tiles     17172 bbox 32714,31446 - 32982,31677
+  z14 tiles      2023 bbox 32713,31488 - 32873,31623
+  z15 tiles     11561 bbox 32712,31393 - 33657,31648
+total tiles 137734, houses 0 (house tiles 0), towns 0, waypoints 17, items with aid 4, uid 0, teleports 10
+towns:
+  
+item ids used: 4116 distinct; NOT in our appearances.dat: 415 distinct, 46677 occurrences
+   id  52458 x25049   first at 32876,31543,13 names "" / "" / ""
+   id  52068 x1634    first at 32816,31534,10 names "" / "" / ""
+   id  52067 x1595    first at 32816,31533,10 names "" / "" / ""
+   id  52069 x1575    first at 32815,31534,10 names "" / "" / ""
+   id  52071 x1572    first at 32815,31533,10 names "" / "" / ""
+   id  52072 x899     first at 32818,31535,10 names "" / "" / ""
+   id  52073 x897     first at 32822,31533,10 names "" / "" / ""
+   id  52265 x841     first at 32879,31551,13 names "" / "" / ""
+   id  52282 x826     first at 32897,31549,13 names "" / "" / ""
+   id  52076 x669     first at 32816,31535,10 names "" / "" / ""
+   id  52075 x534     first at 32815,31535,10 names "" / "" / ""
+   id  52074 x521     first at 32822,31532,10 names "" / "" / ""
+   id  51811 x420     first at 33856,32101,2 names "" / "" / ""
+   id  51799 x385     first at 33857,32100,2 names "" / "" / ""
+   id  52454 x361     first at 32878,31551,13 names "" / "" / ""
+   id  52078 x361     first at 32817,31533,10 names "" / "" / ""
+   id  52079 x356     first at 32822,31536,10 names "" / "" / ""
+   id  52077 x353     first at 32821,31532,10 names "" / "" / ""
+   id  52298 x347     first at 32929,31537,13 names "" / "" / ""
+   id  52080 x330     first at 32820,31539,10 names "" / "" / ""
+   id  52315 x321     first at 32928,31538,13 names "" / "" / ""
+   id  52085 x306     first at 32820,31540,10 names "" / "" / ""
+   id  52111 x302     first at 32819,31539,10 names "" / "" / ""
+   id  52108 x290     first at 32876,31554,13 names "" / "" / ""
+   id  52451 x288     first at 32895,31551,13 names "" / "" / ""
+   id  52101 x277     first at 32818,31539,10 names "" / "" / ""
+   id  52081 x275     first at 32877,31554,13 names "" / "" / ""
+   id  52098 x249     first at 32878,31554,13 names "" / "" / ""
+   id  52089 x246     first at 32912,31551,13 names "" / "" / ""
+   id  52862 x237     first at 32781,31563,15 names "" / "" / ""
+   id  52107 x235     first at 32882,31558,13 names "" / "" / ""
+   id  52097 x215     first at 32882,31557,13 names "" / "" / ""
+   id  51935 x211     first at 32839,31479,15 names "" / "" / ""
+   id  52102 x208     first at 32891,31557,13 names "" / "" / ""
+   id  52112 x202     first at 32911,31551,13 names "" / "" / ""
+   id  52093 x200     first at 32880,31556,13 names "" / "" / ""
+   id  52321 x118     first at 32942,31540,13 names "" / "" / ""
+   id  52304 x76      first at 32852,31599,11 names "" / "" / ""
+   id  52631 x74      first at 32879,31597,11 names "" / "" / ""
+   id  52863 x47      first at 32782,31564,15 names "" / "" / ""
+== C:\Users\svega\TibiaOT\reference\crystalserver\crystalserver-4.1.7\crystalserver-4.1.7\data-crystal\world\world.otbm
+OTBM version 4, header size 10000x10000, items major 4 minor 4
+description: ["Saved with Remere's Map Editor 4.0.0" ""]
+spawn file "world-monster.xml", npc file "world-npc.xml", house file "world-house.xml", zone file "world-zones.xml"
+nodes 1493311, item occurrences 1387265, attr parse stops 0
+  z00 tiles       431 bbox 221,620 - 241,662
+  z01 tiles       800 bbox 222,353 - 520,663
+  z02 tiles     13066 bbox 211,345 - 3304,4274
+  z03 tiles     21957 bbox 212,257 - 3290,4288
+  z04 tiles     35247 bbox 175,245 - 3301,4307
+  z05 tiles     70118 bbox 174,190 - 3304,4310
+  z06 tiles     93994 bbox 174,164 - 3304,4356
+  z07 tiles    256767 bbox 158,158 - 3294,4227
+  z08 tiles    226957 bbox 164,170 - 3091,4102
+  z09 tiles    171579 bbox 187,114 - 741,869
+  z10 tiles    107028 bbox 193,58 - 656,874
+  z11 tiles     63479 bbox 237,64 - 665,809
+  z12 tiles     35953 bbox 423,65 - 667,814
+  z13 tiles     25361 bbox 448,66 - 651,364
+  z14 tiles     29028 bbox 473,55 - 675,363
+  z15 tiles     31186 bbox 447,46 - 671,365
+total tiles 1182951, houses 143 (house tiles 11476), towns 9, waypoints 1, items with aid 240, uid 216, teleports 104
+towns:
+    1 Karmia                 438,504,8
+    2 Desert City            359,493,7
+    3 Tiquanda               558,461,6
+    4 Inferno                481,429,7
+    5 Venore                 402,386,6
+    6 Thyranox               425,632,7
+    7 Folda                  242,309,7
+    8 Liberty Bay            547,708,7
+   10 Frostania              313,278,4
+item ids used: 5029 distinct; NOT in our appearances.dat: 0 distinct, 0 occurrences
+done in 4.4s

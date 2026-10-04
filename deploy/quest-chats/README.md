@@ -1,0 +1,200 @@
+# Quest and Content Chats: the Board
+
+Written 2026-10-04 by the quest research chat. This folder holds **one ready prompt per chat** for the quests and custom
+content plan (`deploy/QUESTS-AND-CONTENT-PLAN.md`): the order to run them in, which ones can run side by side and which
+must run alone, the effort to pick, and how many fit in a day. The quest-by-quest truth lives in
+`deploy/quests/QUEST-REGISTER.md`; progress lives in `deploy/LAUNCH-PLAN.md` ("Quests and custom content").
+
+**How to start a chat:** open the prompt file, copy the text block under "To start the chat, paste this" into a new
+chat, pick the model and effort its header names, and stay for its first questions (a few minutes). Each chat marks its
+row below as done when it finishes.
+
+Effort rule (owner, 2026-10-04): **extra** for plan-driven work (the design or the batch is already written), **max**
+for open research, creative design, map work with unknowns, or C++ decisions. Switching up mid-chat for one risky step
+is fine.
+
+---
+
+## 1. The Full Picture
+
+### Chats already running or planned elsewhere in the project
+
+| Chat | Prompt | State (2026-10-04) | Uses the local server | What it means for this board |
+|---|---|---|---|---|
+| Client launch chat | `deploy/CLIENT-LAUNCH-CHAT-PROMPT.md` | Busy (updater, options, installer, logins, game key) | Yes (suites) | Owns `run.ps1`, `setup/`, the client; Q0 agrees the second test server with it |
+| Game content chat | `deploy/GAME-CONTENT-CHAT-PROMPT.md` | Ravenous Madness built (not yet committed), then Isle of Destiny, Goblin Merchant, Venore Daily Tasks, The Curse Spreads, the playtest guide | Yes (bot tests) | Its five quests are in no batch; P0-A1 waits for its Isle of Destiny build; P2-C1/C2 wait for Ravenous Madness |
+| VPS deploy chat | `deploy/VPS-DEPLOY-CHAT-PROMPT.md` | Planned for the week of 18-24 Oct | Little (bundles) | Must carry `world/custom/` and new client assets (Q0 and R1 tell it) |
+| Duelling Arenas chat | `deploy/ARENA-CHAT-PROMPT.md` | Waiting (needed a map exception) | Yes | D-QC3 gives it a path (PvP squares in a small custom map file) |
+| Engine chat (D42 resting areas, D45, status-port record) | not written yet | Later | Yes (engine build) | Our title diff (D-QC10) can ride along |
+| Website and marketing chats | as needed | - | No | W1 coordinates with them |
+
+### This board's chats
+
+| # | Chat | Prompt | Track | Effort | Uses the server | Est. work |
+|---|---|---|---|---|---|---|
+| Q0 | Quest foundation: quest-audit tool, quest test runner, second test server, map editor + custom-map switch, the "works as in the real game" wording | [Q0-FOUNDATION.md](Q0-FOUNDATION.md) | both | extra (max for the second server) | some | 10-14 h |
+| C1 | Design "The Almanac of the Dark Orders" | [C1-ALMANAC-DESIGN.md](C1-ALMANAC-DESIGN.md) | B | max | no (desk) | 6-10 h |
+| C2 | Map the Almanac's crypt (first custom map file) + screenshots | [C2-ALMANAC-MAP.md](C2-ALMANAC-MAP.md) | B | max | little | 8-12 h |
+| C3 | Build and test the Almanac | [C3-ALMANAC-BUILD.md](C3-ALMANAC-BUILD.md) | B | extra | heavy | 25-35 h |
+| P0-* | 18 real-quest batches before the beta | [batches/](batches/) | A | extra or max (per batch) | heavy | 184 h total |
+| P1-* | 16 real-quest batches before the launch | [batches/](batches/) | A | extra or max | heavy | 209 h total |
+| M1 | Missing real areas (Norcferatu, Book World from Crystal's map) + 13 unspawned creature types | [M1-REAL-AREAS.md](M1-REAL-AREAS.md) | A | max | medium | 12-18 h |
+| X1 | Two hunt extensions (150-400) | [X1-HUNT-EXTENSIONS.md](X1-HUNT-EXTENSIONS.md) | B | max | medium | 12-20 h |
+| W1 | Website: LunarisOT Exclusive + Real Tibia Quests pages (stage A teaser, stage B full) | [W1-WEBSITE-PAGES.md](W1-WEBSITE-PAGES.md) | both | extra | no (website) | 3-4 h + 6-8 h |
+| R1 | Beta readiness (regression, audit, Cyclopedia map export, testers' guide); again before the freeze | [R1-BETA-READINESS.md](R1-BETA-READINESS.md) | both | extra | heavy, **alone** | 6-10 h |
+| T1 | Daily quest triage during the beta | [T1-BETA-TRIAGE.md](T1-BETA-TRIAGE.md) | both | extra | little | 1-3 h a day |
+| P2-*, P3-* | 24 batches after the launch (drafts) | [batches/](batches/) | A | per batch | heavy | 405 h total |
+
+Shared rules for every quest chat: [BATCH-RULES.md](BATCH-RULES.md).
+
+---
+
+## 2. Recommended Order
+
+Each wave starts when the one before it has done what the next needs. Chats in the same wave run **side by side** unless
+marked **alone**.
+
+| Wave | When (target) | Chats | Why this order |
+|---|---|---|---|
+| 0 | Now | **Owner:** the D-QC decisions (plan section 13), or let each chat ask its own | The chats need the map rule (D-QC3), the editor download (D-QC4), the story (D-QC9), the wording (D-QC16) |
+| 1 | Mon 5 - Wed 7 Oct | **Q0** and **C1**, side by side (beside the game content and client launch chats) | Q0 builds what every other chat needs; C1 is desk work and takes the longest to approve |
+| 2 | Thu 8 Oct | **P0-E alone** among the quest chats (the bug sweep touches every Quest Log catalog); **C2** beside it (desk) | P0-E fixes the creatures and Quest Log states the later batches would trip on |
+| 3 | Fri 9 - Mon 12 Oct | **Two quest lanes:** P0-A2, P0-C1, P0-D, P0-G (lane 1) and P0-B, P0-C2, P0-F (lane 2); **C3** starts when C2 is done | The P0 critical path: new players, the Monk path, djinns, travel, Kilmaresh, Roshamuul |
+| 4 | Tue 13 - Sat 17 Oct | Two lanes: P0-A1 (after the Isle of Destiny build), P0-H1, P0-H2, P0-J1, P0-J2, P0-K, P0-L1, P0-L2, P0-M, P0-N; **C3** continues; **M1** beside them | The P0 endgame verifies |
+| 5 | 18 Oct - 1 Nov | Two lanes: P1-A1, P1-A2, P1-B1, P1-C, then P1-B2, P1-D, P1-E, P1-F1; **X1**; **W1 stage A** by Sat 31 Oct; the VPS deploy chat that week | Hall of Fame classics first, then the addon quests; the teaser for the announcement on Tue 3 Nov |
+| 6 | 2 - 8 Nov | Two lanes: P1-F2, P1-F3, P1-F4, P1-G1, P1-G2; buffer for anything that slipped | Mid-level classics |
+| 7 | Mon 9 - Fri 13 Nov | **R1 alone** (Mon-Wed), then P1-H, P1-I, P1-J; **W1 stage B** by Fri 13 | Beta readiness; the full pages |
+| Beta | 14 - 30 Nov | **T1** every day; what is left of P0 and P1; tuning the Almanac and the extensions from tester data | Testers find what bots can't |
+| Pre-launch | 30 Nov - 10 Dec | **R1 again** (30 Nov - 3 Dec); fixes only after the stress test opens (4 Dec); freeze Thu 10 Dec | |
+| After launch | Dec onwards | P1 leftovers, then P2 and P3 batches weekly; one exclusive piece a month ("The Silent Totem" in January: its prompts get written then) | Plan section 5.4 |
+
+**This calendar is the best case** (two quest lanes every day from 9 Oct, each finishing about one batch a day). When
+something slips, the buffer week (2-8 Nov) and the beta absorb it; what must never slip is the P0 critical path (waves
+2-3) and the Almanac's testing. If time runs short, drop in this order: X1's second extension, X1's first, M1's map
+cuts, then P1 batches (plan section 10).
+
+---
+
+## 3. Side by Side or Alone
+
+- **Alone** (the only quest chat at that time; desk chats may run beside it): **P0-E** (touches every Quest Log catalog,
+  monster and spell files) and **R1** (full regression, restarts, the Cyclopedia export that rebuilds client assets).
+- **One chat, not split** (its steps build on each other; a long one may continue in a second session with the same
+  prompt): Q0, C1, C2, C3, M1, X1, W1 (per stage), R1.
+- **Never at the same time** (same files): P1-D and P1-E (Outfit and Addon Quests catalog 012); P1-G1 and P1-G2
+  (Oramond/Rathleton files); P2-C1 and P2-C2 (Tibia Tales catalog 031) and the game content chat while Ravenous
+  Madness is uncommitted; P0-A1 and the game content chat's Isle of Destiny build; two chats on the same NPC, storage
+  block or city N3 spec. Each batch prompt names its shared files.
+- **In sequence** (one needs the other): Q0 before every Track A batch, C2, M1, X1; C1 approved before C2; C2 before C3;
+  P0-E before P0-H2, P1-B2, P1-F3, P1-G2; P1-B1 before P1-B2; P1-G1 before P1-G2; P2-G1 before P2-G2; P0-H1 before
+  P2-I1.
+- **Free to pair** (different files): any two batches in the same wave above, any batch with C1/C2/W1, M1 with
+  batches that don't touch `items.xml` or `otservbr-monster.xml` that day.
+- **The server limit:** one Canary and one Bot Tester on this PC. Until the second test server exists (Q0 step 5), at
+  most **two** chats that run bot tests at the same time, counting the game content chat and the client launch chat.
+  Desk chats (C1, most of C2, W1, research) don't count.
+
+---
+
+## 4. How Many Chats a Day
+
+| Situation | Chats at once | Example day |
+|---|---|---|
+| Now (one test server; the game content and client launch chats still busy) | **+2** | Q0 + C1 (C1 needs no server) |
+| After Q0 with the second test server, once the game content chat is done | **3-4** | Quest lane 1 (server 1) + quest lane 2 (server 2) + C2 or C3 + one desk chat (W1, M1's map part) |
+| Without a second test server | **3** | One quest lane + C3 sharing the server + one desk chat |
+| During the beta | **3** | T1 + one or two quest lanes |
+
+- **One quest batch is about one chat-day** (its 5-15 h estimate is work time, tests included; the biggest run long or
+  continue in a second session). Two quest lanes finish about two batches a day: the P0 critical path (9 batches) in
+  about 5 days, the endgame verifies (9) in about 5, P1 (16) in about 8.
+- **The other limit is you:** each new chat asks a few questions at the start and some ask again at the end (🛑). Start
+  chats 20-30 minutes apart, in the morning; answer "go with your recommendations" where you agree, which covers a
+  whole round.
+- **Restarts:** chats announce Canary restarts to each other (ListAgents); avoid 06:00-06:10 (the daily save).
+
+---
+
+## 5. The Real-Quest Batches
+
+Every batch prompt holds its quests with their evidence, gaps, outside sources (Crystal Server, Canary issues), rewards,
+the order inside the batch, its shared files and its decisions. Work order across batches: section 2. Status: the
+register's batch table (`deploy/quests/QUEST-REGISTER.md`).
+
+| Batch | Tier | Title | Quests | Hours (guess) | Effort |
+|---|---|---|---:|---:|---|
+| [P0-E](batches/P0-E.md) | P0 | Known-bug sweep (**first, alone**) | 2 | 10 | extra |
+| [P0-A2](batches/P0-A2.md) | P0 | Dawnport start | 2 | 8 | extra |
+| [P0-B](batches/P0-B.md) | P0 | Monk path: The Way of the Monk + Blue Valley | 1 | 4 | max |
+| [P0-C1](batches/P0-C1.md) | P0 | Djinn factions + Friends and Traders | 5 | 11 | extra |
+| [P0-C2](batches/P0-C2.md) | P0 | Rashid, Postman, Paw and Fur | 3 | 12 | extra |
+| [P0-D](batches/P0-D.md) | P0 | Travel and access gates II (Explorer Society, Shattered Isles, Barbarian Test) | 3 | 9 | extra |
+| [P0-F](batches/P0-F.md) | P0 | Kilmaresh repair + Grave Danger | 4 | 16 | max |
+| [P0-G](batches/P0-G.md) | P0 | Roshamuul repair (MAP-003) | 2 | 5 | max |
+| [P0-A1](batches/P0-A1.md) | P0 | Rookgaard start (after the Isle of Destiny build) | 18 | 13.3 | extra |
+| [P0-H1](batches/P0-H1.md) | P0 | Gnome chain verify (Bigfoot's Burden + Dangerous Depths) | 3 | 9 | extra |
+| [P0-H2](batches/P0-H2.md) | P0 | Forgotten Knowledge + Heart of Destruction verify | 2 | 14 | extra |
+| [P0-J1](batches/P0-J1.md) | P0 | Soul War | 2 | 11 | extra |
+| [P0-J2](batches/P0-J2.md) | P0 | Feaster of Souls | 2 | 11 | extra |
+| [P0-K](batches/P0-K.md) | P0 | Ferumbras' Ascension | 2 | 11 | extra |
+| [P0-L1](batches/P0-L1.md) | P0 | The Secret Library | 1 | 10 | max |
+| [P0-L2](batches/P0-L2.md) | P0 | Cults of Tibia | 1 | 10 | max |
+| [P0-M](batches/P0-M.md) | P0 | Feyrist: Threatened Dreams + The Dream Courts | 3 | 15 | extra |
+| [P0-N](batches/P0-N.md) | P0 | Primal Ordeal + Rotten Blood levers verify | 2 | 5 | extra |
+| [P1-A1](batches/P1-A1.md) | P1 | Demon chain (Hall of Fame classics I) | 4 | 10 | extra |
+| [P1-A2](batches/P1-A2.md) | P1 | Pits of Inferno + Inquisition (Hall of Fame classics II) | 3 | 15 | extra |
+| [P1-B1](batches/P1-B1.md) | P1 | Zao opener (Hall of Fame classics III) | 6 | 18 | extra |
+| [P1-C](batches/P1-C.md) | P1 | Svargrond (Ice Islands, arena, minis) | 15 | 14.7 | extra |
+| [P1-B2](batches/P1-B2.md) | P1 | Wrath of the Emperor + The Spirit Will Get You | 3 | 15 | max |
+| [P1-D](batches/P1-D.md) | P1 | Classic NPC addon quests I (Thais/Carlin/Venore NPCs) | 10 | 10 | extra |
+| [P1-E](batches/P1-E.md) | P1 | Classic and later NPC outfits II (after P1-D) | 17 | 17 | extra |
+| [P1-F1](batches/P1-F1.md) | P1 | Classic guild quests | 4 | 10 | extra |
+| [P1-F2](batches/P1-F2.md) | P1 | Edron/Thais classics | 3 | 12 | extra |
+| [P1-F3](batches/P1-F3.md) | P1 | Tiquanda/Darama classics | 3 | 12 | extra |
+| [P1-F4](batches/P1-F4.md) | P1 | Kazordoon-area classics | 4 | 16 | extra |
+| [P1-G1](batches/P1-G1.md) | P1 | Oramond + Rathleton | 3 | 15 | extra |
+| [P1-G2](batches/P1-G2.md) | P1 | Dark Trails, Hero of Rathleton, Twenty Miles (after P1-G1) | 3 | 18 | max |
+| [P1-H](batches/P1-H.md) | P1 | Vengoth: Blood Brothers port | 2 | 11 | max |
+| [P1-I](batches/P1-I.md) | P1 | A Pirate's Tail bosses port | 2 | 11 | max |
+| [P1-J](batches/P1-J.md) | P1 | Pilgrimage of Ashes | 1 | 4 | extra |
+
+After the launch (drafts; the live register wins): [P2-A](batches/P2-A.md) Yalahar missing quests ·
+[P2-B1](batches/P2-B1.md) · [P2-B2](batches/P2-B2.md) · [P2-B3](batches/P2-B3.md) missing classic NPC quests ·
+[P2-C1](batches/P2-C1.md) / [P2-C2](batches/P2-C2.md) Tibia Tales · [P2-E](batches/P2-E.md) Rotten Blood ·
+[P2-F](batches/P2-F.md) 20 Years a Cook · [P2-G1](batches/P2-G1.md) / [P2-G2](batches/P2-G2.md) Bounac ·
+[P2-H1](batches/P2-H1.md) No Rest for the Wicked · [P2-H2](batches/P2-H2.md) Between the Lines ·
+[P2-I1](batches/P2-I1.md) Too Hot to Handle · [P2-I2](batches/P2-I2.md) War Against the Hive ·
+[P2-J1](batches/P2-J1.md) Cradle of Monsters · [P2-J2](batches/P2-J2.md) Podzilla · [P2-J3](batches/P2-J3.md) Within
+the Tides · [P2-K](batches/P2-K.md) classic chest sweep · [P3-A](batches/P3-A.md) world changes ·
+[P3-B](batches/P3-B.md) · [P3-C1](batches/P3-C1.md) 25 Years of Tibia · [P3-C2](batches/P3-C2.md) Bloody Tusks ·
+[P3-C3](batches/P3-C3.md) · [P3-C4](batches/P3-C4.md) The Cube. Full list with hours: [batches/_index.md](batches/_index.md).
+
+The batch prompts are generated from the research register by
+`deploy/content-research/tools/register-php/make_batch_prompts.php` (re-run it only if the register's JSON is rebuilt;
+the live register file is what chats update).
+
+---
+
+## 6. Servers
+
+*(Filled in by the Q0 chat: which lanes use the main local server and which use the second test server, their ports,
+and how `run.ps1` targets each.)*
+
+---
+
+## 7. Status
+
+| # | Status | Date / commit |
+|---|---|---|
+| Q0 | todo | |
+| C1 | todo | |
+| C2 | todo | |
+| C3 | todo | |
+| M1 | todo | |
+| X1 | todo | |
+| W1 stage A | todo | |
+| W1 stage B | todo | |
+| R1 (beta) | todo | |
+| R1 (freeze) | todo | |
+| T1 | from Sat 14 Nov | |
+| Batches | see the register's batch table | |

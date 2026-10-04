@@ -1,0 +1,478 @@
+# Quest Register: Real Tibia Quests up to 15.11
+
+One row per real Tibia quest that belongs to our version (358, TibiaWiki, client 15.11 = builds up to
+14 Oct 2025). Built by the quest research chat on 2026-10-04 from a static scan of our datapack (no quest was
+walked through then, so nothing is VERIFIED yet). Plan and rules: `deploy/QUESTS-AND-CONTENT-PLAN.md` (Track A).
+Full evidence per row (our units, Quest Log, Crystal Server leads, rewards, notes, TibiaWiki link):
+`deploy/content-research/H3-register.json` / `.csv`; method and batch notes: `H3-register.md`.
+
+**How to update:** the chat that works on a quest changes its row in the same commit as the fix: Status, Test
+(the walkthrough test that proves it) and Commit; a batch row gets its chat date and final status. VERIFIED needs
+a passing end-to-end bot test (and a human playtest for P0/P1 chains). Anything left unfixed also goes into
+`deploy/LAUNCH-PLAN.md`. Effort and tiers are research guesses: correct them when the truth is known.
+
+Statuses: VERIFIED (walkthrough test passes), LIKELY OK (no red flag in a static scan, not walked through),
+PARTIAL (parts missing), BROKEN (a step cannot be done), STUB (boss levers or NPCs only), MISSING (no trace),
+OUT-OF-SCOPE (seasonal event or world change we do not run, or a system we lack; reason in the row).
+Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 first months, P3 later.
+Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
+Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
+
+## Totals (2026-10-04)
+
+| Status | P0 | P1 | P2 | P3 | Total |
+|---|---:|---:|---:|---:|---:|
+| VERIFIED | 0 | 0 | 0 | 0 | **0** |
+| LIKELY OK | 29 | 65 | 122 | 14 | **230** |
+| PARTIAL | 14 | 10 | 9 | 3 | **36** |
+| BROKEN | 3 | 1 | 1 | 1 | **6** |
+| STUB | 0 | 0 | 5 | 0 | **5** |
+| MISSING | 1 | 5 | 20 | 40 | **66** |
+| OUT-OF-SCOPE | 0 | 0 | 0 | 15 | **15** |
+| **Total** | **47** | **81** | **157** | **73** | **358** |
+
+## Batches (one chat each)
+
+Order and dependencies: `deploy/content-research/H3-register.md` section 7. The game content chat's five quests
+(Ravenous Madness, Child of Destiny / Isle of Destiny route, Goblin Merchant, Venore Daily Tasks, The Curse Spreads)
+are in no batch (batch "PAR").
+
+| Batch | Title | Quests | Hours (guess) | Map work | Status | Chat / commit |
+|---|---|---:|---:|---|---|---|
+| P0-A1 | Rookgaard start | 18 | 13.3 | no RME (Lua map fixes) | todo | |
+| P0-A2 | Dawnport start | 2 | 8 | Menesto: needs a map tile (z13) or an owner decision to skip | todo | |
+| P0-B | Monk path: The Way of the Monk + Blue Valley | 1 | 4 | mapaudit first; RME or a map import if Blue Valley pieces a monk needs are missing | todo | |
+| P0-C1 | Djinn factions + Friends and Traders | 5 | 11 | no | todo | |
+| P0-C2 | Rashid, Postman, Paw and Fur | 3 | 12 | no | todo | |
+| P0-D | Travel and access gates II (Explorer Society, Shattered Isles, Barbarian Test) | 3 | 9 | Nargor floor-6 piece missing (check what players need) | todo | |
+| P0-E | Known-bug sweep | 2 | 10 | ISoY 4th chest position needs real coordinates (TibiaMaps) - Lua map fix | todo | |
+| P0-F | Kilmaresh repair + Grave Danger | 4 | 16 | dead hooks need map positions (Lua map fixes; RME only if tiles are missing) | todo | |
+| P0-G | Roshamuul repair (MAP-003) | 2 | 5 | yes: destinations + possibly the floor-6 piece (RME/map import or Lua teleports) | todo | |
+| P0-H1 | Gnome chain verify (Bigfoot's Burden + Dangerous Depths) | 3 | 9 | no | todo | |
+| P0-H2 | Forgotten Knowledge + Heart of Destruction verify | 2 | 14 | no | todo | |
+| P0-J1 | Soul War | 2 | 11 | no | todo | |
+| P0-J2 | Feaster of Souls | 2 | 11 | no | todo | |
+| P0-K | Ferumbras' Ascension | 2 | 11 | dead aids: confirm obsolete or place by Lua | todo | |
+| P0-L1 | The Secret Library | 1 | 10 | no | todo | |
+| P0-L2 | Cults of Tibia | 1 | 10 | no | todo | |
+| P0-M | Feyrist: Threatened Dreams + The Dream Courts | 3 | 15 | no | todo | |
+| P0-N | Primal Ordeal + Rotten Blood levers verify | 2 | 5 | no | todo | |
+| P1-A1 | Demon chain (Hall of Fame classics I) | 4 | 10 | no | todo | |
+| P1-A2 | Pits of Inferno + Inquisition (Hall of Fame classics II) | 3 | 15 | no | todo | |
+| P1-B1 | Zao opener (Hall of Fame classics III) | 6 | 18 | no | todo | |
+| P1-B2 | Wrath of the Emperor + The Spirit Will Get You | 3 | 15 | A Sleeping Dragon spot (33242,31213,10) has no tile - check | todo | |
+| P1-C | Svargrond (Ice Islands, arena, minis) | 15 | 14.7 | no | todo | |
+| P1-D | Classic NPC addon quests I (Thais/Carlin/Venore NPCs) | 10 | 10 | no | todo | |
+| P1-E | Classic and later NPC outfits II | 17 | 17 | no | todo | |
+| P1-F1 | Classic guild quests | 4 | 10 | no | todo | |
+| P1-F2 | Edron/Thais classics | 3 | 12 | no | todo | |
+| P1-F3 | Tiquanda/Darama classics | 3 | 12 | no | todo | |
+| P1-F4 | Kazordoon-area classics | 4 | 16 | no | todo | |
+| P1-G1 | Oramond + Rathleton | 3 | 15 | Oramond dead ids: real positions needed | todo | |
+| P1-G2 | Dark Trails, Hero of Rathleton, Twenty Miles | 3 | 18 | Seacrest Grounds presence to check | todo | |
+| P1-H | Vengoth: Blood Brothers port | 2 | 11 | Vengoth castle map check (Crystal #642 needed a map update) | todo | |
+| P1-I | A Pirate's Tail bosses port | 2 | 11 | no | todo | |
+| P1-J | Pilgrimage of Ashes | 1 | 4 | no | todo | |
+| P2-A | Yalahar missing quests | 3 | 18 | Isle of Evil area presence to check | todo | |
+| P2-B1 | Mid-size mainland quests verify | 4 | 13 | no | todo | |
+| P2-B2 | Small mainland quests | 7 | 10 | no | todo | |
+| P2-B3 | Missing classic NPC quests | 4 | 16 | Scatterbrained: Eclesius' CipSoft spot has no tile | todo | |
+| P2-C1 | Tibia Tales sweep: verify + log | 19 | 22 | no | todo | |
+| P2-C2 | Tibia Tales sweep: missing missions | 5 | 14 | Steal From Thieves chest position | todo | |
+| P2-E | Rotten Blood full quest | 2 | 21 | no | todo | |
+| P2-F | 20 Years a Cook | 2 | 21 | entry room 33259,31421,15 unreachable; Boss Lairs z15 | todo | |
+| P2-G1 | Bounac pack I: The Order of the Lion | 1 | 10 | Bounac village presence on our map to check (mapaudit BOX) | todo | |
+| P2-G2 | Bounac pack II: Adventures of Galthen | 3 | 25 | Iksupan east strip exists; Boss Lairs z15 partial | todo | |
+| P2-H1 | No Rest for the Wicked | 2 | 11 | city-underground NPC spots (Alberto, Emilio, Fabiana, Agostina, Lorenzo) have no tiles | todo | |
+| P2-H2 | Between the Lines | 2 | 21 | yes: Book World spot missing tile | todo | |
+| P2-I1 | Too Hot to Handle | 1 | 20 | yes: Grotto of the Lost / Dwelling of the Forgotten z15 | todo | |
+| P2-I2 | War Against the Hive + Insectoid outfits | 2 | 14 | no | todo | |
+| P2-J1 | The Cradle of Monsters (rest) | 1 | 20 | Deeper Ingol presence to check | todo | |
+| P2-J2 | Podzilla | 2 | 21 | Podzilla area presence to check | todo | |
+| P2-J3 | Within the Tides (Marapur) | 1 | 20 | Marapur underground (Temple of the Moon Goddess) probably missing | todo | |
+| P2-K | Classic chest sweep | 86 | 10 | no | todo | |
+| P3-A | World changes and mini world changes | 38 | 20 | Dark Void (Devovorga) missing | todo | |
+| P3-B | Obscure minis | 4 | 7 | no | todo | |
+| P3-C1 | 25 Years of Tibia | 2 | 21 | yes | todo | |
+| P3-C2 | Bloody Tusks | 1 | 20 | yes | todo | |
+| P3-C3 | Mystery of the Valley | 1 | 10 | no | todo | |
+| P3-C4 | Opticording Sphere / The Cube | 1 | 20 | yes | todo | |
+
+## P0: Before the Beta (Sat 14 Nov) (47)
+
+| Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bear Room Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | PARTIAL | n/a (real Tibia has none) | VERIFY+FIX | S | P0-A1 | map lever uid (Lua map fix or verify a different lever exists) | | |
+| Captain Iglues Treasure Quest | Rookgaard/Dawnport (newbie island) | ? | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Citizen Outfits Quest on Rook | Rookgaard/Dawnport (newbie island) | 7.8 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Combat Knife Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Doublet Quest | Rookgaard/Dawnport (newbie island) | ? | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Dragon Corpse Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Druid Outfits Quest on Rook | Rookgaard/Dawnport (newbie island) | 7.8 | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Goblin Temple Quest | Rookgaard/Dawnport (newbie island) | ? | -/6 | PARTIAL | n/a (real Tibia has none) | VERIFY+FIX | S | P0-A1 | - | | |
+| Katana Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Minotaur Hell Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Pick Quest | Rookgaard/Dawnport (newbie island) | ? | -/4 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Present Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Rapier Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Short Sword Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/2 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Small Health Potion Quest | Rookgaard/Dawnport (newbie island) | 8.20 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Studded Legs Quest | Rookgaard/Dawnport (newbie island) | 7.11 | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Studded Shield Quest | Rookgaard/Dawnport (newbie island) | 6.0 | -/3 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| The Rookie Guard Quest | Rookgaard/Dawnport (newbie island) | 9.10 | 0 - 5/2 | PARTIAL | yes: The Rookie Guard (12 missions) | FIX+VERIFY | M | P0-A1 | Isle of Destiny route (parallel chat); Seymour placeholder line (npc/seymour.lua:203) | | |
+| Dawnport Quest | Rookgaard/Dawnport (newbie island) | 10.55 | 2 - 20/2 | LIKELY OK | yes: Dawnport (8 missions) | VERIFY (whole-island bot run) | M | P0-A2 | Inigo "rookgaard" line for level 10+ missing (minor) | | |
+| Tutorial | Rookgaard/Dawnport (newbie island) | 10.32 | -/- | PARTIAL | n/a in real Tibia (ours has: Dawnport (8 missions)) | MAP+NPC (or accept skip) | M | P0-A2 | map spot (Dawnport z13) | | |
+| The Way of the Monk Quest (top-40 #37) | main quest | 15.00 | 275/- | LIKELY OK | yes: The Way of the Monk (1 missions) | VERIFY+MAP | M | P0-B | Canary #4057: 3 of 10 shrines unreachable on the map + 2 wrong floors (we fixed 2 floors; reachability unchecked); Blue Valley only 67% present + floor-6 part missing (G-mapspace); shrine 6 Guidance m (more in H3-register.json) | | |
+| The Djinn War - Efreet Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY+FIX(QL) | M | P0-C1 | Factions log: 3 missions have an empty state | | |
+| The Djinn War - Marid Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY+FIX(QL) | M | P0-C1 | Factions log empty states | | |
+| Killing in the Name of... Quest (top-40 #19) | access quest | 8.50 | various/various | LIKELY OK | yes: Killing in the Name of... (87 missions) | VERIFY (boss rooms) | M | P0-C2 | 3 boss flame positions on no tile (movements_boss.lua:319-352, verify) | | |
+| The Postman Missions Quest | access quest | 7.24 | -/25 | LIKELY OK | yes: The Postman Missions (11 missions) | VERIFY+FIX(QL) | M | P0-C2 | none known (static scan only) | | |
+| The Travelling Trader Quest (top-40 #31) | access quest | 8.10 | -/50+ | LIKELY OK | yes: The Travelling Trader Quest (7 missions) | VERIFY | M | P0-C2 | Rashid placed by Lua per weekday (verify) | | |
+| Barbarian Test Quest (top-40 #22) | main quest | 8.00 | -/25 | LIKELY OK | yes (inside The Ice Islands Quest, as in real Tibia) | VERIFY | S | P0-D | none known (static scan only) | | |
+| The Explorer Society Quest (top-40 #23) | access quest | 7.6 | -/110+ | LIKELY OK | yes: The Explorer Society (17 missions) | VERIFY+FIX(QL) | M | P0-D | none known (static scan only) | | |
+| The Shattered Isles Quest (top-40 #4) | access quest | 7.8 | 20/65+ | LIKELY OK | yes: The Shattered Isles (17 missions) | VERIFY+FIX(QL) | M | P0-D | Nargor floor-6 piece missing on our map (G-mapspace 31896-31935,32800-32903) | | |
+| In Service of Yalahar Quest (top-40 #5) | access quest | 8.40 | 80/120+ | PARTIAL | yes: In Service of Yalahar (10 missions) | FIX+VERIFY | M | P0-E | map position of the 4th chest (Lua map fix) | | |
+| Citizen of Issavi Outfits Quest | outfit/addon quest | 12.70 | 250/350 | BROKEN | n/a (real Tibia has none) | FIX (with Kilmaresh) | S | P0-F | Kilmaresh repair | | |
+| Grave Danger Quest (top-40 #15) | main quest | 12.20 | 250/300 | PARTIAL | yes: Grave Danger (14 missions) | VERIFY+FIX | M | P0-F | Kilmaresh floors (uses Kilmaresh puzzle floors) | | |
+| Kilmaresh Quest (top-40 #16) | main quest | 12.20 | -/250 | BROKEN | no | FIX+BUILD+QL | L | P0-F | map positions for the dead hooks (Lua map fixes or RME); NPCs Taya + Rascacoon citizens (no file) | | |
+| Roshamuul Quest (top-40 #25) | access quest | 10.30 | -/200 | PARTIAL | no | FIX+MAP | M | P0-G | floor-6 Upper Roshamuul piece missing on our map (G-mapspace 33568-33655,32264-32327); real destinations needed (TibiaMaps) | | |
+| Bigfoot's Burden Quest (top-40 #8) | access quest | 9.60 | 80/120 | LIKELY OK | yes: Bigfoot's Burden (22 missions) | VERIFY+FIX (QL states) | M | P0-H1 | Quest Log values 7/12/20/23 show "nil" (recruitment missions); 3 unhandled crystal ids aid 35443 nearby | | |
+| Dangerous Depths Quest (top-40 #9) | access quest | 11.50 | 100/200 | LIKELY OK | yes: Dangerous Depths (7 missions) | VERIFY | M | P0-H1 | aid 57303 crude lava pump achievements on no map item (AR MAP-016 not changed) | | |
+| Forgotten Knowledge Quest (top-40 #1) | access quest | 11.02 | -/200 | LIKELY OK | yes: Forgotten Knowledge (7 missions) | VERIFY+FIX (Q1-016) | L | P0-H2 | aid 26667 dead (refuted: sealed pocket) | | |
+| Heart of Destruction Quest (top-40 #3) | main quest | 10.94 | 150/250+ | BROKEN | no | FIX+VERIFY (+QL) | M | P0-H2 | missing monster type (rename/define) | | |
+| Soul War Quest (top-40 #10) | main quest | 12.40 | 250/600? | PARTIAL | no | VERIFY+QL (+gates: owner decision) | L | P0-J1 | - | | |
+| Feaster of Souls Quest (top-40 #14) | main quest | 12.30 | 250/300 | PARTIAL | no | VERIFY+FIX | L | P0-J2 | NPCs Para Norbert, The Thaian (no file); 2 Lua positions on no tile | | |
+| Ferumbras' Ascension Quest (top-40 #18) | main quest | 10.90 | 150/250+ | PARTIAL | no | VERIFY+FIX (+QL) | L | P0-K | - | | |
+| The Secret Library Quest (top-40 #13) | access quest | 11.80 | 250/500+ for the Secret Library bosses | PARTIAL | yes: The Secret Library (6 missions) | FIX+VERIFY | L | P0-L1 | none known (static scan only) | | |
+| Cults of Tibia Quest | access quest | 11.40 | 8/150 | PARTIAL | yes: Cults of Tibia (8 missions) | FIX+VERIFY | L | P0-L2 | - | | |
+| The Dream Courts Quest (top-40 #17) | access quest | 12.00 | 250/250 | LIKELY OK | yes: The Dream Courts (4 missions) | VERIFY+FIX(QL) | M | P0-M | none known (static scan only) | | |
+| Primal Ordeal Quest (top-40 #12) | main quest | 12.90 | 250/400 | PARTIAL | no | VERIFY+QL | M | P0-N | Gnomcruiter, Nagging Naga (no file); part needs Within the Tides | | |
+| Child of Destiny Quest | Rookgaard/Dawnport (newbie island) | 9.80 | -/- | MISSING | no | BUILD (parallel chat) | L | PAR | Salbra, The Destiny Seer, Willow not spawned (files exist) | | |
+| Ravenous Madness Quest | mini/side quest | ? | 8/10 | PARTIAL | yes (Tibia Tales mission, working tree) | - (parallel chat) | M | PAR | none known (static scan only) | | |
+
+## P1: Before the Launch (Sat 12 Dec) (81)
+
+| Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| The Sweaty Cyclops Quest | mini/side quest | 7.8 | -/20+ | LIKELY OK | yes (Friends and Traders) | VERIFY | S | P0-C1 | none known (static scan only) | | |
+| The Ancient Tombs Quest | main quest | 7.4 | 75/120+ | LIKELY OK | yes: The Ancient Tombs (7 missions) | FIX+VERIFY | M | P0-E | Thalas summon creates "Slime Summon", a monster type that does not exist (scripts/spells/monster/thalas_summon.lua) | | |
+| Hand of the Inquisition Outfits Quest | outfit/addon quest | 12.20 | 250/300+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-F | Grave Danger | | |
+| Dream Warden Outfits Quest | outfit/addon quest | 10.30 | -/250 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-G | Roshamuul access (MAP-003) | | |
+| Makeshift Warrior Outfits Quest | outfit/addon quest | 11.50 | -/- | LIKELY OK | n/a in real Tibia (ours has: Dangerous Depths (7 missions)) | VERIFY | S | P0-H1 | none known (static scan only) | | |
+| Revenant Outfits Quest | outfit/addon quest | 12.40 | 250/700+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-J1 | Soul War | | |
+| Poltergeist Outfits Quest | outfit/addon quest | 12.30 | 250/300 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-J2 | Feaster of Souls | | |
+| Rift Warrior Outfits Quest | outfit/addon quest | 10.90 | -/250 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-K | Ferumbras' Ascension | | |
+| Dream Warrior Outfits Quest | outfit/addon quest | 12.00 | 250/300+ | LIKELY OK | n/a in real Tibia (ours has: The Dream Courts (4 missions)) | VERIFY | S | P0-M | none known (static scan only) | | |
+| Threatened Dreams Quest (top-40 #17) | access quest | 11.40 | 30/100 | PARTIAL | yes: Threatened Dreams (3 missions) | BUILD+VERIFY | L | P0-M | Sweet Dreams (13.40) part: Candia NPCs (Sugar Plum Fairy, Candis, Jelly...) and Dream Labyrinth NPCs have no files | | |
+| Fire-Fighter Outfits Quest | outfit/addon quest | 12.90 | 250/- | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-N | Primal Ordeal | | |
+| Demon Helmet Quest (top-40 #39) | mini/side quest | 6.4 | 100/120+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-A1 | none known (static scan only) | | |
+| Demon Outfits Quest (top-40 #39) | outfit/addon quest | 9.80 | 100/150+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-A1 | none known (static scan only) | | |
+| The Annihilator Quest (top-40 #39) | main quest | 7.24 | 100/130 | LIKELY OK | no (real: The Ultimate Challenges) | VERIFY+QL | M | P1-A1 | none known (static scan only) | | |
+| The Demon Oak Quest (top-40 #39) | main quest | 8.20 | 120/130+ | LIKELY OK | no (real: The Ultimate Challenges) | VERIFY+QL | M | P1-A1 | none known (static scan only) | | |
+| The Inquisition Quest (top-40 #6) | access quest | 8.20 | 100/150+ | LIKELY OK | yes: The Inquisition (7 missions) | VERIFY | L | P1-A2 | none known (static scan only) | | |
+| The Pits of Inferno Quest (top-40 #7) | access quest | 7.9 | 80/130+ | LIKELY OK | no | VERIFY+QL | M | P1-A2 | 7 unhandled map ids nearby; A Dead Bureaucrat x4 placed by Lua (verify) | | |
+| Vampire Hunter Quest | main quest | 8.20 | -/100+ | LIKELY OK | no (real: inside The Inquisition log) | VERIFY+QL | S | P1-A2 | none known (static scan only) | | |
+| An Uneasy Alliance Quest | main quest | 8.54 | 0?/70+ | LIKELY OK | no | VERIFY+QL | S | P1-B1 | Quest Log entry missing (real has one) | | |
+| Children of the Revolution Quest (top-40 #21) | main quest | 8.54 | -/70+ | LIKELY OK | yes: Children of the Revolution (6 missions) | VERIFY | M | P1-B1 | none known (static scan only) | | |
+| The New Frontier Quest (top-40 #20) | access quest | 8.54 | 77*(for the last mission only)/110+ | LIKELY OK | yes: The New Frontier (17 missions) | FIX+VERIFY | M | P1-B1 | none known (static scan only) | | |
+| Tomes of Knowledge Quest (top-40 #20) | access quest | 8.54 | -/100+ | LIKELY OK | yes (inside The New Frontier) | VERIFY | M | P1-B1 | none known (static scan only) | | |
+| Unnatural Selection Quest | main quest | 8.54 | -/40 | LIKELY OK | yes: Unnatural Selection (6 missions) | VERIFY | M | P1-B1 | none known (static scan only) | | |
+| Warmaster Outfits Quest (top-40 #40) | outfit/addon quest | 8.54 | 80/130+ | LIKELY OK | n/a in real Tibia (ours has: The New Frontier (17 missions); Children of the Revolution (6 missions); Wrath of the Emperor (12 missions)) | VERIFY | S | P1-B1 | none known (static scan only) | | |
+| The Spirit Will Get You Quest | mini/side quest | 8.60 | -/130+ | MISSING | no | BUILD | M | P1-B2 | A Sleeping Dragon's CipSoft spot (33242,31213,10) has no tile on our map; Wayfarer addons depend on it | | |
+| Wayfarer Outfits Quest (top-40 #40) | outfit/addon quest | 8.60 | 80/130+ | PARTIAL | n/a in real Tibia (ours has: Wrath of the Emperor (12 missions)) | BUILD (with Spirit Will Get You) | S | P1-B2 | The Spirit Will Get You | | |
+| Wrath of the Emperor Quest (top-40 #21) | access quest | 8.60 | 80 (Expertise door during mission 8)/130+ | LIKELY OK | yes: Wrath of the Emperor (12 missions) | FIX+VERIFY | L | P1-B2 | Chizzoron summon creates "Lizard Dragon Priest2" (no such type); mission 1 lights not judged by the audit | | |
+| Barbarian Arena Quest | main quest | 8.00 | -/30+ | LIKELY OK | yes: The Ultimate Challenges (3 missions) | VERIFY (bot run per mode) | M | P1-C | none known (static scan only) | | |
+| Formorgar Mines Hoist Quest | access quest | 8.00 | -/120 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Norseman Outfits Quest (top-40 #40) | outfit/addon quest | 8.00 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-C | none known (static scan only) | | |
+| The Hunt for the Sea Serpent Quest | access quest | 8.20 | 61/61 | LIKELY OK | yes (Tibia Tales; one state empty) | FIX+VERIFY | S | P1-C | Captain Haba quest-gated bait sale missing (LP N1(4)) | | |
+| The Ice Islands Quest (top-40 #22) | access quest | 8.00 | -/130+ | LIKELY OK | yes: The Ice Islands Quest (16 missions) | FIX+VERIFY | M | P1-C | Hjaern's quest-gated shard sale missing (LP N1(4)) | | |
+| Barbarian Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/70+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Beggar Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/70+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Citizen Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/10+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Hunter Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/50+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Knight Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/60+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Mage Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/60-200 | LIKELY OK | partial (OAQ; value 11 of the headgear mission has no text) | VERIFY+FIX(QL) | S | P1-D | none known (static scan only) | | |
+| Nobleman Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Summoner Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/60-200 | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Warrior Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Wizard Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-D | none known (static scan only) | | |
+| Afflicted Outfits Quest (top-40 #40) | outfit/addon quest | 9.10 | -/25+ | LIKELY OK | n/a in real Tibia (ours has: Outfit and Addon Quests (19 missions)) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Assassin Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Brotherhood Outfits Quest (top-40 #40) | outfit/addon quest | 8.10 | -/40-70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Cave Explorer Outfits Quest | outfit/addon quest | 10.20 | 80/- | LIKELY OK | n/a in real Tibia (ours has: Spike Task (1 missions)) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Crystal Warlord Outfits Quest (top-40 #40) | outfit/addon quest | 9.60 | -/120 | LIKELY OK | n/a in real Tibia (ours has: Bigfoot's Burden (22 missions)) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Druid Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Elementalist Outfits Quest (top-40 #40) | outfit/addon quest | 9.10 | 8/70+ | BROKEN | n/a (real Tibia has none) | FIX | S | P1-E | no addOutfit grant found; outfit items come from the Their Master's Voice world change (runs) | | |
+| Nightmare Outfits Quest (top-40 #40) | outfit/addon quest | 8.10 | -/40-70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Oriental Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/70+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Pirate Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/70+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Shaman Outfits Quest (top-40 #40) | outfit/addon quest | 7.8 | -/80+ | LIKELY OK | partial (OAQ; value 2 of staff/mask missions has no text) | VERIFY+FIX(QL) | S | P1-E | none known (static scan only) | | |
+| Soil Guardian Outfits Quest (top-40 #40) | outfit/addon quest | 9.60 | -/120 | LIKELY OK | n/a in real Tibia (ours has: Bigfoot's Burden (22 missions)) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Secret Service Quest | main quest | 8.10 | 50/60+ | LIKELY OK | yes: Secret Service (19 missions) | VERIFY | M | P1-F1 | none known (static scan only) | | |
+| Spike Tasks Quest | main quest | 10.20 | Varies/25+ | LIKELY OK | yes: Spike Task (1 missions) | VERIFY | S | P1-F1 | 7 Lua positions on no tile (verify) | | |
+| The Thieves Guild Quest | access quest | 8.20 | -/70+ | LIKELY OK | yes: The Thieves Guild (8 missions) | VERIFY | M | P1-F1 | none known (static scan only) | | |
+| The White Raven Monastery Quest | access quest | 7.24 | -/45+ | LIKELY OK | yes: The White Raven Monastery (2 missions) | VERIFY+FIX(QL) | S | P1-F1 | none known (static scan only) | | |
+| Dreamer's Challenge Quest | main quest | 7.9 | -/40 | LIKELY OK | no (our "Factions" log holds Djinn missions; real "Factions" log = Dreamer's Challenge per TibiaWiki) | VERIFY+QL | M | P1-F2 | none known (static scan only) | | |
+| Elemental Spheres Quest | main quest | 8.20 | 80/100+ | LIKELY OK | no | VERIFY+QL | M | P1-F2 | aid 9029 (aoe teleport out) on no map item; 6 Lua positions on no tile (verify) | | |
+| What a Foolish Quest | main quest | 8.10 | 40*/60+ | LIKELY OK | yes: What a foolish Quest (12 missions) | VERIFY | M | P1-F2 | none known (static scan only) | | |
+| Liquid Black Quest (top-40 #38) | access quest | 9.40 | -/130+ | LIKELY OK | no | VERIFY+QL | M | P1-F3 | none known (static scan only) | | |
+| The Ape City Quest (top-40 #24) | access quest | 7.6 | -/130+ | LIKELY OK | yes: The Ape City (1 missions) | VERIFY | M | P1-F3 | none known (static scan only) | | |
+| The Queen of the Banshees Quest | main quest | 7.2 | 60/80+ | LIKELY OK | yes: The Queen of the Banshees (8 missions) | VERIFY | M | P1-F3 | none known (static scan only) | | |
+| The First Dragon Quest | main quest | 11.02 | 40/200 | LIKELY OK | yes: The First Dragon (4 missions) | VERIFY | M | P1-F4 | large gems aid 24891-24893 + plants aid 24894-24896 have no script (Zorvorax secrets? verify) | | |
+| The Hidden City of Beregar Quest | access quest | 8.40 | 0 (100 For The Firewalker Boots Part)/60+ | PARTIAL | yes: The Hidden City of Beregar (5 missions) | FIX+VERIFY | M | P1-F4 | none known (static scan only) | | |
+| The Paradox Tower Quest | main quest | 6.61 | 30/50+ | LIKELY OK | yes: The Paradox Tower (3 missions) | VERIFY | M | P1-F4 | 4 strange carvings aid 13004 unhandled; last-floor tiles 50308-50311 not judged; F-balance s9(2): four separate reward storages (real: up to two) | | |
+| Glooth Engineer Outfits Quest | outfit/addon quest | 10.50 | -/200 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-G1 | Dark Trails (partial) | | |
+| Oramond Quest (top-40 #26) | main quest | 10.50 | -/200 | PARTIAL | yes: Oramond (1 missions) | FIX+VERIFY | L | P1-G1 | Georgia Rainbird, Yeo (no file) | | |
+| Rathleton Quest (top-40 #26) | access quest | 10.50 | -/150 | PARTIAL | yes: Oramond (1 missions) | VERIFY+BUILD | M | P1-G1 | Oramond Quest votes | | |
+| Dark Trails Quest (top-40 #26) | access quest | 10.50 | ?/150+ | PARTIAL | no | FIX+QL+VERIFY | M | P1-G2 | missing monster type "Death Reaper" (creaturescripts/monster/shargon_growth_check.lua) | | |
+| Hero of Rathleton Quest (top-40 #26) | access quest | 10.70 | ?/200 | LIKELY OK | no | VERIFY+QL | M | P1-G2 | Glooth Glider mount has no grant (F-balance; the blueprint reward path unverified) | | |
+| Twenty Miles Beneath the Sea Quest (top-40 #38) | access quest | 10.70 | -/100 | MISSING | no | BUILD | L | P1-G2 | Yeo (no file); Seacrest Grounds presence to check | | |
+| Blood Brothers Quest (top-40 #34) | access quest | 8.40 | 40/70+ | PARTIAL | yes: Blood Brothers (4 missions) | PORT | L | P1-H | Vengoth castle objects on our map (Crystal #642 warned a map update); NPCs Garzon, A Wandering Soul (Crystal has file) unspawned | | |
+| Yalaharian Outfits Quest (top-40 #40) | outfit/addon quest | 8.40 | 80/120+ | LIKELY OK | n/a in real Tibia (ours has: In Service of Yalahar (10 missions)) | VERIFY | S | P1-H | none known (static scan only) | | |
+| A Pirate's Tail Quest (top-40 #32) | access quest | 12.60 | -/250 | PARTIAL | no | PORT (boss mechanics) then NPC+BUILD (P2) | L | P1-I | Rascacoon NPCs missing (Captain Coohan, Tik'hi Tak'he, Om'Wake Naha, Eustacio's Spy Rat, Taya; none in Crystal); Krakoloss mount/familiar rewards unverified | | |
+| Rascoohan Outfits Quest | outfit/addon quest | 12.60 | ?/250 | PARTIAL | n/a (real Tibia has none) | VERIFY (with the port) | S | P1-I | A Pirate's Tail (Rascacoon NPCs) | | |
+| Pilgrimage of Ashes Quest | mini/side quest | 8.50 | -/15+ | MISSING | no | BUILD | M | P1-J | its NPCs exist (Norf, Humphrey, Edala, Pydar, Eremo, Kawill - check) | | |
+| Goblin Merchant Quest | main quest | 9.80 | -/35 | MISSING | no | BUILD (parallel chat) | M | PAR | shares files with Venore Daily Tasks (never build at the same time) | | |
+| Grimvale Quest (top-40 #28) | access quest | 10.80 | -/100 | PARTIAL | partial (An Ancient Feud + Rhargu's Demand only) | BUILD (Curse Spreads = parallel chat) | L | PAR | Oskayaat area: crack says "too narrow" until the tile exists (MAP-015, map edit); Oskayaat NPCs Gerib, Yerga, Kiru, Tamru, Niral (no file) | | |
+| Venore Daily Tasks Quest | main quest | 9.80 | -/15 | MISSING | no | BUILD (parallel chat) | M | PAR | shares files with Goblin Merchant | | |
+
+## P2: First Months After the Launch (157)
+
+| Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| The Blessed Stake Quest | mini/side quest | 7.8 | -/15+ | LIKELY OK | yes (Friends and Traders) | VERIFY | S | P0-C1 | none known (static scan only) | | |
+| The Mermaid Marina Quest | mini/side quest | 7.8 | -/10+ | LIKELY OK | yes (Friends and Traders) | VERIFY | S | P0-C1 | none known (static scan only) | | |
+| Berserk Potion Quest | mini/side quest | 8.00 | -/50+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Fishing Box Quest | mini/side quest | 8.00 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Formorgar Mines Quest | mini/side quest | 8.00 | -/120 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Frost Dragon Quest | mini/side quest | 8.00 | -/50 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Inukaya Quest | mini/side quest | 8.00 | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Lion Trophy Quest | mini/side quest | 8.00 | -/45+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Mastermind Potion Quest | mini/side quest | 8.00 | -/90 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Sinatuki Quest | mini/side quest | 8.00 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Skeleton Decoration Quest | mini/side quest | 8.00 | -/30+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Waterskin of Mead Quest | mini/side quest | 8.00 | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
+| Battle Mage Outfits Quest | outfit/addon quest | 11.80 | -/300+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Falconer Outfits Quest | outfit/addon quest | 12.30 | -/- | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Festive Outfits Quest | outfit/addon quest | 11.02 | 40/200 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Golden Outfits Quest | outfit/addon quest | 12.15 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| Royal Costume Outfits Quest | outfit/addon quest | 12.80 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-E | none known (static scan only) | | |
+| The Desert Dungeon Quest | main quest | 6.1 | 20/20+ | PARTIAL | no | BUILD+QL | M | P1-F4 | none known (static scan only) | | |
+| Shadows of Yalahar Quest | access quest | 8.50 | 75/100+ | MISSING | no | PORT | L | P2-A | none known (static scan only) | | |
+| The Isle of Evil Quest | access quest | 8.50 | 35/50 | MISSING | no | PORT | M | P2-A | Mission 4 needs a C++ change in Crystal (#915: map items decay on load) - Lua timer workaround (D65) | | |
+| Top of the City Quest | mini/side quest | 8.40 | -/40 | MISSING | no | BUILD | M | P2-A | none known (static scan only) | | |
+| A Father's Burden Quest | main quest | 8.60 | 25/50+ | LIKELY OK | yes: A Father's Burden (9 missions) | VERIFY | S | P2-B1 | - | | |
+| Hot Cuisine Quest | main quest | 8.50 | 35/- | LIKELY OK | yes: Hot Cuisine (1 missions) | VERIFY | M | P2-B1 | Santa Claus not spawned (seasonal key NPC) | | |
+| Sea of Light Quest | main quest | 8.54 | -/25 | LIKELY OK | yes: Sea of Light (3 missions) | VERIFY | M | P2-B1 | none known (static scan only) | | |
+| The Gravedigger of Drefia Quest | main quest | 10.10 | 50/60+ | LIKELY OK | no | VERIFY+QL | M | P2-B1 | none known (static scan only) | | |
+| Krailos Quest | access quest | 10.90 | -/100 | PARTIAL | no | BUILD+QL | M | P2-B2 | none known (static scan only) | | |
+| Rottin Wood and the Married Men Quest | main quest | 8.70 | -/20 | LIKELY OK | no | VERIFY+QL | S | P2-B2 | none known (static scan only) | | |
+| Sam's Old Backpack Quest | mini/side quest | 7.5 | 35/40+ | LIKELY OK | n/a in real Tibia (ours has: Sam's Old Backpack (1 missions)) | VERIFY | S | P2-B2 | none known (static scan only) | | |
+| The Great Dragon Hunt Quest | mini/side quest | 10.80 | -/40+ | LIKELY OK | yes (Adventurers Guild) | VERIFY | S | P2-B2 | none known (static scan only) | | |
+| The Lost Brother Quest | mini/side quest | 10.80 | -/200+ | PARTIAL | yes (Adventurers Guild) | FIX+VERIFY | S | P2-B2 | none known (static scan only) | | |
+| The Outlaw Camp Quest | main quest | 6.4 | 45/50+ | LIKELY OK | yes: The Outlaw Camp (1 missions) | VERIFY | S | P2-B2 | none known (static scan only) | | |
+| Kissing a Pig Quest | main quest | 8.10 | 60/70 | MISSING | no | BUILD | M | P2-B3 | none known (static scan only) | | |
+| Loose Ends Quest | main quest | 9.10 | 8/10 | MISSING | no | BUILD | M | P2-B3 | its NPCs exist (Captain Kurt, Ahmet, Spectulus, Rottin Wood, Eclesius, Boozer) | | |
+| The Repenters Quest | main quest | 10.10 | 0?/40 | MISSING | no | BUILD | M | P2-B3 | none known (static scan only) | | |
+| The Scatterbrained Sorcerer Quest | main quest | 8.50 | -/8 | MISSING | no | MAP+BUILD | M | P2-B3 | Eclesius' CipSoft spot (32291,32294,10) has no tile on our map (G-mapspace) | | |
+| Against the Spider Cult Quest | mini/side quest | 8.10 | 42?/45 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| An Interest In Botany Quest | mini/side quest | 8.60 | -/50+ | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Arito's Task Quest | mini/side quest | 8.10 | -/20 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Hidden Threats Quest | mini/side quest | 11.50 | -/50 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Into The Bone Pit Quest | mini/side quest | 8.10 | -/8 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Jack to the Future Quest | mini/side quest | 8.70 | -/10 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Koshei the Deathless Quest | mini/side quest | 8.10 | 40/70+ | LIKELY OK | no (real: Tibia Tales mission) | VERIFY+QL | S | P2-C1 | aid 40532 (action_bag) on no map item (verify) | | |
+| Lion's Rock Quest | access quest | 10.70 | -/70 | LIKELY OK | yes (Tibia Tales mission; value 10 shows nil) | VERIFY+FIX(QL) | S | P2-C1 | Quest Log value 10 has no text | | |
+| Rest in Hallowed Ground Quest | mini/side quest | 8.10 | -/25+ | LIKELY OK | yes (Tibia Tales missions) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Spirithunters Quest | mini/side quest | 8.70 | -/70+ | LIKELY OK | partial (own log; values 2 and 4 have no text) | VERIFY+FIX(QL) | S | P2-C1 | none known (static scan only) | | |
+| The Cursed Crystal Quest | mini/side quest | 10.70 | -/90 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| The Exterminator Quest | mini/side quest | 8.10 | -/20+ | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| The Ultimate Booze Quest | mini/side quest | 8.10 | -/10 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
+| Tibia Tales | mini/side quest | 8.10 | 0 - 61/10 - 80+ | PARTIAL | yes: Tibia Tales (17 missions) | QL | M | P2-C1 | none known (static scan only) | | |
+| To Appease the Mighty Quest | mini/side quest | 8.10 | 30/30 | LIKELY OK | partial (Tibia Tales; value 0 shows nil) | VERIFY+FIX(QL) | S | P2-C1 | none known (static scan only) | | |
+| To Blind the Enemy Quest | mini/side quest | 8.10 | -/30+ | LIKELY OK | no (real: Tibia Tales) | VERIFY+QL | S | P2-C1 | none known (static scan only) | | |
+| To Outfox a Fox Quest | mini/side quest | 8.10 | -/35 | LIKELY OK | partial (Tibia Tales mission with no storage path) | VERIFY+FIX(QL) | S | P2-C1 | none known (static scan only) | | |
+| Tower Defence Quest | mini/side quest | 8.10 | -/10+ | LIKELY OK | no (real: Tibia Tales) | VERIFY+QL | S | P2-C1 | none known (static scan only) | | |
+| Troll Sabotage Quest | mini/side quest | 8.20 | -/10 | LIKELY OK | no (real: Tibia Tales) | VERIFY+QL | S | P2-C1 | teleport destination 33231,31761,2 on no tile (movements_teleport.lua:17,23; verify) | | |
+| Machinery of War Quest | mini/side quest | 8.20 | 50/50+ | MISSING | no | BUILD | M | P2-C2 | NPC Baxter (check) | | |
+| Nomads Land Quest | mini/side quest | 8.10 | -/15 | MISSING | no | BUILD | M | P2-C2 | none known (static scan only) | | |
+| Research and Development Quest | mini/side quest | 8.70 | -/35+ | MISSING | no | BUILD | S | P2-C2 | none known (static scan only) | | |
+| Steal From Thieves Quest | mini/side quest | 8.10 | -/20 | BROKEN | no | FIX+QL | S | P2-C2 | none known (static scan only) | | |
+| Treasure Hunt Quest | mini/side quest | 8.50 | 35 (The Shattered Isles Quest)/60+ | MISSING | no | BUILD | M | P2-C2 | none known (static scan only) | | |
+| Decaying Defender Outfits Quest | outfit/addon quest | 13.20 | 250/700+ | PARTIAL | n/a (real Tibia has none) | BUILD (with Rotten Blood) | S | P2-E | Rotten Blood Quest | | |
+| Rotten Blood Quest (top-40 #11) | main quest | 13.20 | 250/800+ | STUB | no | PORT+BUILD | XL | P2-E | A Bloodshade + Altar NPCs (no file); Pale Worm mechanics (Canary #3875) | | |
+| 20 Years a Cook Quest (top-40 #30) | main quest | 13.30 | -/350+ | MISSING | no | BUILD+NPC | XL | P2-F | NPCs missing with no file (also none in Crystal): The Draccoon, Cheaty, Secretive Rascoohan; Boss Lairs z15 (Cheaty) and Venore Southern Swamp spots; Draccoon Herald outfit locked (F-balance s7) | | |
+| Draccoon Herald Outfits Quest | outfit/addon quest | 13.30 | -/- | MISSING | n/a (real Tibia has none) | BUILD (with 20 Years a Cook) | S | P2-F | 20 Years a Cook | | |
+| The Order of the Lion Quest (top-40 #36) | access quest | 12.40 | 250/250 | PARTIAL | no | PORT+NPC | L | P2-G1 | Bounac NPCs (Crystal 4.1.7 has Kesar the Younger, Onfroi, Evrard, Wes, Jehan, Dal, Fral, Fitzmaurice...; Lesh the Seer only in main; John the Carpenter none) | | |
+| Adventures of Galthen Quest (top-40 #36) | main quest | 12.70 | -/250 | STUB | no | NPC+BUILD | XL | P2-G2 | Bounac village NPCs missing (Kesar the Younger, Lesh the Seer, Innkeeper Alphonse... Crystal has most Bounac files); Yselda, Ahau's Dead Chamberlain, Captive Forest Fury (no file anywhere); depends on (more in H3-register.json) | | |
+| Ancient Aucar Outfits Quest | outfit/addon quest | 13.10 | -/250+ | PARTIAL | n/a (real Tibia has none) | BUILD (with Galthen) | M | P2-G2 | Adventures of Galthen (City of Gold); Ahau's Dead Chamberlain (no file) | | |
+| Royal Bounacean Advisor Outfits Quest | outfit/addon quest | 12.70 | 250/350 | MISSING | n/a (real Tibia has none) | BUILD (with Galthen) | S | P2-G2 | Adventures of Galthen (Bounac NPCs Kesar the Younger, John) | | |
+| Fiend Slayer Outfits Quest | outfit/addon quest | 14.10 | 250/500+ | PARTIAL | n/a (real Tibia has none) | BUILD (with NRftW) | S | P2-H1 | No Rest for the Wicked | | |
+| No Rest for the Wicked Quest (top-40 #35) | access quest | 14.10 | 250/500+ | STUB | no | PORT+NPC | L | P2-H1 | Azzilon NPCs: Ortelio + The Forgemaster (Crystal has), Lai, A Vision of the Past, Fernlor (no file); city-underground NPCs Alberto/Emilio/Fabiana/Agostina/Lorenzo have no tiles on our map (likely this (more in H3-register.json) | | |
+| Between the Lines Quest (top-40 #33) | access quest | 15.10 | 200/- | MISSING | no | MAP+NPC+BUILD | XL | P2-H2 | Book World (G-mapspace: NPC spot 32541,32519,8 missing tile; verify area); NPCs Quill (Crystal has), Death, Skullfrost, Thundergiant, Grovebeast, Omniphant (Crystal main) | | |
+| Illuminator Outfits Quest | outfit/addon quest | 15.10 | 200/300+ | MISSING | n/a (real Tibia has none) | BUILD (with Between the Lines) | S | P2-H2 | Between the Lines | | |
+| Too Hot to Handle Quest (top-40 #29) | main quest | 12.70 | 80/300 | STUB | no | MAP+NPC+BUILD | XL | P2-I1 | Grotto of the Lost / Dwelling of the Forgotten z15 underground missing on our map (G-mapspace); NPCs Gnomevisor, Gnomystery, Brodraem Orcbeard, Gnomoney, Gnomonster, Gnomnerdia, GNOPS Members (no file (more in H3-register.json) | | |
+| Insectoid Outfits Quest (top-40 #40) | outfit/addon quest | 9.40 | -/120+ | MISSING | n/a (real Tibia has none) | BUILD | M | P2-I2 | War Against the Hive; Hive Born world change | | |
+| War Against the Hive Quest | main quest | 9.40 | -/150+ | MISSING | no | BUILD | L | P2-I2 | Hive Born world change | | |
+| The Cradle of Monsters Quest (top-40 #35) | main quest | 13.10 | 250/250 | PARTIAL | yes: The Cradle of Monsters (1 missions) | NPC+BUILD | XL | P2-J1 | Ingol/Deeper Ingol NPCs Avan, Mutated Assistant, Aletta, Ivora, Geoffray, Escaped Rascoohan, Absentminded Assistant (no file anywhere) | | |
+| Podzilla Quest (top-40 #35) | main quest | 13.40 | 300/600+ | MISSING | no | NPC+BUILD | XL | P2-J2 | Podzilla Maw NPCs Atui, Two Lips, Petaloid, Sprout Sentinel, Gunther (no file anywhere); area presence to check | | |
+| Rootwalker Outfits Quest | outfit/addon quest | 13.40 | 300/- | MISSING | n/a (real Tibia has none) | BUILD (with Podzilla) | S | P2-J2 | Podzilla | | |
+| Within the Tides Quest (top-40 #27) | access quest | 12.90 | -/150 | STUB | no | NPC+BUILD | XL | P2-J3 | all 11 Marapur NPCs missing (Candra, Nihaka, Tarisu, Vrisaki, Saraki, Nilavarna, Udu, Dhira, Nagging Naga, Kaumudi, Jata; none in Crystal) | | |
+| Adorned UH Rune Quest | mini/side quest | 6.4 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Alawar's Vault Quest | mini/side quest | 6.5 | -/25 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Barbarian Axe Quest | mini/side quest | 6.4 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Battle Axe Quest | mini/side quest | ? | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Behemoth Quest | mini/side quest | 7.2 | 80/80 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Berserker Treasure Quest | mini/side quest | 6.4 | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Black Knight Quest | mini/side quest | 7.1 | 50/50+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Blood Herb Quest | mini/side quest | 6.1 | -/20+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Circle Room Quest | mini/side quest | ? | 32/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Crusader Helmet Quest | mini/side quest | ? | 35/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Crystal Wand Quest | mini/side quest | ? | 60/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Darashia Dragon Quest | mini/side quest | 8.50 | 40/60+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Dark Armor Quest | mini/side quest | 6.4 | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Dead Archer Quest | mini/side quest | ? | -/15+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Deeper Fibula Quest | mini/side quest | 5.0 | 50/60+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Demona Ring Quest | mini/side quest | ? | 60/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Devil Helmet Quest | mini/side quest | 5.01 | 30/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Double Hero Quest | mini/side quest | 6.4 | -/70 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Draconia Quest | mini/side quest | 6.2 | 25/25+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Dragon Tower Quest | mini/side quest | 7.1 | -/25+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Edron Goblin Quest | mini/side quest | 6.4 | -/15+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Elephant Tusk Quest | mini/side quest | 7.5 | -/28 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Elvenbane Quest | mini/side quest | ? | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Emperor's Cookies Quest | mini/side quest | 6.1 | -/20+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Explorer Brooch Quest | mini/side quest | 6.1 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Fanfare Quest | mini/side quest | ? | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Fire Axe Quest | mini/side quest | 6.4 | 60/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Geomancer Quest | mini/side quest | ? | -/45+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Ghoul Room Quest | mini/side quest | 5.01 | -/20 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Giant Smithhammer Quest | mini/side quest | 7.24 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Griffin Shield Quest | mini/side quest | ? | 30/50 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Heaven Blossom Quest | mini/side quest | ? | -/15 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Hydra Egg Quest | mini/side quest | 7.6 | -/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Iron Hammer Quest | mini/side quest | 6.61 | -/30+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Iron Helmet Quest | mini/side quest | ? | -/25 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Iron Ore Quest | mini/side quest | ? | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Isle of the Mists Quest | mini/side quest | ? | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Life Ring Quest | mini/side quest | ? | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Lone Medusa Quest | mini/side quest | 8.50 | -/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Longsword Quest | mini/side quest | ? | -/30 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Mad Mage Room Quest | mini/side quest | 7.24 | 40/50+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Marlin Trophy Quest | mini/side quest | 7.8 | -/8+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Medusa Shield Quest | mini/side quest | 7.3 | 60/70 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Minotaur Leather Quest | mini/side quest | ? | -/10+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Mintwallin Cyclops Quest | mini/side quest | ? | -/25+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Naginata Quest | mini/side quest | ? | 40/50+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Noble Armor Quest | mini/side quest | ? | 35/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Obsidian Knife Quest | mini/side quest | 7.8 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Orc Fortress Quest | mini/side quest | 6.1 | 40/50+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Orc Shaman Quest | mini/side quest | ? | -/20 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Ornamented Shield Quest | mini/side quest | 5.1 | -/70 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Panpipe Quest | mini/side quest | 6.1 | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Parchment Room Quest | mini/side quest | 7.2 | -/120 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Plate Armor Quest | mini/side quest | 6.61 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Poison Daggers Quest | mini/side quest | 6.4 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Power Bolts Quest | mini/side quest | ? | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Power Ring Quest | mini/side quest | ? | -/15 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Purple Tome Quest | mini/side quest | ? | 60/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Realm of Dreams Quest | mini/side quest | 9.44 | 40/60 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Ring Quest | mini/side quest | 7.1 | -/60 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Scale Armor Quest | mini/side quest | ? | -/10 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Serpentine Tower Quest | mini/side quest | 7.3 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Shaman Treasure Quest | mini/side quest | 6.4 | -/30 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Silver Amulet Quest | mini/side quest | 5.2 | -/10 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Silver Brooch Quest | mini/side quest | ? | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Six Rubies Quest | mini/side quest | ? | -/50 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Skull of Ratha Quest | mini/side quest | 7.24 | -/25+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Spike Sword Quest | mini/side quest | ? | -/40+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Stealth Ring Quest | mini/side quest | 6.61 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Steel Helmet Quest | mini/side quest | 6.61 | -/35 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Strong Potions Quest | mini/side quest | 8.10 | -/60 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Thais Lighthouse Quest | mini/side quest | 3.0 | -/25 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Throwing Star Quest | mini/side quest | ? | -/30+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Time Ring Quest | mini/side quest | 7.1 | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Triangle Tower Quest | mini/side quest | ? | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Troll Cave Quest | mini/side quest | 6.4 | -/12 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Vampire Shield Quest | mini/side quest | 6.4 | 70/80 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Waterfall Quest | mini/side quest | 8.10 | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Wedding Ring Quest | mini/side quest | 6.4 | -/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+
+## P3: Later (73)
+
+| Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A Piece of Cake | world quest / seasonal event | 8.70 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | L | - | event system entry + NPCs (bakers have no files) | | |
+| A Pirate's Death to Me | world quest / seasonal event | 8.70 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | L | - | event system | | |
+| Annual Autumn Vintage | world quest / seasonal event | 8.70 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| Bewitched | world quest / seasonal event | 8.70 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| Demon's Lullaby | world quest / seasonal event | 8.70 | -/30 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| Dragon Slayer Outfits Quest | outfit/addon quest | 13.21 | -/100+ | MISSING | n/a (real Tibia has none) | DEFER (owner) | M | - | owner decision (Dragon Slayer reserved for events/founder packs) + Nimmersatt's Lair event | | |
+| Exchange Quests | mini/side quest | ? | 0-35/8-20 | LIKELY OK | n/a (real Tibia has none) | - | S | - | none known (static scan only) | | |
+| Grimvale Mini World Change | mini world change | 10.80 | -/100 | LIKELY OK | n/a in real Tibia (ours has: Grimvale Quest (2 missions)) | - | S | - | none known (static scan only) | | |
+| Last Creep Standing | world quest / seasonal event | 8.70 | -/20+ | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| Measuring Tibia Quest | main quest | 11.80 | -/- | OUT-OF-SCOPE | no | DEFER | XL | - | needs a Cyclopedia map-exploration (area discovery) system we lack (engine or large Lua system) | | |
+| Nimmersatt's Lair | world quest / seasonal event | 13.21 | -/- | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | L | - | none known (static scan only) | | |
+| Orcsoberfest | world quest / seasonal event | 12.20 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | XL | - | none known (static scan only) | | |
+| Rise of Devovorga | world quest / seasonal event | 8.61 | 20/20 | OUT-OF-SCOPE | no | DEFER | XL | - | The Dark Void area (missing tile) | | |
+| Spring into Life | world quest / seasonal event | 9.50 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| The Colours of Magic | world quest / seasonal event | 8.70 | -/8 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| The Lightbearer | world quest / seasonal event | 8.50 | -/20 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | L | - | Temple of Light area 0% on our map (Lucius) - unclear link | | |
+| Tibia Anniversary | world quest / seasonal event | 12.02 | -/- | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
+| Winterlight Solstice | world quest / seasonal event | 12.02 | -/100 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER (owner) | L | - | none known (static scan only) | | |
+| The Tainted Souls Quest | mini/side quest | 10.80 | -/30+ | LIKELY OK | no | VERIFY+QL | S | P2-B2 | none known (static scan only) | | |
+| Braindeath Quest | mini/side quest | 8.50 | -/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Kingdom of Kormarak Quest | mini/side quest | ? | -/15 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Nightmare Teddy Quest | mini/side quest | 10.80 | -/250+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | Nightmare Isles world change (runs) | | |
+| Small Ruby Quest | mini/side quest | ? | -/40 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Small Sapphire Quest | mini/side quest | 10.10 | -/50 | MISSING | n/a (real Tibia has none) | VERIFY then BUILD | S | P2-K | none known (static scan only) | | |
+| Tinder Box Quest | mini/side quest | 10.37 | -/25 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
+| Voodoo Doll Quest | mini/side quest | 7.24 | -/35+ | MISSING | n/a (real Tibia has none) | VERIFY then BUILD | S | P2-K | none known (static scan only) | | |
+| Awash World Change | world change | 9.10 | None/25 | MISSING | n/a (real Tibia has none) | DEFER | L | P3-A | world-change system; Deepling Scout mines; Groam boss | | |
+| Bank Robbery Mini World Change | mini world change | 9.40 | -/25 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Bored Mini World Change | mini world change | 9.40 | -/8 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Chakoya Iceberg Mini World Change | mini world change | 10.80 | -/15 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Chyllfroest Mini World Change | mini world change | 10.37 | -/25 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Deeplings World Change | world change | 9.40 | -/130 | BROKEN | n/a (real Tibia has none) | FIX | L | P3-A | new content + map ids | | |
+| Demon Wars World Change | world change | 9.10 | -/100 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Devovorga's Essence Mini World Change | mini world change | 9.60 | -/- | MISSING | n/a (real Tibia has none) | DEFER | L | P3-A | The Dark Void (G-mapspace 32888,31534,10 missing tile) | | |
+| Down the Drain Mini World Change | mini world change | 9.40 | -/40 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Fire from the Earth Mini World Change | mini world change | 9.40 | -/80 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Fury Gates Mini World Change | mini world change | 10.10 | 60/140 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | none known (static scan only) | | |
+| Hive Born World Change | world change | 9.40 | -/150 | MISSING | n/a (real Tibia has none) | DEFER | L | P3-A | gates the inner Hive and Insectoid outfit/Ladybug | | |
+| Hive Outpost Mini World Change | mini world change | 10.80 | -/140 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Horse Station World Change | world change | 9.10 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | none known (static scan only) | | |
+| Insectoid Invasion World Change | world change | 9.10 | -/20 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Jungle Camp Mini World Change | mini world change | 10.80 | -/25 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Kingsday Mini World Change | mini world change | 9.40 | -/8 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Lumberjack Mini World Change | mini world change | 9.40 | -/15 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Nightmare Isles Mini World Change | mini world change | 10.80 | -/250 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | none known (static scan only) | | |
+| Nomads Mini World Change | mini world change | 9.40 | -/15 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Noodles is Gone Mini World Change | mini world change | 9.40 | -/8 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Oriental Trader Mini World Change | mini world change | 9.40 | -/8 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | none known (static scan only) | | |
+| Overhunting World Change | world change | 9.10 | -/20 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Poacher Caves Mini World Change | mini world change | 10.80 | -/20 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| River Runs Deep Mini World Change | mini world change | 9.40 | -/20 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Spider Nest Mini World Change | mini world change | 9.60 | -/75 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Spirit Grounds Mini World Change | mini world change | 10.20 | -/- | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Stampede Mini World Change | mini world change | 9.40 | -/30 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Steamship World Change | world change | 9.10 | -/60 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Swamp Fever World Change | world change | 9.10 | -/8 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Thawing Mini World Change | mini world change | 9.40 | -/8 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| The Fire-Feathered Serpent World Change | world change | 10.70 | -/100 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | Twenty Miles Beneath the Sea | | |
+| The Mage's Tower World Change | world change | 9.10 | -/100 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | none known (static scan only) | | |
+| The Mummy's Curse World Change | world change | 9.10 | None/100 | PARTIAL | n/a (real Tibia has none) | VERIFY | M | P3-A | none known (static scan only) | | |
+| Their Master's Voice World Change | world change | 9.10 | 8+/80+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P3-A | entrance aid 47710 dead (AR "not changed") | | |
+| Thornfire World Change | world change | 9.10 | None/30 | MISSING | n/a (real Tibia has none) | DEFER | M | P3-A | none known (static scan only) | | |
+| Twisted Waters World Change | world change | 9.10 | -/20 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Warpath Mini World Change | mini world change | 9.60 | -/60 | MISSING | n/a (real Tibia has none) | DEFER | S | P3-A | none known (static scan only) | | |
+| Asura Palace Quest | mini/side quest | 10.80 | -/200+ | MISSING | n/a (real Tibia has none) | BUILD | S | P3-B | Flaming Orchid boss path inside Asura Palace (monster exists) | | |
+| Cartography 101 Quest | achievement-only | 10.80 | -/100 | MISSING | no | BUILD | M | P3-B | Hive Outpost mini world change (part of it) | | |
+| Hunting for Tokens Quest | mini/side quest | 10.10 | -/50+ | PARTIAL | no | VERIFY+QL | S | P3-B | none known (static scan only) | | |
+| Treasure Island Quest | mini/side quest | 7.8 | -/40 | MISSING | n/a (real Tibia has none) | VERIFY | S | P3-B | none known (static scan only) | | |
+| 25 Years of Tibia Quest | main quest | 12.85 | 20/100 | MISSING | no | MAP+BUILD | XL | P3-C1 | Temporal Tides underground missing on our map (G-mapspace: 33328,30986,15); MUD NPC; Lord Retro boss absent | | |
+| Formal Dress Outfits Quest | outfit/addon quest | 12.85 | 20/100 | MISSING | n/a (real Tibia has none) | BUILD (with 25 Years) | S | P3-C1 | 25 Years of Tibia | | |
+| Bloody Tusks Quest (top-40 #34) | main quest | 15.10 | 250/- | MISSING | no | MAP+NPC+BUILD | XL | P3-C2 | Norcferatu Fortress 7% on our map + Norcferatu Dungeons missing (G-mapspace); NPCs Kito, Makao, Namasa, Tatak (no file), Anaztassja Moroia + orchish ancestor spirit (Crystal has) | | |
+| Mystery of the Valley Quest | main quest | 14.12 | -/250 | MISSING | no | BUILD | L | P3-C3 | NPC Lai (no file); three pieces in Nibelor/Inukaya, Zao/Muggy Plains, Kilmaresh/Kha'zeel | | |
+| Opticording Sphere Quest | mini/side quest | 10.10 | 100/150 | PARTIAL | n/a (real Tibia has none) | MAP+BUILD | XL | P3-C4 | The Cube underground missing on our map (G-mapspace: 33824-33938,32496-32525,z14); NPCs Opticorder Forge, Planestrider, deepling idol (no file) | | |
+
