@@ -151,7 +151,7 @@ out, 120-140 ms ping for US players.
 4. **The small gaps closed**: developer tools out, boosted creature, Cyclopedia details, the report window, the login
    screen's news and hints, the font error, zip paths.
 5. **Tested like the official client**: the feasibility run grows with every fix (market offer added today).
-6. Then the website and D31 change: the Lunaris Client becomes "Recommended", the official client stays as a choice.
+6. Then the website and D31 change: the Lunaris Client becomes "Recommended", the official client stays as a choice. **Done early by the owner (D59, 2026-10-03), with the wheel working and the self-update still to come: the Standard Client is the "Classic Experience".**
 
 ## 5. The owner's picks (2026-10-02, D43 and D44)
 
@@ -172,7 +172,7 @@ out, 120-140 ms ping for US players.
 | Equipment presets | todo | | |
 | Downloads page (requirements per download, what each is for, "If it does not start") | todo | | |
 | Android: what phones miss + the phone test steps | todo | | |
-| D31: "Recommended" moves to the Lunaris Client once the wheel and self-update pass | todo | | |
+| D31: "Recommended" moves to the Lunaris Client once the wheel and self-update pass | done (D59, 2026-10-03: the owner switched it once the wheel worked; the self-update stays a todo) | see git log | `p4_downloads_page` 30/30, page-check of /downloads at 1280 and 375 px |
 
 Not built (owner): party healing. For later chats (tracker rows): crash compensation, opt-in PvP events (Duelling
 Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosmetic-only seasonal pass.

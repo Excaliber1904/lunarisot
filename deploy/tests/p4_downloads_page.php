@@ -23,10 +23,13 @@ function get(string $path): array
 
 [$status, $html] = get('/downloads');
 check(str_contains($status, '200'), "/downloads answers ($status)");
-check(preg_match_all('/class="dl-client( dl-wide)?"/', $html) === 3 && substr_count($html, 'class="dl-client dl-wide"') === 1, 'three client cards (Standard Client, Lunaris Client, and Android across the page)');
-// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client,
-// still "Recommended" until D44's switch; never "official" for the 15.11 client
-check(str_contains($html, '<b>Standard Client</b><span class="badge best">Recommended</span>') && str_contains($html, '<b>Lunaris Client</b><span class="badge">Official Client</span>') && !preg_match('/Game Client|official 15\.11/i', $html), 'the cards are named: Standard Client (Recommended) and Lunaris Client (Official Client)');
+check(preg_match_all('/class="dl-client( dl-wide)?"/', $html) === 3 && substr_count($html, 'class="dl-client dl-wide"') === 1, 'three client cards (Lunaris Client, Standard Client, and Android across the page)');
+// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client;
+// the Lunaris Client first and "Recommended", the Standard Client second as the "Classic Experience" (owner, D59), never
+// "Recommended" and never "official"
+$ltcAt = strpos($html, '<b>Lunaris Client</b><span class="badge best">Recommended</span>');
+$stdAt = strpos($html, '<b>Standard Client</b><span class="badge">Classic Experience</span>');
+check($ltcAt !== false && $stdAt !== false && $ltcAt < $stdAt && substr_count($html, '>Recommended</span>') === 2 && str_contains($html, '<li>Our official client</li>') && !preg_match('/Game Client|official 15\.11/i', $html), 'the cards: the Lunaris Client first (Recommended, our official client), then the Standard Client (Classic Experience)');
 check(!str_contains($html, 'bin\\client.exe</strong>'), "MyAAC's old database page is gone (the plugin's page shows)");
 
 $files = $root . '/website/files/';
