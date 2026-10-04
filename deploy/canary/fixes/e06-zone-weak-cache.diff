@@ -1,0 +1,115 @@
+diff --git a/src/game/zones/zone.cpp b/src/game/zones/zone.cpp
+index 99346f8..44e5729 100644
+--- a/src/game/zones/zone.cpp
++++ b/src/game/zones/zone.cpp
+@@ -266,10 +266,17 @@ void Zone::creatureRemoved(const std::shared_ptr<Creature> &creature) {
+ 	if (!creature) {
+ 		return;
+ 	}
+-	creaturesCache.erase(creature);
+-	playersCache.erase(creature->getPlayer());
+-	monstersCache.erase(creature->getMonster());
+-	npcsCache.erase(creature->getNpc());
++
++	creaturesCache.erase(std::weak_ptr<Creature>(creature));
++	if (const auto player = creature->getPlayer()) {
++		playersCache.erase(std::weak_ptr<Player>(player));
++	}
++	if (const auto monster = creature->getMonster()) {
++		monstersCache.erase(std::weak_ptr<Monster>(monster));
++	}
++	if (const auto npc = creature->getNpc()) {
++		npcsCache.erase(std::weak_ptr<Npc>(npc));
++	}
+ }
+ 
+ void Zone::thingAdded(const std::shared_ptr<Thing> &thing) {
+@@ -295,7 +302,7 @@ void Zone::itemRemoved(const std::shared_ptr<Item> &item) {
+ 	if (!item) {
+ 		return;
+ 	}
+-	itemsCache.erase(item);
++	itemsCache.erase(std::weak_ptr<Item>(item));
+ }
+ 
+ void Zone::refresh() {
+diff --git a/src/game/zones/zone.hpp b/src/game/zones/zone.hpp
+index b8cbfdc..24e27f7 100644
+--- a/src/game/zones/zone.hpp
++++ b/src/game/zones/zone.hpp
+@@ -11,6 +11,7 @@
+ 
+ #ifndef USE_PRECOMPILED_HEADERS
+ 	#include <memory>
++	#include <set>
+ #endif
+ 
+ #include "game/movement/position.hpp"
+@@ -89,56 +90,24 @@ struct Area {
+ };
+ 
+ namespace weak {
++	// The zone caches are ordered by owner (Canary #4030's zone part, without its locks: v3.6.1 runs the game on one
++	// thread). They were hash sets keyed by the object's address, or for creatures by its id, and the key changed under
++	// them: a creature enters its zone before it gets an id (so every placed creature was stored twice, once under id 0,
++	// and the id 0 copy was never removed), and an expired entry hashes to 0, so erasing it by iterator in lock() looked
++	// in the wrong bucket (MSVC: a dangling bucket pointer, heap corruption in Windows builds; Linux kept the
++	// duplicates). The owner never changes, expired or not.
+ 	template <typename T>
+-	struct ThingHasher {
+-		std::size_t operator()(std::weak_ptr<T> thing) const {
+-			if (thing.expired()) {
+-				return 0;
+-			}
+-			return std::hash<void*> {}(thing.lock().get());
+-		}
+-	};
+-
+-	template <typename T>
+-	struct ThingComparator {
+-		bool operator()(const std::weak_ptr<T> &lhs, const std::weak_ptr<T> &rhs) const {
+-			return lhs.lock() == rhs.lock();
+-		}
+-	};
+-
+-	template <>
+-	struct ThingHasher<Creature> {
+-		std::size_t operator()(const std::weak_ptr<Creature> &weakCreature) const {
+-			auto locked = weakCreature.lock();
+-			if (!locked) {
+-				return 0;
+-			}
+-			return std::hash<uint32_t> {}(locked->getID());
+-		}
+-	};
+-
+-	template <>
+-	struct ThingComparator<Creature> {
+-		bool operator()(const std::weak_ptr<Creature> &lhs, const std::weak_ptr<Creature> &rhs) const {
+-			if (lhs.expired() || rhs.expired()) {
+-				return false;
+-			}
+-			return lhs.lock()->getID() == rhs.lock()->getID();
+-		}
+-	};
+-
+-	template <typename T>
+-	using set = std::unordered_set<std::weak_ptr<T>, ThingHasher<T>, ThingComparator<T>>;
++	using set = std::set<std::weak_ptr<T>, std::owner_less<std::weak_ptr<T>>>;
+ 
+ 	template <typename T>
+ 	std::vector<std::shared_ptr<T>> lock(set<T> &weakSet) {
+ 		std::vector<std::shared_ptr<T>> result;
+ 		for (auto it = weakSet.begin(); it != weakSet.end();) {
+-			if (it->expired()) {
+-				it = weakSet.erase(it);
+-			} else {
+-				result.push_back(it->lock());
++			if (auto locked = it->lock()) {
++				result.emplace_back(std::move(locked));
+ 				++it;
++			} else {
++				it = weakSet.erase(it);
+ 			}
+ 		}
+ 		return result;
