@@ -45,6 +45,24 @@ AskUserQuestion: recommended option first, plain words.
    this PC). Mention that the other D-QC items stay "recommended, to confirm" unless the owner says "go with your
    recommendations", which covers all of them.
 
+## Other chats' work in progress (checked 2026-10-04 15:30; check again at the start)
+
+- **The game content chat** (idle at that time) holds its whole Ravenous Madness build **uncommitted** in about 35
+  files, including `storages.lua`, `items.xml`, `otservbr-monster.xml`, `door_quest.lua`, catalog 031, and
+  `deploy/marketing/FACTS.md`, `discord/01-announcement.md`, `news/01-announcement.md` (the Hall of Fame's boss count
+  242 -> 243). So: **step 1's marketing edits, step 8 (storages.lua) and the quest-audit baseline (step 3) wait until it
+  has committed** (ask it, or the owner, to commit first); if they can't wait, change only your own lines and stage only
+  your own hunks (memory: tibiaot-project-basics), never its files.
+- **The client launch chat** (busy) works on the Lunaris Client (`deploy/ltc/`) and runs its client suites against the
+  local Canary; it owns `deploy/tests/run.ps1`, `setup/` and has recently changed `deploy/build-bundle.ps1`. So: **no
+  Canary restart (the custom-map switch-on test in step 6) while its suites run** (ask it for a gap), **step 5 (the
+  second test server) only with its agreement**, and for the bundle/install check in step 6 write a finding for it and
+  the VPS deploy chat rather than editing `build-bundle.ps1` yourself.
+- **Safe at any time:** step 2 (reference data), step 3's tool code (not its baseline), step 4 (the runner script; run
+  it later), step 7's template, the map editor download and setup (step 6, first part; watch the PC's free memory
+  before opening the main map: Canary and the client suites run too), and step 1's landing-page line
+  (`Landing.php` is no other chat's open file).
+
 ## The work, in order
 
 1. **The honest wording (D-QC16), first, because the announcement is Tue 3 Nov.**
