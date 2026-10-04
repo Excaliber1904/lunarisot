@@ -1,0 +1,67 @@
+diff --git a/modules/client_locales/locales.lua b/modules/client_locales/locales.lua
+index 29c2b1a..88c1f15 100644
+--- a/modules/client_locales/locales.lua
++++ b/modules/client_locales/locales.lua
+@@ -4,6 +4,10 @@ dofile 'neededtranslations'
+ local defaultLocaleName = 'en'
+ local installedLocales
+ local currentLocale
++-- Lunaris Client (deploy/ltc/fixes/english-only.diff, owner D69 2026-10-04: "English only for now"): the client is in
++-- English whatever language an older version saved, the language window never opens at the first start (it showed one
++-- flag; our own texts have no translations), and a server's language message changes nothing
++local englishOnly = true
+ 
+ function sendLocale(localeName)
+     local protocolGame = g_game.getProtocolGame()
+@@ -59,6 +63,9 @@ function onGameStart()
+ end
+ 
+ function onExtendedLocales(protocol, opcode, buffer)
++    if englishOnly then
++        return
++    end
+     local locale = installedLocales[buffer]
+     if locale and setLocale(locale.name) then
+         g_modules.reloadModules()
+@@ -72,7 +79,9 @@ function init()
+     installLocales('/locales')
+ 
+     local userLocaleName = g_settings.get('locale', 'false')
+-    if userLocaleName ~= 'false' and setLocale(userLocaleName) then
++    if englishOnly then
++        setLocale(defaultLocaleName)
++    elseif userLocaleName ~= 'false' and setLocale(userLocaleName) then
+         pdebug('Using configured locale: ' .. userLocaleName)
+     else
+         setLocale(defaultLocaleName)
+diff --git a/modules/client_options/styles/misc/help.otui b/modules/client_options/styles/misc/help.otui
+index 72dc47d..5680dae 100644
+--- a/modules/client_options/styles/misc/help.otui
++++ b/modules/client_options/styles/misc/help.otui
+@@ -26,11 +26,13 @@ UIWidget
+ 
+       @onClick: g_platform.openUrl("https://github.com/mehah/otclient/wiki")
+ 
++  // Lunaris Client (deploy/ltc/fixes/english-only.diff, owner D69): English only for now, so no "Change language" (its
++  // window had one flag)
+   SmallReversedQtPanel
+     anchors.left: parent.left
+     anchors.right: parent.right
+     anchors.top: prev.bottom
+-    height: 55
++    height: 30
+     margin-top: 5
+ 
+     QtButton
+@@ -45,11 +47,3 @@ UIWidget
+         controller:scheduleEvent(function()
+           g_app.restart()
+         end, 1000)
+-    QtButton
+-      !text: tr('Change language')
+-      size: 130 20
+-      margin-top: 5
+-      anchors.top: prev.bottom
+-      anchors.left: parent.left
+-      @onClick: |
+-        modules.client_locales.createWindow()
