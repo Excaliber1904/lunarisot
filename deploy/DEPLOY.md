@@ -35,6 +35,12 @@ In Cloudflare's DNS add an **A record**:
 |---|---|---|---|
 | A | `@` (the bare domain, `lunarisot.com`) | your VPS's public IPv4 | proxied (orange cloud) or DNS only: both work; the installer reads the real visitor address behind Cloudflare |
 
+With the proxy on, two Cloudflare settings matter. **SSL/TLS mode:** set **Full (strict)** once the installer has the
+certificate (step 4), and never **Flexible**: the server sends HTTP to HTTPS, so Flexible ends in "too many
+redirects". **www:** the server answers only `lunarisot.com` over HTTPS and refuses other names, so add no `www`
+record, or add a proxied one together with a Cloudflare Redirect Rule from `www.lunarisot.com` to `lunarisot.com`
+(without that rule Cloudflare shows error 525 for `https://www.`).
+
 Leave the existing MX, SPF, DKIM (`google._domainkey`) and DMARC records alone (the support mail). DNS can take a few
 minutes to an hour. Check with `nslookup lunarisot.com`. The examples below say `play.yourdomain.com`: use
 `lunarisot.com`.
