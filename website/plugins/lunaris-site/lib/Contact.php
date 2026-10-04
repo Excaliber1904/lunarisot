@@ -65,15 +65,18 @@ final class Contact
 		return max(0, min(168, (int)self::setting('reply_hours', '24')));
 	}
 
-	/** "We answer every e-mail and ticket within 24 hours.", or '' without a promise. */
-	public static function replyLine(): string
+	/**
+	 * "We answer every e-mail and ticket within 24 hours.", with $days "We answer every e-mail and ticket within 24
+	 * hours, every day." (one sentence: wording review W-39), or '' without a promise.
+	 */
+	public static function replyLine(string $days = ''): string
 	{
 		$hours = self::replyHours();
 		if ($hours === 0) {
 			return '';
 		}
 		$span = $hours % 24 === 0 && $hours > 24 ? ($hours / 24) . ' days' : $hours . ($hours === 1 ? ' hour' : ' hours');
-		return 'We answer every e-mail and ticket within ' . $span . '.';
+		return 'We answer every e-mail and ticket within ' . $span . ($days !== '' ? ', ' . $days : '') . '.';
 	}
 
 	/** When we answer (D-W15: "every day", no set hours). */

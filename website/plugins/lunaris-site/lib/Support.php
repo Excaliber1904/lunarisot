@@ -27,13 +27,12 @@ final class Support
 		$discord = Contact::discord();
 		$dc = static fn(string $channel): string => '<b>' . $channel . '</b>';
 		$link = static fn(string $page, string $label): string => '<a href="' . Site::e(getLink($page)) . '">' . Site::e($label) . '</a>';
-		$byMail = $email !== '' ? 'By e-mail: ' . $mail . '.' : 'By e-mail: ' . Contact::PENDING;
 
 		// --- the top: what this page is, the promise, the one warning ----------------------------------------------------
-		$reply = Contact::replyLine();
+		$reply = Contact::replyLine(Contact::days());
 		$html = '<div class="lx-lead lx-help__lead">'
 			. '<p><b>Help with your account, payments, reports, bugs and the game.</b> Pick your topic below, or search the questions.</p>'
-			. ($reply !== '' ? '<p><b>' . $e($reply) . '</b> We answer ' . $e(Contact::days()) . '.</p>' : '<p>We answer ' . $e(Contact::days()) . '.</p>')
+			. ($reply !== '' ? '<p><b>' . $e($reply) . '</b></p>' : '<p>We answer ' . $e(Contact::days()) . '.</p>')
 			. '</div>'
 			. '<div class="lx-note lx-help__warn"><b>Staff never ask for your password.</b> Anyone who does is not staff: never give it to them.</div>';
 
@@ -114,8 +113,9 @@ final class Support
 				. '<span><a class="lx-btn lx-help__discord" href="' . $e($discord) . '" target="_blank" rel="noopener">Join Our Discord</a></span></div></li>';
 		}
 		$ways .= '<li class="lx-help__way">' . Site::picture('item', 3505, 32) . '<div><b>E-mail</b>'
-			. '<span>Accounts, payments, refunds and appeals.</span>'
-			. '<span>' . $byMail . '</span></div></li>';
+			. ($email !== '' ? '<span>Accounts, payments, refunds and appeals: ' . $mail . '.</span>'
+				: '<span>Accounts, payments, refunds and appeals.</span><span>By e-mail: ' . Contact::PENDING . '</span>')
+			. '</div></li>';
 		$html .= Site::box(Site::picture('item', 3505, 24) . 'How to Reach Us', '<ul class="lx-help__ways">' . $ways . '</ul>', 'reach');
 
 		// --- the questions (templates/tibiacom/faq.html.twig, the same list as /faq) ---------------------------------------

@@ -74,8 +74,9 @@ check($status === 200 && !preg_match('/Fatal error|Warning:|Notice:|Deprecated:|
 check(str_contains($html, '<h1 class="lx-box__title">Support</h1>'), 'the title band says Support, with its icon');
 $hours = (int)(db()->query("SELECT `value` FROM myaac_settings WHERE `name` = 'lunaris_support' AND `key` = 'reply_hours'")->fetchColumn() ?: 24);
 $days = (string)(db()->query("SELECT `value` FROM myaac_settings WHERE `name` = 'lunaris_support' AND `key` = 'support_days'")->fetchColumn() ?: 'every day');
-check($hours === 0 ? !str_contains($text, 'We answer every e-mail and ticket within') : str_contains($text, "We answer every e-mail and ticket within $hours hours."), "the promise from Admin > Settings: within $hours hours (D-W15)");
-check(str_contains($text, "We answer $days."), "when we answer: \"$days\" (D-W15)");
+// one sentence (wording review W-39): "We answer every e-mail and ticket within 24 hours, every day."
+check($hours === 0 ? !str_contains($text, 'We answer every e-mail and ticket within') : str_contains($text, "We answer every e-mail and ticket within $hours hours, $days."), "the promise from Admin > Settings: within $hours hours, $days (D-W15)");
+check($hours === 0 ? str_contains($text, "We answer $days.") : !str_contains($text, "We answer $days."), "when we answer: \"$days\", said once (D-W15)");
 check(str_contains($page, '<b>Staff never ask for your password.</b>'), '"Staff never ask for your password." in bold at the top');
 preg_match_all('~<section class="lx-card lx-help__topic">.*?</section>~s', $page, $tiles);
 $titles = array_map(static fn($t) => preg_match('~<span>([^<]+)</span></h3>~', $t, $m) ? html_entity_decode($m[1], ENT_QUOTES) : '?', $tiles[0]);
@@ -224,7 +225,7 @@ check(str_contains($groupOf(3), '<flag cantalkredchannel="1" />') && str_contain
 check(str_contains($help, 'string.sub(message, 1, 6) == "!mute "') && str_contains($teamText, 'Can mute a player who misuses it.'), 'Tutors can mute in the Help channel (help.lua !mute)');
 $player = (string)@file_get_contents("$root/server/src/creatures/players/player.cpp");
 check(str_contains($player, "if (!group->access) {\n\t\t\ts << \" (Level \" << level << ')';") && str_contains($player, "s << \" \" << getSubjectVerb() << \" \" << group->name << '.';")
-	&& str_contains($teamText, 'shows its role instead of a level, for example: You see Name. He is gamemaster.'), 'the look text: staff with access show the role, no level (Player::getDescription)');
+	&& str_contains($teamText, 'shows their role instead of a level, for example: You see Name. He is gamemaster.'), 'the look text: staff with access show the role, no level (Player::getDescription)');
 $teamPhp = (string)file_get_contents("$root/website/system/pages/team.php");
 check(str_contains($teamPhp, "setting('core.team_status') && \$id < 6 ? \$member->isOnline() : null") && (string)db()->query("SELECT value FROM myaac_settings WHERE name = 'core' AND `key` = 'team_status'")->fetchColumn() === 'true',
 	'online state on for Tutors to Community Managers, never a god (D-W16)');
