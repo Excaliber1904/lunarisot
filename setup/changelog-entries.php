@@ -63,7 +63,7 @@ return [
 	'an-ancient-feud' => ['area' => 'Quests', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'New quest An Ancient Feud: from Daniel Steelsoul\'s question to Domizian\'s reward, it opens the Lion Sanctum.', 'commit' => '70e4b4de, 3ae6aef6, 369dddc7, 8fe7d177, 7fcd311b, c9d77842, 4cd65b4e, bfe6e8f4, 29dab086, 4a61b019', 'test' => 'af1_start, af2_investigation, af3_rhargu, af4_ritual, af5_kills, af6_column, af6_heliodor, af7_end, af8_full, af9_spawn_events'],
 
 	// sources: LAUNCH-PLAN Lion Sanctum findings (2) and follow-up finding (7); PATCHES "four beasts every 20 hours", "Grimvale's five minis every 20 hours"
-	'grimvale-bosses-20-hours' => ['area' => 'Quests', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'The Lion Sanctum\'s four beasts and Grimvale\'s five werelords can be fought every 20 hours, as in the original game.', 'commit' => '2a96e75f, dad16899', 'test' => 'af10_boss_timer, gv1_minis_timer'],
+	'grimvale-bosses-20-hours' => ['area' => 'Quests', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'The Lion Sanctum\'s four beasts and Grimvale\'s five werelords can be fought every 20 hours, as in the real game.', 'commit' => '2a96e75f, dad16899', 'test' => 'af10_boss_timer, gv1_minis_timer'],
 
 	// sources: LAUNCH-PLAN chat 5 row "Part D: open the closed hunts" (Cobra Bastion, Vasko); PATCHES "The way onto the Cobra Bastion island", "Vasko in Ingol"
 	'cobra-bastion-and-vasko' => ['area' => 'Quests', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'New ways in: the boat to the Cobra Bastion (level 250 and up) and Vasko\'s Laboratory door in Ingol.', 'commit' => '8028f9e0, bfdaf1fe', 'test' => 'd1_cobra_bastion, d2_vasko'],
@@ -77,7 +77,7 @@ return [
 	// ===================================================================== NPCs
 
 	// sources: LAUNCH-PLAN NPC completeness row "N1 Trades from the client's data"; PATCHES "NPC shops = real Tibia's"
-	'npc-shops' => ['area' => 'NPCs', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-09-30', 'text' => 'NPC shops trade as in the original game: 494 prices fixed, 1,119 offers added, 13 NPCs with a new shop.', 'commit' => '7ba7a0a2', 'test' => 'n1_shops_live (9,879 offers, 0 differences), n1_shop_fixes'],
+	'npc-shops' => ['area' => 'NPCs', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-09-30', 'text' => 'NPC shops trade as in the real game: 494 prices fixed, 1,119 offers added, 13 NPCs with a new shop.', 'commit' => '7ba7a0a2', 'test' => 'n1_shops_live (9,879 offers, 0 differences), n1_shop_fixes'],
 
 	// sources: LAUNCH-PLAN row "N2 Spawn / place what exists"; PATCHES "NPCs where the 15.11 client has them"
 	'npc-places' => ['area' => 'NPCs', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-09-30', 'text' => '29 NPCs that were missing now stand in the world, and 11 moved to their proper places.', 'commit' => 'aba22e02', 'test' => 'n2_spawns'],
@@ -139,7 +139,7 @@ return [
 	// ===================================================================== Events
 
 	// sources: LAUNCH-PLAN Phase 3 row "#1 Event calendar (D20)"; D20; PATCHES "LunarisOT event calendar"
-	'weekend-events' => ['area' => 'Events', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'An event every weekend (Rapid Respawn, Double Bestiary, Forge Time and more), Double XP about every two months.', 'commit' => '7d57c99b', 'test' => 'p3_event_calendar.ps1'],
+	'weekend-events' => ['area' => 'Events', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'An event every weekend from January (Rapid Respawn, Double Bestiary, Forge Time and more), Double XP about every two months.', 'commit' => '7d57c99b', 'test' => 'p3_event_calendar.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 3 row "#1 Full Moon 12th-15th with werebears"; PATCHES "Full moon like real Tibia"
 	'full-moon' => ['area' => 'Events', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Grimvale\'s full moon lasts from the 12th to the 15th of every month, with werebears on the surface.', 'commit' => '7cfb26c7', 'test' => 'p3_full_moon, mon001_feroxa_once'],
@@ -224,7 +224,7 @@ return [
 	// ===================================================================== Store and VIP
 
 	// sources: LAUNCH-PLAN Phase 2 rows "VIP config + Lua perks", "VIP reaches online characters"; D12; PATCHES "LunarisOT VIP", tibiaot_vip_sync row
-	'vip' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'VIP gives +10% exp, faster exercise, regeneration, an outfit and 3 Pegasus mounts, and starts within 2 minutes.', 'commit' => 'c6b69bfd, 966de8c2', 'test' => 'p2_vip.ps1, p2_payments.ps1'],
+	'vip' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'VIP gives +10% experience, faster exercise, regeneration, an outfit and 3 Pegasus mounts, and starts within 2 minutes.', 'commit' => 'c6b69bfd, 966de8c2', 'test' => 'p2_vip.ps1, p2_payments.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 2 row "Coins pipeline plugin"; D14, D15
 	'buy-lunari' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'website', 'date' => '2026-09-28', 'text' => 'Buy Lunari, our store coins, on the website by card or PayPal, with a receipt on the site.', 'commit' => '2d049496', 'test' => 'p2_payments.ps1'],
@@ -242,7 +242,7 @@ return [
 	'store-new-cosmetics' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-30', 'text' => 'New in the store: the Blade Dancer, Beekeeper and Martial Artist outfits, and the Gorgon Hydra and Bumblebee mounts.', 'commit' => '4cf0dd7e', 'test' => 'p2_store (39/39), store-catalog-check.ps1'],
 
 	// sources: D11, D13; PATCHES store rows (Tournament category, Death Redemption removed, Twist of Fate greyed out)
-	'store-removed' => ['area' => 'Store and VIP', 'type' => 'removed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Gone from the store: the Tournament category and Death Redemption, which did nothing; Twist of Fate is greyed out.', 'commit' => '46724eba, 05c78223, 501261bb', 'test' => 'p2_store.ps1, store-catalog-check.ps1'],
+	'store-removed' => ['area' => 'Store and VIP', 'type' => 'removed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Gone from the store: the Tournament category and Death Redemption, which did nothing; Twist of Fate is grayed out.', 'commit' => '46724eba, 05c78223, 501261bb', 'test' => 'p2_store.ps1, store-catalog-check.ps1'],
 
 	// ===================================================================== Rankings
 
@@ -264,7 +264,7 @@ return [
 	// ===================================================================== Fair Play
 
 	// sources: LAUNCH-PLAN Phase 3 row "#9 !report <name>, <reason>"; Phase 4 row "Client improvements" (Report Player); PATCHES "Report Player"
-	'report-a-player' => ['area' => 'Fair Play', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'Report a player in game with !report name, reason, or right-click Report Player in the Lunaris Client.', 'commit' => 'ad7ea48e, db9426b4', 'test' => 'p3_antibot_report, feasibility check report_player'],
+	'report-a-player' => ['area' => 'Fair Play', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-02', 'text' => 'Report a player in the game with !report name, reason, or right-click Report Player in the Lunaris Client.', 'commit' => 'ad7ea48e, db9426b4', 'test' => 'p3_antibot_report, feasibility check report_player'],
 
 	// sources: LAUNCH-PLAN Phase 3 row "#9 /botcheck + !here (GM presence check)"; D22
 	'team-checks' => ['area' => 'Fair Play', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-30', 'text' => 'Team checks: if asked on screen, say !here within 5 minutes. No pop-up window interrupts your hunt.', 'commit' => 'f5e0422a', 'test' => 'p3_antibot_botcheck'],
@@ -290,7 +290,7 @@ return [
 	'loyalty' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Loyalty: 7 points for every day of account age, the full bonus after about 17 months.', 'commit' => '06cdf8c3', 'test' => 'p1_loyalty'],
 
 	// sources: LAUNCH-PLAN Phase 1 row "Stamina regen keys"; PATCHES staminaPz row
-	'stamina' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Stamina refills online in protection zones too, 1.5 times as fast as in the original game\'s resting areas.', 'commit' => '0230de59', 'test' => 'p1_stamina.ps1'],
+	'stamina' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Stamina refills online in protection zones too, 1.5 times as fast as in the real game\'s resting areas.', 'commit' => '0230de59', 'test' => 'p1_stamina.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 1 rows "Starting experience ...", "Free blessings to level 50"; PATCHES tibiaot_welcome row, adventurersBlessingLevel row
 	'new-characters' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'New characters start at level 8 with gear, free blessings up to level 50 and a welcome window.', 'commit' => '2e0832d9, 1bfbafe1, cfbf29b4', 'test' => 'p1_welcome, p1_blessings.ps1'],
@@ -320,7 +320,7 @@ return [
 	'bank-and-bless' => ['area' => 'World', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'Bank commands refuse wrong amounts and say what really happened; !bless gives every blessing it charges for.', 'commit' => '82da4e26, 46709959, 922ca983', 'test' => 'p2_bank, cmd2_bank_answers, cmd1_bless'],
 
 	// sources: LAUNCH-PLAN chat 5 row "Part D: livestream"; Phase 7 row "Livestream feature"; D38; PATCHES livestreamExperienceMultiplier row, "Livestreams work with the 15.11 client and the Lunaris Client"
-	'livestreams' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'Livestreams from level 200: viewers watch with the streamer\'s client, and streaming without a password gives +5% exp.', 'commit' => 'fdbdd3a0', 'test' => 'd3_livestream.ps1, p1_commands'],
+	'livestreams' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'Livestreams from level 200: viewers watch with the streamer\'s client, and streaming without a password gives +5% experience.', 'commit' => 'fdbdd3a0', 'test' => 'd3_livestream.ps1, p1_commands'],
 
 ];
 

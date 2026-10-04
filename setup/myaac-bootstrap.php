@@ -451,7 +451,7 @@ apply_tibiaot_settings();
 // Replace MyAAC's placeholder Commands page ("!example"). Only while it still holds the default or one of our older lists,
 // so edits made later in Admin > Pages are kept.
 $commandsBody = <<<'HTML'
-<!-- lunarisot-commands v4: same list as !commands in the game -->
+<!-- lunarisot-commands v5: same list as !commands in the game -->
 <p>Type a command in the game's chat. The same list is in the game: <code>!commands</code>.</p>
 <div class="lx-scroll"><table class="lx-table lx-commands">
 <thead><tr><th>Command</th><th>What It Does</th></tr></thead>
@@ -474,7 +474,7 @@ $commandsBody = <<<'HTML'
 <tr><td><code>!time</code></td><td>The time in the game world.</td></tr>
 <tr><td><code>!checktaint</code></td><td>Your Soul War taint level.</td></tr>
 <tr><td><code>!b &lt;message&gt;</code></td><td>Guild leader and vice-leaders: a message to every guild member online (once every 30 seconds).</td></tr>
-<tr><td><code>!outfit</code></td><td>Guild leader: your outfit colours for every guild member online (once every 5 minutes; they keep their own outfit).</td></tr>
+<tr><td><code>!outfit</code></td><td>Guild leader: your outfit colors for every guild member online (once every 5 minutes; they keep their own outfit).</td></tr>
 </tbody>
 </table></div>
 <p class="lx-muted">There is no house command: houses are bought, sold and moved out of through the <strong>Cyclopedia</strong> house auction in the game client.</p>
@@ -493,6 +493,10 @@ $pdo->exec("UPDATE myaac_news SET title = 'Welcome to LunarisOT' WHERE title = '
 $pdo->prepare("UPDATE myaac_news SET body = ? WHERE title = 'Welcome to LunarisOT' AND body = 'The server is up. Create an account, make a character and log in with your e-mail in the client.'")->execute([LUNARIS_FIRST_NEWS]);
 // Replace MyAAC's placeholder and our own older lists, but not a page the owner edited in Admin > Pages.
 $pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND (body LIKE '%!example%' OR body LIKE '%<td>!serverinfo</td>%' OR body LIKE '%lunarisot-commands v3%')")->execute([$commandsBody]);
+// v4 -> v5 (wording review W-53, US spelling: "colors"): only while the page is still exactly our v4 text, so a page the
+// owner edited (its marker may still say v4) is left alone
+$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = 'commands' AND REPLACE(body, CHAR(13), '') = ?")->execute([$commandsBody,
+	str_replace(['lunarisot-commands v5', 'your outfit colors'], ['lunarisot-commands v4', 'your outfit colours'], $commandsBody)]);
 // The Downloads page is the lunaris-client plugin's (the clients with sizes and checksums, Phase 4). MyAAC routes database
 // pages before plugin pages, so MyAAC's placeholder (a random Google Drive link) and our own older default page are removed;
 // a page the owner wrote in Admin > Pages stays.
@@ -587,6 +591,8 @@ foreach ([
 	}
 }
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
+// one word for the creature list: the page, its title and the Guides box say Creatures (owner, wording review W-50)
+$pdo->exec("UPDATE myaac_menu SET name = 'Creatures' WHERE link = 'monsters' AND name = 'Monsters'");
 $pdo->exec("UPDATE guilds SET description = 'This guild has not written its description yet.' WHERE description = 'New guild. Leader must edit this text :)'");
 // ...and their menu links (Account: terms, refunds, privacy; Shop: where the money goes), and the Event Schedule under
 // Latest News after the News Archive, like tibia.com's (website/plugins/lunaris-events). Menus only for tibiacom: MyAAC's
@@ -697,6 +703,17 @@ $pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute
 // the game is played on a Windows PC; swapped only while the answer is still the first text.
 $pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([(require __DIR__ . '/faq-entries.php')['phone'][1],
 	'Yes, with the <b>Lunaris Client for Android</b> (Android 5 or newer, a 64-bit phone).<br>The same account and characters as on a PC: <a href="/downloads">Downloads</a>.']);
+// Wording review (owner, 2026-10-04; deploy/WEBSITE-WORDING-REVIEW.md W-05, W-38): the events answer says "from January"
+// (the weekend of 19-20 December has none), the rates answer gives the numbers, the PvP answer says it once. Each is
+// swapped only while it is still exactly our first text (an answer the owner edited stays).
+$faqEntries = require __DIR__ . '/faq-entries.php';
+foreach ([
+	'events' => 'There is an <b>event every weekend</b>, and the Full Moon from the 12th to the 15th of every month.<br>Dates and times: <a href="/events">Event Schedule</a>, or <code>!events</code> in the game.',
+	'rates' => 'Experience comes in stages by level: fast at the start, slower later. Skills and magic level too.<br>The whole table: <a href="/server-info">Server Info</a>, or <code>!serverinfo</code> in the game.',
+	'pvp' => 'Players <b>can\'t attack each other</b> outside arenas: no player killing and no skulls.<br>Fights between players happen only in arenas.',
+] as $faqKey => $oldAnswer) {
+	$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([$faqEntries[$faqKey][1], $oldAnswer]);
+}
 // The player changelog (website chat 2, Part 3; setup/changelog-entries.php): each entry added ONCE by its key, as
 // "[Area] text" (the page files it under that area); on one day the file's order is kept (a second apart, the first
 // entry newest). Rows the owner adds in Admin > Changelog are never touched.
@@ -719,6 +736,22 @@ foreach ($changeEntries as $seedKey => $entry) {
 $pdo->prepare('UPDATE `myaac_changelog` SET `hide` = 1 WHERE `body` = ?')->execute(["[Client] The Lunaris Client for Android, in two downloads: with or without the game's sounds."]);
 $pdo->prepare('UPDATE `myaac_changelog` SET `body` = ? WHERE `body` = ?')->execute(['[Website] ' . $changeEntries['downloads-page']['text'],
 	'[Website] Downloads page: both PC clients and the Android app, with their sizes and checksums.']);
+// Wording review (owner, 2026-10-04; W-05, W-54): "from January" for the weekend events, US spelling (grayed), "the real
+// game" (not "the original game"), "experience" (not "exp"), "in the game". Each row only while it is still our first
+// text (an entry the owner edited stays).
+foreach ([
+	'weekend-events' => 'An event every weekend (Rapid Respawn, Double Bestiary, Forge Time and more), Double XP about every two months.',
+	'store-removed' => 'Gone from the store: the Tournament category and Death Redemption, which did nothing; Twist of Fate is greyed out.',
+	'npc-shops' => 'NPC shops trade as in the original game: 494 prices fixed, 1,119 offers added, 13 NPCs with a new shop.',
+	'grimvale-bosses-20-hours' => 'The Lion Sanctum\'s four beasts and Grimvale\'s five werelords can be fought every 20 hours, as in the original game.',
+	'stamina' => 'Stamina refills online in protection zones too, 1.5 times as fast as in the original game\'s resting areas.',
+	'vip' => 'VIP gives +10% exp, faster exercise, regeneration, an outfit and 3 Pegasus mounts, and starts within 2 minutes.',
+	'livestreams' => 'Livestreams from level 200: viewers watch with the streamer\'s client, and streaming without a password gives +5% exp.',
+	'report-a-player' => 'Report a player in game with !report name, reason, or right-click Report Player in the Lunaris Client.',
+] as $seedKey => $oldText) {
+	$area = '[' . $changeEntries[$seedKey]['area'] . '] ';
+	$pdo->prepare('UPDATE `myaac_changelog` SET `body` = ? WHERE `body` = ?')->execute([$area . $changeEntries[$seedKey]['text'], $area . $oldText]);
+}
 
 require_once __DIR__ . '/import-spells.php';
 echo 'Imported ' . import_canary_spells($pdo, SERVER) . " player spells and runes from the server's scripts.\n";

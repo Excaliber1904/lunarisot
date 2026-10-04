@@ -31,7 +31,7 @@ return [
 	],
 	MENU_CATEGORY_LIBRARY => [
 		'Server Info' => 'server-info',
-		'Monsters' => 'monsters',
+		'Creatures' => 'monsters',
 		'Spells' => 'spells',
 		'Commands' => 'commands',
 	],
