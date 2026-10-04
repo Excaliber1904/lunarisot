@@ -141,13 +141,78 @@ Players create their account and character on the website, then log in to the cl
 | `tibiaot logs` | live game server log (Ctrl+C to leave; the server keeps running) |
 | `sudo tibiaot restart` | save and restart the game server |
 | `sudo tibiaot stop` / `start` | save and stop / start |
-| `sudo tibiaot backup` | database backup now |
+| `sudo tibiaot backup` | database and secrets backup now |
+| `sudo tibiaot drill` | restore drill now (the newest backup into a scratch database; the game keeps running) |
 | `sudo tibiaot test-login` | log the GOD character in to check everything works |
 
 - The server saves and restarts itself every day at 06:00 (real Tibia style), and restarts after a crash.
-- Backups: every day at 06:20 in `/opt/tibiaot/backups`, kept 14 days. **Copy them off the server now and then**:
-  `scp root@YOUR_VPS_IP:/opt/tibiaot/backups/*.sql.gz C:\Users\svega\TibiaOT\backups\`
+- Backups every day at 06:20, a restore drill every Monday at 06:40 (sections below).
 - Security updates install automatically. Reboot now and then when `sudo apt list --upgradable` shows kernel updates.
+
+## Backups
+
+Every day at 06:20 (right after the 06:00 server save) `/opt/tibiaot/setup/backup.sh` writes two files to
+`/opt/tibiaot/backups/`, both readable by root only and kept 14 days:
+
+| File | Holds |
+|---|---|
+| `canary-YYYY-MM-DD-HHMM.sql.gz` | the whole database (game, website, payments): one consistent snapshot, checked before it is kept (a damaged or cut-short dump is refused and the old ones stay) |
+| `secrets-YYYY-MM-DD-HHMM.tar.gz` | what exists only on the VPS: `config.lua`, `credentials.env`, the payment and Discord settings, the login server's `.env`, `key.pem`, the website's `config.local.php`, the off-site settings and key |
+
+The result of the last run is in `/opt/tibiaot/backups/last-backup.status` (`result=ok`, `partial` or `failed`); the
+health check warns on staff Discord when it is not `ok` or older than 26 hours.
+
+**Off-site copies (recommended).** A backup on the same disk won't survive losing the VPS. Recommended storage:
+**Cloudflare R2** (the account the domain is already on; $0.015 per GB a month, the first 10 GB a month free, no
+download fees; our backups stay far under 10 GB, so about $0; prices read 2026-10-04 on developers.cloudflare.com/r2/pricing).
+Runner-up: Backblaze B2 ($6.95 per TB a month, the first 10 GB free). Setup, once:
+
+1. In Cloudflare: R2 > create a bucket (e.g. `lunarisot-backups`), then R2 > Manage API tokens > a token with
+   "Object Read & Write" on that bucket only. Note the Access Key ID, the Secret Access Key and the account's S3
+   endpoint (`https://<account id>.r2.cloudflarestorage.com`).
+2. On the VPS: `sudo apt install rclone`, then `sudo rclone config` > `n` (new remote) > name `r2` > storage `s3` >
+   provider `Cloudflare` > paste the two keys > endpoint as above > the rest as offered.
+3. `sudo nano /etc/tibiaot/offsite.conf`: `OFFSITE_REMOTE="r2:lunarisot-backups/vps1"`. Then `sudo tibiaot backup`
+   and check `cat /opt/tibiaot/backups/last-backup.status` says `offsite=ok`.
+4. **Keep a copy of `/etc/tibiaot/offsite.key`** (`sudo cat /etc/tibiaot/offsite.key`) in your password manager. Every
+   off-site copy is encrypted with it before it leaves the server; without it nobody (you included) can read them.
+
+Old off-site copies are deleted after 30 days (`OFFSITE_KEEP_DAYS` in the same file).
+
+## Restore
+
+Putting a backup back replaces the whole database: everything after that backup is lost. Use it after a disaster,
+not to undo one player's problem.
+
+1. Pick the file: `sudo ls -l /opt/tibiaot/backups/` (newest last), or an off-site copy you downloaded
+   (`rclone copy r2:lunarisot-backups/vps1/canary-2026-12-20-0620.sql.gz.enc /root/`).
+2. Check it without changing anything: `sudo /opt/tibiaot/setup/restore.sh --dry-run <file>` (or `latest`). It must say
+   `Check: OK`.
+3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It writes a safety dump
+   of the current database first (`backups/pre-restore-<time>.sql.gz`), stops cron, the game server (players are saved
+   and kicked), the login server and the website's PHP, replaces the database, checks every table is there and starts
+   everything again.
+4. If it stops with an error, everything stays stopped and it prints the command that puts the safety dump back.
+5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install; (b) put the key from your
+   password manager into `/etc/tibiaot/offsite.key`, set up rclone (Backups, step 2) and download the newest
+   `secrets-*.tar.gz.enc` and `canary-*.sql.gz.enc`; (c) decrypt the secrets
+   (`sudo openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass stdin -in secrets-<time>.tar.gz.enc -out /root/secrets.tar.gz < /etc/tibiaot/offsite.key`)
+   and unpack them over the new ones (`sudo tar -xzf /root/secrets.tar.gz -C /`): the old passwords, payment keys and
+   settings come back; (d) run `install.sh` once more with the same options (it applies them); (e)
+   `sudo /opt/tibiaot/setup/restore.sh --yes canary-<time>.sql.gz.enc` (it decrypts by itself).
+
+## Restore drill
+
+A backup is only worth something if it restores. Every Monday at 06:40 the server checks the newest one by itself:
+`restore.sh --drill latest` restores it into a scratch database (`tibiaot_restore_drill`), dumps that again and
+compares it with the file (it must give the same SQL), lists every table's rows beside the live database, and drops
+the scratch database. The game keeps running and the live database is only read. The result:
+`sudo cat /opt/tibiaot/backups/restore-drill.log` (last line `Drill: OK`). Run it by hand any time:
+`sudo tibiaot drill`.
+
+The same drill on the Windows PC (against the local database, read only):
+`powershell -ExecutionPolicy Bypass -File deploy\tests\restore-drill.ps1` (writes `logs\restore-drill-<date>.txt`;
+first run 2026-10-04: passed, 103 tables, the restored copy dumped again gave the same SQL).
 
 ## Where things are on the VPS
 
@@ -157,7 +222,8 @@ Players create their account and character on the website, then log in to the cl
 | `/opt/tibiaot/login-server` | login server + `.env` |
 | `/var/www/tibiaot` | website |
 | `/etc/tibiaot/credentials.env` | database + admin passwords |
-| `/opt/tibiaot/backups` | database backups |
+| `/opt/tibiaot/backups` | database and secrets backups, restore safety dumps, website update copies (`website-<time>/`), `last-backup.status`, `restore-drill.log` |
+| `/etc/tibiaot/offsite.conf`, `offsite.key` | the off-site backup destination (empty = off) and the key its copies are encrypted with |
 
 Firewall (ufw) allows only SSH, 80, 443, 7171 and 7172. The database and login server only listen on localhost.
 
@@ -194,4 +260,3 @@ you press **Unlock** in Admin > Payments. Every coin change is in the payment's 
 - **E-mail** (SMTP) for password recovery and verification: admin panel → Settings → Mail
 - **Rates / stages**, PvP type: `config.lua` (`rateExp`, `rateSkill`, `rateLoot`, `rateMagic`, `worldType`; currently all 1x like real Tibia) and `data/stages.lua` with `rateUseStages = true`
 - **Hardening SSH**: once key login works, set `PasswordAuthentication no` in `/etc/ssh/sshd_config`
-- **Off-site backups** on a schedule
