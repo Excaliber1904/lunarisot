@@ -28,6 +28,9 @@ not the wheel.
   the soak test, 10 minutes with 10 bots (11/11, no warnings: `logs/soak-20261003-154902.txt`).
 - **2026-10-04, the forge chat (D60):** 14 more diffs in the same build (5 Canary upstream ports and 9 of our own for
   the Exaltation Forge and the engine's stability); 49 in all. Section 7.
+- **2026-10-04, the wheel review** (the owner's: 15 independent reviewers, every finding adversarially verified, 45
+  of 48 confirmed, none critical, no security hole in the engine): `a03` reworked, `a08`, `b17` and `c11` added (52
+  diffs, installed), the datapack and client fixes and the test fixes. Section 8.
 - **Still open:** the Linux build on the VPS (section 5; tracker row, Phase 6); the in-game checks that need real fights
   (Divine Grenade, Sap Strength and Magic Shield numbers, Executioner's Throw's targets, a net weakness, Drain Body's
   leech, Runic Mastery's rate, agony and Gift of Life) and the same character in the Standard Client (tracker row).
@@ -172,3 +175,31 @@ The owner widened the engine permission for the forge and the engine's stability
   Cyclopedia's transcendence, and the forge's rare-path hardening.
 - **Built and installed** (49 diffs; the official exe kept); 0 startup warnings. Tests in `deploy/LAUNCH-PLAN.md`, Phase
   4 forge row. The VPS build (section 5) takes the same 49.
+
+## 8. The wheel review (2026-10-04)
+
+The owner asked for a thorough review of everything built for the wheel (the engine C++ with the security fixes first,
+the datapack Lua, the client window and its data generator, the tests), with several independent reviewers per area
+(correctness, security, stability, our server's and real Tibia's 15.11 values, phones and touch), every finding
+adversarially verified, and only confirmed ones fixed. 15 reviewers found 54 points (48 after merging duplicates); 45
+were confirmed, 3 refuted, none critical. The security reviewers found list A holding on every path for both clients.
+The engine's share, one diff per item as before (PATCHES rows):
+- **A3 (reworked):** a level change rebuilds the bonuses only when the wheel starts or stops being usable; a death's
+  level loss does it too (the Standard Client's respawn keeps the same player).
+- **A8 (new):** the wheel's gems, vessels, grades and scrolls go to the database with the player's save, in the same
+  transaction as the items and gold (they waited for the server save).
+- **B17 (new):** the supreme mods' momentum works without a tiered helmet (2.12 row 20).
+- **C11 (new):** the eight free gems' first mod is an elemental resistance (2.12 row 16).
+- The datapack: Magic Shield's and the potion's formula (equipment capacity, 0.4 x level, rounded up), the chain spells'
+  pickers. The VPS build (section 5) takes the 52.
+
+The rest of the confirmed points: the window (23: what is sent waits for its own answer, a draft finds its gems by the
+gem, the window opens only when asked, protection-zone changes, a double click that paid twice, dialogs left after a
+logout, preset names safe in the settings file, a paste that froze the client, the phone layouts beside the smallest
+wheel, tooltips on phones, wrong texts) and the tests (15: the runners wait for the server half and give a verdict, the
+character is put back whole, new checks for most fixes, 15.11 values typed in independently, two new server tests).
+Commits cc36f715 (engine, datapack), ce7f578d (window), 6c8144b2 (tests). Tests after the fixes: the wheel suite VERDICT
+PASS 65/65 and 30/30, the forge suite 52/52 and 39/39, the Helper suite 64/64 and 34/34, the feasibility run 42/42,
+`p4_wheel_data` 32/32, `p4_wheel_codec` 45/45, `p4_wheel_engine` 6/6, `p4_wheel_shrines` 11/11, `p4_wheel_datapack`
+14/14. What was left for later, with the reasons: `deploy/LAUNCH-PLAN.md`, Phase 4, "left for later from the wheel
+review".
