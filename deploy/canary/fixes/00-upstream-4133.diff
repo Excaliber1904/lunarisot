@@ -1,0 +1,42 @@
+diff --git a/src/creatures/players/components/player_vip.cpp b/src/creatures/players/components/player_vip.cpp
+index 468dfe6..ca9f937 100644
+--- a/src/creatures/players/components/player_vip.cpp
++++ b/src/creatures/players/components/player_vip.cpp
+@@ -51,8 +51,10 @@ void PlayerVIP::notifyStatusChange(const std::shared_ptr<Player> &loginPlayer, V
+ 
+ 	if (message) {
+ 		if (vipStatus == VipStatus_t::Online) {
++			m_player.sendSingleSoundEffect(m_player.getPosition(), SoundEffect_t::ACTION_VIP_LOGIN, SourceEffect_t::OWN);
+ 			m_player.sendTextMessage(TextMessage(MESSAGE_FAILURE, fmt::format("{} has logged in.", loginPlayer->getName())));
+ 		} else if (vipStatus == VipStatus_t::Offline) {
++			m_player.sendSingleSoundEffect(m_player.getPosition(), SoundEffect_t::ACTION_VIP_LOGOUT, SourceEffect_t::OWN);
+ 			m_player.sendTextMessage(TextMessage(MESSAGE_FAILURE, fmt::format("{} has logged out.", loginPlayer->getName())));
+ 		}
+ 	}
+diff --git a/src/creatures/players/components/weapon_proficiency.cpp b/src/creatures/players/components/weapon_proficiency.cpp
+index ad1003f..cf6f50b 100644
+--- a/src/creatures/players/components/weapon_proficiency.cpp
++++ b/src/creatures/players/components/weapon_proficiency.cpp
+@@ -1385,16 +1385,20 @@ void WeaponProficiency::applyOn(WeaponProficiencyHealth_t healthType, WeaponProf
+ 		statsType = gainType == WeaponProficiencyGain_t::KILL ? MANA_GAIN_ON_KILL : MANA_GAIN_ON_HIT;
+ 	}
+ 
++	const auto statValue = getStat(statsType);
++	if (statValue <= 0) {
++		return;
++	}
++
+ 	CombatParams params;
+ 	params.combatType = COMBAT_HEALING;
+-	params.soundImpactEffect = SoundEffect_t::SPELL_LIGHT_HEALING;
+ 
+ 	CombatDamage damage;
+ 
+ 	damage.origin = ORIGIN_WEAPON_PROFICIENCY;
+ 
+ 	damage.primary.type = params.combatType;
+-	damage.primary.value = getStat(statsType);
++	damage.primary.value = static_cast<int32_t>(statValue);
+ 
+ 	const auto &playerCreature = m_player.getCreature();
+ 	if (healthType == WeaponProficiencyHealth_t::LIFE) {
