@@ -168,7 +168,11 @@ check($storage === ['cr-per', 'menus'] && str_contains($t('privacy'), 'which men
 // every table that keeps an IP address, by what the page says it is for
 $ipTables = [];
 foreach (db()->query("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND (column_name = 'ip' OR column_name LIKE '%\\_ip' OR column_name = 'lastip' OR column_name = 'ip_key')") as $row) {
-	$ipTables[$row['table_name']] = true;
+	// not the wheel suite's short-lived copies of a test character (deploy/ltc/feasibility/wheel-run.ps1 makes
+	// wheel_suite_players & co. and drops them when it ends): they exist only on this PC while that suite runs
+	if (!str_starts_with((string)$row['table_name'], 'wheel_suite_')) {
+		$ipTables[$row['table_name']] = true;
+	}
 }
 $known = ['players' => 'logins', 'myaac_account_actions' => 'logins', 'account_sessions' => 'logins', 'lunaris_payments' => 'purchases', 'lunaris_payment_events' => 'purchases (the provider\'s call)',
 	'lunaris_player_reports' => 'player reports', 'lunaris_gold_transfers' => 'big gold transfers', 'lunaris_bot_flags' => 'cheating', 'lunaris_shared_ips' => 'cheating', 'ip_bans' => 'attacks', 'myaac_visitors' => 'MyAAC\'s visitor counter (off)',

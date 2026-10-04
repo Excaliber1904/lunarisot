@@ -221,6 +221,15 @@ return [
 	// sources: LAUNCH-PLAN Phase 5 row "Landing page and Server Info (Part 5)"
 	'server-info-and-landing' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-02', 'text' => 'Server Info shows every rate and rule in one place, and the home page counts down to the launch.', 'commit' => 'b20a4a4d, 4f7f4d69', 'test' => 'p5_server_info_page.php, p5_landing_page.php'],
 
+	// sources: LAUNCH-PLAN Phase 5 row "Website wording review" (deploy/WEBSITE-WORDING-REVIEW.md, every Recommended item)
+	'website-wording' => ['area' => 'Website', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-04', 'text' => 'Clearer words on every page and e-mail: messages that say what to do, one date style with US Eastern, and buttons that say what they do.', 'commit' => 'a205009d, 3da5568a, d620d097, 9a8d2095, a65b7cad, 18ca25b4, 27a43bbf, 3008346f, 9ab5004e, 446237f8, f32faf72, 077e6992, df03e720', 'test' => 'the website test set (p3_*, p4_*, p5_*), page-check.ps1 at 1280/375 px, web-crawl-test.ps1'],
+
+	// sources: LAUNCH-PLAN Phase 5 row "Names: Suggest a Name, staff and vulgar names, taken names" (owner, 2026-10-04)
+	'suggest-a-name' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-04', 'text' => 'Suggest a Name: one click gives a Tibia-style name idea when you make a character, already checked and free to take.', 'commit' => 'ad9065ff', 'test' => 'p5_name_ideas.php'],
+
+	// sources: the same row
+	'name-rules' => ['area' => 'Website', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-04', 'text' => 'Names that look like staff (GM, God, Admin ...) or are vulgar can\'t be picked, and a taken name or e-mail is now said plainly.', 'commit' => 'ad9065ff', 'test' => 'p5_name_rules.php'],
+
 	// ===================================================================== Store and VIP
 
 	// sources: LAUNCH-PLAN Phase 2 rows "VIP config + Lua perks", "VIP reaches online characters"; D12; PATCHES "LunarisOT VIP", tibiaot_vip_sync row

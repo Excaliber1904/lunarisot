@@ -1,12 +1,19 @@
 # Website Wording Review (2026-10-04)
 
-Written by the website wording review chat (prompt: `deploy/WEBSITE-WORDING-REVIEW-PROMPT.md`). **Nothing on the website
-has been changed yet.** This report lists every proposed change with its exact old and new text; the owner decides, and
-only approved items are applied (phase 4).
+Written by the website wording review chat (prompt: `deploy/WEBSITE-WORDING-REVIEW-PROMPT.md`). This report lists every
+proposed change with its exact old and new text; the owner decided, and only approved items were applied (phase 4).
+**Applied 2026-10-04: every Recommended item, W-42 not (it waits for the legal read).** What was applied where, the few
+places applied differently and why, the owner's extra requests of the same day and the new findings: section
+"Applied" at the end.
 
 **Owner's start answers (2026-10-04):** US spelling for every website text (the few UK spellings change: colors,
 canceled, behavior, grayed, paralyzed, defense; game names keep the game's spelling); every public and logged-in page
 plus the e-mails; D-QC16's claim reviewed and fixed here once the wording is approved.
+
+**The owner's review round (2026-10-04): every item marked Recommended is approved** (High, Medium and Low: "Apply
+all"), the marketing lines named in W-01, W-03 and W-08 change too, and the four site-wide choices are the
+recommended ones: **dates day first** (S-3), **"the real game"** in our sentences (S-1), the menu says **Creatures**,
+and VIP is **"comfort, looks and +10% experience"** (W-08). W-42 waits for the owner's legal read.
 
 **What was read:** 84 public pages and 18 logged-in pages (a test account, nothing submitted), a preview of the site
 after the launch (its own local server with the date set in memory, nothing written), the 9 e-mails players can get,
@@ -84,8 +91,9 @@ our unedited text** (the way earlier chats did it), so an edit the owner made in
 Every UK spelling of ours changes; the game's own names stay as the game spells them (Honour Guard, Practise Fire
 Wave, Practise Healing, Gray Beach, armor). The spots: Commands "colours" (W-53), Refunds "cancelled" (W-41), the
 payments "Cancelled" and "You cancelled" (W-45), Change E-mail "Cancelled" (W-16), Changelog "greyed out" (W-54),
-Rules "Behaviour" (W-41), creature pages "Paralysed" (W-50), the client hint "defence" (W-05b). Found and left for a
-game chat: our in-game texts say "colours" 4 times (N-8).
+Rules "Behaviour" (W-41), Refunds and the dispute e-mail "in our favour" (W-41, W-45; found while applying), creature
+pages "Paralysed" (W-50), the client hint "defence" (W-05b). Found and left for a game chat: our in-game texts say
+"colours" 4 times (N-8); left for the Discord texts: `deploy/DISCORD.md` "Closed in our favour?" (N-17).
 
 ### S-3 One date and time format (question 2a)
 
@@ -375,6 +383,7 @@ the rest of the site says "the real game" (question 2b).
   the biggest real-map servers;" ("Global servers" is server-scene jargon)
 - `:47` "the website's Livestreams page lists who is live." → "the [Livestreams](/livestreams) page lists who is live."
 - `:95` "(the median house costs 25,000 gold a week)" → "(a typical house costs 25,000 gold a week)"
+- `:149` (found while applying, the same jargon) "A fast, modern Global server" → "A fast, modern real-map server"
 
 #### W-36 · The command list says "!commands in the game explains each one"; the website has a Commands page
 - **Priority:** Low · **Recommended**
@@ -1051,3 +1060,87 @@ marked Recommended, nothing marked "needs the owner's legal read".
   "Log in with your e-mail and play"), but from 14 to 30 November and 4 to 7 December the home page's step says "Log In
   on December 12" and the countdown counts to the launch. A beta-aware step and line (the same switch as the launch's,
   with the beta dates from FACTS.md) for a later website chat or the launch kit.
+
+---
+
+## Applied (2026-10-04)
+
+Every item marked Recommended, at its source (code, templates, the database pages through swaps that run only while
+the text is still ours as first written, `deploy/SERVER-INFO.md`, `FACTS.md` and the marketing texts). **W-42 not:** it
+waits for the owner's legal read. One commit per page group:
+
+| Group | Items | Commit |
+|---|---|---|
+| Downloads | W-01, W-02 | a205009d |
+| Home page, side boxes, share text | W-03 (D-QC16), W-08 (pillar), W-27 to W-32 | 3da5568a |
+| FAQ, player changelog, Commands page, menu "Creatures" | W-05 (FAQ), W-38, W-50 (menu), W-53, W-54 | d620d097 |
+| Trust pages, the login page's newcomer card | W-07, W-09, W-41 | 9a8d2095 |
+| Server Info | W-04, W-33 to W-36, S-1 | a65b7cad |
+| Event Schedule, the client's hints | W-05, W-06, W-46 | 18ca25b4 |
+| VIP, Founder Packs, Buy Lunari, the payment page, the receipt | W-08 (VIP page), W-25, W-43 to W-45 | 27a43bbf |
+| Support, Our Team | W-39, W-40 | 3008346f |
+| Sign-up | W-10 to W-12, and W-20/W-21's page lines and subjects in `create.php` | 9ab5004e |
+| Login, Account Management, recovery key, Game Logins | W-13 to W-15, W-17 | 446237f8 |
+| Account forms, the character Edit page, Lost Account | W-16, W-18, W-19 | f32faf72 |
+| E-mails | W-20 to W-24 | 077e6992 |
+| Community and library pages | W-47 to W-52, W-55 to W-57 | df03e720 |
+| Marketing texts, FACTS.md | W-01, W-03, W-08 | 45886c1f |
+
+**Applied differently, each for a reason found while applying:**
+
+- **W-44:** the bullet "The outfits and mounts are never sold or given again." stays beside "Every pack you buy is
+  delivered in full.": the page's questions say only "never sold again", and the full promise (Where Your Money Goes,
+  FACTS.md) should be on the page that sells the packs.
+- **W-45:** a paid Founder pack's status says "Paid", Lunari packages "Paid, Lunari delivered" (a pack's Lunari arrive
+  at the launch). The receipt's date gets its own helper in `Payments.php` (the webhook path loads no page helpers).
+- **W-12:** the box names the first character ("Your account and your first character, **Name**, are ready.") and
+  replaces MyAAC's own "Character Created" box, which is shown only when making the character failed; then the box
+  says "Your account is ready: log in to make your first character."
+- **W-13:** "Stay Logged In" without "(until you close the browser)": PHP's default session cleanup ends an idle session
+  after about 24 minutes on the VPS (finding N-14).
+- **W-16f:** where nothing can be tried again, the line says so: the welcome e-mail ("We could not send the welcome
+  e-mail. Your account is ready all the same."), the recovery key ("... so write it down now."), a password change ("We
+  could not send the e-mail about the change."); a sign-up that needs the confirmation e-mail says the account was not
+  made. The same file-path lines in `register-new.php` and the two Lost Account notes are gone too.
+- **W-16b:** the confirmation question's title "Confirm the New E-mail Address" and its button "Confirm" (they were
+  "Email Address Change Accepted" and "I Agree" above a question not yet accepted).
+- **W-11:** the same messages where the live check shows them while typing (`tools/validate.php`, the sign-up script's
+  empty e-mail line).
+- **W-48 and S-3:** Highscores' "Last update (... EDT)" says US Eastern too; the character page's times as well.
+- **S-2:** "favour" became "favor" on Refunds and in the dispute e-mail; `deploy/DISCORD.md` keeps "favour" (N-17).
+- **Security, in a file the review changed:** Delete Character compares the password exactly (`hash_equals`), as the
+  other account pages already did.
+
+**The owner's requests of the same day, done in this chat:**
+
+- **Privacy v5 and an FAQ entry** (the client launch chat's request; the owner read and approved both texts): "Problem
+  Reports from the Lunaris Client" and "Problem reports: 90 days"; the FAQ "The client closed or something went wrong.
+  What do I do?". Facts checked against the client and the login server. Commit bff7dc27.
+- **Names** (commit ad9065ff): Suggest a Name on the sign-up and Create Character; no staff-like names for players;
+  vulgar names refused with the usual tricks (but not too strict); taken names said plainly, and Change E-mail no longer
+  lets two accounts share a login. Also found and fixed: the forms' live checks waited with a string the
+  Content-Security-Policy blocks, so a quick second check never ran and kept "Good" for a taken name.
+
+**Checks:** the website test set, 31 files and 1,078 checks, 0 failing (two new files: `p5_name_ideas`,
+`p5_name_rules`); page-check of every changed page at 1280 and 375 px, clean; crawl 150 pages, 0 problems; `check-facts.php
+--site` 138 OK, 0 WARN, 0 FAIL.
+
+**New findings (also in the tracker's Phase 5 row "Findings (website wording review chat)"):**
+
+- **N-14** "Stay Logged In" ends after about 24 idle minutes on the VPS (PHP's `session.gc_maxlifetime` 1440; Debian's
+  session cleanup reads the FPM `php.ini`): raise it there, then the login box can say "(until you close the browser)".
+- **N-15** `accounts.email` has no unique key: two sign-ups in the same instant could share a login.
+- **N-16** The game's Store "Name Change" uses Canary's own short list, not these rules (a game chat).
+- **N-17** `deploy/DISCORD.md` "Closed in our favour?" (`p5_trust_pages` reads it): when the Discord texts change.
+- **N-18** Admin > Payments' note "Founder pack cancelled" (admins only).
+- **N-19** Lost Account's "Account Recovered" page still shows the random account name.
+- **N-20** The resend-confirmation page's other lines ("you will become an email ...", "Please enter valid Email.",
+  "Verify Email Sent"), shown only once e-mail confirmation is on.
+- **N-21** Old MyAAC lines the report did not list: "Please enter new character name." (`check_name.js`), "Please enter
+  the password again!", "Please logout before attempting to create a new account.", "Please enter character name.",
+  and Create Character's own result box ("Please select the outfit when you log in for the first time.").
+- **N-22** The name filter's trade-offs, on purpose: refused Shitara, Kum, Kunta, Phuket, Rapeseed, Wankel, "Moby
+  Dick"; allowed Negro and Verga; Kike refused though it is also a Spanish nickname.
+- **N-23** MyAAC's character Edit page refuses names with digits (the bot test characters only).
+
+N-19 to N-21 wait for the owner's OK (not in the approved report).
