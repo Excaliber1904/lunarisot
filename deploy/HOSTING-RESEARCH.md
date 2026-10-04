@@ -31,6 +31,13 @@ $1,026, no setup). **Tempest is no longer recommended.**
   published; an older announcement: 10 Gbps). GameServerKings (Cosmic Guard network, per-port firewall) Ashburn:
   Ryzen 5600X $100, 5950X $200; Trustpilot 3.5 of 419 with recent DDoS complaints. Cosmic Guard direct: no Miami or
   Ashburn below $400. Pufferfish 9950X: $380. INANetworks Miami 9950X VPS: a small unknown provider.
+- **Tempest's sales chat answered the owner's four questions the same morning ("Jack"):** (1) Open Tibia servers
+  allowed; (2) a default-deny firewall, the owner chooses the rules; (3) **"vCores are effectively threads"**: 8 vCores =
+  8 threads, about 4 physical cores (8 physical cores only on its dedicated servers); (4) no null routes in Miami, only
+  degraded performance under an attack too big to filter, "extremely rare". Recommendation kept: OVH (6 real cores and
+  12 threads of its own, bare metal, mirrored disks, the steadier company); Tempest is the ready fallback if attacks get
+  through during the beta or the stress test (it confirmed Open Tibia in writing: keep the chat transcript). Before
+  choosing Tempest instead: ask whether both threads of each core go to the same VDS.
 - OVH's known weak spot: slow support. Keep the off-site backups on (DEPLOY.md "Backups") so a move to another host
   takes hours, not days.
 
