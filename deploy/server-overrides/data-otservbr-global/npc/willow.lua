@@ -10,13 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
--- LunarisOT (2026-10, D-IoD17): TibiaWiki's look, the female druid in green and brown (was the Noblewoman placeholder)
+-- LunarisOT (2026-10, owner rule 2026-10-04): male Druid (TibiaWiki: male); TibiaWiki's sprite, matched pixel by pixel (outfit, addons and every colour) (was a female Druid, matched by eye)
 npcConfig.outfit = {
-	lookType = 148,
-	lookHead = 96,
-	lookBody = 62,
-	lookLegs = 120,
-	lookFeet = 115,
+	lookType = 144,
+	lookHead = 115,
+	lookBody = 98,
+	lookLegs = 99,
+	lookFeet = 39,
 	lookAddons = 0,
 }
 

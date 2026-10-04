@@ -10,13 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
+-- LunarisOT (2026-10, owner rule 2026-10-04): female Hunter with bow and feathered hat (TibiaWiki: female); TibiaWiki's sprite, matched pixel by pixel (outfit, addons and every colour) (was Canary's Noblewoman 140, 60/24/38/0)
 npcConfig.outfit = {
-	lookType = 140,
-	lookHead = 60,
-	lookBody = 24,
-	lookLegs = 38,
-	lookFeet = 0,
-	lookAddons = 0,
+	lookType = 137,
+	lookHead = 114,
+	lookBody = 101,
+	lookLegs = 0,
+	lookFeet = 93,
+	lookAddons = 3,
 }
 
 npcConfig.flags = {

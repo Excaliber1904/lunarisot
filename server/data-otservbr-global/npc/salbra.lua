@@ -10,14 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
--- LunarisOT (2026-10, D-IoD17): TibiaWiki's look, the closest outfit we found (no exact match): turquoise head cloth, white top, red trousers; to confirm (was the Noblewoman placeholder)
+-- LunarisOT (2026-10, owner rule 2026-10-04): female Druid; TibiaWiki's sprite, matched pixel by pixel (outfit, addons and every colour) (was the Assassin, 156, matched by eye)
 npcConfig.outfit = {
-	lookType = 156,
-	lookHead = 85,
-	lookBody = 0,
-	lookLegs = 94,
-	lookFeet = 94,
-	lookAddons = 2,
+	lookType = 148,
+	lookHead = 95,
+	lookBody = 104,
+	lookLegs = 9,
+	lookFeet = 112,
+	lookAddons = 0,
 }
 
 npcConfig.flags = {

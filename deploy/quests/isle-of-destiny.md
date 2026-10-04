@@ -30,10 +30,16 @@ Narai's four lines (D37); the rest to confirm), with these differences, all from
   the hole would not change the floor).
 - **Narai's quiz.** Her four lines are our cheer in front of her existing question (the question never retyped); her
   older test lines that give a right answer expect the new text.
-- **Looks (D-IoD17)**, matched by eye to TibiaWiki's sprites with outfit renders: Captain Kurt look type 96 and the
-  Destiny Seer item look 19131 (dark mage statue, standing still) are exact; the Weaponmaster Knight 131 (78/40/0/40)
-  and Willow Druid 148 (96/62/120/115) are close; **Salbra** matches no outfit exactly: the Assassin 156 with its
-  second addon (85/0/94/94) is the closest, **to confirm**.
+- **Looks (D-IoD17; owner rule 2026-10-04: every look researched to the most accurate version)**, matched pixel by
+  pixel to TibiaWiki's sprites: the outfit, direction, walk frame and addons by overlap with outfit renders
+  (outfit-images.ots.me), then each coloured part (head, body, legs, feet) against all 133 palette colours; every
+  match below is 100% of the pixels with a colour difference of about 2 (GIF noise). Salbra: female Druid 148, no
+  addons, 95/104/9/112. Willow: **male** Druid 144 (TibiaWiki: male), no addons, 115/98/99/39. The Weaponmaster:
+  Citizen 131, no addons, 78/3/1/21. Paladin Narai: **female** Hunter 137 (TibiaWiki: female) with both addons (bow,
+  feathered hat), 114/101/0/93 (her feather tips sit under the name in the picture). Kurt's creature look 96 is exact;
+  the Destiny Seer is item 19131 (dark mage statue) and the Oracle item 2031 (TibiaWiki: "Looks like an Angel
+  Statue"). The first version (Salbra as the Assassin 156, Willow a female Druid, the Weaponmaster 78/40/0/40) was
+  matched by eye and wrong.
 - The build scripts edit the server copy and its override together and refuse when they had drifted apart.
 
 ## Sources
@@ -404,7 +410,8 @@ reports 0, `tools\npc-audit\npc-presence.php` shows the three NPCs present, opti
   on our map); if the engine's floor change misbehaves there, an `onStepIn` teleport to `32084,32018,9` instead.
 - **D-IoD16** Party Skeletons in the four tents (2-3 each, counts ours); TibiaWiki's weaker attacks (optional).
 - **D-IoD17** Looks of Salbra, Willow, the Destiny Seer, the Weaponmaster and Kurt matched to TibiaWiki's sprites in
-  the 15.11 client during the build (as D-AF7), proposals in "NPCs"; the owner picks if unsure.
+  the 15.11 client during the build (as D-AF7), proposals in "NPCs"; the owner picks if unsure. **Built:** matched
+  pixel by pixel, Narai too (owner rule 2026-10-04; see "Built").
 - **D-IoD18** Quest Log "Child of Destiny" with two missions and our texts; it completes at Kurt (real Tibia's never
   completes, TW CoD calls that odd).
 - **D-IoD19** Yandur's rune heals to full, unlimited, anyone (TW IoD "everlasting", TW Destiny Stayer "heal to full").

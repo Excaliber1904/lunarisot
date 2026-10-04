@@ -10,13 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
--- LunarisOT (2026-10, D-IoD17): TibiaWiki's look, blond, in white and beige (was the Noblewoman placeholder)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (outfit, addons and every colour) (was body 40, legs 0, feet 40, matched by eye)
 npcConfig.outfit = {
 	lookType = 131,
 	lookHead = 78,
-	lookBody = 40,
-	lookLegs = 0,
-	lookFeet = 40,
+	lookBody = 3,
+	lookLegs = 1,
+	lookFeet = 21,
 	lookAddons = 0,
 }
 
