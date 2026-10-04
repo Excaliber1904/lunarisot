@@ -1,6 +1,7 @@
 <?php
-// The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03): Terms v2, Refunds v2,
-// Privacy v3 and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
+// The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03), then Terms v3, Refunds
+// v3 and Privacy v4 (2026-10-04: card payments sold through Link with Stripe's 60-day refunds, D64; remembered devices
+// and Log Out Everywhere) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
 // our current text (the database copy equals the file), keeps its layout with most lines led by their point in bold,
 // and every number and promise is checked against the code and config that make it true: the payments plugin (coins,
 // LN- order numbers, the chargeback lock and what unlocks it, Founder packs), the providers switched on at launch,
@@ -68,7 +69,7 @@ $plan = (string)file_get_contents("$root/deploy/LAUNCH-PLAN.md");
 $file = require "$root/setup/trust-pages.php";
 
 $pages = [];
-foreach (['terms' => 'v2', 'refunds' => 'v2', 'privacy' => 'v3', 'where-your-money-goes' => 'v2'] as $name => $version) {
+foreach (['terms' => 'v3', 'refunds' => 'v3', 'privacy' => 'v4', 'where-your-money-goes' => 'v2'] as $name => $version) {
 	[$status, $html] = get(SITE . '/' . $name);
 	$start = strpos($html, '<!-- lunarisot-trust ' . $version . ' -->');
 	$body = $start !== false ? substr($html, $start, (int)strpos($html, '</main>') - $start) : '';
@@ -113,6 +114,19 @@ check(str_contains($payments, "'Founder pack cancelled before delivery'") && str
 // --- Privacy ----------------------------------------------------------------------------------------------------------
 check(preg_match("~'stripe' => \[~", $provider) && preg_match("~'paypal' => \[~", $provider) && !preg_match('/NOWPayments/i', $t('privacy'))
 	&& str_contains($t('privacy'), 'Payments are handled by Stripe and PayPal'), 'the payment providers: Stripe and PayPal (NOWPayments off at launch, D-W11)');
+// D64 (2026-10-04): with Stripe Managed Payments, card payments are sold through Link (Stripe the seller of record, the
+// statement LINK.COM* LUNARISOT) and Stripe may refund within 60 days whatever our policy says. The pages say so exactly
+// while the VPS template turns Managed Payments on (and the checkout sends it); without it these lines must go.
+$managed = (bool)preg_match("~'managed_payments' => true~", $provider);
+$stripeSource = (string)file_get_contents("$root/website/plugins/lunaris-payments/lib/providers/Stripe.php");
+$linkLines = str_contains($t('terms'), 'Card payments are sold through Link, Stripe\'s checkout: Stripe is the seller for them and takes care of the sales tax, and your card statement shows LINK.COM* LUNARISOT.')
+	&& str_contains($t('refunds'), 'Stripe may refund one within 60 days, even when this page would not.') && str_contains($pages['refunds']['html'], 'href="https://support.link.com/topics/sold-through-link"')
+	&& str_contains($t('privacy'), 'Card payments are sold through Link') && str_contains($t('privacy'), 'Stripe with its Link checkout');
+check($managed === $linkLines && $managed && str_contains($stripeSource, "\$form['managed_payments'] = ['enabled' => 'true'];"),
+	'card payments sold through Link and Stripe\'s 60-day refunds on Terms, Refunds and Privacy, as the VPS template turns Managed Payments on (D64)');
+check((bool)preg_match("~case 'refund':.*?takeBack\(.*?return \['refunded'~s", $payments) && !preg_match("~case 'refund':(?:(?!case 'dispute').)*lockAccount~s", $payments)
+	&& str_contains($t('refunds'), 'A refund takes back the Lunari it paid for, as many as are still on your account.'),
+	'a refund (ours or Stripe\'s) takes back the Lunari still there, and never locks the account (only chargebacks do)');
 $cookies = [];
 foreach (['/', '/privacy', '/account/create', '/support', '/server-info'] as $page) {
 	$set = [];
@@ -151,7 +165,17 @@ foreach (db()->query("SELECT table_name, column_name FROM information_schema.col
 }
 $known = ['players' => 'logins', 'myaac_account_actions' => 'logins', 'account_sessions' => 'logins', 'lunaris_payments' => 'purchases', 'lunaris_payment_events' => 'purchases (the provider\'s call)',
 	'lunaris_player_reports' => 'player reports', 'lunaris_gold_transfers' => 'big gold transfers', 'lunaris_bot_flags' => 'cheating', 'lunaris_shared_ips' => 'cheating', 'ip_bans' => 'attacks', 'myaac_visitors' => 'MyAAC\'s visitor counter (off)',
-	'myaac_forum' => 'MyAAC\'s forum (off, D-W12)'];
+	'myaac_forum' => 'MyAAC\'s forum (off, D-W12)', 'lunaris_login_tokens' => 'logins (remembered devices, client launch chat 4273bf89)'];
+// remembered devices (2026-10-04): what is kept, how long (the login server's own limits and its hourly pruning), and
+// Log Out Everywhere on Account Management (website/plugins/lunaris-site/lib/GameLogins.php)
+$tokensGo = (string)@file_get_contents("$root/deploy/login-server-overrides/src/database/remember_tokens.go");
+check(str_contains($tokensGo, 'RememberTokenLifetime = 30 * 24 * time.Hour') && str_contains($tokensGo, 'RememberTokenMaxAge   = 180 * 24 * time.Hour')
+	&& str_contains($tokensGo, 'DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?')
+	&& str_contains($t('privacy'), 'Remembered devices: when you tick "Remember Me on This Device" in the Lunaris Client, that device\'s last use and its IP address.')
+	&& str_contains($t('privacy'), 'Remembered devices: until they end, 30 days after their last use and 180 days at most.'),
+	'remembered devices: what is kept and how long, as the login server keeps them (30 days from the last use, 180 at most, ended rows pruned)');
+check(is_file("$root/website/plugins/lunaris-site/pages/game-logins.php") && str_contains($t('privacy'), 'Log out every remembered device and game login at once: Account Management, Game Logins.'),
+	'Your Choices: Log Out Everywhere on Account Management (Game Logins)');
 $unknown = array_diff(array_keys($ipTables), array_keys($known));
 check(!$unknown && str_contains($t('privacy'), 'IP addresses of logins, purchases, player reports and big gold transfers, to stop cheating, fraud and attacks.'),
 	'every table that keeps an IP (' . count($ipTables) . ') is one the page covers' . ($unknown ? ': new, add it to Privacy: ' . implode(', ', $unknown) : ''));
@@ -191,6 +215,8 @@ $discord = (string)file_get_contents("$root/deploy/DISCORD.md");
 check(str_contains($discord, '- Unspent Lunari: refund within 14 days.') && str_contains($discord, '- A bank or PayPal took a payment back? Its Lunari are taken back.')
 	&& str_contains($discord, '- Lunari already spent? The account is locked until it is sorted out.') && str_contains($discord, '- Closed in our favour? The account opens and the Lunari come back.'),
 	"DISCORD.md's \"Lunari and Payments\" matches the Refunds page");
+check(str_contains($discord, '- Paid by card? Link (Stripe\'s checkout) may also refund it within 60 days.') === str_contains($t('refunds'), 'Stripe may refund one within 60 days'),
+	"DISCORD.md names Link's 60-day refunds exactly when the Refunds page does");
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

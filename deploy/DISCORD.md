@@ -311,6 +311,7 @@ These rules count in the game, on our website and here.
 - Unspent Lunari: refund within 14 days.
 - Spent Lunari, started VIP, store items: no refund.
 - Founder packs: refund until the launch.
+- Paid by card? Link (Stripe's checkout) may also refund it within 60 days.
 - A payment problem? Write to us first.
 - A bank or PayPal took a payment back? Its Lunari are taken back.
 - Lunari already spent? The account is locked until it is sorted out.

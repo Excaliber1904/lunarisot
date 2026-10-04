@@ -83,8 +83,13 @@ HTML],
 	// visitor); Refunds promised crypto refunds (no crypto at launch) and an unlock when the case closes (only a case
 	// closed in our favour unlocks); Terms said "no compensation for downtime" (D20 makes up for long outages in the
 	// game). Not legal advice: the owner reviews them (and may have them checked).
+	// Terms v3, Refunds v3, Privacy v4 (2026-10-04, D64 Stripe Managed Payments): card payments are sold through Link,
+	// Stripe's checkout, with Stripe as the seller of record (sales tax, the statement LINK.COM* LUNARISOT), and Stripe may
+	// refund a card purchase within 60 days whatever our policy says (Stripe Services Agreement, Managed Payments 3;
+	// docs.stripe.com/payments/managed-payments/how-it-works). If Stripe refuses Managed Payments, these lines go
+	// (p5_trust_pages ties them to 'managed_payments' in deploy/payments.example.php).
 	'terms' => ['Terms of Service', <<<HTML
-<!-- lunarisot-trust v2 -->
+<!-- lunarisot-trust v3 -->
 <p>By creating an account or buying anything on {{ config.lua.serverName }}, you agree to these terms, the <a href="/rules">Server Rules</a> and the <a href="/refunds">refund policy</a>. If something is unclear, ask us: {$contact}.</p>
 <h3>Who We Are</h3>
 <ul>
@@ -100,6 +105,7 @@ HTML],
 <h3>Lunari, VIP and Founder Packs</h3>
 <ul>
 <li><b>Lunari are store coins for {{ config.lua.serverName }} only.</b> They have no cash value: they can't be changed back into money or moved to another account.</li>
+<li><b>Card payments are sold through Link</b>, Stripe's checkout: Stripe is the seller for them and takes care of the sales tax, and your card statement shows <code>LINK.COM* LUNARISOT</code>. PayPal payments go to us directly.</li>
 <li><b>VIP gives the perks on the <a href="/vip">VIP page</a></b> while it lasts. Everyone plays with premium for free.</li>
 <li><b>Founder packs are sold only until the launch.</b> Their exclusive outfits and mounts are never sold or given again.</li>
 <li><b>Money can't buy power</b> you can't earn by playing.</li>
@@ -121,10 +127,12 @@ HTML],
 HTML],
 
 	'refunds' => ['Refunds and Chargebacks', <<<HTML
-<!-- lunarisot-trust v2 -->
+<!-- lunarisot-trust v3 -->
 <h3>Refunds</h3>
 <ul>
 <li><b>Lunari you have not spent: refunded within 14 days</b> of buying them. Write to {$contact} with your order number. It starts with <code>LN-</code>; your orders are on <a href="/coins">Buy Lunari</a> under Your Payments.</li>
+<li><b>Paid by card? You can also ask Link.</b> Card payments are sold through Link, Stripe's checkout, and Stripe may refund one within 60 days, even when this page would not. Link's help: <a href="https://support.link.com/topics/sold-through-link" rel="noopener">support.link.com</a>.</li>
+<li><b>A refund takes back the Lunari it paid for</b>, as many as are still on your account.</li>
 <li><b>Spent Lunari can't be refunded</b>, nor VIP time that has started, nor store items.</li>
 <li><b>Founder packs: refunded until the launch.</b> Once a pack is delivered in the game, it can't be.</li>
 <li><b>The money goes back the way you paid:</b> to the same card or PayPal account.</li>
@@ -132,7 +140,7 @@ HTML],
 </ul>
 <h3>Chargebacks and Disputes</h3>
 <ul>
-<li><b>Please write to us first</b>, before asking your bank or PayPal to reverse a payment: we answer faster, and nobody pays a fee.</li>
+<li><b>Please write to us first</b>, before asking your bank, Link or PayPal to reverse a payment: we answer faster, and nobody pays a fee.</li>
 <li><b>A reversed payment takes its Lunari back.</b> A reversed Founder pack is cancelled.</li>
 <li><b>Lunari already spent? The account is locked</b> until it is sorted out.</li>
 <li><b>Closed in our favour?</b> The account opens again and the Lunari come back.</li>
@@ -142,15 +150,16 @@ HTML],
 HTML],
 
 	'privacy' => ['Privacy', <<<HTML
-<!-- lunarisot-trust v3 -->
+<!-- lunarisot-trust v4 -->
 <h3>What We Store</h3>
 <ul>
 <li><b>Your account:</b> your e-mail address, your password (stored scrambled, never readable), your country if you give one, and when you made the account and last logged in.</li>
 <li><b>Your characters</b> and everything they have in the game.</li>
 <li><b>IP addresses</b> of logins, purchases, player reports and big gold transfers, to stop cheating, fraud and attacks.</li>
+<li><b>Remembered devices:</b> when you tick "Remember Me on This Device" in the Lunaris Client, that device's last use and its IP address.</li>
 <li><b>How long each character hunts</b> every day, to spot bots.</li>
 <li><b>Purchases:</b> the order number, what you bought, the amount, the payment provider's reference and what was delivered.</li>
-<li><b>We never see or store card numbers or bank details.</b> Payments are handled by Stripe and PayPal, under their own privacy policies.</li>
+<li><b>We never see or store card numbers or bank details.</b> Payments are handled by Stripe and PayPal, under their own privacy policies. Card payments are sold through Link, Stripe's checkout, so Link keeps a record of them too.</li>
 </ul>
 <h3>Why</h3>
 <ul>
@@ -160,7 +169,7 @@ HTML],
 </ul>
 <h3>Who Else Sees It</h3>
 <ul>
-<li><b>The payment providers</b> (Stripe and PayPal), for your payment.</li>
+<li><b>The payment providers</b> (Stripe with its Link checkout, and PayPal), for your payment.</li>
 <li><b>Our hosting company</b>, whose servers the game and this website run on.</li>
 <li><b>Discord:</b> our Discord server shows what this website already shows: news, deaths from level 150, Hall of Fame firsts and the players online. A staff-only channel gets anti-bot flags to review (the character's name and the reason) and the world's weekly gold totals.</li>
 <li><b>Never IP addresses, e-mail addresses or payment details</b> on Discord.</li>
@@ -176,6 +185,7 @@ HTML],
 <h3>How Long We Keep It</h3>
 <ul>
 <li><b>Account and game data:</b> as long as the account exists.</li>
+<li><b>Remembered devices:</b> until they end, 30 days after their last use and 180 days at most.</li>
 <li><b>Hunting time:</b> 90 days.</li>
 <li><b>Gold transfers of 1kk or more:</b> 180 days.</li>
 <li><b>Purchase records:</b> as long as needed for disputes and taxes.</li>
@@ -185,6 +195,7 @@ HTML],
 <li><b>A copy of your data, or your account deleted:</b> write to {$contact}.</li>
 <li><b>Deleting an account removes its characters.</b> Purchase records are kept as long as the law requires.</li>
 <li><b>Hide your equipment, outfits or mounts</b> from others on your character pages: <a href="/account/manage">Account Management</a>, Character Page.</li>
+<li><b>Log out every remembered device and game login</b> at once: <a href="/account/manage">Account Management</a>, Game Logins. Changing your password does it too.</li>
 </ul>
 HTML],
 

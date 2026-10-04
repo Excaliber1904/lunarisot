@@ -570,16 +570,19 @@ foreach ([
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
 // Terms v2, Refunds v2, Privacy v3, Where Your Money Goes v2 (owner, 2026-10-03, D-W19: "Apply all four";
-// setup/trust-pages.php): plain lines led by their point in bold, and the facts the code disagreed with fixed. Swapped in
-// only while a page is still exactly our previous version (its MD5 without carriage returns, after the replacements
-// above), so a page the owner edited in Admin > Pages is left alone.
+// setup/trust-pages.php): plain lines led by their point in bold, and the facts the code disagreed with fixed. Then
+// Terms v3, Refunds v3 and Privacy v4 (2026-10-04, D64: card payments sold through Link, Stripe's 60-day refunds).
+// Swapped in only while a page is still exactly one of our previous versions (its MD5 without carriage returns, after
+// the replacements above), so a page the owner edited in Admin > Pages is left alone.
 foreach ([
-	'terms' => '62ffed0ef499fbad21e01f4cd62362f1',
-	'refunds' => '29cb324710864ad3f6550d01959b6cfc',
-	'privacy' => 'accf3b7c05d2eccfc0d62e0dac5e1eac',
-	'where-your-money-goes' => '64c4ef650266f684e2830155f03467da',
-] as $pageName => $previousMd5) {
-	$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = ? AND MD5(REPLACE(body, CHAR(13), '')) = ?")->execute([$trustPages[$pageName][1], $pageName, $previousMd5]);
+	'terms' => ['62ffed0ef499fbad21e01f4cd62362f1', '01c331b1a7f804d47ba473667c26816b'],
+	'refunds' => ['29cb324710864ad3f6550d01959b6cfc', 'e5192c98421f85da9c70f4639a7274ff'],
+	'privacy' => ['accf3b7c05d2eccfc0d62e0dac5e1eac', '89721f9b9a2abf13aa83e5feb5271b2b'],
+	'where-your-money-goes' => ['64c4ef650266f684e2830155f03467da'],
+] as $pageName => $previousMd5s) {
+	foreach ($previousMd5s as $previousMd5) {
+		$pdo->prepare("UPDATE myaac_pages SET body = ? WHERE name = ? AND MD5(REPLACE(body, CHAR(13), '')) = ?")->execute([$trustPages[$pageName][1], $pageName, $previousMd5]);
+	}
 }
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 $pdo->exec("UPDATE guilds SET description = 'This guild has not written its description yet.' WHERE description = 'New guild. Leader must edit this text :)'");
