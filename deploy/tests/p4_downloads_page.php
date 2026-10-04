@@ -51,6 +51,8 @@ check($android || str_contains($html, 'Coming Soon'), 'Android: a file or "Comin
 // the Android card's lines are true for its state (owner lesson: the card once said "Being tested" before any test)
 if ($android) {
 	check(str_contains($html, 'Android 5 or newer, 64-bit phone') && !str_contains($html, 'Not ready yet'), 'Android: what the app needs, no "Not ready yet"');
+	// the app carries our Wheel of Destiny with its phone layout (wheel chat, 2026-10-03: tested by touch on the emulator)
+	check(str_contains($html, '<li>The same Wheel of Destiny, made for touch</li>'), 'Android: the card lists the Wheel of Destiny');
 	check(str_contains($html, '<b>Without Sounds</b><span class="badge best">Recommended</span>') && str_contains($html, 'Smaller and lighter: runs well on most phones.') && str_contains($html, 'Phone memory: 3 GB or more'), 'Android without sounds: recommended, its benefit and the phone it needs');
 	if (glob($files . 'LunarisClient-*-android-sounds.apk')) {
 		check(str_contains($html, '<b>With Sounds</b>') && str_contains($html, 'Every game sound and music, as on a PC.') && str_contains($html, 'Phone memory: 4 GB or more'), 'Android with sounds: its benefit and the phone it needs');

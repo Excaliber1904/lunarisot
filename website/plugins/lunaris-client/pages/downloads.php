@@ -107,7 +107,7 @@ echo (static function (): string {
 	];
 	$androidFiles = array_filter(array_intersect_key($files, $options));
 	$android = '<div class="dl-client dl-wide"><div class="head">' . $item(3036) . '<div><b>Lunaris Client for Android</b><span class="badge">Phones and Tablets</span></div></div><ul>';
-	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'The same Helper as on a PC'] : ['Play on the go'] as $p) {
+	foreach ($androidFiles ? ['Play on the go', 'Same account and characters', 'The same Helper as on a PC', 'The same Wheel of Destiny, made for touch'] : ['Play on the go'] as $p) {
 		$android .= '<li>' . $e($p) . '</li>';
 	}
 	foreach ($androidFiles ? ['Android 5 or newer, 64-bit phone', 'Switch any time: install the other over it'] : ['Not ready yet: it will be listed here first'] as $n) {
