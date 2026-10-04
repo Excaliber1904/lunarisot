@@ -7,6 +7,8 @@
 -- calls g_game.move with no position for an item drawn in a window, and its C++ then corrupts the heap on Windows: a
 -- build without the fix closes at the first such click. "[FORGE] REALCLICK x y" asks the runner for a real mouse click
 -- (posted to the window), so the same click also goes through the client's own input path.
+-- Rounds 2 and 3: our engine's forge fixes, with requests a modified client could send. Round 4: the window's own fixes
+-- (forge-window.diff), the window worked as a player works it.
 LunarisForgeSuite = {}
 
 local cfg, results = {}, {}
@@ -546,17 +548,7 @@ local round3Cases = {
 				tostring(d.dodgeTotal), tostring(d.dodgeBase), tostring(d.dodgeBonus), tostring(d.dodgeWheel)))
 		end, 3200)
 	end,
-	-- 105: a forge list past 255 fusable pairs (e03): every one arrives, and the message after it too ("go" itself)
-	function(goAt)
-		scheduleEvent(function()
-			local entry = openForges[#openForges]
-			local count = entry and entry.at >= goAt - 1500 and entry.fusionCount
-			result('r3_big_forge_list', count ~= nil and expectedPairs ~= nil and count == expectedPairs,
-				string.format('the forge list had %s fusable pairs, the server made %s (a one-byte count wrapped past 255)', tostring(count),
-					tostring(expectedPairs)))
-		end, 1500)
-	end,
-	-- 106: the dust limit raised from 300 (forgeMaxDust 325, D62), then refused at 325
+	-- 105: the dust limit raised from 300 (forgeMaxDust 325, D62), then refused at 325
 	function(goAt)
 		scheduleEvent(function()
 			g_game.forgeRequest(4)
@@ -575,10 +567,10 @@ local round3Cases = {
 				('no refusal at 325: ' .. table.concat(since(goAt + 4000), ' | ')))
 		end, 5600)
 	end,
-	-- 107: the dust maths, server only
+	-- 106: the dust maths, server only
 	function()
 	end,
-	-- 108: Soulshanks in the Store inbox: not listed, and a fusion of them refused (e15)
+	-- 107: Soulshanks in the Store inbox: not listed, and a fusion of them refused (e15)
 	function(goAt)
 		local requestAt
 		scheduleEvent(function()
@@ -599,12 +591,716 @@ local round3Cases = {
 				tostring(listed), (refused and resultCount == 0) and 'refused' or 'not refused'))
 		end, 3000)
 	end,
+	-- 108: a forge list past 255 fusable pairs (e03): every one arrives, and the message after it too ("go" itself). Last of
+	-- round 3: the window takes a few seconds to show 300 pairs (OTClient's HTML makes a part for each), which delays the
+	-- client's next steps (it once made the dust limit case miss its moment)
+	function(goAt)
+		scheduleEvent(function()
+			local entry
+			for i = #openForges, 1, -1 do
+				if openForges[i].fusionCount > 255 then
+					entry = openForges[i]
+					break
+				end
+			end
+			local count = entry and entry.fusionCount
+			result('r3_big_forge_list', count ~= nil and expectedPairs ~= nil and count == expectedPairs,
+				string.format('the forge list had %s fusable pairs, the server made %s (a one-byte count wrapped past 255); the window took about %.1f s to show them',
+					tostring(count), tostring(expectedPairs), entry and math.max(0, (goAt - 300 - entry.at) / 1000) or -1))
+		end, 1500)
+	end,
+}
+
+-- ------------------------------------------------------------------------------------------------- round 4: the window
+-- The Lunaris Client's own forge fixes (deploy/ltc/fixes/forge-window.diff, cyclopedia-forge-values.diff): the window is
+-- worked as a player works it (its own tab, select, Convergence box and action functions, the side button), so the
+-- requests are the window's; the server checks what they changed (p4_forge_suite.lua round 4).
+local mem = {}
+local historyRequests = {}
+
+-- a step of a case, some seconds after its "go" (an error is a failed check of that case)
+local function after(name, seconds, fn)
+	scheduleEvent(function()
+		local ok, err = pcall(fn)
+		if not ok then
+			result(name, false, 'error ' .. tostring(err))
+		end
+	end, math.floor(seconds * 1000))
+end
+
+local function findEntry(list, id, tier)
+	for _, item in ipairs(list or {}) do
+		if item.id == id and item.tier == tier then
+			return item
+		end
+	end
+	return nil
+end
+
+-- the message boxes on screen: { widget, title, text }
+local function messageBoxes()
+	local list = {}
+	for _, child in ipairs(rootWidget:getChildren()) do
+		local title, content = child:getChildById('title'), child:getChildById('content')
+		if child:isVisible() and title and content and child:getChildById('holder') then
+			list[#list + 1] = { widget = child, title = title:getText(), text = content:getText() }
+		end
+	end
+	return list
+end
+
+local function closeMessageBoxes()
+	for _, box in ipairs(messageBoxes()) do
+		box.widget:destroy()
+	end
+end
+
+-- a shown widget under root whose text holds this
+local function findText(root, text)
+	local found
+	local function walk(w)
+		for _, child in ipairs(w:getChildren()) do
+			if found then
+				return
+			end
+			if child:isVisible() then
+				if child:getText():find(text, 1, true) then
+					found = child
+					return
+				end
+				walk(child)
+			end
+		end
+	end
+	if root then
+		walk(root)
+	end
+	return found
+end
+
+-- the forge window's text, as the wheel suite checks its window: wider than its box, past the window's edge, or under
+-- a part drawn after it; by size (1280 x 800, 1020 x 644), with a picture (forge_<picture>.png, collected by the runner)
+local layoutSets = {}
+local function textSpan(widget)
+	local rect, size = widget:getRect(), widget:getTextSize()
+	local width = (size and size.width > 0) and size.width or rect.width
+	local align, offset = widget:getTextAlign(), widget:getTextOffset()
+	local x = rect.x + offset.x
+	if math.floor(align / AlignHorizontalCenter) % 2 == 1 then
+		x = rect.x + math.floor((rect.width - width) / 2)
+	elseif math.floor(align / AlignRight) % 2 == 1 then
+		x = rect.x + rect.width - width
+	end
+	return x, width, rect
+end
+local function clipTo(a, b)
+	local x, y = math.max(a.x, b.x), math.max(a.y, b.y)
+	local right, bottom = math.min(a.x + a.width, b.x + b.width), math.min(a.y + a.height, b.y + b.height)
+	return { x = x, y = y, width = math.max(0, right - x), height = math.max(0, bottom - y) }
+end
+local function overlaps(a, b)
+	return a.width > 0 and a.height > 0 and b.width > 0 and b.height > 0 and a.x < b.x + b.width and b.x < a.x + a.width
+		and a.y < b.y + b.height and b.y < a.y + a.height
+end
+local function paints(w)
+	if w:getText() ~= '' or w:getImageSource() ~= '' then
+		return true
+	end
+	local class = w:getClassName()
+	if class == 'UIItem' or class == 'UICreature' then
+		return true
+	end
+	local colour = w:getBackgroundColor()
+	return colour ~= nil and (colour.a or 0) > 0
+end
+local function describe(w)
+	local id = w:getId()
+	if id ~= '' and not id:find('^widget%d+$') then
+		return id
+	end
+	if w:getText() ~= '' then
+		return w:getClassName() .. ' "' .. w:getText():sub(1, 20) .. '"'
+	end
+	local source = w:getImageSource()
+	return w:getClassName() .. (source ~= '' and (' ' .. (source:match('[^/]+$') or source)) or '')
+end
+local function checkLayout(set, picture, root)
+	local L = layoutSets[set] or { issues = {}, texts = 0, pictures = 0 }
+	layoutSets[set] = L
+	local function issue(text)
+		L.issues[#L.issues + 1] = picture .. ': ' .. text
+	end
+	if not root or root:isDestroyed() or not root:isVisible() then
+		issue('not shown')
+		return
+	end
+	L.pictures = L.pictures + 1
+	L.screen = rootWidget:getSize()
+	local frame = root:getRect()
+	if frame.x < 0 or frame.y < 0 or frame.x + frame.width > L.screen.width or frame.y + frame.height > L.screen.height then
+		issue(string.format('the window (%dx%d at %d,%d) is not all on the screen (%dx%d)', frame.width, frame.height, frame.x,
+			frame.y, L.screen.width, L.screen.height))
+	end
+	local edge = frame.x + frame.width - 6 -- (inside the window's frame)
+	local all, count = {}, 0
+	local function walk(w, clip)
+		count = count + 1
+		local rect = w:getRect()
+		local entry = { w = w, order = count, rect = rect, clip = clip, seen = clipTo(rect, clip) }
+		all[#all + 1] = entry
+		local inner = w:isClipping() and clipTo(rect, clip) or clip
+		for _, child in ipairs(w:getChildren()) do
+			if child:isVisible() then
+				walk(child, inner)
+			end
+		end
+		entry.last = count
+	end
+	walk(root, frame)
+	for _, e in ipairs(all) do
+		local text = e.w:getText()
+		if text ~= '' and e.w:getClassName() ~= 'UITextEdit' then
+			L.texts = L.texts + 1
+			local x, width, rect = textSpan(e.w)
+			local label = '"' .. (text:gsub('\n', ' ')):sub(1, 40) .. '"'
+			if width > rect.width + 1 then
+				issue(string.format('%s is wider than its box (%d > %d px)', label, width, rect.width))
+			elseif x + width > edge then
+				issue(string.format('%s runs past the window edge by %d px', label, x + width - edge))
+			end
+			local span = clipTo({ x = x, y = rect.y, width = width, height = rect.height }, e.clip)
+			if span.width > 0 and span.height > 0 then
+				for _, o in ipairs(all) do
+					if o.order > e.last and overlaps(span, o.seen) and paints(o.w) then
+						issue(string.format('%s runs under %s', label, describe(o.w)))
+						break
+					end
+				end
+			end
+		end
+	end
+	pcall(g_app.doScreenshot, 'forge_' .. picture .. '.png')
+end
+
+local function forgePanel(class)
+	local c = F()
+	return c and c.ui and not c.ui:isDestroyed() and c:findWidget(class) or nil
+end
+
+-- the forge window as the server's last forge list shows it: a result window open (a real request's) keeps the old
+-- lists until it is closed, as a player closes it
+local function freshWindow()
+	local c = F()
+	closeMessageBoxes()
+	if c.showResult or c.showBonus or c.waitingForResult then
+		c.waitingForResult = false
+		c:closeResult()
+	end
+	if not forgeWindow() and c.rawOpenForgeData then
+		modules.game_forge.onOpenForge(c.rawOpenForgeData)
+	end
+end
+
+local round4Cases = {
+	-- 201: a tier 7 fusion at its exact price, 2,500,000,000 (C2: it arrived cut to 32 bits), sent by the window
+	function(goAt)
+		local c, name = F(), 'r4_exact_price_fusion'
+		freshWindow()
+		after(name, 0.4, function()
+			c:toggleFusionMenu()
+			setConvergence(false, false)
+		end)
+		after(name, 0.9, function()
+			local item = findEntry(c.fusion.currentList, 34092, 7)
+			if item then
+				c.fusion.handleSelect(item)
+			end
+			local ok = item ~= nil and c.rawPrice == 2500000000 and c.formattedPrice == '2,500,000,000' and c.fusion.canFusion == true
+				and c.rawCurrentGold >= 20000000000
+			result(name .. '_window', ok, string.format('tier 7 Soulshanks %s: price %s (%s), the button %s, gold seen %s',
+				item and 'chosen' or 'not listed', tostring(c.rawPrice), tostring(c.formattedPrice),
+				c.fusion.canFusion and 'ready' or 'not ready', comma_value(c.rawCurrentGold)))
+			mem.sentAt = now()
+			c:forgeAction(false)
+		end)
+		after(name, 4, function()
+			local got = countSince(forgeResults, mem.sentAt or goAt)
+			result(name .. '_sent', got == 1, string.format('%d forge result%s for the window\'s request', got, got == 1 and '' or 's'))
+		end)
+	end,
+	-- 202: a convergence transfer from a tier 6 donor at 5,250,000,000 (C2), 25 cores, sent by the window
+	function(goAt)
+		local c, name = F(), 'r4_exact_price_convergence_transfer'
+		freshWindow()
+		after(name, 0.4, function()
+			c:toggleTransferMenu()
+		end)
+		after(name, 0.8, function()
+			setConvergence(true, true)
+		end)
+		after(name, 1.3, function()
+			local donor = findEntry(c.transfer.currentList.donors, 28720, 6)
+			if donor then
+				c.transfer.handleSelect(donor)
+			end
+			mem.donor = donor ~= nil
+		end)
+		after(name, 1.8, function()
+			local receiver
+			for _, item in ipairs(c.transfer.currentList.receivers or {}) do
+				if item.id == 34097 and item.slot == c.transfer.selected.slot then
+					receiver = item
+				end
+			end
+			if receiver then
+				c:handleSelectTarget(receiver, true)
+			end
+			local ok = mem.donor and receiver ~= nil and c.rawPrice == 5250000000 and c.transfer.canTransfer == true and
+				c.transfer.necessaryExaltedCores == 25
+			result(name .. '_window', ok, string.format('Falcon Greaves tier 6 %s, Soulwalkers %s: price %s, cores %s, the button %s',
+				mem.donor and 'chosen' or 'not listed', receiver and 'chosen' or 'not offered', comma_value(c.rawPrice),
+				tostring(c.transfer.necessaryExaltedCores), c.transfer.canTransfer and 'ready' or 'not ready'))
+			mem.sentAt = now()
+			c:forgeAction(true)
+		end)
+		after(name, 4.5, function()
+			local got = countSince(forgeResults, mem.sentAt or goAt)
+			result(name .. '_sent', got == 1, string.format('%d forge result%s for the window\'s request', got, got == 1 and '' or 's'))
+			setConvergence(true, false)
+		end)
+	end,
+	-- 203: the side button away from a forge (D62, real Tibia since 14.10): conversion and history work, the Fusion and
+	-- Transfer tabs say a forge is needed
+	function(goAt)
+		local c, name = F(), 'r4_remote_window'
+		freshWindow()
+		after(name, 0.3, function()
+			if forgeWindow() then
+				c:hide()
+			end
+			c:toggle() -- (the side button's own call)
+		end)
+		after(name, 1.2, function()
+			mem.remote = { shown = forgeWindow() ~= nil, remote = c.remote, tab = c.currentTab }
+			c:toggleFusionMenu()
+		end)
+		after(name, 1.8, function()
+			local w = forgeWindow()
+			mem.remote.notice = findText(w, 'need an exaltation forge') ~= nil
+			mem.remote.fusionGrid = findText(w, 'Select Item For Fusion') ~= nil
+			c:toggleTransferMenu()
+		end)
+		after(name, 2.3, function()
+			local w = forgeWindow()
+			mem.remote.transferNotice = findText(w, 'need an exaltation forge') ~= nil
+			c:toggleConversionMenu()
+		end)
+		after(name, 2.7, function()
+			c.conversion.toggle(2) -- (exactly 60 dust: it asked for more than 60)
+		end)
+		after(name, 3.2, function()
+			mem.historyAt = now()
+			c:toggleHistoryMenu()
+		end)
+		after(name, 4.4, function()
+			local r = mem.remote
+			local history = countSince(histories, mem.historyAt or goAt) > 0
+			local ok = r.shown and r.remote == true and r.tab == 'conversion' and r.notice and not r.fusionGrid and r.transferNotice and history
+			result(name .. '_client', ok, string.format('window %s on the %s tab (remote %s); Fusion tab: notice %s, item list %s; Transfer tab: notice %s; history %s',
+				r.shown and 'open' or 'not open', tostring(r.tab), tostring(r.remote), tostring(r.notice), tostring(r.fusionGrid),
+				tostring(r.transferNotice), history and 'arrived' or 'not arrived'))
+			c:hide()
+		end)
+	end,
+	-- 204: the side button turns gold while the dust is at its limit (real Tibia since 13.11)
+	function()
+		local name = 'r4_dust_full_glow'
+		local function glow()
+			local button = modules.game_forge.ForgeButton
+			local child = button and button:getChildById('lunarisDustFull')
+			return child ~= nil and child:isVisible(), button and button:getTooltip() or 'no button'
+		end
+		after(name, 1.5, function()
+			local on, tip = glow()
+			result(name .. '_on', on, string.format('dust %d of %d: highlight %s ("%s")', balance(ResourceTypes.FORGE_DUST),
+				F().conversion.dustMax or -1, on and 'shown' or 'not shown', tip))
+		end)
+		after(name, 4.5, function()
+			local on, tip = glow()
+			result(name .. '_off', not on, string.format('dust %d of %d: highlight %s ("%s")', balance(ResourceTypes.FORGE_DUST),
+				F().conversion.dustMax or -1, on and 'still shown' or 'gone', tip))
+			if forgeWindow() then
+				F():hide()
+			end
+		end)
+	end,
+	-- 205: a convergence fusion of two different legs, one copy each (C3: it asked for two copies of the partner), the
+	-- boots and the first item itself refused as partners; sent by the window
+	function(goAt)
+		local c, name = F(), 'r4_convergence_pair'
+		freshWindow()
+		after(name, 0.4, function()
+			c:toggleFusionMenu()
+		end)
+		after(name, 0.8, function()
+			setConvergence(false, true)
+		end)
+		after(name, 1.3, function()
+			local first = findEntry(c.fusion.currentList, 34092, 0)
+			if first then
+				c.fusion.handleSelect(first)
+			end
+			mem.first = first ~= nil
+		end)
+		after(name, 1.8, function()
+			local boots, same, partner = findEntry(c.fusion.convergenceItems, 34097, 0), findEntry(c.fusion.convergenceItems, 34092, 0),
+				findEntry(c.fusion.convergenceItems, 34093, 0)
+			local refused = {}
+			for label, item in pairs({ boots = boots, itself = same }) do
+				if item then
+					c:handleSelectTarget(item, false)
+					if c.fusion.canFusion then
+						refused[#refused + 1] = label .. ' accepted'
+					end
+				end
+			end
+			if partner then
+				c:handleSelectTarget(partner, false)
+			end
+			local ok = mem.first and boots ~= nil and same ~= nil and partner ~= nil and #refused == 0 and c.fusion.canFusion == true and
+				c.rawPrice == 55000000
+			result(name .. '_window', ok, string.format('Soulshanks %s; Soulwalkers (boots) and Soulshanks itself %s; Soulstrider: the button %s, price %s',
+				mem.first and 'chosen' or 'not listed', #refused == 0 and 'refused as partners' or table.concat(refused, ', '),
+				c.fusion.canFusion and 'ready' or 'not ready', comma_value(c.rawPrice)))
+			mem.sentAt = now()
+			c:forgeAction(false)
+		end)
+		after(name, 4.5, function()
+			local got = countSince(forgeResults, mem.sentAt or goAt)
+			result(name .. '_sent', got == 1, string.format('%d forge result%s for the window\'s request', got, got == 1 and '' or 's'))
+			setConvergence(false, false)
+		end)
+	end,
+	-- 206: 129 dust: no convergence fusion (130) or convergence transfer (160) offered (C3: it checked 100)
+	function()
+		local c, name = F(), 'r4_convergence_dust'
+		freshWindow()
+		after(name, 0.4, function()
+			c:toggleFusionMenu()
+		end)
+		after(name, 0.8, function()
+			setConvergence(false, true)
+		end)
+		after(name, 1.3, function()
+			local first, partner = findEntry(c.fusion.currentList, 34092, 0), findEntry(c.fusion.convergenceItems, 34093, 0)
+			if first and partner then
+				c.fusion.handleSelect(first)
+				c:handleSelectTarget(partner, false)
+			end
+			mem.fusion = { listed = first ~= nil and partner ~= nil, ready = c.fusion.canFusion }
+			setConvergence(false, false)
+			c:toggleTransferMenu()
+		end)
+		after(name, 1.9, function()
+			setConvergence(true, true)
+		end)
+		after(name, 2.4, function()
+			local donor = findEntry(c.transfer.currentList.donors, 28720, 2)
+			local receiver
+			if donor then
+				c.transfer.handleSelect(donor)
+				for _, item in ipairs(c.transfer.currentList.receivers or {}) do
+					if item.id == 34097 then
+						receiver = item
+					end
+				end
+			end
+			if receiver then
+				c:handleSelectTarget(receiver, true)
+			end
+			local f = mem.fusion
+			local ok = f.listed and not f.ready and donor ~= nil and receiver ~= nil and not c.transfer.canTransfer
+			result(name .. '_window', ok, string.format('129 dust: convergence fusion %s, convergence transfer %s',
+				f.listed and (f.ready and 'offered' or 'not offered') or 'items not listed',
+				(donor and receiver) and (c.transfer.canTransfer and 'offered' or 'not offered') or 'items not listed'))
+			setConvergence(true, false)
+		end)
+	end,
+	-- 207: a refusal while the window waits: the forge's own message box (not the reward wall's, whose handler stayed
+	-- connected after it closed), the window closed by the server, the waiting over (C3)
+	function()
+		local c, name = F(), 'r4_refusal_box'
+		freshWindow()
+		after(name, 0.3, function()
+			if modules.game_rewardwall and modules.game_rewardwall.show then
+				modules.game_rewardwall.show()
+			end
+		end)
+		after(name, 1.0, function()
+			if modules.game_rewardwall and modules.game_rewardwall.hide then
+				modules.game_rewardwall.hide() -- (no argument: as the wall hides itself for its own boxes)
+			end
+			if not forgeWindow() and c.rawOpenForgeData then
+				modules.game_forge.onOpenForge(c.rawOpenForgeData)
+			end
+		end)
+		after(name, 1.5, function()
+			mem.windowBefore = forgeWindow() ~= nil
+			c.waitingForResult = true -- (as after the window's own request)
+			g_game.forgeRequest(0, false, 34092, 0, 34093, false, false)
+		end)
+		after(name, 3.5, function()
+			local boxes = messageBoxes()
+			local texts = {}
+			local forgeBox = false
+			for _, box in ipairs(boxes) do
+				texts[#texts + 1] = box.title .. ': ' .. box.text
+				if box.title == 'Exaltation Forge' and box.text == 'A fusion needs two items of the same kind and tier.' then
+					forgeBox = true
+				end
+			end
+			local wall = modules.game_rewardwall and modules.game_rewardwall.rewardWallController
+			local wallShown = wall and wall.ui and not wall.ui:isDestroyed() and wall.ui:isVisible() or false
+			local ok = mem.windowBefore and forgeBox and #boxes == 1 and not forgeWindow() and not c.waitingForResult and not wallShown
+			result(name, ok, string.format('boxes: %s; forge window %s; waiting %s; reward wall %s', #texts > 0 and table.concat(texts, ' | ') or 'none',
+				forgeWindow() and 'still open' or 'closed', tostring(c.waitingForResult), wallShown and 'shown' or 'not shown'))
+			closeMessageBoxes()
+		end)
+	end,
+	-- 208: the history's pages: the server counts from 0 (C4: page 2 of 2 could not be reached); 20 old rows were put in
+	-- before the login (forge-run.ps1)
+	function()
+		local c, name = F(), 'r4_history_pages'
+		local states = {}
+		local function state()
+			local h = c.history
+			states[#states + 1] = string.format('%d/%d%s%s', h.currentPage, h.lastPage, h.showPreviousButton and ' <' or '', h.showNextButton and ' >' or '')
+		end
+		historyRequests = {}
+		local original = g_game.sendForgeBrowseHistoryRequest
+		g_game.sendForgeBrowseHistoryRequest = function(page)
+			historyRequests[#historyRequests + 1] = page
+			return original(page)
+		end
+		after(name, 0.3, function()
+			c:toggleHistoryMenu()
+		end)
+		after(name, 1.3, function()
+			state()
+			c.history.onHistoryNextPage()
+		end)
+		after(name, 2.3, function()
+			state()
+			c.history.onHistoryNextPage()
+		end)
+		after(name, 3.3, function()
+			state()
+			c.history.onHistoryPreviousPage()
+		end)
+		after(name, 4.3, function()
+			state()
+			g_game.sendForgeBrowseHistoryRequest = original
+			local last = c.history.lastPage
+			local want = { '1/' .. last .. ' >', '2/' .. last .. ' < >', '3/' .. last .. ' <' .. (last > 3 and ' >' or ''), '2/' .. last .. ' < >' }
+			local ok = last >= 3 and table.concat(states, ',') == table.concat(want, ',') and table.concat(historyRequests, ',') == '0,1,2,1'
+			result(name, ok, string.format('pages shown %s (requests %s; %d pages)', table.concat(states, ', '), table.concat(historyRequests, ','), last))
+			-- the page sums alone: one page, and the last of two
+			local b = modules.game_forge.onBrowseForgeHistory
+			b(0, 1, 0, {})
+			local one = string.format('%d/%d %s %s', c.history.currentPage, c.history.lastPage, tostring(c.history.showPreviousButton), tostring(c.history.showNextButton))
+			b(1, 2, 0, {})
+			local two = string.format('%d/%d %s %s', c.history.currentPage, c.history.lastPage, tostring(c.history.showPreviousButton), tostring(c.history.showNextButton))
+			result(name .. '_counts', one == '1/1 false false' and two == '2/2 true false', 'one page: ' .. one .. '; the last of two: ' .. two)
+		end)
+	end,
+	-- 209: the result window for each fusion bonus and a transfer (C4: bonuses 5 to 8 had no text or picture, the text
+	-- always said transfer)
+	function()
+		local c, name = F(), 'r4_result_window'
+		local function fusion(bonus)
+			return { actionType = 0, convergence = false, success = bonus ~= 8, leftItemId = 34092, leftTier = 3, rightItemId = 34092,
+				rightTier = bonus == 7 and 5 or 4, bonus = bonus, coreCount = 1 }
+		end
+		-- bonus: picture, its tier, the text's start
+		local want = {
+			[0] = { -1, 0, '' }, [1] = { 37160, 0, 'Near! The 100 dust' }, [2] = { 37110, 0, 'Fantastic! The 1 exalted core you used\nwas not' },
+			[3] = { 3031, 0, 'Awesome! The 8,000,000 gold you paid' }, [4] = { 34092, 2, 'What luck! The second item was kept\nwith one tier less' },
+			[5] = { 34092, 3, 'What luck! The second item was kept\nwith its tier' }, [6] = { 34092, 4, 'What luck! The second item was kept\nand gained a tier' },
+			[7] = { 34092, 5, 'Amazing! Your item gained' }, [8] = { 34092, 3, 'Lucky! The second item' },
+		}
+		freshWindow()
+		after(name, 0.3, function()
+			local bad = {}
+			c.requestPrice = 8000000 -- (as after the window's request of a tier 0 class 4 fusion)
+			for bonus = 0, 8 do
+				modules.game_forge.forgeResultData(fusion(bonus))
+				local r, w = c.result, want[bonus]
+				local label = r.bonusLabel or ''
+				if r.title ~= 'Fusion Result' or r.bonusItem ~= w[1] or (r.bonusTier or 0) ~= w[2] or (w[3] ~= '' and label:sub(1, #w[3]) ~= w[3]) then
+					bad[#bad + 1] = string.format('bonus %d: "%s", item %s tier %s, "%s"', bonus, tostring(r.title), tostring(r.bonusItem),
+						tostring(r.bonusTier), (label:gsub('\n', ' ')))
+				end
+			end
+			result(name .. '_bonuses', #bad == 0, #bad == 0 and 'bonuses 0 to 8: titles, pictures, tiers and texts as the server meant them' or table.concat(bad, ' | '))
+			modules.game_forge.forgeResultData({ actionType = 1, convergence = true, success = true, leftItemId = 28720, leftTier = 6,
+				rightItemId = 34097, rightTier = 6, bonus = 0, coreCount = 0 })
+			mem.transferTitle = c.result.title
+		end)
+		after(name, 5.8, function()
+			local r = c.result
+			result(name .. '_transfer', mem.transferTitle == 'Convergence Transfer Result' and r.label == 'Your transfer attempt was ' and
+				r.labelResult == 'successful.', string.format('"%s": "%s%s"', tostring(mem.transferTitle), tostring(r.label), tostring(r.labelResult)))
+			c:closeResult()
+		end)
+		after(name, 6.6, function()
+			if forgeWindow() then
+				c:hide()
+			end
+		end)
+	end,
+	-- 210: 100 times open and closed: no window parts left behind (C4: each close left its HTML document)
+	function()
+		local c, name = F(), 'r4_window_memory'
+		after(name, 0.2, function()
+			if forgeWindow() then
+				c:hide()
+			end
+			c:toggle()
+			c:toggle()
+			collectgarbage('collect')
+			mem.before = { lua = collectgarbage('count'), children = rootWidget:getChildCount() }
+		end)
+		-- (opened, then closed a moment later as a player's two clicks: closed in the same frame, OTClient's table styles
+		-- that wait one frame ran on a destroyed table, Lua errors a player cannot cause)
+		for i = 1, 100 do
+			after(name, 0.4 + i * 0.1, function()
+				c:toggle()
+			end)
+			after(name, 0.45 + i * 0.1, function()
+				c:toggle()
+			end)
+		end
+		after(name, 11.5, function()
+			collectgarbage('collect')
+			collectgarbage('collect')
+			local lua, children = collectgarbage('count'), rootWidget:getChildCount()
+			local grown = lua - mem.before.lua
+			local events = 0
+			for _ in pairs(c.uiEvents or {}) do
+				events = events + 1
+			end
+			-- (the Lua memory of the whole client moves by a megabyte or two either way meanwhile; a window left behind each
+			-- time, its bindings with it, would add tens of megabytes)
+			result(name, children == mem.before.children and events == 0 and grown < 8192 and not forgeWindow(), string.format(
+				'100 times opened and closed: top-level widgets %d then %d, window events left %d, Lua memory %+.0f KB',
+				mem.before.children, children, events, grown))
+		end)
+	end,
+	-- 211: the Cyclopedia's misc stats name the legs' and boots' values (C4: they read Dodge and Damage Reflection)
+	function()
+		local name = 'r4_cyclopedia_labels'
+		after(name, 0.3, function()
+			local text = g_resources.readFileContents('/modules/game_cyclopedia/tab/character/character.lua') or ''
+			local ok = text:find('name = "Transcendence", value = data.dodgeTotal', 1, true) ~= nil and
+				text:find('name = "Amplification", value = data.damageReflectionTotal', 1, true) ~= nil
+			result(name, ok, ok and 'Transcendence and Amplification name the misc stats' or 'the old labels are still there')
+		end)
+	end,
+	-- 212: the window at 1280 x 800 and 1020 x 644: every tab, the notice away from a forge and the result window
+	function()
+		local c, name = F(), 'r4_layout'
+		freshWindow()
+		local t = 0.3
+		local function step(fn)
+			after(name, t, fn)
+			t = t + 0.6
+		end
+		step(function()
+			mem.window = { maximized = g_window.isMaximized(), size = g_window.getSize() }
+		end)
+		for _, size in ipairs({ { 'size_1280', 1280, 800 }, { 'size_1020', 1020, 644 } }) do
+			local set = size[1]
+			step(function()
+				g_window.resize({ width = size[2], height = size[3] })
+			end)
+			-- (the window built anew at that size, a moment after the resize: built in the resize's own frame, OTClient laid
+			-- the fusion panel out for the old size, which a player never meets)
+			step(function()
+				if forgeWindow() then
+					c:hide()
+				end
+				if c.rawOpenForgeData then
+					modules.game_forge.onOpenForge(c.rawOpenForgeData)
+				end
+			end)
+			step(function()
+				c:toggleFusionMenu()
+				local first = c.fusion.currentList and c.fusion.currentList[1]
+				if first then
+					c.fusion.handleSelect(first)
+				end
+			end)
+			step(function()
+				checkLayout(set, set .. '_fusion', forgePanel('.forge-window'))
+				c:toggleTransferMenu()
+				local donor = c.transfer.currentList.donors and c.transfer.currentList.donors[1]
+				if donor then
+					c.transfer.handleSelect(donor)
+				end
+			end)
+			step(function()
+				checkLayout(set, set .. '_transfer', forgePanel('.forge-window'))
+				c:toggleConversionMenu()
+			end)
+			step(function()
+				checkLayout(set, set .. '_conversion', forgePanel('.forge-window'))
+				c:toggleHistoryMenu()
+			end)
+			step(function()
+				checkLayout(set, set .. '_history', forgePanel('.forge-window'))
+				c.remote = true -- (the notice as away from a forge)
+				c:toggleFusionMenu()
+			end)
+			step(function()
+				checkLayout(set, set .. '_remote', forgePanel('.forge-window'))
+				c:updateRemote()
+				modules.game_forge.forgeResultData({ actionType = 0, convergence = false, success = true, leftItemId = 34092, leftTier = 0,
+					rightItemId = 34092, rightTier = 1, bonus = 4, coreCount = 0 })
+			end)
+			step(function()
+				checkLayout(set, set .. '_result', forgePanel('.result-window'))
+				c.callbacks.showBonusCallback()
+			end)
+			step(function()
+				checkLayout(set, set .. '_bonus', forgePanel('.result-window'))
+				c:closeResult()
+			end)
+		end
+		step(function()
+			if forgeWindow() then
+				c:hide()
+			end
+			if mem.window and mem.window.maximized then
+				g_window.maximize()
+			elseif mem.window then
+				g_window.resize(mem.window.size)
+			end
+			for _, set in ipairs({ 'size_1280', 'size_1020' }) do
+				local L = layoutSets[set] or { issues = { 'not checked' }, texts = 0, pictures = 0 }
+				-- (seven pictures a size: four tabs, the notice away from a forge, the result and its bonus)
+				result(name .. '_' .. set, #L.issues == 0 and L.pictures == 7, string.format('%d pictures, %d texts checked (screen %s)%s', L.pictures,
+					L.texts, L.screen and (L.screen.width .. 'x' .. L.screen.height) or '?', #L.issues > 0 and ('; ' .. table.concat(L.issues, '; ')) or ''))
+			end
+		end)
+	end,
 }
 
 local function onGo(n)
 	scheduleEvent(function()
 		local ok, err
-		if n > 100 then
+		if n > 200 then
+			ok, err = pcall(round4Cases[n - 200] or function() end, now())
+		elseif n > 100 then
 			ok, err = pcall(round3Cases[n - 100] or function() end, now())
 		else
 			ok, err = pcall(runCase, n)
@@ -623,14 +1319,15 @@ local function checkHistory(entry)
 	local dated, badDates = 0, {}
 	for _, row in ipairs(list) do
 		local seconds = tonumber(row.createdAt)
-		if seconds and math.abs(seconds - nowSeconds) <= 900 then
+		-- (this run's rows, or the 20 the runner put in, a day ago a minute apart)
+		if seconds and (math.abs(seconds - nowSeconds) <= 900 or math.abs(seconds - (nowSeconds - 86400)) <= 2400) then
 			dated = dated + 1
 		else
 			badDates[#badDates + 1] = tostring(row.createdAt)
 		end
 	end
-	result('r2_history_dates', #list > 0 and dated == #list, string.format('%d rows, %d dated within 15 minutes of now%s', #list,
-		dated, #badDates > 0 and ('; not: ' .. table.concat(badDates, ', ')) or ''))
+	result('r2_history_dates', #list > 0 and dated == #list, string.format('%d rows, %d dated this run or a day ago (the runner\'s)%s',
+		#list, dated, #badDates > 0 and ('; not: ' .. table.concat(badDates, ', ')) or ''))
 	local convergence, transferText
 	for _, row in ipairs(list) do
 		local text = row.description or ''
@@ -675,8 +1372,9 @@ local function runPlan()
 		checkHistory(entry)
 		return true, string.format('page %d of %d, %d rows', entry.page, entry.lastPage, #entry.list)
 	end)
-	-- round 3 runs on the server's "go 101".."go 108" from T+140, 6 s apart (its last check about 3 s after go 108)
-	finish(140 + 8 * 6 + 6)
+	-- round 3 runs on the server's "go 101".."go 108" from T+140, 6 s apart; round 4 on "go 201".."go 212" from T+200
+	-- (the server's round 4 lasts 107 s)
+	finish(200 + 107 + 2)
 	table.sort(plan, function(a, b)
 		return a.at < b.at
 	end)

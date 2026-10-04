@@ -9,6 +9,9 @@
 --   case the server sets the scene, says "[forge-suite] go <case>" and the client sends a forge request as a modified
 --   client could (g_game.forgeRequest with any values); 3 s later the server compares the character's items, dust and
 --   gold with the expected change. Refused cases must change nothing.
+-- Round 3 (T+140), the engine-wide fixes (speech, balances, the forge list, the Cyclopedia, the dust limit and maths,
+--   the Store inbox). Round 4 (T+200), the Lunaris Client's forge window (deploy/ltc/fixes/forge-window.diff): the
+--   client works the window as a player does and the server checks what the real requests changed.
 -- The character's rows (character, items, storages, forge history) are copied before and put back by forge-run.ps1.
 local NAME = "Forge Tester"
 local FORGE_SQUARE = Position(32208, 32275, 7) -- in front of the Adventurers' Guild's forge (pieces 32207-32210, 32272-32274)
@@ -404,6 +407,61 @@ return function(t)
 			end
 			return tier == 2 and "Falcon Greaves tier 2 worn (the client reads the Cyclopedia's misc stats), taken off again", "legs tier " .. tier
 		end },
+		{ "r3_dust_limit_325", function(p)
+			stock(p, {}, 260)
+			local level = p:getForgeDustLevel()
+			if level < 300 then
+				p:addForgeDustLevel(300 - level)
+			elseif level > 300 then
+				p:removeForgeDustLevel(level - 300)
+			end
+			saved.level = p:getForgeDustLevel()
+			saved.dust = p:getForgeDusts()
+		end, function(p)
+			local raised = p:getForgeDustLevel() - saved.level
+			local spent = saved.dust - p:getForgeDusts()
+			-- then the maximum: refused at 325
+			p:addForgeDustLevel(325 - p:getForgeDustLevel())
+			return raised == 1 and spent == 225 and "the limit raised from 300 to 301 for 225 dust (forgeMaxDust 325, D62)",
+				string.format("raised by %d for %d dust", raised, spent)
+		end },
+		{ "r3_dust_maths", function(p)
+			p:setForgeDusts(50)
+			p:removeForgeDusts(1000)
+			local dust = p:getForgeDusts()
+			local level = p:getForgeDustLevel()
+			p:removeForgeDustLevel(level + 1000)
+			local levelAfter = p:getForgeDustLevel()
+			p:addForgeDustLevel(225)
+			p:setForgeDusts(200)
+			return dust == 0 and levelAfter == 0 and "removing more dust or limit than there is leaves 0, not 18 quintillion (e15)",
+				string.format("dust %.0f, limit %.0f", dust, levelAfter)
+		end, function(p)
+			return string.format("dust %d, limit %d again", p:getForgeDusts(), p:getForgeDustLevel())
+		end },
+		{ "r3_store_inbox", function(p)
+			stock(p, {}, 200)
+			local inbox = p:getStoreInbox()
+			if inbox then
+				for _ = 1, 2 do
+					inbox:addItem(SOULSHANKS, 1)
+				end
+			end
+			saved.inbox = inbox and inbox:getItemCountById(SOULSHANKS) or 0
+			p:openForge()
+		end, function(p)
+			local inbox = p:getStoreInbox()
+			local left = inbox and inbox:getItemCountById(SOULSHANKS) or 0
+			if inbox then
+				for _, item in ipairs(inbox:getItems(false)) do
+					if item:getId() == SOULSHANKS then
+						item:remove()
+					end
+				end
+			end
+			return saved.inbox == 2 and left == 2 and "two Soulshanks in the Store inbox: not listed, a fusion of them refused, both still there (e15)",
+				string.format("inbox had %d, %d left", saved.inbox or 0, left)
+		end },
 		{ "r3_big_forge_list", function(p)
 			stock(p, {}, 200)
 			saved.free = p:getFreeCapacity()
@@ -471,61 +529,6 @@ return function(t)
 			p:setCapacity(p:getCapacity() - 100000000)
 			return string.format("%d fusable pairs sent in one forge list, then taken out again", saved.pairs or 0)
 		end },
-		{ "r3_dust_limit_325", function(p)
-			stock(p, {}, 260)
-			local level = p:getForgeDustLevel()
-			if level < 300 then
-				p:addForgeDustLevel(300 - level)
-			elseif level > 300 then
-				p:removeForgeDustLevel(level - 300)
-			end
-			saved.level = p:getForgeDustLevel()
-			saved.dust = p:getForgeDusts()
-		end, function(p)
-			local raised = p:getForgeDustLevel() - saved.level
-			local spent = saved.dust - p:getForgeDusts()
-			-- then the maximum: refused at 325
-			p:addForgeDustLevel(325 - p:getForgeDustLevel())
-			return raised == 1 and spent == 225 and "the limit raised from 300 to 301 for 225 dust (forgeMaxDust 325, D62)",
-				string.format("raised by %d for %d dust", raised, spent)
-		end },
-		{ "r3_dust_maths", function(p)
-			p:setForgeDusts(50)
-			p:removeForgeDusts(1000)
-			local dust = p:getForgeDusts()
-			local level = p:getForgeDustLevel()
-			p:removeForgeDustLevel(level + 1000)
-			local levelAfter = p:getForgeDustLevel()
-			p:addForgeDustLevel(225)
-			p:setForgeDusts(200)
-			return dust == 0 and levelAfter == 0 and "removing more dust or limit than there is leaves 0, not 18 quintillion (e15)",
-				string.format("dust %.0f, limit %.0f", dust, levelAfter)
-		end, function(p)
-			return string.format("dust %d, limit %d again", p:getForgeDusts(), p:getForgeDustLevel())
-		end },
-		{ "r3_store_inbox", function(p)
-			stock(p, {}, 200)
-			local inbox = p:getStoreInbox()
-			if inbox then
-				for _ = 1, 2 do
-					inbox:addItem(SOULSHANKS, 1)
-				end
-			end
-			saved.inbox = inbox and inbox:getItemCountById(SOULSHANKS) or 0
-			p:openForge()
-		end, function(p)
-			local inbox = p:getStoreInbox()
-			local left = inbox and inbox:getItemCountById(SOULSHANKS) or 0
-			if inbox then
-				for _, item in ipairs(inbox:getItems(false)) do
-					if item:getId() == SOULSHANKS then
-						item:remove()
-					end
-				end
-			end
-			return saved.inbox == 2 and left == 2 and "two Soulshanks in the Store inbox: not listed, a fusion of them refused, both still there (e15)",
-				string.format("inbox had %d, %d left", saved.inbox or 0, left)
-		end },
 	}
 
 	local function round3Schedule()
@@ -547,6 +550,120 @@ return function(t)
 		return R3 + #round3 * STEP3
 	end
 
+	-- Round 4 (T+200), the Lunaris Client's forge window (deploy/ltc/fixes/forge-window.diff): the server sets each scene
+	-- and says "go <200 + n>"; the client works the window as a player does (its own select, tab and action functions,
+	-- the side button) and checks what it shows; the server checks what the real requests changed. Each case is
+	-- { name, set up, seconds until the next case, check (seconds after the set up, the expected change or a list) }
+	local R4 = 200
+	local fusionTier7 = {
+		-- (a fusion of two tier 7 class 4 items, no cores: 100 dust and 2,500,000,000 gold unless a bonus keeps them; the
+		-- result goes into an Exaltation Chest)
+		["failed: the second item lost a tier"] = "dust -100; gold -2500000000; 34092:6 +1; 34092:7 -1; 37561:0 +1",
+		["success"] = "dust -100; gold -2500000000; 34092:7 -2; 34092:8 +1; 37561:0 +1",
+		["success, the dust kept (bonus 1)"] = "gold -2500000000; 34092:7 -2; 34092:8 +1; 37561:0 +1",
+		["success, the gold kept (bonus 3)"] = "dust -100; 34092:7 -2; 34092:8 +1; 37561:0 +1",
+		["success, the second item kept a tier lower (bonus 4)"] = "dust -100; gold -2500000000; 34092:6 +1; 34092:7 -2; 34092:8 +1; 37561:0 +1",
+		["success, the second item kept (bonus 5)"] = "dust -100; gold -2500000000; 34092:7 -1; 34092:8 +1; 37561:0 +1",
+		["success, the second item a tier higher (bonus 6)"] = "dust -100; gold -2500000000; 34092:7 -2; 34092:8 +2; 37561:0 +1",
+		["success, two tiers (bonus 7)"] = "dust -100; gold -2500000000; 34092:7 -2; 34092:9 +1; 37561:0 +1",
+	}
+	local round4 = {
+		{ "r4_exact_price_fusion", function(p)
+			goTo(p, FORGE_SQUARE)
+			stock(p, { { SOULSHANKS, 7, 2 } }, 200)
+			p:openForge()
+		end, 7, 5, fusionTier7, "two tier 7 Soulshanks fused through the window at 2,500,000,000 gold (C2: the price arrived cut to 32 bits)" },
+		{ "r4_exact_price_convergence_transfer", function(p)
+			stock(p, { { FALCON_GREAVES, 6, 1 }, { SOULWALKERS, 0, 1 } }, 200, 30)
+			p:openForge()
+		end, 8, 6, "dust -160; gold -5250000000; 28720:6 -1; 34097:0 -1; 34097:6 +1; 37110:0 -25; 37561:0 +1",
+			"a convergence transfer from tier 6 legs to boots through the window: 5,250,000,000 gold, 25 cores, 160 dust (C2)" },
+		{ "r4_remote_window", function(p)
+			goTo(p, AWAY_SQUARE)
+			p:closeForge()
+			stock(p, {}, 60)
+		end, 7, 5, "dust -60; 37109:0 +3", "the side button away from a forge: dust into slivers with exactly 60 dust (C3, D62)" },
+		{ "r4_dust_full_glow", function(p)
+			goTo(p, FORGE_SQUARE)
+			stock(p, {}, 200)
+			p:setForgeDusts(p:getForgeDustLevel())
+			-- (the forge's list tells the client the limit: the Lua setters of round 3 changed it without telling)
+			p:openForge()
+			later(3000, "r4_dust_full_glow: one dust below the limit", function(p)
+				p:setForgeDusts(p:getForgeDustLevel() - 1)
+			end)
+			return string.format("dust %d of %d", p:getForgeDusts(), p:getForgeDustLevel())
+		end, 7 },
+		{ "r4_convergence_pair", function(p)
+			stock(p, { { SOULSHANKS, 0, 1 }, { SOULSTRIDER, 0, 1 }, { SOULWALKERS, 0, 1 } }, 200)
+			p:openForge()
+		end, 8, 6, "dust -130; gold -55000000; 34092:0 -1; 34092:1 +1; 34093:0 -1; 37561:0 +1",
+			"a convergence fusion of two different legs, one copy each, through the window (C3: it asked for two copies)" },
+		{ "r4_convergence_dust", function(p)
+			stock(p, { { SOULSHANKS, 0, 1 }, { SOULSTRIDER, 0, 1 }, { FALCON_GREAVES, 2, 1 }, { SOULWALKERS, 0, 1 } }, 129, 5)
+			p:openForge()
+		end, 6, 4, "nothing", "with 129 dust the window offers no convergence fusion (130) or transfer (160)" },
+		{ "r4_refusal_box", function(p)
+			stock(p, { { SOULSHANKS, 0, 1 }, { SOULSTRIDER, 0, 1 } }, 200)
+			p:openForge()
+		end, 7, 5, "nothing", "a refused request: the forge's message box, the window closed, nothing taken" },
+		{ "r4_history_pages", function()
+		end, 7 },
+		{ "r4_result_window", function()
+		end, 10 },
+		{ "r4_window_memory", function()
+		end, 13 },
+		{ "r4_cyclopedia_labels", function()
+		end, 3 },
+		{ "r4_layout", function(p)
+			goTo(p, FORGE_SQUARE)
+			local entries = {}
+			for _, entry in ipairs(ITEMS) do
+				entries[#entries + 1] = { entry[1], entry[2], entry[3] }
+			end
+			stock(p, entries, 200, 12, 100)
+			p:openForge()
+		end, 24 },
+	}
+
+	local function round4Schedule()
+		local when = R4
+		for index, case in ipairs(round4) do
+			local name, setUp, length, checkAt, expected, what = case[1], case[2], case[3], case[4], case[5], case[6]
+			local before
+			at(when, name .. ": set up", function(p)
+				local result = setUp(p)
+				before = snapshot(p)
+				go(p, 200 + index)
+				if type(result) == "string" then
+					return result
+				end
+			end)
+			if checkAt then
+				at(when + checkAt, name, function(p)
+					local found = change(before, snapshot(p))
+					if type(expected) == "table" then
+						for outcome, text in pairs(expected) do
+							if found == text then
+								return what .. ": " .. outcome
+							end
+						end
+						return false, what .. ": unexpected change " .. found
+					end
+					return found == expected and (what .. ": " .. found), what .. ": expected " .. expected .. ", found " .. found
+				end)
+			end
+			when = when + length
+		end
+		at(when, "round 4 over", function(p)
+			goTo(p, FORGE_SQUARE)
+			p:closeForge()
+			stock(p, {}, 200)
+			return "the backpack emptied, 200 dust"
+		end)
+		return when
+	end
+
 	local function schedule()
 		round1()
 		local done = round2()
@@ -556,8 +673,9 @@ return function(t)
 			stock(p, {}, 200)
 			return "the backpack emptied, 200 dust"
 		end)
-		done = round3Schedule()
-		t.after(math.max(0, (start + done + 20) * 1000 - os.time() * 1000), function(t)
+		round3Schedule()
+		done = round4Schedule()
+		t.after(math.max(0, (start + done + 15) * 1000 - os.time() * 1000), function(t)
 			t.done()
 		end)
 	end

@@ -12,7 +12,7 @@
 # -RestoreOnly: a run that ended with "Forge Tester NOT put back" kept its copies (forge_suite_* tables); this puts them
 # back once the character is out of the game (the runner refuses to start while such copies exist).
 # -Seconds: how long the server side runs, counted from the start (the client enters the world about 20 s in).
-param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 245)
+param([string]$Client = '', [switch]$RestoreOnly, [int]$Seconds = 360)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\forge\LunarisClient" }
@@ -82,6 +82,11 @@ Invoke-Sql "DROP TABLE IF EXISTS forge_suite_players; CREATE TABLE forge_suite_p
 # a level 300 Elite Knight in front of the Adventurers' Guild's forge (experience for level L:
 # (50 (L-1)^3 - 150 (L-1)^2 + 400 (L-1)) / 3; a knight's health, mana and capacity: 185 / 90 / 470 at level 8, +15 / +5 / +25 a level)
 Invoke-Sql "UPDATE players SET level = 300, experience = 441084800, vocation = 8, health = 4565, healthmax = 4565, mana = 1550, manamax = 1550, cap = 7770, town_id = 8, posx = 32208, posy = 32275, posz = 7 WHERE id = $id"
+# 20 old forge history rows (round 4 pages through them): conversions a minute apart, a day ago (the copies put the
+# character's own rows back at the end)
+$day = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - 86400
+$rows = (1..20 | ForEach-Object { "($id, 2, 'Converted 60 dust to 3 slivers.', $(($day - $_ * 60) * 1000), 1)" }) -join ', '
+Invoke-Sql "INSERT INTO forge_history (player_id, action_type, description, done_at, is_success) VALUES $rows"
 
 # 2. the client: the suite's mod and the credentials (run only)
 $mod = "$client\mods\lunaris_forge_suite"
