@@ -37,11 +37,10 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [x] **Buy the domain**: lunarisot.com bought 2026-10-03 at Cloudflare (paid to 2028-10-03, transfer lock on) · Owner
 - [ ] **Buy the host** (Phase 6's recommendation) · Owner
 - [ ] **Decide the Android update fix** (above) · Owner
-- [ ] Domain e-mail and SMTP (Brevo or SES, D-W4); **the support address receives mail**: the domain's mail is
-  Google Workspace (its MX records), so support@lunarisot.com becomes an alias of your Workspace user, with "Send mail
-  as" support@, Google's DKIM (the google._domainkey TXT record in Cloudflare) and optionally a _dmarc TXT record; then
-  send it a test mail from another account (tracker Phase 6 host row, step c). Before Tue 3 Nov at the latest: the
-  website shows it, and the launch-week texts and the creator outreach (from Sat 21 Nov) give it · Owner
+- [x] **The support address receives mail** (2026-10-03): support@lunarisot.com is your Google Workspace user, sending
+  as "LunarisOT Support"; Google's MX and SPF, DKIM (google._domainkey, 2048-bit) and DMARC (p=none, reports to
+  support@) are in DNS (checked); your test mail went in and the reply came out (tracker 79d6008e) · Owner
+- [ ] The website's SMTP for its own mails (Brevo or SES, D-W4; tracker Owner to-do "SMTP") · Owner
 - [ ] Confirm D41's pre-approved website decisions (D-W1..D-W13) · Owner
 
 ### Sun 18 Oct to Sat 24 Oct
