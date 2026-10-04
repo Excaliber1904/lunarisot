@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs deploy/linux/healthcheck.sh against fake endpoints: PHP's built-in web server stands in for the website, the
-# login server, a staff Discord webhook and the two game ports (one router, by port), stand-ins for mariadb-admin, df
-# and systemctl, and a made-up /proc. Checks every check's result, "twice in a row", the game ports' grace time, one
-# post per problem and one per recovery, several changes in one message, a Discord outage (tried again), and no posts
-# without a webhook. deploy/tests/healthcheck-check.ps1 runs it.
+# login server, a staff Discord webhook and the two game ports (one router, by port), stand-ins for mariadb-admin, df,
+# systemctl and journalctl, and a made-up /proc. Checks every check's result, "twice in a row", the game ports' grace
+# time, one post per problem and one per recovery, several changes in one message, a Discord outage (tried again),
+# Canary stopping by itself (one post per crash, none for a normal stop), and no posts without a webhook.
+# deploy/tests/healthcheck-check.ps1 runs it.
 #   bash healthcheck-check.sh <healthcheck.sh> <php.exe>
 set -uo pipefail
 HC="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -69,6 +70,22 @@ cat > "$BIN/systemctl" <<'EOF'
 #!/usr/bin/env bash
 [[ "$*" == *MainPID* ]] && echo 4242
 EOF
+cat > "$BIN/journalctl" <<'EOF'
+#!/usr/bin/env bash
+# the lines of $FLAGS/journal.txt ("<epoch> <message>") from --since @X to --until @Y, as -o short-iso prints them
+since=0 until=9999999999
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+		--since) since="${2#@}"; shift ;;
+		--until) until="${2#@}"; shift ;;
+	esac
+	shift
+done
+[[ -f "$FLAGS/journal.txt" ]] || exit 0
+while read -r t msg; do
+	if ((t >= since && t <= until)); then printf '%s vps1 systemd[1]: %s\n' "$(date -d "@$t" +%Y-%m-%dT%H:%M:%S%z)" "$msg"; fi
+done < "$FLAGS/journal.txt"
+EOF
 chmod +x "$BIN"/*
 export PATH="$BIN:$PATH"
 printf 'Name:\tcanary\nVmRSS:\t2097152 kB\n' > "$T/proc/4242/status"
@@ -91,7 +108,7 @@ lastpost() { tail -n 1 "$FLAGS/posts.txt" 2>/dev/null; }
 # ======================================================================== all well
 st="$(bash "$HC" --status)"
 while IFS= read -r line; do echo "  $line"; done <<<"$st"
-check "$(ok test "$(grep -c '^ok ' <<<"$st")" -eq 9)" '--status: nine checks, all ok (2 ports, login, website, database, disk, memory, backup, drill)'
+check "$(ok test "$(grep -c '^ok ' <<<"$st")" -eq 10)" '--status: ten checks, all ok (2 ports, login, website, database, disk, memory, backup, drill, Canary not stopping by itself)'
 check "$(ok grep -q '^ok     the login server answers (3 players online)' <<<"$st")" 'the login server check reads the players online (cacheinfo)'
 check "$(ok grep -q '^ok     Canary uses 2048 MB of 8192 MB (25%)' <<<"$st")" "Canary's memory is read from its process"
 run; run
@@ -177,6 +194,39 @@ printf 'REDUMP different: 3 lines differ\nDrill:   FAILED (the restored database
 run; run
 check "$(ok grep -q 'Problem: the last restore drill did not pass: Drill:   FAILED' <<<"$(lastpost)")" 'a failed restore drill: posted'
 printf 'Drill:   OK\n' > "$T/backups/restore-drill.log"; run
+
+# ======================================================================== Canary stopping by itself (systemd restarts it)
+J="$FLAGS/journal.txt"
+now=$(date +%s)
+echo $((now - 120)) > "$T/state/journal.since"
+echo "$((now - 100)) tibiaot-canary.service: Deactivated successfully." >> "$J"
+n="$(posts)"
+run
+check "$(ok test "$(posts)" -eq "$n")" 'a normal stop (the server save, systemctl stop): nothing is posted'
+echo $((now - 60)) > "$T/state/journal.since"
+echo "$((now - 30)) tibiaot-canary.service: Main process exited, code=killed, status=11/SEGV" >> "$J"
+echo "$((now - 30)) tibiaot-canary.service: Failed with result 'signal'." >> "$J"
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'a crash (systemd started it again at once, the ports never closed for long): one post'
+check "$(ok grep -q "Problem: Canary stopped by itself at $(date -d "@$((now - 30))" +%H:%M) (code=killed, status=11/SEGV); systemd started it again" <<<"$(lastpost)")" '... with the time and how it ended'
+run; run
+check "$(ok test "$(posts)" -eq $((n + 1)))" '... posted once, not every minute'
+touch "$FLAGS/discord.down"
+now=$(date +%s)
+echo $((now - 10)) > "$T/state/journal.since"
+echo "$((now - 5)) tibiaot-canary.service: A process of this unit has been killed by the OOM killer." >> "$J"
+echo "$((now - 5)) tibiaot-canary.service: Failed with result 'oom-kill'." >> "$J"
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'killed for memory while Discord is down: nothing arrives yet'
+rm -f "$FLAGS/discord.down"
+run
+check "$(ok grep -q 'Problem: Canary stopped by itself at .* (killed by the out-of-memory killer)' <<<"$(lastpost)")" '... Discord back: posted then, with the reason'
+run
+check "$(ok test "$(posts)" -eq $((n + 2)))" '... once'
+st="$(bash "$HC" --status)"
+check "$(ok grep -q '^fail   Canary stopped by itself 2 time(s) in the last 24 hours (the last at .* (killed by the out-of-memory killer))' <<<"$st")" "--status counts the last 24 hours' stops"
+check "$(ok test "$(posts)" -eq $((n + 2)))" '... and posts nothing'
+rm -f "$J"
 
 # ======================================================================== without a webhook, and with a wrong one
 n="$(posts)"

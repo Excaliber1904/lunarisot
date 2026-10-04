@@ -239,7 +239,11 @@ younger than 26 hours) and the last restore drill. See them all now: `sudo tibia
 
 When a check fails twice in a row it posts **once** to your staff Discord channel, and once more when it recovers.
 The game ports count only after 5 minutes closed: a restart or the 06:00 server save takes 1-3 minutes and is not
-reported; a crash that doesn't come back, a crash loop or a hang is. Every change is also written to
+reported; a crash that doesn't come back, a crash loop or a hang is. **A crash that systemd fixes by itself** (it starts
+Canary again within seconds) is posted once too, from systemd's journal: "Canary stopped by itself at 14:32
+(code=killed, status=11/SEGV)" or "(killed by the out-of-memory killer)"; the server save and `systemctl stop` are never
+reported. Details: `sudo journalctl -u tibiaot-canary -n 200`; give them to a chat. A stop reported at about 06:00 means
+Canary crashed while closing for the server save (check that the save happened). Every change is also written to
 `/var/log/tibiaot-health.log`.
 
 Turn the posts on (once):

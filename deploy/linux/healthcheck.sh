@@ -2,7 +2,8 @@
 # TibiaOT health check, every minute from cron (install.sh writes /etc/cron.d/tibiaot):
 #   the game ports 7171 and 7172 accept connections, the login server answers (its "cacheinfo" request: it reads the
 #   database, nobody logs in), the website answers 200, MariaDB answers, enough free disk, Canary's memory, the last
-#   backup and the last restore drill.
+#   backup and the last restore drill; and Canary stopping by itself (a crash, the out-of-memory killer: systemd's
+#   journal), which is posted once per stop even though systemd starts it again within seconds.
 # A check that fails twice in a row posts ONCE to the STAFF Discord webhook in /etc/tibiaot/monitor.conf (made once by
 # install.sh and never overwritten; empty = nothing is posted, changes are still logged; never Canary's public
 # discordWebhookURL), and once more when it recovers. The game ports count as failed only after being closed for
@@ -169,6 +170,35 @@ if [[ -s "$BACKUPS/restore-drill.log" ]]; then
 	fi
 fi
 
+# --- Canary stopping by itself: systemd starts it again within seconds (Restart=always), so the game ports are back
+# before their grace time ends and only the journal tells. A normal stop (the 06:00 server save, systemctl stop) ends
+# with exit 0 and writes no "Failed with result" line; a crash, the out-of-memory killer or a hang killed by systemd do.
+canary_stops() { # <since epoch>: "<HH:MM> (<why>)" for each unexpected stop of tibiaot-canary from then until $NOW
+	journalctl -u tibiaot-canary --since "@$1" --until "@$NOW" -o short-iso --no-pager -q 2>/dev/null | awk '
+		{ t = substr($1, 12, 5) }
+		/Main process exited, / { w = $0; sub(/.*Main process exited, /, "", w); why = w; next }
+		/killed by the OOM killer/ { why = "killed by the out-of-memory killer"; next }
+		/Failed with result / {
+			r = $0; sub(/.*Failed with result /, "", r); sub(/\.$/, "", r)
+			print t " (" (why != "" ? why : "result " r) ")"; why = ""
+		}'
+}
+stops=()
+if command -v journalctl >/dev/null; then
+	if [[ "$MODE" == status ]]; then
+		mapfile -t stops < <(canary_stops $((NOW - 86400)))
+		if ((${#stops[@]})); then
+			set_check canary_stops fail "Canary stopped by itself ${#stops[@]} time(s) in the last 24 hours (the last at ${stops[-1]})"
+		else
+			set_check canary_stops ok "Canary has not stopped by itself in the last 24 hours"
+		fi
+	else
+		since="$(cat "$STATE/journal.since" 2>/dev/null || true)"
+		[[ "$since" =~ ^[0-9]+$ ]] || since="$NOW" # the first run reports nothing from before it
+		mapfile -t stops < <(canary_stops "$since")
+	fi
+fi
+
 if [[ "$MODE" == status ]]; then
 	for k in "${ORDER[@]}"; do printf '%-6s %s\n' "${result[$k]}" "${detail[$k]}"; done
 	exit 0
@@ -196,7 +226,14 @@ for k in "${ORDER[@]}"; do
 			;;
 	esac
 done
-((${#problems[@]} + ${#recoveries[@]})) || exit 0
+# each unexpected stop is posted once (the journal is read again from where the last posted run ended)
+for s in "${stops[@]}"; do
+	problems+=("Problem: Canary stopped by itself at $s; systemd started it again (details: sudo journalctl -u tibiaot-canary -n 200)")
+done
+if ((${#problems[@]} + ${#recoveries[@]} == 0)); then
+	echo "$NOW" > "$STATE/journal.since"
+	exit 0
+fi
 
 host="$(hostname 2>/dev/null || echo server)"
 log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"; }
@@ -220,4 +257,5 @@ fi
 if ((posted)); then
 	for k in "${p_keys[@]}"; do touch "$STATE/$k.alerted"; done
 	for k in "${r_keys[@]}"; do rm -f "$STATE/$k.alerted"; done
+	echo "$NOW" > "$STATE/journal.since"
 fi
