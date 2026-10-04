@@ -5,20 +5,25 @@ combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)
+	local player = creature:getPlayer()
+	if not player then
+		return false
+	end
 	local condition = Condition(CONDITION_MANASHIELD)
 	condition:setParameter(CONDITION_PARAM_TICKS, 180000)
-	local player = creature:getPlayer()
-	local grade = player:upgradeSpellsWOD("Magic Shield")
 	-- the wheel's grade I raises the formula's factors (15.11: 8.6 x level and 8 x magic level instead of 7.6 and 7; it
 	-- made the whole shield x1.25, LunarisOT D3)
 	local levelFactor, magicFactor = 7.6, 7
-	if grade >= WHEEL_GRADE_REGULAR then
+	if player:upgradeSpellsWOD("Magic Shield") >= WHEEL_GRADE_REGULAR then
 		levelFactor, magicFactor = 8.6, 8
 	end
-	local shield = 300 + levelFactor * player:getLevel() + magicFactor * player:getMagicLevel()
-	if player then
-		condition:setParameter(CONDITION_PARAM_MANASHIELD, math.min(player:getMaxMana(), shield))
-	end
+	-- real Tibia's formula (TibiaWiki): the larger of 300 and 0.4 x level, then the equipment's magic shield capacity
+	-- (+N, then +N%), rounded up; Canary's had a fixed 300 and no equipment (the potion in actions/items/potions.lua
+	-- works the same way)
+	local level = player:getLevel()
+	local shield = levelFactor * level + magicFactor * player:getMagicLevel() + math.max(300, 0.4 * level)
+	shield = math.ceil((shield + player:getMagicShieldCapacityFlat()) * (1 + player:getMagicShieldCapacityPercent() / 100))
+	condition:setParameter(CONDITION_PARAM_MANASHIELD, math.min(player:getMaxMana(), shield))
 	creature:addCondition(condition)
 	return combat:execute(creature, var)
 end

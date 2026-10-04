@@ -27,6 +27,10 @@ $stage = "$Out\canary"
 $git = "$R\tools\git\cmd\git.exe"
 $officialSha = '323bd60b82950893a31b8ef37c5f3122dbe2414f6017373edc34a19274d8b9b0' # Canary v3.6.1's release canary.exe
 New-Item -ItemType Directory -Force $stage | Out-Null
+# the copy of the diffs the stage carries (written at the end of step 2) goes first: a run that fails or is stopped
+# before that leaves none, so deploy/tests/p4_wheel_data.lua never reads a half-patched stage as a whole one
+$appliedDir = "$stage\applied-fixes"
+if (Test-Path $appliedDir) { Remove-Item $appliedDir -Recurse -Force }
 
 # 1. the release's source and build files (robocopy /MIR puts back any file a diff changed last time, so only the
 #    files a fix touches are compiled again)
@@ -67,8 +71,6 @@ if (-not $NoFixes) {
 "fixes applied: $($applied.Count)$(if ($applied) { ' (' + ($applied -join ', ') + ')' })"
 # a copy of the diffs the stage carries: deploy/tests/p4_wheel_data.lua reads the client's wheel data from this
 # stage and checks first that it carries exactly the fixes in deploy\canary\fixes
-$appliedDir = "$stage\applied-fixes"
-if (Test-Path $appliedDir) { Remove-Item $appliedDir -Recurse -Force }
 New-Item -ItemType Directory -Force $appliedDir | Out-Null
 foreach ($name in $applied) { Copy-Item "$PSScriptRoot\fixes\$name.diff" "$appliedDir\$name.diff" }
 if ($StageOnly) {

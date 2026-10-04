@@ -1,0 +1,40 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index a8c96ef..b038069 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -10847,23 +10847,23 @@ bool Player::isDead() const {
+ }
+ 
+ void Player::triggerMomentum() {
++	// The Wheel of Destiny's momentum (its supreme cooldown mods) works without a tiered helmet, as in real Tibia: it
++	// returned before the wheel's part for anyone whose helmet had no tier
++	double_t chance = 0;
+ 	const auto &item = getInventoryItem(CONST_SLOT_HEAD);
+-	if (!item) {
+-		return;
++	if (item && item->getTier()) {
++		chance = item->getMomentumChance();
++		const auto &playerBoots = getInventoryItem(CONST_SLOT_FEET);
++		if (playerBoots && playerBoots->getTier()) {
++			double_t amplificationChange = playerBoots->getAmplificationChance() / 100;
++			chance *= 1 + amplificationChange;
++		}
+ 	}
+ 
+-	if (!item->getTier()) {
++	chance += m_wheelPlayer.getBonusData().momentum;
++	if (chance <= 0) {
+ 		return;
+ 	}
+-
+-	double_t chance = item->getMomentumChance();
+-	const auto &playerBoots = getInventoryItem(CONST_SLOT_FEET);
+-	if (playerBoots && playerBoots->getTier()) {
+-		double_t amplificationChange = playerBoots->getAmplificationChance() / 100;
+-		chance *= 1 + amplificationChange;
+-	}
+-
+-	chance += m_wheelPlayer.getBonusData().momentum;
+ 	double_t randomChance = uniform_random(0, 10000) / 100.;
+ 	if (getZoneType() != ZONE_PROTECTION && hasCondition(CONDITION_INFIGHT) && ((OTSYS_TIME() / 1000) % 2) == 0 && chance > 0 && randomChance < chance) {
+ 		bool triggered = false;

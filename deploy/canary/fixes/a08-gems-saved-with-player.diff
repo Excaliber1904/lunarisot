@@ -1,0 +1,231 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index ee18f34..ce5b7f8 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -1933,6 +1933,7 @@ bool PlayerWheel::unlockScroll(const std::string &scrollName) {
+ 
+ 	if (it != WheelOfDestinyPromotionScrolls.end()) {
+ 		m_unlockedScrolls.emplace_back(*it);
++		m_kvChanged = true;
+ 		return true;
+ 	}
+ 
+@@ -2014,6 +2015,50 @@ void PlayerWheel::saveKVModGrades() const {
+ 	}
+ }
+ 
++bool PlayerWheel::saveKVNow() const {
++	if (!m_kvChanged) {
++		return true;
++	}
++
++	// the keys the four functions above set, scoped as gemsKV() and gemsGradeKV() scope them
++	std::vector<std::string> keys;
++	keys.reserve(m_destroyedGems.size() + m_revealedGems.size() + 32);
++	for (const auto &gem : m_destroyedGems) {
++		keys.emplace_back(fmt::format("gems.revealed.{}", gem.uuid));
++	}
++	for (const auto &gem : m_revealedGems) {
++		keys.emplace_back(fmt::format("gems.revealed.{}", gem.uuid));
++	}
++	for (const auto &affinity : magic_enum::enum_values<WheelGemAffinity_t>()) {
++		keys.emplace_back(fmt::format("gems.active.{}", magic_enum::enum_name(affinity)));
++	}
++	for (const auto &modPosition : modsBasicPosition) {
++		const auto pos = static_cast<uint8_t>(modPosition);
++		if (m_basicGrades[pos] > 0) {
++			keys.emplace_back(fmt::format("gems.{}.{}.grade", magic_enum::enum_name(WheelFragmentType_t::Lesser), std::to_string(pos)));
++		}
++	}
++	const auto modsSupremeIt = modsSupremePositionByVocation.find(m_player.getVocation()->getBaseId());
++	if (modsSupremeIt != modsSupremePositionByVocation.end()) {
++		for (const auto &modPosition : modsSupremeIt->second.get()) {
++			const auto pos = static_cast<uint8_t>(modPosition);
++			if (m_supremeGrades[pos] > 0) {
++				keys.emplace_back(fmt::format("gems.{}.{}.grade", magic_enum::enum_name(WheelFragmentType_t::Greater), std::to_string(pos)));
++			}
++		}
++	}
++	for (const auto &scroll : m_unlockedScrolls) {
++		keys.emplace_back(fmt::format("scrolls.{}", scroll.name));
++	}
++	keys.emplace_back("gems.initialGems");
++
++	if (!m_player.kv()->scoped("wheel-of-destiny")->saveKeys(keys)) {
++		return false;
++	}
++	m_kvChanged = false;
++	return true;
++}
++
+ /*
+  * Functions for load and save player database informations
+  */
+@@ -4120,6 +4165,8 @@ void PlayerWheel::decreaseGiftOfCooldown(int32_t value) {
+ }
+ 
+ void PlayerWheel::sendOpenWheelWindow(uint32_t ownerId) const {
++	// (every gem, vessel and mod grade change ends here: the next save writes them to the database, saveKVNow)
++	m_kvChanged = true;
+ 	if (m_player.client) {
+ 		m_player.client->sendOpenWheelWindow(ownerId);
+ 	}
+diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
+index abb6ebf..ab1b12a 100644
+--- a/src/creatures/players/components/wheel/player_wheel.hpp
++++ b/src/creatures/players/components/wheel/player_wheel.hpp
+@@ -93,6 +93,13 @@ public:
+ 	void loadKVModGrades();
+ 	void saveKVModGrades() const;
+ 
++	/**
++	 * @brief Writes the gems, mod grades and scrolls (set in the store by the four functions above) to the database with
++	 * the player's save, when they changed since the last one: the items and gold the same actions moved are written
++	 * there too, so a crash before the server save can no longer duplicate fragments or lose a gem or a grade.
++	 */
++	bool saveKVNow() const;
++
+ 	/*
+ 	 * Functions for load and save player database informations
+ 	 */
+@@ -550,4 +557,6 @@ private:
+ 	std::array<PlayerWheelGem, 4> m_activeGems;
+ 	std::vector<PlayerWheelGem> m_revealedGems;
+ 	std::vector<PlayerWheelGem> m_destroyedGems;
++	// a gem, a vessel, a mod grade or a scroll changed since the last save (saveKVNow)
++	mutable bool m_kvChanged = false;
+ };
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index 682f38c..b32bc0e 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -287,6 +287,10 @@ void IOLoginData::saveOnlyDataForOnlinePlayer(const std::shared_ptr<Player> &pla
+ 	player->wheel().saveActiveGems();
+ 	player->wheel().saveKVModGrades();
+ 	player->wheel().saveKVScrolls();
++	// (in this transaction with the items and gold the gem actions moved; they waited for the server save)
++	if (!player->wheel().saveKVNow()) {
++		throw DatabaseException("[PlayerWheel::saveKVNow] - Failed to save player wheel gems: " + player->getName());
++	}
+ 
+ 	if (!player->weaponProficiency().saveAll()) {
+ 		throw DatabaseException("[IOLoginData::saveOnlyDataForOnlinePlayer] - Failed to save player weapon proficiency: " + player->getName());
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index af914cc..aa2e962 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -117,6 +117,21 @@ std::unordered_set<std::string> KVStore::keys(const std::string &prefix /*= ""*/
+ 	return keys;
+ }
+ 
++bool KVStore::saveKeys(const std::vector<std::string> &keyList) {
++	std::vector<std::pair<std::string, ValueWrapper>> entries;
++	{
++		std::scoped_lock lock(mutex_);
++		entries.reserve(keyList.size());
++		for (const auto &key : keyList) {
++			const auto it = store_.find(key);
++			if (it != store_.end()) {
++				entries.emplace_back(key, it->second.first);
++			}
++		}
++	}
++	return entries.empty() || saveBatch(entries);
++}
++
+ void KV::remove(const std::string &key) {
+ 	set(key, ValueWrapper::deleted());
+ }
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index 2619848..14ae391 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -46,6 +46,14 @@ public:
+ 		saveAll();
+ 	}
+ 
++	/**
++	 * @brief Writes these keys' values to the database now (a deleted one is removed there), e.g. inside a player's save
++	 * so the two stay in step after a crash; they otherwise wait for the server save. Keys not in memory are skipped.
++	 */
++	virtual bool saveKeys([[maybe_unused]] const std::vector<std::string> &keyList) {
++		return true;
++	}
++
+ 	static std::string generateUUID() {
+ 		std::lock_guard<std::mutex> lock(mutex_);
+ 
+@@ -105,6 +113,7 @@ public:
+ 
+ 	std::shared_ptr<KV> scoped(const std::string &scope) final;
+ 	std::unordered_set<std::string> keys(const std::string &prefix = "") override;
++	bool saveKeys(const std::vector<std::string> &keyList) override;
+ 
+ protected:
+ 	phmap::parallel_flat_hash_map<std::string, std::pair<ValueWrapper, std::list<std::string>::iterator>> getStore() {
+@@ -122,6 +131,15 @@ protected:
+ 	virtual std::optional<ValueWrapper> load(const std::string &key) = 0;
+ 	virtual bool save(const std::string &key, const ValueWrapper &value) = 0;
+ 	virtual std::vector<std::string> loadPrefix(const std::string &prefix = "") = 0;
++	// several values at once (the database store writes them in one statement)
++	virtual bool saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) {
++		for (const auto &[key, value] : entries) {
++			if (!save(key, value)) {
++				return false;
++			}
++		}
++		return true;
++	}
+ 
+ private:
+ 	void setLocked(const std::string &key, const ValueWrapper &value);
+@@ -175,6 +193,15 @@ public:
+ 		return rootKV_.keys(buildKey(prefix));
+ 	}
+ 
++	bool saveKeys(const std::vector<std::string> &keyList) override {
++		std::vector<std::string> fullKeys;
++		fullKeys.reserve(keyList.size());
++		for (const auto &key : keyList) {
++			fullKeys.emplace_back(buildKey(key));
++		}
++		return rootKV_.saveKeys(fullKeys);
++	}
++
+ private:
+ 	std::string buildKey(const std::string &key) const {
+ 		return fmt::format("{}.{}", prefix_, key);
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index 675e640..be1db4d 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -66,6 +66,17 @@ bool KVSQL::save(const std::string &key, const ValueWrapper &value) {
+ 	return update.execute();
+ }
+ 
++bool KVSQL::saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) {
++	// (no transaction of its own: a player's save calls it inside its own)
++	auto update = dbUpdate();
++	for (const auto &[key, value] : entries) {
++		if (!prepareSave(key, value, update)) {
++			return false;
++		}
++	}
++	return update.execute();
++}
++
+ bool KVSQL::prepareSave(const std::string &key, const ValueWrapper &value, DBInsert &update) const {
+ 	const auto protoValue = ProtoSerializable::toProto(value);
+ 	std::string data;
+diff --git a/src/kv/kv_sql.hpp b/src/kv/kv_sql.hpp
+index b29fa48..dcbbc23 100644
+--- a/src/kv/kv_sql.hpp
++++ b/src/kv/kv_sql.hpp
+@@ -26,6 +26,7 @@ private:
+ 	std::vector<std::string> loadPrefix(const std::string &prefix = "") override;
+ 	std::optional<ValueWrapper> load(const std::string &key) override;
+ 	bool save(const std::string &key, const ValueWrapper &value) override;
++	bool saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) override;
+ 	bool prepareSave(const std::string &key, const ValueWrapper &value, DBInsert &update) const;
+ 
+ 	DBInsert dbUpdate();

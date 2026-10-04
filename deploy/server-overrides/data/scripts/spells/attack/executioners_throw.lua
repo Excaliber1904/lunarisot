@@ -33,6 +33,23 @@ end
 
 combat:setCallback(CALLBACK_PARAM_CHAINVALUE, "getChainValue")
 
+-- a hop never goes to the caster, an NPC, another player, a player's summon or into a protection zone: Canary checks
+-- nothing there for chains, so such a hop took a bounce and hit nothing (a knight next to his target was often the
+-- first hop: 2 / 3 / 4 monsters instead of 3 / 4 / 5, LunarisOT)
+function canChainThrow(creature, target)
+	if creature == target or target:isNpc() or target:isPlayer() then
+		return false
+	end
+	local master = target:getMaster()
+	if master and master:isPlayer() then
+		return false
+	end
+	local tile = target:getTile()
+	return not (tile and tile:hasFlag(TILESTATE_PROTECTIONZONE))
+end
+
+combat:setCallback(CALLBACK_PARAM_CHAINPICKER, "canChainThrow")
+
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)

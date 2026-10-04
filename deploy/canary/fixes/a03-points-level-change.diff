@@ -1,5 +1,5 @@
 diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
-index c8b71eb..8448d63 100644
+index c8b71eb..dd32027 100644
 --- a/src/creatures/players/components/wheel/player_wheel.cpp
 +++ b/src/creatures/players/components/wheel/player_wheel.cpp
 @@ -900,19 +900,30 @@ bool PlayerWheel::canPlayerSelectPointOnSlot(WheelSlots_t slot, bool recursive)
@@ -78,8 +78,22 @@ index c8b71eb..8448d63 100644
  
  	const auto &party = m_player.getParty();
  	if (party) {
+@@ -2492,6 +2509,13 @@ void PlayerWheel::loadPlayerBonusData() {
+ 	printPlayerWheelMethodsBonusData(m_playerBonusData);
+ }
+ 
++void PlayerWheel::onLevelChanged() {
++	const bool usable = canOpenWheel() && !isOverPointLimit();
++	if (usable != m_bonusesApplied) {
++		loadPlayerBonusData();
++	}
++}
++
+ void PlayerWheel::printPlayerWheelMethodsBonusData(const PlayerWheelMethodsBonusData &bonusData) const {
+ 	g_logger().debug("Initializing print of WhelPlayerBonusData informations for player {}", m_player.getName());
+ 
 diff --git a/src/creatures/players/components/wheel/player_wheel.hpp b/src/creatures/players/components/wheel/player_wheel.hpp
-index a70d950..e8db11e 100644
+index a70d950..2cdf249 100644
 --- a/src/creatures/players/components/wheel/player_wheel.hpp
 +++ b/src/creatures/players/components/wheel/player_wheel.hpp
 @@ -168,6 +168,19 @@ public:
@@ -102,7 +116,21 @@ index a70d950..e8db11e 100644
  
  	void setPlayerCombatStats(CombatType_t type, int32_t leechAmount);
  
-@@ -499,6 +512,8 @@ private:
+@@ -177,6 +190,13 @@ public:
+ 
+ 	void loadPlayerBonusData();
+ 
++	/**
++	 * @brief After a level change: the bonuses are rebuilt only when the wheel starts or stops being usable (level 51, a
++	 * wheel over its points), since a rebuild drops their fight-time state (Focus Mastery's waiting boost, Battle
++	 * Instinct and the other timed checks) and the level changes nothing else they give.
++	 */
++	void onLevelChanged();
++
+ 	void loadDedicationAndConvictionPerks();
+ 
+ 	template <typename VocationArray>
+@@ -499,6 +519,8 @@ private:
  
  	PlayerWheelMethodsBonusData m_playerBonusData;
  	std::unique_ptr<WheelModifierContext> m_modifierContext;
@@ -112,7 +140,7 @@ index a70d950..e8db11e 100644
  	uint8_t m_modsMaxGrade = {};
  	std::array<uint8_t, 49> m_basicGrades = { 0 };
 diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
-index f1c8ed9..ba2dff8 100644
+index 34a7fbb..f246e6c 100644
 --- a/src/creatures/players/player.cpp
 +++ b/src/creatures/players/player.cpp
 @@ -3643,6 +3643,9 @@ void Player::addExperience(const std::shared_ptr<Creature> &target, uint64_t exp
@@ -120,7 +148,7 @@ index f1c8ed9..ba2dff8 100644
  		}
  
 +		// Wheel of destiny: its points follow the level
-+		m_wheelPlayer.loadPlayerBonusData();
++		m_wheelPlayer.onLevelChanged();
 +
  		g_creatureEvents().playerAdvance(static_self_cast<Player>(), SKILL_LEVEL, prevLevel, level);
  
@@ -130,13 +158,24 @@ index f1c8ed9..ba2dff8 100644
  		}
  
 +		// Wheel of destiny: its points follow the level (a wheel over its points gives nothing)
-+		m_wheelPlayer.loadPlayerBonusData();
++		m_wheelPlayer.onLevelChanged();
 +
  		std::ostringstream ss;
  		ss << "You were downgraded from Level " << oldLevel << " to Level " << level << '.';
  		sendTextMessage(MESSAGE_EVENT_ADVANCE, ss.str());
+@@ -4083,6 +4089,10 @@ void Player::death(const std::shared_ptr<Creature> &lastHitCreature) {
+ 			}
+ 
+ 			if (oldLevel != level) {
++				// Wheel of destiny: its points follow the level (a wheel over its points gives nothing; the Standard
++				// Client's respawn keeps this same player, so no new login does it)
++				m_wheelPlayer.onLevelChanged();
++
+ 				std::ostringstream ss;
+ 				ss << "You were downgraded from Level " << oldLevel << " to Level " << level << '.';
+ 				sendTextMessage(MESSAGE_EVENT_ADVANCE, ss.str());
 diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
-index 7666318..90cf5ba 100644
+index 7666318..f8bde5f 100644
 --- a/src/lua/functions/creatures/player/player_functions.cpp
 +++ b/src/lua/functions/creatures/player/player_functions.cpp
 @@ -1687,6 +1687,8 @@ int PlayerFunctions::luaPlayerSetLevel(lua_State* L) {
@@ -144,7 +183,7 @@ index 7666318..90cf5ba 100644
  		player->level = level;
  		player->experience = Player::getExpForLevel(level);
 +		// (the Wheel of Destiny's points follow the level)
-+		player->wheel().loadPlayerBonusData();
++		player->wheel().onLevelChanged();
  		player->sendStats();
  		player->sendSkills();
  		Lua::pushBoolean(L, true);

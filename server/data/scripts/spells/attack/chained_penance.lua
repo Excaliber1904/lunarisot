@@ -17,10 +17,12 @@ end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
 
 function canChain(creature, target)
-	if target:isNpc() or creature == target or target:getTile():hasFlag(TILESTATE_PROTECTIONZONE) then
+	-- (nor another player or a player's summon: such a hop took a bounce and hit nothing, LunarisOT)
+	if target:isNpc() or target:isPlayer() or creature == target or target:getTile():hasFlag(TILESTATE_PROTECTIONZONE) then
 		return false
 	end
-	return true
+	local master = target:getMaster()
+	return not (master and master:isPlayer())
 end
 
 combat:setCallback(CALLBACK_PARAM_CHAINPICKER, "canChain")

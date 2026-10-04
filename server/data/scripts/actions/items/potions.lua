@@ -37,7 +37,12 @@ exhaust:setParameter(CONDITION_PARAM_TICKS, (configManager.getNumber(configKeys.
 local function magicshield(player)
 	local condition = Condition(CONDITION_MANASHIELD)
 	condition:setParameter(CONDITION_PARAM_TICKS, 60000)
-	condition:setParameter(CONDITION_PARAM_MANASHIELD, math.min(player:getMaxMana(), 300 + 7.6 * player:getLevel() + 7 * player:getMagicLevel()))
+	-- Magic Shield's formula (spells/support/magic_shield.lua): the larger of 300 and 0.4 x level, then the equipment's
+	-- magic shield capacity (+N, then +N%), rounded up (Canary's had a fixed 300 and no equipment)
+	local level = player:getLevel()
+	local shield = 7.6 * level + 7 * player:getMagicLevel() + math.max(300, 0.4 * level)
+	shield = math.ceil((shield + player:getMagicShieldCapacityFlat()) * (1 + player:getMagicShieldCapacityPercent() / 100))
+	condition:setParameter(CONDITION_PARAM_MANASHIELD, math.min(player:getMaxMana(), shield))
 	exhaust:setParameter(CONDITION_PARAM_TICKS, 500)
 	player:addCondition(condition)
 end

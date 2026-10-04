@@ -1,0 +1,28 @@
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index 82ad18f..1b79b02 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -2182,6 +2182,14 @@ uint16_t PlayerWheel::getWheelPoints(bool includeExtraPoints /* = true*/) const
+ }
+ 
+ void PlayerWheel::addInitialGems() {
++	// The eight free gems' first mod is a plain elemental resistance (real Tibia since 13.30: "eight gems with elemental
++	// resistance Mods"); it was any first mod, health, mana, capacity or mitigation included
++	static const std::array<WheelGemBasicModifier_t, 4> starterSlot1 = {
++		WheelGemBasicModifier_t::General_FireResistance,
++		WheelGemBasicModifier_t::General_IceResistance,
++		WheelGemBasicModifier_t::General_EnergyResistance,
++		WheelGemBasicModifier_t::General_EarthResistance,
++	};
+ 	auto initialsGems = gemsKV()->get("initialGems");
+ 
+ 	if (!initialsGems.has_value()) {
+@@ -2197,7 +2205,7 @@ void PlayerWheel::addInitialGems() {
+ 				gem.affinity = gemAffinity;
+ 				gem.quality = gemQuality;
+ 
+-				gem.basicModifier1 = wheelGemBasicSlot1Allowed[uniform_random(0, wheelGemBasicSlot1Allowed.size() - 1)];
++				gem.basicModifier1 = starterSlot1[uniform_random(0, static_cast<int32_t>(starterSlot1.size()) - 1)];
+ 				gem.basicModifier2 = {};
+ 				gem.supremeModifier = {};
+ 				if (gemQuality >= WheelGemQuality_t::Regular) {
