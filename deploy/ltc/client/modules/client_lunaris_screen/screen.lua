@@ -321,15 +321,17 @@ local function frame(which, w, h, centerId)
 	-- the columns: as wide as fits beside the logo, the same margin from each side
 	local colW = P(340)
 	local margin = math.max(P(24), math.min(P(80), math.floor((w - 2 * colW) * 0.12)))
-	local moonY, moonR = U.moon(w, h, MOON_Y, MOON_R)
-	local logoW = math.floor(math.min(moonR * 2 * 1.35, w - 2 * (margin + colW) - 2 * P(16)))
+	local moonY = U.moon(w, h, MOON_Y, MOON_R)
+	local logoW = math.floor(math.min(U.logoWidth(w, h), w - 2 * (margin + colW) - 2 * P(16)))
 	if logoW < P(300) then
 		-- a narrow window: narrower columns, so the logo keeps its size
 		colW = math.max(P(270), math.floor((w - P(300) - 2 * P(16)) / 2) - margin)
-		logoW = math.floor(math.min(moonR * 2 * 1.35, w - 2 * (margin + colW) - 2 * P(16)))
+		logoW = math.floor(math.min(U.logoWidth(w, h), w - 2 * (margin + colW) - 2 * P(16)))
 	end
-	local logoH = math.floor(logoW * 300 / 1080)
-	U.place(find(which, 'logo'), cx - math.floor(logoW / 2), math.floor(moonY - logoH / 2), logoW, logoH)
+	local logo = find(which, 'logo')
+	local logoH
+	logoW, logoH = U.logo(logo, logoW)
+	U.place(logo, cx - math.floor(logoW / 2), math.floor(moonY - logoH / 2), logoW, logoH)
 	return {
 		cx = cx, b = b, barH = barH, colW = colW, margin = margin, inner = colW - 2 * P(24),
 		leftX = margin, rightX = w - margin - colW, bottom = h - barH - P(26), gapCards = P(18) + P(12),
@@ -821,7 +823,11 @@ local function setBoosted(data)
 	layout()
 end
 
+-- (the screens are laid out again only when what they show changes: a still screen stays still)
 local function onPlayersOnline(value)
+	if tonumber(value) == playersOnline then
+		return
+	end
 	playersOnline = tonumber(value)
 	layout()
 end
@@ -831,11 +837,20 @@ local function onCalendar(data)
 	layout()
 end
 
+-- client_bottommenu turns to its next news or hint every 12 seconds: the Latest News card keeps the newest news, so only
+-- a card that shows hints (no news) changes
+local newsShown
 local function onEntry()
 	local bottom = modules.client_bottommenu
 	if bottom and bottom.getLunarisEntries then
 		entries = bottom.getLunarisEntries() or {}
 		entryIndex = entryIndex + 1
+		local news = newsEntry()
+		local key = news and table.concat({ tostring(news.headline), tostring(news.date), tostring(news.title), tostring(news.text), tostring(news.url) }, '|') or ''
+		if key == newsShown then
+			return
+		end
+		newsShown = key
 		layout()
 	end
 end
@@ -868,6 +883,27 @@ local function setupBar(which)
 	find(which, 'websiteButton').onClick = function() g_platform.openUrl(Services.website or '') end
 	find(which, 'discordButton').onClick = function() g_platform.openUrl(Services.discord or '') end
 	find(which, 'exitButton').onClick = function() g_app.exit() end
+end
+
+-- 5. for the test scripts (deploy/ltc/feasibility), which play through these screens as a player would: which screen
+-- shows, a part of it (to type into or click), and a character chosen by name as a click on its row would
+function S.showing(which)
+	return shown[which] == true
+end
+
+function S.find(which, id)
+	return find(which, id)
+end
+
+function S.choose(name)
+	for i, info in ipairs(characters) do
+		if info.name == name then
+			chosen = i
+			S.layoutCharacters()
+			return true
+		end
+	end
+	return false
 end
 
 function S.init()

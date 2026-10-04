@@ -72,6 +72,8 @@ local SCENARIOS = {
 	{ name = 'notes-long', check = 'none', notes = 'long', seen = 'first-release' },
 	{ name = 'notes-long-last', check = 'none', notes = 'long', seen = 'first-release', older = 9 },
 	{ name = 'stop', check = 'update', notes = 'three', installed = 'forge-fixes', required = true, planFails = true },
+	-- an update downloaded that did not install: "The update could not be installed ..." (not "Could not check ...")
+	{ name = 'install-failed', check = 'update', notes = 'three', installed = 'forge-fixes', download = 1, downloaded = true },
 }
 
 local saved = {}
@@ -124,9 +126,12 @@ local function stubFeed(sc)
 				end
 			end)
 		end,
-		download = function(_, _, progress)
+		download = function(_, _, progress, done)
 			addEvent(function()
 				progress(math.floor(31800000 * (sc.download or 0)), 31800000, 4200000)
+				if sc.downloaded then
+					done(true)
+				end
 			end)
 		end,
 		cleanStaging = function() end,

@@ -73,9 +73,11 @@ launch.png - the launch painting (2560 x 1440): behind the update, What's New an
     Ultra detailed, sharp, epic, professional game key art. No text, no letters, no logos, no
     watermark, no frame, no user interface.
 
-lunaris/logo.png - the LunarisOT logo (1080 x 300, shown at 540 x 150 and larger)
-  LunarisOT's own: tools/moonart/wordmark.html?v=epic shot by headless Edge. The name in
-  Uncial Antiqua, the tagline in Marcellus SC (both SIL Open Font License 1.1).
+lunaris/wordmark/<width>.png and lunaris/logo.png - the LunarisOT logo
+  LunarisOT's own: tools/moonart/wordmark.html?v=epic shot by headless Edge
+  (deploy/ltc/make-logo.ps1) at 23 widths from 288 to 1450 px, each shown pixel for pixel
+  where it fits (2026-10-04), and at 1080 x 300 (logo.png, OTClient's own login window).
+  The name in Uncial Antiqua, the tagline in Marcellus SC (both SIL Open Font License 1.1).
 
 clienticon.png - the window icon (and the Android launcher icons in deploy/ltc/android/res)
   LunarisOT's own: the website's moon (tools/moonart/moon.php) on a navy disc,

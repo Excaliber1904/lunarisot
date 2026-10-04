@@ -523,6 +523,24 @@ local function onGameStart()
 end
 
 local function pickCharacter(tries)
+	-- LunarisOT's character list (client_lunaris_screen): the character chosen as a click on its row would, then Enter
+	local screen = _G.LunarisScreen
+	if screen and screen.showing and screen.showing('chars') then
+		local names = {}
+		for _, info in ipairs(type(G.characters) == 'table' and G.characters or {}) do
+			names[#names + 1] = tostring(info.name)
+		end
+		log(string.format('character list: %d (%s)', #names, table.concat(names, ', ')))
+		if not screen.choose(cfg.character) then
+			log('FAIL character list: ' .. cfg.character .. ' not in it')
+			return
+		end
+		-- (the runner captures the list from Windows meanwhile: g_app.doScreenshot crashed the client while offline)
+		scheduleEvent(function()
+			screen.find('chars', 'enterButton').onClick()
+		end, 4000)
+		return
+	end
 	local list = rootWidget:recursiveGetChildById('characters')
 	if list and list:getChildCount() > 0 and list:isVisible() then
 		local names = {}
@@ -607,82 +625,82 @@ function LunarisFeasibility.init()
 		local EnterGame = _G.EnterGame -- client_entergame is not sandboxed: its tables are globals
 		-- (the client asks our login server for players online, the event schedule and the boosted creature by itself at
 		-- start; asking again while those requests run crashed it, so the harness only logs in)
-		scheduleEvent(function()
-			-- the text fields directly: EnterGame.setAccountName/setPassword expect an encrypted value (saved settings) and
-			-- g_crypt.decrypt crashes the client on plain text
-			-- the login screen (deploy/ltc/fixes/login-news-hints.diff): our news and hints in the left panel, today's
-			-- boosted creature and boss on the right (both stayed empty in OTClient 4.1)
-			pcall(function()
-				local title = rootWidget:recursiveGetChildById('showOffWindowText'):getText()
-				local menu = modules.client_bottommenu
-				local hint = menu and menu.lunarisHintWidget and menu.lunarisHintWidget:recursiveGetChildById('description'):getText() or ''
-				extraCheck('login_hints', title ~= '' and title ~= 'Random Hint' and hint ~= '', string.format('"%s": %s', title, hint:sub(1, 90)))
-				local boosted = rootWidget:recursiveGetChildById('boostedWindow')
-				local creature = boosted:recursiveGetChildById('creature')
-				local boss = boosted:recursiveGetChildById('boss')
-				extraCheck('login_boosted', creature:isVisible() and boss:isVisible(), string.format('creature shown %s, boss shown %s, game files loaded %s',
-					tostring(creature:isVisible()), tostring(boss:isVisible()), tostring(modules.game_things.isLoaded())))
-			end)
+		-- (once LunarisOT's login screen shows: the launch screens come first)
+		local function atLogin(tries)
+			if _G.LunarisScreen and not _G.LunarisScreen.showing('login') and tries < 60 then
+				scheduleEvent(function()
+					atLogin(tries + 1)
+				end, 500)
+				return
+			end
+			-- LunarisOT's login screen (client_lunaris_screen, owner D68) in place of OTClient's: our news and today's boosted
+			-- creature and boss in its cards (both stayed empty in OTClient 4.1), every card inside the window and the boosted
+			-- names inside their card, also with the two longest names of the game
+			local screen = _G.LunarisScreen
+			local shown = screen and screen.showing and screen.showing('login') or false
 			local layoutOk, layoutError = pcall(function()
-				local menu = modules.client_bottommenu
-				local boosted = rootWidget:recursiveGetChildById('boostedWindow')
-				-- the login screen lines up (deploy/ltc/fixes/login-screen-look.diff; owner 2026-10-02: "make sure everything
-				-- lines up properly and displays well"): the top bar and the bottom panels equally wide with a margin to the
-				-- window's edges, the panels inside their row, every text inside its panel and no wider than its box (the
-				-- boosted names stuck out of the panel), and the version line under the panels (it covered the Boosted panel).
-				-- Then the two longest names of the game as today's boosted ones: two lines each, still inside.
+				local function find(id)
+					return screen.find('login', id)
+				end
 				local function inside(inner, outer)
 					local a, b = inner:getRect(), outer:getRect()
 					return a.x >= b.x and a.y >= b.y and a.x + a.width <= b.x + b.width and a.y + a.height <= b.y + b.height
-				end
-				local function fits(label, outer)
-					return inside(label, outer) and label:getHeight() > 0 and label:getTextSize().width <= label:getWidth()
 				end
 				local function where(label, outer)
 					local a, b = label:getRect(), outer:getRect()
 					return string.format('box %d,%d %dx%d in %d,%d %dx%d, text %d wide', a.x, a.y, a.width, a.height, b.x, b.y, b.width, b.height, label:getTextSize().width)
 				end
+				local title, news = find('newsTitle'):getText(), find('newsText'):getText()
+				extraCheck('login_news', shown and title ~= '' and news ~= '', string.format('login screen shown %s; "%s": %s', tostring(shown), title, news:sub(1, 90)))
+				local creature, boss = find('boostedCreature'), find('boostedBoss')
+				extraCheck('login_boosted', creature:isVisible() and boss:isVisible(), string.format('creature shown %s (%s), boss shown %s (%s), game files loaded %s',
+					tostring(creature:isVisible()), find('boostedCreatureName'):getText():gsub('\n', ' '), tostring(boss:isVisible()), (find('boostedBossName'):getText():gsub('\n', ' ')), tostring(modules.game_things.isLoaded())))
 				local problems = {}
 				local function expect(ok, what)
 					if not ok then
 						problems[#problems + 1] = what
 					end
 				end
-				local root = rootWidget:getRect()
-				local topBar = rootWidget:recursiveGetChildById('topMenu'):getRect()
-				local row = rootWidget:recursiveGetChildById('bottomMenu')
-				local bottom = row:getRect()
-				expect(topBar.x == bottom.x and topBar.width == bottom.width, 'the top bar and the bottom panels differ in width')
-				expect(bottom.x > 0 and bottom.x + bottom.width < root.width, 'the bottom panels touch the window edge')
-				for _, id in ipairs({ 'showOffWindow', 'eventsWindow', 'boostedWindow' }) do
-					expect(inside(row:getChildById(id), row), id .. ' is outside the bottom row')
+				for _, id in ipairs({ 'logo', 'signCard', 'eventsCard', 'newsCard', 'boostedCard', 'bar' }) do
+					expect(inside(find(id), rootWidget), id .. ' is outside the window')
 				end
 				local function namesFit(when)
-					for _, id in ipairs({ 'creatureName', 'bossName' }) do
-						local label = boosted:recursiveGetChildById(id)
-						expect(fits(label, label:getParent()) and label:getHeight() <= 30, string.format('%s: %s sticks out (%s; %s)', when, id, label:getText():gsub('\n', ' / '), where(label, label:getParent())))
+					local card = find('boostedCard')
+					for _, id in ipairs({ 'boostedCreatureName', 'boostedBossName' }) do
+						local label = find(id)
+						expect(inside(label, card) and label:getHeight() > 0 and label:getTextSize().width <= label:getWidth(), string.format('%s: %s sticks out (%s; %s)', when, id, label:getText():gsub('\n', ' / '), where(label, card)))
 					end
 				end
 				namesFit('today')
-				-- (inside the news panel's own content: other windows have a "contentsPanel" too)
-				local news = menu.lunarisHintWidget:recursiveGetChildById('description')
-				expect(fits(news, menu.lunarisHintWidget), 'the news text is hidden or sticks out (' .. where(news, menu.lunarisHintWidget) .. ')')
-				local version = rootWidget:recursiveGetChildById('clientVersionLabel'):getRect()
-				expect(version.y >= bottom.y + bottom.height and version.x + version.width <= bottom.x + bottom.width, 'the version line is not under the panels')
-				menu.setBoostedCreatureAndBoss({ creatureraceid = 2633, bossraceid = 1289 }) -- Rotrender Scourge of Azzilon, Soul of Dragonking Zyrtarch
+				modules.client_bottommenu.setBoostedCreatureAndBoss({ creatureraceid = 2633, bossraceid = 1289 }) -- Rotrender Scourge of Azzilon, Soul of Dragonking Zyrtarch
 				namesFit('longest names')
-				extraCheck('login_layout', #problems == 0, #problems == 0 and string.format('top bar and panels %d px wide from x %d in a %d x %d window; texts inside; longest names: %s, %s',
-					bottom.width, bottom.x, root.width, root.height, boosted:recursiveGetChildById('creatureName'):getText():gsub('\n', ' / '), (boosted:recursiveGetChildById('bossName'):getText():gsub('\n', ' / '))) or table.concat(problems, '; '))
+				local root = rootWidget:getRect()
+				extraCheck('login_layout', #problems == 0, #problems == 0 and string.format('every card inside the %d x %d window, the boosted names inside their card; longest names: %s, %s',
+					root.width, root.height, find('boostedCreatureName'):getText():gsub('\n', ' / '), (find('boostedBossName'):getText():gsub('\n', ' / '))) or table.concat(problems, '; '))
 			end)
 			if not layoutOk then
 				extraCheck('login_layout', false, 'error ' .. tostring(layoutError))
 			end
-			rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
-			rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
-			log('calling EnterGame.doLogin')
-			EnterGame.doLogin()
-			log('EnterGame.doLogin returned')
+			if shown then
+				-- the Sign In card: the e-mail and the password typed in, then Sign In (it hands them to client_entergame's
+				-- hidden window and calls EnterGame.doLogin)
+				screen.find('login', 'emailField'):setText(cfg.email)
+				screen.find('login', 'passwordField'):setText(cfg.password)
+				log('pressing Sign In')
+				screen.find('login', 'loginButton').onClick()
+			else
+				-- (the text fields directly: EnterGame.setAccountName/setPassword expect an encrypted value (saved settings)
+				-- and g_crypt.decrypt crashes the client on plain text)
+				rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
+				rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
+				log('calling EnterGame.doLogin')
+				EnterGame.doLogin()
+			end
+			log('login started')
 			pickCharacter(0)
+		end
+		scheduleEvent(function()
+			atLogin(0)
 		end, 6000)
 	end, 3000)
 end

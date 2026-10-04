@@ -1126,6 +1126,18 @@ local function onGameStart()
 end
 
 local function pickCharacter(tries)
+	-- LunarisOT's character list (client_lunaris_screen): the character chosen as a click on its row would, then Enter
+	local screen = _G.LunarisScreen
+	if screen and screen.showing and screen.showing('chars') then
+		if not screen.choose(cfg.character) then
+			log('FAIL character list: ' .. cfg.character .. ' not in it')
+			return
+		end
+		scheduleEvent(function()
+			screen.find('chars', 'enterButton').onClick()
+		end, 2000)
+		return
+	end
 	local list = rootWidget:recursiveGetChildById('characters')
 	if list and list:getChildCount() > 0 and list:isVisible() then
 		for _, child in ipairs(list:getChildren()) do
@@ -1147,6 +1159,32 @@ local function pickCharacter(tries)
 	scheduleEvent(function()
 		pickCharacter(tries + 1)
 	end, 500)
+end
+
+-- LunarisOT's login screen (client_lunaris_screen): once it shows, the e-mail and the password typed into its Sign In
+-- card, then its Sign In button (a client without it: the old login window's fields)
+local function signIn(tries)
+	local screen = _G.LunarisScreen
+	if screen and screen.showing then
+		if not screen.showing('login') then
+			if tries > 60 then
+				log('FAIL login screen: never shown')
+				return
+			end
+			scheduleEvent(function()
+				signIn(tries + 1)
+			end, 500)
+			return
+		end
+		screen.find('login', 'emailField'):setText(cfg.email)
+		screen.find('login', 'passwordField'):setText(cfg.password)
+		screen.find('login', 'loginButton').onClick()
+	else
+		rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
+		rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
+		_G.EnterGame.doLogin()
+	end
+	pickCharacter(0)
 end
 
 function LunarisHelperSuite.init()
@@ -1208,10 +1246,7 @@ function LunarisHelperSuite.init()
 		end,
 	})
 	scheduleEvent(function()
-		rootWidget:recursiveGetChildById('accountNameTextEdit'):setText(cfg.email)
-		rootWidget:recursiveGetChildById('accountPasswordTextEdit'):setText(cfg.password)
-		_G.EnterGame.doLogin()
-		pickCharacter(0)
+		signIn(0)
 	end, 9000)
 end
 

@@ -182,6 +182,54 @@ function U.moon(w, h, moonY, moonR)
 	return y + (moonY or U.MOON_Y) * s, (moonR or U.MOON_R) * s
 end
 
+-- the logo: as wide as this over the 2560 x 1440 paintings (a little wider than their moons), the same on every screen
+U.LOGO_W = 830
+
+function U.logoWidth(w, h)
+	local _, _, _, _, s = U.artRect(w, h)
+	return U.LOGO_W * s
+end
+
+-- the logo's pictures (deploy/ltc/make-logo.ps1): one for each of a set of widths, each shown pixel for pixel, as a
+-- picture the graphics card shrinks or stretches looks soft (owner 2026-10-04: "should be sharp and crisp")
+local logoWidths
+local function logoPictures()
+	if not logoWidths then
+		logoWidths = {}
+		for _, name in ipairs(g_resources.listDirectoryFiles('/images/lunaris/wordmark') or {}) do
+			local width = tonumber(tostring(name):match('^(%d+)%.png$'))
+			if width then
+				logoWidths[#logoWidths + 1] = width
+			end
+		end
+		table.sort(logoWidths)
+	end
+	return logoWidths
+end
+
+-- the logo at most `want` pixels wide: the widest of its pictures that fits (the narrowest, shrunk, when none does);
+-- returns the size to place it at
+function U.logo(widget, want)
+	local widths = logoPictures()
+	local pick
+	for _, width in ipairs(widths) do
+		if width <= want then
+			pick = width
+		end
+	end
+	local source, width = '/images/lunaris/logo', math.floor(want)
+	if pick then
+		source, width = '/images/lunaris/wordmark/' .. pick, pick
+	elseif widths[1] then
+		source = '/images/lunaris/wordmark/' .. widths[1]
+	end
+	if widget.lunarisLogo ~= source then
+		widget.lunarisLogo = source
+		widget:setImageSource(source)
+	end
+	return width, math.floor(width * 150 / 540 + 0.5)
+end
+
 -- a widget at a place in the window (the launch screens lay out everything themselves, from the window's size)
 function U.place(widget, x, y, width, height)
 	widget:setRect({ x = math.floor(x), y = math.floor(y), width = math.max(0, math.floor(width)), height = math.max(0, math.floor(height)) })

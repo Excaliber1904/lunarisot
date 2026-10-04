@@ -30,7 +30,8 @@ $p = Start-Process -FilePath $boot -ArgumentList $arguments -Verb RunAs -PassThr
 "Installer finished with code $($p.ExitCode)"
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 if (Test-Path $vswhere) {
-	& $vswhere -all -products * -format json | ConvertFrom-Json | ForEach-Object { "  {0} {1} in {2}" -f $_.displayName, $_.installationVersion, $_.installationPath }
+	# (in brackets: Windows PowerShell 5.1 hands on a JSON list as one object)
+	(& $vswhere -all -products * -format json | ConvertFrom-Json) | ForEach-Object { "  {0} {1} in {2}" -f $_.displayName, $_.installationVersion, $_.installationPath }
 }
 $msvc = Get-ChildItem "$InstallPath\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
 if ($msvc) { "The compiler: MSVC $($msvc.Name). Tell the client launch chat it is installed." } else { 'The compiler is not there: tell the client launch chat what the installer showed.' }

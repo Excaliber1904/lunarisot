@@ -93,10 +93,9 @@ local function formatDate(iso)
 	return string.format('%s %d %s %d', DAYS[t.wday], t.day, MONTHS[t.month], t.year)
 end
 
--- the logo on the moon, a little wider than the moon
-local function logoOnMoon(w, moonY, moonR)
-	local width = math.floor(math.max(360, math.min(w - 40, moonR * 2 * 1.35)))
-	local height = math.floor(width * 300 / 1080)
+-- the logo on the moon, a little wider than the moon (one of its pictures, shown pixel for pixel)
+local function logoOnMoon(w, h, moonY)
+	local width, height = U.logo(child('logo'), math.max(360, math.min(w - 40, U.logoWidth(w, h))))
 	return width, height, math.floor(w / 2 - width / 2), math.floor(moonY - height / 2)
 end
 
@@ -297,7 +296,7 @@ local function layoutCard(w, h, moonY, moonR)
 	local stop = view.mode == 'stop'
 
 	-- the logo stays on the moon when the card fits under it; else it moves up, smaller, to make room
-	local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
+	local logoW, logoH, logoX, logoY = logoOnMoon(w, h, moonY)
 	local function roomUnder()
 		if view.browse then
 			-- (a dialog over the login screen: the whole window's height)
@@ -310,15 +309,13 @@ local function layoutCard(w, h, moonY, moonR)
 		stopLines = U.wrap(view.stopText, inner, 'body', step)
 		partH = #stopLines * U.lineHeight('body', step) + P(24) + step.button + P(24)
 		if partH > roomUnder() then
-			logoW = math.min(logoW, P(340))
-			logoH = math.floor(logoW * 300 / 1080)
+			logoW, logoH = U.logo(child('logo'), math.min(logoW, P(340)))
 			logoX, logoY = math.floor(w / 2 - logoW / 2), P(14)
 		end
 	else
 		view.pages, view.several = paginate(inner, roomUnder())
 		if #view.pages > #(view.releases or {}) then
-			logoW = math.min(logoW, P(340))
-			logoH = math.floor(logoW * 300 / 1080)
+			logoW, logoH = U.logo(child('logo'), math.min(logoW, P(340)))
 			logoX, logoY = math.floor(w / 2 - logoW / 2), P(14)
 			view.pages, view.several = paginate(inner, roomUnder())
 		end
@@ -487,7 +484,7 @@ local function layout()
 	overlay:setBackgroundColor(view.browse and '#05081acc' or '#0b0f24')
 	local moonY, moonR = U.moon(w, h)
 	if view.mode == 'launch' then
-		local logoW, logoH, logoX, logoY = logoOnMoon(w, moonY, moonR)
+		local logoW, logoH, logoX, logoY = logoOnMoon(w, h, moonY)
 		U.place(child('logo'), logoX, logoY, logoW, logoH)
 		layoutLaunch(w, h, moonY, moonR, logoY + logoH)
 	else
@@ -645,12 +642,14 @@ local function stopRequired(why)
 	end
 end
 
-local function couldNotUpdate(why, payload)
+-- the update check failed (no answer, or one we cannot trust), or an update came and did not install: the player is
+-- told which (owner 2026-10-04: a player must not take it for "no updates", which says nothing and goes on)
+local function couldNotUpdate(why, payload, text)
 	warn(why)
 	clearLock()
 	hideNotes()
 	view.share = nil
-	setStatus(tr('Launching...'), tr('Could not check for updates. Playing the installed version.'))
+	setStatus(tr('Launching...'), text or tr('Could not check for updates. Playing the installed version.'))
 	drawLine()
 	scheduleEvent(function()
 		L.whatsNewThenLoad(payload)
@@ -686,7 +685,8 @@ local function update(feed, check, installed)
 		if payload.required then
 			stopRequired(why)
 		else
-			couldNotUpdate('the update did not install: ' .. tostring(why), installed and installed.payload)
+			couldNotUpdate('the update did not install: ' .. tostring(why), installed and installed.payload,
+				tr('The update could not be installed. Playing the installed version.'))
 		end
 	end
 	LunarisFeed.plan(feed, check, installed, 10, function(plan, why)

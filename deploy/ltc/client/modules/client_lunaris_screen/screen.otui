@@ -10,9 +10,9 @@ UIWidget
   phantom: true
   focusable: false
 
+  // (its picture: LunarisUi.logo, the size of images/lunaris/wordmark that fits, shown pixel for pixel)
   UIWidget
     id: logo
-    image-source: /images/lunaris/logo
     image-smooth: true
     phantom: true
 

@@ -133,6 +133,16 @@ foreach ($k in $rects.Keys) {
 	$mid = $r[0] + $r[2] / 2
 	if ([Math]::Abs($mid - $w / 2) -gt 1.01) { $problems += "$k not centred (middle $mid, window $($w / 2))" }
 }
+# the logo pixel for pixel (owner 2026-10-04: "sharp and crisp"): exactly the size of one of its pictures
+# (deploy/ltc/make-logo.ps1), never shrunk or stretched by the graphics card
+# (from the script's own folder: the loops above use $r, which PowerShell takes for $R)
+$logoWidths = @{}
+Get-ChildItem "$PSScriptRoot\..\client\data\images\lunaris\wordmark" -Filter '*.png' | ForEach-Object { $logoWidths[[int]$_.BaseName] = $true }
+foreach ($k in $rects.Keys) {
+	if (($k -split ' ')[2] -ne 'logo') { continue }
+	$lr = $rects[$k]
+	if (-not $logoWidths.ContainsKey($lr[2]) -or $lr[3] -ne [Math]::Floor($lr[2] * 150 / 540 + 0.5)) { $problems += "$k is $($lr[2]) x $($lr[3]), not one of the logo's pictures (so not pixel for pixel)" }
+}
 # pairs: the same gap to the window's middle on both sides, the same size
 foreach ($k in $windows.Keys) {
 	$w = $windows[$k]

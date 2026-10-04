@@ -23,9 +23,9 @@ UIWidget
     image-smooth: true
     phantom: true
 
+  // (its picture: LunarisUi.logo, the size of images/lunaris/wordmark that fits, shown pixel for pixel)
   UIWidget
     id: logo
-    image-source: /images/lunaris/logo
     image-smooth: true
     phantom: true
 

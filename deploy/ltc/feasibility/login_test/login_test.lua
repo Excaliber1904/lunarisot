@@ -6,6 +6,9 @@
 --   C. the box unticked: the device is forgotten here (and on the server: the runner checks the database);
 --   D. an empty password with no device: refused here, never sent;
 --   E. a wrong password: the server's message; the password field emptied, the e-mail kept.
+-- Played as a player would on LunarisOT's login screen and character list (client_lunaris_screen, owner D68): typed into
+-- the Sign In card, its box ticked or unticked, its Sign In button, the list's Log Out button. client_entergame's own
+-- windows stay hidden behind them and keep the logic.
 local passed, failed = 0, 0
 local function log(text)
 	g_logger.warning('[LOGIN] ' .. text)
@@ -82,20 +85,27 @@ local function waitFor(test, seconds, done)
 	end
 	step()
 end
+local function screen()
+	return LunarisScreen
+end
+-- a part of the Sign In card
+local function card(id)
+	return screen().find('login', id)
+end
 local function characterListShown()
-	return CharacterList and CharacterList.isVisible()
+	return screen().showing('chars')
 end
 local function backToLogin()
-	if CharacterList and CharacterList.isVisible() then
-		CharacterList.hide(true)
+	if screen().showing('chars') then
+		screen().find('chars', 'logoutButton').onClick()
 	end
 	EnterGame.show()
 end
 local function login(email, password, remember)
-	w('accountNameTextEdit'):setText(email)
-	w('accountPasswordTextEdit'):setText(password)
-	w('rememberEmailBox'):setChecked(remember)
-	EnterGame.doLogin()
+	card('emailField'):setText(email)
+	card('passwordField'):setText(password)
+	card('rememberBox'):setChecked(remember)
+	card('loginButton').onClick()
 end
 
 local function finish()
@@ -110,7 +120,7 @@ local function stepE()
 	waitFor(function() return #boxes > before end, 15, function(ok)
 		local box = boxes[#boxes] or {}
 		check(ok and tostring(box.message):find('not correct') ~= nil, 'E. a wrong password: the server\'s message ("' .. tostring(box.message) .. '")')
-		check(w('accountPasswordTextEdit'):getText() == '' and w('accountNameTextEdit'):getText() == creds[1], 'E. the password field is emptied, the e-mail kept')
+		check(card('passwordField'):getText() == '' and card('emailField'):getText() == creds[1] and w('accountPasswordTextEdit'):getText() == '', 'E. the password field is emptied, the e-mail kept')
 		finish()
 	end)
 end
@@ -128,14 +138,17 @@ end
 
 local function stepC()
 	backToLogin()
-	w('rememberEmailBox'):setChecked(false)
+	-- (the player unticks the card's box: client_entergame's own box follows it and forgets the device)
+	card('rememberBox'):setChecked(false)
 	check(not EnterGame.hasRememberedDevice(host()) and keptToken() == '', 'C. unticking the box forgets the device here')
+	check(not card('passwordHint'):isVisible(), 'C. ... and the card no longer says "Remembered on this device"')
 	log('forgotten') -- the runner checks the server's table after this line
 	scheduleEvent(stepD, 1500)
 end
 
 local function stepB(firstToken)
 	backToLogin()
+	check(card('rememberBox'):isChecked() and card('passwordHint'):isVisible() and card('emailField'):getText() == creds[1], 'B. back at the card: the e-mail, the box ticked, "Remembered on this device"')
 	login(creds[1], '', true)
 	waitFor(characterListShown, 15, function(ok)
 		check(ok, 'B. with the password field empty, the device token logs in')
@@ -157,7 +170,7 @@ local function stepA()
 		check(ok, 'A. the box ticked, a login with the password: the character list')
 		local token = keptToken()
 		check(token ~= '' and EnterGame.hasRememberedDevice(host()), 'A. the device token is kept')
-		check(G.password == nil and w('accountPasswordTextEdit'):getText() == '', 'A. the password left memory and the field')
+		check(G.password == nil and w('accountPasswordTextEdit'):getText() == '' and card('passwordField'):getText() == '', 'A. the password left memory and both fields')
 		g_configs.saveSettings()
 		local text = settingsText()
 		check(not text:find(creds[2], 1, true) and not text:find('\n%s*password:%s*%S'), 'A. the saved settings hold no password')
@@ -165,5 +178,14 @@ local function stepA()
 	end)
 end
 
--- the login screen is up and the game files loaded a few seconds after the start
-scheduleEvent(stepA, 9000)
+-- the login screen is up (after the launch screens) and the game files loaded a few seconds after the start
+scheduleEvent(function()
+	waitFor(function() return screen() ~= nil and screen().showing('login') end, 30, function(ok)
+		if not ok then
+			check(false, 'the login screen shows')
+			finish()
+			return
+		end
+		stepA()
+	end)
+end, 9000)
