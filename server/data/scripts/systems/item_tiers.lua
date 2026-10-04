@@ -90,6 +90,11 @@ local itemTierClassifications = {
 	},
 }
 
+-- TibiaOT (forge chat C2): the same prices for the Lunaris Client's exact price table
+-- (data/scripts/creaturescripts/player/tibiaot_forge_prices.lua: OTClient 4.1 on Windows cuts the forge message's
+-- 64-bit prices to 32 bits)
+ForgePriceTable = itemTierClassifications
+
 -- Item tier with gold price for upgrading it
 for classificationId, classificationTable in ipairs(itemTierClassifications) do
 	local itemClassification = Game.createItemClassification(classificationId)
