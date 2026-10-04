@@ -38,8 +38,9 @@
 													<td>
 														<input type="hidden" value="0" name="accountvisible">
 														<input type="checkbox" name="accountvisible" id="accountvisible" value="1" {% if player.hide %}checked="checked"{% endif %}>
-														<label for="accountvisible"> check to hide your account information</label>
-														{% if player.group_id > 1 %} (you will be also hidden on the Team page!){% endif %}
+														{# TibiaOT (wording review W-19): what player.isHidden() hides in characters.html.twig #}
+														<label for="accountvisible"> others don't see your real name, location, account age or your other characters on this character's page.</label>
+														{% if player.group_id > 1 %} (Staff: you are also hidden on Our Team.){% endif %}
 													</td>
 												</tr>
 												{{ hook('HOOK_ACCOUNT_CHARACTERS_CHANGE_COMMENT_AFTER_HIDE_ACCOUNT') }}
@@ -93,7 +94,9 @@
 						<td style="border:0;">
 							<input type="hidden" name="name" value="{{ player.name }}">
 							<input type="hidden" name="changecommentsave" value="1">
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Save' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</td>
 					</tr>
 </form>

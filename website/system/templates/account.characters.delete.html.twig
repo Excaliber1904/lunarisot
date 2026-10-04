@@ -1,4 +1,5 @@
-To delete a character enter the name of the character and your password.<br/><br/>
+{# TibiaOT (wording review W-16 (e)) #}
+To delete a character, enter its name and your password.<br/><br/>
 {% set title = 'Delete Character' %}
 {% set background = config('darkborder') %}
 {% set content %}
@@ -32,7 +33,9 @@ To delete a character enter the name of the character and your password.<br/><br
 						<form id="form" action="{{ getLink('account/characters/delete') }}" method="post">
 							{{ csrf() }}
 							<input type="hidden" name="deletecharactersave" value="1"/>
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Delete Character' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</form>
 					</td>
 				</tr>

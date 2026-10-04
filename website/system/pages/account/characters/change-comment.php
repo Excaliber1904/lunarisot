@@ -46,9 +46,10 @@ if($player_name != null) {
 					$player->comment = $new_comment;
 					$player->save();
 					$account_logged->logAction('Changed comment for character <b>' . $player->name . '</b>.');
+					// TibiaOT (wording review W-19)
 					$twig->display('success.html.twig', array(
-						'title' => 'Character Information Changed',
-						'description' => 'The character information has been changed.'
+						'title' => 'Character Page Saved',
+						'description' => "Your character's page is updated."
 					));
 					$show_form = false;
 
@@ -56,10 +57,10 @@ if($player_name != null) {
 				}
 			}
 		} else {
-			$errors[] = "Error. Character with this name doesn't exist.";
+			$errors[] = 'There is no character with this name on your account.';
 		}
 	} else {
-		$errors[] = 'Error. Name contain illegal characters.';
+		$errors[] = "This character name isn't valid.";
 	}
 }
 else {

@@ -1,11 +1,11 @@
-{# TibiaOT (website chat 2, Part 6): plainer words #}<p>Enter your password and your new e-mail address: one you can open, because the game logs in with it.</p><p><b>For your safety the change takes effect after {{ setting('core.account_mail_change') }} days.</b></p>
-{% set title = 'Change Email Address' %}
+{# TibiaOT (website chat 2, Part 6; wording review W-16 (b)): plain words #}<p>Enter your new e-mail address and your password. Use an address you can open: you log in to the game with it.</p><p><b>For your safety, the change takes effect after {{ setting('core.account_mail_change') }} days.</b></p>
+{% set title = 'Change E-mail Address' %}
 {% set background = config('darkborder') %}
 {% set content %}
 	<table style="width:100%;">
 		<tr>
 			<td class="LabelV" >
-				<label for="new_email">New Email Address:</label>
+				<label for="new_email">New E-mail Address:</label>
 			</td>
 			<td style="width:90%;">
 				<input form="form" id="new_email" name="new_email" value="{% if new_email is defined %}{{ new_email }}{% endif %}" size="30" maxlength="50" autofocus/>
@@ -32,7 +32,9 @@
 						<form id="form" action="{{ getLink('account/change-email') }}" method="post">
 							{{ csrf() }}
 							<input type="hidden" name="changeemailsave" value="1"/>
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Change E-mail' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</form>
 					</td>
 				<tr>

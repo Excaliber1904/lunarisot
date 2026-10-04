@@ -59,10 +59,10 @@ if($account->isLoaded()) {
 									]);
 
 									// TibiaOT: the e-mail says what changed, never the password (mail.account.lost.new-email.html.twig)
-									if (_mail($account->getCustomField('email'), configLua('serverName') . ' - Your account was recovered', $mailBody)) {
+									if (_mail($account->getCustomField('email'), 'Your ' . configLua('serverName') . ' account was recovered', $mailBody)) {
 										$statusMsg = '<br /><small>You can log in with your new password now. We sent a note about the change to your new e-mail address.</small>';
 									} else {
-										$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+										$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent.</p>'; // TibiaOT (wording review W-16f): no file path for players
 									}
 								} else {
 									$statusMsg = '<br /><small>You can log in with your new password now. No e-mail was sent: this account received one a short while ago.</small>';
@@ -78,14 +78,14 @@ if($account->isLoaded()) {
 							}
 						}
 						else {
-							$errors[] = 'This email is already registered!';
+							$errors[] = 'Another account already uses this e-mail address.';
 						}
 					} else {
 						$errors[] = Validator::getLastError();
 					}
 				}
 				else {
-					$errors[] = 'Passwords are not the same!';
+					$errors[] = "The two passwords don't match.";
 				}
 			}
 			else {
@@ -93,15 +93,15 @@ if($account->isLoaded()) {
 			}
 		}
 		else {
-			$errors[] = 'Wrong recovery key!';
+			$errors[] = 'That recovery key is not right.';
 		}
 	}
 	else {
-		$errors[] = 'Account of this character has no recovery key!';
+		$errors[] = "This character's account has no recovery key.";
 	}
 }
 else {
-	$errors[] = "Player or account of player <b>" . escapeHtml($nick) . "</b> doesn't exist.";
+	$errors[] = "There is no character named <b>" . escapeHtml($nick) . "</b>.";
 }
 
 if (!empty($errors)) {

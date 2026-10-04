@@ -226,7 +226,7 @@ $bot2Rows = $bot2Before();
 $newPassword = 'Lx' . bin2hex(random_bytes(5)) . '7';
 $done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $password, 'new_password' => $newPassword,
 	'new_password_confirm' => $newPassword, 'csrf_token' => $browser->token(SITE . '/account/change-password')]);
-check(str_contains($done, 'Your password has been changed.'), 'Change Password works');
+check(str_contains($done, 'Your password is changed. Every remembered device and game login was logged out.'), 'Change Password works (and says what it ended: wording review W-16 (c))');
 check(!str_contains($done, $newPassword), '... and its page never shows the new password');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
 	'... and ends every remembered device and game login session of the account (only)');

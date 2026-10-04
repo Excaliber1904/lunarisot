@@ -11,7 +11,7 @@ $code = $_POST['code'] ?? '';
 $character = $_POST['character'] ?? '';
 
 if(empty($code) || empty($character)) {
-	$errors[] = 'Please enter code from e-mail and name of one character from account.';
+	$errors[] = 'Please enter the code from the e-mail and a character name.';
 
 	$twig->display('error_box.html.twig', [
 		'errors' => $errors,
@@ -32,7 +32,7 @@ if(empty($code) || empty($character)) {
 }
 
 if (empty($newPassword) || empty($passwordRepeat)) {
-	$errors[] = 'Please enter both passwords.';
+	$errors[] = 'Please type the new password twice.';
 
 	$twig->display('error_box.html.twig', [
 		'errors' => $errors,
@@ -81,10 +81,10 @@ if($account->isLoaded()) {
 
 					// TibiaOT: the e-mail says the password changed, never what it is (mail.account.lost.new-password.html.twig)
 					$statusMsg = '';
-					if (_mail($account->getCustomField('email'), configLua('serverName') . ' - Your password was reset', $mailBody)) {
+					if (_mail($account->getCustomField('email'), 'Your ' . configLua('serverName') . ' password was reset', $mailBody)) {
 						$statusMsg = '<br /><small>You can log in with your new password now. We sent a note about the change to your e-mail address.</small>';
 					} else {
-						$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+						$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent.</p>'; // TibiaOT (wording review W-16f): no file path for players
 					}
 
 					$twig->display('account/lost/finish.new-password.html.twig', [
@@ -98,15 +98,15 @@ if($account->isLoaded()) {
 		}
 		else {
 			$passwordFailed = true;
-			$errors[] = 'Passwords are not the same!';
+			$errors[] = "The two passwords don't match.";
 		}
 	}
 	else {
-		$errors[] = 'Wrong code to change password.';
+		$errors[] = 'That code is not right, or it has expired.';
 	}
 }
 else {
-	$errors[] = "Account of this character or this character doesn't exist.";
+	$errors[] = 'There is no such character.';
 }
 
 if(!empty($errors)) {

@@ -20,7 +20,7 @@ if($account->isLoaded()) {
 	}
 }
 else {
-	$errors[] = "Player or account of player <b>" . escapeHtml($nick) . "</b> doesn't exist.";
+	$errors[] = "There is no character named <b>" . escapeHtml($nick) . "</b>.";
 }
 
 if (!empty($errors)) {

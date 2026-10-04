@@ -1,4 +1,5 @@
-Here you can tell other players about yourself. This information will be displayed alongside the data of your characters. If you do not want to fill in a certain field, just leave it blank.<br/><br/>
+{# TibiaOT (wording review W-16 (d)) #}
+Tell other players about yourself: it shows on your characters' pages. Leave a field empty if you like.<br/><br/>
 {% set title = 'Change Public Information' %}
 {% set background = config('darkborder') %}
 {% set content %}
@@ -68,7 +69,9 @@ Here you can tell other players about yourself. This information will be display
 						<form id="form" action="{{ getLink('account/change-info') }}" method="post">
 							{{ csrf() }}
 							<input type="hidden" name="changeinfosave" value="1">
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Save' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</form>
 					</td>
 				</tr>

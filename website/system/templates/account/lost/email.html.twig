@@ -1,4 +1,5 @@
-Please enter e-mail to account with this character.<br/>
+{# TibiaOT (wording review W-18) #}
+Enter the e-mail address of this character's account.<br/>
 <form action="{{ getLink('account/lost/email/send-code') }}" method="post">
 
 	{{ csrf() }}
@@ -8,7 +9,7 @@ Please enter e-mail to account with this character.<br/>
 
 		<thead>
 		<tr>
-			<th class="white"><b>Please enter e-mail to account</b></th>
+			<th class="white"><b>E-mail Address</b></th>
 		</tr>
 		</thead>
 
@@ -27,7 +28,7 @@ Please enter e-mail to account with this character.<br/>
 					</tr>
 					<tr>
 						<td>
-							<label for="name">E-mail to account:</label>
+							<label for="name">E-mail Address:</label>
 						</td>
 						<td>
 							<input type="email" id="name" name="email" value="" size="40">

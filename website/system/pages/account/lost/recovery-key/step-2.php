@@ -25,15 +25,15 @@ if($account->isLoaded()) {
 			]);
 		}
 		else {
-			$errors[] = 'Wrong recovery key!';
+			$errors[] = 'That recovery key is not right.';
 		}
 	}
 	else {
-		$errors[] = 'Account of this character has no recovery key!';
+		$errors[] = "This character's account has no recovery key.";
 	}
 }
 else {
-	$errors[] = "Player or account of player <b>" . escapeHtml($nick) . "</b> doesn't exist.";
+	$errors[] = "There is no character named <b>" . escapeHtml($nick) . "</b>.";
 }
 
 if (!empty($errors)) {

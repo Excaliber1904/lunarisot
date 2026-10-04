@@ -23,12 +23,13 @@ $player_name = isset($_POST['delete_name']) ? stripslashes($_POST['delete_name']
 $password_verify = isset($_POST['delete_password']) ? $_POST['delete_password'] : null;
 $password_verify = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $password_verify);
 if(isset($_POST['deletecharactersave']) && $_POST['deletecharactersave'] == 1) {
+	// TibiaOT (wording review W-16 (e)): plain words that say what to do
 	if(empty($player_name) || empty($password_verify)) {
-		$errors[] = 'Character name or/and password is empty. Please fill in form.';
+		$errors[] = 'Please enter the character name and your password.';
 	}
 
 	if(empty($errors) && !Validator::characterName($player_name)) {
-		$errors[] = 'Name contain illegal characters.';
+		$errors[] = "This character name isn't valid.";
 	}
 
 	$player = new OTS_Player();
@@ -44,22 +45,22 @@ if(isset($_POST['deletecharactersave']) && $_POST['deletecharactersave'] == 1) {
 		}
 	}
 
-	if(empty($errors) && $password_verify != $account_logged->getPassword()) {
-		$errors[] = 'Wrong password to account.';
+	if(empty($errors) && !hash_equals((string)$account_logged->getPassword(), (string)$password_verify)) { // TibiaOT: exact, not loose !=
+		$errors[] = 'That password is not right.';
 	}
 
 	if(empty($errors) && $player->isOnline()) {
-		$errors[] = 'This character is online.';
+		$errors[] = 'Log this character out first.';
 	}
 
 	if(empty($errors) && $player->isDeleted()) {
-		$errors[] = 'This player has been already deleted.';
+		$errors[] = 'This character is already deleted.';
 	}
 
 	if(empty($errors) && $db->hasColumn('houses', 'id')) {
 		$house = $db->query('SELECT `id` FROM `houses` WHERE `owner` = '.$player->getId());
 		if($house->rowCount() > 0) {
-			$errors[] = 'You cannot delete a character when they own a home.';
+			$errors[] = "A character that owns a house can't be deleted.";
 		}
 	}
 
@@ -69,7 +70,7 @@ if(isset($_POST['deletecharactersave']) && $_POST['deletecharactersave'] == 1) {
 			$ownerid = 'owner_id';
 		$guild = $db->query('SELECT `name` FROM `guilds` WHERE `' . $ownerid . '` = ' . $player->getId());
 		if ($guild->rowCount() > 0) {
-			$errors[] = 'You cannot delete a character when they own a guild.';
+			$errors[] = "A character that owns a guild can't be deleted.";
 		}
 	}
 

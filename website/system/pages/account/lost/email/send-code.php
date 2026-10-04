@@ -28,13 +28,13 @@ if($account->isLoaded()) {
 			]);
 
 			$accountEMail = $account->getCustomField('email');
-			if(_mail($accountEMail, configLua('serverName') . ' - Recover your account', $mailBody)) {
+			if(_mail($accountEMail, 'Reset your ' . configLua('serverName') . ' password', $mailBody)) {
 				$account->setCustomField('email_code', $newCode);
 				$account->setCustomField('email_next', (time() + setting('core.mail_lost_account_interval')));
 
 				$twig->display('success.html.twig', [
-					'title' => 'Email has been sent',
-					'description' => 'Details about steps required to recover your account has been sent to <b>' . $accountEMail . '</b>. You should receive this email within 15 minutes. Please check your inbox/spam directory.',
+					'title' => 'E-mail Sent',
+					'description' => 'We sent a link to <b>' . escapeHtml($accountEMail) . '</b>. It should arrive within 15 minutes; check your spam folder too.',
 					'custom_buttons' => '',
 				]);
 
@@ -48,10 +48,10 @@ if($account->isLoaded()) {
 			}
 
 			$account->setCustomField('email_next', (time() + 60));
-			error('An error occurred while sending email! Try again later or contact with admin. For Admin: More info can be found in system/logs/mailer-error.log</p>');
+			error(tibiaot_mail_failed()); // TibiaOT (wording review W-16f): no file path for players
 		}
 		else {
-			$errors[] = 'Invalid e-mail to account of character <b>' . escapeHtml($nick) . '</b>. Try again.';
+			$errors[] = "That is not the e-mail address of <b>" . escapeHtml($nick) . "</b>'s account.";
 		}
 	}
 	else {
@@ -59,7 +59,7 @@ if($account->isLoaded()) {
 	}
 }
 else {
-	$errors[] =  "Player or account of player <b>" . escapeHtml($nick) . "</b> doesn't exist.";
+	$errors[] =  "There is no character named <b>" . escapeHtml($nick) . "</b>.";
 }
 
 if (!empty($errors)) {

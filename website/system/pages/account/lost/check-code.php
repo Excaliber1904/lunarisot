@@ -30,11 +30,11 @@ else {
 			]);
 		}
 		else {
-			$error = 'Wrong code to change password.';
+			$error = 'That code is not right, or it has expired.';
 		}
 	}
 	else {
-		$error = "Account of this character or this character doesn't exist.";
+		$error = 'There is no such character.';
 	}
 }
 

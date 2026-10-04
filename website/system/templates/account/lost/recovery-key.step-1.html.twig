@@ -1,4 +1,5 @@
-If you enter right recovery key you will see form to set new e-mail and password to account. To this e-mail will be send your new password and account name.<BR>
+{# TibiaOT (wording review W-18): nothing but a note is mailed (the old line promised the password and account name) #}
+Enter your recovery key. If it is right, you can then set a new password and e-mail address.<BR>
 <form action="{{ getLink('account/lost/recovery-key/step-2') }}" method="post">
 
 	{{ csrf() }}
@@ -8,7 +9,7 @@ If you enter right recovery key you will see form to set new e-mail and password
 		<thead>
 		<tr>
 			<th class="white">
-				<b>Please enter your recovery key</b>
+				<b>Recovery Key</b>
 			</th>
 		</tr>
 		</thead>

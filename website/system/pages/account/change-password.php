@@ -26,12 +26,13 @@ if(is_null($new_password) && is_null($new_password_confirm) && is_null($old_pass
 	$twig->display('account.change-password.html.twig');
 }
 else {
+	// TibiaOT (wording review W-16 (c)): plain words that say what to do
 	if(empty($new_password) || empty($new_password_confirm) || empty($old_password)){
-		$errors[] = 'Please fill in form.';
+		$errors[] = 'Please fill in every field.';
 	}
 
 	if($new_password != $new_password_confirm) {
-		$errors[] = 'The new passwords do not match!';
+		$errors[] = "The two new passwords don't match.";
 	}
 
 	if(empty($errors)) {
@@ -42,10 +43,10 @@ else {
 		/** @var OTS_Account $account_logged */
 		$old_password_hashed = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $old_password);
 		if(!hash_equals((string)$account_logged->getPassword(), $old_password_hashed)) { // TibiaOT: exact, not loose !=
-			$errors[] = 'Current password is incorrect!';
+			$errors[] = 'Your current password is not right.';
 		}
 		else if ($old_password == $new_password) {
-			$errors[] = 'The old password is same as the new password!';
+			$errors[] = 'The new password must differ from the current one.';
 		}
 
 		$hooks->trigger(HOOK_ACCOUNT_CHANGE_PASSWORD_POST);
@@ -77,18 +78,21 @@ else {
 				'ip' => get_browser_real_ip(),
 			));
 
-			if(_mail($account_logged->getEMail(), $config['lua']['serverName']." - Changed password", $mailBody)) {
+			// TibiaOT (wording review W-23): the subject says what happened
+			if(_mail($account_logged->getEMail(), 'Your ' . $config['lua']['serverName'] . ' password was changed', $mailBody)) {
 				// TibiaOT: the e-mail says the password changed, never what it is (mail.password_changed.html.twig)
 				$message = '<br/><small>We sent a note about the change to <b>' . escapeHtml($account_logged->getEMail()) . '</b>.</small>';
 			}
 			else {
-				$message = '<br/><p class="error">An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+				// the password is changed all the same, so nothing to try again (W-16f: no file path for players)
+				$message = '<br/><p class="error">We could not send the e-mail about the change.</p>';
 			}
 		}
 
+		// TibiaOT (wording review W-16 (c)): true, tibiaot_end_game_logins() above
 		$twig->display('success.html.twig', array(
 			'title' => 'Password Changed',
-			'description' => 'Your password has been changed.' . $message
+			'description' => 'Your password is changed. Every remembered device and game login was logged out.' . $message
 		));
 		setSession('password', $new_password);
 	}

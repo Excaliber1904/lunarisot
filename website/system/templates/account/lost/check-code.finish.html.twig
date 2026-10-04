@@ -1,4 +1,5 @@
-Please enter new password to your account and repeat to make sure you remember password.<BR>
+{# TibiaOT (wording review W-18) #}
+Choose a new password and type it twice.<BR>
 <form action="{{ getLink('account/lost/email/set-new-password') }}" method="post">
 
 	{{ csrf() }}
@@ -20,7 +21,7 @@ Please enter new password to your account and repeat to make sure you remember p
 				<table>
 					<tr>
 						<td>
-							<label for="password"><strong>New password:</strong></label>
+							<label for="password"><strong>New Password:</strong></label>
 						</td>
 						<td>
 							<input type="password" id="password" name="password" value="" size="40">
@@ -29,7 +30,7 @@ Please enter new password to your account and repeat to make sure you remember p
 					{{ hook('HOOK_ACCOUNT_LOST_CHECK_CODE_FINISH_AFTER_PASSWORD') }}
 					<tr>
 						<td>
-							<label for="password_repeat"><strong>Repeat the new password:</strong></label>
+							<label for="password_repeat"><strong>New Password Again:</strong></label>
 						</td>
 						<td>
 							<input type="password" id="password_repeat" name="password_repeat" value="" size="40">

@@ -33,7 +33,7 @@ $new_location = isset($_POST['info_location']) ? htmlspecialchars(stripslashes($
 $new_country = isset($_POST['info_country']) ? htmlspecialchars(stripslashes($_POST['info_country'])) : '';
 if(isset($_POST['changeinfosave']) && $_POST['changeinfosave'] == 1) {
 	if(setting('core.account_country') && !isset($config['countries'][$new_country])) {
-		$errors[] = 'Country is not correct.';
+		$errors[] = 'Please pick your country.'; // TibiaOT (wording review W-16 (d))
 	}
 
 	if(empty($errors)) {

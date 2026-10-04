@@ -13,6 +13,6 @@ function lostAccountWriteCooldown(string $nick, int $time): void
 	$timeRounded = ceil(setting('core.mail_lost_account_interval') / 60);
 
 	$twig->display('error_box.html.twig', [
-		'errors' => ["Account of selected character (<b>" . escapeHtml($nick) . "</b>) received e-mail in last $timeRounded minutes. You must wait $timeLeft before you can use Lost Account Interface again."]
+		'errors' => ["We already sent an e-mail for <b>" . escapeHtml($nick) . "</b>'s account in the last $timeRounded minutes. Please wait $timeLeft before you try again."]
 	]);
 }

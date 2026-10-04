@@ -1,4 +1,5 @@
-Please enter code from e-mail and name of one character from account. Then press Submit.<br/>
+{# TibiaOT (wording review W-18) #}
+Enter the code from the e-mail and the name of one character on the account.<br/>
 <form action="{{ getLink('account/lost/check-code') }}" method="post">
 
 	{{ csrf() }}
@@ -7,7 +8,7 @@ Please enter code from e-mail and name of one character from account. Then press
 		<thead>
 		<tr>
 			<th class="white">
-				<b>Code & character name</b>
+				<b>Code and Character Name</b>
 			</th>
 		</tr>
 		</thead>
@@ -15,7 +16,7 @@ Please enter code from e-mail and name of one character from account. Then press
 		<tbody>
 		<tr>
 			<td>
-				Your code:&nbsp;<input type="text" name="code" value="{{ code }}" size="40"><br/>
+				Code:&nbsp;<input type="text" name="code" value="{{ code }}" size="40"><br/>
 				Character:&nbsp;<input type="text" name="character" value="{{ character }}" size="40"><br/>
 			</td>
 		</tr>

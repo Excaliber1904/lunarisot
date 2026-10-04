@@ -10,7 +10,7 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
-$title = 'Change Email';
+$title = 'Change E-mail'; // TibiaOT: the wording review's words on this page (W-16 (b)), dates as on every page (S-3)
 require __DIR__ . '/base.php';
 
 if(!$logged) {
@@ -39,12 +39,12 @@ if($email_new_time < 10) {
 		}
 
 		if(empty($post_password)) {
-			$errors[] = 'Please enter password to your account.';
+			$errors[] = 'Please enter your password.';
 		}
 		else {
 			$post_password = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $post_password);
 			if(!hash_equals((string)$account_logged->getPassword(), $post_password)) { // TibiaOT: exact, not loose !=
-				$errors[] = 'Wrong password to account.';
+				$errors[] = 'That password is not right.';
 			}
 		}
 
@@ -53,8 +53,8 @@ if($email_new_time < 10) {
 			$account_logged->setCustomField("email_new", $email_new);
 			$account_logged->setCustomField("email_new_time", $email_new_time);
 			$twig->display('success.html.twig', array(
-				'title' => 'New Email Address Requested',
-				'description' => 'You have requested to change your email address to <b>' . $email_new . '</b>. The actual change will take place after <b>' . date("j F Y, G:i:s", $email_new_time) . '</b>, during which you can cancel the request at any time.'
+				'title' => 'E-mail Change Requested',
+				'description' => 'You asked to change your e-mail address to <b>' . escapeHtml($email_new) . '</b>. It changes after <b>' . date("j F Y, H:i", $email_new_time) . ' US Eastern</b>; until then you can cancel the request.'
 			));
 		}
 		else
@@ -95,8 +95,8 @@ else
 			$account_logged->logAction('Account email changed to <b>' . $email_new . '</b>');
 
 			$twig->display('success.html.twig', array(
-				'title' => 'Email Address Change Accepted',
-				'description' => 'You have accepted <b>' . $account_logged->getEmail() . '</b> as your new email adress.'
+				'title' => 'E-mail Address Changed',
+				'description' => 'Your e-mail address is now <b>' . escapeHtml($account_logged->getEmail()) . '</b>.'
 			));
 		}
 		else
@@ -109,7 +109,7 @@ else
 			<form action="' . getLink('account/email') . '" method="post">
 				' . csrf(true) . '
 				<input type="hidden" name="changeemailsave" value=1 >
-				' . $twig->render('buttons.base.html.twig', ['button_name' => 'I Agree']) . '
+				' . $twig->render('buttons.base.html.twig', ['button_name' => 'Confirm', 'button_color' => 'gold']) . '
 			</form>
 		</td>
 		<td align=left>
@@ -128,9 +128,10 @@ else
 		<td width="30">&nbsp;</td>
 	</tr>
 </table>';
+			// a question, not yet accepted: its title and button say so ("Confirm", was "I Agree")
 			$twig->display('success.html.twig', array(
-				'title' => 'Email Address Change Accepted',
-				'description' => 'Do you accept <b>'.$email_new.'</b> as your new email adress?',
+				'title' => 'Confirm the New E-mail Address',
+				'description' => 'Confirm <b>' . escapeHtml((string)$email_new) . '</b> as your new e-mail address?',
 				'custom_buttons' => $custom_buttons
 			));
 		}
@@ -168,8 +169,8 @@ else
 	</tr>
 </table>';
 		$twig->display('success.html.twig', array(
-			'title' => 'Change of Email Address',
-			'description' => 'A request has been submitted to change the email address of this account to <b>'.$email_new.'</b>.<br/>The actual change will take place on <b>'.date("j F Y, G:i:s", $email_new_time).'</b>.<br>If you do not want to change your email address, please click on "Cancel".',
+			'title' => 'E-mail Change Pending',
+			'description' => 'You asked to change this account\'s e-mail address to <b>' . escapeHtml((string)$email_new) . '</b>. It changes on <b>' . date("j F Y, H:i", $email_new_time) . ' US Eastern</b>. Don\'t want that? Click Cancel.',
 			'custom_buttons' => $custom_buttons
 		));
 	}
@@ -181,8 +182,8 @@ if(isset($_POST['emailchangecancel']) && $_POST['emailchangecancel'] == 1) {
 	$custom_buttons = '<div style="text-align:center"><table border="0" cellspacing="0" cellpadding="0" ><form action="' . getLink('account/manage') . '" method="post" >' . csrf(true) . '<tr><td style="border:0px;" >' . $twig->render('buttons.back.html.twig') . '</td></tr></form></table></div>';
 
 	$twig->display('success.html.twig', array(
-		'title' => 'Email Address Change Cancelled',
-		'description' => 'Your request to change the email address of your account has been cancelled. The email address will not be changed.',
+		'title' => 'E-mail Change Canceled',
+		'description' => 'Your e-mail address stays as it is.',
 		'custom_buttons' => $custom_buttons
 	));
 }

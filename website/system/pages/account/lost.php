@@ -17,7 +17,7 @@ if(!setting('core.mail_enabled')) {
 	// comes from its one place (config.lua ownerEmail), with the site's one fallback while it is empty (D-W14,
 	// plugins/lunaris-site/lib/Contact.php).
 	$contact = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::emailHtml() : 'our support e-mail (coming before the launch)';
-	echo '<div class="lx-note"><b>Password resets by e-mail are not switched on yet.</b> Lost your password? Write to ' . $contact
+	echo '<div class="lx-note"><b>We can\'t send password resets by e-mail yet.</b> Lost your password? Write to ' . $contact
 		. ' from your account&#039;s e-mail address and name one of your characters: staff will help you. Staff never ask for your password.</div>'
 		// TibiaOT (polish): the ways on
 		. '<p class="lx-buttonrow"><a class="lx-btn lx-btn--gold" href="' . htmlspecialchars(getLink('account/manage')) . '">Back to Log In</a>'
