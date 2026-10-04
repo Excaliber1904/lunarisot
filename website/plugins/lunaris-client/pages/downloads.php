@@ -1,8 +1,9 @@
 <?php
 /**
  * /downloads: the game clients (Phase 4 step 7), built to be read in seconds like /moonhunts (owner, 2026-10-01: icons,
- * short steps, no walls of text): one line on top, a card per client (what it is, size, version, a download button and
- * its SHA-256 checksum), four steps, a short "good to know" list and one "Important" box on checking a download.
+ * short steps, no walls of text): one line on top, a card per client (what it is, size, version, a download button),
+ * four steps, a short "good to know" list and one "Important" box: a plain safety line, and the SHA-256 checksums with
+ * the PowerShell check in a closed "For Advanced Players" part (owner, wording review 2026-10-04: players don't code).
  * The files and checksums come from the website's files/ folder (lib/Downloads.php). Replaces MyAAC's Downloads page.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
@@ -44,7 +45,6 @@ echo (static function (): string {
 .dl-client li.dl-note::before { content: "\2139"; color: #3f6b8f; }
 .dl-client .facts { font-size: 11px; color: #6b5a3e; }
 .dl-client .dl-btn { margin-top: auto; font-size: 13px; }
-.dl-client .sum { min-height: 26px; font-family: Consolas, monospace; font-size: 10px; word-break: break-all; color: #6b5a3e; }
 .dl-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .dl-step { position: relative; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px 8px 8px; text-align: center; }
 .dl-step .n { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--lx-indigo-2, #505050); color: #fff; font-size: 11px; font-weight: bold; }
@@ -56,6 +56,14 @@ echo (static function (): string {
 .dl-good li::before { content: "\2713"; position: absolute; left: 2px; color: #2e7d32; font-weight: bold; }
 .dl-important { background: #FFF4D6; border: 1px solid #D9B45A; border-left: 5px solid #D9B45A; border-radius: 4px; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
 .dl-important code { white-space: nowrap; font-family: Consolas, monospace; background: #fff; padding: 1px 4px; border-radius: 3px; }
+.dl-important p { margin: 0 0 6px; }
+.dl-check { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(169, 130, 46, .35); }
+.dl-check summary { cursor: pointer; font-weight: bold; }
+.dl-check summary:focus-visible { outline: 2px solid #D9B45A; outline-offset: 2px; }
+.dl-check p { margin: 6px 0 4px; }
+.dl-sums { margin: 0; padding: 0; list-style: none; }
+.dl-sums li { margin: 3px 0; }
+.dl-sums .dl-sum { font-family: Consolas, monospace; font-size: 11px; word-break: break-all; color: #6b5a3e; }
 </style><div class="dl">';
 
 	// ------------------------------------------------------------------------------------------ the clients
@@ -70,12 +78,10 @@ echo (static function (): string {
 		}
 		$html .= '</ul>';
 		if ($f) {
-			$html .= '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; ' . ($key === 'official' ? 'game version ' . $e($f['version']) : 'version ' . $e($f['version'])) . ' &middot; start: ' . $e($start) . '</div>';
+			$html .= '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; ' . ($key === 'official' ? 'game version ' . $e($f['version']) : 'version ' . $e($f['version'])) . ' &middot; open ' . $e($start) . '</div>';
 			$html .= '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download</a>';
-			$html .= '<div class="sum" title="SHA-256 checksum">SHA-256: ' . $e($f['sha256']) . '</div>';
 		} else {
 			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming Soon</a>';
-			$html .= '<div class="sum">SHA-256: shown here when it is ready</div>'; // keeps the buttons in one line
 		}
 		return $html . '</div>';
 	};
@@ -84,18 +90,19 @@ echo (static function (): string {
 	// them; D44 had waited for the self-update too); the Standard Client stays as a choice, "Classic Experience" (owner:
 	// "don't call the standard client recommended anymore ... call it Classic Experience")
 	$cards = $client('ltc', 25975, 'Lunaris Client', 'Recommended', true,
-		['Our official client', 'Wheel of Destiny, Gem Atelier and Fragment Workshop', 'Helper: healing, cures, supplies, training', 'Attacks monsters while you play', 'Same account and characters'],
+		['Our official client', 'Wheel of Destiny, Gem Atelier and Fragment Workshop', 'Helper: healing, cures, supplies, training', 'Its Helper attacks monsters only while you play'],
 		[], 'LunarisClient.exe');
 	$cards .= $client('official', 3059, 'Standard Client', 'Classic Experience', false,
 		['Every feature of the game', 'Already set up for ' . $server],
-		[], 'bin\\client.exe');
+		[], 'client.exe in the bin folder');
 	// PC clients only (owner, 2026-10-04: the phone app is not mentioned anywhere on the website for the launch, it comes
 	// later; its card and options are in git history before that change, deploy/LAUNCH-PLAN.md D66)
-	$html .= Ui::box('Downloads', '<p class="dl-intro">Pick a client, download it and log in with your ' . $e($server) . ' account. Nothing else to install, no IP changer.</p><div class="dl-clients">' . $cards . '</div>');
+	// the box is not titled "Downloads" again: the page title band already says it (polish rule)
+	$html .= Ui::box('Pick Your Client', '<p class="dl-intro">Pick a client, download it and log in with your ' . $e($server) . ' account. Nothing else to install.</p><div class="dl-clients">' . $cards . '</div>');
 
 	// ------------------------------------------------------------------------------------------ steps
 	$steps = [
-		[3505, 'Create an Account', 'On this website: <a href="account/create">Create Account</a>.'],
+		[3505, 'Create an Account', 'It takes a minute: <a href="account/create">Create Account</a>.'],
 		[3503, 'Download', 'Pick a client above.'],
 		[2854, 'Unzip and Start', 'Unzip anywhere and start the program named on the card.'],
 		[2972, 'Log In', 'With your e-mail address and password.'],
@@ -110,10 +117,10 @@ echo (static function (): string {
 	$good = [
 		'Both clients work with the same account and characters.',
 		'Up to 2 characters online at once, each played by hand.',
-		'Helpers are allowed only as built into the Lunaris Client: its Helper attacks monsters only while you are at the keyboard.',
+		'Only the Helper built into the Lunaris Client is allowed, and it attacks monsters only while you are at the keyboard.',
 		'Other bots, cavebots and macros are not allowed.',
 		'To update, unzip over the old folder: your settings stay.',
-		'Problems? Ask in the Help channel in the game, or say !commands.',
+		'Problems? Ask in the game\'s Help channel, or see the Support page.',
 	];
 	$list = '<ul class="dl-good">';
 	foreach ($good as $g) {
@@ -122,7 +129,18 @@ echo (static function (): string {
 	$list .= '</ul><p style="margin-top:8px"><a href="rules">Read the Server Rules</a></p>';
 	$html .= Ui::box('Good to Know', $list);
 
-	$html .= Ui::box('Important', '<div class="dl-important"><b>Only download clients from this page.</b> To check a download, open PowerShell in its folder and run <code>Get-FileHash &lt;file name&gt;</code>: the code it shows must match the SHA-256 code on the card.</div>');
+	// one plain safety line for everyone; the checksums and the PowerShell check behind a closed part (a <details>: no
+	// script, the CSP stays) for players who want them (owner, wording review 2026-10-04: players don't code). Once the
+	// client and Setup are code-signed (D72) a line can say Windows shows the publisher's name: the owner's legal name.
+	$sums = '';
+	foreach (['ltc' => 'Lunaris Client', 'official' => 'Standard Client'] as $key => $label) {
+		$f = $files[$key] ?? null;
+		$sums .= '<li><b>' . $e($label) . ':</b> ' . ($f ? '<span class="dl-sum">SHA-256: ' . $e($f['sha256']) . '</span>' : 'shown here when it is ready') . '</li>';
+	}
+	$html .= Ui::box('Important', '<div class="dl-important"><p><b>Only download the client from this page.</b> Other sites can hide harmful programs in fake copies.</p>'
+		. '<details class="dl-check"><summary>For Advanced Players: Check Your Download</summary>'
+		. '<p>Each file has a SHA-256 code. To check a download, open PowerShell in its folder and run <code>Get-FileHash &lt;file name&gt;</code>. The code it shows must match the one here.</p>'
+		. '<ul class="dl-sums">' . $sums . '</ul></details></div>');
 
 	return $html . '</div>';
 })();

@@ -49,9 +49,14 @@ foreach ($clientFiles as $pattern => $label) {
 	check(str_contains($html, 'SHA-256: ' . $sha), "$label: shows the file's real SHA-256 ($sha)");
 	check(str_contains($html, number_format(filesize($found[0]) / 1048576, 0) . ' MB'), "$label: shows its size");
 }
-foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know', 'Only download clients from this page', 'Get-FileHash'] as $text) {
+foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know', 'Only download the client from this page', 'Get-FileHash'] as $text) {
 	check(str_contains($html, $text), "the page says \"$text\"");
 }
+// the checksums and the PowerShell check sit in a closed "For Advanced Players" part, never on the cards (owner, wording
+// review 2026-10-04: one plain safety line for everyone; players don't code)
+$cardsEnd = strpos($html, 'How to Start');
+check(preg_match('~<details class="dl-check"><summary>For Advanced Players: Check Your Download</summary>.*?Get-FileHash.*?</details>~s', $html) === 1
+	&& $cardsEnd !== false && !str_contains(substr($html, 0, $cardsEnd), 'SHA-256'), 'the SHA-256 codes and the PowerShell check are in the closed "For Advanced Players" part, not on the cards');
 check(!preg_match('/class="(button|note)[ "]/', $html), 'no class the template also styles (button, note)');
 check(str_contains($html, '<li>Wheel of Destiny, Gem Atelier and Fragment Workshop</li>') && !str_contains($html, 'set it in the Standard Client'), 'the Lunaris Client card lists its own Wheel of Destiny (wheel chat, 2026-10-03)');
 
