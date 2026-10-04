@@ -254,6 +254,9 @@ img {
 	font: bold 15px/24px var(--lx-text);
 	text-align: center;
 }
+/* the same box saying something worked (lunaris-site GameLogins: "Logged out everywhere: ...") */
+.lx-alert--success { border-color: rgba(46, 125, 50, .45); border-left-color: var(--lx-good); background: #e4f2e1; color: #1d4d20; }
+.lx-alert--success::before { content: '\2713'; background: var(--lx-good); }
 .lx-alert__title { margin: 0 0 4px; font-weight: 700; }
 .lx-alert__list { margin: 0; padding-left: 18px; }
 .lx-alert__list li { margin: 2px 0; }

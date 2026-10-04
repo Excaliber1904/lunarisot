@@ -219,6 +219,9 @@ else if (isset($_REQUEST['search'])) {
 				}
 
 				$account->save();
+				if ($change_password) {
+					tibiaot_end_game_logins((int)$account->getId(), 'admin panel'); // TibiaOT: remembered devices and game sessions end
+				}
 
 				if ($hasTypeColumn) {
 					$account->setCustomField('type', $group);

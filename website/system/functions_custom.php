@@ -155,3 +155,18 @@ function tibiaot_title(string $text): string
 	}
 	return implode('', $words);
 }
+
+/**
+ * A new password ends every remembered device and every game login session of the account (client launch chat's
+ * request, 2026-10-04: lunaris-site lib/GameLogins.php). Called right after MyAAC saves a new password: change password,
+ * both lost-account resets and the admin panel. Never stops the change; without the plugin it does nothing.
+ */
+function tibiaot_end_game_logins(int $accountId, string $where): void
+{
+	$lib = PLUGINS . 'lunaris-site/lib/GameLogins.php';
+	if (!is_file($lib)) {
+		return;
+	}
+	require_once $lib;
+	\LunarisSite\GameLogins::endAfterPasswordChange($accountId, $where);
+}

@@ -1,0 +1,278 @@
+<?php
+// Game logins on Account Management and on every password change (client launch chat's request, 2026-10-04, after
+// 4273bf89: session logins and "Remember Me on This Device"; website/plugins/lunaris-site/lib/GameLogins.php).
+// 1. The library on a scratch database `test_lunaris_gamelogins` (made and dropped here): missing tables show nothing
+//    and end nothing without an error; addresses shown in part; expired rows not counted but still deleted.
+// 2. The live site with Bot Tester 3's account (@bot3, setup/bot-accounts.local.sql) and Bot Tester 2's as the account
+//    that must stay untouched: test rows put in both tables; the Game Logins box (counts, addresses in part, nothing
+//    secret); Log Out Everywhere refused without the token, then both tables emptied for bot3 only, a note shown once
+//    and a line in the account's logs; MyAAC's Change Password and the lost-account reset by e-mail code end them too.
+//    Bot Tester 3's password, e-mail code (and salt) are put back directly at the end, even when a check fails, and
+//    the lines the test adds to its account's logs are removed.
+// 3. The sources: every place that saves a new password for an existing account ends the game logins.
+// Needs the website on port 8080.
+//   tools\php\php.exe deploy\tests\p5_game_logins.php
+const SITE = 'http://127.0.0.1:8080';
+const SCRATCH = 'test_lunaris_gamelogins';
+$root = dirname(__DIR__, 2);
+
+$failed = 0;
+$passed = 0;
+function check(bool $ok, string $what): bool
+{
+	global $passed, $failed;
+	$ok ? $passed++ : $failed++;
+	echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
+	return $ok;
+}
+
+// ---- 1. the library on a scratch database ----
+define('MYAAC', true);
+function log_append(string $file, string $line): void
+{
+	$GLOBALS['logged_lines'][] = "$file: $line";
+}
+require $root . '/website/plugins/lunaris-site/lib/GameLogins.php';
+use LunarisSite\GameLogins;
+
+$site = (static function () use ($root): array {
+	$config = [];
+	require $root . '/website/config.local.php';
+	return $config;
+})();
+if ((string)$site['database_name'] === SCRATCH) {
+	exit("refusing: the scratch database must not be the live one\n");
+}
+$connect = static fn(string $database = '') => new PDO('mysql:host=' . ($site['database_host'] ?? '127.0.0.1') . ';port=' . ($site['database_port'] ?? 3306)
+	. ($database !== '' ? ';dbname=' . $database : '') . ';charset=utf8mb4', (string)$site['database_user'], (string)$site['database_password'],
+	[PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$live = $connect((string)$site['database_name']);
+$server = $connect();
+unset($site);
+$server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
+$server->exec('CREATE DATABASE `' . SCRATCH . '` CHARACTER SET utf8mb4');
+$db = $connect(SCRATCH);
+$GLOBALS['logged_lines'] = [];
+
+check(GameLogins::devices(7) === [] && GameLogins::sessions(7) === 0, 'missing tables: no devices, no sessions');
+check(GameLogins::endAll(7) === ['devices' => 0, 'sessions' => 0] && $GLOBALS['logged_lines'] === [], 'missing tables: Log Out Everywhere ends nothing and logs nothing');
+
+$db->exec('CREATE TABLE `account_sessions` (`id` VARCHAR(191) NOT NULL, `account_id` INTEGER UNSIGNED NOT NULL, `expires` BIGINT UNSIGNED NOT NULL, PRIMARY KEY (`id`))');
+$db->exec('CREATE TABLE `lunaris_login_tokens` (`id` CHAR(64) NOT NULL, `account_id` INT UNSIGNED NOT NULL, `chain` CHAR(32) NOT NULL, `previous_id` CHAR(64) NULL,'
+	. ' `previous_until` INT UNSIGNED NOT NULL DEFAULT 0, `previous_ip` VARCHAR(45) NOT NULL DEFAULT \'\', `salt` CHAR(32) NOT NULL, `password_check` CHAR(64) NOT NULL,'
+	. ' `created` INT UNSIGNED NOT NULL, `last_used` INT UNSIGNED NOT NULL, `expires` INT UNSIGNED NOT NULL, `last_ip` VARCHAR(45) NOT NULL DEFAULT \'\', PRIMARY KEY (`id`))');
+$now = time();
+$device = static function (PDO $pdo, int $account, int $lastUsed, int $expires, string $ip): string {
+	$id = hash('sha256', random_bytes(16));
+	$pdo->prepare('INSERT INTO `lunaris_login_tokens` (`id`, `account_id`, `chain`, `salt`, `password_check`, `created`, `last_used`, `expires`, `last_ip`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+		->execute([$id, $account, bin2hex(random_bytes(16)), bin2hex(random_bytes(16)), hash('sha256', 'test'), $lastUsed - 3600, $lastUsed, $expires, $ip]);
+	return $id;
+};
+$session = static function (PDO $pdo, int $account, int $expires): string {
+	$id = hash('sha256', random_bytes(16));
+	$pdo->prepare('INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)')->execute([$id, $account, $expires]);
+	return $id;
+};
+$device($db, 7, $now - 7200, $now + 86400, '203.0.113.57');
+$device($db, 7, $now - 60, $now + 86400, '2001:db8:85a3::8a2e:370:7334');
+$device($db, 7, $now - 99999, $now - 10, '198.51.100.9'); // expired
+$device($db, 8, $now - 60, $now + 86400, '192.0.2.1');
+$session($db, 7, $now + 3600);
+$session($db, 7, $now - 5); // expired
+$session($db, 8, $now + 3600);
+$list = GameLogins::devices(7);
+check(count($list) === 2 && $list[0]['address'] === '2001:db8:85a3:x' && $list[1]['address'] === '203.0.113.x', 'devices: the two still working, most recently used first, addresses shown in part');
+check(GameLogins::sessions(7) === 1, 'sessions: the expired one not counted');
+check(GameLogins::endAll(7) === ['devices' => 2, 'sessions' => 1], 'Log Out Everywhere says what still worked');
+$left = static fn(PDO $pdo, string $table, int $account): int => (int)$pdo->query("SELECT COUNT(*) FROM `$table` WHERE `account_id` = $account")->fetchColumn();
+check($left($db, 'lunaris_login_tokens', 7) === 0 && $left($db, 'account_sessions', 7) === 0, '... and deletes every row of the account, expired ones too');
+check($left($db, 'lunaris_login_tokens', 8) === 1 && $left($db, 'account_sessions', 8) === 1, 'another account is untouched');
+check(GameLogins::maskAddress('') === 'unknown' && GameLogins::maskAddress('not an address') === 'unknown' && GameLogins::maskAddress('10.0.0.1') === '10.0.0.x'
+	&& GameLogins::maskAddress('::1') === '0:0:0:x', 'maskAddress: empty, rubbish, IPv4, IPv6');
+check(GameLogins::doneText(['devices' => 1, 'sessions' => 2]) === 'Logged out everywhere: 1 remembered device and 2 game login sessions ended.'
+	&& GameLogins::doneText([]) === 'Logged out everywhere: 0 remembered devices and 0 game login sessions ended.', 'the done note: singular and plural');
+$db = null;
+$server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
+echo 'Scratch database ' . SCRATCH . " dropped.\n";
+
+// ---- 2. the live site ----
+final class Browser
+{
+	private string $jar;
+
+	public function __construct()
+	{
+		$this->jar = sys_get_temp_dir() . '/lunaris-gamelogins-' . getmypid() . '.txt';
+		@unlink($this->jar);
+	}
+
+	public function __destruct()
+	{
+		@unlink($this->jar);
+	}
+
+	/** Where the last request without following redirects was sent (its Location header). */
+	public string $location = '';
+
+	public function request(string $method, string $url, array $form = [], bool $follow = true): string
+	{
+		$this->location = '';
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar, CURLOPT_FOLLOWLOCATION => $follow, CURLOPT_TIMEOUT => 60,
+			CURLOPT_HEADERFUNCTION => function ($ch, string $header): int {
+				if (stripos($header, 'Location:') === 0) {
+					$this->location = trim(substr($header, 9));
+				}
+				return strlen($header);
+			}]);
+		if ($method === 'POST') {
+			curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)]);
+		}
+		$body = (string)curl_exec($ch);
+		curl_close($ch);
+		return $body;
+	}
+
+	public function token(string $url): string
+	{
+		return preg_match('/name="csrf_token" value="([a-f0-9]+)"/', $this->request('GET', $url), $m) ? $m[1] : '';
+	}
+}
+
+preg_match('/password: (\S+)/', (string)@file_get_contents("$root/setup/bot-accounts.local.sql"), $m);
+$password = $m[1] ?? '';
+$accountOf = static function (string $character) use ($live): int {
+	$st = $live->prepare('SELECT `account_id` FROM `players` WHERE `name` = ?');
+	$st->execute([$character]);
+	return (int)$st->fetchColumn();
+};
+$bot3 = $accountOf('Bot Tester 3');
+$bot2 = $accountOf('Bot Tester 2');
+$hasSalt = (bool)$live->query("SHOW COLUMNS FROM `accounts` LIKE 'salt'")->fetch();
+$hasTables = (bool)$live->query("SHOW TABLES LIKE 'lunaris_login_tokens'")->fetch() && (bool)$live->query("SHOW TABLES LIKE 'account_sessions'")->fetch();
+if (!check($password !== '' && $bot3 > 0 && $bot2 > 0 && $bot3 !== $bot2 && $hasTables, 'Bot Tester 3 and 2 have accounts; both tables exist (the login server made its table)')) {
+	echo "$passed passed, $failed failed\n";
+	exit(1);
+}
+$snapshot = $live->query('SELECT `password`, `email_code`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
+$ours = ['lunaris_login_tokens' => [], 'account_sessions' => []];
+$actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's log lines go again
+register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore): void {
+	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
+	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
+	foreach ($ours as $table => $ids) {
+		foreach ($ids as $id) {
+			$live->prepare("DELETE FROM `$table` WHERE `id` = ?")->execute([$id]);
+		}
+	}
+	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > $actionsBefore");
+	echo "Bot Tester 3's password and e-mail code put back; test rows and log lines removed.\n";
+});
+$now = time();
+$seed = static function () use ($live, $bot3, $bot2, $device, $session, &$ours, $now): void {
+	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 120, $now + 86400, '203.0.113.57');
+	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 99999, $now - 10, '198.51.100.9'); // expired
+	$ours['lunaris_login_tokens'][] = $device($live, $bot2, $now - 60, $now + 86400, '192.0.2.1');
+	$ours['account_sessions'][] = $session($live, $bot3, $now + 3600);
+	$ours['account_sessions'][] = $session($live, $bot3, $now + 7200);
+	$ours['account_sessions'][] = $session($live, $bot2, $now + 3600);
+};
+$count = static fn(string $table, int $account): int => (int)$live->query("SELECT COUNT(*) FROM `$table` WHERE `account_id` = $account")->fetchColumn();
+$open = static fn(int $account): int => (int)$live->query("SELECT COUNT(*) FROM `account_sessions` WHERE `account_id` = $account AND `expires` >= " . time())->fetchColumn();
+$bot2Before = static fn(): array => [$count('lunaris_login_tokens', $bot2), $count('account_sessions', $bot2)];
+
+$seed();
+$bot2Rows = $bot2Before();
+$browser = new Browser();
+$browser->request('POST', SITE . '/account/manage', ['account_login' => '@bot3', 'password_login' => $password, 'csrf_token' => $browser->token(SITE . '/account/manage')]);
+$page = $browser->request('GET', SITE . '/account/manage');
+check(str_contains($page, 'Lunari and VIP'), 'Bot Tester 3\'s account logs in');
+check(str_contains($page, 'Game Logins') && str_contains($page, 'id="game-logins"') && strpos($page, 'Game Logins') < strpos($page, 'Character Page'),
+	'Account Management shows the Game Logins box (before Character Page)');
+check(str_contains($page, 'Remembered Devices: 1<'), 'one remembered device (the expired one not counted)');
+check(str_contains($page, 'Game Login Sessions: ' . $open($bot3) . '<'), 'the open game login sessions counted (' . $open($bot3) . ')');
+check(str_contains($page, 'from 203.0.113.x') && !str_contains($page, '203.0.113.57') && !str_contains($page, '198.51.100'), 'the address shown in part; the expired device not listed');
+$secret = $live->query("SELECT `id`, `chain`, `salt`, `password_check` FROM `lunaris_login_tokens` WHERE `account_id` = $bot3")->fetch(PDO::FETCH_ASSOC);
+check(!str_contains($page, $secret['id']) && !str_contains($page, $secret['chain']) && !str_contains($page, $secret['salt']) && !str_contains($page, $secret['password_check']),
+	'no token id, chain, salt or check on the page');
+check(preg_match('~<form class="lx-gamelogins__form" action="[^"]*/game-logins" method="post"><input type="hidden" name="csrf_token"~', $page) === 1
+	&& str_contains($page, '>Log Out Everywhere</button>') && str_contains($page, 'Characters in the game stay until they log out.'),
+	'Log Out Everywhere is a form with the token, explained in plain words');
+
+$refused = $browser->request('POST', SITE . '/game-logins', []);
+check(str_contains($refused, 'token is invalid') && $count('lunaris_login_tokens', $bot3) >= 2 && $open($bot3) >= 2, 'a POST without the token is refused and ends nothing');
+$browser->request('POST', SITE . '/game-logins', ['csrf_token' => str_repeat('0', 32)]);
+check($count('lunaris_login_tokens', $bot3) >= 2, 'a POST with a wrong token ends nothing');
+$sessionsBefore = $open($bot3);
+// the site's own links name its configured address (localhost here), so the redirect is checked, not followed
+$browser->request('POST', SITE . '/game-logins', ['csrf_token' => $browser->token(SITE . '/account/manage')], false);
+check(str_ends_with($browser->location, '/account/manage#Game+Logins'), 'Log Out Everywhere goes back to Account Management, to the box (' . $browser->location . ')');
+$after = $browser->request('GET', SITE . '/account/manage');
+check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0, 'Log Out Everywhere empties both tables for the account (expired rows too)');
+check($bot2Before() === $bot2Rows, 'Bot Tester 2\'s devices and sessions are untouched');
+$note = 'Logged out everywhere: 1 remembered device and ' . $sessionsBefore . ' game login session' . ($sessionsBefore === 1 ? '' : 's') . ' ended.';
+check(str_contains($after, 'Lunari and VIP') && str_contains($after, 'lx-alert--success') && str_contains($after, $note), "back on Account Management with the note \"$note\"");
+check(str_contains($after, 'Remembered Devices: 0<') && str_contains($after, 'Game Login Sessions: 0<') && !str_contains($after, '>Log Out Everywhere</button>'),
+	'afterwards: nothing left, so no button');
+check(!str_contains($browser->request('GET', SITE . '/account/manage'), 'lx-alert--success'), 'the note shows only once');
+$logged = $live->query("SELECT `action` FROM `myaac_account_actions` WHERE `account_id` = $bot3 ORDER BY `date` DESC, `id` DESC LIMIT 1")->fetchColumn();
+check($logged === $note, 'the account\'s logs note it');
+
+// MyAAC's Change Password
+$seed();
+$bot2Rows = $bot2Before();
+$newPassword = 'Lx' . bin2hex(random_bytes(5)) . '7';
+$done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $password, 'new_password' => $newPassword,
+	'new_password_confirm' => $newPassword, 'csrf_token' => $browser->token(SITE . '/account/change-password')]);
+check(str_contains($done, 'Your password has been changed.'), 'Change Password works');
+check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
+	'... and ends every remembered device and game login session of the account (only)');
+$browser->request('POST', SITE . '/account/logout', ['csrf_token' => $browser->token(SITE . '/account/manage')]);
+
+// the lost-account reset by e-mail code
+$seed();
+$bot2Rows = $bot2Before();
+$code = bin2hex(random_bytes(16));
+$live->prepare('UPDATE `accounts` SET `email_code` = ? WHERE `id` = ?')->execute([$code, $bot3]);
+$reset = new Browser();
+$resetPassword = 'Lx' . bin2hex(random_bytes(5)) . '8';
+$finish = $reset->request('POST', SITE . '/account/lost/email/set-new-password', ['code' => $code, 'character' => 'Bot Tester 3',
+	'password' => $resetPassword, 'password_repeat' => $resetPassword, 'csrf_token' => $reset->token(SITE . '/account/manage')]);
+$hash = (string)$live->query("SELECT `password` FROM `accounts` WHERE `id` = $bot3")->fetchColumn();
+check($hash !== (string)$snapshot['password'] && !str_contains($finish, 'Wrong code'), 'the lost-account reset by e-mail code sets a new password');
+check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
+	'... and ends every remembered device and game login session of the account (only)');
+
+// ---- 3. the sources ----
+$sites = [
+	'system/pages/account/change-password.php' => "tibiaot_end_game_logins((int)\$account_logged->getId(), 'change password')",
+	'system/pages/account/lost/email/set-new-password.php' => "tibiaot_end_game_logins((int)\$account->getId(), 'lost account by e-mail')",
+	'system/pages/account/lost/recovery-key/step-3.php' => "tibiaot_end_game_logins((int)\$account->getId(), 'lost account by recovery key')",
+	'admin/pages/accounts.php' => "tibiaot_end_game_logins((int)\$account->getId(), 'admin panel')",
+];
+foreach ($sites as $file => $call) {
+	$src = (string)file_get_contents("$root/website/$file");
+	$set = strpos($src, '->setPassword(');
+	$end = strpos($src, $call);
+	check($set !== false && $end !== false && $end > $set && substr_count(substr($src, $set, $end - $set), "\n") <= 12, "$file ends the game logins right after the new password is saved");
+}
+// every other place that saves a password: the sign-up (a new account), the class itself and the web installer (its admin
+// account; locked after the first install, and the VPS never runs it: setup/myaac-bootstrap.php)
+$others = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/website", FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+	$path = str_replace('\\', '/', substr($f->getPathname(), strlen("$root/website/")));
+	if (str_ends_with($path, '.php') && !str_starts_with($path, 'vendor/') && !str_starts_with($path, 'system/cache/') && !isset($sites[$path])
+		&& str_contains((string)file_get_contents($f->getPathname()), '->setPassword(')) {
+		$others[] = $path;
+	}
+}
+sort($others);
+check($others === ['install/steps/7-finish.php', 'system/libs/pot/OTS_Account.php', 'system/pages/account/create.php'],
+	'no other page saves a password (only the sign-up, the class and the locked installer: ' . implode(', ', $others) . ')');
+$helper = (string)file_get_contents("$root/website/system/functions_custom.php");
+check(str_contains($helper, 'function tibiaot_end_game_logins(int $accountId, string $where): void') && str_contains($helper, 'endAfterPasswordChange'),
+	'the helper (functions_custom.php) calls the library, which never stops a password change');
+
+echo "$passed passed, $failed failed\n";
+exit($failed ? 1 : 0);

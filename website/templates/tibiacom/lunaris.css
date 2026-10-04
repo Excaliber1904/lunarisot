@@ -1824,6 +1824,17 @@ a.lx-ticker__row:hover .lx-ticker__go { border-color: var(--lx-link); }
 .lx-privacy__choice span { display: flex; flex-direction: column; min-width: 0; }
 .lx-privacy__choice b { font-size: 13.5px; }
 .lx-privacy__choice small { color: var(--lx-ink-soft); font-size: 12px; line-height: 1.35; }
+
+/* Account Management: Game Logins (lunaris-site lib/GameLogins.php) */
+.lx-gamelogins { display: grid; gap: 8px; justify-items: start; }
+.lx-gamelogins p { margin: 0; }
+.lx-gamelogins .lx-alert { justify-self: stretch; margin: 0; }
+.lx-gamelogins__lead { color: var(--lx-ink); font-size: 13.5px; line-height: 1.5; }
+.lx-gamelogins__head { margin: 6px 0 0; font-size: 14px; color: var(--lx-ink); }
+.lx-gamelogins__list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.lx-gamelogins__list small { font-size: 12px; }
+.lx-gamelogins__form { display: grid; gap: 6px; justify-items: start; margin-top: 4px; }
+.lx-gamelogins__note { color: var(--lx-ink-soft); font-size: 12.5px; line-height: 1.45; max-width: 60ch; }
 .lx-char__gear {
 	display: grid;
 	grid-template-columns: repeat(3, 50px);

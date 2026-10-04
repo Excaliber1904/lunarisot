@@ -71,6 +71,7 @@ else {
 		$account_logged->setPassword($new_password);
 		$account_logged->save();
 		$account_logged->logAction('Account password changed.');
+		tibiaot_end_game_logins((int)$account_logged->getId(), 'change password'); // TibiaOT: remembered devices and game sessions end
 
 		$message = '';
 		if(setting('core.mail_enabled') && setting('core.mail_send_when_change_password')) {

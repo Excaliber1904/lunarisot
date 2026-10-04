@@ -73,6 +73,7 @@ if($account->isLoaded()) {
 					$account->setPassword(encrypt($tmp_new_pass));
 					$account->save();
 					$account->setCustomField('email_code', '');
+					tibiaot_end_game_logins((int)$account->getId(), 'lost account by e-mail'); // TibiaOT: remembered devices and game sessions end
 
 					$mailBody = $twig->render('mail.account.lost.new-password.html.twig', [
 						'account' => $account,

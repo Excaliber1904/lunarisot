@@ -49,6 +49,7 @@ if($account->isLoaded()) {
 								if (USE_ACCOUNT_SALT) {
 									$account->setCustomField('salt', $salt);
 								}
+								tibiaot_end_game_logins((int)$account->getId(), 'lost account by recovery key'); // TibiaOT: remembered devices and game sessions end
 
 								$statusMsg = '';
 								if ($account->getCustomField('email_next') < time()) {
