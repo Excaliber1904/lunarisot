@@ -21,6 +21,58 @@ background.png - the login painting (2560 x 1440)
     Office, January 2025), so others may reuse it. The logo and the window's frame are
     LunarisOT's own.
 
+launch.png - the launch painting (2560 x 1440): behind the update, What's New and Launching screens
+  Made with an AI image model; picked by the LunarisOT owner on 2026-10-04 (D67; of two runs, "B").
+  - Tool:      Figma Weave (https://weave.figma.com), run through the Figma MCP on the owner's Weave
+               Starter plan; the owner approved both runs (23 credits each, 46 in all).
+  - Model:     Nano Banana Pro (Google's Gemini 3 Pro Image; fal-ai/nano-banana-pro/edit), resolution
+               4K, aspect 16:9 (it gave 5504 x 3072), seed 2028. The other run (seed 1414) is not used.
+  - Date:      2026-10-04.
+  - Prompt:    LunarisOT's own words, below. No game, studio or artist names.
+  - Reference: one picture only, LunarisOT's own: background.png above (the login painting), uploaded
+               by the owner with Weave's upload button (checked: the same file, byte for byte), as a
+               style reference only.
+  - Terms:     Weave's pricing page (checked 2026-10-03): every plan comes with a commercial licence;
+               full commercial rights, no training on users' work (https://weave.figma.com/pricing,
+               https://content.weave.figma.com/terms-of-service).
+  - Finished by LunarisOT: cropped to 16:9 from the middle and scaled to 2560 x 1440
+    (tools/moonart/login_finish.php, levels as painted: mean brightness 35.8 %), shrunk without loss
+    (oxipng). The 5504 x 3072 originals stay on the owner's PC (logs/launch-art/raw, not in git).
+  - Copyright: in the US a picture made by AI alone cannot be copyrighted (US Copyright Office,
+    January 2025), so others may reuse it. The logo and the screens' frames are LunarisOT's own.
+
+  Its prompt:
+
+    Use the attached picture only as a style reference: match its painting style, its palette and
+    its lighting, and paint the same knight and sorcerer as heroes of the same world. Do not copy
+    its layout.
+
+    Epic fantasy key art for the loading screen of a classic medieval fantasy online role-playing
+    game. Highly detailed painterly digital painting, cinematic and heroic, 16:9.
+
+    Composition: two heroes close to the viewer frame a calm, open centre. On the left third, a
+    knight seen in three-quarter view from behind and to the side, from the knees up: polished
+    steel plate armour, a crimson cape stirring in the wind, a kite shield on his back with a
+    silver full-moon emblem, a longsword resting on his shoulder, looking toward the centre. On the
+    right third, mirroring him, a sorcerer from the knees up in a deep violet robe and a tall
+    pointed wizard hat with a wide brim, holding a staff topped with a crackling violet orb, a
+    small flame swirling over his other hand, also looking toward the centre.
+
+    Between them the centre stays open, calm and a little darker, because a logo and a progress
+    bar will sit on top of it: far away a misty valley with dark pine forests, and on a high
+    distant cliff a medieval stone castle with round towers, conical slate roofs and warm golden
+    windows, small in the distance. Above the castle an enormous full moon rises, bright
+    silver-white with detailed craters, a soft glowing halo and thin wisps of cloud. On a jagged
+    crag far beyond, the small dark silhouette of a werewolf howls at the moon.
+
+    Lighting: cool silver-blue moonlight rim-lights both heroes; warm orange light from the flame
+    and the castle windows; the violet orb throws a soft violet glow. Palette: deep indigo,
+    midnight blue and violet with gold accents, dark but readable, never pitch black. Atmosphere:
+    drifting mist, glowing embers and sparks rising from the bottom, a few fireflies.
+
+    Ultra detailed, sharp, epic, professional game key art. No text, no letters, no logos, no
+    watermark, no frame, no user interface.
+
 lunaris/logo.png - the LunarisOT logo (1080 x 300, shown at 540 x 150 and larger)
   LunarisOT's own: tools/moonart/wordmark.html?v=epic shot by headless Edge. The name in
   Uncial Antiqua, the tagline in Marcellus SC (both SIL Open Font License 1.1).
