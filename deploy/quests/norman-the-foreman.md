@@ -10,6 +10,24 @@ Real Tibia name: **Venore Daily Tasks Quest** (TibiaWiki; Quest Log name "Venore
 Norman the Foreman (Sabotage, Maintenance, Pathfinder), each repeatable **20 hours after you were paid for it**, and
 a bonus when all three were paid within 20 hours. Level 0 (15 recommended), free accounts too, rope needed.
 
+## Built (game content chat, 2026-10-04)
+
+Built as designed (PATCHES row "Venore Daily Tasks"; owner: D-VD1 confirmed, the rest to confirm), with these
+differences, all from the review and the tests:
+- **The quest code stands in front of the NPCs' N3 blocks** (`tools/npc-audit/n3-apply.php` rewrites its block just
+  above the FocusModule line on every run), and Scott and Frank read their N3 greeting at the first greeting: placed
+  after the block, a later n3-apply run would have made them greet with the engine's default "Greetings, ...".
+- **The Quest Log never shows the quest completed** (`endStorageId` = the Questline key, which stays 1).
+- The machine messages come after the state change (the engine's "Your questlog has been updated." would replace
+  them on the screen); "about 1 hour" (singular).
+- **The design's test example was off by ten seconds**: payments 72,001 / 36,000 / 10 s ago are 71,991 s apart,
+  under 20 hours, so by the design's own rule the bonus is ready; vdt5 uses 72,011 s for the "too far apart" case.
+- Tests: a summoned corym is a monster's summon (on our Optional PvP world the bot cannot hit a player's summon) and
+  its master is removed only after the check; a rat killed with the job counts nothing; a lost kit is given again.
+- **Looks** (owner rule 2026-10-04: every look researched to the most accurate version): Norman and Scott matched
+  pixel by pixel to TibiaWiki's sprites (`tools/npc-audit/look-match.js`): Norman Citizen 128 116/98/115/114 (Canary
+  had head 59, legs 96), Scott Citizen 128 with both addons 0/81/112/0 (Canary had head 79, legs 93); Frank was right.
+
 ## Sources
 
 - **CipSoft transcripts** (github.com/s2ward/tibia `data/npcs/text/Venore/`): `Norman_The_Foreman.txt` (every job

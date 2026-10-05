@@ -1,6 +1,6 @@
 {
 	"city": "Venore",
-	"note": "N3 batch 2 (deploy/LAUNCH-PLAN.md). Lines from CipSoft's transcripts (github.com/s2ward/tibia, data/npcs/text/Venore) and TibiaWiki (<Name>/Transcripts, sound lists). Left for N4: Norman the Foreman's daily jobs (sabotage, maintenance, pathfinder help; Scott's grind stone and Frank's pathfinder kit belong to them) and Adrenius' Netlios questions (Desert Dungeon). Written by hand: Demonguard (burns whoever talks to him). Rafzan (2026-10-04): CipSoft's talk; his six tasks are the Goblin Merchant quest (deploy/quests/goblin-merchant.md).",
+	"note": "N3 batch 2 (deploy/LAUNCH-PLAN.md). Lines from CipSoft's transcripts (github.com/s2ward/tibia, data/npcs/text/Venore) and TibiaWiki (<Name>/Transcripts, sound lists). Left for N4: Adrenius' Netlios questions (Desert Dungeon). Norman the Foreman's daily jobs (with Scott's grind stone and Frank's pathfinder kit) are the Venore Daily Tasks (deploy/quests/norman-the-foreman.md, 2026-10-04). Written by hand: Demonguard (burns whoever talks to him). Rafzan (2026-10-04): CipSoft's talk; his six tasks are the Goblin Merchant quest (deploy/quests/goblin-merchant.md).",
 	"templates": {
 		"venoreGuard": {
 			"guard": true,
@@ -205,7 +205,7 @@
 		},
 		{
 			"name": "Scott The Scout",
-			"source": "CipSoft transcript (github.com/s2ward/tibia); the grind stone question of the greeting belongs to Norman's jobs (N4)",
+			"source": "CipSoft transcript (github.com/s2ward/tibia); his greeting with the grind stone question is the Venore Daily Tasks' (lib/quests/venore_daily_tasks.lua)",
 			"greet": "Hello, |PLAYERNAME|.",
 			"farewell": "Safe journey, friend. Come back soon.",
 			"keywords": [
@@ -223,7 +223,7 @@
 		},
 		{
 			"name": "Frank The Plank",
-			"source": "CipSoft transcript (github.com/s2ward/tibia); the pathfinder kit question of the greeting belongs to Norman's jobs (N4)",
+			"source": "CipSoft transcript (github.com/s2ward/tibia); his greeting with the pathfinder kit question is the Venore Daily Tasks' (lib/quests/venore_daily_tasks.lua)",
 			"greet": "Hello, friend!",
 			"farewell": "Bye, |PLAYERNAME|.",
 			"keywords": [

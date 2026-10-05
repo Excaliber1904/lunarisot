@@ -1864,7 +1864,19 @@ Storage = {
 				KillDone = 44049,
 				-- 44036 and 44042 unused (each task owns three keys: state, counter, paid time); 44050 free
 			},
-			VenoreDailyTasks = {},
+			VenoreDailyTasks = { -- LunarisOT (2026-10-04): Norman the Foreman's jobs (data-otservbr-global/lib/quests/venore_daily_tasks.lua); 44051-44061
+				Questline = 44051, -- 1 from the first job taken: the quest shows in the Quest Log (stays 1; set again = refresh)
+				Sabotage = 44052, -- 1 running, 2 five killed (report), 3 paid (rests 20 hours)
+				SabotageKills = 44053, -- 0-5
+				SabotageDone = 44054, -- os.time() of the last payment
+				Maintenance = 44055,
+				MaintenanceMachines = 44056, -- bits 1 north saw .. 256 south crane (511 = all nine)
+				MaintenanceDone = 44057,
+				Pathfinder = 44058,
+				PathfinderDelivered = 44059, -- bits: 1 Scott (grind stone), 2 Frank (pathfinder kit)
+				PathfinderDone = 44060,
+				BonusClaimed = 44061, -- os.time() of the last bonus
+			},
 		},
 		U10_10 = { -- update 10.10 - Reserved Storages 44101 - 44300
 			FuryGatesMiniWorldChange = {},
