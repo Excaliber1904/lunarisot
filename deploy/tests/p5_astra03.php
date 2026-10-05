@@ -516,6 +516,25 @@ if (check(count($ranks) === 3 && (int)$member['level'] === 1, "A-05: a test guil
 		check($nick() === 'Moonwatch', 'A-05: the nick form (a POST with its token) still changes it');
 		$live->exec("DELETE FROM `guild_membership` WHERE `player_id` = $charId AND `guild_id` = $guildId");
 	}
+
+	// ---- B-06: each rank's Delete button sends its own form (a form inside the Save All form was dropped) ----
+	$manager = $admin->request('GET', '/guilds?' . http_build_query(['action' => 'manager', 'guild' => $guildName]));
+	$saveAt = strpos($manager, 'action=save_ranks');
+	$saveStart = $saveAt === false ? false : strrpos(substr($manager, 0, $saveAt), '<form');
+	$saveEnd = $saveStart === false ? false : strpos($manager, '</form>', $saveStart);
+	$saveForm = ($saveStart !== false && $saveEnd !== false) ? substr($manager, $saveStart, $saveEnd - $saveStart) : '';
+	check($saveForm !== '' && substr_count($saveForm, '<form') === 1 && str_contains($saveForm, 'name="' . $member['id'] . '_name"'), 'B-06: no form inside the Save All form (which still holds the rank names)');
+	$bad = [];
+	foreach ($ranks as $r) {
+		$id = (int)$r['id'];
+		$own = preg_match('~<form id="delete-rank-' . $id . '" action="[^"]*action=delete_rank" method="post">\s*<input type="hidden" name="csrf_token" value="[0-9a-f]+"\s*/?>\s*<input type="hidden" name="rankid" value="' . $id . '" />\s*</form>~', $manager, $f, PREG_OFFSET_CAPTURE);
+		if (!str_contains($saveForm, '<input type="submit" value="Delete" form="delete-rank-' . $id . '" />') || !$own || $f[0][1] < $saveEnd) {
+			$bad[] = $id;
+		}
+	}
+	check(!$bad, 'B-06: every rank\'s Delete button names its own form (after the Save All form, with the rank and the token)' . ($bad ? ': not for ' . implode(', ', $bad) : ''));
+	$admin->request('POST', '/guilds?' . http_build_query(['guild' => $guildName, 'action' => 'delete_rank']), ['rankid' => (int)$member['id'], 'csrf_token' => $admin->token('/guilds?' . http_build_query(['action' => 'manager', 'guild' => $guildName]))]);
+	check(!(bool)$live->query('SELECT 1 FROM `guild_ranks` WHERE `id` = ' . (int)$member['id'])->fetchColumn(), 'B-06: that form deletes its rank');
 }
 
 // ---- A-06: the texts say when a deleted character's place is free (the game removes it after the server save) ----

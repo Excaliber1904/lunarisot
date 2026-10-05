@@ -102,12 +102,9 @@ Rename, add and delete ranks, pass the leadership to another member, or delete t
 		{% for rank in rank_list %}
 		<tr bgcolor="{{ getStyle(i) }}">
 			<td align="center">{{ rank.getId() }} //
-				<form action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=delete_rank" method="post" style="display: inline;">
-					{{ csrf() }}
-					<input type="hidden" name="rankid" value="{{ rank.getId() }}" />
-
-					<input type="submit" value="Delete" />
-				</form>
+				{# TibiaOT (Astra review 03, B-06): the button sends its own form below the table (form="..."). A form inside
+				   this one was dropped by the browser, so the first rank's Delete sent Save All instead #}
+				<input type="submit" value="Delete" form="delete-rank-{{ rank.getId() }}" />
 			</td>
 			<td>
 				<input type="text" name="{{ rank.getId() }}_name" value="{{ rank.getName() }}" size="35"/>
@@ -136,6 +133,13 @@ Rename, add and delete ranks, pass the leadership to another member, or delete t
 		</tr>
 	</table>
 </form>
+{# each rank's Delete form, outside the Save All form (B-06) #}
+{% for rank in rank_list %}
+<form id="delete-rank-{{ rank.getId() }}" action="{{ getLink('guilds') }}?guild={{ guild.getName() }}&action=delete_rank" method="post">
+	{{ csrf() }}
+	<input type="hidden" name="rankid" value="{{ rank.getId() }}" />
+</form>
+{% endfor %}
 
 {# TibiaOT (wording review W-55): the same rights, in plain words #}
 <h3>Who Can Do What</h3>
