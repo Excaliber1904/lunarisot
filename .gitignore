@@ -37,6 +37,12 @@
 !/server/data-otservbr-global/
 !/server/config.lua.dist
 *.otbm
+# ...except our own map files (D-QC3, Q0 2026-10-05): new areas are separate files in world/custom/ (toggleMapCustom),
+# lunaris-* for LunarisOT's own areas, real-* for pieces of the real game's map; the main map is never edited
+!/server/data-otservbr-global/world/custom/lunaris-*.otbm
+!/server/data-otservbr-global/world/custom/real-*.otbm
+!/deploy/server-overrides/data-otservbr-global/world/custom/lunaris-*.otbm
+!/deploy/server-overrides/data-otservbr-global/world/custom/real-*.otbm
 
 # Website: generated or third-party files
 /website/images/items/

@@ -16,6 +16,13 @@ location = "USA"
 -- World
 worldType = "no-pvp"
 
+-- Custom maps (Q0 quest foundation chat, 2026-10-05; owner D-QC3): new areas are separate map files in
+-- data-otservbr-global/world/custom/ (lunaris-*.otbm for our own areas, real-*.otbm for pieces of the real game's map),
+-- loaded over the main map at startup; the main map is never edited. OTServBR's own custom map (a trading island, an
+-- "Event Room" hub, a casino over the Thais temple) stays off by its '#' file names. Canary reads this only at startup
+-- (a reload does not apply it). The VPS installer still forces it false (its host values win) until it renames those
+-- files too: Phase 6 row in deploy/LAUNCH-PLAN.md.
+toggleMapCustom = true
 -- Game login (client launch chat, 2026-10-04; brief Security 11): real sessions. The login server checks the password
 -- and hands the client a random session key (24 hours); the game login carries only that key, never the password.
 -- Canary and the login server read it at their start: change it with both restarted together.
