@@ -113,9 +113,18 @@ function Player.addVipDaysBought(self, days)
 	end
 end
 
--- adds VIP days after the current VIP time (or from now)
+-- adds VIP days after the current VIP time (or from now). TibiaOT (Astra 02 A-03): one relative update in the database,
+-- as the website's; writing back the cached time (up to a minute old) erased VIP bought on the website meanwhile
 function Player.addVipDays(self, days)
-	return self:setVipUntil(math.max(self:getVipUntil(), os.time()) + days * 86400)
+	local seconds = math.floor((tonumber(days) or 0) * 86400)
+	if seconds <= 0 then
+		return self:getVipUntil()
+	end
+	local accountId = self:getAccountId()
+	db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, %d) + %d WHERE `id` = %d", os.time(), seconds, accountId))
+	vipCache[accountId] = nil
+	self:updateEngineVip() -- (the account's other online character follows at the minute sync)
+	return self:getVipUntil()
 end
 
 function Player.isVip(self)
