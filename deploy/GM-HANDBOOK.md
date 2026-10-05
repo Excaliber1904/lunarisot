@@ -319,7 +319,9 @@ These were looked at on 2026-10-01 and kept; know them before you use the comman
 - `/addachievement` by name fails for names with small words: use the id.
 - The dust commands raise a script error when the amount is missing (harmless; give the amount).
 - `/simraid` holds the server while it simulates (up to 2 seconds): never on the live server.
-- `/reload` is off: restart the server to load script changes.
+- `/reload` is off: restart the server to load script changes. A change in `config.lua` also needs a restart for the
+  settings read only at startup (the ports, `ip`, `authType`, the database settings, `toggleMapCustom`, the depot
+  settings, the map's name): a config reload keeps their old values (`deploy/tests/p6_config_reload.ps1`).
 
 ## Helping players
 
