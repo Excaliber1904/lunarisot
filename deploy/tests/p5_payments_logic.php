@@ -1160,6 +1160,141 @@ $waited = microtime(true) - $t;
 check($done() && $waited >= 1.0 && !locked($x3) && $bans($x3) === 0 && (int)one('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `locked` = 1', [$x3]) === 0,
 	sprintf('A-16: an admin unlocks while a chargeback that locks is being saved: the unlock waits for it (%.1f s) and lifts that lock too (it left a ban no payment held)', $waited));
 
+// ================================================================================================ Astra 02, round 3
+$packRevoked = static fn(int $paymentId): int => (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$paymentId]);
+$activePacks = static fn(int $account): int => (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$account]);
+
+echo "Astra 02 A-25: a buyer's cancel that waited for a refund does not overwrite it\n";
+$y1 = account();
+$o = order($y1, 'stripe', 'p250');
+$done = $holder([ // a refund that came before the payment's event: it holds the order, then closes it
+	"SELECT `id` FROM `lunaris_payments` WHERE `id` = {$o['id']} FOR UPDATE",
+	"UPDATE `lunaris_payments` SET `status` = 'refunded', `refunded_cents` = `amount_cents`, `note` = 'refunded before it was credited' WHERE `id` = {$o['id']}",
+]);
+Payments::handleReturn($y1, $o['order_ref'], ['order' => $o['order_ref'], 'cancel' => '1']);
+$statusAfter = payment((int)$o['id'])['status'];
+[, $result] = $completed($o, 'pi_p5_a25_' . bin2hex(random_bytes(6)));
+check($done() && $statusAfter === 'refunded' && $result === 'ignored' && coins($y1) === 0,
+	"the buyer cancels while a refund before the payment is being saved: the order stays refunded ({$statusAfter}), and the late payment event credits nothing (it became cancelled, then credited 250)");
+$o = order($y1, 'stripe', 'p250');
+$db->prepare("UPDATE `lunaris_payments` SET `status` = 'cancelled', `refunded_cents` = `amount_cents` WHERE `id` = ?")->execute([$o['id']]);
+[, $result] = $completed($o, 'pi_p5_a25b_' . bin2hex(random_bytes(6)));
+check($result === 'ignored' && coins($y1) === 0, 'a payment event for an order whose refunds cover it credits nothing, whatever its status says');
+
+echo "Astra 02 A-26: a refund while a held payment is disputed is recorded\n";
+$y2 = account();
+paidStripe($y2, 'f_crescent');
+$held = order($y2, 'stripe', 'f_crescent');
+$completed($held, 'pi_p5_a26_' . bin2hex(random_bytes(6))); // a second copy: held for review
+$dispute(payment((int)$held['id']), 'dp_p5_70');
+[, $result] = $stripeRefund(payment((int)$held['id']), (int)$held['amount_cents']);
+$afterRefund = payment((int)$held['id']);
+check($result === 'refunded' && $afterRefund['status'] === 'chargeback' && (int)$afterRefund['refunded_cents'] === (int)$held['amount_cents'],
+	'held for review, disputed, then refunded in full: the refund is recorded, the dispute kept (it was "ignored" and lost)');
+$close(payment((int)$held['id']), 'dp_p5_70', 'won');
+$heldAfter = payment((int)$held['id']);
+check($heldAfter['status'] === 'refunded' && !Payments::canAdminRefund($heldAfter), 'the dispute won: refunded, so the panel offers no second refund (it went back to review)');
+$held2 = order($y2, 'stripe', 'f_crescent');
+$completed($held2, 'pi_p5_a26b_' . bin2hex(random_bytes(6)));
+$dispute(payment((int)$held2['id']), 'dp_p5_71');
+$stripeRefund(payment((int)$held2['id']), 999);
+$close(payment((int)$held2['id']), 'dp_p5_71', 'won');
+$held2 = payment((int)$held2['id']);
+check($held2['status'] === 'review' && (int)$held2['refunded_cents'] === 999 && Payments::canAdminRefund($held2), 'part refunded instead: back in review with the $9.99 counted, the rest refundable');
+
+echo "Astra 02 A-27: an unlock also forgives a refund's shortfall still inside a dispute\n";
+$y3 = account();
+$p27 = paidStripe($y3, 'p250');
+setCoins($y3, 0); // all 250 spent
+$dispute(payment((int)$p27['id']), 'dp_p5_72');
+$stripeRefund(payment((int)$p27['id']), 500); // $5 while disputed: nothing to take yet
+check(locked($y3) && (int)payment((int)$p27['id'])['refund_coins'] === 0, "Astra's case: all spent, disputed, \$5 refunded during the dispute: locked, the refund not counted yet");
+Payments::adminUnlock($y3, ADMIN);
+check(!locked($y3) && str_contains((string)one("SELECT `note` FROM `lunaris_coin_ledger` WHERE `account_id` = ? AND `reason` = 'unlock' ORDER BY `id` DESC LIMIT 1", [$y3]), '126 coins of refunds made during open disputes forgiven'),
+	'an admin unlocks: the ledger says the 126 of that refund are forgiven too');
+[, $result] = $close(payment((int)$p27['id']), 'dp_p5_72', 'won');
+check($result === 'dispute_won' && !locked($y3) && coins($y3) === 0, 'the dispute won: still unlocked (it locked again for 126), nothing given back');
+$y3b = account();
+$p27b = paidStripe($y3b, 'p250');
+setCoins($y3b, 150); // 100 spent: the dispute recovers 150
+$dispute(payment((int)$p27b['id']), 'dp_p5_73');
+$stripeRefund(payment((int)$p27b['id']), 500);
+Payments::adminUnlock($y3b, ADMIN);
+$close(payment((int)$p27b['id']), 'dp_p5_73', 'won');
+check(!locked($y3b) && coins($y3b) === 24, sprintf('when the dispute recovered 150: the refund keeps its 126 of them and 24 come back (%d), no refunded money returned as Lunari', coins($y3b)));
+
+echo "Astra 02 A-28: a held pack stays refundable after a part refund\n";
+$y4 = account();
+$q1 = paidStripe($y4, 'f_halfmoon');
+$dispute($q1, 'dp_p5_74');
+$q2 = paidStripe($y4, 'f_halfmoon');
+$close(payment((int)$q1['id']), 'dp_p5_74', 'won'); // held: the account bought it again
+$stripeRefund(payment((int)$q1['id']), 2000);
+$q1 = payment((int)$q1['id']);
+$refusal = '';
+try {
+	Payments::adminRefund((int)$q1['id'], ADMIN, true);
+} catch (UserError $ex) {
+	$refusal = $ex->getMessage();
+}
+check($q1['status'] === 'review' && $refusal === '' && payment((int)$q1['id'])['status'] === 'refunded' && $activePacks($y4) === 1 && $packRevoked((int)$q2['id']) === 0,
+	"the held copy part refunded, then the rest in the panel: refunded, the other copy's pack stays (it became part refunded and the panel refused: \"{$refusal}\")");
+
+echo "Astra 02, round 3's question: whichever copy is refunded, the account keeps one pack\n";
+$y5 = account();
+$r1 = paidStripe($y5, 'f_crescent');
+$dispute($r1, 'dp_p5_75');
+$r2 = paidStripe($y5, 'f_crescent');
+$close(payment((int)$r1['id']), 'dp_p5_75', 'won');
+check(str_contains(payment((int)$r1['id'])['note'], 'refund this one'), 'the held copy says which to refund');
+$stripeRefund(payment((int)$r2['id']), (int)$r2['amount_cents']); // the other copy refunded instead (the panel, or the buyer's provider)
+$r1 = payment((int)$r1['id']);
+check($r1['status'] === 'paid' && $packRevoked((int)$r1['id']) === 0 && $packRevoked((int)$r2['id']) === 1 && $activePacks($y5) === 1,
+	'the other copy refunded instead: the held one comes back (paid, its pack active), one pack (it had none)');
+
+echo "Astra 02 B-10: two lifecycle chains, every step checked\n";
+// the game's delivery at the launch, as founder.lua's deliverAccountPart does it (one statement, the refunded share held back)
+$deliver = static function (int $paymentId) use ($db): void {
+	$now = time();
+	$share = 'LEAST(f.`coins`, CEIL(f.`coins` * COALESCE(p.`refunded_cents`, 0) / GREATEST(1, COALESCE(p.`amount_cents`, 1))))';
+	$db->exec("UPDATE `lunaris_founders` f JOIN `accounts` a ON a.`id` = f.`account_id` LEFT JOIN `lunaris_payments` p ON p.`id` = f.`payment_id`
+		SET f.`delivered_at` = {$now}, p.`coins_credited` = f.`coins`, p.`refund_coins` = {$share}, a.`coins` = a.`coins` + f.`coins` - {$share},
+			a.`vip_until` = GREATEST(a.`vip_until`, {$now}) + f.`vip_days` * 86400, a.`vip_days_bought` = a.`vip_days_bought` + f.`vip_days`
+		WHERE f.`payment_id` = {$paymentId} AND f.`delivered_at` = 0 AND f.`revoked` = 0");
+};
+$bought = static fn(int $a): int => (int)one('SELECT `vip_days_bought` FROM `accounts` WHERE `id` = ?', [$a]);
+$near = static fn(int $seconds, int $days): bool => abs($seconds - $days * 86400) <= 5;
+$state = static function (int $a, array $p, array $want) use ($vipLeft, $bought, $packRevoked, $near): bool {
+	$p = payment((int)$p['id']);
+	return coins($a) === $want['coins'] && $p['status'] === $want['status'] && (int)$p['refunded_cents'] === $want['refunded'] && (int)$p['refund_coins'] === $want['refund_coins']
+		&& (int)$p['refund_short'] === 0 && locked($a) === false && $packRevoked((int)$p['id']) === $want['revoked'] && $near($vipLeft($a), $want['vip']) && $bought($a) === $want['bought'];
+};
+$c1 = account();
+$fm = paidStripe($c1, 'f_fullmoon'); // $99.99: 2,700 Lunari and 30 days of VIP, not delivered before the launch
+$dispute($fm, 'dp_p5_76');
+$s1 = $state($c1, $fm, ['coins' => 0, 'status' => 'chargeback', 'refunded' => 0, 'refund_coins' => 0, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+$stripeRefund(payment((int)$fm['id']), 5000);
+$s2 = $state($c1, $fm, ['coins' => 0, 'status' => 'chargeback', 'refunded' => 5000, 'refund_coins' => 0, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+$close(payment((int)$fm['id']), 'dp_p5_76', 'won');
+$s3 = $state($c1, $fm, ['coins' => 0, 'status' => 'part_refunded', 'refunded' => 5000, 'refund_coins' => 0, 'revoked' => 0, 'vip' => 0, 'bought' => 0]);
+$deliver((int)$fm['id']); // 1,351 of the 2,700 held back (the refunded $50)
+$s4 = $state($c1, $fm, ['coins' => 1349, 'status' => 'part_refunded', 'refunded' => 5000, 'refund_coins' => 1351, 'revoked' => 0, 'vip' => 30, 'bought' => 30]);
+$stripeRefund(payment((int)$fm['id']), 9999);
+$s5 = $state($c1, $fm, ['coins' => 0, 'status' => 'refunded', 'refunded' => 9999, 'refund_coins' => 2700, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+check($s1 && $s2 && $s3 && $s4 && $s5, sprintf('an undelivered Full Moon: dispute (%s), \$50 refunded (%s), won (%s), delivered at the launch (%s), refunded in full (%s)',
+	...array_map(static fn(bool $ok): string => $ok ? 'ok' : 'WRONG', [$s1, $s2, $s3, $s4, $s5])));
+[$c2, $dp] = $deliveredWithVip(10 * 86400); // delivered, 2,700 Lunari there, 10 days of VIP left
+$dispute($dp, 'dp_p5_77');
+$t1 = $state($c2, $dp, ['coins' => 0, 'status' => 'chargeback', 'refunded' => 0, 'refund_coins' => 0, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+$stripeRefund(payment((int)$dp['id']), 5000);
+$t2 = $state($c2, $dp, ['coins' => 0, 'status' => 'chargeback', 'refunded' => 5000, 'refund_coins' => 0, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+$close(payment((int)$dp['id']), 'dp_p5_77', 'won');
+$t3 = $state($c2, $dp, ['coins' => 1349, 'status' => 'part_refunded', 'refunded' => 5000, 'refund_coins' => 1351, 'revoked' => 0, 'vip' => 10, 'bought' => 30]);
+$stripeRefund(payment((int)$dp['id']), 9999);
+$t4 = $state($c2, $dp, ['coins' => 0, 'status' => 'refunded', 'refunded' => 9999, 'refund_coins' => 2700, 'revoked' => 1, 'vip' => 0, 'bought' => 0]);
+check($t1 && $t2 && $t3 && $t4, sprintf('a delivered Full Moon with 10 VIP days left: dispute (%s), \$50 refunded (%s), won: 1,349 back and the 10 days (%s), refunded in full (%s)',
+	...array_map(static fn(bool $ok): string => $ok ? 'ok' : 'WRONG', [$t1, $t2, $t3, $t4])));
+
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";
 if ($failed > 0) {

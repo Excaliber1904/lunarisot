@@ -469,9 +469,10 @@ final class Payments
 			return null;
 		}
 		if (!empty($query['cancel'])) {
-			if ($payment['status'] === 'pending') {
-				self::setStatus((int)$payment['id'], 'cancelled', 'cancelled by the buyer');
-			}
+			// only while it is still pending in the database: a webhook may have changed it since the read above (Astra 02
+			// A-25: a refund that came before its payment was overwritten with "cancelled", and the late payment then credited)
+			self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'cancelled', `note` = 'cancelled by the buyer', `updated_at` = ? WHERE `id` = ? AND `status` = 'pending'")
+				->execute([time(), (int)$payment['id']]);
 		} elseif ($payment['status'] === 'pending') {
 			$provider = self::provider($payment['provider']);
 			try {
@@ -650,6 +651,9 @@ final class Payments
 				if (in_array($p['status'], ['refunded', 'chargeback'], true)) {
 					return ['ignored', 'payment is ' . $p['status']];
 				}
+				if ((int)$p['refunded_cents'] >= (int)$p['amount_cents']) {
+					return ['ignored', 'payment is refunded already']; // whatever its status says (Astra 02 A-25)
+				}
 				if ($event['amount_cents'] !== (int)$p['amount_cents'] || strtoupper((string)$event['currency']) !== $p['currency']) {
 					self::setStatus($id, 'review', sprintf('amount mismatch: paid %s %s, order %s %s', $event['amount_cents'] ?? '?', $event['currency'] ?? '?', $p['amount_cents'], $p['currency']));
 					return ['amount_mismatch', 'paid amount differs from the order: needs review'];
@@ -692,8 +696,9 @@ final class Payments
 				if ($credited === 0) {
 					if ($pack !== null && self::founderRow($id) !== null) {
 						// during an open dispute the payment stays 'chargeback', as a credited one does below, so the won
-						// dispute still finds its dispute and gives the pack back (Astra 02 A-14)
-						$status = $p['status'] === 'chargeback' ? 'chargeback' : ($full ? 'refunded' : 'part_refunded');
+						// dispute still finds its dispute and gives the pack back (Astra 02 A-14); one held for review stays
+						// there through a part refund, so support can still refund the rest in the panel (A-28)
+						$status = $p['status'] === 'chargeback' ? 'chargeback' : ($full ? 'refunded' : ($p['status'] === 'review' ? 'review' : 'part_refunded'));
 						self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')
 							->execute([$status, $refunded, time(), $id]);
 						// a part refund: the game holds back the refunded share of the pack's Lunari at the delivery (founder.lua;
@@ -713,6 +718,12 @@ final class Payments
 						}
 						self::db()->prepare('UPDATE `lunaris_payments` SET `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')->execute([$refunded, time(), $id]);
 						return ['ignored', 'part refunded while in review: support decides'];
+					}
+					// disputed while held for review (A-13: nothing credited): the refund is recorded, so the won dispute and
+					// the panel know it (Astra 02 A-26: it was lost, and the panel offered the refund again)
+					if ($p['status'] === 'chargeback') {
+						self::db()->prepare('UPDATE `lunaris_payments` SET `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')->execute([$refunded, time(), $id]);
+						return ['refunded', 'refund recorded during its dispute (nothing was credited)'];
 					}
 					return ['ignored', 'nothing was credited'];
 				}
@@ -831,17 +842,19 @@ final class Payments
 				$note = $p['note'];
 				$hasPack = $pack !== null && self::founderRow($id) !== null;
 				if ($credited === 0 && !$hasPack) {
-					// nothing was ever credited and there is no pack: it was held for review when the dispute came (A-13)
-					$status = 'review';
+					// nothing was ever credited and there is no pack: it was held for review when the dispute came (A-13), and
+					// goes back there unless the refunds since cover it (Astra 02 A-26)
+					$status = (int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'review';
 				} elseif ($hasPack && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
 					// the pack is theirs again, unless the account bought it again meanwhile: each pack once per account, so
-					// this payment goes to review and support refunds one of the two (Astra 02 A-21)
+					// this payment goes to review and support refunds it (Astra 02 A-21; if the other copy goes instead, by a
+					// refund or a dispute, this one comes back: restoreHeldCopy)
 					$other = self::otherActivePack($account, (string)$p['package_id'], $id);
 					if ($other === false) {
 						self::setFounderRevoked($id, false);
 					} else {
 						$status = 'review';
-						$note = "dispute won, but the account bought this pack again (payment {$other}): refund one of them";
+						$note = "dispute won, but the account bought this pack again (payment {$other}): refund this one (if {$other} goes instead, this pack comes back)";
 					}
 				}
 				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `note` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
@@ -1002,6 +1015,36 @@ final class Payments
 			$time = $seconds >= 86400 ? round($seconds / 86400, 1) . ' days' : round($seconds / 3600, 1) . ' hours';
 			self::record($account, 0, $paymentId, 'founder', ($revoked ? 'removed ' : 'gave back ') . "{$time} of VIP ({$row['name']} Founder pack)", null, '', false);
 		}
+		if ($revoked) {
+			self::restoreHeldCopy((int)$row['account_id'], (string)$row['pack'], $paymentId);
+		}
+	}
+
+	/**
+	 * A copy of this pack held for review because the account bought the pack again while its dispute was open (A-21:
+	 * its Founder row revoked, the payment in review) comes back when the account has just lost its other copy, by a
+	 * refund or a dispute: so whichever copy support (or the buyer's provider) refunds, the account keeps one pack (Astra
+	 * 02, round 3's question). A second paid copy held under D79 (2) has no Founder row and is not touched.
+	 */
+	private static function restoreHeldCopy(int $accountId, string $pack, int $lostPaymentId): void
+	{
+		if (self::otherActivePack($accountId, $pack, $lostPaymentId) !== false) {
+			return; // the account still has a copy
+		}
+		$stmt = self::db()->prepare("SELECT p.`id`, p.`refunded_cents` FROM `lunaris_founders` f JOIN `lunaris_payments` p ON p.`id` = f.`payment_id`
+			WHERE f.`account_id` = ? AND f.`pack` = ? AND f.`revoked` = 1 AND f.`payment_id` <> ? AND p.`status` = 'review' AND p.`refunded_cents` < p.`amount_cents`
+			ORDER BY p.`id` LIMIT 1 FOR UPDATE");
+		$stmt->execute([$accountId, $pack, $lostPaymentId]);
+		$held = $stmt->fetch(\PDO::FETCH_ASSOC);
+		if (!$held) {
+			return;
+		}
+		$heldId = (int)$held['id'];
+		self::setFounderRevoked($heldId, false);
+		$status = (int)$held['refunded_cents'] > 0 ? 'part_refunded' : 'paid';
+		self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `note` = ?, `updated_at` = ? WHERE `id` = ?')
+			->execute([$status, "pack restored: the account's other copy (payment {$lostPaymentId}) was refunded or disputed", time(), $heldId]);
+		self::record($accountId, 0, $heldId, 'founder', "Founder pack restored: payment {$lostPaymentId}, the other copy, was refunded or disputed", null, '', false);
 	}
 
 	/** VIP bought on the website with coins. @return array{vip_until: int, balance: int} */
@@ -1196,7 +1239,7 @@ final class Payments
 
 	/**
 	 * Lifts the payment lock for good: the ban goes, no payment holds it, and what their refunds still missed is forgiven
-	 * (Astra 02 A-15). One transaction that locks the account's payments first, the order an event takes, so a refund or
+	 * (Astra 02 A-15), also the shortfall of a refund still inside an open dispute (A-27). One transaction that locks the account's payments first, the order an event takes, so a refund or
 	 * dispute landing at the same moment comes wholly before or after it (A-16: it could keep a ban no payment held).
 	 */
 	public static function adminUnlock(int $accountId, int $adminId): void
@@ -1204,13 +1247,30 @@ final class Payments
 		$db = self::db();
 		$db->beginTransaction();
 		try {
-			$stmt = $db->prepare('SELECT `id` FROM `lunaris_payments` WHERE `account_id` = ? FOR UPDATE');
+			$stmt = $db->prepare('SELECT `id`, `status`, `coins_credited`, `amount_cents`, `refunded_cents`, `refund_coins`, `dispute_coins`, `dispute_short` FROM `lunaris_payments` WHERE `account_id` = ? FOR UPDATE');
 			$stmt->execute([$accountId]);
-			$stmt->fetchAll();
+			$forgiven = 0;
+			foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $p) {
+				// a refund made while a dispute is open takes nothing (the dispute took the coins) and finds its shortfall only
+				// when the dispute is won: that part is forgiven now too, as far as the dispute's recovered coins won't cover
+				// it (counted as accounted), so the win neither locks again nor gives back coins of refunded money; refunds
+				// after the unlock still count (Astra 02 A-27)
+				$credited = (int)$p['coins_credited'];
+				if ($p['status'] !== 'chargeback' || $credited === 0 || (int)$p['refunded_cents'] === 0) {
+					continue;
+				}
+				$share = min($credited, (int)ceil($credited * (int)$p['refunded_cents'] / max(1, (int)$p['amount_cents'])));
+				$latent = max(0, $share - (int)$p['refund_coins'] - ((int)$p['dispute_coins'] - (int)$p['dispute_short']));
+				if ($latent > 0) {
+					$db->prepare('UPDATE `lunaris_payments` SET `refund_coins` = `refund_coins` + ? WHERE `id` = ?')->execute([$latent, $p['id']]);
+					$forgiven += $latent;
+				}
+			}
 			self::unlockAccount($accountId);
 			$db->prepare('UPDATE `lunaris_payments` SET `locked` = 0, `refund_short` = 0, `updated_at` = ? WHERE `account_id` = ? AND (`locked` = 1 OR `refund_short` > 0)')->execute([time(), $accountId]);
-			$db->prepare("INSERT INTO `lunaris_coin_ledger` (`account_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, 0, ?, 'unlock', 'payment lock lifted', ?, ?)")
-				->execute([$accountId, self::balance($accountId), $adminId, time()]);
+			$note = 'payment lock lifted' . ($forgiven > 0 ? ", and {$forgiven} coins of refunds made during open disputes forgiven" : '');
+			$db->prepare("INSERT INTO `lunaris_coin_ledger` (`account_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, 0, ?, 'unlock', ?, ?, ?)")
+				->execute([$accountId, self::balance($accountId), $note, $adminId, time()]);
 			$db->commit();
 		} catch (\Throwable $e) {
 			if ($db->inTransaction()) {
