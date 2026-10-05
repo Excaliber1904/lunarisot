@@ -442,6 +442,12 @@ Real-Tibia restoration continues every week beside this (Track A P2/P3), and bot
 - Existing looks only; a new name, stats inside the band's envelope (section 8), loot from existing item ids with
   known NPC prices; no new Bestiary or Bosstiary race ids (they would show blank in the Standard Client); kills that
   matter are tracked by our own code (Hall of Fame, Moon Hunts).
+- **They must not look like the usual creatures** (owner, 2026-10-05): a LunarisOT creature or boss is recognisable as part
+  of a unique mission, still without new sprites. Ways inside the 15.11 client: a humanoid outfit with its own colours
+  and addons (head/body/legs/feet), a rarely seen look (a creature, outfit or mount not met in that area or level band,
+  or one the client has but our map does not use), an item look (`lookTypeEx`), a mount under an outfit, and a
+  repeating magic effect around it. Never the exact look and colours of a normal creature; each design shows its
+  looks to the owner as renders (`tools/npc-audit/outfitserver`) before building.
 - Bosses use `BossLever` (cooldown 20 h, finales 44 h to 14 days), reward chests, and real mechanics (phases, adds,
   positioning), never just a bigger health bar.
 
@@ -690,8 +696,8 @@ Recommended options first. 🛑 = needs your answer before the chat that depends
 | D-QC3 🛑 | Map rule | Allow new areas and missing real areas as **separate map files** in `world/custom` (never the main map); switch `toggleMapCustom` on with OTServBR's add-on disabled; our map files added to git |
 | D-QC4 🛑 | Download Canary's Map Editor v4.0 | Yes: github.com/opentibiabr/remeres-map-editor, Windows zip 130 MB, freeware (local use only), to `tools/rme-4.0/` |
 | D-QC5 | Missing real areas | Cut them from Crystal Server's map where complete and compatible, verified square by square; otherwise rebuild by hand or defer |
-| D-QC6 🛑 | Custom sprites/outfits | Not before launch; decide in January about a pixel artist for exclusive outfits/mounts (needs modified assets in both clients and an update path) |
-| D-QC7 | Custom creatures | Existing looks, new names and stats; no new Bestiary/Bosstiary entries |
+| D-QC6 | Custom sprites/outfits | **Confirmed (owner, 2026-10-05):** not now; custom sprites yes in the future (decide later about a pixel artist for exclusive outfits/mounts; needs modified assets in both clients and an update path) |
+| D-QC7 | Custom creatures | Existing looks, new names and stats; no new Bestiary/Bosstiary entries. **Owner, 2026-10-05:** they must look different from the usual creatures so a mission of ours feels unique (own outfit colours/addons, rarely seen looks, item looks, mounts, effects; section 5.6) |
 | D-QC8 | Rewards policy | Earned only; never above real best-in-slot; no coin-only cosmetics or real quests' rewards; gold capped and once per account |
 | D-QC9 🛑 | Flagship story | "The Almanac of the Dark Orders" (130-250, Drefia, sequel to An Ancient Feud) first; "The Silent Totem" (60-160, Carlin) in January |
 | D-QC10 | Titles | Allow one small engine diff (D65) so our quests can give LunarisOT titles; otherwise achievements only |
