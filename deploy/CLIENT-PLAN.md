@@ -32,9 +32,9 @@ Legend: **Have** / **Part** / **No**. "How hard" assumes Lua, settings and pictu
 
 | Feature | RubinOT (RTC) | Lunaris Client today | Official 15.11 (our package) | How hard for us | Licence risk | Worth it for players |
 |---|---|---|---|---|---|---|
-| Installer (Setup.exe, Start menu, uninstall) | Have (374 MB setup) | No: a zip to unpack | No: a zip | Medium (Inno Setup, a free tool) | none | High: players expect it |
-| Updates itself | Have (launcher) | No (OTClient's updater module is off) | No | Medium (our website answers the updater, HTTPS) | none | **Very high**: every fix reaches every player at once |
-| Signed program (no "unknown publisher" warning) | Signed launcher (assumed) | No | No (our patch breaks CipSoft's signature) | Money: a code-signing certificate, $140-400 a year | none | High: Windows 11 Smart App Control blocks unsigned programs |
+| Installer (Setup.exe, Start menu, uninstall) | Have (374 MB setup) | **Have** (client launch chat, 2026-10-04): a per-user Setup.exe (Inno Setup, no admin rights, Start menu, uninstall; test 17/17); the zip stays | No: a zip | Medium (Inno Setup, a free tool) | none | High: players expect it |
+| Updates itself | Have (launcher) | **Have** (client launch chat, 2026-10-04): our own signed updater (every file by SHA-256, all or nothing, never back to an older version, Repair Files) and What's New once per release; update suite 25/25 | No | Medium (our website answers the updater, HTTPS) | none | **Very high**: every fix reaches every player at once |
+| Signed program (no "unknown publisher" warning) | Signed launcher (assumed) | Not yet: Microsoft Artifact Signing chosen (D72, $9.99 a month), the owner's set-up | No (our patch breaks CipSoft's signature) | Money: a code-signing certificate, $140-400 a year | none | High: Windows 11 Smart App Control blocks unsigned programs |
 | Needs extra Windows downloads | not listed | **Nothing** (everything built in) | Visual C++ x64 runtime | - | - | Lunaris Client: install-free |
 | Anti-cheat | Kernel driver (Windows 10/11 only; broke Mac/Linux players) | None: its scripts are plain files | BattlEye | C++ and money | - | Our answer stays server-side (D22) |
 | Developer tools shown to players | No | **Yes**: a Lua terminal (Ctrl+T, runs any script), an interface editor | No | Easy: leave them out | none | Removing them closes an easy door to scripts |
@@ -146,8 +146,11 @@ out, 120-140 ms ping for US players.
    window and art (the real wheel's icons by owner D56), our own exact parser of the wheel message, presets, the
    Fragment Workshop, and 35 fixes to Canary's own wheel code (D54, D55). The wheel suite tests it against the server
    (client 51/51, server 29/29). Still open: the owner's look, the phone test by touch.
-2. **It updates itself** (OTClient's updater against our website), so a fix reaches every player at once.
-3. **An installer** and, before launch, a **code-signing certificate** (owner).
+2. **It updates itself** (OTClient's updater against our website), so a fix reaches every player at once. **Built**
+   (client launch chat, 2026-10-04): our own signed updater in place of OTClient's (ee1c71b3, c69e2183); the first
+   signed stable release goes up with the VPS.
+3. **An installer** and, before launch, a **code-signing certificate** (owner). **The installer is built** (27a49fe0,
+   test 17/17); the signing is D72, the owner's set-up.
 4. **The small gaps closed**: developer tools out, boosted creature, Cyclopedia details, the report window, the login
    screen's news and hints, the font error, zip paths.
 5. **Tested like the official client**: the feasibility run grows with every fix (market offer added today).
@@ -164,15 +167,21 @@ out, 120-140 ms ping for US players.
 | Helper 2 (D43): heal slots with priorities, food, gold, pause key, training, reconnect, skin/stake, auto-target, Caster; off in protection zones and after 5 minutes idle; then D48: window key, drag and drop, cures, amulet, magic shield, mana training, setups, alerts, attack key | done; **signed off by the owner 2026-10-03** (more features may come later; rules D46, window and defaults D47, additions D48; the phone test open) | bd27689f, 6dbe5b57, e12083ff, d51e81a6, cbca3ba2, e07311c0, b291fbf4, e565be50, f780f9d5, 952ef446, 38d8f729, aec688ae; D48: c27311f4, 6c2b2517, 8d0d19cf, c569cefd | Helper suite client 64/64, server 34/34 (`logs/helper-suite-20261003-004548`); `p4_helper_data` 33/33; `p4_helper_syntax` 7/7; feasibility run 42/42, 0 client errors (`logs/otc-feasibility-20261003-005623`); `p4_android_apk.ps1` 26/26 each; overview `logs/helper2-d48/helper-d48-overview.png` |
 | Wheel of Destiny and Gem Atelier (our own window and art) | done in the wheel chat (2026-10-03, D52 with D54-D57); owner's look and the phone test open (tracker Phase 4) | the `feat(wheel)`/`fix(wheel)` commits of 2026-10-03 (eec1ee84 to 7494a1e8), engine df18d611, d108e2b5, 3b786649, then the quality pass | wheel suite client 51/51, server 29/29 (`logs/wheel-suite-20261003-*`); `p4_wheel_data` 19/19, `p4_wheel_codec` 45/45, `p4_wheel_engine` 6/6; feasibility run's wheel step on the real window |
 | Login screen art: the AI painting, the gold logo, embers, the moon icons (D52 parts 2 and 3, D58) | done in the wheel chat (2026-10-03, the owner's picks); the owner's look with Phase 4's sign-off | 24a4abd2 | login screen pictures at 1020x644, 1280x800, 1920x1080, maximized and the phone layout, 0 client errors each (`logs/ai-login/final-*.png`); feasibility run 42 of 42, 0 client log errors (`logs/otc-feasibility-20261003-193927`) |
-| Updates itself (OTClient's updater, our website, HTTPS) | todo | | |
-| Installer (Inno Setup 6.7.3) | todo | | |
+| Updates itself (OTClient's updater, our website, HTTPS) | done in the client launch chat (2026-10-04) as our own signed updater (brief A, D74), with What's New and Repair Files; the first signed stable release with the VPS | ee1c71b3, 27a49fe0, c69e2183 | update suite 25/25, takeover-run 9/9, rsa-test, unicode-path |
+| Installer (Inno Setup 6.7.3) | done (client launch chat, 2026-10-04: per user, no admin rights); the players' Setup is built with the stable release and signed once D72 is set up | 27a49fe0, c69e2183 | installer test 17/17 |
 | Whole-world minimap with marks | todo | | |
-| DirectX option (OTClient 4.1's DirectX build) | todo | | |
+| DirectX option (OTClient 4.1's DirectX build) | later, as an opt-in (D74) | | |
 | Hunt guide | todo | | |
 | Equipment presets | todo | | |
 | Downloads page (requirements per download, what each is for, "If it does not start") | todo | | |
-| Android: what phones miss + the phone test steps | todo | | |
+| Android: what phones miss + the phone test steps | paused (owner D66, 2026-10-04) | | |
 | D31: "Recommended" moves to the Lunaris Client once the wheel and self-update pass | done (D59, 2026-10-03: the owner switched it once the wheel worked; the self-update stays a todo) | see git log | `p4_downloads_page` 30/30, page-check of /downloads at 1280 and 375 px |
+
+**Also built in the client launch chat (2026-10-04):** our own game login key and real sessions with "Remember Me on
+This Device" (b75a3278, 4273bf89); the launch screens, login screen and character list in LunarisOT's own look (D67,
+D68: 888b15d5, 9534ac0a, c5e24bd5, 1997ad69, c9fe8ecc); English only (D69, b8ca2b3c); the Options window (D70, D71:
+1ab5803d); our own exe (D73: C1-C7, OpenAL Soft as a DLL) and problem and crash reports (27a49fe0); the security
+review's fixes (c69e2183). Details: the tracker's "Client launch and settings" row and PATCHES.
 
 Not built (owner): party healing. For later chats (tracker rows): crash compensation, opt-in PvP events (Duelling
 Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosmetic-only seasonal pass.
@@ -230,6 +239,17 @@ Arenas chat), website trust (two-factor login, polls, weekly changelog), a cosme
     handler connected there misses what the server sends at login (the forge's data message: the window showed the
     default dust limit until a forge was used). **Fixed for the forge** (its data handler connects at module load);
     other modules that rely on login messages may have the same gap (none seen).
+20. (Client launch chat, 2026-10-04) OTClient keeps one OpenSSL RSA object, and OpenSSL keeps the table of the first key
+    it used: the update check's key in `g_crypt` made every later game login fail. **Fixed**: the update signature is
+    checked in Lua (`client_launch/rsa.lua`; `feasibility/rsa-test.ps1`).
+21. (Client launch chat) IX reports download progress on every pass, data or not, and OTClient passes it to Lua every
+    100 ms: a watchdog for a quiet download must watch the percentage. **Fixed** (`client_launch/feed.lua`; the update
+    suite's stall case).
+22. (Client launch chat) vcpkg builds its libraries under the user folder, so our exe and OpenAL32.dll named the build
+    PC's Windows account, and a player's minidump holds the player's. **Fixed** (build-otc writes "x" over it; the
+    report module takes it out of the dump); cleaner later: vcpkg outside the user folder.
+23. (Client launch chat) The options suite's check A needs a wall next to Bot Tester 9 and is skipped when the character
+    was left in the open (tracker finding (31), open).
 
 ## 9. Sources
 
