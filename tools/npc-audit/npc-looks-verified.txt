@@ -14,6 +14,7 @@ a_drillworm
 a_fading_memory
 a_fluffy_squirrel
 a_frog
+a_ghostly_guardian
 a_ghostly_knight
 a_ghostly_sage
 a_ghostly_woman
@@ -235,8 +236,10 @@ dorian
 doubleday
 doug
 dove
+dream_butterfly
 dregor
 drog
+dronk
 druid_yandur
 drystan_wildweed
 dukosch
@@ -252,9 +255,11 @@ edgar-ellen
 edmund
 edoch
 edowir
+edron_guardsman
 edvard
 elane
 elathriel
+elbert
 eleonore
 elf_guard
 elgar
@@ -279,6 +284,7 @@ eshaya
 esrik
 ethan
 etzel
+eustacio
 eva
 evan
 ezean
@@ -297,6 +303,7 @@ ferks
 ferryman_kamil
 ferryman_kamil_meluna
 ferus
+fillias
 finarfin
 fiona
 flickering_soul
@@ -345,6 +352,7 @@ gnomerrow
 gnomespector
 gnomette
 gnomewart
+gnomfurry
 gnomillion
 gnomilly
 gnomincia
@@ -577,6 +585,7 @@ muhad
 muriel
 murim
 muzir
+myra
 myzzi
 naji
 narsai
@@ -765,6 +774,7 @@ taegen
 talesia
 talila
 talphion
+tamara
 tamerin
 tanaro
 tandros
@@ -851,6 +861,7 @@ walter_the_guard
 warbert
 weaponmaster
 wentworth
+wesley
 willard
 willem
 william
