@@ -224,6 +224,11 @@ function TibiaOTServerInfoText(player)
 		add(string.format("House: %d days offline", VipPerks.houseDays))
 		add(VipPerks.outfitName .. " outfit")
 		add(string.format("and %d VIP-only mounts", #VipPerks.mounts))
+		-- D78: the Lua perks of VIP and Loyalty v2
+		add(string.format("+%s%% critical hit chance", (VipPerks.critChance / 100 == math.floor(VipPerks.critChance / 100)) and string.format("%d", VipPerks.critChance / 100) or string.format("%.1f", VipPerks.critChance / 100)))
+		add(string.format("Familiar: +%d%% damage", VipPerks.familiarDamagePercent))
+		add("Henricus: all 7 blessings,")
+		add("no surcharge")
 		add("Buy: store or website")
 		if player:isVip() then
 			local days = math.max(1, math.ceil((player:getVipTime() - os.time()) / 86400))

@@ -120,7 +120,7 @@ the Cyclopedia and when others look at you; `!serverinfo` shows your points.
 ## VIP
 
 Everyone is premium; VIP is optional and paid, for the whole account, bought with Lunari in the game's Store (VIP Shop)
-or on the website. Comfort, looks and +10% experience, nothing you can't earn in the game:
+or on the website. What VIP gives:
 
 - **+10% experience** from monsters (shown in the client's experience rate)
 - **Exercise weapons train 10% faster**
@@ -129,6 +129,10 @@ or on the website. Comfort, looks and +10% experience, nothing you can't earn in
 - The **Celestial Avenger** outfit with both addons and the **Dawnbringer, Wrathfire and Skybreaker Pegasus** mounts,
   yours while VIP lasts
 - Others see "He is VIP." when they look at you; `!checkvip` shows your VIP time
+- **+2.5% critical hit chance** (shown in your skills)
+- Your **familiar hits 25% harder**
+- **Full Protection** from Henricus once you have finished The Inquisition Quest: all **seven** blessings, the two
+  blessings of the mountain included, each at its normal price (without VIP: the five blessings, 10% more)
 
 VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 Lunari). Every 30 days of VIP bought also add 1 loyalty
 point (see Loyalty).
@@ -164,7 +168,7 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. What each one d
 | | The Real Game | Here | Why |
 |---|---|---|---|
 | Rates | x1 | Stages x80 → x1 | A fast, modern real-map server |
-| Premium | Paid | Free for everyone | VIP is the optional paid part (comfort, no power you can't earn) |
+| Premium | Paid | Free for everyone | VIP is the optional paid part (see VIP) |
 | Adventurer's Blessing | Up to level 20 | Up to level 50 | Fewer frustrating early deaths |
 | Stamina in Protection Zones | 1 per 3 min (with a daily-reward streak) | 1 per 2 min, always | Faster server |
 | House Rent | Monthly | Weekly, a quarter of the monthly price | Inactive owners' houses come free sooner |

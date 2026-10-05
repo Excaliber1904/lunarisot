@@ -231,7 +231,23 @@ Blessings.doAdventurerBlessing = function(player)
 	return true
 end
 
+-- TibiaOT (D78, owner 2026-10-04: "Cheaper for VIP"): Full Protection, Henricus' blessing of the inquisition for VIP: the
+-- five regular blessings and the two of the mountain (Heart and Blood of the Mountain), each at its normal price, without
+-- the inquisition's surcharge. The Inquisition Quest is still needed (henricus.lua). Returns the missing count, the price
+-- and true; for others the five regular ones at the inquisition's price, as before (and false).
 Blessings.getInquisitionPrice = function(player)
+	if player:isVip() then
+		local missing, price = 0, 0
+		for id, blessing in ipairs(Blessings.All) do
+			local enhanced = blessing.type == Blessings.Types.ENHANCED
+			if (blessing.inquisition or enhanced) and not player:hasBlessing(id) then
+				missing = missing + 1
+				price = price + Blessings.getBlessingCost(player:getLevel(), false, enhanced)
+			end
+		end
+		return missing, price, true
+	end
+
 	-- Find how many missing bless we have and give out the price
 	inquifilter = function(b)
 		return b.inquisition
@@ -243,7 +259,17 @@ Blessings.getInquisitionPrice = function(player)
 
 	local missing = #player:getBlessings(inquifilter, donthavefilter)
 	local totalBlessPrice = Blessings.getBlessingCost(player:getLevel(), false) * missing * Blessings.Config.InquisitonBlessPriceMultiplier
-	return missing, totalBlessPrice
+	return missing, totalBlessPrice, false
+end
+
+-- TibiaOT (D78): gives Full Protection's seven blessings (never the Twist of Fate, which addMissingBless(true) would add)
+Blessings.giveFullProtection = function(player)
+	for id, blessing in ipairs(Blessings.All) do
+		if (blessing.inquisition or blessing.type == Blessings.Types.ENHANCED) and not player:hasBlessing(id) then
+			player:addBlessing(id, 1)
+		end
+	end
+	player:sendBlessStatus()
 end
 
 Blessings.BuyAllBlesses = function(player)

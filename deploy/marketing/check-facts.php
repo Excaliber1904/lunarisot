@@ -346,6 +346,14 @@ $facts['vip.exercise'] = fn() => fact($vipv('exerciseSpeedPercent')[0] . '% fast
 $facts['vip.regen'] = fn() => fact(sprintf('+%s health, +%s mana every %s seconds', $vipv('regenHealth')[0], $vipv('regenMana')[0],
 	num((int)$vipv('regenTicks')[0] / 1000)), $vip, $vipv('regenHealth')[1]);
 $facts['vip.outfit'] = fn() => fact($vipv('outfitName')[0], $vip, $vipv('outfitName')[1]);
+// D78 step 2: the VIP perks built in Lua (critical chance in hundredths of a percent, as the engine counts it)
+$facts['vip.crit'] = fn() => fact('+' . num((int)$vipv('critChance')[0] / 100) . '% critical hit chance', $vip, $vipv('critChance')[1]);
+$facts['vip.familiar'] = fn() => fact('+' . $vipv('familiarDamagePercent')[0] . '% familiar damage', $vip, $vipv('familiarDamagePercent')[1]);
+$facts['vip.fullprotection'] = function () {
+	find('server/data/libs/systems/blessing.lua', '/^Blessings\.giveFullProtection = function/');
+	[$m, $n] = find('deploy/SERVER-INFO.md', '/\*\*Full Protection\*\* from Henricus.*all \*\*(\w+)\*\* blessings/');
+	return fact("all $m[1] blessings at Henricus, without the surcharge", 'deploy/SERVER-INFO.md', $n);
+};
 $facts['vip.mounts'] = function () use ($vipv, $vip) {
 	[$v, $n] = $vipv('mountNames');
 	preg_match_all('/"([^"]+)"/', $v, $m);

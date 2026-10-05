@@ -62,7 +62,8 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	local missing, totalBlessPrice = Blessings.getInquisitionPrice(player)
+	-- TibiaOT (D78): fullProtection = VIP's package: all seven, the two blessings of the mountain included, no surcharge
+	local missing, totalBlessPrice, fullProtection = Blessings.getInquisitionPrice(player)
 
 	if MsgContains(message, "inquisitor") then
 		npcHandler:say("The churches of the gods entrusted me with the enormous and responsible task to lead the inquisition. I leave the field work to inquisitors who I recruit from fitting people that cross my way.", npc, creature)
@@ -73,7 +74,11 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 	elseif MsgContains(message, "blessing") or MsgContains(message, "bless") then
 		if player:getStorageValue(Storage.Quest.U8_2.TheInquisitionQuest.Questline) == 25 then --if quest is done
-			npcHandler:say("Do you want to receive the blessing of the inquisition - which means " .. (missing == 5 and "all five available" or missing) .. " blessings - for " .. totalBlessPrice .. " gold?", npc, creature)
+			if fullProtection then
+				npcHandler:say("As a VIP, you receive the blessing of the inquisition with the two blessings of the mountain and without the surcharge - " .. (missing == 7 and "all seven available blessings" or (missing .. " blessings")) .. " for " .. totalBlessPrice .. " gold. Do you want them?", npc, creature)
+			else
+				npcHandler:say("Do you want to receive the blessing of the inquisition - which means " .. (missing == 5 and "all five available" or missing) .. " blessings - for " .. totalBlessPrice .. " gold?", npc, creature)
+			end
 			npcHandler:setTopic(playerId, 7)
 		else
 			npcHandler:say("You cannot get this blessing unless you have completed The Inquisition Quest.", npc, creature)
@@ -252,7 +257,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			if player:getStorageValue(Storage.Quest.U8_2.TheInquisitionQuest.Questline) == 22 then
 				npcHandler:say({
 					"Incredible! You're a true defender of faith! I grant you the title of a High Inquisitor for your noble deeds. From now on you can obtain the blessing of the inquisition which makes the pilgrimage of ashes obsolete ...",
-					"The blessing of the inquisition will bestow upon you all available blessings for " .. totalBlessPrice .. " gold, which is slightly higher than if you'd buy them separately. Also, don't forget to ask me about your {outfit} to receive the final addon as demon hunter.",
+					fullProtection and ("The blessing of the inquisition will bestow upon you all available blessings for " .. totalBlessPrice .. " gold. As a VIP, the two blessings of the mountain are part of it and you pay no more than for each one alone. Also, don't forget to ask me about your {outfit} to receive the final addon as demon hunter.")
+						or ("The blessing of the inquisition will bestow upon you all available blessings for " .. totalBlessPrice .. " gold, which is slightly higher than if you'd buy them separately. Also, don't forget to ask me about your {outfit} to receive the final addon as demon hunter."),
 				}, npc, creature)
 				player:setStorageValue(Storage.Quest.U8_2.TheInquisitionQuest.Questline, 23)
 				player:setStorageValue(Storage.Quest.U8_2.TheInquisitionQuest.Mission07, 3) -- The Inquisition Questlog- "Mission 7: The Shadow Nexus"
@@ -265,8 +271,13 @@ local function creatureSayCallback(npc, creature, type, message)
 			if missing == 0 then
 				npcHandler:say("You already have been blessed!", npc, creature)
 			elseif player:removeMoneyBank(totalBlessPrice) then
-				npcHandler:say("You have been blessed by all of five gods!, |PLAYERNAME|.", npc, creature)
-				player:addMissingBless(false)
+				if fullProtection then
+					npcHandler:say("You have been blessed with all seven blessings, |PLAYERNAME|.", npc, creature)
+					Blessings.giveFullProtection(player)
+				else
+					npcHandler:say("You have been blessed by all of five gods!, |PLAYERNAME|.", npc, creature)
+					player:addMissingBless(false)
+				end
 				player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 			else
 				npcHandler:say("Come back when you have enough money.", npc, creature)

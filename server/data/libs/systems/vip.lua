@@ -14,6 +14,9 @@
 --   exercise weapons train exerciseSpeedPercent faster (data/scripts/actions/items/exercise_training_weapons.lua)
 --   regenHealth / regenMana every regenTicks ms (a regeneration condition, reapplied at every login)
 --   VIP-only outfit (full addons) and mounts, taken away again when VIP ends
+--   D78 (owner, 2026-10-04): critChance more critical hit chance (an attributes condition, kept like the regeneration);
+--   familiarDamagePercent more damage from the VIP's familiar (data/scripts/eventcallbacks/creature/
+--   tibiaot_vip_familiar.lua); Full Protection at Henricus (data/libs/systems/blessing.lua)
 VipPerks = {
 	enabled = true,
 	expPercent = 10,
@@ -29,6 +32,9 @@ VipPerks = {
 	mountNames = { "Dawnbringer Pegasus", "Wrathfire Pegasus", "Skybreaker Pegasus" },
 	freePremiumDays = 365, -- the login server reports the same (deploy/login-server-overrides)
 	cacheSeconds = 60, -- VIP bought on the website shows up in game within this time
+	critChance = 250, -- +2.5% critical hit chance (the engine counts hundredths of a percent: combat.cpp)
+	critSubId = 7302, -- own attributes condition, separate from food (0) and concoctions (their item ids)
+	familiarDamagePercent = 25, -- the VIP's familiar hits 25% harder
 }
 
 db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0")
@@ -133,7 +139,16 @@ local function vipRegeneration()
 	return condition
 end
 
--- gives or removes the VIP regeneration to match the account's VIP status
+-- TibiaOT (D78): +2.5% critical hit chance, shown in the client's skill window
+local function vipCritical()
+	local condition = Condition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT)
+	condition:setParameter(CONDITION_PARAM_SUBID, VipPerks.critSubId)
+	condition:setParameter(CONDITION_PARAM_TICKS, -1) -- not saved on logout: reapplied at login while VIP
+	condition:setParameter(CONDITION_PARAM_SKILL_CRITICAL_HIT_CHANCE, VipPerks.critChance)
+	return condition
+end
+
+-- gives or removes the VIP regeneration and critical hit chance to match the account's VIP status
 function Player.updateVipPerks(self)
 	local has = self:getCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, VipPerks.regenSubId) ~= nil
 	local vip = self:isVip()
@@ -141,6 +156,12 @@ function Player.updateVipPerks(self)
 		self:addCondition(vipRegeneration())
 	elseif not vip and has then
 		self:removeCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, VipPerks.regenSubId)
+	end
+	local hasCrit = self:getCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, VipPerks.critSubId) ~= nil
+	if vip and not hasCrit then
+		self:addCondition(vipCritical())
+	elseif not vip and hasCrit then
+		self:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, VipPerks.critSubId)
 	end
 end
 
