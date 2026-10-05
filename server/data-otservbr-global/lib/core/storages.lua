@@ -883,6 +883,7 @@ Storage = {
 				KosheiAmuletPart2 = 41356,
 				KosheiAmuletPart3 = 41357,
 				KosheiAmuletPart4 = 41358,
+				PagesBag = 41359, -- TibiaOT (P0-E): the bag with "Famous Inhabitants of Darashia" from the library bookcase (was the raw 483293)
 			},
 			RestInHallowedGround = {
 				Questline = 41400,

@@ -28,7 +28,7 @@ $Quests = [ordered]@{
 	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill'); Full = @(); AfterRestart = @('cs7_startup') }
 	'ciq'   = @{ Name = 'Captain Iglues Treasure Quest'; Tests = @('ciq_full'); Full = @('ciq_full'); AfterRestart = @() }
 	'isoy'  = @{ Name = 'In Service of Yalahar'; Tests = @('p0e3_yalahar_room', 'p0e3_yalahar_use', 'isoy_palimuth', 'isoy_azerus'); Full = @('isoy_palimuth', 'isoy_azerus'); AfterRestart = @() }
-	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log'); Full = @(); AfterRestart = @() }
+	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots'); Full = @(); AfterRestart = @() }
 }
 # arguments for tests whose header has no run.ps1 line
 $Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20') }

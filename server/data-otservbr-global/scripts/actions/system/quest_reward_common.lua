@@ -58,7 +58,7 @@ local achievementTable = {
 
 local function playerAddItem(params, item, rewardIndex)
 	local player = params.player
-	if not checkWeightAndBackpackRoom(player, params.weight, params.message) then
+	if not QuestChest.canTake(player, params.what, params.weight) then
 		return false
 	end
 
@@ -85,7 +85,7 @@ local function playerAddItem(params, item, rewardIndex)
 		end
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, params.message .. ".")
+	QuestChest.found(player, params.what)
 	if params.useKV then
 		player:questKV(params.questName):set("completed", true)
 		if params.timer then
@@ -133,7 +133,6 @@ local function playerAddContainerItem(params, item, rewardIndex)
 		player:addAchievement(achievement)
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a " .. getItemName(params.itemBagName) .. ".")
 	if params.useKV then
 		player:questKV(params.questName):set("completed", true)
 		if params.timer then
@@ -166,43 +165,35 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 		return true
 	end
 
-	if setting.weight then
-		local message = "You have found a " .. getItemName(setting.container) .. "."
-
-		local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
-		if not backpack or backpack:getEmptySlots(true) < 1 then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. " But you have no room to take it.")
-			return true
-		end
-		if (player:getFreeCapacity() / 100) < setting.weight then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. ". Weighing " .. setting.weight .. " oz, it is too heavy for you to carry.")
-			return true
-		end
-	end
-
+	-- TibiaOT (P0-E): the shared chest messages (QuestChest, data/libs/functions/functions.lua); "empty" is answered
+	-- before the weight (a looted chest said "too heavy" to a player without capacity)
 	if setting.useKV then
 		if player:questKV(setting.questName):get("completed") then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+			QuestChest.empty(player, setting.itemId)
 			return true
 		end
 		if setting.timerStorage and player:questKV(setting.questName):get("timer") and player:questKV(setting.questName):get("timer") > os.time() then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+			QuestChest.empty(player, setting.itemId)
 			return true
 		end
 	else
 		if setting.time and not setting.timerStorage then
 			if player:getStorageValue(setting.storage) > os.time() then -- a daily chest: empty until it refills
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+				QuestChest.empty(player, setting.itemId)
 				return true
 			end
 		elseif player:getStorageValue(setting.storage) >= 1 then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+			QuestChest.empty(player, setting.itemId)
 			return true
 		end
 		if setting.timerStorage and player:getStorageValue(setting.timerStorage) > os.time() then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+			QuestChest.empty(player, setting.itemId)
 			return true
 		end
+	end
+
+	if setting.container and not QuestChest.canTake(player, QuestChest.describe(setting.container), setting.weight or getItemWeight(setting.container)) then
+		return true
 	end
 
 	if setting.randomReward then
@@ -211,13 +202,10 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 		setting.reward[1][2] = setting.randomReward[randomReward][2]
 	end
 
-	local container = player:addItem(setting.container)
+	local container = setting.container and player:addItem(setting.container)
 	for i = 1, #setting.reward do
 		local itemid = setting.reward[i][1]
 		local count = setting.reward[i][2]
-		local itemDescriptions = getItemDescriptions(itemid)
-		local itemArticle = itemDescriptions.article
-		local itemName = itemDescriptions.name
 		local itemBagName = setting.container
 		local itemBag = container
 
@@ -226,6 +214,7 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 				player = player,
 				itemid = itemid,
 				count = count,
+				what = QuestChest.describe(itemid, count), -- "2 salmons", "a sudden death rune", "an amulet of loss"
 				weight = getItemWeight(itemid) * count,
 				storage = setting.storage,
 				key = setting.isKey,
@@ -235,18 +224,8 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 				useKV = setting.useKV,
 			}
 
-			if count > 1 and ItemType(itemid):isStackable() then
-				if itemDescriptions.plural then
-					itemName = itemDescriptions.plural
-				end
-				addItemParams.message = "You have found " .. count .. " " .. itemName
-			elseif ItemType(itemid):getCharges() > 0 then
-				addItemParams.message = "You have found " .. itemArticle .. " " .. itemName
-				if not ItemType(itemid):isRune() then
-					addItemParams.weight = getItemWeight(itemid)
-				end
-			else
-				addItemParams.message = "You have found " .. itemArticle .. " " .. itemName
+			if not (count > 1 and ItemType(itemid):isStackable()) and ItemType(itemid):getCharges() > 0 and not ItemType(itemid):isRune() then
+				addItemParams.weight = getItemWeight(itemid) -- the count is its charges
 			end
 			if not playerAddItem(addItemParams, item, i) then
 				return true
@@ -275,6 +254,9 @@ function questReward.onUse(player, item, fromPosition, itemEx, toPosition)
 		end
 	end
 
+	if setting.container then
+		QuestChest.found(player, QuestChest.describe(setting.container)) -- once (it was said for every item inside)
+	end
 	return true
 end
 

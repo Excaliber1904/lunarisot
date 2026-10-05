@@ -31,25 +31,18 @@ createRavenHerb:register()
 local ravenHerb = Action()
 
 function ravenHerb.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local message = "You have found a " .. getItemName(config.herbId) .. "."
-	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
-
-	if not backpack or backpack:getEmptySlots(true) < 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. " But you have no room to take it.")
-		return true
-	end
-
-	if (player:getFreeCapacity() / 100) < config.herbWeight then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. ". Weighing " .. config.herbWeight .. " oz, it is too heavy for you to carry.")
-		return true
-	end
-
+	-- TibiaOT (P0-E): the shared chest messages (QuestChest); the wait is answered before the weight
 	if player:getStorageValue(config.storage) > os.time() then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The raven herb cannot be collected right now.")
 		return true
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message)
+	local what = QuestChest.describe(config.herbId)
+	if not QuestChest.canTake(player, what, config.herbWeight) then
+		return true
+	end
+
+	QuestChest.found(player, what)
 	player:setStorageValue(config.storage, os.time() + 30 * 60) -- 30 minutes (it added milliseconds to seconds: about 20.8 days)
 	player:addItem(config.herbId, 1)
 	return true

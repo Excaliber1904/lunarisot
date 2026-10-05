@@ -1,19 +1,5 @@
-local aoeTeleportOut = MoveEvent()
-
-function aoeTeleportOut.onStepIn(creature, item, position, fromPosition)
-	local player = creature:getPlayer()
-	if not player then
-		return true
-	end
-
-	player:teleportTo(Position(33265, 31838, 10))
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	for i = 10005, 10008 do
-		player:setStorageValue(i, -1)
-	end
-	return true
-end
-
-aoeTeleportOut:type("stepin")
-aoeTeleportOut:aid(9029)
-aoeTeleportOut:register()
+-- TibiaOT (P0-E, 2026-10-05): emptied. It sent a player who stepped on action id 9029 to 33265,31838,10 and cleared the
+-- player storages 10005-10008, but no map item carries 9029 and nothing else uses those storages: the way out of the
+-- Elemental Spheres (the four hallway ends and the middle room's corners, magic forcefields 1949) is the map's own eight
+-- teleports to 33265,31838,10 (TibiaWiki "Elemental Spheres Quest/Spoiler": "Exit through the teleport"; test
+-- p0e4_elemental_exit). An empty stub, not a deleted file: the VPS copies the overrides over the stock datapack.

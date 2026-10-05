@@ -6,6 +6,12 @@ ItemAction = {
 		itemId = 7941,
 		itemPos = { { x = 32359, y = 32787, z = 6 } },
 	},
+	-- Koshei the Deathless Quest: the quest bookcase in Darashia's library (TibiaWiki "Famous Inhabitants of Darashia II
+	-- (Book)": a Bookcase (Quest) at 33219,32401,5; koshei_the_deathless_quest/action_bag.lua). TibiaOT (P0-E, 2026-10-05)
+	[40532] = {
+		itemId = 2438,
+		itemPos = { { x = 33219, y = 32401, z = 5 } },
+	},
 	[100] = {
 		itemId = false,
 		itemPos = {

@@ -213,7 +213,7 @@ are in no batch (batch "PAR").
 | The Thieves Guild Quest | access quest | 8.20 | -/70+ | LIKELY OK | yes: The Thieves Guild (8 missions) | VERIFY | M | P1-F1 | none known (static scan only) | | |
 | The White Raven Monastery Quest | access quest | 7.24 | -/45+ | LIKELY OK | yes: The White Raven Monastery (2 missions) | VERIFY | S | P1-F1 | Quest Log fixed by P0-E (2026-10-05): the first mission ends at 1, the value Dalbrect sets | | |
 | Dreamer's Challenge Quest | main quest | 7.9 | -/40 | LIKELY OK | no (our "Factions" log holds Djinn missions; real "Factions" log = Dreamer's Challenge per TibiaWiki) | VERIFY+QL | M | P1-F2 | none known (static scan only) | | |
-| Elemental Spheres Quest | main quest | 8.20 | 80/100+ | LIKELY OK | no | VERIFY+QL | M | P1-F2 | aid 9029 (aoe teleport out) on no map item; 6 Lua positions on no tile (verify) | | |
+| Elemental Spheres Quest | main quest | 8.20 | 80/100+ | LIKELY OK | no | VERIFY+QL | M | P1-F2 | aid 9029 resolved by P0-E (2026-10-05): a dead hook (no map item carries it); the way out is the map's own eight forcefields to 33265,31838,10 (`p0e4_elemental_exit`), the stub emptied; 6 Lua positions on no tile (verify) | `p0e4_elemental_exit` | P0-E |
 | What a Foolish Quest | main quest | 8.10 | 40*/60+ | LIKELY OK | yes: What a foolish Quest (12 missions) | VERIFY | M | P1-F2 | none known (static scan only) | | |
 | Liquid Black Quest (top-40 #38) | access quest | 9.40 | -/130+ | LIKELY OK | no | VERIFY+QL | M | P1-F3 | none known (static scan only) | | |
 | The Ape City Quest (top-40 #24) | access quest | 7.6 | -/130+ | LIKELY OK | yes: The Ape City (1 missions) | VERIFY | M | P1-F3 | none known (static scan only) | | |
@@ -281,7 +281,7 @@ are in no batch (batch "PAR").
 | Hidden Threats Quest | mini/side quest | 11.50 | -/50 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
 | Into The Bone Pit Quest | mini/side quest | 8.10 | -/8 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
 | Jack to the Future Quest | mini/side quest | 8.70 | -/10 | LIKELY OK | yes (Tibia Tales mission) | VERIFY | S | P2-C1 | none known (static scan only) | | |
-| Koshei the Deathless Quest | mini/side quest | 8.10 | 40/70+ | LIKELY OK | no (real: Tibia Tales mission) | VERIFY+QL | S | P2-C1 | aid 40532 (action_bag) on no map item (verify) | | |
+| Koshei the Deathless Quest | mini/side quest | 8.10 | 40/70+ | LIKELY OK | no (real: Tibia Tales mission) | VERIFY+QL | S | P2-C1 | the library bookcase's pages fixed by P0-E (2026-10-05): action id 40532 set at startup on the bookcase at 33219,32401,5 (TibiaWiki), the bag holds Pages 1-3 once per character (`p0e6_koshei_pages`); the rest unverified | `p0e6_koshei_pages` | P0-E |
 | Lion's Rock Quest | access quest | 10.70 | -/70 | LIKELY OK | yes (Tibia Tales mission; value 10 is never set, checked P0-E) | VERIFY+FIX | S | P2-C1 | gems.lua puts the questline back to 6 from 10 or 11 (LAUNCH-PLAN Quests finding (29)) | | |
 | Rest in Hallowed Ground Quest | mini/side quest | 8.10 | -/25+ | LIKELY OK | yes (Tibia Tales missions) | VERIFY | S | P2-C1 | none known (static scan only) | | |
 | Spirithunters Quest | mini/side quest | 8.70 | -/70+ | LIKELY OK | yes (own log; the second and third missions start at 3 and 5, P0-E 2026-10-05) | VERIFY | S | P2-C1 | none known (static scan only) | | |

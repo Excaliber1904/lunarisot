@@ -44167,7 +44167,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="weight" value="2500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
-			<attribute key="slot" value="necklace"/>
+			<attribute key="slot" value="head"/>
 			<attribute key="vocation" value="Knight;true, Elite Knight"/>
 		</attribute>
 	</item>
@@ -77050,7 +77050,7 @@ Granted by TibiaGoals.com"/>
 		</attribute>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="250"/>
-			<attribute key="slot" value="feet"/>
+			<attribute key="slot" value="head"/>
 			<attribute key="vocation" value="Paladin;true, Royal Paladin"/>
 		</attribute>
 	</item>

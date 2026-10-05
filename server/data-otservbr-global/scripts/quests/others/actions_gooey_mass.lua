@@ -73,19 +73,20 @@ function gooeyMass.onUse(player, item, fromPosition, target, toPosition, isHotke
 		if player:getStorageValue(setting.storage) < os.time() then
 			local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
 			if backpack and backpack:getEmptySlots(true) >= 1 then
+				-- TibiaOT (P0-E): the shared chest messages (QuestChest); the "empty" one named a field the table lacks
 				if (player:getFreeCapacity() / 100) > getItemWeight(setting.reward) then
 					player:addItem(setting.reward)
-					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a " .. getItemName(setting.reward) .. ".")
+					QuestChest.found(player, QuestChest.describe(setting.reward))
 					player:setStorageValue(setting.storage, os.time() + 7 * 24 * 60 * 60) -- 7 days
 					return true
 				else
-					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a " .. getItemName(setting.reward) .. ". Weighing " .. getItemWeight(setting.reward) .. " oz it is too heavy.")
+					QuestChest.tooHeavy(player, QuestChest.describe(setting.reward), getItemWeight(setting.reward))
 				end
 			else
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a " .. getItemName(setting.reward) .. ", but you have no room to take it")
+				QuestChest.noRoom(player, QuestChest.describe(setting.reward))
 			end
 		else
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. getItemName(setting.itemId) .. " is empty.")
+			QuestChest.empty(player, item.itemid)
 		end
 	end
 	return true

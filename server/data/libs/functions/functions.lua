@@ -653,17 +653,58 @@ function kickerPlayerRoomAfterMin(playername, fromPosition, toPosition, teleport
 	end
 end
 
-function checkWeightAndBackpackRoom(player, itemWeight, message)
-	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
-	if not backpack or backpack:getEmptySlots(true) < 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. ", but you have no room to take it.")
+-- TibiaOT (P0-E, 2026-10-05): the quest chest messages in CipSoft's form, for every chest script
+-- (quest_reward_common.lua, quest_system1.lua, quest_system2.lua): "You have found a bag.", "You have found 2 salmons.",
+-- "You have found a backpack. Weighing 30999.00 oz it is too heavy." (a real-game message), "You have found a demon
+-- shield, but you have no room to take it.", "The chest is empty.". The scripts worded them five ways ("a" before every
+-- item, "a bag.. Weighing", "You have no capacity.", "too heavy for you to carry", the status bar or the game window).
+QuestChest = {}
+
+-- what a reward is called in the messages, with the item's own article: "a bag", "an amulet of loss", "2 salmons"
+function QuestChest.describe(itemId, count)
+	local itemType = ItemType(itemId)
+	if count and count > 1 and itemType:isStackable() then
+		local plural = itemType:getPluralName()
+		return count .. " " .. (plural ~= "" and plural or itemType:getName())
+	end
+	local article = itemType:getArticle()
+	return (article ~= "" and (article .. " ") or "") .. itemType:getName()
+end
+
+function QuestChest.found(player, what)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found " .. what .. ".")
+end
+
+-- weight in oz
+function QuestChest.tooHeavy(player, what, weight)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have found %s. Weighing %.2f oz it is too heavy.", what, weight))
+end
+
+function QuestChest.noRoom(player, what)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found " .. what .. ", but you have no room to take it.")
+end
+
+function QuestChest.empty(player, chestItemId)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. ItemType(chestItemId):getName() .. " is empty.")
+end
+
+-- true when the player can carry a reward of this weight (oz) and has room for it; else says why
+function QuestChest.canTake(player, what, weight)
+	if player:getFreeCapacity() / 100 < weight then
+		QuestChest.tooHeavy(player, what, weight)
 		return false
 	end
-	if (player:getFreeCapacity() / 100) < itemWeight then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message .. ". Weighing " .. itemWeight .. " oz, it is too heavy for you to carry.")
+	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if not backpack or backpack:getEmptySlots(true) < 1 then
+		QuestChest.noRoom(player, what)
 		return false
 	end
 	return true
+end
+
+-- the older call (message = "You have found <what>")
+function checkWeightAndBackpackRoom(player, itemWeight, message)
+	return QuestChest.canTake(player, (message:gsub("^You have found ", "")), itemWeight)
 end
 
 function doCreatureSayWithRadius(cid, text, type, radiusx, radiusy, position)

@@ -100,7 +100,7 @@ return function(t)
 			local noCap = RMT.fake(bot, "getFreeCapacity", 0)
 			use(pile.pos, RM.ITEM.BONES)
 			noCap()
-			t.check(last():find("it is too heavy for you to carry.", 1, true) ~= nil and gained(case.items[1][1]) == 0 and bot:getStorageValue(RM.STORAGE.Reward) ~= 1, case.name .. ", no capacity: " .. last())
+			t.check(last():find("oz it is too heavy.", 1, true) ~= nil and gained(case.items[1][1]) == 0 and bot:getStorageValue(RM.STORAGE.Reward) ~= 1, case.name .. ", no capacity: " .. last())
 			-- the reward
 			use(pile.pos, RM.ITEM.BONES)
 			local good, got = last() == case.text and bot:getStorageValue(RM.STORAGE.Reward) == 1, {}

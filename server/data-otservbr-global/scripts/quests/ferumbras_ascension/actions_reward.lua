@@ -25,15 +25,17 @@ function ferumbrasAscendantReward.onUse(player, item, fromPosition, target, toPo
 	for i = 1, #items do
 		bag:addItem(items[i].itemid, items[i].count)
 	end
+	-- TibiaOT (P0-E): the shared chest messages (QuestChest); the bag was given without a word
 	if player:addItemEx(bag) ~= RETURNVALUE_NOERROR then
 		local weight = bag:getWeight()
 		if player:getFreeCapacity() < weight then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have found %s weighing %.2f oz. You have no capacity.", bag:getName(), (weight / 100)))
+			QuestChest.tooHeavy(player, QuestChest.describe(2853), weight / 100)
 		else
-			player:sendCancelMessage("You have found a bag, but you have no room to take it.")
+			QuestChest.noRoom(player, QuestChest.describe(2853))
 		end
 		return true
 	end
+	QuestChest.found(player, QuestChest.describe(2853))
 	player:setStorageValue(Storage.Quest.U10_90.FerumbrasAscension.Reward, 1)
 	return true
 end

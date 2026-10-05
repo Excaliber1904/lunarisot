@@ -60,7 +60,7 @@ function questSystem1.onUse(player, item, fromPosition, target, toPosition, isHo
 	end
 
 	if player:getStorageValue(storage) > 0 and player:getGroup():getId() < GROUP_TYPE_GAMEMASTER then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. ItemType(item.itemid):getName() .. " is empty.")
+		QuestChest.empty(player, item.itemid)
 		return true
 	end
 
@@ -119,12 +119,8 @@ function questSystem1.onUse(player, item, fromPosition, target, toPosition, isHo
 		local ret = ItemType(reward.itemid)
 		if ret:isRune() then
 			result = ret:getArticle() .. " " .. ret:getName() .. " (" .. reward.type .. " charges)"
-		elseif ret:isStackable() and reward:getCount() > 1 then
-			result = reward:getCount() .. " " .. ret:getPluralName()
-		elseif ret:getArticle() ~= "" then
-			result = ret:getArticle() .. " " .. ret:getName()
 		else
-			result = ret:getName()
+			result = QuestChest.describe(reward.itemid, reward:getCount()) -- TibiaOT (P0-E): the shared chest messages
 		end
 	else
 		if size > 20 then
@@ -141,16 +137,15 @@ function questSystem1.onUse(player, item, fromPosition, target, toPosition, isHo
 				logger.warn("[questSystem1.onUse] - Could not add quest reward to container")
 			end
 		end
-		local ret = ItemType(reward.itemid)
-		result = ret:getArticle() .. " " .. ret:getName()
+		result = QuestChest.describe(reward.itemid)
 	end
 
 	if player:addItemEx(reward) ~= RETURNVALUE_NOERROR then
 		local weight = reward:getWeight()
 		if player:getFreeCapacity() < weight then
-			player:sendCancelMessage(string.format("You have found %s weighing %.2f oz. You have no capacity.", result, (weight / 100)))
+			QuestChest.tooHeavy(player, result, weight / 100)
 		else
-			player:sendCancelMessage("You have found " .. result .. ", but you have no room to take it.")
+			QuestChest.noRoom(player, result)
 		end
 		return true
 	end
@@ -176,7 +171,7 @@ function questSystem1.onUse(player, item, fromPosition, target, toPosition, isHo
 		end
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found " .. result .. ".")
+	QuestChest.found(player, result)
 	player:setStorageValue(storage, 1)
 	return true
 end

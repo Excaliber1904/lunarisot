@@ -367,7 +367,7 @@ function questSystem2.onUse(player, item, fromPosition, target, toPosition, isHo
 	end
 
 	if (useItem.time and player:getStorageValue(useItem.storage) > os.time()) or player:getStorageValue(useItem.storage) ~= (useItem.formerValue or -1) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. ItemType(item.itemid):getName() .. " is empty.")
+		QuestChest.empty(player, item.itemid)
 		return true
 	end
 
@@ -388,12 +388,8 @@ function questSystem2.onUse(player, item, fromPosition, target, toPosition, isHo
 		local ret = ItemType(reward.itemid)
 		if ret:isRune() then
 			result = ret:getArticle() .. " " .. ret:getName() .. " (" .. reward.type .. " charges)"
-		elseif reward:getCount() > 1 then
-			result = reward:getCount() .. " " .. ret:getPluralName()
-		elseif ret:getArticle() ~= "" then
-			result = ret:getArticle() .. " " .. ret:getName()
 		else
-			result = ret:getName()
+			result = QuestChest.describe(reward.itemid, reward:getCount()) -- TibiaOT (P0-E): the shared chest messages
 		end
 
 		if items[1].actionId then
@@ -440,16 +436,15 @@ function questSystem2.onUse(player, item, fromPosition, target, toPosition, isHo
 				end
 			end
 		end
-		local ret = ItemType(reward.itemid)
-		result = ret:getArticle() .. " " .. ret:getName()
+		result = QuestChest.describe(reward.itemid)
 	end
 
 	if player:addItemEx(reward) ~= RETURNVALUE_NOERROR then
 		local weight = reward:getWeight()
 		if player:getFreeCapacity() < weight then
-			player:sendCancelMessage("You have found " .. result .. ". Weighing " .. string.format("%.2f", (weight / 100)) .. " oz, it is too heavy.")
+			QuestChest.tooHeavy(player, result, weight / 100)
 		else
-			player:sendCancelMessage("You have found " .. result .. ", but you have no room to take it.")
+			QuestChest.noRoom(player, result)
 		end
 		return true
 	end
@@ -470,7 +465,7 @@ function questSystem2.onUse(player, item, fromPosition, target, toPosition, isHo
 		player:setStorageValue(useItem.missionStorage.key, useItem.missionStorage.value)
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found " .. result .. ".")
+	QuestChest.found(player, result)
 	if useItem.time then
 		player:setStorageValue(useItem.storage, os.time() + 86400)
 	else
