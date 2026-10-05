@@ -132,6 +132,10 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				if AncientFeud then
 					pcall(AncientFeud.addBossItem, monsterType, player, playerLoot)
 				end
+				-- LunarisOT: The Curse Spreads' five alpha leaders (data-otservbr-global/lib/quests/curse_spreads.lua)
+				if CurseSpreads then
+					pcall(CurseSpreads.onAlphaKill, monsterType, player)
+				end
 
 				-- Add droped items to reward container
 				reward:addRewardBossItems(playerLoot)

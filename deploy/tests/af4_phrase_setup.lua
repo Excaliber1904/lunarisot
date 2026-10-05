@@ -11,6 +11,7 @@ return function(t)
 		home = god:getPosition(),
 		stage = god:getStorageValue(AF.STORAGE.Questline),
 		door = god:getStorageValue(AF.DOOR),
+		started = god:getStorageValue(Storage.Quest.U10_80.GrimvaleQuest.Started), -- AF.setStage sets it
 	}
 	AF.setStage(god, AF.STAGE.RITUAL)
 	god:setStorageValue(AF.DOOR, -1)

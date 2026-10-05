@@ -11,6 +11,21 @@ the people of Cormaya", so the leaders and the Foxtail Amulet cannot be built al
 mission as TibiaWiki describes it - Edron (Milos, his notes, the cure), Cormaya (Yoem, the Moonshadow Temple riddle,
 the Last Sanctum, three ley-line totems), the five leaders, Daniel's reward.
 
+## Built (game content chat, 2026-10-04)
+
+Built as designed (PATCHES row "The Curse Spreads"; owner: the Last Sanctum's flame and both death portals open only
+through the quest (D-CS5, D-CS6); the rest to confirm), with these differences, all from the tests:
+- **The tests greet again after every visit.** A check that walks the bot onto the flame or a death portal takes it
+  out of Yoem's or Daniel's range, so the NPC ends the talk (walkaway); cs4 and cs5 say "hi" again before the next
+  line (their first run had Yoem and Daniel silent).
+- `cs8_full` (the whole mission in one run) was not written: cs1-cs6 cover every step, cs6 with a real alpha leader
+  kill, and the An Ancient Feud set ran again (af1, af7, af8, af11, gv1, af4 through GOD's client).
+- **af8_full** (An Ancient Feud) now puts back its three real kills' Bestiary counts and gives the bot no weapon
+  proficiency (a small hit for the credit, the killing blow by no one): found by Bot Tester 1's database compare.
+- The An Ancient Feud tests reset the new `GrimvaleQuest.Started` key (`AF.setStage` sets it).
+- A build-script slip duplicated `onUsePick`'s first line in `register_actions.lua`; the LuaJIT syntax check of every
+  touched file caught it before the restart.
+
 ## Sources
 
 - **CipSoft transcripts** (github.com/s2ward/tibia, branch main): `Edron/Daniel_Steelsoul.txt` has every Daniel

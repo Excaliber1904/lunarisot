@@ -11,6 +11,7 @@ return function(t)
 	if saved then
 		god:setStorageValue(AF.STORAGE.Questline, saved.stage)
 		god:setStorageValue(AF.DOOR, saved.door)
+		god:setStorageValue(Storage.Quest.U10_80.GrimvaleQuest.Started, saved.started)
 		god:teleportTo(saved.home)
 		AncientFeudPhraseTest = nil
 	end

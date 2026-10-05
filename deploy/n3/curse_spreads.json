@@ -1,0 +1,71 @@
+{
+	"city": "Curse Spreads",
+	"note": "The Curse Spreads (deploy/quests/the-curse-spreads.md), 2026-10-04: Milos' CipSoft topics the server lacked (github.com/s2ward/tibia Edron/Milos.txt; D-CS16). His quest words \"curse\"/\"moon\"/\"werewolf\" and \"notes\" depend on the mission's stage and live in lib/quests/curse_spreads.lua (never N3 keywords: keywords answer first).",
+	"npcs": [
+		{
+			"name": "Milos",
+			"source": "CipSoft transcript (github.com/s2ward/tibia Edron/Milos.txt); his older topics stay as written in the file",
+			"greet": "Oh hello. I hardly noticed you. I'm afraid I am a bit distracted at the moment.",
+			"farewell": "Good bye.",
+			"keywords": [
+				{
+					"words": [
+						"dust",
+						"powder"
+					],
+					"text": "If you have some gold or silver nuggets, grind them into dust. We have a gem grinder here in the Academy which you can use."
+				},
+				{
+					"words": [
+						"gold",
+						"silver"
+					],
+					"text": "The metal has to be in an unprocessed state. Coins or jewellery won't do it. The best bet is to go to a mine and dig up some of the required metal. ...\nDeep underneath the Venorean swamps are tunnels where you might find what you are searching for. But beware of the Corym there and be sure to take a pick with you!"
+				},
+				{
+					"words": [
+						"brew"
+					],
+					"text": "You have to distil the crimson nightshade first. You can use the alchemical devices in Sinclair's laboratory, here in the Academy. Then you have to add the silver and gold powder, in this order! At last you add the Shadow Bite Berries."
+				},
+				{
+					"words": [
+						"crimson"
+					],
+					"text": "This is a very rare subspecies of the purple nightshade. It grows exclusively on the small island Grimvale, and even there it is anything but common. In fact, it is so rare, it didn't even have a scientific name as of yet. ...\nSo, with becoming modesty, I called it 'solanum coccinea'."
+				},
+				{
+					"words": [
+						"enhanced",
+						"potion"
+					],
+					"text": "Just have a look at my notes. The required components are listed there."
+				},
+				{
+					"words": [
+						"ley"
+					],
+					"text": "Most Tibian cultures have some knowledge about those straight lines that run across the landscape, connecting both, natural and sacred sites. Some also call them 'fairy paths' or 'spirit lines'. ...\nAs far as I know, in Zao they are called 'dragon lines'. Markers connecting the ley lines can be mounds, cairns, standing stones, stone circles, ponds, wells, shrines, temples or cross-roads."
+				},
+				{
+					"words": [
+						"yalahar"
+					],
+					"text": "I am still waiting for a good book about Yalahar. Preferably with some drawings. That would be so interesting."
+				},
+				{
+					"words": [
+						"yalahari"
+					],
+					"text": "I have read some reports about the Yalahari and they sound extremely interesting. Sadly, information about the Yalahari is rather rare due to the fact that they are so elusive."
+				},
+				{
+					"words": [
+						"zathroth"
+					],
+					"text": "Zathroth is represents the quest for knowledge in order to gain power. He stands for those who seek to gain knowledge regardless of its cost, and for progress for the sake of progress alone."
+				}
+			]
+		}
+	]
+}

@@ -5,7 +5,8 @@
 local AF = AncientFeud
 local AFT = {}
 
-AFT.KEYS = { AF.STORAGE.Questline, AF.STORAGE.PoolOfBlood, AF.STORAGE.Stonepile, AF.STORAGE.Pagoda, AF.STORAGE.Skull, AF.STORAGE.RhargusDemand, AF.STORAGE.Kills, AF.STORAGE.BossDoor, AF.STORAGE.Stump, AF.DOOR, AF.SHORTCUT }
+-- GrimvaleQuest.Started: AF.setStage sets it since The Curse Spreads (the Quest Log shows the Grimvale Quest by it)
+AFT.KEYS = { AF.STORAGE.Questline, AF.STORAGE.PoolOfBlood, AF.STORAGE.Stonepile, AF.STORAGE.Pagoda, AF.STORAGE.Skull, AF.STORAGE.RhargusDemand, AF.STORAGE.Kills, AF.STORAGE.BossDoor, AF.STORAGE.Stump, AF.DOOR, AF.SHORTCUT, Storage.Quest.U10_80.GrimvaleQuest.Started }
 
 -- every item a test may give the bot (quest items, food, tools)
 AFT.ITEMS = { 33917, 33931, 33939, 33940, 33941, 33942, 33946, 33916, 33930, 31489, 4839, 33947, 12310, 9691, 34017, 34016, 33948, 34078, 21389, 34077, 34080, 34217, 34218, 34100, 34101, 34102, 34103, 3469, 3471, 3462, 5908, 9594, 3291 }

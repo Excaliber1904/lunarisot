@@ -119,6 +119,10 @@ end
 
 function AF.setStage(player, stage)
 	player:setStorageValue(AF.STORAGE.Questline, stage)
+	-- the Grimvale Quest's Quest Log start for either mission (The Curse Spreads, D-CS4)
+	if stage >= 1 and player:getStorageValue(GRIMVALE.Started) ~= 1 then
+		player:setStorageValue(GRIMVALE.Started, 1)
+	end
 end
 
 function AF.flag(player, key)

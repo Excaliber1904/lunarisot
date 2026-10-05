@@ -513,6 +513,10 @@ function onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
 end
 
 function onUsePick(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT: The Curse Spreads' gold and silver veins in the Corym mines (lib/quests/curse_spreads.lua)
+	if CurseSpreads and CurseSpreads.onMine(player, target, toPosition) then
+		return true
+	end
 	local stonePos = Position(32648, 32134, 10)
 	if toPosition == stonePos then
 		local tile = Tile(stonePos)

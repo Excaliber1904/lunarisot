@@ -63,6 +63,14 @@ keywordHandler:addKeyword({ "furniture" }, StdModule.say, { npcHandler = npcHand
 npcHandler:setMessage(MESSAGE_GREET, "Hello |PLAYERNAME|! Do you need some equipment for your house?")
 npcHandler:setMessage(MESSAGE_SENDTRADE, "Have a look. Most furniture comes in handy kits. Just use them in your house to assemble the furniture. Do you want to see only a certain {type} of furniture?")
 
+-- LunarisOT (2026-10-04): The Curse Spreads ("curse"; lib/quests/curse_spreads.lua)
+npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, creature, type, message)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+	return CurseSpreads.onYoem(npcHandler, npc, creature, message)
+end)
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {

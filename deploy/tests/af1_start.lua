@@ -4,7 +4,7 @@
 -- answers early (destroy, lost lion ring, trade). The Quest Log shows the step. Bot Tester 1's quest storages are
 -- reset before and after. Needs 1 bot (run.ps1 -Bots 1 -Seconds 90 af1_start).
 local AF = AncientFeud
-local KEYS = { AF.STORAGE.Questline, AF.STORAGE.PoolOfBlood, AF.STORAGE.Stonepile, AF.STORAGE.Pagoda, AF.STORAGE.Skull, AF.STORAGE.RhargusDemand, AF.STORAGE.Kills, AF.STORAGE.BossDoor, AF.DOOR, AF.SHORTCUT }
+local KEYS = { AF.STORAGE.Questline, AF.STORAGE.PoolOfBlood, AF.STORAGE.Stonepile, AF.STORAGE.Pagoda, AF.STORAGE.Skull, AF.STORAGE.RhargusDemand, AF.STORAGE.Kills, AF.STORAGE.BossDoor, AF.DOOR, AF.SHORTCUT, Storage.Quest.U10_80.GrimvaleQuest.Started }
 
 local function reset(bot)
 	for _, key in ipairs(KEYS) do

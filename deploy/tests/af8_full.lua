@@ -5,12 +5,16 @@
 -- (two real kills and the last one, the counter set in between), the Lion Ring worn, the column, the statue, the
 -- four beasts' items from the reward rule, the mosaic into Heliodor's room, Heliodor, the mosaic back (caught), and
 -- Domizian's reward and trade. The bot never stays in a hunting area (one-tick visits; the NPCs among monsters come
--- to the temple for the talk). Everything given or gained (items, experience, the achievement) is taken back.
--- Needs 1 bot (run.ps1 -Bots 1 -Seconds 160 af8_full).
+-- to the temple for the talk). Everything given or gained (items, experience, the achievement, the werehyaenas'
+-- Bestiary counts) is taken back; the kills give the bot no weapon proficiency (a small hit for the credit, the
+-- killing blow by no one, as rm_lib). Needs 1 bot (run.ps1 -Bots 1 -Seconds 160 af8_full).
 local AF = AncientFeud
 local AFT = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/af_lib.lua")
 
-local T, snap, home, expBefore, hadAchievement
+-- the Bestiary kill counters of the two real kills' races (storage 61305000 + race id): werehyaena, werehyaena shaman
+local RACES = { 1963, 1964 }
+
+local T, snap, home, expBefore, hadAchievement, bestiary
 local items, entrances, sanctum, listener
 local realNight = AF.isNight
 local restoreSkulls, restoreRhargu = function() end, function() end
@@ -68,6 +72,9 @@ local function cleanUp(bot)
 		end
 		if not hadAchievement then
 			bot:removeAchievement(ACHIEVEMENT)
+		end
+		for race, value in pairs(bestiary or {}) do
+			bot:setStorageValue(61305000 + race, value)
 		end
 	end
 end
@@ -163,13 +170,17 @@ local function hunt(bot)
 	local here = bot:getPosition()
 	bot:teleportTo(RAT_SPOT)
 	local victim = Position(RAT_SPOT.x + 1, RAT_SPOT.y, RAT_SPOT.z)
-	local function kill(name)
+	-- the bot's small hit puts it in the damage map (the kill rule's credit); the killing blow by no one, its target
+	-- cleared first, so no one gets the weapon proficiency (Monster::death gives it to the last hitter or the target)
+	local function kill(player, name)
 		local m = Game.createMonster(name, victim, false, true)
+		doTargetCombatHealth(player:getId(), m, COMBAT_ENERGYDAMAGE, -5, -5, CONST_ME_NONE)
+		m:setTarget(nil)
 		local amount = m:getMaxHealth() * 5
-		doTargetCombatHealth(bot:getId(), m, COMBAT_PHYSICALDAMAGE, -amount, -amount, CONST_ME_NONE)
+		doTargetCombatHealth(0, m, COMBAT_PHYSICALDAMAGE, -amount, -amount, CONST_ME_NONE)
 	end
-	kill("werehyaena")
-	kill("werehyaena shaman")
+	kill(bot, "werehyaena")
+	kill(bot, "werehyaena shaman")
 	addEvent(function()
 		local b = Player(bot:getId())
 		if not b then
@@ -177,9 +188,7 @@ local function hunt(bot)
 		end
 		T.check(AF.kills(b) == 2, "two real kills counted (" .. AF.kills(b) .. ")")
 		b:setStorageValue(AF.STORAGE.Kills, 299)
-		local m = Game.createMonster("werehyaena", victim, false, true)
-		local amount = m:getMaxHealth() * 5
-		doTargetCombatHealth(b:getId(), m, COMBAT_PHYSICALDAMAGE, -amount, -amount, CONST_ME_NONE)
+		kill(b, "werehyaena")
 		addEvent(function()
 			local c = Player(bot:getId())
 			if c then
@@ -345,6 +354,10 @@ return function(t)
 	home = bot:getPosition()
 	expBefore = bot:getExperience()
 	hadAchievement = bot:hasAchievement(ACHIEVEMENT)
+	bestiary = {}
+	for _, race in ipairs(RACES) do
+		bestiary[race] = bot:getStorageValue(61305000 + race)
+	end
 	items = AFT.handlers(t, AFT.ITEMS_SCRIPT)
 	local _, byPos = AFT.handlers(t, "data-otservbr-global/scripts/quests/grimvale/actions_ancient_feud_entrances.lua")
 	entrances = byPos

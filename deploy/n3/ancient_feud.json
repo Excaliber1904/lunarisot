@@ -54,7 +54,7 @@
         },
         {
             "name": "Daniel Steelsoul",
-            "source": "CipSoft transcript (github.com/s2ward/tibia Edron/Daniel_Steelsoul.txt); his greeting, job, king, the bribe, \"lion\" and the Killing in the Name of tasks are in npc/daniel_steelsoul.lua; \"curse\"/\"moon\"/\"were\" (The Curse Spreads) stay N4",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Edron/Daniel_Steelsoul.txt); his greeting, job, king, the bribe, \"lion\" and the Killing in the Name of tasks are in npc/daniel_steelsoul.lua; \"curse\"/\"moon\"/\"were\" and \"potion\" are The Curse Spreads (lib/quests/curse_spreads.lua)",
             "keywords": [
                 {
                     "words": [

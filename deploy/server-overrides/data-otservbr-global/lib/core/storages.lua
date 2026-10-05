@@ -2167,6 +2167,15 @@ Storage = {
 					BossDoor = 45161,
 					Stump = 45162, -- the stump on top of the Lion's Rock gave its five lion's manes
 				},
+				-- LunarisOT (2026-10-04): The Curse Spreads (data-otservbr-global/lib/quests/curse_spreads.lua); 45169-45179 stay free
+				Started = 45163, -- 1: the Grimvale Quest shows in the Quest Log (either mission)
+				CurseSpreads = {
+					Questline = 45164, -- stage 1-12
+					Distillate = 45165, -- 0-3 ingredients in the device
+					Ritual = 45166, -- 1: the Moonshadow riddle solved (the Last Sanctum's flame lets the player pass)
+					Totems = 45167, -- bits 1 Krailos, 2 Banuta, 4 Vengoth
+					Alphas = 45168, -- bits 1 Bloodback, 2 Darkfang, 4 Sharpclaw, 8 Shadowpelt, 16 Black Vixen
+				},
 			},
 			HiveOutpostMiniWorldChange = {},
 			JungleCampMiniWorldChange = {},
