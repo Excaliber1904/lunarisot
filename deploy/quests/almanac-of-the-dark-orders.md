@@ -1039,6 +1039,9 @@ is three steps from the ritual room, and the vestibule's way out is one step bac
 
 ## 8. Creatures and the boss
 
+**Changed since the approval: D-AL30 (owner, 2026-10-05; to confirm).** The phase keeper's and the moonwailer's
+looks below must change, and Antirra Grayhound gets her own sprite, a race id and Bosstiary data. Read D-AL30 first.
+
 Rules (D-QC7, F-balance 6.1-6.3): existing looks, new names in CipSoft's lower-case style, **no `raceId`, no Bestiary
 and no Bosstiary block** (a new race id shows blank in the Standard Client), loot only from existing item ids with known
 NPC prices (CipSoft's trade data: `npcbuy` = what an NPC pays). The numbers sit next to the band's limits.
@@ -1591,7 +1594,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 
 ## 14. Decisions made for the owner, and lines written by us
 
-### 14.1 Decisions (D-AL1..D-AL29; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm)
+### 14.1 Decisions (D-AL1..D-AL30; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm; D-AL30 follows the owner's D-QC7 refinement and D-QC27)
 
 | # | Decision | Recommendation / status |
 |---|---|---|
@@ -1624,6 +1627,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 | D-AL27 | Using quest items | the scroll, the bookcase, the fires and the mirrors are used **while the key or chart is carried or the ring worn** ("use with" needs a multi-use flag that quest papers and the lion ring lack); An Ancient Feud's column works the same way |
 | D-AL28 | The catacombs and the level-130 player | the catacombs are optional: the vestibule's moonlight takes everyone who has entered once (`Seal` 1+) to the Gate of Phases and back; the hunting ground stays for levels 200-300 |
 | D-AL29 | The puzzle's second decoy | in WANING (mirrors l and m and the slit (17,10)), so the "new moon out of order" lesson can happen; one door moved to (10,9); checked over all 8,192 mirror settings |
+| D-AL30 | Creature looks and the boss's own sprite (the owner's refinement of D-QC7 and the new D-QC27, 2026-10-05; plan 5.6; tracker row "Custom boss sprites pipeline"; noted by the C2 map chat) | To confirm. What it changes for C3: (1) the **phase keeper** (8.3) and the **moonwailer** (8.4) cannot keep the plain lich (99) and banshee (78) looks, and colours cannot help: neither outfit has colour layers (outfit renderer, 2026-10-05: the same picture with any colours). C3 picks another way from plan 5.6 (a rarely seen look, an item look, a mount under an outfit, a repeating effect) and shows the owner renders before building. The two moonbound werehyaenas keep their colours (outfit 1300 takes colours; they render unlike the normal werehyaena 57/77/1/1 and shaman 0/0/94/95); renders to the owner with the rest. (2) **Antirra Grayhound** (8.6) gets her own sprite at real Tibia boss standard (her echo in mission 5 too) and a **race id with Bosstiary data** instead of "no raceId": sections 1 and 8 (the rules), 8.6 (Look, Flags, the chest's bonus-roll note), 10.4 (the Hall of Fame custom entry), D-AL17, D-AL18 and the test al7c follow. The finale's build waits for the pipeline row. (3) C2 maps the binding circle with room for a boss up to 2x2 squares. No sprite or look is designed in C2 |
 
 ### 14.2 Lines written by us (approved by the owner, 2026-10-05)
 
