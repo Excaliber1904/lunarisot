@@ -8,9 +8,10 @@
 # -Only: quest keys (af, rm, iod, gm, vdt, cs, other) or test names; -Full: only the whole-quest tests; -List: print the
 # plan and run nothing; -Restart: restart Canary first (announce it to the other chats before: BATCH-RULES "Sharing the
 # server") and run the tests that need a fresh server (af9_spawn_events, cs7_startup), which are skipped otherwise.
-# Before each call it waits while another chat's bot test runs (it counts setup\bot.php processes; command lines are
-# never printed: they hold passwords). Bot Tester 1 is recorded before and compared after (bot_snapshot.php).
-param([switch]$Restart, [string[]]$Only = @(), [switch]$Full, [switch]$List, [switch]$NoSnapshot)
+# Before each call it waits while another chat's bot test runs on the same server (it counts setup\bot.php processes;
+# command lines are never printed: they hold passwords). Bot Tester 1 is recorded before and compared after
+# (bot_snapshot.php). -Server 2: the second test server (deploy\quest-chats\README.md "Servers").
+param([switch]$Restart, [string[]]$Only = @(), [switch]$Full, [switch]$List, [switch]$NoSnapshot, [ValidateSet(1, 2)][int]$Server = 1)
 # (powershell -File passes "a,b" as one word)
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $ErrorActionPreference = 'Stop'
@@ -65,9 +66,9 @@ function Test-Wanted([string]$key, [string]$test) {
 	return $Only.Count -eq 0 -or $Only -contains $key -or $Only -contains $test
 }
 
-# another chat's bot test running? (count only)
+# another chat's bot test running on this server? (count only; server 2's bots carry its port 7272)
 function Get-BotProcessCount {
-	return @(Get-CimInstance Win32_Process -Filter "Name = 'php.exe'" | Where-Object { $_.CommandLine -like '*setup\bot.php*' }).Count
+	return @(Get-CimInstance Win32_Process -Filter "Name = 'php.exe'" | Where-Object { $_.CommandLine -like '*setup\bot.php*' -and (($_.CommandLine -match '\s7272(\s|$)') -eq ($Server -eq 2)) }).Count
 }
 function Wait-ForQuietServer {
 	for ($i = 0; ($n = Get-BotProcessCount) -gt 0; $i++) {
@@ -102,12 +103,13 @@ if ($List) {
 	return
 }
 
-$out = "$repo\logs\quest-regression-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+$out = "$repo\logs\quest-regression-$(Get-Date -Format 'yyyyMMdd-HHmmss')$(if ($Server -eq 2) { '-server2' })"
 New-Item -ItemType Directory -Force $out | Out-Null
 $usesBot = @($plan | Where-Object { $_.Args -contains '-Bots' }).Count -gt 0 # @(): one [pscustomobject] has no .Count in PowerShell 5.1
+$snapshotServer = "--server=$Server"
 if ($usesBot -and -not $NoSnapshot) {
 	Wait-ForQuietServer
-	& $php "$PSScriptRoot\bot_snapshot.php" save "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-save.txt"
+	& $php "$PSScriptRoot\bot_snapshot.php" $snapshotServer save "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-save.txt"
 }
 
 $rows = @()
@@ -120,6 +122,7 @@ foreach ($p in $plan) {
 	Wait-ForQuietServer
 	$runArgs = @($p.Args)
 	if ($Restart -and $first) { $runArgs = @('-Restart') + $runArgs }
+	if ($Server -eq 2) { $runArgs = @('-Server', '2') + $runArgs }
 	$first = $false
 	$started = Get-Date
 	$proc = Start-Process powershell.exe -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"") + ($runArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } })) `
@@ -150,7 +153,7 @@ $summary += ('{0} passed, {1} not, {2} skipped' -f @($rows | Where-Object { $_.R
 if ($usesBot -and -not $NoSnapshot) {
 	Start-Sleep 5 # the bot's last logout reaches the database
 	Wait-ForQuietServer
-	& $php "$PSScriptRoot\bot_snapshot.php" compare "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-compare.txt"
+	& $php "$PSScriptRoot\bot_snapshot.php" $snapshotServer compare "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-compare.txt"
 	$summary += ('Bot Tester 1 against its state before: {0} (bot-snapshot-compare.txt)' -f $(if ($LASTEXITCODE -eq 0) { 'unchanged' } else { 'CHANGED' }))
 }
 $summary | Set-Content "$out\summary.txt" -Encoding utf8

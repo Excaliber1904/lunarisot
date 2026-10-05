@@ -10,14 +10,27 @@
 declare(strict_types=1);
 
 $R = dirname(__DIR__, 2);
-[$mode, $file, $name] = [$argv[1] ?? '', $argv[2] ?? '', $argv[3] ?? 'Bot Tester 1'];
+// --server=2: the second test server (its database, read from server2\config.lua: deploy/tests/server2/); the flag is
+// taken out before the positional arguments
+$server = 1;
+$args = [];
+foreach (array_slice($argv, 1) as $a) {
+	if (preg_match('/^--server=([12])$/', $a, $sm)) {
+		$server = (int)$sm[1];
+	} else {
+		$args[] = $a;
+	}
+}
+[$mode, $file, $name] = [$args[0] ?? '', $args[1] ?? '', $args[2] ?? 'Bot Tester 1'];
 if (!in_array($mode, ['save', 'compare'], true) || $file === '') {
-	fwrite(STDERR, "usage: bot_snapshot.php save|compare <file.json> [character name]\n");
+	fwrite(STDERR, "usage: bot_snapshot.php [--server=2] save|compare <file.json> [character name]\n");
 	exit(2);
 }
 
-preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', (string)file_get_contents("$R/server/config.lua"), $m);
-$pdo = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+$config = (string)file_get_contents($server === 2 ? "$R/server2/config.lua" : "$R/server/config.lua");
+preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $config, $m);
+$setting = fn(string $key, string $default) => preg_match('/^' . $key . '\s*=\s*"([^"]*)"/m', $config, $sv) ? $sv[1] : $default;
+$pdo = new PDO('mysql:host=' . $setting('mysqlHost', '127.0.0.1') . ';dbname=' . $setting('mysqlDatabase', 'canary') . ';charset=utf8mb4', $setting('mysqlUser', 'canary'), $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 
 const VOLATILE = ['lastlogin', 'lastlogout', 'lastip', 'onlinetime', 'conditions', 'stamina', 'offlinetraining_time', 'health', 'mana', 'soul', 'lastday', 'istutorial'];
 

@@ -177,8 +177,49 @@ the live register file is what chats update).
 
 ## 6. Servers
 
-*(Filled in by the Q0 chat: which lanes use the main local server and which use the second test server, their ports,
-and how `run.ps1` targets each.)*
+Two local test servers since 2026-10-05 (Q0 chat, owner D-QC25). Both run the same build and the same datapack (the
+working tree); each has its own database, Bot Testers, logs and login server, so two quest chats can run bot tests at
+the same time.
+
+| | Server 1 (the main one) | Server 2 (the second test server) |
+|---|---|---|
+| Folder | `server\` | `server2\` (not in git; made by `deploy\tests\server2\setup-server2.ps1`) |
+| Ports | game 7172, login/status 7171; login server 8088 (gRPC 9090) | game 7272, login/status 7271; its own login server 8188 (gRPC 9190) |
+| Database | `canary` (everything) | `lunaris_test2`: a copy for test characters only (no owner account, no payments, sessions or store history) |
+| Logs | `logs\canary-*.log` | `logs\server2\canary-*.log`, `server2\login-server\logs\` |
+| Started by | the owner's START-SERVER.bat; `run.ps1` when it is down | `run.ps1 -Server 2` when it is down (login server and Canary); stopped with `setup-server2.ps1 -Stop` (STOP-SERVER.bat stops it first) |
+| Who uses it | **quest lane 1**, C3 and every other chat (client launch, website, engine, VIP, NPC, game content), the website, both clients and their suites | **quest lane 2** |
+
+**Lanes (section 2):** lane 1 (wave 3: P0-A2, P0-C1, P0-D, P0-G; later waves: the first batch of each pair) uses server 1;
+lane 2 (wave 3: P0-B, P0-C2, P0-F; later: the second of each pair) uses server 2. A batch prompt that names no lane takes
+the server its lane's chat is not using, after a word to the other quest chat. Only one `run.ps1` at a time **per
+server**; restarts are announced to the chats on **that** server.
+
+**How to use server 2** (every command without these switches still targets server 1, as before):
+- tests: `powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Server 2 -Bots 1 -Seconds 90 af1_start`;
+  the regression: `deploy\tests\quest-regression.ps1 -Server 2 [-Only ...]`; the Bot Tester snapshot:
+  `tools\php\php.exe deploy\tests\bot_snapshot.php --server=2 save|compare <file>`;
+- `run.ps1 -Server 2` starts its login server and Canary when they are down, and before starting Canary it syncs the
+  build (`server\canary.exe`), the game key (`server2\key.pem` is a hard link to `server\key.pem`), the settings
+  (`server2\config.lua` = `server\config.lua` with its ports, database, loopback only, no webhooks or metrics, no Lua API
+  docs) and `data\`'s root files;
+- `setup-server2.ps1` sets up or repairs the folder; `-Database` rebuilds `lunaris_test2` from `canary` (its Bot
+  Testers then start from server 1's state); `-Stop` stops it (Canary saved).
+
+**What server 2 cannot test:** the website and payments (they read `canary`), the clients through the main login server
+(the Standard and Lunaris Client suites: wheel, forge, Helper, feasibility), and the tests that write result files
+(`p2_store`, `p4_helper_data`, `p4_wheel_data`, `d3_livestream`): those stay on server 1.
+
+**Shared, so mind the other chat:** the datapack is the working tree for both: a half-finished edit by one chat shows up
+in the other server's startup log after its next restart (check edited Lua with
+`tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit\luajit.exe -bl <file>` before restarting). The tests
+folder, MariaDB and the PC's memory (server 2 needs about 1.5 GB while it runs) are shared too; `server2\data\logs` and
+`server2\data\reports` (GM command logs, player reports) are its own. The 06:00 server save shuts both down.
+
+**The quest tools** (Q0): `tools\php\php.exe tools\quest-audit\quest-audit.php` must say "0 new problems" before a quest
+commit and before every beta build (README in `tools/quest-audit/`; a batch that fixes problems removes their lines with
+`--write-baseline`); `deploy\tests\quest-regression.ps1` runs every quest walkthrough (a new quest test: its header line
+`run.ps1 ...` and one line in its `$Quests` table).
 
 ---
 

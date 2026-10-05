@@ -1,6 +1,12 @@
 # Stops Canary (saving players and houses first), the login server, the website and MariaDB.
 $R = Split-Path -Parent $PSScriptRoot
 
+# The second test server (deploy\tests\server2), when it is set up: stopped first, by its paths, so it saves before
+# MariaDB goes (its Canary with Ctrl+C, then its own login server).
+if (Test-Path "$R\server2\canary.exe") {
+	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\deploy\tests\server2\setup-server2.ps1" -Stop
+}
+
 $canary = Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server\canary.exe" } | Select-Object -First 1
 if ($canary) {
 	Write-Host "Saving and shutting down Canary..."
