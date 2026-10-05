@@ -195,5 +195,59 @@ check(!preg_match('/getJSON\("tools\/validate\.php",\s*\{\s*password/', $js) && 
 $install = (string)file_get_contents("$root/deploy/linux/install.sh");
 check(str_contains($install, '"~^(?<tibiaot_log_tool>/tools/validate\.php)\?" "\$tibiaot_log_tool?(hidden)";'), "A-02: nginx logs /tools/validate.php without its query (install-nginx-check.ps1 checks the map)");
 
+// ---- A-03: plain Admin (a GM) opens only Anti-Bot, Economy and Hall of Fame; the rest needs Super Admin ----
+$heading = static fn(string $page): string => preg_match('~<h3 class="m-0 text-dark">(.*?)<small> - Admin Panel</small></h3>~', $page, $h) ? $h[1] : '';
+$note = 'That page is for the owner (Super Admin) only.';
+$setFlags(1); // FLAG_ADMIN only
+foreach (['antibot' => 'Anti-Bot', 'economy' => 'Economy', 'halloffame' => 'Hall of Fame'] as $p => $title) {
+	$page = $admin->request('GET', "/admin/?p=$p");
+	check($heading($page) === $title && !str_contains($page, $note), "A-03: plain Admin opens $title");
+}
+$page = $admin->request('GET', '/admin/');
+check($heading($page) === 'Anti-Bot' && !str_contains($page, $note), 'A-03: plain Admin\'s start page is Anti-Bot (no note)');
+$owner = ['accounts', 'players', 'plugins', 'settings&plugin=core', 'mass_account', 'mass_teleport', 'logs', 'reports', 'payments', 'data', 'notepad', 'visitors', 'news', 'pages', 'menus', 'mailer', 'changelog', 'phpinfo', 'version', 'open_source', 'dashboard&x=1', 'plugins/lunaris-payments/admin-pages/payments.php'];
+$leaked = [];
+foreach ($owner as $p) {
+	$page = $admin->request('GET', '/admin/?p=' . $p);
+	if (!($heading($page) === 'Anti-Bot' && (str_contains($page, $note) || str_starts_with($p, 'dashboard')))) {
+		$leaked[] = $p . ' (' . ($heading($page) ?: $admin->status) . ')';
+	}
+}
+check(!$leaked, 'A-03: plain Admin gets Anti-Bot and the note instead of ' . count($owner) . ' owner pages' . ($leaked ? ': ' . implode(', ', $leaked) : ''));
+$page = $admin->request('POST', "/admin/?p=accounts&id=$bot", ['save' => 'yes', 'web_flags' => '3', 'csrf_token' => $admin->token('/account/manage')]);
+$flagsNow = (int)$live->query("SELECT `web_flags` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+check($heading($page) === 'Anti-Bot' && !str_contains($page, 'name="web_flags"') && !str_contains($page, 'Account saved') && $flagsNow === 1,
+	"A-03: plain Admin's account-editor POST (web_flags 3, Astra's trigger) never reaches the editor; the flags stay 1 ($flagsNow)");
+// the side menu (the right-hand info panel's Version and Open Source links lead to the note too: checked above)
+$sideMenu = static fn(string $page): string => preg_match('~<ul class="nav nav-pills nav-sidebar.*?</nav>~s', $page, $s) ? $s[0] : '';
+$page = $admin->request('GET', '/admin/?p=antibot');
+preg_match_all('~href="\?p=([^"&]+)~', $sideMenu($page), $links);
+$menu = array_values(array_unique($links[1]));
+check(in_array('antibot', $menu, true) && in_array('economy', $menu, true) && in_array('halloffame', $menu, true) && !array_diff($menu, ['antibot', 'economy', 'halloffame']),
+	'A-03: plain Admin\'s side menu lists only Anti-Bot, Economy and Hall of Fame (' . implode(', ', $menu) . ')');
+$body = $admin->request('POST', '/admin/tools/settings_save.php?plugin=core', ['csrf_token' => $admin->token('/account/manage')]);
+check($admin->status === 500 && str_contains($body, 'Please login again.'), 'A-03: plain Admin can\'t save settings (admin/tools/settings_save.php)');
+$body = $admin->request('GET', '/admin/tools/phpinfo.php');
+check(trim($body) === 'Access denied.', 'A-03: ... nor see phpinfo');
+$body = $admin->request('POST', '/admin/tools/upload_image.php');
+check(trim($body) === 'Access denied.', '... nor upload editor pictures');
+$reload = (string)file_get_contents("$root/website/admin/tools/reload_data.php");
+check(str_contains($reload, "if (!superAdmin())") && !str_contains($reload, "if (!admin())"), '... nor reload the server data (admin/tools/reload_data.php: Super Admin only; not run here)');
+
+$setFlags(3); // Super Admin keeps everything
+$page = $admin->request('GET', '/admin/?p=accounts');
+check($heading($page) === 'Account editor' && str_contains($page, 'acc_datatable') && !str_contains($page, $note), 'A-03: Super Admin opens the account editor');
+$page = $admin->request('GET', "/admin/?p=accounts&id=$bot");
+check(str_contains($page, 'name="web_flags"'), '... and an account in it');
+$page = $admin->request('GET', '/admin/');
+preg_match_all('~href="\?p=([^"&]+)~', $sideMenu($page), $links);
+check($heading($page) === 'Dashboard' && count(array_intersect(['accounts', 'players', 'logs', 'antibot'], $links[1])) === 4, 'A-03: Super Admin\'s start page is the dashboard, with the whole menu');
+$body = $admin->request('POST', '/admin/tools/settings_save.php?plugin=core', ['csrf_token' => $admin->token('/account/manage')]);
+check(str_contains($body, 'Please enter settings.'), 'A-03: Super Admin passes the settings tool\'s check (nothing sent, nothing saved)');
+
+$setFlags(0); // a player account: the login box
+$page = $admin->request('GET', '/admin/?p=antibot');
+check($heading($page) !== 'Anti-Bot' && !str_contains($page, 'lunaris_bot_flags'), 'A-03: an account without website flags gets no admin page');
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

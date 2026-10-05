@@ -46,6 +46,17 @@ if(!$logged || !admin()) {
 	$page = 'login';
 }
 
+// TibiaOT (Astra review 03, A-03; owner, 2026-10-05): plain Admin (a GM, for the daily jobs in deploy/GM-HANDBOOK.md)
+// opens only these pages; every other page (accounts, players, payments, settings, plugins, logs, mass actions ...)
+// needs Super Admin. Before, plain Admin could change any password, make itself Super Admin and read the server's files.
+// The side menu (template/template.php) and the admin tools follow the same list.
+const TIBIAOT_STAFF_ADMIN_PAGES = ['antibot', 'economy', 'halloffame'];
+$tibiaotOwnerOnly = false;
+if ($page !== 'login' && !superAdmin() && !in_array($page, TIBIAOT_STAFF_ADMIN_PAGES, true)) {
+	$tibiaotOwnerOnly = $page !== 'dashboard'; // the start page simply opens Anti-Bot
+	$page = TIBIAOT_STAFF_ADMIN_PAGES[0];
+}
+
 $pluginsAdminPages = Plugins::getAdminPages();
 if(isset($pluginsAdminPages[$page]) && file_exists(BASE . $pluginsAdminPages[$page])) {
 	$file = BASE . $pluginsAdminPages[$page];
@@ -65,6 +76,9 @@ else {
 }
 
 ob_start();
+if ($tibiaotOwnerOnly) {
+	echo '<div class="alert alert-info">That page is for the owner (Super Admin) only. Your pages: Anti-Bot, Economy and Hall of Fame.</div>';
+}
 if($hooks->trigger(HOOK_ADMIN_BEFORE_PAGE)) {
 	require $file;
 }

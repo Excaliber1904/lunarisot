@@ -7,7 +7,7 @@ require SYSTEM . 'functions.php';
 require SYSTEM . 'init.php';
 require SYSTEM . 'login.php';
 
-if(!admin())
+if(!superAdmin()) // TibiaOT (Astra review 03, A-03): Super Admin only (the server's paths and settings)
 	die('Access denied.');
 
 if(!function_exists('phpinfo'))

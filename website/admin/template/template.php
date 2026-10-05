@@ -59,6 +59,20 @@
 						// link = Page link or use as array for sub items
 						$menus = require __DIR__ . '/menus.php';
 
+						// TibiaOT (Astra review 03, A-03): plain Admin sees only the pages admin/index.php lets it open
+						$tibiaotStaffPages = defined('TIBIAOT_STAFF_ADMIN_PAGES') ? TIBIAOT_STAFF_ADMIN_PAGES : [];
+						$tibiaotMayOpen = static fn(string $link): bool => superAdmin() || in_array(explode('&', $link)[0], $tibiaotStaffPages, true);
+						foreach ($menus as $i => $menu) {
+							if (is_array($menu['link'])) {
+								$menus[$i]['link'] = array_values(array_filter($menu['link'], static fn(array $sub): bool => $tibiaotMayOpen((string)$sub['link'])));
+								if (!$menus[$i]['link']) {
+									unset($menus[$i]);
+								}
+							} elseif (!$tibiaotMayOpen((string)$menu['link'])) {
+								unset($menus[$i]);
+							}
+						}
+
 						foreach ($menus as $category => $menu) {
 							if (isset($menu['disabled']) && $menu['disabled']) {
 								continue;
@@ -101,7 +115,7 @@
 						$query = $db->query('SELECT `name`, `page`, `flags` FROM `' . TABLE_PREFIX . 'admin_menu` ORDER BY `ordering`');
 						$menu_db = $query->fetchAll();
 						foreach ($menu_db as $item) {
-							if ($item['flags'] == 0 || hasFlag($item['flags'])) { ?>
+							if (($item['flags'] == 0 || hasFlag($item['flags'])) && $tibiaotMayOpen((string)$item['page'])) { ?>
 								<li class="nav-item">
 									<a class="nav-link<?php echo($page == $item['page'] ? ' active' : '') ?>" href="?p=<?php echo $item['page'] ?>">
 										<i class="nav-icon fas fa-link"></i>

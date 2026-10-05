@@ -10,7 +10,9 @@ require SYSTEM . 'functions.php';
 require SYSTEM . 'init.php';
 require SYSTEM . 'login.php';
 
-if(!admin()) {
+// TibiaOT (Astra review 03, A-03): Super Admin only, like the Settings page (plain Admin could e.g. turn plugin uploads
+// back on and run code)
+if(!superAdmin()) {
 	http_response_code(500);
 	die('You are not logged in. Probably session expired. Please login again.');
 }

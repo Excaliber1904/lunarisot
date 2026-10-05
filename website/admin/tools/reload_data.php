@@ -33,7 +33,7 @@ require SYSTEM . 'functions.php';
 require SYSTEM . 'init.php';
 require SYSTEM . 'login.php';
 
-if (!admin())
+if (!superAdmin()) // TibiaOT (Astra review 03, A-03): Super Admin only, like Admin > Server Data
 	die('Access denied.');
 
 ini_set('max_execution_time', 300);

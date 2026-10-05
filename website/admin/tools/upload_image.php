@@ -7,7 +7,7 @@ require SYSTEM . 'functions.php';
 require SYSTEM . 'init.php';
 require SYSTEM . 'login.php';
 
-if(!admin())
+if(!superAdmin()) // TibiaOT (Astra review 03, A-03): Super Admin only, like the News and Pages editors it serves
 	die('Access denied.');
 
 // Don't attempt to process the upload on an OPTIONS request
