@@ -5,8 +5,9 @@
 #   place 1 ahead of it, and Bot Tester 2 is at place 2 from then on; once Bot Tester 1 left, Bot Tester 3 gets in and Bot
 #   Tester 2 still waits; while Bot Tester 3 plays, Bot Tester 2 is at place 1 (the old code erased Bot Tester 3's entry
 #   from the wrong list); once it left, Bot Tester 2 gets in.
-# Then config.lua is put back and Canary restarted again (a config reload is not safe: it empties the settings read once
-# at startup). Restarts: tell the other chats first.
+# Then config.lua is put back and Canary restarted again, so the server ends as it started (a config reload would also
+# take maxPlayers back and keeps the settings read once at startup: p6_config_reload.ps1). Restarts: tell the other
+# chats first.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\p2_vip_engine_queue.ps1
 # Like every wrapper that runs run.ps1: start it with Start-Process and output files, never through a pipe.
 $ErrorActionPreference = 'Stop'
