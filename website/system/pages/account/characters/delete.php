@@ -84,9 +84,11 @@ if(isset($_POST['deletecharactersave']) && $_POST['deletecharactersave'] == 1) {
 			$player->setCustomField('deleted', 1);
 
 		$account_logged->logAction('Deleted character <b>' . $player->getName() . '</b>.');
+		// TibiaOT (Astra review 03, A-06): the game removes it at its next start, after the daily server save
+		// (server_initialization.lua); until then it keeps its name and its place on the account
 		$twig->display('success.html.twig', [
 			'title' => 'Character Deleted',
-			'description' => 'The character <b>' . $player_name . '</b> has been deleted.'
+			'description' => 'The character <b>' . $player_name . '</b> has been deleted. Its name and its place on your account are free again after the next server save (' . substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 5) . ' US Eastern).'
 		]);
 	}
 }

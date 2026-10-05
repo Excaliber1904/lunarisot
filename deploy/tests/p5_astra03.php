@@ -29,6 +29,18 @@ if (($argv[1] ?? '') === '--helper') {
 			$account = new OTS_Account();
 			echo $twig->render('mail.account.lost.code.html.twig', ['newCode' => 'abc123', 'account' => $account, 'nick' => 'Bot Tester 6', 'hours' => TIBIAOT_RESET_CODE_HOURS]);
 			break;
+		case 'create-cap': // the Create Character page's note for a full account (the template's first block only)
+			$src = (string)file_get_contents(SYSTEM . 'templates/account.characters.create.html.twig');
+			$block = substr($src, 0, strpos($src, '{% endif %}', strpos($src, 'characters_per_account')) + strlen('{% endif %}'));
+			$full = new class {
+				public function getPlayersList($withDeleted = true): array
+				{
+					return array_fill(0, (int)setting('core.characters_per_account'), 1);
+				}
+			};
+			$twig->addGlobal('config', $config);
+			echo $twig->createTemplate($block)->render(['account_logged' => $full]);
+			break;
 	}
 	exit;
 }
@@ -378,6 +390,21 @@ if (check(count($ranks) === 3 && (int)$member['level'] === 1, "A-05: a test guil
 		$live->exec("DELETE FROM `guild_membership` WHERE `player_id` = $charId AND `guild_id` = $guildId");
 	}
 }
+
+// ---- A-06: the texts say when a deleted character's place is free (the game removes it after the server save) ----
+$save = substr((string)(preg_match('/^\s*globalServerSaveTime\s*=\s*"([^"]+)"/m', (string)file_get_contents($serverPath . 'config.lua'), $s) ? $s[1] : '06:00'), 0, 5);
+$note = helper('create-cap');
+check(str_contains($note, "A deleted character keeps its place until the next server save ($save US Eastern): delete one, then make the new one after the save.") && !str_contains($note, 'Delete one before you make a new one'),
+	"A-06: the Create Character page's note for a full account says when a deleted character's place is free ($save US Eastern)");
+$create = (string)file_get_contents("$root/website/system/src/CreateCharacter.php");
+check(str_contains($create, "A deleted character keeps its place until the next server save (' . substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 5) . ' US Eastern): delete one, then make the new one after the save.'"),
+	'A-06: ... and so does the refusal when a full account makes a character (CreateCharacter.php)');
+$delete = (string)file_get_contents("$root/website/system/pages/account/characters/delete.php");
+check(str_contains($delete, "Its name and its place on your account are free again after the next server save (' . substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 5) . ' US Eastern).'"),
+	'A-06: the deletion\'s message says the name and the place are free after the next server save');
+$init = (string)file_get_contents($serverPath . 'data/scripts/globalevents/server_initialization.lua');
+check(str_contains($init, 'DELETE FROM `players` WHERE `deletion` != 0 AND `deletion` < "') && (bool)preg_match('/^\s*globalServerSaveShutdown\s*=\s*true/m', (string)file_get_contents($serverPath . 'config.lua')),
+	'A-06: what the texts promise: the game deletes them at every start, and the server save restarts it (globalServerSaveShutdown)');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

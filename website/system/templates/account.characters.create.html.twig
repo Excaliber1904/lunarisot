@@ -2,7 +2,8 @@
 <p>Pick a name{% if config.character_samples|length > 1 %}, a vocation{% endif %}{% if config.character_towns|length > 1 %}, a town{% endif %} and a sex for your new character.</p>
 <p><b>The name must follow the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">Server Rules</a></b>, or staff may lock it (you then pick a new one for free) or delete the character.</p>
 {% if account_logged.getPlayersList(true)|length >= setting('core.characters_per_account') %}
-<b><span style="color: red">Your account has as many characters as it can have. Delete one before you make a new one.</span></b>
+{# TibiaOT (Astra review 03, A-06): deleted characters count until the game removes them after the daily server save #}
+<b><span style="color: red">Your account has as many characters as it can have. A deleted character keeps its place until the next server save ({{ (config('lua')['globalServerSaveTime'] ?? '06:00')|slice(0, 5) }} US Eastern): delete one, then make the new one after the save.</span></b>
 {% endif %}
 <br/><br/>
 <div class="TableContainer">

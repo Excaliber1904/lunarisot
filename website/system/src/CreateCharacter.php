@@ -117,8 +117,10 @@ class CreateCharacter
 		if(empty($errors))
 		{
 			$number_of_players_on_account = $account->getPlayersList(true)->count();
+			// TibiaOT (Astra review 03, A-06): a deleted character counts until the game removes it at its next start, after
+			// the daily server save (server_initialization.lua), so the text says when its place is free
 			if($number_of_players_on_account >= setting('core.characters_per_account'))
-				$errors[] = 'Your account has as many characters as it can have (<b>' . $number_of_players_on_account . ' of ' . setting('core.characters_per_account') . '</b>). Delete one before you make a new one.';
+				$errors[] = 'Your account has as many characters as it can have (<b>' . $number_of_players_on_account . ' of ' . setting('core.characters_per_account') . '</b>). A deleted character keeps its place until the next server save (' . substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 5) . ' US Eastern): delete one, then make the new one after the save.';
 		}
 
 		if(empty($errors))
