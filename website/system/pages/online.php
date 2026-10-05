@@ -85,7 +85,9 @@ $cached = Cache::remember("online_$order", setting('core.online_cache_ttl') * 60
 		$player['vocation'] = OTS_Toolbox::getVocationFromPromotion($player['vocation'], $player['promotion'] ?? 0);
 
 		$players[] = array(
-			'name' => getPlayerLink($player['name']),
+			// TibiaOT (Astra review 03, B-04): the link from the name this query already has, the address getPlayerLink()
+			// makes; it loaded every character again (one query per player online, on every view: online_cache_ttl is 0)
+			'name' => generateLink(getLink('characters/' . urlencode($player['name'])), escapeHtml($player['name'])),
 			'player' => $player,
 			'level' => $player['level'],
 			'vocation' => $configVocations[$player['vocation']],

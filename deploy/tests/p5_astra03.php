@@ -3,8 +3,10 @@
 // section per finding. Needs the website (http://127.0.0.1:8080, PHP's built-in server with setup/php-router.php) and
 // its database. Admin pages are opened with Bot Tester 6's account (@bot6, setup/bot-accounts.local.sql: no other
 // website test logs in with it); the test raises its website flags only for the checks that need them and puts them
-// back at the end, even when a check fails. Every file and row the test adds is removed again. Compiled Twig templates
-// are dropped first (the site runs with auto_reload off), never the data cache (login locks, status).
+// back at the end, even when a check fails (and its password right after the one real reset). Every file and row the
+// test adds is removed again. Compiled Twig templates are dropped first (the site runs with auto_reload off), never the
+// data cache (login locks, status). Let it finish: a run stopped from outside can't clean up (the next run then starts
+// by putting the account back as the seed file makes it and removing a left test guild).
 //   tools\php\php.exe deploy\tests\p5_astra03.php
 const SITE = 'http://127.0.0.1:8080';
 $root = dirname(__DIR__, 2);
@@ -86,6 +88,9 @@ if (($argv[1] ?? '') === '--helper') {
 			$r['old_dropped'] = !isset($after[$old]);
 			$clean();
 			echo json_encode($r);
+			break;
+		case 'player-link': // MyAAC's own link for a character (what the online list showed before B-04)
+			echo getPlayerLink((string)($argv[3] ?? ''));
 			break;
 		case 'create-cap': // the Create Character page's note for a full account (the template's first block only)
 			$src = (string)file_get_contents(SYSTEM . 'templates/account.characters.create.html.twig');
@@ -246,6 +251,21 @@ if ($live->query("SHOW COLUMNS FROM `accounts` LIKE 'salt'")->fetch()) {
 	$columns[] = 'salt';
 }
 $snapshot = $live->query('SELECT `' . implode('`, `', $columns) . "` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+// A run stopped from outside (e.g. its output cut short with Select-Object -First) can't clean up. Start from the state
+// every bot account has (the seed file's password, no website flags, no reset code), never from what such a run left.
+$seeded = ['web_flags' => 0, 'password' => sha1($botPassword), 'email_code' => '', 'email_code_time' => 0];
+if (array_intersect_key($snapshot, $seeded) != $seeded) {
+	echo "NOTE: Bot Tester 6's account was not as the seed file makes it (an interrupted run?): put back first\n";
+	$snapshot = $seeded + $snapshot;
+	$live->prepare('UPDATE `accounts` SET `' . implode('` = ?, `', array_keys($snapshot)) . "` = ? WHERE `id` = ?")->execute(array_merge(array_values($snapshot), [$bot]));
+}
+foreach ($live->query("SELECT `id` FROM `guilds` WHERE `name` LIKE 'Astra Probe %'")->fetchAll(PDO::FETCH_COLUMN) as $leftover) {
+	foreach (['guild_membership', 'guild_ranks'] as $table) {
+		$live->exec("DELETE FROM `$table` WHERE `guild_id` = " . (int)$leftover);
+	}
+	$live->exec('DELETE FROM `guilds` WHERE `id` = ' . (int)$leftover);
+	echo "NOTE: removed a test guild an interrupted run left ($leftover)\n";
+}
 $actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's history lines go again
 $planted = []; // files the test made
 register_shutdown_function(static function () use ($live, $bot, $snapshot, $actionsBefore, &$planted): void {
@@ -521,6 +541,9 @@ $page = $reset->request('POST', '/account/lost/email/set-new-password', ['code' 
 $line = (string)$live->query("SELECT `action` FROM `myaac_account_actions` WHERE `account_id` = $bot AND `id` > $actionsBefore ORDER BY `id` DESC LIMIT 1")->fetchColumn();
 check(str_contains($page, 'Your password has been changed.') && $line === 'Password reset with the link from the e-mail.', "B-01: a reset with the e-mail link writes the account's history line ($line)");
 check(!str_contains($line, 'Astra03new2') && !str_contains($line, $code), '... with no password and no code in it');
+// the bot account's password back at once (it is shared, and the test's admin browser holds the old one in its session)
+$live->prepare('UPDATE `accounts` SET `password` = ?' . (isset($snapshot['salt']) ? ', `salt` = ?' : '') . ' WHERE `id` = ?')
+	->execute(array_merge([$snapshot['password']], isset($snapshot['salt']) ? [$snapshot['salt']] : [], [$bot]));
 $step3 = (string)file_get_contents("$root/website/system/pages/account/lost/recovery-key/step-3.php");
 check(str_contains($step3, "\$account->logAction('Password and e-mail address changed with the recovery key.');"), 'B-01: a reset with the recovery key writes one too (step-3.php; not run here: it changes the login e-mail)');
 $boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
@@ -557,6 +580,40 @@ $saved['status'] = serialize($cached);
 file_put_contents($state, json_encode($saved));
 $third = $probe();
 check(($third['probes'] ?? -1) === 1, 'B-03: after 10 seconds it probes again');
+
+// ---- B-04: the online list doesn't load every character again ----
+$setFlags(3); // Super Admin: the page ends with MyAAC's "Queries done" note
+$onlinePage = static function () use ($admin): array {
+	$page = $admin->request('GET', '/online');
+	preg_match('/<!-- Queries done: (\d+) -->/', $page, $q);
+	preg_match_all('~<td class="lx-online__name">(<a href="[^"]*">[^<]*</a>)~', $page, $rows);
+	return [(int)($q[1] ?? -1), $rows[1]];
+};
+$pick = $live->query("SELECT p.`id`, p.`name` FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE a.`email` IN ('@bot6', '@bot7', '@bot9')
+	AND p.`group_id` < 4 AND a.`type` < 4 AND p.`id` NOT IN (SELECT `player_id` FROM `players_online`) ORDER BY p.`id` LIMIT 3")->fetchAll(PDO::FETCH_ASSOC);
+$madeOnline = [];
+register_shutdown_function(static function () use ($live, &$madeOnline): void {
+	foreach ($madeOnline as $id) {
+		$live->exec("DELETE FROM `players_online` WHERE `player_id` = " . (int)$id);
+	}
+});
+[$q1, $rows1] = $onlinePage();
+foreach ($pick as $p) {
+	$live->prepare('INSERT IGNORE INTO `players_online` (`player_id`) VALUES (?)')->execute([(int)$p['id']]);
+	$madeOnline[] = (int)$p['id'];
+}
+[$q2, $rows2] = $onlinePage();
+foreach ($madeOnline as $id) {
+	$live->exec("DELETE FROM `players_online` WHERE `player_id` = $id");
+}
+$madeOnline = [];
+$n = count($pick);
+check($n > 0 && $q1 > 0 && count($rows2) === count($rows1) + $n && $q2 === $q1,
+	"B-04: $n more players online, the same number of queries for the online list ($q1 -> $q2; " . count($rows1) . ' -> ' . count($rows2) . ' rows)');
+$ours = array_values(array_filter($rows2, static fn(string $a): bool => str_contains($a, '>' . $pick[0]['name'] . '<')));
+$theirs = trim(helper('player-link ' . escapeshellarg($pick[0]['name'] ?? '')));
+check(count($ours) === 1 && $ours[0] === $theirs, 'B-04: the link is the one getPlayerLink() made (' . ($ours[0] ?? 'none') . ')');
+$setFlags(0);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
