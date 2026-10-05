@@ -56,6 +56,7 @@
 !/tools/fetch-creature-images.php
 !/tools/mapaudit/
 /tools/mapaudit/*.exe
+!/tools/quest-audit/
 !/tools/appearanceids/
 /tools/appearanceids/*.exe
 !/tools/npc-audit/

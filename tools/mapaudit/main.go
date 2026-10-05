@@ -4,11 +4,21 @@
 //	mapaudit.exe <world dir> <datapack dir> <core data dir> <client assets dir> <out dir>
 //	(e.g. server\data-otservbr-global\world server\data-otservbr-global server\data client\assets logs\mapaudit)
 //
-// Loads the main map, the maps loaded at runtime (quests, world changes, annual events) and the optional
-// custom map, then classifies each referenced position (Lua Position literals, NPC/monster spawns, house
+// Loads the main map, the maps loaded at runtime (quests, world changes, annual events) and the custom maps
+// in world/custom, then classifies each referenced position (Lua Position literals, NPC/monster spawns, house
 // entrances, town temples, waypoints, teleport destinations): on the main map (walkable / blocked / no
-// ground), only on a runtime map, only on the custom map, or on no map at all. Writes issues-*.txt and
+// ground), only on a runtime map, only on a disabled custom map, or on no map at all. Writes issues-*.txt and
 // map-ids.tsv (items with action/unique ids) to <out dir>.
+//
+// Custom maps follow Canary's rules (Game::loadCustomMaps): every world/custom/*.otbm except names starting
+// with '#' or equal to the main map's name, at most 50, and only while toggleMapCustom is true (read from the
+// config.lua next to the datapack, else config.lua.dist; MAPCUSTOM=0/1 overrides). A tile in an active custom
+// map replaces the main map's tile, so positions there are classified on it ("custom:<map>:ok"). Their spawn
+// files (named in the map's header) are checked too, and their house tiles reported (houses don't work there).
+//
+// Also writes, for the quest audit (tools/quest-audit): all-map-ids.tsv (every action/unique id on every map),
+// teleports.tsv (every teleport of every map with its destination's status), appearances.tsv (client object
+// flags: on-top order, container, market category) and custom-maps.tsv (each custom map, active or why not).
 //
 // Extra modes (environment variables):
 //	FIND=id,id       print every position of these item ids
@@ -121,6 +131,16 @@ func fields(b []byte, fn func(num, wire int, v uint64, data []byte)) {
 	}
 }
 
+// appInfo: the client object flags Canary's item type comes from (Items::loadFromProtobuf): on-top order (clip 1,
+// bottom 2, top 3), the container flag and the market category (the item type when present).
+type appInfo struct {
+	top       int
+	container bool
+	market    int
+}
+
+var appearances = map[uint16]appInfo{}
+
 func loadUnpassable(assets string) map[uint16]bool {
 	raw, err := os.ReadFile(filepath.Join(assets, "catalog-content.json"))
 	must(err)
@@ -139,14 +159,31 @@ func loadUnpassable(assets string) map[uint16]bool {
 			}
 			var id uint64
 			blocked := false
+			info := appInfo{}
+			clip, bottom, top := false, false, false
 			fields(data, func(n2, w2 int, v2 uint64, d2 []byte) {
 				if n2 == 1 && w2 == 0 {
 					id = v2
 				}
 				if n2 == 3 && w2 == 2 {
-					fields(d2, func(n3, _ int, _ uint64, _ []byte) {
-						if n3 == 13 { // unpass
+					fields(d2, func(n3, w3 int, v3 uint64, d3 []byte) {
+						switch {
+						case n3 == 13: // unpass
 							blocked = true
+						case n3 == 2 && w3 == 0:
+							clip = v3 != 0
+						case n3 == 3 && w3 == 0:
+							bottom = v3 != 0
+						case n3 == 4 && w3 == 0:
+							top = v3 != 0
+						case n3 == 5 && w3 == 0 && v3 != 0: // container
+							info.container = true
+						case n3 == 36 && w3 == 2: // market: field 1 = category
+							fields(d3, func(n4, w4 int, v4 uint64, _ []byte) {
+								if n4 == 1 && w4 == 0 {
+									info.market = int(v4)
+								}
+							})
 						}
 					})
 				}
@@ -154,6 +191,15 @@ func loadUnpassable(assets string) map[uint16]bool {
 			if blocked {
 				unpass[uint16(id)] = true
 			}
+			switch { // the same order as Items::loadFromProtobuf
+			case clip:
+				info.top = 1
+			case top:
+				info.top = 3
+			case bottom:
+				info.top = 2
+			}
+			appearances[uint16(id)] = info
 		})
 	}
 	return unpass
@@ -178,15 +224,17 @@ type idItem struct {
 }
 
 type otbm struct {
-	file      string
-	buf       []byte
-	tiles     store
-	unpass    map[uint16]bool
-	teleports []teleport
-	ids       []idItem
-	towns     map[string]pos
-	waypoints map[string]pos
-	tileCount int
+	file       string
+	buf        []byte
+	tiles      store
+	unpass     map[uint16]bool
+	teleports  []teleport
+	ids        []idItem
+	towns      map[string]pos
+	waypoints  map[string]pos
+	tileCount  int
+	houseTiles int
+	header     map[int]string // MAP_DATA attributes: 1 description, 11 monster file, 13 house file, 23 npc file, 24 zone file
 }
 
 func readU16(b []byte, i int) int { return int(binary.LittleEndian.Uint16(b[i:])) }
@@ -212,6 +260,15 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 
 	var me *pos
 	switch typ {
+	case 2: // MAP_DATA: header attributes, each a byte + a u16-length string (IOMap::parseMapDataAttributes)
+		for i := 0; i+3 <= len(data); {
+			attr, l := int(data[i]), readU16(data, i+1)
+			if i+3+l > len(data) {
+				break
+			}
+			m.header[attr] = string(data[i+3 : i+3+l])
+			i += 3 + l
+		}
 	case 4: // TILE_AREA
 		ax, ay, az = readU16(data, 0), readU16(data, 2), int(data[4])
 	case 5, 14: // TILE, HOUSETILE
@@ -221,6 +278,7 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 		i := 2
 		if typ == 14 {
 			m.tiles.set(t.x, t.y, t.z, stHouse)
+			m.houseTiles++
 			i += 4
 		}
 		for i < len(data) {
@@ -342,7 +400,7 @@ func (m *otbm) itemAttrs(at pos, id uint16, d []byte) {
 func loadMap(file string, unpass map[uint16]bool) *otbm {
 	buf, err := os.ReadFile(file)
 	must(err)
-	m := &otbm{file: file, buf: buf, tiles: store{}, unpass: unpass, towns: map[string]pos{}, waypoints: map[string]pos{}}
+	m := &otbm{file: file, buf: buf, tiles: store{}, unpass: unpass, towns: map[string]pos{}, waypoints: map[string]pos{}, header: map[int]string{}}
 	m.node(4, 0, 0, 0, nil)
 	m.buf = nil
 	return m
@@ -529,8 +587,12 @@ func main() {
 
 	mainMap := loadMap(filepath.Join(world, "otservbr.otbm"), unpass)
 	fmt.Printf("main map: %d tiles, %d teleports, %d items with action/unique id, %d towns\n", mainMap.tileCount, len(mainMap.teleports), len(mainMap.ids), len(mainMap.towns))
-	custom := loadMap(filepath.Join(world, "custom", "otservbr-custom.otbm"), unpass)
-	fmt.Printf("custom map: %d tiles, %d teleports\n", custom.tileCount, len(custom.teleports))
+	customOn, mainName, customWhy := customMapsEnabled(datapack)
+	customs := loadCustomMaps(world, unpass, customOn, mainName)
+	fmt.Printf("custom maps: toggleMapCustom = %v (%s), %d file(s)\n", customOn, customWhy, len(customs))
+	for _, c := range customs {
+		fmt.Printf("  %-34s %s: %d tiles, %d teleports, %d house tiles\n", c.name+".otbm", c.state, c.m.tileCount, len(c.m.teleports), c.m.houseTiles)
+	}
 
 	var runtime []*otbm
 	_ = filepath.Walk(world, func(path string, info os.FileInfo, err error) error {
@@ -551,20 +613,25 @@ func main() {
 		return ""
 	}
 	classify := func(p pos) string {
+		// a tile in an active custom map replaces the main map's whole tile; the last map loaded wins
+		for i := len(customs) - 1; i >= 0; i-- {
+			if c := customs[i]; c.active {
+				if v := c.m.tiles.get(p.x, p.y, p.z); v&stExists != 0 {
+					return "custom:" + c.name + ":" + tileStatus(v)
+				}
+			}
+		}
 		v := mainMap.tiles.get(p.x, p.y, p.z)
-		switch {
-		case v&stExists != 0 && v&stGround == 0:
-			return "main:no-ground"
-		case v&stExists != 0 && v&stBlocked != 0:
-			return "main:blocked"
-		case v&stExists != 0:
-			return "main:ok"
+		if v&stExists != 0 {
+			return "main:" + tileStatus(v)
 		}
 		if r := inRuntime(p); r != "" {
 			return "runtime:" + r
 		}
-		if custom.tiles.get(p.x, p.y, p.z)&stExists != 0 {
-			return "custom-only"
+		for _, c := range customs {
+			if !c.active && c.m.tiles.get(p.x, p.y, p.z)&stExists != 0 {
+				return "custom-only" // only on a custom map the server does not load
+			}
 		}
 		return "missing"
 	}
@@ -633,6 +700,45 @@ func main() {
 	for name, p := range mainMap.waypoints {
 		refs = append(refs, ref{p, "waypoint " + name, "waypoint"})
 	}
+	// active custom maps: their spawn files (named in their header, as Canary reads them) and teleports
+	var customIssues []string
+	for _, c := range customs {
+		if !c.active {
+			continue
+		}
+		dir := filepath.Join(world, "custom")
+		for _, f := range []struct {
+			attr int
+			what string
+		}{{11, "monster spawn"}, {23, "npc spawn"}, {13, "house"}, {24, "zones"}} {
+			name := c.m.header[f.attr]
+			switch {
+			case name == "" && f.attr == 24:
+				customIssues = append(customIssues, fmt.Sprintf("custom/%s.otbm: the header names no zones file (Canary never clears the zones path, so it loads the previous map's zones file again for this map; set it in the map editor's Map Properties)", c.name))
+			case name == "":
+				customIssues = append(customIssues, fmt.Sprintf("custom/%s.otbm: the header names no %s file (Canary then looks for %s-%s.xml in the server folder, not in world/custom, and warns at startup if it isn't there; set it in the map editor's Map Properties)", c.name, f.what, c.name, map[int]string{11: "monster", 23: "npc", 13: "house"}[f.attr]))
+			case !fileExists(filepath.Join(dir, name)):
+				customIssues = append(customIssues, fmt.Sprintf("custom/%s.otbm: its %s file %s does not exist (a startup warning)", c.name, f.what, name))
+			}
+		}
+		if f := c.m.header[11]; f != "" {
+			refs = append(refs, spawnRefs(filepath.Join(dir, f), "spawn-monster", world)...)
+		}
+		if f := c.m.header[23]; f != "" {
+			refs = append(refs, spawnRefs(filepath.Join(dir, f), "spawn-npc", world)...)
+		}
+		if c.m.houseTiles > 0 {
+			customIssues = append(customIssues, fmt.Sprintf("custom/%s.otbm: %d house tiles (houses do not work in custom maps)", c.name, c.m.houseTiles))
+		}
+		for _, t := range c.m.teleports {
+			refs = append(refs, ref{t.dst, fmt.Sprintf("teleport item %d at %s in custom/%s", t.id, t.src, c.name), "teleport-custom"})
+		}
+	}
+	if len(customIssues) > 0 {
+		sort.Strings(customIssues)
+		fmt.Printf("custom map problems: %d (issues-custom.txt)\n", len(customIssues))
+		must(os.WriteFile(filepath.Join(outDir, "issues-custom.txt"), []byte(strings.Join(customIssues, "\n")+"\n"), 0o644))
+	}
 
 	// summary per kind/status, and details for everything that is not plainly fine
 	counts := map[string]map[string]int{}
@@ -643,8 +749,9 @@ func main() {
 			counts[r.kind] = map[string]int{}
 		}
 		counts[r.kind][c]++
-		fine := c == "main:ok" || strings.HasPrefix(c, "runtime:")
-		if r.kind == "lua" && (c == "main:blocked" || c == "main:no-ground") {
+		onCustom := strings.HasPrefix(c, "custom:")
+		fine := c == "main:ok" || strings.HasPrefix(c, "runtime:") || (onCustom && strings.HasSuffix(c, ":ok"))
+		if r.kind == "lua" && (c == "main:blocked" || c == "main:no-ground" || (onCustom && !strings.HasSuffix(c, ":ok"))) {
 			fine = true // scripts refer to walls, levers and void tiles on purpose
 		}
 		if !fine {
@@ -676,5 +783,161 @@ func main() {
 		lines = append(lines, fmt.Sprintf("%d\t%d\t%d\t%s", it.aid, it.uid, it.id, it.at))
 	}
 	must(os.WriteFile(filepath.Join(outDir, "map-ids.tsv"), []byte("aid\tuid\titem\tpos\n"+strings.Join(lines, "\n")+"\n"), 0o644))
+
+	// for the quest audit: every map's ids and teleports, with whether the server has them now ("live": the
+	// main map unless an active custom map replaced that tile, an active custom map; "runtime": a map that
+	// scripts load while the server runs; "off": a custom map the server does not load)
+	replaced := func(p pos) bool {
+		for _, c := range customs {
+			if c.active && c.m.tiles.get(p.x, p.y, p.z)&stExists != 0 {
+				return true
+			}
+		}
+		return false
+	}
+	type mapSrc struct {
+		m          *otbm
+		name, live string
+	}
+	srcs := []mapSrc{{mainMap, "main", "live"}}
+	for _, c := range customs {
+		live := "off"
+		if c.active {
+			live = "live"
+		}
+		srcs = append(srcs, mapSrc{c.m, "custom/" + c.name, live})
+	}
+	for _, m := range runtime {
+		rel, _ := filepath.Rel(world, m.file)
+		srcs = append(srcs, mapSrc{m, filepath.ToSlash(rel), "runtime"})
+	}
+	var all, tps []string
+	for _, s := range srcs {
+		for _, it := range s.m.ids {
+			live := s.live
+			if s.name == "main" && replaced(it.at) {
+				live = "replaced"
+			}
+			all = append(all, fmt.Sprintf("%d\t%d\t%d\t%s\t%s\t%s", it.aid, it.uid, it.id, it.at, s.name, live))
+		}
+		for _, t := range s.m.teleports {
+			live := s.live
+			if s.name == "main" && replaced(t.src) {
+				live = "replaced"
+			}
+			// the teleport's own square on its own map: water, walls and the like mean nobody can step in
+			src := "?"
+			if v := s.m.tiles.get(t.src.x, t.src.y, t.src.z); v&stExists != 0 {
+				src = tileStatus(v)
+			}
+			tps = append(tps, fmt.Sprintf("%d\t%s\t%s\t%s\t%s\t%s\t%s", t.id, t.src, t.dst, classify(t.dst), s.name, live, src))
+		}
+	}
+	must(os.WriteFile(filepath.Join(outDir, "all-map-ids.tsv"), []byte("aid\tuid\titem\tpos\tmap\tlive\n"+strings.Join(all, "\n")+"\n"), 0o644))
+	must(os.WriteFile(filepath.Join(outDir, "teleports.tsv"), []byte("item\tsrc\tdst\tdst_status\tmap\tlive\tsrc_status\n"+strings.Join(tps, "\n")+"\n"), 0o644))
+	ids := make([]int, 0, len(appearances))
+	for id := range appearances {
+		ids = append(ids, int(id))
+	}
+	sort.Ints(ids)
+	app := make([]string, 0, len(ids))
+	for _, id := range ids {
+		a := appearances[uint16(id)]
+		app = append(app, fmt.Sprintf("%d\t%d\t%v\t%d\t%v", id, a.top, a.container, a.market, unpass[uint16(id)]))
+	}
+	must(os.WriteFile(filepath.Join(outDir, "appearances.tsv"), []byte("id\ttop\tcontainer\tmarket\tunpass\n"+strings.Join(app, "\n")+"\n"), 0o644))
+	var cm []string
+	for _, c := range customs {
+		cm = append(cm, fmt.Sprintf("%s\t%s\t%d\t%d\t%s\t%s\t%s\t%s", c.name, c.state, c.m.tileCount, c.m.houseTiles,
+			c.m.header[11], c.m.header[23], c.m.header[13], c.m.header[24]))
+	}
+	must(os.WriteFile(filepath.Join(outDir, "custom-maps.tsv"), []byte("map\tstate\ttiles\thouse_tiles\tmonster_file\tnpc_file\thouse_file\tzones_file\n"+strings.Join(cm, "\n")+"\n"), 0o644))
 	fmt.Printf("wrote %s\n", outDir)
+}
+
+// ---------------------------------------------------------------- custom maps
+
+type customMap struct {
+	m      *otbm
+	name   string // the file name without .otbm
+	active bool
+	state  string // "active", or why the server does not load it
+}
+
+var (
+	reToggle  = regexp.MustCompile(`(?m)^\s*toggleMapCustom\s*=\s*(true|false)\b`)
+	reMapName = regexp.MustCompile(`(?m)^\s*mapName\s*=\s*"([^"]+)"`)
+)
+
+// customMapsEnabled reads toggleMapCustom and mapName as Canary would: MAPCUSTOM=0/1 overrides the switch; else
+// the config.lua next to the datapack (server/config.lua), else config.lua.dist.
+func customMapsEnabled(datapack string) (bool, string, string) {
+	server := filepath.Dir(filepath.Clean(datapack))
+	on, mapName, why := false, "otservbr", "no config.lua found"
+	for _, name := range []string{"config.lua", "config.lua.dist"} {
+		raw, err := os.ReadFile(filepath.Join(server, name))
+		if err != nil {
+			continue
+		}
+		if m := reMapName.FindSubmatch(raw); m != nil {
+			mapName = string(m[1])
+		}
+		if m := reToggle.FindSubmatch(raw); m != nil {
+			on, why = string(m[1]) == "true", name
+		}
+		break
+	}
+	if v := os.Getenv("MAPCUSTOM"); v != "" {
+		on, why = v == "1" || strings.EqualFold(v, "true"), "MAPCUSTOM="+v
+	}
+	return on, mapName, why
+}
+
+// loadCustomMaps loads every world/custom/*.otbm (name order, as Windows lists them) and marks the ones Canary
+// loads (Game::loadCustomMaps): the switch on, at most 50, names not starting with '#' and not the main map's.
+func loadCustomMaps(world string, unpass map[uint16]bool, enabled bool, mainName string) []customMap {
+	dir := filepath.Join(world, "custom")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var out []customMap
+	loaded := 0
+	for _, e := range entries {
+		if e.IsDir() || filepath.Ext(e.Name()) != ".otbm" {
+			continue
+		}
+		name := strings.TrimSuffix(e.Name(), ".otbm")
+		c := customMap{m: loadMap(filepath.Join(dir, e.Name()), unpass), name: name}
+		switch {
+		case !enabled:
+			c.state = "off (toggleMapCustom = false)"
+		case loaded >= 50:
+			c.state = "ignored (more than 50 custom maps)"
+		case strings.HasPrefix(name, "#"):
+			c.state = "disabled ('#' name)"
+		case name == mainName:
+			c.state = "skipped (the main map's name)"
+		default:
+			c.state, c.active = "active", true
+			loaded++
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func tileStatus(v uint8) string {
+	switch {
+	case v&stGround == 0:
+		return "no-ground"
+	case v&stBlocked != 0:
+		return "blocked"
+	}
+	return "ok"
+}
+
+func fileExists(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
 }

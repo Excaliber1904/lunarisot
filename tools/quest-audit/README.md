@@ -1,0 +1,95 @@
+# Quest Audit (`tools/quest-audit`)
+
+A static checker for quests: it reads the maps and every Lua file the server loads, without starting the server, and
+lists what is wrong. It is the static step of every quest batch (`deploy/quest-chats/BATCH-RULES.md`, "How to work on
+one quest", step 2) and runs before every beta build (R1). Built by the Q0 quest foundation chat on 2026-10-05, from
+the quest research chat's scripts (`deploy/content-research/tools/coverage-harness/`, `mapaudit-ext/`).
+
+```powershell
+tools\php\php.exe tools\quest-audit\quest-audit.php
+```
+
+About 5 seconds. It prints a summary and **"0 new problems"** when nothing new is wrong: the problems already known
+are listed in `baseline.tsv` (in git), each pointing to the register row or tracker finding that owns it. Exit code
+0 = no new problems, 1 = new problems (listed), 2 = the tool itself failed.
+
+Options:
+
+| Option | What it does |
+|---|---|
+| `--out=<dir>` | Where this run's files go (default `logs\quest-audit-YYYYMMDD\`, not in git) |
+| `--write-baseline` | Rewrite `baseline.tsv` from this run; known problems keep their pointer and note |
+| `--reuse` | Reuse the map and Lua dumps already in `--out` (only re-run the checks) |
+| `--log=<file>` | Check this Canary startup log (default: the newest `logs\canary-*.log` that has a startup) |
+| `--no-log` | Skip the startup-log check |
+| `--baseline=<file>` | Compare with another baseline file (tests) |
+
+## What a run writes
+
+`<out>\report.md` (counts per check: now, new, gone; then the new problems, the gone ones and the known ones),
+`<out>\problems.tsv` (every problem with its pointer; `NEW` in the last column when it is not in the baseline),
+`<out>\map\` (the map dumps from `tools/mapaudit`) and `<out>\lua\` (the Lua dumps from `harness.lua`).
+
+## The checks
+
+| Check | What it finds | How it decides (and what keeps it quiet) |
+|---|---|---|
+| `ql-error`, `ql-nil-storage` | A Quest Log module that does not load; a quest or mission whose storage key is nil or not a number (a namespace table instead of its key) | The catalog as the server builds it (`Quests`, loaded through `lib/core/quests`) |
+| `ql-never-written` | A quest's or mission's storage no script ever writes: it never shows | Not when the path or a table above it is used anywhere else, the number appears in any other Lua file, or a script writes a computed key around it (`KILLSSTORAGE_BASE + id`) |
+| `ql-placeholder` | Empty or placeholder text ("ASD", "TODO", "...") in a state or description | Text only; function descriptions are not judged |
+| `ql-no-text`, `ql-nil-state`, `ql-state-gap` | A mission with no text at all; a value a script sets (`setStorageValue(<storage>, 3)`) with no state: the client shows "nil"; values between start and end with no state (only "nil" if a script sets one) | Missions with a `description` (text or function) cover every value |
+| `ql-camel-ignore` | `ignoreEndValue` spelt in camelCase (`quests.lua` reads `ignoreendvalue`) | |
+| `ql-coverage`, `ql-register-mismatch`, `ql-register-stale` | Real Tibia has a Quest Log entry (H3 research: `real_quest_log`), ours has none; the register's "Our log" names an entry the catalog lacks; the register says "no" but the catalog has it (the row is out of date) | The live register `deploy/quests/QUEST-REGISTER.md`; OUT-OF-SCOPE rows skipped |
+| `dead-aid`, `dead-uid` | An action/unique id a script registers that no item on a map has | Not when a startup table puts it on the map, a runtime map has it, or a script sets it (`setActionId(N)`, or id fields like `aid = N`, `COD.AID = 44017`, `RM.AID = { BONES = 47978 }` in a file that sets ids from variables). Registrations of more than 50 ids (generic ranges) are not checked one by one |
+| `unhandled-map-id` | A map item with an action/unique id nothing handles | Handled = registered by id, a script for its square or item id (doors, levers), or a script that compares the id (`target.actionid == 4200`, `table.contains({...}, x.actionid)`, a range, `aid = N` fields, a table indexed by the id). Items far from any quest script are grouped by id block (e.g. the old Rookgaard tutorial's aids 500xx) |
+| `unhandled-startup-id` | An id a startup table (`startup/tables/*.lua`) puts on the map that nothing handles | Same as above; also handled when the table's item has its own script or its square holds an item whose unique id a script handles (chests) |
+| `zero-teleport` | A teleport to 0,0,0 nothing handles (Canary does nothing when someone steps in) | Only items typed `teleport` in items.xml, on squares someone can step on; a script for its id, square or item id handles it. Far from any quest script: grouped by item |
+| `teleport-bad-dest` | A teleport whose destination is on no map, only on a custom map the server does not load, or has no ground | |
+| `missing-creature` | A creature name that is no monster type: `createMonster("...")`, BossLever bosses and monsters, monster summons, spawn files the server loads, raids (XML and `addSpawnMonsters`) | Monster types come from running the monster files (`Game.createMonsterType`), not from a regex |
+| `npc-spawn-no-type`, `npc-unspawned` | A spawn of an NPC no file defines; an NPC file nothing places (no spawn on a loaded map, no script creates it) | Spawn files of the main map and active custom maps only |
+| `storage-only-read`, `storage-only-written` | A storage scripts only read (the check is always "not set") or only write | Only direct `getStorageValue(<path>)` / `setStorageValue(<path>, ...)`; any other use of the path or a table above it, or its number, keeps it quiet |
+| `dup-*` | A creature or global event name registered twice (the first wins), talkaction words twice, the same action/move event id, item or square registered by two files, a monster or NPC type defined twice (types are keyed by lower-case name) | |
+| `event-unknown` | A creature event named by a monster (`monster.events`) or `registerEvent("X")` that nothing registers (names are case-sensitive) | Events created while the server runs (`CreatureEvent("X")` inside a handler) count as known |
+| `pitfall-and-or` | `a and MsgContains(..) or MsgContains(..)`: the `or` part fires on its own (Inigo, 2026-10-04) | |
+| `pitfall-transform` | `item:transform(N)` in an action/move event of an item with an action/unique id, to an item of another type: Canary makes a new item without the id (`Game::transformItem`, `Item::transform`) | Same on-top order or the same type keeps the item; scripts that check the item's id themselves, or set the action id again, are skipped |
+| `lua-load-error` | A Lua file that fails while it loads (syntax or a load-time error) | |
+| `startup-log` | Warnings and errors between "Canary - Version" and "server online!" in a startup log, and anything in its `.err.log` | |
+
+## The baseline (`baseline.tsv`)
+
+One line per known problem: `check`, `key` (stable: no line numbers), `pointer` (`register: <Quest> (<batch>)` or
+`LAUNCH-PLAN Quests finding (<n>)`) and `note`. The tool fills the pointer itself when it can (the quest folder of the
+file, the nearest quest script within 25 squares, the register row naming a Quest Log entry); the rest point to the
+tracker's findings in "Quests and custom content" ((2) creatures, (3) Quest Log, (4) ids and teleports, (11) NPCs,
+(18) the audit's other checks). Pointers and notes can be edited by hand: `--write-baseline` keeps them.
+
+- **A batch fixes a problem:** the run lists it under "gone". Run `--write-baseline` and commit `baseline.tsv` with
+  the fix.
+- **A change adds a problem:** fix it. If it is really meant to stay (a known difference, a later batch), run
+  `--write-baseline`, check the new line's pointer and commit it with a word in the note. Never accept a new problem
+  silently.
+- Before a beta build (R1): the run must say "0 new problems".
+
+## How it works
+
+1. **The maps:** `tools/mapaudit` (Go) reads the main map, the custom maps (with Canary's rules: `toggleMapCustom`,
+   names starting with `#` disabled, at most 50) and the maps scripts load at runtime, and writes every action/unique
+   id, every teleport (with its square's status) and the client's object flags (`all-map-ids.tsv`, `teleports.tsv`,
+   `appearances.tsv`, `custom-maps.tsv`). The run builds `mapaudit.exe` from source with `tools\go` if it is missing
+   (no downloads: `GOPROXY=off`).
+2. **The Lua side:** `harness.lua` (LuaJIT, `tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit`)
+   loads the datapack in Canary's order (`data/core.lua` with the datapack lib and startup tables, `data/scripts/lib`,
+   `data/scripts`, the npclib, the datapack's `scripts/lib`, `scripts`, `monster`, `npc`; `#` files and `lib`/`events`
+   folders skipped as Canary does) with stand-ins for the engine, and records every registration (actions, move,
+   creature and global events, talkactions, spells, BossLevers), the startup tables, the storages, the Quest Log
+   catalog, the monster types (with summons and events) and the NPC types. The engine's own constants
+   (`ITEM_GOLD_COIN = 3031` ...) are read from its C++ headers first, so registrations made with them record real
+   numbers. The harness can only read files; it writes nothing but its dumps.
+3. **The checks:** `checks.php` joins the dumps with items.xml, the spawn files, the raids, the register and the
+   research's quest folder map (`deploy/content-research/H2-coverage.json`, `H3-register.json`), and scans the text of
+   every loaded Lua file.
+
+**Limits.** It is static: a script that builds an id or a storage key at runtime can be missed (a false "dead" or
+"never written") or a broken one can look fine. The guards above remove the false alarms found while building it
+(every category was checked against the code). A clean audit is not a walkthrough: a quest is VERIFIED only by its
+bot test (`deploy/tests/quest-regression.ps1`).
