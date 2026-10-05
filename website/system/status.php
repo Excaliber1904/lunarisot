@@ -105,7 +105,10 @@ if($status_interval && $status_timeout < $status_interval) {
 /**
  * @var int $status_timeout
  */
-if($status['lastCheck'] + $status_timeout < time()) {
+// TibiaOT (Astra review 03, B-03): lastCheck moves only when the server answers, so while it was down every page view
+// probed it again (up to the status timeout each when it hangs) and rewrote the status rows. An offline answer is now
+// kept 10 seconds (lastAttempt).
+if($status['lastCheck'] + $status_timeout < time() && (int)($status['lastAttempt'] ?? 0) + 10 < time()) {
 	updateStatus();
 }
 
@@ -123,6 +126,7 @@ function updateStatus() {
 	$serverInfo->setTimeout(setting('core.status_timeout'));
 
 	$serverStatus = $serverInfo->status();
+	$status['lastAttempt'] = time(); // TibiaOT (B-03): the next probe after a refusal waits 10 seconds
 	if(!$serverStatus)
 	{
 		$status['online'] = false;

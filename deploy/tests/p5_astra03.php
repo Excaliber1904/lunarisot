@@ -102,6 +102,53 @@ if (($argv[1] ?? '') === '--helper') {
 	}
 	exit;
 }
+// --status-probe <state file>: system/status.php alone, with stand-ins for MyAAC's settings, cache and status rows and a
+// game server that never answers, so the live site's status cache and rows are never touched. Counts the probes.
+if (($argv[1] ?? '') === '--status-probe') {
+	define('MYAAC', true);
+	$stateFile = (string)($argv[2] ?? '');
+	$GLOBALS['probes'] = 0;
+	$GLOBALS['rowWrites'] = 0;
+	function setting(string $key)
+	{
+		return ['core.status_enabled' => true, 'core.status_ip' => '', 'core.status_port' => 7171, 'core.status_interval' => 60, 'core.status_timeout' => 1.0, 'core.online_afk' => false][$key] ?? null;
+	}
+	function registerDatabaseConfig($name, $value): void { $GLOBALS['rowWrites']++; }
+	function updateDatabaseConfig($name, $value): void { $GLOBALS['rowWrites']++; }
+	function fetchDatabaseConfig($name, &$value): bool { return true; }
+	final class OTS_ServerInfo
+	{
+		public function __construct($ip, $port) {}
+		public function setTimeout($seconds): void {}
+		public function status() { $GLOBALS['probes']++; return false; } // down
+	}
+	eval('namespace MyAAC\Models; final class Config { public static function where(...$a) { return new class { public function get() { return null; } }; } }');
+	$cache = new class($stateFile) {
+		public function __construct(private string $file) {}
+		public function enabled(): bool { return true; }
+		public function fetch(string $key, &$var): bool
+		{
+			$all = is_file($this->file) ? (json_decode((string)file_get_contents($this->file), true) ?: []) : [];
+			if (!isset($all[$key])) {
+				return false;
+			}
+			$var = $all[$key];
+			return true;
+		}
+		public function set(string $key, $var, int $ttl = 0): void
+		{
+			$all = is_file($this->file) ? (json_decode((string)file_get_contents($this->file), true) ?: []) : [];
+			$all[$key] = $var;
+			file_put_contents($this->file, json_encode($all));
+		}
+	};
+	$config = ['lua' => ['ip' => '127.0.0.1', 'statusProtocolPort' => 7171, 'statusTimeout' => 5000]];
+	$db = null;
+	require $root . '/website/system/status.php';
+	echo json_encode(['probes' => $GLOBALS['probes'], 'rowWrites' => $GLOBALS['rowWrites'], 'online' => $status['online'], 'lastAttempt' => $status['lastAttempt'] ?? null]);
+	exit;
+}
+
 function helper(string $args): string
 {
 	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
@@ -491,6 +538,25 @@ check(($r['other_kept'] ?? false) === true && ($r['old_dropped'] ?? false) === t
 $loginSrc = (string)file_get_contents("$root/website/system/pages/account/login.php");
 check(str_contains($loginSrc, "'Too many wrong passwords: logging in from your connection is paused for ' . \$minutesLeft . ' minute' . (\$minutesLeft === 1 ? '' : 's')"),
 	'B-02: the message says the minutes still left (p5_security.php checks the lock itself)');
+
+// ---- B-03: while the game server is down, an offline answer is kept 10 seconds ----
+$state = sys_get_temp_dir() . '/lunaris-astra03-status-' . bin2hex(random_bytes(4)) . '.json';
+$planted[] = $state;
+$probe = static function () use ($state): array {
+	$out = (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --status-probe "' . $state . '" 2>&1');
+	return json_decode($out, true) ?: ['error' => trim($out)];
+};
+$first = $probe();
+check(($first['probes'] ?? -1) === 1 && ($first['online'] ?? true) === false && ($first['lastAttempt'] ?? 0) >= time() - 5, 'B-03: a page view finds the server down (one probe) and remembers when it tried' . (isset($first['error']) ? ': ' . $first['error'] : ''));
+$second = $probe();
+check(($second['probes'] ?? -1) === 0 && ($second['rowWrites'] ?? -1) === 0 && ($second['online'] ?? true) === false, 'B-03: the next page view within 10 seconds shows "offline" without probing or writing the status rows again');
+$saved = json_decode((string)file_get_contents($state), true);
+$cached = unserialize($saved['status']);
+$cached['lastAttempt'] = time() - 11;
+$saved['status'] = serialize($cached);
+file_put_contents($state, json_encode($saved));
+$third = $probe();
+check(($third['probes'] ?? -1) === 1, 'B-03: after 10 seconds it probes again');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
