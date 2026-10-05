@@ -345,6 +345,26 @@ class Validator
 			}
 		}
 
+		// TibiaOT (owner, 2026-10-04, D77): a name a character left through the game's Name Change stays reserved, 90 days,
+		// for good when staff had locked it (server data/libs/gamestore/name_check.lua writes lunaris_old_names; the game's
+		// Store checks the same rows). Asked directly, not through $db->hasTable(): MyAAC keeps that answer for good, and
+		// the game makes the table at its first start, maybe after the site first asked.
+		try {
+			$query = $db->query('SELECT `reason` FROM `lunaris_old_names` WHERE `name` = ' . $db->quote($name)
+				. " AND (`reason` = 'namelock' OR `changed_at` > " . (time() - 90 * 24 * 60 * 60) . ") ORDER BY `reason` = 'namelock' DESC LIMIT 1");
+			$reserved = $query ? $query->fetchColumn() : false;
+		} catch (\Throwable $e) {
+			$reserved = false; // no table yet: nothing reserved
+		}
+		if($reserved === 'namelock') {
+			self::$lastError = "This name isn't allowed. Please pick another one.";
+			return false;
+		}
+		if($reserved !== false) {
+			self::$lastError = 'Another character used this name until recently. Please pick another one.';
+			return false;
+		}
+
 		$monstersCheck = setting('core.create_character_name_monsters_check');
 		if ($monstersCheck) {
 			if (Monster::where('name', 'like', $name_lower)->exists()) {

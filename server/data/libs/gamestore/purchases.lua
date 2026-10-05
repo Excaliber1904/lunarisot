@@ -248,14 +248,16 @@ local function processNameChangePurchase(player, offer, productType, newName)
 			return string.upper(a) .. b
 		end)
 
-		local normalizedName = Game.getNormalizedPlayerName(newName, true)
-		if normalizedName then
-			return error({ code = 1, message = "This name is already used, please try again!" })
-		end
-
-		local result = GameStore.canChangeToName(newName)
+		-- TibiaOT (D77): the website's rules and words, in its order (Create Character checks the name, then whether it
+		-- is taken); the player decides the staff exception
+		local result = GameStore.canChangeToName(newName, player)
 		if not result.ability then
 			return error({ code = 1, message = result.reason })
+		end
+
+		local normalizedName = Game.getNormalizedPlayerName(newName, true)
+		if normalizedName then
+			return error({ code = 1, message = "A character with this name already exists. Please pick another one." })
 		end
 
 		local namelockReason = player:kv():get("namelock")
@@ -268,6 +270,8 @@ local function processNameChangePurchase(player, offer, productType, newName)
 		end
 		addPlayerEvent(sendStorePurchaseSuccessful, 500, player:getId(), message)
 
+		-- TibiaOT (D77): the name it leaves stays reserved, 90 days for other characters, for good after a namelock
+		GameStore.reserveOldName(player:getName(), player:getGuid(), namelockReason and "namelock" or "rename")
 		player:changeName(newName)
 	else
 		return addPlayerEvent(sendRequestPurchaseData, 250, player:getId(), offer.id, GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE)
@@ -324,7 +328,7 @@ local function processHirelingPurchase(player, offer, productType, hirelingName,
 	end
 
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
-		local result = GameStore.canUseHirelingName(hirelingName)
+		local result = GameStore.canUseHirelingName(hirelingName, player) -- TibiaOT (D77): the website's name rules
 		if not result.ability then
 			return error({ code = 1, message = result.reason })
 		end
@@ -401,7 +405,7 @@ local function processHirelingChangeNamePurchase(player, offer, productType, new
 	end
 
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE then
-		local result = GameStore.canUseHirelingName(newHirelingName)
+		local result = GameStore.canUseHirelingName(newHirelingName, player) -- TibiaOT (D77): the website's name rules
 		if not result.ability then
 			return error({ code = 1, message = result.reason })
 		end

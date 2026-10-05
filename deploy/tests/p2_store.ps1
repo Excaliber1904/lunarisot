@@ -21,6 +21,10 @@ UPDATE players SET name = 'Bot Tester 10', prey_wildcard = 0 WHERE id = $guid;
 DELETE FROM player_hirelings WHERE player_id = $guid;
 UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.coins = 0, a.coins_transferable = 0, a.vip_until = 0 WHERE p.id = $guid;
 "@ | Out-Null
+	# the name change reserves the name it leaves (D77, data/libs/gamestore/name_check.lua; the game makes the table)
+	if (Invoke-Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'lunaris_old_names'" | Where-Object { $_ -eq '1' }) {
+		Invoke-Sql "DELETE FROM lunaris_old_names WHERE player_id = $guid;" | Out-Null
+	}
 }
 if ($Restart) {
 	# restart first (without the test), so the store code on disk is loaded

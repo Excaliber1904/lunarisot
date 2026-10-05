@@ -68,3 +68,5 @@
 !/tools/creatureimages/
 /tools/creatureimages/*.exe
 !/tools/moonart/
+!/tools/name-rules-lua.php
+!/tools/name-rules-check.lua

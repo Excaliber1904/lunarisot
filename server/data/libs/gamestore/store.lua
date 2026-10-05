@@ -1,4 +1,6 @@
 local store = {}
+-- TibiaOT: the website's name rules for the Store's names (D77)
+local NameCheck = dofile(CORE_DIRECTORY .. "/libs/gamestore/name_check.lua")
 
 local function getCategoryByName(name)
 	for k, category in ipairs(GameStore.Categories) do
@@ -233,143 +235,18 @@ local function normalizeOffer(offer)
 	return offer
 end
 
-local function canUseHirelingName(name)
-	local result = {
-		ability = false,
-	}
-	if name:len() < 3 or name:len() > 18 then
-		result.reason = "The length of the hireling name must be between 3 and 18 characters."
-		return result
-	end
-
-	local match = name:gmatch("%s+")
-	local count = 0
-	for v in match do
-		count = count + 1
-	end
-
-	local matchtwo = name:match("^%s+")
-	if matchtwo then
-		result.reason = "The hireling name can't have whitespace at begin."
-		return result
-	end
-
-	local matchthree = name:match("[^a-zA-Z ]")
-	if matchthree then
-		result.reason = "The hireling name has invalid characters"
-		return result
-	end
-
-	if count > 1 then
-		result.reason = "The hireling name have more than 1 whitespace."
-		return result
-	end
-
-	-- just copied from znote aac.
-	local words = { "owner", "gamemaster", "hoster", "admin", "staff", "tibia", "account", "god", "anal", "ass", "fuck", "sex", "hitler", "pussy", "dick", "rape", "adm", "cm", "gm", "tutor", "counsellor" }
-	local split = name:split(" ")
-	for wordIndex, word in ipairs(words) do
-		for partIndex, nameWord in ipairs(split) do
-			if nameWord:lower() == word then
-				result.reason = "You can't use word \"" .. word .. '" in your hireling name.'
-				return result
-			end
-		end
-	end
-
-	local tmpName = name:gsub("%s+", "")
-	for i = 1, #words do
-		if tmpName:lower():find(words[i]) then
-			result.reason = "You can't use word \"" .. words[i] .. '" with whitespace in your hireling name.'
-			return result
-		end
-	end
-
-	result.ability = true
-	return result
+-- TibiaOT (owner, 2026-10-04, D77): hireling names and the Character Name Change follow the website's name rules
+-- (name_check.lua: its Create Character, staff-like names only for staff accounts, vulgar names for nobody), in place of
+-- Canary's 21-word list "just copied from znote aac" (it refused Essex, Godric or Sextant and let Fvck, Shlt or
+-- "Lunaris Support" through). The player decides the staff exception, so the callers pass it in.
+local function canUseHirelingName(name, player)
+	local reason = NameCheck.hirelingName(name, player)
+	return { ability = reason == nil, reason = reason }
 end
 
-local function canChangeToName(name)
-	local result = {
-		ability = false,
-	}
-
-	if name:len() < 3 or name:len() > 29 then
-		result.reason = "The length of your new name must be between 3 and 29 characters."
-		return result
-	end
-
-	local match = name:gmatch("%s+")
-	local count = 0
-	for _ in match do
-		count = count + 1
-	end
-
-	local matchtwo = name:match("^%s+")
-	if matchtwo then
-		result.reason = "Your new name can't have whitespace at the beginning."
-		return result
-	end
-
-	if count > 2 then
-		result.reason = "Your new name can't have more than 2 spaces."
-		return result
-	end
-
-	if name:match("%s%s") then
-		result.reason = "Your new name can't have consecutive spaces."
-		return result
-	end
-
-	-- just copied from znote aac.
-	local words = { "owner", "gamemaster", "hoster", "admin", "staff", "tibia", "account", "god", "anal", "ass", "fuck", "sex", "hitler", "pussy", "dick", "rape", "adm", "cm", "gm", "tutor", "counsellor" }
-	local split = name:split(" ")
-	for _, word in ipairs(words) do
-		for _, nameWord in ipairs(split) do
-			if nameWord:lower() == word then
-				result.reason = "You can't use the word '" .. word .. "' in your new name."
-				return result
-			end
-		end
-	end
-
-	local tmpName = name:gsub("%s+", "")
-	for _, word in ipairs(words) do
-		if tmpName:lower():find(word) then
-			result.reason = "You can't use the word '" .. word .. "' even with spaces in your new name."
-			return result
-		end
-	end
-
-	if MonsterType(name) then
-		result.reason = "Your new name '" .. name .. "' can't be a monster's name."
-		return result
-	elseif Npc(name) then
-		result.reason = "Your new name '" .. name .. "' can't be an NPC's name."
-		return result
-	end
-
-	local letters = "{}|_*+-=<>0123456789@#%^&()/*'\\.,:;~!\"$"
-	for i = 1, letters:len() do
-		local c = letters:sub(i, i)
-		for j = 1, name:len() do
-			local m = name:sub(j, j)
-			if m == c then
-				result.reason = "You can't use this character '" .. c .. "' in your new name."
-				return result
-			end
-		end
-	end
-
-	-- TibiaOT: the list above let other characters through (? [ ] ` and accented letters); use the website's rule for
-	-- character names (letters and spaces only).
-	if name:match("[^a-zA-Z ]") then
-		result.reason = "Your new name can only have letters and spaces."
-		return result
-	end
-
-	result.ability = true
-	return result
+local function canChangeToName(name, player)
+	local reason = NameCheck.characterName(name, player)
+	return { ability = reason == nil, reason = reason }
 end
 
 --
@@ -388,5 +265,7 @@ store.resolveState = resolveState
 store.normalizeOffer = normalizeOffer
 store.canUseHirelingName = canUseHirelingName
 store.canChangeToName = canChangeToName
+store.reserveOldName = NameCheck.reserve -- TibiaOT: a changed name stays reserved (D77)
+store.reservedNameReason = NameCheck.reservedReason -- TibiaOT: why a name is reserved for a player, or nil (D77)
 
 return store

@@ -58,61 +58,26 @@ require "$root/website/plugins/lunaris-site/lib/NameFilter.php";
 require "$root/website/plugins/lunaris-site/lib/NameIdeas.php";
 use LunarisSite\NameFilter;
 use LunarisSite\NameIdeas;
+$samples = require __DIR__ . '/name_samples.php';
 
 // --- staff names ----------------------------------------------------------------------------------------------------------
-$staff = ['GM Bob', 'Gm Bob', 'Gmbob', 'Cm Alice', 'Cmalice', 'God Zeus', 'God', 'Gods Hand', 'Bob the Admin', 'Admln',
-	'Lunaris Support', 'Support Team', 'Staff', 'Moderator', 'Mod Bob', 'Tutor Joe', 'Senior Tutor', 'Game Master', 'Gamemaster',
-	'Community Manager', 'Lunaris', 'Lunarisot', 'Lunaris Team', 'Official Bob', 'The Owner', 'Developer', 'Cipsoft', 'Godd',
-	'Staaff', 'Helpdesk', 'G0d Guild', 'GM1 Team', '4dmin', 'Lunaris-Staff',
-	// the owner's "check thoroughly" (2026-10-04): look-alike letters (l or I for i, rn for m), a staff word inside a longer
-	// word, Portuguese and Spanish titles, a word written apart, names that pass for the server itself
-	'Adrnin', 'Garnemaster', 'Game Rnaster', 'Offlcial', 'Lunarls', 'Iunaris', 'Adminbob', 'Bobadmin', 'Sysadmin',
-	'Administrador', 'Moderador', 'Suporte', 'Soporte', 'Bobsupport', 'Supportteam', 'Help Desk', 'Dev Team', 'Tutorbob',
-	'Lunarisbob', 'Officialbob', 'Serverowner', 'Staffmember', 'Ad Min', 'Server', 'System', 'Counsellor'];
+$staff = $samples['staff'];
 $missed = array_filter($staff, static fn(string $n): bool => NameFilter::check($n) !== NameFilter::STAFF_MESSAGE);
 check(!$missed, count($staff) . ' staff-like names refused with "' . NameFilter::STAFF_MESSAGE . '" (GM, CM, God, Admin, Support, Tutor, Moderator, Owner, Official, Lunaris, Game Master, Server; digits, doubled letters, look-alike letters, inside longer words, Portuguese and Spanish)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
 
 // --- vulgar names: the tricks ----------------------------------------------------------------------------------------------
-$vulgar = ['Fuck', 'Fvck', 'Phuck', 'Fuuck', 'Fuk You', 'Fuc King', 'Fux', 'Phuq', 'Shit', 'Shyt', 'Shlt', 'Bullshit', 'Shithead',
-	'Bulls Hit', 'Bitch', 'Biatch', 'Bytch', 'Bltch', 'Cunt', 'Kunt', 'Cvnt', 'Nigger', 'Nigga', 'Niqqa', 'Nlgger', 'Nibba',
-	'Niger', 'Nigerlord', 'Moon Igger', 'Niiggaa', 'Faggot', 'Phaggot', 'Faqqot', 'Fag', 'Fags', 'Retard', 'Retarded', 'Rapist',
-	'The Rapist', 'Rape', 'Raper', 'Raping', 'Hitler', 'Adolf Hitler', 'Nazi', 'Nazis', 'Pedo', 'Pedobear', 'Kike', 'Spic',
-	'Chink', 'Gook', 'Tranny', 'Dyke', 'Whore', 'Slut', 'Penis', 'Pen Island', 'Vagina', 'Pussy', 'Dick', 'Dicks', 'Dickhead',
-	'Cock', 'Cocksucker', 'Dildo', 'Porn', 'Pornstar', 'Kurwa', 'Pizda', 'Puta', 'Putas', 'Caralho', 'Buceta', 'Viado',
-	'Pendejo', 'Maricon', 'Hurensohn', 'Neger', 'Fotze', 'Kys', 'Kill Yourself', 'Holocaust', 'Auschwitz', 'Bin Laden', 'Cum',
-	'Anal', 'Tits', 'Twat', 'Wanker', 'Jizz', 'Molester', 'Arschloch', 'Skurwysyn', 'Jebac', 'Chuj', 'Kabron', 'Cabron', 'Foda',
-	'Fodase', 'Boquete', 'Fitta', 'Kuk', 'Schlong', 'Beaner', 'F4ggot', 'Sh1t Guild', 'N1gger', 'Fu-ck', 'Wetback', 'Raghead',
-	'Towelhead', 'Jigaboo', 'Cumdump', 'Orgasm',
-	// the owner's "check thoroughly" (2026-10-04): l and i swapped either way, and the words the first list missed
-	'Hltler', 'Siut', 'Dlido', 'Asshole', 'Arsehole', 'Butthole', 'Faggit', 'Kneegrow', 'Coon', 'Paki', 'Jap', 'Shemale',
-	'Blowjob', 'Cumshot', 'Gangbang', 'Deepthroat', 'Bukkake', 'Milf', 'Incest', 'Necrophile', 'Masturbate', 'Clit', 'Prick',
-	'Bellend', 'Sieg Heil', 'Ku Klux', 'White Power', 'Gas Chamber',
-	// the owner's "true to tibia" (2026-10-04): Tibia's Rules 1a and 1d (drugs, dictators and killers, body fluids, names that
-	// support breaking the rules)
-	'Cocaine', 'Heroin', 'Meth', 'Marijuana', 'Crackhead', 'Junkie', 'Stalin', 'Pol Pot', 'Kim Jong Un', 'Mussolini',
-	'Jack the Ripper', 'Piss', 'Poop', 'Spastic', 'Bot Hunter', 'Botter', 'Cavebot', 'Anti Bot', 'Hacker', 'Cheater', 'Scammer',
-	'Gold Seller', 'Sell Gold', 'Buy Gold', 'Account Seller', 'Bob Gold Seller'];
+$vulgar = $samples['vulgar'];
 $missed = array_filter($vulgar, static fn(string $n): bool => NameFilter::check($n) === null);
 check(!$missed, count($vulgar) . ' vulgar names and tricks refused (sound-alike letters, digits, doubled letters, l and i swapped, split words, six languages)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
 check(NameFilter::check('Fuc King') === NameFilter::VULGAR_MESSAGE && NameFilter::VULGAR_MESSAGE === "This name isn't allowed. Please pick another one.",
 	'a vulgar name gets the same plain message as MyAAC\'s blocked words');
 
 // --- not too restrictive -------------------------------------------------------------------------------------------------
-$fine = ['Scunthorpe', 'Penistone', 'Peacock', 'Hancock', 'Cockatrice', 'Dickens', 'Therapist', 'Grape', 'Drape', 'Scrape',
-	'Rapier', 'Assassin', 'Bass', 'Glass', 'Classic', 'Nigeria', 'Nigerian', 'Yamashita', 'Kinoshita', 'Nazir', 'Shiitake', 'Spike',
-	'Spikes', 'Spicer', 'Sussex', 'Essex', 'Analyst', 'Analia', 'Titus', 'Titan', 'Cumbria', 'Kuma', 'Koki', 'Fukuda', 'Fukuoka',
-	'Dong', 'Pinto', 'Verga', 'Negro', 'Bastard Sword', 'Sexy Mage', 'Hell Knight', 'Godric', 'Godfrey', 'Godwin', 'Godiva', 'Modric',
-	'Supportive', 'Officer', 'Admiral', 'Staffordshire', 'Marika', 'Puttin', 'Cooke', 'Kukri', 'Riddick', 'Pussycat', 'Fagin',
-	'Cumhur', 'Gokhan', 'Goker', 'Glory', 'Gemma', 'Spectre', 'Heroine', 'Robot', 'Abbot', 'Hakan', 'Scamp', 'Pisa', 'Pissarro',
-	'Stalingrad', 'Pop', 'Methos', 'Hackett', 'Botswana', 'Russel Goldberg', 'Russell Charles', 'Jack Sellers',
-	// after the stricter rules of the "check thoroughly" round (2026-10-04): what they must still let through
-	'Cook', 'Truffle Cook', 'Cox', 'Fuchs', 'Fuchsia', 'Dido', 'Anais', 'Badminton', 'Jaap', 'Japp', 'Kon', 'Raccoon', 'Tycoon',
-	'Japan', 'Pakistan', 'Stafford', 'Quarterstaff', 'Servant', 'Godslayer', 'Prickly', 'Milford', 'Dread Minion',
-	'Undead Mine Worker', 'Mad Minerva', 'Luna Rise', 'Lunara', 'Uranus'];
+$fine = $samples['fine'];
 $refused = array_filter($fine, static fn(string $n): bool => NameFilter::check($n) !== null);
 check(!$refused, count($fine) . ' innocent names pass, though some hold a bad word or look like one' . ($refused ? ': refused ' . implode(', ', $refused) : ''));
-// the trade-offs (refused on purpose, rare as names): kept here so a change is noticed
-$tradeOffs = ['Moby Dick', 'Shitara', 'Kum', 'Kunta', 'Phuket', 'Rapeseed', 'Wankel', 'Cumming', 'Dikshit', 'Fuka', 'Officially'];
+// the trade-offs (refused on purpose, rare as names): kept so a change is noticed
+$tradeOffs = $samples['tradeOffs'];
 $passing = array_filter($tradeOffs, static fn(string $n): bool => NameFilter::check($n) === null);
 check(!$passing, 'known trade-offs, refused on purpose: ' . implode(', ', $tradeOffs) . ($passing ? ' (now passing: ' . implode(', ', $passing) . ')' : ''));
 
@@ -161,6 +126,24 @@ check(str_contains($create, "if(!admin() && !\\Validator::newCharacterName(\$nam
 check(live('name', 'GM Bob') === ['error', NameFilter::STAFF_MESSAGE] && live('name', 'Gmbob') === ['error', NameFilter::STAFF_MESSAGE], 'the live check refuses "GM Bob" and "Gmbob" with the staff message');
 check(live('name', 'Fuc King') === ['error', NameFilter::VULGAR_MESSAGE] && live('name', 'Niqqa') === ['error', NameFilter::VULGAR_MESSAGE], 'the live check refuses "Fuc King" and "Niqqa"');
 check(live('name', 'Scunthorpe')[0] === 'ok' && live('name', 'Cockatrice')[0] === 'ok', 'the live check lets "Scunthorpe" and "Cockatrice" through');
+// a name a character left through the game's Name Change stays reserved (owner, 2026-10-04, D77): 90 days, for good after
+// a namelock. The game writes lunaris_old_names (server data/libs/gamestore/name_check.lua, which makes the table); the
+// rows here are a test name's, removed again
+db()->exec("CREATE TABLE IF NOT EXISTS `lunaris_old_names` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `name` VARCHAR(255) NOT NULL,
+	`player_id` INT NOT NULL, `reason` VARCHAR(16) NOT NULL, `changed_at` INT UNSIGNED NOT NULL, PRIMARY KEY (`id`), KEY `name` (`name`))
+	ENGINE=InnoDB DEFAULT CHARSET=utf8");
+$testName = 'Zelquorin Vastrel';
+$free = live('name', $testName)[0] === 'ok';
+db()->exec("INSERT INTO `lunaris_old_names` (`name`, `player_id`, `reason`, `changed_at`) VALUES ('$testName', 0, 'rename', " . (time() - 3600) . ')');
+$recent = live('name', $testName);
+db()->exec('UPDATE `lunaris_old_names` SET `changed_at` = ' . (time() - 91 * 24 * 3600) . " WHERE `name` = '$testName'");
+$old = live('name', $testName)[0];
+db()->exec("UPDATE `lunaris_old_names` SET `reason` = 'namelock' WHERE `name` = '$testName'");
+$locked = live('name', ucfirst(strtolower($testName)));
+db()->exec("DELETE FROM `lunaris_old_names` WHERE `name` = '$testName'");
+check($free && $recent === ['error', 'Another character used this name until recently. Please pick another one.'] && $old === 'ok'
+	&& $locked === ['error', NameFilter::VULGAR_MESSAGE] && live('name', $testName)[0] === 'ok',
+	'a name left in the game is reserved: 90 days ("Another character used this name until recently."), for good after a namelock (also in other capitals); then free');
 // an existing character whose name a player could pick (letters and spaces, no NPC or monster name ...): the first of
 // them the live check calls taken
 $takenMessage = 'A character with this name already exists. Please pick another one.';
