@@ -61,31 +61,49 @@ local function founderRows(accountId)
 	return rows
 end
 
--- the pack's Lunari and VIP days, once per account: the first character to log in after the launch claims them
+-- the pack's Lunari and VIP days, once per account: the first character to log in after the launch claims them.
+-- TibiaOT (Astra 02 A-02): claimed and paid out in one statement: the pack's Lunari, the payment's coins_credited (what
+-- the website takes back after a refund or chargeback), its VIP days and the VIP days bought (D78, loyalty) all or
+-- nothing. They were separate steps, so a crash in between left a pack marked delivered without its Lunari (or Lunari
+-- the website could not take back), and a refund landing in between kept the Lunari. The statement waits for a refund
+-- in progress on the website (and that waits for it), so a pack refunded first is not delivered.
+-- (Astra 02 A-06, owner D79) A part refund made before the delivery holds back the refunded share of the Lunari, the
+-- website's rule after a delivery (Payments::apply, ceil(Lunari x refunded / paid)), recorded as already taken back;
+-- the VIP days, outfits and mounts come as after such a refund (only a full refund takes the pack).
+-- (A pack without a payment row, one granted by hand, is delivered whole: the payment's part of the statement is skipped.)
 local function deliverAccountPart(player, row, now)
-	db.query(string.format("UPDATE `lunaris_founders` SET `delivered_at` = %d WHERE `id` = %d AND `delivered_at` = 0 AND `revoked` = 0", now, row.id))
-	local claimed = false
-	local resultId = db.storeQuery("SELECT `delivered_at` FROM `lunaris_founders` WHERE `id` = " .. row.id)
+	local share = "LEAST(f.`coins`, CEIL(f.`coins` * COALESCE(p.`refunded_cents`, 0) / GREATEST(1, COALESCE(p.`amount_cents`, 1))))"
+	db.query(string.format([[UPDATE `lunaris_founders` f
+		JOIN `accounts` a ON a.`id` = f.`account_id`
+		LEFT JOIN `lunaris_payments` p ON p.`id` = f.`payment_id`
+		SET f.`delivered_at` = %d, p.`coins_credited` = f.`coins`, p.`refund_coins` = %s, a.`coins` = a.`coins` + f.`coins` - %s,
+			a.`vip_until` = GREATEST(a.`vip_until`, %d) + f.`vip_days` * 86400, a.`vip_days_bought` = a.`vip_days_bought` + f.`vip_days`
+		WHERE f.`id` = %d AND f.`delivered_at` = 0 AND f.`revoked` = 0]], now, share, share, now, row.id))
+	local claimed, heldBack = false, 0
+	local resultId = db.storeQuery(string.format("SELECT f.`delivered_at`, COALESCE(p.`refund_coins`, 0) AS `held` FROM `lunaris_founders` f LEFT JOIN `lunaris_payments` p ON p.`id` = f.`payment_id` WHERE f.`id` = %d", row.id))
 	if resultId then
 		claimed = Result.getNumber(resultId, "delivered_at") == now
+		heldBack = Result.getNumber(resultId, "held")
 		Result.free(resultId)
 	end
 	if not claimed then
 		return false
 	end
 	row.deliveredAt = now
+	row.coins = row.coins - heldBack -- what arrived (for the message)
 	local accountId = player:getAccountId()
 	if row.coins > 0 then
-		player:addTibiaCoins(row.coins)
 		GameStore.insertHistory(accountId, GameStore.HistoryTypes.HISTORY_TYPE_NONE, row.name .. " Founder Pack", row.coins, GameStore.CoinType.Coin)
-		-- the website takes these coins back if the payment is refunded or charged back later
-		db.query(string.format("UPDATE `lunaris_payments` SET `coins_credited` = %d WHERE `id` = %d", row.coins, row.paymentId))
-		db.query(string.format("INSERT INTO `lunaris_coin_ledger` (`account_id`, `payment_id`, `coins`, `balance_after`, `reason`, `note`, `created_at`) VALUES (%d, %d, %d, %d, 'founder', %s, %d)", accountId, row.paymentId, row.coins, player:getTibiaCoins(), db.escapeString(row.name .. " Founder pack delivered in the game"), now))
+		-- Canary's coin log, as addTibiaCoins wrote it (1 = added, coin type 1 = normal)
+		db.query(string.format("INSERT INTO `coins_transactions` (`account_id`, `type`, `coin_type`, `amount`, `description`) VALUES (%d, 1, 1, %d, %s)", accountId, row.coins, db.escapeString(row.name .. " Founder Pack")))
+		local note = row.name .. " Founder pack delivered in the game" .. (heldBack > 0 and string.format(" (%d held back: part refunded before)", heldBack) or "")
+		db.query(string.format("INSERT INTO `lunaris_coin_ledger` (`account_id`, `payment_id`, `coins`, `balance_after`, `reason`, `note`, `created_at`) VALUES (%d, %d, %d, %d, 'founder', %s, %d)", accountId, row.paymentId, row.coins, player:getTibiaCoins(), db.escapeString(note), now))
 	end
 	if row.vipDays > 0 then
-		player:addVipDays(row.vipDays)
-		player:addVipDaysBought(row.vipDays) -- TibiaOT (D78): the pack's VIP was bought, so it counts for loyalty
-		player:syncVip(true)
+		player:syncVip(true) -- (reads the new VIP time; the statement above added it)
+		if Loyalty then
+			Loyalty.refreshAccount(accountId) -- the pack's VIP was bought, so it counts for loyalty (D78)
+		end
 	end
 	return true
 end
