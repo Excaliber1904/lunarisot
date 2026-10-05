@@ -13,9 +13,8 @@ function movements_enter_omruc_room.onStepIn(creature, item, position, fromPosit
 	else
 		player:teleportTo(destination)
 		destination:sendMagicEffect(CONST_ME_TELEPORT)
-		if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.OmrucsTreasure) <= 1 then
-			player:setStorageValue(Storage.Quest.U7_4.TheAncientTombs.OmrucsTreasure, 2)
-		end
+		-- TibiaOT (P0-E, 2026-10-05): the mission's last Quest Log step ("... and received ...") now comes with the
+		-- helmet piece from the sarcophagus (quest_system1.lua), not on the way to the pharaoh
 	end
 
 	return true

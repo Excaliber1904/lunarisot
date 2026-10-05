@@ -7,16 +7,15 @@ function movements_enter_mahrdis_room.onStepIn(creature, item, position, fromPos
 	end
 
 	local destination = Position(33190, 32947, 15)
-	-- entering sets 2, so "~= 1" let a player in only once (no retry after dying in there)
+	-- the coal basin's step (1) lets the player in, again after dying in there
 	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure) < 1 then
 		player:teleportTo(fromPosition, true)
 		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
 	else
 		player:teleportTo(destination)
 		destination:sendMagicEffect(CONST_ME_TELEPORT)
-		if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure) <= 1 then
-			player:setStorageValue(Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure, 2)
-		end
+		-- TibiaOT (P0-E, 2026-10-05): the mission's last Quest Log step ("... and received ...") now comes with the
+		-- helmet piece from the sarcophagus (quest_system1.lua), not on the way to the pharaoh
 	end
 
 	return true

@@ -5,7 +5,7 @@
 # Never pipe or redirect this script or run.ps1 (Canary inherits the pipe and the caller hangs): run it in a console, or
 # start it with Start-Process and output files. Results: logs\quest-regression-<stamp>\ (one file per call, summary.txt).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\quest-regression.ps1 [-Only af,rm7_full,...] [-Full] [-Restart] [-List] [-NoSnapshot]
-# -Only: quest keys (af, rm, iod, gm, vdt, cs, ciq, other) or test names; -Full: only the whole-quest tests; -List: print the
+# -Only: quest keys (af, rm, iod, gm, vdt, cs, ciq, tombs, isoy, other) or test names; -Full: only the whole-quest tests; -List: print the
 # plan and run nothing; -Restart: restart Canary first (announce it to the other chats before: BATCH-RULES "Sharing the
 # server") and run the tests that need a fresh server (af9_spawn_events, cs7_startup), which are skipped otherwise.
 # Before each call it waits while another chat's bot test runs on the same server (it counts setup\bot.php processes;
@@ -27,6 +27,7 @@ $Quests = [ordered]@{
 	'vdt'   = @{ Name = 'Venore Daily Tasks'; Tests = @('vdt1_norman', 'vdt2_maintenance', 'vdt3_pathfinder', 'vdt4_sabotage', 'vdt5_daily'); Full = @(); AfterRestart = @() }
 	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill'); Full = @(); AfterRestart = @('cs7_startup') }
 	'ciq'   = @{ Name = 'Captain Iglues Treasure Quest'; Tests = @('ciq_full'); Full = @('ciq_full'); AfterRestart = @() }
+	'tombs' = @{ Name = 'The Ancient Tombs'; Tests = @('tombs_full'); Full = @('tombs_full'); AfterRestart = @() }
 	'isoy'  = @{ Name = 'In Service of Yalahar'; Tests = @('p0e3_yalahar_room', 'p0e3_yalahar_use', 'isoy_palimuth', 'isoy_azerus'); Full = @('isoy_palimuth', 'isoy_azerus'); AfterRestart = @() }
 	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots'); Full = @(); AfterRestart = @() }
 }

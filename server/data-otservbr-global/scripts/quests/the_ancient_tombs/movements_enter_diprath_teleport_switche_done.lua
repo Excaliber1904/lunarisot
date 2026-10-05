@@ -1,3 +1,6 @@
+-- Dipthrah's lever teleport (uid 50137): open while seven levers face right (TheAncientTombs.dipthrahOpen; TibiaOT P0-E,
+-- 2026-10-05: it counted one player's own pulls). Passing it is remembered (DiprathSwitchesGlobalStorage 7): his room
+-- (movements_enter_diprath_room.lua) lies past the door riddle, long after the levers fall back.
 local enterDiprathTeleport = MoveEvent()
 
 function enterDiprathTeleport.onStepIn(creature, item, position, fromPosition)
@@ -6,15 +9,19 @@ function enterDiprathTeleport.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	local destination = Position(33083, 32568, 14)
-	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.DiprathSwitchesGlobalStorage) < 7 then
+	if not TheAncientTombs.dipthrahOpen() then
 		player:teleportTo(fromPosition, true)
 		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
-	else
-		player:teleportTo(destination)
-		destination:sendMagicEffect(CONST_ME_TELEPORT)
+		return true
 	end
 
+	local destination = Position(33083, 32568, 14)
+	player:teleportTo(destination)
+	destination:sendMagicEffect(CONST_ME_TELEPORT)
+	player:setStorageValue(Storage.Quest.U7_4.TheAncientTombs.DiprathSwitchesGlobalStorage, 7)
+	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.DiphtrahsTreasure) < 2 then
+		player:setStorageValue(Storage.Quest.U7_4.TheAncientTombs.DiphtrahsTreasure, 2) -- the Quest Log: "use all the plaques"
+	end
 	return true
 end
 

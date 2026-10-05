@@ -57,9 +57,8 @@ local function greetCallback(npc, creature)
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		player:teleportTo(Position(33396, 32836, 14))
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-		if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.ThalasTreasure) <= 1 then
-			player:setStorageValue(Storage.Quest.U7_4.TheAncientTombs.ThalasTreasure, 2)
-		end
+		-- TibiaOT (P0-E, 2026-10-05): the mission's last Quest Log step ("... and received ...") now comes with the
+		-- helmet piece from the sarcophagus (quest_system1.lua), not on the way to the pharaoh
 
 		return false
 	else

@@ -42,7 +42,19 @@ local function copyContainerItem(originalContainer, newContainer)
 	end
 end
 
-local hotaQuest = { 50950, 50951, 50952, 50953, 50954, 50955 }
+local hotaQuest = { 50949, 50950, 50951, 50952, 50953, 50954, 50955 } -- the Ancient Tombs' sarcophagi (50949 Vashresamun's, P0-E)
+
+-- TibiaOT (P0-E, 2026-10-05): each sarcophagus finishes its pharaoh's mission in the Quest Log ("You defeated Omruc and
+-- received a helmet adornment."); the room scripts set it on the way to the pharaoh
+local tombMissions = {
+	[50953] = { Storage.Quest.U7_4.TheAncientTombs.OmrucsTreasure, 2 },
+	[50951] = { Storage.Quest.U7_4.TheAncientTombs.ThalasTreasure, 2 },
+	[50952] = { Storage.Quest.U7_4.TheAncientTombs.DiphtrahsTreasure, 3 },
+	[50950] = { Storage.Quest.U7_4.TheAncientTombs.MahrdisTreasure, 2 },
+	[50949] = { Storage.Quest.U7_4.TheAncientTombs.VashresamunsTreasure, 3 },
+	[50954] = { Storage.Quest.U7_4.TheAncientTombs.MorguthisTreasure, 2 },
+	[50955] = { Storage.Quest.U7_4.TheAncientTombs.RahemosTreasure, 2 },
+}
 
 local questSystem1 = Action()
 
@@ -173,6 +185,11 @@ function questSystem1.onUse(player, item, fromPosition, target, toPosition, isHo
 
 	QuestChest.found(player, result)
 	player:setStorageValue(storage, 1)
+	-- after the find message, as CipSoft's order is ("Your questlog has been updated." comes second)
+	local mission = tombMissions[item.uid]
+	if mission and player:getStorageValue(mission[1]) < mission[2] then
+		player:setStorageValue(mission[1], mission[2])
+	end
 	return true
 end
 

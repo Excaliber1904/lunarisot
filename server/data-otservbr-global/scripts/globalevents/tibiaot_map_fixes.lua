@@ -99,6 +99,40 @@ local function setTileItems(fix)
 	return "set"
 end
 
+-- The Ancient Tombs (P0-E, 2026-10-05): each pharaoh's treasure room lies beside his own tomb and its exit goes to that
+-- tomb's entrance (TibiaWiki spoiler, revision of 2024-12-28: Vashresamun's room at 33144,32665,15 holds his Left
+-- Horn), but five of the seven sarcophagi held another pharaoh's piece, matched to a shuffled forcefield script
+-- (the_ancient_tombs/movements_tomb_teleport.lua, fixed). Each quest sarcophagus (quest_system1, aid 2000, its unique
+-- id the storage) gets its own pharaoh's piece; only one holding exactly one helmet piece is changed.
+local TOMB_SARCOPHAGI = {
+	{ pos = Position(33186, 33010, 14), uid = 50953, piece = 3228 }, -- Omruc: helmet adornment
+	{ pos = Position(33349, 32825, 14), uid = 50951, piece = 3223 }, -- Thalas: gem holder
+	{ pos = Position(33126, 32589, 15), uid = 50952, piece = 3226 }, -- Dipthrah: damaged helmet
+	{ pos = Position(33174, 32932, 15), uid = 50950, piece = 3222 }, -- Mahrdis: helmet ornament
+	{ pos = Position(33145, 32663, 15), uid = 50949, piece = 3225 }, -- Vashresamun: left horn
+	{ pos = Position(33182, 32712, 14), uid = 50954, piece = 3224 }, -- Morguthis: right horn
+	{ pos = Position(33041, 32772, 14), uid = 50955, piece = 3227 }, -- Rahemos: helmet piece
+}
+
+local function fixSarcophagus(fix)
+	local tile = Tile(fix.pos)
+	local sarcophagus
+	for _, item in ipairs(tile and tile:getItems() or {}) do
+		if item:getUniqueId() == fix.uid then
+			sarcophagus = item
+		end
+	end
+	local inside = sarcophagus and sarcophagus:isContainer() and Container(sarcophagus.uid):getItems() or {}
+	if #inside ~= 1 or inside[1]:getId() < 3222 or inside[1]:getId() > 3228 then
+		return "skipped"
+	end
+	if inside[1]:getId() == fix.piece then
+		return "done"
+	end
+	inside[1]:transform(fix.piece)
+	return "set"
+end
+
 local mapFixes = GlobalEvent("TibiaOTMapFixes")
 
 function mapFixes.onStartup()
@@ -136,6 +170,15 @@ function mapFixes.onStartup()
 		end
 	end
 	logger.info("[TibiaOT] Map fixes: Yalahar reward room {} square(s) set to the 15.11 layout ({} already were)", count.set, count.done)
+	local tombs = { set = 0, done = 0, skipped = 0 }
+	for _, fix in ipairs(TOMB_SARCOPHAGI) do
+		local result = fixSarcophagus(fix)
+		tombs[result] = tombs[result] + 1
+		if result == "skipped" then
+			logger.warn("[TibiaOT] Map fixes: the Ancient Tombs sarcophagus {} (unique id {}) is not as expected, left as it is", fix.pos:toString(), fix.uid)
+		end
+	end
+	logger.info("[TibiaOT] Map fixes: Ancient Tombs {} sarcophagus piece(s) set to their own pharaoh ({} already were)", tombs.set, tombs.done)
 	return true
 end
 

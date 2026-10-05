@@ -1,3 +1,7 @@
+-- TibiaOT (P0-E, 2026-10-05): each pharaoh's forcefield, with his pass item, leads to the treasure room beside his own
+-- tomb, whose exit goes to that tomb's entrance (TibiaWiki spoiler: Vashresamun's room at 33144,32665,15 holds his Left
+-- Horn). Five destinations were shuffled (Omruc's went to Vashresamun's room, Vashresamun's to Omruc's, Thalas' to
+-- Mahrdis', Mahrdis' to Dipthrah's, Dipthrah's to Thalas'); the sarcophagi's pieces follow (tibiaot_map_fixes.lua).
 local config = {
 	-- from Morguthis Boss
 	[3950] = {
@@ -8,19 +12,19 @@ local config = {
 	-- from Thalas Boss
 	[3951] = {
 		removeId = 3238,
-		destination = Position(33174, 32934, 15),
+		destination = Position(33349, 32827, 14),
 		exitDestination = Position(33282, 32744, 8),
 	},
 	-- from Mahrdis Boss
 	[3952] = {
 		removeId = 3240,
-		destination = Position(33126, 32591, 15),
+		destination = Position(33174, 32934, 15),
 		exitDestination = Position(33250, 32832, 8),
 	},
 	-- from Omruc Boss
 	[3953] = {
 		removeId = 3239,
-		destination = Position(33145, 32665, 15),
+		destination = Position(33186, 33012, 14),
 		exitDestination = Position(33025, 32868, 8),
 	},
 	-- from Rahemos Boss
@@ -32,13 +36,13 @@ local config = {
 	-- from Dipthrah Boss
 	[3955] = {
 		removeId = 3241,
-		destination = Position(33349, 32827, 14),
+		destination = Position(33126, 32591, 15),
 		exitDestination = Position(33131, 32566, 8),
 	},
 	-- from Vashresamun Boss
 	[3956] = {
 		removeId = 3236,
-		destination = Position(33186, 33012, 14),
+		destination = Position(33145, 32665, 15),
 		exitDestination = Position(33206, 32592, 8),
 	},
 }

@@ -50,7 +50,6 @@ dead-aid	34301	register: Ferumbras' Ascension Quest (P0-K); Rift Warrior Outfits
 dead-aid	36568	register: Grave Danger Quest (P0-F)	aid 36568 is registered in data-otservbr-global/scripts/quests/grave_danger_quest/movements_cobra_mini_bosses.lua but no item on a map has it
 dead-aid	36569	register: Grave Danger Quest (P0-F)	aid 36569 is registered in data-otservbr-global/scripts/quests/grave_danger_quest/actions_custodian_door.lua but no item on a map has it
 dead-aid	40015	LAUNCH-PLAN Quests finding (4)	aid 40015 is registered in data-otservbr-global/scripts/custom/movement_trainer_exit.lua but no item on a map has it (only on a custom map the server does not load)
-dead-aid	40532	register: Koshei the Deathless Quest (P2-C1)	aid 40532 is registered in data-otservbr-global/scripts/quests/koshei_the_deathless_quest/action_bag.lua but no item on a map has it
 dead-aid	47710	register: Their Master's Voice World Change (P3-A)	aid 47710 is registered in data-otservbr-global/scripts/quests/their_masters_voice/movements_entrance.lua but no item on a map has it
 dead-aid	4901	register: The Secret Library Quest (P0-L1)	aid 4901 is registered in data-otservbr-global/scripts/quests/the_secret_library_quest/liquid_death/movements_bossWay.lua but no item on a map has it
 dead-aid	50111	register: The Hidden City of Beregar Quest (P1-F4)	aid 50111 is registered in data-otservbr-global/scripts/quests/the_hidden_city_of_beregar/moviments_gap.lua but no item on a map has it
@@ -82,7 +81,6 @@ dead-aid	57541	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest
 dead-aid	57542	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57542 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua but no item on a map has it
 dead-aid	64015	LAUNCH-PLAN Quests finding (4)	aid 64015 is registered in data-otservbr-global/scripts/quests/extension_mota/movements_extension_mota.lua but no item on a map has it
 dead-aid	64016	LAUNCH-PLAN Quests finding (4)	aid 64016 is registered in data-otservbr-global/scripts/quests/extension_mota/movements_extension_mota.lua but no item on a map has it
-dead-aid	9029	register: Elemental Spheres Quest (P1-F2)	aid 9029 is registered in data-otservbr-global/scripts/quests/elemental_spheres/movements_aoe_teleport_out.lua but no item on a map has it
 dead-uid	1056	LAUNCH-PLAN Quests finding (4)	uid 1056 is registered in data-otservbr-global/scripts/actions/rookgaard/bear_room_quest/bear_room_quest_lever.lua but no item on a map has it
 dead-uid	14049	LAUNCH-PLAN Quests finding (4)	uid 14049 is registered in data-otservbr-global/scripts/actions/rookgaard/goblin_temple_quest.lua but no item on a map has it
 dead-uid	14050	LAUNCH-PLAN Quests finding (4)	uid 14050 is registered in data-otservbr-global/scripts/actions/rookgaard/goblin_temple_quest.lua but no item on a map has it
