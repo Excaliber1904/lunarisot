@@ -97,24 +97,29 @@ return function(t)
 		inbox.onSay(god, "/inbox", name)
 		t.check(last():find("Usage: /inbox", 1, true) == 1, "/inbox without a word: usage")
 
-		-- /attr (the bot in front of the god). P0-E2 (2026-10-05): the god turns to a free tile beside him first; where he
-		-- stood, the tile he faced was blocked, the bot stayed home and /attr said "Creature not found."
-		local home, facing = bot:getPosition(), god:getDirection()
-		local front
-		for _, dir in ipairs({ DIRECTION_SOUTH, DIRECTION_EAST, DIRECTION_WEST, DIRECTION_NORTH }) do
-			local p = god:getPosition()
-			p:getNextPosition(dir, 1)
-			local tile = Tile(p)
-			if not front and tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:getTopCreature() then
-				front = p
-				god:setDirection(dir)
-			end
-		end
+		-- /attr (the bot in front of the god). P0-E2 (2026-10-05): the god goes to an open square outside the Thais temple
+		-- and faces east, the bot stands there; both go back afterwards. Wherever the god stood after the tests before, the
+		-- square he faced could be blocked, a house's (no entry), a stair or a field: the bot did not get there and /attr
+		-- said "Creature not found." (seen twice)
+		local home, godHome, facing = bot:getPosition(), god:getPosition(), god:getDirection()
+		local spot, front = Position(32312, 32122, 7), Position(32313, 32122, 7)
 		cleanup[#cleanup + 1] = function()
 			bot:teleportTo(home)
+			god:teleportTo(godHome)
 			god:setDirection(facing)
 		end
-		t.check(front ~= nil and bot:teleportTo(front, true) and bot:getPosition() == front, "/attr: the bot stands in front of the god" .. (front and "" or " (no free tile beside him)"))
+		god:teleportTo(spot)
+		god:setDirection(DIRECTION_EAST)
+		local tile = Tile(front)
+		local busy = tile and tile:getTopCreature()
+		if busy and busy:isMonster() then
+			busy:remove() -- (a wandering rat or the like)
+		end
+		local moved = bot:teleportTo(front, true)
+		local function where(p)
+			return string.format("%d,%d,%d", p.x, p.y, p.z)
+		end
+		t.check(god:getPosition() == spot and moved and bot:getPosition() == front, string.format("/attr: the bot stands in front of the god (god %s, bot %s)", where(god:getPosition()), where(bot:getPosition())))
 		local attr = talk("data/scripts/talkactions/god/attributes.lua", "/attr")
 		local maxHealth, maxMana = bot:getMaxHealth(), bot:getMaxMana()
 		attr.onSay(god, "/attr", "maxHealth, " .. (maxHealth + 5))
