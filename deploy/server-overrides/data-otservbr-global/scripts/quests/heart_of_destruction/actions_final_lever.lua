@@ -17,6 +17,17 @@ local function resetFightStorages(player)
 	player:unregisterEvent("DevourerStorage")
 end
 
+-- a Spark of Destruction in the World Devourer's room: its death is counted (SparkDevourerDeath) and
+-- sparkDevourerSpawn brings it back 10 seconds later (TibiaOT: the code asked for "Spark of Destruction2", a type that
+-- does not exist, so no spark ever appeared in this room)
+local function createDevourerSpark(position)
+	local spark = Game.createMonster("Spark of Destruction", position, false, true)
+	if spark then
+		spark:registerEvent("SparkDevourerDeath")
+	end
+	return spark
+end
+
 function sparkDevourerSpawn()
 	local positions = {
 		{ x = 32268, y = 31341, z = 14 },
@@ -26,8 +37,8 @@ function sparkDevourerSpawn()
 	}
 
 	if sparkSpawnCount > 0 then
-		for i = 1, sparkSpawnCount do
-			Game.createMonster("Spark of Destruction2", positions[i], false, true)
+		for i = 1, math.min(sparkSpawnCount, #positions) do
+			createDevourerSpark(positions[i])
 		end
 		sparkSpawnCount = 0
 	end
@@ -220,10 +231,10 @@ local function changeArea()
 		end
 
 		Game.createMonster("World Devourer", { x = 32271, y = 31347, z = 14 }, false, true)
-		Game.createMonster("Spark of Destruction2", { x = 32268, y = 31341, z = 14 }, false, true)
-		Game.createMonster("Spark of Destruction2", { x = 32275, y = 31342, z = 14 }, false, true)
-		Game.createMonster("Spark of Destruction2", { x = 32269, y = 31352, z = 14 }, false, true)
-		Game.createMonster("Spark of Destruction2", { x = 32277, y = 31351, z = 14 }, false, true)
+		createDevourerSpark({ x = 32268, y = 31341, z = 14 })
+		createDevourerSpark({ x = 32275, y = 31342, z = 14 })
+		createDevourerSpark({ x = 32269, y = 31352, z = 14 })
+		createDevourerSpark({ x = 32277, y = 31351, z = 14 })
 		sparkSpawnCount = 0
 		devourerSummon = 0
 		areaDevourer5 = addEvent(clearDevourerRoom, 30 * 60000)

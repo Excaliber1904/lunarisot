@@ -13,7 +13,9 @@ function spell.onCastSpell(creature, var)
 	local summoncount = creature:getSummons()
 	if #summoncount < 2 then
 		for i = 1, maxsummons - #summoncount do
-			local mid = Game.createMonster("Killer Rabbit Summon", creature:getPosition())
+			-- TibiaOT: was "Killer Rabbit Summon", a type that does not exist (the Killer Rabbit summons its copies through
+			-- monster.summon; no monster casts this spell)
+			local mid = Game.createMonster("Killer Rabbit", creature:getPosition())
 			if not mid then
 				return
 			end

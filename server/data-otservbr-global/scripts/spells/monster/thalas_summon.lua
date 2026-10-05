@@ -13,7 +13,9 @@ function spell.onCastSpell(creature, var)
 	local summoncount = creature:getSummons()
 	if #summoncount < 8 then
 		for i = 1, maxsummons - #summoncount do
-			local mid = Game.createMonster("Slime Summon", { x = creature:getPosition().x + math.random(-2, 2), y = creature:getPosition().y + math.random(-2, 2), z = creature:getPosition().z })
+			-- TibiaOT: was "Slime Summon", a type that does not exist (Thalas summons his slimes through monster.summon; no
+			-- monster casts this spell)
+			local mid = Game.createMonster("Slime", { x = creature:getPosition().x + math.random(-2, 2), y = creature:getPosition().y + math.random(-2, 2), z = creature:getPosition().z })
 			if not mid then
 				return
 			end

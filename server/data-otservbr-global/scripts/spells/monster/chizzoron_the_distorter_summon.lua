@@ -13,7 +13,9 @@ function spell.onCastSpell(creature, var)
 	local summoncount = creature:getSummons()
 	if #summoncount < 2 then
 		for i = 1, maxsummons - #summoncount do
-			local mid = Game.createMonster("Lizard Dragon Priest2", creature:getPosition())
+			-- TibiaOT: was "Lizard Dragon Priest2", a type that does not exist (Chizzoron summons his priests through
+			-- monster.summon; no monster casts this spell)
+			local mid = Game.createMonster("Lizard Dragon Priest", creature:getPosition())
 			if not mid then
 				return
 			end

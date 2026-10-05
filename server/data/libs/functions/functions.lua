@@ -461,7 +461,7 @@ function placeSpawnRandom(fromPositon, toPosition, monsterName, ammount, hasCall
 					monster:setStorage(storage, value)
 					if sharedHP then
 						monster:beginSharedLife(tm)
-						monster:registerEvent("sharedLife")
+						monster:registerEvent("SharedLife") -- TibiaOT: was "sharedLife" (event names are case-sensitive)
 					end
 					if event then
 						monster:registerEvent(event)

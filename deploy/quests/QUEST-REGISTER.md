@@ -18,14 +18,14 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
 | VERIFIED | 1 | 0 | 0 | 0 | **1** |
-| LIKELY OK | 30 | 67 | 122 | 14 | **233** |
+| LIKELY OK | 31 | 67 | 122 | 14 | **234** |
 | PARTIAL | 13 | 10 | 9 | 3 | **35** |
-| BROKEN | 3 | 1 | 1 | 1 | **6** |
+| BROKEN | 2 | 1 | 1 | 1 | **5** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
 | MISSING | 0 | 3 | 20 | 40 | **63** |
 | OUT-OF-SCOPE | 0 | 0 | 0 | 15 | **15** |
@@ -139,7 +139,7 @@ are in no batch (batch "PAR").
 | Bigfoot's Burden Quest (top-40 #8) | access quest | 9.60 | 80/120 | LIKELY OK | yes: Bigfoot's Burden (22 missions) | VERIFY+FIX (QL states) | M | P0-H1 | Quest Log values 7/12/20/23 show "nil" (recruitment missions); 3 unhandled crystal ids aid 35443 nearby | | |
 | Dangerous Depths Quest (top-40 #9) | access quest | 11.50 | 100/200 | LIKELY OK | yes: Dangerous Depths (7 missions) | VERIFY | M | P0-H1 | aid 57303 crude lava pump achievements on no map item (AR MAP-016 not changed) | | |
 | Forgotten Knowledge Quest (top-40 #1) | access quest | 11.02 | -/200 | LIKELY OK | yes: Forgotten Knowledge (7 missions) | VERIFY+FIX (Q1-016) | L | P0-H2 | aid 26667 dead (refuted: sealed pocket) | | |
-| Heart of Destruction Quest (top-40 #3) | main quest | 10.94 | 150/250+ | BROKEN | no | FIX+VERIFY (+QL) | M | P0-H2 | missing monster type (rename/define) | | |
+| Heart of Destruction Quest (top-40 #3) | main quest | 10.94 | 150/250+ | LIKELY OK | no | VERIFY (+QL) | M | P0-H2 | the World Devourer's sparks fixed by P0-E (2026-10-05: "Spark of Destruction2" did not exist; real sparks now, counted and brought back, `p0e1_creatures`); TibiaWiki: sparks spawn only while the World Devourer is attacked (ours: from the start): check in the verify | | |
 | Soul War Quest (top-40 #10) | main quest | 12.40 | 250/600? | PARTIAL | no | VERIFY+QL (+gates: owner decision) | L | P0-J1 | - | | |
 | Feaster of Souls Quest (top-40 #14) | main quest | 12.30 | 250/300 | PARTIAL | no | VERIFY+FIX | L | P0-J2 | NPCs Para Norbert, The Thaian (no file); 2 Lua positions on no tile | | |
 | Ferumbras' Ascension Quest (top-40 #18) | main quest | 10.90 | 150/250+ | PARTIAL | no | VERIFY+FIX (+QL) | L | P0-K | - | | |
@@ -155,7 +155,7 @@ are in no batch (batch "PAR").
 | Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | The Sweaty Cyclops Quest | mini/side quest | 7.8 | -/20+ | LIKELY OK | yes (Friends and Traders) | VERIFY | S | P0-C1 | none known (static scan only) | | |
-| The Ancient Tombs Quest | main quest | 7.4 | 75/120+ | LIKELY OK | yes: The Ancient Tombs (7 missions) | FIX+VERIFY | M | P0-E | Thalas summon creates "Slime Summon", a monster type that does not exist (scripts/spells/monster/thalas_summon.lua) | | |
+| The Ancient Tombs Quest | main quest | 7.4 | 75/120+ | LIKELY OK | yes: The Ancient Tombs (7 missions) | VERIFY | M | P0-E | the "Slime Summon" spell was unused (Thalas summons through his own summon list) and is fixed (P0-E, 2026-10-05, `p0e1_creatures`); the walkthrough is next | | |
 | Hand of the Inquisition Outfits Quest | outfit/addon quest | 12.20 | 250/300+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-F | Grave Danger | | |
 | Dream Warden Outfits Quest | outfit/addon quest | 10.30 | -/250 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-G | Roshamuul access (MAP-003) | | |
 | Makeshift Warrior Outfits Quest | outfit/addon quest | 11.50 | -/- | LIKELY OK | n/a in real Tibia (ours has: Dangerous Depths (7 missions)) | VERIFY | S | P0-H1 | none known (static scan only) | | |
@@ -180,7 +180,7 @@ are in no batch (batch "PAR").
 | Warmaster Outfits Quest (top-40 #40) | outfit/addon quest | 8.54 | 80/130+ | LIKELY OK | n/a in real Tibia (ours has: The New Frontier (17 missions); Children of the Revolution (6 missions); Wrath of the Emperor (12 missions)) | VERIFY | S | P1-B1 | none known (static scan only) | | |
 | The Spirit Will Get You Quest | mini/side quest | 8.60 | -/130+ | MISSING | no | BUILD | M | P1-B2 | A Sleeping Dragon's CipSoft spot (33242,31213,10) has no tile on our map; Wayfarer addons depend on it | | |
 | Wayfarer Outfits Quest (top-40 #40) | outfit/addon quest | 8.60 | 80/130+ | PARTIAL | n/a in real Tibia (ours has: Wrath of the Emperor (12 missions)) | BUILD (with Spirit Will Get You) | S | P1-B2 | The Spirit Will Get You | | |
-| Wrath of the Emperor Quest (top-40 #21) | access quest | 8.60 | 80 (Expertise door during mission 8)/130+ | LIKELY OK | yes: Wrath of the Emperor (12 missions) | FIX+VERIFY | L | P1-B2 | Chizzoron summon creates "Lizard Dragon Priest2" (no such type); mission 1 lights not judged by the audit | | |
+| Wrath of the Emperor Quest (top-40 #21) | access quest | 8.60 | 80 (Expertise door during mission 8)/130+ | LIKELY OK | yes: Wrath of the Emperor (12 missions) | VERIFY | L | P1-B2 | mission 1 lights not judged by the audit (the "Lizard Dragon Priest2" spell was unused and is fixed: P0-E, 2026-10-05; Chizzoron summons his two priests through his own summon list) | | |
 | Barbarian Arena Quest | main quest | 8.00 | -/30+ | LIKELY OK | yes: The Ultimate Challenges (3 missions) | VERIFY (bot run per mode) | M | P1-C | none known (static scan only) | | |
 | Formorgar Mines Hoist Quest | access quest | 8.00 | -/120 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-C | none known (static scan only) | | |
 | Norseman Outfits Quest (top-40 #40) | outfit/addon quest | 8.00 | -/100+ | LIKELY OK | yes (Outfit and Addon Quests) | VERIFY | S | P1-C | none known (static scan only) | | |
@@ -224,7 +224,7 @@ are in no batch (batch "PAR").
 | Glooth Engineer Outfits Quest | outfit/addon quest | 10.50 | -/200 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P1-G1 | Dark Trails (partial) | | |
 | Oramond Quest (top-40 #26) | main quest | 10.50 | -/200 | PARTIAL | yes: Oramond (1 missions) | FIX+VERIFY | L | P1-G1 | Georgia Rainbird, Yeo (no file) | | |
 | Rathleton Quest (top-40 #26) | access quest | 10.50 | -/150 | PARTIAL | yes: Oramond (1 missions) | VERIFY+BUILD | M | P1-G1 | Oramond Quest votes | | |
-| Dark Trails Quest (top-40 #26) | access quest | 10.50 | ?/150+ | PARTIAL | no | FIX+QL+VERIFY | M | P1-G2 | missing monster type "Death Reaper" (creaturescripts/monster/shargon_growth_check.lua) | | |
+| Dark Trails Quest (top-40 #26) | access quest | 10.50 | ?/150+ | PARTIAL | no | FIX+QL+VERIFY | M | P1-G2 | Death Priest Shargon's real mechanics are missing (LAUNCH-PLAN Quests finding (26a), P0-E 2026-10-05): Wild Growth/Magic Wall -> 20-30 Death Reapers (no "Death Reaper" type; TibiaWiki EN/BR give no health or experience) and the minions' evolution into Necromantic Energy; both scripts are on no monster | | |
 | Hero of Rathleton Quest (top-40 #26) | access quest | 10.70 | ?/200 | LIKELY OK | no | VERIFY+QL | M | P1-G2 | Glooth Glider mount has no grant (F-balance; the blueprint reward path unverified) | | |
 | Twenty Miles Beneath the Sea Quest (top-40 #38) | access quest | 10.70 | -/100 | MISSING | no | BUILD | L | P1-G2 | Yeo (no file); Seacrest Grounds presence to check | | |
 | Blood Brothers Quest (top-40 #34) | access quest | 8.40 | 40/70+ | PARTIAL | yes: Blood Brothers (4 missions) | PORT | L | P1-H | Vengoth castle objects on our map (Crystal #642 warned a map update); NPCs Garzon, A Wandering Soul (Crystal has file) unspawned | | |
