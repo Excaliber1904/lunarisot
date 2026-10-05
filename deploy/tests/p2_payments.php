@@ -386,7 +386,8 @@ echo "Chargebacks\n";
 // coins still there: all taken back, no lock
 $before = coins(BUYER);
 [$status, $body] = send_stripe_event('charge.dispute.created', ['id' => 'dp_1', 'payment_intent' => null, 'charge' => 'ch_x', 'reason' => 'fraudulent']);
-check(str_contains($body, 'unknown_order'), 'dispute for an unknown payment: logged, nothing changes');
+// (Astra 02 A-04) a dispute that matches no payment may be one whose payment is not credited yet: it is not used up
+check($status === 503 && str_contains($body, 'retry'), 'dispute for an unknown payment: answered "retry later" (503), nothing changes');
 $pp = purchase($b, BUYER, 'stripe');
 [$status, $body] = send_stripe_event('charge.dispute.created', ['id' => 'dp_2', 'payment_intent' => $pp['provider_payment_id'], 'reason' => 'fraudulent']);
 $pp = row('SELECT * FROM lunaris_payments WHERE id = ?', [$pp['id']]);

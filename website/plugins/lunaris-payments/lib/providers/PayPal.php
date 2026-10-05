@@ -311,6 +311,6 @@ class PayPal extends Provider
 			return ['ok' => false, 'refunded_cents' => 0, 'message' => 'PayPal refused the refund: ' . ($response['json']['message'] ?? ('HTTP ' . $response['status']))];
 		}
 		$cents = self::cents($response['json']['amount']['value'] ?? null) ?? (int)$payment['amount_cents'];
-		return ['ok' => true, 'refunded_cents' => $cents, 'message' => 'PayPal refund ' . ($response['json']['id'] ?? '') . ' ' . $status];
+		return ['ok' => true, 'refunded_cents' => $cents, 'pending' => $status === 'PENDING', 'message' => 'PayPal refund ' . ($response['json']['id'] ?? '') . ' ' . $status];
 	}
 }

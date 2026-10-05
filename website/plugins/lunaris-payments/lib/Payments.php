@@ -20,8 +20,12 @@
  * the ban goes when no payment of the account holds it any more. An admin's unlock releases them all for good.
  *
  * Canary reads accounts.coins from the database on every store action (Account::getCoins), so crediting while the
- * player is online is safe. Canary's own coin updates are read-then-write, so a website change in the same
- * millisecond as an in-game purchase can be lost; the ledger shows it if it ever happens.
+ * player is online is safe. Canary's own coin updates are one locked step since our engine fix h01 (Astra 02 X-01):
+ * they read and then wrote back an absolute number, so a website change landing in between was lost.
+ *
+ * A refund or dispute that comes before its payment was credited (the providers don't keep their order, and after an
+ * outage their retries come back in any order) is not used up: it is answered "retry later" (HTTP 503) and sent again
+ * (Astra 02 A-04). Such answers and failed deliveries get a row of their own that Admin > Payments lists (B-03).
  */
 
 namespace LunarisPayments;
@@ -58,6 +62,7 @@ final class Payments
 	public const PROVIDERS = ['stripe' => Stripe::class, 'paypal' => PayPal::class, 'nowpayments' => NowPayments::class];
 	private const MAX_BODY = 262144;
 	private const MAX_PENDING_PER_HOUR = 5;
+	private const MAX_ORDERS_PER_HOUR = 10; // checkouts started, whatever became of them (Astra 02 B-04, owner D79)
 	private const STORE_COIN = 0;     // GameStore.CoinType.Coin (store_history)
 	private const CANARY_COIN = 1;    // CoinType::Normal (coins_transactions)
 
@@ -410,6 +415,12 @@ final class Payments
 		if ((int)$stmt->fetchColumn() >= self::MAX_PENDING_PER_HOUR) {
 			throw new UserError('You have too many unfinished payments from the last hour. Please try again later.');
 		}
+		// "cancel" frees a place under that cap, so a script could start checkouts without end (each one a provider call)
+		$stmt = $db->prepare('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ?');
+		$stmt->execute([$accountId, time() - 3600]);
+		if ((int)$stmt->fetchColumn() >= self::MAX_ORDERS_PER_HOUR) {
+			throw new UserError('You started too many payments in the last hour. Please try again later.');
+		}
 
 		$ref = 'LN-' . strtoupper(bin2hex(random_bytes(8)));
 		$now = time();
@@ -513,7 +524,9 @@ final class Payments
 			}
 			$results[] = $result;
 		}
-		return [in_array('error', $results, true) ? 500 : 200, implode(',', $results)];
+		// 'retry': an event that can't apply yet (Astra 02 A-04); the providers send it again on any answer but 2xx
+		$status = in_array('error', $results, true) ? 500 : (in_array('retry', $results, true) ? 503 : 200);
+		return [$status, implode(',', $results)];
 	}
 
 	/** Processes one verified event exactly once. Returns the result (credited, duplicate, ...). */
@@ -541,12 +554,25 @@ final class Payments
 			$eventRow = (int)$db->lastInsertId();
 			$payment = self::findPaymentForEvent($providerName, $event);
 			if ($payment === null) {
-				[$result, $message] = $event['action'] === 'ignore' ? ['ignored', $event['note']] : ['unknown_order', 'no payment matches ' . ($event['order'] ?? $event['payment_id'] ?? '?')];
+				$wanted = 'no payment matches ' . ($event['order'] ?? $event['payment_id'] ?? '?');
+				[$result, $message] = match (true) {
+					$event['action'] === 'ignore' => ['ignored', $event['note']],
+					// a refund or dispute of a payment not credited yet (Stripe's carry only the payment intent, which the payment
+					// event brings): it waits for that event
+					in_array($event['action'], ['refund', 'dispute', 'dispute_won'], true) => ['retry', $wanted . ' yet'],
+					default => ['unknown_order', $wanted],
+				};
 			} else {
 				[$result, $message] = self::apply($payment, $event);
 				if ($result === 'credited') {
 					$credited = (int)$payment['id'];
 				}
+			}
+			if ($result === 'retry') {
+				$db->rollBack(); // not used up: the provider's next delivery of it is taken
+				self::recordProblem($providerName, $event, 'retry', $message, $ip, $payload, $payment['id'] ?? null);
+				self::log("event {$providerName} {$event['id']} {$event['type']}: retry later ({$message})");
+				return 'retry';
 			}
 			$db->prepare('UPDATE `lunaris_payment_events` SET `payment_id` = ?, `result` = ?, `message` = ? WHERE `id` = ?')
 				->execute([$payment['id'] ?? null, $result, substr($message, 0, 255), $eventRow]);
@@ -556,6 +582,7 @@ final class Payments
 				$db->rollBack();
 			}
 			self::log("event {$providerName} {$event['id']} failed: " . $e->getMessage());
+			self::recordProblem($providerName, $event, 'error', $e->getMessage(), $ip, $payload, null);
 			return 'error';
 		}
 		self::log("event {$providerName} {$event['id']} {$event['type']}: {$result} ({$message})");
@@ -611,6 +638,18 @@ final class Payments
 					return ['amount_mismatch', 'paid amount differs from the order: needs review'];
 				}
 				if ($pack !== null) {
+					// each pack once per account (the Founder page says so; Astra 02 A-10, owner D79): a second paid copy, from a
+					// checkout left open, is held for review instead of delivered, and support refunds it in Admin > Payments.
+					// The account row is locked first, so two payments of the same account settle one after the other.
+					self::balance($account, true);
+					$stmt = self::db()->prepare('SELECT `payment_id` FROM `lunaris_founders` WHERE `account_id` = ? AND `pack` = ? AND `revoked` = 0 AND `payment_id` <> ? LIMIT 1');
+					$stmt->execute([$account, $p['package_id'], $id]);
+					$first = $stmt->fetchColumn();
+					if ($first !== false) {
+						self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'review', `paid_at` = ?, `note` = ?, `updated_at` = ? WHERE `id` = ?")
+							->execute([time(), "a second {$pack['name']} Founder pack (the account has payment {$first}'s): refund this one", time(), $id]);
+						return ['review', "a second {$pack['name']} Founder pack for account {$account} (it has payment {$first}'s): held for review, refund it"];
+					}
 					self::addFounder($p, $pack);
 					self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'paid', `paid_at` = ?, `updated_at` = ? WHERE `id` = ?")->execute([time(), time(), $id]);
 					self::record($account, 0, $id, 'founder', "{$pack['name']} Founder pack bought ({$ref}), the game delivers it from the launch", null, '', false);
@@ -637,10 +676,23 @@ final class Payments
 					if ($pack !== null && self::founderRow($id) !== null) {
 						self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')
 							->execute([$full ? 'refunded' : 'part_refunded', $refunded, time(), $id]);
-						return ['refunded', $full ? 'Founder pack cancelled before delivery' : 'part refunded before delivery, pack kept'];
+						// a part refund: the game holds back the refunded share of the pack's Lunari at the delivery (founder.lua;
+						// Astra 02 A-06, owner D79), the rule after a delivery
+						return ['refunded', $full ? 'Founder pack cancelled before delivery' : 'part refunded before delivery: the pack comes without the refunded share of its Lunari'];
 					}
-					if ($p['status'] === 'pending') {
-						self::setStatus($id, 'refunded', 'refunded before it was credited');
+					// nothing credited yet (Astra 02 A-04): a full refund closes the order, so its payment event, if that comes
+					// later, finds it refunded; a part refund waits until the payment is credited (in review, support decides)
+					if (in_array($p['status'], ['pending', 'cancelled', 'expired', 'failed', 'review'], true)) {
+						if ($full) {
+							self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'refunded', `refunded_cents` = ?, `note` = 'refunded before it was credited', `updated_at` = ? WHERE `id` = ?")
+								->execute([$refunded, time(), $id]);
+							return ['refunded', 'refunded before it was credited: the order is closed'];
+						}
+						if ($p['status'] !== 'review') {
+							return ['retry', 'part refund before the payment was credited: it waits for the payment'];
+						}
+						self::db()->prepare('UPDATE `lunaris_payments` SET `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')->execute([$refunded, time(), $id]);
+						return ['ignored', 'part refunded while in review: support decides'];
 					}
 					return ['ignored', 'nothing was credited'];
 				}
@@ -684,6 +736,10 @@ final class Payments
 					}
 				}
 				if ($credited === 0) {
+					// not credited yet (Astra 02 A-04): it waits until it is (a payment in review has nothing to take back)
+					if (in_array($p['status'], ['pending', 'cancelled', 'expired', 'failed'], true)) {
+						return ['retry', 'dispute before the payment was credited: it waits for the payment'];
+					}
 					return ['ignored', 'nothing was credited'];
 				}
 				$short = 0;
@@ -704,7 +760,10 @@ final class Payments
 
 			case 'dispute_won':
 				if ((int)$p['dispute_coins'] === 0 && $p['status'] !== 'chargeback') {
-					return ['ignored', 'no dispute to undo'];
+					// closed in our favour before its dispute arrived (out of order, Astra 02 A-04): it waits for the dispute
+					$stmt = self::db()->prepare("SELECT 1 FROM `lunaris_payment_events` WHERE `payment_id` = ? AND `action` = 'dispute' LIMIT 1");
+					$stmt->execute([$id]);
+					return $stmt->fetchColumn() ? ['ignored', 'no dispute to undo'] : ['retry', 'closed before its dispute arrived: it waits for the dispute'];
 				}
 				// a refund made while the dispute was open took no coins (the dispute had taken them all): its share
 				// stays taken now instead of coming back, and what the dispute could not recover of that share
@@ -718,13 +777,16 @@ final class Payments
 						sprintf('Payment %s dispute closed in your favor: %s Lunari back', $ref, number_format($back)));
 				}
 				$refundShort = max(0, $refundNew - $recovered);
+				// the Lunari this payment's refunds still miss: that refund's, and an earlier refund's while it still holds the
+				// lock (Astra 02 A-05: a won dispute lifted that one too; an admin's unlock forgives it, locked = 0)
+				$owed = $refundShort + ((int)$p['locked'] === 1 ? (int)$p['refund_short'] : 0);
 				$lock = '';
 				$locked = 0;
-				if ($refundShort > 0) {
-					// that refund (the provider's: an admin cannot refund a payment in dispute) misses coins already
-					// spent, so this payment keeps (or takes) the lock, as any refund of spent coins does (2026-10-04)
+				if ($owed > 0) {
+					// the refund (the provider's: an admin cannot refund a payment in dispute) misses coins already spent,
+					// so this payment keeps (or takes) the lock, as any refund of spent coins does (2026-10-04)
 					[$locked, $words] = self::holdLock($account);
-					$lock = $locked ? ', account ' . ($words === 'locked' ? 'locked' : 'stays locked') . ": the refund misses {$refundShort} spent coins" : ", account {$words}";
+					$lock = $locked ? ', account ' . ($words === 'locked' ? 'locked' : 'stays locked') . ": the refund misses {$owed} spent coins" : ", account {$words}";
 				} elseif ((int)$p['locked'] === 1) {
 					// one ban per account, held by every payment that still misses spent coins (a chargeback's or a
 					// refund's): it stays while another one holds it (its own won dispute, or an admin, releases that)
@@ -767,6 +829,22 @@ final class Payments
 		self::db()->prepare("INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `event_type`, `action`, `result`, `message`, `ip`, `received_at`, `payload`) VALUES (?, ?, '', '', 'bad_signature', ?, ?, ?, ?)")
 			->execute([$providerName, 'rejected-' . bin2hex(random_bytes(8)), substr($why, 0, 255), $ip, time(), substr($body, 0, 4000)]);
 		self::log("rejected {$providerName} webhook from {$ip}: {$why}");
+	}
+
+	/**
+	 * A delivery that was not applied (an error, or "retry later") gets a row of its own, under a made-up event id so the
+	 * provider's next delivery of the event is still taken: the event's own row is rolled back with the rest, so Admin >
+	 * Payments never saw these (Astra 02 B-03). The providers stop retrying after about 3 days. Never throws.
+	 */
+	private static function recordProblem(string $providerName, array $event, string $result, string $why, string $ip, string $payload, ?int $paymentId): void
+	{
+		try {
+			self::db()->prepare('INSERT INTO `lunaris_payment_events` (`provider`, `event_id`, `event_type`, `action`, `payment_id`, `result`, `message`, `ip`, `received_at`, `payload`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+				->execute([$providerName, $result . '-' . bin2hex(random_bytes(8)), substr((string)$event['type'], 0, 64), substr((string)$event['action'], 0, 16), $paymentId, $result,
+					substr(substr((string)$event['id'], 0, 80) . ': ' . $why, 0, 255), $ip, time(), substr($payload, 0, 4000)]);
+		} catch (\Throwable) {
+			// (the database itself failing: payments.log has the line)
+		}
 	}
 
 	// ------------------------------------------------------------------------------------------------------------
@@ -998,19 +1076,25 @@ final class Payments
 			// refund) while the bank or PayPal already holds the money: the dispute's outcome settles it by webhook
 			throw new UserError('This payment is in a dispute (chargeback): its coins were already taken back. To refund it anyway, do it in the provider\'s dashboard; its webhooks then settle the coins.');
 		}
-		if ((int)$payment['coins_credited'] === 0) {
-			throw new UserError('This payment was never credited; nothing to refund here.');
+		if (!self::canAdminRefund($payment)) {
+			throw new UserError('This payment has nothing to refund here: it was never paid, or it is refunded already.');
 		}
+		// both ways refund what is left, so afterwards the whole payment is refunded (Astra 02 A-08: the provider's answer
+		// carries this refund's amount only, which undercounted after an earlier part refund)
+		$refunded = (int)$payment['amount_cents'];
 		if ($alreadyRefundedByHand) {
-			$refunded = (int)$payment['amount_cents'];
 			$message = 'marked refunded by hand';
 		} else {
 			$result = self::provider($payment['provider'])->refund($payment);
 			if (!$result['ok']) {
 				throw new UserError($result['message']);
 			}
-			$refunded = max((int)$payment['refunded_cents'], (int)$result['refunded_cents']);
 			$message = $result['message'];
+			if (!empty($result['pending'])) {
+				// (Astra 02 A-07) the Lunari go now; a refund the provider can't complete comes back to us, not to the buyer
+				$name = ['stripe' => 'Stripe', 'paypal' => 'PayPal', 'nowpayments' => 'NOWPayments'][$payment['provider']] ?? $payment['provider'];
+				$message .= " (still pending: check it in {$name}'s dashboard in a few days; if it failed, refund another way or give the Lunari back under \"Add or remove coins by hand\")";
+			}
 		}
 		// 'approved': the admin chose this refund, so it never locks the account even when the coins were spent, and it
 		// lifts a lock this payment got from the provider's webhook for the same refund (if that came first)
@@ -1019,6 +1103,24 @@ final class Payments
 			'refunded_cents' => $refunded, 'note' => $message, 'approved' => true];
 		$outcome = self::processEvent($payment['provider'], $event, self::clientIp(), '');
 		return "{$message}. Coins: {$outcome}.";
+	}
+
+	/**
+	 * Whether Admin > Payments can refund this payment (its button and adminRefund ask the same): Lunari credited, a paid
+	 * Founder pack not refunded, delivered or not (its refund window is before the launch, when none is delivered: Astra
+	 * 02 A-09), or a payment held for review (money received, nothing credited). A charged-back one never: its dispute
+	 * settles it.
+	 */
+	public static function canAdminRefund(array $p): bool
+	{
+		if (in_array($p['status'], ['refunded', 'chargeback'], true)) {
+			return false;
+		}
+		if ((int)$p['coins_credited'] > 0 || $p['status'] === 'review') {
+			return true;
+		}
+		$row = self::founderRow((int)$p['id']);
+		return $row !== null && !(int)$row['revoked'];
 	}
 
 	public static function adminUnlock(int $accountId, int $adminId): void

@@ -130,7 +130,7 @@ $title = 'Payments';
 				$fields .= '<tr><th style="width: 200px;">' . $e($key) . '</th><td>' . $e($value) . '</td></tr>';
 			}
 			echo '<div class="card"><div class="card-header"><h5 class="m-0">Payment ' . $e($p['order_ref']) . '</h5></div><div class="card-body"><table class="table table-sm">' . $fields . '</table>';
-			if ($canEdit && (int)$p['coins_credited'] > 0 && !in_array($p['status'], ['refunded', 'chargeback'], true)) {
+			if ($canEdit && Payments::canAdminRefund($p)) { // also an undelivered Founder pack and a payment in review (Astra 02 A-09)
 				echo '<form method="post" action="' . $self . '" onsubmit="return confirm(\'Refund ' . $e($p['order_ref']) . ' and take the coins back?\');">' . $csrf
 					. '<input type="hidden" name="action" value="refund"/><input type="hidden" name="payment" value="' . (int)$p['id'] . '"/>'
 					. '<button class="btn btn-danger" type="submit">Refund through ' . $e($p['provider']) . '</button> '
@@ -188,7 +188,8 @@ $title = 'Payments';
 		}
 		echo '<div class="card"><div class="card-header"><h5 class="m-0">' . $heading . '</h5></div><div class="card-body">' . $paymentTable($rows) . '</div></div>';
 
-		$problems = $db->query("SELECT * FROM `lunaris_payment_events` WHERE `result` IN ('bad_signature', 'unknown_order', 'amount_mismatch', 'review', 'error') ORDER BY `id` DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
+		// 'error' and 'retry' (a refund or dispute waiting for its payment): rows of their own, Payments::recordProblem
+		$problems = $db->query("SELECT * FROM `lunaris_payment_events` WHERE `result` IN ('bad_signature', 'unknown_order', 'amount_mismatch', 'review', 'error', 'retry') ORDER BY `id` DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
 		$problemRows = '';
 		foreach ($problems as $ev) {
 			$problemRows .= '<tr><td>' . date('Y-m-d H:i:s', (int)$ev['received_at']) . '</td><td>' . $e($ev['provider']) . '</td><td>' . $e($ev['event_type']) . '</td><td>' . $e($ev['result']) . '</td><td>' . $e($ev['message']) . '</td><td>' . $e($ev['ip']) . '</td><td>'

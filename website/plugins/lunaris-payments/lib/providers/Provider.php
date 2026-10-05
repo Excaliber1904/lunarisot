@@ -57,8 +57,9 @@ abstract class Provider
 	}
 
 	/**
-	 * Refunds the whole payment through the provider's API.
-	 * @return array{ok: bool, refunded_cents: int, message: string}
+	 * Refunds what is left of the payment through the provider's API. refunded_cents: this refund's amount; pending: the
+	 * provider has not completed it yet (it can still fail).
+	 * @return array{ok: bool, refunded_cents: int, pending?: bool, message: string}
 	 */
 	public function refund(array $payment): array
 	{

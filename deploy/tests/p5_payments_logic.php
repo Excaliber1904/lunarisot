@@ -638,6 +638,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^/stripe/v1/checkout/se
 		'payment_status' => 'unpaid', 'amount_total' => 999, 'currency' => 'usd', 'payment_intent' => null], $saved, $control['session'] ?? []));
 	return true;
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $path === '/stripe/v1/refunds') {
+	parse_str((string)file_get_contents('php://input'), $form);
+	$control = json_decode((string)@file_get_contents("$dir/control.json"), true) ?: [];
+	echo json_encode(array_replace(['id' => 're_stub', 'object' => 'refund', 'status' => 'succeeded', 'amount' => 0, 'payment_intent' => $form['payment_intent'] ?? null], $control['refund'] ?? []));
+	return true;
+}
 http_response_code(404);
 echo '{"error":{"message":"no such route"}}';
 return true;
@@ -851,6 +857,135 @@ $db->prepare('UPDATE `accounts` SET `vip_days_bought` = ?, `vip_until` = ? WHERE
 $stripeRefund(payment((int)$full['id']), (int)$full['amount_cents']);
 check($fullDays > 0 && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$full['id']]) === 1 && (int)one('SELECT `vip_days_bought` FROM `accounts` WHERE `id` = ?', [$r10]) === 0,
 	"a delivered Founder pack refunded: its {$fullDays} VIP days bought come off again (loyalty)");
+
+// ================================================================================================ Astra 02
+echo "Astra 02 A-04: a refund or dispute that comes before its payment waits (retry later), then applies\n";
+$eventStored = static fn(string $eventId): bool => (int)one('SELECT COUNT(*) FROM `lunaris_payment_events` WHERE `event_id` = ?', [$eventId]) === 1;
+$completed = static fn(array $o, string $pi) => stripe('checkout.session.completed', ['id' => $o['provider_ref'], 'object' => 'checkout.session', 'client_reference_id' => $o['order_ref'],
+	'payment_status' => 'paid', 'amount_total' => (int)$o['amount_cents'], 'currency' => 'usd', 'payment_intent' => $pi]);
+
+$ra = account();
+$o = order($ra, 'stripe', 'p750');
+$pi = 'pi_p5_early_' . bin2hex(random_bytes(6));
+$early = ['id' => 'dp_p5_40', 'payment_intent' => $pi, 'reason' => 'fraudulent'];
+[$status, $result] = stripe('charge.dispute.created', $early, false, 'evt_p5_dispute_early');
+check($status === 503 && $result === 'retry' && !$eventStored('evt_p5_dispute_early') && lastEvent()['result'] === 'retry' && str_contains(lastEvent()['message'], 'evt_p5_dispute_early'),
+	'a dispute before its payment was credited: 503 "retry later", not used up, listed as a problem with its event id');
+$completed($o, $pi);
+setCoins($ra, 0); // spent
+[$status, $result] = stripe('charge.dispute.created', $early, false, 'evt_p5_dispute_early'); // Stripe's retry: the same event
+check($status === 200 && $result === 'charged_back' && payment((int)$o['id'])['status'] === 'chargeback' && locked($ra) && $eventStored('evt_p5_dispute_early'),
+	"Stripe's retry after the payment: the dispute applies (the 790 were spent: locked)");
+
+$rb = account();
+$o = order($rb, 'stripe', 'p6000');
+$pi = 'pi_p5_early_' . bin2hex(random_bytes(6));
+$partRefund = ['id' => 'ch_p5_early', 'payment_intent' => $pi, 'metadata' => ['order' => $o['order_ref']], 'amount' => 23999, 'amount_refunded' => 12000, 'currency' => 'usd'];
+[$status, $result] = stripe('charge.refunded', $partRefund, false, 'evt_p5_refund_early');
+check($status === 503 && $result === 'retry' && payment((int)$o['id'])['status'] === 'pending', 'a part refund before the payment was credited: retry later, the order stays pending (it marked it refunded and never credited)');
+$completed($o, $pi);
+[, $result] = stripe('charge.refunded', $partRefund, false, 'evt_p5_refund_early');
+check($result === 'refunded' && coins($rb) === 3599 && payment((int)$o['id'])['status'] === 'part_refunded', 'its retry after the payment: 3,601 of the 7,200 taken back');
+
+$rc = account();
+$o = order($rc, 'stripe', 'p250');
+$pi = 'pi_p5_early_' . bin2hex(random_bytes(6));
+[$status, $result] = stripe('charge.refunded', ['id' => 'ch_p5_full', 'payment_intent' => $pi, 'metadata' => ['order' => $o['order_ref']], 'amount' => 999, 'amount_refunded' => 999, 'currency' => 'usd']);
+check($status === 200 && $result === 'refunded' && payment((int)$o['id'])['status'] === 'refunded', 'a full refund before the payment was credited closes the order');
+[, $result] = $completed($o, $pi);
+check($result === 'ignored' && coins($rc) === 0, 'its payment event afterwards: nothing credited');
+
+$rd = account();
+$pd = paidStripe($rd, 'p250');
+$won = ['id' => 'dp_p5_41', 'payment_intent' => $pd['provider_payment_id'], 'status' => 'won'];
+[$status, $result] = stripe('charge.dispute.closed', $won, false, 'evt_p5_won_early');
+check($status === 503 && $result === 'retry' && coins($rd) === 250, 'a dispute closed for us before the dispute itself arrived: it waits');
+stripe('charge.dispute.created', ['id' => 'dp_p5_41', 'payment_intent' => $pd['provider_payment_id'], 'reason' => 'general']);
+[, $result] = stripe('charge.dispute.closed', $won, false, 'evt_p5_won_early');
+check($result === 'dispute_won' && coins($rd) === 250 && payment((int)$pd['id'])['status'] === 'paid', 'then the dispute (250 taken), then the win again: the 250 come back');
+$after = stripe('charge.dispute.closed', $won); // a stray one later: nothing to undo, not retried
+check($after[0] === 200 && $after[1] === 'ignored', 'another "won" with nothing to undo: ignored (a dispute was seen), not retried');
+
+$re = account();
+$o = order($re, 'paypal', 'p250');
+$cap = capture($o);
+$reversal = ['id' => 'RV-P5-40', 'custom_id' => $o['order_ref'], 'links' => [['rel' => 'up', 'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/' . $cap['id']]]];
+[$status, $result] = paypal('PAYMENT.CAPTURE.REVERSED', $reversal);
+check($status === 503 && $result === 'retry' && payment((int)$o['id'])['status'] === 'pending', 'PayPal: a reversal before its capture was credited: retry later');
+paypal('PAYMENT.CAPTURE.COMPLETED', $cap);
+[, $result] = paypal('PAYMENT.CAPTURE.REVERSED', $reversal);
+check($result === 'charged_back' && coins($re) === 0 && payment((int)$o['id'])['status'] === 'chargeback', '... and once it is credited: charged back');
+
+echo "Astra 02 A-05: a won dispute keeps the lock an earlier refund still holds\n";
+$rf = account();
+$pf = paidStripe($rf, 'p750'); // 790 Lunari for $29.99
+setCoins($rf, 100); // 690 spent
+$stripeRefund($pf, 1500); // the provider refunds $15: 396 owed, 100 taken, 296 short: locked
+$dispute(payment((int)$pf['id']), 'dp_p5_42'); // the rest disputed: 394 owed, none there
+[, $result] = $close(payment((int)$pf['id']), 'dp_p5_42', 'won');
+$pf = payment((int)$pf['id']);
+check($result === 'dispute_won' && locked($rf) && (int)$pf['locked'] === 1 && (int)$pf['refund_short'] === 296 && str_contains(lastEvent()['message'], 'account stays locked: the refund misses 296 spent coins'),
+	"Astra's case: \$15 of \$29.99 refunded after 690 of 790 Lunari were spent, then a dispute won: the account stays locked for the refund's 296 (it was unlocked)");
+Payments::adminUnlock($rf, ADMIN);
+check(!locked($rf), 'an admin can still unlock it');
+
+echo "Astra 02 A-07, A-08: the panel refunds the rest after a part refund (the whole payment), and says when it is pending\n";
+useMode('sandbox', $stubBase);
+$rg = account();
+$pg = paidStripe($rg, 'p250'); // 250 Lunari for $9.99
+$stripeRefund($pg, 200); // the provider refunds $2: 51 taken
+$control(['refund' => ['status' => 'succeeded', 'amount' => 799]]);
+Payments::adminRefund((int)$pg['id'], ADMIN, false);
+$pg = payment((int)$pg['id']);
+check(coins($rg) === 0 && (int)$pg['refunded_cents'] === 999 && (int)$pg['refund_coins'] === 250 && $pg['status'] === 'refunded',
+	'Stripe answers with the $7.99 of this refund: the whole payment counted, all 250 Lunari back (it counted $7.99 in all and left 50)');
+$rh = account();
+$ph = paidStripe($rh, 'p250');
+$control(['refund' => ['status' => 'pending', 'amount' => 999]]);
+$said = Payments::adminRefund((int)$ph['id'], ADMIN, false);
+check(coins($rh) === 0 && str_contains($said, "still pending: check it in Stripe's dashboard"), 'a refund Stripe answers "pending": the Lunari go, and the admin is told to check it');
+useMode('sandbox');
+
+echo "Astra 02 A-09: an undelivered Founder pack can be refunded in the panel\n";
+$ri = account();
+$p9 = paidStripe($ri, 'f_crescent');
+check(Payments::canAdminRefund($p9) && !Payments::canAdminRefund(order($ri, 'stripe', 'p250')), 'a paid Founder pack not delivered yet: refundable; an order never paid: not');
+Payments::adminRefund((int)$p9['id'], ADMIN, true);
+$p9 = payment((int)$p9['id']);
+check($p9['status'] === 'refunded' && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$p9['id']]) === 1 && !Payments::canAdminRefund($p9),
+	'marked refunded: the pack is cancelled, and it can\'t be refunded twice (it said "never credited" before)');
+
+echo "Astra 02 A-10 (owner D79): a second paid copy of a Founder pack is held for review, then refunded\n";
+$rj = account();
+$firstPack = paidStripe($rj, 'f_halfmoon');
+$secondPack = paidStripe($rj, 'f_halfmoon'); // a checkout left open, paid as well
+check($firstPack['status'] === 'paid' && $secondPack['status'] === 'review' && str_contains($secondPack['note'], 'refund this one')
+	&& (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ?', [$rj]) === 1, 'the second Half Moon: held for review, one pack for the account');
+Payments::adminRefund((int)$secondPack['id'], ADMIN, true);
+check(payment((int)$secondPack['id'])['status'] === 'refunded' && (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$rj]) === 1,
+	'refunded in the panel: closed, the first pack stays');
+
+echo "Astra 02 B-03: a delivery whose processing failed is listed under Webhook problems\n";
+check((int)one("SELECT COUNT(*) FROM `lunaris_payment_events` WHERE `result` = 'error' AND `event_id` LIKE 'error-%' AND `message` LIKE '%store_history%'") >= 1,
+	'the PayPal delivery that failed above (a table missing) has a row of its own with the reason');
+
+echo "Astra 02 B-04 (owner D79): at most 10 checkouts an hour per account, cancelled ones too\n";
+useMode('sandbox', $stubBase);
+$rk = account();
+[$started, $refusedAt] = [0, ''];
+for ($i = 0; $i < 11; $i++) {
+	try {
+		Payments::createOrder($rk, 'b04@example.invalid', 'p250', 'stripe', '127.0.0.1');
+		$started++;
+		$o = $newest($rk);
+		Payments::handleReturn($rk, $o['order_ref'], ['order' => $o['order_ref'], 'cancel' => '1']);
+	} catch (UserError $ex) {
+		$refusedAt = $ex->getMessage();
+		break;
+	}
+}
+check($started === 10 && str_contains($refusedAt, 'You started too many payments in the last hour'), "10 checkouts started and cancelled, the 11th refused ({$started}: \"{$refusedAt}\")");
+useMode('sandbox');
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

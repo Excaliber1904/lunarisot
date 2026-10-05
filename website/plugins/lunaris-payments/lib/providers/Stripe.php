@@ -236,6 +236,7 @@ class Stripe extends Provider
 		if ($response['status'] !== 200 || !in_array($status, ['succeeded', 'pending'], true)) {
 			return ['ok' => false, 'refunded_cents' => 0, 'message' => 'Stripe refused the refund: ' . ($response['json']['error']['message'] ?? ('HTTP ' . $response['status']))];
 		}
-		return ['ok' => true, 'refunded_cents' => (int)($response['json']['amount'] ?? $payment['amount_cents']), 'message' => 'Stripe refund ' . ($response['json']['id'] ?? '') . ' ' . $status];
+		return ['ok' => true, 'refunded_cents' => (int)($response['json']['amount'] ?? $payment['amount_cents']), 'pending' => $status === 'pending',
+			'message' => 'Stripe refund ' . ($response['json']['id'] ?? '') . ' ' . $status];
 	}
 }
