@@ -25,7 +25,7 @@ class Hints
 		['Lunaris Client Helper', 'The Lunaris Client\'s Helper heals and cures you, eats, keeps your ring and amulet on, trains and attacks monsters while you play. Drag a potion or rune onto its boxes; open it with Ctrl+J. It never walks.'],
 		['Optional PvP', 'LunarisOT is an Optional PvP world: players cannot attack each other outside the arenas.'],
 		['Stamina', 'Stamina also refills while you stay in a protection zone, such as a temple, a depot or your house.'],
-		['Loyalty', 'Your account earns a loyalty point every 30 days, and one more for every 30 days of VIP bought. Each title raises all your skills, up to +35% at 24 points.'],
+		['Loyalty', 'Your account earns a loyalty point every 30 days, and one more for every 30 days of VIP bought. Each title raises all your skills, up to +50% at 24 points.'],
 	];
 
 	// Events that have not ended at $now, soonest first: [name, description, start, end, active], read by the events

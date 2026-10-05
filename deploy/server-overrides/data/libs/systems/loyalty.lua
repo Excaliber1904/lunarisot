@@ -11,19 +11,20 @@
 -- only feed the Cyclopedia's badges; nothing here reads them.
 Loyalty = {
 	daysPerPoint = 30,
-	-- the owner's ladder (D78): moon titles, +3% a title up to Eclipse Sage, then +4% twice, capped at +35%
+	-- the owner's ladder (D78): moon titles, +4% a title up to Moonsworn Ranger, then +5% a title, up to +50% (owner,
+	-- 2026-10-05: "Let's actually do 50 percent for the skill")
 	titles = {
-		{ name = "Moonlit Wanderer", points = 1, bonus = 3 },
-		{ name = "Night Watcher", points = 2, bonus = 6 },
-		{ name = "Lantern Bearer", points = 3, bonus = 9 },
-		{ name = "Crescent Guardian", points = 5, bonus = 12 },
-		{ name = "Moonsworn Ranger", points = 7, bonus = 15 },
-		{ name = "Silver Sentinel", points = 9, bonus = 18 },
-		{ name = "Keeper of the Tides", points = 12, bonus = 21 },
-		{ name = "Starwarden", points = 15, bonus = 24 },
-		{ name = "Eclipse Sage", points = 18, bonus = 27 },
-		{ name = "Celestial Savant", points = 21, bonus = 31 },
-		{ name = "Luminary of Lunaris", points = 24, bonus = 35 },
+		{ name = "Moonlit Wanderer", points = 1, bonus = 4 },
+		{ name = "Night Watcher", points = 2, bonus = 8 },
+		{ name = "Lantern Bearer", points = 3, bonus = 12 },
+		{ name = "Crescent Guardian", points = 5, bonus = 16 },
+		{ name = "Moonsworn Ranger", points = 7, bonus = 20 },
+		{ name = "Silver Sentinel", points = 9, bonus = 25 },
+		{ name = "Keeper of the Tides", points = 12, bonus = 30 },
+		{ name = "Starwarden", points = 15, bonus = 35 },
+		{ name = "Eclipse Sage", points = 18, bonus = 40 },
+		{ name = "Celestial Savant", points = 21, bonus = 45 },
+		{ name = "Luminary of Lunaris", points = 24, bonus = 50 },
 	},
 }
 

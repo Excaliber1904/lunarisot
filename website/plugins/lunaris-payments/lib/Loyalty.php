@@ -15,19 +15,22 @@ final class Loyalty
 {
 	public const DAYS_PER_POINT = 30;
 
-	/** The owner's ladder: [title, points, bonus %] (moon titles, +3% a title up to Eclipse Sage, then +4% twice). */
+	/**
+	 * The owner's ladder: [title, points, bonus %] (moon titles, +4% a title up to Moonsworn Ranger, then +5% a title, up
+	 * to +50%: owner, 2026-10-05).
+	 */
 	public const TITLES = [
-		['Moonlit Wanderer', 1, 3],
-		['Night Watcher', 2, 6],
-		['Lantern Bearer', 3, 9],
-		['Crescent Guardian', 5, 12],
-		['Moonsworn Ranger', 7, 15],
-		['Silver Sentinel', 9, 18],
-		['Keeper of the Tides', 12, 21],
-		['Starwarden', 15, 24],
-		['Eclipse Sage', 18, 27],
-		['Celestial Savant', 21, 31],
-		['Luminary of Lunaris', 24, 35],
+		['Moonlit Wanderer', 1, 4],
+		['Night Watcher', 2, 8],
+		['Lantern Bearer', 3, 12],
+		['Crescent Guardian', 5, 16],
+		['Moonsworn Ranger', 7, 20],
+		['Silver Sentinel', 9, 25],
+		['Keeper of the Tides', 12, 30],
+		['Starwarden', 15, 35],
+		['Eclipse Sage', 18, 40],
+		['Celestial Savant', 21, 45],
+		['Luminary of Lunaris', 24, 50],
 	];
 
 	/**

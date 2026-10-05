@@ -1,6 +1,6 @@
 -- VIP and Loyalty v2, step 1 (owner D78, 2026-10-04; deploy/VIP-LOYALTY-PLAN.md section 5): LunarisOT's loyalty in the
 -- game (data/libs/systems/loyalty.lua). Bot Tester 1's account is set by deploy\tests\p2_loyalty_v2.ps1 before the bot
--- logs in: 95 days old with 30 VIP days bought = 3 + 1 = 4 points, Lantern Bearer (+9%). Checks:
+-- logs in: 95 days old with 30 VIP days bought = 3 + 1 = 4 points, Lantern Bearer (+12%). Checks:
 --   the settings, the ladder (D78), the engine's own points (the account's age in days, for the Cyclopedia badges);
 --   the login's title and bonus, the look text, !serverinfo, the login line;
 --   a Store VIP purchase counts at once; a GM's /vip gift doesn't; a Founder pack's VIP counts at its delivery; VIP
@@ -11,17 +11,17 @@ local BOT = "Bot Tester 1"
 local DAY = 86400
 
 local LADDER = { -- the owner's ladder (D78): name, points, bonus
-	{ "Moonlit Wanderer", 1, 3 },
-	{ "Night Watcher", 2, 6 },
-	{ "Lantern Bearer", 3, 9 },
-	{ "Crescent Guardian", 5, 12 },
-	{ "Moonsworn Ranger", 7, 15 },
-	{ "Silver Sentinel", 9, 18 },
-	{ "Keeper of the Tides", 12, 21 },
-	{ "Starwarden", 15, 24 },
-	{ "Eclipse Sage", 18, 27 },
-	{ "Celestial Savant", 21, 31 },
-	{ "Luminary of Lunaris", 24, 35 },
+	{ "Moonlit Wanderer", 1, 4 },
+	{ "Night Watcher", 2, 8 },
+	{ "Lantern Bearer", 3, 12 },
+	{ "Crescent Guardian", 5, 16 },
+	{ "Moonsworn Ranger", 7, 20 },
+	{ "Silver Sentinel", 9, 25 },
+	{ "Keeper of the Tides", 12, 30 },
+	{ "Starwarden", 15, 35 },
+	{ "Eclipse Sage", 18, 40 },
+	{ "Celestial Savant", 21, 45 },
+	{ "Luminary of Lunaris", 24, 50 },
 }
 
 local function setCoins(pl, amount)
@@ -104,7 +104,7 @@ return function(t)
 		local title = Loyalty.titles[i]
 		same = same and title ~= nil and title.name == row[1] and title.points == row[2] and title.bonus == row[3]
 	end
-	t.check(same, "the ladder is the owner's (D78): 11 moon titles, 1 point per 30 days, Moonlit Wanderer +3% at 1 point up to Luminary of Lunaris +35% at 24")
+	t.check(same, "the ladder is the owner's (D78): 11 moon titles, 1 point per 30 days, Moonlit Wanderer +4% at 1 point up to Luminary of Lunaris +50% at 24")
 
 	-- the login (the wrapper made the account 95 days old with 30 VIP days bought) --------------------------------------
 	local row = accountRow(accountId)
@@ -114,13 +114,13 @@ return function(t)
 	local god = t.player
 	local godRow = accountRow(god:getAccountId())
 	t.check(god:getLoyaltyPoints() == math.floor((os.time() - godRow.creation) / DAY), string.format("the god's too (%d)", god:getLoyaltyPoints()))
-	titleIs(t, bot, "Lantern Bearer", 9, "the login gave 4 points (3 from time, 1 from VIP)")
+	titleIs(t, bot, "Lantern Bearer", 12, "the login gave 4 points (3 from time, 1 from VIP)")
 	local look = bot:getDescription(1)
 	t.check(look:find("He is a Lantern Bearer.", 1, true) or look:find("She is a Lantern Bearer.", 1, true), "the look text: " .. look)
-	t.check(Loyalty.loginMessage(bot:getLoyalty()) == "Loyalty: Lantern Bearer, +9% on all skills (4 points: 3 from time, 1 from VIP). Next: Crescent Guardian at 5 points.", "the login line: " .. Loyalty.loginMessage(bot:getLoyalty()))
+	t.check(Loyalty.loginMessage(bot:getLoyalty()) == "Loyalty: Lantern Bearer, +12% on all skills (4 points: 3 from time, 1 from VIP). Next: Crescent Guardian at 5 points.", "the login line: " .. Loyalty.loginMessage(bot:getLoyalty()))
 	local lines = infoLines(bot)
 	local section = loyaltySection(lines)
-	local expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +35% at 24 points", "You: Lantern Bearer, +9%", "4 points (3 + 1 VIP)", "Next title at 5 points" }
+	local expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +50% at 24 points", "You: Lantern Bearer, +12%", "4 points (3 + 1 VIP)", "Next title at 5 points" }
 	t.check(table.concat(section, "|") == table.concat(expected, "|"), "!serverinfo's Loyalty section: " .. table.concat(section, " / "))
 	local longest = 0
 	for _, line in ipairs(lines) do
@@ -150,7 +150,7 @@ return function(t)
 	parseBuyStoreOffer(bot:getId(), { getU32 = nextValue, getByte = nextValue, getU16 = nextValue, getString = nextValue })
 	row = accountRow(accountId)
 	t.check(bot:getTibiaCoins() == 0 and row.vipDaysBought == 60, string.format("the purchase took %d coins and counted 30 VIP days bought (%d)", offer.price, row.vipDaysBought))
-	titleIs(t, bot, "Crescent Guardian", 12, "at once, without logging out: 5 points")
+	titleIs(t, bot, "Crescent Guardian", 16, "at once, without logging out: 5 points")
 
 	-- a GM's gift doesn't count -------------------------------------------------------------------------------------------
 	local vipBefore = row.vipUntil
@@ -163,7 +163,7 @@ return function(t)
 	talk.onSay(god, "/vip", "adddays, " .. BOT .. ", 30")
 	row = accountRow(accountId)
 	t.check(math.abs(row.vipUntil - vipBefore - 30 * DAY) <= 5 and row.vipDaysBought == 60, string.format("/vip adddays gave 30 VIP days (%+.1f) but counted none for loyalty (%d)", (row.vipUntil - vipBefore) / DAY, row.vipDaysBought))
-	titleIs(t, bot, "Crescent Guardian", 12, "the title stays")
+	titleIs(t, bot, "Crescent Guardian", 16, "the title stays")
 
 	-- a Founder pack's VIP counts (delivered at the first login after the launch, data/libs/systems/founder.lua) ----------
 	local FOUNDER_PAYMENT = 999999001 -- a made-up payment id; the wrapper removes the row too
@@ -174,7 +174,7 @@ return function(t)
 	bot:checkFounderOnLogin()
 	row = accountRow(accountId)
 	t.check(math.abs(row.vipUntil - vipBefore - 60 * DAY) <= 5 and row.vipDaysBought == 120, string.format("a Founder pack's 60 VIP days: VIP %+.1f days, counted for loyalty (%d)", (row.vipUntil - vipBefore) / DAY, row.vipDaysBought))
-	titleIs(t, bot, "Moonsworn Ranger", 15, "at once: 3 + 4 = 7 points")
+	titleIs(t, bot, "Moonsworn Ranger", 20, "at once: 3 + 4 = 7 points")
 	db.query("DELETE FROM `lunaris_founders` WHERE `payment_id` = " .. FOUNDER_PAYMENT)
 	bot:checkFounderOnLogin() -- no pack left: the Founder mark goes
 	bot:kv():remove(Founder.kvItems)
@@ -194,13 +194,13 @@ return function(t)
 			end
 		end
 		sync.onThink(60000)
-		titleIs(t, bot, "Silver Sentinel", 18, "the minute sync gave the new title (3 + 6 = 9 points)")
+		titleIs(t, bot, "Silver Sentinel", 25, "the minute sync gave the new title (3 + 6 = 9 points)")
 		t.check(not bot:updateLoyalty(), "nothing more to change after that")
 
 		-- a lower count (a refunded Founder pack's VIP days) lowers the title
 		setAccount(bot, os.time() - 95 * DAY - 2 * 3600, 0)
 		t.check(bot:updateLoyalty(), "a lower count changes the title")
-		titleIs(t, bot, "Lantern Bearer", 9, "3 points from time")
+		titleIs(t, bot, "Lantern Bearer", 12, "3 points from time")
 
 		-- no points, no title
 		setAccount(bot, os.time() - 10 * DAY, 0)
@@ -213,16 +213,16 @@ return function(t)
 		end
 		t.check(not anyTitle, "the look text has no title: " .. look)
 		section = loyaltySection((infoLines(bot)))
-		expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +35% at 24 points", "You: no title yet", "0 points (0 + 0 VIP)", "Next title at 1 point" }
+		expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +50% at 24 points", "You: no title yet", "0 points (0 + 0 VIP)", "Next title at 1 point" }
 		t.check(table.concat(section, "|") == table.concat(expected, "|"), "!serverinfo without a title: " .. table.concat(section, " / "))
 
 		-- the top
 		setAccount(bot, os.time() - 365 * DAY - 2 * 3600, 360)
 		bot:updateLoyalty()
-		titleIs(t, bot, "Luminary of Lunaris", 35, "a year old with a year of VIP bought: 12 + 12 = 24 points")
-		t.check(Loyalty.loginMessage(bot:getLoyalty()) == "Loyalty: Luminary of Lunaris, +35% on all skills (24 points: 12 from time, 12 from VIP). The highest title.", "the login line: " .. Loyalty.loginMessage(bot:getLoyalty()))
+		titleIs(t, bot, "Luminary of Lunaris", 50, "a year old with a year of VIP bought: 12 + 12 = 24 points")
+		t.check(Loyalty.loginMessage(bot:getLoyalty()) == "Loyalty: Luminary of Lunaris, +50% on all skills (24 points: 12 from time, 12 from VIP). The highest title.", "the login line: " .. Loyalty.loginMessage(bot:getLoyalty()))
 		section = loyaltySection((infoLines(bot)))
-		expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +35% at 24 points", "You: Luminary of Lunaris, +35%", "24 points (12 + 12 VIP)" }
+		expected = { "1 point per 30 days", "+1 per 30 days of VIP", "Top: +50% at 24 points", "You: Luminary of Lunaris, +50%", "24 points (12 + 12 VIP)" }
 		t.check(table.concat(section, "|") == table.concat(expected, "|"), "!serverinfo at the top: " .. table.concat(section, " / "))
 		t.done()
 	end)

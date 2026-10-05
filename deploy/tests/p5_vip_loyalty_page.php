@@ -4,7 +4,7 @@
 // worked out here on its own: the ladder and the 30 days against server/data/libs/systems/loyalty.lua (and the website's
 // copy in lib/Loyalty.php), each title's months by time alone and with VIP every month, the perks against vip.lua, Full
 // Protection against blessing.lua, the price cards' loyalty points against offers.php, the launch against offers.php,
-// and the worked example (what +35% shows) with the engine's own skill formula (player.cpp getLoyaltySkill,
+// and the worked example (what +50% shows) with the engine's own skill formula (player.cpp getLoyaltySkill,
 // vocation.cpp) and data/XML/vocations.xml. Then @player1 logs in with 95 VIP days bought on its account (put back at
 // the end): the "Your Loyalty" box, the ladder's "You" row and a character page's row match the account's points.
 // Needs the website (http://127.0.0.1:8080) and the database.
@@ -203,8 +203,8 @@ foreach ($offers['vip'] as $vipDays => $price) {
 }
 check(str_contains($plain, "Up to +{$top[2]}% on all skills at {$top[1]} points") && str_contains($plain, "1 point every {$days} days"), "the loyalty facts: 1 point every $days days, up to +{$top[2]}% at {$top[1]} points");
 $example = sprintf('A knight with sword fighting 100 shows %d at +%d%%, %d at +%d%% and %d at +%d%%; a sorcerer at magic level 100 the same.',
-	$knight($top[2]), $top[2], $knight(27), 27, $knight(18), 18);
-check(isset($byBonus[27], $byBonus[18]) && str_contains($plain, $example) && $sorcerer($top[2]) === $knight($top[2]) && $sorcerer(27) === $knight(27) && $sorcerer(18) === $knight(18),
+	$knight($top[2]), $top[2], $knight(35), 35, $knight(25), 25);
+check(isset($byBonus[35], $byBonus[25]) && str_contains($plain, $example) && $sorcerer($top[2]) === $knight($top[2]) && $sorcerer(35) === $knight(35) && $sorcerer(25) === $knight(25),
 	"the worked example as the engine counts it (knight sword x{$mult('Elite Knight', 2)}, sorcerer mana x{$mult('Master Sorcerer', null)}): " . $example);
 check(str_contains($plain, 'the highest in about ' . round($top[1] * $days / 365) . ' years'), 'Good to Know: the top title by time alone in about ' . round($top[1] * $days / 365) . ' years');
 check(str_contains($plain, "At the launch, {$launch}: time and VIP from the beta don't count."), "Good to Know: loyalty starts at the launch ($launch, offers.php)");

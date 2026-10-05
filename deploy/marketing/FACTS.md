@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:59 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:61 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -150,7 +150,7 @@ save (`<t:1797073200>`) and the calendar's event times in the texts, so a mistyp
 | `party` | +20% / +30% / +60% / +100% | deploy/SERVER-INFO.md:18 |
 | `stamina.happy` | +50% between 42:00 and 39:00 | deploy/SERVER-INFO.md:40 |
 | `loyalty.points` | 1 per 30 days of account age, +1 per 30 days of VIP bought | server/data/libs/systems/loyalty.lua:13 |
-| `loyalty.max` | +35% at 24 points (Luminary of Lunaris) | server/data/libs/systems/loyalty.lua:26 |
+| `loyalty.max` | +50% at 24 points (Luminary of Lunaris) | server/data/libs/systems/loyalty.lua:27 |
 | `house.offline` | 7 days | deploy/config-settings.lua:72 |
 | `house.auction` | 3 days | deploy/config-settings.lua:68 |
 | `house.rent` | every 7 days | deploy/SERVER-INFO.md:114 |

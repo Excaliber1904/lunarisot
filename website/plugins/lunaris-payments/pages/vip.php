@@ -188,7 +188,7 @@ $title = 'VIP & Loyalty';
 		. '<div class="lx-scroll"><table class="lx-table shop-ladder"><thead><tr><th scope="col">Title</th><th scope="col" class="shop-num">Points</th><th scope="col">Time Only</th><th scope="col">With VIP Every Month</th><th scope="col" class="shop-num">Bonus</th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
 		. '<p class="shop-muted">Time only: from the day the account was made. With VIP every month: 30 days of VIP bought at the start of every month.</p>'
 		. '<h3 class="shop-h3">What the Bonus Means</h3>'
-		. '<p>The bonus adds that share of all the progress you have made in each skill and in magic level. A knight with sword fighting 100 shows <b>103</b> at +35%, 102 at +27% and 101 at +18%; a sorcerer at magic level 100 the same. Smaller bonuses fill the bar toward your next level. Your trained skill stays as it is, and the bonus counts in every fight.</p>'
+		. '<p>The bonus adds that share of all the progress you have made in each skill and in magic level. A knight with sword fighting 100 shows <b>104</b> at +50%, 103 at +35% and 102 at +25%; a sorcerer at magic level 100 the same. Smaller bonuses fill the bar toward your next level. Your trained skill stays as it is, and the bonus counts in every fight.</p>'
 		. '<h3 class="shop-h3">Where Your Title Shows</h3>'
 		. Ui::check([
 			'In the Cyclopedia and when others look at you ("He is a Silver Sentinel.")',

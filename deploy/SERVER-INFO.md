@@ -90,23 +90,23 @@ with level 100 and up.
 Loyalty points come with your account's age: **1 point for every 30 days**. Every **30 days of VIP bought** add **1
 more point**, counted when you buy them (VIP given by the team doesn't count). The points belong to the account, so all
 its characters share them. Each title raises **all skills and magic level** as a share of your skill progress, from
-**+3% at 1 point** up to **+35% at 24 points**: at the top that is worth about 3 skill or magic levels. Every title can
+**+4% at 1 point** up to **+50% at 24 points**: at the top that is worth about 4 skill or magic levels. Every title can
 be reached with time alone, the highest in about 2 years; with VIP all the time, in about 1 year. Your title shows in
 the Cyclopedia and when others look at you; `!serverinfo` shows your points.
 
 | Title | Points | Bonus |
 |---|---|---|
-| Moonlit Wanderer | 1 | +3% |
-| Night Watcher | 2 | +6% |
-| Lantern Bearer | 3 | +9% |
-| Crescent Guardian | 5 | +12% |
-| Moonsworn Ranger | 7 | +15% |
-| Silver Sentinel | 9 | +18% |
-| Keeper of the Tides | 12 | +21% |
-| Starwarden | 15 | +24% |
-| Eclipse Sage | 18 | +27% |
-| Celestial Savant | 21 | +31% |
-| Luminary of Lunaris | 24 | +35% |
+| Moonlit Wanderer | 1 | +4% |
+| Night Watcher | 2 | +8% |
+| Lantern Bearer | 3 | +12% |
+| Crescent Guardian | 5 | +16% |
+| Moonsworn Ranger | 7 | +20% |
+| Silver Sentinel | 9 | +25% |
+| Keeper of the Tides | 12 | +30% |
+| Starwarden | 15 | +35% |
+| Eclipse Sage | 18 | +40% |
+| Celestial Savant | 21 | +45% |
+| Luminary of Lunaris | 24 | +50% |
 
 ## Houses
 
@@ -174,7 +174,7 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. What each one d
 | House Rent | Monthly | Weekly, a quarter of the monthly price | Inactive owners' houses come free sooner |
 | House Inactivity | None | 7 days | The same |
 | House Auction | Fixed length | 3 days | Faster |
-| Loyalty | 1 point per day | 1 point per 30 days, +1 per 30 days of VIP bought | Our own 11 titles; the top bonus (+35%) in about 2 years, or 1 with VIP, instead of 10 years |
+| Loyalty | 1 point per day | 1 point per 30 days, +1 per 30 days of VIP bought | Our own 11 titles; the top bonus (+50%) in about 2 years, or 1 with VIP, instead of 10 years |
 | Autoloot | No | Opt-in `!autoloot` | Fewer reasons to use a bot |
 | Spells | Bought from NPCs | Known from their level on | Less running around |<!-- owner, D29 -->
 
