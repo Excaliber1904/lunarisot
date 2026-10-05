@@ -12,7 +12,7 @@
 #             the report (kind closed) carries the stopped session's log
 #   crash, decline   Don't Send: the crash files go, no report
 #   problem   Report a Problem with the player's words: a number; the server keeps them
-#   offline   Report a Problem while the address answers nothing: kept on the PC; the next start (none) sends it
+#   crash, offline   Send Report while the address answers nothing: kept on the PC; the next start (none) sends it
 # Crash dumps Windows itself writes for the crashing process (%LOCALAPPDATA%\CrashDumps) are deleted (only its own).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\reports-run.ps1 -Exe C:\ltcb\bin\otclient_gl_x64.exe [-NoBuild]
 param([Parameter(Mandatory = $true)][string]$Exe, [switch]$NoBuild)
@@ -46,7 +46,9 @@ public static class LunarisWindows {
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int max);
 	[DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
-	// the message box (dialog class #32770) of a process, closed with its OK: its title, or null
+	[DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr data);
+	// the message box (dialog class #32770) of a process, closed with a click on its button (a box with only OK gives
+	// that button the id IDCANCEL: a posted WM_COMMAND IDOK did nothing): its title, or null
 	public static string CloseDialog(int pid) {
 		string title = null;
 		EnumWindows(delegate (IntPtr hwnd, IntPtr data) {
@@ -56,7 +58,12 @@ public static class LunarisWindows {
 			if (cls.ToString() != "#32770") return true;
 			StringBuilder text = new StringBuilder(256); GetWindowText(hwnd, text, 256);
 			title = text.ToString();
-			PostMessage(hwnd, 0x0111, new IntPtr(1), IntPtr.Zero); // WM_COMMAND IDOK
+			EnumChildWindows(hwnd, delegate (IntPtr child, IntPtr d) {
+				StringBuilder childClass = new StringBuilder(64); GetClassName(child, childClass, 64);
+				if (childClass.ToString() != "Button") return true;
+				PostMessage(child, 0x00F5, IntPtr.Zero, IntPtr.Zero); // BM_CLICK
+				return false;
+			}, IntPtr.Zero);
 			return false;
 		}, IntPtr.Zero);
 		return title;
@@ -95,7 +102,7 @@ function Invoke-Step([string]$step, [int]$seconds = 90, [switch]$Kill) {
 		$title = [LunarisWindows]::CloseDialog($c.Id)
 		if ($title) { $dialog = $title }
 	}
-	if (-not $c.HasExited) { if (-not $Kill) { $c.Kill(); Write-Host "  (the $step start did not finish in $seconds s)" } }
+	if (-not $c.HasExited) { $c.Kill(); if (-not $Kill) { Write-Host "  (the $step start did not finish in $seconds s)" } }
 	$c.WaitForExit()
 	Start-Sleep -Seconds 2
 	$dump = "$env:LOCALAPPDATA\CrashDumps\LunarisClient.exe.$($c.Id).dmp"
@@ -138,9 +145,20 @@ $report = if ($crashId -match '^LR-') { Get-Report $crashId } else { $null }
 Check ($null -ne $report -and $report.kind -eq 'crash' -and $report.dump -and $report.where -like 'LunarisClient.exe+0x*') "answer: the server keeps it (kind $($report.kind), $($report.where), dump $($report.dump))"
 Check ($null -ne $report -and $report.log -match 'reports-test|REPORTS|\[info\]') 'answer: with the crashed session''s log'
 Check ((Crash-Files).Count -eq 0) 'answer: the crash files are gone'
+# (the minidump the server got names no Windows account: the client takes the name out of its paths before sending,
+# and the exe and the DLL no longer carry the build PC's; security review, 2026-10-04)
+$serverDump = if ($report -and $report.dump) { Get-ChildItem -LiteralPath $serverReports -Recurse -Filter $report.dump -ErrorAction SilentlyContinue | Select-Object -First 1 } else { $null }
+if ($serverDump) {
+	$dumpBytes = [IO.File]::ReadAllBytes($serverDump.FullName)
+	$account = Split-Path -Leaf $env:USERPROFILE
+	$asText = [Text.Encoding]::GetEncoding(28591).GetString($dumpBytes)
+	$wideAccount = -join ($account.ToCharArray() | ForEach-Object { "$_`0" })
+	$named = $asText.IndexOf("\$account\", [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $asText.IndexOf("\`0$wideAccount\`0", [StringComparison]::OrdinalIgnoreCase) -ge 0
+	Check (-not $named) "answer: the minidump names no Windows account ($([math]::Round($dumpBytes.Length / 1KB)) KB)"
+}
 if ($crashId -match '^LR-') {
 	$shown = & powershell -NoProfile -ExecutionPolicy Bypass -File "$Repo\deploy\ltc\reports.ps1" -Dir $serverReports -Show $crashId
-	$named = @($shown | Where-Object { $_ -match 'LunarisClient\.exe\+0x[0-9a-f]+\s{3}\S' })
+	$named = @($shown | Where-Object { $_ -match 'LunarisClient\.exe\+0x[0-9a-f]+\s{3}\S.*\((src|C:)\\' })
 	Check ($named.Count -ge 1) "reports.ps1: frames with function names ($($named.Count))"
 	$named | Select-Object -First 4 | ForEach-Object { Write-Host "  $_" }
 }
@@ -168,15 +186,18 @@ $report = if ($problemId -match '^LR-') { Get-Report $problemId } else { $null }
 Check ($null -ne $report -and $report.kind -eq 'problem' -and $report.text -like '*backpack window closed*') "problem: kept with the player's words ($problemId)"
 Check ($null -ne $report -and $report.system.gpu -and $report.client.build) 'problem: the client and system facts'
 
-# 7. offline: kept on the PC, sent at the next start
+# 7. offline: a crash, Send Report while nothing answers: kept on the PC, sent at the next start
+$null = Invoke-Step 'crash'
+$before = @(Get-ChildItem -LiteralPath $serverReports -Recurse -Filter 'LR-*.json' -ErrorAction SilentlyContinue).Count
 $r = Invoke-Step 'offline'
-Check ($r.Facts['status'] -like '*next time*' -or $r.Facts['status'] -like '*could not be sent*') "offline: the player is told ($($r.Facts['status']))"
+Check ($r.Facts['answer'] -like '*send it the next time*') "offline: the player is told ($($r.Facts['answer']))"
 Check (@(Get-ChildItem -LiteralPath (Join-Path $writeDir 'reports') -Filter 'pending-*.json' -ErrorAction SilentlyContinue).Count -eq 1) 'offline: one report waits on the PC'
+Check ((Crash-Files).Count -eq 0) 'offline: the crash files are in that report now'
 $r = Invoke-Step 'none'
 Start-Sleep -Seconds 2
 $waiting = @(Get-ChildItem -LiteralPath (Join-Path $writeDir 'reports') -Filter 'pending-*.json' -ErrorAction SilentlyContinue).Count
-$sentLater = @(Get-ChildItem -LiteralPath $serverReports -Recurse -Filter 'LR-*.json' -ErrorAction SilentlyContinue | Where-Object { ([IO.File]::ReadAllText($_.FullName)) -like '*cannot be reached. (reports-run test)*' }).Count
-Check ($waiting -eq 0 -and $sentLater -ge 1) "offline: sent at the next start (waiting $waiting, on the server $sentLater)"
+$after = @(Get-ChildItem -LiteralPath $serverReports -Recurse -Filter 'LR-*.json' -ErrorAction SilentlyContinue).Count
+Check ($waiting -eq 0 -and $after -eq $before + 1) "offline: sent at the next start (waiting $waiting, on the server $($after - $before) more)"
 Check ($r.Facts['question'] -eq 'none') 'none: no question after a normal close'
 
 if ($failed) { Write-Host "reports-run: $failed failed"; exit 1 }

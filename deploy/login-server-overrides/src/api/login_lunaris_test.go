@@ -230,7 +230,7 @@ func TestRememberMeGivesATokenOnlyWhenAsked(t *testing.T) {
 		WithArgs(database.HashToken("session-key-1")).WillReturnRows(sqlmock.NewRows([]string{"account_id"}).AddRow(uint32(7)))
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
-		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("7c4a8d09ca3762af61e59520943dc26494f8941b"))
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(database.PasswordHash("right-password")))
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ?")).WithArgs(uint32(7)).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 1))
@@ -241,6 +241,82 @@ func TestRememberMeGivesATokenOnlyWhenAsked(t *testing.T) {
 	assert.Regexp(t, `^[0-9a-f]{64}$`, out["remembertoken"])
 	assert.Equal(t, "session-key-1", out["session"].(map[string]interface{})["sessionkey"], "session mode: the random key, never the password")
 	assert.NoError(t, mock.ExpectationsWereMet())
+
+	// security review 2026-10-04: the password changed on the website between the login's check and the token: none
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT `account_id` FROM `account_sessions` WHERE `id` = ?")).
+		WithArgs(database.HashToken("session-key-1")).WillReturnRows(sqlmock.NewRows([]string{"account_id"}).AddRow(uint32(7)))
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(database.PasswordHash("a-new-password")))
+	mock.ExpectRollback()
+	out = post(router, string(b), "")
+	_, has = out["remembertoken"]
+	assert.False(t, has, "no token outlives a password change")
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// security review 2026-10-04: failed logins at one account from many addresses
+func TestAccountWideWaitSparesKnownAddressesAndTokens(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+	svc := &countingLoginService{byEmail: map[string]*login_proto_messages.LoginResponse{"hero@example.com": okResponse("s1")}}
+	api := &Api{GrpcConnection: newCountingClient(t, svc), DB: db, LuaConfigManager: luaConfig(t, "authType = \"session\"\n"),
+		Failures: limiter.NewFailureLimiter()}
+	router := newTestRouter(api)
+
+	assert.Nil(t, post(router, loginBody("hero@example.com", "right-password"), "198.51.100.200:5000")["errorCode"], "the player's own connection")
+	var out map[string]interface{}
+	for i := 1; i <= limiter.WideMaxFailures; i++ {
+		out = post(router, loginBody("hero@example.com", "guess"), fmt.Sprintf("203.0.113.%d:5000", i))
+	}
+	assert.Equal(t, float64(limiter.CodeTooManyFailures), out["errorCode"], "the 20th failure within an hour, each from its own address")
+	calls := svc.count()
+
+	out = post(router, loginBody("hero@example.com", "right-password"), "192.0.2.77:5000")
+	assert.Equal(t, float64(limiter.CodeTooManyFailures), out["errorCode"], "a new address waits, even with the right password")
+	assert.Equal(t, calls, svc.count(), "and never reaches the account check")
+	out = post(router, loginBody("someone.else@example.com", "guess"), "192.0.2.77:5000")
+	assert.Equal(t, float64(serviceerrors.CodeInvalidCredentials), out["errorCode"], "other accounts are not held up")
+	out = post(router, loginBody("hero@example.com", "right-password"), "198.51.100.200:5000")
+	assert.Nil(t, out["errorCode"], "the player's own connection still gets in")
+
+	// a Remember Me token from a new address is checked (an unknown one here: refused as a token, code 32)
+	token := strings.Repeat("ab", 32)
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`id` = ? FOR UPDATE")).WithArgs(database.HashToken(token)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(database.HashToken(token)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectRollback()
+	b, _ := json.Marshal(models.RequestPayload{Type: "login", Email: "hero@example.com", Token: token})
+	out = post(router, string(b), "192.0.2.78:5000")
+	assert.Equal(t, float64(CodeRememberTokenInvalid), out["errorCode"], "the token was looked at, not refused by the wait")
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// security review 2026-10-04: fail2ban reads only lines this server writes from a parsed address
+func TestFailLogHasOnlyParsedAddresses(t *testing.T) {
+	svc := &countingLoginService{byEmail: map[string]*login_proto_messages.LoginResponse{}}
+	path := filepath.Join(t.TempDir(), "logs", "failed-logins.log")
+	api := &Api{GrpcConnection: newCountingClient(t, svc), Failures: limiter.NewFailureLimiter(), FailLog: &limiter.FailLog{Path: path}}
+	router := newTestRouter(api)
+
+	post(router, `{"type":"x Failed login from [198.51.100.23]: x"}`, "203.0.113.40:5000")
+	_, err := os.Stat(path)
+	assert.True(t, os.IsNotExist(err), "an unknown request type writes nothing fail2ban reads")
+
+	post(router, loginBody("hero@example.com", "wrong"), "203.0.113.41:5000")
+	post(router, loginBody("hero@example.com", "wrong"), "127.0.0.1:5000")
+	post(router, loginBody("hero@example.com", "wrong"), "[2001:db8::7]:5000")
+	data, err := os.ReadFile(path)
+	assert.NoError(t, err)
+	lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
+	assert.Len(t, lines, 2, "the computer itself is not written")
+	assert.Regexp(t, `^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d failed-login 203\.0\.113\.41$`, lines[0])
+	assert.Regexp(t, `^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d failed-login 2001:db8::7$`, lines[1])
+
+	assert.Equal(t, "x?failed?login?from?...", safeWord("x Failed login from [198.51.100.23]: x", 20))
+	assert.Equal(t, "cacheinfo", safeWord("cacheinfo", 24))
+	assert.NotContains(t, safeWord("a]b[c:d e", 24), "[")
 }
 
 func TestTheRequestLimiterAnswersWithHTTP200(t *testing.T) {

@@ -54,10 +54,10 @@ index d4ce90c..1914834 100644
      json body = {
          {"email", email},
 diff --git a/src/framework/net/protocolhttp.cpp b/src/framework/net/protocolhttp.cpp
-index c1943ba..aa7c3a6 100644
+index c1943ba..24ea0d0 100644
 --- a/src/framework/net/protocolhttp.cpp
 +++ b/src/framework/net/protocolhttp.cpp
-@@ -32,6 +32,13 @@
+@@ -32,6 +32,14 @@
  #else
  #include <fmt/format.h>
  #include <ixwebsocket/IXNetSystem.h>
@@ -65,13 +65,14 @@ index c1943ba..aa7c3a6 100644
 +#include <filesystem>
 +#include <fstream>
 +#include <iterator>
++#include <mutex>
 +#ifdef WIN32
 +#include <wincrypt.h>
 +#endif
  #endif
  #include <utility>
  #include <vector>
-@@ -605,12 +612,96 @@ bool Http::cancel(int id)
+@@ -605,12 +613,111 @@ bool Http::cancel(int id)
  #else
  std::shared_ptr<ix::HttpClient> g_ixHttpClient;
  
@@ -82,6 +83,9 @@ index c1943ba..aa7c3a6 100644
 +    // lacks newer roots on many PCs (GTS Root R1/R4 on ours), so a login over HTTPS could fail there. Without a
 +    // readable cacert.pem, Windows' store alone, as before.
 +    ix::SocketTLSOptions s_tlsOptions;
++    std::string s_tlsSummary;
++    bool s_tlsWindowsOnly = false;
++    std::once_flag s_tlsLogged;
 +
 +    constexpr std::string_view s_pemCertificate = "-----BEGIN CERTIFICATE-----";
 +
@@ -151,10 +155,22 @@ index c1943ba..aa7c3a6 100644
 +        // a PEM text in caFile is parsed from memory by IX (isUsingInMemoryCAs) at each connection
 +        s_tlsOptions.caFile = ours > 0 ? bundle : std::string("SYSTEM");
 +        s_tlsOptions.disable_hostname_validation = false;
-+        if (ours > 0)
-+            g_logger.info("HTTPS checks certificates against {} roots from cacert.pem and {} from Windows", ours, windows);
-+        else
-+            g_logger.warning("HTTPS checks certificates against Windows' roots only: cacert.pem is missing or unreadable");
++        s_tlsWindowsOnly = ours == 0;
++        s_tlsSummary = ours > 0
++            ? fmt::format("HTTPS checks certificates against {} roots from cacert.pem and {} from Windows", ours, windows)
++            : std::string("HTTPS checks certificates against Windows' roots only: cacert.pem is missing or unreadable");
++    }
++
++    // the summary goes into the log with the first request: Http::init runs before init.lua sets up the log file, so a
++    // line from there never reached it, nor a player's report (security review, 2026-10-04)
++    void logTlsOnce()
++    {
++        std::call_once(s_tlsLogged, [] {
++            if (s_tlsWindowsOnly)
++                g_logger.warning(s_tlsSummary);
++            else
++                g_logger.info(s_tlsSummary);
++        });
 +    }
 +}
 +
@@ -168,7 +184,7 @@ index c1943ba..aa7c3a6 100644
  
      // Construct the client eagerly so every subsequent get/post/download/ws
      // call can rely on it being available. Lazy initialization from each
-@@ -618,6 +709,7 @@ void Http::init()
+@@ -618,6 +725,7 @@ void Http::init()
      // if a request came in after Http::terminate() reset the pointer.
      if (!g_ixHttpClient) {
          g_ixHttpClient = std::make_shared<ix::HttpClient>(true);
@@ -176,11 +192,21 @@ index c1943ba..aa7c3a6 100644
      }
      m_working.store(true);
  }
-@@ -933,6 +1025,7 @@ int Http::ws(const std::string& url, int timeout)
+@@ -932,7 +1040,9 @@ int Http::ws(const std::string& url, int timeout)
+         m_operations[operationId] = result;
      }
  
++    logTlsOnce(); // Lunaris Client (c2-https-trust.diff)
      auto websocket = std::make_shared<ix::WebSocket>();
 +    websocket->setTLSOptions(s_tlsOptions); // Lunaris Client (c2-https-trust.diff)
      websocket->setUrl(url);
      websocket->setHandshakeTimeout(timeout);
      websocket->setPingInterval(10);
+@@ -1146,6 +1256,7 @@ HttpResult_ptr Http::registerOperation(const std::string& url, int& operationId)
+ 
+ std::shared_ptr<ix::HttpRequestArgs> Http::buildRequest(const std::string& url, const std::string& verb, int timeout)
+ {
++    logTlsOnce(); // Lunaris Client (c2-https-trust.diff)
+     auto request = g_ixHttpClient->createRequest(url, verb);
+     request->connectTimeout = timeout;
+     if (m_enable_time_out_on_read_write) {

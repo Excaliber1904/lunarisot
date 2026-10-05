@@ -2,8 +2,9 @@
 # by a passphrase you choose (client launch chat, 2026-10-04). The keys on this PC are protected by Windows for your
 # user only, so a dead PC would lose them: keep this file on a USB stick (and the passphrase in your password manager).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\backup-update-keys.ps1 -Out E:\LunarisOT-update-keys.lunbak [-RemoveOffline]
-#       asks for the passphrase twice; -RemoveOffline then deletes the spare stable-b from this PC (once the backup reads
-#       back), so its private half exists only offline
+#       asks for the passphrase twice; -RemoveOffline then deletes the spares (update-keys\offline: stable-b, and any
+#       newer spare such as stable-c) from this PC once the backup reads back, so their private halves exist only offline.
+#       Every key in update-keys and update-keys\offline goes into the backup.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\backup-update-keys.ps1 -Restore E:\LunarisOT-update-keys.lunbak [-Name stable-a]
 #       puts keys back on a PC (all, or one), protected for that PC's user again
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\backup-update-keys.ps1 -SelfTest
@@ -14,7 +15,9 @@ param([string]$Out = '', [string]$Restore = '', [string]$Name = '', [switch]$Rem
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 if (-not $KeyDir) { $KeyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys' }
-$names = @('stable-a', 'stable-b', 'test')
+# every key made by new-update-key.ps1 (stable-a, stable-b, a later spare such as stable-c, test), here or in offline\
+$names = @(@(Get-ChildItem $KeyDir -Filter *.key -ErrorAction SilentlyContinue) + @(Get-ChildItem (Join-Path $KeyDir 'offline') -Filter *.key -ErrorAction SilentlyContinue) |
+	ForEach-Object { $_.BaseName } | Where-Object { $_ -match '^(stable-[a-z]|test(-[a-z])?)$' } | Sort-Object -Unique)
 $iterations = 600000
 
 function Get-KeyFile([string]$dir, [string]$n) {
@@ -139,7 +142,11 @@ foreach ($n in $blobs.Keys) {
 	"backed up $n (fingerprint $(Get-Fingerprint $blobs[$n]))"
 }
 if ($RemoveOffline) {
-	$spare = Join-Path $KeyDir 'offline\stable-b.key'
-	if (Test-Path $spare) { Remove-Item $spare -Force; 'removed the spare stable-b from this PC: it now exists only in the backup' }
+	foreach ($spare in Get-ChildItem (Join-Path $KeyDir 'offline') -Filter *.key -ErrorAction SilentlyContinue) {
+		if ($blobs.ContainsKey($spare.BaseName)) {
+			Remove-Item $spare.FullName -Force
+			"removed the spare $($spare.BaseName) from this PC: it now exists only in the backup"
+		}
+	}
 }
 "Backup written to $Out. Keep it offline; restore with -Restore."

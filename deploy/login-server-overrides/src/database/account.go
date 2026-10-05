@@ -26,6 +26,19 @@ type Account struct {
 	PremDays  uint32 `json:"premdays"`
 	LastDay   uint32 `json:"lastday"`
 	LastLogin uint32
+	// LunarisOT (security review, 2026-10-04): the password hash this login was checked against. The game session (and
+	// a Remember Me token) is made only while the account still has it, so a password changed during the login can't
+	// leave one behind ("" for a login checked another way: no check)
+	AuthHash string `json:"-"`
+}
+
+// ErrPasswordChangedDuringLogin: the password changed between the login's check and its game session or token
+var ErrPasswordChangedDuringLogin = errors.New("the password changed during the login")
+
+// PasswordHash is the hash the accounts table keeps for a password (Canary's SHA-1, lower-case hex)
+func PasswordHash(password string) string {
+	sum := sha1.Sum([]byte(password))
+	return hex.EncodeToString(sum[:])
 }
 
 const accountTypeGameMaster = 4
@@ -44,18 +57,15 @@ func (acc *Account) Authenticate(db *sql.DB) error {
 		)
 	}
 
-	h := sha1.New()
-	h.Write([]byte(acc.Password))
+	passwordHash := PasswordHash(acc.Password)
 
-	p := h.Sum(nil)
-	passwordHash := fmt.Sprintf("%x", p)
-
-	statement := "SELECT id, type, premdays, lastday FROM accounts WHERE (email = ? OR name = ?) AND password = ?"
+	statement :="SELECT id, type, premdays, lastday FROM accounts WHERE (email = ? OR name = ?) AND password = ?"
 
 	err := db.QueryRow(statement, acc.Email, acc.Email, passwordHash).Scan(&acc.ID, &acc.Type, &acc.PremDays, &acc.LastDay)
 	if err != nil {
 		return err
 	}
+	acc.AuthHash = passwordHash
 
 	return nil
 }
@@ -109,13 +119,10 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 	writeCtx, cancel := context.WithTimeout(ctx, sessionPersistenceTimeout)
 	defer cancel()
 
-	if _, err := db.ExecContext(
-		writeCtx,
-		"INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)",
-		fmt.Sprintf("%x", hash),
-		acc.ID,
-		expires,
-	); err != nil {
+	if err := insertSession(writeCtx, db, acc, fmt.Sprintf("%x", hash), expires); err != nil {
+		if errors.Is(err, ErrPasswordChangedDuringLogin) {
+			return "", serviceerrors.InvalidCredentials()
+		}
 		if isMissingAccountSessionsTable(err) {
 			return "", serviceerrors.LoginService(
 				serviceerrors.CodeSessionStorageUnavailable,
@@ -131,6 +138,34 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 	}
 
 	return sessionKey, nil
+}
+
+// insertSession stores a game session. With acc.AuthHash it does so in one transaction that holds the account row, and
+// makes none when the password is no longer the one the login was checked against: the website saves a new password,
+// then deletes the account's sessions, so a session made in between would have survived the change (security review,
+// 2026-10-04).
+func insertSession(ctx context.Context, db *sql.DB, acc *Account, id string, expires int64) error {
+	const insert = "INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)"
+	if acc.AuthHash == "" {
+		_, err := db.ExecContext(ctx, insert, id, acc.ID, expires)
+		return err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var current string
+	if err := tx.QueryRowContext(ctx, "SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE", acc.ID).Scan(&current); err != nil {
+		return err
+	}
+	if !strings.EqualFold(current, acc.AuthHash) {
+		return ErrPasswordChangedDuringLogin
+	}
+	if _, err := tx.ExecContext(ctx, insert, id, acc.ID, expires); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // FreePremiumDays is how far ahead the premium end is reported when everyone is premium (Canary freePremium): far

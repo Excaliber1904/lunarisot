@@ -1,0 +1,9 @@
+Module
+  name: lunaris_rsa_test
+  description: The update signature check apart from OpenSSL's shared RSA (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ vectors, rsa_test ]
+  @onLoad: LunarisRsaTest.init()

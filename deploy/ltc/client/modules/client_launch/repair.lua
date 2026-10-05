@@ -56,6 +56,7 @@ end
 local function restart()
 	LunarisFS.write(LunarisFeed.ROOT .. 'restart.lua', 'return ' .. LunarisFS.serialize({ pid = g_platform.getProcessId() }))
 	scheduleEvent(function()
+		LunarisFS.endSession() -- a normal close (security review, 2026-10-04)
 		g_platform.spawnProcess(LunarisFS.work .. 'LunarisClient.exe', {})
 		g_app.exit()
 	end, 400)

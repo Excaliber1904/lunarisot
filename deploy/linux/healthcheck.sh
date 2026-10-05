@@ -9,7 +9,8 @@
 # install.sh and never overwritten; empty = nothing is posted, changes are still logged; never Canary's public
 # discordWebhookURL), and once more when it recovers. The game ports count as failed only after being closed for
 # GAME_GRACE_SECONDS (a restart or the 06:00 server save takes 1-3 minutes), so a crash that doesn't come back, a crash
-# loop or a hang is reported, a normal restart is not. If Discord can't be reached the post is tried again next minute.
+# loop or a hang is reported, a normal restart is not. If Discord can't be reached the post is tried again next minute;
+# a post Discord refuses (4xx other than 429) is logged and not tried again, so it never holds back later alerts.
 # Every change is logged to /var/log/tibiaot-health.log.
 #   healthcheck.sh            one run (cron)
 #   healthcheck.sh --status   prints every check now (`tibiaot health`); posts nothing, changes nothing
@@ -221,14 +222,21 @@ if [[ -d "$REPORTS_DIR" ]]; then
 		last="$(<"$STATE/reports.last")"
 		reports_newest="$last"
 		touch "$STATE/reports.seen"
-		while IFS=$'\t' read -r time id kind build signature where _; do
+		# (the tabs become \037 so an empty column stays a column: read merges tabs in a row; "-" is an empty column too)
+		new_kinds=0
+		while IFS=$'\037' read -r time id kind build signature where _; do
 			[[ "$time" > "$last" ]] || continue
 			[[ "$time" > "$reports_newest" ]] && reports_newest="$time"
 			if [[ "$kind" == crash ]] && ! grep -qxF "$signature" "$STATE/reports.seen" "$STATE/reports.seen.pending" 2>/dev/null; then
 				echo "$signature" >> "$STATE/reports.seen.pending"
-				report_lines+=("New kind of client crash: report $id, build $build, at ${where:-an unknown place} (deploy\\ltc\\reports.ps1 -Show $id)")
+				new_kinds=$((new_kinds + 1))
+				[[ "$build" == - || -z "$build" ]] && build="unknown"
+				[[ "$where" == - ]] && where=""
+				# at most 5 named in one post (anyone can send reports: a flood of made-up kinds stays one short post)
+				((new_kinds <= 5)) && report_lines+=("New kind of client crash: report $id, build $build, at ${where:-an unknown place} (deploy\\ltc\\reports.ps1 -Show $id)")
 			fi
-		done < <(cat "$REPORTS_DIR"/index-*.tsv 2>/dev/null | LC_ALL=C sort)
+		done < <(cat "$REPORTS_DIR"/index-*.tsv 2>/dev/null | LC_ALL=C sort | tr '\t' '\037')
+		((new_kinds > 5)) && report_lines+=("... and $((new_kinds - 5)) more new kinds of client crash (deploy\\ltc\\reports.ps1 for the summary)")
 		day_last="$(cat "$STATE/reports.day" 2>/dev/null || echo 0)"
 		[[ "$day_last" =~ ^[0-9]+$ ]] || day_last=0
 		if ((NOW - day_last >= 86400)); then
@@ -292,10 +300,18 @@ if [[ -n "$STAFF_WEBHOOK" ]]; then
 	if [[ "$STAFF_WEBHOOK" =~ ^https://(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$ || -n "${TIBIAOT_HEALTH_TEST_WEBHOOK:-}" ]]; then
 		text="**$SERVER_LABEL health** ($host)"
 		for line in "${problems[@]}" "${recoveries[@]}"; do text+=$'\n'"$line"; done
+		# printable ASCII and newlines only, cut BEFORE it is escaped (security review, 2026-10-04: a control letter from a
+		# report, or a cut inside an escape, made the JSON invalid; Discord refused it, and every later alert waited
+		# behind it for good)
+		text="$(printf '%s' "$text" | LC_ALL=C tr -cd '\n\040-\176' | head -c 1900)"
 		json="$(printf '%s' "$text" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk 'BEGIN { ORS = "" } { if (NR > 1) print "\\n"; print }')"
 		code="$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H 'Content-Type: application/json' \
-			--data "{\"content\":\"${json:0:1900}\",\"allowed_mentions\":{\"parse\":[]}}" "$STAFF_WEBHOOK" 2>/dev/null || true)"
-		if [[ "$code" != 2?? ]]; then
+			--data "{\"content\":\"$json\",\"allowed_mentions\":{\"parse\":[]}}" "$STAFF_WEBHOOK" 2>/dev/null || true)"
+		if [[ "$code" == 4?? && "$code" != 429 ]]; then
+			# Discord refuses this post as it is (or the webhook is gone): sending it again every minute would hold back
+			# every later alert, so it is only logged
+			log "Discord refused the post ($code): not tried again (check STAFF_WEBHOOK in $CONF if this repeats)"
+		elif [[ "$code" != 2?? ]]; then
 			posted=0
 			log "Discord post failed ($code): tried again next minute"
 		fi

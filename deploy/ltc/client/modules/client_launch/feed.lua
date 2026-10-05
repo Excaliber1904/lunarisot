@@ -14,6 +14,7 @@ F.MAX_FILE = 64 * 1024 * 1024
 F.ROOT = '.lunaris-update/'
 local ROOT = F.ROOT
 local DOWNLOAD_KEY = 'lunaris-update.bin'
+local DOWNLOAD_IDLE_MS = 20000
 
 local function FS()
 	return LunarisFS
@@ -189,16 +190,19 @@ end
 
 -- one GET with its own timeout and size cap (our own exe stops an answer past maxBytes: deploy/ltc/cxx/c3-size-caps.diff;
 -- OTClient's release exe ignores the cap, and the checks after the download still hold), through corelib's HTTP
--- dispatcher: callback(data, err)
+-- dispatcher: callback(data, err). The timeout covers the whole answer, not only the connection (a connection that went
+-- silent held every later request, the login's too, for up to 30 minutes: security review, 2026-10-04).
 local function get(url, timeout, maxBytes, callback)
+	g_http.setEnableTimeOutOnReadWrite(true)
 	local operation = g_http.get(url, timeout, maxBytes)
+	g_http.setEnableTimeOutOnReadWrite(HTTP.enableTimeOut == true)
 	HTTP.operations[operation] = { type = 'get', url = url, callback = callback }
 	return operation
 end
 
--- 1. the check: the signed release, when its serial is above this client's
+-- 1. the check: the signed release, when its serial is above this client's. Returns the request (HTTP.cancel takes it)
 function F.check(feedUrl, channel, trusted, installed, timeout, done)
-	get(feedUrl .. channel .. '/release.json', timeout, F.MAX_ENVELOPE, function(data, err)
+	return get(feedUrl .. channel .. '/release.json', timeout, F.MAX_ENVELOPE, function(data, err)
 		if err == 'http_error::too_large' then
 			done({ status = 'error', why = 'an answer too big to be a release (stopped while it downloaded)' })
 			return
@@ -254,10 +258,12 @@ function F.plan(feedUrl, check, installed, timeout, done)
 		i = i + 1
 		local name = names[i]
 		if not name then
-			-- what a release drops: only files an earlier signed list put there, of the components this client takes
+			-- what a release drops: only files an earlier signed list put there, of the components this client takes. By the
+			-- path in lower case: Windows does not tell "Helpers.lua" from "helpers.lua", so a release that only changes a
+			-- name's case must not drop the file it keeps (security review, 2026-10-04)
 			if installed then
 				for p, inst in pairs(installed.files) do
-					if not newFiles[p] and wanted[inst.c] then
+					if not newFiles[p:lower()] and wanted[inst.c] then
 						plan.drops[#plan.drops + 1] = p
 						if F.loadedAlready(p) then
 							plan.needsRestart = true
@@ -281,9 +287,11 @@ function F.plan(feedUrl, check, installed, timeout, done)
 			plan.listTexts[pin.sha256] = text
 			for _, e in ipairs(entries) do
 				local h = e.h:lower()
-				newFiles[e.p] = true
+				newFiles[e.p:lower()] = true
 				local inst = installed and installed.files[e.p]
-				if inst and inst.h == h and FS().exists(e.p) then
+				-- the baseline's word is taken for a file of the right size (an older copy unpacked over the folder, the
+				-- baseline left newer, shows here by its size; anything else is compared by its SHA-256)
+				if inst and inst.h == h and FS().size(e.p) == e.s then
 					plan.kept = plan.kept + 1
 				elseif FS().exists(e.p) and FS().sha256(e.p) == h then
 					plan.kept = plan.kept + 1
@@ -300,7 +308,8 @@ function F.plan(feedUrl, check, installed, timeout, done)
 		if localText then
 			useList(localText)
 		else
-			get(feedUrl .. 'lists/' .. pin.sha256 .. '.json', timeout, math.max(1, pin.size), function(data, err)
+			-- (a list can be a megabyte: its time grows with its size, at least 32 KiB a second)
+			get(feedUrl .. 'lists/' .. pin.sha256 .. '.json', math.max(timeout, math.ceil(pin.size / (32 * 1024))), math.max(1, pin.size), function(data, err)
 				if err or type(data) ~= 'string' then
 					done(nil, 'the list ' .. name .. ' did not download: ' .. tostring(err))
 					return
@@ -334,14 +343,41 @@ function F.download(feedUrl, plan, onProgress, done)
 			return
 		end
 		local timeout = math.max(20, math.ceil(e.s / (64 * 1024)))
+		local function retry(why)
+			if try < #waits + 1 then
+				scheduleEvent(function() fetch(e, try + 1) end, waits[try])
+			else
+				finish(false, why)
+			end
+		end
 		-- (the signed size is the cap: a download that grows past it stops)
 		local operation = g_http.download(feedUrl .. 'objects/' .. e.h, DOWNLOAD_KEY, timeout, math.max(1, e.s))
+		-- a download that stops moving (not 1% further in 20 seconds) is stopped and tried again, not waited out (security
+		-- review, 2026-10-04). The percentage, not the callback, is what counts: OTClient calls progressCallback every
+		-- 100 ms whether data came or not (IX's read loop reports on every pass)
+		local answered = false
+		local lastData = g_clock.millis()
+		local lastPercent = -1
+		local function idleCheck()
+			if answered or cancelled then
+				return
+			end
+			if g_clock.millis() - lastData > DOWNLOAD_IDLE_MS then
+				answered = true
+				HTTP.cancel(operation)
+				g_logger.warning('[update] a download made no progress for ' .. (DOWNLOAD_IDLE_MS / 1000) .. ' seconds: tried again (' .. e.p .. ')')
+				retry('a download stopped moving: ' .. e.p)
+				return
+			end
+			scheduleEvent(idleCheck, 2000)
+		end
 		HTTP.operations[operation] = {
 			type = 'download', url = feedUrl .. 'objects/' .. e.h, file = DOWNLOAD_KEY,
 			callback = function(path, checksum, err)
-				if cancelled then
+				if cancelled or answered then
 					return
 				end
+				answered = true
 				local good = false
 				if not err then
 					FS().makeParents(dest)
@@ -355,16 +391,20 @@ function F.download(feedUrl, plan, onProgress, done)
 					doneBytes = doneBytes + e.s
 					onProgress(doneBytes, plan.bytes, 0)
 					addEvent(nextFileClosure)
-				elseif try < #waits + 1 then
-					scheduleEvent(function() fetch(e, try + 1) end, waits[try])
 				else
-					finish(false, (err and ('a download failed: ' .. tostring(err))) or ('a file is not the signed one: ' .. e.p))
+					retry((err and ('a download failed: ' .. tostring(err))) or ('a file is not the signed one: ' .. e.p))
 				end
 			end,
 			progressCallback = function(progress, speed)
-				onProgress(doneBytes + e.s * (tonumber(progress) or 0) / 100, plan.bytes, tonumber(speed) or 0)
+				local percent = tonumber(progress) or 0
+				if percent ~= lastPercent then
+					lastPercent = percent
+					lastData = g_clock.millis()
+				end
+				onProgress(doneBytes + e.s * percent / 100, plan.bytes, tonumber(speed) or 0)
 			end
 		}
+		scheduleEvent(idleCheck, 2000)
 	end
 	nextFileClosure = function()
 		i = i + 1

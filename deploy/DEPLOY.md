@@ -64,8 +64,11 @@ Creates in `deploy\out\`:
 - `tibiaot-bundle.tar.gz` (well over 100 MB since the outfit pictures: it carries the client's sprite sheets for them,
   about 110 MB): installer, datapack, website, login server, the outfit drawing tool
 - `LunarisOT-client.zip` (~360 MB): the 15.11 game client, pointed at `https://play.yourdomain.com/login.php`
-- `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`),
-  pointed at the same address; built only when the OTClient release files are in `otclient\4.1\` (Phase 4)
+- `LunarisClient-4.1-windows.zip` (~235 MB): the Lunaris Client (OTClient with the built-in helpers, `deploy\ltc`, and
+  our own exe from `deploy\ltc\build-otc.ps1`), pointed at the same address; built only when the OTClient release files
+  are in `otclient\4.1\` (Phase 4). The command also signs it as a stable release (`deploy\ltc\release-update.ps1`, the
+  stable-a key; it refuses a build with uncommitted changes) into `update\`, the players' update feed, and the zip
+  carries that release's baseline (so a copy unpacked over a newer one is set right by its next update check)
 - a `.sha256` file next to each
 
 No Android app: it is paused (owner D66, 2026-10-04; `deploy\ltc\ANDROID.md` still builds one when it comes back).
@@ -171,6 +174,14 @@ To put a website file back after a bad update: copy it from the newest `/opt/tib
 
 ```powershell
 scp deploy\out\LunarisOT-client.zip* deploy\out\LunarisClient-4.1-windows.zip* root@YOUR_VPS_IP:/var/www/tibiaot/files/
+```
+
+The Lunaris Client's update feed goes up in this order, so a client never reads a release whose files are not there
+yet: `objects/`, then `lists/`, then `stable/release.json` last.
+
+```powershell
+scp -r deploy\out\update\objects deploy\out\update\lists root@YOUR_VPS_IP:/var/www/tibiaot/files/update/
+scp deploy\out\update\stable\release.json root@YOUR_VPS_IP:/var/www/tibiaot/files/update/stable/
 ```
 
 The website's **Downloads** page lists every client file in that folder with its size and SHA-256 checksum (worked out

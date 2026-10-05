@@ -9,7 +9,8 @@
 --   decline    the same, presses Don't Send
 --   none       checks that no question comes (a normal close before)
 --   problem    Report a Problem with the player's words, reads the number
---   offline    Report a Problem to an address nothing answers: kept for the next start
+--   offline    the question after a crash answered Send Report while the address answers nothing: kept on the PC for
+--              the next start
 --   idle       waits at the login screen until the runner stops the client (a close that is not normal)
 LunarisReportsTest = {}
 
@@ -124,19 +125,12 @@ local actions = {
 	end,
 	offline = function()
 		Services.reports = 'http://127.0.0.1:1/client-report'
-		sendProblem('A report sent while the server cannot be reached. (reports-run test)')
-		waitFor(function()
-			local status = rootWidget:recursiveGetChildById('status')
-			return status and status:getText() ~= '' and status:getText() ~= tr('Sending...')
-		end, 120, function()
-			fact('status', rootWidget:recursiveGetChildById('status'):getText())
-			finish()
-		end, function()
-			fact('status', 'timeout')
-			finish()
-		end)
+		answerQuestion('Send Report')
 	end,
-	idle = function() fact('idle', 1) end
+	idle = function()
+		fact('idle', 1)
+		pcall(g_resources.writeFileContents, '/reports-test-results.txt', table.concat(lines, '\n') .. '\n')
+	end
 }
 
 function LunarisReportsTest.init()

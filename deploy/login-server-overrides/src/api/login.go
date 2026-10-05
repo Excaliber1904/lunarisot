@@ -31,7 +31,27 @@ const (
 )
 
 const rememberTokenInvalidMessage = "Please log in with your password again."
+// (an old token used again is a copy, or a reply that never arrived: the words fit both, calm, with what to do)
+const rememberTokenCopiedMessage = "For your safety, your saved login on this computer was ended. Please log in with your password. If you think someone else used your account, change your password on the website."
 const badRequestMessage = "The login request could not be read. Please try again."
+
+// safeWord: text from a request fit for a log line: lower-case letters, digits, '-' and '_' (anything else a '?'),
+// cut after max letters
+func safeWord(s string, max int) string {
+	var b strings.Builder
+	for i, r := range strings.ToLower(s) {
+		if i >= max {
+			b.WriteString("...")
+			break
+		}
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-' || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('?')
+		}
+	}
+	return b.String()
+}
 
 func (_api *Api) login(c *gin.Context) {
 	if c.Request.Body != nil {
@@ -68,10 +88,11 @@ func (_api *Api) login(c *gin.Context) {
 		}
 		c.JSON(http.StatusOK, gin.H{})
 	default:
+		// (the type as a safe word only: request text never reaches the log as it is; security review, 2026-10-04)
 		writePublicError(c, serviceerrors.LoginService(
 			serviceerrors.CodeUnsupportedRequestType,
 			"UNSUPPORTED_REQUEST_TYPE",
-			fmt.Errorf("unsupported login request type %q", payload.Type),
+			fmt.Errorf("unsupported login request type %q", safeWord(payload.Type, 24)),
 		))
 	}
 }
@@ -82,7 +103,9 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 	email := strings.TrimSpace(payload.Email)
 	livestream := database.IsLivestreamLogin(email)
 
-	if wait, scope := _api.Failures.Blocked(ip, email); wait > 0 {
+	// (a Remember Me token still logs in while the account waits for failed logins from elsewhere: a token can't be
+	// guessed, and it is the player's own device)
+	if wait, scope := _api.Failures.Blocked(ip, email); wait > 0 && !(scope == limiter.ScopeAccountWide && payload.Token != "" && !livestream) {
 		logger.Warn(fmt.Sprintf("Login refused from [%s]: still waiting %s after failed logins (%s, account key %s)", ip, wait.Round(time.Second), scopeName(scope), accountKey(email)))
 		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
 		return
@@ -135,15 +158,17 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 	response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), payload.Email, payload.Password)
 	_api.setPvpType(&response)
 	if payload.Remember && !livestream {
-		response.RememberToken = _api.newRememberToken(ctx, res.GetSession().GetSessionKey(), ip)
+		response.RememberToken = _api.newRememberToken(ctx, res.GetSession().GetSessionKey(), ip, database.PasswordHash(payload.Password))
 	}
 	c.JSON(http.StatusOK, response)
 }
 
 // loginWithToken: "Remember Me on This Device" (session mode only: the game session is the only key the game sees)
 func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, ip, email string) {
+	// (code 32 makes the Lunaris Client forget the device's token; the words say why)
+	message := rememberTokenInvalidMessage
 	refuse := func() {
-		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: CodeRememberTokenInvalid, ErrorMessage: rememberTokenInvalidMessage})
+		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: CodeRememberTokenInvalid, ErrorMessage: message})
 	}
 	if _api.DB == nil || !_api.authTypeIsSession() {
 		refuse()
@@ -156,10 +181,11 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	if err != nil {
 		reason := "unknown or ended remember token"
 		if errors.Is(err, database.ErrRememberTokenReused) {
-			reason = "a remember token used again after it was replaced: that device's tokens end"
+			reason = "a remember token used again after it was replaced: that device's tokens and the account's game sessions end"
 			if acc != nil {
 				reason += fmt.Sprintf(" (account id %d)", acc.ID)
 			}
+			message = rememberTokenCopiedMessage
 		} else if !errors.Is(err, database.ErrRememberTokenInvalid) {
 			writePublicError(c, serviceerrors.LoginService(
 				serviceerrors.CodeAccountDataUnavailable,
@@ -168,7 +194,8 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 			))
 			return
 		}
-		if wait, scope := _api.loginFailed(ip, email, reason); wait > 0 {
+		// (the account-wide wait is for passwords: a token that failed is answered as a token, so the client forgets it)
+		if wait, scope := _api.loginFailed(ip, email, reason); wait > 0 && scope != limiter.ScopeAccountWide {
 			c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
 			return
 		}
@@ -188,8 +215,9 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	c.JSON(http.StatusOK, response)
 }
 
-// newRememberToken makes a device token for the account a login just made a game session for ("" when it can't)
-func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip string) string {
+// newRememberToken makes a device token for the account a login just made a game session for ("" when it can't).
+// authHash: the hash of the password this login was checked with (no token if the account's password changed since).
+func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip, authHash string) string {
 	if _api.DB == nil {
 		return ""
 	}
@@ -202,7 +230,7 @@ func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip string) st
 		logger.Error(fmt.Errorf("remember token not made (session not found): %w", err))
 		return ""
 	}
-	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now())
+	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now(), authHash)
 	if err != nil {
 		logger.Error(fmt.Errorf("remember token not made: %w", err))
 		return ""
@@ -211,7 +239,7 @@ func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip string) st
 }
 
 // loginFailed counts a failed login and logs one line: the address, the reason and a short key of the e-mail (never the
-// e-mail, a password or a token), the line a fail2ban jail can read
+// e-mail, a password or a token); fail2ban's jail reads its own file (FailLog), written from the address alone
 func (_api *Api) loginFailed(ip, email, reason string) (time.Duration, limiter.Scope) {
 	wait, scope := _api.Failures.Failed(ip, email)
 	line := fmt.Sprintf("Failed login from [%s]: %s (account key %s)", ip, reason, accountKey(email))
@@ -219,6 +247,9 @@ func (_api *Api) loginFailed(ip, email, reason string) (time.Duration, limiter.S
 		line += fmt.Sprintf("; now waits %s (%s)", wait.Round(time.Second), scopeName(scope))
 	}
 	logger.Warn(line)
+	if err := _api.FailLog.Record(ip, time.Now()); err != nil {
+		logger.Error(err)
+	}
 	return wait, scope
 }
 
@@ -228,8 +259,11 @@ func accountKey(email string) string {
 }
 
 func scopeName(scope limiter.Scope) string {
-	if scope == limiter.ScopeAddress {
+	switch scope {
+	case limiter.ScopeAddress:
 		return "the address"
+	case limiter.ScopeAccountWide:
+		return "this account from addresses that never logged in to it"
 	}
 	return "this account from this address"
 }

@@ -79,6 +79,26 @@ if ($applied -contains 'c5-exe-resources') {
 	[IO.File]::WriteAllText("$stage\src\lunaris_version.h", "// written by deploy/ltc/build-otc.ps1`n#define LUNARIS_FILEVERSION $($parts -join ',')`n#define LUNARIS_VERSION_TEXT `"$Version`"`n", (New-Object Text.UTF8Encoding $false))
 	"version: $Version"
 }
+# 2c. every staged source file that differs from the last good build's gets a fresh date. robocopy puts an original back
+#     with its old date, and MSBuild's kept objects look newer, so a fix taken out (or made smaller) stayed compiled in
+#     (security review, 2026-10-04). The last good build's hashes: src-hashes.txt beside the stage (written in step 5).
+$hashFile = "$Out\src-hashes.txt"
+$lastHashes = @{}
+if (Test-Path $hashFile) {
+	foreach ($line in [IO.File]::ReadAllLines($hashFile)) { $tab = $line.IndexOf("`t"); if ($tab -gt 0) { $lastHashes[$line.Substring(0, $tab)] = $line.Substring($tab + 1) } }
+}
+$hasher = [Security.Cryptography.SHA256]::Create()
+$stamp = Get-Date
+$srcHashes = New-Object Collections.Generic.List[string]
+$changed = 0
+foreach ($f in Get-ChildItem "$stage\src" -Recurse -File) {
+	$rel = $f.FullName.Substring($stage.Length + 1)
+	$stream = [IO.File]::OpenRead($f.FullName)
+	try { $h = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '') } finally { $stream.Dispose() }
+	if ($lastHashes[$rel] -ne $h) { $f.LastWriteTime = $stamp; $changed++ }
+	$srcHashes.Add("$rel`t$h")
+}
+"sources changed since the last good build: $changed$(if (-not $lastHashes.Count) { ' (no record yet: all of them)' })"
 if ($StageOnly) {
 	"stage in $stage"
 	return
@@ -129,9 +149,36 @@ $bin = "$Out\bin"
 New-Item -ItemType Directory -Force $bin | Out-Null
 Copy-Item $exe "$bin\$name.exe" -Force
 if (Test-Path "$stage\$name.pdb") { Copy-Item "$stage\$name.pdb" "$bin\$name.pdb" -Force }
+# 5a. no Windows account name of this PC in the files players get: the libraries vcpkg builds under the user folder
+#     (OpenSSL's built-in folders and the source names in its error texts, OpenAL's debug path) put "\Users\<name>\"
+#     into the exe and the DLL, so every player's copy named the owner's account (2026-10-04). Each letter of the name
+#     becomes "x", in place (nothing in the file moves; the PDB still matches: it is found by its GUID)
+function Hide-AccountName([string]$path) {
+	$account = Split-Path -Leaf $env:USERPROFILE
+	if ($account.Length -lt 2) { return 0 }
+	$bytes = [IO.File]::ReadAllBytes($path)
+	$latin1 = [Text.Encoding]::GetEncoding(28591)
+	$text = $latin1.GetString($bytes) # one character per byte: a match's index is its byte offset
+	$hidden = 0
+	foreach ($wide in $false, $true) {
+		$escaped = [regex]::Escape($account)
+		$pattern = if ($wide) { '[\\/]\x00Users[\\/]\x00(' + (($account.ToCharArray() | ForEach-Object { [regex]::Escape([string]$_) + '\x00' }) -join '') + ')[\\/]\x00' } else { "[\\/]Users[\\/]($escaped)[\\/]" }
+		if ($wide) { $pattern = $pattern.Replace('Users', 'U\x00s\x00e\x00r\x00s\x00') }
+		foreach ($m in [regex]::Matches($text, $pattern, 'IgnoreCase')) {
+			$g = $m.Groups[1]
+			for ($i = 0; $i -lt $g.Length; $i += $(if ($wide) { 2 } else { 1 })) { $bytes[$g.Index + $i] = 0x78 }
+			$hidden++
+		}
+	}
+	if ($hidden) { [IO.File]::WriteAllBytes($path, $bytes) }
+	return $hidden
+}
+"account name hidden: $(Hide-AccountName "$bin\$name.exe") place(s) in $name.exe"
 $sha = (Get-FileHash "$bin\$name.exe" -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText("$bin\$name.sha256", "$sha  $name.exe`n", (New-Object Text.UTF8Encoding $false))
 [IO.File]::WriteAllText("$bin\$name.fixes.txt", (($applied -join "`n") + "`n"), (New-Object Text.UTF8Encoding $false))
+# (what this good build compiled: the next one gives every file that differs a fresh date, step 2c)
+[IO.File]::WriteAllLines($hashFile, $srcHashes, (New-Object Text.UTF8Encoding $false))
 
 # 5b. every build's exe and PDB kept by the PDB's identity (its GUID and age), for crash reports: a report names the
 #     identity of the exe that crashed (c6-crash-reports.diff) and deploy\ltc\reports.ps1 turns its frames into function
@@ -176,6 +223,7 @@ foreach ($old in "$bin\OpenAL32.dll", "$bin\THIRD-PARTY-NOTICES.txt") { if (Test
 if (-not $NoFixes) {
 	if (-not (Test-Path "$stage\OpenAL32.dll")) { throw "no OpenAL32.dll beside the exe (the triplet overlay builds OpenAL Soft as a DLL)" }
 	Copy-Item "$stage\OpenAL32.dll" "$bin\OpenAL32.dll" -Force
+	"account name hidden: $(Hide-AccountName "$bin\OpenAL32.dll") place(s) in OpenAL32.dll"
 	$installed = @(Get-ChildItem "$stage\vcpkg_installed" -Recurse -Directory -Filter 'x64-windows-static-release' -ErrorAction SilentlyContinue | Where-Object { Test-Path "$($_.FullName)\share" })[0].FullName
 	$info = Join-Path (Split-Path $installed) 'vcpkg\info'
 	$versions = @{}

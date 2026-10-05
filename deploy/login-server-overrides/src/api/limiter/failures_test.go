@@ -124,10 +124,101 @@ func TestLoopbackHasNoAddressBlock(t *testing.T) {
 func TestCleanupDropsWhatNoLongerCounts(t *testing.T) {
 	f, clock := newTestLimiter()
 	f.Failed("203.0.113.11", "x@example.com")
-	clock.Add(AccountForget + AddressWindow + time.Second)
+	f.Succeeded("203.0.113.12", "y@example.com")
+	clock.Add(AccountForget + WideWindow + time.Second)
 	f.Cleanup()
 	assert.Empty(t, f.addresses)
 	assert.Empty(t, f.accounts)
+	assert.Empty(t, f.wide)
+	assert.NotEmpty(t, f.known, "a login is remembered for 30 days")
+	clock.Add(KnownKeep)
+	f.Cleanup()
+	assert.Empty(t, f.known)
+}
+
+// security review 2026-10-04: one IPv6 /64 is one address for every limit
+func TestIPv6CountsByItsSlash64(t *testing.T) {
+	f, _ := newTestLimiter()
+	for i := 1; i <= 5; i++ {
+		f.Failed(fmt.Sprintf("2001:db8:1:2::%x", i), "hero@example.com")
+	}
+	wait, scope := f.Blocked("2001:db8:1:2:aaaa:bbbb:cccc:dddd", "hero@example.com")
+	assert.Equal(t, time.Minute, wait, "five failures from five addresses of one /64: the account waits there")
+	assert.Equal(t, ScopeAccount, scope)
+	other, _ := f.Blocked("2001:db8:1:3::1", "hero@example.com")
+	assert.Zero(t, other, "the next /64 is another address")
+
+	for i := 6; i <= 10; i++ {
+		f.Failed(fmt.Sprintf("2001:db8:1:2::%x", i), fmt.Sprintf("guess%d@example.com", i))
+	}
+	blocked, scope := f.Blocked("2001:db8:1:2::ffff", "anyone@example.com")
+	assert.Equal(t, AddressBlock, blocked, "ten failures from one /64: the whole /64 waits")
+	assert.Equal(t, ScopeAddress, scope)
+
+	assert.Equal(t, "2001:db8:1:2::/64", AddressKey("2001:DB8:1:2:0:0:0:9"))
+	assert.Equal(t, "203.0.113.7", AddressKey("203.0.113.7"))
+	assert.Equal(t, "203.0.113.7", AddressKey("::ffff:203.0.113.7"), "an IPv4 address written as IPv6 is the IPv4 address")
+	assert.Equal(t, "not an address", AddressKey("not an address"))
+}
+
+// security review 2026-10-04: guesses from many addresses at one account slow down; the player's own devices get in
+func TestAccountWideBudgetAcrossAddresses(t *testing.T) {
+	f, clock := newTestLimiter()
+	f.Succeeded("198.51.100.200", "hero@example.com") // the player's own connection logged in before
+	for i := 1; i < WideMaxFailures; i++ {
+		wait, _ := f.Failed(fmt.Sprintf("203.0.113.%d", i), "hero@example.com")
+		assert.Zero(t, wait, "failure %d from its own address", i)
+		clock.Add(time.Minute)
+	}
+	wait, scope := f.Failed("203.0.113.250", "hero@example.com")
+	assert.Equal(t, WideBlock, wait, "the 20th failure within an hour, from any addresses")
+	assert.Equal(t, ScopeAccountWide, scope)
+
+	blocked, scope := f.Blocked("192.0.2.77", "HERO@example.com")
+	assert.Equal(t, WideBlock, blocked, "a new address waits for this account")
+	assert.Equal(t, ScopeAccountWide, scope)
+	blocked, _ = f.Blocked("192.0.2.77", "someone.else@example.com")
+	assert.Zero(t, blocked, "other accounts are not held up")
+	blocked, _ = f.Blocked("198.51.100.200", "hero@example.com")
+	assert.Zero(t, blocked, "an address that logged in to the account before still gets in")
+	blocked, _ = f.Blocked("127.0.0.1", "hero@example.com")
+	assert.Zero(t, blocked, "the computer itself is never held up by it")
+
+	clock.Add(WideBlock)
+	blocked, _ = f.Blocked("192.0.2.77", "hero@example.com")
+	assert.Zero(t, blocked, "after 30 minutes")
+}
+
+// a flood from very many addresses: the tables stay bounded and keep counting (they never stop counting new ones)
+func TestFloodKeepsCounting(t *testing.T) {
+	f, clock := newTestLimiter()
+	for i := 0; i < maxTracked; i++ {
+		f.Failed(fmt.Sprintf("10.%d.%d.%d", i>>16, (i>>8)&255, i&255), fmt.Sprintf("spray%d@example.com", i))
+	}
+	assert.Equal(t, maxTracked, len(f.addresses))
+	clock.Add(time.Minute)
+	for i := 0; i < 5; i++ {
+		f.Failed("203.0.113.99", "hero@example.com")
+	}
+	wait, scope := f.Blocked("203.0.113.99", "hero@example.com")
+	assert.Equal(t, time.Minute, wait, "a new address is still counted with the tables full")
+	assert.Equal(t, ScopeAccount, scope)
+	assert.LessOrEqual(t, len(f.addresses), maxTracked)
+	assert.LessOrEqual(t, len(f.accounts), maxTracked)
+	assert.LessOrEqual(t, len(f.wide), maxTracked)
+}
+
+func TestKnownAddressesPerAccountStayFew(t *testing.T) {
+	f, clock := newTestLimiter()
+	for i := 1; i <= maxKnownPerAccount+3; i++ {
+		f.Succeeded(fmt.Sprintf("198.51.100.%d", i), "hero@example.com")
+		clock.Add(time.Minute)
+	}
+	assert.Len(t, f.known["hero@example.com"], maxKnownPerAccount)
+	_, oldest := f.known["hero@example.com"]["198.51.100.1"]
+	assert.False(t, oldest, "the oldest goes first")
+	_, newest := f.known["hero@example.com"][fmt.Sprintf("198.51.100.%d", maxKnownPerAccount+3)]
+	assert.True(t, newest)
 }
 
 func TestNilLimiterLetsEverythingThrough(t *testing.T) {

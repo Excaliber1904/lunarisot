@@ -1,5 +1,5 @@
 diff --git a/src/framework/platform/win32crashhandler.cpp b/src/framework/platform/win32crashhandler.cpp
-index c9f8a4d..f845c19 100644
+index c9f8a4d..f123ba9 100644
 --- a/src/framework/platform/win32crashhandler.cpp
 +++ b/src/framework/platform/win32crashhandler.cpp
 @@ -39,6 +39,16 @@
@@ -19,7 +19,7 @@ index c9f8a4d..f845c19 100644
  
  const char* getExceptionName(const DWORD exceptionCode)
  {
-@@ -69,136 +79,230 @@ const char* getExceptionName(const DWORD exceptionCode)
+@@ -69,136 +79,282 @@ const char* getExceptionName(const DWORD exceptionCode)
      return "Unknown exception";
  }
  
@@ -40,14 +40,19 @@ index c9f8a4d..f845c19 100644
 +// Lunaris Client (deploy/ltc/cxx/c6-crash-reports.diff; owner, 2026-10-04: crashes players can report, recorded so they
 +// can be analysed and fixed fast). A crash writes, into the settings folder's crashes/ (the client_reports module offers
 +// to send them at the next start):
-+//   crash-<UTC time>.dmp  a small minidump (each thread's stack and registers, the module list; no heap)
 +//   crash-<UTC time>.txt  what stopped the client and where, as module+offset: our kept PDB of this exe (named by
-+//                         its "exe pdb" line) turns those into function names (deploy/ltc/reports.ps1)
-+// Module paths are left out (they hold the Windows user name). OTClient's own report lost every address (its fmt
-+// format strings held printf placeholders), went into the current folder and named no PDB. std::terminate, abort, a
-+// pure virtual call and a C runtime invalid parameter, which never reach the exception filter, are recorded too. (A
-+// heap the Windows heap manager finds corrupted ends the process at once: the module sees only that the last session
-+// did not close.)
++//                         its "exe pdb" line) turns those into function names (deploy/ltc/reports.ps1). Its first lines
++//                         are written before anything else, so a crash that cuts the rest short still leaves them
++//   crash-<UTC time>.dmp  a small minidump: each thread's place and registers, the module list; no heap, no module
++//                         paths, and of each stack only what finds the place (the paths hold the Windows user name and
++//                         a stack can hold what was typed: security review, 2026-10-04)
++// OTClient's own report lost every address (its fmt format strings held printf placeholders), went into the current
++// folder and named no PDB. std::terminate, abort, a pure virtual call and a C runtime invalid parameter, which never
++// reach the exception filter, are recorded too. The work runs on a thread of its own: the crashed thread may have no
++// stack left (a stack overflow); if it hangs (a lock the crash left taken), the process ends after 30 seconds anyway.
++// (A heap the Windows heap manager finds corrupted ends the process at once: the module sees only that the last
++// session did not close.) Once the player has been told, the process ends at once with the crash's code: Windows' own
++// error reporting would keep it open a minute or more, a second message on some PCs.
 +namespace {
 +    constexpr DWORD kStopCode = 0xE04C4E01; // our code for a stop that is not an exception
 +    std::atomic_flag s_crashing = ATOMIC_FLAG_INIT;
@@ -115,7 +120,7 @@ index c9f8a4d..f845c19 100644
 +        return folder + L"\\";
 +    }
 +
-+    void stackWalk(const HANDLE process, const EXCEPTION_POINTERS* e, std::ostringstream& out)
++    void stackWalk(const HANDLE process, const EXCEPTION_POINTERS* e, const DWORD threadId, std::ostringstream& out)
 +    {
 +        CONTEXT context = *e->ContextRecord; // (StackWalk64 changes the one it is given)
 +        STACKFRAME64 frame{};
@@ -141,7 +146,9 @@ index c9f8a4d..f845c19 100644
 +        frame.AddrPC.Mode = AddrModeFlat;
 +        frame.AddrStack.Mode = AddrModeFlat;
 +        frame.AddrFrame.Mode = AddrModeFlat;
-+        const HANDLE thread = GetCurrentThread();
++        // (the crashed thread, not this one: the walk runs on the crash's own thread)
++        const HANDLE opened = OpenThread(THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, threadId);
++        const HANDLE thread = opened ? opened : GetCurrentThread();
 +        for (int i = 0; i < 64; ++i) {
 +            if (!StackWalk64(machine, process, thread, &frame, &context, nullptr, SymFunctionTableAccess64, SymGetModuleBase64, nullptr)
 +                || frame.AddrPC.Offset == 0)
@@ -157,55 +164,38 @@ index c9f8a4d..f845c19 100644
 +                out << fmt::format(" {}+0x{:x}", symbol->Name, displacement);
 +            out << "\n";
 +        }
++        if (opened)
++            CloseHandle(opened);
 +    }
-+
-+    void writeCrash(const char* reason, EXCEPTION_POINTERS* e)
-+    {
-+        if (s_crashing.test_and_set())
-+            return;
-+        const HANDLE process = GetCurrentProcess();
-+        SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
-+        SymInitialize(process, nullptr, TRUE);
  
 -    sf.AddrPC.Mode = AddrModeFlat;
 -    sf.AddrStack.Mode = AddrModeFlat;
 -    sf.AddrFrame.Mode = AddrModeFlat;
-+        SYSTEMTIME now;
-+        GetSystemTime(&now);
-+        const std::string stamp = fmt::format("{:04}{:02}{:02}-{:02}{:02}{:02}", now.wYear, now.wMonth, now.wDay, now.wHour,
-+                                              now.wMinute, now.wSecond);
-+        const std::wstring base = crashFolder() + L"crash-" + stdext::utf8_to_utf16(stamp);
++    void writeText(const std::wstring& path, const std::string& text)
++    {
++        std::ofstream out(std::filesystem::path(path), std::ios::binary | std::ios::trunc);
++        out << text;
++        out.close();
++    }
  
 -    process = GetCurrentProcess();
 -    thread = GetCurrentThread();
-+        // the minidump first: it is the most useful part
-+        bool dumped = false;
-+        const HANDLE file = CreateFileW((base + L".dmp").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-+        if (file != INVALID_HANDLE_VALUE) {
-+            MINIDUMP_EXCEPTION_INFORMATION info{ GetCurrentThreadId(), e, FALSE };
-+            dumped = MiniDumpWriteDump(process, GetCurrentProcessId(), file,
-+                                       static_cast<MINIDUMP_TYPE>(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules),
-+                                       &info, nullptr, nullptr) != FALSE;
-+            CloseHandle(file);
-+        }
++    // threadId: the crashed thread (this one is the crash's own)
++    void writeCrash(const char* reason, EXCEPTION_POINTERS* e, const DWORD threadId)
++    {
++        const HANDLE process = GetCurrentProcess();
++        SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
++        SymInitialize(process, nullptr, TRUE);
  
 -    while (true) {
 -        more = StackWalk(machineType, process, thread, &sf, e->ContextRecord, nullptr, SymFunctionTableAccess, SymGetModuleBase, nullptr);
 -        if (!more || sf.AddrFrame.Offset == 0)
 -            break;
-+        const DWORD code = e->ExceptionRecord->ExceptionCode;
-+        std::ostringstream text;
-+        text << "LunarisOT crash report 1\n"
-+             << "reason: " << reason << fmt::format(" (0x{:08X})\n", code)
-+             << "address: " << where(process, reinterpret_cast<DWORD64>(e->ExceptionRecord->ExceptionAddress)) << "\n"
-+             << "exe pdb: " << pdbIdentity() << "\n"
-+             << fmt::format("app: {} {} ({} {}, built {})\n", g_app.getName(), g_app.getVersion(), g_app.getBuildType(),
-+                            g_app.getBuildArch(), g_app.getBuildDate())
-+             << "time (UTC): " << stamp << "\n"
-+             << "minidump: " << (dumped ? "written" : "not written") << "\n"
-+             << "frames:\n";
-+        stackWalk(process, e, text);
-+        SymCleanup(process);
++        SYSTEMTIME now;
++        GetSystemTime(&now);
++        const std::string stamp = fmt::format("{:04}{:02}{:02}-{:02}{:02}{:02}", now.wYear, now.wMonth, now.wDay, now.wHour,
++                                              now.wMinute, now.wSecond);
++        const std::wstring base = crashFolder() + L"crash-" + stdext::utf8_to_utf16(stamp);
  
 -        dwModBase = SymGetModuleBase(process, sf.AddrPC.Offset);
 -        if (dwModBase)
@@ -213,48 +203,52 @@ index c9f8a4d..f845c19 100644
 -        else {
 -#ifdef _MSC_VER
 -            strcpy_s(modname, sizeof(modname), "Unknown");
-+        std::ofstream out(std::filesystem::path(base + L".txt"), std::ios::binary);
-+        out << text.str();
-+        out.close();
-+        g_logger.info(text.str());
-+    }
-+
-+    void tellPlayer()
-+    {
-+        MessageBoxW(nullptr,
-+                    L"LunarisOT closed because of an error.\n\nThe next time you start the client, you can send us a report so we can fix it.",
-+                    L"Lunaris Client", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
-+    }
-+
-+    // a stop that is not an exception: recorded from here, with this thread's stack
-+    void recordStop(const char* reason)
-+    {
-+        CONTEXT context{};
-+        RtlCaptureContext(&context);
-+        EXCEPTION_RECORD record{};
-+        record.ExceptionCode = kStopCode;
-+#ifdef _WIN64
-+        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Rip);
- #else
+-#else
 -            strncpy(modname, "Unknown", sizeof(modname));
 -            modname[sizeof(modname) - 1] = '\0';
-+        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Eip);
- #endif
-+        EXCEPTION_POINTERS pointers{ &record, &context };
-+        if (!s_crashing.test()) {
-+            writeCrash(reason, &pointers);
-+            tellPlayer();
+-#endif
++        const DWORD code = e->ExceptionRecord->ExceptionCode;
++        std::ostringstream head;
++        head << "LunarisOT crash report 1\n"
++             << "reason: " << reason << fmt::format(" (0x{:08X})\n", code)
++             << "address: " << where(process, reinterpret_cast<DWORD64>(e->ExceptionRecord->ExceptionAddress)) << "\n"
++             << "exe pdb: " << pdbIdentity() << "\n"
++             << fmt::format("app: {} {} ({} {}, built {})\n", g_app.getName(), g_app.getVersion(), g_app.getBuildType(),
++                            g_app.getBuildArch(), g_app.getBuildDate())
++             << "time (UTC): " << stamp << "\n";
++        // the first lines at once: a crash that cuts the rest short still leaves the text the report module looks for
++        writeText(base + L".txt", head.str() + "minidump: not written\nframes:\n");
++
++        bool dumped = false;
++        const HANDLE file = CreateFileW((base + L".dmp").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
++        if (file != INVALID_HANDLE_VALUE) {
++            MINIDUMP_EXCEPTION_INFORMATION info{ threadId, e, FALSE };
++            dumped = MiniDumpWriteDump(process, GetCurrentProcessId(), file,
++                                       static_cast<MINIDUMP_TYPE>(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules |
++                                                                  MiniDumpFilterModulePaths | MiniDumpFilterMemory),
++                                       &info, nullptr, nullptr) != FALSE;
++            CloseHandle(file);
          }
--
+ 
 -        Disp = 0;
 -        pSym->SizeOfStruct = sizeof(symBuffer);
 -        pSym->MaxNameLength = 254;
--
++        std::ostringstream frames;
++        stackWalk(process, e, threadId, frames);
++        SymCleanup(process);
++        writeText(base + L".txt", head.str() + "minidump: " + (dumped ? "written" : "not written") + "\nframes:\n" + frames.str());
++    }
+ 
 -        if (SymGetSymFromAddr(process, sf.AddrPC.Offset, &Disp, pSym))
 -            ss << fmt::format("    {}: {}({}+%#0lx) [0x%016lX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
 -        else
 -            ss << fmt::format("    {}: {} [0x%016lX]\n", count, modname, sf.AddrPC.Offset);
 -        ++count;
++    void tellPlayer()
++    {
++        MessageBoxW(nullptr,
++                    L"LunarisOT closed because of an error.\n\nThe next time you start the client, you can send us a report so we can fix it.",
++                    L"Lunaris Client", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
      }
 -    GlobalFree(pSym);
 -}
@@ -300,17 +294,43 @@ index c9f8a4d..f845c19 100644
 -    if (len == 0 || len >= sizeof(dir)) {
 -        g_logger.error("Failed to get current directory for crash report");
 -        return EXCEPTION_CONTINUE_SEARCH;
-+    void onTerminate()
++    struct CrashJob
 +    {
-+        recordStop("std::terminate (an exception nothing caught)");
-+        std::abort();
++        const char* reason;
++        EXCEPTION_POINTERS* pointers;
++        DWORD threadId;
++        HANDLE written;
++    };
++
++    DWORD WINAPI crashThread(LPVOID parameter)
++    {
++        const auto* job = static_cast<const CrashJob*>(parameter);
++        writeCrash(job->reason, job->pointers, job->threadId);
++        SetEvent(job->written);
++        tellPlayer();
++        return 0;
      }
  
 -    std::string fileName = fmt::format("{}\\crashreport.log", dir);
-+    void onPureCall()
++    // records the crash and tells the player, on a thread of its own (once: a second crash on the way only waits)
++    void report(const char* reason, EXCEPTION_POINTERS* e)
 +    {
-+        recordStop("a pure virtual function call");
-+        std::abort();
++        if (s_crashing.test_and_set())
++            return;
++        CrashJob job{ reason, e, GetCurrentThreadId(), CreateEventW(nullptr, TRUE, FALSE, nullptr) };
++        const HANDLE thread = job.written ? CreateThread(nullptr, 1 << 20, crashThread, &job, 0, nullptr) : nullptr;
++        if (!thread) {
++            // (no thread: on this one, as before)
++            writeCrash(reason, e, job.threadId);
++            tellPlayer();
++        } else {
++            // the files within 30 seconds (a lock the crash left taken would hang it), then the player's OK
++            if (WaitForSingleObject(job.written, 30000) == WAIT_OBJECT_0)
++                WaitForSingleObject(thread, INFINITE);
++            CloseHandle(thread);
++        }
++        if (job.written)
++            CloseHandle(job.written);
 +    }
  
 -    std::ofstream fout(fileName, std::ios::out | std::ios::app);
@@ -320,10 +340,20 @@ index c9f8a4d..f845c19 100644
 -        g_logger.info("Crash report saved to file {}", fileName);
 -    } else {
 -        g_logger.error("Failed to save crash report to {}", fileName);
-+    void onInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
++    // a stop that is not an exception: recorded from here, with this thread's stack
++    void recordStop(const char* reason)
 +    {
-+        recordStop("a C runtime invalid parameter");
-+        TerminateProcess(GetCurrentProcess(), 0xC0000417); // STATUS_INVALID_CRUNTIME_PARAMETER, as the runtime would
++        CONTEXT context{};
++        RtlCaptureContext(&context);
++        EXCEPTION_RECORD record{};
++        record.ExceptionCode = kStopCode;
++#ifdef _WIN64
++        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Rip);
++#else
++        record.ExceptionAddress = reinterpret_cast<PVOID>(context.Eip);
++#endif
++        EXCEPTION_POINTERS pointers{ &record, &context };
++        report(reason, &pointers);
      }
  
 -    std::string msg = fmt::format(
@@ -332,23 +362,46 @@ index c9f8a4d..f845c19 100644
 -        fileName
 -    );
 -    MessageBoxA(nullptr, msg.c_str(), "Application crashed", MB_OK | MB_ICONERROR);
++    void onTerminate()
++    {
++        recordStop("std::terminate (an exception nothing caught)");
++        TerminateProcess(GetCurrentProcess(), kStopCode);
++    }
+ 
+-    return EXCEPTION_CONTINUE_SEARCH;
++    void onPureCall()
++    {
++        recordStop("a pure virtual function call");
++        TerminateProcess(GetCurrentProcess(), kStopCode);
++    }
++
++    void onInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
++    {
++        recordStop("a C runtime invalid parameter");
++        TerminateProcess(GetCurrentProcess(), 0xC0000417); // STATUS_INVALID_CRUNTIME_PARAMETER, as the runtime would
++    }
++
 +    void onAbort(int)
 +    {
 +        recordStop("abort");
++        TerminateProcess(GetCurrentProcess(), 3); // abort's own exit code
 +    }
 +}
- 
++
 +LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
 +{
 +    if (s_crashing.test())
 +        return EXCEPTION_CONTINUE_SEARCH;
-+    writeCrash(getExceptionName(e->ExceptionRecord->ExceptionCode), e);
-+    tellPlayer();
-     return EXCEPTION_CONTINUE_SEARCH;
++    report(getExceptionName(e->ExceptionRecord->ExceptionCode), e);
++    TerminateProcess(GetCurrentProcess(), e->ExceptionRecord->ExceptionCode);
++    return EXCEPTION_EXECUTE_HANDLER;
  }
  
  void installCrashHandler()
  {
++    // room kept on this (the main) thread's stack for the handler after a stack overflow
++    ULONG guarantee = 64 * 1024;
++    SetThreadStackGuarantee(&guarantee);
      SetUnhandledExceptionFilter(ExceptionHandler);
 +    std::set_terminate(onTerminate);
 +    _set_purecall_handler(onPureCall);

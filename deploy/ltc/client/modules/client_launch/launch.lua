@@ -665,6 +665,8 @@ local function restart()
 	LunarisFS.write(ROOT .. 'restart.lua', 'return ' .. LunarisFS.serialize({ pid = g_platform.getProcessId() }))
 	clearLock()
 	scheduleEvent(function()
+		-- a restart is a normal close: no "did not close normally" question at the next start (security review, 2026-10-04)
+		LunarisFS.endSession()
 		g_platform.spawnProcess(LunarisFS.work .. 'LunarisClient.exe', {})
 		g_app.exit()
 	end, 400)
@@ -764,13 +766,18 @@ function L.checkForUpdates()
 		log('no baseline (' .. tostring(why) .. '): every file is compared by its SHA-256')
 	end
 	local answered = false
+	local checkOperation = nil
 	local watchdog = scheduleEvent(function()
 		if not answered then
 			answered = true
+			-- (the request goes too: a quiet one would hold the login's requests behind it)
+			if checkOperation then
+				pcall(HTTP.cancel, checkOperation)
+			end
 			couldNotUpdate('no answer from the update feed within ' .. (CHECK_SECONDS + 1) .. ' seconds', installedPayload)
 		end
 	end, (CHECK_SECONDS + 1) * 1000)
-	LunarisFeed.check(feed, channel, trusted, installed, CHECK_SECONDS, function(result)
+	checkOperation = LunarisFeed.check(feed, channel, trusted, installed, CHECK_SECONDS, function(result)
 		if answered then
 			return
 		end
@@ -829,6 +836,7 @@ local function openOverlay()
 		g_platform.openUrl(Services.downloads or Services.websites or '')
 	end
 	child('exitButton').onClick = function()
+		LunarisFS.endSession()
 		g_app.exit()
 	end
 	-- Enter is Continue too (and Escape closes What's New opened from the login screen)
@@ -912,6 +920,9 @@ function L.init()
 end
 
 function L.terminate()
+	-- the client closes normally (also from the launch screen, before the problem-report module ever loaded: it ends
+	-- the session too when it did load)
+	pcall(LunarisFS.endSession)
 	disconnect(rootWidget, { onGeometryChange = layout })
 	if glintEvent then
 		removeEvent(glintEvent)

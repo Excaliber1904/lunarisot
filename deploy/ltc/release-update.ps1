@@ -6,11 +6,13 @@
 # The payload: channel, serial (only grows), version, label, date, required, lists (each pinned by its SHA-256 and
 # size), notes (the newest 5 releases of setup/releases.json: What's New, signed with the rest).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\release-update.ps1 -Client <dir>\LunarisClient -Channel stable|test
-#     [-Feed deploy\out\update] [-Version 1.0.0] [-Required] [-Baseline] [-Releases setup\releases.json]
+#     [-Feed deploy\out\update] [-Version 1.0.0] [-Required] [-Baseline [-Zip]] [-Key stable-b] [-Releases setup\releases.json|none]
 # -Baseline also writes the package baseline into the client folder (.lunaris-update\installed.json and the lists), so
-# a zip or Setup made from it knows what it holds. Upload order: objects, then lists, then <channel>/release.json last
-# (the tool prints the list). Signs with %USERPROFILE%\LunarisOT-signing\update-keys\ (stable: stable-a, test: test);
-# never prints a key.
+# a zip or Setup made from it knows what it holds; -Zip then makes the players' zip from that folder (beside it:
+# LunarisClient-<version>-windows.zip, its files and the baseline; security review 2026-10-04: a zip without one, unpacked
+# over a newer client, left that client's newer baseline over older files). Upload order: objects, then lists, then
+# <channel>/release.json last (the tool prints the list). Signs with %USERPROFILE%\LunarisOT-signing\update-keys\
+# (stable: stable-a, test: test; -Key another one the client trusts: the spare taking over); never prints a key.
 param(
 	[Parameter(Mandatory = $true)][string]$Client,
 	[Parameter(Mandatory = $true)][ValidateSet('stable', 'test')][string]$Channel,
@@ -18,6 +20,8 @@ param(
 	[string]$Version = '1.0.0',
 	[switch]$Required,
 	[switch]$Baseline,
+	[switch]$Zip,
+	[ValidatePattern('^$|^[a-z0-9]+(-[a-z0-9]+)?$')][string]$Key = '',
 	[string]$Releases = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -25,10 +29,13 @@ Add-Type -AssemblyName System.Security
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Feed) { $Feed = "$R\deploy\out\update" }
 if (-not $Releases) { $Releases = "$R\setup\releases.json" }
+if ($Zip -and -not $Baseline) { throw '-Zip packs the baseline too: give -Baseline with it' }
 $Client = (Resolve-Path $Client).Path
 $Feed = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Feed)
-$keyName = if ($Channel -eq 'stable') { 'stable-a' } else { 'test' }
 $keyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
+# (after a takeover by the spare, the keys folder's stable-key.txt names the key that signs: deploy/ltc/UPDATE-KEYS.md)
+$keyName = if ($Key) { $Key } elseif ($Channel -eq 'stable' -and (Test-Path (Join-Path $keyDir 'stable-key.txt'))) { (Get-Content (Join-Path $keyDir 'stable-key.txt') -Raw).Trim() } elseif ($Channel -eq 'stable') { 'stable-a' } else { 'test' }
+if ($keyName -notmatch '^[a-z0-9]+(-[a-z0-9]+)?$') { throw "not a key name: $keyName" }
 $utf8 = New-Object Text.UTF8Encoding $false
 
 # --- the rules every client checks too (modules/client_launch/feed.lua): which paths an update may touch
@@ -60,6 +67,11 @@ $label = [regex]::Match($init, 'LUNARIS_BUILD = "([^"]+)"').Groups[1].Value
 if ($Channel -eq 'stable' -and $label.EndsWith('+')) { throw "the build has uncommitted changes ($label): commit, build again, then release" }
 $testMods = @(Get-ChildItem (Join-Path $Client 'mods') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'lunaris_*' })
 if ($testMods) { throw "test mods in the client: $($testMods.Name -join ', ') (a release is built without -TestMods)" }
+# the key must be one this client trusts (its keys file names them): a release signed with another would be refused by
+# every client
+$keysLua = [IO.File]::ReadAllText((Join-Path $Client 'modules\client_launch\keys.lua'))
+$trustedHere = @([regex]::Matches($keysLua, "\['([a-z0-9-]+)'\] = \{") | ForEach-Object { $_.Groups[1].Value })
+if ($trustedHere -notcontains $keyName) { throw "this client trusts $($trustedHere -join ', '), not $keyName" }
 
 # --- 2. every managed file: path, size, SHA-256, component
 $sha = [Security.Cryptography.SHA256]::Create()
@@ -81,6 +93,24 @@ foreach ($f in Get-ChildItem $Client -Recurse -File -Force) {
 }
 $files = @($files | Sort-Object { $_.p } -CaseSensitive)
 "files: $($files.Count), $([math]::Round(($files | Measure-Object s -Sum).Sum / 1MB, 1)) MiB"
+
+# a path whose name changes only in its case since the last release: refused (Windows sees one file, so the players'
+# clients would keep it under the new name and also set it aside as dropped under the old one; security review,
+# 2026-10-04). Rename it in two releases (another name first), or keep the old spelling.
+$releaseFile = Join-Path $Feed "$Channel\release.json"
+if (Test-Path $releaseFile) {
+	$lastPayload = $utf8.GetString([Convert]::FromBase64String(([IO.File]::ReadAllText($releaseFile) | ConvertFrom-Json).payload)) | ConvertFrom-Json
+	$lastPaths = @{}
+	foreach ($list in $lastPayload.lists.PSObject.Properties) {
+		$listFile = Join-Path $Feed "lists\$($list.Value.sha256).json"
+		if (-not (Test-Path $listFile)) { throw "the last release's list $($list.Name) is not in $Feed\lists: the paths can't be compared" }
+		foreach ($e in ([IO.File]::ReadAllText($listFile) | ConvertFrom-Json).files) { $lastPaths[$e.p.ToLowerInvariant()] = $e.p }
+	}
+	foreach ($f in $files) {
+		$before = $lastPaths[$f.p.ToLowerInvariant()]
+		if ($before -and $before -cne $f.p) { throw "$before is now $($f.p): only its case changed (rename it in two releases, or keep the old spelling)" }
+	}
+}
 
 # --- 3. objects and lists
 foreach ($d in 'objects', 'lists', $Channel) { New-Item -ItemType Directory -Force (Join-Path $Feed $d) | Out-Null }
@@ -111,7 +141,8 @@ foreach ($component in 'core', 'windows', 'sounds') {
 
 # --- 4. What's New: the newest 5 releases of setup/releases.json, checked (the release stops on a violation)
 $notes = $null
-if (Test-Path $Releases) {
+# (-Releases none: a test feed without notes; with notes the client shows What's New and waits for Continue)
+if ($Releases -ne 'none' -and (Test-Path $Releases)) {
 	$areas = @('Quests', 'NPCs', 'Monsters and Loot', 'Spells', 'Houses', 'Events', 'Client', 'Website', 'Store and VIP', 'Rankings', 'Fair Play', 'World')
 	$doc = [IO.File]::ReadAllText($Releases) | ConvertFrom-Json
 	if ($doc.format -ne 1) { throw "$Releases : format must be 1" }
@@ -158,13 +189,17 @@ if (Test-Path $Releases) {
 }
 
 # --- 5. the payload, its serial above the last published one
-$releaseFile = Join-Path $Feed "$Channel\release.json"
-$pubFile = Join-Path $keyDir "$keyName.pub.txt"
-if (-not (Test-Path $pubFile)) { throw "no $keyName key (deploy\ltc\new-update-key.ps1 -Name $keyName)" }
-$pub = @{}; foreach ($line in Get-Content $pubFile) { if ($line -match '^(\w+)=(.+)$') { $pub[$Matches[1]] = $Matches[2] } }
-$modulus = [byte[]]::new(384)
-for ($i = 0; $i -lt 384; $i++) { $modulus[$i] = [Convert]::ToByte($pub.hex.Substring($i * 2, 2), 16) }
-function Test-Envelope($envelope) {
+function Read-Pub([string]$name) {
+	$file = Join-Path $keyDir "$name.pub.txt"
+	if ($name -notmatch '^[a-z0-9]+(-[a-z0-9]+)?$' -or -not (Test-Path $file)) { return $null }
+	$values = @{}; foreach ($line in Get-Content $file) { if ($line -match '^(\w+)=(.+)$') { $values[$Matches[1]] = $Matches[2] } }
+	$values.modulus = [byte[]]::new(384)
+	for ($i = 0; $i -lt 384; $i++) { $values.modulus[$i] = [Convert]::ToByte($values.hex.Substring($i * 2, 2), 16) }
+	return $values
+}
+$pub = Read-Pub $keyName
+if (-not $pub) { throw "no $keyName key (deploy\ltc\new-update-key.ps1 -Name $keyName)" }
+function Test-Envelope($envelope, [byte[]]$modulus) {
 	$params = New-Object System.Security.Cryptography.RSAParameters
 	$params.Modulus = $modulus; $params.Exponent = [byte[]](1, 0, 1)
 	$v = New-Object System.Security.Cryptography.RSACng
@@ -175,12 +210,14 @@ function Test-Envelope($envelope) {
 }
 [int64]$serial = [int64](Get-Date).ToUniversalTime().ToString('yyyyMMddHHmm')
 if (Test-Path $releaseFile) {
+	# the release published now must check out with the key it names (any of ours: the spare signs after a takeover)
 	$old = [IO.File]::ReadAllText($releaseFile) | ConvertFrom-Json
-	if ($old.key -eq $keyName -and (Test-Envelope $old)) {
+	$oldPub = Read-Pub "$($old.key)"
+	if ($oldPub -and (Test-Envelope $old $oldPub.modulus)) {
 		$oldSerial = [int64](($utf8.GetString([Convert]::FromBase64String($old.payload)) | ConvertFrom-Json).serial)
 		if ($serial -le $oldSerial) { $serial = $oldSerial + 1 }
 	} else {
-		throw "$releaseFile is not signed with ${keyName}: check it before publishing over it"
+		throw "$releaseFile is not signed with a key of ours ($($old.key)): check it before publishing over it"
 	}
 }
 $payload = [ordered]@{
@@ -192,7 +229,10 @@ $payloadBytes = $utf8.GetBytes(($payload | ConvertTo-Json -Depth 12 -Compress))
 if ($payloadBytes.Length -gt 48KB) { throw "the payload is $($payloadBytes.Length) bytes (the clients take 64 KiB with the envelope): fewer notes" }
 
 # --- 6. sign (the private key: DPAPI, this Windows user; never printed), then check the signature with the public half
+# (a spare restored from its backup may sit in offline\)
 $keyFile = Join-Path $keyDir "$keyName.key"
+if (-not (Test-Path $keyFile) -and (Test-Path (Join-Path $keyDir "offline\$keyName.key"))) { $keyFile = Join-Path $keyDir "offline\$keyName.key" }
+if (-not (Test-Path $keyFile)) { throw "the private half of $keyName is not on this PC (restore it: deploy\ltc\backup-update-keys.ps1 -Restore)" }
 $blob = [System.Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($keyFile), [Text.Encoding]::UTF8.GetBytes("LunarisOT update key $keyName"), [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
 $csp = New-Object System.Security.Cryptography.RSACryptoServiceProvider; $csp.PersistKeyInCsp = $false
 $signer = New-Object System.Security.Cryptography.RSACng
@@ -202,7 +242,7 @@ try {
 	$sig = $signer.SignData($payloadBytes, [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
 } finally { [Array]::Clear($blob, 0, $blob.Length); $csp.Clear(); $signer.Dispose() }
 $envelope = [ordered]@{ format = 1; key = $keyName; payload = [Convert]::ToBase64String($payloadBytes); sig = [Convert]::ToBase64String($sig) }
-if (-not (Test-Envelope ([pscustomobject]$envelope))) { throw 'the new signature does not verify with the public key: nothing published' }
+if (-not (Test-Envelope ([pscustomobject]$envelope) $pub.modulus)) { throw 'the new signature does not verify with the public key: nothing published' }
 $envelopeJson = $envelope | ConvertTo-Json -Compress
 $tmp = "$releaseFile.tmp"
 [IO.File]::WriteAllText($tmp, $envelopeJson, $utf8)
@@ -218,4 +258,29 @@ if ($Baseline) {
 	foreach ($c in $lists.Keys) { Copy-Item (Join-Path $Feed "lists\$($lists[$c].sha256).json") (Join-Path $base "lists\$($lists[$c].sha256).json") -Force }
 	[IO.File]::WriteAllText((Join-Path $base 'installed.json'), ('{"format":1,"envelope":' + $envelopeJson + '}'), $utf8)
 	"baseline: $base"
+}
+
+# --- 8. the players' zip: this release's files and its baseline, nothing else (a client run once leaves logs, settings
+#        and update state behind)
+if ($Zip) {
+	$zipVersion = [regex]::Match($init, 'LUNARIS_VERSION = "([^"]+)"').Groups[1].Value
+	$zipFile = Join-Path (Split-Path -Parent $Client) "LunarisClient-$zipVersion-windows.zip"
+	if (Test-Path $zipFile) { Remove-Item $zipFile -Force }
+	$entries = @($files | ForEach-Object { [pscustomobject]@{ rel = $_.p; full = $_.full } })
+	$entries += [pscustomobject]@{ rel = '.lunaris-update/installed.json'; full = (Join-Path $Client '.lunaris-update\installed.json') }
+	foreach ($c in $lists.Keys) { $entries += [pscustomobject]@{ rel = ".lunaris-update/lists/$($lists[$c].sha256).json"; full = (Join-Path $Client ".lunaris-update\lists\$($lists[$c].sha256).json") } }
+	Add-Type -AssemblyName System.IO.Compression.FileSystem
+	$zipStream = [IO.File]::Open($zipFile, 'Create')
+	$zipArchive = New-Object IO.Compression.ZipArchive($zipStream, [IO.Compression.ZipArchiveMode]::Create)
+	try {
+		foreach ($e in $entries) {
+			[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipArchive, $e.full, "LunarisClient/$($e.rel)", [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+		}
+	} finally {
+		$zipArchive.Dispose()
+		$zipStream.Dispose()
+	}
+	$zipHash = (Get-FileHash $zipFile -Algorithm SHA256).Hash.ToLower()
+	[IO.File]::WriteAllText("$zipFile.sha256", "$zipHash  $(Split-Path -Leaf $zipFile)`n")
+	"zip: {0}  {1:N1} MB  sha256 {2} ({3} files with the baseline)" -f (Split-Path -Leaf $zipFile), ((Get-Item $zipFile).Length / 1MB), $zipHash, $entries.Count
 }

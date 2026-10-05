@@ -24,6 +24,32 @@ if ($Test) {
 	if ($compact -ne 'lunarisclient') { throw "a release Setup packs the release client (settings name lunarisclient, not $compact)" }
 	if ($build -match '\+' -or $build -match ' test') { throw "a release Setup packs a committed build without test mods (this one is '$build')" }
 }
+# the package's baseline (release-update.ps1 -Baseline): what this Setup holds, so the first update check after it knows
+# (security review, 2026-10-04: a Setup without one, over a newer install, left that install's newer baseline over
+# older files). Each file of the baseline's lists must be in the folder, with its size and SHA-256.
+$baseline = "$Client\.lunaris-update\installed.json"
+if (Test-Path $baseline) {
+	$payload = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(([IO.File]::ReadAllText($baseline) | ConvertFrom-Json).envelope.payload)) | ConvertFrom-Json
+	$sha = [Security.Cryptography.SHA256]::Create()
+	$checked = 0
+	foreach ($list in $payload.lists.PSObject.Properties) {
+		$listFile = "$Client\.lunaris-update\lists\$($list.Value.sha256).json"
+		if (-not (Test-Path $listFile)) { throw "the baseline's list $($list.Name) is missing: run release-update.ps1 -Baseline on this folder again" }
+		foreach ($e in ([IO.File]::ReadAllText($listFile) | ConvertFrom-Json).files) {
+			$file = Join-Path $Client ($e.p -replace '/', '\')
+			if (-not [IO.File]::Exists($file) -or (New-Object IO.FileInfo $file).Length -ne $e.s) { throw "$($e.p) is not the baseline's (missing or another size): run release-update.ps1 -Baseline on this folder again" }
+			$stream = [IO.File]::OpenRead($file)
+			try { $h = ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) -join '' } finally { $stream.Dispose() }
+			if ($h -ne $e.h) { throw "$($e.p) is not the baseline's (another SHA-256): run release-update.ps1 -Baseline on this folder again" }
+			$checked++
+		}
+	}
+	"baseline: serial $($payload.serial), $checked files as listed"
+} elseif ($Test) {
+	Write-Warning 'no baseline in this test client (release-update.ps1 -Baseline): the installed copy compares every file at its first update check'
+} else {
+	throw "no baseline in $Client (release-update.ps1 -Channel stable -Baseline): a release Setup must carry it"
+}
 
 # our moon as the Setup's icon (make-icon.ps1, the first time)
 $ico = "$PSScriptRoot\lunarisot.ico"

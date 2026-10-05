@@ -321,6 +321,7 @@ MYSQL_USER=canary
 MYSQL_PASS=$DB_PASSWORD
 ENV_LOG_LEVEL=info
 ENV_LOG_FILE=logs/login-server.txt
+FAILED_LOGINS_LOG=logs/failed-logins.log
 LOGIN_IP=127.0.0.1
 LOGIN_HTTP_PORT=8088
 LOGIN_GRPC_PORT=9090
@@ -571,7 +572,7 @@ else
 fi
 find "$BASE/backups" -maxdepth 1 -type d -name 'website-*' -mtime +30 -exec rm -rf {} + # old update copies
 rm -f "$WEB/login.php" # clients must use the login server, never MyAAC's login.php
-mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery,outfits} "$WEB/files"
+mkdir -p "$WEB"/system/{cache,logs,php_sessions} "$WEB"/images/{guilds,editor,gallery,outfits} "$WEB/files" "$WEB"/files/update/{objects,lists,stable}
 
 HTTPS=no
 if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
@@ -814,8 +815,10 @@ ${redirect_server}server {
 
 	# The Lunaris Client's problem reports -> login-server (client launch chat, 2026-10-04; modules/client_reports): a
 	# player sends one only by choice, a crash's with its minidump (2 MB at most); the login server also limits each
-	# address and keeps them 90 days (REPORTS_DIR)
+	# address and keeps them 90 days (REPORTS_DIR). No access log line: a report never keeps its sender's address
+	# (deploy/PLAYER-REPORTS.md; security review 2026-10-04)
 	location = /client-report {
+		access_log off;
 		limit_req zone=tibiaot_reports burst=5 nodelay;
 		client_max_body_size 2m;
 		error_page 413 429 = @tibiaot_report_busy;
@@ -838,6 +841,14 @@ ${redirect_server}server {
 
 	# Client download (not /downloads/, which is MyAAC's Downloads page).
 	location /files/ { try_files \$uri =404; }
+	# The Lunaris Client's update feed (deploy/ltc/release-update.ps1; client launch chat, 2026-10-04): its release and
+	# lists are .json, which the rule above hides, so a ^~ prefix (no regex location is tried after it). The signed
+	# release is asked for at every start and never kept; the lists and objects are named by their SHA-256 and kept for good
+	location ^~ /files/update/ {
+		expires max;
+		try_files \$uri =404;
+		location ~ /release\.json\$ { expires epoch; try_files \$uri =404; }
+	}
 
 	# The site's own pictures (the night scene, the moon, item and creature sprites, drawn outfits) and the theme's
 	# fonts and stylesheets: kept by browsers for a week (a stylesheet's address carries its change time, so a new one
@@ -916,6 +927,20 @@ $WEB/system/logs/discord.log {
 	copytruncate
 }
 EOF
+# the login server's logs (every request's address, the failed logins fail2ban reads): 4 weeks, then gone (security
+# review, 2026-10-04: they grew for good). The folder is the game user's, so logrotate works as that user.
+cat > /etc/logrotate.d/tibiaot-login <<EOF
+$BASE/login-server/logs/login-server.txt $BASE/login-server/logs/failed-logins.log {
+	su tibiaot tibiaot
+	weekly
+	rotate 4
+	compress
+	delaycompress
+	missingok
+	notifempty
+	copytruncate
+}
+EOF
 
 # ---------------------------------------------------------------------------
 step "Firewall and updates"
@@ -944,24 +969,36 @@ logpath = /var/log/nginx/error.log
 maxretry = 10
 findtime = 10m
 bantime = 1h
+EOF
+# The game login's failed logins (client launch chat, 2026-10-04; security review 2026-10-04). The login server writes
+# them into a file of their own, one line per failed login ("<time> failed-login <address>", from the parsed address
+# alone, never request text, an e-mail, a password or a token): the main log could carry request text that imitated a
+# failed login of any address and got it banned. The login server already makes failed logins wait (per address, per
+# account, per account from all addresses), so this jail is the slow outer ring: 20 failures in an hour bans the
+# address from the website and the login for an hour, never from the game ports (a household or a carrier's shared
+# address must not lose the game for one person's typing). Cloudflare's ranges are never banned. Behind Cloudflare the
+# website ban can't take hold (requests come from Cloudflare's addresses); the login server's own waits still do.
+cat >> /etc/fail2ban/jail.d/tibiaot.conf <<EOF
 
 [tibiaot-login]
 enabled = true
-port = http,https,7171,7172
+port = http,https
 filter = tibiaot-login
-logpath = /opt/tibiaot/login-server/logs/login-server.txt
+logpath = $BASE/login-server/logs/failed-logins.log
 maxretry = 20
-findtime = 10m
+findtime = 1h
 bantime = 1h
+ignoreip = 127.0.0.1/8 ::1 $(cloudflare_ranges | tr '\n' ' ')
 EOF
-# the game login's failed logins: the login server writes one line per failure and per refused retry, with the
-# player's address and never the e-mail, a password or a token (client launch chat, 2026-10-04)
 cat > /etc/fail2ban/filter.d/tibiaot-login.conf <<'EOF'
 # Written by deploy/linux/install.sh on every run: change install.sh, not this file.
 [Definition]
-failregex = (?:Failed login|Login refused) from \[<HOST>\]:
+datepattern = {^LN-BEG}%%Y-%%m-%%d %%H:%%M:%%S
+failregex = ^\s*failed-login <HOST>\s*$
 ignoreregex =
 EOF
+# (fail2ban won't start a jail whose file is missing: the login server makes it at its first failed login)
+[[ -f "$BASE/login-server/logs/failed-logins.log" ]] || install -o tibiaot -g tibiaot -m 640 /dev/null "$BASE/login-server/logs/failed-logins.log"
 systemctl enable fail2ban >/dev/null
 systemctl restart fail2ban || warn "fail2ban did not start. Check: sudo fail2ban-client status; journalctl -u fail2ban -n 50"
 # Security updates every day (Ubuntu's unattended-upgrades; no automatic reboots: DEPLOY.md "Day to day")

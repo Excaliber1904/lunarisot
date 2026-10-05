@@ -76,6 +76,14 @@ Name: "desktopicon"; Description: "Put a LunarisOT shortcut on the desktop"; Gro
 ; (OTClient loads every module folder it finds: an older Setup's or update's leftovers must not stay)
 Type: filesandordirs; Name: "{app}\modules"
 Type: filesandordirs; Name: "{app}\mods"
+; (the updater's state of the copy installed before: this Setup brings its own baseline, the files it holds; an update
+; cut short there must not be finished over them; security review, 2026-10-04)
+Type: filesandordirs; Name: "{app}\.lunaris-update\staging"
+Type: filesandordirs; Name: "{app}\.lunaris-update\rollback"
+Type: filesandordirs; Name: "{app}\.lunaris-update\lists"
+Type: files; Name: "{app}\.lunaris-update\journal.lua"
+Type: files; Name: "{app}\.lunaris-update\check.lock"
+Type: files; Name: "{app}\.lunaris-update\restart.lua"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -89,9 +97,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\LunarisClient.exe"; WorkingDi
 Filename: "{app}\LunarisClient.exe"; WorkingDir: "{app}"; Description: "Start LunarisOT"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
-; (what the client writes beside itself: its log, the updater's folders and an exe a restart left behind)
+; (what the client writes beside itself: its log, the updater's folders, the crash files of a crash before its settings
+; were set up, and an exe a restart left behind)
 Type: files; Name: "{app}\*.log"
 Type: filesandordirs; Name: "{app}\.lunaris-update"
+Type: filesandordirs; Name: "{app}\crashes"
 Type: files; Name: "{app}\LunarisClient-*.exe"
 Type: dirifempty; Name: "{app}"
 

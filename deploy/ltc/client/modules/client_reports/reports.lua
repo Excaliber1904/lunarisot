@@ -7,9 +7,11 @@
 --   - Options > Help > Report a Problem, at any time (the player's own words).
 -- A report holds what went wrong (the crash's text and minidump, or the player's words), the client's recent log (with
 -- e-mail addresses and long codes taken out), the client's version, Windows, the processor, the memory, the graphics
--- card and the screen size; never a password. It goes over HTTPS to our login server (/client-report, kept 90 days)
--- and its number (LR-XXXXXX) is shown for support. One that could not be sent waits (reports/pending-*.json in the
--- settings folder, three at most) and goes again at the next start.
+-- card and the screen size; never a password. The minidump is the client's state at the crash, kept small: each
+-- thread's place, no file paths (they hold the Windows user name) and no memory beyond what finds the place
+-- (c6-crash-reports.diff). It goes over HTTPS to our login server (/client-report, kept 90 days) and its number
+-- (LR-XXXXXX) is shown for support. One that could not be sent, or that the server could not take then, waits
+-- (reports/pending-*.json in the settings folder, three at most) and goes again at the next start.
 
 LunarisReports = {}
 local R = LunarisReports
@@ -145,28 +147,42 @@ function R.log(previous)
 	return R.redact(tail(text, MAX_LOG))
 end
 
--- the crashes our exe wrote and no report has dealt with yet, oldest first: { name, time }
-function R.crashes()
-	local list = {}
-	if not g_resources.directoryExists(CRASHES_DIR) then
-		return list
-	end
-	for _, file in ipairs(g_resources.listDirectoryFiles(CRASHES_DIR)) do
-		local stamp = file:match('^crash%-(%d+%-%d+)%.txt$')
-		if stamp then
-			list[#list + 1] = { name = file:sub(1, -5), time = stamp }
-		end
-	end
-	table.sort(list, function(a, b) return a.time < b.time end)
-	return list
-end
-
 local function forgetCrash(crash)
 	for _, ext in ipairs({ '.txt', '.dmp' }) do
 		if g_resources.fileExists(CRASHES .. crash.name .. ext) then
 			g_resources.deleteFile(CRASHES .. crash.name .. ext)
 		end
+		-- a crash before the settings folder was set up lands in the client's own folder (c6-crash-reports.diff), where
+		-- OTClient can't delete (it deletes in the settings folder only): the real path does (security review, 2026-10-04)
+		local own = 'crashes/' .. crash.name .. ext
+		if FS() and FS().exists(own) then
+			FS().delete(own)
+		end
 	end
+end
+
+-- the crashes our exe wrote and no report has dealt with yet, oldest first: { name, time }. (The settings folder's and
+-- the client folder's crashes/ both show here.) A minidump without its text (a crash that cut the writing short) can't
+-- be told about: it goes.
+function R.crashes()
+	local list = {}
+	if not g_resources.directoryExists(CRASHES_DIR) then
+		return list
+	end
+	local files = {}
+	for _, file in ipairs(g_resources.listDirectoryFiles(CRASHES_DIR)) do
+		files[file] = true
+	end
+	for file in pairs(files) do
+		local stamp = file:match('^crash%-(%d+%-%d+)%.txt$')
+		if stamp then
+			list[#list + 1] = { name = file:sub(1, -5), time = stamp }
+		elseif file:match('^crash%-%d+%-%d+%.dmp$') and not files[file:sub(1, -5) .. '.txt'] then
+			forgetCrash({ name = file:sub(1, -5) })
+		end
+	end
+	table.sort(list, function(a, b) return a.time < b.time end)
+	return list
 end
 
 -- a report as the login server takes it
@@ -185,6 +201,81 @@ function R.build(kind, fields)
 	return report
 end
 
+-- the player's Windows account names as a minidump may hold them (the settings folder's path, the client's own folder
+-- under the user folder): the user folder's name and the user name, in UTF-16, UTF-8 and the ANSI code page
+local function accountNames()
+	local names = {}
+	local okFfi, ffi = pcall(require, 'ffi')
+	if not okFfi or ffi.os ~= 'Windows' then
+		return names
+	end
+	pcall(ffi.cdef, [[
+		uint32_t GetEnvironmentVariableW(const uint16_t *name, uint16_t *buffer, uint32_t size);
+		int WideCharToMultiByte(unsigned int cp, uint32_t flags, const uint16_t *wstr, int cchWide, char *str, int cb, const char *defaultChar, int *usedDefault);
+	]])
+	for _, variable in ipairs({ 'USERPROFILE', 'USERNAME' }) do
+		pcall(function()
+			local key = ffi.new('uint16_t[?]', #variable + 1)
+			for i = 1, #variable do
+				key[i - 1] = variable:byte(i)
+			end
+			local buffer = ffi.new('uint16_t[1024]')
+			local n = ffi.C.GetEnvironmentVariableW(key, buffer, 1024)
+			if n == 0 or n >= 1024 then
+				return
+			end
+			-- the last part of a path (the user folder's name)
+			local first = 0
+			for i = n - 1, 0, -1 do
+				if buffer[i] == 92 or buffer[i] == 47 then
+					first = i + 1
+					break
+				end
+			end
+			local count = n - first
+			if count < 2 then
+				return
+			end
+			names[#names + 1] = { text = ffi.string(ffi.cast('const char *', buffer + first), count * 2), wide = true }
+			for _, codePage in ipairs({ 65001, 0 }) do
+				local size = ffi.C.WideCharToMultiByte(codePage, 0, buffer + first, count, nil, 0, nil, nil)
+				if size > 0 then
+					local out = ffi.new('char[?]', size)
+					ffi.C.WideCharToMultiByte(codePage, 0, buffer + first, count, out, size, nil, nil)
+					names[#names + 1] = { text = ffi.string(out, size), wide = false }
+				end
+			end
+		end)
+	end
+	return names
+end
+
+-- a minidump without the player's account name: each of its bytes becomes "x" where a path holds it (the byte length
+-- stays, so the file stays readable; security review, 2026-10-04: the module and folder paths named the account)
+function R.scrubDump(data)
+	for _, name in ipairs(accountNames()) do
+		local wide = name.wide
+		for _, variant in ipairs({ name.text, name.text:lower(), name.text:upper() }) do
+			local from = 1
+			while true do
+				local at = data:find(variant, from, true)
+				if not at then
+					break
+				end
+				local before = at > 1 and data:byte(at - (wide and 2 or 1)) or 0
+				local after = data:byte(at + #variant) or 0
+				-- only as a whole part of a path ("\name\", "/name/", "\name" at the end of a text)
+				if (before == 92 or before == 47) and (after == 92 or after == 47 or after == 0) then
+					local mask = wide and string.rep('x\0', #variant / 2) or string.rep('x', #variant)
+					data = data:sub(1, at - 1) .. mask .. data:sub(at + #variant)
+				end
+				from = at + #variant
+			end
+		end
+	end
+	return data
+end
+
 function R.buildCrash(crash)
 	local text = g_resources.readFileContents(CRASHES .. crash.name .. '.txt') or ''
 	local dump = ''
@@ -192,7 +283,7 @@ function R.buildCrash(crash)
 	if g_resources.fileExists(dumpFile) then
 		local data = g_resources.readFileContents(dumpFile)
 		if data and #data > 4 and #data <= MAX_DUMP and data:sub(1, 4) == 'MDMP' then
-			dump = base64.encode(data)
+			dump = base64.encode(R.scrubDump(data))
 		end
 	end
 	return R.build('crash', { crash = tail(text, MAX_CRASH), dump = dump, log = R.log(true) })
@@ -202,7 +293,8 @@ function R.buildClosed(session)
 	return R.build('closed', { session = { started = tonumber(session.started) or 0, reported = os.time() }, log = R.log(true) })
 end
 
--- sends one report: done(id) on success, done(nil, message) on failure (message: the server's own calm words, or ours)
+-- sends one report: done(id) on success, done(nil, message, retry) on failure (message: the server's own calm words, or
+-- ours; retry: the server could not take it now, so it is worth sending again later)
 function R.send(report, done)
 	local url = Services and Services.reports or ''
 	if url == '' then
@@ -219,7 +311,7 @@ function R.send(report, done)
 			done(data.id)
 		else
 			g_logger.warning('[reports] refused: ' .. tostring(data.errorMessage))
-			done(nil, tostring(data.errorMessage or ''))
+			done(nil, tostring(data.errorMessage or ''), data.retry == true)
 		end
 	end }
 end
@@ -243,7 +335,8 @@ local function keepPending(report)
 		json.encode(report))
 end
 
--- the ones waiting go again, quietly (the player said yes already); one the server refuses is dropped
+-- the ones waiting go again, quietly (the player said yes already); one the server refuses for good is dropped, one it
+-- could not take now waits again
 local function sendPending()
 	if not g_resources.directoryExists(PENDING_DIR) then
 		return
@@ -254,8 +347,8 @@ local function sendPending()
 			if not ok or type(report) ~= 'table' then
 				g_resources.deleteFile(PENDING .. file)
 			else
-				R.send(report, function(id, message)
-					if id or message then
+				R.send(report, function(id, message, retry)
+					if id or (message and not retry) then
 						g_resources.deleteFile(PENDING .. file)
 					end
 				end)
@@ -268,10 +361,11 @@ local function thanks(id)
 	say(tr('Report Sent'), tr('Thank you. Your report number is %s.\n\nIf you contact us about it, please mention this number.', id))
 end
 
-local function notSent(message, report)
-	if message and message ~= '' then
+local function notSent(message, report, retry)
+	if message and message ~= '' and not retry then
 		say(tr('Report Not Sent'), message)
 	else
+		-- (no answer, or the server is busy: a crash's files are gone by now, so the report itself waits)
 		keepPending(report)
 		say(tr('Report Not Sent'), tr('The report could not be sent now. The client will send it the next time it starts.'))
 	end
@@ -281,7 +375,7 @@ end
 local function offer(crash, closed)
 	local text
 	if crash then
-		text = tr('LunarisOT closed because of an error last time.\n\nSend a report so we can find and fix the cause? It holds what went wrong, the client\'s recent log, your client and Windows versions and your graphics card. Never your password.')
+		text = tr('LunarisOT closed because of an error last time.\n\nSend a report so we can find and fix the cause? It holds what went wrong, a small snapshot of the client at that moment, the client\'s recent log, your client and Windows versions and your graphics card. Never your password.')
 	else
 		text = tr('LunarisOT did not close normally last time.\n\nIf something went wrong, send a report so we can find and fix the cause. It holds the client\'s recent log, your client and Windows versions and your graphics card. Never your password.')
 	end
@@ -294,11 +388,11 @@ local function offer(crash, closed)
 		{ text = tr('Send Report'), enter = true, callback = function()
 			local report = crash and R.buildCrash(crash) or R.buildClosed(closed)
 			decided()
-			R.send(report, function(id, message)
+			R.send(report, function(id, message, retry)
 				if id then
 					thanks(id)
 				else
-					notSent(message, report)
+					notSent(message, report, retry)
 				end
 			end)
 		end },

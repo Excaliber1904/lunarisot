@@ -63,7 +63,8 @@ func (rl *IPRateLimiter) cleanupVisitors() {
 
 func (rl *IPRateLimiter) Limit() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		ip := c.ClientIP()
+		// (an IPv6 address counts by its /64: security review, 2026-10-04)
+		ip := AddressKey(c.ClientIP())
 
 		limiter := rl.getVisitor(ip)
 		if !limiter.Allow() {

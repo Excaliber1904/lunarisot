@@ -44,9 +44,15 @@ foreach ($kind in $folders.Keys) {
 			if ($line -match '^(\S+) ?(.*)$') { $facts[$Matches[1]] = $Matches[2] }
 		}
 	}
+	# the client's log, where it belongs (security review 2026-10-04: OTClient's narrow path lost the letters outside
+	# Latin-1, so no log was written there; our exe opens it by its Unicode path, c7-log-unicode-path.diff)
+	$logPath = Join-Path $client "$settings.log"
+	$facts['logWritten'] = if ((Test-Path -LiteralPath $logPath) -and (Get-Item -LiteralPath $logPath).Length -gt 0) { 'true' } else { 'false' }
 	$results[$kind] = $facts
 	Remove-Item -LiteralPath (Split-Path $client) -Recurse -Force
 }
+# (the release exe's narrow path can leave a stray folder named without those letters)
+Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
 $failed = 0
 foreach ($kind in $results.Keys) {
 	$facts = $results[$kind]
@@ -58,6 +64,14 @@ foreach ($kind in $results.Keys) {
 		if (-not $ok) { $failed++ }
 	}
 	foreach ($name in $info) { Write-Host ("  INFO {0} {1}" -f $name, $facts[$name]) }
+	# our exe writes its log in every folder; OTClient's release exe misses it outside Latin-1 (shown as INFO)
+	if ($Exe) {
+		$ok = $facts['logWritten'] -eq 'true'
+		Write-Host ("  {0} logWritten {1}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $facts['logWritten'])
+		if (-not $ok) { $failed++ }
+	} else {
+		Write-Host ("  INFO logWritten {0}" -f $facts['logWritten'])
+	}
 }
 if ($failed) { Write-Host "unicode-path ($which exe): $failed failed"; exit 1 }
 Write-Host "unicode-path ($which exe): all passed"

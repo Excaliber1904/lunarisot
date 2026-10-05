@@ -1,0 +1,26 @@
+{
+	"format": 1,
+	"releases": [
+		{
+			"id": "2026-11-14-beta",
+			"version": "1.0.0",
+			"date": "2026-11-14",
+			"title": "The Beta Opens",
+			"intro": "Welcome to the LunarisOT beta. The Lunaris Client keeps itself up to date, and this screen shows what each update brings.",
+			"sections": [
+				{
+					"kind": "added",
+					"items": [
+						{ "key": "self-update", "area": "Client", "text": "The client checks for updates each time it starts and installs them for you." },
+						{ "key": "whats-new", "area": "Client", "text": "What's New shows what an update changed. Open it again any time from the login screen or the Help page of Options." },
+						{ "key": "remember-me", "area": "Client", "text": "Remember Me on This Device lets this computer log you in without your password, for 30 days after its last use." },
+						{ "key": "report-a-problem", "area": "Client", "text": "Report a Problem, on the Help page of Options, sends us what went wrong and gives you a number to mention when you contact us." },
+						{ "key": "crash-question", "area": "Client", "text": "If the client closes because of an error, it asks at the next start whether to send us a report." },
+						{ "key": "repair-files", "area": "Client", "text": "Repair Files, at the bottom of Options, checks every client file and fetches any that are damaged or missing." }
+					]
+				}
+			],
+			"link": "/change-log?area=client"
+		}
+	]
+}

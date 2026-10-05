@@ -19,6 +19,7 @@ import (
 	"github.com/opentibiabr/login-server/src/database"
 	"github.com/opentibiabr/login-server/src/logger"
 	"github.com/opentibiabr/login-server/src/server"
+	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 )
 
@@ -34,6 +35,8 @@ type Api struct {
 	LuaConfigManager  *configs.LuaConfigManager
 	// LunarisOT (client launch chat, 2026-10-04): failed logins per address and per account (nil: none counted)
 	Failures *limiter.FailureLimiter
+	// LunarisOT (security review, 2026-10-04): the failed-login lines fail2ban reads (nil: none written)
+	FailLog *limiter.FailLog
 	// LunarisOT (client launch chat, 2026-10-04): the Lunaris Client's problem reports (client_report.go)
 	Reports *ReportDesk
 }
@@ -52,6 +55,7 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 	ipLimiter.Init()
 	_api.Failures = limiter.NewFailureLimiter()
 	go _api.Failures.Run()
+	_api.FailLog = &limiter.FailLog{Path: strings.TrimSpace(configs.GetEnvStr("FAILED_LOGINS_LOG", filepath.Join("logs", "failed-logins.log")))}
 	_api.Reports = NewReportDesk(reportsDir())
 	go func() {
 		for {
@@ -69,7 +73,7 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 	if err := _api.Router.SetTrustedProxies([]string{"127.0.0.1", "::1"}); err != nil {
 		logger.Error(fmt.Errorf("trusted proxies: %w", err))
 	}
-	_api.Router.Use(logger.LogRequest())
+	_api.Router.Use(requestLog())
 	_api.Router.Use(gin.Recovery())
 	_api.Router.Use(ipLimiter.Limit())
 	_api.ServerPath = strings.TrimSpace(configs.GetEnvStr("SERVER_PATH", ""))
@@ -159,6 +163,45 @@ func (_api *Api) Run(gConfigs configs.GlobalConfigs) error {
 
 func (_api *Api) GetName() string {
 	return "api"
+}
+
+// requestLog: upstream's request line (logger.LogRequest), with two changes (security review, 2026-10-04): a problem
+// report's line names no address (no report keeps its sender: PLAYER-REPORTS.md), and the path is written as safe
+// letters only (request text)
+func requestLog() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		path := c.Request.URL.Path
+		address := c.ClientIP()
+		if path == "/client-report" {
+			address = "-"
+		}
+		logger.WithFields(logrus.Fields{
+			"0": c.Writer.Status(),
+			"1": "web-server",
+			"2": fmt.Sprintf("%dms", time.Since(start).Milliseconds()),
+			"3": address,
+			"4": c.Request.Method,
+		}).Info(safePath(path))
+	}
+}
+
+// safePath keeps letters, digits and / . - _ of a path, cut at 64
+func safePath(path string) string {
+	var b strings.Builder
+	for i, r := range path {
+		if i >= 64 {
+			b.WriteString("...")
+			break
+		}
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || strings.ContainsRune("/.-_", r) {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('?')
+		}
+	}
+	return b.String()
 }
 
 func (_api *Api) initializeRoutes() {

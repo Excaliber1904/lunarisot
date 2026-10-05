@@ -46,6 +46,15 @@ if windows then
 	]])
 	fileApi = pcall(function() return C.CreateFileW and C.GetFileSizeEx and C.ReadFile and C.WriteFile and C.FlushFileBuffers end)
 end
+-- a file's size without opening it (WIN32_FILE_ATTRIBUTE_DATA: attributes, three FILETIMEs, size high, size low)
+local sizeApi = false
+if windows then
+	pcall(ffi.cdef, [[
+		typedef struct { uint32_t attributes; uint32_t times[6]; uint32_t sizeHigh; uint32_t sizeLow; } LUNARIS_FILE_DATA;
+		int GetFileAttributesExW(const uint16_t *name, int level, LUNARIS_FILE_DATA *data);
+	]])
+	sizeApi = pcall(function() return C.GetFileAttributesExW and ffi.sizeof('LUNARIS_FILE_DATA') == 36 end)
+end
 
 local function wide(s)
 	local n = C.MultiByteToWideChar(65001, 0, s, -1, nil, 0)
@@ -124,6 +133,19 @@ function LunarisFS.exists(path)
 		return true
 	end
 	return false
+end
+
+-- a file's size in bytes (nil when it is missing or a folder)
+function LunarisFS.size(path)
+	if sizeApi then
+		local data = ffi.new('LUNARIS_FILE_DATA')
+		if C.GetFileAttributesExW(wide(work .. path), 0, data) == 0 or bit.band(data.attributes, DIRECTORY) ~= 0 then
+			return nil
+		end
+		return data.sizeHigh * 4294967296 + data.sizeLow
+	end
+	local text = LunarisFS.read(path)
+	return text and #text or nil
 end
 
 function LunarisFS.isDir(path)
@@ -282,6 +304,31 @@ function LunarisFS.flushLog()
 	end
 end
 
+-- after an update's restart: the new process waits (10 s at most) until the old one has ended, so it never reads the
+-- settings, the session marks or the log while the old one still writes them (first of all, before the log is kept:
+-- security review, 2026-10-04). The old process ended on purpose: its session mark goes below.
+local restartedPid = nil
+local okWait, errWait = pcall(function()
+	local restart = LunarisFS.readTable(LunarisFS.root .. 'restart.lua')
+	if not restart then
+		return
+	end
+	LunarisFS.delete(LunarisFS.root .. 'restart.lua')
+	local pid = tonumber(restart.pid)
+	if windows and pid and pid > 0 and pid ~= g_platform.getProcessId() then
+		restartedPid = pid
+		local SYNCHRONIZE = 0x00100000
+		local handle = C.OpenProcess(SYNCHRONIZE, 0, pid)
+		if handle ~= nil then
+			C.WaitForSingleObject(handle, 10000)
+			C.CloseHandle(handle)
+		end
+	end
+end)
+if not okWait then
+	log('waiting for the old process failed: ' .. tostring(errWait), true)
+end
+
 -- the last session's log, kept as <name>.previous.log before this session's log starts over it (OTClient empties its
 -- log at every start): a report about that session sends it (modules/client_reports). Before the log is set up, so
 -- the file is not open yet.
@@ -326,7 +373,7 @@ local okSession, errSession = pcall(function()
 	local keep = {}
 	for _, s in ipairs(LunarisFS.readTable(SESSIONS) or {}) do
 		local pid, started = tonumber(type(s) == 'table' and s.pid), tonumber(type(s) == 'table' and s.started)
-		if pid and started then
+		if pid and started and pid ~= restartedPid then
 			if processAlive(pid) then
 				keep[#keep + 1] = s
 			elseif started >= booted then
@@ -409,28 +456,6 @@ function LunarisFS.applyJournal(journal)
 	LunarisFS.delete(root .. 'journal.lua')
 	log('update to serial ' .. tostring(journal.serial) .. ' in place (' .. #journal.files .. ' files)')
 	return true
-end
-
--- after an update's restart: the new process waits (10 s at most) until the old one has ended, so it never reads the
--- settings while the old one still writes them
-local okWait, errWait = pcall(function()
-	local restart = LunarisFS.readTable(LunarisFS.root .. 'restart.lua')
-	if not restart then
-		return
-	end
-	LunarisFS.delete(LunarisFS.root .. 'restart.lua')
-	local pid = tonumber(restart.pid)
-	if windows and pid and pid > 0 and pid ~= g_platform.getProcessId() then
-		local SYNCHRONIZE = 0x00100000
-		local handle = C.OpenProcess(SYNCHRONIZE, 0, pid)
-		if handle ~= nil then
-			C.WaitForSingleObject(handle, 10000)
-			C.CloseHandle(handle)
-		end
-	end
-end)
-if not okWait then
-	log('waiting for the old process failed: ' .. tostring(errWait), true)
 end
 
 -- at the start: a journal left behind is finished now

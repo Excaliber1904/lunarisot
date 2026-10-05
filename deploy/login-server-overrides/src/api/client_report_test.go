@@ -128,6 +128,7 @@ func TestClientReportRefusesBadOnes(t *testing.T) {
 		assert.Equal(t, float64(200), answer["status"], name)
 		assert.Nil(t, answer["ok"], name)
 		assert.NotEmpty(t, answer["errorMessage"], name)
+		assert.Nil(t, answer["retry"], name+": not worth sending again")
 	}
 	// over the request's size: refused before it is read
 	answer := postReport(router, bytes.Repeat([]byte("a"), maxReportBodyBytes+1), "192.0.2.21")
@@ -177,8 +178,15 @@ func TestClientReportPruneKeepsNinetyDays(t *testing.T) {
 	for _, name := range []string{"2026-06-01", "2026-07-06", "2026-07-07", "2026-10-04"} {
 		assert.NoError(t, os.MkdirAll(filepath.Join(desk.Dir, name), 0o750))
 	}
-	for _, name := range []string{"index-2026-05.tsv", "index-2026-06.tsv", "index-2026-10.tsv", "notes.txt"} {
-		assert.NoError(t, os.WriteFile(filepath.Join(desk.Dir, name), []byte("x"), 0o640))
+	line := func(day, id string) string { return day + "T10:00:00Z\t" + id + "\tproblem\t-\tproblem\t-\tsome words\n" }
+	for name, content := range map[string]string{
+		"index-2026-05.tsv": line("2026-05-10", "LR-AAAAAA"),
+		"index-2026-06.tsv": line("2026-06-30", "LR-BBBBBB"),
+		"index-2026-07.tsv": line("2026-07-06", "LR-CCCCCC") + line("2026-07-07", "LR-DDDDDD"),
+		"index-2026-10.tsv": line("2026-10-04", "LR-EEEEEE"),
+		"notes.txt":         "x",
+	} {
+		assert.NoError(t, os.WriteFile(filepath.Join(desk.Dir, name), []byte(content), 0o640))
 	}
 	desk.Prune(time.Date(2026, 10, 5, 12, 0, 0, 0, time.UTC))
 	exists := func(name string) bool { _, err := os.Stat(filepath.Join(desk.Dir, name)); return err == nil }
@@ -186,10 +194,88 @@ func TestClientReportPruneKeepsNinetyDays(t *testing.T) {
 	assert.False(t, exists("2026-07-06"))
 	assert.True(t, exists("2026-07-07"))
 	assert.True(t, exists("2026-10-04"))
-	assert.False(t, exists("index-2026-05.tsv"))
-	assert.True(t, exists("index-2026-06.tsv"))
+	assert.False(t, exists("index-2026-05.tsv"), "every line older than 90 days: the file goes")
+	assert.False(t, exists("index-2026-06.tsv"))
+	july, err := os.ReadFile(filepath.Join(desk.Dir, "index-2026-07.tsv"))
+	assert.NoError(t, err)
+	assert.Equal(t, line("2026-07-07", "LR-DDDDDD"), string(july), "the players' words go with their report after 90 days")
 	assert.True(t, exists("index-2026-10.tsv"))
 	assert.True(t, exists("notes.txt"))
+}
+
+// security review 2026-10-04: what reaches the index (and the staff's Discord through the health check) is safe text
+func TestClientReportIndexIsSafeText(t *testing.T) {
+	desk, router := newTestDesk(t)
+	crash := "LunarisOT crash report 1\nreason: x\naddress: \x1b]8;;https://evil.example\x07click\nframes:\n  0 ntdll.dll+0x10\n"
+	answer := postReport(router, reportBody(t, map[string]interface{}{
+		"kind": "crash", "text": "", "crash": crash,
+		"client": map[string]string{"build": "[Download symbols](https://evil.example/x)"},
+	}), "192.0.2.50")
+	assert.Equal(t, true, answer["ok"])
+	index, err := os.ReadFile(filepath.Join(desk.Dir, "index-2026-10.tsv"))
+	assert.NoError(t, err)
+	fields := strings.Split(strings.TrimRight(string(index), "\n"), "\t")
+	assert.Len(t, fields, 7)
+	assert.Equal(t, "Download symbolshttpsevil.examplex", fields[3], "the build keeps letters, digits, space and . + - _")
+	assert.Equal(t, "unknown", fields[5], "a place that is not module+0x... is 'unknown'")
+	assert.Equal(t, "-", fields[6], "an empty column is '-'")
+	assert.NotRegexp(t, regexp.MustCompile(`[\x00-\x08\x0b-\x1f\x7f\[\]()]`), string(index))
+
+	assert.Equal(t, "LunarisClient.exe+0x1a2b", safePlace("LunarisClient.exe+0x1a2b"))
+	assert.Equal(t, "0x7ff6a1b2", safePlace("0x7ff6a1b2"))
+	assert.Equal(t, "unknown", safePlace("[x](https://e)"))
+	assert.Equal(t, "a\tb\nc", cleanText("a\tb\nc\u009b\xe2\x80\xae\x1b"), "C1 controls and right-to-left marks go too")
+}
+
+func TestClientReportKeepsOnlyTheSessionTimes(t *testing.T) {
+	desk, router := newTestDesk(t)
+	answer := postReport(router, reportBody(t, map[string]interface{}{
+		"kind": "closed", "text": "",
+		"session": map[string]int64{"started": 1790000000, "reported": 1790000100, strings.Repeat("<", 5000): 1, "later": 99999999999},
+	}), "192.0.2.51")
+	id := answer["id"].(string)
+	data, err := os.ReadFile(filepath.Join(desk.Dir, "2026-10-04", id+".json"))
+	assert.NoError(t, err)
+	var stored storedReport
+	assert.NoError(t, json.Unmarshal(data, &stored))
+	assert.Equal(t, map[string]int64{"started": 1790000000, "reported": 1790000100}, stored.Session)
+	assert.Less(t, len(data), 4000, "an unknown key is not stored")
+}
+
+func TestClientReportStoresTextWithoutEscapingMarks(t *testing.T) {
+	desk, router := newTestDesk(t)
+	answer := postReport(router, reportBody(t, map[string]interface{}{"text": "the <Depot> & the <Inbox> windows"}), "192.0.2.52")
+	data, err := os.ReadFile(filepath.Join(desk.Dir, "2026-10-04", answer["id"].(string)+".json"))
+	assert.NoError(t, err)
+	assert.Contains(t, string(data), "the <Depot> & the <Inbox> windows", "< > & take one letter each, not six")
+}
+
+func TestClientReportDiskLimits(t *testing.T) {
+	desk, router := newTestDesk(t)
+	desk.freeShare = func(string) (float64, bool) { return 0.10, true }
+	busy := postReport(router, reportBody(t, nil), "192.0.2.60")
+	assert.Equal(t, reportBusyMessage, busy["errorMessage"], "under 15% free: none")
+	assert.Equal(t, true, busy["retry"], "the client keeps it and sends it at its next start")
+	desk.freeShare = func(string) (float64, bool) { return 0.5, true }
+	assert.Equal(t, true, postReport(router, reportBody(t, nil), "192.0.2.60")["ok"])
+
+	desk.dayBytes = reportsBytesPerDay - 1000
+	assert.Equal(t, reportBusyMessage, postReport(router, reportBody(t, nil), "192.0.2.61")["errorMessage"], "the day's bytes")
+	desk.dayBytes = 0
+	desk.totalBytes = reportsMaxTotalBytes - 1000
+	assert.Equal(t, reportBusyMessage, postReport(router, reportBody(t, nil), "192.0.2.62")["errorMessage"], "the folder's bytes")
+	desk.Prune(desk.now())
+	assert.Equal(t, true, postReport(router, reportBody(t, nil), "192.0.2.62")["ok"], "measured again every hour")
+}
+
+func TestClientReportCountsAnIPv6Slash64AsOneAddress(t *testing.T) {
+	_, router := newTestDesk(t)
+	for i := 1; i <= addressBurstLimit; i++ {
+		assert.Equal(t, true, postReport(router, reportBody(t, nil), "["+"2001:db8:5:6::"+string(rune('0'+i))+"]")["ok"])
+	}
+	answer := postReport(router, reportBody(t, nil), "[2001:db8:5:6:ffff::1]")
+	assert.Equal(t, reportTooManyMessage, answer["errorMessage"])
+	assert.Equal(t, true, postReport(router, reportBody(t, nil), "[2001:db8:5:7::1]")["ok"], "the next /64 is another address")
 }
 
 func TestClientReportSignatureWithoutOurFrame(t *testing.T) {

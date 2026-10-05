@@ -35,9 +35,15 @@ switch ((int)$_SERVER['SERVER_PORT']) {
 		header('Content-Type: application/json');
 		echo '{"gamingyoutubestreams":0,"playersonline":3,"twitchstreams":0}';
 		break;
-	case 18083: // the staff webhook
+	case 18083: // the staff webhook (like Discord: JSON it can't read, or a raw control letter in it, is refused with 400)
 		if (is_file("$flags/discord.down")) { http_response_code(500); break; }
-		file_put_contents("$flags/posts.txt", file_get_contents('php://input') . "\n", FILE_APPEND);
+		$body = file_get_contents('php://input');
+		if (is_file("$flags/discord.refuse") || !is_array(json_decode($body, true))) {
+			file_put_contents("$flags/refused.txt", $body . "\n", FILE_APPEND);
+			http_response_code(400);
+			break;
+		}
+		file_put_contents("$flags/posts.txt", $body . "\n", FILE_APPEND);
 		http_response_code(204);
 		break;
 	default: // the game ports: anything listening will do
@@ -268,6 +274,27 @@ run
 check "$(ok test "$(posts)" -eq $((n + 3)))" '... not again for 24 hours'
 st="$(bash "$HC" --status)"
 check "$(ok grep -q '^ok     client reports: 6 in the last 24 hours' <<<"$st")" 'reports: --status counts them'
+# security review 2026-10-04: a report's text can't break the post (a control letter, an empty column)
+n="$(posts)"
+printf '%s\tLR-KKKKKK\tcrash\t2026-10-04 abc123\tcrash-kkkkkkkkkk\t\033]8;;https://evil.example\007x\t-\n' "$(iso $(($(date +%s) + 10)))" >> "$IDX"
+run
+check "$(ok test "$(posts)" -eq $((n + 1)))" 'reports: a control letter in a report'"'"'s place still makes a post Discord takes'
+check "$(ok bash -c "! grep -q \$'\\033' \"\$0\"" "$FLAGS/posts.txt")" '... and no control letter reaches Discord'
+printf '%s\tLR-GGGGGG\tcrash\t\tcrash-gggggggggg\tLunarisClient.exe+0x77\t-\n' "$(iso $(($(date +%s) + 11)))" >> "$IDX"
+run
+check "$(ok grep -q 'report LR-GGGGGG, build unknown, at LunarisClient.exe+0x77' <<<"$(lastpost)")" 'reports: an empty build column stays a column'
+for i in 1 2 3 4 5 6 7; do report $((11 + i)) "LR-HHHHH$i" crash "crash-hhhhhhhhh$i" "LunarisClient.exe+0x$i"; done
+run
+check "$(ok test "$(posts)" -eq $((n + 3)))" 'reports: seven new kinds at once: one post'
+check "$(ok bash -c "test \$(grep -o 'New kind of client crash' <<<\"\$0\" | wc -l) -eq 5 && grep -q 'and 2 more new kinds of client crash' <<<\"\$0\"" "$(lastpost)")" '... naming five, counting the rest'
+touch "$FLAGS/discord.refuse"
+report 20 LR-JJJJJJ crash crash-jjjjjjjjjj 'LunarisClient.exe+0x99'
+run
+check "$(ok grep -q 'Discord refused the post (400): not tried again' "$T/health.log")" 'reports: a post Discord refuses is logged'
+refused="$(grep -c . "$FLAGS/refused.txt")"
+run
+check "$(ok test "$(grep -c . "$FLAGS/refused.txt")" -eq "$refused")" '... and not sent again every minute (later alerts are not held back)'
+rm -f "$FLAGS/discord.refuse"
 unset TIBIAOT_REPORTS_DIR
 
 # ======================================================================== without a webhook, and with a wrong one

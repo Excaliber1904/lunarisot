@@ -72,13 +72,27 @@ check "$(ok has 'LOGIN_IP=127.0.0.1')" 'the login server listens on 127.0.0.1 (n
 check "$(ok bash -c "grep -q '^\[sshd\]' <<<\"\$0\" && grep -q '^\[nginx-limit-req\]' <<<\"\$0\"" "$src")" 'fail2ban: the SSH jail and the nginx rate-limit jail'
 check "$(ok has 'logpath = /var/log/nginx/error.log')" "fail2ban: the nginx jail reads nginx's error log (the rate-limit lines)"
 check "$(ok has 'systemctl restart fail2ban || warn')" "fail2ban: a jail that can't start warns instead of stopping the install"
-# the game login's failed logins (client launch chat, 2026-10-04): the login server's own lines, the game ports too
-check "$(ok bash -c "grep -q '^\[tibiaot-login\]' <<<\"\$0\"" "$src")" 'fail2ban: a jail for failed game logins'
-check "$(ok has 'logpath = /opt/tibiaot/login-server/logs/login-server.txt')" "fail2ban: it reads the login server's log (ENV_LOG_FILE)"
-check "$(ok has 'port = http,https,7171,7172')" 'fail2ban: a banned address loses the game ports too'
-check "$(ok has 'failregex = (?:Failed login|Login refused) from \[<HOST>\]:')" "fail2ban: the filter matches the login server's lines"
-logline='Oct  4 12:00:00.000 [WARN] Failed login from [203.0.113.7]: wrong e-mail or password (account key 1a2b3c4d)'
-check "$(ok bash -c "grep -qE 'Failed login from \[[0-9.]+\]:' <<<\"\$0\" && ! grep -qiE '@|password:' <<<\"\$0\"" "$logline")" 'the line it reads names the address, never an e-mail'
+# the game login's failed logins (client launch chat, 2026-10-04; security review 2026-10-04): the login server's own
+# file of failed logins (no request text in it), the website ports only, Cloudflare never banned
+jail="$(sed -n '/^\[tibiaot-login\]/,/^EOF/p' "$INSTALL")"
+check "$(ok test -n "$jail")" 'fail2ban: a jail for failed game logins'
+check "$(ok grep -qF 'logpath = $BASE/login-server/logs/failed-logins.log' <<<"$jail")" "fail2ban: it reads the login server's own failed-login file (FAILED_LOGINS_LOG)"
+check "$(ok has 'FAILED_LOGINS_LOG=logs/failed-logins.log')" '... the file the login server writes (.env)'
+check "$(ok grep -qx 'port = http,https' <<<"$jail")" 'fail2ban: a ban takes the website and the login, never the game ports'
+check "$(ok grep -qx 'findtime = 1h' <<<"$jail")" '... 20 failed logins in an hour (the login server makes them wait first)'
+check "$(ok grep -qF 'ignoreip = 127.0.0.1/8 ::1 $(cloudflare_ranges' <<<"$jail")" "... never this computer or Cloudflare's ranges"
+check "$(ok has 'failregex = ^\s*failed-login <HOST>\s*$')" 'fail2ban: the filter matches only the failed-login lines, from the start of the line'
+check "$(ok has 'datepattern = {^LN-BEG}%%Y-%%m-%%d %%H:%%M:%%S')" '... with their date at the start'
+check "$(ok bash -c "! grep -qE 'failregex = .*(Failed login|Login refused)' <<<\"\$0\"" "$src")" '... and never the main log'"'"'s text'
+# the filter as fail2ban applies it: the date cut off, then the rule on the rest (<HOST> an address)
+rule='^\s*failed-login ([0-9a-fA-F:.]+)\s*$'
+for line in '2026-10-04 19:14:06 failed-login 203.0.113.7' '2026-10-04 19:14:06 failed-login 2001:db8::7'; do
+	check "$(ok grep -qE "$rule" <<<"${line:19}")" "the rule reads '$line'"
+done
+check "$(ok bash -c "! grep -qE \"\$1\" <<<' x Failed login from [198.51.100.23]: x'" _ "$rule")" "... and not a line made of request text"
+check "$(ok has '|| install -o tibiaot -g tibiaot -m 640 /dev/null "$BASE/login-server/logs/failed-logins.log"')" "fail2ban: the file exists before fail2ban starts (a missing one stops the jail)"
+check "$(ok has '$BASE/login-server/logs/login-server.txt $BASE/login-server/logs/failed-logins.log {')" 'the login server'"'"'s logs are rotated (4 weeks)'
+check "$(ok bash -c "sed -n '/location = \/client-report {/,/}/p' \"\$0\" | grep -q 'access_log off;'" "$INSTALL")" 'nginx: no access log line for a problem report (no sender address kept)'
 check "$(ok has 'APT::Periodic::Unattended-Upgrade "1";')" 'security updates every day (unattended-upgrades)'
 # shellcheck disable=SC2016 # needrestart's Perl line, matched as it is
 check "$(ok has '$nrconf{override_rc}{qr(^tibiaot-canary)} = 0;')" 'needrestart never restarts the game server in the middle of the day'

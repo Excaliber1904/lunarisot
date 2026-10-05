@@ -40,6 +40,8 @@ param(
 	# any other is "stable" with <WebsiteUrl>/files/update/. Plain http:// only to this computer, for the test channel
 	[ValidateSet('', 'stable', 'test')][string]$Channel = '',
 	[string]$UpdateUrl = '',
+	# the update keys this build trusts (default: stable-a and stable-b, or test); a takeover by the spare names its own
+	[string[]]$Trust = @(),
 	# our own exe (deploy\ltc\build-otc.ps1, D73) in place of the OTClient release's otclient_gl_x64.exe, which stays the
 	# default and the rollback (D65)
 	[string]$Exe = ''
@@ -80,6 +82,12 @@ if ($Exe) {
 	}
 } else {
 	Copy-Item "$tmp\win\otclient_gl_x64.exe" "$stage\LunarisClient.exe"
+}
+# a client for players (a login that is not this computer's) carries our own exe, never the OTClient release's: that
+# one has no crash reports, no Windows-protected Remember Me and none of our C++ fixes (security review, 2026-10-04)
+$forPlayers = $LoginUrl -notmatch '^https?://(127\.0\.0\.1|localhost)[:/]'
+if ($forPlayers -and $SettingsName -eq 'lunarisclient' -and (Get-Item "$stage\LunarisClient.exe").VersionInfo.CompanyName -ne 'LunarisOT') {
+	throw 'a players'' client needs our own exe: give -Exe C:\ltcb\bin\otclient_gl_x64.exe (deploy\ltc\build-otc.ps1)'
 }
 [IO.Compression.ZipFile]::ExtractToDirectory($androidZip, "$tmp\android")
 $apk = [IO.Compression.ZipFile]::OpenRead("$tmp\android\app-release.apk")
@@ -237,7 +245,14 @@ if ($UpdateUrl -and $UpdateUrl -notmatch '^https://' -and -not ($Channel -eq 'te
 	throw '-UpdateUrl must be https:// (plain http:// only to this computer, for the test channel)'
 }
 $updateKeyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
-$trustedNames = if ($Channel -eq 'stable') { @('stable-a', 'stable-b') } else { @('test') }
+# -Trust: the keys this build trusts, in place of stable-a and stable-b; after a takeover by the spare the keys folder's
+# stable-trust.txt names them for every build (deploy/ltc/UPDATE-KEYS.md)
+$trustFile = Join-Path $updateKeyDir 'stable-trust.txt'
+if (-not $Trust.Count -and $Channel -eq 'stable' -and (Test-Path $trustFile)) { $Trust = @((Get-Content $trustFile -Raw).Trim()) }
+$trustedNames = if ($Trust.Count) { @($Trust | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } elseif ($Channel -eq 'stable') { @('stable-a', 'stable-b') } else { @('test') }
+foreach ($keyName in $trustedNames) {
+	if ($keyName -notmatch '^(stable-[a-z]|test(-[a-z])?)$' -or (($Channel -eq 'stable') -ne ($keyName -like 'stable-*'))) { throw "-Trust ${keyName}: not a key of the $Channel channel" }
+}
 $keyEntries = @()
 foreach ($keyName in $trustedNames) {
 	$pubFile = Join-Path $updateKeyDir "$keyName.pub.txt"

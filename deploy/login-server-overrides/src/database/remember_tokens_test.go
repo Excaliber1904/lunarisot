@@ -74,11 +74,67 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow)
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
 	assert.NoError(t, err)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 	assert.Equal(t, HashToken(token), inserted.value, "only the token's SHA-256 is stored")
 	assert.NoError(t, mock.ExpectationsWereMet(), "the two least recently used devices of 11 go: 10 with the new one")
+}
+
+// security review 2026-10-04: a password changed between the login's check and the token makes no token
+func TestCreateRememberTokenRefusedWhenThePasswordChangedDuringTheLogin(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("b1b3773a05c0ed0176787a4f1574ff0075f7521e"))
+	mock.ExpectRollback()
+
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
+	assert.ErrorIs(t, err, ErrPasswordChangedDuringLogin)
+	assert.Empty(t, token)
+	assert.NoError(t, mock.ExpectationsWereMet(), "nothing inserted")
+}
+
+func TestCreateSessionChecksThePasswordInOneTransaction(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		current string
+		made    bool
+	}{
+		{"the password is still the one checked", "7C4A8D09CA3762AF61E59520943DC26494F8941B", true},
+		{"the password changed during the login", "b1b3773a05c0ed0176787a4f1574ff0075f7521e", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+				WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tc.current))
+			if tc.made {
+				mock.ExpectExec(q("INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)")).
+					WithArgs(sqlmock.AnyArg(), uint32(7), sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(0, 1))
+				mock.ExpectCommit()
+			} else {
+				mock.ExpectRollback()
+			}
+
+			acc := &Account{ID: 7, AuthHash: tokenPasswordHash}
+			key, err := acc.CreateSession(context.Background(), db)
+			if tc.made {
+				assert.NoError(t, err)
+				assert.Regexp(t, `^[0-9a-f]{64}$`, key)
+			} else {
+				assert.Error(t, err)
+				assert.Empty(t, key)
+			}
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
 }
 
 func TestUseRememberTokenRotates(t *testing.T) {
@@ -102,6 +158,7 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, uint32(7), acc.ID)
 	assert.Equal(t, "hero@example.com", acc.Email)
+	assert.Equal(t, tokenPasswordHash, acc.AuthHash, "its game session is checked against the password hash read here")
 	assert.Regexp(t, `^[0-9a-f]{64}$`, next)
 	assert.NotEqual(t, token, next)
 	assert.Equal(t, HashToken(next), newID.value)
@@ -172,10 +229,11 @@ func TestUseRememberTokenReplacedOneEndsTheDevice(t *testing.T) {
 			mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(oldHash).
 				WillReturnRows(tokenRowFor("current-hash", tc.previousUntil, tc.previousIP, tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
 			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs("chain-of-hero").WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 2))
 			mock.ExpectCommit()
 
 			acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", old, tc.ip, tokenNow)
-			assert.ErrorIs(t, err, ErrRememberTokenReused)
+			assert.ErrorIs(t, err, ErrRememberTokenReused, "the device's tokens end, and the account's game sessions too")
 			assert.Equal(t, uint32(7), acc.ID, "the account is named in the log")
 			assert.Empty(t, next)
 			assert.NoError(t, mock.ExpectationsWereMet())

@@ -11,14 +11,18 @@
 #   swapped    a file in the feed that is not the signed one: refused after three tries, nothing replaced
 #   update     the same release with the right file: applied
 #   resume     a half-written staged file from a cut-off download: downloaded again, applied
+#   stall      a download that goes quiet: stopped after 20 s without progress and tried again; the update applies
 #   powercut   a journal left half-swapped (the client stopped mid-swap): finished at the next start, before anything
 #   lock       a start that stopped during the last check: this check is skipped once
+#   spare      a release signed with the build's second trusted key is taken (the spare key taking over; two keys in
+#              one session is also what showed OpenSSL's shared RSA table: rsa.lua, feasibility/rsa-test.ps1)
 #   required   a required release that cannot install: the client stops with the Downloads page, plays nothing
 # Signs test releases with the "test" key (players' clients never trust it) and throwaway keys; never prints a key.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\update-run.ps1 -Client deploy\out\update-test\LunarisClient
 #     [-Feed deploy\out\update-test-feed] [-Port 8099] [-Only none,forged,...]
 # The client must be a test build for this feed (build-ltc.ps1 -Channel test -UpdateUrl http://127.0.0.1:8099/) with a
-# baseline (release-update.ps1 -Baseline); the feed holds its release.
+# baseline (release-update.ps1 -Baseline -Releases none: with notes, What's New waits for Continue); the feed holds its
+# release.
 param([Parameter(Mandatory = $true)][string]$Client, [string]$Feed = '', [int]$Port = 8099, [string[]]$Only = @())
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
@@ -38,12 +42,32 @@ $failed = 0
 function Check([bool]$ok, [string]$text) { if ($ok) { Write-Host "PASS $text" } else { Write-Host "FAIL $text"; $script:failed++ } }
 function Want([string]$name) { return $Only.Count -eq 0 -or $Only -contains $name }
 
-# --- the feed server (PHP's built-in one, static files)
+# --- the feed server (PHP's built-in one, static files; its router makes one object go quiet when the feed's
+#     stall.txt names it: the first bytes, then nothing for 30 s)
 function Test-Feed { try { (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$Port/test/release.json" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
 $server = $null
+$router = Join-Path ([IO.Path]::GetTempPath()) 'lunaris-feed-router.php'
+[IO.File]::WriteAllText($router, @'
+<?php
+$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$flag = $_SERVER['DOCUMENT_ROOT'] . '/stall.txt';
+if (is_file($flag) && trim(file_get_contents($flag)) === $uri && is_file($_SERVER['DOCUMENT_ROOT'] . $uri)) {
+	unlink($flag);
+	$data = file_get_contents($_SERVER['DOCUMENT_ROOT'] . $uri);
+	header('Content-Type: application/octet-stream');
+	header('Content-Length: ' . strlen($data));
+	while (ob_get_level() > 0) { ob_end_flush(); }
+	echo substr($data, 0, 64);
+	flush();
+	set_time_limit(0);
+	sleep(30);
+	exit;
+}
+return false;
+'@, (New-Object Text.UTF8Encoding $false))
 function Start-Feed {
 	if (Test-Feed) { return }
-	$script:server = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList '-S', "127.0.0.1:$Port", '-t', "`"$Feed`"" -WindowStyle Hidden -PassThru `
+	$script:server = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList '-S', "127.0.0.1:$Port", '-t', "`"$Feed`"", "`"$router`"" -WindowStyle Hidden -PassThru `
 		-RedirectStandardOutput "$R\logs\update-feed.out.txt" -RedirectStandardError "$R\logs\update-feed.err.txt"
 	for ($i = 0; $i -lt 20 -and -not (Test-Feed); $i++) { Start-Sleep -Milliseconds 250 }
 }
@@ -71,9 +95,9 @@ $testSigner = Get-TestSigner
 $throwaway = New-Object System.Security.Cryptography.RSACng(3072)
 
 # --- the client
-function Read-Log {
-	if (-not (Test-Path $logFile)) { return '' }
-	$fs = [IO.File]::Open($logFile, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+function Read-Log([string]$path = $logFile) {
+	if (-not (Test-Path $path)) { return '' }
+	$fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
 	try { return (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
 }
 function Get-InstalledSerial {
@@ -250,10 +274,63 @@ try {
 		# the feed's release is older than the client now: the suite's own next release goes above it
 	}
 
+	if (Want 'stall') {
+		# a download that goes quiet (security review, 2026-10-04): the feed sends the first bytes of the changed file, then
+		# nothing for 30 s; the client stops it after 20 s without progress and tries again, and the update applies (the
+		# first run of this case found the 20 s never came: OTClient reports progress every 100 ms, data or not). The file
+		# is made big, 3 MB of OTML comment lines, so its own time limit, a second per 64 KiB, is longer than the 20 s, and
+		# the feed's closing the quiet answer at 30 s comes after the retry
+		$cur = Get-InstalledSerial
+		$fBytes = $utf8.GetBytes(([IO.File]::ReadAllText($targetFile)) + "// stall F`n" + (('// ' + ('x' * 1021) + "`n") * 3072))
+		$fHash = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($fBytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+		[IO.File]::WriteAllBytes("$Feed\objects\$fHash", $fBytes)
+		$fList = [IO.File]::ReadAllText("$Feed\lists\$($goodPayload.lists.core.sha256).json") | ConvertFrom-Json
+		foreach ($e in $fList.files) { if ($e.p -eq $target.p) { $e.h = $fHash; $e.s = $fBytes.Length } }
+		$fb = $utf8.GetBytes('{"files":[' + (($fList.files | ForEach-Object { '{"p":"' + $_.p + '","s":' + $_.s + ',"h":"' + $_.h + '"}' }) -join ',') + ']}')
+		$fh = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($fb) | ForEach-Object { $_.ToString('x2') }) -join ''
+		[IO.File]::WriteAllBytes("$Feed\lists\$fh.json", $fb)
+		$pF = $goodPayload | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+		$pF.serial = $cur + 7
+		$pF.lists.core.sha256 = $fh; $pF.lists.core.size = $fb.Length
+		Set-Release (New-Envelope ($utf8.GetBytes(($pF | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test')
+		[IO.File]::WriteAllText("$Feed\stall.txt", "/objects/$fHash")
+		$log = Invoke-Client 50
+		# (the update's restart keeps the first session's log, the one with the retry, as <name>.previous.log)
+		$log += Read-Log "$Client\$compact.previous.log"
+		Check ($log.Contains('a download made no progress for 20 seconds: tried again') -and (Get-FileHash $targetFile -Algorithm SHA256).Hash.ToLower() -eq $fHash -and (Get-InstalledSerial) -eq ($cur + 7)) 'stall: a download that went quiet is stopped after 20 s and tried again; the update applies'
+		if (Test-Path "$Feed\stall.txt") { Remove-Item "$Feed\stall.txt" }
+	}
+
 	if (Want 'lock') {
 		[IO.File]::WriteAllText("$Client\.lunaris-update\check.lock", 'started')
 		$log = Invoke-Client 10
 		Check ($log.Contains('the last start stopped during an update check: skipped this time') -and -not (Test-Path "$Client\.lunaris-update\check.lock") -and $log.Contains('modules loaded')) 'lock: a start that stopped during the last check skips one check, then plays'
+	}
+
+	if (Want 'spare') {
+		# the spare key taking over (brief A and Security 1: a lost or leaked key is replaced by an update signed with the
+		# other): a build trusts two keys, and a release signed with the second is taken like one signed with the first.
+		# This test build trusts the test key alone, so for this case its keys file also trusts the throwaway key, as
+		# 'spare' (the file is put back after)
+		$keysFile = "$Client\modules\client_launch\keys.lua"
+		$keysBefore = [IO.File]::ReadAllText($keysFile)
+		try {
+			$pub = $throwaway.ExportParameters($false)
+			$hex = ($pub.Modulus | ForEach-Object { $_.ToString('X2') }) -join ''
+			$le = [byte[]]$pub.Modulus.Clone(); [Array]::Reverse($le)
+			$dec = (New-Object System.Numerics.BigInteger (, [byte[]]($le + [byte]0))).ToString()
+			if (-not $keysBefore.Contains("  trusted = {`n")) { throw "the keys file's layout changed" }
+			[IO.File]::WriteAllText($keysFile, $keysBefore.Replace("  trusted = {`n", "  trusted = {`n    ['spare'] = { hex = '$hex', decimal = '$dec', fingerprint = 'update-run-spare' },`n"), $utf8)
+			$cur = Get-InstalledSerial
+			$payload = Get-Payload (Get-Release)
+			$payload.serial = $cur + 30
+			Set-Release (New-Envelope ($utf8.GetBytes(($payload | ConvertTo-Json -Depth 12 -Compress))) $throwaway 'spare')
+			$log = Invoke-Client
+			Check ($log.Contains('modules loaded') -and (Get-InstalledSerial) -eq ($cur + 30)) 'spare: a release signed with the second trusted key is taken (the spare key taking over)'
+		} finally {
+			[IO.File]::WriteAllText($keysFile, $keysBefore, $utf8)
+			Set-Release $good
+		}
 	}
 
 	if (Want 'required') {

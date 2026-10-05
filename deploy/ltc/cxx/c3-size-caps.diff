@@ -1,8 +1,8 @@
 diff --git a/src/framework/net/protocolhttp.cpp b/src/framework/net/protocolhttp.cpp
-index aa7c3a6..bc025b8 100644
+index 24ea0d0..4cf4ef3 100644
 --- a/src/framework/net/protocolhttp.cpp
 +++ b/src/framework/net/protocolhttp.cpp
-@@ -281,7 +281,7 @@ void Http::onFetchError(emscripten_fetch_t* fetch)
+@@ -282,7 +282,7 @@ void Http::onFetchError(emscripten_fetch_t* fetch)
          context->http->completeFetch(context, fetch, {});
  }
  
@@ -11,7 +11,7 @@ index aa7c3a6..bc025b8 100644
  {
      if (!timeout)
          timeout = 2;
-@@ -388,7 +388,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+@@ -389,7 +389,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
      return operationId;
  }
  
@@ -20,7 +20,7 @@ index aa7c3a6..bc025b8 100644
  {
      if (!timeout)
          timeout = 2;
-@@ -758,7 +758,57 @@ void Http::terminate()
+@@ -774,7 +774,60 @@ void Http::terminate()
      ix::uninitNetSystem();
  }
  
@@ -32,6 +32,9 @@ index aa7c3a6..bc025b8 100644
 +    // player's memory before Lua saw a byte. The body is now collected here, through IX's chunk callback (which also
 +    // leaves gzip off), and a stated length above the cap is refused at its first bytes.
 +    constexpr size_t s_defaultMaxBytes = 128u * 1024u * 1024u;
++    // the whole answer's time when the caller sets none (g_http.setEnableTimeOutOnReadWrite off); a post's grows with
++    // its size (a crash report's minidump on a slow line)
++    constexpr int s_defaultTransferSeconds = 60;
 +
 +    struct CappedBody
 +    {
@@ -79,7 +82,7 @@ index aa7c3a6..bc025b8 100644
  {
      if (!timeout)
          timeout = 2;
-@@ -792,18 +842,19 @@ int Http::get(const std::string& url, int timeout)
+@@ -808,18 +861,19 @@ int Http::get(const std::string& url, int timeout)
          });
          return true;
      };
@@ -103,7 +106,16 @@ index aa7c3a6..bc025b8 100644
          result->error = error;
          body = result->response;
          unregisterOperation(operationId);
-@@ -874,18 +925,19 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+@@ -863,6 +917,8 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+     result->postData = data;
+ 
+     auto request = buildRequest(url, ix::HttpClient::kPost, timeout);
++    if (!m_enable_time_out_on_read_write) // Lunaris Client (c3-size-caps.diff): 16 KiB a second at least
++        request->transferTimeout = std::max(request->transferTimeout, s_defaultTransferSeconds + static_cast<int>(data.size() / (16 * 1024)));
+     request->body = data;
+     request->extraHeaders["Accept"] = "*/*";
+     request->extraHeaders["Connection"] = "close";
+@@ -890,18 +946,19 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
          });
          return true;
      };
@@ -127,7 +139,7 @@ index aa7c3a6..bc025b8 100644
          result->error = error;
          body = result->response;
          unregisterOperation(operationId);
-@@ -910,7 +962,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
+@@ -926,7 +983,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
      return operationId;
  }
  
@@ -136,7 +148,7 @@ index aa7c3a6..bc025b8 100644
  {
      if (!timeout)
          timeout = 2;
-@@ -958,18 +1010,19 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
+@@ -974,18 +1031,19 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
          });
          return true;
      };
@@ -159,6 +171,29 @@ index aa7c3a6..bc025b8 100644
 +        error = capped->tooLarge ? std::string("http_error::too_large") : describeHttpError(response, result->canceled.load());
          result->error = error;
          body = result->response;
+ 
+@@ -1261,6 +1319,10 @@ std::shared_ptr<ix::HttpRequestArgs> Http::buildRequest(const std::string& url,
+     request->connectTimeout = timeout;
+     if (m_enable_time_out_on_read_write) {
+         request->transferTimeout = timeout;
++    } else {
++        // Lunaris Client (c3-size-caps.diff): never IX's 30 minutes. IX runs one request at a time, in order, so one that
++        // went quiet held every later one, the login's too (security review, 2026-10-04)
++        request->transferTimeout = std::max(timeout, s_defaultTransferSeconds);
+     }
+     request->followRedirects = true;
+     request->extraHeaders["User-Agent"] = m_userAgent;
+@@ -1273,6 +1335,11 @@ std::shared_ptr<ix::HttpRequestArgs> Http::buildRequest(const std::string& url,
+ void Http::unregisterOperation(int operationId)
+ {
+     std::lock_guard<std::mutex> lock(m_mutex);
++    // Lunaris Client (c3-size-caps.diff): the request goes with its operation. Its callbacks hold the result and the
++    // result held it, so every answer (and every post's data, a login's too) stayed in memory until the client closed
++    // (security review, 2026-10-04)
++    if (const auto it = m_operations.find(operationId); it != m_operations.end() && it->second)
++        it->second->request.reset();
+     m_operations.erase(operationId);
+ }
  
 diff --git a/src/framework/net/protocolhttp.h b/src/framework/net/protocolhttp.h
 index 8ddbb27..96867d9 100644

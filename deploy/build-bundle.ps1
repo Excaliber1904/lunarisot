@@ -5,8 +5,9 @@
 # client files are in its files/ folder, with sizes and checksums.
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
-#   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com
-param([string]$Domain)
+#   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com [-Trust stable-b,stable-c -Key stable-b]
+# -Trust and -Key only when the spare update key takes over (deploy/ltc/UPDATE-KEYS.md)
+param([string]$Domain, [string[]]$Trust = @(), [string]$Key = '')
 
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent $PSScriptRoot
@@ -159,12 +160,25 @@ if ($Domain) {
 	# (downloaded once with the owner's approval); same login address and website as the game client
 	if (Test-Path "$R\otclient\4.1\otclient-windows-solution-opengl.zip") {
 		Write-Host "Client: building the Lunaris Client for https://$Domain"
+		# our own exe (D73; deploy\ltc\build-otc.ps1 makes it): crash reports, Remember Me protected by Windows and our C++
+		# fixes (security review, 2026-10-04: the bundle shipped OTClient's release exe)
+		$ltcExe = 'C:\ltcb\bin\otclient_gl_x64.exe'
+		if (-not (Test-Path $ltcExe)) { throw "our client exe is not built: deploy\ltc\build-otc.ps1 makes $ltcExe" }
 		# no Android app: paused by the owner (2026-10-04, D66: "lets halt for now ... we may continue in the future once we
 		# have a stable pc version"); build-ltc.ps1 -Android still works for when it comes back (deploy/ltc/ANDROID.md)
-		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out, '-GameKeyFile', $gameKeyFile)
+		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out, '-GameKeyFile', $gameKeyFile, '-Exe', $ltcExe)
+		if ($Trust.Count) { $ltcArgs += @('-Trust', ($Trust -join ',')) }
 		Write-Host "Client: the Android app is paused (D66): no APK is built"
 		& powershell.exe @ltcArgs
 		if ($LASTEXITCODE -ne 0) { throw "Lunaris Client build failed" }
+		# the players' update feed and zip: a signed stable release of this client (stable-a; a committed build), its
+		# baseline written into the folder, and the zip made from that folder (the zip and a Setup carry the baseline, so a
+		# copy unpacked or installed over a newer one is set right by its next update check). Upload the feed's objects/,
+		# then lists/, then stable/release.json to the website's files/update/ (deploy/DEPLOY.md)
+		$relArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\release-update.ps1", '-Client', "$Out\LunarisClient", '-Channel', 'stable', '-Feed', "$Out\update", '-Baseline', '-Zip')
+		if ($Key) { $relArgs += @('-Key', $Key) }
+		& powershell.exe @relArgs
+		if ($LASTEXITCODE -ne 0) { throw "the Lunaris Client's release failed (release-update.ps1)" }
 	} else {
 		Write-Host "Client: the Lunaris Client is skipped (OTClient 4.1 files not in otclient\4.1)"
 	}

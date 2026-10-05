@@ -21,8 +21,10 @@ import (
 //   - It lasts 30 days from its last use, and never more than 180 days from the login with the password that made it.
 //   - Every use replaces it. The token it replaced still works for 2 minutes from the same address (a reply lost on a
 //     bad connection must not lock the player out); used later or from elsewhere it looks copied, and that device's
-//     tokens end (the player logs in with the password again).
+//     tokens end, and so do the account's game sessions (the copier's too; the player logs in with the password again).
 //   - A password change ends every token: each row keeps SHA-256(its salt + the account's password hash), checked at use.
+//     A token (and a game session) is made only while the account still has the password the login was checked against,
+//     so a change during the login can't leave one behind (security review, 2026-10-04).
 //   - At most 10 devices an account: the least recently used goes first.
 // "Log Out Everywhere" on the website deletes the account's rows here and in account_sessions.
 
@@ -103,7 +105,9 @@ func AccountIDBySession(ctx context.Context, db *sql.DB, sessionKey string) (uin
 }
 
 // CreateRememberToken starts a device for an account that just logged in with its password, and returns its token.
-func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time) (string, error) {
+// authHash: the password hash the login was checked against (ErrPasswordChangedDuringLogin when the account no longer
+// has it; "" checks nothing).
+func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time, authHash string) (string, error) {
 	token, err := randomHex(32)
 	if err != nil {
 		return "", err
@@ -126,6 +130,9 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 	var passwordHash string
 	if err := tx.QueryRowContext(ctx, "SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE", accountID).Scan(&passwordHash); err != nil {
 		return "", err
+	}
+	if authHash != "" && !strings.EqualFold(passwordHash, authHash) {
+		return "", ErrPasswordChangedDuringLogin
 	}
 
 	// at most RememberTokenDevices: the least recently used devices go first
@@ -229,6 +236,10 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
 				return nil, "", err
 			}
+			// whoever used the copy may hold a game session from it: every session of the account ends
+			if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
+				return nil, "", err
+			}
 			if err := tx.Commit(); err != nil {
 				return nil, "", err
 			}
@@ -277,6 +288,7 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 	if err := tx.Commit(); err != nil {
 		return nil, "", err
 	}
+	row.account.AuthHash = row.passwordHash // the game session is made only while the password is still this one
 	return &row.account, next, nil
 }
 

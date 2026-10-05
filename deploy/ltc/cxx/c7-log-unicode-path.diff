@@ -1,0 +1,59 @@
+diff --git a/src/framework/core/logger.cpp b/src/framework/core/logger.cpp
+index 7779560..dbdfb8f 100644
+--- a/src/framework/core/logger.cpp
++++ b/src/framework/core/logger.cpp
+@@ -38,6 +38,12 @@
+ #include <spdlog/sinks/sink.h>
+ #include <spdlog/sinks/stdout_color_sinks.h>
+ #include <spdlog/spdlog.h>
++#ifdef WIN32
++// Lunaris Client (c7-log-unicode-path.diff)
++#include <spdlog/sinks/ostream_sink.h>
++#include <filesystem>
++#include <memory>
++#endif
+ 
+ #ifdef FRAMEWORK_GRAPHICS
+ #include <framework/platform/platformwindow.h>
+@@ -248,7 +254,19 @@ void Logger::setLogFile(const std::string_view file)
+     auto& spdLogger = getSpdLogger();
+     if (spdLogger) {
+         try {
++#ifdef WIN32
++            // Lunaris Client (c7-log-unicode-path.diff; security review, 2026-10-04): the file is opened by its Unicode
++            // path. The narrow path lost every letter outside Latin-1 (C:\Users\Michal with a stroke...), so those players
++            // had no log, and their reports none either. Each line reaches the file at once (a crash keeps the log's end).
++            static std::unique_ptr<std::ofstream> s_logStream;
++            auto stream = std::make_unique<std::ofstream>(std::filesystem::path(stdext::utf8_to_utf16(file)),
++                                                          std::ios::out | std::ios::trunc | std::ios::binary);
++            if (!stream->is_open())
++                throw spdlog::spdlog_ex("the file could not be opened");
++            auto fileSink = std::make_shared<spdlog::sinks::ostream_sink_mt>(*stream, true);
++#else
+             auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(stdext::utf8_to_latin1(file), true);
++#endif
+             fileSink->set_pattern(std::string{ getFilePattern() });
+ 
+             auto& currentLogFileSink = getSpdLogFileSink();
+@@ -259,6 +277,9 @@ void Logger::setLogFile(const std::string_view file)
+ 
+             currentLogFileSink = fileSink;
+             sinks.push_back(currentLogFileSink);
++#ifdef WIN32
++            s_logStream = std::move(stream); // (the old sink is gone: its stream can go)
++#endif
+             spdLogger->flush();
+             return;
+         } catch (const spdlog::spdlog_ex& e) {
+@@ -266,7 +287,11 @@ void Logger::setLogFile(const std::string_view file)
+         }
+     }
+ 
++#ifdef WIN32
++    m_outFile.open(std::filesystem::path(stdext::utf8_to_utf16(file)), std::ios::out | std::ios::app); // Lunaris Client (c7)
++#else
+     m_outFile.open(stdext::utf8_to_latin1(file), std::ios::out | std::ios::app);
++#endif
+     if (!m_outFile.is_open() || !m_outFile.good()) {
+         g_logger.error("Unable to save log to '{}'", file);
+         return;
