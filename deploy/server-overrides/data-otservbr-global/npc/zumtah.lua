@@ -10,8 +10,9 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks follow-up: his sprite is the efreet's from before update 13.34 (exact), the client has the redrawn efreet 103; was outfit 51, 0/0/0/0, addons 0)
 npcConfig.outfit = {
-	lookType = 51,
+	lookType = 103,
 }
 
 npcConfig.flags = {

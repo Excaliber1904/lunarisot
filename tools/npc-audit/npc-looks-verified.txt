@@ -4,12 +4,15 @@
 a_bearded_woman
 a_beautiful_girl
 a_beggar
+a_behemoth
 a_confused_frog
 a_dark_priestess
 a_dead_bureaucrat1
 a_dead_bureaucrat2
 a_dead_bureaucrat3
 a_dead_bureaucrat4
+a_dragon_lord
+a_dragon_mother
 a_drillworm
 a_fading_memory
 a_fluffy_squirrel
@@ -20,18 +23,22 @@ a_ghostly_sage
 a_ghostly_woman
 a_ghostly_woman_ghostland
 a_goblin_exile
+a_grumpy_cyclops
 a_lost_basher
 a_lost_husher
 a_lost_soul
 a_lost_thrower
+a_majestic_warwolf
 a_nightmare_scion
 a_prisoner
 a_restless_soul
 a_starving_dog
 a_strange_fellow
+a_sweaty_cyclops
 a_tainted_soul
 a_tortured_soul
 a_vulcongra
+a_wrinkled_bonelord
 a_wyrm
 abran_ironeye
 admiral_wyrmslicer
@@ -43,6 +50,7 @@ alaistar
 albert
 albinius
 aldo
+alesar
 alexander
 alia
 alissa
@@ -55,9 +63,11 @@ amarie
 ambassador_manop
 ambassador_of_rathleton
 amber
+amra
 an_ancient_priest
 an_apparition
 an_imprisoned_goblin
+an_old_dragon_lord
 an_orc_guard
 anderson
 andrew_lyze
@@ -77,15 +87,18 @@ aruda
 ashari
 ashtamor
 asima
+asnarus
 asphota
 asrak
 asralius
 atrad
 atur
 augustin
+auron
 avar_tar
 azalea
 azil
+baa_leal
 baltim
 bambi_bonecrusher
 barazbaz
@@ -109,6 +122,7 @@ billy
 black_bert
 blind_orc
 blossom_bonecrusher
+bo_ques
 bob_the_worker
 bodh_the_kan
 bolfona
@@ -170,6 +184,7 @@ carlson
 cedrik
 ceiron
 cerdras
+cerebrir
 chantalle
 charles
 charlotta
@@ -188,6 +203,7 @@ christine
 christoph
 chrystal
 chuck_the_worker
+chuckles
 cillia
 cipfried
 clark
@@ -236,6 +252,8 @@ dorian
 doubleday
 doug
 dove
+dr_merlay
+dreadeye
 dream_butterfly
 dregor
 drog
@@ -269,6 +287,7 @@ elliott
 elvith
 elyen_ravenlock
 emael
+emberwing
 emily
 emma
 emperor_kruzak
@@ -289,6 +308,7 @@ eva
 evan
 ezean
 ezebeth
+fa_hradin
 fadil
 falk
 falonzo
@@ -318,6 +338,7 @@ frodo
 frok_the_guard
 frosty
 fyodor
+gabel
 gail
 galuna
 gamel
@@ -331,6 +352,8 @@ george_the_boyscout
 gerimor
 gewen
 ghorza
+ghost_of_a_priest
+ghostly_wolf
 giri
 gladys
 gnomad
@@ -363,6 +386,7 @@ gnommander
 gnomole
 gnomus
 gnomux
+golem_guardian
 gordon
 gorn
 graham
@@ -410,6 +434,7 @@ harlow
 harlow_trade
 harlow_vengoth
 harog
+haroun
 harsky
 hawkhurst
 hawkhurst_ingol
@@ -430,6 +455,7 @@ humgolf
 humnog_the_guard
 humphrey
 hyacinth
+ikassis
 imalas
 imbul
 inigo
@@ -449,6 +475,7 @@ ivalisse
 iwan
 iwar
 iyad
+izsh
 jack
 jack_fate
 jack_fate_goroma
@@ -462,6 +489,7 @@ jamesfrancis
 janz
 jason
 jean_claude
+jean_pierre
 jefrey
 jerom
 jessica
@@ -477,6 +505,7 @@ julius
 junkar_mines
 junkar_robsons
 junkar_thais
+kais
 kallimae
 kalvin
 karith
@@ -491,6 +520,7 @@ kepar
 kevin
 khanna
 kihil_the_guard
+king_tibianus
 kizar
 kjesse
 klaus
@@ -541,6 +571,7 @@ lyonel
 maealil
 maelyrra
 maeryn
+malor
 malunga
 marcus
 maria
@@ -587,6 +618,7 @@ murim
 muzir
 myra
 myzzi
+nah_bob
 naji
 narsai
 navigator
@@ -601,6 +633,7 @@ nielson
 nienna
 nilsor
 nina
+ninev
 ninos
 nipuna
 nokmir
@@ -617,6 +650,8 @@ norris
 nurik
 nydala
 obi
+oblivion
+ocelus
 odemara
 oiriz
 old_adall
@@ -664,6 +699,8 @@ pugwah
 pukosch
 pydar
 pyro_peter
+pyromental
+pythius_the_rotten
 quandons_ghost
 queen_eloise
 quentin
@@ -710,6 +747,7 @@ roughington
 rowenna
 rudolph
 ruprecht
+saideh
 saih_the_guardian
 salbra
 sam
@@ -738,6 +776,7 @@ sharon
 shauna
 sherry_mcronald
 shiantis
+shimun
 shiriel
 shirith
 shoddy_beggar
@@ -761,7 +800,12 @@ soilance
 sorcerer_estrella
 spectulus
 squeekquek
+stan
 storkus
+strange_pipe
+strange_pipe1
+strange_pipe2
+strange_pipe3
 stricken_soul
 stutch
 sundara
@@ -776,6 +820,7 @@ talila
 talphion
 tamara
 tamerin
+tamoril
 tanaro
 tandros
 tanyt
@@ -785,6 +830,7 @@ tarun
 tefrit
 tehlim
 telas
+telas_golem
 tereban
 terrence
 tesha
@@ -796,8 +842,11 @@ the_blind_prophet
 the_bone_master
 the_crone
 the_dream_master
+the_empress
+the_first_dragon
 the_gate_keeper
 the_librarian
+the_orc_king
 the_queen_of_the_banshees
 theodore_loveless
 thomas
@@ -828,10 +877,12 @@ tulf
 turvy
 tylius
 tyrias
+ubaid
 ukea
 ula
 ulala
 ulrik
+umar
 uncle
 undal
 urkalio
@@ -855,6 +906,7 @@ vincent
 virgil
 vladruc
 vulturenose
+vuzrog
 wally
 walter_jaeger
 walter_the_guard
@@ -876,6 +928,7 @@ xelvar
 xodet
 xorlosh
 yalahari
+yaman
 yana
 yanni
 yasir
@@ -885,6 +938,7 @@ yonan
 yulas
 zaidal
 zalamon
+zarak
 zarifan
 zebron
 zedrulon_the_fallen
@@ -892,6 +946,7 @@ zerbrus
 zeronex
 zethra
 zirella
+zirkon
 ziyad
 zizzle
 zlak
@@ -899,5 +954,6 @@ znozel
 zoltan
 zora
 ztiss
+zumtah
 zurak
 zurak_arena
