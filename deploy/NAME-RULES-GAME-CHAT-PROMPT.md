@@ -1,5 +1,9 @@
 # Prompt for the in-game name rules chat (Store Name Change, namelock renames, hireling names)
 
+**Done 2026-10-04** in the website wording review chat itself (owner: "Port website name rules to in-game rename"):
+commit e3d9f6d3, decision D77 (the five answers; old names reserved 90 days, not 180), tracker Phase 5 row "In-game name
+rules". Kept as the record of the brief.
+
 Written 2026-10-04 in the website wording review chat (owner present) after the owner's words: "make sure it's
 properly tracked as it's an important change that needs to happen". It is the tracker's Phase 5 row "**In-game name
 rules**" (the wording review chat's finding (16)). **Due before the beta opens (Sat 14 Nov)**; best before the VPS
@@ -54,7 +58,7 @@ purpose are listed there).
 Both checks use Canary's 21-word list "just copied from znote aac", matched as whole words and anywhere in the name with
 the spaces removed. That list is:
 - **too strict:** it refuses fine names the website allows: anything with "ass", "sex", "god", "adm", "rape" or
-  "tibia" inside (Assassin, Bass, Essex, Sextant, Godric, Admiral, Grape, Tibiana);
+  "tibia" inside (Bassett, Glassford, Essex, Sextant, Godric, Admiral, Grape, Tibiana);
 - **too weak:** it misses the tricks (Fvck, Phuck, Fuuck, Shlt all pass), has no slurs, nothing in the other
   languages, and no "support", "moderator" or "LunarisOT".
 
@@ -189,7 +193,7 @@ Finish each step before the next: its tests pass, it is committed, and the track
    - **In the game** (a bot test; memory: quest-bot-testing):
      - a Store Name Change in a protection zone: a staff name, a vulgar name and a taken name are refused with the
        right message, with the coins and the name unchanged; a fine name works (then rename back and restore the
-       coins); Assassin, Essex and Godric now pass;
+       coins); Bassett, Essex and Godric now pass;
      - the namelock rename: a refused name is refused, a fine name is taken, free;
      - a hireling purchase and a hireling rename with a refused name: refused, nothing charged;
      - if I said yes to question 5: a renamed character's old name is refused by the Store and by the website's

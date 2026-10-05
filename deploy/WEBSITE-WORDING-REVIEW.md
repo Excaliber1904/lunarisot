@@ -1145,8 +1145,9 @@ waits for the owner's legal read. One commit per page group:
 - **N-14** "Stay Logged In" ends after about 24 idle minutes on the VPS (PHP's `session.gc_maxlifetime` 1440; Debian's
   session cleanup reads the FPM `php.ini`): raise it there, then the login box can say "(until you close the browser)".
 - **N-15** `accounts.email` has no unique key: two sign-ups in the same instant could share a login.
-- **N-16** The game's Store "Name Change" uses Canary's own short list, not these rules: tracked as the tracker's row
-  "In-game name rules" (important, before the beta), prompt `deploy/NAME-RULES-GAME-CHAT-PROMPT.md`.
+- **N-16** (done, e3d9f6d3, D77) The game's Store "Name Change" used Canary's own short list, not these rules: now the
+  Store's Name Change, namelock renames and hireling names follow the website's rules and words, and a changed name stays
+  reserved (90 days, a locked one for good), also on the website's Create Character.
 - **N-17** `deploy/DISCORD.md` "Closed in our favour?" (`p5_trust_pages` reads it): when the Discord texts change.
 - **N-18** Admin > Payments' note "Founder pack cancelled" (admins only).
 - **N-19** (done, 3c3a19df) Lost Account's "Account Recovered" page showed the random account name.

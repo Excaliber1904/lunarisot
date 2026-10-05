@@ -16,7 +16,6 @@ started by the owner). The texts: `deploy/marketing/out/` after `fill.php`; the 
 | **Our own Canary build on the VPS** (the wheel's engine fixes, D54/D55) | The beta (Sat 14 Nov), at the latest the freeze (Thu 10 Dec) | It needs the VPS first (built on it, tracker Phase 6 row) and the wheel chat's work | If not ready for the beta: the beta runs Canary's official build; the wheel fixes go in before Thu 10 Dec or after the launch in a maintenance window |
 | **The load test** (300 / 500 / 700 bots, 60 min) and `maxPlayers` | The stress test (Fri 4 Dec) | The owner pauses the engine side project first (tracker Phase 6) | Plan it right after the VPS exists (week of 26 Oct) |
 | **The status port's player count vs otservlist's rules** (4 per IP, no idle or training players) | Listing at the beta (Sat 14 Nov) | Not checked yet (launch kit finding) | Phase 6 chat checks it; a wrong count means an IP ban from the list |
-| **The in-game name rules** (the Store's Name Change, namelock renames, hireling names; tracker Phase 5 "In-game name rules", important) | The beta (Sat 14 Nov); best with the VPS's first server (week of 18 Oct) | Not started: the game still takes names the website refuses (staff look-alikes, tricks) | Start the chat with `deploy/NAME-RULES-GAME-CHAT-PROMPT.md` (about 4-6 hours) |
 
 Not blocking: the card marks (the button says "Card"), e-mail confirmation (off until SMTP, D-W4), Discord Discovery
 (needs 8 weeks and 1,000 members: January at the earliest).
@@ -44,8 +43,8 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
   support@) are in DNS (checked); your test mail went in and the reply came out (tracker 79d6008e) · Owner
 - [ ] The website's SMTP for its own mails (Brevo or SES, D-W4; tracker Owner to-do "SMTP") · Owner
 - [ ] Confirm D41's pre-approved website decisions (D-W1..D-W13) · Owner
-- [ ] **Start the in-game name rules chat** (`deploy/NAME-RULES-GAME-CHAT-PROMPT.md`; tracker Phase 5 "In-game name
-  rules"), so the VPS's first server refuses the names the website refuses · Owner (a chat builds it)
+- [x] **The in-game name rules** (tracker Phase 5 "In-game name rules", D77): done 2026-10-04 (e3d9f6d3), so the VPS's
+  first server refuses the names the website refuses · chat
 
 ### Sun 18 Oct to Sat 24 Oct
 
