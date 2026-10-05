@@ -80,4 +80,6 @@ read nothing else and changed nothing). Checked against the code at HEAD on 2026
 
 `a5_broken_commands` 21/22 on server 1 (16:17): "/attr maxHealth and MAXMANA work" failed (the bot's values did not
 change); it last passed on 10-01. `/attr` acts on the top creature on the tile the GOD faces. Not touched by this
-chat; the P0-E2 chat took it (LAUNCH-PLAN, Chat 5 table, "A5 follow-up").
+chat; the P0-E2 chat took it (LAUNCH-PLAN, Chat 5 table, "A5 follow-up"). **Resolved there (0e7b71d8):** the GOD
+faced a blocked tile, so the bot was never placed and `/attr` said "Creature not found." (the command and the engine
+were fine); the test now puts the bot on a free tile beside the GOD (23/23).
