@@ -1,0 +1,56 @@
+diff --git a/src/creatures/combat/spells.cpp b/src/creatures/combat/spells.cpp
+index 4afc2ba..81fe592 100644
+--- a/src/creatures/combat/spells.cpp
++++ b/src/creatures/combat/spells.cpp
+@@ -825,6 +825,11 @@ void Spell::applyCooldownConditions(const std::shared_ptr<Player> &player) const
+ 		spellCooldown -= augmentCooldownReduction;
+ 		const int32_t halfBaseCooldown = cooldown / 2;
+ 		spellCooldown = halfBaseCooldown > spellCooldown ? halfBaseCooldown : spellCooldown; // The cooldown should never be reduced less than half (50%) of its base cooldown
++		// TibiaOT (D78, g03): the five Avatar spells (spells/support/avatar_of_*.lua) cool down 20% faster for LunarisOT
++		// VIP, after the wheel's own reductions; the client shows the condition's time
++		if (player->isLunarisVip() && name.starts_with("Avatar of ")) {
++			spellCooldown = static_cast<int32_t>(static_cast<int64_t>(spellCooldown) * Player::LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT / 100);
++		}
+ 		if (spellCooldown > 0) {
+ 			player->wheel().handleTwinBurstsCooldown(player, name, spellCooldown, rateCooldown);
+ 			const auto &condition = Condition::createCondition(CONDITIONID_DEFAULT, CONDITION_SPELLCOOLDOWN, spellCooldown / rateCooldown, 0, false, m_spellId);
+diff --git a/src/creatures/players/components/wheel/player_wheel.cpp b/src/creatures/players/components/wheel/player_wheel.cpp
+index bf0692b..e71863b 100644
+--- a/src/creatures/players/components/wheel/player_wheel.cpp
++++ b/src/creatures/players/components/wheel/player_wheel.cpp
+@@ -4181,14 +4181,18 @@ bool PlayerWheel::getInstant(std::string_view name) const {
+ 
+ // Wheel of destiny - Specific functions
+ uint32_t PlayerWheel::getGiftOfLifeTotalCooldown() const {
++	// TibiaOT (D78, g03): LunarisOT VIP waits 20% less (24 / 16 / 8 h); the countdown and the client's bar both read this
++	const auto vipCooldown = [this](uint32_t cooldown) {
++		return m_player.isLunarisVip() ? cooldown * Player::LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT / 100 : cooldown;
++	};
+ 	if (getStage(WheelStage_t::GIFT_OF_LIFE) == 1) {
+-		return 1 * 60 * 60 * 30;
++		return vipCooldown(1 * 60 * 60 * 30);
+ 	}
+ 	if (getStage(WheelStage_t::GIFT_OF_LIFE) == 2) {
+-		return 1 * 60 * 60 * 20;
++		return vipCooldown(1 * 60 * 60 * 20);
+ 	}
+ 	if (getStage(WheelStage_t::GIFT_OF_LIFE) == 3) {
+-		return 1 * 60 * 60 * 10;
++		return vipCooldown(1 * 60 * 60 * 10);
+ 	}
+ 	return 0;
+ }
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index c1240e4..758eb39 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -600,6 +600,9 @@ public:
+ 	void setLunarisVipUntil(time_t vipUntil) {
+ 		m_lunarisVipUntil = vipUntil;
+ 	}
++	// TibiaOT (D78, g03): a VIP's Gift of Life and Avatar spell cooldowns, in percent of the normal ones (the VIP &
++	// Loyalty page and deploy/tests/p5_vip_loyalty_page.php read this line)
++	static constexpr uint32_t LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT = 80;
+ 
+ 	void setTibiaCoins(int32_t v);
+ 	void setTransferableTibiaCoins(int32_t v);

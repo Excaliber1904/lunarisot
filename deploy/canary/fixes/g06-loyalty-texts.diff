@@ -1,0 +1,50 @@
+diff --git a/src/creatures/players/components/player_badge.cpp b/src/creatures/players/components/player_badge.cpp
+index d72f21e..a0930d3 100644
+--- a/src/creatures/players/components/player_badge.cpp
++++ b/src/creatures/players/components/player_badge.cpp
+@@ -108,11 +108,11 @@ const std::shared_ptr<KV> &PlayerBadge::getUnlockedKV() {
+ }
+ 
+ // Badge Calculate Functions
+-bool PlayerBadge::accountAge(uint8_t amount) const {
++bool PlayerBadge::accountAge(uint16_t amount) const {
+ 	return std::floor(m_player.getLoyaltyPoints() / 365) >= amount;
+ }
+ 
+-bool PlayerBadge::loyalty(uint8_t amount) const {
++bool PlayerBadge::loyalty(uint16_t amount) const {
+ 	return m_player.getLoyaltyPoints() >= amount;
+ }
+ 
+diff --git a/src/creatures/players/components/player_badge.hpp b/src/creatures/players/components/player_badge.hpp
+index d7dd9b8..b18cf99 100644
+--- a/src/creatures/players/components/player_badge.hpp
++++ b/src/creatures/players/components/player_badge.hpp
+@@ -49,8 +49,9 @@ public:
+ 	const std::shared_ptr<KV> &getUnlockedKV();
+ 
+ 	// Badge Calculate Functions
+-	bool accountAge(uint8_t amount) const;
+-	bool loyalty(uint8_t amount) const;
++	// TibiaOT (g06): uint16_t like Badge::m_amount (uint8_t cut the Tibia Loyalist amounts 1000 and 5000 to 232 and 136)
++	bool accountAge(uint16_t amount) const;
++	bool loyalty(uint16_t amount) const;
+ 	std::vector<std::shared_ptr<Player>> getPlayersInfoByAccount(const std::shared_ptr<Account> &acc) const;
+ 	bool accountAllLevel(uint8_t amount) const;
+ 	bool accountAllVocations(uint8_t amount) const;
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 8211691..f81560e 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -232,7 +232,10 @@ std::string Player::getDescription(int32_t lookDistance) {
+ 		}
+ 
+ 		if (!loyaltyTitle.empty()) {
+-			s << " You are a " << loyaltyTitle << ".";
++			// TibiaOT (g06): "an" before a vowel, as the text others see below ("You are an Eclipse Sage.")
++			const char first = loyaltyTitle[0];
++			const bool vowel = first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U';
++			s << " You are " << (vowel ? "an " : "a ") << loyaltyTitle << ".";
+ 		}
+ 
+ 		if (isVip()) {

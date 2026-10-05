@@ -1,0 +1,86 @@
+diff --git a/src/creatures/players/management/waitlist.cpp b/src/creatures/players/management/waitlist.cpp
+index 6e1f3db..d149d4c 100644
+--- a/src/creatures/players/management/waitlist.cpp
++++ b/src/creatures/players/management/waitlist.cpp
+@@ -85,18 +85,34 @@ bool WaitingList::clientLogin(const std::shared_ptr<Player> &player) const {
+ 	const std::size_t slot = it->second.second;
+ 	if ((g_game().getPlayersOnline() + slot) <= maxPlayers) {
+ 		// should be able to login now
+-		info->waitList.erase(it->second.first);
++		// TibiaOT (g05): erased from the list the entry is in (it was always waitList: a priority entry was erased from the
++		// wrong list, undefined behaviour that broke both lists' sizes)
++		(it->second.first->priority ? info->priorityWaitList : info->waitList).erase(it->second.first);
+ 		info->playerReferences.erase(it);
+ 		return true;
+ 	}
+ 	return false;
+ }
+ 
++// TibiaOT (D78, g05): LunarisOT VIP goes first in the login queue, in the order of arrival like everyone after it.
++// Canary put premium accounts first, and every account is premium here (freePremium, D5).
++static bool hasLoginPriority(const std::shared_ptr<Player> &player) {
++	return player->isLunarisVip();
++}
++
+ void WaitingList::addPlayerToList(const std::shared_ptr<Player> &player) const {
++	const bool priority = hasLoginPriority(player);
+ 	auto it = info->playerReferences.find(player->getGUID());
++	if (it != info->playerReferences.end() && it->second.first->priority != priority) {
++		// TibiaOT (g05): VIP began or ended while waiting: to the end of the other list (std::distance over the wrong
++		// list never ends)
++		(it->second.first->priority ? info->priorityWaitList : info->waitList).erase(it->second.first);
++		info->playerReferences.erase(it);
++		it = info->playerReferences.end();
++	}
+ 	if (it != info->playerReferences.end()) {
+ 		std::size_t slot;
+-		if (player->isPremium()) {
++		if (priority) {
+ 			slot = std::distance(info->priorityWaitList.begin(), it->second.first) + 1;
+ 		} else {
+ 			slot = info->priorityWaitList.size() + std::distance(info->waitList.begin(), it->second.first) + 1;
+@@ -105,13 +121,13 @@ void WaitingList::addPlayerToList(const std::shared_ptr<Player> &player) const {
+ 		it->second.first->timeout = OTSYS_TIME() + (getTimeout(slot) * 1000);
+ 	} else {
+ 		std::size_t slot = info->priorityWaitList.size();
+-		if (player->isPremium()) {
+-			info->priorityWaitList.emplace_back(OTSYS_TIME() + (getTimeout(slot + 1) * 1000), player->getGUID());
++		if (priority) {
++			info->priorityWaitList.emplace_back(OTSYS_TIME() + (getTimeout(slot + 1) * 1000), player->getGUID(), true);
+ 			auto insertedIt = std::prev(info->priorityWaitList.end());
+ 			info->playerReferences[player->getGUID()] = { insertedIt, slot + 1 };
+ 		} else {
+ 			slot += info->waitList.size();
+-			info->waitList.emplace_back(OTSYS_TIME() + (getTimeout(slot + 1) * 1000), player->getGUID());
++			info->waitList.emplace_back(OTSYS_TIME() + (getTimeout(slot + 1) * 1000), player->getGUID(), false);
+ 			auto insertedIt = std::prev(info->waitList.end());
+ 			info->playerReferences[player->getGUID()] = { insertedIt, slot + 1 };
+ 		}
+@@ -125,7 +141,7 @@ std::size_t WaitingList::getClientSlot(const std::shared_ptr<Player> &player) co
+ 	}
+ 
+ 	std::size_t slot;
+-	if (player->isPremium()) {
++	if (it->second.first->priority) { // TibiaOT (g05): the list the entry is in
+ 		slot = std::distance(info->priorityWaitList.begin(), it->second.first) + 1;
+ 	} else {
+ 		slot = info->priorityWaitList.size() + std::distance(info->waitList.begin(), it->second.first) + 1;
+diff --git a/src/creatures/players/management/waitlist.hpp b/src/creatures/players/management/waitlist.hpp
+index a56b827..5bcf616 100644
+--- a/src/creatures/players/management/waitlist.hpp
++++ b/src/creatures/players/management/waitlist.hpp
+@@ -14,11 +14,12 @@ class Player;
+ struct WaitListInfo;
+ 
+ struct Wait {
+-	constexpr Wait(std::size_t initTimeout, uint32_t initPlayerGUID) :
+-		timeout(initTimeout), playerGUID(initPlayerGUID) { }
++	constexpr Wait(std::size_t initTimeout, uint32_t initPlayerGUID, bool initPriority = false) :
++		timeout(initTimeout), playerGUID(initPlayerGUID), priority(initPriority) { }
+ 
+ 	std::size_t timeout;
+ 	uint32_t playerGUID;
++	bool priority; // TibiaOT (g05): the entry is in priorityWaitList (else in waitList)
+ };
+ 
+ using WaitList = std::list<Wait>;

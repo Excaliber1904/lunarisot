@@ -1,0 +1,40 @@
+diff --git a/src/creatures/players/components/weapon_proficiency.cpp b/src/creatures/players/components/weapon_proficiency.cpp
+index cf6f50b..461b00a 100644
+--- a/src/creatures/players/components/weapon_proficiency.cpp
++++ b/src/creatures/players/components/weapon_proficiency.cpp
+@@ -42,19 +42,24 @@ namespace {
+ 	constexpr int32_t MIN_TRACKED_SKILL = static_cast<int32_t>(SKILL_FIRST);
+ 	constexpr int32_t MAX_TRACKED_SKILL = static_cast<int32_t>(SKILL_MAGLEVEL);
+ 	constexpr size_t MASTERY_EXPERIENCE_OFFSET = 2;
++	// TibiaOT (D78, g02): LunarisOT VIP gains 8% more weapon proficiency experience (the VIP & Loyalty page and
++	// deploy/tests/p5_vip_loyalty_page.php read this line)
++	constexpr double LUNARIS_VIP_PROFICIENCY_MULTIPLIER = 1.08;
+ 
+ 	[[nodiscard]] bool isTrackedWeaponProficiencySkill(skills_t skill) {
+ 		const auto enumValue = static_cast<int32_t>(skill);
+ 		return enumValue >= MIN_TRACKED_SKILL && enumValue <= MAX_TRACKED_SKILL;
+ 	}
+ 
+-	uint32_t scaleWeaponProficiencyExperienceGain(uint32_t experience) {
++	uint32_t scaleWeaponProficiencyExperienceGain(uint32_t experience, bool lunarisVip) {
+ 		auto multiplier = g_configManager().getFloat(WEAPON_PROFICIENCY_GAIN_MULTIPLIER);
+ 		if (multiplier < 0.0f) {
+ 			multiplier = 0.0f;
+ 		}
+ 
+-		const auto scaledExperience = static_cast<uint64_t>(std::llround(static_cast<double>(experience) * multiplier));
++		// one rounding for both factors
++		const auto vipMultiplier = lunarisVip ? LUNARIS_VIP_PROFICIENCY_MULTIPLIER : 1.0;
++		const auto scaledExperience = static_cast<uint64_t>(std::llround(static_cast<double>(experience) * multiplier * vipMultiplier));
+ 		return static_cast<uint32_t>(std::min<uint64_t>(scaledExperience, std::numeric_limits<uint32_t>::max()));
+ 	}
+ 
+@@ -742,7 +747,7 @@ void WeaponProficiency::addExperience(uint32_t experience, uint16_t weaponId /*
+ 		return;
+ 	}
+ 
+-	experience = scaleWeaponProficiencyExperienceGain(experience);
++	experience = scaleWeaponProficiencyExperienceGain(experience, m_player.isLunarisVip());
+ 	if (experience == 0) {
+ 		return;
+ 	}

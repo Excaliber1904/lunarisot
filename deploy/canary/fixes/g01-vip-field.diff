@@ -1,0 +1,137 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 31c0ba1..8211691 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -7419,6 +7419,10 @@ bool Player::isVip() const {
+ 	return g_configManager().getBoolean(VIP_SYSTEM_ENABLED) && (getPremiumDays() > 0 || getPremiumLastDay() > getTimeNow());
+ }
+ 
++bool Player::isLunarisVip() const {
++	return m_lunarisVipUntil > getTimeNow();
++}
++
+ void Player::setTibiaCoins(int32_t v) {
+ 	coinBalance = v;
+ }
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index 09aac4b..c1240e4 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -590,6 +590,17 @@ public:
+ 
+ 	bool isVip() const;
+ 
++	// TibiaOT (D78, g01): LunarisOT's own VIP (accounts.vip_until, data/libs/systems/vip.lua), not Canary's isVip()
++	// (premium days, which everyone has here): read at login before the login queue, then kept by vip.lua through
++	// player:setEngineVipUntil(t)
++	bool isLunarisVip() const;
++	time_t getLunarisVipUntil() const {
++		return m_lunarisVipUntil;
++	}
++	void setLunarisVipUntil(time_t vipUntil) {
++		m_lunarisVipUntil = vipUntil;
++	}
++
+ 	void setTibiaCoins(int32_t v);
+ 	void setTransferableTibiaCoins(int32_t v);
+ 
+@@ -1834,6 +1845,7 @@ private:
+ 	uint8_t soul = 0;
+ 	uint8_t levelPercent = 0;
+ 	uint16_t loyaltyBonusPercent = 0;
++	time_t m_lunarisVipUntil = 0; // TibiaOT (D78, g01)
+ 	double_t magLevelPercent = 0;
+ 
+ 	PlayerSex_t sex = PLAYERSEX_FEMALE;
+diff --git a/src/io/functions/iologindata_load_player.cpp b/src/io/functions/iologindata_load_player.cpp
+index 4f5023c..b88e77a 100644
+--- a/src/io/functions/iologindata_load_player.cpp
++++ b/src/io/functions/iologindata_load_player.cpp
+@@ -115,6 +115,14 @@ bool IOLoginDataLoad::preLoadPlayer(const std::shared_ptr<Player> &player, const
+ 		+ (premiumDaysPurchased - premiumDays) * g_configManager().getNumber(LOYALTY_POINTS_PER_PREMIUM_DAY_SPENT)
+ 		+ premiumDaysPurchased * g_configManager().getNumber(LOYALTY_POINTS_PER_PREMIUM_DAY_PURCHASED);
+ 
++	// TibiaOT (D78, g01): LunarisOT's VIP time, known here so the login queue (WaitingList) can put VIP first. Its own
++	// query: the column comes from data/libs/systems/vip.lua, and one that is missing reads as no VIP (never a failed
++	// login). vip.lua sets it again at login and keeps it (player:setEngineVipUntil).
++	player->setLunarisVipUntil(0);
++	if (const auto vipResult = db.storeQuery(fmt::format("SELECT `vip_until` FROM `accounts` WHERE `id` = {}", accountId))) {
++		player->setLunarisVipUntil(vipResult->getNumber<time_t>("vip_until"));
++	}
++
+ 	return true;
+ }
+ 
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 717bd49..1fc4160 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -455,6 +455,9 @@ void PlayerFunctions::init(lua_State* L) {
+ 	Lua::registerMethod(L, "Player", "getLoyaltyPoints", PlayerFunctions::luaPlayerGetLoyaltyPoints);
+ 	Lua::registerMethod(L, "Player", "getLoyaltyTitle", PlayerFunctions::luaPlayerGetLoyaltyTitle);
+ 	Lua::registerMethod(L, "Player", "setLoyaltyTitle", PlayerFunctions::luaPlayerSetLoyaltyTitle);
++	Lua::registerMethod(L, "Player", "setEngineVipUntil", PlayerFunctions::luaPlayerSetEngineVipUntil);
++	Lua::registerMethod(L, "Player", "getEngineVipUntil", PlayerFunctions::luaPlayerGetEngineVipUntil);
++	Lua::registerMethod(L, "Player", "isEngineVip", PlayerFunctions::luaPlayerIsEngineVip);
+ 
+ 	Lua::registerMethod(L, "Player", "updateConcoction", PlayerFunctions::luaPlayerUpdateConcoction);
+ 	Lua::registerMethod(L, "Player", "updateFood", PlayerFunctions::luaPlayerUpdateFood);
+@@ -4654,6 +4657,44 @@ int PlayerFunctions::luaPlayerSetLoyaltyTitle(lua_State* L) {
+ 	return 1;
+ }
+ 
++// TibiaOT (D78, g01): LunarisOT's VIP time in the engine (data/libs/systems/vip.lua keeps it)
++int PlayerFunctions::luaPlayerSetEngineVipUntil(lua_State* L) {
++	// player:setEngineVipUntil(unixTime)
++	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
++	if (!player) {
++		lua_pushnil(L);
++		return 1;
++	}
++
++	player->setLunarisVipUntil(std::max<time_t>(0, Lua::getNumber<time_t>(L, 2)));
++	Lua::pushBoolean(L, true);
++	return 1;
++}
++
++int PlayerFunctions::luaPlayerGetEngineVipUntil(lua_State* L) {
++	// player:getEngineVipUntil()
++	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
++	if (!player) {
++		lua_pushnil(L);
++		return 1;
++	}
++
++	lua_pushnumber(L, static_cast<lua_Number>(player->getLunarisVipUntil()));
++	return 1;
++}
++
++int PlayerFunctions::luaPlayerIsEngineVip(lua_State* L) {
++	// player:isEngineVip()
++	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
++	if (!player) {
++		lua_pushnil(L);
++		return 1;
++	}
++
++	Lua::pushBoolean(L, player->isLunarisVip());
++	return 1;
++}
++
+ // Wheel of destiny system
+ int PlayerFunctions::luaPlayerInstantSkillWOD(lua_State* L) {
+ 	// player:instantSkillWOD(name[, value])
+diff --git a/src/lua/functions/creatures/player/player_functions.hpp b/src/lua/functions/creatures/player/player_functions.hpp
+index 39164f1..0ed8fb7 100644
+--- a/src/lua/functions/creatures/player/player_functions.hpp
++++ b/src/lua/functions/creatures/player/player_functions.hpp
+@@ -364,6 +364,9 @@ class PlayerFunctions {
+ 	static int luaPlayerGetLoyaltyPoints(lua_State* L);
+ 	static int luaPlayerGetLoyaltyTitle(lua_State* L);
+ 	static int luaPlayerSetLoyaltyTitle(lua_State* L);
++	static int luaPlayerSetEngineVipUntil(lua_State* L); // TibiaOT (D78, g01)
++	static int luaPlayerGetEngineVipUntil(lua_State* L);
++	static int luaPlayerIsEngineVip(lua_State* L);
+ 
+ 	// Concoction system
+ 	static int luaPlayerUpdateConcoction(lua_State* L);

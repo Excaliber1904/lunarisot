@@ -17,6 +17,9 @@
 --   D78 (owner, 2026-10-04): critChance more critical hit chance (an attributes condition, kept like the regeneration);
 --   familiarDamagePercent more damage from the VIP's familiar (data/scripts/eventcallbacks/creature/
 --   tibiaot_vip_familiar.lua); Full Protection at Henricus (data/libs/systems/blessing.lua)
+--   D78 in the engine (deploy/canary/fixes g01-g05, the VIP time from Player.updateEngineVip): +8% weapon proficiency
+--   experience, Gift of Life and Avatar cooldowns -20%, every imbuement paused in protection zones, VIP first in the
+--   login queue
 VipPerks = {
 	enabled = true,
 	expPercent = 10,
@@ -35,6 +38,11 @@ VipPerks = {
 	critChance = 250, -- +2.5% critical hit chance (the engine counts hundredths of a percent: combat.cpp)
 	critSubId = 7302, -- own attributes condition, separate from food (0) and concoctions (their item ids)
 	familiarDamagePercent = 25, -- the VIP's familiar hits 25% harder
+	-- D78's engine perks, for the texts (!serverinfo, the Store): the engine has its own constants (deploy/canary/fixes
+	-- g02 LUNARIS_VIP_PROFICIENCY_MULTIPLIER, g03 LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT), deploy/tests/p5_vip_loyalty_page.php
+	-- checks these against them
+	proficiencyPercent = 8, -- +8% weapon proficiency experience
+	wheelCooldownPercent = 20, -- Gift of Life and the Avatar spells: 20% shorter cooldowns
 }
 
 db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0")
@@ -75,7 +83,18 @@ function Player.setVipUntil(self, untilTime)
 	untilTime = math.max(0, math.floor(untilTime))
 	db.query(string.format("UPDATE `accounts` SET `vip_until` = %d WHERE `id` = %d", untilTime, self:getAccountId()))
 	accountData(self:getAccountId()).vipUntil = untilTime
+	self:updateEngineVip() -- (the account's other online character follows at the minute sync)
 	return untilTime
+end
+
+-- TibiaOT (D78): the engine keeps its own copy of the VIP time for the perks built in C++ (deploy/canary/fixes g01-g05:
+-- +8% weapon proficiency, Gift of Life and Avatar cooldowns -20%, imbuements paused in protection zones, VIP first in
+-- the login queue). Set here whenever VIP changes and at every sync; an engine without it (a rollback to an older
+-- canary.exe) just skips it.
+function Player.updateEngineVip(self)
+	if self.setEngineVipUntil then
+		self:setEngineVipUntil(self:isVip() and self:getVipUntil() or 0)
+	end
 end
 
 -- TibiaOT (D78): VIP days bought count for loyalty, 1 point per 30 days (data/libs/systems/loyalty.lua). Added by the
@@ -148,8 +167,10 @@ local function vipCritical()
 	return condition
 end
 
--- gives or removes the VIP regeneration and critical hit chance to match the account's VIP status
+-- gives or removes the VIP regeneration and critical hit chance to match the account's VIP status (and the engine's
+-- copy of the VIP time)
 function Player.updateVipPerks(self)
+	self:updateEngineVip()
 	local has = self:getCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, VipPerks.regenSubId) ~= nil
 	local vip = self:isVip()
 	if vip and not has then
@@ -170,6 +191,7 @@ end
 -- Called at login and every minute for everyone online (data/scripts/globalevents/tibiaot_vip_sync.lua).
 function Player.syncVip(self, fresh)
 	if not VipPerks.enabled then
+		self:updateEngineVip() -- (VIP switched off: none of the engine's perks either)
 		return false
 	end
 	if fresh then

@@ -1,0 +1,33 @@
+diff --git a/src/creatures/players/imbuements/imbuements.cpp b/src/creatures/players/imbuements/imbuements.cpp
+index 1c8cac4..7935a59 100644
+--- a/src/creatures/players/imbuements/imbuements.cpp
++++ b/src/creatures/players/imbuements/imbuements.cpp
+@@ -485,6 +485,12 @@ bool ImbuementDecay::canDecayImbuement(const std::shared_ptr<Item> &item, const
+ 	const auto &parent = item->getParent();
+ 	const bool isInBackpack = parent && parent->getContainer();
+ 
++	// TibiaOT (D78, g04): every imbuement of a LunarisOT VIP pauses in a protection zone (damage imbuements already do
++	// for everyone, below); the imbuement tracker shows the same (ProtocolGame::sendInventoryImbuements)
++	if (isInProtectionZone && player->isLunarisVip()) {
++		return false;
++	}
++
+ 	if (categoryImbuement && (categoryImbuement->agressive || nonAggressiveFightOnly) && (isInProtectionZone || !isInFightMode || isInBackpack)) {
+ 		return false;
+ 	}
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index c252be3..eb4ab36 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -9452,6 +9452,11 @@ void ProtocolGame::sendInventoryImbuements(const std::map<Slots_t, std::shared_p
+ 			const CategoryImbuement* categoryImbuement = g_imbuements().getCategoryByID(imbuement->getCategory());
+ 			// Parent of the imbued item
+ 			auto parent = item->getParent();
++			// TibiaOT (D78, g04): a LunarisOT VIP's imbuements all pause in a protection zone (ImbuementDecay::canDecayImbuement)
++			if (isInProtectionZone && player->isLunarisVip()) {
++				msg.addByte(0);
++				continue;
++			}
+ 			// If the imbuement is aggressive and the player is not in fight mode or is in a protection zone, or the item is in a container, ignore it.
+ 			if (categoryImbuement && categoryImbuement->agressive && (isInProtectionZone || !isInFightMode)) {
+ 				msg.addByte(0);
