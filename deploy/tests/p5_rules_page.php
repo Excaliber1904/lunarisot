@@ -1,6 +1,6 @@
 <?php
 // The Server Rules page (setup/trust-pages.php, v2: owner 2026-10-03, "make sure all info is accurate and easy to
-// follow"). Every number and promise on the page is checked against the code that makes it true, so a later change to
+// follow"; v3: 2026-10-04, Tibia's name rules in "2. Names"). Every number and promise on the page is checked against the code that makes it true, so a later change to
 // the game or the Helper shows up here: the Helper's away limits, arena pause and parts (the Lunaris Client's
 // engine.lua), the team check and !report (anti_bot.lua), the forced rename (/namelock), bans per account (/ban),
 // Optional PvP (config.lua). Also: the clients' names (D32: the Lunaris Client is our official client, the 15.11
@@ -47,8 +47,8 @@ function plain(string $html): string
 
 [$status, $html] = get(SITE . '/rules');
 check($status === 200 && !preg_match('/Fatal error|Warning:|Notice:|Deprecated:|Uncaught/', $html), "GET /rules: $status, no PHP messages");
-$start = strpos($html, '<!-- lunarisot-trust v2 -->');
-check($start !== false, 'the page is our Server Rules v2');
+$start = strpos($html, '<!-- lunarisot-trust v3 -->');
+check($start !== false, 'the page is our Server Rules v3');
 $body = $start !== false ? substr($html, $start, (int)strpos($html, '</ul>', (int)strrpos($html, '<h3>8.')) - $start) : '';
 $text = plain($body);
 
@@ -108,6 +108,19 @@ $namelock = source('data/scripts/creaturescripts/player/name_lock.lua');
 $purchases = source('data/libs/gamestore/purchases.lua');
 check(str_contains($namelock, 'teleportTo(player:getTown():getTemplePosition())') && str_contains($namelock, 'setMoveLocked(true)') && (bool)preg_match('/if not namelockReason then\s+player:makeCoinTransaction/', $purchases)
 	&& str_contains($text, 'stays in its temple until you pick a new name, and the name change is free'), 'a locked name: held in the temple until a new name is picked, free (no coins taken)');
+// "2. Names" (v3, owner 2026-10-04: "true to tibia"): Tibia's name rules; the website refuses the clear cases itself
+// (NameFilter.php: one word of each kind the page names), also for guild names, ranks and nicknames, as the page says
+$filter = (string)@file_get_contents("$root/website/plugins/lunaris-site/lib/NameFilter.php");
+$validator = (string)@file_get_contents("$root/website/system/src/Validator.php");
+$guildCreate = (string)@file_get_contents("$root/website/system/pages/guilds/create.php");
+check(str_contains($text, 'No names about drugs or alcohol abuse, body fluids, diseases or handicaps, organized crime, serial killers or dictators.')
+	&& str_contains($text, 'No advertising in a name: brands, companies, other games or servers, websites, or selling for real money.')
+	&& str_contains($text, 'No names of religions or religious figures, political views or well-known politicians.')
+	&& str_contains($text, 'No names that look like staff, such as GM, CM, God, Admin or Support, and none that support breaking the rules (bots, hacks, selling accounts or gold).')
+	&& str_contains($text, 'These rules count for guild names, ranks and nicknames too.'), 'names: Tibia\'s rules (insults, drugs, advertising, religion and politics, staff look-alikes, rule breaking), for guilds too');
+check(str_contains($filter, "'cocaine'") && str_contains($filter, "'stalin'") && str_contains($filter, "'piss'") && str_contains($filter, "'bot'") && str_contains($filter, "'sellgold'") && str_contains($filter, "'gamemaster'")
+	&& substr_count($validator, 'tibiaot_name_filter($name)') === 3 && str_contains($guildCreate, 'tibiaot_name_filter($guild_name)'),
+	'the website refuses the clear cases itself (character, guild, rank and nickname names), staff lock the rest');
 $ban = source('data/scripts/talkactions/gm/ban.lua');
 check(str_contains($ban, 'INSERT INTO `account_bans`') && str_contains($text, 'A ban covers the whole account: every character on it.'), 'bans are per account (/ban writes account_bans)');
 $config = (string)@file_get_contents("$root/server/config.lua");

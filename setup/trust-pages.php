@@ -14,6 +14,11 @@
 // Every fact is the game's own and deploy/tests/p5_rules_page.php checks it against the code: the Helper
 // (deploy/ltc/client/modules/game_lunaris_helpers/engine.lua, D43, D46-D48), !report and !here
 // (data/libs/systems/anti_bot.lua), the forced rename (/namelock), bans per account (/ban).
+// Server Rules v3 (owner, 2026-10-04, wording review chat: "true to tibia"): "2. Names" also lists Tibia's other name
+// rules (tibia.com's Tibia Rules 1a-1d: drugs and alcohol abuse, body fluids, diseases or handicaps, organized crime,
+// serial killers or dictators; advertising; religions, political views, politicians; names that support breaking the
+// rules) and that they count for guild names, ranks and nicknames (tibia.com news 716). The website refuses the clear
+// cases by itself (website/plugins/lunaris-site/lib/NameFilter.php); staff lock the rest.
 
 // The support e-mail as a link, or the site's one fallback while config.lua's ownerEmail is empty: "our support e-mail
 // (coming before the launch)" (owner, 2026-10-03, D-W14). The words live in one place:
@@ -22,7 +27,7 @@ $contact = '{{ lunaris_contact() }}';
 
 return [
 	'rules' => ['Server Rules', <<<HTML
-<!-- lunarisot-trust v2 -->
+<!-- lunarisot-trust v3 -->
 <p>These rules keep {{ config.lua.serverName }} fair and friendly for everyone. They count in the game, on this website and on our Discord.</p>
 <h3>1. Play the Game Yourself</h3>
 <ul>
@@ -38,7 +43,11 @@ return [
 <h3>2. Names</h3>
 <ul>
 <li>No names that insult anyone, or that are racist, sexual or hateful.</li>
-<li>No names that look like staff, such as GM, CM, God, Admin or Support.</li>
+<li>No names about drugs or alcohol abuse, body fluids, diseases or handicaps, organized crime, serial killers or dictators.</li>
+<li>No advertising in a name: brands, companies, other games or servers, websites, or selling for real money.</li>
+<li>No names of religions or religious figures, political views or well-known politicians.</li>
+<li>No names that look like staff, such as GM, CM, God, Admin or Support, and none that support breaking the rules (bots, hacks, selling accounts or gold).</li>
+<li>These rules count for guild names, ranks and nicknames too.</li>
 <li><b>Staff can lock a name like that.</b> The character then stays in its temple until you pick a new name, and the name change is free. Staff may also delete such a character.</li>
 </ul>
 <h3>3. Behavior</h3>

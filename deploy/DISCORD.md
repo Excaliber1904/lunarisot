@@ -193,8 +193,14 @@ Server Settings > Safety Setup:
    Put our own invite code in the allow list. Staff roles are exempt.
 6. **Custom: password phishing.** Block and alert: "your password", "give me your password",
    "account and password", "send your login", "verify your account".
-7. **Member names**: block staff-like names, regex `(?i)^\W*(gm|cm|god|admin|support|staff)\b`.
-   Discord then makes the member change it. Staff roles are exempt.
+7. **Member names**: block staff look-alikes, like the website (owner, 2026-10-04: "players cant just immitate staff").
+   Two regex patterns (Discord allows 10, each up to 260 characters):
+   - `(?i)(^|[\W_])(g[\W_]*m|c[\W_]*m|g[o0]ds?|adm[i1l]ns?|m[o0]ds?|staff|supp?[o0]rt|tut[o0]rs?|[o0]ff?[i1l]c[i1l]al|[o0]wner|cipsoft)([\W_]|$)`
+     (a whole word: "GM Bob", "G.M. Bob", "GM_Bob", "Admln", "M0d", "Oficial Staff"; not "Godric" or "Big Mike")
+   - `(?i)(adm[i1l]n|game[\W_]*master|community[\W_]*manager|moderat[o0]r|lunar[i1l]s)`
+     (anywhere: "Adminbob", "Game_Master", "LunarisOT Support")
+   Discord then makes the member change it. Staff roles are exempt. Before relying on it, set a test account's
+   nickname to "GM Test" and to "Godric" and check that only the first is blocked.
 
 Block message (at most 150 letters): `Blocked by the server rules. See #rules.`
 

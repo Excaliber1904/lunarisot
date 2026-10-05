@@ -36,6 +36,19 @@ if(isset($_POST['changeinfosave']) && $_POST['changeinfosave'] == 1) {
 		$errors[] = 'Please pick your country.'; // TibiaOT (wording review W-16 (d))
 	}
 
+	// TibiaOT (owner, 2026-10-04: "make sure we have this covered so players cant just immitate staff or create offenssive
+	// names"): the real name and the location show on the character pages, so they follow the name rules too (admins may)
+	if(!admin() && function_exists('tibiaot_name_filter')) {
+		if($new_rlname !== '' && ($tibiaotRefused = tibiaot_name_filter(html_entity_decode($new_rlname, ENT_QUOTES))) !== null) {
+			$errors[] = 'Real Name: ' . $tibiaotRefused;
+		}
+		if($new_location !== '' && ($tibiaotRefused = tibiaot_name_filter(html_entity_decode($new_location, ENT_QUOTES))) !== null) {
+			$errors[] = $tibiaotRefused === \LunarisSite\NameFilter::STAFF_MESSAGE
+				? 'Location: this looks like a staff title (GM, CM, God, Admin, Support ...). Please write another one.'
+				: "Location: this isn't allowed. Please write another one.";
+		}
+	}
+
 	if(empty($errors)) {
 		//save data from form
 		$account->rlname = $new_rlname;

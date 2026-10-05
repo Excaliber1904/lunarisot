@@ -180,7 +180,7 @@ class Validator
 	public static function characterName($name)
 	{
 		if(empty($name)) {
-			self::$lastError = 'Please enter character name.';
+			self::$lastError = 'Please enter a name for your character.';
 			return false;
 		}
 
@@ -195,16 +195,18 @@ class Validator
 			$maxLength = setting('core.create_character_name_max_length');
 		}
 
+		// TibiaOT (owner, 2026-10-04: the old lines found in the wording review fixed): one plain line for both, like
+		// the password's ("Your password needs 8 to 29 characters.") and the sign-up's help line
 		$length = strlen($name);
 		if($length < $minLength)
 		{
-			self::$lastError = "Character name is too short. Min. length <b>$minLength</b> characters.";
+			self::$lastError = "The name needs <b>$minLength</b> to <b>$maxLength</b> characters.";
 			return false;
 		}
 
 		if($length > $maxLength)
 		{
-			self::$lastError = "Character name is too long. Max. length <b>$maxLength</b> characters.";
+			self::$lastError = "The name needs <b>$minLength</b> to <b>$maxLength</b> characters.";
 			return false;
 		}
 
@@ -273,6 +275,13 @@ class Validator
 			return false;
 		}
 
+		// TibiaOT (owner, 2026-10-04: "true to tibia"): at most 3 words, as in Tibia (tibia.com news 716) and the game's
+		// own Name Change (data/libs/gamestore/store.lua)
+		if(substr_count($name, ' ') > 2) {
+			self::$lastError = 'A name can have at most 3 words.';
+			return false;
+		}
+
 		if (substr($name[0], 0, 1) !== strtoupper(substr($name[0], 0, 1))) {
 			self::$lastError = 'The first letter of a name has to be a capital letter.';
 			return false;
@@ -296,7 +305,7 @@ class Validator
 			if ($settingNameRequireVowels) {
 				$hasVowel = preg_match('/[aeiouAEIOU]/', $word);
 				if (!$hasVowel) {
-					self::$lastError = 'This name contains a word without vowels. Please choose another name.';
+					self::$lastError = 'Each word of the name needs a vowel (a, e, i, o or u).';
 					return false;
 				}
 			}
@@ -323,14 +332,9 @@ class Validator
 			}
 		}
 
-		$name_length = strlen($name_lower);
-		for($i = 0; $i < $name_length; $i++)
-		{
-			if(isset($name_lower[$i]) && isset($name_lower[$i + 1]) && $name_lower[$i] == $name_lower[$i + 1] && isset($name_lower[$i + 2]) && $name_lower[$i] == $name_lower[$i + 2]) {
-				self::$lastError = "A name can't have the same letter three times in a row.";
-				return false;
-			}
-		}
+		// TibiaOT (owner, 2026-10-04: "true to tibia"): no limit on a letter repeated in a row, as in Tibia (2026 names like
+		// "Guiii Tanker"). MyAAC refused three in a row; the name rules (NameFilter.php) count a doubled letter once, so
+		// "Fuuuck" or "Staaaff" are still refused.
 
 		// check if was namelocked previously
 		if($db->hasTable('player_namelocks') && $db->hasColumn('player_namelocks', 'name')) {

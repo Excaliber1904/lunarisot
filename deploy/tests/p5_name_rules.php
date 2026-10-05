@@ -63,9 +63,14 @@ use LunarisSite\NameIdeas;
 $staff = ['GM Bob', 'Gm Bob', 'Gmbob', 'Cm Alice', 'Cmalice', 'God Zeus', 'God', 'Gods Hand', 'Bob the Admin', 'Admln',
 	'Lunaris Support', 'Support Team', 'Staff', 'Moderator', 'Mod Bob', 'Tutor Joe', 'Senior Tutor', 'Game Master', 'Gamemaster',
 	'Community Manager', 'Lunaris', 'Lunarisot', 'Lunaris Team', 'Official Bob', 'The Owner', 'Developer', 'Cipsoft', 'Godd',
-	'Staaff', 'Helpdesk', 'G0d Guild', 'GM1 Team', '4dmin', 'Lunaris-Staff'];
+	'Staaff', 'Helpdesk', 'G0d Guild', 'GM1 Team', '4dmin', 'Lunaris-Staff',
+	// the owner's "check thoroughly" (2026-10-04): look-alike letters (l or I for i, rn for m), a staff word inside a longer
+	// word, Portuguese and Spanish titles, a word written apart, names that pass for the server itself
+	'Adrnin', 'Garnemaster', 'Game Rnaster', 'Offlcial', 'Lunarls', 'Iunaris', 'Adminbob', 'Bobadmin', 'Sysadmin',
+	'Administrador', 'Moderador', 'Suporte', 'Soporte', 'Bobsupport', 'Supportteam', 'Help Desk', 'Dev Team', 'Tutorbob',
+	'Lunarisbob', 'Officialbob', 'Serverowner', 'Staffmember', 'Ad Min', 'Server', 'System', 'Counsellor'];
 $missed = array_filter($staff, static fn(string $n): bool => NameFilter::check($n) !== NameFilter::STAFF_MESSAGE);
-check(!$missed, count($staff) . ' staff-like names refused with "' . NameFilter::STAFF_MESSAGE . '" (GM, CM, God, Admin, Support, Tutor, Moderator, Owner, Official, Lunaris, Game Master, digits and doubled letters)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
+check(!$missed, count($staff) . ' staff-like names refused with "' . NameFilter::STAFF_MESSAGE . '" (GM, CM, God, Admin, Support, Tutor, Moderator, Owner, Official, Lunaris, Game Master, Server; digits, doubled letters, look-alike letters, inside longer words, Portuguese and Spanish)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
 
 // --- vulgar names: the tricks ----------------------------------------------------------------------------------------------
 $vulgar = ['Fuck', 'Fvck', 'Phuck', 'Fuuck', 'Fuk You', 'Fuc King', 'Fux', 'Phuq', 'Shit', 'Shyt', 'Shlt', 'Bullshit', 'Shithead',
@@ -77,9 +82,18 @@ $vulgar = ['Fuck', 'Fvck', 'Phuck', 'Fuuck', 'Fuk You', 'Fuc King', 'Fux', 'Phuq
 	'Pendejo', 'Maricon', 'Hurensohn', 'Neger', 'Fotze', 'Kys', 'Kill Yourself', 'Holocaust', 'Auschwitz', 'Bin Laden', 'Cum',
 	'Anal', 'Tits', 'Twat', 'Wanker', 'Jizz', 'Molester', 'Arschloch', 'Skurwysyn', 'Jebac', 'Chuj', 'Kabron', 'Cabron', 'Foda',
 	'Fodase', 'Boquete', 'Fitta', 'Kuk', 'Schlong', 'Beaner', 'F4ggot', 'Sh1t Guild', 'N1gger', 'Fu-ck', 'Wetback', 'Raghead',
-	'Towelhead', 'Jigaboo', 'Cumdump', 'Orgasm'];
+	'Towelhead', 'Jigaboo', 'Cumdump', 'Orgasm',
+	// the owner's "check thoroughly" (2026-10-04): l and i swapped either way, and the words the first list missed
+	'Hltler', 'Siut', 'Dlido', 'Asshole', 'Arsehole', 'Butthole', 'Faggit', 'Kneegrow', 'Coon', 'Paki', 'Jap', 'Shemale',
+	'Blowjob', 'Cumshot', 'Gangbang', 'Deepthroat', 'Bukkake', 'Milf', 'Incest', 'Necrophile', 'Masturbate', 'Clit', 'Prick',
+	'Bellend', 'Sieg Heil', 'Ku Klux', 'White Power', 'Gas Chamber',
+	// the owner's "true to tibia" (2026-10-04): Tibia's Rules 1a and 1d (drugs, dictators and killers, body fluids, names that
+	// support breaking the rules)
+	'Cocaine', 'Heroin', 'Meth', 'Marijuana', 'Crackhead', 'Junkie', 'Stalin', 'Pol Pot', 'Kim Jong Un', 'Mussolini',
+	'Jack the Ripper', 'Piss', 'Poop', 'Spastic', 'Bot Hunter', 'Botter', 'Cavebot', 'Anti Bot', 'Hacker', 'Cheater', 'Scammer',
+	'Gold Seller', 'Sell Gold', 'Buy Gold', 'Account Seller', 'Bob Gold Seller'];
 $missed = array_filter($vulgar, static fn(string $n): bool => NameFilter::check($n) === null);
-check(!$missed, count($vulgar) . ' vulgar names and tricks refused (sound-alike letters, digits, doubled letters, l for i, split words, five languages)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
+check(!$missed, count($vulgar) . ' vulgar names and tricks refused (sound-alike letters, digits, doubled letters, l and i swapped, split words, six languages)' . ($missed ? ': missed ' . implode(', ', $missed) : ''));
 check(NameFilter::check('Fuc King') === NameFilter::VULGAR_MESSAGE && NameFilter::VULGAR_MESSAGE === "This name isn't allowed. Please pick another one.",
 	'a vulgar name gets the same plain message as MyAAC\'s blocked words');
 
@@ -88,12 +102,17 @@ $fine = ['Scunthorpe', 'Penistone', 'Peacock', 'Hancock', 'Cockatrice', 'Dickens
 	'Rapier', 'Assassin', 'Bass', 'Glass', 'Classic', 'Nigeria', 'Nigerian', 'Yamashita', 'Kinoshita', 'Nazir', 'Shiitake', 'Spike',
 	'Spikes', 'Spicer', 'Sussex', 'Essex', 'Analyst', 'Analia', 'Titus', 'Titan', 'Cumbria', 'Kuma', 'Koki', 'Fukuda', 'Fukuoka',
 	'Dong', 'Pinto', 'Verga', 'Negro', 'Bastard Sword', 'Sexy Mage', 'Hell Knight', 'Godric', 'Godfrey', 'Godwin', 'Godiva', 'Modric',
-	'Supportive', 'Officially', 'Admiral', 'Staffordshire', 'Marika', 'Puttin', 'Cooke', 'Kukri', 'Riddick', 'Pussycat', 'Fagin',
-	'Cumhur', 'Gokhan', 'Goker', 'Glory', 'Gemma', 'Spectre', 'Bot Tester'];
+	'Supportive', 'Officer', 'Admiral', 'Staffordshire', 'Marika', 'Puttin', 'Cooke', 'Kukri', 'Riddick', 'Pussycat', 'Fagin',
+	'Cumhur', 'Gokhan', 'Goker', 'Glory', 'Gemma', 'Spectre', 'Heroine', 'Robot', 'Abbot', 'Hakan', 'Scamp', 'Pisa', 'Pissarro',
+	'Stalingrad', 'Pop', 'Methos', 'Hackett', 'Botswana', 'Russel Goldberg', 'Russell Charles', 'Jack Sellers',
+	// after the stricter rules of the "check thoroughly" round (2026-10-04): what they must still let through
+	'Cook', 'Truffle Cook', 'Cox', 'Fuchs', 'Fuchsia', 'Dido', 'Anais', 'Badminton', 'Jaap', 'Japp', 'Kon', 'Raccoon', 'Tycoon',
+	'Japan', 'Pakistan', 'Stafford', 'Quarterstaff', 'Servant', 'Godslayer', 'Prickly', 'Milford', 'Dread Minion',
+	'Undead Mine Worker', 'Mad Minerva', 'Luna Rise', 'Lunara', 'Uranus'];
 $refused = array_filter($fine, static fn(string $n): bool => NameFilter::check($n) !== null);
 check(!$refused, count($fine) . ' innocent names pass, though some hold a bad word or look like one' . ($refused ? ': refused ' . implode(', ', $refused) : ''));
 // the trade-offs (refused on purpose, rare as names): kept here so a change is noticed
-$tradeOffs = ['Moby Dick', 'Shitara', 'Kum', 'Kunta', 'Phuket', 'Rapeseed', 'Wankel'];
+$tradeOffs = ['Moby Dick', 'Shitara', 'Kum', 'Kunta', 'Phuket', 'Rapeseed', 'Wankel', 'Cumming', 'Dikshit', 'Fuka', 'Officially'];
 $passing = array_filter($tradeOffs, static fn(string $n): bool => NameFilter::check($n) === null);
 check(!$passing, 'known trade-offs, refused on purpose: ' . implode(', ', $tradeOffs) . ($passing ? ' (now passing: ' . implode(', ', $passing) . ')' : ''));
 
@@ -172,12 +191,27 @@ if (check($bot !== false && (int)$bot['email_new_time'] < 10 && $other !== '' &&
 	http('POST', SITE . '/account/manage', $jar, ['account_login' => '@bot3', 'password_login' => $m[1], 'csrf_token' => $t[1] ?? '']);
 	preg_match('/name="csrf_token" value="([a-f0-9]+)"/', http('GET', SITE . '/account/email', $jar), $t);
 	$page = http('POST', SITE . '/account/email', $jar, ['changeemailsave' => '1', 'new_email' => strtoupper($other), 'password' => $m[1], 'csrf_token' => $t[1] ?? '']);
-	@unlink($jar);
 	$after = db()->query('SELECT `email_new`, `email_new_time` FROM `accounts` WHERE `id` = ' . (int)$bot['id'])->fetch();
 	check(str_contains($page, 'Another account already uses this e-mail address.') && (int)$after['email_new_time'] === (int)$bot['email_new_time'] && (string)$after['email_new'] === (string)$bot['email_new'],
 		'Change E-mail refuses an address another account uses (also in other capitals): "Another account already uses this e-mail address.", nothing changes');
+
+	// Change Info (owner, 2026-10-04: "players cant just immitate staff or create offenssive names"): the real name and
+	// the location show on the character pages, so they follow the name rules too; both requests are refused
+	$info = db()->query('SELECT `rlname`, `location`, `country` FROM `accounts` WHERE `id` = ' . (int)$bot['id'])->fetch();
+	$pages = [];
+	foreach ([['Gm Lunaris', (string)$info['location']], [(string)$info['rlname'], 'Fvck Town']] as [$rlname, $location]) {
+		preg_match('/name="csrf_token" value="([a-f0-9]+)"/', http('GET', SITE . '/account/info', $jar), $t);
+		$pages[] = html_entity_decode(http('POST', SITE . '/account/info', $jar, ['changeinfosave' => '1', 'info_rlname' => $rlname, 'info_location' => $location,
+			'info_country' => (string)$info['country'], 'csrf_token' => $t[1] ?? '']), ENT_QUOTES);
+	}
+	check(str_contains($pages[0], 'Real Name: ' . NameFilter::STAFF_MESSAGE) && str_contains($pages[1], "Location: this isn't allowed. Please write another one.")
+		&& db()->query('SELECT `rlname`, `location`, `country` FROM `accounts` WHERE `id` = ' . (int)$bot['id'])->fetch() == $info,
+		'Change Info refuses a staff-like real name ("Gm Lunaris") and a vulgar location ("Fvck Town"), nothing changes');
+	@unlink($jar);
 }
-$changeEmail = (string)file_get_contents("$root/website/system/pages/account/change-email.php");
+$changeInfo = (string)file_get_contents("$root/website/system/pages/account/change-info.php");
+check(str_contains($changeInfo, "if(!admin() && function_exists('tibiaot_name_filter')) {"), 'Change Info: not for admins, like the other name checks');
+$changeEmail =(string)file_get_contents("$root/website/system/pages/account/change-email.php");
 check(str_contains($changeEmail, "&& tibiaot_email_taken((string)\$email_new, (int)\$account_logged->getId())") && str_contains($changeEmail, 'while you waited, so your e-mail address was not changed'),
 	'and checks again when the change is confirmed two days later (another account may have taken the address meanwhile)');
 
