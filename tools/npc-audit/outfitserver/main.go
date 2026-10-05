@@ -2,8 +2,9 @@
 // matches them pixel by pixel against TibiaWiki's NPC sprites. NPC looks follow-up chat, 2026-10-05 (owner rule
 // 2026-10-04: every look we cannot verify is researched to the most accurate version; deploy/NPC-LOOKS-AUDIT.md). It
 // replaces the outfit renders of outfit-images.ots.me for the hard cases: every outfit id of the client (NPC-only and
-// creature ones too), every direction, both frame groups (standing/idle and walking) and every animation phase (idle
-// animations such as Rafzan lifting his hat), with the outfit's own colour masks for an exact colour fit per part.
+// creature ones too), every direction, both frame groups (standing/idle and walking) and every animation phase (most
+// TibiaWiki NPC GIFs show the 8-phase walk, some an idle animation), with the outfit's own colour masks for an exact
+// colour fit per part.
 //
 // Nothing is downloaded: the browser pane reads TibiaWiki (web/index.html, window.LB) and posts the decoded frames
 // here, where they stay in memory only.
@@ -30,6 +31,7 @@
 //	                        >= 10 pixels, else the given colour stays), then the look against every frame
 //	/api/search?key=&kind=outfit|object&ids=all|a-b,c&top=30  shape ranking (overlap) over the ids
 //	/api/status             the outfit index (built at startup for /api/search)
+//	/api/wikicmp?key=&ref=  one TibiaWiki picture against another (an NPC's old sprite against a creature's old one)
 //
 // Exact (the audit's rule): overlap >= 0.95 and the whole sprite within 5 of TibiaWiki's colours on average.
 package main
@@ -892,6 +894,18 @@ func bestOffset(c *sil, wf *wframe, rx, ry int) (int, int, float64) {
 	return bdx, bdy, best
 }
 
+// bestOffsetWide: bestOffset, then a wider window when the fit is weak (a name drawn across the middle of a big
+// sprite, e.g. Eighty's machine, moves the known pixels' box and with it the first guess)
+func bestOffsetWide(c *sil, wf *wframe) (int, int, float64) {
+	dx, dy, s := bestOffset(c, wf, 4, 4)
+	if s < 0.97 {
+		if dx2, dy2, s2 := bestOffset(c, wf, 16, 10); s2 > s {
+			return dx2, dy2, s2
+		}
+	}
+	return dx, dy, s
+}
+
 // pixel differences over the pixels both show (TibiaWiki's known ones)
 func diffs(f *frame, col []uint8, wf *wframe, dx, dy int) (all, unpainted float64, n int) {
 	var ea, eu float64
@@ -1264,7 +1278,7 @@ func (s *server) handleComparePNG(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	si := silOf(f)
-	dx, dy, _ := bestOffset(&si, wf, 4, 4)
+	dx, dy, _ := bestOffsetWide(&si, wf)
 	col := coloured(f, lookOf(r))
 	// a common box in wiki coordinates
 	x0, y0, x1, y1 := wf.minX, wf.minY, wf.maxX, wf.maxY
@@ -1407,7 +1421,7 @@ func matchFrames(wk *wiki, pf []phaseFrame, look [4]int) []frameMatch {
 		var cs []cand
 		best := -1.0
 		for ph := range pf {
-			dx, dy, sc := bestOffset(&pf[ph].si, wf, 4, 4)
+			dx, dy, sc := bestOffsetWide(&pf[ph].si, wf)
 			cs = append(cs, cand{ph, dx, dy, sc})
 			best = math.Max(best, sc)
 		}
@@ -1694,9 +1708,10 @@ func (s *server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		if abs((c.maxX-c.minX)-(ref.maxX-ref.minX)) > 12 {
 			return
 		}
-		dx, dy, sc := bestOffset(c, ref, 3, 3)
-		_ = dx
-		_ = dy
+		_, _, sc := bestOffset(c, ref, 3, 3)
+		if kind != "outfit" { // few objects: the wide window too
+			_, _, sc = bestOffsetWide(c, ref)
+		}
 		k := key{e.id, e.addons}
 		if h, ok := bestOf[k]; !ok || sc > h.S {
 			bestOf[k] = searchHit{ID: e.id, Addons: e.addons, Dir: e.dir, Group: e.group, Phase: e.phase, S: sc}
@@ -1778,7 +1793,7 @@ func (s *server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		for _, fi := range wk.distinct {
 			best := 0.0
 			for ph := range pf {
-				_, _, sc := bestOffset(&pf[ph].si, wk.frames[fi], 4, 4)
+				_, _, sc := bestOffsetWide(&pf[ph].si, wk.frames[fi])
 				best = math.Max(best, sc)
 			}
 			minS = math.Min(minS, best)
@@ -1790,6 +1805,53 @@ func (s *server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	sort.SliceStable(hits, func(i, j int) bool { return hits[i].MeanS > hits[j].MeanS })
 	writeJSON(w, map[string]any{"key": wk.Key, "kind": kind, "refKnown": ref.n, "refName": ref.nu, "hits": hits})
+}
+
+// asFrame puts a TibiaWiki frame (at most 64x64) on the canvas, bottom right, as a "render" without colour masks
+func asFrame(wf *wframe) *frame {
+	f := &frame{}
+	ox, oy := C-wf.w, C-wf.h
+	for y := 0; y < wf.h; y++ {
+		for x := 0; x < wf.w; x++ {
+			cx, cy := ox+x, oy+y
+			if cx < 0 || cy < 0 || !wf.known[y*wf.w+x] {
+				continue
+			}
+			i, o := (y*wf.w+x)*4, (cy*C+cx)*4
+			copy(f.rgba[o:o+4], wf.rgba[i:i+4])
+			f.rgba[o+3] = 255
+		}
+	}
+	return f
+}
+
+// wikicmp: one TibiaWiki picture against another (e.g. an NPC's old sprite against a creature's old sprite): for each
+// different frame of key, the frame of ref that fits best
+func (s *server) handleWikiCmp(w http.ResponseWriter, r *http.Request) {
+	wk, err := s.wikiOf(r)
+	if err != nil {
+		fail(w, 404, "%v", err)
+		return
+	}
+	s.mu.Lock()
+	ref, ok := s.wikis[r.URL.Query().Get("ref")]
+	s.mu.Unlock()
+	if !ok {
+		fail(w, 404, "no ref %q", r.URL.Query().Get("ref"))
+		return
+	}
+	var pf []phaseFrame
+	for _, fi := range ref.distinct {
+		if ref.frames[fi].w > C || ref.frames[fi].h > C {
+			fail(w, 400, "ref frames must be at most 64x64")
+			return
+		}
+		f := asFrame(ref.frames[fi])
+		pf = append(pf, phaseFrame{f, silOf(f)})
+	}
+	res := &lookResult{Kind: "wiki", Frames: matchFrames(wk, pf, [4]int{})}
+	summarise(res)
+	writeJSON(w, res)
 }
 
 func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
@@ -1827,6 +1889,7 @@ func main() {
 	mux.HandleFunc("/api/fit", s.handleFit)
 	mux.HandleFunc("/api/search", s.handleSearch)
 	mux.HandleFunc("/api/status", s.handleStatus)
+	mux.HandleFunc("/api/wikicmp", s.handleWikiCmp)
 	log.Printf("listening on http://%s/", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
 }

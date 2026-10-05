@@ -35,6 +35,40 @@ await LB.q('action=query&...')                -> TibiaWiki's API (origin=*)
 		}
 		return out;
 	};
+	// every page of Category:NPCs (cached in this tab)
+	LB.npcPages = async () => {
+		if (LB._pages) return LB._pages;
+		const pages = [];
+		let cont = '';
+		do {
+			const r = await LB.q('action=query&list=categorymembers&cmtitle=Category:NPCs&cmlimit=500&cmnamespace=0' + (cont ? '&cmcontinue=' + encodeURIComponent(cont) : ''));
+			pages.push(...r.query.categorymembers.map((m) => m.title));
+			cont = r.continue ? r.continue.cmcontinue : '';
+		} while (cont);
+		return (LB._pages = pages);
+	};
+	// our NPC names -> { list: [[name, file url]], map: {name: page}, noPage, noFile } ("Willow" is "Willow (NPC)")
+	LB.resolve = async (names) => {
+		const lower = new Map((await LB.npcPages()).map((p) => [p.toLowerCase(), p]));
+		const map = {}, noPage = [], noFile = [], list = [];
+		for (const n of names) {
+			const p = lower.get(n.toLowerCase()) || lower.get((n + ' (npc)').toLowerCase());
+			if (p) map[n] = p; else noPage.push(n);
+		}
+		const files = await LB.files(Object.values(map).map((p) => 'File:' + p + '.gif'));
+		for (const [n, p] of Object.entries(map)) {
+			const u = files['File:' + p + '.gif'];
+			if (u) list.push([n, u]); else noFile.push(n);
+		}
+		LB.map = Object.assign(LB.map || {}, map);
+		return { list, map, noPage, noFile };
+	};
+	// a file's revisions, newest first: [{ ts, url, w, h, comment }] (older uploads show older sprites)
+	LB.revisions = async (fileTitle) => {
+		const r = await LB.q('action=query&prop=imageinfo&iiprop=url|timestamp|size|comment&iilimit=20&titles=' + encodeURIComponent(fileTitle));
+		const p = Object.values(r.query.pages)[0];
+		return (p.imageinfo || []).map((i) => ({ ts: i.timestamp, url: i.url, w: i.width, h: i.height, comment: i.comment }));
+	};
 	const b64 = (u8) => {
 		let s = '';
 		for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
