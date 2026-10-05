@@ -40,4 +40,5 @@ Every idea must fit our rules and decisions, or say which decision it would chan
 
 ## Out of scope here
 
-Code (zips 01-09).
+Code (zips 01-07, 09 and 10). Rates, levelling pace and the head-to-head with competitors are zip 08: here, focus
+on features, retention, the launch plan and the marketing.

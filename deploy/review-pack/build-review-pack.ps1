@@ -286,7 +286,14 @@ $areas = @(
 			'website/templates/tibiacom/account.*', 'website/templates/tibiacom/index.php', 'setup/php-router.php', 'setup/myaac-bootstrap.php',
 			'deploy/tests/p5_security.php', 'deploy/tests/login-session-check.php')
 		Exclude = @('website/system/libs/pot/*', 'website/system/locale/*', 'website/system/migrations/*', 'website/system/countries.conf.php',
-			'website/plugins/lunaris-security/altcha/*.js', 'website/plugins/lunaris-security/altcha/*.css')
+			'website/plugins/lunaris-security/altcha/*.js', 'website/plugins/lunaris-security/altcha/*.css',
+			# read-only game data pages and the command line: not accounts or security (keeps the zip under the cap)
+			'website/system/pages/monsters.php', 'website/system/pages/spells.php', 'website/system/pages/exp-*',
+			'website/system/templates/monster*', 'website/system/templates/spells*', 'website/system/templates/experience_*',
+			'website/system/src/Monsters.php', 'website/system/src/Spells.php', 'website/system/src/Weapons.php',
+			'website/system/src/Items.php', 'website/system/src/Commands/*', 'website/system/pages/houses.php',
+			'website/system/templates/houses*', 'website/system/pages/last-kills.php', 'website/system/templates/lastkills*',
+			'website/system/pages/records.php', 'website/system/pages/gallery.php', 'website/system/templates/gallery*')
 		Extras = { param($s) Add-Section $s 'deploy/PATCHES.md' '^## MyAAC \(website\)' '^## Lunaris Client' 'tracker\PATCHES-website.md' } },
 	@{ Id = '04'; Name = 'login'
 		Paths = @('deploy/build-login-server.ps1', 'deploy/canary/fixes/f0*.diff', 'deploy/ltc/fixes/login-tokens.diff',
