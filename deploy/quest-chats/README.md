@@ -39,6 +39,7 @@ is fine.
 | P0-* | 18 real-quest batches before the beta | [batches/](batches/) | A | extra or max (per batch) | heavy | 184 h total |
 | P1-* | 16 real-quest batches before the launch | [batches/](batches/) | A | extra or max | heavy | 209 h total |
 | M1 | Missing real areas (Norcferatu, Book World from Crystal's map) + 13 unspawned creature types | [M1-REAL-AREAS.md](M1-REAL-AREAS.md) | A | max | medium | 12-18 h |
+| P0-E2 | Finish what P0-E left: deep research (Omruc's treasure-room exit, Dipthrah's levers and doors, the instruments, In Service of Yalahar's unsourced lines and Mr. West's rule), findings (26)-(31) where their batch has not started, and the engine bugs (titles at login, removeReward, the clock, the level 8/9 quirk) | [P0-E2-OPEN-FINDINGS.md](P0-E2-OPEN-FINDINGS.md) | A | max | heavy (both servers for the engine install) | 14-22 h |
 | X1 | Two hunt extensions (150-400) | [X1-HUNT-EXTENSIONS.md](X1-HUNT-EXTENSIONS.md) | B | max | medium | 12-20 h |
 | W1 | Website: LunarisOT Exclusive + Real Tibia Quests pages (stage A teaser, stage B full) | [W1-WEBSITE-PAGES.md](W1-WEBSITE-PAGES.md) | both | extra | no (website) | 3-4 h + 6-8 h |
 | R1 | Beta readiness (regression, audit, Cyclopedia map export, testers' guide); again before the freeze | [R1-BETA-READINESS.md](R1-BETA-READINESS.md) | both | extra | heavy, **alone** | 6-10 h |
