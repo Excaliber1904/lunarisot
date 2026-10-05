@@ -176,7 +176,9 @@
 
 		var password = document.getElementById("password").value;
 		var password_confirm = document.getElementById("password_confirm").value;
-		$.getJSON("tools/validate.php", { password: password, password_confirm: password_confirm, uid: Math.random() },
+		// TibiaOT (Astra review 03, A-02): sent in the request's body (POST), never in the address: addresses end up in
+		// the web server's log, so every new player's password stood there in plain text
+		$.post("tools/validate.php", { password: password, password_confirm: password_confirm },
 			function(data){
 				if(data.hasOwnProperty('success')) {
 					$('#password_error').html ('');
@@ -193,7 +195,8 @@
 
 				$('#password_indicator').show();
 				$('#password_confirm_indicator').show();
-			}
+			},
+			'json' // the answer is JSON (getJSON read it as JSON too)
 		);
 
 		lastSend = timeNow;

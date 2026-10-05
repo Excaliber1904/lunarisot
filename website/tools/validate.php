@@ -87,9 +87,11 @@ else if(isset($_GET['name']))
 
 	success_("Good. Your name will be:<br /><b>$name</b>$extraText");
 }
-else if(isset($_GET['password']) && isset($_GET['password_confirm'])) {
-	$password = $_GET['password'];
-	$password_confirm = $_GET['password_confirm'];
+// TibiaOT (Astra review 03, A-02): passwords only from the request's body (POST), never from the address, which the web
+// server writes into its log (account.create.js.html.twig sends them so)
+else if(isset($_POST['password']) && isset($_POST['password_confirm'])) {
+	$password = is_string($_POST['password']) ? $_POST['password'] : '';
+	$password_confirm = is_string($_POST['password_confirm']) ? $_POST['password_confirm'] : '';
 
 	if(!isset($password[0])) {
 		error_('Please enter the password for your new account.');

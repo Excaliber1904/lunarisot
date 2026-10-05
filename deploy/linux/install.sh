@@ -708,8 +708,11 @@ server {
 # The access log never keeps a password-reset code, an e-mail confirmation code or a payment return's token (client
 # launch chat's findings (18): the lost-account link's code landed in the log): those addresses are logged without
 # their code, and every referrer without its query (a page's own pictures would send the code along as their referrer).
+# Nor what the sign-up's live checks send (Astra review 03, A-02: e-mail addresses, and passwords from pages still in a
+# browser's cache from before the checks sent them by POST): /tools/validate.php is logged without its query.
 map \$request_uri \$tibiaot_log_uri {
 	"~^(?<tibiaot_log_path>/(index\.php/)?(account/lost|coins/return)[^?]*)\?" "\$tibiaot_log_path?(hidden)";
+	"~^(?<tibiaot_log_tool>/tools/validate\.php)\?" "\$tibiaot_log_tool?(hidden)";
 	"~^(?<tibiaot_log_verify>/(index\.php/)?account/confirm-email)/" "\$tibiaot_log_verify/(hidden)";
 	"~^/(index\.php)?\?(.*&)?subtopic=lostaccount" "/?subtopic=lostaccount&(hidden)";
 	default \$request_uri;

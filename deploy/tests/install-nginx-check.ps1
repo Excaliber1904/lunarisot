@@ -99,6 +99,9 @@ $samples = [ordered]@{
 	'/account/confirm-email/9b7c1d2e3f' = '/account/confirm-email/(hidden)'
 	'/coins/return?order=LX-1&session_id=cs_test_1' = '/coins/return?(hidden)'
 	'/?subtopic=lostaccount&action=checkcode&code=5f2a9c' = '/?subtopic=lostaccount&(hidden)'
+	# the sign-up's live checks (Astra review 03, A-02): passwords from an old cached page, e-mail addresses
+	'/tools/validate.php?password=Secret12&password_confirm=Secret12&uid=0.5' = '/tools/validate.php?(hidden)'
+	'/tools/validate.php?email=player%40example.com&uid=0.5' = '/tools/validate.php?(hidden)'
 	'/account/manage' = '/account/manage'
 	'/highscores?list=experience&page=2' = '/highscores?list=experience&page=2'
 }

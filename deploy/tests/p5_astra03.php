@@ -176,5 +176,24 @@ foreach (['logs' => ['../../config.local.php', '..\\..\\config.local.php', '../.
 	}
 }
 
+// ---- A-02: the sign-up's password check never puts the password in an address ----
+$guest = new Browser();
+$answer = static fn(string $body): array => json_decode($body, true) ?: ['raw' => substr($body, 0, 200)];
+$a = $answer($guest->request('POST', '/tools/validate.php', ['password' => 'abc1', 'password_confirm' => 'abc1']));
+check(($a['error'] ?? '') === 'Your password needs 8 to 29 characters.', 'A-02: the live check answers a short password sent by POST');
+$a = $answer($guest->request('POST', '/tools/validate.php', ['password' => 'Astra03pass', 'password_confirm' => 'Astra03pasz']));
+check(($a['error'] ?? '') === "The two passwords don't match.", '... and two different ones');
+$a = $answer($guest->request('POST', '/tools/validate.php', ['password' => 'Astra03pass', 'password_confirm' => 'Astra03pass']));
+check(isset($a['success']), '... and a good pair');
+$a = $answer($guest->request('GET', '/tools/validate.php?' . http_build_query(['password' => 'Astra03pass', 'password_confirm' => 'Astra03pass', 'uid' => '0.5'])));
+check(($a['error'] ?? '') === 'Error: no input specified.', 'A-02: passwords in the address are no longer read');
+$guest->request('POST', '/tools/validate.php', ['password' => ['x'], 'password_confirm' => ['y']]);
+check($guest->status === 200, 'A-02: passwords sent as arrays are refused without an error page (' . $guest->status . ')');
+$js = (string)file_get_contents("$root/website/system/templates/account.create.js.html.twig");
+check(!preg_match('/getJSON\("tools\/validate\.php",\s*\{\s*password/', $js) && (bool)preg_match('/\$\.post\("tools\/validate\.php",\s*\{\s*password: password, password_confirm: password_confirm \},.*?\'json\'/s', $js),
+	'A-02: the sign-up page sends the password check by POST and reads the answer as JSON');
+$install = (string)file_get_contents("$root/deploy/linux/install.sh");
+check(str_contains($install, '"~^(?<tibiaot_log_tool>/tools/validate\.php)\?" "\$tibiaot_log_tool?(hidden)";'), "A-02: nginx logs /tools/validate.php without its query (install-nginx-check.ps1 checks the map)");
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
