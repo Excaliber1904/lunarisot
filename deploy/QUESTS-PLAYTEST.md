@@ -243,7 +243,8 @@ Level 5 or more recommended, a rope, an antidote helps. No Quest Log entry (as i
 
 ## 7. In Service of Yalahar (Edron, Liberty Bay, Yalahar)
 
-Checked and fixed by the P0-E chat (2026-10-05; truth sheet `deploy/quests/truth/in-service-of-yalahar.md`). Premium,
+Checked and fixed by the P0-E and P0-E2 chats (2026-10-05; truth sheet
+`deploy/quests/truth/in-service-of-yalahar.md`). Premium,
 level 80 or more (100+ for the last fight, a team). You need the Explorer Society joined, and for mission 5 the Ice
 Islands far enough to reach Nibelor. Try it twice: once Palimuth's way, once Azerus' way.
 
@@ -257,16 +258,20 @@ Islands far enough to reach Nibelor. Try it twice: once Palimuth's way, once Aze
    `mission`, `yes`.
 5. **Missions 3 to 8**: ask Azerus (the "Yalahari" behind Palimuth) and Palimuth for `mission` each time; their notes
    chests now give the two books in a bag. Choose a side per mission: burn the formulas in the oven (Palimuth) or say
-   `yes` to Azerus; Mr. West through the sewer door or his front door; `cattle` or `warbeasts` to Tamerin; the charged
+   `yes` to Azerus; Mr. West: reach him without killing any of his men (he is relieved you chose to talk: Palimuth's
+   way) or kill at least one of them in the Trade Quarter on the way, a smuggler, bandit, gang member or gladiator (he
+   greets you "Murderer!": Azerus' way); `cattle` or `warbeasts` to Tamerin; the charged
    ghost charm to Palimuth or Azerus; Maritima's `quara` or the three quara leaders; the food or weapon crystal on the
    factory machine.
 6. **Mission 9**: `mission` to the side you choose, `yes`. Check the achievement: every mission one way gives
    "Follower of Palimuth" or "Follower of Azerus", a mix gives "Turncoat".
-7. **Mission 10**: the final battle, then Palimuth (or Azerus) `mission`: the outfit and one chest of the treasure
+7. **Mission 10**: the final battle, then Palimuth `mission`, whichever side you took (no source gives Azerus a
+   reward): the outfit and one chest of the treasure
    room (four chests, the fourth for monks). Later, with a vampiric crest: Palimuth `addon`, `yes` takes the crest and
    gives your side's addon ("Yalahari of Wisdom" or "Yalahari of Power").
 8. **Talk to them**: Palimuth, Azerus, Timothy, Karith, Wyrdin and Maritima now answer CipSoft's other topics too
-   (`yalahar`, `yalahari`, the quarters, `azerus`, `vampire`, `name`, ...).
+   (`yalahar`, `yalahari`, the quarters, `azerus`, `vampire`, `name`, ...). After the last fight the Yalahari is
+   Tirak: `name`, `farewell`.
 
 ### GM shortcuts
 
@@ -279,29 +284,36 @@ Example: `/setstorage Storage.Quest.U8_4.InServiceOfYalahar.Questline, 48, Yourn
 | `Mission01` ... `Mission10` | 41952 ... 41961 | the Quest Log's missions |
 | `GoodSide` / `BadSide` | 41971 / 41970 | missions done Palimuth's / Azerus' way (-1 none) |
 | `SideDecision` | 41981 | 1 Palimuth, 2 Azerus |
+| `MrWestDoor` | 41972 | 2 = one of Mr. West's men killed on mission 4 (Questline 24): his "Murderer!" greeting |
 
 The guards' reports are kept apart (one per guard): a fresh character is the easiest way to replay mission 2.
 
 ## 8. The Ancient Tombs (Ankrahmun)
 
-Checked and fixed by the P0-E chat (2026-10-05; truth sheet `deploy/quests/truth/the-ancient-tombs.md`). Premium,
+Checked and fixed by the P0-E and P0-E2 chats (2026-10-05; truth sheet
+`deploy/quests/truth/the-ancient-tombs.md`). Premium,
 level 75 or more (120+ and a team recommended), scarab coins (one per tomb visit), a shovel. TibiaWiki's spoiler
 shows each tomb's way.
 
 ### Steps
 
 1. **Each tomb**: dig in, go down to the mystic flame, stand on it and put a scarab coin on the coal basin.
-2. **The riddles**: Thalas: all eight levers on at the same time (anyone; about 4 minutes), the poison stone tile, then
-   `hi` to the Cobra. Dipthrah: seven levers facing right (shared), then the eight doors' signs in order. Vashresamun:
-   the instruments in order. Morguthis: every blue flame once. Omruc: the invisible maze. Rahemos: the carrot under one
-   of three hats (a wrong hat costs 200 hit points).
+2. **The riddles**: Thalas: all eight levers on at the same time (anyone; about 4 minutes), then the poison stone tile
+   and, still poisoned and within 5 minutes, `hi` to the Cobra (another poison, a spider's, no longer counts).
+   Dipthrah: all eleven levers facing right (shared, any order; they fall back 20 minutes after the last pull), then
+   walk through the doors whose signs show the poem's words, south to north: endless, pale-faced, deceased, unholy,
+   doomed, righteous, sharpened, mortal (the other doors' signs have other words; a wrong door starts it over).
+   Vashresamun: the instruments in order. Morguthis: every blue flame once (mind the deathslicers). Omruc: the
+   invisible maze (a wall square refuses the step, "Sorry, not possible.", and anything thrown on it). Rahemos: the
+   carrot under one of three hats (a wrong hat costs 200 hit points); the carrot opens his door for you for good.
 3. **Each pharaoh** drops his pass item every time. Step into the forcefield in his room **with it**: you land in his
    own treasure room (it used to be another pharaoh's), and his sarcophagus gives his piece once: "You have found a
    helmet adornment." and so on, then "Your questlog has been updated.". Without the item the forcefield takes you
-   out.
+   out. Omruc's treasure room now lets you out at his own tomb's entrance, as the other six do.
 4. **Ashmunrah's tomb**: every player pulls all six switches once (they no longer lock the next player out), the
    teleport to the treasure room, then put **the seven helmet pieces** on the small stone table: the Helmet of the
-   Ancients. A small ruby on it: enchanted for 30 minutes.
+   Ancients. A small ruby used on it, or the helmet used on a small ruby: enchanted for 30 minutes and the achievement
+   Hidden Powers (once).
 5. **Check**: the Quest Log shows each pharaoh's mission done only after his piece; a team's second player can pass
    Dipthrah's and Ashmunrah's levers right after the first.
 
@@ -315,6 +327,8 @@ All paths start with `Storage.Quest.U7_4.TheAncientTombs.`
 | `OmrucsTreasure` ... `RahemosTreasure` | 40411 ... 40417 | each pharaoh's mission (done: 2; Dipthrah's and Vashresamun's: 3) |
 | `AshmunrahSwitchesGlobalStorage` | 40420 | Ashmunrah's switches this character pulled (63 = all six) |
 | the sarcophagi | 50949 ... 50955 | 1 = that piece taken (Vashresamun 50949, Mahrdis 50950, Thalas 50951, Dipthrah 50952, Omruc 50953, Morguthis 50954, Rahemos 50955) |
+| `Diprath_sign1` ... `Diprath_sign8` | 40421 ... 40428 | Dipthrah's riddle: the walls passed by their right door (1 each; a wrong door clears them) |
+| `RahemosHatsDoor` | 40447 | 1 = Rahemos' door opens for this character (the carrot) |
 
 `/i 3042, 8` makes eight scarab coins; `/i 3228` ... `/i 3222` the pieces, to try the table alone.
 
@@ -328,3 +342,31 @@ All paths start with `Storage.Quest.U7_4.TheAncientTombs.`
 - **Elemental Spheres**: the forcefields at the hallway ends and the middle room's corners take you out below the
   academy (33265,31838,10).
 - **Two helmets**: the stoic iks casque and the enchanted werewolf helmet go on the head.
+
+## 10. More fixes to look at (P0-E2)
+
+- **The Quest Log** (every quest): a finished mission stays in the list as "Name (completed)" with its last text, as in
+  Tibia (they used to vanish, so many quests showed only the current step). Killing in the Name of..., Tibia Tales,
+  Factions and the other questlines Tibia never marks completed stay without the mark. Best seen in the Standard
+  Client on a character with finished quests.
+- **The Postman Missions, mission 7** (Kevin): the six post officers measure you **in any order**: Chrystal (Edron),
+  Liane (Carlin), Lokur (Kazordoon, who sends you to Kroox), Benjamin (Thais), Dove (Venore), Olrik (Ab'Dendriel,
+  after his dice). The Quest Log counts them; Kevin takes the report once all six are in. Ninos (Issavi) is not one.
+- **Lion's Rock**: a gem used anywhere else no longer sets the quest back; only a gem in the Lion's Rock sockets
+  counts.
+- **Zoltan's award** (Mage/Summoner headgear): the mission stays in the Quest Log as "You got the Headgear Addon!".
+- **The Pale Count** (the raid under Drefia): at yellow health he says "Dare to follow me to my Sanctuary below and you
+  shall DIE!" and comes back at full health in front of the mirror below. `/raid drefia.the-pale-count` starts it.
+- **Omrafir** (Roshamuul Prison): at half health, once a Flame of Omrafir dies, he bursts into nine Hellfire
+  Fighters and reforms when they are dead, at most three times.
+- **The Slippery Northern Pike** (Quirefang): now and then (5%) a dying Northern Pike leaves one behind; it drops a
+  northern pike 1 in 10.
+- **Death Priest Shargon** (Dark Trails, the lever for five players): a field, wall or bomb on his floor (Magic Wall,
+  Wild Growth, any field rune) or a Sudden Death rune cast in his room makes him vanish into 20-30 Death Reapers.
+  He summons Lesser Death Minions only; left alive they grow Greater, then Superior (30 seconds each), and a
+  Superior one heals him 60,000 ("Shargon absorbs necromantic energy to regenerate!"). The fight starts with him
+  alone.
+- **Depots**: 15,000 items (they stopped at 2,000 before). At the limit a depot takes nothing more and still lets
+  you take items out.
+- **The clock and levels**: the Tibian time no longer falls behind (night-time things start on time), and dropping
+  from level 9 to 8 takes back exactly what the level gave.
