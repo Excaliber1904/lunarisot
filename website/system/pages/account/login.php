@@ -86,7 +86,9 @@ if(!empty($login_account) && !empty($login_password))
 		$errorMessage = 'The ' . strtolower(getAccountLoginByLabel()) . ' or password is not right.';
 		$limiter->increment($ip);
 		if ($limiter->exceeded($ip)) {
-			$errorMessage = 'Too many wrong passwords: logging in from your connection is paused for ' . $limiter->ttl . ' minutes. Lost your password? Use <a href="' . getLink('account/lost') . '">Lost Account</a>.';
+			// TibiaOT (Astra review 03, B-02): the minutes still left (the lock no longer starts again with each try)
+			$minutesLeft = $limiter->minutesLeft($ip);
+			$errorMessage = 'Too many wrong passwords: logging in from your connection is paused for ' . $minutesLeft . ' minute' . ($minutesLeft === 1 ? '' : 's') . '. Lost your password? Use <a href="' . getLink('account/lost') . '">Lost Account</a>.';
 		}
 
 		$errors[] = $errorMessage;

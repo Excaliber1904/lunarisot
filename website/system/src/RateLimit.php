@@ -45,8 +45,12 @@ class RateLimit
 		global $cache;
 		if ($this->enabled && $cache->enabled()) {
 			if (isset($this->data[$ip]['attempts']) && isset($this->data[$ip]['last'])) {
-				$this->data[$ip]['attempts']++;
-				$this->data[$ip]['last'] = time();
+				// TibiaOT (Astra review 03, B-02): a lock ends ttl minutes after the try that set it. Tries while locked (the
+				// right password included) moved it on again, so a household that kept trying stayed locked out
+				if ($this->data[$ip]['attempts'] < $this->max_attempts) {
+					$this->data[$ip]['attempts']++;
+					$this->data[$ip]['last'] = time();
+				}
 			} else {
 				$this->data[$ip] = [
 					'attempts' => 1,
@@ -58,6 +62,13 @@ class RateLimit
 		}
 
 		return false;
+	}
+
+	/** TibiaOT (Astra review 03, B-02): whole minutes until a locked address may try again (at least 1), for the message. */
+	public function minutesLeft(string $ip): int
+	{
+		$last = (int)($this->data[$ip]['last'] ?? time());
+		return max(1, (int)ceil(($last + $this->ttl * 60 - time()) / 60));
 	}
 
 	public function reset(string $ip): void
@@ -108,6 +119,9 @@ class RateLimit
 						unset($data[$ip]);
 					}
 
+					// TibiaOT (Astra review 03, B-02): the cleaned list first; save() wrote the empty list it started with,
+					// dropping every other address's count until this request saved again
+					$this->data = $data;
 					$this->save();
 				}
 			}

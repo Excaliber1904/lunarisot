@@ -29,6 +29,64 @@ if (($argv[1] ?? '') === '--helper') {
 			$account = new OTS_Account();
 			echo $twig->render('mail.account.lost.code.html.twig', ['newCode' => 'abc123', 'account' => $account, 'nick' => 'Bot Tester 6', 'hours' => TIBIAOT_RESET_CODE_HOURS]);
 			break;
+		case 'limiter': // MyAAC's login lock on made-up addresses (never 127.0.0.1, which other tests log in from)
+			global $cache;
+			$max = (int)setting('core.account_login_attempts_limit');
+			$ttl = (int)setting('core.account_login_ban_time');
+			$fresh = static function () use ($max, $ttl): \MyAAC\RateLimit {
+				$l = new \MyAAC\RateLimit('failed_logins', $max, $ttl);
+				$l->enabled = true;
+				$l->load();
+				return $l;
+			};
+			$blob = static function () use ($cache): array {
+				$tmp = '';
+				return $cache->fetch('failed_logins', $tmp) ? (unserialize($tmp) ?: []) : [];
+			};
+			$put = static function (array $data) use ($cache, $ttl): void {
+				$cache->set('failed_logins', serialize($data), $ttl * 60);
+			};
+			[$ip, $other, $old] = ['198.51.100.23', '203.0.113.9', '198.51.100.77'];
+			$clean = static function () use ($fresh, $ip, $other, $old): void {
+				foreach ([$ip, $other, $old] as $a) {
+					$fresh()->reset($a);
+				}
+			};
+			$clean();
+			$r = ['max' => $max, 'ttl' => $ttl];
+			for ($i = 1; $i <= $max; $i++) {
+				$fresh()->increment($ip);
+			}
+			$r['locked'] = $fresh()->exceeded($ip);
+			$data = $blob();
+			$data[$ip]['last'] = time() - 600; // locked ten minutes ago
+			$put($data);
+			$l = $fresh();
+			$l->increment($ip); // a try while locked (login.php counts every refused login)
+			$r['last_kept'] = ($blob()[$ip]['last'] ?? 0) === $data[$ip]['last'];
+			$r['minutes_after_10'] = $fresh()->minutesLeft($ip);
+			$data = $blob();
+			$data[$ip]['last'] = time() - $ttl * 60 + 30;
+			$put($data);
+			$l = $fresh();
+			$r['locked_30s_before_end'] = $l->exceeded($ip);
+			$r['minutes_30s_before_end'] = $l->minutesLeft($ip);
+			$data = $blob();
+			$data[$ip]['last'] = time() - $ttl * 60 - 1;
+			$put($data);
+			$r['locked_after_end'] = $fresh()->exceeded($ip);
+			// load() cleaning an expired address keeps the others
+			$data = $blob();
+			$data[$other] = ['attempts' => 3, 'last' => time() - 60];
+			$data[$old] = ['attempts' => 2, 'last' => time() - $ttl * 60 - 5];
+			$put($data);
+			$fresh(); // only load()
+			$after = $blob();
+			$r['other_kept'] = ($after[$other]['attempts'] ?? 0) === 3;
+			$r['old_dropped'] = !isset($after[$old]);
+			$clean();
+			echo json_encode($r);
+			break;
 		case 'create-cap': // the Create Character page's note for a full account (the template's first block only)
 			$src = (string)file_get_contents(SYSTEM . 'templates/account.characters.create.html.twig');
 			$block = substr($src, 0, strpos($src, '{% endif %}', strpos($src, 'characters_per_account')) + strlen('{% endif %}'));
@@ -421,6 +479,18 @@ check(str_contains($step3, "\$account->logAction('Password and e-mail address ch
 $boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
 $on = (string)$live->query("SELECT `value` FROM `myaac_settings` WHERE `name` = 'core' AND `key` = 'mail_send_when_change_password'")->fetchColumn();
 check(str_contains($boot, "'mail_send_when_change_password' => 'true',") && $on === 'true', "B-01: the password-changed e-mail is on in the bootstrap and on this site ($on; it goes out once mail is on)");
+
+// ---- B-02: a login lock ends on time; tries while locked don't move it on ----
+$out = helper('limiter');
+$r = json_decode($out, true) ?: ['error' => trim($out)];
+check(($r['locked'] ?? false) === true, "B-02: {$r['max']} wrong passwords lock an address (a made-up one, never 127.0.0.1)");
+check(($r['last_kept'] ?? false) === true && ($r['minutes_after_10'] ?? 0) === $r['ttl'] - 10, 'B-02: a try while locked keeps the lock\'s end (ten minutes in: ' . ($r['minutes_after_10'] ?? '?') . ' minutes left)');
+check(($r['locked_30s_before_end'] ?? false) === true && ($r['minutes_30s_before_end'] ?? 0) === 1, '... 30 seconds before the end: still locked, "1 minute" left');
+check(($r['locked_after_end'] ?? true) === false, "... and at {$r['ttl']} minutes after the try that set it, it is over");
+check(($r['other_kept'] ?? false) === true && ($r['old_dropped'] ?? false) === true, 'B-02: cleaning an expired address keeps the other addresses\' counts (load() saved an empty list before)');
+$loginSrc = (string)file_get_contents("$root/website/system/pages/account/login.php");
+check(str_contains($loginSrc, "'Too many wrong passwords: logging in from your connection is paused for ' . \$minutesLeft . ' minute' . (\$minutesLeft === 1 ? '' : 's')"),
+	'B-02: the message says the minutes still left (p5_security.php checks the lock itself)');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
