@@ -5,4 +5,6 @@
 	<a href="{{ getLink('account/lost/check-code') }}?code={{ newCode }}&character={{ nick|urlencode }}">{{ getLink('account/lost/check-code') }}?code={{ newCode }}&character={{ nick|urlencode }}</a>
 </p>
 <p>Or open <i>{{ getLink('account/lost/check-code') }}</i> and enter this code: <b>{{ newCode }}</b></p>
+{# TibiaOT (Astra review 03, A-04): codes stop working after this time, and when the password or the e-mail address changes #}
+<p>The link works for {{ hours }} hours.</p>
 <p>Didn't ask for this? Then you can ignore this e-mail: your password stays as it is.</p>

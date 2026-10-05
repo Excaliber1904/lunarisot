@@ -9,6 +9,34 @@
 const SITE = 'http://127.0.0.1:8080';
 $root = dirname(__DIR__, 2);
 
+// Helper modes, run by the test itself in a separate PHP process that loads MyAAC:
+//   --helper end-reset-code <account id> | reset-mail
+if (($argv[1] ?? '') === '--helper') {
+	chdir($root . '/website');
+	// the site's address (common.php sets these only for web requests; the e-mail's links need them)
+	define('SERVER_URL', 'http://localhost:8080');
+	define('BASE_URL', SERVER_URL . '/');
+	define('ADMIN_URL', BASE_URL . 'admin/');
+	require 'common.php';
+	require SYSTEM . 'functions.php';
+	require SYSTEM . 'init.php';
+	switch ($argv[2] ?? '') {
+		case 'end-reset-code':
+			tibiaot_end_reset_code((int)($argv[3] ?? 0));
+			echo "done\n";
+			break;
+		case 'reset-mail': // the lost-account e-mail as players get it
+			$account = new OTS_Account();
+			echo $twig->render('mail.account.lost.code.html.twig', ['newCode' => 'abc123', 'account' => $account, 'nick' => 'Bot Tester 6', 'hours' => TIBIAOT_RESET_CODE_HOURS]);
+			break;
+	}
+	exit;
+}
+function helper(string $args): string
+{
+	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
+}
+
 $failed = 0;
 $passed = 0;
 function check(bool $ok, string $what): bool
@@ -94,14 +122,20 @@ if (!check($botPassword !== '' && $bot > 0, "Bot Tester 6's account (@bot6) and 
 	echo "$passed passed, $failed failed\n";
 	exit(1);
 }
-$snapshot = $live->query("SELECT `web_flags` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+// what the test may touch on the account, put back at the end (the password and salt only in case a refused reset
+// went through after all)
+$columns = ['web_flags', 'password', 'email_code', 'email_code_time'];
+if ($live->query("SHOW COLUMNS FROM `accounts` LIKE 'salt'")->fetch()) {
+	$columns[] = 'salt';
+}
+$snapshot = $live->query('SELECT `' . implode('`, `', $columns) . "` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
 $planted = []; // files the test made
 register_shutdown_function(static function () use ($live, $bot, $snapshot, &$planted): void {
-	$live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([$snapshot['web_flags'], $bot]);
+	$live->prepare('UPDATE `accounts` SET `' . implode('` = ?, `', array_keys($snapshot)) . "` = ? WHERE `id` = ?")->execute(array_merge(array_values($snapshot), [$bot]));
 	foreach ($planted as $file) {
 		@unlink($file);
 	}
-	echo "Bot Tester 6's website flags put back; test files removed.\n";
+	echo "Bot Tester 6's website flags, password and reset code put back; test files removed.\n";
 });
 $setFlags = static function (int $flags) use ($live, $bot): void {
 	$live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([$flags, $bot]);
@@ -248,6 +282,56 @@ check(str_contains($body, 'Please enter settings.'), 'A-03: Super Admin passes t
 $setFlags(0); // a player account: the login box
 $page = $admin->request('GET', '/admin/?p=antibot');
 check($heading($page) !== 'Anti-Bot' && !str_contains($page, 'lunaris_bot_flags'), 'A-03: an account without website flags gets no admin page');
+
+// ---- A-04: a password-reset code works 24 hours, and a new password or e-mail address ends it ----
+$character = (string)$live->query("SELECT `name` FROM `players` WHERE `account_id` = $bot ORDER BY `id` LIMIT 1")->fetchColumn();
+$setCode = static function (string $code, int $sent) use ($live, $bot): void {
+	$live->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ?')->execute([$code, $sent, $bot]);
+};
+$checkCode = static fn(string $code): string => (new Browser())->request('GET', '/account/lost/check-code?' . http_build_query(['code' => $code, 'character' => $character]));
+$form = 'Choose a new password and type it twice.';
+$refused = 'That code is not right, or it has expired.';
+$code = bin2hex(random_bytes(15));
+$setCode($code, time() - 60);
+$page = $checkCode($code);
+check($character !== '' && str_contains($page, $form) && !str_contains($page, $refused), "A-04: a code sent a minute ago opens the new-password form ($character)");
+$setCode($code, time() - 24 * 3600 + 120);
+check(str_contains($checkCode($code), $form), '... and one sent 23 h 58 min ago');
+$setCode($code, time() - 24 * 3600 - 60);
+$page = $checkCode($code);
+check(str_contains($page, $refused) && !str_contains($page, $form), 'A-04: a code sent 24 h 1 min ago is refused');
+$setCode($code, 0);
+$page = $checkCode($code);
+check(str_contains($page, $refused) && !str_contains($page, $form), 'A-04: a code without a send time (from before the fix) is refused');
+$setCode($code, time() - 25 * 3600);
+$hashBefore = (string)$live->query("SELECT `password` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+$reset = new Browser();
+$page = $reset->request('POST', '/account/lost/email/set-new-password', ['code' => $code, 'character' => $character, 'password' => 'Astra03new1', 'password_repeat' => 'Astra03new1', 'csrf_token' => $reset->token('/account/manage')]);
+$hashAfter = (string)$live->query("SELECT `password` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+check(str_contains($page, $refused) && $hashAfter === $hashBefore, 'A-04: an expired code can\'t set a password either (the password stays)');
+$setCode($code, time());
+$out = trim(helper("end-reset-code $bot"));
+$left = $live->query("SELECT `email_code`, `email_code_time` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+check($out === 'done' && $left['email_code'] === '' && !str_contains($checkCode($code), $form), "A-04: tibiaot_end_reset_code ends an unused code ($out)");
+$fn = (string)file_get_contents("$root/website/system/functions_custom.php");
+check((bool)preg_match('/function tibiaot_end_game_logins\(int \$accountId, string \$where\): void\s*\{\s*tibiaot_end_reset_code\(\$accountId\);/', $fn),
+	'A-04: every new password ends it (tibiaot_end_game_logins: Change Password, both lost-account resets, the admin panel)');
+$sources = [
+	'system/pages/account/change-email.php' => "\$account_logged->save();\n\t\t\ttibiaot_end_reset_code((int)\$account_logged->getId());",
+	'admin/pages/accounts.php' => "tibiaot_end_reset_code((int)\$account->getId());",
+	'system/pages/account/lost/email/send-code.php' => "\$account->setCustomField('email_code_time', time());",
+	'system/pages/account/lost/email/send-code.php ' => "'hours' => TIBIAOT_RESET_CODE_HOURS,", // (a space: the same file twice)
+	'system/pages/account/lost/check-code.php' => "(string)\$code) && tibiaot_reset_code_fresh(\$account)) {",
+	'system/pages/account/lost/email/set-new-password.php' => "(string)\$code) && tibiaot_reset_code_fresh(\$account)) {",
+];
+foreach ($sources as $file => $needle) {
+	$what = str_contains($needle, 'fresh') ? 'checks the age' : (str_contains($needle, 'email_code_time') ? 'stores the send time' : (str_contains($needle, 'hours') ? 'tells the e-mail how long the link works' : 'ends the code on a new e-mail address'));
+	check(str_contains((string)file_get_contents("$root/website/" . trim($file)), $needle), 'A-04: ' . trim($file) . " $what");
+}
+$mail = helper('reset-mail');
+check(str_contains($mail, '<p>The link works for 24 hours.</p>') && str_contains($mail, 'code=abc123'), 'A-04: the e-mail says the link works for 24 hours');
+$boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
+check(str_contains($boot, "add_column_if_missing(\$pdo, 'accounts', 'email_code_time', \"INT(11) NOT NULL DEFAULT 0 AFTER `email_code`\");"), 'A-04: the bootstrap adds accounts.email_code_time (the VPS gets it from install.sh)');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

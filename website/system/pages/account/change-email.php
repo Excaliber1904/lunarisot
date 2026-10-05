@@ -92,6 +92,7 @@ else
 			$account_logged->setCustomField("email_new_time", 0);
 			$account_logged->setEmail($email_new);
 			$account_logged->save();
+			tibiaot_end_reset_code((int)$account_logged->getId()); // TibiaOT (Astra review 03, A-04): the old mailbox's link stops working
 			$account_logged->logAction('Account email changed to <b>' . $email_new . '</b>');
 
 			$twig->display('success.html.twig', array(

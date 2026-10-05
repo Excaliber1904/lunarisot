@@ -56,7 +56,8 @@ if($player->isLoaded()) {
 $passwordFailed = false;
 
 if($account->isLoaded()) {
-	if(hash_equals((string)$account->getCustomField('email_code'), (string)$code)) { // TibiaOT: exact, not loose ==
+	// TibiaOT: exact, not loose ==; and at most TIBIAOT_RESET_CODE_HOURS old (Astra review 03, A-04)
+	if(hash_equals((string)$account->getCustomField('email_code'), (string)$code) && tibiaot_reset_code_fresh($account)) {
 		if ($newPassword == $passwordRepeat) {
 			if (Validator::password($newPassword)) {
 

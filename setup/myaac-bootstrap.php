@@ -227,6 +227,8 @@ function ensure_canary_myaac_columns(PDO $pdo): void
 	add_column_if_missing($pdo, 'accounts', 'email_new_time', "INT(11) NOT NULL DEFAULT 0 AFTER `email_new`");
 	add_column_if_missing($pdo, 'accounts', 'email_code', "VARCHAR(255) NOT NULL DEFAULT '' AFTER `email_new_time`");
 	add_column_if_missing($pdo, 'accounts', 'email_next', "INT(11) NOT NULL DEFAULT 0 AFTER `email_code`");
+	// when the password-reset code was sent: it works TIBIAOT_RESET_CODE_HOURS (system/functions_custom.php; Astra review 03, A-04)
+	add_column_if_missing($pdo, 'accounts', 'email_code_time', "INT(11) NOT NULL DEFAULT 0 AFTER `email_code`");
 	add_column_if_missing($pdo, 'accounts', 'premium_points', "INT(11) NOT NULL DEFAULT 0 AFTER `email_next`");
 
 	add_column_if_missing($pdo, 'players', 'created', 'INT(11) NOT NULL DEFAULT 0');

@@ -196,6 +196,9 @@ else if (isset($_REQUEST['search'])) {
 					$account->setName($name);
 				}
 
+				if (strcasecmp((string)$email, (string)$account->getEMail()) !== 0) {
+					tibiaot_end_reset_code((int)$account->getId()); // TibiaOT (Astra review 03, A-04): the old mailbox's link stops working
+				}
 				$account->setEMail($email);
 				$account->setRLName($rl_name);
 				$account->setLocation($rl_loca);

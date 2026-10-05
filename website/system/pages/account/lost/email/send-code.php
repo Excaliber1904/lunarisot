@@ -25,11 +25,13 @@ if($account->isLoaded()) {
 				'newCode' => $newCode,
 				'account' => $account,
 				'nick' => $nick,
+				'hours' => TIBIAOT_RESET_CODE_HOURS, // TibiaOT (Astra review 03, A-04): how long the link works
 			]);
 
 			$accountEMail = $account->getCustomField('email');
 			if(_mail($accountEMail, 'Reset your ' . configLua('serverName') . ' password', $mailBody)) {
 				$account->setCustomField('email_code', $newCode);
+				$account->setCustomField('email_code_time', time()); // TibiaOT (Astra review 03, A-04): it works TIBIAOT_RESET_CODE_HOURS
 				$account->setCustomField('email_next', (time() + setting('core.mail_lost_account_interval')));
 
 				$twig->display('success.html.twig', [

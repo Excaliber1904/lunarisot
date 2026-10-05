@@ -208,13 +208,44 @@ function tibiaot_email_taken(string $email, int $accountId = 0): bool
 	return $other->isLoaded() && (int)$other->getId() !== $accountId;
 }
 
+/** How long a password-reset link works (Astra review 03, A-04; the e-mail says so: mail.account.lost.code.html.twig). */
+const TIBIAOT_RESET_CODE_HOURS = 24;
+
+/**
+ * Whether the account's password-reset code is young enough: sent (accounts.email_code_time, set by
+ * lost/email/send-code.php) at most TIBIAOT_RESET_CODE_HOURS ago. Checked with the code itself (hash_equals) where a code
+ * is accepted: lost/check-code.php and lost/email/set-new-password.php. MyAAC's codes worked for ever.
+ */
+function tibiaot_reset_code_fresh(OTS_Account $account): bool
+{
+	$sent = (int)$account->getCustomField('email_code_time');
+	return $sent > 0 && time() - $sent <= TIBIAOT_RESET_CODE_HOURS * 3600;
+}
+
+/**
+ * An unused password-reset link stops working (Astra review 03, A-04): after every new password
+ * (tibiaot_end_game_logins) and a changed e-mail address (Change E-mail, the admin's account editor), so a link someone
+ * saw in a mailbox can't set the password later. Never stops the change.
+ */
+function tibiaot_end_reset_code(int $accountId): void
+{
+	global $db;
+	try {
+		$db->prepare("UPDATE `accounts` SET `email_code` = '' WHERE `id` = ?")->execute([$accountId]);
+	} catch (\Throwable $e) {
+		log_append('error.log', 'tibiaot_end_reset_code: ' . $e->getMessage());
+	}
+}
+
 /**
  * A new password ends every remembered device and every game login session of the account (client launch chat's
- * request, 2026-10-04: lunaris-site lib/GameLogins.php). Called right after MyAAC saves a new password: change password,
- * both lost-account resets and the admin panel. Never stops the change; without the plugin it does nothing.
+ * request, 2026-10-04: lunaris-site lib/GameLogins.php), and an unused password-reset link (tibiaot_end_reset_code).
+ * Called right after MyAAC saves a new password: change password, both lost-account resets and the admin panel. Never
+ * stops the change; without the plugin the game logins stay.
  */
 function tibiaot_end_game_logins(int $accountId, string $where): void
 {
+	tibiaot_end_reset_code($accountId);
 	$lib = PLUGINS . 'lunaris-site/lib/GameLogins.php';
 	if (!is_file($lib)) {
 		return;

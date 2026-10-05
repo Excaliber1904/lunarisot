@@ -156,12 +156,13 @@ if (!check($password !== '' && $bot3 > 0 && $bot2 > 0 && $bot3 !== $bot2 && $has
 	echo "$passed passed, $failed failed\n";
 	exit(1);
 }
-$snapshot = $live->query('SELECT `password`, `email_code`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
+// email_code_time: when the reset code was sent (Astra review 03, A-04: a code works 24 hours)
+$snapshot = $live->query('SELECT `password`, `email_code`, `email_code_time`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
 $ours = ['lunaris_login_tokens' => [], 'account_sessions' => []];
 $actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's log lines go again
 register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore): void {
-	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
-	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
+	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?, `email_code_time` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
+	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code'], $snapshot['email_code_time']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
 	foreach ($ours as $table => $ids) {
 		foreach ($ids as $id) {
 			$live->prepare("DELETE FROM `$table` WHERE `id` = ?")->execute([$id]);
@@ -236,7 +237,7 @@ $browser->request('POST', SITE . '/account/logout', ['csrf_token' => $browser->t
 $seed();
 $bot2Rows = $bot2Before();
 $code = bin2hex(random_bytes(16));
-$live->prepare('UPDATE `accounts` SET `email_code` = ? WHERE `id` = ?')->execute([$code, $bot3]);
+$live->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ?')->execute([$code, time(), $bot3]); // sent just now
 $reset = new Browser();
 $resetPassword = 'Lx' . bin2hex(random_bytes(5)) . '8';
 $finish = $reset->request('POST', SITE . '/account/lost/email/set-new-password', ['code' => $code, 'character' => 'Bot Tester 3',

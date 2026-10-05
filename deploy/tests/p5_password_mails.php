@@ -64,11 +64,12 @@ $says = [
 	'mail.account.verify.html.twig' => ['Please confirm your e-mail address with this link:', BASE_URL . 'account/confirm-email/x', 'You can log in once it is confirmed.'],
 	'mail.account.resend-email-verify.html.twig' => ['Here is the link to confirm your <b>LunarisOT</b> e-mail address:', BASE_URL . 'account/confirm-email/x'],
 	'account.welcome_mail.html.twig' => ['Your account is ready.', BASE_URL . 'downloads', BASE_URL . 'server-info', 'staff never ask for it', 'support@example.com', 'See you in the game!'],
-	'mail.account.lost.code.html.twig' => ['Open this link to choose a new one:', 'enter this code: <b>C0DE1234</b>', 'your password stays as it is'],
+	// how long the link works: send-code.php passes TIBIAOT_RESET_CODE_HOURS (Astra review 03, A-04)
+	'mail.account.lost.code.html.twig' => ['Open this link to choose a new one:', 'enter this code: <b>C0DE1234</b>', 'The link works for 24 hours.', 'your password stays as it is'],
 	'mail.account.register.html.twig' => ['Here is the recovery key of your', '<b>KEY123</b>', 'Keep it somewhere safe.'],
 ];
 foreach ($says as $template => $lines) {
-	$html = $twig->render($template, ['account' => 'lunaris_tester', 'verify_url' => BASE_URL . 'account/confirm-email/x', 'newCode' => 'C0DE1234', 'nick' => 'Bot Tester', 'recovery_key' => 'KEY123'] + $values); // here the account is its name
+	$html = $twig->render($template, ['account' => 'lunaris_tester', 'verify_url' => BASE_URL . 'account/confirm-email/x', 'newCode' => 'C0DE1234', 'nick' => 'Bot Tester', 'recovery_key' => 'KEY123', 'hours' => 24] + $values); // here the account is its name
 	$missing = array_filter($lines, static fn(string $s): bool => !str_contains($html, $s));
 	check(!str_contains($html, $secret) && !str_contains($html, '****') && (!str_contains($html, 'lunaris_tester') || $template === 'account.welcome_mail.html.twig') && $missing === [],
 		"$template: no password (not even masked), no account name, and the plain words" . ($missing ? ' (missing: ' . implode(' | ', $missing) . ')' : ''));
