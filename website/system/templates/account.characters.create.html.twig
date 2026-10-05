@@ -2,7 +2,7 @@
 <p>Pick a name{% if config.character_samples|length > 1 %}, a vocation{% endif %}{% if config.character_towns|length > 1 %}, a town{% endif %} and a sex for your new character.</p>
 <p><b>The name must follow the <a href="{{ getLink('rules') }}" target="_blank" rel="noopener">Server Rules</a></b>, or staff may lock it (you then pick a new one for free) or delete the character.</p>
 {% if account_logged.getPlayersList(true)|length >= setting('core.characters_per_account') %}
-<b><span style="color: red"> You have maximum number of characters per account on your account. Delete one before you make new.</span></b>
+<b><span style="color: red">Your account has as many characters as it can have. Delete one before you make a new one.</span></b>
 {% endif %}
 <br/><br/>
 <div class="TableContainer">
@@ -169,5 +169,5 @@
 		</td>
 	</tr>
 </table>
-<script type="text/javascript" src="tools/check_name.js?v=2"></script>
+<script type="text/javascript" src="tools/check_name.js?v=3"></script>
 <script src="plugins/lunaris-site/js/suggest-name.js"></script>

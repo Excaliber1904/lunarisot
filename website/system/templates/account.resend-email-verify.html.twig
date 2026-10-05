@@ -1,11 +1,12 @@
-Please enter your account Email address.<br/><br/>
+{# TibiaOT (owner, 2026-10-04: the lines found in the wording review fixed) #}
+Enter the e-mail address of your account: we send its confirmation link again.<br/><br/>
 {% set title = 'Send the Confirmation Again' %}
 {% set background = config('darkborder') %}
 {% set content %}
 	<table style="width:100%;">
 		<tr>
 			<td class="LabelV" >
-				<span><label for="email">Email Address:</label></span>
+				<span><label for="email">E-mail Address:</label></span>
 			</td>
 			<td style="width:90%;">
 				<input type="email" form="form" id="email" name="email" size="30" maxlength="50" autofocus/>
@@ -24,7 +25,9 @@ Please enter your account Email address.<br/><br/>
 						<form id="form" action="{{ getLink('account/resend-email-verify') }}" method="post">
 							{{ csrf() }}
 							<input type="hidden" name="submit" value="1"/>
-							{{ include('buttons.submit.html.twig') }}
+							{% set button_name = 'Send' %}
+							{% set button_color = 'gold' %}
+							{{ include('buttons.base.html.twig') }}
 						</form>
 					</td>
 				<tr>

@@ -54,6 +54,11 @@ foreach (['account/lost/finish.new-password.html.twig' => 'Your password has bee
 	$html = $twig->render($template, $values);
 	check(!str_contains($html, $secret) && str_contains($html, $says) && str_contains($html, '<small>note</small>'), "$template: the page says it is done, never shows the password");
 }
+// accounts log in by e-mail: the "Account Recovered" page does not show the random account name they never use (the
+// owner's OK, 2026-10-04: the lines found in the wording review)
+$recovered = $twig->render('account/lost/finish.new-email.html.twig', ['config' => ['lua' => ['serverName' => 'LunarisOT'], 'account_login_by_email' => true]] + $values);
+check(!str_contains($recovered, 'lunaris_tester') && !str_contains($recovered, 'Account Name:') && str_contains($recovered, 'New E-mail Address:') && str_contains($recovered, 'new@example.com'),
+	'account/lost/finish.new-email.html.twig: with e-mail logins, no account name, the new address shown');
 // templates MyAAC still sends: they never had the password, and still do not; their words (wording review W-20 to W-24)
 $says = [
 	'mail.account.verify.html.twig' => ['Please confirm your e-mail address with this link:', BASE_URL . 'account/confirm-email/x', 'You can log in once it is confirmed.'],

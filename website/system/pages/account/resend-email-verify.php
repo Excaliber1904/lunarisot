@@ -15,8 +15,9 @@ $errorWithBackButton = function ($msg) use ($twig) {
 	]);
 };
 
+// TibiaOT (owner, 2026-10-04: the lines found in the wording review fixed): plain words that say what to do
 if (!setting('core.mail_enabled') || !setting('core.account_mail_verify')) {
-	$errorWithBackButton('Resending email is not possible on this server.');
+	$errorWithBackButton('E-mail confirmation is not switched on, so there is nothing to send again.');
 	return;
 }
 
@@ -24,9 +25,10 @@ $showForm = true;
 
 if (isset($_POST['submit']) && $_POST['submit'] == '1') {
 	$email = $_REQUEST['email'];
+	$tibiaotMaybeSent = 'If an account uses this e-mail address, we sent it a new confirmation link. No e-mail after a few minutes? Check your spam folder.';
 
 	if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-		$errorWithBackButton('Please enter valid Email.');
+		$errorWithBackButton('Please enter a valid e-mail address.');
 		return;
 	}
 
@@ -34,13 +36,13 @@ if (isset($_POST['submit']) && $_POST['submit'] == '1') {
 	$account->findByEMail($email);
 	if ($account->isLoaded()) {
 		if ($account->getCustomField('email_verified') == '1') {
-			$errorWithBackButton('This account is already verified! You can <a href=' . getLink('account/manage') . '>log in</a> on the website.');
+			$errorWithBackButton('This e-mail address is already confirmed. You can <a href="' . getLink('account/manage') . '">log in</a>.');
 			return;
 		}
 
 		$accountEmailVerify = AccountEmailVerify::where('account_id', $account->getId())->orderBy('sent_at', 'DESC')->first();
 		if ($accountEmailVerify && time() - $accountEmailVerify->sent_at < 60) {
-			$errorWithBackButton('Only one Email per minute is allowed. Please try again later.');
+			$errorWithBackButton('We send one e-mail a minute at most. Please try again in a minute.');
 			return;
 		}
 
@@ -64,19 +66,21 @@ if (isset($_POST['submit']) && $_POST['submit'] == '1') {
 		));
 
 		if (_mail($account->getEMail(), 'Confirm your ' . configLua('serverName') . ' e-mail address', $body_html)) { // TibiaOT (W-21)
-			$message = "If account with this email exists - you will become an email with verification link.";
+			$message = $tibiaotMaybeSent;
 			$showForm = false;
 		} else {
 			$message = "<p class='error'>" . tibiaot_mail_failed() . '</p>'; // TibiaOT (wording review W-16f): no file path for players
+			$tibiaotNotSent = true;
 		}
 	}
 	else {
-		$message = "<br />If account with this email exists - you will become an email with verification link.";
+		// the same words whether or not an account uses the address (they never tell which addresses have accounts)
+		$message = $tibiaotMaybeSent;
 		$showForm = false;
 	}
 
 	$twig->display('success.html.twig', array(
-		'title' => 'Verify Email Sent',
+		'title' => empty($tibiaotNotSent) ? 'Check Your E-mail' : 'E-mail Not Sent',
 		'description' => $message,
 	));
 }

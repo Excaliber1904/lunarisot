@@ -164,6 +164,15 @@ function tibiaot_title(string $text): string
  */
 function tibiaot_mail_failed(string $first = 'We could not send the e-mail right now.'): string
 {
+	return tibiaot_try_again_later($first);
+}
+
+/**
+ * "<$first> Please try again later, or write to <the support e-mail>." (HTML): for something that failed on our side,
+ * without showing players technical details (they go to a log for staff).
+ */
+function tibiaot_try_again_later(string $first): string
+{
 	$contact = class_exists(\LunarisSite\Contact::class) ? \LunarisSite\Contact::emailHtml() : 'our support e-mail';
 	return $first . ' Please try again later, or write to ' . $contact . '.';
 }

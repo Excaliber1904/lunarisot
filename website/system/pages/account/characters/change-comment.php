@@ -64,7 +64,7 @@ if($player_name != null) {
 	}
 }
 else {
-	$errors[] = 'Please enter character name.';
+	$errors[] = 'Please enter a character name.';
 }
 
 if($show_form) {

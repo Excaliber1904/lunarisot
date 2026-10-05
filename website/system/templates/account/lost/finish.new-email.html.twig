@@ -14,17 +14,21 @@
 		<td>
 
 			<table>
+				{# TibiaOT (owner, 2026-10-04): accounts log in by e-mail, so the random account name new accounts get is not
+				   shown (as on Account Management) #}
+				{% if config.account_login_by_email is not defined or not config.account_login_by_email %}
 				<tr>
 					<td>
-						Account name:
+						Account Name:
 					</td>
 					<td>
 						<b>{{ account.getName() }}</b>
 					</td>
 				</tr>
+				{% endif %}
 				<tr>
 					<td>
-						New e-mail address:
+						New E-mail Address:
 					</td>
 					<td>
 						<b>{{ newEmail }}</b>

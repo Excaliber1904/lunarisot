@@ -54,14 +54,15 @@ class CreateCharacter
 	{
 		$this->checkName($name, $errors);
 
+		// TibiaOT (owner, 2026-10-04: the lines found in the wording review fixed): plain words that say what to do
 		if(empty($sex) && $sex != "0") {
-			$errors['sex'] = 'Please select the sex for your character!';
+			$errors['sex'] = "Please pick your character's sex.";
 		}
 
 		if(count(config('character_samples')) > 1)
 		{
 			if(!isset($vocation))
-				$errors['vocation'] = 'Please select a vocation for your character.';
+				$errors['vocation'] = "Please pick your character's vocation.";
 		}
 		else {
 			$vocation = config('character_samples')[0];
@@ -69,7 +70,7 @@ class CreateCharacter
 
 		if(count(config('character_towns')) > 1) {
 			if(!isset($town)) {
-				$errors['town'] = 'Please select a town for your character.';
+				$errors['town'] = "Please pick your character's town.";
 			}
 		}
 		else {
@@ -78,9 +79,9 @@ class CreateCharacter
 
 		if(empty($errors)) {
 			if(!isset(config('genders')[$sex]))
-				$errors['sex'] = 'Sex is invalid.';
+				$errors['sex'] = "Please pick your character's sex.";
 			if(!in_array($town, config('character_towns'), false))
-				$errors['town'] = 'Please select valid town.';
+				$errors['town'] = 'Please pick one of the towns.';
 			if(count(config('character_samples')) > 1)
 			{
 				$newchar_vocation_check = false;
@@ -88,7 +89,7 @@ class CreateCharacter
 					if($vocation === $char_vocation_key)
 						$newchar_vocation_check = true;
 				if(!$newchar_vocation_check)
-					$errors['vocation'] = 'Unknown vocation. Please fill in form again.';
+					$errors['vocation'] = 'Please pick one of the vocations.';
 			}
 			else
 				$vocation = 0;
@@ -117,7 +118,7 @@ class CreateCharacter
 		{
 			$number_of_players_on_account = $account->getPlayersList(true)->count();
 			if($number_of_players_on_account >= setting('core.characters_per_account'))
-				$errors[] = 'You have too many characters on your account <b>('.$number_of_players_on_account . '/' . setting('core.characters_per_account') . ')</b>!';
+				$errors[] = 'Your account has as many characters as it can have (<b>' . $number_of_players_on_account . ' of ' . setting('core.characters_per_account') . '</b>). Delete one before you make a new one.';
 		}
 
 		if(empty($errors))
@@ -125,8 +126,11 @@ class CreateCharacter
 			$char_to_copy_name = config('character_samples')[$vocation];
 			$playerSample = new \OTS_Player();
 			$playerSample->find($char_to_copy_name);
-			if(!$playerSample->isLoaded())
-				$errors[] = 'Wrong characters configuration. Try again or contact with admin. ADMIN: Go to Admin Panel -> Settings -> Create Character and set valid characters to copy names. Character to copy: <b>'.$char_to_copy_name.'</b> doesn\'t exist.';
+			if(!$playerSample->isLoaded()) {
+				// TibiaOT: the admin's instructions go to the log, the player gets plain words
+				log_append('create-character.log', "The character to copy for vocation $vocation, '$char_to_copy_name', doesn't exist: set it in Admin > Settings > Create Character.");
+				$errors[] = tibiaot_try_again_later("New characters can't be made right now.");
+			}
 		}
 
 		if(!empty($errors)) {
@@ -218,7 +222,7 @@ class CreateCharacter
 		$player->find($name);
 
 		if(!$player->isLoaded()) {
-			error("Error. Can't create character. Probably problem with database. Please try again later or contact with admin.");
+			error(tibiaot_try_again_later('Your character could not be made right now.')); // TibiaOT: plain words
 			return false;
 		}
 
@@ -259,11 +263,12 @@ class CreateCharacter
 		}
 
 		global $twig;
+		// TibiaOT (owner, 2026-10-04: plain words): true, the game opens the outfit window at a character's first login
+		// (data/scripts/creaturescripts/player/login.lua)
 		$twig->display('success.html.twig', array(
 			'title' => 'Character Created',
-			'description' => 'The character <b>' . $name . '</b> has been created.<br/>
-					Please select the outfit when you log in for the first time.<br/><br/>
-					<b>See you on ' . configLua('serverName') . '!</b>'
+			'description' => '<b>' . escapeHtml((string)$name) . '</b> is ready. At its first login the game opens the outfit window, so you can pick its look.<br/><br/>'
+				. '<b>See you in the game!</b>'
 		));
 
 		$account->logAction('Created character <b>' . $name . '</b>.');

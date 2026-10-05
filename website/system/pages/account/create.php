@@ -21,7 +21,7 @@ if (setting('core.account_country'))
 
 if($logged)
 {
-	echo 'Please logout before attempting to create a new account.';
+	echo 'You are logged in. To make another account, log out first.'; // TibiaOT (owner, 2026-10-04: plain words)
 	return;
 }
 

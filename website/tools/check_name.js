@@ -17,7 +17,7 @@ function checkName()
 
 	if(document.getElementById("character_name").value=="")
 	{
-		$('#character_error').html('<span style="color: red">Please enter new character name.</span>');
+		$('#character_error').html('<span style="color: red">Please enter a name for your character.</span>');
 		var $characterIndicator = $('#character_indicator');
 		$characterIndicator.attr('src', 'images/global/general/nok.gif');
 		$characterIndicator.show();
