@@ -1,0 +1,31 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 0e0d10e..6362715 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -12953,11 +12953,12 @@ BidErrorMessage Player::canBidHouse(uint32_t houseId) {
+ 	}
+ 
+ 	if (house->isGuildhall()) {
+-		if (getGuildRank() && getGuildRank()->level != 3) {
++		// TibiaOT (P0-E2, i06): only a guild leader bids on a guildhall (a player without a guild passed both checks)
++		if (!getGuild() || !getGuildRank() || getGuildRank()->level != 3) {
+ 			return Guildhall;
+ 		}
+ 
+-		if (getGuild() && getGuild()->getBankBalance() < (house->getRent() + house->getHighestBid())) {
++		if (getGuild()->getBankBalance() < (house->getRent() + house->getHighestBid())) {
+ 			return NotEnoughGuildMoney;
+ 		}
+ 	}
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 7deb383..c798ff6 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -12537,6 +12537,7 @@ void Game::playerCyclopediaHouseBid(uint32_t playerId, uint32_t houseId, uint64_
+ 	auto ret = player->canBidHouse(houseId);
+ 	if (ret != BidErrorMessage::NoError) {
+ 		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
++		return; // TibiaOT (P0-E2, i06): a refused bid stops here (it was refused and then placed all the same)
+ 	}
+ 	ret = BidErrorMessage::NotEnoughMoney;
+ 	auto retSuccess = BidSuccessMessage::BidSuccess;
