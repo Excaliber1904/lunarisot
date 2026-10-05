@@ -143,6 +143,25 @@ function L.killBosses(t, bot, script, names, combatType)
 	bot:teleportTo(saved.home)
 end
 
+-- one of Mr. West's men dies (P0-E2): created on a square of the Trade Quarter (`pos`, default beside a smuggler's spawn
+-- in his tower), the bot put in its damage map from where it stands, its death handler (mr_west_men_kills.lua) given the
+-- live creature, then removed (no real death: no Bestiary, no loot). Returns where it stood.
+function L.killInTradeQuarter(t, bot, name, pos)
+	local handlers = t.capture("data-otservbr-global/scripts/quests/in_service_of_yalahar/mr_west_men_kills.lua")
+	local monster = Game.createMonster(name, pos or Position(32774, 31347, 5), true, true)
+	if not t.check(monster ~= nil, name .. " for the test") then
+		return nil
+	end
+	local at = monster:getPosition()
+	bot:teleportTo(Position(32313, 32122, 7)) -- out of any protection zone, as killBosses
+	doTargetCombatHealth(bot:getId(), monster, COMBAT_ENERGYDAMAGE, -5, -5, CONST_ME_NONE)
+	monster:setTarget(nil)
+	handlers[1].onDeath(monster)
+	monster:remove()
+	bot:teleportTo(saved.home)
+	return at
+end
+
 function L.talk(npc, say, expect, extra)
 	local s = { npc = npc, say = say, expect = expect }
 	for k, v in pairs(extra or {}) do

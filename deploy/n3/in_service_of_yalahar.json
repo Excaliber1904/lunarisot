@@ -1,6 +1,6 @@
 {
     "city": "In Service of Yalahar",
-    "note": "In Service of Yalahar (deploy/quests/truth/in-service-of-yalahar.md), P0-E 2026-10-05: the quest NPCs' CipSoft topics the server lacked (github.com/s2ward/tibia). Left out on purpose: the words their quest code answers (mission, job, yes, no, addon, research notes, quara, report; Karith's passage, sail and the cities of the Searoutes part, whose CipSoft 'ship/trip/destination/town' answer names routes only open after it), Timothy's artefact purchase and Azerus' 'name' after the quest ('Tirak', N4), Karith's Travora (the world transfer, not on this server).",
+    "note": "In Service of Yalahar (deploy/quests/truth/in-service-of-yalahar.md), P0-E 2026-10-05: the quest NPCs' CipSoft topics the server lacked (github.com/s2ward/tibia). Left out on purpose: the words their quest code answers (mission, job, yes, no, addon, research notes, quara, report; Karith's passage, sail and the cities of the Searoutes part, whose CipSoft 'ship/trip/destination/town' answer names routes only open after it), Timothy's artefact purchase (N4; Tirak's 'name' and 'farewell' after the quest are quest code in yalahari.lua since P0-E2), Karith's Travora (the world transfer, not on this server).",
     "npcs": [
         {
             "name": "Palimuth",
@@ -539,6 +539,126 @@
                         "yalahari"
                     ],
                     "text": "Some centuries ago, the Yalahari used to visit the bottom of the ocean. Then all of a sudden, their visits ended."
+                }
+            ]
+        },
+        {
+            "name": "Mr. West",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Yalahar_Trade_Quarter/Mr._West.txt, commit cfa256e5488a) and TibiaWiki \"Mr. West/Transcripts\"; P0-E2 2026-10-05. His mission-4 greetings and the word mission stay in the NPC's quest code (the normal greeting below is read there)",
+            "greet": "Hello. What brings you here?",
+            "farewell": "Good bye.",
+            "keywords": [
+                {
+                    "words": [
+                        "here",
+                        "friend",
+                        "want"
+                    ],
+                    "text": "I guess you are here on a mission."
+                },
+                {
+                    "words": [
+                        "yalahar"
+                    ],
+                    "text": "Yalahar is an oyster. Its treasure is waiting to be excavated by someone with the necessary determination."
+                },
+                {
+                    "words": [
+                        "azerus"
+                    ],
+                    "text": "He seems astonishingly determined and focused for a Yalahari. Perhaps he is the first sign of a change of wind blowing in our city. Who knows if it will be for the better."
+                },
+                {
+                    "words": [
+                        "cookies",
+                        "cookie"
+                    ],
+                    "text": "Uhm. That cookie smells kinda strange. Don't take it as an offence, but no."
+                },
+                {
+                    "words": [
+                        "alchemist quarter"
+                    ],
+                    "text": "I don't care much about what has happened there. All that matters to me is that the quarter is lost and poses a danger."
+                },
+                {
+                    "words": [
+                        "arena quarter"
+                    ],
+                    "text": "In fact the arena quarter is still useful for the city. It's a good food source, and I recruit some of my best men from the descendants of the gladiators."
+                },
+                {
+                    "words": [
+                        "factory quarter"
+                    ],
+                    "text": "There are still many people living there. Of course, I provide them with some of my services as well."
+                },
+                {
+                    "words": [
+                        "magician quarter"
+                    ],
+                    "text": "It's a shame. I'm convinced there are countless treasures hidden in those ruins. However, neither bribe nor threats get my men even close to this quarter."
+                },
+                {
+                    "words": [
+                        "ab'dendriel"
+                    ],
+                    "text": "I wouldn't trust a single elf, let alone a whole city of them."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "The word is that Thais is a dangerous place which you better do not visit unprepared."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The trade barons know how to run a city, that's for sure. Unfortunately, they are greedier than it is good for them. I'm prepared to deal with their intrusion into my territory."
+                },
+                {
+                    "words": [
+                        "kazordoon"
+                    ],
+                    "text": "Those dwarfs know how to fortify a city. Perhaps one day, when I've earned enough money and have grown too old for the trouble in Yalahar, I will retire there."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "The illusion of peace that this city is offering often distracts the attention from the dangers lurking there."
+                },
+                {
+                    "words": [
+                        "palimuth"
+                    ],
+                    "text": "He is a typical Yalahar official - always occupied with trying to stop the dam from breaking. After all these years, he still has not given up. That qualifies him either as an idealist or a fool."
+                },
+                {
+                    "words": [
+                        "bandits",
+                        "bandit"
+                    ],
+                    "text": "All those royal bloodlines started with some kind of bandit anyhow."
+                },
+                {
+                    "words": [
+                        "blood crystal"
+                    ],
+                    "text": "Never heard of it."
+                },
+                {
+                    "words": [
+                        "crime"
+                    ],
+                    "text": "The city offers great possibilities as long as order is maintained in some way. ...\nIt's easy to maintain order by using brute force but I see that as a necessary evil. My little empire developed out of my need for security in these times of turmoil. ...\nTo establish some security, I had to establish a base of power first. To maintain this power, I had to gain money somehow. ...\nAt this point I used my power to secure resources and to encourage trade. ...\nIn fact I do nothing else than the kings. I collect taxes and use them to hire men that ensure the safety of the people."
+                },
+                {
+                    "words": [
+                        "slum"
+                    ],
+                    "text": "The people do their best to earn their living. Still, they are desperate. If it were not for me, they'd rob and murder each other."
                 }
             ]
         }

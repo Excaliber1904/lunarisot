@@ -33,7 +33,7 @@ local steps = L.join(L.opening(), {
 			local went = L.withoutTeleports(bot, function()
 				handlers[1].onUse(bot, door, bot:getPosition(), nil, door:getPosition(), false)
 			end)
-			t.check(#went == 1 and went[1] == Position(32786, 31286, 8) and storage(bot, S.MrWestDoor) == 1, "it lets the bot through (MrWestDoor 1)")
+			t.check(#went == 1 and went[1] == Position(32786, 31286, 8) and storage(bot, S.MrWestDoor) ~= 2, "it lets the bot through (P0-E2: the door decides nothing; no man of his killed)")
 			local opened = Tile(Position(32786, 31286, 8)):getItemById(5288)
 			if opened then
 				opened:transform(5287) -- closed again, as the map has it

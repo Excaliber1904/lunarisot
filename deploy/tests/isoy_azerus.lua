@@ -19,10 +19,14 @@ local steps = L.join(L.opening(), {
 		t.check(bot:getItemCount(8818) == L.saved().items[8818], "the formulas handed over")
 	end),
 
-	-- Mission 04: Good to be Kingpin (through Mr. West's men and his front door)
+	-- Mission 04: Good to be Kingpin (through Mr. West's men and his front door; P0-E2: killing one of them decides it)
 	talk("Yalahari", "mission", "We surely cannot allow some underworld kingpin"),
 	talk("Palimuth", "hi", "Greetings."),
 	talk("Palimuth", "mission", "Mr. West is a little paranoid."),
+	act("one of Mr. West's men dies (a smuggler in the Trade Quarter, the bot in its damage map)", function(t, bot)
+		L.killInTradeQuarter(t, bot, "Smuggler")
+		t.check(storage(bot, S.MrWestDoor) == 2, "a smuggler killed on mission 4: Mr. West will greet a murderer (MrWestDoor 2)")
+	end),
 	act("Mr. West's front door", function(t, bot)
 		local door = Tile(frontDoor):getItemById(6260)
 		if t.check(door ~= nil and door:getUniqueId() == 3082, "the closed front door (uid 3082) is on the map") then
@@ -30,14 +34,14 @@ local steps = L.join(L.opening(), {
 			local went = L.withoutTeleports(bot, function()
 				handlers[1].onUse(bot, door, bot:getPosition(), nil, frontDoor, false)
 			end)
-			t.check(#went == 1 and went[1] == frontDoor and storage(bot, S.MrWestDoor) == 2, "it lets the bot in (MrWestDoor 2)")
+			t.check(#went == 1 and went[1] == frontDoor and storage(bot, S.MrWestDoor) == 2, "it lets the bot in (the door decides nothing)")
 			local opened = Tile(frontDoor):getItemById(6261)
 			if opened then
 				opened:transform(6260) -- closed again, as the map has it
 			end
 		end
 	end),
-	talk("Mr. West", "hi", "Murderer! But .. I give in, you won!"),
+	talk("Mr. West", "hi", "Murderer! But .. I give in, you won! ..."),
 	talk("Mr. West", "mission", "Yes, for the sake of my life I'll accept those terms."),
 	talk("Yalahari", "hi", "Greetings."),
 	talk("Yalahari", "mission", "I hope you gave this criminal a real scare!"),
@@ -114,8 +118,13 @@ local steps = L.join(L.opening(), {
 	-- Mission 10: The Final Battle
 	talk("Yalahari", "mission", "For your noble deeds, we would like to invite you to a special celebration ceremony."),
 	L.lastFight(),
+	-- P0-E2: both sides report to Palimuth (OTServBR's Azerus line was on no source); the Yalahari is Tirak now
 	talk("Yalahari", "hi", "Greetings."),
-	talk("Yalahari", "mission", "Great work, take this outfit and you are able to open the door to the reward room."),
+	talk("Yalahari", "name", "I'm Tirak, the replacement of the recently vanished Azerus"),
+	talk("Yalahari", "farewell", "I'm quite busy getting accustomed to my new duties, so please excuse me."),
+	talk("Yalahari", "mission", false),
+	talk("Palimuth", "hi", "Greetings."),
+	talk("Palimuth", "mission", "So the Yalahari that opposed us are dead or fled from the city."),
 	L.treasure(3088, 8862),
 })
 L.join(steps, L.addon(2, "Yalahari of Power"))

@@ -1,6 +1,6 @@
 # In Service of Yalahar Quest: Truth Sheet
 
-<!-- P0-E (known-bug sweep), 2026-10-05. Template: TEMPLATE.md. -->
+<!-- P0-E (known-bug sweep), 2026-10-05; P0-E2 (P0-E's open findings, Part A6), the same day. Template: TEMPLATE.md. -->
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 | Chat, date | P0-E known-bug sweep chat, 2026-10-05 |
 | Static check | `tools/quest-audit`: 0 new problems (the one new problem of that run is the C2 chat's new Hall of Phases map, not this quest) |
 | Walkthrough test | `deploy/tests/isoy_palimuth.lua` (173 checks) and `deploy/tests/isoy_azerus.lua` (165 checks), both sides end to end, all pass on server 2 with Bot Tester 1 unchanged after (bot_snapshot.php; only the engine's login title stamps differ, LAUNCH-PLAN finding); with `p0e3_yalahar_room` (18) and `p0e3_yalahar_use` in `deploy/tests/quest-regression.ps1` as `isoy` |
-| Commit | 4e702ec2 (the treasure room), 46a02ac7 (the walkthrough and fixes), then the NPCs' plain topics (QUEST-REGISTER row) |
+| Commit | 4e702ec2 (the treasure room), 46a02ac7 (the walkthrough and fixes), then the NPCs' plain topics (QUEST-REGISTER row); P0-E2: the In Service of Yalahar commit (Mr. West's rule and topics, the reward on both sides from Palimuth, Tirak; `p0e2_isoy` 45 checks, `n3_in_service_of_yalahar` 114) |
 
 ## The Quest in Short
 
@@ -30,13 +30,13 @@ The questline storage (`Questline`) counts every step; each mission has its own 
 | 1 | Something Rotten | Palimuth "mission", "yes", "mission" | a crowbar used on the four sewer controls (uids 3071-3074), then Palimuth "mission", "yes" |
 | 2 | Watching the Watchmen | Palimuth "mission", "yes" | the seven gate guards' reports, **in any order**, then Palimuth "mission", "yes" |
 | 3 | Death to the Deathbringer | Palimuth "mission" (his notes), Azerus "mission" (his manifesto), Azerus "mission" twice, Palimuth "mission" | the diseased trio killed and the formulas taken from their box: burnt in an oven + "no" to Azerus (good) or "yes" to Azerus (bad) |
-| 4 | Good to be Kingpin | Azerus "mission", Palimuth "mission" | Mr. West reached through the sewer door (good: Palimuth "mission") or through his men and the front door (bad: Azerus "mission") |
+| 4 | Good to be Kingpin | Azerus "mission", Palimuth "mission" | Mr. West reached without killing any of his men (good: Palimuth "mission"; the sewer door is the quiet way) or after killing at least one (bad: Azerus "mission"; his men line the way to the front door) |
 | 5 | Food or Fight | Azerus "mission", Palimuth "mission" | Tamerin's two favours (an animal cure from Siflind, Morik the Gladiator's helmet), then "cattle" (good: Palimuth) or "warbeasts" (bad: Azerus) |
 | 6 | Frightening Fuel | Azerus "mission" (a ghost charm), Palimuth "mission" | the charm on the strange carving, charged with ghost residues, handed to Palimuth (good) or Azerus (bad) |
 | 7 | A Fishy Mission | Azerus "mission", Palimuth "mission" | Maritima asked about the quara (good: Palimuth) or Inky, Splasher and Sharptooth killed (bad: Azerus) |
 | 8 | Dangerous Machinations | Azerus "mission", Palimuth "mission" | the food matrix crystal (good) or the weapon matrix crystal (bad) used on the factory's machine |
 | 9 | Decision | Azerus "mission" after mission 8 | "yes" to Palimuth's or Azerus' "So do you want to side with me?" |
-| 10 | The Final Battle | the chosen side's "mission" | Azerus killed, his forcefield taken, the final square reached; the reward from Palimuth (or Azerus' replacement) |
+| 10 | The Final Battle | the chosen side's "mission" | Azerus killed, his forcefield taken, the final square reached; the reward from Palimuth on both sides (the Yalahari is then Tirak, Azerus' replacement) |
 
 ## NPCs and Keywords
 
@@ -50,7 +50,7 @@ tests check every answer the player gets. The decisive conditions:
 | Palimuth | 32801,31223,7 | job, mission, yes, addon | missions 1-2, his opinion on 3-8, decision, mission 10 and the reward; the crest for the addon |
 | Yalahari (Azerus) | 32801,31188,7 | mission, yes, no | missions 3-8, decision; "So do you want to side with me \|PLAYERNAME\|?" |
 | Reed, Bruce, Barry, Hal, Oliver, Tony, Peter | at the seven quarter gates | report | once each, any order (`InServiceOfYalahar.guardReport`) |
-| Mr. West | 32771,31357,6 | mission | his greeting and answer by the door used (MrWestDoor 1 sewer, 2 front door) |
+| Mr. West | 32771,31357,6 | mission; plain topics (P0-E2: CipSoft's transcript) | on mission 4 his greeting and answer by whether the player killed one of his men (MrWestDoor 2: a smuggler, bandit, gang member or gladiator in the Trade Quarter, `InServiceOfYalahar.MR_WEST`); otherwise "Hello. What brings you here?" |
 | Tamerin | 32659,31211,8 | mission, yes, animal cure, morik, cattle, warbeasts | the cure and the helmet taken |
 | Siflind | 32360,31030,6 (Nibelor) | animal cure, yes | 400 gold |
 | Maritima | 32902,31167,13 (Sunken Quarter) | quara | only while mission 7 is open and no quara leader is dead |
@@ -75,8 +75,9 @@ player to follow an order that no longer exists). Both walkthroughs end with all
 | Azerus' manifesto chest | 2469 | 32795,31185,7 | uid 14038, aid 2001 | a bag with "Manifest of the Yalahari" I and II (NotesAzerus 1 -> 2) |
 | The alchemists' formulas | box | 32701,31082,8 | uid 14039 | The Alchemists' Formulas (8818) |
 | Oven beside it | 2535 | 32696,31082,8 | | the formulas burnt (GoodSide) |
-| Mr. West's sewer door | 5287 | 32786,31286,8 | uid 3081 | MrWestDoor 1 (Palimuth's way) |
-| Mr. West's front door | 6260 | 32771,31355,5 | uid 3082 | MrWestDoor 2 (Azerus' way) |
+| Mr. West's sewer door | 5287 | 32786,31286,8 | uid 3081 | a way in from mission 4 on (decides nothing since P0-E2) |
+| Mr. West's front door | 6260 | 32771,31355,5 | uid 3082 | a way in from mission 4 on (decides nothing since P0-E2) |
+| Mr. West's men | Smuggler, Bandit, Gang Member, Gladiator | the Trade Quarter, 32755-32850, 31270-31375, floors 3-7 | death event `InServiceOfYalaharMrWestMenDeath` (`mr_west_men_kills.lua`, registered at startup) | killed while Questline is 24: MrWestDoor 2 for the credited players |
 | Morik's lever | | 32682,31242,6 | uid 1015 | calls Morik the Gladiator (his helmet 8820 is a 100% drop) |
 | Strange carving | 596 | 32776,31062,7 | aid 100 | the ghost charm (8822) placed; ghost residues (8826) charge it to 8827 |
 | Food matrix crystal chest | | 32869,31264,10 | uid 3084 | 8829 (MatrixReward) |
@@ -121,7 +122,12 @@ All revisions are older than 14 Oct 2025, so they describe the game at 15.11.
 | TibiaWiki "In Service of Yalahar Quest/Spoiler" | rev 1125146, 2025-08-31 | every mission, both sides, the transcripts (its bad-side end is marked "needs to be added") |
 | TibiaWiki "Palimuth", "Yalahari (NPC)", "Maritima", "Tamerin", "Mr. West" | revs 1114687, 1116698, 1116699, 1114707, 1114690 (2025-07-26) | the NPCs, the addon trade |
 | TibiaWiki "Turncoat", "Follower of Azerus", "Yalaharian Outfits Quest" | revs 844400, 844141, 843726 (2021-05-26) | the achievements, the addons |
-| s2ward/tibia `data/npcs/text/Yalahar/*.txt`, `Edron/Wyrdin.txt` | commit cfa256e5488a, 2024-06-26 | Palimuth's, Azerus', Timothy's, Karith's, Maritima's, Wyrdin's plain lines |
+| s2ward/tibia `data/npcs/text/Yalahar/*.txt`, `Edron/Wyrdin.txt` | commit cfa256e5488a, 2024-06-26 | Palimuth's, Azerus', Timothy's, Karith's, Maritima's, Wyrdin's plain lines; P0-E2: Mr. West's (`Yalahar_Trade_Quarter/Mr._West.txt`) and Tirak's "name" and "farewell" (`Yalahari.txt`) |
+| TibiaWiki "In Service of Yalahar Quest/Spoiler" (all its revisions read) | revs 289399 (2010-03-31) to 1125146 | P0-E2: Mr. West's bad way = "killing at least 1 of Mr. West's men" ("For example, a Smuggler or a Bandit"); "Report back to Palimuth" |
+| TibiaWiki BR "In Service of Yalahar Quest" | rev 424529, 2025-06-03 (the line since rev 299358, 2020-10-18) | P0-E2: Palimuth's warbeasts line ("Rumours travel fast in Yalahar. ..."); his men: gladiator, smuggler, bandit, gang member; one shared ending (Palimuth's reward) |
+| tibia-wiki.net (PL) "In Service of Yalahar Quest/Spoiler" | rev 148275, 2009-09-17 (still in rev 327576, 2016) | P0-E2: Azerus' line after the weapon crystal ("I'm impressed by your support for our cause. ..."); the reward from Palimuth for both sides (rev 80559, 2009-01-24) |
+| TibiaWiki "Yalahari (NPC)" | rev 213868, 2009-01-08 (and the 2025 one above) | P0-E2: "Azerus Vilus or Tirak after Azerus' death" |
+| TibiaWiki "Trade Quarter" | before 2025-10-14 | P0-E2: the quarter is Mr. West's; its creatures |
 
 ## Our Code Compared
 
@@ -142,18 +148,24 @@ All revisions are older than 14 Oct 2025, so they describe the game at 15.11.
 | Tamerin's greetings were invented; "warbeasts" (his own word) went unanswered | `tamerin.lua` | fixed |
 | Maritima put an invented line before CipSoft's two | `maritima.lua` | fixed |
 | Run-together words and spellings in the quest lines ("bar tenders", "these information") | Karith, Timothy, Azerus, Palimuth | fixed (transcripts) |
-| Mr. West's way is decided by the door used, not by killing his men (TibiaWiki: at least one henchman killed) | `actions_mr_west_door.lua`, `mr._west.lua` | left as is: TibiaWiki's way to the front door leads through his men (the playtest walks it) |
+| Mr. West's way is decided by the door used, not by killing his men (TibiaWiki: at least one henchman killed) | `actions_mr_west_door.lua`, `mr._west.lua` | P0-E2 fixed: a smuggler, bandit, gang member or gladiator killed in the Trade Quarter on mission 4 decides it (`InServiceOfYalahar.onMrWestManKilled`, `mr_west_men_kills.lua`); the doors are only the ways in. His greeting also stayed the LAST player's for the next one (OTServBR `setMessage` without a default): now set each time; "Murderer! ..." ends in " ..." as TibiaWiki's |
+| P0-E2: Azerus gave the outfit and the treasure room on his side ("Great work, take this outfit ...", on no source) | `yalahari.lua` | removed: Palimuth rewards both sides (he already did for Questline 52 on either side) |
+| P0-E2: Mr. West knew no topic of his own (his normal greeting was the library's) | `mr._west.lua` | added from CipSoft's transcript (N3 block from `deploy/n3/in_service_of_yalahar.json`, 21 more lines in `n3_in_service_of_yalahar`) |
+| P0-E2: after the quest the Yalahari still said "My Name is Azerus." | `yalahari.lua` | Tirak from Questline 52 on: "name", "farewell" (transcript) |
 | Karith offers no passage to Travora (newer content) | `karith.lua` | nothing to do at 15.11 |
 | The quest NPCs knew only their quest words: none of CipSoft's plain topics (the city, the quarters, names, Azerus, vampires, blood crystals ...) | Palimuth, Azerus, Timothy, Karith, Wyrdin, Maritima | added from the s2ward transcripts (`deploy/n3/in_service_of_yalahar.json` -> N3 blocks, test `n3_in_service_of_yalahar`, 93 lines); Maritima's greeting and goodbye too |
 | Karith's "job"/"captain" and "yalahar" answers were not CipSoft's, and "yalahar" also caught "yalahari" | `karith.lua` | fixed (transcript; whole words) |
 
 ## Open Questions
 
-- Three OTServBR lines are on no source we have (TibiaWiki marks the bad-side end "needs to be added"): Palimuth after
-  warbeasts ("Rumours travel fast in Yalahar. ..."), Azerus after the weapon crystal ("I'm impressed by your support for
-  our cause. ..."), and Azerus' reward line ("Great work, take this outfit and you are able to open the door to the
-  reward room."). Kept as they are; to replace if a transcript turns up.
+- P0-E2 found two of the three lines P0-E had on no source: Palimuth's after the warbeasts (TibiaWiki BR, since 2020; the
+  OTServBR datapacks took it from there) and Azerus' after the weapon crystal (the Polish wiki, since 2009): both kept.
+  The third, Azerus' reward line, is only in OT datapacks: removed, Palimuth rewards both sides.
+- Mr. West's men: TibiaWiki EN once also named the Mad Scientist; they live behind the sealed door near his tower (a
+  laboratory, not his guards), so the BR list of four is used. The Trade Quarter's box (32755-32850, 31270-31375, floors
+  3-7) is ours, from the map; a kill of one of the four anywhere in it on mission 4 counts.
 - The fights themselves (the trio, Morik, the quara leaders, Azerus' waves and timer) are reached through their death
   handlers, not fought by a bot; the owner's playtest covers them (`deploy/QUESTS-PLAYTEST.md`).
-- Azerus' "name" after the quest ("I'm Tirak, the replacement of the recently vanished Azerus") and Timothy's
-  artefact purchase are not built (N4); Karith's Travora line is left out (no world transfer on this server).
+- Timothy's artefact purchase is not built (N4); Karith's Travora line is left out (no world transfer on this server).
+  Tirak's "name" (P0-E2) comes from Questline 52 (Azerus' death in the last fight) on: the transcript says "after
+  completing all missions".

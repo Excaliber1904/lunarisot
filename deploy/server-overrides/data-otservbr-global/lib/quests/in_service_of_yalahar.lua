@@ -27,6 +27,44 @@ function ISOY.guardReport(player, guardName)
 	return true
 end
 
+-- Mission 04, Good to be Kingpin (P0-E2, 2026-10-05): Mr. West greets the player as a murderer when they killed one of
+-- his men on the way ("If going through the gate and killing at least 1 of Mr. West's men", "Kill at least one of Mr.
+-- West's henchmen on the way. For example, a Smuggler or a Bandit.", TibiaWiki's spoiler; TibiaWiki BR rev 424529: a
+-- gladiator, smuggler, bandit or gang member). His men: those four in the Trade Quarter, his territory from the
+-- mechanism's exit (32833,31269,5) to his tower (32771,31355,5), killed while the mission is open (Questline 24): a
+-- credited kill (MoonHunts.creditedPlayers: the damage dealers and a sharing party) sets MrWestDoor 2. OTServBR decided
+-- by the door used (actions_mr_west_door.lua: the doors stay the ways in, they set nothing now).
+ISOY.MR_WEST = {
+	men = { ["smuggler"] = true, ["bandit"] = true, ["gang member"] = true, ["gladiator"] = true },
+	from = Position(32755, 31270, 3), -- the Trade Quarter, all its floors
+	to = Position(32850, 31375, 7),
+	murderer = 2, -- MrWestDoor
+}
+
+function ISOY.inTradeQuarter(pos)
+	local a, b = ISOY.MR_WEST.from, ISOY.MR_WEST.to
+	return pos.x >= a.x and pos.x <= b.x and pos.y >= a.y and pos.y <= b.y and pos.z >= a.z and pos.z <= b.z
+end
+
+-- one of the four creatures died (scripts/quests/in_service_of_yalahar/mr_west_men_kills.lua)
+function ISOY.onMrWestManKilled(monster)
+	if monster:getMaster() or not ISOY.MR_WEST.men[monster:getName():lower()] or not ISOY.inTradeQuarter(monster:getPosition()) then
+		return
+	end
+	if not MoonHunts or not MoonHunts.creditedPlayers then
+		return
+	end
+	for _, player in ipairs(MoonHunts.creditedPlayers(monster)) do
+		if player:getStorageValue(ISOY.STORAGE.Questline) == 24 and player:getStorageValue(ISOY.STORAGE.MrWestDoor) ~= ISOY.MR_WEST.murderer then
+			player:setStorageValue(ISOY.STORAGE.MrWestDoor, ISOY.MR_WEST.murderer)
+		end
+	end
+end
+
+function ISOY.mrWestMurderer(player)
+	return player:getStorageValue(ISOY.STORAGE.MrWestDoor) == ISOY.MR_WEST.murderer
+end
+
 -- Mission 09, Decision: the achievement for the way the player went (TibiaWiki "Follower of Palimuth", "Follower of
 -- Azerus", "Turncoat", and the spoiler's "None" case). Missions 3-8 count on GoodSide (Palimuth's way) and BadSide
 -- (Azerus' way); both start at -1 and are 0 or more once a mission was done that way. side: 1 Palimuth, 2 Azerus.
