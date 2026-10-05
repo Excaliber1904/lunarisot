@@ -46,6 +46,11 @@ key (`f04-game-key-required.diff`, `new-game-key.ps1`).
 
 - Surviving launch night: thousands of logins in the first minutes (database load, connection limits, a login
   queue, VIP login priority).
+- **A safe way off SHA-1 password hashes** (the website review, zip 03, handed this question here as its B-08):
+  accounts store unsalted SHA-1 (MyAAC's `encrypt()`, `database_encryption` 'sha1'), and the website, this login
+  server and the engine (password-mode logins) compare against it. Propose the order of steps that keeps every login
+  working (website, login server, engine, both clients), what each side must read and write meanwhile, how existing
+  hashes move (rehash at the next login?), and what happens to accounts that never log in again.
 - Clearer error messages for players (wrong password vs server full vs maintenance).
 - Login metrics and alerts.
 

@@ -22,7 +22,8 @@ the Discord setup, the page-check and crawl test scripts.
 
 ## Part A: hunt for
 
-- GM tools: authorization on every action, the audit log's integrity, CSRF.
+- GM tools: the audit log's integrity, and whether each tool does what it says. Their security (who may open them,
+  CSRF on every action, player text escaped) was reviewed with zip 03 (round 2, 2026-10-05): skip it here.
 - The Discord bridge: secrets, and injection into Discord messages from player-controlled text (`@everyone`
   mentions, markdown and links in character or guild names).
 - XSS from player-controlled data (character names, comments, guild names) on rankings, character and other pages.
@@ -39,4 +40,4 @@ the Discord setup, the page-check and crawl test scripts.
 
 ## Out of scope here
 
-Accounts and login (zip 03), payments (zip 02).
+Accounts and login (zip 03, which also reviewed the GM tools' security), payments (zip 02).
