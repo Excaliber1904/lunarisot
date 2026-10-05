@@ -448,6 +448,13 @@ Real-Tibia restoration continues every week beside this (Track A P2/P3), and bot
   or one the client has but our map does not use), an item look (`lookTypeEx`), a mount under an outfit, and a
   repeating magic effect around it. Never the exact look and colours of a normal creature; each design shows its
   looks to the owner as renders (`tools/npc-audit/outfitserver`) before building.
+- **Bosses get their own sprites** (owner D-QC27, 2026-10-05): every LunarisOT boss is drawn new, up to the standard
+  of a real Tibia boss (CipSoft's pixel style, palette and outline, 4 directions, idle and walk frames, the right size
+  on the 32x32 grid), with real-Tibia-grade mechanics. Drafts are AI-generated (owner pick), then cleaned by hand frame
+  by frame; the owner approves each boss's art before it ships. They go into both clients (new objects in the 15.11
+  assets: appearances, sprite sheets, catalog; the Standard Client through our patched copy) with Bestiary/Bosstiary
+  data so they never show blank. Every AI run is quoted to the owner first (memory: ai-art-weave). Normal custom
+  creatures keep existing looks (above).
 - Bosses use `BossLever` (cooldown 20 h, finales 44 h to 14 days), reward chests, and real mechanics (phases, adds,
   positioning), never just a bigger health bar.
 
@@ -696,7 +703,8 @@ Recommended options first. 🛑 = needs your answer before the chat that depends
 | D-QC3 🛑 | Map rule | Allow new areas and missing real areas as **separate map files** in `world/custom` (never the main map); switch `toggleMapCustom` on with OTServBR's add-on disabled; our map files added to git |
 | D-QC4 🛑 | Download Canary's Map Editor v4.0 | Yes: github.com/opentibiabr/remeres-map-editor, Windows zip 130 MB, freeware (local use only), to `tools/rme-4.0/` |
 | D-QC5 | Missing real areas | Cut them from Crystal Server's map where complete and compatible, verified square by square; otherwise rebuild by hand or defer |
-| D-QC6 | Custom sprites/outfits | **Confirmed (owner, 2026-10-05):** not now; custom sprites yes in the future (decide later about a pixel artist for exclusive outfits/mounts; needs modified assets in both clients and an update path) |
+| D-QC6 | Custom sprites/outfits | **Confirmed (owner, 2026-10-05):** not now except bosses (D-QC27); other custom sprites yes in the future (decide later about a pixel artist for exclusive outfits/mounts; needs modified assets in both clients and an update path) |
+| D-QC27 | Custom boss sprites | **Owner, 2026-10-05:** every LunarisOT boss gets its own sprite at real Tibia boss standard; AI-generated drafts cleaned by hand, owner approves each; shipped in both clients with Bestiary/Bosstiary data (plan 5.6; pipeline row in the tracker) |
 | D-QC7 | Custom creatures | Existing looks, new names and stats; no new Bestiary/Bosstiary entries. **Owner, 2026-10-05:** they must look different from the usual creatures so a mission of ours feels unique (own outfit colours/addons, rarely seen looks, item looks, mounts, effects; section 5.6) |
 | D-QC8 | Rewards policy | Earned only; never above real best-in-slot; no coin-only cosmetics or real quests' rewards; gold capped and once per account |
 | D-QC9 🛑 | Flagship story | "The Almanac of the Dark Orders" (130-250, Drefia, sequel to An Ancient Feud) first; "The Silent Totem" (60-160, Carlin) in January |
