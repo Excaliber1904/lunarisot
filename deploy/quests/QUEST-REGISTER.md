@@ -18,16 +18,16 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
 | VERIFIED | 0 | 0 | 0 | 0 | **0** |
-| LIKELY OK | 29 | 65 | 122 | 14 | **230** |
-| PARTIAL | 14 | 10 | 9 | 3 | **36** |
+| LIKELY OK | 31 | 67 | 122 | 14 | **234** |
+| PARTIAL | 13 | 10 | 9 | 3 | **35** |
 | BROKEN | 3 | 1 | 1 | 1 | **6** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
-| MISSING | 1 | 5 | 20 | 40 | **66** |
+| MISSING | 0 | 3 | 20 | 40 | **63** |
 | OUT-OF-SCOPE | 0 | 0 | 0 | 15 | **15** |
 | **Total** | **47** | **81** | **157** | **73** | **358** |
 
@@ -147,8 +147,8 @@ are in no batch (batch "PAR").
 | Cults of Tibia Quest | access quest | 11.40 | 8/150 | PARTIAL | yes: Cults of Tibia (8 missions) | FIX+VERIFY | L | P0-L2 | - | | |
 | The Dream Courts Quest (top-40 #17) | access quest | 12.00 | 250/250 | LIKELY OK | yes: The Dream Courts (4 missions) | VERIFY+FIX(QL) | M | P0-M | none known (static scan only) | | |
 | Primal Ordeal Quest (top-40 #12) | main quest | 12.90 | 250/400 | PARTIAL | no | VERIFY+QL | M | P0-N | Gnomcruiter, Nagging Naga (no file); part needs Within the Tides | | |
-| Child of Destiny Quest | Rookgaard/Dawnport (newbie island) | 9.80 | -/- | MISSING | no | BUILD (parallel chat) | L | PAR | Salbra, The Destiny Seer, Willow not spawned (files exist) | | |
-| Ravenous Madness Quest | mini/side quest | ? | 8/10 | PARTIAL | yes (Tibia Tales mission, working tree) | - (parallel chat) | M | PAR | none known (static scan only) | | |
+| Child of Destiny Quest | Rookgaard/Dawnport (newbie island) | 9.80 | -/- | LIKELY OK | yes: Child of Destiny (2 missions) | VERIFY: the owner's playtest (`deploy/QUESTS-PLAYTEST.md`); the bot walkthrough passes | L | PAR | built 2026-10-04 (game content chat): the Oracle, the festival, the vocation, the cellars, Kurt's passage; minor open: the Party Skeletons' attacks, the mean knight sword's weaponType (LAUNCH-PLAN, quest-design finding (2)) | iod9_full (+ iod1-iod8, n3_isle_of_destiny) | a0bd87b3, fb06fbda |
+| Ravenous Madness Quest | mini/side quest | ? | 8/10 | LIKELY OK | yes: Tibia Tales (mission Ravenous Madness) | VERIFY: the owner's playtest (`deploy/QUESTS-PLAYTEST.md`); the bot walkthrough passes | M | PAR | built 2026-10-04 (game content chat); minor open: the brass-shod chests and the scholar's remains have no item name (finding (6)) | rm7_full (+ rm1-rm6) | dee6100b |
 
 ## P1: Before the Launch (Sat 12 Dec) (81)
 
@@ -232,9 +232,9 @@ are in no batch (batch "PAR").
 | A Pirate's Tail Quest (top-40 #32) | access quest | 12.60 | -/250 | PARTIAL | no | PORT (boss mechanics) then NPC+BUILD (P2) | L | P1-I | Rascacoon NPCs missing (Captain Coohan, Tik'hi Tak'he, Om'Wake Naha, Eustacio's Spy Rat, Taya; none in Crystal); Krakoloss mount/familiar rewards unverified | | |
 | Rascoohan Outfits Quest | outfit/addon quest | 12.60 | ?/250 | PARTIAL | n/a (real Tibia has none) | VERIFY (with the port) | S | P1-I | A Pirate's Tail (Rascacoon NPCs) | | |
 | Pilgrimage of Ashes Quest | mini/side quest | 8.50 | -/15+ | MISSING | no | BUILD | M | P1-J | its NPCs exist (Norf, Humphrey, Edala, Pydar, Eremo, Kawill - check) | | |
-| Goblin Merchant Quest | main quest | 9.80 | -/35 | MISSING | no | BUILD (parallel chat) | M | PAR | shares files with Venore Daily Tasks (never build at the same time) | | |
-| Grimvale Quest (top-40 #28) | access quest | 10.80 | -/100 | PARTIAL | partial (An Ancient Feud + Rhargu's Demand only) | BUILD (Curse Spreads = parallel chat) | L | PAR | Oskayaat area: crack says "too narrow" until the tile exists (MAP-015, map edit); Oskayaat NPCs Gerib, Yerga, Kiru, Tamru, Niral (no file) | | |
-| Venore Daily Tasks Quest | main quest | 9.80 | -/15 | MISSING | no | BUILD (parallel chat) | M | PAR | shares files with Goblin Merchant | | |
+| Goblin Merchant Quest | main quest | 9.80 | -/35 | LIKELY OK | yes: Goblin Merchant (6 missions) | VERIFY: the owner's playtest (`deploy/QUESTS-PLAYTEST.md`); the bot tests pass | M | PAR | built 2026-10-04 (game content chat); to check in game: a loose bottle with rat urine at 33055,32348,10 (finding (10)) | gm1-gm6 (each task end to end; no single walkthrough) | c46feeba |
+| Grimvale Quest (top-40 #28) | access quest | 10.80 | -/100 | PARTIAL | yes: Grimvale Quest (3 missions) | BUILD Paradise Lost (Oskayaat); VERIFY: the owner's playtest of An Ancient Feud and The Curse Spreads | L | PAR | An Ancient Feud and The Curse Spreads built and bot-tested (The Curse Spreads 2026-10-04, game content chat); open: Paradise Lost (13.20: the Oskayaat doors and training statues; the crack says "too narrow" until the tile exists, MAP-015; Oskayaat NPCs Gerib, Yerga, Kiru, Tamru, Niral have no file); The Curse of the Full Moon has no storage (finding (3)) | af8_full, cs1-cs7 (+ n3_curse_spreads) | fa4a17f9 |
+| Venore Daily Tasks Quest | main quest | 9.80 | -/15 | LIKELY OK | yes: Venore Daily Tasks (4 missions) | VERIFY: the owner's playtest (`deploy/QUESTS-PLAYTEST.md`); the bot tests pass | M | PAR | built 2026-10-04 (game content chat); minor open: the little corym charlatan's corpse and melee (finding (4), D30) | vdt1-vdt5 (each job end to end, the bonus) | ba8712a8 |
 
 ## P2: First Months After the Launch (157)
 
@@ -409,7 +409,7 @@ are in no batch (batch "PAR").
 | Demon's Lullaby | world quest / seasonal event | 8.70 | -/30 | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
 | Dragon Slayer Outfits Quest | outfit/addon quest | 13.21 | -/100+ | MISSING | n/a (real Tibia has none) | DEFER (owner) | M | - | owner decision (Dragon Slayer reserved for events/founder packs) + Nimmersatt's Lair event | | |
 | Exchange Quests | mini/side quest | ? | 0-35/8-20 | LIKELY OK | n/a (real Tibia has none) | - | S | - | none known (static scan only) | | |
-| Grimvale Mini World Change | mini world change | 10.80 | -/100 | LIKELY OK | n/a in real Tibia (ours has: Grimvale Quest (2 missions)) | - | S | - | none known (static scan only) | | |
+| Grimvale Mini World Change | mini world change | 10.80 | -/100 | LIKELY OK | n/a in real Tibia (ours has: Grimvale Quest (3 missions)) | - | S | - | none known (static scan only) | | |
 | Last Creep Standing | world quest / seasonal event | 8.70 | -/20+ | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | M | - | none known (static scan only) | | |
 | Measuring Tibia Quest | main quest | 11.80 | -/- | OUT-OF-SCOPE | no | DEFER | XL | - | needs a Cyclopedia map-exploration (area discovery) system we lack (engine or large Lua system) | | |
 | Nimmersatt's Lair | world quest / seasonal event | 13.21 | -/- | OUT-OF-SCOPE | n/a (real Tibia has none) | DEFER | L | - | none known (static scan only) | | |
