@@ -1,0 +1,185 @@
+diff --git a/src/account/account.cpp b/src/account/account.cpp
+index e97d51a..93aa924 100644
+--- a/src/account/account.cpp
++++ b/src/account/account.cpp
+@@ -99,16 +99,11 @@ AccountErrors_t Account::addCoins(CoinType type, const uint32_t &amount, const s
+ 		return Ok;
+ 	}
+ 
+-	auto [coins, result] = getCoins(type);
+-
+-	if (Ok != result) {
++	// LunarisOT: in one step in the database (a read and an absolute write lost what the website changed in between)
++	if (const auto result = g_accountRepository().addCoins(m_account->id, type, amount); Ok != result) {
+ 		return result;
+ 	}
+ 
+-	if (!g_accountRepository().setCoins(m_account->id, type, coins + amount)) {
+-		return Storage;
+-	}
+-
+ 	registerCoinTransaction(CoinTransactionType::Add, type, amount, detail);
+ 
+ 	return Ok;
+@@ -124,21 +119,11 @@ AccountErrors_t Account::removeCoins(CoinType type, const uint32_t &amount, cons
+ 		return Ok;
+ 	}
+ 
+-	auto [coins, result] = getCoins(type);
+-
+-	if (Ok != result) {
++	// LunarisOT: checked and taken in one locked step (see addCoins)
++	if (const auto result = g_accountRepository().removeCoins(m_account->id, type, amount); Ok != result) {
+ 		return result;
+ 	}
+ 
+-	if (coins < amount) {
+-		g_logger().info("Account doesn't have enough coins! current[{}], remove:[{}]", coins, amount);
+-		return RemoveCoins;
+-	}
+-
+-	if (!g_accountRepository().setCoins(m_account->id, type, coins - amount)) {
+-		return Storage;
+-	}
+-
+ 	registerCoinTransaction(CoinTransactionType::Remove, type, amount, detail);
+ 
+ 	return Ok;
+diff --git a/src/account/account_repository.hpp b/src/account/account_repository.hpp
+index 76c3e36..3bd6b6e 100644
+--- a/src/account/account_repository.hpp
++++ b/src/account/account_repository.hpp
+@@ -37,6 +37,9 @@ public:
+ 
+ 	virtual bool getCoins(const uint32_t &id, CoinType coinType, uint32_t &coins) = 0;
+ 	virtual bool setCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) = 0;
++	// LunarisOT: the balance changed in one step (the website changes the same columns), never read and then written
++	virtual AccountErrors_t addCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) = 0;
++	virtual AccountErrors_t removeCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) = 0;
+ 	virtual AccountErrors_t removeCoins(
+ 		const uint32_t &id,
+ 		CoinType primaryType,
+diff --git a/src/account/account_repository_db.cpp b/src/account/account_repository_db.cpp
+index 4b40898..ff39747 100644
+--- a/src/account/account_repository_db.cpp
++++ b/src/account/account_repository_db.cpp
+@@ -141,6 +141,72 @@ bool AccountRepositoryDB::setCoins(const uint32_t &id, CoinType coinType, const
+ 	return successful;
+ };
+ 
++AccountErrors_t AccountRepositoryDB::addCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) {
++	using enum AccountErrors_t;
++
++	const auto column = coinTypeToColumn.find(coinType);
++	if (column == coinTypeToColumn.end()) {
++		g_logger().error("[{}]: invalid coin type:[{}]", __FUNCTION__, coinType);
++		return Storage;
++	}
++
++	// LunarisOT: one relative update. Account::addCoins read the balance and wrote it back plus the amount, so a change
++	// the website made in between (Lunari bought, a refund taking coins back) was overwritten.
++	if (!g_database().executeQuery(fmt::format("UPDATE `accounts` SET `{0}` = `{0}` + {1} WHERE `id` = {2}", column->second, amount, id))) {
++		g_logger().error("Error adding [{}] coins to account[{}]", amount, id);
++		return Storage;
++	}
++
++	return Ok;
++}
++
++AccountErrors_t AccountRepositoryDB::removeCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) {
++	using enum AccountErrors_t;
++
++	const auto column = coinTypeToColumn.find(coinType);
++	if (column == coinTypeToColumn.end()) {
++		g_logger().error("[{}]: invalid coin type:[{}]", __FUNCTION__, coinType);
++		return Storage;
++	}
++
++	// LunarisOT: read locked and changed in one transaction, as the two-type removal below, so a change the website
++	// makes meanwhile waits instead of being overwritten
++	AccountErrors_t result = Storage;
++	const bool success = DBTransaction::executeWithinTransactionRollbackOnFailure([&]() {
++		const auto accountCoins = g_database().storeQuery(fmt::format(
++			"SELECT `{}` FROM `accounts` WHERE `id` = {} FOR UPDATE",
++			column->second,
++			id
++		));
++
++		if (!accountCoins) {
++			result = Storage;
++			return false;
++		}
++
++		const auto coins = accountCoins->getNumber<uint32_t>(column->second);
++		if (coins < amount) {
++			g_logger().info("Account doesn't have enough coins! current[{}], remove:[{}]", coins, amount);
++			result = RemoveCoins;
++			return false;
++		}
++
++		if (!g_database().executeQuery(fmt::format("UPDATE `accounts` SET `{0}` = `{0}` - {1} WHERE `id` = {2}", column->second, amount, id))) {
++			result = Storage;
++			return false;
++		}
++
++		result = Ok;
++		return true;
++	});
++
++	if (!success && result == Ok) {
++		return Storage;
++	}
++
++	return result;
++}
++
+ AccountErrors_t AccountRepositoryDB::removeCoins(
+ 	const uint32_t &id,
+ 	CoinType primaryType,
+diff --git a/src/account/account_repository_db.hpp b/src/account/account_repository_db.hpp
+index 6d16c8a..c1ef197 100644
+--- a/src/account/account_repository_db.hpp
++++ b/src/account/account_repository_db.hpp
+@@ -29,6 +29,8 @@ public:
+ 
+ 	bool getCoins(const uint32_t &id, CoinType coinType, uint32_t &coins) override;
+ 	bool setCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) override;
++	AccountErrors_t addCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) override;
++	AccountErrors_t removeCoins(const uint32_t &id, CoinType coinType, const uint32_t &amount) override;
+ 	AccountErrors_t removeCoins(
+ 		const uint32_t &id,
+ 		CoinType primaryType,
+diff --git a/tests/fixture/account/in_memory_account_repository.hpp b/tests/fixture/account/in_memory_account_repository.hpp
+index 4481dc3..3bb0d6b 100644
+--- a/tests/fixture/account/in_memory_account_repository.hpp
++++ b/tests/fixture/account/in_memory_account_repository.hpp
+@@ -108,6 +108,29 @@ namespace tests {
+ 			return !failAddCoins;
+ 		}
+ 
++		AccountErrors_t addCoins(const uint32_t &id, CoinType type, const uint32_t &amount) final {
++			uint32_t coins = 0;
++			if (failAddCoins || !getCoins(id, type, coins)) {
++				return AccountErrors_t::Storage;
++			}
++
++			coins_[id][type] = coins + amount;
++			return AccountErrors_t::Ok;
++		}
++
++		AccountErrors_t removeCoins(const uint32_t &id, CoinType type, const uint32_t &amount) final {
++			uint32_t coins = 0;
++			if (failAddCoins || !getCoins(id, type, coins)) {
++				return AccountErrors_t::Storage;
++			}
++			if (coins < amount) {
++				return AccountErrors_t::RemoveCoins;
++			}
++
++			coins_[id][type] = coins - amount;
++			return AccountErrors_t::Ok;
++		}
++
+ 		AccountErrors_t removeCoins(
+ 			const uint32_t &id,
+ 			CoinType primaryType,
