@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:56 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:57 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -192,7 +192,7 @@ druid, monk.
 | `founder.halfmoon` | $49.99: 1,300 Lunari, Jousting Eagle, Lion of War | website/plugins/lunaris-payments/lib/offers.php:34 |
 | `founder.fullmoon` | $99.99: 2,700 Lunari, 30 days of VIP, Jousting Eagle, Cerberus Champion, Lion of War | website/plugins/lunaris-payments/lib/offers.php:36 |
 | `founder.addons` | both addons | server/data/libs/systems/founder.lua:153 |
-| `founder.refund` | refundable until the launch | setup/trust-pages.php:138 |
+| `founder.refund` | refundable until the launch | setup/trust-pages.php:147 |
 
 - **VIP adds comfort, looks and +10% experience**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
   are yours while VIP lasts; VIP days add no loyalty. Never call VIP "pay to win" or the opposite in a way that
@@ -258,14 +258,14 @@ no event on the weekend of 18-21 December. **Double Loot only as compensation** 
 
 | Fact | Value | Source |
 |---|---|---|
-| `rule.multiclient` | up to 2 characters online at the same time | setup/trust-pages.php:35 |
-| `rule.helper.away` | attacks stop after 5 minutes away; after 15 minutes everything but exercise training | setup/trust-pages.php:32 |
-| `rule.helper.never` | never walks, never attacks players, pauses in arenas | setup/trust-pages.php:33 |
-| `rule.teamcheck` | say !here within 5 minutes | setup/trust-pages.php:61 |
-| `rule.report` | !report from level 20, up to 5 players a day | setup/trust-pages.php:73 |
-| `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:54 |
-| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:117 |
-| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:134 |
+| `rule.multiclient` | up to 2 characters online at the same time | setup/trust-pages.php:40 |
+| `rule.helper.away` | attacks stop after 5 minutes away; after 15 minutes everything but exercise training | setup/trust-pages.php:37 |
+| `rule.helper.never` | never walks, never attacks players, pauses in arenas | setup/trust-pages.php:38 |
+| `rule.teamcheck` | say !here within 5 minutes | setup/trust-pages.php:70 |
+| `rule.report` | !report from level 20, up to 5 players a day | setup/trust-pages.php:82 |
+| `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:63 |
+| `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:126 |
+| `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:143 |
 | `live.bonus` | +5% | deploy/config-settings.lua:81 |
 | `live.level` | 200 | server/config.lua:520 |
 | `live.viewers` | 20 a stream, 2 from one internet address | server/config.lua:519 |

@@ -230,6 +230,9 @@ return [
 	// sources: the same row
 	'name-rules' => ['area' => 'Website', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-04', 'text' => 'Names that look like staff (GM, God, Admin ...) or are vulgar can\'t be picked, and a taken name or e-mail is now said plainly.', 'commit' => 'ad9065ff', 'test' => 'p5_name_rules.php'],
 
+	// sources: LAUNCH-PLAN Phase 5 row "Names: the thorough check and true to Tibia" (D76, owner 2026-10-04)
+	'name-rules-tibia' => ['area' => 'Website', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-04', 'text' => 'Character names follow Tibia\'s rules: up to 29 characters and 3 words, and the Server Rules list every kind of name that isn\'t allowed.', 'commit' => 'b8a5a82a', 'test' => 'p5_name_rules.php, p5_name_corpus.php, p5_rules_page.php'],
+
 	// ===================================================================== Store and VIP
 
 	// sources: LAUNCH-PLAN Phase 2 rows "VIP config + Lua perks", "VIP reaches online characters"; D12; PATCHES "LunarisOT VIP", tibiaot_vip_sync row

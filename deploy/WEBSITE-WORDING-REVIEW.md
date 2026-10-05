@@ -1120,27 +1120,53 @@ waits for the owner's legal read. One commit per page group:
   vulgar names refused with the usual tricks (but not too strict); taken names said plainly, and Change E-mail no longer
   lets two accounts share a login. Also found and fixed: the forms' live checks waited with a string the
   Content-Security-Policy blocks, so a quick second check never ran and kept "Good" for a taken name.
+- **The old MyAAC lines** (N-19 to N-21, the owner's "Go ahead and fix them"): commit 3c3a19df, and the same kind of
+  line found after it in the Validator ("Character name is too short. Min. length 3 characters." became "The name needs
+  3 to 29 characters.") in b8a5a82a.
+- **The in-game name rules** (N-16, the owner's "make sure it's properly tracked as it's an important change"): the
+  tracker's Phase 5 row "In-game name rules", important before the beta, with its prompt
+  `deploy/NAME-RULES-GAME-CHAT-PROMPT.md`.
+- **The thorough check** (the owner's "check thoroughly ... so players cant just immitate staff or create offenssive
+  names"): a stress test found gaps and they are closed: look-alike letters (l, I and i alike in the name and the
+  lists; rn as m), staff words inside a word, at either end or written apart, Portuguese and Spanish titles, "Server"
+  and "System", and offensive words the first list missed; "Cook" and four other real names pass now. Change Info's
+  real name and location (shown on character pages) follow the rules. `deploy/tests/p5_name_corpus.php` keeps 3,972
+  innocent names passing; Discord's AutoMod rule 7 blocks the same staff look-alikes. Commit b8a5a82a.
+- **True to Tibia** (the owner's "Check the official tibia naming conventions"; D76): names 3 to 29 characters and at
+  most 3 words, a letter may repeat, the clear cases of Tibia's Rules 1a and 1d refused, and Server Rules v3 lists
+  Tibia's other name rules for staff. Commit b8a5a82a.
 
 **Checks:** the website test set, 31 files and 1,078 checks, 0 failing (two new files: `p5_name_ideas`,
 `p5_name_rules`); page-check of every changed page at 1280 and 375 px, clean; crawl 150 pages, 0 problems; `check-facts.php
---site` 138 OK, 0 WARN, 0 FAIL.
+--site` 138 OK, 0 WARN, 0 FAIL. After the follow-ups: 32 files, 1,087 checks, 0 failing.
 
 **New findings (also in the tracker's Phase 5 row "Findings (website wording review chat)"):**
 
 - **N-14** "Stay Logged In" ends after about 24 idle minutes on the VPS (PHP's `session.gc_maxlifetime` 1440; Debian's
   session cleanup reads the FPM `php.ini`): raise it there, then the login box can say "(until you close the browser)".
 - **N-15** `accounts.email` has no unique key: two sign-ups in the same instant could share a login.
-- **N-16** The game's Store "Name Change" uses Canary's own short list, not these rules (a game chat).
+- **N-16** The game's Store "Name Change" uses Canary's own short list, not these rules: tracked as the tracker's row
+  "In-game name rules" (important, before the beta), prompt `deploy/NAME-RULES-GAME-CHAT-PROMPT.md`.
 - **N-17** `deploy/DISCORD.md` "Closed in our favour?" (`p5_trust_pages` reads it): when the Discord texts change.
 - **N-18** Admin > Payments' note "Founder pack cancelled" (admins only).
-- **N-19** Lost Account's "Account Recovered" page still shows the random account name.
-- **N-20** The resend-confirmation page's other lines ("you will become an email ...", "Please enter valid Email.",
-  "Verify Email Sent"), shown only once e-mail confirmation is on.
-- **N-21** Old MyAAC lines the report did not list: "Please enter new character name." (`check_name.js`), "Please enter
-  the password again!", "Please logout before attempting to create a new account.", "Please enter character name.",
-  and Create Character's own result box ("Please select the outfit when you log in for the first time.").
-- **N-22** The name filter's trade-offs, on purpose: refused Shitara, Kum, Kunta, Phuket, Rapeseed, Wankel, "Moby
-  Dick"; allowed Negro and Verga; Kike refused though it is also a Spanish nickname.
+- **N-19** (done, 3c3a19df) Lost Account's "Account Recovered" page showed the random account name.
+- **N-20** (done, 3c3a19df) The resend-confirmation page's other lines ("you will become an email ...", "Please enter
+  valid Email.", "Verify Email Sent"), shown only once e-mail confirmation is on.
+- **N-21** (done, 3c3a19df) Old MyAAC lines the report did not list: "Please enter new character name."
+  (`check_name.js`), "Please enter the password again!", "Please logout before attempting to create a new account.",
+  "Please enter character name.", and Create Character's own result box ("Please select the outfit when you log in
+  for the first time.").
+- **N-22** The name filter's trade-offs, on purpose: refused Shitara, Kum, Kunta, Phuket, Rapeseed, Wankel, Cumming,
+  Dikshit, Fuka, Dick, "Moby Dick", Dyke, Coon, "Officially"; allowed Negro and Verga, and (as written only) Cook,
+  Cox, Fuchs, Dido, Anais; Kike refused though it is also a Spanish nickname.
 - **N-23** MyAAC's character Edit page refuses names with digits (the bot test characters only).
+- **N-24** The guild pages' own messages were never reviewed (`system/pages/guilds/*.php`, the Validator's guild
+  name, nickname and rank lines), e.g. "You are not logged in. You can't create guild.", "Character X is on FREE
+  account. To create guild you need PREMIUM account.", "Invalid guild name format.".
+- **N-25** Free text players write that shows publicly (the character comment, a guild's description and message of
+  the day) is not checked by the name rules, which read across spaces and would trip on long text ("my pen is").
+  Staff edit or remove it on report; a word-level check needs its own design.
+- **N-26** Create Character (logged in) shows no help line for the name rules; the sign-up does.
+- **N-27** From the Tibia research, not adopted (secondary sources only): at most 14 letters per word; 2-letter names.
 
-N-19 to N-21 wait for the owner's OK (not in the approved report).
+N-19 to N-21 were fixed with the owner's OK (2026-10-04).
