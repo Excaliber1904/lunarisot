@@ -237,6 +237,7 @@ doug
 dove
 dregor
 drog
+druid_yandur
 drystan_wildweed
 dukosch
 duncan
@@ -660,6 +661,8 @@ quentin
 quero
 rabaz
 rachel
+raffael
+rafzan
 rahkem
 ramina
 rapanaio
@@ -813,6 +816,7 @@ trisha
 tristan
 tulf
 turvy
+tylius
 tyrias
 ukea
 ula
