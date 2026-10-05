@@ -5,6 +5,9 @@ local sendStorePurchaseSuccessful = senders.sendStorePurchaseSuccessful
 local sendRequestPurchaseData = senders.sendRequestPurchaseData
 local sendUpdatedStoreBalances = senders.sendUpdatedStoreBalances
 
+-- TibiaOT (Astra 02 A-32): coins were taken and the database refused to give them back (logged for support)
+local COINS_NOT_BACK = "Your purchase failed and your coins could not be given back yet. Please contact support."
+
 -- TibiaOT (Astra 02 B-08): what part of an offer arrived before a later piece failed is taken back, as the price is
 -- given back (the player kept it). Each piece is its own item (stacks are added without stacking onto ones already
 -- there), so removing them is exact; one that can't be removed is logged for support.
@@ -291,8 +294,9 @@ local function processNameChangePurchase(player, offer, productType, newName)
 		local message
 		if not namelockReason then
 			-- TibiaOT (Astra 02 A-01): the name changed even when this payment failed
-			if not player:makeCoinTransaction(offer) then
-				return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+			local paid, lost = player:makeCoinTransaction(offer)
+			if not paid then
+				return error({ code = 1, message = lost and COINS_NOT_BACK or "You don't have enough coins. Your purchase has been cancelled." })
 			end
 			message = string.format("You have purchased %s for %d coins.", offer.name, offer.price)
 		else
@@ -369,14 +373,15 @@ local function processHirelingPurchase(player, offer, productType, hirelingName,
 
 		-- TibiaOT (Astra 02 A-01): paid first (the lamp was given even when the payment failed), and given back if the
 		-- lamp can't be delivered
-		local paid = player:payForOffer(offer)
+		local paid, lost = player:payForOffer(offer)
 		if not paid then
-			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+			return error({ code = 1, message = lost and COINS_NOT_BACK or "You don't have enough coins. Your purchase has been cancelled." })
 		end
 		local hireling = player:addNewHireling(hirelingName, chosenSex)
 		if not hireling then
-			player:refundOffer(paid)
-			return error({ code = 1, message = "Error delivering your hireling lamp, try again later." })
+			-- (Astra 02 A-32: a give-back the database refused said "try again later" with the coins gone)
+			local back = player:refundOffer(paid)
+			return error({ code = 1, message = back and "Error delivering your hireling lamp, try again later." or "Error delivering your hireling lamp, and your coins could not be given back yet. Please contact support." })
 		end
 
 		player:recordOfferPaid(offer, paid, hirelingName)
@@ -418,8 +423,9 @@ local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 		-- TibiaOT (Astra 02 A-01): paid before the name changes. The name changed first, so a player who spent the coins
 		-- while this window was open (on the website, say) got the new name for free.
 		local oldName = hireling.name
-		if not playerInFunction:makeCoinTransaction(data.offer, oldName .. " to " .. data.newHirelingName) then
-			return playerInFunction:showInfoModal("Error", "You don't have enough coins. The hireling keeps its name.")
+		local paid, lost = playerInFunction:makeCoinTransaction(data.offer, oldName .. " to " .. data.newHirelingName)
+		if not paid then
+			return playerInFunction:showInfoModal("Error", lost and COINS_NOT_BACK or "You don't have enough coins. The hireling keeps its name.")
 		end
 		hireling.name = data.newHirelingName
 
@@ -481,8 +487,9 @@ local function HandleHirelingSexChange(playerId, offer)
 			return playerInFunction:showInfoModal("Error", "Your hireling must be inside his/her lamp.")
 		end
 
-		if not playerInFunction:makeCoinTransaction(data.offer, hireling:getName()) then
-			return playerInFunction:showInfoModal("Error", "Transaction error")
+		local paid, lost = playerInFunction:makeCoinTransaction(data.offer, hireling:getName())
+		if not paid then
+			return playerInFunction:showInfoModal("Error", lost and COINS_NOT_BACK or "Transaction error")
 		end
 
 		local changeTo, sexString, lookType

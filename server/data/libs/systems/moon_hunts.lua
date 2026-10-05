@@ -807,7 +807,11 @@ function MH.buy(player, offerId)
 		if not item then
 			return false, "Your Store inbox cannot take it right now."
 		end
-		player:addItemStoreInboxEx(item, false) -- a store item: it stays the buyer's, it cannot be traded or sold
+		-- a store item: it stays the buyer's, it cannot be traded or sold. TibiaOT (Astra 02 A-30): nil when the inbox refused
+		-- it, and then no Moon Marks are taken (they were, for nothing)
+		if not player:addItemStoreInboxEx(item, false) then
+			return false, "Your Store inbox cannot take it right now."
+		end
 		if player.syncStoreInboxCapacity then
 			player:syncStoreInboxCapacity()
 		end

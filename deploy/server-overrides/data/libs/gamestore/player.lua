@@ -272,8 +272,11 @@ local function removeAnyCoinsBalance(self, coins)
 		return false
 	end
 	if fromTransferable > 0 and self:removeTransferableCoins(fromTransferable) ~= true then
-		if fromRegular > 0 then
-			self:addTibiaCoins(fromRegular)
+		-- the coins taken first go back; TibiaOT (Astra 02 A-32): a give-back the database refused is logged for support
+		-- and reported (the fourth value), not taken for done
+		if fromRegular > 0 and self:addTibiaCoins(fromRegular) ~= true then
+			logger.error("[GameStore] a purchase of {} (account {}) took {} coins and could not give them back: add them by hand", self:getName(), self:getAccountId(), fromRegular)
+			return false, nil, nil, true
 		end
 		return false
 	end
@@ -292,7 +295,7 @@ local function expBoostCount(self)
 end
 
 -- TibiaOT (Astra 02 A-01): takes the offer's price and returns what it took ({ price, regular, transferable }), or nil
--- when the coins are not there. The Store takes the price before it delivers (a delivery that fails gives exactly this
+-- when the coins are not there (and true after it when coins were taken that could not be given back: A-32). The Store takes the price before it delivers (a delivery that fails gives exactly this
 -- back: refundOffer) and writes the history once the offer arrived (recordOfferPaid): delivering first and charging
 -- after kept the goods when the charge failed, e.g. after the coins were spent on the website meanwhile.
 local function payForOffer(self, offer)
@@ -305,8 +308,11 @@ local function payForOffer(self, offer)
 		return nil
 	end
 	if offer.coinType == GameStore.CoinType.Coin then
-		local ok, regular, transferable = removeAnyCoinsBalance(self, price)
-		return ok and { price = price, regular = regular, transferable = transferable } or nil
+		local ok, regular, transferable, lost = removeAnyCoinsBalance(self, price)
+		if ok then
+			return { price = price, regular = regular, transferable = transferable }
+		end
+		return nil, lost
 	elseif offer.coinType == GameStore.CoinType.Transferable and removeCombinedCoinsBalance(self, price) then
 		return { price = price, regular = 0, transferable = price } -- (no catalog offer is paid this way)
 	end
@@ -314,17 +320,19 @@ local function payForOffer(self, offer)
 end
 
 -- gives back what payForOffer took, when the offer could not be delivered. TibiaOT (Astra 02 A-18): false when the
--- database refused it, logged for support to add the coins by hand (it was taken for done)
+-- database refused it, logged for support to add the coins by hand (it was taken for done); the log names only what
+-- did not go back, per kind (A-31: it named both, so support could add a part that had arrived)
 local function refundOffer(self, paid)
-	local back = true
+	local missingRegular, missingTransferable = 0, 0
 	if paid.regular > 0 and self:addTibiaCoins(paid.regular) ~= true then
-		back = false
+		missingRegular = paid.regular
 	end
 	if paid.transferable > 0 and self:addTransferableCoins(paid.transferable) ~= true then
-		back = false
+		missingTransferable = paid.transferable
 	end
+	local back = missingRegular == 0 and missingTransferable == 0
 	if not back then
-		logger.error("[GameStore] could not give back {} coins ({} transferable) to account {} ({}): add them by hand", paid.regular, paid.transferable, self:getAccountId(), self:getName())
+		logger.error("[GameStore] could not give back {} coins and {} transferable coins to account {} ({}): add them by hand", missingRegular, missingTransferable, self:getAccountId(), self:getName())
 	end
 	sendStoreBalanceUpdating(self:getId(), true)
 	return back
@@ -342,11 +350,11 @@ end
 -- pays and records in one go, for the offers that charge on their own (name change, hirelings): called after their
 -- checks and before the change, which happens only when it returns true
 local function makeCoinTransaction(self, offer, desc)
-	local paid = payForOffer(self, offer)
+	local paid, lost = payForOffer(self, offer)
 	if paid then
 		recordOfferPaid(self, offer, paid, desc)
 	end
-	return paid ~= nil
+	return paid ~= nil, lost -- (lost: coins taken that could not be given back, Astra 02 A-32)
 end
 
 local function canPayForOffer(self, coinsToRemove, coinType)

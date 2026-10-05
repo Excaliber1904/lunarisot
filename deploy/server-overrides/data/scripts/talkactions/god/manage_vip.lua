@@ -61,19 +61,19 @@ function vipGod.onSay(player, words, param)
 			player:sendTextMessage(MESSAGE_LOOK, "<value> has to be a numeric value.")
 			return true
 		end
-		if amount > targetVipDays then
-			target:setVipUntil(0)
+		-- TibiaOT (Astra 02 question 3, A-29): always one relative update, and "all removed" only when the account's VIP
+		-- really ended. It wrote back the cached time minus the days, and chose "remove all" from the cached day count, so
+		-- VIP bought on the website within the last minute went too.
+		if not target:removeVipDays(amount) then
+			player:sendTextMessage(MESSAGE_LOOK, "The database refused the change. Nothing was removed.")
+			return true
+		end
+		if target:isVip() then
+			player:sendTextMessage(MESSAGE_STATUS, string.format("%s lost %s VIP day(s) and now has %s VIP day(s).", targetName, amount, target:getVipDays()))
+		else
 			target:onRemoveVip()
 			target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))
-		else
-			-- TibiaOT (Astra 02 question 3): one relative update (it wrote back the cached time minus the days, erasing VIP
-			-- bought on the website within the last minute)
-			if not target:removeVipDays(amount) then
-				player:sendTextMessage(MESSAGE_LOOK, "The database refused the change. Nothing was removed.")
-				return true
-			end
-			player:sendTextMessage(MESSAGE_STATUS, string.format("%s lost %s VIP day(s) and now has %s VIP day(s).", targetName, amount, target:getVipDays()))
 		end
 	elseif action == "remove" then
 		target:setVipUntil(0)

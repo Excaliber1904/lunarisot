@@ -99,10 +99,14 @@ local function checkHouseAccess(hireling)
 
 	-- Using FLAG_NOLIMIT to avoid losing the hireling after being kicked out of the house and having no slots available in the store inbox
 	local lamp = inbox:addItem(HIRELING_LAMP, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
-	if lamp then
-		lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
-		lamp:setCustomAttribute("Hireling", hireling:getId())
+	if not lamp then
+		-- TibiaOT (Astra 02 A-33): nothing changes unless the lamp arrived (it was set inactive with no lamp: stranded). It
+		-- is not placed in the house it lost, and the next start tries again
+		logger.error("[checkHouseAccess] - the lamp of hireling {} could not reach the Store inbox of {}; trying again at the next start", hireling:getName(), player:getName())
+		return false
 	end
+	lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
+	lamp:setCustomAttribute("Hireling", hireling:getId())
 
 	player:save()
 	hireling.active = 0
@@ -139,6 +143,10 @@ Hireling = {
 	looktype = 0,
 	cid = -1,
 }
+
+-- TibiaOT: the start-up house check (a hireling whose owner lost the house goes into its lamp), for the tests
+-- (deploy/tests/p2_store_r3.lua)
+Hireling.checkHouseAccess = checkHouseAccess
 
 function Hireling:new(o)
 	o = o or {}
@@ -519,11 +527,13 @@ function PersistHireling(hireling)
 		end
 		ids = ids .. tostring(hirelings[i].id)
 	end
-	local query = string.format("SELECT `id` FROM `player_hirelings` WHERE `player_id`= %d and `id` NOT IN ('%s')", hireling.player_id, ids)
+	-- TibiaOT (Astra 02 A-33): the newest such row (a row left by an earlier failure could come first), and the result freed
+	local query = string.format("SELECT `id` FROM `player_hirelings` WHERE `player_id`= %d and `id` NOT IN ('%s') ORDER BY `id` DESC LIMIT 1", hireling.player_id, ids)
 	local resultId = db.storeQuery(query)
 
 	if resultId then
 		local id = Result.getNumber(resultId, "id")
+		Result.free(resultId)
 		hireling.id = id
 		return true
 	else
@@ -577,6 +587,9 @@ function Player:addNewHireling(name, sex)
 
 	local lamp = inbox:addItem(HIRELING_LAMP, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
 	if not lamp then
+		-- TibiaOT (Astra 02 A-33): the row just saved goes again; it stayed (no lamp, loaded at the next start and counted
+		-- against the limit) while the purchase gave the price back
+		db.query("DELETE FROM `player_hirelings` WHERE `id` = " .. tonumber(hireling.id))
 		logger.error("[Player:addNewHireling] error to add hireling lamp '{}' for player {}", name, self:getName())
 		return false
 	end

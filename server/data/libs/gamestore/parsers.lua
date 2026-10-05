@@ -313,11 +313,12 @@ local function parseBuyStoreOffer(playerId, msg)
 	-- was taken after, and a charge that failed then (the coins spent on the website meanwhile) kept the goods. The
 	-- offers that ask for more first (name change, hirelings) charge on their own, also before they change anything.
 	local configure = useOfferConfigure(offer.type)
-	local paid
+	local paid, lost
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
-		paid = player:payForOffer(offer)
+		paid, lost = player:payForOffer(offer)
 		if not paid then
-			return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
+			-- (lost: coins were taken and could not be given back, logged for support: Astra 02 A-32)
+			return queueSendStoreAlertToUser(lost and "Your purchase failed and your coins could not be given back yet. Please contact support." or "You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
 		end
 	end
 
@@ -392,7 +393,7 @@ local function parseBuyStoreOffer(playerId, msg)
 		end
 
 		if paid and not player:refundOffer(paid) then
-			alertMessage = alertMessage .. " Your coins could not be given back yet: please contact support." -- (Astra 02 A-18)
+			alertMessage = alertMessage .. " Your coins could not be given back yet. Please contact support." -- (Astra 02 A-18)
 		end
 		player:syncStoreInboxCapacity()
 		return queueSendStoreAlertToUser(alertMessage, 500, playerId)

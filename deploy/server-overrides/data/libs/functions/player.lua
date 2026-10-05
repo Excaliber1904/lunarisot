@@ -515,15 +515,24 @@ function Player.updateHazard(self)
 	return true
 end
 
+-- TibiaOT (Astra 02 A-30): nil when the item did not arrive. The result of addItemEx (a number, 0 = done) was ignored, so
+-- an item the inbox refused (with FLAG_NOLIMIT it still refuses past its item limit, storeInboxMaxLimit, or maxContainer
+-- containers, and an item that can't be picked up) counted as delivered: the Store kept the price, the Moon Hunts shop the marks. A new item
+-- never stacks onto one already in the inbox (it stays the item it is, so a caller can take it back exactly).
 function Player:addItemStoreInboxEx(item, movable, setOwner)
 	local inbox = self:getStoreInbox()
+	if not inbox then
+		return nil
+	end
 	if not movable then
 		item:setOwner(self)
 		item:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
 	elseif setOwner then
 		item:setOwner(self)
 	end
-	inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT)
+	if inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT + FLAG_IGNOREAUTOSTACK) ~= RETURNVALUE_NOERROR then
+		return nil
+	end
 	return item
 end
 
@@ -547,16 +556,24 @@ function Player:addItemStoreInbox(itemId, amount, movable, setOwner)
 	local batchUpdate = BatchUpdate(self)
 	batchUpdate:add(inbox)
 
+	-- TibiaOT (Astra 02 A-30): all or nothing: the stacks of a split amount that arrived go again when a later one fails
+	local added = {}
+	local function fail()
+		for i = #added, 1, -1 do
+			added[i]:remove()
+		end
+		batchUpdate:delete()
+		return nil
+	end
+
 	if iType:isStackable() then
 		local stackSize = iType:getStackSize()
 		while amount > stackSize do
 			local stackItem = Game.createItem(itemId, stackSize)
-			if not stackItem then
-				batchUpdate:delete()
-				return nil
+			if not stackItem or not self:addItemStoreInboxEx(stackItem, movable, setOwner) then
+				return fail()
 			end
-
-			self:addItemStoreInboxEx(stackItem, movable, setOwner)
+			added[#added + 1] = stackItem
 			amount = amount - stackSize
 		end
 	end
@@ -572,11 +589,13 @@ function Player:addItemStoreInbox(itemId, amount, movable, setOwner)
 	end
 
 	if not item then
-		batchUpdate:delete()
-		return nil
+		return fail()
 	end
 
 	local inboxItem = self:addItemStoreInboxEx(item, movable, setOwner)
+	if not inboxItem then
+		return fail()
+	end
 	batchUpdate:delete()
 	return inboxItem
 end

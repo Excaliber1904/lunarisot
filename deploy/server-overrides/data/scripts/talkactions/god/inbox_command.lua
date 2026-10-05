@@ -32,7 +32,10 @@ function inboxCommand.onSay(player, words, param)
 			player:sendCancelMessage("There is no item with id " .. itemId .. ".")
 			return true
 		end
-		target:addItemStoreInbox(itemId, 1, true, false)
+		if not target:addItemStoreInbox(itemId, 1, true, false) then -- (Astra 02 A-30: nil when the inbox refused it)
+			player:sendCancelMessage(string.format("%s's Store inbox refused %s (%d).", target:getName(), ItemType(itemId):getName(), itemId))
+			return true
+		end
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Added %s (%d) to %s's Store inbox.", ItemType(itemId):getName(), itemId, target:getName()))
 	else
 		local found = {}
