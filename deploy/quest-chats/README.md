@@ -248,8 +248,8 @@ the owner):
   with the client's "unmove" flag. Nothing changes on the main map: the Drefia seal is the four existing altar basins
   south of the star study; Suhayla's telescope (33223,32396,5) and every aid on real objects come from C3's startup
   script.
-- **C3:** step 1 is the raceless-boss cooldown key in `data/libs/functions/player.lua` (design 10.4; skip it if a
-  Track A chat has made it). Quest items are used by carrying or wearing them, never "use with" (no multi-use flag);
+- **C3:** the raceless-boss cooldown key in `data/libs/functions/player.lua` (design 10.4) is **done** (2026-10-05,
+  test `bs1_raceless_cooldown`): BossLever's own 20 h cooldown works for Antirra as it is. Quest items are used by carrying or wearing them, never "use with" (no multi-use flag);
   move and rotate guards keep every Almanac object in place. Achievements 4001-4003 are `secret = true` (the Standard
   Client shows custom ids only then). The Wyrm Hills' night werehyaenas come from a four-square day/night spawner
   (10.7), never `respawnType`. Record the aids 41100-41131 (block 41100-41149) in `startup/README.md`.

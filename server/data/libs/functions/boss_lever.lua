@@ -115,7 +115,8 @@ function BossLever:kvScope()
 	if not mType then
 		error("BossLever: boss name is invalid")
 	end
-	return "boss.cooldown." .. toKey(tostring(mType:raceId()))
+	-- LunarisOT (2026-10-05): the same key as Player:getBossCooldown (raceless bosses keyed by name)
+	return Player.bossCooldownScope(self.name)
 end
 
 ---@param self BossLever
@@ -198,7 +199,7 @@ function BossLever:onUse(player)
 					local currentTime = os.time()
 					if lastEncounter and currentTime < lastEncounter then
 						local timeLeft = lastEncounter - currentTime
-						local timeMessage = Game.getTimeInWords(timeLeft) .. " to face " .. self.name .. " again!"
+						local timeMessage = Game.getTimeInWords(timeLeft) .. " to face " .. monsterName .. " again!" -- LunarisOT: the boss's own spelling, not self.name (lower case)
 						local message = "You have to wait " .. timeMessage
 
 						if currentPlayer ~= player then

@@ -709,7 +709,19 @@ local function bossKVScope(bossNameOrId)
 		logger.error("bossKVScope - Invalid boss name or id: " .. bossNameOrId)
 		return false
 	end
-	return "boss.cooldown." .. toKey(tostring(mType:raceId()))
+	-- LunarisOT (2026-10-05, C1 finding 1): a boss without a Bosstiary race id (race 0) is keyed by its name, so the
+	-- raceless bosses no longer share one cooldown (boss.cooldown.0). Race ids stay as they are: the Bosstiary timer
+	-- (ProtocolGame::sendBosstiaryCooldownTimer) and daily_boosts.lua read those keys.
+	local raceId = mType:raceId()
+	if raceId == 0 then
+		return "boss.cooldown." .. toKey(mType:name())
+	end
+	return "boss.cooldown." .. toKey(tostring(raceId))
+end
+
+-- LunarisOT: the cooldown key of a boss (shared with BossLever:kvScope)
+function Player.bossCooldownScope(bossNameOrId)
+	return bossKVScope(bossNameOrId)
 end
 
 function Player:getBossCooldown(bossNameOrId)

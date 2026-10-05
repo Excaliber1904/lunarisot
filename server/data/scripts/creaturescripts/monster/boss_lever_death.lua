@@ -24,7 +24,10 @@ function onBossDeath.onDeath(creature)
 	end
 
 	if bossLever.timeAfterKill > 0 then
-		zone:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The " .. name .. " has been defeated. You have " .. bossLever.timeAfterKill .. " seconds to leave the room.")
+		-- LunarisOT (2026-10-05): no "The" before a proper name ("Antirra Grayhound has been defeated.", not "The
+		-- Antirra Grayhound"); lower-case creature names keep it ("The rat has been defeated.")
+		local subject = name:sub(1, 1):match("%u") and name or ("The " .. name)
+		zone:sendTextMessage(MESSAGE_EVENT_ADVANCE, subject .. " has been defeated. You have " .. bossLever.timeAfterKill .. " seconds to leave the room.")
 		bossLever.timeoutEvent = addEvent(function(zn)
 			zn:refresh()
 			zn:removePlayers()
