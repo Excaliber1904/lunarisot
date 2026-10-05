@@ -1,0 +1,36 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 2854cb2..d9d4a1b 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -3715,9 +3715,13 @@ void Player::removeExperience(uint64_t exp, bool sendText /* = false*/) {
+ 	uint64_t currLevelExp = Player::getExpForLevel(level);
+ 
+ 	while (level > 1 && experience < currLevelExp) {
++		// TibiaOT (P0-E2, i04): the gains taken back are those of the level being lost. addExperience gives levels 2-8
++		// the no-vocation gains and 9 and up the vocation's; this checked the level after lowering it, so losing level
++		// 9 took off only the no-vocation gains (owner D42: "it must not stay")
++		const bool noVocationGains = vocation->getId() != VOCATION_NONE && level <= 8;
+ 		--level;
+ 		// Player stats loss for vocations level <= 8
+-		if (vocation->getId() != VOCATION_NONE && level <= 8) {
++		if (noVocationGains) {
+ 			const auto &noneVocation = g_vocations().getVocation(VOCATION_NONE);
+ 			healthMax = std::max<int32_t>(0, healthMax - noneVocation->getHPGain());
+ 			manaMax = std::max<int32_t>(0, manaMax - noneVocation->getManaGain());
+@@ -4094,10 +4098,13 @@ void Player::death(const std::shared_ptr<Creature> &lastHitCreature) {
+ 			}
+ 
+ 			while (level > 1 && experience < Player::getExpForLevel(level)) {
++				// TibiaOT (P0-E2, i04): as removeExperience, the gains of the level being lost (levels 2-8 have the
++				// no-vocation gains; a death always took off the vocation's, also from level 8 to 7)
++				const auto &gains = (vocation->getId() != VOCATION_NONE && level <= 8) ? g_vocations().getVocation(VOCATION_NONE) : vocation;
+ 				--level;
+-				healthMax = std::max<int32_t>(0, healthMax - vocation->getHPGain());
+-				manaMax = std::max<int32_t>(0, manaMax - vocation->getManaGain());
+-				capacity = std::max<int32_t>(0, capacity - vocation->getCapGain());
++				healthMax = std::max<int32_t>(0, healthMax - gains->getHPGain());
++				manaMax = std::max<int32_t>(0, manaMax - gains->getManaGain());
++				capacity = std::max<int32_t>(0, capacity - gains->getCapGain());
+ 			}
+ 
+ 			if (oldLevel != level) {

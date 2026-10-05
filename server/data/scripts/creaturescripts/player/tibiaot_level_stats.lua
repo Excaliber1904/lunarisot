@@ -1,9 +1,13 @@
 -- LunarisOT (owner, 2026-10-02): a guard for the engine's level 8/9 quirk (Canary v3.6.1 player.cpp, upstream main
--- too; C++, not changed by us). Levels 2-8 add the no-vocation gains (5 health, 5 mana, 10 capacity) and level 9 and
--- up the vocation's. Player::removeExperience lowers the level first and then checks "level <= 8", so losing level
--- 9 takes off only the no-vocation gains; a death always takes off the vocation's gains, also from level 8 to 7. Both
--- leave the base health, mana and capacity wrong for good (a paladin keeps +5/+10/+10 after 9 -> 8 by a script and
--- loses 5/10/10 for good after 8 -> 7 by a death).
+-- too). Levels 2-8 add the no-vocation gains (5 health, 5 mana, 10 capacity) and level 9 and up the vocation's.
+-- Player::removeExperience lowered the level first and then checked "level <= 8", so losing level 9 took off only the
+-- no-vocation gains; a death always took off the vocation's gains, also from level 8 to 7. Both left the base health,
+-- mana and capacity wrong for good (a paladin kept +5/+10/+10 after 9 -> 8 by a script and lost 5/10/10 for good after
+-- 8 -> 7 by a death).
+-- Fixed in our engine since 2026-10-05 (P0-E2, deploy/canary/fixes/i04-level-eight-gains.diff, owner D42). The guard
+-- stays on purpose: it puts right characters that drifted before i04 (at their next login) and covers a rollback to
+-- an older exe; with i04 it finds nothing to change, so any "[LevelStats]" line in the log means the engine drifted
+-- somewhere new (worth a look).
 --
 -- For players at level 9 or lower the base values are set from the formula:
 --   level >= 8: base(8) + vocation gain * (level - 8)
