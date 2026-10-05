@@ -56,7 +56,7 @@ class SchemaBehind extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 6; // 5: accounts.vip_days_bought (D78, loyalty); 6: lunaris_founders.vip_taken (D80)
+	public const SCHEMA_VERSION = 6; // 5: accounts.vip_days_bought (D78, loyalty); 6: lunaris_founders.vip_taken (D82)
 	// the reason the game shows a locked account at login (refunds lock too since 2026-10-04); a lock made with the old
 	// wording still counts and is lifted the same way, and the bans page hides both (system/pages/bans.php)
 	public const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
@@ -169,7 +169,7 @@ final class Payments
 			KEY `account` (`account_id`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 		// the VIP time (seconds) a refund or chargeback really took from a delivered pack, which a won dispute gives back
-		// (owner D80: exactly what was taken, nothing when the pack's VIP had run out)
+		// (owner D82: exactly what was taken, nothing when the pack's VIP had run out)
 		"ALTER TABLE `lunaris_founders` ADD COLUMN IF NOT EXISTS `vip_taken` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `revoked`",
 	];
 
@@ -971,7 +971,7 @@ final class Payments
 	/**
 	 * Cancels (or restores) a pack; a delivered pack's VIP goes (or comes back) with it, and so do the VIP days bought
 	 * that count for loyalty (D78; the game added them at the delivery, founder.lua). The game handles the items.
-	 * Owner D80 (Astra 02 question 6): the cancel takes the pack's days or what is left of the account's VIP if less, and
+	 * Owner D82 (Astra 02 question 6): the cancel takes the pack's days or what is left of the account's VIP if less, and
 	 * keeps that (`vip_taken`); a won dispute gives back exactly that, so a pack whose VIP had run out gets nothing back
 	 * (it gave 30 fresh days before).
 	 */

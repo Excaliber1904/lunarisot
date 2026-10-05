@@ -22,7 +22,7 @@
  * admin made or marked (which also lifts a lock the provider's webhook for it put first); every payment that misses
  * spent coins holds the one ban, an admin's unlock releases them for good, and a lock with the old wording still counts.
  * Astra's review 02 (deploy/reviews/astra, rounds 1 and 2): events out of order, Founder packs, refunds and disputes
- * together, owner D79/D80; its locking fixes (A-16, A-22, A-23) against a second process that holds the rows another
+ * together, owner D79/D82; its locking fixes (A-16, A-22, A-23) against a second process that holds the rows another
  * request would (deploy/tests/p5_payments_holder.php).
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
@@ -1062,7 +1062,7 @@ $h1 = payment((int)$h1['id']);
 check($result === 'dispute_won' && $h1['status'] === 'review' && str_contains($h1['note'], 'bought this pack again')
 	&& (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$w5]) === 1, 'the first dispute won: no second pack, that payment goes to review (refund one)');
 
-echo "D80 (Astra 02 question 6): a won dispute gives back exactly the VIP time its chargeback took\n";
+echo "D82 (Astra 02 question 6): a won dispute gives back exactly the VIP time its chargeback took\n";
 $vipLeft = static fn(int $a): int => max(0, (int)one('SELECT `vip_until` FROM `accounts` WHERE `id` = ?', [$a]) - time());
 $deliveredWithVip = static function (int $secondsLeft) use ($db): array {
 	$a = account();
