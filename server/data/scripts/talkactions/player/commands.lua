@@ -99,13 +99,17 @@ function TibiaOTCommandsText(player)
 	for _, talkaction in pairs(Game.getTalkActions()) do
 		local name = talkaction:getName()
 		local groupType = talkaction:getGroupType()
-		-- a talkaction registered with several words is named "!a, !b"
-		local listed = false
+		-- a talkaction registered with several words is named "!a, !b"; only words starting with ! (players) or /
+		-- (staff) are commands: a talkaction that listens to ordinary speech (An Ancient Feud's door phrase) is not
+		local listed, words = false, {}
 		for word in name:gmatch("[^,%s]+") do
 			listed = listed or known[word] or hidden[word]
+			if word:match("^[!/]") then
+				words[#words + 1] = word
+			end
 		end
-		if groupType ~= 0 and groupType <= groupId and not listed then
-			others[#others + 1] = name
+		if groupType ~= 0 and groupType <= groupId and not listed and #words > 0 then
+			others[#others + 1] = table.concat(words, ", ")
 		end
 	end
 	if #others > 0 then

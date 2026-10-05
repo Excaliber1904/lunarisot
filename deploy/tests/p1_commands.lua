@@ -59,6 +59,16 @@ return function(t)
 	t.check(longest(commands) <= 30, "!commands: no line over 30 letters (" .. longest(commands) .. ")")
 	t.check(commands:find("!buyhouse", 1, true) == nil and commands:find("\n/", 1, true) == nil and commands:find("Other", 1, true) == nil, "!commands leaves out !buyhouse and staff commands, and every player command is described")
 	t.log("!commands:\n" .. commands)
+	-- staff see their own commands under "Other": only words starting with ! or / (a talkaction that listens to ordinary
+	-- speech, such as An Ancient Feud's door phrase "The ...", is not a command)
+	local other = TibiaOTCommandsText(t.player):match("\nOther\n(.*)$") or ""
+	local stray = {}
+	for line in other:gmatch("[^\n]+") do
+		if not line:match("^[!/]") then
+			stray[#stray + 1] = line
+		end
+	end
+	t.check(other ~= "" and #stray == 0, "!commands for staff: every line under Other is a ! or / command" .. (#stray > 0 and (" (not: " .. table.concat(stray, " | ") .. ")") or ""))
 	local uptime = TibiaOTUptimeText()
 	t.check(uptime:match("has been online for %d+ h %d+ min%.") ~= nil and uptime:find("Next server save at 06:00", 1, true) ~= nil, "!uptime: " .. uptime)
 
