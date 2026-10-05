@@ -133,6 +133,11 @@ or on the website. What VIP gives:
 - Your **familiar hits 25% harder**
 - **Full Protection** from Henricus once you have finished The Inquisition Quest: all **seven** blessings, the two
   blessings of the mountain included, each at its normal price (without VIP: the five blessings, 10% more)
+- **+8% weapon proficiency** experience
+- **Wheel of Destiny cooldowns 20% shorter:** Gift of Life (24 / 16 / 8 hours by stage instead of 30 / 20 / 10) and
+  the Avatar spells
+- **Every imbuement pauses in protection zones** (without VIP only the damage imbuements do)
+- **VIP first in the login queue** when the server is full
 
 VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 Lunari). Every 30 days of VIP bought also add 1 loyalty
 point (see Loyalty).

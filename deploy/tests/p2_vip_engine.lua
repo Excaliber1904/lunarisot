@@ -7,7 +7,8 @@
 --        Avatar of Steel's cooldown 96 min instead of 2 h for VIP (cast by the bot's client, the condition's time);
 --   g04: a non-aggressive imbuement (Swiftness on boots of haste) keeps its time in a protection zone for VIP and loses
 --        it for others;
---   g06: looking at yourself: "You are an Eclipse Sage." ("a" before a consonant).
+--   g06: looking at yourself: "You are an Eclipse Sage." ("a" before a consonant);
+--   the Store's VIP offers and !serverinfo name the four engine perks.
 -- The login queue (g05) and the Cyclopedia badges (g06) need logins of their own: p2_vip_engine_queue.ps1,
 -- p2_vip_engine_badges.ps1. p2_vip_engine_cleanup (run by the wrapper after the bot logged out) puts back the bot's
 -- weapon proficiency for the weapon used here.
@@ -84,6 +85,20 @@ return function(t)
 	bot:setVipUntil(os.time() - 1)
 	t.check(not bot:isEngineVip(), "a VIP time in the past is not VIP for the engine")
 	setVip(bot, false)
+
+	-- the texts name the engine's perks: the Store's VIP offers (gamestore/catalog/premium_time.lua), !serverinfo ---------
+	local description = ""
+	for _, category in ipairs(GameStore.Categories) do
+		for _, o in ipairs(category.offers or {}) do
+			if o.id == 3030 then
+				description = o.description or ""
+			end
+		end
+	end
+	t.check(description:find("+8% weapon proficiency", 1, true) and description:find("Gift of Life and the Avatar spells: 20% shorter cooldowns", 1, true) and description:find("every imbuement pauses in protection zones", 1, true) and description:find("first in the login queue", 1, true),
+		"the Store's VIP offers name the four engine perks")
+	local info = TibiaOTServerInfoText(bot)
+	t.check(info:find("+8% weapon proficiency\nGift of Life, Avatar spells:\n-20% cooldown\nImbuements pause in\nprotection zones\nFirst in the login queue\n", 1, true) ~= nil, "!serverinfo's VIP section names them")
 
 	-- g06: the look text --------------------------------------------------------------------------------------------------
 	local title = bot:getLoyaltyTitle()

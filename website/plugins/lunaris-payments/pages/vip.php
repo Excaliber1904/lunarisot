@@ -9,7 +9,8 @@
  * The numbers: the perks are those of data/libs/systems/vip.lua and the VIP section of deploy/SERVER-INFO.md, the prices
  * from lib/offers.php, the ladder from lib/Loyalty.php; deploy/tests/p5_vip_loyalty_page.php checks every number against
  * the game's code. VIP bought here reaches a character that is online within two minutes, its loyalty title too
- * (data/scripts/globalevents/tibiaot_vip_sync.lua). The perks of D78's engine step are listed only after that step passes.
+ * (data/scripts/globalevents/tibiaot_vip_sync.lua). The four perks of D78's engine step (deploy/canary/fixes g02-g05) are
+ * listed since that step passed (2026-10-05, deploy/tests/p2_vip_engine*.ps1).
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
@@ -95,15 +96,19 @@ $title = 'VIP & Loyalty';
 		[Ui::item(36724, $big, 64), '+2.5% Critical Hit Chance', 'On top of everything else, shown in your skills'],
 		[Ui::store('Witchcraft_Summoning_Circle', $big, 64), 'Familiar +25% Damage', 'The familiar you summon hits 25% harder'],
 		[Ui::store('All_PvE_Blessings', $big, 64), 'Full Protection', 'All 7 blessings from Henricus, without the 10% surcharge, once you finish The Inquisition Quest'],
+		[Ui::item(3264, $big, 64), '+8% Weapon Proficiency', 'Your weapons gain proficiency 8% faster'],
+		[Ui::item(44603, $big, 64), 'Wheel Cooldowns -20%', 'Gift of Life and the Avatar spells come back 20% sooner'],
+		[Ui::store('Imbuing_Shrine', $big, 64), 'Imbuements Pause in Protection Zones', 'All your imbuements stop counting down there, not only the damage ones'],
+		[Ui::item(17722, $big, 64), 'VIP First in the Login Queue', 'When the server is full, you wait ahead of everyone without VIP'],
 		[Ui::item(5785, $big, 64), 'Loyalty, Faster', 'Every ' . Loyalty::DAYS_PER_POINT . ' days of VIP bought add 1 loyalty point'],
 		[Ui::item(2972, $big, 64), 'Keep Your House 10 Days', 'Offline, instead of 7'],
-		[Ui::item(3011, $big, 64), '"VIP" When Others Look', 'Others see "He is VIP."; <b>!checkvip</b> shows your time'],
 	];
 	$cards = '';
 	foreach ($perks as [$picture, $name, $line]) {
 		$cards .= '<div class="lx-card lx-card--icon shop-perk"><span class="shop-perk__pic">' . $picture . '</span><div><b class="shop-perk__title">' . $e($name) . '</b><span class="shop-perk__line">' . $line . '</span></div></div>';
 	}
-	$html .= Ui::box('What VIP Gives', '<div class="shop-perks">' . $cards . '</div><p class="shop-muted">VIP counts for every character on your account.</p>', 'perks');
+	// (12 cards: whole rows of 3 and of 2; the look text sits in the line below)
+	$html .= Ui::box('What VIP Gives', '<div class="shop-perks">' . $cards . '</div><p class="shop-muted">VIP counts for every character on your account. Others see "He is VIP." when they look at you; <b>!checkvip</b> shows your time.</p>', 'perks');
 
 	// ------------------------------------------------------------------------------------------------- outfit and mounts
 	$looks = '';

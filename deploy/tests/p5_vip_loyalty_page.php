@@ -2,7 +2,8 @@
 // VIP and Loyalty v2, step 3 (owner D78, 2026-10-04; deploy/VIP-LOYALTY-PLAN.md section 5): the VIP & Loyalty page
 // (/vip), the character page's Loyalty row and the menus. Every number the page shows is checked against the game's code,
 // worked out here on its own: the ladder and the 30 days against server/data/libs/systems/loyalty.lua (and the website's
-// copy in lib/Loyalty.php), each title's months by time alone and with VIP every month, the perks against vip.lua, Full
+// copy in lib/Loyalty.php), each title's months by time alone and with VIP every month, the perks against vip.lua (and the
+// four of the engine against their constants in deploy/canary/fixes g02-g05, D78 step 4), Full
 // Protection against blessing.lua, the price cards' loyalty points against offers.php, the launch against offers.php,
 // and the worked example (what +50% shows) with the engine's own skill formula (player.cpp getLoyaltySkill,
 // vocation.cpp) and data/XML/vocations.xml. Then @player1 logs in with 95 VIP days bought on its account (put back at
@@ -113,6 +114,16 @@ preg_match('/^Blessings\.All = \{(.*?)^\}/ms', $blessings, $all);
 $fullProtection = preg_match_all('/inquisition = true|type = Blessings\.Types\.ENHANCED/', $all[1] ?? '');
 preg_match('/InquisitonBlessPriceMultiplier = ([\d.]+)/', $blessings, $surcharge);
 $surchargePercent = (int)round(((float)($surcharge[1] ?? 0) - 1) * 100);
+// the engine's perks (D78 step 4): their constants in our engine diffs (deploy/canary/fixes, built into canary.exe)
+$fix = static fn(string $name): string => (string)@file_get_contents($root . '/deploy/canary/fixes/' . $name . '.diff');
+preg_match('/^\+\s*constexpr double LUNARIS_VIP_PROFICIENCY_MULTIPLIER = ([\d.]+);/m', $fix('g02-vip-proficiency'), $proficiency);
+$proficiencyPercent = (int)round(((float)($proficiency[1] ?? 1) - 1) * 100);
+preg_match('/^\+\s*static constexpr uint32_t LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT = (\d+);/m', $fix('g03-vip-wheel-cooldown'), $wheel);
+$wheelPercent = 100 - (int)($wheel[1] ?? 100);
+$imbuementsPause = str_contains($fix('g04-vip-imbuements'), '+	if (isInProtectionZone && player->isLunarisVip()) {');
+$queueFirst = str_contains($fix('g05-vip-login-queue'), '+	return player->isLunarisVip();');
+check($proficiencyPercent === 8 && $wheelPercent === 20 && $imbuementsPause && $queueFirst, sprintf('the engine diffs: weapon proficiency +%d%% (g02), Gift of Life and Avatar cooldowns -%d%% (g03), every imbuement paused in protection zones (g04: %s), VIP first in the login queue (g05: %s)',
+	$proficiencyPercent, $wheelPercent, $imbuementsPause ? 'yes' : 'no', $queueFirst ? 'yes' : 'no'));
 $offers = (static fn() => require $root . '/website/plugins/lunaris-payments/lib/offers.php')();
 $launch = (new DateTimeImmutable($offers['founder']['until'], new DateTimeZone('America/New_York')))->format('l j F Y');
 
@@ -192,8 +203,18 @@ $perks = [
 	'Familiar +' . $perk('familiarDamagePercent') . '% Damage',
 	'Keep Your House ' . $perk('houseDays') . ' Days',
 	"All {$fullProtection} blessings from Henricus, without the {$surchargePercent}% surcharge",
+	'+' . $proficiencyPercent . '% Weapon Proficiency',
+	'Your weapons gain proficiency ' . $proficiencyPercent . '% faster',
+	'Wheel Cooldowns -' . $wheelPercent . '%',
+	'Gift of Life and the Avatar spells come back ' . $wheelPercent . '% sooner',
 	'Every ' . $days . ' days of VIP bought add 1 loyalty point',
 ];
+if ($imbuementsPause) {
+	$perks[] = 'Imbuements Pause in Protection Zones';
+}
+if ($queueFirst) {
+	$perks[] = 'VIP First in the Login Queue';
+}
 foreach ($perks as $text) {
 	check(str_contains($plain, $text), "the perk as the game has it: \"$text\"");
 }

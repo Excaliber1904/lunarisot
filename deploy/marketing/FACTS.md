@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:61 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:60 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -158,8 +158,8 @@ save (`<t:1797073200>`) and the calendar's event times in the texts, so a mistyp
 | `spells` | learned automatically at their level | deploy/config-settings.lua:79 |
 | `autoloot` | opt-in | deploy/config-settings.lua:87 |
 | `prey.reroll` | 150 gold per level | deploy/config-settings.lua:93 |
-| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:154 |
-| `vocations` | five | deploy/SERVER-INFO.md:154 |
+| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:159 |
+| `vocations` | five | deploy/SERVER-INFO.md:159 |
 
 Say it like this: "Experience x50 at levels 1-8, x80 from 9 to 50, then lower by level down to x1 from level 1401;
 +50% up to level 50. Skills and magic x10 at the start, down to x2. Loot x1."
@@ -172,15 +172,19 @@ druid, monk.
 
 | Fact | Value | Source |
 |---|---|---|
-| `vip.exp` | +10% | server/data/libs/systems/vip.lua:22 |
-| `vip.house` | 10 days | server/data/libs/systems/vip.lua:23 |
-| `vip.exercise` | 10% faster | server/data/libs/systems/vip.lua:24 |
-| `vip.regen` | +10 health, +20 mana every 3 seconds | server/data/libs/systems/vip.lua:25 |
-| `vip.outfit` | Celestial Avenger | server/data/libs/systems/vip.lua:30 |
-| `vip.crit` | +2.5% critical hit chance | server/data/libs/systems/vip.lua:35 |
-| `vip.familiar` | +25% familiar damage | server/data/libs/systems/vip.lua:37 |
+| `vip.exp` | +10% | server/data/libs/systems/vip.lua:25 |
+| `vip.house` | 10 days | server/data/libs/systems/vip.lua:26 |
+| `vip.exercise` | 10% faster | server/data/libs/systems/vip.lua:27 |
+| `vip.regen` | +10 health, +20 mana every 3 seconds | server/data/libs/systems/vip.lua:28 |
+| `vip.outfit` | Celestial Avenger | server/data/libs/systems/vip.lua:33 |
+| `vip.crit` | +2.5% critical hit chance | server/data/libs/systems/vip.lua:38 |
+| `vip.familiar` | +25% familiar damage | server/data/libs/systems/vip.lua:40 |
 | `vip.fullprotection` | all seven blessings at Henricus, without the surcharge | deploy/SERVER-INFO.md:134 |
-| `vip.mounts` | Dawnbringer Pegasus, Wrathfire Pegasus, Skybreaker Pegasus | server/data/libs/systems/vip.lua:32 |
+| `vip.proficiency` | +8% weapon proficiency experience | deploy/canary/fixes/g02-vip-proficiency.diff:11 |
+| `vip.wheel` | Gift of Life and Avatar cooldowns -20% | deploy/canary/fixes/g03-vip-wheel-cooldown.diff:53 |
+| `vip.imbuements` | every imbuement pauses in protection zones | deploy/canary/fixes/g04-vip-imbuements.diff:11 |
+| `vip.queue` | VIP first in the login queue | deploy/canary/fixes/g05-vip-login-queue.diff:22 |
+| `vip.mounts` | Dawnbringer Pegasus, Wrathfire Pegasus, Skybreaker Pegasus | server/data/libs/systems/vip.lua:35 |
 | `vip.30` | 300 Lunari | website/plugins/lunaris-payments/lib/offers.php:24 |
 | `vip.90` | 850 Lunari | website/plugins/lunaris-payments/lib/offers.php:25 |
 | `vip.180` | 1,600 Lunari | website/plugins/lunaris-payments/lib/offers.php:26 |
@@ -198,7 +202,9 @@ druid, monk.
 | `founder.refund` | refundable until the launch | setup/trust-pages.php:147 |
 
 - **VIP's perks are the `vip.*` facts above**: since D78 (2026-10-05) also +2.5% critical hit chance, a familiar 25%
-  stronger and Full Protection, so "comfort, looks and +10% experience, nothing you can't earn" is no longer true (the
+  stronger, Full Protection, and in the engine +8% weapon proficiency, Gift of Life and Avatar cooldowns -20%, every
+  imbuement paused in protection zones and VIP first in the login queue, so "comfort, looks and +10% experience,
+  nothing you can't earn" is no longer true (the
   owner words the new one-line description: tracker Owner to-do). VIP is for the whole account; the outfit and mounts
   are yours while VIP lasts; every 30 days of VIP bought also add 1 loyalty point, while time alone reaches every loyalty
   title too. Never call VIP "pay to win" or the opposite in a way that promises more than the list above.

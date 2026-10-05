@@ -193,9 +193,12 @@ foreach (['celestial-avenger-male', 'celestial-avenger-female', 'dawnbringer-peg
 	$file = "images/lunaris/rewards/$picture.gif";
 	check(is_file($root . '/website/' . $file) && str_contains($part, 'src="' . $file . '"'), "/vip: pictures $picture");
 }
-foreach (['+10% Experience', 'Exercise 10% Faster', '+10 Health, +20 Mana', 'Keep Your House 10 Days', '"VIP" When Others Look'] as $perk) {
+foreach (['+10% Experience', 'Exercise 10% Faster', '+10 Health, +20 Mana', 'Keep Your House 10 Days', 'Others see "He is VIP." when they look at you'] as $perk) {
 	check(str_contains($plain, $perk), "/vip: the perk \"$perk\"");
 }
+// the owner's layout rule (symmetrical panels): the perk cards fill whole rows of 3 (desktop) and of 2
+$perkCards = substr_count($part, 'class="lx-card lx-card--icon shop-perk"');
+check($perkCards > 0 && $perkCards % 6 === 0, "/vip: $perkCards perk cards, whole rows of 3 and of 2");
 check(str_contains($plain, 'premium for free') && str_contains($plain, 'Every 30 days of VIP bought add 1 loyalty point'), '/vip: everyone is premium for free, every 30 days of VIP bought add 1 loyalty point (D78)');
 check(substr_count($part, 'Log In to Buy') === count($vip) && !str_contains($part, 'name="nonce"'), '/vip: a visitor sees "Log in to buy" on every price, no buy form');
 check(substr_count($part, 'class="lx-note') === 1, '/vip: one "Important" note');

@@ -20,7 +20,7 @@ class Hints
 		['Party Hunting', 'A party of different vocations shares more experience: +30% with two vocations, up to +100% with four.'],
 		['Houses', 'Houses are bought by auction in the Cyclopedia. The rent is paid every week from your bank. Log in at least once a week to keep your house.'],
 		['The Store', 'What you buy in the Store arrives in your Store inbox, which weighs nothing.'],
-		['VIP', 'VIP gives +10% experience, +2.5% critical hit chance, a familiar 25% stronger, faster exercise training, extra regeneration, all 7 blessings from Henricus without the surcharge, and its own outfit and mounts. Get it in the Store or on the website.'],
+		['VIP', 'VIP: +10% experience, +2.5% critical hit chance, a 25% stronger familiar, +8% weapon proficiency, 20% shorter Gift of Life and Avatar cooldowns, imbuements paused in protection zones, first in the login queue, all 7 blessings from Henricus, faster exercise, more regeneration, an outfit and mounts. In the Store or on the website.'],
 		['Fair Play', 'Bots, cavebots and selling characters or gold for real money are forbidden. You may play up to two characters at once, each by hand.'],
 		['Lunaris Client Helper', 'The Lunaris Client\'s Helper heals and cures you, eats, keeps your ring and amulet on, trains and attacks monsters while you play. Drag a potion or rune onto its boxes; open it with Ctrl+J. It never walks.'],
 		['Optional PvP', 'LunarisOT is an Optional PvP world: players cannot attack each other outside the arenas.'],

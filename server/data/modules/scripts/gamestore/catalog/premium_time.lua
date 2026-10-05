@@ -41,6 +41,15 @@ if VipPerks and VipPerks.enabled then -- TibiaOT: LunarisOT VIP (data/libs/syste
 	if Blessings and Blessings.giveFullProtection then
 		premiumDescription = premiumDescription .. "&#8226; all 7 blessings from Henricus without the surcharge (after The Inquisition Quest)\n"
 	end
+	-- TibiaOT (D78): the engine's perks (deploy/canary/fixes g02-g05)
+	if (VipPerks.proficiencyPercent or 0) > 0 then
+		premiumDescription = premiumDescription .. "&#8226; +" .. VipPerks.proficiencyPercent .. "% weapon proficiency\n"
+	end
+	if (VipPerks.wheelCooldownPercent or 0) > 0 then
+		premiumDescription = premiumDescription .. "&#8226; Gift of Life and the Avatar spells: " .. VipPerks.wheelCooldownPercent .. "% shorter cooldowns\n"
+		premiumDescription = premiumDescription .. "&#8226; every imbuement pauses in protection zones\n"
+		premiumDescription = premiumDescription .. "&#8226; first in the login queue when the server is full\n"
+	end
 	if Loyalty then
 		premiumDescription = premiumDescription .. "&#8226; 1 loyalty point for every " .. Loyalty.daysPerPoint .. " days bought\n"
 	end

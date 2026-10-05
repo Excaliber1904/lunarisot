@@ -354,6 +354,33 @@ $facts['vip.fullprotection'] = function () {
 	[$m, $n] = find('deploy/SERVER-INFO.md', '/\*\*Full Protection\*\* from Henricus.*all \*\*(\w+)\*\* blessings/');
 	return fact("all $m[1] blessings at Henricus, without the surcharge", 'deploy/SERVER-INFO.md', $n);
 };
+// D78 step 4: the VIP perks built in the engine, read from our engine diffs (deploy/canary/fixes, built into canary.exe);
+// vip.lua's copies for the texts (proficiencyPercent, wheelCooldownPercent) must say the same
+$fixes = 'deploy/canary/fixes/';
+$facts['vip.proficiency'] = function () use ($fixes, $vipv) {
+	[$m, $n] = find($fixes . 'g02-vip-proficiency.diff', '/^\+\s*constexpr double LUNARIS_VIP_PROFICIENCY_MULTIPLIER = ([\d.]+);/');
+	$percent = (int)round(((float)$m[1] - 1) * 100);
+	if ((int)$vipv('proficiencyPercent')[0] !== $percent) {
+		throw new RuntimeException("vip.lua's proficiencyPercent is not the engine's +$percent%");
+	}
+	return fact("+$percent% weapon proficiency experience", $fixes . 'g02-vip-proficiency.diff', $n);
+};
+$facts['vip.wheel'] = function () use ($fixes, $vipv) {
+	[$m, $n] = find($fixes . 'g03-vip-wheel-cooldown.diff', '/^\+\s*static constexpr uint32_t LUNARIS_VIP_WHEEL_COOLDOWN_PERCENT = (\d+);/');
+	$percent = 100 - (int)$m[1];
+	if ((int)$vipv('wheelCooldownPercent')[0] !== $percent) {
+		throw new RuntimeException("vip.lua's wheelCooldownPercent is not the engine's -$percent%");
+	}
+	return fact("Gift of Life and Avatar cooldowns -$percent%", $fixes . 'g03-vip-wheel-cooldown.diff', $n);
+};
+$facts['vip.imbuements'] = function () use ($fixes) {
+	[, $n] = find($fixes . 'g04-vip-imbuements.diff', '/^\+\tif \(isInProtectionZone && player->isLunarisVip\(\)\) \{/');
+	return fact('every imbuement pauses in protection zones', $fixes . 'g04-vip-imbuements.diff', $n);
+};
+$facts['vip.queue'] = function () use ($fixes) {
+	[, $n] = find($fixes . 'g05-vip-login-queue.diff', '/^\+\treturn player->isLunarisVip\(\);/');
+	return fact('VIP first in the login queue', $fixes . 'g05-vip-login-queue.diff', $n);
+};
 $facts['vip.mounts'] = function () use ($vipv, $vip) {
 	[$v, $n] = $vipv('mountNames');
 	preg_match_all('/"([^"]+)"/', $v, $m);
