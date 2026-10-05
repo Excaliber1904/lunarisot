@@ -62,6 +62,8 @@
 !/tools/npc-shops.php
 !/tools/stock-pictures.php
 !/tools/copy-to-overrides.ps1
+!/tools/git-stage-rows.php
+!/tools/git-stage-hunks.php
 !/tools/loot-audit/
 !/tools/creatureimages/
 /tools/creatureimages/*.exe

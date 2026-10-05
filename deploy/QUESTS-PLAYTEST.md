@@ -1,0 +1,218 @@
+# The new quests: playtest guide
+
+How to play each quest the game content chat built (2026-10-04) with your own character, step by step.
+Designs, sources and every decision: `deploy/quests/<name>.md`. The decisions still to confirm and the lines we
+wrote are listed in each design and in `deploy/LAUNCH-PLAN.md` (the D-RM, D-IoD, D-GM, D-VD and D-CS rows).
+
+## Before you start
+
+- **Play with a normal character, not GOD.** Staff never get kill credit and walk through quest gates.
+- **GOD in a second client** helps with the shortcuts:
+  - `/goto <your name>` takes GOD to you; `/c <your name>` pulls you next to GOD.
+  - `/pos x, y, z` takes GOD to a square.
+  - `/i <item id>[, <count>]` makes an item in GOD's backpack (hand it over or drop it at your feet).
+  - `/setstorage <path>, <value>, <your name>` sets a quest step (it saves the character).
+- **The Quest Log** always says what to do next.
+- Each quest ends with a table of its keys for `/setstorage`: jump to any step instead of playing it all.
+
+## 1. Ravenous Madness (Hector the Mentor, Thais)
+
+Level 8 or more. A Tibia Tale: the Quest Log shows it under "Tibia Tales".
+
+### Steps
+
+1. **Hector the Mentor**, in a small camp east of Thais (32476,32286,7).
+   Say `hi`, `mission` (or `quest`), `yes`.
+   Below level 8 he says the cave is too dangerous.
+2. **Twenty rabid wolves** in the Thais Wolf Den (cave entrance 32505,32281,7, 29 squares east of Hector).
+   Ragged rabid wolves do not count. A party counts when it really shares experience.
+   The Quest Log counts: "Rabid wolves slain: n of 20".
+3. **Hector**: `mission`. He opens the way to the den's heart (the door at 32531,32176,9).
+4. **Trollwut**, the troll in the root room behind that door (a Bane: about 2 minutes to respawn).
+   You must stand in his room or den when he dies. Then the gate to his den (32529,32161,9) opens for you.
+5. **The remains of Scholar Thimos** in the den (32529,32158,9): use them, you get the **maddening mushroom**.
+   Lost it? Use the remains again.
+   The four coloured gates there let each vocation into its alcove: the pile of bones gives the vocation's
+   equipment once (knight: protection amulet; paladin: poison and burst arrows; sorcerer: field runes;
+   druid: healing and cure runes; monks: the blue gate, a power ring).
+6. **Hector**: `mission` (he sends you on), then **Benjamin** in the Thais post office (32349,32219,7):
+   `hi`, `mushroom` (or `hector`), `yes`. He sends the mushroom to Edron: the quest is done.
+- The two brass-shod chests in the den (32542,32236,8 and 32567,32157,9) give 2 health potions once every 24 hours.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U13_32.RavenousMadness.`
+Example: `/setstorage Storage.Quest.U13_32.RavenousMadness.Questline, 3, Yourname`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Questline` | 47971 | 1 mission taken, 2 twenty wolves slain, 3 Trollwut's door opens, 4 Trollwut killed, 5 mushroom found, 6 bring it to Benjamin, 7 done |
+| `WolfKills` | 47972 | rabid wolves slain (0-20) |
+| `TrollwutDoor` | 47973 | 1 = the door to Trollwut's room opens |
+| `DenGate` | 47974 | 1 = the gate to his den opens |
+| `Reward` | 47975 | 1 = the vocation reward taken |
+| `ChestUpper` / `ChestLower` | 47976 / 47977 | when each chest was last opened |
+
+## 2. Child of Destiny: the Isle of Destiny (Rookgaard)
+
+A character **without a vocation, level 8 or 9**, in Rookgaard. (Dawnport characters choose there, Monk included.)
+
+### Steps
+
+1. **The Oracle**, Rookgaard academy, first floor (32104,32190,6): `hi`, `yes`, `yes`.
+   You arrive on the Isle of Destiny. There is no way back to Rookgaard.
+2. **The Festival of Initiates**, in this order:
+   - **Neill** (32076,32027,7): the tour; he gives a training sword.
+   - **Tylius** (32071,32011,7): the magic lesson and a staff.
+   - **Shanoya** (32085,32011,7): her lessons.
+   - **Salbra** (32097,32011,7): three chapters with runes.
+   - Or say `skip tutorial` to Neill or Tylius.
+   Party Skeletons wait in the four tents.
+3. **The Gate of Initiates** (32107,32012,7): north once the festival is done.
+   The way back south is closed after that.
+   **The Destiny Seer** (a statue, 32115,32015,7): `question` helps you choose.
+4. **The four masters**: Knight Hykrion (32089,31992,7), Paladin Narai (32111,31991,7),
+   Sorcerer Estrella (32090,32003,7), Druid Yandur (32109,32004,7).
+   Ask about the vocation, answer the quiz, say `yes`: you get the vocation and the key to your cellar.
+   (Narai cheers each right answer: our four lines, as you chose them.)
+5. **Your cellar** below the masters: four chests with your equipment, once.
+   Knights: the **Weaponmaster** (32085,31977,8): `choice`, then `mace`, `axe` or `sword`, `yes`.
+   Yandur's rune heals you to full, any time.
+6. **Captain Kurt** on his ship (32097,31964,6): first take the bag from his chest (the adventurer's stone and a
+   letter). Then `hi`, `passage`, a city, `yes`: you sail there, it becomes your home town,
+   and the festival items vanish.
+- Reaching level 10 on the Isle: three messages; still in a dungeon after a while, you are moved to the temple.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U9_80.ChildOfDestiny.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Questline` | 44001 | 1 on the Isle, 2 festival done, 3 vocation chosen, 4 sailed with Kurt |
+| `Festival` | 44002 | 1 Neill, 2 Tylius, 3 Shanoya, 4-6 Salbra's chapters, 7 skipped |
+| `Gate` | 44003 | 1 = through the gate after the festival |
+| `KnightDoor` / `PaladinDoor` / `SorcererDoor` / `DruidDoor` | 44010-44013 | 1 = that cellar's door opens |
+| `Weapon` | 44014 | 1 = the Weaponmaster's weapon taken |
+| `StoneChest` | 44015 | 1 = Kurt's chest opened |
+| `Chests` | 44009 | which cellar chests were opened (bits) |
+
+## 3. Goblin Merchant (Rafzan, east of Venore)
+
+Any level (35 recommended for the two cave tasks). Six tasks; each can be done again 20 hours after Rafzan paid it.
+
+### Steps
+
+- **Rafzan**, upper floor of his shop east of Venore (33052,32095,6; the elevator or the ladder).
+  `hi`, then a task's word, `yes`. `task`, `get` and `report` list them. All six can run at once.
+- **Advertising** (3 signs): use a sign on three different **cracked stones** in the swamp
+  (e.g. 33055,32091,7). A sign stays on its stone about 4 minutes.
+- **Perfume** (a gatherer): use it on a **slain slug** (wait about 10 seconds after the kill),
+  then on **black swamp gas** (33092,32061,7), then on a **living rotworm** (it may take a few tries:
+  "Darn! It didn't fart!"), then on **mouldy cheese**. Bring the full gatherer.
+- **Guards** (the guardcatcher, used from a distance like a bow): hit three **adventurers** in the swamp.
+  One time in two the adventurer gives up ("Arrrgh! Not my knee!"); otherwise it turns angry and attacks.
+- **Busy** (rat urine): in the corym cave north-east of the shop, go east, down the hole and far east to the pond;
+  use the bottle on the water from the shore.
+- **Destroy** (the trunkhammer): smash three **junk trunks** in the corym caves.
+- **Kill**: five **marsh stalkers**.
+- Back at Rafzan, the task's word again: "You did not too bad me guess. ..." and the pay
+  (5,200 experience and 1,100 gold for all six). 500 paid tasks: achievement **Task Manager**.
+- Lost a tool? Rafzan sells them all.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U9_80.GoblinMerchant.`
+Each task: `<Task>` = 1 running, 2 done (report), 3 paid; `<Task>Done` = when it was paid (set -1 to take it again now).
+
+| Task | State / counter / paid | Numbers |
+|---|---|---|
+| (the quest) | `Questline` (1 = shows in the Quest Log) | 44031 |
+| Advertisement | `Advertising` / `AdvertisingSigns` (0-3) / `AdvertisingDone` | 44032 / 44033 / 44034 |
+| Perfume | `Perfume` / - / `PerfumeDone` | 44035 / - / 44037 |
+| Guards | `Guards` / `GuardsHit` (0-3) / `GuardsDone` | 44038 / 44039 / 44040 |
+| Busy | `Busy` / - / `BusyDone` | 44041 / - / 44043 |
+| Destroy | `Destroy` / `DestroyTrunks` (0-3) / `DestroyDone` | 44044 / 44045 / 44046 |
+| Kill | `Kill` / `KillCount` (0-5) / `KillDone` | 44047 / 44048 / 44049 |
+
+## 4. Venore Daily Tasks (Norman the Foreman, the Venore swamp)
+
+Any level (15 recommended), a rope. Three jobs; each can be done again 20 hours after Norman paid it.
+
+### Steps
+
+- **Norman the Foreman**, central production site, upper floor (33016,32100,6; leave Venore by the eastern exit).
+  `hi`, `job`, then `sabotage`, `maintenance` or `pathfinder` and `yes`. All three can run at once.
+- **Sabotage**: in the southern production site's north-eastern building go down the hole (33029,32140,6), then
+  step on the mud one square south of the rope spot (33029,32141,7): it takes you into the corym cave (only during
+  the job). Kill five **little corym charlatans**; rope out.
+- **Maintenance** (a can of oil): use it on the saw, the wooden treadmill and the crane of each production site
+  (north, centre, south; upper floors), nine machines:
+  "You successfully maintained the saw. It's humming smoothly again." and so on.
+- **Pathfinder**: bring the **grind stone** to **Scott the Scout** on the northern shore (33039,32001,7) and the
+  **pathfinder kit** to **Frank the Plank** east of the southern site (33046,32137,7): each asks in his greeting;
+  say `yes`.
+- Back at Norman, the job's word: 250 experience and 250 gold, then he asks about the bonus.
+  `yes`: if all three were paid within 20 hours, 250 experience and 250 gold more.
+- Lost the can, the stone or the kit? Ask Norman about the running job.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U9_80.VenoreDailyTasks.`
+Each job: 1 running, 2 done (report), 3 paid; `<Job>Done` = when it was paid (set -1 to take it again now).
+
+| Key | Number | What it means |
+|---|---|---|
+| `Questline` | 44051 | 1 = the quest shows in the Quest Log |
+| `Sabotage` / `SabotageKills` / `SabotageDone` | 44052 / 44053 / 44054 | state / coryms killed (0-5) / paid time |
+| `Maintenance` / `MaintenanceMachines` / `MaintenanceDone` | 44055 / 44056 / 44057 | state / machines (bits, 511 = all nine) / paid time |
+| `Pathfinder` / `PathfinderDelivered` / `PathfinderDone` | 44058 / 44059 / 44060 | state / delivered (1 Scott, 2 Frank, 3 both) / paid time |
+| `BonusClaimed` | 44061 | when the last bonus was paid |
+
+## 5. The Curse Spreads (Grimvale Quest: Edron and Cormaya)
+
+The mission after An Ancient Feud's start (either can come first). The five leaders are strong: a team helps,
+but each leader is fought alone.
+
+### Steps
+
+1. **Daniel Steelsoul**, Edron castle (33192,31796,7): `hi`, `curse` (or `moon`, `were`), `yes`.
+2. **Milos**, the academy's north-west tower, four floors up (33259,31826,3): `curse`. He asks for his old notes.
+3. **The notes**: a bookcase of the central tower four floors up gives the gold parchment; one three floors up the
+   silver one, then the shadow bite one; the box in the south tower's cellar by Puffels (33270,31849,8) the hastily
+   scribbled note. **Milos**: `notes`. He gives crimson nightshade blossoms and a stone tablet.
+4. **The ingredients**:
+   - gold and silver nuggets: a pick on the veins in the Corym mines under the Venore swamp
+     (gold 33051,32084,12; silver 33039,32036,13), then grind them at the wooden grinder two floors below Milos
+     (33259,31826,5);
+   - shadow bite berries: the plant in Edron's lycanthrope cave (for example 33070,31924,9).
+   **Brew** on the north weird machine in Sinclair's lab (33268,31830,2), in this order: the blossoms, silver dust,
+   gold dust, the berries ("... The cure is complete!").
+5. **Daniel**: `potion`. Then **Yoem** in Cormaya village (33304,31965,7): `curse`.
+6. **The Moonshadow Temple** (the Grimvale dungeon, five levers at 33446-33450,31573,11): each lever moves its
+   column's white tile one row south (from the bottom back to the top). Form a **V**: the two outer white tiles on
+   the top row, the next two on the second row, the middle one on the third row. Then pull any lever: "*click*".
+7. **The Last Sanctum**: the mystic flame in the tunnels east of Cormaya (33399,32025,9) now lets you in. Down the
+   ramp (33352,32093,9) to the **basin room**: "The clean water changes ...". **Yoem**: `curse`;
+   **Milos**: `curse`. He gives the golden symbol of Suon.
+8. **The three totems**: use the symbol on the dark stone totem at Krailos (33680,31630,7), Banuta (the southernmost
+   building, 32809,32583,7) and Vengoth (west of the castle gate, 32949,31489,6).
+9. **The basin room** again: "The water ... stays fresh and clean now". **Yoem**: `curse`; **Daniel**: `curse`.
+10. **The five alpha leaders**, each through its slab, alone, once every 20 hours: Bloodback (33167,31977,8),
+    Darkfang (33055,31910,9) and Sharpclaw (33128,31971,9) in Edron's cave; Shadowpelt (33402,32097,9) and
+    Black Vixen (33442,32051,9) in the Last Sanctum.
+11. **Daniel**: `curse`. The **foxtail amulet** and the achievement **Over the Moon**; the death portals now link
+    Edron's cave with the Last Sanctum.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U10_80.GrimvaleQuest.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Started` | 45163 | 1 = the Grimvale Quest shows in the Quest Log |
+| `CurseSpreads.Questline` | 45164 | the step: 1 Milos, 2 the notes, 3 the brew, 4 Yoem, 5 the Last Sanctum, 6 tainted water seen, 7 ask Milos, 8 the totems, 9 the water clean, 10 tell Daniel, 11 the leaders, 12 done |
+| `CurseSpreads.Distillate` | 45165 | ingredients in the machine (0-3) |
+| `CurseSpreads.Ritual` | 45166 | 1 = the Moonshadow riddle solved (the flame lets you pass) |
+| `CurseSpreads.Totems` | 45167 | bits: 1 Krailos, 2 Banuta, 4 Vengoth |
+| `CurseSpreads.Alphas` | 45168 | bits: 1 Bloodback, 2 Darkfang, 4 Sharpclaw, 8 Shadowpelt, 16 Black Vixen |
