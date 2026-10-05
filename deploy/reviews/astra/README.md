@@ -7,7 +7,7 @@ for the next round). The checking chat updates this table.
 | Zip | Built from | Sent to Astra | Round 1 checked | Round 2 | Notes |
 |---|---|---|---|---|---|
 | 01-vps-ops | 526f66df | 2026-10-05 | | | |
-| 02-payments | 526f66df | 2026-10-05 | in progress | | First check in the review pack chat: all 11 findings real (A-04, A-07 partly; severities inflated) + the engine coin read-then-write race |
+| 02-payments | 526f66df | 2026-10-05 | 2026-10-05: all 11 real (A-04, A-07 partly), plus X-01 (the engine's coin writes); all fixed and tested (D79; 36c3c0d3, 06694d5d, e7361eb0, f81135bd, 1303c179, 38ccd0dc, debccb03) | reply ready: `02-payments-reply-r1.md` + `LunarisOT-02-payments-extra1.zip` (owner to paste) | `02-payments-verdicts.md`. Left (tracker, Phase 2): B-01 (its own chat before 30 Oct), A-07's failure events, B-05, B-06's side finding, question 4 |
 | 03-website-accounts | 46a02ac7 | | | | |
 | 04-login | 526f66df | | | | |
 | 05-client | 526f66df | | | | |
