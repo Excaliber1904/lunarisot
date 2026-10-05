@@ -78,6 +78,13 @@ houseRentRate = 0.25
 houseBuyLevel = 0
 houseLoseAfterInactivity = 7
 
+-- Depot (owner, 2026-10-05, P0-E2; engine fix i05): how many items a character's depot boxes hold together: 15,000, as
+-- real Tibia's premium accounts (everyone is premium here, D5). A depot above its limit keeps every item and only takes
+-- no new ones. Canary also caps each single box (maxItem 5,000 items, maxContainer 500 containers). Canary reads these
+-- at its start only. Before i05 every depot held 2,000 at most, and only as counted when it was first opened.
+freeDepotLimit = 2000
+premiumDepotLimit = 15000
+
 -- Blessings
 adventurersBlessingLevel = 51
 
