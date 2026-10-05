@@ -181,9 +181,11 @@ RubinOT (researched the same day, rubinot.com.br/vip):
     1 point);
   - the login message, in plain words: "Loyalty: Silver Sentinel, +18% on all skills (9 points: 6 from time, 3 from
     VIP). Next: Keeper of the Tides at 12 points."
-- **The engine's own points** (age × 7) are no longer used. Set `loyaltyPointsPerCreationDay` to 0 in
-  `deploy/config-settings.lua` (`apply-config.ps1`), so nothing reads a second number. Check first: grep every Lua and C++
-  use of `getLoyaltyPoints`.
+- **The engine's own points** (age × 7) are no longer used for titles or the bonus. ~~Set `loyaltyPointsPerCreationDay`
+  to 0~~ **Built (step 1): set to 1**, so they are the account's age in days. The grep found the Cyclopedia's badges
+  reading them (`player_badge.cpp`): the Account Age badges count them as days (points / 365 = years; with 7 the 1-year
+  badge came after 52 days), and 0 would have frozen every Account Age and Tibia Loyalist badge. Nothing else reads
+  them (the client's highscores never list loyalty).
 - **Refreshed:**
   - at login;
   - right after a Store VIP purchase;
@@ -237,6 +239,11 @@ RubinOT (researched the same day, rubinot.com.br/vip):
 5. **`g05-vip-login-queue.diff`:** `WaitingList::clientLogin`: VIP ahead of non-VIP; within each group the order stays as
    it is.
 
+6. **Found in step 1, for the owner's OK first** (tracker findings (31), (32)): `g06-loyalty-texts.diff`:
+   `PlayerBadge::loyalty` and `accountAge` take `uint16_t` (the Tibia Loyalist amounts 1000 and 5000 are cut to 232 and
+   136 today, so Grade 3 comes before Grade 2); the self-look text gets "an" before a vowel ("You are an Eclipse
+   Sage."), as the text others see already does.
+
 For each diff:
 - made with `deploy/canary/make-fix.ps1` on v3.6.1's source and built with `build-canary.ps1`;
 - the previous `canary.exe` is kept for a rollback;
@@ -280,6 +287,14 @@ For each diff:
 - **One ladder, two languages:** the website keeps the ladder in PHP (`lib/Loyalty.php`), and a test parses
   `player.lua`'s table and requires the same rows. The same for the formula (the 30-day periods).
 - **Website purchases:** `vip_days_bought` in `buyVip` and `setFounderRevoked` (3.1).
+- **Done early, in step 1** (they stated the old loyalty, or computed it from the setting that step 1 changed): the
+  Loyalty Points ranking (`lunaris-rankings/lib/Highscores.php`: the game's points), Server Info (`deploy/SERVER-INFO.md`:
+  the 11 titles; `ServerInfo.php`'s Important note: every title can be reached with time alone, VIP bought only gets you
+  there faster), /vip's "VIP days add no loyalty" line, the client's Loyalty hint, `FACTS.md` and `check-facts.php`
+  (`loyalty.*` from `loyalty.lua`), the changelog (`loyalty-v2`; the first entry hidden).
+- **Still promising "loyalty is never sold"** (the owner words them; tracker Owner to-do): the landing page's fair-shop
+  pillar (`Landing.php`), the login page's list (`account.login.html.twig`), the marketing texts; Where Your Money Goes
+  (the legal read).
 - **Wording:** the glossary (US spelling, Title Case headings, "Lunari", day-first dates with US Eastern), plain words,
   no cheesy taglines. Every number appears once and matches the code.
 
@@ -307,7 +322,7 @@ blobs), then the tracker.
 | Step | What | Needs the server | About |
 |---|---|---|---|
 | 0 | Finish the name rules port first (its in-game tests and commits): **done** 2026-10-04 (e3d9f6d3, f6824fd4) | yes | 0.5 h |
-| 1 | Loyalty v2 in the game (3.1 game side, 3.2) + its bot test | restart | 2 h |
+| 1 | Loyalty v2 in the game (3.1 game side, 3.2) + its bot test: **done** 2026-10-04 (fe13b680; `p2_loyalty_v2` 33/33), with the website's loyalty facts (3.5 "Done early") | restart | 2 h |
 | 2 | VIP perks in Lua (3.3) + tests | restart | 2-3 h |
 | 3 | The website (3.5) + tests, page-check, crawl | no | 3-4 h |
 | 4 | The engine (3.4): five diffs, build, in-game tests, soak test | build + restart | 4-6 h |

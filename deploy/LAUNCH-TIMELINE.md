@@ -45,6 +45,9 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [ ] Confirm D41's pre-approved website decisions (D-W1..D-W13) · Owner
 - [x] **The in-game name rules** (tracker Phase 5 "In-game name rules", D77): done 2026-10-04 (e3d9f6d3), so the VPS's
   first server refuses the names the website refuses · chat
+- [ ] **OK the new loyalty line** (D78; tracker Owner to-do "VIP and Loyalty v2"): VIP bought now adds loyalty, so the
+  landing page, the login page and the marketing must stop saying "loyalty is never sold" before the website goes public
+  with the VPS · Owner, then a chat swaps them in
 
 ### Sun 18 Oct to Sat 24 Oct
 

@@ -301,8 +301,9 @@ return [
 	// sources: LAUNCH-PLAN Phase 1 row "Premium (freePremium)"; D5, D10; PATCHES freePremium row, login server row
 	'everyone-premium' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Every account is premium for free: boats, carpets, spells, promotion and the bigger depot.', 'commit' => 'bc76efe3, f68d91a4', 'test' => 'p1_premium.ps1, login-premium-check.ps1'],
 
-	// sources: LAUNCH-PLAN Phase 1 row "Loyalty values"; PATCHES loyaltyPointsPerCreationDay row
-	'loyalty' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Loyalty: 7 points for every day of account age, the full bonus after about 17 months.', 'commit' => '06cdf8c3', 'test' => 'p1_loyalty'],
+	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 1); PATCHES loyalty rows. It replaced 'loyalty' (7 points
+	// a day, 2026-09-28, 06cdf8c3), whose row the bootstrap hides
+	'loyalty-v2' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-04', 'text' => 'Loyalty: 1 point for every 30 days of account age and 1 more for every 30 days of VIP bought, with 11 titles of our own up to +35% on all skills.', 'commit' => 'fe13b680', 'test' => 'p2_loyalty_v2.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 1 row "Stamina regen keys"; PATCHES staminaPz row
 	'stamina' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Stamina refills online in protection zones too, 1.5 times as fast as in the real game\'s resting areas.', 'commit' => '0230de59', 'test' => 'p1_stamina.ps1'],
