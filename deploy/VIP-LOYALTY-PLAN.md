@@ -323,7 +323,7 @@ blobs), then the tracker.
 |---|---|---|---|
 | 0 | Finish the name rules port first (its in-game tests and commits): **done** 2026-10-04 (e3d9f6d3, f6824fd4) | yes | 0.5 h |
 | 1 | Loyalty v2 in the game (3.1 game side, 3.2) + its bot test: **done** 2026-10-04 (fe13b680; `p2_loyalty_v2` 33/33), with the website's loyalty facts (3.5 "Done early") | restart | 2 h |
-| 2 | VIP perks in Lua (3.3) + tests | restart | 2-3 h |
+| 2 | VIP perks in Lua (3.3) + tests: **done** 2026-10-05 (04039044; `p2_vip_perks` 19/19; Server Info and `!serverinfo` list them, and Server Info's "nothing you can't earn" lines went: the owner words the new VIP line) | restart | 2-3 h |
 | 3 | The website (3.5) + tests, page-check, crawl | no | 3-4 h |
 | 4 | The engine (3.4): five diffs, build, in-game tests, soak test | build + restart | 4-6 h |
 | 5 | Texts and records (3.6), `check-facts`, final crawl | no | 1-2 h |

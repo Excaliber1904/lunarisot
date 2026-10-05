@@ -238,6 +238,9 @@ return [
 	// sources: LAUNCH-PLAN Phase 5 row "In-game name rules" (D77, owner 2026-10-04)
 	'name-rules-game' => ['area' => 'Store and VIP', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-04', 'text' => 'The Store\'s Name Change and hireling names follow the website\'s name rules, and a changed name stays reserved for 90 days.', 'commit' => 'e3d9f6d3', 'test' => 'p2_name_rules_store.ps1, p5_name_rules_game.php'],
 
+	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 2); PATCHES "The VIP perks built in Lua"
+	'vip-perks-lua' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-05', 'text' => 'VIP also gives +2.5% critical hit chance, 25% more damage from your familiar, and Full Protection at Henricus: all seven blessings, without the surcharge.', 'commit' => '04039044', 'test' => 'p2_vip_perks.ps1'],
+
 	// sources: LAUNCH-PLAN Phase 2 rows "VIP config + Lua perks", "VIP reaches online characters"; D12; PATCHES "LunarisOT VIP", tibiaot_vip_sync row
 	'vip' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'VIP gives +10% experience, faster exercise, regeneration, an outfit and 3 Pegasus mounts, and starts within 2 minutes.', 'commit' => 'c6b69bfd, 966de8c2', 'test' => 'p2_vip.ps1, p2_payments.ps1'],
 
