@@ -227,13 +227,23 @@ NNN x 1000 + n, would overflow from module 066; 058 is Ravenous Madness'). Lunar
 keys 80000-84999, the next free 100 per quest or system, listed in `storages.lua` (the Almanac: 80000-80099); state that
 is not a Quest Log value goes in the KV store (`player:kv():scoped("lunaris-<quest>")`).
 
+**Truth sheets** (BATCH-RULES "How to work on one quest", step 1): copy `deploy/quests/truth/TEMPLATE.md` to
+`deploy/quests/truth/<quest-slug>.md`; the worked example is `captain-iglues-treasure.md` with its test `ciq_full`.
+
+**Map work** (D-QC3, D-QC4): `toggleMapCustom` is on. New areas go in `world/custom/lunaris-*.otbm` (our own) or
+`real-*.otbm` (pieces of the real map), in `server/` and `deploy/server-overrides/` (both in git), each with all four
+files its header names (spawns, NPCs, houses, zones); a custom tile replaces the main map's whole tile, houses do not
+work there, and the main map is never edited. The editor: `scripts\map-editor.ps1 -Map <file>` (`-MainMap` opens a
+read-only copy of the main map, about 6 GB of memory; `-At x,y,z` centres the view). After a map change: quest-audit
+(it runs `tools/mapaudit`) and the custom-map check (`deploy/tests/custom-map/make-test-map.php`, `q0_custom_map`).
+
 ---
 
 ## 7. Status
 
 | # | Status | Date / commit |
 |---|---|---|
-| Q0 | todo | |
+| Q0 | done | 2026-10-05: 9e98ff7a, 04a2b156, db13cfd5, 7bb56bca, 5ae4f6ef, efbada58, ee7e53cf, 62366da3 |
 | C1 | todo | |
 | C2 | todo | |
 | C3 | todo | |

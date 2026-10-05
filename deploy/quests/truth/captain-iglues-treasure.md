@@ -10,7 +10,7 @@ the whole pipeline (truth sheet, static check, fix, walkthrough test, register r
 | Chat, date | Q0 quest foundation chat, 2026-10-05 |
 | Static check | `tools/quest-audit`: 0 new problems (515 known, none about this quest) |
 | Walkthrough test | `deploy/tests/ciq_full.lua` (25 checks, all pass; Bot Tester 1 unchanged after), in `deploy/tests/quest-regression.ps1` as `ciq` |
-| Commit | the "Q0 step 7" commit (`git log --grep "Q0 step 7"`) |
+| Commit | ee7e53cf |
 
 ## The Quest in Short
 

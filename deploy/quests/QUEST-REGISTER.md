@@ -103,7 +103,7 @@ are in no batch (batch "PAR").
 | Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Bear Room Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | PARTIAL | n/a (real Tibia has none) | VERIFY+FIX | S | P0-A1 | map lever uid (Lua map fix or verify a different lever exists) | | |
-| Captain Iglues Treasure Quest | Rookgaard/Dawnport (newbie island) | ? | -/5 | VERIFIED | n/a (real Tibia has none) | none | S | P0-A1 (done by Q0) | none: walked through 2026-10-05 (Q0); the quest chest gave 1 salmon (2 now) and Amber said "favorite" (CipSoft: "favourite"); truth sheet `deploy/quests/truth/captain-iglues-treasure.md` | `ciq_full` | Q0 step 7 |
+| Captain Iglues Treasure Quest | Rookgaard/Dawnport (newbie island) | ? | -/5 | VERIFIED | n/a (real Tibia has none) | none | S | P0-A1 (done by Q0) | none: walked through 2026-10-05 (Q0); the quest chest gave 1 salmon (2 now) and Amber said "favorite" (CipSoft: "favourite"); truth sheet `deploy/quests/truth/captain-iglues-treasure.md` | `ciq_full` | ee7e53cf |
 | Citizen Outfits Quest on Rook | Rookgaard/Dawnport (newbie island) | 7.8 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | Combat Knife Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | Doublet Quest | Rookgaard/Dawnport (newbie island) | ? | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
