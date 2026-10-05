@@ -1,0 +1,546 @@
+{
+    "city": "In Service of Yalahar",
+    "note": "In Service of Yalahar (deploy/quests/truth/in-service-of-yalahar.md), P0-E 2026-10-05: the quest NPCs' CipSoft topics the server lacked (github.com/s2ward/tibia). Left out on purpose: the words their quest code answers (mission, job, yes, no, addon, research notes, quara, report; Karith's passage, sail and the cities of the Searoutes part, whose CipSoft 'ship/trip/destination/town' answer names routes only open after it), Timothy's artefact purchase and Azerus' 'name' after the quest ('Tirak', N4), Karith's Travora (the world transfer, not on this server).",
+    "npcs": [
+        {
+            "name": "Palimuth",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Palimuth.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "here"
+                    ],
+                    "text": "I'm an Augur of the city of Yalahar. My special duty consists of coordinating the efforts to keep the city and its services running."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I'm Palimuth. Nice to meet you."
+                },
+                {
+                    "words": [
+                        "yalahar"
+                    ],
+                    "text": "I'm a bit worried about our city's current state!"
+                },
+                {
+                    "words": [
+                        "efforts"
+                    ],
+                    "text": "It is a somewhat futile mission but I won't give up."
+                },
+                {
+                    "words": [
+                        "vampire",
+                        "vampires"
+                    ],
+                    "text": "Yes, that is indeed a threat. Those raids, not knowing who to trust... unfortunately that matter lies not in my hands."
+                },
+                {
+                    "words": [
+                        "yalahari"
+                    ],
+                    "text": "The Yalahari are up to something strange and it does not bode well for the city of Yalahar!"
+                },
+                {
+                    "words": [
+                        "sunken quarter"
+                    ],
+                    "text": "As if Yalahar had not already endured enough hardship, also nature seemed to have conspired to ruin the city. It was a great disaster when a large part of the city simply broke away."
+                },
+                {
+                    "words": [
+                        "factory quarter"
+                    ],
+                    "text": "The people there are rather desperate than evil. Still the quarter poses a danger, especially for strangers."
+                },
+                {
+                    "words": [
+                        "foreign quarter"
+                    ],
+                    "text": "Once, the Yalahari had the policy that their city is open for everyone who comes here in peace. Considering the situation in the foreign quarter today, they seem to have changed this policy. ...\nI can't blame them. Still, I wonder if there is no hope for a peaceful coexistence."
+                },
+                {
+                    "words": [
+                        "trade quarter"
+                    ],
+                    "text": "As annoying it might be for my superiors, the presence of Mr. West and his private army of bullies brings at least some sort of order for a great part of our townspeople."
+                },
+                {
+                    "words": [
+                        "magician quarter"
+                    ],
+                    "text": "The Yalahari seem to be quite interested in retaking this quarter. But all efforts ended in the loss of men, they could not even nearly replace."
+                },
+                {
+                    "words": [
+                        "arena quarter"
+                    ],
+                    "text": "We did little to retake the arena quarter. On the one hand, we lack the manpower, on the other hand, it turned into some sort of food resource for the city."
+                },
+                {
+                    "words": [
+                        "alchemist quarter"
+                    ],
+                    "text": "It's hard to tell what actually has happened there. ...\nAccording to the most prominent big bang theory, a devastating explosion laid waste most of the quarter and unleashed all kind of vile forces that made the quarter uninhabitable. ...\nOthers claim that numerous experiments had gone wrong and that parts of the quarter had already been polluted. The great explosion was only a result of the previous disasters that had accumulated over time. ...\nThis theory also claims that the explosion might actually have prevented the spreading of the plague to other parts of the city."
+                },
+                {
+                    "words": [
+                        "azerus"
+                    ],
+                    "text": "Well, Azerus Vilus wasn't a high-ranking Yalahari in the past. Something must have happened which gained him so much power. ...\nStill, I can't imagine anybody that would entrust someone like Azerus with a position of power and responsibility. He was known as self-centred, greedy, and cruel towards his underlings. ...\nNot by chance people called him Azerus Vile behind his back."
+                },
+                {
+                    "words": [
+                        "blood crystal"
+                    ],
+                    "text": "What would you need a blood crystal for? Maybe a magician knows where to find one."
+                },
+                {
+                    "words": [
+                        "cookies",
+                        "cookie"
+                    ],
+                    "text": "Uhm, no thanks."
+                },
+                {
+                    "words": [
+                        "how are you"
+                    ],
+                    "text": "I have to admit I'm a bit worried about the current state of our city."
+                }
+            ]
+        },
+        {
+            "name": "Yalahari",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Yalahari.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "how are you"
+                    ],
+                    "text": "I'm fine, thank you."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My Name is Azerus."
+                },
+                {
+                    "words": [
+                        "job",
+                        "disturb"
+                    ],
+                    "text": "I'm a member of the Yalahar. I'm obliged to assist our helpers in their efforts to improve the life within our city. So from time to time I assign a mission to our helpers."
+                },
+                {
+                    "words": [
+                        "yalahar"
+                    ],
+                    "text": "Soon enough our city will once again become a beacon of hope!"
+                },
+                {
+                    "words": [
+                        "yalahari"
+                    ],
+                    "text": "We are the masters of this city and see ourselves as benevolent caretakers of our citizens!"
+                },
+                {
+                    "words": [
+                        "blood crystal"
+                    ],
+                    "text": "You shouldn't bother about such things."
+                },
+                {
+                    "words": [
+                        "foreign quarter"
+                    ],
+                    "text": "We welcomed many foreigners to our city to share in our wealth. They did not value our generosity. Instead they introduced their own barbaric ways here. ...\nIt was only a question of time until they waged war against each others and the city's officials. The only thing those creatures respect is power. ...\nIn time, we will regain our power and get them back into line."
+                },
+                {
+                    "words": [
+                        "arena quarter"
+                    ],
+                    "text": "With only a little more authority, those gladiators had never dared to affront us. It is only a matter of time until we re-establish the power needed to enforce law and order in this quarter once again."
+                },
+                {
+                    "words": [
+                        "alchemist quarter"
+                    ],
+                    "text": "A shroud of pestilence and decay lies over this quarter. It is one of the major failures of the past to let that quarter deteriorate so badly."
+                },
+                {
+                    "words": [
+                        "magician quarter"
+                    ],
+                    "text": "This quarter is a good example for the failure of the policy to allow people to mind their own business. What should have become a centre of knowledge and learning, became a cauldron of chaos. ...\nEven now that several catastrophes have destroyed the quarter and the order there, scheming magicians plot to gain power at the expense of the city."
+                },
+                {
+                    "words": [
+                        "sunken quarter"
+                    ],
+                    "text": "We have to consider this quarter as lost. There is no hope left that it could be rebuilt in some way. ...\nOn the peak of our power, we, the Yalahari, would have been able to re-establish this quarter. But much work has to be done until we ever reach such power again."
+                },
+                {
+                    "words": [
+                        "factory quarter"
+                    ],
+                    "text": "Most of the factories are no longer functional, and the unruly people living there don't make it easier to retake and repair them. ...\nAs soon as the order has been restored in other parts of the city, we will be able to spent more resources in the rebuilding of the factories."
+                },
+                {
+                    "words": [
+                        "trade quarter"
+                    ],
+                    "text": "It is an affront to our authority that someone claims dominance over one of our territories. If we allowed such a behaviour, others would follow. It would not take long until we had to deal with several petty kings that question our might."
+                },
+                {
+                    "words": [
+                        "quest",
+                        "task"
+                    ],
+                    "text": "Since you have proven yourself as worthy, there might be more important missions to accomplish if you are interested."
+                },
+                {
+                    "words": [
+                        "vampire",
+                        "vampires"
+                    ],
+                    "text": "I don't care about them. They are outside these walls."
+                },
+                {
+                    "words": [
+                        "cookie",
+                        "cookies"
+                    ],
+                    "text": "There are more important matters to take care of."
+                },
+                {
+                    "words": [
+                        "palimuth"
+                    ],
+                    "text": "His lack of a vision for the city is typical for our helpers. Sadly all the responsibilities still rest solemnly on the shoulders of us - the Yalahari."
+                }
+            ]
+        },
+        {
+            "name": "Timothy",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Timothy.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "farewell": "Good bye.",
+            "keywords": [
+                {
+                    "words": [
+                        "job",
+                        "visitor"
+                    ],
+                    "text": "I work for the explorer's society as an information gatherer here in this newly discovered city."
+                },
+                {
+                    "words": [
+                        "society"
+                    ],
+                    "text": "As we are interested in many fields, it's no wonder that we are here. There are so many marvels to observe and so many things to discover. ...\nIt will take a lifetime to compile all that knowledge. If you are interested, you can assist me in this matter."
+                },
+                {
+                    "words": [
+                        "assist"
+                    ],
+                    "text": "If you stumble upon an artefact from Yalahar's past, I'd certainly be interested in buying it from you. ...\nThese artefacts come in different shapes and sizes, but I'm sure you will recognise their importance."
+                },
+                {
+                    "words": [
+                        "city",
+                        "yalahar"
+                    ],
+                    "text": "The city is still a marvel to behold. I can only slightly imagine how it must have looked in its prime. ...\nIt's a shame that all its glory vanished through the centuries."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I'm Timothy of the explorer's society."
+                },
+                {
+                    "words": [
+                        "palimuth"
+                    ],
+                    "text": "He works as an Augur - a high ranking official of the city. He's responsible for assigning all available helpers to different tasks. ...\nAn ungrateful job considering what kind of helpers are at his disposal. There are many problems and the number of the hired helpers is small."
+                },
+                {
+                    "words": [
+                        "cookies",
+                        "cookie"
+                    ],
+                    "text": "Look, my friend, I'm only interested in ancient artefacts. Ancient cookies are not what I'm looking for."
+                },
+                {
+                    "words": [
+                        "vampire",
+                        "vampires"
+                    ],
+                    "text": "I've just started to research why the vampires attack Yalahar, but unfortunately I've not gotten very far yet."
+                },
+                {
+                    "words": [
+                        "mission"
+                    ],
+                    "text": "Oh, didn't I mention it? A friend of mine, a local officer named Palimuth, needs some assistance. Maybe you are interested in this job!"
+                },
+                {
+                    "words": [
+                        "blood crystal"
+                    ],
+                    "text": "Oh yes, I heard about a gem like that. Nowadays they seem incredibly hard to acquire. The explorer's society doesn't own one, else I'd help you."
+                }
+            ]
+        },
+        {
+            "name": "Karith",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Karith.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "mind"
+                    ],
+                    "text": "I'm the captain of this ship. Now and then a Yalahari wants to make a trip around the isle. ...\nIt's a special privilege, although a rare one."
+                },
+                {
+                    "words": [
+                        "how are you"
+                    ],
+                    "text": "I guess as soon as you are leaving, I'll be fine."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "I'm sure the Yalahari possess more powerful weapons than that."
+                },
+                {
+                    "words": [
+                        "vampire",
+                        "vampires"
+                    ],
+                    "text": "I leave them in peace, they leave me in peace. Whatever."
+                },
+                {
+                    "words": [
+                        "blood crystal"
+                    ],
+                    "text": "I'm not interested in stuff like that."
+                },
+                {
+                    "words": [
+                        "monster",
+                        "monsters"
+                    ],
+                    "text": "The power of the Yalahari will ward off all monsters."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "I bet his power is nothing compared to the awesome might of the Yalahari."
+                },
+                {
+                    "words": [
+                        "yalahari"
+                    ],
+                    "text": "The Yalahari are wiser and more powerful than you could ever imagine. You won't be able to understand the extent of their power. It's a pity there are only so few left."
+                },
+                {
+                    "words": [
+                        "elf",
+                        "elves"
+                    ],
+                    "text": "I've got no contact to other elves, my family came here a generation ago."
+                },
+                {
+                    "words": [
+                        "dwarf",
+                        "dwarfs",
+                        "dwarves"
+                    ],
+                    "text": "Luckily, those little diggers are a rare sight here."
+                },
+                {
+                    "words": [
+                        "god",
+                        "gods",
+                        "banor",
+                        "uman",
+                        "zathroth"
+                    ],
+                    "text": "Gods are useless at best and a danger at worst."
+                },
+                {
+                    "words": [
+                        "rumor",
+                        "rumors",
+                        "rumour",
+                        "rumours",
+                        "news"
+                    ],
+                    "text": "I'm too busy to bother about rumours."
+                },
+                {
+                    "words": [
+                        "mission",
+                        "task",
+                        "quest"
+                    ],
+                    "text": "I doubt that you can do anything that would be useful for me!"
+                },
+                {
+                    "words": [
+                        "svargrond"
+                    ],
+                    "text": "I deny going there. It is way too cold there."
+                },
+                {
+                    "words": [
+                        "kazordoon"
+                    ],
+                    "text": "Even if they had a harbour, I can do without the company of dwarfs."
+                },
+                {
+                    "words": [
+                        "edron"
+                    ],
+                    "text": "This city is of no interest to us."
+                },
+                {
+                    "words": [
+                        "krailos"
+                    ],
+                    "text": "That's a faraway grassland, inhabited by savage ogres, as the word is. I won't sail there."
+                },
+                {
+                    "words": [
+                        "issavi"
+                    ],
+                    "text": "A beautiful city in a strange but fascinating land. I don't sail there, though."
+                },
+                {
+                    "words": [
+                        "darama"
+                    ],
+                    "text": "Darama is a continent, not a city! <sigh> I guess that is what happens when someone has never seen a school from the inside."
+                }
+            ]
+        },
+        {
+            "name": "Wyrdin",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Edron/Wyrdin.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "job",
+                        "here"
+                    ],
+                    "text": "I'm responsible for compiling new knowledge for our academy. In this position I often assign missions to daring adventurers."
+                },
+                {
+                    "words": [
+                        "academy"
+                    ],
+                    "text": "The academy is the foremost facility of research and study in the kingdom. Nothing in the known world rivals the amount of knowledge we've accumulated here. Only the library of the White Raven Monastery comes close."
+                },
+                {
+                    "words": [
+                        "kingdom"
+                    ],
+                    "text": "The king is an avid supporter of science."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I'm Wyrdin, researcher and librarian."
+                },
+                {
+                    "words": [
+                        "edron"
+                    ],
+                    "text": "There is still much that needs to be done before Edron can be called a peaceful place, and I'm convinced there are still many secrets hidden here that need to be unearthed."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "Sorry, this is not my area of expertise. I believe it is better to be quiet if you know nothing of what you are talking about."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "Thais is way too loud and distracting for carrying out decent research."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "It's |TIME| right now."
+                },
+                {
+                    "words": [
+                        "curse",
+                        "were",
+                        "werewolf"
+                    ],
+                    "text": "The Curse of the Full Moon, huh? I'm sorry, curses are not my subject, no. You could ask Sandra, she might know something."
+                },
+                {
+                    "words": [
+                        "descryption",
+                        "decryption",
+                        "encrypted",
+                        "encryption"
+                    ],
+                    "text": "I am familiar with several encrypting techniques. If you find something that has been encrypted I'd love to take a look at it."
+                }
+            ]
+        },
+        {
+            "name": "Maritima",
+            "source": "CipSoft transcript (github.com/s2ward/tibia Yalahar/Maritima.txt, commit cfa256e5488a); quest words stay in the NPC's quest code",
+            "greet": "Oh hello, visitor from the dry land.",
+            "farewell": "Use your knowledge wisely, |PLAYERNAME|.",
+            "keywords": [
+                {
+                    "words": [
+                        "job",
+                        "visitor"
+                    ],
+                    "text": "I'm a mermaid. I sing songs and play with the fishes."
+                },
+                {
+                    "words": [
+                        "fishes",
+                        "fish"
+                    ],
+                    "text": "Fishes are my friends. I really hate that the quara treat them so badly."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I'm Maritima."
+                },
+                {
+                    "words": [
+                        "yalahar"
+                    ],
+                    "text": "I've only seen the city from afar."
+                },
+                {
+                    "words": [
+                        "yalahari"
+                    ],
+                    "text": "Some centuries ago, the Yalahari used to visit the bottom of the ocean. Then all of a sudden, their visits ended."
+                }
+            ]
+        }
+    ]
+}

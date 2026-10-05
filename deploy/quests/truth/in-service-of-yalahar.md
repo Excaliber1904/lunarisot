@@ -9,7 +9,7 @@
 | Chat, date | P0-E known-bug sweep chat, 2026-10-05 |
 | Static check | `tools/quest-audit`: 0 new problems (the one new problem of that run is the C2 chat's new Hall of Phases map, not this quest) |
 | Walkthrough test | `deploy/tests/isoy_palimuth.lua` (173 checks) and `deploy/tests/isoy_azerus.lua` (165 checks), both sides end to end, all pass on server 2 with Bot Tester 1 unchanged after (bot_snapshot.php; only the engine's login title stamps differ, LAUNCH-PLAN finding); with `p0e3_yalahar_room` (18) and `p0e3_yalahar_use` in `deploy/tests/quest-regression.ps1` as `isoy` |
-| Commit | 4e702ec2 (the treasure room), then the walkthrough commit (QUEST-REGISTER row) |
+| Commit | 4e702ec2 (the treasure room), 46a02ac7 (the walkthrough and fixes), then the NPCs' plain topics (QUEST-REGISTER row) |
 
 ## The Quest in Short
 
@@ -144,6 +144,8 @@ All revisions are older than 14 Oct 2025, so they describe the game at 15.11.
 | Run-together words and spellings in the quest lines ("bar tenders", "these information") | Karith, Timothy, Azerus, Palimuth | fixed (transcripts) |
 | Mr. West's way is decided by the door used, not by killing his men (TibiaWiki: at least one henchman killed) | `actions_mr_west_door.lua`, `mr._west.lua` | left as is: TibiaWiki's way to the front door leads through his men (the playtest walks it) |
 | Karith offers no passage to Travora (newer content) | `karith.lua` | nothing to do at 15.11 |
+| The quest NPCs knew only their quest words: none of CipSoft's plain topics (the city, the quarters, names, Azerus, vampires, blood crystals ...) | Palimuth, Azerus, Timothy, Karith, Wyrdin, Maritima | added from the s2ward transcripts (`deploy/n3/in_service_of_yalahar.json` -> N3 blocks, test `n3_in_service_of_yalahar`, 93 lines); Maritima's greeting and goodbye too |
+| Karith's "job"/"captain" and "yalahar" answers were not CipSoft's, and "yalahar" also caught "yalahari" | `karith.lua` | fixed (transcript; whole words) |
 
 ## Open Questions
 
@@ -153,5 +155,5 @@ All revisions are older than 14 Oct 2025, so they describe the game at 15.11.
   reward room."). Kept as they are; to replace if a transcript turns up.
 - The fights themselves (the trio, Morik, the quara leaders, Azerus' waves and timer) are reached through their death
   handlers, not fought by a bot; the owner's playtest covers them (`deploy/QUESTS-PLAYTEST.md`).
-- The quest NPCs' plain topics (Palimuth's, Azerus', Timothy's, Karith's, Maritima's, Wyrdin's words about the city)
-  are added in the N3 step after this commit.
+- Azerus' "name" after the quest ("I'm Tirak, the replacement of the recently vanished Azerus") and Timothy's
+  artefact purchase are not built (N4); Karith's Travora line is left out (no world transfer on this server).
