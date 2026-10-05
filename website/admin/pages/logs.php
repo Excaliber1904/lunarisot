@@ -72,7 +72,9 @@ if (!empty($file)) {
 		}
 
 		if ($exist !== EXIST_NONE) {
-			$file_content = nl2br(file_get_contents(($exist === EXIST_SERVER_LOG ? $server_path_logs : $aac_path_logs) . $file));
+			// TibiaOT (Astra review 03, A-01): the text as it is; the template escapes it. With nl2br and |raw a log line ran
+			// as HTML in the admin's session (the public /csp-report writes what anyone sends into csp-report.log)
+			$file_content = (string)file_get_contents(($exist === EXIST_SERVER_LOG ? $server_path_logs : $aac_path_logs) . $file);
 			$twig->display('admin.logs.view.html.twig', array('file' => $file, 'content' => $file_content));
 		}
 	} else {

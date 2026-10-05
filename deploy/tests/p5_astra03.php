@@ -1,0 +1,171 @@
+<?php
+// Astra review 03 (deploy/reviews/astra/03-website-accounts-verdicts.md): the website's account and admin fixes, one
+// section per finding. Needs the website (http://127.0.0.1:8080, PHP's built-in server with setup/php-router.php) and
+// its database. Admin pages are opened with Bot Tester 6's account (@bot6, setup/bot-accounts.local.sql: no other
+// website test logs in with it); the test raises its website flags only for the checks that need them and puts them
+// back at the end, even when a check fails. Every file and row the test adds is removed again. Compiled Twig templates
+// are dropped first (the site runs with auto_reload off), never the data cache (login locks, status).
+//   tools\php\php.exe deploy\tests\p5_astra03.php
+const SITE = 'http://127.0.0.1:8080';
+$root = dirname(__DIR__, 2);
+
+$failed = 0;
+$passed = 0;
+function check(bool $ok, string $what): bool
+{
+	global $passed, $failed;
+	$ok ? $passed++ : $failed++;
+	echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
+	return $ok;
+}
+// script that would run: a tag with an event handler, or a <script> with our marker (as in p5_security.php)
+function xss_in(string $body): bool
+{
+	return (bool)preg_match('/<(?:script)[^>]*>\s*alert\(13\d\)|<(?:a|b|img|svg|i|u|strong|div|span|input)\b[^>]*\bon(?:error|mouseover|load|focus)\s*=\s*["\']?alert\(13\d\)/i', $body);
+}
+
+final class Browser
+{
+	private string $jar;
+	public string $location = '';
+	public int $status = 0;
+
+	public function __construct()
+	{
+		$this->jar = sys_get_temp_dir() . '/lunaris-astra03-' . getmypid() . '-' . bin2hex(random_bytes(3)) . '.txt';
+		@unlink($this->jar);
+	}
+
+	public function __destruct()
+	{
+		@unlink($this->jar);
+	}
+
+	/** One request (redirects are not followed: the site's own links name localhost, not 127.0.0.1). */
+	public function request(string $method, string $path, array $form = [], array $headers = []): string
+	{
+		$this->location = '';
+		$ch = curl_init(SITE . $path);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar,
+			CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 60, CURLOPT_HTTPHEADER => $headers,
+			CURLOPT_HEADERFUNCTION => function ($ch, string $header): int {
+				if (stripos($header, 'Location:') === 0) {
+					$this->location = trim(substr($header, 9));
+				}
+				return strlen($header);
+			}]);
+		if ($method === 'POST') {
+			curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)]);
+		}
+		$body = (string)curl_exec($ch);
+		$this->status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+		curl_close($ch);
+		return $body;
+	}
+
+	public function token(string $path): string
+	{
+		return preg_match('/name="csrf_token" value="([a-f0-9]+)"/', $this->request('GET', $path), $m) ? $m[1] : '';
+	}
+
+	public function logIn(string $email, string $password): bool
+	{
+		$this->request('POST', '/account/manage', ['account_login' => $email, 'password_login' => $password, 'csrf_token' => $this->token('/account/manage')]);
+		return str_contains($this->request('GET', '/account/manage'), 'Lunari and VIP');
+	}
+}
+
+// ---- the site's database, Bot Tester 6's account ----
+$site = (static function () use ($root): array {
+	$config = [];
+	require $root . '/website/config.local.php';
+	return $config;
+})();
+$live = new PDO('mysql:host=' . ($site['database_host'] ?? '127.0.0.1') . ';port=' . ($site['database_port'] ?? 3306) . ';dbname=' . $site['database_name'] . ';charset=utf8mb4',
+	(string)$site['database_user'], (string)$site['database_password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$serverPath = rtrim(str_replace('\\', '/', (string)$site['server_path']), '/') . '/';
+unset($site);
+preg_match('/password: (\S+)/', (string)@file_get_contents("$root/setup/bot-accounts.local.sql"), $m);
+$botPassword = $m[1] ?? '';
+$st = $live->prepare('SELECT `id` FROM `accounts` WHERE `email` = ?');
+$st->execute(['@bot6']);
+$bot = (int)$st->fetchColumn();
+if (!check($botPassword !== '' && $bot > 0, "Bot Tester 6's account (@bot6) and the bot password exist")) {
+	echo "$passed passed, $failed failed\n";
+	exit(1);
+}
+$snapshot = $live->query("SELECT `web_flags` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+$planted = []; // files the test made
+register_shutdown_function(static function () use ($live, $bot, $snapshot, &$planted): void {
+	$live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([$snapshot['web_flags'], $bot]);
+	foreach ($planted as $file) {
+		@unlink($file);
+	}
+	echo "Bot Tester 6's website flags put back; test files removed.\n";
+});
+$setFlags = static function (int $flags) use ($live, $bot): void {
+	$live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([$flags, $bot]);
+};
+
+// compiled templates only (auto_reload is off); the data cache stays
+foreach (glob("$root/website/system/cache/twig/*", GLOB_ONLYDIR) ?: [] as $dir) {
+	foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) {
+		$f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+	}
+	@rmdir($dir);
+}
+
+$admin = new Browser();
+check($admin->logIn('@bot6', $botPassword), 'Bot Tester 6 logs in on the website');
+
+// ---- A-01: what the log and report viewer shows is text, never HTML ----
+// the collector: a report's tags never stand in the log
+$log = "$root/website/system/logs/csp-report.log";
+$marker = 'astra03-' . bin2hex(random_bytes(4));
+$c = curl_init(SITE . '/csp-report');
+curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_HTTPHEADER => ['Content-Type: application/csp-report'],
+	CURLOPT_POSTFIELDS => json_encode(['csp-report' => ['document-uri' => SITE . '/', 'violated-directive' => 'img-src', 'blocked-uri' => '<img src=x onerror=alert(131)>' . $marker]])]);
+curl_exec($c);
+$code = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+curl_close($c);
+$lines = is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [];
+$ours = array_values(preg_grep('/' . $marker . '/', $lines));
+// the tag as JSON escapes (built here: a backslash-u written into this file by a tool can turn into the character itself)
+$escaped = substr(json_encode('<img src=x onerror=alert(131)>', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG), 1, -1);
+check($code === 204 && count($ours) === 1 && str_contains($escaped, 'u003C') && str_contains($ours[0], $escaped) && !str_contains($ours[0], '<'),
+	"A-01: a CSP report with a tag is logged with <, > as JSON escapes ($code)");
+check(json_decode($ours[0] ?? '', true)['report']['blocked-uri'] === '<img src=x onerror=alert(131)>' . $marker, '... and the line is still the same JSON (decodes to what was sent)');
+if ($ours) { // keep the log for real reports only
+	$keep = array_filter($lines, static fn($l) => !str_contains($l, $marker));
+	file_put_contents($log, $keep ? implode("\n", $keep) . "\n" : '');
+}
+
+// the viewer, as a Super Admin: a website log and a player's report from the game, both holding tags
+$setFlags(3);
+$probeLog = 'p5-astra03-' . bin2hex(random_bytes(3)) . '.log';
+$planted[] = "$root/website/system/logs/$probeLog";
+file_put_contents("$root/website/system/logs/$probeLog", "first line\n<img src=x onerror=alert(132)>\n<script>alert(133)</script>\nlast line & more\n");
+$page = $admin->request('GET', '/admin/?p=logs&file=' . rawurlencode($probeLog));
+check(str_contains($page, '&lt;img src=x onerror=alert(132)&gt;') && str_contains($page, '&lt;script&gt;alert(133)&lt;/script&gt;') && !xss_in($page),
+	'A-01: Admin > Logs shows a log line with tags as text (escaped), nothing runs');
+check((bool)preg_match('~<pre[^>]*>first line\n&lt;img src=x onerror=alert\(132\)&gt;\n&lt;script&gt;alert\(133\)&lt;/script&gt;\nlast line &amp; more\n</pre>~', $page),
+	'... in a <pre>, line by line, & escaped too');
+$reportDir = $serverPath . 'data/reports/players';
+$probeReport = 'P5_Astra03-' . bin2hex(random_bytes(3)) . '-1.txt';
+if (is_dir($reportDir)) {
+	$planted[] = "$reportDir/$probeReport";
+	file_put_contents("$reportDir/$probeReport", "------------------------------\nReported by: P5 Astra\nComment: <b onmouseover=alert(134)>zz</b>\n");
+	$page = $admin->request('GET', '/admin/?p=reports&file=' . rawurlencode('players/' . $probeReport));
+	check(str_contains($page, 'Comment: &lt;b onmouseover=alert(134)&gt;zz&lt;/b&gt;') && !xss_in($page),
+		"A-01: Admin > Reports shows a player's report from the game as text too");
+} else {
+	check(false, "A-01: the server's report folder exists ($reportDir)");
+}
+$view = (string)file_get_contents("$root/website/system/templates/admin.logs.view.html.twig");
+check(!preg_match('/content\s*\|\s*raw/', $view) && str_contains($view, '{{ content }}</pre>'), 'A-01: the viewer template escapes (no |raw)');
+foreach (['admin/pages/logs.php', 'admin/pages/reports.php'] as $f) {
+	check(!str_contains((string)file_get_contents("$root/website/$f"), 'nl2br('), "A-01: $f no longer turns the text into HTML (nl2br)");
+}
+
+echo "$passed passed, $failed failed\n";
+exit($failed ? 1 : 0);

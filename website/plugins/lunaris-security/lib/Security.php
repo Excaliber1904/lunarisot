@@ -108,7 +108,9 @@ final class Security
 				@rename($file, $file . '.old');
 			}
 			$entry = ['time' => date('c'), 'report' => $report['csp-report'] ?? $report];
-			@file_put_contents($file, json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+			// anyone can send a report: <, > and & are written as JSON escapes, so no tag ever stands in the log (Astra
+			// review 03, A-01: the admin's log viewer showed it as HTML; the viewer now escapes too)
+			@file_put_contents($file, json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . "\n", FILE_APPEND | LOCK_EX);
 		}
 		http_response_code(204);
 		exit;

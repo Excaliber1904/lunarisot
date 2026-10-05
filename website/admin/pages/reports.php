@@ -47,7 +47,9 @@ $file = isset($_GET['file']) ? $_GET['file'] : NULL;
 if (!empty($file)) {
 	if (!preg_match('/[^A-z0-9\' _\/\-\.]/', $file)) {
 		if (file_exists($server_path_reports . $file)) {
-			$file_content = nl2br(file_get_contents($server_path_reports . $file));
+			// TibiaOT (Astra review 03, A-01): the text as it is; the template escapes it. A player's report from the game
+			// client (data/events/scripts/player.lua writes its comment here) ran as HTML in the admin's session
+			$file_content = (string)file_get_contents($server_path_reports . $file);
 
 			$twig->display('admin.logs.view.html.twig', array('file' => $file, 'content' => $file_content));
 		} else {

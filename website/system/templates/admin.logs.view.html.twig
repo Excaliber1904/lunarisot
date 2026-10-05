@@ -4,7 +4,9 @@
 	</div>
 	<div class="card-body pr-0">
 		<div style="max-height: 410px; overflow-y: auto;">
-			{{ content|raw }}
+			{# TibiaOT (Astra review 03, A-01): logs and reports hold text others wrote (a CSP report from anyone, a player's
+			   report from the game), so it is shown as text: escaped, its line breaks kept by <pre> (was nl2br and |raw) #}
+			<pre class="mb-0" style="white-space: pre-wrap; word-break: break-word;">{{ content }}</pre>
 		</div>
 	</div>
 </div>
