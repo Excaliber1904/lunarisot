@@ -21,6 +21,9 @@
  * 2026-10-04): a refund that takes back Lunari already spent locks the account as a chargeback does, except one the
  * admin made or marked (which also lifts a lock the provider's webhook for it put first); every payment that misses
  * spent coins holds the one ban, an admin's unlock releases them for good, and a lock with the old wording still counts.
+ * Astra's review 02 (deploy/reviews/astra, rounds 1 and 2): events out of order, Founder packs, refunds and disputes
+ * together, owner D79/D80; its locking fixes (A-16, A-22, A-23) against a second process that holds the rows another
+ * request would (deploy/tests/p5_payments_holder.php).
  *
  * LUNARIS_PAYMENTS_LIB=<folder> runs it against another copy of the plugin's lib (e.g. the last commit's, to see
  * the old code fail).
@@ -794,8 +797,9 @@ $rp4 = paidStripe($r4, 'p750');
 setCoins($r4, 0);
 $said = Payments::adminRefund((int)$rp4['id'], ADMIN, true);
 $rp4 = payment((int)$rp4['id']);
-check(!locked($r4) && $bans($r4) === 0 && (int)$rp4['locked'] === 0 && $rp4['status'] === 'refunded' && (int)$rp4['refund_short'] === 790 && !str_contains($said, 'locked'),
-	'an admin marks a refund of spent Lunari in Admin > Payments: no lock (the admin chose it)');
+check(!locked($r4) && $bans($r4) === 0 && (int)$rp4['locked'] === 0 && $rp4['status'] === 'refunded' && (int)$rp4['refund_short'] === 0 && !str_contains($said, 'locked')
+	&& str_contains((string)one("SELECT `note` FROM `lunaris_coin_ledger` WHERE `payment_id` = ? AND `reason` = 'refund' ORDER BY `id` DESC LIMIT 1", [$rp4['id']]), '790 coins were already spent'),
+	'an admin marks a refund of spent Lunari in Admin > Payments: no lock and nothing owed (the admin chose it; Astra 02 A-15), the ledger keeps the 790 already spent');
 $stripeRefund($rp4, (int)$rp4['amount_cents']); // the provider's webhook for that same refund, after it
 check(!locked($r4) && (int)payment((int)$rp4['id'])['locked'] === 0, "... and the provider's webhook for it afterwards changes nothing");
 
@@ -986,6 +990,175 @@ for ($i = 0; $i < 11; $i++) {
 }
 check($started === 10 && str_contains($refusedAt, 'You started too many payments in the last hour'), "10 checkouts started and cancelled, the 11th refused ({$started}: \"{$refusedAt}\")");
 useMode('sandbox');
+
+// ================================================================================================ Astra 02, round 2
+echo "Astra 02 A-12: a dispute that waited does not count as a dispute seen\n";
+$w1 = account();
+$o = order($w1, 'paypal', 'p250');
+$cap = capture($o);
+$reversal = ['id' => 'RV-P5-50', 'custom_id' => $o['order_ref'], 'links' => [['rel' => 'up', 'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/' . $cap['id']]]];
+$resolved = ['dispute_id' => 'PP-P5-50', 'dispute_outcome' => ['outcome_code' => 'RESOLVED_SELLER_FAVOUR'], 'disputed_transactions' => [['seller_transaction_id' => $cap['id']]]];
+[, $result] = paypal('PAYMENT.CAPTURE.REVERSED', $reversal);
+check($result === 'retry' && lastEvent()['result'] === 'retry' && (int)lastEvent()['payment_id'] === (int)$o['id'], 'a reversal before its capture was credited waits, leaving a problem row on the payment');
+paypal('PAYMENT.CAPTURE.COMPLETED', $cap);
+[$status, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', $resolved);
+check($status === 503 && $result === 'retry' && coins($w1) === 250, 'the win arrives before the reversal is sent again: it waits too (the problem row made it "no dispute to undo", used up)');
+setCoins($w1, 0);
+[, $result] = paypal('PAYMENT.CAPTURE.REVERSED', $reversal);
+check($result === 'charged_back' && locked($w1), 'the reversal again: the 250 were spent, locked');
+[, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', $resolved);
+check($result === 'dispute_won' && !locked($w1) && payment((int)$o['id'])['status'] === 'paid', 'then the win: unlocked, paid');
+
+echo "Astra 02 A-13: a dispute on a payment held for review is kept\n";
+$w2 = account();
+$firstPack = paidStripe($w2, 'f_crescent');
+$o = order($w2, 'paypal', 'f_crescent');
+$cap = capture($o);
+[, $result] = paypal('PAYMENT.CAPTURE.COMPLETED', $cap);
+check($result === 'review', 'a second Crescent pack, paid with PayPal: held for review');
+$disputed = ['dispute_id' => 'PP-P5-51', 'reason' => 'UNAUTHORISED', 'disputed_transactions' => [['seller_transaction_id' => $cap['id']]]];
+[, $result] = paypal('CUSTOMER.DISPUTE.CREATED', $disputed);
+$second = payment((int)$o['id']);
+check($result === 'charged_back' && $second['status'] === 'chargeback' && !Payments::canAdminRefund($second), 'its dispute is kept ("chargeback"), and the panel no longer offers a refund (it was ignored)');
+$stripeRefund(payment((int)$firstPack['id']), (int)$firstPack['amount_cents']);
+[, $result] = paypal('PAYMENT.CAPTURE.COMPLETED', $cap); // PayPal's own event for it, late (a new event id)
+check($result === 'ignored' && (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `payment_id` = ?', [$o['id']]) === 0,
+	'the first pack refunded, then a late payment event for the disputed one: no pack (it delivered one before)');
+[, $result] = paypal('CUSTOMER.DISPUTE.RESOLVED', ['dispute_outcome' => ['outcome_code' => 'RESOLVED_SELLER_FAVOUR']] + $disputed);
+check($result === 'dispute_won' && payment((int)$o['id'])['status'] === 'review', 'the dispute won: back in review (nothing was ever credited)');
+
+echo "Astra 02 A-14: a part refund while an undelivered pack is disputed\n";
+$w3 = account();
+$fm = paidStripe($w3, 'f_fullmoon');
+$dispute($fm, 'dp_p5_52');
+$stripeRefund(payment((int)$fm['id']), 5000);
+check(payment((int)$fm['id'])['status'] === 'chargeback' && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$fm['id']]) === 1,
+	'the pack disputed before the launch, then $50 refunded: still "chargeback" (it became "part refunded" and the win found no dispute)');
+[, $result] = $close(payment((int)$fm['id']), 'dp_p5_52', 'won');
+check($result === 'dispute_won' && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$fm['id']]) === 0 && payment((int)$fm['id'])['status'] === 'part_refunded',
+	'the dispute won: the pack is back (the game holds back the refunded share at delivery), part refunded');
+
+echo "Astra 02 A-15: a new dispute does not revive what an admin forgave\n";
+$w4 = account();
+$pf = paidStripe($w4, 'p250');
+setCoins($w4, 50); // 200 spent
+$stripeRefund($pf, 500); // $5: 126 owed, 50 there, 76 short
+check(locked($w4) && (int)payment((int)$pf['id'])['refund_short'] === 76, "Astra's case: \$5 of \$9.99 refunded after 200 of 250 were spent: 76 short, locked");
+Payments::adminUnlock($w4, ADMIN);
+check(!locked($w4) && (int)payment((int)$pf['id'])['refund_short'] === 0, 'an admin unlocks: forgiven, nothing owed');
+$dispute(payment((int)$pf['id']), 'dp_p5_53');
+check(locked($w4), 'then the rest disputed with nothing left: locked again');
+[, $result] = $close(payment((int)$pf['id']), 'dp_p5_53', 'won');
+check($result === 'dispute_won' && !locked($w4) && (int)payment((int)$pf['id'])['locked'] === 0, 'the dispute won: unlocked (it stayed locked for the forgiven 76)');
+
+echo "Astra 02 A-21: dispute, buy again, win: still one pack\n";
+$w5 = account();
+$h1 = paidStripe($w5, 'f_halfmoon');
+$dispute($h1, 'dp_p5_54');
+$h2 = paidStripe($w5, 'f_halfmoon');
+check($h2['status'] === 'paid' && (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$w5]) === 1, 'the pack disputed, then bought again: one active pack');
+[, $result] = $close(payment((int)$h1['id']), 'dp_p5_54', 'won');
+$h1 = payment((int)$h1['id']);
+check($result === 'dispute_won' && $h1['status'] === 'review' && str_contains($h1['note'], 'bought this pack again')
+	&& (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$w5]) === 1, 'the first dispute won: no second pack, that payment goes to review (refund one)');
+
+echo "D80 (Astra 02 question 6): a won dispute gives back exactly the VIP time its chargeback took\n";
+$vipLeft = static fn(int $a): int => max(0, (int)one('SELECT `vip_until` FROM `accounts` WHERE `id` = ?', [$a]) - time());
+$deliveredWithVip = static function (int $secondsLeft) use ($db): array {
+	$a = account();
+	$p = paidStripe($a, 'f_fullmoon');
+	$db->prepare('UPDATE `lunaris_founders` SET `delivered_at` = ? WHERE `payment_id` = ?')->execute([time() - 90 * 86400, $p['id']]); // the game delivered it
+	$db->prepare('UPDATE `lunaris_payments` SET `coins_credited` = 2700 WHERE `id` = ?')->execute([$p['id']]);
+	$db->prepare('UPDATE `accounts` SET `coins` = 2700, `vip_until` = ?, `vip_days_bought` = 30 WHERE `id` = ?')->execute([time() + $secondsLeft, $a]);
+	return [$a, payment((int)$p['id'])];
+};
+foreach ([[-60 * 86400, 0, 'its VIP ran out 60 days ago'], [40 * 86400, 30 * 86400, '40 days of VIP left'], [10 * 86400, 10 * 86400, '10 days of VIP left']] as $n => [$left, $want, $words]) {
+	[$a, $p] = $deliveredWithVip($left);
+	$dispute($p, 'dp_p5_6' . $n);
+	$taken = (int)one('SELECT `vip_taken` FROM `lunaris_founders` WHERE `payment_id` = ?', [$p['id']]);
+	$leftAfterTake = $vipLeft($a);
+	$close(payment((int)$p['id']), 'dp_p5_6' . $n, 'won');
+	$back = $vipLeft($a) - $leftAfterTake;
+	check(abs($taken - $want) <= 5 && abs($back - $want) <= 5 && (int)one('SELECT `vip_taken` FROM `lunaris_founders` WHERE `payment_id` = ?', [$p['id']]) === 0,
+		sprintf('a delivered Full Moon, %s: the chargeback takes %.1f days, the won dispute gives back %.1f (want %.1f)', $words, $taken / 86400, $back / 86400, $want / 86400));
+}
+
+echo "Astra 02 A-16, A-22, A-23: what another request holds is waited for, then seen\n";
+/**
+ * Another request holding rows (deploy/tests/p5_payments_holder.php: a second process and connection): its first
+ * statement takes the locks, then it waits $hold seconds, runs the rest and commits. Returns once the locks are held;
+ * the function it returns waits for the commit and says whether it came.
+ */
+$holder = static function (array $sql, float $hold = 1.5) use ($root, $tmp): callable {
+	$proc = proc_open([PHP_BINARY, $root . '/deploy/tests/p5_payments_holder.php'], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $tmp . '/holder.err', 'a']], $pipes);
+	fwrite($pipes[0], json_encode(['database' => SCRATCH, 'sql' => $sql, 'hold' => $hold]));
+	fclose($pipes[0]);
+	$said = trim((string)fgets($pipes[1]));
+	$finish = static function () use ($proc, $pipes, $tmp, &$said): bool {
+		$said .= ' ' . trim((string)stream_get_contents($pipes[1]));
+		fclose($pipes[1]);
+		$ok = proc_close($proc) === 0 && $said === 'locked committed';
+		if (!$ok) {
+			echo "  holder said \"{$said}\"" . (is_file($tmp . '/holder.err') ? ': ' . trim((string)file_get_contents($tmp . '/holder.err')) : '') . "\n";
+		}
+		return $ok;
+	};
+	if ($said !== 'locked') {
+		$finish();
+		return static fn(): bool => false;
+	}
+	return $finish;
+};
+
+$x1 = account();
+$q1 = order($x1, 'stripe', 'f_halfmoon');
+$q2 = order($x1, 'stripe', 'f_halfmoon');
+$done = $holder([ // the first payment's event: it holds the account while it adds its pack
+	"SELECT `id` FROM `accounts` WHERE `id` = {$x1} FOR UPDATE",
+	"INSERT INTO `lunaris_founders` (`account_id`, `payment_id`, `pack`, `name`, `coins`, `vip_days`, `deliver_after`, `created_at`) VALUES ({$x1}, {$q1['id']}, 'f_halfmoon', 'Half Moon', 1300, 0, 0, " . time() . ')',
+	"UPDATE `lunaris_payments` SET `status` = 'paid', `paid_at` = " . time() . " WHERE `id` = {$q1['id']}",
+]);
+$t = microtime(true);
+[, $result] = $completed($q2, 'pi_p5_a22_' . bin2hex(random_bytes(6)));
+$waited = microtime(true) - $t;
+check($done() && $waited >= 1.0 && $result === 'review' && payment((int)$q2['id'])['status'] === 'review'
+	&& (int)one('SELECT COUNT(*) FROM `lunaris_founders` WHERE `account_id` = ? AND `revoked` = 0', [$x1]) === 1,
+	sprintf("A-22: a second Half Moon paid while the first one's event held the account: it waits (%.1f s), sees that pack and goes to review (its old snapshot missed it: two packs)", $waited));
+
+$x2 = account();
+for ($i = 0; $i < 9; $i++) {
+	$db->prepare("UPDATE `lunaris_payments` SET `status` = 'cancelled' WHERE `id` = ?")->execute([order($x2, 'stripe', 'p250')['id']]);
+}
+$now = time();
+$done = $holder([ // another checkout of the account, making the 10th order of the hour
+	"SELECT `id` FROM `accounts` WHERE `id` = {$x2} FOR UPDATE",
+	"INSERT INTO `lunaris_payments` (`order_ref`, `account_id`, `provider`, `package_id`, `coins`, `amount_cents`, `currency`, `status`, `created_at`, `updated_at`)
+		VALUES ('LN-P5A23" . strtoupper(bin2hex(random_bytes(4))) . "', {$x2}, 'stripe', 'p250', 250, 999, " . $db->quote(Payments::currency()) . ", 'cancelled', {$now}, {$now})",
+]);
+$t = microtime(true);
+$refused = '';
+try {
+	Payments::createOrder($x2, 'a23@example.invalid', 'p250', 'stripe', '127.0.0.1');
+} catch (UserError $ex) {
+	$refused = $ex->getMessage();
+}
+$waited = microtime(true) - $t;
+check($done() && $waited >= 1.0 && str_contains($refused, 'You started too many payments in the last hour') && (int)one('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ?', [$x2]) === 10,
+	sprintf('A-23: 9 checkouts this hour and another request making the 10th: this one waits for it (%.1f s) and is refused (it counted 9 and made an 11th)', $waited));
+
+$x3 = account();
+$p16 = paidStripe($x3, 'p250');
+setCoins($x3, 0);
+$done = $holder([ // a chargeback of spent Lunari being saved: it holds the payment, then bans and marks it
+	"SELECT `id` FROM `lunaris_payments` WHERE `id` = {$p16['id']} FOR UPDATE",
+	"INSERT INTO `account_bans` (`account_id`, `reason`, `banned_at`, `expires_at`, `banned_by`) VALUES ({$x3}, " . $db->quote(Payments::LOCK_REASON) . ', ' . time() . ', 0, ' . GOD . ')',
+	"UPDATE `lunaris_payments` SET `status` = 'chargeback', `locked` = 1 WHERE `id` = {$p16['id']}",
+]);
+$t = microtime(true);
+Payments::adminUnlock($x3, ADMIN);
+$waited = microtime(true) - $t;
+check($done() && $waited >= 1.0 && !locked($x3) && $bans($x3) === 0 && (int)one('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `locked` = 1', [$x3]) === 0,
+	sprintf('A-16: an admin unlocks while a chargeback that locks is being saved: the unlock waits for it (%.1f s) and lifts that lock too (it left a ban no payment held)', $waited));
 
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";

@@ -4,7 +4,8 @@
 --   its outfits (both addons) and mounts to every character of the account, at the character's login;
 --   the Founder mark when others look at the character (data/scripts/eventcallbacks/player/on_look.lua).
 -- A pack refunded or charged back on the website (revoked = 1) loses its outfits, mounts and mark again at the next
--- login (the website takes the Lunari back). Cyclopedia titles are hard-coded in the engine, so the mark is look text.
+-- login (the website takes the Lunari back, and the VIP time it took is kept in vip_taken for a won dispute to give
+-- back: owner D80). Cyclopedia titles are hard-coded in the engine, so the mark is look text.
 Founder = {
 	kvItems = "founder-items", -- per character: ids of the packs whose items this character got ("3,7")
 	kvName = "founder-name", -- per character: the best pack's name, for the look text
@@ -23,6 +24,7 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_founders` (
 	`deliver_after` INT UNSIGNED NOT NULL,
 	`delivered_at` INT UNSIGNED NOT NULL DEFAULT 0,
 	`revoked` TINYINT(1) NOT NULL DEFAULT 0,
+	`vip_taken` INT UNSIGNED NOT NULL DEFAULT 0,
 	`created_at` INT UNSIGNED NOT NULL,
 	PRIMARY KEY (`id`),
 	UNIQUE KEY `payment` (`payment_id`),

@@ -18,6 +18,8 @@
  * a refund made or marked in the admin panel never locks: the admin chose it. One ban per account, and every payment
  * that still misses spent coins is marked `locked`: a won dispute (or an admin's own refund) releases its payment, and
  * the ban goes when no payment of the account holds it any more. An admin's unlock releases them all for good.
+ * `refund_short` is what a payment's refunds still miss and nobody forgave: an admin's unlock or own refund clears it
+ * (the ledger keeps the history), and a won dispute keeps the lock while it is above 0 (Astra 02 A-05, A-15).
  *
  * Canary reads accounts.coins from the database on every store action (Account::getCoins), so crediting while the
  * player is online is safe. Canary's own coin updates are one locked step since our engine fix h01 (Astra 02 X-01):
@@ -54,7 +56,7 @@ class SchemaBehind extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 5; // 5: accounts.vip_days_bought (D78, loyalty)
+	public const SCHEMA_VERSION = 6; // 5: accounts.vip_days_bought (D78, loyalty); 6: lunaris_founders.vip_taken (D80)
 	// the reason the game shows a locked account at login (refunds lock too since 2026-10-04); a lock made with the old
 	// wording still counts and is lifted the same way, and the bans page hides both (system/pages/bans.php)
 	public const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
@@ -166,6 +168,9 @@ final class Payments
 			UNIQUE KEY `payment` (`payment_id`),
 			KEY `account` (`account_id`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+		// the VIP time (seconds) a refund or chargeback really took from a delivered pack, which a won dispute gives back
+		// (owner D80: exactly what was taken, nothing when the pack's VIP had run out)
+		"ALTER TABLE `lunaris_founders` ADD COLUMN IF NOT EXISTS `vip_taken` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `revoked`",
 	];
 
 	// ------------------------------------------------------------------------------------------------------------
@@ -399,34 +404,46 @@ final class Payments
 			throw new UserError('This account is locked because of a reversed or refunded payment. Please contact support.');
 		}
 		$db = self::db();
-		if ($package['founder']) {
-			if (!self::founderOnSale()) {
-				throw new UserError('Founder packs were only sold until the launch, and they never come back.');
-			}
-			$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `package_id` = ?
-				AND (`status` IN ('paid', 'review') OR (`status` = 'pending' AND `created_at` > ?))");
-			$stmt->execute([$accountId, $package['id'], time() - 3600]);
-			if ((int)$stmt->fetchColumn() > 0) {
-				throw new UserError("This account already has the {$package['name']} Founder pack (or a payment for it is still open).");
-			}
+		if ($package['founder'] && !self::founderOnSale()) {
+			throw new UserError('Founder packs were only sold until the launch, and they never come back.');
 		}
-		$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ? AND `status` = 'pending'");
-		$stmt->execute([$accountId, time() - 3600]);
-		if ((int)$stmt->fetchColumn() >= self::MAX_PENDING_PER_HOUR) {
-			throw new UserError('You have too many unfinished payments from the last hour. Please try again later.');
-		}
-		// "cancel" frees a place under that cap, so a script could start checkouts without end (each one a provider call)
-		$stmt = $db->prepare('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ?');
-		$stmt->execute([$accountId, time() - 3600]);
-		if ((int)$stmt->fetchColumn() >= self::MAX_ORDERS_PER_HOUR) {
-			throw new UserError('You started too many payments in the last hour. Please try again later.');
-		}
-
+		// the limits below and the new order in one short transaction behind the account's row lock, so two requests at
+		// once can't both pass them (Astra 02 A-23); the provider is called after the commit, never inside it. (The lock
+		// comes first: the counts' snapshot is taken after it, so they see what the other request committed.)
 		$ref = 'LN-' . strtoupper(bin2hex(random_bytes(8)));
-		$now = time();
-		$db->prepare('INSERT INTO `lunaris_payments` (`order_ref`, `account_id`, `provider`, `package_id`, `coins`, `amount_cents`, `currency`, `sandbox`, `email`, `ip`, `created_at`, `updated_at`)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-			->execute([$ref, $accountId, $providerName, $packageId, $package['total'], $package['cents'], self::currency(), self::isSandbox() ? 1 : 0, $email, $ip, $now, $now]);
+		$db->beginTransaction();
+		try {
+			self::balance($accountId, true);
+			if ($package['founder']) {
+				$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `package_id` = ?
+					AND (`status` IN ('paid', 'review') OR (`status` = 'pending' AND `created_at` > ?))");
+				$stmt->execute([$accountId, $package['id'], time() - 3600]);
+				if ((int)$stmt->fetchColumn() > 0) {
+					throw new UserError("This account already has the {$package['name']} Founder pack (or a payment for it is still open).");
+				}
+			}
+			$stmt = $db->prepare("SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ? AND `status` = 'pending'");
+			$stmt->execute([$accountId, time() - 3600]);
+			if ((int)$stmt->fetchColumn() >= self::MAX_PENDING_PER_HOUR) {
+				throw new UserError('You have too many unfinished payments from the last hour. Please try again later.');
+			}
+			// "cancel" frees a place under that cap, so a script could start checkouts without end (each one a provider call)
+			$stmt = $db->prepare('SELECT COUNT(*) FROM `lunaris_payments` WHERE `account_id` = ? AND `created_at` > ?');
+			$stmt->execute([$accountId, time() - 3600]);
+			if ((int)$stmt->fetchColumn() >= self::MAX_ORDERS_PER_HOUR) {
+				throw new UserError('You started too many payments in the last hour. Please try again later.');
+			}
+			$now = time();
+			$db->prepare('INSERT INTO `lunaris_payments` (`order_ref`, `account_id`, `provider`, `package_id`, `coins`, `amount_cents`, `currency`, `sandbox`, `email`, `ip`, `created_at`, `updated_at`)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+				->execute([$ref, $accountId, $providerName, $packageId, $package['total'], $package['cents'], self::currency(), self::isSandbox() ? 1 : 0, $email, $ip, $now, $now]);
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $e;
+		}
 		$payment = self::paymentByRef($ref);
 
 		$return = getLink('coins/return') . '?order=' . $ref;
@@ -641,10 +658,10 @@ final class Payments
 					// each pack once per account (the Founder page says so; Astra 02 A-10, owner D79): a second paid copy, from a
 					// checkout left open, is held for review instead of delivered, and support refunds it in Admin > Payments.
 					// The account row is locked first, so two payments of the same account settle one after the other.
+					// The check is a locking read: a plain one would see the snapshot this transaction took at its first read
+					// (REPEATABLE READ), not a pack the other payment committed while this one waited (Astra 02 A-22).
 					self::balance($account, true);
-					$stmt = self::db()->prepare('SELECT `payment_id` FROM `lunaris_founders` WHERE `account_id` = ? AND `pack` = ? AND `revoked` = 0 AND `payment_id` <> ? LIMIT 1');
-					$stmt->execute([$account, $p['package_id'], $id]);
-					$first = $stmt->fetchColumn();
+					$first = self::otherActivePack($account, (string)$p['package_id'], $id);
 					if ($first !== false) {
 						self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'review', `paid_at` = ?, `note` = ?, `updated_at` = ? WHERE `id` = ?")
 							->execute([time(), "a second {$pack['name']} Founder pack (the account has payment {$first}'s): refund this one", time(), $id]);
@@ -674,8 +691,11 @@ final class Payments
 				}
 				if ($credited === 0) {
 					if ($pack !== null && self::founderRow($id) !== null) {
+						// during an open dispute the payment stays 'chargeback', as a credited one does below, so the won
+						// dispute still finds its dispute and gives the pack back (Astra 02 A-14)
+						$status = $p['status'] === 'chargeback' ? 'chargeback' : ($full ? 'refunded' : 'part_refunded');
 						self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `updated_at` = ? WHERE `id` = ?')
-							->execute([$full ? 'refunded' : 'part_refunded', $refunded, time(), $id]);
+							->execute([$status, $refunded, time(), $id]);
 						// a part refund: the game holds back the refunded share of the pack's Lunari at the delivery (founder.lua;
 						// Astra 02 A-06, owner D79), the rule after a delivery
 						return ['refunded', $full ? 'Founder pack cancelled before delivery' : 'part refunded before delivery: the pack comes without the refunded share of its Lunari'];
@@ -709,7 +729,8 @@ final class Payments
 				// have come first
 				$locked = (int)$p['locked'];
 				$lock = '';
-				if (!empty($event['approved'])) {
+				$approved = !empty($event['approved']);
+				if ($approved) {
 					if ($locked === 1) {
 						$locked = 0;
 						$lock = ', lock lifted (an admin refund)' . self::releaseLock($account, $id);
@@ -719,9 +740,12 @@ final class Payments
 					$locked = max($locked, $holds);
 					$lock = ", account {$words}";
 				}
+				// what the refunds still miss: the admin's own refund forgives its own and the earlier ones (the ledger keeps
+				// what was already spent), the provider's adds to it (Astra 02 A-15)
+				$owed = $approved ? 0 : (int)$p['refund_short'] + $short;
 				$status = $p['status'] === 'chargeback' ? 'chargeback' : ($refunded >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded');
-				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
-					->execute([$status, $refunded, max(0, $take), $short, $locked, time(), $id]);
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refunded_cents` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = ?, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, $refunded, max(0, $take), $owed, $locked, time(), $id]);
 				return ['refunded', sprintf('-%d coins%s', max(0, $take), $short > 0 ? ", {$short} already spent" : '') . $lock];
 
 			case 'dispute':
@@ -736,9 +760,17 @@ final class Payments
 					}
 				}
 				if ($credited === 0) {
-					// not credited yet (Astra 02 A-04): it waits until it is (a payment in review has nothing to take back)
+					// not credited yet (Astra 02 A-04): it waits until it is
 					if (in_array($p['status'], ['pending', 'cancelled', 'expired', 'failed'], true)) {
 						return ['retry', 'dispute before the payment was credited: it waits for the payment'];
+					}
+					// held for review (a second pack, an amount that did not match) when the bank took the money back:
+					// nothing to take, but the dispute is kept, so a later payment event delivers nothing and the panel no
+					// longer refunds it; a won dispute puts it back in review (Astra 02 A-13)
+					if ($p['status'] === 'review') {
+						self::db()->prepare("UPDATE `lunaris_payments` SET `status` = 'chargeback', `note` = ?, `updated_at` = ? WHERE `id` = ?")
+							->execute([substr('disputed while in review: ' . $p['note'], 0, 255), time(), $id]);
+						return ['charged_back', 'disputed while in review: nothing was credited'];
 					}
 					return ['ignored', 'nothing was credited'];
 				}
@@ -760,8 +792,10 @@ final class Payments
 
 			case 'dispute_won':
 				if ((int)$p['dispute_coins'] === 0 && $p['status'] !== 'chargeback') {
-					// closed in our favour before its dispute arrived (out of order, Astra 02 A-04): it waits for the dispute
-					$stmt = self::db()->prepare("SELECT 1 FROM `lunaris_payment_events` WHERE `payment_id` = ? AND `action` = 'dispute' LIMIT 1");
+					// closed in our favour before its dispute arrived (out of order, Astra 02 A-04): it waits for the dispute.
+					// Only a dispute that applied counts, not a delivery of one that waited: those leave a row of their own
+					// (`recordProblem`, result 'retry' or 'error'; Astra 02 A-12)
+					$stmt = self::db()->prepare("SELECT 1 FROM `lunaris_payment_events` WHERE `payment_id` = ? AND `action` = 'dispute' AND `result` NOT IN ('retry', 'error') LIMIT 1");
 					$stmt->execute([$id]);
 					return $stmt->fetchColumn() ? ['ignored', 'no dispute to undo'] : ['retry', 'closed before its dispute arrived: it waits for the dispute'];
 				}
@@ -777,9 +811,10 @@ final class Payments
 						sprintf('Payment %s dispute closed in your favor: %s Lunari back', $ref, number_format($back)));
 				}
 				$refundShort = max(0, $refundNew - $recovered);
-				// the Lunari this payment's refunds still miss: that refund's, and an earlier refund's while it still holds the
-				// lock (Astra 02 A-05: a won dispute lifted that one too; an admin's unlock forgives it, locked = 0)
-				$owed = $refundShort + ((int)$p['locked'] === 1 ? (int)$p['refund_short'] : 0);
+				// the Lunari this payment's refunds still miss: that refund's, and what earlier refunds missed unless an admin
+				// forgave it (Astra 02 A-05: a won dispute lifted that lock too; A-15: refund_short counts only what nobody
+				// forgave, so a later dispute no longer revives it)
+				$owed = $refundShort + (int)$p['refund_short'];
 				$lock = '';
 				$locked = 0;
 				if ($owed > 0) {
@@ -792,13 +827,26 @@ final class Payments
 					// refund's): it stays while another one holds it (its own won dispute, or an admin, releases that)
 					$lock = self::releaseLock($account, $id);
 				}
-				if ($pack !== null && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
-					self::setFounderRevoked($id, false); // the pack is theirs again
-				}
 				$status = (int)$p['refunded_cents'] > 0 ? ((int)$p['refunded_cents'] >= (int)$p['amount_cents'] ? 'refunded' : 'part_refunded') : 'paid';
-				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = `refund_short` + ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
-					->execute([$status, $refundNew, $refundShort, $locked, time(), $id]);
-				return ['dispute_won', "+{$back} coins back" . ($refundNew > 0 ? ", {$refundNew} stay taken for the refund" : '') . $lock];
+				$note = $p['note'];
+				$hasPack = $pack !== null && self::founderRow($id) !== null;
+				if ($credited === 0 && !$hasPack) {
+					// nothing was ever credited and there is no pack: it was held for review when the dispute came (A-13)
+					$status = 'review';
+				} elseif ($hasPack && (int)$p['refunded_cents'] < (int)$p['amount_cents']) {
+					// the pack is theirs again, unless the account bought it again meanwhile: each pack once per account, so
+					// this payment goes to review and support refunds one of the two (Astra 02 A-21)
+					$other = self::otherActivePack($account, (string)$p['package_id'], $id);
+					if ($other === false) {
+						self::setFounderRevoked($id, false);
+					} else {
+						$status = 'review';
+						$note = "dispute won, but the account bought this pack again (payment {$other}): refund one of them";
+					}
+				}
+				self::db()->prepare('UPDATE `lunaris_payments` SET `status` = ?, `note` = ?, `refund_coins` = `refund_coins` + ?, `refund_short` = ?, `dispute_coins` = 0, `dispute_short` = 0, `locked` = ?, `updated_at` = ? WHERE `id` = ?')
+					->execute([$status, substr($note, 0, 255), $refundNew, $owed, $locked, time(), $id]);
+				return ['dispute_won', "+{$back} coins back" . ($refundNew > 0 ? ", {$refundNew} stay taken for the refund" : '') . ($status === 'review' ? ', back in review' : '') . $lock];
 
 			case 'failed':
 			case 'expired':
@@ -898,6 +946,18 @@ final class Payments
 		return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
 	}
 
+	/**
+	 * The payment id of another payment's copy of this pack that the account still has, or false. A locking read, so it
+	 * sees a copy another transaction committed after this one's snapshot (Astra 02 A-22).
+	 */
+	private static function otherActivePack(int $accountId, string $pack, int $paymentId): int|false
+	{
+		$stmt = self::db()->prepare('SELECT `payment_id` FROM `lunaris_founders` WHERE `account_id` = ? AND `pack` = ? AND `revoked` = 0 AND `payment_id` <> ? LIMIT 1 FOR UPDATE');
+		$stmt->execute([$accountId, $pack, $paymentId]);
+		$other = $stmt->fetchColumn();
+		return $other === false ? false : (int)$other;
+	}
+
 	/** Records a bought Founder pack for the game to deliver from the launch (mounts "145,146", outfits "male/female;..."). */
 	private static function addFounder(array $payment, array $pack): void
 	{
@@ -909,8 +969,11 @@ final class Payments
 	}
 
 	/**
-	 * Cancels (or restores) a pack; a delivered pack's VIP days go (or come back) with it, and so do the VIP days bought
+	 * Cancels (or restores) a pack; a delivered pack's VIP goes (or comes back) with it, and so do the VIP days bought
 	 * that count for loyalty (D78; the game added them at the delivery, founder.lua). The game handles the items.
+	 * Owner D80 (Astra 02 question 6): the cancel takes the pack's days or what is left of the account's VIP if less, and
+	 * keeps that (`vip_taken`); a won dispute gives back exactly that, so a pack whose VIP had run out gets nothing back
+	 * (it gave 30 fresh days before).
 	 */
 	private static function setFounderRevoked(int $paymentId, bool $revoked): void
 	{
@@ -920,16 +983,24 @@ final class Payments
 		}
 		self::db()->prepare('UPDATE `lunaris_founders` SET `revoked` = ? WHERE `payment_id` = ?')->execute([$revoked ? 1 : 0, $paymentId]);
 		if ((int)$row['delivered_at'] > 0 && (int)$row['vip_days'] > 0) {
-			$seconds = (int)$row['vip_days'] * 86400;
-			$sql = $revoked
-				? 'UPDATE `accounts` SET `vip_until` = GREATEST(0, CAST(`vip_until` AS SIGNED) - ?) WHERE `id` = ?'
-				: 'UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?';
-			self::db()->prepare($sql)->execute([$seconds, $row['account_id']]);
-			$sql = $revoked
-				? 'UPDATE `accounts` SET `vip_days_bought` = GREATEST(0, CAST(`vip_days_bought` AS SIGNED) - ?) WHERE `id` = ?'
-				: 'UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + ? WHERE `id` = ?';
-			self::db()->prepare($sql)->execute([(int)$row['vip_days'], $row['account_id']]);
-			self::record((int)$row['account_id'], 0, $paymentId, 'founder', ($revoked ? 'removed ' : 'gave back ') . $row['vip_days'] . " days of VIP ({$row['name']} Founder pack)", null, '', false);
+			$account = (int)$row['account_id'];
+			if ($revoked) {
+				$stmt = self::db()->prepare('SELECT `vip_until` FROM `accounts` WHERE `id` = ? FOR UPDATE');
+				$stmt->execute([$account]);
+				$seconds = min((int)$row['vip_days'] * 86400, max(0, (int)$stmt->fetchColumn() - time()));
+				self::db()->prepare('UPDATE `accounts` SET `vip_until` = `vip_until` - ? WHERE `id` = ?')->execute([$seconds, $account]);
+				self::db()->prepare('UPDATE `lunaris_founders` SET `vip_taken` = ? WHERE `payment_id` = ?')->execute([$seconds, $paymentId]);
+				self::db()->prepare('UPDATE `accounts` SET `vip_days_bought` = GREATEST(0, CAST(`vip_days_bought` AS SIGNED) - ?) WHERE `id` = ?')->execute([(int)$row['vip_days'], $account]);
+			} else {
+				$seconds = (int)$row['vip_taken'];
+				if ($seconds > 0) {
+					self::db()->prepare('UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?')->execute([$seconds, $account]);
+				}
+				self::db()->prepare('UPDATE `lunaris_founders` SET `vip_taken` = 0 WHERE `payment_id` = ?')->execute([$paymentId]);
+				self::db()->prepare('UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + ? WHERE `id` = ?')->execute([(int)$row['vip_days'], $account]);
+			}
+			$time = $seconds >= 86400 ? round($seconds / 86400, 1) . ' days' : round($seconds / 3600, 1) . ' hours';
+			self::record($account, 0, $paymentId, 'founder', ($revoked ? 'removed ' : 'gave back ') . "{$time} of VIP ({$row['name']} Founder pack)", null, '', false);
 		}
 	}
 
@@ -1123,12 +1194,30 @@ final class Payments
 		return $row !== null && !(int)$row['revoked'];
 	}
 
+	/**
+	 * Lifts the payment lock for good: the ban goes, no payment holds it, and what their refunds still missed is forgiven
+	 * (Astra 02 A-15). One transaction that locks the account's payments first, the order an event takes, so a refund or
+	 * dispute landing at the same moment comes wholly before or after it (A-16: it could keep a ban no payment held).
+	 */
 	public static function adminUnlock(int $accountId, int $adminId): void
 	{
-		self::unlockAccount($accountId);
-		self::db()->prepare('UPDATE `lunaris_payments` SET `locked` = 0, `updated_at` = ? WHERE `account_id` = ? AND `locked` = 1')->execute([time(), $accountId]);
-		self::db()->prepare("INSERT INTO `lunaris_coin_ledger` (`account_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, 0, ?, 'unlock', 'payment lock lifted', ?, ?)")
-			->execute([$accountId, self::balance($accountId), $adminId, time()]);
+		$db = self::db();
+		$db->beginTransaction();
+		try {
+			$stmt = $db->prepare('SELECT `id` FROM `lunaris_payments` WHERE `account_id` = ? FOR UPDATE');
+			$stmt->execute([$accountId]);
+			$stmt->fetchAll();
+			self::unlockAccount($accountId);
+			$db->prepare('UPDATE `lunaris_payments` SET `locked` = 0, `refund_short` = 0, `updated_at` = ? WHERE `account_id` = ? AND (`locked` = 1 OR `refund_short` > 0)')->execute([time(), $accountId]);
+			$db->prepare("INSERT INTO `lunaris_coin_ledger` (`account_id`, `coins`, `balance_after`, `reason`, `note`, `admin_account_id`, `created_at`) VALUES (?, 0, ?, 'unlock', 'payment lock lifted', ?, ?)")
+				->execute([$accountId, self::balance($accountId), $adminId, time()]);
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $e;
+		}
 		self::log("admin {$adminId}: unlocked account {$accountId}");
 	}
 
