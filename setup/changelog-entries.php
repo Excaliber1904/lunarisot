@@ -241,6 +241,9 @@ return [
 	// sources: LAUNCH-PLAN Phase 5 row "In-game name rules" (D77, owner 2026-10-04)
 	'name-rules-game' => ['area' => 'Store and VIP', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-04', 'text' => 'The Store\'s Name Change and hireling names follow the website\'s name rules, and a changed name stays reserved for 90 days.', 'commit' => 'e3d9f6d3', 'test' => 'p2_name_rules_store.ps1, p5_name_rules_game.php'],
 
+	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 4); PATCHES "Our own engine build" g01-g05, "VIP and Loyalty v2 step 4, the Lua half"
+	'vip-perks-engine' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-05', 'text' => 'VIP also gives +8% weapon proficiency, 20% shorter Gift of Life and Avatar cooldowns, imbuements paused in protection zones, and first place in the login queue.', 'commit' => 'f3f5a16b, 660009e6', 'test' => 'p2_vip_engine.ps1, p2_vip_engine_queue.ps1, p5_vip_loyalty_page.php'],
+
 	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 2); PATCHES "The VIP perks built in Lua"
 	'vip-perks-lua' => ['area' => 'Store and VIP', 'type' => 'added', 'where' => 'server', 'date' => '2026-10-05', 'text' => 'VIP also gives +2.5% critical hit chance, 25% more damage from your familiar, and Full Protection at Henricus: all seven blessings, without the surcharge.', 'commit' => '04039044', 'test' => 'p2_vip_perks.ps1'],
 
@@ -297,6 +300,9 @@ return [
 	'server-rules' => ['area' => 'Fair Play', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-03', 'text' => 'Server Rules in plain words: at most 2 characters online, what the Helper may do, and how to report.', 'commit' => '2c5e5626, 4447aec1', 'test' => 'p5_rules_page.php (24 checks)'],
 
 	// ===================================================================== World
+
+	// sources: PATCHES "Our own engine build" g06 (tracker findings (31), (32); decided for the owner while delegated, to confirm)
+	'loyalty-texts' => ['area' => 'World', 'type' => 'fixed', 'where' => 'server', 'date' => '2026-10-05', 'text' => 'The Tibia Loyalist badges come in their right order, and looking at yourself says "an" before a title like Eclipse Sage.', 'commit' => 'f3f5a16b', 'test' => 'p2_vip_engine_badges.ps1, p2_vip_engine.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 1 row "World type"; D2; PATCHES worldType row
 	'optional-pvp' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'LunarisOT is an Optional PvP world: no player killing outside the arenas, and no skulls.', 'commit' => '6a5bcfbf', 'test' => 'p1_world_type'],

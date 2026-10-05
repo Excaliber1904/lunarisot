@@ -241,7 +241,8 @@ RubinOT (researched the same day, rubinot.com.br/vip):
 5. **`g05-vip-login-queue.diff`:** `WaitingList::clientLogin`: VIP ahead of non-VIP; within each group the order stays as
    it is.
 
-6. **Found in step 1, for the owner's OK first** (tracker findings (31), (32)): `g06-loyalty-texts.diff`:
+6. **Found in step 1, for the owner's OK first** (tracker findings (31), (32); built 2026-10-05, the recommended "fix
+   both" taken for the owner while delegated, to confirm): `g06-loyalty-texts.diff`:
    `PlayerBadge::loyalty` and `accountAge` take `uint16_t` (the Tibia Loyalist amounts 1000 and 5000 are cut to 232 and
    136 today, so Grade 3 comes before Grade 2); the self-look text gets "an" before a vowel ("You are an Eclipse
    Sage."), as the text others see already does.
@@ -327,7 +328,7 @@ blobs), then the tracker.
 | 1 | Loyalty v2 in the game (3.1 game side, 3.2) + its bot test: **done** 2026-10-04 (fe13b680; `p2_loyalty_v2` 33/33), with the website's loyalty facts (3.5 "Done early") | restart | 2 h |
 | 2 | VIP perks in Lua (3.3) + tests: **done** 2026-10-05 (04039044; `p2_vip_perks` 19/19; Server Info and `!serverinfo` list them, and Server Info's "nothing you can't earn" lines went: the owner words the new VIP line) | restart | 2-3 h |
 | 3 | The website (3.5) + tests, page-check, crawl: **done** 2026-10-05 (d205ea77; `p5_vip_loyalty_page` 39/39; the VIP line on the page waits for the owner's OK) | no | 3-4 h |
-| 4 | The engine (3.4): five diffs, build, in-game tests, soak test: **its own chat**, prompt `deploy/VIP-ENGINE-CHAT-PROMPT.md` (written 2026-10-05) | build + restart | 4-6 h |
+| 4 | The engine (3.4): five diffs, build, in-game tests, soak test: **done** 2026-10-05 in its own chat (`deploy/VIP-ENGINE-CHAT-PROMPT.md`): g01-g06 in our build (62 diffs; f3f5a16b), `p2_vip_engine` 19/19, `p2_vip_engine_badges` 3/3, `p2_vip_engine_queue` 7/7; the page, the Store, `!serverinfo`, the client hint and the facts list the four perks; g06 decided for the owner while delegated (to confirm). Found: Canary's `/reload config` empties the settings read once at startup (tracker) | build + restart | 4-6 h |
 | 5 | Texts and records (3.6), `check-facts`, final crawl | no | 1-2 h |
 
 - **Why this order:** Steps 1-3 give the full loyalty system, the Lua perks and the page without engine risk. Step 4
