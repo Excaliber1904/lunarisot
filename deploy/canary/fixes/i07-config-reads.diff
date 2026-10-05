@@ -1,0 +1,121 @@
+diff --git a/src/config/configmanager.cpp b/src/config/configmanager.cpp
+index cbc3956..73d7350 100644
+--- a/src/config/configmanager.cpp
++++ b/src/config/configmanager.cpp
+@@ -407,10 +407,7 @@ bool ConfigManager::load() {
+ }
+ 
+ bool ConfigManager::reload() {
+-	m_configString.clear();
+-	m_configInteger.clear();
+-	m_configBoolean.clear();
+-	m_configFloat.clear();
++	// TibiaOT (P0-E2, i07): no getter caches to clear any more; load() writes the new values into configs
+ 	const bool result = load();
+ 	if (transformToSHA1(getString(SERVER_MOTD)) != g_game().getMotdHash()) {
+ 		g_game().incrementMotdNum();
+@@ -475,15 +472,9 @@ float ConfigManager::loadFloatConfig(lua_State* L, const ConfigKey_t &key, const
+ }
+ 
+ const std::string &ConfigManager::getString(const ConfigKey_t &key, const std::source_location &location /*= std::source_location::current()*/) const {
+-	auto itCache = m_configString.find(key);
+-	if (itCache != m_configString.end()) {
+-		return itCache->second;
+-	}
+-
+ 	auto it = configs.find(key);
+ 	if (it != configs.end()) {
+ 		if (const auto* value = std::get_if<std::string>(&it->second)) {
+-			m_configString[key] = *value;
+ 			return *value;
+ 		}
+ 	}
+@@ -494,17 +485,10 @@ const std::string &ConfigManager::getString(const ConfigKey_t &key, const std::s
+ }
+ 
+ int32_t ConfigManager::getNumber(const ConfigKey_t &key, const std::source_location &location /*= std::source_location::current()*/) const {
+-	auto itCache = m_configInteger.find(key);
+-	if (itCache != m_configInteger.end()) {
+-		return itCache->second;
+-	}
+-
+ 	auto it = configs.find(key);
+ 	if (it != configs.end()) {
+-		if (std::holds_alternative<int32_t>(it->second)) {
+-			const auto value = std::get<int32_t>(it->second);
+-			m_configInteger[key] = value;
+-			return value;
++		if (const auto* value = std::get_if<int32_t>(&it->second)) {
++			return *value;
+ 		}
+ 	}
+ 
+@@ -513,17 +497,10 @@ int32_t ConfigManager::getNumber(const ConfigKey_t &key, const std::source_locat
+ }
+ 
+ bool ConfigManager::getBoolean(const ConfigKey_t &key, const std::source_location &location /*= std::source_location::current()*/) const {
+-	auto itCache = m_configBoolean.find(key);
+-	if (itCache != m_configBoolean.end()) {
+-		return itCache->second;
+-	}
+-
+ 	auto it = configs.find(key);
+ 	if (it != configs.end()) {
+-		if (std::holds_alternative<bool>(it->second)) {
+-			const auto value = std::get<bool>(it->second);
+-			m_configBoolean[key] = value;
+-			return value;
++		if (const auto* value = std::get_if<bool>(&it->second)) {
++			return *value;
+ 		}
+ 	}
+ 
+@@ -532,17 +509,10 @@ bool ConfigManager::getBoolean(const ConfigKey_t &key, const std::source_locatio
+ }
+ 
+ float ConfigManager::getFloat(const ConfigKey_t &key, const std::source_location &location /*= std::source_location::current()*/) const {
+-	auto itCache = m_configFloat.find(key);
+-	if (itCache != m_configFloat.end()) {
+-		return itCache->second;
+-	}
+-
+ 	auto it = configs.find(key);
+ 	if (it != configs.end()) {
+-		if (std::holds_alternative<float>(it->second)) {
+-			const auto value = std::get<float>(it->second);
+-			m_configFloat[key] = value;
+-			return value;
++		if (const auto* value = std::get_if<float>(&it->second)) {
++			return *value;
+ 		}
+ 	}
+ 
+@@ -551,6 +521,9 @@ float ConfigManager::getFloat(const ConfigKey_t &key, const std::source_location
+ }
+ 
+ void ConfigManager::loadLuaOTCFeatures(lua_State* L) {
++	// TibiaOT (P0-E2, i07): a reload fills the lists again from config.lua (it appended the same flags once more)
++	enabledFeaturesOTC.clear();
++	disabledFeaturesOTC.clear();
+ 	lua_getglobal(L, "OTCRFeatures");
+ 	if (!lua_istable(L, -1)) {
+ 		// Temp to avoid a bug in OTC if the "OTCRFeatures" array is not declared in config.lua.
+diff --git a/src/config/configmanager.hpp b/src/config/configmanager.hpp
+index 8c1e90a..9617f42 100644
+--- a/src/config/configmanager.hpp
++++ b/src/config/configmanager.hpp
+@@ -45,11 +45,9 @@ public:
+ 	OTCFeatures getDisabledFeaturesOTC() const;
+ 
+ private:
+-	mutable std::unordered_map<ConfigKey_t, std::string> m_configString;
+-	mutable std::unordered_map<ConfigKey_t, bool> m_configBoolean;
+-	mutable std::unordered_map<ConfigKey_t, int32_t> m_configInteger;
+-	mutable std::unordered_map<ConfigKey_t, float> m_configFloat;
+-
++	// TibiaOT (P0-E2, i07): the getters only read this map (load() fills it before the network threads start). Four
++	// caches were filled on first use by the const getters, also on the network thread, with no lock: two first uses
++	// at once, or a reload's clear, could break a map in use (undefined behaviour, at worst a crash)
+ 	std::unordered_map<ConfigKey_t, ConfigValue> configs;
+ 	std::string loadStringConfig(lua_State* L, const ConfigKey_t &key, const char* identifier, const std::string &defaultValue);
+ 	int32_t loadIntConfig(lua_State* L, const ConfigKey_t &key, const char* identifier, const int32_t &defaultValue);
