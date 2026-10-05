@@ -12,8 +12,14 @@ defined('MYAAC') or die('Direct access not allowed!');
 
 require __DIR__ . '/base.php';
 
+// TibiaOT (Astra review 03, A-05): only the Guild Manager's form (a POST, checked for its token by base.php) changes
+// ranks. csrfProtect() lets every GET through, so a link carrying the rank fields changed them for the owner who opened it
+if(!isRequestMethod('post')) {
+	$errors[] = 'Please change the ranks with the form in the Guild Manager.';
+}
+
 $guild_name = isset($_REQUEST['guild']) ? urldecode($_REQUEST['guild']) : null;
-if(!Validator::guildName($guild_name)) {
+if(empty($errors) && !Validator::guildName($guild_name)) {
 	$errors[] = Validator::getLastError();
 }
 
@@ -44,8 +50,8 @@ if(empty($errors)) {
 		if($guild_leader) {
 			foreach($rank_list as $rank) {
 				$rank_id = $rank->getId();
-				$name = $_REQUEST[$rank_id.'_name'];
-				$level = (int) $_REQUEST[$rank_id.'_level'];
+				$name = (string)($_POST[$rank_id.'_name'] ?? ''); // TibiaOT (A-05): from the form only
+				$level = (int)($_POST[$rank_id.'_level'] ?? 0);
 				if(Validator::rankName($name)) {
 					$rank->setName($name);
 				}

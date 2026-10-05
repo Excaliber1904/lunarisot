@@ -333,5 +333,51 @@ check(str_contains($mail, '<p>The link works for 24 hours.</p>') && str_contains
 $boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
 check(str_contains($boot, "add_column_if_missing(\$pdo, 'accounts', 'email_code_time', \"INT(11) NOT NULL DEFAULT 0 AFTER `email_code`\");"), 'A-04: the bootstrap adds accounts.email_code_time (the VPS gets it from install.sh)');
 
+// ---- A-05: guild ranks and nicks change only through their forms (POST with the token), never through a link ----
+$setFlags(0); // a player
+$charId = (int)$live->query("SELECT `id` FROM `players` WHERE `account_id` = $bot ORDER BY `id` LIMIT 1")->fetchColumn();
+$guildName = 'Astra Probe ' . ucfirst(substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6));
+$live->prepare('INSERT INTO `guilds` (`name`, `ownerid`, `creationdata`) VALUES (?, ?, ?)')->execute([$guildName, $charId, time()]);
+$guildId = (int)$live->lastInsertId();
+register_shutdown_function(static function () use ($live, $guildId): void {
+	$live->exec("DELETE FROM `guild_membership` WHERE `guild_id` = $guildId");
+	$live->exec("DELETE FROM `guild_ranks` WHERE `guild_id` = $guildId");
+	$live->exec("DELETE FROM `guilds` WHERE `id` = $guildId");
+	echo "The test guild removed.\n";
+});
+$ranks = $live->query("SELECT `id`, `name`, `level` FROM `guild_ranks` WHERE `guild_id` = $guildId ORDER BY `level` DESC")->fetchAll(PDO::FETCH_ASSOC);
+$member = end($ranks);
+$levelOf = static fn(int $rank): int => (int)$live->query("SELECT `level` FROM `guild_ranks` WHERE `id` = $rank")->fetchColumn();
+if (check(count($ranks) === 3 && (int)$member['level'] === 1, "A-05: a test guild with its three ranks ($guildName; Canary's trigger made the ranks)")) {
+	$link = '/guilds?' . http_build_query(['action' => 'save_ranks', 'guild' => $guildName, $member['id'] . '_name' => $member['name'], $member['id'] . '_level' => 3]);
+	$page = $admin->request('GET', $link);
+	check($levelOf((int)$member['id']) === 1 && str_contains($page, 'Please change the ranks with the form in the Guild Manager.'),
+		'A-05: a link with the rank fields (Astra\'s trigger), opened by the guild owner, changes nothing');
+	$fields = ['csrf_token' => $admin->token('/guilds?' . http_build_query(['action' => 'manager', 'guild' => $guildName]))];
+	foreach ($ranks as $r) {
+		$fields[$r['id'] . '_name'] = $r['name'];
+		$fields[$r['id'] . '_level'] = (int)$r['id'] === (int)$member['id'] ? 2 : (int)$r['level'];
+	}
+	$admin->request('POST', '/guilds?' . http_build_query(['action' => 'save_ranks', 'guild' => $guildName]), $fields);
+	check($levelOf((int)$member['id']) === 2, 'A-05: the Guild Manager\'s form (a POST with its token) still saves the ranks');
+	unset($fields['csrf_token']);
+	$fields[$member['id'] . '_level'] = 3;
+	$admin->request('POST', '/guilds?' . http_build_query(['action' => 'save_ranks', 'guild' => $guildName]), $fields);
+	check($levelOf((int)$member['id']) === 2, '... and a POST without the token is refused');
+	$online = (bool)$live->query("SELECT 1 FROM `players_online` WHERE `player_id` = $charId")->fetchColumn();
+	if ($online) {
+		echo "(skipped the nick checks: $character is online in the game)\n";
+	} else {
+		$live->prepare('INSERT INTO `guild_membership` (`player_id`, `guild_id`, `rank_id`, `nick`) VALUES (?, ?, ?, ?)')->execute([$charId, $guildId, (int)$ranks[0]['id'], 'Probe Nick']);
+		$nick = static fn(): string => (string)$live->query("SELECT `nick` FROM `guild_membership` WHERE `player_id` = $charId")->fetchColumn();
+		$page = $admin->request('GET', '/guilds?' . http_build_query(['action' => 'change_nick', 'name' => $character, 'guild' => $guildName]));
+		check($nick() === 'Probe Nick' && str_contains($page, 'Please change the nick with the form on the guild page.'), 'A-05: a link to change_nick no longer clears the nick');
+		$admin->request('POST', '/guilds?' . http_build_query(['action' => 'change_nick', 'name' => $character, 'guild' => $guildName]),
+			['nick' => 'Moonwatch', 'csrf_token' => $admin->token('/guilds/' . rawurlencode($guildName))]);
+		check($nick() === 'Moonwatch', 'A-05: the nick form (a POST with its token) still changes it');
+		$live->exec("DELETE FROM `guild_membership` WHERE `player_id` = $charId AND `guild_id` = $guildId");
+	}
+}
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

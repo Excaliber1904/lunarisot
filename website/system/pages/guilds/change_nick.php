@@ -19,6 +19,14 @@ if(!$logged) {
 	return;
 }
 
+// TibiaOT (Astra review 03, A-05): only the guild page's nick form (a POST, checked for its token by base.php) changes a
+// nick; a plain link cleared the nick of the character it named (csrfProtect() lets every GET through)
+if(!isRequestMethod('post')) {
+	$twig->display('error_box.html.twig', ['errors' => ['Please change the nick with the form on the guild page.']]);
+	$twig->display('guilds.back_button.html.twig');
+	return;
+}
+
 $name = isset($_REQUEST['name']) ? stripslashes($_REQUEST['name']) : null;
 $new_nick = isset($_POST['nick']) ? stripslashes($_POST['nick']) : null;
 $guild_name = isset($_REQUEST['guild']) ? urldecode($_REQUEST['guild']) : null;
