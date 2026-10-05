@@ -196,7 +196,7 @@ foreach (['celestial-avenger-male', 'celestial-avenger-female', 'dawnbringer-peg
 foreach (['+10% Experience', 'Exercise 10% Faster', '+10 Health, +20 Mana', 'Keep Your House 10 Days', '"VIP" When Others Look'] as $perk) {
 	check(str_contains($plain, $perk), "/vip: the perk \"$perk\"");
 }
-check(str_contains($plain, 'premium for free') && str_contains($plain, 'Every 30 days of VIP bought also add 1 loyalty point'), '/vip: everyone is premium for free, every 30 days of VIP bought add 1 loyalty point (D78)');
+check(str_contains($plain, 'premium for free') && str_contains($plain, 'Every 30 days of VIP bought add 1 loyalty point'), '/vip: everyone is premium for free, every 30 days of VIP bought add 1 loyalty point (D78)');
 check(substr_count($part, 'Log In to Buy') === count($vip) && !str_contains($part, 'name="nonce"'), '/vip: a visitor sees "Log in to buy" on every price, no buy form');
 check(substr_count($part, 'class="lx-note') === 1, '/vip: one "Important" note');
 

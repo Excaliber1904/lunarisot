@@ -50,7 +50,7 @@ class SchemaBehind extends \RuntimeException
 
 final class Payments
 {
-	public const SCHEMA_VERSION = 4;
+	public const SCHEMA_VERSION = 5; // 5: accounts.vip_days_bought (D78, loyalty)
 	// the reason the game shows a locked account at login (refunds lock too since 2026-10-04); a lock made with the old
 	// wording still counts and is lifted the same way, and the bans page hides both (system/pages/bans.php)
 	public const LOCK_REASON = 'Payment reversed or refunded. Contact support on the website.';
@@ -139,6 +139,9 @@ final class Payments
 		"ALTER TABLE `lunaris_coin_ledger` ADD INDEX IF NOT EXISTS `created` (`created_at`)",
 		// normally added by the game server (data/libs/systems/vip.lua); the website sells VIP too
 		"ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0",
+		// the VIP days the account bought, for loyalty (D78: 1 point per 30 days; server/data/libs/systems/loyalty.lua);
+		// the game adds it too (vip.lua)
+		"ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_days_bought` INT UNSIGNED NOT NULL DEFAULT 0",
 		// Founder packs bought: the game delivers them (data/libs/systems/founder.lua creates the same table)
 		"CREATE TABLE IF NOT EXISTS `lunaris_founders` (
 			`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -827,7 +830,10 @@ final class Payments
 				implode(',', array_values($pack['mounts'])), implode(';', $outfits), self::founderUntil(), time()]);
 	}
 
-	/** Cancels (or restores) a pack; a delivered pack's VIP days go (or come back) with it. The game handles the items. */
+	/**
+	 * Cancels (or restores) a pack; a delivered pack's VIP days go (or come back) with it, and so do the VIP days bought
+	 * that count for loyalty (D78; the game added them at the delivery, founder.lua). The game handles the items.
+	 */
 	private static function setFounderRevoked(int $paymentId, bool $revoked): void
 	{
 		$row = self::founderRow($paymentId);
@@ -841,6 +847,10 @@ final class Payments
 				? 'UPDATE `accounts` SET `vip_until` = GREATEST(0, CAST(`vip_until` AS SIGNED) - ?) WHERE `id` = ?'
 				: 'UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?';
 			self::db()->prepare($sql)->execute([$seconds, $row['account_id']]);
+			$sql = $revoked
+				? 'UPDATE `accounts` SET `vip_days_bought` = GREATEST(0, CAST(`vip_days_bought` AS SIGNED) - ?) WHERE `id` = ?'
+				: 'UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + ? WHERE `id` = ?';
+			self::db()->prepare($sql)->execute([(int)$row['vip_days'], $row['account_id']]);
 			self::record((int)$row['account_id'], 0, $paymentId, 'founder', ($revoked ? 'removed ' : 'gave back ') . $row['vip_days'] . " days of VIP ({$row['name']} Founder pack)", null, '', false);
 		}
 	}
@@ -863,6 +873,8 @@ final class Payments
 				throw new UserError(sprintf('You need %s Lunari for %d days of VIP. You have %s.', number_format($price), $days, number_format(self::balance($accountId))));
 			}
 			$db->prepare('UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, UNIX_TIMESTAMP()) + ? WHERE `id` = ?')->execute([$days * 86400, $accountId]);
+			// D78: VIP bought counts for loyalty (1 point per 30 days, counted when bought; the game's minute sync gives the title)
+			$db->prepare('UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + ? WHERE `id` = ?')->execute([$days, $accountId]);
 			self::record($accountId, -$price, null, 'vip', "{$days} days of VIP", null, sprintf('VIP (%d days), bought on the website', $days));
 			$db->commit();
 		} catch (\Throwable $e) {

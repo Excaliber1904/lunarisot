@@ -502,6 +502,23 @@ HTML;
 .shop .shop-price__buy { width: 100%; margin-top: auto; padding-top: 8px; }
 .shop .shop-price__buy form { margin: 0; }
 .shop .shop-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 6px; padding: 8px 10px; border-radius: var(--lx-radius, 6px); background: var(--lx-paper-2, #d4c0a1); font-size: 13px; }
+.shop .shop-price__points { color: var(--lx-gold-dark, #a8822e); font-size: 12px; font-weight: bold; }
+
+/* VIP & Loyalty (D78): the two paths, the ladder, the account's own loyalty */
+.shop .shop-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
+.shop .shop-path { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.shop .shop-path__title { font-family: var(--lx-title, Georgia, serif); font-size: 21px; font-weight: normal; letter-spacing: .4px; line-height: 1.3; }
+.shop .shop-path__line { color: var(--lx-ink-soft, #5c4a33); font-size: 13px; line-height: 1.5; }
+.shop .shop-path__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: auto; padding-top: 8px; }
+.shop .shop-h3 { margin: 14px 0 6px; font-family: var(--lx-title, Georgia, serif); font-size: 17px; font-weight: normal; letter-spacing: .3px; }
+.shop .shop-ladder { margin: 0 0 6px; }
+.shop .shop-ladder .shop-num { text-align: right; font-variant-numeric: tabular-nums; }
+.shop .shop-ladder tr.shop-ladder__mine td { background: #f8ebc9; }
+.shop .shop-mine { margin: 0 0 10px; }
+.shop .shop-mine__next { margin: 0 0 4px; }
+.shop .shop-progress { height: 12px; margin: 6px 0 2px; overflow: hidden; border: 1px solid rgba(168, 130, 46, .55); border-radius: 999px; background: var(--lx-paper-4, #f1e0c6); }
+.shop .shop-progress > span { display: block; width: var(--shop-progress, 0%); height: 100%; background: linear-gradient(90deg, var(--lx-gold-dark, #a8822e), var(--lx-gold, #d9b45a)); }
+.shop .shop-progress__label { margin: 0; }
 
 /* Buy Lunari */
 .shop .shop-pkgs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; }
@@ -533,6 +550,18 @@ HTML;
 	.shop .shop-pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+	/* phones: the two paths one above the other */
+	.shop .shop-paths { grid-template-columns: minmax(0, 1fr); }
+	/* phones: the loyalty ladder's rows as small cards (the title and its bonus, then the points and the two times) */
+	.shop .shop-ladder thead { display: none; }
+	.shop .shop-ladder, .shop .shop-ladder tbody { display: block; }
+	.shop .shop-ladder tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0 0 6px; padding: 6px 10px; border: 1px solid rgba(43, 33, 21, .2); border-radius: var(--lx-radius, 6px); background: var(--lx-paper-4, #f1e0c6); }
+	.shop .shop-ladder tr.shop-ladder__mine { background: #f8ebc9; }
+	.Content .BoxContent .shop .shop-ladder td, .shop .shop-ladder td { display: block; padding: 0; border: 0; background: none; font-size: 12.5px; text-align: left; }
+	.Content .BoxContent .shop .shop-ladder td:first-child, .shop .shop-ladder td:first-child { flex: 1 1 calc(100% - 70px); font-size: 14px; }
+	.Content .BoxContent .shop .shop-ladder td.shop-ladder__bonus, .shop .shop-ladder td.shop-ladder__bonus { order: 1; font-size: 14px; font-weight: bold; }
+	.shop .shop-ladder td[data-label] { order: 2; }
+	.shop .shop-ladder td[data-label]::before { content: attr(data-label) ": "; color: var(--lx-ink-soft, #5c4a33); }
 	/* phones: each step one compact row (number, picture, words, button) */
 	.shop .shop-steps .lx-step { display: grid; grid-template-columns: 28px 34px minmax(0, 1fr); grid-template-areas: "num pic title" "num pic line" "num pic button"; column-gap: 8px; align-items: center; padding: 8px 10px; text-align: left; }
 	.shop .shop-steps .lx-step::before { grid-area: num; justify-self: center; margin: 0; text-align: center; }

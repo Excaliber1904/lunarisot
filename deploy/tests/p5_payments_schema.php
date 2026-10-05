@@ -175,7 +175,7 @@ $made = array_values(array_diff($tables(), $before));
 $sortedMade = $made;
 sort($sortedMade);
 check($sortedMade === ['lunaris_coin_ledger', 'lunaris_founders', 'lunaris_payment_events', 'lunaris_payments'], 'migrate() makes the four tables: ' . implode(', ', $sortedMade));
-check(in_array('transmission', $columns('lunaris_payment_events'), true) && in_array('vip_until', $columns('accounts'), true), 'and the columns added later (PayPal transmission id, accounts.vip_until)');
+check(in_array('transmission', $columns('lunaris_payment_events'), true) && in_array('vip_until', $columns('accounts'), true) && in_array('vip_days_bought', $columns('accounts'), true), 'and the columns added later (PayPal transmission id, accounts.vip_until, accounts.vip_days_bought)');
 check((int)$stored['lunaris_payments_schema'] === Payments::SCHEMA_VERSION, 'and stores version ' . Payments::SCHEMA_VERSION);
 $newRequest();
 $lines = count($logLines);

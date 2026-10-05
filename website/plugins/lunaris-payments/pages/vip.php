@@ -1,25 +1,31 @@
 <?php
 /**
- * /vip: what VIP gives, and buying VIP days with Lunari (the same prices as the in-game VIP Shop).
- * VIP bought here reaches a character that is online within two minutes (data/scripts/globalevents/tibiaot_vip_sync.lua).
- * Built to be read in seconds (owner, 2026-10-02): the perks as picture cards, the VIP outfit and mounts pictured,
- * price cards with the price per 30 days and the saving (exact), then how it works with one "Important" note.
- * The perks are those of deploy/SERVER-INFO.md (section VIP) and data/libs/systems/vip.lua; prices from lib/offers.php.
+ * /vip: VIP & Loyalty, the two ways an account grows on LunarisOT, on one page (D78, owner 2026-10-04: "they have vip and
+ * loyalty benefits together in one page ... provide as much detail about the benefits we offer ... page must be well
+ * understood, and accurate to what we offer"). Built to be read in seconds (owner, 2026-10-02): the two paths side by side,
+ * the perks as picture cards, the VIP outfit and mounts pictured, price cards with the price per 30 days and the saving
+ * (exact), how it works with one "Important" note, the loyalty ladder with what each title takes by time alone and with
+ * VIP, the account's own loyalty when logged in, and short answers.
+ * The numbers: the perks are those of data/libs/systems/vip.lua and the VIP section of deploy/SERVER-INFO.md, the prices
+ * from lib/offers.php, the ladder from lib/Loyalty.php; deploy/tests/p5_vip_loyalty_page.php checks every number against
+ * the game's code. VIP bought here reaches a character that is online within two minutes, its loyalty title too
+ * (data/scripts/globalevents/tibiaot_vip_sync.lua). The perks of D78's engine step are listed only after that step passes.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
+use LunarisPayments\Loyalty;
 use LunarisPayments\Payments;
 use LunarisPayments\Ui;
 use LunarisPayments\UserError;
 
 require_once PLUGINS . 'lunaris-payments/lib/bootstrap.php';
 
-$title = 'VIP';
+$title = 'VIP & Loyalty';
 
 (static function (?OTS_Account $account): void {
 	if (!Payments::schemaReady()) { // a page view never migrates: the installer does (Payments::migrate)
-		echo Ui::updating('VIP');
+		echo Ui::updating('VIP & Loyalty');
 		return;
 	}
 	$errors = [];
@@ -36,8 +42,9 @@ $title = 'VIP';
 			try {
 				$days = (int)$_POST['days'];
 				$result = Payments::buyVip((int)$account->getId(), $days);
-				$success = sprintf('You bought %d days of VIP. It lasts until %s. If you are online, the VIP outfit, mounts and bonuses arrive within two minutes.',
-					$days, Ui::date($result['vip_until'], true));
+				$points = intdiv($days, Loyalty::DAYS_PER_POINT);
+				$success = sprintf('You bought %d days of VIP and %d loyalty %s. It lasts until %s. If you are online, the VIP outfit, mounts and bonuses and your loyalty title arrive within two minutes.',
+					$days, $points, $points === 1 ? 'point' : 'points', Ui::date($result['vip_until'], true));
 			} catch (UserError $e) {
 				$errors[] = $e->getMessage();
 			}
@@ -48,6 +55,10 @@ $title = 'VIP';
 	$here = Ui::here('vip');
 	$server = Payments::serverName();
 	$prices = Payments::offers()['vip'];
+	$big = 'lx-sprite lx-sprite--lg';
+	$top = Loyalty::TITLES[count(Loyalty::TITLES) - 1];
+	$mine = $account !== null ? Loyalty::account((int)$account->getId()) : null;
+	$loyalty = $mine !== null ? Loyalty::compute($mine['creation'], $mine['vipDaysBought'], time()) : null;
 
 	$html = Ui::styles() . '<div class="shop shop--vip">';
 	foreach ($errors as $error) {
@@ -57,12 +68,34 @@ $title = 'VIP';
 		$html .= Ui::notice($e($success));
 	}
 
+	// ------------------------------------------------------------------------------------------------- the two paths
+	$jump = ['perks' => 'What VIP Gives', 'looks' => 'Outfit and Mounts', 'prices' => 'Prices', 'how' => 'How It Works', 'loyalty' => 'Loyalty'];
+	if ($loyalty !== null) {
+		$jump['mine'] = 'Your Loyalty';
+	}
+	$jump['know'] = 'Good to Know';
+	$paths = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. Two things grow with your account:</p>'
+		. '<div class="shop-paths">'
+		. '<div class="lx-card shop-path">' . Ui::item(3011, $big, 64) . '<b class="shop-path__title">VIP</b>'
+		. '<span class="shop-path__line">Optional and paid, for your whole account: more experience, a little extra power and comfort, and its own outfit and mounts.</span>'
+		. '<span class="shop-path__buttons"><a class="lx-btn" href="' . $e($here . '#perks') . '">What VIP Gives</a><a class="lx-btn lx-btn--gold" href="' . $e($here . '#prices') . '">Prices</a></span></div>'
+		. '<div class="lx-card shop-path">' . Ui::item(5785, $big, 64) . '<b class="shop-path__title">Loyalty</b>'
+		. '<span class="shop-path__line">Comes with time: 1 point every ' . Loyalty::DAYS_PER_POINT . ' days, and 1 more for every ' . Loyalty::DAYS_PER_POINT . ' days of VIP bought. ' . count(Loyalty::TITLES) . ' titles raise all your skills, up to +' . $top[2] . '%.</span>'
+		. '<span class="shop-path__buttons"><a class="lx-btn" href="' . $e($here . '#loyalty') . '">Loyalty</a>'
+		. ($loyalty !== null ? '<a class="lx-btn" href="' . $e($here . '#mine') . '">Your Loyalty</a>' : '') . '</span></div>'
+		. '</div>'
+		. Ui::jump($here, $jump);
+	$html .= Ui::box('VIP & Loyalty', $paths, 'paths');
+
 	// ------------------------------------------------------------------------------------------------- the perks
-	$big = 'lx-sprite lx-sprite--lg';
 	$perks = [
 		[Ui::store('XP_Boost', $big, 64), '+10% Experience', 'From monsters, shown in your experience rate'],
 		[Ui::store('Exercise_Sword', $big, 64), 'Exercise 10% Faster', 'Exercise weapons train 10% faster'],
 		['<span class="shop-perk__pair">' . Ui::item(266) . Ui::item(268) . '</span>', '+10 Health, +20 Mana', 'Every 3 seconds, outside protection zones'],
+		[Ui::item(36724, $big, 64), '+2.5% Critical Hit Chance', 'On top of everything else, shown in your skills'],
+		[Ui::store('Witchcraft_Summoning_Circle', $big, 64), 'Familiar +25% Damage', 'The familiar you summon hits 25% harder'],
+		[Ui::store('All_PvE_Blessings', $big, 64), 'Full Protection', 'All 7 blessings from Henricus, without the 10% surcharge, once you finish The Inquisition Quest'],
+		[Ui::item(5785, $big, 64), 'Loyalty, Faster', 'Every ' . Loyalty::DAYS_PER_POINT . ' days of VIP bought add 1 loyalty point'],
 		[Ui::item(2972, $big, 64), 'Keep Your House 10 Days', 'Offline, instead of 7'],
 		[Ui::item(3011, $big, 64), '"VIP" When Others Look', 'Others see "He is VIP."; <b>!checkvip</b> shows your time'],
 	];
@@ -70,11 +103,7 @@ $title = 'VIP';
 	foreach ($perks as [$picture, $name, $line]) {
 		$cards .= '<div class="lx-card lx-card--icon shop-perk"><span class="shop-perk__pic">' . $picture . '</span><div><b class="shop-perk__title">' . $e($name) . '</b><span class="shop-perk__line">' . $line . '</span></div></div>';
 	}
-	// VIP's +10% experience is named (owner, wording review W-08: the same words on every page and in the marketing)
-	$intro = '<p class="shop-lead">Everyone on ' . $e($server) . ' is premium for free. <b>VIP is optional and paid:</b> comfort, looks and +10% experience, nothing you can\'t earn in the game. It counts for every character on your account.</p>'
-		. '<div class="shop-perks">' . $cards . '</div>'
-		. Ui::jump($here, ['looks' => 'Outfit and Mounts', 'prices' => 'Prices', 'how' => 'How It Works']);
-	$html .= Ui::box('What VIP Gives', $intro, 'perks');
+	$html .= Ui::box('What VIP Gives', '<div class="shop-perks">' . $cards . '</div><p class="shop-muted">VIP counts for every character on your account.</p>', 'perks');
 
 	// ------------------------------------------------------------------------------------------------- outfit and mounts
 	$looks = '';
@@ -109,6 +138,7 @@ $title = 'VIP';
 		$per30 = Ui::fraction($price * 30, $days);
 		$saving = $basePrice * $days - $price * $baseDays; // in Lunari * $baseDays
 		$save = $saving > 0 ? '<span class="lx-badge lx-badge--good">Save ' . Ui::fraction($saving, $baseDays) . ' Lunari</span>' : '';
+		$points = intdiv($days, Loyalty::DAYS_PER_POINT);
 		if ($account === null) {
 			$buy = '<a class="lx-btn lx-btn--block" href="' . $e(getLink('account/manage')) . '">Log In to Buy</a>';
 		} elseif ($balance >= $price) {
@@ -122,6 +152,7 @@ $title = 'VIP';
 			. '<b class="shop-price__days">' . $days . ' Days</b>'
 			. '<span class="shop-price__cost">' . Ui::coin(20) . number_format($price) . ' Lunari</span>'
 			. '<span class="shop-price__per">' . $per30 . ' per 30 days</span>'
+			. '<span class="shop-price__points">+' . $points . ' loyalty ' . ($points === 1 ? 'point' : 'points') . '</span>'
 			. '<span class="shop-price__save">' . $save . '</span>'
 			. '<div class="shop-price__buy">' . $buy . '</div></div>';
 	}
@@ -136,10 +167,70 @@ $title = 'VIP';
 		// only what the page has not said yet (wording review W-43): the whole account, free premium, the outfit and the
 		// mounts are in the intro and the Outfit and Mounts box, the same prices under the price cards
 		'Buying more adds the days after your current VIP.',
-		// D78 (2026-10-04): VIP bought counts for loyalty (server/data/libs/systems/loyalty.lua)
-		'Every 30 days of VIP bought also add 1 loyalty point (<a href="' . $e(getLink('server-info') . '#loyalty') . '">Loyalty</a>).',
 	]) . Ui::important('VIP time that has started can\'t be refunded (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
 	$html .= Ui::box('How It Works', $how, 'how');
+
+	// ------------------------------------------------------------------------------------------------- loyalty
+	$rows = '';
+	foreach (Loyalty::TITLES as [$name, $points, $bonus]) {
+		$isMine = $loyalty !== null && $loyalty['title'] !== null && $loyalty['title'][0] === $name;
+		// (data-label: on phones each row is a small card, the labels shown before the values)
+		$rows .= '<tr' . ($isMine ? ' class="shop-ladder__mine"' : '') . '><td><b>' . $e($name) . '</b>' . ($isMine ? ' <span class="lx-badge lx-badge--gold">You</span>' : '') . '</td>'
+			. '<td class="shop-num" data-label="Points">' . $points . '</td><td data-label="Time Only">' . Loyalty::months(Loyalty::monthsByTime($points)) . '</td>'
+			. '<td data-label="With VIP Every Month">' . Loyalty::months(Loyalty::monthsWithVip($points)) . '</td><td class="shop-num shop-ladder__bonus">+' . $bonus . '%</td></tr>';
+	}
+	$loyaltyHtml = '<p class="shop-lead">Loyalty points come with your account\'s age: <b>1 point for every ' . Loyalty::DAYS_PER_POINT . ' days</b>. Every <b>' . Loyalty::DAYS_PER_POINT . ' days of VIP bought</b> add <b>1 more point</b>, counted when you buy them: 360 days at once give 12 points at once. The points belong to your account, so all its characters share its title.</p>'
+		. Ui::facts([
+			[Ui::item(5785), 'Time', '1 point every ' . Loyalty::DAYS_PER_POINT . ' days'],
+			[Ui::store('Premium_Time_30', 'lx-sprite', 32), 'VIP Bought', '1 point for every ' . Loyalty::DAYS_PER_POINT . ' days, at once'],
+			[Ui::item(3264), 'Bonus', 'Up to +' . $top[2] . '% on all skills at ' . $top[1] . ' points'],
+		])
+		. '<div class="lx-scroll"><table class="lx-table shop-ladder"><thead><tr><th scope="col">Title</th><th scope="col" class="shop-num">Points</th><th scope="col">Time Only</th><th scope="col">With VIP Every Month</th><th scope="col" class="shop-num">Bonus</th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
+		. '<p class="shop-muted">Time only: from the day the account was made. With VIP every month: 30 days of VIP bought at the start of every month.</p>'
+		. '<h3 class="shop-h3">What the Bonus Means</h3>'
+		. '<p>The bonus adds that share of all the progress you have made in each skill and in magic level. A knight with sword fighting 100 shows <b>103</b> at +35%, 102 at +27% and 101 at +18%; a sorcerer at magic level 100 the same. Smaller bonuses fill the bar toward your next level. Your trained skill stays as it is, and the bonus counts in every fight.</p>'
+		. '<h3 class="shop-h3">Where Your Title Shows</h3>'
+		. Ui::check([
+			'In the Cyclopedia and when others look at you ("He is a Silver Sentinel.")',
+			'On your characters\' pages on this website',
+			'In the game with <b>!serverinfo</b>, with your points',
+		])
+		. ($loyalty === null ? '<p class="shop-muted"><a href="' . $e(getLink('account/manage')) . '">Log in</a> to see your own points and title here.</p>' : '');
+	$html .= Ui::box('Loyalty', $loyaltyHtml, 'loyalty');
+
+	// ------------------------------------------------------------------------------------------------- your loyalty
+	if ($loyalty !== null) {
+		$title = $loyalty['title'];
+		$facts = '<dl class="lx-facts shop-mine">'
+			. '<div><dt>Points</dt><dd><b>' . $loyalty['points'] . '</b></dd></div>'
+			. '<div><dt>From Time</dt><dd>' . $loyalty['timePoints'] . ' (' . number_format($loyalty['ageDays']) . ($loyalty['ageDays'] === 1 ? ' day' : ' days') . ')</dd></div>'
+			. '<div><dt>From VIP Bought</dt><dd>' . $loyalty['vipPoints'] . ' (' . number_format($mine['vipDaysBought']) . ($mine['vipDaysBought'] === 1 ? ' day' : ' days') . ')</dd></div>'
+			// (four tiles: one even row on a wide screen, two by two on a phone)
+			. '<div><dt>Title</dt><dd>' . ($title !== null ? '<b>' . $e($title[0]) . '</b> (+' . $title[2] . '% on all skills)' : 'None yet') . '</dd></div>'
+			. '</dl>';
+		$next = $loyalty['next'];
+		if ($next !== null) {
+			$need = $next[1] - $loyalty['points'];
+			$facts .= '<p class="shop-mine__next">Next: <b>' . $e($next[0]) . '</b> (+' . $next[2] . '%) at ' . $next[1] . ' points, ' . $need . ' more. By time alone on <b>'
+				. Ui::date((int)Loyalty::nextByTime($mine['creation'], $loyalty), true) . '</b>; VIP bought gets you there sooner.</p>'
+				. '<div class="shop-progress" role="progressbar" aria-label="Points toward ' . $e($next[0]) . '" aria-valuemin="0" aria-valuemax="' . $next[1] . '" aria-valuenow="' . $loyalty['points'] . '">'
+				. '<span style="--shop-progress: ' . intdiv(100 * $loyalty['points'], $next[1]) . '%;"></span></div>'
+				. '<p class="shop-muted shop-progress__label">' . $loyalty['points'] . ' of ' . $next[1] . ' points</p>';
+		} else {
+			$facts .= '<p class="shop-mine__next">You have the highest title.</p>';
+		}
+		$html .= Ui::box('Your Loyalty', $facts, 'mine');
+	}
+
+	// ------------------------------------------------------------------------------------------------- good to know
+	$html .= Ui::box('Good to Know', Ui::questions('vip-loyalty', [
+		['Can I reach every title without VIP?', 'Yes. Time alone reaches every title, the highest in about ' . intdiv(Loyalty::monthsByTime($top[1]), 12) . ' years; VIP bought only gets you there faster.'],
+		['Does loyalty count for all my characters?', 'Yes. The points belong to your account, so every character on it has the same title and bonus.'],
+		['Can my points go down?', 'No. Only one thing takes points away: a refunded Founder pack\'s VIP points come off again.'],
+		['Does VIP from the team count?', 'No. VIP the team gives (gifts, compensation) adds no loyalty points. VIP bought in the game\'s Store, here or with a Founder pack counts.'],
+		// the launch moment from lib/offers.php (the Founder packs' end; deploy/marketing/FACTS.md checks every place)
+		['When does loyalty start?', 'At the launch, ' . Ui::eastern(Payments::founderUntil(), 'l j F Y', false) . ': time and VIP from the beta don\'t count.'],
+	]), 'know');
 
 	echo $html . '</div>';
 })($logged ? $account_logged : null);

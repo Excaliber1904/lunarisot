@@ -838,6 +838,20 @@ $stripeRefund(payment((int)$fp['id']), (int)$fp['amount_cents']);
 check($packCoins > 0 && locked($r8) && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$fp['id']]) === 1 && (int)payment((int)$fp['id'])['refund_short'] === $packCoins,
 	"a delivered Founder pack refunded after its {$packCoins} Lunari were spent: the pack is taken back and the account locked");
 
+// D78 (VIP and Loyalty v2): VIP bought counts for loyalty (accounts.vip_days_bought, 1 point per 30 days)
+$r9 = account();
+setCoins($r9, 1000);
+Payments::buyVip($r9, 30);
+check((int)one('SELECT `vip_days_bought` FROM `accounts` WHERE `id` = ?', [$r9]) === 30, 'VIP bought on the website counts for loyalty: 30 VIP days bought');
+$r10 = account();
+$full = paidStripe($r10, 'f_fullmoon');
+$fullDays = (int)Payments::offers()['founder']['packs']['f_fullmoon']['vip_days'];
+$db->prepare('UPDATE `lunaris_founders` SET `delivered_at` = ? WHERE `payment_id` = ?')->execute([time(), $full['id']]); // the game delivered it
+$db->prepare('UPDATE `accounts` SET `vip_days_bought` = ?, `vip_until` = ? WHERE `id` = ?')->execute([$fullDays, time() + $fullDays * 86400, $r10]); // as the delivery counted them (founder.lua)
+$stripeRefund(payment((int)$full['id']), (int)$full['amount_cents']);
+check($fullDays > 0 && (int)one('SELECT `revoked` FROM `lunaris_founders` WHERE `payment_id` = ?', [$full['id']]) === 1 && (int)one('SELECT `vip_days_bought` FROM `accounts` WHERE `id` = ?', [$r10]) === 0,
+	"a delivered Founder pack refunded: its {$fullDays} VIP days bought come off again (loyalty)");
+
 // ================================================================================================
 echo "{$passed} passed, {$failed} failed\n";
 if ($failed > 0) {

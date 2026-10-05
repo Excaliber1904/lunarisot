@@ -442,9 +442,10 @@ ensure_canary_myaac_columns($pdo);
 set_myaac_database_version($pdo);
 finish_myaac_install($pdo);
 // Shop menu: MyAAC's "Buy Points", "Shop Offer" and "Shop History" links become the payments plugin's pages
-// (website/plugins/lunaris-payments): Buy Lunari, VIP and Founder Packs.
+// (website/plugins/lunaris-payments): Buy Lunari, VIP & Loyalty (D78: one page for both, also in the Library: below) and
+// Founder Packs.
 $pdo->exec("UPDATE myaac_menu SET name = 'Buy Lunari', link = 'coins', access = 0 WHERE link IN ('points', 'coins')");
-$pdo->exec("UPDATE myaac_menu SET name = 'VIP', link = 'vip', access = 0 WHERE link IN ('gifts', 'vip')");
+$pdo->exec("UPDATE myaac_menu SET name = 'VIP & Loyalty', link = 'vip', access = 0 WHERE link IN ('gifts', 'vip')");
 $pdo->exec("UPDATE myaac_menu SET name = 'Founder Packs', link = 'founder', access = 0 WHERE link IN ('gifts/history', 'founder')");
 // Monsters and Spells are filled from the game server's own data (MyAAC can only import XML, Canary uses
 // Lua): monsters by tibiaot_export_monsters.lua on every server start, spells by import-spells.php below.
@@ -702,6 +703,19 @@ foreach (['tibiacom'] as $menuTemplate) {
 	}
 }
 $pdo->exec("UPDATE myaac_menu SET name = 'Our Team' WHERE link = 'team' AND name = 'Support List'");
+// VIP and Loyalty v2 (D78, owner 2026-10-04: "One page, in Library and Shop"): the page also under Library, right after
+// Server Info (like RubinOT's), added only when missing like the entries above
+foreach (['tibiacom'] as $menuTemplate) {
+	$libraryVip = $pdo->prepare("SELECT COUNT(*) FROM myaac_menu WHERE `template` = ? AND `link` = 'vip' AND `category` = 5");
+	$libraryVip->execute([$menuTemplate]);
+	if ((int)$libraryVip->fetchColumn() === 0) {
+		$after = $pdo->prepare("SELECT `ordering` FROM myaac_menu WHERE `template` = ? AND `link` = 'server-info' AND `category` = 5");
+		$after->execute([$menuTemplate]);
+		$position = (int)($after->fetchColumn() ?: 4) + 1;
+		$pdo->prepare('UPDATE myaac_menu SET ordering = ordering + 1 WHERE `template` = ? AND `category` = 5 AND ordering >= ?')->execute([$menuTemplate, $position]);
+		$insertMenu->execute([$menuTemplate, 'VIP & Loyalty', 'vip', 5, $position]);
+	}
+}
 // Our entries, each added ONCE by its key (myaac_lunaris_seed remembers it): an entry the owner edits, hides or deletes
 // later is never touched again, and a new key in the file reaches existing sites. FAQ: setup/faq-entries.php, after
 // the entries already there; MyAAC's demo entry ("What is this?") is hidden while unedited.

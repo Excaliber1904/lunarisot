@@ -126,8 +126,10 @@ The stress test ends at the 06:00 save. Then every character except staff is del
       GROUP BY l.account_id) r ON r.account_id = a.id
   SET a.coins = GREATEST(0, COALESCE(r.bought, 0)), a.coins_transferable = 0, a.tournament_coins = 0, a.vip_until = 0;
 
-  -- W2 Loyalty starts at the launch for everyone (7 points a day from 12 December).
+  -- W2 Loyalty starts at the launch for everyone (D78: 1 point per 30 days from 12 December, and 1 per 30 days of VIP
+  --    bought from then on: the beta's VIP bought doesn't count; a Founder pack's VIP counts when the game delivers it).
   UPDATE accounts SET creation = 1797051600 WHERE creation < 1797051600;
+  UPDATE accounts SET vip_days_bought = 0 WHERE vip_days_bought <> 0;
 
   -- W3 The beta's store history.
   DELETE FROM store_history;
