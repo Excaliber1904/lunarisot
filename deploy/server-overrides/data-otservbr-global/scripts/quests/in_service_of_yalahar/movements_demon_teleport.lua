@@ -1,0 +1,5 @@
+-- TibiaOT (P0-E, 2026-10-05): removed. This file registered the two magic forcefields to the Magician Quarter's demon
+-- caves (elemental soil sacrifice) by unique ids 4244 and 4245, which no map item has, so it never ran (audit: dead
+-- unique ids). The forcefields carry action ids 4244 and 4245 and are handled by
+-- scripts/movements/teleport/yalahar_demon.lua. Kept as an empty file so the VPS, which copies our overrides over
+-- Canary's stock datapack, does not keep the old copy.

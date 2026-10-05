@@ -1,52 +1,5 @@
-local teleports = {
-	[4244] = { destination = Position(32861, 31061, 9), soilPosition = Position(32859, 31056, 9) },
-	[4245] = { destination = Position(32888, 31045, 9), soilPosition = Position(32894, 31044, 9) },
-}
-
-local soilIds = { 944, 945, 940, 941 }
-
-local demonTeleport = MoveEvent()
-
-function demonTeleport.onStepIn(creature, item, position, fromPosition)
-	local player = creature:getPlayer()
-	if not player then
-		return true
-	end
-
-	local teleport = teleports[item.uid]
-	if not teleport.soilPosition then
-		player:teleportTo(teleport.destination)
-		teleport.destination:sendMagicEffect(CONST_ME_TELEPORT)
-		return true
-	end
-
-	local soilItem
-	local soilRemoved = false
-	for i = 1, #soilIds do
-		soilItem = Tile(teleport.soilPosition):getItemById(soilIds[i])
-		if soilItem then
-			soilItem:remove(1)
-			soilRemoved = true
-			break
-		end
-	end
-
-	if not soilRemoved then
-		player:teleportTo(fromPosition)
-		fromPosition:sendMagicEffect(CONST_ME_ENERGYHIT)
-		player:say("You may not enter without a sacrifice of a elemental soil.", TALKTYPE_MONSTER_SAY)
-		return true
-	end
-
-	player:teleportTo(teleport.destination)
-	teleport.destination:sendMagicEffect(CONST_ME_TELEPORT)
-	return true
-end
-
-demonTeleport:type("stepin")
-
-for index, value in pairs(teleports) do
-	demonTeleport:uid(index)
-end
-
-demonTeleport:register()
+-- TibiaOT (P0-E, 2026-10-05): removed. This file registered the two magic forcefields to the Magician Quarter's demon
+-- caves (elemental soil sacrifice) by unique ids 4244 and 4245, which no map item has, so it never ran (audit: dead
+-- unique ids). The forcefields carry action ids 4244 and 4245 and are handled by
+-- scripts/movements/teleport/yalahar_demon.lua. Kept as an empty file so the VPS, which copies our overrides over
+-- Canary's stock datapack, does not keep the old copy.

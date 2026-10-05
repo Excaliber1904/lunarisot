@@ -17,6 +17,88 @@ local LOOK_FIXES = {
 	{ pos = Position(33164, 32493, 11), from = 33998, to = 33999 },
 }
 
+-- LunarisOT (2026-10-05, P0-E): In Service of Yalahar's reward room (Palimuth's chests, 32776,31204-31210,7) as CipSoft's
+-- 15.x map has it. Update 15.00 lengthened the room by two squares for the Monk's prize, the fourth chest (Yalahari
+-- Footwraps, unique id 30091 in in_service_of_yalahar/actions_reward.lua); OTServBR's map is older, so that chest was
+-- missing (audit item Q2-027). Each square is set from its old items ("from") to the 15.11 layout ("to": ground first,
+-- then the items in map order), copied from Crystal Server 4.1.7's map (zimbadev/crystalserver, GPL-2.0, its 15.11
+-- world.otbm) and checked against TibiaWiki (north to south: armor, leg piece, mask, footwraps). A square whose items
+-- are neither "from" nor "to" is left alone and logged, so a later map change is never overwritten.
+local YALAHAR_REWARD_ROOM = {
+	{ pos = Position(32775, 31209, 7), from = { 4515, 1356, 8403 }, to = { 4515, 1356 } },
+	{ pos = Position(32775, 31210, 7), from = { 4515, 5009 }, to = { 4515, 5009, 2024 } },
+	{ pos = Position(32775, 31211, 7), from = { 4515, 6218 }, to = { 4515, 5009 } },
+	{ pos = Position(32775, 31212, 7), from = { 4515, 6218 }, to = { 4515, 5009 } },
+	{ pos = Position(32776, 31209, 7), from = { 926, 8837 }, to = { 926 } },
+	{ pos = Position(32776, 31210, 7), from = { 931, 1357 }, to = { 926, 2472 }, uid = 30091 },
+	{ pos = Position(32776, 31211, 7), from = { 4515, 6218 }, to = { 926, 8837 } },
+	{ pos = Position(32776, 31212, 7), from = { 4515, 21935 }, to = { 931, 1357 } },
+	{ pos = Position(32777, 31210, 7), from = { 4515, 1357 }, to = { 923 } },
+	{ pos = Position(32777, 31211, 7), from = { 4515 }, to = { 923 } },
+	{ pos = Position(32777, 31212, 7), from = { 4515, 6218 }, to = { 925, 1357 } },
+	{ pos = Position(32778, 31210, 7), from = { 931, 1357 }, to = { 923 } },
+	{ pos = Position(32778, 31211, 7), from = { 4521, 21935 }, to = { 923 } },
+	{ pos = Position(32778, 31212, 7), from = { 4515 }, to = { 925, 1357 } },
+	{ pos = Position(32779, 31210, 7), from = { 925, 1357 }, to = { 923 } },
+	{ pos = Position(32779, 31211, 7), from = { 4518 }, to = { 923 } },
+	{ pos = Position(32779, 31212, 7), from = { 4523, 6218 }, to = { 925, 1357 } },
+	{ pos = Position(32780, 31210, 7), from = { 925, 5010 }, to = { 923, 1356 } },
+	{ pos = Position(32780, 31211, 7), from = { 4515, 1356 }, to = { 923, 1356 } },
+	{ pos = Position(32780, 31212, 7), from = { 4517, 1356, 8400 }, to = { 925, 5010, 8400 } },
+	{ pos = Position(32781, 31210, 7), from = { 935 }, to = { 923 } },
+	{ pos = Position(32781, 31211, 7), from = { 926 }, to = { 923 } },
+	{ pos = Position(32781, 31212, 7), from = { 926 }, to = { 935 } },
+}
+
+-- the ids on a tile, sorted (ground included), to compare with a fix's "from" and "to"
+local function sortedIds(tile)
+	local ids = {}
+	local ground = tile:getGround()
+	if ground then
+		ids[#ids + 1] = ground:getId()
+	end
+	for _, item in ipairs(tile:getItems() or {}) do
+		ids[#ids + 1] = item:getId()
+	end
+	table.sort(ids)
+	return table.concat(ids, ",")
+end
+
+local function sortedList(list)
+	local copy = { unpack(list) }
+	table.sort(copy)
+	return table.concat(copy, ",")
+end
+
+-- returns "set", "done" or "skipped"
+local function setTileItems(fix)
+	local tile = Tile(fix.pos)
+	if not tile or not tile:getGround() then
+		return "skipped"
+	end
+	local now = sortedIds(tile)
+	if now == sortedList(fix.to) then
+		return "done"
+	end
+	if now ~= sortedList(fix.from) then
+		return "skipped"
+	end
+	local ground = tile:getGround()
+	if ground:getId() ~= fix.to[1] then
+		ground:transform(fix.to[1])
+	end
+	for _, item in ipairs(tile:getItems() or {}) do
+		item:remove()
+	end
+	for i = 2, #fix.to do
+		local item = Game.createItem(fix.to[i], 1, fix.pos)
+		if item and fix.uid and fix.to[i] == 2472 then
+			item:setAttribute(ITEM_ATTRIBUTE_UNIQUEID, fix.uid)
+		end
+	end
+	return "set"
+end
+
 local mapFixes = GlobalEvent("TibiaOTMapFixes")
 
 function mapFixes.onStartup()
@@ -45,6 +127,15 @@ function mapFixes.onStartup()
 		end
 	end
 	logger.info("[TibiaOT] Map fixes: {} of {} map look(s) set as TibiaWiki shows them", swapped, #LOOK_FIXES)
+	local count = { set = 0, done = 0, skipped = 0 }
+	for _, fix in ipairs(YALAHAR_REWARD_ROOM) do
+		local result = setTileItems(fix)
+		count[result] = count[result] + 1
+		if result == "skipped" then
+			logger.warn("[TibiaOT] Map fixes: Yalahar reward room square {} has other items than expected, left as it is", fix.pos:toString())
+		end
+	end
+	logger.info("[TibiaOT] Map fixes: Yalahar reward room {} square(s) set to the 15.11 layout ({} already were)", count.set, count.done)
 	return true
 end
 

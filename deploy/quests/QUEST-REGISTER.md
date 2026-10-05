@@ -23,8 +23,8 @@ Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
 | VERIFIED | 1 | 0 | 0 | 0 | **1** |
-| LIKELY OK | 31 | 67 | 122 | 14 | **234** |
-| PARTIAL | 13 | 10 | 9 | 3 | **35** |
+| LIKELY OK | 32 | 67 | 122 | 14 | **235** |
+| PARTIAL | 12 | 10 | 9 | 3 | **34** |
 | BROKEN | 2 | 1 | 1 | 1 | **5** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
 | MISSING | 0 | 3 | 20 | 40 | **63** |
@@ -131,7 +131,7 @@ are in no batch (batch "PAR").
 | Barbarian Test Quest (top-40 #22) | main quest | 8.00 | -/25 | LIKELY OK | yes (inside The Ice Islands Quest, as in real Tibia) | VERIFY | S | P0-D | none known (static scan only) | | |
 | The Explorer Society Quest (top-40 #23) | access quest | 7.6 | -/110+ | LIKELY OK | yes: The Explorer Society (17 missions) | VERIFY | M | P0-D | Quest Log fixed by P0-E (2026-10-05): four missions had no text at their last step (`p0e2_quest_log`) | | |
 | The Shattered Isles Quest (top-40 #4) | access quest | 7.8 | 20/65+ | LIKELY OK | yes: The Shattered Isles (17 missions) | VERIFY | M | P0-D | Quest Log fixed by P0-E (2026-10-05): the Sabrehaven reputation texts keyed to the values the NPCs set, the fifth mission (13) had none (`p0e2_quest_log`): walk the reputation chain; Nargor floor-6 piece missing on our map (G-mapspace 31896-31935,32800-32903) | | |
-| In Service of Yalahar Quest (top-40 #5) | access quest | 8.40 | 80/120+ | PARTIAL | yes: In Service of Yalahar (10 missions) | FIX+VERIFY | M | P0-E | map position of the 4th chest (Lua map fix) | | |
+| In Service of Yalahar Quest (top-40 #5) | access quest | 8.40 | 80/120+ | LIKELY OK | yes: In Service of Yalahar (10 missions) | VERIFY | M | P0-E | the 4th chest (Yalahari Footwraps) and the room as 15.00 lengthened it fixed by P0-E (2026-10-05, a startup map fix; `p0e3_yalahar_room`, `p0e3_yalahar_use`); the demon-cave forcefields work (a dead duplicate script removed); the walkthrough is next | | |
 | Citizen of Issavi Outfits Quest | outfit/addon quest | 12.70 | 250/350 | BROKEN | n/a (real Tibia has none) | FIX (with Kilmaresh) | S | P0-F | Kilmaresh repair | | |
 | Grave Danger Quest (top-40 #15) | main quest | 12.20 | 250/300 | PARTIAL | yes: Grave Danger (14 missions) | VERIFY+FIX | M | P0-F | Kilmaresh floors (uses Kilmaresh puzzle floors); Quest Log: the Lich Knights' step 2 written by P0-E (2026-10-05, ours); The Order of the Cobra's storage is never written (Scarlett's script sets one on the boss itself) | | |
 | Kilmaresh Quest (top-40 #16) | main quest | 12.20 | -/250 | BROKEN | no | FIX+BUILD+QL | L | P0-F | map positions for the dead hooks (Lua map fixes or RME); NPCs Taya + Rascacoon citizens (no file) | | |
