@@ -14,6 +14,7 @@ a_dead_bureaucrat4
 a_dragon_lord
 a_dragon_mother
 a_drillworm
+a_dwarven_ghost
 a_fading_memory
 a_fluffy_squirrel
 a_frog
@@ -81,6 +82,7 @@ ariella
 arito
 arkarra
 arkhothep
+arkulius
 armenius
 arnold
 aruda
@@ -140,6 +142,7 @@ brewster
 briasol
 brodrosch
 broken_servant_sentry
+brom
 bron
 bruce
 bruno
@@ -275,6 +278,7 @@ edoch
 edowir
 edron_guardsman
 edvard
+eirik
 elane
 elathriel
 elbert
@@ -314,6 +318,7 @@ falk
 falonzo
 faloriel
 faluae
+farhilorn_of_the_winter_court
 fayla
 feizuhl
 fenbala
@@ -337,6 +342,7 @@ freezhild
 frodo
 frok_the_guard
 frosty
+fynn
 fyodor
 gabel
 gail
@@ -454,6 +460,7 @@ hugo
 humgolf
 humnog_the_guard
 humphrey
+huntsman
 hyacinth
 ikassis
 imalas
@@ -588,6 +595,7 @@ maun
 mazarius
 mehkesh
 melchior
+melfar
 melian
 memech
 menacing_mummy
@@ -601,6 +609,7 @@ mirabell
 miraia
 moe
 morax
+mordecai
 morgan
 morpel
 mortimer
@@ -662,6 +671,7 @@ omur
 one_eyed_joe
 ongulf
 orc_berserker
+oressa
 ormuhn
 ortheus
 oswald
@@ -769,6 +779,7 @@ serafin
 servant_sentry
 sessek
 seymour
+shadowpunch
 shalmar
 shanar
 shanoya
@@ -779,6 +790,7 @@ shiantis
 shimun
 shiriel
 shirith
+shirtalis_of_the_summer_court
 shoddy_beggar
 sholley
 shortsighted_dwarf
@@ -789,6 +801,7 @@ silas
 simon_the_beggar
 sinatuki
 sinclair
+sirik
 sissek
 sister_of_jack
 skeleton_guard
@@ -819,6 +832,7 @@ talesia
 talila
 talphion
 tamara
+tamed_lion
 tamerin
 tamoril
 tanaro
@@ -853,6 +867,7 @@ thomas
 thorgrin
 thorwulf
 tibra
+tigo
 tim_the_guard
 timothy
 timur
@@ -888,6 +903,7 @@ undal
 urkalio
 urks_the_mute
 ursula
+uso
 ustan
 uzgod
 uzon
@@ -895,6 +911,7 @@ uzon_back
 vad_inchi
 valentina
 valindara
+vanys
 vascalir
 vasko
 velvet
