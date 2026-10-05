@@ -7,6 +7,7 @@ local openStore = senders.openStore
 local sendShowStoreOffers = senders.sendShowStoreOffers
 local sendShowStoreOffersOnOldProtocol = senders.sendShowStoreOffersOnOldProtocol
 local sendStoreError = senders.sendStoreError
+local sendStoreBalanceUpdating = senders.sendStoreBalanceUpdating
 local sendStorePurchaseSuccessful = senders.sendStorePurchaseSuccessful
 local sendUpdatedStoreBalances = senders.sendUpdatedStoreBalances
 local sendStoreTransactionHistory = senders.sendStoreTransactionHistory
@@ -23,10 +24,13 @@ end
 
 local function fuzzySearchOffer(searchString)
 	local results = {}
+	-- TibiaOT (Astra 02 A-24): the player's text is plain text, not a Lua pattern ("[" or a "%" at the end raised a script
+	-- error)
+	local search = searchString:lower()
 	for i, category in ipairs(GameStore.Categories) do
 		if category.offers then
 			for j, offer in ipairs(category.offers) do
-				if string.match(offer.name:lower(), searchString:lower()) then
+				if offer.name:lower():find(search, 1, true) then
 					table.insert(results, offer)
 				end
 			end
@@ -93,6 +97,7 @@ local function parseTransferableCoins(playerId, msg)
 	end
 
 	local accountId = Result.getNumber(resultId, "account_id")
+	Result.free(resultId)
 	if accountId == player:getAccountId() then
 		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "You cannot transfer coin to a character in the same account.")
 	end
@@ -102,7 +107,16 @@ local function parseTransferableCoins(playerId, msg)
 	if not player:removeTransferableCoinsBalance(amount) then
 		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "You don't have this amount of coins.")
 	end
-	db.query("UPDATE `accounts` SET `coins_transferable` = `coins_transferable` + " .. amount .. " WHERE `id` = " .. accountId)
+	-- TibiaOT (Astra 02 A-18): the receiver's credit checked; when the database refused it, the sender gets the coins back
+	if not db.query("UPDATE `accounts` SET `coins_transferable` = `coins_transferable` + " .. amount .. " WHERE `id` = " .. accountId) then
+		local back = player:addTransferableCoins(amount) == true
+		if not back then
+			logger.error("[GameStore] a coin transfer of {} from {} failed and the coins could not be given back: add them by hand", amount, player:getName())
+		end
+		sendStoreBalanceUpdating(playerId, true)
+		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER,
+			back and "The transfer failed, nothing was sent. Please try again later." or "The transfer failed. Please contact support about your coins.")
+	end
 	addPlayerEvent(sendStorePurchaseSuccessful, 550, playerId, "You have transfered " .. amount .. " coins to " .. reciver .. " successfully")
 
 	-- Adding history for both receiver/sender
@@ -377,8 +391,8 @@ local function parseBuyStoreOffer(playerId, msg)
 			logger.warn("[parseBuyStoreOffer] - Purchase failed due to an unhandled script error. Stacktrace: {}", pcallError)
 		end
 
-		if paid then
-			player:refundOffer(paid)
+		if paid and not player:refundOffer(paid) then
+			alertMessage = alertMessage .. " Your coins could not be given back yet: please contact support." -- (Astra 02 A-18)
 		end
 		player:syncStoreInboxCapacity()
 		return queueSendStoreAlertToUser(alertMessage, 500, playerId)

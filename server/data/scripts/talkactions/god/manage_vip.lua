@@ -48,13 +48,16 @@ function vipGod.onSay(player, words, param)
 		end
 
 		-- TibiaOT (D78): a GM's gift, so no addVipDaysBought: it doesn't count for loyalty
-		target:addVipDays(amount)
+		if not target:addVipDays(amount) then
+			player:sendTextMessage(MESSAGE_LOOK, "The database refused the change. Nothing was added.")
+			return true
+		end
 		target:onAddVip(amount)
 		target:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 		player:sendTextMessage(MESSAGE_STATUS, string.format('"%s" received %d VIP day(s) and now has %d VIP day(s)', targetName, amount, target:getVipDays()))
 	elseif action == "removedays" then
 		local amount = tonumber(params[3])
-		if not amount then
+		if not amount or amount <= 0 then
 			player:sendTextMessage(MESSAGE_LOOK, "<value> has to be a numeric value.")
 			return true
 		end
@@ -64,7 +67,12 @@ function vipGod.onSay(player, words, param)
 			target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))
 		else
-			target:setVipUntil(target:getVipUntil() - amount * 86400)
+			-- TibiaOT (Astra 02 question 3): one relative update (it wrote back the cached time minus the days, erasing VIP
+			-- bought on the website within the last minute)
+			if not target:removeVipDays(amount) then
+				player:sendTextMessage(MESSAGE_LOOK, "The database refused the change. Nothing was removed.")
+				return true
+			end
 			player:sendTextMessage(MESSAGE_STATUS, string.format("%s lost %s VIP day(s) and now has %s VIP day(s).", targetName, amount, target:getVipDays()))
 		end
 	elseif action == "remove" then

@@ -114,16 +114,40 @@ function Player.addVipDaysBought(self, days)
 end
 
 -- adds VIP days after the current VIP time (or from now). TibiaOT (Astra 02 A-03): one relative update in the database,
--- as the website's; writing back the cached time (up to a minute old) erased VIP bought on the website meanwhile
-function Player.addVipDays(self, days)
+-- as the website's; writing back the cached time (up to a minute old) erased VIP bought on the website meanwhile.
+-- bought: the days also count for loyalty (D78), in the same update, so the two never disagree (A-18). Returns the new
+-- VIP end, or nil when the database refused it (A-18: the Store then gives the price back).
+function Player.addVipDays(self, days, bought)
 	local seconds = math.floor((tonumber(days) or 0) * 86400)
 	if seconds <= 0 then
 		return self:getVipUntil()
 	end
 	local accountId = self:getAccountId()
-	db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, %d) + %d WHERE `id` = %d", os.time(), seconds, accountId))
+	local boughtDays = bought and math.floor(tonumber(days) or 0) or 0
+	if not db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, %d) + %d, `vip_days_bought` = `vip_days_bought` + %d WHERE `id` = %d", os.time(), seconds, boughtDays, accountId)) then
+		return nil
+	end
 	vipCache[accountId] = nil
 	self:updateEngineVip() -- (the account's other online character follows at the minute sync)
+	if boughtDays > 0 and Loyalty then
+		Loyalty.refreshAccount(accountId)
+	end
+	return self:getVipUntil()
+end
+
+-- takes VIP days off the VIP time left, the same way (Astra 02 question 3: the GM's /vip removedays wrote back the cached
+-- time minus the days). Returns the new VIP end, or nil when the database refused it.
+function Player.removeVipDays(self, days)
+	local seconds = math.floor((tonumber(days) or 0) * 86400)
+	if seconds <= 0 then
+		return self:getVipUntil()
+	end
+	local accountId = self:getAccountId()
+	if not db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(0, CAST(`vip_until` AS SIGNED) - %d) WHERE `id` = %d", seconds, accountId)) then
+		return nil
+	end
+	vipCache[accountId] = nil
+	self:updateEngineVip()
 	return self:getVipUntil()
 end
 

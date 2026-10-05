@@ -5,6 +5,19 @@ local sendStorePurchaseSuccessful = senders.sendStorePurchaseSuccessful
 local sendRequestPurchaseData = senders.sendRequestPurchaseData
 local sendUpdatedStoreBalances = senders.sendUpdatedStoreBalances
 
+-- TibiaOT (Astra 02 B-08): what part of an offer arrived before a later piece failed is taken back, as the price is
+-- given back (the player kept it). Each piece is its own item (stacks are added without stacking onto ones already
+-- there), so removing them is exact; one that can't be removed is logged for support.
+local function takeBackDelivered(player, delivered)
+	for i = #delivered, 1, -1 do
+		local item = delivered[i]
+		local id, count = item:getId(), item:getCount()
+		if not item:remove() then
+			logger.error("[GameStore] could not take back {}x item {} from the Store inbox of {} after a failed purchase", count, id, player:getName())
+		end
+	end
+end
+
 local function processItemPurchase(player, offerId, offerCount, movable, setOwner)
 	local canReceive, errorMsg = player:canReceiveStoreItems(offerId, offerCount)
 	if not canReceive then
@@ -18,14 +31,18 @@ local function processItemPurchase(player, offerId, offerCount, movable, setOwne
 		batchUpdate:add(inbox)
 	end
 
+	local delivered = {}
 	for t = 1, offerCount do
 		-- TibiaOT: a failed delivery was ignored, so the purchase went on and charged the coins
-		if not player:addItemStoreInbox(offerId, 1, movable, setOwner) then
+		local item = player:addItemStoreInbox(offerId, 1, movable, setOwner)
+		if not item then
+			takeBackDelivered(player, delivered)
 			if batchUpdate then
 				batchUpdate:delete()
 			end
 			return error({ code = 0, message = "The item could not be delivered. Your purchase has been cancelled." })
 		end
+		delivered[#delivered + 1] = item
 	end
 
 	if batchUpdate then
@@ -81,9 +98,12 @@ end
 local function processPremiumPurchase(player, offerId)
 	-- TibiaOT: with LunarisOT VIP these offers sell VIP time (data/libs/systems/vip.lua), not premium days (free)
 	if VipPerks and VipPerks.enabled then
-		player:addVipDays(offerId - 3000)
+		-- TibiaOT (Astra 02 A-18): VIP that could not be added (the database refused it) cancels the purchase, which gives
+		-- the price back; it counted as bought. The days count for loyalty (D78) in the same update (true).
+		if not player:addVipDays(offerId - 3000, true) then
+			return error({ code = 0, message = "Your VIP time could not be added. Your purchase has been cancelled." })
+		end
 		player:onAddVip(offerId - 3000)
-		player:addVipDaysBought(offerId - 3000) -- TibiaOT (D78): VIP bought counts for loyalty
 		return
 	end
 	player:addPremiumDays(offerId - 3000)
@@ -110,14 +130,20 @@ local function processStackablePurchase(player, offerId, offerCount, offerName, 
 
 		local stackSize = iType:getStackSize()
 		local remainingCount = offerCount
+		local delivered = {}
 		while remainingCount > 0 do
 			local countToAdd = math.min(remainingCount, stackSize)
-			local inboxItem = inbox:addItem(offerId, countToAdd)
+			-- TibiaOT (Astra 02 B-08): never stacked onto a stack already in the inbox (each stack stays the purchase's
+			-- own, so a later failure takes back exactly what arrived; it also kept non-movable Store stacks from merging
+			-- into movable ones before they got their Store mark)
+			local inboxItem = inbox:addItem(offerId, countToAdd, INDEX_WHEREEVER, FLAG_IGNOREAUTOSTACK)
 			if inboxItem then
+				delivered[#delivered + 1] = inboxItem
 				if not movable then
 					inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
 				end
 			else
+				takeBackDelivered(player, delivered)
 				batchUpdate:delete()
 				return error({ code = 0, message = "Error adding item to store inbox." })
 			end

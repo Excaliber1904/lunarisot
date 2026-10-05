@@ -39,22 +39,34 @@ local function canBuyOffer(self, offer)
 				disabled = 1
 				disabledReason = "You already have a " .. ItemType(item:getId()):getName() .. "."
 			end
+		-- TibiaOT (Astra 02 A-19): an offer is refused when its whole count does not fit under 5 of a blessing. It was refused
+		-- only at 5, and the delivery stops at 5: with 4 of each, the five-set bundle took 650 coins for one set.
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BLESSINGS then
-			if self:getBlessingCount(offer.blessid) >= 5 then
+			local count = self:getBlessingCount(offer.blessid)
+			if count >= 5 then
 				disabled = 1
 				disabledReason = "You reached the maximum amount for this blessing."
+			elseif count + (offer.count or 1) > 5 then
+				disabled = 1
+				disabledReason = "You can have at most 5 of this blessing."
 			end
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS then
-			local hasAnyMaxBlessing = false
+			local hasAnyMaxBlessing, overMax = false, false
 			for i = 2, 8 do
-				if self:getBlessingCount(i) >= 5 then
+				local count = self:getBlessingCount(i)
+				if count >= 5 then
 					hasAnyMaxBlessing = true
 					break
+				elseif count + (offer.count or 1) > 5 then
+					overMax = true
 				end
 			end
 			if hasAnyMaxBlessing then
 				disabled = 1
 				disabledReason = "You already have all Blessings."
+			elseif overMax then
+				disabled = 1
+				disabledReason = "You can have at most 5 of each blessing."
 			end
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT or offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT_ADDON then
 			local outfitLookType
@@ -87,15 +99,25 @@ local function canBuyOffer(self, offer)
 				disabled = 1
 				disabledReason = "You already have this mount."
 			end
+		-- TibiaOT (Astra 02 A-17): refused before the payment when the offer's whole count would pass the limit; the
+		-- delivery refused it after the payment and gave the price back
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS then
-			if self:getCollectionTokens() >= GameStore.ItemLimit.INSTANT_REWARD_ACCESS then
+			local tokens = self:getCollectionTokens()
+			if tokens >= GameStore.ItemLimit.INSTANT_REWARD_ACCESS then
 				disabled = 1
 				disabledReason = "You already have maximum of reward tokens."
+			elseif tokens + (offer.count or 1) > GameStore.ItemLimit.INSTANT_REWARD_ACCESS then
+				disabled = 1
+				disabledReason = "You can own at most " .. GameStore.ItemLimit.INSTANT_REWARD_ACCESS .. " reward tokens."
 			end
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREYBONUS then
-			if self:getPreyCards() >= GameStore.ItemLimit.PREY_WILDCARD then
+			local cards = self:getPreyCards()
+			if cards >= GameStore.ItemLimit.PREY_WILDCARD then
 				disabled = 1
 				disabledReason = "You already have maximum of prey wildcards."
+			elseif cards + (offer.count or 1) > GameStore.ItemLimit.PREY_WILDCARD then
+				disabled = 1
+				disabledReason = "You can own at most " .. GameStore.ItemLimit.PREY_WILDCARD .. " prey wildcards."
 			end
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
 			if self:charmExpansion() then
@@ -291,15 +313,21 @@ local function payForOffer(self, offer)
 	return nil
 end
 
--- gives back what payForOffer took, when the offer could not be delivered
+-- gives back what payForOffer took, when the offer could not be delivered. TibiaOT (Astra 02 A-18): false when the
+-- database refused it, logged for support to add the coins by hand (it was taken for done)
 local function refundOffer(self, paid)
-	if paid.regular > 0 then
-		self:addTibiaCoins(paid.regular)
+	local back = true
+	if paid.regular > 0 and self:addTibiaCoins(paid.regular) ~= true then
+		back = false
 	end
-	if paid.transferable > 0 then
-		self:addTransferableCoins(paid.transferable)
+	if paid.transferable > 0 and self:addTransferableCoins(paid.transferable) ~= true then
+		back = false
+	end
+	if not back then
+		logger.error("[GameStore] could not give back {} coins ({} transferable) to account {} ({}): add them by hand", paid.regular, paid.transferable, self:getAccountId(), self:getName())
 	end
 	sendStoreBalanceUpdating(self:getId(), true)
+	return back
 end
 
 -- the paid offer arrived: the store history entry (and the XP boost's daily count)
