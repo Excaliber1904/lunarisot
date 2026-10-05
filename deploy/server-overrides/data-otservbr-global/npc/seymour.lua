@@ -201,7 +201,9 @@ destinyKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandl
 	elseif destiny == 2 then
 		npcHandler:say("Hmmm, let me look at you. You have an aura of great wisdom and may have healing hands as well as a sense for the powers of nature - I think you're a natural born druid!", npc, player)
 	elseif destiny == 3 then
-		npcHandler:say("Hmmm, let me look at you. <missing message, destiny for paladin>!", npc, player)
+		-- LunarisOT (2026-10-05): our line, approved by the owner (neither CipSoft's nor TibiaWiki's Seymour transcript has his
+		-- four destiny guesses; Canary showed a placeholder here)
+		npcHandler:say("Hmmm, let me look at you. Keen eyes, a steady hand and a strong sense of justice - you'd make a fine paladin!", npc, player)
 	elseif destiny == 4 then
 		npcHandler:say("Hmmm, let me look at you. Strong and sturdy, with a determined look in your eyes - no doubt the knight profession would be suited for you!", npc, player)
 	end
