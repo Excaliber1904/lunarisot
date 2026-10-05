@@ -29,7 +29,7 @@ $Quests = [ordered]@{
 	'ciq'   = @{ Name = 'Captain Iglues Treasure Quest'; Tests = @('ciq_full'); Full = @('ciq_full'); AfterRestart = @() }
 	'tombs' = @{ Name = 'The Ancient Tombs'; Tests = @('tombs_full', 'p0e2_tombs'); Full = @('tombs_full'); AfterRestart = @() }
 	'isoy'  = @{ Name = 'In Service of Yalahar'; Tests = @('p0e3_yalahar_room', 'p0e3_yalahar_use', 'isoy_palimuth', 'isoy_azerus', 'p0e2_isoy'); Full = @('isoy_palimuth', 'isoy_azerus'); AfterRestart = @() }
-	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots', 'p0e2_postman', 'p0e2_lionsrock', 'p0e2_zoltan', 'p0e2_pale_count', 'p0e2_omrafir', 'p0e2_pike'); Full = @(); AfterRestart = @() }
+	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots', 'p0e2_postman', 'p0e2_lionsrock', 'p0e2_zoltan', 'p0e2_pale_count', 'p0e2_omrafir', 'p0e2_pike', 'p0e2_shargon'); Full = @(); AfterRestart = @() }
 }
 # arguments for tests whose header has no run.ps1 line
 $Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20') }

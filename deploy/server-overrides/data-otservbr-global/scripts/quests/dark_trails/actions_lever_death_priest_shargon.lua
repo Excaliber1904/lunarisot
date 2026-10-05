@@ -63,8 +63,21 @@ function leverDeathPriestShargon.onUse(player, item, fromPosition, target, toPos
 		end
 		kickEvent = addEvent(clearBossRoom, 20 * 60 * 1000, nil, Position(setting.centerRoom), false, setting.range, setting.range, Position(33489, 32088, 9)) -- the exit teleport's destination after the kill
 
-		for i = 1, #setting.minionPositions do
-			Game.createMonster("greater death minion", setting.minionPositions[i])
+		-- TibiaOT (P0-E2, 2026-10-05; finding (26a)): the fight starts with Shargon alone, as TibiaWiki describes it (he
+		-- summons his Lesser Death Minions, which grow stronger by themselves: creaturescripts/monster/
+		-- shargon_growth_check.lua); OTServBR also put ten Greater Death Minions in the room (setting.minionPositions,
+		-- unused now). A field, wall or bomb a team before left on the floor would make him vanish at once: cleared.
+		for x = setting.centerRoom.x - setting.range, setting.centerRoom.x + setting.range do
+			for y = setting.centerRoom.y - setting.range, setting.centerRoom.y + setting.range do
+				local tile = Tile(Position(x, y, setting.centerRoom.z))
+				for _ = 1, 10 do
+					local field = tile and tile:getItemByType(ITEM_TYPE_MAGICFIELD)
+					if not field then
+						break
+					end
+					field:remove()
+				end
+			end
 		end
 		Game.createMonster("death priest shargon", Position(33487, 32108, 9))
 

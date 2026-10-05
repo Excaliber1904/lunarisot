@@ -1,19 +1,5 @@
-local necromanticMinion = CreatureEvent("NecromanticMinion")
-function necromanticMinion.onThink(creature)
-	addEvent(function(cid)
-		local creature = Creature(cid)
-		if not creature then
-			return
-		end
-		local pos = creature:getPosition()
-		pos:sendMagicEffect(CONST_ME_MORTAREA)
-		creature:remove()
-		local summon = Game.createMonster("necromantic energy", pos, false, true)
-		if not summon then
-			return
-		end
-		return true
-	end, 7000, creature:getId())
-end
-
-necromanticMinion:register()
+-- TibiaOT (P0-E2, 2026-10-05; LAUNCH-PLAN finding (26a)): empty on purpose. OTServBR's "NecromanticMinion" (on no
+-- creature) turned any creature into a "necromantic energy" that does not exist after 7 seconds. Death Priest Shargon's
+-- minions now grow Lesser -> Greater -> Superior and give their energy to him (ShargonMinionEvolve in
+-- creaturescripts/monster/shargon_growth_check.lua). The file stays (empty) so the stock version never comes back over
+-- it on an install.

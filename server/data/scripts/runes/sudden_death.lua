@@ -14,6 +14,11 @@ combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 local rune = Spell("rune")
 
 function rune.onCastSpell(creature, var, isHotkey)
+	-- TibiaOT (P0-E2, 2026-10-05): a Sudden Death rune cast in Death Priest Shargon's room makes him vanish (TibiaWiki;
+	-- data-otservbr-global/scripts/creaturescripts/monster/shargon_growth_check.lua)
+	if DeathPriestShargon and DeathPriestShargon.onForbiddenRune then
+		DeathPriestShargon.onForbiddenRune(creature)
+	end
 	return combat:execute(creature, var)
 end
 

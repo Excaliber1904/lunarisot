@@ -13,8 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- TibiaOT (P0-E2, 2026-10-05; finding (26a)): ShargonGrowthCheck, his vanish when trapped
+-- (creaturescripts/monster/shargon_growth_check.lua)
 monster.events = {
 	"DeathPriestShargonDeath",
+	"ShargonGrowthCheck",
 }
 
 monster.bosstiary = {
@@ -66,12 +69,12 @@ monster.light = {
 	color = 0,
 }
 
+-- TibiaOT (P0-E2): he summons Lesser Death Minions (TibiaWiki: "Summon Lesser Death Minion 2"); they become Greater and
+-- Superior ones by themselves (ShargonMinionEvolve). He summoned all three kinds before.
 monster.summon = {
 	maxSummons = 2,
 	summons = {
 		{ name = "Lesser Death Minion", chance = 30, interval = 2000, count = 2 },
-		{ name = "Superior Death Minion", chance = 30, interval = 2000, count = 2 },
-		{ name = "Greater Death Minion", chance = 30, interval = 2000, count = 2 },
 	},
 }
 

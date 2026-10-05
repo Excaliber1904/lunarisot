@@ -1,0 +1,5 @@
+-- TibiaOT (P0-E2, 2026-10-05; LAUNCH-PLAN finding (26a)): empty on purpose. OTServBR's "NecromanticMinion" (on no
+-- creature) turned any creature into a "necromantic energy" that does not exist after 7 seconds. Death Priest Shargon's
+-- minions now grow Lesser -> Greater -> Superior and give their energy to him (ShargonMinionEvolve in
+-- creaturescripts/monster/shargon_growth_check.lua). The file stays (empty) so the stock version never comes back over
+-- it on an install.
