@@ -106,12 +106,12 @@ if (!is_array($then)) {
 	exit(2);
 }
 $bad = 0;
-$diff = function (string $what, array $a, array $b, bool $volatileAware = false) use (&$bad) {
+$diff = function (string $what, array $a, array $b, bool $volatileAware = false, array $alsoInfo = []) use (&$bad) {
 	foreach (array_unique(array_merge(array_keys($a), array_keys($b))) as $k) {
 		$x = $a[$k] ?? null;
 		$y = $b[$k] ?? null;
 		if (json_encode($x) !== json_encode($y)) {
-			$info = $volatileAware && in_array($k, VOLATILE, true);
+			$info = ($volatileAware && in_array($k, VOLATILE, true)) || in_array($k, $alsoInfo, true);
 			if (!$info) {
 				$bad++;
 			}
@@ -119,8 +119,19 @@ $diff = function (string $what, array $a, array $b, bool $volatileAware = false)
 		}
 	}
 };
+// the free-premium top-up (data/libs/systems/vip.lua keepFreePremium, D5) brings an account back to a year at a login
+// once its premium fell below 364 days: lastday moves by the 1 or 2 days added, premdays_purchased by the same and
+// premdays ends at 364 or 365. Not a test's side effect (P0-E2, 2026-10-05: it fell inside a regression): info only.
+$topUp = static function (array $a, array $b): bool {
+	if (!isset($a['premdays_purchased'], $b['premdays_purchased'], $a['lastday'], $b['lastday'], $b['premdays'])) {
+		return false;
+	}
+	$days = (int)$b['premdays_purchased'] - (int)$a['premdays_purchased'];
+	$moved = (int)round(((int)$b['lastday'] - (int)$a['lastday']) / 86400);
+	return $days >= 1 && $days <= 2 && $moved === $days && in_array((int)$b['premdays'], [364, 365], true);
+};
 $diff('players', $then['players'], $now['players'], true);
-$diff('account', $then['account'], $now['account'], true);
+$diff('account', $then['account'], $now['account'], true, $topUp($then['account'], $now['account']) ? ['premdays', 'premdays_purchased'] : []);
 $diff('storage', $then['storage'], $now['storage']);
 $diff('kv', $then['kv'], $now['kv']);
 foreach ($now['tables'] as $t => $v) {
