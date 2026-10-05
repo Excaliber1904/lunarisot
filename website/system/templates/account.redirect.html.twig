@@ -10,8 +10,9 @@
 {% include 'tables.headline.html.twig' %}
 
 <script language="javascript" type="text/javascript">
-	// Automatic redirect
-	setTimeout ("automaticRedirect()", 1000);
+	// Automatic redirect. TibiaOT (Astra review 03, B-07): the function itself; code in a string is blocked by the
+	// Content-Security-Policy (no 'unsafe-eval'), so the automatic return after login never ran
+	setTimeout(automaticRedirect, 1000);
 	function automaticRedirect() {
 		window.location = "{{ redirect|e('js') }}";
 	}

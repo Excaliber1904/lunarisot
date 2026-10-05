@@ -634,5 +634,22 @@ $theirs = trim(helper('player-link ' . escapeshellarg($pick[0]['name'] ?? '')));
 check(count($ours) === 1 && $ours[0] === $theirs, 'B-04: the link is the one getPlayerLink() made (' . ($ours[0] ?? 'none') . ')');
 $setFlags(0);
 
+// ---- B-07: the automatic return after login runs under the Content-Security-Policy ----
+$page = $admin->request('GET', '/account/manage?' . http_build_query(['redirect' => 'http://localhost:8080/news']));
+// (Twig's js escaping writes the address's ":" and "/" as escapes)
+check(str_contains($page, 'setTimeout(automaticRedirect, 1000);') && !preg_match('/setTimeout\s*\(\s*["\']/', $page) && (bool)preg_match('~window\.location = "http[^"]*localhost[^"]*8080[^"]*news";~', $page),
+	'B-07: the return page after login passes the function, not code in a string (which the CSP blocks)');
+$csp = '';
+$ch = curl_init(SITE . '/');
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADERFUNCTION => static function ($ch, string $h) use (&$csp): int {
+	if (stripos($h, 'Content-Security-Policy') === 0) {
+		$csp .= $h;
+	}
+	return strlen($h);
+}]);
+curl_exec($ch);
+curl_close($ch);
+check(str_contains($csp, "script-src 'self' 'unsafe-inline'") && !str_contains($csp, 'unsafe-eval'), "... the policy allows no code in strings ('unsafe-eval'), which is why the string form never ran");
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
