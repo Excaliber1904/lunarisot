@@ -18,4 +18,5 @@ dofile(CORE_DIRECTORY .. "/libs/systems/moon_hunts.lua") -- TibiaOT: Moon Hunts,
 dofile(CORE_DIRECTORY .. "/libs/systems/raids.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/reward_boss.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/vip.lua")
+dofile(CORE_DIRECTORY .. "/libs/systems/loyalty.lua") -- TibiaOT: LunarisOT loyalty (D78)
 dofile(CORE_DIRECTORY .. "/libs/systems/zones.lua")

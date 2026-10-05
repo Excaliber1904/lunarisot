@@ -136,7 +136,8 @@ $title = 'VIP';
 		// only what the page has not said yet (wording review W-43): the whole account, free premium, the outfit and the
 		// mounts are in the intro and the Outfit and Mounts box, the same prices under the price cards
 		'Buying more adds the days after your current VIP.',
-		'VIP days add no loyalty: loyalty comes only with the account\'s age.',
+		// D78 (2026-10-04): VIP bought counts for loyalty (server/data/libs/systems/loyalty.lua)
+		'Every 30 days of VIP bought also add 1 loyalty point (<a href="' . $e(getLink('server-info') . '#loyalty') . '">Loyalty</a>).',
 	]) . Ui::important('VIP time that has started can\'t be refunded (<a href="' . $e(getLink('refunds')) . '">refund policy</a>).');
 	$html .= Ui::box('How It Works', $how, 'how');
 

@@ -174,12 +174,26 @@ function TibiaOTServerInfoText(player)
 		end
 	end
 
-	if configManager.getBoolean(configKeys.LOYALTY_ENABLED) then
+	-- TibiaOT (D78): LunarisOT's loyalty, data/libs/systems/loyalty.lua
+	if configManager.getBoolean(configKeys.LOYALTY_ENABLED) and Loyalty then
+		local loyalty = player:getLoyalty()
+		local top = Loyalty.titles[#Loyalty.titles]
 		section("Loyalty")
-		add("+5% skills per 360 points")
-		add("Maximum: +50%")
-		add(string.format("You earn %d points a day.", configManager.getNumber(configKeys.LOYALTY_POINTS_PER_CREATION_DAY)))
-		add(string.format("You have %d points (+%d%%).", player:getLoyaltyPoints(), player:getLoyaltyBonus()))
+		add(string.format("1 point per %d days", Loyalty.daysPerPoint))
+		add(string.format("+1 per %d days of VIP", Loyalty.daysPerPoint))
+		add(string.format("Top: +%d%% at %d points", Loyalty.bonusOf(top), top.points))
+		if loyalty.title then
+			add(string.format("You: %s, +%d%%", loyalty.title.name, Loyalty.bonusOf(loyalty.title)))
+		else
+			add("You: no title yet")
+		end
+		local function points(count)
+			return count == 1 and "1 point" or string.format("%d points", count)
+		end
+		add(string.format("%s (%d + %d VIP)", points(loyalty.points), loyalty.timePoints, loyalty.vipPoints))
+		if loyalty.nextTitle then
+			add("Next title at " .. points(loyalty.nextTitle.points))
+		end
 	end
 
 	local upkeep = TibiaOTHouseUpkeep

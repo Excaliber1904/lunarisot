@@ -21,7 +21,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
-| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:97 |
+| `world.save` | 06:00 US Eastern | deploy/config-settings.lua:100 |
 
 Say it like this: "LunarisOT: the real map, Optional PvP, client 15.11. One English-speaking world, hosted in the US
 (East)." Optional PvP means players can't attack each other outside arenas: **no skulls and no guild wars**.
@@ -146,20 +146,20 @@ save (`<t:1797073200>`) and the calendar's event times in the texts, so a mistyp
 | `rate.loot` | x1 | deploy/config-settings.lua:29 |
 | `rate.spawn` | x1 | deploy/config-settings.lua:30 |
 | `premium` | free for everyone | deploy/config-settings.lua:34 |
-| `bless.free` | all blessings free up to level 50 | deploy/config-settings.lua:72 |
+| `bless.free` | all blessings free up to level 50 | deploy/config-settings.lua:75 |
 | `party` | +20% / +30% / +60% / +100% | deploy/SERVER-INFO.md:18 |
 | `stamina.happy` | +50% between 42:00 and 39:00 | deploy/SERVER-INFO.md:40 |
-| `loyalty.points` | 7 a day | deploy/config-settings.lua:36 |
-| `loyalty.max` | +50% at 3,600 points (day 515) | deploy/SERVER-INFO.md:91 |
-| `house.offline` | 7 days | deploy/config-settings.lua:69 |
-| `house.auction` | 3 days | deploy/config-settings.lua:65 |
-| `house.rent` | every 7 days | deploy/SERVER-INFO.md:98 |
-| `idle` | 15 minutes | deploy/config-settings.lua:86 |
-| `spells` | learned automatically at their level | deploy/config-settings.lua:76 |
-| `autoloot` | opt-in | deploy/config-settings.lua:84 |
-| `prey.reroll` | 150 gold per level | deploy/config-settings.lua:90 |
-| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:133 |
-| `vocations` | five | deploy/SERVER-INFO.md:133 |
+| `loyalty.points` | 1 per 30 days of account age, +1 per 30 days of VIP bought | server/data/libs/systems/loyalty.lua:13 |
+| `loyalty.max` | +35% at 24 points (Luminary of Lunaris) | server/data/libs/systems/loyalty.lua:26 |
+| `house.offline` | 7 days | deploy/config-settings.lua:72 |
+| `house.auction` | 3 days | deploy/config-settings.lua:68 |
+| `house.rent` | every 7 days | deploy/SERVER-INFO.md:114 |
+| `idle` | 15 minutes | deploy/config-settings.lua:89 |
+| `spells` | learned automatically at their level | deploy/config-settings.lua:79 |
+| `autoloot` | opt-in | deploy/config-settings.lua:87 |
+| `prey.reroll` | 150 gold per level | deploy/config-settings.lua:93 |
+| `start` | level 8 in Thais, Carlin or Venore | deploy/SERVER-INFO.md:150 |
+| `vocations` | five | deploy/SERVER-INFO.md:150 |
 
 Say it like this: "Experience x50 at levels 1-8, x80 from 9 to 50, then lower by level down to x1 from level 1401;
 +50% up to level 50. Skills and magic x10 at the start, down to x2. Loot x1."
@@ -191,12 +191,12 @@ druid, monk.
 | `founder.crescent` | $19.99: 500 Lunari, Jousting Eagle | website/plugins/lunaris-payments/lib/offers.php:32 |
 | `founder.halfmoon` | $49.99: 1,300 Lunari, Jousting Eagle, Lion of War | website/plugins/lunaris-payments/lib/offers.php:34 |
 | `founder.fullmoon` | $99.99: 2,700 Lunari, 30 days of VIP, Jousting Eagle, Cerberus Champion, Lion of War | website/plugins/lunaris-payments/lib/offers.php:36 |
-| `founder.addons` | both addons | server/data/libs/systems/founder.lua:153 |
+| `founder.addons` | both addons | server/data/libs/systems/founder.lua:154 |
 | `founder.refund` | refundable until the launch | setup/trust-pages.php:147 |
 
 - **VIP adds comfort, looks and +10% experience**, nothing you can't earn in the game; it is for the whole account; the outfit and mounts
-  are yours while VIP lasts; VIP days add no loyalty. Never call VIP "pay to win" or the opposite in a way that
-  promises more than the list above.
+  are yours while VIP lasts; every 30 days of VIP bought also add 1 loyalty point (D78), while time alone reaches every
+  loyalty title too. Never call VIP "pay to win" or the opposite in a way that promises more than the list above.
 - **Founder packs are sold only until the launch** (Sat 12 Dec 2026, 00:00 US Eastern), delivered at the first login
   after it, every pack has the Founder mark ("He is a Full Moon Founder." on look), and their outfits and mounts are
   never sold or given again.
@@ -266,7 +266,7 @@ no event on the weekend of 18-21 December. **Double Loot only as compensation** 
 | `rule.rmt` | real-money trading bans every account involved | setup/trust-pages.php:63 |
 | `rule.nowipe` | We never wipe characters after the launch. The beta before the launch may be reset. | setup/trust-pages.php:126 |
 | `rule.refund` | unspent Lunari within 14 days | setup/trust-pages.php:143 |
-| `live.bonus` | +5% | deploy/config-settings.lua:81 |
+| `live.bonus` | +5% | deploy/config-settings.lua:84 |
 | `live.level` | 200 | server/config.lua:520 |
 | `live.viewers` | 20 a stream, 2 from one internet address | server/config.lua:519 |
 | `discord.high` | Saturday 12 December to Saturday 19 December 2026 | deploy/DISCORD.md:174 |

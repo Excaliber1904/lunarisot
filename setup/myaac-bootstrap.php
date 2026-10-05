@@ -759,6 +759,9 @@ foreach ($changeEntries as $seedKey => $entry) {
 $pdo->prepare('UPDATE `myaac_changelog` SET `hide` = 1 WHERE `body` = ?')->execute(["[Client] The Lunaris Client for Android, in two downloads: with or without the game's sounds."]);
 $pdo->prepare('UPDATE `myaac_changelog` SET `body` = ? WHERE `body` = ?')->execute(['[Website] ' . $changeEntries['downloads-page']['text'],
 	'[Website] Downloads page: both PC clients and the Android app, with their sizes and checksums.']);
+// D78 (owner, 2026-10-04): loyalty v2 replaced the first loyalty (7 points a day): that entry is hidden (the file no
+// longer has it; 'loyalty-v2' tells the new one)
+$pdo->prepare('UPDATE `myaac_changelog` SET `hide` = 1 WHERE `body` = ?')->execute(['[World] Loyalty: 7 points for every day of account age, the full bonus after about 17 months.']);
 // Wording review (owner, 2026-10-04; W-05, W-54): "from January" for the weekend events, US spelling (grayed), "the real
 // game" (not "the original game"), "experience" (not "exp"), "in the game". Each row only while it is still our first
 // text (an entry the owner edited stays).

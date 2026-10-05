@@ -47,6 +47,7 @@ function vipGod.onSay(player, words, param)
 			return true
 		end
 
+		-- TibiaOT (D78): a GM's gift, so no addVipDaysBought: it doesn't count for loyalty
 		target:addVipDays(amount)
 		target:onAddVip(amount)
 		target:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)

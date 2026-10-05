@@ -33,7 +33,10 @@ lowLevelBonusExp = 50
 -- Premium and loyalty
 freePremium = true
 loyaltyEnabled = true
-loyaltyPointsPerCreationDay = 7
+-- D78: LunarisOT's loyalty titles and bonus are data/libs/systems/loyalty.lua (1 point per 30 days of account age, +1
+-- per 30 days of VIP bought). The engine's own points (the account's age in days here) only feed the Cyclopedia badges,
+-- whose Account Age badges count them as days (points / 365 = years).
+loyaltyPointsPerCreationDay = 1
 loyaltyPointsPerPremiumDaySpent = 0
 loyaltyPointsPerPremiumDayPurchased = 0
 loyaltyBonusPercentageMultiplier = 1.0

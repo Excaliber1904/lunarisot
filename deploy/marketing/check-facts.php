@@ -289,15 +289,31 @@ $facts['stamina.happy'] = function () {
 	[$m, $n] = find('deploy/SERVER-INFO.md', '/\*\*Stamina\*\*: (\+\d+%) while stamina is between ([\d:]+) and ([\d:]+)/');
 	return fact("$m[1] between $m[2] and $m[3]", 'deploy/SERVER-INFO.md', $n);
 };
-$facts['loyalty.points'] = fn() => fact(cfg('loyaltyPointsPerCreationDay')[0] . ' a day', 'deploy/config-settings.lua', cfg('loyaltyPointsPerCreationDay')[1]);
-$facts['loyalty.max'] = function () {
-	[$m, $n] = find('deploy/SERVER-INFO.md', '/up to \*\*(\+\d+%) at ([\d,]+) points\*\* \(day (\d+)/');
-	$points = (int)str_replace(',', '', $m[2]);
-	$day = (int)ceil($points / (int)cfg('loyaltyPointsPerCreationDay')[0]);
-	if ($day !== (int)$m[3]) {
-		throw new RuntimeException("SERVER-INFO.md says day $m[3], but $points points at the configured rate take $day days");
+// loyalty (D78): the game's ladder (server/data/libs/systems/loyalty.lua) and SERVER-INFO.md must say the same
+$loyalty = 'server/data/libs/systems/loyalty.lua';
+$facts['loyalty.points'] = function () use ($loyalty) {
+	[$m, $n] = find($loyalty, '/^\s*daysPerPoint = (\d+),/');
+	[$s] = find('deploy/SERVER-INFO.md', '/\*\*1 point for every (\d+) days\*\*\. Every \*\*(\d+) days of VIP bought\*\*/');
+	if ($s[1] !== $m[1] || $s[2] !== $m[1]) {
+		throw new RuntimeException("SERVER-INFO.md says 1 point per $s[1] days and per $s[2] VIP days, the game per $m[1]");
 	}
-	return fact("$m[1] at $m[2] points (day $m[3])", 'deploy/SERVER-INFO.md', $n);
+	return fact("1 per $m[1] days of account age, +1 per $m[1] days of VIP bought", $loyalty, $n);
+};
+$facts['loyalty.max'] = function () use ($loyalty) {
+	$top = null;
+	foreach (lines($loyalty) ?? [] as $i => $line) {
+		if (preg_match('/\{ name = "([^"]+)", points = (\d+), bonus = (\d+) \}/', $line, $t)) {
+			$top = [$t[1], (int)$t[2], (int)$t[3], $i];
+		}
+	}
+	if ($top === null) {
+		throw new RuntimeException("$loyalty: no titles");
+	}
+	[$m] = find('deploy/SERVER-INFO.md', '/up to \*\*\+(\d+)% at (\d+) points\*\*/');
+	if ((int)$m[1] !== $top[2] || (int)$m[2] !== $top[1]) {
+		throw new RuntimeException("SERVER-INFO.md says +$m[1]% at $m[2] points, the game's top title is +$top[2]% at $top[1]");
+	}
+	return fact("+$top[2]% at $top[1] points ($top[0])", $loyalty, $top[3]);
 };
 $facts['house.offline'] = fn() => fact(cfg('houseLoseAfterInactivity')[0] . ' days', 'deploy/config-settings.lua', cfg('houseLoseAfterInactivity')[1]);
 $facts['house.auction'] = fn() => fact(cfg('daysToCloseBid')[0] . ' days', 'deploy/config-settings.lua', cfg('daysToCloseBid')[1]);

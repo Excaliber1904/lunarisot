@@ -44,7 +44,7 @@ final class Highscores
 		'moonmarks' => ['Moon Marks', 'Tasks', null, "All Moon Marks a character has earned from Orion's Moon Hunts, including the ones spent in his shop. They give the hunter rank.", 'Marks'],
 		'today' => ['Experience Today', 'Activity', null, 'Experience gained today. The day starts at the server save (06:00).', 'Experience'],
 		'week' => ['Experience This Week', 'Activity', null, 'Experience gained in the last 7 days, today included.', 'Experience'],
-		'loyalty' => ['Loyalty Points', 'Account', null, 'Loyalty points: 7 for every day since the account was created. All characters on one account have the same number.', 'Points'],
+		'loyalty' => ['Loyalty Points', 'Account', null, 'Loyalty points: 1 for every 30 days since the account was created, plus 1 for every 30 days of VIP bought. All characters on one account have the same number.', 'Points'],
 	];
 
 	/** URL name => [label, base vocation id or null for all] */
@@ -162,10 +162,10 @@ final class Highscores
 			$from = $list === 'today' ? $today : date('Y-m-d', strtotime($today . ' 12:00') - 6 * 86400);
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, SUM(a.`experience`) AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_activity` a ON a.`player_id` = p.`id` AND a.`day` BETWEEN '$from' AND '$today' WHERE p.`group_id` < $staff GROUP BY p.`id`, p.`name`, p.`level`, p.`vocation` HAVING `v` > 0";
 		} elseif ($list === 'loyalty') {
-			$perDay = (int)(configLua('loyaltyPointsPerCreationDay') ?? 1);
-			// Canary: whole days since the account was created, times loyaltyPointsPerCreationDay (the premium-day
-			// parts are 0 in LunarisOT's settings)
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, FLOOR(($now - a.`creation`) / 86400) * $perDay AS `v`, 0 AS `t` FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE p.`group_id` < $staff AND a.`creation` > 0 AND a.`creation` <= " . ($now - 86400);
+			// LunarisOT's loyalty (D78) as the game counts it (server/data/libs/systems/loyalty.lua, Loyalty.compute): 1
+			// point for every 30 whole days since the account was created, plus 1 for every 30 days of VIP bought
+			// (accounts.vip_days_bought, which the game adds at its start); accounts without a point are not listed
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, FLOOR(FLOOR(($now - a.`creation`) / 86400) / 30) + FLOOR(a.`vip_days_bought` / 30) AS `v`, 0 AS `t` FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE p.`group_id` < $staff AND a.`creation` > 0 AND a.`creation` <= $now HAVING `v` > 0";
 		} elseif ($list === 'achievements' || $list === 'hunting') {
 			$key = $list === 'achievements' ? 'achievements.points' : 'walter-jaeger.htp-spent';
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, " . ($list === 'hunting' ? 'p.`task_points`' : '0') . " AS `v`, k.`value` AS `kv`, 0 AS `t` FROM `players` p LEFT JOIN `kv_store` k ON k.`key_name` = CONCAT('player.', p.`id`, '.$key') WHERE p.`group_id` < $staff";
@@ -176,7 +176,7 @@ final class Highscores
 		try {
 			$result = $pdo->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
 		} catch (\PDOException) {
-			return []; // a table the game creates at its next start (lunaris_monster_races, lunaris_activity)
+			return []; // a table or column the game creates at its next start (lunaris_monster_races, lunaris_activity, accounts.vip_days_bought)
 		}
 		foreach ($result as $r) {
 			$value = (int)$r['v'];

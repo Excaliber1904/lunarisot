@@ -32,31 +32,60 @@ VipPerks = {
 }
 
 db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGNED NOT NULL DEFAULT 0")
+-- TibiaOT (D78): the VIP days the account bought, for loyalty (data/libs/systems/loyalty.lua); the website adds the column
+-- too (Payments::migrate)
+db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_days_bought` INT UNSIGNED NOT NULL DEFAULT 0")
 
-local vipCache = {} -- account id -> { untilTime, loadedAt }
+local vipCache = {} -- account id -> { vipUntil, vipDaysBought, creation, loadedAt }
 
-function Player.getVipUntil(self)
-	local accountId = self:getAccountId()
+-- the account's VIP time, the VIP days it bought and its creation time (loyalty), read at most once a minute
+local function accountData(accountId)
 	local entry = vipCache[accountId]
 	local now = os.time()
-	if not entry or now - entry[2] >= VipPerks.cacheSeconds then
-		local untilTime = 0
-		local resultId = db.storeQuery("SELECT `vip_until` FROM `accounts` WHERE `id` = " .. accountId)
+	if not entry or now - entry.loadedAt >= VipPerks.cacheSeconds then
+		entry = { vipUntil = 0, vipDaysBought = 0, creation = now, loadedAt = now }
+		local resultId = db.storeQuery("SELECT `vip_until`, `vip_days_bought`, `creation` FROM `accounts` WHERE `id` = " .. accountId)
 		if resultId then
-			untilTime = Result.getNumber(resultId, "vip_until")
+			entry.vipUntil = Result.getNumber(resultId, "vip_until")
+			entry.vipDaysBought = Result.getNumber(resultId, "vip_days_bought")
+			entry.creation = Result.getNumber(resultId, "creation")
 			Result.free(resultId)
 		end
-		entry = { untilTime, now }
 		vipCache[accountId] = entry
 	end
-	return entry[1]
+	return entry
+end
+
+-- { vipUntil, vipDaysBought, creation } of this character's account (read only: the cache's own table)
+function Player.getVipAccountData(self)
+	return accountData(self:getAccountId())
+end
+
+function Player.getVipUntil(self)
+	return accountData(self:getAccountId()).vipUntil
 end
 
 function Player.setVipUntil(self, untilTime)
 	untilTime = math.max(0, math.floor(untilTime))
 	db.query(string.format("UPDATE `accounts` SET `vip_until` = %d WHERE `id` = %d", untilTime, self:getAccountId()))
-	vipCache[self:getAccountId()] = { untilTime, os.time() }
+	accountData(self:getAccountId()).vipUntil = untilTime
 	return untilTime
+end
+
+-- TibiaOT (D78): VIP days bought count for loyalty, 1 point per 30 days (data/libs/systems/loyalty.lua). Added by the
+-- Store (gamestore/purchases.lua), a Founder pack (founder.lua) and the website (Payments::buyVip), never by a GM's /vip
+-- gift. Every online character of the account gets its new title at once.
+function Player.addVipDaysBought(self, days)
+	days = math.floor(tonumber(days) or 0)
+	if days <= 0 then
+		return
+	end
+	local accountId = self:getAccountId()
+	db.query(string.format("UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + %d WHERE `id` = %d", days, accountId))
+	vipCache[accountId] = nil
+	if Loyalty then
+		Loyalty.refreshAccount(accountId)
+	end
 end
 
 -- adds VIP days after the current VIP time (or from now)

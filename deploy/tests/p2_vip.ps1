@@ -11,7 +11,7 @@ function Invoke-Sql([string]$query) {
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 	$out
 }
-$reset = "UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.vip_until = 0, a.coins = 0, a.coins_transferable = 0 WHERE p.name IN ('Bot Tester 1', 'Bot Tester 2')"
+$reset = "UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.vip_until = 0, a.vip_days_bought = 0, a.coins = 0, a.coins_transferable = 0 WHERE p.name IN ('Bot Tester 1', 'Bot Tester 2')"
 if ($Restart) {
 	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Restart -Seconds 5
 }

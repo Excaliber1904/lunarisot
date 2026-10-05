@@ -146,7 +146,14 @@ check(!str_contains($evil, 'evil.example') && str_contains($evil, 'href="/server
 check(substr_count($page, 'class="srv-tile') >= 10, 'At a glance is shown as picture tiles');
 check($experienceRates > 0 && substr_count($page, '<td class="srv-band srv-band--') === $experienceRates, "the $experienceRates experience rates are colour banded");
 check(substr_count($page, '<ul class="lx-check srv-check">') > 0 && substr_count(implode('', preg_match_all('~<ul class="lx-check srv-check">(.*?)</ul>~s', $page, $ul) ? $ul[1] : []), '<li>') === $listItems, "every list item of the file ($listItems) is in a checkmark list");
-check(substr_count($page, 'class="lx-note') === 1 && (bool)preg_match('~class="lx-note srv-important"><b>Important:</b> loyalty is earned with time only~', $page), 'one "Important" note: loyalty is earned with time only');
+check(substr_count($page, 'class="lx-note') === 1 && str_contains($page, 'class="lx-note srv-important"><b>Important:</b> every loyalty title can be reached with time alone. VIP bought only gets you there faster.</div>'), 'one "Important" note: every loyalty title can be reached with time alone, VIP bought only gets there faster (D78)');
+// the loyalty ladder (D78) as the game has it (data/libs/systems/loyalty.lua): every title, its points and bonus
+$luaLadder = preg_match_all('~\{ name = "([^"]+)", points = (\d+), bonus = (\d+) \}~', (string)file_get_contents(__DIR__ . '/../../server/data/libs/systems/loyalty.lua'), $lm, PREG_SET_ORDER) ? $lm : [];
+$ladderShown = count($luaLadder) === 11;
+foreach ($luaLadder as [, $titleName, $titlePoints, $titleBonus]) {
+	$ladderShown = $ladderShown && (bool)preg_match('~<td[^>]*>' . preg_quote($titleName, '~') . '</td>\s*<td[^>]*>' . $titlePoints . '</td>\s*<td[^>]*>\+' . $titleBonus . '%</td>~', $page);
+}
+check($ladderShown, 'the Loyalty table shows the game\'s 11 titles with their points and bonus (loyalty.lua)');
 // "the real game" in our own sentences (owner, wording review 2026-10-04): the section and its column say so
 check(str_contains($page, 'id="what-differs-from-the-real-game-and-why"') && str_contains($page, '<th scope="col">The Real Game</th>'), 'the "What differs from the real game" table is kept');
 

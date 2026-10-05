@@ -83,6 +83,7 @@ local function processPremiumPurchase(player, offerId)
 	if VipPerks and VipPerks.enabled then
 		player:addVipDays(offerId - 3000)
 		player:onAddVip(offerId - 3000)
+		player:addVipDaysBought(offerId - 3000) -- TibiaOT (D78): VIP bought counts for loyalty
 		return
 	end
 	player:addPremiumDays(offerId - 3000)

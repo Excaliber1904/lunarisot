@@ -151,11 +151,12 @@ final class ServerInfo
 					$body .= self::table($block, false);
 				}
 			}
-			// the page's one "Important" note: loyalty is earned, never bought (pillar 3)
+			// the page's one "Important" note: every loyalty title can be earned with time alone, VIP bought only gets there
+			// faster (D78, 2026-10-04; before it: loyalty was never bought, pillar 3)
 			$text = strtolower(self::text($section['blocks']));
-			if (str_contains($title, 'loyalty') && str_contains($text, 'never bought')) {
-				$body .= '<div class="lx-note srv-important"><b>Important:</b> loyalty is earned with time only and is never sold.'
-					. (str_contains($text, 'vip days do not add loyalty') ? ' VIP days do not add to it.' : '') . '</div>';
+			if (str_contains($title, 'loyalty') && str_contains($text, 'time alone')) {
+				$body .= '<div class="lx-note srv-important"><b>Important:</b> every loyalty title can be reached with time alone.'
+					. (str_contains($text, 'vip bought') ? ' VIP bought only gets you there faster.' : '') . '</div>';
 			}
 			// phones: a way back up at the end of every section (website chat 2, Part 5)
 			$body .= '<p class="srv-totop"><a href="' . Markdown::e($here . '#top') . '">Back to Top</a></p>';

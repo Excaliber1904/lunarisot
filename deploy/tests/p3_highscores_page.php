@@ -3,7 +3,8 @@
 // (achievement points as the game writes them - an int32 and a Lua double -, Grizzly Adams' points, points spent at
 // Walter Jaeger, a bestiary entry, Moon Marks), rebuilds every list and checks: each of the 19 lists answers and counts exactly
 // the characters the game's data says (independent SQL), the seeded values and their ranks, equal points share a rank,
-// the vocation filter's own ranks, loyalty = 7 a day since the account was created, experience today/this week =
+// the vocation filter's own ranks, loyalty = the game's points (D78: 1 per 30 days since the account was created, +1 per
+// 30 days of VIP bought; 95 VIP days seeded on Bot Tester 3's account), experience today/this week =
 // the game's day rows, staff never listed, "Your Characters" for a logged-in account, the right column's box, MyAAC's
 // old list names, the snapshot's cost and "last update". Cleans up. Needs the website and the database.
 //   tools\php\php.exe deploy\tests\p3_highscores_page.php
@@ -78,8 +79,10 @@ try {
 } catch (PDOException) {
 	$race = false; // the game writes the list at its next start
 }
-$cleanup = static function () use ($pdo, $ach3, $ach4, $griz, $walt, $best, $race): void {
+$ach3Account = (int)$pdo->query("SELECT `account_id` FROM `players` WHERE `id` = $ach3")->fetchColumn();
+$cleanup = static function () use ($pdo, $ach3, $ach4, $griz, $walt, $best, $race, $ach3Account): void {
 	$pdo->exec("DELETE FROM `kv_store` WHERE `key_name` IN ('player.$ach3.achievements.points', 'player.$ach4.achievements.points', 'player.$walt.walter-jaeger.htp-spent')");
+	$pdo->exec("UPDATE `accounts` SET `vip_days_bought` = 0 WHERE `id` = $ach3Account"); // a bot account: no VIP bought
 	$pdo->exec("DELETE FROM `player_storage` WHERE (`player_id` = $griz AND `key` = 2500)" . ($race ? " OR (`player_id` = $best AND `key` = " . (61305000 + (int)$race['race_id']) . ')' : ''));
 	$pdo->exec('DELETE FROM `lunaris_highscores_meta`');
 	$pdo->exec("DELETE FROM `lunaris_hunts_players` WHERE `player_id` = $walt AND `updated_at` = 1");
@@ -95,6 +98,8 @@ $pdo->prepare('INSERT INTO `kv_store` (`key_name`, `timestamp`, `value`) VALUES 
 	"player.$walt.walter-jaeger.htp-spent", $now * 1000, "\x19" . pack('e', 25.0),
 ]);
 $pdo->exec("INSERT INTO `player_storage` (`player_id`, `key`, `value`) VALUES ($griz, 2500, 33)");
+// 95 days of VIP bought on Bot Tester 3's account: 3 loyalty points (D78)
+$pdo->exec("UPDATE `accounts` SET `vip_days_bought` = 95 WHERE `id` = $ach3Account");
 // Moon Marks as the game writes them (earned = to spend + spent); updated_at 1 marks the seed
 $hadHunts = (bool)$pdo->query("SELECT COUNT(*) FROM `lunaris_hunts_players` WHERE `player_id` = $walt")->fetchColumn();
 if (!$hadHunts) {
@@ -128,7 +133,7 @@ $expected = [
 	'moonmarks' => 'SELECT COUNT(*) FROM `players` p JOIN `lunaris_hunts_players` h ON h.`player_id` = p.`id` WHERE p.`group_id` < 4 AND h.`earned` > 0',
 	'today' => "SELECT COUNT(DISTINCT a.`player_id`) FROM `lunaris_activity` a JOIN `players` p ON p.`id` = a.`player_id` WHERE p.`group_id` < 4 AND a.`day` = '$today' AND a.`experience` > 0",
 	'week' => "SELECT COUNT(*) FROM (SELECT a.`player_id` FROM `lunaris_activity` a JOIN `players` p ON p.`id` = a.`player_id` WHERE p.`group_id` < 4 AND a.`day` BETWEEN '$weekFrom' AND '$today' GROUP BY a.`player_id` HAVING SUM(a.`experience`) > 0) x",
-	'loyalty' => 'SELECT COUNT(*) FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE p.`group_id` < 4 AND a.`creation` > 0 AND a.`creation` <= ' . ($now - 86400),
+	'loyalty' => "SELECT COUNT(*) FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE p.`group_id` < 4 AND a.`creation` > 0 AND a.`creation` <= $now AND (a.`creation` <= " . ($now - 30 * 86400) . ' OR a.`vip_days_bought` >= 30)',
 ];
 foreach (array_keys(\json_decode('{"experience":1,"magic":1,"fist":1,"club":1,"sword":1,"axe":1,"distance":1,"shielding":1,"fishing":1,"achievements":1,"bestiary":1,"charms":1,"bosses":1,"grizzly":1,"hunting":1,"moonmarks":1,"today":1,"week":1,"loyalty":1}', true)) as $list) {
 	$r = $web->get(SITE . '/highscores/' . $list . '/all');
@@ -154,7 +159,8 @@ check(($h = $row('hunting', $walt)) && (int)$h['value'] === $taskPoints + 25, 'h
 check($hadHunts || (($mm = $row('moonmarks', $walt)) && (int)$mm['value'] === 30), 'Moon Marks: the 30 earned (10 to spend + 20 spent)');
 check(!$race || (($b = $row('bestiary', $best)) && (int)$b['value'] >= 1), 'a completed bestiary entry counts (' . ($race ? 'race ' . $race['race_id'] . ', ' . $race['to_kill'] . ' kills' : 'no race list yet') . ')');
 $creation = (int)$pdo->query("SELECT a.`creation` FROM `accounts` a JOIN `players` p ON p.`account_id` = a.`id` WHERE p.`id` = $ach3")->fetchColumn();
-check(($l = $row('loyalty', $ach3)) && (int)$l['value'] === intdiv($now - $creation, 86400) * 7, 'loyalty = 7 for every full day since the account was created (' . ($l['value'] ?? '?') . ')');
+$loyaltyPoints = intdiv(intdiv($now - $creation, 86400), 30) + intdiv(95, 30);
+check(($l = $row('loyalty', $ach3)) && (int)$l['value'] === $loyaltyPoints, "loyalty = 1 for every 30 full days since the account was created + 1 for every 30 days of VIP bought: $loyaltyPoints (" . ($l['value'] ?? '?') . ')');
 $sum = (int)$pdo->query("SELECT COALESCE(SUM(`experience`), 0) FROM `lunaris_activity` WHERE `player_id` = $ach3 AND `day` BETWEEN '$weekFrom' AND '$today'")->fetchColumn();
 check($sum === 0 ? $row('week', $ach3) === null : (int)($row('week', $ach3)['value'] ?? -1) === $sum, "experience this week = the game's day rows (" . $sum . ')');
 

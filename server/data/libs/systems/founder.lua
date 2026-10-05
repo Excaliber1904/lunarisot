@@ -84,6 +84,7 @@ local function deliverAccountPart(player, row, now)
 	end
 	if row.vipDays > 0 then
 		player:addVipDays(row.vipDays)
+		player:addVipDaysBought(row.vipDays) -- TibiaOT (D78): the pack's VIP was bought, so it counts for loyalty
 		player:syncVip(true)
 	end
 	return true

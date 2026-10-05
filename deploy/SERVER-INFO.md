@@ -87,10 +87,26 @@ with level 100 and up.
 
 ## Loyalty
 
-Earned with time only, never bought: **7 loyalty points per day of account age**. Every 360 points give **+5% to all
-skills** (as a share of your skill progress), up to **+50% at 3,600 points** (day 515, about 17 months). The bonus is
-the real game's own table; at the top it is worth about 4 skill or magic levels. VIP days do not add loyalty. Titles
-as in the real game ("Scout of Tibia" at 50 points up to "Enlightened of Tibia" at 7,000).
+Loyalty points come with your account's age: **1 point for every 30 days**. Every **30 days of VIP bought** add **1
+more point**, counted when you buy them (VIP given by the team doesn't count). The points belong to the account, so all
+its characters share them. Each title raises **all skills and magic level** as a share of your skill progress, from
+**+3% at 1 point** up to **+35% at 24 points**: at the top that is worth about 3 skill or magic levels. Every title can
+be reached with time alone, the highest in about 2 years; with VIP all the time, in about 1 year. Your title shows in
+the Cyclopedia and when others look at you; `!serverinfo` shows your points.
+
+| Title | Points | Bonus |
+|---|---|---|
+| Moonlit Wanderer | 1 | +3% |
+| Night Watcher | 2 | +6% |
+| Lantern Bearer | 3 | +9% |
+| Crescent Guardian | 5 | +12% |
+| Moonsworn Ranger | 7 | +15% |
+| Silver Sentinel | 9 | +18% |
+| Keeper of the Tides | 12 | +21% |
+| Starwarden | 15 | +24% |
+| Eclipse Sage | 18 | +27% |
+| Celestial Savant | 21 | +31% |
+| Luminary of Lunaris | 24 | +35% |
 
 ## Houses
 
@@ -114,7 +130,8 @@ or on the website. Comfort, looks and +10% experience, nothing you can't earn in
   yours while VIP lasts
 - Others see "He is VIP." when they look at you; `!checkvip` shows your VIP time
 
-VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 Lunari). VIP days do not add loyalty.
+VIP time: 30, 90, 180 or 360 days (300 / 850 / 1,600 / 3,000 Lunari). Every 30 days of VIP bought also add 1 loyalty
+point (see Loyalty).
 
 ## Quality of Life
 
@@ -153,7 +170,7 @@ guild leaders: `!b <message>` (with vice-leaders) and `!outfit`. What each one d
 | House Rent | Monthly | Weekly, a quarter of the monthly price | Inactive owners' houses come free sooner |
 | House Inactivity | None | 7 days | The same |
 | House Auction | Fixed length | 3 days | Faster |
-| Loyalty | 1 point per day | 7 points per day | The bonus is reached in about 17 months instead of 10 years |
+| Loyalty | 1 point per day | 1 point per 30 days, +1 per 30 days of VIP bought | Our own 11 titles; the top bonus (+35%) in about 2 years, or 1 with VIP, instead of 10 years |
 | Autoloot | No | Opt-in `!autoloot` | Fewer reasons to use a bot |
 | Spells | Bought from NPCs | Known from their level on | Less running around |<!-- owner, D29 -->
 
