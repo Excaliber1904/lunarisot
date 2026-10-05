@@ -15,6 +15,8 @@ foreach (glob(rtrim($dir, '/\\') . '/*.lua') as $file) {
 		$name = $m[1];
 	} elseif (preg_match('/npcConfig\.name\s*=\s*"([^"]+)"/', $src, $m)) {
 		$name = $m[1];
+	} elseif (preg_match('/local npcName\s*=\s*"([^"]+)"/', $src, $m)) {
+		$name = $m[1]; // John (Bounac), A Bloodshade: missed by the audit (NPC looks follow-up, 2026-10-05)
 	}
 	$look = ['lookType' => 0, 'lookHead' => 0, 'lookBody' => 0, 'lookLegs' => 0, 'lookFeet' => 0, 'lookAddons' => 0, 'lookTypeEx' => 0, 'lookMount' => 0];
 	if (preg_match('/npcConfig\.outfit\s*=\s*\{(.*?)\}/s', $src, $m)) {

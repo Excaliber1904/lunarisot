@@ -32,6 +32,7 @@
 //	/api/search?key=&kind=outfit|object&ids=all|a-b,c&top=30  shape ranking (overlap) over the ids
 //	/api/status             the outfit index (built at startup for /api/search)
 //	/api/wikicmp?key=&ref=  one TibiaWiki picture against another (an NPC's old sprite against a creature's old one)
+//	eval and fit take anydir=1: each TibiaWiki frame may be any direction and group (GIFs that turn, e.g. mounts)
 //
 // Exact (the audit's rule): overlap >= 0.95 and the whole sprite within 5 of TibiaWiki's colours on average.
 package main
@@ -1512,7 +1513,32 @@ func better(a, b *lookResult) bool {
 	return a.MeanDiff < b.MeanDiff
 }
 
-func (s *server) evalLook(wk *wiki, kind string, id, addons int, look [4]int, dirs, groups []int) (*lookResult, error) {
+// allFrames: every phase of every given direction and group in one list (anydir=1: GIFs that turn around, e.g. a
+// mount shown walking in all four directions)
+func (s *server) allFrames(kind string, id, addons int, dirs, groups []int) ([]phaseFrame, error) {
+	var all []phaseFrame
+	for _, g := range groups {
+		for _, d := range dirs {
+			pf, _, err := s.phaseFrames(kind, id, addons, d, g)
+			if err != nil {
+				return nil, err
+			}
+			all = append(all, pf...)
+		}
+	}
+	return all, nil
+}
+
+func (s *server) evalLook(wk *wiki, kind string, id, addons int, look [4]int, dirs, groups []int, anyDir bool) (*lookResult, error) {
+	if anyDir {
+		all, err := s.allFrames(kind, id, addons, dirs, groups)
+		if err != nil {
+			return nil, err
+		}
+		res := &lookResult{Kind: kind, ID: id, Addons: addons, Dir: -1, Group: -1, Look: look, Frames: matchFrames(wk, all, look)}
+		summarise(res)
+		return res, nil
+	}
 	var best *lookResult
 	for _, g := range groups {
 		for _, d := range dirs {
@@ -1541,7 +1567,7 @@ func (s *server) handleEval(w http.ResponseWriter, r *http.Request) {
 	}
 	kind, id := kindOf(r), qi(r, "id", 0)
 	dirs, groups := s.dirsGroups(r, kind, id)
-	res, err := s.evalLook(wk, kind, id, qi(r, "addons", 0), lookOf(r), dirs, groups)
+	res, err := s.evalLook(wk, kind, id, qi(r, "addons", 0), lookOf(r), dirs, groups, qi(r, "anydir", 0) == 1)
 	if err != nil {
 		fail(w, 404, "%v", err)
 		return
@@ -1572,12 +1598,17 @@ func errOf(px [][6]uint8, c int) float64 {
 
 // fit: the best colour of each part over every TibiaWiki frame (each at its best phase); a part changes only with an
 // error <= 5 over >= 10 pixels
-func (s *server) fit(wk *wiki, kind string, id, addons int, given [4]int, dirs, groups []int) (*lookResult, map[string]*partFit, error) {
-	shape, err := s.evalLook(wk, kind, id, addons, given, dirs, groups)
+func (s *server) fit(wk *wiki, kind string, id, addons int, given [4]int, dirs, groups []int, anyDir bool) (*lookResult, map[string]*partFit, error) {
+	shape, err := s.evalLook(wk, kind, id, addons, given, dirs, groups, anyDir)
 	if err != nil {
 		return nil, nil, err
 	}
-	pf, _, err := s.phaseFrames(kind, id, addons, shape.Dir, shape.Group)
+	var pf []phaseFrame
+	if anyDir {
+		pf, err = s.allFrames(kind, id, addons, dirs, groups)
+	} else {
+		pf, _, err = s.phaseFrames(kind, id, addons, shape.Dir, shape.Group)
+	}
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1624,7 +1655,11 @@ func (s *server) fit(wk *wiki, kind string, id, addons int, given [4]int, dirs, 
 			pick[k-1] = all[0].c
 		}
 	}
-	res, err := s.evalLook(wk, kind, id, addons, pick, []int{shape.Dir}, []int{shape.Group})
+	if anyDir {
+		res, err := s.evalLook(wk, kind, id, addons, pick, dirs, groups, true)
+		return res, parts, err
+	}
+	res, err := s.evalLook(wk, kind, id, addons, pick, []int{shape.Dir}, []int{shape.Group}, false)
 	return res, parts, err
 }
 
@@ -1636,7 +1671,7 @@ func (s *server) handleFit(w http.ResponseWriter, r *http.Request) {
 	}
 	kind, id := kindOf(r), qi(r, "id", 0)
 	dirs, groups := s.dirsGroups(r, kind, id)
-	res, parts, err := s.fit(wk, kind, id, qi(r, "addons", 0), lookOf(r), dirs, groups)
+	res, parts, err := s.fit(wk, kind, id, qi(r, "addons", 0), lookOf(r), dirs, groups, qi(r, "anydir", 0) == 1)
 	if err != nil {
 		fail(w, 404, "%v", err)
 		return
