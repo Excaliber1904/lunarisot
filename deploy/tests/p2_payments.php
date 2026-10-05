@@ -140,6 +140,9 @@ function buyer(): Browser
 /** Starts an order on /coins (or /founder); returns [order row, provider URL, page when refused]. */
 function order(Browser $b, int $account, string $package, string $provider, string $page = '/coins'): array
 {
+	// an account may start 10 checkouts an hour (Astra 02 B-04; the cap's own test is p5_payments_logic): this run
+	// starts more for one account, so its finished orders count as older than an hour
+	db()->prepare("UPDATE lunaris_payments SET created_at = created_at - 3600 WHERE account_id = ? AND status <> 'pending' AND created_at > ?")->execute([$account, time() - 3600]);
 	$token = $b->csrf(SITE . $page);
 	$r = $b->post(SITE . $page, ['package' => $package, 'provider' => $provider, 'csrf_token' => $token]);
 	$payment = row('SELECT * FROM lunaris_payments WHERE account_id = ? ORDER BY id DESC LIMIT 1', [$account]);
