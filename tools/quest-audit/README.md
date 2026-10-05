@@ -36,7 +36,8 @@ Options:
 |---|---|---|
 | `ql-error`, `ql-nil-storage` | A Quest Log module that does not load; a quest or mission whose storage key is nil or not a number (a namespace table instead of its key) | The catalog as the server builds it (`Quests`, loaded through `lib/core/quests`) |
 | `ql-never-written` | A quest's or mission's storage no script ever writes: it never shows | Not when the path or a table above it is used anywhere else, the number appears in any other Lua file, or a script writes a computed key around it (`KILLSSTORAGE_BASE + id`) |
-| `ql-placeholder` | Empty or placeholder text ("ASD", "TODO", "...") in a state or description | Text only; function descriptions are not judged |
+| `ql-placeholder` | Empty or placeholder text ("ASD", "TODO", "INTERNAL MESSAGE", "...") in a state or description | Text only; function descriptions are not judged |
+| `ql-entity` | An XML entity (`&quot;`, `&amp;`) left from OTServBR's old quests.xml in a mission name, state or description: the client shows it as typed | Text only (P0-E, 2026-10-05) |
 | `ql-no-text`, `ql-nil-state`, `ql-state-gap` | A mission with no text at all; a value a script sets (`setStorageValue(<storage>, 3)`) with no state: the client shows "nil"; values between start and end with no state (only "nil" if a script sets one) | Missions with a `description` (text or function) cover every value |
 | `ql-camel-ignore` | `ignoreEndValue` spelt in camelCase (`quests.lua` reads `ignoreendvalue`) | |
 | `ql-coverage`, `ql-register-mismatch`, `ql-register-stale` | Real Tibia has a Quest Log entry (H3 research: `real_quest_log`), ours has none; the register's "Our log" names an entry the catalog lacks; the register says "no" but the catalog has it (the row is out of date) | The live register `deploy/quests/QUEST-REGISTER.md`; OUT-OF-SCOPE rows skipped |

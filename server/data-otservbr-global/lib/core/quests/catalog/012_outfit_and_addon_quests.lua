@@ -11,7 +11,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[1] = "Atrad wants only two items from you for his old katana: a behemoth claw and a nose ring, \z
-					both at the same time. He also told you about a &quot;horned fox&quot; who wears such as nose ring",
+					both at the same time. He also told you about a \"horned fox\" who wears such as nose ring",
 				[2] = "You have received the second assassin addon.",
 			},
 		},
@@ -84,7 +84,7 @@ local quest = {
 					If you don't know how to get leather, you should ask Kalvin.",
 				[3] = "Your current task is to bring 10 bat wings to Hugo.",
 				[4] = "Your current task is to bring 30 heaven blossoms to Hugo. Elves are said to cultivate these flowers.",
-				[5] = "You brought all items required for the &quot;poor man's look&quot; to Hugo. \z
+				[5] = "You brought all items required for the \"poor man's look\" to Hugo. \z
 					He told you to come back to him after a whole day has passed, then the outfit should be finished.",
 				[6] = "You got the outfit!",
 				[7] = "Now you need to go after the items to get the first addon.",
@@ -146,7 +146,7 @@ local quest = {
 			},
 		},
 		[9] = {
-			name = "Mage &amp; Summoner Outfit Quest (Wand)",
+			name = "Mage & Summoner Outfit Quest (Wand)",
 			storageId = Storage.Quest.U7_8.MageAndSummonerOutfits.AddonWand,
 			missionId = 10176,
 			startValue = 1,
@@ -164,7 +164,7 @@ local quest = {
 			},
 		},
 		[10] = {
-			name = "Mage &amp; Summoner Outfit Quest (Fluid Belt)",
+			name = "Mage & Summoner Outfit Quest (Fluid Belt)",
 			storageId = Storage.Quest.U7_8.MageAndSummonerOutfits.AddonBelt,
 			missionId = 10177,
 			startValue = 1,
@@ -303,6 +303,7 @@ local quest = {
 			states = {
 				[1] = "Try to find a monster which sometimes lurks in the Tiquandian jungle as the revenge of the jungle \z
 					against mankind. Bring the rare root it carries to Chondur as well as 5 voodoo dolls.",
+				[2] = "You have received the second shaman addon, the shamanic staff.", -- TibiaOT (P0-E, ours: Chondur sets 2)
 			},
 		},
 		[19] = {
@@ -314,6 +315,7 @@ local quest = {
 			states = {
 				[1] = "Your current task is to collect 5 tribal masks from the dworcs and 5 banana staves from the apes. \z
 					Bring them to Chondur to earn your shamanic mask.",
+				[2] = "You have received the first shaman addon, the shamanic mask.", -- TibiaOT (P0-E, ours: Chondur sets 2)
 			},
 		},
 	},

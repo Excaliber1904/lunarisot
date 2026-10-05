@@ -39,15 +39,18 @@ local quest = {
 			states = {
 				[1] = "You have a vague idea that Zirella might need you for collecting firewood, \z
 					but you don't know yet where to get it. You should talk to her again.",
+				-- TibiaOT (P0-E): states 2 and 3 had been merged into one text (the client showed "nil" at 3); 3's opening is
+				-- ours, from Zirella's own line ("'Use' it to break a branch from it")
 				[2] = "You know that the branches Zirella needs might be gotten from dead trees in \z
-					the forest south of here, but you don't know the details yet. You should talk to her \z
-						but there is some information missing. You should talk to Zirella again.",
+					the forest south of here, but you don't know the details yet. You should talk to her again.",
+				[3] = "You know that you have to 'Use' a dead tree to break a branch from it, \z
+					but there is some information missing. You should talk to Zirella again.",
 				[4] = "You have learned that you can push the branch which you've broken from a dead tree by \z
-					'Drag &amp; Drop', but you still need some information. You should talk to Zirella again.",
+					'Drag & Drop', but you still need some information. You should talk to Zirella again.",
 				[5] = "You know that you have to 'Use' the branch. Then leftclick with the changed cursor on the cart. \z
 					Now you just have to tell Zirella that you will help her.",
 				[6] = "Go into the forest south of here and look for trees without leaves. 'Use' one to break a branch \z
-					from it, then drag &amp; drop the branch back to her cart and 'Use' it with the cart.",
+					from it, then drag & drop the branch back to her cart and 'Use' it with the cart.",
 				[7] = "You have brought a branch to Zirella, congratulations! You should talk to her again for your reward.",
 				[8] = "You have helped Zirella by collecting wood for her. The reward can be found in her house.",
 			},

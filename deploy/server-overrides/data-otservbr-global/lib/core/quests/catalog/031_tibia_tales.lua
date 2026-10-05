@@ -7,7 +7,7 @@ local quest = {
 			name = "To Appease the Mighty",
 			storageId = Storage.Quest.U8_1.TibiaTales.ToAppeaseTheMightyQuest,
 			missionId = 10317,
-			startValue = 0,
+			startValue = 1, -- TibiaOT (P0-E): Kazzan starts it at 1 (0 has no text)
 			endValue = 4,
 			states = {
 				[1] = "Kazzan sent you to talk with Ubaid and Umar to offer an appeasement treaty to the Djinn races. \z
@@ -263,13 +263,13 @@ local quest = {
 		},
 		[14] = {
 			name = "To Outfox a Fox",
-			storageId = Storage.Quest.U8_1.ToOutfoxAFoxQuest,
+			storageId = Storage.Quest.U8_1.ToOutfoxAFoxQuest.Questline, -- TibiaOT (P0-E): was the namespace table (the mission never showed)
 			missionId = 10432,
 			startValue = 1,
 			endValue = 2,
 			states = {
 				[1] = "Budrik asked you to look for the hideout of the Horned Fox and bring his stolen mining helmet back. The Fox's lair is presumed to be west of Kazordoon near the coast.",
-				[2] = "You succesfully helped Budrik in stealing back his old mining helemt.",
+				[2] = "You successfully helped Budrik in stealing back his old mining helmet.",
 			},
 		},
 		[15] = {
@@ -293,7 +293,9 @@ local quest = {
 			startValue = 1,
 			endValue = 2,
 			states = {
-				[1] = "",
+				-- TibiaOT (P0-E, ours): Captain Haba sets 1 when you put out to sea; the state was empty
+				[1] = "Captain Haba took you out to sea to hunt the sea serpent. Set a bait, then look through the telescope \z
+					on the lookout and tell the captain where to steer.",
 				[2] = "You navigated the ship to the right location. You are now able to dive down and explore the caves.",
 			},
 		},

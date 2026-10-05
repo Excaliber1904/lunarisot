@@ -11,8 +11,9 @@ local quest = {
 			endValue = 4,
 			states = {
 				[1] = "Think of a way to earn Julius' trust and prove that you are not a vampire. Once you thought of something, talk to him again about your mission.",
-				[2] = "",
-				[3] = "",
+				-- TibiaOT (P0-E, ours): 2 and 3 were empty; from Julius' own lines
+				[2] = "Julius wants another proof that you are not a vampire. He asked you whether you have ever baked garlic bread.",
+				[3] = "Bake a garlic bread and bring it to Julius. You can get holy water from a member of the inquisition.",
 				[4] = "You have Julius' trust.",
 			},
 		},
@@ -35,7 +36,7 @@ local quest = {
 			endValue = 3,
 			states = {
 				[1] = "Use the magic words 'alori mort' in front of the suspicious citizens you discovered to hopefully reveal who among them is their leader.",
-				[2] = "",
+				[2] = "Armenius showed his true face when you spoke the magic words and threw you out. Tell Julius about it.", -- TibiaOT (P0-E, ours)
 				[3] = "You reported the incident with Armenius to Julius.",
 			},
 		},

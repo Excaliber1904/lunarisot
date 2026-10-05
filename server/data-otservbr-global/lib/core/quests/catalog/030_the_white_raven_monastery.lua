@@ -8,7 +8,7 @@ local quest = {
 			storageId = Storage.Quest.U7_24.TheWhiteRavenMonastery.Passage,
 			missionId = 10315,
 			startValue = 1,
-			endValue = 2,
+			endValue = 1, -- TibiaOT (P0-E): Dalbrect sets 1 when you return his brooch; no script sets 2
 			states = {
 				[1] = "You are a friend of Dalbrect. \z
 				Since you returned his family brooch he will sail you to the Isle of Kings unless you do something stupid.",

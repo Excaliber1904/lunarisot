@@ -166,52 +166,16 @@ ql-coverage	Too Hot to Handle Quest	register: Too Hot to Handle Quest (P2-I1)	re
 ql-coverage	Twenty Miles Beneath the Sea Quest	register: Twenty Miles Beneath the Sea Quest (P1-G2)	real Tibia has a Quest Log entry for this quest; ours has none (MISSING)
 ql-coverage	War Against the Hive Quest	register: War Against the Hive Quest (P2-I2)	real Tibia has a Quest Log entry for this quest; ours has none (MISSING)
 ql-coverage	Within the Tides Quest	register: Within the Tides Quest (P2-J3)	real Tibia has a Quest Log entry for this quest; ours has none (STUB)
-ql-never-written	Grave Danger | The Order of the Cobra	register: Grave Danger Quest (P0-F)	storage Storage.Quest.U12_20.GraveDanger.Cobra: no script writes it (the mission never shows)
-ql-nil-state	Grave Danger | * Grave Danger - The Lich Knights | 2	register: Grave Danger Quest (P0-F)	value 2 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	Outfit and Addon Quests | Shaman Addon: Mask | 2	register: Afflicted Outfits Quest (P1-E); Mage Outfits Quest (P1-D); Summoner Outfits Quest (P1-D)	value 2 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	Outfit and Addon Quests | Shaman Addon: Staff | 2	register: Afflicted Outfits Quest (P1-E); Mage Outfits Quest (P1-D); Summoner Outfits Quest (P1-D)	value 2 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	Spirithunters Quest | First Mission | 2	register: Spirithunters Quest (P2-C1)	value 2 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	Spirithunters Quest | Second Mission | 4	register: Spirithunters Quest (P2-C1)	value 4 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Beginning | Collecting Wood | 3	LAUNCH-PLAN Quests finding (3)	value 3 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Explorer Society | The Ectoplasm | 47	register: The Explorer Society Quest (P0-D)	value 47 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Explorer Society | The Island of Dragons | 59	register: The Explorer Society Quest (P0-D)	value 59 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Explorer Society | The Spectral Dress | 50	register: The Explorer Society Quest (P0-D)	value 50 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Explorer Society | The Spectral Stone | 55	register: The Explorer Society Quest (P0-D)	value 55 is set by a script but has no state text: the client shows "nil"
-ql-nil-state	The Shattered Isles | Reputation in Sabrehaven: Suspicious | 13	register: The Shattered Isles Quest (P0-D)	value 13 is set by a script but has no state text: the client shows "nil"
-ql-nil-storage	Tibia Tales | To Outfox a Fox	register: Tibia Tales (P2-C1)	the mission's storageId is a table, not a storage key (a namespace instead of its key?): the mission never shows
-ql-placeholder	Blood Brothers | Mission 01: Gaining Trust | 2	register: Blood Brothers Quest (P1-H)	state 2 ""
-ql-placeholder	Blood Brothers | Mission 01: Gaining Trust | 3	register: Blood Brothers Quest (P1-H)	state 3 ""
-ql-placeholder	Blood Brothers | Mission 03: His True Face | 2	register: Blood Brothers Quest (P1-H)	state 2 ""
-ql-placeholder	Cults of Tibia | Misguided | 1	register: Cults of Tibia Quest (P0-L2)	state 1 "ASD"
-ql-placeholder	Cults of Tibia | The Orc Idol | 1	register: Cults of Tibia Quest (P0-L2)	state 1 "ASD"
-ql-placeholder	Cults of Tibia | The Orc Idol | 2	register: Cults of Tibia Quest (P0-L2)	state 2 "ASD"
-ql-placeholder	Cults of Tibia | The Secret of the Sandy Cave | 1	register: Cults of Tibia Quest (P0-L2)	state 1 "ASD"
-ql-placeholder	Cults of Tibia | The Secret of the Sandy Cave | 2	register: Cults of Tibia Quest (P0-L2)	state 2 "ASD"
-ql-placeholder	Cults of Tibia | Zathroth Remmants | 2	register: Cults of Tibia Quest (P0-L2)	state 2 "ASD"
-ql-placeholder	Factions | The Efreet and the Efreet - Efreet Faction | 2	register: The Djinn War - Efreet Faction (P0-C1); The Djinn War - Marid Faction (P0-C1)	state 2 ""
-ql-placeholder	Factions | The Marid and the Efreet - Djinn Greeting | 2	register: The Djinn War - Efreet Faction (P0-C1); The Djinn War - Marid Faction (P0-C1)	state 2 ""
-ql-placeholder	Factions | The Marid and the Efreet - Marid Faction | 2	register: The Djinn War - Efreet Faction (P0-C1); The Djinn War - Marid Faction (P0-C1)	state 2 ""
-ql-placeholder	Grave Danger | The Order of the Cobra | 1	register: Grave Danger Quest (P0-F)	state 1 ""
-ql-placeholder	The Rookie Guard | Mission 01: A Taste of Things to Come | 1	register: The Rookie Guard Quest (P0-A1)	state 1 ""
-ql-placeholder	Tibia Tales | The hunt for the Sea Serpent | 1	register: Tibia Tales (P2-C1)	state 1 ""
-ql-state-gap	Bigfoot's Burden | Recruitment: A Test in Gnomology	register: Bigfoot's Burden Quest (P0-H1)	1 value(s) between startValue 5 and endValue 7 without a state (7): "nil" if a script sets one
-ql-state-gap	Bigfoot's Burden | Recruitment: Ear Examination	register: Bigfoot's Burden Quest (P0-H1)	1 value(s) between startValue 10 and endValue 12 without a state (12): "nil" if a script sets one
-ql-state-gap	Bigfoot's Burden | Recruitment: Endurance Test	register: Bigfoot's Burden Quest (P0-H1)	1 value(s) between startValue 17 and endValue 20 without a state (20): "nil" if a script sets one
-ql-state-gap	Bigfoot's Burden | Recruitment: Soul Melody	register: Bigfoot's Burden Quest (P0-H1)	1 value(s) between startValue 21 and endValue 23 without a state (23): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | Bane of the Cosmic Force	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | Circle of the Black Sphinx	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | Dragon in Distress	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | Final Fight	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | The Desecrated Glade	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | The Unwary Mage	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Forgotten Knowledge | Time is a Window	register: Forgotten Knowledge Quest (P0-H2)	1 value(s) between startValue 0 and endValue 1 without a state (0): "nil" if a script sets one
-ql-state-gap	Outfit and Addon Quests | Female Mage and Male Summoner Addon: Headgear	register: Afflicted Outfits Quest (P1-E); Mage Outfits Quest (P1-D); Summoner Outfits Quest (P1-D)	1 value(s) between startValue 1 and endValue 11 without a state (11): "nil" if a script sets one
-ql-state-gap	The Postman Missions | Mission 07 - Measurements	register: The Postman Missions Quest (P0-C2)	1 value(s) between startValue 1 and endValue 9 without a state (7): "nil" if a script sets one
-ql-state-gap	The Shattered Isles | Reputation in Sabrehaven: Friendly	register: The Shattered Isles Quest (P0-D)	1 value(s) between startValue 14 and endValue 17 without a state (17): "nil" if a script sets one
-ql-state-gap	The Shattered Isles | Reputation in Sabrehaven: Loyal	register: The Shattered Isles Quest (P0-D)	1 value(s) between startValue 20 and endValue 22 without a state (22): "nil" if a script sets one
-ql-state-gap	The White Raven Monastery | Access to the Isle of Kings	register: The White Raven Monastery Quest (P1-F1)	1 value(s) between startValue 1 and endValue 2 without a state (2): "nil" if a script sets one
-ql-state-gap	Tibia Tales | Lion's Rock	register: Tibia Tales (P2-C1)	1 value(s) between startValue 1 and endValue 11 without a state (10): "nil" if a script sets one
-ql-state-gap	Tibia Tales | To Appease the Mighty	register: Tibia Tales (P2-C1)	1 value(s) between startValue 0 and endValue 4 without a state (0): "nil" if a script sets one
+ql-never-written	Grave Danger | The Order of the Cobra	register: Grave Danger Quest (P0-F)	checked P0-E: nothing writes GraveDanger.Cobra (Scarlett's script sets CobraBastion.Questline on the boss itself); storage Storage.Quest.U12_20.GraveDanger.Cobra: no script writes it (the mission never shows)
+ql-placeholder	Grave Danger | The Order of the Cobra | 1	register: Grave Danger Quest (P0-F)	unreachable today (the storage is never written; see the line above); state 1 ""
+ql-placeholder	The Rookie Guard | Mission 01: A Taste of Things to Come | 1	register: The Rookie Guard Quest (P0-A1)	checked P0-E: nothing sets Mission01 to 1 (Vascalir only clears it), so this empty state never shows; state 1 ""
+ql-state-gap	Bigfoot's Burden | Recruitment: A Test in Gnomology	register: Bigfoot's Burden Quest (P0-H1)	checked P0-E: no script sets 7, 12, 20 or 23 (QuestLine values set: 1, 3-6, 8, 10, 11, 13-15, 17-19, 21, 22, 25); 1 value(s) between startValue 5 and endValue 7 without a state (7): "nil" if a script sets one
+ql-state-gap	Bigfoot's Burden | Recruitment: Ear Examination	register: Bigfoot's Burden Quest (P0-H1)	checked P0-E: no script sets 12; 1 value(s) between startValue 10 and endValue 12 without a state (12): "nil" if a script sets one
+ql-state-gap	Bigfoot's Burden | Recruitment: Endurance Test	register: Bigfoot's Burden Quest (P0-H1)	checked P0-E: no script sets 20; 1 value(s) between startValue 17 and endValue 20 without a state (20): "nil" if a script sets one
+ql-state-gap	Bigfoot's Burden | Recruitment: Soul Melody	register: Bigfoot's Burden Quest (P0-H1)	checked P0-E: no script sets 23; 1 value(s) between startValue 21 and endValue 23 without a state (23): "nil" if a script sets one
+ql-state-gap	Outfit and Addon Quests | Female Mage and Male Summoner Addon: Headgear	LAUNCH-PLAN Quests finding (30)	checked P0-E: Myra sets 1-10, Zoltan then resets it to 0 (the finished mission vanishes) -> P1-D; 1 value(s) between startValue 1 and endValue 11 without a state (11): "nil" if a script sets one
+ql-state-gap	The Postman Missions | Mission 07 - Measurements	LAUNCH-PLAN Quests finding (28)	REACHABLE: six measurements take it from 1 to 7 but Kevin wants 8 (Lokur checks Kroox's flag and needs 6+, Kroox needs 7+, Ninos counts as Benjamin) -> P0-C2; 1 value(s) between startValue 1 and endValue 9 without a state (7): "nil" if a script sets one
+ql-state-gap	Tibia Tales | Lion's Rock	LAUNCH-PLAN Quests finding (29)	checked P0-E: the four signs take it from 5 to 9 and the fountain sets 11; nothing sets 10, but gems.lua puts 10 and 11 back to 6 -> P2-C1; 1 value(s) between startValue 1 and endValue 11 without a state (10): "nil" if a script sets one
 storage-only-read	Storage.Quest.U12_00.TheDreamCourts.DreamScar.NightmareTimer	register: Dream Warrior Outfits Quest (P0-M); The Dream Courts Quest (P0-M)	Storage.Quest.U12_00.TheDreamCourts.DreamScar.NightmareTimer (46354) is read but no script writes it: the check is always "not set"
 storage-only-read	Storage.Quest.U12_20.GraveDanger.Cobra	register: Grave Danger Quest (P0-F)	Storage.Quest.U12_20.GraveDanger.Cobra (46853) is read but no script writes it: the check is always "not set"
 storage-only-read	Storage.Quest.U12_20.KilmareshQuest.First.Access	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	Storage.Quest.U12_20.KilmareshQuest.First.Access (46927) is read but no script writes it: the check is always "not set"

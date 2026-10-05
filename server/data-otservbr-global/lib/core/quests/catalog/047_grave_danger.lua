@@ -28,6 +28,9 @@ local quest = {
 							- 12
 					)
 				end,
+				-- TibiaOT (P0-E, ours): Jack Springer sets 2 when he sends you to the Isle of the Kings; it had no text
+				[2] = "The Shiron'Fal cultists want to raise King Zelos in his hidden grave beneath the Isle of the Kings. \z
+					Travel there and stop them before the ritual makes him too strong.",
 			},
 		},
 		[2] = {

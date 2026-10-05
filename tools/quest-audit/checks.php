@@ -335,7 +335,8 @@ function qaStorageAliased(array $D, string $path): bool {
 }
 
 function qaCheckQuestLog(array $D, array &$P): void {
-    $placeholder = '/^\s*$|^\s*(\.\.\.|-|\?|x+|asd\w*|test\w*|todo\w*|tbd|fixme\w*|placeholder\w*)\s*$|\b(asd|todo|fixme|placeholder|lorem ipsum)\b/i';
+    $placeholder = '/^\s*$|^\s*(\.\.\.|-|\?|x+|asd\w*|test\w*|todo\w*|tbd|fixme\w*|placeholder\w*)\s*$|\b(asd|todo|fixme|placeholder|lorem ipsum|internal message)\b/i';
+    $entity = '/&(quot|amp|lt|gt|apos|#\d+);/'; // XML entities left from OTServBR's old quests.xml: the client shows them as typed (P0-E)
     foreach ($D['questlog'] as $q) {
         $qn = $q['name'] ?? ('#' . ($q['index'] ?? '?'));
         $ptr = qaQuestLogPointer($D, $qn) ?? qaLabelPointer($D, [$qn]) ?? qaStoragePointer($D, explode(' | ', (string)($q['startStoragePath'] ?? ''))[0]) ?? QA_FINDING['ql'];
@@ -355,6 +356,7 @@ function qaCheckQuestLog(array $D, array &$P): void {
         foreach ($q['missions'] ?? [] as $m) {
             $mn = $m['name'] ?? ('#' . $m['index']);
             $k = "$qn | $mn";
+            if (preg_match($entity, $mn)) qaAdd($P, 'ql-entity', "$k | name", 'mission name "' . qaShort($mn, 60) . '": the client shows the entity as typed', $ptr);
             if (!empty($m['storageNil'])) { qaAdd($P, 'ql-nil-storage', $k, 'the mission\'s storageId is nil (storage key 0)', $ptr); continue; }
             if (($m['storageType'] ?? 'number') !== 'number') { qaAdd($P, 'ql-nil-storage', $k, "the mission's storageId is a {$m['storageType']}, not a storage key (a namespace instead of its key?): the mission never shows", $ptr); continue; }
             if (!empty($m['ignoreEndValueCamel']) && empty($m['ignoreendvalue'])) {
@@ -367,11 +369,15 @@ function qaCheckQuestLog(array $D, array &$P): void {
             if ($desc === 'string' && preg_match($placeholder, $m['description'] ?? '')) {
                 qaAdd($P, 'ql-placeholder', "$k | description", 'description "' . qaShort($m['description'] ?? '', 60) . '"', $ptr);
             }
+            if ($desc === 'string' && preg_match($entity, $m['description'] ?? '')) {
+                qaAdd($P, 'ql-entity', "$k | description", 'description "' . qaShort($m['description'] ?? '', 60) . '": the client shows the entity as typed', $ptr);
+            }
             $states = [];
             foreach ($m['states'] ?? [] as $s) {
                 if (isset($s['text'])) {
                     $states[(string)$s['value']] = $s['text'];
                     if ($desc === null && preg_match($placeholder, $s['text'])) qaAdd($P, 'ql-placeholder', "$k | " . $s['value'], 'state ' . $s['value'] . ' "' . qaShort($s['text'], 60) . '"', $ptr);
+                    if ($desc === null && preg_match($entity, $s['text'])) qaAdd($P, 'ql-entity', "$k | " . $s['value'], 'state ' . $s['value'] . ' "' . qaShort($s['text'], 60) . '": the client shows the entity as typed', $ptr);
                 } else {
                     $states[(string)$s['value']] = '(' . ($s['kind'] ?? '?') . ')';
                 }
@@ -850,6 +856,7 @@ const QA_CHECKS = [
     'ql-never-written' => 'Quest Log: a storage no script writes',
     'ql-camel-ignore' => 'Quest Log: ignoreEndValue spelt in camelCase',
     'ql-placeholder' => 'Quest Log: placeholder text',
+    'ql-entity' => 'Quest Log: an XML entity (&quot; &amp;) the client shows as typed',
     'ql-no-text' => 'Quest Log: a mission without any text',
     'ql-nil-state' => 'Quest Log: a value scripts set that has no text ("nil")',
     'ql-state-gap' => 'Quest Log: values between start and end without text',

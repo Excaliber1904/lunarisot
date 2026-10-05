@@ -57,7 +57,9 @@ local quest = {
 				However, they havent found any artefact in the sandy cave yet. Report to Gareth about your failure.",
 				[12] = "Even though you weren't successful in getting a replacement for the fake picture, \z
 				Gareth gave you access to the last floor of the museum. This area is for patrons only.",
-				[13] = "INTERNAL MESSAGE: THIS NEED QUESTLOG INFORMATION",
+				-- TibiaOT (P0-E, ours; Q1-024): set by the lever on the patrons' floor, which moves three stones
+				[13] = "The lever on the patrons' floor has moved three stones. \z
+				Find out which number they show and tell it to the Denominator.",
 				[14] = "The Denomintator opened the door for you after you answered his questions to the wanted number. \z
 				In the end he mentioned the Druid of Conor. Maybe you should pay him a visit.",
 				[15] = "In the end you told the Druid of Crunor about your experiences in the MoTA.",
@@ -98,7 +100,9 @@ local quest = {
 			startValue = 1,
 			endValue = 5,
 			states = {
-				[1] = "ASD",
+				-- TibiaOT (P0-E, ours; Q1-024): set when Gerimor gives the mission
+				[1] = "Gerimor told you that people go missing near the outlaw camp east of Thais. \z
+				Lights have been seen at night in an abandoned ruin south-west of the camp. Find out what is going on there.",
 				[2] = "Below a ruin in the vicinity of the outlaw camp east of Thais a strange figure in ragged clothes \z
 				hinted at something weird going on in a cave. He seemed too confused to decide whether to stop you.",
 				[3] = function(player)
@@ -117,8 +121,10 @@ local quest = {
 			startValue = 1,
 			endValue = 3,
 			states = {
-				[1] = "ASD",
-				[2] = "ASD",
+				-- TibiaOT (P0-E, ours; Q1-024): 1 = Gerimor's mission, 2 = The Unarmored Voidborn defeated
+				[1] = "Gerimor told you that several Edron orcs have taken to a dangerous idol. \z
+				Find their cult and stop them before it gains a broad following.",
+				[2] = "You faced the being the orcs worshipped as their idol and defeated it. Report to Gerimor.",
 				[3] = "You returned to Gerimor after facing the being the orcs worshipped. \z
 				Whatever it was, it did not find the orcs by accident. \z
 				A far more powerful force seems to have strategically place it here.",
@@ -131,8 +137,11 @@ local quest = {
 			startValue = 1,
 			endValue = 10,
 			states = {
-				[1] = "ASD",
-				[2] = "ASD",
+				-- TibiaOT (P0-E, ours; Q1-024): 1 = Gerimor's mission, 2 = Angelo opened the cave door for you
+				[1] = "Gerimor told you about a cult whose worshippers wish for eternal life, free of pain and sorrow. \z
+				The entrance to their cult can be found in the dark pyramid.",
+				[2] = "Angelo's workers have not returned from the sandy cave beneath the dark pyramid. \z
+				He opened its door for you: find out what happened to them and report to him.",
 				[3] = "In the cave you haven't found one of the missing scientists. \z
 				However, you have faced a lots of strange mummies and a green oasis at the end.",
 				[4] = "After you informed Angelo about your experiences in the cave, \z
@@ -160,7 +169,8 @@ local quest = {
 					return ("A remnant cult of Zathroth has formed in a forbidden temple beneath Carlin. \z
 				Find out what's behind this and stop it in time.\nTemporarily vaporised souls:\n%d Decaying\n%d Withering"):format(math.max(player:getStorageValue(Storage.Quest.U11_40.CultsOfTibia.Humans.Decaying), 0), math.max(player:getStorageValue(Storage.Quest.U11_40.CultsOfTibia.Humans.Vaporized), 0))
 				end,
-				[2] = "ASD",
+				-- TibiaOT (P0-E, ours; Q1-024): set when the Essence of Malice is defeated
+				[2] = "You defeated the Essence of Malice in the forbidden temple beneath Carlin. Report to Gerimor.",
 				[3] = "You returned to Gerimor after encounter with the remnants of Zathroth. On one hand its is \z
 				furtunate that Zathroth indeed wasn't behind all this, but on the other... what is going on there?",
 			},

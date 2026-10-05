@@ -138,38 +138,40 @@ local quest = {
 			missionId = 10273,
 			startValue = 2,
 			endValue = 13,
+			-- TibiaOT (P0-E): the texts are keyed to the values the NPCs really set (Ariella 2-6, Karl 5, Morgan 7 and 9,
+			-- Eremo 8, Duncan 10-11, Chondur 12-13); they were in another order, and 13 (the fifth mission) had none
 			states = {
 				[2] = "Ariella asked you for a few days of adequate supply. \z
 				Help her and improve your reputation in Sabrehaven.",
 				[3] = "You have finished one mission. Ask around in Sabrehaven and surroundings whether the \z
 				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[4] = "Morgan asked you to deliver a letter safely to old Eremo on Cormaya. \z
-				Help him and improve your reputation in Sabrehaven.",
-				[5] = "You delivered the letter safely to old Eremo. Report back to Morgan and \z
-				improve your reputation in Sabrehaven.",
+				[4] = "Ariella asked you to bring a sample of whisper beer from a secret whisper bar in Carlin. \z
+				Help her and improve your reputation in Sabrehaven.",
+				[5] = "Take the sample of whisper beer to Ariella. Help her and improve your reputation in Sabrehaven.",
 				[6] = "You have finished two missions. Ask around in Sabrehaven and surroundings \z
 				whether the people there might have missions for you. This will improve your reputation and earn their trust.",
-				[7] = "Duncan requested an atlas of the explorers society. Help him and improve your reputation in Sabrehaven.",
-				[8] = "You have finished three missions. Ask around in Sabrehaven and surroundings whether the \z
+				[7] = "Morgan asked you to deliver a letter safely to old Eremo on Cormaya. \z
+				Help him and improve your reputation in Sabrehaven.",
+				[8] = "You delivered the letter safely to old Eremo. Report back to Morgan and \z
+				improve your reputation in Sabrehaven.",
+				[9] = "You have finished three missions. Ask around in Sabrehaven and surroundings whether the \z
 				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[9] = "Chondur asked at least five pirate voodoo dolls to lift the curse. Help him and improve \z
+				[10] = "Duncan requested an atlas of the explorers society. Help him and improve your reputation in Sabrehaven.",
+				[11] = "You have finished four missions. Ask around in Sabrehaven and surroundings whether the \z
+				people there might have missions for you. This will improve your reputation and earn their trust.",
+				[12] = "Chondur asked at least five pirate voodoo dolls to lift the curse. Help him and improve \z
 				your reputation in Sabrehaven.",
-				[10] = "You have finished four missions. Ask around in Sabrehaven and surroundings whether the \z
-				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[11] = "Ariella asked you to bring a sample of whisper beer from a secret whisper bar in Carlin. \z
-				Help her and improve your reputation in Sabrehaven.",
-				[12] = "Take the sample of whisper beer to Ariella. Help her and improve your reputation in Sabrehaven.",
+				[13] = "You have finished five missions. People in Sabrehaven seem to start trusting you. \z
+				Maybe this is a good time for some more difficult missions.",
 			},
 		},
 		[12] = {
 			name = "Reputation in Sabrehaven: Friendly",
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven,
 			missionId = 10274,
-			startValue = 14,
-			endValue = 17,
+			startValue = 15, -- TibiaOT (P0-E): Raymond sets 15 and 16 (the fifth mission's text is 13 above); no script sets 14 or 17
+			endValue = 16,
 			states = {
-				[14] = "You have finished five missions. People in Sabrehaven seem to start trusting you. \z
-				Maybe this is a good time for some more difficult missions.",
 				[15] = "You have finished six missions. People in Sabrehaven seem to start trusting you. \z
 				Maybe this is a good time for some more difficult missions.",
 				[16] = "You have finished seven missions. People in Sabrehaven seem to start trusting you. \z
@@ -190,7 +192,7 @@ local quest = {
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven,
 			missionId = 10276,
 			startValue = 20,
-			endValue = 22,
+			endValue = 21, -- TibiaOT (P0-E): Raymond's last step sets 21 (all missions); no script sets 22
 			states = {
 				[20] = "You have finished nine missions. People in Sabrehaven are considering you as one of them.",
 				[21] = "You have finished all missions. \z

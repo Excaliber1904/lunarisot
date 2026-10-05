@@ -159,6 +159,7 @@ local quest = {
 			states = {
 				[45] = "Take ectoplasm container and use it on a ghost that was recently slain.",
 				[46] = "Return back to the Explorer Society representative with the collected ectoplasm.",
+				[47] = "You have completed The Ectoplasm.", -- TibiaOT (P0-E): set on delivery, it had no text ("nil")
 			},
 		},
 		[12] = {
@@ -171,6 +172,7 @@ local quest = {
 				[48] = "The queen of the banshees lives in the so called Ghostlands, south west of Carlin. \z
 					Try to get a spectral dress from her.",
 				[49] = "Report to the Explorer Society with the spectral dress.",
+				[50] = "You have completed The Spectral Dress.", -- TibiaOT (P0-E): set on delivery, it had no text ("nil")
 			},
 		},
 		[13] = {
@@ -186,6 +188,7 @@ local quest = {
 				[53] = "Take the spectral essence and use it on the strange carving in this building \z
 					as well as on the corresponding tile in our second base.",
 				[54] = "Good! Now use the spectral essence on the strange carving in our second base.",
+				[55] = "You have completed The Spectral Stone.", -- TibiaOT (P0-E): set by the second carving, it had no text ("nil")
 			},
 		},
 		[14] = {
@@ -209,6 +212,7 @@ local quest = {
 				[57] = "Travel to Okolnir and try to find a proof for the existence of dragon lords there in the old times. \z
 					I think old Buddel might be able to bring you there.",
 				[58] = "Report back to Lurik with the dragon scale.",
+				[59] = "You have completed The Island of Dragons.", -- TibiaOT (P0-E): set by Lurik, it had no text ("nil")
 			},
 		},
 		[16] = {

@@ -24,7 +24,7 @@ local quest = {
 			startValue = 1,
 			endValue = 3,
 			states = {
-				[1] = "Sneak into Ashta'daramai and steal a &quot;Tear of Daraman&quot;. \z
+				[1] = "Sneak into Ashta'daramai and steal a \"Tear of Daraman\". \z
 					For more information about these gems visit the Efreet library.",
 				[2] = "You have successfully managed to steal a Tear of Daraman from Ashta'daramai. Bring it to Alesar.",
 				[3] = "You have delivered Daraman's Tear. \z
