@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outfit server</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #1e1e1e; color: #ddd; } code { color: #fc6; }</style>
+</head>
+<body>
+<h1>Outfit server</h1>
+<p>The NPC looks follow-up's helper (tools/npc-audit/outfitserver, 2026-10-05). <code>window.LB</code> reads TibiaWiki in
+this tab and posts the decoded frames to this server, which keeps them in memory only. From javascript_tool:</p>
+<pre>
+await LB.files(['File:Tylius.gif', ...])      -> { 'File:Tylius.gif': url, ... } (50 a call)
+await LB.upload('Tylius', url)                -> the server's summary (frames, distinct, name pixels)
+LB.batch([['Tylius', url], ...]); LB.state     -> sequential uploads; poll LB.state / LB.res
+await LB.q('action=query&...')                -> TibiaWiki's API (origin=*)
+</pre>
+<pre id="log"></pre>
+<script>
+(() => {
+	const LB = {};
+	LB.q = async (params) => (await (await fetch('https://tibia.fandom.com/api.php?format=json&origin=*&' + params, { referrerPolicy: 'no-referrer' })).json());
+	// File: titles -> image URLs (imageinfo; pageimages skips GIFs)
+	LB.files = async (titles) => {
+		const out = {};
+		for (let i = 0; i < titles.length; i += 50) {
+			const r = await LB.q('action=query&prop=imageinfo&iiprop=url|timestamp|size&redirects=1&titles=' + encodeURIComponent(titles.slice(i, i + 50).join('|')));
+			const norm = {};
+			for (const n of (r.query.normalized || [])) norm[n.to] = n.from;
+			for (const n of (r.query.redirects || [])) norm[n.to] = norm[n.from] || n.from;
+			for (const p of Object.values(r.query.pages || {})) {
+				const t = norm[p.title] || p.title;
+				out[t] = p.imageinfo ? p.imageinfo[0].url : null;
+			}
+		}
+		return out;
+	};
+	const b64 = (u8) => {
+		let s = '';
+		for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+		return btoa(s);
+	};
+	// every frame of TibiaWiki's original file (static.wikia answers other sites' referrers with 404)
+	LB.decode = async (url) => {
+		const u = url + (url.includes('?') ? '&' : '?') + 'format=original';
+		const r = await fetch(u, { referrerPolicy: 'no-referrer', cache: 'no-store' });
+		if (!r.ok) throw new Error('wiki ' + r.status);
+		const type = r.headers.get('content-type') || 'image/gif';
+		const dec = new ImageDecoder({ data: await r.arrayBuffer(), type });
+		await dec.tracks.ready;
+		const n = dec.tracks.selectedTrack.frameCount;
+		const frames = [], durs = [];
+		for (let i = 0; i < n; i++) {
+			const { image } = await dec.decode({ frameIndex: i });
+			const c = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+			const x = c.getContext('2d');
+			x.drawImage(image, 0, 0);
+			const d = x.getImageData(0, 0, c.width, c.height);
+			frames.push({ w: c.width, h: c.height, rgba: b64(new Uint8Array(d.data.buffer)) });
+			durs.push(Math.round((image.duration || 0) / 1000));
+			image.close();
+		}
+		dec.close();
+		return { frames, durs, type };
+	};
+	LB.upload = async (key, url) => {
+		const g = await LB.decode(url);
+		const r = await fetch('/api/wiki', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, frames: g.frames, durs: g.durs }) });
+		const j = await r.json();
+		if (!r.ok) throw new Error(j.error || r.status);
+		return j;
+	};
+	LB.res = {};
+	LB.state = 'idle';
+	LB.batch = (list) => {
+		LB.state = 'running 0/' + list.length;
+		(async () => {
+			let i = 0;
+			for (const [key, url] of list) {
+				try { LB.res[key] = await LB.upload(key, url); } catch (e) { LB.res[key] = { error: String(e) }; }
+				i++;
+				LB.state = (i < list.length ? 'running ' : 'done ') + i + '/' + list.length;
+			}
+		})();
+		return LB.state;
+	};
+	window.LB = LB;
+	document.getElementById('log').textContent = 'LB ready';
+})();
+</script>
+</body>
+</html>

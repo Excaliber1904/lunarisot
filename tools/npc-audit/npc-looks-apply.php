@@ -4,8 +4,10 @@
 // copy and its override together (refuses a pair that differs), the outfit block's colours and addons, and a comment
 // with the old values above the block.
 // Usage: tools\php\php.exe tools\npc-audit\npc-looks-apply.php <list> [--dry-run]
-//   <list>: one NPC per line, "file|addons|head|body|legs|feet[|lookType]" (file = the NPC file's name without .lua;
-//   lookType only when the outfit itself changes)
+//   <list>: one NPC per line, "file|addons|head|body|legs|feet[|lookType[|note]]" (file = the NPC file's name without
+//   .lua; lookType only when the outfit itself changes, empty to keep it; note = the comment's source instead of "NPC
+//   looks audit"). Comments already above the outfit stay (2026-10-05, the follow-up: an owner's pick noted there must
+//   not be lost); the new one goes right above the outfit.
 $repo = 'C:/Users/svega/TibiaOT';
 $list = $argv[1] ?? '';
 $dry = in_array('--dry-run', $argv, true);
@@ -17,8 +19,11 @@ $keys = ['lookAddons' => 1, 'lookHead' => 2, 'lookBody' => 3, 'lookLegs' => 4, '
 $done = $same = 0;
 $problems = [];
 foreach (file($list, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+	if (trim($line) === '' || trim($line)[0] === '#') {
+		continue;
+	}
 	$p = explode('|', trim($line));
-	if (count($p) !== 6 && count($p) !== 7) {
+	if (count($p) < 6 || count($p) > 8) {
 		$problems[] = "bad line: $line";
 		continue;
 	}
@@ -33,11 +38,11 @@ foreach (file($list, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
 		$problems[] = "{$p[0]}: the two copies differ";
 		continue;
 	}
-	if (str_contains($src, "\r\n") || !preg_match('/((?:-- LunarisOT[^\n]*\n)?)npcConfig\.outfit = \{\n(.*?)\n\}\n/s', $src, $m, PREG_OFFSET_CAPTURE)) {
+	if (str_contains($src, "\r\n") || !preg_match('/npcConfig\.outfit = \{\n(.*?)\n\}\n/s', $src, $m, PREG_OFFSET_CAPTURE)) {
 		$problems[] = "{$p[0]}: no plain outfit block";
 		continue;
 	}
-	$block = $m[2][0];
+	$block = $m[1][0];
 	$old = [];
 	foreach ($keys as $key => $i) {
 		$old[$key] = preg_match('/\b' . $key . '\s*=\s*(\d+)/', $block, $v) ? (int)$v[1] : 0;
@@ -47,7 +52,8 @@ foreach (file($list, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
 		$new[$key] = (int)$p[$i];
 	}
 	$oldType = preg_match('/\blookType\s*=\s*(\d+)/', $block, $v) ? (int)$v[1] : 0;
-	$newType = isset($p[6]) ? (int)$p[6] : $oldType;
+	$newType = isset($p[6]) && trim($p[6]) !== '' ? (int)$p[6] : $oldType;
+	$note = isset($p[7]) && trim($p[7]) !== '' ? trim($p[7]) : 'NPC looks audit';
 	if ($newType !== $oldType) {
 		$block = preg_replace('/\b(lookType\s*=\s*)\d+/', '${1}' . $newType, $block, 1);
 	}
@@ -63,7 +69,7 @@ foreach (file($list, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
 		}
 	}
 	$was = ($newType !== $oldType ? "outfit $oldType, " : '') . sprintf('%d/%d/%d/%d, addons %d', $old['lookHead'], $old['lookBody'], $old['lookLegs'], $old['lookFeet'], $old['lookAddons']);
-	$comment = "-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks audit; was $was)\n";
+	$comment = "-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel ($note; was $was)\n";
 	$out = substr($src, 0, $m[0][1]) . $comment . "npcConfig.outfit = {\n" . $block . "\n}\n" . substr($src, $m[0][1] + strlen($m[0][0]));
 	if (!$dry) {
 		file_put_contents($a, $out);
