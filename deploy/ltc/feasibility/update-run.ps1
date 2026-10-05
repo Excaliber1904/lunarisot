@@ -11,6 +11,7 @@
 #   swapped    a file in the feed that is not the signed one: refused after three tries, nothing replaced
 #   update     the same release with the right file: applied
 #   resume     a half-written staged file from a cut-off download: downloaded again, applied
+#   repair     Repair Files: a damaged and a missing file fetched from the feed and put back; a second run finds all right
 #   stall      a download that goes quiet: stopped after 20 s without progress and tried again; the update applies
 #   powercut   a journal left half-swapped (the client stopped mid-swap): finished at the next start, before anything
 #   lock       a start that stopped during the last check: this check is skipped once
@@ -129,13 +130,16 @@ if (Test-Path $noNotes) { Remove-Item $noNotes }
 
 if (Test-Feed) { throw "something already answers on port ${Port}: stop it first (the suite starts its own feed server)" }
 Start-Feed
-$good = Get-Release
-$goodPayload = Get-Payload $good
-if ((Get-InstalledSerial) -ne [int64]$goodPayload.serial) { throw "the client is not at the feed's release (client $(Get-InstalledSerial), feed $($goodPayload.serial)): give it the feed's baseline first" }
-$baseSerial = Get-InstalledSerial
-"suite: client at serial $baseSerial, feed http://127.0.0.1:$Port/"
-
+$good = $null
+# (from here on a stop still ends the feed server: the finally below)
 try {
+	$good = Get-Release
+	$goodPayload = Get-Payload $good
+	if (-not (Test-Path "$Client\.lunaris-update\installed.json")) { throw "the client has no baseline: give it the feed's baseline first (release-update.ps1 -Baseline)" }
+	if ((Get-InstalledSerial) -ne [int64]$goodPayload.serial) { throw "the client is not at the feed's release (client $(Get-InstalledSerial), feed $($goodPayload.serial)): give it the feed's baseline first" }
+	$baseSerial = Get-InstalledSerial
+	"suite: client at serial $baseSerial, feed http://127.0.0.1:$Port/"
+
 	if (Want 'none') {
 		Stop-Feed
 		$before = Get-Files
@@ -251,6 +255,39 @@ try {
 		Check ([IO.File]::ReadAllText($targetFile).Contains('-- update suite D') -and (Get-InstalledSerial) -eq ($baseSerial + 100)) 'update: the release with the right file applies'
 	}
 
+	if (Want 'repair') {
+		# Repair Files against the feed (the brief's "Repair"; client launch chat, 2026-10-04): a listed file damaged and
+		# another deleted; Repair Files (run by the repair_test mod as Options > Repair Files starts it) finds both,
+		# fetches them, checks them against the release's signed hashes and puts them back; a second run finds every file
+		# as it should be. (Neither file is one this session loaded already, so no restart is asked for.) The mod is put in
+		# for this run only and taken out after: a file no release lists, which the updater and Repair Files leave alone
+		# (release-update.ps1 refuses a client built with test mods)
+		$mod = "$Client\mods\lunaris_repair_test"
+		New-Item -ItemType Directory -Force $mod | Out-Null
+		Copy-Item "$PSScriptRoot\repair_test\*" $mod
+		try {
+			$cur = Get-InstalledSerial
+			$damaged = "$Client\mods\README.txt"
+			$missing = (Get-ChildItem "$Client\data\sounds" -Recurse -Filter '*.ogg' | Sort-Object Length | Select-Object -First 1).FullName
+			$hashDamaged = (Get-FileHash $damaged -Algorithm SHA256).Hash
+			$hashMissing = (Get-FileHash $missing -Algorithm SHA256).Hash
+			[IO.File]::WriteAllText($damaged, 'damaged by the update suite')
+			Remove-Item -LiteralPath $missing
+			$resultFile = "$Client\repair-test-result.txt"
+			if (Test-Path $resultFile) { Remove-Item $resultFile }
+			[IO.File]::WriteAllText("$Client\repair-test.txt", '2')
+			$log = Invoke-Client 120
+			$answers = @(if (Test-Path $resultFile) { Get-Content $resultFile })
+			$back = (Test-Path -LiteralPath $missing) -and (Get-FileHash -LiteralPath $missing -Algorithm SHA256).Hash -eq $hashMissing -and (Get-FileHash $damaged -Algorithm SHA256).Hash -eq $hashDamaged
+			Check ($answers.Count -ge 1 -and $answers[0] -eq 'Repaired: 2 files.' -and $back) "repair: a damaged and a missing file are fetched from the feed and put back ($($answers -join ' | '))"
+			Check ($answers.Count -ge 2 -and $answers[1] -match '^All [\d,]+ files are as they should be\.$') 'repair: a second run finds every file as it should be'
+			Check ((Get-InstalledSerial) -eq $cur -and -not (Test-Path "$Client\repair-test.txt") -and -not (Test-Path "$Client\.lunaris-update\journal.lua")) 'repair: the installed release is unchanged, nothing left half done, the test ran once'
+		} finally {
+			Remove-Item $mod -Recurse -Force
+			foreach ($leftover in "$Client\repair-test.txt", "$Client\repair-test-result.txt") { if (Test-Path $leftover) { Remove-Item $leftover } }
+		}
+	}
+
 	if (Want 'powercut') {
 		# the client stopped mid-swap: staging holds the new file, the journal says "swapping"; the feed is down, so only
 		# the boot step can finish it
@@ -355,7 +392,7 @@ try {
 		[IO.File]::Delete("$Feed\objects\$gHash")
 	}
 } finally {
-	Set-Release $good
+	if ($good) { Set-Release $good }
 	$testSigner.Dispose(); $throwaway.Dispose()
 	Stop-Feed
 }

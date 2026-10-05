@@ -52,6 +52,14 @@ local function count(n)
 	return (s:gsub('^,', ''))
 end
 
+-- the fetching line, "1 file is" or "2 files are"
+local function fetching(n, percent)
+	if n == 1 then
+		return tr('1 file is damaged or missing. Fetching it: %d%%', percent)
+	end
+	return tr('%s files are damaged or missing. Fetching them: %d%%', count(n), percent)
+end
+
 -- as the launch screen restarts after an update: the new process waits for this one to end (lunaris_boot.lua)
 local function restart()
 	LunarisFS.write(LunarisFeed.ROOT .. 'restart.lua', 'return ' .. LunarisFS.serialize({ pid = g_platform.getProcessId() }))
@@ -72,7 +80,11 @@ local function fix(feed, installed, broken, total)
 	end
 	if feed == '' then
 		running = false
-		say(tr('%s of the client\'s files are damaged or missing, and this copy has no update address to fetch them from. Get a fresh copy from our website.', count(#broken)))
+		if #broken == 1 then
+			say(tr('1 of the client\'s files is damaged or missing, and this copy has no update address to fetch it from. Get a fresh copy from our website.'))
+		else
+			say(tr('%s of the client\'s files are damaged or missing, and this copy has no update address to fetch them from. Get a fresh copy from our website.', count(#broken)))
+		end
 		return
 	end
 	local plan = { downloads = {}, drops = {}, bytes = 0, lists = {}, listTexts = {}, needsRestart = false, kept = 0, oldLists = {} }
@@ -84,7 +96,7 @@ local function fix(feed, installed, broken, total)
 		end
 	end
 	local cancel
-	say(tr('%s files are damaged or missing. Fetching them: %d%%', count(#broken), 0), { { text = tr('Cancel'), escape = true, callback = function()
+	say(fetching(#broken, 0), { { text = tr('Cancel'), escape = true, callback = function()
 		if cancel then
 			cancel()
 		end
@@ -92,7 +104,7 @@ local function fix(feed, installed, broken, total)
 		running = false
 	end } })
 	cancel = LunarisFeed.download(feed, plan, function(done, all)
-		update(tr('%s files are damaged or missing. Fetching them: %d%%', count(#broken), math.floor(100 * (all > 0 and done / all or 1))))
+		update(fetching(#broken, math.floor(100 * (all > 0 and done / all or 1))))
 	end, function(ok, why)
 		if not ok then
 			LunarisFeed.cleanStaging(plan)
@@ -109,12 +121,14 @@ local function fix(feed, installed, broken, total)
 			return
 		end
 		g_logger.info(string.format('[repair] %d files repaired', #broken))
+		local one = #broken == 1
+		local repaired = one and tr('Repaired: 1 file.') or tr('Repaired: %s files.', count(#broken))
 		if not plan.needsRestart then
-			say(tr('Repaired: %s files.', count(#broken)))
+			say(repaired)
 		elseif g_game.isOnline() then
-			say(tr('Repaired: %s files. Some take effect the next time the client starts.', count(#broken)))
+			say(repaired .. ' ' .. (one and tr('It takes effect the next time the client starts.') or tr('Some take effect the next time the client starts.')))
 		else
-			say(tr('Repaired: %s files. Some take effect when the client starts again.', count(#broken)),
+			say(repaired .. ' ' .. (one and tr('It takes effect when the client starts again.') or tr('Some take effect when the client starts again.')),
 				{ { text = tr('Later'), escape = true }, { text = tr('Restart Now'), enter = true, callback = restart } })
 		end
 	end)
@@ -169,9 +183,13 @@ function R.start()
 	addEvent(step)
 end
 
--- for the test scripts: whether a repair runs
+-- for the test scripts: whether a repair runs, and the words its box shows
 function R.running()
 	return running
+end
+
+function R.text()
+	return box and not box:isDestroyed() and box.content and box.content:getText() or ''
 end
 
 function R.terminate()

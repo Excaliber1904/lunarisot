@@ -1,0 +1,9 @@
+Module
+  name: lunaris_repair_test
+  description: Repair Files against a real feed, for the update suite (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ repair_test ]
+  @onLoad: RepairTest.init()
