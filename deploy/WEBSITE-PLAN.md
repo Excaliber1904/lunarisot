@@ -142,7 +142,9 @@ already); security headers; `mail_send_when_change_password` off (it mails the n
 ipinfo.io off (`account_country_recognize`); `admin_plugins_manage_enable` off; `/client/hints` cache header
 private; `is_string` guards on list parameters (`/highscores?list[]=` answered 500); `Gm::e` with `ENT_SUBSTITUTE`;
 the Highscores box uses the staff filter. Chat 2 / tracker: an audit trail for GM undo actions, a GM role narrower than MyAAC's admin flag, lost-account
-codes that expire, sandbox orders never reaching the live world (LAUNCH-DAY).
+codes that expire, sandbox orders never reaching the live world (LAUNCH-DAY). The GM role and the expiring codes: done
+2026-10-05 (Astra review 03, A-03 and A-04; plain Admin opens only the GM pages); `mail_send_when_change_password` on
+again then (the e-mail holds no password; owner D-A03).
 
 ### MyAAC upstream (`deploy/upstream/myaac-2.0-alpha-to-main.md`)
 
@@ -186,9 +188,11 @@ Cloudflare Turnstile (owner signs up, keys). Forms: sign-up first; lost account 
 ### E-mail confirmation (D-W4, pre-approved, to confirm)
 
 Off until the owner has a domain and SMTP. Today: no password reset, no confirmation. Before switching it on: mail
-templates without passwords, `mail_send_when_change_password` off, Lost Account tested. Recommended provider: Amazon
-SES (about $0.10 per 1,000; production access needed) or Brevo Starter ($9/month, no daily cap); free plans capped
-at 100-300 a day would break sign-ups on launch day (MyAAC deletes an account whose confirmation mail fails).
+templates without passwords (done: client launch chat), Lost Account tested (its links work 24 hours: Astra review 03,
+A-04). `mail_send_when_change_password` is on again since that e-mail holds no password (owner D-A03, 2026-10-05).
+Recommended provider: Amazon SES (about $0.10 per 1,000; production access needed) or Brevo Starter ($9/month, no
+daily cap); free plans capped at 100-300 a day would break sign-ups on launch day (MyAAC deletes an account whose
+confirmation mail fails).
 Finding: confirmation blocks only the website login; the game login (login server) does not check it.
 
 ## 6. Discord (Part 4)

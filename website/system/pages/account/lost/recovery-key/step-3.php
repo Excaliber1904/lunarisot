@@ -50,6 +50,7 @@ if($account->isLoaded()) {
 									$account->setCustomField('salt', $salt);
 								}
 								tibiaot_end_game_logins((int)$account->getId(), 'lost account by recovery key'); // TibiaOT: remembered devices and game sessions end
+								$account->logAction('Password and e-mail address changed with the recovery key.'); // TibiaOT (Astra review 03, B-01): in the account's history
 
 								$statusMsg = '';
 								if ($account->getCustomField('email_next') < time()) {

@@ -141,9 +141,11 @@ if ($live->query("SHOW COLUMNS FROM `accounts` LIKE 'salt'")->fetch()) {
 	$columns[] = 'salt';
 }
 $snapshot = $live->query('SELECT `' . implode('`, `', $columns) . "` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+$actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's history lines go again
 $planted = []; // files the test made
-register_shutdown_function(static function () use ($live, $bot, $snapshot, &$planted): void {
+register_shutdown_function(static function () use ($live, $bot, $snapshot, $actionsBefore, &$planted): void {
 	$live->prepare('UPDATE `accounts` SET `' . implode('` = ?, `', array_keys($snapshot)) . "` = ? WHERE `id` = ?")->execute(array_merge(array_values($snapshot), [$bot]));
+	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot AND `id` > $actionsBefore");
 	foreach ($planted as $file) {
 		@unlink($file);
 	}
@@ -405,6 +407,20 @@ check(str_contains($delete, "Its name and its place on your account are free aga
 $init = (string)file_get_contents($serverPath . 'data/scripts/globalevents/server_initialization.lua');
 check(str_contains($init, 'DELETE FROM `players` WHERE `deletion` != 0 AND `deletion` < "') && (bool)preg_match('/^\s*globalServerSaveShutdown\s*=\s*true/m', (string)file_get_contents($serverPath . 'config.lua')),
 	'A-06: what the texts promise: the game deletes them at every start, and the server save restarts it (globalServerSaveShutdown)');
+
+// ---- B-01: both password resets go into the account's history; the password-changed e-mail is on ----
+$code = bin2hex(random_bytes(15));
+$setCode($code, time());
+$reset = new Browser();
+$page = $reset->request('POST', '/account/lost/email/set-new-password', ['code' => $code, 'character' => $character, 'password' => 'Astra03new2', 'password_repeat' => 'Astra03new2', 'csrf_token' => $reset->token('/account/manage')]);
+$line = (string)$live->query("SELECT `action` FROM `myaac_account_actions` WHERE `account_id` = $bot AND `id` > $actionsBefore ORDER BY `id` DESC LIMIT 1")->fetchColumn();
+check(str_contains($page, 'Your password has been changed.') && $line === 'Password reset with the link from the e-mail.', "B-01: a reset with the e-mail link writes the account's history line ($line)");
+check(!str_contains($line, 'Astra03new2') && !str_contains($line, $code), '... with no password and no code in it');
+$step3 = (string)file_get_contents("$root/website/system/pages/account/lost/recovery-key/step-3.php");
+check(str_contains($step3, "\$account->logAction('Password and e-mail address changed with the recovery key.');"), 'B-01: a reset with the recovery key writes one too (step-3.php; not run here: it changes the login e-mail)');
+$boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
+$on = (string)$live->query("SELECT `value` FROM `myaac_settings` WHERE `name` = 'core' AND `key` = 'mail_send_when_change_password'")->fetchColumn();
+check(str_contains($boot, "'mail_send_when_change_password' => 'true',") && $on === 'true', "B-01: the password-changed e-mail is on in the bootstrap and on this site ($on; it goes out once mail is on)");
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -370,8 +370,10 @@ function apply_tibiaot_settings(): void
 		'account_login_attempts_limit' => '5',
 		'account_login_ban_time' => '30',
 		'account_create_ip_block_cooldown' => '10',
-		// MyAAC would e-mail a changed password in plain text once mail is on
-		'mail_send_when_change_password' => 'false',
+		// "Your password was changed" (when, from which IP address, what to do if it wasn't you), once mail is on: the e-mail
+		// says the password changed, never what it is (mail.password_changed.html.twig). Was off while MyAAC's e-mail held
+		// the new password in plain text (owner D-A03, 2026-10-05; Astra review 03, B-01)
+		'mail_send_when_change_password' => 'true',
 		// the sign-up page sent every visitor's IP to ipinfo.io to guess the country (privacy: nothing leaves the site)
 		'account_country_recognize' => 'false',
 		// no uploading or switching plugins from the admin panel (plugins are code; they come with the bundle)
