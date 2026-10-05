@@ -1,0 +1,9 @@
+Module
+  name: lunaris_tour
+  description: LunarisOT C2 map tour (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1500
+  scripts: [ tour ]
+  @onLoad: LunarisTour.init()
