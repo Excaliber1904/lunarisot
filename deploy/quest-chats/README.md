@@ -237,6 +237,23 @@ work there, and the main map is never edited. The editor: `scripts\map-editor.ps
 read-only copy of the main map, about 6 GB of memory; `-At x,y,z` centres the view). After a map change: quest-audit
 (it runs `tools/mapaudit`) and the custom-map check (`deploy/tests/custom-map/make-test-map.php`, `q0_custom_map`).
 
+**From C1 for C2 and C3** (2026-10-05; the design `deploy/quests/almanac-of-the-dark-orders.md`, a9296121, approved by
+the owner):
+
+- **C2:** one custom map at site G11 (design 7.3): the vestibule, the catacombs and the upper gate hall on z11; three
+  copies of the wing grid of 3.8 (the FULL-WANING door at (10,9)), the lower gate hall, one shared inner hall and
+  **one** binding circle on z12 (BossLever keys its room by the boss's name). The moon phase statue is one picture over
+  two floors (base 43496 at wing square (3,3) on z12, top 43495 on z11): keep z11 empty over each FULL chamber and
+  about 10 squares around it. Reliefs, slits, seals, gate stones, the lectern and the wall mirrors must be objects
+  with the client's "unmove" flag. Nothing changes on the main map: the Drefia seal is the four existing altar basins
+  south of the star study; Suhayla's telescope (33223,32396,5) and every aid on real objects come from C3's startup
+  script.
+- **C3:** step 1 is the raceless-boss cooldown key in `data/libs/functions/player.lua` (design 10.4; skip it if a
+  Track A chat has made it). Quest items are used by carrying or wearing them, never "use with" (no multi-use flag);
+  move and rotate guards keep every Almanac object in place. Achievements 4001-4003 are `secret = true` (the Standard
+  Client shows custom ids only then). The Wyrm Hills' night werehyaenas come from a four-square day/night spawner
+  (10.7), never `respawnType`. Record the aids 41100-41131 (block 41100-41149) in `startup/README.md`.
+
 ---
 
 ## 7. Status
@@ -244,7 +261,7 @@ read-only copy of the main map, about 6 GB of memory; `-At x,y,z` centres the vi
 | # | Status | Date / commit |
 |---|---|---|
 | Q0 | done | 2026-10-05: 9e98ff7a, 04a2b156, db13cfd5, 7bb56bca, 5ae4f6ef, efbada58, ee7e53cf, 62366da3 |
-| C1 | todo | |
+| C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
 | C2 | todo | |
 | C3 | todo | |
 | M1 | todo | |
