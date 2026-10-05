@@ -20,7 +20,7 @@ recommended option first, plain words.
 
 ## Why this chat
 
-VIP and Loyalty v2 (D78, my decisions of 2026-10-04): loyalty from time and VIP bought, moon titles up to +35%, and new
+VIP and Loyalty v2 (D78, my decisions of 2026-10-04): loyalty from time and VIP bought, moon titles up to +50%, and new
 VIP perks "slightly under" RubinOT's. My words: "if c++ changes are necessary to make it happen let's do it ... I'm more
 concerned with proper functionality, stability and consistency to provide a solid player experience". The plan,
 `deploy/VIP-LOYALTY-PLAN.md`, has five steps; the website wording review chat built steps 0-3:

@@ -43,24 +43,26 @@ RubinOT (researched the same day, rubinot.com.br/vip):
    - VIP points count **when bought**: 360 days at once give 12 points at once.
    - Points belong to the account; every character has them.
 2. **Bonus:** the engine's own loyalty bonus, a share of skill progress on every skill and magic level, as today,
-   **capped at +35%** (was +50%).
+   **capped at +50%** (owner, 2026-10-05: "Let's actually do 50 percent for the skill", steps "+4% a title, then
+   +5%"; first decided at +35% with +3% steps on 2026-10-04).
 3. **Titles (the owner's pick):**
 
    | # | Title | Points | Free (time only) | VIP every month | Bonus |
    |---|---|---|---|---|---|
-   | 1 | Moonlit Wanderer | 1 | month 1 | about 2 weeks | +3% |
-   | 2 | Night Watcher | 2 | month 2 | month 1 | +6% |
-   | 3 | Lantern Bearer | 3 | month 3 | about 6 weeks | +9% |
-   | 4 | Crescent Guardian | 5 | month 5 | about 10 weeks | +12% |
-   | 5 | Moonsworn Ranger | 7 | month 7 | about 3.5 months | +15% |
-   | 6 | Silver Sentinel | 9 | month 9 | about 4.5 months | +18% |
-   | 7 | Keeper of the Tides | 12 | year 1 | 6 months | +21% |
-   | 8 | Starwarden | 15 | month 15 | about 7.5 months | +24% |
-   | 9 | Eclipse Sage | 18 | month 18 | 9 months | +27% |
-   | 10 | Celestial Savant | 21 | month 21 | about 10.5 months | +31% |
-   | 11 | Luminary of Lunaris | 24 | year 2 | 1 year | +35% |
+   | 1 | Moonlit Wanderer | 1 | month 1 | right away | +4% |
+   | 2 | Night Watcher | 2 | month 2 | month 1 | +8% |
+   | 3 | Lantern Bearer | 3 | month 3 | month 1 | +12% |
+   | 4 | Crescent Guardian | 5 | month 5 | month 2 | +16% |
+   | 5 | Moonsworn Ranger | 7 | month 7 | month 3 | +20% |
+   | 6 | Silver Sentinel | 9 | month 9 | month 4 | +25% |
+   | 7 | Keeper of the Tides | 12 | year 1 | month 6 | +30% |
+   | 8 | Starwarden | 15 | month 15 | month 7 | +35% |
+   | 9 | Eclipse Sage | 18 | month 18 | month 9 | +40% |
+   | 10 | Celestial Savant | 21 | month 21 | month 10 | +45% |
+   | 11 | Luminary of Lunaris | 24 | year 2 | year 1 | +50% |
 
-   "VIP every month" counts 2 points a month: 1 for the month of account age and 1 for the 30 days of VIP bought.
+   "VIP every month" (as built, `lib/Loyalty.php`): 30 days of VIP bought at the start of every month; that VIP point
+   comes at once, the time point at the month's end, so month n has 2n + 1 points.
 4. **New VIP perks**, slightly under RubinOT's:
 
    | Perk | Ours | RubinOT | Where it is built |
@@ -81,8 +83,8 @@ RubinOT (researched the same day, rubinot.com.br/vip):
 
 **What D78 changes:**
 - **D7 pillar 3** ("loyalty earned, capped below +10, no unearnable gear power"): loyalty now also grows with VIP
-  bought. The cap stays below +10: +35% of skill progress is about 3 levels at the top (section 3.2 works out the exact
-  example).
+  bought. The cap stays below +10: +50% of skill progress is about 4 levels at the top (the engine's formula: sword
+  fighting or magic level 100 shows 104; the same top as Canary's original table).
 - **D12** (no crit, no login priority for VIP): replaced.
 
 ## 2. What exists today (verified 2026-10-04)
@@ -179,7 +181,7 @@ RubinOT (researched the same day, rubinot.com.br/vip):
 - **`Player.initializeLoyaltySystem()`:**
   - points = timePoints + vipPoints; the highest row reached sets `setLoyaltyTitle` and `setLoyaltyBonus` (0 and "" below
     1 point);
-  - the login message, in plain words: "Loyalty: Silver Sentinel, +18% on all skills (9 points: 6 from time, 3 from
+  - the login message, in plain words: "Loyalty: Silver Sentinel, +25% on all skills (9 points: 6 from time, 3 from
     VIP). Next: Keeper of the Tides at 12 points."
 - **The engine's own points** (age × 7) are no longer used for titles or the bonus. ~~Set `loyaltyPointsPerCreationDay`
   to 0~~ **Built (step 1): set to 1**, so they are the account's age in days. The grep found the Cyclopedia's badges
@@ -194,10 +196,10 @@ RubinOT (researched the same day, rubinot.com.br/vip):
 - **`!serverinfo`, Loyalty section** (in-game text style, lines up to 30 letters):
   - "1 point per 30 days";
   - "+1 per 30 days of VIP";
-  - "Top: +35% at 24 points";
+  - "Top: +50% at 24 points";
   - "You: <title>, +<n>%";
   - "<p> points (<t> + <v> VIP)".
-- **What +35% means:** the bonus adds 35% of the tries spent so far. Work out one example from the engine's formula for
+- **What +50% means:** the bonus adds 50% of the tries spent so far. Work out one example from the engine's formula for
   the page (a knight at sword 100, a sorcerer at magic level 100): how many levels it shows.
 
 ### 3.3 The VIP perks in Lua
@@ -282,7 +284,7 @@ For each diff:
      - VIP time that has started can't be refunded (the refund policy link).
 - **Menu (bootstrap `myaac_menu`):** "VIP & Loyalty" in Library after Server Info, and Shop's "VIP" becomes "VIP &
   Loyalty" (both `vip`).
-- **Character pages** (`characters.html.twig`, Account Information): "Loyalty: Silver Sentinel (9 points, +18% skills)",
+- **Character pages** (`characters.html.twig`, Account Information): "Loyalty: Silver Sentinel (9 points, +25% skills)",
   or "Loyalty: none yet (0 points)".
 - **One ladder, two languages:** the website keeps the ladder in PHP (`lib/Loyalty.php`), and a test parses
   `player.lua`'s table and requires the same rows. The same for the formula (the 30-day periods).
@@ -383,7 +385,7 @@ then restored):
 | Beta VIP points carried into the launch | The launch reset of `vip_days_bought` with `accounts.creation` (`LAUNCH-DAY.md`) |
 | The marketing promises the old model | `FACTS.md` and `check-facts --site` flag every text; the owner approves the new VIP line |
 | The trust page's meaning changes | Marked for the owner's legal read before going live (Owner to-do) |
-| Players read loyalty as pay-to-win | The page says plainly: free players reach every title with time; VIP gets there faster. The bonus stays a share of skill progress, capped at +35% |
+| Players read loyalty as pay-to-win | The page says plainly: free players reach every title with time; VIP gets there faster. The bonus stays a share of skill progress, capped at +50% |
 
 ## 7. Sharing the server
 
@@ -396,7 +398,8 @@ then restored):
 ## 8. To confirm with the owner
 
 - **Settled 2026-10-04:**
-  - the bonus steps (+3% per tier up to Eclipse Sage, then +4% twice);
+  - the bonus steps (+3% per tier up to Eclipse Sage, then +4% twice); changed 2026-10-05 to +4% a title up to Moonsworn
+    Ranger, then +5%, up to +50% (owner: "Let's actually do 50 percent for the skill");
   - "Full Protection" (all 7 at Henricus for VIP, without the 10% surcharge, the quest still needed).
 - **Still open:**
   1. The new one-line VIP description for the site and the marketing. It replaces "comfort, looks and +10%

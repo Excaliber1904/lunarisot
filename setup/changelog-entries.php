@@ -309,7 +309,7 @@ return [
 
 	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 1); PATCHES loyalty rows. It replaced 'loyalty' (7 points
 	// a day, 2026-09-28, 06cdf8c3), whose row the bootstrap hides
-	'loyalty-v2' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-04', 'text' => 'Loyalty: 1 point for every 30 days of account age and 1 more for every 30 days of VIP bought, with 11 titles of our own up to +35% on all skills.', 'commit' => 'fe13b680', 'test' => 'p2_loyalty_v2.ps1'],
+	'loyalty-v2' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-04', 'text' => 'Loyalty: 1 point for every 30 days of account age and 1 more for every 30 days of VIP bought, with 11 titles of our own up to +50% on all skills.', 'commit' => 'fe13b680, c8a2d4fb', 'test' => 'p2_loyalty_v2.ps1'],
 
 	// sources: LAUNCH-PLAN Phase 1 row "Stamina regen keys"; PATCHES staminaPz row
 	'stamina' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-09-28', 'text' => 'Stamina refills online in protection zones too, 1.5 times as fast as in the real game\'s resting areas.', 'commit' => '0230de59', 'test' => 'p1_stamina.ps1'],
