@@ -1,0 +1,53 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index f81560e..2854cb2 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -2040,7 +2040,16 @@ std::shared_ptr<Reward> Player::getReward(const uint64_t rewardId, const bool au
+ }
+ 
+ void Player::removeReward(uint64_t rewardId) {
+-	rewardMap.erase(rewardId);
++	// TibiaOT (P0-E2, i02): the reward leaves the reward chest too (it stayed there, and was saved again, until the
++	// player logged out)
++	const auto it = rewardMap.find(rewardId);
++	if (it == rewardMap.end()) {
++		return;
++	}
++	if (it->second) {
++		getRewardChest()->removeItem(it->second);
++	}
++	rewardMap.erase(it);
+ }
+ 
+ void Player::getRewardList(std::vector<uint64_t> &rewards) const {
+diff --git a/src/items/containers/rewards/rewardchest.hpp b/src/items/containers/rewards/rewardchest.hpp
+index 1a0f231..f109c8c 100644
+--- a/src/items/containers/rewards/rewardchest.hpp
++++ b/src/items/containers/rewards/rewardchest.hpp
+@@ -28,6 +28,12 @@ public:
+ 	bool canRemove() const override {
+ 		return false;
+ 	}
++	// TibiaOT (P0-E2, i02): the player's own reward chest lies on no square while it is closed, so Item::isRemoved
++	// called every reward and its items removed: item:moveTo and others refused them. Like the depot chest, locker
++	// and inbox, it is never removed.
++	bool isRemoved() override {
++		return false;
++	}
+ 
+ 	void removeItem(const std::shared_ptr<Thing> &thing, bool sendToClient = false) override;
+ };
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 1fc4160..3e05aba 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -1247,7 +1247,8 @@ int PlayerFunctions::luaPlayerRemoveReward(lua_State* L) {
+ 		return 1;
+ 	}
+ 
+-	const uint32_t rewardId = Lua::getNumber<uint32_t>(L, 2);
++	// TibiaOT (P0-E2, i02): reward ids are 64-bit (milliseconds since 1970), as getReward and getRewardList use them
++	const uint64_t rewardId = Lua::getNumber<uint64_t>(L, 2);
+ 	player->removeReward(rewardId);
+ 	Lua::pushBoolean(L, true);
+ 	return 1;
