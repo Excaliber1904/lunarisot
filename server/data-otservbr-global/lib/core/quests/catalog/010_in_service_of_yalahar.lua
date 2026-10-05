@@ -26,8 +26,7 @@ local quest = {
 			startValue = 1,
 			endValue = 8,
 			states = {
-				[1] = "You have to find all 7 guards and give a report to them. \z
-					You should start by Foreign Quarter or by Trade Quarter and follow the order of the path..",
+				[1] = "Find the seven guards at the gates between the city quarters and ask each of them for his report.", -- TibiaOT (P0-E, ours): any order now
 				[2] = "You reported to 1 of 7 guards",
 				[3] = "You reported to 2 of 7 guards",
 				[4] = "You reported to 3 of 7 guards",

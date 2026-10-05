@@ -65,12 +65,16 @@ local function creatureSayCallback(npc, creature, type, message)
 		player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 3)
 	end
 
-	if MsgContains(message, "job") and not player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 54 then
+	-- TibiaOT (P0-E): "job" is his job (CipSoft's transcript); the addon for the vampiric crest is asked with "addon"
+	-- (OTServBR used "job" for it, and "not x == 54" compared (not x) with 54, so he never answered "job" at all)
+	if MsgContains(message, "job") then
 		npcHandler:say("I'm an Augur of the city of Yalahar. My special duty consists of coordinating the efforts to keep the city and its services running.", npc, creature)
-	elseif MsgContains(message, "job") then
+	elseif MsgContains(message, "addon") then
 		if player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 54 then
 			npcHandler:say("Did you bring me the vampiric crest?", npc, creature)
 			npcHandler:setTopic(playerId, 6)
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) >= 55 then
+			npcHandler:say("There are no more addons available for you at this time.", npc, creature) -- CipSoft's transcript (s2ward)
 		end
 	elseif MsgContains(message, "mission") then
 		if player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 3 then
@@ -84,7 +88,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 5)
 			npcHandler:say({
 				"I hope your first mission will not scare you off. Even though, we cut off our sewer system from other parts of the city to prevent the worst, it still has deteriorated in the last decades. ...",
-				"Certain parts of the controls are rusty and the drains are stuffed with garbage. Get yourself a crowbar, loosen the controls and clean the pipes from the garbage. ...",
+				"Certain parts of the controls are rusty and the drains are stuffed with garbage. Get yourself a crowbar, loosen the controls and clean the garbage from the pipes. ...",
 				"We were able to locate the 4 worst spots in the sewers. I will mark them for you on your map so you have no trouble finding them. Report to me when you have finished your {mission}. ...",
 			}, npc, creature)
 			player:addMapMark(Position(32823, 31161, 8), 4, "Sewer Problem 1")
@@ -115,7 +119,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 16)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.NotesPalimuth, 1)
 			npcHandler:setTopic(playerId, 0)
-		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.NotesPalimuth) == 1 and player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 16 then
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.NotesPalimuth) >= 1 and player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 16 then -- 2 once the notes are taken (P0-E)
 			npcHandler:say({
 				"Now you know as much as we do about the things happening in Yalahar. It's up to you what you do with this information. ...",
 				"Now leave and talk to my superior Azerus in the city centre to get your next mission. I urge you, though, to talk to me whenever he sends you on a new mission. ...",
@@ -158,7 +162,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 28 then
 			npcHandler:say({
 				"Warbeasts? Is this true? People are already starving. ...",
-				"How can we afford to feed an army of hungry beasts? They will not only strengthen the power of the Yalahari over the citizens, they also mean starvation and deathfor the poor. ...",
+				"How can we afford to feed an army of hungry beasts? They will not only strengthen the power of the Yalahari over the citizens, they also mean starvation and death for the poor. ...",
 				"Instead of breeding warbeasts, this druid should breed cattle to feed our people. Please I beg you, convince him to do that!",
 			}, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 29)
@@ -224,10 +228,18 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say("You can be proud of your decision, my friend.", npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 48 then
-			npcHandler:say({
-				"Listen, I know you have worked for Azerus and his friends, but it is not too late to change your mind! I beg you to rethink your loyalties. ...",
-				"The fate of the whole city might depend on your decision! Think about your options carefully.",
-			}, npc, creature)
+			-- TibiaOT (P0-E): CipSoft's two answers (TibiaWiki's transcript): the second only for players who did more
+			-- missions Azerus' way (the side counters start at -1; the first mission of a side sets 0)
+			local good = player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.GoodSide) + 1
+			local bad = player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.BadSide) + 1
+			if bad > good then
+				npcHandler:say({
+					"Listen, I know you have worked for Azerus and his friends, but it is not too late to change your mind! I beg you to rethink your loyalties. ...",
+					"The fate of the whole city might depend on your decision! Think about your options carefully.",
+				}, npc, creature)
+			else
+				npcHandler:say("Well, what can I say? You have to make a decision. You've seen the differences between my goals and those of Azerus. Make up your mind, but choose wisely!", npc, creature)
+			end
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 49)
 			npcHandler:setTopic(playerId, 0)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 49 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 48 then
@@ -248,10 +260,10 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say({
 				"So the Yalahari that opposed us are dead or fled from the city. This should bring us more stability and perhaps a true chance to rebuild the city. ...",
 				"Still, I wonder from where they gained some of the Yalahari secrets. Did they find some source of knowledge? ...",
-				"And if so, is this source still around so that we can use it for the benefit of our city? What really troubles me is that none of those false Yalahari had the personality of agreat leader. ...",
+				"And if so, is this source still around so that we can use it for the benefit of our city? What really troubles me is that none of those false Yalahari had the personality of a great leader. ...",
 				"Quite the opposite, they were opportunistic and not exactly bold. Perhaps they were led by some greater power which stayed behind the scenes. ...",
 				"I'm afraid we have not seen the last chapter of Yalahar's drama. But anyhow, I wish to thank you for putting your life at stake for our cause. ...",
-				"I allow you to enter the Yalaharian treasure room. I'm sure that you can put what you find inside to better use than them. Choose one chest, but think before takingone! ...",
+				"I allow you to enter the Yalaharian treasure room. I'm sure that you can put what you find inside to better use than them. Choose one chest, but think before taking one! ...",
 				"Also, take this Yalaharian outfit. Depending on which side you chose previously, you can also acquire one specific addon. Thank you again for your help.",
 			}, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 53)
@@ -266,7 +278,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		if npcHandler:getTopic(playerId) == 1 then
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 4)
 			npcHandler:say({
-				"I'm pleased to hear that. Rarely we meet outsiders that care about our problems. Most people come here looking for wealth and luxury. ...",
+				"I'm pleased to hear that. We rarely meet outsiders that care about our problems. Most people come here looking for wealth and luxury. ...",
 				"However, I have to tell you that our ranking system is quite rigid. So, I'm not allowed to entrust you with important missions as long as you haven't proven yourself as reliable. ...",
 				"If you are willing to work for the city of Yalahar, you can ask me for a {mission} any time, be it night or day.",
 			}, npc, creature)
@@ -282,8 +294,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission02, 1) -- StorageValue for Questlog "Mission 02: Watching the Watchmen"
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 7)
 			npcHandler:say({
-				"You'll find our seven guards at the gates of each quarter. Just ask them for their report and they will tell you all you need to know.",
 				"I must warn you, the quarters are in a horrible state. I strongly advise you to stay on the main roads whenever possible while you get those reports. ...",
+				"You'll find our seven guards at the gates of each quarter. Just ask them for their report and they will tell you all you need to know.",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 4 then
@@ -301,14 +313,18 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission09, 2) -- StorageValue for Questlog "Mission 09: Decision"
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission10, 1) -- StorageValue for Questlog "Mission 10: The Final Battle"
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SideDecision, 1)
-			npcHandler:say("You have no idea how much I hoped to hear that, my friend! But I have an urgent mission for you!", npc, creature)
+			InServiceOfYalahar.sideAchievement(player, 1)
+			npcHandler:say("You have no idea how much I hoped to hear that, my friend! But I have an urgent {mission} for you!", npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 6 then
-			if player:getItemCount(9041) > 0 and player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 54 then
+			-- TibiaOT (P0-E): the crest is turned in (it was only looked at) and the addon's achievement comes with it
+			-- (TibiaWiki: Yalahari of Wisdom for Palimuth's side, Yalahari of Power for Azerus')
+			if player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) == 54 and player:removeItem(9041, 1) then
 				player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, 55)
 				npcHandler:say("Great! Here, take this yalaharian addon in a return.", npc, creature)
 				player:addOutfitAddon(325, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SideDecision) == 1 and 1 or 2)
 				player:addOutfitAddon(324, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SideDecision) == 1 and 1 or 2)
+				player:addAchievement(player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SideDecision) == 1 and "Yalahari of Wisdom" or "Yalahari of Power")
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 				npcHandler:setTopic(playerId, 0)
 			else

@@ -203,9 +203,10 @@ So they decided to recruit Augur on their own. This way most of our forefathers 
 				name = "History of the Augur, Part I",
 			},
 		},
+		-- TibiaOT (P0-E): Palimuth sets 1 when he sends you for the notes (nothing set 0, so the chest was always empty)
 		storage = Storage.Quest.U8_4.InServiceOfYalahar.NotesPalimuth,
-		formerValue = 0,
-		newValue = 1,
+		formerValue = 1,
+		newValue = 2,
 	},
 	[14038] = {
 		items = {
@@ -234,9 +235,10 @@ To some extent, we have to work like a gardener. The rotten parts have to be cut
 				name = "Manifest of the Yalahari, Part I",
 			},
 		},
+		-- TibiaOT (P0-E): Azerus sets 1 when he sends you for the manifesto (nothing set 0, so the chest was always empty)
 		storage = Storage.Quest.U8_4.InServiceOfYalahar.NotesAzerus,
-		formerValue = 0,
-		newValue = 1,
+		formerValue = 1,
+		newValue = 2,
 	},
 	[14039] = {
 		items = {

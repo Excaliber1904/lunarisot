@@ -62,10 +62,10 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	if MsgContains(message, "report") then
 		local player = Player(creature)
-		if table.contains({ 9, 11 }, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline)) then
+		-- TibiaOT (P0-E): each guard's report once, in any order (lib/quests/in_service_of_yalahar.lua); before, two fixed
+		-- steps of the questline per guard forced one walking order
+		if InServiceOfYalahar.guardReport(player, "Bruce") then
 			npcHandler:say("Well, .. <gives a short and precise report>.", npc, creature)
-			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Questline) + 1)
-			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission02, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.Mission02) + 1) -- StorageValue for Questlog 'Mission 02: Watching the Watchmen'
 		end
 	elseif MsgContains(message, "pass") then
 		npcHandler:say("You can {pass} either to the {Alchemist Quarter} or {Cemetery Quarter}. Which one will it be?", npc, creature)

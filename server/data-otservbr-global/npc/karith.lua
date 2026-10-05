@@ -85,7 +85,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say({
 				"I see no reason to establish ship routes to other cities. There is nothing that would be worth the effort. ...",
 				"But since you won't stop bugging me, let's make a deal: If you can prove that at least five of your so-called 'cities' are not worthless, I might reconsider my position. ...",
-				"Bring me something SPECIAL! The local bar tenders usually know what's interesting about their city.",
+				"Bring me something SPECIAL! The local bartenders usually know what's interesting about their city.",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then

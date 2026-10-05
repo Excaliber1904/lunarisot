@@ -66,16 +66,20 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say({
 				"Oh, you are the contact person of the academy? Here are the notes that contain everything I have found out so far. ...",
 				"This city is absolutely fascinating, I tell you! If there hadn't been all this trouble and chaos in the past, this city would certainly be the greatest centre of knowledge in the world. ...",
-				"Oh, by the way, speaking about all the trouble here reminds me of Palimuth, a friend of mine. He is a native who was quite helpful in gathering all these information. ...",
+				"Oh, by the way, speaking about all the trouble here reminds me of Palimuth, a friend of mine. He is a native who was quite helpful in gathering all this information. ...",
 				"I'd like to pay him back for his kindness by sending him some experienced helper that assists him in his effort to restore some order in this city. Maybe you are interested in this job?",
 			}, npc, creature)
+			-- TibiaOT (P0-E): he hands the notes over with his first words ("Here are the notes..."), whatever the answer to
+			-- his question; before, only a "yes" to helping Palimuth gave them
+			player:addItem(9171, 1)
+			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar, 2)
 			npcHandler:setTopic(playerId, 1)
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) >= 2 then
+			npcHandler:say("You've already received my notes.", npc, creature) -- CipSoft's transcript (s2ward)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
-			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar, 2)
 			npcHandler:say("Excellent! You will find Palimuth near the entrance of the city centre. Just ask him if you can assist him in a few missions.", npc, creature)
-			player:addItem(9171, 1)
 			npcHandler:setTopic(playerId, 0)
 		end
 	end

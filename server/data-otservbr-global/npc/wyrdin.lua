@@ -82,19 +82,27 @@ local function creatureSayCallback(npc, creature, type, message)
 	if MsgContains(message, "mission") then
 		if player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) < 1 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine) >= 5 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.JoiningTheExplorers) >= 5 then
 			npcHandler:say({
-				"There is indeed something that needs our attention. In the far north, a new city named Yalahar was discovered. It seems to be incredibly huge. ...",
-				"According to travelers, it's a city of glory and wonders. We need to learn as much as we can about this city and its inhabitants. ...",
-				"Gladly the explorer's society already sent a representative there. Still, we need someone to bring us the information he was able to gather until now. ...",
-				"Please look for the explorer's society's captain Maximilian in Liberty Bay. Ask him for a passage to Yalahar. There visit Timothy of the explorer's society and get his research notes. ...",
+				"There is indeed something that needs our attention. In the far north, a new city named Yalahar has been discovered. It seems to be incredibly huge. ...",
+				"According to travellers, it's a city of glory and wonders. We need to learn as much as we can about this city and its inhabitants. ...",
+				"Luckily the Explorer Society has already sent a representative there. Still, we need someone to bring back the information he has gathered so far. ...",
+				"Please look for the Explorer Society's captain Maximilian in Liberty Bay. Ask him for passage to Yalahar. Once there, visit Timothy of the Explorer Society and get his research notes. ...",
 				"It might be a good idea to explore the city a bit on your own before you deliver the notes here, but please make sure you don't lose them.",
 			}, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar, 1)
 			npcHandler:setTopic(playerId, 0)
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) == 2 then
+			-- TibiaOT (P0-E): CipSoft's NPC takes the notes on "mission" too (TibiaWiki's transcript)
+			npcHandler:say("Did you bring the papers I asked you for?", npc, creature)
+			npcHandler:setTopic(playerId, 1)
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) == 3 then
+			npcHandler:say("You've already delivered the research notes.", npc, creature) -- CipSoft's transcript (s2ward)
 		end
 	elseif MsgContains(message, "research") or MsgContains(message, "notes") then
 		if player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) == 2 then
-			npcHandler:say("Do you have the papers I asked you for with you?", npc, creature)
+			npcHandler:say("Did you bring the papers I asked you for?", npc, creature)
 			npcHandler:setTopic(playerId, 1)
+		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar) == 3 then
+			npcHandler:say("You've already delivered the research notes.", npc, creature) -- CipSoft's transcript (s2ward)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
@@ -155,7 +163,7 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setMessage(MESSAGE_GREET, "Hello, what brings you here?")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Good luck for your travels, |PLAYERNAME|.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good luck on your travels, |PLAYERNAME|.")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
