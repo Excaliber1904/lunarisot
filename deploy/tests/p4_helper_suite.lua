@@ -130,12 +130,8 @@ return function(t)
 	local function schedule()
 		-- the scene: a level 100 Elite Knight (the runner), magic level 5 for the great fireball rune, supplies
 		at(4, "outside the temple with supplies", function(p)
-			if not _G.TibiaotHelperZoneLive then
-				-- the zone note (data/scripts/eventcallbacks/player/tibiaot_helper_zone.lua) for a server started before it
-				-- existed; a restart loads it anyway (a second copy only sends the same note twice)
-				dofile("data/scripts/eventcallbacks/player/tibiaot_helper_zone.lua")
-				_G.TibiaotHelperZoneLive = true
-			end
+			-- (the zone note, data/scripts/eventcallbacks/player/tibiaot_helper_zone.lua, loads at every start: the suite's
+			-- old dofile of it only logged "EventCallback is duplicated" since the file exists)
 			p:setMagicLevel(5, 0)
 			quiet()
 			p:teleportTo(SPOT)
