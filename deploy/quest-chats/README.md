@@ -254,6 +254,19 @@ the owner):
   Client shows custom ids only then). The Wyrm Hills' night werehyaenas come from a four-square day/night spawner
   (10.7), never `respawnType`. Record the aids 41100-41131 (block 41100-41149) in `startup/README.md`.
 
+**From C2 for C3 and W1** (2026-10-05; the map fb5b973d; everything in `deploy/quests/almanac-map-notes.md`):
+
+- **C3:** the map is built and loads with 0 warnings (`al0_map` 30/30): read the notes' sections 4-7 (rooms, the 112
+  aid items with their squares, arrival and BossLever squares, light, 60 spawn squares) before writing a script. Two
+  new aids: 41132 (the circle's way out) and 41133 (a wing's way back), so record **41100-41133**. Every way in and
+  out is a "magic field" 21463 with a step-in script, not a teleport. Zones by Lua (`zone:addArea`), not the zones
+  file. The moon's road shows the whole path (D-AL31, owner). Fill `lunaris-hall-of-phases-monster.xml` with the
+  editor (diff it after saving: bug #126) or by hand, both copies. The tour script (`deploy/maps/hall-of-phases/tour/`)
+  takes pictures again in a few minutes. Findings: the tracker row "Findings (C2 Almanac map chat)".
+- **W1:** the pictures and their sources are in `deploy/marketing/screens/almanac/` (the owner approved the moon's
+  road, the inner hall and the binding circle); the owner wants new areas presented better than empty rooms: see the
+  tracker's session log (2026-10-05, C2) for the research and the recommendation.
+
 ---
 
 ## 7. Status
@@ -262,7 +275,7 @@ the owner):
 |---|---|---|
 | Q0 | done | 2026-10-05: 9e98ff7a, 04a2b156, db13cfd5, 7bb56bca, 5ae4f6ef, efbada58, ee7e53cf, 62366da3 |
 | C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
-| C2 | todo | |
+| C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
 | C3 | todo | |
 | M1 | todo | |
 | X1 | todo | |

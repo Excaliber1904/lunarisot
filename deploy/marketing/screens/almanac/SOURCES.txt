@@ -1,0 +1,47 @@
+The Almanac of the Dark Orders: the Hall of Phases, screenshots for the website (W1)
+====================================================================================
+
+Taken 2026-10-05 by the C2 map chat on the local test server (server 1, the map
+world/custom/lunaris-hall-of-phases.otbm as committed with these pictures), in the
+Lunaris Client (deploy/out/LunarisClient, OTClient 4.1 based, our build) through
+deploy/maps/hall-of-phases/tour/run-tour.ps1 -Test al0_tour_web (server side:
+deploy/tests/al0_tour.lua + al0_tour_web.lua).
+
+How: the test character (Bot Tester 8) wears an invisible outfit (the empty item
+2187), names, bars, the health circle and the mouse marker are off; the client draws
+the map without smoothing. deploy/maps/hall-of-phases/tour/shots.ps1 samples each
+picture back to the game's own pixels (15 x 11 squares, 480 x 352) and scales it 2x
+without smoothing (960 x 704). Files without a suffix are 2x (for the website),
+"-1x" files are the exact game pixels (the originals). The raw window captures stay
+in logs\hop-tour-20261005-135100\ (not in git).
+
+Light: "lit" means the character carries a light spell's light (level 8, white), as
+players do underground; nothing else is added.
+
+The owner approved the first three on 2026-10-05 (C2 chat) and asked to improve how
+new areas are presented (staged pictures with players and creatures once C3's
+creatures exist; see the tracker).
+
+| File | What | Where (centre square) | Light |
+|---|---|---|---|
+| almanac-moons-road.png | the moon's road crossing wing 1's four chambers through the light slits (the hero shot) | 33025,33159,12 | none (dark) |
+| almanac-moons-road-lit.png | the same road, a square lower, with the character's light | 33025,33160,12 | lit |
+| almanac-new-moon-dark.png | the chamber of the new moon, dark, the road crossing its relief | 33028,33164,12 | none |
+| almanac-inner-hall.png | the inner hall: the almanac on its lectern between pale flames, bookcases, blue wall lamps | 33081,33102,12 | lit |
+| almanac-binding-circle.png | the binding circle: the wall mirrors, a kennel, the pack's blood trails, the moon mosaic | 33052,33102,12 | lit |
+| almanac-vestibule.png | the vestibule: Antirra's star study (telescope, astro clock, armillary sphere, bookcases), the moonlight down, the arrival dais (Antaly's shade, C3's NPC, is not there yet) | 33018,33052,11 | lit |
+| almanac-drefia-seal.png | the Drefia seal: the four fires of the ritual room south of the star study (real map, CipSoft's) | 33022,32363,10 | lit |
+| almanac-gallery.png | the gallery of the four moons: the aisle and its colonnade | 33097,33080,11 | lit |
+| almanac-gate-hall.png | the gate hall: the Gate of Phases with its four moons, the hyaena statues, the five stones | 33098,33103,12 | lit |
+| almanac-burial-gallery.png | the burial gallery: sarcophagi in the north wall, the sealed mausoleum | 33050,33043,11 | lit |
+| almanac-overview-z11-editor.png | overview of floor 11 (vestibule, catacombs, upper gate hall) from Canary's Map Editor (Take Screenshot, 12 shots side by side, halved; tour/overview.ps1). For "Where" after the spoiler date | 33004-33123 x 33032-33111 | editor (no light) |
+| almanac-overview-z12-editor.png | overview of floor 12 (gate hall, inner hall, binding circle, the three wings), as above | 33004-33123 x 33090-33189 | editor (no light) |
+
+The moon's road in the hero pictures is drawn by the tour script as the design's
+beam (distance effects along each straight run) plus an ice effect on every square of
+the road (CONST_ME_ICEATTACK every 300 ms). The owner chose on 2026-10-05 that C3
+builds the road to look like this picture (design D-AL31); if C3's final look
+differs, retake these three.
+
+Not taken here: Suhayla in her study (design list item 6): Suhayla is C3's NPC; take
+it after C3 (same tour script, a view at 33221,32400,5).

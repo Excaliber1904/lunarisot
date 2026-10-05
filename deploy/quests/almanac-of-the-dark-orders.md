@@ -353,7 +353,7 @@ editor and notes it.
 | Moment | Message / effect |
 |---|---|
 | Using a mirror (or the client's "Rotate" on it: the rotate guard sends it to the same handler) | the mirror turns (2453 <-> 2454) + "You turn the mirror." The beam is drawn again at once. |
-| The beam (always, while the wing is in use) | every 2 seconds a distance effect along every straight run (`CONST_ANI_SMALLICE`, pale blue; C3 may pick a whiter one) and a small effect where it ends (`CONST_ME_ICEAREA` at the wall) |
+| The beam (always, while the wing is in use) | every 2 seconds a distance effect along every straight run (`CONST_ANI_SMALLICE`, pale blue; C3 may pick a whiter one) and a small effect where it ends (`CONST_ME_ICEAREA` at the wall); **and (D-AL31, owner 2026-10-05) an ice effect on every square of the road, as in the website's hero picture**, so players see the whole path at once |
 | The beam crosses a relief in the right order | the relief glows (`CONST_ME_MAGIC_BLUE` on its square every 2 s) and, the first time per attempt: "Moonlight falls on the relief of the waning moon. The carving begins to glow." (one line per phase) |
 | The beam ends at a wall | "The moonlight spills against the wall and fades." (at most once per mirror turn) |
 | The beam enters a chamber out of order | that chamber's relief flickers dark (`CONST_ME_POFF`) + one of: "The relief of the waxing moon flickers and goes dark. The moon cannot wax before she has waned." / "The relief of the new moon flickers and goes dark. The moon must wane before she is new." |
@@ -985,6 +985,15 @@ the inner hall and the binding circle. Map files carry no houses (they do not wo
   without any light source (the beam and the players' own light only); WAXING dim (one lamp); the inner hall pale blue
   (candelabra); the binding circle dark except behind the mirrors (blue light).
 - **The vestibule** is a protection zone (Antaly's shade, a safe arrival); the gate hall too. Everything else is open.
+- **As built (C2 map chat, 2026-10-05):** every room, square, object and action id is in
+  `deploy/quests/almanac-map-notes.md` (sections 3-7: outlines, passages, stairs, the 112 action-id items, arrival
+  squares, BossLever's squares, light per room, the 60 spawn squares, what C3 needs). In short: z11 = the vestibule
+  33010-33026 x 33046-33060 and the catacombs east of it to the upper gate hall 33091-33107 x 33097-33109 (stairs
+  down at 33104-33105,33099); z12 = the gate hall 33089-33107 x 33098-33112, the inner hall 33073-33089 x
+  33097-33113, the binding circle 33045-33063 x 33097-33115, the wings with origins 33014,33150 / 33047,33150 /
+  33080,33150. Over the wings z11 is open (no tiles at all; the catacombs end 32 squares north), so the statue's top
+  shows. The map lies wholly inside G11 on floors 11 and 12 (15,460 squares). The four reliefs are one medallion
+  (ornamented floor 543): the client has no floor picture of a moon phase (notes 6).
 
 ### 7.4 Action ids (41100-41149; never past 41151)
 
@@ -1013,10 +1022,12 @@ the inner hall and the binding circle. Map files carry no houses (they do not wo
 | 41129 | Suhayla's telescope (palace gallery) | look; use: one line (5.8) |
 | 41130 | the gate hall's moonlight | back to the vestibule |
 | 41131 | the vestibule's way out | to the ritual room in Drefia, beside the four fires |
-| 41132-41149 | spare | - |
+| 41132 | the binding circle's way out (C2, 2026-10-05) | to the gate hall (after the fight, or to leave) |
+| 41133 | a wing's way back (C2: one in each FULL, wing square 1,9) | to the gate hall (gives up the attempt; the wing's lock ends when its team is out) |
+| 41134-41149 | spare | - |
 
 **Guards** (C3, as `child_of_destiny_places.lua` does): `playerOnMoveItem` refuses moving any map item with an aid of
-41100-41131; `playerOnRotateItem` on aid 41108 calls the mirror's turn and returns false, and refuses the others.
+41100-41133; `playerOnRotateItem` on aid 41108 calls the mirror's turn and returns false, and refuses the others.
 
 ### 7.5 Zones and spawns
 
@@ -1594,7 +1605,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 
 ## 14. Decisions made for the owner, and lines written by us
 
-### 14.1 Decisions (D-AL1..D-AL30; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm; D-AL30 follows the owner's D-QC7 refinement and D-QC27)
+### 14.1 Decisions (D-AL1..D-AL31; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm; D-AL30 follows the owner's D-QC7 refinement and D-QC27; D-AL31 the owner's, C2)
 
 | # | Decision | Recommendation / status |
 |---|---|---|
@@ -1628,6 +1639,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 | D-AL28 | The catacombs and the level-130 player | the catacombs are optional: the vestibule's moonlight takes everyone who has entered once (`Seal` 1+) to the Gate of Phases and back; the hunting ground stays for levels 200-300 |
 | D-AL29 | The puzzle's second decoy | in WANING (mirrors l and m and the slit (17,10)), so the "new moon out of order" lesson can happen; one door moved to (10,9); checked over all 8,192 mirror settings |
 | D-AL30 | Creature looks and the boss's own sprite (the owner's refinement of D-QC7 and the new D-QC27, 2026-10-05; plan 5.6; tracker row "Custom boss sprites pipeline"; noted by the C2 map chat) | To confirm. What it changes for C3: (1) the **phase keeper** (8.3) and the **moonwailer** (8.4) cannot keep the plain lich (99) and banshee (78) looks, and colours cannot help: neither outfit has colour layers (outfit renderer, 2026-10-05: the same picture with any colours). C3 picks another way from plan 5.6 (a rarely seen look, an item look, a mount under an outfit, a repeating effect) and shows the owner renders before building. The two moonbound werehyaenas keep their colours (outfit 1300 takes colours; they render unlike the normal werehyaena 57/77/1/1 and shaman 0/0/94/95); renders to the owner with the rest. (2) **Antirra Grayhound** (8.6) gets her own sprite at real Tibia boss standard (her echo in mission 5 too) and a **race id with Bosstiary data** instead of "no raceId": sections 1 and 8 (the rules), 8.6 (Look, Flags, the chest's bonus-roll note), 10.4 (the Hall of Fame custom entry), D-AL17, D-AL18 and the test al7c follow. The finale's build waits for the pipeline row. (3) C2 maps the binding circle with room for a boss up to 2x2 squares. No sprite or look is designed in C2 |
+| D-AL31 | The moon's road as players see it (owner, 2026-10-05, C2 map chat: "Yes, match the picture") | **Confirmed.** The beam of 3.8 shows the whole road, not only a faint missile every 2 s: besides the distance effect along each straight run, an ice effect on every square the light crosses (the website's hero picture: `CONST_ME_ICEATTACK` on each road square every 300 ms, `deploy/tests/al0_tour.lua`), the lit reliefs glowing (`CONST_ME_MAGIC_BLUE`), the seal's square (`CONST_ME_ICEAREA`). C3 tunes the effect and its rate (the server load of three wings at once; players in the road stay visible), keeps it close to the picture or the pictures are retaken (`deploy/marketing/screens/almanac/SOURCES.txt`) |
 
 ### 14.2 Lines written by us (approved by the owner, 2026-10-05)
 
