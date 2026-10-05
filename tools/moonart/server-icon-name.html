@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- moonart/server-icon-name.html - the Discord server icon with the name (2026-10-05). Owner: "add the word LunarisOT on
+     top of [the] moon ... make it all fit nicely and high quality"; an arched name was "too unserious and goofy", so the
+     name stands straight above the moon in the Lunaris Client logo's own look (wordmark.html ?v=epic: Uncial Antiqua in
+     metallic gold with a dark edge and a warm glow, the gold rule with a diamond), every size scaled from the logo's
+     72 px name. Shot by headless Edge at the painting's own size (tools/moonart/server-icon.ps1). The address sets:
+       bg  the finished painting (server_icon_finish.php --master)    s   its size in px (default 2040)
+       f   the name's font size    y   where its letters stand (the baseline, px from the top)
+       dy  moves the painting down by dy px to make room above the moon: the bottom dy px of the rock leave the picture
+           and the night's top dy px are mirrored above it
+       debug=1  draws Discord's circle, a 60 px margin inside it and the baseline, to check the fit -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Server Icon Name</title>
+<style>
+@font-face { font-family: 'Uncial Antiqua'; src: url('../../website/templates/tibiacom/uncial-antiqua.ttf'); }
+html, body { margin: 0; padding: 0; overflow: hidden; background: #000; }
+#art, #guide { position: absolute; left: 0; top: 0; display: block; }
+/* The logo's epic look (wordmark.html .epic), in units of its 72 px name: --u is one logo pixel. */
+.lockup { position: absolute; left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.name { margin: calc(var(--u) * -14) 0; padding: calc(var(--u) * 14) 0; font: calc(var(--u) * 72)/1 'Uncial Antiqua', serif;
+	letter-spacing: calc(var(--u) * 1.5); color: transparent; white-space: nowrap;
+	background: linear-gradient(180deg, #fffbe9 calc(var(--u) * 14), #f8e8b4 calc(var(--u) * 34.16), #e3bd62 calc(var(--u) * 50),
+		#9a7029 calc(var(--u) * 55.04), #d9b45a calc(var(--u) * 65.84), #fff1c2 calc(var(--u) * 86));
+	-webkit-background-clip: text; background-clip: text; -webkit-text-stroke: calc(var(--u) * 1.3) rgba(28, 18, 4, .95);
+	filter: drop-shadow(0 0 calc(var(--u) * 1) rgba(0, 0, 0, .9)) drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 3) rgba(0, 0, 0, .9))
+		drop-shadow(0 0 calc(var(--u) * 14) rgba(6, 9, 30, .85)) drop-shadow(0 0 calc(var(--u) * 18) rgba(255, 214, 140, .32)); }
+.rule { position: relative; width: calc(var(--u) * 330); height: calc(var(--u) * 2); margin: calc(var(--u) * 8) 0 0;
+	background: linear-gradient(90deg, transparent, #b8893a 18%, #f0d68a 50%, #b8893a 82%, transparent);
+	filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, .9)); }
+.rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 9); height: calc(var(--u) * 9);
+	transform: translate(-50%, -50%) rotate(45deg); background: linear-gradient(135deg, #fff1c2, #c99a43);
+	box-shadow: 0 0 0 calc(var(--u) * 1.5) rgba(28, 18, 4, .9), 0 0 calc(var(--u) * 8) rgba(255, 214, 140, .6); }
+</style>
+</head>
+<body>
+<svg id="art" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="lockup" id="lockup"><div class="name">LunarisOT</div><div class="rule"></div></div>
+<svg id="guide" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+var p = {};
+location.search.slice(1).split('&').forEach(function (kv) { var a = kv.split('='); p[a[0]] = decodeURIComponent(a[1] || ''); });
+var s = +(p.s || 2040), f = +(p.f || 176), y = +(p.y || 410), dy = +(p.dy || 0);
+document.body.style.width = document.body.style.height = s + 'px';
+var art = document.getElementById('art');
+art.setAttribute('width', s);
+art.setAttribute('height', s);
+art.innerHTML = (dy > 0 ? '<image href="' + p.bg + '" x="0" y="0" width="' + s + '" height="' + s + '" transform="matrix(1 0 0 -1 0 ' + dy + ')"/>' : '')
+	+ '<image href="' + p.bg + '" x="0" y="' + dy + '" width="' + s + '" height="' + s + '"/>';
+var lockup = document.getElementById('lockup');
+lockup.style.setProperty('--u', (f / 72) + 'px');
+// Place the name's line so its letters stand on y: with line-height 1 the baseline sits (f + ascent - descent) / 2
+// below the line's top (the browser's own font metrics, read from a canvas).
+new FontFace('Uncial Antiqua', 'url(../../website/templates/tibiacom/uncial-antiqua.ttf)').load().then(function (font) {
+	document.fonts.add(font);
+	var ctx = document.createElement('canvas').getContext('2d');
+	ctx.font = f + 'px "Uncial Antiqua"';
+	ctx.letterSpacing = (1.5 * f / 72) + 'px';
+	var m = ctx.measureText('LunarisOT');
+	lockup.style.top = (y - (f + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2) + 'px';
+	if (p.debug) {
+		var g = document.getElementById('guide'), c = s / 2, half = m.width / 2;
+		g.setAttribute('width', s);
+		g.setAttribute('height', s);
+		g.innerHTML = '<circle cx="' + c + '" cy="' + c + '" r="' + c + '" fill="none" stroke="#ff3b3b" stroke-width="4"/>'
+			+ '<circle cx="' + c + '" cy="' + c + '" r="' + (c - 60) + '" fill="none" stroke="#ff3b3b" stroke-width="2" stroke-dasharray="12 10"/>'
+			+ '<line x1="0" x2="' + s + '" y1="' + y + '" y2="' + y + '" stroke="#3bff6b" stroke-width="2"/>'
+			+ '<rect x="' + (c - half - m.actualBoundingBoxLeft) + '" y="' + (y - m.actualBoundingBoxAscent) + '" width="'
+			+ (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) + '" height="' + (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)
+			+ '" fill="none" stroke="#3bc8ff" stroke-width="2"/>';
+		document.title = JSON.stringify({ w: m.width, l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent,
+			d: m.actualBoundingBoxDescent, fa: m.fontBoundingBoxAscent, fd: m.fontBoundingBoxDescent });
+	}
+});
+</script>
+</body>
+</html>

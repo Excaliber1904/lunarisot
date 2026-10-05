@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- moonart/server-icon-preview.html - how a Discord server icon looks where Discord shows it (2026-10-05): the server
+     list (the selected rounded square with its pill, the plain circle, a folder's mini icon) and an invite posted in a
+     chat, on the dark and the light theme, plus a large circle. Discord's look is drawn with plain CSS from its usual
+     sizes (48 px icons, 16 px rounded corners when selected, 50 px invite icon), close enough to judge an icon; nothing
+     here is Discord's own. The icons come from the address, one o= per option ("Name|path"), and an optional a= for the
+     avatar that posts the invite:
+       server-icon-preview.html?o=Lunar%20Seal|../../logs/discord-icon/options/seal-1024.png&a=...
+     tools/moonart/server-icon-preview.ps1 shoots it with headless Edge. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Server Icon Preview</title>
+<style>
+@font-face { font-family: 'Marcellus SC'; src: url('../../website/templates/tibiacom/marcellus-sc.ttf'); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0b0f24; color: #f2f3f5; font: 14px/1.3 'Segoe UI', Arial, sans-serif; }
+h1 { margin: 0; padding: 22px 24px 4px; font: 30px/1.1 'Marcellus SC', serif; color: #f0d68a; text-align: center; letter-spacing: 1px; }
+.sub { margin: 0 0 14px; text-align: center; color: #aab2d6; font-size: 14px; }
+.page { display: flex; gap: 24px; padding: 0 24px 24px; justify-content: center; }
+.col { width: 520px; flex: none; }
+h2 { margin: 6px 0 12px; font: 24px/1.1 'Marcellus SC', serif; color: #f0d68a; text-align: center; letter-spacing: 1px; }
+.big { display: block; width: 220px; height: 220px; border-radius: 50%; margin: 0 auto 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 28px rgba(0, 0, 0, .65); }
+.tag { margin: 0 0 6px 2px; font-size: 12px; color: #8f98c4; letter-spacing: .4px; text-transform: uppercase; }
+.theme { display: flex; border-radius: 10px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.rail { width: 72px; flex: none; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chat { flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+.dark .rail { background: #1e1f22; } .dark .chat { background: #313338; }
+.light .rail { background: #e3e5e8; } .light .chat { background: #ffffff; color: #060607; }
+.item { position: relative; width: 48px; height: 48px; flex: none; }
+.ph { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
+.dark .ph { background: #313338; color: #dbdee1; } .light .ph { background: #ffffff; color: #313338; }
+.home { border-radius: 16px; }
+.home::after { content: ''; width: 22px; height: 16px; border-radius: 8px 8px 8px 2px; background: currentColor; opacity: .75; }
+.sep { width: 32px; height: 2px; border-radius: 1px; flex: none; }
+.dark .sep { background: #35363c; } .light .sep { background: #c4c9ce; }
+.icon { display: block; width: 48px; height: 48px; border-radius: 50%; }
+.icon.sel { border-radius: 16px; }
+.pill { position: absolute; left: -12px; top: 4px; width: 4px; height: 40px; border-radius: 0 4px 4px 0; }
+.dark .pill { background: #f2f3f5; } .light .pill { background: #060607; }
+.folder { width: 48px; height: 48px; border-radius: 16px; padding: 6px; display: grid; grid-template-columns: 16px 16px; grid-template-rows: 16px 16px; gap: 4px; flex: none; }
+.dark .folder { background: rgba(88, 101, 242, .3); } .light .folder { background: rgba(88, 101, 242, .25); }
+.folder img, .folder i { display: block; width: 16px; height: 16px; border-radius: 50%; }
+.dark .folder i { background: #4e5058; } .light .folder i { background: #ffffff; }
+.msg { display: flex; gap: 14px; }
+.ava { width: 40px; height: 40px; border-radius: 50%; flex: none; background: #5865f2; }
+.who { font-weight: 600; font-size: 15px; } .dark .who { color: #f2f3f5; } .light .who { color: #060607; }
+.time { font-size: 12px; margin-left: 6px; font-weight: 400; } .dark .time { color: #949ba4; } .light .time { color: #5c5e66; }
+.text { margin: 2px 0 8px; font-size: 15px; } .dark .text { color: #dbdee1; } .light .text { color: #313338; }
+.invite { border-radius: 8px; padding: 16px; width: 100%; }
+.dark .invite { background: #2b2d31; } .light .invite { background: #f2f3f5; }
+.label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; margin-bottom: 12px; }
+.dark .label { color: #b5bac1; } .light .label { color: #4e5058; }
+.row { display: flex; align-items: center; gap: 14px; }
+.row img { width: 50px; height: 50px; border-radius: 16px; flex: none; }
+.name { font-size: 16px; font-weight: 600; }
+.stats { font-size: 13px; margin-top: 2px; white-space: nowrap; } .dark .stats { color: #b5bac1; } .light .stats { color: #4e5058; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 0 0; }
+.on { background: #23a55a; } .mem { background: #80848e; margin-left: 8px; }
+.join { margin-left: auto; background: #248046; color: #fff; font-weight: 600; font-size: 14px; padding: 0 14px; height: 38px; border-radius: 4px; display: flex; align-items: center; flex: none; }
+</style>
+</head>
+<body>
+<h1>LunarisOT Server Icon</h1>
+<p class="sub">Each option where Discord shows it: the server list, a folder and an invite, on the dark and the light theme</p>
+<div class="page" id="page"></div>
+<script>
+var q = location.search.slice(1).split('&'), opts = [], avatar = '';
+q.forEach(function (p) {
+	var kv = p.split('='), v = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+	if (kv[0] === 'o') { var i = v.indexOf('|'); opts.push({ name: v.slice(0, i), src: v.slice(i + 1) }); }
+	if (kv[0] === 'a') { avatar = v; }
+});
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function theme(cls, src, selected) {
+	var ours = selected
+		? '<div class="item"><div class="pill"></div><img class="icon sel" src="' + src + '" alt=""></div>'
+		: '<div class="item"><img class="icon" src="' + src + '" alt=""></div>';
+	var ava = avatar ? '<img class="ava" src="' + esc(avatar) + '" alt="">' : '<div class="ava"></div>';
+	return '<div class="theme ' + cls + '">'
+		+ '<div class="rail">'
+		+ '<div class="ph home"></div><div class="sep"></div>'
+		+ '<div class="ph">AB</div>' + ours + '<div class="ph">Fr</div>'
+		+ '<div class="folder"><img src="' + src + '" alt=""><i></i><i></i><i></i></div>'
+		+ '</div>'
+		+ '<div class="chat"><div class="msg">' + ava + '<div style="flex:1;min-width:0">'
+		+ '<div class="who">LunarisOT Admin<span class="time">Today at 8:00 PM</span></div>'
+		+ '<div class="text">Our Discord is open, come say hi!</div>'
+		+ '<div class="invite"><div class="label">You\'ve been invited to join a server</div>'
+		+ '<div class="row"><img src="' + src + '" alt=""><div><div class="name">LunarisOT</div>'
+		+ '<div class="stats"><span class="dot on"></span>250 Online<span class="dot mem"></span>1,000 Members</div></div>'
+		+ '<div class="join">Join</div></div></div>'
+		+ '</div></div></div>'
+		+ '</div>';
+}
+document.getElementById('page').innerHTML = opts.map(function (o) {
+	var src = esc(o.src);
+	return '<div class="col"><h2>' + esc(o.name) + '</h2>'
+		+ '<img class="big" src="' + src + '" alt="">'
+		+ '<p class="tag">Dark theme, selected</p>' + theme('dark', src, true)
+		+ '<p class="tag">Light theme</p>' + theme('light', src, false)
+		+ '</div>';
+}).join('');
+</script>
+</body>
+</html>

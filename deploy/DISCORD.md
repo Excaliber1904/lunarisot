@@ -13,7 +13,8 @@ Written 2026-10-02 (Phase 5, Part 4). Decisions D-W5 (structure) and D-W6 (the b
 
 - Use the Discord app on a computer. Onboarding can only be set up there.
 - Turn on 2FA on your own account: User Settings > My Account > Enable Authenticator App.
-- Have ready: the website address, the support e-mail, the moon picture for the server icon.
+- Have ready: the website address, the support e-mail, the server icon
+  (`deploy/marketing/discord/server-icon/lunarisot-server-icon-1024.png`).
 - Your admin account's profile picture, the Moon Warden: `deploy/marketing/discord/avatar/lunarisot-admin-avatar-1024.png`
   (User Settings > Profiles > Change Avatar).
 - Have a second, normal Discord account to test what a new member sees.
@@ -22,7 +23,8 @@ Written 2026-10-02 (Phase 5, Part 4). Decisions D-W5 (structure) and D-W6 (the b
 
 1. In Discord, click "+" (Add a Server) > Create My Own > For a club or community.
 2. Name: LunarisOT.
-3. Icon: the moon picture (until the final logo).
+3. Icon: `deploy/marketing/discord/server-icon/lunarisot-server-icon-1024.png` (the werewolf under the full moon, our
+   name above it; owner's pick, 2026-10-05). The same picture without the name: `lunarisot-server-icon-plain-1024.png`.
 4. Delete the channels Discord made for you. You make your own in Step 3.
 
 ## Step 2: Roles

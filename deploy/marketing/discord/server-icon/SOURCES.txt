@@ -1,0 +1,60 @@
+LunarisOT on Discord - where the server icon comes from
+=======================================================
+
+lunarisot-server-icon-1024.png and lunarisot-server-icon-512.png - the server icon (upload the 1024 one)
+  The werewolf howling at the full moon, with "LunarisOT" above the moon in the Lunaris Client logo's lettering.
+lunarisot-server-icon-plain-1024.png and lunarisot-server-icon-plain-512.png - the same painting without the name
+
+  The painting: made with an AI image model, 2026-10-05. The owner approved three concepts (Lunar Seal, The Howl,
+  Lunaris L; one run each, 11 credits each, 33 in all) and picked The Howl. The owner asked for the name on top of
+  the moon; an arched name was "too unserious and goofy", so it stands straight, in the logo's own look.
+  - Tool:      Figma Weave (https://weave.figma.com), run through the Figma MCP on the owner's Weave Starter plan.
+  - Model:     Nano Banana Pro (Google's Gemini 3 Pro Image; fal-ai/nano-banana-pro/edit), resolution 2K, aspect
+               1:1 (it gave 2048 x 2048), seed 1212.
+  - Prompt:    LunarisOT's own words, below. No game, studio or artist names.
+  - Reference: none (prompt only).
+  - Terms:     Weave's pricing page (checked 2026-10-03): every plan comes with a commercial licence; full
+               commercial rights, no training on users' work (https://weave.figma.com/pricing,
+               https://content.weave.figma.com/terms-of-service).
+  - Finished by LunarisOT (the whole chain: tools/moonart/server-icon.ps1):
+      1. The model painted white rounded "app icon" corners although the prompt said no frame: each corner's
+         white area painted over in the night's colour just inside it, 4 px of thin edge line trimmed
+         (tools/moonart/server_icon_finish.php --fill-corners --trim=4 --master; 2040 x 2040). Nothing else painted.
+      2. For the named icon, the painting moved down 172 px (the rock's bottom 172 px leave the picture, the night's
+         top 172 px are mirrored above it; checked: no step where they meet) and "LunarisOT" set above the moon
+         (tools/moonart/server-icon-name.html: font size 188 px, baseline at 432 px of 2040; the largest name that
+         stays 60 px inside Discord's round crop), shot by headless Edge.
+      3. Scaled to 1024 and 512 (2 x 2 averages), shrunk without loss (oxipng). The 2048 x 2048 original stays on
+         the owner's PC (logs/discord-icon/howl-raw-2048.png, not in git).
+    How it looks where Discord shows it (server list, folder, invite; dark and light theme):
+    tools/moonart/server-icon-preview.html, shot to logs/discord-icon/preview.png.
+  - The name: LunarisOT's own, in the logo's epic look (tools/moonart/wordmark.html ?v=epic, every size scaled from
+    its 72 px name): Uncial Antiqua (SIL Open Font License 1.1) in metallic gold with a dark edge and a warm glow,
+    the gold rule with a diamond.
+  - Copyright: in the US a picture made by AI alone cannot be copyrighted (US Copyright Office, January 2025), so
+    others may reuse the painting itself. The name's lettering and the layout are LunarisOT's own.
+
+  The prompt of the picked painting:
+
+    Square icon for the community server of a classic medieval fantasy online role-playing game, 1:1. It is shown
+    very small (48 pixels, as a circle and as a rounded square), so: one bold central emblem, centred, filling about
+    80 percent of the frame; a strong, simple silhouette; high contrast; clean, crisp shapes with only a little fine
+    detail. Premium polished game emblem art, painterly digital painting with crisp edges.
+
+    The emblem: a werewolf howling at the moon. An enormous glowing silver-white full moon with soft grey craters
+    fills most of the frame, its disc about 80 percent of the width, centred. In front of it, the bold, almost black
+    silhouette of a muscular werewolf standing on a jagged rocky crag that rises from the bottom edge: head thrown
+    back, muzzle raised to the sky in a howl, pointed ears, shaggy mane, powerful shoulders, one clawed hand at its
+    side. Its head and upper body stand fully inside the moon's disc, so the silhouette reads clearly against the
+    light. A thin silver rim light outlines its fur; a few faint gold embers drift up from below; a little mist and
+    a few dark pine tips at the bottom.
+
+    Background: a deep indigo and midnight-blue night sky with a soft dark vignette and a few tiny stars, filling
+    the whole square to every edge and corner. Palette: deep indigo, midnight blue, silver-white moonlight and
+    touches of warm gold. Nothing important near the corners (the corners are cut away by the circle). No text, no
+    letters, no logos, no watermark, no frame, no border.
+
+  The two concepts not picked (same model, settings and seed, same opening and closing paragraphs; the pictures stay
+  in logs/discord-icon, not in git):
+    Lunar Seal  a silver full moon in a thick engraved gold ring on a gold eight-pointed compass star
+    Lunaris L   a gold medieval uncial "L" inside a glowing silver crescent moon
