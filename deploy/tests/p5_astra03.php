@@ -167,5 +167,14 @@ foreach (['admin/pages/logs.php', 'admin/pages/reports.php'] as $f) {
 	check(!str_contains((string)file_get_contents("$root/website/$f"), 'nl2br('), "A-01: $f no longer turns the text into HTML (nl2br)");
 }
 
+// ---- X-01: the viewer opens only files inside its folders ----
+$secretShown = static fn(string $page): bool => (bool)preg_match('/database_password|\$config\[|serverName\s*=|mysqlPass/i', $page);
+foreach (['logs' => ['../../config.local.php', '..\\..\\config.local.php', '../../../server/config.lua'], 'reports' => ['../../config.lua', '../../../website/config.local.php']] as $viewer => $names) {
+	foreach ($names as $name) {
+		$page = $admin->request('GET', "/admin/?p=$viewer&file=" . rawurlencode($name));
+		check(str_contains($page, 'Invalid file name specified.') && !$secretShown($page), "X-01: Admin > " . ucfirst($viewer) . " refuses $name (no file shown)");
+	}
+}
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

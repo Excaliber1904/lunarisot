@@ -62,7 +62,9 @@ define('EXIST_AAC_LOG', 2);
 $exist = EXIST_NONE;
 $file = isset($_GET['file']) ? $_GET['file'] : null;
 if (!empty($file)) {
-	if (!preg_match('/[^A-z0-9\' _\/\-\.]/', $file)) {
+	// TibiaOT (Astra review 03, X-01): never "..": the name check lets / and . through, so ../../config.local.php (the
+	// database password) or the payment keys could be opened as a "log"
+	if (!preg_match('/[^A-z0-9\' _\/\-\.]/', $file) && !str_contains($file, '..')) {
 		if (file_exists($aac_path_logs . $file)) {
 			$exist = EXIST_AAC_LOG;
 		} else if (file_exists($server_path_logs . $file)) {
