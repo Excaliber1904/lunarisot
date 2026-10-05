@@ -239,7 +239,7 @@ local function removeCombinedCoinsBalance(self, coins)
 end
 
 -- TibiaOT: an ordinary offer is paid with any Tibia Coins, the non-transferable ones first (as on real Tibia), so
--- Lunari bought on the website (non-transferable) pay for it.
+-- Lunari bought on the website (non-transferable) pay for it. Returns true and what it took of each kind.
 local function removeAnyCoinsBalance(self, coins)
 	local fromRegular = math.min(self:getTibiaCoins(), coins)
 	local fromTransferable = coins - fromRegular
@@ -256,47 +256,69 @@ local function removeAnyCoinsBalance(self, coins)
 		return false
 	end
 	sendStoreBalanceUpdating(self:getId(), true)
-	return true
+	return true, fromRegular, fromTransferable
 end
 
-local function makeCoinTransaction(self, offer, desc)
-	local op = false
-
-	if desc then
-		desc = offer.name .. " (" .. desc .. ")"
-	else
-		desc = offer.name
+-- TibiaOT: the XP boost price used to be written into the shared offer (offer.price), so after one player's
+-- 2nd-5th boost of the day every other player's first boost showed that higher price. Keep it per purchase.
+local function expBoostCount(self)
+	local count = tonumber(self:kv():get(GameStore.Kv.expBoostCount)) or 0
+	if count <= 0 or count > 5 then
+		count = 1
 	end
+	return count
+end
 
-	-- TibiaOT: the XP boost price used to be written into the shared offer (offer.price), so after one player's
-	-- 2nd-5th boost of the day every other player's first boost showed that higher price. Keep it per purchase.
+-- TibiaOT (Astra 02 A-01): takes the offer's price and returns what it took ({ price, regular, transferable }), or nil
+-- when the coins are not there. The Store takes the price before it delivers (a delivery that fails gives exactly this
+-- back: refundOffer) and writes the history once the offer arrived (recordOfferPaid): delivering first and charging
+-- after kept the goods when the charge failed, e.g. after the coins were spent on the website meanwhile.
+local function payForOffer(self, offer)
 	local price = offer.price
-	local isExpBoost = offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST
-	if isExpBoost then
-		local playerKV = self:kv()
-		local expBoostCount = tonumber(playerKV:get(GameStore.Kv.expBoostCount)) or 0
-		if expBoostCount <= 0 or expBoostCount > 5 then
-			expBoostCount = 1
-		end
-		local priceTable = GameStore.ExpBoostValues
-		if GameStore.ExpBoostValuesCustom then
-			priceTable = GameStore.ExpBoostValuesCustom
-		end
-		price = priceTable[expBoostCount] or priceTable[1]
-		playerKV:set(GameStore.Kv.expBoostCount, expBoostCount + 1)
+	if offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST then
+		local priceTable = GameStore.ExpBoostValuesCustom or GameStore.ExpBoostValues
+		price = priceTable[expBoostCount(self)] or priceTable[1]
 	end
-
-	if offer.coinType == GameStore.CoinType.Coin and self:canPayForOffer(price, offer.coinType) then
-		op = removeAnyCoinsBalance(self, price)
-	elseif offer.coinType == GameStore.CoinType.Transferable and self:canPayForOffer(price, offer.coinType) then
-		op = removeCombinedCoinsBalance(self, price)
+	if not self:canPayForOffer(price, offer.coinType) then
+		return nil
 	end
-
-	if op then
-		GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, desc, price * -1, offer.coinType)
+	if offer.coinType == GameStore.CoinType.Coin then
+		local ok, regular, transferable = removeAnyCoinsBalance(self, price)
+		return ok and { price = price, regular = regular, transferable = transferable } or nil
+	elseif offer.coinType == GameStore.CoinType.Transferable and removeCombinedCoinsBalance(self, price) then
+		return { price = price, regular = 0, transferable = price } -- (no catalog offer is paid this way)
 	end
+	return nil
+end
 
-	return op
+-- gives back what payForOffer took, when the offer could not be delivered
+local function refundOffer(self, paid)
+	if paid.regular > 0 then
+		self:addTibiaCoins(paid.regular)
+	end
+	if paid.transferable > 0 then
+		self:addTransferableCoins(paid.transferable)
+	end
+	sendStoreBalanceUpdating(self:getId(), true)
+end
+
+-- the paid offer arrived: the store history entry (and the XP boost's daily count)
+local function recordOfferPaid(self, offer, paid, desc)
+	if offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST then
+		self:kv():set(GameStore.Kv.expBoostCount, expBoostCount(self) + 1)
+	end
+	desc = desc and (offer.name .. " (" .. desc .. ")") or offer.name
+	GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, desc, paid.price * -1, offer.coinType)
+end
+
+-- pays and records in one go, for the offers that charge on their own (name change, hirelings): called after their
+-- checks and before the change, which happens only when it returns true
+local function makeCoinTransaction(self, offer, desc)
+	local paid = payForOffer(self, offer)
+	if paid then
+		recordOfferPaid(self, offer, paid, desc)
+	end
+	return paid ~= nil
 end
 
 local function canPayForOffer(self, coinsToRemove, coinType)
@@ -364,6 +386,9 @@ player.canRemoveTransferableCoins = canRemoveTransferableCoins
 player.removeTransferableCoinsBalance = removeTransferableCoinsBalance
 player.addTransferableCoinsBalance = addTransferableCoinsBalance
 player.makeCoinTransaction = makeCoinTransaction
+player.payForOffer = payForOffer
+player.refundOffer = refundOffer
+player.recordOfferPaid = recordOfferPaid
 player.canPayForOffer = canPayForOffer
 player.sendButtonIndication = sendButtonIndication
 player.toggleSex = toggleSex

@@ -97,8 +97,12 @@ local function parseTransferableCoins(playerId, msg)
 		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "You cannot transfer coin to a character in the same account.")
 	end
 
+	-- TibiaOT (Astra 02 A-01): the sender pays first; the receiver got the coins before and the sender's debit was
+	-- never checked
+	if not player:removeTransferableCoinsBalance(amount) then
+		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "You don't have this amount of coins.")
+	end
 	db.query("UPDATE `accounts` SET `coins_transferable` = `coins_transferable` + " .. amount .. " WHERE `id` = " .. accountId)
-	player:removeTransferableCoinsBalance(amount)
 	addPlayerEvent(sendStorePurchaseSuccessful, 550, playerId, "You have transfered " .. amount .. " coins to " .. reciver .. " successfully")
 
 	-- Adding history for both receiver/sender
@@ -291,6 +295,18 @@ local function parseBuyStoreOffer(playerId, msg)
 	if offer.type == GameStore.OfferTypes.OFFER_TYPE_HOUSE or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_BED then
 		incoming = ItemType(ITEM_DECORATION_KIT):getWeight() * math.max(2, offer.count or 1)
 	end
+	-- TibiaOT (Astra 02 A-01): the price is taken before the offer is delivered and given back if the delivery fails. It
+	-- was taken after, and a charge that failed then (the coins spent on the website meanwhile) kept the goods. The
+	-- offers that ask for more first (name change, hirelings) charge on their own, also before they change anything.
+	local configure = useOfferConfigure(offer.type)
+	local paid
+	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
+		paid = player:payForOffer(offer)
+		if not paid then
+			return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
+		end
+	end
+
 	player:syncStoreInboxCapacity(incoming + 10000) -- plus 100 oz for anything else the offer hands out
 
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
@@ -361,6 +377,9 @@ local function parseBuyStoreOffer(playerId, msg)
 			logger.warn("[parseBuyStoreOffer] - Purchase failed due to an unhandled script error. Stacktrace: {}", pcallError)
 		end
 
+		if paid then
+			player:refundOffer(paid)
+		end
 		player:syncStoreInboxCapacity()
 		return queueSendStoreAlertToUser(alertMessage, 500, playerId)
 	end
@@ -369,13 +388,9 @@ local function parseBuyStoreOffer(playerId, msg)
 	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
 		insertPlayerTransactionSummary(player, offer)
 	end
-	local configure = useOfferConfigure(offer.type)
-	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
-		if not player:makeCoinTransaction(offer) then
-			return player:showInfoModal("Error", "Purchase transaction error")
-		end
-
-		local message = string.format("You have purchased %s for %d coins.", offer.name, offerPrice)
+	if paid then
+		player:recordOfferPaid(offer, paid)
+		local message = string.format("You have purchased %s for %d coins.", offer.name, paid.price)
 		sendUpdatedStoreBalances(playerId)
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, playerId, message)
 	end

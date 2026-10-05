@@ -264,7 +264,10 @@ local function processNameChangePurchase(player, offer, productType, newName)
 		local namelockReason = player:kv():get("namelock")
 		local message
 		if not namelockReason then
-			player:makeCoinTransaction(offer)
+			-- TibiaOT (Astra 02 A-01): the name changed even when this payment failed
+			if not player:makeCoinTransaction(offer) then
+				return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+			end
 			message = string.format("You have purchased %s for %d coins.", offer.name, offer.price)
 		else
 			message = "Your character has been renamed successfully."
@@ -338,12 +341,19 @@ local function processHirelingPurchase(player, offer, productType, hirelingName,
 			return string.upper(a) .. b
 		end)
 
+		-- TibiaOT (Astra 02 A-01): paid first (the lamp was given even when the payment failed), and given back if the
+		-- lamp can't be delivered
+		local paid = player:payForOffer(offer)
+		if not paid then
+			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+		end
 		local hireling = player:addNewHireling(hirelingName, chosenSex)
 		if not hireling then
+			player:refundOffer(paid)
 			return error({ code = 1, message = "Error delivering your hireling lamp, try again later." })
 		end
 
-		player:makeCoinTransaction(offer, hirelingName)
+		player:recordOfferPaid(offer, paid, hirelingName)
 		local message = "You have successfully bought " .. hirelingName
 		player:createTransactionSummary(offer.type, 1)
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, player:getId(), message)
@@ -379,12 +389,13 @@ local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 			return playerInFunction:showInfoModal("Error", "Your hireling must be inside his/her lamp.")
 		end
 
+		-- TibiaOT (Astra 02 A-01): paid before the name changes. The name changed first, so a player who spent the coins
+		-- while this window was open (on the website, say) got the new name for free.
 		local oldName = hireling.name
-		hireling.name = data.newHirelingName
-
-		if not playerInFunction:makeCoinTransaction(data.offer, oldName .. " to " .. hireling.name) then
-			return playerInFunction:showInfoModal("Error", "Transaction error")
+		if not playerInFunction:makeCoinTransaction(data.offer, oldName .. " to " .. data.newHirelingName) then
+			return playerInFunction:showInfoModal("Error", "You don't have enough coins. The hireling keeps its name.")
 		end
+		hireling.name = data.newHirelingName
 
 		local lamp = playerInFunction:findHirelingLamp(hireling:getId())
 		if lamp then
