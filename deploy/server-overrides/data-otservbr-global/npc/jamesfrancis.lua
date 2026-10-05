@@ -10,13 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks audit; was 96/57/38/76, addons 3)
 npcConfig.outfit = {
 	lookType = 574,
 	lookHead = 96,
-	lookBody = 57,
-	lookLegs = 38,
-	lookFeet = 76,
-	lookAddons = 3,
+	lookBody = 38,
+	lookLegs = 97,
+	lookFeet = 40,
+	lookAddons = 1,
 }
 
 npcConfig.flags = {

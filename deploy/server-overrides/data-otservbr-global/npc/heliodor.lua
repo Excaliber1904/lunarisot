@@ -15,12 +15,13 @@ npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
 -- a werelion with a white mane and a red cape, as on TibiaWiki's picture (D-AF7)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks audit; was 0/0/94/88, addons 3)
 npcConfig.outfit = {
 	lookType = 1301,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 94,
-	lookFeet = 88,
+	lookFeet = 86,
 	lookAddons = 3,
 }
 

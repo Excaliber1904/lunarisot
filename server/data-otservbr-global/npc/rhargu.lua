@@ -17,12 +17,13 @@ npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
 -- a werehyaena, as on TibiaWiki's picture (D-AF7)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks audit; was 57/82/1/82, addons 0)
 npcConfig.outfit = {
 	lookType = 1300,
-	lookHead = 57,
-	lookBody = 82,
-	lookLegs = 1,
-	lookFeet = 82,
+	lookHead = 38,
+	lookBody = 96,
+	lookLegs = 100,
+	lookFeet = 2,
 	lookAddons = 0,
 }
 
