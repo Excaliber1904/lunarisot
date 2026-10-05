@@ -1064,8 +1064,20 @@ at(R + 2, function()
 	end
 	log('login gold: the bag was not found in an open container')
 end)
+-- (P0-E2, 2026-10-05: on a busy PC the reconnect took 5.1 s instead of 4.4, the character came back at R + 9.47 and the
+-- Helper, which has no settings while logged out, dropped the "gold on": it is set again until the character is back)
 at(R + 9, function()
-	H().set('gold', { on = true })
+	local function goldOn(tries)
+		if g_game.isOnline() and H().set('gold', { on = true }) then
+			return
+		end
+		if tries > 0 then
+			scheduleEvent(function()
+				goldOn(tries - 1)
+			end, 250)
+		end
+	end
+	goldOn(12)
 end)
 check(R + 13, 'login_containers', function()
 	local up, bag = count(actions, 'change 3031', R + 9), windowOf(2853)
