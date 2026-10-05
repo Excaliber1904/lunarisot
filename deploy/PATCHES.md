@@ -348,6 +348,15 @@ chat) `tombs_full` 161/161.
 |---|---|
 | `h01-coins-one-step.diff` (`account.cpp`, `account_repository.hpp`, `account_repository_db.hpp`/`.cpp`, `tests/fixture/account/in_memory_account_repository.hpp`) | **Money:** `Account::addCoins` and the single-type `removeCoins` read the balance and wrote back an absolute number (`setCoins(coins ± amount)`), so a change the website made in between (Lunari bought, a refund or chargeback taking coins back, VIP bought with Lunari) was overwritten when its transaction committed: a buyer lost Lunari, or kept Lunari the website took. The game's plain read could fall inside the website's open transaction, and its write then waited for the commit and overwrote it, so the window was the website transaction, not a millisecond. Adding is one relative UPDATE; removing reads the row locked (`SELECT ... FOR UPDATE`) and takes the coins in the same transaction, as the two-type removal already did; the coin log as before. Every Lua coin call (`add`/`removeTibiaCoins`, `add`/`removeTransferableCoins`), the Store, the market and the transfers go through them. Test `p2_coins_one_step` (`p2_coins_one_step_locker.php` plays the website: +100 Lunari in a transaction it holds for 1.5 s while the game takes 50, then adds 30; both rounds keep the +100, the game waits for the commit). |
 
+P0-E2's engine fixes (the `i` series; the P0-E2 chat, 2026-10-05; D65, the owner's D42 and depot answer, D81). They
+apply after the coins fix (`h`). Installed on both test servers on 2026-10-05 with the 63 before (70 in all; 0 startup
+warnings on either); the 63-diff exe is kept as `server\canary-before-p0e2.exe` for a rollback. Every diff has its
+own test in `deploy/tests/` (`p0e2_*`); D65's checks of the whole build are in the session log.
+
+| Fix (`deploy/canary/fixes/`) | Change |
+|---|---|
+| `i01-titles-load-first.diff` (`player_title.cpp`, `player_badge.cpp`) | **Titles and badges at login** (tracker Quests finding (32)): `checkAndUpdateNewTitles` and `checkAndUpdateNewBadges` ran before `loadUnlockedTitles`/`loadUnlockedBadges` filled the list they check, so every title a character still deserved was written again with the login's time (the Cyclopedia's "unlocked" date moved to the last login), the in-memory list held it twice, and a non-permanent title no longer deserved was never taken away. The list is loaded first now (a second load can't double it), and a title taken away is no longer shown after the name. So a character loses the non-permanent titles it no longer qualifies for, as in real Tibia (TibiaWiki "Cyclopedia", Titles, revision 1120647 of 2025-08-10: the level, gold, highscore and bestiary titles are not permanent). Achievements only load at login (checked). Tests `p0e2_titles_a` + `p0e2_titles_b` (two logins, no restart) 3 + 11 passed; the exe before: 7 titles re-dated at the second login, 7 listed twice. |
+
 ## Launch changes (`deploy/LAUNCH-PLAN.md`)
 
 Game and branding settings live in **`deploy/config-settings.lua`** (tracked, no secrets). `deploy/apply-config.ps1`

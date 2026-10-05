@@ -1,0 +1,68 @@
+diff --git a/src/creatures/players/components/player_badge.cpp b/src/creatures/players/components/player_badge.cpp
+index a0930d3..932060e 100644
+--- a/src/creatures/players/components/player_badge.cpp
++++ b/src/creatures/players/components/player_badge.cpp
+@@ -52,6 +52,10 @@ bool PlayerBadge::add(uint8_t id, uint32_t timestamp /* = 0*/) {
+ }
+ 
+ void PlayerBadge::checkAndUpdateNewBadges() {
++	// TibiaOT (P0-E2, i01): the badges already unlocked are loaded first, so add() (hasBadge) sees them: checked
++	// against an empty list, every badge was written again with this login's time and then listed twice.
++	loadUnlockedBadges();
++
+ 	for (const auto &badge : g_game().getBadges()) {
+ 		switch (badge.m_type) {
+ 			case CyclopediaBadge_t::ACCOUNT_AGE:
+@@ -79,11 +83,10 @@ void PlayerBadge::checkAndUpdateNewBadges() {
+ 				break;
+ 		}
+ 	}
+-
+-	loadUnlockedBadges();
+ }
+ 
+ void PlayerBadge::loadUnlockedBadges() {
++	m_badgesUnlocked.clear(); // TibiaOT (P0-E2, i01): a second load never lists a badge twice
+ 	const auto &unlockedBadges = getUnlockedKV()->keys();
+ 	g_logger().debug("[{}] - Loading unlocked badges: {}", __FUNCTION__, unlockedBadges.size());
+ 	for (const auto &badgeName : unlockedBadges) {
+diff --git a/src/creatures/players/components/player_title.cpp b/src/creatures/players/components/player_title.cpp
+index c885d5e..bc17330 100644
+--- a/src/creatures/players/components/player_title.cpp
++++ b/src/creatures/players/components/player_title.cpp
+@@ -78,6 +78,10 @@ void PlayerTitle::remove(const Title &title) {
+ 	getUnlockedKV()->remove(title.m_maleName);
+ 	m_titlesUnlocked.erase(it);
+ 	m_titlesUnlocked.shrink_to_fit();
++	// TibiaOT (P0-E2, i01): a lost title is no longer shown after the name either
++	if (getCurrentTitle() == id) {
++		setCurrentTitle(0);
++	}
+ 	g_logger().debug("[{}] - Removed title: {}", __FUNCTION__, title.m_maleName);
+ }
+ 
+@@ -113,6 +117,11 @@ const std::string &PlayerTitle::getNameBySex(PlayerSex_t sex, const std::string
+ }
+ 
+ void PlayerTitle::checkAndUpdateNewTitles() {
++	// TibiaOT (P0-E2, i01): the titles already unlocked are loaded first. The checks below look in that list
++	// (isTitleUnlocked): checked against an empty list, every title the character still qualifies for was written
++	// again with this login's time (and then loaded a second time), and a lost one was never taken away.
++	loadUnlockedTitles();
++
+ 	Benchmark bm_checkTitles;
+ 	for (const auto &title : g_game().getTitles()) {
+ 		switch (title.m_type) {
+@@ -153,11 +162,10 @@ void PlayerTitle::checkAndUpdateNewTitles() {
+ 	}
+ 
+ 	g_logger().debug("Checking and updating titles of player {} took {} milliseconds.", m_player.getName(), bm_checkTitles.duration());
+-
+-	loadUnlockedTitles();
+ }
+ 
+ void PlayerTitle::loadUnlockedTitles() {
++	m_titlesUnlocked.clear(); // TibiaOT (P0-E2, i01): a second load never lists a title twice
+ 	const auto &unlockedTitles = getUnlockedKV()->keys();
+ 	g_logger().debug("[{}] - Loading unlocked titles: {}", __FUNCTION__, unlockedTitles.size());
+ 	for (const auto &titleName : unlockedTitles) {
