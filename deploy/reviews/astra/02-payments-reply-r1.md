@@ -3,6 +3,19 @@ to turn straight into tests. We fixed them all, plus one in the engine that you 
 attached `LunarisOT-02-payments-extra1.zip` holds the fixed files and the files you asked for (list at the end). Its
 `00-BRIEF.md` is the same brief as before; the answer format is unchanged.
 
+## First: stay inside the zip, and change nothing on this computer
+
+Your round-1 answer linked files in our working folder on this computer (`C:/Users/svega/TibiaOT/...`), so your tools
+can reach it. Please:
+
+- **read only the files inside the zips we attach** (this one and the first zip-02 one), even when your tools can
+  reach more: some files on that disk are secrets;
+- **never create, change, move or delete any file or folder on this computer, and never run anything there** (no
+  program, script, test, shell or git command): other work is going on in that folder right now, and any change
+  would collide with it;
+- **answer in this chat only**, as text (no files written anywhere);
+- if you need a file that is not in the zips, ask for it at the end; it comes in the next extra zip.
+
 ## What we need from you in this round
 
 1. **Check our fixes for mistakes and new holes.** Read the fixed files and tell us where a fix is wrong, incomplete,
@@ -32,10 +45,10 @@ attached `LunarisOT-02-payments-extra1.zip` holds the fixed files and the files 
 
 ## Ground rules (please keep to them)
 
-- **Read and report only.** Do not send replacement files, whole rewritten functions, patches or diffs to apply,
-  scripts, or commands for us to run, and do not return a modified zip or modified copies of our files. Describe each
-  fix in words, with at most 30 lines of code as a hint, as the brief says. A Claude chat checks every finding against
-  our real code and writes the fix; nothing you send is pasted in unread.
+- **Read and report only** (see "First" above). Do not send replacement files, whole rewritten functions, patches or
+  diffs to apply, scripts, or commands for us to run, and do not return a modified zip or modified copies of our
+  files. Describe each fix in words, with at most 30 lines of code as a hint, as the brief says. A Claude chat checks
+  every finding against our real code and writes the fix; nothing you send is pasted in unread.
 - **Only new findings or corrections.** Do not repeat A-01 to A-11, B-01 to B-06 or X-01, unless our fix of one is
   wrong or incomplete: then a correction that names the ID. Number new findings A-12, A-13 ... and B-07, B-08 ...
 - **The same format as round 1** (`00-BRIEF.md`): Part A, Part B, then questions; every Part A item with a concrete
