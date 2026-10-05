@@ -18,12 +18,12 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day, with In Service of Yalahar and The Ancient Tombs verified)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
-| VERIFIED | 1 | 0 | 0 | 0 | **1** |
-| LIKELY OK | 32 | 67 | 122 | 14 | **235** |
+| VERIFIED | 2 | 1 | 0 | 0 | **3** |
+| LIKELY OK | 31 | 66 | 122 | 14 | **233** |
 | PARTIAL | 12 | 10 | 9 | 3 | **34** |
 | BROKEN | 2 | 1 | 1 | 1 | **5** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
@@ -45,7 +45,7 @@ are in no batch (batch "PAR").
 | P0-C1 | Djinn factions + Friends and Traders | 5 | 11 | no | todo | |
 | P0-C2 | Rashid, Postman, Paw and Fur | 3 | 12 | no | todo | |
 | P0-D | Travel and access gates II (Explorer Society, Shattered Isles, Barbarian Test) | 3 | 9 | Nargor floor-6 piece missing (check what players need) | todo | |
-| P0-E | Known-bug sweep | 2 | 10 | ISoY 4th chest position needs real coordinates (TibiaMaps) - Lua map fix | todo | |
+| P0-E | Known-bug sweep | 2 | 10 | ISoY 4th chest position needs real coordinates (TibiaMaps) - Lua map fix (done: a startup map fix) | done 2026-10-05: both quests VERIFIED, every scope item done (left as is: LAUNCH-PLAN Quests findings (26)-(34)) | P0-E chat: ee3272b6, 6cd4915b, 4e702ec2, 46a02ac7, ad843c0e, b7ca6477, 18714b85 |
 | P0-F | Kilmaresh repair + Grave Danger | 4 | 16 | dead hooks need map positions (Lua map fixes; RME only if tiles are missing) | todo | |
 | P0-G | Roshamuul repair (MAP-003) | 2 | 5 | yes: destinations + possibly the floor-6 piece (RME/map import or Lua teleports) | todo | |
 | P0-H1 | Gnome chain verify (Bigfoot's Burden + Dangerous Depths) | 3 | 9 | no | todo | |

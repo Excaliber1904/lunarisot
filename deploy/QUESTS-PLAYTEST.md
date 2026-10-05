@@ -240,3 +240,91 @@ Level 5 or more recommended, a rope, an antidote helps. No Quest Log entry (as i
 - `/i 3579, 2` makes 2 salmon for Amber.
 - The quest chest is once per character (it remembers it in the character's quest data): a second try needs another
   character.
+
+## 7. In Service of Yalahar (Edron, Liberty Bay, Yalahar)
+
+Checked and fixed by the P0-E chat (2026-10-05; truth sheet `deploy/quests/truth/in-service-of-yalahar.md`). Premium,
+level 80 or more (100+ for the last fight, a team). You need the Explorer Society joined, and for mission 5 the Ice
+Islands far enough to reach Nibelor. Try it twice: once Palimuth's way, once Azerus' way.
+
+### Steps
+
+1. **Wyrdin** in the Edron academy: `hi`, `mission`. Sail to Yalahar (Captain Maximilian in Liberty Bay, `passage`).
+2. **Timothy** (32787,31226,7): `research notes` gives the notes at once. Back to Wyrdin: `mission`, `yes`, 500 gold.
+3. **Palimuth** at the city centre's entrance (32801,31223,7): `hi`, `job`, `mission`, `yes`, `mission`. Use a
+   crowbar on the four sewer controls, then `mission`, `yes`.
+4. **The seven gate guards**: `report` to each, **in any order** (it used to force one order). Then Palimuth
+   `mission`, `yes`.
+5. **Missions 3 to 8**: ask Azerus (the "Yalahari" behind Palimuth) and Palimuth for `mission` each time; their notes
+   chests now give the two books in a bag. Choose a side per mission: burn the formulas in the oven (Palimuth) or say
+   `yes` to Azerus; Mr. West through the sewer door or his front door; `cattle` or `warbeasts` to Tamerin; the charged
+   ghost charm to Palimuth or Azerus; Maritima's `quara` or the three quara leaders; the food or weapon crystal on the
+   factory machine.
+6. **Mission 9**: `mission` to the side you choose, `yes`. Check the achievement: every mission one way gives
+   "Follower of Palimuth" or "Follower of Azerus", a mix gives "Turncoat".
+7. **Mission 10**: the final battle, then Palimuth (or Azerus) `mission`: the outfit and one chest of the treasure
+   room (four chests, the fourth for monks). Later, with a vampiric crest: Palimuth `addon`, `yes` takes the crest and
+   gives your side's addon ("Yalahari of Wisdom" or "Yalahari of Power").
+8. **Talk to them**: Palimuth, Azerus, Timothy, Karith, Wyrdin and Maritima now answer CipSoft's other topics too
+   (`yalahar`, `yalahari`, the quarters, `azerus`, `vampire`, `name`, ...).
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U8_4.InServiceOfYalahar.`
+Example: `/setstorage Storage.Quest.U8_4.InServiceOfYalahar.Questline, 48, Yourname`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Questline` | 41951 | 5 mission 1, 7 mission 2 (the guards), 16 mission 3, 22/27/34/39/43/48 missions 3-8 done, 50 a side chosen, 51 mission 10, 53 the treasure room, 54 a chest taken |
+| `Mission01` ... `Mission10` | 41952 ... 41961 | the Quest Log's missions |
+| `GoodSide` / `BadSide` | 41971 / 41970 | missions done Palimuth's / Azerus' way (-1 none) |
+| `SideDecision` | 41981 | 1 Palimuth, 2 Azerus |
+
+The guards' reports are kept apart (one per guard): a fresh character is the easiest way to replay mission 2.
+
+## 8. The Ancient Tombs (Ankrahmun)
+
+Checked and fixed by the P0-E chat (2026-10-05; truth sheet `deploy/quests/truth/the-ancient-tombs.md`). Premium,
+level 75 or more (120+ and a team recommended), scarab coins (one per tomb visit), a shovel. TibiaWiki's spoiler
+shows each tomb's way.
+
+### Steps
+
+1. **Each tomb**: dig in, go down to the mystic flame, stand on it and put a scarab coin on the coal basin.
+2. **The riddles**: Thalas: all eight levers on at the same time (anyone; about 4 minutes), the poison stone tile, then
+   `hi` to the Cobra. Dipthrah: seven levers facing right (shared), then the eight doors' signs in order. Vashresamun:
+   the instruments in order. Morguthis: every blue flame once. Omruc: the invisible maze. Rahemos: the carrot under one
+   of three hats (a wrong hat costs 200 hit points).
+3. **Each pharaoh** drops his pass item every time. Step into the forcefield in his room **with it**: you land in his
+   own treasure room (it used to be another pharaoh's), and his sarcophagus gives his piece once: "You have found a
+   helmet adornment." and so on, then "Your questlog has been updated.". Without the item the forcefield takes you
+   out.
+4. **Ashmunrah's tomb**: every player pulls all six switches once (they no longer lock the next player out), the
+   teleport to the treasure room, then put **the seven helmet pieces** on the small stone table: the Helmet of the
+   Ancients. A small ruby on it: enchanted for 30 minutes.
+5. **Check**: the Quest Log shows each pharaoh's mission done only after his piece; a team's second player can pass
+   Dipthrah's and Ashmunrah's levers right after the first.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U7_4.TheAncientTombs.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `DefaultStart` | 40401 | 1 = the quest started (any coal basin) |
+| `OmrucsTreasure` ... `RahemosTreasure` | 40411 ... 40417 | each pharaoh's mission (done: 2; Dipthrah's and Vashresamun's: 3) |
+| `AshmunrahSwitchesGlobalStorage` | 40420 | Ashmunrah's switches this character pulled (63 = all six) |
+| the sarcophagi | 50949 ... 50955 | 1 = that piece taken (Vashresamun 50949, Mahrdis 50950, Thalas 50951, Dipthrah 50952, Omruc 50953, Morguthis 50954, Rahemos 50955) |
+
+`/i 3042, 8` makes eight scarab coins; `/i 3228` ... `/i 3222` the pieces, to try the table alone.
+
+## 9. Small fixes to look at (P0-E)
+
+- **Quest chests** say it as CipSoft does: "You have found a bag." / "You have found an amulet of loss." Without
+  capacity: "You have found a backpack. Weighing 30999.00 oz it is too heavy."; without room: "..., but you have no
+  room to take it."; a looted chest: "The chest is empty." (also without capacity).
+- **Koshei the Deathless**: Darashia's library, the bookcase at 33219,32401,5 gives a bag with "Famous Inhabitants of
+  Darashia" Pages 1-3, once.
+- **Elemental Spheres**: the forcefields at the hallway ends and the middle room's corners take you out below the
+  academy (33265,31838,10).
+- **Two helmets**: the stoic iks casque and the enchanted werewolf helmet go on the head.
