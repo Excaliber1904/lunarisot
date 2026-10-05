@@ -11,6 +11,9 @@ $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
 $exe = "$client\LunarisClient.exe"
 if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client" }
+# a client built before our own game key never logs in: stop now, with its build line
+. "$PSScriptRoot\client-key-check.ps1"
+Assert-ClientGameKey $client
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 if ($compact -eq 'lunarisclient') { throw 'a test build only (build-ltc.ps1 -SettingsName ...): this one shares the players'' settings' }

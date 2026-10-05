@@ -22,6 +22,9 @@ $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\forge\LunarisClient" }
 $exe = "$client\LunarisClient.exe"
 if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client (deploy\ltc\build-ltc.ps1 -Out $R\deploy\out\forge -SettingsName lunarisclient-forge)" }
+# a client built before our own game key never logs in: stop now, with its build line
+. "$PSScriptRoot\client-key-check.ps1"
+if (-not ($RestoreOnly -or $SetupOnly)) { Assert-ClientGameKey $client }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 $logName = "$compact.log"
 $name = 'Forge Tester'

@@ -20,6 +20,10 @@ $exe = if ($Ltc) { "$client\LunarisClient.exe" } else { "$client\otclient_gl_x64
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 $logName = if ($compact) { "$compact.log" } elseif ($Ltc) { 'lunarisclient.log' } else { 'otclient.log' }
 if (-not (Test-Path $exe)) { throw "OTClient not found at $exe" }
+# a client without our own game key never logs in: stop now (stock OTClient carries the public OTServ key every OT
+# server shares, so only a Lunaris Client build can play here since 2026-10-04)
+. "$PSScriptRoot\client-key-check.ps1"
+Assert-ClientGameKey $client $(if ($Ltc) { '' } else { 'deploy\ltc\build-ltc.ps1 and run with -Ltc or -Client <its folder> (stock OTClient has no setting for another key)' })
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out = "$R\logs\otc-feasibility-$stamp"
 New-Item -ItemType Directory -Force $out | Out-Null
