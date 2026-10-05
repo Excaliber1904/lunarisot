@@ -1,0 +1,86 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 2f52110..7deb383 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -745,10 +745,8 @@ void Game::start(ServiceManager* manager) {
+ 
+ 	serviceManager = manager;
+ 
+-	const auto now = getTimeNow();
+-	const tm* tms = localtime(&now);
+-	int minutes = tms->tm_min;
+-	lightHour = (minutes * LIGHT_DAY_LENGTH) / 60;
++	// TibiaOT (P0-E2, i03): the Tibian time and the light were set from the clock in setGameState(GAME_STATE_INIT),
++	// before the startup scripts ran (here it was the minute alone, after them, and the light stayed "day")
+ 
+ 	[[maybe_unused]] auto eventId1 = g_dispatcher().scheduleEvent(
+ 		EVENT_MS + 1000, [this] { createFiendishMonsters(); }, "Game::createFiendishMonsters"
+@@ -850,6 +848,9 @@ void Game::setGameState(GameState_t newState) {
+ 			loadMotdNum();
+ 			loadPlayersRecord();
+ 
++			// TibiaOT (P0-E2, i03): the startup scripts see the real time of day (e.g. which NPCs come out at night)
++			setLightFromClock();
++
+ 			g_globalEvents().startup();
+ 
+ 			// Initialize wheel data
+@@ -9084,12 +9085,39 @@ void Game::addDistanceEffect(const CreatureVector &spectators, const Position &f
+ 	}
+ }
+ 
+-void Game::checkLight() {
+-	lightHour += lightHourDelta;
++// TibiaOT (P0-E2, i03): the minutes and seconds of the real hour scaled to the 1440 minutes of the Tibian day
++int32_t Game::getTibianTimeFromClock() const {
++	const auto now = getTimeNow();
++	const tm* tms = localtime(&now);
++	return ((tms->tm_min * 60 + tms->tm_sec) * LIGHT_DAY_LENGTH) / DAY_LENGTH_SECONDS;
++}
+ 
+-	if (lightHour > LIGHT_DAY_LENGTH) {
+-		lightHour -= LIGHT_DAY_LENGTH;
++// TibiaOT (P0-E2, i03): the light and the period of the day as checkLight would have them by now: night, the sunrise
++// (from 06:00, one step a check up to the day's light), day, the sunset (from 17:30), night again
++void Game::setLightFromClock() {
++	lightHour = getTibianTimeFromClock();
++	const int32_t step = (LIGHT_LEVEL_DAY - LIGHT_LEVEL_NIGHT) / 30; // checkLight's change per check
++	const int32_t rampMinutes = ((LIGHT_LEVEL_DAY - LIGHT_LEVEL_NIGHT + step - 1) / step) * lightHourDelta;
++	if (lightHour >= SUNRISE && lightHour < SUNRISE + rampMinutes) {
++		lightState = LIGHT_STATE_SUNRISE;
++		lightLevel = static_cast<uint8_t>(std::min<int32_t>(LIGHT_LEVEL_DAY, LIGHT_LEVEL_NIGHT + step * ((lightHour - SUNRISE) / lightHourDelta)));
++	} else if (lightHour >= SUNSET && lightHour < SUNSET + rampMinutes) {
++		lightState = LIGHT_STATE_SUNSET;
++		lightLevel = static_cast<uint8_t>(std::max<int32_t>(LIGHT_LEVEL_NIGHT, LIGHT_LEVEL_DAY - step * ((lightHour - SUNSET) / lightHourDelta)));
++	} else if (lightHour >= SUNRISE + rampMinutes && lightHour < SUNSET) {
++		lightState = LIGHT_STATE_DAY;
++		lightLevel = LIGHT_LEVEL_DAY;
++	} else {
++		lightState = LIGHT_STATE_NIGHT;
++		lightLevel = LIGHT_LEVEL_NIGHT;
+ 	}
++	currentLightState = lightState;
++}
++
++void Game::checkLight() {
++	// TibiaOT (P0-E2, i03): read from the real clock at every check; adding lightHourDelta per check fell behind by
++	// each check's own delay (about 10 real seconds an hour: time-of-day content ran up to ~5 minutes late)
++	lightHour = getTibianTimeFromClock();
+ 
+ 	if (std::abs(lightHour - SUNRISE) < 2 * lightHourDelta) {
+ 		lightState = LIGHT_STATE_SUNRISE;
+diff --git a/src/game/game.hpp b/src/game/game.hpp
+index 983c955..0160d3c 100644
+--- a/src/game/game.hpp
++++ b/src/game/game.hpp
+@@ -889,6 +889,10 @@ private:
+ 	int32_t lightHour = SUNRISE + (SUNSET - SUNRISE) / 2;
+ 	// (1440 total light of tibian day)/(3600 real seconds each tibian day) * 10 seconds event interval
+ 	int32_t lightHourDelta = (LIGHT_DAY_LENGTH * (EVENT_LIGHTINTERVAL_MS / 1000)) / DAY_LENGTH_SECONDS;
++	// TibiaOT (P0-E2, i03): the Tibian time and the world light follow the real clock (one Tibian day per real hour,
++	// 00:00 at the full hour, as Game::start set it from the minute alone)
++	int32_t getTibianTimeFromClock() const;
++	void setLightFromClock();
+ 
+ 	ServiceManager* serviceManager = nullptr;
+ 
