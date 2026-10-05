@@ -33,8 +33,12 @@ a_majestic_warwolf
 a_nightmare_scion
 a_prisoner
 a_restless_soul
+a_skull
+a_sleeping_dragon
 a_starving_dog
+a_strange_chalice
 a_strange_fellow
+a_swan
 a_sweaty_cyclops
 a_tainted_soul
 a_tortured_soul
@@ -57,6 +61,8 @@ alia
 alissa
 alkestios
 allen
+altar
+alternative_rock
 alwin
 alyxo
 amanda
@@ -67,6 +73,7 @@ amber
 amra
 an_ancient_priest
 an_apparition
+an_idol
 an_imprisoned_goblin
 an_old_dragon_lord
 an_orc_guard
@@ -96,6 +103,7 @@ asralius
 atrad
 atur
 augustin
+aurita
 auron
 avar_tar
 azalea
@@ -212,6 +220,7 @@ cipfried
 clark
 cledwyn
 clyde
+cobra
 coltrayne
 commander_stone
 cornelia
@@ -228,6 +237,7 @@ corym_worker_04
 corym_worker_05
 costello
 cranky_lizard_crone
+crowned_tree
 cruleo
 curos
 dabui
@@ -236,6 +246,7 @@ dahr-enpa_rahng
 dajcho_the_monk
 dalbrect
 dallheim
+dancing_fairy
 dane
 daniel_steelsoul
 dankwart
@@ -244,6 +255,7 @@ dario
 dedoras
 demon_skeleton
 demonguard
+denominator
 dermot
 digger
 dixi
@@ -278,6 +290,7 @@ edoch
 edowir
 edron_guardsman
 edvard
+eighty
 eirik
 elane
 elathriel
@@ -337,6 +350,7 @@ flora
 florentine
 frafnar
 frank_the_plank
+frans
 frederik
 freezhild
 frodo
@@ -354,6 +368,7 @@ gareth
 gate_guardian
 gederas
 gelagos
+gelidrazahs_thirst
 george_the_boyscout
 gerimor
 gewen
@@ -404,6 +419,7 @@ grodrik
 grof_the_guard
 grombur
 grubokk
+grumpy_stone
 guard_bazaya
 guard_inurta
 guard_saros
@@ -541,6 +557,7 @@ lailene
 lardoc_bashsmite
 larek
 larfion_the_shaman
+larry
 lavirias
 lazaran
 lea
@@ -582,9 +599,11 @@ malor
 malunga
 marcus
 maria
+marina
 maris
 maris_fenrock
 maris_mistrock
+maritima
 markwin
 marlene
 maro
@@ -626,6 +645,7 @@ muriel
 murim
 muzir
 myra
+mysterious_ornate_chest
 myzzi
 nah_bob
 naji
@@ -658,21 +678,28 @@ normod
 norris
 nurik
 nydala
+oberon's_bile
+oberon's_hate
+oberon's_ire
+oberon's_spite
 obi
 oblivion
 ocelus
 odemara
 oiriz
 old_adall
+old_rock_boy
 oldrak
 oliver
 olrik
+omrabas
 omur
 one_eyed_joe
 ongulf
 orc_berserker
 oressa
 ormuhn
+orockle
 ortheus
 oswald
 ottokar
@@ -741,6 +768,9 @@ riddler
 robert
 robin
 robson
+rock_in_a_hard_place
+rock_steady
+rock_with_a_soft_spot
 roderick
 rodney
 roger_the_worker
@@ -771,6 +801,7 @@ sarina
 satsu
 scott
 scott_the_scout
+scrutinon
 scutty
 sebastian
 sebastian_nargor
@@ -855,11 +886,13 @@ the_beggar_king
 the_blind_prophet
 the_bone_master
 the_crone
+the_destiny_seer
 the_dream_master
 the_empress
 the_first_dragon
 the_gate_keeper
 the_librarian
+the_oracle
 the_orc_king
 the_queen_of_the_banshees
 theodore_loveless
@@ -871,6 +904,7 @@ tigo
 tim_the_guard
 timothy
 timur
+tired_tree
 todd
 tokel
 tom
@@ -949,6 +983,7 @@ yaman
 yana
 yanni
 yasir
+yawno
 yberius
 yoem
 yonan
