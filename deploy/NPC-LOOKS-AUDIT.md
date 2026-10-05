@@ -7,8 +7,8 @@ sprite.
 
 **Follow-up, 2026-10-05 (all settled):** the manual list, the item looks, the invisible and the no-page NPCs were
 researched to the end with a renderer on our 15.11 client's own sprites ("Follow-up" below). Every named NPC file is
-now exact or right for 15.11 by evidence (1,022 files, all in the in-game tests), or a custom NPC with no real look
-(17). The owner picked two from pictures.
+now exact or right for 15.11 by evidence (1,022 files, all in the in-game tests); the 16 unused custom NPCs are stubs
+that register nothing, and Orion (ours) keeps its look. The owner picked two from pictures.
 
 ## Results
 
@@ -105,7 +105,8 @@ from pictures.
 | ... of which changed by the follow-up (both copies, each tested): 51 from the open lists, 12 found by the QA pass | 63 |
 | ... of which the follow-up confirmed as they were (with the evidence) | 86 |
 | ... the audit's own, re-checked by the QA pass (2 NPCs' dialogue changed since, their looks untouched) | 873 |
-| Custom NPCs with no real look (OTServBR's, Canary's or ours; listed below) | 17 |
+| OTServBR's and Canary's unused custom NPCs, now stubs that register nothing (listed below) | 16 |
+| Our own NPC with no real look (Orion, the Moon Hunts) | 1 |
 | Not NPCs (`alesar_functions`, `tereban_functions`: dialogue libraries; `hireling`: the hireling template) | 3 |
 
 (1,042 files; the audit's 1,035 named ones, plus Canary's "Canary" and three NPCs the audit's name parser missed:
@@ -222,8 +223,8 @@ the owner took TibiaWiki's legs and feet (3/3, was 0/40) on 2026-10-05: now exac
 - **No real look (16, plus Canary's "Canary"):** spawned only by OTServBR's custom map, which is switched off: Archery,
   Battlemart, Cassino, Imbuement Assistant, Rashid of Island, Runtel Blackspark, The Lootmonger, Zuma Magehide;
   spawned nowhere: Archery Rook, Canary, Gnome, Guide Kroak, Jack Drone, Jeronimo, Nymph Challenging, Test Server;
-  ours: Orion (the Moon Hunts, 129 with both addons, 0/88/95/114). None looks out of place; none is seen by players
-  except Orion.
+  ours: Orion (the Moon Hunts, 129 with both addons, 0/88/95/114). None looked out of place; none was seen by players
+  except Orion. The 16 (all but Orion) are stubs now: see "Findings" below.
 
 ### Missed by the audit (3)
 
@@ -242,24 +243,39 @@ Every file the audit verified, re-checked on the client's own sprites against ev
   these NPCs' 2023 GIFs exactly, and TibiaWiki's 2024 Orc Warrior, Sibang and Azerus GIFs equal our 7, 118 and 309.
   This is also why the audit (which rendered there) passed these and missed the djinns' redraw.
 
-### Findings (to the tracker, `deploy/LAUNCH-PLAN.md`)
+### Findings (tracker finding (12); all three settled the same day at the owner's word: "Fix those findings")
 
-- A Sleeping Dragon: the client's own NPC data puts it at 33242,31213,10; our NPC and the map's dragon are at
-  33238-33241,31223-31224,10 (TibiaWiki: about 33243,31219).
-- "Awarness Of The Emperor" is spelled "Awareness of the Emperor" on TibiaWiki (the shown name and the spawn name).
-- Eight NPC files spawn nowhere (Archery Rook, Canary, Gnome, Guide Kroak, Jack Drone, Jeronimo, Nymph Challenging,
-  Test Server) and eight only on the disabled custom map (a cleanup for whoever tidies the datapack).
+- **A Sleeping Dragon's place: checked, it stays.** The client's own NPC data puts it at 33242,31213,10, TibiaWiki's
+  spoiler at about 33243,31219; our NPC stands at the map's dragon (33239,31222,10: its spawn square is the dragon's
+  object, so Canary places it on the nearest free square; the dragon lies at 33236-33241,31221-31224). On our map 33242,31213
+  is solid rock with nothing walkable north of the hall's big door, so moving the NPC there would put it out of talking
+  range and break Wrath of the Emperor's mission 9. TibiaWiki's spoiler describes our layout: players walk north in the
+  protected room to the dragon and talk to it, and the big door to mission 10 is north of it. `looks4_map_looks` now
+  checks that the dragon NPC lies there and that the hall square south of it is in its talking range.
+- **"Awareness Of The Emperor": renamed.** TibiaWiki's actualname; Canary's datapack had "Awarness" in the NPC's name
+  and in its spawn (`world/otservbr-npc.xml`, both copies). The file name and the storage key `AwarnessEmperor` stay
+  (players never see them; the file keeps replacing Canary's stock file on the VPS).
+- **The 16 unused custom NPCs: stubs that register nothing** (server/ and the overrides, so the stock files are
+  replaced on the VPS too; `install.sh` copies the overrides over Canary's datapack and never deletes): Archery Rook,
+  Canary, Gnome, Guide Kroak, Jack Drone, Jeronimo, Nymph Challenging, Test Server (a helper that handed out outfits,
+  coins, money and skills), and the custom map's Archery, Battlemart, Cassino (a dice game for gold), Imbuement
+  Assistant, Rashid of Island, Runtel Blackspark, The Lootmonger, Zuma Magehide (that map stays off: the Q0 chat gives
+  its files a '#' prefix). Each stub says where the original is. Nothing else used them (the static shop check stays at
+  0; the live shop test only lists absent NPCs). `looks5_removed_npcs` checks that none of the 16 names (nor the old
+  "Awarness" one) can be placed and that "Awareness Of The Emperor" stands at its place in its look.
 
 ### Tests
 
 `deploy/tests/looks2_npcs.lua` (outfits: 942 names, and the 7 NPCs that share a shown name found at their spawns),
 `looks3_npc_items.lua` (35 item looks and invisible NPCs: `lookTypeEx`), `looks4_map_looks.lua` (the talking skull
-column), `looks1_npcs.lua`; generated by `tools/npc-audit/npc-looks-test.php` from `npc-looks-verified.txt` (looks4 by
-hand). After each batch's restart: 0 startup warnings, every test passing.
+column; A Sleeping Dragon's place and talking range), `looks5_removed_npcs.lua` (the 16 stubs and the renamed NPC),
+`looks1_npcs.lua`; looks2 and looks3 generated by `tools/npc-audit/npc-looks-test.php` from `npc-looks-verified.txt`,
+looks4 and looks5 by hand. After each batch's restart: 0 startup warnings, every test passing.
 
 Commits: 891694d0 (the renderer), 524d6458 (batch 1), ead065a6 (batch 2), 17e5136a (batch 3), 8d2ccc5b (batch 4),
 bc2864e8 (tools: item looks, older sprites), 569ac4c0 (batch 5), 892f605e (tools: turning GIFs, shared names),
-ab514bce (batch 6: the operatives, the owner's picks, the QA pass).
+ab514bce (batch 6: the operatives, the owner's picks, the QA pass), 0376b948 (the three findings: the stubs, the
+name, A Sleeping Dragon checked).
 
 ## Doing it again
 
