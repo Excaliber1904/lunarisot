@@ -52,6 +52,18 @@ return function(t)
 
 	-- +2.5% critical hit chance ---------------------------------------------------------------------------------------------
 	t.check(VipPerks.critChance == 250 and VipPerks.familiarDamagePercent == 25, "the settings (D78): +2.5% critical hit chance (250 hundredths of a percent), familiars +25%")
+	-- the Store's VIP Shop offers name them (gamestore/catalog/premium_time.lua)
+	local description
+	for _, category in ipairs(GameStore.Categories) do
+		for _, o in ipairs(category.offers or {}) do
+			if o.id == 3030 then
+				description = o.description
+			end
+		end
+	end
+	description = description or ""
+	t.check(description:find("+2.5% critical hit chance", 1, true) and description:find("your familiar hits 25% harder", 1, true) and description:find("all 7 blessings from Henricus without the surcharge", 1, true) and description:find("1 loyalty point for every 30 days bought", 1, true),
+		"the Store's VIP offers describe the new perks and the loyalty point")
 	setVip(bot, false)
 	local critBefore = bot:getEffectiveSkillLevel(SKILL_CRITICAL_HIT_CHANCE)
 	setVip(bot, true)

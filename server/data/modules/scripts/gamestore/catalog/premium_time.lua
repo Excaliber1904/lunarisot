@@ -30,6 +30,20 @@ if VipPerks and VipPerks.enabled then -- TibiaOT: LunarisOT VIP (data/libs/syste
 	if VipPerks and VipPerks.regenHealth > 0 then
 		premiumDescription = premiumDescription .. string.format("&#8226; +%d health and +%d mana every %d seconds\n", VipPerks.regenHealth, VipPerks.regenMana, VipPerks.regenTicks / 1000)
 	end
+	-- TibiaOT (D78): the perks of VIP and Loyalty v2 (vip.lua, blessing.lua, loyalty.lua)
+	if (VipPerks.critChance or 0) > 0 then
+		local crit = VipPerks.critChance / 100
+		premiumDescription = premiumDescription .. "&#8226; +" .. (crit == math.floor(crit) and string.format("%d", crit) or string.format("%.1f", crit)) .. "% critical hit chance\n"
+	end
+	if (VipPerks.familiarDamagePercent or 0) > 0 then
+		premiumDescription = premiumDescription .. "&#8226; your familiar hits " .. VipPerks.familiarDamagePercent .. "% harder\n"
+	end
+	if Blessings and Blessings.giveFullProtection then
+		premiumDescription = premiumDescription .. "&#8226; all 7 blessings from Henricus without the surcharge (after The Inquisition Quest)\n"
+	end
+	if Loyalty then
+		premiumDescription = premiumDescription .. "&#8226; 1 loyalty point for every " .. Loyalty.daysPerPoint .. " days bought\n"
+	end
 	if VipPerks and VipPerks.houseDays > 0 then
 		premiumDescription = premiumDescription .. string.format("&#8226; keep your house for %d days offline (instead of %d)\n", VipPerks.houseDays, configManager.getNumber(configKeys.HOUSE_LOSE_AFTER_INACTIVITY))
 	end
