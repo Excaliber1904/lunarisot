@@ -398,6 +398,17 @@ preg_match_all('~href="\?p=([^"&]+)~', $sideMenu($page), $links);
 $menu = array_values(array_unique($links[1]));
 check(in_array('antibot', $menu, true) && in_array('economy', $menu, true) && in_array('halloffame', $menu, true) && !array_diff($menu, ['antibot', 'economy', 'halloffame']),
 	'A-03: plain Admin\'s side menu lists only Anti-Bot, Economy and Hall of Fame (' . implode(', ', $menu) . ')');
+// the top bar (admin-bar.html.twig, in the panel and on the site): no New, Plugins or Clear Cache for plain Admin
+$bar = static function (string $page): string {
+	$a = strpos($page, '<div id="ma-admin-bar">');
+	$b = $a === false ? false : strpos($page, 'Logout</a>', $a);
+	return ($a === false || $b === false) ? '' : substr($page, $a, $b - $a);
+};
+$ownerBits = ['?p=plugins"', 'name="clear_cache"', '?p=news&action=new"'];
+$adminBar = $bar($page);
+$siteBar = $bar($admin->request('GET', '/news'));
+check($adminBar !== '' && $siteBar !== '' && !array_filter($ownerBits, static fn(string $s): bool => str_contains($adminBar, $s) || str_contains($siteBar, $s)) && str_contains($adminBar, 'Hello, '),
+	'A-03: plain Admin\'s top bar (admin panel and site) shows no New, Plugins or Clear Cache');
 $body = $admin->request('POST', '/admin/tools/settings_save.php?plugin=core', ['csrf_token' => $admin->token('/account/manage')]);
 check($admin->status === 500 && str_contains($body, 'Please login again.'), 'A-03: plain Admin can\'t save settings (admin/tools/settings_save.php)');
 $body = $admin->request('GET', '/admin/tools/phpinfo.php');
@@ -415,6 +426,8 @@ check(str_contains($page, 'name="web_flags"'), '... and an account in it');
 $page = $admin->request('GET', '/admin/');
 preg_match_all('~href="\?p=([^"&]+)~', $sideMenu($page), $links);
 check($heading($page) === 'Dashboard' && count(array_intersect(['accounts', 'players', 'logs', 'antibot'], $links[1])) === 4, 'A-03: Super Admin\'s start page is the dashboard, with the whole menu');
+$ownerBar = $bar($page);
+check(!array_filter($ownerBits, static fn(string $s): bool => !str_contains($ownerBar, $s)), '... and the whole top bar (New, Plugins, Clear Cache)');
 $body = $admin->request('POST', '/admin/tools/settings_save.php?plugin=core', ['csrf_token' => $admin->token('/account/manage')]);
 check(str_contains($body, 'Please enter settings.'), 'A-03: Super Admin passes the settings tool\'s check (nothing sent, nothing saved)');
 

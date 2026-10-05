@@ -534,7 +534,8 @@ function template_place_holder($type): string
 		if (admin()) {
 			global $account_logged;
 			$ret .= $twig->render('admin-bar.html.twig', [
-				'username' => USE_ACCOUNT_NAME ? $account_logged->getName() : $account_logged->getId()
+				'username' => USE_ACCOUNT_NAME ? $account_logged->getName() : $account_logged->getId(),
+				'owner' => superAdmin(), // TibiaOT (Astra review 03, A-03): plain Admin's bar shows only what it may use
 			]);
 		}
 	}

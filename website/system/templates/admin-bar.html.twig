@@ -101,6 +101,9 @@ html { margin-top: 32px !important; }
 				<a href="{{ getLink('') }}">Visit Site</a>
 			</div>
 		</li>
+		{# TibiaOT (Astra review 03, A-03): News, Pages, Changelog, Plugins and the cache are the owner's (Super Admin);
+		   plain Admin (a GM) opens only Anti-Bot, Economy and Hall of Fame (admin/index.php) #}
+		{% if owner is not defined or owner %}
 		<li class="dropdown">
 			<a class="ab-item" href="#"><i class="bi bi-house"></i>New</a>
 			<div class="dropdown-content">
@@ -121,6 +124,7 @@ html { margin-top: 32px !important; }
 				<a class="ab-item" href="javascript:void(0);" onclick="confirm('Are you sure that you want to clear cache?') && $(this).closest('form').submit()" title="Clear Cache">Clear Cache</a>
 			</form>
 		</li>
+		{% endif %}
 	</ul>
 	<ul class="ab-top-secondary">
 		<li class="dropdown">
