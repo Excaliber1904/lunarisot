@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:55 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:56 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
@@ -63,7 +63,7 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 | `launch.founder` | 2026-12-12 00:00 | website/plugins/lunaris-payments/lib/offers.php:30 |
 | `launch.hof` | 2026-12-12 00:00 | server/data/libs/systems/hall_of_fame.lua:33 |
 | `launch.calendar` | 2026-12-12 00:00 | server/data/json/eventscheduler/events.json:4 |
-| `launch.discord` | 1797051600 | deploy/DISCORD.md:364 |
+| `launch.discord` | 1797051600 | deploy/DISCORD.md:370 |
 
 The checker also makes sure all seven say the same moment (WEBSITE-PLAN section 8 counts five places; the Discord
 guide and `discord.local.php` on the VPS hold it too).
