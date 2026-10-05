@@ -14,6 +14,8 @@ Written 2026-10-02 (Phase 5, Part 4). Decisions D-W5 (structure) and D-W6 (the b
 - Use the Discord app on a computer. Onboarding can only be set up there.
 - Turn on 2FA on your own account: User Settings > My Account > Enable Authenticator App.
 - Have ready: the website address, the support e-mail, the moon picture for the server icon.
+- Your admin account's profile picture, the Moon Warden: `deploy/marketing/discord/avatar/lunarisot-admin-avatar-1024.png`
+  (User Settings > Profiles > Change Avatar).
 - Have a second, normal Discord account to test what a new member sees.
 
 ## Step 1: Create the Server

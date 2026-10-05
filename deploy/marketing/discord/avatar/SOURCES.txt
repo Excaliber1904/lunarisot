@@ -1,0 +1,44 @@
+LunarisOT on Discord - where the admin account's profile picture comes from
+===========================================================================
+
+lunarisot-admin-avatar-1024.png and lunarisot-admin-avatar-512.png - the "Moon Warden"
+  Made with an AI image model, 2026-10-05. The owner picked the concept, the Moon Warden, of two offered
+  (the other, a moon crest, was not painted); one run, no reruns.
+  - Tool:      Figma Weave (https://weave.figma.com), run through the Figma MCP on the owner's Weave
+               Starter plan; the owner approved the run (11 credits).
+  - Model:     Nano Banana Pro (Google's Gemini 3 Pro Image; fal-ai/nano-banana-pro/edit), resolution 2K,
+               aspect 1:1 (it gave 2048 x 2048), seed 1225.
+  - Date:      2026-10-05.
+  - Prompt:    LunarisOT's own words, below. No game, studio or artist names.
+  - Reference: none (prompt only).
+  - Terms:     Weave's pricing page (checked 2026-10-03): every plan comes with a commercial licence;
+               full commercial rights, no training on users' work (https://weave.figma.com/pricing,
+               https://content.weave.figma.com/terms-of-service).
+  - Finished by LunarisOT: scaled to 1024 and 512 (tools/moonart/avatar_finish.php, which also draws the
+    check sheet of Discord's circle at 128, 80, 40 and 32 px on its dark and light themes); nothing painted
+    over it; shrunk without loss (oxipng). The 2048 x 2048 original stays on the owner's PC
+    (logs/discord-avatar, not in git).
+  - Copyright: in the US a picture made by AI alone cannot be copyrighted (US Copyright Office,
+    January 2025), so others may reuse it.
+
+  Its prompt:
+
+    Square profile picture for the administrator of a classic medieval fantasy online role-playing game.
+    Epic, highly detailed painterly digital painting, cinematic, professional game key art, 1:1.
+
+    Subject: the bust of a legendary moon guardian, seen from the front and slightly from below, centred
+    and filling the middle of the picture: a closed great helm of polished silver steel with fine gold
+    filigree, a tall gold crescent-moon crest rising from its top, eyes glowing cool silver-blue through
+    the dark visor slit. Ornate pauldrons with gold trim, a deep navy-blue cloak held by a round gold clasp
+    shaped like a full moon. Behind the head an enormous bright full moon, silver-white with detailed
+    craters and a soft glowing halo, framing the helm like a halo.
+
+    The picture will be cropped to a circle: keep the helm, the crest and the moon inside a centred
+    circle, nothing important in the corners.
+
+    Lighting: strong cool silver-blue moonlight rim-lights the helm and armour; warm gold glints on the
+    filigree and the crest. Palette: deep indigo, midnight blue and violet with gold accents, dark but
+    readable, never pitch black. Atmosphere: a few glowing embers and tiny stars, thin wisps of mist. A
+    strong, simple silhouette that still reads when shown very small.
+
+    Ultra detailed, sharp, epic. No text, no letters, no logos, no watermark, no frame, no border.
