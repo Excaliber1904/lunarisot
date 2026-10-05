@@ -197,6 +197,7 @@ local quest = {
 					You might need to ask a priest for a special blessed stake to turn vampires into dust.",
 				[10] = "You finally collected all of the items which Myra asked for. \z
 					Go talk to Zoltan in Edron and tell him that Myra nominated you for an award.",
+				[11] = "You got the Headgear Addon!", -- TibiaOT (P0-E2): Zoltan's award (he put the mission back to 0)
 			},
 		},
 		[12] = {

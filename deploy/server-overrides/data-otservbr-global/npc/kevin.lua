@@ -90,7 +90,9 @@ local function creatureSayCallback(npc, creature, type, message)
 		elseif player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission05) == 3 then
 			npcHandler:say("Splendid, I knew we could trust you. I would like to ask for your help in another matter. Are you interested?", npc, creature)
 			npcHandler:setTopic(playerId, 16)
-		elseif player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) == 8 then
+		-- TibiaOT (P0-E2, 2026-10-05): the six measurements in any order (ThePostmanMissions, lib/quests); a character the
+		-- old counting left short of 8 with all six taken is let through too
+		elseif player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) == ThePostmanMissions.ALL or (ThePostmanMissions.measuring(player) and ThePostmanMissions.measured(player) >= #ThePostmanMissions.MEASUREMENTS) then
 			npcHandler:say("Once more you have impressed me! Are you willing to do another job?", npc, creature)
 			npcHandler:setTopic(playerId, 21)
 		elseif player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06) >= 1 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06) < 10 then

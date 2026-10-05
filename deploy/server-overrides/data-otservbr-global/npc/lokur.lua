@@ -97,10 +97,11 @@ local function creatureSayCallback(npc, creature, type, message)
 	elseif MsgContains(message, "no") and npcHandler:getTopic(playerId) > 0 then
 		npcHandler:say("No then.", npc, creature)
 		npcHandler:setTopic(playerId, 0)
+	-- TibiaOT (P0-E2): he only sends the player to Kroox, whose answer counts (ThePostmanMissions, lib/quests); he needed
+	-- the five other measurements first and added a step each time he was asked
 	elseif MsgContains(message, "measurements") then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) >= 6 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox) ~= 1 then
+		if ThePostmanMissions.measuring(player) and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox) ~= 1 then
 			npcHandler:say("Come on, I have no clue what they are. Better ask my armorer Kroox for such nonsense.Go and ask him for good ol' Lokurs measurements, he'll know.", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07, player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) + 1)
 		else
 			npcHandler:say("...", npc, creature)
 			npcHandler:setTopic(playerId, 0)

@@ -68,18 +68,9 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	if MsgContains(message, "measurements") then
-		local player = Player(creature)
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) >= 1 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsBenjamin) ~= 1 then
-			npcHandler:say("Oh they don't change that much since in the old days as... <tells a boring and confusing story about a cake, a parcel, himself and two squirrels, at least he tells you his measurements in the end> ", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07, player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) + 1)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsBenjamin, 1)
-			npcHandler:setTopic(playerId, 0)
-		else
-			npcHandler:say("...", npc, creature)
-			npcHandler:setTopic(playerId, 0)
-		end
-	end
+	-- TibiaOT (P0-E2, 2026-10-05): Issavi's postman is not one of the six post officers whose measurements Kevin wants
+	-- (TibiaWiki's spoiler; Kevin: "Ben, Lokur, Dove, Liane, Chrystal and Olrik"). OTServBR's copy of Benjamin's answer
+	-- counted as Benjamin's measurements: removed.
 	return true
 end
 

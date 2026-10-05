@@ -1,0 +1,3 @@
+-- TibiaOT (P0-E2, 2026-10-05; LAUNCH-PLAN finding (27)): empty on purpose. OTServBR's "jewelry chest summon" called
+-- "Chest Guard"s, a creature that does not exist in Tibia (no monster file, no TibiaWiki page), with an invented yell,
+-- and no monster cast it. The file stays (empty) so the stock version never comes back over it on an install.

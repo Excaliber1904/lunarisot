@@ -69,11 +69,12 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U7_5.SamsOldBackpack.SamsOldBackpackNpc, 2)
 			player:setStorageValue(Storage.Quest.U7_5.SamsOldBackpack.SamsOldBackpackDoor, 1)
 		end
-	elseif message == "lokurs measurements" then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) >= 7 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox) ~= 1 then
+	-- TibiaOT (P0-E2): Lokur's measurements are one of the six, in any order (ThePostmanMissions, lib/quests); they needed
+	-- the five others and Lokur's step first (Mission07 7), and only the exact lower-case message counted
+	elseif MsgContains(message, "lokurs measurements") or MsgContains(message, "lokur's measurements") then
+		if ThePostmanMissions.measuring(player) and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox) ~= 1 then
 			npcHandler:say("Hm, well I guess its ok to tell you ... <tells you about Lokurs measurements> ", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07, player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) + 1)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox, 1)
+			ThePostmanMissions.addMeasurement(player, Storage.Quest.U7_24.ThePostmanMissions.MeasurementsKroox)
 		else
 			npcHandler:say("...", npc, creature)
 			npcHandler:setTopic(playerId, 0)

@@ -92,6 +92,11 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 		end
 	elseif MsgContains(message, "myra") then
+		-- TibiaOT (P0-E2, 2026-10-05; LAUNCH-PLAN finding (30)): Myra's award is the tiara, the female mage's and the male
+		-- summoner's second addon ("Female Mage and Male Summoner Addon: Headgear"; TibiaWiki: "the Fluid Belt and Tiara
+		-- are the male addon for Summoner Outfit, but female for the Mage"), for either sex, as the Ferumbras' hat below
+		-- gives the male mage's and the female summoner's hat. OTServBR gave the female the summoner's hat (141, 2) and
+		-- the male the mage's hat (130, 2) with it, and put the finished mission back to 0, so it left the Quest Log.
 		local addonHatCloak = player:getStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.AddonHatCloak)
 		if player:getSex() == PLAYERSEX_FEMALE and addonHatCloak == 10 and not player:hasOutfit(138, 2) then
 			npcHandler:say({
@@ -99,22 +104,22 @@ local function creatureSayCallback(npc, creature, type, message)
 				"Usually it takes a little more than that for an award though. However, I honour Myra's word. ...",
 				"I hereby grant you the right to wear a special sign of honour, acknowledged by the academy of Edron. Since you are a woman, I guess you don't want manly stuff. There you go.",
 			}, npc, creature, 100)
-			player:addOutfitAddon(138, 2) -- female mage addon
-			player:addOutfitAddon(141, 2) -- female summoner addon
+			player:addOutfitAddon(138, 2) -- female mage addon: the tiara
+			player:addOutfitAddon(133, 2) -- male summoner addon: the tiara
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.AddonHatCloak, 11)
-			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.MissionHatCloak, 0)
+			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.MissionHatCloak, 11)
 		elseif player:getSex() == PLAYERSEX_MALE and addonHatCloak == 10 and not player:hasOutfit(133, 2) then
 			npcHandler:say({
 				"Bah, I know. I received some sort of 'nomination' from our outpost in Port Hope. ...",
 				"Usually it takes a little more than that for an award though. However, I honour Myra's word. ...",
 				"I hereby grant you the right to wear a special sign of honour, acknowledged by the academy of Edron. There you go.",
 			}, npc, creature, 100)
-			player:addOutfitAddon(133, 2) -- male summoner addon
-			player:addOutfitAddon(130, 2) -- male mage addon
+			player:addOutfitAddon(133, 2) -- male summoner addon: the tiara
+			player:addOutfitAddon(138, 2) -- female mage addon: the tiara
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.AddonHatCloak, 11)
-			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.MissionHatCloak, 0)
+			player:setStorageValue(Storage.Quest.U7_8.MageAndSummonerOutfits.MissionHatCloak, 11)
 		elseif addonHatCloak == 11 then
 			npcHandler:say("Stop bothering me. I am a far too busy man to be constantly giving out awards.", npc, creature)
 		else

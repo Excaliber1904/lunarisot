@@ -60,15 +60,17 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- TibiaOT (P0-E2, 2026-10-05): one of the six measurements, in any order (ThePostmanMissions, lib/quests); the dice
+	-- only after his offer (any "yes" cost 5 gold before, also off the mission)
 	if MsgContains(message, "measurements") then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) >= 1 and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsOlrik) ~= 1 then
+		if ThePostmanMissions.measuring(player) and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsOlrik) ~= 1 then
 			npcHandler:say("My measurements? Listen, lets make that a bit more exciting ... No, no, not what you think! I mean let's gamble. I will roll a dice. If I roll a 6 you win and I'll tell you what you need to know, else I win and get 5 gold. Deal? ", npc, creature)
 			npcHandler:setTopic(playerId, 1)
 		else
 			npcHandler:say("...", npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		end
-	elseif MsgContains(message, "yes") then
+	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
 		if player:getMoney() + player:getBankBalance() >= 5 then
 			player:removeMoneyBank(5)
 			local number = math.random(6)
@@ -76,8 +78,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				npcHandler:say("Ok, here we go ... " .. number .. "! You lose! Try again.", npc, creature)
 			else
 				npcHandler:say("Ok, here we go ... " .. number .. "! You have won! How lucky you are! So listen ...<tells you what you need to know> ", npc, creature)
-				player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07, player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission07) + 1)
-				player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.MeasurementsOlrik, 1)
+				ThePostmanMissions.addMeasurement(player, Storage.Quest.U7_24.ThePostmanMissions.MeasurementsOlrik)
 				npcHandler:setTopic(playerId, 0)
 			end
 		end

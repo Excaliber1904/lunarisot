@@ -78,11 +78,6 @@ local lionsRock = {
 local gems = Action()
 
 function gems.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local questStorage = player:getStorageValue(Storage.Quest.U10_70.LionsRock.Questline)
-	if questStorage == 10 or questStorage == 11 then
-		player:setStorageValue(Storage.Quest.U10_70.LionsRock.Questline, 6)
-	end
-
 	-- Small emerald for Kilmaresh quest
 	-- see data\scripts\quests\kilmaresh\1-fafnars-wrath\7-four-masks.lua
 	if item.itemid == 3032 and target.uid == 40032 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) >= 1 and not testFlag(player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks), 4) then
@@ -126,25 +121,42 @@ function gems.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return false
 	end
 
+	-- TibiaOT (P0-E2, 2026-10-05; LAUNCH-PLAN finding (29)): a new round of the daily gem task starts here, at a socket.
+	-- OTServBR put the questline back to 6 whenever ANY of these gems was used ANYWHERE (an enchanting altar, a Feyrist
+	-- shrine, the helmet of the ancients) once the fountain had appeared (10) or been used (11). The reward stays once a
+	-- day (the fountain's Time, quests/lions_rock/actions_lions_rock.lua); the sockets take gems again at any time, as
+	-- TibiaWiki says they do even when the fountain has nothing to give. The flames' counter starts over with the round
+	-- (it could drift), and the delayed events find the player by id (a player who logged out made them fail).
+	local LR = Storage.Quest.U10_70.LionsRock
+	local questline = player:getStorageValue(LR.Questline)
+	if questline == 10 or questline == 11 then
+		player:setStorageValue(LR.Questline, 6)
+		player:setStorageValue(LR.LionsRockFields, -1)
+	end
+	local playerId = player:getId()
+
 	-- Reset lion's fields
 	local function lionsRockFieldReset()
 		local gemSpot = Tile(setting.itemPos):getItemById(setting.fieldId)
 		if gemSpot then
-			player:setStorageValue(Storage.Quest.U10_70.LionsRock.LionsRockFields, player:getStorageValue(Storage.Quest.U10_70.LionsRock.LionsRockFields) - 1)
+			local p = Player(playerId)
+			if p then
+				p:setStorageValue(LR.LionsRockFields, p:getStorageValue(LR.LionsRockFields) - 1)
+			end
 			gemSpot:remove()
 			return true
 		end
 	end
 
 	-- Check if all lion's fields are set
-	local function checkLionsRockFields(storage)
-		if player:getStorageValue(Storage.Quest.U10_70.LionsRock.LionsRockFields) == 3 then
+	local function checkLionsRockFields(p, storage)
+		if p:getStorageValue(LR.LionsRockFields) == 3 then
 			local stone = Tile(lionsRockSanctuaryPos):getItemById(lionsRockSanctuaryRockId)
 			if stone then
 				stone:transform(lionsRockSanctuaryFountainId)
 				lionsRockSanctuaryPos:sendMagicEffect(CONST_ME_THUNDER)
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Something happens at the center of the room ...")
-				player:setStorageValue(storage, 10)
+				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Something happens at the center of the room ...")
+				p:setStorageValue(storage, 10)
 				return true
 			end
 		end
@@ -155,8 +167,11 @@ function gems.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		local gemSpot = Tile(itemPos):getItemById(fieldId)
 		if not gemSpot then
 			Game.createItem(fieldId, 1, itemPos)
-			player:setStorageValue(Storage.Quest.U10_70.LionsRock.LionsRockFields, player:getStorageValue(Storage.Quest.U10_70.LionsRock.LionsRockFields) + 1)
-			checkLionsRockFields(storage)
+			local p = Player(playerId)
+			if p then
+				p:setStorageValue(LR.LionsRockFields, p:getStorageValue(LR.LionsRockFields) + 1)
+				checkLionsRockFields(p, storage)
+			end
 			return true
 		end
 	end
