@@ -1,4 +1,6 @@
-local internalNpcName = "Awarness Of The Emperor"
+-- LunarisOT (2026-10-05, NPC looks follow-up): the name as in the game, "Awareness Of The Emperor" (TibiaWiki's actualname;
+-- Canary's datapack misspelt it "Awarness", the spawn in world/otservbr-npc.xml too). The storage key AwarnessEmperor stays.
+local internalNpcName = "Awareness Of The Emperor"
 local npcType = Game.createNpcType(internalNpcName)
 local npcConfig = {}
 

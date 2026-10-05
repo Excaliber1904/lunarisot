@@ -1,0 +1,4 @@
+-- LunarisOT (2026-10-05, NPC looks follow-up; the owner asked to fix the open findings): "Test Server" was OTServBR's
+-- custom NPC, not a real Tibia one: a test-server helper that hands out outfits, coins, money and skills, placed by
+-- no spawn of our world. It is not registered any more, so nothing can place it (not even /n). The original: Canary
+-- v3.6.1's datapack (_downloads/canary-src.zip) and git 2b3cd7b6, data-otservbr-global/npc/test_server.lua.
