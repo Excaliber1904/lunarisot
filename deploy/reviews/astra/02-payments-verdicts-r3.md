@@ -20,7 +20,8 @@ rounds per Astra chat): no reply for Astra.
   `p2_store_r3` 20/20 (new), and on server 1 (the P0-E2 chat's i08 exe): `p2_store_r2` 27/27, `p2_store_pay_first`
   12/12, `p3_moon_hunts_shop` 13/13, `p2_vip` 37/37, `p2_loyalty_v2` 33/33, `p2_store` 39/39, `p2_payments.ps1` all
   passed (website 107/107), storage-check 0. `a5_broken_commands`: its `/inbox` checks pass; its two `/attr` checks
-  failed again (the P0-E2 chat's test set-up, 0e7b71d8; told).
+  failed again (the P0-E2 chat's test set-up, 0e7b71d8; told). Resolved there in b0911047: the GOD stood where the
+  bot could not be placed; the test now moves both to an open square first (23/23).
 
 ## Problems (Part A)
 
