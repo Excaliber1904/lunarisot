@@ -97,14 +97,24 @@ return function(t)
 		inbox.onSay(god, "/inbox", name)
 		t.check(last():find("Usage: /inbox", 1, true) == 1, "/inbox without a word: usage")
 
-		-- /attr (the bot in front of the god)
-		local front = god:getPosition()
-		front:getNextPosition(god:getDirection(), 1)
-		local home = bot:getPosition()
-		bot:teleportTo(front, true)
+		-- /attr (the bot in front of the god). P0-E2 (2026-10-05): the god turns to a free tile beside him first; where he
+		-- stood, the tile he faced was blocked, the bot stayed home and /attr said "Creature not found."
+		local home, facing = bot:getPosition(), god:getDirection()
+		local front
+		for _, dir in ipairs({ DIRECTION_SOUTH, DIRECTION_EAST, DIRECTION_WEST, DIRECTION_NORTH }) do
+			local p = god:getPosition()
+			p:getNextPosition(dir, 1)
+			local tile = Tile(p)
+			if not front and tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:getTopCreature() then
+				front = p
+				god:setDirection(dir)
+			end
+		end
 		cleanup[#cleanup + 1] = function()
 			bot:teleportTo(home)
+			god:setDirection(facing)
 		end
+		t.check(front ~= nil and bot:teleportTo(front, true) and bot:getPosition() == front, "/attr: the bot stands in front of the god" .. (front and "" or " (no free tile beside him)"))
 		local attr = talk("data/scripts/talkactions/god/attributes.lua", "/attr")
 		local maxHealth, maxMana = bot:getMaxHealth(), bot:getMaxMana()
 		attr.onSay(god, "/attr", "maxHealth, " .. (maxHealth + 5))
