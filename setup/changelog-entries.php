@@ -192,7 +192,7 @@ return [
 	'character-page' => ['area' => 'Website', 'type' => 'changed', 'where' => 'website', 'date' => '2026-10-02', 'text' => 'Character pages show the outfit on its mount, the equipment, and the outfits and mounts earned.', 'commit' => '05d79be4, 191124a6', 'test' => 'p5_character_page.php'],
 
 	// sources: LAUNCH-PLAN Phase 2 row "VIP and Loyalty v2" (D78, step 3); PATCHES "The VIP & Loyalty page"
-	'vip-loyalty-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-05', 'text' => 'The VIP & Loyalty page, in the Shop and the Library: every VIP perk, the 11 loyalty titles and what each takes, and your own points; character pages show the loyalty title.', 'commit' => 'd205ea77', 'test' => 'p5_vip_loyalty_page.php (39 checks)'],
+	'vip-loyalty-page' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-05', 'text' => 'The VIP & Loyalty page in the Shop and the Library: every VIP perk, the 11 loyalty titles and your own points; character pages show the loyalty title.', 'commit' => 'd205ea77', 'test' => 'p5_vip_loyalty_page.php (39 checks)'],
 
 	// sources: D50 (three switches, 2026-10-03); session log 2026-10-03 website polish follow-up
 	'character-privacy' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-03', 'text' => 'Hide your character\'s equipment, outfits or mounts from others, each with its own switch.', 'commit' => '05d79be4, 75e30229', 'test' => 'p5_character_page.php (40 checks)'],

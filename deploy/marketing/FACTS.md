@@ -17,7 +17,7 @@ the source has it today, the third is where it comes from (`file:line`, or `comp
 |---|---|---|
 | `name.server` | LunarisOT | deploy/config-settings.lua:10 |
 | `name.tagline` | Real map. Fair play. No wipes. | deploy/WEBSITE-PLAN.md:306 |
-| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:58 |
+| `name.coin` | Lunari | deploy/LAUNCH-PLAN.md:59 |
 | `world.type` | Optional PvP | deploy/config-settings.lua:17 |
 | `world.client` | 15.11 | deploy/SERVER-INFO.md:21 |
 | `world.location` | USA | deploy/config-settings.lua:14 |
