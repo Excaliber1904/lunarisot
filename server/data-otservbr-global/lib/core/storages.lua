@@ -72,6 +72,13 @@ Reserved player action storage key ranges (const.h)
 	[5050] = key 5050
 	[6010] = key 6010
 
+	LunarisOT's own content (Track B: deploy/QUESTS-AND-CONTENT-PLAN.md 6.3; Q0 quest foundation chat, 2026-10-05):
+	[80000 - 84999] = Storage.LunarisOT (at the end of the Storage table). Each new LunarisOT quest or system takes the
+	next free 100 keys there and lists them; state that is not a Quest Log value goes in the KV store instead
+	(player:kv():scoped("lunaris-<quest>")). Chosen free in every datapack file, the engine and both test databases
+	(tools/storage-check.php DUMP_PATHS, a scan of storage literals, player_storage). Moon Hunts (D27) keeps its older
+	keys 66100-66103.
+
 	Questline = Storage through the Quest
 ]]
 
@@ -3102,6 +3109,11 @@ Storage = {
 		Slot1 = 66101,
 		Slot2 = 66102,
 		Slot3 = 66103,
+	},
+
+	-- LunarisOT's own content: 80000-84999 (see the header). Each quest or system takes the next free 100 keys.
+	LunarisOT = {
+		-- 80000-80099: The Almanac of the Dark Orders (designed by the C1 chat; its keys are added when it is built)
 	},
 }
 

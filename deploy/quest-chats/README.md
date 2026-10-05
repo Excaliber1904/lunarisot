@@ -221,6 +221,12 @@ commit and before every beta build (README in `tools/quest-audit/`; a batch that
 `--write-baseline`); `deploy\tests\quest-regression.ps1` runs every quest walkthrough (a new quest test: its header line
 `run.ps1 ...` and one line in its `$Quests` table).
 
+**Numbers for new content** (Q0, plan 6.3): Quest Log catalog modules 059 and up (Track A 059-099, Track B 100-124),
+mission ids `59000 + (NNN - 59) x 100 + n` (n = 1-99; the client takes mission ids as 16-bit numbers, so the first rule,
+NNN x 1000 + n, would overflow from module 066; 058 is Ravenous Madness'). LunarisOT's own storages: `Storage.LunarisOT`,
+keys 80000-84999, the next free 100 per quest or system, listed in `storages.lua` (the Almanac: 80000-80099); state that
+is not a Quest Log value goes in the KV store (`player:kv():scoped("lunaris-<quest>")`).
+
 ---
 
 ## 7. Status

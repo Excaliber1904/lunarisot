@@ -485,11 +485,15 @@ Real-Tibia restoration continues every week beside this (Track A P2/P3), and bot
 
 - **Storages:** real quests use the update blocks in `storages.lua` (the designs in `deploy/quests/` reserved
   44001-44061, 45163-45168, 47971-47977). **LunarisOT's own content gets its own documented block**, chosen in the
-  foundation chat after `tools/storage-check.php` and a database check prove it free (proposal: a `LunarisOT = {}`
-  table in a fresh 5-digit range, written down in storages.lua's header). New state that is not a quest-log value
+  foundation chat after `tools/storage-check.php` and a database check prove it free: **`Storage.LunarisOT`, keys
+  80000-84999** (Q0, 2026-10-05; written down in storages.lua's header; each quest or system takes the next free 100
+  keys and lists them there: the Almanac of the Dark Orders 80000-80099; Moon Hunts keeps its older 66100-66103). New state that is not a quest-log value
   goes in the KV store (`player:kv():scoped("lunaris-<quest>")`).
-- **Quest Log:** catalog modules `lib/core/quests/catalog/NNN_*.lua` (059 and up for new ones; mission ids NNN x 1000 +
-  n; Tibia Tales missions numbered without gaps); every mission value has a text (no "nil").
+- **Quest Log:** catalog modules `lib/core/quests/catalog/NNN_*.lua` (059 and up for new ones: Track A 059-099,
+  Track B 100-124); mission ids `59000 + (NNN - 59) x 100 + n` (n = 1-99; module 100 starts at 63101, module 124 may
+  use n up to 35). The client receives mission ids as 16-bit numbers (at most 65535), so the first rule, NNN x 1000 + n,
+  would overflow from module 066 (Q0, 2026-10-05); ids up to 58001 are taken (058 by Ravenous Madness, inside Tibia
+  Tales). Tibia Tales missions numbered without gaps; every mission value has a text (no "nil").
 - **One lib file per quest** (`lib/quests/<quest>.lua`, like `ancient_feud.lua`): stages, items, positions, messages,
   handlers; scripts in `scripts/quests/<quest>/`; zones with the Zone API; boss rooms with `BossLever`; chests through
   `startup/tables/chest.lua`; ids from `startup/README.md` ranges.
