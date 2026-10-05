@@ -1,0 +1,160 @@
+# The quest regression (Q0 quest foundation chat, 2026-10-05; deploy/quest-chats/BATCH-RULES.md): every quest walkthrough
+# test, one per run.ps1 call (the bot tests share "Bot Tester 1"), then a table: test, result, checks passed, time.
+# Each test's run.ps1 arguments come from its own header ("run.ps1 -Bots 1 -Seconds 90 af1_start", also the setup +
+# "@say ..." / "@use ..." + check form), so a new quest test only needs its header and a line in $Quests below.
+# Never pipe or redirect this script or run.ps1 (Canary inherits the pipe and the caller hangs): run it in a console, or
+# start it with Start-Process and output files. Results: logs\quest-regression-<stamp>\ (one file per call, summary.txt).
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\quest-regression.ps1 [-Only af,rm7_full,...] [-Full] [-Restart] [-List] [-NoSnapshot]
+# -Only: quest keys (af, rm, iod, gm, vdt, cs, other) or test names; -Full: only the whole-quest tests; -List: print the
+# plan and run nothing; -Restart: restart Canary first (announce it to the other chats before: BATCH-RULES "Sharing the
+# server") and run the tests that need a fresh server (af9_spawn_events, cs7_startup), which are skipped otherwise.
+# Before each call it waits while another chat's bot test runs (it counts setup\bot.php processes; command lines are
+# never printed: they hold passwords). Bot Tester 1 is recorded before and compared after (bot_snapshot.php).
+param([switch]$Restart, [string[]]$Only = @(), [switch]$Full, [switch]$List, [switch]$NoSnapshot)
+# (powershell -File passes "a,b" as one word)
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$php = "$repo\tools\php\php.exe"
+
+# The quests and their tests, in run order. Full = the whole-quest walkthrough; AfterRestart = only right after a restart.
+$Quests = [ordered]@{
+	'af'    = @{ Name = 'An Ancient Feud'; Tests = @('af1_start', 'af2_investigation', 'af3_rhargu', 'af4_ritual', 'af4_phrase_setup', 'af5_kills', 'af6_column', 'af6_heliodor', 'af7_end', 'af8_full', 'af10_boss_timer', 'af11_boss_kill', 'af12_skull_clock', 'af13_stump', 'af13_stump_setup', 'gv1_minis_timer', 'af9_spawn_events'); Full = @('af8_full'); AfterRestart = @('af9_spawn_events') }
+	'rm'    = @{ Name = 'Ravenous Madness'; Tests = @('rm1_hector', 'rm2_kills', 'rm3_doors', 'rm4_rewards', 'rm5_benjamin', 'rm6_spawns', 'rm7_full'); Full = @('rm7_full'); AfterRestart = @() }
+	'iod'   = @{ Name = 'Child of Destiny (Isle of Destiny)'; Tests = @('iod1_oracle', 'iod2_neill_tylius', 'iod3_shanoya_salbra', 'iod4_gate_seer', 'iod5_masters', 'iod6_cellars', 'iod7_kurt', 'iod8_level_ten', 'iod9_full'); Full = @('iod9_full'); AfterRestart = @() }
+	'gm'    = @{ Name = 'Goblin Merchant'; Tests = @('gm1_rafzan', 'gm2_tools', 'gm3_perfume', 'gm4_guards', 'gm5_kills', 'gm6_daily'); Full = @(); AfterRestart = @() }
+	'vdt'   = @{ Name = 'Venore Daily Tasks'; Tests = @('vdt1_norman', 'vdt2_maintenance', 'vdt3_pathfinder', 'vdt4_sabotage', 'vdt5_daily'); Full = @(); AfterRestart = @() }
+	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill'); Full = @(); AfterRestart = @('cs7_startup') }
+	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys'); Full = @(); AfterRestart = @() }
+}
+# arguments for tests whose header has no run.ps1 line
+$Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30') }
+
+# the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
+function Get-RunArgs([string]$test) {
+	$file = "$PSScriptRoot\$test.lua"
+	if (-not (Test-Path $file)) { throw "no test file $file" }
+	$header = @()
+	foreach ($line in (Get-Content $file -TotalCount 25)) {
+		if ($line -notmatch '^\s*--') { break }
+		$header += ($line -replace '^\s*--+\s?', '')
+	}
+	$text = $header -join ' '
+	$at = $text.IndexOf('run.ps1')
+	if ($at -lt 0) {
+		if ($Defaults.ContainsKey($test)) { return , (@($Defaults[$test]) + @($test)) }
+		throw "$test.lua: no run.ps1 line in its header and no default"
+	}
+	$rest = $text.Substring($at + 7)
+	$runArgs = @()
+	while ($true) {
+		$rest = $rest.TrimStart()
+		if ($rest -match '^-Restart\b') { $rest = $rest.Substring(8); continue } # quest-regression decides restarts
+		if ($rest -match '^(-Bots|-Seconds)\s+(\d+)') { $runArgs += $Matches[1], $Matches[2]; $rest = $rest.Substring($Matches[0].Length); continue }
+		if ($rest -match '^--\s') { $rest = $rest.Substring(2); continue }
+		if ($rest -match '^"([^"]*)"') { $runArgs += $Matches[1]; $rest = $rest.Substring($Matches[0].Length); continue }
+		if ($rest -match '^([a-z][a-z0-9_]*)' -and (Test-Path "$PSScriptRoot\$($Matches[1]).lua")) { $runArgs += $Matches[1]; $rest = $rest.Substring($Matches[0].Length); continue }
+		break
+	}
+	if (-not ($runArgs | Where-Object { $_ -eq $test })) { throw "$test.lua: its header's run.ps1 line does not name the test" }
+	return , $runArgs
+}
+
+function Test-Wanted([string]$key, [string]$test) {
+	if ($Full -and -not ($Quests[$key].Full -contains $test)) { return $false }
+	return $Only.Count -eq 0 -or $Only -contains $key -or $Only -contains $test
+}
+
+# another chat's bot test running? (count only)
+function Get-BotProcessCount {
+	return @(Get-CimInstance Win32_Process -Filter "Name = 'php.exe'" | Where-Object { $_.CommandLine -like '*setup\bot.php*' }).Count
+}
+function Wait-ForQuietServer {
+	for ($i = 0; ($n = Get-BotProcessCount) -gt 0; $i++) {
+		if ($i -ge 120) { throw "another test run kept $n bot process(es) busy for 20 minutes" }
+		if ($i % 6 -eq 0) { Write-Host "  waiting: another test run is going ($n bot process(es))" }
+		Start-Sleep 10
+	}
+}
+
+# the plan
+$plan = @()
+foreach ($key in $Quests.Keys) {
+	foreach ($test in $Quests[$key].Tests) {
+		if (-not (Test-Wanted $key $test)) { continue }
+		$after = $Quests[$key].AfterRestart -contains $test
+		$plan += [pscustomobject]@{ Key = $key; Test = $test; Args = (Get-RunArgs $test); AfterRestart = $after }
+	}
+}
+if ($Restart) {
+	# the fresh-server tests first, while the server is fresh
+	$plan = @($plan | Where-Object { $_.AfterRestart }) + @($plan | Where-Object { -not $_.AfterRestart })
+}
+function Get-Seconds($runArgs) {
+	$i = [array]::IndexOf(@($runArgs), '-Seconds')
+	if ($i -lt 0) { return 20 } # run.ps1's default
+	return [int]$runArgs[$i + 1]
+}
+$seconds = ($plan | Where-Object { $Restart -or -not $_.AfterRestart } | ForEach-Object { (Get-Seconds $_.Args) + 12 } | Measure-Object -Sum).Sum
+Write-Host ("Quest regression: {0} test call(s), about {1} minutes{2}" -f @($plan).Count, [math]::Ceiling($seconds / 60), $(if ($Restart) { ', Canary restarted first' } else { '' }))
+if ($List) {
+	foreach ($p in $plan) { Write-Host ("  {0,-6} {1,-24} run.ps1 {2}{3}" -f $p.Key, $p.Test, (($p.Args | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }) -join ' '), $(if ($p.AfterRestart -and -not $Restart) { '   (skipped: needs -Restart)' } else { '' })) }
+	return
+}
+
+$out = "$repo\logs\quest-regression-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+New-Item -ItemType Directory -Force $out | Out-Null
+$usesBot = @($plan | Where-Object { $_.Args -contains '-Bots' }).Count -gt 0 # @(): one [pscustomobject] has no .Count in PowerShell 5.1
+if ($usesBot -and -not $NoSnapshot) {
+	Wait-ForQuietServer
+	& $php "$PSScriptRoot\bot_snapshot.php" save "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-save.txt"
+}
+
+$rows = @()
+$first = $true
+foreach ($p in $plan) {
+	if ($p.AfterRestart -and -not $Restart) {
+		$rows += [pscustomobject]@{ Test = $p.Test; Result = 'SKIPPED'; Checks = '-'; Seconds = 0; Note = 'needs -Restart' }
+		continue
+	}
+	Wait-ForQuietServer
+	$runArgs = @($p.Args)
+	if ($Restart -and $first) { $runArgs = @('-Restart') + $runArgs }
+	$first = $false
+	$started = Get-Date
+	$proc = Start-Process powershell.exe -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"") + ($runArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } })) `
+		-RedirectStandardOutput "$out\$($p.Test).txt" -RedirectStandardError "$out\$($p.Test).err.txt" -WindowStyle Hidden -PassThru
+	$proc | Wait-Process
+	$took = [int]((Get-Date) - $started).TotalSeconds
+	$text = @(Get-Content "$out\$($p.Test).txt" -ErrorAction SilentlyContinue)
+	$names = @($runArgs | Where-Object { $_ -match '^[a-z][a-z0-9_]*$' -and (Test-Path "$PSScriptRoot\$_.lua") })
+	$passed = 0; $failed = 0; $done = 0
+	foreach ($n in $names) {
+		$d = $text | Select-String -SimpleMatch "[test $n] DONE " | Select-Object -Last 1
+		if ($d -and $d.Line -match 'DONE (\d+) passed, (\d+) failed') { $done++; $passed += [int]$Matches[1]; $failed += [int]$Matches[2] }
+	}
+	# Lua errors Canary logged meanwhile (a broken test fake can fail other scripts while the test passes)
+	$errors = @($text | Where-Object { $_ -cmatch '\[error\]|Lua Script Error' }).Count
+	$result = if ($done -lt $names.Count) { 'NO RESULT' } elseif ($failed -gt 0) { 'FAIL' } elseif ($errors -gt 0) { 'ERRORS' } else { 'PASS' }
+	$note = if ($errors -gt 0) { "$errors error line(s) in the server log" } else { '' }
+	$rows += [pscustomobject]@{ Test = $p.Test; Result = $result; Checks = "$passed/$($passed + $failed)"; Seconds = $took; Note = $note }
+	Write-Host ("  {0,-24} {1,-9} {2,9} {3,5} s {4}" -f $p.Test, $result, "$passed/$($passed + $failed)", $took, $note)
+	foreach ($f in ($text | Where-Object { $_ -cmatch '\] FAIL ' } | Select-Object -First 8)) { Write-Host ("      " + ($f -replace '^\[[^\]]+\] \[info\] ', '')) }
+}
+
+$summary = @(('Quest regression ' + (Get-Date -Format 'yyyy-MM-dd HH:mm')), '', ('{0,-24} {1,-9} {2,9} {3,7}  {4}' -f 'Test', 'Result', 'Checks', 'Time', 'Note'))
+foreach ($r in $rows) { $summary += ('{0,-24} {1,-9} {2,9} {3,5} s  {4}' -f $r.Test, $r.Result, $r.Checks, $r.Seconds, $r.Note) }
+$bad = @($rows | Where-Object { $_.Result -notin 'PASS', 'SKIPPED' })
+$summary += ''
+$summary += ('{0} passed, {1} not, {2} skipped' -f @($rows | Where-Object { $_.Result -eq 'PASS' }).Count, $bad.Count, @($rows | Where-Object { $_.Result -eq 'SKIPPED' }).Count)
+if ($usesBot -and -not $NoSnapshot) {
+	Start-Sleep 5 # the bot's last logout reaches the database
+	Wait-ForQuietServer
+	& $php "$PSScriptRoot\bot_snapshot.php" compare "$out\bot-before.json" 'Bot Tester 1' *> "$out\bot-snapshot-compare.txt"
+	$summary += ('Bot Tester 1 against its state before: {0} (bot-snapshot-compare.txt)' -f $(if ($LASTEXITCODE -eq 0) { 'unchanged' } else { 'CHANGED' }))
+}
+$summary | Set-Content "$out\summary.txt" -Encoding utf8
+Write-Host ''
+$summary | ForEach-Object { Write-Host $_ }
+Write-Host "Results in $out"
+if ($bad.Count -gt 0) { exit 1 }
