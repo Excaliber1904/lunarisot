@@ -1937,54 +1937,8 @@ ItemAction = {
 		},
 	},
 	-- The Ancient Tombs Quest
-	[40032] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33071, y = 32637, z = 15 },
-		},
-	},
-	[40033] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33074, y = 32633, z = 15 },
-		},
-	},
-	[40034] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33071, y = 32629, z = 15 },
-		},
-	},
-	[40035] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33077, y = 32625, z = 15 },
-		},
-	},
-	[40036] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33077, y = 32621, z = 15 },
-		},
-	},
-	[40037] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33071, y = 32617, z = 15 },
-		},
-	},
-	[40038] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33077, y = 32613, z = 15 },
-		},
-	},
-	[40039] = {
-		itemId = 2023,
-		itemPos = {
-			{ x = 33071, y = 32609, z = 15 },
-		},
-	},
+	-- TibiaOT (P0-E2, 2026-10-05): the action ids 40032-40039 of Dipthrah's eight riddle signs are gone: the riddle is
+	-- walked through the doors (the_ancient_tombs/movements_dipthrah_riddle_doors.lua), nothing uses the signs
 	[40040] = {
 		itemId = 2344,
 		itemPos = {

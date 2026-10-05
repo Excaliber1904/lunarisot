@@ -1,13 +1,14 @@
--- The Ancient Tombs Quest end to end (P0-E, 2026-10-05; the truth sheet deploy/quests/truth/the-ancient-tombs.md).
--- Bot Tester 1 goes through every step of the seven pharaohs and Ashmunrah through the quest's own handlers on the real
--- map items: the eight coal basins (a scarab coin with the bot on the flame), Thalas' eight shared levers, his poison
--- tile and the Cobra, Dipthrah's levers, door riddle and room, Mahrdis' room, Vashresamun's instruments, Morguthis'
--- seven blue flames, Omruc's maze and rooms, Rahemos' hats (math.random fixed for the test), each pharaoh's pass item
--- (a 100% drop) on his forcefield to his own treasure room, each sarcophagus once, Ashmunrah's six levers (each player
--- all six) and the helmet table: the seven pieces make the Helmet of the Ancients, a small ruby enchants it. The
--- teleports into the tombs are recorded, not done (the bot never stands among pharaohs); it stands on a coal basin's
--- flame and beside the Cobra for one step each. Puts back: every quest storage, the items, the levers, the poison tile,
--- the counter, its place, health and poison.
+-- The Ancient Tombs Quest end to end (P0-E, 2026-10-05; P0-E2 the same day: the rules of the sources; the truth sheet
+-- deploy/quests/truth/the-ancient-tombs.md, the details in p0e2_tombs.lua). Bot Tester 1 goes through every step of the
+-- seven pharaohs and Ashmunrah through the quest's own handlers on the real map items: the eight coal basins (a scarab
+-- coin with the bot on the flame), Thalas' eight shared levers, his poison tile (the mark) and the Cobra, Dipthrah's
+-- eleven levers, the eight right doors walked and his room, Mahrdis' room, Vashresamun's instruments, Morguthis' seven
+-- blue flames, Omruc's maze and rooms, Rahemos' hats (math.random fixed for the test) and his door, each pharaoh's pass
+-- item (a 100% drop) on his forcefield to his own treasure room, each sarcophagus once, Ashmunrah's six shared levers
+-- (back after each player) and the helmet table: the seven pieces make the Helmet of the Ancients, used on a small ruby
+-- it is enchanted. The teleports into the tombs are recorded, not done (the bot never stands among pharaohs); it stands
+-- on a coal basin's flame and beside the Cobra for one step each. Puts back: every quest storage and KV key, the items,
+-- the levers, the poison tile, the doors, the counter, its place, health, poison and Hidden Powers.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 1 -Seconds 200 tombs_full
 local QW = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/qw_lib.lua")
 local S = Storage.Quest.U7_4.TheAncientTombs
@@ -247,29 +248,28 @@ local steps = {
 	end),
 	{ npc = "Cobra", say = "hi", expect = "Begone! Hissssss! You bear not the mark of the cobra!" },
 
-	-- Dipthrah: shared levers, the door riddle, his room
+	-- Dipthrah: eleven shared levers, the door riddle walked, his room
 	act("Dipthrah's levers, doors and room", function(t, bot)
-		pullLevers(t, bot, T.DIPTHRAH, 6)
+		pullLevers(t, bot, T.DIPTHRAH, 10)
 		local went = stepIn(t, bot, "movements_enter_diprath_teleport_switche_done.lua", Position(33083, 32569, 13), 50137)
-		t.check(#went == 1 and went[1] == Position(33083, 32570, 13), "six levers right: the teleport sends back")
-		pullLevers(t, bot, T.DIPTHRAH, 7)
+		t.check(#went == 1 and went[1] == Position(33083, 32570, 13), "ten of eleven levers right: the teleport sends back")
+		pullLevers(t, bot, T.DIPTHRAH, 11)
 		went = stepIn(t, bot, "movements_enter_diprath_teleport_switche_done.lua", Position(33083, 32569, 13), 50137)
-		t.check(#went == 1 and went[1] == Position(33083, 32568, 14) and storage(bot, "DiphtrahsTreasure") == 2, "seven right: through (DiphtrahsTreasure 2)")
+		t.check(#went == 1 and went[1] == Position(33083, 32568, 14) and storage(bot, "DiphtrahsTreasure") == 2, "all eleven right: through (DiphtrahsTreasure 2)")
 		leversOff(T.DIPTHRAH)
 		went = stepIn(t, bot, "movements_enter_diprath_room.lua", Position(33073, 32603, 15), 40083)
 		t.check(#went == 1 and went[1] ~= Position(33092, 32590, 15), "the room without the door riddle: sent back")
-		local signs = { { 40032, Position(33071, 32637, 15) }, { 40033, Position(33074, 32633, 15) }, { 40034, Position(33071, 32629, 15) }, { 40035, Position(33077, 32625, 15) }, { 40036, Position(33077, 32621, 15) }, { 40037, Position(33071, 32617, 15) }, { 40038, Position(33077, 32613, 15) }, { 40039, Position(33071, 32609, 15) } }
-		local handler = captured(t, "actions_dipthrah_signs_doors.lua")
-		local second = Tile(signs[2][2]):getItemById(2023)
-		handler.onUse(bot, second, signs[2][2], nil, signs[2][2], false)
-		t.check(storage(bot, "Diprath_sign2") ~= 1, "the second door first: no step")
-		for _, sign in ipairs(signs) do
-			local item = Tile(sign[2]):getItemById(2023)
-			if t.check(item ~= nil and item:getActionId() == sign[1], "door sign " .. sign[1] .. " is there") then
-				handler.onUse(bot, item, sign[2], nil, sign[2], false)
+		local doors = captured(t, "movements_dipthrah_riddle_doors.lua")
+		local D = T.DOORS
+		doors.onStepIn(bot, nil, Position(D.walls[2].x, D.walls[2].y, D.z), Position(D.walls[2].x, D.walls[2].y + 1, D.z))
+		t.check(storage(bot, "Diprath_sign2") ~= 1, "the second wall's right door first: no step")
+		for _, wall in ipairs(D.walls) do
+			local door = Tile(Position(wall.x, wall.y, D.z))
+			if t.check(door and (door:getItemById(D.door) or door:getItemById(D.door + 1)) ~= nil, "the right door at " .. wall.x .. "," .. wall.y .. " opens like the others") then
+				doors.onStepIn(bot, nil, Position(wall.x, wall.y, D.z), Position(wall.x, wall.y + 1, D.z))
 			end
 		end
-		t.check(storage(bot, "Diprath_sign8") == 1, "the eight doors in their order")
+		t.check(storage(bot, "Diprath_sign8") == 1, "the eight right doors walked in their order")
 		went = stepIn(t, bot, "movements_enter_diprath_room.lua", Position(33073, 32603, 15), 40083)
 		t.check(#went == 1 and went[1] == Position(33092, 32590, 15), "then the room")
 	end),
@@ -369,7 +369,17 @@ local steps = {
 			handler.onUse(bot, lever, leverPos, nil, leverPos, false)
 		end)
 		math.random = realRandom
-		t.check(said[1] == "You found the carrot! The door is open!" and Tile(HAT_DOOR):getItemById(1663) ~= nil, "the carrot: the door opens")
+		t.check(said[1] == "You found the carrot! The door is open!" and storage(bot, "RahemosHatsDoor") == 1, "the carrot: the door's key (RahemosHatsDoor 1)")
+		local door = Tile(HAT_DOOR):getItemById(1662)
+		local questDoor = t.capture("data/scripts/actions/doors/quest_door.lua")[1]
+		went = withoutTeleports(bot, function()
+			questDoor.onUse(bot, door, HAT_DOOR, nil, HAT_DOOR, false)
+		end)
+		t.check(Tile(HAT_DOOR):getItemById(1663) ~= nil and #went == 1 and went[1] == HAT_DOOR, "the door opens for the carrot's finder")
+		local open = Tile(HAT_DOOR):getItemById(1663)
+		if open then
+			open:transform(1662)
+		end
 		went = stepIn(t, bot, "movements_enter_rahemos_room.lua", Position(33120, 32811, 15), 40089)
 		t.check(#went == 1 and went[1] == Position(33086, 32781, 14), "Rahemos' room")
 	end),
@@ -410,7 +420,7 @@ local steps = {
 		end
 	end),
 
-	-- Ashmunrah: each player pulls all six levers; the helmet table
+	-- Ashmunrah: six shared levers, back after each player who passes; the helmet table
 	act("Ashmunrah's levers", function(t, bot)
 		pullLevers(t, bot, T.ASHMUNRAH, 5)
 		local went = stepIn(t, bot, "movements_enter_ashmunrah_teleport_switche_done.lua", Position(33179, 32890, 11), 50138)
@@ -418,10 +428,14 @@ local steps = {
 		pullLevers(t, bot, T.ASHMUNRAH, 6)
 		went = stepIn(t, bot, "movements_enter_ashmunrah_teleport_switche_done.lua", Position(33179, 32890, 11), 50138)
 		t.check(#went == 1 and went[1] == Position(33198, 32885, 11), "all six: to the treasure room")
-		-- the levers stay usable for the next player (they flip back and forth)
+		t.check(T.leversOn(T.ASHMUNRAH) == 0, "the teleport took one player: the six levers are back for the next one")
+		went = stepIn(t, bot, "movements_enter_ashmunrah_teleport_switche_done.lua", Position(33179, 32890, 11), 50138)
+		t.check(#went == 1 and went[1] == Position(33179, 32891, 11), "the next player must pull them again")
+		-- a lever flips back and forth
 		local handler = captured(t, "actions_active_teleport_switches.lua")
-		local lever = leverItem(T.ASHMUNRAH.levers[1])
-		t.check(lever:getId() == 2773 and handler.onUse(bot, lever, T.ASHMUNRAH.levers[1], nil, T.ASHMUNRAH.levers[1], false) and leverItem(T.ASHMUNRAH.levers[1]):getId() == 2772, "a pulled lever flips back for the next player")
+		local first = T.ASHMUNRAH.levers[1]
+		handler.onUse(bot, leverItem(first), first, nil, first, false)
+		t.check(leverItem(first):getId() == 2773 and handler.onUse(bot, leverItem(first), first, nil, first, false) and leverItem(first):getId() == 2772, "a lever pulled twice is back")
 		leversOff(T.ASHMUNRAH)
 	end),
 	act("the Helmet of the Ancients", function(t, bot)
@@ -441,9 +455,13 @@ local steps = {
 			left = left + (Tile(COUNTER):getItemById(id) and 1 or 0)
 		end
 		t.check(Tile(COUNTER):getItemById(3229) ~= nil and left == 0, "the seven pieces make the Helmet of the Ancients")
-		Game.createItem(3030, 1, COUNTER)
+		local ruby = Game.createItem(3030, 1, COUNTER)
+		t.check(Tile(COUNTER):getItemById(3230) == nil, "a small ruby laid beside it does nothing")
+		local helmet = Tile(COUNTER):getItemById(3229)
+		saved.hiddenPowers = bot:hasAchievement("Hidden Powers")
+		t.capture("data-otservbr-global/scripts/quests/the_ancient_tombs/actions_helmet_enchant.lua")[1].onUse(bot, helmet, COUNTER, ruby, COUNTER, false)
 		local enchanted = Tile(COUNTER):getItemById(3230)
-		t.check(enchanted ~= nil and Tile(COUNTER):getItemById(3030) == nil, "a small ruby enchants it")
+		t.check(enchanted ~= nil and Tile(COUNTER):getItemById(3030) == nil and bot:hasAchievement("Hidden Powers"), "used on a small ruby it is enchanted (Hidden Powers)")
 		for _, id in ipairs({ 3229, 3230, 3030 }) do
 			local item = Tile(COUNTER):getItemById(id)
 			if item then
@@ -479,7 +497,11 @@ return function(t)
 		npcs = { Cobra = COBRA },
 		steps = steps,
 		setup = function(t, bot)
-			saved = { storages = {}, items = {}, home = bot:getPosition() }
+			saved = { storages = {}, items = {}, home = bot:getPosition(), kv = {} }
+			local kv = bot:kv():scoped("the-ancient-tombs")
+			for _, key in ipairs({ "poem-read", "cobra-mark" }) do
+				saved.kv[key] = kv:get(key)
+			end
 			for _, key in ipairs(KEYS) do
 				saved.storages[key] = bot:getStorageValue(key)
 				bot:setStorageValue(key, -1)
@@ -497,6 +519,17 @@ return function(t)
 			end
 			for key, value in pairs(saved.storages) do
 				bot:setStorageValue(key, value)
+			end
+			local kv = bot:kv():scoped("the-ancient-tombs")
+			for _, key in ipairs({ "poem-read", "cobra-mark" }) do
+				if saved.kv[key] == nil then
+					kv:remove(key)
+				else
+					kv:set(key, saved.kv[key])
+				end
+			end
+			if saved.hiddenPowers == false and bot:hasAchievement("Hidden Powers") then
+				bot:removeAchievement("Hidden Powers")
 			end
 			for id, count in pairs(saved.items) do
 				local now = bot:getItemCount(id)

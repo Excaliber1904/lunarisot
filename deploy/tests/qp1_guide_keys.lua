@@ -71,6 +71,7 @@ return function(t)
 		end
 	end
 	file:close()
-	t.check(sections == 5 and checked >= 40, string.format("five quests' tables read, %d keys checked", checked))
+	-- at least the first five quests' sections (P0-E added In Service of Yalahar and The Ancient Tombs: 7 on 2026-10-05)
+	t.check(sections >= 5 and checked >= 40, string.format("%d quests' tables read, %d keys checked", sections, checked))
 	t.done()
 end

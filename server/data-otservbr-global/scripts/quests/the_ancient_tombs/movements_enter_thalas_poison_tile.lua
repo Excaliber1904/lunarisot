@@ -8,6 +8,8 @@ condition:setParameter(CONDITION_PARAM_FORCEUPDATE, true)
 
 local enterThalasPoisonTile = MoveEvent()
 
+-- TibiaOT (P0-E2, 2026-10-05): the tile's poison is the mark of the cobra (TheAncientTombs.markCobra): only it lets the
+-- Cobra (npc/cobra.lua) send the player on. The tile turns back when left (data/scripts/movements/special_tiles.lua).
 function enterThalasPoisonTile.onStepIn(creature, item, position, fromPosition)
 	local player = creature:getPlayer()
 	if not player then
@@ -16,6 +18,7 @@ function enterThalasPoisonTile.onStepIn(creature, item, position, fromPosition)
 
 	player:getPosition():sendMagicEffect(CONST_ME_GREEN_RINGS)
 	player:addCondition(condition)
+	TheAncientTombs.markCobra(player)
 	item:transform(420)
 	return true
 end

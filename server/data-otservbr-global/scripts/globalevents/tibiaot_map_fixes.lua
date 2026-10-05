@@ -133,6 +133,89 @@ local function fixSarcophagus(fix)
 	return "set"
 end
 
+-- The Ancient Tombs (P0-E2, 2026-10-05; the rules and sources in lib/quests/the_ancient_tombs.lua). Each fix checks the
+-- item it changes first and is logged when the map differs, so a later map change is never overwritten:
+-- - Omruc's treasure room (beside his tomb, the Peninsula Tomb) had its exit to the Shadow Tomb's entrance; it now leads
+--   where Omruc's own exit forcefield does (movements_tomb_teleport.lua, 33025,32868,8), as every other treasure room's.
+-- - Dipthrah's riddle: the eight right doors were locked (1653) and only their signs had words.
+-- - Rahemos' door is a quest door keyed to the carrot's storage (its action id was the hats' 12107).
+-- - The poem "Ancient Tombs" (Poet Laureate) gets its action id.
+local TOMB_EXITS = {
+	{ pos = Position(33187, 33015, 14), from = Position(33250, 32832, 8), to = Position(33025, 32868, 8) }, -- Omruc
+}
+
+local function fixTombs()
+	local T = TheAncientTombs
+	local done, skipped = 0, 0
+	local function skip(what, pos)
+		skipped = skipped + 1
+		logger.warn("[TibiaOT] Map fixes: the Ancient Tombs {} at {} is not as expected, left as it is", what, pos:toString())
+	end
+	for _, fix in ipairs(TOMB_EXITS) do
+		local tile = Tile(fix.pos)
+		local item = tile and tile:getItemById(1949)
+		local teleport = item and Teleport(item:getUniqueId())
+		if teleport and teleport:getDestination() == fix.from then
+			teleport:setDestination(fix.to)
+			done = done + 1
+		elseif not (teleport and teleport:getDestination() == fix.to) then
+			skip("treasure-room exit", fix.pos)
+		end
+	end
+	local D = T.DOORS
+	for _, wall in ipairs(D.walls) do
+		local decoy = 0
+		for _, x in ipairs(D.xs) do
+			local doorPos = Position(x, wall.y, D.z)
+			local doorTile = Tile(doorPos)
+			if x == wall.x then
+				local locked = doorTile and doorTile:getItemById(D.lockedDoor)
+				if locked then
+					locked:transform(D.door)
+					done = done + 1
+				elseif not (doorTile and (doorTile:getItemById(D.door) or doorTile:getItemById(D.door + 1))) then
+					skip("riddle door", doorPos)
+				end
+			else
+				decoy = decoy + 1
+				local signPos = Position(x + 1, wall.y, D.z)
+				local signTile = Tile(signPos)
+				local sign = signTile and signTile:getItemById(D.sign)
+				if sign and (sign:getAttribute(ITEM_ATTRIBUTE_TEXT) or "") == "" then
+					sign:setAttribute(ITEM_ATTRIBUTE_TEXT, wall.decoys[decoy])
+					done = done + 1
+				elseif not sign then
+					skip("riddle sign", signPos)
+				end
+			end
+		end
+	end
+	local doorTile = Tile(T.RAHEMOS_DOOR.pos)
+	local door = doorTile and doorTile:getItemById(1662)
+	if door and door:getActionId() == 12107 then
+		door:setActionId(T.RAHEMOS_DOOR.key)
+		done = done + 1
+	elseif not (door and door:getActionId() == T.RAHEMOS_DOOR.key) then
+		skip("Rahemos door", T.RAHEMOS_DOOR.pos)
+	end
+	local book
+	local caseTile = Tile(T.POEM_BOOK.pos)
+	local bookcase = caseTile and caseTile:getItemById(T.POEM_BOOK.bookcase)
+	for _, item in ipairs(bookcase and bookcase:isContainer() and Container(bookcase.uid):getItems() or {}) do
+		local text = item:getAttribute(ITEM_ATTRIBUTE_TEXT) or ""
+		if item:getId() == T.POEM_BOOK.book and text:sub(1, #T.POEM_BOOK.starts) == T.POEM_BOOK.starts then
+			book = item
+		end
+	end
+	if book and book:getActionId() ~= T.POEM_AID then
+		book:setActionId(T.POEM_AID)
+		done = done + 1
+	elseif not book then
+		skip("poem book", T.POEM_BOOK.pos)
+	end
+	logger.info("[TibiaOT] Map fixes: Ancient Tombs {} change(s) for the exits, Dipthrah's riddle, Rahemos' door and the poem ({} not as expected)", done, skipped)
+end
+
 local mapFixes = GlobalEvent("TibiaOTMapFixes")
 
 function mapFixes.onStartup()
@@ -179,6 +262,7 @@ function mapFixes.onStartup()
 		end
 	end
 	logger.info("[TibiaOT] Map fixes: Ancient Tombs {} sarcophagus piece(s) set to their own pharaoh ({} already were)", tombs.set, tombs.done)
+	fixTombs()
 	return true
 end
 

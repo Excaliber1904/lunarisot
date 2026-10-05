@@ -22,6 +22,7 @@
 //
 // Extra modes (environment variables):
 //	FIND=id,id       print every position of these item ids
+//	TEXTFIND=words   print every item whose text (a book's, a sign's) contains these words
 //	DUMP=x,y,z;...   print the items on these tiles
 //	DUMPBOX=x1,y1,x2,y2,z1[,z2]  print the items on every tile of that box and exit
 //	BOX=x1,y1,x2,y2,z  print a walkability map of that box ('.' walkable, '#' blocked, ' ' no tile) and exit
@@ -235,6 +236,7 @@ type otbm struct {
 	tileCount  int
 	houseTiles int
 	header     map[int]string // MAP_DATA attributes: 1 description, 11 monster file, 13 house file, 23 npc file, 24 zone file
+	inside     *pos           // while reading a container's contents: the tile it stands on
 }
 
 func readU16(b []byte, i int) int { return int(binary.LittleEndian.Uint16(b[i:])) }
@@ -299,10 +301,17 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 		}
 		me = &t
 	case 6: // ITEM
-		if cur != nil && len(data) >= 2 {
+		if len(data) >= 2 {
 			id := uint16(readU16(data, 0))
-			m.addItem(*cur, id)
-			m.itemAttrs(*cur, id, data[2:])
+			if cur != nil {
+				m.addItem(*cur, id)
+				m.itemAttrs(*cur, id, data[2:], false)
+			} else if m.inside != nil { // inside a container on the map: only for DUMP/DUMPBOX and TEXTFIND
+				if (dumpTiles[*m.inside] || inDumpBox(*m.inside)) && strings.HasSuffix(m.file, "otservbr.otbm") {
+					fmt.Printf("TILE %s   inside: item %d\n", *m.inside, id)
+				}
+				m.itemAttrs(*m.inside, id, data[2:], true)
+			}
 		}
 	case 13: // TOWN
 		if len(data) >= 6 {
@@ -324,12 +333,19 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 	if me != nil {
 		child = me
 	}
+	outer := typ == 6 && cur != nil // a container on a tile: its contents (any depth) belong to that tile
+	if outer {
+		m.inside = cur
+	}
 	for m.buf[p] == nodeStart {
 		if typ == 6 {
 			p = m.node(p, ax, ay, az, nil) // container contents
 		} else {
 			p = m.node(p, ax, ay, az, child)
 		}
+	}
+	if outer {
+		m.inside = nil
 	}
 	if m.buf[p] != nodeEnd {
 		panic(fmt.Sprintf("%s: expected node end at %d", m.file, p))
@@ -339,6 +355,7 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 
 var (
 	findIDs   = map[uint16]bool{}
+	textFind  = os.Getenv("TEXTFIND") // print every item whose text contains this
 	dumpTiles = map[pos]bool{}
 	dumpBox   []int // x1,y1,x2,y2,z1,z2 (DUMPBOX)
 )
@@ -365,7 +382,7 @@ func (m *otbm) addItem(t pos, id uint16) {
 	m.tiles.set(t.x, t.y, t.z, v)
 }
 
-func (m *otbm) itemAttrs(at pos, id uint16, d []byte) {
+func (m *otbm) itemAttrs(at pos, id uint16, d []byte, content bool) {
 	var aid, uid uint16
 	for i := 0; i < len(d); {
 		attr := d[i]
@@ -378,9 +395,16 @@ func (m *otbm) itemAttrs(at pos, id uint16, d []byte) {
 			uid = uint16(readU16(d, i))
 			i += 2
 		case 8:
-			m.teleports = append(m.teleports, teleport{id, at, pos{readU16(d, i), readU16(d, i+2), int(d[i+4])}, m.file})
+			if !content {
+				m.teleports = append(m.teleports, teleport{id, at, pos{readU16(d, i), readU16(d, i+2), int(d[i+4])}, m.file})
+			}
 			i += 5
 		case 1, 6, 7, 19: // strings
+			if attr == 6 && textFind != "" && i+2+readU16(d, i) <= len(d) { // TEXTFIND: an item's text
+				if s := string(d[i+2 : i+2+readU16(d, i)]); strings.Contains(s, textFind) {
+					fmt.Printf("TEXT item %d at %s in %s: %.80q\n", id, at, filepath.Base(m.file), s)
+				}
+			}
 			i += 2 + readU16(d, i)
 		case 10, 22:
 			i += 2
@@ -392,7 +416,7 @@ func (m *otbm) itemAttrs(at pos, id uint16, d []byte) {
 			i = len(d)
 		}
 	}
-	if aid != 0 || uid != 0 {
+	if !content && (aid != 0 || uid != 0) {
 		m.ids = append(m.ids, idItem{id, at, aid, uid})
 	}
 }

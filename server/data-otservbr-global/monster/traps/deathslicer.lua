@@ -61,9 +61,13 @@ monster.voices = {
 
 monster.loot = {}
 
+-- TibiaOT (P0-E2, 2026-10-05): TibiaWiki "Deathslicer" (rev 896599): Melee 0-500, Energy Berserk 200-400 on the 3x3
+-- around it (radius 3 here; radius 2 was the cross only), Red Shimmering Beam 100-200 energy over 5 squares (missing).
+-- The beam's interval and chance are ours (no source).
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -500 },
-	{ name = "combat", interval = 2000, chance = 25, type = COMBAT_ENERGYDAMAGE, minDamage = -200, maxDamage = -400, radius = 2, effect = CONST_ME_BLOCKHIT, target = false },
+	{ name = "combat", interval = 2000, chance = 25, type = COMBAT_ENERGYDAMAGE, minDamage = -200, maxDamage = -400, radius = 3, effect = CONST_ME_BLOCKHIT, target = false },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_ENERGYDAMAGE, minDamage = -100, maxDamage = -200, length = 5, spread = 0, effect = CONST_ME_MAGIC_RED, target = false },
 }
 
 monster.defenses = {

@@ -93,14 +93,10 @@ function gems.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks, setFlag(player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks), 4))
 		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.IvoryMask, 1)
 		return true
-		-- Enchanted helmet of the ancients
-	elseif player:getItemCount(3030) >= 1 and target.itemid == 3229 then
-		target:transform(3230)
-		target:decay()
-		item:remove(1)
-		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
-		toPosition:sendMagicEffect(CONST_ME_MAGIC_RED)
-		return true
+		-- Enchanted helmet of the ancients (TibiaOT P0-E2: only a small ruby, and with the achievement;
+		-- TheAncientTombs.enchantHelmet in lib/quests/the_ancient_tombs.lua)
+	elseif item.itemid == 3030 and target.itemid == 3229 then
+		return TheAncientTombs.enchantHelmet(player, target, item, toPosition)
 	end
 
 	-- Gems teleport to feyrist

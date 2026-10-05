@@ -1,6 +1,7 @@
--- Ashmunrah's teleport to the treasure room (uid 50138): for a player who has pulled all six levers once
--- (TheAncientTombs.ashmunrahDone; TibiaOT P0-E, 2026-10-05: five pulls were enough, and a pulled lever stayed locked
--- for 20 minutes, so the team's next player could not pull it).
+-- Ashmunrah's teleport to the treasure room (uid 50138): with all six levers turned right it takes one player and the
+-- levers go back, so the next member of the team pulls them again ("This must be done for each member of your team
+-- once", TibiaWiki; TheAncientTombs.ashmunrahOpen/ashmunrahPassed). TibiaOT P0-E2, 2026-10-05: P0-E kept each player's
+-- own pulls; OTServBR let five pulls through and locked a pulled lever for 20 minutes.
 local enterAshmunrahTeleport = MoveEvent()
 
 function enterAshmunrahTeleport.onStepIn(creature, item, position, fromPosition)
@@ -9,12 +10,13 @@ function enterAshmunrahTeleport.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	if not TheAncientTombs.ashmunrahDone(player) then
+	if not TheAncientTombs.ashmunrahOpen() then
 		player:teleportTo(fromPosition, true)
 		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
 		return true
 	end
 
+	TheAncientTombs.ashmunrahPassed()
 	local destination = Position(33198, 32885, 11)
 	player:teleportTo(destination)
 	destination:sendMagicEffect(CONST_ME_TELEPORT)

@@ -12,22 +12,11 @@ local helmetIds = {
 	3227, -- helmet piece (Rahemos)
 }
 
+-- TibiaOT (P0-E2, 2026-10-05): a small ruby laid on the table no longer enchants a helmet lying there (OTServBR's own
+-- way, not in any source, and without the achievement): the helmet is used on a small ruby (actions_helmet_enchant.lua).
 local craftHelmet = MoveEvent()
 
 function craftHelmet.onAddItem(moveitem, tileitem, position)
-	if moveitem.itemid == 3030 then
-		local tile = Tile(position):getItemById(3229)
-		if not tile then
-			return true
-		end
-
-		tile:transform(3230)
-		tile:decay()
-		position:sendMagicEffect(CONST_ME_FIREAREA)
-		Item(moveitem.uid):remove(1)
-		return true
-	end
-
 	if not table.contains(helmetIds, moveitem.itemid) then
 		return true
 	end

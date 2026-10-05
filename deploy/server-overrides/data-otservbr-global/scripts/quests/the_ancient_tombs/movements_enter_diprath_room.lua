@@ -8,7 +8,8 @@ function movements_enter_diprath_room.onStepIn(creature, item, position, fromPos
 
 	local destination = Position(33092, 32590, 15)
 
-	-- TibiaOT (P0-E, 2026-10-05): both the lever teleport and the door riddle are needed ("and" let either one through)
+	-- TibiaOT (P0-E, 2026-10-05): both the lever teleport and the door riddle are needed ("and" let either one through);
+	-- P0-E2: the riddle is walked through its eight right doors (movements_dipthrah_riddle_doors.lua sets Diprath_sign1-8)
 	if player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.DiprathSwitchesGlobalStorage) < 7 or player:getStorageValue(Storage.Quest.U7_4.TheAncientTombs.Diprath_sign8) ~= 1 then
 		player:teleportTo(fromPosition, true)
 		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)

@@ -1,0 +1,4 @@
+-- TibiaOT (P0-E2, 2026-10-05): empty on purpose. OTServBR's Dipthrah riddle had the player USE the eight signs beside
+-- the right doors (action ids 40032-40039, Diprath_sign1-8); in the real game the player walks through the doors
+-- (TibiaWiki: "Go through the doors listed below"). The riddle is now movements_dipthrah_riddle_doors.lua. The file
+-- stays (empty) so the stock version never comes back over it on an install.

@@ -52,7 +52,9 @@ local function greetCallback(npc, creature)
 	local player = Player(creature)
 	local playerId = player:getId()
 
-	if player:getCondition(CONDITION_POISON) then
+	-- TibiaOT (P0-E2, 2026-10-05): the poison of Thalas' stone tile, not any poison (TheAncientTombs.cobraMarked)
+	if TheAncientTombs.cobraMarked(player) then
+		TheAncientTombs.useCobraMark(player)
 		player:sendTextMessage(MESSAGE_GAME_HIGHLIGHT, "Venture the path of decay!")
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		player:teleportTo(Position(33396, 32836, 14))

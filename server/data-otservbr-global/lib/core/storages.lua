@@ -507,6 +507,7 @@ Storage = {
 				Diprath_sign6 = 40426,
 				Diprath_sign7 = 40427,
 				Diprath_sign8 = 40428,
+				RahemosHatsDoor = 40447, -- TibiaOT (P0-E2): the carrot under Rahemos' hats opens his door (quest door key)
 			},
 			DjinnWar = {
 				Factions = 40429,

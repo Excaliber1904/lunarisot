@@ -26,15 +26,17 @@ local quest = {
 			},
 		},
 		[3] = {
-			name = "Diphtrah's Treasure",
+			-- TibiaOT (P0-E2, 2026-10-05): the pharaoh's name (was "Diphtrah"); [2] described OTServBR's signs, [3] said
+			-- nothing (no source has the real texts: ours, in the other missions' manner)
+			name = "Dipthrah's Treasure",
 			storageId = Storage.Quest.U7_4.TheAncientTombs.DiphtrahsTreasure,
 			missionId = 10212,
 			startValue = 1,
 			endValue = 3,
 			states = {
 				[1] = "Now you need to pull all 11 levers to be able to continue.",
-				[2] = "Now you need to use all the plaques before accessing Diphtrah's room.",
-				[3] = "Congratulations, this step has been completed.",
+				[2] = "Now you need to walk through the right doors before accessing Dipthrah's room.",
+				[3] = "You defeated Dipthrah and received a Damaged Helmet.",
 			},
 		},
 		[4] = {
@@ -67,7 +69,7 @@ local quest = {
 			startValue = 1,
 			endValue = 2,
 			states = {
-				[1] = "Now you need to go over the blue fireworks on the path.",
+				[1] = "Now you need to step into each of the seven blue flames in the maze.", -- TibiaOT (P0-E2): was "blue fireworks"
 				[2] = "You defeated Morguthis and received a Right Horn.",
 			},
 		},

@@ -1,4 +1,5 @@
 check	key	pointer	note
+dead-aid	12126	P0-E2: set at startup on the poem book inside the Great Pyramid's bookcase (tibiaot_map_fixes.lua fixTombs; p0e2_tombs)	aid 12126 is registered in data-otservbr-global/scripts/quests/the_ancient_tombs/actions_poem_book.lua but no item on a map has it
 dead-aid	12441	register: The Lost Brother Quest (P2-B2)	aid 12441 is registered in data-otservbr-global/scripts/quests/the_lost_brother/actions_asura_mirror.lua but no item on a map has it
 dead-aid	13400	register: Oramond Quest (P1-G1); Rathleton Quest (P1-G1)	aid 13400 is registered in data-otservbr-global/scripts/movements/oramond/oramond_movements.lua but no item on a map has it
 dead-aid	13401	register: Oramond Quest (P1-G1); Rathleton Quest (P1-G1)	aid 13401 is registered in data-otservbr-global/scripts/movements/oramond/oramond_movements.lua but no item on a map has it
