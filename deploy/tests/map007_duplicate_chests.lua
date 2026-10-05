@@ -1,7 +1,7 @@
 -- MAP-007: Captain Iglues' treasure and the second Minotaur Hell chest (Rookgaard) are quest chests again (their table
 -- entries had duplicate keys and were replaced by the next entry).
 local CHESTS = {
-	{ name = "Captain Iglues' treasure", pos = Position(32039, 32121, 13), id = 2472, uid = 5028, quest = "captainIglues", reward = 3579 },
+	{ name = "Captain Iglues' treasure", pos = Position(32039, 32121, 13), id = 2472, uid = 5028, quest = "captainIglues", reward = 3579, count = 2 },
 	{ name = "Minotaur Hell bag chest", pos = Position(32127, 32065, 12), id = 2473, uid = 5029, quest = "minohell2", reward = 2853 },
 	{ name = "Combat Knife chest (kept 6117)", pos = Position(32102, 32235, 8), id = 2473, uid = 6117 },
 	{ name = "Minotaur Hell sword chest (kept 6121)", pos = Position(32124, 32064, 12), id = 2473, uid = 6121 },
@@ -18,7 +18,7 @@ return function(t)
 			kv:remove("completed")
 			local before = t.player:getItemCount(c.reward)
 			rewards.onUse(t.player, chest, c.pos, nil, c.pos)
-			t.check(t.player:getItemCount(c.reward) == before + 1, c.name .. " gives its reward")
+			t.check(t.player:getItemCount(c.reward) == before + (c.count or 1), c.name .. " gives its reward")
 			t.player:removeItem(c.reward, t.player:getItemCount(c.reward) - before)
 			if done then
 				kv:set("completed", done)

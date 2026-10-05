@@ -1183,7 +1183,7 @@ ChestUnique = {
 		useKV = true,
 		itemId = 2472,
 		itemPos = { x = 32039, y = 32121, z = 13 },
-		reward = { { 3579, 1 } }, -- 2x Salmon
+		reward = { { 3579, 2 } }, -- 2 salmon (TibiaWiki; it gave 1 until 2026-10-05)
 		questName = "captainIglues",
 	},
 	-- Combat Knife Quest

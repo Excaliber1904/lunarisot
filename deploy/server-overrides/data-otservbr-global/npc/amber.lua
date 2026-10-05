@@ -372,7 +372,7 @@ keywordHandler:addAliasKeyword({ "language" })
 -- Food (Salmon)
 keywordHandler:addKeyword({ "food" }, StdModule.say, {
 	npcHandler = npcHandler,
-	text = "My favorite dish is {salmon}. Oh please, bring me some.",
+	text = "My favourite dish is {salmon}. Oh please, bring me some.",
 })
 local salmonKeyword = keywordHandler:addKeyword({ "salmon" }, StdModule.say, {
 	npcHandler = npcHandler,

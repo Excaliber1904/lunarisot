@@ -18,12 +18,12 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
-| VERIFIED | 0 | 0 | 0 | 0 | **0** |
-| LIKELY OK | 31 | 67 | 122 | 14 | **234** |
+| VERIFIED | 1 | 0 | 0 | 0 | **1** |
+| LIKELY OK | 30 | 67 | 122 | 14 | **233** |
 | PARTIAL | 13 | 10 | 9 | 3 | **35** |
 | BROKEN | 3 | 1 | 1 | 1 | **6** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
@@ -103,7 +103,7 @@ are in no batch (batch "PAR").
 | Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Bear Room Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/6 | PARTIAL | n/a (real Tibia has none) | VERIFY+FIX | S | P0-A1 | map lever uid (Lua map fix or verify a different lever exists) | | |
-| Captain Iglues Treasure Quest | Rookgaard/Dawnport (newbie island) | ? | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
+| Captain Iglues Treasure Quest | Rookgaard/Dawnport (newbie island) | ? | -/5 | VERIFIED | n/a (real Tibia has none) | none | S | P0-A1 (done by Q0) | none: walked through 2026-10-05 (Q0); the quest chest gave 1 salmon (2 now) and Amber said "favorite" (CipSoft: "favourite"); truth sheet `deploy/quests/truth/captain-iglues-treasure.md` | `ciq_full` | Q0 step 7 |
 | Citizen Outfits Quest on Rook | Rookgaard/Dawnport (newbie island) | 7.8 | -/6 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | Combat Knife Quest | Rookgaard/Dawnport (newbie island) | 5.2 | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | Doublet Quest | Rookgaard/Dawnport (newbie island) | ? | -/1 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |

@@ -216,3 +216,27 @@ All paths start with `Storage.Quest.U10_80.GrimvaleQuest.`
 | `CurseSpreads.Ritual` | 45166 | 1 = the Moonshadow riddle solved (the flame lets you pass) |
 | `CurseSpreads.Totems` | 45167 | bits: 1 Krailos, 2 Banuta, 4 Vengoth |
 | `CurseSpreads.Alphas` | 45168 | bits: 1 Bloodback, 2 Darkfang, 4 Sharpclaw, 8 Shadowpelt, 16 Black Vixen |
+
+## 6. Captain Iglues Treasure Quest (Rookgaard, below the poison spider tower)
+
+A Rookgaard quest checked by the Q0 chat (2026-10-05; truth sheet `deploy/quests/truth/captain-iglues-treasure.md`).
+Level 5 or more recommended, a rope, an antidote helps. No Quest Log entry (as in real Tibia).
+
+### Steps
+
+1. **The poison spider tower** in northern Rookgaard (32058,32091,7). Go down one floor, then through holes and
+   stairs down to floor 13 (TibiaWiki's spoiler shows the way; poison gas on one floor).
+2. **The chest room** (around 32038,32121,13): two Skeletons guard it.
+   The left chest holds 12 salmon and the letter "Treasure of Captain Iglue": anyone can take them, and they come
+   back after the server save.
+   The right chest: "You have found 2 salmons."; open it again: "The chest is empty."
+3. **Amber**, Rookgaard Academy (32104,32180,8): `hi`, `orcs`, `prisoner`, `yes` ('mok'), `language`, `no`
+   ('burp'), `food`, `salmon`, `yes`: "Thank you. Orcs call arrows 'pixo'." She takes one salmon.
+   Without salmon she says "You don't have any salmon!".
+
+### GM shortcuts
+
+- `/pos 32035, 32121, 13` takes GOD to the chest room; `/c <your name>` pulls your character there.
+- `/i 3579, 2` makes 2 salmon for Amber.
+- The quest chest is once per character (it remembers it in the character's quest data): a second try needs another
+  character.

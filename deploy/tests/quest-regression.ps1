@@ -5,7 +5,7 @@
 # Never pipe or redirect this script or run.ps1 (Canary inherits the pipe and the caller hangs): run it in a console, or
 # start it with Start-Process and output files. Results: logs\quest-regression-<stamp>\ (one file per call, summary.txt).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\quest-regression.ps1 [-Only af,rm7_full,...] [-Full] [-Restart] [-List] [-NoSnapshot]
-# -Only: quest keys (af, rm, iod, gm, vdt, cs, other) or test names; -Full: only the whole-quest tests; -List: print the
+# -Only: quest keys (af, rm, iod, gm, vdt, cs, ciq, other) or test names; -Full: only the whole-quest tests; -List: print the
 # plan and run nothing; -Restart: restart Canary first (announce it to the other chats before: BATCH-RULES "Sharing the
 # server") and run the tests that need a fresh server (af9_spawn_events, cs7_startup), which are skipped otherwise.
 # Before each call it waits while another chat's bot test runs on the same server (it counts setup\bot.php processes;
@@ -26,10 +26,11 @@ $Quests = [ordered]@{
 	'gm'    = @{ Name = 'Goblin Merchant'; Tests = @('gm1_rafzan', 'gm2_tools', 'gm3_perfume', 'gm4_guards', 'gm5_kills', 'gm6_daily'); Full = @(); AfterRestart = @() }
 	'vdt'   = @{ Name = 'Venore Daily Tasks'; Tests = @('vdt1_norman', 'vdt2_maintenance', 'vdt3_pathfinder', 'vdt4_sabotage', 'vdt5_daily'); Full = @(); AfterRestart = @() }
 	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill'); Full = @(); AfterRestart = @('cs7_startup') }
-	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys'); Full = @(); AfterRestart = @() }
+	'ciq'   = @{ Name = 'Captain Iglues Treasure Quest'; Tests = @('ciq_full'); Full = @('ciq_full'); AfterRestart = @() }
+	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests'); Full = @(); AfterRestart = @() }
 }
 # arguments for tests whose header has no run.ps1 line
-$Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30') }
+$Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20') }
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {
