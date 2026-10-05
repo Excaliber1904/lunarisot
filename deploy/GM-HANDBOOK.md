@@ -33,6 +33,10 @@ Most staff commands also write a line to `data/logs/<character name> commands.lo
 
 ## Daily jobs
 
+On the website a GM's account has **Admin** access (the owner sets it: Admin > Editor > Accounts > Website Access >
+Admin). It opens only Admin > Anti-Bot, Economy and Hall of Fame; every other admin page (accounts, players, payments,
+settings, logs) is the owner's (Super Admin) (D-A03).
+
 1. **Anti-Bot review** (website, Admin > Anti-Bot; decisions D22/D23): read the new flags. For a "watch", keep an eye on
    the character; for a "review", go and look (`/goto <name>`), ask for `!here` with `/botcheck <name>`, and only ban
    (`/ban`) when the evidence is clear. Mark known homes and cafés on the IP view so families are not flagged again.

@@ -8,7 +8,7 @@ for the next round). The checking chat updates this table.
 |---|---|---|---|---|---|
 | 01-vps-ops | 526f66df | 2026-10-05 | | | |
 | 02-payments | 526f66df | 2026-10-05 | 2026-10-05: all 11 real (A-04, A-07 partly), plus X-01 (the engine's coin writes); all fixed and tested (D79; 36c3c0d3, 06694d5d, e7361eb0, f81135bd, 1303c179, 38ccd0dc, debccb03) | reply ready: `02-payments-reply-r1.md` + `LunarisOT-02-payments-extra1.zip` (owner to paste) | `02-payments-verdicts.md`. Left (tracker, Phase 2): B-01 (its own chat before 30 Oct), A-07's failure events, B-05, B-06's side finding, question 4 |
-| 03-website-accounts | 46a02ac7 | | | | |
+| 03-website-accounts | 46a02ac7 | 2026-10-05 | 2026-10-05: all 6 real (A-06 partly; A-01 and A-03 wider), plus X-01 (the log viewer opened any file); all fixed and tested (D-A03; c097c7f9, e29969ed, f92c6338, 9d4fce9f, b46d6383, d76ee62a, cb6daf19, c471854f; Part B 275a95db, d5e7c831, a94e06b6, 5ebfa4f2, 3f04be50, b4a7136e) | reply ready: `03-website-accounts-reply-r1.md` + `LunarisOT-03-website-accounts-extra1.zip` (owner to paste) | `03-website-accounts-verdicts.md`. Left (tracker, Phase 5): B-08 (password storage, with zip 04), the game's report file names. Astra opened files outside its zip: owner to give it zips by upload only |
 | 04-login | 526f66df | | | | |
 | 05-client | 526f66df | | | | |
 | 06-engine | 526f66df | | | | |
