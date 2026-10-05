@@ -1028,11 +1028,20 @@ local function hasLaterMissionStarted(player, questId, missionIndex)
 	return false
 end
 
+-- TibiaOT (P0-E2, 2026-10-05, the owner's yes; LAUNCH-PLAN finding (31)): the Quest Log as Tibia shows it (TibiaWiki
+-- "Quest Log", revision 1114335 of 2025-07-26): "you will see your accepted missions which are yet to be solved as well
+-- as some important completed missions in this questline", "most sidemissions will simply be removed from the questline
+-- once they are completed". A mission past its end value now stays listed as "(completed)" with its last text (OTServBR
+-- hid every mission as soon as its storage passed the end value, so a questline kept on one storage showed only its
+-- current step); a catalog marks a side mission with hideWhenCompleted = true (the quest batches do, quest by quest).
 function Player.missionIsStarted(self, questId, missionId)
 	local mission = Game.getMission(questId, missionId)
 	if mission then
 		local value = self:getStorageValue(mission.storageId)
-		if value == -1 or value < mission.startValue or (not mission.ignoreendvalue and value > mission.endValue) then
+		if value == -1 or value < mission.startValue then
+			return false
+		end
+		if mission.hideWhenCompleted and value >= mission.endValue then
 			return false
 		end
 
@@ -1149,10 +1158,39 @@ function Player.getMissionDescription(self, questId, missionId)
 		local state = value
 		if mission.ignoreendvalue and value > table.maxn(mission.states) then
 			state = table.maxn(mission.states)
+		elseif not mission.ignoreendvalue and value > mission.endValue then
+			-- a completed mission past its end value (TibiaOT P0-E2): its text at the end value, or the last one before it
+			state = mission.endValue
+			while state > mission.startValue and mission.states[state] == nil do
+				state = state - 1
+			end
 		end
 		return evaluateText(mission.states[state], self)
 	end
 	return "An error has occurred, please contact a gamemaster."
+end
+
+-- TibiaOT (P0-E2, 2026-10-05): the questlines Tibia never shows as completed, even when finished (TibiaWiki "Quest Log",
+-- revision 1114335: "The following quests are known to not appear as Completed even after being finished"), by their
+-- Quest Log names, lower case; Game.questLogShowsCompleted answers for the Quest Log's "completed" mark only.
+QuestLogNeverCompleted = {
+	["adventurers guild"] = true, ["bigfoot's burden"] = true, ["cults of tibia"] = true, ["dangerous depths"] = true,
+	["elemental spheres"] = true, ["the elemental spheres"] = true, ["factions"] = true, ["feaster of souls"] = true,
+	["forgotten knowledge"] = true, ["friends and traders"] = true, ["goblin merchant"] = true, ["grave danger"] = true,
+	["grimvale"] = true, ["killing in the name of..."] = true, ["kilmaresh"] = true, ["krailos"] = true,
+	["liquid black"] = true, ["measuring tibia"] = true, ["oramond"] = true, ["outfit and addon quests"] = true,
+	["rathleton"] = true, ["rise of devovorga"] = true, ["roshamuul"] = true, ["roshamuul (lower roshamuul)"] = true,
+	["rottin wood and the married men"] = true, ["secret service"] = true, ["soul war"] = true, ["spike tasks"] = true,
+	["the djinn war - efreet faction"] = true, ["the djinn war - marid faction"] = true, ["the dream courts"] = true,
+	["the first dragon"] = true, ["the hidden city of beregar"] = true, ["the order of the lion"] = true,
+	["the repenters"] = true, ["the secret library"] = true, ["the ultimate challenges"] = true,
+	["threatened dreams"] = true, ["tibia tales"] = true, ["venore daily tasks"] = true, ["war against the hive"] = true,
+	["spike task"] = true, ["grimvale quest"] = true, -- our catalog's names for "Spike Tasks" and "Grimvale"
+}
+
+function Game.questLogShowsCompleted(questId)
+	local quest = Game.getQuest(questId)
+	return quest and not QuestLogNeverCompleted[tostring(quest.name):lower()] or false
 end
 
 function Player.sendQuestLog(self)
@@ -1170,7 +1208,7 @@ function Player.sendQuestLog(self)
 	for _, questId in ipairs(questIds) do
 		msg:addU16(questId)
 		msg:addString(Quests[questId].name, "Player.sendQuestLog")
-		msg:addByte(self:questIsCompleted(questId) and 0x01 or 0x00)
+		msg:addByte((self:questIsCompleted(questId) and Game.questLogShowsCompleted(questId)) and 0x01 or 0x00)
 	end
 	msg:sendToPlayer(self)
 	msg:delete()

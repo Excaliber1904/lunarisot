@@ -6,18 +6,22 @@
 -- value that had no text; no XML entity (&quot; &amp;) is left anywhere in the catalog.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Seconds 15 p0e2_quest_log
 local function standIn(key, value)
+	local own = {
+		getStorageValue = function(_, k)
+			if k == key then
+				return value
+			end
+			return 0
+		end,
+		getId = function()
+			return 0
+		end,
+	}
+	-- the Quest Log's own Lua methods (missionIsCompleted, ...) answer for the stand-in too
 	return setmetatable({}, {
-		__index = {
-			getStorageValue = function(_, k)
-				if k == key then
-					return value
-				end
-				return 0
-			end,
-			getId = function()
-				return 0
-			end,
-		},
+		__index = function(_, k)
+			return own[k] or Player[k]
+		end,
 	})
 end
 
@@ -157,5 +161,72 @@ return function(t)
 		end
 	end
 	t.check(#found == 0, string.format("no XML entity or placeholder left in the catalog (%d%s)", #found, #found > 0 and (": " .. table.concat(found, "; ", 1, math.min(#found, 5))) or ""))
+
+	-- P0-E2 (2026-10-05, finding (31), the owner's yes): Tibia's Quest Log keeps finished missions as "(completed)".
+	-- Every mission of the catalog, its storage past the end value: still listed, its name "... (completed)", its text a
+	-- real one (the text at the end value or the last one before it); OTServBR hid them. A text built by a function from
+	-- the live player (Moon Hunts, Isle of Destiny, Goblin Merchant: their own tests read it) is not asked of the
+	-- stand-in; a mission with no text in any state is a placeholder no script starts (listed, for its quest's batch).
+	local shown, computed, badDone, placeholders = 0, 0, {}, {}
+	for questId, quest in pairs(Quests) do
+		for index, mission in ipairs(quest.missions or {}) do
+			local hasText = type(mission.description) ~= "nil"
+			for _, state in pairs(mission.states or {}) do
+				hasText = hasText or (type(state) ~= "string" or state:find("%S") ~= nil)
+			end
+			if not hasText then
+				placeholders[#placeholders + 1] = quest.name .. " / " .. tostring(mission.name)
+			elseif not mission.ignoreendvalue and not mission.hideWhenCompleted then
+				local p = standIn(mission.storageId, mission.endValue + 3)
+				local started = Player.missionIsStarted(p, questId, index)
+				local name = Player.getMissionName(p, questId, index)
+				local bad
+				if type(mission.description) == "function" then
+					computed = computed + 1
+				else
+					local ok, text = pcall(Player.getMissionDescription, p, questId, index)
+					if ok then
+						bad = badText(text)
+					else
+						bad = tostring(text)
+					end
+				end
+				if started and name == mission.name .. " (completed)" and not bad then
+					shown = shown + 1
+				else
+					badDone[#badDone + 1] = string.format("%s / %s (%s%s)", quest.name, tostring(mission.name), started and "" or "not shown, ", bad or name)
+				end
+			end
+		end
+	end
+	table.sort(placeholders)
+	t.log(string.format("missions with no text in any state, started by no script (%d): %s", #placeholders, table.concat(placeholders, "; ")))
+	t.check(#badDone == 0, string.format("every finished mission stays listed as (completed) with its text: %d (%d with a text from the live player)%s", shown, computed, #badDone > 0 and (", wrong " .. #badDone .. ": " .. table.concat(badDone, "; ", 1, math.min(#badDone, 8))) or ""))
+
+	-- a side mission (hideWhenCompleted) leaves the questline once completed, as TibiaWiki says most do
+	local questId, index, mission = findMission("The Explorer Society", "The Ice Delivery")
+	if t.check(mission ~= nil, "The Explorer Society / The Ice Delivery exists") then
+		mission.hideWhenCompleted = true
+		local open = Player.missionIsStarted(standIn(mission.storageId, mission.endValue - 1), questId, index)
+		local done = Player.missionIsStarted(standIn(mission.storageId, mission.endValue), questId, index)
+		mission.hideWhenCompleted = nil
+		t.check(open and not done, "a side mission (hideWhenCompleted) shows while open and leaves once completed")
+	end
+
+	-- the questlines Tibia never shows as completed (TibiaWiki's list of 40), and one it does
+	local present, never, missing = 0, 0, {}
+	for name in pairs(QuestLogNeverCompleted) do
+		local id = Game.getQuestIdByName(name)
+		if id then
+			present = present + 1
+			never = never + (Game.questLogShowsCompleted(id) and 0 or 1)
+		else
+			missing[#missing + 1] = name
+		end
+	end
+	table.sort(missing)
+	t.log(string.format("names of the never-completed list not in our catalog (%d): %s", #missing, table.concat(missing, ", ")))
+	local tombs = Game.getQuestIdByName("The Ancient Tombs")
+	t.check(present >= 20 and never == present and tombs and Game.questLogShowsCompleted(tombs), string.format("%d of %d questlines of the never-completed list in our catalog never show as completed; The Ancient Tombs does", never, present))
 	t.done()
 end
