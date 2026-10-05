@@ -88,8 +88,11 @@ What the checks found, by kind. Each needs a person to look (or a later, deeper 
 
 ## Doing it again
 
-`tools/npc-audit/npc-looks-list.php`, then `tools/npc-audit/look-match.js` in the browser pane (open
-`https://outfit-images.ots.me/latest/outfit.php?id=128`, paste the file, `await lookMatch(fileUrl, [lookType])`), then
-`tools/npc-audit/npc-looks-apply.php <list>` and `deploy/tests/looks2_npcs.lua` after a restart. TibiaWiki needs no
+`tools/npc-audit/npc-looks-list.php`, then `tools/npc-audit/look-audit.js` (the audit's matcher: name rows left out,
+standing pose, four directions, per-part colours, a cache per NPC; its header has the steps) or the simpler
+`look-match.js` in the browser pane (open `https://outfit-images.ots.me/latest/outfit.php?id=128`, paste the file), then
+`tools/npc-audit/npc-looks-apply.php <list>`, add the verified files to `tools/npc-audit/npc-looks-verified.txt`, run
+`tools/npc-audit/npc-looks-test.php` (regenerates `deploy/tests/looks2_npcs.lua`) and the test after a restart. The
+follow-up chat for the manual list: `deploy/NPC-LOOKS-MANUAL-CHAT-PROMPT.md`. TibiaWiki needs no
 sign-in (its API answers with `origin=*`; its images load with `referrerPolicy: 'no-referrer'`). Be gentle with
 outfit-images.ots.me: this audit made about 20,000 render requests, one at a time.
