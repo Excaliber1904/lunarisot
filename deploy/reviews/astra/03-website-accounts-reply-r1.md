@@ -7,7 +7,8 @@ refer to those files.
 
 One request first: your answer linked files on this computer outside the zip (`C:/Users/svega/TibiaOT/...`). Please
 open only the files inside the zips we give you, even when your tools can reach more: some files on that disk are
-secrets. Ask for anything else and it comes in the next extra zip.
+secrets. Change nothing on this computer, run nothing, and answer in the chat only. Ask for anything else and it comes
+in the next extra zip.
 
 ## Verdicts
 
