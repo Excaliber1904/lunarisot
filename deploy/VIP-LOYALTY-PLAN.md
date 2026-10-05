@@ -325,7 +325,7 @@ blobs), then the tracker.
 | 1 | Loyalty v2 in the game (3.1 game side, 3.2) + its bot test: **done** 2026-10-04 (fe13b680; `p2_loyalty_v2` 33/33), with the website's loyalty facts (3.5 "Done early") | restart | 2 h |
 | 2 | VIP perks in Lua (3.3) + tests: **done** 2026-10-05 (04039044; `p2_vip_perks` 19/19; Server Info and `!serverinfo` list them, and Server Info's "nothing you can't earn" lines went: the owner words the new VIP line) | restart | 2-3 h |
 | 3 | The website (3.5) + tests, page-check, crawl: **done** 2026-10-05 (d205ea77; `p5_vip_loyalty_page` 39/39; the VIP line on the page waits for the owner's OK) | no | 3-4 h |
-| 4 | The engine (3.4): five diffs, build, in-game tests, soak test | build + restart | 4-6 h |
+| 4 | The engine (3.4): five diffs, build, in-game tests, soak test: **its own chat**, prompt `deploy/VIP-ENGINE-CHAT-PROMPT.md` (written 2026-10-05) | build + restart | 4-6 h |
 | 5 | Texts and records (3.6), `check-facts`, final crawl | no | 1-2 h |
 
 - **Why this order:** Steps 1-3 give the full loyalty system, the Lua perks and the page without engine risk. Step 4

@@ -45,6 +45,8 @@ Not blocking: the card marks (the button says "Card"), e-mail confirmation (off 
 - [ ] Confirm D41's pre-approved website decisions (D-W1..D-W13) · Owner
 - [x] **The in-game name rules** (tracker Phase 5 "In-game name rules", D77): done 2026-10-04 (e3d9f6d3), so the VPS's
   first server refuses the names the website refuses · chat
+- [ ] **Start the VIP engine chat** (`deploy/VIP-ENGINE-CHAT-PROMPT.md`; D78 step 4: the four engine perks), so the VPS's
+  first build has them · Owner (a chat builds it)
 - [ ] **OK the new loyalty and VIP lines** (D78; tracker Owner to-do "VIP and Loyalty v2"): VIP bought now adds loyalty
   and VIP now gives a little combat power, so the landing page, the login page, /vip and the marketing must stop saying
   "loyalty is never sold" and "nothing you can't earn" before the website goes public with the VPS · Owner, then a chat
