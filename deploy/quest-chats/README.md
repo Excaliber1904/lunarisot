@@ -263,10 +263,13 @@ the owner):
   out is a "magic field" 21463 with a step-in script, not a teleport. Zones by Lua (`zone:addArea`), not the zones
   file. The moon's road shows the whole path (D-AL31, owner). Fill `lunaris-hall-of-phases-monster.xml` with the
   editor (diff it after saving: bug #126) or by hand, both copies. The tour script (`deploy/maps/hall-of-phases/tour/`)
-  takes pictures again in a few minutes. Findings: the tracker row "Findings (C2 Almanac map chat)".
+  takes pictures again in a few minutes. Findings: the tracker row "Findings (C2 Almanac map chat)". The beta
+  (D-AL32): the catacombs open to all testers, the gate, the Door of Phases and the lever only for invited testers (a
+  GM-set flag, off at the launch). Take the staged pictures of D80 once the creatures and the boss exist.
 - **W1:** the pictures and their sources are in `deploy/marketing/screens/almanac/` (the owner approved the moon's
-  road, the inner hall and the binding circle); the owner wants new areas presented better than empty rooms: see the
-  tracker's session log (2026-10-05, C2) for the research and the recommendation.
+  road, the inner hall and the binding circle). **How every new area is presented (D80, owner: "Adopt the plan"):**
+  `deploy/marketing/PRESENTING-NEW-AREAS.md` (the picture rule, creature cards, Hard Facts, three teasers, tiered
+  hints; sources in `deploy/marketing/research/NEW-AREAS-PRESENTATION.txt`).
 
 ---
 

@@ -1,0 +1,405 @@
+PRESENTING THE HALL OF PHASES - RESEARCH NOTES
+How CipSoft, fan sites and OT servers show new areas, and what LunarisOT should do
+Compiled 2026-10-05 (read-only web research)
+
+Legend: [S] = sourced (URL given)   [I] = my inference / recommendation, not a sourced fact
+Method: pages read with Firecrawl (tibia.com, TibiaWiki, tibiamaps.io, rubinot.net, ezodus.net,
+medivia.online, otland.net, playdura.com, taleon.online, YouTube metadata). The tibia.com teaser
+images, Medivia slides and Gunzodus maps were opened and looked at one by one in a browser tab.
+Instagram and Facebook pages could not be fetched, so claims about them rest on search snippets only.
+Quotes are kept to a minimum; everything else is paraphrased.
+
+
+==========================================================================================
+KEY FINDING IN ONE PARAGRAPH
+==========================================================================================
+Our image format is already right. CipSoft's teaser screenshots are the plain 15x11-tile game
+view (480x352 px, no UI, inside a thin decorative frame) and Medivia's update slides are the same
+view at 2x (962x706). Our 960x704 shots are the same thing at 2x. What makes ours "look empty" is
+what is in the frame. Almost every CipSoft in-game teaser shot we looked at has a character in it,
+several creatures, a spell or creature effect and the game's own dim lighting, and often creature
+speech text. CipSoft surrounds these shots with three other image types: creature cards, painted
+concept sheets with handwritten labels, and a release-day overview graphic. The text is a short
+in-world story, not a feature list. Solutions are never published.
+
+
+==========================================================================================
+(A) WHAT CIPSOFT DOES
+==========================================================================================
+
+A1. Structure and timing of update teasers [S]
+- Each big update gets a numbered series of news posts. Story ("Content Teaser x/y") and mechanics
+  ("Feature Teaser x/y") posts alternate, about one a week. Every post ends with the counter and a
+  cryptic one-line "Upcoming next: ..." trailer for the next post.
+- The first content teaser comes about 5 to 7 weeks before release. The test server opens about
+  2 weeks later and runs for about 2 weeks. On release day there is a summary news post with an
+  overview graphic and a YouTube trailer.
+  Examples:
+  * 2022 Marapur/Gnomprona: "Meet the Nagas" on Jun 01 2022 (Content Teaser 1/4, published as a
+    Featured Article). Release on Jul 18 2022; the release post says seven teasers came first.
+    https://www.tibia.com/news/?subtopic=newsarchive&id=6746
+    https://www.tibia.com/news/?subtopic=newsarchive&id=6816
+  * 2023 Rotten Blood: "From Rot to Riches" on May 30 2023 (Content Teaser 2/4). Release Jul 10 2023
+    (date from tibiamaps.io's release-day post).
+    https://www.tibia.com/news/?subtopic=newsarchive&id=7354
+    https://tibiamaps.io/blog/summer-update-2023
+  * 2024 Candia/Podzilla: "Malice in Wonderland" on May 22 2024 (1/2) and "Herbal Madness" on
+    May 28 2024 (2/2). Release Jul 01 2024.
+    https://www.tibia.com/news/?subtopic=newsarchive&id=7882
+    https://www.tibia.com/news/?subtopic=newsarchive&id=7897
+    https://www.tibia.com/news/?subtopic=newsarchive&id=7952
+  * 2025 winter: "Order of the Stag" on Oct 20 2025 (1/2) and "Roost of the Graveborn" on
+    Oct 27 2025 (2/2). Test server Nov 04-18. Release Nov 24 2025.
+    https://www.tibia.com/news/?subtopic=newsarchive&id=8551
+    https://www.tibia.com/news/?subtopic=newsarchive&id=8558
+    https://tibia.fandom.com/wiki/Updates/15.20.7a5cc9
+  * 2026 summer: "Shards of a Broken Moon" on Jun 09 2026 (1/3). Test server Jun 23 to Jul 07.
+    tibiamaps.io's release post is dated Jul 12 2026.
+    https://www.tibia.com/news/?subtopic=newsarchive&id=8816
+    https://tibia.fandom.com/wiki/Updates/15.30.a30dad
+    https://tibiamaps.io/blog/summer-update-2026
+- CipSoft also cross-posts each teaser on its social channels (for example a 2023 Facebook post
+  saying the fourth summer teaser was up). [S, search snippet]
+  https://www.facebook.com/tibia/posts/today-another-teaser-for-this-years-summer-update-went-online-in-the-news-sectio/1435186885315762/
+
+A2. Images: how many and what they show [S, viewed]
+- A content teaser has 3 to 6 images (2023: 6; 2024: 6 and 5; 2025: 3 and 4; 2026: 5).
+  "Meet the Nagas" (2022), a lore-heavy featured article, has about 10. They are laid out in pairs
+  next to each other, and each thumbnail opens a larger version.
+- Type 1: framed in-game shots, "*_framed.png", exactly 480x352 = the 15x11-tile game view with
+  no UI and a red (in 2022 gold) border. Thumbnails are 240x176. Typical content:
+  * rb_jd / rb_pf (Rotten Blood, 2023): one player in a dark cave fighting 2-3 creatures, with a
+    corpse, blood and in one shot a large pink area effect. The game's dim lighting is kept and
+    the player's light circle gives the focus.
+  * roost1 (2025): a player in a crowded cave among undead dragons, with loot and effects.
+    roost2: a ship deck crowded with creatures and orange creature speech text.
+  * stag_1 (2025): a forest camp with fire, a player and Raubritter creatures, and the creature
+    line "Raubritter Sentry says: ..." visible.
+  * stag_3: a mostly empty ruined courtyard. Even CipSoft uses an occasional atmosphere shot, but
+    as one image among several action shots.
+  https://static.tibia.com/images/news/rb_pf_su2023_framed.png
+  https://static.tibia.com/images/news/roost1_framed.png
+  https://static.tibia.com/images/news/stag_1_framed.png
+- Type 2: creature cards, 568x692 portrait. A parchment card with the creature name in large gold
+  serif lettering, one quoted battle cry, a large painted render of the creature breaking out of
+  the frame, a framed in-game inset of the creature in action (with player and effects), and a
+  small corner line "(c) year CipSoft". Used for every new creature in the teasers we checked:
+  Walking Pillar 2023, Candy Horror 2024, Raubritter and Walking Dread 2025, Jaracal and
+  Silverfrost Sentinel 2026.
+  https://static.tibia.com/images/news/walkingdread.jpg
+  https://static.tibia.com/images/news/rb_wp_su23.jpg
+  https://static.tibia.com/images/news/raubritter.jpg
+- Type 3: concept sheets, 1754x1240 to 2000x1414. Painted 3/4 views of signature places on
+  parchment with handwritten designer notes, openly titled as concept art:
+  "Candia - Unique Spots" (2024) and "Shards of a Broken Moon - Impact crater concept II" (2026).
+  These carry the wide, whole-area view. The in-game shots are never stitched panoramas.
+  https://static.tibia.com/images/news/candia4.jpg
+  https://static.tibia.com/images/news/shardsofabrokenmoon_11.jpg
+- Type 4 (occasional): an unlabeled minimap silhouette of a new island in a gold frame
+  (Marapur, 2022). It shows the shape and gives away no routes.
+  https://static.tibia.com/images/news/marapurmap_goldenborder.jpg
+- Type 5 (release day): an overview graphic, 500x370. The title, a "Features" list, and rows of
+  sprites labeled New Bosses, New Monsters, New Outfits & Mount, New Items, New Areas & Quests,
+  over a darkened background of the area.
+  https://static.tibia.com/images/news/2024summer_updatenews_website.jpg
+- TibiaWiki copies every teaser image into an "Update Images" gallery per update, so teaser images
+  spread well beyond the news post.
+  https://tibia.fandom.com/wiki/Updates/15.20.7a5cc9
+
+A3. Text style [S]
+- Story first. Each content teaser is a short in-world piece: a boy's candy dream (Candia), two
+  scholars and a sea captain (Podzilla), a villain's ritual scene (Broken Moon), a crusader's
+  letter and diary (Rotten Blood), a melancholic monologue signed as coming from old tomes
+  (Order of the Stag). The posts contain no level numbers, exp rates or feature lists.
+- Mechanics are hinted at inside the story. The Rotten Blood diary mentions ripples when beasts
+  die, chain lightning and dark light under your feet, which are real hunting mechanics told as
+  prose.
+- The 2022 Marapur article ends with a short "Hard Facts" bullet list: difficulty compared to
+  existing hunts (Asura Palace, Lion's Sanctum, Lower Roshamuul), premium area, quests plus mini
+  bosses plus a boss fight, 3 houses and a guildhall, a mount and achievements. It adds that items
+  will be shown later.
+- The release-day post is a plain overview in the Community Managers' voice, linking back to
+  each teaser.
+
+A4. Video and artwork [S]
+- The trailer goes out on release day. Summer Update 2024: 2:01 long, narrated in character by
+  King Tibianus (Chris Lines), naming each new area and creature in-world and ending with a call
+  to play. 32k views.
+  https://www.youtube.com/watch?v=1B_svcsK0e8
+- Thumbnails and key art are painted: three vocation heroes in front, villains and creatures
+  behind, the Tibia logo and a banner. Each update also gets a new painted website background
+  (on TibiaWiki, for example "Background Artwork 15.30.a30dad", Bone Overlord artwork).
+- The Fankit gives creators walking-creature GIFs, effect GIFs, stream overlays and high-res
+  illustrations under a video/screenshot policy.
+  https://www.tibia.com/forum/?action=announcement&announcementid=87&boardid=89516
+
+A5. Spoiler policy [S]
+- CipSoft never publishes quest solutions. Content designer Eudocia: "we don't give away any
+  spoilers", and she credits this for mysteries becoming legendary.
+  https://tibiasecrets.com/article152
+- Content designer Lionet: hints lean towards not spoiling too much, but everything should be
+  solvable and findable inside the game itself.
+  https://tibiasecrets.com/article137
+- The community fills the gap fast. tibiamaps.io publishes a "what's new on the map" post with
+  updated map files and markers on release day (2023, 2024, 2025, 2026 posts all dated release
+  day), and TibiaWiki follows.
+  https://tibiamaps.io/blog/winter-update-2025
+
+
+==========================================================================================
+(B) FAN SITES, WIKI, CREATORS
+==========================================================================================
+- TibiaWiki "Infobox Hunt" is the community's hunting-spot card [S]. It has: the main creature as
+  an animated GIF, nearby city, location with a link to its map coordinates, vocations, level (and
+  skill) per vocation, Experience and Loot ratings as words plus 1-5 stars ("Very Good", "Good"),
+  a "Profit Hourly" field, and the update/version it came with.
+  https://tibia.fandom.com/wiki/Cobra_Bastion
+  Area pages use a map image (for example Ingol_Map.png) plus creature and loot tables.
+  https://tibia.fandom.com/wiki/Ingol
+- tibiamaps.io release-day posts are mostly text, one heading per new area. They link to updated
+  map downloads with "countless" navigation markers and to a charm optimizer, and the 2024 post
+  includes a chart of walkable tiles per update. Players value the markers more than the prose. [S]
+  https://tibiamaps.io/blog/summer-update-2024
+- TibiaPal's hunting tables per vocation list Level, Place, Raw exp/h, Loot/h and damage type.
+  Werehyaena spots are already listed (for example "Werehyaenas -1" and "Werehyaenas North"),
+  so players already have werehyaena benchmarks. [S]
+  https://tibiapal.com/hunting
+- YouTube hunt videos follow a fixed title pattern: vocation and level, place, exp/h, profit/h,
+  game version. Example: "EK 1170 Hunt Solo Asura Citadel ... 7.6kk/h Raw + 1.2kk Profit
+  [15.30]". Quest videos use titles like "[Full Quest Guide]". [S, search results]
+  https://www.youtube.com/watch?v=J84fIBeX9lY   (sidebar shows the Asura Citadel title)
+  https://www.youtube.com/watch?v=di1JMiKsU8c
+
+
+==========================================================================================
+(C) WHAT SUCCESSFUL OT SERVERS DO
+==========================================================================================
+- RubinOT (largest BR/EU real-map OT):
+  * Website news [S]: the launch post uses hot-linked animated boss GIFs from TibiaWiki BR, bold
+    '#' bullet lists of features, and a highlight on map "revamps" (Thais, Soul War, forge area)
+    that keep the original layouts. Discord is named as the main news channel.
+    https://rubinot.net/news
+  * Instagram [S, snippets only]: swipe carousels, for example a post on new summer-2025 hunts
+    asking players to swipe through, and short reels explaining a mechanic to the end (Echo Raid)
+    or introducing a new island (Targuna, which looks like official CipSoft content they ported)
+    plus their own Carlin visual remake.
+    https://www.instagram.com/p/DPCgdMhES7q/
+    https://www.instagram.com/reel/DcXFKuNRoSu/
+    https://www.instagram.com/reel/DYP3bh9RMd6/
+  * Creators [S, snippets]: many YouTube tutorials and first-look videos carry RubinOT affiliate
+    links (rubinot.site/<creator>), including full Targuna quest tutorials within days.
+    https://www.youtube.com/watch?v=7h5RN4Vmo8g
+- Medivia (custom-map 2D MMO built on Tibia-like tech) [S, viewed]:
+  * The Floating Islands update got its own microsite with tiles for Creatures, Items, Features and
+    Dungeons. Each section has a lore text and a slide gallery: 19 slides for the creature families
+    (about 4 per family) and 4 per dungeon. The slides are 962x706 in-game shots (2x game view):
+    a centaur camp with a mounted player, a dungeon-entrance UI window with level range, party size
+    and time limit, and a boss fight with the boss name and big fire and ice effects.
+    https://download.medivia.online/floating/
+    https://download.medivia.online/floating/teaser_dungeons
+  * The update news post links the microsite and lists every change. The update also changed the
+    client login and character-list backgrounds to the new theme, and players asked to keep them
+    as wallpapers.
+    https://medivia.online/forum/thread/49096
+  * An earlier big update (Mainland, 2020) was announced with a one-line reveal and 6 images.
+    https://www.indiedb.com/games/medivia-online/news/medivia-online-the-mainland-update
+- Ezodus / Gunzodus [S, viewed]:
+  * Their custom city "Asylum" is shown with two numbered minimap renders (NPCs and shops, then
+    hunting caves) and a numbered legend. Clear for navigation, but not enticing and full of
+    layout spoilers.
+    https://www.ezodus.net/custom/asylum
+    https://www.gunzodus.net/images/news/1476553863-asylum2.png
+  * Their 2026 "Dungeon System" page gives each dungeon one in-game screenshot (for example a
+    player reading the dungeon's warning sign) and 1-2 lines, plus feature and bonus bullets with
+    exact numbers (+30% XP, +25% proficiency XP). The wiki hub is icon-led.
+    https://www.ezodus.net/custom/wiki/dungeons
+    https://www.ezodus.net/custom/wiki
+- Kasteria (custom 8.0, Eloth Team) [S]:
+  * The OTLand launch thread (May 2021) embeds a 1:01 YouTube trailer uploaded 13 days before
+    launch. Its thumbnail is a packed screen of dozens of players and big energy-wave effects with
+    "CLARITY 1 JUNE 18:00" across it. The thread lists 6 daily bosses with level requirements.
+    https://otland.net/threads/france-custom-8-0-kasteria-rpg-eloth-team-1-june-18-00-cet.273382/
+    https://www.youtube.com/watch?v=0SJjOmaLk8k
+  * Lessons from the same thread: a player asked when the map preview would come and the reply was
+    one day before start. Once the custom monster pages were public, a player compared their
+    HP/exp/loot to Giant Spider and Hydra and called them overpowered. Hype claims ("best OT")
+    drew "corrupted ots" replies.
+- Dura (custom 7.x, 2026) [S]: news is mostly patch notes with exact numbers. Event posts open
+  with a lore paragraph illustrated by an image hot-linked from Pinterest (i.pinimg.com), not by
+  in-game shots. The rights to those images look unclear [I]. Worth avoiding.
+  https://aetas.playdura.com
+- Taleon (real-map) [S]: server cards on the landing page (mode, rates, creation date), an
+  embedded video, a public Trello roadmap, Discord and a WhatsApp news channel.
+  https://taleon.online/
+- Smaller OTs [S, snippets]: weekly screenshot drips before launch (OTLand "Map Showoff -
+  Thunderia OT"), launch trailers billed as a first look (Trupera, Sep 2026), and openly asking
+  creators for sponsored streams and first-look videos (Ember74 thread).
+  https://otland.net/threads/map-showoff-thunderia-ot.269233/
+  https://otland.net/threads/test-canada-custom-7-72-ember74-classic-7-4-the-real-experience.305588/
+
+
+==========================================================================================
+(D) GENERAL PRACTICE FOR 2D / PIXEL GAME SCREENSHOTS
+==========================================================================================
+- Steam: screenshots should show only real gameplay, and showing UI can help players understand
+  how they interact with the game [S]. Valve pushed back on concept art and pre-rendered stills in
+  the screenshot slots [S].
+  https://partner.steamgames.com/doc/store/assets/standard
+  https://www.gamedeveloper.com/business/valve-cracks-down-on-steam-store-screenshots-ahead-of-discovery-2-0-update
+- How To Market A Game (Steam page checklist): the first 4 screenshots should show the 4 core parts
+  of the gameplay loop. [S]
+  https://howtomarketagame.com/wp-content/uploads/2020/03/SteamPageChecklistv1.pdf
+- Composition tips (Gareth, Mar 17 2025) [S]: rule of thirds rather than dead center; hide UI
+  clutter unless the UI is a selling point; catch the moment mid-action; let a shot hint at a
+  story; show scale; no visible bugs; be honest about how the game looks; order the shots by
+  importance.
+  https://goplayinside.substack.com/p/how-to-take-screenshots-that-actually
+- GIFs [S]:
+  * Keep them to a few seconds of one action, crop away dead space, watch file-size limits, and
+    make the loop clean (Dora Breckinridge, Game Developer, Feb 6 2018).
+    https://www.gamedeveloper.com/business/gifin-ain-t-easy-but-it-gets-easier-tips-for-great-gifs
+  * GDC 2019 talk "PR Success.gif: How to Get Your Game Across in 5 Seconds".
+    https://www.youtube.com/watch?v=IGC-Cdwsf30
+- Pixel art scaling: nearest-neighbour at whole-number multiples only (2x, 3x), otherwise pixels
+  blur or come out uneven. [S]
+  https://spritesheetgenerator.online/guides/pixel-perfect-scaling
+  Note [I]: CipSoft's 240x176 thumbnails are 0.5x downscales, which softens pixel art. We can do
+  better by using 1x for inline images and 2x behind a click.
+
+
+==========================================================================================
+(E) RANKED RECOMMENDATIONS FOR THE HALL OF PHASES
+Effort: Low = up to about 2 h; Medium = half a day to a day; High = several days or paid art.
+==========================================================================================
+
+1. Stage "the hunt": a party fighting the werehyaena pack in the catacombs   (Effort: Medium)
+   What: 3-4 characters with clearly different vocation outfits and addons, party shields showing,
+   5-8 werehyaenas engaging, one area spell caught mid-animation, a fresh corpse and blood,
+   creature names and health bars on screen, and a werehyaena speech line if they have one.
+   Show what makes OUR werehyaenas look different from Darashia's, since players know those.
+   Take 20-30 takes and keep the best 2.
+   Why: almost every CipSoft in-game teaser shot is a character fighting several creatures with an
+   effect (A2); Medivia's slides do the same (C); marketing guides say show the core loop in
+   action (D). This alone fixes "looks empty".
+
+2. A shooting checklist for every image   (Effort: Low)
+   - Keep the 15x11 view. Our 960x704 at 2x already matches CipSoft's and Medivia's format.
+   - Keep the in-game light. No full-bright GM light; let torches, braziers, the players' light
+     and the moonbeam set the mood. CipSoft's cave shots are dark with a circle of light. [S/I]
+   - Characters must be visible. Keeping the invisible GM as the "camera" is a good trick,
+     because it lets the action sit off-center on a third instead of always dead center. But the
+     frame must then be filled by other characters. [I]
+   - No UI, GM tools, debug text, staff names or "Bot Tester" style names. Give characters
+     names that follow our Tibia-style name rules. [I]
+   - Show UI only when it explains something, such as the Almanac's book window or the quest log
+     entry (Steam: UI can help).
+   - Nearest-neighbour at whole multiples only, PNG not JPEG. 1x (480x352) inline, 2x (960x704)
+     on click.
+   - A thin gold frame that matches the website's gold frames, the way CipSoft frames its shots
+     in red or gold.
+
+3. The boss reveal in the binding circle   (Effort: Medium; wait for the approved boss sprite)
+   What: the boss with its name and health bar, the team around it, the circle on the floor, one
+   signature effect at full size, and the boss's speech line. Do NOT show the worn-ring mechanic
+   or how to beat the fight.
+   Why: CipSoft's creature cards and Medivia's dungeon slide sell bosses through their signature
+   effect. A boss shot also makes the best thumbnail for the trailer or clip.
+
+4. The moon puzzle: one still and one 3-5 second GIF   (Effort: Low-Medium)
+   What: a player at a mirror with the moonbeam crossing the chamber, and a GIF of the beam
+   changing direction as the mirror turns. Never show a solved setup. Show one mirror or one
+   unsolved chamber.
+   Why: this is our most distinctive mechanic. GIFs are best for one short action (D). CipSoft
+   hints at mechanics without solving them (A3, A5).
+   Note: GIFs need a capture tool. If none is installed, ask the owner before downloading one
+   (no implicit downloads).
+
+5. Text style: story first, then Hard Facts, then "Upcoming next"   (Effort: Low)
+   - Open with 150-300 words in-world: an excerpt from the Almanac of the Dark Orders or a note
+     from Suhayla. This mirrors CipSoft's story-led teasers and its "Forgotten Tomes" voice.
+   - Then a short Hard Facts box: level range, team size, where to start (city and NPC), reward
+     types (keepsake book, achievement, and so on) and a difficulty comparison to a hunt players
+     know, the way CipSoft compared Marapur to Asura Palace.
+   - End with a cryptic "Upcoming next" line and a "Teaser 1/3" counter.
+   - Follow our own style rules: Title Case headings, US spelling, plain words, "LunarisOT".
+
+6. Teaser timing that matches the launch   (Effort: Low, planning)
+   [I] CipSoft's window (5-7 weeks, about weekly) fits our own dates (announce Tue Nov 3, launch
+   Sat Dec 12). Example plan:
+   - Tue Nov 10: Teaser 1/3 = story, the hunt shot, a werehyaena card.
+   - Tue Nov 24: Teaser 2/3 = the moon puzzle still and GIF.
+   - Tue Dec 8: Teaser 3/3 = the binding circle and a partly hidden boss.
+   - Sat Dec 12: release post with the overview graphic, a clip and the hint page.
+   Decision needed: can beta testers (Nov 14-30) enter the Hall of Phases? If yes, ask them to
+   keep solutions private until the walkthrough date.
+
+7. Creature and boss cards in CipSoft's format   (Effort: Medium; High with painted art)
+   What: a portrait card (about 568x692) on parchment with a gold frame, the name in the logo's
+   straight lettering (owner rule: never arched), one battle cry, a large render, a framed
+   in-game inset of the creature in action, and a small "(c) LunarisOT" line kept off the subject.
+   - Cheap version: a sprite scaled up by a whole multiple. Painted version: via Weave, with a
+     quote and owner OK per run.
+   Why: CipSoft has used this card for every new creature since at least 2023 (A2), and it shows
+   at a glance what is new.
+
+8. A release-day "at a glance" graphic   (Effort: Low-Medium)
+   What: one 1200x630 image (also usable as the social preview) with the title and sprite rows
+   for New Creatures, Boss, Rewards and Achievements over a darkened in-game background.
+   Why: this is CipSoft's release-day image format, and it is quick to read on phones.
+
+9. A hunting-spot card for the catacombs, using measured numbers only   (Effort: Medium)
+   What: the TibiaWiki Infobox Hunt fields (level per vocation, exp and loot ratings, location and
+   way in, creatures, damage types to protect against) plus raw exp/h and profit/h measured on the
+   test server. State the conditions (vocation, level, gear, solo or duo) and the server rates.
+   Why: players compare hunting spots in exactly these fields (B). Werehyaena benchmarks already
+   exist, and published OT numbers get checked against known creatures (Kasteria, C).
+   Hunting information is not a puzzle spoiler, so it can go out on release day.
+
+10. An area map styled as an "Almanac page"   (Effort: Medium)
+   What: a render of the whole crypt (minimap-style, or 1x shots stitched together) on parchment
+   with ink labels for the six areas only: Vestibule, Catacombs, the three Phase Chambers, Inner
+   Hall and Binding Circle. No routes, levers or mirror positions. The fully marked map goes into
+   the walkthrough.
+   Why: CipSoft uses labeled parchment concept sheets and unlabeled minimaps (A2), and players love
+   map markers (B). Gunzodus-style numbered maps work but give the layout away (C).
+   [I] The existing map tools (RME, minimap/Cyclopedia export) should be able to produce the
+   render.
+
+11. Spoiler timing: tiered hints at release, full walkthrough four weeks later   (Effort: Low-Medium)
+   [I] The current plan fits CipSoft's way of working (A5) and still helps a smaller population.
+   - Sat Dec 12: the hint page = Hard Facts, where to start, the hunting card, the coarse map, and
+     per-chamber hints in three collapsed tiers (a nudge, the principle, a near-solution). One
+     tier unlocks each week.
+   - Sat Jan 9 2027: the full walkthrough (solutions, boss mechanics, marked map) behind spoiler
+     toggles.
+   - Suggestion: a "first to finish" Hall of Fame entry or news shout-out to turn the four weeks
+     into a race.
+
+12. Motion: a 45-90 second clip, then creator first looks   (Effort: High for the clip; Low-Medium for creators)
+   - Clip: 6-10 shots in order (entrance, catacomb fight, moonbeam, the lectern and Almanac, the
+     boss), with short in-world captions and licensed or our own music. Also cut a vertical 9:16
+     version for reels [I].
+   - Why: CipSoft's trailer is about 2 minutes and released on release day; Kasteria's was 1:01,
+     13 days before launch; RubinOT relies on reels (C).
+   - Creators: invite 2-3 creators onto the test server for a first look that avoids spoilers.
+     OT servers rely on creator videos, and CipSoft supplies them with a Fankit (A4, C).
+     Owner decision.
+
+
+==========================================================================================
+(F) THINGS TO AVOID
+==========================================================================================
+- Empty rooms as headline images. One atmosphere shot per post is fine, as CipSoft does.
+- Full-bright GM light, visible GM or invisible-GM tells, debug text, staff or test names.
+- JPEG blur, odd scale factors, and shrinking pixel art for thumbnails.
+- Painted art presented as gameplay. Label artwork as artwork, the way CipSoft titles its sheets
+  "concept". Steam's rule says the same.
+- Using CipSoft's own news images, Fankit art or trailer footage, or hot-linked stock art
+  (Pinterest), in our material. [I: rights]
+- Exp or loot claims we have not measured, and superlatives such as "best OT" (Kasteria thread).
+- Spoiling puzzle solutions in teasers, or before/after shots of a puzzle. Before/after only suits
+  remakes, not puzzles.
+- [I] Copying CipSoft's moon look. Tibia's Summer Update 2026 (Shards of a Broken Moon,
+  June-July 2026) used silver and icy moon imagery. Lean on our own motifs (phases, mirrors, the
+  Almanac, werehyaenas) so the Hall of Phases does not look like a copy.
+- In player text: never "Lunara", and never call CipSoft's client "official".
