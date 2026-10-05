@@ -19,12 +19,13 @@ npcConfig.walkRadius = 2
 -- TibiaWiki's sprite (BR "Arquivo:Domizian.gif", EN "File:Domizian.gif") is the Sun Priest with its first addon (the
 -- striped mantle): drawn from the 15.11 client, these colours match it almost pixel for pixel (owner's pick, 2026-10-02;
 -- D-AF7 had a Citizen while no outfit seemed to match)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks follow-up, owner's pick 2026-10-05: TibiaWiki's legs and feet on the Sun Priest pick, exact on the client's own sprites; was 95/94/0/40, addons 1)
 npcConfig.outfit = {
 	lookType = 1023,
 	lookHead = 95,
 	lookBody = 94,
-	lookLegs = 0,
-	lookFeet = 40,
+	lookLegs = 3,
+	lookFeet = 3,
 	lookAddons = 1,
 }
 

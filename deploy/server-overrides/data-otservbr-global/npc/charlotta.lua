@@ -11,10 +11,11 @@ npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
 -- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks audit; was 38/97/115/95, addons 1)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks follow-up QA, every frame on the client's own sprites; was 19/97/97/118, addons 3)
 npcConfig.outfit = {
 	lookType = 157,
 	lookHead = 19,
-	lookBody = 97,
+	lookBody = 115,
 	lookLegs = 97,
 	lookFeet = 118,
 	lookAddons = 3,

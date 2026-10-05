@@ -10,12 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 2
 
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks follow-up: TibiaWiki's Gnomish Operative (Volcano), every frame on the client's own sprites; was 85/38/79/97, addons 0)
 npcConfig.outfit = {
 	lookType = 493,
 	lookHead = 85,
-	lookBody = 38,
+	lookBody = 9,
 	lookLegs = 79,
-	lookFeet = 97,
+	lookFeet = 78,
 	lookAddons = 0,
 }
 

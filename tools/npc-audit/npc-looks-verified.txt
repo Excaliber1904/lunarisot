@@ -43,6 +43,7 @@ a_sweaty_cyclops
 a_tainted_soul
 a_tortured_soul
 a_vulcongra
+a_weakened_forest_fury
 a_wrinkled_bonelord
 a_wyrm
 abran_ironeye
@@ -106,6 +107,7 @@ augustin
 aurita
 auron
 avar_tar
+awarness_of_the_emperor
 azalea
 azil
 baa_leal
@@ -131,6 +133,8 @@ bill_the_worker
 billy
 black_bert
 blind_orc
+bloodshade_rotten
+bloodshade_sacrifice
 blossom_bonecrusher
 bo_ques
 bob_the_worker
@@ -148,6 +152,7 @@ brasith
 brengus
 brewster
 briasol
+bright_percht_sleigh
 brodrosch
 broken_servant_sentry
 brom
@@ -221,6 +226,7 @@ clark
 cledwyn
 clyde
 cobra
+cold_percht_sleigh
 coltrayne
 commander_stone
 cornelia
@@ -252,6 +258,7 @@ daniel_steelsoul
 dankwart
 danlon
 dario
+dark_percht_sleigh
 dedoras
 demon_skeleton
 demonguard
@@ -261,6 +268,7 @@ digger
 dixi
 djema
 doctor_gnomedix
+domizian
 donald_mcronald
 dorbin
 dorian
@@ -402,6 +410,11 @@ gnomilly
 gnomincia
 gnominer
 gnominus
+gnomish_operative_cathing
+gnomish_operative_gt-m-01
+gnomish_operative_raiders
+gnomish_operative_resonating
+gnomish_operative_volcano
 gnomission
 gnommander
 gnomole
@@ -520,6 +533,7 @@ jezzara
 jimbin
 jimmy
 john
+john_bounac
 jondrin
 jorge
 jossel

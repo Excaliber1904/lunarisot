@@ -15,9 +15,16 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's sprite, matched pixel by pixel (NPC looks follow-up, the animated skull pillar 33999 on all 6 frames; was invisible, on bare rubble)
+-- LunarisOT (2026-10, owner rule 2026-10-04): TibiaWiki's picture is the talking skull column 33999 with the name.
+-- The column one square south is the look, so both skulls stay invisible (D-AF7); scripts/globalevents/
+-- tibiaot_map_fixes.lua makes our map's still twin 33998 the talking one (NPC looks follow-up, owner's pick 2026-10-05)
 npcConfig.outfit = {
-	lookTypeEx = 33999,
+	lookType = 0,
+	lookHead = 0,
+	lookBody = 0,
+	lookLegs = 0,
+	lookFeet = 0,
+	lookAddons = 0,
 }
 
 npcConfig.flags = {

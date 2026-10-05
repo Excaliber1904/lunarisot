@@ -10,6 +10,13 @@ local CUSTOM_PORTALS = {
 	{ pos = Position(32365, 32236, 7), itemId = 1949, dest = Position(1116, 1094, 7) },
 }
 
+-- LunarisOT (2026-10-05, NPC looks follow-up, owner's pick): map objects as TibiaWiki shows them. An Ancient Feud's
+-- talking skull ("a Skull") is the animated column 33999 on TibiaWiki; our map has its still twin 33998 beside the two
+-- invisible skull NPCs. Each swap checks position and item id first.
+local LOOK_FIXES = {
+	{ pos = Position(33164, 32493, 11), from = 33998, to = 33999 },
+}
+
 local mapFixes = GlobalEvent("TibiaOTMapFixes")
 
 function mapFixes.onStartup()
@@ -28,6 +35,16 @@ function mapFixes.onStartup()
 	else
 		logger.info("[TibiaOT] Map fixes: Thais temple has no custom portals (custom map disabled)")
 	end
+	local swapped = 0
+	for _, fix in ipairs(LOOK_FIXES) do
+		local tile = Tile(fix.pos)
+		local item = tile and tile:getItemById(fix.from)
+		if item then
+			item:transform(fix.to)
+			swapped = swapped + 1
+		end
+	end
+	logger.info("[TibiaOT] Map fixes: {} of {} map look(s) set as TibiaWiki shows them", swapped, #LOOK_FIXES)
 	return true
 end
 
