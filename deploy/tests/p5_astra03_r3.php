@@ -221,7 +221,16 @@ register_shutdown_function(static function () use ($live, $hold, $bot, $accountR
 	}
 	echo "Bot Tester 6's account put back; test characters removed.\n";
 });
-$random = static fn(): string => ucfirst(substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 7));
+// names the name filter always takes (random letters can start with "gm" or hold a staff or vulgar word, then a creation
+// is refused before it counts)
+$random = static function (): string {
+	$syllables = ['ba', 'be', 'bo', 'la', 'le', 'lo', 'ma', 'me', 'mo', 'ra', 're', 'ro', 'va', 've', 'vo'];
+	$word = '';
+	for ($i = 0; $i < 4; $i++) {
+		$word .= $syllables[random_int(0, count($syllables) - 1)];
+	}
+	return ucfirst($word);
+};
 $copyColumns = (string)$live->query("SELECT GROUP_CONCAT(CONCAT('`', `COLUMN_NAME`, '`') ORDER BY `ORDINAL_POSITION`) FROM `information_schema`.`COLUMNS`
 	WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = 'players' AND `COLUMN_NAME` NOT IN ('id', 'name')")->fetchColumn();
 /** A copy of Bot Tester 6 on its account with a name the website's pages take (letters and spaces); never online. */
@@ -306,6 +315,43 @@ $admin->request('POST', $editor, ['t_coins' => (string)($shown + 1234)] + $form)
 check($coins() === $shown + 1234, 'A-07: Lunari the owner changes in the form are still written (' . $coins() . ')');
 $live->prepare('UPDATE `accounts` SET `web_flags` = ?, `email` = ?, `coins` = ?, `rlname` = ? WHERE `id` = ?')
 	->execute([(int)$accountRow['web_flags'], $accountRow['email'], (int)$accountRow['coins'], (string)$accountRow['rlname'], $bot]);
+foreach ($probes as $i => $id) { // this section's test character
+	$live->exec('DELETE FROM `players` WHERE `id` = ' . (int)$id);
+	unset($probes[$i]);
+}
+
+// ---- A-12: two creations at once can't pass the account's limit ----
+// The account has 9 characters; the other request (the second connection) is making the 10th: it holds the creation's
+// lock, as every creation does now, with its row not yet committed. The page's creation (the 11th) must wait, then count
+// 10 and refuse. Before, it counted 9 and made the 11th.
+$limit = 10; // core.characters_per_account (MyAAC's default; this site keeps it)
+$count = static fn(): int => (int)$live->query("SELECT COUNT(*) FROM `players` WHERE `account_id` = $bot")->fetchColumn();
+while ($count() < $limit - 1) {
+	$probe();
+}
+$createPage = $admin->request('GET', '/account/characters/create');
+$radio = static fn(string $name): string => preg_match('/name="' . $name . '" id="' . $name . '\d+" value="(\d+)"/', $createPage, $r) ? $r[1] : '';
+$fields = ['save' => '1', 'name' => 'Astra Probe ' . $random(), 'sex' => $radio('sex'), 'vocation' => $radio('vocation'), 'town' => $radio('town'), 'csrf_token' => $admin->token()];
+$hold->query("SELECT GET_LOCK('tibiaot_create_character_$bot', 10)");
+$hold->beginTransaction();
+$probe($hold); // the other creation's row, not yet committed
+$admin->begin('POST', '/account/characters/create', $fields);
+$held = $heldAt($admin, ['SELECT GET_LOCK']);
+$hold->commit();
+$hold->query("SELECT RELEASE_LOCK('tibiaot_create_character_$bot')");
+$page = $admin->finish();
+$total = $count();
+check($fields['vocation'] !== '' && $fields['town'] !== '' && $fields['sex'] !== '', "A-12: the creation form's choices (sex {$fields['sex']}, vocation {$fields['vocation']}, town {$fields['town']})");
+check($total === $limit && str_contains($page, 'Your account has as many characters as it can have') && !str_contains($page, 'Character Created'),
+	"A-12: a creation sent while another is being made waits for it, counts $limit and refuses (" . ($held ? 'it waited' : 'it did not wait') . "; $total characters)");
+foreach ($probes as $i => $id) {
+	$live->exec('DELETE FROM `players` WHERE `id` = ' . (int)$id);
+	unset($probes[$i]);
+}
+$admin->request('POST', '/account/characters/create', ['name' => 'Astra Probe ' . $random()] + $fields);
+$made = (int)$live->query("SELECT COUNT(*) FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'")->fetchColumn();
+check($made === 1 && $count() === 2, 'A-12: with room on the account, a creation still works (and the lock is free again)');
+$live->exec("DELETE FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'");
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -114,8 +114,14 @@ class CreateCharacter
 			return false;
 		}
 
+		global $db;
 		if(empty($errors))
 		{
+			// TibiaOT (Astra review 03, round 3, A-12): one creation at a time per account, from the count until the row
+			// exists. Counted and inserted in separate steps, creations sent at once all counted the same number and the
+			// account passed its limit. (The connection's end releases it too, e.g. after an error.)
+			$createLock = $db->quote('tibiaot_create_character_' . (int)$account->getId());
+			$db->query("SELECT GET_LOCK($createLock, 10)");
 			$number_of_players_on_account = $account->getPlayersList(true)->count();
 			// TibiaOT (Astra review 03, A-06): a deleted character counts until the game removes it at its next start, after
 			// the daily server save (server_initialization.lua), so the text says when its place is free
@@ -136,10 +142,11 @@ class CreateCharacter
 		}
 
 		if(!empty($errors)) {
+			if (isset($createLock)) {
+				$db->query("SELECT RELEASE_LOCK($createLock)");
+			}
 			return false;
 		}
-
-		global $db;
 
 		if($sex == "0")
 			$playerSample->setLookType(136);
@@ -219,6 +226,7 @@ class CreateCharacter
 
 		$player->save();
 		$player->setCustomField('created', time());
+		$db->query("SELECT RELEASE_LOCK($createLock)"); // TibiaOT (A-12): it counts now; the next creation may count
 
 		$player = new \OTS_Player();
 		$player->find($name);
