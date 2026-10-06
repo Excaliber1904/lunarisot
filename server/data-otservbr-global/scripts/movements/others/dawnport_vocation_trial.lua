@@ -147,7 +147,8 @@ local vocationTrials = {
 			{ id = 268, amount = 5, storage = Storage.Dawnport.MonkManaPotion, limit = 1 }, -- Mana potion
 			{ id = 21352, amount = 2, storage = Storage.Dawnport.MonkLightestMissile, limit = 1 }, -- Lightest missile rune
 			{ id = 21351, amount = 2, storage = Storage.Dawnport.MonkLightStoneShower, limit = 1 }, -- Light stone shower rune
-			{ id = 3577, amount = 1, storage = Storage.Dawnport.MonkMeat, limit = 1 }, -- Meat
+			-- LunarisOT (P0-A2, 2026-10-05): no meat for the monk (TibiaWiki "Dawnport": a light jo staff, 5 mana potions,
+			-- 7 small health potions, 2 light stone shower and 2 lightest missile runes; all five sets give 4 meat in total)
 		},
 	},
 }
@@ -164,7 +165,9 @@ local function addFirstItems(player)
 	}
 	for slot, item in pairs(firstItems.slots) do
 		local ret = player:addItemEx(item, false, slot)
-		if not ret then
+		-- LunarisOT (P0-A2, 2026-10-05; lane 2's note): addItemEx returns a ReturnValue (0 = done), so "not ret" never
+		-- held and an item for a taken slot was lost instead of going into the backpack
+		if ret ~= RETURNVALUE_NOERROR then
 			player:addItemEx(item, false, INDEX_WHEREEVER, 0)
 		end
 	end
@@ -182,6 +185,9 @@ local function tileStep(player, trial)
 		end
 		player:sendTutorial(trial.tutorialId)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "As this is the first time you try out a vocation, the Guild has kitted you out. " .. trial.message)
+		-- LunarisOT (P0-A2, 2026-10-05): this vocation counts as tried too (back on this pedestal later, it said "As this is
+		-- your first time as a ..., you received a few extra items" and gave none)
+		player:setStorageValue(trial.storage, 1)
 		addFirstItems(player)
 		-- Second step
 	elseif player:getStorageValue(trial.storage) == -1 and vocationId ~= VOCATION.ID.NONE then

@@ -216,8 +216,8 @@ return function(t)
 		{ "leave", false, after = nothingRan },
 		{ "I'm not sure", false, after = nothingRan },
 		{ "I'll leave later", false, after = nothingRan },
-		-- level 48: "rookgaard" is not for this player
-		{ "rookgaard", false, after = nothingRan },
+		-- level 48: "rookgaard" is not for this player: CipSoft's line for a character too old for it (P0-A2; it said nothing)
+		{ "rookgaard", "So you heard of it. No use in pining after it, though, child. You're too grown up to be there, anyway. Why don't you choose your vocation downstairs and leave for the mainland, I'm sure you'll have much more fun there!", after = nothingRan },
 		{ "sure", false, after = nothingRan },
 		{ fake = true },
 		-- the question asked, then not answered: dropped

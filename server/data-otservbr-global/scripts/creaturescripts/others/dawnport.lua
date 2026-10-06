@@ -4,7 +4,9 @@ local dawnportEvents = {}
 -- Teleport to the dawnport temple after reaching level 20 (the player has five minutes before being teleported)
 local function teleportToDawnportTemple(uid)
 	local player = Player(uid)
-	table.remove(dawnportEvents, uid)
+	-- LunarisOT (P0-A2, 2026-10-05): the table is keyed by player id; table.remove(t, id) removed nothing, so a player who
+	-- reached level 20 again (after dying back to 19) never got the timer again
+	dawnportEvents[uid] = nil
 	-- If not have the Oressa storage, teleport player to the temple
 	if player and player:getStorageValue(Storage.Dawnport.DoorVocation) == -1 then
 		player:teleportTo(player:getTown():getTemplePosition())

@@ -68,7 +68,7 @@ end
 -- List of all towns to ask about and to sail to
 local towns = {
 	[TOWNS_LIST.AB_DENDRIEL] = {
-		name = "Ab'dendriel",
+		name = "Ab'Dendriel",
 		about = {
 			"Main city of the elves - lots of trees, bug milk and stuff that easily burns ...",
 			"... Sorry, just thinking aloud. Ahem. Very cosy and safe I guess if you're fond of nature.",
@@ -142,6 +142,7 @@ local towns = {
 			"Apes, bananas, hydras, tarantulas... Who'd want to go there? \z
 			Except for crazy adventurers like these guys here on the island, obviously.",
 		},
+		sailLine = " Still, I can {sail} there if you like.",
 		canBeSailed = true,
 		isPremium = true,
 		message = "So it's Port Hope, the city you chose as your new home?",
@@ -161,6 +162,7 @@ local towns = {
 			"Old-school city. Actually the oldest main city in Tibia. \z
 			Be careful on those streets, there are bandits everywhere.",
 		},
+		sailLine = " But I can {sail} there if you like.",
 		canBeSailed = true,
 		isPremium = false,
 		message = "So it's Thais, the oldest of the human kingdoms you chose as your new home?",
@@ -190,7 +192,11 @@ local towns = {
 	},
 }
 
-local defaultTown = TOWNS_LIST.THAIS
+-- LunarisOT (P0-A2 Dawnport start, 2026-10-05; truth sheet deploy/quests/truth/dawnport-quest.md "Leaving Dawnport"):
+-- her lines as CipSoft's transcript (deploy/n3/src/dawnport/Captain_Dreadnought.txt) and a player's log: she recommends
+-- Venore (it was Thais), Port Hope and Thais end "Still, I can sail ..." and "But I can sail ...", she takes Dawnport's
+-- training gear before sailing, names Charos' free trips, and knows the far lands she does not sail to.
+local defaultTown = TOWNS_LIST.VENORE
 local townNames = { all = "", free = "", premium = "" }
 
 -- Function to build town names strings and adds additional data to sailable/premium towns about
@@ -205,7 +211,7 @@ local function buildStrings()
 				table.insert(townsList.premium, "{" .. town.name .. "}")
 				table.insert(townsList.free, "{" .. town.name .. "}")
 			end
-			town.about[#town.about] = town.about[#town.about] .. " I can {sail} there if you like."
+			town.about[#town.about] = town.about[#town.about] .. (town.sailLine or " I can {sail} there if you like.")
 		end
 		table.insert(townsList.all, "{" .. town.name .. "}")
 	end
@@ -255,10 +261,30 @@ local function donationHandler(npc, creature, message, keywords, parameters, nod
 	return true
 end
 
+-- LunarisOT (P0-A2): Dawnport's training gear stays on the island (lib/others/dawnport.lua's list); she takes what is
+-- left of it at the question "ready to set sail?" and asks again (CipSoft's transcript: "... Ready to sail.")
+local function takeTrainingGear(npc, creature, player)
+	local before = 0
+	for _, id in ipairs(DawnportTrainingGear or {}) do
+		before = before + player:getItemCount(id)
+	end
+	if before == 0 then
+		return false
+	end
+	removeMainlandSmugglingItems(player)
+	npcHandler:say("Hey! We need that equipment here! I'll take that, thank you so very much. Ready to sail.", npc, creature)
+	npcHandler.keywordHandler:moveUp(creature, 1)
+	return true
+end
+
 -- Function to handle town travel and its messages
 local function townTravelHandler(npc, creature, message, keywords, parameters, node)
 	local player = Player(creature)
 	local playerId = player:getId()
+
+	if (parameters.confirm == true or parameters.decline == true) and takeTrainingGear(npc, creature, player) then
+		return true
+	end
 
 	if (parameters.confirm ~= true) and (parameters.decline ~= true) and parameters.townId then
 		local town = towns[parameters.townId]
@@ -294,6 +320,10 @@ local function townTravelHandler(npc, creature, message, keywords, parameters, n
 		player:teleportTo(towns[townId].destination)
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		player:setStorageValue(Storage.Dawnport.Mainland, 1)
+		-- LunarisOT (P0-A2): the Quest Log's "In the Adventures Outpost" ("you can leave for the Mainland") is done
+		if player:getStorageValue(Storage.Quest.U10_55.Dawnport.GoMain) == 1 then
+			player:setStorageValue(Storage.Quest.U10_55.Dawnport.GoMain, 2)
+		end
 		npcHandler:say(
 			"Cast off! Don't forget to talk to the guide at the port for directions to nearest bars... err, shops and \z
 			bank and such!",
@@ -310,11 +340,11 @@ local function townTravelHandler(npc, creature, message, keywords, parameters, n
 		end
 		npcHandler.keywordHandler:moveUp(creature, 1)
 	elseif (parameters.sailableTowns == true) and parameters.text then
-		if player:isPremium() then
-			npcHandler:say(string.gsub(parameters.text, "|TOWNS|", townNames.premium), npc, creature)
-		else
-			npcHandler:say(string.gsub(parameters.text, "|TOWNS|", townNames.free), npc, creature)
-		end
+		local list = player:isPremium() and townNames.premium or townNames.free
+		npcHandler:say({
+			(string.gsub(parameters.text, "|TOWNS|", list)),
+			"Also know that as a new adventurer you can travel between cities six times for free via the Adventurer's Guild. Just speak to old Charos in the guild.",
+		}, npc, creature)
 	end
 	return true
 end
@@ -330,7 +360,7 @@ keywordHandler:addKeyword({ "job" }, StdModule.say, {
 keywordHandler:addKeyword({ "ship" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "She's pretty, isn't she? Will ship you safely to any port. Though a young landlubber such as you should \z
-	consider to travel to Thais first. The travel is for free. Just once though! You have to ask for a {passage}.",
+	consider to travel to Venore first. The travel is for free. Just once though! You have to ask for a {passage}.",
 })
 keywordHandler:addKeyword({ "mainland" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -358,18 +388,18 @@ keywordHandler:addKeyword({ "tibia" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "That's what the whole place is called.",
 })
--- Main topic nodes
-local readyNode = keywordHandler:addKeyword({ "yes" }, StdModule.say, {
+-- Main topic nodes (LunarisOT, P0-A2: yes and no as whole words; "no" answered inside "Dreadnought" and "know")
+local readyNode = keywordHandler:addKeyword({ "yes", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Good. Got all you want to take to the mainland, {yes}? Gear, limbs, loot?",
 })
-local notReadyNode = keywordHandler:addKeyword({ "no" }, StdModule.say, {
+local notReadyNode = keywordHandler:addKeyword({ "no", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "What? Then what DO you want? Learn about the main Tibian {cities}?",
 })
 -- Main subtopic nodes
 -- hi, yes, ...
-local defaultTownNode = readyNode:addChildKeyword({ "yes" }, StdModule.say, {
+local defaultTownNode = readyNode:addChildKeyword({ "yes", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = {
 		"Quick learner, good answer. For inexperienced newcomers, \z
@@ -378,24 +408,24 @@ local defaultTownNode = readyNode:addChildKeyword({ "yes" }, StdModule.say, {
 		So, ready to set sail for {" .. towns[defaultTown].name .. "}?",
 	},
 })
-readyNode:addChildKeyword({ "no" }, StdModule.say, {
+readyNode:addChildKeyword({ "no", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "While you take time to ponder, I will just stroll over there and pretend not to listen to you thinking.",
 	ungreet = true,
 })
 -- hi, no, ...
-local aboutTownsNode = notReadyNode:addChildKeyword({ "yes" }, StdModule.say, {
+local aboutTownsNode = notReadyNode:addChildKeyword({ "yes", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Well, I can tell you stuff about " .. townNames.all .. ".",
 })
-local aboutSailNode = notReadyNode:addChildKeyword({ "no" }, townTravelHandler, {
+local aboutSailNode = notReadyNode:addChildKeyword({ "no", callback = FocusModule.messageMatcherDefault }, townTravelHandler, {
 	sailableTowns = true,
-	text = "So you know it all, huh? Where do you want me to bring you to, kid? |TOWNS|?",
+	text = "So you know it all, huh? Where do you want me to bring you to, kid? |TOWNS|? ...",
 })
 -- hi, yes, yes, ...
-defaultTownNode:addChildKeyword({ "yes" }, townTravelHandler, { confirm = true, townId = defaultTown })
+defaultTownNode:addChildKeyword({ "yes", callback = FocusModule.messageMatcherDefault }, townTravelHandler, { confirm = true, townId = defaultTown })
 defaultTownNode:addAliasKeyword({ towns[defaultTown].name:lower() })
-defaultTownNode:addChildKeyword({ "no" }, townTravelHandler, { decline = true })
+defaultTownNode:addChildKeyword({ "no", callback = FocusModule.messageMatcherDefault }, townTravelHandler, { decline = true })
 -- Towns topic nodes
 local townsNode = keywordHandler:addKeyword({ "cities" }, StdModule.say, {
 	npcHandler = npcHandler,
@@ -412,8 +442,8 @@ local sailNode = keywordHandler:addKeyword({ "sail" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "So, you've decided on your new home city? Which one will it be?",
 })
-local confirmNode = KeywordNode:new({ "yes" }, townTravelHandler, { confirm = true })
-local declineNode = KeywordNode:new({ "no" }, townTravelHandler, { decline = true })
+local confirmNode = KeywordNode:new({ "yes", callback = FocusModule.messageMatcherDefault }, townTravelHandler, { confirm = true })
+local declineNode = KeywordNode:new({ "no", callback = FocusModule.messageMatcherDefault }, townTravelHandler, { decline = true })
 for id, town in pairs(towns) do
 	local townSailNode = KeywordNode:new({ town.name:lower() }, townTravelHandler, { townId = id })
 	townSailNode:addChildKeywordNode(confirmNode)
@@ -427,8 +457,8 @@ keywordHandler:addAliasKeyword({ "travel" })
 local donateNode = keywordHandler:addKeyword({ "donate" }, donationHandler, {}, function(player)
 	return player:getMoney() > npcConfig.moneyToNeedDonation
 end)
-donateNode:addChildKeywordNode(KeywordNode:new({ "yes" }, donationHandler, { confirm = true }))
-donateNode:addChildKeywordNode(KeywordNode:new({ "no" }, donationHandler, { decline = true }))
+donateNode:addChildKeywordNode(KeywordNode:new({ "yes", callback = FocusModule.messageMatcherDefault }, donationHandler, { confirm = true }))
+donateNode:addChildKeywordNode(KeywordNode:new({ "no", callback = FocusModule.messageMatcherDefault }, donationHandler, { decline = true }))
 
 local function greetCallback(npc, creature)
 	local playerId = creature:getId()
@@ -467,6 +497,31 @@ npcHandler:setCallback(CALLBACK_GREET, greetCallback)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setMessage(MESSAGE_FAREWELL, "You sure you want to spend time on this piece of rock? I can show you the world! Huh.")
 
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/dawnport.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Captain_Dreadnought.txt; copy in deploy/n3/src/dawnport): the topics her file lacked; the voyage, her cities and the other topics are the code above (P0-A2)
+keywordHandler:addKeyword({ "adventurer's guild", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Those fellows help still green adventurers like you, so you learn the lay of the Tibian Mainlands. With the adventurer's stone you can reach their guild hall from all major temples. ...", "I recommend you travel there as soon as possible." } })
+keywordHandler:addKeyword({ "adventurer guild", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Those fellows help still green adventurers like you, so you learn the lay of the Tibian Mainlands. With the adventurer's stone you can reach their guild hall from all major temples. ...", "I recommend you travel there as soon as possible." } })
+keywordHandler:addKeyword({ "dreadnought", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Yes? Got a problem with that?" })
+keywordHandler:addKeyword({ "vocations", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only those who have chosen their vocation can leave the island." })
+keywordHandler:addKeyword({ "sorcerers", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Turns out pretty powerful in the end." })
+keywordHandler:addKeyword({ "continent", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "You chose a peaceful world. Not much danger from other adventurers. Just beware the monsters. Want go there, ask for a passage." })
+keywordHandler:addKeyword({ "rathleton", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Only for premium travellers! Rathleton is located on the island of Oramond. It is primarily known for its production and use of glooth. ...", "Much of the town is constructed of glooth-based mechanics and it is also used to make numerous items like weapons and even food." } })
+keywordHandler:addKeyword({ "roshamuul", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! Roshamuul is an island located east of Darashia. It is full of old ruins and inhabited by unholy, demonic creatures." })
+keywordHandler:addKeyword({ "vocation", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only those who have chosen their vocation can leave the island." })
+keywordHandler:addKeyword({ "paladins", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I prefer to have my enemies closer to my sabre's end than to shoot at them from a distance, definitely." })
+keywordHandler:addKeyword({ "sorcerer", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Turns out pretty powerful in the end." })
+keywordHandler:addKeyword({ "knights", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Rock solid vocation. Easy to play, hard to master." })
+keywordHandler:addKeyword({ "paladin", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I prefer to have my enemies closer to my sabre's end than to shoot at them from a distance, definitely." })
+keywordHandler:addKeyword({ "farmine", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! The dwarves established it as a first base in a seemingly untouched cave system with rare ores." })
+keywordHandler:addKeyword({ "oramond", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! Oramond is an island, located east of Cormaya. It has one major city, Rathleton." })
+keywordHandler:addKeyword({ "krailos", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! Krailos is a dangerous, faraway grassland, inhabited by savage ogres. I would avoid it if I were you." })
+keywordHandler:addKeyword({ "knight", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Rock solid vocation. Easy to play, hard to master." })
+keywordHandler:addKeyword({ "druids", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Decent vocation. Healing's always nice." })
+keywordHandler:addKeyword({ "issavi", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! Issavi is a really big city on the continent Kilmaresh. The creatures there are powerful and enigmatic. Also dangerous, so be careful if you want to go there." })
+keywordHandler:addKeyword({ "druid", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Decent vocation. Healing's always nice." })
+keywordHandler:addKeyword({ "main", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "You chose a peaceful world. Not much danger from other adventurers. Just beware the monsters. Want go there, ask for a passage." })
+keywordHandler:addKeyword({ "zao", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Only for premium travellers! Zao is a recently human-discovered continent north of Edron and south-east of Yalahar. The continent is massive and inhabited by lizards as well as dwarves and humans." })
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

@@ -30,10 +30,11 @@ $Quests = [ordered]@{
 	'tombs' = @{ Name = 'The Ancient Tombs'; Tests = @('tombs_full', 'p0e2_tombs'); Full = @('tombs_full'); AfterRestart = @() }
 	'isoy'  = @{ Name = 'In Service of Yalahar'; Tests = @('p0e3_yalahar_room', 'p0e3_yalahar_use', 'isoy_palimuth', 'isoy_azerus', 'p0e2_isoy'); Full = @('isoy_palimuth', 'isoy_azerus'); AfterRestart = @() }
 	'al'    = @{ Name = 'The Almanac of the Dark Orders'; Tests = @('al0b_lib', 'al0c_objects', 'al0d_creatures', 'al0_map', 'al3n_npcs', 'al1_ashes', 'al2_reading', 'al3_library', 'al4_hills', 'al4b_night_spawner', 'al_reveal', 'al5a_tracer', 'al5_seal', 'al5b_moon_road', 'al5c_inner_hall', 'al5d_road_load', 'al6_heliodor', 'al6b_altar', 'al6b_altar_setup', 'al7_lever', 'al7b_mechanics', 'al7c_reward_rule', 'al7d_end', 'al8_hunt', 'al_full'); Full = @('al_full'); AfterRestart = @() }
+	'dp'    = @{ Name = 'Dawnport (the Dawnport Quest, leaving the island, the Sanctuary of the Lizard God)'; Tests = @('dp1_quest', 'dp2_leave', 'dp3_sanctuary', 'q1005_lizard_god', 'n3_dawnport'); Full = @('dp1_quest', 'dp2_leave'); AfterRestart = @() }
 	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots', 'p0e2_postman', 'p0e2_lionsrock', 'p0e2_zoltan', 'p0e2_pale_count', 'p0e2_omrafir', 'p0e2_pike', 'p0e2_shargon'); Full = @(); AfterRestart = @() }
 }
 # arguments for tests whose header has no run.ps1 line
-$Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20') }
+$Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20'); 'q1005_lizard_god' = @('-Seconds', '20'); 'n3_dawnport' = @('-Bots', '1', '-Seconds', '480') }
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {

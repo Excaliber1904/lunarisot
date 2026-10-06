@@ -139,28 +139,39 @@ function isSkillGrowthLimited(player, skillId)
 	return false
 end
 
+-- The most gold a Dawnport character may keep in the bank (LunarisOT, P0-A2, 2026-10-05; TibiaWiki "Plunderpurse" and
+-- "Wentworth": 1,000 up to level 8, 2,000 from level 9). Both bankers use it; it caps the balance, not each deposit.
+function Dawnport.bankLimit(player)
+	return player:getLevel() <= 8 and 1000 or 2000
+end
+
+-- Dawnport's training gear and supplies: they stay on the island (Oressa's choice, the vocation doors and Captain
+-- Dreadnought take them; TibiaQA: the free potions vanish at the doors). LunarisOT (P0-A2): a named list, so the captain
+-- can tell whether a player still carries any.
+DawnportTrainingGear = {
+	3355, -- Leather helmet
+	3562, -- Coat
+	3559, -- Leather legs
+	3552, -- Leather boots
+	21348, -- The scorcher
+	21350, -- The chiller
+	21400, -- Spellbook of the novice
+	3350, -- Bow
+	3267, -- Dagger
+	3412, -- Wooden shield
+	35562, -- Quiver
+	21470, -- Simple arrow
+	266, -- Health potion
+	268, -- Mana potion
+	7876, -- Small health potion
+	21352, -- Lightest missile rune
+	21351, -- Light stone shower rune
+	50166, -- Light Jo Staff
+}
+
 -- Removes from player inventory (equipped/containers) maindland smuggling items
 function removeMainlandSmugglingItems(player)
-	local smugglingItemIds = {
-		3355, -- Leather helmet
-		3562, -- Coat
-		3559, -- Leather legs
-		3552, -- Leather boots
-		21348, -- The scorcher
-		21350, -- The chiller
-		21400, -- Spellbook of the novice
-		3350, -- Bow
-		3267, -- Dagger
-		3412, -- Wooden shield
-		35562, -- Quiver
-		21470, -- Simple arrow
-		266, -- Health potion
-		268, -- Mana potion
-		7876, -- Small health potion
-		21352, -- Lightest missile rune
-		21351, -- Light stone shower rune
-		50166, -- Light Jo Staff
-	}
+	local smugglingItemIds = DawnportTrainingGear
 	for i = 1, #smugglingItemIds do
 		local smugglingItemAmount = player:getItemCount(smugglingItemIds[i])
 		if smugglingItemAmount > 0 then
