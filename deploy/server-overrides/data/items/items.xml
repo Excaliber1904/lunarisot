@@ -42354,7 +42354,7 @@
 		<attribute key="description" value="There's a note pinned to it: 'Never leave home without a rope!'."/>
 	</item>
 	<item id="21376" name="RESERVED SPRITE"/>
-	<item id="21377" article="a" name="dawnfire derb plant">
+	<item id="21377" article="a" name="dawnfire herb plant">
 		<attribute key="description" value="It glows slightly in the dark, like the dawning sun."/>
 	</item>
 	<item id="21378" article="a" name="torn log book">

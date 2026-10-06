@@ -85,8 +85,9 @@ function fishing.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		if player:getStorageValue(Storage.Quest.U10_55.Dawnport.TheDormKey) == 2 then
 			if math.random(100) >= 97 then
 				player:addItem(21402, 1)
-				player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheDormKey, 3)
+				-- the catch's own message before the Quest Log's "Your questlog has been updated." (P0-A2)
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "With a giant splash, you heave an enormous fish out of the water.")
+				player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheDormKey, 3)
 				return true
 			end
 		elseif math.random(100) <= math.min(math.max(10 + (player:getEffectiveSkillLevel(SKILL_FISHING) - 10) * 0.597, 10), 50) then

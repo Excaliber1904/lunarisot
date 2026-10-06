@@ -1,0 +1,15 @@
+Sources of this folder (P0-A2 Dawnport start, quest lane 1, 2026-10-05)
+
+CipSoft's NPC transcripts, copied unchanged (only the Markdown line-end spaces removed):
+  github.com/s2ward/tibia data/npcs/text/Dawnport/<Name>.txt, last commit to the folder
+  cfa256e5488a280096160efcca6671f81cbb9828 (2024-06-26). Dawnport did not change until it was removed in 15.12
+  (Newhaven, Oct 2025), so these are the 15.11 lines, except the Monk (15.00), which they do not mention.
+  Files: Captain_Dreadnought, Coltrayne, Garamond, Hamish, Inigo, Menesto, Mr_Morris, Oressa, Plunderpurse, Richard,
+  Ser_Tybald, Wentworth, Woblin. (Ambassador Manop has none; he belongs to The Way of the Monk, quest lane 2.)
+
+quest-steps.txt: the exchanges the transcripts do not record (quest steps, answers that depend on the player):
+  TibiaWiki "Dawnport Quest/Spoiler" (tibia.fandom.com, revision of 2023-10-09), Infobox Transcript blocks
+  TibiaWiki BR (tibiawiki.com.br) "Dawnport Quest" oldid 404989, "Mr Morris" 417230, "Oressa" 417244, "Woblin" 356954
+  Two players' logs of Oressa's vocation choice and Captain Dreadnought (named in the file)
+
+Same text as OTServBR ships (CipSoft's NPC text, plan section 6.5). Facts only from the wikis (CC BY-SA).

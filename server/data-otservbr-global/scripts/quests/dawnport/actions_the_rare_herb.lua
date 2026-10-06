@@ -4,7 +4,8 @@ function theRareHerb.onUse(player, item, fromPosition, target, toPosition, isHot
 	local setting = ItemUnique[item.uid]
 	if setting then
 		if player:getStorageValue(Storage.Quest.U10_55.Dawnport.TheRareHerb) == 1 then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You harvested some of the herb's flower buds. Bring them Morris for a reward.")
+			-- TibiaWiki "Dawnport Quest/Spoiler" (it read "Bring them Morris")
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You harvested some of the herb's flower buds. Bring them to Morris for a reward.")
 			player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheRareHerb, 2)
 		else
 			return false

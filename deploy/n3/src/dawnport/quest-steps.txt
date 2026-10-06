@@ -1,0 +1,156 @@
+# Dawnport quest steps: the exchanges CipSoft's transcripts (the other files here) do not record, as the sources wrote them.
+# Built by the P0-A2 lane chat (2026-10-05). TibiaWiki EN: "Dawnport Quest/Spoiler" (revision of 2023-10-09; its
+# Infobox Transcript blocks extracted by script, the empty commented-out ones left out). Then TibiaWiki BR and two
+# players' logs for what TibiaWiki EN lacks. Tests compare the NPCs' answers with these lines.
+## TibiaWiki block 1
+Player: hi
+Mr Morris: Welcome, young adventurer. If you seek to help me with some things, I might have a little quest or mission for you.
+Player: quest
+Mr Morris: Hm. Well, you look like you want to take a look at the unknown yourself. I might have a job for you. Choose what you would like to do -  fetch some things, or kill some monsters.
+## TibiaWiki block 2
+Player: fetch
+Mr Morris: There's three things that need to be found. You can look for an amulet, a log book or pick some rare herbs. Take your pick.
+## TibiaWiki block 3
+Player: amulet
+Mr Morris: One of our ...less fortunate members lost an ancient amulet somewhere on the island, along with his life. If you could retrieve the amulet at least, there's a little reward. Would you go on that errand?
+Player: yes
+Mr Morris: Wonderful. I don't believe you will find Dormovo alive, though. He would not have stayed abroad that long without refilling his inkpot for his research notes. But at least the amulet should be retrieved.
+## TibiaWiki block 4
+Player: log book
+Mr Morris: The first log book from the first foray group has been stolen by trolls. One wonders what for, as they can hardly read! Anyway, we need it back. Would you go looking for it?
+Player: yes
+Mr Morris: Good. The logbook or whatever is left of it is very valuable to my research. If you return its contents to me, I will reward you accordingly.
+## TibiaWiki block 5
+Player: log book
+Mr Morris: Hm, not readable at all. I'm not sure that this is it... Please go back and have a look in the troll caves yourself. Maybe the trolls put the book in a chest somewhere, they like to hide things away.
+## TibiaWiki block 6
+Player: herbs
+Mr Morris: Some of those salamanders have crawled into Oressa's herb garden and munched all her Dawnfire herbs. Would you get some fresh herbs?
+Player: yes
+Mr Morris: Splendid. Those Dawnfire buds are just the thing against nasty troll bites, you know? But they're quite rare. ...
+Mr Morris: Look for a bush with yellow glowing flower buds. It grows only on a special, light grey-brown sand, and is usually surrounded by fireflies. Use the herb to pluck off the fresh flower buds, and return to me.
+## TibiaWiki block 7
+Player: herb
+Mr Morris: Ah, wonderful. Freshly cut and full of potent... whatever it is it does. Thanks. Here's your reward.
+## TibiaWiki block 8
+Player: key
+Mr Morris: This is an undercover thing - the key to the dormitory has disappeared. No one wants to own up who has lost it, at least not to me. Maybe they'll talk to you. I'll reward you if you find it. You in?
+Player: yes
+Mr Morris: Good. Just chat with the guys. Someone is bound to remember *something* about that key.
+Player: bye
+Mr Morris: Watch your back, young friend.
+Player: key
+Plunderpurse: I'm a clerk now. I have better stuff to look after than just a simple key, friend.
+Player: key
+Garamond: How should I know where that key has gotten to? I rarely sleep at my age anyway! Though I must say that my young adventurer fellows handled it quite carelessly, from what I saw.
+Player: key
+Ser Tybald: Mr Morris has much on his mind and may have been somewhat distracted with regard to that key. He probably just misplaced it, somewhere on top of all those archeological findings he stores.
+Player: key
+Hamish: I've seen Mr Morris leaving the key here and there on several occasions. He really should have put it somewhere safe.
+Player: key
+Richard: I wouldn't be too surprised if the key had been stolen. As often as everybody left it lying around unattended, something like that was bound to happen sooner or later.
+Player: key
+Coltrayne: Yep, I think it's quite likely that the key might have been stolen. Though who in Dawnport would do such a thing, I can't imagine. Nothing to be gained by it, only some dirty worn clothes. <laughs>
+Player: key
+Oressa: I believe it has been lost. You should ask Mr Morris or some of the others about it.
+Player: key
+Inigo: I've seen that goblin Woblin sneaking around the place, and more than once he was eyeing the key suspiciously. ...
+Inigo: Woblin sometimes visits the outpost for a trade. Something of a loner, not like your usual goblin.  ...
+Inigo: He lives in a cave somewhere to the west of the isle. On a map, that would be on the left-hand side.
+## TibiaWiki block 9
+Player: Hi
+Woblin: Hi there human!
+Player: quest
+Woblin: What you on quest for? Go leave Woblin alone with precious.
+Player: precious
+Woblin: Me not give key! Key my precious now! By old goblin law all that one has in his pockets for two days is family heirloom! Me no part with my precious ... hm unless you provide Woblin with some reward!
+Player: reward
+Woblin: Me good angler but one fish eludes me since many many weeks. I call fish 'Old Nasty'. You might catch him in this cave, in that pond there. Bring me Old Nasty and I'll give you key!
+Player: Old Nasty
+Woblin: You bring me Old Nasty?
+Player: no
+Woblin: No waste time of Woblin, foolish human!
+Player: Old Nasty
+Woblin: You bring me Old Nasty?
+Player: yes
+Woblin: You did it! That's my old arch enemy! Here take lousy key. Didn't like it anymore anyway.
+Player: Key
+Woblin: Lost what? Key?
+Player: Old Nasty
+Woblin: You bring me Old Nasty?
+Player: yes
+Woblin: You have not Old Nasty! Odd, you stink just like him though!
+Player: precious
+Player: bye
+Woblin: Bye, bye!
+## TibiaWiki block 10
+Player: key
+Mr Morris: Ah, you're here to report about the key - any progress?
+Player: yes
+Mr Morris: The key to the dormitory! Finally! You're a real sleuth. Here's your reward.
+## TibiaWiki block 11
+Player: kill
+Mr Morris: Well, those monsters have grown very uppity lately. There's a choice of three -  mountain trolls, muglex clan goblins or, if you are up to it or together with some friends, there's a need to weed out some risky minotaur bruisers. Choose your target.
+## TibiaWiki block 12
+Player: trolls
+Mr Morris: Ah, very good job. That should put a crimp in their activities. Here's your reward.
+## TibiaWiki block 13
+Player: goblin
+Mr Morris: Footmen of the muglex clan are worse than magpies, stealing everything that's not nailed down. Lately, they have raided our ship and made off with most of the Captain's rum stock! ...
+Mr Morris: I will reward you if you kill 20 muglex clan footmen. Would you do that?
+Player: yes
+Mr Morris: Good. Killing 20 will teach them a lesson, without provoking desperate retaliation. Still, take care!
+## TibiaWiki BR "Dawnport Quest" (oldid 404989, 2023-09-03): the reports TibiaWiki EN lacks
+Player: Amulet
+Mr Morris: Ah, you found the amulet! Ah. Really? Poor Dormovo. Always a bit hasty. Forgot his rope, or food, or potions - it was to be expected he would meet an early end. Oh, well. ...
+Mr Morris: Here is your reward, as promised.
+Player: Log Book
+Mr Morris: Ah, yes, that's it! Torn and gnawed, but, ah well, the information is still retrievable. Thank you. Here's your reward.
+Player: Key
+Woblin: Me not give key! Key my precious now! By old goblin law all that one has in his pockets for two days is family heirloom! Me no part with my precious ... hm unless you provide Woblin with some reward!
+## TibiaWiki BR "Mr Morris" (oldid 417230, 2024-10-03): before the Sanctuary of the Lizard God
+Player: Legion
+Mr Morris: You ask after a legion helmet? I'm not aware that Coltrayne has one in stock, and it seems we're the first humans to set foot on this island... so if there is a legion helmet on Dawnport, it has not been found yet.
+## TibiaWiki BR "Oressa" (oldid 417244, 2024-10-03): topics the s2ward transcript lacks
+Player: Oressa
+Oressa: Yes, that is my name. Please tell me if you need healing or help in choosing a vocation.
+Player: Garamond
+Oressa: He was known far and wide as a very able spell teacher, but some day he decided not to lead a quiet life anymore.
+Player: Spell
+Oressa: Spells are magic cast. Each vocation has their own unique spells to boost their attack or increase their defense. Sorcerers and druids have more spells at the ready than paladins or knights. ...
+Oressa: You can learn spells at a spell teacher. Normally, you have to buy your spells at a teacher on the mainland. ...
+Oressa: Here on Dawnport, you can try out some spells for free - you only need the required vocation and the minimum level for the spell of your choice. Talk to Garamond for sorcerer and druid spells, and to Ser Tybald for knight and paladin spells. ...
+Oressa: Once you choose your definite vocation, you will forget these tryout spells. In order to really learn a spell, you will have to visit a spell teacher of your vocation in one of the major cities on the mainland.
+Player: Menesto
+Oressa: He is injured? Then I should see to his wounds. I will pack some Dawnfire herbs and be off presently. Thank you.
+Player: Plunderpurse
+Oressa: He underwent an astonishing change a few years ago, when he quit his old... profession.
+Player: Tybald
+Oressa: He seems to like the strange company he's in now, but he never talks about himself. He is particularly silent in my company, though very chivalrous.
+Player: Portal
+Oressa: Yes, you said you came through it? It sounds so strange when you talk about your world, almost as if you told a dream.
+## A player's log, level 8 knight (jogandotibiablog.blogspot.com "1- Saindo da Ilha Iniciante para viver no Continente!")
+Player: hi
+Oressa: Welcome, young adventurer. Tell me if you need help in choosing your vocation, or if you have decided on the vocation you want to choose.
+Player: knight
+Oressa: Knights are stalwart melee fighters, the toughest of all vocations. They can take more damage and carry more items than the other vocations, but they deal less damage than paladins, druids or sorcerers. ...
+Oressa: Knights can wield one- or two-handed swords, axes and clubs, and they can cast a few spells to draw a monster's attention to them. ...
+Oressa: So tell me: DO YOU WISH TO BECOME A VALIANT KNIGHT? Answer with a proud YES if that is your choice!
+Player: yes
+Oressa: SO BE IT. CAST OFF YOUR TRAINING GEAR AND RISE, NOBLE KNIGHT! ...
+Oressa: Go through the second door from the right. Open the chest and take the equipment inside before you leave to the north. ...
+Oressa: Take the ship to reach the Mainland. Farewell, friend and good luck in all you undertake!
+Player: hi
+Captain Dreadnought: Well, well, a new knight! Want me to bring you somewhere nice? Just say yes.
+Player: yes
+Captain Dreadnought: Good. Got all you want to take to the mainland, yes? Gear, limbs, loot?
+Player: yes
+Captain Dreadnought: Quick learner, good answer. For inexperienced newcomers, I'd recommend the city of Venore. Great place to start! ...
+Captain Dreadnought: Though I can tell you about the other main Tibian cities too, if you wish. So, ready to set sail for Venore?
+Player: venore
+Captain Dreadnought: Cast off! Don't forget to talk to the guide at the port for directions to nearest bars... err, shops and bank and such!
+## A player's log, paladin (tutoriais.mundotibiabr.com "Indo para Mainland", comment of 2015-10-04)
+Player: yes
+Oressa: SO BE IT. CAST OFF YOUR TRAINING GEAR AND RISE, NOBLE PALADIN! ...
+Oressa: Go through the second door on the left. Open the chest and take the equipment inside before you leave to the north. ...
+Oressa: Take the ship to reach the Mainland. Farewell, friend and may the winds always blow your way!

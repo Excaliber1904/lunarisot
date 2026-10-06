@@ -351,7 +351,8 @@ end
 function onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
 	addFerumbrasAscendantReward(player, target, toPosition)
 	--Dawnport quest (Morris amulet task)
-	local sandPosition = Position(32099, 31933, 7)
+	-- LunarisOT (P0-A2, 2026-10-05): the square TibiaWiki's spoiler marks (Mapper 125.89|124.193|7); it was 32099,31933,7
+	local sandPosition = Position(32089, 31937, 7)
 	if toPosition == sandPosition then
 		local sandTile = Tile(sandPosition)
 		local amuletId = sandTile:getItemById(19401)
@@ -360,8 +361,9 @@ function onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
 				local rand = math.random(100)
 				if rand <= 10 then
 					player:addItem(21379, 1)
-					player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheLostAmulet, 2)
+					-- the find's own message before the Quest Log's "Your questlog has been updated." (P0-A2)
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found an ancient amulet. Strange engravings cover it. Maybe Morris can make them out.")
+					player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheLostAmulet, 2)
 				elseif rand <= 80 then
 					player:addItem(21395, 1)
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You dig up sand and sea shells.")
