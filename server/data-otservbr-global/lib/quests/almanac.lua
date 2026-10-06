@@ -1127,3 +1127,165 @@ end
 -- rewards (design 9): achievements only (ids 4001-4003, secret so the Standard Client shows them), 25 Moon Marks
 A.ACHIEVEMENT = { BOUND = "Bound to Fail", FULL_MOON = "Once in a Full Moon", OFF_THE_LEASH = "Off the Leash" }
 A.MOON_MARKS = 25
+
+-- ------------------------------------------------------------------------------------------------- missions 1 and 3
+
+--- Mission 1: the ashes of the bone shrine (aid 41100 on its five items). Before An Ancient Feud's fire the shrine is
+--- what it always was (false: the engine's own answer); after it, the ashes give the scorched page on stage 1, and
+--- again on stage 2 to a player who holds none; else only splinters.
+function A.onAshes(player, item)
+	if AF.stage(player) < AF.STAGE.SHRINE_BURNT then
+		return false
+	end
+	local stage = A.stage(player)
+	if stage == A.STAGE.ASHES or (stage == A.STAGE.PAGE and not A.carries(player, A.ITEMS.page.aid)) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.ASHES_PAGE)
+		item:getPosition():sendMagicEffect(CONST_ME_POFF)
+		A.giveItem(player, "page")
+		if stage == A.STAGE.ASHES then
+			A.setStage(player, A.STAGE.PAGE)
+		end
+		return true
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.ASHES_NOTHING)
+	return true
+end
+
+--- Mission 3: Antaly's scroll used while the star key is carried (stage 3): the slip, and again while none is held.
+--- Otherwise false: the scroll shows its canon text.
+function A.onScroll(player, item)
+	if A.stage(player) ~= A.STAGE.SEARCH or not A.carries(player, A.ITEMS.key.aid) then
+		return false
+	end
+	if A.carries(player, A.ITEMS.slip.aid) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.SCROLL_AGAIN)
+		return true
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.SCROLL_SLIP)
+	A.giveItem(player, "slip")
+	A.addBit(player, "Library", 1)
+	return true
+end
+
+--- Mission 3: Antirra's bookcase used while the star key is carried (stage 3). Otherwise false: the bookcase opens.
+function A.onBookcase(player, item)
+	if A.stage(player) ~= A.STAGE.SEARCH or not A.carries(player, A.ITEMS.key.aid) then
+		return false
+	end
+	if A.hasBit(A.value(player, "Library"), 2) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.BOOKCASE_AGAIN)
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.BOOKCASE_FOUND)
+		A.addBit(player, "Library", 2)
+	end
+	return true
+end
+
+-- ------------------------------------------------------------------------------------------------- mission 4: the Wyrm Hills
+
+-- The Darashia Wyrm Hills at night (design 10.7; TibiaWiki "Darashia Wyrm Hills", "Werehyaena": since 12.40 one
+-- werehyaena and one werehyaena shaman on top of each hill at night, instead of the wyrms). Four slots on today's wyrm
+-- squares; by day a wyrm, by night the hill's werehyaena or shaman; 90 s respawn; a period's creature leaves at the
+-- change once it is out of a fight; a player on a slot's square moves the spawn to the nearest free square of that
+-- hilltop (nobody holds a spawn shut).
+A.HILLS = {
+	north = { bit = 1, area = { from = P(33239, 32263, 5), to = P(33248, 32274, 5) } },
+	south = { bit = 2, area = { from = P(33252, 32323, 6), to = P(33258, 32327, 6) } },
+}
+A.HILL_SLOTS = {
+	{ pos = P(33244, 32267, 5), hill = "north", day = "wyrm", night = "werehyaena" },
+	{ pos = P(33243, 32271, 5), hill = "north", day = "wyrm", night = "werehyaena shaman" },
+	{ pos = P(33256, 32325, 6), hill = "south", day = "wyrm", night = "werehyaena" },
+	{ pos = P(33253, 32327, 6), hill = "south", day = "wyrm", night = "werehyaena shaman" },
+}
+A.HILL_RESPAWN = 90 -- seconds (the wyrms' spawn time, TibiaWiki's)
+A.hillShamans = {} -- creature id -> hill, for the shamans the spawner made
+A.hillPaused = false -- tests stop the background tick while they drive it themselves
+
+local function hillSquareFree(pos)
+	local tile = Tile(pos)
+	return tile ~= nil and tile:getGround() ~= nil and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE)
+		and not tile:hasFlag(TILESTATE_PROTECTIONZONE) and tile:getTopCreature() == nil
+end
+
+--- A creature for a slot: on its own square, or on the nearest free square of the same hilltop.
+local function spawnOnHill(slot, name)
+	local monster = hillSquareFree(slot.pos) and Game.createMonster(name, slot.pos, false, false) or nil
+	if not monster then
+		local area, best, bestDist = A.HILLS[slot.hill].area, nil, nil
+		for x = area.from.x, area.to.x do
+			for y = area.from.y, area.to.y do
+				local pos = Position(x, y, area.from.z)
+				if hillSquareFree(pos) then
+					local d = math.max(math.abs(x - slot.pos.x), math.abs(y - slot.pos.y))
+					if not bestDist or d < bestDist then
+						best, bestDist = pos, d
+					end
+				end
+			end
+		end
+		monster = best and Game.createMonster(name, best, false, false) or nil
+	end
+	if monster and name == "werehyaena shaman" then
+		A.hillShamans[monster:getId()] = slot.hill
+		monster:registerEvent("AlmanacHillShamanDeath")
+	end
+	return monster
+end
+A.spawnOnHill = spawnOnHill
+
+--- One tick of the spawner (every 10 s; `now` and `night` can be given by a test). Returns what it did, for tests.
+function A.hillTick(now, night)
+	now = now or os.time()
+	if night == nil then
+		night = A.isNight()
+	end
+	local done = {}
+	for i, slot in ipairs(A.HILL_SLOTS) do
+		local wanted = night and slot.night or slot.day
+		local monster = slot.creatureId and Monster(slot.creatureId) or nil
+		if monster and monster:getName():lower() ~= wanted then
+			-- the other period's creature leaves once it is out of a fight
+			if not monster:getTarget() then
+				A.hillShamans[monster:getId()] = nil
+				monster:getPosition():sendMagicEffect(CONST_ME_POFF)
+				monster:remove()
+				monster, slot.creatureId, slot.respawnAt = nil, nil, now
+				done[#done + 1] = i .. ":left"
+			end
+		elseif not monster and slot.creatureId then
+			-- killed: the slot waits for its respawn
+			slot.creatureId, slot.respawnAt = nil, now + A.HILL_RESPAWN
+			done[#done + 1] = i .. ":died"
+		end
+		if not monster and not slot.creatureId and (slot.respawnAt or 0) <= now then
+			local created = spawnOnHill(slot, wanted)
+			if created then
+				slot.creatureId, slot.respawnAt = created:getId(), nil
+				done[#done + 1] = i .. ":" .. wanted
+			end
+		end
+	end
+	return done
+end
+
+--- A shaman of the Wyrm Hills died (the spawner's shamans only): every player the Moon Hunts rule credits (the damage
+--- map, a summon's damage for its master, a party really sharing experience; staff never) who is on stage 3 and holds
+--- no piece from that hill gets one.
+function A.onHillShamanDeath(monster)
+	local hill = A.hillShamans[monster:getId()]
+	A.hillShamans[monster:getId()] = nil
+	if not hill or monster:getMaster() then
+		return 0
+	end
+	local given = 0
+	for _, player in ipairs(MoonHunts and MoonHunts.creditedPlayers(monster) or {}) do
+		if A.stage(player) == A.STAGE.SEARCH and not A.hasPiece(player, hill) then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.SHAMAN_PIECE)
+			A.giveItem(player, "piece", hill)
+			A.addBit(player, "Hills", A.HILLS[hill].bit)
+			given = given + 1
+		end
+	end
+	return given
+end

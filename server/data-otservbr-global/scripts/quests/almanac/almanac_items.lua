@@ -15,6 +15,36 @@ for aid = Almanac.AID.ITEMS_FIRST, Almanac.AID.ITEMS_LAST do
 end
 items:register()
 
+-- mission 1: the ashes of the bone shrine (its five items; An Ancient Feud's torch is used *with* the shrine, so the
+-- torch's own action runs and this one never interferes)
+local ashes = Action()
+
+function ashes.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onAshes(player, item)
+end
+
+ashes:aid(Almanac.AID.SHRINE)
+ashes:register()
+
+-- mission 3: Antaly's scroll and Antirra's bookcase, used while the star key is carried
+local scroll = Action()
+
+function scroll.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onScroll(player, item)
+end
+
+scroll:aid(Almanac.AID.SCROLL)
+scroll:register()
+
+local bookcase = Action()
+
+function bookcase.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onBookcase(player, item)
+end
+
+bookcase:aid(Almanac.AID.BOOKCASE)
+bookcase:register()
+
 -- Suhayla's telescope on the palace gallery
 local telescope = Action()
 

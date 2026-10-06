@@ -86,4 +86,65 @@ AL.captureMessages = AFT.captureMessages
 AL.visit = AFT.visit
 AL.handlers = AFT.handlers
 
+-- the creatures a test may kill (their Bestiary counters, 61305000 + race id, are put back)
+AL.RACE_NAMES = { "werehyaena", "werehyaena shaman", "wyrm" }
+
+--- Fakes a Player method for the bot only (getLevel, ...); returns the undo. Undo it under pcall paths too.
+function AL.fake(bot, name, value)
+	local botId = bot:getId()
+	local own, real = rawget(Player, name), Player[name]
+	rawset(Player, name, function(self, ...)
+		if self:getId() == botId then
+			return value
+		end
+		return real(self, ...)
+	end)
+	return function()
+		rawset(Player, name, own)
+	end
+end
+
+--- Everything a quest test changes on the bot: its quest keys, experience and the Bestiary counters of the creatures
+--- above. Sets An Ancient Feud done and the Almanac to "never started". Returns the record for AL.finish.
+function AL.begin(bot)
+	local r = { keys = AL.saveKeys(bot), exp = bot:getExperience(), races = {}, items = AL.questItems(bot), undo = {} }
+	local types = Game.getMonsterTypes()
+	for _, name in ipairs(AL.RACE_NAMES) do
+		local race = types[name] and types[name]:raceId() or 0
+		if race > 0 then
+			r.races[race] = bot:getStorageValue(61305000 + race)
+		end
+	end
+	bot:setStorageValue(AF.STORAGE.Questline, AF.STAGE.DONE)
+	AL.resetAlmanac(bot)
+	return r
+end
+
+--- Puts the bot back as AL.begin recorded it; returns a short list of what it fixed.
+function AL.finish(bot, r)
+	local fixed = {}
+	for i = #r.undo, 1, -1 do
+		pcall(r.undo[i])
+	end
+	local removed = AL.removeQuestItems(bot)
+	if removed > 0 then
+		fixed[#fixed + 1] = removed .. " quest items"
+	end
+	AL.resetAlmanac(bot)
+	AL.restoreKeys(bot, r.keys)
+	local gained = bot:getExperience() - r.exp
+	if gained > 0 then
+		bot:removeExperience(gained, false)
+		fixed[#fixed + 1] = "exp -" .. gained
+	end
+	for race, value in pairs(r.races) do
+		if bot:getStorageValue(61305000 + race) ~= value then
+			bot:setStorageValue(61305000 + race, value)
+			fixed[#fixed + 1] = "kills of race " .. race
+		end
+	end
+	AL.forgetTracker(bot)
+	return table.concat(fixed, ", ")
+end
+
 return AL

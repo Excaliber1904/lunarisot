@@ -11303,12 +11303,7 @@
 		<monster name="Swamp Troll" x="3" y="-2" z="5" spawntime="90" />
 		<monster name="Swamp Troll" x="1" y="3" z="5" spawntime="90" />
 	</monster>
-	<monster centerx="33244" centery="32266" centerz="5" radius="1">
-		<monster name="Wyrm" x="0" y="1" z="5" spawntime="90" />
-	</monster>
-	<monster centerx="33242" centery="32271" centerz="5" radius="1">
-		<monster name="Wyrm" x="1" y="0" z="5" spawntime="90" />
-	</monster>
+	<!-- LunarisOT (Almanac): the north Wyrm Hill's two hilltop wyrms are spawned by scripts/quests/almanac/almanac_hills.lua (by night a werehyaena and a werehyaena shaman) -->
 	<monster centerx="33308" centery="32281" centerz="5" radius="1">
 		<monster name="Minotaur" x="-1" y="-1" z="5" spawntime="90" />
 	</monster>
@@ -17852,12 +17847,7 @@
 	<monster centerx="33512" centery="32322" centerz="6" radius="3">
 		<monster name="Faun" x="0" y="-3" z="6" spawntime="60" />
 	</monster>
-	<monster centerx="33257" centery="32325" centerz="6" radius="1">
-		<monster name="Wyrm" x="-1" y="0" z="6" spawntime="90" />
-	</monster>
-	<monster centerx="33253" centery="32326" centerz="6" radius="1">
-		<monster name="Wyrm" x="0" y="1" z="6" spawntime="90" />
-	</monster>
+	<!-- LunarisOT (Almanac): the south Wyrm Hill's two hilltop wyrms are spawned by scripts/quests/almanac/almanac_hills.lua (by night a werehyaena and a werehyaena shaman) -->
 	<monster centerx="33799" centery="32329" centerz="6" radius="3">
 		<monster name="Sineater Inferniarch" x="-2" y="3" z="6" spawntime="60" />
 	</monster>
