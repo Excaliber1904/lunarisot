@@ -92,6 +92,9 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 	elseif MsgContains(message, "leader") then
 		npcHandler:say(LEADER, npc, creature)
+	elseif Almanac then
+		-- LunarisOT (2026-10-05): The Almanac of the Dark Orders, "lich" after An Ancient Feud (lib/quests/almanac.lua)
+		Almanac.onSkull(npcHandler, npc, creature, message)
 	end
 	return true
 end

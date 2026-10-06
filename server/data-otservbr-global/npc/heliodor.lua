@@ -68,6 +68,11 @@ local function creatureSayCallback(npc, creature, type, message)
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
+	-- LunarisOT (2026-10-05): on The Almanac of the Dark Orders' stages 7-12 the Almanac answers first
+	-- (lib/quests/almanac.lua); An Ancient Feud's "curse" stays for its own steps
+	if Almanac and Almanac.onHeliodor(npcHandler, npc, creature, message) then
+		return true
+	end
 	local AF = AncientFeud
 	if MsgContains(message, "curse") and AF.stage(player) >= AF.STAGE.AUDIENCE then
 		if AF.stage(player) == AF.STAGE.AUDIENCE then

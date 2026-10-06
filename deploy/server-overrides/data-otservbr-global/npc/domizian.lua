@@ -161,6 +161,12 @@ local function creatureSayCallback(npc, creature, type, message)
 		return true
 	end
 
+	-- LunarisOT (2026-10-05): The Almanac of the Dark Orders takes over "mission" once An Ancient Feud is done (and
+	-- "king" from its stage 11), and "suhayla" any time (lib/quests/almanac.lua)
+	if Almanac and Almanac.onDomizian(npcHandler, npc, creature, message) then
+		return true
+	end
+
 	-- the ritual, once the torch failed (at the other steps these words go on below: "shrine destroyed" once it burnt)
 	if (MsgContains(message, "destroy") or MsgContains(message, "shrine")) and (stage == STAGE.TORCH_FAILED or stage == STAGE.RITUAL) then
 		if stage == STAGE.TORCH_FAILED then

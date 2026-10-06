@@ -85,6 +85,12 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 	local demand = player:getStorageValue(DEMAND)
 
+	-- LunarisOT (2026-10-05): The Almanac of the Dark Orders, "dead" and "lich" (lib/quests/almanac.lua; her own
+	-- "undead" is another word)
+	if Almanac and Almanac.onRhargu(npcHandler, npc, creature, message) then
+		return true
+	end
+
 	-- (a reward the player cannot carry lands at the player's feet: Player:addItem)
 	if MsgContains(message, "lost cask") then
 		if demand == 1 and not AF.hasCask(player) then

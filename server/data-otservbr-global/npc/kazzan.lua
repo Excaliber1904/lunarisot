@@ -114,6 +114,10 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 
+-- LunarisOT (Almanac): Suhayla, his family's old astrologer (The Almanac of the Dark Orders, lib/quests/almanac.lua);
+-- a keyword answers before his mission callback, and none of his words is "suhayla"
+keywordHandler:addKeyword({ "suhayla", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = Almanac.LINES.kazzan })
+
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
 npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
 

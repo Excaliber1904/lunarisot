@@ -64,6 +64,12 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- LunarisOT (2026-10-05): The Almanac of the Dark Orders, "antirra" and "almanac" (lib/quests/almanac.lua; none of
+	-- the Gravedigger's words)
+	if Almanac and Almanac.onOmrabas(npcHandler, npc, creature, message) then
+		return true
+	end
+
 	if MsgContains(message, "mission") then
 		if player:getStorageValue(Storage.Quest.U10_10.TheGravediggerOfDrefia.QuestStart) < 1 then
 			npcHandler:say("Hmm. You could be of assistance, I presume. I need several body parts. I will reward you adequately. Interested?", npc, creature)

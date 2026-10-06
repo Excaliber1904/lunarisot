@@ -1,2 +1,6 @@
 <?xml version="1.0"?>
-<npcs />
+<npcs>
+	<npc centerx="33013" centery="33054" centerz="11" radius="0">
+		<npc name="Antaly of Drefia" x="0" y="0" z="11" spawntime="60" />
+	</npc>
+</npcs>

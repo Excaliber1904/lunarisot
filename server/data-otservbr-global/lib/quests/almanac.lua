@@ -814,3 +814,316 @@ function A.startup()
 	end
 	return set
 end
+
+-- ------------------------------------------------------------------------------------------------- the NPCs
+
+local function says(message, words)
+	for _, word in ipairs(words) do
+		if MsgContains(message, word) then
+			return true
+		end
+	end
+	return false
+end
+A.says = says
+
+local function say(npcHandler, text, npc, creature)
+	npcHandler:say(text, npc, creature)
+	return true
+end
+
+local MISSION = { "mission", "quest" }
+
+--- Suhayla greets a player who brings the scorched page with her own line (design 4.1).
+function A.suhaylaPageGreeting(player)
+	return A.stage(player) == A.STAGE.PAGE and A.carries(player, A.ITEMS.page.aid)
+end
+
+--- Gives the almanac of the moon into the Store inbox, bound to its owner (the Moon Hunts' way: it cannot be traded
+--- or sold, and it may stand in its owner's house). Returns the item, or nil when the inbox cannot take it.
+function A.giveMoonAlmanac(player)
+	local def = A.ITEMS.moonAlmanac
+	local item = Game.createItem(def.id, 1)
+	if not item then
+		return nil
+	end
+	A.dress(item, def)
+	if not player:addItemStoreInboxEx(item, false) then
+		item:remove()
+		return nil
+	end
+	return item
+end
+
+--- Suhayla (CALLBACK_MESSAGE_DEFAULT; her plain topics are the N3 block). Returns true when she answered.
+function A.onSuhayla(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+	local L = A.LINES.suhayla
+	local S = A.STAGE
+	local stage = A.stage(player)
+	local started = A.feudDone(player) and stage > 0
+	-- the lost things first (multi-word keywords before their single words)
+	if says(message, { "lost star key", "lost key" }) then
+		if stage >= S.SEARCH and stage <= S.CHART and not A.carries(player, A.ITEMS.key.aid) then
+			A.giveItem(player, "key")
+			return say(npcHandler, L.lostKey, npc, creature)
+		end
+		return true -- holding the key: no answer
+	end
+	if MsgContains(message, "lost chart") then
+		if stage >= S.CHART and A.seal(player) == 0 and not A.carries(player, A.ITEMS.chart.aid) then
+			A.giveItem(player, "chart")
+			return say(npcHandler, L.lostChart, npc, creature)
+		end
+		return true
+	end
+	-- the reading (stage 2, with the page)
+	if stage == S.PAGE and A.carries(player, A.ITEMS.page.aid) and says(message, { "page", "mission", "quest", "domizian", "almanac" }) then
+		A.takeItem(player, A.ITEMS.page.aid)
+		A.giveItem(player, "key")
+		A.setStage(player, S.SEARCH)
+		return say(npcHandler, L.reading, npc, creature)
+	end
+	-- the reveal (stage 3: the slip, both pieces and the treatise found)
+	if stage == S.SEARCH and says(message, { "mission", "quest", "chart", "slip", "pieces", "almanac" }) then
+		local library = A.value(player, "Library")
+		local slip = A.carries(player, A.ITEMS.slip.aid)
+		local north, south = A.hasPiece(player, "north"), A.hasPiece(player, "south")
+		local treatise = A.hasBit(library, 2)
+		if slip and north and south and treatise then
+			A.takeItem(player, A.ITEMS.slip.aid)
+			A.takeItem(player, A.ITEMS.piece.aid, "north")
+			A.takeItem(player, A.ITEMS.piece.aid, "south")
+			A.giveItem(player, "chart")
+			A.setStage(player, S.CHART)
+			return say(npcHandler, L.reveal, npc, creature)
+		end
+		local bringing = says(message, { "chart", "slip", "pieces" }) or (A.hasBit(library, 1) and treatise)
+		if not bringing then
+			return say(npcHandler, L.search, npc, creature) -- where to look (mission, almanac)
+		end
+		if not slip and not north and not south then
+			return say(npcHandler, L.missingAll, npc, creature)
+		elseif not treatise then
+			return say(npcHandler, L.missingTreatise, npc, creature)
+		elseif not slip then
+			return say(npcHandler, L.missingSlip, npc, creature)
+		end
+		return say(npcHandler, L.missingPieces, npc, creature)
+	end
+	if stage == S.SEARCH and says(message, { "star key", "key" }) then
+		return say(npcHandler, L.starKey, npc, creature)
+	end
+	-- the last reading (stage 10, with the almanac of the Dark Orders)
+	if stage == S.DESTROYED and says(message, { "almanac", "mission", "quest" }) then
+		if not A.carries(player, A.ITEMS.darkAlmanac.aid) then
+			return say(npcHandler, L.noAlmanac, npc, creature)
+		end
+		if not A.giveMoonAlmanac(player) then
+			return say(npcHandler, L.inboxFull, npc, creature)
+		end
+		A.takeItem(player, A.ITEMS.darkAlmanac.aid)
+		if MoonHunts and MoonHunts.addMarks then
+			MoonHunts.addMarks(player, A.MOON_MARKS, "almanac")
+		end
+		player:addAchievement(A.ACHIEVEMENT.BOUND)
+		A.setStage(player, S.COPY)
+		return say(npcHandler, L.lastReading, npc, creature)
+	end
+	if stage >= S.COPY and says(message, { "almanac", "mission", "quest" }) then
+		return say(npcHandler, L.done, npc, creature)
+	end
+	-- "mission" by stage
+	if says(message, MISSION) then
+		if not started then
+			return say(npcHandler, L.noTask, npc, creature)
+		elseif stage == S.ASHES then
+			return say(npcHandler, L.ashes, npc, creature)
+		elseif stage == S.PAGE then
+			return say(npcHandler, L.noPage, npc, creature)
+		elseif stage == S.CHART then
+			return say(npcHandler, L.chart, npc, creature)
+		elseif stage == S.ROAD then
+			return say(npcHandler, L.road, npc, creature)
+		end
+		return say(npcHandler, L.afterRoad, npc, creature) -- stages 6-9
+	end
+	if MsgContains(message, "page") and stage == S.PAGE then
+		return say(npcHandler, L.noPage, npc, creature)
+	end
+	if MsgContains(message, "almanac") then
+		return say(npcHandler, L.almanac, npc, creature)
+	end
+	if MsgContains(message, "domizian") then
+		return say(npcHandler, started and L.domizianAfter or L.domizianBefore, npc, creature)
+	end
+	if stage >= S.SEARCH then
+		if says(message, { "antirra", "grayhound" }) then
+			return say(npcHandler, L.antirra, npc, creature)
+		elseif MsgContains(message, "antaly") then
+			return say(npcHandler, L.antaly, npc, creature)
+		elseif says(message, { "howls", "house" }) then
+			return say(npcHandler, L.howls, npc, creature)
+		end
+	end
+	return false
+end
+
+--- The shade of Antaly of Drefia (CALLBACK_MESSAGE_DEFAULT; his plain topics are the N3 block).
+function A.onAntaly(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+	local L = A.LINES.antaly
+	local S = A.STAGE
+	local stage = A.stage(player)
+	if MsgContains(message, "antirra") then
+		return say(npcHandler, stage >= S.DESTROYED and L.destroyed or L.antirra, npc, creature)
+	end
+	if MsgContains(message, "gate") then
+		return say(npcHandler, A.seal(player) >= 2 and L.gateKnown or L.gate, npc, creature)
+	end
+	if says(message, MISSION) then
+		if stage == S.CHART then
+			return say(npcHandler, L.mission, npc, creature)
+		elseif stage == S.ROAD or stage == S.ECHO then
+			return say(npcHandler, L.afterRoad, npc, creature)
+		elseif stage == S.HELIODOR or stage == S.ALTAR then
+			return say(npcHandler, L.lions, npc, creature)
+		elseif stage == S.BINDING then
+			return say(npcHandler, L.sunlight, npc, creature)
+		elseif stage >= S.DESTROYED then
+			return say(npcHandler, L.destroyed, npc, creature)
+		end
+		return false
+	end
+	return false
+end
+
+A.TOPIC_DOMIZIAN = 61
+
+--- Domizian (at the top of his message callback, after "lost lion ring"): the Almanac takes over "mission" once An
+--- Ancient Feud is done (and "king" from stage 11); his other words keep An Ancient Feud's lines.
+function A.onDomizian(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+	local L = A.LINES.domizian
+	local S = A.STAGE
+	local playerId = player:getId()
+	if npcHandler:getTopic(playerId) == A.TOPIC_DOMIZIAN then
+		npcHandler:setTopic(playerId, 0)
+		if MsgContains(message, "yes") and A.stage(player) == 0 then
+			A.setStage(player, S.ASHES)
+			return say(npcHandler, L.yes, npc, creature)
+		end
+		return say(npcHandler, L.no, npc, creature)
+	end
+	if MsgContains(message, "suhayla") then
+		return say(npcHandler, L.suhayla, npc, creature)
+	end
+	if not A.feudDone(player) then
+		return false
+	end
+	local stage = A.stage(player)
+	local mission = says(message, MISSION)
+	if stage == 0 then
+		if not mission then
+			return false
+		end
+		if player:getLevel() < A.LEVEL then
+			return say(npcHandler, L.tooWeak, npc, creature)
+		end
+		npcHandler:setTopic(playerId, A.TOPIC_DOMIZIAN)
+		return say(npcHandler, L.offer, npc, creature)
+	elseif stage == S.ECHO and (mission or says(message, { "almanac", "antirra", "lich" })) then
+		A.setStage(player, S.HELIODOR)
+		return say(npcHandler, L.warning, npc, creature)
+	elseif stage == S.COPY and (mission or says(message, { "king", "heliodor", "news" })) then
+		A.setStage(player, S.DONE)
+		return say(npcHandler, L.epilogue, npc, creature)
+	elseif stage >= S.DONE and (mission or says(message, { "king", "heliodor" })) then
+		return say(npcHandler, L.mane, npc, creature)
+	end
+	if not mission then
+		return false
+	end
+	if stage == S.ASHES then
+		return say(npcHandler, L.ashes, npc, creature)
+	elseif stage <= S.ROAD then
+		return say(npcHandler, L.suhaylaStep, npc, creature) -- stages 2-5
+	elseif stage == S.HELIODOR or stage == S.ALTAR then
+		return say(npcHandler, L.toKing, npc, creature)
+	elseif stage == S.BINDING then
+		return say(npcHandler, L.sunInRing, npc, creature)
+	elseif stage == S.DESTROYED then
+		return say(npcHandler, L.toSuhayla, npc, creature)
+	end
+	return false
+end
+
+--- Heliodor (at the top of his message callback): on Almanac stages 7-12 the Almanac answers first; his An Ancient
+--- Feud "curse" stays for An Ancient Feud's own steps.
+function A.onHeliodor(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+	local L = A.LINES.heliodor
+	local S = A.STAGE
+	local stage = A.stage(player)
+	if stage == S.HELIODOR and says(message, { "mission", "quest", "almanac", "domizian", "curse", "antirra" }) then
+		A.setStage(player, S.ALTAR)
+		return say(npcHandler, L.almanac, npc, creature)
+	elseif stage == S.ALTAR and says(message, { "almanac", "mission", "quest", "altar", "words" }) then
+		return say(npcHandler, L.altar, npc, creature)
+	elseif (stage == S.BINDING or stage == S.DESTROYED) and says(message, { "almanac", "mission", "quest" }) then
+		return say(npcHandler, L.go, npc, creature)
+	elseif stage >= S.COPY and MsgContains(message, "domizian") then
+		return say(npcHandler, L.domizian, npc, creature)
+	end
+	return false
+end
+
+--- Rhargu: "dead", "lich" (Almanac stages 1-9, and 10+). Her An Ancient Feud word "undead" is another word.
+function A.onRhargu(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if not player or not says(message, { "dead", "lich" }) then
+		return false
+	end
+	local stage = A.stage(player)
+	if stage >= A.STAGE.DESTROYED then
+		return say(npcHandler, A.LINES.rhargu.after, npc, creature)
+	elseif stage >= A.STAGE.ASHES then
+		return say(npcHandler, A.LINES.rhargu.before, npc, creature)
+	end
+	return false
+end
+
+--- A Skull (night only, as its other words): "lich", once An Ancient Feud is done.
+function A.onSkull(npcHandler, npc, creature, message)
+	local player = Player(creature)
+	if player and MsgContains(message, "lich") and A.feudDone(player) then
+		return say(npcHandler, A.LINES.skull, npc, creature)
+	end
+	return false
+end
+
+--- Omrabas: "antirra" and "almanac" (any time).
+function A.onOmrabas(npcHandler, npc, creature, message)
+	if MsgContains(message, "antirra") then
+		return say(npcHandler, A.LINES.omrabas.antirra, npc, creature)
+	elseif MsgContains(message, "almanac") then
+		return say(npcHandler, A.LINES.omrabas.almanac, npc, creature)
+	end
+	return false
+end
+
+-- rewards (design 9): achievements only (ids 4001-4003, secret so the Standard Client shows them), 25 Moon Marks
+A.ACHIEVEMENT = { BOUND = "Bound to Fail", FULL_MOON = "Once in a Full Moon", OFF_THE_LEASH = "Off the Leash" }
+A.MOON_MARKS = 25

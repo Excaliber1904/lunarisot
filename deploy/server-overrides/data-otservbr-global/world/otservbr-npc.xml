@@ -3195,4 +3195,7 @@
 	<npc centerx="33135" centery="32326" centerz="12" radius="1">
 		<npc name="Heliodor" x="0" y="0" z="12" spawntime="60" />
 	</npc>
+	<npc centerx="33221" centery="32400" centerz="5" radius="1">
+		<npc name="Suhayla" x="0" y="0" z="5" spawntime="60" />
+	</npc>
 </npcs>

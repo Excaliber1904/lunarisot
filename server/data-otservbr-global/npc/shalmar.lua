@@ -492,6 +492,9 @@ nodeLevels:addChildKeyword({ "9" }, StdModule.say, { npcHandler = npcHandler, on
 nodeLevels:addChildKeyword({ "8" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "For level 8 I have {Apprentice's Strike} for free, {Find Person} for 80 gold, {Light} for free and {Light Healing} for free." })
 nodeLevels:addChildKeyword({ "1" }, StdModule.say, { npcHandler = npcHandler, onlyFocus = true, text = "For level 1 I have {Buzz} for free, {Chill Out} for free, {Magic Patch} for free, {Mud Attack} for free and {Scorch} for free." })
 
+-- LunarisOT (Almanac): his old teacher Suhayla (The Almanac of the Dark Orders, lib/quests/almanac.lua)
+keywordHandler:addKeyword({ "suhayla", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = Almanac.LINES.shalmar })
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

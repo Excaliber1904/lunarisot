@@ -1,0 +1,365 @@
+{
+    "city": "Almanac",
+    "note": "The Almanac of the Dark Orders (deploy/quests/almanac-of-the-dark-orders.md), 2026-10-05: the plain topics of its two new NPCs, built by deploy/n3/almanac_build.php from the design (every line ours, D-AL20). Their words that depend on the quest (mission, page, almanac, key, chart, slip, pieces, the lost things; Suhayla's domizian, antirra, antaly, howls; Antaly's antirra and gate) live in lib/quests/almanac.lua.",
+    "npcs": [
+        {
+            "name": "Suhayla",
+            "source": "ours (deploy/quests/almanac-of-the-dark-orders.md 4.1, D-AL20: the voice approved by the owner); her quest words by stage: Almanac.onSuhayla",
+            "greet": "Daraman's blessings, |PLAYERNAME|. Catch your breath; the stairs are the price of the view. Have you come for the {stars}, or for an old woman's {advice}?",
+            "farewell": "May your nights be clear, |PLAYERNAME|.",
+            "walkaway": "Gone, like a shooting star. They never say goodbye either.",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Suhayla. My father named me after a star of the south. I have spent seventy years trying to deserve it."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am a stargazer. I chart the moon, the stars and the two {suns}, and I keep the {almanac} of their courses. I did it for the {caliph} once. Now I do it for the sky, which pays less and complains less."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "It is |TIME|. By the stars, that is; the stars are never late."
+                },
+                {
+                    "words": [
+                        "advice"
+                    ],
+                    "text": "Look up more often. Most people walk through their whole lives with their eyes on the road, and then wonder why the road is all they know."
+                },
+                {
+                    "words": [
+                        "stars",
+                        "sky",
+                        "heavens"
+                    ],
+                    "text": "The stars are Daraman's mirror: the soul can be read in them, if one is patient. Daraman taught us to look inward to rise. I have always found it easier to look upward first."
+                },
+                {
+                    "words": [
+                        "moon"
+                    ],
+                    "text": "The moon is a lamp for the night and a clock for those who can read it. Full, waning, new and waxing: the four {phases}, and she changes them every few nights. Some say the faces mean more. Some of those people are dangerous."
+                },
+                {
+                    "words": [
+                        "phases",
+                        "phase"
+                    ],
+                    "text": "A child can learn the phases in an evening. A fool can spend his whole life looking for secrets in them. Drefia was full of such fools, and some of them were not fools at all. That was the trouble."
+                },
+                {
+                    "words": [
+                        "suns",
+                        "sun",
+                        "fafnar",
+                        "suon"
+                    ],
+                    "text": "Fafnar and Suon, the two suns. Suon chases Fafnar across the sky, and so we have day and night. I prefer the night. It is better lit for my purposes."
+                },
+                {
+                    "words": [
+                        "telescope"
+                    ],
+                    "text": "Careful. That lens came all the way from Venore and cost more than this room. Look through it if you like, but do not touch it."
+                },
+                {
+                    "words": [
+                        "caliph",
+                        "kazzan"
+                    ],
+                    "text": "Caliph Kazzan, may Daraman guide him. In his youth he asked me for a lucky night to ride against the dead of Drefia. I gave him one. He has trusted my eyes ever since, though now he lets {Shalmar} use his."
+                },
+                {
+                    "words": [
+                        "shalmar"
+                    ],
+                    "text": "Shalmar was my pupil. He reads the stars well enough now to be the caliph's astrologer, and well enough to know that he should not argue with me."
+                },
+                {
+                    "words": [
+                        "palace",
+                        "study"
+                    ],
+                    "text": "The caliph's grandfather built these rooms for his astrologers, nearer the sky than the throne. Shalmar teaches downstairs now; I kept the stairs. Nobody else wanted them."
+                },
+                {
+                    "words": [
+                        "kasmir",
+                        "muhaydin"
+                    ],
+                    "text": "Kasmir keeps the Muhaydin and the souls that climb it. I keep the stars above us all. We get along very well, because we rarely meet."
+                },
+                {
+                    "words": [
+                        "mazarius"
+                    ],
+                    "text": "Mazarius studies ascension in a cellar. A man who wants to reach the heavens should at least live above the ground."
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Daraman taught that every soul may ascend. He never said anything against looking at the stars while one waits."
+                },
+                {
+                    "words": [
+                        "gods"
+                    ],
+                    "text": "The gods made the stars, the priests say. I only count them."
+                },
+                {
+                    "words": [
+                        "drefia"
+                    ],
+                    "text": "A Thaian colony once, green and full of strangers with new ideas, if the old books are true. Then the Brotherhood of Bones came with older ideas, and the djinns came with sand."
+                },
+                {
+                    "words": [
+                        "necromancer",
+                        "necromancers",
+                        "brotherhood"
+                    ],
+                    "text": "They read the stars in Drefia too. Not to see the heavens, but to know when the heavens were not looking."
+                },
+                {
+                    "words": [
+                        "hyaena",
+                        "hyaenas",
+                        "werehyaena",
+                        "werehyaenas"
+                    ],
+                    "text": "In my youth I thought the hyaenas of the desert were only beasts. My grandmother said the moon makes some men forget they are men. I called it a fairy tale. I have been wrong about very few things in my life; that was one of them."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "The finest sky in the world, and the dust to prove it."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "A noisy city under a smoky sky. They say you cannot count three stars above Thais on a clear night, and I believe it."
+                },
+                {
+                    "words": [
+                        "edron"
+                    ],
+                    "text": "Edron's academy has fine telescopes at the top of its towers. I once wrote to ask what they look at. They have not answered in thirty years."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "The pharaoh's priests watch the stars as well, but only to learn when to wake their dead. A poor use of a good sky."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The Venoreans sell lenses, maps and promises. Two of the three are worth buying."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "The druids of Carlin read the weather in the leaves, I hear. I read it in the sky. The sky does not fall off the trees in autumn."
+                },
+                {
+                    "words": [
+                        "tibia",
+                        "world"
+                    ],
+                    "text": "The world is small when you look at it from up here. Smaller still from the stars, I imagine."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "A sword made from a fallen star, they say. Every few years someone climbs these stairs to ask me where it fell. I tell them all the same: I only count the ones that stay up."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "Some men want to rise to the heavens. Ferumbras wants to own them. The stars, I am glad to say, are not for sale."
+                }
+            ]
+        },
+        {
+            "name": "Antaly of Drefia",
+            "file": "antaly_of_drefia.lua",
+            "source": "ours (deploy/quests/almanac-of-the-dark-orders.md 4.2, D-AL20: the voice approved by the owner); \"mission\", \"antirra\" and \"gate\": Almanac.onAntaly",
+            "greet": "A visitor! And a living one, by the smell. Come in, come in. Mind the dust; some of it was the last visitor.",
+            "farewell": "Go, then. And take your heartbeat with you; it echoes terribly in here.",
+            "walkaway": "Leaving without a word. The living have no manners. The dead have nothing else.",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Antaly of Drefia. Astrologer, archivist, keeper of the comparative {chart}, and for some centuries now, part of the furniture."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I compared the calendars of the Dark {Orders}: their houses, their ascendants, their phases. It was my life's work. It is now my afterlife's regret."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "Time? Down here it is always the same hour: too late."
+                },
+                {
+                    "words": [
+                        "chart"
+                    ],
+                    "text": "My comparative chart analysis. A masterpiece of tidiness. She cut it to pieces and fed it to hyaenas. One does not forgive that sort of thing, even after death. Especially after death."
+                },
+                {
+                    "words": [
+                        "orders",
+                        "dark orders"
+                    ],
+                    "text": "The Brotherhood of Bones and the houses that served it. Each kept its own reckoning of the heavens, and each believed its own was the right one. I wrote all of them down, so that they could quarrel more precisely."
+                },
+                {
+                    "words": [
+                        "howls",
+                        "house",
+                        "houses"
+                    ],
+                    "text": "The House of Howls studied the living: blood, bone and beast. Where the others in Drefia wanted servants that would not breathe, Antirra wanted servants that would not stop."
+                },
+                {
+                    "words": [
+                        "grayhound",
+                        "lich"
+                    ],
+                    "text": "Antirra Grayhound. She asked me for my chart very politely, the way a cat asks a mouse for a moment of its time. Then she bound my shade to her hall, so that the chart's author would always be at hand. She is very thorough. ...\nDead? Antirra? She became a lich before the djinns buried the city. The dead are patient, and she has an almanac's worth of nights."
+                },
+                {
+                    "words": [
+                        "hyaena",
+                        "hyaenas",
+                        "werehyaena"
+                    ],
+                    "text": "The Brotherhood called its second rank Hyaena. Everyone took it for a figure of speech. Antirra took it as an instruction."
+                },
+                {
+                    "words": [
+                        "curse",
+                        "were"
+                    ],
+                    "text": "We did not make the curse. We only learnt when to listen to it."
+                },
+                {
+                    "words": [
+                        "moon",
+                        "phases"
+                    ],
+                    "text": "The moon walks a road: full, then waning, then new, then waxing. Every night she stands on a different stone of it. Antirra believed that a beast's will walks the same road, and stumbles on certain stones."
+                },
+                {
+                    "words": [
+                        "road"
+                    ],
+                    "text": "The four chambers beyond the gate. The light must walk them as the moon walks her nights: full, waning, new, waxing. Ask me about the {mirrors} and the {seal}, if you must."
+                },
+                {
+                    "words": [
+                        "mirror",
+                        "mirrors"
+                    ],
+                    "text": "Every mirror here has two minds: it sends the light to one side or to the other. Turn it until the light goes where you want. If the light strikes a wall, it has made its own decision, and it was wrong."
+                },
+                {
+                    "words": [
+                        "seal"
+                    ],
+                    "text": "The seal of the inner hall opens only for light that has walked the moon's whole road, in the moon's own order. Skip a phase, or take one too early, and the seal will think you a fool. It thinks most people fools. So did I."
+                },
+                {
+                    "words": [
+                        "new",
+                        "dark"
+                    ],
+                    "text": "The chamber of the new moon is dark, as it should be. Watch the relief on the floor, not your feet. The light you bring is the only lamp it has ever had."
+                },
+                {
+                    "words": [
+                        "light",
+                        "statue"
+                    ],
+                    "text": "Do not ask me where the light comes from. The statue in the chamber of the full moon has drunk more full moons than any well in Darama has drunk rain. Antirra never liked to wait for the sky."
+                },
+                {
+                    "words": [
+                        "almanac",
+                        "binding"
+                    ],
+                    "text": "The almanac tells, for every night, the hour at which a cursed beast forgets that it was ever a man. At that hour the right words and the right light make it yours. I calculated the hours. I am not proud of it. I am a little proud of the arithmetic."
+                },
+                {
+                    "words": [
+                        "why",
+                        "purpose"
+                    ],
+                    "text": "Why the Dark Orders wanted bound beasts? Living soldiers for a dead city, I always thought. The djinns were at the gates, and the dead were slow. Then the sand came, and nobody needed soldiers any more."
+                },
+                {
+                    "words": [
+                        "drefia"
+                    ],
+                    "text": "My city. Green once, with a fountain in every square. Then the Brotherhood found other uses for the fountains, and the djinns filled them with sand."
+                },
+                {
+                    "words": [
+                        "djinn",
+                        "djinns"
+                    ],
+                    "text": "The green djinns drowned Drefia in sand. Some say it was revenge for an alliance with their enemies. I say they simply disliked our architecture."
+                },
+                {
+                    "words": [
+                        "omrabas"
+                    ],
+                    "text": "Omrabas? Still trying to get his body back? He never could finish anything. He borrowed my ink once. I am still waiting."
+                },
+                {
+                    "words": [
+                        "suhayla"
+                    ],
+                    "text": "A stargazer of Darashia? In my day the Darashians read the heavens to know when to pray. We read them to know when to do the opposite."
+                },
+                {
+                    "words": [
+                        "lion",
+                        "lions",
+                        "werelion",
+                        "domizian",
+                        "heliodor"
+                    ],
+                    "text": "The lions of the desert? Their will does not sleep, even at the dark of the moon; Antirra's almanac says so itself. Then again, it also says 'for now'."
+                },
+                {
+                    "words": [
+                        "sun",
+                        "sunlight"
+                    ],
+                    "text": "Only sunlight breaks a ward of moonlight. Every child in Drefia knew that, which is why we kept our wards below ground."
+                }
+            ]
+        }
+    ]
+}
