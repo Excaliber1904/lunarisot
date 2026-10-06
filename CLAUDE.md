@@ -134,6 +134,13 @@ you hand over in the tracker with its owner.
   - Never `git add` a file that has another chat's unsaved lines. Never `git commit --only` a shared file.
   - Write the commit message to a file and use `git commit -F`: PowerShell 5.1 breaks `-m` messages that contain
     quotes.
+- **Numbered records** (D rows, findings, lessons; L25):
+  - take the next free number from the file as it is right before you stage, never from an earlier read;
+  - run `tools\php\php.exe tools\records-check.php` before and after the commit;
+  - when two chats took the same number, the later one renumbers its own lines and their references, and tells the
+    other chat;
+  - propose numbers to another chat only after a fresh read, then wait for its answer before you send another
+    proposal.
 - **Secrets:** never print, commit or send a password, a key, `config.lua`, a `*.local.*` file or a bot's command line.
   `setup\bot.php` command lines carry passwords: count those processes, never print them.
 
@@ -265,7 +272,8 @@ per fix, with a PATCHES row, a test, saves and the 15.11 clients kept compatible
       the engine.
 - [ ] **The commit:** one change per commit, only your files, the message from a file.
 - [ ] **The records:** anything found and not fixed goes into `deploy/LAUNCH-PLAN.md` with its owner and severity
-      (memory `track-unfixed-findings`). A lesson goes into `deploy/LESSONS.md` (section 6).
+      (memory `track-unfixed-findings`). A lesson goes into `deploy/LESSONS.md` (section 6). `tools\records-check.php`
+      reports no number used twice.
 
 ## 6. When something goes wrong: learn from it
 

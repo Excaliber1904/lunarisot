@@ -67,6 +67,7 @@ Template:
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L24 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
+| L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate | Closed |
 
 ## The lessons
 
@@ -413,3 +414,39 @@ Template:
   `al5c_inner_hall.lua:175`, `iod4_gate_seer.lua:29`, `iod6_cellars.lua:121`, `vdt4_sabotage.lua:66`) use it to set off
   stairs and step-in events, not to prove a square open, so none reports a wrong result; recorded as LAUNCH-PLAN
   finding (56) for their chats.
+
+### L25: Two chats took the same record number (2026-10-06, records)
+
+- **What happened:** three clashes between 01:28 and 02:29:
+  - **Lessons:** engine chat J took L21 and L22 at 01:28 while the C3 chat was writing its lesson as L21. C3 moved its
+    lesson to L23 (6a9837c4).
+  - **Findings in the Quests section's shared series:** quest lane 1 took (49)-(52) at 01:06 (dcacb9f7). J used
+    (49)-(55) at 01:28 (9f156b48) and (56)-(57) at 02:28 (6e9bbc75). Quest lane 2 used (53)-(56) at 02:29 (f854b038).
+    So "(51)" meant two different findings, and (53)-(56) did too.
+  - **Lesson L21 again:** quest lane 2 wrote its lesson as L21 at 02:29, though J's L21 had been in HEAD since 01:28.
+  - **The chat that found it made it worse for a few minutes:** it proposed new numbers twice, each time from a read a
+    few minutes old. Both proposals were already taken when they arrived, and the messages crossed.
+- **Why it got through:**
+  - each chat took "the next number" from its own earlier read of a shared file, and nothing checked at commit time;
+  - the Quests section numbers its findings as one series across several rows, so each chat continued from its own
+    row's last number;
+  - the team rules (D85) had no rule for numbers.
+- **Fixed:**
+  - C3: 6a9837c4 (L23);
+  - J: 52f9af59 (its findings moved to (58)-(66), with a dated note in its row; (57) left unused);
+  - quest lane 2: 27180962 (its lesson moved to L24; its findings keep (53)-(56));
+  - quest lane 1 kept (49)-(52), the first claim.
+- **Prevention:**
+  - **a check:** `tools/records-check.php` reports any D, lesson or finding number used twice. On the files as of
+    02:29 it reports all ten clashes; on the files after the fixes, none;
+  - **the rule:** `CLAUDE.md` section 2, "Numbered records":
+    - the number comes from the file as it is right before staging, never from an earlier read;
+    - the check runs before and after the commit;
+    - the later chat renumbers its own lines and their references;
+    - one proposal at a time, after a fresh read;
+  - **the quality gate:** the review night runs the check.
+- **Sweep (2026-10-06, 02:35):**
+  - D1-D85: each used once;
+  - L01-L24: each used once, each with its entry;
+  - every section's findings rows: the Quests section's shared series uses no number twice, and the other rows count
+    from (1), each as its own list.

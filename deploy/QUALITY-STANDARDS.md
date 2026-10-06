@@ -197,4 +197,6 @@ A test that no runner calls stops protecting us: register it in the same commit.
   - `tools\php\php.exe tools\storage-check.php ...` and `tools\quest-audit\quest-audit.php` (memory
     `tibiaot-project-basics`);
   - `tools\luacheck\luacheck.exe`;
-  - `tools\shellcheck\shellcheck.exe`.
+  - `tools\shellcheck\shellcheck.exe`;
+  - `tools\php\php.exe tools\records-check.php`: no D, lesson or finding number used twice (L25). `--plan=` and
+    `--lessons=` check other copies.

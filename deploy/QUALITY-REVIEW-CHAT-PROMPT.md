@@ -338,7 +338,8 @@ For every finding write down:
      - the static checks of Part A, on the files changed since a given commit, or all with `-All`;
      - the website suites that need no bot and no game server (section 9.1);
      - the crawl.
-   - Two checks from `deploy/LESSONS.md`:
+   - Three checks from `deploy/LESSONS.md`:
+     - `tools\records-check.php`: no D, lesson or finding number used twice (L25; it exists, so run it);
      - every file in `deploy/server-overrides` equals its `server/` copy (L12; they were byte-identical on 6 Oct);
      - every test file in `deploy/tests` is named by a runner, or listed as known (L06; a warning, not a failure, until
        R1's grouping is in).

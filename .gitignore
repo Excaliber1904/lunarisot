@@ -73,6 +73,7 @@
 !/tools/copy-to-overrides.ps1
 !/tools/git-stage-rows.php
 !/tools/git-stage-hunks.php
+!/tools/records-check.php
 !/tools/loot-audit/
 !/tools/creatureimages/
 /tools/creatureimages/*.exe
