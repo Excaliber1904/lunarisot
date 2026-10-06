@@ -97,6 +97,8 @@ end
 
 -- one real input from the runner: "[KEYS] DO <n> ..." in the log, done when ack.txt says <n>
 local requests = 0
+local ackRest = ''
+-- ack.txt: "<n>", or "<n> <answer>" for an input that answers (moving)
 local function acked(n)
 	local f = io.open(dir .. 'ack.txt', 'rb')
 	if not f then
@@ -104,13 +106,20 @@ local function acked(n)
 	end
 	local text = f:read('*a') or ''
 	f:close()
-	return tonumber(text:match('%d+')) == n
+	local number, rest = text:match('^%s*(%d+)%s*(.-)%s*$')
+	if tonumber(number) ~= n then
+		return false
+	end
+	ackRest = rest or ''
+	return true
 end
 request = function(action, args, done)
 	requests = requests + 1
 	local n = requests
 	log('DO ' .. n .. ' ' .. action .. (args and args ~= '' and (' ' .. args) or ''))
-	waitFor(function() return acked(n) end, 30, done)
+	waitFor(function() return acked(n) end, 30, function(ok)
+		done(ok, ok and ackRest or '')
+	end)
 end
 
 -- an input, then a check: waits up to `seconds` for test() after the runner did the input
@@ -268,8 +277,27 @@ add(function()
 end)
 add(function()
 	check(keysIn('passwordField'), 'after that click the keys still go to the password field (' .. chain() .. ')')
-	act('click', middle(part('rememberBox')), function() return not part('rememberBox'):isChecked() end, 3,
-		'a second click unticks it (this test keeps no device)')
+	local box = part('rememberBox')
+	local r = box:getRect()
+	request('click', middle(box), function(ok)
+		waitFor(function() return not box:isChecked() end, 3, function(result)
+			if not check(ok and result, 'a second click unticks it (this test keeps no device)') then
+				-- (what lay under the click, and the box's own state, for the record)
+				local under = rootWidget:recursiveGetChildByPos({ x = r.x + math.floor(r.width / 2), y = r.y + math.floor(r.height / 2) }, false)
+				log(string.format('NOTE under the click: %s; box checked %s, enabled %s, hidden window box checked %s', under and under:getId() or 'nothing',
+					tostring(box:isChecked()), tostring(box:isEnabled()), tostring(rootWidget:recursiveGetChildById('rememberEmailBox'):isChecked())))
+				-- (unticked by a third click, so the rest of the test keeps no device)
+				request('click', middle(box), function()
+					waitFor(function() return not box:isChecked() end, 3, function(third)
+						check(third, 'a third click unticks it')
+						nextStep()
+					end)
+				end)
+				return
+			end
+			nextStep()
+		end)
+	end)
 end)
 add(function()
 	-- an empty spot of the card, just under the gold line above "New to LunarisOT?"
@@ -295,20 +323,96 @@ add(function()
 	act('key', 'up', function() return chosenName() == FIRST end, 3, 'Up chooses the one before')
 end)
 addShot('2-characters')
+
+-- 5b. the list by mouse, and its walking outfits (owner, 2026-10-05: "animated", "slightly bigger", "log in by double
+-- clicking the character"). The test stops before the game: entering is recorded, not played.
+local entered, realEnter = nil, nil
+local function rowWidget(n)
+	local box = chars('listBox')
+	return box and box:getChildren()[n]
+end
+local function rectArgs(widget)
+	local r = widget:getRect()
+	local d = g_window.getDisplayDensity and g_window.getDisplayDensity() or 1
+	return string.format('%d %d %d %d', math.floor(r.x * d), math.floor(r.y * d), math.floor(r.width * d), math.floor(r.height * d))
+end
 add(function()
-	-- (the test stops before the game: Enter is recorded, not played)
-	local entered = nil
-	local real = S().enterGame
+	realEnter = S().enterGame
 	S().enterGame = function()
 		entered = chosenName()
 	end
-	request('key', 'enter', function(ok)
-		waitFor(function() return entered ~= nil end, 3, function(result)
-			S().enterGame = real
-			check(ok and result and entered == FIRST, 'Enter on the list enters with the chosen character ("' .. tostring(entered) .. '")')
+	local row, outfit = rowWidget(1), rowWidget(1) and rowWidget(1):getChildById('outfit')
+	if not check(outfit ~= nil, 'each row has its outfit') then
+		nextStep()
+		return
+	end
+	local size, rr, orr = outfit:getCreatureSize(), row:getRect(), outfit:getRect()
+	log(string.format('NOTE outfit: its picture %d px (%dx) in a %d px row; row %d,%d %dx%d, place %d,%d %dx%d, picture from %d,%d',
+		size, math.floor(size / 64), rr.height, rr.x, rr.y, rr.width, rr.height, orr.x, orr.y, orr.width, orr.height,
+		orr.x + outfit:getPaddingLeft(), orr.y + outfit:getPaddingTop()))
+	check(size >= 64 and size % 64 == 0, 'the outfit is drawn at a whole multiple of its picture (sharp)')
+	local o = outfit:getRect()
+	check(o.y >= rr.y and o.y + o.height <= rr.y + rr.height and o.x >= rr.x, 'the outfit\'s place lies inside its row')
+	-- (the character's own part of the picture, the middle of the box, inside the row)
+	request('moving', rectArgs(row), function(ok, result)
+		local frames = tonumber(result) or 0
+		check(ok and frames >= 3, 'the characters walk in place (' .. frames .. ' different pictures of the first row in a second)')
+		nextStep()
+	end)
+end)
+-- nothing of a walking character outside its row: the thin strips just above and below the rows show only the card,
+-- so they stay still (at 2x a character once stood with its feet below its row)
+local function stripArgs(row, below)
+	local r = row:getRect()
+	local d = g_window.getDisplayDensity and g_window.getDisplayDensity() or 1
+	local y = below and (r.y + r.height + 1) or (r.y - 4)
+	return string.format('%d %d %d %d', math.floor(r.x * d), math.floor(y * d), math.floor(r.width * d), math.floor(3 * d))
+end
+for _, strip in ipairs({ { 1, false, 'above the first row' }, { 1, true, 'between the first two rows' }, { 2, true, 'below the second row' } }) do
+	add(function()
+		request('moving', stripArgs(rowWidget(strip[1]), strip[2]), function(ok, result)
+			check(ok and tonumber(result) == 1, 'no character draws ' .. strip[3] .. ' (' .. tostring(result) .. ' picture(s) there in a second)')
 			nextStep()
 		end)
 	end)
+end
+add(function()
+	local first = rowWidget(1):getId()
+	request('click', middle(rowWidget(2)), function(ok)
+		waitFor(function() return chosenName() == SECOND end, 3, function(result)
+			check(ok and result, 'a click chooses the second character')
+			-- (the rows stay: only the mark moved)
+			check(rowWidget(1) ~= nil and rowWidget(1):getId() == first, 'the rows were not made again (their outfits keep walking)')
+			nextStep()
+		end)
+	end)
+end)
+add(function()
+	-- a second click well after the first: only chooses again
+	scheduleEvent(function()
+		act('click', middle(rowWidget(2)), function() return chosenName() == SECOND end, 3,
+			'a second click 0.8 s later only chooses (no double-click)')
+	end, 800)
+end)
+add(function()
+	check(entered == nil, 'nothing entered the game by those two slow clicks')
+	act('dblclick', middle(rowWidget(1)), function() return entered ~= nil end, 3,
+		'a double-click on a character enters with it')
+end)
+add(function()
+	check(entered == FIRST, 'the double-click entered with the character it was on ("' .. tostring(entered) .. '")')
+	entered = nil
+	act('click', middle(chars('enterButton')), function() return entered ~= nil end, 3, 'the Enter button enters')
+end)
+add(function()
+	check(entered == chosenName() and entered == FIRST, 'the Enter button entered with the chosen character ("' .. tostring(entered) .. '")')
+	entered = nil
+	act('key', 'enter', function() return entered ~= nil end, 3, 'the Enter key enters')
+end)
+add(function()
+	check(entered == FIRST, 'the Enter key entered with the chosen character ("' .. tostring(entered) .. '")')
+	S().enterGame = realEnter
+	nextStep()
 end)
 -- 6. Log Out, then the messages a login can bring: each closed with a key, the keys back in the field to fill
 add(function()
@@ -419,6 +523,13 @@ add(function()
 	local before = text(id)
 	act('type', hex('w'), function() return text(id) == before .. 'w' end, 3, "typing works after What's New")
 end)
+
+-- this test never plays: if anything takes a character into the game, it is a failure and the character leaves at once
+-- (keys-run.ps1 then waits for the server to see it go before it removes the test account)
+connect(g_game, { onGameStart = function()
+	check(false, 'a character entered the game (this test must stop at the character list): logged out at once')
+	g_game.forceLogout()
+end })
 
 -- (started a few seconds after the start: the launch screen first)
 scheduleEvent(nextStep, 3000)

@@ -4,6 +4,7 @@
 # never does. The test mod keys_test\ asks for each input with "[KEYS] DO <n> <action> <args>" in the client's log; this
 # runner gives it to the client's window as Windows would, then writes <n> into the mod's ack.txt:
 #   click X Y      a left click at window coordinates (mouse move, button down, button up)
+#   dblclick X Y   two such clicks 0.1 s apart (a double-click)
 #   posttype HEX   keys posted to the window's queue: Windows' own TranslateMessage in the client's loop makes the
 #                  letters (keys with no Shift only)
 #   type HEX       each letter with its real key, Shift held where the keyboard needs it (the client reads Shift and Ctrl
@@ -14,11 +15,13 @@
 #   key NAME       tab, shift+tab, enter, escape, backspace, ctrl+a, ctrl+v, up, down
 #   clip HEX       the text on the clipboard (the owner's clipboard text is put back at the end)
 #   shot NAME      the window's picture into logs\keys-run\<time>\NAME.png
+#   moving X Y W H how many different pictures that part of the window shows in a second (answered in ack.txt)
 # The test account (id 120, '@keys', two characters) is made for the run with a new random password and removed at the
 # end; nobody's real account or password is used. No game server test runs (no run.ps1); the client stops at the
 # character list.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\keys-run.ps1 -Client deploy\out\keys\LunarisClient
-param([Parameter(Mandatory = $true)][string]$Client)
+#     [-Width 1280 -Height 800]   (the window's size: 1280 x 800 is the smallest layout step, 2560 x 1400 a large one)
+param([Parameter(Mandatory = $true)][string]$Client, [int]$Width = 1280, [int]$Height = 800)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
@@ -189,6 +192,23 @@ public static class LtcRealInput {
 		Thread.Sleep(60);
 		Send(h, WM_LBUTTONUP, IntPtr.Zero, lp);
 	}
+	[DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
+	// a code for what one part of the window shows (client coordinates; its own picture, not the screen's)
+	public static string RegionCode(IntPtr h, int x, int y, int w, int hh) {
+		RECT r;
+		GetClientRect(h, out r);
+		using (var bmp = new System.Drawing.Bitmap(Math.Max(1, r.Right - r.Left), Math.Max(1, r.Bottom - r.Top)))
+		using (var g = System.Drawing.Graphics.FromImage(bmp)) {
+			IntPtr hdc = g.GetHdc();
+			PrintWindow(h, hdc, 3); // PW_CLIENTONLY | PW_RENDERFULLCONTENT
+			g.ReleaseHdc(hdc);
+			long code = 17;
+			for (int j = Math.Max(0, y); j < y + hh && j < bmp.Height; j++)
+				for (int i = Math.Max(0, x); i < x + w && i < bmp.Width; i++)
+					code = unchecked(code * 31 + bmp.GetPixel(i, j).ToArgb());
+			return code.ToString("x");
+		}
+	}
 	// the window's own picture (right even when another window lies over it)
 	public static void Shot(IntPtr h, string file) {
 		RECT r;
@@ -253,6 +273,9 @@ try {
 	$pwHex = $null
 	try { $clipboard = Get-Clipboard -Raw -ErrorAction Stop } catch { $clipboard = $null }
 	if (Test-Path $logFile) { Remove-Item $logFile -Force }
+	# a clean start: the test build's own settings go (a device or e-mail an earlier run remembered changes the first screen)
+	# (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\)
+	Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Filter config.otml -ErrorAction SilentlyContinue | Remove-Item -Force
 	New-Item -ItemType Directory -Force $shots | Out-Null
 
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
@@ -260,9 +283,9 @@ try {
 	$h = $otc.MainWindowHandle
 	if ($h -eq [IntPtr]::Zero) { throw 'the client window did not appear' }
 	Start-Sleep -Milliseconds 500
-	# a 1280 x 800 window (a first start opens maximized: back to a normal window first, 9 = SW_RESTORE)
+	# a -Width x -Height window (a first start opens maximized: back to a normal window first, 9 = SW_RESTORE)
 	[void][LtcRealInput]::ShowWindow($h, 9)
-	[void][LtcRealInput]::MoveWindow($h, 40, 40, 1280, 800, $true)
+	[void][LtcRealInput]::MoveWindow($h, $(if ($Width -gt 2000) { 0 } else { 40 }), $(if ($Height -gt 1200) { 0 } else { 40 }), $Width, $Height, $true)
 
 	$done = @{}
 	$deadline = (Get-Date).AddSeconds(300)
@@ -277,6 +300,7 @@ try {
 			$arg = $m.Matches[0].Groups[3].Value.Trim()
 			switch ($action) {
 				'click' { $xy = $arg -split ' '; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]) }
+				'dblclick' { $xy = $arg -split ' '; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]); Start-Sleep -Milliseconds 100; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]) }
 				'posttype' { foreach ($c in (Unhex $arg).ToCharArray()) { if (-not [LtcRealInput]::PostLetter($h, $c)) { throw "posttype: '$c' needs Shift or has no key" } } }
 				'type' { foreach ($c in (Unhex $arg).ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
 				'typesecret' { foreach ($c in $password.ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
@@ -292,10 +316,17 @@ try {
 					}
 				}
 				'shot' { [LtcRealInput]::Shot($h, "$shots\$arg.png") }
+				'moving' {
+					# how many different pictures that part shows in a second (8 looks, 125 ms apart)
+					$v = $arg -split ' '
+					$codes = @(for ($k = 0; $k -lt 8; $k++) { [LtcRealInput]::RegionCode($h, [int]$v[0], [int]$v[1], [int]$v[2], [int]$v[3]); Start-Sleep -Milliseconds 125 })
+					$result = @($codes | Select-Object -Unique).Count
+				}
 				default { throw "unknown action '$action'" }
 			}
-			Write-Host "did $n $action$(if ($action -ne 'typesecret' -and $arg) { ' ' + $arg })"
-			[IO.File]::WriteAllText("$mod\ack.txt", "$n", (New-Object Text.UTF8Encoding $false))
+			Write-Host "did $n $action$(if ($action -ne 'typesecret' -and $arg) { ' ' + $arg })$(if ($null -ne $result) { ' -> ' + $result })"
+			[IO.File]::WriteAllText("$mod\ack.txt", "$n $result", (New-Object Text.UTF8Encoding $false))
+			$result = $null
 		}
 		if ($lines | Select-String '\[KEYS\] DONE' -Quiet) { break }
 	}
@@ -308,7 +339,20 @@ try {
 	Remove-Item $mod -Recurse -Force -ErrorAction SilentlyContinue
 	if ($null -ne $clipboard) { try { Set-Clipboard -Value $clipboard } catch {} }
 	$password = $null
-	try { Invoke-Sql "DELETE FROM accounts WHERE id = $accountId AND email = '$email'; DELETE FROM account_sessions WHERE account_id = $accountId;" | Out-Null } catch { Write-Host "FAIL the test account was not removed: $_"; $failed++ }
+	# never under a character still in the game: the server would save it into rows that are gone (it drops a character
+	# whose client closed within about 3 minutes)
+	$online = '0'
+	for ($t = 0; $t -lt 60; $t++) {
+		$online = Invoke-Sql "SELECT COUNT(*) FROM players_online o JOIN players p ON p.id = o.player_id WHERE p.account_id = $accountId"
+		if ($online -eq '0') { break }
+		if ($t -eq 0) { Write-Host 'a test character is still in the game: waiting for the server to drop it (up to 5 minutes)' }
+		Start-Sleep -Seconds 5
+	}
+	if ($online -ne '0') {
+		Write-Host "FAIL a test character stayed in the game: the test account $accountId is left in place (remove it once the character is out)"; $failed++
+	} else {
+		try { Invoke-Sql "DELETE FROM accounts WHERE id = $accountId AND email = '$email'; DELETE FROM account_sessions WHERE account_id = $accountId;" | Out-Null } catch { Write-Host "FAIL the test account was not removed: $_"; $failed++ }
+	}
 }
 
 $logLines = Read-Log

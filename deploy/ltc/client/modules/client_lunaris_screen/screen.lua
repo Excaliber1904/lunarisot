@@ -516,11 +516,57 @@ local function accountWords()
 	return tr('Free Account'), tr('Manage your account and characters on our website.')
 end
 
+-- the rows on screen by character number. Choosing a character (a click, Up, Down) only moves the gold mark: the rows
+-- stay, so the walking outfits never start over and the second click of a double-click lands on the row the first one
+-- did (client chat, 2026-10-05: the list was made again at every click, so a double-click never reached a row)
+local rowsOnScreen = {}
+-- a double-click: two clicks on the same character within Windows' own default time (OTClient counts only two presses
+-- within 200 ms on one widget, which most players' double-clicks are not)
+local DOUBLE_CLICK_MS = 500
+local lastClick = { index = 0, at = 0 }
+
+local function markChosen()
+	for i, parts in pairs(rowsOnScreen) do
+		parts.row:setOn(i == chosen)
+		parts.name:setColor(i == chosen and '#fff6dc' or '#f6ecd0')
+	end
+end
+
+-- a character chosen: its row marked, the list scrolled to it when it is not on screen
+local function choose(i)
+	chosen = math.max(1, math.min(#characters, i))
+	if rowsOnScreen[chosen] then
+		markChosen()
+	else
+		S.layoutCharacters()
+	end
+end
+
+-- The outfits (owner, 2026-10-05: "slightly bigger ... let's not sacrifice on quality ... make sure everything still
+-- continues to line up properly"). OTClient draws a character into a 64 px picture, then scales the picture; only a whole
+-- multiple keeps pixel art sharp, so the picture is 1x in the smallest layout and 2x from the next one on. Where the
+-- characters draw in that picture was measured in the client (client chat, 2026-10-05: five outfits, with and without
+-- addons, over a whole walking step): within x 7..48 and y 2..48, standing on y 48. That band is what must fit a row, and
+-- its middle, OUTFIT_MIDDLE, goes to the middle of the outfit's place. (OTClient's own size of an outfit leaves the addons
+-- out, so it can't place them.)
+local OUTFIT_BAND = 48
+local OUTFIT_MIDDLE = { x = 28, y = 27 }
+local function outfitScale()
+	return step.u >= 1.25 and 2 or 1
+end
+-- a row's height in this layout: the layout's own, or taller where the 2x characters need it (stretching a row's picture is
+-- clean: it is one flat colour inside its edge)
+local function rowHeight()
+	return math.max(step.row, OUTFIT_BAND * outfitScale() + 2 * P(4))
+end
+
 local function layoutRows(list, x, y, width, height)
 	local box = find('chars', 'listBox')
 	box:destroyChildren()
+	rowsOnScreen = {}
 	U.place(box, x, y, width, math.max(1, height))
-	local rowH, gap = step.row, P(8)
+	local rowH, gap = rowHeight(), P(8)
+	local scale = outfitScale()
 	rowsShown = math.max(1, math.floor((height + gap) / (rowH + gap)))
 	firstRow = math.max(1, math.min(firstRow, #list - rowsShown + 1))
 	if chosen < firstRow then
@@ -528,29 +574,44 @@ local function layoutRows(list, x, y, width, height)
 	elseif chosen >= firstRow + rowsShown then
 		firstRow = chosen - rowsShown + 1
 	end
-	-- (the outfit at a whole multiple of its own 64 px, no taller than the row: pixel art stays sharp)
-	local outfit = math.min(rowH, U.pixelSize(64, rowH))
+	-- the outfit's place at the row's left, a square as tall as the row
+	local slot = rowH
 	for i = firstRow, math.min(#list, firstRow + rowsShown - 1) do
 		local info = list[i]
 		local ry = y + (i - firstRow) * (rowH + gap)
 		local row = g_ui.createWidget('LunarisUiRow' .. step.name, box)
 		U.place(row, x, ry, width, rowH)
 		row:setOn(i == chosen)
+		-- a click chooses; a second click on the same character soon after enters the game with it
 		row.onClick = function()
-			chosen = i
-			S.layoutCharacters()
-		end
-		row.onDoubleClick = function()
-			chosen = i
-			S.enterGame()
+			local now = g_clock.millis()
+			local double = lastClick.index == i and now - lastClick.at <= DOUBLE_CLICK_MS
+			lastClick.index, lastClick.at = double and 0 or i, now
+			choose(i)
+			if double then
+				S.enterGame()
+			end
 			return true
 		end
 		local creature = g_ui.createWidget('UICreature', row)
+		creature:setId('outfit')
 		creature:setPhantom(true)
-		U.place(creature, x + P(8), ry + math.floor((rowH - outfit) / 2), outfit, outfit)
-		creature:setCreatureSize(outfit)
 		creature:setOutfit(outfitOf(info))
-		local textX = x + P(8) + outfit + P(10)
+		-- the widget is the outfit's place, inside the row (OTClient moves a part that sticks out of its parent back inside:
+		-- a 2x picture placed as a widget was pushed down and stood below its row); the picture starts at its padding corner,
+		-- which may lie outside the widget, so the band's middle lands on the place's middle. (setCreatureSize also sizes the
+		-- widget, to at most 255 px: it comes first, the place after it)
+		creature:setCreatureSize(64 * scale)
+		U.place(creature, x + P(8), ry, slot, rowH)
+		creature:setPaddingLeft(math.floor(slot / 2) - OUTFIT_MIDDLE.x * scale)
+		creature:setPaddingTop(math.floor(rowH / 2) - OUTFIT_MIDDLE.y * scale)
+		-- (owner, 2026-10-05: the characters move) each walks in place, at the pace of the boosted creature and boss on the
+		-- login screen; the animation stops by itself when the row goes
+		local walker = creature:getCreature()
+		if walker then
+			walker:setStaticWalking(1000)
+		end
+		local textX = x + P(8) + slot + P(10)
 		local textW = width - (textX - x) - P(10)
 		local name = g_ui.createWidget('UILabel', row)
 		name:setPhantom(true)
@@ -566,6 +627,7 @@ local function layoutRows(list, x, y, width, height)
 		local textTop = ry + math.floor((rowH - nameH - P(2) - detailH) / 2)
 		U.place(name, textX, textTop, textW, nameH)
 		U.place(detail, textX, textTop + nameH + P(2), textW, detailH)
+		rowsOnScreen[i] = { row = row, name = name }
 		-- (a name too long for the row ends with "...")
 		name:setText(U.fitLine(U.latin1(info.name or ''), textW, 'name', step))
 		local vocation = U.latin1(tostring(info.vocation or ''))
@@ -603,7 +665,7 @@ function S.layoutCharacters()
 	characters = sortedCharacters()
 	local subH = U.lineHeight('note', step)
 	local rowsNeeded = math.max(1, #characters)
-	local listNeed = top0 + subH + P(12) + rowsNeeded * (step.row + P(8)) - P(8) + P(22)
+	local listNeed = top0 + subH + P(12) + rowsNeeded * (rowHeight() + P(8)) - P(8) + P(22)
 	local blockH = math.max(columnH, listNeed)
 	local top = math.max(P(20), math.min(math.floor(h * 0.30), f.bottom - blockH))
 	blockH = math.min(blockH, f.bottom - top)
@@ -626,7 +688,7 @@ function S.layoutCharacters()
 	local subtitle = find('chars', 'listSubtitle')
 	local areaY = top + top0 + subH + P(12)
 	local areaH = top + listH - P(22) - areaY
-	local rowsFit = math.max(1, math.floor((areaH + P(8)) / (step.row + P(8))))
+	local rowsFit = math.max(1, math.floor((areaH + P(8)) / (rowHeight() + P(8))))
 	subtitle:setText(#characters > rowsFit and (tr('Highest level first') .. ' \183 ' .. tr('scroll for more')) or tr('Highest level first'))
 	U.place(subtitle, f.leftX + P(24), top + top0, inner, subH)
 	local empty = #characters == 0
@@ -635,6 +697,7 @@ function S.layoutCharacters()
 	find('chars', 'enterButton'):setEnabled(not empty)
 	if empty then
 		find('chars', 'listBox'):destroyChildren()
+		rowsOnScreen = {}
 		local emptyH = block(find('chars', 'emptyText'), 'body', tr('You have no characters yet. Make one on the website.'), inner)
 		U.place(find('chars', 'emptyText'), f.leftX + P(24), areaY + P(10), inner, emptyH)
 		U.place(find('chars', 'createCharacterButton'), f.leftX + P(24), areaY + P(10) + emptyH + P(16), inner, b)
@@ -779,6 +842,11 @@ end
 
 -- Enter: the chosen character focused in client_entergame's list, then its own login
 function S.enterGame()
+	-- (once: the list hides as the login starts, so a double-click's second click, Enter or the Enter button pressed
+	-- again, never starts a second login)
+	if not shown.chars then
+		return
+	end
 	local info = characters[chosen]
 	local window = charactersWindow()
 	local list = window and window:getChildById('characters')
@@ -939,8 +1007,7 @@ end
 function S.choose(name)
 	for i, info in ipairs(characters) do
 		if info.name == name then
-			chosen = i
-			S.layoutCharacters()
+			choose(i)
 			return true
 		end
 	end
@@ -1011,7 +1078,8 @@ function S.init()
 			CharacterList.hide(true)
 		end
 	end
-	find('chars', 'enterButton').onClick = S.enterGame
+	-- (looked up at each click, as the keys and the double-click do)
+	find('chars', 'enterButton').onClick = function() S.enterGame() end
 	find('chars', 'createCharacterButton').onClick = function() g_platform.openUrl(Services.websites or Services.website or '') end
 	local manage = find('chars', 'manageLink')
 	manage.onClick = function() g_platform.openUrl(Services.websites or Services.website or '') end
@@ -1021,8 +1089,7 @@ function S.init()
 	-- Up and Down choose, Enter enters
 	listCard.onKeyDown = function(widget, keyCode)
 		if keyCode == KeyUp or keyCode == KeyDown then
-			chosen = math.max(1, math.min(#characters, chosen + (keyCode == KeyUp and -1 or 1)))
-			S.layoutCharacters()
+			choose(chosen + (keyCode == KeyUp and -1 or 1))
 			return true
 		elseif keyCode == KeyEnter then
 			S.enterGame()

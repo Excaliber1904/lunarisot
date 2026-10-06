@@ -80,3 +80,29 @@ is OTClient's limit, see the findings.)
 `login-run.ps1` 15/15 (no change there). Pictures: `logs/keys-run/20261005-210459/` (the password as 12 stars with its
 cursor, é ñ ü in the e-mail field, the character list). With the UTF-8 fix and é ñ ü in the password: keys-run 48/48,
 login-run 15/15 (`logs/keys-run/20261005-211431/`).
+
+**Shipped (2026-10-05) the way the owner got the last one** (the stable release and its feed wait for the VPS): the
+owner's copy `deploy\out\LunarisClient` rebuilt from 14efeeb1 (label "2026-10-05 14efeeb1", our exe), released to the
+test channel with its baseline and zip by `release-update.ps1` (serial 202610060118; its zip step failed in a fresh
+PowerShell and was fixed on the way, 85a9397f); keys-run 48/48 on an exact copy of that build; the Downloads zip in
+`website/files` replaced (`p4_downloads_page` all passed). No What's New line: no player ever had a client with these
+bugs (the first release is the beta's), and What's New names only what players notice (`deploy/PLAYER-REPORTS.md` 5).
+**The owner tried it: "It works"** (2026-10-05). Part B is closed.
+
+## The character list (the owner's requests, 2026-10-05)
+
+"Make the characters in the character screen after logging in animated"; "players should be able to ... click the login
+at bottom ... but also ... log in by double clicking the character"; "maybe make the characters just slightly bigger
+... make sure everything still continues to line up properly"; "let's not sacrifice on quality". Done (PATCHES "The
+character list: walking characters, double-click to enter, bigger sharp outfits"):
+- **Walking:** each character walks in place, at the boosted creature's pace on the login screen.
+- **Double-click** a character to enter (found on the way: it could never work, because the list was made again at
+  every click and OTClient counts only two presses on the same widget within 200 ms). A click or Up/Down now only
+  moves the gold mark, so the walking never starts over either. Entering starts once, whatever is pressed twice.
+- **Bigger, and sharp:** OTClient draws a character into a 64 px picture and scales the picture. Only whole multiples
+  keep pixel art crisp (in-between sizes give uneven pixels), so: 1x at 1280 x 800, 2x on a 1080p screen and up (the
+  owner's 1440p screen too), with the rows a little taller there (96 -> 108 px on 1440p). The character's place was
+  measured in the client (five outfits, with and without addons, over a walking step) so every one stays inside its
+  row; a pixel check guards it.
+- Checked by picture at 1280 x 800, 1640 x 1060 and 2560 x 1400: the cards keep their shared top and foot, the names
+  stay beside the characters, nothing overlaps.
