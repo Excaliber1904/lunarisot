@@ -8,7 +8,7 @@ csrfProtect();
 
 $title = 'Lost Account';
 
-$key = $_POST['key'];
+$key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
 $nick = $_POST['nick'] ?? '';
 $newPassword = $_POST['password'] ?? '';
 $passwordRepeat = $_POST['password_repeat'] ?? '';
@@ -114,5 +114,6 @@ if (!empty($errors)) {
 $twig->display('account.back_button.html.twig', [
 	'new_line' => true,
 	'center' => true,
-	'action' => getLink('account/lost/recovery-key/step-2') . '?nick=' . urlencode($nick) . '&key=' . urlencode($key),
+	'action' => getLink('account/lost/recovery-key/step-2') . '?nick=' . urlencode($nick),
+	'fields' => ['key' => $key], // TibiaOT (Astra review 03, round 2, A-08): in the form, never in the address
 ]);

@@ -6,7 +6,7 @@ csrfProtect();
 $title = 'Lost Account';
 
 $nick = $_REQUEST['nick'] ?? '';
-$key = $_REQUEST['key'] ?? '';
+$key = is_string($_POST['key'] ?? null) ? $_POST['key'] : ''; // TibiaOT (Astra review 03, round 2, A-08): from a form only, never an address
 
 if($account->isLoaded()) {
 	$account_key = $account->getCustomField('key');

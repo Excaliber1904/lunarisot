@@ -268,5 +268,45 @@ check($row['password'] === $p1, 'A-07: the password set meanwhile stays (' . ($r
 // the seed state again for the next sections (a new session: the old one held the old password)
 $live->prepare('UPDATE `accounts` SET `email` = ?, `password` = ?, `email_new` = \'\', `email_new_time` = 0 WHERE `id` = ?')->execute(['@bot6', $snapshot['password'], $bot]);
 
+// ---- A-08: the recovery key never goes into an address: the Back buttons carry it in their form ----
+/** The page's forms: [action, [hidden name => value]]. */
+$forms = static function (string $page): array {
+	preg_match_all('~<form\b[^>]*\baction="([^"]*)"[^>]*>(.*?)</form>~s', $page, $f, PREG_SET_ORDER);
+	$out = [];
+	foreach ($f as $one) {
+		preg_match_all('~<input type="hidden" name="([^"]+)" value="([^"]*)"~i', $one[2], $h, PREG_SET_ORDER);
+		$out[] = [html_entity_decode($one[1]), array_column(array_map(static fn($x) => [$x[1], html_entity_decode($x[2])], $h), 1, 0)];
+	}
+	return $out;
+};
+$key = strtoupper(bin2hex(random_bytes(10)));
+$live->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([$key, $bot]);
+$guest = new Browser();
+$token = $guest->token('/account/manage');
+$keyInAddress = static fn(array $form): bool => str_contains($form[0], $key) || (bool)preg_match('/[?&]key=/i', $form[0]);
+$page = $guest->request('POST', '/account/lost/recovery-key/step-2', ['nick' => $character, 'key' => $key, 'csrf_token' => $token]);
+$step2 = $forms($page);
+check(str_contains($page, 'name="password_repeat"') && $step2 && !array_filter($step2, $keyInAddress), 'A-08: the right key opens the new-password form, and no form on the page puts the key in an address');
+$back = array_values(array_filter($step2, static fn(array $f): bool => str_contains($f[0], 'account/lost/step-1')));
+check(count($back) === 1 && ($back[0][1]['key'] ?? '') === $key, "A-08: step 2's Back button returns to step 1 with the key in its form");
+if ($back) {
+	$path = '/' . ltrim((string)preg_replace('~^https?://[^/]+~', '', $back[0][0]), '/');
+	$page = $guest->request('POST', $path, $back[0][1]);
+	check(str_contains($page, 'value="' . $key . '"') && !array_filter($forms($page), $keyInAddress), '... where the key is filled in again (and still in no address)');
+}
+$page = $guest->request('POST', '/account/lost/recovery-key/step-3', ['nick' => $character, 'key' => $key, 'password' => 'Astra03pass1', 'password_repeat' => 'Astra03pass2', 'email' => 'astra03r2@example.com', 'csrf_token' => $token]);
+$step3 = $forms($page);
+$back = array_values(array_filter($step3, static fn(array $f): bool => str_contains($f[0], 'recovery-key/step-2')));
+check(str_contains(html_entity_decode($page, ENT_QUOTES), "The two passwords don't match.") && count($back) === 1 && !$keyInAddress($back[0]) && ($back[0][1]['key'] ?? '') === $key,
+	"A-08: step 3's Back button (passwords that don't match) has the key in its form, not in its address");
+if ($back) {
+	$path = '/' . ltrim((string)preg_replace('~^https?://[^/]+~', '', $back[0][0]), '/');
+	$page = $guest->request('POST', $path, $back[0][1]);
+	check(str_contains($page, 'name="password_repeat"'), '... and takes the player back to the new-password form');
+}
+$page = $guest->request('GET', '/account/lost/recovery-key/step-2?' . http_build_query(['nick' => $character, 'key' => $key]));
+check(!str_contains($page, 'name="password_repeat"') && str_contains($page, 'That recovery key is not right.'), 'A-08: a key in the address is not taken (so no link with a key works)');
+$live->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([$snapshot['key'] ?? '', $bot]);
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

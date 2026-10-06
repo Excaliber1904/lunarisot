@@ -5,7 +5,9 @@ csrfProtect();
 
 $title = 'Lost Account';
 
-$key = $_REQUEST['key'] ?? '';
+// TibiaOT (Astra review 03, round 2, A-08): the key from a form only. It was read from the address too, and the Back
+// buttons put it there, so it stood in the browser's address bar and history.
+$key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
 $nick = $_REQUEST['nick'] ?? '';
 
 $player = new OTS_Player();
@@ -45,5 +47,6 @@ if (!empty($errors)) {
 $twig->display('account.back_button.html.twig', [
 	'new_line' => true,
 	'center' => true,
-	'action' => getLink('account/lost/step-1') . '?action=recovery-key&nick=' . urlencode($nick) . '&key=' . urlencode($key),
+	'action' => getLink('account/lost/step-1') . '?action=recovery-key&nick=' . urlencode($nick),
+	'fields' => ['key' => $key], // TibiaOT (A-08): in the form, not the address
 ]);

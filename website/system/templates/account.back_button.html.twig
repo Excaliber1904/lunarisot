@@ -16,6 +16,10 @@
 {% endif %}
 			<form action="{% if action is not defined %}{{ getLink('account/manage') }}{% else %}{{ action }}{% endif %}" method="post">
 				{{ csrf() }}
+				{# TibiaOT (Astra review 03, round 2, A-08): what the page before needs (the recovery key), in the form, never in the address #}
+				{% for name, value in fields|default({}) %}
+				<input type="hidden" name="{{ name|e('html_attr') }}" value="{{ value|e('html_attr') }}"/>
+				{% endfor %}
 				{{ include('buttons.back.html.twig') }}
 			</form>
 {% if _center %}
