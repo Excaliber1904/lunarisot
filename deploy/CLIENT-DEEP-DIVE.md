@@ -117,3 +117,128 @@ character list's VIP line, daily reward gifts and preview" and the login server'
 - **The preview:** the chosen character large and walking under the rows, with its name, level, vocation and "Daily
   Reward Ready".
 - The Standard Client's login answer stays exactly as it was (a Go test checks it). keys-run 86/86 at two sizes.
+
+## Part C: the deep check (every part of the Lunaris Client, with real input)
+
+**How it is checked:** `deploy/ltc/feasibility/deep-run.ps1` with the test mod `deep_test/`. Every click, key, right-click,
+mouse wheel and Alt/Ctrl/Shift combination is a Windows message to the client's window (`real-input.ps1`, shared with
+keys-run); a link a click opens is recorded instead of opening the browser. A throwaway account (id 120 `@keys`, ten
+characters, a new random password each run) is removed at the end; Bot Tester 7 is the second player in the game and is
+put back where it was. `-Part login` (no game server), `-Part cancel` (no game server), `-Part game` (server 1, asked
+first). The existing suites ran on the new exe as well (below).
+
+**Findings, in the order found:**
+
+1. **The Helper paused its heals after every refused attack spell** (the P0-E2 chat's item): fixed, 46c2db84. Only the
+   refused spell's kind waits now; which spell was refused is read from the order of the server's answers. Helper
+   suite: the new check `refusal_heals_keep_pace` (x8 heals in 9 s, at most 1.1 s apart; the old engine: x4, up to 3.0 s
+   apart); client 65/65, server 35/35.
+2. **The Helper suite's ring case raced the server** (test only): the server took off "the old ring" 0.8 s after the
+   Helper had put the chosen one on; its step moved 2 s earlier. Fixed, f24f7956.
+3. **The sound button (login screen, character list) never did anything**: it called the options module's
+   `toggleOption`, which is local to that module. Fixed, 0f46d7cd.
+4. **What's New did nothing in a build that came without a release** (no notes, such as the owner's copy): it opens the
+   website's Changelog then. Fixed, 0f46d7cd.
+5. **"Players Online" could differ from the website's number**: the login server left out staff characters but counted
+   player characters on staff accounts (type 4+), which the website never counts. Today's data has none, so the
+   numbers matched; the login server now uses the website's rule. Fixed, eb1ca48e; tests: its Go test, and
+   `deploy/tests/p3_login_screen.php` now also puts a player character of a throwaway staff account online for a
+   moment (the old rule counted it).
+6. **Enter on the character list cancelled the login it started**: our list started the login on the key's DOWN, and
+   the key's PRESS that follows went to OTClient's "Connecting to game server..." box, whose Enter is Cancel. It became
+   reachable with Part B's typing fix (before it, no key reached the list), so the owner's copy of 2026-10-05 had it.
+   The list now enters on the key press, as OTClient's own list does. Fixed, 4454ee1d (with finding 13).
+7. **That cancel froze the client for good** (OTClient's C++, our exe's c8): `Connection::connect` gave its address
+   lookup a bare pointer to the connection; a login cancelled while it connects destroyed the connection before the
+   lookup's answer ran on it, and what ran there threw inside the network poll, which since 4.1 runs in the one task
+   that also runs all of the client's Lua. That task ended: the client stayed on its last picture, logged nothing,
+   and its close button did nothing. Proof: live thread stacks of the frozen client (main thread drawing nothing new,
+   every pool worker idle) and a repro without any server (`-Part cancel`: 24 logins started and cancelled at once and
+   at a few delays) that freezes the old exe every time; with c8: 5/5. Fixed, c50d3c51; upstream report
+   `deploy/upstream/report-otclient-cancel-freeze.md` (still in OTClient's `main`).
+8. **The options suite skipped its wall check** (LAUNCH-PLAN finding (31)): the runner now puts Bot Tester 9 beside a
+   pillar of the Thais temple for the run and fails if the check is skipped. Fixed, f7fbbdfb (options-game-run 7/7).
+9. **A layout note for the owner (not changed):** with many characters the list card is tall, and the right column's
+   Latest News card stretches to the same foot, mostly empty.
+10. **A Helper preset name the settings file can't keep** (the wheel review's finding (5)): a preset's name is a tag in
+    OTClient's settings file, so a name with ":" or starting with "-" never came back, and one starting with "#" or "//"
+    (a comment there) broke the whole file at the next start. Save refuses such a name with one plain line. Fixed,
+    5c32d19f, and tightened in 4454ee1d (a name starts with a letter or a digit). Tests: the deep check types
+    "Hunt:Rats" with real keys; `deploy/ltc/feasibility/preset_name_test.lua` 9/9 (the code before saved "#1"). The
+    second review noted that names such as "[PvP]" or "(Hunt)" are refused too, though the file could keep them: kept
+    so (no player has presets yet, and the refusal says what a name may start with).
+11. **Closing a channel whose tab is gone raised a Lua error** (OTClient's own `onCloseChannel`, seen at Leave Party):
+    fixed, 4e7bb160; upstream report `deploy/upstream/report-otclient-close-channel.md`.
+12. **At the smallest window (1020 x 644) the preview cut a long name** ("Keys Tester T...", "Daily Reward Re..."): the
+    character's room was as wide as the panel is high. Now it is as wide as the character really draws, a long name
+    takes a smaller title size, and the reward line a smaller size or "Reward Ready". Fixed, 4454ee1d (the check
+    fails on the code before it: negative control).
+13. **The review of the Enter fix found three more ways in** (an adversarial review, as the rules ask for anything that
+    touches login): What's New closed on Enter's down and the press reached the screen below (at the login screen it
+    signed in, on the character list it entered the game); a held Enter on the list entered, cancelled and entered
+    again (32 logins in 1.5 s); and the "#" preset (finding 10). Now Enter counts only as a whole key press on one field
+    or the list (its down and its press both there, no held key's repeat), and What's New closes on the press. Fixed,
+    4454ee1d. deep-run login 58/58 at 1280 x 800 and 1020 x 644 (What's New and Enter: 0 sign-ins, 0 entries;
+    Enter held for 1.5 s: entered once); the build before it: 1, 1 and 32 (negative control).
+14. **A new character's first login opens two windows at once**: the welcome over Customise Character (the welcome
+    takes the keys). Not changed: the owner's call (LAUNCH-PLAN, Phase 4).
+15. **The minimap shows only the player's mark** (black around it, in the temple and at the depot): `game_minimap` loads
+    only the tiles seen before (`minimap.otmm`), not the 15.11 map files our build ships. Not changed here: a client
+    chat (LAUNCH-PLAN, Phase 4).
+16. **The window comes back 1 px larger at each start**: at each start the client restores the size, then the
+    position, and `WIN32Window::move` reads the size from `getClientRect()`, which treats Windows' exclusive right and
+    bottom edges as inclusive: 1 px more each way, saved again at exit. Low; a one-line C++ fix for the next C++ change
+    to the client (D65; LAUNCH-PLAN, Phase 4); upstream report `deploy/upstream/report-otclient-window-grows.md`.
+17. **Two small notes from the first review** (LAUNCH-PLAN, Phase 4): OTClient's `Protocol::connect` replaces its
+    connection without closing the old one (latent: nothing reconnects a Protocol today, but since c8 the old one would
+    live on); Discord's online count leaves out test accounts (e-mails starting with "@", `Feeds.php`), so it differs
+    from the client's and the website's while a test account plays.
+18. **A held Enter cancelled the login it started** (the second review, of the Enter fix): once a key has been down
+    half a second, OTClient passes its repeats to the windows, and a window fired Enter on them; a login's
+    "Connecting" box's Enter is Cancel. So holding Enter a moment cancelled any login slower than half a second (every
+    login to the VPS), on the character list and on the login screen (then the password had to be typed again). My
+    first test missed it: it counted the logins instead of making one. Fixed, c42d89c7 (`window-key-repeat.diff`:
+    windows act on a key's own press only). Test: deep-run login steps 7c and 9 send the login to the runner's
+    "silent" port (it takes the connection and never answers) and hold Enter 1.5 s: still connecting, one login; the
+    build before: both boxes gone (negative control). Upstream report
+    `deploy/upstream/report-otclient-window-key-repeat.md`.
+19. **A cancelled sign-in holds the client's HTTP queue, so the next one can wait up to 60 s**: OTClient's HTTP client
+    (IXWebSocket) runs one request at a time; Cancel on "Connecting" leaves the request running until its answer or
+    its 60 s limit (c3), and a new sign-in waits behind it (seen: the retry still "Connecting" after 20 s). Not changed:
+    cancelling the request would lose a Remember Me token the server may already have replaced, and the next token
+    login would look copied (the client launch chat's design). Options for the owner or a client chat: cancel only a
+    password sign-in without Remember Me; a 15 s limit for sign-ins; a second HTTP client for logins (C++, D65)
+    (LAUNCH-PLAN, Phase 4).
+20. **Escape in the Helper's "Change Key" also closed the Helper** (the sweep of the Enter class): the capture ended on
+    the key's down and let go of the keyboard, so the key's press went on to the Helper's window. Fixed, 5e828ea0 (its PATCHES row 3a291509)
+    (the capture ends on the key's press, while it still holds the keyboard). Test: deep-run game, the Helper's Change
+    Key steps (Escape keeps the key and the Helper open; F9 becomes the attack key).
+
+**Checked and right (deep-run, real input):**
+
+- **Login part** (no game server; 58/58 at 1280 x 800 and 1020 x 644 on a build with a release): the first start
+  (What's New, Continue by Enter; the update check's calm line when the feed does not answer), Repair Files from
+  Options ("All 9,023 files are as they should be."), What's New from the login screen (Enter closes it and nothing
+  more), every link of the login screen and the character list, Players Online against the website's count, the sound
+  button both ways, Options opened and closed, signing in with real keys, ten characters scrolled with the mouse wheel
+  and the arrow keys, the preview's whole name, Enter held on a game login and on a sign-in that take time (one login,
+  still connecting when let go; the runner's silent port), the back arrow. With the fixes: 58/58 at both sizes.
+- **Cancel part** (no game server): 24 logins started and cancelled while they connect; the client keeps running (5/5
+  with c8).
+- **Game part** (server 1; 175/175 at 1280 x 800 and 1020 x 644, then the restart phase 15/15): entering with Enter, the first login's welcome, Local
+  Chat (said and sent back), an NPC (Quentin: hi, name, bye in the NPCs tab), a private channel with Bot Tester 7,
+  Report Player (opened, typed, cancelled), a party (invite, the Party channel, a message, Leave Party), the Quest Log,
+  the Cyclopedia's ten tabs (a Bestiary search, Character Titles), the Store's search, the Wheel of Destiny's preview,
+  the Exaltation Forge, the Helper (Ctrl+J, the ignore list, a refused preset name, Change Key with Escape and F9), the action bar (Assign Spell: Light
+  on slot 1.6, the hotkey F6, F6 casts it), Options (timestamps off and seen in the chat, creature names off and on,
+  Report a Problem sent and answered), the bug report (Ctrl+Z, cancelled), logging out by the button and in again at a
+  Thais depot, the Market (a search for "sword", a sword chosen), Ctrl+L; then the window closed and the client
+  started again: the options and the action bar slot kept (the window size: finding 16).
+- **The existing suites on the new exe:** update-run 28/28, reports-run 27/27, keys-run 86/86 (1280 x 800 and
+  2560 x 1400), options-game-run 7/7, the Helper suite 65/65 + 35/35; engine chat J's wheel, forge and Helper suites
+  on its j-series server exe with these test builds: 65/65 + 30/30, 52/52 + 39/39, 65/65 + 35/35.
+- **The owner's copy** (`deploy\out\LunarisClient`, build "2026-10-06 eb1ca48e", released on the test channel, zip
+  sha256 756edf86...): keys-run on an exact copy (only its settings name changed): the first run failed two "nothing
+  moves here" strips at random (84/86), the re-run passed 86/86. The list card is 94% opaque and the login art's
+  embers drift behind it; those checks now hide the embers for their second (2908c78d), and keys-run passed 86/86
+  twice more. The website's Downloads page shows the new zip with its real checksum (p4_downloads_page all passed).

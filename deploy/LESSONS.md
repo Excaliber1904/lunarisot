@@ -68,6 +68,11 @@ Template:
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L24 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
 | L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate | Closed |
+| L26 | 2026-10-05 | Lunaris Client | Nobody could type into our new login screen: the screens were `focusable: false` and every test signed in by script | Real-input tests (`keys-run.ps1`, `deep-run.ps1`); memory `otclient-ltc` | Closed (sweep: every `focusable: false` and every text field a player types in) |
+| L27 | 2026-10-06 | Lunaris Client | Enter cancelled the login it started (key down vs press, held keys' repeats, OTClient's windows), and froze the client (c8) | Act on the press, ignore repeats; test with a real login that never answers; memory | Closed (sweep: every Enter and Escape handler; the Helper's Change Key fixed) |
+| L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
+| L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New) |
+| L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 
 ## The lessons
 
@@ -321,6 +326,14 @@ Template:
 - **Fixed:** each trap is in memory (`tibiaot-project-basics`, `canary-engine-pitfalls`, `quest-bot-testing`).
 - **Prevention:** read those memory notes before scripting. Add a new trap the day it costs you time (`CLAUDE.md`
   section 6, "After a task").
+- **Seen again (2026-10-06, the client chat):** `powershell -File` also broke an argument holding double quotes, and the
+  one-line staging command went on to commit without the record it should have staged (5e828ea0; its PATCHES row
+  followed in 3a291509). The same chat had lost a file the same way earlier that night (a one-liner wrote an empty
+  `keys-run.ps1` after an error). Prevention made stronger: a command line that writes, stages or commits checks
+  `$LASTEXITCODE` after every native command and stops on non-zero. `$ErrorActionPreference = 'Stop'` is no substitute:
+  it ignores native exit codes, and in PowerShell 5.1 it turns a native tool's stderr line under `*>` into a fatal
+  error (it stopped a client build half-way the same night). Text with quotes goes to a script run in the same session
+  (`& script.ps1 -Name '...'`), never through `powershell -File`.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
@@ -450,3 +463,96 @@ Template:
   - L01-L24: each used once, each with its entry;
   - every section's findings rows: the Quests section's shared series uses no number twice, and the other rows count
     from (1), each as its own list.
+
+### L26: Nobody could type into our new login screen (2026-10-05, Lunaris Client)
+
+- **What happened:** the login screen we built (c5e24bd5) and its character list (1997ad69) were marked
+  `focusable: false`. OTClient sends each key from the root down a chain of focused, visible widgets only, so no key
+  ever reached the e-mail or password field, and the hidden OTClient window behind ours kept the focus. The owner could
+  not log in with the client we gave them (cause and proof: `deploy/CLIENT-DEEP-DIVE.md` part A).
+- **Why it got through:** no test of that kind. Every client test signed in by script: it set the fields' text and
+  called the login, so none ever pressed a key.
+- **Fixed:** 1e1666aa (the screens take the focus, only the fields and the list can hold it), with the real-keys test
+  `deploy/ltc/feasibility/keys-run.ps1`.
+- **Prevention:** client UI is tested with real Windows input (`feasibility/real-input.ps1`: keys with Shift, Ctrl and
+  Alt really held, clicks, right-clicks, the wheel, drags): keys-run (the login screen and the character list) and
+  deep-run (every part, `-Part login|game|cancel`). Memory `otclient-ltc` ("Real input").
+- **Sweep:** every `focusable: false` in our client overlay (2026-10-06): the login screen's decorations (screen.lua,
+  by `keysOnly`), the wheel's canvas parts (wheel_canvas.lua, wheel_styles.otui) and the `LunarisPanel` style, used
+  only by OTClient's hidden bottom-menu panels: none holds a text field. The deep check typed into every text field a
+  player uses (chat, the private channel's name, Bestiary, Store, Market, the Helper's two fields, the action bar's
+  spell search, the problem report, Report Player, the bug report): the keys reached each one.
+
+### L27: Enter on our character list cancelled the login it started (2026-10-06, Lunaris Client)
+
+- **What happened:** our list started the game login on Enter's key DOWN (1997ad69; reachable only since L26's fix).
+  A key comes as a down and then a press: the press went to OTClient's "Connecting to game server..." box, whose Enter
+  is Cancel, so every Enter login was cancelled at once. That cancel then froze the client for good through an
+  OTClient bug (c8: a cancelled connection's lookup ran on a destroyed object, inside the task that runs all Lua). The
+  first fix (enter on the press) still had holes, found by two adversarial reviews: a box that closed on the down
+  (What's New) left its press to the screen below, which signed in or entered the game; a held Enter's repeats entered,
+  cancelled and entered again (32 logins in 1.5 s); and, after that fix, a held Enter still cancelled the login it
+  started, because OTClient's own windows (the "Connecting" box among them) took a held key's repeats as Enter.
+- **Why it got through:** no test entered the game with a real Enter key (keys-run stops at the list on purpose, the
+  suites enter by script); a wrong idea of OTClient's key events (one event per key; in fact a down, a press, and more
+  presses every ~30 ms once the key has been down half a second); and the first held-Enter test counted the logins
+  instead of making one, so the box that a real login opens never appeared.
+- **Fixed:** c50d3c51 (c8, the freeze, test `deep-run.ps1 -Part cancel`: the old exe froze every time); 4454ee1d
+  (the list and the login fields act only on a whole key press: its down and its press on the same part, no repeat;
+  What's New closes on the press); c42d89c7 (`window-key-repeat.diff`: windows act on a key's own press only). Tests
+  `deep-run.ps1 -Part login` (What's New and Enter: nothing more; Enter held on a real login that never gets an answer:
+  one login, still connecting; the builds before: 1, 1 and 32 logins, and both boxes gone) and `-Part game` (Enter
+  enters the game).
+- **Prevention:** an action that opens or closes a box acts on the key PRESS and ignores repeats (autoRepeatTicks > 0);
+  a part that acts on a press checks that it took the down too. A test of what a key does lets the real action run (a
+  login sent to a port that never answers keeps its box up) rather than counting calls. deep-run's game part enters
+  with the real Enter key. Memory `otclient-ltc` ("key down vs press", "freeze signature").
+- **Sweep:** every `onKeyDown`/`onKeyPress` in our overlay that acts on Enter or Escape (2026-10-06): the login fields,
+  the character list and What's New (fixed); the Helper's "Change Key" (it ended on the key's down and let go of the
+  keyboard, so Escape's press closed the Helper: fixed in 5e828ea0); the Helper's ignore list (on the press; a
+  repeat finds the field empty: harmless); and the wheel's preset-name dialog (`wheel_presets.lua` 229: its Enter on
+  the down closes the dialog, and the press then reaches the wheel window, which has no Enter action: harmless, left
+  as built).
+
+### L28: A button called another module's local function (2026-10-05, Lunaris Client)
+
+- **What happened:** the login screen's sound button (c5e24bd5) called `modules.client_options.toggleOption`, which is
+  a `local function` inside that module: nil, so the button never did anything, and nobody noticed for a day. What's New
+  did nothing in a build without release notes (the owner's copy).
+- **Why it got through:** no test clicked the buttons; the screen was checked by pictures, where a dead button looks
+  like a live one.
+- **Fixed:** 0f46d7cd, with `deep-run.ps1 -Part login` (every control of the login screen and the character list
+  clicked, its effect checked: 40/43 before the fix, 43/43 after).
+- **Prevention:** a control is tested by clicking it and checking what it does, not by its picture (deep-run); a call
+  into another module uses only what that module exports (`modules.<name>.<global>`), or it is guarded and logged.
+- **Sweep:** every `modules.<name>.<function>` our overlay calls (10 pairs) and our fix diffs add (15 pairs), checked by
+  script against the built modules (2026-10-06): each is a module global.
+
+### L29: A new layout checked only at the sizes it was built at (2026-10-06, Lunaris Client)
+
+- **What happened:** the character preview we added (fa38bacc) was checked at 1280 x 800 and 2560 x 1400; at 1020 x 644,
+  the smallest window the client allows, its name and "Daily Reward Ready" were cut with "...".
+- **Why it got through:** the smallest supported size was not in the check list for a new layout.
+- **Fixed:** 4454ee1d (the preview's text takes the next smaller size when it would not fit, and the character's
+  slot is as wide as it draws); deep-run's login part checks that the preview shows the whole name and reward line
+  (at 1020 x 644 it failed on the code before: negative control).
+- **Prevention:** every new or changed screen is checked at 1020 x 644 as well as 1280 x 800 and a large size, by test,
+  not only by eye.
+- **Sweep:** the login screen, the character list and the launch screen (What's New) at 1020 x 644: no other cut text;
+  What's New pages itself (1 of 2).
+
+### L30: A guard listed what we knew breaks a format, not what the format keeps (2026-10-06, Lunaris Client)
+
+- **What happened:** a Helper preset's name is a tag in OTClient's settings file. Our first fix (5c32d19f) refused a
+  ":" and a leading "-" or "/", the cases the wheel review named; the adversarial review then found that a leading "#"
+  (a comment to the parser) broke the whole settings file at the next start, all presets and options with it.
+- **Why it got through:** the guard was a list of known bad characters, checked only against the parser lines we had
+  read for those cases.
+- **Fixed:** 4454ee1d: a name starts with a letter or a digit (Latin-1 letters too) and has no ":"; test
+  `deploy/ltc/feasibility/preset_name_test.lua` (the code before saved "#1").
+- **Prevention:** text that becomes part of a file's structure (a tag, a key, a path) is checked against what the
+  format allows (a list of allowed characters), not against the characters known to break it.
+- **Sweep:** every `g_settings.set`/`setNode` in our overlay (2026-10-06): fixed names, the Helper's per-character
+  keys `<world>/<character>` (names the server allows start with a letter and have no ":"), and the wheel's preset
+  names, kept as values under numbered tags with the prefix `n:` (`wheel_presets.lua`); only the Helper's preset names
+  were typed text used as tags.
