@@ -100,6 +100,7 @@ else if (isset($_REQUEST['search'])) {
 
 		if (isset($_POST['save']) && $account->isLoaded()) {
 			$error = false;
+			tibiaot_admin_form_current('accounts', $id); // TibiaOT (Astra review 03, round 3, A-07): never from an older form
 
 			$_error = '';
 			$account_db = new OTS_Account();
@@ -238,11 +239,13 @@ else if (isset($_REQUEST['search'])) {
 
 				$account->setCustomField('key', $key);
 
-				if (HAS_ACCOUNT_COINS) {
+				// TibiaOT (Astra review 03, round 3, A-07): Lunari are written only when the field was changed, so a save of
+				// something else never puts back an amount a payment or the Store changed in the same moment
+				if (HAS_ACCOUNT_COINS && (string)(int)$t_coins !== (string)(int)$account->getCustomField('coins')) {
 					$account->setCustomField('coins', $t_coins);
 				}
 
-				if (HAS_ACCOUNT_COINS_TRANSFERABLE || HAS_ACCOUNT_TRANSFERABLE_COINS) {
+				if ((HAS_ACCOUNT_COINS_TRANSFERABLE || HAS_ACCOUNT_TRANSFERABLE_COINS) && (string)(int)$t_coins_transferable !== (string)(int)$account->getCustomField(ACCOUNT_COINS_TRANSFERABLE_COLUMN)) {
 					$account->setCustomField(ACCOUNT_COINS_TRANSFERABLE_COLUMN, $t_coins_transferable);
 				}
 
@@ -338,6 +341,7 @@ else if (isset($_REQUEST['search'])) {
 						<div class="tab-pane fade active show" id="accounts-acc">
 							<form action="<?php echo $admin_base . ($id > 0 ? '&id=' . $id : ''); ?>" method="post">
 								<?php csrf(); ?>
+								<input type="hidden" name="tibiaot_row" value="<?php echo tibiaot_row_fingerprint('accounts', (int)$id); ?>"/><?php /* TibiaOT (Astra review 03, round 3, A-07) */ ?>
 								<div class="form-group row">
 									<?php if (USE_ACCOUNT_NAME): ?>
 										<div class="col-12 col-sm-12 col-lg-4">

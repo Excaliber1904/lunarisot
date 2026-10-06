@@ -208,6 +208,32 @@ function tibiaot_email_taken(string $email, int $accountId = 0): bool
 	return $other->isLoaded() && (int)$other->getId() !== $accountId;
 }
 
+/**
+ * A fingerprint of a whole table row (Astra review 03, round 3, A-07): the admin's account and player editors put it in
+ * their form (as tibiaot_row) and refuse a save when the row has changed since. A form left open wrote back every value it
+ * showed, so Lunari bought or spent meanwhile, a bank withdrawn or experience gained in the game were undone. '' when there
+ * is no such row.
+ */
+function tibiaot_row_fingerprint(string $table, int $id): string
+{
+	global $db;
+	$st = $db->prepare('SELECT * FROM `' . str_replace('`', '', $table) . '` WHERE `id` = ?');
+	$st->execute([$id]);
+	$row = $st->fetch(PDO::FETCH_ASSOC);
+	return $row ? sha1(serialize($row)) : '';
+}
+
+/** Whether an admin editor's form is as new as the row it saves (A-07); echo_error() (no save) when it is not. */
+function tibiaot_admin_form_current(string $table, int $id): bool
+{
+	$sent = $_POST['tibiaot_row'] ?? '';
+	if (is_string($sent) && $sent !== '' && hash_equals(tibiaot_row_fingerprint($table, $id), $sent)) {
+		return true;
+	}
+	echo_error('This ' . ($table === 'players' ? 'character' : 'account') . ' changed after this page was opened (in the game, by a payment or another edit), so nothing was saved. Reload the page and make your change again.');
+	return false;
+}
+
 /** How long a password-reset link works (Astra review 03, A-04; the e-mail says so: mail.account.lost.code.html.twig). */
 const TIBIAOT_RESET_CODE_HOURS = 24;
 

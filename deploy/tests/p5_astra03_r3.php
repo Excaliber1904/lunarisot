@@ -1,0 +1,311 @@
+<?php
+// Astra review 03, round 3 (deploy/reviews/astra/03-website-accounts-verdicts-r3.md): one section per finding. Needs the
+// website (http://127.0.0.1:8080, PHP's built-in server with setup/php-router.php) and its database, like p5_astra03.php.
+// It logs in with Bot Tester 6's account (@bot6; no other website test runs with it at the same time). PHP's built-in
+// server answers one request at a time, so "the other request" is always a second database connection here: it changes
+// the row (as the game, a payment or another session would) or holds it with a lock, so a page is caught exactly
+// between reading and writing. Every row the test touches is put back at the end, even when a check fails; test
+// characters, guilds and files are removed. Let it finish: a run stopped from outside can't clean up (the next run
+// starts by putting Bot Tester 6's account back as the seed file makes it and removing what such a run left).
+//   tools\php\php.exe deploy\tests\p5_astra03_r3.php
+const SITE = 'http://127.0.0.1:8080';
+$root = dirname(__DIR__, 2);
+
+$failed = 0;
+$passed = 0;
+function check(bool $ok, string $what): bool
+{
+	global $passed, $failed;
+	$ok ? $passed++ : $failed++;
+	echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
+	return $ok;
+}
+
+final class Browser
+{
+	private string $jar;
+	public int $status = 0;
+	private $multi = null;
+	private $pending = null;
+
+	public function __construct()
+	{
+		$this->jar = sys_get_temp_dir() . '/lunaris-astra03r3-' . getmypid() . '-' . bin2hex(random_bytes(3)) . '.txt';
+		@unlink($this->jar);
+	}
+
+	public function __destruct()
+	{
+		@unlink($this->jar);
+	}
+
+	private function handle(string $method, string $path, array $form)
+	{
+		$ch = curl_init(SITE . $path);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar,
+			CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 90]);
+		if ($method === 'POST') {
+			curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)]);
+		}
+		return $ch;
+	}
+
+	/** One request (redirects are not followed: the site's own links name localhost, not 127.0.0.1). */
+	public function request(string $method, string $path, array $form = []): string
+	{
+		$ch = $this->handle($method, $path, $form);
+		$body = (string)curl_exec($ch);
+		$this->status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+		curl_close($ch);
+		return $body;
+	}
+
+	/** Starts a request without waiting for its answer; pump() moves it on, finish() returns the page. */
+	public function begin(string $method, string $path, array $form = []): void
+	{
+		$this->multi = curl_multi_init();
+		$this->pending = $this->handle($method, $path, $form);
+		curl_multi_add_handle($this->multi, $this->pending);
+		$this->pump();
+	}
+
+	/** True while the started request runs. */
+	public function pump(): bool
+	{
+		if ($this->multi === null) {
+			return false;
+		}
+		curl_multi_exec($this->multi, $running);
+		if ($running > 0) {
+			curl_multi_select($this->multi, 0.05);
+		}
+		return $running > 0;
+	}
+
+	public function finish(float $timeout = 90.0): string
+	{
+		$end = microtime(true) + $timeout;
+		while ($this->pump() && microtime(true) < $end) {
+		}
+		$body = (string)curl_multi_getcontent($this->pending);
+		$this->status = (int)curl_getinfo($this->pending, CURLINFO_RESPONSE_CODE);
+		curl_multi_remove_handle($this->multi, $this->pending);
+		curl_close($this->pending);
+		curl_multi_close($this->multi);
+		$this->multi = $this->pending = null;
+		return $body;
+	}
+
+	public function token(string $path = '/account/manage'): string
+	{
+		return preg_match('/name="csrf_token" value="([a-f0-9]+)"/', $this->request('GET', $path), $m) ? $m[1] : '';
+	}
+
+	public function logIn(string $email, string $password): bool
+	{
+		$this->request('POST', '/account/manage', ['account_login' => $email, 'password_login' => $password, 'csrf_token' => $this->token()]);
+		return str_contains($this->request('GET', '/account/manage'), 'Lunari and VIP');
+	}
+}
+
+/**
+ * The fields a browser sends for the form whose address contains $actionPart: inputs (checked boxes and radios only, no
+ * disabled ones), the selected option of each select (else the first), textareas. Read with PHP's DOM, as a browser would.
+ */
+function formFields(string $html, string $actionPart): array
+{
+	$doc = new DOMDocument();
+	libxml_use_internal_errors(true);
+	$doc->loadHTML('<?xml encoding="utf-8"?>' . $html);
+	libxml_clear_errors();
+	$xp = new DOMXPath($doc);
+	foreach ($xp->query('//form') as $form) {
+		if (!str_contains(html_entity_decode($form->getAttribute('action')), $actionPart)) {
+			continue;
+		}
+		$fields = [];
+		foreach ($xp->query('.//input|.//select|.//textarea', $form) as $el) {
+			$name = $el->getAttribute('name');
+			if ($name === '' || $el->hasAttribute('disabled')) {
+				continue;
+			}
+			$tag = strtolower($el->nodeName);
+			if ($tag === 'input') {
+				$type = strtolower($el->getAttribute('type') ?: 'text');
+				if (in_array($type, ['submit', 'button', 'image', 'file', 'reset'], true) || (in_array($type, ['checkbox', 'radio'], true) && !$el->hasAttribute('checked'))) {
+					continue;
+				}
+				$fields[$name] = $el->getAttribute('value');
+			} elseif ($tag === 'select') {
+				$value = null;
+				foreach ($xp->query('.//option', $el) as $option) {
+					$v = $option->hasAttribute('value') ? $option->getAttribute('value') : trim($option->textContent);
+					if ($value === null || $option->hasAttribute('selected')) {
+						$value = $v;
+					}
+					if ($option->hasAttribute('selected')) {
+						break;
+					}
+				}
+				$fields[$name] = (string)$value;
+			} else {
+				$fields[$name] = $el->textContent;
+			}
+		}
+		return $fields;
+	}
+	return [];
+}
+
+// ---- the site's database, Bot Tester 6's account ----
+$site = (static function () use ($root): array {
+	$config = [];
+	require $root . '/website/config.local.php';
+	return $config;
+})();
+$connect = static fn(): PDO => new PDO('mysql:host=' . ($site['database_host'] ?? '127.0.0.1') . ';port=' . ($site['database_port'] ?? 3306) . ';dbname=' . $site['database_name'] . ';charset=utf8mb4',
+	(string)$site['database_user'], (string)$site['database_password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$live = $connect();
+$hold = $connect(); // the other request (or the game, or a payment)
+unset($site);
+preg_match('/password: (\S+)/', (string)@file_get_contents("$root/setup/bot-accounts.local.sql"), $m);
+$botPassword = $m[1] ?? '';
+$idOf = static function (string $email) use ($live): int {
+	$st = $live->prepare('SELECT `id` FROM `accounts` WHERE `email` = ?');
+	$st->execute([$email]);
+	return (int)$st->fetchColumn();
+};
+$bot = $idOf('@bot6');
+$charId = (int)$live->query("SELECT `id` FROM `players` WHERE `account_id` = $bot ORDER BY `id` LIMIT 1")->fetchColumn();
+$character = (string)$live->query("SELECT `name` FROM `players` WHERE `id` = $charId")->fetchColumn();
+$leaderId = (int)$live->query('SELECT `id` FROM `players` WHERE `account_id` = ' . $idOf('@bot7') . ' ORDER BY `id` LIMIT 1')->fetchColumn();
+if (!check($botPassword !== '' && $bot > 0 && $charId > 0 && $leaderId > 0, "Bot Tester 6's account (@bot6, $character) and a character of @bot7 exist")) {
+	echo "$passed passed, $failed failed\n";
+	exit(1);
+}
+// the whole account row goes back at the end; first the seed state if an interrupted run left it otherwise
+$seeded = ['web_flags' => 0, 'password' => sha1($botPassword), 'email' => '@bot6', 'email_new' => '', 'email_new_time' => 0, 'email_code' => '', 'email_code_time' => 0, 'email_next' => 0, 'key' => ''];
+$row = $live->query("SELECT * FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+if (array_intersect_key($row, $seeded) != $seeded) {
+	echo "NOTE: Bot Tester 6's account was not as the seed file makes it (an interrupted run?): put back first\n";
+	$live->prepare('UPDATE `accounts` SET `' . implode('` = ?, `', array_keys($seeded)) . "` = ? WHERE `id` = ?")->execute(array_merge(array_values($seeded), [$bot]));
+	$row = $live->query("SELECT * FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+}
+$accountRow = $row;
+unset($accountRow['id']);
+foreach ($live->query("SELECT `id` FROM `guilds` WHERE `name` LIKE 'Astra Probe %'")->fetchAll(PDO::FETCH_COLUMN) as $leftover) {
+	foreach (['guild_invites', 'guild_membership', 'guild_ranks'] as $table) {
+		$live->exec("DELETE FROM `$table` WHERE `guild_id` = " . (int)$leftover);
+	}
+	$live->exec('DELETE FROM `guilds` WHERE `id` = ' . (int)$leftover);
+	echo "NOTE: removed a test guild an interrupted run left ($leftover)\n";
+}
+foreach ($live->query("SELECT `id` FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'")->fetchAll(PDO::FETCH_COLUMN) as $leftover) {
+	$live->exec('DELETE FROM `players` WHERE `id` = ' . (int)$leftover);
+	echo "NOTE: removed a test character an interrupted run left ($leftover)\n";
+}
+$actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn();
+$probes = []; // test characters
+register_shutdown_function(static function () use ($live, $hold, $bot, $accountRow, $actionsBefore, &$probes): void {
+	if ($hold->inTransaction()) {
+		$hold->rollBack();
+	}
+	$hold->query('SELECT RELEASE_ALL_LOCKS()');
+	$live->prepare('UPDATE `accounts` SET `' . implode('` = ?, `', array_keys($accountRow)) . "` = ? WHERE `id` = ?")->execute(array_merge(array_values($accountRow), [$bot]));
+	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot AND `id` > $actionsBefore");
+	foreach ($probes as $id) {
+		$live->exec('DELETE FROM `players` WHERE `id` = ' . (int)$id);
+	}
+	foreach ($live->query("SELECT `id` FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'")->fetchAll(PDO::FETCH_COLUMN) as $made) {
+		$live->exec('DELETE FROM `players` WHERE `id` = ' . (int)$made); // made through the website
+	}
+	echo "Bot Tester 6's account put back; test characters removed.\n";
+});
+$random = static fn(): string => ucfirst(substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 7));
+$copyColumns = (string)$live->query("SELECT GROUP_CONCAT(CONCAT('`', `COLUMN_NAME`, '`') ORDER BY `ORDINAL_POSITION`) FROM `information_schema`.`COLUMNS`
+	WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = 'players' AND `COLUMN_NAME` NOT IN ('id', 'name')")->fetchColumn();
+/** A copy of Bot Tester 6 on its account with a name the website's pages take (letters and spaces); never online. */
+$probe = static function (?PDO $on = null) use ($live, $charId, $copyColumns, $random, &$probes): array {
+	$name = 'Astra Probe ' . $random();
+	($on ?? $live)->prepare("INSERT INTO `players` (`name`, $copyColumns) SELECT ?, $copyColumns FROM `players` WHERE `id` = ?")->execute([$name, $charId]);
+	$id = (int)($on ?? $live)->lastInsertId();
+	$probes[] = $id;
+	return [$id, $name];
+};
+
+// compiled templates only (auto_reload is off); the data cache stays
+foreach (glob("$root/website/system/cache/twig/*", GLOB_ONLYDIR) ?: [] as $dir) {
+	foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) {
+		$f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+	}
+	@rmdir($dir);
+}
+
+/** Waits until the page is held by the other connection (a statement starting with one of $statements) or done. */
+$heldAt = static function (Browser $page, array $statements, float $timeout = 20.0) use ($live): bool {
+	$end = microtime(true) + $timeout;
+	while (microtime(true) < $end) {
+		if (!$page->pump()) {
+			return false;
+		}
+		foreach ($live->query("SELECT `INFO` FROM `information_schema`.`PROCESSLIST` WHERE `COMMAND` = 'Query' AND `INFO` IS NOT NULL AND `ID` <> CONNECTION_ID()")->fetchAll(PDO::FETCH_COLUMN) as $info) {
+			foreach ($statements as $start) {
+				if (str_starts_with(ltrim((string)$info), $start)) {
+					return true;
+				}
+			}
+		}
+		usleep(30000);
+	}
+	return false;
+};
+
+$admin = new Browser();
+check($admin->logIn('@bot6', $botPassword), 'Bot Tester 6 logs in on the website');
+$refusedText = 'changed after this page was opened';
+
+// ---- A-07 (correction): an admin editor never saves from a form older than the row ----
+$live->prepare('UPDATE `accounts` SET `web_flags` = 3 WHERE `id` = ?')->execute([$bot]); // Super Admin for this section
+// (1) the player editor: the form shows a bank of 1,000,000; the player logs in, withdraws it and logs out; the owner then
+// saves a comment from that form
+[$pid, $pname] = $probe();
+$live->exec("UPDATE `players` SET `balance` = 1000000, `comment` = '' WHERE `id` = $pid");
+$editor = '/admin/?p=players&id=' . $pid;
+$form = formFields($admin->request('GET', $editor), "p=players&id=$pid");
+$live->exec("UPDATE `players` SET `balance` = 0, `experience` = `experience` + 1000 WHERE `id` = $pid"); // the game's save
+$after = static fn(): array => $live->query("SELECT `balance`, `experience`, `comment` FROM `players` WHERE `id` = $pid")->fetch(PDO::FETCH_ASSOC);
+$before = $after();
+$page = $admin->request('POST', $editor, ['comment' => 'from the old form'] + $form);
+$now = $after();
+check(isset($form['tibiaot_row'], $form['balance']) && $form['balance'] === '1000000', "A-07: the player editor's form shows the bank (1,000,000) and carries the row's fingerprint");
+check(str_contains($page, $refusedText) && (int)$now['balance'] === 0 && $now['experience'] === $before['experience'] && $now['comment'] === '',
+	'A-07: saving from that form after the player played is refused: the bank stays 0, the experience gained stays (bank now ' . number_format((int)$now['balance']) . ')');
+$form = formFields($admin->request('GET', $editor), "p=players&id=$pid");
+$page = $admin->request('POST', $editor, ['comment' => 'from a fresh form'] + $form);
+$now = $after();
+check(!str_contains($page, $refusedText) && str_contains($page, 'Player saved at') && $now['comment'] === 'from a fresh form' && (int)$now['balance'] === 0,
+	'A-07: a fresh form saves (the comment), and the bank stays as the game left it');
+// (2) the account editor: Lunari bought while the form was open; the owner then saves a real-name change from that form
+// (the editor checks the e-mail address, and the bots' "@bot6" is not one: a real-looking one for this part)
+$live->prepare('UPDATE `accounts` SET `email` = ? WHERE `id` = ?')->execute(['astra03r3-' . bin2hex(random_bytes(3)) . '@example.com', $bot]);
+$coins = static fn(): int => (int)$live->query("SELECT `coins` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+$editor = '/admin/?p=accounts&id=' . $bot;
+$form = formFields($admin->request('GET', $editor), "p=accounts&id=$bot");
+$shown = (int)($form['t_coins'] ?? -1);
+$live->exec("UPDATE `accounts` SET `coins` = `coins` + 500 WHERE `id` = $bot"); // a payment arrives
+$page = $admin->request('POST', $editor, ['rl_name' => 'Old Form'] + $form);
+check(isset($form['tibiaot_row']) && $shown >= 0 && str_contains($page, $refusedText) && $coins() === $shown + 500,
+	"A-07: the account editor refuses a save from a form older than a payment: the 500 Lunari stay ($shown shown, " . $coins() . ' now)');
+$form = formFields($admin->request('GET', $editor), "p=accounts&id=$bot");
+$page = $admin->request('POST', $editor, ['rl_name' => 'Fresh Form'] + $form);
+$rl = (string)$live->query("SELECT `rlname` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+check(!str_contains($page, $refusedText) && str_contains($page, 'Account saved at') && $rl === 'Fresh Form' && $coins() === $shown + 500,
+	'A-07: a fresh form saves (the real name) and leaves the Lunari as they are');
+$form = formFields($admin->request('GET', $editor), "p=accounts&id=$bot");
+$admin->request('POST', $editor, ['t_coins' => (string)($shown + 1234)] + $form);
+check($coins() === $shown + 1234, 'A-07: Lunari the owner changes in the form are still written (' . $coins() . ')');
+$live->prepare('UPDATE `accounts` SET `web_flags` = ?, `email` = ?, `coins` = ?, `rlname` = ? WHERE `id` = ?')
+	->execute([(int)$accountRow['web_flags'], $accountRow['email'], (int)$accountRow['coins'], (string)$accountRow['rlname'], $bot]);
+
+echo "$passed passed, $failed failed\n";
+exit($failed ? 1 : 0);

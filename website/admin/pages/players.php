@@ -80,6 +80,7 @@ else if (isset($_REQUEST['search'])) {
 
 		if ($player->isLoaded() && isset($_POST['save'])) {// we want to save
 			$error = false;
+			tibiaot_admin_form_current('players', $id); // TibiaOT (Astra review 03, round 3, A-07): never from an older form
 
 			if ($player->isOnline())
 				echo_error('This player is actually online. You can\'t edit online players.');
@@ -413,6 +414,7 @@ else if (isset($_REQUEST['search'])) {
 				</div>
 				<form action="<?php echo $player_base . ($id > 0 ? '&id=' . $id : ''); ?>" method="post">
 					<?php csrf(); ?>
+					<input type="hidden" name="tibiaot_row" value="<?php echo tibiaot_row_fingerprint('players', (int)$id); ?>"/><?php /* TibiaOT (Astra review 03, round 3, A-07) */ ?>
 					<div class="card-body">
 						<div class="tab-content" id="tabs-tabContent">
 							<div class="tab-pane fade active show" id="tabs-home">
