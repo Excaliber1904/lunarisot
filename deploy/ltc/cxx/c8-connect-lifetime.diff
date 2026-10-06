@@ -1,0 +1,38 @@
+diff --git a/src/framework/net/connection.cpp b/src/framework/net/connection.cpp
+index 6a6865e..0e4bdfb 100644
+--- a/src/framework/net/connection.cpp
++++ b/src/framework/net/connection.cpp
+@@ -94,15 +94,19 @@ void Connection::connect(const std::string_view host, const uint16_t port, const
+     m_error.clear();
+     m_connectCallback = connectCallback;
+ 
++    // Lunaris Client (c8): the handlers keep the connection alive, as every other handler here does. With a bare
++    // pointer, a login cancelled while connecting destroyed the connection before the lookup's answer ran on it (a
++    // use after free; a found address then reached shared_from_this on the dead object, which throws) inside the
++    // network poll, which ended the task that runs all of the client's Lua: the client froze on its last picture.
+     const asio::ip::tcp::resolver::query query(host.data(), stdext::unsafe_cast<std::string>(port));
+-    m_resolver.async_resolve(query, [this](auto&& error, auto&& endpointIterator) {
+-        onResolve(std::move(error), std::move(endpointIterator));
++    m_resolver.async_resolve(query, [capture0 = asConnection()](auto&& error, auto&& endpointIterator) {
++        capture0->onResolve(std::move(error), std::move(endpointIterator));
+     });
+ 
+     m_readTimer.cancel();
+     m_readTimer.expires_after(std::chrono::seconds(static_cast<uint32_t>(READ_TIMEOUT)));
+-    m_readTimer.async_wait([this](auto&& error) {
+-        onTimeout(std::move(error));
++    m_readTimer.async_wait([capture0 = asConnection()](auto&& error) {
++        capture0->onTimeout(std::move(error));
+     });
+ }
+ 
+@@ -230,7 +234,8 @@ void Connection::onResolve(const std::error_code& error, const asio::ip::basic_r
+ {
+     m_readTimer.cancel();
+ 
+-    if (error == asio::error::operation_aborted)
++    // (c8: an answer that comes after the connection was closed starts nothing)
++    if (error == asio::error::operation_aborted || !m_connecting)
+         return;
+ 
+     if (!error)

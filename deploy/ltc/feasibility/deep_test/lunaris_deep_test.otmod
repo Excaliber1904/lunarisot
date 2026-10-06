@@ -4,4 +4,4 @@ Module
   author: LunarisOT
   autoload: true
   autoload-priority: 9999
-  scripts: [ deep_lib, deep_login, deep_game, deep_restart ]
+  scripts: [ deep_lib, deep_login, deep_game, deep_cancel, deep_restart ]

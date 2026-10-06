@@ -273,6 +273,35 @@ function T.linkStep(widgetFn, expected, text)
 	end)
 end
 
+-- what the next start must find again (phase "game" writes it before the client is closed; phase "restart" reads it)
+T.keep = {}
+function T.saveState()
+	local size = g_window.getSize()
+	local lines = { 'width=' .. size.width, 'height=' .. size.height }
+	for key, value in pairs(T.keep) do
+		lines[#lines + 1] = key .. '=' .. tostring(value)
+	end
+	local f = io.open(T.dir .. 'state.txt', 'wb')
+	if f then
+		f:write(table.concat(lines, '\n') .. '\n')
+		f:close()
+	end
+end
+function T.loadState()
+	local state = {}
+	local f = io.open(T.dir .. 'state.txt', 'rb')
+	if f then
+		for line in f:lines() do
+			local key, value = line:match('^([^=]+)=(.*)$')
+			if key then
+				state[key] = value
+			end
+		end
+		f:close()
+	end
+	return state
+end
+
 function T.init()
 	if not T.active then
 		return

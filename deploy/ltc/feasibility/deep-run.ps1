@@ -5,6 +5,8 @@
 # clicks a button or calls a login by script; what a link opens is recorded instead of opening a browser.
 #   -Part login   the login screen's every control, the character list (ten characters: the wheel, the keys, every link),
 #                 Log Out and back; no game server needed (about 2 minutes)
+#   -Part cancel  logins to the game started and cancelled while they connect, many times (to a port nobody listens on:
+#                 no game server needed); the client must keep running (deep_test\deep_cancel.lua, cxx c8)
 #   -Part game    the login, then the game on server 1 (ask the other chats first): chat in Default, with an NPC, private
 #                 and in a party (Bot Tester 7 as the other player), hotkeys and the action bar, the windows of the game,
 #                 a problem report, logging out and in again (at the Thais depot: the Market), closing the client and
@@ -18,7 +20,7 @@
 # used.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\deep-run.ps1 -Client deploy\out\keys\LunarisClient
 #     [-Part login|game] [-Width 1280 -Height 800]   (1020 x 644 is the smallest window the client allows)
-param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800)
+param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
@@ -152,7 +154,7 @@ try {
 	Set-WindowSize $h
 
 	$done = @{}
-	$deadline = (Get-Date).AddSeconds($(if ($Part -eq 'game') { 1200 } else { 300 }))
+	$deadline = (Get-Date).AddSeconds($(switch ($Part) { 'game' { 1200 } 'cancel' { 120 } default { 300 } }))
 	while ((Get-Date) -lt $deadline) {
 		Start-Sleep -Milliseconds 150
 		if ($otc.HasExited) { break }
@@ -187,6 +189,8 @@ try {
 					Copy-Item $logFile "$shots\client-before-restart.log" -Force -ErrorAction SilentlyContinue
 					Write-Creds $arg
 					Remove-Item $logFile -Force -ErrorAction SilentlyContinue
+					# (the new process counts its requests from 1 again: no old answer may match one)
+					Remove-Item "$mod\ack.txt" -Force -ErrorAction SilentlyContinue
 					$otc = Start-Client
 					$h = $otc.MainWindowHandle
 					# (the size it was closed at must come back by itself: not set again)

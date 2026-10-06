@@ -1,7 +1,7 @@
 -- The deep check, part 1: the login screen's every control and the character list (deep_lib.lua has the machinery).
 -- Phase "login" clicks everything; phase "game" only signs in and goes on into the game (deep_game.lua).
 local T = DeepTest
-if not T or not T.active then
+if not T or not T.active or T.PHASE == 'cancel' then
 	return
 end
 local S = function() return LunarisScreen end
