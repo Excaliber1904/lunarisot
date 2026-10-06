@@ -275,6 +275,9 @@ Rank by risk and review from the top. Don't try to read everything.
      the cost at logout and save, compatibility with saves and the 15.11 clients.
    - Also look for two async writes that depend on each other's order: `DatabaseTasks` gives them no order (section
      9.4 item 1).
+   - **j01-j04 already had an adversarial review** by engine chat J before its install (01:53 and 02:17 on 6 Oct). It
+     found no async writes and nothing Critical or High; its Medium and Lows are in J's findings row. Spot-check
+     j01-j04, and spend the time on the other recent diffs.
    - Send findings to engine chat J by message, and record them. Never edit a diff.
 2. **Shared datapack hot paths changed in 48 hours:**
    - `data/scripts/creaturescripts/player/login.lua` and logout;
