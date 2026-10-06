@@ -30,13 +30,27 @@ class File
 	public function set($key, $var, $ttl = 0): void
 	{
 		$file = $this->_name($key);
-		file_put_contents($file, $var);
 
 		if ($ttl === 0) {
 			$ttl = 365 * 24 * 60 * 60; // 365 days
 		}
 
-		touch($file, time() + $ttl);
+		// TibiaOT (Astra review 03, round 2, B-10): written to a file of its own, given its expiry, then renamed into place
+		// (one step on Linux), so a reader never gets half a value. Written in place, a page reading it meanwhile got a
+		// cut-off value, and the database's caches (typed arrays) then threw: a blank 500.
+		$tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+		if (file_put_contents($tmp, $var) === false) {
+			@unlink($tmp);
+			return;
+		}
+		touch($tmp, time() + $ttl);
+		for ($try = 0; $try < 3; $try++) {
+			if (@rename($tmp, $file)) {
+				return;
+			}
+			usleep(2000); // Windows: a reader still has the file open
+		}
+		@unlink($tmp); // the old entry stays until the next write
 	}
 
 	public function get($key): string

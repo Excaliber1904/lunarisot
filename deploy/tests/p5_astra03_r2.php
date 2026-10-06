@@ -28,6 +28,38 @@ if (($argv[1] ?? '') === '--helper') {
 	exit;
 }
 
+// --cache-race <folder> writer|reader <seconds>: MyAAC's File cache alone (never the site's cache folder). The writer
+// stores a 2 MB value again and again (all "A", then all "B"); the reader fetches it and counts values that are neither.
+if (($argv[1] ?? '') === '--cache-race') {
+	if (!function_exists('ensureFolderExists')) {
+		function ensureFolderExists($dir): void { if (!is_dir($dir)) { mkdir($dir, 0777, true); } }
+		function ensureIndexExists($dir): void { $f = rtrim($dir, '/') . '/index.html'; if (!file_exists($f)) { touch($f); } }
+	}
+	require $root . '/website/system/src/Cache/File.php';
+	$cache = new \MyAAC\Cache\File('race_', rtrim((string)$argv[2], '/\\') . '/');
+	$size = 2 * 1024 * 1024;
+	$end = microtime(true) + (float)($argv[4] ?? 3);
+	$r = ['writes' => 0, 'reads' => 0, 'misses' => 0, 'cut' => 0];
+	while (microtime(true) < $end) {
+		if ($argv[3] === 'writer') {
+			$cache->set('race', str_repeat($r['writes'] % 2 ? 'B' : 'A', $size), 60);
+			$r['writes']++;
+		} else {
+			$value = '';
+			if (!$cache->fetch('race', $value)) {
+				$r['misses']++;
+				continue;
+			}
+			$r['reads']++;
+			if (strlen($value) !== $size || ($value[0] !== 'A' && $value[0] !== 'B') || $value[$size - 1] !== $value[0]) {
+				$r['cut']++;
+			}
+		}
+	}
+	echo json_encode($r);
+	exit;
+}
+
 function helper(string $args): string
 {
 	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
@@ -368,6 +400,36 @@ $js = (string)file_get_contents("$root/website/tools/installer.js");
 check((bool)preg_match("~performInstall\('[^']*tools/reload_data\.php', '[0-9a-f]{32,}'\)~", $page) && str_contains($js, "type: token ? 'post' : 'get'") && str_contains($js, "headers: token ? {'X-CSRF-Token': token} : {}"),
 	'A-09: the Server Data page\'s button sends a POST with the page\'s token (the installer keeps its GET)');
 $live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([(int)$snapshot['web_flags'], $bot]);
+
+// ---- B-10: a reader of the File cache never gets half a value (the VPS's PHP has no APCu: "auto" is the File cache) ----
+$raceDir = sys_get_temp_dir() . '/lunaris-astra03r2-cache-' . getmypid();
+@mkdir($raceDir);
+$runRace = static function (float $seconds) use ($raceDir): array {
+	$pipes = [];
+	$procs = [];
+	foreach (['writer', 'reader'] as $role) {
+		$procs[$role] = proc_open('"' . PHP_BINARY . '" "' . __FILE__ . '" --cache-race "' . $raceDir . '" ' . $role . ' ' . $seconds, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $p);
+		$pipes[$role] = $p;
+	}
+	$out = [];
+	foreach ($procs as $role => $proc) {
+		$out[$role] = json_decode((string)stream_get_contents($pipes[$role][1]), true) ?: ['error' => trim((string)stream_get_contents($pipes[$role][2]))];
+		fclose($pipes[$role][1]);
+		fclose($pipes[$role][2]);
+		proc_close($proc);
+	}
+	return $out;
+};
+$race = $runRace(4.0);
+$w = $race['writer'];
+$r = $race['reader'];
+check(($w['writes'] ?? 0) > 20 && ($r['reads'] ?? 0) > 20 && ($r['cut'] ?? -1) === 0,
+	'B-10: while a 2 MB entry is written over and over, every read is the whole value (' . ($w['writes'] ?? '?') . ' writes, ' . ($r['reads'] ?? '?') . ' reads, ' . ($r['cut'] ?? '?') . ' cut off' . (isset($r['error']) ? ': ' . $r['error'] : '') . ')');
+$left = array_values(array_filter(scandir($raceDir) ?: [], static fn(string $f): bool => !in_array($f, ['.', '..', 'index.html'], true)));
+$entry = $raceDir . '/race_' . sha1('race');
+check(count($left) === 1 && is_file($entry) && filemtime($entry) > time() + 30, 'B-10: one entry stays, with its expiry (no temporary files left: ' . implode(', ', $left) . ')');
+array_map('unlink', glob($raceDir . '/*') ?: []);
+@rmdir($raceDir);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
