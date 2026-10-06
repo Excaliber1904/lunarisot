@@ -211,7 +211,7 @@ Start with section 9.2's ranked list, check each against the code as it is now, 
    - tests that replace a global (`math.random` in `seymour1_destiny.lua`, `p0e2_postman`) made 11 Lua errors in real
      global events;
    - `p4_helper_suite.lua:136` runs an event callback file again with `dofile`, a duplicate registration;
-   - the Almanac regression left Bot Tester 1's storage 45159 changed;
+   - the Almanac regression left Bot Tester 1's storage 45159 changed (fixed by C3 in 5c1ab393);
    - `n3_lib` parks the bot among monsters;
    - `af5_kills`, `af11_boss_kill` and `p3_moon_hunts` keep the skill tries they give.
 
@@ -239,8 +239,8 @@ Start with section 9.2's ranked list, check each against the code as it is now, 
   4. the guild war helpers (item 7);
   5. the anti-bot tick's `pcall` (item 8).
 
-  Section 9.4's items 2 and 3 (the Hall of Fame ids, the reward chest) are C3's: ask C3 what it did with them before
-  you record them.
+  Section 9.4's items 1a, 2 and 3 (Moon Hunts, the Hall of Fame ids, the reward chest) were fixed by C3 in 5c1ab393.
+  It's a Critical-class change, so review it read-only in Part D. Send C3 any finding; don't edit it.
 - Then go through our other datapack systems with the Lua checklist (section 6), most-used first: VIP and loyalty,
   events and boosts, the Store, the Helper zone, forge prices, the trade log, house upkeep, the GM digest, raids, the map
   fixes, `tibiaot_*` scripts. Skip claimed files (section 2.1).
@@ -378,7 +378,8 @@ For every finding write down:
 3. **The tracker:**
    - the Phase 6 row "Findings (quality review 2026-10-06)" already exists, written by the research. Its items (1)-(18)
      match section 9.4 for (1)-(12); (13)-(18) are the logs and tooling of 9.1-9.2.
-     - Update its items: what you fixed (with the commit), the owners' answers, C3's Moon Hunts commit for (1a).
+     - Update its items: what you fixed (with the commit), and the owners' answers. C3 already added 5c1ab393 to
+       (1a), (2), (3) and (16).
      - Add your own from (19), each naming its owner chat and severity. Items that belong to another open row may go
        there instead, as your own lines;
    - a session-log row;
@@ -618,8 +619,9 @@ last 6 hours.
      (`server/src/database/databasetasks.cpp:25,34`). One lock (`database.hpp:86`) lets only one run at a time, in no
      fixed order. Two async writes to the same row or day can land in either order.
    - **(1a) Moon Hunts:** `MH.flush` and `MH.savePlayer` wrote absolute totals async: Marks lost or regained, a hunt claimable
-     twice. Found by this research and **fixed by C3 tonight** (`db.query`, its "step 10" commit). Point the tracker item
-     at that commit; don't touch the file.
+     twice. Found by this research. **Fixed by C3 in 5c1ab393** (01:49): written with `db.query` in order, and a refused
+     batch stays to be written. Test `deploy/tests/qs_scan_fixes.php`, 27/27, each check failing on the old code; the Moon
+     Hunts suites and real boss kills green. The tracker and L01 name the commit.
    - **(1b) The economy snapshot** (`data/libs/systems/economy.lua:482-491`; unclaimed, last changed 30 Sep):
      - The problem: `DELETE ... WHERE day = today`, then the day's INSERT and REPLACE, all async. If an INSERT lands
        first, the DELETE removes the fresh rows. The day's holders and items vanish while `lunaris_economy_daily` still
@@ -641,6 +643,7 @@ last 6 hours.
    - If a boss kill's async INSERT (620) hasn't landed yet, the number is out of date and the next kill gets the same id.
      Its row fails on the duplicate key, and its team rows (627) end up on the earlier kill.
    - Fix: `math.max(HOF.nextKillId, MAX(id) + 1)`. Medium, rare.
+   - **Fixed by C3 in 5c1ab393:** the id never goes back, and the marks, kills and teams are written at once.
 3. **One missing participant stops boss loot for everyone after them** (`data/scripts/systems/reward_chest.lua:95-97`;
    upstream code; C3 changed the file at 23:50, so claimed; messaged to C3):
    - `Game.getOfflinePlayer(con.guid)` isn't nil-checked. If one participant can't be loaded (a deleted character, for
@@ -648,6 +651,8 @@ last 6 hours.
    - The participants after it get no loot, and both `HallOfFame.onBossKill` (166) and `_G.GlobalBosses[bossId] = nil`
      (168) are skipped.
    - Fix: skip that participant. Medium.
+   - **Fixed by C3 in 5c1ab393:** the participant is skipped with a warning, and the unique items' roll goes to the
+     first participant rewarded.
 4. **The VIP sync runs one synchronous query per online account every minute** (`globalevents/tibiaot_vip_sync.lua:8-17`
    calls `vip.lua:56-71`; unclaimed, last changed 5 Oct 16:31):
    - `cacheSeconds = 60` is the same as the sync's interval, so the cache is always stale when the sync runs. At 700
