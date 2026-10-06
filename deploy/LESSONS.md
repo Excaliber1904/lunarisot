@@ -63,10 +63,10 @@ Template:
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
-| L21 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
+| L24 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
 
 ## The lessons
 
@@ -339,24 +339,6 @@ Template:
   - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
     holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.
 
-### L21: A walk test went through walls: `Creature:move(direction)` skips the square's checks (2026-10-06, tests)
-
-- **What happened:** the first `deploy/tests/wotm_map.lua` walked Bot Tester 1 along the two repaired ways to The Way of
-  the Monk's shrines with `bot:move(direction)`, to prove them open. Canary's binding moves with `FLAG_NOLIMIT`
-  (`creature_functions.cpp:1057`), and `Tile::queryAdd` answers "possible" at once for that flag (`tile.cpp:598`): the
-  walk would have passed a wall that still stood, so it proved nothing about the way.
-- **Why it got through:** a wrong idea of how Canary behaves: the name says "move", but it isn't a player's step (a
-  player walks through `internalMoveCreature(direction, FLAG_IGNOREFIELDDAMAGE)`, which asks the square).
-- **Fixed:** in P0-B's quest commit: each step first asks the square `Tile:queryAdd(bot, FLAG_IGNOREFIELDDAMAGE)` and
-  stops on a refusal, then moves with that flag (`walkRoute`; `wotm_map` 16/16). The levitates were already the spell's
-  own code, and they caught two route mistakes of the first version.
-- **Prevention:** memory `canary-engine-pitfalls` (what `Creature:move(direction)` skips); a test that must prove a way
-  open asks the square first.
-- **Sweep:** `:move(DIRECTION...)` and `:move(direction)` in `deploy/tests`: five other tests (`al0_map.lua:317-320`,
-  `al5c_inner_hall.lua:175`, `iod4_gate_seer.lua:29`, `iod6_cellars.lua:121`, `vdt4_sabotage.lua:66`) use it to set off
-  stairs and step-in events, not to prove a square open, so none reports a wrong result; recorded as LAUNCH-PLAN
-  finding (56) for their chats.
-
 ### L21: A new bonus doubled one the datapack already gave (2026-10-06, Lua and game rules)
 
 - **What happened:** engine chat J built the daily reward streak's day-4 stamina and day-7 soul on Resting Areas
@@ -413,3 +395,21 @@ Template:
 - **Sweep:** the C3 chat's split commits (e8bd0e8c, dbddddc7, 5c1ab393) checked file by file: only `moon_hunts.lua` in
   e8bd0e8c was wrong. Other chats' split commits made with the old tool were not checked: their owners compare the
   files they split (tracker row "Findings (C3 Almanac build chat)" (6)).
+
+### L24: A walk test went through walls: `Creature:move(direction)` skips the square's checks (2026-10-06, tests)
+
+- **What happened:** the first `deploy/tests/wotm_map.lua` walked Bot Tester 1 along the two repaired ways to The Way of
+  the Monk's shrines with `bot:move(direction)`, to prove them open. Canary's binding moves with `FLAG_NOLIMIT`
+  (`creature_functions.cpp:1057`), and `Tile::queryAdd` answers "possible" at once for that flag (`tile.cpp:598`): the
+  walk would have passed a wall that still stood, so it proved nothing about the way.
+- **Why it got through:** a wrong idea of how Canary behaves: the name says "move", but it isn't a player's step (a
+  player walks through `internalMoveCreature(direction, FLAG_IGNOREFIELDDAMAGE)`, which asks the square).
+- **Fixed:** in P0-B's quest commit: each step first asks the square `Tile:queryAdd(bot, FLAG_IGNOREFIELDDAMAGE)` and
+  stops on a refusal, then moves with that flag (`walkRoute`; `wotm_map` 16/16). The levitates were already the spell's
+  own code, and they caught two route mistakes of the first version.
+- **Prevention:** memory `canary-engine-pitfalls` (what `Creature:move(direction)` skips); a test that must prove a way
+  open asks the square first.
+- **Sweep:** `:move(DIRECTION...)` and `:move(direction)` in `deploy/tests`: five other tests (`al0_map.lua:317-320`,
+  `al5c_inner_hall.lua:175`, `iod4_gate_seer.lua:29`, `iod6_cellars.lua:121`, `vdt4_sabotage.lua:66`) use it to set off
+  stairs and step-in events, not to prove a square open, so none reports a wrong result; recorded as LAUNCH-PLAN
+  finding (56) for their chats.
