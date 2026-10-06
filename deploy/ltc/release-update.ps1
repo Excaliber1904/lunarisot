@@ -269,6 +269,9 @@ if ($Zip) {
 	$entries = @($files | ForEach-Object { [pscustomobject]@{ rel = $_.p; full = $_.full } })
 	$entries += [pscustomobject]@{ rel = '.lunaris-update/installed.json'; full = (Join-Path $Client '.lunaris-update\installed.json') }
 	foreach ($c in $lists.Keys) { $entries += [pscustomobject]@{ rel = ".lunaris-update/lists/$($lists[$c].sha256).json"; full = (Join-Path $Client ".lunaris-update\lists\$($lists[$c].sha256).json") } }
+	# (ZipArchive and ZipArchiveMode live in System.IO.Compression, which the FileSystem one does not load: in a fresh
+	# Windows PowerShell the zip step stopped with "Unable to find type", client chat 2026-10-05)
+	Add-Type -AssemblyName System.IO.Compression
 	Add-Type -AssemblyName System.IO.Compression.FileSystem
 	$zipStream = [IO.File]::Open($zipFile, 'Create')
 	$zipArchive = New-Object IO.Compression.ZipArchive($zipStream, [IO.Compression.ZipArchiveMode]::Create)
