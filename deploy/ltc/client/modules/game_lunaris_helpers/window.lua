@@ -1501,15 +1501,19 @@ function startKeyCapture(label, category, action)
 	end
 	capturingKey = true
 	label:setText(tr("Press a Key"))
+	-- (it ends on the key's PRESS, the keyboard still held: a key comes as a down and then a press, and ending on the down
+	-- let go of the keyboard before the press, which went on to the window, where Escape closed the Helper; the client
+	-- chat's sweep, 2026-10-06)
+	local endOn -- the key whose press ends the wait
 	local function finish()
 		capturingKey = false
-		disconnect(window, { onKeyDown = window.captureKey })
+		disconnect(window, { onKeyDown = window.captureKey, onKeyPress = window.capturePress })
 		window:ungrabKeyboard()
 		refreshWindow()
 	end
 	window.captureKey = function(_, keyCode, modifiers)
 		if keyCode == KeyEscape then
-			finish()
+			endOn = keyCode
 			return true
 		end
 		if keyCode == KeyShift or keyCode == KeyCtrlCmd or keyCode == KeyAltOpt or keyCode == KeyControl or keyCode == KeyMeta then
@@ -1529,10 +1533,18 @@ function startKeyCapture(label, category, action)
 		for _, mode in ipairs({ CHAT_MODE.ON, CHAT_MODE.OFF }) do
 			Keybind.setPrimaryActionKey(category, action, Keybind.currentPreset, combo, mode)
 		end
-		finish()
+		endOn = keyCode
 		return true
 	end
-	connect(window, { onKeyDown = window.captureKey })
+	-- every press while it waits stays here (before the window's own Enter and Escape); the taken key's press ends it
+	window.capturePress = function(_, keyCode)
+		if endOn ~= nil and keyCode == endOn then
+			endOn = nil
+			finish()
+		end
+		return true
+	end
+	connect(window, { onKeyDown = window.captureKey, onKeyPress = window.capturePress }, true)
 	window:grabKeyboard()
 end
 
