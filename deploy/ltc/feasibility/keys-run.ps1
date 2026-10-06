@@ -226,8 +226,10 @@ function Pick([string]$set, [int]$count) {
 	$rng.GetBytes($b)
 	return -join ($b | ForEach-Object { $set[$_ % $set.Length] })
 }
-# letters, digits and signs that need Shift, shuffled
-$parts = (Pick 'ABCDEFGHJKLMNPQRSTUVWXYZ' 3) + (Pick 'abcdefghijkmnopqrstuvwxyz' 4) + (Pick '23456789' 3) + (Pick '!#$%&*' 2)
+# letters, digits, signs that need Shift and the accented e, n and u (no key on a US keyboard: they come as Windows'
+# character message), shuffled; the website allows any letters in a password and keeps the SHA-1 of their UTF-8
+$accents = [string][char]0xE9 + [char]0xF1 + [char]0xFC
+$parts = (Pick 'ABCDEFGHJKLMNPQRSTUVWXYZ' 3) + (Pick 'abcdefghijkmnopqrstuvwxyz' 4) + (Pick '23456789' 3) + (Pick '!#$%&*' 2) + $accents
 $password = -join ($parts.ToCharArray() | Sort-Object { Get-Random })
 $hash = (([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($password))) | ForEach-Object { $_.ToString('x2') }) -join ''
 $runWord = (Pick 'abcdefghijkmnopqrstuvwxyz' 8)

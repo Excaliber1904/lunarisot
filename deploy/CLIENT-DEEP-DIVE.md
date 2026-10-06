@@ -65,7 +65,18 @@ the e-mail; the server's calm answer closed with Escape; Options opened by a cli
 What's New is tested too when the build has release notes (a build without a release has none: see the findings).
 Each run makes a throwaway account (id 120 `@keys`, two characters, a new random password) and removes it.
 
+**A second problem the test found: a password with an accented letter never logged in.** The client's own text is
+Latin-1 (OTClient turns typed letters and the clipboard into Latin-1), and its JSON encoder sends bytes above 127 raw.
+The login server reads UTF-8, and the website keeps the SHA-1 of a password's UTF-8, so é, ñ or ü in a password never
+matched. Proof (`accent-proof`, 2026-10-05, a throwaway account): the same login sent to the login server with é ñ ü
+as C3 A9 C3 B1 C3 BC (UTF-8) logged in; as E9 F1 FC (what the client sent) it was refused with "Account email or
+password is not correct." The keys test with these letters in its password failed at "Enter logs in" before the fix.
+Fixed in `fixes/login-tokens.diff`: the login request sends the e-mail and the password as UTF-8. (Letters outside
+Latin-1, e.g. Polish or Russian, can't be typed into OTClient's fields at all: its window and fonts are Latin-1. That
+is OTClient's limit, see the findings.)
+
 **Results (2026-10-05):** the owner's build (unchanged): no key reaches the field (part A). The fixed test build
 (`deploy\out\keys`, our exe, the same file as the owner's): keys-run 48/48, 0 client errors; the Remember Me test
 `login-run.ps1` 15/15 (no change there). Pictures: `logs/keys-run/20261005-210459/` (the password as 12 stars with its
-cursor, é ñ ü in the e-mail field, the character list).
+cursor, é ñ ü in the e-mail field, the character list). With the UTF-8 fix and é ñ ü in the password: keys-run 48/48,
+login-run 15/15 (`logs/keys-run/20261005-211431/`).

@@ -247,7 +247,7 @@ add(function()
 end)
 add(function()
 	act('typesecret', 'good', function() return text('passwordField') == PASSWORD end, 6,
-		'the password typed key by key (letters, digits, Shift signs)')
+		'the password typed key by key (letters, digits, Shift signs, accented letters)')
 end)
 add(function()
 	local field = part('passwordField')
