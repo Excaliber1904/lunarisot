@@ -1,11 +1,14 @@
-function performInstall(url) {
+// TibiaOT (Astra review 03, round 2, A-09): with a token (Admin > Server Data) a POST that sends it in the X-CSRF-Token
+// header; without one (the installer) a GET as before
+function performInstall(url, token) {
 	var lastResponseLength = false;
 	var lastId = 1;
 
 	var ajaxRequest = $.ajax({
-		type: 'get',
+		type: token ? 'post' : 'get',
 		url: url,
-		data: {},
+		headers: token ? {'X-CSRF-Token': token} : {},
+		data: token ? '' : {},
 		dataType: 'html',
 		processData: false,
 		xhrFields: {

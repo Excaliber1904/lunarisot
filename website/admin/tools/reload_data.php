@@ -36,6 +36,14 @@ require SYSTEM . 'login.php';
 if (!superAdmin()) // TibiaOT (Astra review 03, A-03): Super Admin only, like Admin > Server Data
 	die('Access denied.');
 
+// TibiaOT (Astra review 03, round 2, A-09): only the Server Data page's button, a POST with the page's token. A link
+// opened on another site (a GET, which the session cookie goes along with) reloaded it too.
+if (!isRequestMethod('post')) {
+	http_response_code(405);
+	die('Use the Reload button in Admin > Server Data.');
+}
+csrfProtect();
+
 ini_set('max_execution_time', 300);
 ob_implicit_flush();
 @ob_end_flush();

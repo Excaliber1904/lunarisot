@@ -24,7 +24,8 @@
 			$('[id^=success]').remove();
 			$('#messages').append('<div id="success-1"></div>');
 
-			performInstall('{{ constant('ADMIN_URL') }}tools/reload_data.php');
+			{# TibiaOT (Astra review 03, round 2, A-09): a POST with the page's token #}
+			performInstall('{{ constant('ADMIN_URL') }}tools/reload_data.php', '{{ csrfToken() }}');
 		});
 	})
 </script>

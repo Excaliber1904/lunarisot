@@ -354,5 +354,20 @@ check(str_contains($page, 'We could not send the e-mail right now.') && $row['em
 	'A-04: when the e-mail can\'t go out (mail is off here), the code it carried ends and the next try waits a minute');
 $live->prepare('UPDATE `accounts` SET `email_next` = 0 WHERE `id` = ?')->execute([$bot]);
 
+// ---- A-09: the server-data reload runs only from its page's button (a POST with the page's token) ----
+// (as a Super Admin; the reload itself takes minutes and is never run here: each request below is refused before it)
+$live->prepare('UPDATE `accounts` SET `web_flags` = 3 WHERE `id` = ?')->execute([$bot]);
+$body = $player->request('GET', '/admin/tools/reload_data.php');
+check($player->status === 405 && trim($body) === 'Use the Reload button in Admin > Server Data.', "A-09: a link (GET) to the reload is refused, even for a Super Admin ({$player->status})");
+$body = $player->request('POST', '/admin/tools/reload_data.php');
+check(str_contains($body, 'token is invalid'), 'A-09: a POST without the token is refused');
+$body = $player->request('POST', '/admin/tools/reload_data.php', [], ['X-CSRF-Token: 0123456789abcdef']);
+check(str_contains($body, 'token is invalid'), '... and one with a wrong token');
+$page = $player->request('GET', '/admin/?p=data');
+$js = (string)file_get_contents("$root/website/tools/installer.js");
+check((bool)preg_match("~performInstall\('[^']*tools/reload_data\.php', '[0-9a-f]{32,}'\)~", $page) && str_contains($js, "type: token ? 'post' : 'get'") && str_contains($js, "headers: token ? {'X-CSRF-Token': token} : {}"),
+	'A-09: the Server Data page\'s button sends a POST with the page\'s token (the installer keeps its GET)');
+$live->prepare('UPDATE `accounts` SET `web_flags` = ? WHERE `id` = ?')->execute([(int)$snapshot['web_flags'], $bot]);
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
