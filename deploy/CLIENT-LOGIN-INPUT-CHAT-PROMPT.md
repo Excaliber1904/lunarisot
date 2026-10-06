@@ -94,6 +94,16 @@ or the Standard Client instead (if that is the one I meant: ask).
 
 ## Part C: the deep dive (every part of the Lunaris Client works)
 
+**One known item first (the P0-E2 chat, 2026-10-05):** since the engine's i08 (owner: "match Tibia for spells on a
+shared square") the server refuses only attack spells, area and field runes, Heal Friend and Mass Healing to a player
+standing on another player's square; healing and support work there. The Helper still pauses **every** spell for 2 s
+after "Sorry, not possible." (`modules/game_lunaris_helpers/engine.lua`, `onTextMessage`, `REFUSAL_WAIT`: "Optional PvP
+refuses every spell while the player shares a square"), so on a shared square its heals wait after each refused attack
+spell. Make the pause apply to the refused spell's channel only (attack), keep the back-off, and extend the Helper
+suite's `refusal_backoff` case (`deploy/tests/p4_helper_suite.lua` and `deploy/ltc/feasibility/helper_suite.lua`, T+184
+to T+196: the character on Bot Tester 1's square, a tough rat east) with "the heals keep their pace after a refused
+exori ico".
+
 With real mouse and keyboard input wherever a player uses them, on server 1 with test accounts, at 1280x800 and at the
 smallest supported window: the first start (launch screen, update check, What's New, Repair Files), the login screen
 (every control, "Forgot Password?", "Create Account", Players Online, the news and events cards), the character list

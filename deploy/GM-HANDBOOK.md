@@ -329,12 +329,14 @@ These were looked at on 2026-10-01 and kept; know them before you use the comman
 
 ## Helping players
 
-- **"I can't cast any spell: Sorry, not possible."** On our Optional PvP world the engine refuses every spell, healing
-  and haste too, to a player who is not the first one on their square: they walked through another player (on Optional
-  PvP two tries in two seconds put you on their square), were teleported onto someone, or stand on a summon's or
-  familiar's square. Tell them to step to a free square; it works again at once. Outside protection zones the game now
-  tells them itself, at most every 5 minutes: "You share this square: spells don't work here. Step aside." (Engine rule,
-  LAUNCH-PLAN Blocked table; real Tibia only blocks attack spells there.)
+- **"I can't cast an attack spell: Sorry, not possible."** On our Optional PvP world, as in real Tibia, a player who is
+  not the first one on their square cannot use attack spells, area or field runes, Heal Friend (sio) or Mass Healing
+  (and the party spells); healing themselves, haste and other support spells, making runes and runes on a target still
+  work (since 2026-10-05, engine diff i08; before it every spell was refused). They walked through another player (on
+  Optional PvP two tries in two seconds put you on their square), were teleported onto someone, or stand on a summon's
+  or familiar's square. Tell them to step to a free square; it works again at once. Outside protection zones the game
+  tells them itself, at most every 5 minutes: "You share this square: attack spells and area runes don't work here.
+  Step aside."
 - **Swearing at NPCs.** Guards answer "Take this!" and burn the player (5 x 10 hit points in Thais, 10 x 10 elsewhere);
   the king's and queen's guards leave them at 1 hit point; some officers only say "Take this!". The talk goes on. This
   is real Tibia, not a bug.
