@@ -24,6 +24,15 @@ if (($argv[1] ?? '') === '--helper') {
 		case 'store-code':
 			echo tibiaot_store_reset_code((int)($argv[3] ?? 0), (string)($argv[4] ?? ''), (string)($argv[5] ?? '')) ? 'stored' : 'refused';
 			break;
+		case 'player-save': // <player id> <bank> <sword>: what the admin's player editor does, with the game saving meanwhile
+			$p = new OTS_Player();
+			$p->load((int)$argv[3]);
+			$db->exec('UPDATE `players` SET `level` = `level` + 1 WHERE `id` = ' . (int)$argv[3]); // the game, after the load
+			$p->setBalance((int)$argv[4]);
+			$p->setSkill(POT::SKILL_SWORD, (int)$argv[5]);
+			$p->save();
+			echo 'saved';
+			break;
 	}
 	exit;
 }
@@ -304,6 +313,13 @@ $bank = (int)$live->query("SELECT `balance` FROM `players` WHERE `id` = $probeId
 $joined = (int)$live->query("SELECT `guild_id` FROM `guild_membership` WHERE `player_id` = $probeId")->fetchColumn();
 check($joined === $guildId && str_contains($page, 'has been added to guild'), "A-07: $probeName accepts the invite on the website (" . ($held ? 'the page waited for the game\'s save' : 'the page did not wait') . ')');
 check($bank === 0, "A-07: the game's save during the request stays: bank 0 (" . ($bank === 0 ? 'kept' : 'the website wrote ' . number_format($bank) . ' back') . ')');
+// what the website does change is still written: a column and a skill, and nothing the game wrote after the load
+$before = $live->query("SELECT `level`, `experience`, `skill_club` FROM `players` WHERE `id` = $probeId")->fetch(PDO::FETCH_ASSOC);
+$out = trim(helper("player-save $probeId 4321 77"));
+$after = $live->query("SELECT `balance`, `skill_sword`, `level`, `experience`, `skill_club` FROM `players` WHERE `id` = $probeId")->fetch(PDO::FETCH_ASSOC);
+check($out === 'saved' && (int)$after['balance'] === 4321 && (int)$after['skill_sword'] === 77 && (int)$after['level'] === (int)$before['level'] + 1
+	&& $after['experience'] === $before['experience'] && $after['skill_club'] === $before['skill_club'],
+	"A-07: a change the website makes (the bank, a skill: the admin's player editor) is still written, and the game's change after the load stays ($out)");
 
 // (2) The account's row: confirming a new e-mail address saved the whole accounts row as the request read it, so a new
 // password set meanwhile in another session (or a reset) was undone. Here the password changes while the page runs.

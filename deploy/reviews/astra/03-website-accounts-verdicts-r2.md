@@ -17,7 +17,7 @@ the payments plugin, none of it in the files these findings name. Round 1's verd
   (correction to round 1's A-04), A-09 Low.
 - **Our own find (X-02, Low):** the login lock counts parallel wrong passwords as about one (it loads the counts at the
   start and saves the whole list at the end). nginx still caps login POSTs at 20 a minute per address. Tracker.
-- **Fixed and tested:** A-07, A-08, A-04, A-09 and B-10, one commit each (below); new suite `p5_astra03_r2` 22/22.
+- **Fixed and tested:** A-07, A-08, A-04, A-09 and B-10, one commit each (below); new suite `p5_astra03_r2` 23/23.
 - **Part B:** B-10 a quick win, and worse than Astra saw: a cut-off cache read is a blank 500 page, not just a wrong
   value. B-09 no: MyAAC's highscores page is not the one we serve.
 - **Where they cluster:** a request that reads a row and later writes it back whole, or acts on what it read after a
@@ -50,7 +50,7 @@ the payments plugin, none of it in the files these findings name. Round 1's verd
 
 - **Owner's round:** no decision was needed (no change to gameplay, money flow, wording or a D row). The owner was
   told about the Critical before the fixes.
-- **Fixed, one commit each with its test** (`deploy/tests/p5_astra03_r2.php`, new, 22 checks): A-07 (ab9ae2ed),
+- **Fixed, one commit each with its test** (`deploy/tests/p5_astra03_r2.php`, new, 23 checks): A-07 (ab9ae2ed),
   A-08 (35c4c158), A-04 (4d061738), A-09 (bd054429), B-10 (2ea56214). Each new check fails on the code before:
   A-07's two by the interleaving, A-08's on the old Back buttons, A-04's because the store came after the e-mail,
   A-09's because a GET ran the reload, B-10's with 103 cut-off reads of 1,460. The round-1 suite's A-04 source check
