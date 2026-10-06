@@ -1,10 +1,12 @@
--- TibiaOT (A1, owner decision D35, 2026-10-01): on our Optional PvP world the engine refuses every spell, healing and
--- support too, with "Sorry, not possible." while a player is not the first creature on its square (it walked through
--- another player, was teleported onto one, or stands on a summon's or familiar's square; Canary's
--- Player::isFirstOnStack, src/creatures/combat/spells.cpp). Real Tibia only refuses attack spells there, and the C++
--- is not ours to change, so the player is told why: one line outside protection zones, at most every 5 minutes.
+-- TibiaOT (A1, owner decision D35, 2026-10-01): on our Optional PvP world the engine says "Sorry, not possible." to a
+-- player who is not the first creature on its square (it walked through another player, was teleported onto one, or
+-- stands on a summon's or familiar's square; Canary's Player::isFirstOnStack) for the spells Tibia refuses there (P0-E2,
+-- 2026-10-05, engine diff i08, owner: "match Tibia"; TibiaWiki "Stacking"): attack spells, area and field runes, Heal
+-- Friend and the spells around the caster such as Mass Healing; healing oneself, support and runes on a target work.
+-- (Before i08 every spell was refused.) The player is told why: one line outside protection zones, at most every 5
+-- minutes.
 TibiaOTStackHint = {
-	text = "You share this square: spells don't work here. Step aside.",
+	text = "You share this square: attack spells and area runes don't work here. Step aside.",
 	every = 5 * 60, -- seconds between two hints to one player
 	last = {}, -- player guid -> os.time() of the last hint
 }

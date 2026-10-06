@@ -1,0 +1,64 @@
+diff --git a/src/creatures/combat/combat.cpp b/src/creatures/combat/combat.cpp
+index caf00db..6614e42 100644
+--- a/src/creatures/combat/combat.cpp
++++ b/src/creatures/combat/combat.cpp
+@@ -1362,6 +1362,23 @@ bool Combat::doCombat(const std::shared_ptr<Creature> &caster, const Position &p
+ 		return doCombatChain(caster, caster, params.aggressive);
+ 	}
+ 
++	// TibiaOT (P0-E2, i08): on a no-PvP world a player who is not the first one on a shared square cannot cast a spell
++	// whose area takes in their own square (TibiaWiki "Stacking": no Mass Healing; the party spells and the rest around
++	// the caster likewise). The same refusal in CombatFunc came after the spell had reported success, so the spell still
++	// cost mana and its cooldown; here the cast fails (combat:execute answers false) and nothing is paid.
++	if (const auto &player = caster ? caster->getPlayer() : nullptr; player && area && g_game().getWorldType() == WORLD_TYPE_NO_PVP && !player->isFirstOnStack()) {
++		std::vector<std::shared_ptr<Tile>> tiles;
++		getCombatArea(player->getPosition(), position, area, tiles);
++		const Position &own = player->getPosition();
++		for (const auto &tile : tiles) {
++			if (tile && tile->getPosition() == own) {
++				player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
++				player->sendMagicEffect(own, CONST_ME_POFF);
++				return false;
++			}
++		}
++	}
++
+ 	// area combat callback function
+ 	if (params.combatType != COMBAT_NONE) {
+ 		CombatDamage damage = getCombatDamage(caster, nullptr);
+diff --git a/src/creatures/combat/spells.cpp b/src/creatures/combat/spells.cpp
+index 81fe592..73bcd16 100644
+--- a/src/creatures/combat/spells.cpp
++++ b/src/creatures/combat/spells.cpp
+@@ -585,9 +585,16 @@ bool Spell::playerSpellCheck(const std::shared_ptr<Player> &player) const {
+ 		return false;
+ 	}
+ 
++	// TibiaOT (P0-E2, i08; owner 2026-10-05: "Yes, match Tibia for spells on a shared square"): as Tibia (TibiaWiki
++	// "Stacking", revision 1070427 of 2024-07-16), a player who is not the first one on a shared square cannot use an
++	// attack spell, an instant spell on another creature (Heal Friend) or a rune without a direct target (area and field
++	// runes); a spell whose area takes in the caster's own square (Mass Healing, the party spells) is refused in
++	// Combat::doCombat, before its cost. Healing oneself, support, summon and conjure spells and runes on a direct target
++	// (attack or healing) still work. Canary refused every instant spell without a target (exura, haste, making runes)
++	// and let attack spells that need a target through.
+ 	if (g_game().getWorldType() == WORLD_TYPE_NO_PVP && !player->isFirstOnStack()) {
+-		const auto &instantSpell = g_spells().getInstantSpell(getName());
+-		if ((instantSpell && !instantSpell->getNeedCasterTargetOrDirection()) || !getNeedTarget()) {
++		const bool refused = isInstant() ? (getGroup() == SPELLGROUP_ATTACK || getNeedTarget()) : !getNeedTarget();
++		if (refused) {
+ 			player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
+ 			return false;
+ 		}
+diff --git a/src/lua/functions/creatures/combat/combat_functions.cpp b/src/lua/functions/creatures/combat/combat_functions.cpp
+index c367c4f..71717ac 100644
+--- a/src/lua/functions/creatures/combat/combat_functions.cpp
++++ b/src/lua/functions/creatures/combat/combat_functions.cpp
+@@ -198,7 +198,7 @@ int CombatFunctions::luaCombatExecute(lua_State* L) {
+ 			}
+ 
+ 			if (combat->hasArea()) {
+-				combat->doCombat(creature, target->getPosition());
++				result = combat->doCombat(creature, target->getPosition()); // TibiaOT (i08): a refusal there reaches the spell
+ 			} else {
+ 				combat->doCombat(creature, target);
+ 			}

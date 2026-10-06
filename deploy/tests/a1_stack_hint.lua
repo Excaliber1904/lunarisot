@@ -1,5 +1,6 @@
--- A1 / D35 (2026-10-01): a player who is not the first creature on its square (all spells refused by the engine on
--- Optional PvP) is told why, outside protection zones, at most every 5 minutes; staff never. Bot Tester 2 stands first
+-- A1 / D35 (2026-10-01): a player who is not the first creature on its square (attack spells and area runes refused by
+-- the engine on Optional PvP since i08, 2026-10-05; every spell before) is told why, outside protection zones, at most
+-- every 5 minutes; staff never. Bot Tester 2 stands first
 -- on a square and Bot Tester 1 is put on top of it (then the god too, for the staff check). Needs 2 bots
 -- (run.ps1 -Bots 2 -Seconds 40 a1_stack_hint).
 local OUTSIDE = Position(32314, 32122, 7)

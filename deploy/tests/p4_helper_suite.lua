@@ -356,19 +356,29 @@ return function(t)
 			clearMonsters(SPOT, 3)
 		end)
 
-		-- "Sorry, not possible.": the character on top of Bot Tester 1 (Optional PvP refuses every spell there)
-		at(184, "the character on top of Bot Tester 1, half health", function(p)
+		-- "Sorry, not possible.": the character on top of Bot Tester 1, a tough rat east. On our Optional PvP world the
+		-- engine refuses attack spells there and, since i08 (P0-E2, 2026-10-05, as Tibia), lets healing through: the
+		-- Helper heals, and backs off after the refused exori
+		local stackRat
+		at(184, "the character on top of Bot Tester 1, half health, a tough rat east", function(p)
 			p:teleportTo(east(2))
 			friendTo(SPOT)
 			p:teleportTo(SPOT)
 			fresh(p, 50)
+			stackRat = strongRat(east(1))
 			local tile = Tile(SPOT)
 			local bottom = tile and tile:getBottomCreature()
-			return bottom ~= nil and bottom:getName() == FRIEND and "Bot Tester 1 is the first creature on the square"
+			return stackRat ~= nil and bottom ~= nil and bottom:getName() == FRIEND and "Bot Tester 1 is the first creature on the square"
 		end)
-		at(196, "Bot Tester 1 home again", function(p)
+		at(196, "healed on the shared square (as Tibia); Bot Tester 1 home again, the rat gone", function(p)
+			local percent = math.floor(p:getHealth() * 100 / p:getMaxHealth())
+			local rat = stackRat and Creature(stackRat:getId())
+			if rat then
+				rat:remove()
+			end
 			friendHomeAgain()
 			p:teleportTo(SPOT)
+			return percent > 50 and string.format("health %d%% (was 50%%)", percent), percent
 		end)
 
 		-- exercise training: a dummy next to the character in the temple, two exercise swords of 3 charges each

@@ -426,14 +426,21 @@ check(181, 'team_check_back', function()
 	return count(actions, 'attack ', 176) >= 1, string.format('after a key: attacks x%d (the Helper never says !here: %d)', count(actions, 'attack ', 176), count(actions, '!here', 0))
 end)
 
+-- on a shared square (on top of Bot Tester 1, a tough rat east): since the engine's i08 (P0-E2, 2026-10-05, as Tibia)
+-- the heal works there and the attack spell is refused; after a refusal the Helper backs off instead of trying every
+-- tick. (A targeted spell: the Helper never casts an area spell with another player in its area, and Bot Tester 1
+-- stands on the character's own square.)
 at(185, function()
 	H().presenceTouch()
 	offAll()
 	H().setSlot('heal', 1, { on = true, kind = 'spell', value = 'exura ico', percent = 90 })
+	H().set('target', { on = true })
+	H().set('caster', { on = true, keepMana = 0, turn = true })
+	H().setSlot('caster', 1, { on = true, kind = 'spell', value = 'exori ico', monsters = 1 })
 end)
 check(195, 'refusal_backoff', function()
-	local casts, refusals = count(actions, 'exura ico', 186, 195), count(texts, 'Sorry, not possible.', 186, 195)
-	return refusals >= 1 and casts >= 1 and casts <= 5, string.format('on a shared square: exura ico x%d in 9 s, "Sorry, not possible." x%d (every tick would be about 8)', casts, refusals)
+	local heals, casts, refusals = count(actions, 'exura ico', 186, 195), count(actions, 'exori ico', 186, 195), count(texts, 'Sorry, not possible.', 186, 195)
+	return heals >= 1 and refusals >= 1 and casts >= 1 and casts <= 5, string.format('on a shared square: exura ico x%d (heals work there, as Tibia), exori ico x%d in 9 s, "Sorry, not possible." x%d (every tick would be about 8)', heals, casts, refusals)
 end)
 
 at(199, function()

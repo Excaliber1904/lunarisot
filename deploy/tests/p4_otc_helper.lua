@@ -113,8 +113,9 @@ return function(t)
 			p:teleportTo(pos)
 		end)
 		-- Bot Tester 1 is moved first and never onto the character's square: on our Optional PvP world a player who is not
-		-- the first creature on its square can cast no spell at all (engine rule, deploy/tests/a1_spell_stack.lua); in 2
-		-- of 4 runs the character's heals and haste were refused from here on
+		-- the first creature on its square could cast no spell at all before the engine's i08 (2026-10-05; since then only
+		-- attack spells and the like are refused there, as Tibia: deploy/tests/a1_spell_stack.lua); in 2 of 4 runs the
+		-- character's heals and haste were refused from here on
 		local here = Position(32312, 32122, 7)
 		local function firstOnSquare(p)
 			local tile = Tile(p:getPosition())
