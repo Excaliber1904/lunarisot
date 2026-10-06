@@ -15,8 +15,8 @@ monster.outfit = {
 
 monster.raceId = 1413
 monster.Bestiary = {
-	class = "Human",
-	race = BESTY_RACE_HUMAN,
+	class = "Humanoid", -- LunarisOT (engine chat J): Bestiary class as in 15.11 (TibiaWiki Bestiary/Classes, Wayback 2025-08-29)
+	race = BESTY_RACE_HUMANOID,
 	toKill = 1000,
 	FirstUnlock = 50,
 	SecondUnlock = 500,

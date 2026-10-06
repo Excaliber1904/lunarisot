@@ -15,8 +15,8 @@ monster.outfit = {
 
 monster.raceId = 1663
 monster.Bestiary = {
-	class = "Magical",
-	race = BESTY_RACE_MAGICAL,
+	class = "Inkborn", -- LunarisOT (engine chat J): Bestiary class as in 15.11 (TibiaWiki Bestiary/Classes, Wayback 2025-08-29): moved in 15.10
+	race = BESTY_RACE_INKBORN,
 	toKill = 2500,
 	FirstUnlock = 100,
 	SecondUnlock = 1000,

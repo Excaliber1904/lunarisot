@@ -14,20 +14,8 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.raceId = 235
-monster.Bestiary = {
-	class = "Vermin",
-	race = BESTY_RACE_VERMIN,
-	toKill = 25,
-	FirstUnlock = 5,
-	SecondUnlock = 10,
-	CharmsPoints = 1,
-	Stars = 0,
-	Occurrence = 0,
-	Locations = "Ab'Dendriel, Carlin Surroundings, Cormaya, Feyrist Meadows, Grimvale, Issavi, \z
-		Kazordoon Surroundings, Liberty Bay City, Liberty Bay Surroundings, Meriana, Plains of Havoc, \z
-		Port Hope Surroundings, Yalahar Arena Quarter, Yalahar Centre, Yalahar Magician Quarter.",
-}
+-- LunarisOT (engine chat J): no Bestiary entry, as in 15.11 (TibiaWiki's list of creatures excluded from the Bestiary;
+-- the 15.11 client knows no race 235, so the entry showed blank and kept the Vermin class from being completed)
 
 monster.health = 2
 monster.maxHealth = 2

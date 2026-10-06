@@ -16,7 +16,7 @@ monster.outfit = {
 monster.raceId = 771
 monster.Bestiary = {
 	class = "Mammal",
-
+	race = BESTY_RACE_MAMMAL, -- LunarisOT (engine chat J): Bestiary class as in 15.11 (TibiaWiki Bestiary/Classes, Wayback 2025-08-29) (the race was missing: no class counted it)
 	toKill = 500,
 	FirstUnlock = 25,
 	SecondUnlock = 250,

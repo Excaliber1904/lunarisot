@@ -1,3 +1,7 @@
+-- LunarisOT (engine chat J, 2026-10-05): the 21st Bestiary class, Inkborn (15.10, in 15.11): the engine's BestiaryType_t 21,
+-- which Canary v3.6.1 gives no Lua name. The creatures CipSoft moved there use it in their monster files.
+BESTY_RACE_INKBORN = BESTY_RACE_INKBORN or 21
+
 if not monsterStorage then
 	monsterStorage = { [0] = { [0] = 0 } }
 end
