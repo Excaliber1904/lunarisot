@@ -305,7 +305,9 @@ function HOF.load()
 	end
 	resultId = db.storeQuery("SELECT COALESCE(MAX(`id`), 0) AS `id` FROM `lunaris_hof_kills`")
 	if resultId then
-		HOF.nextKillId = Result.getNumber(resultId, "id") + 1
+		-- never back (2026-10-06, the Astra 03 chat's scan): a reload right after a kill can run before that kill's
+		-- asynchronous INSERT landed, and MAX would hand its id out again
+		HOF.nextKillId = math.max(HOF.nextKillId, Result.getNumber(resultId, "id") + 1)
 		Result.free(resultId)
 	end
 	HOF.firsts, HOF.vocationFirsts, HOF.bossKills, HOF.bossTeams = firsts, vocationFirsts, bossKills, bossTeams
@@ -469,7 +471,9 @@ function HOF.reach(player, subject, kind, text, perVocation, vocationText)
 		-- reached before (a GM voided it, or the level was lost and gained again): no new first
 		isFirst, isVocationFirst = false, false
 	end
-	db.asyncQuery(string.format("INSERT IGNORE INTO `lunaris_hof_marks` (`subject`, `kind`, `player_id`, `name`, `level`, `vocation`, `vocation_base`, `achieved_at`, `beta`) VALUES (%s, %s, %d, %s, %d, %d, %d, %d, %d)",
+	-- written at once (2026-10-06, lesson L01): an asynchronous INSERT can land after the next HOF.load, which would then
+	-- count this first as not there and hand it out again
+	db.query(string.format("INSERT IGNORE INTO `lunaris_hof_marks` (`subject`, `kind`, `player_id`, `name`, `level`, `vocation`, `vocation_base`, `achieved_at`, `beta`) VALUES (%s, %s, %d, %s, %d, %d, %d, %d, %d)",
 		db.escapeString(subject), db.escapeString(kind), guid, db.escapeString(player:getName()), player:getLevel(), vocation, base, now, HOF.isBeta(now) and 1 or 0))
 	local achievers = { [guid] = true }
 	if isFirst then
@@ -617,14 +621,16 @@ function HOF.bossKill(race, members, time)
 	HOF.nextKillId = killId + 1
 	local first = (HOF.bossKills[race] or 0) == 0
 	HOF.bossKills[race] = (HOF.bossKills[race] or 0) + 1
-	db.asyncQuery(string.format("INSERT INTO `lunaris_hof_kills` (`id`, `race_id`, `boss`, `class`, `killed_at`, `beta`) VALUES (%d, %d, %s, %s, %d, %d)", killId, race, db.escapeString(boss.name), db.escapeString(boss.class), time, HOF.isBeta(time) and 1 or 0))
+	-- written at once, the kill and its team together (2026-10-06, lesson L01): HOF.load reads both back, and an
+	-- asynchronous INSERT still on its way would make the next kill "the first" again
+	db.query(string.format("INSERT INTO `lunaris_hof_kills` (`id`, `race_id`, `boss`, `class`, `killed_at`, `beta`) VALUES (%d, %d, %s, %s, %d, %d)", killId, race, db.escapeString(boss.name), db.escapeString(boss.class), time, HOF.isBeta(time) and 1 or 0))
 	local rows, achievers = {}, {}
 	for _, m in ipairs(team) do
 		local share = total > 0 and math.floor(m.score * 100 / total + 0.5) or math.floor(100 / #team)
 		rows[#rows + 1] = string.format("(%d, %d, %s, %d, %d, %d)", killId, m.guid, db.escapeString(m.name), m.level, m.vocation, share)
 		achievers[m.guid] = true
 	end
-	db.asyncQuery("INSERT INTO `lunaris_hof_kill_members` (`kill_id`, `player_id`, `name`, `level`, `vocation`, `share`) VALUES " .. table.concat(rows, ", "))
+	db.query("INSERT INTO `lunaris_hof_kill_members` (`kill_id`, `player_id`, `name`, `level`, `vocation`, `share`) VALUES " .. table.concat(rows, ", "))
 	if first then
 		HOF.bossTeams[race] = achievers
 		for guid in pairs(achievers) do

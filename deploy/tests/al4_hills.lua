@@ -1,9 +1,10 @@
 -- The Almanac of the Dark Orders, mission 4 (design 3.5, 10.7; test al4_hills of section 11): the shaman rule with
--- real kills of shamans the Wyrm Hills' spawner makes (on the hilltops, the bot never goes there: its 5-damage hit puts
--- it in the damage map from home, an attack by no one finishes the shaman, so nobody gets weapon proficiency). A player
+-- real deaths of shamans the Wyrm Hills' spawner makes (on the hilltops; the bot never goes there). The bot is credited
+-- through Moon Hunts' own list (its damage-map and party rule: p3_moon_hunts) and never hits: a shaman finished by no
+-- one keeps its last attacker as the kill's last hit, and that player's weapon would gain proficiency. A player
 -- on stage 3 without that hill's piece gets it (the message, the piece marked with its hill, the Hills bit); a second
 -- shaman of that hill gives nothing while the piece is held; a player on another stage gets nothing; staff never (GOD
--- hits one); every player Moon Hunts credits gets one (the credit rule is Moon Hunts' own: a stand-in list here); a
+-- hits one for real); every player Moon Hunts credits gets one, also without a hit of its own (the party share); a
 -- shaman that is not the spawner's gives nothing. Experience and Bestiary counters are put back.
 -- Needs 1 bot (run.ps1 -Bots 1 -Seconds 40 al4_hills).
 local AL = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/al_lib.lua")
@@ -14,6 +15,12 @@ local GAP = 700
 local function shaman(hill)
 	local slot = hill == "north" and A.HILL_SLOTS[2] or A.HILL_SLOTS[4]
 	return A.spawnOnHill({ pos = slot.pos, hill = hill }, "werehyaena shaman")
+end
+
+-- the bot credited for this shaman's death (MoonHunts.creditedPlayers wrapped in the test)
+local credited = {}
+local function credit(player, monster)
+	credited[monster:getId()] = player:getId()
 end
 
 local function scratch(attacker, monster)
@@ -35,6 +42,16 @@ return function(t)
 	local record = AL.begin(bot)
 	local godStage = t.player:getStorageValue(A.STORAGE.Questline)
 	local realCredited = MoonHunts.creditedPlayers
+	-- the bot's credit without a hit (credit above); every other death goes through Moon Hunts' own rule
+	-- (an entry stays until the cleanup: Moon Hunts' own kill hook and other quests' ask for the same death first)
+	MoonHunts.creditedPlayers = function(monster)
+		local id = credited[monster:getId()]
+		if id then
+			local p = Player(id)
+			return p and { p } or {}
+		end
+		return realCredited(monster)
+	end
 	A.hillPaused = true
 	local messages = AL.captureMessages(bot)
 	local cleaned = false
@@ -45,6 +62,7 @@ return function(t)
 		cleaned = true
 		messages.stop()
 		MoonHunts.creditedPlayers = realCredited
+		credited = {}
 		A.hillPaused = false
 		local god = Player(godId)
 		if god then
@@ -70,7 +88,7 @@ return function(t)
 			messages.clear()
 			local m = shaman("north")
 			t.check(m ~= nil and A.hillShamans[m:getId()] == "north", "a shaman of the north hill (the spawner's)")
-			scratch(b, m)
+			credit(b, m)
 			finish(m)
 		end,
 		function(t, b)
@@ -79,21 +97,21 @@ return function(t)
 				"stage 3: the north hill's piece, its message and Hills bit 1")
 			messages.clear()
 			local m = shaman("north")
-			scratch(b, m)
+			credit(b, m)
 			finish(m)
 		end,
 		function(t, b)
 			t.check(A.countCarried(b, A.ITEMS.piece.aid) == 1 and #messages.messages == 0, "a second north shaman: nothing while that piece is held")
 			A.setStage(b, S.PAGE)
 			local m = shaman("south")
-			scratch(b, m)
+			credit(b, m)
 			finish(m)
 		end,
 		function(t, b)
 			t.check(not A.hasPiece(b, "south") and A.value(b, "Hills") == 1, "stage 2: a south shaman gives nothing")
 			A.setStage(b, S.SEARCH)
 			local m = shaman("south")
-			scratch(b, m)
+			credit(b, m)
 			finish(m)
 		end,
 		function(t, b)
@@ -108,16 +126,13 @@ return function(t)
 		end,
 		function(t, b)
 			local god = Player(godId)
-			t.check(not A.hasPiece(b, "north") and god and A.countCarried(god, A.ITEMS.piece.aid) == 0, "staff never: GOD's kill gives no piece (and the bot, not in the damage map, none either)")
-			-- every credited player gets it: Moon Hunts' list (its party rule is its own) stands in for the damage map
-			MoonHunts.creditedPlayers = function(monster)
-				return { Player(botId) }
-			end
+			t.check(not A.hasPiece(b, "north") and god and A.countCarried(god, A.ITEMS.piece.aid) == 0, "staff never: GOD's real hit and kill give no piece (and the bot, not credited, none either)")
+			-- every credited player gets it, also one who never hit the shaman (the party share)
 			local m = shaman("north")
+			credit(b, m)
 			finish(m)
 		end,
 		function(t, b)
-			MoonHunts.creditedPlayers = realCredited
 			t.check(A.hasPiece(b, "north"), "a player Moon Hunts credits (here without a hit of its own) gets the piece: the party share")
 			-- a shaman the spawner did not make (any other werehyaena shaman) gives nothing
 			A.takeItem(b, A.ITEMS.piece.aid, "north")

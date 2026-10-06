@@ -45,3 +45,40 @@ differs, retake these three.
 
 Not taken here: Suhayla in her study (design list item 6): Suhayla is C3's NPC; take
 it after C3 (same tour script, a view at 33221,32400,5).
+
+
+Staged pictures (D80), taken 2026-10-06 by the C3 build chat
+=============================================================
+
+Taken on the local test server (server 1) with the quest as built (C3's step 10), in
+the Lunaris Client (deploy/out/deep/LunarisClient, a test build of our client) through
+deploy/maps/hall-of-phases/tour/run-tour.ps1 -Test al_staged -Bots 3 (server side:
+deploy/tests/al_staged.lua). The raw window captures stay in
+logs\hop-tour-20261006-014328\ (not in git).
+
+How (deploy/marketing/PRESENTING-NEW-AREAS.md): a party of four test characters in
+classic outfits with both addons, a light spell's light (level 8) and the game's own
+light; the creatures fight for real (nothing dies, nothing is looted, every creature
+is removed afterwards). The creature names are switched off, so no test or GM name
+shows (this OTClient has no Lua call to rename a creature); the health bars stay. The
+same sampling as above: "-1x" files are the game's own pixels (480 x 352), files
+without a suffix are 2x (960 x 704). Never a solved puzzle: the road in wing 2 ends at
+a wall in both pictures (the test checks it).
+
+| File | What | Where (centre square) |
+|---|---|---|
+| almanac-staged-suhayla.png | Suhayla, the old stargazer, in her study at the top of the caliph's palace: her huge telescope by the gallery's railing, a player talking to her (C2's list item 6) | 33222,32398,5 |
+| almanac-staged-hunt.png | the party fighting a moonbound pack in the gallery of the four moons: moonbound werehyaenas, a moonbound shaman's ice wave, a phase keeper, a moonwailer | 33097,33083,11 |
+| almanac-staged-road.png | the moon's road in wing 2, unsolved: the light's ice glints crossing a chamber, the party among the standing mirrors | 33059,33156,12 |
+| almanac-staged-road-turn-1x.gif | 4.5 s (30 client frames, 150 ms each, a loop): a player turns a mirror, the light swings onto a new path and the game answers "The moonlight spills against the wall and fades." Still unsolved. 1x only (2.9 MB); the website scales it 2x with pixelated scaling | 33059,33155,12 |
+| almanac-staged-lectern.png | the inner hall's lectern: the almanac in chains of frost, Antirra's echo appears behind it ("So the reader has come to read.") | 33081,33102,12 |
+| almanac-staged-boss.png | the binding circle: Antirra Grayhound on her mosaic, the team around her, her bound werehyaenas from the kennels | 33054,33103,12 |
+
+Antirra and her echo wear the lich (look 99), a TEMPORARY stand-in until S1 draws her
+sprite (D-QC27): retake almanac-staged-lectern.png and almanac-staged-boss.png then
+(same command). The "Where" column is for after the spoiler date.
+
+The hero pictures above (almanac-moons-road.png and its "lit" twin) show the WHOLE
+road through all four chambers, which D80 now rules out ("never a solved puzzle"):
+the owner decides whether the staged road replaces them (tracker row "Findings (C3
+Almanac build chat)" (1)).

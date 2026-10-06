@@ -84,6 +84,9 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 		end)
 
 		local expectedScore = 1 / participants
+		-- LunarisOT (2026-10-06): the unique items' roll goes to the first participant actually rewarded (it was the first
+		-- in the list, who may be one that cannot be loaded)
+		local topGiven = false
 
 		for _, con in ipairs(scores) do
 			-- Ignoring stamina for now because I heard you get receive rewards even when it's depleted
@@ -93,6 +96,14 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 					player = con.player
 				else
 					player = Game.getOfflinePlayer(con.guid)
+				end
+				-- LunarisOT (2026-10-06, the Astra 03 chat's scan): a participant who cannot be loaded (the character's row is
+				-- gone, or its vocation or group is broken) is left out, of the loot and of the Hall of Fame (score 0); before,
+				-- the error ended the loop: no loot for everyone after them, no Hall of Fame record
+				if not player then
+					logger.warn("[bossDeath] the participant with guid {} of {}'s fight could not be loaded: no reward for them", con.guid, creature:getName())
+					con.score = 0
+					goto continue
 				end
 				reward = player:getReward(rewardId, true)
 				stamina = player:getStamina()
@@ -124,7 +135,8 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				end
 
 				local playerLoot = creature:generateGemAtelierLoot()
-				playerLoot = monsterType:getBossReward(lootFactor, _ == 1, false, playerLoot, player)
+				playerLoot = monsterType:getBossReward(lootFactor, not topGiven, false, playerLoot, player)
+				topGiven = true
 				for _ = 2, rolls do
 					playerLoot = monsterType:getBossReward(lootFactor, false, true, playerLoot, player)
 				end
@@ -160,6 +172,7 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 					player:save()
 				end
 			end
+			::continue::
 		end
 		-- TibiaOT: the Hall of Fame's boss firsts, with the same participants that get loot
 		if HallOfFame then

@@ -4,10 +4,14 @@
 # named by their views and cropped to the map, land in logs\hop-tour-<stamp>\ (full window: full\, map only: map\).
 #   powershell -ExecutionPolicy Bypass -File deploy\maps\hall-of-phases\tour\run-tour.ps1 [-Client <folder>] [-Test al0_tour_web]
 # (-Test al0_tour_web: only the website's views, deploy/tests/al0_tour_web.lua)
+# (-Test al_staged: C3's staged pictures, deploy/tests/al_staged.lua, with its party: -Bots 3. The client keeps the
+#  health bars on and the game's own light, hides the names (the test names never show), and takes a burst of frames
+#  where the camera faces east: each burst becomes an animated GIF in gif\ (deploy/marketing/banners/
+#  finish.php, GD only))
 # Needs Canary started with /test (deploy\tests\run.ps1 -Restart once) and the Hall of Phases map loaded. The
 # credentials file the client reads exists for the run only and is deleted at the end (never printed); the module is
 # removed from the client folder again.
-param([string]$Client = '', [ValidateSet('al0_tour', 'al0_tour_web')][string]$Test = 'al0_tour')
+param([string]$Client = '', [ValidateSet('al0_tour', 'al0_tour_web', 'al_staged')][string]$Test = 'al0_tour', [int]$Bots = 0)
 $ErrorActionPreference = 'Stop'
 $R = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\LunarisClient" }
@@ -45,7 +49,8 @@ $mod = "$client\mods\lunaris_tour"
 New-Item -ItemType Directory -Force $mod | Out-Null
 Copy-Item "$PSScriptRoot\lunaris_tour.otmod", "$PSScriptRoot\tour.lua" $mod -Force
 $botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Raw), 'password: (\S+)').Groups[1].Value
-[IO.File]::WriteAllText("$mod\creds.txt", "@bot8`n$botPassword`nBot Tester 8`n", (New-Object Text.UTF8Encoding $false))
+$staged = if ($Test -eq 'al_staged') { "staged`n" } else { '' }
+[IO.File]::WriteAllText("$mod\creds.txt", "@bot8`n$botPassword`nBot Tester 8`n$staged", (New-Object Text.UTF8Encoding $false))
 $botPassword = $null
 Remove-Item "$client\$logName" -ErrorAction SilentlyContinue
 
@@ -53,7 +58,9 @@ $log = Get-CanaryLog
 $mark = $log.Length
 $helper = $null
 try {
-	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Seconds', '420', $Test `
+	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Seconds', '420')
+	if ($Bots -gt 0) { $runArgs += @('-Bots', "$Bots") }
+	$helper = Start-Process powershell.exe -ArgumentList ($runArgs + @($Test)) `
 		-RedirectStandardOutput "$out\server-helper.txt" -RedirectStandardError "$out\server-helper.err.txt" -WindowStyle Hidden -PassThru
 	$deadline = (Get-Date).AddSeconds(90)
 	while ((Get-Date) -lt $deadline -and -not (Read-LogFrom $log.FullName $mark).Contains("[test $Test] START")) { Start-Sleep -Milliseconds 500 }
@@ -120,6 +127,50 @@ foreach ($v in $views) {
 			$bmp.Save("$out\map\$name.png", [Drawing.Imaging.ImageFormat]::Png)
 			$bmp.Dispose()
 		} finally { $img.Dispose() }
+	}
+}
+# the bursts (staged pictures, the camera facing east): each one's frames cropped to the map, sampled to the game's
+# own pixels (shots.ps1) and joined into a GIF that loops (deploy/marketing/banners/finish.php, GD only), 1x and 2x,
+# named by the view at its square
+$bursts = @{}
+foreach ($m in [regex]::Matches($clientLog, '\[TOUR\] BURST (\d+) (\d+) (\S+) at (\d+),(\d+),(\d+) map (\S+)')) {
+	$id = [int]$m.Groups[1].Value
+	if (-not $bursts.ContainsKey($id)) { $bursts[$id] = @() }
+	$bursts[$id] += [pscustomobject]@{ Frame = [int]$m.Groups[2].Value; File = $m.Groups[3].Value; Pos = "$($m.Groups[4].Value),$($m.Groups[5].Value),$($m.Groups[6].Value)"; Map = $m.Groups[7].Value }
+}
+if ($bursts.Count -gt 0) {
+	. "$PSScriptRoot\shots.ps1"
+	New-Item -ItemType Directory -Force "$out\gif" | Out-Null
+	foreach ($id in ($bursts.Keys | Sort-Object)) {
+		$list = @($bursts[$id] | Sort-Object Frame)
+		$viewName = ($views | Where-Object { $_.Pos -eq $list[0].Pos } | Select-Object -First 1).Name
+		if (-not $viewName) { $viewName = "burst_$id" }
+		$dir = "$out\burst\$viewName"
+		New-Item -ItemType Directory -Force $dir | Out-Null
+		$one = @(); $two = @()
+		foreach ($f in $list) {
+			$src = Get-ChildItem $writeDir -Recurse -Filter $f.File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+			$c = $f.Map -split ','
+			if (-not $src -or $c.Count -ne 4) { continue }
+			$img = [Drawing.Image]::FromFile($src.FullName)
+			try {
+				$rect = New-Object Drawing.Rectangle ([int]$c[0]), ([int]$c[1]), ([int]$c[2]), ([int]$c[3])
+				$bmp = New-Object Drawing.Bitmap $rect.Width, $rect.Height
+				$g = [Drawing.Graphics]::FromImage($bmp)
+				$g.DrawImage($img, (New-Object Drawing.Rectangle 0, 0, $rect.Width, $rect.Height), $rect, [Drawing.GraphicsUnit]::Pixel)
+				$g.Dispose()
+				$crop = '{0}\map_{1:D2}.png' -f $dir, $f.Frame
+				$bmp.Save($crop, [Drawing.Imaging.ImageFormat]::Png)
+				$bmp.Dispose()
+			} finally { $img.Dispose() }
+			$one += ConvertTo-GamePixels $crop ('{0}\1x_{1:D2}.png' -f $dir, $f.Frame) -Scale 1
+			$two += ConvertTo-GamePixels $crop ('{0}\2x_{1:D2}.png' -f $dir, $f.Frame) -Scale 2
+		}
+		if ($one.Count -gt 0) {
+			& "$R\tools\php\php.exe" "$R\deploy\marketing\banners\finish.php" gif "$out\gif\$viewName-1x.gif" 15 480 352 1 @one | Out-Null
+			& "$R\tools\php\php.exe" "$R\deploy\marketing\banners\finish.php" gif "$out\gif\$viewName.gif" 15 960 704 1 @two | Out-Null
+			Write-Host ("burst {0}: {1} frames -> gif\{0}.gif" -f $viewName, $one.Count)
+		}
 	}
 }
 Write-Host ("views {0}, shots {1}, saved {2}, missing {3}" -f $views.Count, $shots.Count, (Get-ChildItem "$out\full").Count, $missing.Count)

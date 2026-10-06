@@ -1,4 +1,4 @@
--- Phase 3 #5 (D27): Moon Hunts in the game (data/libs/systems/moon_hunts.lua). The catalog (63 hunts open, 1 closed
+-- Phase 3 #5 (D27): Moon Hunts in the game (data/libs/systems/moon_hunts.lua). The catalog (64 hunts open, 1 closed
 -- until its hunting ground can be reached - Cobra Bastion opened 2026-10-01 with the boat, the Werelions hunt's Lion
 -- Sanctum 2026-10-02 with An Ancient Feud (its doors' keys checked); every creature real; the
 -- website's tables), taking (level, three slots, no twice), dropping (kills kept), the kill credit with real deaths (the damage map, a summon's damage for its master,
@@ -61,8 +61,8 @@ return function(t)
 	for _, n in pairs(ids) do
 		unique = unique and n == 1
 	end
-	t.check(#MH.hunts == 63 and #MH.closed == 1 and unique and creaturesOk, string.format("63 hunts open (Nimmersatt's Dragons closed: no way in yet), unique ids, every creature exists (%d/%d/%d/%d/%d/%d per list)", lists[1] or 0, lists[2] or 0, lists[3] or 0, lists[4] or 0, lists[5] or 0, lists[6] or 0))
-	t.check(count("SELECT COUNT(*) AS n FROM `lunaris_hunts_catalog`") == 63 and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_offers`") == #MH.offers and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_ranks`") == 6, "the website's tables: 63 hunts, " .. #MH.offers .. " offers, 6 ranks")
+	t.check(#MH.hunts == 64 and #MH.closed == 1 and unique and creaturesOk, string.format("64 hunts open (Nimmersatt's Dragons closed: no way in yet), unique ids, every creature exists (%d/%d/%d/%d/%d/%d per list)", lists[1] or 0, lists[2] or 0, lists[3] or 0, lists[4] or 0, lists[5] or 0, lists[6] or 0))
+	t.check(count("SELECT COUNT(*) AS n FROM `lunaris_hunts_catalog`") == 64 and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_offers`") == #MH.offers and count("SELECT COUNT(*) AS n FROM `lunaris_hunts_ranks`") == 6, "the website's tables: 64 hunts, " .. #MH.offers .. " offers, 6 ranks")
 	t.check(MH.rankIndex(0) == 1 and MH.rankIndex(49) == 1 and MH.rankIndex(50) == 2 and MH.rankIndex(1999) == 5 and MH.rankIndex(2000) == 6, "ranks: 0 Wanderer, 50 Tracker ... 2,000 Lunar Legend")
 	-- Werelions and Werehyaenas: the Hyaena Lairs are open; the Lion Sanctum since An Ancient Feud (2026-10-02): its door
 	-- (Domizian's phrase), the boss room's and the Lairs door carry the quest's keys, and the lion column works

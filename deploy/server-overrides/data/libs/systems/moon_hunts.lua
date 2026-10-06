@@ -341,14 +341,15 @@ end
 
 local UPSERT_PROGRESS = "INSERT INTO `lunaris_hunts_progress` (`player_id`, `hunt_id`, `slot`, `kills`, `base_exp`, `rest_until`, `times_done`, `first_done_at`) VALUES %s ON DUPLICATE KEY UPDATE `slot` = VALUES(`slot`), `kills` = VALUES(`kills`), `base_exp` = VALUES(`base_exp`), `rest_until` = VALUES(`rest_until`), `times_done` = VALUES(`times_done`), `first_done_at` = VALUES(`first_done_at`)"
 
---- Writes the changed hunts of one character (or of everyone online) in one query. sync: on the game thread (shutdown).
+--- Writes the changed hunts of one character (or of everyone online) in one query, on the game thread (see below).
 function MH.flush(guid, sync)
-	local rows = {}
+	local rows, owners = {}, {}
 	local function collect(id, s)
 		for huntId in pairs(s.dirty) do
 			local e = s.hunts[huntId]
 			if e then
 				rows[#rows + 1] = entryRow(id, huntId, e)
+				owners[#rows] = { s, huntId }
 			end
 		end
 		s.dirty = {}
@@ -363,23 +364,32 @@ function MH.flush(guid, sync)
 			collect(id, s)
 		end
 	end
+	-- Written at once, in order (2026-10-06, the Astra 03 chat's scan): Canary runs every db.asyncQuery as its own
+	-- thread-pool task with no order between them, and these rows are absolute values, so an older upsert landing last
+	-- (the minute's flush against a claim's) could bring back kills already claimed. A batch of at most 200 small rows
+	-- costs the dispatcher a few milliseconds. (`sync` is kept for the callers that pass it.) A batch the database
+	-- refused stays to be written: its hunts are marked changed again (the next flush retries them).
 	for i = 1, #rows, 200 do
-		local query = string.format(UPSERT_PROGRESS, table.concat(rows, ", ", i, math.min(i + 199, #rows)))
-		if sync then
-			db.query(query)
-		else
-			db.asyncQuery(query)
+		local last = math.min(i + 199, #rows)
+		if not db.query(string.format(UPSERT_PROGRESS, table.concat(rows, ", ", i, last))) then
+			for k = i, last do
+				local s, huntId = owners[k][1], owners[k][2]
+				s.dirty[huntId] = true
+			end
+			logger.error("[MoonHunts] {} hunt progress row(s) were not saved; they are kept for the next flush", last - i + 1)
 		end
 	end
 	return #rows
 end
 
+--- A character's Marks and counts, written at once (absolute values: see MH.flush; claims and purchases come back
+--- to back and must reach the database in their order).
 function MH.savePlayer(guid)
 	local s = MH.players[guid]
 	if not s then
 		return
 	end
-	db.asyncQuery(string.format("INSERT INTO `lunaris_hunts_players` (`player_id`, `marks`, `earned`, `spent`, `finished`, `first_clears`, `wildcard_week`, `wildcards_bought`, `updated_at`) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d) ON DUPLICATE KEY UPDATE `marks` = VALUES(`marks`), `earned` = VALUES(`earned`), `spent` = VALUES(`spent`), `finished` = VALUES(`finished`), `first_clears` = VALUES(`first_clears`), `wildcard_week` = VALUES(`wildcard_week`), `wildcards_bought` = VALUES(`wildcards_bought`), `updated_at` = VALUES(`updated_at`)",
+	db.query(string.format("INSERT INTO `lunaris_hunts_players` (`player_id`, `marks`, `earned`, `spent`, `finished`, `first_clears`, `wildcard_week`, `wildcards_bought`, `updated_at`) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d) ON DUPLICATE KEY UPDATE `marks` = VALUES(`marks`), `earned` = VALUES(`earned`), `spent` = VALUES(`spent`), `finished` = VALUES(`finished`), `first_clears` = VALUES(`first_clears`), `wildcard_week` = VALUES(`wildcard_week`), `wildcards_bought` = VALUES(`wildcards_bought`), `updated_at` = VALUES(`updated_at`)",
 		guid, s.marks, s.earned, s.spent, s.finished, s.firsts, s.wildcardWeek, s.wildcardsBought, os.time()))
 end
 
