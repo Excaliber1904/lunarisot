@@ -276,6 +276,19 @@ the owner):
   `deploy/marketing/PRESENTING-NEW-AREAS.md` (the picture rule, creature cards, Hard Facts, three teasers, tiered
   hints; sources in `deploy/marketing/research/NEW-AREAS-PRESENTATION.txt`).
 
+**From C3 for W1, S1, C4 and every later quest chat** (2026-10-06; the quest built and tested, last 5c1ab393):
+
+- **Everyone:** run the quest regression's Almanac row (`quest-regression.ps1 -Only al`, 25 tests) after touching
+  Darashia's NPCs (Domizian, Suhayla, Shalmar, Kazzan), the Lion Sanctum (Heliodor, the altar), Drefia, the Wyrm
+  Hills, Moon Hunts, the Hall of Fame or the reward chest. The playtest guide is `deploy/ALMANAC-PLAYTEST.md`.
+- **W1:** the staged pictures (D80) and their sources are in `deploy/marketing/screens/almanac/` with
+  `SOURCES.txt`; the needs are the tracker row "Findings (C3 Almanac build chat)" (1), (2).
+- **S1:** Antirra Grayhound and her echo wear the lich (look 99) as a TEMPORARY stand-in:
+  `monster/quests/almanac/antirra_grayhound.lua` (both types, one file) and `antirras_echo.lua`; her Bosstiary
+  race is 10001.
+- **C4:** the Phase Regalia's drop goes into `Almanac.onBossReward` (`lib/quests/almanac_fight.lua`), which the
+  reward chest already calls with the chest's loot factor; run `al7c_reward_rule` and `al_full` after it.
+
 ---
 
 ## 7. Status
@@ -285,7 +298,7 @@ the owner):
 | Q0 | done | 2026-10-05: 9e98ff7a, 04a2b156, db13cfd5, 7bb56bca, 5ae4f6ef, efbada58, ee7e53cf, 62366da3 |
 | C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
 | C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
-| C3 | todo (prompt brought up to date 2026-10-05, 4b964e3a) | |
+| C3 | done | 2026-10-05/06: 7a434848, 879b5a4d, b6ea95eb, d43db88a, 58836c84, 04b656e8, 8547cae6, e8bd0e8c, dbddddc7, 5c1ab393 (the quest built and tested in 10 steps; findings: the tracker row "Findings (C3 Almanac build chat)") |
 | S1 | todo (prompt written 2026-10-05; phase 2 gained the item objects for S2 the same day) | |
 | C4 | todo: ready to start (plan approved by the owner 2026-10-06; prompt brought up to date the same day) | |
 | S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2) | |

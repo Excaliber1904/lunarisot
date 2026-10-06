@@ -63,6 +63,7 @@ Template:
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
+| L21 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 
@@ -81,6 +82,11 @@ Template:
   another order.
 - **Fixed:** Moon Hunts by the C3 Almanac chat (`db.query`), in its step 10 commit; name it here. The economy is open:
   Phase 6 row "Findings (quality review 2026-10-06)" (1b).
+- **Fixed (Moon Hunts and the Hall of Fame, 2026-10-06):** 5c1ab393 (C3's step 10). Moon Hunts writes a character's
+  totals and hunt progress with `db.query`, and a batch the database refuses stays to be written; the Hall of Fame's
+  next kill id never goes back at a reload, and its marks, kills and teams are written at once. Test
+  `deploy/tests/qs_scan_fixes.php` (LuaJIT with stubs): every check passes on the new files, and each fix's own check
+  fails on the files from before (dbddddc7).
 - **Prevention:**
   - `CLAUDE.md` section 3: async only for insert-only rows or an upsert that adds;
   - the reverse-order stand-in test (`QUALITY-STANDARDS.md` 3.2);
@@ -148,6 +154,17 @@ Template:
   the server log after a test.
 - **Fixed:** open, Phase 6 row "Findings (quality review 2026-10-06)" (16).
 - **Prevention:** the test-hygiene rules and the log check (`CLAUDE.md` section 4); `bot_snapshot.php compare`.
+- **Fixed (one case, 2026-10-06):** the Almanac regression's change to Bot Tester 1's storage 45159: 5c1ab393 (C3).
+  Rhargu, moved beside the bot in `al3n_npcs`, heard its words to a Skull and started her food demand; `al_lib` now
+  sets An Ancient Feud's finished demand (2) and restores it, and the stray value was put back. Test: the quest
+  regression's "al" row with its bot snapshot.
+- **Seen again (2026-10-06):** `al4_hills` gave Bot Tester 1's steel axe the kills' weapon proficiency. A monster
+  finished by nobody (`doTargetCombatHealth(0, ...)`) keeps the bot's earlier hit as its last hit (only a hit with
+  an attacker updates it), so "scratch, then finish by nobody" does not prevent proficiency. Fixed in 5c1ab393: the bot is
+  credited through a wrapped `MoonHunts.creditedPlayers`, with no hit; memory `quest-bot-testing` corrected. Sweep:
+  the tests that finish a monster with `doTargetCombatHealth(0, ...)` after a bot's hit may leak the same way
+  (`rm_lib.lua`'s kill/finish, `af8_full`, `gm5_kills`, `vdt4_sabotage`, `p0e2_omrafir`, `p0e1_creatures`): their
+  owners check (tracker row "Findings (C3 Almanac build chat)" (9)).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -172,6 +189,10 @@ Template:
   - `git-stage-rows.php` for the shared files;
   - a row insert keeps the next row's line start.
 - **Seen again:** three times, before the tool existed. The prevention went from a memory note to a tool.
+- **Seen again (2026-10-05/06):** the C3 Almanac chat's step 8 commit (e8bd0e8c) took the whole Almanac design file
+  with the plan chat's uncommitted Phase Regalia rows in it (a whole-file `git add` of a shared document). No harm:
+  the plan chat's later edits replaced those lines. Strengthened: before a whole-file `git add` of a shared document,
+  compare its numstat with your own edits (memory `quest-bot-testing`).
 
 ### L09: A shared-lib change broke every long NPC answer (2026-10-01, NPC lib)
 
@@ -258,6 +279,9 @@ Template:
   - `parsers.lua:161` tests an undefined `category`.
 - **Why it got through:** we override these files for our own lines, and never read the rest of the function.
 - **Fixed:** open, Phase 6 row "Findings (quality review 2026-10-06)" (3), (7), (9).
+- **Fixed (the reward chest, 2026-10-06):** 5c1ab393 (C3). A participant who cannot be loaded is left out of the loot and
+  of the Hall of Fame (a warning in the log), the others get theirs, and the boss's unique items' roll goes to the
+  first participant actually rewarded. Test `deploy/tests/qs_scan_fixes.php` (fails on the old file).
 - **Prevention:** when you override an upstream file, read the whole function, its callers and what it calls. Fix
   what's in your path, with a test, and record the rest (`CLAUDE.md` section 3). A luacheck setup will flag undefined
   globals like these.
@@ -291,6 +315,23 @@ Template:
   - the Torch Quest: gone since the Summer Update 2011;
   - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
     holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.
+
+### L21: A split commit put code inside another function (2026-10-06, git tooling)
+
+- **What happened:** the C3 Almanac chat committed step 8 (e8bd0e8c) with `tools/git-stage-hunks.php`, staging only
+  step 8's hunks of `data/libs/systems/moon_hunts.lua` while step 9's stayed unstaged. The committed file had
+  `MoonHunts.addMarks` inside `MH.lookText` (both copies); the working files, and so the server and every test, were
+  right.
+- **Why it got through:** the tool hands git zero-context hunks (`git apply --unidiff-zero`), which places a pure
+  insertion by its new-side line number. That number counted the skipped hunks' lines, so a kept insertion after a
+  skipped one landed that many lines too far. Nobody compared the committed file with the working file.
+- **Fixed:** dbddddc7 (the right file, and the tool now moves each kept hunk back by the lines the skipped hunks
+  add), tested in a scratch repository (the old tool put both insertions 3 lines late, the new one in place).
+- **Prevention:** after any split commit, compare `git show HEAD:<file>` with the working file (only the expected
+  hunks may differ); memory `quest-bot-testing`.
+- **Sweep:** the C3 chat's split commits (e8bd0e8c, dbddddc7, 5c1ab393) checked file by file: only `moon_hunts.lua` in
+  e8bd0e8c was wrong. Other chats' split commits made with the old tool were not checked: their owners compare the
+  files they split (tracker row "Findings (C3 Almanac build chat)" (6)).
 
 ### L21: A new bonus doubled one the datapack already gave (2026-10-06, Lua and game rules)
 
