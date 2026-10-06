@@ -212,7 +212,7 @@ if (Test-Path $siteConfig) {
 }
 # (reports: the login server's /client-report, beside the login address: modules/client_reports)
 $reportsUrl = "$($loginUri.Scheme)://$($loginUri.Authority)/client-report"
-Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' ("getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`"," + "`n    website = `"$WebsiteUrl`", lostAccount = `"$WebsiteUrl/account/lost`", guides = `"$WebsiteUrl/server-info`", events = `"$WebsiteUrl/events`", discord = `"$discordInvite`", --./client_lunaris_screen" + "`n    reports = `"$reportsUrl`", --./client_reports")
+Edit-Text 'init.lua' '--getCoinsUrl = "http://localhost/?subtopic=shop&step=terms"' ("getCoinsUrl = `"$WebsiteUrl/coins`", hints = `"$WebsiteUrl/client/hints`", news = `"$WebsiteUrl/news`"," + "`n    website = `"$WebsiteUrl`", lostAccount = `"$WebsiteUrl/account/lost`", guides = `"$WebsiteUrl/server-info`", events = `"$WebsiteUrl/events`", discord = `"$discordInvite`", --./client_lunaris_screen" + "`n    vip = `"$WebsiteUrl/vip`", --./client_lunaris_screen (the character list's Get VIP)" + "`n    reports = `"$reportsUrl`", --./client_reports")
 Edit-Regex 'init.lua' '(clientAssets = \{\s*enabled = )true' '${1}false'
 Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' ('["' + $LoginUrl + '"] = {' + "`n            port = $($loginUri.Port),")
 # plain HTTP only for an http:// address (local tests); https:// (the VPS) makes the client use HTTPS

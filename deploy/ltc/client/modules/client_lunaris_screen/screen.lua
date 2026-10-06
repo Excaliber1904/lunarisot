@@ -175,6 +175,7 @@ local function applyStep(which)
 		U.setText(find('chars', 'emptyText'), 'body', step)
 		U.setText(find('chars', 'accountStatus'), 'subheading', step)
 		setLinkFont(find('chars', 'manageLink'))
+		setLinkFont(find('chars', 'vipLink'))
 	end
 end
 
@@ -500,20 +501,62 @@ local function outfitOf(info)
 		legs = tonumber(info.legscolor) or 0, feet = tonumber(info.detailcolor) or 0, addons = tonumber(info.addonsflags) or 0 }
 end
 
--- "VIP · 24 Days Left", "Free Account", a frozen or suspended account
+-- "VIP · 24 Days Left", "No VIP", a frozen or suspended account; and whether the Get VIP link shows. VIP is LunarisOT's
+-- own, bought on the website: the login server's block (G.lunaris, login-tokens.diff) gives its end. The session's premium
+-- time is the free premium every account has (D5), so the card said "VIP · 365 Days Left" to everyone (client chat,
+-- 2026-10-05). A login server without the block: no status line (nothing said rather than something wrong).
 local function accountWords()
 	local account = type(G.characterAccount) == 'table' and G.characterAccount or {}
+	local manage = tr('Manage your account and characters on our website.')
 	if AccountStatus and account.status == AccountStatus.Frozen then
-		return tr('Frozen Account'), tr('This account is frozen. See the website for why.')
+		return tr('Frozen Account'), tr('This account is frozen. See the website for why.'), false
 	elseif AccountStatus and account.status == AccountStatus.Suspended then
-		return tr('Suspended Account'), tr('This account is suspended. See the website for why.')
+		return tr('Suspended Account'), tr('This account is suspended. See the website for why.'), false
 	end
-	local days = tonumber(account.premDays) or 0
-	if SubscriptionStatus and account.subStatus == SubscriptionStatus.Premium and days > 0 then
-		local left = days >= 65535 and '' or (' \183 ' .. (days == 1 and tr('1 Day Left') or (tostring(days) .. ' ' .. tr('Days Left'))))
-		return tr('VIP') .. left, tr('Manage your account and characters on our website.')
+	local vipUntil = type(G.lunaris) == 'table' and tonumber(G.lunaris.vipuntil) or nil
+	if not vipUntil then
+		return nil, manage, false
 	end
-	return tr('Free Account'), tr('Manage your account and characters on our website.')
+	local left = vipUntil - os.time()
+	if left > 0 then
+		local days = math.ceil(left / 86400)
+		return tr('VIP') .. ' \183 ' .. (days == 1 and tr('1 Day Left') or (tostring(days) .. ' ' .. tr('Days Left'))), manage, false
+	end
+	return tr('No VIP'), manage, true
+end
+
+-- the characters with a daily reward to collect: the login server's word (G.lunaris), then the game's while one plays
+-- (onDailyRewardCollectionState), so the list is right when a player logs out to it
+local function rewardReady(name)
+	local list = type(G.lunaris) == 'table' and G.lunaris.dailyrewardready
+	if type(list) ~= 'table' then
+		return false
+	end
+	for _, n in ipairs(list) do
+		if n == name then
+			return true
+		end
+	end
+	return false
+end
+local function setRewardReady(name, ready)
+	if type(G.lunaris) ~= 'table' or not name or name == '' then
+		return
+	end
+	local kept = {}
+	for _, n in ipairs(type(G.lunaris.dailyrewardready) == 'table' and G.lunaris.dailyrewardready or {}) do
+		if n ~= name then
+			kept[#kept + 1] = n
+		end
+	end
+	if ready then
+		kept[#kept + 1] = name
+	end
+	G.lunaris.dailyrewardready = kept
+end
+-- (the game's states: 0 collected, 1 not collected yet, 2 not available)
+function S.onDailyRewardState(state)
+	setRewardReady(g_game.getCharacterName(), tonumber(state) == 1)
 end
 
 -- the rows on screen by character number. Choosing a character (a click, Up, Down) only moves the gold mark: the rows
@@ -524,12 +567,15 @@ local rowsOnScreen = {}
 -- within 200 ms on one widget, which most players' double-clicks are not)
 local DOUBLE_CLICK_MS = 500
 local lastClick = { index = 0, at = 0 }
+-- (the preview of the chosen character under the rows, below)
+local updatePreview
 
 local function markChosen()
 	for i, parts in pairs(rowsOnScreen) do
 		parts.row:setOn(i == chosen)
 		parts.name:setColor(i == chosen and '#fff6dc' or '#f6ecd0')
 	end
+	updatePreview()
 end
 
 -- a character chosen: its row marked, the list scrolled to it when it is not on screen
@@ -613,6 +659,22 @@ local function layoutRows(list, x, y, width, height)
 		end
 		local textX = x + P(8) + slot + P(10)
 		local textW = width - (textX - x) - P(10)
+		-- a daily reward to collect: a gold gift at the row's right (its words on hover, and under the list for the chosen
+		-- one); a click on it is a click on the row
+		if rewardReady(info.name) then
+			local icon = step.icon
+			local gift = g_ui.createWidget('UIWidget', row)
+			gift:setId('reward')
+			gift:setFocusable(false)
+			gift:setImageSource('/images/lunaris/ui/icon_gift_' .. step.name)
+			gift:setImageColor('#f0d68a')
+			gift:setTooltip(tr('Daily reward ready to collect'))
+			gift.onClick = function()
+				return row.onClick()
+			end
+			U.place(gift, x + width - P(14) - icon, ry + math.floor((rowH - icon) / 2), icon, icon)
+			textW = textW - icon - P(8)
+		end
 		local name = g_ui.createWidget('UILabel', row)
 		name:setPhantom(true)
 		name:setTextAlign(AlignLeft)
@@ -635,6 +697,86 @@ local function layoutRows(list, x, y, width, height)
 	end
 end
 
+-- the preview of the chosen character (owner, 2026-10-05): under the rows after a gold line, the character large and
+-- walking (a whole multiple of its picture again, one more than the rows': 2x in the smallest layout, then 3x; setCreatureSize
+-- takes at most 255 px), its name, level and vocation beside it, and "Daily Reward Ready" when it has one
+local PREVIEW_PARTS = { 'previewDivider', 'previewOutfit', 'previewName', 'previewDetail', 'previewRewardIcon', 'previewReward' }
+local function previewScale()
+	return math.min(3, outfitScale() + 1)
+end
+local function previewHeight()
+	return OUTFIT_BAND * previewScale() + 2 * P(6)
+end
+-- the room it takes at the card's foot: the gold line with a gap above and below it, then the panel
+local function previewRoom()
+	return P(12) + 1 + P(12) + previewHeight()
+end
+local preview = { x = 0, y = 0, width = 0, shownName = nil }
+
+updatePreview = function()
+	local info = characters[chosen]
+	local parts = {}
+	for _, id in ipairs(PREVIEW_PARTS) do
+		parts[id] = find('chars', id)
+	end
+	for _, widget in pairs(parts) do
+		widget:setVisible(info ~= nil)
+	end
+	if not info then
+		preview.shownName = nil
+		return
+	end
+	local scale = previewScale()
+	local panelH = previewHeight()
+	local slot = panelH
+	local x, y, width = preview.x, preview.y, preview.width
+	U.place(parts.previewDivider, x, y, width, 1)
+	local py = y + 1 + P(12)
+	-- (a new character: its outfit, walking from the start; the same one keeps walking)
+	local outfit = parts.previewOutfit
+	if preview.shownName ~= info.name then
+		preview.shownName = info.name
+		outfit:setOutfit(outfitOf(info))
+		local walker = outfit:getCreature()
+		if walker then
+			walker:setStaticWalking(1000)
+		end
+	end
+	outfit:setCreatureSize(64 * scale)
+	U.place(outfit, x, py, slot, panelH)
+	outfit:setPaddingLeft(math.floor(slot / 2) - OUTFIT_MIDDLE.x * scale)
+	outfit:setPaddingTop(math.floor(panelH / 2) - OUTFIT_MIDDLE.y * scale)
+	-- the words beside it, together in the panel's middle
+	local tx = x + slot + P(12)
+	local tw = width - (tx - x)
+	local nameH = U.lineHeight('heading', step) + P(2)
+	local detailH = U.lineHeight('body', step)
+	local reward = rewardReady(info.name)
+	local rewardH = reward and math.max(U.lineHeight('label', step), step.icon) or 0
+	local textH = nameH + P(4) + detailH + (reward and (P(10) + rewardH) or 0)
+	local ty = py + math.floor((panelH - textH) / 2)
+	U.setText(parts.previewName, 'heading', step)
+	parts.previewName:setText(U.fitLine(U.latin1(info.name or ''), tw, 'heading', step))
+	U.place(parts.previewName, tx, ty, tw, nameH)
+	U.setText(parts.previewDetail, 'body', step)
+	local vocation = U.latin1(tostring(info.vocation or ''))
+	parts.previewDetail:setText(U.fitLine(tr('Level') .. ' ' .. tostring(info.level or '?') .. (vocation ~= '' and (' \183 ' .. vocation) or ''), tw, 'body', step))
+	U.place(parts.previewDetail, tx, ty + nameH + P(4), tw, detailH)
+	parts.previewRewardIcon:setVisible(reward)
+	parts.previewReward:setVisible(reward)
+	if reward then
+		local ry = ty + nameH + P(4) + detailH + P(10)
+		local icon = step.icon
+		parts.previewRewardIcon:setImageSource('/images/lunaris/ui/icon_gift_' .. step.name)
+		U.place(parts.previewRewardIcon, tx, ry + math.floor((rewardH - icon) / 2), icon, icon)
+		U.setText(parts.previewReward, 'label', step)
+		parts.previewReward:setColor('#f0d68a')
+		local lw = tw - icon - P(8)
+		parts.previewReward:setText(U.fitLine(tr('Daily Reward Ready'), lw, 'label', step))
+		U.place(parts.previewReward, tx + icon + P(8), ry + math.floor((rewardH - U.lineHeight('label', step)) / 2), lw, U.lineHeight('label', step))
+	end
+end
+
 function S.layoutCharacters()
 	local w, h = rootWidget:getWidth(), rootWidget:getHeight()
 	if not shown.chars or w <= 0 or h <= 0 then
@@ -652,28 +794,38 @@ function S.layoutCharacters()
 
 	-- the right column: Your Account, Events and Latest News, each as tall as its words; the list beside them as tall as
 	-- the three (or taller when the characters need it, the last card then reaching down with it)
-	local status, words = accountWords()
+	local status, words, offerVip = accountWords()
 	local statusLine = find('chars', 'accountStatus')
-	statusLine:setText(U.fitLine(status, inner, 'subheading', step))
+	statusLine:setVisible(status ~= nil)
+	statusLine:setText(status and U.fitLine(status, inner, 'subheading', step) or '')
+	-- (the status line and its gap; none when the login server said nothing about VIP)
 	local statusH = U.lineHeight('subheading', step) + P(2)
+	local statusRoom = status and (statusH + P(6)) or 0
 	local textH = block(find('chars', 'accountText'), 'note', words, inner)
 	local linkH = U.lineHeight('link', step) + P(6)
-	local accountH = top0 + statusH + P(6) + textH + P(10) + linkH + P(18)
+	local accountH = top0 + statusRoom + textH + P(10) + linkH + P(18)
 	local eventsH, placeEvents = eventsContent('chars', inner)
 	local newsH, placeNews = newsContent('chars', inner)
 	local columnH = accountH + f.gapCards + eventsH + f.gapCards + newsH
 	characters = sortedCharacters()
 	local subH = U.lineHeight('note', step)
 	local rowsNeeded = math.max(1, #characters)
-	local listNeed = top0 + subH + P(12) + rowsNeeded * (rowHeight() + P(8)) - P(8) + P(22)
+	local room = #characters > 0 and previewRoom() or 0
+	local listNeed = top0 + subH + P(12) + rowsNeeded * (rowHeight() + P(8)) - P(8) + room + P(22)
 	local blockH = math.max(columnH, listNeed)
 	local top = math.max(P(20), math.min(math.floor(h * 0.30), f.bottom - blockH))
 	blockH = math.min(blockH, f.bottom - top)
 	local x = f.rightX
 	placeCard('chars', 'account', x, top, f.colW, accountH)
 	U.place(statusLine, x + P(24), top + top0, inner, statusH)
-	U.place(find('chars', 'accountText'), x + P(24), top + top0 + statusH + P(6), inner, textH)
-	U.place(find('chars', 'manageLink'), x + P(24), top + top0 + statusH + P(6) + textH + P(10), inner, linkH)
+	U.place(find('chars', 'accountText'), x + P(24), top + top0 + statusRoom, inner, textH)
+	-- Manage Account, and Get VIP beside it for an account with no VIP
+	local linkY = top + top0 + statusRoom + textH + P(10)
+	local manage, vip = find('chars', 'manageLink'), find('chars', 'vipLink')
+	local manageW = U.textSize(manage:getText(), 'link', step).width
+	U.place(manage, x + P(24), linkY, manageW, linkH)
+	vip:setVisible(offerVip)
+	U.place(vip, x + P(24) + manageW + P(20), linkY, U.textSize(vip:getText(), 'link', step).width, linkH)
 	local ey = top + accountH + f.gapCards
 	placeCard('chars', 'events', x, ey, f.colW, eventsH)
 	placeEvents(x + P(24), ey)
@@ -687,7 +839,10 @@ function S.layoutCharacters()
 	chosen = math.max(1, math.min(chosen, #characters))
 	local subtitle = find('chars', 'listSubtitle')
 	local areaY = top + top0 + subH + P(12)
-	local areaH = top + listH - P(22) - areaY
+	-- the preview at the card's foot; the rows above it
+	local areaBottom = top + listH - P(22) - room
+	local areaH = areaBottom - areaY
+	preview.x, preview.y, preview.width = f.leftX + P(24), areaBottom + P(12), inner
 	local rowsFit = math.max(1, math.floor((areaH + P(8)) / (rowHeight() + P(8))))
 	subtitle:setText(#characters > rowsFit and (tr('Highest level first') .. ' \183 ' .. tr('scroll for more')) or tr('Highest level first'))
 	U.place(subtitle, f.leftX + P(24), top + top0, inner, subH)
@@ -698,12 +853,14 @@ function S.layoutCharacters()
 	if empty then
 		find('chars', 'listBox'):destroyChildren()
 		rowsOnScreen = {}
+		updatePreview()
 		local emptyH = block(find('chars', 'emptyText'), 'body', tr('You have no characters yet. Make one on the website.'), inner)
 		U.place(find('chars', 'emptyText'), f.leftX + P(24), areaY + P(10), inner, emptyH)
 		U.place(find('chars', 'createCharacterButton'), f.leftX + P(24), areaY + P(10) + emptyH + P(16), inner, b)
 		return
 	end
 	layoutRows(characters, f.leftX + P(24), areaY, inner, areaH)
+	updatePreview()
 end
 
 local function layout()
@@ -1084,6 +1241,10 @@ function S.init()
 	local manage = find('chars', 'manageLink')
 	manage.onClick = function() g_platform.openUrl(Services.websites or Services.website or '') end
 	manage.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
+	-- Get VIP: the website's VIP & Loyalty page
+	local vipLink = find('chars', 'vipLink')
+	vipLink.onClick = function() g_platform.openUrl(Services.vip or ((Services.website or '') .. '/vip')) end
+	vipLink.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
 	find('chars', 'eventsCard').onClick = function() g_platform.openUrl(Services.events or Services.website or '') end
 	local listCard = find('chars', 'listCard')
 	-- Up and Down choose, Enter enters
@@ -1130,7 +1291,7 @@ function S.init()
 	wrap(modules.client_bottommenu, 'setBoostedCreatureAndBoss', setBoosted)
 	wrap(modules.client_bottommenu, 'showLunarisEntry', onEntry)
 	connect(rootWidget, { onGeometryChange = layout })
-	connect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd })
+	connect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd, onDailyRewardCollectionState = S.onDailyRewardState })
 	hookCharactersWindow()
 	if window and window:isVisible() then
 		S.show()
@@ -1153,7 +1314,7 @@ end
 
 function S.terminate()
 	disconnect(rootWidget, { onGeometryChange = layout })
-	disconnect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd })
+	disconnect(g_game, { onGameStart = S.onGameStart, onGameEnd = S.onGameEnd, onDailyRewardCollectionState = S.onDailyRewardState })
 	for i = #wrapped, 1, -1 do
 		local w = wrapped[i]
 		w[1][w[2]] = w[3]

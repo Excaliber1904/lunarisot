@@ -106,3 +106,14 @@ character list: walking characters, double-click to enter, bigger sharp outfits"
   row; a pixel check guards it.
 - Checked by picture at 1280 x 800, 1640 x 1060 and 2560 x 1400: the cards keep their shared top and foot, the names
   stay beside the characters, nothing overlaps.
+
+The owner then said "Looks great" and picked three of the suggestions (2026-10-05), all built (PATCHES "The
+character list's VIP line, daily reward gifts and preview" and the login server's "own block"):
+- **The VIP line** was wrong for everyone: it read the free premium every account has (D5) and said "VIP - 365 Days
+  Left". Now the login server tells the Lunaris Client the VIP bought on the website: "VIP - 24 Days Left", or "No VIP"
+  with a Get VIP link to the VIP & Loyalty page.
+- **Daily reward:** a gold gift on each character with a reward to collect (the game's own rule, read by the login
+  server; the login service had always sent "collected"), kept right while one plays.
+- **The preview:** the chosen character large and walking under the rows, with its name, level, vocation and "Daily
+  Reward Ready".
+- The Standard Client's login answer stays exactly as it was (a Go test checks it). keys-run 86/86 at two sizes.

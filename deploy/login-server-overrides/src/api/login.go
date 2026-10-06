@@ -160,7 +160,35 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 	if payload.Remember && !livestream {
 		response.RememberToken = _api.newRememberToken(ctx, res.GetSession().GetSessionKey(), ip, database.PasswordHash(payload.Password))
 	}
+	if payload.Client == "lunaris" && !livestream && _api.DB != nil {
+		if accountID, err := database.AccountIDBySession(ctx, _api.DB, res.GetSession().GetSessionKey()); err == nil {
+			_api.setLunarisInfo(ctx, &response, accountID)
+		} else {
+			logger.Error(fmt.Errorf("the Lunaris Client's account block was left out (session not found): %w", err))
+		}
+	}
 	c.JSON(http.StatusOK, response)
+}
+
+// setLunarisInfo fills the Lunaris Client's own block (it asks with "client":"lunaris"; the Standard Client never does,
+// so its answer stays CipSoft's). Left out when anything fails: the client then simply shows no VIP line or markers.
+func (_api *Api) setLunarisInfo(ctx context.Context, response *models.ResponsePayload, accountID uint32) {
+	if _api.DB == nil {
+		return
+	}
+	saveTime := "06:00:00"
+	if _api.LuaConfigManager != nil {
+		if v := _api.LuaConfigManager.GetString("globalServerSaveTime"); v != "" {
+			saveTime = v
+		}
+	}
+	lastSave := database.LastDailyRewardSave(ctx, _api.DB, saveTime, time.Now())
+	vipUntil, ready, err := database.LunarisAccountInfo(ctx, _api.DB, accountID, lastSave)
+	if err != nil {
+		logger.Error(fmt.Errorf("the Lunaris Client's account block was left out: %w", err))
+		return
+	}
+	response.Lunaris = &models.LunarisInfo{VipUntil: vipUntil, DailyRewardReady: ready}
 }
 
 // loginWithToken: "Remember Me on This Device" (session mode only: the game session is the only key the game sees)
@@ -212,6 +240,9 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	response := buildPayloadFromMessage(res, payload)
 	_api.setPvpType(&response)
 	response.RememberToken = next
+	if payload.Client == "lunaris" {
+		_api.setLunarisInfo(ctx, &response, acc.ID)
+	}
 	c.JSON(http.StatusOK, response)
 }
 

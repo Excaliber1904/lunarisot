@@ -67,6 +67,40 @@ UIWidget
     UIWidget
       id: listBox
 
+    // the chosen character, large and walking, under the rows (owner, 2026-10-05: "Big preview of the chosen"), after a
+    // gold line; beside it its name, level and vocation, and "Daily Reward Ready" when it has one to collect
+    UIWidget
+      id: previewDivider
+      background-color: #b8913f66
+      phantom: true
+
+    UICreature
+      id: previewOutfit
+      phantom: true
+
+    UILabel
+      id: previewName
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: previewDetail
+      text-align: left
+      phantom: true
+
+    UIWidget
+      id: previewRewardIcon
+      image-color: #f0d68a
+      phantom: true
+      visible: false
+
+    UILabel
+      id: previewReward
+      !text: tr('Daily Reward Ready')
+      text-align: left
+      phantom: true
+      visible: false
+
     UILabel
       id: emptyText
       !text: tr('You have no characters yet. Make one on the website.')
@@ -108,6 +142,13 @@ UIWidget
       id: manageLink
       !text: tr('Manage Account')
       text-align: left
+
+    // (an account with no VIP: the website's VIP & Loyalty page)
+    UIButton
+      id: vipLink
+      !text: tr('Get VIP')
+      text-align: left
+      visible: false
 
   LunarisUiCardS
     id: eventsCard

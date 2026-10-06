@@ -414,6 +414,50 @@ add(function()
 	S().enterGame = realEnter
 	nextStep()
 end)
+
+-- 5c. the account card, the gifts and the preview (owner, 2026-10-05: "Fix the VIP line", "Daily reward marker", "Big
+-- preview of the chosen"). The runner gave the account 10 days of VIP and left both characters a reward to collect.
+local function cardText(id)
+	local widget = chars(id)
+	return widget and widget:getText() or ''
+end
+local function inside(inner, outer)
+	local a, b = inner:getRect(), outer:getRect()
+	return a.x >= b.x and a.y >= b.y and a.x + a.width <= b.x + b.width and a.y + a.height <= b.y + b.height
+end
+add(function()
+	check(cardText('accountStatus') == 'VIP \183 10 Days Left' and not chars('vipLink'):isVisible(),
+		'the account card says "' .. cardText('accountStatus') .. '" (the VIP bought, not the free premium), no Get VIP link')
+	check(rowWidget(1):getChildById('reward') ~= nil and rowWidget(2):getChildById('reward') ~= nil,
+		'a gold gift on each character with a daily reward to collect')
+	check(chars('previewOutfit'):isVisible() and cardText('previewName') == FIRST and chars('previewReward'):isVisible(),
+		'the preview shows the chosen character ("' .. cardText('previewName') .. '") with "Daily Reward Ready"')
+	local size, rowSize = chars('previewOutfit'):getCreatureSize(), rowWidget(1):getChildById('outfit'):getCreatureSize()
+	check(size % 64 == 0 and size > rowSize, 'the preview is drawn at a whole multiple of its picture, larger than the rows (' .. size .. ' px, rows ' .. rowSize .. ')')
+	check(inside(chars('previewOutfit'), chars('listCard')) and inside(chars('previewName'), chars('listCard')), 'the preview lies inside the list card')
+	act('key', 'down', function() return cardText('previewName') == SECOND end, 3, 'Down: the preview shows the next character')
+end)
+add(function()
+	act('key', 'up', function() return cardText('previewName') == FIRST end, 3, 'Up: the preview shows the first again')
+end)
+add(function()
+	request('moving', rectArgs(chars('previewOutfit')), function(ok, result)
+		local frames = tonumber(result) or 0
+		check(ok and frames >= 3, 'the preview walks (' .. frames .. ' different pictures in a second)')
+		nextStep()
+	end)
+end)
+add(function()
+	-- (nothing of the large character below its panel: the strip between the panel and the card's foot stays still)
+	local o = chars('previewOutfit'):getRect()
+	local d = g_window.getDisplayDensity and g_window.getDisplayDensity() or 1
+	local strip = string.format('%d %d %d %d', math.floor(o.x * d), math.floor((o.y + o.height + 1) * d), math.floor(o.width * d), math.floor(3 * d))
+	request('moving', strip, function(ok, result)
+		check(ok and tonumber(result) == 1, 'nothing of the preview draws below its panel (' .. tostring(result) .. ' picture(s) there)')
+		nextStep()
+	end)
+end)
+addShot('2b-preview')
 -- 6. Log Out, then the messages a login can bring: each closed with a key, the keys back in the field to fill
 add(function()
 	act('click', middle(chars('logoutButton')), function() return S().showing('login') and keysIn('emailField') end, 10,
@@ -522,6 +566,46 @@ add(function()
 	local id = keysIn('emailField') and 'emailField' or 'passwordField'
 	local before = text(id)
 	act('type', hex('w'), function() return text(id) == before .. 'w' end, 3, "typing works after What's New")
+end)
+
+-- 9. a second login, after the account's VIP ended and the first character took its daily reward (the runner's
+-- "collected"): "No VIP" with Get VIP, the gift only where a reward is left, and the preview saying so
+add(function()
+	request('collected', '', function(ok)
+		check(ok, 'the runner ended the VIP and took the first character\'s daily reward')
+		act('click', middle(part('emailField')), function() return keysIn('emailField') end, 3, 'a click into the e-mail field')
+	end)
+end)
+add(function()
+	act('key', 'ctrl+a', function() return part('emailField'):hasSelection() or text('emailField') == '' end, 3, 'Ctrl+A selects what it holds')
+end)
+add(function()
+	act('type', hex(EMAIL), function() return text('emailField') == EMAIL end, 5, 'the e-mail typed over it')
+end)
+add(function()
+	act('key', 'tab', function() return keysIn('passwordField') end, 3, 'Tab: the password field')
+end)
+add(function()
+	act('key', 'ctrl+a', function() return part('passwordField'):hasSelection() or text('passwordField') == '' end, 3, 'Ctrl+A selects what it holds')
+end)
+add(function()
+	act('typesecret', 'good', function() return text('passwordField') == PASSWORD end, 6, 'the password typed over it')
+end)
+add(function()
+	act('key', 'enter', function() return S().showing('chars') end, 20, 'Enter logs in again')
+end)
+add(function()
+	check(cardText('accountStatus') == 'No VIP' and chars('vipLink'):isVisible() and cardText('vipLink') == 'Get VIP',
+		'the account card says "' .. cardText('accountStatus') .. '" and offers "' .. cardText('vipLink') .. '"')
+	check(rowWidget(1):getChildById('reward') == nil and rowWidget(2):getChildById('reward') ~= nil,
+		'the gift only on the character whose reward is left')
+	check(cardText('previewName') == FIRST and not chars('previewReward'):isVisible(), 'the preview: the first character, no "Daily Reward Ready"')
+	act('key', 'down', function() return cardText('previewName') == SECOND and chars('previewReward'):isVisible() end, 3,
+		'Down: the second character, with "Daily Reward Ready"')
+end)
+addShot('3b-second-login')
+add(function()
+	act('click', middle(chars('logoutButton')), function() return S().showing('login') end, 10, 'Log Out: back to the login screen')
 end)
 
 -- this test never plays: if anything takes a character into the game, it is a failure and the character leaves at once

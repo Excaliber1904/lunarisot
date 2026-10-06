@@ -56,6 +56,8 @@ $icons = [ordered]@{
 	'discord' = @('fab', 0xF392); 'website' = @('fas', 0xF186); 'guides' = @('fas', 0xF518); 'exit' = @('fas', 0xF2F5)
 	# (Log Out on the character list's bar: back to Sign In, an arrow to the left)
 	'logout' = @('fas', 0xF060)
+	# (the character list: a daily reward ready to collect; client chat, 2026-10-05)
+	'gift' = @('fas', 0xF06B)
 }
 
 # --- the page: every part in a cell of its own, 8 px apart; $cells records where to cut

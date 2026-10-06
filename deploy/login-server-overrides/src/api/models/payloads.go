@@ -17,6 +17,9 @@ type RequestPayload struct {
 	// for a token; Token logs in with one instead of the password ("forgettoken" ends the device it belongs to)
 	Remember bool `json:"remember"`
 	Token string `json:"token"`
+	// LunarisOT (client chat, 2026-10-05): "lunaris" from the Lunaris Client, which then gets its own block (Lunaris below);
+	// the Standard Client never sends it, so its answer stays exactly CipSoft's
+	Client string `json:"client"`
 }
 
 type ResponsePayload struct {
@@ -26,6 +29,16 @@ type ResponsePayload struct {
 	Session Session `json:"session"`
 	// LunarisOT: the device's new token (a login that asked to be remembered, or that used a token); never sent empty
 	RememberToken string `json:"remembertoken,omitempty"`
+	// LunarisOT: the Lunaris Client's character list facts (only when it asked: Client "lunaris")
+	Lunaris *LunarisInfo `json:"lunaris,omitempty"`
+}
+
+// LunarisInfo (client chat, 2026-10-05): the account's VIP end, bought on the website (unix seconds, 0 for none: everyone
+// is premium, D5, so the session's premium time says nothing about VIP), and the account's characters whose daily reward
+// can be collected now
+type LunarisInfo struct {
+	VipUntil         uint64   `json:"vipuntil"`
+	DailyRewardReady []string `json:"dailyrewardready"`
 }
 
 type LoginErrorPayload struct {

@@ -16,6 +16,7 @@
 #   clip HEX       the text on the clipboard (the owner's clipboard text is put back at the end)
 #   shot NAME      the window's picture into logs\keys-run\<time>\NAME.png
 #   moving X Y W H how many different pictures that part of the window shows in a second (answered in ack.txt)
+#   collected      the test account's VIP ends and its first character takes its daily reward (for the second login)
 # The test account (id 120, '@keys', two characters) is made for the run with a new random password and removed at the
 # end; nobody's real account or password is used. No game server test runs (no run.ps1); the client stops at the
 # character list.
@@ -258,9 +259,10 @@ $mod = "$client\mods\lunaris_keys_test"
 $clipboard = $null
 $otc = $null
 try {
+	# (10 days of VIP: the character list's "VIP - 10 Days Left"; no daily reward taken yet: a gift on each character)
 	Invoke-Sql "DELETE FROM accounts WHERE id = $accountId; DELETE FROM account_sessions WHERE account_id = $accountId;
-		INSERT INTO accounts (id, name, email, password, type, premdays, lastday, creation, created, email_verified)
-		VALUES ($accountId, 'keystester', '$email', '$hash', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1);
+		INSERT INTO accounts (id, name, email, password, type, premdays, lastday, creation, created, email_verified, vip_until)
+		VALUES ($accountId, 'keystester', '$email', '$hash', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, UNIX_TIMESTAMP() + 10 * 86400);
 		INSERT INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience, lookbody, lookfeet, lookhead, looklegs, looktype, mana, manamax, town_id, conditions, cap, sex, created) VALUES
 		('$($names[0])', 1, $accountId, 20, 1, 185, 185, 98800, 106, 95, 78, 116, 130, 90, 90, 8, '', 470, 1, UNIX_TIMESTAMP()),
 		('$($names[1])', 1, $accountId, 8, 2, 185, 185, 4200, 106, 95, 78, 116, 130, 90, 90, 8, '', 470, 1, UNIX_TIMESTAMP());" | Out-Null
@@ -316,6 +318,18 @@ try {
 					}
 				}
 				'shot' { [LtcRealInput]::Shot($h, "$shots\$arg.png") }
+				'collected' {
+					# the account's VIP ends and the first character takes its daily reward (storage 13412 = the last server save,
+					# as the game sets it: the later of global storage 14110 and today's or yesterday's globalServerSaveTime)
+					$save = [regex]::Match([IO.File]::ReadAllText("$R\server\config.lua"), '(?m)^globalServerSaveTime\s*=\s*"([^"]*)"').Groups[1].Value
+					$hms = @(($save -split ':') | ForEach-Object { [int]$_ }) + @(0, 0, 0)
+					$at = (Get-Date).Date.AddHours($hms[0]).AddMinutes($hms[1]).AddSeconds($hms[2])
+					if ($at -gt (Get-Date)) { $at = $at.AddDays(-1) }
+					$last = [DateTimeOffset]::new($at).ToUnixTimeSeconds()
+					$stored = Invoke-Sql ('SELECT `value` FROM `global_storage` WHERE `key` = ''14110''')
+					if ($stored -match '^\d+$' -and [int64]$stored -gt $last) { $last = [int64]$stored }
+					Invoke-Sql ('INSERT INTO `player_storage` (`player_id`, `key`, `value`) SELECT `id`, 13412, ' + $last + ' FROM `players` WHERE `account_id` = ' + $accountId + ' AND `name` = ''' + $names[0] + ''' ON DUPLICATE KEY UPDATE `value` = ' + $last + '; UPDATE `accounts` SET `vip_until` = 0 WHERE `id` = ' + $accountId + ' AND `email` = ''' + $email + '''') | Out-Null
+				}
 				'moving' {
 					# how many different pictures that part shows in a second (8 looks, 125 ms apart)
 					$v = $arg -split ' '
