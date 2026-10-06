@@ -25,11 +25,18 @@ $old_key = $account_logged->getCustomField("key");
 
 if(isset($_POST['registeraccountsave']) && $_POST['registeraccountsave'] == "1") {
 	if(hash_equals((string)$account_logged->getPassword(), (string)$reg_password)) { // TibiaOT: exact, not loose ==
+		$keyStored = false;
 		if(empty($old_key)) {
-			$show_form = false;
 			$new_rec_key = generateRandomString(10, false, true, true);
+			// TibiaOT (Astra review 03, round 3, B-12): stored only while the account has no key (one conditional update). Two
+			// requests at once both found none, and the first page showed a key the second had already replaced.
+			$storeKey = $db->prepare("UPDATE `accounts` SET `key` = ? WHERE `id` = ? AND `key` = ''");
+			$storeKey->execute([$new_rec_key, (int)$account_logged->getId()]);
+			$keyStored = $storeKey->rowCount() === 1;
+		}
 
-			$account_logged->setCustomField("key", $new_rec_key);
+		if($keyStored) {
+			$show_form = false;
 			$account_logged->logAction('Generated recovery key.');
 			$message = '';
 

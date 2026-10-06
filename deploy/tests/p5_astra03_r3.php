@@ -304,7 +304,7 @@ $heldAt = static function (Browser $page, array $statements, float $timeout = 20
 		}
 		foreach ($live->query("SELECT `INFO` FROM `information_schema`.`PROCESSLIST` WHERE `COMMAND` = 'Query' AND `INFO` IS NOT NULL AND `ID` <> CONNECTION_ID()")->fetchAll(PDO::FETCH_COLUMN) as $info) {
 			foreach ($statements as $start) {
-				if (str_starts_with(ltrim((string)$info), $start)) {
+				if (stripos(ltrim((string)$info), $start) === 0) { // (Eloquent writes lower case)
 					return true;
 				}
 			}
@@ -433,7 +433,7 @@ $other = bin2hex(random_bytes(15));
 $hold->beginTransaction();
 $hold->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ?, `email_next` = ? WHERE `id` = ?')->execute([$other, time(), time() + 600, $bot]);
 $guest->begin('POST', '/account/lost/email/send-code', ['nick' => $character, 'email' => '@bot6', 'csrf_token' => $token]);
-$held = $heldAt($guest, ['UPDATE `accounts`']);
+$held = $heldAt($guest, ['UPDATE `accounts` SET `email_code`']); // the page's own statement (the game updates accounts too)
 $hold->commit();
 $page = $guest->finish();
 $now = $codeRow();
@@ -457,7 +457,7 @@ $token = $admin->token();
 $hold->beginTransaction();
 $hold->prepare('UPDATE `accounts` SET `email_new` = ?, `email_new_time` = ? WHERE `id` = ?')->execute([$e2, time() + 2 * 86400, $bot]);
 $admin->begin('POST', '/account/email', ['changeemailsave' => 1, 'csrf_token' => $token]);
-$held = $heldAt($admin, ['UPDATE `accounts`']);
+$held = $heldAt($admin, ['UPDATE `accounts` SET `email` =', 'UPDATE `accounts` SET `email_new`']); // now / before the fix
 $hold->commit();
 $page = $admin->finish();
 $now = $pendingRow();
@@ -491,7 +491,7 @@ $token = $guest->token();
 $hold->beginTransaction();
 $hold->prepare("UPDATE `accounts` SET `email_code` = '' WHERE `id` = ?")->execute([$bot]); // the other reset took it
 $guest->begin('POST', '/account/lost/email/set-new-password', ['code' => $code, 'character' => $character, 'password' => 'Astra03r3pass', 'password_repeat' => 'Astra03r3pass', 'csrf_token' => $token]);
-$held = $heldAt($guest, ['UPDATE `accounts`']);
+$held = $heldAt($guest, ['UPDATE `accounts` SET `email_code`', 'UPDATE `accounts` SET `password`']); // now / before the fix
 $hold->commit();
 $page = $guest->finish();
 check($passwordNow() === $before && str_contains($page, 'That code is not right, or it has expired.'),
@@ -510,6 +510,25 @@ foreach (['player-sleep' => 'serialized and restored', 'player-full' => 'after a
 	check($out === 'done' && (int)$row['level'] === $levelBefore + 1 && (int)$row['balance'] === $bank && (int)$row['skill_sword'] === $sword,
 		"B-11: a character $what writes its bank and keeps the level the game saved meanwhile ($out; level " . $row['level'] . ', expected ' . ($levelBefore + 1) . ')');
 }
+
+// ---- B-12: the first recovery key: two requests at once, one key, and only that one is shown ----
+$keyNow = static fn(): string => (string)$live->query("SELECT `key` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+$live->prepare("UPDATE `accounts` SET `key` = '' WHERE `id` = ?")->execute([$bot]);
+$token = $admin->token();
+$otherKey = 'OTHERKEY' . random_int(10, 99);
+$hold->beginTransaction();
+$hold->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([$otherKey, $bot]); // the other request's key
+$admin->begin('POST', '/account/register', ['registeraccountsave' => '1', 'reg_password' => $botPassword, 'csrf_token' => $token]);
+$held = $heldAt($admin, ['UPDATE `accounts` SET `key`']);
+$hold->commit();
+$page = $admin->finish();
+check($keyNow() === $otherKey && !str_contains($page, 'Write this key down') && str_contains($page, 'Your account already has a recovery key.'),
+	'B-12: a second request at the same moment shows no key and keeps the first one (' . ($held ? 'it waited' : 'it did not wait') . ($keyNow() === $otherKey ? '' : '; the key was replaced') . ')');
+$live->prepare("UPDATE `accounts` SET `key` = '' WHERE `id` = ?")->execute([$bot]);
+$page = $admin->request('POST', '/account/register', ['registeraccountsave' => '1', 'reg_password' => $botPassword, 'csrf_token' => $admin->token()]);
+$made = $keyNow();
+check(strlen($made) === 10 && str_contains($page, 'Write this key down') && str_contains($page, '<b>' . $made . '</b>'), 'B-12: an account without a key still gets one, and the page shows that key');
+$live->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([(string)$accountRow['key'], $bot]);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
