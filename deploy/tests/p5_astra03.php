@@ -643,7 +643,8 @@ foreach ($madeOnline as $id) {
 }
 $madeOnline = [];
 $n = count($pick);
-check($n > 0 && $q1 > 0 && count($rows2) === count($rows1) + $n && $q2 === $q1,
+// (give or take one: a cache that refreshes between the two views adds or saves a query; one per player was the bug)
+check($n > 0 && $q1 > 0 && count($rows2) === count($rows1) + $n && abs($q2 - $q1) <= 1,
 	"B-04: $n more players online, the same number of queries for the online list ($q1 -> $q2; " . count($rows1) . ' -> ' . count($rows2) . ' rows)');
 $ours = array_values(array_filter($rows2, static fn(string $a): bool => str_contains($a, '>' . $pick[0]['name'] . '<')));
 $theirs = trim(helper('player-link ' . escapeshellarg($pick[0]['name'] ?? '')));

@@ -264,7 +264,7 @@ $heldAt = static function (Browser $page, array $statements, float $timeout = 20
 		}
 		foreach ($live->query("SELECT `INFO` FROM `information_schema`.`PROCESSLIST` WHERE `COMMAND` = 'Query' AND `INFO` IS NOT NULL AND `ID` <> CONNECTION_ID()")->fetchAll(PDO::FETCH_COLUMN) as $info) {
 			foreach ($statements as $start) {
-				if (str_starts_with(ltrim((string)$info), $start)) {
+				if (stripos(ltrim((string)$info), $start) === 0) { // (Eloquent writes lower case)
 					return true;
 				}
 			}
@@ -306,7 +306,7 @@ $token = $player->token('/account/manage');
 $hold->beginTransaction();
 $hold->exec("UPDATE `players` SET `balance` = 0 WHERE `id` = $probeId"); // the game's logout save: the gold now in the backpack
 $player->begin('POST', '/guilds?' . http_build_query(['action' => 'accept_invite', 'guild' => $guildName]), ['todo' => 'save', 'name' => $probeName, 'csrf_token' => $token]);
-$held = $heldAt($player, ['INSERT INTO `guild_membership`', 'UPDATE `players`']);
+$held = $heldAt($player, ['INSERT INTO `guild_membership`']); // the page's own statement (the game updates players too)
 $hold->commit();
 $page = $player->finish();
 $bank = (int)$live->query("SELECT `balance` FROM `players` WHERE `id` = $probeId")->fetchColumn();
@@ -330,7 +330,7 @@ $p1 = sha1('Astra03r2-' . bin2hex(random_bytes(6)));
 $hold->beginTransaction();
 $hold->prepare('UPDATE `accounts` SET `password` = ? WHERE `id` = ?')->execute([$p1, $bot]); // another session's new password
 $player->begin('POST', '/account/email', ['changeemailsave' => 1, 'csrf_token' => $token]);
-$held = $heldAt($player, ['UPDATE `accounts`']);
+$held = $heldAt($player, ['UPDATE `accounts` SET `email` =', 'UPDATE `accounts` SET `email_new`']); // the page's own statements
 $hold->commit();
 $page = $player->finish();
 $row = $live->query("SELECT `email`, `password` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
