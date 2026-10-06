@@ -233,10 +233,10 @@ $random = static function (): string {
 };
 $copyColumns = (string)$live->query("SELECT GROUP_CONCAT(CONCAT('`', `COLUMN_NAME`, '`') ORDER BY `ORDINAL_POSITION`) FROM `information_schema`.`COLUMNS`
 	WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = 'players' AND `COLUMN_NAME` NOT IN ('id', 'name')")->fetchColumn();
-/** A copy of Bot Tester 6 on its account with a name the website's pages take (letters and spaces); never online. */
-$probe = static function (?PDO $on = null) use ($live, $charId, $copyColumns, $random, &$probes): array {
+/** A copy of Bot Tester 6 (or $from) on its account with a name the website's pages take (letters and spaces); never online. */
+$probe = static function (?PDO $on = null, ?int $from = null) use ($live, $charId, $copyColumns, $random, &$probes): array {
 	$name = 'Astra Probe ' . $random();
-	($on ?? $live)->prepare("INSERT INTO `players` (`name`, $copyColumns) SELECT ?, $copyColumns FROM `players` WHERE `id` = ?")->execute([$name, $charId]);
+	($on ?? $live)->prepare("INSERT INTO `players` (`name`, $copyColumns) SELECT ?, $copyColumns FROM `players` WHERE `id` = ?")->execute([$name, $from ?? $charId]);
 	$id = (int)($on ?? $live)->lastInsertId();
 	$probes[] = $id;
 	return [$id, $name];
@@ -352,6 +352,30 @@ $admin->request('POST', '/account/characters/create', ['name' => 'Astra Probe ' 
 $made = (int)$live->query("SELECT COUNT(*) FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'")->fetchColumn();
 check($made === 1 && $count() === 2, 'A-12: with room on the account, a creation still works (and the lock is free again)');
 $live->exec("DELETE FROM `players` WHERE `account_id` = $bot AND `name` LIKE 'Astra Probe %'");
+
+// ---- A-10: a player's guild cleanup touches only guilds the player's own characters founded ----
+// Two guilds whose leader is not in them (as while a guild is being founded): one of another account's character, one
+// of the player's own. (Only the owner's cleanup goes through every guild; not run here: it is site-wide.)
+[$foreignOwner] = $probe(null, $leaderId);
+[$ownOwner] = $probe();
+$brokenGuild = static function (int $owner) use ($live, $random): int {
+	$live->prepare('INSERT INTO `guilds` (`name`, `ownerid`, `creationdata`) VALUES (?, ?, ?)')->execute(['Astra Probe ' . $random(), $owner, time()]);
+	return (int)$live->lastInsertId();
+};
+$foreignGuild = $brokenGuild($foreignOwner);
+$ownGuild = $brokenGuild($ownOwner);
+register_shutdown_function(static function () use ($live, $foreignGuild, $ownGuild): void {
+	foreach ([$foreignGuild, $ownGuild] as $gid) {
+		foreach (['guild_invites', 'guild_membership', 'guild_ranks'] as $table) {
+			$live->exec("DELETE FROM `$table` WHERE `guild_id` = $gid");
+		}
+		$live->exec("DELETE FROM `guilds` WHERE `id` = $gid");
+	}
+});
+$guildExists = static fn(int $gid): bool => (bool)$live->query("SELECT 1 FROM `guilds` WHERE `id` = $gid")->fetchColumn();
+$page = $admin->request('GET', '/guilds?action=cleanup_guilds'); // Bot Tester 6, a player
+check($guildExists($foreignGuild), "A-10: a player's guild cleanup leaves another account's guild alone (its leader not in it, as while it is being founded)");
+check(!$guildExists($ownGuild) && str_contains($page, 'Deleted guilds'), "A-10: ... and still removes a broken guild of the player's own character");
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

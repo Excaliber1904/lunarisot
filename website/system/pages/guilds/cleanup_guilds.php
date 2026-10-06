@@ -19,8 +19,31 @@ if(!$logged)
 	return;
 }
 
-$guilds_list = new OTS_Guilds_List();
-$guilds_list->init();
+// TibiaOT (Astra review 03, round 3, A-10): a player cleans up only guilds one of their own characters founded (as
+// cleanup_players does for characters); every guild on the site only the owner (Super Admin). Any logged-in player
+// deleted every guild whose leader was not in it at that moment, one being founded that very second included, and each
+// view went through every guild.
+if(superAdmin()) {
+	$guilds_list = new OTS_Guilds_List();
+	$guilds_list->init();
+}
+else {
+	$guilds_list = [];
+	$own = [];
+	foreach($account_logged->getPlayersList(true) as $own_player) {
+		$own[] = (int)$own_player->getId();
+	}
+	$ownerColumn = $db->hasColumn('guilds', 'owner_id') ? 'owner_id' : 'ownerid';
+	if(!empty($own)) {
+		foreach($db->query('SELECT `id` FROM `guilds` WHERE `' . $ownerColumn . '` IN (' . implode(',', $own) . ')')->fetchAll(PDO::FETCH_COLUMN) as $own_guild_id) {
+			$own_guild = new OTS_Guild();
+			$own_guild->load((int)$own_guild_id);
+			if($own_guild->isLoaded()) {
+				$guilds_list[] = $own_guild;
+			}
+		}
+	}
+}
 if(count($guilds_list) > 0)
 {
 	/**
