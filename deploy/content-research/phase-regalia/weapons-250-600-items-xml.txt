@@ -1,0 +1,149 @@
+Weapons level 250-600 in our items.xml (server/data/items/items.xml), read 2026-10-05 by the C2 map chat. Columns: level, weapon type, name, vocation, imbuement slots, attributes. Note: the Soul and Sanguine weapons still carry their pre-15.10 values here (skill +5, crit, leech); 15.11 values: tibia-top-sets.txt section 1.1.
+
+250 axe       umbral master chopper        Knight         imb2 attack=54 defense=34 skillaxe=3 slottype=two-handed
+250 axe       umbral master axe            Knight         imb1 attack=53 defense=30 skillaxe=1
+270 axe       gilded eldritch greataxe     Knight         imb2 attack=56 defense=33 skillaxe=3 slottype=two-handed
+270 axe       lion axe                     Knight         imb2 attack=8 defense=31 el-earth=44 skillaxe=3
+270 axe       eldritch greataxe            Knight         imb2 attack=56 defense=33 skillaxe=3 slottype=two-handed
+300 axe       siphoning inferniarch battleaxe Knight         imb1 attack=8 defense=31 el-fire=44 skillaxe=3 manaleechamount=1000
+300 axe       rending inferniarch greataxe Knight         imb1 attack=8 defense=33 el-fire=48 skillaxe=4 slottype=two-handed criticalhitchance=1000 criticalhitdamage=5800
+300 axe       falcon battleaxe             Knight         imb2 attack=10 defense=33 el-energy=47 skillaxe=4 slottype=two-handed abs-energy=12
+300 axe       siphoning inferniarch greataxe Knight         imb1 attack=8 defense=33 el-fire=48 skillaxe=4 slottype=two-handed manaleechamount=1000
+300 axe       draining inferniarch greataxe Knight         imb1 attack=8 defense=33 el-fire=48 skillaxe=4 slottype=two-handed lifeleechamount=2900
+300 axe       naga axe                     Knight         imb2 attack=8 defense=31 el-energy=44 skillaxe=3
+300 axe       inferniarch battleaxe        Knight         imb2 attack=8 defense=31 el-fire=44 skillaxe=3
+300 axe       draining inferniarch battleaxe Knight         imb1 attack=8 defense=31 el-fire=44 skillaxe=3 lifeleechamount=2900
+300 axe       inferniarch greataxe         Knight         imb2 attack=8 defense=33 el-fire=48 skillaxe=4 slottype=two-handed
+300 axe       rending inferniarch battleaxe Knight         imb1 attack=8 defense=31 el-fire=44 skillaxe=3 criticalhitchance=1000 criticalhitdamage=5800
+330 axe       amber axe                    Knight         imb2 defense=32 el-ice=46 skillaxe=4
+330 axe       amber greataxe               Knight         imb2 defense=34 el-earth=50 skillaxe=4 slottype=two-handed
+400 axe       soulbiter                    Knight         imb2 attack=7 defense=32 el-death=45 skillaxe=5 lifeleechamount=500 manaleechamount=300
+400 axe       souleater                    Knight         imb3 attack=10 defense=34 el-ice=47 skillaxe=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1000
+600 axe       grand sanguine battleaxe     Knight         imb3 attack=8 defense=35 el-death=50 skillaxe=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1200
+600 axe       sanguine hatchet             Knight         imb2 attack=8 defense=32 el-fire=46 skillaxe=5 lifeleechamount=600 manaleechamount=300
+600 axe       sanguine battleaxe           Knight         imb3 attack=8 defense=35 el-death=50 skillaxe=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1200
+600 axe       grand sanguine hatchet       Knight         imb2 attack=8 defense=32 el-fire=46 skillaxe=5 lifeleechamount=600 manaleechamount=300
+250 club      umbral master hammer         Knight         imb2 attack=55 defense=34 skillclub=3 slottype=two-handed
+250 club      umbral master mace           Knight         imb1 attack=52 defense=30 skillclub=1
+270 club      gilded eldritch warmace      Knight         imb2 attack=6 defense=33 el-fire=50 skillclub=3 slottype=two-handed
+270 club      eldritch warmace             Knight         imb2 attack=6 defense=33 el-fire=50 skillclub=3 slottype=two-handed
+270 club      lion hammer                  Knight         imb2 attack=8 defense=31 el-earth=44 skillclub=3
+300 club      naga club                    Knight         imb2 attack=52 defense=31 skillclub=3
+300 club      inferniarch flail            Knight         imb2 attack=8 defense=31 el-death=44 skillclub=3
+300 club      falcon mace                  Knight         imb2 attack=11 defense=33 el-energy=41 skillclub=3 abs-energy=7
+300 club      inferniarch warhammer        Knight         imb2 attack=8 defense=33 el-ice=48 skillclub=4 slottype=two-handed
+300 club      rending inferniarch flail    Knight         imb1 attack=8 defense=31 el-death=44 skillclub=3 criticalhitchance=1000 criticalhitdamage=5800
+300 club      draining inferniarch warhammer Knight         imb1 attack=8 defense=33 el-ice=48 skillclub=4 slottype=two-handed lifeleechamount=2900
+300 club      siphoning inferniarch flail  Knight         imb1 attack=8 defense=31 el-death=44 skillclub=3 manaleechamount=1000
+300 club      siphoning inferniarch warhammer Knight         imb1 attack=8 defense=33 el-ice=48 skillclub=4 slottype=two-handed manaleechamount=1000
+300 club      draining inferniarch flail   Knight         imb1 attack=8 defense=31 el-death=44 skillclub=3 lifeleechamount=2900
+300 club      rending inferniarch warhammer Knight         imb1 attack=8 defense=33 el-ice=48 skillclub=4 slottype=two-handed criticalhitchance=1000 criticalhitdamage=5800
+330 club      amber cudgel                 Knight         imb2 defense=32 el-fire=46 skillclub=4
+330 club      amber bludgeon               Knight         imb2 defense=34 el-death=50 skillclub=4 slottype=two-handed
+400 club      soulcrusher                  Knight         imb2 attack=6 defense=33 el-ice=46 skillclub=5 lifeleechamount=500 manaleechamount=300
+400 club      soulmaimer                   Knight         imb3 attack=10 defense=35 el-energy=47 skillclub=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1000
+600 club      sanguine bludgeon            Knight         imb3 attack=8 defense=35 el-earth=50 skillclub=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1200
+600 club      grand sanguine bludgeon      Knight         imb3 attack=8 defense=35 el-earth=50 skillclub=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1200
+600 club      sanguine cudgel              Knight         imb2 attack=8 defense=32 el-death=46 skillclub=5 lifeleechamount=600 manaleechamount=300
+600 club      grand sanguine cudgel        Knight         imb2 attack=8 defense=32 el-death=46 skillclub=5 lifeleechamount=600 manaleechamount=300
+250 distance  umbral master bow            Paladin        imb2 attack=6 skilldist=3 range=7 hitchance=5 slottype=two-handed
+250 distance  bow of cataclysm             Paladin        imb3 attack=6 skilldist=2 range=6 hitchance=4 slottype=two-handed abs-death=4
+250 distance  umbral master crossbow       Paladin        imb2 attack=9 skilldist=3 range=5 hitchance=4 slottype=two-handed
+250 distance  eldritch bow                 Paladin        imb3 attack=6 skilldist=2 range=6 hitchance=6 slottype=two-handed
+250 distance  gilded eldritch bow          Paladin        imb3 attack=6 skilldist=2 range=6 hitchance=6 slottype=two-handed
+270 distance  lion longbow                 Paladin        imb3 attack=6 skilldist=2 range=6 hitchance=6 slottype=two-handed abs-ice=5
+300 distance  inferniarch arbalest         Paladin        imb3 attack=8 skilldist=2 range=8 hitchance=6 slottype=two-handed abs-ice=4
+300 distance  naga crossbow                Paladin        imb3 attack=8 skilldist=2 range=6 hitchance=6 slottype=two-handed
+300 distance  inferniarch bow              Paladin        imb3 attack=7 skilldist=2 range=6 hitchance=5 slottype=two-handed abs-earth=5
+300 distance  falcon bow                   Paladin        imb3 attack=7 skilldist=2 range=6 hitchance=5 slottype=two-handed abs-fire=5
+300 distance  siphoning inferniarch arbalest Paladin        imb3 attack=8 skilldist=2 range=6 hitchance=6 slottype=two-handed abs-ice=4 manaleechamount=1000
+300 distance  draining inferniarch arbalest Paladin        imb2 attack=8 skilldist=2 range=6 hitchance=6 slottype=two-handed abs-ice=4 lifeleechamount=2900
+300 distance  siphoning inferniarch bow    Paladin        imb2 attack=7 skilldist=2 range=6 hitchance=5 slottype=two-handed abs-earth=5 manaleechamount=1000
+300 distance  draining inferniarch bow     Paladin        imb3 attack=7 skilldist=2 range=6 hitchance=5 slottype=two-handed abs-earth=5 lifeleechamount=2900
+300 distance  rending inferniarch arbalest Paladin        imb3 attack=8 skilldist=2 range=6 hitchance=6 slottype=two-handed abs-ice=4 criticalhitchance=1000 criticalhitdamage=5800
+300 distance  rending inferniarch bow      Paladin        imb2 attack=7 skilldist=2 range=6 hitchance=5 slottype=two-handed abs-earth=5 criticalhitchance=1000 criticalhitdamage=5800
+330 distance  amber bow                    Paladin        imb3 attack=7 skilldist=3 range=6 hitchance=6 slottype=two-handed abs-energy=5
+330 distance  amber crossbow               Paladin        imb3 attack=8 skilldist=3 range=6 hitchance=7 slottype=two-handed abs-energy=5
+400 distance  soulpiercer                  Paladin        imb3 attack=9 skilldist=4 range=6 hitchance=6 slottype=two-handed abs-death=7 criticalhitdamage=1000
+400 distance  soulbleeder                  Paladin        imb3 attack=8 skilldist=4 range=6 hitchance=5 slottype=two-handed abs-holy=7 criticalhitchance=1000 criticalhitdamage=1000
+600 distance  grand sanguine crossbow      Paladin        imb3 attack=10 skilldist=4 range=6 hitchance=7 slottype=two-handed abs-fire=6 criticalhitchance=1000 criticalhitdamage=1200
+600 distance  sanguine bow                 Paladin        imb3 attack=9 skilldist=4 range=6 hitchance=6 slottype=two-handed abs-earth=6 criticalhitchance=1000 criticalhitdamage=1200
+600 distance  sanguine crossbow            Paladin        imb3 attack=10 skilldist=4 range=6 hitchance=7 slottype=two-handed abs-fire=6 criticalhitchance=1000 criticalhitdamage=1200
+600 distance  grand sanguine bow           Paladin        imb3 attack=9 skilldist=4 range=6 hitchance=6 slottype=two-handed abs-earth=6 criticalhitchance=1000 criticalhitdamage=1200
+250 fist      umbral master katar          Monk           imb2 attack=43 defense=18 skillfist=3 slottype=dualwielding
+250 fist      cobra bo                     Monk           imb2 attack=44 defense=20 skillfist=4 slottype=two-handed lifeleechamount=1400
+250 fist      gilded eldritch crescent moon spade Monk           imb2 attack=44 defense=20 skillfist=2 magiclevelpoints=2 slottype=two-handed
+250 fist      eldritch crescent moon spade Monk           imb2 attack=44 defense=20 skillfist=2 magiclevelpoints=2 slottype=two-handed
+270 fist      lion claws                   Monk           imb2 attack=45 defense=19 skillfist=4 slottype=dualwielding criticalhitchance=1000 criticalhitdamage=2900
+300 fist      inferniarch claws            Monk           imb2 attack=45 defense=21 skillfist=4 slottype=dualwielding
+300 fist      draining inferniarch claws   Monk           imb1 attack=45 defense=21 skillfist=4 slottype=dualwielding lifeleechamount=2900
+300 fist      falcon sai                   Monk           imb2 attack=45 defense=20 skillfist=4 slottype=dualwielding lifeleechamount=1400
+300 fist      naga katar                   Monk           imb2 attack=44 defense=21 skillfist=3 magiclevelpoints=1 slottype=dualwielding
+300 fist      siphoning inferniarch claws  Monk           imb1 attack=45 defense=21 skillfist=4 slottype=dualwielding manaleechamount=1000
+330 fist      amber kusarigama             Monk           imb2 attack=46 defense=20 skillfist=5 magiclevelpoints=1 slottype=two-handed
+330 fist      rending inferniarch claws    Monk           imb1 attack=45 defense=21 skillfist=4 slottype=dualwielding criticalhitchance=1000 criticalhitdamage=5800
+400 fist      soulkamas                    Monk           imb3 attack=46 defense=21 skillfist=5 magiclevelpoints=1 slottype=dualwielding criticalhitchance=1000 criticalhitdamage=1000
+600 fist      grand sanguine claws         Monk           imb3 attack=47 defense=21 skillfist=5 magiclevelpoints=2 slottype=dualwielding criticalhitchance=1000 criticalhitdamage=1200
+600 fist      sanguine claws               Monk           imb3 attack=47 defense=21 skillfist=5 magiclevelpoints=2 slottype=dualwielding criticalhitchance=1000 criticalhitdamage=1200
+250 shield    alchemist's notepad          Sorcerer       imb1 defense=20 magiclevelpoints=2 abs-death=5
+250 shield    lion shield                  Knight         imb1 defense=39 abs-physical=7
+270 shield    eldritch shield              Knight         imb1 defense=39 abs-physical=4
+300 shield    falcon shield                Knight         imb1 defense=39 abs-physical=6 abs-fire=10
+300 shield    falcon escutcheon            Knight         imb1 defense=40 abs-physical=7 abs-fire=15
+400 shield    soulbastion                  Knight         imb1 defense=42 abs-physical=10 abs-death=10
+250 spellbook umbral master spellbook      Sorcerer       imb1 defense=20 magiclevelpoints=4 abs-fire=5 abs-ice=5 abs-energy=5
+300 spellbook eldritch folio               Sorcerer       imb1 defense=21 magiclevelpoints=4
+300 spellbook eldritch tome                Druid          imb1 defense=21 magiclevelpoints=4 abs-fire=6
+400 spellbook arboreal tome                Druid          imb1 defense=22 magiclevelpoints=5 abs-physical=4 abs-energy=6
+400 spellbook arcanomancer folio           Sorcerer       imb1 defense=22 magiclevelpoints=5 abs-physical=3 abs-fire=8
+250 sword     tagralt blade                Knight         imb2 attack=7 defense=32 el-earth=49 skillsword=3 slottype=two-handed
+250 sword     umbral master slayer         Knight         imb2 attack=54 defense=35 skillsword=3 slottype=two-handed
+250 sword     umbral masterblade           Knight         imb1 attack=52 defense=31 skillsword=1
+250 sword     gnome sword                  Knight         imb2 attack=10 defense=29 el-energy=42 skillsword=2 abs-energy=6
+270 sword     gilded eldritch claymore     Knight         imb2 attack=6 defense=33 el-fire=50 skillsword=3 slottype=two-handed
+270 sword     lion longsword               Knight         imb2 attack=8 defense=31 el-earth=44 skillsword=3
+270 sword     eldritch claymore            Knight         imb2 attack=6 defense=33 el-fire=50 skillsword=3 slottype=two-handed
+300 sword     draining inferniarch slayer  Knight         imb1 attack=8 defense=33 el-energy=48 skillsword=4 slottype=two-handed lifeleechamount=2900
+300 sword     naga sword                   Knight         imb2 attack=8 defense=31 el-ice=44 skillsword=3
+300 sword     siphoning inferniarch slayer Knight         imb1 attack=8 defense=33 el-energy=48 skillsword=4 slottype=two-handed manaleechamount=1000
+300 sword     draining inferniarch blade   Knight         imb1 attack=8 defense=31 el-fire=44 skillsword=3 lifeleechamount=2900
+300 sword     siphoning inferniarch blade  Knight         imb1 attack=8 defense=31 el-fire=44 skillsword=3 manaleechamount=1000
+300 sword     rending inferniarch blade    Knight         imb1 attack=8 defense=31 el-fire=44 skillsword=3 criticalhitchance=1000 criticalhitdamage=5800
+300 sword     rending inferniarch slayer   Knight         imb1 attack=8 defense=33 el-energy=48 skillsword=4 slottype=two-handed criticalhitchance=1000 criticalhitdamage=5800
+300 sword     inferniarch blade            Knight         imb2 attack=8 defense=31 el-fire=44 skillsword=3
+300 sword     inferniarch slayer           Knight         imb2 attack=8 defense=33 el-energy=48 skillsword=4 slottype=two-handed
+300 sword     falcon longsword             Knight         imb2 attack=56 defense=34 skillsword=4 slottype=two-handed
+330 sword     amber sabre                  Knight         imb2 defense=32 el-energy=46 skillsword=4
+330 sword     amber slayer                 Knight         imb2 defense=34 el-death=50 skillsword=4 slottype=two-handed
+400 sword     soulshredder                 Knight         imb3 attack=10 defense=35 el-ice=47 skillsword=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1000
+400 sword     soulcutter                   Knight         imb2 attack=7 defense=32 el-death=45 skillsword=5 lifeleechamount=500 manaleechamount=300
+600 sword     sanguine razor               Knight         imb3 attack=8 defense=35 el-energy=50 skillsword=5 slottype=two-handed criticalhitdamage=1000
+600 sword     grand sanguine blade         Knight         imb2 attack=8 defense=32 el-fire=46 skillsword=5 lifeleechamount=600 manaleechamount=300
+600 sword     sanguine blade               Knight         imb2 attack=8 defense=32 el-fire=46 skillsword=5 lifeleechamount=600 manaleechamount=300
+600 sword     grand sanguine razor         Knight         imb3 attack=8 defense=35 el-energy=50 skillsword=5 slottype=two-handed criticalhitchance=1000 criticalhitdamage=1200
+250 wand      eldritch wand                Sorcerer       imb2 magiclevelpoints=2 abs-energy=4
+250 wand      gilded eldritch rod          Druid          imb2 magiclevelpoints=2 range=4
+250 wand      eldritch rod                 Druid          imb2 magiclevelpoints=2 range=4
+250 wand      gilded eldritch wand         Sorcerer       imb2 magiclevelpoints=2 abs-energy=4
+250 wand      naga rod                     Druid          imb2 magiclevelpoints=2 range=5 abs-fire=4
+250 wand      naga wand                    Sorcerer       imb2 magiclevelpoints=2 range=6 abs-ice=4
+270 wand      cobra wand                   Sorcerer       imb2 magiclevelpoints=2 range=4 criticalhitchance=1000 criticalhitdamage=3500
+270 wand      lion rod                     Druid          imb2 magiclevelpoints=2 range=5 criticalhitchance=1000 criticalhitdamage=3500
+300 wand      falcon rod                   Druid          imb2 magiclevelpoints=3 range=5 abs-energy=8
+300 wand      falcon wand                  Sorcerer       imb2 magiclevelpoints=3 range=5 abs-fire=8
+300 wand      siphoning inferniarch rod    Druid          imb1 magiclevelpoints=3 range=5 abs-death=5 manaleechamount=1000
+300 wand      rending inferniarch wand     Sorcerer       imb1 magiclevelpoints=3 range=5 abs-earth=5 criticalhitchance=1000 criticalhitdamage=5800
+300 wand      inferniarch rod              Druid          imb2 magiclevelpoints=3 range=5 abs-death=5
+300 wand      inferniarch wand             Sorcerer       imb2 magiclevelpoints=3 range=5 abs-earth=5
+300 wand      draining inferniarch wand    Sorcerer       imb1 magiclevelpoints=3 range=5 abs-earth=5 lifeleechamount=2900
+300 wand      draining inferniarch rod     Druid          imb1 magiclevelpoints=3 range=5 abs-death=5 lifeleechamount=2900
+300 wand      rending inferniarch rod      Druid          imb1 magiclevelpoints=3 range=5 abs-death=5 criticalhitchance=1000 criticalhitdamage=5800
+300 wand      siphoning inferniarch wand   Sorcerer       imb1 magiclevelpoints=3 range=5 abs-earth=5 manaleechamount=1000
+330 wand      amber wand                   Sorcerer       imb2 magiclevelpoints=3 range=5 abs-ice=6
+330 wand      amber rod                    Druid          imb2 magiclevelpoints=3 range=5 abs-fire=6
+400 wand      soulhexer                    Druid          imb2 magiclevelpoints=5 range=6 abs-ice=12 lifeleechamount=500 manaleechamount=300
+400 wand      soultainter                  Sorcerer       imb2 magiclevelpoints=5 range=6 abs-death=12 criticalhitdamage=1000
+600 wand      sanguine rod                 Druid          imb2 magiclevelpoints=5 range=6 abs-death=7 criticalhitchance=1000 criticalhitdamage=500 lifeleechamount=600 manaleechamount=300
+600 wand      grand sanguine coil          Sorcerer       imb2 magiclevelpoints=5 range=6 abs-earth=7 criticalhitchance=1000 criticalhitdamage=1200 lifeleechamount=200 manaleechamount=100
+600 wand      sanguine coil                Sorcerer       imb2 magiclevelpoints=5 range=6 abs-earth=7 criticalhitchance=1000 criticalhitdamage=1200 lifeleechamount=200 manaleechamount=100
+600 wand      grand sanguine rod           Druid          imb2 magiclevelpoints=5 range=6 abs-death=7 criticalhitchance=1000 criticalhitdamage=500 lifeleechamount=600 manaleechamount=300

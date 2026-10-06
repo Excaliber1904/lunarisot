@@ -12,7 +12,7 @@ Owner's key considerations for both: **stability, accuracy, quality, player imme
 
 How to use it: every quest or content chat reads this file first, then the quest register
 (`deploy/quests/QUEST-REGISTER.md`), then the research files it needs (`deploy/content-research/`, index in
-section 14). **The chats, their order, efforts and ready prompts: `deploy/quest-chats/README.md` (the board).** Decisions are D-QC1..D-QC26 (section 13); until the owner confirms them, they are recommendations.
+section 14). **The chats, their order, efforts and ready prompts: `deploy/quest-chats/README.md` (the board).** Decisions are D-QC1..D-QC28 (section 13); until the owner confirms them, they are recommendations.
 
 ---
 
@@ -457,6 +457,16 @@ Real-Tibia restoration continues every week beside this (Track A P2/P3), and bot
   creatures keep existing looks (above).
 - Bosses use `BossLever` (cooldown 20 h, finales 44 h to 14 days), reward chests, and real mechanics (phases, adds,
   positioning), never just a bigger health bar.
+- **Chase items of our own** (owner D-QC28, 2026-10-05: "I'd also like the boss to drop in highest rarity drop rate 1
+  piece of a new armor set ... in our identity ... animated ... a special perk to each armor piece"): the exception to
+  "loot from existing item ids" above and to 5.5's "custom-named items use base objects with no Market entry". The
+  first is **the Phase Regalia** (`deploy/quests/phase-regalia.md`, approved 2026-10-06): 26 animated level-300 pieces
+  (helmet, armor and legs per vocation, one moon phase each, and every vocation's weapon types: owner, the same day),
+  each with a perk, Antirra Grayhound's rarest reward (rolled by our own code with a personal chance that grows),
+  tradeable, never in the Store. **For this set the owner also made an exception to D-QC8** ("tradeable gear one step
+  below the ceiling"): its numbers sit between the level-300 and level-400 pieces, never above the 400 pieces. New
+  objects go through the boss sprite pipeline (D-QC27: both clients and the server's `appearances.dat`, the owner
+  approves the art); built by C4 and S2 (`deploy/quest-chats/`).
 
 ---
 
@@ -692,7 +702,7 @@ lanes finish about two batches a day.
 
 ---
 
-## 13. Decisions for the Owner (D-QC1..D-QC26)
+## 13. Decisions for the Owner (D-QC1..D-QC28)
 
 Recommended options first. 🛑 = needs your answer before the chat that depends on it.
 
@@ -705,6 +715,7 @@ Recommended options first. 🛑 = needs your answer before the chat that depends
 | D-QC5 | Missing real areas | Cut them from Crystal Server's map where complete and compatible, verified square by square; otherwise rebuild by hand or defer |
 | D-QC6 | Custom sprites/outfits | **Confirmed (owner, 2026-10-05):** not now except bosses (D-QC27); other custom sprites yes in the future (decide later about a pixel artist for exclusive outfits/mounts; needs modified assets in both clients and an update path) |
 | D-QC27 | Custom boss sprites | **Owner, 2026-10-05:** every LunarisOT boss gets its own sprite at real Tibia boss standard; AI-generated drafts cleaned by hand, owner approves each; shipped in both clients with Bestiary/Bosstiary data (plan 5.6; pipeline row in the tracker) |
+| D-QC28 | Chase items of our own | **Owner, 2026-10-05:** a LunarisOT boss may drop new top-tier items of our own, animated, in our identity, each with a perk (the first: the Phase Regalia, Antirra's rarest reward; plan 5.6, `deploy/quests/phase-regalia.md`, tracker D84). **Owner, 2026-10-06:** its details as the plan's R1-R8; the pieces drop directly and are tradeable, with numbers between the level-300 and level-400 pieces (an exception to D-QC8 for this set) |
 | D-QC7 | Custom creatures | Existing looks, new names and stats; no new Bestiary/Bosstiary entries. **Owner, 2026-10-05:** they must look different from the usual creatures so a mission of ours feels unique (own outfit colours/addons, rarely seen looks, item looks, mounts, effects; section 5.6) |
 | D-QC8 | Rewards policy | Earned only; never above real best-in-slot; no coin-only cosmetics or real quests' rewards; gold capped and once per account |
 | D-QC9 🛑 | Flagship story | "The Almanac of the Dark Orders" (130-250, Drefia, sequel to An Ancient Feud) first; "The Silent Totem" (60-160, Carlin) in January |

@@ -37,6 +37,8 @@ is fine.
 | C2 | Map the Almanac's crypt (first custom map file) + screenshots | [C2-ALMANAC-MAP.md](C2-ALMANAC-MAP.md) | B | max | little | 8-12 h |
 | C3 | Build and test the Almanac | [C3-ALMANAC-BUILD.md](C3-ALMANAC-BUILD.md) | B | extra | heavy | 25-35 h |
 | S1 | The boss sprite pipeline (D-QC27) and Antirra Grayhound's look, research first (real bosses, other servers, the client's formats, the tools) | [S1-BOSS-SPRITES.md](S1-BOSS-SPRITES.md) | B | max | little | 12-20 h |
+| C4 | Build and test the Phase Regalia: 26 moon pieces (helmet, armor and legs per vocation, and every vocation's weapon types), their perks, and the drop, Antirra's rarest reward (plan `deploy/quests/phase-regalia.md`, approved, D84) | [C4-PHASE-REGALIA.md](C4-PHASE-REGALIA.md) | B | extra | medium | 20-30 h |
+| S2 | The Phase Regalia's 26 animated pictures in both clients and the server's item data (placeholders first, for C4; armor before weapons) | [S2-PHASE-REGALIA-ART.md](S2-PHASE-REGALIA-ART.md) | B | max | little | 30-40 h |
 | Lanes | The two quest lanes: one reusable kickoff per lane, each chat takes its lane's next batch | [LANES.md](LANES.md) | A | per batch | heavy | (the batches) |
 | P0-* | 18 real-quest batches before the beta | [batches/](batches/) | A | extra or max (per batch) | heavy | 184 h total |
 | P1-* | 16 real-quest batches before the launch | [batches/](batches/) | A | extra or max | heavy | 209 h total |
@@ -63,7 +65,7 @@ marked **alone**.
 | 1 | Mon 5 - Wed 7 Oct | **Q0** and **C1**, side by side (beside the game content and client launch chats) | Q0 builds what every other chat needs; C1 is desk work and takes the longest to approve |
 | 2 | Thu 8 Oct | **P0-E alone** among the quest chats (the bug sweep touches every Quest Log catalog); **C2** beside it (desk) | P0-E fixes the creatures and Quest Log states the later batches would trip on |
 | 3 | Fri 9 - Mon 12 Oct | **Two quest lanes:** P0-A2, P0-C1, P0-D, P0-G (lane 1) and P0-B, P0-C2, P0-F (lane 2), started from [LANES.md](LANES.md)'s two kickoffs; **C3** starts when C2 is done; **S1** (the boss sprites) beside C3 | The P0 critical path: new players, the Monk path, djinns, travel, Kilmaresh, Roshamuul |
-| 4 | Tue 13 - Sat 17 Oct | Two lanes: P0-A1 (after the Isle of Destiny build), P0-H1, P0-H2, P0-J1, P0-J2, P0-K, P0-L1, P0-L2, P0-M, P0-N; **C3** continues; **M1** beside them | The P0 endgame verifies |
+| 4 | Tue 13 - Sat 17 Oct | Two lanes: P0-A1 (after the Isle of Destiny build), P0-H1, P0-H2, P0-J1, P0-J2, P0-K, P0-L1, P0-L2, P0-M, P0-N; **C3** continues; **M1** beside them; **C4** (the Phase Regalia, its plan approved 2026-10-06) beside C3; **S2** once S1's phase 2 is done | The P0 endgame verifies; the moon set's perks, drop and tests need no art (stand-in ids), its items wait for S2's placeholders |
 | 5 | 18 Oct - 1 Nov | Two lanes: P1-A1, P1-A2, P1-B1, P1-C, then P1-B2, P1-D, P1-E, P1-F1; **X1**; **W1 stage A** by Sat 31 Oct; the VPS deploy chat that week | Hall of Fame classics first, then the addon quests; the teaser for the announcement on Tue 3 Nov |
 | 6 | 2 - 8 Nov | Two lanes: P1-F2, P1-F3, P1-F4, P1-G1, P1-G2; buffer for anything that slipped | Mid-level classics |
 | 7 | Mon 9 - Fri 13 Nov | **R1 alone** (Mon-Wed), then P1-H, P1-I, P1-J; **W1 stage B** by Fri 13 | Beta readiness; the full pages |
@@ -90,7 +92,8 @@ cuts, then P1 batches (plan section 10).
   block or city N3 spec. Each batch prompt names its shared files.
 - **In sequence** (one needs the other): Q0 before every Track A batch, C2, M1, X1; C1 approved before C2; C2 before C3;
   P0-E before P0-H2, P1-B2, P1-F3, P1-G2; P1-B1 before P1-B2; P1-G1 before P1-G2; P2-G1 before P2-G2; P0-H1 before
-  P2-I1.
+  P2-I1; the Phase Regalia (plan approved 2026-10-06): S1's phase 2 before S2, S2's placeholder objects before C4's
+  items (its step 4); C3's step 8 is committed (e8bd0e8c), so C4's drop hook in `reward_chest.lua` can go in now.
 - **Free to pair** (different files): any two batches in the same wave above, any batch with C1/C2/W1, M1 with
   batches that don't touch `items.xml` or `otservbr-monster.xml` that day.
 - **The server limit:** one Canary and one Bot Tester on this PC. Until the second test server exists (Q0 step 5), at
@@ -283,7 +286,9 @@ the owner):
 | C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
 | C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
 | C3 | todo (prompt brought up to date 2026-10-05, 4b964e3a) | |
-| S1 | todo (prompt written 2026-10-05) | |
+| S1 | todo (prompt written 2026-10-05; phase 2 gained the item objects for S2 the same day) | |
+| C4 | todo: ready to start (plan approved by the owner 2026-10-06; prompt brought up to date the same day) | |
+| S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2) | |
 | M1 | todo | |
 | X1 | todo | |
 | W1 stage A | todo | |

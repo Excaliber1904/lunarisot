@@ -1,0 +1,126 @@
+Armor pieces level 200-600 in our items.xml (server/data/items/items.xml), read 2026-10-05 by the C2 map chat. Stats as items.xml gives them; "life leech/mana leech/skillboost" here are the imbuement-slot lists, not stats.
+
+
+Lvl Slot  Name                         Voc             Stats
+--- ----  ----                         ---             -----
+200 armor earthsoul tabard             Paladin         abs-poison=8 abs-fire=-8 skilldist=4 armor=18
+200 armor thundersoul tabard           Paladin         abs-poison=-8 abs-energy=8 skilldist=4 armor=18
+200 armor firesoul tabard              Paladin         abs-ice=-8 abs-fire=8 skilldist=4 armor=18
+200 armor frostheart hauberk           Knight          abs-ice=8 abs-energy=-8 skillaxe=4 armor=18
+200 armor frostheart platemail         Knight          abs-ice=8 abs-energy=-8 skillclub=4 armor=18
+200 armor frostsoul tabard             Paladin         abs-ice=8 abs-energy=-8 skilldist=4 armor=18
+200 armor frostmind raiment            Sorcerer, Druid abs-ice=8 abs-energy=-8 ML=4 armor=15
+200 armor gnome armor                  Paladin         abs-physical=4 abs-ice=-2 abs-energy=8 skilldist=3 armor=17 life leech=3
+200 armor thundermind raiment          Sorcerer, Druid abs-poison=-8 abs-energy=8 ML=4 armor=15
+200 armor firemind raiment             Sorcerer, Druid abs-ice=-8 abs-fire=8 ML=4 armor=15
+200 armor earthmind raiment            Sorcerer, Druid abs-poison=8 abs-fire=-8 ML=4 armor=15
+200 armor fireheart platemail          Knight          abs-ice=-8 abs-fire=8 skillclub=4 armor=18
+200 armor earthheart cuirass           Knight          abs-poison=8 abs-fire=-8 skillsword=4 armor=18
+200 armor fireheart hauberk            Knight          abs-ice=-8 abs-fire=8 skillaxe=4 armor=18
+200 armor ornate chestplate            Knight          abs-physical=8 skillshield=3 armor=16 life leech=3
+200 armor Fireheart cuirass            Knight          abs-ice=-8 abs-fire=8 skillsword=4 armor=18
+200 armor earthheart hauberk           Knight          abs-poison=8 abs-fire=-8 skillaxe=4 armor=18
+200 armor thunderheart platemail       Knight          abs-poison=-8 abs-energy=8 skillclub=4 armor=18
+200 armor frostheart cuirass           Knight          abs-ice=8 abs-energy=-8 skillsword=4 armor=18
+200 armor thunderheart hauberk         Knight          abs-poison=-8 abs-energy=8 skillaxe=4 armor=18
+200 armor earthheart platemail         Knight          abs-poison=8 abs-fire=-8 skillclub=4 armor=18
+200 armor thunderheart cuirass         Knight          abs-poison=-8 abs-energy=8 skillsword=4 armor=18
+220 armor toga mortis                  Sorcerer        abs-death=6 ML=4 armor=16 life leech=3
+220 armor embrace of nature            Paladin         abs-ice=11 abs-energy=-3 skilldist=4 armor=16 life leech=3
+230 armor bear skin                    Druid           abs-poison=11 abs-fire=-2 ML=4 armor=16 life leech=3
+230 armor ghost chestplate             Paladin         abs-physical=3 skilldist=2 armor=17 life leech=3
+250 armor eldritch cuirass             Knight          abs-physical=10 armor=16 life leech=3
+250 armor stoic iks cuirass            Druid           armor=15 ML=4 abs-death=5 life leech=3
+250 armor stoic iks chestplate         Knight          armor=16 skillshield=3 abs-physical=8 life leech=3
+270 armor norcferatu bonecloak         Druid           armor=16 earthML=6 healingML=3 abs-ice=8 life leech=3
+270 armor lion plate                   Knight          abs-physical=6 skillclub=3 skillaxe=3 skillsword=3 armor=17 life leech=3
+270 armor mutated skin armor           Paladin         abs-physical=3 abs-poison=8 skilldist=3 armor=17 life leech=3
+270 armor norcferatu tuskplate         Knight          armor=22 skillsword=3 skillaxe=3 skillclub=3 abs-physical=4
+270 armor dawnfire sherwani            Sorcerer        abs-fire=10 abs-earth=-2 ML=4 armor=16 life leech=3
+270 armor norcferatu bloodhide         Sorcerer        armor=16 energyML=6 fireML=3 abs-earth=8 life leech=3
+300 armor midnight tunic               Druid           abs-physical=3 ML=4 armor=16 life leech=3
+300 armor falcon plate                 Knight          abs-physical=12 skillshield=4 armor=18 life leech=3
+300 armor mystical dragon robe         Druid           armor=15 ML=3 earthML=1 abs-ice=-6 abs-fire=12 life leech=3
+300 armor dauntless dragon scale armor Knight          armor=18 skillaxe=3 skillsword=3 skillclub=3 abs-physical=8 life leech=3
+300 armor unerring dragon scale armor  Paladin         armor=17 skilldist=3 holyML=1 abs-energy=10 abs-earth=-5 life leech=3
+300 armor arcane dragon robe           Sorcerer        armor=15 ML=3 energyML=1 abs-fire=-6 abs-ice=12 life leech=3
+400 armor soulshell                    Paladin         abs-physical=3 abs-fire=15 skilldist=4 armor=18 life leech=3
+400 armor spiritthorn armor            Knight          abs-physical=13 skillsword=4 skillaxe=4 skillclub=4 reflectdamage=19 armor=20 life leech=3
+400 armor soulshroud                   Druid           abs-death=10 ML=4 armor=17 life leech=3
+400 armor soulmantle                   Sorcerer        abs-physical=4 ML=4 armor=17 life leech=3
+200 body  energy robe                  Monk            armor=9 mantra=14 skillfist=4 ML=1 abs-energy=8 abs-earth=-8
+200 body  magma robe                   Monk            armor=9 skillfist=4 abs-fire=8 abs-ice=-8 mantra=14
+200 body  leaf robe                    Monk            armor=9 mantra=14 skillfist=4 abs-earth=8 abs-fire=-8
+200 body  ice robe                     Monk            armor=9 skillfist=4 mantra=14 abs-ice=8 abs-energy=-8
+230 body  death oyoroi                 Monk            armor=9 skillfist=4 mantra=16 ML=1 abs-death=5 life leech=3 mana leech=3 critical hit=3 skillboost fist=3
+250 body  stoic iks robe               Monk            armor=9 mantra=16 skillfist=4 abs-physical=2 abs-energy=5 life leech=3
+270 body  naga tanko                   Monk            armor=10 mantra=15 skillfist=3 ML=2 abs-physical=2 abs-fire=6 life leech=3
+300 body  merudri battle mail          Monk            armor=10 mantra=17 skillfist=4 ML=1 abs-earth=10 abs-energy=-5 life leech=3
+400 body  soulgarb                     Monk            armor=11 mantra=19 skillfist=4 ML=2 abs-physical=4 abs-ice=8 life leech=3
+220 feet  cobra boots                  Knight          abs-physical=6 speed=10 armor=3
+220 feet  winged boots                 Paladin         abs-poison=7 skilldist=1 speed=15 armor=2 increase speed=3
+250 feet  alchemist's boots            Sorcerer        abs-physical=2 ML=1 armor=2 increase speed=3
+250 feet  mutant bone boots            Druid           abs-death=3 ML=1 armor=2 increase speed=3
+250 feet  iks footwraps                Monk            armor=2 skillfist=2 abs-fire=4 increase speed=3
+250 feet  stoic iks sandals            Sorcerer        armor=2 ML=1 abs-ice=6 increase speed=3
+250 feet  stoic iks boots              Paladin         speed=15 armor=2 skilldist=1 increase speed=3
+270 feet  norcferatu fangstompers      Sorcerer        armor=2 ML=1 abs-death=3 speed=15 increase speed=3
+270 feet  norcferatu goretrampers      Knight          abs-physical=5 abs-earth=3 speed=15 armor=3 increase speed=3
+270 feet  frostflower boots            Knight          abs-ice=5 abs-physical=5 armor=3 increase speed=3
+270 feet  feverbloom boots             Paladin         abs-ice=7 skilldist=1 speed=15 armor=2 increase speed=3
+300 feet  eldritch monk boots          Monk            armor=2 skillfist=2 ML=1 abs-energy=5 increase speed=3
+400 feet  pair of soulstalkers         Paladin         abs-physical=5 skilldist=1 speed=20 armor=3 increase speed=3
+400 feet  soulsoles                    Monk            armor=2 skillfist=3 abs-physical=3 abs-ice=6 increase speed=3
+400 feet  pair of soulwalkers          Knight          abs-physical=7 abs-fire=5 skillclub=1 skillaxe=1 skillsword=1 speed=15 armor=4 increase speed=3
+500 feet  sanguine boots               Sorcerer        abs-physical=2 abs-ice=8 ML=2 deathML=1 speed=10 armor=3 increase speed=10
+500 feet  sanguine galoshes            Druid           abs-physical=2 abs-fire=8 ML=2 healingML=1 speed=10 armor=3 increase speed=10
+200 head  gnome helmet                 Sorcerer, Druid abs-physical=3 abs-ice=-2 abs-energy=8 ML=2 armor=8 mana leech=3 skillboost magic level=3
+220 head  galea mortis                 Sorcerer        abs-death=6 abs-holy=-3 ML=2 armor=7 mana leech=3 skillboost magic level=3
+230 head  terra helmet                 Knight          abs-physical=5 abs-poison=5 skillclub=2 skillaxe=2 skillsword=2 armor=9 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3
+230 head  norcferatu bonehood          Monk            armor=5 mantra=8 skillfist=2 abs-physical=2 abs-ice=5 life leech=3
+230 head  lion spangenhelm             Paladin         abs-physical=3 abs-poison=5 skilldist=2 armor=7 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3 skillboost magic level=2
+250 head  stoic iks casque             Paladin         armor=8 skilldist=2 abs-physical=3 abs-energy=6 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3 skillboost magic level=2
+250 head  stoic iks headpiece          Druid           armor=8 ML=2 abs-death=3 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3 skillboost magic level=2
+250 head  antler-horn helmet           Knight          abs-physical=3 abs-ice=7 skillclub=1 skillaxe=1 skillsword=1 armor=9 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3 skillboost magic level=2
+250 head  eldritch hood                Druid           abs-poison=7 armor=7 ML=2 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3
+250 head  eldritch cowl                Sorcerer        abs-ice=7 armor=7 ML=2 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3
+270 head  norcferatu skullguard        Paladin         armor=9 skilldist=2 abs-physical=3 abs-ice=6 life leech=3
+270 head  cobra hood                   Knight          abs-physical=5 skillclub=1 skillaxe=1 skillsword=1 armor=9 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3
+300 head  falcon coif                  Knight, Paladin abs-physical=3 abs-fire=10 skillshield=2 skilldist=2 armor=10 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3 skillboost magic level=2
+300 head  demonfang mask               Druid           armor=8 abs-death=5 abs-physical=2 ML=2 healingML=1 mana leech=3 skillboost magic level=3
+300 head  falcon circlet               Sorcerer, Druid abs-fire=9 ML=2 armor=8 mana leech=3 skillboost magic level=3
+300 head  demon mengu                  Monk            mantra=10 skillfist=2 ML=1 abs-physical=2 abs-death=6 armor=6 life leech=3
+300 head  dreadfire headpiece          Sorcerer        armor=8 abs-death=6 abs-physical=2 ML=2 mana leech=3 skillboost magic level=3
+300 head  maliceforged helmet          Knight          armor=10 abs-death=6 abs-physical=3 skillsword=2 skillaxe=2 skillclub=2 mana leech=3
+300 head  hellstalker visor            Paladin         armor=10 abs-death=6 abs-physical=3 skilldist=2 mana leech=3 skillboost magic level=3
+400 head  arcanomancer regalia         Sorcerer        abs-physical=3 abs-poison=7 ML=3 fireML=1 armor=9 mana leech=3 skillboost shielding=3 skillboost magic level=3
+400 head  spiritthorn helmet           Knight          abs-physical=6 abs-energy=10 skillsword=3 skillaxe=3 skillclub=3 reflectdamage=13 armor=12 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3 skillboost distance=3
+                                                       skillboost magic level=2
+400 head  alicorn headguard            Paladin         abs-physical=5 abs-fire=5 abs-ice=5 abs-poison=5 abs-energy=5 abs-death=5 abs-holy=5 skilldist=3 armor=11 mana leech=3 skillboost axe=3 skillboost sword=3 skillboost club=3 skillboost shielding=3
+                                                       skillboost distance=3 skillboost magic level=2
+400 head  ethereal coned hat           Monk            mantra=10 skillfist=3 ML=2 abs-physical=4 abs-fire=8 armor=7 life leech=3
+400 head  arboreal crown               Druid           abs-ice=9 abs-physical=2 ML=3 healingML=1 armor=9 mana leech=3 skillboost shielding=3 skillboost magic level=3
+200 legs  gnome legs                   Sorcerer, Druid abs-ice=-2 abs-energy=7 ML=2 armor=9
+210 legs  jade legs                    Monk            mantra=6 armor=5 skillfist=1 ML=1 abs-ice=4 life leech=3 mana leech=3 critical hit=3 skillboost fist=3
+225 legs  fabulous legs                Knight, Paladin abs-physical=4 abs-fire=2 skilldist=2 skillclub=2 skillaxe=2 skillsword=2 armor=9
+230 legs  norcferatu fleshguards       Monk            armor=5 mantra=6 skillfist=2 abs-death=4
+250 legs  stoic iks culet              Knight          armor=9 skillaxe=2 skillsword=2 skillclub=2 abs-physical=4 abs-energy=2
+250 legs  stoic iks faulds             Sorcerer        armor=8 ML=2 abs-fire=6
+250 legs  eldritch breeches            Paladin         abs-physical=2 abs-holy=7 skilldist=2 armor=9
+250 legs  midnight sarong              Druid           abs-ice=7 ML=2 armor=8
+270 legs  norcferatu bloodstrider      Druid           armor=8 ML=2 abs-death=4
+270 legs  norcferatu thornwraps        Paladin         armor=9 skilldist=2 abs-physical=4 abs-death=4
+270 legs  mutated skin legs            Paladin         abs-physical=4 abs-poison=4 skilldist=2 armor=9
+270 legs  stitched mutant hide legs    Knight          abs-physical=5 abs-poison=5 skillclub=2 skillaxe=2 skillsword=2 armor=9
+300 legs  dawnfire pantaloons          Sorcerer        abs-physical=3 ML=2 armor=8
+300 legs  mutant bone kilt             Druid           abs-physical=3 ML=2 armor=8
+300 legs  mutant hide trousers         Monk            armor=6 skillfist=2 ML=1 abs-physical=2 abs-earth=5 mantra=8
+300 legs  falcon greaves               Knight, Paladin abs-physical=7 abs-ice=7 skilldist=3 skillclub=3 skillaxe=3 skillsword=3 armor=10
+400 legs  soulstrider                  Druid           abs-fire=10 ML=3 armor=10
+400 legs  soulshanks                   Sorcerer        abs-death=10 ML=3 armor=10
+500 legs  sanguine trousers            Monk            mantra=10 armor=6 skillfist=4 ML=2 abs-physical=4 abs-energy=8
+500 legs  sanguine greaves             Paladin         abs-physical=7 abs-energy=9 skilldist=4 holyML=1 armor=11
+500 legs  sanguine legs                Knight          abs-physical=9 abs-death=6 skillaxe=4 skillclub=4 skillsword=4 armor=12
+
+
+

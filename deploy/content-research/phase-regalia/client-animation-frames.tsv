@@ -1,0 +1,169 @@
+﻿39149	Alicorn Headguard	alicorn headguard		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 2000-5000/100/500ms loop infinite
+39150	Alicorn Quiver	alicorn quiver		patterns 1x1x1 layers 1 phases 7 (sprites 7) dur 100ms loop pingpong
+39182	Alicorn Ring	alicorn ring		patterns 1x1x1 layers 1 phases 7 (sprites 7) dur 2000/100ms loop pingpong
+39153	Arboreal Crown	arboreal crown		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 150ms loop infinite
+39188	Arboreal Ring	arboreal ring		patterns 1x1x1 layers 1 phases 4 (sprites 4) dur 150ms loop infinite
+39154	Arboreal Tome	arboreal tome		patterns 1x1x1 layers 1 phases 7 (sprites 7) dur 150-2500/200/100ms loop infinite
+39152	Arcanomancer Folio	arcanomancer folio		patterns 1x1x1 layers 1 phases 24 (sprites 24) dur 200-1000/100ms loop infinite
+39151	Arcanomancer Regalia	arcanomancer regalia		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 100ms loop pingpong
+39185	Arcanomancer Sigil	arcanomancer sigil		patterns 1x1x1 layers 1 phases 8 (sprites 8) dur 150-1500/150/200ms loop infinite
+43895	Bag You Covet	bag you covet		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43896	Bag You Covet	bag you covet		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43860	Bag You Covet	bag you covet		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43898	Bag You Covet	bag you covet		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43897	Bag You Covet	bag you covet		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+34109	Bag You Desire	bag you desire		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+39180	Charged Alicorn Ring	charged alicorn ring		patterns 1x1x1 layers 1 phases 7 (sprites 7) dur 2000/100ms loop pingpong
+39181	Charged Alicorn Ring	charged alicorn ring		patterns 1x1x1 layers 1 phases 7 (sprites 7) dur 2000/100ms loop pingpong
+39187	Charged Arboreal Ring	charged arboreal ring		patterns 1x1x1 layers 1 phases 4 (sprites 4) dur 150ms loop infinite
+39186	Charged Arboreal Ring	charged arboreal ring		patterns 1x1x1 layers 1 phases 4 (sprites 4) dur 150ms loop infinite
+39184	Charged Arcanomancer Sigil	charged arcanomancer sigil		patterns 1x1x1 layers 1 phases 8 (sprites 8) dur 150-1500/150/200ms loop infinite
+39183	Charged Arcanomancer Sigil	charged arcanomancer sigil		patterns 1x1x1 layers 1 phases 8 (sprites 8) dur 150-1500/150/200ms loop infinite
+50147	Charged Ethereal Ring	charged ethereal ring		patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100/200/1000-4000/30ms loop infinite
+39177	Charged Spiritthorn Ring	charged spiritthorn ring		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 2000/100ms loop pingpong
+39178	Charged Spiritthorn Ring	charged spiritthorn ring		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 2000/100ms loop pingpong
+30396	Cobra Axe	cobra axe	light 2/107	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50167	Cobra Bo	cobra bo		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30394	Cobra Boots	cobra boots		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30395	Cobra Club	cobra club	light 3/211	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30393	Cobra Crossbow	cobra crossbow		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30397	Cobra Hood	cobra hood		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30400	Cobra Rod	cobra rod	light 3/67	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30398	Cobra Sword	cobra sword		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+30399	Cobra Wand	cobra wand	light 3/107	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+43855	Darklight Heart	darklight heart		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50188	Ethereal Coned Hat	ethereal coned hat		patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 500/100ms loop infinite
+50149	Ethereal Ring	ethereal ring		patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100/200/1000-4000/30ms loop infinite
+37133	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37123	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37134	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37129	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37122	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37135	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37124	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37127	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37128	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37130	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37131	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37125	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37126	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37132	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37136	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37143	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37144	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37145	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37142	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37140	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37139	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37138	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37149	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37137	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37150	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37151	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37146	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37147	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37148	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37155	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37156	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37153	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37154	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37159	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37141	Exaltation Forge			patterns 1x1x1 layers 1 phases 30 (sprites 30) dur 100ms loop infinite sync
+37157	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37158	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37119	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37118	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37121	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37120	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37115	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37152	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37117	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+37116	Exaltation Forge			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28724	Falcon Battleaxe	falcon battleaxe		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28718	Falcon Bow	falcon bow		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28714	Falcon Circlet	falcon circlet		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28715	Falcon Coif	falcon coif		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28722	Falcon Escutcheon	falcon escutcheon		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28720	Falcon Greaves	falcon greaves		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28723	Falcon Longsword	falcon longsword		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28725	Falcon Mace	falcon mace		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28719	Falcon Plate	falcon plate		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28716	Falcon Rod	falcon rod		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50161	Falcon Sai	falcon sai		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28721	Falcon Shield	falcon shield		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+28717	Falcon Wand	falcon wand		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+5903	Ferumbras' Hat	Ferumbras' hat		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+27648	Gnome Armor	gnome armor		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+27647	Gnome Helmet	gnome helmet		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+27649	Gnome Legs	gnome legs		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+27650	Gnome Shield	gnome shield		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+27651	Gnome Sword	gnome sword		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50276	Gnomish Cuirass	gnomish cuirass		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50290	Gnomish Footwraps	gnomish footwraps		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+43875	Grand Sanguine Battleaxe	grand sanguine battleaxe	light 4/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43865	Grand Sanguine Blade	grand sanguine blade	light 4/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43873	Grand Sanguine Bludgeon	grand sanguine bludgeon	light 4/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43878	Grand Sanguine Bow	grand sanguine bow	light 4/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100/500ms loop infinite
+50158	Grand Sanguine Claws	grand sanguine claws	light 4/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43883	Grand Sanguine Coil	grand sanguine coil	light 4/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43880	Grand Sanguine Crossbow	grand sanguine crossbow	light 4/194	patterns 1x1x1 layers 1 phases 14 (sprites 14) dur 100/200/500ms loop infinite
+43867	Grand Sanguine Cudgel	grand sanguine cudgel	light 4/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43869	Grand Sanguine Hatchet	grand sanguine hatchet	light 4/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+43871	Grand Sanguine Razor	grand sanguine razor	light 4/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+43886	Grand Sanguine Rod	grand sanguine rod	light 4/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+34158	Lion Amulet	lion amulet		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34253	Lion Axe	lion axe		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+50162	Lion Claws	lion claws		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34254	Lion Hammer	lion hammer		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34150	Lion Longbow	lion longbow		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34155	Lion Longsword	lion longsword		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34157	Lion Plate	lion plate		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34151	Lion Rod	lion rod	light 3/29	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34154	Lion Shield	lion shield		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34156	Lion Spangenhelm	lion spangenhelm		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34153	Lion Spellbook	lion spellbook		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34152	Lion Wand	lion wand	light 3/65	patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+34098	Pair of Soulstalkers	pair of soulstalkers		patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100ms loop infinite
+34097	Pair of Soulwalkers	pair of soulwalkers		patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100ms loop infinite
+39546	Primal Bag	primal bag		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+19202	Reward Container			patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+43874	Sanguine Battleaxe	sanguine battleaxe	light 3/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43864	Sanguine Blade	sanguine blade	light 3/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43872	Sanguine Bludgeon	sanguine bludgeon	light 3/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43884	Sanguine Boots	sanguine boots		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43877	Sanguine Bow	sanguine bow	light 3/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100/500ms loop infinite
+50157	Sanguine Claws	sanguine claws	light 3/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43882	Sanguine Coil	sanguine coil	light 3/194	patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43879	Sanguine Crossbow	sanguine crossbow	light 3/194	patterns 1x1x1 layers 1 phases 14 (sprites 14) dur 100/200/500ms loop infinite
+43866	Sanguine Cudgel	sanguine cudgel	light 3/194	patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+43887	Sanguine Galoshes	sanguine galoshes		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43881	Sanguine Greaves	sanguine greaves		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43868	Sanguine Hatchet	sanguine hatchet	light 3/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+43876	Sanguine Legs	sanguine legs		patterns 1x1x1 layers 1 phases 10 (sprites 10) dur 100ms loop infinite
+43870	Sanguine Razor	sanguine razor	light 3/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+43885	Sanguine Rod	sanguine rod	light 3/194	patterns 1x1x1 layers 1 phases 11 (sprites 11) dur 100ms loop infinite
+50146	Sanguine Trousers	sanguine trousers		patterns 1x1x1 layers 1 phases 9 (sprites 9) dur 100ms loop infinite
+34099	Soulbastion	soulbastion		patterns 1x1x1 layers 1 phases 21 (sprites 21) dur 2000/100/700/200ms loop infinite
+34084	Soulbiter	soulbiter	light 2/107	patterns 1x1x1 layers 1 phases 17 (sprites 17) dur 500/100/2000ms loop infinite
+34088	Soulbleeder	soulbleeder		patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100ms loop infinite
+34086	Soulcrusher	soulcrusher	light 3/71	patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100ms loop infinite
+34082	Soulcutter	soulcutter		patterns 1x1x1 layers 1 phases 18 (sprites 18) dur 2000/100ms loop infinite
+34085	Souleater (Axe)	souleater	light 3/35	patterns 1x1x1 layers 1 phases 16 (sprites 16) dur 2000/100ms loop infinite
+50254	Soulgarb	soulgarb	light 3/211	patterns 1x1x1 layers 1 phases 13 (sprites 13) dur 100ms loop infinite
+34091	Soulhexer	soulhexer	light 3/71	patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 100ms loop infinite
+50159	Soulkamas	soulkamas	light 3/149	patterns 1x1x1 layers 1 phases 20 (sprites 20) dur 2000/100/300ms loop infinite
+34087	Soulmaimer	soulmaimer	light 3/149	patterns 1x1x1 layers 1 phases 22 (sprites 22) dur 2000/100ms loop infinite
+34095	Soulmantle	soulmantle		patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 100ms loop infinite
+34089	Soulpiercer	soulpiercer		patterns 1x1x1 layers 1 phases 14 (sprites 14) dur 2000/100ms loop infinite
+34092	Soulshanks	soulshanks		patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100/200ms loop infinite
+34094	Soulshell	soulshell	light 3/211	patterns 1x1x1 layers 1 phases 16 (sprites 16) dur 2000/100ms loop infinite
+34083	Soulshredder	soulshredder	light 3/34	patterns 1x1x1 layers 1 phases 15 (sprites 15) dur 2000/100ms loop infinite
+34096	Soulshroud	soulshroud		patterns 1x1x1 layers 1 phases 12 (sprites 12) dur 100ms loop infinite
+50240	Soulsoles	soulsoles		patterns 1x1x1 layers 1 phases 6 (sprites 6) dur 100/50-350ms loop infinite
+34093	Soulstrider	soulstrider		patterns 1x1x1 layers 1 phases 16 (sprites 16) dur 100/0/1000ms loop infinite
+34090	Soultainter	soultainter	light 3/215	patterns 1x1x1 layers 1 phases 18 (sprites 18) dur 2000/100ms loop infinite
+39147	Spiritthorn Armor	spiritthorn armor		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 2000/100ms loop pingpong
+39148	Spiritthorn Helmet	spiritthorn helmet		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 2000/100ms loop pingpong
+39179	Spiritthorn Ring	spiritthorn ring		patterns 1x1x1 layers 1 phases 5 (sprites 5) dur 2000/100ms loop pingpong
+43854	Tainted Heart	tainted heart		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -
+31631	The Cobra Amulet	the cobra amulet		patterns 1x1x1 layers 1 phases 1 (sprites 1) dur - loop -

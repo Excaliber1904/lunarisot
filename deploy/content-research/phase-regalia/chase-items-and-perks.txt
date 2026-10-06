@@ -1,0 +1,502 @@
+LUNARISOT - MOON SET RESEARCH: CHASE ITEMS, PERKS, DROPS AND PITFALLS
+=====================================================================
+Written 2026-10-05. Read-only research: nothing in the repo or the game was changed.
+
+Tags: [S] = sourced (URL, or a local file path for our own code and decisions). [I] = my inference.
+Wording from sources is paraphrased; numbers are copied exactly.
+Access limits: Reddit pages cannot be fetched (only search-result snippets, marked "snippet"). Kasteria and
+ShadowCores have no public custom-gear pages. Taleon's item list is not public (only an advert line).
+"Local" paths are under C:\Users\svega\TibiaOT unless written out.
+
+
+0. THE SHORT VERSION
+--------------------
+1. The biggest OTs (RubinOT, Aurera, Gunzodus) keep real-Tibia gear on top and add cosmetics. Custom
+   best-in-slot gear shows up mostly on smaller or seasonal servers, where it brought power creep, pay-to-win
+   complaints, post-launch nerfs and once a full economy reset. [S, section 1]
+2. CipSoft shipped a MOON-THEMED top set on 18 Jun 2026: Moonsilver (helmets + weapons for all 5 vocations,
+   team boss, difficulty levels, a VISIBLE bad-luck bonus that resets on a drop, a leaderboard by highest
+   difficulty, and a crafted "Stellar" version that consumes older top weapons). Our 15.11 client does not have
+   it, but players know it: our set must not look or sound like it, and it is our best calibration point. [S, 2.1, 3.6]
+3. The best-received chase designs combine a tiny base chance, pity that cuts the unlucky tail, duplicate
+   protection, a visible counter and announcements. Pure RNG without protection is the most common complaint
+   (WoW Legion, Diablo 4, Destiny 2, the TibiaSucks OT). [S, section 2]
+4. One unique perk per item works when it is conditional (cooldown, proc, target type, one spell) and capped.
+   Flat global % perks and party-wide buffs cause power creep or a "mandatory vocation". [S/I, 2.5, 4]
+5. Moon-phase perks work best as a predictable swing between two good modes (FFXI) or a short self-made window
+   (Dota). "Only at night" (Terraria later merged its day/night stones) and random 50/50 buffs (ESO Moondancer,
+   disliked) work badly. [S, section 3]
+6. Our Canary loot code has traps for a very rare item: boosted-boss and Bosstiary bonus rolls, Double Loot
+   scaling, and alts that still roll at about 0.6x with almost no contribution. Roll the set ourselves. [S local, 2.1, 4.7]
+7. Native engine attributes (augments, capped reflection, magic shield capacity, perfect shot, mantra, custom
+   proficiency trees, condition suppression) cost nothing per hit; Lua per hit must only run for wearers and
+   return early. [S local, 4.6]
+8. Our own rule D-QC8 already frames tradeability: earned only, never above the real best-in-slot, tradeable
+   gear one step below the ceiling, bound gear at most at the ceiling, custom items with no Market entry.
+   [S local: deploy\QUESTS-AND-CONTENT-PLAN.md section 5.5]
+
+
+1. OT SERVERS: CUSTOM TOP SETS AND ITEM PERKS
+---------------------------------------------
+
+1.1 What the servers gave
+
+- RubinOT (largest 15.x OT). The wiki's item sections are backpacks, chests, coins, foods, influencer dolls,
+  plushies, toys and sparkles: no custom stat gear. Its "Drop System" is a roulette paid with Roulette Coins
+  (from the Store, tasks or events); some prizes are exclusive and never come back; a "Special Bonus" gives
+  milestone rewards as coins are spent, whatever you win (a pity meter on a paid wheel).
+  [S] https://wiki.rubinot.com/en  [S] https://wiki.rubinot.com/en/sistema-de-drops
+- Gunzodus/Ezodus. A "Customized Items" wiki: Winged Helmet (paladin, level 600, +4% crit damage, +4 distance,
+  6-7% protections, an augment), Curled Cobra Amulet and Bronze Necklace (crit/fatal damage, skills, protections,
+  a transformation use), Magic Longsword sold as the "highest attack in-game" (62/40, +5 sword, level 140). The
+  source of the items is not stated. [S] https://www.gunzodus.net/custom/wiki/customized_items
+  [S] deploy\content-research\E-competitors.md (Gunzodus section, with item-page URLs)
+- Kingsvale (seasonal 15.30). About 30 level-800 set items (Starfall, Blackfire, Blazewing, Stormlight,
+  Celestial); e.g. Starfall Sword: +6 sword, 6% life leech, 3% mana leech, 12% crit chance, 12% crit damage,
+  +10% Fierce Berserk. Dungeon "Boots of Vanishing": 3 s invisibility and immunity. Seasons of ~3.5 months.
+  [S] https://kingsvale.org/index.php/wiki/valhalla-custom/custom-items  [S] https://kingsvale.org/index.php/news
+- IGLA OTS (15.x). Per-vocation best-in-slot armours from a "Celestial Bag" (boss Elemental Lord), each with ONE
+  spell augment (sorcerer robe +10% Ultimate Healing; knight mail +20% Fair Wound Cleansing and damage
+  reflection +25); level-900 "Pyrone" helmets per vocation with +1% crit (knight +18 reflection); "Tainted Grand
+  Sanguine" best-in-slot weapons made with upgrade items from two bosses; anti-fear and anti-root trinkets
+  (level 600, 60 tokens); weapon-proficiency transfer scrolls sold in their Store.
+  [S] https://wiki.iglaots.net/categories/custom-items
+- Medivia (fully custom world). Legendary items drop from elite variants of normal monsters. Their effects are
+  mostly procs with cooldowns or on-use spells: Cobra Boots dodge one melee hit up to 1,000 damage and give
+  +100 speed for 5 s, once per 2 minutes; a shield with a chance to hit melee attackers with fire/ice; a weapon
+  with a chance for one huge hit; an armour with a 3% chance to transform you and raise attack speed for 5 s;
+  helmets/robes/weapons that cast a spell when used (Dragon's Breath, 5 lightning orbs, a 500-mana nova).
+  Some are environmental (boots that destroy fire fields, +50 speed on lava cracks). A fully attributed
+  legendary gets a red outline instead of gold. [S] https://wiki.medivia.online/Legendary_Items
+- RetroCores (Core-Series, 7.4 custom). Any dropped equipment may get 1-3 random attributes; the strength sets
+  a tier 1-5 with its own highlight colour (tier 5 = 0.5% of attributed items). Normal creatures have a 2%
+  chance to spawn as a "boss" in 5 levels with name prefixes and glow colours (Fierce ... Cursed, 0.5% for the
+  top level) that drop better tiers. Attributes include Deflect Paralyze up to 30% on boots, +10% attack speed,
+  crits up to +25%. Attributed items cannot be put on the Market (player trade only).
+  [S] https://retrocores.com/?subtopic=library&view=item_attributes
+- Dura (7.4 custom). Legendary items only from legendary creatures; on death they either drop or break (50/50),
+  no amulet or blessing protects them, so many players treat them as decorations; no NPC price, free-market and
+  very expensive. [S] https://durawiki.miraheze.org/wiki/Legendary_Items
+- Exordion 7.4 (2026 newcomer). Rarity Uncommon -> Mythic, each tier adds an attribute slot; "Item Power" comes
+  from the monster killed; upgrades +1..+20 that can fall back a level on failure.
+  [S] https://exordion.gitbook.io/wiki/systems/rarity-system
+- Miracle 7.4. Attributes come almost only from loot; players say it gives common items an economy (e.g.
+  leather boots +10 speed after ~10k trolls). [S] https://otland.net/threads/good-server-w-randomized-attributes-loot.290582/
+- Taleon. The Ares world advertised real top sets plus "+100 Custom Items" (no list public). Its custom world
+  raid gives a 10% Ferumbras' Hat chance and a 3-day faster-respawn reward for the whole world.
+  [S snippet] https://www.facebook.com/TibiaBR/posts/-novo-servidor-taleon-ares-retro-open-pvp-fa%C3%A7a-seu-cadastro-httpsarestaleononlin/10156979946992828/
+  [S] https://san.taleon.online/faq.php (via deploy\content-research\E-competitors.md)
+- Aurera. Its Christmas 2025 boss drops a custom-named "Diabolic" set through a bag; the wiki shows no stats.
+  [S] https://wiki.aurera-global.com/events/natal-2025?lang=en
+- Tibiantis (7.x purist). Players asked for boss tokens exchanged for decorative items, "no game-changers";
+  super-rare drops only if they do not break the game. [S] https://tibiantis.online/?page=viewtopic&id=107
+- Kasteria: custom content is quests and reputation (Warzones); no custom-gear page found.
+  [S] https://www.kasteria.online/wiki/warzones/tutorial
+- ShadowCores: no current pages. Its era is remembered on OTLand next to "marcus"; RetroCores is run by
+  Core-Series with an "Admin Marcus", so its attribute system is the living descendant. [I]
+  [S] https://otland.net/threads/good-server-w-randomized-attributes-loot.290582/  [S] https://retrocores.com/forum/?thread=1133
+
+1.2 How players reacted
+- TibiaSucks Global's owner first dropped items with random stats; players complained hard that a great item
+  was almost impossible and demanded upgrade crystals instead. A player answered that crystals make the
+  randomness pointless and that store-sold upgrade items bring in whales and destroy item value; he also wanted
+  named items with a story ("renown in the server"). [S] https://otland.net/threads/good-server-w-randomized-attributes-loot.290582/
+- NoxiousOT: a player quit because the best attack-speed weapons needed about $500-1,000 of points; he also
+  called the server heavily botted. [S] same thread
+- Devnexus thread: loot rarity and set bonuses are what custom-server players love, but there are both horrible
+  and great examples; the server tells everyone when someone loots its top item. [S] https://otland.net/threads/devnexus-online.293923/
+- Mythibia (8.0 custom) after launch: "economy audit", per-item tier caps because a random low item could become
+  an over-powered late-game item, and a supposedly rare upgrade item that dropped everywhere was cut.
+  [S] https://otland.net/threads/usa-8-0-mythibia-heavily-customized-character-stat-points-rarity-system-autoloot.292315/page-4
+- OTLand "7.4 low rate servers": loot x2 plus pay-to-win scrolls, and big separate custom areas that empty the
+  main continent. [S] https://otland.net/threads/7-4-low-rate-servers-this-is-what-is-wrong-with-them.261806/
+- Gunzodus (Apr 2026): the admin converted all gold into "Old Money" because progress no longer matched effort
+  and new players could not catch up; a player asked whether the Ferumbras' hat he sold was now worth nothing,
+  and noted that scarce best-in-slot items are expensive by nature; duplication problems were mentioned as a
+  cause. [S] https://forum.gunzodus.net/threads/whats-up-with-all-changes.18197/
+- Rare/Epic/Legendary loot roll showcase: players disliked a wall of property text covering the character.
+  [S] https://otland.net/threads/rare-epic-and-legendary-loot-rolls.267818/
+
+1.3 What caused power creep, PvP problems or economy damage
+- Upgrade layers on top of drops (Mythibia's uncapped tiers, Exordion's +20). [S, 1.1/1.2]
+- Power or upgrade materials sold for money (NoxiousOT weapons, IGLA proficiency scrolls, RubinOT roulette
+  coins, MapleStory's cash item that makes gear tradeable, see 2.3). [S]
+- Custom gear above the real ceiling (Gunzodus "highest attack", Kingsvale "meta-defining"). [S]
+- Rare inputs that were not rare (Mythibia). Item duplication bugs (Gunzodus). [S]
+- PvP-decisive attributes: Deflect Paralyze (RetroCores), invisibility + immunity (Kingsvale), anti-fear and
+  anti-root (IGLA). In Tibia PvP, paralyze, speed and burst decide fights, so these matter far more than stats. [S + I]
+- Fixing it after launch hurts trust: Gunzodus' reset, Mythibia's caps, Aurera's three combat fixes within 10
+  days of a rework. [S] deploy\content-research\E-competitors.md (Aurera section)
+
+1.4 What made items prestigious
+- A visible marker: Medivia's red outline, RetroCores' glow colours and tier colours. [S]
+- Being told to everyone when it drops (Devnexus). [S]
+- A name and a history (the OTLand "named weapon" wish). [S]
+- No NPC price, a free-market price as status (Dura). [S]
+- Exclusivity that never returns (RubinOT roulette): strong but tied to the Store, so not for us. [S + I]
+- Rare cosmetic twins with the same stats: CipSoft's Gilded Eldritch Wand works exactly like the normal one and
+  only The Brainstealer drops it. [S] https://tibia.fandom.com/wiki/Gilded_Eldritch_Wand
+- A public ladder: CipSoft's Make Believe lists every end-boss slayer ranked by the highest difficulty of one
+  win, plus achievements. [S] https://tibiaroute.com/news/Make-Believe-8847-iXCu (mirror of the 18 Jun 2026 news)
+- IMPORTANT for Tibia: worn equipment is not drawn on the character; others only see it through Inspect, which
+  needs the owner's permission or "Allow All to Inspect Me". Prestige must come from look text, broadcasts,
+  titles, effects or cosmetics. [S] https://www.tibia.com/news/?subtopic=newsarchive&id=3910 [I]
+
+
+2. CHASE-ITEM DESIGN IN OTHER MMOs (AND TIBIA'S OWN 2026 SET)
+-------------------------------------------------------------
+
+2.1 Drop design in team content
+- OSRS Chambers of Xeric: each 8,676 team points give 1% unique chance (cap 65.7% at 570,000 points; extra points
+  roll a second unique); the winner inside the team is weighted by personal points; a unique replaces the common
+  loot and is announced in the game chat. Jan 2025: players who leave a raid can still "win" a unique but it is
+  discarded, so leaving no longer moves chances to the others (anti-boosting). Aug 2026: weights retuned (prayer
+  scrolls ~19.5% rarer, ancestral 3 -> 4). Twisted bow: 2/60 of uniques, ~1.38 billion gp at scrape time.
+  [S] https://oldschool.runescape.wiki/w/Ancient_chest
+- Tibia, Make Believe (CipSoft, 18 Jun 2026): the leader picks a difficulty at the lever; a group's maximum is the
+  LOWEST personal unlock among the 5 lever fields; a win unlocks up to +3; difficulty 0 is a learning mode with
+  less damage taken but no loot and no Bosstiary progress; higher difficulty adds damage, boss health and new
+  mechanics, gates some loot and raises all drop chances. Each character's chance for Moonsilver grows with every
+  boss win without Moonsilver and resets to the start when a piece drops; the current bonus is shown in the
+  difficulty window. [S] https://tibiaroute.com/news/Make-Believe-8847-iXCu
+  With a big population "plenty" of pieces still dropped on day one at difficulty 1.
+  [S] https://www.tibiaqa.com/40074/is-there-a-chance-to-drop-all-moonsilver-items-on-first-boss-difficulty
+- Tibia, Soul War: the "bag you desire" chance rises with a player's taints; for Goshnar's Megalomania it rises
+  with every kill and resets when a bag drops. [S] https://tibia.fandom.com/wiki/Bag_You_Desire
+  Our datapack has the same pity in code. [S local] server\data-otservbr-global\lib\quests\soul_war.lua:1101-1134
+- Tibia, Bosstiary (2022): the boss-slot equipment bonus does NOT cover unique items like Ferumbras' Hat; the daily
+  boosted boss carries more equipment loot. [S] https://tibia.fandom.com/wiki/Version_12_Updates
+- OUR CANARY REWARD CHEST [S local] deploy\server-overrides\data\scripts\systems\reward_chest.lua:73-130,
+  server\data\libs\functions\monster.lua:213-231, server\data\libs\functions\monstertype.lua:12-15:
+  * every participant with a score above 0 rolls the boss's whole table;
+  * factor = n^(-1/3) x (1 + n^(-1/3))^(score / expected score), n = participants, +-5% noise;
+  * "unique" loot entries roll only for the top scorer and are left out of the equipment-only bonus rolls;
+  * the boosted boss adds 2.5 equipment rolls, Bosstiary slots add their own (25-193%);
+  * SCHEDULE_BOSS_LOOT_RATE (events) multiplies every chance.
+  Worked numbers for 5 players [I, from the formula]: base factor 0.585; a top scorer at 1.75x the expected score
+  1.31; an average member 0.93; an alt with 5% of the expected score still 0.60 (46% of the top scorer).
+  The top scorer is usually the blocker or healer (score = damage dealt + damage taken + healing shares), so a
+  "unique" entry would mostly drop for knights and druids. [I]
+- Our rules allow 2 characters per person played by hand (D18), so an alt on the boss is a real loot lever.
+  [S local] C:\Users\svega\.claude\projects\C--Users-svega-TibiaOT\memory\tibiaot-market-strategy.md
+
+2.2 Bad-luck protection (pity)
+- OSRS lists four families: a guaranteed drop at a kill count (once per account, mostly untradeable); a chance
+  that rises each kill; "variance reduction" (make the item from 3-5 commoner parts, e.g. 5 venator shards at
+  1/100 each); duplicate protection (the Moons of Peril chest gives no duplicate set piece until you own each one).
+  It also shows why: a 1/100 drop is only 63% likely after 100 kills and 1 in 1,000 players needs ~687 kills.
+  Players joke that the Grand Exchange is bad-luck mitigation. [S] https://oldschool.runescape.wiki/w/Bad_luck_mitigation
+- RuneScape 3: pet chances rise at kill-count thresholds; 10+ kills in a row at Zamorak (100%+ enrage) without a
+  signature drop raise the chance; Pyramid Plunder's sceptre goes 1/480 -> 1/20, one step per failure.
+  [S] https://runescape.wiki/w/Bad_luck_mitigation
+- WoW Legion (2016): hidden pity; Blizzard started stingy because too-generous drops cannot be undone without
+  making everyone else feel behind; a unique-equipped limit (2 legendaries) kept the gap down; outliers were
+  re-tuned. Players: rare power gated by RNG feels bad, legendaries should be exceptional, not required, and the
+  secrecy led to myths (deleting items to raise odds; Blizzard had to say no).
+  [S] https://www.wowhead.com/news/legendary-items-soft-cap-removed-bad-luck-protection-beyond-four-legendaries-257898
+- Destiny 2 (2021): raid-exotic pity rises once per WEEK per ACCOUNT, so extra characters give extra rolls but
+  not faster pity. [S] https://www.bungie.net/7/en/News/article/50196
+  Players complain when the step is tiny (e.g. 1% base, +0.1% per clear). [S snippet]
+  https://www.reddit.com/r/DestinyTheGame/comments/yjf60y/raid_exotic_bad_luck_protection_whered_it_go_and/
+- Diablo 4 Season 14 (2026): Resplendent Sparks were the bad-luck answer, but a bigger mythic pool, lower drop
+  rates and a one-crafted-mythic limit undermined them. Lesson: a bigger pool makes each piece rarer.
+  [S] https://us.forums.blizzard.com/en/d4/t/season-14-mythics-have-a-progression-problem-bigger-pool-lower-drop-rates-and-a-resplendent-spark-system-that-doesnt-solve-it/261673
+
+2.3 Tradeable vs bound
+- OSRS: most raid uniques are tradeable; a ~1.38 billion gp bow is a huge wealth store (and RWT target); pity
+  copies are untradeable. [S, 2.1/2.2]
+- WoW: boss loot is bound on pickup, with a 2-hour window to trade it inside the group (since patch 3.2).
+  [S] https://warcraft.wiki.gg/wiki/Bind_on_Pickup  [S] https://www.bluetracker.gg/wow/topic/us-en/19045695787-new-loot-feature-bop-item-trading-updated/
+- MapleStory: Platinum Scissors of Karma (cash shop) make untradeable gear tradeable ONCE; players see it as a
+  money grab. A top boss belt traded at about 3.8 billion mesos.
+  [S] https://www.nexon.com/maplestory/news/32187/  [S snippet] https://www.reddit.com/r/Maplestory/comments/ieee6o/why_do_some_items_require_scissors_of_karma_to/
+  [S snippet] https://peak.nexon.com/en/post/1277
+- Path of Exile: everything trades; the Mirror of Kalandra copies an item, the copy is marked "mirrored" and can
+  never be changed; owners sell "mirror service". [S] https://www.poewiki.net/wiki/Mirror_of_Kalandra
+- Tibia: top gear trades on the Market. Canary natively refuses to trade store items or items with an owner.
+  [S local] server\src\game\game.cpp:5584
+- OUR RULE D-QC8: earned only; never stronger than the real best-in-slot for the level; tradeable gear one step
+  below the ceiling, bound gear at most at the ceiling (store-inbox binding as Moon Hunts does); custom-named
+  items have no Market entry. [S local] deploy\QUESTS-AND-CONTENT-PLAN.md:430-438
+
+2.4 Announcements and "firsts"
+- CoX uniques are announced in game chat [S, 2.1]. OSRS clans can broadcast new collection-log items and loot
+  above a value. [S] https://oldschool.runescape.wiki/w/Clan_Settings
+- Diablo 2: each Stone of Jordan sold shows a server-wide count; at the threshold "Diablo walks the earth" and the
+  Uber Diablo spawns (an item sink that becomes a world event). [S] https://diablo.fandom.com/wiki/%C3%9Cber_Diablo
+- WoW removed "Realm First" achievements (WoD): only for a few people and they did strange things to the game;
+  players called the sleepless races unhealthy. [S] https://www.mmo-champion.com/threads/1391153-No-more-realm-first-achievements-in-WoD
+- CipSoft ranks Make Believe slayers by the hardest single win, not by count. [S, 1.4]
+- Ours: the Hall of Fame already records boss firsts with the reward-chest team (D25). [S local] memory\tibiaot-market-strategy.md
+
+2.5 Balancing ONE unique perk per item
+- Path of Exile's developers want most characters on rare items with a few uniques, admit the right power level
+  is very hard to hit, and tell of a unique nerfed many times before release that still caused outrage, and
+  years later players asked for a buff. Faster clear speed raised their server costs and players' wealth rate, and
+  they found it hard to roll back. [S] https://www.pathofexile.com/forum/view-thread/1696913
+- WoW Legion: unique-equipped limit + outlier tuning. ESO: a Mythic item is a one-piece set and only ONE can be
+  worn at a time. [S, 2.2]  [S] https://en.m.uesp.net/wiki/Online:Mythic_Items
+- Medivia: once per 2 minutes, small proc chances, or on-use actives. [S, 1.1]
+- OSRS Moons of Peril: the set effect works only with the matching weapon, with 20-55% procs (see 3.4). [S]
+- CipSoft's own numbers (15.x): the level-800 Moonsilver helmets carry ONE augment, +8% (druid, sorcerer,
+  paladin) or +12% (knight, monk) critical extra damage on one spell; level-1000 Moonsilver weapons give +6 skill
+  (+5 distance, +6 magic level). [S] https://tibia.fandom.com/wiki/Moonsilver_Set
+  Item augments stack with the Wheel; cooldown augments from all sources cannot cut a spell below 50% of its
+  cooldown (Summer Update 2024). [S] https://tibia.fandom.com/wiki/Augments  [S] https://tibia.fandom.com/wiki/Major_Updates
+- Tier procs as a size reference: Onslaught 0.5-9.05% for +60% damage; Ruse 0.5-7.51% to dodge; both show an
+  effect. [S] https://tibia.fandom.com/wiki/Onslaught  [S] https://tibia.fandom.com/wiki/Ruse
+
+2.6 Set bonuses
+- MapleStory's boss accessory set grows in small steps from 2 to 10 pieces (+10% boss damage, +10% ignore
+  defence, +5% crit damage, alternating). [S] https://maplestorywiki.net/w/Pitched_Boss_Set
+- OSRS Inquisitor's: 0.5% per piece + 1% for the full set (2020); tripled with its mace (2024); in Jul 2026 the
+  set effect was dissolved into the pieces and the mace bonus moved into its stats; players called it a big nerf.
+  [S] https://oldschool.runescape.wiki/w/Inquisitor%27s_armour  [S snippet] https://www.reddit.com/r/2007scape/comments/1tx4v7p/inquisitors_changes_are_a_substantial_nerf/
+- Lesson [I]: full-set bonuses lock players into every piece and are painful to retune; keep power per piece and
+  make the full set mostly a look, a title and a story.
+
+2.7 Numbers: kills to a first piece [I, computed per roll; survival = product of (1 - chance)]
+   chance per roll                  mean   median   90%    99%
+   1.00% flat                         99      69     230    459
+   0.40% flat                        248     173     575  1,149
+   0.20% flat                        495     347   1,151  2,301
+   0.10% flat                        990     693   2,302  4,603
+   0.20% + 0.02%/kill (cap 5%)        80      75     142    204
+   0.20% + 0.01%/kill (cap 3%)       108     100     196    284
+   0.10% + 0.01%/kill (cap 3%)       116     109     205    293
+   0.10% + 0.005%/kill (cap 2%)      159     148     284    410
+- Pity barely moves the median but cuts the unlucky tail ~10x (0.2% flat: 2,301 kills for the unluckiest 1%;
+  with +0.02%/kill: 204). [I]
+- Supply for the server ~ eligible rolls per month / mean kills per piece. Example: 20 team kills a day x 5 =
+  3,000 rolls a month; at 0.10% + 0.005%/kill that is ~19 pieces a month server-wide (about one of each of 20
+  pieces). With the 20 h boss cooldown one character gets ~1.2 tries a day, so the median 148 kills is ~4-5
+  months. [I]  Cooldown default 20 h: [S local] deploy\content-research\F-balance.md (lever settings)
+
+
+3. MOON, PHASE, NIGHT, MIRROR AND MARK PERKS IN GAMES
+-----------------------------------------------------
+
+3.1 Phase-varying gear (Final Fantasy XI)
+- 12 moon phases; a full cycle is 84 game days (3 d 8 h 38 m real); the phase is shown with a chat command.
+  Items swing with the phase: Artemis's Medal gives +10 magic accuracy at new moon and +10 magic attack bonus at
+  full moon; Lunaris Claws swap maximum attack and maximum accuracy; Selene's Bow scales ranged accuracy/attack;
+  some quests, moongates and monsters (Gnoles strongest at full moon) depend on the phase. Myths: players
+  believed the moon changed loot (Treasure Hunter) and crafting; the developers said no (2016 AMA).
+  [S] https://www.bg-wiki.com/ffxi/Category:Moon_Phase
+- [I] The swing works because both modes are useful, the cycle is short and visible, and the effect is mild.
+
+3.2 Night-only bonuses
+- Terraria's Moon Stone (+10% melee speed, +10% damage, +2% crit, +1 HP/s, +4 defence...) works only at night or
+  in an eclipse and drops 1/35 from Vampires; the game later added the Celestial Stone (always on) and the
+  Celestial Shell that combines them. [S] https://terraria.wiki.gg/wiki/Moon_Stone  [S] https://terraria.wiki.gg/wiki/Celestial_Stone
+- Dota 2's Night Stalker is much stronger at night and has an ultimate that MAKES night for 30 s.
+  [S] https://liquipedia.net/dota2/Night_Stalker
+- [I] Half-uptime perks feel bad and get merged; a short self-made window gives the player control.
+
+3.3 Random lunar buffs
+- ESO's Moondancer gives a random shadow (damage) or lunar (recovery) blessing for 30 s on a synergy; players
+  disliked the 50/50 and found it outperformed. [S] https://forums.elderscrollsonline.com/en/discussion/429644/a-treatise-on-moondancer
+
+3.4 A moon boss trio with sets (OSRS Moons of Peril, 2024)
+- Blood Moon: with its dual macuahuitl, a 33% chance per hit to attack one tick early. Eclipse Moon: with its
+  atlatl, a 20% chance to burn (10 damage over 24 s, up to 5 stacks). Blue Moon: with its spear, a 20-50% chance
+  of an instant melee hit after a binding spell. The reward chest has duplicate protection.
+  [S] https://oldschool.runescape.wiki/w/Blood_Moon_armour  [S] https://oldschool.runescape.wiki/w/Eclipse_Moon_armour
+  [S] https://oldschool.runescape.wiki/w/Blue_Moon_armour  [S] https://oldschool.runescape.wiki/w/Bad_luck_mitigation
+
+3.5 Lunar marks
+- League of Legends' Diana: Crescent Strike puts Moonlight on a target for 3 s; Lunar Rush on a Moonlit target
+  drops to a 0.25 s cooldown (mark, then consume). [S] https://wiki.leagueoflegends.com/en-us/Diana
+- [I] A mark-and-consume perk needs per-hit logic in Canary unless built from conditions; "Moon Marks" is
+  already our Moon Hunts currency, so do not reuse the word. [S local] memory\tibiaot-market-strategy.md (D27)
+
+3.6 Moon in Tibia and in our server
+- Moonsilver Set (Summer Update 2026, the best gear in real Tibia): helmets and weapons for each vocation from
+  the Make Believe bosses; "Stellar Moonsilver" weapons are crafted from one T0 Soul, one T0 Sanguine and one T0
+  Moonsilver weapon of the same type plus an Auric Moon Sigil, with richer proficiency trees; CipSoft showed
+  "base" and "elite" animated versions. [S] https://tibia.fandom.com/wiki/Moonsilver_Set  [S] https://tibiaroute.com/news/Make-Believe-8847-iXCu
+  Not in our 15.11 items. [S local] server\data\items\items.xml (no "moonsilver")
+- Moon-named real items already in 15.11: moonlight rod (3070), lunar staff (7424), moonlight crystals (22083),
+  eldritch crescent moon spade (50169) and its gilded twin (50170). [S local] server\data\items\items.xml
+- Grimvale's full moon runs from the server save of the 12th to that of the 15th, Feroxa on the 13th.
+  [S] https://tibia.fandom.com/wiki/Grimvale_Mini_World_Change  Our calendar: GrimvaleMoon.isFull() (12th-14th by
+  server-save day). [S local] server\data-otservbr-global\lib\quests\grimvale.lua:1-33
+- Tibian night is real hh:45 to hh:15, i.e. 30 of every 60 minutes. [S] https://tibia.fandom.com/wiki/Night
+  [S] https://tibia.fandom.com/wiki/Time  Ours: AF.isNight() from world time. [S local] server\data-otservbr-global\lib\quests\ancient_feud.lua
+- The Bestiary class Lycanthrope (15 creatures, werewolf to werepanther) has the class title "Blood Moon
+  Hunter/Huntress". [S] https://tibia.fandom.com/wiki/Bestiary/Classes
+
+3.7 Mirrors and reflection
+- Tibia's Damage Reflection: flat values (13-50 on real items), never more than 1% of the attacker's maximum
+  health, only melee triggers it, never bosses, shown in dark purple. [S] https://tibia.fandom.com/wiki/Damage_Reflection
+- Path of Exile's "monsters reflect damage" map mods are widely hated (players feel forced to build around them).
+  [S snippet] https://www.pathofexile.com/forum/view-thread/3112207
+- WoW's Spell Reflection is active: it reflects the next spell within 5 s, cooldown 25 s (raised from 10).
+  [S] https://www.wowhead.com/tbc/spell=23920/spell-reflection
+- [I] As a player perk, passive reflection rewards being hit by many monsters (big pulls, AFK) and punishes
+  attackers in PvP; Tibia's capped version is the safe template. A "mirror" can also be pure presentation
+  (an afterimage, a reflection effect).
+
+3.8 Reception summary [I]
+- Liked: predictable swings (FFXI), visible procs with clear rules (OSRS moons), self-made windows (Dota).
+- Disliked: random 50/50 (ESO), half-uptime (Terraria, then merged), uncapped reflection (PoE), hidden rules
+  that breed myths (FFXI, WoW Legion).
+
+
+4. TIBIA-SPECIFIC PITFALLS
+--------------------------
+
+4.1 Bots
+- Tibia and OT bots heal at once, cast spells, follow waypoints and loot. [S] https://tibia.fandom.com/wiki/Bot
+  [S] https://validusbot.net/  On OTLand, players say they bot when the game asks for endless repetitive input,
+  and that removing bots alone only moves the abuse to account sharing and RWT.
+  [S] https://otland.net/threads/easybot-open-source-tibia-bot.291447/  Gunzodus' admin wants to stop fully AFK
+  characters returning to hunts at once. [S] https://forum.gunzodus.net/threads/whats-up-with-all-changes.18197/
+- Our policy: third-party bots banned, anti-bot = flags only (D22). [S local] memory\tibiaot-market-strategy.md
+- Perks bots abuse [I]: timing windows (a bot hits them every time), "save me" sustain that makes unattended
+  hunting safer, buffs that grow with time online, on-kill chains that grow with pull size.
+
+4.2 PvP
+- Our world is Optional-PvP: no guild wars; PvP happens in arenas and events. [S local] memory\tibiaot-market-strategy.md
+- CipSoft keeps its big hunting bonuses away from PvP: charms are set per Bestiary creature, prey bonuses only
+  count against the chosen monster. [S] https://tibia.fandom.com/wiki/Version_11_Updates (snippet) [S] https://tibia.fandom.com/wiki/Major_Updates
+- In our Canary, Ruse's dodge check has no attacker-type test and the Onslaught block has no target-type test,
+  so forge effects already work in PvP; a new perk does too unless we code it out.
+  [S local] server\src\game\game.cpp:~7595, server\src\creatures\combat\combat.cpp:~2515
+- PvP-deciding custom perks on other OTs: Deflect Paralyze, invisibility/immunity, anti-fear/anti-root. [S, 1.3]
+
+4.3 A vocation becoming mandatory
+- WoW's "bring the player, not the class": unique raid buffs made some classes required; buffs were spread or
+  removed; critics say class identity suffered and groups still pick by utility.
+  [S] https://us.forums.blizzard.com/en/wow/t/bring-the-player-not-the-class-do-you-think-it-worked/1983551
+  A Legion commenter feared guilds recruiting by who had which legendary. [S, 2.2]
+- [I] In a Tibia 5-player team, a druid piece that heals the whole party much more, or a knight piece that cuts the
+  boss's damage for everyone, makes that vocation (and that piece) required for this boss and every other one.
+
+4.4 Hunt balance and economy
+- Our rates: experience x12-80, loot x1: gold per level is 8-64x lower than the experience rate suggests.
+  [S local] memory\quests-and-content-plan.md  Ceilings by level: [S local] deploy\content-research\F-balance.md (section 3)
+- CipSoft treats gold inflation as a design problem: the Exaltation Forge was added as a strong gold sink, every
+  fusion and transfer removes gold, and even items above Soul War were put into the existing classes.
+  [S] https://www.tibia.com/news/?subtopic=newsarchive&id=6456
+- Our VIP already gives +2.5% crit and -20% Gift of Life / Avatar cooldowns, and loyalty up to +50% skill
+  progress: a set perk on the same levers stacks. [S local] memory\vip-loyalty-v2.md
+- [I] Any % damage against everything = more kills an hour = more experience and gold an hour; any on-kill effect
+  grows with the pull; any experience/loot perk stacks with Prey, VIP and the boosted creature. Avoid all three.
+
+4.5 Invisible perks
+- CipSoft does not disclose the exact value of its "Impact" augments, and had to confirm separately that damage
+  augments apply to base damage only. [S] https://tibia.fandom.com/wiki/Augments
+- Hidden rules breed myths (FFXI moon, WoW Legion). [S, 2.2, 3.1]
+- Good patterns already in Tibia/Canary: Ruse shows a block effect and "You dodged an attack."; tier chances show
+  in the item's look text ("(x.xx% Onslaught)"). [S local] server\src\game\game.cpp:~7598, server\src\items\item.cpp:2432-2442
+- Avoid floods of text over the character. [S, 1.2]
+
+4.6 Server performance
+- Canary's own guide names combat and the dispatcher as critical and asks how a change behaves with 1,000 players.
+  [S local] server\docs\development.md (Performance Considerations), server\docs\architecture.md (Dispatcher)
+- OTLand: a damage script runs for every hit of every creature it is registered on; it only becomes a problem on
+  very fast attack servers. [S] https://otland.net/threads/tfs-1-0-critical-hit-permanent.212908/page-2
+- Our reward chest's onHealthChange returns at once when no boss fight is running: the pattern to copy.
+  [S local] deploy\server-overrides\data\scripts\systems\reward_chest.lua:177-180
+- Native attributes (C++, no Lua per hit): augment, reflectpercentall/reflectdamage, magicshieldcapacity flat and
+  percent, perfectshotdamage/range, cleavepercent, mantra, elementalbond, critical hit chance/damage, leech,
+  per-element magic level, absorbpercenthealing, suppress* (dazzle, curse, freeze, drunk...), transformequipto,
+  proficiency. Item augments usable in items.xml: base damage, base healing, cooldown, life leech, mana leech,
+  critical extra damage, critical hit chance. [S local] server\src\items\items_definitions.hpp (ITEM_PARSE_*, Augment_t)
+- Custom proficiency trees per weapon (perk types incl. bestiary damage bonus, powerful foe bonus, life/mana on
+  kill, perfect shot) are native and can be set per item in items.xml. [S local] server\docs\systems\weapon-proficiency.md
+- [I] The expensive case is Lua per hit registered on all monsters x area spells x many players, plus addEvent per
+  hit. Magic effects are sent to every spectator: keep visual triggers to procs with cooldowns.
+
+4.7 Other traps in our engine (local)
+- unique = top scorer only; bonus rolls (boosted boss, Bosstiary slots); event loot scaling; alts at ~0.6x. [S, 2.1]
+- Reward bags pick one item by weight, not by vocation. [S local] server\data\scripts\actions\items\reward_bags.lua
+- KV writes are kept in memory until the hourly save: a crash loses up to an hour (a pity counter must not live
+  only in KV). transform() to another item type drops action/unique ids; unwrapping drops a description; custom
+  achievements need secret = true to show in the Standard Client; reward participants come from the boss's
+  target list. [S local] memory\canary-engine-pitfalls.md
+
+4.8 Names already taken
+- Real Tibia 2026: Moonsilver, Stellar Moonsilver, Auric Moon Sigil. [S, 3.6]
+- Ours: worlds Lunara, Nocturne, Selene, Eclipse; Founder packs Crescent, Half Moon, Full Moon; currency Moon
+  Marks; 11 loyalty titles (Moonlit Wanderer ... Luminary of Lunaris). [S local] memory\tibiaot-market-strategy.md,
+  memory\vip-loyalty-v2.md  Real 15.11 items: moonlight rod, lunar staff, crescent moon spade. [S local, 3.6]
+
+
+5. PERK SHAPE CATALOGUE (one per piece; pick and tune) [I unless marked]
+------------------------------------------------------------------------
+Rules for every perk: PvE-first (off or halved against players, off in arenas); its number in the look text; an
+effect plus one short line when it triggers; procs with a cooldown of 30-120 s; values inside CipSoft's ranges
+(2.5); no overlap with VIP levers (crit, Gift of Life/Avatar cooldowns).
+
+A. Waxing/Waning swing (FFXI model; always on): each piece holds two native augments, e.g. waxing half
+   (1st-11th) +8% critical extra damage on spell X, waning half (15th-end) -10% cooldown on spell Y; full moon
+   days (12th-14th) change only the look (glow/animation) or add a small extra. Logic runs at equip, login and the
+   server save that changes phase (or two item ids swapped then), never per hit.
+B. Silvered (target class): +5-8% damage against Lycanthropes through a native bestiary-damage perk (CipSoft's
+   own weapons give +3% against a class [S] https://tibia.fandom.com/wiki/Gilded_Eldritch_Wand); ties to Grimvale's
+   full moon, Feroxa and the "Blood Moon Hunter" title; moves only one class of hunts.
+C. Moon ward (proc, Medivia/Gift of Life idea, smaller): once per 120 s, a hit that would drop you below 30%
+   health is partly absorbed (a fixed share of maximum health); PvE only; Lua registered only on wearers.
+D. Self-made eclipse (Dota idea): use the piece to open a 6-10 s window where its phase bonus is at its peak
+   anywhere; cooldown 30-60 min; never in arenas.
+E. Mirror (Tibia's reflection rules): flat reflection, at most 1% of the attacker's maximum health, melee only,
+   never bosses; or presentation only (a reflection/afterimage effect when the piece's proc fires).
+F. Native utility where real gear has a gap: magic shield capacity (mages), mantra (monk), perfect shot at range
+   (paladin), cleave (knight), suppress one condition (e.g. dazzle or curse).
+G. A spell augment on a spell no real top item buffs yet (+8-12% critical extra damage or base damage), cooldowns
+   respecting CipSoft's 50% floor.
+NEVER: % experience or loot, % damage against everything, on-kill explosions, party-wide % buffs, paralyze /
+fear / root immunity, invisibility, random 50/50 buffs, "only at Tibian night" (flips every 30 minutes),
+timing windows.
+
+
+6. TEN RECOMMENDATIONS FOR OUR SET
+----------------------------------
+1. Power in the perk, not the numbers. Base stats at most the real 15.11 ceiling for the slot (Sanguine/Soul
+   level), never above CipSoft's newest Moonsilver, and keep them class 4 with normal imbuement slots so the forge
+   stays the gold sink. Why: D-QC8, the Gunzodus/Kingsvale/Mythibia power creep, and CipSoft's choice to put even
+   better items into existing classes. [S local + S 1.3, 4.4]
+2. Exactly one perk per piece, chosen from a short native-first menu (section 5), conditional and capped, with no
+   stat set bonus: the full set gives a look, a title and its story. Why: Legion's unique-equip lesson, ESO's
+   one-mythic rule, Inquisitor's painful set retune, and zero per-hit cost for native attributes. [S 2.5, 2.6, 4.6]
+3. Use the moon as a predictable swing on our existing calendar (GrimvaleMoon): waxing mode, waning mode, full
+   moon days = glow and a small extra; Tibian night for looks only; optionally one long-cooldown "eclipse" active.
+   Why: FFXI's swing works, Terraria's half-uptime and ESO's random blessing did not, Dota's self-made night gives
+   control. [S 3.1-3.3]
+4. Roll the set in our own code after the reward chest, not as boss loot entries: ignore boosted-boss, Bosstiary
+   and Double Loot multipliers, require a minimum share of the expected score (e.g. 50%) and a place on the lever,
+   and keep one set roll per eligible character per kill. Why: our formula still rolls alts at ~0.6x, "unique"
+   favours the top scorer (usually the blocker or healer), and bonus rolls/events would multiply a very rare
+   chance. [S local 2.1]
+5. Per-character chance with VISIBLE pity, like CipSoft's Make Believe: start around 0.1-0.2% per kill and add
+   0.005-0.02% per kill without a piece (cap 2-5%), reset on a drop; pity grows once per account per boss
+   cooldown (Destiny's rule against alts) and is saved with the character, not only in KV. Why: it keeps a median
+   of ~75-150 kills but cuts the unlucky 1% from 2,300+ kills to 200-400, and players see it working. [S 2.1, 2.2,
+   2.7, 4.7]
+6. Drop a sealed "reliquary", not the piece: it can be traded hand to hand (no Market), opens into a piece for
+   the OPENER's vocation that they do not own yet, and the piece binds on opening; a duplicate turns into shards
+   that buy a chosen piece later. Why: no wrong-vocation drops (Legion), duplicate protection and variance
+   reduction (OSRS), a price signal without bound gear on the market (D-QC8), and shards act as a sink. [S 2.2,
+   2.3, 2.5]
+7. PvE first. Perks off (or halved) against players and off in arenas; nothing that touches paralyze, haste,
+   magic shield bursts, fear/root, invisibility; no timing windows; no sustain that makes AFK hunting safer;
+   party-wide effects small and matched by other vocations. Why: our Ruse/Onslaught already reach PvP, the PvP
+   perks other OTs regretted, bots, and "bring the player, not the class". [S 1.3, 4.1-4.3]
+8. Make every perk visible and exact: the number in the look text, a small effect and one short line on
+   trigger, a wiki row with the exact rule, and the pity bonus shown in the Almanac (book or NPC) and on the
+   character page. Why: CipSoft's undisclosed Impact values, FFXI/Legion myths, and Canary's good Ruse pattern.
+   [S 4.5]
+9. Prestige that Tibia can actually show: each piece numbered with finder and date in its look text, a
+   server-wide line when a reliquary opens, Hall of Fame "first finder" per piece, a public ledger page of every
+   piece found (totals add up, dated snapshot), a title for the first full set, and animated "dormant" vs
+   "awakened" looks (CipSoft's base/elite idea) on both clients. Avoid every taken name (Moonsilver, Stellar,
+   Auric, Eclipse, Selene, Lunara, Nocturne, Crescent, Half/Full Moon, Moon Marks, the loyalty titles). Why: worn
+   gear is not drawn on the character and Inspect needs permission; numbering also exposes duplication bugs.
+   [S 1.4, 2.4, 4.8]
+10. Start stingy and measure in the beta before raising anything: Lua time per perk and per kill (Canary's
+   metrics or a load test), experience/gold an hour with and without the set, supply per week against the
+   section 2.7 formula; open the boss on a full moon after launch once players can reach it, and publish the
+   tuning rule up front ("rates only go up; perks are tuned, never removed"). Why: Blizzard's "stingy is
+   fixable, generous is not", Aurera's post-release fixes, and Gunzodus' reset backlash. [S 2.2, 1.3, 1.2]

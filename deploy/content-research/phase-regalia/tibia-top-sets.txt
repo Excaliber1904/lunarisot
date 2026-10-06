@@ -1,0 +1,577 @@
+ARMOR RESEARCH - HOW CIPSOFT BUILDS AND HANDS OUT ITS TOP-TIER SETS (real Tibia up to 15.11)
+For: LunarisOT (Canary, client 15.11). Written 2026-10-05. Read-only web research, plus a read-only parse of the
+local 15.11 client file for the animation frames.
+
+TAGS
+  [S: <url>]  sourced. Short forms used in the tags:
+     tw/X      = https://tibia.fandom.com/wiki/X        (TibiaWiki; raw text read through its API:
+                 https://tibia.fandom.com/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=X)
+     twLS/X    = https://tibia.fandom.com/wiki/Loot_Statistics:X
+     twbr/X    = https://www.tibiawiki.com.br/wiki/X     (TibiaWiki BR)
+     news/N    = https://www.tibia.com/news/?subtopic=newsarchive&id=N
+     faq2020   = https://www.tibia.com/forum/?action=announcement&announcementid=104&boardid=89516
+                 (CipSoft "Best-in-Slot Items FAQ", 2020, about the Soul set)
+     mkt/ID    = https://api.tibiamarket.top/item_history?server=Antica&item_id=ID (record of 2025-10-13,
+                 month averages; Antica = one big world, prices differ per world)
+     client    = C:\Users\svega\TibiaOT\client\assets\appearances-5997985a63a3e937581971c125efd546c0dfd0623341744ea8fa481c7fc9a560.dat
+                 (client 15.11.c9d1cf), read with scratchpad\armor\anim.php (frames = sprite phases)
+  [I]  my inference.
+  "LATER" = added or changed after 15.11 (15.11.9e5d3f came out 2025-10-14 [S: tw/Updates/15.11.9e5d3f]).
+  TibiaWiki pages show today's (2026) values. Where a value changed after 15.11 I give the 15.11 value, read
+  from the page revision of about 2025-10-20 [S: same page, history].
+
+=====================================================================================================
+0. TIMELINE OF THE SETS
+=====================================================================================================
+Set / system            Version        Date           Where                                   Source
+Gnome set               11.50          2017-12-05     Dangerous Depths (warzones 4-6)         [S: tw/Updates/11.50.6055]
+Falcon set              11.80          2018-07-03     Falcon Bastion (Grand Master Oberon)    [S: tw/Updates/11.80.7048]
+Value colour frames     12.00          2018-12-03     client feature                          [S: tw/Updates/12.00.7695]
+Cobra set               12.20          2019-07-29     Cobra Bastion (Scarlett Etzel)          [S: tw/Updates/12.20.8834]
+Soul set + Lion set     12.40          2020-07-13     Soul War Quest; Bounac (Drume)          [S: tw/Updates/12.40.9997]
+Exaltation Forge        12.80          2021-11-29     tiers / classification                  [S: tw/Updates/12.80.11430]
+Primal set              12.90          2022-07-18     Gnomprona (Primal Ordeal, Hazard)       [S: tw/Updates/12.90.12182]
+Augments (Wheel)        13.10          2022-11-28     Wheel of Destiny                        [S: tw/Updates/13.10.12852]
+Sanguine set            13.20          2023-07-10     Rotten Blood Quest (Bakragore)          [S: tw/Updates/13.20.13560]
+Amplification (boots)   14.10          2024-11-25     forge effect for boots                  [S: tw/Updates/14.10.4e0c16]
+Monk vocation           15.00          2025-04-08     new pieces added to old sets            [S: tw/Updates/15.00.249ccc]
+Weapon Proficiency      15.10          2025-07-21     weapon stats nerfed, perks added        [S: tw/Updates/15.10.46b862]
+LATER: 15.12 (2025-10-21) monk weapon attack -1/-2; 15.20 (2025-11-24) Stag items; 15.25 (2026-06) shield
+defense raised; 15.30 (2026) Moonsilver set (level 800/1000) [S: tw/Updates/15.12.c7d92c, tw/Updates/15.20.7a5cc9,
+tw/Updates/15.25.3a4a52, tw/Moonsilver_Battle_Visor].
+
+=====================================================================================================
+1. THE SOUL SET (Soul War Quest, 12.40, Summer Update 2020)
+=====================================================================================================
+TibiaWiki calls it the best gear in the game when it came out; minimum level 400; 2 pieces of equipment +
+weapons (one- and two-handed) per vocation, all main slots except helmets [S: tw/Soul_Set].
+Attributes were shaped with community feedback forms and a forum presentation [S: news/5456, news/5472].
+
+1.1 Every item, values at 15.11 (after the 15.10 proficiency nerf, before 15.12) [S: tw/<item> revisions of
+    2025-07-18..2025-07-23; Soulgarb/Soulsoles 2025-04-08]
+Item                  Slot            Voc  Lvl  Main stats                                          Imb  Forge
+Soulcutter            1h sword        K    400  Atk 7 + 45 death, Def 32 +3; sword +4; 1% mana, 2% life leech  2  class 4
+Soulbiter             1h axe          K    400  Atk 7 + 45 death, Def 32 +3; axe +4; 1% mana, 2% life leech    2  class 4
+Soulcrusher           1h club         K    400  Atk 6 + 46 ice, Def 33 +3; club +4; 1% mana, 2% life leech     2  class 4
+Soulshredder          2h sword        K    400  Atk 10 + 47 ice, Def 35; sword +4                         3  class 4
+Souleater             2h axe          K    400  Atk 10 + 47 ice, Def 34; axe +4                           3  class 4
+Soulmaimer            2h club         K    400  Atk 10 + 47 energy, Def 35; club +4                       3  class 4
+Soulbastion           shield          K    400  Def 42 (LATER 55, 15.25); physical +10%, death +10%       1  none
+Pair of Soulwalkers   boots           K    400  Arm 4; sword/axe/club +1; speed +15; physical +7%, fire +5% 1  class 4
+Soulbleeder           bow             P    400  Atk +8, hit +5, range 6; distance +3; holy +7%            3  class 4
+Soulpiercer           crossbow        P    400  Atk +9, hit +6, range 6; distance +3; death +7%           3  class 4
+Soulshell             armor           P    400  Arm 18; distance +4; physical +3%, fire +15%              2  class 4
+Pair of Soulstalkers  boots           P    400  Arm 3; distance +1; speed +20; physical +5%               1  class 4
+Soultainter           wand            S    400  Death 100-120, 22 mana, range 6; ML +4; death +12%        2  class 4
+Soulmantle            armor           S    400  Arm 17; ML +4; physical +4%                               2  class 4
+Soulshanks            legs            S    400  Arm 10; ML +3; death +10%                                 0  class 4
+Soulhexer             rod             D    400  Ice 98-118, 21 mana, range 6; ML +4; ice +12%; 1%/2% leech 2  class 4
+Soulshroud            armor           D    400  Arm 17; ML +4; death +10%                                 2  class 4
+Soulstrider           legs            D    400  Arm 10; ML +3; fire +10%                                  0  class 4
+Soulkamas (15.00)     fist, 2h        M    400  Atk 46 (LATER 44, 15.12), Def 21; fist +4, ML +1; bond Energy 3  class 4
+Soulgarb (15.00)      armor           M    400  Arm 11, mantra 17; fist +4, ML +2; physical +4%, ice +8%   2  class 4
+Soulsoles (15.00)     boots           M    400  Arm 2; fist +3; speed +20; physical +3%, ice +6%          1  class 4
+Count: knights 8 (6 weapons + shield + boots), paladins 4, sorcerers 3, druids 3, monks 3 = 21 items
+[S: tw/Bag_You_Desire lists the same 21].
+No augments on any Soul item (augments field empty) [S: tw/Soulkamas, tw/Soulgarb, tw/Soulsoles; the other Soul
+pages have no augments line].
+
+Before 15.10 (Summer Update 2025) the weapons were stronger [S: tw/Soulcutter, tw/Soulshredder, tw/Soulbleeder,
+tw/Soultainter, tw/Soulhexer revisions of 2023-09-14; tw/Soulkamas 2025-04-08; news/8436 via tw/Updates/15.10.46b862]:
+  weapon skill +5 (now +4; paladin weapons +4, now +3); 1h knight weapons 3% mana / 5% life leech (now 1% / 2%);
+  2h knight weapons, bow, crossbow,
+  wand and kamas had +10% critical hit chance and +10% critical extra damage (removed: since 15.10 every
+  character has a base 5% crit chance / 10% crit damage and weapons give no crit chance); rod 3%/5% leech.
+CipSoft's 2020 reasoning for those weapon bonuses: always-on additive bonuses (crit damage, mana or life leech)
+that stack with imbuements; life leech on 1h knight weapons for tanks, crit damage on 2h for damage dealers, crit
+on the wand (sorcerer = damage dealer), mana leech on the rod (druid support role) [S: faq2020].
+
+1.2 Who drops it - nobody directly
+- No Soul item is dropped by a creature or boss; all come out of a "Bag You Desire" [S: tw/Soulcutter and every
+  Soul item page].
+- The bag drops from all 5 area bosses (Goshnar's Malice, Greed, Spite, Cruelty, Hatred), from the final boss
+  Goshnar's Megalomania, and from the regular creatures of the 5 Soul War areas [S: tw/Bag_You_Desire].
+- Regular creatures: no chance at all without a Goshnar's Taint; more taints = higher chance. Bosses: small
+  chance without taints, more with taints; killing the same boss again does not raise it. Megalomania: chance
+  rises every kill without a bag and resets after a bag (a "pity" counter). Each party member rolls on their
+  own taints. The bag always lands in a Reward Container [S: tw/Goshnar's_Taints, tw/Bag_You_Desire].
+- Taints = 5 stacking penalties earned by killing the 5 bosses (creature teleports to you, extra spawns, +15%
+  damage taken, 10% chance a creature fully heals instead of dying, -10% HP and mana every 10 s). Reset by
+  killing Megalomania, or (on a failed attempt) losing two taints + two bosses' progress [S: tw/Goshnar's_Taints].
+- Goshnar's Tribute (added 2021-06-01): +4.5% XP per taint (multiplicative) and +4.5% per taint chance of a second
+  loot roll, but it does not touch the bag chance [S: tw/Goshnar's_Taints].
+- The bag counts as equipment for the Bosstiary boss-slot "equipment loot bonus" (base 25% chance of an extra
+  equipment roll, more with boss points) [S: tw/Bag_You_Desire, tw/Cyclopedia].
+- Quest reward: the first time a character beats Megalomania it gets one random Soul item, guaranteed; each party
+  member who kills it for the first time gets their own [S: faq2020; tw/Soul_War_Quest; tw/Soulkamas notes].
+- The bag "quickly transforms" into one random Soul item (any vocation) when the reward container is opened
+  [S: tw/Bag_You_Desire].
+- CipSoft's stated plan (2020): items from normal monsters, five bosses and a final boss; all bosses capped at
+  5 players; the chance would be very low on purpose because the items are meant to be rare (normal monsters much
+  lower than bosses); new mechanics let players raise their chance by accepting more risk [S: faq2020].
+- Megalomania: Nemesis class, cooldown field 68, max fight 1200 s [S: tw/Goshnar's_Megalomania]
+  [I: Nemesis is the highest of the Bosstiary classes Bane/Archfoe/Nemesis; the cooldown field is in hours, as
+  Oberon's "20" is his 20 h cooldown].
+
+1.3 Drop rates from TibiaWiki loot statistics (Bag You Desire; kills = loot reports sent in by players)
+Boss                    Reports  Bags  Rate                       Source
+Goshnar's Cruelty       90       2     2.2%                       [S: twLS/Goshnar's_Cruelty]
+Goshnar's Greed         49       1     2.0%                       [S: twLS/Goshnar's_Greed]
+Goshnar's Hatred        73       1     1.4%                       [S: twLS/Goshnar's_Hatred]
+Goshnar's Malice        116      0     0%                         [S: twLS/Goshnar's_Malice]
+Goshnar's Spite         43       1     2.3%                       [S: twLS/Goshnar's_Spite]
+5 access bosses         371      5     1.3% per player-kill       [I: sum of the above]
+Goshnar's Megalomania   53       0     not captured               [S: twLS/Goshnar's_Megalomania]
+Regular creatures       0 in tens of thousands of corpse reports (Brachiodemon 8,237; Many Faces 14,624; Cloak
+                        of Terror 32,560 ...) [S: twLS/Brachiodemon, twLS/Many_Faces, twLS/Cloak_of_Terror]
+Caveats [I]: the samples are tiny; the chance depends on each player's taints; bags of regular creatures land in
+the reward container, which corpse statistics do not count; and the "8.6" blocks on these pages are TibiaWiki's
+label for older uploads, not game version 8.6. Read it as "about 1 bag per 50-100 access-boss kills per player,
+with taints" (1-2%); since the bag picks 1 of 21 items, one named piece is about 0.05-0.1% per kill.
+
+1.4 Trade and prices
+- Every Soul item is marketable (tradeable on the Market); the Bag You Desire itself is not marketable
+  [S: tw/Soulmantle ("marketable = yes"), tw/Bag_You_Desire ("marketable = no")]; the BR wiki agrees (Market
+  tradeable, class 4, max tier 10) [S: twbr/Soulmantle].
+- Market prices on Antica, month average sell, record of 2025-10-13 (= 15.11 time): see section 2.9.
+- Shortly after release players quoted 390-460 kk for most pieces, Soulbleeder the dearest
+  [S: https://www.reddit.com/r/TibiaMMO/comments/jy59xk/price_for_soul_items/ (search excerpt only; the site
+  blocks scraping)] [I: the thread is from about late 2020, judging by its id and "6y ago"].
+  [I] Prices fell roughly 3-10x over five years as more bags dropped, except monk pieces (new demand, 2025).
+
+1.5 Forge, imbuements, augments
+- Forge classification 4 = max tier 10 on every Soul piece except the shield (shields have no class) [S: tw/Soul
+  item pages "upgradeclass = 4"; tw/Equipment_Upgrade].
+- Imbuement slots: 1h weapon 2, 2h weapon/bow/crossbow/kamas 3, wand/rod 2, armor 2, boots 1, shield 1, legs 0
+  (legs cannot be imbued at all) [S: item pages; tw/Imbuing].
+- Augments: none [S: item pages]. Proficiency: every Soul weapon has the 7-level proficiency tree (top weapons
+  get 7 levels; Falcon/Lion/Cobra weapons 5; Gnome Sword 4) [S: TibiaWiki categories "Level 7/5/4 Proficiency
+  Weapon" on tw/Soulcutter, tw/Falcon_Rod, tw/Cobra_Wand, tw/Gnome_Sword].
+
+1.6 Animation (from the 15.11 client file) [S: client]
+Every Soul item is animated; none of the Falcon, Lion, Cobra or Gnome items is (1 frame each).
+Item                  Frames  Timing (ms)                                             Light
+Soulcutter            18      first frame 2000, then 17 x 100 (a flash about every 3.7 s)   -
+Soulbiter             17      500 / 100 / 2000 mix                                    2/107
+Soulcrusher           15      2000 + 14 x 100                                         3/71
+Soulshredder          15      2000 + 14 x 100                                         3/34
+Souleater             16      2000 + 15 x 100                                         3/35
+Soulmaimer            22      2000 + 21 x 100                                         3/149
+Soulbastion           21      2000, 100, 700, ..., 200 (a longer two-stage pulse)    -
+Pair of Soulwalkers   15      2000 + 14 x 100                                         -
+Soulbleeder           15      2000 + 14 x 100                                         -
+Soulpiercer           14      2000 + 13 x 100                                         -
+Soultainter           18      2000 + 17 x 100                                         3/215
+Soulhexer             15      15 x 100 (continuous loop, 1.5 s)                       3/71
+Soulshell             16      2000 + 15 x 100                                         3/211
+Soulmantle            15      15 x 100 (continuous)                                   -
+Soulshroud            12      12 x 100 (continuous)                                   -
+Soulshanks            15      2000 / 100 / 200 mix                                    -
+Soulstrider           16      100 / 0 / 1000 mix                                      -
+Soulkamas             20      2000 + 100s + one 300                                   3/149
+Soulgarb              13      13 x 100 (continuous)                                   3/211
+Soulsoles             6       100 / 50-350 (random length frames)                     -
+Bag You Desire        10      10 x 100 (continuous)                                   -
+Pattern [I]: most weapons, both knight/paladin boots and the paladin armour use "rest frame 2 s, then a fast
+1.3-2.1 s run of 100 ms frames" (a glint that runs over the item, about every 3.5 s); the rod, the mage and monk
+armours loop all the time. All are 1x1 patterns, 1 layer, loop forever [S: client].
+Light "3/215" = radius 3, colour index 215 [S: client].
+What moves (I drew every frame from the client's own sprites with the project's local outfitserver,
+tools\npc-audit-bin\outfitserver.exe /api/render.png, strips saved in scratchpad\armor\strips\*.png) [S: client;
+descriptions are my reading of the frames, I]:
+  Soulcutter   pale bone blade, dark spiky soul-guard; black smoke bursts out of the guard and drifts away, then a
+               light glint runs up the blade.
+  Soulbastion  dark shield with gold wings and a gold cross; a black shadow swells over the whole shield and fades.
+  Soultainter  silver wand head; black smoke rises from the head, then a black wisp spirals down the shaft.
+  Soulkamas    grey kama blades; a magenta soul glow travels along handle and blade, flares, fades.
+  Soulwalkers  steel boots with orange flame wings; a small white glint runs over the metal.
+  Soulshell    grey spiked armour with a red eye; a gold-orange glow pulses at the waist.
+  Soulmantle / Soulshroud / Soulgarb  dark robes with gold parts; the gold clasp/buckle glints or a gold light
+               sweeps down; the movement is small.
+  Look of the whole set: desaturated black-grey "soul" metal + gold, one accent colour per piece (magenta, red,
+  orange), and the motion is smoke, a shadow swell or a glint - never the whole sprite changing.
+  For comparison: Sanguine Blade = crimson blade, blood drops fly off and drip down; the Grand version is the same
+  animation with a gold instead of olive hilt. Spiritthorn Armor = red thorns grow out of the plates and pull back.
+  Bag You Desire = purple sack with glowing pink runes, light-blue sparkles rising from the knot.
+  Falcon Plate: one still frame.
+
+1.7 Monk pieces: Soulkamas, Soulgarb and Soulsoles came with 15.00 (Monk Vocation Update, 2025-04-08)
+[S: tw/Soulkamas, tw/Soulgarb, tw/Soulsoles "implemented = 15.00.249ccc"; tw/Updates/15.00.249ccc].
+
+=====================================================================================================
+2. THE OTHER TOP SETS UP TO 15.11
+=====================================================================================================
+2.1 SANGUINE SET (Rotten Blood Quest, 13.20, Summer Update 2023) [S: tw/Sanguine_Set, news/7356]
+- Weapons level 600, the legs/boots level 500 [S: item pages].
+- Per vocation: knights 6 weapons (1h/2h sword, axe, club) + Sanguine Legs; paladins bow + crossbow + Sanguine
+  Greaves (legs); druids rod + Sanguine Galoshes (boots); sorcerers Sanguine Coil (wand) + Sanguine Boots; monks
+  (15.00) Sanguine Claws + Sanguine Trousers (legs). Every weapon also exists as a "Grand Sanguine" version
+  (11 Grand weapons incl. Grand Sanguine Claws) [S: tw/Sanguine_Set, tw/Bag_You_Covet].
+- 15.11 stats, examples [S: tw/<item> revisions 2025-07-25 / 2025-09-08]:
+  Sanguine Blade 1h: Atk 8 + 46 fire, Def 32 +3, sword +4, 1% mana / 3% life leech, 2 slots.
+  Sanguine Razor 2h: Atk 8 + 50 energy, Def 35, sword +4, 3 slots.
+  Sanguine Bow: atk +9, hit +6, distance +3, earth +6%, 3 slots. Crossbow: atk +10, hit +7, fire +6%.
+  Sanguine Rod: earth 100-124, ML +4, ice ML +1, earth ML +1, death +7%, crit dmg +5%, 1%/6% leech.
+  Sanguine Coil: fire 113-125, ML +4, fire ML +1, energy ML +1, earth +7%, crit dmg +5%, 1%/2% leech.
+  Sanguine Claws: Atk 47 (LATER 45, 15.12), Def 21, fist +4, ML +2, bond Earth, 3 slots.
+  Sanguine Legs (K): Arm 12, sword/axe/club +4, physical +9%, death +6%.
+  Sanguine Greaves (P): Arm 11, distance +4, holy ML +1, physical +7%, energy +9%.
+  Sanguine Galoshes (D): Arm 3, speed +10, ML +2, healing ML +1, physical +2%, fire +8%, 1 slot.
+  Sanguine Boots (S): Arm 3, speed +10, ML +2, death ML +1, physical +2%, ice +8%, 1 slot.
+  Sanguine Trousers (M): Arm 6, mantra 10, fist +4, ML +2, physical +4%, energy +8%.
+- Augments ("Sanguine Power") [S: news/7356, tw/Augments, item pages]:
+  Legs/boots carry 2-3 each: "Avatar of <voc> -900 s cooldown" (CipSoft's teaser said 9 minutes; TibiaWiki shows
+  -900 s) plus "+8% critical extra damage" on 1-2 main area spells (e.g. Sanguine Legs: Avatar of Steel -900 s,
+  Fierce Berserk +8% crit dmg; Sanguine Boots: Avatar of Storm, Hell's Core, Energy Wave).
+  Weapons until 15.10: one augment per melee/distance weapon, two on rod/wand, "+x% base damage" on the vocation's
+  best spell: regular "strong impact" (about half the Wheel of Destiny bonus), Grand "powerful impact" (about the
+  full Wheel bonus), e.g. Sanguine Blade Fierce Berserk +4%, Grand +8%; Sanguine Rod Eternal Winter +3% / Terra
+  Wave +4%, Grand +6% / +8% [S: news/7356; tw/Sanguine_Blade rev 2025-03-04; tw/Grand_Sanguine_Blade rev
+  2024-08-21; tw/Sanguine_Rod rev 2025-03-04; tw/Grand_Sanguine_Rod rev 2025-03-19].
+  Since 15.10 the weapon augments sit in the proficiency tree instead: Sanguine Blade level 4 perk "+4% base
+  damage for Fierce Berserk", Grand "+8%"; Grand also doubles the spell crit-damage perks (10/20% -> 20/40%) and
+  its last perk is +3% instead of +2% crit chance. Base stats of regular and Grand are the same at 15.11
+  (one oddity: TibiaWiki gives the Grand coil 103-125 damage vs 113-125, likely a data slip [I])
+  [S: tw/Sanguine_Blade, tw/Grand_Sanguine_Blade (rendered pages, 2026), revisions of 2025-07-25 / 2025-09-08;
+  tw/Grand_Sanguine_Coil]. The proficiency trees are today's (2026) pages; they may have been tuned after 15.11 [I].
+- How it drops [S: news/7356, tw/Bag_You_Covet, tw/Bakragore, tw/Crimson_Offering, tw/Bakragore's_Burden,
+  tw/Bakragore's_Taints]:
+  * Not dropped directly: a "Bag You Covet" (not marketable) turns into one random Sanguine item when the reward
+    container is opened.
+  * Bags drop from Bakragore's four children (Murcion, Ichgahal, Chagorz, Vemiath; Archfoe, 600,000 HP where
+    TibiaWiki lists it, 3,250,000 XP) and from
+    Bakragore (Nemesis, 660,000 HP, 15,000,000 XP). Bakragore's Taints (4 penalties) raise the children's chance.
+  * Bakragore: higher "first-kill chance", rising every kill without a bag, back to a much lower base after a bag.
+  * Crimson Offering (after one Bakragore kill): 5 Tainted Hearts + 5 Darklight Hearts + 50,000,000 gold = one
+    bag. The hearts drop only to players with at least one taint, via the reward container (they are tradeable).
+  * Grand versions: only from Bakragore under "Bakragore's Burden" - players sacrifice essences of the children
+    (dropped under the final taint) for stages 1-4: -10..-40% damage dealt, +25..+100% damage taken,
+    +5..+75% loot, +15..+225% XP, and higher chances of a Sanguine item and of the Grand version.
+- Loot statistics: Bakragore 3 bags / 67 reports (4.5%); children together 3 / 373 (0.8%: Chagorz 2/88,
+  Vemiath 1/96, Murcion 0/77, Ichgahal 0/112) [S: twLS/Bakragore, twLS/Chagorz, twLS/Vemiath, twLS/Murcion,
+  twLS/Ichgahal] [I: sums].
+- Grand rarity: first Grand Sanguine ever dropped 2024-09-11 (14 months after release); a Grand Sanguine Blade on
+  2025-08-02 was "the eighteenth Grand Sanguine" on all worlds [S: tw/Grand_Sanguine_Rod, tw/Grand_Sanguine_Blade].
+- Animation: all animated, 9-14 frames, nearly all 100 ms (bow/crossbow add a few 200-500 ms frames), no 2 s rest
+  frame; weapons light 3/194, Grand weapons light 4/194 and their own sprites (a "refined appearance")
+  [S: client; news/7356].
+
+2.2 PRIMAL SET (Primal Ordeal Quest in Gnomprona, 12.90, Summer Update 2022) - this is the "Gnomprona" set
+[S: tw/Primal_Set, tw/Primal_Ordeal_Quest, tw/Gnomprona]
+- Level 400. 3 pieces per vocation, only in slots where no Soul item exists; one set name per vocation:
+  Spiritthorn (K), Alicorn (P), Arcanomancer (S), Arboreal (D), Ethereal (M, 15.00, 2 pieces) [S: tw/Primal_Set].
+  K: Spiritthorn Helmet (Arm 12, melee +3, 13 damage reflection, physical +6%, energy +10%), Spiritthorn Armor
+     (Arm 20, melee +4, 19 damage reflection, physical +13%), Charged Spiritthorn Ring.
+  P: Alicorn Headguard (Arm 11, distance +3, +5% vs all 7 damage types), Alicorn Quiver (ML +1, "perfect shot +20
+     at range 3"), Charged Alicorn Ring.
+  S: Arcanomancer Regalia (Arm 9, ML +3), Arcanomancer Folio (spellbook, ML +5, fire/energy ML +1), Charged Sigil.
+  D: Arboreal Crown (Arm 9, ML +3), Arboreal Tome (spellbook, ML +5, healing/ice ML +1), Charged Arboreal Ring.
+  M: Ethereal Coned Hat (Arm 7, mantra 12, fist +3, ML +2), Charged Ethereal Ring (fist +3, ML +2, life leech +2%).
+  Rings: charged for 3 hours, recharged at NPC Cledwyn for 5 Silver Tokens, keep some stats when empty
+  [S: tw/Charged_Spiritthorn_Ring and the other ring pages].
+- Drops: final boss Magma Bubble (Archfoe, 150,000 HP) and the "Plunder Patriarch", which can spawn when any
+  Gnomprona creature dies (more often at higher Hazard) and always yields at least one Primal item, rarely two.
+  One-time reward: a Primal Bag (random Primal item) on reaching Hazard level 12 [S: tw/Magma_Bubble,
+  tw/Plunder_Patriarch, tw/Primal_Bag, tw/Primal_Ordeal_Quest/Spoiler].
+- Hazard levels are earned by killing The Primal Menace (20 h cooldown); each level gives +4% loot and XP and more
+  Patriarchs, but creatures crit (7.5%, +50% dmg at H1), dodge and spawn pods; a party uses its lowest level
+  [S: tw/Primal_Ordeal_Quest/Spoiler]. A Feb 2023 patch lowered the Patriarch spawn rate (about -25% at H10)
+  [S: tw/Plunder_Patriarch].
+- Loot statistics: Magma Bubble 1 Primal item / 100 reports (1%) [S: twLS/Magma_Bubble].
+- Marketable: yes [S: item pages]. Forge class 4 on helmets/armor (rings, quiver, spellbooks have no class)
+  [S: item pages]. Animated: 4-24 frames, several "ping-pong" loops with 2 s holds (e.g. Spiritthorn Armor 5
+  frames 2000/100/100/100/2000 ping-pong; Arcanomancer Folio 24 frames) [S: client].
+
+2.3 FALCON SET (Falcon Bastion, The Secret Library Quest, 11.80, Summer Update 2018) [S: tw/Falcon_Set]
+- Level 300. Each piece is for one or two vocations, so nobody wears the full set: Falcon Circlet (S+D helmet),
+  Falcon Coif (K+P helmet), Falcon Plate (K), Falcon Greaves (K+P legs: sword/axe/club/distance +3, physical +7%,
+  ice +7%), Falcon Shield and Falcon Escutcheon (K+P), Falcon Rod, Falcon Wand, Falcon Bow, Falcon Mace (1h),
+  Falcon Longsword (2h), Falcon Battleaxe (2h); monk Falcon Sai (15.00) [S: item pages].
+- Escutcheon = Falcon Shield upgraded at the Falcon Bastion forge with a Grant of Arms (Oberon drop) + a Patch of
+  Fine Cloth [S: tw/Falcon_Escutcheon].
+- Drops: Grand Master Oberon (Archfoe, 30,000 HP, 20 h cooldown) in the reward chest, and the falcon minibosses
+  (Grand Commander Soeren, Grand Canon Dominus, Grand Chaplain Gaunder, Preceptor Lazare) [S: tw/Grand_Master_Oberon,
+  item pages "droppedby"].
+- Loot statistics: Oberon 17 Falcon items / 1,387 reward-chest reports = 1.2% for any piece, about 0.1% per named
+  piece [S: twLS/Grand_Master_Oberon] [I: sums].
+- Marketable; class 4 (shields none); not animated [S: item pages; client].
+
+2.4 LION SET (The Order of the Lion Quest, Bounac, 12.40, Summer Update 2020) [S: tw/Lion_Set]
+- TibiaWiki calls it "low to mid level equipment". Levels 220-270. Lion Amulet (all), Lion Plate (K), Lion Shield
+  (K), Lion Longsword/Axe/Hammer (1h K, Atk 8 + 44 earth), Lion Spangenhelm (P helmet), Lion Longbow (P), Lion
+  Spellbook (S+D, ML +4), Lion Wand, Lion Rod; monk Lion Claws (15.00) [S: tw/Lion_Set, item pages].
+- Drops: Drume (Archfoe, 35,000 HP, 20 h cooldown, Bounac) and the regular Ancient Lion Knight
+  [S: tw/Drume, tw/Ancient_Lion_Knight]. Not "Lion Sanctum": that is a separate werelion area under Lion's Rock
+  (Grimvale Quest, "An Ancient Feud" mission) with its own four bosses [S: tw/Lion_Sanctum].
+- Loot statistics: Drume 27 Lion items / 2,742 reports = 1.0% [S: twLS/Drume] [I: sums].
+- Marketable; class 4 (shield/spellbook/amulet none); not animated [S: item pages; client].
+
+2.5 COBRA SET (Cobra Bastion, 12.20, Summer Update 2019) [S: tw/Cobra_Set]
+- "Low to mid level equipment", levels 220-270, mostly weapons: Cobra Sword/Axe/Club (K), Cobra Crossbow (P),
+  Cobra Rod (D, 18% life leech built in), Cobra Wand (S), Cobra Hood + Cobra Boots (K), The Cobra Amulet (all,
+  death +9%), monk Cobra Bo (15.00) [S: tw/Cobra_Set, item pages].
+- Drops: Scarlett Etzel (Archfoe, 30,000 HP, 20 h cooldown); TibiaWiki marks every Cobra item "very rare" on her
+  loot list; some pieces also from Guard Captain Quaid, Gaffir, Custodian, Ugly Monster [S: tw/Scarlett_Etzel,
+  item pages].
+- Loot statistics: Scarlett 17 Cobra items / 3,225 reports = 0.5% [S: twLS/Scarlett_Etzel] [I: sums].
+- Special: using The Cobra Amulet on a shrine breaks a curse (lore, the amulet is consumed) [S: tw/The_Cobra_Amulet].
+- Marketable; class 4; not animated [S: item pages; client].
+
+2.6 GNOME SET (Dangerous Depths Quest, warzones 4-6, 11.50, Winter Update 2017) [S: tw/Gnome_Set]
+- Not from Gnomprona. Gnome Helmet + Gnome Legs (S+D, ML +2), Gnome Armor (P), Gnome Shield (K+P), Gnome Sword
+  (K, level 250); level 200; monk Gnomish Footwraps + Gnomish Cuirass (15.00, level 150). Theme: lots of energy
+  protection, some physical, ice -2% [S: tw/Gnome_Set, item pages].
+- Drops: The Baron from Below, The Count of the Core, The Duke of the Depths (Bane class, 300,000 XP) and the
+  Ancient Spawn of Morgathla [S: item pages, boss pages].
+- Loot statistics (reward chest): Baron 25 / 609 (4.1%), Count 24 / 676 (3.6%), Duke 37 / 659 (5.6%) for any
+  Gnome item [S: twLS/The_Baron_from_Below, twLS/The_Count_of_the_Core, twLS/The_Duke_of_the_Depths] [I: sums].
+- Forge class 3 (max tier 3) - the only one of these sets below class 4 [S: item pages "upgradeclass = 3"];
+  CipSoft sets the class by availability (how many exist and how easy they are to get) [S: tw/Equipment_Upgrade].
+  Not animated [S: client].
+
+2.7 OTHER SETS AROUND THE TOP (up to 15.11)
+- Eldritch set (Too Hot to Handle Quest, final boss The Brainstealer, 12.70): levels 250-300, has "Gilded"
+  weapon versions (like Grand) [S: tw/Eldritch_Set, tw/Gilded_Eldritch_Claymore]. Mid tier [I].
+- Naga set (Timira the Many-Headed, 12.90): "low to mid level" [S: tw/Naga_Set].
+- Inferniarch set (Winter Update 2024, 14.10): weapons only, level 300, 10 base weapons x 3 Doomforge variants
+  (Draining, Rending, Siphoning) [S: tw/Inferniarch_Set].
+- Best-in-slot at 15.11 per TibiaWiki's gear guides: Knight = Spiritthorn Helmet + Armor, Sanguine Legs, Pair of
+  Soulwalkers, Soulbastion, Soul or Sanguine weapon; Monk = Ethereal Coned Hat, Soulgarb, Sanguine Trousers,
+  Soulsoles, Charged Ethereal Ring, Sanguine Claws / Soulkamas; "Primal Set, Soul Set, Sanguine Set ... starting
+  at level 400+" [S: tw/Knight_Equipment, tw/Monk_Equipment] (the 2026 page also lists LATER items such as
+  Moonsilver, ignore those).
+- LATER (after 15.11): Stag set (15.20, level 350, augments) and Moonsilver set (15.30, level 800-1000, augments
+  again, e.g. Moonsilver Battle Visor "Groundshaker +12% crit dmg") [S: tw/Stag_Legs, tw/Moonsilver_Battle_Visor].
+
+2.8 SUMMARY TABLE
+Set       Year  Lvl      Vocations / pieces                     Source of drop                         Rate (loot stats)         Trade  Special
+Soul      2020  400      all 5; 21 items (K8 P4 S3 D3 M3)       Bag You Desire: 6 bosses + area mobs    ~1-2% bag per boss kill   yes    animated; taints; first-kill guarantee
+Sanguine  2023  500/600  all 5; 1-6 weapons + 1 legs/boots each Bag You Covet: Bakragore + 4 children   4.5% Bakragore, 0.8% kids yes    augments; Grand version (~18 ever by 08/2025)
+Primal    2022  400      all 5; 3 per voc (monk 2)              Magma Bubble, Plunder Patriarch         ~1% boss; Patriarch 100%  yes    charged rings; reflection; perfect shot
+Falcon    2018  300      shared K+P / S+D pieces                Oberon (reward chest) + minibosses      1.2% any piece            yes    shield upgrade quest
+Lion      2020  220-270  all; weapons + few armour              Drume, Ancient Lion Knight              1.0% any piece            yes    "low to mid"
+Cobra     2019  220-270  mostly weapons                         Scarlett Etzel ("very rare")            0.5% any piece            yes    amulet lore use
+Gnome     2017  200-250  split K/P/mages                        3 Dangerous Depths bosses (Bane)        3.6-5.6% any piece        yes    forge class 3
+[S: sections above] [I: rates are my sums of the loot statistics]
+
+2.9 MARKET PRICES (Antica, month average sell price, record of 2025-10-13 = 15.11 time) [S: mkt/<id>]
+kk = million gold; (n) = pieces sold in that month on Antica; "-" = no sale that month. One world only; other
+worlds differ. Raw data: scratchpad\armor\prices-antica-2025-10.tsv (columns: avg sell, sold, avg buy, bought,
+lowest/highest sell, open offers).
+SOUL                        SANGUINE (regular / Grand)              PRIMAL
+Soulcutter        30.1 (15) Sanguine Blade     30.9 (15) / -        Spiritthorn Armor     238.8 (20)
+Soulbiter          8.7 (16) Sanguine Razor    157.0 (20) / 2,800 (1) Spiritthorn Helmet   183.3 (23)
+Soulcrusher       21.2 (13) Sanguine Bow      375.2 (21) / -        Charged Spiritthorn R 113.0 (21)
+Soulshredder     167.2 (15) Sanguine Crossbow  57.8 (29) / -        Alicorn Headguard     153.5 (30)
+Souleater        102.5 (14) Sanguine Rod      216.0 (17) / -        Alicorn Quiver        121.0 (16)
+Soulmaimer        31.6 (16) Sanguine Coil     119.8 (17) / -        Charged Alicorn Ring   51.6 (15)
+Soulbastion       44.5 (15) Sanguine Claws     31.0 (10) / -        Arcanomancer Regalia   16.9 (23)
+Soulwalkers      202.2 (14) Sanguine Legs     333.8 (11)            Arcanomancer Folio     26.1 (27)
+Soulbleeder      165.7 (21) Sanguine Greaves  210.5 (19)            Charged Arc. Sigil     27.5 (16)
+Soulpiercer       45.7 (27) Sanguine Galoshes 121.1 (21)            Arboreal Crown         17.2 (20)
+Soulshell        129.8 (27) Sanguine Boots    102.2 (21)            Arboreal Tome          43.7 (15)
+Soulstalkers     167.0 (18) Sanguine Trousers  43.1 (8)             Charged Arboreal Ring  38.3 (7)
+Soultainter       58.1 (17)                                         Ethereal Coned Hat     89.2 (11)
+Soulmantle        70.8 (13)                                         Charged Ethereal Ring  77.2 (8)
+Soulshanks        46.1 (25)
+Soulhexer         58.7 (14)
+Soulshroud        78.7 (17)
+Soulstrider       74.6 (14)
+Soulkamas        369.7 (13)
+Soulgarb         151.1 (8)
+Soulsoles        150.3 (3)
+FALCON                      LION                                    COBRA                      GNOME
+Circlet    4.2 (94)         Amulet       1.0 (41)                   Hood      3.5 (63)        Helmet       11.7 (56)
+Coif      14.6 (69)         Plate        6.4 (62)                   Boots    29.4 (10)        Armor        45.0 (25)
+Plate     22.8 (47)         Shield       2.7 (55)                   Amulet   28.2 (11)        Legs         28.0 (24)
+Greaves   51.4 (67)         Longsword    0.84 (18)                  Sword     1.1 (18)        Shield        0.24 (120)
+Shield     7.1 (6)          Axe          0.87 (28)                  Axe       1.4 (39)        Sword         0.025 (40)
+Escutcheon 8.3 (52)         Hammer       1.05 (32)                  Club      1.1 (24)        Gn. Cuirass   0.036 (46)
+Rod        1.2 (32)         Spangenhelm  3.7 (77)                   Crossbow  0.92 (49)       Gn. Footwraps 0.72 (87)
+Wand       1.2 (40)         Longbow      0.85 (35)                  Rod       3.4 (59)
+Bow        4.3 (82)         Spellbook    4.8 (53)                   Wand      1.1 (48)
+Mace       1.0 (27)         Wand         3.0 (45)                   Bo (M)   22.1 (10)
+Longsword  1.1 (36)         Rod          1.1 (32)
+Battleaxe  1.7 (37)         Claws (M)   12.0 (20)
+Sai (M)    8.0 (15)
+What players pay for [I, from the table]:
+- The three top sets sit at about 9-375 kk a piece, the older mid sets at about 0.02-51 kk, even though Falcon,
+  Lion and Cobra drop at a similar ~1% per kill - power and "best in slot" status drive the price, not the drop
+  rate alone; years of farming (Falcon since 2018) push prices down.
+- Inside a set the spread is huge (Soulbiter 8.7 kk vs Soulshredder 167 kk; Sanguine Blade 31 kk vs Sanguine Bow
+  375 kk): the pieces in demand (e.g. Soulwalkers, Soulstalkers, Soulshredder, Sanguine Legs/Bow/Rod, Spiritthorn
+  Armor) cost 5-20x the pieces few players want.
+- New demand moves prices: Soulkamas (monk, 2025) was the dearest Soul item at about 370 kk.
+- The ultra-rare tier is priced in billions: one Grand Sanguine Razor sold for 2.8 kkk, 18x the regular Razor;
+  no other Grand piece traded on Antica that month.
+- At release players quoted about 390-460 kk per Soul piece (2020, see 1.4).
+
+=====================================================================================================
+3. CIPSOFT'S PATTERNS
+=====================================================================================================
+3.1 Coverage
+- Never one identical slot list for all vocations. Each set fills some slots per vocation and leaves others to
+  other sets on purpose: Soul has no helmets/rings/amulets; Primal only covers slots the Soul set leaves empty;
+  Sanguine gives each vocation its weapons + one leg or boot piece [S: tw/Soul_Set,
+  tw/Primal_Set, tw/Sanguine_Set]. [I] Together Soul + Primal + Sanguine make one complete best-in-slot kit per
+  vocation; each new top set adds a few slots, not a full suit.
+- Knights get the most items because of three weapon types x one/two hands (Soul K = 8 of 21 items; Sanguine
+  knights 6 weapons + legs) [S: tw/Bag_You_Desire, tw/Bag_You_Covet].
+- Older mid/top sets share pieces between two vocations (Falcon Coif K+P, Circlet S+D; Gnome helmet/legs for both
+  mages) [S: tw/Falcon_Set, tw/Gnome_Set]; the newer top sets are vocation-locked per piece [S: item pages].
+- Pieces per vocation: Soul 3-4 (knights 8 incl. weapon variants); Primal 3 (monk 2); Sanguine = the vocation's
+  weapon(s) + one leg/boot piece (knights 7, paladins 3, mages and monks 2), plus the Grand weapons [S: as above].
+- When monks arrived (15.00), CipSoft added monk pieces to the old sets instead of making a separate top set:
+  Soul (kamas, garb, soles), Sanguine (claws, Grand claws, trousers), Primal (Ethereal hat + ring), Falcon (sai),
+  Lion (claws), Cobra (bo), Gnome (footwraps, cuirass), Naga (tanko, katar), Eldritch (monk boots); more than 70
+  new monk items incl. 28 weapons [S: item pages "15.00.249ccc"; news/8233].
+
+3.2 How bonuses are spread (top sets, 15.11) [S: item tables above]
+- Weapons: the main skill +3/+4 (mages ML +4 plus +1 elemental ML on Sanguine), one element as most of the attack,
+  sometimes a small protection; 1h knight weapons small leech; wands/rods a protection % of their element.
+- Body armour: skill/ML +4 and physical and/or one element % (paladin Soulshell fire +15%).
+- Legs: skill/ML +3/+4 and protections; no imbuement slots.
+- Boots: speed +10..+20, skill +1..+3 or ML +2, small physical/element %.
+- Helmets (Primal): skill/ML +3 and protections; knight helmet/armor add flat damage reflection (13/19).
+- Specials sit on one piece per vocation, not spread over everything: damage reflection (Spiritthorn), perfect
+  shot (Alicorn Quiver), augments (Sanguine legs/boots), charged-ring bonuses (Primal) [S: item pages].
+- Critical hit chance came off all weapons in 15.10 (now base 5% / 10%); since then weapon specials live in the
+  proficiency tree (7 levels for top weapons) [S: tw/Updates/15.10.46b862, tw/Weapon_Proficiency].
+- "Fatal" (Onslaught), "dodge" (Ruse), Momentum, Transcendence and Amplification are NOT item stats: they come only
+  from forge tiers [S: tw/Equipment_Upgrade]:
+    weapons  -> Onslaught: chance of a "fatal" hit (+60% damage); 0.50% at tier 1 ... 9.05% at tier 10 [S: tw/Onslaught]
+    armors   -> Ruse: chance to avoid an attack; 0.50% ... 7.51% [S: tw/Ruse]
+    helmets  -> Momentum: every 2 s in battle, chance to cut spell cooldowns by 2 s; 2.00% ... 24.05% [S: tw/Momentum]
+    legs     -> Transcendence: chance to become a 7 s Avatar; 0.13% ... 2.35% (13.30+) [S: tw/Transcendence]
+    boots    -> Amplification: multiplies the other four; 2.5% ... 57.4% (14.10+) [S: tw/Amplification]
+  "Perfect shot" is an item stat (quivers, some wands; bonus damage at one exact range) [S: tw/Perfect_Shot].
+  "Damage reflection" is an item stat (melee only, max 1% of attacker HP, not vs bosses) [S: tw/Damage_Reflection].
+
+3.3 Augments
+- An augment improves one named spell: Impact (+x% base damage/healing), critical extra damage, chain, cooldown,
+  life leech, mana leech. Introduced with the Wheel of Destiny (Winter 2022); first items with augments = Sanguine
+  weapons (Summer 2023) [S: tw/Augments].
+- Count per item: Sanguine legs/boots 2-3 (one Avatar cooldown + 1-2 spell crit-damage); Sanguine weapons had 1
+  (melee/distance) or 2 (rod/wand) until 15.10; most other augmented items (13.30-15.10, levels 0-300) have 1,
+  a few have 2 [S: https://tibia.fandom.com/wiki/Category:Items_with_Augments, 65 pages, checked 2026-10-05;
+  the 2023 originals were written "Strong Impact" / "Powerful Impact", tw/Grand_Sanguine_Coil rev 2023-07-17].
+- Soul and Primal sets have none [S: item pages].
+- Typical values: "+x% base damage" 3-8% on top items (Sanguine, area spells), +33-40% on mid items for one
+  single-target spell (Cocoa Grimoire Ultimate Flame Strike +33%; Norcferatu Thornwraps Ethereal Spear +40%);
+  "-900 s" Avatar cooldown; "+8% crit extra damage" [S: category list above; tw/Cocoa_Grimoire,
+  tw/Norcferatu_Thornwraps].
+
+3.4 Forge (Exaltation Forge, 12.80)
+- Classification 1-4 by availability; max tier 1/2/3/10. Class 4 = tier 10 [S: tw/Equipment_Upgrade].
+- Fusion: two equal items of the same tier, 50% success (65% with an exalted core); class-4 gold costs 8 kk (0->1)
+  ... 15 kkk (9->10). Convergence fusion/transfer (class 4 only) mixes different items of the same slot
+  [S: tw/Equipment_Upgrade].
+- All top weapons, armors, helmets, legs and boots are class 4; shields, spellbooks, quivers, rings, amulets have no
+  class [S: item pages]. Gnome set = class 3, Gnomish Cuirass = class 2 [S: item pages].
+
+3.5 Imbuement slots (pattern of the top sets) [S: item pages; tw/Imbuing]
+  1h melee weapon 2 | 2h melee weapon 3 | bow/crossbow 3 (Cobra crossbow 2) | wand/rod 2 | monk fist weapon 3 on
+  top items, 2 on mid (Falcon Sai, Lion Claws, Cobra Bo) | armor 2 | helmet 2 | boots 1 | shield 1 |
+  spellbook 1 | legs 0 | rings, amulets, quivers 0.
+
+3.6 Distribution recipe CipSoft keeps reusing [S: sections 1.2, 2.1, 2.2; faq2020; news/7356]
+  a) A "mystery bag" (animated, not marketable) drops into the personal reward container and turns into a random
+     piece of the set - any vocation - when opened. The pieces themselves are tradeable [S], so the market moves
+     them to the right vocation [I].
+  b) A guaranteed first reward: one random piece for the first final-boss kill (Soul War) or for reaching a
+     milestone (Primal: Hazard 12).
+  c) Opt-in risk raises the odds: Goshnar's taints, Bakragore's taints + burden, Gnomprona hazard levels.
+  d) "Pity": the final boss's chance rises every kill without a drop and resets after one.
+  e) A crafting path for the unlucky: Crimson Offering (5 + 5 rare hearts + 50 kk gold = 1 bag).
+  f) An ultra-rare upgraded version (Grand Sanguine) with the same base stats but better spell bonuses, more light
+     and refined art.
+  g) Bosses capped at 5 players; every party member rolls their own bag.
+  h) The Bosstiary boss slot raises equipment drops (bags count as equipment).
+
+=====================================================================================================
+4. THE MONK (15.00, 2025-04-08) [S: tw/Monk, tw/Updates/15.00.249ccc]
+=====================================================================================================
+- Melee vocation using Fist Fighting with "Fist Fighting Weapons" (all two-handed in the top sets: claws, sai,
+  kamas, bo, katar, nunchaku, jo staff, kusarigama ...). Monk armour exists for every slot (helmets "mengu" /
+  coned hats, robes / battle mails / tanko, legs, footwraps, rings, amulets) [S: tw/Monk, news/8233, item pages].
+- Monk-only attributes [S: news/8262, tw/Mantra]:
+  * Mantra: flat protection vs fire, ice, energy and earth on all monk defensive gear (works like armor; doubled
+    while Serene; does not reduce damage over time).
+  * Elemental bond: on every monk weapon; physical, energy or earth; the monk's spells deal damage of the weapon's
+    bond element.
+- Monk mechanics [S: tw/Harmony, tw/Serene, tw/Virtue_of_Harmony]:
+  * Harmony: builder spells store up to 5 points, a spender spell uses all of them; base bonus doubles per point.
+    At 15.11 the base was 8% (cut from 10% in May 2025; LATER 7% in 15.12) -> 8/16/32/64/128%.
+  * Virtues (Harmony, Justice, Sustain; one active): passive bonuses; Virtue of Harmony +4% base (+8% when
+    Serene) at 15.11 (LATER 3% / 6%). Virtue Healing heals the lowest-HP party member when harmony is gained/spent.
+  * Serene: the strongest state; lost only with party members nearby AND 6+ adjacent monsters; doubles virtues and
+    mantra.
+  * Party bonuses for each other vocation present (K -3% damage taken, P +6% auto attack, S +6% spell damage,
+    D +12% healing).
+- Top monk items at 15.11: Soulkamas (Atk 46), Sanguine Claws / Grand Sanguine Claws (Atk 47), Soulgarb,
+  Soulsoles, Sanguine Trousers, Ethereal Coned Hat, Charged Ethereal Ring [S: tw/Monk_Equipment, item pages].
+- Monk demand made monk top pieces the dearest Soul items in 2025 (see 2.9) [S: mkt] [I: reason].
+
+=====================================================================================================
+5. HOW A VERY RARE DROP IS SHOWN, AND THE RARITY WORDS
+=====================================================================================================
+5.1 In the real client
+- Value colour frames (12.00, Winter 2018): items get a coloured frame from their value in the Cyclopedia -
+  none (no value), grey 1-999, green 1,000-9,999, blue 10,000-99,999, purple 100,000-999,999, yellow 1,000,000+
+  gold. Each item in a loot message is also written in its colour. Players can switch to a small corner mark or
+  turn it off [S: news/4777, tw/Updates/12.00.7695]. So every top-tier piece shows yellow [I].
+- Drop Tracker (11.40): players mark items; when one drops they are told in the Drop Tracker window, the game
+  window and the Loot channel (or Server Log); a minimum value can be set; Premium 50 items, free 5
+  [S: tw/Drop_Tracker].
+- Bestiary: very rare loot only appears in a creature's Bestiary entry after you have looted it once (with the
+  creature fully unlocked) [S: tw/Cyclopedia].
+- The top bags are themselves animated (Bag You Desire 10 frames, Bag You Covet 9, Primal Bag 10, all 100 ms) and
+  "quickly transform" into the item when the reward container is opened [S: client; tw/Bag_You_Desire,
+  tw/Bag_You_Covet, tw/Primal_Bag].
+- I found no CipSoft-made special effect, sound or world broadcast for a rare drop in real Tibia; the community
+  tracks first drops itself (e.g. Twitch clips cited for the Grand Sanguine drops) [I, after searching TibiaWiki,
+  tibia.com and the web; S for the clips: tw/Grand_Sanguine_Rod, tw/Grand_Sanguine_Blade].
+5.2 TibiaWiki rarity words (same names as the Bestiary) [S: tw/Rareness]
+  Always 100% | Common 100-25% | Uncommon 25-5% | Semi-rare 5-1% | Rare 1-0.5% | Very rare under 0.5%.
+  The Bakragore page also uses "Extremely Rare" for one item (Cobalt Ridge) [S: tw/Bakragore].
+  [I] By these words: a named Soul/Sanguine piece per kill is "very rare"; even "any piece" per boss kill is
+  "semi-rare" at best.
+
+=====================================================================================================
+6. CORRECTIONS TO THE BRIEF'S ASSUMPTIONS
+=====================================================================================================
+- Soul items are not dropped by Goshnar's Megalomania directly; all six Goshnar bosses and the area creatures drop
+  a Bag You Desire [S: tw/Bag_You_Desire]. Monk pieces are Soulkamas, Soulgarb, Soulsoles (15.00).
+- Lion set: Drume and Ancient Lion Knight in Bounac, not Lion Sanctum (a different area) [S: tw/Lion_Set,
+  tw/Lion_Sanctum]. TibiaWiki rates Lion and Cobra "low to mid level", not top tier [S: tw/Lion_Set, tw/Cobra_Set].
+- Gnome set: Dangerous Depths 2017, not Gnomprona; the Gnomprona set is the Primal set [S: tw/Gnome_Set,
+  tw/Primal_Set].
+- "Fatal, dodge, momentum, transcendence, amplification" are forge-tier effects, not item stats [S: tw/Equipment_Upgrade].
+
+=====================================================================================================
+7. WHAT THIS MEANS FOR A LUNARIS TEAM-BOSS SET (2-5 players, level 200+) [I - all of this section]
+=====================================================================================================
+- A level-200+ set sits where Gnome (200), Lion/Cobra (220-270) and Falcon (300) sit, i.e. CipSoft's mid tier;
+  real best-in-slot starts at 400 (Soul/Primal) and 500-600 (Sanguine). Calling it "inspired by Soul" fits the
+  look (animation, one bag per kill) more than the power level; a 200+ item stronger than Soul would break the
+  real-Tibia ladder.
+- Rarity that matches CipSoft: about 1% per player per kill for "some piece" (Falcon 1.2%, Lion 1.0%, Cobra 0.5%,
+  Soul bags 1-2%), with a named piece far below that; plus a guaranteed piece for each player's first kill and a
+  pity counter.
+- Give 2-4 pieces per vocation in slots the real top sets leave open, vocation-locked, tradeable, class 4 for
+  weapons/armour/helmet/legs/boots; standard slot counts from 3.5.
+- One special per vocation (like reflection / perfect shot / a spell augment), not on every piece.
+- Animation like Soul: 12-22 frames, a 2 s rest frame then 100 ms frames, light radius 2-3 on weapons.
+- Show it the CipSoft way: value set high enough for the yellow frame; optionally an animated "bag" that turns into
+  the item when the reward container opens.
+
+=====================================================================================================
+8. WORKING FILES (all in the scratchpad, nothing in the repo was changed)
+=====================================================================================================
+armor\wiki\*.txt              raw TibiaWiki page text as fetched (241 pages)
+armor\items-at-15.11.txt      every set item as of the 2025-10-20 page revisions
+armor\augment-items.tsv       all 65 TibiaWiki items with augments, with version and level
+armor\anim-out.tsv            frames / timing / light of every set item from the 15.11 client
+armor\strips\*.png            every animation frame side by side (Soul, Sanguine, Spiritthorn, bag, Falcon Plate)
+armor\prices-antica-2025-10.tsv  market data per item (Antica, 2025-10-13)
+armor\tw-fetch.ps1, tw-items.ps1, tw-oldrev.ps1, anim.php, prices.ps1, strips.ps1  the read-only helpers used

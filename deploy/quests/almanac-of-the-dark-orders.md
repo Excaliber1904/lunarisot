@@ -1272,19 +1272,21 @@ apply as for every archfoe):
 | pair of nightmare boots (32619) | 0.8% | 1 | 0 (no NPC buyer) |
 | werehyaena trophy (34219) | 0.5% | 1 | 60 |
 | **werewolf helmet (22062): the signature** | **0.25%** | 1 | 0 (no NPC buyer) |
-| **The Phase Regalia: 15 pieces, one line each** (new ids; D-AL33, `deploy/quests/phase-regalia.md`) | **0.027% each** (0.405% for all 15; the owner's R2, recommended) | 1 | 0 (no NPC buyer; Market) |
-| **Total** | 24 lines, 9 equipment lines, each at most 2% (F-balance: equipment at 0.05-2%); with the Phase Regalia 39 lines, 24 equipment lines | | **about 5,450 gold per table** (archfoe median 17k, max 55k): about 15,300 for a team of two, 25,100 for five |
+| **Total** | 24 lines, 9 equipment lines, each at most 2% (F-balance: equipment at 0.05-2%) | | **about 5,450 gold per table** (archfoe median 17k, max 55k): about 15,300 for a team of two, 25,100 for five |
 
 **Sizing the rare drop.** The werewolf helmet (a werewolf-set helmet below the level-200 ceiling; today only one boss
 drops it, and no NPC buys it) at 0.25% is found about 1.2% of the time per five-player kill. At an estimated 100-150
 fights a week in the first months, that is one or two helmets a week on the whole server (F-balance 6.3: "no more than
 about once or twice a week at launch population"). Re-check after a month with the reward-chest logs.
 
-**Her rarest drop: the Phase Regalia** (owner, 2026-10-05; D-AL33, D-QC28): 15 new animated armor pieces, a helmet, an
-armor and legs for each vocation, one moon phase each, level 300, each with a perk of its own; one line per piece, each
-far rarer than the helmet (0.027% recommended: about 2-3 pieces a week on the server, each given piece about every six
-weeks; twice under the full moon, whose extra roll covers equipment lines). The whole plan, the numbers and the build
-(C4 and S2): `deploy/quests/phase-regalia.md`. C4 adds the 15 lines here after C3's step 8.
+**Her rarest reward: a Phase Regalia piece** (owner, 2026-10-05/06; D-AL33, D-QC28): not a line in this table. After
+the chest has rolled, our own code rolls for each participant with at least half the expected share of the fight (no
+boosted-boss, Bosstiary or event multiplier): a personal chance of 0.2%, growing by 0.01% with every fight without a
+piece (at most 3%), back to 0.2% after one, doubled under the full moon (the owner's R4). A piece is any of the 26
+animated level-300 pieces (helmet, armor and legs per vocation, and every vocation's weapon types), each with a perk;
+tradeable, its Look naming who found it. Suhayla tells each player their chance. The whole plan, the numbers and the
+build (C4 and S2): `deploy/quests/phase-regalia.md`. C4 adds one hook line to `reward_chest.lua`; this table stays as
+it is.
 
 **Team rules (R15).** Everyone who takes part (the boss's target list, as the chest decides) gets a reward container,
 the Quest Log step (if on stage 9) and the Hall of Fame team entry. Helpers who already finished get loot and the
@@ -1308,7 +1310,7 @@ change in `boss_lever.lua` and `boss_lever_death.lua` that every proper-named le
 | **25 Moon Marks** | Suhayla, stage 11 (once per character) | safe: the capped Moon Hunts currency (a week of hunts for a level-150 player: TASK-SYSTEM "How fast players earn") |
 | **Hall of Fame** | the first character to complete the quest; the first team to defeat Antirra Grayhound | safe: recognition only |
 | **The reward chest** every 20 hours | every fight | about 5,450 NPC gold per table, about a third of a typical lever boss; one signature item below the level-200 ceiling at 0.25% |
-| **The Phase Regalia** (D-AL33, D-QC28): 15 animated level-300 armor pieces with a perk each | her reward chest, the rarest lines (0.027% each, recommended) | the owner's exception to "existing item ids only": stats between the Falcon and Soul sets, so never above the real best in slot (D-QC8); tradeable, never in the Store; no NPC price; sized in `deploy/quests/phase-regalia.md` section 10 |
+| **A Phase Regalia piece** (D-AL33, D-QC28): one of 26 animated level-300 pieces, each with a perk | her reward chest, rolled by our code after it (a personal chance from 0.2%, growing each fight without one, at most 3%) | the owner's exceptions to "existing item ids only" and to D-QC8's "tradeable gear one step below the ceiling": numbers between the level-300 and level-400 pieces, never above the 400 pieces; tradeable, never in the Store; no NPC price; sized in `deploy/quests/phase-regalia.md` section 10 |
 | **The Hall of Phases** as a hunting ground + Moon Hunts "Hall of Phases" (list 4, 700 kills, 4 Moon Marks) | from the first entry (`Seal` 1+) | within F-balance 6.2: aim for 80-100% of the best real spot at 200-300 (2.0M raw experience an hour, 0.3 gold per raw point); measured in the beta |
 | **No quest gold, no experience reward** | - | D-AL13: the boss and the hunting ground are the income; gold per level is 8-64 times scarcer here than in real Tibia (F-balance 0) |
 
@@ -1614,7 +1616,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 
 ## 14. Decisions made for the owner, and lines written by us
 
-### 14.1 Decisions (D-AL1..D-AL33; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm; D-AL30 follows the owner's D-QC7 refinement and D-QC27; D-AL31 and D-AL32 the owner's, C2; D-AL33 the owner's request, its details to confirm)
+### 14.1 Decisions (D-AL1..D-AL33; the owner answered D-AL1-4, D-AL12, D-AL14 and D-AL20, and Suhayla's character in D-AL2; the rest stand as recommended, to confirm; D-AL30 follows the owner's D-QC7 refinement and D-QC27; D-AL31 and D-AL32 the owner's, C2; D-AL33 the owner's, with its details, 2026-10-06)
 
 | # | Decision | Recommendation / status |
 |---|---|---|
@@ -1650,7 +1652,7 @@ scaled 2x nearest-neighbour; originals in `deploy/marketing/screens/almanac/` wi
 | D-AL30 | Creature looks and the boss's own sprite (the owner's refinement of D-QC7 and the new D-QC27, 2026-10-05; plan 5.6; tracker row "Custom boss sprites pipeline"; noted by the C2 map chat) | To confirm. What it changes for C3: (1) the **phase keeper** (8.3) and the **moonwailer** (8.4) cannot keep the plain lich (99) and banshee (78) looks, and colours cannot help: neither outfit has colour layers (outfit renderer, 2026-10-05: the same picture with any colours). C3 picks another way from plan 5.6 (a rarely seen look, an item look, a mount under an outfit, a repeating effect) and shows the owner renders before building. The two moonbound werehyaenas keep their colours (outfit 1300 takes colours; they render unlike the normal werehyaena 57/77/1/1 and shaman 0/0/94/95); renders to the owner with the rest. (2) **Antirra Grayhound** (8.6) gets her own sprite at real Tibia boss standard (her echo in mission 5 too) and a **race id with Bosstiary data** instead of "no raceId": sections 1 and 8 (the rules), 8.6 (Look, Flags, the chest's bonus-roll note), 10.4 (the Hall of Fame custom entry), D-AL17, D-AL18 and the test al7c follow. The finale's build waits for the pipeline row. (3) C2 maps the binding circle with room for a boss up to 2x2 squares. No sprite or look is designed in C2 |
 | D-AL31 | The moon's road as players see it (owner, 2026-10-05, C2 map chat: "Yes, match the picture") | **Confirmed.** The beam of 3.8 shows the whole road, not only a faint missile every 2 s: besides the distance effect along each straight run, an ice effect on every square the light crosses (the website's hero picture: `CONST_ME_ICEATTACK` on each road square every 300 ms, `deploy/tests/al0_tour.lua`), the lit reliefs glowing (`CONST_ME_MAGIC_BLUE`), the seal's square (`CONST_ME_ICEAREA`). C3 tunes the effect and its rate (the server load of three wings at once; players in the road stay visible), keeps it close to the picture or the pictures are retaken (`deploy/marketing/screens/almanac/SOURCES.txt`) |
 | D-AL32 | The Hall of Phases in the beta (owner, 2026-10-05, C2 map chat: "Catacombs open, puzzle invite-only") | **Confirmed.** In the beta (Nov 14-30, D-L3) every tester can enter the vestibule and hunt the catacombs (exp and loot tested at scale); the Gate of Phases (the wings' puzzle), the Door of Phases and the lever (the boss) open only for invited testers, marked by a GM (C3: a flag the gate, door and lever check while the beta runs, e.g. a KV key set by a staff command, and off for the launch), so the solution stays secret until the release. The presentation plan (D80, `deploy/marketing/PRESENTING-NEW-AREAS.md`) keeps the solution out of every picture |
-| D-AL33 | Antirra's rarest drop: the Phase Regalia (owner, 2026-10-05, in the C2 map chat: "I'd also like the boss to drop in highest rarity drop rate 1 piece of a new armor set ... in our identity ... animated ... a special perk to each armor piece"; plan 5.6 D-QC28, tracker D84) | **The request is the owner's; its details to confirm** (`deploy/quests/phase-regalia.md` section 15, R1-R7). 15 animated level-300 armor pieces (helmet, armor, legs per vocation: Full Moon, Waxing Crescent, New Moon, Waning Moon, Half Moon), one perk each; one line per piece in 8.6's table, the rarest by far (0.027% each recommended); her full-moon roll and the Bosstiary bonus rolls cover them; tradeable, never in the Store. **For C3: nothing to build;** C4 adds the 15 lines and one hook line in `reward_chest.lua` after C3's step 8, and Suhayla's short line about the regalia with C3 |
+| D-AL33 | Antirra's rarest drop: the Phase Regalia (owner, 2026-10-05, in the C2 map chat: "I'd also like the boss to drop in highest rarity drop rate 1 piece of a new armor set ... in our identity ... animated ... a special perk to each armor piece"; plan 5.6 D-QC28, tracker D84) | **Owner (2026-10-05/06): the request (and "all weapon types" the same day) and every detail** (`deploy/quests/phase-regalia.md` section 16, R1-R8 answered). A Phase Regalia piece, rolled by our own code after the chest for each participant with at least half the expected share (a personal chance of 0.2%, +0.01% per fight without a piece, at most 3%, back to 0.2% after one, doubled under the full moon; no boosted-boss, Bosstiary or event multiplier): any of 26 animated level-300 pieces (helmet, armor and legs per vocation, and every vocation's weapon types; the sets zenith, ascendant, moonless, waning, meridian), each with a perk, numbers between the Falcon and Soul sets, tradeable, its Look naming who found it. **For C3: nothing to build;** 8.6's loot table stays as it is; C4 adds one hook line in `reward_chest.lua` (C3's step 8 is committed) and, with C3, Suhayla's keyword "regalia" (the story and each player's current chance) |
 
 ### 14.2 Lines written by us (approved by the owner, 2026-10-05)
 

@@ -11,7 +11,8 @@ sprites pipeline"; board: `deploy/quest-chats/README.md`. Everything below the l
   the tools to pick; then new tooling).
 - **Order:** now, beside C3. C3 builds and tests Antirra's fight with a stand-in look; S1 delivers her sprite, race id
   and Bosstiary data, ideally before C3's playtest and at the latest before the beta (Sat 14 Nov). Every later
-  LunarisOT boss goes through the same pipeline.
+  LunarisOT boss goes through the same pipeline, and S2 (the Phase Regalia's 26 animated armor pieces and weapons)
+  starts on it as soon as phase 2 is done.
 - **Side by side:** mostly desk work and art; it touches the client build (`deploy/ltc`, the client chat's files) and
   the server's monster file (C3's): agree with those chats first. It uses a test server only to look at the boss in
   both clients.
@@ -87,6 +88,13 @@ e. **Route:** compare (1) AI drafts cleaned to pixel art by our scripts frame by
 - The writers prove themselves on the throwaway test object: it shows in the Lunaris Client and the Standard Client
   copy, the Cyclopedia/Bosstiary shows its race (not blank), nothing else in the client changed (a diff of the
   objects), both clients still start and play.
+- **Item objects too** (owner, 2026-10-05: the Phase Regalia, `deploy/quests/phase-regalia.md`, D84): the writers
+  must also add animated item objects with their market data, forge classification and light, in both clients and
+  in the server's `server/data/items/appearances.dat` (the server reads those flags from it). S2
+  (`deploy/quest-chats/S2-PHASE-REGALIA-ART.md`) reuses them right after this phase for 26 animated objects (armor
+  and weapons): prove one throwaway item object as well, and **record the LunarisOT id ranges** in
+  `deploy/BOSS-SPRITES.md` (objects, outfits, races; recommended for items 64000-64999, far above 15.11's last item id,
+  51,747).
 - Rules for AI runs (memory ai-art-weave): a quote and my OK before each paid run; only our own pictures as references
   (never CipSoft's, never another server's); never "Tibia" or an artist's name in a prompt; a `SOURCES.txt` beside the
   art (tool, model, date, prompt, terms).
