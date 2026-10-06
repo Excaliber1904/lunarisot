@@ -48,190 +48,8 @@ function Read-Log {
 	$fs = [IO.File]::Open($logFile, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
 	try { return ((New-Object IO.StreamReader($fs)).ReadToEnd() -split "`r?`n") } finally { $fs.Dispose() }
 }
-function Unhex([string]$h) {
-	$bytes = New-Object byte[] ($h.Length / 2)
-	for ($i = 0; $i -lt $bytes.Length; $i++) { $bytes[$i] = [Convert]::ToByte($h.Substring($i * 2, 2), 16) }
-	return $latin1.GetString($bytes)
-}
-
-if (-not ('LtcRealInput' -as [type])) {
-	Add-Type -AssemblyName System.Drawing
-	Add-Type -ReferencedAssemblies System.Drawing @'
-using System;
-using System.Runtime.InteropServices;
-using System.Threading;
-
-// Windows input for the Lunaris Client's window, as a keyboard and a mouse give it (keys-run.ps1)
-public static class LtcRealInput {
-	const uint WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101, WM_CHAR = 0x0102;
-	const uint WM_MOUSEMOVE = 0x0200, WM_LBUTTONDOWN = 0x0201, WM_LBUTTONUP = 0x0202;
-	const uint SMTO_ABORTIFHUNG = 0x0002;
-	public const int VK_BACK = 0x08, VK_TAB = 0x09, VK_RETURN = 0x0D, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_ESCAPE = 0x1B,
-		VK_PRIOR = 0x21, VK_NEXT = 0x22, VK_END = 0x23, VK_HOME = 0x24, VK_LEFT = 0x25, VK_UP = 0x26, VK_RIGHT = 0x27,
-		VK_DOWN = 0x28, VK_INSERT = 0x2D, VK_DELETE = 0x2E, VK_LSHIFT = 0xA0, VK_LCONTROL = 0xA2;
-
-	[StructLayout(LayoutKind.Sequential)]
-	public struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int ptX; public int ptY; }
-	[StructLayout(LayoutKind.Sequential)]
-	public struct RECT { public int Left, Top, Right, Bottom; }
-	[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-	[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
-	[DllImport("user32.dll", SetLastError = true)] static extern bool AttachThreadInput(uint from, uint to, bool attach);
-	[DllImport("user32.dll")] static extern bool GetKeyboardState(byte[] state);
-	[DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] state);
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PeekMessageW(out MSG m, IntPtr h, uint min, uint max, uint remove);
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeout, out IntPtr result);
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
-	[DllImport("user32.dll")] static extern uint MapVirtualKeyW(uint code, uint type);
-	[DllImport("user32.dll")] static extern IntPtr GetKeyboardLayout(uint thread);
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern short VkKeyScanExW(char c, IntPtr layout);
-	[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-	[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
-	[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
-	[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-	[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
-
-	static IntPtr KeyLParam(int vk, bool up, bool extended) {
-		long scan = MapVirtualKeyW((uint)vk, 0);
-		long l = 1 | (scan << 16);
-		if (extended) l |= 1L << 24;
-		if (up) l |= (1L << 30) | (1L << 31);
-		return new IntPtr(l);
-	}
-	// each message goes into the window's own procedure and is done when this returns (the next one can't overtake it)
-	static void Send(IntPtr h, uint msg, IntPtr w, IntPtr l) {
-		IntPtr r;
-		if (SendMessageTimeoutW(h, msg, w, l, SMTO_ABORTIFHUNG, 5000, out r) == IntPtr.Zero)
-			throw new Exception("the client's window did not take message 0x" + msg.ToString("x"));
-	}
-	// the arrows, Home, End, Insert, Delete, Page Up and Down have their own keys (the "extended" bit): without it the client
-	// reads them as the number pad's
-	static bool Extended(int vk) {
-		return vk == VK_UP || vk == VK_DOWN || vk == VK_LEFT || vk == VK_RIGHT || vk == VK_HOME || vk == VK_END ||
-			vk == VK_INSERT || vk == VK_DELETE || vk == VK_PRIOR || vk == VK_NEXT;
-	}
-	// Shift and Ctrl held for the client's keyboard thread while the messages go in (its window procedure reads them with
-	// GetKeyState), then let go: this thread shares that thread's key state for the moment (AttachThreadInput)
-	static void Held(IntPtr h, bool shift, bool ctrl, Action body) {
-		uint pid;
-		uint target = GetWindowThreadProcessId(h, out pid);
-		uint me = GetCurrentThreadId();
-		MSG m;
-		PeekMessageW(out m, IntPtr.Zero, 0, 0, 0); // (a message queue of its own for this thread)
-		if (!AttachThreadInput(me, target, true))
-			throw new Exception("AttachThreadInput failed: " + Marshal.GetLastWin32Error());
-		try {
-			byte[] state = new byte[256];
-			GetKeyboardState(state);
-			if (shift) { state[VK_SHIFT] = 0x80; state[VK_LSHIFT] = 0x80; }
-			if (ctrl) { state[VK_CONTROL] = 0x80; state[VK_LCONTROL] = 0x80; }
-			SetKeyboardState(state);
-			try {
-				if (shift) Send(h, WM_KEYDOWN, (IntPtr)VK_SHIFT, KeyLParam(VK_SHIFT, false, false));
-				if (ctrl) Send(h, WM_KEYDOWN, (IntPtr)VK_CONTROL, KeyLParam(VK_CONTROL, false, false));
-				body();
-				if (ctrl) Send(h, WM_KEYUP, (IntPtr)VK_CONTROL, KeyLParam(VK_CONTROL, true, false));
-				if (shift) Send(h, WM_KEYUP, (IntPtr)VK_SHIFT, KeyLParam(VK_SHIFT, true, false));
-			} finally {
-				state[VK_SHIFT] = 0; state[VK_LSHIFT] = 0; state[VK_CONTROL] = 0; state[VK_LCONTROL] = 0;
-				SetKeyboardState(state);
-			}
-		} finally {
-			AttachThreadInput(me, target, false);
-		}
-	}
-	static IntPtr Layout(IntPtr h) {
-		uint pid;
-		return GetKeyboardLayout(GetWindowThreadProcessId(h, out pid));
-	}
-
-	// a key with Shift and Ctrl as given (for Tab, Enter, Escape and Backspace Windows' own character is below 32: the
-	// client drops it, so none is sent)
-	public static void Key(IntPtr h, int vk, bool shift, bool ctrl) {
-		bool ext = Extended(vk);
-		Held(h, shift, ctrl, () => {
-			Send(h, WM_KEYDOWN, (IntPtr)vk, KeyLParam(vk, false, ext));
-			Send(h, WM_KEYUP, (IntPtr)vk, KeyLParam(vk, true, ext));
-		});
-	}
-	// one letter with its own key on the client's keyboard layout, Shift held if that key needs it
-	public static void TypeChar(IntPtr h, char c) {
-		short scan = VkKeyScanExW(c, Layout(h));
-		if (scan == -1 || (scan & 0x0600) != 0) {
-			// no key for it here (or only with Ctrl or AltGr): Windows' character message alone, as a dead key, an
-			// Alt+code or an input method gives it
-			Send(h, WM_CHAR, (IntPtr)c, new IntPtr(1));
-			return;
-		}
-		int vk = scan & 0xFF;
-		bool shift = (scan & 0x0100) != 0;
-		Held(h, shift, false, () => {
-			Send(h, WM_KEYDOWN, (IntPtr)vk, KeyLParam(vk, false, false));
-			Send(h, WM_CHAR, (IntPtr)c, KeyLParam(vk, false, false));
-			Send(h, WM_KEYUP, (IntPtr)vk, KeyLParam(vk, true, false));
-		});
-	}
-	// a key put in the window's queue: the client's own loop runs Windows' TranslateMessage, which makes the letter
-	// (false: the letter needs Shift or has no key)
-	public static bool PostLetter(IntPtr h, char c) {
-		short scan = VkKeyScanExW(c, Layout(h));
-		if (scan == -1 || (scan & 0xFF00) != 0)
-			return false;
-		int vk = scan & 0xFF;
-		PostMessageW(h, WM_KEYDOWN, (IntPtr)vk, KeyLParam(vk, false, false));
-		Thread.Sleep(40);
-		PostMessageW(h, WM_KEYUP, (IntPtr)vk, KeyLParam(vk, true, false));
-		Thread.Sleep(40);
-		return true;
-	}
-	// a left click at window coordinates
-	public static void Click(IntPtr h, int x, int y) {
-		IntPtr lp = new IntPtr(((long)y << 16) | ((long)x & 0xFFFF));
-		Send(h, WM_MOUSEMOVE, IntPtr.Zero, lp);
-		Thread.Sleep(60);
-		Send(h, WM_LBUTTONDOWN, (IntPtr)1, lp);
-		Thread.Sleep(60);
-		Send(h, WM_LBUTTONUP, IntPtr.Zero, lp);
-	}
-	[DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
-	// a code for what one part of the window shows (client coordinates; its own picture, not the screen's)
-	public static string RegionCode(IntPtr h, int x, int y, int w, int hh) {
-		RECT r;
-		GetClientRect(h, out r);
-		using (var bmp = new System.Drawing.Bitmap(Math.Max(1, r.Right - r.Left), Math.Max(1, r.Bottom - r.Top)))
-		using (var g = System.Drawing.Graphics.FromImage(bmp)) {
-			IntPtr hdc = g.GetHdc();
-			PrintWindow(h, hdc, 3); // PW_CLIENTONLY | PW_RENDERFULLCONTENT
-			g.ReleaseHdc(hdc);
-			long code = 17;
-			for (int j = Math.Max(0, y); j < y + hh && j < bmp.Height; j++)
-				for (int i = Math.Max(0, x); i < x + w && i < bmp.Width; i++)
-					code = unchecked(code * 31 + bmp.GetPixel(i, j).ToArgb());
-			return code.ToString("x");
-		}
-	}
-	// the window's own picture (right even when another window lies over it)
-	public static void Shot(IntPtr h, string file) {
-		RECT r;
-		GetWindowRect(h, out r);
-		using (var bmp = new System.Drawing.Bitmap(r.Right - r.Left, r.Bottom - r.Top))
-		using (var g = System.Drawing.Graphics.FromImage(bmp)) {
-			IntPtr hdc = g.GetHdc();
-			PrintWindow(h, hdc, 2);
-			g.ReleaseHdc(hdc);
-			bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
-		}
-	}
-}
-'@
-}
-[void][LtcRealInput]::SetProcessDPIAware()
-$keys = @{
-	'tab' = @([LtcRealInput]::VK_TAB, $false, $false); 'shift+tab' = @([LtcRealInput]::VK_TAB, $true, $false)
-	'enter' = @([LtcRealInput]::VK_RETURN, $false, $false); 'escape' = @([LtcRealInput]::VK_ESCAPE, $false, $false)
-	'backspace' = @([LtcRealInput]::VK_BACK, $false, $false); 'up' = @([LtcRealInput]::VK_UP, $false, $false)
-	'down' = @([LtcRealInput]::VK_DOWN, $false, $false); 'ctrl+a' = @(0x41, $false, $true); 'ctrl+v' = @(0x56, $false, $true)
-}
+# the real key presses and clicks (shared with deep-run.ps1)
+. "$PSScriptRoot\real-input.ps1"
 
 # the test account: made for this run, removed at the end (id 120 is kept for it; never another account's)
 $accountId = 120
@@ -300,43 +118,20 @@ try {
 			$done[$n] = $true
 			$action = $m.Matches[0].Groups[2].Value
 			$arg = $m.Matches[0].Groups[3].Value.Trim()
-			switch ($action) {
-				'click' { $xy = $arg -split ' '; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]) }
-				'dblclick' { $xy = $arg -split ' '; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]); Start-Sleep -Milliseconds 100; [LtcRealInput]::Click($h, [int]$xy[0], [int]$xy[1]) }
-				'posttype' { foreach ($c in (Unhex $arg).ToCharArray()) { if (-not [LtcRealInput]::PostLetter($h, $c)) { throw "posttype: '$c' needs Shift or has no key" } } }
-				'type' { foreach ($c in (Unhex $arg).ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
-				'typesecret' { foreach ($c in $password.ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
-				'key' {
-					$k = $keys[$arg]
-					if (-not $k) { throw "unknown key '$arg'" }
-					[LtcRealInput]::Key($h, $k[0], $k[1], $k[2])
-				}
-				'clip' {
-					$text = Unhex $arg
-					for ($t = 0; $t -lt 10; $t++) {
-						try { Set-Clipboard -Value $text -ErrorAction Stop; Start-Sleep -Milliseconds 300; if ((Get-Clipboard -Raw) -eq $text) { break } } catch { Start-Sleep -Milliseconds 300 }
-					}
-				}
-				'shot' { [LtcRealInput]::Shot($h, "$shots\$arg.png") }
-				'collected' {
-					# the account's VIP ends and the first character takes its daily reward (storage 13412 = the last server save,
-					# as the game sets it: the later of global storage 14110 and today's or yesterday's globalServerSaveTime)
-					$save = [regex]::Match([IO.File]::ReadAllText("$R\server\config.lua"), '(?m)^globalServerSaveTime\s*=\s*"([^"]*)"').Groups[1].Value
-					$hms = @(($save -split ':') | ForEach-Object { [int]$_ }) + @(0, 0, 0)
-					$at = (Get-Date).Date.AddHours($hms[0]).AddMinutes($hms[1]).AddSeconds($hms[2])
-					if ($at -gt (Get-Date)) { $at = $at.AddDays(-1) }
-					$last = [DateTimeOffset]::new($at).ToUnixTimeSeconds()
-					$stored = Invoke-Sql ('SELECT `value` FROM `global_storage` WHERE `key` = ''14110''')
-					if ($stored -match '^\d+$' -and [int64]$stored -gt $last) { $last = [int64]$stored }
-					Invoke-Sql ('INSERT INTO `player_storage` (`player_id`, `key`, `value`) SELECT `id`, 13412, ' + $last + ' FROM `players` WHERE `account_id` = ' + $accountId + ' AND `name` = ''' + $names[0] + ''' ON DUPLICATE KEY UPDATE `value` = ' + $last + '; UPDATE `accounts` SET `vip_until` = 0 WHERE `id` = ' + $accountId + ' AND `email` = ''' + $email + '''') | Out-Null
-				}
-				'moving' {
-					# how many different pictures that part shows in a second (8 looks, 125 ms apart)
-					$v = $arg -split ' '
-					$codes = @(for ($k = 0; $k -lt 8; $k++) { [LtcRealInput]::RegionCode($h, [int]$v[0], [int]$v[1], [int]$v[2], [int]$v[3]); Start-Sleep -Milliseconds 125 })
-					$result = @($codes | Select-Object -Unique).Count
-				}
-				default { throw "unknown action '$action'" }
+			if ($action -ne 'collected') {
+				# (every input but this run's own: real-input.ps1)
+				$result = Invoke-RealInput $h $action $arg $password $shots
+			} else {
+				# the account's VIP ends and the first character takes its daily reward (storage 13412 = the last server save,
+				# as the game sets it: the later of global storage 14110 and today's or yesterday's globalServerSaveTime)
+				$save = [regex]::Match([IO.File]::ReadAllText("$R\server\config.lua"), '(?m)^globalServerSaveTime\s*=\s*"([^"]*)"').Groups[1].Value
+				$hms = @(($save -split ':') | ForEach-Object { [int]$_ }) + @(0, 0, 0)
+				$at = (Get-Date).Date.AddHours($hms[0]).AddMinutes($hms[1]).AddSeconds($hms[2])
+				if ($at -gt (Get-Date)) { $at = $at.AddDays(-1) }
+				$last = [DateTimeOffset]::new($at).ToUnixTimeSeconds()
+				$stored = Invoke-Sql ('SELECT `value` FROM `global_storage` WHERE `key` = ''14110''')
+				if ($stored -match '^\d+$' -and [int64]$stored -gt $last) { $last = [int64]$stored }
+				Invoke-Sql ('INSERT INTO `player_storage` (`player_id`, `key`, `value`) SELECT `id`, 13412, ' + $last + ' FROM `players` WHERE `account_id` = ' + $accountId + ' AND `name` = ''' + $names[0] + ''' ON DUPLICATE KEY UPDATE `value` = ' + $last + '; UPDATE `accounts` SET `vip_until` = 0 WHERE `id` = ' + $accountId + ' AND `email` = ''' + $email + '''') | Out-Null
 			}
 			Write-Host "did $n $action$(if ($action -ne 'typesecret' -and $arg) { ' ' + $arg })$(if ($null -ne $result) { ' -> ' + $result })"
 			[IO.File]::WriteAllText("$mod\ack.txt", "$n $result", (New-Object Text.UTF8Encoding $false))

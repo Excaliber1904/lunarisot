@@ -1,0 +1,7 @@
+Module
+  name: lunaris_deep_test
+  description: The Lunaris Client's deep check with real key presses and clicks (test only)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ deep_lib, deep_login, deep_game, deep_restart ]

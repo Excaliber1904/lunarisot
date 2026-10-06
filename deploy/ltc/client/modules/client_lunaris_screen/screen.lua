@@ -1129,8 +1129,11 @@ local function setupBar(which)
 		end
 	end
 	find(which, 'soundButton').onClick = function()
-		if modules.client_options and modules.client_options.toggleOption then
-			modules.client_options.toggleOption('enableAudio')
+		-- (the options module's own toggle is local to it, so this button used to do nothing: its setOption, as the
+		-- game's sound button does)
+		local options = modules.client_options
+		if options and options.setOption then
+			options.setOption('enableAudio', not soundOn())
 		end
 		for _, other in ipairs({ 'login', 'chars' }) do
 			if styledAt[other] then
@@ -1142,8 +1145,10 @@ local function setupBar(which)
 		end
 	end
 	find(which, 'whatsNewButton').onClick = function()
-		if LunarisLaunch and LunarisLaunch.showWhatsNew then
-			LunarisLaunch.showWhatsNew()
+		-- the installed release's notes; a build that came without a release has none: the website's Changelog then
+		-- (the button did nothing there)
+		if not (LunarisLaunch and LunarisLaunch.showWhatsNew and LunarisLaunch.showWhatsNew()) then
+			g_platform.openUrl((Services.website or '') .. '/changelog')
 		end
 	end
 	find(which, 'websiteButton').onClick = function() g_platform.openUrl(Services.website or '') end
