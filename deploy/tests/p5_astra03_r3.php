@@ -51,6 +51,25 @@ if (($argv[1] ?? '') === '--helper') {
 	exit;
 }
 
+// --cache-unreadable <folder>: MyAAC's File cache alone (never the site's cache folder), with an entry that exists and has
+// not expired but can't be read (a folder in its place: what a cache clear between the checks and the read leaves).
+if (($argv[1] ?? '') === '--cache-unreadable') {
+	if (!function_exists('ensureFolderExists')) {
+		function ensureFolderExists($dir): void { if (!is_dir($dir)) { mkdir($dir, 0777, true); } }
+		function ensureIndexExists($dir): void { $f = rtrim($dir, '/') . '/index.html'; if (!file_exists($f)) { touch($f); } }
+	}
+	require $root . '/website/system/src/Cache/File.php';
+	$dir = rtrim((string)$argv[2], '/\\') . '/';
+	$cache = new \MyAAC\Cache\File('gone_', $dir);
+	$entry = $dir . 'gone_' . sha1('settings');
+	@mkdir($entry);
+	touch($entry, time() + 600);
+	$value = 'untouched';
+	$hit = $cache->fetch('settings', $value);
+	echo json_encode(['hit' => $hit, 'value' => $value]);
+	exit;
+}
+
 function helper(string $args): string
 {
 	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
@@ -529,6 +548,17 @@ $page = $admin->request('POST', '/account/register', ['registeraccountsave' => '
 $made = $keyNow();
 check(strlen($made) === 10 && str_contains($page, 'Write this key down') && str_contains($page, '<b>' . $made . '</b>'), 'B-12: an account without a key still gets one, and the page shows that key');
 $live->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([(string)$accountRow['key'], $bot]);
+
+// ---- B-10 (follow-up): a cache entry that can't be read is a miss, never a value ----
+$cacheDir = sys_get_temp_dir() . '/lunaris-astra03r3-cache-' . getmypid();
+@mkdir($cacheDir);
+$out = (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --cache-unreadable "' . $cacheDir . '" 2>&1');
+$r = json_decode(trim($out), true) ?: ['error' => trim($out)];
+check(($r['hit'] ?? null) === false && ($r['value'] ?? null) === 'untouched', 'B-10: an entry that exists and has not expired but can\'t be read is a miss (' . json_encode($r) . ')');
+foreach (glob($cacheDir . '/*') ?: [] as $f) {
+	is_dir($f) ? @rmdir($f) : @unlink($f);
+}
+@rmdir($cacheDir);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

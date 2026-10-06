@@ -66,11 +66,17 @@ class File
 	public function fetch($key, &$var): bool
 	{
 		$file = $this->_name($key);
-		if (!file_exists($file) || filemtime($file) < time()) {
+		if (!file_exists($file) || @filemtime($file) < time()) {
 			return false;
 		}
 
-		$var = file_get_contents($file);
+		// TibiaOT (Astra review 03, round 3, B-10): a read that fails (the entry removed in between, e.g. by a cache clear) is
+		// a miss; it was a hit with the value false, which typed readers (Settings, the database class) could not take
+		$value = @file_get_contents($file);
+		if ($value === false) {
+			return false;
+		}
+		$var = $value;
 		return true;
 	}
 
