@@ -361,7 +361,23 @@ add(function()
 	end)
 end)
 -- nothing of a walking character outside its row: the thin strips just above and below the rows show only the card,
--- so they stay still (at 2x a character once stood with its feet below its row)
+-- so they stay still (at 2x a character once stood with its feet below its row). The cards are 94% opaque and the
+-- login painting's embers drift behind them, changing such a strip a little now and then (client chat, 2026-10-06: a
+-- run on the owner's copy saw it): still strips are checked with the embers hidden, so only a character drawn there can
+-- move them
+local function withoutEmbers(fn)
+	local bg = modules.client_background and modules.client_background.getBackground and modules.client_background.getBackground()
+	local particles = bg and bg:getChildById('particles')
+	local shown = particles ~= nil and particles:isVisible()
+	if shown then
+		particles:hide()
+	end
+	fn(function()
+		if shown then
+			particles:show()
+		end
+	end)
+end
 local function stripArgs(row, below)
 	local r = row:getRect()
 	local d = g_window.getDisplayDensity and g_window.getDisplayDensity() or 1
@@ -370,9 +386,12 @@ local function stripArgs(row, below)
 end
 for _, strip in ipairs({ { 1, false, 'above the first row' }, { 1, true, 'between the first two rows' }, { 2, true, 'below the second row' } }) do
 	add(function()
-		request('moving', stripArgs(rowWidget(strip[1]), strip[2]), function(ok, result)
-			check(ok and tonumber(result) == 1, 'no character draws ' .. strip[3] .. ' (' .. tostring(result) .. ' picture(s) there in a second)')
-			nextStep()
+		withoutEmbers(function(restore)
+			request('moving', stripArgs(rowWidget(strip[1]), strip[2]), function(ok, result)
+				restore()
+				check(ok and tonumber(result) == 1, 'no character draws ' .. strip[3] .. ' (' .. tostring(result) .. ' picture(s) there in a second)')
+				nextStep()
+			end)
 		end)
 	end)
 end
@@ -452,9 +471,12 @@ add(function()
 	local o = chars('previewOutfit'):getRect()
 	local d = g_window.getDisplayDensity and g_window.getDisplayDensity() or 1
 	local strip = string.format('%d %d %d %d', math.floor(o.x * d), math.floor((o.y + o.height + 1) * d), math.floor(o.width * d), math.floor(3 * d))
-	request('moving', strip, function(ok, result)
-		check(ok and tonumber(result) == 1, 'nothing of the preview draws below its panel (' .. tostring(result) .. ' picture(s) there)')
-		nextStep()
+	withoutEmbers(function(restore)
+		request('moving', strip, function(ok, result)
+			restore()
+			check(ok and tonumber(result) == 1, 'nothing of the preview draws below its panel (' .. tostring(result) .. ' picture(s) there)')
+			nextStep()
+		end)
 	end)
 end)
 addShot('2b-preview')
