@@ -186,6 +186,14 @@ lands on 33104/33105,33098,11 (tested both ways).
   vestibule 33093,33109,12 (beside the moonlight); a wing's team in FULL around origin+2,8 / 4,8 / 6,7 (off every
   beam square); the inner hall from a wing 33081,33111,12 (the arrivals' end of the cross); after the circle or a
   wing's way back: the gate hall 33098,33108,12.
+- **Antaly's shade** (the vestibule's NPC, design 7.3): suggested square 33013,33054,11, beside Antirra's desks, two
+  squares west of the terracotta runner and four from the arrival dais. Add it to `lunaris-hall-of-phases-npc.xml`
+  (both copies) once the NPC file exists: an NPC in that file without its Lua file would warn at startup.
+- **The Drefia side, confirmed in the main map (mapaudit, 2026-10-05):** the four fires are 16 blazing altar basin
+  items 19092-19095 (each basin 2x2: 19092 north-west, 19093 north-east, 19094 south-west, 19095 south-east) at
+  north 33022-33023,32358-32359; east 33027-33028,32363-32364; south 33022-33023,32368-32369; west
+  33017-33018,32363-32364 (z10). Suhayla's telescope square 33223,32396,5 is free white marble floor; her square
+  33221,32400,5 is white marble with a red carpet.
 - **The binding circle for BossLever:** the boss's square 33054,33106 (the mosaic; the 3 x 3 around it is free floor),
   the team's squares e.g. 33052-33056,33111; the adds' squares in front of the kennels 33049,33101 / 33059,33101 /
   33049,33111 / 33059,33111 (blood trails mark them). The lever's five squares: 33075-33079,33110 (skull slabs
