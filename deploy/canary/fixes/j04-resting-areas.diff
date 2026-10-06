@@ -1,0 +1,211 @@
+diff --git a/src/creatures/combat/condition.cpp b/src/creatures/combat/condition.cpp
+index 0974196..fcf717c 100644
+--- a/src/creatures/combat/condition.cpp
++++ b/src/creatures/combat/condition.cpp
+@@ -1486,12 +1486,22 @@ bool ConditionRegeneration::executeCondition(const std::shared_ptr<Creature> &cr
+ 			dailyStreak = static_cast<int32_t>(optStreak->getNumber());
+ 		}
+ 	}
+-	if (creature->getZoneType() != ZONE_PROTECTION || dailyStreak >= DAILY_REWARD_HP_REGENERATION) {
++	// LunarisOT (j04): in a protection zone nothing regenerates (food, Recovery spells and regenerating items alike)
++	// unless the daily reward streak gives the bonus AND the square is a Resting Area (TibiaWiki "Protection Zone" oldid
++	// 859425, "Daily Reward System" oldid 905700, "Resting Area" oldid 989399): health from day 2, mana from day 3, both
++	// doubled from day 5 and 6 (premium only, as days 4-7). Canary gave the bonus on every protection-zone square
++	// (boats, shops, quest rooms).
++	const bool inProtectionZone = creature->getZoneType() == ZONE_PROTECTION;
++	const bool resting = inProtectionZone && player && player->isInRestingArea();
++	if (resting && !player->isPremium() && dailyStreak > DAILY_REWARD_MP_REGENERATION) {
++		dailyStreak = DAILY_REWARD_MP_REGENERATION;
++	}
++	if (!inProtectionZone || (resting && dailyStreak >= DAILY_REWARD_HP_REGENERATION)) {
+ 		if (internalHealthTicks >= getHealthTicks(creature)) {
+ 			internalHealthTicks = 0;
+ 
+ 			int32_t realHealthGain = creature->getHealth();
+-			if (creature->getZoneType() == ZONE_PROTECTION && dailyStreak >= DAILY_REWARD_DOUBLE_HP_REGENERATION) {
++			if (resting && dailyStreak >= DAILY_REWARD_DOUBLE_HP_REGENERATION) {
+ 				creature->changeHealth(healthGain * 2); // Double regen from daily reward
+ 			} else {
+ 				creature->changeHealth(healthGain);
+@@ -1522,10 +1532,10 @@ bool ConditionRegeneration::executeCondition(const std::shared_ptr<Creature> &cr
+ 		}
+ 	}
+ 
+-	if (creature->getZoneType() != ZONE_PROTECTION || dailyStreak >= DAILY_REWARD_MP_REGENERATION) {
++	if (!inProtectionZone || (resting && dailyStreak >= DAILY_REWARD_MP_REGENERATION)) {
+ 		if (internalManaTicks >= getManaTicks(creature)) {
+ 			internalManaTicks = 0;
+-			if (creature->getZoneType() == ZONE_PROTECTION && dailyStreak >= DAILY_REWARD_DOUBLE_MP_REGENERATION) {
++			if (resting && dailyStreak >= DAILY_REWARD_DOUBLE_MP_REGENERATION) {
+ 				creature->changeMana(manaGain * 2); // Double regen from daily reward
+ 			} else {
+ 				creature->changeMana(manaGain);
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 5899b7e..9929f46 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -40,6 +40,7 @@
+ 
+ #include "game/scheduling/save_manager.hpp"
+ #include "game/scheduling/task.hpp"
++#include "game/zones/zone.hpp"
+ #include "grouping/familiars.hpp"
+ #include "grouping/guild.hpp"
+ #include "io/iobestiary.hpp"
+@@ -894,6 +895,13 @@ std::shared_ptr<Inbox> Player::getInbox() const {
+ std::unordered_set<PlayerIcon> Player::getClientIcons() {
+ 	std::unordered_set<PlayerIcon> icons;
+ 
++	// LunarisOT (j04): "Within (Active) Resting Area" only on a Resting Area (it showed on every protection zone); sent
++	// first, so nine condition icons ending the list early no longer skip it
++	m_restingStatusSent = isInRestingArea();
++	if (client) {
++		client->sendRestingStatus(m_restingStatusSent ? 1 : 0);
++	}
++
+ 	for (const auto &condition : conditions) {
+ 		if (!isSuppress(condition->getType(), false)) {
+ 			auto conditionIcons = condition->getIcons();
+@@ -913,11 +921,7 @@ std::unordered_set<PlayerIcon> Player::getClientIcons() {
+ 		if (icons.size() < 9) {
+ 			icons.insert(PlayerIcon::Pigeon);
+ 		}
+-		client->sendRestingStatus(1);
+-
+ 		icons.erase(PlayerIcon::Swords);
+-	} else {
+-		client->sendRestingStatus(0);
+ 	}
+ 
+ 	return icons;
+@@ -3841,6 +3845,27 @@ bool Player::isPzLocked() const {
+ 	return pzLocked;
+ }
+ 
++// LunarisOT (j04): TibiaWiki "Resting Area" (oldid 989399): "Resting Areas can be found inside Depots (except in
++// Krailos, Feyrist and Bounac), Temples, all rentable buildings, and the Adventurers' Guild." Houses and guildhalls by
++// their own flag; the rest from the datapack's zone (data/scripts/lib/tibiaot_resting_areas.lua). Always a protection
++// zone.
++bool Player::isInRestingArea() const {
++	const auto &tile = getTile();
++	if (!tile || !tile->hasFlag(TILESTATE_PROTECTIONZONE)) {
++		return false;
++	}
++	if (tile->getHouse()) {
++		return true;
++	}
++	static const std::string restingAreaZone = "resting-area";
++	for (const auto &zone : Zone::getZones(getPosition())) {
++		if (zone->getName() == restingAreaZone) {
++			return true;
++		}
++	}
++	return false;
++}
++
+ BlockType_t Player::blockHit(const std::shared_ptr<Creature> &attacker, const CombatType_t &combatType, int32_t &damage, bool checkDefense, bool checkArmor, bool field) {
+ 	BlockType_t blockType = Creature::blockHit(attacker, combatType, damage, checkDefense, checkArmor, field);
+ 	if (attacker) {
+@@ -12241,6 +12266,12 @@ void Player::onRemoveCreature(const std::shared_ptr<Creature> &creature, bool is
+ void Player::onCreatureMove(const std::shared_ptr<Creature> &creature, const std::shared_ptr<Tile> &newTile, const Position &newPos, const std::shared_ptr<Tile> &oldTile, const Position &oldPos, bool teleport) {
+ 	Creature::onCreatureMove(creature, newTile, newPos, oldTile, oldPos, teleport);
+ 
++	// LunarisOT (j04): the Resting Area status follows the player's square: a step or a teleport between two protection
++	// zones keeps the zone type, so onChangeZone() does not send it
++	if (creature.get() == this && client && isInRestingArea() != m_restingStatusSent) {
++		sendIcons();
++	}
++
+ 	const auto &followCreature = getFollowCreature();
+ 	if (hasFollowPath && (creature == followCreature || (creature.get() == this && followCreature))) {
+ 		isUpdatingPath = false;
+diff --git a/src/creatures/players/player.hpp b/src/creatures/players/player.hpp
+index 758eb39..4d12815 100644
+--- a/src/creatures/players/player.hpp
++++ b/src/creatures/players/player.hpp
+@@ -814,6 +814,12 @@ public:
+ 	void changeSoul(int32_t soulChange);
+ 
+ 	bool isPzLocked() const;
++	/**
++	 * @brief LunarisOT (j04): on a Resting Area (TibiaWiki "Resting Area"): a protection-zone square of a house or
++	 * guildhall, or one the datapack names in the zone "resting-area" (depots except Krailos, Feyrist and Bounac,
++	 * temples, the Adventurers' Guild). The daily reward streak's bonuses work only there.
++	 */
++	bool isInRestingArea() const;
+ 	BlockType_t blockHit(const std::shared_ptr<Creature> &attacker, const CombatType_t &combatType, int32_t &damage, bool checkDefense = false, bool checkArmor = false, bool field = false) override;
+ 	void doAttacking(uint32_t interval) override;
+ 	bool hasExtraSwing() override;
+@@ -1868,6 +1874,7 @@ private:
+ 	bool wasMounted = false;
+ 	bool ghostMode = false;
+ 	bool pzLocked = false;
++	bool m_restingStatusSent = false; // LunarisOT (j04): the Resting Area status the client was last sent
+ 	bool isConnecting = false;
+ 	bool addAttackSkillPoint = false;
+ 	bool inventoryAbilities[CONST_SLOT_LAST + 1] = {};
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 1684bd4..9c8f7ce 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -354,6 +354,7 @@ void PlayerFunctions::init(lua_State* L) {
+ 	Lua::registerMethod(L, "Player", "popupFYI", PlayerFunctions::luaPlayerPopupFYI);
+ 
+ 	Lua::registerMethod(L, "Player", "isPzLocked", PlayerFunctions::luaPlayerIsPzLocked);
++	Lua::registerMethod(L, "Player", "isInRestingArea", PlayerFunctions::luaPlayerIsInRestingArea); // LunarisOT (j04)
+ 
+ 	Lua::registerMethod(L, "Player", "getClient", PlayerFunctions::luaPlayerGetClient);
+ 
+@@ -3653,6 +3654,17 @@ int PlayerFunctions::luaPlayerIsPzLocked(lua_State* L) {
+ 	return 1;
+ }
+ 
++int PlayerFunctions::luaPlayerIsInRestingArea(lua_State* L) {
++	// player:isInRestingArea() (LunarisOT, j04: the daily reward streak's bonuses work only there)
++	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
++	if (player) {
++		Lua::pushBoolean(L, player->isInRestingArea());
++	} else {
++		lua_pushnil(L);
++	}
++	return 1;
++}
++
+ int PlayerFunctions::luaPlayerGetClient(lua_State* L) {
+ 	// player:getClient()
+ 	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+diff --git a/src/lua/functions/creatures/player/player_functions.hpp b/src/lua/functions/creatures/player/player_functions.hpp
+index b676046..05bba2a 100644
+--- a/src/lua/functions/creatures/player/player_functions.hpp
++++ b/src/lua/functions/creatures/player/player_functions.hpp
+@@ -262,6 +262,7 @@ class PlayerFunctions {
+ 	static int luaPlayerPopupFYI(lua_State* L);
+ 
+ 	static int luaPlayerIsPzLocked(lua_State* L);
++	static int luaPlayerIsInRestingArea(lua_State* L);
+ 	static int luaPlayerIsOffline(lua_State* L);
+ 
+ 	static int luaPlayerGetClient(lua_State* L);
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index eb4ab36..82690dc 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -7140,10 +7140,17 @@ void ProtocolGame::sendRestingStatus(uint8_t protection) {
+ 	msg.addByte(0xA9);
+ 	msg.addByte(protection); // 1 / 0
+ 
++	// LunarisOT (j04): the bonuses the player really gets (as ConditionRegeneration and the stamina and soul bonuses'
++	// script): from day 7 on nothing more is added, so the streak counts up to 7 (a streak of 256 days or more no longer
++	// wraps around in a byte to "no active bonus"), and a free account has only the first three days' (TibiaWiki "Daily
++	// Reward System" oldid 905700: "the first 3 (Free Accounts) or 7 (Premium Accounts)")
+ 	uint8_t dailyStreak = 0;
+ 	auto dailyRewardKV = player->kv()->scoped("daily-reward")->get("streak");
+ 	if (dailyRewardKV && dailyRewardKV.has_value()) {
+-		dailyStreak = static_cast<uint8_t>(dailyRewardKV->getNumber());
++		dailyStreak = static_cast<uint8_t>(std::clamp<double>(dailyRewardKV->getNumber(), 0, DAILY_REWARD_LAST));
++	}
++	if (!player->isPremium()) {
++		dailyStreak = std::min<uint8_t>(dailyStreak, DAILY_REWARD_MP_REGENERATION);
+ 	}
+ 
+ 	msg.addByte(dailyStreak < 2 ? 0 : 1);
