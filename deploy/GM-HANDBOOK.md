@@ -342,3 +342,11 @@ These were looked at on 2026-10-01 and kept; know them before you use the comman
   the king's and queen's guards leave them at 1 hit point; some officers only say "Take this!". The talk goes on. This
   is real Tibia, not a bug.
 - **Transfers to a wrong name** are answered "does not exist" and nothing is logged; check the spelling with the player.
+- **"My health and mana don't come back in the depot / on the boat."** In a protection zone nothing regenerates (food,
+  Recovery and regenerating items alike) unless the player has a daily reward streak AND stands on a **Resting Area**:
+  depots (not Krailos, Feyrist or Bounac), temples (not Krailos or Feyrist), every house and guildhall, the
+  Adventurers' Guild. The streak gives health from day 2, mana from day 3, both doubled from days 5 and 6, soul points
+  from day 7 (stamina refills in every protection zone here anyway). Only there the status bar shows "Within Resting
+  Area" (no bonus yet) or "Within Active Resting Area" (hover it for the bonuses). Boats, shops, banks and quest rooms
+  are protection zones without it. Real Tibia does the same (since 2026-10-06, engine diff j04; Canary gave the bonus in
+  every protection zone). A god reads a streak with `/getkv daily-reward.streak, <name>`.

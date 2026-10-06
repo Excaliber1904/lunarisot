@@ -63,6 +63,8 @@ Template:
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
+| L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
+| L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 
 ## The lessons
 
@@ -289,3 +291,43 @@ Template:
   - the Torch Quest: gone since the Summer Update 2011;
   - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
     holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.
+
+### L21: A new bonus doubled one the datapack already gave (2026-10-06, Lua and game rules)
+
+- **What happened:** engine chat J built the daily reward streak's day-4 stamina and day-7 soul on Resting Areas
+  (`data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua`, 61d5a280, D83 (3)) believing Canary never gave
+  them. Canary does, with Lua timers started at every login and claim (`Player.loadDailyRewardBonuses` in
+  `data/libs/functions/player.lua`; `RegenStamina`, `RegenSoul` in `data/libs/systems/daily_reward.lua`), on every
+  protection-zone square. On a resting area a day-7 player would have gained soul twice as fast. The stamina would
+  also have stacked with our own `staminaPz` refill. Found while writing the records, before the install.
+- **Why it got through:** the search for an existing implementation covered the engine (C++) and the tooltip, not
+  the datapack's libs; the test called the new script's tick directly, with a bot whose streak was 0 at login, so
+  Canary's timers never started in it.
+- **Fixed:** cacb8341: with the Resting Areas the script overrides `Player.loadDailyRewardBonuses` (no timer starts,
+  a running one stops), the stamina waits while `staminaPz` is on (to confirm with the owner). Test
+  `j04_resting_bonuses`: the script before 19/20 (Canary's timer started), after 20/20.
+- **Prevention:** before adding a game effect (regeneration, rates, rewards, bonuses), search `deploy/config-settings.lua`,
+  `deploy/PATCHES.md` "Launch changes", the datapack (libs, scripts, modules: the effect's constants, e.g.
+  `DAILY_REWARD_SOUL_REGENERATION`) and the engine for one that already gives it; test through the real start path
+  (here the login's `loadDailyRewardBonuses`), not only the new function. Memory `canary-engine-pitfalls`.
+- **Sweep:** the other effects of the same work: health and mana in protection zones come only from the engine's
+  `ConditionRegeneration` (no Lua source found); stamina online also comes from `staminaPz` (`data/global.lua`
+  `addStamina`, premium), now not stacked; soul outside kills only from the timers above (`addSoul` callers checked).
+
+### L22: A records edit merged two tracker rows into one line (2026-10-05, records)
+
+- **What happened:** engine chat J's records commit 1c42e0b5 added the row "Findings (engine chat J, 2026-10-05)" to
+  `deploy/LAUNCH-PLAN.md` with `tools/git-stage-rows.php`; the replacement text ended without the line break and the
+  next row's leading `| `, so that row and "Findings (C1 Almanac design chat, ...)" became one line (one row with
+  ten cells) for a day.
+- **Why it got through:** nobody read the staged records diff line by line; the tool checks that each old text occurs
+  once, not that a table stays a table.
+- **Fixed:** split again with the j-series records (same chat).
+- **Prevention:** read your own records diff (`git diff --cached`) before the commit (CLAUDE.md section 5); when a
+  replacement inserts a table row before another, end it with `|`, a line break and the next row's `| `. A table check
+  in the quality gate (every row of a table has its header's column count) would block it.
+- **Sweep (2026-10-06):** a cell-count check of every table row against its header (a scratch script) over
+  `deploy/LAUNCH-PLAN.md`, `PATCHES.md`, `TEAM-BOARD.md` and `LESSONS.md`: this row (10 cells, header 5) and 8 rows of
+  other chats with another count (LAUNCH-PLAN D56, D57 and lines 336, 578; PATCHES lines 36, 571, 572, 784). Each looked
+  at: a missing or extra cell, or a `|` or backtick inside a cell; none is a merged row. Left to their chats and the
+  review night.
