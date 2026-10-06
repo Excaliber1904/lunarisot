@@ -2,12 +2,13 @@
 // highest level first, cards with outfits, Your Account and Events cards, one big gold Enter). The same frame as the
 // login screen: the list on the left, the account and the events on the right (mirrored), the bar at the foot with
 // Enter in its middle. Places and sizes are set in screen.lua; the order below is the drawing order.
+// The screen takes the keyboard focus (Up, Down and Enter reach the list only through focused parts, screen.lua part
+// 0); inside it only the list does.
 
 UIWidget
   id: lunarisCharacters
   anchors.fill: parent
   phantom: true
-  focusable: false
 
   // (its picture: LunarisUi.logo, the size of images/lunaris/wordmark that fits, shown pixel for pixel)
   UIWidget

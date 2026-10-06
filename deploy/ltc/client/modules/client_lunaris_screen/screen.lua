@@ -49,6 +49,43 @@ local function charactersWindow()
 	return rootWidget:getChildById('charactersWindow')
 end
 
+-- 0. the keyboard (client chat, 2026-10-05: no key ever reached these screens, deploy/CLIENT-DEEP-DIVE.md part A).
+-- OTClient sends each key from the root down a chain of focused parts, one per level, and only into visible ones: a
+-- field gets keys only while it and every part above it is focused in its parent. These screens stand in for
+-- client_entergame's two windows, which OTClient still focuses right after our hook hid them (EnterGame.show and
+-- CharacterList.show: show, raise, focus); a hidden window held the keyboard and every key was lost. So our screens
+-- take the focus (the whole chain, each time one shows), client_entergame's windows never do, and on each screen only
+-- the parts that read keys can be focused: a click on a card, a picture, a button or the bar leaves the keys where
+-- they were.
+local function focusChain(widget)
+	local w = widget
+	while w and w:getParent() do
+		w:focus()
+		w = w:getParent()
+	end
+end
+
+-- every part of a screen stops taking the focus, except the parts named and the ones they sit in
+local function keysOnly(root, ids)
+	local keep = {}
+	for _, id in ipairs(ids) do
+		local w = root:recursiveGetChildById(id)
+		while w and w:getId() ~= root:getId() do
+			keep[w:getId()] = true
+			w = w:getParent()
+		end
+	end
+	local function walk(widget)
+		for _, c in ipairs(widget:getChildren()) do
+			if not keep[c:getId()] then
+				c:setFocusable(false)
+			end
+			walk(c)
+		end
+	end
+	walk(root)
+end
+
 -- the parts drawn per size step and their styles (data/styles/42-lunaris-ui.otui)
 local BAR = {
 	exitButton = 'LunarisUiNavyButton', optionsButton = 'LunarisUiIconButton', soundButton = 'LunarisUiIconButton',
@@ -686,12 +723,14 @@ function S.show()
 		roots.login:show()
 		syncFromEnterGame()
 		layoutLogin()
-		local email = child('emailField')
-		if email:getText() == '' then
-			email:focus()
-		else
-			child('passwordField'):focus()
-		end
+	end
+	-- (part 0) the keys go to the field still to fill: the e-mail when it is empty, else the password; also when the
+	-- screen was up already (OK on "Please enter your password." shows it again)
+	local email, password = child('emailField'), child('passwordField')
+	if email:getText() == '' then
+		focusChain(email)
+	elseif password:getText() == '' or not (email:isActive() or password:isActive()) then
+		focusChain(password)
 	end
 end
 
@@ -727,7 +766,7 @@ function S.showCharacters()
 		end
 		firstRow = 1
 		S.layoutCharacters()
-		find('chars', 'listCard'):focus()
+		focusChain(find('chars', 'listCard'))
 	end
 end
 
@@ -763,6 +802,8 @@ local function hookCharactersWindow()
 		return
 	end
 	window.lunarisHooked = true
+	-- (part 0: hidden behind our list, it must never hold the keyboard)
+	window:setFocusable(false)
 	connect(window, { onVisibilityChange = function(widget, visible)
 		if visible then
 			S.showCharacters()
@@ -911,6 +952,9 @@ function S.init()
 	roots.login:hide()
 	roots.chars = g_ui.displayUI('characters')
 	roots.chars:hide()
+	-- (part 0: the keys go to the two fields and to the list, nowhere else)
+	keysOnly(roots.login, { 'emailField', 'passwordField' })
+	keysOnly(roots.chars, { 'listBox' })
 	setupBar('login')
 	setupBar('chars')
 
@@ -999,9 +1043,11 @@ function S.init()
 		return true
 	end
 
-	-- client_entergame's windows: whenever one would show, our screen shows instead
+	-- client_entergame's windows: whenever one would show, our screen shows instead (and, part 0, the hidden window
+	-- never holds the keyboard)
 	local window = enterGameWindow()
 	if window then
+		window:setFocusable(false)
 		connect(window, { onVisibilityChange = function(widget, visible)
 			if visible then
 				S.show()
@@ -1046,6 +1092,10 @@ function S.terminate()
 		w[1][w[2]] = w[3]
 	end
 	wrapped = {}
+	-- (client_entergame's windows take the keyboard again without our screens)
+	for _, window in pairs({ login = enterGameWindow(), chars = charactersWindow() }) do
+		window:setFocusable(true)
+	end
 	for which, root in pairs(roots) do
 		root:destroy()
 		roots[which] = nil

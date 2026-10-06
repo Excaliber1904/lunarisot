@@ -3,12 +3,13 @@
 // the Events, Latest News and Boosted Today cards on the right (mirrored columns), the bar at the bottom. Places and
 // sizes are set in screen.lua from the window's size (the size steps of modules/client_launch/ui.lua). The order below
 // is the drawing order: every card's shadow first, then the cards, then their title bands.
+// The screen takes the keyboard focus (a key reaches a field only through focused parts, screen.lua part 0); inside it
+// only the two fields do.
 
 UIWidget
   id: lunarisScreen
   anchors.fill: parent
   phantom: true
-  focusable: false
 
   // (its picture: LunarisUi.logo, the size of images/lunaris/wordmark that fits, shown pixel for pixel)
   UIWidget

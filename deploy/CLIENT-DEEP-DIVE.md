@@ -1,0 +1,71 @@
+# The Lunaris Client: typing on the login screen, then a check of the whole client
+
+The client chat of 2026-10-05 (prompt `deploy/CLIENT-LOGIN-INPUT-CHAT-PROMPT.md`). The owner's report: "i cant input
+anything in the client login info. i just cant type. nothing shows up." The owner's answers (2026-10-05): the client
+in the project folder (`deploy\out\LunarisClient`, built from 6f23d6a1); a click into the e-mail field changes
+nothing; nothing typed works anywhere in the client; it never worked on the new login screen. Windows here: US
+English keyboard, code page 1252, no other input method.
+
+## Part A: the cause (found 2026-10-05, before any fix)
+
+**In plain words:** the new login screen (commit c5e24bd5, 2026-10-04) is one big panel laid over the painting, and it
+was marked "never takes the keyboard" (`focusable: false` in `screen.otui`). OTClient sends each key press from the top
+of the screen down a chain of "focused" parts, one per level, and only into parts that are visible. Our panel could
+never be in that chain, so the keys stopped at the top. The top kept pointing at OTClient's own login window instead,
+which our screen hides the moment it opens, just before OTClient's code focuses it again (`EnterGame.show`:
+`enterGame:show()` runs our hook, which hides it, then `enterGame:raise()` and `enterGame:focus()`). A hidden part gets
+no keys, so every key press went nowhere. The e-mail field was focused inside its card from the start (that is why its
+gold frame showed and a click changed nothing), but never "active", so no blinking cursor and no letters. The character
+list (`characters.otui`, 1997ad69) has the same mark, so its Up, Down and Enter never worked either.
+
+**Proof** (`logs/keys-repro/`, pictures and the client's own logs):
+- A copy of the owner's client (`deploy\out\keys-repro\LunarisClient`, its own settings name `lunarisclient-keys`) with
+  a probe mod that logs the focus chain from the top, the keys that reach the top unused, and the fields' state. The
+  runner posts real Windows messages to the client's window: a left click (WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP)
+  on the e-mail field, then the keys a, b, c (WM_KEYDOWN, WM_KEYUP; Windows' own TranslateMessage in the client's
+  message loop makes the WM_CHARs, as for a real keyboard).
+- **Our screen** (`ours-client.log`, `ours-login.png`, `ours-typed.png`): the chain stays
+  `root > enterGame<UIWindow> HIDDEN > accountNameTextEdit HIDDEN`; our panel is listed as
+  `lunarisScreen<UIWidget> UNFOCUSABLE`; the e-mail field reports `focused=true active=false`; the click lands on the
+  field (`emailField HIT emailField`) but changes nothing; each key arrives in the client and is logged at the top
+  unused: `ROOT got unhandled keydown 65`, `ROOT got unhandled text "a"`, then b and c. The field stays empty.
+- **OTClient's own login window, same build, same exe, same posted keys** (our screen switched off for that run;
+  `upstream-client.log`, `upstream-typed.png`): the chain is `root > enterGame<UIWindow> > accountNameTextEdit`, the
+  field `focused=true active=true`, and the keys arrive: `emailField text changed: "a"`, `"ab"`, `"abc"`.
+- So Windows, the keyboard and our exe (C1-C7) are fine: the keys reach the client's Lua both times. Only our
+  screen's focus is wrong.
+- Every automated client test signs in by script (it sets the field's text and calls the login), so none could see it.
+
+**Which commit:** c5e24bd5 "the login screen in LunarisOT's own look (owner D68)" brought `focusable: false` on the
+login screen's panel and the hook that hides OTClient's window; 1997ad69 did the same for the character list. Before
+them the login was OTClient's own window (restyled), which focuses itself.
+
+## Part B: the fix and the test that guards it
+
+**The fix** (`modules/client_lunaris_screen/`, PATCHES "Typing on the login screen and the character list"):
+- both screens can take the keyboard (`focusable: false` gone) and focus the whole chain each time one shows: the
+  e-mail field when it is empty, else the password field; the same when OK closes "Please enter your password." (the
+  first test run found the keys staying in the e-mail field there);
+- OTClient's two hidden windows can no longer take the keyboard (`setFocusable(false)`; put back if our module unloads);
+- on each screen only the two fields and the character list can be focused, so a click on a card, a picture, a button
+  or the bar leaves the keys where they were (before, even a click on the card's sheen would have taken them).
+
+**The test:** `deploy/ltc/feasibility/keys-run.ps1 -Client <a test build>` (about 1.5 minutes; the test mod
+`keys_test/`). It never sets a field's text or calls a login by script: every input is a Windows message to the client's
+window. Plain letters go through Windows' own TranslateMessage in the client's message loop; Shift and Ctrl are really
+held for the client's keyboard thread while their keys go in (the client reads them with GetKeyState); a letter with no
+key on the keyboard (é on a US keyboard) comes as Windows' character message, as after a dead key or Alt+0233. 48
+checks: the keys on the e-mail field at the start and after a click; a letter typed by Windows itself; Backspace; the
+e-mail with "@" (Shift); Ctrl+A then Backspace; Ctrl+V; Tab and Shift+Tab; the password typed (letters, digits, Shift
+signs) and shown as stars only; "Remember Me" ticked and unticked by clicks with the keys staying in the password field;
+a click on an empty spot of the card; Enter logs in; Up, Down and Enter on the character list; Log Out (without
+Remember Me nothing is kept, the keys go to the e-mail field); "Please enter your password." closed with Enter (the keys
+go to the password field); a wrong password's message closed with Enter, then typing at once; é, ñ, ü and a space in
+the e-mail; the server's calm answer closed with Escape; Options opened by a click and closed with Escape, then typing.
+What's New is tested too when the build has release notes (a build without a release has none: see the findings).
+Each run makes a throwaway account (id 120 `@keys`, two characters, a new random password) and removes it.
+
+**Results (2026-10-05):** the owner's build (unchanged): no key reaches the field (part A). The fixed test build
+(`deploy\out\keys`, our exe, the same file as the owner's): keys-run 48/48, 0 client errors; the Remember Me test
+`login-run.ps1` 15/15 (no change there). Pictures: `logs/keys-run/20261005-210459/` (the password as 12 stars with its
+cursor, é ñ ü in the e-mail field, the character list).

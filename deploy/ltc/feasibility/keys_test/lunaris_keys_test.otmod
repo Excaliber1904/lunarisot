@@ -1,0 +1,7 @@
+Module
+  name: lunaris_keys_test
+  description: Typing on the login screen and the character list with real key presses (test only)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ keys_test ]
