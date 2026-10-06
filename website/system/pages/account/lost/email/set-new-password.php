@@ -56,12 +56,18 @@ if($player->isLoaded()) {
 $passwordFailed = false;
 
 if($account->isLoaded()) {
-	// TibiaOT: exact, not loose ==; and at most TIBIAOT_RESET_CODE_HOURS old (Astra review 03, A-04)
-	if(hash_equals((string)$account->getCustomField('email_code'), (string)$code) && tibiaot_reset_code_fresh($account)) {
+	// TibiaOT: exact, not loose ==; at most TIBIAOT_RESET_CODE_HOURS old (Astra review 03, A-04); code and time in one read (round 3)
+	if(tibiaot_reset_code_valid((int)$account->getId(), is_string($code) ? $code : '')) {
 		if ($newPassword == $passwordRepeat) {
 			if (Validator::password($newPassword)) {
 
 				$hooks->trigger(HOOK_ACCOUNT_LOST_EMAIL_SET_NEW_PASSWORD_POST);
+
+				// TibiaOT (Astra review 03, round 3, A-04): the code is used up first, in one update that checks it and its age
+				// again; a second request with the same code, or one replaced or ended meanwhile, sets nothing
+				if (empty($errors) && !tibiaot_take_reset_code((int)$account->getId(), (string)$code)) {
+					$errors[] = 'That code is not right, or it has expired.';
+				}
 
 				if (empty($errors)) {
 					$tmp_new_pass = $newPassword;
@@ -73,7 +79,6 @@ if($account->isLoaded()) {
 
 					$account->setPassword(encrypt($tmp_new_pass));
 					$account->save();
-					$account->setCustomField('email_code', '');
 					tibiaot_end_game_logins((int)$account->getId(), 'lost account by e-mail'); // TibiaOT: remembered devices and game sessions end
 					$account->logAction('Password reset with the link from the e-mail.'); // TibiaOT (Astra review 03, B-01): in the account's history, as Change Password is
 

@@ -23,8 +23,8 @@ else {
 	}
 
 	if($account->isLoaded()) {
-		// TibiaOT: exact, not loose ==; and at most TIBIAOT_RESET_CODE_HOURS old (Astra review 03, A-04)
-		if(hash_equals((string)$account->getCustomField('email_code'), (string)$code) && tibiaot_reset_code_fresh($account)) {
+		// TibiaOT: exact, not loose ==; at most TIBIAOT_RESET_CODE_HOURS old (Astra review 03, A-04); code and time in one read (round 3)
+		if(tibiaot_reset_code_valid((int)$account->getId(), is_string($code) ? $code : '')) {
 			$twig->display('account/lost/check-code.finish.html.twig', [
 				'character' => $character,
 				'code' => $code,

@@ -449,5 +449,33 @@ $now = $pendingRow();
 check($now['email'] === $e1 && $now['email_new'] === '' && (int)$now['email_new_time'] === 0 && str_contains($page, 'E-mail Address Changed'), 'A-11: a request whose wait is over is still confirmed');
 $live->prepare("UPDATE `accounts` SET `email` = '@bot6', `email_new` = '', `email_new_time` = 0 WHERE `id` = ?")->execute([$bot]);
 
+// ---- A-04 (correction): a reset code is read with its time in one query, and used up before the new password ----
+$src = static fn(string $f): string => (string)file_get_contents("$root/website/system/pages/account/lost/$f");
+$fn = (string)file_get_contents("$root/website/system/functions_custom.php");
+check(str_contains($src('check-code.php'), 'tibiaot_reset_code_valid(') && str_contains($src('email/set-new-password.php'), 'tibiaot_reset_code_valid(')
+	&& !str_contains($src('check-code.php') . $src('email/set-new-password.php'), "getCustomField('email_code')")
+	&& str_contains($fn, "prepare('SELECT `email_code`, `email_code_time` FROM `accounts` WHERE `id` = ?')"),
+	'A-04: both pages check the code and its age from one read (no second query in between)');
+$reset = $src('email/set-new-password.php');
+$takeAt = strpos($reset, 'tibiaot_take_reset_code(');
+$saveAt = strpos($reset, '$account->save();');
+check($takeAt !== false && $saveAt !== false && $takeAt < $saveAt, 'A-04: the reset uses the code up before it saves the new password');
+// two resets with the same code at once: the other one (second connection) has just used it; the page must set nothing
+$code = bin2hex(random_bytes(15));
+$live->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ?')->execute([$code, time() - 60, $bot]);
+$passwordNow = static fn(): string => (string)$live->query("SELECT `password` FROM `accounts` WHERE `id` = $bot")->fetchColumn();
+$before = $passwordNow();
+$guest = new Browser();
+$token = $guest->token();
+$hold->beginTransaction();
+$hold->prepare("UPDATE `accounts` SET `email_code` = '' WHERE `id` = ?")->execute([$bot]); // the other reset took it
+$guest->begin('POST', '/account/lost/email/set-new-password', ['code' => $code, 'character' => $character, 'password' => 'Astra03r3pass', 'password_repeat' => 'Astra03r3pass', 'csrf_token' => $token]);
+$held = $heldAt($guest, ['UPDATE `accounts`']);
+$hold->commit();
+$page = $guest->finish();
+check($passwordNow() === $before && str_contains($page, 'That code is not right, or it has expired.'),
+	'A-04: a reset with a code another request used up meanwhile sets no password (' . ($held ? 'it waited' : 'it did not wait') . ($passwordNow() === $before ? '' : '; the password changed') . ')');
+$live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = \'\', `email_code_time` = 0 WHERE `id` = ?')->execute([$before, $bot]);
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

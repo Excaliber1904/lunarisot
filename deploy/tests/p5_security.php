@@ -236,11 +236,14 @@ p5_check(count($codes) === 300 && count(array_unique($codes)) === 300 && !preg_g
 $loose = [];
 foreach (['system/login.php', 'system/pages/account/login.php', 'system/pages/account/change-password.php', 'system/pages/account/change-email.php', 'system/pages/account/register.php', 'system/pages/account/register-new.php', 'system/pages/account/lost/check-code.php', 'system/pages/account/lost/email/set-new-password.php', 'system/pages/account/lost/recovery-key/step-2.php', 'system/pages/account/lost/recovery-key/step-3.php'] as $f) {
 	$src = (string)file_get_contents($root . '/website/' . $f);
-	if (!str_contains($src, 'hash_equals(') || preg_match('/getPassword\(\)\s*[!=]=[^=]|[^=!]=\s*\$account_logged->getPassword\(\)|email_code\'\)\s*==|\$accountKey\s*==\s*\$key/', $src)) {
+	// (Astra review 03, round 3, A-04: the two reset-code pages compare through tibiaot_reset_code_valid, checked below)
+	if (!(str_contains($src, 'hash_equals(') || str_contains($src, 'tibiaot_reset_code_valid(')) || preg_match('/getPassword\(\)\s*[!=]=[^=]|[^=!]=\s*\$account_logged->getPassword\(\)|email_code\'\)\s*==|\$accountKey\s*==\s*\$key/', $src)) {
 		$loose[] = $f;
 	}
 }
 p5_check(!$loose, 'passwords, codes and recovery keys are compared with hash_equals in all 10 places' . ($loose ? ': ' . implode(', ', $loose) : ''));
+$custom = (string)file_get_contents($root . '/website/system/functions_custom.php');
+p5_check((bool)preg_match('/function tibiaot_reset_code_valid\(.*?hash_equals\(\(string\)\$row\[\'email_code\'\], \$code\)/s', $custom), '... the reset-code check (tibiaot_reset_code_valid) with hash_equals too');
 
 // --- 6. CSRF: a form sent without its token is refused ----------------------------------------------------------
 [$cookie, $token] = p5_session();

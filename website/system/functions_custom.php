@@ -238,14 +238,39 @@ function tibiaot_admin_form_current(string $table, int $id): bool
 const TIBIAOT_RESET_CODE_HOURS = 24;
 
 /**
- * Whether the account's password-reset code is young enough: sent (accounts.email_code_time, set by
- * lost/email/send-code.php) at most TIBIAOT_RESET_CODE_HOURS ago. Checked with the code itself (hash_equals) where a code
- * is accepted: lost/check-code.php and lost/email/set-new-password.php. MyAAC's codes worked for ever.
+ * Whether $code is the account's password-reset code and young enough: sent (accounts.email_code_time, set by
+ * lost/email/send-code.php) at most TIBIAOT_RESET_CODE_HOURS ago. MyAAC's codes worked for ever. The code and its time in
+ * one read (Astra review 03, round 3, A-04: read apart, an old code could pass with the time of a new one sent between
+ * the two reads). For lost/check-code.php, which shows the new-password form; the reset itself takes the code with
+ * tibiaot_take_reset_code().
  */
-function tibiaot_reset_code_fresh(OTS_Account $account): bool
+function tibiaot_reset_code_valid(int $accountId, string $code): bool
 {
-	$sent = (int)$account->getCustomField('email_code_time');
-	return $sent > 0 && time() - $sent <= TIBIAOT_RESET_CODE_HOURS * 3600;
+	global $db;
+	if ($code === '') {
+		return false;
+	}
+	$st = $db->prepare('SELECT `email_code`, `email_code_time` FROM `accounts` WHERE `id` = ?');
+	$st->execute([$accountId]);
+	$row = $st->fetch(PDO::FETCH_ASSOC);
+	return $row !== false && (string)$row['email_code'] !== '' && hash_equals((string)$row['email_code'], $code)
+		&& (int)$row['email_code_time'] > 0 && time() - (int)$row['email_code_time'] <= TIBIAOT_RESET_CODE_HOURS * 3600;
+}
+
+/**
+ * Uses the password-reset code up for the one request that sets the new password (Astra review 03, round 3, A-04): one
+ * conditional update on the code and its age, so a second request with the same code, or a code replaced, ended or run
+ * out meanwhile, gets false and sets nothing.
+ */
+function tibiaot_take_reset_code(int $accountId, string $code): bool
+{
+	global $db;
+	if ($code === '') {
+		return false;
+	}
+	$st = $db->prepare("UPDATE `accounts` SET `email_code` = '' WHERE `id` = ? AND BINARY `email_code` = ? AND `email_code_time` > 0 AND `email_code_time` >= ?");
+	$st->execute([$accountId, $code, time() - TIBIAOT_RESET_CODE_HOURS * 3600]);
+	return $st->rowCount() === 1;
 }
 
 /**
