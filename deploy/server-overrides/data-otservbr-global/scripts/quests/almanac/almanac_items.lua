@@ -114,3 +114,29 @@ end
 
 telescope:aid(Almanac.AID.TELESCOPE)
 telescope:register()
+
+-- the four wall mirrors of the binding circle (the lever and the fight: almanac_boss.lua)
+local circleMirror = Action()
+
+function circleMirror.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onCircleMirror(player, item)
+end
+
+for aid = Almanac.AID.CIRCLE_MIRROR_FIRST, Almanac.AID.CIRCLE_MIRROR_LAST do
+	circleMirror:aid(aid)
+end
+circleMirror:register()
+
+-- the crypt's other marked objects: the moon phase statues, the reliefs, the light slits and the kennel bars. Their aids
+-- carry their names and look texts (set at startup) and keep them in place (the move guard); a use does what it always
+-- did (false: the engine's own answer)
+local marked = Action()
+
+function marked.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return false
+end
+
+for _, aid in ipairs({ Almanac.AID.STATUE, Almanac.AID.RELIEF, Almanac.AID.SLIT, Almanac.AID.KENNEL }) do
+	marked:aid(aid)
+end
+marked:register()

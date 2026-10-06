@@ -7,7 +7,8 @@
 --   then every 10; melee, distance and shielding 80, 90, 100, then every 10): the level/skill advance event;
 --   every boss of the Bosstiary: the reward chest's own participant list (reward_chest.lua calls onBossKill), or for
 --   the few bosses without a reward chest everyone who damaged it (the monster's post-loot callback);
---   ten classic quests and Grizzly Adams' Elite Hunter rank: the quest's own last step (a storage update);
+--   ten classic quests, our own The Almanac of the Dark Orders and Grizzly Adams' Elite Hunter rank: the quest's own
+--   last step (a storage update);
 --   bestiary entries completed (100, 250, 500, all): Canary counts them in C++ without a Lua event, so each player
 --   online is checked every bestiarySweepSeconds and at logout (the time recorded is when it was found).
 --
@@ -44,6 +45,8 @@ HallOfFame = {
 		{ key = "new-frontier", title = "The New Frontier", storage = Storage.Quest.U8_54.TheNewFrontier.Mission10[1], value = 2, done = "complete The New Frontier" },
 		{ key = "postman", title = "Grand Postman", storage = Storage.Quest.U7_24.ThePostmanMissions.Rank, value = 5, done = "become a Grand Postman" },
 		{ key = "arena-warlord", title = "Svargrond Arena: Warlord", storage = Storage.Quest.U8_0.BarbarianArena.QuestLogWarlord, value = 2, done = "win the Svargrond Arena on Warlord" },
+		-- LunarisOT's own (2026-10-05): stage 12 is the Quest Log's completion (Domizian's epilogue; data-otservbr-global/lib/quests/almanac.lua)
+		{ key = "almanac", title = "The Almanac of the Dark Orders", storage = Storage.LunarisOT.Almanac.Questline, value = 12, done = "complete The Almanac of the Dark Orders" },
 	},
 	eliteHunter = { storage = Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank, value = 7 },
 	SKILLS = {

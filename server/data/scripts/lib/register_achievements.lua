@@ -567,6 +567,12 @@ ACHIEVEMENTS = {
 	[568] = { name = "Bat Person", grade = 1, points = 3, description = "No matter your command, this beast is all ears!" },
 	[569] = { name = "Illuminator", grade = 1, points = 3, description = "Joran and Yvette have brought the colours back to the world, and you have freed it from the monsters of this story. The world of books is now yours." },
 	[570] = { name = "Power of Words", grade = 2, points = 5, description = "The pen is mightier than the sword. In a way, yes, you have had this experience. You have seen with your own eyes what the power of words can do, the written word, to be precise." },
+	-- LunarisOT's own (2026-10-05): The Almanac of the Dark Orders (deploy/quests/almanac-of-the-dark-orders.md 5.10, 9).
+	-- Ids far above CipSoft's, and secret: for a secret achievement the server sends its name, text and grade, while a
+	-- public id is looked up in the client's own data and would show blank in the Standard Client.
+	[4001] = { name = "Bound to Fail", grade = 2, points = 5, secret = true, description = "You followed an almanac of the dead from a scorched page to a crypt below Drefia and broke the binding of the Dark Orders. Antirra Grayhound's work was bound to fail - you made sure of it." },
+	[4002] = { name = "Once in a Full Moon", grade = 2, points = 4, secret = true, description = "Under the full moon, when her almanac shines brightest, you faced Antirra Grayhound in her binding circle - and she fell all the same. Some nights are worth staying up for." },
+	[4003] = { name = "Off the Leash", grade = 1, points = 2, secret = true, description = "Every werehyaena Antirra Grayhound bound before your eyes left her circle free and alive. They did not thank you. Hyaenas never do." },
 }
 
 --[[

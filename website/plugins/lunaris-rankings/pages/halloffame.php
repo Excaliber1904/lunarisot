@@ -184,7 +184,7 @@ echo (static function (): string {
 
 	// ---------------------------------------------------------------------------------------- how
 	$html .= Ui::box('How the Hall of Fame Works', '<ul>'
-		. '<li>A first is written down by the game the moment it happens, once per character: level and skill marks, every Bosstiary boss, ten classic quests, Grizzly Adams\' Elite Hunter rank and bestiary goals.</li>'
+		. '<li>A first is written down by the game the moment it happens, once per character: level and skill marks, every Bosstiary boss, ten classic quests, our own The Almanac of the Dark Orders, Grizzly Adams\' Elite Hunter rank and bestiary goals.</li>'
 		. '<li>Every mark also shows who came second and third, and how many characters got there since. Levels have a first for every vocation too.</li>'
 		. '<li>It is recognition only: no item and no power. In the game, looking at a character shows how many firsts it holds.</li>'
 		. '<li>Staff characters never count. The team removes a first that came from a bug or from breaking the <a href="' . Ui::e(getLink('rules')) . '">rules</a>; the next player in line moves up.</li>'

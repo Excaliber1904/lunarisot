@@ -407,7 +407,23 @@ function A.isNight()
 	return AF.isNight()
 end
 
+--- A gamemaster's moon for testers ("/almanac moon full|normal", almanac_hall.lua): "full" or "normal" and until when,
+--- or nil when none is set or it ran out.
+function A.moonOverride()
+	local store = kv.scoped(A.KV_SCOPE)
+	local mode = store:get("moon")
+	local untilTime = tonumber(store:get("moon-until")) or 0
+	if (mode == "full" or mode == "normal") and untilTime > os.time() then
+		return mode, untilTime
+	end
+	return nil
+end
+
 function A.isFullMoon()
+	local override = A.moonOverride()
+	if override then
+		return override == "full"
+	end
 	return GrimvaleMoon ~= nil and GrimvaleMoon.isFull ~= nil and GrimvaleMoon.isFull() or false
 end
 

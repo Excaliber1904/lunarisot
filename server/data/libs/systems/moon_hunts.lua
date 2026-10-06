@@ -210,7 +210,7 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_hunts_progress` (
 	PRIMARY KEY (`player_id`, `hunt_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
--- kind: claim (marks > 0, experience), buy (marks < 0), gm (a GM's correction)
+-- kind: claim (marks > 0, experience), buy (marks < 0), gm (a GM's correction), quest (a quest's reward: MH.addMarks)
 db.query([[CREATE TABLE IF NOT EXISTS `lunaris_hunts_log` (
 	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
 	`player_id` INT NOT NULL,
@@ -905,6 +905,27 @@ function MH.lookText(player, lookDistance)
 	end
 	local index = MH.rankIndex(s.earned)
 	if index < 2 then
+--- Moon Marks a quest gives (The Almanac of the Dark Orders: 25 at Suhayla's last reading): to spend and earned, logged
+--- as kind "quest" with the quest's key; a new rank is told and recorded like a claimed one. Returns true when given.
+function MH.addMarks(player, amount, reason)
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then
+		return false
+	end
+	local s = MH.state(player) or MH.load(player)
+	local oldRank = MH.rankIndex(s.earned)
+	s.marks = s.marks + amount
+	s.earned = s.earned + amount
+	MH.savePlayer(player:getGuid())
+	MH.log(player:getGuid(), "quest", (reason or "quest"):sub(1, 32), amount, 0)
+	local newRank = MH.rankIndex(s.earned)
+	if newRank > oldRank then
+		MH.rankUp(player, newRank)
+	end
+	MH.syncQuestLog(player)
+	return true
+end
+
 		return nil
 	end
 	local subject = lookDistance == -1 and "You are" or (player:getSex() == PLAYERSEX_FEMALE and "She is" or "He is")

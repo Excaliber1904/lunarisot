@@ -167,6 +167,7 @@ The player must be online. "No name = you" means the command falls back to your 
 | `/settaint` | God | `/settaint <name>, <1-5>` | Soul War: clears all taints, then sets only that one. |
 | `/removetaint` | God | `/removetaint <name>, <1-5>` | Soul War: removes that taint from the player (before 2026-10-01 it looked at your own taints). |
 | `/moonhunts` | GM | `/moonhunts <name>, finish` or `/moonhunts <name>, marks <n>` | Moon Hunts. `finish` gives the player's running hunts all their kills (they claim them at Orion). `marks` adds Moon Marks, or takes them with a minus, logged as a GM correction; a new rank is announced as if earned. |
+| `/almanac` | GM | `/almanac status`, `invite <name>`, `uninvite <name>`, `gate on\|off\|auto`, `moon full\|normal\|auto` | The Almanac of the Dark Orders during the beta (D-AL32). Until the launch the Gate of Phases, the Door of Phases and Antirra's lever open only for invited testers (the catacombs stay open to everyone). `invite` tells the player; `gate off` opens them for everyone early, `gate auto` goes back to "closed until the launch". `moon` sets Antirra's full or normal moon for the next two hours of lever pulls (then the date decides again). `status` shows the gate, who is invited and online, and the moon. Players: `deploy/ALMANAC-PLAYTEST.md`. |
 
 ## Monsters, NPCs and the world
 

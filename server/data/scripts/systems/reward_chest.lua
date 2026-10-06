@@ -3,7 +3,8 @@
 -- boosted, Goshnar's Megalomania's colours, Enraged/Furious Morshabaal) missed it. It now also matches by
 -- bosstiary race id, like the boosted boss's extra bosstiary kills in Canary's C++. Changes: isBoostedBoss, the
 -- Hall of Fame gets the participant list (data/libs/systems/hall_of_fame.lua: the first kills of every boss), and
--- An Ancient Feud's boss items for players on that step (AncientFeud.addBossItem).
+-- An Ancient Feud's boss items for players on that step (AncientFeud.addBossItem), The Curse Spreads' alphas
+-- (CurseSpreads.onAlphaKill) and The Almanac of the Dark Orders' boss (Almanac.onBossReward).
 
 local boostedBoss = { name = nil, raceId = 0 }
 
@@ -135,6 +136,11 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				-- LunarisOT: The Curse Spreads' five alpha leaders (data-otservbr-global/lib/quests/curse_spreads.lua)
 				if CurseSpreads then
 					pcall(CurseSpreads.onAlphaKill, monsterType, player)
+				end
+				-- LunarisOT: The Almanac of the Dark Orders' Antirra Grayhound: the full moon's extra roll of her equipment, the
+				-- quest step and the achievements (data-otservbr-global/lib/quests/almanac_fight.lua)
+				if Almanac and Almanac.onBossReward then
+					pcall(Almanac.onBossReward, monsterType, player, playerLoot, lootFactor)
 				end
 
 				-- Add droped items to reward container

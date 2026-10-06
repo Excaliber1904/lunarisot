@@ -784,7 +784,10 @@ end
 -- /almanac (gamemasters): who may walk the moon's road and face Antirra while the beta runs. The catacombs stay open
 -- to everyone; the Gate of Phases, the Door of Phases and the lever open for invited testers. The gate is on until the
 -- launch by itself (HallOfFame.settings.launch); "gate off|on" overrides it, "gate auto" goes back to the date.
-A.STAFF_HELP = "/almanac status | invite <name> | uninvite <name> | gate on|off|auto"
+-- "moon full|normal" lets testers meet Antirra's full or normal moon on any day (A.isFullMoon: the next lever pulls
+-- and the almanac of the moon's line); it ends by itself after MOON_OVERRIDE_SECONDS, "moon auto" ends it at once.
+A.STAFF_HELP = "/almanac status | invite <name> | uninvite <name> | gate on|off|auto | moon full|normal|auto"
+A.MOON_OVERRIDE_SECONDS = 2 * 60 * 60
 
 function A.staffCommand(player, param)
 	local words = {}
@@ -801,7 +804,9 @@ function A.staffCommand(player, param)
 				invited[#invited + 1] = p:getName()
 			end
 		end
-		return true, string.format("Almanac beta gate: %s (%s). Invited and online: %s.", A.betaGateActive() and "closed to the uninvited" or "open to everyone", mode, #invited > 0 and table.concat(invited, ", ") or "nobody")
+		local moon, untilTime = A.moonOverride()
+		local moonText = moon and string.format("%s by a gamemaster for %d more minutes", moon, math.ceil((untilTime - os.time()) / 60)) or ((A.isFullMoon() and "full" or "not full") .. " by the date")
+		return true, string.format("Almanac beta gate: %s (%s). Invited and online: %s. The moon: %s.", A.betaGateActive() and "closed to the uninvited" or "open to everyone", mode, #invited > 0 and table.concat(invited, ", ") or "nobody", moonText)
 	elseif verb == "invite" or verb == "uninvite" then
 		local target = rest ~= "" and Player(rest) or nil
 		if not target then
@@ -825,6 +830,20 @@ function A.staffCommand(player, param)
 			kv.scoped(A.KV_SCOPE):set("beta-gate", mode)
 		end
 		return true, string.format("Almanac beta gate: %s (%s).", A.betaGateActive() and "closed to the uninvited" or "open to everyone", mode)
+	elseif verb == "moon" then
+		local mode = (words[2] or ""):lower()
+		if mode ~= "full" and mode ~= "normal" and mode ~= "auto" then
+			return false, A.STAFF_HELP
+		end
+		local store = kv.scoped(A.KV_SCOPE)
+		if mode == "auto" then
+			store:remove("moon")
+			store:remove("moon-until")
+			return true, "Antirra's moon follows the date again (" .. (A.isFullMoon() and "full" or "not full") .. " now)."
+		end
+		store:set("moon", mode)
+		store:set("moon-until", os.time() + A.MOON_OVERRIDE_SECONDS)
+		return true, string.format("Antirra's moon is %s for the next %d minutes (the next lever pulls; \"/almanac moon auto\" ends it).", mode, A.MOON_OVERRIDE_SECONDS / 60)
 	end
 	return false, A.STAFF_HELP
 end
