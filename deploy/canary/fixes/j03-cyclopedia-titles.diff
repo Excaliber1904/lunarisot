@@ -1,5 +1,5 @@
 diff --git a/src/creatures/players/components/player_title.cpp b/src/creatures/players/components/player_title.cpp
-index bc17330..c635ef7 100644
+index bc17330..1414610 100644
 --- a/src/creatures/players/components/player_title.cpp
 +++ b/src/creatures/players/components/player_title.cpp
 @@ -14,6 +14,7 @@
@@ -42,7 +42,7 @@ index bc17330..c635ef7 100644
  	}
  }
  
-@@ -251,20 +259,80 @@ bool PlayerTitle::checkHighscore(uint8_t skill) const {
+@@ -251,25 +259,87 @@ bool PlayerTitle::checkHighscore(uint8_t skill) const {
  	return resultValue == m_player.getGUID();
  }
  
@@ -134,6 +134,14 @@ index bc17330..c635ef7 100644
  }
  
  bool PlayerTitle::checkLoginStreak(uint32_t amount) const {
+ 	const auto streakKV = m_player.kv()->scoped("daily-reward")->get("streak");
+-	return streakKV && streakKV.has_value() && static_cast<uint8_t>(streakKV->getNumber()) >= amount;
++	// LunarisOT (j03): the streak as the number it is (a byte wrapped 365 days to 109: "Creature of Habit (Grade 5)" never
++	// came, and a streak past 255 days lost the lower grades' check)
++	return streakKV && streakKV.has_value() && streakKV->getNumber() >= static_cast<double>(amount);
+ }
+ 
+ bool PlayerTitle::checkTask(uint32_t amount) const {
 diff --git a/src/creatures/players/components/player_title.hpp b/src/creatures/players/components/player_title.hpp
 index 118806f..453784b 100644
 --- a/src/creatures/players/components/player_title.hpp
@@ -174,7 +182,7 @@ index 118806f..453784b 100644
  	bool checkTask(uint32_t amount) const;
  	bool checkMap(uint32_t amount) const;
 diff --git a/src/game/game.cpp b/src/game/game.cpp
-index c798ff6..29565ef 100644
+index c798ff6..5cc0180 100644
 --- a/src/game/game.cpp
 +++ b/src/game/game.cpp
 @@ -524,6 +524,8 @@ Game::Game() {
@@ -186,3 +194,13 @@ index c798ff6..29565ef 100644
  		Title(46, BESTIARY, static_cast<uint16_t>(BESTY_RACE_EXTRA_DIMENSIONAL), "Interdimensional Destroyer", "", "Unlocked all Extra Dimensional Bestiary entries."),
  		Title(47, BESTIARY, static_cast<uint16_t>(BESTY_RACE_HUMAN), "Manhunter", "Manhuntress", "Unlocked all Human Bestiary entries."),
  		Title(48, BESTIARY, static_cast<uint16_t>(BESTY_RACE_MAGICAL), "Master of Illusion", "Mistress of Illusion", "Unlocked all Magical Bestiary entries."),
+@@ -577,6 +579,9 @@ Game::Game() {
+ 		Title(91, OTHERS, "Planegazer", "Followed the trail of the Planestrider to the end.", true), // Derrotar o boss Planestrider
+ 		Title(92, OTHERS, "Time Traveller", "Anywhere in time or space.", true), // Derrotar o boss Lord Retro
+ 		Title(93, OTHERS, "Truly Boss", "Reach 15,000 boss points.", true),
++		// LunarisOT (j03): The Way of the Monk's reward in 15.11 (TibiaWiki "Cyclopedia" oldid 1120647, 2025-08-10: permanent,
++		// "Complete The Way of the Monk Quest."); the quest's last shrine calls player:addTitle(95)
++		Title(95, OTHERS, "Pensive Wanderer", "You have honoured the Merudri by visiting all of their shrines and completing the ancient Three-Fold Path.", true),
+ 	};
+ 
+ 	m_highscoreCategoriesNames = {
