@@ -100,6 +100,13 @@ class OTS_Player extends OTS_Row_DAO
 
 	private array $optionalColumns = ['cap', 'skull', 'skull_type', 'skull_time', 'loss_experience', 'loss_mana', 'loss_skills', 'loss_items', 'loss_containers', 'guildnick', 'rank_id', 'promotion', 'direction', 'blessings', 'stamina', 'lookaddons', 'save', 'conditions', 'world_id', 'online', 'deletion', 'deleted', 'marriage'];
 
+	/**
+	 * TibiaOT (Astra review 03, round 2, A-07): the row and the skills as load() read them, so save() writes only what this
+	 * object changed. Null for an object that was not loaded (a new character): save() writes everything, as MyAAC did.
+	 */
+	private ?array $loaded = null;
+	private array $loadedSkills = [];
+
 	private static array $playersOnline;
 /**
  * Magic PHP5 method.
@@ -189,6 +196,9 @@ class OTS_Player extends OTS_Row_DAO
 				}
 			}
 		}
+
+		$this->loaded = $this->isLoaded() ? $this->data : null;
+		$this->loadedSkills = $this->skills;
 	}
 
 /**
@@ -233,6 +243,15 @@ class OTS_Player extends OTS_Row_DAO
  */
 	public function save()
 	{
+		// TibiaOT (Astra review 03, round 2, A-07): a loaded character gets only the columns and skills this object changed.
+		// Writing back every column it had read undid what the game wrote meanwhile: accepting a guild invite while the
+		// player logged out put the bank balance from before the logout back (the gold twice), and old experience,
+		// position and skills with it.
+		if (isset($this->data['id']) && $this->loaded !== null) {
+			$this->saveChanged();
+			return;
+		}
+
 		$defaultValues = [
 			'cap' => 0,
 			'skull' => 0,
@@ -325,6 +344,55 @@ class OTS_Player extends OTS_Row_DAO
 				$this->db->query('UPDATE ' . $this->db->tableName('player_skills') . ' SET ' . $this->db->fieldName('value') . ' = ' . $skill['value'] . ', ' . $this->db->fieldName('count') . ' = ' . $skill['tries'] . ' WHERE ' . $this->db->fieldName('player_id') . ' = ' . $this->data['id'] . ' AND ' . $this->db->fieldName('skillid') . ' = ' . $id);
 			}
 		}
+	}
+
+	/** TibiaOT (A-07): save() for a loaded character: the columns and skills that differ from what load() read. */
+	private function saveChanged(): void
+	{
+		$columns = $this->columns;
+		foreach ($this->optionalColumns as $column) {
+			if ($this->db->hasColumn('players', $column)) {
+				$columns[] = $column;
+			}
+		}
+
+		$values = [];
+		foreach ($columns as $column) {
+			if (!array_key_exists($column, $this->data)) {
+				continue; // neither read nor set
+			}
+			if (array_key_exists($column, $this->loaded) && (string)$this->loaded[$column] === (string)$this->data[$column]) {
+				continue;
+			}
+			$values[$column] = $this->data[$column];
+		}
+
+		if ($values) {
+			PlayerModel::where('id', $this->data['id'])->update($values);
+			$this->loaded = array_merge($this->loaded, $values);
+		}
+
+		// != on purpose: skills are read as strings and set as numbers
+		$changed = array_filter($this->skills, fn($skill, $id) => $skill != ($this->loadedSkills[$id] ?? null), ARRAY_FILTER_USE_BOTH);
+		if ($changed && $this->db->hasColumn('players', 'skill_fist')) {
+			$names = [POT::SKILL_FIST => 'skill_fist', POT::SKILL_CLUB => 'skill_club', POT::SKILL_SWORD => 'skill_sword', POT::SKILL_AXE => 'skill_axe',
+				POT::SKILL_DIST => 'skill_dist', POT::SKILL_SHIELD => 'skill_shielding', POT::SKILL_FISH => 'skill_fishing'];
+			$set = [];
+			foreach ($changed as $id => $skill) {
+				if (isset($names[$id])) {
+					$set[] = '`' . $names[$id] . '` = ' . (int)$skill['value'] . ', `' . $names[$id] . '_tries` = ' . (int)$skill['tries'];
+				}
+			}
+			if ($set) {
+				$this->db->query('UPDATE `players` SET ' . implode(', ', $set) . ' WHERE `id` = ' . (int)$this->data['id']);
+			}
+		}
+		else if ($changed && $this->db->hasTable('player_skills')) {
+			foreach ($changed as $id => $skill) {
+				$this->db->query('UPDATE `player_skills` SET `value` = ' . (int)$skill['value'] . ', `count` = ' . (int)$skill['tries'] . ' WHERE `player_id` = ' . (int)$this->data['id'] . ' AND `skillid` = ' . (int)$id);
+			}
+		}
+		$this->loadedSkills = $this->skills;
 	}
 
 /**

@@ -47,6 +47,12 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 
 	private array $optionalColumns = ['name', 'number', 'lastday', 'premdays', 'premium_ends_at', 'premend'];
 
+	/**
+	 * TibiaOT (Astra review 03, round 2, A-07): the row as load() read it, so save() writes only what this object changed.
+	 * Null for an object that was not loaded (a new account): save() writes every column, as MyAAC did.
+	 */
+	private ?array $loaded = null;
+
 	public static array $cache = [];
 
 	const GRATIS_PREMIUM_DAYS = 65535;
@@ -241,6 +247,7 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 	{
 		if(!$fresh && isset(self::$cache[$id])) {
 			$this->data = self::$cache[$id];
+			$this->loaded = is_array($this->data) ? $this->data : null;
 			return;
 		}
 
@@ -254,6 +261,7 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 		// SELECT query on database
 		$this->data = $this->db->query('SELECT `id`, ' . $nameOrNumber . '`password`, `email`, `rlname`, `location`, `country`, `web_flags`, ' . ($this->db->hasColumn('accounts', 'premdays') ? '`premdays`, ' : '') . ($this->db->hasColumn('accounts', 'lastday') ? '`lastday`, ' : ($this->db->hasColumn('accounts', 'premend') ? '`premend`,' : ($this->db->hasColumn('accounts', 'premium_ends_at') ? '`premium_ends_at`,' : ''))) . '`created` FROM `accounts` WHERE `id` = ' . (int) $id)->fetch();
 		self::$cache[$id] = $this->data;
+		$this->loaded = is_array($this->data) ? $this->data : null;
 	}
 
 /**
@@ -336,6 +344,13 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 			throw new E_OTS_NotLoaded();
 		}
 
+		// TibiaOT (Astra review 03, round 2, A-07): a loaded row gets only the columns this object changed. Writing back
+		// every column it had read undid what another request wrote meanwhile: a new password, e-mail address or web flags.
+		if ($this->loaded !== null) {
+			$this->saveChanged();
+			return;
+		}
+
 		$defaultValues = [
 			'premium_ends_at' => 0,
 			'lastday' => 0,
@@ -375,6 +390,33 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 
 			// ID of new player
 			$this->data['id'] = $account->id;
+		}
+	}
+
+	/** TibiaOT (A-07): save() for a loaded row: the columns whose value differs from what load() read, nothing else. */
+	private function saveChanged(): void
+	{
+		$columns = $this->columns;
+		foreach ($this->optionalColumns as $column) {
+			if ($this->db->hasColumn('accounts', $column)) {
+				$columns[] = $column;
+			}
+		}
+
+		$values = [];
+		foreach ($columns as $column) {
+			if (!array_key_exists($column, $this->data)) {
+				continue; // neither read nor set
+			}
+			if (array_key_exists($column, $this->loaded) && (string)$this->loaded[$column] === (string)$this->data[$column]) {
+				continue;
+			}
+			$values[$column] = $this->data[$column];
+		}
+
+		if ($values) {
+			AccountModel::where('id', $this->data['id'])->update($values);
+			$this->loaded = array_merge($this->loaded, $values);
 		}
 	}
 
