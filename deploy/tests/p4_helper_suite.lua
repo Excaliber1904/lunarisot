@@ -468,7 +468,9 @@ return function(t)
 			end
 			return false, text
 		end)
-		at(241, "no ring on, hungry (the client turns food and the ring on at 240.5)", function(p)
+		-- (1.5 s before the client turns food and the ring on at 240.5: this side's seconds can run up to about a second
+		-- behind the client's, and at 241 it once took off the ring the Helper had just put on, client chat 2026-10-05)
+		at(239, "no ring on, hungry (the client turns food and the ring on at 240.5)", function(p)
 			local worn = p:getSlotItem(CONST_SLOT_RING)
 			if worn then
 				made.boxOldRing = worn:getId()
