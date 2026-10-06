@@ -1,0 +1,350 @@
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index 492a2e6..7400f6f 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -17,6 +17,7 @@
+ #include "game/game.hpp"
+ #include "creatures/monsters/monster.hpp"
+ #include "creatures/players/player.hpp"
++#include "kv/kv.hpp"
+ #include "lib/metrics/metrics.hpp"
+ #include "enums/account_type.hpp"
+ #include "enums/account_errors.hpp"
+@@ -194,14 +195,41 @@ void IOLoginData::loadOnlyDataForOnlinePlayer(const std::shared_ptr<Player> &pla
+ 	IOLoginDataLoad::loadPlayerExivaRestrictions(player);
+ }
+ 
++namespace {
++	// LunarisOT (j02): the player's own keys (player.<guid>.*) and its account's (account.<id>.*) that changed since they
++	// were last written, as the last step of the player's save (the steps above set keys too): after a crash its items
++	// and its progress in the key-value store (boss cooldowns, quest flags, titles, streaks...) come from the same save.
++	// They used to wait for the server save (hourly), also for players who had logged out.
++	void savePlayerKV(const std::shared_ptr<Player> &player, std::vector<KVStore::SavedChange> &written) {
++		std::vector<std::string> owners;
++		if (player->getGUID() != 0) {
++			owners.emplace_back(fmt::format("player.{}", player->getGUID()));
++		}
++		if (player->getAccountId() != 0) {
++			owners.emplace_back(fmt::format("account.{}", player->getAccountId()));
++		}
++		if (!owners.empty() && !g_kv().saveOwnerKeys(owners, written)) {
++			throw DatabaseException("[IOLoginData::savePlayer] - Failed to save the player's keys: " + player->getName());
++		}
++	}
++}
++
+ bool IOLoginData::savePlayer(const std::shared_ptr<Player> &player) {
+ 	try {
+-		bool success = DBTransaction::executeWithinTransaction([player]() {
+-			return savePlayerGuard(player);
++		std::vector<KVStore::SavedChange> keysWritten;
++		bool success = DBTransaction::executeWithinTransaction([player, &keysWritten]() {
++			if (!savePlayerGuard(player)) {
++				return false;
++			}
++			savePlayerKV(player, keysWritten);
++			return true;
+ 		});
+ 
+ 		if (!success) {
+ 			g_logger().error("[{}] Error occurred saving player", __FUNCTION__);
++		} else {
++			// LunarisOT (j02): committed: these keys are clean now (unless they changed again meanwhile)
++			g_kv().markSaved(keysWritten);
+ 		}
+ 
+ 		return success;
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index aa2e962..c9d3fe8 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -38,7 +38,7 @@ void KVStore::set(const std::string &key, const ValueWrapper &value) {
+ 	processEvictions();
+ }
+ 
+-void KVStore::setLocked(const std::string &key, const ValueWrapper &value) {
++void KVStore::setLocked(const std::string &key, const ValueWrapper &value, bool changed /* = true*/) {
+ 	auto it = store_.find(key);
+ 	if (it != store_.end()) {
+ 		it->second.first = value;
+@@ -56,6 +56,8 @@ void KVStore::setLocked(const std::string &key, const ValueWrapper &value) {
+ 			needsEviction = true;
+ 			store_.erase(*last);
+ 			lruQueue_.pop_back();
++			// LunarisOT (j02): processEvictions() writes it, not its owner's save
++			forgetChangeLocked(evictKey);
+ 		}
+ 
+ 		lruQueue_.push_front(key);
+@@ -65,6 +67,45 @@ void KVStore::setLocked(const std::string &key, const ValueWrapper &value) {
+ 			pendingEvictions_.emplace_back(evictKey, evictValue);
+ 		}
+ 	}
++
++	// LunarisOT (j02): a player's or an account's key waits for its owner's next save (saveOwnerKeys)
++	if (changed) {
++		if (auto owner = ownerOf(key); !owner.empty()) {
++			changed_[std::move(owner)][key] = ++changeCounter_;
++		}
++	}
++}
++
++void KVStore::forgetChangeLocked(const std::string &key) {
++	const auto owner = ownerOf(key);
++	if (owner.empty()) {
++		return;
++	}
++	if (const auto ownerIt = changed_.find(owner); ownerIt != changed_.end()) {
++		ownerIt->second.erase(key);
++		if (ownerIt->second.empty()) {
++			changed_.erase(ownerIt);
++		}
++	}
++}
++
++std::string KVStore::ownerOf(std::string_view key) {
++	for (const std::string_view scope : { std::string_view("player."), std::string_view("account.") }) {
++		if (!key.starts_with(scope)) {
++			continue;
++		}
++		const auto end = key.find('.', scope.size());
++		if (end == std::string_view::npos || end == scope.size()) {
++			return {};
++		}
++		for (auto i = scope.size(); i < end; ++i) {
++			if (key[i] < '0' || key[i] > '9') {
++				return {};
++			}
++		}
++		return std::string(key.substr(0, end));
++	}
++	return {};
+ }
+ 
+ std::optional<ValueWrapper> KVStore::get(const std::string &key, bool forceLoad /*= false*/) {
+@@ -90,7 +131,21 @@ std::optional<ValueWrapper> KVStore::get(const std::string &key, bool forceLoad
+ 	if (value) {
+ 		{
+ 			std::scoped_lock lock(mutex_);
+-			setLocked(key, *value);
++			// LunarisOT (j02): a value another thread set while this one read the database is newer: it stays
++			if (const auto it = store_.find(key); !forceLoad && it != store_.end()) {
++				auto &[current, lruIt] = it->second;
++				if (current.isDeleted()) {
++					lruQueue_.splice(lruQueue_.end(), lruQueue_, lruIt);
++					return std::nullopt;
++				}
++				lruQueue_.splice(lruQueue_.begin(), lruQueue_, lruIt);
++				return current;
++			}
++			// the database's value: nothing to write back (a forced load replaces a change memory held)
++			setLocked(key, *value, false);
++			if (forceLoad) {
++				forgetChangeLocked(key);
++			}
+ 		}
+ 		processEvictions();
+ 	}
+@@ -99,19 +154,27 @@ std::optional<ValueWrapper> KVStore::get(const std::string &key, bool forceLoad
+ 
+ std::unordered_set<std::string> KVStore::keys(const std::string &prefix /*= ""*/) {
+ 	std::unordered_set<std::string> keys;
++	// LunarisOT (j02): keys removed in memory whose rows the database still has (until a save deletes them)
++	std::unordered_set<std::string> removed;
+ 
+ 	{
+ 		std::scoped_lock lock(mutex_);
+ 		for (const auto &[key, value] : store_) {
+-			if (key.find(prefix) == 0 && !value.first.isDeleted()) {
++			if (key.starts_with(prefix)) {
+ 				std::string suffix = key.substr(prefix.size());
+-				keys.insert(suffix);
++				if (value.first.isDeleted()) {
++					removed.insert(std::move(suffix));
++				} else {
++					keys.insert(std::move(suffix));
++				}
+ 			}
+ 		}
+ 	}
+ 
+ 	for (const auto &key : loadPrefix(prefix)) {
+-		keys.insert(key);
++		if (!removed.contains(key)) {
++			keys.insert(key);
++		}
+ 	}
+ 
+ 	return keys;
+@@ -132,6 +195,58 @@ bool KVStore::saveKeys(const std::vector<std::string> &keyList) {
+ 	return entries.empty() || saveBatch(entries);
+ }
+ 
++bool KVStore::saveOwnerKeys(const std::vector<std::string> &owners, std::vector<SavedChange> &written) {
++	std::vector<std::pair<std::string, ValueWrapper>> entries;
++	{
++		std::scoped_lock lock(mutex_);
++		for (const auto &owner : owners) {
++			const auto ownerIt = changed_.find(owner);
++			if (ownerIt == changed_.end()) {
++				continue;
++			}
++			for (const auto &[key, change] : ownerIt->second) {
++				// (an evicted key left the list when it was evicted: every key here is in memory)
++				if (const auto it = store_.find(key); it != store_.end()) {
++					entries.emplace_back(key, it->second.first);
++					written.push_back({ owner, key, change });
++				}
++			}
++		}
++	}
++	return entries.empty() || saveBatch(entries);
++}
++
++void KVStore::markSaved(const std::vector<SavedChange> &written) {
++	std::scoped_lock lock(mutex_);
++	for (const auto &saved : written) {
++		const auto ownerIt = changed_.find(saved.owner);
++		if (ownerIt == changed_.end()) {
++			continue;
++		}
++		if (const auto it = ownerIt->second.find(saved.key); it != ownerIt->second.end() && it->second == saved.change) {
++			ownerIt->second.erase(it);
++		}
++		if (ownerIt->second.empty()) {
++			changed_.erase(ownerIt);
++		}
++	}
++}
++
++std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vector<SavedChange> &changes) {
++	std::vector<std::pair<std::string, ValueWrapper>> entries;
++	std::scoped_lock lock(mutex_);
++	entries.reserve(store_.size());
++	for (const auto &[key, value] : store_) {
++		entries.emplace_back(key, value.first);
++	}
++	for (const auto &[owner, ownerKeys] : changed_) {
++		for (const auto &[key, change] : ownerKeys) {
++			changes.push_back({ owner, key, change });
++		}
++	}
++	return entries;
++}
++
+ void KV::remove(const std::string &key) {
+ 	set(key, ValueWrapper::deleted());
+ }
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index 14ae391..26c0ffd 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -19,6 +19,8 @@
+ 	#include <iomanip>
+ 	#include <list>
+ 	#include <utility>
++	#include <string_view>
++	#include <vector>
+ #endif
+ 
+ #include "kv/value_wrapper.hpp"
+@@ -105,6 +107,7 @@ public:
+ 			snapshot.insert(snapshot.end(), pendingEvictions_.begin(), pendingEvictions_.end());
+ 			store_.clear();
+ 			pendingEvictions_.clear();
++			changed_.clear(); // LunarisOT (j02): all of it is written below
+ 		}
+ 		for (const auto &[k, v] : snapshot) {
+ 			save(k, v);
+@@ -115,6 +118,26 @@ public:
+ 	std::unordered_set<std::string> keys(const std::string &prefix = "") override;
+ 	bool saveKeys(const std::vector<std::string> &keyList) override;
+ 
++	// LunarisOT (j02): a key a save wrote to the database, with the number of the change it wrote; once that save is
++	// committed (markSaved) the key is clean, unless it changed again meanwhile (a higher number)
++	struct SavedChange {
++		std::string owner;
++		std::string key;
++		uint64_t change = 0;
++	};
++
++	/**
++	 * @brief LunarisOT (j02): writes the keys of these owners ("player.<guid>", "account.<id>") that changed since they
++	 * were last written, now, in the caller's transaction: a player's save, so its items and its keys (boss cooldowns,
++	 * quest flags, titles, streaks...) reach the database together; they used to wait for the server save. A removed
++	 * key's row is deleted. `written` lists them for markSaved() after the commit. False when the database refused them.
++	 */
++	bool saveOwnerKeys(const std::vector<std::string> &owners, std::vector<SavedChange> &written);
++	// LunarisOT (j02): after the commit of the save that wrote them (a change made since stays to be written)
++	void markSaved(const std::vector<SavedChange> &written);
++	// LunarisOT (j02): "player.<guid>" or "account.<id>" for a key under one of them, otherwise empty
++	static std::string ownerOf(std::string_view key);
++
+ protected:
+ 	phmap::parallel_flat_hash_map<std::string, std::pair<ValueWrapper, std::list<std::string>::iterator>> getStore() {
+ 		std::scoped_lock lock(mutex_);
+@@ -125,6 +148,9 @@ protected:
+ 		return copy;
+ 	}
+ 
++	// LunarisOT (j02): every value, and the changes not yet written, copied under one lock (the server save)
++	std::vector<std::pair<std::string, ValueWrapper>> snapshotAll(std::vector<SavedChange> &changes);
++
+ protected:
+ 	Logger &logger;
+ 
+@@ -142,7 +168,9 @@ protected:
+ 	}
+ 
+ private:
+-	void setLocked(const std::string &key, const ValueWrapper &value);
++	// LunarisOT (j02): changed = false for a value read from the database (nothing to write back)
++	void setLocked(const std::string &key, const ValueWrapper &value, bool changed = true);
++	void forgetChangeLocked(const std::string &key);
+ 	void processEvictions();
+ 
+ 	phmap::parallel_flat_hash_map<std::string, std::pair<ValueWrapper, std::list<std::string>::iterator>> store_;
+@@ -150,6 +178,10 @@ private:
+ 	std::mutex mutex_;
+ 	// Evicted entries pending persistence; accessed under mutex_
+ 	std::vector<std::pair<std::string, ValueWrapper>> pendingEvictions_;
++	// LunarisOT (j02): per owner ("player.<guid>", "account.<id>"), the keys changed since they were last written, each
++	// with the number of its last change; accessed under mutex_
++	phmap::flat_hash_map<std::string, phmap::flat_hash_map<std::string, uint64_t>> changed_;
++	uint64_t changeCounter_ = 0;
+ };
+ 
+ class ScopedKV final : public KV {
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index be1db4d..570a5ea 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -93,12 +93,16 @@ bool KVSQL::prepareSave(const std::string &key, const ValueWrapper &value, DBIns
+ }
+ 
+ bool KVSQL::saveAll() {
+-	auto store = getStore();
+-	const bool success = DBTransaction::executeWithinTransaction([this, &store]() {
++	std::vector<SavedChange> changes;
++	const bool success = DBTransaction::executeWithinTransaction([this, &changes]() {
++		// LunarisOT (j02): copied inside the transaction, where the database's lock is held (j01): a player's save writes
++		// its own keys in its own transaction (saveOwnerKeys), so whichever of the two commits later copied later and the
++		// database ends with the newer values. (Copied before the transaction, an older copy could commit last.)
++		const auto store = snapshotAll(changes);
+ 		auto update = dbUpdate();
+ 		if (!std::ranges::all_of(store, [this, &update](const auto &kv) {
+ 				const auto &[key, value] = kv;
+-				return prepareSave(key, value.first, update);
++				return prepareSave(key, value, update);
+ 			})) {
+ 			return false;
+ 		}
+@@ -107,6 +111,8 @@ bool KVSQL::saveAll() {
+ 
+ 	if (!success) {
+ 		g_logger().error("[{}] Error occurred saving player", __FUNCTION__);
++	} else {
++		markSaved(changes);
+ 	}
+ 
+ 	return success;
