@@ -119,7 +119,7 @@ ascendant, moonless, waning, meridian) are none of these and not in `items.xml`.
   augment each (+8-12% critical extra damage on one spell). Our 15.11 client does not have it.
 - **Out of date in our datapack:** our Soul and Sanguine weapons still have their pre-15.10 values (skill +5, critical
   hits, higher leech); 15.11 has skill +4, no critical hit chance on weapons, lower leech (the proficiency tree took
-  their specials). Tracker finding.
+  their specials). The tracker's "Item data audit" row (every item against 15.11) takes it up.
 
 ## 3. Other Servers and Games (raw: `chase-items-and-perks.txt`)
 

@@ -99,7 +99,8 @@ Full summary with sources: `deploy/content-research/phase-regalia-research.md`. 
    event loot rates, and helpers with almost no contribution still roll at about 0.6 times; so the piece is rolled by
    our own code after the chest, not as a loot line.
 7. **Our own top weapons are out of date:** our `items.xml` still has the Soul and Sanguine weapons' values from before
-   15.10 (skill +5, critical hits, higher leech), which 15.11 lowered (tracker finding, for a datapack chat).
+   15.10 (skill +5, critical hits, higher leech), which 15.11 lowered (the tracker's "Item data audit" row: every item
+   against 15.11, for later).
 
 ---
 
