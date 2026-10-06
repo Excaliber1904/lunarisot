@@ -1,2 +1,183 @@
 <?xml version="1.0"?>
-<monsters />
+<monsters>
+	<monster centerx="33042" centery="33043" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33050" centery="33042" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33058" centery="33043" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33059" centery="33052" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33058" centery="33061" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33050" centery="33062" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33042" centery="33062" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33042" centery="33048" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33046" centery="33043" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33054" centery="33043" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33046" centery="33062" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33055" centery="33062" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33070" centery="33043" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33077" centery="33041" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33084" centery="33044" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33092" centery="33042" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33100" centery="33044" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33073" centery="33050" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33085" centery="33049" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33097" centery="33050" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33070" centery="33057" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33080" centery="33058" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33090" centery="33057" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33100" centery="33058" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33088" centery="33041" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33094" centery="33055" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33076" centery="33054" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33080" centery="33046" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33095" centery="33046" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33038" centery="33075" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33050" centery="33075" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33044" centery="33078" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33038" centery="33084" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33050" centery="33084" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33044" centery="33088" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33038" centery="33091" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33050" centery="33091" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33044" centery="33072" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33041" centery="33087" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33047" centery="33092" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33066" centery="33075" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33078" centery="33075" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33071" centery="33080" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33083" centery="33080" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33066" centery="33087" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33077" centery="33087" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33083" centery="33091" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33071" centery="33092" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33068" centery="33070" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33080" centery="33070" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33074" centery="33086" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33084" centery="33073" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33092" centery="33070" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33102" centery="33072" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33092" centery="33080" centerz="11" radius="3">
+		<monster name="Phase Keeper" x="0" y="0" z="11" spawntime="120" />
+	</monster>
+	<monster centerx="33102" centery="33083" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33092" centery="33090" centerz="11" radius="3">
+		<monster name="Moonwailer" x="0" y="0" z="11" spawntime="100" />
+	</monster>
+	<monster centerx="33102" centery="33091" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33100" centery="33077" centerz="11" radius="3">
+		<monster name="Moonbound Werehyaena" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="33094" centery="33094" centerz="11" radius="3">
+		<monster name="Moonbound Shaman" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+</monsters>
