@@ -63,9 +63,9 @@ Template:
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
-| L21 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
+| L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 
 ## The lessons
 
@@ -316,23 +316,6 @@ Template:
   - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
     holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.
 
-### L21: A split commit put code inside another function (2026-10-06, git tooling)
-
-- **What happened:** the C3 Almanac chat committed step 8 (e8bd0e8c) with `tools/git-stage-hunks.php`, staging only
-  step 8's hunks of `data/libs/systems/moon_hunts.lua` while step 9's stayed unstaged. The committed file had
-  `MoonHunts.addMarks` inside `MH.lookText` (both copies); the working files, and so the server and every test, were
-  right.
-- **Why it got through:** the tool hands git zero-context hunks (`git apply --unidiff-zero`), which places a pure
-  insertion by its new-side line number. That number counted the skipped hunks' lines, so a kept insertion after a
-  skipped one landed that many lines too far. Nobody compared the committed file with the working file.
-- **Fixed:** dbddddc7 (the right file, and the tool now moves each kept hunk back by the lines the skipped hunks
-  add), tested in a scratch repository (the old tool put both insertions 3 lines late, the new one in place).
-- **Prevention:** after any split commit, compare `git show HEAD:<file>` with the working file (only the expected
-  hunks may differ); memory `quest-bot-testing`.
-- **Sweep:** the C3 chat's split commits (e8bd0e8c, dbddddc7, 5c1ab393) checked file by file: only `moon_hunts.lua` in
-  e8bd0e8c was wrong. Other chats' split commits made with the old tool were not checked: their owners compare the
-  files they split (tracker row "Findings (C3 Almanac build chat)" (6)).
-
 ### L21: A new bonus doubled one the datapack already gave (2026-10-06, Lua and game rules)
 
 - **What happened:** engine chat J built the daily reward streak's day-4 stamina and day-7 soul on Resting Areas
@@ -372,3 +355,20 @@ Template:
   other chats with another count (LAUNCH-PLAN D56, D57 and lines 336, 578; PATCHES lines 36, 571, 572, 784). Each looked
   at: a missing or extra cell, or a `|` or backtick inside a cell; none is a merged row. Left to their chats and the
   review night.
+
+### L23: A split commit put code inside another function (2026-10-06, git tooling)
+
+- **What happened:** the C3 Almanac chat committed step 8 (e8bd0e8c) with `tools/git-stage-hunks.php`, staging only
+  step 8's hunks of `data/libs/systems/moon_hunts.lua` while step 9's stayed unstaged. The committed file had
+  `MoonHunts.addMarks` inside `MH.lookText` (both copies); the working files, and so the server and every test, were
+  right.
+- **Why it got through:** the tool hands git zero-context hunks (`git apply --unidiff-zero`), which places a pure
+  insertion by its new-side line number. That number counted the skipped hunks' lines, so a kept insertion after a
+  skipped one landed that many lines too far. Nobody compared the committed file with the working file.
+- **Fixed:** dbddddc7 (the right file, and the tool now moves each kept hunk back by the lines the skipped hunks
+  add), tested in a scratch repository (the old tool put both insertions 3 lines late, the new one in place).
+- **Prevention:** after any split commit, compare `git show HEAD:<file>` with the working file (only the expected
+  hunks may differ); memory `quest-bot-testing`.
+- **Sweep:** the C3 chat's split commits (e8bd0e8c, dbddddc7, 5c1ab393) checked file by file: only `moon_hunts.lua` in
+  e8bd0e8c was wrong. Other chats' split commits made with the old tool were not checked: their owners compare the
+  files they split (tracker row "Findings (C3 Almanac build chat)" (6)).
