@@ -1,0 +1,188 @@
+diff --git a/src/creatures/players/components/player_title.cpp b/src/creatures/players/components/player_title.cpp
+index bc17330..c635ef7 100644
+--- a/src/creatures/players/components/player_title.cpp
++++ b/src/creatures/players/components/player_title.cpp
+@@ -14,6 +14,7 @@
+ #include "creatures/monsters/monsters.hpp"
+ #include "enums/account_group_type.hpp"
+ #include "game/game.hpp"
++#include "io/io_bosstiary.hpp"
+ #include "kv/kv.hpp"
+ #include "enums/account_group_type.hpp"
+ 
+@@ -123,6 +124,8 @@ void PlayerTitle::checkAndUpdateNewTitles() {
+ 	loadUnlockedTitles();
+ 
+ 	Benchmark bm_checkTitles;
++	// LunarisOT (j03): the Bestiary and the Bosstiary counted once for all their titles
++	const auto counts = countCyclopedia();
+ 	for (const auto &title : g_game().getTitles()) {
+ 		switch (title.m_type) {
+ 			case CyclopediaTitle_t::NOTHING:
+@@ -144,7 +147,7 @@ void PlayerTitle::checkAndUpdateNewTitles() {
+ 				break;
+ 			case CyclopediaTitle_t::BESTIARY:
+ 			case CyclopediaTitle_t::BOSSTIARY:
+-				manage(checkBestiary(title.m_maleName, title.m_race, title.m_type == CyclopediaTitle_t::BOSSTIARY, title.m_amount), title.m_id);
++				manage(checkBestiary(title, counts), title.m_id);
+ 				break;
+ 			case CyclopediaTitle_t::DAILY_REWARD:
+ 				manage(checkLoginStreak(title.m_amount), title.m_id);
+@@ -175,7 +178,12 @@ void PlayerTitle::loadUnlockedTitles() {
+ 			continue;
+ 		}
+ 
+-		m_titlesUnlocked.emplace_back(title, getUnlockedKV()->get(titleName)->getNumber());
++		// LunarisOT (j03): a key listed without a value (removed meanwhile) is no title (get() then has none to read)
++		const auto unlockedAt = getUnlockedKV()->get(titleName);
++		if (!unlockedAt) {
++			continue;
++		}
++		m_titlesUnlocked.emplace_back(title, unlockedAt->getNumber());
+ 	}
+ }
+ 
+@@ -251,20 +259,80 @@ bool PlayerTitle::checkHighscore(uint8_t skill) const {
+ 	return resultValue == m_player.getGUID();
+ }
+ 
+-bool PlayerTitle::checkBestiary(const std::string &name, uint16_t race, bool isBoss /* = false*/, uint32_t amount) const {
+-	if (race == 0) {
+-		if (name == "Executioner") {
+-			// todo check if player has unlocked all bestiary
+-		} else if (name == "Boss Executioner") {
+-			// todo check if player has unlocked all bosses
++// LunarisOT (j03): Canary passed a class title's class (1-21) and a Bosstiary title's rarity (0-2) to a check that took
++// them for a creature's race id, so each title followed one unrelated creature; Executioner and Boss Executioner were
++// a "todo". As real Tibia (TibiaWiki "Cyclopedia" and "Bestiary/Classes"; tibia.com's Char Bazaar data: PATCHES j03):
++// "Unlocked all <class> Bestiary entries" = every entry of the class completed (all its kills), Executioner = every
++// entry of every class; "Unlocked 10/40 or more <rarity> bosses" = that many at Mastery (Bane 300 kills, Archfoe 60,
++// Nemesis 5), "all <rarity> bosses" = every one at Mastery, Boss Executioner = every boss at Mastery. The entries are
++// those our Bestiary and Bosstiary hold, as the Cyclopedia counts them.
++PlayerTitle::CyclopediaCounts PlayerTitle::countCyclopedia() const {
++	CyclopediaCounts counts;
++	// one entry per race id with a class, as the Cyclopedia's class overview counts them
++	for (const auto &[raceId, name] : g_game().getBestiaryList()) {
++		const auto mType = g_monsters().getMonsterType(name);
++		if (!mType) {
++			continue;
+ 		}
+-		return false;
++		const auto bestiaryClass = static_cast<size_t>(mType->info.bestiaryRace);
++		if (bestiaryClass == BESTY_RACE_NONE || bestiaryClass >= counts.classEntries.size()) {
++			continue;
++		}
++		++counts.classEntries[bestiaryClass];
++		if (m_player.getBestiaryKillCount(raceId) >= mType->info.bestiaryToUnlock) {
++			++counts.classCompleted[bestiaryClass];
++		}
++	}
++	// one entry per boss race id; Mastery = the last of its rarity's three levels
++	for (const auto &[bossId, bossName] : g_ioBosstiary().getBosstiaryMap()) {
++		const auto mType = g_monsters().getMonsterType(bossName);
++		if (!mType) {
++			continue;
++		}
++		const auto rarity = static_cast<size_t>(mType->info.bosstiaryRace);
++		const auto &levels = g_ioBosstiary().getBossRaceKillStages(mType->info.bosstiaryRace);
++		if (rarity >= counts.bossEntries.size() || levels.empty()) {
++			continue;
++		}
++		++counts.bossEntries[rarity];
++		if (m_player.getBestiaryKillCount(bossId) >= levels.back().kills) {
++			++counts.bossMastered[rarity];
++		}
++	}
++	return counts;
++}
++
++bool PlayerTitle::checkBestiary(const Title &title, const CyclopediaCounts &counts) const {
++	uint32_t entries = 0;
++	uint32_t done = 0;
++	if (title.m_type == CyclopediaTitle_t::BESTIARY) {
++		if (title.m_race == 0) {
++			// Executioner: every class
++			for (size_t bestiaryClass = 0; bestiaryClass < counts.classEntries.size(); ++bestiaryClass) {
++				entries += counts.classEntries[bestiaryClass];
++				done += counts.classCompleted[bestiaryClass];
++			}
++		} else if (title.m_race < counts.classEntries.size()) {
++			entries = counts.classEntries[title.m_race];
++			done = counts.classCompleted[title.m_race];
++		}
++		return entries > 0 && done == entries;
++	}
++
++	// the Bosstiary: the rarity is in m_race; Bane is 0, so Boss Executioner (every rarity) is told by its name
++	if (title.m_maleName == "Boss Executioner") {
++		for (size_t rarity = 0; rarity < counts.bossEntries.size(); ++rarity) {
++			entries += counts.bossEntries[rarity];
++			done += counts.bossMastered[rarity];
++		}
++	} else if (title.m_race < counts.bossEntries.size()) {
++		entries = counts.bossEntries[title.m_race];
++		done = counts.bossMastered[title.m_race];
+ 	}
+-	if (isBoss && amount > 0) {
+-		// todo check if this way, is calculating by boss race
+-		return m_player.getBestiaryKillCount(race) >= amount;
++	if (title.m_amount > 0) {
++		return done >= title.m_amount;
+ 	}
+-	return m_player.isCreatureUnlockedOnTaskHunting(g_monsters().getMonsterTypeByRaceId(race, isBoss));
++	return entries > 0 && done == entries;
+ }
+ 
+ bool PlayerTitle::checkLoginStreak(uint32_t amount) const {
+diff --git a/src/creatures/players/components/player_title.hpp b/src/creatures/players/components/player_title.hpp
+index 118806f..453784b 100644
+--- a/src/creatures/players/components/player_title.hpp
++++ b/src/creatures/players/components/player_title.hpp
+@@ -9,6 +9,10 @@
+ 
+ #pragma once
+ 
++#ifndef USE_PRECOMPILED_HEADERS
++	#include <array>
++#endif
++
+ #include "enums/player_cyclopedia.hpp"
+ 
+ enum PlayerSex_t : uint8_t;
+@@ -81,13 +85,22 @@ public:
+ 	void loadUnlockedTitles();
+ 	const std::shared_ptr<KV> &getUnlockedKV();
+ 
++	// LunarisOT (j03): the Bestiary per class and the Bosstiary per rarity, counted once for all their titles
++	struct CyclopediaCounts {
++		std::array<uint16_t, 32> classEntries {}; // by BestiaryType_t (1-21): entries (one per race id)
++		std::array<uint16_t, 32> classCompleted {}; // ... completed (all their kills)
++		std::array<uint16_t, 3> bossEntries {}; // by BosstiaryRarity_t (bane, archfoe, nemesis): bosses
++		std::array<uint16_t, 3> bossMastered {}; // ... at Mastery (their third level)
++	};
++	CyclopediaCounts countCyclopedia() const;
++
+ 	// Title Calculate Functions
+ 	bool checkGold(uint32_t amount) const;
+ 	bool checkMount(uint32_t amount) const;
+ 	bool checkOutfit(uint32_t amount) const;
+ 	bool checkLevel(uint32_t amount) const;
+ 	bool checkHighscore(uint8_t skill) const;
+-	bool checkBestiary(const std::string &name, uint16_t race, bool isBoss = false, uint32_t amount = 0) const;
++	bool checkBestiary(const Title &title, const CyclopediaCounts &counts) const;
+ 	bool checkLoginStreak(uint32_t amount) const;
+ 	bool checkTask(uint32_t amount) const;
+ 	bool checkMap(uint32_t amount) const;
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index c798ff6..29565ef 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -524,6 +524,8 @@ Game::Game() {
+ 		Title(43, BESTIARY, static_cast<uint16_t>(BESTY_RACE_UNDEAD), "Ghosthunter", "Ghosthuntress", "Unlocked all Undead Bestiary entries."),
+ 		Title(44, BESTIARY, static_cast<uint16_t>(BESTY_RACE_CONSTRUCT), "Handyman", "Handywoman", "Unlocked all Construct Bestiary entries."),
+ 		Title(45, BESTIARY, static_cast<uint16_t>(BESTY_RACE_MAMMAL), "Huntsman", "Huntress", "Unlocked all Mammal Bestiary entries."),
++		// LunarisOT (j03): the Inkborn class's title (15.10, in 15.11; TibiaWiki "Cyclopedia", oldid 1120647)
++		Title(94, BESTIARY, static_cast<uint16_t>(BESTY_RACE_INKBORN), "Ink Eraser", "", "Unlocked all Inkborn Bestiary entries."),
+ 		Title(46, BESTIARY, static_cast<uint16_t>(BESTY_RACE_EXTRA_DIMENSIONAL), "Interdimensional Destroyer", "", "Unlocked all Extra Dimensional Bestiary entries."),
+ 		Title(47, BESTIARY, static_cast<uint16_t>(BESTY_RACE_HUMAN), "Manhunter", "Manhuntress", "Unlocked all Human Bestiary entries."),
+ 		Title(48, BESTIARY, static_cast<uint16_t>(BESTY_RACE_MAGICAL), "Master of Illusion", "Mistress of Illusion", "Unlocked all Magical Bestiary entries."),
