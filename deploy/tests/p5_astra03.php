@@ -469,7 +469,8 @@ $fn = (string)file_get_contents("$root/website/system/functions_custom.php");
 check((bool)preg_match('/function tibiaot_end_game_logins\(int \$accountId, string \$where\): void\s*\{\s*tibiaot_end_reset_code\(\$accountId\);/', $fn),
 	'A-04: every new password ends it (tibiaot_end_game_logins: Change Password, both lost-account resets, the admin panel)');
 $sources = [
-	'system/pages/account/change-email.php' => "\$account_logged->save();\n\t\t\ttibiaot_end_reset_code((int)\$account_logged->getId());",
+	// (round 3, A-11: the confirm is one conditional update; the code ends when it went through)
+	'system/pages/account/change-email.php' => "if (\$confirm->rowCount() === 1) {\n\t\t\t\ttibiaot_end_reset_code((int)\$account_logged->getId());",
 	'admin/pages/accounts.php' => "tibiaot_end_reset_code((int)\$account->getId());",
 	// (round 2, A-04: the code and its send time are stored first, by tibiaot_store_reset_code; p5_astra03_r2.php)
 	'system/pages/account/lost/email/send-code.php' => "if(!tibiaot_store_reset_code((int)\$account->getId(), (string)\$email, \$newCode)) {",

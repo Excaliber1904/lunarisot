@@ -19,10 +19,14 @@ if(!$logged) {
 
 csrfProtect();
 
-$email_new_time = $account_logged->getCustomField("email_new_time");
+// TibiaOT (Astra review 03, round 3, A-11): the pending address and its time in one read, and below they are scheduled,
+// cancelled and confirmed together. Read and written apart, a confirm could pair one request's finished wait with the
+// address of a request made meanwhile, or confirm one cancelled meanwhile.
+$pending = $db->query('SELECT `email_new`, `email_new_time` FROM `accounts` WHERE `id` = ' . (int)$account_logged->getId())->fetch(PDO::FETCH_ASSOC) ?: [];
+$email_new_time = (int)($pending['email_new_time'] ?? 0);
 
 if($email_new_time > 10) {
-	$email_new = $account_logged->getCustomField("email_new");
+	$email_new = (string)($pending['email_new'] ?? '');
 }
 
 if($email_new_time < 10) {
@@ -50,8 +54,7 @@ if($email_new_time < 10) {
 
 		if(empty($errors)) {
 			$email_new_time = time() + setting('core.account_mail_change') * 24 * 3600;
-			$account_logged->setCustomField("email_new", $email_new);
-			$account_logged->setCustomField("email_new_time", $email_new_time);
+			$db->prepare('UPDATE `accounts` SET `email_new` = ?, `email_new_time` = ? WHERE `id` = ?')->execute([$email_new, $email_new_time, (int)$account_logged->getId()]); // TibiaOT (A-11): together
 			$twig->display('success.html.twig', array(
 				'title' => 'E-mail Change Requested',
 				'description' => 'You asked to change your e-mail address to <b>' . escapeHtml($email_new) . '</b>. It changes after <b>' . date("j F Y, H:i", $email_new_time) . ' US Eastern</b>; until then you can cancel the request.'
@@ -82,23 +85,28 @@ else
 		// TibiaOT: checked again when the change is confirmed: another account may have started using the address while
 		// this one waited. Then the request ends and the form asks for another address.
 		if (isset($_POST['changeemailsave']) && $_POST['changeemailsave'] == 1 && tibiaot_email_taken((string)$email_new, (int)$account_logged->getId())) {
-			$account_logged->setCustomField("email_new", "");
-			$account_logged->setCustomField("email_new_time", 0);
+			// TibiaOT (A-11): ends this request only, not one made meanwhile
+			$db->prepare("UPDATE `accounts` SET `email_new` = '', `email_new_time` = 0 WHERE `id` = ? AND `email_new` = ? AND `email_new_time` = ?")->execute([(int)$account_logged->getId(), (string)$email_new, $email_new_time]);
 			$twig->display('error_box.html.twig', ['errors' => ['Another account started using <b>' . escapeHtml((string)$email_new) . '</b> while you waited, so your e-mail address was not changed. Please pick another one.']]);
 			$twig->display('account.change-email.html.twig', ['new_email' => null]);
 		}
 		else if (isset($_POST['changeemailsave']) && $_POST['changeemailsave'] == 1) {
-			$account_logged->setCustomField("email_new", "");
-			$account_logged->setCustomField("email_new_time", 0);
-			$account_logged->setEmail($email_new);
-			$account_logged->save();
-			tibiaot_end_reset_code((int)$account_logged->getId()); // TibiaOT (Astra review 03, A-04): the old mailbox's link stops working
-			$account_logged->logAction('Account email changed to <b>' . $email_new . '</b>');
+			// TibiaOT (Astra review 03, round 3, A-11): only the request read above, still exactly as read and with its wait
+			// over, in one update
+			$confirm = $db->prepare("UPDATE `accounts` SET `email` = ?, `email_new` = '', `email_new_time` = 0 WHERE `id` = ? AND `email_new` = ? AND `email_new_time` = ? AND `email_new_time` < ?");
+			$confirm->execute([(string)$email_new, (int)$account_logged->getId(), (string)$email_new, $email_new_time, time()]);
+			if ($confirm->rowCount() === 1) {
+				tibiaot_end_reset_code((int)$account_logged->getId()); // TibiaOT (Astra review 03, A-04): the old mailbox's link stops working
+				$account_logged->logAction('Account email changed to <b>' . $email_new . '</b>');
 
-			$twig->display('success.html.twig', array(
-				'title' => 'E-mail Address Changed',
-				'description' => 'Your e-mail address is now <b>' . escapeHtml($account_logged->getEmail()) . '</b>.'
-			));
+				$twig->display('success.html.twig', array(
+					'title' => 'E-mail Address Changed',
+					'description' => 'Your e-mail address is now <b>' . escapeHtml((string)$email_new) . '</b>.'
+				));
+			}
+			else {
+				$twig->display('error_box.html.twig', ['errors' => ['Your e-mail change was canceled or changed in the meantime, so your e-mail address stays as it is. Open Change E-mail again to see where it stands.']]);
+			}
 		}
 		else
 		{
@@ -177,8 +185,7 @@ else
 	}
 }
 if(isset($_POST['emailchangecancel']) && $_POST['emailchangecancel'] == 1) {
-	$account_logged->setCustomField("email_new", "");
-	$account_logged->setCustomField("email_new_time", 0);
+	$db->prepare("UPDATE `accounts` SET `email_new` = '', `email_new_time` = 0 WHERE `id` = ?")->execute([(int)$account_logged->getId()]); // TibiaOT (A-11): together
 
 	$custom_buttons = '<div style="text-align:center"><table border="0" cellspacing="0" cellpadding="0" ><form action="' . getLink('account/manage') . '" method="post" >' . csrf(true) . '<tr><td style="border:0px;" >' . $twig->render('buttons.back.html.twig') . '</td></tr></form></table></div>';
 

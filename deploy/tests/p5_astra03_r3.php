@@ -425,5 +425,29 @@ $now = $codeRow();
 check($out === 'done' && $now['email_code'] === '' && (int)$now['email_next'] > time() && (int)$now['email_next'] <= time() + 61, '... and ends its own code, with a minute before the next try');
 $live->prepare("UPDATE `accounts` SET `email_code` = '', `email_code_time` = 0, `email_next` = 0 WHERE `id` = ?")->execute([$bot]);
 
+// ---- A-11: an e-mail change is confirmed only as it was read: never one canceled or replaced meanwhile ----
+// The account has a request to E1 whose wait is over. While the page confirms it, another session cancels it and asks for
+// E2 (a new 2-day wait). The page must change nothing; E2 waits its two days. Before, it confirmed the canceled E1.
+$e1 = 'astra03r3-a-' . bin2hex(random_bytes(3)) . '@example.com';
+$e2 = 'astra03r3-b-' . bin2hex(random_bytes(3)) . '@example.com';
+$pendingRow = static fn(): array => $live->query("SELECT `email`, `email_new`, `email_new_time` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+$live->prepare("UPDATE `accounts` SET `email` = '@bot6', `email_new` = ?, `email_new_time` = ? WHERE `id` = ?")->execute([$e1, time() - 60, $bot]);
+$token = $admin->token();
+$hold->beginTransaction();
+$hold->prepare('UPDATE `accounts` SET `email_new` = ?, `email_new_time` = ? WHERE `id` = ?')->execute([$e2, time() + 2 * 86400, $bot]);
+$admin->begin('POST', '/account/email', ['changeemailsave' => 1, 'csrf_token' => $token]);
+$held = $heldAt($admin, ['UPDATE `accounts`']);
+$hold->commit();
+$page = $admin->finish();
+$now = $pendingRow();
+check($now['email'] === '@bot6' && $now['email_new'] === $e2 && (int)$now['email_new_time'] > time() + 86400 && str_contains($page, 'canceled or changed in the meantime'),
+	'A-11: a confirm caught while another session cancels and asks for a new address changes nothing; the new one waits its 2 days ('
+	. ($held ? 'it waited' : 'it did not wait') . '; e-mail now ' . ($now['email'] === $e1 ? 'the canceled address' : ($now['email'] === '@bot6' ? 'unchanged' : 'another')) . ')');
+$live->prepare('UPDATE `accounts` SET `email_new` = ?, `email_new_time` = ? WHERE `id` = ?')->execute([$e1, time() - 60, $bot]);
+$page = $admin->request('POST', '/account/email', ['changeemailsave' => 1, 'csrf_token' => $admin->token()]);
+$now = $pendingRow();
+check($now['email'] === $e1 && $now['email_new'] === '' && (int)$now['email_new_time'] === 0 && str_contains($page, 'E-mail Address Changed'), 'A-11: a request whose wait is over is still confirmed');
+$live->prepare("UPDATE `accounts` SET `email` = '@bot6', `email_new` = '', `email_new_time` = 0 WHERE `id` = ?")->execute([$bot]);
+
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
