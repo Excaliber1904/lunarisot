@@ -27,6 +27,11 @@ Properties > Digital Signatures and in Windows' prompts. Your street, postal cod
 the two "include" boxes unticked in Part E). The certificate can't say "LunarisOT": Microsoft allows no custom
 names, and a DBA doesn't count for individuals (N-12 in `WEBSITE-WORDING-REVIEW.md`).
 
+**Keeping your name off (owner, 2026-10-05: doesn't want players to see name and location):** a public
+signature always names a verified legal identity (CA/Browser Forum rules), so the only way to keep it off is a
+**business entity**. See "Privacy options" at the end. Parts A and B are fine either way (an Individual billing
+account can still validate an organization later); **hold Part C until the choice is made**.
+
 **Cost:** **$9.99 a month** (Basic: 5,000 signatures a month, far more than we use; $0.005 each above that).
 Billing starts **the moment you create the Artifact Signing account (Part C)** and isn't prorated: the first month
 is charged in full whatever the day. So do Parts C and D on the same day.
@@ -161,6 +166,31 @@ The identity check expires. Microsoft e-mails you **60 days before**; click **Re
 (another 1-20 business days, possibly new documents). **If it lapses, signing stops.** Certificates themselves renew
 automatically every few days; nothing to do there. Deleting the account or the profile stops signing, though files
 signed before stay valid.
+
+---
+
+## Privacy options (owner decision, open)
+
+**Where players see it:** our Setup runs without admin (`PrivilegesRequired=lowest`), so there's no UAC "Verified
+publisher" prompt. The name shows in the SmartScreen warning (while reputation is new), in Properties > Digital
+Signatures, and to antivirus tools. The city and state show two clicks further in (View Certificate). It's public and
+permanent: every file signed carries it, and anyone who looks can read it.
+
+| Option | Certificate shows | Cost | Time | Notes |
+|---|---|---|---|---|
+| **1. Individual** (this guide as written) | your legal name, city, state, US | $9.99/month | 1-20 business days | Fastest. No way to hide or rename: no custom CN/O, and the city/state come from the address on your ID. |
+| **2a. LLC + Artifact Signing (organization)** | "LunarisOT LLC" (exact registered name), the LLC's city/state, US | LLC fees + $9.99/month | LLC days-weeks, then 1-20 business days | **Likely refused for a new LLC:** Microsoft staff have said organizations need **3+ years of verifiable history** (Q&A, 2024). Current docs don't repeat it: UNVERIFIED, but don't count on it. |
+| **2b. LLC + an OV certificate from a CA** (Sectigo, SSL.com, Certum...) | "LunarisOT LLC", the LLC's city/state, US | LLC fees + about $250-400/year (cloud signing or a USB key included) | LLC + EIN + a public business listing (often a free DUNS number, up to ~30 days) + CA check (days) | **The reliable way to keep your name off.** With a registered-agent address in a privacy-friendly state (Wyoming, New Mexico, Delaware), the certificate shows the agent's city, not yours, and the state registry doesn't list members. You still pass an ID check, but privately, not on the certificate. |
+| 3. Don't sign | "Unknown publisher" | $0 | none | Smart App Control blocks the client outright, and the updater makes signing a hard gate. Not recommended. |
+| Ruled out: Microsoft Store | your Store display name | free | | Microsoft signs Store packages, but our self-updater and CipSoft's art make the Store a poor fit (policy and IP risk). |
+
+**If you pick an LLC:**
+- Ask the accountant/lawyer already on the to-do list: an out-of-state LLC run from your home state may also need
+  registering there (fees), and Stripe and PayPal would move from "unregistered business / sole proprietorship" to
+  the LLC.
+- The beta (14-30 Nov) is tight: the beta could ship with the LLC certificate if it's ready in time, or unsigned to a
+  small group. Changing identity later resets SmartScreen reputation, so **don't sign with option 1 first and switch
+  later** unless you accept that reset.
 
 ---
 
