@@ -1,0 +1,19 @@
+diff --git a/modules/corelib/ui/uiwindow.lua b/modules/corelib/ui/uiwindow.lua
+index f30971e..6679174 100644
+--- a/modules/corelib/ui/uiwindow.lua
++++ b/modules/corelib/ui/uiwindow.lua
+@@ -10,7 +10,13 @@ function UIWindow.create()
+     return window
+ end
+ 
+-function UIWindow:onKeyPress(keyCode, keyboardModifiers)
++function UIWindow:onKeyPress(keyCode, keyboardModifiers, autoRepeatTicks)
++    -- Lunaris Client (window-key-repeat.diff): Enter and Escape act on a key's own press, never on a held key's repeats
++    -- (autoRepeatTicks > 0, from 0.5 s on): a "Connecting" box took a held Enter's repeats as its Cancel, so a login that
++    -- took longer than half a second was cancelled (client chat, 2026-10-06)
++    if (tonumber(autoRepeatTicks) or 0) > 0 then
++        return false
++    end
+     if keyboardModifiers == KeyboardNoModifier then
+         if keyCode == KeyEnter then
+             signalcall(self.onEnter, self)
