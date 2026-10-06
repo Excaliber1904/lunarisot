@@ -152,8 +152,15 @@ return function(t)
 			t.check(has(A.MSG.RING_COOL) and A.litMirrors() == 3, "another mirror at once: \"Your lion ring is still cool. Wait a moment.\"")
 			useMirror(b, 1)
 			t.check(has(A.MSG.MIRROR_CLOUDED), "the clouded mirror: \"The glass is already clouded.\"")
-			-- the far one is killed
-			doTargetCombatHealth(0, far, COMBAT_PHYSICALDAMAGE, -10000, -10000, CONST_ME_NONE)
+			-- the far one is killed: its death event, without a real death (a monster that dies with no player's hit
+			-- credits the player it targets, Monster::death, and that player's weapon gains proficiency: the bot's here)
+			local events = {}
+			for _, name in ipairs(far:getEvents(CREATURE_EVENT_DEATH) or {}) do
+				events[name:lower()] = true
+			end
+			t.check(events["almanacbounddeath"] == true, "a bound werehyaena carries its death event (AlmanacBoundDeath)")
+			A.onBoundDeath(far)
+			far:remove()
 		end,
 		function(t, b)
 			local f = A.fight

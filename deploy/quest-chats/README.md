@@ -282,7 +282,9 @@ the owner):
   Darashia's NPCs (Domizian, Suhayla, Shalmar, Kazzan), the Lion Sanctum (Heliodor, the altar), Drefia, the Wyrm
   Hills, Moon Hunts, the Hall of Fame or the reward chest. The playtest guide is `deploy/ALMANAC-PLAYTEST.md`.
 - **W1:** the staged pictures (D80) and their sources are in `deploy/marketing/screens/almanac/` with
-  `SOURCES.txt`; the needs are the tracker row "Findings (C3 Almanac build chat)" (1), (2).
+  `SOURCES.txt`; the needs are the tracker row "Findings (C3 Almanac build chat)" (1), (2). The owner's pick
+  (D-AL34): the road GIF, the hunt and Suhayla first; the staged unsolved road is the hero picture (C2's full-road
+  pictures only after the spoiler date).
 - **S1:** Antirra Grayhound and her echo wear the lich (look 99) as a TEMPORARY stand-in:
   `monster/quests/almanac/antirra_grayhound.lua` (both types, one file) and `antirras_echo.lua`; her Bosstiary
   race is 10001.

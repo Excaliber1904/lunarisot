@@ -178,6 +178,10 @@ Template:
   the tests that finish a monster with `doTargetCombatHealth(0, ...)` after a bot's hit may leak the same way
   (`rm_lib.lua`'s kill/finish, `af8_full`, `gm5_kills`, `vdt4_sabotage`, `p0e2_omrafir`, `p0e1_creatures`): their
   owners check (tracker row "Findings (C3 Almanac build chat)" (9)).
+- **Seen a third time (2026-10-06, engine chat J's regression):** `al7b_mechanics` killed a bound werehyaena by
+  nobody's hit with the bot in the circle. Monster::death credits the monster's TARGET when no player hit last, so a
+  kill by nobody or by a monster near a bot leaks too. Fixed the same day: the death event checked, its handler
+  called, no real death (46/46).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
