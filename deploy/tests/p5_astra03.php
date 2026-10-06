@@ -471,13 +471,14 @@ check((bool)preg_match('/function tibiaot_end_game_logins\(int \$accountId, stri
 $sources = [
 	'system/pages/account/change-email.php' => "\$account_logged->save();\n\t\t\ttibiaot_end_reset_code((int)\$account_logged->getId());",
 	'admin/pages/accounts.php' => "tibiaot_end_reset_code((int)\$account->getId());",
-	'system/pages/account/lost/email/send-code.php' => "\$account->setCustomField('email_code_time', time());",
+	// (round 2, A-04: the code and its send time are stored first, by tibiaot_store_reset_code; p5_astra03_r2.php)
+	'system/pages/account/lost/email/send-code.php' => "if(!tibiaot_store_reset_code((int)\$account->getId(), (string)\$email, \$newCode)) {",
 	'system/pages/account/lost/email/send-code.php ' => "'hours' => TIBIAOT_RESET_CODE_HOURS,", // (a space: the same file twice)
 	'system/pages/account/lost/check-code.php' => "(string)\$code) && tibiaot_reset_code_fresh(\$account)) {",
 	'system/pages/account/lost/email/set-new-password.php' => "(string)\$code) && tibiaot_reset_code_fresh(\$account)) {",
 ];
 foreach ($sources as $file => $needle) {
-	$what = str_contains($needle, 'fresh') ? 'checks the age' : (str_contains($needle, 'email_code_time') ? 'stores the send time' : (str_contains($needle, 'hours') ? 'tells the e-mail how long the link works' : 'ends the code on a new e-mail address'));
+	$what = str_contains($needle, 'fresh') ? 'checks the age' : (str_contains($needle, 'store_reset_code') ? 'stores the send time' : (str_contains($needle, 'hours') ? 'tells the e-mail how long the link works' : 'ends the code on a new e-mail address'));
 	check(str_contains((string)file_get_contents("$root/website/" . trim($file)), $needle), 'A-04: ' . trim($file) . " $what");
 }
 $mail = helper('reset-mail');

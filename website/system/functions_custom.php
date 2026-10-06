@@ -223,6 +223,20 @@ function tibiaot_reset_code_fresh(OTS_Account $account): bool
 }
 
 /**
+ * Stores a new password-reset code with its send time, only while the account's e-mail address is still $email, the one
+ * the code is about to be mailed to (Astra review 03, round 2, A-04). lost/email/send-code.php calls it before the
+ * e-mail goes out: stored after a slow e-mail, a code outlived a new address confirmed meanwhile (Change E-mail ends
+ * unused codes), and the old mailbox could still set the password. False when the address is no longer $email.
+ */
+function tibiaot_store_reset_code(int $accountId, string $email, string $code): bool
+{
+	global $db;
+	$st = $db->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ? AND `email` = ?');
+	$st->execute([$code, time(), $accountId, $email]);
+	return $st->rowCount() === 1;
+}
+
+/**
  * An unused password-reset link stops working (Astra review 03, A-04): after every new password
  * (tibiaot_end_game_logins) and a changed e-mail address (Change E-mail, the admin's account editor), so a link someone
  * saw in a mailbox can't set the password later. Never stops the change.

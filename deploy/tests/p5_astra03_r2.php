@@ -10,6 +10,29 @@
 const SITE = 'http://127.0.0.1:8080';
 $root = dirname(__DIR__, 2);
 
+// Helper mode, run by the test itself in a separate PHP process that loads MyAAC:
+//   --helper store-code <account id> <e-mail> <code>
+if (($argv[1] ?? '') === '--helper') {
+	chdir($root . '/website');
+	define('SERVER_URL', 'http://localhost:8080');
+	define('BASE_URL', SERVER_URL . '/');
+	define('ADMIN_URL', BASE_URL . 'admin/');
+	require 'common.php';
+	require SYSTEM . 'functions.php';
+	require SYSTEM . 'init.php';
+	switch ($argv[2] ?? '') {
+		case 'store-code':
+			echo tibiaot_store_reset_code((int)($argv[3] ?? 0), (string)($argv[4] ?? ''), (string)($argv[5] ?? '')) ? 'stored' : 'refused';
+			break;
+	}
+	exit;
+}
+
+function helper(string $args): string
+{
+	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
+}
+
 $failed = 0;
 $passed = 0;
 function check(bool $ok, string $what): bool
@@ -307,6 +330,29 @@ if ($back) {
 $page = $guest->request('GET', '/account/lost/recovery-key/step-2?' . http_build_query(['nick' => $character, 'key' => $key]));
 check(!str_contains($page, 'name="password_repeat"') && str_contains($page, 'That recovery key is not right.'), 'A-08: a key in the address is not taken (so no link with a key works)');
 $live->prepare('UPDATE `accounts` SET `key` = ? WHERE `id` = ?')->execute([$snapshot['key'] ?? '', $bot]);
+
+// ---- A-04 (correction): the reset code is stored before the e-mail goes out, only while the address is the one mailed ----
+$codeOf = static fn(): array => $live->query("SELECT `email_code`, `email_code_time`, `email_next` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+$code = bin2hex(random_bytes(15));
+$out = trim(helper("store-code $bot " . escapeshellarg('@bot6') . " $code"));
+$row = $codeOf();
+check($out === 'stored' && $row['email_code'] === $code && abs((int)$row['email_code_time'] - time()) <= 5, "A-04: a code is stored with its send time while the address is the one it goes to ($out)");
+$live->prepare('UPDATE `accounts` SET `email` = ? WHERE `id` = ?')->execute(['astra03r2-moved@example.com', $bot]); // a new address confirmed meanwhile
+$late = bin2hex(random_bytes(15));
+$out = trim(helper("store-code $bot " . escapeshellarg('@bot6') . " $late"));
+check($out === 'refused' && $codeOf()['email_code'] !== $late, "A-04: once the address has changed, no code is stored for the old one ($out)");
+$live->prepare('UPDATE `accounts` SET `email` = ?, `email_code` = \'\', `email_code_time` = 0, `email_next` = 0 WHERE `id` = ?')->execute(['@bot6', $bot]);
+$src = (string)file_get_contents("$root/website/system/pages/account/lost/email/send-code.php");
+$storeAt = strpos($src, 'tibiaot_store_reset_code(');
+$mailAt = strpos($src, '_mail($email');
+check($storeAt !== false && $mailAt !== false && $storeAt < $mailAt && !str_contains($src, "setCustomField('email_code'"), 'A-04: send-code.php stores the code before the e-mail goes out (and nowhere after it)');
+// the page itself, on the path this test site can take (mail is off): the stored code ends again
+$guest = new Browser();
+$page = $guest->request('POST', '/account/lost/email/send-code', ['nick' => $character, 'email' => '@bot6', 'csrf_token' => $guest->token('/account/manage')]);
+$row = $codeOf();
+check(str_contains($page, 'We could not send the e-mail right now.') && $row['email_code'] === '' && (int)$row['email_next'] > time() && (int)$row['email_next'] <= time() + 61,
+	'A-04: when the e-mail can\'t go out (mail is off here), the code it carried ends and the next try waits a minute');
+$live->prepare('UPDATE `accounts` SET `email_next` = 0 WHERE `id` = ?')->execute([$bot]);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
