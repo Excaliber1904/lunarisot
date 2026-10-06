@@ -44,6 +44,11 @@ $botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Ra
 $botPassword = $null
 if (Test-Path $logFile) { Remove-Item $logFile -Force }
 
+# check A needs a wall beside the character (finding (31): it was skipped when Bot Tester 9 had been left in the open):
+# a square of the Thais temple with a pillar to its east; the character's own place comes back after the run
+$botRow = (Invoke-Sql "SELECT id, posx, posy, posz FROM players WHERE name = 'Bot Tester 9'") -split "`t"
+Invoke-Sql "UPDATE players SET posx = 32364, posy = 32241, posz = 7 WHERE id = $($botRow[0])" | Out-Null
+
 $otc = $null
 try {
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
@@ -69,8 +74,10 @@ Check (@($lines | Where-Object { $_ -like 'DONE * 0 failed' }).Count -eq 1) 'the
 $errors = @($logLines | Where-Object { $_ -match '\[error\]|ERROR:' -and $_ -notmatch 'Invalid thing type client id 0' })
 Check ($errors.Count -eq 0) "no client errors in its log ($($errors.Count))"
 $errors | Select-Object -First 5 | ForEach-Object { Write-Host "  $_" }
-# (the character out of the game again: a test that stopped half way may have left it in)
-Start-Sleep -Seconds 3
+Check (@($lines | Where-Object { $_ -like 'A. skipped*' }).Count -eq 0) 'check A ran (a wall beside the character)'
+# (the character out of the game again: a test that stopped half way may have left it in; then its own place back)
+for ($t = 0; $t -lt 60 -and (Invoke-Sql $online) -ne '0'; $t++) { Start-Sleep -Seconds 3 }
 Check ((Invoke-Sql $online) -eq '0') 'Bot Tester 9 is out of the game'
+if ((Invoke-Sql $online) -eq '0') { Invoke-Sql "UPDATE players SET posx = $($botRow[1]), posy = $($botRow[2]), posz = $($botRow[3]) WHERE id = $($botRow[0])" | Out-Null }
 if ($failed) { Write-Host "options-game-run: $failed failed"; exit 1 }
 Write-Host 'options-game-run: all passed'
