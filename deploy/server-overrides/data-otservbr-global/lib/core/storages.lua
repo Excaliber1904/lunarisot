@@ -3115,7 +3115,16 @@ Storage = {
 
 	-- LunarisOT's own content: 80000-84999 (see the header). Each quest or system takes the next free 100 keys.
 	LunarisOT = {
-		-- 80000-80099: The Almanac of the Dark Orders (designed by the C1 chat; its keys are added when it is built)
+		-- 80000-80099: The Almanac of the Dark Orders (data-otservbr-global/lib/quests/almanac.lua; the design
+		-- deploy/quests/almanac-of-the-dark-orders.md 10.1; C3 build chat, 2026-10-05). 80006-80099 stay free.
+		Almanac = {
+			Questline = 80000, -- the stage, 1-12 (design section 3)
+			Library = 80001, -- bits: 1 Antaly's chart found (the slip), 2 Antirra's treatise found
+			Hills = 80002, -- bits: 1 the north hill's piece, 2 the south hill's (the Quest Log; the drop checks the pieces held)
+			Seal = 80003, -- 1 has entered the crypt (the four fires let the player in), 2 has walked the moon's road
+			Ring = 80004, -- 1 the lion ring was blessed at the werelions' altar
+			BetaInvite = 80005, -- 1 invited to the puzzle and the boss while the beta runs (D-AL32; a GM sets it)
+		},
 	},
 }
 
