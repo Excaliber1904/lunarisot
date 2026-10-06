@@ -1,0 +1,27 @@
+diff --git a/src/database/database.cpp b/src/database/database.cpp
+index 499a620..a90584b 100644
+--- a/src/database/database.cpp
++++ b/src/database/database.cpp
+@@ -176,13 +176,19 @@ void Database::createDatabaseBackup(bool compress) const {
+ }
+ 
+ bool Database::beginTransaction() {
+-	if (!executeQuery("BEGIN")) {
+-		return false;
+-	}
++	// LunarisOT (j01): the connection's lock is taken BEFORE "BEGIN" and held until commit() or rollback(). Taken
++	// after it, a query from another thread (the thread pool shares this one connection: the server save's player
++	// saves, async queries) could run between the two, inside this transaction, and be rolled back or committed with it;
++	// another thread's "BEGIN" there even ended this transaction early.
+ 	metrics::lock_latency measureLock("database");
+ 	databaseLock.lock();
+ 	measureLock.stop();
+ 
++	if (!executeQuery("BEGIN")) {
++		databaseLock.unlock();
++		return false;
++	}
++
+ 	return true;
+ }
+ 
