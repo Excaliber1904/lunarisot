@@ -36,10 +36,8 @@ npcConfig.voices = {
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 
-keywordHandler:addKeyword({ "blue valley" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = "The valley is rich in vegetation. Bursting of fragrance and colour in the spring and summer, it truly is a sight to behold. You need an eye and a nose for things like this, of course.",
-})
+-- LunarisOT (P0-B, 2026-10-05): a "blue valley" keyword here gave Bodh the Kan's line, before (and to anyone, monk or not)
+-- his own below; he answers monks only (TibiaWiki BR "Dahr-Enpa Rahng")
 
 npcType.onThink = function(npc, interval)
 	npcHandler:onThink(npc, interval)

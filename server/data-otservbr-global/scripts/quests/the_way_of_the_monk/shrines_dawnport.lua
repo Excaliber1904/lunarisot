@@ -1,3 +1,8 @@
+-- The Way of the Monk on Dawnport: the four Merudri shrines, "the shrine of Darkness" (one step of the eleven; the rules:
+-- data-otservbr-global/lib/quests/the_way_of_the_monk.lua). Each gives 50 experience once (TibiaWiki BR); one is enough for
+-- Ambassador Manop's "seeker".
+-- LunarisOT (P0-B, 2026-10-05): the lit shrine goes back to the unlit one through the shared helper; the message is the
+-- shared one.
 local config = {
 	{ pos = Position(32046, 31861, 5), storage = Storage.Quest.U14_15.TheWayOfTheMonk.DawnportFirstShrine },
 	{ pos = Position(32082, 31879, 5), storage = Storage.Quest.U14_15.TheWayOfTheMonk.DawnportSecondShrine },
@@ -7,24 +12,19 @@ local config = {
 
 local Shrines = Action()
 function Shrines.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	for index, shrine in ipairs(config) do
+	for _, shrine in ipairs(config) do
 		if fromPosition == shrine.pos then
 			fromPosition:sendMagicEffect(37)
-			item:transform(50244)
-
-			addEvent(function()
-				item:transform(50242)
-			end, 30 * 1000)
+			TheWayOfTheMonk.lightUp(item, Position(fromPosition.x, fromPosition.y, fromPosition.z))
 
 			if player:getStorageValue(shrine.storage) >= 1 then
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Three-Fold Path dictates the order of the shrines to visit and when to do this. This is either not the time for this shrine or you are not yet experienced enough to prepare yourself for the gifts of the Merudri.")
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, TheWayOfTheMonk.TEXT.order)
 				return true
 			end
 
-			player:setStorageValue(shrine.storage, 1)
-
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(TheWayOfTheMonk.TEXT.honour, "Darkness"))
 			player:addExperience(50, true)
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You honour the ways of the Merudri at the shrine of Darkness.")
+			player:setStorageValue(shrine.storage, 1)
 		end
 	end
 	return true

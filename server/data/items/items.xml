@@ -83229,6 +83229,10 @@ Granted by TibiaGoals.com"/>
 	<item id="49937" article="a" name="ramp">
 		<attribute key="floorchange" value="north"/>
 	</item>
+	<!-- LunarisOT (P0-B, 2026-10-05): The Way of the Monk's spheres and shrines had no name ("an item of type ..."): TibiaWiki's -->
+	<item id="49948" article="a" name="guarded crystal sphere">
+		<attribute key="description" value="This sphere is guarded by the serene spirits of the Merudri."/>
+	</item>
 	<item id="49987" article="a" name="dead spellreaper inferniarch">
 		<attribute key="decayTo" value="0"/>
 		<attribute key="duration" value="60"/>
@@ -84326,6 +84330,9 @@ Granted by TibiaGoals.com"/>
 			<attribute key="vocation" value="Monk;true, Exalted Monk"/>
 		</attribute>
 	</item>
+	<item id="50227" article="a" name="guarded crystal sphere">
+		<attribute key="description" value="This sphere is guarded by the serene spirits of the Merudri."/>
+	</item>
 	<item id="50281" article="a" name="closed gate">
 		<attribute key="primarytype" value="doors"/>
 		<attribute key="type" value="door"/>
@@ -84413,6 +84420,7 @@ Granted by TibiaGoals.com"/>
 			<attribute key="increase speed" value="3"/>
 		</attribute>
 	</item>
+	<item fromid="50242" toid="50245" article="an" name="ancient shrine"/>
 	<item id="50250" article="an" name="inferniarch claws">
 		<attribute key="primarytype" value="fist weapons"/>
 		<attribute key="weapontype" value="fist"/>
@@ -85142,6 +85150,10 @@ Granted by TibiaGoals.com"/>
 	</item>
 	<item id="50308" article="a" name="monk pedestal">
 		<attribute key="primarytype" value="artificial tiles"/>
+	</item>
+	<!-- "enchanged": the game's own spelling (TibiaWiki's look text), kept word for word -->
+	<item id="50310" article="an" name="enchanted guarded crystal sphere">
+		<attribute key="description" value="This sphere is guarded by the serene spirits of the Merudri. It has been enchanged to allow access to the Blue Valley."/>
 	</item>
 	<item id="50330" article="a" name="monk's apparition soul core">
 		<attribute key="primarytype" value="soul cores"/>

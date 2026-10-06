@@ -46,9 +46,10 @@ local function addMainItems(player)
 		},
 	}
 	for slot, item in pairs(firstItems.slots) do
-		local ret = player:addItemEx(item, false, slot)
-		if not ret then
-			player:addItemEx(item, false, INDEX_WHEREEVER, 0)
+		-- LunarisOT (P0-B): addItemEx answers a ReturnValue (0 when it worked), never false, so a slot that was still taken
+		-- lost the item; now it goes into the backpack, or at the player's feet when there is no room
+		if player:addItemEx(item, false, slot) ~= RETURNVALUE_NOERROR then
+			player:addItemEx(item, true, CONST_SLOT_WHEREEVER)
 		end
 	end
 end
@@ -127,20 +128,25 @@ local function creatureSayCallback(npc, creature, type, message)
 	local hasAtLeastOneShrine = player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportFirstShrine) > 0 or player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportSecondShrine) > 0 or player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportThirdShrine) > 0 or player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportFourthShrine) > 0
 
 	-- Heal and help dialog
-	if MsgContains(message, "invitation") and npcHandler:getTopic(playerId) == 0 then
+	local topic = npcHandler:getTopic(playerId)
+	local isMonk = player:getVocation():getBaseId() == VOCATION.BASE_ID.MONK
+	if MsgContains(message, "invitation") and topic == 0 then
 		npcHandler:say("Your path has led you to an ambassador of the {Merudri}. I am Manop and will do my best to explain to you our {purpose}, legacy and your role in it. Shall I continue?", npc, creature)
 		npcHandler:setTopic(playerId, 1)
-	elseif MsgContains(message, "yes") and player:getVocation():getBaseId() == VOCATION.BASE_ID.MONK then
-		if npcHandler:getTopic(playerId) == 1 and player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.QuestLine) < 1 then
+	elseif MsgContains(message, "yes") and topic ~= 0 then
+		-- LunarisOT (P0-B review): the question is answered either way, so a "yes" with nothing to do (a seeker already
+		-- invited, not a monk) no longer leaves the talk stuck on it
+		npcHandler:setTopic(playerId, 0)
+		if not isMonk then
+			return true
+		end
+		if topic == 1 and not hasQuestLine then
 			npcHandler:say("I am glad to make your acquaintance, {seeker}. You must have a lot of questions for which I would gladly provide answers. If you are interested in joining us as a true warrior {monk}, just ask.", npc, creature)
-			npcHandler:setTopic(playerId, 0)
 			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.QuestLine, 1)
 			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.Missions.TreeFoldPath, 1)
-			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportFirstShrine, 0)
-			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportSecondShrine, 0)
-			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportThirdShrine, 0)
-			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.DawnportFourthShrine, 0)
-		elseif npcHandler:getTopic(playerId) == 2 and hasAtLeastOneShrine then
+			-- (LunarisOT, P0-B review: the Dawnport shrines are no longer set back to 0 here; a shrine honoured before
+			-- the invitation gave its experience a second time)
+		elseif topic == 2 and hasAtLeastOneShrine and player:getLevel() >= 8 then
 			removeMainlandSmugglingItems(player)
 			local town = Town(TOWNS_LIST.THAIS)
 			player:setTown(town)
@@ -148,35 +154,42 @@ local function creatureSayCallback(npc, creature, type, message)
 			addMainItems(player)
 			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 			player:setStorageValue(Storage.Dawnport.Mainland, 1)
-			player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.Missions.TreeFoldPath, 2)
-			-- Only initialize the counter: this acceptance branch can be reached again and
-			-- shrines.lua uses it as the sole progress state -- resetting it would allow
-			-- redoing the shrines and collecting their rewards again.
-			if player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.ShrinesCount) < 1 then
-				player:setStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.ShrinesCount, 1)
-			end
-			npcHandler:setTopic(playerId, 0)
+			-- on the path, the Dawnport shrines counting as the first of eleven; only ever raised (this branch can be
+			-- reached again, and a reset would let the shrines be honoured twice)
+			TheWayOfTheMonk.start(player)
 			npcHandler:say("You are now a pilgrim on the Three-Fold Path. Welcome to the Blue Valley, seeker. ...", npc, creature)
 		end
-	elseif MsgContains(message, "seeker") and npcHandler:getTopic(playerId) == 0 and player:getVocation():getBaseId() == VOCATION.BASE_ID.MONK then
-		if player:getLevel() < 8 and hasQuestLine then
-			npcHandler:say("Congratulations, you are one step closer to becoming a true warrior monk. Once you have reached level 8, talk to me again and we will see if you are ready to join us on our pilgrimage.", npc, creature)
-		elseif hasQuestLine and not hasAtLeastOneShrine then
+	elseif MsgContains(message, "no") and topic ~= 0 then
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "seeker") and topic == 0 and isMonk then
+		-- LunarisOT (P0-B review): level 8 and a Dawnport shrine for every seeker, invited or not (a monk who skipped the
+		-- invitation could leave Dawnport at level 2)
+		if player:getLevel() < 8 then
+			npcHandler:say(TheWayOfTheMonk.TEXT.manopLevel, npc, creature)
+		elseif not hasAtLeastOneShrine then
 			npcHandler:say("If you want to join our pilgrimage and take on the Three-Fold Path, you should visit at least one of our shrines here in the area. When you are experienced enough, return to me.", npc, creature)
 		else
-			npcHandler:say("Like an orphan, fate has put your soul gently on the doorstep of a new world. You will view this reality with different eyes...", npc, creature)
-			npcHandler:say("You will change your ways and adapt as you follow the Three-Fold Path. It has guided the most powerful warriors across countless planes of existence to a higher state of consciousness. ...", npc, creature, 1000)
-			npcHandler:say("If you accept, I will send you our temple in the Blue Valley as a MONK. Once you walk this arduous path, there will be NO TURNING BACK. Will you accept this gift and burden like generations of Merudri before you?", npc, creature, 1000)
+			-- (one list: three separate says in one go cancel each other, the player only saw the last; the first message
+			-- as TibiaWiki BR's transcript has it, " ...")
+			npcHandler:say({
+				"Like an orphan, fate has put your soul gently on the doorstep of a new world. You will view this reality with different eyes. ...",
+				"You will change your ways and adapt as you follow the Three-Fold Path. It has guided the most powerful warriors across countless planes of existence to a higher state of consciousness. ...",
+				"If you accept, I will send you our temple in the Blue Valley as a MONK. Once you walk this arduous path, there will be NO TURNING BACK. Will you accept this gift and burden like generations of Merudri before you?",
+			}, npc, creature)
 			npcHandler:setTopic(playerId, 2)
 		end
 	end
 	return true
 end
 
+-- LunarisOT (P0-B, 2026-10-05): once invited, a seeker is greeted as one (TibiaWiki BR, The Way of the Monk Quest)
 local function greetCallback(npc, creature)
 	local player = Player(creature)
-	local playerId = player:getId()
-	npcHandler:setMessage(MESSAGE_GREET, "I welcome you, traveller of fate's unsearchable roads. On behalf of the Merudri, let this be an {invitation} from a humble guide along the way of enlightenment.")
+	if player:getStorageValue(Storage.Quest.U14_15.TheWayOfTheMonk.QuestLine) >= 1 then
+		npcHandler:setMessage(MESSAGE_GREET, TheWayOfTheMonk.TEXT.manopSeeker)
+	else
+		npcHandler:setMessage(MESSAGE_GREET, "I welcome you, traveller of fate's unsearchable roads. On behalf of the Merudri, let this be an {invitation} from a humble guide along the way of enlightenment.")
+	end
 	return true
 end
 

@@ -181,13 +181,8 @@ function playerLoginGlobal.onLogin(player)
 		end
 	end, QuestTrackerServerConfig.initialSyncWindow, playerId)
 
-	if vocation and vocation:getBaseId() == VOCATION.BASE_ID.MONK then
-		local kv = player:kv()
-		if (kv:get("monk-basic-atk-bonus") or 0) < 10 then
-			logger.info("Setting monk basic attack bonus 10 for player: {}.", player:getName())
-			kv:set("monk-basic-atk-bonus", 10)
-		end
-	end
+	-- LunarisOT (P0-B, 2026-10-05, D-WM1): Canary gave every monk the basic-attack bonus of ten shrines here; as in 15.11
+	-- it is what the monk's Way of the Monk shrines gave (data-otservbr-global/scripts/quests/the_way_of_the_monk/login.lua)
 	return true
 end
 

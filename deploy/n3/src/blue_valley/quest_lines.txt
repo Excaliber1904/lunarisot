@@ -1,0 +1,33 @@
+## The Way of the Monk Quest | TibiaWiki BR revid 424059 2025-04-13T11:07:46Z (transcript boxes in page order)
+# box: Ambassador Manop
+Player: Hi
+Ambassador Manop: I welcome you, traveller of fate's unsearchable roads. On behalf of the Merudri, let this be an invitation from a humble guide along the way of enlightenment.
+Player: Invitation
+Ambassador Manop: Your path has led you to an ambassador of the Merudri. I am Manop and will do my best to explain to you our purpose, legacy and your role in it. Shall I continue?
+Player: Yes
+Ambassador Manop: I am glad to make your acquaintance, seeker. You must have a lot of questions for which I would gladly provide answers. If you are interested in joining us as a true warrior monk, just ask.
+# box: Ambassador Manop
+Player: Hi
+Ambassador Manop: Welcome, fortunate seeker. Let me help you on your path to become a true warrior monk.
+Player: Seeker
+Ambassador Manop: Like an orphan, fate has put your soul gently on the doorstep of a new world. You will view this reality with different eyes. ...
+Ambassador Manop: You will change your ways and adapt as you follow the Three-Fold Path. It has guided the most powerful warriors across countless planes of existence to a higher state of consciousness. ...
+Ambassador Manop: If you accept, I will send you our temple in the Blue Valley as a MONK. Once you walk this arduous path, there will be NO TURNING BACK. Will you accept this gift and burden like generations of Merudri before you?
+Player: Yes
+Ambassador Manop: You are now a pilgrim on the Three-Fold Path. Welcome to the Blue Valley, seeker. ...
+# box: Enpa-Deia Pema
+Enpa-Deia Pema: Harmony, friend. Allow me to welcome you in the Blue Valley. I offer guidance for the pilgrimage and can provide healing. Or can I help you otherwise?
+Player: Pilgrimage
+Enpa-Deia Pema: You are an initiate of the Merudri, inducted and on the Three-Fold Path. You have visited the second of the shrines and embraced 'guidance'. ...
+Enpa-Deia Pema: The next step, embracing 'tranquillity', will lead you to the south of Thais, away from the city.
+# box: Enpa-Deia Pema
+Player: Hi
+Enpa-Deia Pema: Harmony, friend. Allow me to welcome you in the Blue Valley. I offer guidance for the pilgrimage and can provide healing. Or can I help you otherwise?
+Player: Pilgrimage
+Enpa-Deia Pema: Every warrior monk is taking on the Three-Fold Path at least once. It is difficult and full of deprivation but has to be undergone. Everyone can visit the shrines to honour the legacy of the Merudri.
+# box: Enpa-Deia Pema
+Player: Pilgrimage
+Enpa-Deia Pema: You are a monk of the Merudri, enlightened and beyond the Three-Fold Path. You have visited all of our ancestral shrines and embraced eternity. The Enpa will see you now.
+# box: Enpa-Deia Pema
+Player: Pilgrimage
+Enpa-Deia Pema: You have honoured our legacy and the ways of our ancestors. On behalf of all Merudri I want to express my respect and thank you, venerable traveller.

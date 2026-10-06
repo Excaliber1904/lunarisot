@@ -1,0 +1,159 @@
+## Enpa-Deia Pema | TibiaWiki BR revid 435644 2026-05-27T16:33:09Z
+Player: Hi
+Enpa-Deia Pema: Harmony, friend. Allow me to welcome you in the Blue Valley. I offer guidance for the pilgrimage and can provide healing. Or can I help you otherwise?
+Player: Blue Valley
+Enpa-Deia Pema: The valley is our home and a central hub to all Merudri. Most of us are undertaking their pilgrimage. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive.
+Player: healing
+Enpa-Deia Pema: You do not need any healing right now.
+Player: name
+Enpa-Deia Pema: My name is Pema.
+Player: job
+Enpa-Deia Pema: I am the Enpa-Deia, successor to the Enpa and custodian of our temple. I will support your pilgrimage and can provide equipment.
+Player: Enpa-Deia
+Enpa-Deia Pema: The Enpa-Deia eventually succeeds the Enpa. Chosen at a very young age, a devoted life of dedicated training and sacrifice follows. ...
+Enpa-Deia Pema: It is not only an honour, but heed to a call far greater than ourselves.
+Player: Enpa
+Enpa-Deia Pema: Our spiritual guide and guardian. Wise and just he has opened the valley and our hearts and minds. For our legacy will live on even beyond our beloved home.
+Player: valley
+Enpa-Deia Pema: The valley is our home and a central hub to all Merudri. Most of us are undertaking their pilgrimage. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive.
+Player: equipment
+Enpa-Deia Pema: Certainly.
+Player: Kan
+Enpa-Deia Pema: Gardeners and keepers order.
+Player: Three-Fold Path
+Enpa-Deia Pema: Pilgrims of the Merudri have placed eleven shrines all across this realm as part of the Three-Fold Path, our pilgrimage.
+Player: pilgrimage
+Enpa-Deia Pema: You have honoured our legacy and the ways of our ancestors. On behalf of all Merudri I want to express my respect and thank you, venerable traveller.
+Player: King
+Enpa-Deia Pema: There are no kings amidst the monks.
+Player: Queen
+Enpa-Deia Pema: No kings, nor queens amidst the monks of the Blue Valley.
+
+## Enpa Rudra | TibiaWiki BR revid 424117 2025-04-20T17:22:20Z
+Player: Hi
+Enpa Rudra: I welcome you, monk. Now that you have been brought here, tell me what you seek in this most sacred place. I can also teach you spells or promote you.
+Player: Seek
+Enpa Rudra: Since Manop brought you here, you must be strong at heart, firm of will and eager to learn. ...
+Enpa Rudra: He did not choose you, he merely decided not to stand in the path of the choice you already made and helped it manifest in the form of your arrival upon us in our valley. ...
+Enpa Rudra: You will learn, you will fight, you will follow the Three-Fold Path.
+Player: Three-Fold Path
+Enpa Rudra: All initiates have to undergo the Three-Fold path to understand the way of the Merudri and become true warrior monks. ...
+Enpa Rudra: Many generations of monks have been chosen to travel the world of Tibia incognito to study and learn the ways of the outside world. The pilgrims are not to take part in skirmishes or settle down outside of the valley. ...
+Enpa Rudra: Learning, documenting and training, they eventually find their way back to the valley after years of wandering. Embracing the three elements of harmony, enlightenment and power. ...
+Enpa Rudra: These three elements of totality are to be found among the Merudri shrines which dot Tibian landscapes all over our world. ...
+Enpa Rudra: Enpa-Deia Pema will answer all your questions concerning our sacred pilgrimage.
+Player: King
+Enpa Rudra: Monks are no subjects and there is no king without subjects. Our community is bound by tradition and harmony. Our hierarchies are shaped by our legacy.
+Player: Hierarchies
+Enpa Rudra: Our hierarchies are based around the concept of the Enpa, spiritual leader and guide to all Merudri, equal, however in rights and power. The Enpa is selected among Merudri and destined to become a warrior monk. ...
+Enpa Rudra: Enpa-Jiva, confidants of the Enpa, are trusted to take on specific tasks, the Enpa needs help with. There is always a successor to the Enpa, which we call Enpa-Deia, there will be only one. ...
+Enpa Rudra: An Enpa can reach a higher state and leave the physical form that binds us to our worldly existence to become Dhar-Enpa. ...
+Enpa Rudra: Attaining the highest state of consciousness, Sempi-Enpa, requires absolute control and perfect balance. For generations, due to our legacy, no Dhar-Enpa has attempted to reach this state. ...
+Enpa Rudra: When a successor has been found and is prepared to take on its designated role, the current Enpa will decide if it is time to leave the physical shell.
+Player: Legacy
+Enpa Rudra: The Merudri, our ancestors, were once separated from their homeland and cut-off from the rest of their civilisation by the creation of a reality rift. ...
+Enpa Rudra: Broken away from their home continent and floating through time and space, the Merudri found ways to manipulate the rift, which connected worlds to travel there, looking for a way home. ...
+Enpa Rudra: During these times, our ancestors had to fight the Yng, a relentless foe, emerging through the rift and bound on consuming the rest of civilisation. ...
+Enpa Rudra: When Sempi-Enpa Gaan closed the rift, the Yng threat was gone, but the cost was immeasurably high. The Sempi-Enpa lost control and got stuck in a dimensional pocket. ...
+Enpa Rudra: Losing every last ounce of humanity he once possessed, this metaphysical being now roams another dimension either insane or, even more likely, absolutely determined and with ill intent. ...
+Enpa Rudra: You can learn more of our legacy by tapping into our vast collected knowledge in the form of various books, written by monks here in our sanctuary.
+Player: Enpa-Deia
+Enpa Rudra: The successor to the Enpa is selected at a young age. Once chosen, an Enpa-Deia will follow a strict regiment of learning and training to adjust to the future role of the Enpa. ...
+Enpa Rudra: Our Enpa-Deia is Pema. She can help you on your path with equipment and spells.
+Player: Sempi-Enpa
+Enpa Rudra: There comes a time when an Enpa reaches the utmost level of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...
+Enpa Rudra: It is possible for an Enpa to move on to a higher state and leave the physical body to become Dhar-Enpa. After this, most of the mind of an Enpa is focused on control and containment. ...
+Enpa Rudra: Once a Dhar-Enpa decides to essentially become one with our world itself, he becomes Sempi-Enpa, eternal and powerful beyond imagination. ...
+Enpa Rudra: Dhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the Yng from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...
+Enpa Rudra: Lost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since.
+Player: Yng
+Enpa Rudra: The Yng, our nemesis, scourge of our ancestors and defining our legacy. Entering our realm through the depths of the reality rift, they terrorised the Merudri for centuries.
+Player: Dhar-Enpa
+Enpa Rudra: There comes a time when an Enpa reaches the utmost level of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...
+Enpa Rudra: It is possible for an Enpa to move on to a higher state and leave the physical body to become Dhar-Enpa. After this, most of the mind of an Enpa is focused on control and containment. ...
+Enpa Rudra: Once a Dhar-Enpa decides to essentially become one with our world itself, he becomes Sempi-Enpa, eternal and powerful beyond imagination. ...
+Enpa Rudra: Dhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the Yng from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...
+Enpa Rudra: Lost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since.
+
+## Bodh the Kan | TibiaWiki BR revid 433462 2026-03-23T02:29:42Z
+Player: Hi
+Bodh the Kan: Hmh. Tread carefully around here, some of these plants are way older than you.
+Player: Name
+Bodh the Kan: My name is Bodh.
+Player: Job / Kan
+Bodh the Kan: We are Kan, keepers of the channelled growth. We are one with nature, linked in complete harmony.
+Player: Enpa-Deia
+Bodh the Kan: The Enpa is not only our spiritual guide but also one with nature and an admirer of our sacred gardens. He would often come here and enjoy the peace and quiet around the blooming flowers. He seems to be quite busy recently, however.
+Player: Gardens
+Bodh the Kan: Do you want to know about the temple gardens?
+Player: Yes
+Bodh the Kan: The gardens are what keeps our soul grounded and in good health. Kan kept the harmony of these fertile soils for centuries. We also collect and cultivate foreign plants and rice.
+Player: rice / Zao
+Bodh the Kan: Rice was brought to us from the ancient continent of Zao. The monks have been travelling to this location for generations to hone their skills, gather ingredients and refine their weapons.
+Player: Blue valley
+Bodh the Kan: The valley is rich in vegetation. Bursting of fragrance and colour in the spring and summer, it truly is a sight to behold. You need an eye and a nose for things like this, of course.
+Player: King
+Bodh the Kan: No kings in the Blue Valley, friend.
+Player: Bye
+Bodh the Kan: Careful around the gardens! I do not want to repeat myself.
+
+## Dajcho the Monk | TibiaWiki BR revid 433458 2026-03-23T02:04:41Z
+Player: Hi
+Dajcho the Monk: Welcome, fellow monk. Into this valley's blue, warm bosom you are invited. Stay with us, listen and learn.
+Player: name
+Dajcho the Monk: My name is Dajcho, humble Monk from the valley, currently on the Three-Fold Path.
+Player: Blue valley
+Dajcho the Monk: Our valley has been the center of our lives for generations. We are born here, learn the Merudri ways of our ancestors and no matter where our paths may take us, will return to this place eventually.
+Player: job
+Dajcho the Monk: I am a monk on the Three-Fold Path. I am resting in the valley to gather strength but I plan to continue as soon as I can.
+Player: Pilgrimage / Three-Fold Path
+Dajcho the Monk: I am currently on the path, my pilgrimage has led to severe difficulties, however and I have returned, prematurely, to the valley. ...
+Dajcho the Monk: My journey along the path is not yet complete. I am here to gather strength and focus to continue. My experiences have been straining and dire. ...
+Dajcho the Monk: Since you are a pilgrim as well, talk to our Enpa-Deia, she will help you on your path.
+Player: Experiences
+Dajcho the Monk: The experiences I made on my pilgrimage are mine and mine alone. It is of my own free will to share them with fellow Merudri only as of now.
+Player: Enpa-Deia / Pema
+Dajcho the Monk: Pema will be the successor to our Enpa Rudra. She will continue to fight for our legacy with just as much passion and wisdom when her time comes.
+Player: King
+Dajcho the Monk: No kings rule over the valley.
+Player: shrines
+Dajcho the Monk: Eleven shrines are dotting the landscape of this realm. The Three-Fold Path will lead a monk to do every single one of them.
+Player: Bye
+Dajcho the Monk: Save passage, friend!
+
+## Dahr-Enpa Rahng | TibiaWiki BR revid 423731 2025-04-08T14:47:16Z
+Player: Hi
+Dahr-Enpa Rahng: Welcome, monk. This is not your place to be.
+Player: Blue valley
+Dahr-Enpa Rahng: This valley has been my home and will be for the foreseeable time.
+Player: Pilgrimage
+Dahr-Enpa Rahng: Every monk must undertake the Three-Fold Path. So did I and so is the way of the Merudri of the valley.
+Player: Merudri
+Dahr-Enpa Rahng: I am Merudri, yet every monk can become Dhar-Enpa, once inducted to our ways and given the proper training.
+Player: Bye
+Dahr-Enpa Rahng: Harmony, enlightenment, power.
+
+## Ambassador Manop | TibiaWiki BR revid 423708 2025-04-08T14:47:07Z
+Player: Hi
+Ambassador Manop: I welcome you, traveller of fate's unsearchable roads. On behalf of the Merudri, let this be an invitation from a humble guide along the way of enlightenment.
+Player: Invitation
+Ambassador Manop: Your path has led you to an ambassador of the Merudri. I am Manop and will do my best to explain to you our purpose, legacy and your role in it. Shall I continue?
+Player: yes
+Ambassador Manop: I am glad to make your acquaintance, seeker. You must have a lot of questions for which I would gladly provide answers. If you are interested in joining us as a true warrior monk, just ask.
+Player: Merudri
+Ambassador Manop: We are Merudri, warrior monks. Honing serenity, preserving our legacy, defending the Blue Valley and beyond.
+Player: Monks
+Ambassador Manop: The warrior monk combines harmony of the soul, enlightenment of the mind and the power of the body. Honing all these skills with focus and following the Merudri ways with dedication will allow a monk to reach true serenity of their spirit. ...
+Ambassador Manop: A warrior monk is a weapon in itself, trained, dynamic and deadly. Make no mistake, we are using our skills to preserve, defend and protect our legacy. Violence is a means to a terrible end and we'll refrain from using it unless the utmost necessity. ...
+Ambassador Manop: Given a monk has to utilise such measures, however, direct opposition will be eradicated.
+Player: Serenity
+Ambassador Manop: Harmony, enlightenment and power are the keys and control is the door to true serenity.
+Player: Blue Valley
+Ambassador Manop: The Blue Valley is our ancestral home and heart of the Merudri culture, or what is left of it. Our ancestors from the Valley have long been separated from the true home of the Merudri.
+Player: Pilgrimage
+Ambassador Manop: The pilgrimage is the sacred Three-Fold Path every monk must go. Are you familiar with the Merudri ways of the monks?
+Player: Three-Fold Path
+Ambassador Manop: Let me know if you are still looking for answers, seeker.
+Player: Seeker
+Ambassador Manop: Once you have reached level 8, talk to me again and we will see if you are ready to join us on our pilgrimage.
+

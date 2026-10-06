@@ -1,0 +1,29 @@
+Sources of this folder (P0-B The Way of the Monk + Blue Valley, quest lane 2, 2026-10-05)
+
+CipSoft's NPC lines as players recorded them; the files were made by script in a browser (the wiki API's wikitext,
+the transcript markup turned into "Player: ..." / "<NPC>: ..." lines, nothing else changed) and checked against the
+page text by length and checksum after saving. TibiaWiki BR answers 403 to scripts outside a browser.
+
+br_transcripts.txt (14,493 bytes, SHA-256 6253C879DFB8B5CFECE662B0BFA6BA34788A4D895B99506B71EC393E110DB158)
+  TibiaWiki BR (tibiawiki.com.br) NPC pages, the "falas" (keywords) section:
+  - "Enpa-Deia Pema" revid 435644 (2026-05-27); the 15.11-era revision 423751 (2025-04-08) has no keyword list yet.
+    Every line is a plain topic that no update after 15.11 touched (no Targuna, no Newhaven).
+  - "Enpa Rudra" revid 424117 (2025-04-20, the 15.11 era)
+  - "Bodh the Kan" revid 433462 (2026-03-23); revision 423721 (2025-04-08) has the greeting, "Blue valley" and the
+    farewell only; the rest are plain topics as above
+  - "Dajcho the Monk" revid 433458 (2026-03-23); revision 423732 (2025-04-08) has a part of the same lines
+  - "Dahr-Enpa Rahng" revid 423731 (2025-04-08)
+  - "Ambassador Manop" revid 423708 (2025-04-08)
+
+quest_lines.txt (2,953 bytes, SHA-256 94E80DB5A0001DC299C9860195A0E8551511C54DCE3F082BDA53B6218C4C5C15)
+  TibiaWiki BR "The Way of the Monk Quest" revid 424059 (2025-04-13, the 15.11 era: the monk starts on Dawnport and
+  the first shrine, Guidance, is on the Thais Peninsula), its transcript boxes in page order.
+
+tibiopedia_lines.txt (529 bytes, SHA-256 96CD78C95A4D94325B059F00E4DE920BB3314C649EB739C6F410652757A5173D)
+  tibiopedia.pl "The Way of the Monk Quest", the spoiler (read 2026-10-05): Enpa-Deia Pema's answer to "pilgrimage"
+  after the Dawnport shrines. The page describes the 15.24 start (Newhaven, Targuna), but this answer still sends the
+  pilgrim to Guidance "near the bustling city of Thais", i.e. it is the 15.00-15.23 line.
+
+Used by deploy/n3/blue_valley_build.php (the plain topics -> deploy/n3/blue_valley.json -> tools/npc-audit/n3-apply.php)
+and by data-otservbr-global/lib/quests/the_way_of_the_monk.lua (the quest's lines; deploy/tests/wotm_lines.lua checks
+each one against these files). Facts only from the wikis (CC BY-SA); the lines are CipSoft's NPC text, as OTServBR ships.
