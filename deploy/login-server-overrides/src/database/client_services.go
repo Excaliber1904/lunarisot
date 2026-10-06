@@ -3,7 +3,8 @@ package database
 // TibiaOT: two login-screen services the upstream login server answered with an error, so the client showed no
 // players online and an empty Compendium (the formats are those of the client's own cache files,
 // cache/onlinenumbers.json and cache/compendium.json):
-//   - "cacheinfo": the players online (staff not counted) and the stream numbers (always 0).
+//   - "cacheinfo": the players online (staff characters and staff accounts not counted, as on the website) and the
+//     stream numbers (always 0).
 //   - "news": the Compendium, filled with the website's news (MyAAC's myaac_news, visible posts of the "news" type).
 
 import (
@@ -19,8 +20,10 @@ import (
 	"github.com/opentibiabr/login-server/src/logger"
 )
 
-// highest group id counted as a player (Canary groups.xml: 1 player, 2 tutor, 3 senior tutor, 4+ staff)
-const onlineMaxGroupID = 3
+// staff from this level on, as the website counts (functions_custom.php TIBIAOT_STAFF_LEVEL): a character of group 4+
+// (Canary groups.xml: 1 player, 2 tutor, 3 senior tutor, 4+ staff) and every character on an account of type 4+ never
+// count as online, so the client's "Players Online" and the website's are the same number (client chat, 2026-10-05)
+const onlineStaffLevel = 4
 
 // MyAAC's news table (default prefix) and its "news" type (2 = ticker, 3 = article)
 const websiteNewsTable = "myaac_news"
@@ -36,8 +39,9 @@ func LoadPlayersOnline(db *sql.DB) (int, error) {
 	}
 	var online int
 	err := db.QueryRow(
-		"SELECT COUNT(*) FROM players_online o INNER JOIN players p ON p.id = o.player_id WHERE p.group_id <= ?",
-		onlineMaxGroupID,
+		"SELECT COUNT(*) FROM players_online o INNER JOIN players p ON p.id = o.player_id "+
+			"INNER JOIN accounts a ON a.id = p.account_id WHERE p.group_id < ? AND a.type < ?",
+		onlineStaffLevel, onlineStaffLevel,
 	).Scan(&online)
 	return online, err
 }

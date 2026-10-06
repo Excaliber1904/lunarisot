@@ -18,8 +18,9 @@ func TestHandleCacheInfoCountsPlayersNotStaff(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	defer db.Close()
-	mock.ExpectQuery(`SELECT COUNT\(\*\) FROM players_online o INNER JOIN players p ON p.id = o.player_id WHERE p.group_id <= \?`).
-		WithArgs(3).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(42))
+	// (the website's rule: no staff character, no character on a staff account)
+	mock.ExpectQuery(`SELECT COUNT\(\*\) FROM players_online o INNER JOIN players p ON p.id = o.player_id INNER JOIN accounts a ON a.id = p.account_id WHERE p.group_id < \? AND a.type < \?`).
+		WithArgs(4, 4).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(42))
 
 	gin.SetMode(gin.TestMode)
 	w := httptest.NewRecorder()
