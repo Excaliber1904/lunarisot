@@ -11,6 +11,7 @@
 // TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
 // a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
 // TIBIAOT_BOT_SHOPS=<file>: write every NPC trade window received to <file> (JSON lines; see $shopSeen).
+// TIBIAOT_BOT_RESTING=<file>: write every Resting Area status received to <file> (JSON lines; see $restingSeen).
 
 declare(strict_types=1);
 require __DIR__ . '/tibia-protocol.php';
@@ -106,12 +107,40 @@ $shopSeen = function (string $m) use ($shopFile): void {
 	}
 };
 
+// TIBIAOT_BOT_RESTING=<file>: append every Resting Area status the server sends (0xA9: u8 on a resting area, u8 a bonus
+// active, the icon's tooltip; what the client shows as "Within (Active) Resting Area") to <file> as one JSON line, with
+// the character and the time it arrived (Unix seconds)
+$restingFile = (string)getenv('TIBIAOT_BOT_RESTING');
+$restingSeen = function (string $m) use ($restingFile, $character): void {
+	if ($restingFile === '') {
+		return;
+	}
+	$offset = 0;
+	while (($pos = strpos($m, "\xA9", $offset)) !== false) {
+		$offset = $pos + 1;
+		if ($pos + 5 > strlen($m)) {
+			break;
+		}
+		$resting = ord($m[$pos + 1]);
+		$active = ord($m[$pos + 2]);
+		$len = unpack('v', substr($m, $pos + 3, 2))[1];
+		$text = substr($m, $pos + 5, $len);
+		// only the server's two tooltips ("Resting Area (no active bonus)", "Active Resting Area Bonuses: ...") count
+		if ($resting > 1 || $active > 1 || strlen($text) !== $len || !preg_match('/^(Resting Area \(no active bonus\)|Active Resting Area Bonuses: [\x20-\x7E\n]+)$/D', $text)) {
+			continue;
+		}
+		file_put_contents($restingFile, json_encode(['character' => $character, 'time' => round(microtime(true), 3), 'resting' => $resting, 'active' => $active, 'text' => $text]) . "\n", FILE_APPEND);
+		$offset = $pos + 5 + $len;
+	}
+};
+
 try {
 	if (!$client->login($email, $password, $character)) {
 		echo "{$tag} REFUSED: {$client->refusal}\n";
 		exit(1);
 	}
 	array_map($premiumSeen, $client->loginMessages);
+	array_map($restingSeen, $client->loginMessages);
 	$end = $start + (float)$seconds;
 	$nextMove = $nextPing = $nextSay = microtime(true);
 	if (getenv('TIBIAOT_BOT_STILL') === '1') {
@@ -122,7 +151,7 @@ try {
 	// Canary drops chat that arrives while it is still finishing the login (a real client takes seconds
 	// to load), so settle first, then send each command and wait for the server to answer.
 	usleep(2000000);
-	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
+	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
 	if (getenv('TIBIAOT_BOT_SECURE') === '0') {
 		$client->setFightModes(2, false, false);
 	}
@@ -130,7 +159,7 @@ try {
 		// "@wait <seconds>": say nothing for a while (lines a bot's commands up with a test's timeline)
 		if (preg_match('/^@wait (\d+(?:\.\d+)?)$/', $cmd, $a)) {
 			usleep((int)((float)$a[1] * 1000000));
-			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
 			continue;
 		}
 		// "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos": client actions on a map square (for tests)
@@ -138,7 +167,7 @@ try {
 			[, $what, $x, $y, $z, $id, $stack] = $a;
 			$what === 'use' ? $client->useItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack) : $client->rotateItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack);
 			usleep(1000000);
-			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); }
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
 			continue;
 		}
 		$client->say($cmd);
@@ -148,6 +177,7 @@ try {
 			$watchCreatures($m);
 			$premiumSeen($m);
 			$shopSeen($m);
+			$restingSeen($m);
 			// server text messages (0xB4: type byte, u16 length, text); a frame can hold several messages,
 			// e.g. creature updates first, so look for them anywhere in it
 			$offset = 0;
@@ -171,6 +201,7 @@ try {
 			$watchCreatures($m);
 			$premiumSeen($m);
 			$shopSeen($m);
+			$restingSeen($m);
 			$stats['messages']++;
 			$stats['bytes'] += strlen($m);
 			if ($m === "\x1D") { // server ping -> answer
