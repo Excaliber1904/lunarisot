@@ -27,6 +27,7 @@ local idleWarnedAt
 local channelUntil = {}
 local spellUntil, groupUntil, slotWait = {}, {}, {}
 local lastSent
+local pending = {} -- spells and runes sent that the server has not answered yet, oldest first (see onTextMessage)
 local ourTarget, targetLostAt, cancelledAt
 local attackedIds = {} -- monsters the player attacked (by hand or by the Helper)
 local watchedTarget, watchedPos -- the monster being attacked, for its corpse
@@ -58,6 +59,9 @@ local function send(channel, slotKey, label, fn)
 	local at = now()
 	channelUntil[channel] = at + (FALLBACK[channel] or 1000)
 	lastSent = { channel = channel, slot = slotKey, at = at, spell = channel == "heal" or channel == "attack" or channel == "support" }
+	if lastSent.spell then
+		pending[#pending + 1] = lastSent
+	end
 	note(label)
 end
 
@@ -973,6 +977,25 @@ local function wait(slotKey, millis)
 	end
 end
 
+-- The server answers in the order things reach it: a spell or rune it takes with its cooldown, one it refuses with a
+-- message. So a refusal belongs to the oldest spell not answered yet, even when a heal went out after it (a player's
+-- ping is often longer than the Helper's tick).
+local function oldestPending(at)
+	while pending[1] and at - pending[1].at >= 1500 do
+		table.remove(pending, 1)
+	end
+	return pending[1]
+end
+
+local function answered(sent)
+	for i, entry in ipairs(pending) do
+		if entry == sent then
+			table.remove(pending, i)
+			return
+		end
+	end
+end
+
 local REFUSALS = {
 	"You are exhausted.", "You cannot use this object.", "You do not have enough mana.", "You do not have enough soul.",
 	"You need to equip a weapon to use this spell.", "This action is not permitted in a protection zone.",
@@ -990,15 +1013,18 @@ local function onTextMessage(mode, text)
 	local at = now()
 	local recent = lastSent and at - lastSent.at < 1500
 	if text == "Sorry, not possible." then
-		-- Optional PvP refuses every spell while the player shares a square (finding A1, D35): all spells wait
-		if recent and lastSent.spell then
-			for _, channel in ipairs({ "heal", "attack", "support" }) do
-				channelUntil[channel] = math.max(channelUntil[channel] or 0, at + REFUSAL_WAIT)
-			end
-			wait(lastSent.slot, REFUSAL_WAIT)
+		-- on a shared square the server refuses attack spells and area runes and lets healing and support through (the
+		-- engine's i08, as Tibia; finding A1, D35): only the refused spell's kind waits, so the heals keep their pace
+		local refused = oldestPending(at)
+		if refused then
+			answered(refused)
+			channelUntil[refused.channel] = math.max(channelUntil[refused.channel] or 0, at + REFUSAL_WAIT)
+			wait(refused.slot, REFUSAL_WAIT)
 		end
 	elseif recent and table.contains(REFUSALS, text) then
-		wait(lastSent.slot, LONG_REFUSAL_WAIT[lastSent.slot] or REFUSAL_WAIT)
+		local refused = lastSent.spell and oldestPending(at) or lastSent
+		answered(refused)
+		wait(refused.slot, LONG_REFUSAL_WAIT[refused.slot] or REFUSAL_WAIT)
 	elseif text == "You are full." then
 		foodWait = at + 60000
 	elseif text:find("say !here", 1, true) then
@@ -1033,6 +1059,13 @@ local function onSpellGroupCooldown(groupId, delay)
 	local channel = GROUP_CHANNEL[groupId]
 	if channel then
 		channelUntil[channel] = at + delay + 50
+		-- the server took the oldest spell of this kind
+		for _, sent in ipairs(pending) do
+			if sent.channel == channel then
+				answered(sent)
+				break
+			end
+		end
 	end
 end
 
@@ -1074,6 +1107,7 @@ function engineStart()
 	paused, inPvpZone, teamCheckAt, idleWarnedAt = false, false, nil, nil
 	channelUntil, spellUntil, groupUntil, slotWait, killSpots, attackedIds = {}, {}, {}, {}, {}, {}
 	ourTarget, targetLostAt, cancelledAt, watchedTarget, watchedPos, lastSent = nil, nil, nil, nil, nil, nil
+	pending = {}
 	foodWait, goldWait = 0, 0
 	nextSupplyCheck, nextAlarmCheck, lastSupplyText, seenPlayers, alarmWatching = 0, 0, nil, {}, false
 	enteredAt = g_clock.millis()

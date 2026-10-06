@@ -358,7 +358,8 @@ return function(t)
 
 		-- "Sorry, not possible.": the character on top of Bot Tester 1, a tough rat east. On our Optional PvP world the
 		-- engine refuses attack spells there and, since i08 (P0-E2, 2026-10-05, as Tibia), lets healing through: the
-		-- Helper heals, and backs off after the refused exori
+		-- Helper heals, and backs off after the refused exori. Health goes back to 50% at 188, 191 and 194, so the heal
+		-- slot (below 90%) always has work: the client checks that the heals keep their pace after each refusal
 		local stackRat
 		at(184, "the character on top of Bot Tester 1, half health, a tough rat east", function(p)
 			p:teleportTo(east(2))
@@ -370,6 +371,11 @@ return function(t)
 			local bottom = tile and tile:getBottomCreature()
 			return stackRat ~= nil and bottom ~= nil and bottom:getName() == FRIEND and "Bot Tester 1 is the first creature on the square"
 		end)
+		for _, second in ipairs({ 188, 191, 194 }) do
+			at(second, "health 50% again on the shared square (the heals keep going)", function(p)
+				fresh(p, 50)
+			end)
+		end
 		at(196, "healed on the shared square (as Tibia); Bot Tester 1 home again, the rat gone", function(p)
 			local percent = math.floor(p:getHealth() * 100 / p:getMaxHealth())
 			local rat = stackRat and Creature(stackRat:getId())

@@ -442,6 +442,23 @@ check(195, 'refusal_backoff', function()
 	local heals, casts, refusals = count(actions, 'exura ico', 186, 195), count(actions, 'exori ico', 186, 195), count(texts, 'Sorry, not possible.', 186, 195)
 	return heals >= 1 and refusals >= 1 and casts >= 1 and casts <= 5, string.format('on a shared square: exura ico x%d (heals work there, as Tibia), exori ico x%d in 9 s, "Sorry, not possible." x%d (every tick would be about 8)', heals, casts, refusals)
 end)
+-- only the refused spell's kind waits (P0-E2's finding, 2026-10-05): the server keeps the health below the slot's 90%
+-- (50% again at 188, 191 and 194), so the heal goes at its own cooldown, about every 1.1 s, while each refused exori
+-- ico waits 2 s. (When every spell waited after a refusal, the heals went with the exori, every 2 s.)
+check(195, 'refusal_heals_keep_pace', function()
+	local times = {}
+	for _, entry in ipairs(actions) do
+		if entry.at >= since(186) and entry.at < since(195) and entry.text == 'exura ico' then
+			times[#times + 1] = entry.at
+		end
+	end
+	local longest = 0
+	for i = 2, #times do
+		longest = math.max(longest, times[i] - times[i - 1])
+	end
+	local refusals = count(texts, 'Sorry, not possible.', 186, 195)
+	return #times >= 7 and longest <= 1500 and refusals >= 2, string.format('exura ico x%d in 9 s, longest wait between two %.1f s (at most 1.5), "Sorry, not possible." x%d', #times, longest / 1000, refusals)
+end)
 
 at(199, function()
 	H().presenceTouch()
