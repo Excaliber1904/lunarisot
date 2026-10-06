@@ -58,11 +58,12 @@ Template:
 | L13 | 2026-10-06 | Ops | Start-up overwrote three logs: the outage's database side lost | Logs are kept (rule) | Open (start-all.ps1) |
 | L14 | 2026-10-06 | Lua, performance | One query per online account every minute (VIP sync) | Hot-path rule; query-count tests | Open |
 | L15 | 2026-09-30 | Tests, data | A test's made-up day pruned today's real rows | Prune from the real day (rule) | Closed |
-| L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule | Closed |
+| L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
+| L21 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
@@ -154,6 +155,12 @@ Template:
   the server log after a test.
 - **Fixed:** open, Phase 6 row "Findings (quality review 2026-10-06)" (16).
 - **Prevention:** the test-hygiene rules and the log check (`CLAUDE.md` section 4); `bot_snapshot.php compare`.
+- **Seen again** (2026-10-06, quest lane 2, P0-B): two more ways a test changes the bot. Walking it over snow counts
+  toward its secret achievement Snowbunny (`data/scripts/movements/snow.lua`: 46 steps over three `wotm_map` runs),
+  and a key the test sets and then fails to remove (L16's case). The regression's own before-and-after compare missed
+  the stray key, because an earlier run of the same session had left it. Strengthened: compare with a snapshot taken
+  before the session's first run as well. Fixed: `wotm_map` puts the counter back, and the bot's value was restored
+  through the game (8; its fingerprint matches the first snapshot).
 - **Fixed (one case, 2026-10-06):** the Almanac regression's change to Bot Tester 1's storage 45159: 5c1ab393 (C3).
   Rhargu, moved beside the bot in `al3n_npcs`, heard its words to a Skull and started her food demand; `al_lib` now
   sets An Ancient Feud's finished demand (2) and restores it, and the stray value was put back. Test: the quest
@@ -260,6 +267,14 @@ Template:
   - a stock NPC line, `topic == 2 and A or B or C` (`inigo.lua:573`), fired on B or C alone.
 - **Fixed:** both, when they were found (Inigo in the game content chat).
 - **Prevention:** `CLAUDE.md` section 3. Grep for `and MsgContains(.*) or MsgContains` when touching dialogue.
+- **Seen again** (2026-10-06, quest lane 2, P0-B): the setup of `deploy/tests/wotm_full.lua` kept a key's old value as
+  `value == nil and false or value`, which is always nil when the key is unset, so the end of the test skipped the key
+  and Bot Tester 1 kept `monk-basic-atk-bonus` = 5. Found by `bot_snapshot.php compare` against a snapshot taken
+  before the session, proven with a debug run, fixed with an if/else (`wotm_full` 81/81, the bot the same again).
+  Sweep: `and false or` and `and nil or` in the datapack, the tests and the client: six more (`foods.lua:155`,
+  `potions.lua:123`, `sound.lua:21` and `:33`, `raids.lua:56`, the client's `wheel_view.lua:814`), recorded as
+  LAUNCH-PLAN finding (55). Stronger next: a luacheck rule for `and false or` / `and nil or` (proposed for the
+  quality gate).
 
 ### L17: `[error]` lines on normal actions (2026-10-06, logs)
 
@@ -285,6 +300,14 @@ Template:
 - **Prevention:** when you override an upstream file, read the whole function, its callers and what it calls. Fix
   what's in your path, with a test, and record the rest (`CLAUDE.md` section 3). A luacheck setup will flag undefined
   globals like these.
+- **Seen again** (2026-10-06, quest lane 2, P0-B): Ambassador Manop's `addMainItems` (OTServBR) tested `if not ret`
+  on `player:addItemEx`, which answers a ReturnValue number (0 when it worked), so its backpack fallback never ran and a
+  monk's first item was lost when its slot was taken. Fixed in our path with a test (`wotm_full`: the first items 0/3
+  with the old file loaded, 3/3 after). Sweep: every `addItemEx` result in the datapack (17 uses); the only other one,
+  `dawnport_vocation_trial.lua`, was fixed by quest lane 1 the same day. The adversarial review before the commit then
+  found three more old bugs in the same NPC's dialogue (the level gate skipped for a seeker never invited, the
+  Dawnport shrines set back to 0 by the invitation, a "yes" with nothing to do leaving the talk stuck), each fixed with
+  a check in `wotm_full`: reading the whole callback, not only the lines we changed, would have found them first.
 
 ### L19: The same tool traps cost time in chat after chat (2026-10-06, process)
 
@@ -315,6 +338,24 @@ Template:
   - the Torch Quest: gone since the Summer Update 2011;
   - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
     holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.
+
+### L21: A walk test went through walls: `Creature:move(direction)` skips the square's checks (2026-10-06, tests)
+
+- **What happened:** the first `deploy/tests/wotm_map.lua` walked Bot Tester 1 along the two repaired ways to The Way of
+  the Monk's shrines with `bot:move(direction)`, to prove them open. Canary's binding moves with `FLAG_NOLIMIT`
+  (`creature_functions.cpp:1057`), and `Tile::queryAdd` answers "possible" at once for that flag (`tile.cpp:598`): the
+  walk would have passed a wall that still stood, so it proved nothing about the way.
+- **Why it got through:** a wrong idea of how Canary behaves: the name says "move", but it isn't a player's step (a
+  player walks through `internalMoveCreature(direction, FLAG_IGNOREFIELDDAMAGE)`, which asks the square).
+- **Fixed:** in P0-B's quest commit: each step first asks the square `Tile:queryAdd(bot, FLAG_IGNOREFIELDDAMAGE)` and
+  stops on a refusal, then moves with that flag (`walkRoute`; `wotm_map` 16/16). The levitates were already the spell's
+  own code, and they caught two route mistakes of the first version.
+- **Prevention:** memory `canary-engine-pitfalls` (what `Creature:move(direction)` skips); a test that must prove a way
+  open asks the square first.
+- **Sweep:** `:move(DIRECTION...)` and `:move(direction)` in `deploy/tests`: five other tests (`al0_map.lua:317-320`,
+  `al5c_inner_hall.lua:175`, `iod4_gate_seer.lua:29`, `iod6_cellars.lua:121`, `vdt4_sabotage.lua:66`) use it to set off
+  stairs and step-in events, not to prove a square open, so none reports a wrong result; recorded as LAUNCH-PLAN
+  finding (56) for their chats.
 
 ### L21: A new bonus doubled one the datapack already gave (2026-10-06, Lua and game rules)
 

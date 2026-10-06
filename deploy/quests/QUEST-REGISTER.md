@@ -18,12 +18,12 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day, with In Service of Yalahar and The Ancient Tombs verified; P0-A2's on 2026-10-06: the Dawnport Quest and the Sanctuary of the Lizard God verified, the Sanctuary added, the Tutorial moved to P3 by D-QC24)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day, with In Service of Yalahar and The Ancient Tombs verified; P0-A2's on 2026-10-06: the Dawnport Quest and the Sanctuary of the Lizard God verified, the Sanctuary added, the Tutorial moved to P3 by D-QC24; P0-B's on 2026-10-06: The Way of the Monk verified)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
-| VERIFIED | 4 | 1 | 0 | 0 | **5** |
-| LIKELY OK | 30 | 66 | 122 | 14 | **232** |
+| VERIFIED | 5 | 1 | 0 | 0 | **6** |
+| LIKELY OK | 29 | 66 | 122 | 14 | **231** |
 | PARTIAL | 11 | 10 | 9 | 4 | **34** |
 | BROKEN | 2 | 1 | 1 | 1 | **5** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
@@ -41,7 +41,7 @@ are in no batch (batch "PAR").
 |---|---|---:|---:|---|---|---|
 | P0-A1 | Rookgaard start | 18 | 13.3 | no RME (Lua map fixes) | todo | |
 | P0-A2 | Dawnport start | 3 | 8 | Menesto: skipped for the launch (D-QC24) | done 2026-10-06: the Dawnport Quest and the Sanctuary of the Lizard God (added) VERIFIED; the island fixed and tested (the vocation trial, Oressa, the doors and chests, Captain Dreadnought, the bankers, level 20, the twelve NPCs' CipSoft lines); the Tutorial left for P3 (D-QC24); a "Start on Dawnport" choice for a website chat (D-DP1, LAUNCH-PLAN finding (49)) | quest lane 1: 8be46d71, be57e3bc |
-| P0-B | Monk path: The Way of the Monk + Blue Valley | 1 | 4 | mapaudit first; RME or a map import if Blue Valley pieces a monk needs are missing | todo | |
+| P0-B | Monk path: The Way of the Monk + Blue Valley | 1 | 4 | mapaudit first; RME or a map import if Blue Valley pieces a monk needs are missing (none needed: Lua map fixes at startup) | done 2026-10-06: The Way of the Monk VERIFIED: every shrine reachable on our map (Respect's and Eternity's ways repaired and Serenity's door made the Barkless quest door at startup); the Blue Valley's missing floor 6 and 5 parts hold nothing a pilgrim needs (LAUNCH-PLAN finding (53)) | quest lane 2: e406f387 |
 | P0-C1 | Djinn factions + Friends and Traders | 5 | 11 | no | todo | |
 | P0-C2 | Rashid, Postman, Paw and Fur | 3 | 12 | no | todo | |
 | P0-D | Travel and access gates II (Explorer Society, Shattered Isles, Barbarian Test) | 3 | 9 | Nargor floor-6 piece missing (check what players need) | todo | |
@@ -123,7 +123,7 @@ are in no batch (batch "PAR").
 | The Rookie Guard Quest | Rookgaard/Dawnport (newbie island) | 9.10 | 0 - 5/2 | PARTIAL | yes: The Rookie Guard (12 missions) | FIX+VERIFY | M | P0-A1 | Isle of Destiny route (parallel chat); Seymour placeholder line (npc/seymour.lua:203) | | |
 | Dawnport Quest | Rookgaard/Dawnport (newbie island) | 10.55 | 2 - 20/2 | VERIFIED | yes: Dawnport (8 missions) | - | M | P0-A2 | none for the quest (2026-10-06; truth sheet `deploy/quests/truth/dawnport-quest.md`): Mr Morris' seven errands, Woblin, the kill tasks from the first kill; the island too (the trial, Oressa, Captain Dreadnought, the bankers, level 20, Inigo's line at 10+); the Quest Log texts are OTServBR's (CipSoft's unknown); ours to confirm: Mr Morris' troll and minotaur offers, Oressa's sorcerer and druid door lines; no player reaches Dawnport before the planned "Start on Dawnport" choice (D-DP1) | dp1_quest, dp2_leave, n3_dawnport | 8be46d71, be57e3bc |
 | Sanctuary of the Lizard God Quest | mini/side quest | 10.55 | 2 - 20/4 | VERIFIED | n/a (real Tibia has none) | - | S | P0-A2 | none (2026-10-06): added by P0-A2 (the research had left it out as "deprecated"; Dawnport was removed only in 15.12): a pick on Some Cracks (32099,31930,7), the sacred snakes' eggs on the altar, the teleport, the dead human's legion helmet once; Mr Morris' legion answer before and after | dp3_sanctuary, q1005_lizard_god | 8be46d71, be57e3bc |
-| The Way of the Monk Quest (top-40 #37) | main quest | 15.00 | 275/- | LIKELY OK | yes: The Way of the Monk (1 missions) | VERIFY+MAP | M | P0-B | Canary #4057: 3 of 10 shrines unreachable on the map + 2 wrong floors (we fixed 2 floors; reachability unchecked); Blue Valley only 67% present + floor-6 part missing (G-mapspace); shrine 6 Guidance m (more in H3-register.json) | | |
+| The Way of the Monk Quest (top-40 #37) | main quest | 15.00 | 275/- | VERIFIED | yes: The Way of the Monk (1 missions) | none | M | P0-B (done) | none: walked through 2026-10-06 (P0-B, quest lane 2): every shrine reachable on our map (Respect's and Eternity's ways repaired at startup, Serenity's door the Barkless quest door, D-WM2), Guidance at its 15.11 place on the Thais peninsula, the 10 Wheel of Destiny points at Enpa-Deia Pema's report (D-WM3), a monk's attack bonus by his own shrines (D-WM1); left: the Blue Valley's floor 6 and 5 gaps (nothing a pilgrim needs; LAUNCH-PLAN finding (53)), 257 nameless valley objects (finding (54)), our lines to confirm (Owner to-do); truth sheet `deploy/quests/truth/the-way-of-the-monk.md` | `wotm_full`, `wotm_map`, `wotm_lines`, `n3_blue_valley`, `p4_wheel_shrines` (group `wotm`) | e406f387 |
 | The Djinn War - Efreet Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY | M | P0-C1 | Factions log fixed by P0-E (2026-10-05: the empty states nothing sets removed; `p0e2_quest_log`) | | |
 | The Djinn War - Marid Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY | M | P0-C1 | Factions log fixed by P0-E (2026-10-05, `p0e2_quest_log`) | | |
 | Killing in the Name of... Quest (top-40 #19) | access quest | 8.50 | various/various | LIKELY OK | yes: Killing in the Name of... (87 missions) | VERIFY (boss rooms) | M | P0-C2 | 3 boss flame positions on no tile (movements_boss.lua:319-352, verify) | | |

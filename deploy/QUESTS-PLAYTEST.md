@@ -423,3 +423,74 @@ start in a city, so a test character is brought to Dawnport by GOD (a "Start on 
   `MorrisMinos`/`MorrisMinosCount`, e.g. the count to 20) jumps to a step; -1 starts it again.
 - `/setstorage Storage.Dawnport.DoorVocation, -1, <name>` lets Oressa offer the choice again.
 - `/i 3457` a shovel, `/i 3483` a fishing rod, `/i 3492, 5` worms.
+
+## 12. The Way of the Monk: the Three-Fold Path (P0-B)
+
+Checked by quest lane 2 (2026-10-06; truth sheet `deploy/quests/truth/the-way-of-the-monk.md`). Every vocation can
+walk it; a monk starts on Dawnport with Ambassador Manop, everyone else with Enpa-Deia Pema in the Blue Valley. The ten
+shrines ask for levels 6 to 275: raise a test character with GOD (`/addskill <name>, level, <amount>`) or jump with the
+shortcuts below.
+
+### As a monk (from Dawnport)
+
+1. A Dawnport character on the monk pedestal (z4 west; section 11) becomes a monk. Ambassador Manop (32057,31898,4):
+   `hi`, `invitation`, `yes`: the Quest Log entry "The Way of the Monk".
+2. **A Dawnport shrine** (one of four, e.g. 32046,31861,5): "You honour the ways of the Merudri at the shrine of
+   Darkness." and 50 experience; the same shrine again refuses.
+3. At level 8, Manop: `hi` (he now greets you as a seeker), `seeker` (three lines), `yes`: you stand in the Blue Valley,
+   your town is Thais, and you carry the monk's first set (harmony amulet, jo staff, plain monk robe, leather legs,
+   leather boots; into the backpack when a slot is taken).
+4. **Enpa-Deia Pema** (33603,31468,7): `hi`, `pilgrimage`: the shrine you have embraced and the way to the next one.
+   `healing` when hurt: up to 65 health and harmful conditions cured. `equipment`: her trade window.
+5. **The ten shrines**, in this order and each from its level (use the shrine; it glows for 30 seconds):
+
+   | Shrine | Level | Where |
+   |---|---:|---|
+   | Guidance | 6 | the Thais peninsula, 32454,32292,7 (the valley's guardian statues take you near Thais) |
+   | Tranquility | 20 | south of Thais, 32323,32380,6 |
+   | Respect | 30 | Tyrsung, 32410,31272,3: from the snow at 32414,31280,6 a step west and north, levitate up facing north; a step north, levitate up north; a step west, levitate up north; then north to the shrine |
+   | Legacy | 40 | Ab'Dendriel, near the castle of Elvenbane, 32610,31634,7 |
+   | Empathy | 50 | the Maze of the Lost Souls, 32532,31569,13 |
+   | Harmony | 70 | the jungle near Port Hope, behind the waterfall, 32966,32649,8 |
+   | Power | 100 | the Pits of Inferno, 32890,32352,15 |
+   | Knowledge | 110 | Zao, below the Corruption Hole, 33369,31155,8 |
+   | Serenity | 150 | the Barkless trial grounds below Ab'Dendriel, 32778,31525,9 (its door opens only after the Barkless purification, Cults of Tibia) |
+   | Eternity | 275 | the Kilmaresh mountains, 33842,31622,3: from 33843,31625,4 two steps north, then levitate up facing west |
+
+   Each says "You honour the ways of the Merudri at the shrine of ..." and gives its experience (847,800 in all); a
+   monk also gets an item or a spell, and +1 basic attack at Respect, Legacy, Empathy, Harmony and Power. Out of order
+   or below the level: "The Three-Fold Path dictates the order ...".
+6. **Eternity**: the achievement Hope of the Merudri and the title Pensive Wanderer; the Quest Log says to go back to
+   Pema. Pema: `pilgrimage`: "You are a monk of the Merudri, enlightened and beyond the Three-Fold Path. ...": the
+   mission is completed and the Wheel of Destiny has its 10 points.
+
+### As any other vocation
+
+1. Pema: `hi`, `pilgrimage`: "Every warrior monk is taking on the Three-Fold Path at least once. ..." starts the path;
+   asked again she adds the way to Guidance.
+2. The same ten shrines: the experience, the achievement and the title (no monk items, spells or attack bonus). The
+   report to Pema: "You have honoured our legacy and the ways of our ancestors. ..." and the 10 Wheel of Destiny points.
+
+### Getting there and back
+
+- The **enchanted guarded crystal sphere** in Thais' Adventurers' Guild (32203,32303,6) takes you to the Blue Valley; a
+  **guarded crystal sphere** in the valley takes you back to where you came from.
+
+### Look at
+
+- Pema's way to shrines 3-10, her healing line and the four Quest Log texts are ours (the owner's list of lines to
+  confirm).
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U14_15.TheWayOfTheMonk.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `QuestLine` | 49101 | 1 = started |
+| `Missions.TreeFoldPath` | 49107 | 1 = invited (Dawnport), 2 = on the path, 3 = all honoured (report to Pema), 4 = done |
+| `ShrinesCount` | 49102 | 1 = on the path (a Dawnport shrine or Pema), 2 after Guidance ... 10 after Serenity; Eternity leaves 10 and sets the mission to 3; 11 = reported (the engine's 10 Wheel of Destiny points) |
+| `DawnportFirstShrine` ... `DawnportFourthShrine` | 49103 ... 49106 | 1 = that Dawnport shrine honoured |
+
+To try Eternity at once: `QuestLine` 1, `Missions.TreeFoldPath` 2, `ShrinesCount` 10, and level 275. To start over:
+all of them -1.
