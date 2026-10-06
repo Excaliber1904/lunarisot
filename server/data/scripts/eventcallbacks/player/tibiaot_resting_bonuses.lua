@@ -4,8 +4,8 @@
 -- days 2, 3, 5 and 6 are the engine's). Rates as real Tibia: stamina as when logged out, 1 minute per 3 minutes and per
 -- 6 minutes in the bonus hours from 39 h (TibiaWiki "Stamina" oldid 1071529; the numbers of Canary's offline
 -- regeneration, creaturescripts/player/regenerate_stamina.lua); soul as after a kill, the vocation's soul gain ticks
--- (2 minutes, 15 seconds promoted; TibiaWiki "Soul Point" oldid 800424). Canary listed both in the Resting Area tooltip
--- but never gave them.
+-- (2 minutes, 15 seconds promoted: TibiaWiki BR "Soul Points"; TibiaWiki "Soul Point" oldid 800424 says 16 seconds, so
+-- vocations.xml keeps Canary's 15). Canary listed both in the Resting Area tooltip but never gave them.
 if not Player.isInRestingArea then
 	-- an engine without j04 (a rollback): no Resting Areas, no bonus
 	logger.info("[RestingAreas] the engine has no Resting Areas: the stamina and soul bonuses are off")
