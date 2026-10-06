@@ -101,6 +101,12 @@ MoonHunts = {
 		{ id = "lost-souls", list = 4, name = "Lost Souls", kills = 700, creatures = { "lost soul", "flimsy lost soul", "mean lost soul", "freakish lost soul" } },
 		{ id = "spectres", list = 4, name = "Spectres", kills = 600, creatures = { "gazer spectre", "ripper spectre", "burster spectre" } },
 		{ id = "ogres", list = 4, name = "Ogres", kills = 600, creatures = { "ogre rowdy", "ogre ruffian", "ogre sage" } },
+		-- LunarisOT's own (2026-10-05): the catacombs of the Hall of Phases below Drefia (The Almanac of the Dark Orders).
+		-- `requires`: offered and taken only by characters who have entered the crypt once (nobody takes a hunt whose
+		-- ground they cannot reach)
+		{ id = "hall-of-phases", list = 4, name = "Hall of Phases", kills = 700, creatures = { "moonbound werehyaena", "moonbound shaman", "phase keeper", "moonwailer" }, requires = function(player)
+			return Almanac ~= nil and Almanac.hasEntered(player)
+		end, requiresText = "You have not found the Hall of Phases yet." },
 		-- List 5, level 300+
 		-- reachable since 2026-10-01: the boat at the broken bridge north of Ankrahmun, level 250+ (cobra_bastion/actions_boat.lua)
 		{ id = "cobra-bastion", list = 5, name = "Cobra Bastion", kills = 800, creatures = { "cobra assassin", "cobra scout", "cobra vizier" } },
@@ -501,7 +507,7 @@ function MH.available(player)
 		return hunts, resting
 	end
 	for _, hunt in ipairs(MH.hunts) do
-		if level >= hunt.level then
+		if level >= hunt.level and (not hunt.requires or hunt.requires(player)) then
 			local e = s.hunts[hunt.id]
 			if e and e.slot > 0 then
 				-- running
@@ -538,6 +544,9 @@ function MH.take(player, huntId)
 	end
 	if player:getLevel() < hunt.level then
 		return false, string.format("The %s hunt is for level %d and up.", hunt.name, hunt.level)
+	end
+	if hunt.requires and not hunt.requires(player) then
+		return false, hunt.requiresText or "I know no such hunt."
 	end
 	local e = s.hunts[huntId]
 	if e and e.slot > 0 then
@@ -896,15 +905,6 @@ function MH.gmMarks(target, amount, gmName)
 	return true, string.format("%s: %+d Moon Marks (now %s to spend, %s earned, rank %s).", target:getName(), amount, number(s.marks), number(s.earned), MH.ranks[newRank].name)
 end
 
--- ------------------------------------------------------------------------------------------------------ text
-
-function MH.lookText(player, lookDistance)
-	local s = MH.players[player:getGuid()]
-	if not s then
-		return nil
-	end
-	local index = MH.rankIndex(s.earned)
-	if index < 2 then
 --- Moon Marks a quest gives (The Almanac of the Dark Orders: 25 at Suhayla's last reading): to spend and earned, logged
 --- as kind "quest" with the quest's key; a new rank is told and recorded like a claimed one. Returns true when given.
 function MH.addMarks(player, amount, reason)
@@ -926,6 +926,15 @@ function MH.addMarks(player, amount, reason)
 	return true
 end
 
+-- ------------------------------------------------------------------------------------------------------ text
+
+function MH.lookText(player, lookDistance)
+	local s = MH.players[player:getGuid()]
+	if not s then
+		return nil
+	end
+	local index = MH.rankIndex(s.earned)
+	if index < 2 then
 		return nil
 	end
 	local subject = lookDistance == -1 and "You are" or (player:getSex() == PLAYERSEX_FEMALE and "She is" or "He is")

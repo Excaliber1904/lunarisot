@@ -61,7 +61,7 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 | `launch.landing` | 2026-12-12T05:00:00Z | website/plugins/lunaris-site/lib/Landing.php:28 |
 | `launch.statusbar` | 2026-12-12T05:00:00Z | website/templates/tibiacom/config.ini:13 |
 | `launch.founder` | 2026-12-12 00:00 | website/plugins/lunaris-payments/lib/offers.php:30 |
-| `launch.hof` | 2026-12-12 00:00 | server/data/libs/systems/hall_of_fame.lua:33 |
+| `launch.hof` | 2026-12-12 00:00 | server/data/libs/systems/hall_of_fame.lua:34 |
 | `launch.calendar` | 2026-12-12 00:00 | server/data/json/eventscheduler/events.json:4 |
 | `launch.discord` | 1797051600 | deploy/DISCORD.md:370 |
 
@@ -218,14 +218,14 @@ druid, monk.
 
 | Fact | Value | Source |
 |---|---|---|
-| `mh.hunts` | 63 | server/data/libs/systems/moon_hunts.lua:50 |
+| `mh.hunts` | 64 | server/data/libs/systems/moon_hunts.lua:50 |
 | `mh.lists` | 6: level 8, 50, 100, 200, 300, 500 | server/data/libs/systems/moon_hunts.lua:31 |
 | `mh.slots` | 3 | server/data/libs/systems/moon_hunts.lua:21 |
 | `mh.rest` | 20 hours | server/data/libs/systems/moon_hunts.lua:22 |
 | `mh.ranks` | Wanderer 0, Tracker 50, Hunter 200, Moonhunter 500, Night Warden 1,000, Lunar Legend 2,000 | server/data/libs/systems/moon_hunts.lua:39 |
-| `mh.shop` | 5,550 Moon Marks | server/data/libs/systems/moon_hunts.lua:125 |
+| `mh.shop` | 5,550 Moon Marks | server/data/libs/systems/moon_hunts.lua:131 |
 
-Say it like this: "Moon Hunts: Orion the Moonhunter in the Adventurers' Guild sends you on 63 hunts in six lists,
+Say it like this: "Moon Hunts: Orion the Moonhunter in the Adventurers' Guild sends you on 64 hunts in six lists,
 three at a time. Finish one for experience and Moon Marks. Marks raise your hunter rank and buy outfits and mounts no
 coins can buy." The shop is earned only: no gold reward, nothing sold for Lunari.
 
@@ -233,17 +233,17 @@ coins can buy." The shop is earned only: no gold reward, nothing sold for Lunari
 
 | Fact | Value | Source |
 |---|---|---|
-| `hof.levels` | 100, 150, 200, 250, 300, 350, 400, 450, 500, then every 100 | server/data/libs/systems/hall_of_fame.lua:24 |
-| `hof.vocations` | every 100 per vocation | server/data/libs/systems/hall_of_fame.lua:26 |
-| `hof.magic` | 50, 70, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:27 |
-| `hof.skills` | 80, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:28 |
-| `hof.bestiary` | 100, 250, 500, all | server/data/libs/systems/hall_of_fame.lua:30 |
-| `hof.quests` | 10 | server/data/libs/systems/hall_of_fame.lua:36 |
-| `hof.bosses` | 243 (83 nemeses, 99 archfoes, 61 banes) | page /halloffame |
-| `hof.beta` | beta firsts are emptied at the launch | server/data/libs/systems/hall_of_fame.lua:21 |
+| `hof.levels` | 100, 150, 200, 250, 300, 350, 400, 450, 500, then every 100 | server/data/libs/systems/hall_of_fame.lua:25 |
+| `hof.vocations` | every 100 per vocation | server/data/libs/systems/hall_of_fame.lua:27 |
+| `hof.magic` | 50, 70, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:28 |
+| `hof.skills` | 80, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:29 |
+| `hof.bestiary` | 100, 250, 500, all | server/data/libs/systems/hall_of_fame.lua:31 |
+| `hof.quests` | 11 | server/data/libs/systems/hall_of_fame.lua:37 |
+| `hof.bosses` | 244 (83 nemeses, 100 archfoes, 61 banes) | page /halloffame |
+| `hof.beta` | beta firsts are emptied at the launch | server/data/libs/systems/hall_of_fame.lua:22 |
 
-Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 243
-Bosstiary bosses or finish one of ten classic quests. Recognition only: no item, no power. It starts empty at the
+Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 244
+Bosstiary bosses or finish one of ten classic quests or our own The Almanac of the Dark Orders. Recognition only: no item, no power. It starts empty at the
 launch."
 
 ## Events (the first weeks)

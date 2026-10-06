@@ -9,7 +9,9 @@ local AL = { AFT = AFT }
 
 local AS = Storage.LunarisOT.Almanac
 -- the Almanac's keys and the An Ancient Feud keys a test may set (the start needs AF done)
-AL.KEYS = { AS.Questline, AS.Library, AS.Hills, AS.Seal, AS.Ring, AS.BetaInvite, AF.STORAGE.Questline, AF.SHORTCUT, Storage.Quest.U10_80.GrimvaleQuest.Started }
+-- (Rhargu's demand: NPCs moved beside the bot all hear its "hi" and words, so Rhargu may start her food demand while
+-- the bot talks to a Skull next to her, al3n_npcs)
+AL.KEYS = { AS.Questline, AS.Library, AS.Hills, AS.Seal, AS.Ring, AS.BetaInvite, AF.STORAGE.Questline, AF.SHORTCUT, Storage.Quest.U10_80.GrimvaleQuest.Started, AF.STORAGE.RhargusDemand }
 AL.ITEM_AIDS = { 41120, 41121, 41122, 41123, 41124, 41125, 41126 }
 
 --- The bot's quest storages now (to put back with AL.restoreKeys).
@@ -116,6 +118,8 @@ function AL.begin(bot)
 		end
 	end
 	bot:setStorageValue(AF.STORAGE.Questline, AF.STAGE.DONE)
+	-- (An Ancient Feud done means Rhargu got her food: she does not start her demand again)
+	bot:setStorageValue(AF.STORAGE.RhargusDemand, 2)
 	AL.resetAlmanac(bot)
 	return r
 end

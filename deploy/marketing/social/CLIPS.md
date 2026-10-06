@@ -33,16 +33,16 @@ the edit, not the TikTok download).
 
 - **Hook:** the Server Log line "is the first to reach level 100" and the fireworks.
 - **Show:** the website's Hall of Fame page with the name.
-- **On screen:** "The first to every level mark, 243 bosses and ten classic quests" / "Stays there for good".
+- **On screen:** "The first to every level mark, 244 bosses and ten classic quests" / "Stays there for good".
 - **When:** after the launch (beta firsts say "(beta)" and are emptied at the launch).
 - **Caption:** `First to level 100 on LunarisOT. Who takes the first boss?`
 
-## 4. 63 Hunts, One Moonhunter
+## 4. 64 Hunts, One Moonhunter
 
 - **Hook:** the Crimson Fang mount turning in place.
 - **Show:** Orion's window, picking a hunt, the kill counter, "claim", the Moon Marks, the rank going up.
-- **On screen:** "Moon Hunts: 63 hunts" / "Moon Marks buy outfits and mounts no coins can buy".
-- **Caption:** `Orion the Moonhunter has 63 hunts for you. The shop takes Moon Marks only.`
+- **On screen:** "Moon Hunts: 64 hunts" / "Moon Marks buy outfits and mounts no coins can buy".
+- **Caption:** `Orion the Moonhunter has 64 hunts for you. The shop takes Moon Marks only.`
 
 ## 5. The Full Moon
 

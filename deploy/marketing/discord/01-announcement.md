@@ -33,8 +33,8 @@ We open <t:1797051600:F> (<t:1797051600:R>).
 
 ```
 ## What Waits for You
-- **Moon Hunts:** Orion the Moonhunter sends you on 63 hunts. Earn Moon Marks for outfits and mounts no coins can buy.
-- **Hall of Fame:** be the first to a level, one of 243 bosses or a classic quest, and stay there for good.
+- **Moon Hunts:** Orion the Moonhunter sends you on 64 hunts. Earn Moon Marks for outfits and mounts no coins can buy.
+- **Hall of Fame:** be the first to a level, one of 244 bosses or a classic quest, and stay there for good.
 - **Events:** Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January, the Full Moon every month.
 - **Livestreams:** from level 200, stream in the game with !livestream on: +5% experience while you stream without a password.
 

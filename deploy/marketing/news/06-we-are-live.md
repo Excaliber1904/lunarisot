@@ -26,6 +26,6 @@ LunarisOT is open! Make your account, download a client and log in with your e-m
 
 ### The Hall of Fame
 
-The first to level 100, to each of 243 bosses and to ten classic quests stay there for good: [website]/halloffame
+The first to level 100, to each of 244 bosses and to ten classic quests stay there for good: [website]/halloffame
 
 Questions? Our Discord: [invite]. Account and payments: [support e-mail]

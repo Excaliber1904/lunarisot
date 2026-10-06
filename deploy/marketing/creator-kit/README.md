@@ -12,8 +12,8 @@ launch (owner, D-L6: decided after the first month), so this kit promises none.
 - **Rates:** experience x50 (levels 1-8), x80 (9-50), then lower by level down to x1 from level 1401, +50% up to
   level 50; skills and magic level x10 at the start, down to x2; loot x1.
 - **Free premium for everyone.** VIP adds comfort, looks and +10% experience. Loyalty comes with time, never sold.
-- **Moon Hunts:** Orion the Moonhunter, 63 hunts, Moon Marks, an earned-only shop.
-- **The Hall of Fame:** the first to every level mark, 243 bosses and ten classic quests stay there for good.
+- **Moon Hunts:** Orion the Moonhunter, 64 hunts, Moon Marks, an earned-only shop.
+- **The Hall of Fame:** the first to every level mark, 244 bosses and ten classic quests stay there for good.
 - **Two clients, one account:** the Lunaris Client (our official client and the recommended one: its own Wheel of
   Destiny, a Helper that attacks monsters only while you play) and the Standard Client (the Classic
   Experience: the regular 15.11 client).

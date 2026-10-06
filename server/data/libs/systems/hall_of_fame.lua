@@ -45,8 +45,7 @@ HallOfFame = {
 		{ key = "new-frontier", title = "The New Frontier", storage = Storage.Quest.U8_54.TheNewFrontier.Mission10[1], value = 2, done = "complete The New Frontier" },
 		{ key = "postman", title = "Grand Postman", storage = Storage.Quest.U7_24.ThePostmanMissions.Rank, value = 5, done = "become a Grand Postman" },
 		{ key = "arena-warlord", title = "Svargrond Arena: Warlord", storage = Storage.Quest.U8_0.BarbarianArena.QuestLogWarlord, value = 2, done = "win the Svargrond Arena on Warlord" },
-		-- LunarisOT's own (2026-10-05): stage 12 is the Quest Log's completion (Domizian's epilogue; data-otservbr-global/lib/quests/almanac.lua)
-		{ key = "almanac", title = "The Almanac of the Dark Orders", storage = Storage.LunarisOT.Almanac.Questline, value = 12, done = "complete The Almanac of the Dark Orders" },
+		{ key = "almanac", title = "The Almanac of the Dark Orders", storage = Storage.LunarisOT.Almanac.Questline, value = 12, done = "complete The Almanac of the Dark Orders" }, -- LunarisOT's own (2026-10-05): stage 12 = the Quest Log's completion, Domizian's epilogue (lib/quests/almanac.lua)
 	},
 	eliteHunter = { storage = Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank, value = 7 },
 	SKILLS = {

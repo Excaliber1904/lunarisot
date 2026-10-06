@@ -13,7 +13,7 @@ by hand on the day.
 | 3 | Tue 10 Nov | Guide: the Lunaris Client's Helper, what it does and never does | 4-6 min | The Lunaris Client and Its Helper |
 | 4 | Sat 14 Nov | Short: the beta is open, how to join | 20 s | The LunarisOT Beta Is Open |
 | 5 | Tue 17 Nov | Guide: Orion, the lists, Moon Marks, the ranks and the shop | 3-4 min | Moon Hunts Explained |
-| 6 | Sat 21 Nov | Short: CLIPS.md idea 4 (Moon Hunts) | 20 s | 63 Hunts, One Moonhunter |
+| 6 | Sat 21 Nov | Short: CLIPS.md idea 4 (Moon Hunts) | 20 s | 64 Hunts, One Moonhunter |
 | 7 | Sat 28 Nov | The trailer (`TRAILER.md`) | 90 s | LunarisOT: Official Trailer |
 | 8 | Fri 4 Dec | Short: the stress-test weekend is open | 20 s | Stress-Test Weekend: Everyone Welcome |
 | 9 | Wed 9 Dec | Explainer: free premium, VIP, Founder Packs, what is never sold | 3 min | A Fair Shop: What VIP and Founder Packs Give |
@@ -38,7 +38,7 @@ descriptions need YouTube's "advanced features" (a channel history or ID check):
 |---|---|---|
 | 1 | Tue 3 Nov | 1. The Rates in 10 Seconds |
 | 2 | Thu 5 Nov | 10. Fair Shop, Explained |
-| 3 | Sat 7 Nov | 4. 63 Hunts, One Moonhunter |
+| 3 | Sat 7 Nov | 4. 64 Hunts, One Moonhunter |
 | 4 | Tue 10 Nov | 2. The Helper Heals: You Play |
 | 5 | Thu 12 Nov | 6. Two Clients, One Character |
 | 6 | Sat 14 Nov | The beta is open (a 15 s cut of YouTube video 4): caption below |
@@ -60,7 +60,7 @@ Ten posts, the first three as one row on the profile grid.
 | 1 | Picture | `../banners/png/lunarisot-youtube-2560x1440.png` cropped square | `LunarisOT: the real map, Optional PvP, client 15.11. Real map. Fair play. No wipes.` |
 | 2 | Carousel | The rates: the experience table, skills, loot, blessings (one card each) | `Every rate and rule, in one place: link in our profile.` |
 | 3 | Reel | CLIPS 1 | as in CLIPS.md |
-| 4 | Carousel | Moon Hunts: Orion, the lists, the ranks, the shop | `63 hunts. An earned-only shop.` |
+| 4 | Carousel | Moon Hunts: Orion, the lists, the ranks, the shop | `64 hunts. An earned-only shop.` |
 | 5 | Reel | CLIPS 2 | as in CLIPS.md |
 | 6 | Carousel | The Hall of Fame: levels, bosses, quests, "recognition only" | `Be the first. Stay there for good.` |
 | 7 | Reel | CLIPS 5 | as in CLIPS.md |
@@ -74,8 +74,8 @@ Hashtags as in `CLIPS.md`. Story highlights: Events, Moon Hunts, Hall of Fame, H
 
 1. (pinned) `LunarisOT: an Optional PvP world on the real map, client 15.11. English-speaking, hosted in the US. Real map. Fair play. No wipes. [website]`
 2. `Experience x50 → x80 → … → x1 by level, +50% up to level 50. Skills x10 down to x2. Loot x1. Free premium for everyone. Every rate: [website]/server-info`
-3. `Moon Hunts: Orion the Moonhunter sends you on 63 hunts. Moon Marks buy outfits and mounts no coins can buy. [website]/moonhunts`
-4. `The Hall of Fame keeps the first to every level mark, 243 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
+3. `Moon Hunts: Orion the Moonhunter sends you on 64 hunts. Moon Marks buy outfits and mounts no coins can buy. [website]/moonhunts`
+4. `The Hall of Fame keeps the first to every level mark, 244 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
 5. `Two clients, one account: the Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play, and the Standard Client for the classic experience. [website]/downloads`
 6. `Bots and cavebots are banned. Up to 2 characters online per person, each played by you. The rules: [website]/rules`
 7. `Premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing. Loyalty comes with time and is never sold. [website]/vip`

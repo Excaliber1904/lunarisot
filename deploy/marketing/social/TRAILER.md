@@ -58,7 +58,7 @@ LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: an Optional Pv
 
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50
 - Premium free for everyone; VIP adds comfort, looks and +10% experience
-- Moon Hunts: 63 hunts, an earned-only shop
+- Moon Hunts: 64 hunts, an earned-only shop
 - The Hall of Fame: be the first, stay there for good
 - The Lunaris Client, our official client, with its own Wheel of Destiny
 - No wipes after the launch

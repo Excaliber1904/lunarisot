@@ -229,7 +229,6 @@ teleport-bad-dest	item=1949 @33744,31065,8 (annual_events/winterlight_solstice/i
 teleport-bad-dest	item=34111 @33966,32129,8	LAUNCH-PLAN Quests finding (4)	magic forcefield (34111) at 33966,32129,8 on the main map leads to 32682,32465,3 (missing)
 teleport-bad-dest	item=34111 @33979,32055,8	LAUNCH-PLAN Quests finding (4)	magic forcefield (34111) at 33979,32055,8 on the main map leads to 34006,32243,7 (missing)
 unhandled-map-id	aid 248xx (3 items, no quest script nearby)	LAUNCH-PLAN Quests finding (4)	3 map items with aid 248xx ids nothing handles (1 moon flowers (3654), 1 grass (6218), 1 grass (4541)), e.g. 32348,31691,7; 32692,31724,7; 33135,32652,7
-unhandled-map-id	aid 411xx (107 items, no quest script nearby)	register: The Almanac of the Dark Orders (C3)	The Hall of Phases' map objects (C2 map, 2026-10-05: aids 41105-41133, deploy/quests/almanac-map-notes.md section 5); C3 writes their scripts
 unhandled-map-id	aid 480xx (7 items, no quest script nearby)	LAUNCH-PLAN Quests finding (4)	7 map items with aid 480xx ids nothing handles (7 ? (44756)), e.g. 33260,31406,15; 33265,31406,15; 33270,31406,15; 33257,31408,15
 unhandled-map-id	aid 500xx (148 items, no quest script nearby)	LAUNCH-PLAN Quests finding (4)	Rookgaard's removed 8.2 tutorial floor (aids 50058-50999, inert: no tutorial in 15.11); batch P0-A1 decides to keep or clear them
 unhandled-map-id	aid 509xx (4 items, no quest script nearby)	LAUNCH-PLAN Quests finding (4)	Rookgaard's removed 8.2 tutorial (aids 509xx on the Academy's wooden floor, inert); batch P0-A1 decides

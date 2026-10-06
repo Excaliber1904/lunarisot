@@ -41,7 +41,7 @@ LunarisOT is looking for testers before our launch on Saturday 12 December 2026.
 - The real map, Optional PvP, English-speaking, hosted in the US (East).
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50; skills and magic x10 down to x2; loot x1.
 - Premium free for everyone. VIP adds comfort, looks and +10% experience.
-- Moon Hunts (63 hunts, an earned-only shop), a Hall of Fame for the first to every boss and level mark.
+- Moon Hunts (64 hunts, an earned-only shop), a Hall of Fame for the first to every boss and level mark.
 - Two clients: the Lunaris Client (our official client and the recommended one, with its own Wheel of Destiny and a Helper that attacks only while you play) and the Standard Client (Classic Experience).
 
 [b]What to test[/b]
@@ -92,8 +92,8 @@ LunarisOT is a fan-made server, not affiliated with CipSoft GmbH.
 - Server save every day at 06:00 US Eastern
 
 [b]What waits for you[/b]
-- [b]Moon Hunts:[/b] Orion the Moonhunter sends you on 63 hunts in six lists. Moon Marks raise your hunter rank and buy outfits and mounts no coins can buy.
-- [b]Hall of Fame:[/b] the first to every level mark, each of 243 bosses and ten classic quests stay there for good. It starts empty at the launch.
+- [b]Moon Hunts:[/b] Orion the Moonhunter sends you on 64 hunts in six lists. Moon Marks raise your hunter rank and buy outfits and mounts no coins can buy.
+- [b]Hall of Fame:[/b] the first to every level mark, each of 244 bosses and ten classic quests stay there for good. It starts empty at the launch.
 - [b]Events:[/b] the Full Moon at the launch, Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January.
 - [b]Livestreams:[/b] from level 200, stream in the game with !livestream on: +5% experience without a password.
 - [b]Two clients, one account:[/b] the Lunaris Client (our official client and the recommended one: its own Wheel of Destiny and a Helper) and the Standard Client (Classic Experience: the regular 15.11 client).
