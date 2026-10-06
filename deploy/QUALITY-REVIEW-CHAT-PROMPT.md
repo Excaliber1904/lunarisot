@@ -70,13 +70,16 @@ The standards (section 6 has the checklist) come down to six properties:
 
 ## 2. The rule above all: no conflicts
 
+0. **`CLAUDE.md`** (loaded by every chat; owner decision D85) holds the team rules. This section adds the night's own,
+   stricter ones. Add your row to `deploy/TEAM-BOARD.md` at the start, and keep it current.
 1. **The ownership map, at the start and again every hour:**
-   - `ListAgents`; for every busy chat, find its prompt file in `deploy/` or `deploy/quest-chats/` and note its scope.
+   - `ListAgents` and `deploy/TEAM-BOARD.md`; for every busy chat, find its prompt file in `deploy/` or
+     `deploy/quest-chats/` and note its scope.
    - Every file in `git status --short` belongs to another chat, unless you created it.
    - Every file another chat committed in the last 6 hours (`git log --since="6 hours ago" --name-only`) is theirs
      for tonight, unless that chat tells you it is done with it.
    - Write the map into your report's appendix: chat, scope, files and folders.
-   - On 2026-10-06 at 00:30-01:00 the busy chats were the ones below, plus three sessions named only `tibiaot-62`,
+   - On 2026-10-06 at 00:30-00:55 the busy chats were the ones below, plus three sessions named only `tibiaot-62`,
      `tibiaot-72` and `tibiaot-95` (ask them their scope):
      - the C3 Almanac build: `data/libs/systems/hall_of_fame.lua`, `moon_hunts.lua`,
        `data/scripts/systems/reward_chest.lua`, `items.xml`, the Almanac's quest files and maps, tests `al*`;
@@ -136,6 +139,8 @@ The standards (section 6 has the checklist) come down to six properties:
    the morning report (I'm asleep; memory `owner-reminders`).
 2. `ListAgents`, the ownership map, and the messages (section 2).
 3. **Read:**
+   - `CLAUDE.md` (the rules every chat follows), `deploy/QUALITY-STANDARDS.md`, `deploy/LESSONS.md` and
+     `deploy/TEAM-BOARD.md`;
    - memory: MEMORY.md, then `tibiaot-project-basics`, `canary-engine-pitfalls`, `quest-bot-testing`,
      `outside-ai-review` (the lessons: race tests, the waits), `website-admin-roles`, `track-unfixed-findings`,
      `delegated-decisions`, `owner-engine-side-project`, `data-pages-must-add-up`, `security-enables-features`,
@@ -148,7 +153,7 @@ The standards (section 6 has the checklist) come down to six properties:
      GET state changes, unescaped output;
    - `deploy/quest-chats/README.md` sections 1-2 and `BATCH-RULES.md`, so you know how the quest chats work and avoid
      them;
-   - section 9 of this prompt: what the research found on 2026-10-06, 00:15-00:55.
+   - section 9 of this prompt: what the research found on 2026-10-06, 00:15-00:40.
 4. `git log --oneline -40` and `git status`.
 
 ## 4. The work, in order
@@ -330,8 +335,14 @@ For every finding write down:
      - the static checks of Part A, on the files changed since a given commit, or all with `-All`;
      - the website suites that need no bot and no game server (section 9.1);
      - the crawl.
+   - Two checks from `deploy/LESSONS.md`:
+     - every file in `deploy/server-overrides` equals its `server/` copy (L12; they were byte-identical on 6 Oct);
+     - every test file in `deploy/tests` is named by a runner, or listed as known (L06; a warning, not a failure, until
+       R1's grouping is in).
    - It compares against a **known-failures file** (`deploy/tests/quality-gate-known.txt`, one line per known failure
      with its tracker reference), so an old failure doesn't hide a new one. A new failure exits 1.
+   - Add its command to `CLAUDE.md` section 5 (replace "once it exists"). That is your line in a shared file: stage it
+     alone.
    - It never starts a server, never logs a character in, never uses a bot, never writes outside `logs\`.
    - It writes `logs\quality-gate-<stamp>.txt`.
    - Prove it: seed a failure (a syntax error in a scratch copy, a test made to fail), see it caught, take it out.
@@ -339,10 +350,15 @@ For every finding write down:
    - a config for our overrides: LuaJIT, Canary's globals (find a clean source for the list: Canary's generated Lua API
      documentation, or the `luaRegister` names in `server/src` read only), unused-argument noise off;
    - a baseline file of today's warnings, so `quality-gate.ps1` reports only new ones.
-3. **`deploy/QUALITY-STANDARDS.md`:** section 6 as a short checklist every chat can follow, with the race-test method
-   (memory `outside-ai-review`) and the test-hygiene rules.
-   - A pointer to it in memory (`tibiaot-project-basics`).
-   - Send the quest chats a message proposing a line in `deploy/quest-chats/BATCH-RULES.md` (theirs).
+3. **The rules and the lessons already exist.** They were written on 2026-10-06 at the owner's request (D85):
+   `CLAUDE.md`, `deploy/QUALITY-STANDARDS.md`, `deploy/LESSONS.md` (L01-L19).
+   - Extend them; don't rewrite them. Add `quality-gate.ps1`'s use and the luacheck baseline to
+     `QUALITY-STANDARDS.md` section 5.
+   - Add a lesson (with its sweep) for each mistake of ours you find tonight, and update the statuses of L01-L19.
+   - Check the last 48 hours of commits against the lesson classes. A repeat gets a "Seen again" line and a stronger
+     prevention.
+   - Send the quest chats a message proposing a line in `deploy/quest-chats/BATCH-RULES.md` (theirs) that points to
+     `CLAUDE.md` section 4.
 4. **Tests that no runner calls** (227 of 427 Lua tests: the 2026-09-28 audit set q1001-q3024, map0xx, mon0xx, looks1-5,
    cmd1-3, most p1-p4, the j and p0e2 engine tests):
    - write a grouping (which runner each belongs in, how long it takes, which server) as a proposal for R1, the beta
@@ -370,7 +386,11 @@ For every finding write down:
    - stale rows: section 9.3 lists rows that are done but not struck through. Strike an item only when you can name its
      commit, and only in rows of chats that are not busy.
 4. **Memory:** the quality gate, the standards, and any lesson a later chat must know.
-5. Leave the working tree clean of your own changes: everything committed or deliberately left out and reported.
+5. **The team board:**
+   - move your row to "Finished";
+   - remove "Finished" rows older than 7 days (D85; the session log keeps them);
+   - tell the owner about any Active row that looks stale; don't delete it.
+6. Leave the working tree clean of your own changes: everything committed or deliberately left out and reported.
 
 ## 5. How to fix (the house rules)
 
@@ -402,6 +422,8 @@ For every finding write down:
 - **C++ and the client:** findings only, never edits.
 
 ## 6. The standards: the review checklist
+
+The full rules are `CLAUDE.md` sections 3-5 and `deploy/QUALITY-STANDARDS.md`. Below is the review's short form.
 
 **Lua (our datapack):**
 
@@ -484,11 +506,12 @@ For every finding write down:
 
 - Parts A to G are worked through. A part cut short is written down in the report's queue.
 - Every fix has its test, its PATCHES row and its commit; every finding is in the tracker with its owner.
-- `quality-gate.ps1` and `deploy/QUALITY-STANDARDS.md` exist and are proven.
+- `quality-gate.ps1` exists and is proven, and `CLAUDE.md` names it. `deploy/QUALITY-STANDARDS.md` and
+  `deploy/LESSONS.md` are updated with the night's findings.
 - The final pass's numbers are no worse than the baseline's.
 - The report, the tracker and the memory are written, and the working tree is clean of your changes.
 
-## 9. Research seeds (2026-10-06, 00:15-00:55, read only)
+## 9. Research seeds (2026-10-06, 00:15-00:40, read only)
 
 Check each against the code before acting: chats change things every hour.
 
@@ -585,7 +608,7 @@ Check each against the code before acting: chats change things every hour.
   - "Open PvP" on the character list;
   - the titles re-stamped at login: i01.
 
-### 9.4 Our own Lua: the static scan (verified against the code at 00:50)
+### 9.4 Our own Lua: the static scan (verified against the code at 00:40)
 
 `deploy/server-overrides` and `server/` were byte-identical. Ranked; "claimed" means a busy chat changed the file in the
 last 6 hours.
@@ -611,8 +634,8 @@ last 6 hours.
    - **Safe as they are:**
      - `anti_bot.lua:401-405`: an upsert that adds, so the order doesn't matter;
      - the insert-only logs: `lunaris_gold_transfers`, `lunaris_hunts_log`, `lunaris_hof_marks`.
-   - **The rule:** goes into section 6 and `QUALITY-STANDARDS.md` (Part F).
-2. **Hall of Fame kill ids can repeat** (`hall_of_fame.lua:306-309`; C3's, claimed; already messaged to C3 at 00:55):
+   - **The rule:** already in `CLAUDE.md` section 3, `QUALITY-STANDARDS.md` 2.1 and lesson L01.
+2. **Hall of Fame kill ids can repeat** (`hall_of_fame.lua:306-309`; C3's, claimed; messaged to C3 at 00:39):
    - `HOF.load()` sets `nextKillId = MAX(id)+1` from the database, at start-up and after every website void or undo
      (`HOF.poll`, 316-328).
    - If a boss kill's async INSERT (620) hasn't landed yet, the number is out of date and the next kill gets the same id.

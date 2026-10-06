@@ -1,0 +1,200 @@
+# Quality standards: the checklist, with our examples and the tests that prove them
+
+Written 2026-10-06 at the owner's request ("We need to be thorough and clean with our code to ensure stability and
+functionality across the board"). `CLAUDE.md` at the repository root has the rules, and every chat loads it. This file
+explains each rule with an example from our own code, and shows how to prove it with a test. `deploy/LESSONS.md` holds
+the mistakes behind the rules. The quality review nights (`deploy/QUALITY-REVIEW-CHAT-PROMPT.md`) extend this file;
+any chat may add a rule here, with the lesson that taught it.
+
+## 1. Severity
+
+| Severity | Meaning | Examples |
+|---|---|---|
+| **Critical** | Money, accounts, duplication of items or gold, data loss | the website wrote a whole row back and returned old bank gold (L02); Marks lost or regained (L01) |
+| **High** | Crash, exploit, privacy leak | a hang from an endless loop; a key or password in a log |
+| **Medium** | Wrong behaviour players notice | boss loot missing for part of a team; a ranking that doesn't add up |
+| **Low** | Hardening, noise, cost at scale | `[error]` lines on normal actions; one query too many per login |
+
+Critical and High changes get the adversarial review (section 4.2) before they are committed.
+
+## 2. The checklist
+
+### 2.1 Money, items, progress, accounts
+
+| Rule | Right (our code) | Wrong (what happened) |
+|---|---|---|
+| Money and its "paid"/"done" flag change in one statement or one save | `founder.lua`'s delivery: one UPDATE over several tables (`JOIN accounts`, `LEFT JOIN lunaris_payments`) | `tibiaot_house_upkeep.lua` takes the rent from the bank in SQL, but keeps "paid until" in the global key-value store, which reaches the database only at the hourly save: a crash in between charges again (L05) |
+| Balances change with relative SQL | engine diff h01: `coins = coins + ?`; `vip.lua`'s `addVipDaysBought`: `vip_days_bought = vip_days_bought + %d` | Canary's own `Account::addCoins` read the balance and wrote it back, losing a website purchase made in between (L04) |
+| Check-then-act in one step | `tibiaot_take_reset_code()`: `UPDATE accounts SET email_code = '' WHERE id = ? AND BINARY email_code = ? AND email_code_time >= ?`, then the row count; `CreateCharacter.php`: `GET_LOCK('tibiaot_create_character_<id>', 10)` around the count and the insert | five website pages read, checked, then wrote in separate steps (L03) |
+| Write only what changed | `OTS_Account`/`OTS_Player` `saveChanged()` (ab9ae2ed); the admin editors' `tibiaot_row` fingerprint (c369ae3f) | accepting a guild invite while logging out wrote the old bank balance back (L02) |
+| Async writes only where order doesn't matter | `anti_bot.lua` `AntiBot.flush`: an upsert that adds (`hunt_minutes + VALUES(hunt_minutes)`); `lunaris_gold_transfers`: insert only | `MH.savePlayer` upserted absolute totals async; the economy snapshot runs DELETE, then INSERT, async (L01) |
+| In-memory counters never go backwards | `HOF.nextKillId = math.max(HOF.nextKillId, MAX(id) + 1)` (the fix proposed to C3) | `HOF.load()` reset the counter from the database while a kill's insert was still pending: ids repeat (L01's sweep) |
+
+### 2.2 Lua (the datapack)
+
+- **Nil checks.** `reward_chest.lua:95` (upstream) calls `Game.getOfflinePlayer(con.guid)` and uses the result
+  unchecked: one character that can't be loaded stops the loot for the rest of the team. Write `local p =
+  con.player or Game.getOfflinePlayer(con.guid)`, then `if p then ... end`.
+- **Objects across `addEvent`.** Pass ids: `addEvent(function(pid) local p = Player(pid) if not p then return end ...
+  end, 1000, player:getId())`.
+- **Locals before use.** In `death.lua`, `handleGuildWar` (line 95) calls helpers declared at 116-133: at call time
+  they are nil globals (L18). Declare helpers first; luacheck reports this as an undefined global.
+- **`a and b or c`.** If `b` can be false or nil, `c` runs anyway (L16). Use `if ... then ... else ... end`.
+- **Hot paths.** No query in `onThink`, per step, per kill or per hit. In a tick over every player, one batched query
+  (`WHERE id IN (...)`, batches of 500), not one per player (L14: the VIP sync).
+- **Ticks over many players.** `pcall` each player's work and log a failure once. One bad player must not stop the pass
+  for everyone (the anti-bot tick).
+- **Bounded tables.** A table keyed by player is emptied at logout (a logout event) or limited.
+- **SQL input.** Numbers through `%d`; text only through `db.escapeString(x)`, which adds the quotes:
+  `VALUES (%s)`, never `VALUES ('%s')` (`death.lua:130` quotes it twice).
+- **Names are unique.** For CreatureEvent and Action names, the first registered wins and a second one is dropped
+  silently. Script load order is alphabetical on Windows and undefined on Linux, so two files must never define the
+  same global.
+- **Logs.** `[error]` only for real errors. A normal player action (a name check, a refused purchase) logs nothing.
+  Every system logs one `[info]` line at start-up with its key numbers.
+
+### 2.3 PHP (the website)
+
+- **Input:** `$country = isset($_POST['country']) && is_string($_POST['country']) ? $_POST['country'] : '';`. Never
+  read a key before checking it (the 70 warnings of `account/create.php:89`).
+- **State changes:** POST with `csrfProtect()`; a GET changes nothing (`admin/tools/reload_data.php` answers a GET with
+  405 now).
+- **Output:** Twig escapes by default; inside an attribute use `|e('html_attr')`; in PHP use `escapeHtml()`.
+- **Lists:** no query per row; what changes rarely goes through `Cache::remember` with a time limit.
+- **Tests on pages:** check the page's text, its status code, and that `logs\website.log` gained no line.
+
+### 2.4 Database
+
+- **Schema:** idempotent (`ADD COLUMN IF NOT EXISTS`, as in `vip.lua:48`), in the bootstrap and in the code that
+  needs it. A change that reaches the VPS only by hand will be forgotten.
+- **Indexes:** every WHERE or JOIN on a hot path has one. Check with `EXPLAIN`: no full scan of a table that grows.
+- **Retention:** every log or history table has a rule (`economy.lua` keeps holders `keepHolderDays`), pruned counting
+  from the real day (L15).
+
+### 2.5 Scripts and ops
+
+- PowerShell: `$ErrorActionPreference = 'Stop'`; bash: `set -euo pipefail`; shellcheck clean.
+- A script can run twice safely.
+- **Logs:** dated files or append with a size cap, never overwritten (L13).
+- **Start order:** wait for MariaDB before Canary; the VPS units have `Requires=`/`After=`.
+- **Processes:** pick them by full path (`$_.Path -eq "$R\server\canary.exe"`), never `Get-Process canary` alone.
+
+### 2.6 C++ (engine and client, D65): what a review checks
+
+- Locks are always taken in one order. A transaction's statements can't be interleaved by another thread (j01).
+- Async database tasks have no order (`DatabaseTasks`, L01).
+- Every lookup is null-checked.
+- The work at logout and at the save is bounded.
+- Saves stay compatible with the database and the 15.11 clients. Every fix has a test and a rollback.
+
+## 3. Test methods
+
+### 3.1 Fail on the old code
+
+1. Copy your changed file aside.
+2. `tools\git\cmd\git.exe checkout HEAD -- <file>`.
+3. Run the test: it must fail, for the reason the fix addresses.
+4. Put your file back, and check `git diff --stat` shows only your change.
+5. Run the test again: it passes.
+
+For a datapack file, restore both copies (`server/` and `deploy/server-overrides/`), and remember that a running server
+keeps the old code until it reloads.
+
+### 3.2 Standalone Lua with LuaJIT (no server)
+
+- Load the file with stand-in tables for what it touches (`db`, `Result`, `Player`, `Game`, `logger`), run its
+  functions, and check the results.
+- `deploy/tests/p5_name_rules_game.php` runs a game file under LuaJIT from PHP and compares thousands of answers.
+  `deploy/tests/p4_forge_dust_party.lua` uses stand-in tables for party rules.
+- **Query counts:** the stand-in `db.storeQuery` counts its calls (the VIP sync must make one call, not one per
+  player).
+- **Async order:** the stand-in `db.asyncQuery` queues the queries, and the test runs the queue in reverse. Code that
+  depends on order fails this; chained callbacks pass.
+
+### 3.3 Server tests (`deploy/tests/run.ps1`)
+
+- **Running:** one test per call when it uses a bot (they share Bot Tester 1). Always end with `t.done()`: one test
+  that never ends blocks every later one. Never pipe or redirect `run.ps1`: Canary inherits the pipe and the caller
+  hangs.
+- **Before and after:** record the bot with `tools\php\php.exe deploy\tests\bot_snapshot.php save <file.json> ["Bot
+  Tester 1"]`, and check it with `compare` at the end: exit 1 means something changed that shouldn't have.
+- **The rules:** `deploy/quest-chats/BATCH-RULES.md` (sharing the server, the bot, restarts) and memory
+  `quest-bot-testing`.
+
+### 3.4 Races on the website
+
+A second database connection holds the row in an open transaction (`BEGIN; UPDATE ...`, uncommitted). The real page
+request is then started, and the test waits until `information_schema.PROCESSLIST` shows the page's **own** statement
+waiting (match its start, ignoring case: Canary runs `UPDATE accounts` and `UPDATE players` too). Then the second
+connection commits or rolls back, and the test checks the result. Example: `deploy/tests/p5_astra03_r3.php`. The PHP
+built-in server handles one request at a time, so the "other request" is always a database connection.
+
+### 3.5 Races between the game and the website
+
+`deploy/tests/p2_coins_one_step_locker.php` holds the row from PHP while the game acts, and a signal table tells each
+side when to move.
+
+### 3.6 Crashes between two steps
+
+`deploy/tests/j02_crash.ps1` runs on server 2 only. It kills `canary.exe` by its full path at the moment between two
+steps, starts it again, and checks what survived. Use it for anything that must never be paid twice or lost.
+
+### 3.7 The log check after a server test
+
+Note the time before the test. Afterwards, read `logs\canary-*.log` from that time (Canary writes dates as
+YYYY-DD-MM). Any new `[error]` or Lua script error fails the run, even when every check passed.
+
+### 3.8 Query counts and timing
+
+- **Website:** a Super Admin page view ends with MyAAC's `<!-- Queries done: N -->`. The tests log in as a bot account
+  with raised web flags and put them back in a shutdown function (`deploy/tests/p5_astra03.php`).
+- **Lua:** count `db` calls with stand-ins (3.2), and time a call with `os.clock()`: `systemTime()` doesn't move
+  within one call.
+
+## 4. Review
+
+### 4.1 Your own diff, every time
+
+Read `git diff` line by line against `CLAUDE.md` section 3, and check:
+
+- debug code is gone, and the comments say what the code does;
+- both datapack copies are in, with the PATCHES row;
+- no line-ending churn (`git diff --stat` shows only the lines you meant to change).
+
+### 4.2 The adversarial review (Critical and High)
+
+Before you commit a change that moves money, items, progress or account data, or touches logins, saves or the engine,
+give a reviewer subagent the diff and this brief:
+
+```text
+Review this LunarisOT change (diff below). Using CLAUDE.md section 3 and deploy/QUALITY-STANDARDS.md section 2, try to
+break it: item or gold duplication, two requests at once (two tabs, the website and the game together), a crash or
+restart between two steps, a player who logs out, relogs or dies midway, nil or missing objects, wrong or hostile
+input, async writes in the wrong order, a hot path made slower. For each problem: file:line, the exact sequence that
+triggers it, the severity (Critical/High/Medium/Low), the smallest fix. Report only what you can show from the code.
+```
+
+Check each finding yourself before acting on it (the wheel review used reviewers plus skeptics: 45 of 48 findings held
+up). Fix what is real, or record it in `deploy/LAUNCH-PLAN.md`.
+
+### 4.3 Outside reviews
+
+Astra (ChatGPT) reviews read-only zips; a Claude chat checks every claim (memory `outside-ai-review`,
+`deploy/review-pack/VERIFY-CHAT-PROMPT.md`).
+
+## 5. Where each test is registered
+
+A test that no runner calls stops protecting us: register it in the same commit.
+
+- **Quest tests:** the `$Quests` table in `deploy/tests/quest-regression.ps1`.
+- **NPC tests:** `deploy/tests/npc-regression.ps1`.
+- **Other server tests:** `deploy/tests/*.lua`, run by name with `deploy/tests/run.ps1`. Add them to the runner of their
+  area.
+- **Website suites:** `deploy/tests/*.php`. There is no single runner yet: the quality review night's
+  `scripts/quality-gate.ps1` will list them.
+- **Client suites:** `deploy/ltc/` (the client chats).
+- **Static checks:**
+  - `tools\php\php.exe tools\storage-check.php ...` and `tools\quest-audit\quest-audit.php` (memory
+    `tibiaot-project-basics`);
+  - `tools\luacheck\luacheck.exe`;
+  - `tools\shellcheck\shellcheck.exe`.

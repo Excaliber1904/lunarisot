@@ -3,6 +3,8 @@
 /*
 !/.gitignore
 !/README.md
+# the rules every Claude chat in this repo loads (owner decision D85, 2026-10-06)
+!/CLAUDE.md
 !/*.bat
 !/scripts/
 !/setup/
