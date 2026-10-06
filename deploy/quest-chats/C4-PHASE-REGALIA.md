@@ -88,7 +88,8 @@ player immersion and Tibia identity. At every 🛑 ask me with AskUserQuestion: 
    piece is traded, and the perk text must still show: if an item's own description replaces the type's, write both, or
    add the line in `playerOnLook`); a server-wide line and our Discord feed; the ledger log (when, who, which piece and
    number, team size, full moon). Suhayla's keyword "regalia" tells the player their current chance in plain numbers
-   (with C3: her NPC file is C3's). Test `pr8_drop` (the hook called without a real kill, as C3's `al7c_reward_rule`:
+   (C3's rule, 2026-10-06: while C3 runs, ask it first; once C3 is done, edit her file directly and run `n3_almanac`
+   and `al2_reading` afterwards). Test `pr8_drop` (the hook called without a real kill, as C3's `al7c_reward_rule`:
    the share rule, growth, cap, reset, full moon, no multipliers, the 26 pieces equally often over many rolls, the Look
    line, the announcement and the log).
 4. **The items** (when S2 has added the 26 placeholder objects to `server/data/items/appearances.dat` and given you the
@@ -112,8 +113,8 @@ player immersion and Tibia identity. At every 🛑 ask me with AskUserQuestion: 
 
 `deploy/quest-chats/BATCH-RULES.md` applies in full: both copies of every datapack file, a PATCHES row, stage only your
 own files and hunks, secrets never printed or committed, no downloads without my OK, never the new server
-135.148.136.8, no model ids in commits. The art is S2's: never draw or replace pictures here. Suhayla's file and the
-Almanac's code are C3's: only agreed lines. No C++: if a perk truly needs the engine, stop and 🛑 ask me with the
+135.148.136.8, no model ids in commits. The art is S2's: never draw or replace pictures here. The Almanac's code is
+C3's: only agreed lines (the hook line after `Almanac.onBossReward` is agreed); Suhayla's file as in step 3. No C++: if a perk truly needs the engine, stop and 🛑 ask me with the
 smallest diff and a Lua alternative.
 
 ## At the end
