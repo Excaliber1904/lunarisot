@@ -45,3 +45,77 @@ function keepTurn.playerOnRotateItem(player, item, position)
 end
 
 keepTurn:register()
+
+-- every way in and out of the crypt is a "magic field" with a step-in script by action id (not a teleport: map notes 6)
+local ways = MoveEvent()
+
+function ways.onStepIn(creature, item, position, fromPosition)
+	local player = creature:getPlayer()
+	if player then
+		Almanac.onWay(player, item)
+	end
+	return true
+end
+
+ways:type("stepin")
+for aid in pairs(Almanac.WAYS) do
+	ways:aid(aid)
+end
+ways:register()
+
+-- the wings' seals: open, they let the team through and stay open until the wing resets (Canary's closing door would
+-- push back whoever lacks storage 41109 and close it behind each player: an action id's move event comes first)
+local sealIn = MoveEvent()
+
+function sealIn.onStepIn(creature, item, position, fromPosition)
+	return true
+end
+
+sealIn:type("stepin")
+sealIn:aid(Almanac.AID.SEAL)
+sealIn:register()
+
+local sealOut = MoveEvent()
+
+function sealOut.onStepOut(creature, item, position, fromPosition)
+	return true
+end
+
+sealOut:type("stepout")
+sealOut:aid(Almanac.AID.SEAL)
+sealOut:register()
+
+-- the Door of Phases: in only for those who walked the moon's road; it closes behind the last one
+local doorIn = MoveEvent()
+
+function doorIn.onStepIn(creature, item, position, fromPosition)
+	local player = creature:getPlayer()
+	if not player then
+		return true
+	end
+	return Almanac.onDoorStepIn(player, item, position, fromPosition)
+end
+
+doorIn:type("stepin")
+doorIn:aid(Almanac.AID.DOOR)
+doorIn:register()
+
+local doorOut = MoveEvent()
+
+function doorOut.onStepOut(creature, item, position, fromPosition)
+	return Almanac.onDoorStepOut(creature, item, position)
+end
+
+doorOut:type("stepout")
+doorOut:aid(Almanac.AID.DOOR)
+doorOut:register()
+
+-- a player who logs in inside a wing that no longer holds their team goes to the vestibule
+local login = CreatureEvent("AlmanacWingLogin")
+
+function login.onLogin(player)
+	Almanac.onLoginPlace(player)
+	return true
+end
+
+login:register()

@@ -45,6 +45,66 @@ end
 bookcase:aid(Almanac.AID.BOOKCASE)
 bookcase:register()
 
+-- mission 5: the four fires of the ritual room in Drefia (the seal of the Hall of Phases)
+local fires = Action()
+
+function fires.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onFires(player, item)
+end
+
+fires:aid(Almanac.AID.FIRES)
+fires:register()
+
+-- the Gate of Phases: the team on its five stones to a free wing
+local gate = Action()
+
+function gate.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onGate(player, item)
+end
+
+gate:aid(Almanac.AID.GATE)
+gate:register()
+
+-- the wings' standing mirrors (the client's Rotate comes here through the guard in almanac_places.lua)
+local mirror = Action()
+
+function mirror.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onMirror(player, item)
+end
+
+mirror:aid(Almanac.AID.MIRROR)
+mirror:register()
+
+-- the wings' seals (opened by the light only) and the Door of Phases (a quest door for Seal 2): their action ids run
+-- before Canary's door scripts, which act by item id
+local seal = Action()
+
+function seal.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onSeal(player, item)
+end
+
+seal:aid(Almanac.AID.SEAL)
+seal:register()
+
+local door = Action()
+
+function door.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onDoor(player, item, toPosition)
+end
+
+door:aid(Almanac.AID.DOOR)
+door:register()
+
+-- the lectern of the inner hall
+local lectern = Action()
+
+function lectern.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Almanac.onLectern(player, item)
+end
+
+lectern:aid(Almanac.AID.LECTERN)
+lectern:register()
+
 -- Suhayla's telescope on the palace gallery
 local telescope = Action()
 
