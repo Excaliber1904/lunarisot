@@ -53,6 +53,12 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 	 */
 	private ?array $loaded = null;
 
+	/** TibiaOT (Astra review 03, round 3, B-11): a serialized account keeps the row it read (OTS_Base_DAO keeps only data). */
+	public function __sleep()
+	{
+		return array('data', 'loaded');
+	}
+
 	public static array $cache = [];
 
 	const GRATIS_PREMIUM_DAYS = 65535;
@@ -391,6 +397,10 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
 			// ID of new player
 			$this->data['id'] = $account->id;
 		}
+
+		// TibiaOT (Astra review 03, round 3, B-11): what was just written is the row as it stands, so a later save() of this
+		// object writes only what changes after it
+		$this->loaded = array_merge($this->data, $values);
 	}
 
 	/** TibiaOT (A-07): save() for a loaded row: the columns whose value differs from what load() read, nothing else. */

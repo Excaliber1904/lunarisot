@@ -119,7 +119,7 @@ class OTS_Player extends OTS_Row_DAO
  */
 	public function __sleep()
 	{
-		return array('data', 'skills');
+		return array('data', 'skills', 'loaded', 'loadedSkills'); // TibiaOT (Astra review 03, round 3, B-11): the read row too
 	}
 
 /**
@@ -344,6 +344,11 @@ class OTS_Player extends OTS_Row_DAO
 				$this->db->query('UPDATE ' . $this->db->tableName('player_skills') . ' SET ' . $this->db->fieldName('value') . ' = ' . $skill['value'] . ', ' . $this->db->fieldName('count') . ' = ' . $skill['tries'] . ' WHERE ' . $this->db->fieldName('player_id') . ' = ' . $this->data['id'] . ' AND ' . $this->db->fieldName('skillid') . ' = ' . $id);
 			}
 		}
+
+		// TibiaOT (Astra review 03, round 3, B-11): what was just written is the row as it stands, so a later save() of this
+		// object writes only what changes after it
+		$this->loaded = array_merge($this->data, $values);
+		$this->loadedSkills = $this->skills;
 	}
 
 	/** TibiaOT (A-07): save() for a loaded character: the columns and skills that differ from what load() read. */
@@ -3151,6 +3156,10 @@ class OTS_Player extends OTS_Row_DAO
 
 	public function setData(array $data): void{
 		$this->data = $data;
+		// TibiaOT (Astra review 03, round 3, B-11): a row of the table (with its id) is the read state, as after load(); new
+		// data without an id is a new character, written whole
+		$this->loaded = isset($data['id']) ? $data : null;
+		$this->loadedSkills = $this->skills;
 	}
 
 /**

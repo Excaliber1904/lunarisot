@@ -26,6 +26,27 @@ if (($argv[1] ?? '') === '--helper') {
 			tibiaot_drop_reset_code((int)($argv[3] ?? 0), (string)($argv[4] ?? ''));
 			echo 'done';
 			break;
+		case 'player-sleep': // <id> <bank>: loaded, serialized and restored, then saved; the game saves the level meanwhile
+		case 'player-full': // <id> <bank>: written whole once (as an object without its read row), then saved again
+		case 'player-setdata': // <id> <bank>: filled with setData() from its row, then saved
+			$id = (int)($argv[3] ?? 0);
+			$p = new OTS_Player();
+			if ($argv[2] === 'player-setdata') {
+				$p->setData($db->query("SELECT * FROM `players` WHERE `id` = $id")->fetch(PDO::FETCH_ASSOC));
+			} else {
+				$p->load($id);
+			}
+			if ($argv[2] === 'player-sleep') {
+				$p = unserialize(serialize($p));
+			} elseif ($argv[2] === 'player-full') {
+				(new ReflectionProperty(OTS_Player::class, 'loaded'))->setValue($p, null);
+				$p->save();
+			}
+			$db->exec("UPDATE `players` SET `level` = `level` + 1 WHERE `id` = $id"); // the game, after the load
+			$p->setBalance((int)($argv[4] ?? 0));
+			$p->save();
+			echo 'done';
+			break;
 	}
 	exit;
 }
@@ -476,6 +497,19 @@ $page = $guest->finish();
 check($passwordNow() === $before && str_contains($page, 'That code is not right, or it has expired.'),
 	'A-04: a reset with a code another request used up meanwhile sets no password (' . ($held ? 'it waited' : 'it did not wait') . ($passwordNow() === $before ? '' : '; the password changed') . ')');
 $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = \'\', `email_code_time` = 0 WHERE `id` = ?')->execute([$before, $bot]);
+
+// ---- B-11: a character object writes only its changes however it got its row ----
+// In each case "the game" saves a new level after the object got the row; the object's save (a bank change) must keep it.
+[$sid] = $probe();
+foreach (['player-sleep' => 'serialized and restored', 'player-full' => 'after a whole write', 'player-setdata' => 'filled with setData()'] as $mode => $what) {
+	$levelBefore = (int)$live->query("SELECT `level` FROM `players` WHERE `id` = $sid")->fetchColumn();
+	$bank = random_int(1000, 99999);
+	$out = trim(helper("$mode $sid $bank"));
+	$row = $live->query("SELECT `level`, `balance`, `skill_sword` FROM `players` WHERE `id` = $sid")->fetch(PDO::FETCH_ASSOC);
+	$sword = (int)$live->query("SELECT `skill_sword` FROM `players` WHERE `id` = $charId")->fetchColumn();
+	check($out === 'done' && (int)$row['level'] === $levelBefore + 1 && (int)$row['balance'] === $bank && (int)$row['skill_sword'] === $sword,
+		"B-11: a character $what writes its bank and keeps the level the game saved meanwhile ($out; level " . $row['level'] . ', expected ' . ($levelBefore + 1) . ')');
+}
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
