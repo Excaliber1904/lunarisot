@@ -250,16 +250,29 @@ function tibiaot_reset_code_fresh(OTS_Account $account): bool
 
 /**
  * Stores a new password-reset code with its send time, only while the account's e-mail address is still $email, the one
- * the code is about to be mailed to (Astra review 03, round 2, A-04). lost/email/send-code.php calls it before the
- * e-mail goes out: stored after a slow e-mail, a code outlived a new address confirmed meanwhile (Change E-mail ends
- * unused codes), and the old mailbox could still set the password. False when the address is no longer $email.
+ * the code is about to be mailed to (Astra review 03, round 2, A-04), and only when no other e-mail went out within the
+ * wait (core.mail_lost_account_interval), which it starts in the same update (round 3, A-13). lost/email/send-code.php
+ * calls it before the e-mail goes out: stored after a slow e-mail, a code outlived a new address confirmed meanwhile
+ * (Change E-mail ends unused codes); with the wait set only after the e-mail, requests sent at once all passed it and
+ * each mailed a code. False when the address changed or the wait is running.
  */
 function tibiaot_store_reset_code(int $accountId, string $email, string $code): bool
 {
 	global $db;
-	$st = $db->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ? AND `email` = ?');
-	$st->execute([$code, time(), $accountId, $email]);
+	$now = time();
+	$st = $db->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ?, `email_next` = ? WHERE `id` = ? AND `email` = ? AND `email_next` < ?');
+	$st->execute([$code, $now, $now + (int)setting('core.mail_lost_account_interval'), $accountId, $email, $now]);
 	return $st->rowCount() === 1;
+}
+
+/**
+ * The reset code an e-mail could not take ends, with a minute's wait before the next try (Astra review 03, round 3,
+ * A-13): only that code, so another request's code, already mailed, keeps working.
+ */
+function tibiaot_drop_reset_code(int $accountId, string $code): void
+{
+	global $db;
+	$db->prepare("UPDATE `accounts` SET `email_code` = '', `email_next` = ? WHERE `id` = ? AND BINARY `email_code` = ?")->execute([time() + 60, $accountId, $code]);
 }
 
 /**

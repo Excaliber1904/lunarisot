@@ -11,6 +11,30 @@
 const SITE = 'http://127.0.0.1:8080';
 $root = dirname(__DIR__, 2);
 
+// Helper mode, run by the test itself in a separate PHP process that loads MyAAC:
+//   --helper drop-code <account id> <code>
+if (($argv[1] ?? '') === '--helper') {
+	chdir($root . '/website');
+	define('SERVER_URL', 'http://localhost:8080');
+	define('BASE_URL', SERVER_URL . '/');
+	define('ADMIN_URL', BASE_URL . 'admin/');
+	require 'common.php';
+	require SYSTEM . 'functions.php';
+	require SYSTEM . 'init.php';
+	switch ($argv[2] ?? '') {
+		case 'drop-code':
+			tibiaot_drop_reset_code((int)($argv[3] ?? 0), (string)($argv[4] ?? ''));
+			echo 'done';
+			break;
+	}
+	exit;
+}
+
+function helper(string $args): string
+{
+	return (string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper ' . $args . ' 2>&1');
+}
+
 $failed = 0;
 $passed = 0;
 function check(bool $ok, string $what): bool
@@ -376,6 +400,30 @@ $guildExists = static fn(int $gid): bool => (bool)$live->query("SELECT 1 FROM `g
 $page = $admin->request('GET', '/guilds?action=cleanup_guilds'); // Bot Tester 6, a player
 check($guildExists($foreignGuild), "A-10: a player's guild cleanup leaves another account's guild alone (its leader not in it, as while it is being founded)");
 check(!$guildExists($ownGuild) && str_contains($page, 'Deleted guilds'), "A-10: ... and still removes a broken guild of the player's own character");
+
+// ---- A-13: reset e-mails sent at once: one goes out, the others wait; a failed one ends only its own code ----
+// The other request (second connection) has just started the wait and stored its code, mailed or on its way; the page's
+// request, sent at the same moment, passed the first wait check before that and must now give way.
+$codeRow = static fn(): array => $live->query("SELECT `email_code`, `email_next` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
+$live->prepare("UPDATE `accounts` SET `email` = '@bot6', `email_code` = '', `email_code_time` = 0, `email_next` = 0 WHERE `id` = ?")->execute([$bot]);
+$guest = new Browser();
+$token = $guest->token();
+$other = bin2hex(random_bytes(15));
+$hold->beginTransaction();
+$hold->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ?, `email_next` = ? WHERE `id` = ?')->execute([$other, time(), time() + 600, $bot]);
+$guest->begin('POST', '/account/lost/email/send-code', ['nick' => $character, 'email' => '@bot6', 'csrf_token' => $token]);
+$held = $heldAt($guest, ['UPDATE `accounts`']);
+$hold->commit();
+$page = $guest->finish();
+$now = $codeRow();
+check($now['email_code'] === $other && str_contains($page, 'We already sent an e-mail'),
+	'A-13: a reset request sent at the same time as another waits its turn: the other code stays, no second e-mail (' . ($held ? 'it waited' : 'it did not wait') . ($now['email_code'] === $other ? '' : '; the code was ' . ($now['email_code'] === '' ? 'ended' : 'replaced')) . ')');
+$out = trim(helper("drop-code $bot " . bin2hex(random_bytes(15))));
+check($out === 'done' && $codeRow()['email_code'] === $other, "A-13: a failed e-mail's clean-up leaves another request's code alone");
+$out = trim(helper("drop-code $bot $other"));
+$now = $codeRow();
+check($out === 'done' && $now['email_code'] === '' && (int)$now['email_next'] > time() && (int)$now['email_next'] <= time() + 61, '... and ends its own code, with a minute before the next try');
+$live->prepare("UPDATE `accounts` SET `email_code` = '', `email_code_time` = 0, `email_next` = 0 WHERE `id` = ?")->execute([$bot]);
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
