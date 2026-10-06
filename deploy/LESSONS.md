@@ -62,6 +62,7 @@ Template:
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
+| L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 
 ## The lessons
 
@@ -270,3 +271,21 @@ Template:
 - **Fixed:** each trap is in memory (`tibiaot-project-basics`, `canary-engine-pitfalls`, `quest-bot-testing`).
 - **Prevention:** read those memory notes before scripting. Add a new trap the day it costs you time (`CLAUDE.md`
   section 6, "After a task").
+
+### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
+
+- **What happened:** the H1 research (`deploy/content-research/H1-quest-list.md`, its "removed/deprecated" list)
+  read TibiaWiki's "deprecated" as "not in 15.11" and left four quests out of the register. One of them, the
+  Sanctuary of the Lizard God Quest, is live in our version: it is deprecated only because Dawnport left the game in
+  15.12. Its teleport bug had been fixed (Q1-005), but no batch owned the quest.
+- **Why it got through:** a wrong idea of what the wiki's status means: "deprecated" is today's status, not the
+  status at our version. Nobody checked the update that removed each quest against our 15.11 cutoff.
+- **Fixed:** quest lane 1 (P0-A2) added the row to `deploy/quests/QUEST-REGISTER.md` and verified the quest
+  (`dp3_sanctuary`, `q1005_lizard_god`), and added a dated correction to the research list.
+- **Prevention:** before content is dropped as removed, find the update that removed it and compare it with 15.11
+  (memory `quests-and-content-plan`).
+- **Sweep:** the list's three other quests, checked on TibiaWiki on 2026-10-06:
+  - The Beginning Quest: gone since the Summer Update 2008;
+  - the Torch Quest: gone since the Summer Update 2011;
+  - the Magic Sword Quest: an early Mintwallin quest (before 5.1). TibiaWiki gives no removal date; its entrance now
+    holds a monument to the quest. Taken as gone long before 15.11, but not proven by a date.

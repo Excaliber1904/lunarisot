@@ -370,3 +370,56 @@ All paths start with `Storage.Quest.U7_4.TheAncientTombs.`
   you take items out.
 - **The clock and levels**: the Tibian time no longer falls behind (night-time things start on time), and dropping
   from level 9 to 8 takes back exactly what the level gave.
+
+## 11. Dawnport: the Dawnport Quest and leaving the island (P0-A2)
+
+Checked by quest lane 1 (2026-10-05; truth sheet `deploy/quests/truth/dawnport-quest.md`). New LunarisOT characters
+start in a city, so a test character is brought to Dawnport by GOD (a "Start on Dawnport" choice is planned).
+
+### Getting there
+
+1. Make a character on the website (it starts at level 8 in a city). Log it in, and GOD in a second client.
+2. GOD: `/goto <name>`, stand in front of the character and say `/attr vocation, 0` (no vocation) and
+   `/attr town, 1` (Dawnport). Then `/pos 32075, 31899, 5` and `/c <name>`: the character stands in the outpost.
+3. A step on 32075,31898,5 starts the Quest Log entry "Dawnport" ("Welcome to Dawnport!").
+
+### The quest (Mr Morris, the outpost's top floor, 32071,31897,4)
+
+1. `hi`, `mission`, `fetch`, `kill`. Each errand: its word, then `yes`. 50 gold each, 350 in all.
+2. **Amulet:** a shovel on the beach square 32089,31937,7 (south-east of the outpost) a few times: "You have found an
+   ancient amulet. ...". Back: `amulet` (two messages). Asked again: "Yes, the engravings ...".
+3. **Log book:** the trolls' chest at 32059,31800,10 (the troll cave, north). Back: `log book`. A torn log book from
+   anywhere else: "Hm, not readable at all. ...".
+4. **Herbs:** use the glowing bush at 32028,31882,7 (west): "You harvested some of the herb's flower buds. Bring them
+   to Morris for a reward." Back: `herb`.
+5. **Dorm key:** ask the others about the `key` (Inigo names Woblin). Woblin (cave at 31987,31883,8): `key` or
+   `precious`, `reward`. Fish in his pond with a worm until Old Nasty bites ("With a giant splash ..."). Woblin:
+   `old nasty`, `yes`: the key 0010. It opens the dormitory at 32067,31896,3; its drawers hold a second key. Mr
+   Morris: `key`, `yes`: he takes every key you carry (drop one first to keep it).
+6. **Kill tasks:** kill 20 mountain trolls, 20 muglex clan footmen, 20 minotaur bruisers: each task starts with the
+   first kill (no need to ask him), the Quest Log counts. Report with `trolls`, `goblins`, `minotaur`.
+7. **Look at:** his troll and minotaur offers are ours (the owner's list of lines to confirm).
+
+### Leaving Dawnport
+
+1. **The pedestals** (z5: north druid, east knight, south sorcerer, west paladin; z4 west: monk): step on one from
+   its floor arrow: the vocation's gear and, once per vocation, its supplies (the monk gets no meat).
+2. **Oressa** (temple, 32064,31892,6): below level 8 she heals (up to 65 health) and explains; at level 8: `knight`
+   (or another vocation), `yes`: "SO BE IT. ... Go through the second door from the right. ...". `choose` walks you
+   through her advice (`distance` / `close`, `bow` / `magic`, `heal` / `death`). `monk` sends you to Ambassador Manop.
+3. **The door and the chest** behind her: the vocation's bag with the adventurer's stone and Rotem's parchment, once.
+   Then north, left to the harbour.
+4. **Captain Dreadnought** (32031,31872,6): `hi`, `yes`, `yes` (she recommends Venore), `yes`: "Cast off! ...". With
+   training gear left she takes it first ("Hey! We need that equipment here! ..."); with more than 500 gold in hand
+   she refuses ("By tempest! ..."). `no`, `no`: the cities and old Charos' six free trips.
+5. **The bankers** (Plunderpurse 32071,31882,5; Wentworth 32062,31881,6): up to level 8 the bank holds 1,000 gold, from
+   level 9 2,000.
+6. Inigo (32070,31900,5) at level 10 or more: `rookgaard`: "So you heard of it. ...".
+
+### GM shortcuts
+
+- `/setstorage Storage.Quest.U10_55.Dawnport.TheDormKey, 2, <name>` (and `TheLostAmulet`, `TheStolenLogBook`,
+  `TheRareHerb`; the kill tasks `MorriskTroll`/`MorrisTrollCount`, `MorrisGoblin`/`MorrisGoblinCount`,
+  `MorrisMinos`/`MorrisMinosCount`, e.g. the count to 20) jumps to a step; -1 starts it again.
+- `/setstorage Storage.Dawnport.DoorVocation, -1, <name>` lets Oressa offer the choice again.
+- `/i 3457` a shovel, `/i 3483` a fishing rod, `/i 3492, 5` worms.

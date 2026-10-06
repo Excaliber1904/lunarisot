@@ -29,3 +29,4 @@ before you start, and message only the chats whose area touches yours.
 
 | Chat | Ended | What it left (report, tracker row) |
 |---|---|---|
+| LunarisOT quest lane 1: P0-A2 Dawnport (records) | 2026-10-06 | P0-A2 done: 8be46d71, be57e3bc and the records commit (`docs(records): P0-A2 Dawnport start`); the register's P0-A2 row; `deploy/LAUNCH-PLAN.md` D-DP, an owner to-do, findings (49)-(52), the session-log row; lesson L20; `deploy/QUESTS-PLAYTEST.md` section 11; truth sheet `deploy/quests/truth/dawnport-quest.md`. Server 1 handed on (no restart pending, no bot online). Lane 1's next batch: P0-C1 |

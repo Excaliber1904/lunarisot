@@ -1,6 +1,6 @@
 # Quest Register: Real Tibia Quests up to 15.11
 
-One row per real Tibia quest that belongs to our version (358, TibiaWiki, client 15.11 = builds up to
+One row per real Tibia quest that belongs to our version (359 since P0-A2 added the Sanctuary of the Lizard God Quest on 2026-10-06; TibiaWiki, client 15.11 = builds up to
 14 Oct 2025). Built by the quest research chat on 2026-10-04 from a static scan of our datapack (no quest was
 walked through then, so nothing is VERIFIED yet). Plan and rules: `deploy/QUESTS-AND-CONTENT-PLAN.md` (Track A).
 Full evidence per row (our units, Quest Log, Crystal Server leads, rewards, notes, TibiaWiki link):
@@ -18,18 +18,18 @@ Tiers: P0 before the beta (Sat 14 Nov), P1 before the launch (Sat 12 Dec), P2 fi
 Next action: VERIFY, FIX, PORT (from Crystal Server, verified), BUILD, MAP (needs map work), NPC, QL (Quest Log).
 Effort: S < 2 h, M 2-6 h, L 6-15 h, XL > 15 h (guesses).
 
-## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day, with In Service of Yalahar and The Ancient Tombs verified)
+## Totals (2026-10-04; the game content chat's five rows updated 2026-10-05; the Q0 chat's example row the same day; P0-E's rows the same day, with In Service of Yalahar and The Ancient Tombs verified; P0-A2's on 2026-10-06: the Dawnport Quest and the Sanctuary of the Lizard God verified, the Sanctuary added, the Tutorial moved to P3 by D-QC24)
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---:|---:|---:|---:|---:|
-| VERIFIED | 2 | 1 | 0 | 0 | **3** |
-| LIKELY OK | 31 | 66 | 122 | 14 | **233** |
-| PARTIAL | 12 | 10 | 9 | 3 | **34** |
+| VERIFIED | 4 | 1 | 0 | 0 | **5** |
+| LIKELY OK | 30 | 66 | 122 | 14 | **232** |
+| PARTIAL | 11 | 10 | 9 | 4 | **34** |
 | BROKEN | 2 | 1 | 1 | 1 | **5** |
 | STUB | 0 | 0 | 5 | 0 | **5** |
 | MISSING | 0 | 3 | 20 | 40 | **63** |
 | OUT-OF-SCOPE | 0 | 0 | 0 | 15 | **15** |
-| **Total** | **47** | **81** | **157** | **73** | **358** |
+| **Total** | **47** | **81** | **157** | **74** | **359** |
 
 ## Batches (one chat each)
 
@@ -40,7 +40,7 @@ are in no batch (batch "PAR").
 | Batch | Title | Quests | Hours (guess) | Map work | Status | Chat / commit |
 |---|---|---:|---:|---|---|---|
 | P0-A1 | Rookgaard start | 18 | 13.3 | no RME (Lua map fixes) | todo | |
-| P0-A2 | Dawnport start | 2 | 8 | Menesto: needs a map tile (z13) or an owner decision to skip | todo | |
+| P0-A2 | Dawnport start | 3 | 8 | Menesto: skipped for the launch (D-QC24) | done 2026-10-06: the Dawnport Quest and the Sanctuary of the Lizard God (added) VERIFIED; the island fixed and tested (the vocation trial, Oressa, the doors and chests, Captain Dreadnought, the bankers, level 20, the twelve NPCs' CipSoft lines); the Tutorial left for P3 (D-QC24); a "Start on Dawnport" choice for a website chat (D-DP1, LAUNCH-PLAN finding (49)) | quest lane 1: 8be46d71, be57e3bc |
 | P0-B | Monk path: The Way of the Monk + Blue Valley | 1 | 4 | mapaudit first; RME or a map import if Blue Valley pieces a monk needs are missing | todo | |
 | P0-C1 | Djinn factions + Friends and Traders | 5 | 11 | no | todo | |
 | P0-C2 | Rashid, Postman, Paw and Fur | 3 | 12 | no | todo | |
@@ -121,8 +121,8 @@ are in no batch (batch "PAR").
 | Studded Legs Quest | Rookgaard/Dawnport (newbie island) | 7.11 | -/5 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | Studded Shield Quest | Rookgaard/Dawnport (newbie island) | 6.0 | -/3 | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P0-A1 | none known (static scan only) | | |
 | The Rookie Guard Quest | Rookgaard/Dawnport (newbie island) | 9.10 | 0 - 5/2 | PARTIAL | yes: The Rookie Guard (12 missions) | FIX+VERIFY | M | P0-A1 | Isle of Destiny route (parallel chat); Seymour placeholder line (npc/seymour.lua:203) | | |
-| Dawnport Quest | Rookgaard/Dawnport (newbie island) | 10.55 | 2 - 20/2 | LIKELY OK | yes: Dawnport (8 missions) | VERIFY (whole-island bot run) | M | P0-A2 | Inigo "rookgaard" line for level 10+ missing (minor) | | |
-| Tutorial | Rookgaard/Dawnport (newbie island) | 10.32 | -/- | PARTIAL | n/a in real Tibia (ours has: Dawnport (8 missions)) | MAP+NPC (or accept skip) | M | P0-A2 | map spot (Dawnport z13) | | |
+| Dawnport Quest | Rookgaard/Dawnport (newbie island) | 10.55 | 2 - 20/2 | VERIFIED | yes: Dawnport (8 missions) | - | M | P0-A2 | none for the quest (2026-10-06; truth sheet `deploy/quests/truth/dawnport-quest.md`): Mr Morris' seven errands, Woblin, the kill tasks from the first kill; the island too (the trial, Oressa, Captain Dreadnought, the bankers, level 20, Inigo's line at 10+); the Quest Log texts are OTServBR's (CipSoft's unknown); ours to confirm: Mr Morris' troll and minotaur offers, Oressa's sorcerer and druid door lines; no player reaches Dawnport before the planned "Start on Dawnport" choice (D-DP1) | dp1_quest, dp2_leave, n3_dawnport | 8be46d71, be57e3bc |
+| Sanctuary of the Lizard God Quest | mini/side quest | 10.55 | 2 - 20/4 | VERIFIED | n/a (real Tibia has none) | - | S | P0-A2 | none (2026-10-06): added by P0-A2 (the research had left it out as "deprecated"; Dawnport was removed only in 15.12): a pick on Some Cracks (32099,31930,7), the sacred snakes' eggs on the altar, the teleport, the dead human's legion helmet once; Mr Morris' legion answer before and after | dp3_sanctuary, q1005_lizard_god | 8be46d71, be57e3bc |
 | The Way of the Monk Quest (top-40 #37) | main quest | 15.00 | 275/- | LIKELY OK | yes: The Way of the Monk (1 missions) | VERIFY+MAP | M | P0-B | Canary #4057: 3 of 10 shrines unreachable on the map + 2 wrong floors (we fixed 2 floors; reachability unchecked); Blue Valley only 67% present + floor-6 part missing (G-mapspace); shrine 6 Guidance m (more in H3-register.json) | | |
 | The Djinn War - Efreet Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY | M | P0-C1 | Factions log fixed by P0-E (2026-10-05: the empty states nothing sets removed; `p0e2_quest_log`) | | |
 | The Djinn War - Marid Faction (top-40 #2) | access quest | 7.4 | 40/50+ | LIKELY OK | yes: Factions (3 missions); The Djinn War - Efreet Faction (3 missions); The Djinn War - Marid Faction (4 missions) | VERIFY | M | P0-C1 | Factions log fixed by P0-E (2026-10-05, `p0e2_quest_log`) | | |
@@ -399,7 +399,7 @@ are in no batch (batch "PAR").
 | Waterfall Quest | mini/side quest | 8.10 | -/35+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
 | Wedding Ring Quest | mini/side quest | 6.4 | -/70+ | LIKELY OK | n/a (real Tibia has none) | VERIFY | S | P2-K | none known (static scan only) | | |
 
-## P3: Later (73)
+## P3: Later (74)
 
 | Quest | Type | Ver | Level | Status | Our log | Next | Effort | Batch | Gap / blocker | Test | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -476,4 +476,4 @@ are in no batch (batch "PAR").
 | Bloody Tusks Quest (top-40 #34) | main quest | 15.10 | 250/- | MISSING | no | MAP+NPC+BUILD | XL | P3-C2 | Norcferatu Fortress 7% on our map + Norcferatu Dungeons missing (G-mapspace); NPCs Kito, Makao, Namasa, Tatak (no file), Anaztassja Moroia + orchish ancestor spirit (Crystal has) | | |
 | Mystery of the Valley Quest | main quest | 14.12 | -/250 | MISSING | no | BUILD | L | P3-C3 | NPC Lai (no file); three pieces in Nibelor/Inukaya, Zao/Muggy Plains, Kilmaresh/Kha'zeel | | |
 | Opticording Sphere Quest | mini/side quest | 10.10 | 100/150 | PARTIAL | n/a (real Tibia has none) | MAP+BUILD | XL | P3-C4 | The Cube underground missing on our map (G-mapspace: 33824-33938,32496-32525,z14); NPCs Opticorder Forge, Planestrider, deepling idol (no file) | | |
-
+| Tutorial | Rookgaard/Dawnport (newbie island) | 10.32 | -/- | PARTIAL | n/a in real Tibia (ours has: Dawnport (8 missions)) | MAP+NPC (skipped for the launch: D-QC24) | M | - | Menesto's offline tutorial below Dawnport: his spot 32076,31846,13 has no tile on our map (his NPC file exists, never placed); the owner chose to skip it for the launch (D-QC24, moved from P0 by P0-A2, 2026-10-06) | | |
