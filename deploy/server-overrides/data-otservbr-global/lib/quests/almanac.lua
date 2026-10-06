@@ -65,7 +65,9 @@ A.ITEMS = {
 	key = { id = 2820, aid = 41121, article = "a", name = "star key", description = "Rows of small signs, each with its meaning written beside it in a careful hand." },
 	slip = { id = 639, aid = 41122, article = "a", name = "slip of parchment", description = "A narrow slip, covered in small star-signs." },
 	piece = { id = 24946, aid = 41123, article = "a", name = "torn piece of a chart", description = "Painted over with crude runes. Beneath the paint you see rows of tiny moons." },
-	chart = { id = 22705, aid = 41124, article = "", name = "Antaly's chart", description = "Two torn pieces joined by a careful hand. Four moons are drawn around its edge." },
+	-- (an item's article attribute cannot be empty, the engine drops it and the base's "an" shows: "Antaly's" is the
+	-- article, so the look reads "You see Antaly's chart.")
+	chart = { id = 22705, aid = 41124, article = "Antaly's", name = "chart", description = "Two torn pieces joined by a careful hand. Four moons are drawn around its edge." },
 	darkAlmanac = { id = 28702, aid = 41125, article = "the", name = "almanac of the Dark Orders", description = "Bound in grey leather and cold iron. The pages feel like frost." },
 	moonAlmanac = { id = 23985, aid = 41126, article = "an", name = "almanac of the moon", description = "A fair copy by Suhayla of Darashia, without the pages that were burnt." },
 }
@@ -305,7 +307,34 @@ A.POS = {
 	-- the three wings (design 3.8, map notes 4): their origins (wing square 0,0) on z12
 	wings = { P(33014, 33150, 12), P(33047, 33150, 12), P(33080, 33150, 12) },
 	altar = AF and AF.POS.altar or P(33097, 32267, 11), -- the north-east mosaic square before the altar of the sun and the moon
+	circleCentre = { P(33054, 33105, 12), P(33054, 33106, 12) }, -- the moon mosaic at the boss's place
 }
+
+-- the moon's four faces, in the moon's order (the chambers and their reliefs)
+A.PHASES = { "full", "waning", "new", "waxing" }
+
+-- one wing, in wing squares (x east 0-20, y south 0-20 from its origin; design 3.8, map notes 5)
+A.WING = {
+	statue = { 3, 3 }, -- the moon phase statue's base (43496); its top (43495) on the floor above
+	seal = { 0, 17 }, -- quest door 9567 (aid 41109)
+	oneWay = { -3, 17 }, -- the passage's moonlight into the inner hall (aid 41112)
+	wayBack = { 1, 9 }, -- the moonlight back to the gate hall (aid 41133)
+	mirrors = { a = { 8, 3 }, b = { 8, 5 }, c = { 5, 5 }, d = { 13, 5 }, e = { 13, 8 }, f = { 15, 8 }, g = { 15, 13 }, h = { 17, 13 }, i = { 17, 15 }, j = { 6, 15 }, k = { 6, 17 }, l = { 13, 2 }, m = { 17, 2 } },
+	reliefs = { full = { 6, 3 }, waning = { 13, 7 }, new = { 14, 15 }, waxing = { 3, 17 } },
+	slits = { { 5, 10 }, { 15, 10 }, { 17, 10 }, { 10, 5 }, { 10, 15 } },
+	-- where the gate puts a team (FULL, off every square a beam can cross)
+	arrival = { { 2, 8 }, { 3, 8 }, { 4, 8 }, { 2, 7 }, { 3, 7 } },
+	-- the start settings (design 3.8): every mirror on the wrong setting except a and i; the decoys c "\", l "/", m "\"
+	start = { a = "\\", b = "/", c = "\\", d = "/", e = "/", f = "/", g = "/", h = "/", i = "/", j = "\\", k = "\\", l = "/", m = "\\" },
+}
+A.MIRROR_ID = { ["\\"] = 2453, ["/"] = 2454 }
+A.MIRROR_SETTING = { [2453] = "\\", [2454] = "/" }
+
+--- A wing square as a world position.
+function A.wingPos(wing, square)
+	local o = A.POS.wings[wing]
+	return Position(o.x + square[1], o.y + square[2], o.z)
+end
 
 -- ------------------------------------------------------------------------------------------------- the state
 
@@ -594,4 +623,194 @@ function A.questLog(player, n)
 		return "Antirra Grayhound draws her strength from the moonlight of four mirrors and from the werehyaenas she binds. Wear your lion ring and touch her lit mirrors: its sunlight clouds them and frees any bound werehyaena standing near.\n\nFace her in the binding circle behind the inner hall: a team of two to five, everyone level 200 or higher. Under the full moon, from the 12th to the 15th, she is stronger."
 	end
 	return ""
+end
+
+-- ------------------------------------------------------------------------------------------------- the map objects
+
+--- Is this a map object of the quest that nobody may move, pick up or turn (design 10.4)? The quest items players
+--- carry (41120-41126) are not.
+function A.isGuarded(item)
+	local aid = item:getActionId()
+	return aid >= A.AID.FIRST and aid <= A.AID.LAST and not (aid >= A.AID.ITEMS_FIRST and aid <= A.AID.ITEMS_LAST)
+end
+
+--- Suhayla's telescope (aid 41129, design 5.8): one line by the time of night and the moon.
+A.TELESCOPE = {
+	fullMoon = "The full moon fills the whole lens. No wonder she climbs these stairs.",
+	night = "Through the lens the stars look close enough to count.",
+	day = "In daylight the lens shows you nothing but sky.",
+}
+function A.onTelescope(player)
+	local text = A.TELESCOPE.day
+	if A.isNight() then
+		text = A.isFullMoon() and A.TELESCOPE.fullMoon or A.TELESCOPE.night
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
+	return true
+end
+
+-- the objects of the startup list that were missing (a map change would show here and in the log)
+A.missing = {}
+
+local function note(what, pos)
+	A.missing[#A.missing + 1] = string.format("%s at %s", what, pos:toString())
+	logger.warn("[Almanac] {} not found at {}", what, pos:toString())
+end
+
+local function itemsOn(pos, ids)
+	local tile = Tile(pos)
+	local list = {}
+	if not tile then
+		return list
+	end
+	local ground = tile:getGround()
+	if ground and table.contains(ids, ground:getId()) then
+		list[#list + 1] = ground
+	end
+	for _, item in ipairs(tile:getItems() or {}) do
+		if table.contains(ids, item:getId()) then
+			list[#list + 1] = item
+		end
+	end
+	return list
+end
+A.itemsOn = itemsOn
+
+--- Name, article and look text on a map object (map items cannot carry them in the .otbm: design 10.4).
+local function dressObject(item, name, article, description)
+	if name then
+		item:setAttribute(ITEM_ATTRIBUTE_NAME, name)
+		item:setAttribute(ITEM_ATTRIBUTE_ARTICLE, article or "a")
+	end
+	if description then
+		item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, description)
+	end
+end
+A.dressObject = dressObject
+
+--- At startup (scripts/quests/almanac/almanac_places.lua): the action ids on the real map's objects (the shrine,
+--- Antaly's scroll, Antirra's bookcase, the four fires), Suhayla's telescope, and the crypt's names and look texts.
+--- Returns how many objects it set.
+function A.startup()
+	A.missing = {}
+	local set = 0
+	local function aid(pos, ids, value, what, description)
+		local list = itemsOn(pos, ids)
+		if #list == 0 then
+			note(what, pos)
+		end
+		for _, item in ipairs(list) do
+			item:setActionId(value)
+			if description then
+				dressObject(item, nil, nil, description)
+			end
+			set = set + 1
+		end
+	end
+	-- mission 1: the five items of the bone shrine (An Ancient Feud's, by the dragon skeleton)
+	for x = AF.SHRINE.from.x, AF.SHRINE.to.x do
+		for y = AF.SHRINE.from.y, AF.SHRINE.to.y do
+			local list = itemsOn(Position(x, y, AF.SHRINE.from.z), AF.SHRINE.items)
+			for _, item in ipairs(list) do
+				item:setActionId(A.AID.SHRINE)
+				set = set + 1
+			end
+		end
+	end
+	-- mission 3: Antaly's scroll and Antirra's bookcase
+	aid(A.POS.scroll, { A.ITEM.SCROLL }, A.AID.SCROLL, "Antaly's scroll")
+	aid(A.POS.bookcase, { A.ITEM.BOOKCASE }, A.AID.BOOKCASE, "Antirra's bookcase")
+	-- mission 5: the 16 basin items of the four fires
+	for _, fire in ipairs(A.POS.fires) do
+		for x = fire.from.x, fire.to.x do
+			for y = fire.from.y, fire.to.y do
+				aid(Position(x, y, fire.from.z), A.ITEM.BASINS, A.AID.FIRES, "a basin of the four fires", A.LOOK.basin)
+			end
+		end
+	end
+	-- Suhayla's telescope on her gallery (the palace has none)
+	local tile = Tile(A.POS.telescope)
+	if tile then
+		local telescope = tile:getItemById(A.ITEM.TELESCOPE) or Game.createItem(A.ITEM.TELESCOPE, 1, A.POS.telescope)
+		if telescope then
+			telescope:setActionId(A.AID.TELESCOPE)
+			set = set + 1
+		else
+			note("Suhayla's telescope", A.POS.telescope)
+		end
+	else
+		note("the square of Suhayla's telescope", A.POS.telescope)
+	end
+	-- the crypt: the wings' objects
+	for wing = 1, #A.POS.wings do
+		for _, item in ipairs(itemsOn(A.wingPos(wing, A.WING.statue), { A.ITEM.STATUE_BASE })) do
+			dressObject(item, nil, nil, A.LOOK.statue)
+			set = set + 1
+		end
+		for phase, square in pairs(A.WING.reliefs) do
+			local list = itemsOn(A.wingPos(wing, square), { A.ITEM.RELIEF })
+			if #list == 0 then
+				note("the relief of the " .. phase .. " moon (wing " .. wing .. ")", A.wingPos(wing, square))
+			end
+			for _, item in ipairs(list) do
+				dressObject(item, "relief of the " .. phase .. " moon", "a", A.LOOK.relief[phase])
+				set = set + 1
+			end
+		end
+		for _, square in ipairs(A.WING.slits) do
+			for _, item in ipairs(itemsOn(A.wingPos(wing, square), { 9569, 9570 })) do
+				dressObject(item, "light slit", "a", A.LOOK.slit)
+				set = set + 1
+			end
+		end
+		for letter, square in pairs(A.WING.mirrors) do
+			local list = itemsOn(A.wingPos(wing, square), { A.ITEM.MIRROR_BACKSLASH, A.ITEM.MIRROR_SLASH })
+			if #list == 0 then
+				note("mirror " .. letter .. " (wing " .. wing .. ")", A.wingPos(wing, square))
+			end
+			for _, item in ipairs(list) do
+				dressObject(item, nil, nil, A.LOOK.mirror)
+				set = set + 1
+			end
+		end
+		local seals = itemsOn(A.wingPos(wing, A.WING.seal), { A.ITEM.SEAL_CLOSED, A.ITEM.SEAL_OPEN })
+		if #seals == 0 then
+			note("the seal (wing " .. wing .. ")", A.wingPos(wing, A.WING.seal))
+		end
+		for _, item in ipairs(seals) do
+			dressObject(item, "seal of the inner hall", "the", A.LOOK.seal)
+			set = set + 1
+		end
+	end
+	-- the inner hall's lectern (the stone and the book on it), the Gate of Phases, the Door of Phases
+	for _, item in ipairs(itemsOn(A.POS.lectern, { 3522, 11440 })) do
+		dressObject(item, "lectern", "a", A.LOOK.lectern)
+		set = set + 1
+	end
+	for _, item in ipairs(itemsOn(A.POS.gate, { 12191 })) do
+		dressObject(item, "Gate of Phases", "the", A.LOOK.gate)
+		set = set + 1
+	end
+	for _, item in ipairs(itemsOn(A.POS.door, { A.ITEM.SEAL_CLOSED, A.ITEM.SEAL_OPEN })) do
+		dressObject(item, "Door of Phases", "the", nil)
+		set = set + 1
+	end
+	-- the binding circle: its four mirrors and the moon at its centre
+	for _, pos in ipairs(A.POS.circleMirrors) do
+		local list = itemsOn(pos, { 8667, 8689, 8753, 8754 })
+		if #list == 0 then
+			note("a mirror of the binding circle", pos)
+		end
+		for _, item in ipairs(list) do
+			dressObject(item, nil, nil, A.LOOK.circleMirror)
+			set = set + 1
+		end
+	end
+	for _, pos in ipairs(A.POS.circleCentre) do
+		for _, item in ipairs(itemsOn(pos, A.ITEM.MOSAIC_MOON)) do
+			dressObject(item, "binding circle", "the", A.LOOK.circle)
+			set = set + 1
+		end
+	end
+	return set
 end

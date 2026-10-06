@@ -63671,6 +63671,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="duration" value="300"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
+	<item fromid="34000" toid="34003" article="a" name="mosaic"/>
 	<item id="34005" name="pulsating energy"/>
 	<item id="34006" article="the" name="blood of cloak of Terror">
 		<attribute key="duration" value="300"/>
@@ -75042,6 +75043,7 @@ Granted by TibiaGoals.com"/>
 	<item id="42745" article="an" name="open door">
 		<attribute key="type" value="door"/>
 	</item>
+	<item fromid="43495" toid="43496" article="a" name="moon phase statue"/>
 	<item id="43501" article="" name="the essence of Murcion" plural="essences of Murcion">
 		<attribute key="loottype" value="creature products"/>
 		<attribute key="primarytype" value="creature products"/>

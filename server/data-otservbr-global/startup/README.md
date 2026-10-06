@@ -36,6 +36,10 @@ Teleport (unique) = 35001/40000 (this is magic forcefield items)
 Item (action) = 40001/42000
 Item (unique) = 40001/42000
 
+LunarisOT's own content, inside the item range (set by scripts at startup or by the custom map files, not by these tables):
+41100/41149 = The Almanac of the Dark Orders (41100-41133 in use; data-otservbr-global/lib/quests/almanac.lua, the
+map world/custom/lunaris-hall-of-phases.otbm; 41152 is a quest door, so the block never grows past 41151)
+
 This folder was created exclusively for tables and functions that are loaded at startup or that cannot be reloaded, thus maintaining greater organization in the files.
 
 Action IDS
