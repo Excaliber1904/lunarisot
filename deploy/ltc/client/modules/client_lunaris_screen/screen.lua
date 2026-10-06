@@ -86,6 +86,16 @@ local function keysOnly(root, ids)
 	walk(root)
 end
 
+-- Enter acts only as a whole key press on one part: OTClient sends a key as a down, then a press, then a press again
+-- every ~30 ms while it is held (autoRepeatTicks > 0). A press counts when its own down came to the same part just
+-- before it; a box that closed on the down (its press then reached us) or a held key's repeat does nothing.
+local enterDown -- { widget, at }: the last Enter down a field or the character list took
+local function wholeEnter(widget, autoRepeatTicks)
+	local down = enterDown
+	enterDown = nil
+	return down ~= nil and down.widget == widget and g_clock.millis() - down.at < 500 and (tonumber(autoRepeatTicks) or 0) == 0
+end
+
 -- the parts drawn per size step and their styles (data/styles/42-lunaris-ui.otui)
 local BAR = {
 	exitButton = 'LunarisUiNavyButton', optionsButton = 'LunarisUiIconButton', soundButton = 'LunarisUiIconButton',
@@ -597,6 +607,15 @@ end
 -- out, so it can't place them.)
 local OUTFIT_BAND = 48
 local OUTFIT_MIDDLE = { x = 28, y = 27 }
+local OUTFIT_WIDE = 42 -- (x 7..48: the band's width)
+-- the first of these kinds of text the words fit in at this width (else the last)
+local function fittingKind(text, kinds, width)
+	for i, kind in ipairs(kinds) do
+		if i == #kinds or U.textSize(text, kind, step).width <= width then
+			return kind
+		end
+	end
+end
 local function outfitScale()
 	return step.u >= 1.25 and 2 or 1
 end
@@ -728,7 +747,8 @@ updatePreview = function()
 	end
 	local scale = previewScale()
 	local panelH = previewHeight()
-	local slot = panelH
+	-- (as wide as the character really draws, x 7..48 of its picture, so the words get the rest)
+	local slot = OUTFIT_WIDE * scale + P(12)
 	local x, y, width = preview.x, preview.y, preview.width
 	U.place(parts.previewDivider, x, y, width, 1)
 	local py = y + 1 + P(12)
@@ -746,17 +766,20 @@ updatePreview = function()
 	U.place(outfit, x, py, slot, panelH)
 	outfit:setPaddingLeft(math.floor(slot / 2) - OUTFIT_MIDDLE.x * scale)
 	outfit:setPaddingTop(math.floor(panelH / 2) - OUTFIT_MIDDLE.y * scale)
-	-- the words beside it, together in the panel's middle
-	local tx = x + slot + P(12)
+	-- the words beside it, together in the panel's middle; a long name or a narrow window takes the next smaller title
+	-- size, and only a name too long even for the smallest is cut (at 1020 x 644 "Keys Tester Ten" was)
+	local tx = x + slot + P(8)
 	local tw = width - (tx - x)
-	local nameH = U.lineHeight('heading', step) + P(2)
+	local name = U.latin1(info.name or '')
+	local nameKind = fittingKind(name, { 'heading', 'subheading', 'smallheading' }, tw)
+	local nameH = U.lineHeight(nameKind, step) + P(2)
 	local detailH = U.lineHeight('body', step)
 	local reward = rewardReady(info.name)
 	local rewardH = reward and math.max(U.lineHeight('label', step), step.icon) or 0
 	local textH = nameH + P(4) + detailH + (reward and (P(10) + rewardH) or 0)
 	local ty = py + math.floor((panelH - textH) / 2)
-	U.setText(parts.previewName, 'heading', step)
-	parts.previewName:setText(U.fitLine(U.latin1(info.name or ''), tw, 'heading', step))
+	U.setText(parts.previewName, nameKind, step)
+	parts.previewName:setText(U.fitLine(name, tw, nameKind, step))
 	U.place(parts.previewName, tx, ty, tw, nameH)
 	U.setText(parts.previewDetail, 'body', step)
 	local vocation = U.latin1(tostring(info.vocation or ''))
@@ -769,11 +792,19 @@ updatePreview = function()
 		local icon = step.icon
 		parts.previewRewardIcon:setImageSource('/images/lunaris/ui/icon_gift_' .. step.name)
 		U.place(parts.previewRewardIcon, tx, ry + math.floor((rewardH - icon) / 2), icon, icon)
-		U.setText(parts.previewReward, 'label', step)
-		parts.previewReward:setColor('#f0d68a')
 		local lw = tw - icon - P(8)
-		parts.previewReward:setText(U.fitLine(tr('Daily Reward Ready'), lw, 'label', step))
-		U.place(parts.previewReward, tx + icon + P(8), ry + math.floor((rewardH - U.lineHeight('label', step)) / 2), lw, U.lineHeight('label', step))
+		-- (the full words in the label size, else smaller, else the short words: never cut)
+		local words, kind = tr('Daily Reward Ready'), 'label'
+		if U.textSize(words, 'label', step).width > lw then
+			kind = 'note'
+			if U.textSize(words, 'note', step).width > lw then
+				words = tr('Reward Ready')
+			end
+		end
+		U.setText(parts.previewReward, kind, step)
+		parts.previewReward:setColor('#f0d68a')
+		parts.previewReward:setText(U.fitLine(words, lw, kind, step))
+		U.place(parts.previewReward, tx + icon + P(8), ry + math.floor((rewardH - U.lineHeight(kind, step)) / 2), lw, U.lineHeight(kind, step))
 	end
 end
 
@@ -1218,11 +1249,20 @@ function S.init()
 		end
 	end
 	child('passwordField').onTextChange = updatePasswordHint
-	-- Enter logs in; Tab goes from the e-mail to the password and back
+	-- Enter logs in; Tab goes from the e-mail to the password and back. Enter counts only as a whole key press in the
+	-- field: its down and its press both here (a box that closed on the down left the press here) and no held key's repeat
 	for _, id in ipairs({ 'emailField', 'passwordField' }) do
-		child(id).onKeyPress = function(widget, keyCode)
+		child(id).onKeyDown = function(widget, keyCode)
 			if keyCode == KeyEnter then
-				S.login()
+				enterDown = { widget = widget, at = g_clock.millis() }
+			end
+			return false
+		end
+		child(id).onKeyPress = function(widget, keyCode, keyboardModifiers, autoRepeatTicks)
+			if keyCode == KeyEnter then
+				if wholeEnter(widget, autoRepeatTicks) then
+					S.login()
+				end
 				return true
 			elseif keyCode == KeyTab then
 				child(id == 'emailField' and 'passwordField' or 'emailField'):focus()
@@ -1252,13 +1292,27 @@ function S.init()
 	vipLink.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
 	find('chars', 'eventsCard').onClick = function() g_platform.openUrl(Services.events or Services.website or '') end
 	local listCard = find('chars', 'listCard')
-	-- Up and Down choose, Enter enters
+	-- Up and Down choose, Enter enters. Enter on its key PRESS, as OTClient's own list does (its window's onEnter): a key
+	-- comes as a down and then a press, and a login started on the down left the press to the "Connecting to game
+	-- server..." box, whose Enter is Cancel (client chat's deep check, 2026-10-05: the login was cancelled at once)
+	-- (and only a whole key press here: its down and its press both on the list, no held key's repeat. A box that closed
+	-- on the down, as What's New did, left the press here and it logged in; a held Enter went on to log in and cancel
+	-- again and again: the client chat's review, 2026-10-06)
 	listCard.onKeyDown = function(widget, keyCode)
 		if keyCode == KeyUp or keyCode == KeyDown then
 			choose(chosen + (keyCode == KeyUp and -1 or 1))
 			return true
 		elseif keyCode == KeyEnter then
-			S.enterGame()
+			enterDown = { widget = widget, at = g_clock.millis() }
+			return true
+		end
+		return false
+	end
+	listCard.onKeyPress = function(widget, keyCode, keyboardModifiers, autoRepeatTicks)
+		if keyCode == KeyEnter then
+			if wholeEnter(widget, autoRepeatTicks) then
+				S.enterGame()
+			end
 			return true
 		end
 		return false

@@ -14,6 +14,7 @@
 #   key NAME            one key with its modifiers held: tab, enter, escape, backspace, delete, space, up, down, left,
 #                       right, home, end, pageup, pagedown, insert, f1..f12, a..z, 0..9, each with ctrl+, shift+ or
 #                       alt+ in front (e.g. ctrl+a, shift+tab, alt+h, ctrl+shift+f1)
+#   hold NAME MS        one key (no modifiers) held down MS milliseconds, then let go: the client repeats it meanwhile
 #   clip HEX            the text on the clipboard (a runner puts the owner's clipboard text back at the end)
 #   shot NAME           the window's picture into <shots>\NAME.png
 #   moving X Y W H      how many different pictures that part of the window shows in a second (8 looks, 125 ms apart)
@@ -132,6 +133,13 @@ public static class LtcRealInput {
 			Send(h, up, (IntPtr)vk, KeyLParam(vk, true, ext, alt));
 		});
 	}
+	// a key held down for some time (the client makes its own repeats while it is down), then let go
+	public static void Hold(IntPtr h, int vk, int millis) {
+		bool ext = Extended(vk);
+		Send(h, WM_KEYDOWN, (IntPtr)vk, KeyLParam(vk, false, ext, false));
+		Thread.Sleep(millis);
+		Send(h, WM_KEYUP, (IntPtr)vk, KeyLParam(vk, true, ext, false));
+	}
 	// one letter with its own key on the client's keyboard layout, Shift held if that key needs it
 	public static void TypeChar(IntPtr h, char c) {
 		short scan = VkKeyScanExW(c, Layout(h));
@@ -217,20 +225,49 @@ public static class LtcRealInput {
 	public static void Close(IntPtr h) {
 		PostMessageW(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
 	}
-	// a code for what one part of the window shows (client coordinates; its own picture, not the screen's)
-	public static string RegionCode(IntPtr h, int x, int y, int w, int hh) {
+	// the client area's own picture (right even when another window lies over it). PrintWindow now and then hands back a
+	// blank, all-white picture (a frame caught while the client presents one): such a picture is taken again, up to 5 times
+	static System.Drawing.Bitmap CaptureClient(IntPtr h) {
 		RECT r;
 		GetClientRect(h, out r);
-		using (var bmp = new System.Drawing.Bitmap(Math.Max(1, r.Right - r.Left), Math.Max(1, r.Bottom - r.Top)))
-		using (var g = System.Drawing.Graphics.FromImage(bmp)) {
-			IntPtr hdc = g.GetHdc();
-			PrintWindow(h, hdc, 3); // PW_CLIENTONLY | PW_RENDERFULLCONTENT
-			g.ReleaseHdc(hdc);
+		int cw = Math.Max(1, r.Right - r.Left), ch = Math.Max(1, r.Bottom - r.Top);
+		for (int attempt = 0; ; attempt++) {
+			var bmp = new System.Drawing.Bitmap(cw, ch);
+			using (var g = System.Drawing.Graphics.FromImage(bmp)) {
+				IntPtr hdc = g.GetHdc();
+				PrintWindow(h, hdc, 3); // PW_CLIENTONLY | PW_RENDERFULLCONTENT
+				g.ReleaseHdc(hdc);
+			}
+			bool blank = true;
+			for (int j = 0; j < 12 && blank; j++)
+				for (int i = 0; i < 12 && blank; i++)
+					if (bmp.GetPixel((cw - 1) * i / 11, (ch - 1) * j / 11).ToArgb() != -1)
+						blank = false;
+			if (!blank || attempt >= 4)
+				return bmp;
+			bmp.Dispose();
+			Thread.Sleep(30);
+		}
+	}
+	// a code for what one part of the window shows (client coordinates; its own picture, not the screen's)
+	public static string RegionCode(IntPtr h, int x, int y, int w, int hh) {
+		using (var bmp = CaptureClient(h)) {
 			long code = 17;
 			for (int j = Math.Max(0, y); j < y + hh && j < bmp.Height; j++)
 				for (int i = Math.Max(0, x); i < x + w && i < bmp.Width; i++)
 					code = unchecked(code * 31 + bmp.GetPixel(i, j).ToArgb());
 			return code.ToString("x");
+		}
+	}
+	// one part of the window's picture saved, 4x larger (to see what moved there)
+	public static void RegionSave(IntPtr h, int x, int y, int w, int hh, string file) {
+		using (var bmp = CaptureClient(h))
+		using (var crop = new System.Drawing.Bitmap(Math.Max(1, w) * 4, Math.Max(1, hh) * 4))
+		using (var cg = System.Drawing.Graphics.FromImage(crop)) {
+			cg.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+			cg.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+			cg.DrawImage(bmp, new System.Drawing.Rectangle(0, 0, w * 4, hh * 4), new System.Drawing.Rectangle(x, y, w, hh), System.Drawing.GraphicsUnit.Pixel);
+			crop.Save(file, System.Drawing.Imaging.ImageFormat.Png);
 		}
 	}
 	// the window's own picture (right even when another window lies over it)
@@ -288,6 +325,7 @@ function Invoke-RealInput([IntPtr]$h, [string]$action, [string]$arg, [string]$se
 		'type' { foreach ($c in (ConvertFrom-RealHex $arg).ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
 		'typesecret' { foreach ($c in $secret.ToCharArray()) { [LtcRealInput]::TypeChar($h, $c) } }
 		'key' { $k = Get-RealKey $arg; [LtcRealInput]::Key($h, $k[0], $k[1], $k[2], $k[3]) }
+		'hold' { $k = Get-RealKey $xy[0]; [LtcRealInput]::Hold($h, $k[0], [int]$xy[1]) }
 		'clip' {
 			$text = ConvertFrom-RealHex $arg
 			for ($t = 0; $t -lt 10; $t++) {
@@ -297,7 +335,14 @@ function Invoke-RealInput([IntPtr]$h, [string]$action, [string]$arg, [string]$se
 		'shot' { [LtcRealInput]::Shot($h, (Join-Path $shots "$arg.png")) }
 		'moving' {
 			$codes = @(for ($k = 0; $k -lt 8; $k++) { [LtcRealInput]::RegionCode($h, [int]$xy[0], [int]$xy[1], [int]$xy[2], [int]$xy[3]); Start-Sleep -Milliseconds 125 })
-			return [string]@($codes | Select-Object -Unique).Count
+			$distinct = @($codes | Select-Object -Unique).Count
+			# (diagnosis: $env:LTC_MOVING_FRAMES = a folder keeps 4 crops, 4x larger, of a part that moved where nothing should)
+			if ($env:LTC_MOVING_FRAMES -and $distinct -gt 1) {
+				New-Item -ItemType Directory -Force $env:LTC_MOVING_FRAMES | Out-Null
+				$stamp = Get-Date -Format 'HHmmss'
+				for ($k = 0; $k -lt 4; $k++) { [LtcRealInput]::RegionSave($h, [int]$xy[0], [int]$xy[1], [int]$xy[2], [int]$xy[3], (Join-Path $env:LTC_MOVING_FRAMES "moving-$stamp-$($xy -join '_')-$k.png")); Start-Sleep -Milliseconds 150 }
+			}
+			return [string]$distinct
 		}
 		default { throw "unknown action '$action'" }
 	}

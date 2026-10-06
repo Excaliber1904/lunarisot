@@ -839,13 +839,23 @@ local function openOverlay()
 		LunarisFS.endSession()
 		g_app.exit()
 	end
-	-- Enter is Continue too (and Escape closes What's New opened from the login screen)
+	-- Enter is Continue too (and Escape closes What's New opened from the login screen). On the key's PRESS, the down only
+	-- taken: a key comes as a down and then a press, and closing on the down left the press to the screen below (the
+	-- character list's Enter logged in; the client chat's review, 2026-10-06). A held key's repeats do nothing
+	local function continueKey(keyCode)
+		return (keyCode == KeyEnter or (keyCode == KeyEscape and view.browse)) and view.onContinue and child('continueButton'):isVisible()
+	end
 	overlay.onKeyDown = function(_, keyCode)
-		if (keyCode == KeyEnter or (keyCode == KeyEscape and view.browse)) and view.onContinue and child('continueButton'):isVisible() then
-			child('continueButton').onClick()
-			return true
+		return continueKey(keyCode) and true or false
+	end
+	overlay.onKeyPress = function(_, keyCode, keyboardModifiers, autoRepeatTicks)
+		if not continueKey(keyCode) then
+			return false
 		end
-		return false
+		if (tonumber(autoRepeatTicks) or 0) == 0 then
+			child('continueButton').onClick()
+		end
+		return true
 	end
 	overlay:focus()
 end

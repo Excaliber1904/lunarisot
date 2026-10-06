@@ -14,7 +14,9 @@
 # Runner actions besides real-input.ps1's: "online" (how many characters the database has online, for the Players Online
 # check), "offline" (waits until the test character is out of the game), "depot" (puts it in front of a Thais depot
 # locker while it is out), "restart" (the window's close button, then the client started again for the mod's next
-# phase), "scene NAME SECONDS" (a server scene deploy/tests/NAME.lua run by GOD through run.ps1, in the background).
+# phase), "scene NAME SECONDS" (a server scene deploy/tests/NAME.lua run by GOD through run.ps1, in the background),
+# "silent" (a local port that takes a connection and never answers: a login sent there stays "Connecting"; the answer is
+# the port, the same one for the whole run, closed at the end).
 # The test account (id 120, '@keys', ten characters) is made for the run with a new random password and removed at the
 # end; Bot Tester 7 (Android tests only, paused by D66) is put back where it was. Nobody's real account or password is
 # used.
@@ -109,10 +111,12 @@ function Write-Creds([string]$phase) {
 }
 
 $mod = "$client\mods\lunaris_deep_test"
+$runStart = Get-Date
 $clipboard = $null
 $otc = $null
 $scenes = @()
 $botProc = $null
+$silent = $null
 try {
 	# no VIP (the character list offers Get VIP), ten characters, highest level first; the first in the Thais temple
 	$rows = for ($i = 0; $i -lt $names.Count; $i++) {
@@ -133,8 +137,13 @@ try {
 	Write-Creds $Part
 	try { $clipboard = Get-Clipboard -Raw -ErrorAction Stop } catch { $clipboard = $null }
 	if (Test-Path $logFile) { Remove-Item $logFile -Force }
-	# a clean start: the test build's own settings go (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\)
-	Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Filter config.otml -ErrorAction SilentlyContinue | Remove-Item -Force
+	# a clean start: the test build's own settings go, all of them (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\:
+	# config.otml, and the action bars and hotkeys in settings\clientoptions.json: a slot set by an earlier run stayed set)
+	$settingsRoot = Join-Path $env:APPDATA "lunarisot\$compact"
+	if ($compact -and (Test-Path $settingsRoot)) { Remove-Item $settingsRoot -Recurse -Force }
+	# (and the session marks: a run that had to kill its client left one, and the next start asked "did not close
+	# normally: send a report?", which took this run's first keys; the release baseline beside it stays)
+	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	New-Item -ItemType Directory -Force $shots | Out-Null
 
 	if ($Part -eq 'game') {
@@ -152,6 +161,14 @@ try {
 	$otc = Start-Client
 	$h = $otc.MainWindowHandle
 	Set-WindowSize $h
+	# the first start of a build with a release shows What's New before any module (this test's too) loads: a player
+	# presses Enter (Continue). Without the test's first line after 8 s, the runner does that, with a picture first
+	for ($t = 0; $t -lt 32 -and -not ((Read-Log) | Select-String '\[DEEP\]' -Quiet); $t++) { Start-Sleep -Milliseconds 250 }
+	if (-not ((Read-Log) | Select-String '\[DEEP\]' -Quiet)) {
+		[LtcRealInput]::Shot($h, "$shots\l0-first-start.png")
+		Invoke-RealInput $h 'key' 'enter' | Out-Null
+		Write-Host 'did 0 key enter (the first start waited: What''s New, Continue)'
+	}
 
 	$done = @{}
 	$deadline = (Get-Date).AddSeconds($(switch ($Part) { 'game' { 1200 } 'cancel' { 120 } default { 300 } }))
@@ -177,6 +194,14 @@ try {
 						$result = 'yes'
 					} else { $result = 'no' }
 				}
+				'silent' {
+					# (Windows completes each connection into the listener's queue by itself; nobody ever reads one)
+					if (-not $silent) {
+						$silent = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback, 0)
+						$silent.Start()
+					}
+					$result = $silent.LocalEndpoint.Port
+				}
 				'scene' {
 					$v = $arg -split ' '
 					$scenes += Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Seconds', $v[1], $v[0] `
@@ -201,20 +226,26 @@ try {
 			}
 			Write-Host "did $n $action$(if ($action -ne 'typesecret' -and $arg) { ' ' + $arg })$(if ($null -ne $result) { ' -> ' + $result })"
 			if ($action -eq 'restart') {
-				# (the new process's log starts again at request 1)
+				# (the new process's log starts again at request 1; the old log's DONE of its phase must not end the run)
+				$lines = @()
 				break
 			}
 			[IO.File]::WriteAllText("$mod\ack.txt", "$n $result", (New-Object Text.UTF8Encoding $false))
 		}
-		if ($lines | Select-String '\[DEEP\] DONE' -Quiet) { break }
+		if ($lines | Select-String '\[DEEP\] DONE(?!.*\(phase game\))' -Quiet) { break }
 	}
 	if ($otc -and -not $otc.HasExited) { [LtcRealInput]::Shot($otc.MainWindowHandle, "$shots\end.png") }
 } finally {
 	if ($otc -and -not $otc.HasExited) {
+		# (a run that stopped in the game logs out first, so the close is a normal one: Ctrl+L, as the test does)
+		if ($Part -eq 'game') {
+			try { Invoke-RealInput $otc.MainWindowHandle 'key' 'ctrl+l' | Out-Null; Start-Sleep -Seconds 3 } catch {}
+		}
 		[void]$otc.CloseMainWindow()
 		if (-not $otc.WaitForExit(10000)) { $otc.Kill() }
 	}
 	Copy-Item $logFile "$shots\client.log" -Force -ErrorAction SilentlyContinue
+	if ($silent) { try { $silent.Stop() } catch {} }
 	Remove-Item $mod -Recurse -Force -ErrorAction SilentlyContinue
 	if ($null -ne $clipboard) { try { Set-Clipboard -Value $clipboard } catch {} }
 	$password = $null
@@ -227,6 +258,23 @@ try {
 	} else {
 		try { Invoke-Sql "DELETE FROM accounts WHERE id = $accountId AND email = '$email'; DELETE FROM account_sessions WHERE account_id = $accountId;" | Out-Null } catch { Write-Host "FAIL the test account was not removed: $_"; $failed++ }
 	}
+	# the problem report the game part sent (its words hold this run's word): its files and its index line go again
+	if ($Part -eq 'game') {
+		try {
+			$reportsRoot = "$R\login-server\reports"
+			foreach ($json in Get-ChildItem $reportsRoot -Recurse -Filter '*.json' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $runStart }) {
+				if ([IO.File]::ReadAllText($json.FullName).Contains($runWord)) {
+					$id = [IO.Path]::GetFileNameWithoutExtension($json.Name)
+					Get-ChildItem $json.DirectoryName -Filter "$id*" | Remove-Item -Force
+					foreach ($index in Get-ChildItem $reportsRoot -Filter 'index-*.tsv') {
+						$kept = @(Get-Content $index.FullName | Where-Object { -not $_.Contains($id) })
+						[IO.File]::WriteAllText($index.FullName, $(if ($kept.Count) { ($kept -join "`n") + "`n" } else { '' }), (New-Object Text.UTF8Encoding $false))
+					}
+					Write-Host "NOTE the test's problem report $id removed"
+				}
+			}
+		} catch { Write-Host "NOTE the test's problem report was not removed: $_" }
+	}
 	if ($Part -eq 'game' -and $botRow.Count -ge 4) {
 		for ($t = 0; $t -lt 60 -and (Invoke-Sql "SELECT COUNT(*) FROM players_online WHERE player_id = $($botRow[0])") -ne '0'; $t++) { Start-Sleep 2 }
 		try { Invoke-Sql "UPDATE players SET posx = $($botRow[1]), posy = $($botRow[2]), posz = $($botRow[3]) WHERE id = $($botRow[0])" | Out-Null } catch { Write-Host "NOTE $bot's place was not put back: $_" }
@@ -238,7 +286,7 @@ $lines = @($logLines | Where-Object { $_ -match '\[DEEP\] (PASS|FAIL|DONE|NOTE|F
 $lines | ForEach-Object { Write-Host $_ }
 Check (@($lines | Where-Object { $_ -match '^DONE \d+ passed, 0 failed' }).Count -ge 1 -and @($lines | Where-Object { $_ -match '^DONE \d+ passed, [1-9]' }).Count -eq 0) 'the client test finished with no failure'
 Check ((Invoke-Sql "SELECT COUNT(*) FROM accounts WHERE id = $accountId") -eq '0') 'the test account is gone again'
-$errors = @($logLines | Where-Object { ($_ -match '\[error\]|LUA ERROR|ERROR:') -and $_ -notmatch 'Invalid thing type client id 0' })
+$errors = @($logLines | Where-Object { ($_ -cmatch '\[error\]|LUA ERROR|ERROR:') -and $_ -notmatch 'Invalid thing type client id 0' })
 Check ($errors.Count -eq 0) "no client errors in its log ($($errors.Count))"
 $errors | Select-Object -First 8 | ForEach-Object { Write-Host "  $_" }
 Write-Host "pictures and logs: $shots"

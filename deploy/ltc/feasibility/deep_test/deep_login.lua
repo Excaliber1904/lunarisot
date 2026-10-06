@@ -64,9 +64,20 @@ local function loginLink(widgetFn, expected, text)
 	end
 end
 
--- 0. the login screen is up, the launch screen gone
+-- 0. the login screen is up, the launch screen gone. (The first start of a build with a release showed What's New
+-- before this test loaded; the runner pressed Enter there, as a player would: the notes are marked seen only by Continue)
 T.add(function()
 	T.check(#T.NAMES >= 2 and T.EMAIL ~= '', 'creds.txt has the e-mail, the password and the characters')
+	local notes = LunarisLaunch and LunarisLaunch.installedNotes and LunarisLaunch.installedNotes()
+	if notes and notes.current then
+		T.check(g_settings.getString('lunaris-whats-new-seen') == notes.current,
+			'What\'s New showed at the first start and Enter continued it (seen: ' .. tostring(g_settings.getString('lunaris-whats-new-seen')) .. ')')
+	else
+		T.log('NOTE this build has no release notes: no What\'s New at its start')
+	end
+	T.nextStep()
+end)
+T.add(function()
 	T.waitFor(function()
 		return S() ~= nil and S().showing('login') and rootWidget:getChildById('launchOverlay') == nil
 	end, 60, function(ok)
@@ -80,16 +91,26 @@ end)
 
 -- 1. Players Online: the same number the website shows (characters of players: no staff character, no staff account)
 T.addFor('login', function()
-	T.request('online', '', function(ok, count)
-		local want = tonumber(count)
-		local label = part('onlineLabel')
-		local function shown()
-			return tonumber((label:getText() or ''):match('^(%d+) Player'))
-		end
-		T.waitFor(function() return shown() ~= nil end, 15, function()
-			local got = shown()
-			T.check(ok and got ~= nil and got == want, string.format('the bar says "%s"; the website counts %s online', label:getText(), tostring(count)))
-			T.nextStep()
+	-- (other chats' bots may come and go: the bar's number is asked for again, and the website's count is taken just
+	-- before and just after that answer; the bar must equal one of them)
+	local label = part('onlineLabel')
+	local function shown()
+		return tonumber((label:getText() or ''):match('^(%d+) Player'))
+	end
+	T.waitFor(function() return shown() ~= nil end, 15, function()
+		T.request('online', '', function(ok1, before)
+			-- (the screen redraws the bar only when the number changes: the answer is given 3 s to arrive)
+			if EnterGame and EnterGame.postCacheInfo then
+				EnterGame.postCacheInfo()
+			end
+			scheduleEvent(function()
+				T.request('online', '', function(ok2, after)
+					local got = shown()
+					T.check(ok1 and ok2 and got ~= nil and (got == tonumber(before) or got == tonumber(after)),
+						string.format('the bar says "%s"; the website counts %s online (then %s)', tostring(label:getText()), tostring(before), tostring(after)))
+					T.nextStep()
+				end)
+			end, 3000)
 		end)
 	end)
 end)
@@ -145,6 +166,39 @@ T.addFor('login', function()
 		'Ok closes Options and the keys are back in a field (' .. T.chain() .. ')')
 end)
 
+-- 4b. Repair Files from Options' footer: every file checked against the release, the answer closed with Enter
+T.addFor('login', function()
+	T.act('click', T.middle(part('optionsButton')), function() return T.window('optionsWindow') ~= nil end, 5, 'Options opens again')
+end)
+T.addFor('login', function()
+	local repair = T.window('optionsWindow'):recursiveGetChildById('repairButton')
+	if not T.check(repair ~= nil and repair:isVisible(), 'Options has "Repair Files"') then
+		T.nextStep()
+		return
+	end
+	-- (a build with a release checks every file; one without has nothing to check against and says so)
+	T.act('click', T.middle(repair), function()
+		local box = T.messageBox()
+		local words = T.boxText(box)
+		return words:find('as they should be', 1, true) ~= nil or words:find('no signed release', 1, true) ~= nil
+			or words:find('damaged or missing', 1, true) ~= nil and words:find('Fetching', 1, true) == nil
+	end, 120, '"Repair Files" checks the files and answers')
+end)
+T.addShot('l4b-repair', 'login')
+T.addFor('login', function()
+	local words = T.boxText(T.messageBox())
+	T.log('NOTE Repair Files says: "' .. words .. '"')
+	if words:find('no signed release', 1, true) then
+		T.finding('this build has no release to check against (a test build): Repair Files said so')
+	else
+		T.check(words:find('as they should be', 1, true) ~= nil, 'every file is as the release lists it')
+	end
+	T.act('key', 'enter', function() return T.messageBox() == nil end, 3, 'Enter closes the answer')
+end)
+T.addFor('login', function()
+	T.act('key', 'escape', function() return T.window('optionsWindow') == nil end, 5, 'Escape closes Options')
+end)
+
 -- 5. What's New: the release's notes, or (a build that came without a release has none) the website's Changelog
 T.addFor('login', function()
 	local notes = LunarisLaunch and LunarisLaunch.installedNotes and LunarisLaunch.installedNotes()
@@ -172,6 +226,57 @@ T.addFor('login', function()
 	end)
 end)
 
+-- 5b. What's New closed with Enter must not reach the screen below (the review of 2026-10-06: it closed on the key's
+-- down, and the press then signed in from the field). The sign-in is recorded during this step, not played
+local function hasNotes()
+	local notes = LunarisLaunch and LunarisLaunch.installedNotes and LunarisLaunch.installedNotes()
+	return notes ~= nil
+end
+local recorded = { login = 0, enter = 0 }
+local realLogin, realEnter
+local function recordLogin(on)
+	if on then
+		realLogin = S().login
+		S().login = function() recorded.login = recorded.login + 1 end
+	elseif realLogin then
+		S().login = realLogin
+	end
+end
+local function recordEnter(on)
+	if on then
+		realEnter = S().enterGame
+		S().enterGame = function() recorded.enter = recorded.enter + 1 end
+	elseif realEnter then
+		S().enterGame = realEnter
+	end
+end
+T.addFor('login', function()
+	if not hasNotes() then
+		T.log('NOTE no release notes: the What\'s New + Enter steps are left out')
+		T.nextStep()
+		return
+	end
+	T.act('click', T.middle(part('whatsNewButton')), function() return rootWidget:getChildById('launchOverlay') ~= nil end, 5, "What's New opens again")
+end)
+T.addFor('login', function()
+	if not hasNotes() then
+		T.nextStep()
+		return
+	end
+	recordLogin(true)
+	recorded.login = 0
+	T.request('key', 'enter', function()
+		T.waitFor(function() return rootWidget:getChildById('launchOverlay') == nil end, 5, function(closed)
+			scheduleEvent(function()
+				recordLogin(false)
+				T.check(closed and recorded.login == 0 and T.messageBox() == nil,
+					string.format("Enter closes What's New and nothing more (sign-ins started: %d)", recorded.login))
+				T.nextStep()
+			end, 600)
+		end)
+	end)
+end)
+
 -- 6. signing in with real keys (every phase)
 T.add(function()
 	T.act('click', T.middle(part('emailField')), function() return keysIn('emailField') end, 3, 'a click into the e-mail field')
@@ -191,6 +296,50 @@ end)
 T.add(function()
 	T.act('key', 'enter', function() return S().showing('chars') end, 20, 'Enter signs in: the character list')
 end)
+
+-- Enter held on a login that takes time (7c on the character list, 9 on the login screen): one login, and it is still
+-- connecting when the key is let go (the review of 2026-10-06: OTClient's "Connecting" boxes took the held key's
+-- repeats, from 0.5 s on, as Enter, their Cancel, so a login slower than half a second was cancelled). The login goes to
+-- the runner's silent port (it takes the connection and never answers), so it stays "Connecting" until Escape
+local silentPort
+local function withSilentPort(done)
+	if silentPort then
+		done(silentPort)
+		return
+	end
+	T.request('silent', '', function(ok, port)
+		silentPort = ok and tonumber(port) or nil
+		done(silentPort)
+	end)
+end
+local function heldEnterOnSlowLogin(what, setUp, putBack, logins, boxWords, screen)
+	withSilentPort(function(port)
+		if not port or not setUp(port) then
+			T.check(false, what .. ': the slow login is set up (port ' .. tostring(port) .. ')')
+			T.nextStep()
+			return
+		end
+		T.request('hold', 'enter 1500', function(ok)
+			scheduleEvent(function()
+				local box = T.messageBox()
+				local words = T.boxText(box)
+				local connecting = false
+				for _, w in ipairs(boxWords) do
+					connecting = connecting or words:find(w, 1, true) ~= nil
+				end
+				T.check(ok and logins() == 1 and connecting,
+					string.format('%s: Enter held for 1.5 s starts one login, still connecting when let go (logins: %d, box: "%s")', what, logins(), words))
+				T.request('key', 'escape', function()
+					T.waitFor(function() return T.messageBox() == nil and S().showing(screen) end, 5, function(back)
+						putBack()
+						T.check(back, what .. ': Escape cancels it (' .. (screen == 'login' and 'the login screen' or 'the character list') .. ' again)')
+						T.nextStep()
+					end)
+				end)
+			end, 300)
+		end)
+	end)
+end
 
 -- 7. the character list: ten characters, the mouse wheel, the keys, every link (phase "login")
 T.addFor('login', function()
@@ -229,6 +378,12 @@ T.addFor('login', function()
 end)
 T.addShot('l7-list-last', 'login')
 T.addFor('login', function()
+	-- (the longest name of the list, chosen: its preview keeps the whole name and the whole reward line)
+	local name, reward = chars('previewName'):getText() or '', chars('previewReward'):getText() or ''
+	T.check(name == LAST and not reward:find('%.%.%.$'), string.format('the preview shows the whole name and reward line ("%s", "%s")', name, reward))
+	T.nextStep()
+end)
+T.addFor('login', function()
 	T.act('key', 'down', function() return chosenName() == LAST end, 3, 'Down on the last character stays there')
 end)
 T.addFor('login', function()
@@ -253,8 +408,112 @@ loginLink(function() return chars('vipLink') end, function() return Services.vip
 loginLink(function() return chars('eventsCard') end, function() return Services.events or Services.website end, 'the character list\'s Events card')
 loginLink(function() return chars('newsCard') end, function() return chars('newsCard').lunarisUrl end, 'the character list\'s Latest News card')
 T.addShot('l7-list', 'login')
+-- 7b. on the character list: What's New closed with Enter enters nothing, and a held Enter enters once (the review of
+-- 2026-10-06: the press after the box logged in; a held key's repeats logged in and cancelled again and again).
+-- Entering is recorded during these steps, not played
+T.addFor('login', function()
+	if not hasNotes() then
+		T.nextStep()
+		return
+	end
+	T.act('click', T.middle(chars('whatsNewButton')), function() return rootWidget:getChildById('launchOverlay') ~= nil end, 5,
+		"the character list's What's New button opens it")
+end)
+T.addFor('login', function()
+	if not hasNotes() then
+		T.nextStep()
+		return
+	end
+	recordEnter(true)
+	recorded.enter = 0
+	T.request('key', 'enter', function()
+		T.waitFor(function() return rootWidget:getChildById('launchOverlay') == nil end, 5, function(closed)
+			scheduleEvent(function()
+				recordEnter(false)
+				T.check(closed and recorded.enter == 0 and S().showing('chars'),
+					string.format("Enter closes What's New on the character list and enters nothing (entered: %d)", recorded.enter))
+				T.nextStep()
+			end, 600)
+		end)
+	end)
+end)
+-- 7c. Enter held on a game login that takes time (6b's check on the character list): one login, still connecting when
+-- let go; the chosen character's row in client_entergame's hidden list points at the silent port for this step
+local logins, realLoginWorld, slowRow = 0, nil, nil
+T.addFor('login', function()
+	T.check(T.keysReach(chars('listCard')), 'the keys are on the character list (' .. T.chain() .. ')')
+	heldEnterOnSlowLogin('the character list', function(port)
+		local window = rootWidget:getChildById('charactersWindow')
+		local list = window and window:getChildById('characters')
+		local name = chosenName()
+		for _, row in ipairs(list and list:getChildren() or {}) do
+			if row.characterName == name then
+				slowRow = { row = row, host = row.worldHost, port = row.worldPort }
+				row.worldHost, row.worldPort = '127.0.0.1', port
+			end
+		end
+		if not slowRow then
+			return false
+		end
+		logins = 0
+		realLoginWorld = g_game.loginWorld
+		g_game.loginWorld = function(...)
+			logins = logins + 1
+			return realLoginWorld(...)
+		end
+		return true
+	end, function()
+		if realLoginWorld then
+			g_game.loginWorld = realLoginWorld
+		end
+		if slowRow then
+			slowRow.row.worldHost, slowRow.row.worldPort = slowRow.host, slowRow.port
+		end
+	end, function() return logins end, { 'Connecting to game server' }, 'chars')
+end)
 -- 8. back: the arrow at the bottom left logs out to the login screen
 T.addFor('login', function()
 	T.act('click', T.middle(chars('logoutButton')), function() return S().showing('login') and keysIn('emailField') end, 10,
 		'the back arrow: the login screen, the keys in the e-mail field')
+end)
+
+-- 9. (last: a slow sign-in) Enter held on the password while the sign-in takes time, as 7c on the character list: the
+-- login address points at the silent port for this step
+T.addFor('login', function()
+	T.act('key', 'ctrl+a', function() return part('emailField'):hasSelection() or text('emailField') == '' end, 3, 'Ctrl+A in the e-mail field')
+end)
+T.addFor('login', function()
+	T.act('type', T.hex(T.EMAIL), function() return text('emailField') == T.EMAIL end, 5, 'the e-mail typed again')
+end)
+T.addFor('login', function()
+	T.act('key', 'tab', function() return keysIn('passwordField') end, 3, 'Tab: the password field again')
+end)
+T.addFor('login', function()
+	T.act('typesecret', 'good', function() return text('passwordField') == T.PASSWORD end, 6, 'the password typed again')
+end)
+local signIns, realDoLogin, hostField, realHost = 0, nil, nil, nil
+T.addFor('login', function()
+	heldEnterOnSlowLogin('the login screen', function(port)
+		local window = rootWidget:getChildById('enterGame')
+		hostField = window and window:getChildById('serverHostTextEdit')
+		if not hostField or not EnterGame or not EnterGame.doLogin then
+			return false
+		end
+		realHost = hostField:getText()
+		hostField:setText('http://127.0.0.1:' .. port .. '/login')
+		signIns = 0
+		realDoLogin = EnterGame.doLogin
+		EnterGame.doLogin = function(...)
+			signIns = signIns + 1
+			return realDoLogin(...)
+		end
+		return true
+	end, function()
+		if realDoLogin then
+			EnterGame.doLogin = realDoLogin
+		end
+		if hostField and realHost then
+			hostField:setText(realHost)
+		end
+	end, function() return signIns end, { 'character list is being loaded', 'Connecting to login server' }, 'login')
 end)

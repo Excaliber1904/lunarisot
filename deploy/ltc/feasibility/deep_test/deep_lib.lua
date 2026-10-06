@@ -306,6 +306,8 @@ function T.init()
 	if not T.active then
 		return
 	end
+	-- (the runner waits for this line: without it after 8 s, the start is held by What's New)
+	T.log('NOTE the test is loaded (phase ' .. T.PHASE .. ')')
 	realOpenUrl = g_platform.openUrl
 	g_platform.openUrl = function(url, ...)
 		T.urls[#T.urls + 1] = tostring(url)

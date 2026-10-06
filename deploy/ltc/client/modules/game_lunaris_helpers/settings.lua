@@ -420,10 +420,11 @@ function savePreset(name)
 	if #name > PRESET_NAME_MAX then
 		return false, string.format("A preset name has %d letters at most.", PRESET_NAME_MAX)
 	end
-	-- (the name is a tag in the settings file: it ends at its first ":", and a "-" or "/" in front makes it a list item or
-	-- a note, so such a preset never came back after a restart; the wheel review's finding (5))
-	if name:find(":", 1, true) or name:find("^[-/]") then
-		return false, 'A preset name can\'t use ":" or start with "-" or "/".'
+	-- (the name is a tag in the settings file: it ends at its first ":", and a line starting with "-" is a list item and
+	-- one starting with "#" or "//" a comment, which broke the whole file at the next start: the wheel review's finding
+	-- (5), the client chat's review of 2026-10-06. A name starts with a letter or a digit and has no ":")
+	if name:find(":", 1, true) or not name:find("^[%w\128-\255]") then
+		return false, 'A preset name starts with a letter or a digit and can\'t use ":".'
 	end
 	local all, key, mine = presetsOfCharacter()
 	if not mine[name] and #presetNames() >= PRESETS_MAX then

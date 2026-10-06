@@ -7,11 +7,30 @@ end
 if T.active and T.PHASE == 'restart' then
 	local S = function() return LunarisScreen end
 	local state = T.loadState()
+	-- in the game again: the action bar slot keeps its spell and hotkey
+	T.restartGameChecks = function(saved)
+		local slotId, words = tostring(saved.actionbar or ''):match('^([%d%.]+)=(.+)$')
+		if not slotId then
+			T.log('NOTE no action bar slot was set in the game phase')
+			return
+		end
+		local bars = modules.game_actionbar and modules.game_actionbar.actionBars
+		local slot = bars and bars[1] and bars[1].tabBar and bars[1].tabBar:getChildById(slotId)
+		local cache = slot and slot.cache
+		T.check(cache ~= nil and cache.isSpell and cache.param == words and tostring(cache.hotkey or ''):find('F6', 1, true) ~= nil,
+			string.format('action bar slot %s still holds "%s" on F6 (%s, %s)', slotId, words, tostring(cache and cache.param), tostring(cache and cache.hotkey)))
+	end
 	-- (deep_login.lua signed in again: the character list shows)
 	T.add(function()
 		local size = g_window.getSize()
-		T.check(tonumber(state.width) == size.width and tonumber(state.height) == size.height,
+		local dw, dh = size.width - (tonumber(state.width) or 0), size.height - (tonumber(state.height) or 0)
+		-- (OTClient's WIN32Window builds the client rect from Windows' exclusive right and bottom as if they were
+		-- inclusive: a restored window comes back 1 px larger; recorded in the tracker, not changed: D65)
+		T.check(math.abs(dw) <= 1 and math.abs(dh) <= 1,
 			string.format('the window came back at the size it was closed at (%dx%d; it was %sx%s)', size.width, size.height, tostring(state.width), tostring(state.height)))
+		if dw ~= 0 or dh ~= 0 then
+			T.finding(string.format('the window came back %+d x %+d px (OTClient\'s off-by-one in WIN32Window::getClientRect)', dw, dh))
+		end
 		for key, value in pairs(state) do
 			local option = key:match('^option:(.+)$')
 			if option then
