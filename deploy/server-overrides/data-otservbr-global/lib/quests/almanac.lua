@@ -2,8 +2,9 @@
 -- by the owner: deploy/quests/almanac-of-the-dark-orders.md (decisions D-AL); the crypt as mapped: world/custom/
 -- lunaris-hall-of-phases.otbm and deploy/quests/almanac-map-notes.md. Built by the C3 chat. Every NPC line, book,
 -- message and Quest Log text here is ours (no source has them; D-AL20: the voice approved by the owner).
--- This file: ids, positions, texts, the state, the Quest Log, the quest items and the NPC talks. The moon's road and
--- the wings: almanac_road.lua; the binding circle and Antirra Grayhound: almanac_fight.lua (both extend `Almanac`).
+-- This file: ids, positions, texts, the state, the Quest Log, the quest items, the NPC talks and the altar. The Hall of
+-- Phases (the moon's road, the wings, the doors, the lectern): almanac_hall.lua; the binding circle and Antirra
+-- Grayhound: almanac_fight.lua (both extend `Almanac`).
 -- Scripts: data-otservbr-global/scripts/quests/almanac/; tests: deploy/tests/al*.lua.
 Almanac = {}
 local A = Almanac
@@ -307,6 +308,9 @@ A.POS = {
 	-- the three wings (design 3.8, map notes 4): their origins (wing square 0,0) on z12
 	wings = { P(33014, 33150, 12), P(33047, 33150, 12), P(33080, 33150, 12) },
 	altar = AF and AF.POS.altar or P(33097, 32267, 11), -- the north-east mosaic square before the altar of the sun and the moon
+	-- the whole mosaic (34000-34003: the sun on the west half, the moon on the east half): the werelions' words count on
+	-- any of its four squares ("stand on the mosaic before the altar", the Quest Log)
+	altarMosaic = { from = P(33096, 32267, 11), to = P(33097, 32268, 11) },
 	circleCentre = { P(33054, 33105, 12), P(33054, 33106, 12) }, -- the moon mosaic at the boss's place
 }
 
@@ -1288,4 +1292,58 @@ function A.onHillShamanDeath(monster)
 		end
 	end
 	return given
+end
+
+-- ------------------------------------------------------------------------------------------------- mission 6: the altar
+
+-- the werelions' words, as An Ancient Feud's listener compares them (AncientFeud.normalize: lower case, letters only)
+A.ALTAR_PHRASE = "the sun guides our hearts the moon guards our dreams"
+
+--- On the Lion Sanctum's mosaic before the altar of the sun and the moon (the 2x2 picture the Quest Log names)?
+function A.atAltar(pos)
+	return A.inArea(pos, A.POS.altarMosaic)
+end
+
+--- Something said in normal chat (An Ancient Feud's phrase listener, ancient_feud_events.lua, design 3.9): the
+--- werelions' words on the mosaic before the altar from Almanac stage 8 on. Wearing the lion ring: the sun answers
+--- (the ring's description, `Ring` 1, stage 8 -> 9); a new ring from Domizian is blessed the same way later. Without the
+--- ring on the finger: the hint, only on stage 8. Returns true when the altar answered.
+function A.onAltarPhrase(player, text, talkType)
+	if talkType ~= TALKTYPE_SAY and talkType ~= TALKTYPE_WHISPER and talkType ~= TALKTYPE_YELL then
+		return false
+	end
+	if AF.normalize(text) ~= A.ALTAR_PHRASE or not A.atAltar(player:getPosition()) then
+		return false
+	end
+	local stage = A.stage(player)
+	if stage < A.STAGE.ALTAR then
+		return false
+	end
+	local ring = player:getSlotItem(CONST_SLOT_RING)
+	if not ring or ring:getId() ~= A.ITEM.LION_RING then
+		if stage ~= A.STAGE.ALTAR then
+			return false
+		end
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.ALTAR_NO_RING)
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+	ring:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, A.MSG.RING_DESCRIPTION)
+	-- the sun half of the mosaic glows, and the light reaches the ring
+	local mosaic = A.POS.altarMosaic
+	for y = mosaic.from.y, mosaic.to.y do
+		Position(mosaic.from.x, y, mosaic.from.z):sendMagicEffect(CONST_ME_HOLYAREA)
+	end
+	local pos = player:getPosition()
+	if pos.x ~= mosaic.from.x then
+		pos:sendMagicEffect(CONST_ME_HOLYAREA)
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, A.MSG.ALTAR_BLESSED)
+	if player:getStorageValue(AS.Ring) ~= 1 then
+		player:setStorageValue(AS.Ring, 1)
+	end
+	if stage == A.STAGE.ALTAR then
+		A.setStage(player, A.STAGE.BINDING)
+	end
+	return true
 end
