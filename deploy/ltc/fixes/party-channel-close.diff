@@ -1,0 +1,20 @@
+diff --git a/modules/game_console/console.lua b/modules/game_console/console.lua
+index 64ed804..a268338 100644
+--- a/modules/game_console/console.lua
++++ b/modules/game_console/console.lua
+@@ -1926,11 +1926,10 @@ function onCloseChannel(channelId)
+         if tab then
+             consoleTabBar:removeTab(tab)
+         end
+-        for k, v in pairs(channels) do
+-            if (k == tab.channelId) then
+-                channels[k] = nil
+-            end
+-        end
++        -- Lunaris Client (party-channel-close.diff): the channel is forgotten whether or not its tab was still there
++        -- (it read tab.channelId with no tab: a Lua error when the server closed a channel whose tab was gone, seen at
++        -- Leave Party, and the channel stayed listed)
++        channels[channelId] = nil
+     end
+ end
+ 
