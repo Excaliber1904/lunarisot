@@ -15,8 +15,9 @@ decided and built since). Plan: `deploy/QUESTS-AND-CONTENT-PLAN.md` section 5; o
   where it stopped).
 - **One piece is not built yet: Antirra Grayhound's own sprite** (owner D-QC27, design D-AL30; the tracker row
   "Custom boss sprites pipeline": style brief, AI drafts quoted to the owner, cleanup, new client objects, Bosstiary
-  data). That is its own chat, not this one. C3 builds and tests the whole finale with a stand-in look marked
-  temporary, and swaps in the sprite when the pipeline delivers.
+  data). That is its own chat, S1 (`deploy/quest-chats/S1-BOSS-SPRITES.md`), running beside this one. C3 builds and
+  tests the whole finale with a stand-in look marked temporary, and swaps in the sprite when S1 delivers (agree with
+  S1 on Antirra's monster file).
 - **Owner:** the start (D-AL30: approve renders of the creature looks before they are built) and the playtest at the
   end.
 - **Estimated work:** about 25-35 h (likely two long sessions).

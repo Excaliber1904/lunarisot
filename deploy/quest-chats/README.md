@@ -36,6 +36,8 @@ is fine.
 | C1 | Design "The Almanac of the Dark Orders" | [C1-ALMANAC-DESIGN.md](C1-ALMANAC-DESIGN.md) | B | max | no (desk) | 6-10 h |
 | C2 | Map the Almanac's crypt (first custom map file) + screenshots | [C2-ALMANAC-MAP.md](C2-ALMANAC-MAP.md) | B | max | little | 8-12 h |
 | C3 | Build and test the Almanac | [C3-ALMANAC-BUILD.md](C3-ALMANAC-BUILD.md) | B | extra | heavy | 25-35 h |
+| S1 | The boss sprite pipeline (D-QC27) and Antirra Grayhound's look, research first (real bosses, other servers, the client's formats, the tools) | [S1-BOSS-SPRITES.md](S1-BOSS-SPRITES.md) | B | max | little | 12-20 h |
+| Lanes | The two quest lanes: one reusable kickoff per lane, each chat takes its lane's next batch | [LANES.md](LANES.md) | A | per batch | heavy | (the batches) |
 | P0-* | 18 real-quest batches before the beta | [batches/](batches/) | A | extra or max (per batch) | heavy | 184 h total |
 | P1-* | 16 real-quest batches before the launch | [batches/](batches/) | A | extra or max | heavy | 209 h total |
 | M1 | Missing real areas (Norcferatu, Book World from Crystal's map) + 13 unspawned creature types | [M1-REAL-AREAS.md](M1-REAL-AREAS.md) | A | max | medium | 12-18 h |
@@ -60,7 +62,7 @@ marked **alone**.
 | 0 | Now | **Owner:** the D-QC decisions (plan section 13), or let each chat ask its own | The chats need the map rule (D-QC3), the editor download (D-QC4), the story (D-QC9), the wording (D-QC16) |
 | 1 | Mon 5 - Wed 7 Oct | **Q0** and **C1**, side by side (beside the game content and client launch chats) | Q0 builds what every other chat needs; C1 is desk work and takes the longest to approve |
 | 2 | Thu 8 Oct | **P0-E alone** among the quest chats (the bug sweep touches every Quest Log catalog); **C2** beside it (desk) | P0-E fixes the creatures and Quest Log states the later batches would trip on |
-| 3 | Fri 9 - Mon 12 Oct | **Two quest lanes:** P0-A2, P0-C1, P0-D, P0-G (lane 1) and P0-B, P0-C2, P0-F (lane 2); **C3** starts when C2 is done | The P0 critical path: new players, the Monk path, djinns, travel, Kilmaresh, Roshamuul |
+| 3 | Fri 9 - Mon 12 Oct | **Two quest lanes:** P0-A2, P0-C1, P0-D, P0-G (lane 1) and P0-B, P0-C2, P0-F (lane 2), started from [LANES.md](LANES.md)'s two kickoffs; **C3** starts when C2 is done; **S1** (the boss sprites) beside C3 | The P0 critical path: new players, the Monk path, djinns, travel, Kilmaresh, Roshamuul |
 | 4 | Tue 13 - Sat 17 Oct | Two lanes: P0-A1 (after the Isle of Destiny build), P0-H1, P0-H2, P0-J1, P0-J2, P0-K, P0-L1, P0-L2, P0-M, P0-N; **C3** continues; **M1** beside them | The P0 endgame verifies |
 | 5 | 18 Oct - 1 Nov | Two lanes: P1-A1, P1-A2, P1-B1, P1-C, then P1-B2, P1-D, P1-E, P1-F1; **X1**; **W1 stage A** by Sat 31 Oct; the VPS deploy chat that week | Hall of Fame classics first, then the addon quests; the teaser for the announcement on Tue 3 Nov |
 | 6 | 2 - 8 Nov | Two lanes: P1-F2, P1-F3, P1-F4, P1-G1, P1-G2; buffer for anything that slipped | Mid-level classics |
@@ -280,7 +282,8 @@ the owner):
 | Q0 | done | 2026-10-05: 9e98ff7a, 04a2b156, db13cfd5, 7bb56bca, 5ae4f6ef, efbada58, ee7e53cf, 62366da3 |
 | C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
 | C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
-| C3 | todo | |
+| C3 | todo (prompt brought up to date 2026-10-05, 4b964e3a) | |
+| S1 | todo (prompt written 2026-10-05) | |
 | M1 | todo | |
 | X1 | todo | |
 | W1 stage A | todo | |
