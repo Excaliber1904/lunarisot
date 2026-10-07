@@ -241,9 +241,11 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 - **An install or uninstall cut off by a crash or a power cut:** run `boss-sprites recover -client <folder>` (section
   6). A catalog that lists our sprite ids without a manifest (one deleted by hand) is refused: put the client's texts
   back from the newest backup folder (its `journal.json` lists every file), then `verify -installed`.
-- **The Supply Stash and the Market:** Canary lets a player stow an item only if its Market row names the item itself
-  (`Item::isStowable`), and the stash keeps only the id and a count. An item that carries its own text (the Phase
-  Regalia's finder's line) gets `"noMarket": true` (C4, 2026-10-07): it is then neither stowed nor sold on the Market.
+- **The Supply Stash and the Market go together:** Canary lets a player stow an item exactly when it can be listed on
+  the Market (`Item::isStowable`: its Market row names the item itself, no tier), and the stash, like a Market sale,
+  keeps only the id and a count, so an item's own text (a finder's line) does not survive either. `"noMarket": true`
+  takes an item off both; use it only where an item must never be sold on the Market. The Phase Regalia keep their
+  Market row (the owner's R3: tradeable on the Market; R9 accepts that a sale starts a piece fresh; C4, 2026-10-07).
 - **The packages:** the client folder also holds files a player's package does not need (CipSoft's base appearances
   and staticdata, no longer named by the catalog, and the three `lunaris-*` files). Handed to the client and bundle
   chats (S1 finding, 2026-10-07): leave them out of the packages and the update feed.

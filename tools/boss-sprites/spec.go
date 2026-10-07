@@ -67,9 +67,9 @@ type flagsSpec struct {
 	Proficiency    *int        `json:"proficiency"`
 	Light          *lightSpec  `json:"light"`
 	DualWielding   *bool       `json:"dualWielding"`
-	// noMarket: no Market row (C4, 2026-10-07): the item cannot be sold on the Market, and Canary refuses to stow it
-	// in the Supply Stash (Item::isStowable needs the Market's trade id), so an item that carries its own text (the
-	// Phase Regalia's finder's line) keeps it
+	// noMarket: no Market row: the item cannot be sold on the Market, and Canary then refuses to stow it in the Supply
+	// Stash too (Item::isStowable needs the Market's trade id; the stash, like a sale, keeps only id and count). Only
+	// for items that must never be sold on the Market (not the Phase Regalia: the owner's R3; C4, 2026-10-07)
 	NoMarket *bool `json:"noMarket"`
 }
 

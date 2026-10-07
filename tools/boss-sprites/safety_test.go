@@ -588,7 +588,7 @@ func TestFlagValueThatIsAFlag(t *testing.T) {
 	}
 }
 
-// C4 (2026-10-07): noMarket drops the template's Market row (Canary then refuses to stow the item); market and
+// noMarket drops the template's Market row (the item is then neither sold on the Market nor stowed); market and
 // noMarket together are refused
 func TestNoMarket(t *testing.T) {
 	root := makeBase(t)
