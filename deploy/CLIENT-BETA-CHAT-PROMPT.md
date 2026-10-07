@@ -7,10 +7,11 @@ and recommended effort level"). Everything below the line is the prompt.
   windows on one PC share (accounts), and the login's e-mail and password following an HTTP redirect (one small C++
   change to our exe). The rest are known, smaller fixes: switching to extra after part C is fine (the model picker
   keeps the context).
-- **Order:** soon, before the beta (Sat 14 Nov). Part A first: S1b's first boss install waits for it. It can run beside
-  the quest chats and beside the passwords chat (D86, `deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md`): that chat changes the
-  login server and the website, this one the client, and both test logins through the login server on 8088, so agree
-  times.
+- **Order:** soon, before the beta (Sat 14 Nov). Part A first: once a boss is installed in `client\assets` (S1c,
+  `deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md`), no Lunaris Client release and no Standard Client bundle may be built
+  until part A is in. It can run beside the quest chats and beside the passwords chat (D86,
+  `deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md`): that chat changes the login server and the website, this one the client,
+  and both test logins through the login server on 8088, so agree times.
 - **Owner:** needed at the start (one round of questions) and at the end (try the client).
 - **Estimated work:** about 14-20 h (A 1-2 h, B 4-6 h with its review, C 2-3 h, D 1-2 h, E 2-3 h, F only if asked,
   G 3-4 h).
@@ -50,9 +51,9 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
      account or a player's).
 
    Message the busy chats whose area touches yours:
-   - **S1b and S1:** part A changes what `build-ltc.ps1` and `build-bundle.ps1` copy from `client\assets`. Ask which
-     files a boss install adds (the catalog's new entries, `lunaris-*` sources, `*.s1tmp`) so the new rule ships the
-     boss and never its sources.
+   - **S1c (and S1, S1b):** part A changes what `build-ltc.ps1` and `build-bundle.ps1` copy from `client\assets`.
+     Ask which files the boss install added or adds (the catalog's new entries, `lunaris-*` sources, `*.s1tmp`) so the
+     new rule ships the boss and never its sources.
    - **The passwords chat** (if it runs) **and the Astra 04 verify chat:** parts B and C are the client's side of their
      login work. Tell them before your login tests (8088, how long).
    - **The chats on server 1** (the board): agree a slot for the forge suite and the in-game suites.
@@ -79,7 +80,7 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
    - Code signing: have I finished Parts A-E of `deploy/CODE-SIGNING.md`? If yes, part F does its Part F. If not, skip
      part F.
 
-## Part A: the package ships only what players need (before S1's first install)
+## Part A: the package ships only what players need (before any release carries a boss)
 
 **What we know:**
 
@@ -87,7 +88,8 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
   `minimap-*` files with our own (c11, `deploy/ltc/minimap/make-minimap.ps1`).
 - `deploy/build-bundle.ps1` (line ~129) copies the whole `client` folder into the Standard Client's zip (only the
   personal folders left out). Its outfit-picture part (lines ~101-104) already copies only what the catalog names.
-- Once S1b installs a boss (its step 3, `deploy/quest-chats/S1B-STEP3.md`), `client\assets` also holds:
+- Once a boss is installed (S1c, `deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md`, with S1b's
+  `deploy/quest-chats/S1B-STEP3.md`), `client\assets` also holds:
   - CipSoft's base appearances and staticdata, no longer named by the catalog (about 4.9 MB);
   - our `lunaris-*` source files;
   - maybe `*.s1tmp` leftovers.
@@ -107,14 +109,15 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
 **Tests:**
 
 - A scratch copy of `client\assets` with a fake boss install: a catalog entry, a `lunaris-test` file and an `x.s1tmp`.
-  Never S1's or S1b's scratch copies in `deploy\out\s1-test\` or `deploy\out\s1b\`. If a script can't take another
-  client folder, add a parameter for it (the default unchanged).
+  Never another chat's scratch copies (`deploy\out\s1-test\`, `deploy\out\s1b\`, S1c's). If a script can't take
+  another client folder, add a parameter for it (the default unchanged). If S1c's install is already in
+  `client\assets`, check the real files too.
 - The old scripts ship the fake files (the test fails); the new ones ship every named file and nothing else.
 - Each package starts:
   - the Lunaris Client: keys-run on the built copy;
   - the Standard Client: started from the bundle up to the character list (by hand with real input if no test does
     it; write down how).
-- Tell S1b with the commit.
+- Tell S1c and S1b with the commit.
 
 ## Part B: two windows on one PC share one Remember Me device (Astra 04's item (16), Medium; the Critical class)
 
@@ -263,9 +266,9 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
 
 **Smaller items**, each with a test that fails first. Skip and record what doesn't fit.
 
-- **Escape on the welcome presses "Help"** (the tracker's finding): OTClient's `game_modaldialog` (`resolveModalButtons`)
-  moves Escape off the Enter button. Find why it does (git log, upstream), then do what I chose at the start;
-  `first_login_order` and deep-run game check it with real keys.
+- **Escape on the welcome presses "Help"** (the tracker's finding): OTClient's `game_modaldialog`
+  (`resolveModalButtons`) moves Escape off the Enter button. Find why it does (git log, upstream), then do what I chose
+  at the start; `first_login_order` and deep-run game check it with real keys.
 - **`reports-run.ps1` leaves its reports in `login-server\reports`:** the runner removes its own reports by the run's
   word, as deep-run's game part does. The 27 already there stay unless I agree.
 - **The wheel, forge, Helper and options-game runners don't clear the session marks** after a forced stop (keys-run
@@ -325,6 +328,6 @@ Protocol closes its old connection (c10), and a cancelled sign-in no longer hold
 **At the end:**
 
 - Move your board row to "Finished".
-- Tell S1b (part A), the Astra 04 verify chat and the passwords chat (parts B and C), and every chat whose finding you
-  fixed.
+- Tell S1c and S1b (part A), the Astra 04 verify chat and the passwords chat (parts B and C), and every chat whose
+  finding you fixed.
 - Give me a short plain summary: what was wrong, what changed, how to get the new client, and what I should try.
