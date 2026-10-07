@@ -134,3 +134,18 @@ The Phase Regalia's pictures: where every picture came from (S2, deploy/quest-ch
     moonless:  cowl armor/moonless-cowl-s2027.png, robe armor/moonless-robe-s2028.png, leggings armor/moonless-leggings-s2028.png
     waning:    circlet armor/waning-circlet-s2028.png, mantle armor/waning-mantle-s2026.png, sarong armor/waning-sarong-s2026.png
     meridian:  mengu armor/meridian-mengu-s2026.png, tanko armor/meridian-tanko-s2027.png, hakama armor/meridian-hakama-s2027.png
+
+2d. After the first clean-up pass (2026-10-07, S2 step 4; the owner's answers in the S2 chat): the zenith helm's draft
+    s2027 ("your recommendation ... but add more detail"), the ascendant leggings kept ("Keep draft 1", s2026), the
+    moonless cowl's s2029 ("s2029"); for the other 12 "Show me alternatives first": the closest alternative of each
+    finished too (make_items.php's PIECES "alt"). Shown all 27 finished, the owner took the recommendations (D-S2.5): the
+    alternative for the ascendant coif, the moonless leggings and the meridian tanko, the first pick for the other 9.
+    No new generation: these are drafts of 2a and 2b. The 15 the art is finished from:
+    zenith:    helm s2027, plate s2027, greaves s2027
+    ascendant: coif s2029, mail s2028, leggings s2026
+    moonless:  cowl s2029, robe s2028, leggings s2029
+    waning:    circlet s2028, mantle s2026, sarong s2026
+    meridian:  mengu s2026, tanko s2029, hakama s2027
+    Everything after the drafts is ours: the clean-up and the hand finishing (make_items.php, hand/), the emblems
+    (emblems.php), and the in-between tones (make_items.php's MIDS, the owner's "Yes, add the tones"): midpoints of the
+    brief's own steps, and for meridian's lit gold zenith's gold d9b45a.
