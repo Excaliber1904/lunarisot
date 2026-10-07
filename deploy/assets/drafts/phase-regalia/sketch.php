@@ -150,6 +150,30 @@ final class Canvas
 		}
 	}
 
+	/**
+	 * a straight bar of a given width from (x0, y0) to (x1, y1) with round ends (a blade, a shaft, a handle), shaded
+	 * across its width: the side facing up and right lit (15.11's weapons lie from the top left to the bottom right,
+	 * their light along the upper edge), the other side in shadow
+	 */
+	public function bar(float $x0, float $y0, float $x1, float $y1, float $w, array $ramp, float $lift = 0.0): void
+	{
+		$len = hypot($x1 - $x0, $y1 - $y0);
+		[$ux, $uy] = [($x1 - $x0) / $len, ($y1 - $y0) / $len];
+		for ($y = 0; $y < 32; $y++) {
+			for ($x = 0; $x < 32; $x++) {
+				[$px, $py] = [$x + 0.5 - $x0, $y + 0.5 - $y0];
+				$along = max(0.0, min($len, $px * $ux + $py * $uy));
+				[$qx, $qy] = [$px - $along * $ux, $py - $along * $uy];
+				if (hypot($qx, $qy) > $w / 2) {
+					continue;
+				}
+				$across = ($qx * $uy - $qy * $ux) / max(0.5, $w / 2); // +1 on the up-right side
+				$t = 0.5 + 0.4 * $across + $lift;
+				$this->set($x, $y, $ramp[(int)max(0, min(count($ramp) - 1, floor($t * count($ramp))))]);
+			}
+		}
+	}
+
 	/** CipSoft's outline: near-black on every drawn pixel that touches the outside (inside the silhouette) */
 	public function outlineInside(): void
 	{
@@ -508,6 +532,182 @@ function meridianHakama(): Canvas
 	return $c;
 }
 
+// --- the weapons (S2, 2026-10-07): as 15.11's own lie in their square, the head or the blade's tip at the top left and
+// the grip running to the bottom right (the bow a wide arc, the claws across the square)
+
+/** a stamp of discs along a circle's arc from angle $a0 to $a1 (degrees, 0 = right, 90 = down), thickest in the middle */
+function arc(Canvas $c, float $cx, float $cy, float $r, float $a0, float $a1, float $w0, float $w1, array $ramp,
+	float $lift = 0.0): void
+{
+	for ($s = 0.0; $s <= 1.0001; $s += 0.01) {
+		$a = deg2rad($a0 + ($a1 - $a0) * $s);
+		$w = $w0 + ($w1 - $w0) * sin(M_PI * $s);
+		$c->ellipse($cx + $r * cos($a), $cy + $r * sin($a), max(0.6, $w / 2), max(0.6, $w / 2), $ramp, $lift);
+	}
+}
+
+/** the zenith emblem's place: a gold ring with the white-gold full moon in it */
+function fullMoon(Canvas $c, float $cx, float $cy, float $r): void
+{
+	$c->ellipse($cx, $cy, $r, $r, [GOLD[2], GOLD[3]], 0.0);
+	$c->ellipse($cx, $cy, $r - 0.9, $r - 0.9, MOON, 0.25);
+}
+
+/** zenith blade: a straight one-handed sword, night-blue steel with a pale edge, a round disc guard holding the emblem */
+function zenithBlade(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(4.0, 4.0, 19.5, 19.5, 3.8, RAMP, 0.1);
+	$c->line(5, 4, 19, 18, '9fb2e6');                                // the pale edge
+	$c->bar(22.5, 22.5, 27.0, 27.0, 2.4, ['0e1430', '24346f'], 0.0);  // the grip
+	fullMoon($c, 21.0, 21.0, 3.4);                                    // the disc guard
+	$c->ellipse(28.0, 28.0, 1.7, 1.7, [GOLD[2], GOLD[3]], 0.1);      // the pommel
+	$c->outlineInside();
+	return $c;
+}
+
+/** zenith longsword: a long two-handed sword with a wider blade, the emblem in a round pommel and a disc guard */
+function zenithLongsword(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(2.5, 2.5, 20.5, 20.5, 4.8, RAMP, 0.1);
+	$c->line(4, 2, 20, 18, '9fb2e6');
+	$c->bar(23.5, 23.5, 27.5, 27.5, 2.6, ['0e1430', '24346f'], 0.0);
+	$c->ellipse(21.5, 21.5, 3.6, 3.6, [GOLD[2], GOLD[3]], 0.0);      // the disc guard
+	fullMoon($c, 28.6, 28.6, 2.6);                                    // the round pommel with the emblem
+	$c->outlineInside();
+	return $c;
+}
+
+/** zenith hatchet: a one-handed axe whose head is a half disc; the emblem on the socket */
+function zenithHatchet(): Canvas
+{
+	$c = new Canvas();
+	$c->ellipse(9.0, 9.0, 7.0, 7.0, RAMP, 0.1);                       // the head: a disc ...
+	foreach ($c->px as $y => $row) {                                  // ... cut across the haft: its top-left half kept
+		foreach ($row as $x => $h) {
+			if ($x + $y > 17) {
+				unset($c->px[$y][$x]);
+			}
+		}
+	}
+	$c->bar(8.5, 8.5, 28.0, 28.0, 3.2, ['152049', '24346f', '31458c'], 0.0); // the haft, from inside the head
+	fullMoon($c, 10.5, 10.5, 2.4);                                    // the emblem on the socket
+	$c->outlineInside();
+	return $c;
+}
+
+/** zenith greataxe: a two-handed axe, one broad crescent blade, the full-moon disc set into the blade by the socket */
+function zenithGreataxe(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(9.0, 9.0, 29.0, 29.0, 3.4, ['152049', '24346f', '31458c'], 0.0);
+	$c->crescent(9.5, 9.5, 9.0, 14.5, 14.5, 7.0, RAMP);              // the broad crescent blade, its edge to the top left
+	fullMoon($c, 11.5, 11.5, 2.8);
+	$c->outlineInside();
+	return $c;
+}
+
+/** zenith mace: a one-handed mace with a round moon-orb head and a gold collar */
+function zenithMace(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(13.0, 13.0, 28.0, 28.0, 3.2, ['152049', '24346f', '31458c'], 0.0);
+	$c->ellipse(9.5, 9.5, 6.4, 6.4, MOON, 0.0);                       // the moon orb
+	$c->ellipse(14.5, 14.5, 2.4, 2.4, [GOLD[2], GOLD[3]], 0.1);      // the collar
+	$c->ellipse(28.0, 28.0, 1.6, 1.6, [GOLD[2], GOLD[3]], 0.1);
+	$c->outlineInside();
+	return $c;
+}
+
+/** zenith warhammer: a two-handed hammer with a disc-faced head; the emblem on both faces */
+function zenithWarhammer(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(10.5, 10.5, 29.0, 29.0, 3.4, ['152049', '24346f', '31458c'], 0.0);
+	$c->bar(3.5, 15.5, 15.5, 3.5, 5.4, RAMP, 0.1);                   // the head, across the haft
+	fullMoon($c, 4.6, 14.4, 2.6);                                     // a full-moon face at each end
+	fullMoon($c, 14.4, 4.6, 2.6);
+	$c->outlineInside();
+	return $c;
+}
+
+/** ascendant bow: the bow is the crescent itself, two pale blue limbs rising to fine gold tips, a night-blue grip */
+function ascendantBow(): Canvas
+{
+	$c = new Canvas();
+	$c->line(5, 27, 27, 5, PALE_BLUE[2]);                             // the string
+	arc($c, 27.0, 27.0, 22.0, 180.0, 270.0, 2.2, 4.6, PALE_BLUE, 0.15); // the limbs: one crescent, thick at the grip
+	$c->bar(10.5, 13.5, 13.5, 10.5, 3.4, ['152049', '24346f'], 0.0); // the night-blue grip
+	$c->ellipse(5.5, 27.0, 1.2, 1.2, [GOLD[3], GOLD[4]], 0.2);       // the fine gold tips
+	$c->ellipse(27.0, 5.5, 1.2, 1.2, [GOLD[3], GOLD[4]], 0.2);
+	$c->outlineInside();
+	return $c;
+}
+
+/** ascendant crossbow: a crossbow whose prod is a crescent; the emblem at the tip of a night-blue stock */
+function ascendantCrossbow(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(9.0, 9.0, 28.5, 28.5, 3.4, RAMP, 0.0);                   // the stock
+	$c->line(4, 17, 17, 4, PALE_BLUE[2]);                             // the string
+	arc($c, 17.0, 17.0, 13.0, 180.0, 270.0, 2.2, 4.0, PALE_BLUE, 0.15); // the crescent prod
+	$c->crescent(7.0, 7.0, 2.8, 8.4, 8.4, 2.4, [PALE_BLUE[2], PALE_BLUE[3]]); // the emblem at the stock's tip
+	$c->outlineInside();
+	return $c;
+}
+
+/** moonless wand: a slim black wand with an open ring head and a star inside the ring */
+function moonlessWand(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(12.0, 12.0, 28.0, 28.0, 2.8, VIOLET, 0.0);
+	$c->ellipse(8.0, 8.0, 5.2, 5.2, VIOLET, 0.15);                    // the ring head ...
+	foreach ($c->px as $y => $row) {                                  // ... open in the middle
+		foreach ($row as $x => $h) {
+			if (($x + 0.5 - 8.0) ** 2 + ($y + 0.5 - 8.0) ** 2 < 2.9 ** 2) {
+				unset($c->px[$y][$x]);
+			}
+		}
+	}
+	foreach ([[7, 7], [8, 7], [7, 8], [8, 8], [7, 6], [6, 7], [8, 9], [9, 8]] as [$x, $y]) { // the star inside the ring
+		$c->set($x, $y, STAR);
+	}
+	$c->ellipse(12.5, 12.5, 1.8, 1.8, [GOLD[2], GOLD[3]], 0.1);      // a gold band under the ring
+	$c->outlineInside();
+	return $c;
+}
+
+/** waning rod: a pale driftwood rod with a teal waning moon at its head */
+function waningRod(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(11.0, 11.0, 28.0, 28.0, 2.8, [CLOTH[3], CLOTH[4], CLOTH[5]], 0.1); // the pale rod
+	foreach ([[15, 16], [20, 19], [24, 25]] as [$x, $y]) {            // a few knots in the wood
+		$c->set($x, $y, CLOTH[2]);
+	}
+	$c->ellipse(8.5, 8.5, 5.4, 5.4, TEAL, 0.2);                       // the waning moon at its head
+	$c->tint(3, 3, 14, 14, fn($x, $y, $h) => in_array($h, TEAL, true) ? TEAL[max(0, min(4, 4 - intdiv($x - 3, 2)))] : null);
+	$c->outlineInside();
+	return $c;
+}
+
+/** meridian claws: a pair of claws, one lit and one in shadow, joined by the emblem */
+function meridianClaws(): Canvas
+{
+	$c = new Canvas();
+	$c->bar(4.0, 12.0, 22.0, 9.0, 3.2, LIGHT, 0.1);                  // the lit claw
+	$c->bar(4.0, 12.0, 2.5, 15.5, 2.0, LIGHT, 0.1);                  // its hooked tip
+	$c->bar(6.0, 23.0, 23.0, 20.0, 3.2, SHADOW, 0.2);                // the claw in shadow
+	$c->bar(6.0, 23.0, 4.5, 26.5, 2.0, SHADOW, 0.2);
+	$c->ellipse(24.5, 15.5, 4.6, 4.6, [GOLD[2], GOLD[3]], 0.0);      // the emblem joining them: the half moon
+	$c->ellipse(24.5, 15.5, 3.6, 3.6, LIGHT, 0.2);
+	$c->tint(24, 11, 29, 20, fn($x, $y, $h) => in_array($h, LIGHT, true) ? SHADOW[2] : null);
+	$c->bar(26.5, 15.5, 30.0, 15.5, 2.6, ['152049', '24346f'], 0.0); // the grip
+	$c->outlineInside();
+	return $c;
+}
+
 $out = $argv[1] ?? '';
 if ($out === '' || !is_dir($out)) {
 	fwrite(STDERR, "usage: sketch.php <out folder> [piece ...]\n");
@@ -517,7 +717,11 @@ $pieces = ['zenith-helm' => 'zenithHelm', 'zenith-plate' => 'zenithPlate', 'zeni
 	'ascendant-coif' => 'ascendantCoif', 'ascendant-mail' => 'ascendantMail', 'ascendant-leggings' => 'ascendantLeggings',
 	'moonless-cowl' => 'moonlessCowl', 'moonless-robe' => 'moonlessRobe', 'moonless-leggings' => 'moonlessLeggings',
 	'waning-circlet' => 'waningCirclet', 'waning-mantle' => 'waningMantle', 'waning-sarong' => 'waningSarong',
-	'meridian-mengu' => 'meridianMengu', 'meridian-tanko' => 'meridianTanko', 'meridian-hakama' => 'meridianHakama'];
+	'meridian-mengu' => 'meridianMengu', 'meridian-tanko' => 'meridianTanko', 'meridian-hakama' => 'meridianHakama',
+	'zenith-blade' => 'zenithBlade', 'zenith-longsword' => 'zenithLongsword', 'zenith-hatchet' => 'zenithHatchet',
+	'zenith-greataxe' => 'zenithGreataxe', 'zenith-mace' => 'zenithMace', 'zenith-warhammer' => 'zenithWarhammer',
+	'ascendant-bow' => 'ascendantBow', 'ascendant-crossbow' => 'ascendantCrossbow', 'moonless-wand' => 'moonlessWand',
+	'waning-rod' => 'waningRod', 'meridian-claws' => 'meridianClaws'];
 $want = array_slice($argv, 2) ?: array_keys($pieces);
 foreach ($want as $name) {
 	if (!isset($pieces[$name])) {
