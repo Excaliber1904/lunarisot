@@ -369,6 +369,12 @@ func build(b *base, specs []*objectSpec, test bool) (*buildOut, error) {
 
 	m := &out.man
 	m.Tool, m.Version, m.Test = "tools/boss-sprites", 1, test
+	for _, s := range specs {
+		if s.Hold != nil {
+			m.HeldObjects = append(m.HeldObjects, heldKey(s))
+		}
+	}
+	sort.Strings(m.HeldObjects)
 	m.Base.Appearances, m.Base.Staticdata = b.appName, b.sdName
 	m.Files.Appearances, m.Files.Staticdata = appName, sdName
 	for i := range sheets {

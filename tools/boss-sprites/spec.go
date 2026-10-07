@@ -95,6 +95,12 @@ type objectSpec struct {
 	Flags         *flagsSpec  `json:"flags"`
 	Race          *raceSpec   `json:"race"`
 	Note          string      `json:"note"`
+	// Hold: why this object waits, e.g. "D-S1.14: the owner approves her frames first" (S2's review of the install,
+	// 2026-10-07, M1: a waiting object among the default sources made the documented `verify -installed` fail, and its
+	// message invited a build that would install it). A held object stays out of every build that does not name it
+	// (`build -with-held <name>`, for review pictures); install never puts one in, whatever -src is (install.go); a
+	// hold on an object the client has installed is refused (build.go: the next install would drop it)
+	Hold *string `json:"hold"`
 
 	slug   string
 	dir    string
@@ -111,9 +117,23 @@ type groupFrames struct {
 	frames    [][]*image.NRGBA // [phase][dir]
 }
 
-// loadSpecs: every object folder under root. The folder must exist (review M3: a mistyped -src used to turn the frame
-// comparison off without a word); it may be empty.
+// loadSpecs: every object folder under root, with its frames. The folder must exist (review M3: a mistyped -src used
+// to turn the frame comparison off without a word); it may be empty.
 func loadSpecs(root string) ([]*objectSpec, error) {
+	specs, err := decodeSpecs(root)
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range specs {
+		if err := s.loadFrames(); err != nil {
+			return nil, fmt.Errorf("%s: %w", s.slug, err)
+		}
+	}
+	return specs, nil
+}
+
+// decodeSpecs: every object folder's object.json under root, without its frames
+func decodeSpecs(root string) ([]*objectSpec, error) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		return nil, fmt.Errorf("the sources folder %s: %w", root, err)
@@ -134,13 +154,105 @@ func loadSpecs(root string) ([]*objectSpec, error) {
 		if err := dec.Decode(s); err != nil {
 			return nil, fmt.Errorf("%s/object.json: %w", e.Name(), err)
 		}
-		s.slug, s.dir = e.Name(), dir
-		if err := s.loadFrames(); err != nil {
-			return nil, fmt.Errorf("%s: %w", e.Name(), err)
+		// a hold needs its reason: "hold": null or "" would read as no hold at all (the key in any case, as encoding/json
+		// matches it: the second review's N6)
+		var keys map[string]json.RawMessage
+		_ = json.Unmarshal(raw, &keys)
+		for k := range keys {
+			if strings.EqualFold(k, "hold") && (s.Hold == nil || strings.TrimSpace(*s.Hold) == "") {
+				return nil, fmt.Errorf("%s/object.json: %q needs its reason (a decision or why the object waits)", e.Name(), k)
+			}
 		}
+		s.slug, s.dir = e.Name(), dir
 		specs = append(specs, s)
 	}
 	return specs, nil
+}
+
+func heldKey(s *objectSpec) string { return fmt.Sprintf("%s:%d", s.Kind, s.ID) }
+
+// heldTaken: the kind:ids of the held sources in root that withHeld names (by folder or kind:id)
+func heldTaken(root string, withHeld []string) (map[string]bool, error) {
+	specs, err := decodeSpecs(root)
+	if err != nil {
+		return nil, err
+	}
+	keep, _, err := stageSpecs(specs, withHeld)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, s := range keep {
+		if s.Hold != nil {
+			out[heldKey(s)] = true
+		}
+	}
+	return out, nil
+}
+
+// stageSpecs: the sources a build, verify or install takes: a held object only when withHeld names it (its folder or
+// its kind:id); a name that is no held source here is refused. skipped says what was left out and why.
+func stageSpecs(specs []*objectSpec, withHeld []string) (keep []*objectSpec, skipped []string, err error) {
+	named := map[string]bool{}
+	for _, n := range withHeld {
+		named[n] = false
+	}
+	for _, s := range specs {
+		if s.Hold == nil {
+			keep = append(keep, s)
+			continue
+		}
+		_, bySlug := named[s.slug]
+		_, byKey := named[heldKey(s)]
+		if bySlug || byKey {
+			named[s.slug], named[heldKey(s)] = true, true
+			keep = append(keep, s)
+		} else {
+			skipped = append(skipped, fmt.Sprintf("%s (%s), held: %s", s.slug, heldKey(s), *s.Hold))
+		}
+	}
+	for _, n := range withHeld {
+		if !named[n] {
+			return nil, nil, fmt.Errorf("-with-held names %q, which is no held source here (name its folder or kind:id)", n)
+		}
+	}
+	return keep, skipped, nil
+}
+
+// loadSources: the sources at their stage (stageSpecs), the frames read only for what is taken (a held object's frames
+// may be in the middle of a redraw)
+func loadSources(root string, withHeld []string) (keep []*objectSpec, skipped []string, err error) {
+	specs, err := decodeSpecs(root)
+	if err != nil {
+		return nil, nil, err
+	}
+	if keep, skipped, err = stageSpecs(specs, withHeld); err != nil {
+		return nil, nil, err
+	}
+	for _, s := range keep {
+		if err := s.loadFrames(); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", s.slug, err)
+		}
+	}
+	return keep, skipped, nil
+}
+
+// readHolds: the held objects of a sources folder, kind:id to reason; a folder that does not exist holds nothing
+func readHolds(root string) (map[string]string, error) {
+	out := map[string]string{}
+	if _, err := os.Stat(root); os.IsNotExist(err) {
+		return out, nil
+	}
+	specs, err := decodeSpecs(root)
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range specs {
+		if s.Hold != nil {
+			out[heldKey(s)] = *s.Hold
+		}
+	}
+	return out, nil
 }
 
 func readPNG(path string, size int) (*image.NRGBA, error) {

@@ -114,6 +114,28 @@ $M = [
   ['lean picks the least ragged offset', 'art.go', 'for _, off := range []int{4, 3, 5, 2, 6, 1, 7, 0} {', 'for _, off := range []int{4} {', 'TestLeanCleanerThanShiftingRows'],
   ['lean refuses a drawing leaving the canvas', 'art.go', 'if nx := float64(x) - s; g[y*w+x] != 0 && (nx < 0 || nx > float64(w-1)) {', 'if nx := float64(x) - s; false && g[y*w+x] != 0 && (nx < 0 || nx > float64(w-1)) {', 'TestLeanOffsetAndCanvas'],
   ['lean uses an asked offset', 'art.go', 'return sample(offset % 8), offset % 8, nil', 'return sample(4), 4, nil', 'TestLeanOffsetAndCanvas'],
+  // what a build and an install may carry (S2's review of the install, M1 and M2, and its adversarial review; S1d,
+  // 2026-10-07)
+  ['a held source is taken only when named', 'spec.go', "\t\tif bySlug || byKey {", "\t\tif true || bySlug || byKey {", 'TestStageSpecs'],
+  ['-with-held refuses a name that is no held source', 'spec.go', "\t\tif !named[n] {", "\t\tif false && !named[n] {", 'TestStageSpecs'],
+  ['a hold needs its reason', 'spec.go', 'if strings.EqualFold(k, "hold") && (s.Hold == nil', 'if false && strings.EqualFold(k, "hold") && (s.Hold == nil', 'TestHoldNeedsAReason'],
+  ['a held source\'s frames are read only when taken', 'spec.go', "\tfor _, s := range keep {\n\t\tif err := s.loadFrames(); err != nil {", "\tfor _, s := range specs {\n\t\tif err := s.loadFrames(); err != nil {", 'TestLoadSourcesSkipsHeldFrames'],
+  ['a build lists the held sources it took', 'build.go', "\t\t\tm.HeldObjects = append(m.HeldObjects, heldKey(s))", "\t\t\t_ = heldKey(s)", 'TestInstallRefusesHeldObjects'],
+  ['install refuses a review build', 'install.go', "\tif len(m.HeldObjects) > 0 {", "\tif false && len(m.HeldObjects) > 0 {", 'TestInstallRefusesHeldObjects'],
+  ['install refuses an object a sources folder holds', 'install.go', "\tif len(heldIn) > 0 {", "\tif false && len(heldIn) > 0 {", 'TestInstallRefusesHeldObjects|TestInstallReadsCanonicalHoldsFromAnyFolder'],
+  ['install reads the holds of the sources folders', 'install.go', "\t\tif r, ok := holds[fmt.Sprintf(\"%s:%d\", o.Kind, o.ID)]; ok {\n\t\t\theldIn = append(", "\t\tif r, ok := holds[fmt.Sprintf(\"%s:%d\", o.Kind, o.ID)]; false && ok {\n\t\t\theldIn = append(", 'TestInstallRefusesHeldObjects'],
+  ['install reads the canonical holds', 'install.go', "\tfor _, r := range append([]string{canonicalSources}, roots...) {", "\tfor _, r := range roots {", 'TestInstallReadsCanonicalHoldsFromAnyFolder'],
+  ['no canonical sources, no holds check', 'install.go', "\tif canonicalSources == \"\" {", "\tif false && canonicalSources == \"\" {", 'TestCanonicalSources'],
+  ['the canonical sources are found going up', 'install.go', "\t\tc := filepath.Join(d, \"deploy\", \"assets\", \"lunaris\")", "\t\tc := filepath.Join(d, \"deploy\", \"assets\", \"lunaris-x\")", 'TestCanonicalSources'],
+  ['a hold key in any case needs its reason', 'spec.go', 'if strings.EqualFold(k, "hold") && (', 'if k == "hold" && (', 'TestHoldNeedsAReason'],
+  ['a review build may take an installed hold', 'spec.go', "\t\tif s.Hold != nil {\n\t\t\tout[heldKey(s)] = true\n\t\t}\n\t}\n\treturn out, nil\n}\n\n// stageSpecs", "\t\tif s.Hold != nil {\n\t\t\t_ = heldKey(s)\n\t\t}\n\t}\n\treturn out, nil\n}\n\n// stageSpecs", 'TestDroppedObjects'],
+  ['install refuses a hold on an installed object', 'install.go', "\tif bad := heldButInstalled(b.prev, holds); len(bad) > 0 {", "\tif bad := heldButInstalled(b.prev, holds); false && len(bad) > 0 {", 'TestInstallRefusesHoldOnInstalledObject'],
+  ['an install never drops an installed object unasked', 'install.go', "\tif len(refused) > 0 {\n\t\treturn nil, fmt.Errorf(\"this build lacks", "\tif false && len(refused) > 0 {\n\t\treturn nil, fmt.Errorf(\"this build lacks", 'TestInstallRefusesDroppingInstalledObjects'],
+  ['a dropped outfit drops its race too', 'install.go', "\t\tif o.Race != 0 {\n\t\t\tk = append(k, fmt.Sprintf(\"race:%d\", o.Race))\n\t\t}", "\t\t// (mutated)", 'TestDroppedObjects|TestInstallRefusesDroppingInstalledObjects'],
+  ['-allow-remove lets a named removal in', 'install.go', "\t\tif opt.allowRemove[k] {\n\t\t\tlog = append(log, \"-allow-remove: \"", "\t\tif false {\n\t\t\tlog = append(log, \"-allow-remove: \"", 'TestInstallRefusesDroppingInstalledObjects'],
+  ['-allow-remove all only for uninstall', 'install.go', 'if allow["all"] && (!allowAll || len(removes) == 0) {', 'if false && allow["all"] && (!allowAll || len(removes) == 0) {', 'TestDroppedObjects'],
+  ['an -allow-remove name that removes nothing is refused', 'install.go', "\t\tif k != \"all\" && !gone[k] {", "\t\tif false && k != \"all\" && !gone[k] {", 'TestDroppedObjects|TestInstallRefusesDroppingInstalledObjects|TestUninstallNeedsAllowRemove'],
+  ['uninstall names every object it removes', 'install.go', "\tif len(unnamed) > 0 {\n\t\twhere :=", "\tif false && len(unnamed) > 0 {\n\t\twhere :=", 'TestUninstallNeedsAllowRemove'],
 ];
 
 $bad = 0;

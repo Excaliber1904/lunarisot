@@ -5,5 +5,6 @@
   "idle": { "durations": [120, 120, 120, 120, 120, 120, 120, 120] },
   "walk": { "durations": [300, 300, 300, 300, 300, 300, 300, 300] },
   "race": { "id": 10001, "name": "Antirra Grayhound", "boss": true },
+  "hold": "D-S1.14: waits for the owner's approval of S1d's frames (deploy/quest-chats/S1D-ANTIRRA-QUALITY.md); the hold comes off in her install commit",
   "note": "the boss of The Almanac of the Dark Orders; frames made by deploy/assets/drafts/antirra-grayhound/make_frames.php --k 0.40 from the PixelLab drafts beside it (SOURCES.txt, the slim second set after the art review); a draft of 2026-10-07 for the owner's approval"
 }

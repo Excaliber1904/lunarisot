@@ -4,5 +4,6 @@
   "size": 32,
   "frames": { "durations": [250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250], "loop": "once" },
   "flags": { "light": { "level": 2, "color": 143 } },
+  "hold": "D-S1.14: goes in with Antirra Grayhound's approved frames; the hold comes off in her install commit",
   "note": "Antirra Grayhound's Moon's Mark: the sigil fills from a crescent to a full moon over the fight's 3-second warning (frames drawn by make.php; a draft of 2026-10-07, for the owner's approval with Antirra's finished sprite)"
 }

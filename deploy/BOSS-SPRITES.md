@@ -155,6 +155,13 @@ your object to the table below.
 - **Effects:** `"kind": "effect"`, `"frames": {"durations": [...], "loop": "once"}`, optional `flags.light`.
 - **Folders:** a name starting with `_` is skipped. `SOURCES.txt` beside the art records the tool, model, date, prompt
   and terms of every AI step.
+- **A hold** (S1d, 2026-10-07, after S2's review of the install): `"hold": "<the reason: a decision, or why it
+  waits>"` keeps an object that waits for the owner's approval out of every build that does not name it
+  (`build -with-held <folder or kind:id,...>`, for review pictures; its manifest then lists them and `verify` loads
+  exactly those). `install` never puts a held object in, whatever `-src` is (it reads the holds of
+  `deploy\assets\lunaris` too), and refuses a hold on an object the client has installed (the next build would drop
+  it). The hold comes off in the object's install commit, once the owner approved it. Antirra Grayhound's two folders
+  are held since 2026-10-07 (D-S1.14).
 
 ## 5. AI runs (memory `ai-art-weave`)
 
@@ -176,10 +183,10 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 
 | Command | What it does |
 |---|---|
-| `build [-client client] [-src deploy\assets\lunaris] [-out ...] [-test]` | the new appearances, staticdata, sheets, catalog, assets.json and a manifest, from CipSoft's base, then verifies them. `-out` must be a new folder or a build folder of ours, never inside the client |
-| `verify [-src ...] [-out ...]` / `verify -installed <client folder>` | the checks: CipSoft's bytes untouched; ours in range and sorted; every frame, record and race exactly what the sources give now; the catalog and assets.json consistent |
-| `install -out <build> [-client client] [-src ...] [-server a,b] [-allow-test]` | into a client folder and the server file(s), all or nothing (details below) |
-| `uninstall [-client client]` | back to CipSoft's files, byte for byte (tested); the server files are the ones the install recorded |
+| `build [-client client] [-src deploy\assets\lunaris] [-out ...] [-test] [-with-held <names>]` | the new appearances, staticdata, sheets, catalog, assets.json and a manifest, from CipSoft's base, then verifies them. `-out` must be a new folder or a build folder of ours, never inside the client. Held sources are left out (and named) unless `-with-held` names them; such a build is for review pictures only |
+| `verify [-src ...] [-out ...]` / `verify -installed <client folder>` | the checks: CipSoft's bytes untouched; ours in range and sorted; every frame, record and race exactly what the sources give now (the held sources the manifest lists, no others); the catalog and assets.json consistent |
+| `install -out <build> [-client client] [-src ...] [-server a,b] [-allow-test] [-allow-remove kind:id,...]` | into a client folder and the server file(s), all or nothing (details below) |
+| `uninstall [-client client] -allow-remove kind:id,...\|all` | back to CipSoft's files, byte for byte (tested); the server files are the ones the install recorded; it removes every installed object, so it names them |
 | `recover [-client client]` | after an install or uninstall cut off by a crash or a power cut: every file back as it was before that run |
 | `diff <a> <b>` | two appearances files, record by record |
 | `render -assets "<build>;client\assets" -kind -id -out` | every frame on the binding circle's floors, a scene with a citizen for scale, GIFs |
@@ -187,8 +194,14 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 | `art quality [-frames <folder>] [-outfits <ids>] [-csv <file>]` | the quality measures of section 8 per direction, standing and walking: for our frames, or for CipSoft's outfits read from `client\assets` (the reference set, measured only) |
 
 - **What install does, in order:**
-  1. refuses a test build without `-allow-test`, takes the lock `assets\lunaris-install.lock` (one install, uninstall
-     or recover at a time per client; `build` and `verify` refuse while it exists);
+  1. refuses a test build without `-allow-test`, and a build with a held object (one it took with `-with-held`, or one
+     a sources folder holds: `-src` and always `deploy\assets\lunaris`); takes the lock `assets\lunaris-install.lock`
+     (one install, uninstall or recover at a time per client; `build` and `verify` refuse while it exists);
+  1a. refuses when an installed object is held in the sources, and when the build lacks an installed object or its
+     race that `-allow-remove` does not name by kind:id (an item id gone from the server is gone from every player who
+     owns one; a name that removes nothing is refused too, and `all` is for uninstall only). The holds of
+     `deploy\assets\lunaris` are found from the tool's own place (`tools\boss-sprites`), whatever the working folder;
+     a tool run from outside the repository refuses;
   2. checks the build again against the client's CURRENT base and against the sources (every frame, record and race);
   3. composes the catalog and assets.json from the client's text as it is now, so an entry another chat added after
      the build stays;
@@ -213,12 +226,14 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   above). They cover the sheet format (the alpha-0 rule included), byte-exact fixtures from CipSoft's own records,
   the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
   rollback above (with real write failures part-way, from read-only files), the source checks, and `art check`'s
-  outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d). Run them after any change
-  to the tool (54 tests on 2026-10-07, 62 since S1d's quality check and clean lean).
+  outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d), and the holds and removal
+  guards (`stage_test.go`, S1d). Run them after any change to the tool (54 tests on 2026-10-07, 62 since S1d's quality
+  check and clean lean, 72 since the holds and removal guards).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
   purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
-  art check's four (S1b), then 67 of 67 with the quality measures and the clean lean (S1d); five tests passed for the
-  wrong reason before they were tightened). Run it after changing a check or its test.
+  art check's four (S1b), then 67 of 67 with the quality measures and the clean lean (S1d), then 87 of 87 with the holds
+  and removal guards (S1d); five tests passed for the wrong reason before they were tightened). Run it after changing a
+  check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).

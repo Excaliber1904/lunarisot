@@ -339,7 +339,7 @@ func TestBuildInstallUninstall(t *testing.T) {
 	}
 	server := filepath.Join(t.TempDir(), "appearances.dat")
 	_ = os.WriteFile(server, b.appBytes, 0o644)
-	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := os.ReadFile(server); !bytes.Equal(got, newApp) {
@@ -359,7 +359,7 @@ func TestBuildInstallUninstall(t *testing.T) {
 	if res2.catalogText != res.catalogText || res2.assetsText != res.assetsText || res2.man.Files.Appearances != res.man.Files.Appearances {
 		t.Fatal("a rebuild from the installed client differs from the first build")
 	}
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after uninstall")
@@ -386,7 +386,7 @@ func TestInstallKeepsOtherChatsEntries(t *testing.T) {
 	catChanged, _ := appendEntries(string(cat), 0, []string{"{\n  \"type\":\"minimap\",\n  \"file\":\"minimap-new.bmp.lzma\"\n}"})
 	_ = os.WriteFile(cp, []byte(catChanged), 0o644)
 	before := snapshot(t, root)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	at2, _ := os.ReadFile(ap)
@@ -394,7 +394,7 @@ func TestInstallKeepsOtherChatsEntries(t *testing.T) {
 	if !strings.Contains(string(at2), "subarea-new.bmp.lzma") || !strings.Contains(string(cat2), "minimap-new.bmp.lzma") {
 		t.Fatal("another chat's entry was lost by the install")
 	}
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after uninstall")
@@ -444,7 +444,7 @@ func TestTestBuildNeedsAllowTest(t *testing.T) {
 	specs := testSpecs()
 	dir, _, _ := testBuild(t, root, specs)
 	before := snapshot(t, root)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), false); err == nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), false, installOpts{}); err == nil {
 		t.Fatal("a test build was installed into the client without -allow-test")
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after the refused install")
@@ -490,7 +490,7 @@ func TestInstallRefusesAStaleBuild(t *testing.T) {
 	if c := verifyBuild(dir, b, changed); len(c.fails) == 0 {
 		t.Fatal("a build whose source frame changed verified")
 	}
-	if _, err := install(dir, root, nil, changed, t.TempDir(), true); err == nil {
+	if _, err := install(dir, root, nil, changed, t.TempDir(), true, installOpts{}); err == nil {
 		t.Fatal("a build whose source frame changed was installed")
 	}
 }
@@ -505,7 +505,7 @@ func TestInstallRefusesAChangedFlag(t *testing.T) {
 	if c := verifyBuild(dir, b, changed); len(c.fails) == 0 {
 		t.Fatal("a build older than a flag change verified")
 	}
-	if _, err := install(dir, root, nil, changed, t.TempDir(), true); err == nil {
+	if _, err := install(dir, root, nil, changed, t.TempDir(), true, installOpts{}); err == nil {
 		t.Fatal("a build older than a flag change was installed")
 	}
 	renamed := testSpecs()
@@ -554,7 +554,7 @@ func TestInstallRollsBack(t *testing.T) {
 	_ = os.WriteFile(server, b.appBytes, 0o644)
 	readOnly(t, server)
 	before := snapshot(t, root)
-	_, err := install(dir, root, []string{server}, specs, t.TempDir(), true)
+	_, err := install(dir, root, []string{server}, specs, t.TempDir(), true, installOpts{})
 	if err == nil || !strings.Contains(err.Error(), "put back") {
 		t.Fatalf("the install did not fail and roll back: %v", err)
 	}
@@ -572,17 +572,17 @@ func TestUninstallServerFirst(t *testing.T) {
 	dir, _, b := testBuild(t, root, specs)
 	server := filepath.Join(t.TempDir(), "appearances.dat")
 	_ = os.WriteFile(server, b.appBytes, 0o644)
-	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	installed := snapshot(t, root)
 	restore := readOnly(t, server)
-	if _, err := uninstall(root, t.TempDir()); err == nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err == nil {
 		t.Fatal("the uninstall did not fail")
 	}
 	sameSnapshot(t, installed, snapshot(t, root), "the client after the failed uninstall")
 	restore()
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatalf("a second uninstall: %v", err)
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after the second uninstall")
@@ -600,12 +600,12 @@ func TestUninstallRollsBackEverything(t *testing.T) {
 	dir, res, b := testBuild(t, root, specs)
 	server := filepath.Join(t.TempDir(), "appearances.dat")
 	_ = os.WriteFile(server, b.appBytes, 0o644)
-	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	installed := snapshot(t, root)
 	restore := readOnly(t, filepath.Join(root, "assets.json"))
-	_, err := uninstall(root, t.TempDir())
+	_, err := uninstall(root, t.TempDir(), allOfIt)
 	if err == nil || !strings.Contains(err.Error(), "put back") {
 		t.Fatalf("the uninstall did not fail and put everything back: %v", err)
 	}
@@ -614,7 +614,7 @@ func TestUninstallRollsBackEverything(t *testing.T) {
 		t.Fatal("the server file was not put back to our build with the client")
 	}
 	restore()
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatalf("a second uninstall: %v", err)
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after the second uninstall")
@@ -630,12 +630,12 @@ func TestUninstallRefusesAForeignServerFile(t *testing.T) {
 	dir, _, b := testBuild(t, root, specs)
 	server := filepath.Join(t.TempDir(), "appearances.dat")
 	_ = os.WriteFile(server, b.appBytes, 0o644)
-	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{server}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	installed := snapshot(t, root)
 	_ = os.WriteFile(server, []byte("a newer file from someone else"), 0o644)
-	if _, err := uninstall(root, t.TempDir()); err == nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err == nil {
 		t.Fatal("a changed server file was overwritten")
 	}
 	sameSnapshot(t, installed, snapshot(t, root), "the client after the refused uninstall")
@@ -654,7 +654,7 @@ func TestServerPathsRelativeAndCreatedKept(t *testing.T) {
 	dir, _, _ := testBuild(t, root, specs)
 	work := t.TempDir()
 	t.Chdir(work)
-	if _, err := install(dir, root, []string{filepath.Join("srv", "appearances.dat")}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{filepath.Join("srv", "appearances.dat")}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	created := filepath.Join(work, "srv", "appearances.dat")
@@ -667,14 +667,14 @@ func TestServerPathsRelativeAndCreatedKept(t *testing.T) {
 	if strings.Contains(string(raw), `:\\`) || strings.Contains(strings.ToLower(string(raw)), strings.ToLower(filepath.Base(home))) {
 		t.Fatalf("the manifest names an absolute path or this PC's user: %s", raw)
 	}
-	if _, err := install(dir, root, []string{strings.ToUpper(created)}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{strings.ToUpper(created)}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatalf("a re-install naming the same file another way: %v", err)
 	}
 	if m, _ = readManifest(root); len(m.Servers) != 1 || !m.Servers[0].Created {
 		t.Fatalf("the re-install lost what the first install recorded: %+v", m.Servers)
 	}
 	t.Chdir(t.TempDir())
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(created); !os.IsNotExist(err) {
@@ -689,7 +689,7 @@ func TestManifestMissingIsCaught(t *testing.T) {
 	root := makeBase(t)
 	specs := testSpecs()
 	dir, _, _ := testBuild(t, root, specs)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	_ = os.Remove(filepath.Join(assetsDir(root), "lunaris-assets.json"))
@@ -706,7 +706,7 @@ func TestLockedClient(t *testing.T) {
 	lock := filepath.Join(assetsDir(root), lockName)
 	_ = os.WriteFile(lock, []byte("pid 1\n"), 0o644)
 	before := snapshot(t, root)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err == nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err == nil {
 		t.Fatal("an install ran while the client was locked")
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after the refused install")
@@ -714,18 +714,18 @@ func TestLockedClient(t *testing.T) {
 		t.Fatal("build and verify would run on a locked client")
 	}
 	_ = os.Remove(lock)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(lock); !os.IsNotExist(err) {
 		t.Fatal("the install left its lock behind")
 	}
 	_ = os.WriteFile(lock, []byte("pid 1\n"), 0o644)
-	if _, err := uninstall(root, t.TempDir()); err == nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err == nil {
 		t.Fatal("an uninstall ran while the client was locked")
 	}
 	_ = os.Remove(lock)
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -737,17 +737,17 @@ func TestServerFileRules(t *testing.T) {
 	dir, _, _ := testBuild(t, root, specs)
 	foreign := filepath.Join(t.TempDir(), "appearances.dat")
 	_ = os.WriteFile(foreign, []byte("someone else's"), 0o644)
-	if _, err := install(dir, root, []string{foreign}, specs, t.TempDir(), true); err == nil {
+	if _, err := install(dir, root, []string{foreign}, specs, t.TempDir(), true, installOpts{}); err == nil {
 		t.Fatal("a server file holding something else was overwritten")
 	}
 	created := filepath.Join(t.TempDir(), "overrides", "appearances.dat")
-	if _, err := install(dir, root, []string{created}, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, []string{created}, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(created); err != nil {
 		t.Fatal("the new server file was not written")
 	}
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(created); !os.IsNotExist(err) {
@@ -760,7 +760,7 @@ func TestUninstallListsOrphans(t *testing.T) {
 	root := makeBase(t)
 	specs := testSpecs()
 	dir, res, _ := testBuild(t, root, specs)
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
 	f, err := os.Open(filepath.Join(assetsDir(root), res.man.Files.Sheets[0]))
@@ -768,7 +768,7 @@ func TestUninstallListsOrphans(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	_, err = uninstall(root, t.TempDir())
+	_, err = uninstall(root, t.TempDir(), allOfIt)
 	held := err != nil
 	if _, statErr := os.Stat(filepath.Join(assetsDir(root), res.man.Files.Sheets[0])); statErr == nil {
 		// Windows kept the file (held open): it must be reported
@@ -883,10 +883,10 @@ func TestIdenticalSheets(t *testing.T) {
 	if len(res.man.Files.Sheets) < 2 || res.man.Files.Sheets[0] != res.man.Files.Sheets[1] {
 		t.Fatalf("expected two identical sheets, got %v", res.man.Files.Sheets)
 	}
-	if _, err := install(dir, root, nil, specs, t.TempDir(), true); err != nil {
+	if _, err := install(dir, root, nil, specs, t.TempDir(), true, installOpts{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := uninstall(root, t.TempDir()); err != nil {
+	if _, err := uninstall(root, t.TempDir(), allOfIt); err != nil {
 		t.Fatal(err)
 	}
 	sameSnapshot(t, before, snapshot(t, root), "after uninstall")

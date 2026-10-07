@@ -14,16 +14,21 @@
 //
 // Commands (paths may be relative to the repository root, which is the working folder):
 //
-//	build    [-client client] [-src deploy\assets\lunaris] [-out deploy\out\boss-sprites\build] [-test]
+//	build    [-client client] [-src deploy\assets\lunaris] [-out deploy\out\boss-sprites\build] [-test] [-with-held <names>]
 //	verify   [-client client] [-src ...] [-out <build folder>] | -installed <client folder>
 //	install  -out <build folder> [-client client] [-src ...] [-server a.dat,b.dat] [-backup backups\client-assets] [-allow-test]
-//	uninstall [-client client] [-backup backups\client-assets]
+//	         [-allow-remove kind:id,...]
+//	uninstall [-client client] [-backup backups\client-assets] -allow-remove kind:id,...|all
 //	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
 //	diff     <appearances a> <appearances b>
 //	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
 //	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-offset -1] [-color 040404] [-palette <png>]
 //	art check <frames folder>
 //	art quality [-frames <folder>[,<folder>...]] [-outfits <id>[,<id>...]] [-assets client\assets] [-csv <file>]
+//
+// A source whose object.json has "hold" waits for the owner's approval: a build leaves it out unless -with-held names
+// it (review pictures), install never puts one in, and install and uninstall never remove an installed object that
+// -allow-remove does not name (S2's review of the install and its adversarial review, 2026-10-07; install.go).
 package main
 
 import (
@@ -103,10 +108,15 @@ func flagValueProblem(fs *flag.FlagSet) error {
 	return problem
 }
 
-func loadAll(src string, test bool) []*objectSpec {
-	specs, err := loadSpecs(src)
+// loadAll: the sources, a held one only when withHeld names it (spec.go stageSpecs), plus the throwaway test objects
+// for a test build
+func loadAll(src string, test bool, withHeld []string) []*objectSpec {
+	specs, skipped, err := loadSources(src, withHeld)
 	if err != nil {
 		die("%v", err)
+	}
+	for _, s := range skipped {
+		fmt.Println("left out:", s)
 	}
 	if test {
 		specs = append(specs, testSpecs()...)
@@ -114,13 +124,60 @@ func loadAll(src string, test bool) []*objectSpec {
 	return specs
 }
 
-func buildIsTest(dir string) bool {
+// stillHeld: the names a build's manifest took with -with-held that the sources still hold (one approved since is
+// an ordinary source now; the second review, N5b: verify died naming a "-with-held" it had never been given)
+func stillHeld(src string, names []string) []string {
+	specs, err := decodeSpecs(src)
+	if err != nil {
+		die("%v", err)
+	}
+	held := map[string]bool{}
+	for _, s := range specs {
+		if s.Hold != nil {
+			held[heldKey(s)] = true
+		}
+	}
+	var out []string
+	for _, n := range names {
+		if held[n] {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// buildStage: what a build folder's manifest says it was made from: a test build, and the held sources it took
+func buildStage(dir string) (test bool, held []string) {
 	raw, err := os.ReadFile(filepath.Join(dir, "lunaris-assets.json"))
 	if err != nil {
-		return false
+		return false, nil
 	}
 	var m manifest
-	return json.Unmarshal(raw, &m) == nil && m.Test
+	if json.Unmarshal(raw, &m) != nil {
+		return false, nil
+	}
+	return m.Test, m.HeldObjects
+}
+
+// parseAllowRemove: "-allow-remove object:64012,race:10001" (or "all") as a set, each id written as the tool writes it
+func parseAllowRemove(s string) map[string]bool {
+	out := map[string]bool{}
+	for _, k := range splitList(s) {
+		if k == "all" {
+			out[k] = true
+			continue
+		}
+		kind, id, ok := strings.Cut(k, ":")
+		if _, known := idRanges[kind]; !ok || !known {
+			die("-allow-remove %q: name each as kind:id (object, outfit, effect or race), or all", k)
+		}
+		n, err := strconv.Atoi(id)
+		if err != nil {
+			die("-allow-remove %q: the id is not a number", k)
+		}
+		out[fmt.Sprintf("%s:%d", kind, n)] = true
+	}
+	return out
 }
 
 func parseColor(s string) color.NRGBA {
@@ -156,6 +213,7 @@ func main() {
 		src := fs.String("src", defSrc, "our objects' sources")
 		out := fs.String("out", defOut, "the build folder (separate from the client)")
 		test := fs.Bool("test", false, "add the throwaway test objects (outfit 4999, item 64999, effect 1099, race 10999)")
+		withHeld := fs.String("with-held", "", "held sources to take too, by folder or kind:id, comma-separated (review pictures only: install refuses held objects)")
 		parse(fs, args)
 		dir, err := safeOut(*out, *client)
 		if err != nil {
@@ -168,7 +226,24 @@ func main() {
 		if err != nil {
 			die("%v", err)
 		}
-		specs := loadAll(*src, *test)
+		// a hold on an object this client has installed: the build would drop it (the install's review, H2); a review
+		// build that takes it with -with-held may (its second review, N4: new art for an installed id; install refuses
+		// review builds)
+		holds, err := allHolds([]string{*src})
+		if err != nil {
+			die("%v", err)
+		}
+		taken, err := heldTaken(*src, splitList(*withHeld))
+		if err != nil {
+			die("%v", err)
+		}
+		for k := range taken {
+			delete(holds, k)
+		}
+		if bad := heldButInstalled(b.prev, holds); len(bad) > 0 {
+			die("installed objects are on hold in the sources: %s. A build without them would remove them from the next install: take the hold off and keep the installed frames as their source (stage new art in deploy\\assets\\drafts), or name them with -with-held for a review build", strings.Join(bad, ", "))
+		}
+		specs := loadAll(*src, *test, splitList(*withHeld))
 		res, err := build(b, specs, *test)
 		if err != nil {
 			die("%v", err)
@@ -216,13 +291,22 @@ func main() {
 			if err != nil || m == nil {
 				die("%s: nothing of ours is installed (%v)", *installed, err)
 			}
-			c = verifyInstalled(*installed, loadAll(*src, m.Test))
+			// a hold on an installed object: say so, not "has no source" (the second review, N5c)
+			holds, err := allHolds([]string{*src})
+			if err != nil {
+				die("%v", err)
+			}
+			if bad := heldButInstalled(m, holds); len(bad) > 0 {
+				die("installed objects are on hold in the sources: %s. Take the hold off and keep the installed frames as their source (stage new art in deploy\\assets\\drafts)", strings.Join(bad, ", "))
+			}
+			c = verifyInstalled(*installed, loadAll(*src, m.Test, stillHeld(*src, m.HeldObjects)))
 		} else {
 			b, err := resolveBase(*client)
 			if err != nil {
 				die("%v", err)
 			}
-			c = verifyBuild(*out, b, loadAll(*src, buildIsTest(*out)))
+			test, held := buildStage(*out)
+			c = verifyBuild(*out, b, loadAll(*src, test, stillHeld(*src, held)))
 		}
 		report(c)
 		if len(c.fails) > 0 {
@@ -236,8 +320,14 @@ func main() {
 		server := fs.String("server", "", "the server's appearances file(s), comma-separated")
 		backup := fs.String("backup", filepath.Join("backups", "client-assets"), "where replaced files are kept")
 		allowTest := fs.Bool("allow-test", false, "let a TEST build in (proof runs on scratch copies only)")
+		allowRemove := fs.String("allow-remove", "", "installed objects this build may remove, kind:id comma-separated (an item removed is gone from every player who owns one)")
 		parse(fs, args)
-		log, err := install(*out, *client, splitList(*server), loadAll(*src, buildIsTest(*out)), *backup, *allowTest)
+		test, held := buildStage(*out)
+		if len(held) > 0 { // (install refuses it too; said here before the sources are read: the second review, N5b)
+			die("this is a review build: it took held sources with -with-held (%s), and a held object never goes in. Build again without -with-held", strings.Join(held, ", "))
+		}
+		log, err := install(*out, *client, splitList(*server), loadAll(*src, test, nil), *backup, *allowTest,
+			installOpts{holdRoots: []string{*src}, allowRemove: parseAllowRemove(*allowRemove)})
 		for _, l := range log {
 			fmt.Println(l)
 		}
@@ -248,9 +338,10 @@ func main() {
 		fs := flag.NewFlagSet("uninstall", flag.ExitOnError)
 		client := fs.String("client", "client", "the client folder")
 		backup := fs.String("backup", filepath.Join("backups", "client-assets"), "where replaced files are kept")
+		allowRemove := fs.String("allow-remove", "", "every installed object, kind:id comma-separated, or all (an item removed is gone from every player who owns one)")
 		parse(fs, args)
 		// (the server files are the ones the install recorded in the manifest)
-		log, err := uninstall(*client, *backup)
+		log, err := uninstall(*client, *backup, parseAllowRemove(*allowRemove))
 		for _, l := range log {
 			fmt.Println(l)
 		}

@@ -15,7 +15,11 @@ package main
 //     off by a crash is undone by `boss-sprites recover`;
 //   - uninstall checks the server files the same way and puts them back FIRST (a server must never know looks its
 //     clients lack), then the catalog, assets.json and the manifest, as one undoable run; then it deletes our files
-//     (files it cannot delete are listed in lunaris-orphans.txt).
+//     (files it cannot delete are listed in lunaris-orphans.txt);
+//   - a held object never goes in (one the build took with -with-held, or one any sources folder holds, the canonical
+//     deploy\assets\lunaris whatever -src is), a hold on an installed object is refused, and neither install nor
+//     uninstall removes an installed object (an item id: gone from every player who owns one) that -allow-remove does
+//     not name (S2's review of the install and its adversarial review, 2026-10-07).
 
 import (
 	"bytes"
@@ -285,13 +289,153 @@ func serverFiles(m *manifest, root string) ([]serverFile, bool, error) {
 	return out, false, nil
 }
 
-func install(buildDir, root string, servers []string, specs []*objectSpec, backupRoot string, allowTest bool) (log []string, err error) {
+// installOpts (S2's review of the install, 2026-10-07): holdRoots are the sources folders whose holds this install must
+// respect (the -src it was given; the canonical folder is read always), allowRemove the installed objects it may
+// remove ("kind:id", "race:id"; M2)
+type installOpts struct {
+	holdRoots   []string
+	allowRemove map[string]bool
+}
+
+// canonicalSources: our objects' sources in the repository (the default -src), found from where the tool itself lies
+// (tools\boss-sprites\boss-sprites.exe under the repository root), whatever the working folder is. Install reads its
+// holds whatever -src was given: a copy of the sources without a hold must not let a held object in (the install's
+// review M1; its second review N1: a path relative to the working folder found nothing from tools\boss-sprites). ""
+// when not found: allHolds then refuses (the tests set it in TestMain)
+var canonicalSources = func() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return canonicalFrom(filepath.Dir(exe))
+}()
+
+// canonicalFrom: the first deploy\assets\lunaris going up from dir, "" when there is none
+func canonicalFrom(dir string) string {
+	for d := dir; ; {
+		c := filepath.Join(d, "deploy", "assets", "lunaris")
+		if fi, err := os.Stat(c); err == nil && fi.IsDir() {
+			return c
+		}
+		p := filepath.Dir(d)
+		if p == d {
+			return ""
+		}
+		d = p
+	}
+}
+
+// allHolds: the holds of the canonical sources and of the given folders, kind:id to reason
+func allHolds(roots []string) (map[string]string, error) {
+	if canonicalSources == "" {
+		return nil, errors.New("the repository's deploy\\assets\\lunaris was not found above this tool, so its holds cannot be checked: run the boss-sprites.exe built in tools\\boss-sprites")
+	}
+	out := map[string]string{}
+	for _, r := range append([]string{canonicalSources}, roots...) {
+		h, err := readHolds(r)
+		if err != nil {
+			return nil, err
+		}
+		for k, v := range h {
+			out[k] = v
+		}
+	}
+	return out, nil
+}
+
+// heldButInstalled: installed objects whose source is held now (the review's H2): the next build without them drops
+// them, and an item gone from the server is gone from every player who owns one
+func heldButInstalled(prev *manifest, holds map[string]string) []string {
+	if prev == nil {
+		return nil
+	}
+	var out []string
+	for _, o := range prev.Objects {
+		if r, ok := holds[fmt.Sprintf("%s:%d", o.Kind, o.ID)]; ok {
+			out = append(out, fmt.Sprintf("%s:%d (held: %s)", o.Kind, o.ID, r))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// checkAllowRemove: every -allow-remove entry must name something this run removes, so a mistyped id never passes for
+// an acknowledgement. "all" is for uninstall only (allowAll), which removes everything by definition; an install names
+// each object (the second review, N2: an "all" that removed nothing passed, and a script passing it every time turned
+// the guard off for good)
+func checkAllowRemove(allow map[string]bool, removes []string, allowAll bool) error {
+	if allow["all"] && (!allowAll || len(removes) == 0) {
+		return errors.New("-allow-remove all is for uninstall only: an install names each object it removes (its refusal lists them)")
+	}
+	gone := map[string]bool{}
+	for _, k := range removes {
+		gone[k] = true
+	}
+	var unused []string
+	for k := range allow {
+		if k != "all" && !gone[k] {
+			unused = append(unused, k)
+		}
+	}
+	if len(unused) > 0 {
+		sort.Strings(unused)
+		return fmt.Errorf("-allow-remove names %s, which this run does not remove", strings.Join(unused, ", "))
+	}
+	return nil
+}
+
+// droppedObjects: what the installed manifest lists and the new build's does not, as "kind:id" (a race as "race:id")
+func droppedObjects(prev, next *manifest) []string {
+	keys := func(o manifestObject) []string {
+		k := []string{fmt.Sprintf("%s:%d", o.Kind, o.ID)}
+		if o.Race != 0 {
+			k = append(k, fmt.Sprintf("race:%d", o.Race))
+		}
+		return k
+	}
+	has := map[string]bool{}
+	for _, o := range next.Objects {
+		for _, k := range keys(o) {
+			has[k] = true
+		}
+	}
+	var out []string
+	for _, o := range prev.Objects {
+		for _, k := range keys(o) {
+			if !has[k] {
+				out = append(out, k)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func install(buildDir, root string, servers []string, specs []*objectSpec, backupRoot string, allowTest bool, opt installOpts) (log []string, err error) {
 	m, data, err := readBuild(buildDir)
 	if err != nil {
 		return nil, err
 	}
 	if m.Test && !allowTest {
 		return nil, errors.New("this is a TEST build (the throwaway objects): it never goes into a client or a server without -allow-test")
+	}
+	// M1: a held object never goes in: the ones this build took (`build -with-held`, for review pictures), and any
+	// object a sources folder holds now, the canonical one whatever -src is
+	holds, err := allHolds(opt.holdRoots)
+	if err != nil {
+		return nil, err
+	}
+	if len(m.HeldObjects) > 0 {
+		return nil, fmt.Errorf("this is a review build: it took held sources with -with-held (%s), and a held object never goes in. Build again without -with-held; once the owner approves one, take the hold off in its object.json, then build and install", strings.Join(m.HeldObjects, ", "))
+	}
+	var heldIn []string
+	for _, o := range m.Objects {
+		if r, ok := holds[fmt.Sprintf("%s:%d", o.Kind, o.ID)]; ok {
+			heldIn = append(heldIn, fmt.Sprintf("%s:%d (held: %s)", o.Kind, o.ID, r))
+		}
+	}
+	if len(heldIn) > 0 {
+		return nil, fmt.Errorf("this build carries objects that are on hold in the sources (%s): %s. It was made from a copy without the hold: build from %s (the default -src), which leaves them out", canonicalSources, strings.Join(heldIn, ", "), canonicalSources)
 	}
 	unlock, err := lockClient(root, "install")
 	if err != nil {
@@ -308,6 +452,30 @@ func install(buildDir, root string, servers []string, specs []*objectSpec, backu
 	}
 	if m.Base.Appearances != b.appName || m.Base.Staticdata != b.sdName {
 		return nil, fmt.Errorf("the build's base (%s, %s) is not this client's (%s, %s): build again", m.Base.Appearances, m.Base.Staticdata, b.appName, b.sdName)
+	}
+	// M2: an object installed now and missing from this build would leave the client and the server. An item id gone
+	// from the server is gone from every player who owns one (Canary skips an unknown item when it loads a player, and
+	// the next save keeps it so); a build from a subset of the sources used to do that without a word.
+	if bad := heldButInstalled(b.prev, holds); len(bad) > 0 {
+		return nil, fmt.Errorf("installed objects are on hold in the sources: %s. A held object leaves the next build, so this install would remove it, and an item gone from the server is gone from every player who owns one: take the hold off and keep the installed frames as its source; stage new art in deploy\\assets\\drafts until the owner approves it", strings.Join(bad, ", "))
+	}
+	var dropped []string
+	if b.prev != nil {
+		dropped = droppedObjects(b.prev, m)
+	}
+	if err := checkAllowRemove(opt.allowRemove, dropped, false); err != nil {
+		return nil, err
+	}
+	var refused []string
+	for _, k := range dropped {
+		if opt.allowRemove[k] {
+			log = append(log, "-allow-remove: "+k+" goes")
+		} else {
+			refused = append(refused, k)
+		}
+	}
+	if len(refused) > 0 {
+		return nil, fmt.Errorf("this build lacks what is installed now: %s. Build from every installed source (the default -src), or, if the owner decided they go, name them with -allow-remove (an item removed is gone from every player who owns one)", strings.Join(refused, ", "))
 	}
 	c := &checker{}
 	verifyBinary(c, m, data, b, specs)
@@ -492,7 +660,20 @@ func noteOrphans(ad string, orphans []string) error {
 	return fmt.Errorf("%d of our old files could not be deleted (a client running?): listed in %s", len(orphans), p)
 }
 
-func uninstall(root string, backupRoot string) (log []string, err error) {
+// slicesContains: whether s holds v
+func slicesContains(s []string, v string) bool {
+	for _, x := range s {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+// uninstall removes every installed object from the client and its server files; allowRemove must name each one
+// (kind:id and race:id) or be "all" (the install's review, C1: uninstall, then a smaller build, used to drop item ids
+// without a word, and an item gone from the server is gone from every player who owns one)
+func uninstall(root string, backupRoot string, allowRemove map[string]bool) (log []string, err error) {
 	unlock, err := lockClient(root, "uninstall")
 	if err != nil {
 		return nil, err
@@ -514,6 +695,23 @@ func uninstall(root string, backupRoot string) (log []string, err error) {
 	srv, foreign, err := serverFiles(p, root)
 	if err != nil {
 		return nil, err
+	}
+	removes := droppedObjects(p, &manifest{})
+	if err := checkAllowRemove(allowRemove, removes, true); err != nil {
+		return nil, err
+	}
+	var unnamed []string
+	for _, k := range removes {
+		if !allowRemove[k] && !allowRemove["all"] {
+			unnamed = append(unnamed, k)
+		}
+	}
+	if len(unnamed) > 0 {
+		where := "this client and its server files. An item gone from the server is gone from every player who owns one"
+		if foreign {
+			where = "this client copy (its manifest is another client folder's, so no server file is touched)"
+		}
+		return nil, fmt.Errorf("uninstall removes every installed object from %s: %s. Name them with -allow-remove, or -allow-remove all, once the owner decided they go", where, strings.Join(unnamed, ", "))
 	}
 	if foreign {
 		log = append(log, "the manifest was written for another client folder (this one is a copy?): its server files are that client's and stay as they are")

@@ -222,7 +222,10 @@ type manifest struct {
 	Tool    string `json:"tool"`
 	Version int    `json:"version"`
 	Test    bool   `json:"test"`
-	Base    struct {
+	// the held sources this build took (`build -with-held`, kind:id): verify loads exactly these; install refuses any
+	// (S2's review of the install, M1, 2026-10-07)
+	HeldObjects []string `json:"heldObjects,omitempty"`
+	Base        struct {
 		Appearances string `json:"appearances"`
 		Staticdata  string `json:"staticdata"`
 		// CipSoft's assets.json entries we replaced in place ("catalog", "appearances", "staticdata"), their exact text,
