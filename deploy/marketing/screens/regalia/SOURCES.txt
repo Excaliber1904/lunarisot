@@ -1,0 +1,35 @@
+The Phase Regalia: the 15 armor pieces, animated pictures for the website (W1)
+==============================================================================
+
+Made 2026-10-07 by the S2 chat (deploy/quest-chats/S2-PHASE-REGALIA-ART.md, step 5) from the art the owner approved
+(the tracker's D-S2.5 to D-S2.7), exactly as the pieces move in game: tools/item-gleam/gleam.php on each finished
+picture (deploy/assets/drafts/phase-regalia/make_items.php --drafts picks), the same frames as the installed objects
+in deploy/assets/lunaris/regalia-*/frames/. Each loops forever: a still frame of 2 seconds, then 14 frames of
+100 ms in which a pale moonlight gleam crosses the piece from the top left. Transparent background.
+
+Files without a suffix are 2x (64 x 64, for the website); "-1x" files are the game's own pixels (32 x 32).
+
+Where the art comes from: PixelLab drafts (the owner's account, route C: our own sketch as the composition and each
+set's palette forced; deploy/assets/drafts/phase-regalia/SOURCES.txt 2a-2d), then everything after the drafts done by
+us: the clean-up and the hand finishing (make_items.php and its hand maps), the emblems (emblems.php), the
+in-between tones and the animation. No other game's or server's art was used.
+
+| File | Item (its name in game) | Set (vocation) |
+|---|---|---|
+| zenith-helm.gif | zenith helm | Zenith (knights) |
+| zenith-plate.gif | zenith plate | Zenith (knights) |
+| zenith-greaves.gif | zenith greaves | Zenith (knights) |
+| ascendant-coif.gif | ascendant coif | Ascendant (paladins) |
+| ascendant-mail.gif | ascendant mail | Ascendant (paladins) |
+| ascendant-leggings.gif | ascendant leggings | Ascendant (paladins) |
+| moonless-cowl.gif | moonless cowl | Moonless (sorcerers) |
+| moonless-robe.gif | moonless robe | Moonless (sorcerers) |
+| moonless-leggings.gif | moonless leggings | Moonless (sorcerers) |
+| waning-circlet.gif | waning circlet | Waning (druids) |
+| waning-mantle.gif | waning mantle | Waning (druids) |
+| waning-sarong.gif | waning sarong | Waning (druids) |
+| meridian-mengu.gif | meridian mengu | Meridian (monks) |
+| meridian-tanko.gif | meridian tanko | Meridian (monks) |
+| meridian-hakama.gif | meridian hakama | Meridian (monks) |
+
+The weapons (11 pieces) follow once their art is approved.
