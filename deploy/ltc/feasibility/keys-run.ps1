@@ -94,8 +94,12 @@ try {
 	try { $clipboard = Get-Clipboard -Raw -ErrorAction Stop } catch { $clipboard = $null }
 	if (Test-Path $logFile) { Remove-Item $logFile -Force }
 	# a clean start: the test build's own settings go (a device or e-mail an earlier run remembered changes the first screen)
-	# (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\)
-	Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Filter config.otml -ErrorAction SilentlyContinue | Remove-Item -Force
+	# (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\; the device has its own file there since client chat 3,
+	# lunaris-device.json, and a crash leaves its report in crashes\, whose question takes the keys too)
+	foreach ($old in 'config.otml', 'lunaris-device.json') {
+		Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Filter $old -ErrorAction SilentlyContinue | Remove-Item -Force
+	}
+	Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Directory -Filter crashes -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 	# (and the session marks, as deep-run.ps1: a runner that stopped this build by force, the forge and Helper suites' do,
 	# left one, and the start asked "did not close normally: send a report?", which took the e-mail's keys; client chat 2,
 	# 2026-10-07)

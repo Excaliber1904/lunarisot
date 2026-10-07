@@ -223,6 +223,94 @@ function LunarisFS.write(path, text)
 	return ok and LunarisFS.move(tmp, path)
 end
 
+-- Files in the settings folder (where config.otml is; client chat 3, 2026-10-07: Remember Me's device file and its locks,
+-- modules/client_entergame, login-tokens.diff): full paths through the same Unicode functions (the folder is under the
+-- Windows user's own folder, which may have letters such as "á" in its name). A lock is a file one process has open
+-- alone: another's open fails until the holder closes it, and Windows closes it when the holder ends, a crash too.
+local function settingsPath(name)
+	local dir = g_resources.getWriteDir()
+	-- (OTClient's --user-dir=<path> gives the folder without its last separator)
+	if not dir:find('[/\\]$') then
+		dir = dir .. '/'
+	end
+	return dir .. name
+end
+
+-- real locks here (Windows' file functions); without them tryLock gives true and nothing is held
+LunarisFS.canLock = fileApi
+
+-- a settings file's whole text, or nil and why: 'missing', or 'unreadable' (it is there, but another program holds it
+-- now, or reading it failed)
+function LunarisFS.readSettings(name)
+	local full = settingsPath(name)
+	if fileApi then
+		local text = readWide(full)
+		if text then
+			return text
+		end
+		if C.GetFileAttributesW(wide(full)) == INVALID then
+			return nil, 'missing'
+		end
+		return nil, 'unreadable'
+	end
+	local f = io.open(full, 'rb')
+	if not f then
+		return nil, 'missing'
+	end
+	local text = f:read('*a')
+	f:close()
+	return text
+end
+
+-- a settings file written whole: to a temporary name, flushed, then moved over the old one, so a reader finds the old
+-- text or the new, never half of one (true on success)
+function LunarisFS.writeSettings(name, text)
+	local full = settingsPath(name)
+	local tmp = full .. '.tmp'
+	if fileApi then
+		-- MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+		return writeWide(tmp, text) and C.MoveFileExW(wide(tmp), wide(full), 1 + 8) ~= 0
+	end
+	local f = io.open(tmp, 'wb')
+	if not f then
+		return false
+	end
+	local ok = f:write(text) ~= nil
+	ok = f:close() and ok
+	os.remove(full)
+	return ok and os.rename(tmp, full) == true
+end
+
+-- the lock <name> in the settings folder: its handle when this process holds it now, nil when another process does (or
+-- the folder can't be written); true where there are no such locks (LunarisFS.canLock false: not Windows)
+function LunarisFS.tryLock(name)
+	if not fileApi then
+		return true
+	end
+	-- GENERIC_READ | GENERIC_WRITE, no sharing, OPEN_ALWAYS
+	local h = C.CreateFileW(wide(settingsPath(name)), 0xC0000000, 0, nil, 4, 0x80, nil)
+	if h == INVALID_HANDLE then
+		return nil
+	end
+	return h
+end
+
+function LunarisFS.unlock(handle)
+	if handle and handle ~= true and fileApi then
+		C.CloseHandle(handle)
+	end
+end
+
+if windows then
+	pcall(ffi.cdef, 'void Sleep(uint32_t ms);')
+end
+-- waits ms milliseconds in place (only for a lock another process holds a few milliseconds)
+function LunarisFS.sleep(ms)
+	if windows then
+		pcall(function() C.Sleep(ms) end)
+	end
+end
+
 -- a file's SHA-256 (lower-case hex), '' when it cannot be read
 function LunarisFS.sha256(path)
 	local text = LunarisFS.read(path)

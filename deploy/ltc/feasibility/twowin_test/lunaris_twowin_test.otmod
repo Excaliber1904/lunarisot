@@ -1,0 +1,7 @@
+Module
+  name: lunaris_twowin_test
+  description: Two Lunaris Client windows on one computer sharing Remember Me (test only)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ twowin_test ]

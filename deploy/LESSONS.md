@@ -85,6 +85,7 @@ Template:
 | L40 | 2026-10-07 | N3 dialogue, quests | An N3 topic's question stayed open and answered the quest's "yes" | Reset the keyword handler in the message callback; test topic then quest; memory | Closed (sweep: 2 of 6 N3 NPCs, both fixed; 30 upstream NPCs, finding (76)) |
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
 | L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
+| L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
 
 ## The lessons
 
@@ -913,4 +914,42 @@ Template:
   - Antirra's Moon's Mark is drawn directly by its `make.php`, without a lean (safe; measured clean);
   - S2's Phase Regalia items are 32 x 32 objects without a lean, but `art check`'s outfit and quality checks read only
     outfit frames (`idle-`/`walk-` names): an item's frames are not measured. Recorded for S2 (tracker).
+
+### L43: Two windows each kept their own copy of Remember Me's device (2026-10-07, Lunaris Client)
+
+- **What happened:** Remember Me's device token lived in `config.otml`, which every OTClient window reads once at its start
+  and writes at its exit (`configmanager.cpp`), and players may open several windows (D18). A window that had been open
+  a while signed in with the token it had read at its start. Once another window had used the device twice, the login
+  server took that token for a copy (Astra 04's A-01, c2a424c1): it ended the device and every game session of the
+  account, and said someone else used it. The window that closed last also wrote its older token back. Found by A-01's
+  adversarial review (Astra 04's item (16)); proven on the build before the fix (`twowin-run.ps1` step 1: the server's
+  copy alarm, the device and the account's 3 game sessions ended).
+- **Why it got through:** a wrong idea of how OTClient keeps settings (one copy per process, saved at its exit), and
+  every Remember Me test ran one window. A-01 changed what an old token means (from "invalid" to "copied") without a
+  client test with two processes.
+- **Fixed:** in the same commit as this lesson (part B of `deploy/CLIENT-BETA-CHAT-PROMPT.md`): the device in a file of
+  its own, read fresh before each token sign-in and written right after the answer, every change under a file lock,
+  one sign-in at a time across windows; a token whose answer never came is never sent again (a forget ends it, the
+  password is asked once). Its adversarial review found ten more cases before the commit (a re-send after a lost answer,
+  a mark the next answer erased, a window that never showed the device ending it, a held file read as empty, a turn with
+  no time limit, a request number reused after Cancel, an older boot step's missing lock functions, `--user-dir`'s path):
+  all fixed, each with a step of `twowin-run.ps1` that fails on the code before (17 checks).
+- **Prevention:**
+  - client state that more than one window can change lives in a file of its own, read fresh and written under a lock,
+    never in `g_settings` (memory `otclient-ltc`);
+  - a client test of anything kept on disk runs two processes of one build (`twowin-run.ps1`: commands by file, one
+    settings folder, the bot accounts untouched);
+  - a server change of what a stale value means gets a client test with two windows;
+  - a token whose answer never came counts as used (never sent again): the client's side of L33.
+- **Sweep:** what else a window reads once and writes at its exit:
+  - `config.otml` (options, the Helper's settings and presets, hotkeys, wheel presets, console tabs, window places, the
+    remembered e-mail), `settings/clientoptions.json` (every character's action bars) and the keybind and hotkey presets
+    in `controls/`: the window closed last wins, and changes made in the other are lost. None holds a secret now
+    (passwords removed 2026-10-04, the device moved out here). Recorded (tracker, low) for a later client chat;
+  - `minimap.otmm` (the squares seen): `g_minimap.loadOtmm` copies whole 256-square blocks, so a merge in Lua would wipe
+    this session's newer squares, and since c11 our static map shows the real map under a lost square: accepted;
+  - per-character files (`characterdata/<id>/`, `settings/<name>_containers.json`): safe, a character is online in one
+    window only;
+  - test runners: keys-run's clean start deleted `config.otml` only; it now deletes the device's file and `crashes\`
+    too (a crash the two-window test causes left a "send a report?" question that took keys-run's keys once).
 

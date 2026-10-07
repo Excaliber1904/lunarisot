@@ -1045,12 +1045,32 @@ local function syncFromEnterGame()
 		return
 	end
 	syncing = true
+	-- (another Lunaris Client window may have remembered or forgotten this computer's device since: client chat 3)
+	if EnterGame and EnterGame.refreshDevice then
+		EnterGame.refreshDevice()
+	end
 	child('emailField'):setText(window:getChildById('accountNameTextEdit'):getText())
 	child('passwordField'):setText('')
 	child('rememberBox'):setChecked(window:getChildById('rememberEmailBox'):isChecked())
 	remembered = EnterGame and EnterGame.hasRememberedDevice and EnterGame.hasRememberedDevice() or false
 	updatePasswordHint()
 	syncing = false
+end
+
+-- the Sign In card's box and hint after client_entergame's (EnterGame.refreshDevice: another Lunaris Client window
+-- remembered or forgot this computer's device; client chat 3). Also while the card is up: OK on "Please enter your
+-- password." shows it again without a new sync
+local function syncRemembered()
+	local window = enterGameWindow()
+	if not window or not roots.login then
+		return
+	end
+	local was = syncing
+	syncing = true
+	child('rememberBox'):setChecked(window:getChildById('rememberEmailBox'):isChecked())
+	syncing = was
+	remembered = EnterGame and EnterGame.hasRememberedDevice and EnterGame.hasRememberedDevice() or false
+	updatePasswordHint()
 end
 
 function S.login()
@@ -1484,6 +1504,7 @@ function S.init()
 		end })
 	end
 	wrap(EnterGame, 'hide', function() S.hide() end)
+	wrap(EnterGame, 'refreshDevice', function() syncRemembered() end)
 	wrap(EnterGame, 'showPanels', function() if shown.login or shown.chars then S.hideOldPanels() end end)
 	wrap(CharacterList, 'create', hookCharactersWindow)
 	wrap(CharacterList, 'hide', function() S.hideCharacters() end)

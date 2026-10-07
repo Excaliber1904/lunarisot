@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..e0151d6 100644
+index a7ed4f6..fb48c72 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,7 +79,7 @@ index a7ed4f6..e0151d6 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,153 @@ local function fitLunarisLogo()
+@@ -177,7 +172,363 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
@@ -88,10 +88,27 @@ index a7ed4f6..e0151d6 100644
 +-- password change); the client keeps it with the e-mail, never the password: with Windows' own protection (DPAPI,
 +-- g_crypt.protect: our own exe, deploy/ltc/cxx/c4-dpapi.diff), so a copy of the settings on another PC or user account
 +-- cannot use it. Where Windows can't protect it, nothing is kept and the box is off (security review, 2026-10-04: the
-+-- old fallback, g_crypt.encrypt, was a scramble the settings file itself undid). Passwords saved by older versions,
-+-- and device entries not protected by Windows, are deleted at every start. The login itself goes over g_http
-+-- (EnterGame.tryHttpLogin).
-+local DEVICE_NODE = 'lunarisDevice'
++-- old fallback, g_crypt.encrypt, was a scramble the settings file itself undid). Passwords saved by older versions are
++-- deleted at every start. The login itself goes over g_http (EnterGame.tryHttpLogin).
++-- Two windows on one computer (client chat 3, 2026-10-07; Astra 04's item (16)): the device is kept in a small file of
++-- its own in the settings folder (DEVICE_FILE), no longer in config.otml, which every OTClient window reads once at its
++-- start and writes at its exit. A window signed in with the token it had read at its start: once another window had used
++-- the token twice, that one looked copied to the login server (Astra 04's A-01), which ended the device and every game
++-- session of the account; and the window that closed last wrote its older token back. Now each sign-in waits for its
++-- turn (SIGN_IN_LOCK: one window at a time), reads the file fresh, and writes the answer's token right after it; every
++-- change of the file is made under DEVICE_LOCK. A token is marked sent before it goes, and one whose answer never came
++-- (the client closed or crashed during the sign-in, or the answer was lost) is never sent again: the login server may
++-- have replaced it, and the 2 minutes it lets the replaced token in (from the same address only, which can change with
++-- the network) are no promise. It ends on the server instead (any token of a device ends it), and the password is asked
++-- for once (its adversarial review, 2026-10-07). The mark goes only with an answer that shows the token was not used.
++local DEVICE_NODE = 'lunarisDevice' -- (where builds before client chat 3 kept the device, in config.otml: moved out)
++local DEVICE_FILE = 'lunaris-device.json'
++local DEVICE_LOCK = 'lunaris-device.lock'
++local SIGN_IN_LOCK = 'lunaris-signin.lock'
++-- seconds a window keeps the sign-in turn without an answer (its token is marked sent, so a window taking the turn after
++-- that never sends it), and seconds a sign-in waits for the turn
++local SIGN_IN_HOLD = 90
++local SIGN_IN_WAIT = 100
 +local LOGIN_TIMEOUT = 15
 +local REMEMBERED_TEXT = 'Remembered on this device'
 +local SEALED = 'dpapi:'
@@ -116,11 +133,13 @@ index a7ed4f6..e0151d6 100644
 +    return ok and type(plain) == 'string' and plain or ''
 +end
 +
-+-- whether this client can keep a device safely (Windows' protection works here)
++-- whether this client can keep a device safely (Windows' protection works here, and the boot step's file functions are
++-- there: lunaris_boot.lua)
 +local canRememberResult = nil
 +local function canRemember()
 +    if canRememberResult == nil then
-+        canRememberResult = seal('LunarisOT') ~= nil
++        canRememberResult = seal('LunarisOT') ~= nil and LunarisFS ~= nil and LunarisFS.writeSettings ~= nil and
++            LunarisFS.canLock == true
 +    end
 +    return canRememberResult
 +end
@@ -143,26 +162,85 @@ index a7ed4f6..e0151d6 100644
 +            g_configs.saveSettings()
 +        end
 +    end
-+    -- a device kept the old way (scrambled, not by Windows) goes
-+    local devices = g_settings.getNode(DEVICE_NODE)
-+    if type(devices) == 'table' then
-+        local changed = false
-+        for host, device in pairs(devices) do
-+            if type(device) ~= 'table' or type(device.token) ~= 'string' or device.token:sub(1, #SEALED) ~= SEALED then
-+                devices[host] = nil
-+                changed = true
-+            end
-+        end
-+        if changed then
-+            g_settings.setNode(DEVICE_NODE, devices)
-+            g_configs.saveSettings()
-+        end
-+    end
 +end
 +
-+local function getDevice(host)
-+    local devices = g_settings.getNode(DEVICE_NODE) or {}
-+    local device = devices[host or '']
++-- the device file as it is now: { forgets = how many times a window on this computer forgot the device, devices =
++-- { [login address] = { account = sealed, token = sealed, sent = os.time() of a sign-in still unanswered } } }. A missing
++-- or damaged file counts as empty (a damaged one with a warning in the log; the next change writes it anew); nil when the
++-- file is there but can't be read now (another program holds it): a change then waits for another time
++local function readDeviceFile()
++    local text, why = nil, nil
++    if LunarisFS and LunarisFS.readSettings then
++        for _ = 1, 10 do
++            text, why = LunarisFS.readSettings(DEVICE_FILE)
++            if why ~= 'unreadable' then
++                break
++            end
++            LunarisFS.sleep(20)
++        end
++    end
++    if why == 'unreadable' then
++        g_logger.warning('[Login] ' .. DEVICE_FILE .. ' is held by another program: not read now')
++        return nil
++    end
++    if type(text) ~= 'string' or text == '' then
++        return { forgets = 0, devices = {} }
++    end
++    local ok, data = pcall(json.decode, text)
++    if not ok or type(data) ~= 'table' or type(data.devices) ~= 'table' then
++        g_logger.warning('[Login] ' .. DEVICE_FILE .. ' could not be read: this computer remembers no device until a sign-in with Remember Me')
++        return { forgets = 0, devices = {} }
++    end
++    local devices = {}
++    for host, device in pairs(data.devices) do
++        if type(host) == 'string' and type(device) == 'table' then
++            devices[host] = { account = device.account, token = device.token, sent = tonumber(device.sent) }
++        end
++    end
++    return { forgets = tonumber(data.forgets) or 0, devices = devices }
++end
++
++-- runs change(file) with the device file held by this window; the file is written when change returns true. False when
++-- the lock or the write failed (a window holds the lock only while it reads and writes the file: 2 s is plenty)
++local function changeDeviceFile(change)
++    -- (an older boot step, still running after an update it finished at this start, has no lock functions)
++    if not canRemember() or not (LunarisFS and LunarisFS.tryLock and LunarisFS.unlock) then
++        return false
++    end
++    local lock = nil
++    for _ = 1, 200 do
++        lock = LunarisFS.tryLock(DEVICE_LOCK)
++        if lock then
++            break
++        end
++        LunarisFS.sleep(10)
++    end
++    if not lock then
++        g_logger.warning('[Login] ' .. DEVICE_LOCK .. ' stayed busy for 2 s: the device file was not changed')
++        return false
++    end
++    local ok, result = pcall(function()
++        local file = readDeviceFile()
++        if not file then
++            return false
++        end
++        if not change(file) then
++            return true
++        end
++        return LunarisFS.writeSettings(DEVICE_FILE, json.encode({ version = 1, forgets = file.forgets, devices = file.devices }))
++    end)
++    LunarisFS.unlock(lock)
++    if not ok or not result then
++        g_logger.warning('[Login] the device file could not be changed: ' .. tostring(result))
++        return false
++    end
++    return true
++end
++
++-- the device of a login address in the file (nil: none this window can read: sealed on another PC or Windows account,
++-- or damaged)
++local function deviceIn(file, host)
++    local device = file.devices[host or '']
 +    if type(device) ~= 'table' then
 +        return nil
 +    end
@@ -170,21 +248,45 @@ index a7ed4f6..e0151d6 100644
 +    if account == '' or #token ~= 64 or not token:match('^%x+$') then
 +        return nil
 +    end
-+    return { account = account, token = token }
++    return { account = account, token = token, sent = tonumber(device.sent) }
 +end
 +
-+-- true when the device was kept (false: forgotten, or Windows could not protect it)
-+local function setDevice(host, account, token)
-+    local devices = g_settings.getNode(DEVICE_NODE) or {}
-+    local sealedAccount, sealedToken = account and seal(account), token and seal(token)
-+    if sealedAccount and sealedToken then
-+        devices[host] = { account = sealedAccount, token = sealedToken }
-+    else
-+        devices[host] = nil
++local function getDevice(host)
++    local file = readDeviceFile()
++    if not file then
++        return nil
 +    end
-+    g_settings.setNode(DEVICE_NODE, devices)
-+    g_configs.saveSettings()
-+    return devices[host] ~= nil
++    return deviceIn(file, host)
++end
++
++-- a device that a build before client chat 3 kept in config.otml moves into the device file once and leaves
++-- config.otml. Where the file has one for the same address (that build's exit save wrote its node back), the file's
++-- wins. Only entries sealed by Windows move: an older, scrambled one is dropped
++local function moveOldDevices()
++    local old = g_settings.getNode(DEVICE_NODE)
++    if old == nil then
++        return
++    end
++    local moved = changeDeviceFile(function(file)
++        local changed = false
++        if type(old) == 'table' then
++            for host, device in pairs(old) do
++                if type(host) == 'string' and file.devices[host] == nil and type(device) == 'table' and
++                    type(device.account) == 'string' and device.account:sub(1, #SEALED) == SEALED and
++                    type(device.token) == 'string' and device.token:sub(1, #SEALED) == SEALED then
++                    file.devices[host] = { account = device.account, token = device.token }
++                    changed = true
++                end
++            end
++        end
++        return changed
++    end)
++    -- (kept for the next start when the file could not be changed now, an older boot step's file functions among the
++    -- reasons; gone where Windows' protection is missing, as nothing it sealed can be read here)
++    if moved or seal('LunarisOT') == nil then
++        g_settings.remove(DEVICE_NODE)
++        g_configs.saveSettings()
++    end
 +end
 +
 +local function showRemembered(remembered)
@@ -193,6 +295,11 @@ index a7ed4f6..e0151d6 100644
 +        password:setPlaceholder(remembered and tr(REMEMBERED_TEXT) or '')
 +    end
 +end
++
++-- what this window last showed of its login address's device (the file's sealed token, '' for none; nil before the first
++-- look): when another window remembers or forgets the device, this window's box and hint follow at its next look
++local shownDevice = nil
++local refreshingBox = false
 +
 +-- The client's own text is Latin-1 (what Windows types into an OTClient field and what its clipboard gives it); the
 +-- login server reads JSON as UTF-8, and the website keeps a password's SHA-1 of its UTF-8. A letter such as e, n or u
@@ -210,13 +317,29 @@ index a7ed4f6..e0151d6 100644
 +    return operation
 +end
 +
-+-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options). Each
-+-- forget is counted: a sign-in sent before it never keeps the token its late answer brings (keepDeviceToken)
++local function currentHost()
++    return (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
++end
++
++-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options), for every
++-- window here (they read the file). Each forget is counted, here and in the file: a sign-in sent before it, in any window,
++-- never keeps the token its late answer brings (keepDeviceToken)
 +function EnterGame.forgetDevice(host)
 +    G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
-+    host = host or (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
-+    local device = getDevice(host)
-+    setDevice(host, nil, nil)
++    host = host or currentHost()
++    local device = nil
++    local changed = changeDeviceFile(function(file)
++        device = deviceIn(file, host)
++        file.devices[host] = nil
++        file.forgets = file.forgets + 1
++        return true
++    end)
++    if changed then
++        shownDevice = ''
++    else
++        -- (the file could not be changed now: its token still ends on the server, so it can sign in nowhere)
++        device = device or getDevice(host)
++    end
 +    if device and host:find('^https?://') then
 +        postJson(host, { type = 'forgettoken', token = device.token }, function() end)
 +    end
@@ -224,16 +347,103 @@ index a7ed4f6..e0151d6 100644
 +end
 +
 +function EnterGame.hasRememberedDevice(host)
-+    host = host or (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
-+    return getDevice(host) ~= nil
++    return getDevice(host or currentHost()) ~= nil
++end
++
++-- this window's box and hint after the device file (true when they changed): when the login screen shows and when a
++-- sign-in finds no device. The box is set only when the file changed since this window last looked, so a player's own
++-- tick stays
++function EnterGame.refreshDevice(host)
++    host = host or currentHost()
++    local file = readDeviceFile()
++    if not file then
++        return false
++    end
++    local device = deviceIn(file, host)
++    local now = device and tostring(file.devices[host].token) or ''
++    if now == shownDevice then
++        return false
++    end
++    shownDevice = now
++    local box = enterGame and enterGame:getChildById('rememberEmailBox')
++    if box and canRemember() then
++        refreshingBox = true
++        box:setChecked(device ~= nil)
++        refreshingBox = false
++    end
++    showRemembered(device ~= nil)
++    return true
++end
++
++-- this window's sign-in that holds SIGN_IN_LOCK ({ request = ..., lock = ... }), from its fresh read of the device to its
++-- answer (EnterGame.onHttpLogin), to its Cancel where Cancel ends it outright, or to SIGN_IN_HOLD seconds
++local signIn = nil
++-- (false once the module ends: a wait still scheduled stops)
++local active = true
++
++local function endSignIn(request)
++    if signIn and signIn.request == request then
++        local lock = signIn.lock
++        signIn = nil
++        -- (an older boot step has no unlock: there was no lock either)
++        if LunarisFS and LunarisFS.unlock then
++            pcall(LunarisFS.unlock, lock)
++        end
++    end
++end
++
++-- calls start() once this window has the sign-in turn (another window's sign-in holds it until its answer, SIGN_IN_HOLD
++-- seconds at most; SIGN_IN_WAIT seconds are waited); the player's Cancel ends the wait
++local function waitForSignIn(request, start)
++    local deadline = g_clock.millis() + SIGN_IN_WAIT * 1000
++    local function try()
++        if not active or request.cancelled then
++            return
++        end
++        -- (an earlier sign-in of this window that was cancelled outright: its answer never comes, so its turn is over)
++        if signIn and signIn.request.operation and HTTP.operations[signIn.request.operation] == nil then
++            endSignIn(signIn.request)
++        end
++        if not signIn then
++            local lock = true
++            if LunarisFS and LunarisFS.tryLock then
++                lock = LunarisFS.tryLock(SIGN_IN_LOCK)
++            end
++            if lock then
++                signIn = { request = request, lock = lock }
++                -- (a sign-in whose answer never comes gives the turn up: its token is marked sent, never sent again)
++                scheduleEvent(function() endSignIn(request) end, SIGN_IN_HOLD * 1000)
++                local ok, err = pcall(start)
++                if not ok then
++                    endSignIn(request)
++                    g_logger.warning('[Login] the sign-in could not start: ' .. tostring(err))
++                    EnterGame.loginFailed(request.id, tr('The sign-in could not start. Please try again.'), nil)
++                end
++                return
++            end
++        end
++        if g_clock.millis() >= deadline then
++            if signIn then
++                g_logger.warning('[Login] this window\'s last sign-in held the turn for ' .. SIGN_IN_WAIT .. ' s')
++                EnterGame.loginFailed(request.id, tr('Your last sign-in is still running. Please wait a moment, then try again.'), nil)
++            else
++                g_logger.warning('[Login] another Lunaris Client window held the sign-in for ' .. SIGN_IN_WAIT .. ' s')
++                EnterGame.loginFailed(request.id, tr('Another Lunaris Client window on this computer is still signing in. Please wait a moment, then try again.'), nil)
++            end
++            return
++        end
++        scheduleEvent(try, 100)
++    end
++    try()
 +end
 +
  function EnterGame.init()
 +    forgetSavedPasswords()
++    moveOldDevices()
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +361,23 @@ function EnterGame.init()
+@@ -220,17 +571,23 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -250,8 +460,8 @@ index a7ed4f6..e0151d6 100644
 -    
 -    enterGame:getChildById('autoLoginBox'):setChecked(serverData.autologin == true)
 +    EnterGame.setPassword('')
-+    enterGame:getChildById('rememberEmailBox'):setChecked(getDevice(host) ~= nil)
-+    showRemembered(getDevice(host) ~= nil)
++    shownDevice = nil
++    EnterGame.refreshDevice(host)
 +    -- where Windows can't protect a device's login, Remember Me stays off and says why
 +    if not canRemember() then
 +        local box = enterGame:getChildById('rememberEmailBox')
@@ -263,7 +473,7 @@ index a7ed4f6..e0151d6 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +422,19 @@ function EnterGame.init()
+@@ -275,24 +632,20 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -271,7 +481,8 @@ index a7ed4f6..e0151d6 100644
 +    -- the e-mail and the token (the server ends it too)
      connect(enterGame:getChildById('rememberEmailBox'), {
          onCheckChange = function(self, checked)
-+            if checked then
++            -- (EnterGame.refreshDevice following another window's forget is no forget of this window's)
++            if checked or refreshingBox then
 +                return
 +            end
              local host = enterGame:getChildById('serverHostTextEdit'):getText()
@@ -296,7 +507,7 @@ index a7ed4f6..e0151d6 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +497,8 @@ end
+@@ -355,21 +708,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -320,7 +531,21 @@ index a7ed4f6..e0151d6 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -602,7 +731,7 @@ function EnterGame.setAccountName(account)
+@@ -422,6 +762,13 @@ function EnterGame.terminate()
+         protocolLogin = nil
+     end
+ 
++    -- (the sign-in turn goes with the module: a module reloaded in this process could never take it again; a sign-in still
++    -- in flight has its token marked sent, so no window sends it again)
++    active = false
++    if signIn then
++        endSignIn(signIn.request)
++    end
++
+     EnterGame = nil
+ end
+ 
+@@ -602,7 +949,7 @@ function EnterGame.setAccountName(account)
      local decrypted = safeDecrypt(account or '')
      enterGame:getChildById('accountNameTextEdit'):setText(decrypted)
      enterGame:getChildById('accountNameTextEdit'):setCursorPos(-1)
@@ -329,7 +554,77 @@ index a7ed4f6..e0151d6 100644
  end
  
  function EnterGame.setPassword(password)
-@@ -676,45 +805,110 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -658,6 +1005,69 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
+     updateLabelText()
+ end
+ 
++-- this sign-in's turn has come (waitForSignIn). A token sign-in reads the device fresh, since another window may have
++-- replaced or forgotten it meanwhile, and marks it sent before it goes; a password sign-in sends the password
++local function sendSignIn(request, password)
++    -- (client: the login server then adds the character list's own block, "lunaris": the account's VIP end and the
++    -- characters with a daily reward to collect; the Standard Client never asks, and its answer stays CipSoft's)
++    local body = { type = 'login', email = utf8FromLatin1(request.account), stayloggedin = false,
++        remember = request.remember, client = 'lunaris' }
++    if request.usedPassword then
++        body.password = utf8FromLatin1(password or '')
++        -- (nil when the file can't be read now: the late-forget check then leaves the answer's token as it is)
++        local file = readDeviceFile()
++        request.forgets = file and file.forgets or nil
++    else
++        local device, unsafe, looked = nil, nil, false
++        local changed = changeDeviceFile(function(file)
++            looked = true
++            request.forgets = file.forgets
++            device = deviceIn(file, request.host)
++            if device and device.account:lower() ~= tostring(request.account):lower() then
++                device = nil
++            end
++            if not device then
++                return false
++            end
++            if device.sent then
++                -- its last sign-in got no answer: the server may have replaced it, so it is never sent again. It ends
++                -- here and on the server (no copy alarm: a forget takes any token of the device)
++                unsafe = device.token
++                device = nil
++                file.devices[request.host] = nil
++                file.forgets = file.forgets + 1
++                return true
++            end
++            file.devices[request.host].sent = os.time()
++            return true
++        end)
++        if unsafe then
++            postJson(request.host, { type = 'forgettoken', token = unsafe }, function() end)
++        end
++        -- (no token goes out unless its mark is on disk: the lock, the read or the write failed)
++        if not changed and not unsafe then
++            device = nil
++        end
++        if not device then
++            endSignIn(request)
++            EnterGame.refreshDevice(request.host)
++            local message = tr('Please enter your password.')
++            if unsafe then
++                message = tr('Your last sign-in on this computer did not finish. For your safety, please enter your password.')
++            elseif not looked or not changed then
++                message = tr('Your saved login on this computer is busy right now. Please try again in a moment.')
++            end
++            EnterGame.loginFailed(request.id, message, nil)
++            return
++        end
++        body.token = device.token
++        request.token = device.token
++    end
++    request.operation = postJson(request.host, body, function(data, err)
++        EnterGame.onHttpLogin(request, data, err)
++    end)
++end
++
+ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+     g_game.setClientVersion(clientVersion)
+     g_game.setProtocolVersion(g_game.getClientProtocolVersion(clientVersion))
+@@ -676,45 +1086,172 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      end
  
      -- Show connecting message immediately
@@ -338,13 +633,21 @@ index a7ed4f6..e0151d6 100644
      connect(loadBox, {
          onCancel = function(msgbox)
              loadBox = nil
-             G.requestId = 0
+-            G.requestId = 0
++            -- (a new number, never 0: the next sign-in counts on from here, so this one's late answer matches none;
++            -- client chat 3's review, 2026-10-07)
++            G.requestId = (tonumber(G.requestId) or 0) + 1
 +            -- Lunaris Client (client chat 2, 2026-10-07; the owner's choice): g_http runs one request at a time, so a
 +            -- cancelled sign-in that got no answer held the next one for up to 60 s. A password sign-in without Remember
 +            -- Me keeps nothing on this computer: it ends at once. With Remember Me, or with a remembered device's token,
 +            -- it finishes in the background, to keep the device's token in step with the server's (keepDeviceToken)
-+            if request and request.operation and request.usedPassword and not request.remember then
-+                HTTP.cancel(request.operation)
++            if request then
++                -- (a sign-in still waiting for its turn never starts: client chat 3)
++                request.cancelled = true
++                if request.operation and request.usedPassword and not request.remember then
++                    HTTP.cancel(request.operation)
++                    endSignIn(request)
++                end
 +            end
              EnterGame.show()
          end
@@ -370,52 +673,101 @@ index a7ed4f6..e0151d6 100644
 +        account = G.account,
 +        remember = G.rememberDevice == true,
 +        usedPassword = G.loginToken == nil,
-+        forgetCount = tonumber(G.forgetCount) or 0
++        forgetCount = tonumber(G.forgetCount) or 0,
++        shown = shownDevice
 +    }
-+    -- (client: the login server then adds the character list's own block, "lunaris": the account's VIP end and the
-+    -- characters with a daily reward to collect; the Standard Client never asks, and its answer stays CipSoft's)
-+    local body = { type = 'login', email = utf8FromLatin1(G.account), stayloggedin = false, remember = request.remember,
-+        client = 'lunaris' }
-+    if G.loginToken then
-+        body.token = G.loginToken
-+    else
-+        body.password = utf8FromLatin1(G.password or '')
-+    end
++    local password = G.password
 +    G.password = nil
 +    G.loginToken = nil
-+    request.operation = postJson(G.host, body, function(data, err)
-+        EnterGame.onHttpLogin(request, data, err)
++    -- (one window at a time: a token sign-in reads the device's token when its turn comes; client chat 3)
++    waitForSignIn(request, function()
++        sendSignIn(request, password)
++        password = nil
 +    end)
 +end
 +
++-- IX's words for a request that never left this computer (no connection, TLS refused, a bad address): a token it carried
++-- was never used
++local function neverSent(err)
++    err = tostring(err or '')
++    return err:find('^Cannot connect to url') ~= nil or err:find('^Cannot parse url') ~= nil
++end
++
++-- the login server's refusals made before it looks at a token (it is not replaced): too many logins at the same moment
++-- (30), a wait after failed logins (31: also after a token that failed, which replaced nothing), a bad request (33)
++local NOT_USED_CODES = { [30] = true, [31] = true, [33] = true }
++
 +-- keeps the device's token in step with the server's, even for an answer that comes after Cancel (every use replaces
-+-- the token: dropping the new one would make the next login look like a copied token)
-+local function keepDeviceToken(request, data)
-+    if type(data) ~= 'table' or data.errorMessage then
-+        return
-+    end
-+    local old = getDevice(request.host)
-+    if request.remember and type(data.remembertoken) == 'string' then
-+        -- this device was forgotten after the sign-in left (the box unticked, or Options > Forget This Device): the token
-+        -- its answer brings is not kept, and ends on the server too (Astra 04's A-04; client chat 2, 2026-10-07)
-+        if (tonumber(G.forgetCount) or 0) ~= (request.forgetCount or 0) then
-+            postJson(request.host, { type = 'forgettoken', token = data.remembertoken }, function() end)
-+            return
-+        end
-+        -- a login with the password while another token was kept: that one ends on the server
-+        if old and request.usedPassword and old.token ~= data.remembertoken then
-+            postJson(request.host, { type = 'forgettoken', token = old.token }, function() end)
++-- the token: dropping the new one would make the next login look like a copied token). With the device file as it is now,
++-- held by this window (the sign-in's turn is still this window's too)
++local function keepDeviceToken(request, data, err)
++    local ends = {} -- tokens to end on the server
++    changeDeviceFile(function(file)
++        local old = deviceIn(file, request.host)
++        local same = old ~= nil and request.token ~= nil and old.token == request.token
++        if type(data) ~= 'table' or data.errorMessage then
++            if not same then
++                return false
++            end
++            local code = type(data) == 'table' and tonumber(data.errorCode) or nil
++            if code == CODE_TOKEN_INVALID then
++                -- the server has ended it already
++                file.devices[request.host] = nil
++                return true
++            end
++            if (code and NOT_USED_CODES[code]) or (type(data) ~= 'table' and neverSent(err)) then
++                -- (this sign-in's own mark: a token is never sent while marked)
++                file.devices[request.host].sent = nil
++                return true
++            end
++            -- (no answer, or a refusal that may have come after the token was replaced: the mark stays, and the token is
++            -- never sent again)
++            return false
          end
 -        local hostPort = host:match(":(%d+)$")
 -        if hostPort then
 -            host = host:gsub(":%d+$", "")
 -            G.port = tonumber(hostPort)
-+        -- (a token this computer can't keep safely ends on the server at once)
-+        if not setDevice(request.host, request.account, data.remembertoken) then
-+            postJson(request.host, { type = 'forgettoken', token = data.remembertoken }, function() end)
++        if request.remember and type(data.remembertoken) == 'string' then
++            -- this device was forgotten after the sign-in left, in this window or another (the box unticked, or Options >
++            -- Forget This Device): the token its answer brings is not kept, and ends on the server too (Astra 04's A-04;
++            -- client chat 2, then client chat 3 for the other windows)
++            if (tonumber(G.forgetCount) or 0) ~= (request.forgetCount or 0) or
++                (request.forgets ~= nil and file.forgets ~= request.forgets) then
++                ends[#ends + 1] = data.remembertoken
++                return false
++            end
++            -- a login with the password while another token was kept: that one ends on the server
++            if old and request.usedPassword and old.token ~= data.remembertoken then
++                ends[#ends + 1] = old.token
++            end
++            local account, token = seal(request.account), seal(data.remembertoken)
++            if account and token then
++                file.devices[request.host] = { account = account, token = token }
++            else
++                -- (a token this computer can't keep safely ends on the server at once)
++                ends[#ends + 1] = data.remembertoken
++                file.devices[request.host] = nil
++            end
++            return true
++        elseif not request.remember and old and request.shown ~= nil and request.shown ~= '' and
++            request.shown == tostring(file.devices[request.host].token) then
++            -- a sign-in without Remember Me: this computer forgets its device (as EnterGame.forgetDevice does). Only the
++            -- device this window showed: one another window remembered meanwhile stays (its review, 2026-10-07)
++            ends[#ends + 1] = old.token
++            file.devices[request.host] = nil
++            file.forgets = file.forgets + 1
++            G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
++            return true
++        elseif same then
++            -- (answered without a new token: its mark goes)
++            file.devices[request.host].sent = nil
++            return true
          end
-+    elseif not request.remember and old then
-+        EnterGame.forgetDevice(request.host)
++        return false
++    end)
++    for _, token in ipairs(ends) do
++        postJson(request.host, { type = 'forgettoken', token = token }, function() end)
      end
 +end
  
@@ -426,7 +778,12 @@ index a7ed4f6..e0151d6 100644
 -            G.port = 80
 +-- the login server's answer (EnterGame.tryHttpLogin)
 +function EnterGame.onHttpLogin(request, data, err)
-+    keepDeviceToken(request, data)
++    local ok, problem = pcall(keepDeviceToken, request, data, err)
++    if not ok then
++        g_logger.warning('[Login] the device token could not be kept: ' .. tostring(problem))
++    end
++    -- (the answer ends this window's turn: another window may sign in now)
++    endSignIn(request)
 +    local requestId = request.id
 +    if G.requestId ~= requestId then
 +        return
@@ -439,7 +796,8 @@ index a7ed4f6..e0151d6 100644
 +    if data.errorMessage then
 +        local code = tonumber(data.errorCode)
 +        if code == CODE_TOKEN_INVALID then
-+            setDevice(request.host, nil, nil) -- the server has ended it already
++            -- (the server has ended the device: keepDeviceToken took it off this computer)
++            EnterGame.refreshDevice(request.host)
 +            showRemembered(false)
          end
 +        EnterGame.loginFailed(requestId, tostring(data.errorMessage), code)
@@ -463,7 +821,16 @@ index a7ed4f6..e0151d6 100644
  end
  
  function printTable(t)
-@@ -829,6 +1023,30 @@ function EnterGame.doLogin()
+@@ -743,7 +1280,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
+     connect(loadBox, {
+         onCancel = function(msgbox)
+             loadBox = nil
+-            G.requestId = 0
++            G.requestId = (tonumber(G.requestId) or 0) + 1 -- Lunaris Client (login-tokens.diff): see tryHttpLogin's Cancel
+             EnterGame.show()
+         end
+     })
+@@ -829,6 +1366,36 @@ function EnterGame.doLogin()
          return
      end
  
@@ -475,10 +842,16 @@ index a7ed4f6..e0151d6 100644
 +    if G.account == '' then
 +        missing = tr('Please enter your e-mail.')
 +    elseif G.password == '' then
-+        local device = getDevice(G.host)
++        -- (read fresh: another window may have remembered or forgotten this computer's device; the sign-in reads it again
++        -- when its turn comes, client chat 3)
++        local file = readDeviceFile()
++        local device = file and deviceIn(file, G.host)
 +        if device and device.account:lower() == G.account:lower() then
 +            G.loginToken = device.token
++        elseif not file then
++            missing = tr('Your saved login on this computer is busy right now. Please try again in a moment.')
 +        else
++            EnterGame.refreshDevice(G.host)
 +            missing = tr('Please enter your password.')
 +        end
 +    end
@@ -494,7 +867,7 @@ index a7ed4f6..e0151d6 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1178,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1527,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -512,7 +885,7 @@ index a7ed4f6..e0151d6 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1202,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1551,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then

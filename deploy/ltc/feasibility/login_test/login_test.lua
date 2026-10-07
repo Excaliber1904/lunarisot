@@ -37,10 +37,16 @@ end
 local function host()
 	return w('serverHostTextEdit'):getText()
 end
--- the device token as the settings keep it, scrambled ('' when there is none)
+-- the device token as this computer keeps it, sealed ('' when there is none): in a file of its own in the settings folder
+-- since client chat 3 (2026-10-07, lunaris-device.json; it was the node lunarisDevice of config.otml)
 local function keptToken()
-	local devices = g_settings.getNode('lunarisDevice') or {}
-	local device = devices[host()]
+	local text = ''
+	if LunarisFS and LunarisFS.readSettings then
+		text = LunarisFS.readSettings('lunaris-device.json') or ''
+	end
+	local ok, data = pcall(json.decode, text)
+	local devices = ok and type(data) == 'table' and data.devices
+	local device = type(devices) == 'table' and devices[host()]
 	return type(device) == 'table' and tostring(device.token or '') or ''
 end
 local function settingsText()
@@ -174,6 +180,7 @@ local function stepA()
 		g_configs.saveSettings()
 		local text = settingsText()
 		check(not text:find(creds[2], 1, true) and not text:find('\n%s*password:%s*%S'), 'A. the saved settings hold no password')
+		check(not text:find('lunarisDevice', 1, true), 'A. config.otml holds no device (it has a file of its own: client chat 3)')
 		scheduleEvent(function() stepB(token) end, 1000)
 	end)
 end
