@@ -9,7 +9,8 @@ package main
 //     every file is changed only if it still holds what was read at the start (an edit made meanwhile is never lost);
 //   - a server file is written only if it holds CipSoft's base file or our previous build, never inside the client;
 //     the manifest names it relative to the client folder and records the client folder's identity, so a COPY of an
-//     installed client (a scratch copy, a package) never touches the real server files;
+//     installed client (a scratch copy, a package) never touches the real server files; it gets the build's server
+//     copy when the build has one (server.go: Market trade ids the sources keep off the server, R12), never the client;
 //   - every changed file is copied to a new backup folder first, with a journal of the run (journal.go); any failure
 //     puts every change back (a file someone changed after our write is reported, never overwritten), and a run cut
 //     off by a crash is undone by `boss-sprites recover`;
@@ -295,6 +296,8 @@ func serverFiles(m *manifest, root string) ([]serverFile, bool, error) {
 type installOpts struct {
 	holdRoots   []string
 	allowRemove map[string]bool
+	// the objects whose Market trading this install may turn back on in the server's copy (server.go, R12)
+	allowServerMarket map[string]bool
 }
 
 // canonicalSources: our objects' sources in the repository (the default -src), found from where the tool itself lies
@@ -479,8 +482,26 @@ func install(buildDir, root string, servers []string, specs []*objectSpec, backu
 	}
 	c := &checker{}
 	verifyBinary(c, m, data, b, specs)
+	// the server's copy (server.go, R12): the clients' appearances, or the build's own copy for the server
+	ourServer := data[m.Files.Appearances]
+	srvCopy, err := readServerCopy(buildDir, m)
+	if err != nil {
+		return nil, err
+	}
+	verifyServerCopy(c, m, ourServer, b, specs, srvCopy)
+	if srvCopy != nil {
+		ourServer = srvCopy
+	}
 	if len(c.fails) > 0 {
 		return nil, fmt.Errorf("the build does not verify against this client and its sources (%d problems, first: %s): build again", len(c.fails), c.fails[0])
+	}
+	// R12 (server.go): Market trading the installed copy keeps off the server comes back on only when named
+	on := marketTurnedOn(b.prev, ourServer)
+	if err := checkAllowServerMarket(opt.allowServerMarket, on); err != nil {
+		return nil, err
+	}
+	for _, k := range on {
+		log = append(log, "-allow-server-market: "+k+" can be traded on the server's Market again")
 	}
 	catalog, assets, roles, err := composeTexts(b, m, data)
 	if err != nil {
@@ -539,8 +560,9 @@ func install(buildDir, root string, servers []string, specs []*objectSpec, backu
 			plan = append(plan, srvPlan{p, nil, true})
 		case bytes.Equal(cur, b.appBytes):
 			plan = append(plan, srvPlan{p, cur, false})
-		case (prevApp != nil && bytes.Equal(cur, prevApp)) || bytes.Equal(cur, ourApp):
-			// ours already: what our first install recorded about the file still holds (a file it created goes again)
+		case heldByInstall(cur, b.prev, prevApp) || bytes.Equal(cur, ourApp) || bytes.Equal(cur, ourServer):
+			// ours already (what our previous install wrote, or this build's): what our first install recorded about the
+			// file still holds (a file it created goes again)
 			plan = append(plan, srvPlan{p, cur, prevCreated[strings.ToLower(p)]})
 		default:
 			return nil, fmt.Errorf("%s holds neither CipSoft's base appearances (%s) nor our previous build: refusing to overwrite it", s, b.appName)
@@ -610,10 +632,14 @@ func install(buildDir, root string, servers []string, specs []*objectSpec, backu
 			change{path: filepath.Join(root, "assets.json.sha256"), data: []byte(assetsSha), want: wantFile(b.assetsShaRaw), what: "written assets.json.sha256"})
 	}
 	for _, sp := range plan {
-		if bytes.Equal(sp.cur, ourApp) {
+		if bytes.Equal(sp.cur, ourServer) {
 			continue
 		}
-		changes = append(changes, change{path: sp.path, data: ourApp, want: wantFile(sp.cur), what: "server file " + sp.path + " = ours"})
+		what := "server file " + sp.path + " = ours"
+		if m.Files.ServerAppearances != "" {
+			what = "server file " + sp.path + " = the server's copy " + m.Files.ServerAppearances
+		}
+		changes = append(changes, change{path: sp.path, data: ourServer, want: wantFile(sp.cur), what: what})
 	}
 	changes = append(changes, change{path: filepath.Join(ad, "lunaris-assets.json"), data: append(mj, '\n'), want: wantFile(b.manifestRaw), what: "written lunaris-assets.json"})
 
@@ -731,7 +757,7 @@ func uninstall(root string, backupRoot string, allowRemove map[string]bool) (log
 		switch {
 		case cur == nil:
 			log = append(log, "server file "+s.path+" is gone: left as it is")
-		case !(ours != nil && bytes.Equal(cur, ours)) && !bytes.Equal(cur, b.appBytes):
+		case !heldByInstall(cur, p, ours) && !bytes.Equal(cur, b.appBytes):
 			return nil, fmt.Errorf("%s holds neither our appearances nor CipSoft's (someone changed it since our install): nothing was changed; put it right by hand first", s.path)
 		case s.created:
 			changes = append(changes, change{path: s.path, del: true, want: wantFile(cur), what: "server file " + s.path + " removed (it did not exist before our install)"})

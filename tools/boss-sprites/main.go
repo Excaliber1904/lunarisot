@@ -17,7 +17,7 @@
 //	build    [-client client] [-src deploy\assets\lunaris] [-out deploy\out\boss-sprites\build] [-test] [-with-held <names>]
 //	verify   [-client client] [-src ...] [-out <build folder>] | -installed <client folder>
 //	install  -out <build folder> [-client client] [-src ...] [-server a.dat,b.dat] [-backup backups\client-assets] [-allow-test]
-//	         [-allow-remove kind:id,...]
+//	         [-allow-remove kind:id,...] [-allow-server-market kind:id,...|all]
 //	uninstall [-client client] [-backup backups\client-assets] -allow-remove kind:id,...|all
 //	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
 //	diff     <appearances a> <appearances b>
@@ -29,6 +29,9 @@
 // A source whose object.json has "hold" waits for the owner's approval: a build leaves it out unless -with-held names
 // it (review pictures), install never puts one in, and install and uninstall never remove an installed object that
 // -allow-remove does not name (S2's review of the install and its adversarial review, 2026-10-07; install.go).
+// An item with "serverMarket": false keeps its Market row in both clients and loses its trade id in the server's
+// appearances (Canary: its type kept, ware id 0, no Market): the build writes a server copy, which install writes to
+// the server files only, and turns back on only with -allow-server-market (server.go; the owner's R12).
 package main
 
 import (
@@ -159,8 +162,8 @@ func buildStage(dir string) (test bool, held []string) {
 	return m.Test, m.HeldObjects
 }
 
-// parseAllowRemove: "-allow-remove object:64012,race:10001" (or "all") as a set, each id written as the tool writes it
-func parseAllowRemove(s string) map[string]bool {
+// parseAllowList: "-<flag> object:64012,race:10001" (or "all") as a set, each id written as the tool writes it
+func parseAllowList(flag, s string) (map[string]bool, error) {
 	out := map[string]bool{}
 	for _, k := range splitList(s) {
 		if k == "all" {
@@ -169,15 +172,37 @@ func parseAllowRemove(s string) map[string]bool {
 		}
 		kind, id, ok := strings.Cut(k, ":")
 		if _, known := idRanges[kind]; !ok || !known {
-			die("-allow-remove %q: name each as kind:id (object, outfit, effect or race), or all", k)
+			return nil, fmt.Errorf("-%s %q: name each as kind:id (object, outfit, effect or race), or all", flag, k)
 		}
 		n, err := strconv.Atoi(id)
 		if err != nil {
-			die("-allow-remove %q: the id is not a number", k)
+			return nil, fmt.Errorf("-%s %q: the id is not a number", flag, k)
 		}
 		out[fmt.Sprintf("%s:%d", kind, n)] = true
 	}
+	return out, nil
+}
+
+// parseAllowRemove: -allow-remove's list (the tool stops on a malformed one)
+func parseAllowRemove(s string) map[string]bool {
+	out, err := parseAllowList("allow-remove", s)
+	if err != nil {
+		die("%v", err)
+	}
 	return out
+}
+
+// installOptsFromFlags: install's options from its flags (-src, -allow-remove, -allow-server-market)
+func installOptsFromFlags(src, allowRemove, allowServerMarket string) (installOpts, error) {
+	rm, err := parseAllowList("allow-remove", allowRemove)
+	if err != nil {
+		return installOpts{}, err
+	}
+	sm, err := parseAllowList("allow-server-market", allowServerMarket)
+	if err != nil {
+		return installOpts{}, err
+	}
+	return installOpts{holdRoots: []string{src}, allowRemove: rm, allowServerMarket: sm}, nil
 }
 
 func parseColor(s string) color.NRGBA {
@@ -321,13 +346,17 @@ func main() {
 		backup := fs.String("backup", filepath.Join("backups", "client-assets"), "where replaced files are kept")
 		allowTest := fs.Bool("allow-test", false, "let a TEST build in (proof runs on scratch copies only)")
 		allowRemove := fs.String("allow-remove", "", "installed objects this build may remove, kind:id comma-separated (an item removed is gone from every player who owns one)")
+		allowServerMarket := fs.String("allow-server-market", "", "objects whose Market trading the installed server copy keeps off and this build turns back on, kind:id comma-separated or all (the owner's R12)")
 		parse(fs, args)
 		test, held := buildStage(*out)
 		if len(held) > 0 { // (install refuses it too; said here before the sources are read: the second review, N5b)
 			die("this is a review build: it took held sources with -with-held (%s), and a held object never goes in. Build again without -with-held", strings.Join(held, ", "))
 		}
-		log, err := install(*out, *client, splitList(*server), loadAll(*src, test, nil), *backup, *allowTest,
-			installOpts{holdRoots: []string{*src}, allowRemove: parseAllowRemove(*allowRemove)})
+		opts, err := installOptsFromFlags(*src, *allowRemove, *allowServerMarket)
+		if err != nil {
+			die("%v", err)
+		}
+		log, err := install(*out, *client, splitList(*server), loadAll(*src, test, nil), *backup, *allowTest, opts)
 		for _, l := range log {
 			fmt.Println(l)
 		}

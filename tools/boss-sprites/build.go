@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -340,6 +341,9 @@ func build(b *base, specs []*objectSpec, test bool) (*buildOut, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", s.slug, err)
 		}
+		if err := needsServerMarket(s, rec); err != nil {
+			return nil, fmt.Errorf("%s: %w", s.slug, err)
+		}
 		var w pbw
 		w.msg(kindField[s.Kind], rec)
 		app = append(app, w.b...)
@@ -361,6 +365,17 @@ func build(b *base, specs []*objectSpec, test bool) (*buildOut, error) {
 	}
 	appName := "appearances-" + sha(app) + ".dat"
 	out.files[appName] = app
+	// the server's copy (server.go, R12): the clients' appearances without the Market trade ids the sources keep off the
+	// server; none when no source does
+	srv, offIDs, err := serverAppearances(app, len(b.appBytes), specs)
+	if err != nil {
+		return nil, err
+	}
+	srvName := ""
+	if !bytes.Equal(srv, app) {
+		srvName = "appearances-" + sha(srv) + ".dat"
+		out.files[srvName] = srv
+	}
 	sdName := b.sdName
 	if sha(sd) != sha(b.sdBytes) {
 		sdName = "staticdata-" + sha(sd) + ".dat"
@@ -377,6 +392,8 @@ func build(b *base, specs []*objectSpec, test bool) (*buildOut, error) {
 	sort.Strings(m.HeldObjects)
 	m.Base.Appearances, m.Base.Staticdata = b.appName, b.sdName
 	m.Files.Appearances, m.Files.Staticdata = appName, sdName
+	m.Files.ServerAppearances = srvName
+	m.ServerMarketOff = offKeys(specs)
 	for i := range sheets {
 		data, err := encodeSheet(sheets[i].img)
 		if err != nil {
@@ -406,6 +423,9 @@ func build(b *base, specs []*objectSpec, test bool) (*buildOut, error) {
 		fmt.Sprintf("appearances: %d -> %d bytes (%s)", len(b.appBytes), len(app), appName),
 		fmt.Sprintf("staticdata: %d -> %d bytes (%s)", len(b.sdBytes), len(sd), sdName),
 		fmt.Sprintf("sprites %d-%d in %d sheets", spriteStart, next-1, len(sheets)))
+	if srvName != "" {
+		out.report = append(out.report, fmt.Sprintf("the server's copy (never in a client): %s, the clients' without the Market trade ids of %d objects (serverMarket false: no ware id on the server): %v", srvName, len(offIDs), offIDs))
+	}
 	for _, o := range objs {
 		line := fmt.Sprintf("  %s %d %q (%s): sprites %d-%d", o.Kind, o.ID, o.Name, o.Slug, o.First, o.Last)
 		if o.Race != 0 {
@@ -477,7 +497,7 @@ func checkOurs(dir string) error {
 	if raw, err := os.ReadFile(filepath.Join(dir, "lunaris-assets.json")); err == nil {
 		m := &manifest{}
 		if json.Unmarshal(raw, m) == nil {
-			for _, n := range append([]string{m.Files.Appearances, m.Files.Staticdata}, m.Files.Sheets...) {
+			for _, n := range append([]string{m.Files.Appearances, m.Files.Staticdata, m.Files.ServerAppearances}, m.Files.Sheets...) {
 				listed[n] = true
 			}
 		}

@@ -16,7 +16,11 @@ import (
 var ourFileName = regexp.MustCompile(`^(sprites-[0-9a-f]{64}\.bmp\.lzma|appearances-[0-9a-f]{64}\.dat|staticdata-[0-9a-f]{64}\.dat)$`)
 
 func checkOurNames(m *manifest) error {
-	for _, n := range append([]string{m.Files.Appearances, m.Files.Staticdata, m.Base.Appearances, m.Base.Staticdata}, m.Files.Sheets...) {
+	names := append([]string{m.Files.Appearances, m.Files.Staticdata, m.Base.Appearances, m.Base.Staticdata}, m.Files.Sheets...)
+	if m.Files.ServerAppearances != "" {
+		names = append(names, m.Files.ServerAppearances)
+	}
+	for _, n := range names {
 		if !ourFileName.MatchString(n) {
 			return fmt.Errorf("the manifest names %q, which is not a sprites-, appearances- or staticdata- file with its SHA-256", n)
 		}

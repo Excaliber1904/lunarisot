@@ -225,7 +225,10 @@ type manifest struct {
 	// the held sources this build took (`build -with-held`, kind:id): verify loads exactly these; install refuses any
 	// (S2's review of the install, M1, 2026-10-07)
 	HeldObjects []string `json:"heldObjects,omitempty"`
-	Base        struct {
+	// the objects whose Market trading the server's copy keeps off (kind:id; server.go, the owner's R12): an install
+	// turns one back on only when -allow-server-market names it
+	ServerMarketOff []string `json:"serverMarketOff,omitempty"`
+	Base            struct {
 		Appearances string `json:"appearances"`
 		Staticdata  string `json:"staticdata"`
 		// CipSoft's assets.json entries we replaced in place ("catalog", "appearances", "staticdata"), their exact text,
@@ -236,6 +239,9 @@ type manifest struct {
 		Appearances string   `json:"appearances"`
 		Staticdata  string   `json:"staticdata"`
 		Sheets      []string `json:"sheets"` // one per catalog entry (a picture used twice is one file, listed twice)
+		// the server's copy of the appearances when it differs from the clients' (server.go, R12): in a build folder
+		// and in the server files only, never in a client; "" when the server gets the clients' appearances
+		ServerAppearances string `json:"serverAppearances,omitempty"`
 	} `json:"files"`
 	SheetRanges [][3]int         `json:"sheetRanges"` // per sheet: sprite type, first id, last id
 	Objects     []manifestObject `json:"objects"`

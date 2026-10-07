@@ -174,6 +174,9 @@ foreach (PIECES as [$id, $name, $refId, $refName, $category, $slots, $body]) {
 		'size' => 32,
 		'copyFlagsFrom' => $refId,
 		'flags' => $flags,
+		// the owner's R12 (2026-10-07): no Market trade id on the server until the outdated-client check (D-S1.3) is
+		// live; tools/boss-sprites refuses to turn it back on unless -allow-server-market names it
+		'serverMarket' => false,
 		'note' => "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the $refName ($refId) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id",
 	];
 	$json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

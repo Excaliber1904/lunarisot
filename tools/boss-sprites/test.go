@@ -141,10 +141,12 @@ func testSpecs() []*objectSpec {
 	}
 	outfit.groups = []groupFrames{idle, walk}
 
-	lvl, cls, slots := 300, 4, 2
+	lvl, cls, slots, onServer := 300, 4, 2, true
 	item := &objectSpec{Kind: "object", ID: 64999, Name: "s1 test plate", Size: 32, slug: "_test-item", test: true,
 		CopyFlagsFrom: 34095, // soulmantle: take, armour slot, Market (armours), Cyclopedia, classification, imbuement slots
-		Flags:         &flagsSpec{Light: &lightSpec{Level: 3, Color: 215}, MinLevel: &lvl, Classification: &cls, ImbuementSlots: &slots, Vocations: []int{1}}}
+		Flags:         &flagsSpec{Light: &lightSpec{Level: 3, Color: 215}, MinLevel: &lvl, Classification: &cls, ImbuementSlots: &slots, Vocations: []int{1}},
+		// a classified item with a Market row states whether the server trades it (R12, server.go)
+		ServerMarket: &onServer}
 	ig := groupFrames{fixed: 2, px: 1, phases: 9, loop: "infinite", durations: []int{2000, 100, 100, 100, 100, 100, 100, 100, 100}}
 	for p := 0; p < 9; p++ {
 		ig.frames = append(ig.frames, []*image.NRGBA{testItem(p)})

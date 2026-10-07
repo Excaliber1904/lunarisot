@@ -239,6 +239,9 @@ func verifyBuild(dir string, b *base, specs []*objectSpec) *checker {
 		return c
 	}
 	verifyBinary(c, m, data, b, specs)
+	srv, err := readServerCopy(dir, m)
+	c.ok(err == nil, "%v", err)
+	verifyServerCopy(c, m, data[m.Files.Appearances], b, specs, srv)
 	cat, err := os.ReadFile(filepath.Join(dir, "catalog-content.json"))
 	c.ok(err == nil, "catalog-content.json: %v", err)
 	at, _ := os.ReadFile(filepath.Join(dir, "assets.json"))
@@ -271,9 +274,23 @@ func verifyInstalled(root string, specs []*objectSpec) *checker {
 	if foreign {
 		c.note("the manifest was written for another client folder (this one is a copy?): its server files are not checked here")
 	}
+	// what the server files must hold: the clients' appearances, or the server's copy the sources give now (R12),
+	// which the installed manifest must name (the copy itself is never kept in the client)
+	app := data[m.Files.Appearances]
+	want, _, err := serverAppearances(app, len(b.appBytes), specs)
+	c.ok(err == nil, "the server's copy: %v", err)
+	if err != nil {
+		want = app
+	}
+	wantName := ""
+	if !bytes.Equal(want, app) {
+		wantName = "appearances-" + sha(want) + ".dat"
+	}
+	c.ok(m.Files.ServerAppearances == wantName, "the installed manifest's server copy is %q, the sources give %q now (serverMarket changed since the install?): build and install", m.Files.ServerAppearances, wantName)
+	c.ok(strings.Join(m.ServerMarketOff, ",") == strings.Join(offKeys(specs), ","), "the installed manifest keeps Market trading off the server for [%s], the sources for [%s]: build and install", strings.Join(m.ServerMarketOff, ", "), strings.Join(offKeys(specs), ", "))
 	for _, s := range srv {
 		cur, err := os.ReadFile(s.path)
-		c.ok(err == nil && bytes.Equal(cur, data[m.Files.Appearances]), "the server file %s is not our appearances", s.path)
+		c.ok(err == nil && bytes.Equal(cur, want), "the server file %s is not the server's copy of our appearances", s.path)
 	}
 	return c
 }

@@ -101,6 +101,12 @@ type objectSpec struct {
 	// (`build -with-held <name>`, for review pictures); install never puts one in, whatever -src is (install.go); a
 	// hold on an object the client has installed is refused (build.go: the next install would drop it)
 	Hold *string `json:"hold"`
+	// ServerMarket false: the server's copy of the appearances (Canary's) leaves out this object's Market trade id while
+	// the clients keep their whole row (the owner's R12, 2026-10-07, until the outdated-client check D-S1.3 is live: a
+	// Market offer for one of our items puts its price into the prices every login sends, and a client without our
+	// objects then fails at every login). Canary keeps the item type the row's category gives and gets ware id 0: no
+	// offer, sale or Supply Stash for it (server.go). Objects only.
+	ServerMarket *bool `json:"serverMarket"`
 
 	slug   string
 	dir    string
@@ -162,6 +168,10 @@ func decodeSpecs(root string) ([]*objectSpec, error) {
 			if strings.EqualFold(k, "hold") && (s.Hold == nil || strings.TrimSpace(*s.Hold) == "") {
 				return nil, fmt.Errorf("%s/object.json: %q needs its reason (a decision or why the object waits)", e.Name(), k)
 			}
+			// R12's second review: "serverMarket": null would read as no key at all, so trading on (fail closed)
+			if strings.EqualFold(k, "serverMarket") && s.ServerMarket == nil {
+				return nil, fmt.Errorf("%s/object.json: %q needs true or false (false: no Market trading on the server, the owner's R12)", e.Name(), k)
+			}
 		}
 		s.slug, s.dir = e.Name(), dir
 		specs = append(specs, s)
@@ -170,6 +180,9 @@ func decodeSpecs(root string) ([]*objectSpec, error) {
 }
 
 func heldKey(s *objectSpec) string { return fmt.Sprintf("%s:%d", s.Kind, s.ID) }
+
+// marketOffServer: the source keeps its Market trade id out of the server's appearances (R12)
+func (s *objectSpec) marketOffServer() bool { return s.ServerMarket != nil && !*s.ServerMarket }
 
 // heldTaken: the kind:ids of the held sources in root that withHeld names (by folder or kind:id)
 func heldTaken(root string, withHeld []string) (map[string]bool, error) {
@@ -305,6 +318,9 @@ func (s *objectSpec) loadFrames() error {
 		if s.Kind != "outfit" || s.Race.ID < rr[0] || s.Race.ID > rr[1] || (!s.test && s.Race.ID == rr[1]) || s.Race.Name == "" {
 			return fmt.Errorf("race: an outfit's race needs a name and an id in %d-%d", rr[0], rr[1]-1)
 		}
+	}
+	if s.ServerMarket != nil && s.Kind != "object" {
+		return errors.New("serverMarket is for objects (items) only: outfits and effects have no Market row")
 	}
 	durs := func(g *groupSpec, def int) ([]int, error) {
 		if g == nil || len(g.Durations) == 0 {

@@ -162,6 +162,28 @@ your object to the table below.
   `deploy\assets\lunaris` too), and refuses a hold on an object the client has installed (the next build would drop
   it). The hold comes off in the object's install commit, once the owner approved it. Antirra Grayhound's two folders
   are held since 2026-10-07 (D-S1.14).
+- **No Market trading on the server** (S2, 2026-10-07, the owner's R12): `"serverMarket": false` on an item keeps
+  its whole Market row in both clients and leaves only the row's trade id (`trade_as_object_id`) out of the server's
+  `appearances.dat`. Canary takes an item's type from the row's category and its ware id from the trade id
+  (`items.cpp`), so the item keeps its type (a weapon's skill lines, its sounds) and gets ware id 0: no Market offer,
+  sale or Supply Stash. (The first version left the whole row out and lost the type with it: the install's
+  adversarial review.) The build writes a second appearances, the server's copy (the manifest's
+  `files.serverAppearances` and `serverMarketOff`; the clients' with exactly those trade ids left out, every record,
+  id and flag kept), and `install` writes it to the server files and never into the client. Why: until the
+  outdated-client check (D-S1.3) is live, one Market offer for a classified item puts its price into every login's
+  price list, and every client without our objects then fails at login. Market offers, history and Supply Stash rows
+  from before must be gone too (Canary builds the login's price list from them, whatever the ware id): count them for
+  the ids **after both servers have restarted** with the new file (Canary reads `appearances.dat` only at start-up, and
+  `/reload items` keeps what it read; until the restart an offer can still be made). **It fails closed:** a classified
+  item with a Market trade id must state `"serverMarket"` (true or false) or the build refuses it, and
+  `"serverMarket": null` is refused (the second adversarial review: a missing key meant trading on, so a new piece, a
+  key lost by mistake, or a fresh client folder whose manifest no longer remembers opened the Market). **Once off,
+  trading comes back on only when named:** an install that gives an object its trade id back is refused unless
+  `-allow-server-market <kind:id,...|all>` names it. The Phase Regalia's 26 objects carry `false`; their trade ids go
+  back (the key set to true, a build and an install with `-allow-server-market`) before a GM turns on
+  `/regalia clientcheck` (C4b's plan, section 16). What a player sees meanwhile: both clients list the pieces in the
+  Market; a browse gets no answer and an offer is refused with an error in Canary's log and no message to the player
+  (finding (9) in the tracker's row "Findings (S2 Phase Regalia art)").
 
 ## 5. AI runs (memory `ai-art-weave`)
 
@@ -201,21 +223,25 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
      race that `-allow-remove` does not name by kind:id (an item id gone from the server is gone from every player who
      owns one; a name that removes nothing is refused too, and `all` is for uninstall only). The holds of
      `deploy\assets\lunaris` are found from the tool's own place (`tools\boss-sprites`), whatever the working folder;
-     a tool run from outside the repository refuses;
+     a tool run from outside the repository refuses. It also refuses a build that turns Market trading back on for an
+     object the installed server copy keeps off, unless `-allow-server-market` names it (section 4, R12);
   2. checks the build again against the client's CURRENT base and against the sources (every frame, record and race);
   3. composes the catalog and assets.json from the client's text as it is now, so an entry another chat added after
      the build stays;
   4. writes a server file only if it holds CipSoft's base file or our previous build, and never one inside the client
      folder. The manifest names it relative to the client folder and records the client folder's identity, so a copy
      of an installed client (a scratch copy, a package) never touches the real server files, and no absolute path
-     (with this PC's user name) ships in a package;
+     (with this PC's user name) ships in a package. A server file gets the build's server copy when it has one
+     (section 4, `serverMarket`; known later by the SHA-256 in its name, as the copy is never kept in the client; a
+     server file holding our clients' appearances, as a git checkout of a tracked one may put back, counts as ours);
   5. copies every file it will change to a new folder under `backups\client-assets\` (`-backup` to change it), with a
      `journal.json` of the run (each file, its hash before and after), and prints that folder before the first write;
   6. writes our new files, the catalog and assets.json, then the server files (the clients know a look first), the
      manifest last. Each file is written only if it still holds what was read at the start: an edit another chat makes
      meanwhile stops the run instead of being lost. Any failure puts everything back; a file someone changed after
      our write is reported, never overwritten.
-- **What uninstall does:** checks the recorded server files hold our file or CipSoft's (anything else is refused);
+- **What uninstall does:** checks the recorded server files hold our file (our clients' appearances or our server copy)
+  or CipSoft's (anything else is refused);
   puts them back first (a server must never know looks its clients lack), then the catalog, assets.json and the
   manifest, as one run with the same backup, journal and checks (a failure puts everything back); then deletes our
   files.
@@ -227,13 +253,16 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
   rollback above (with real write failures part-way, from read-only files), the source checks, and `art check`'s
   outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d), and the holds and removal
-  guards (`stage_test.go`, S1d). Run them after any change to the tool (54 tests on 2026-10-07, 62 since S1d's quality
-  check and clean lean, 72 since the holds and removal guards).
+  guards (`stage_test.go`, S1d), and the server's copy (`server_test.go`, S2). Run them after any change to the tool
+  (54 tests on 2026-10-07, 62 since S1d's quality check and clean lean, 72 since the holds and removal guards, 85
+  since the server's copy).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
   purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
   art check's four (S1b), then 67 of 67 with the quality measures and the clean lean (S1d), then 87 of 87 with the holds
-  and removal guards (S1d); five tests passed for the wrong reason before they were tightened). Run it after changing a
-  check or its test.
+  and removal guards (S1d), then 133 of 133 with the server's copy (S2: each of its checks has a test case where it
+  alone fails; five tests passed for the wrong reason before they were tightened, and in S2's first version two
+  checks repeated each other and three mutations were caught by another check, found by its first adversarial review; its second found three more untested ones).
+  Run it after changing a check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).
@@ -252,6 +281,8 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   magenta with alpha 0. OTClient hides the mistake, so test the Standard Client too.
 - **The server must know every new look and effect:** `warnUnsafeScripts = true` refuses looks and effects missing
   from `server/data/items/appearances.dat`. The tool writes the server's copy with the same bytes as the clients'.
+  *(Correction, S2, 2026-10-07: except the Market trade ids of items with `"serverMarket": false`, left out of the
+  server's copy only, the owner's R12: section 4.)*
 - **Ids:** the Lunaris Client stores appearance ids as 16-bit numbers. Stay inside the ranges of section 2.
 - **Shared files:**
   - `client\assets\catalog-content.json` is shared with the client chat (the minimap files): the tool only appends
@@ -267,6 +298,8 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   keeps only the id and a count, so an item's own text (a finder's line) does not survive either. `"noMarket": true`
   takes an item off both; use it only where an item must never be sold on the Market. The Phase Regalia keep their
   Market row (the owner's R3: tradeable on the Market; R9 accepts that a sale starts a piece fresh; C4, 2026-10-07).
+  *(Added by S2, 2026-10-07: in both clients; on the server their Market trade id is off until the outdated-client
+  check is live, the owner's R12, so no Market sale and no Supply Stash for them until then: section 4.)*
 - **The packages:** the client folder also holds files a player's package does not need (CipSoft's base appearances
   and staticdata, no longer named by the catalog, and the three `lunaris-*` files). Handed to the client and bundle
   chats (S1 finding, 2026-10-07): leave them out of the packages and the update feed.
