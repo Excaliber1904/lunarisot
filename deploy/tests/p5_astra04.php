@@ -7,8 +7,9 @@
 //         Client's own request (its HTTP library adds an Origin of the server's own address) is answered
 //   A-02  a token login held at its session insert while Log Out Everywhere ends its device keeps no session (needs
 //         X-03's index on account_sessions.account_id, which the login server makes at its start)
-//   X-03  with that index, an open DELETE of one account's sessions holds up no other account's session insert; a
-//         scratch copy of the table shows it without the index too, and the index statement's 2-second limit
+//   X-03  with that index, an open DELETE of one account's sessions holds up no session insert outside that account's
+//         part of the index (only the gaps right beside it stay locked; the probe uses account 0); a scratch copy of the
+//         table shows it without the index too (every insert held), and the index statement's 2-second limit
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. The login server's log from the test's start is part of the test: no error line, no e-mail, password or token.
 // Prints PASS/FAIL; exit 1 on a failure.
@@ -196,9 +197,11 @@ try {
 	}
 
 	// X-03: a DELETE of one account's game sessions, held open (the copy check's transaction until it commits), holds up
-	// no other account's login. A scratch copy of the table shows both sides: without the index (every database before
-	// this fix) another account's session insert waits for it; with the index, made by the login server's own
-	// statement, it doesn't. That statement gives up after 2 seconds on a busy table. Then the real table.
+	// no login of an account outside its part of the index (its next-key locks still cover the gaps right beside it, so
+	// the probe inserts for account 0, kept apart by a row of its own). A scratch copy of the table shows both sides:
+	// without the index (every database before this fix) another account's session insert waits for it; with the
+	// index, made by the login server's own statement, it doesn't. That statement gives up after 2 seconds on a busy
+	// table. Then the real table.
 	db()->exec("CREATE TABLE `$scratch` LIKE account_sessions");
 	foreach (db()->query("SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$scratch' AND INDEX_NAME <> 'PRIMARY'")->fetchAll(PDO::FETCH_COLUMN) as $index) {
 		db()->exec("DROP INDEX `$index` ON `$scratch`");
@@ -242,7 +245,7 @@ try {
 	check(accountIndex('account_sessions') && ($plan['key'] ?? '') === 'account_sessions_account', 'X-03: account_sessions has the index, and a DELETE of one account uses it (' . ($plan['type'] ?? '-') . ', ' . ($plan['key'] ?? 'no key') . ')');
 	db()->exec("INSERT INTO account_sessions (id, account_id, expires) VALUES ('{$liveRows[1]}', 0, " . (time() + 60) . "), ('" . bin2hex(random_bytes(32)) . "', $accountId, " . (time() + 60) . ')');
 	[$ok, $secs, $code] = probe('account_sessions', $accountId, $liveRows[0]);
-	check($ok && $secs < 0.5, 'X-03: live, an open DELETE of the throwaway account\'s sessions holds up no other account\'s insert (' . round($secs, 2) . " s, code $code)");
+	check($ok && $secs < 0.5, 'X-03: live, an open DELETE of the throwaway account\'s sessions holds up no insert outside its part of the index (account 0; ' . round($secs, 2) . " s, code $code)");
 } finally {
 	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId OR id IN ('" . implode("', '", $liveRows) . "')");
 	db()->exec("DROP TABLE IF EXISTS `$scratch`");

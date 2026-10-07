@@ -72,7 +72,7 @@ func LoadAccountCharacters(ctx context.Context, q database.Queryer, acc *databas
 	return characters, nil
 }
 
-// FinishAccountLogin: the login's game session and its answer, once PrepareAccountLogin has worked
+// FinishAccountLogin: the login's game session and its answer, once CheckGameWorld and LoadAccountCharacters have worked
 func FinishAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account, characters []*login_proto_messages.Character) *login_proto_messages.LoginResponse {
 	sessionKey, err := acc.CreateSession(ctx, db)
 	if err != nil {
