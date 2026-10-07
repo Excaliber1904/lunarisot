@@ -120,6 +120,8 @@ A named player must be online unless the row says otherwise.
 | `/getdusts` | God | `/getdusts <name>` | Shows a player's forge dust. |
 | `/adddustlevel` | God | `/adddustlevel <name>, <amount>` | Raises the player's dust limit. |
 | `/openforge` | God |  | Opens the Exaltation Forge window wherever you are. |
+| `/regalia` | God | `/regalia list`, `chance <name>`, `give <piece name>` | The Phase Regalia (Antirra Grayhound's rarest reward): the 26 pieces and which can drop now; a player's chance now; a piece in your backpack without a finder's line (its Look says "Given by a gamemaster."). |
+| `/regalia` | God | `/regalia rounds`, `round <set> <armor\|weapons> <on\|off>`, `clientcheck <on\|off>` | What may drop. A piece drops only once the owner has approved its art round (each set's armor, then its weapons: zenith, ascendant, moonless, waning, meridian), and never while the client check is off. Turn the client check on only once clients without the 26 pieces' pictures are refused at login (S1's check, D-S1.3): such a client cannot read a piece's Market price. Before that, S2 puts the pieces' Market rows back on the server (the owner's R12: they stay off until then, so no player can post a Market offer for a piece). Kept in the database: a restart keeps them. While the client check is off, keep any piece you make (`/regalia give`, `/i`) off the Market. |
 
 **`/attr` keys.** Item: `aid`, `uid`, `desc`, `name`, `remove`, `decay`, `transform` (item id), `attack`, `defense`,
 `extradefense`, `armor`, `charge`. Creature: `health`, `mana`, `speed` (each adds the value), `maxHealth`, `droploot`,

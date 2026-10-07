@@ -187,6 +187,147 @@ function PRT.realStrike(r)
 	PR.scheduleStrike = r.real.scheduleStrike
 end
 
+-- ------------------------------------------------------------------------------------------------- scripted clients
+-- (C4b, 2026-10-07) deploy/tests/pr_client.php logs characters in as real game clients and sends one request at a time
+-- from logs/pr-client-<server>/<character>.req, answering in <character>.ack (the server's text messages of the next
+-- second).
+-- (one folder per server: server 1's and server 2's tests never read each other's requests)
+PRT.CLIENT_DIR = os.getenv("TIBIAOT_TEST_DIR") .. "/../../logs/pr-client-" .. (configManager.getNumber(configKeys.GAME_PORT) == 7272 and "2" or "1")
+local clientCount = {}
+
+local function clientSlug(name)
+	return (name:lower():gsub("[^a-z0-9]+", "-"))
+end
+
+--- Sends `op` with `fields` (numbers and strings) to the scripted client playing `name`; returns the request's number.
+function PRT.send(name, op, fields)
+	local n = (clientCount[name] or 0) + 1
+	clientCount[name] = n
+	local parts = { string.format('"n":%d', n), string.format('"op":"%s"', op) }
+	for key, value in pairs(fields or {}) do
+		if type(value) == "number" then
+			parts[#parts + 1] = string.format('"%s":%.0f', key, value)
+		else
+			parts[#parts + 1] = string.format('"%s":"%s"', key, (tostring(value):gsub('[\\"]', "\\%0")))
+		end
+	end
+	local path = PRT.CLIENT_DIR .. "/" .. clientSlug(name) .. ".req"
+	local file = assert(io.open(path .. ".tmp", "w"))
+	file:write("{" .. table.concat(parts, ",") .. "}")
+	file:close()
+	-- (Windows renames onto no existing file; the client may hold the old request open for a moment: try again)
+	for _ = 1, 20 do
+		os.remove(path)
+		if os.rename(path .. ".tmp", path) then
+			return n
+		end
+	end
+	error("the request for " .. name .. " could not be written")
+end
+
+--- The scripted client's last answer: its request number and the texts the server sent it (nil before any answer).
+function PRT.readAck(name)
+	local file = io.open(PRT.CLIENT_DIR .. "/" .. clientSlug(name) .. ".ack", "r")
+	if not file then
+		return nil, {}
+	end
+	local text = file:read("*a") or ""
+	file:close()
+	local n = tonumber(text:match('"n":(%d+)'))
+	local texts = {}
+	local list = (text:match('"texts":%[(.*)%]') or ""):gsub('\\"', "\1")
+	for s in list:gmatch('"(.-)"') do
+		texts[#texts + 1] = (s:gsub("\1", '"'):gsub("\\/", "/"))
+	end
+	return n, texts
+end
+
+--- Runs steps one after another: { client = name, op = ..., fields = table or function(t) returning one, check =
+--- function(t, texts) } waits for the client's answer (up to 15 s); { act = function(t) } runs at once; { wait = ms }
+--- waits. A step that errors (or a client that never answers) ends the run: done(t, false, why); else done(t, true).
+--- stopped (a function): once it answers true (the test's cleanup ran, e.g. from its fallback timer), no step runs.
+function PRT.sequence(t, steps, done, stopped)
+	local i = 0
+	stopped = stopped or function()
+		return false
+	end
+	local function nextStep(t)
+		if stopped() then
+			return
+		end
+		i = i + 1
+		local step = steps[i]
+		if not step then
+			return done(t, true)
+		end
+		if step.wait then
+			return t.after(step.wait, nextStep)
+		end
+		if step.act then
+			local ok, err = pcall(step.act, t)
+			if not ok then
+				return done(t, false, "step " .. i .. ": " .. tostring(err))
+			end
+			return t.after(step.gap or 100, nextStep)
+		end
+		-- (the op may be a function too: e.g. "noop" when a container is already open)
+		local op = step.op
+		if type(op) == "function" then
+			local ok, value = pcall(op, t)
+			if not ok then
+				return done(t, false, "step " .. i .. ": " .. tostring(value))
+			end
+			op = value
+		end
+		local fields = step.fields
+		if type(fields) == "function" then
+			local ok, value = pcall(fields, t)
+			if not ok then
+				return done(t, false, "step " .. i .. " (" .. op .. "): " .. tostring(value))
+			end
+			fields = value
+		end
+		local sent, n = pcall(PRT.send, step.client, op, fields)
+		if not sent then
+			return done(t, false, "step " .. i .. " (" .. op .. "): " .. tostring(n))
+		end
+		local tries = 0
+		local function poll(t)
+			if stopped() then
+				return
+			end
+			local got, texts = PRT.readAck(step.client)
+			if got == n then
+				if step.check then
+					local ok, err = pcall(step.check, t, texts)
+					if not ok then
+						return done(t, false, "step " .. i .. " check: " .. tostring(err))
+					end
+				end
+				return t.after(step.gap or 200, nextStep)
+			end
+			tries = tries + 1
+			if tries > 60 then
+				return done(t, false, step.client .. " never answered " .. op .. " (step " .. i .. ")")
+			end
+			t.after(250, poll)
+		end
+		t.after(250, poll)
+	end
+	nextStep(t)
+end
+
+--- A test item's place in an open container for the client: the container's number is what the client opened it as.
+function PRT.containerPos(container, item, cid)
+	for index = 0, container:getSize() - 1 do
+		local it = container:getItem(index)
+		if it and it:getCustomAttribute("pr-test") == item:getCustomAttribute("pr-test") and it:getId() == item:getId() then
+			return { x = 65535, y = 64 + (cid or 0), z = index, id = item:getId(), stack = index }
+		end
+	end
+	return nil
+end
+
 --- Puts everything back; returns a short list of what it fixed.
 function PRT.finish(bot, r)
 	local fixed = {}

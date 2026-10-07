@@ -2,7 +2,8 @@
 -- without a real kill (a real kill writes Hall of Fame and cooldown records; C3's al7c_reward_rule does the same).
 -- Proves: the hook line in reward_chest.lua passes the player's share (PR.shareOf) and the container; the chest records
 -- the healing that landed (a real heal by GOD inside a made-up fight: no overhealing); another boss rolls nothing; no
--- piece in the game yet: no roll; a share below half of the expected one: no roll; the share rule (a 1-point heal earns
+-- piece in the game: no roll; every art round off, or the client check off (the owner's R11): no roll, the counter
+-- untouched; one round on: only its pieces drop; a share below half of the expected one: no roll; the share rule (a 1-point heal earns
 -- nothing, a damage dealer, a tank and a healer each roll); staff: no roll; 0.2% + 0.01% after every fight without a
 -- piece, at most 3%, doubled under the full moon, exactly at the threshold; a piece: into the reward container with its
 -- finder's line (the Look line), numbered per piece (no. 1, no. 2), the ledger's row (team, moon, share, chance, fights,
@@ -11,13 +12,44 @@
 -- counted apart for the beta and the launch; the ledger's row comes first (a refused row: no piece; a piece that cannot
 -- be made takes its row back; the counter stays either way); a real hit's damage taken (negative, as Canary hands it
 -- over) counts in the share; a fifth character that did almost nothing makes the team no bigger; the 26 pieces are
--- equally likely (260,000 picks). Stand-ins: 26 existing item ids play the pieces; the ledger is a copy of the table
--- (dropped at the end); the reward container is a bag outside the world. Needs 1 bot (run.ps1 -Bots 1 -Seconds 25
--- pr8_drop).
+-- equally likely (260,000 picks). The real pieces (ids 64000-64025; C4 step 4) with the switches set in memory only
+-- (put back at the end; the table is never written); the ledger is a copy of the table (dropped at the end); the reward
+-- container is a bag outside the world. Needs 1 bot (run.ps1 -Bots 1 -Seconds 25 pr8_drop).
 local PRT = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/pr_lib.lua")
 local PR = PhaseRegalia
 
 local TEST_LEDGER = "lunaris_regalia_ledger_test"
+
+-- (C4b, 2026-10-07) Canary saves an offline player's Exiva restrictions but reads them only for online players
+-- (iologindata: savePlayerFirst against loadOnlyDataForOnlinePlayer), so the offline save below writes the defaults
+-- over Bot Tester 2's own: its rows are kept and put back, in the table and in memory
+local function exivaRows(guid)
+	local rows, resultId = {}, db.storeQuery(string.format("SELECT `key_name`, HEX(`value`) AS `h` FROM `kv_store` WHERE `key_name` LIKE 'player.%d.exiva-restrictions.%%'", guid))
+	if resultId then
+		repeat
+			rows[Result.getString(resultId, "key_name")] = Result.getString(resultId, "h")
+		until not Result.next(resultId)
+		Result.free(resultId)
+	end
+	return rows
+end
+
+local function putExivaBack(p, guid, rows)
+	local prefix = string.format("player.%d.exiva-restrictions.", guid)
+	local scope = p:kv():scoped("exiva-restrictions")
+	for key, hex in pairs(rows) do
+		db.query(string.format("UPDATE `kv_store` SET `value` = UNHEX(%s) WHERE `key_name` = %s", db.escapeString(hex), db.escapeString(key)))
+		-- the flags are booleans (0x30 0x00 / 0x30 0x01): memory too, so a later save keeps them
+		if hex == "3000" or hex == "3001" then
+			scope:set(key:sub(#prefix + 1), hex == "3001")
+		end
+	end
+	local now, same = exivaRows(guid), true
+	for key, hex in pairs(rows) do
+		same = same and now[key] == hex
+	end
+	return same
+end
 local FAKE_BOSS = 2147483000 -- a creature id no real creature has: the made-up fight of the healing check
 
 return function(t)
@@ -26,7 +58,7 @@ return function(t)
 		return t.done()
 	end
 	local r = PRT.begin(bot)
-	local realIds, realLedger = PR.ITEM_IDS, PR.LEDGER
+	local realIds, realLedger, realSwitches = PR.ITEM_IDS, PR.LEDGER, PR.switches
 	local realFight = Almanac and Almanac.fight
 	local realSend = Player.sendTextMessage
 	local messages = {}
@@ -52,32 +84,75 @@ return function(t)
 		local kv = bot:kv():scoped(PR.KV_SCOPE)
 		kv:remove("fights")
 		kv:remove("pieces")
-
-		-- no piece exists yet: no roll
-		PR.ITEM_IDS = {}
-		PR.buildPieces()
-		t.check(PR.onBossReward(antirra, bot, bag, 1, 3) == nil and kv:get("fights") == nil, "no piece in the game yet: no roll, the counter untouched")
-
-		-- 26 existing items play the pieces
-		local ids, id = {}, 3300
-		while #ids < 26 and id < 40000 do
-			local it = ItemType(id)
-			if it:getId() == id and not it:isStackable() and not it:isContainer() and it:isPickupable() and it:getWeight() > 0 then
-				ids[#ids + 1] = id
-			end
-			id = id + 1
-		end
-		local fake = {}
-		for i, piece in ipairs(PR.PIECE_LIST) do
-			fake[piece.name] = ids[i]
-		end
-		PR.ITEM_IDS = fake
-		PR.buildPieces()
-		t.check(#PR.droppable() == 26, "26 stand-in items play the pieces")
 		db.query("DROP TABLE IF EXISTS `" .. TEST_LEDGER .. "`")
 		db.query("CREATE TABLE `" .. TEST_LEDGER .. "` LIKE `lunaris_regalia_ledger`")
 		PR.LEDGER = TEST_LEDGER
 		Almanac.fight = { full = false }
+		-- the test's announcements reach only the bot and GOD (other players online never see a test's piece)
+		local godId = t.player and t.player:getId() or 0
+		Player.sendTextMessage = function(self, messageType, msg, ...)
+			messages[#messages + 1] = { name = self:getName(), text = tostring(msg) }
+			if self:getName() == "Bot Tester 1" or self:getId() == godId then
+				return realSend(self, messageType, msg, ...)
+			end
+			return true
+		end
+
+		-- no piece in the game (no ids), every switch on: no roll
+		local function on(names)
+			local switches = {}
+			for _, name in ipairs(names) do
+				switches[name] = { on = true, at = 0, by = "pr8_drop" }
+			end
+			PR.switches = switches
+		end
+		local allOn = PR.switchNames()
+		on(allOn)
+		PR.ITEM_IDS = {}
+		PR.buildPieces()
+		t.check(PR.onBossReward(antirra, bot, bag, 1, 3) == nil and kv:get("fights") == nil, "no piece in the game: no roll, the counter untouched")
+
+		-- the real pieces (64000-64025), and the switches of the owner's R11
+		PR.ITEM_IDS = realIds
+		PR.buildPieces()
+		on({})
+		t.check(#PR.droppable() == 0 and PR.onBossReward(antirra, bot, bag, 1, 3) == nil and kv:get("fights") == nil, "the 26 pieces exist, every switch off (as the server starts): nothing can drop, no roll, the counter untouched")
+		on({ "zenith-armor", "zenith-weapons", "ascendant-armor" })
+		t.check(#PR.droppable() == 0 and PR.onBossReward(antirra, bot, bag, 1, 3) == nil and kv:get("fights") == nil, "three rounds on, the client check off: still nothing, no roll")
+		on({ PR.CLIENT_CHECK })
+		t.check(#PR.droppable() == 0 and PR.onBossReward(antirra, bot, bag, 1, 3) == nil, "the client check on, no round: nothing")
+		on({ PR.CLIENT_CHECK, "zenith-armor" })
+		local names = {}
+		for _, piece in ipairs(PR.droppable()) do
+			names[#names + 1] = piece.name
+		end
+		t.check(table.concat(names, ", ") == "zenith helm, zenith plate, zenith greaves", "the client check and zenith's armor round on: only " .. table.concat(names, ", ") .. " can drop")
+		local picked = {}
+		local realRandom = PR.random
+		for roll = 1, 3 do
+			PR.random = function(n)
+				return n == 10000 and 1 or roll
+			end
+			local got = PR.onBossReward(antirra, bot, bag, 1, 1)
+			picked[#picked + 1] = got and got:getName() or "nothing"
+			if got then
+				got:remove()
+			end
+		end
+		PR.random = realRandom
+		t.check(table.concat(picked, ", ") == "zenith helm, zenith plate, zenith greaves", "...and a roll gives one of those three (" .. table.concat(picked, ", ") .. ")")
+		-- those three pieces start over: the test's ledger, the counter, the announcements and Hall of Fame calls they made
+		db.query("DELETE FROM `" .. TEST_LEDGER .. "`")
+		kv:remove("fights")
+		kv:remove("pieces")
+		for i = #messages, 1, -1 do
+			messages[i] = nil
+		end
+		for i = #r.reached, 1, -1 do
+			r.reached[i] = nil
+		end
+		on(allOn)
+		t.check(#PR.droppable() == 26, "every round on: the 26 pieces can drop")
 
 		-- another boss: nothing
 		t.check(PR.onBossReward(MonsterType("Grand Master Oberon"), bot, bag, 1, 3) == nil and kv:get("fights") == nil, "another boss: no roll")
@@ -304,6 +379,7 @@ return function(t)
 			Result.free(resultOffline)
 		end
 		if offline.guid and not Player(offline.name) then
+			offline.exiva = exivaRows(offline.guid)
 			local p = Game.getOfflinePlayer(offline.guid)
 			if p then
 				local okv = p:kv():scoped(PR.KV_SCOPE)
@@ -343,6 +419,7 @@ return function(t)
 				end
 				p:save()
 				offline.restored = true
+				t.check(putExivaBack(p, offline.guid, offline.exiva), "...and its Exiva settings as before its offline save (Canary resets them there: an engine bug, recorded)")
 			else
 				t.check(false, "Bot Tester 2 loads offline")
 			end
@@ -371,10 +448,14 @@ return function(t)
 				end
 			end
 			p:save()
+			if offline.exiva then
+				putExivaBack(p, offline.guid, offline.exiva)
+			end
 		end
 	end
 	PR.ITEM_IDS = realIds
 	PR.LEDGER = realLedger
+	PR.switches = realSwitches
 	PR.buildPieces()
 	if Almanac then
 		Almanac.fight = realFight
@@ -385,14 +466,10 @@ return function(t)
 	end
 	local fixed = PRT.finish(bot, r)
 	t.log("put back: " .. (fixed == "" and "nothing to fix" or fixed))
-	t.check(PR.LEDGER == "lunaris_regalia_ledger" and #PR.droppable() == #(function()
-		local l = {}
-		for _, p in ipairs(PR.PIECE_LIST) do
-			if realIds[p.name] then
-				l[#l + 1] = p
-			end
-		end
-		return l
-	end)(), "after the test: the real ledger and the real pieces again")
+	local ids = 0
+	for _, p in ipairs(PR.PIECE_LIST) do
+		ids = ids + (p.id == realIds[p.name] and 1 or 0)
+	end
+	t.check(PR.LEDGER == "lunaris_regalia_ledger" and PR.switches == realSwitches and ids == 26, "after the test: the real ledger, the real switches (" .. #PR.droppable() .. " pieces can drop) and the real ids again")
 	t.done()
 end

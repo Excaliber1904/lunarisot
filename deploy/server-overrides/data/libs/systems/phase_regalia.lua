@@ -37,9 +37,9 @@ PR.DROP = {
 }
 
 -- The five sets (base vocation ids: 1 sorcerer, 2 druid, 3 paladin, 4 knight, 9 monk); light colour = the client's
--- 216-colour index, for Attunement's glow.
+-- 216-colour index, for Attunement's glow (zenith 214, a pale warm white: 213 is CipSoft's Moonsilver light, D-S2.1).
 PR.SETS = {
-	zenith = { vocation = 4, phase = "full moon", color = 213 },
+	zenith = { vocation = 4, phase = "full moon", color = 214 },
 	ascendant = { vocation = 3, phase = "waxing crescent", color = 137 },
 	moonless = { vocation = 1, phase = "new moon", color = 125 },
 	waning = { vocation = 2, phase = "waning moon", color = 64 },
@@ -84,8 +84,8 @@ PR.DEFENSIVE = {
 	undertow = true,
 }
 
--- The 26 pieces. `id` is filled in when S2 has added the objects (C4 step 4); until then no piece exists in the game
--- and nothing here runs, except for tests that map an existing item to a piece (PhaseRegalia.addStandIn).
+-- The 26 pieces (their ids: PR.ITEM_IDS; their items.xml entries: deploy/content-research/phase-regalia/
+-- regalia-items.php). Tests may also map an existing item to a piece (PhaseRegalia.addStandIn).
 PR.PIECE_LIST = {
 	{ name = "zenith helm", set = "zenith", kind = "armor", slot = CONST_SLOT_HEAD, perk = "moonfall" },
 	{ name = "zenith plate", set = "zenith", kind = "armor", slot = CONST_SLOT_ARMOR, perk = "lastLight" },
@@ -115,8 +115,46 @@ PR.PIECE_LIST = {
 	{ name = "meridian claws", set = "meridian", kind = "weapon", perk = "twinMoons" },
 }
 
--- The real ids (S2's placeholder objects, C4 step 4): name -> item id (assigned plainly: a reload takes the file's ids).
-PR.ITEM_IDS = {}
+-- The real ids (S2's objects, deploy/content-research/phase-regalia/ids.json; C4 step 4): name -> item id (assigned
+-- plainly: a reload takes the file's ids).
+PR.ITEM_IDS = {
+	["zenith helm"] = 64000,
+	["zenith plate"] = 64001,
+	["zenith greaves"] = 64002,
+	["ascendant coif"] = 64003,
+	["ascendant mail"] = 64004,
+	["ascendant leggings"] = 64005,
+	["moonless cowl"] = 64006,
+	["moonless robe"] = 64007,
+	["moonless leggings"] = 64008,
+	["waning circlet"] = 64009,
+	["waning mantle"] = 64010,
+	["waning sarong"] = 64011,
+	["meridian mengu"] = 64012,
+	["meridian tanko"] = 64013,
+	["meridian hakama"] = 64014,
+	["zenith blade"] = 64015,
+	["zenith longsword"] = 64016,
+	["zenith hatchet"] = 64017,
+	["zenith greataxe"] = 64018,
+	["zenith mace"] = 64019,
+	["zenith warhammer"] = 64020,
+	["ascendant bow"] = 64021,
+	["ascendant crossbow"] = 64022,
+	["moonless wand"] = 64023,
+	["waning rod"] = 64024,
+	["meridian claws"] = 64025,
+}
+
+-- The art rounds (the owner's R11, 2026-10-07): a piece drops only once the owner has approved its round's pictures:
+-- each set's armor, then its weapons ("zenith-armor", "zenith-weapons", ...). And no round drops before the
+-- outdated-client check (S1's D-S1.3) refuses clients without the 26 objects: a piece on the Market makes Canary send
+-- such a client a byte it cannot read at login ("client-check"). Gamemasters set them with /regalia (round, clientcheck);
+-- each value is written at once to the table below and read back at startup, so it survives a restart. Everything
+-- else (the perks, /regalia give, the tests) works whatever the switches say.
+PR.SWITCHES_TABLE = "lunaris_regalia_switches"
+PR.CLIENT_CHECK = "client-check"
+PR.switches = PR.switches or {} -- switch name -> { on = bool, at = os.time, by = name }
 
 PR.SLOTS = { CONST_SLOT_HEAD, CONST_SLOT_ARMOR, CONST_SLOT_LEGS, CONST_SLOT_LEFT, CONST_SLOT_RIGHT }
 PR.BASE_VOCATION = { [1] = 1, [5] = 1, [2] = 2, [6] = 2, [3] = 3, [7] = 3, [4] = 4, [8] = 4, [9] = 9, [10] = 9 }
@@ -161,11 +199,38 @@ function PR.removeStandIns()
 	PR.buildPieces()
 end
 
---- The pieces that exist (with an id), for the drop.
+--- The art round a piece belongs to: its set's armor or its set's weapons ("zenith-armor", "zenith-weapons").
+function PR.roundOf(piece)
+	return piece.set .. (piece.kind == "armor" and "-armor" or "-weapons")
+end
+
+--- Every switch: the ten rounds (in PIECE_LIST's order), then the client check.
+function PR.switchNames()
+	local list, seen = {}, {}
+	for _, piece in ipairs(PR.PIECE_LIST) do
+		local round = PR.roundOf(piece)
+		if not seen[round] then
+			seen[round] = true
+			list[#list + 1] = round
+		end
+	end
+	list[#list + 1] = PR.CLIENT_CHECK
+	return list
+end
+
+function PR.switchOn(name)
+	local switch = PR.switches[name]
+	return switch ~= nil and switch.on == true
+end
+
+--- The pieces that can drop: they exist (an id), their art round is on, and so is the client check.
 function PR.droppable()
 	local list = {}
+	if not PR.switchOn(PR.CLIENT_CHECK) then
+		return list
+	end
 	for _, piece in ipairs(PR.PIECE_LIST) do
-		if piece.id then
+		if piece.id and PR.switchOn(PR.roundOf(piece)) then
 			list[#list + 1] = piece
 		end
 	end
@@ -913,6 +978,77 @@ db.query([[CREATE TABLE IF NOT EXISTS `lunaris_regalia_ledger` (
 	KEY `found` (`found_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
 
+-- The switches of the art rounds and the client check (PR.SWITCHES_TABLE): one row per switch, replaced in place, so at
+-- most 11 rows (no retention rule needed). Only /regalia writes it.
+db.query([[CREATE TABLE IF NOT EXISTS `lunaris_regalia_switches` (
+	`name` VARCHAR(32) NOT NULL,
+	`enabled` TINYINT(1) NOT NULL DEFAULT 0,
+	`changed_at` INT UNSIGNED NOT NULL DEFAULT 0,
+	`changed_by` VARCHAR(255) NOT NULL DEFAULT '',
+	PRIMARY KEY (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]])
+
+--- Reads the switches from the table (at startup, and when this file is loaded again). A switch without a row, an
+--- unknown name and a table that cannot be read all count as off: the safe side.
+function PR.loadSwitches()
+	local known, fresh = {}, {}
+	for _, name in ipairs(PR.switchNames()) do
+		known[name] = true
+	end
+	local resultId = db.storeQuery(string.format("SELECT `name`, `enabled`, `changed_at`, `changed_by` FROM `%s` LIMIT 64", PR.SWITCHES_TABLE))
+	if resultId then
+		-- (at most 11 rows; a bounded loop, so a stand-in database that never ends a result cannot hang a load: the
+		-- quest audit's harness, 2026-10-07)
+		for _ = 1, 64 do
+			local name = Result.getString(resultId, "name")
+			if known[name] then
+				fresh[name] = { on = Result.getNumber(resultId, "enabled") == 1, at = Result.getNumber(resultId, "changed_at"), by = Result.getString(resultId, "changed_by") }
+			end
+			if not Result.next(resultId) then
+				break
+			end
+		end
+		Result.free(resultId)
+	end
+	PR.switches = fresh
+	return fresh
+end
+
+--- Turns a switch on or off: the table first (one statement), then the memory, so a restart keeps it. Returns true,
+--- or false and the reason ("unknown", "client-check": a round goes on only while the client check is on, "database").
+--- (The owner's R12: the server's appearances carry no Market row for the pieces until the client check is live, and
+--- S2 puts them back before it goes on; Lua cannot read a Market row, so /regalia says it and the GM handbook has it.)
+function PR.setSwitch(name, on, byName)
+	local known = false
+	for _, n in ipairs(PR.switchNames()) do
+		if n == name then
+			known = true
+			break
+		end
+	end
+	if not known then
+		return false, "unknown"
+	end
+	if on and name ~= PR.CLIENT_CHECK and not PR.switchOn(PR.CLIENT_CHECK) then
+		return false, "client-check"
+	end
+	local now = os.time()
+	local written = db.query(string.format("INSERT INTO `%s` (`name`, `enabled`, `changed_at`, `changed_by`) VALUES (%s, %d, %d, %s) ON DUPLICATE KEY UPDATE `enabled` = VALUES(`enabled`), `changed_at` = VALUES(`changed_at`), `changed_by` = VALUES(`changed_by`)",
+		PR.SWITCHES_TABLE, db.escapeString(name), on and 1 or 0, now, db.escapeString(byName or "")))
+	if not written then
+		-- the write may have reached the table all the same: memory follows what the table says (a restart would)
+		local resultId = db.storeQuery(string.format("SELECT `enabled`, `changed_at`, `changed_by` FROM `%s` WHERE `name` = %s", PR.SWITCHES_TABLE, db.escapeString(name)))
+		if resultId then
+			PR.switches[name] = { on = Result.getNumber(resultId, "enabled") == 1, at = Result.getNumber(resultId, "changed_at"), by = Result.getString(resultId, "changed_by") }
+			Result.free(resultId)
+		end
+		logger.error("[PhaseRegalia] the switch {} could not be written: it is {}", name, PR.switchOn(name) and "on" or "off")
+		return false, "database"
+	end
+	PR.switches[name] = { on = on and true or false, at = now, by = byName or "" }
+	return true
+end
+
 --- The chance (in 1/10,000) after this many fights without a piece: 0.2% + 0.01% a fight, at most 3%.
 function PR.chanceFor(fights)
 	return math.min(PR.DROP.cap, PR.DROP.base + PR.DROP.step * math.max(0, math.floor(tonumber(fights) or 0)))
@@ -1121,7 +1257,7 @@ function PR.onBossReward(monsterType, player, reward, share, team)
 	end
 	local pieces = PR.droppable()
 	if #pieces == 0 then
-		return nil -- the pieces do not exist yet (S2's objects)
+		return nil -- nothing can drop yet: no round's art approved, or the client check off (R11); the counter waits
 	end
 	if (tonumber(share) or 0) < PR.DROP.minShare or isStaff(player) then
 		return nil
@@ -1153,8 +1289,12 @@ function PR.onBossReward(monsterType, player, reward, share, team)
 	PR.afterPiece(player, piece)
 	return item
 end
---- Suhayla's answer to "regalia": the player's chance in plain numbers (our lines; the owner confirms them).
+--- Suhayla's answer to "regalia": the player's chance in plain numbers, or that nothing can drop yet (our lines; the
+--- owner confirms them).
 function PR.suhaylaText(player)
+	if #PR.droppable() == 0 then
+		return PR.MSG.SUHAYLA_NONE
+	end
 	local chance = PR.chanceFor(PR.fightsWithout(player))
 	if chance >= PR.DROP.cap then
 		return string.format(PR.MSG.SUHAYLA_CAP, PR.formatChance(chance), PR.formatChance(chance * PR.DROP.fullMoon))
@@ -1181,9 +1321,12 @@ PR.MSG = {
 	FOUND_SELF = "Moonlight gathers on the binding circle. You have found %s!",
 	SUHAYLA = "When Antirra falls, the moonlight sometimes lets go of a piece of the regalia her priests wore. If you do your part of the fight, your chance is %s each time she falls, and %s under the full moon. Every fight without a piece raises it a little, up to %s.",
 	SUHAYLA_CAP = "When Antirra falls, the moonlight sometimes lets go of a piece of the regalia her priests wore. Your chance cannot rise any further: %s each time she falls, and %s under the full moon. Do your part of the fight and be patient.",
+	-- while no round can drop (R11)
+	SUHAYLA_NONE = "The moon still holds fast to the regalia Antirra's priests wore. No piece of it has come loose yet.",
 }
 
 PR.buildPieces()
+PR.loadSwitches()
 
 -- a reload of this file (pr_reload, a libs reload) made new piece tables: the wearers online read their slots again
 for pid in pairs(PR.wearers) do

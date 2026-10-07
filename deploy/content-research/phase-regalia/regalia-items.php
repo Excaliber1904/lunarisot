@@ -4,13 +4,20 @@
 // (primarytype, weaponType, slotType, ammotype, the imbuement slot's list of imbuements, the script block's level,
 // slot, vocation and unproperly) with the numbers of the research file's section 5.1 and the perk's text as its
 // description (our lines). The ids are S2's objects. Run with tools\php\php.exe:
-//   regalia-items.php <ids.json>            prints the 26 entries (ids.json: {"zenith helm": 64000, ...})
-//   regalia-items.php <ids.json> --check    compares the entries in server/data/items/items.xml with this spec
+//   regalia-items.php <ids.json>            prints the 26 entries in id order (ids.json: {"zenith helm": 64000, ...})
+//   regalia-items.php <ids.json> --check    compares the entries in both copies of items.xml with this spec
+//   regalia-items.php <ids.json> --write    writes them into both copies (C4b, 2026-10-07): one block between the
+//                                           two LunarisOT marker comments, replaced as a whole when it is there,
+//                                           else put before </items>; then checks both copies
 // ids.json may also give "proficiency": {"zenith blade": <proficiency id>, ...} (the reference's tree: step 4).
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 3);
 $itemsXml = "$root/server/data/items/items.xml";
+const COPIES = ['server/data/items/items.xml', 'deploy/server-overrides/data/items/items.xml'];
+// (no double hyphen inside an XML comment: it would make the file unreadable)
+const BEGIN_MARK = "\t<!-- LunarisOT (C4): the Phase Regalia's 26 pieces, written by deploy/content-research/phase-regalia/regalia-items.php (its write mode) from S2's ids (deploy/quests/phase-regalia.md 6) -->";
+const END_MARK = "\t<!-- LunarisOT (C4): the end of the Phase Regalia's pieces -->";
 
 // name => [article, reference, numbers (items.xml keys), imbuement slots, perk text]; script/vocation from the reference
 const PIECES = [
@@ -61,7 +68,9 @@ const PIECES = [
 		'Still Water: after 2 seconds without moving, you take 5% less damage from creatures (7.5% under the full moon).'],
 	'meridian hakama' => ['a', 'mutant hide trousers', ['armor' => 6, 'mantra' => 9, 'skillfist' => 3, 'magiclevelpoints' => 1, 'absorbpercentphysical' => 3, 'absorbpercentice' => 5], 0,
 		'Tidal Step: every 3 squares you walk charge your next attack on a creature with 12% more damage (18% under the full moon).'],
-	'meridian claws' => ['', 'inferniarch claws', ['attack' => 46, 'defense' => 21, 'skillfist' => 4], 2,
+	// (C4b, 2026-10-07: every 15.11 fist weapon has an elemental bond, the element of the monk's spells; Canary reads
+	// physical, energy and earth, and the plan's rule keeps energy and earth off these pieces: physical, as the falcon sai)
+	'meridian claws' => ['', 'inferniarch claws', ['attack' => 46, 'defense' => 21, 'skillfist' => 4, 'elementalbond' => 'physical'], 2,
 		'Twin Moons: every 5th attack on the same creature strikes twice; the second hit deals 40% of the first (60% under the full moon).'],
 ];
 const SHARED_TEXT = [
@@ -81,9 +90,11 @@ function referenceBlock(string $xml, string $name): string
 	return $m[0];
 }
 
+/** One of the item's own attributes (not one inside its script or imbuement block); keys in any case, as Canary reads
+ * them (C4b, 2026-10-07: the inferniarch claws write "slottype", so a case-sensitive look lost the claws' two hands). */
 function attr(string $block, string $key): ?string
 {
-	return preg_match('/<attribute key="' . preg_quote($key, '/') . '" value="([^"]*)"/', $block, $m) ? $m[1] : null;
+	return preg_match('/^\t\t<attribute key="' . preg_quote($key, '/') . '" value="([^"]*)"/mi', $block, $m) ? $m[1] : null;
 }
 
 function entry(string $xml, string $name, int $id, ?int $proficiency): string
@@ -137,6 +148,13 @@ function entry(string $xml, string $name, int $id, ?int $proficiency): string
 		$script = preg_replace('/key="wandType" value="[a-z]+"/', "key=\"wandType\" value=\"$element\"", $script);
 		$script = preg_match('/key="mana"/', $script) ? preg_replace('/key="mana" value="\d+"/', "key=\"mana\" value=\"$mana\"", $script) : $script;
 	}
+	// a weapon for both hands keeps no "slot" in its script block (C4b, 2026-10-07): Canary's weapon parser turns a
+	// slot "hand" there into one hand (item_parse.cpp createAndRegisterScript), over the top-level slotType, so a
+	// shield could be worn beside it; the inferniarch slayer has none (40 of our stock weapons carry the bug:
+	// the tracker's item data audit)
+	if (preg_match('/^(two-handed|dualwielding)$/i', (string)attr($ref, 'slotType'))) {
+		$script = preg_replace('/\n\t\t\t<attribute key="slot" value="hand"\/>/', '', $script);
+	}
 	$vocation = VOCATIONS[strtok($name, ' ')];
 	$script = preg_replace('/key="vocation" value="[^"]*"/', 'key="vocation" value="' . $vocation . '"', $script, 1, $replaced);
 	if ($replaced !== 1) {
@@ -153,9 +171,10 @@ function entry(string $xml, string $name, int $id, ?int $proficiency): string
 
 $args = array_slice($argv, 1);
 $check = in_array('--check', $args, true);
-$args = array_values(array_filter($args, static fn(string $a): bool => $a !== '--check'));
-if (!$args) {
-	fwrite(STDERR, "usage: regalia-items.php <ids.json> [--check]\n");
+$write = in_array('--write', $args, true);
+$args = array_values(array_filter($args, static fn(string $a): bool => $a !== '--check' && $a !== '--write'));
+if (!$args || ($check && $write)) {
+	fwrite(STDERR, "usage: regalia-items.php <ids.json> [--check | --write]\n");
 	exit(2);
 }
 $ids = json_decode((string)file_get_contents($args[0]), true);
@@ -164,24 +183,89 @@ if (!is_array($ids)) {
 	exit(2);
 }
 $xml = str_replace("\r\n", "\n", (string)file_get_contents($itemsXml));
-$failed = 0;
+// the 26 entries, in id order (the order of the file)
+$entries = [];
 foreach (array_keys(PIECES) as $name) {
 	$id = $ids[$name] ?? null;
-	if (!is_int($id)) {
+	if (!is_int($id) || $id < 1 || $id > 65535) {
 		fwrite(STDERR, "no id for $name\n");
 		exit(2);
 	}
-	$want = entry($xml, $name, $id, isset($ids['proficiency'][$name]) ? (int)$ids['proficiency'][$name] : null);
-	if (!$check) {
-		echo $want, "\n";
-		continue;
+	if (isset($entries[$id])) {
+		fwrite(STDERR, "id $id given twice\n");
+		exit(2);
 	}
-	$have = preg_match('/^\t<item id="' . $id . '"[^>]*>.*?^\t<\/item>/ms', $xml, $m) ? $m[0] : '';
-	$ok = $have === $want;
-	$failed += $ok ? 0 : 1;
-	echo ($ok ? 'PASS ' : 'FAIL ') . "$name ($id)\n";
+	$entries[$id] = [$name, entry($xml, $name, $id, isset($ids['proficiency'][$name]) ? (int)$ids['proficiency'][$name] : null)];
 }
-if ($check) {
-	echo $failed === 0 ? "all 26 entries as specified\n" : "$failed entries differ\n";
-	exit($failed === 0 ? 0 : 1);
+ksort($entries);
+
+if ($write) {
+	$block = BEGIN_MARK . "\n" . implode("\n", array_column($entries, 1)) . "\n" . END_MARK . "\n";
+	$new = [];
+	foreach (COPIES as $rel) {
+		$text = (string)file_get_contents("$root/$rel");
+		if (str_contains($text, "\r\n")) {
+			fwrite(STDERR, "$rel has CRLF line endings: nothing written\n");
+			exit(1);
+		}
+		$begin = strpos($text, BEGIN_MARK . "\n");
+		$end = strpos($text, END_MARK . "\n");
+		if ($begin !== false && $end !== false && $end > $begin) {
+			$text = substr($text, 0, $begin) . $block . substr($text, $end + strlen(END_MARK) + 1);
+		} elseif ($begin === false && $end === false) {
+			// a first write: none of the ids may be taken, and the block goes right before the closing tag
+			foreach (array_keys($entries) as $id) {
+				if (preg_match('/^\t<item id="' . $id . '"/m', $text)) {
+					fwrite(STDERR, "$rel already has an item $id: nothing written\n");
+					exit(1);
+				}
+			}
+			$close = strrpos($text, "</items>\n");
+			if ($close === false) {
+				fwrite(STDERR, "$rel has no closing </items>: nothing written\n");
+				exit(1);
+			}
+			$text = substr($text, 0, $close) . $block . substr($text, $close);
+		} else {
+			fwrite(STDERR, "$rel has only one of the two markers: nothing written\n");
+			exit(1);
+		}
+		$new[$rel] = $text;
+	}
+	// both copies written only once both were built
+	foreach ($new as $rel => $text) {
+		file_put_contents("$root/$rel", $text);
+		echo "written: $rel\n";
+	}
+	$check = true;
 }
+
+if (!$check) {
+	foreach ($entries as [$name, $want]) {
+		echo $want, "\n";
+	}
+	exit(0);
+}
+$failed = 0;
+$texts = [];
+foreach (COPIES as $rel) {
+	$texts[$rel] = str_replace("\r\n", "\n", (string)file_get_contents("$root/$rel"));
+}
+foreach ($entries as $id => [$name, $want]) {
+	foreach ($texts as $rel => $text) {
+		$found = preg_match_all('/^\t<item id="' . $id . '"[^>]*>.*?^\t<\/item>/ms', $text, $m);
+		$ok = $found === 1 && $m[0][0] === $want;
+		$failed += $ok ? 0 : 1;
+		echo ($ok ? 'PASS ' : 'FAIL ') . "$name ($id) in $rel" . ($found > 1 ? " ($found entries)" : '') . "\n";
+	}
+}
+$xmlOk = true;
+foreach ($texts as $rel => $text) {
+	libxml_use_internal_errors(true);
+	if (simplexml_load_string($text) === false) {
+		$xmlOk = false;
+		echo "FAIL $rel is not well-formed XML\n";
+	}
+}
+echo $failed === 0 && $xmlOk ? "all 26 entries as specified in both copies\n" : "$failed entries differ\n";
+exit($failed === 0 && $xmlOk ? 0 : 1);
