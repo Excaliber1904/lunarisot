@@ -58,6 +58,7 @@ AskUserQuestion: recommended option first, plain words.
 
 ### 2. The Dream Courts Quest
 
+- **Also fix (the onHealthChange chat, 2026-10-07; tracker row "Findings (onHealthChange chat)" (1)):** Alptramun and Plagueroot take their own element's hit as typeless damage instead of being healed by it (`the_dream_courts_quest/creaturescripts_facelessBane.lua:45-57`, `addHealth(primaryDamage)` with the negative damage). Fix it sign-safe (`math.abs` on the damage, healing branches as they are), prove it with a real hit through the engine (`deploy/tests/hc1_damage_sign.lua` shows how), then run `tools\quest-audit\quest-audit.php --write-baseline` (its check `pitfall-damage-sign` lists the line until it is fixed).
 - TibiaWiki: https://tibia.fandom.com/wiki/The_Dream_Courts_Quest (and `/Spoiler`); version 12.00, level 250 required / 250 recommended; region Edron, Feyrist, Tyrsung, Tiquanda, Outlaw Camp, Darama, Court of Summer, Court of Winter and the Dream Labyrinth..
 - **Now:** LIKELY OK (register guess; exact match). Our parts: The Dream Courts. Our Quest Log: yes: The Dream Courts (4 missions) (real Tibia: yes).
 - **Next action:** VERIFY+FIX(QL), effort M.

@@ -58,6 +58,7 @@ AskUserQuestion: recommended option first, plain words.
 
 ### 2. Grave Danger Quest
 
+- **Also fix (the onHealthChange chat, 2026-10-07; tracker row "Findings (onHealthChange chat)" (1), (6)):** five handlers read damage as positive (Canary hands `onHealthChange` the damage negative), so these mechanics never run: Count Vlarkorth's Dark summons (`grave_danger_quest/creaturescripts_count_vlarkorth.lua:80`), Earl Osam's spheres (`creaturescripts_earl_osam.lua:136`), Rewar the Bloody's Fetters (`creaturescripts_king_zelos.lua:248`), Lord Azaram's teleport, soul and Tainted Splinters (`creaturescripts_lord_azaram.lua:55`), and the Ugly Monster never spawns from damage (`cobra_bastion/creaturescripts_ugly_monster.lua:28`). Scarlett's handler calls `attacker:getId()` without a nil check (`cobra_bastion/creaturescripts_scarlett.lua:130`). Fix it sign-safe (`math.abs` on the damage, healing branches as they are), prove it with a real hit through the engine (`deploy/tests/hc1_damage_sign.lua` shows how), then run `tools\quest-audit\quest-audit.php --write-baseline` (its check `pitfall-damage-sign` lists the line until it is fixed).
 - TibiaWiki: https://tibia.fandom.com/wiki/Grave_Danger_Quest (and `/Spoiler`); version 12.20, level 250 required / 300 recommended; region Thais, Kilmaresh, Cobra Bastion and more..
 - **Now:** PARTIAL (register guess; exact match). Our parts: Grave Danger. Our Quest Log: yes: Grave Danger (14 missions) (real Tibia: yes).
 - **Next action:** VERIFY+FIX, effort M.

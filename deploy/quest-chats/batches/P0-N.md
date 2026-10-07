@@ -58,6 +58,7 @@ AskUserQuestion: recommended option first, plain words.
 
 ### 2. Primal Ordeal Quest
 
+- **Also fix (the onHealthChange chat, 2026-10-07; tracker row "Findings (onHealthChange chat)" (1)):** The End of Days' switch at half health fires one hit late (`primal_ordeal_quest/magma_bubble_fight.lua:260`, `getHealth() - primaryDamage` with the negative damage). Fix it sign-safe (`math.abs` on the damage, healing branches as they are), prove it with a real hit through the engine (`deploy/tests/hc1_damage_sign.lua` shows how), then run `tools\quest-audit\quest-audit.php --write-baseline` (its check `pitfall-damage-sign` lists the line until it is fixed).
 - TibiaWiki: https://tibia.fandom.com/wiki/Primal_Ordeal_Quest (and `/Spoiler`); version 12.90, level 250 required / 400 recommended; region Gnomprona, Monster Graveyard, Crystal Enigma and Sparkling Pools..
 - **Now:** PARTIAL (register guess; exact match). Our parts: primal_ordeal_quest. Our Quest Log: no (real Tibia: yes).
 - **Next action:** VERIFY+QL, effort M.
