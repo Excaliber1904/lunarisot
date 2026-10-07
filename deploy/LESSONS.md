@@ -74,7 +74,7 @@ Template:
 | L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms; a news-card check cut by the window's width) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 | L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too) |
-| L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)) |
+| L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)); seen again 2026-10-07 (nine more handlers; quest-audit check `pitfall-damage-sign`) |
 | L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget) |
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
 | L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
@@ -680,6 +680,12 @@ Template:
   every health-change handler that tests the damage's sign: six lines in OTServBR quest scripts assume positive damage
   (Soul War, Cults of Tibia, `shared_life.lua`): tracker row "Findings (C4 Phase Regalia chat)" (12), for the quests'
   chats to check with a real hit.
+- Seen again: 2026-10-07 (the onHealthChange chat): the sweep above looked for sign tests (`> 0`) only and missed nine
+  live handlers that add, subtract or heal with the damage (Grave Danger, The Dream Courts, Forgotten Knowledge, Cradle
+  of Monsters, the Primal Ordeal) and two that nothing registers; all 48 handlers are read now. The six fixed in
+  86cf0c44 (test `hc1_damage_sign`: real hits through the engine). Stronger prevention: the quest audit's check
+  `pitfall-damage-sign` (952c9da0) reports any handler that reads damage as positive; the nine wait in its baseline
+  (tracker row "Findings (onHealthChange chat)" (1)).
 
 ### L33: Remember Me was tested one step at a time (2026-10-07, login server)
 
