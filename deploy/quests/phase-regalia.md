@@ -164,33 +164,38 @@ proficiency tree, so both clients show it as it is.
 
 **C4 checks every reference against its 15.11 values before building** (TibiaWiki's page revisions of about October
 2025, as the research did): our `items.xml` still carries some weapon values from before 15.10 (section 3, point 7),
-and our pieces follow 15.11. The numbers below are v1; the checked table goes into the research file.
+and our pieces follow 15.11. **Checked (C4, 2026-10-06):** the references below carry their 15.11 values; the rows C4 changed say why, and the full checked table is in the research file's section 5.
 
 ### 6.1 The armor (15)
 
 | Piece | Stats | Level-300 reference | Level-400/500 reference |
 |---|---|---|---|
 | zenith helm | armor 11, physical +5%, ice +6%, sword/axe/club +2 | maliceforged helmet: armor 10, physical +3%, death +6%, sword/axe/club +2 | spiritthorn helmet (400): armor 12, physical +6%, energy +10%, sword/axe/club +3, reflect 13 |
-| zenith plate | armor 19, physical +10%, ice +5%, sword/axe/club +3 | falcon plate: armor 18, physical +12%, shielding +4; dauntless dragon scale armor: armor 18, physical +8%, sword/axe/club +3 | spiritthorn armor (400): armor 20, physical +13%, sword/axe/club +4, reflect 19 |
-| zenith greaves | armor 11, physical +7%, death +7%, sword/axe/club +3 | falcon greaves: armor 10, physical +7%, ice +7%, sword/axe/club/distance +3 | sanguine legs (500): armor 12, physical +9%, death +6%, sword/axe/club +4 |
+| zenith plate | armor 19, physical +10%, ice +3% (C4: v1 ice +5% passed the spiritthorn armor's 13% in all), sword/axe/club +3 | falcon plate: armor 18, physical +12%, shielding +4; dauntless dragon scale armor: armor 18, physical +8%, sword/axe/club +3 | spiritthorn armor (400): armor 20, physical +13%, sword/axe/club +4, reflect 19 |
+| zenith greaves | armor 11, physical +8%, death +6% (C4: v1 death +7% passed the sanguine legs' 6%), sword/axe/club +3 | falcon greaves: armor 10, physical +7%, ice +7%, sword/axe/club/distance +3 | sanguine legs (500): armor 12, physical +9%, death +6%, sword/axe/club +4 |
 | ascendant coif | armor 10, physical +4%, death +6%, distance +2 | hellstalker visor: armor 10, physical +3%, death +6%, distance +2 | alicorn headguard (400): armor 11, physical and every element +5%, distance +3 |
-| ascendant mail | armor 18, physical +4%, ice +8%, distance +4 | unerring dragon scale armor: armor 17, distance +3, holy magic level +1, energy +10%, earth -5% | soulshell (400): armor 18, physical +3%, fire +15%, distance +4 |
+| ascendant mail | armor 18, physical +3% (C4: v1 +4% passed the soulshell's 3%), ice +8%, distance +4 | unerring dragon scale armor: armor 17, distance +3, holy magic level +1, energy +10%, earth -5% | soulshell (400): armor 18, physical +3%, fire +15%, distance +4 |
 | ascendant leggings | armor 11, physical +7%, death +7%, distance +3 | falcon greaves (above) | sanguine greaves (500): armor 11, physical +7%, energy +9%, distance +4, holy magic level +1 |
-| moonless cowl | armor 8, physical +3%, death +6%, magic level +2 | dreadfire headpiece: armor 8, physical +2%, death +6%, magic level +2 | arcanomancer regalia (400): armor 9, physical +3%, earth +7%, magic level +3, fire magic level +1 |
+| moonless cowl | armor 8, physical +3%, death +6%, magic level +2 | dreadfire headpiece: armor 8, physical +2%, death +6%, magic level +2 | arcanomancer regalia (400): armor 9, physical +3%, earth +7%, magic level +3 |
 | moonless robe | armor 16, physical +3%, ice +6%, magic level +3, death magic level +1 | arcane dragon robe: armor 15, magic level +3, energy magic level +1, ice +12%, fire -6% | soulmantle (400): armor 17, physical +4%, magic level +4 |
 | moonless leggings | armor 9, physical +2%, death +6%, magic level +2, death magic level +1 | dawnfire pantaloons: armor 8, physical +3%, magic level +2 | soulshanks (400): armor 10, death +10%, magic level +3 |
-| waning circlet | armor 8, physical +2%, ice +6%, magic level +2, healing magic level +1 | demonfang mask: armor 8, physical +2%, death +5%, magic level +2, healing magic level +1 | arboreal crown (400): armor 9, physical +2%, ice +9%, magic level +3, healing magic level +1 |
-| waning mantle | armor 16, physical +3%, death +6%, magic level +3, ice magic level +1 | mystical dragon robe: armor 15, magic level +3, earth magic level +1, fire +12%, ice -6% | soulshroud (400): armor 17, death +10%, magic level +4 |
+| waning circlet | armor 8, physical +2%, ice +6%, magic level +2, healing magic level +1 | demonfang mask: armor 8, physical +2%, death +5%, magic level +2, healing magic level +1 | arboreal crown (400): armor 9, physical +2%, ice +9%, magic level +3 |
+| waning mantle | armor 16, physical +3%, death +6%, magic level +4 (C4: v1 +3 and ice +1 was below the level-300 midnight tunic's +4) | mystical dragon robe: armor 15, magic level +3, earth magic level +1, fire +12%, ice -6% | soulshroud (400): armor 17, death +10%, magic level +4 |
 | waning sarong | armor 9, physical +2%, ice +6%, magic level +2, ice magic level +1 | mutant bone kilt: armor 8, physical +3%, magic level +2 | soulstrider (400): armor 10, fire +10%, magic level +3 |
-| meridian mengu | armor 6, mantra 10, fist fighting +2, magic level +1, physical +3%, ice +6% | demon mengu: armor 6, mantra 10, fist +2, magic level +1, physical +2%, death +6% | ethereal coned hat (400): armor 7, mantra 10, fist +3, magic level +2, physical +4%, fire +8% |
-| meridian tanko | armor 10, mantra 18, fist fighting +4, magic level +1, physical +3%, death +7% | merudri battle mail: armor 10, mantra 17, fist +4, magic level +1, earth +10%, energy -5% | soulgarb (400): armor 11, mantra 19, fist +4, magic level +2, physical +4%, ice +8% |
+| meridian mengu | armor 6, mantra 11 (C4: the hat has 12 at 15.11), fist fighting +2, magic level +1, physical +3%, ice +6% | demon mengu: armor 6, mantra 10, fist +2, magic level +1, physical +2%, death +6% | ethereal coned hat (400): armor 7, mantra 12, fist +3, magic level +2, physical +4%, fire +8% |
+| meridian tanko | armor 10, mantra 17 (C4: v1 18 passed the soulgarb's 17 at 15.11), fist fighting +4, magic level +1, physical +3%, death +7% | merudri battle mail: armor 10, mantra 16, fist +4, magic level +1, earth +10%, energy -5% | soulgarb (400): armor 11, mantra 17, fist +4, magic level +2, physical +4%, ice +8% |
 | meridian hakama | armor 6, mantra 9, fist fighting +3, magic level +1, physical +3%, ice +5% | mutant hide trousers: armor 6, mantra 8, fist +2, magic level +1, physical +2%, earth +5% | sanguine trousers (500): armor 6, mantra 10, fist +4, magic level +2, physical +4%, energy +8% |
 
 | The whole set | Knight | Paladin | Sorcerer | Druid | Monk |
 |---|---|---|---|---|---|
-| Totals | physical +22%, ice +11%, death +7%, sword/axe/club +8 | physical +15%, death +13%, ice +8%, distance +9 | physical +8%, death +12%, ice +6%, magic level +7, death magic level +2 | physical +7%, ice +12%, death +6%, magic level +7, ice magic level +2, healing magic level +1 | physical +9%, ice +11%, death +7%, mantra 37, fist fighting +9, magic level +3 |
+| Totals (as built, C4) | physical +23%, ice +9%, death +6%, sword/axe/club +8 | physical +14%, death +13%, ice +8%, distance +9 | physical +8%, death +12%, ice +6%, magic level +7, death magic level +2 | physical +7%, ice +12%, death +6%, magic level +8, ice magic level +1, healing magic level +1 | physical +9%, ice +11%, death +7%, mantra 37, fist fighting +9, magic level +3 |
 
 ### 6.2 The weapons (11)
+
+**As built (C4, 2026-10-06):** every reference checked against its 15.11 values and the rule applied; the checked
+table, with each change and why, is in the research file's section 5. One-handed knight weapons 52 attack, two-handed
+57 (the falcon battleaxe has 57 at level 300); imbuement slots: one- and two-handed knight weapons, the wand, rod and
+claws 2, the bow and crossbow 3.
 
 The Soul weapons' 15.11 values (the research): a one-handed knight weapon attack 6-7 plus 45-46 elemental, defence
 32-33 +3, skill +4, 1% mana and 2% life leech; a two-handed one attack 10 plus 47, defence 34-35, skill +4; the bow and
@@ -199,16 +204,16 @@ kamas attack 46, fist +4, magic level +1. Ours sit just below them:
 
 | Weapon | Stats | Level-300 reference (our `items.xml`) |
 |---|---|---|
-| zenith blade (sword, one-handed) | attack 8 + ice 45, defense 32, sword +3 | inferniarch blade: 8 + fire 44, 31, +3 |
-| zenith longsword (sword, two-handed) | attack 9 + holy 47, defense 34, sword +4 | inferniarch slayer: 8 + energy 48, 33, +4 |
-| zenith hatchet (axe, one-handed) | attack 8 + death 45, defense 32, axe +3 | inferniarch battleaxe: 8 + fire 44, 31, +3 |
-| zenith greataxe (axe, two-handed) | attack 9 + ice 47, defense 34, axe +4 | inferniarch greataxe: 8 + fire 48, 33, +4 |
-| zenith mace (club, one-handed) | attack 8 + holy 45, defense 32, club +3 | inferniarch flail: 8 + death 44, 31, +3 |
-| zenith warhammer (club, two-handed) | attack 9 + death 47, defense 34, club +4 | inferniarch warhammer: 8 + ice 48, 33, +4 |
-| ascendant bow | attack 8, distance +2, range 6, hit chance +5, ice +6% | falcon bow: 7, +2, range 6, hit +5, fire +5% |
+| zenith blade (sword, one-handed) | attack 8 + ice 44, defense 32 +3, sword +3 | inferniarch blade: 8 + fire 44, 31, +3 |
+| zenith longsword (sword, two-handed) | attack 10 + holy 47, defense 34, sword +4 | inferniarch slayer: 8 + energy 48, 33, +4 |
+| zenith hatchet (axe, one-handed) | attack 8 + death 44, defense 32 +3, axe +3 | inferniarch battleaxe: 8 + fire 44, 31, +3 |
+| zenith greataxe (axe, two-handed) | attack 10 + ice 47, defense 34, axe +4 | inferniarch greataxe: 8 + fire 48, 33, +4 |
+| zenith mace (club, one-handed) | attack 8 + holy 44, defense 33 +3, club +3 | inferniarch flail: 8 + death 44, 31, +3 |
+| zenith warhammer (club, two-handed) | attack 10 + death 47, defense 34, club +4 | inferniarch warhammer: 8 + ice 48, 33, +4 |
+| ascendant bow | attack 8, distance +2, range 6, hit chance +5, ice +6% | inferniarch bow: 7, +2, range 6, hit +5, earth +5% (falcon bow: 6) |
 | ascendant crossbow | attack 9, distance +2, range 6, hit chance +6, death +5% | naga crossbow: 8, +2, range 6, hit +6 |
-| moonless wand | magic level +3, range 6, death damage between the level-300 wands' and the Soultainter's, death +8% | inferniarch wand: magic level +3, range 5, earth +5% |
-| waning rod | magic level +3, range 6, ice damage between the level-300 rods' and the Soulhexer's, ice +8% | inferniarch rod: magic level +3, range 5, death +5% |
+| moonless wand | magic level +3, death magic level +1, range 6, death 100-118 (22 mana), death +8% | inferniarch wand: magic level +3, range 5, earth +5% |
+| waning rod | magic level +3, ice magic level +1, range 6, ice 96-116 (21 mana), ice +8% | inferniarch rod: magic level +3, range 5, death +5% |
 | meridian claws (fist, both hands) | attack 46, defense 21, fist fighting +4 | inferniarch claws: 45, 21, +4 |
 
 ---
@@ -226,7 +231,7 @@ creatures**: hits on creatures, hits from creatures. Cooldowns survive a relog.
 | zenith plate | **Last Light** | when a creature's hit leaves you below 25% health, moonlight heals 12% of your maximum health; once every 2 minutes | 18%, every 90 s | a last stand: fewer deaths |
 | zenith greaves | **Moonward** | 1% less damage from creatures for each creature next to you, up to 5% | 1.5% each, up to 7.5% | the more you are surrounded, the harder you are to break |
 | ascendant coif | **Rising Focus** | each hit on the same creature: +1% damage against it, up to +6%; a new target or 5 s without a hit starts over | up to +9% | single-target power: bosses |
-| ascendant mail | **Hunter's Calm** | the first creature hit after 4 s without being hit is 25% weaker | 37% | rewards good kiting; softens the hit that opens a fight |
+| ascendant mail | **Hunter's Calm** | the first creature hit after 3 s without being hit is 30% weaker (C4: v1 4 s and 25%) | 45% | rewards good kiting; softens the hit that opens a fight |
 | ascendant leggings | **Endless Quiver** | 10% chance a shot uses no ammunition | 15% | saves gold every hour |
 | moonless cowl | **Final Dark** | your attack spells deal 10% more to creatures below 30% health | 15% | finishes pulls and bosses faster |
 | moonless robe | **Starless Veil** | when a creature's hit leaves you below 30% health, you take 20% less damage from creatures for 4 s; once every 2 minutes | 30%, every 90 s | a last stand for the glass cannon |
