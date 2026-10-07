@@ -14,6 +14,9 @@ end
 emblem 5 19
 # the draft's scales sat on the two darkest metal steps: one step lighter, so the legs read beside the real ones
 shade 0 4 15 31 -1 M
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the left leg shaded again as an upright cylinder (cyl),
+# before it is mirrored, so each leg reads round
+cyl 4 4 15 29 M 1 5 1
 mirror 30
 # (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
 # luma darker; only its brightest pixels step down, and the right leg is lit from its own left again)

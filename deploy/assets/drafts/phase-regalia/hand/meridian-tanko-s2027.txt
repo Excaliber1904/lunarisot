@@ -1,7 +1,7 @@
-# meridian tanko, draft s2027 (the owner's pick): a breastplate split down the middle, light and shadow; only its
-# silhouette mirrored (99% before; the middle between columns 15 and 16). The meridian emblem at the centre, where the
-# draft had a dark ring left of the middle (the brief: "the half-moon emblem at the centre"), its split on the plate's;
-# rim light on both halves.
+# meridian tanko, draft s2027 (the owner's first pick; 2026-10-07 the owner took the alternative instead, kept for the
+# record): a breastplate split down the middle, light and shadow; only its silhouette mirrored (99% before; the middle
+# between columns 15 and 16). The meridian emblem at the centre, where the draft had a dark ring left of the middle (the
+# brief: "the half-moon emblem at the centre"), its split on the plate's; rim light on both halves.
 mirrorshape 31
 emblem 12 9
 # volume on the flat lit half (the art review's lesson: less flat white): its lower part curves away from the light

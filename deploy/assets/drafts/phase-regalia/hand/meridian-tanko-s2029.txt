@@ -1,7 +1,17 @@
-# meridian tanko, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a lamellar breastplate
+# meridian tanko, draft s2029 (the owner's choice, 2026-10-07: the alternative, as recommended): a lamellar breastplate
 # split down the middle; only its silhouette mirrored (99% before). The meridian emblem at the centre (the draft had
 # none), its split on the plate's; rim light on both halves.
 mirrorshape 31
 emblem 12 9
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 L 1 1
+bend 0 0 31 31 M 1 1
+# the lit half's white-gold shaded down from its top left with the new golds (the owner, 2026-10-07: tones "for
+# meridian's lit half"): a half step lower from the chest, a whole step at the hem, and beside the split a half step
+# more
+shade 0 10 15 18 0.5 L
+shade 0 19 15 31 1 L
+shade 12 2 15 31 0.5 L
 rim L 1 1
 rim M 1 1

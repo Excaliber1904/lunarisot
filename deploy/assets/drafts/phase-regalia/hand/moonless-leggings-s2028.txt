@@ -1,7 +1,7 @@
-# moonless leggings, draft s2028 (the owner's pick): dark violet trousers. The brief: "dark trousers with a starry hem".
-# Hand: the left leg mirrored to the right (the middle column 15; 93% symmetric before), the right leg lit from its own
-# left again and its brightest cloth one step down; a few star pinpoints along each hem and one on each thigh; rim
-# light on the cloth.
+# moonless leggings, draft s2028 (the owner's first pick; 2026-10-07 the owner took the alternative instead, kept for
+# the record): dark violet trousers. The brief: "dark trousers with a starry hem". Hand: the left leg mirrored to the
+# right (the middle column 15; 93% symmetric before), the right leg lit from its own left again and its brightest cloth
+# one step down; a few star pinpoints along each hem and one on each thigh; rim light on the cloth.
 mirror 30
 # (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
 # luma darker; only its brightest pixels step down, and the right leg is lit from its own left again)

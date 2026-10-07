@@ -4,4 +4,10 @@
 # the cloth.
 mirrorshape 31
 emblem 11 6
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 C 1 1
+bend 0 0 31 31 T 1 1
+# cloth folds falling from the waist (folds): a shadow column every 3, its left edge half a step lit
+folds 14 14 26 27 C 3
 rim C 1 1

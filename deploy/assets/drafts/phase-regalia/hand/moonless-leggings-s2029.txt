@@ -1,4 +1,4 @@
-# moonless leggings, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): dark violet trousers
+# moonless leggings, draft s2029 (the owner's choice, 2026-10-07: the alternative, as recommended): dark violet trousers
 # with gold cuffs. Hand: the left leg mirrored (the middle column 15), the right leg lit from its own left again and its
 # brightest cloth one step down; star pinpoints along each hem above the cuffs and one on each thigh (the brief: "a
 # starry hem"); rim light on the cloth.
@@ -18,4 +18,12 @@ px 19 23 S1
 px 22 25 S1
 px 24 21 S1
 px 23 10 S1
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 V 1 1
+bend 0 0 31 31 G 1 1
+# cloth folds falling from the knees (folds): a shadow column every 3, its left edge half a step lit
+folds 4 16 27 25 V 3
+# the gold cuffs and the stars weigh the bottom right: the upper left leg's cloth a step lighter (the light's side)
+shade 4 1 12 12 -1 V
 rim V 1 1

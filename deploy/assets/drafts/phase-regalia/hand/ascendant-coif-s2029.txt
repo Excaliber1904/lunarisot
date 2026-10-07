@@ -1,4 +1,8 @@
-# ascendant coif, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a hooded coif seen from the
-# front left with the pale crescent sweeping across the brow (a 3/4 view, so not mirrored); lit from the top left
-# already. Hand: rim light on the metal.
+# ascendant coif, draft s2029 (the owner's choice, 2026-10-07: the alternative, as recommended): a hooded coif seen from
+# the front left with the pale crescent sweeping across the brow (a 3/4 view, so not mirrored); lit from the top left
+# already. Hand: rim light on the metal. the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright
+# cylinders over the drawn tones (bend), so each part reads round and its tones blend through the in-between tones, as
+# CipSoft's pieces do
+bend 0 0 31 31 P 1 1
+bend 0 0 31 31 M 1 1
 rim M 1 1

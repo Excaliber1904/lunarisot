@@ -6,6 +6,11 @@
 # night sky has no mirror); rim light on the cloth.
 recolor 16 0 31 31 V1 V2
 emblem 12 6
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the cloth shaded again as upright cylinders (cyl), each
+# fall between its dark folds and the gold lit from its left, its tones blending through the in-between tones
+cyl 2 13 29 28 V 1 3 1
+cyl 2 2 29 28 G 1 2 1
+cyl 2 13 29 28 N 1 2 1
 px 6 15 S1
 px 9 21 S1
 px 12 26 S1

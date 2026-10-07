@@ -3,4 +3,9 @@
 # the sash at the front; rim light on the cloth.
 mirrorshape 30
 emblem 12 2
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 G 1 1
+bend 0 0 31 31 C 1 1
+bend 0 0 31 31 T 1 1
 rim C 1 1

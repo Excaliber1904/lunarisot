@@ -15,6 +15,8 @@
 // The spec (made by deploy/assets/drafts/phase-regalia/make_items.php for each finished piece):
 //   {"base": "<the finished picture, a 32 x 32 PNG>",
 //    "ramps": {"M": ["070b1d", ..., "9fb2e6"], ...},   each material's ramp, dark to light, every colour of the picture
+//    "mids": {"M": {"4": "455aa2"}, ...},                 optional: in-between tones, each halfway from the step it is
+//                                                         keyed by to the next lighter one (make_items.php's MIDS)
 //    "gleam": ["M", "G"],                                 the materials the band brightens
 //    "emblem": [x, y, w, h],                              optional: the emblem's box, brightened as the band crosses it
 //    "mode": "pass" | "flow",                             optional, "pass" by default
@@ -62,11 +64,20 @@ if ($img === false || imagesx($img) !== 32 || imagesy($img) !== 32) {
 	fail("$base: not a 32 x 32 PNG");
 }
 
-// the colours: every drawn pixel is a step of one ramp, or near-black (the outline, left alone)
+// the colours: every drawn pixel is a step of one ramp or one of its in-between tones (at the step below it + 0.5), or
+// near-black (the outline, left alone)
 $of = [];
 foreach ($spec['ramps'] as $m => $ramp) {
 	foreach ($ramp as $i => $hex) {
 		$of[(int)hexdec($hex)] ??= [$m, $i];
+	}
+}
+foreach ($spec['mids'] ?? [] as $m => $tones) {
+	foreach ($tones as $i => $hex) {
+		if (!isset($spec['ramps'][$m][(int)$i + 1])) {
+			fail("mids $m $i: no step $i and $i + 1 in $m's ramp");
+		}
+		$of[(int)hexdec($hex)] ??= [$m, (int)$i + 0.5];
 	}
 }
 $nearBlack = fn(int $c) => max($c >> 16, ($c >> 8) & 0xff, $c & 0xff) <= 40;
@@ -98,14 +109,25 @@ $gleam = array_flip($spec['gleam']);
 $em = $spec['emblem'] ?? null;
 $inEmblem = fn(int $x, int $y) => $em !== null && $x >= $em[0] && $y >= $em[1] && $x < $em[0] + $em[2] && $y < $em[1] + $em[3];
 
-/** a pixel a number of steps lighter on its own ramp (never past its top); the outline and unknown colours as they are */
+/**
+ * a pixel a number of steps lighter on its own ramp (never past its top); an in-between tone becomes the in-between
+ * tone that many steps up, or the step above that place where there is none; the outline and unknown colours as they are
+ */
 $lighter = function (int $c, int $steps) use ($of, $spec, $nearBlack): int {
 	if ($steps <= 0 || $nearBlack($c) || !isset($of[$c])) {
 		return $c;
 	}
-	[$m, $i] = $of[$c];
+	[$m, $p] = $of[$c];
 	$ramp = $spec['ramps'][$m];
-	return (int)hexdec($ramp[min(count($ramp) - 1, $i + $steps)]);
+	$t = $p + $steps;
+	if ($t >= count($ramp) - 1) {
+		return (int)hexdec($ramp[count($ramp) - 1]);
+	}
+	if (is_float($t)) {
+		$i = (int)floor($t);
+		return (int)hexdec($spec['mids'][$m][$i] ?? $ramp[$i + 1]);
+	}
+	return (int)hexdec($ramp[$t]);
 };
 
 // the band: its middle moves along x + y from just before the first pixel it can light (top left) to just past the last

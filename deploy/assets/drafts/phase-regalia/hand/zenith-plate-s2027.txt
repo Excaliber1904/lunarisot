@@ -27,4 +27,8 @@ recolor 10 23 21 23 M7 M6
 recolor 14 5 17 5 M7 M6
 recolor 22 14 27 14 M7 M6
 # polish: the metal's top-left edges catch the light, its bottom-right edges fall into shadow
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 G 1 1
+bend 0 0 31 31 M 1 1
 rim M 1 1

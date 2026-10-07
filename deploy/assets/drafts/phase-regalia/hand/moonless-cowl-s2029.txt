@@ -18,4 +18,7 @@ __V4V4V4V4V4V4V4V4__
 ____V4V4V4V4V4V4____
 end
 emblem 12 6
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 V 1 1
 rim V 1 1

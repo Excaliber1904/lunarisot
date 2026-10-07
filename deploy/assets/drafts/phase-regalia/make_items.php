@@ -20,10 +20,10 @@
 //   6. and 7. the emblem (emblems.php) and the hand finishing: hand/<piece>-<draft>.txt (the format above handFinish);
 //   8. the seal: the outline completed once more and its strays removed.
 // Run: tools\php\php.exe deploy\assets\drafts\phase-regalia\make_items.php <out folder> [--drafts picks|compare|all]
-//        [--pieces zenith-helm,...] [--until <step 1-8>] [--dump]
+//        [--pieces zenith-helm,...] [--until <step 1-8>] [--dump] [--hand <folder>]
 // Writes <out>/<piece>.png (the picks) or <out>/<piece>-<draft>.png (compare: the pick and its alternative; all: every
 // draft), each with its gleam spec <name>.json beside it (tools/item-gleam), and prints each picture's size; --dump
-// also prints the picture in the hand maps' cells.
+// also prints the picture in the hand maps' cells; --hand reads the hand maps from another folder (trying a variant).
 declare(strict_types=1);
 require __DIR__ . '/emblems.php';
 
@@ -42,26 +42,41 @@ const SETS = [
 	'meridian' => ['M' => ['070b1d', '0e1430', '152049', '24346f', '31458c', '5a70b8'],
 		'L' => ['a8822e', 'f0d68a', 'fff2c4', 'fff7e0']],
 ];
+// the in-between tones (the owner, 2026-10-07: "Yes, add the tones", for the detail pass: CipSoft's pieces blend their
+// tones, and a fold or a curve needs a step between two far-apart ones): per material, [the darker step's index in its
+// ramp above => the tone halfway to the next lighter step], each the two steps' midpoint, so a set keeps its hues
+// (meridian's lit gold takes zenith's gold d9b45a between its dark and pale gold, so the two sets' golds match). A cell
+// names one with the material's lowercase letter and the number of the step just lighter than it (m1: between M2 and
+// M1). Step 1 never snaps a draft's pixel to one, so steps 1-5 give the same pictures as before.
+const MIDS = [
+	'zenith' => ['M' => [4 => '455aa2', 5 => '7c91cf'], 'G' => [1 => '816222', 2 => 'c09b44']],
+	'ascendant' => ['M' => [4 => '455aa2'], 'P' => [0 => '5589c8', 1 => '8cb9ef'], 'G' => [0 => '816222']],
+	'moonless' => ['V' => [1 => '2a194a', 2 => '52378b'], 'G' => [0 => 'c09b44']],
+	'waning' => ['C' => [4 => '6075ba'], 'T' => [1 => '278989', 2 => '57c1bb'], 'G' => [0 => 'c09b44']],
+	'meridian' => ['M' => [4 => '455aa2'], 'L' => [0 => 'd9b45a', 1 => 'f7e4a7']],
+];
 const OUTLINE = 0x0a0a10; // the brief's near-black edge (CipSoft's item outlines: #000000 to #0d0d0c, 84% of them)
 
-// the pieces: set, kind (CipSoft's sizes below), the owner's pick (SOURCES.txt 2c and 2d: after the first clean-up pass
-// the owner took the front-view helm "with more detail", kept the leggings and took the cowl's fourth draft), and for
-// the pieces the owner wants to compare finished ("Show me alternatives first"), the closest alternative draft
+// the pieces: set, kind (CipSoft's sizes below), and the owner's choice (SOURCES.txt 2c and 2d: after the first clean-up
+// pass the owner took the front-view helm "with more detail", kept the leggings and took the cowl's fourth draft; then,
+// shown the 12 alternatives finished, took the recommendations, 2026-10-07: the alternative for the ascendant coif, the
+// moonless leggings and the meridian tanko, the first pick for the other 9). "alt": the draft not chosen, still built by
+// --drafts compare for the record
 const PIECES = [
 	'zenith-helm' => ['set' => 'zenith', 'kind' => 'helmet', 'pick' => 's2027'],
 	'zenith-plate' => ['set' => 'zenith', 'kind' => 'armor', 'pick' => 's2027', 'alt' => 'words'],
 	'zenith-greaves' => ['set' => 'zenith', 'kind' => 'legs', 'pick' => 's2027', 'alt' => 's2028'],
-	'ascendant-coif' => ['set' => 'ascendant', 'kind' => 'helmet', 'pick' => 's2026', 'alt' => 's2029'],
+	'ascendant-coif' => ['set' => 'ascendant', 'kind' => 'helmet', 'pick' => 's2029', 'alt' => 's2026'],
 	'ascendant-mail' => ['set' => 'ascendant', 'kind' => 'armor', 'pick' => 's2028', 'alt' => 's2029'],
 	'ascendant-leggings' => ['set' => 'ascendant', 'kind' => 'legs', 'pick' => 's2026'],
 	'moonless-cowl' => ['set' => 'moonless', 'kind' => 'helmet', 'pick' => 's2029'],
 	'moonless-robe' => ['set' => 'moonless', 'kind' => 'armor', 'pick' => 's2028', 'alt' => 's2026'],
-	'moonless-leggings' => ['set' => 'moonless', 'kind' => 'legs', 'pick' => 's2028', 'alt' => 's2029'],
+	'moonless-leggings' => ['set' => 'moonless', 'kind' => 'legs', 'pick' => 's2029', 'alt' => 's2028'],
 	'waning-circlet' => ['set' => 'waning', 'kind' => 'circlet', 'pick' => 's2028', 'alt' => 's2026'],
 	'waning-mantle' => ['set' => 'waning', 'kind' => 'armor', 'pick' => 's2026', 'alt' => 's2027'],
 	'waning-sarong' => ['set' => 'waning', 'kind' => 'legs', 'pick' => 's2026', 'alt' => 's2029'],
 	'meridian-mengu' => ['set' => 'meridian', 'kind' => 'helmet', 'pick' => 's2026', 'alt' => 's2029'],
-	'meridian-tanko' => ['set' => 'meridian', 'kind' => 'armor', 'pick' => 's2027', 'alt' => 's2029'],
+	'meridian-tanko' => ['set' => 'meridian', 'kind' => 'armor', 'pick' => 's2029', 'alt' => 's2027'],
 	'meridian-hakama' => ['set' => 'meridian', 'kind' => 'legs', 'pick' => 's2027', 'alt' => 's2028'],
 ];
 // CipSoft's pieces of each kind among the 91 measured (frame 0, the drawn box): helmets 21-32 px wide (the spiritthorn
@@ -145,13 +160,18 @@ function dist(int $a, int $b): float
 	return 2 * $dr * $dr + 4 * $dg * $dg + 3 * $db * $db;
 }
 
-// --- 1. the palette: a colour's material and step (0 = its ramp's darkest), the outline as material E
+// --- 1. the palette: a colour's material and position in its ramp (0 = the darkest step; an in-between tone at the
+// step below it + 0.5), the outline as material E
 final class Palette
 {
-	/** @var array<string, list<int>> */
+	/** @var array<string, list<int>> each material's steps, dark to light (the approved palette) */
 	public array $ramps = [];
-	/** @var array<int, array{string,int}> */
+	/** @var array<string, array<int, int>> each material's in-between tones (MIDS): [the darker step's index => tone] */
+	public array $mids = [];
+	/** @var array<int, array{string,int|float}> */
 	public array $of = [];
+	/** @var list<int> the colours step 1 snaps a draft to: the outline and the approved steps */
+	private array $base = [OUTLINE];
 
 	public function __construct(string $set)
 	{
@@ -160,6 +180,17 @@ final class Palette
 			$this->ramps[$m] = array_map('hexToInt', $ramp);
 			foreach ($this->ramps[$m] as $i => $c) {
 				$this->of[$c] ??= [$m, $i];
+				$this->base[] = $c;
+			}
+		}
+		foreach (MIDS[$set] ?? [] as $m => $tones) {
+			foreach ($tones as $i => $hex) {
+				$c = hexToInt($hex);
+				if (isset($this->of[$c]) || !isset($this->ramps[$m][$i + 1])) {
+					throw new RuntimeException("MIDS $set $m $i: #$hex is a colour of the set already, or has no lighter step");
+				}
+				$this->mids[$m][$i] = $c;
+				$this->of[$c] = [$m, $i + 0.5];
 			}
 		}
 	}
@@ -168,7 +199,7 @@ final class Palette
 	{
 		$best = OUTLINE;
 		$bd = INF;
-		foreach (array_keys($this->of) as $p) {
+		foreach ($this->base as $p) {
 			if (($d = dist($c, $p)) < $bd) {
 				[$best, $bd] = [$p, $d];
 			}
@@ -181,15 +212,27 @@ final class Palette
 		return $this->of[$c][0] ?? '?';
 	}
 
-	public function step(int $c): int
+	public function step(int $c): int|float
 	{
 		return $this->of[$c][1] ?? 0;
 	}
 
-	public function tone(string $m, int $step): int
+	/**
+	 * the tone at a position of a material's ramp (0 = its darkest step), kept within the ramp; a half position is the
+	 * in-between tone there, or the darker step where the material has none
+	 */
+	public function tone(string $m, int|float $pos): int
 	{
 		$r = $this->ramps[$m];
-		return $r[max(0, min(count($r) - 1, $step))];
+		$pos = max(0.0, min(count($r) - 1.0, (float)$pos));
+		$i = (int)floor($pos + 1e-9);
+		if ($pos - $i > 0.25) {
+			if ($pos - $i < 0.75 && isset($this->mids[$m][$i])) {
+				return $this->mids[$m][$i];
+			}
+			return $pos - $i >= 0.75 ? $r[$i + 1] : $r[$i];
+		}
+		return $r[$i];
 	}
 }
 
@@ -491,9 +534,33 @@ function tidy(array $px, Palette $pal): array
 //   mirrorshape <axis2>               the silhouette mirrored but each side's colours kept (a piece whose two halves
 //                                     differ by design: waning's light fading east, meridian's split)
 //   shade <x0> <y0> <x1> <y1> <steps> [material]   inside the box, every material pixel (not the outline; only that
-//                                     material's when one is named) that many steps darker (negative: lighter)
+//                                     material's when one is named) that many steps darker (negative: lighter); a
+//                                     half step (0.5) reaches the in-between tone, or a whole step down where the
+//                                     material has none
 //   swap <x0> <y0> <x1> <y1> <from> <to> <offset>   inside the box, material <from> becomes material <to>, step k
 //                                     its step k + offset (a split piece: meridian's lit half from its shadow half)
+//   ball <cx> <cy> <r> <material> <lightest> <darkest> <blend> [<x0> <y0> <x1> <y1>]   a rounded part (a dome, a
+//                                     knee, a pauldron) shaded again as a ball lit from the top left: every pixel of
+//                                     the material within r of the centre (and inside the box, when one is given)
+//                                     takes the step its light gives; only the part's own pixels change, so its shape
+//                                     stays as drawn. <blend> 0-1: how far a pixel between two steps mixes them by a
+//                                     fixed 4 x 4 pattern (CipSoft's blended tones; 0 = bands)
+//   cyl <x0> <y0> <x1> <y1> <material> <lightest> <darkest> <blend>   long parts (legs, sleeves, a cloth fall)
+//                                     shaded again as upright cylinders lit from the left: each row's span of the
+//                                     piece inside the box (from the outline or the air to the next) is one
+//                                     cylinder, brightest a third of the way in from its left, darkest at its right;
+//                                     only the material's pixels change (a gold bar on a plate leaves its light whole)
+//   bend <x0> <y0> <x1> <y1> <material> <amount> <blend>   the light of upright cylinders added to the drawn tones
+//                                     (cyl's spans and light): each pixel of the material up to <amount> steps lighter
+//                                     a third of the way in from its span's left, as much darker at its right end, by
+//                                     the in-between tones where the material has them; the drawing (its highlights,
+//                                     seams, details) stays, shifted, and no pixel turns near-white (luma above 200)
+//                                     that wasn't, nor near-black
+//   folds <x0> <y0> <x1> <y1> <material> <every>   cloth falling in folds: inside the box, a fold every <every>
+//                                     columns (the first at x0 + 1), each a column of the material one step darker
+//                                     with the column to its left half a step lighter (the fold's lit side: the
+//                                     in-between tone where the material has one, never a new near-white), from y0
+//                                     down; the folds' tops staggered by a row in turn, so they don't start in a line
 // A cell: a material letter and a step, 1 = the lightest (M1 the brightest metal; SETS has each ramp), ## the outline,
 // .. an empty pixel, __ the pixel kept as it is.
 // 8. the seal, after the hand: step 4 once more and the outline's strays, so whatever the hand drew ends in the outline.
@@ -516,13 +583,50 @@ function cell(string $cell, Palette $pal, string $where): int|null|false
 	if ($cell === '__') {
 		return false;
 	}
-	$m = $cell[0];
+	$m = strtoupper($cell[0]);
 	$k = (int)substr($cell, 1);
 	$ramp = $pal->ramps[$m] ?? null;
 	if ($ramp === null || $k < 1 || $k > count($ramp) || !ctype_digit(substr($cell, 1))) {
 		throw new RuntimeException("$where: no colour '$cell' in this set");
 	}
+	if (ctype_lower($cell[0])) { // an in-between tone: the one just darker than step k
+		return $pal->mids[$m][count($ramp) - $k - 1] ?? throw new RuntimeException("$where: no in-between tone '$cell' in this set");
+	}
 	return $ramp[count($ramp) - $k];
+}
+
+/**
+ * a tone of a material for a value between its steps ($v in cells: 1 = the lightest), mixed between the two nearest
+ * tones it has within steps $lo..$hi (its steps and in-between tones) by blendStep's pattern
+ */
+function blendTone(Palette $pal, string $m, float $v, int $lo, int $hi, int $x, int $y, float $blend): int
+{
+	$n = count($pal->ramps[$m]);
+	$cells = [];
+	for ($k = $lo; $k <= $hi; $k++) {
+		$cells[] = (float)$k;
+		if ($k < $hi && isset($pal->mids[$m][$n - $k - 1])) {
+			$cells[] = $k + 0.5;
+		}
+	}
+	$v = max((float)$lo, min((float)$hi, $v));
+	for ($j = 0; $j < count($cells) - 1 && $cells[$j + 1] <= $v; $j++) {
+	}
+	$a = $cells[$j];
+	$b = $cells[min($j + 1, count($cells) - 1)];
+	$pick = ($b > $a && blendStep(($v - $a) / ($b - $a), $x, $y, $blend) >= 1) ? $b : $a;
+	return $pal->tone($m, $n - $pick);
+}
+
+/**
+ * a step from a value between steps (cells: 1 = the lightest), mixed by a fixed 4 x 4 pattern: with $blend 1 a value
+ * 30% of the way to the next step gives the next step on 30% of the pixels; with 0 it is rounded (bands)
+ */
+function blendStep(float $v, int $x, int $y, float $blend): int
+{
+	static $bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+	$thr = 0.5 + (($bayer[$y & 3][$x & 3] + 0.5) / 16 - 0.5) * max(0.0, min(1.0, $blend));
+	return (int)floor($v + $thr);
 }
 
 function put(array &$px, int $x, int $y, int|null|false $c): void
@@ -547,6 +651,9 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 			continue;
 		}
 		$n = fn(int $k) => (int)($t[$k] ?? throw new RuntimeException("$where: too few values"));
+		// the shading operations (ball, cyl, bend, folds) leave the emblem as emblems.php draws it
+		$inEmblem = fn(int $x, int $y) => $emblem !== null && $x >= $emblem[0] && $y >= $emblem[1]
+			&& $x < $emblem[0] + $emblem[2] && $y < $emblem[1] + $emblem[3];
 		switch ($t[0]) {
 			case 'emblem':
 				$emblem = [$n(1), $n(2), 7, 7]; // its 7 x 7 box, for the gleam (tools/item-gleam)
@@ -728,7 +835,7 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 				$px = $o;
 				break;
 			case 'shade':
-				$d = $n(5);
+				$d = (float)($t[5] ?? throw new RuntimeException("$where: too few values"));
 				$only = $t[6] ?? null;
 				for ($y = $n(2); $y <= $n(4); $y++) {
 					for ($x = $n(1); $x <= $n(3); $x++) {
@@ -755,9 +862,151 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 						if ($c === null || ($pal->of[$c][0] ?? '') !== $from) {
 							continue;
 						}
-						// steps counted from the lightest (1), as in the cells
+						// steps counted from the lightest (1), as in the cells (an in-between tone: a half step)
 						$k = count($pal->ramps[$from]) - $pal->of[$c][1];
-						$px[$y][$x] = cell($to . max(1, min(count($pal->ramps[$to]), $k + $off)), $pal, $where);
+						$nt = count($pal->ramps[$to]);
+						$px[$y][$x] = $pal->tone($to, $nt - max(1, min($nt, $k + $off)));
+					}
+				}
+				break;
+			case 'ball':
+				[$cx, $cy, $r] = [(float)($t[1] ?? 0), (float)($t[2] ?? 0), (float)($t[3] ?? 0)];
+				$m = $t[4] ?? '';
+				[$lo, $hi] = [$n(5), $n(6)];
+				$blend = (float)($t[7] ?? throw new RuntimeException("$where: ball needs its blend"));
+				$box = isset($t[8]) ? [$n(8), $n(9), $n(10), $n(11)] : [0, 0, 31, 31];
+				if (!isset($pal->ramps[$m]) || $r <= 0 || $lo < 1 || $hi > count($pal->ramps[$m]) || $lo > $hi) {
+					throw new RuntimeException("$where: ball needs a radius and steps of a material of this set");
+				}
+				[$lx, $ly, $lz] = [-0.55, -0.6, 0.6]; // the light, as disc's
+				$ll = sqrt($lx * $lx + $ly * $ly + $lz * $lz);
+				foreach ($px as $y => $row) {
+					foreach ($row as $x => $c) {
+						if ($x < $box[0] || $y < $box[1] || $x > $box[2] || $y > $box[3] || nearBlack($c)
+							|| ($pal->of[$c][0] ?? '') !== $m || $inEmblem($x, $y)) {
+							continue;
+						}
+						$dx = ($x + 0.5 - $cx) / $r;
+						$dy = ($y + 0.5 - $cy) / $r;
+						if ($dx * $dx + $dy * $dy > 1.0) {
+							continue;
+						}
+						$lit = ($dx * $lx + $dy * $ly + sqrt(max(0.0, 1 - $dx * $dx - $dy * $dy)) * $lz) / $ll;
+						// as light falls on a ball: the face turned straight to the light the lightest step, a face
+						// turned a quarter away from it (or more) the darkest
+						$v = $hi - max(0.0, min(1.0, $lit)) * ($hi - $lo);
+						$px[$y][$x] = blendTone($pal, $m, $v, $lo, $hi, $x, $y, $blend);
+					}
+				}
+				break;
+			case 'folds':
+				$m = $t[5] ?? '';
+				$every = $n(6);
+				if (!isset($pal->ramps[$m]) || $every < 2) {
+					throw new RuntimeException("$where: folds needs a material of this set and a spacing of 2 or more");
+				}
+				$isM = fn($x, $y) => isset($px[$y][$x]) && !nearBlack($px[$y][$x]) && ($pal->of[$px[$y][$x]][0] ?? '') === $m
+					&& !$inEmblem($x, $y);
+				$o = $px;
+				for ($fx = $n(1) + 1, $k = 0; $fx <= $n(3); $fx += $every, $k++) {
+					for ($y = $n(2) + [0, 2, 1][$k % 3]; $y <= $n(4); $y++) {
+						if ($isM($fx, $y)) {
+							$dark = $pal->tone($m, $pal->of[$px[$y][$fx]][1] - 1);
+							$o[$y][$fx] = nearBlack($dark) ? $px[$y][$fx] : $dark;
+						}
+						if ($isM($fx - 1, $y) && $isM($fx, $y)) {
+							$c = $px[$y][$fx - 1];
+							$lit = $pal->tone($m, $pal->of[$c][1] + 0.5);
+							$o[$y][$fx - 1] = (luma($lit) > 200 && luma($c) <= 200) ? $c : $lit;
+						}
+					}
+				}
+				$px = $o;
+				break;
+			case 'bend':
+				$m = $t[5] ?? '';
+				$amount = (float)($t[6] ?? 0);
+				$blend = (float)($t[7] ?? throw new RuntimeException("$where: bend needs its blend"));
+				if (!isset($pal->ramps[$m]) || $amount <= 0) {
+					throw new RuntimeException("$where: bend needs a material of this set and an amount above 0");
+				}
+				$nr = count($pal->ramps[$m]);
+				// the material's tones as positions (0 = the darkest step, an in-between tone at + 0.5), never near-black
+				$at = [];
+				for ($p = 0.0; $p <= $nr - 1; $p += 0.5) {
+					$tc = $pal->tone($m, $p);
+					if (!nearBlack($tc) && ($pal->of[$tc][1] ?? -1) == $p) {
+						$at[] = $p;
+					}
+				}
+				$o = $px;
+				for ($y = $n(2); $y <= $n(4); $y++) {
+					$x = $n(1);
+					while ($x <= $n(3)) {
+						$c = $px[$y][$x] ?? null;
+						if ($c === null || nearBlack($c)) {
+							$x++;
+							continue;
+						}
+						$a = $x;
+						while ($x <= $n(3) && ($c = $px[$y][$x] ?? null) !== null && !nearBlack($c)) {
+							$x++;
+						}
+						$w = $x - $a;
+						for ($xx = $a; $xx < $x; $xx++) {
+							$c = $px[$y][$xx];
+							if (($pal->of[$c][0] ?? '') !== $m || $inEmblem($xx, $y)) {
+								continue;
+							}
+							$nx = 2 * ($xx - $a + 0.5) / $w - 1;
+							$lit = -0.6 * $nx + 0.8 * sqrt(max(0.0, 1 - $nx * $nx));
+							$want = $pal->of[$c][1] + $amount * max(-1.0, min(1.0, ($lit - 0.4) / 0.6));
+							$want = max($at[0], min($at[count($at) - 1], $want));
+							for ($j = 0; $j < count($at) - 1 && $at[$j + 1] <= $want; $j++) {
+							}
+							[$lo, $hi] = [$at[$j], $at[min($j + 1, count($at) - 1)]];
+							$p = ($hi > $lo && blendStep(($want - $lo) / ($hi - $lo), $xx, $y, $blend) >= 1) ? $hi : $lo;
+							$nc = $pal->tone($m, $p);
+							if (luma($nc) > 200 && luma($c) <= 200) {
+								$nc = $c; // no new near-white: a highlight stays where it was drawn
+							}
+							$o[$y][$xx] = $nc;
+						}
+					}
+				}
+				$px = $o;
+				break;
+			case 'cyl':
+				$m = $t[5] ?? '';
+				[$lo, $hi] = [$n(6), $n(7)];
+				$blend = (float)($t[8] ?? throw new RuntimeException("$where: cyl needs its blend"));
+				if (!isset($pal->ramps[$m]) || $lo < 1 || $hi > count($pal->ramps[$m]) || $lo > $hi) {
+					throw new RuntimeException("$where: cyl needs steps of a material of this set");
+				}
+				// the light from the left and a little in front: (-0.6, 0.8) across the cylinder
+				for ($y = $n(2); $y <= $n(4); $y++) {
+					$x = $n(1);
+					while ($x <= $n(3)) {
+						$c = $px[$y][$x] ?? null;
+						if ($c === null || nearBlack($c)) {
+							$x++;
+							continue;
+						}
+						$a = $x;
+						while ($x <= $n(3) && ($c = $px[$y][$x] ?? null) !== null && !nearBlack($c)) {
+							$x++;
+						}
+						$w = $x - $a;
+						for ($xx = $a; $xx < $x; $xx++) {
+							if (($pal->of[$px[$y][$xx]][0] ?? '') !== $m || $inEmblem($xx, $y)) {
+								continue;
+							}
+							$nx = 2 * ($xx - $a + 0.5) / $w - 1;
+							$lit = -0.6 * $nx + 0.8 * sqrt(max(0.0, 1 - $nx * $nx));
+							// the brightest a third of the way in, the darkest along the right fifth
+							$v = $hi - max(0.0, min(1.0, ($lit + 0.2) / 1.2)) * ($hi - $lo);
+							$px[$y][$xx] = blendTone($pal, $m, $v, $lo, $hi, $xx, $y, $blend);
+						}
 					}
 				}
 				break;
@@ -769,7 +1018,7 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 }
 
 // --- the run
-function refine(string $piece, string $draft, int $until, ?array &$emblem = null): array
+function refine(string $piece, string $draft, int $until, ?array &$emblem = null, string $handDir = __DIR__ . '/hand'): array
 {
 	$cfg = PIECES[$piece];
 	$pal = new Palette($cfg['set']);
@@ -786,7 +1035,7 @@ function refine(string $piece, string $draft, int $until, ?array &$emblem = null
 	if ($until >= 5) {
 		$px = tidy($px, $pal);
 	}
-	$hand = __DIR__ . "/hand/$piece-$draft.txt";
+	$hand = "$handDir/$piece-$draft.txt";
 	if ($until >= 6 && is_file($hand)) {
 		$px = handFinish($px, $hand, $pal, $cfg['set'], $emblem);
 	}
@@ -825,7 +1074,12 @@ function dumpCells(array $px, Palette $pal): string
 				$s .= '##';
 			} else {
 				[$m, $k] = $pal->of[$c] ?? ['?', -1];
-				$s .= $m === '?' ? '??' : $m . (count($pal->ramps[$m]) - $k);
+				$n = $m === '?' ? 0 : count($pal->ramps[$m]);
+				$s .= match (true) {
+					$m === '?' => '??',
+					is_float($k) => strtolower($m) . ($n - (int)floor($k) - 1), // an in-between tone
+					default => $m . ($n - $k),
+				};
 			}
 		}
 		$s .= "\n";
@@ -833,6 +1087,10 @@ function dumpCells(array $px, Palette $pal): string
 	return $s;
 }
 
+// deploy/tests/tools_make_items.php reads the functions above: the run below only when this file is run itself
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+	return;
+}
 $args = $argv;
 array_shift($args);
 $out = '';
@@ -840,6 +1098,7 @@ $drafts = 'picks';
 $only = [];
 $until = 8;
 $dump = false;
+$handDir = __DIR__ . '/hand';
 while ($args) {
 	$a = array_shift($args);
 	match ($a) {
@@ -847,11 +1106,13 @@ while ($args) {
 		'--pieces' => $only = explode(',', (string)array_shift($args)),
 		'--until' => $until = (int)array_shift($args),
 		'--dump' => $dump = true,
+		'--hand' => $handDir = (string)array_shift($args), // hand maps from another folder (trying a variant)
 		default => $out = $a,
 	};
 }
-if ($out === '' || !is_dir($out) || !in_array($drafts, ['picks', 'compare', 'all'], true)) {
-	fwrite(STDERR, "usage: make_items.php <out folder> [--drafts picks|compare|all] [--pieces a,b] [--until 1-8]\n");
+if ($out === '' || !is_dir($out) || !in_array($drafts, ['picks', 'compare', 'all'], true) || !is_dir($handDir)) {
+	fwrite(STDERR, "usage: make_items.php <out folder> [--drafts picks|compare|all] [--pieces a,b] [--until 1-8] [--dump]"
+		. " [--hand <folder>]\n");
 	exit(2);
 }
 foreach (PIECES as $piece => $cfg) {
@@ -866,11 +1127,12 @@ foreach (PIECES as $piece => $cfg) {
 	};
 	foreach ($list as $d) {
 		$emblem = null;
-		$px = refine($piece, $d, $until, $emblem);
+		$px = refine($piece, $d, $until, $emblem, $handDir);
 		$name = $drafts === 'picks' ? $piece : "$piece-$d";
 		savePx($px, "$out/$name.png");
 		// the gleam's spec beside the picture (tools/item-gleam/gleam.php <spec> <frames folder>)
-		$spec = ['base' => "$name.png", 'ramps' => SETS[$cfg['set']], 'gleam' => SET_GLEAM[$cfg['set']]];
+		$spec = ['base' => "$name.png", 'ramps' => SETS[$cfg['set']], 'mids' => MIDS[$cfg['set']] ?? [],
+			'gleam' => SET_GLEAM[$cfg['set']]];
 		if ($emblem !== null) {
 			$spec['emblem'] = $emblem;
 		}

@@ -35,6 +35,10 @@ recolor 0 0 31 31 G7 G5
 # the hip plate's right end not brighter than its left
 recolor 22 5 24 6 M1 M4
 recolor 22 5 24 6 M2 M4
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 G 1 1
+bend 0 0 31 31 M 1 1
 rim M 1 1
 # the legs apart below the hip plate (a 1-px gap; the seal outlines each leg's inner side) and the feet apart: the
 # draft's knee guards and feet met in the middle in a thick black block (doubled outline corners)

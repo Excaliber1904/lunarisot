@@ -1,8 +1,9 @@
-# ascendant coif, draft s2026 (the owner's pick): a hooded chain-mail coif seen from the front left (a 3/4 view, so not
-# mirrored). The draft's crescent crest was a broken 1-px hook (spike tips); the brief: "a crescent crest that sweeps
-# up from the brow; a pale blue edge light". Hand: the old hook cleared (the hood's own lit rim at columns 5-6 kept),
-# the crest redrawn as a crescent 2 px thick curving up from the brow like a bow's limb, pale blue lit on its left,
-# inside its own dark edge; rim light on the hood.
+# ascendant coif, draft s2026 (the owner's first pick; 2026-10-07 the owner took the alternative instead, kept for the
+# record): a hooded chain-mail coif seen from the front left (a 3/4 view, so not mirrored). The draft's crescent crest
+# was a broken 1-px hook (spike tips); the brief: "a crescent crest that sweeps up from the brow; a pale blue edge
+# light". Hand: the old hook cleared (the hood's own lit rim at columns 5-6 kept), the crest redrawn as a crescent 2 px
+# thick curving up from the brow like a bow's limb, pale blue lit on its left, inside its own dark edge; rim light on
+# the hood.
 rect 0 1 7 8 ..
 rect 0 9 4 13 ..
 map 1 1

@@ -6,32 +6,38 @@
 # reads first at 1x and the halo second. The independent art review (2026-10-07): white only as glints (CipSoft's
 # pieces keep 2-9% of their inside that bright), the visor band's right half off the outline's black, the visor bar a
 # gradient, the holes with lit lips, no doubled outline where the disc meets the brow.
+# The detail pass (2026-10-07, the owner: "detail matches up to quality of real tibia items"; CipSoft's armor keeps
+# about a quarter of its inside in flat patches, this helm had four fifths): the same shape and parts, the steel drawn
+# as CipSoft draws it, hammered and lit from the top left: a small pale highlight on the dome's upper left, its tones
+# blending into each other instead of bands, the reflected light along the shadowed right edge, the crest a ridge lit
+# on its left and shaded on its right, the brow band's gold lit to the left with each rivet's shadow below it, the face
+# plate one curved plate behind the gold bar (light on its upper left, the holes' lips kept), a glint on the bar.
 rect 0 0 31 31 ..
 map 7 5
 ..........################..........
-......####M2M1M1M1M3M3M4M4####......
-....##M2M1M1M2M2M1M4M3M3M4M4M5##....
-..##M2M1M1M2M2M3M1M4M3M3M4M4M5M5##..
-..##M1M1M2M2M3M3M1M4M3M4M4M5M5M6##..
-##M2M1M2M2M3M3M3M1M4M4M4M4M5M5M6M6##
-##M2M2M2M3M3M3M3M1M4M4M4M5M5M5M6M6##
-##M2M2M3M3M3M3M3M2M4M4M5M5M5M5M6M6##
-##M3M3M3M3M3M4M4M2M5M4M5M5M5M6M6M6##
-##M3M3M4M4M4M4M4M2M5M5M5M5M6M6M6M7##
-##G3G3G1G3G3G1G3G2G4G4G2G4G4G2G5G5##
-##G4G4G5G4G4G5G4G3G5G5G6G5G5G6G6G6##
+......####M2M1M2M1M4M3M4M4####......
+....##M2M1M1M2M2M1M5M3M3M4M4M5##....
+..##M2M1M1M2M2M3M1M5M3M4M4M5M5M6##..
+..##M2M1M2M2M3M3M2M5M4M3M4M5M5M6##..
+##M3M2M2M2M3M2M3M1M5M4M4M5M4M5M6M5##
+##M3M2M3M2M3M3M4M2M5M4M5M4M5M6M5M6##
+##M3M3M2M3M3M4M3M2M6M5M4M5M5M6M6M5##
+##M4M3M3M4M3M4M4M3M6M5M5M5M6M5M6M6##
+##M4M4M3M4M4M4M5M3M6M5M6M5M6M6M6M7##
+##G2G3G1G3G2G1G3G2G3G4G2G4G3G2G4G5##
+##G3G4G5G4G3G5G4G3G4G5G6G5G4G6G5G6##
 ##M4M6M6M6M6M6M6G2G4M6M6M6M6M6M6M6##
 ##M5G2G1G1G2G3M6G2G4M6G3G2G2G3G4M6##
-##M4M6M6M6M6M6M6G2G4M6M6M6M6M6M6M6##
-##M2M2M2M3M3M3M4G3G4M4M4M5M5M5M6M6##
-##M2M2M3M3M3M3M4G3G4M4M5M5M5M5M6M6##
-##M2M3M6M3M6M3M4G3G4M4M5M7M5M7M6M6##
-##M2M3M2M3M2M3M4G3G4M5M5M4M5M4M6M6##
-##M3M3M6M3M6M3M4G3G4M5M5M7M5M7M6M6##
-..##M3M2M3M2M4M4G4G5M5M5M4M6M5M6##..
-....##M3M3M4M4M4G4G5M5M5M6M6M6##....
-......##M4M4M4M5G4G5M5M6M6M6##......
-........##M4M4M5M5M6M6M6M6##........
+##M4M5M5M4M5M5M6G2G4M6M5M6M5M6M6M6##
+##M2M1M2M2M3M3M4G1G4M4M4M5M4M5M6M6##
+##M2M2M3M2M3M3M4G2G4M4M5M4M5M5M6M6##
+##M2M3M7M3M7M3M4G3G4M4M5M7M5M7M6M6##
+##M3M3M2M3M2M4M4G3G4M5M5M4M5M4M6M6##
+##M3M3M7M4M7M4M4G3G5M5M5M7M6M7M6M6##
+..##M3M2M3M2M4M4G4G5M5M5M4M6M4M6##..
+....##M3M4M3M4M5G4G5M5M6M5M6M6##....
+......##M4M4M5M4G4G5M6M5M6M6##......
+........##M4M5M4M5M6M5M6M6##........
 ............##M5M5M6M6##............
 ..............########..............
 end
@@ -39,6 +45,8 @@ end
 # (step 2) where it faces the light to gold (step 4), only where the helm leaves room; white only as a glint on its
 # lit rim; two craters on its lit face
 disc 16 11.5 11.4 G 2 4 behind
+# (the detail pass) the moon's face lit as a ball, its cream blending to gold on the right
+ball 16 11.5 11.4 G 2 4 1 0 0 31 14
 recolor 8 2 12 4 G2 G1
 recolor 5 12 7 16 G2 G3
 px 11 3 G3

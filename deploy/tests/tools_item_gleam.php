@@ -361,6 +361,39 @@ foreach (['noise.gif', 'noise-gd.gif'] as $file) {
 	$check($same, "$file: the LZW table full and cleared ({$ours['clears']} clear codes), read back pixel for pixel by GD and by ours");
 }
 
+// --- in-between tones ("mids", make_items.php's MIDS): two on the metal's ramp, halfway above steps 2 and 3, drawn on
+// the plate; the picture is accepted, and an in-between pixel the band lights becomes the in-between tone a step up
+// (2.5 + 1 = 3.5: the second one) or, where there is none, the step above that place (2.5 + 2 = 4.5: step 5; the
+// second one, 3.5, lit one step or two: step 5, the top)
+$mid2 = 0x384a78;
+$mid3 = 0x5c6c9c;
+$mimg = imagecreatefrompng("$tmp/base.png");
+imagealphablending($mimg, false);
+imagesavealpha($mimg, true);
+foreach ([[8, 8, $mid2], [9, 8, $mid2], [8, 9, $mid2], [20, 10, $mid2], [21, 10, $mid3], [22, 22, $mid3]] as [$x, $y, $c]) {
+	imagesetpixel($mimg, $x, $y, imagecolorallocatealpha($mimg, $c >> 16, ($c >> 8) & 0xff, $c & 0xff, 0));
+}
+imagepng($mimg, "$tmp/mids.png");
+$midSpec = ['base' => 'mids.png', 'ramps' => ['M' => $M, 'G' => $G], 'mids' => ['M' => ['2' => '384a78', '3' => '5c6c9c']],
+	'gleam' => ['M', 'G'], 'mode' => 'pass'];
+file_put_contents("$tmp/mids.json", json_encode($midSpec));
+[$code] = $run("$tmp/mids.json", "$tmp/midsout", "$tmp/mids.gif", 1);
+$want = [$mid2 => [$mid3, (int)hexdec($M[5])], $mid3 => [(int)hexdec($M[5])]];
+$midsOk = $code === 0;
+$seen = [];
+for ($k = 1; $midsOk && is_file("$tmp/midsout/$k.png"); $k++) {
+	$f = $load("$tmp/midsout/$k.png");
+	foreach ([[8, 8, $mid2], [9, 8, $mid2], [8, 9, $mid2], [20, 10, $mid2], [21, 10, $mid3], [22, 22, $mid3]] as [$x, $y, $c]) {
+		$now = $f[$y][$x];
+		if ($now !== $c) {
+			$midsOk = $midsOk && in_array($now, $want[$c], true);
+			$seen[$c][$now] = true;
+		}
+	}
+}
+$check($midsOk && count($seen[$mid2] ?? []) === 2 && count($seen[$mid3] ?? []) === 1,
+	'in-between tones are accepted, and the band lights them to the in-between a step up or the step above');
+
 // --- refusals: a colour in no ramp, and a spec without its ramps
 $bad = $spec;
 $bad['mode'] = 'pass';

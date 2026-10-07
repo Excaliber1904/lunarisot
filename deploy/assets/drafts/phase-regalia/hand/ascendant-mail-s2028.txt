@@ -6,4 +6,9 @@
 recolor 16 0 31 31 M1 M2
 # the crescent's bright end sits at the lower right by design: the steel around it one step darker there
 shade 16 16 31 31 1 M
+# the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
+# so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
+bend 0 0 31 31 M 1 1
+bend 0 0 31 31 P 1 1
+bend 0 0 31 31 G 1 1
 rim M 1 1
