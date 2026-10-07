@@ -1,0 +1,288 @@
+diff --git a/src/database/database.hpp b/src/database/database.hpp
+index 4236ca8..3a51bb4 100644
+--- a/src/database/database.hpp
++++ b/src/database/database.hpp
+@@ -67,6 +67,12 @@ public:
+ 		return static_cast<uint64_t>(mysql_insert_id(handle));
+ 	}
+ 
++	// LunarisOT (k02): the error number of this connection's last statement (0: it went through). Read right after a
++	// failed executeQuery() inside a transaction, whose lock keeps every other thread's statement off the connection
++	unsigned int getLastErrorCode() const {
++		return handle ? mysql_errno(handle) : 0;
++	}
++
+ 	static const char* getClientVersion() {
+ 		return mysql_get_client_info();
+ 	}
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index 7400f6f..daba8d4 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -208,8 +208,10 @@ namespace {
+ 		if (player->getAccountId() != 0) {
+ 			owners.emplace_back(fmt::format("account.{}", player->getAccountId()));
+ 		}
++		// LunarisOT (k02): a key the database refuses is undone alone behind a savepoint and stays to be written; the save
++		// goes on. Thrown here, it failed the player's whole save, the logout's too, until the key was gone (finding (60))
+ 		if (!owners.empty() && !g_kv().saveOwnerKeys(owners, written)) {
+-			throw DatabaseException("[IOLoginData::savePlayer] - Failed to save the player's keys: " + player->getName());
++			g_logger().error("[IOLoginData::savePlayer] - Some of {}'s keys were not saved (the database refused them): the rest of the save goes on, and they are tried again at the next save", player->getName());
+ 		}
+ 	}
+ }
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index b9335c7..22d7ef1 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -274,6 +274,7 @@ bool KVStore::saveKeys(const std::vector<std::string> &keyList) {
+ 
+ bool KVStore::saveOwnerKeys(const std::vector<std::string> &owners, std::vector<SavedChange> &written) {
+ 	std::vector<std::pair<std::string, ValueWrapper>> entries;
++	std::vector<SavedChange> changes;
+ 	{
+ 		std::scoped_lock lock(mutex_);
+ 		for (const auto &owner : owners) {
+@@ -285,12 +286,27 @@ bool KVStore::saveOwnerKeys(const std::vector<std::string> &owners, std::vector<
+ 				// (an evicted key left the list when it was evicted: every key here is in memory)
+ 				if (const auto it = store_.find(key); it != store_.end()) {
+ 					entries.emplace_back(key, it->second.first);
+-					written.push_back({ owner, key, change });
++					changes.push_back({ owner, key, change });
+ 				}
+ 			}
+ 		}
+ 	}
+-	return entries.empty() || saveBatch(entries);
++	if (entries.empty()) {
++		return true;
++	}
++	// LunarisOT (k02): a key the database refuses no longer fails the save: it is undone alone and stays to be written
++	// (only what went in is handed to markSaved)
++	std::vector<bool> wentIn;
++	saveBatchIsolated(entries, wentIn);
++	bool all = true;
++	for (size_t i = 0; i < changes.size(); ++i) {
++		if (wentIn[i]) {
++			written.push_back(std::move(changes[i]));
++		} else {
++			all = false;
++		}
++	}
++	return all;
+ }
+ 
+ void KVStore::markSaved(const std::vector<SavedChange> &written) {
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index 1827d05..eaf32ce 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -130,7 +130,9 @@ public:
+ 	 * @brief LunarisOT (j02): writes the keys of these owners ("player.<guid>", "account.<id>") that changed since they
+ 	 * were last written, now, in the caller's transaction: a player's save, so its items and its keys (boss cooldowns,
+ 	 * quest flags, titles, streaks...) reach the database together; they used to wait for the server save. A removed
+-	 * key's row is deleted. `written` lists them for markSaved() after the commit. False when the database refused them.
++	 * key's row is deleted. `written` lists them for markSaved() after the commit. LunarisOT (k02): a key the database
++	 * refuses is undone alone (saveBatchIsolated) and stays to be written; false when that happened. Any other database
++	 * error throws: the caller's whole transaction is rolled back.
+ 	 */
+ 	bool saveOwnerKeys(const std::vector<std::string> &owners, std::vector<SavedChange> &written);
+ 	// LunarisOT (j02): after the commit of the save that wrote them (a change made since stays to be written)
+@@ -182,6 +184,15 @@ protected:
+ 		}
+ 		return true;
+ 	}
++	/**
++	 * @brief LunarisOT (k02): writes these values in the caller's transaction so that a value the database refuses
++	 * holds back no other: `written[i]` tells whether entry i went in. The database store undoes a refused part behind a
++	 * savepoint (KVSQL), and throws on any other error; this plain version counts them as written only when saveBatch
++	 * wrote every one.
++	 */
++	virtual void saveBatchIsolated(const std::vector<std::pair<std::string, ValueWrapper>> &entries, std::vector<bool> &written) {
++		written.assign(entries.size(), saveBatch(entries));
++	}
+ 
+ private:
+ 	// LunarisOT (j02): changed = false for a value read from the database (nothing to write back)
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index 570a5ea..3e06e38 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -68,9 +68,13 @@ bool KVSQL::save(const std::string &key, const ValueWrapper &value) {
+ 
+ bool KVSQL::saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) {
+ 	// (no transaction of its own: a player's save calls it inside its own)
++	return writeRows(entries, 0, entries.size());
++}
++
++bool KVSQL::writeRows(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last) {
+ 	auto update = dbUpdate();
+-	for (const auto &[key, value] : entries) {
+-		if (!prepareSave(key, value, update)) {
++	for (size_t i = first; i < last; ++i) {
++		if (!prepareSave(entries[i].first, entries[i].second, update)) {
+ 			return false;
+ 		}
+ 	}
+@@ -88,34 +92,121 @@ bool KVSQL::prepareSave(const std::string &key, const ValueWrapper &value, DBIns
+ 		return db.executeQuery(query);
+ 	}
+ 
+-	update.addRow(fmt::format("{}, {}, {}", db.escapeString(key), value.getTimestamp(), db.escapeString(data)));
+-	return true;
++	// LunarisOT (k02): a row too big for one statement was dropped here while the save counted it written
++	return update.addRow(fmt::format("{}, {}, {}", db.escapeString(key), value.getTimestamp(), db.escapeString(data)));
++}
++
++bool KVSQL::isRefusedRowError(unsigned int error) {
++	// what a row's own data causes (strict mode): no other row has it. 0: no statement failed (a value that could not be
++	// serialized, a row too big for one statement)
++	switch (error) {
++		case 0:
++		case 1264: // ER_WARN_DATA_OUT_OF_RANGE
++		case 1265: // WARN_DATA_TRUNCATED
++		case 1267: // ER_CANT_AGGREGATE_2COLLATIONS
++		case 1270: // ER_CANT_AGGREGATE_3COLLATIONS
++		case 1271: // ER_CANT_AGGREGATE_NCOLLATIONS
++		case 1292: // ER_TRUNCATED_WRONG_VALUE
++		case 1300: // ER_INVALID_CHARACTER_STRING
++		case 1366: // ER_TRUNCATED_WRONG_VALUE_FOR_FIELD
++		case 1406: // ER_DATA_TOO_LONG
++			return true;
++		default:
++			return false;
++	}
++}
++
++bool KVSQL::writeBehindSavepoint(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last) {
++	// (inside the caller's transaction, whose lock this thread holds: nothing else runs on the connection meanwhile)
++	if (!db.executeQuery("SAVEPOINT `lunaris_kv`")) {
++		throw DatabaseException("[KVSQL::writeBehindSavepoint] - The keys' savepoint could not be set");
++	}
++	if (writeRows(entries, first, last)) {
++		// (fails when the transaction is gone: a lost connection that reconnected meanwhile ran the statements above
++		// outside it, and the commit would commit nothing; the save fails, its keys stay to be written)
++		if (!db.executeQuery("RELEASE SAVEPOINT `lunaris_kv`")) {
++			throw DatabaseException("[KVSQL::writeBehindSavepoint] - The keys' savepoint is gone (the transaction was lost)");
++		}
++		return true;
++	}
++	// only a key the database refuses is undone alone: any other error (a lost connection, a full disk, a statement
++	// stopped, a deadlock...) fails the whole save, so the items and the keys stay together (j02)
++	if (const auto error = db.getLastErrorCode(); !isRefusedRowError(error)) {
++		throw DatabaseException(fmt::format("[KVSQL::writeBehindSavepoint] - Writing the keys failed (MySQL error {})", error));
++	}
++	// the statements of this part only (a refused statement undoes itself, the ones before it in this part go here)
++	if (!db.executeQuery("ROLLBACK TO SAVEPOINT `lunaris_kv`")) {
++		throw DatabaseException("[KVSQL::writeBehindSavepoint] - The keys the database refused could not be undone");
++	}
++	return false;
++}
++
++void KVSQL::writeHalves(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last, std::vector<bool> &written, size_t &refusedLeft) {
++	if (writeBehindSavepoint(entries, first, last)) {
++		std::fill(written.begin() + static_cast<std::ptrdiff_t>(first), written.begin() + static_cast<std::ptrdiff_t>(last), true);
++		return;
++	}
++	if (last - first == 1) {
++		g_logger().error("[KVSQL] - The database refused the key \"{}\" ({} bytes): it stays in memory and is tried again at the next save", keyForLog(entries[first].first), entries[first].first.size());
++		if (refusedLeft > 0) {
++			--refusedLeft;
++		}
++		return;
++	}
++	// a database that refuses more keys than a save isolates is not split down to every key
++	if (refusedLeft == 0) {
++		g_logger().error("[KVSQL] - {} keys were not saved (the database refused them); they stay in memory and are tried again at the next save", last - first);
++		return;
++	}
++	const auto middle = first + (last - first) / 2;
++	writeHalves(entries, first, middle, written, refusedLeft);
++	writeHalves(entries, middle, last, written, refusedLeft);
++}
++
++void KVSQL::saveBatchIsolated(const std::vector<std::pair<std::string, ValueWrapper>> &entries, std::vector<bool> &written) {
++	written.assign(entries.size(), false);
++	if (entries.empty()) {
++		return;
++	}
++	// each refused key costs about two tries per halving (among a thousand entries about 20), every other key goes in;
++	// past eight, the parts still refused wait for the next save
++	size_t refusedLeft = 8;
++	writeHalves(entries, 0, entries.size(), written, refusedLeft);
+ }
+ 
+ bool KVSQL::saveAll() {
+ 	std::vector<SavedChange> changes;
+-	const bool success = DBTransaction::executeWithinTransaction([this, &changes]() {
++	std::vector<std::pair<std::string, ValueWrapper>> store;
++	std::vector<bool> written;
++	const bool success = DBTransaction::executeWithinTransaction([this, &changes, &store, &written]() {
+ 		// LunarisOT (j02): copied inside the transaction, where the database's lock is held (j01): a player's save writes
+ 		// its own keys in its own transaction (saveOwnerKeys), so whichever of the two commits later copied later and the
+ 		// database ends with the newer values. (Copied before the transaction, an older copy could commit last.)
+-		const auto store = snapshotAll(changes);
+-		auto update = dbUpdate();
+-		if (!std::ranges::all_of(store, [this, &update](const auto &kv) {
+-				const auto &[key, value] = kv;
+-				return prepareSave(key, value, update);
+-			})) {
+-			return false;
+-		}
+-		return update.execute();
++		store = snapshotAll(changes);
++		// LunarisOT (k02): a key the database refuses holds back no other (it stays in memory, tried again next time)
++		saveBatchIsolated(store, written);
++		return true;
+ 	});
+ 
+ 	if (!success) {
+ 		g_logger().error("[{}] Error occurred saving player", __FUNCTION__);
+-	} else {
+-		markSaved(changes);
++		return false;
+ 	}
+ 
+-	return success;
++	// LunarisOT (k02): only the keys that went in are clean now
++	std::unordered_set<std::string_view> refused;
++	for (size_t i = 0; i < store.size(); ++i) {
++		if (!written[i]) {
++			refused.insert(store[i].first);
++		}
++	}
++	if (!refused.empty()) {
++		std::erase_if(changes, [&refused](const SavedChange &change) {
++			return refused.contains(change.key);
++		});
++	}
++	markSaved(changes);
++	return refused.empty();
+ }
+ 
+ DBInsert KVSQL::dbUpdate() {
+diff --git a/src/kv/kv_sql.hpp b/src/kv/kv_sql.hpp
+index dcbbc23..29b3acd 100644
+--- a/src/kv/kv_sql.hpp
++++ b/src/kv/kv_sql.hpp
+@@ -27,8 +27,20 @@ private:
+ 	std::optional<ValueWrapper> load(const std::string &key) override;
+ 	bool save(const std::string &key, const ValueWrapper &value) override;
+ 	bool saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) override;
++	void saveBatchIsolated(const std::vector<std::pair<std::string, ValueWrapper>> &entries, std::vector<bool> &written) override;
+ 	bool prepareSave(const std::string &key, const ValueWrapper &value, DBInsert &update) const;
+ 
++	// LunarisOT (k02): the entries [first, last) in one go
++	bool writeRows(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last);
++	// LunarisOT (k02): whether a failed statement's error comes from a row's own data (the database refuses that key)
++	static bool isRefusedRowError(unsigned int error);
++	// LunarisOT (k02): the entries [first, last) behind the savepoint `lunaris_kv`; a refused key undoes only them, any
++	// other error throws (the whole save fails)
++	bool writeBehindSavepoint(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last);
++	// LunarisOT (k02): writes [first, last); a refused part is split in two until each refused key is alone (at most
++	// `refusedLeft` more of them)
++	void writeHalves(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last, std::vector<bool> &written, size_t &refusedLeft);
++
+ 	DBInsert dbUpdate();
+ 
+ 	Database &db;

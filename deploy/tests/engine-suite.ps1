@@ -23,6 +23,25 @@ $failed = 0
 # Allowed: the [error] lines a test causes on purpose; Exact / AtLeast: how many of them it must cause
 $tests = @(
 	@{ Name = 'k01_kv_key_limits'; Bots = 1; Seconds = 30; Allowed = @("\[KVStore::set\] - Key refused, the database can't hold it"); Exact = 10 },
+	@{ Name = 'k02_kv_savepoint'; Bots = 1; Seconds = 90; AtLeast = 10; Allowed = @(
+			'\[error\] Query: INSERT INTO `kv_store`',
+			'MySQL error \[1406\]: lunaris k02 test: this key is refused',
+			'MySQL error \[1114\]: lunaris k02 test: the table is full',
+			'\[KVSQL\] - The database refused the key',
+			"\[IOLoginData::savePlayer\] - Some of Bot Tester 1's keys were not saved",
+			'Writing the keys failed \(MySQL error 1114\)',
+			'Error occurred saving player',
+			'Failed to save player Bot Tester 1\.',
+			'Failed to save key-value store\.') },
+	@{ Name = 'k02_lost_connection'; Bots = 1; Seconds = 90; Helper = 'k02_kill_slow_insert.php'; AtLeast = 4; Allowed = @(
+			'\[error\] Query: INSERT INTO `kv_store`',
+			'\[error\] Query: RELEASE SAVEPOINT',
+			'MySQL error \[2013\]',
+			'MySQL error \[2006\]',
+			'MySQL error \[1305\]',
+			"The keys' savepoint is gone",
+			'Error occurred saving player',
+			'Failed to save player Bot Tester 1\.') },
 	@{ Name = 'j02_kv_logout_a'; Bots = 1; Seconds = 20 },
 	@{ Name = 'j02_kv_logout_b'; Bots = 0; Seconds = 20 },
 	@{ Name = 'j02_parallel_save'; Bots = 3; Seconds = 30 },
@@ -31,6 +50,11 @@ $tests = @(
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line, then "VERDICT PASS" (Verdict) or this
 # many DONE lines of its own run.ps1 tests (Done); [error] lines as above. A "VERDICT UNDECIDED" (exit 2) is skipped
 $scripts = @(
+	@{ Name = 'k02_crash'; Done = 2; Allowed = @(
+			'\[error\] Query: INSERT INTO `kv_store`',
+			'MySQL error \[1406\]: lunaris k02 test: this key is refused',
+			'\[KVSQL\] - The database refused the key',
+			"\[IOLoginData::savePlayer\] - Some of Bot Tester 1's keys were not saved") },
 	@{ Name = 'j02_crash'; Done = 3 }
 )
 if ($wanted) {
