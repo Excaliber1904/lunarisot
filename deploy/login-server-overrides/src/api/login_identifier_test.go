@@ -1,7 +1,7 @@
 package api
 
 // LunarisOT (Astra review 04, X-02): an e-mail with a character no account has (an accent, an invisible character)
-// never reaches the password check. MariaDB's utf8mb3_general_ci matches "héro@example.com" to "hero@example.com",
+// never reaches the password check. MariaDB's utf8mb3_general_ci matches "h\u00e9ro@example.com" to "hero@example.com",
 // while the limits count the e-mail as typed, so each such variant used to be a new account to the limits and the same
 // account to the check.
 
@@ -21,8 +21,8 @@ func TestLoginNamesOutsideASCIINeverReachTheAccountCheck(t *testing.T) {
 	api := &Api{GrpcConnection: newCountingClient(t, svc), Failures: limiter.NewFailureLimiter()}
 	router := newTestRouter(api)
 
-	variants := []string{"héro@example.com", "héro@example.com", "he​ro@example.com", "hero@exämple.com",
-		"hÉro@example.com", "her o@example.com", "hero @example.com"}
+	variants := []string{"h\u00e9ro@example.com", "he\u0301ro@example.com", "he\u200bro@example.com", "hero@ex\u00e4mple.com",
+		"h\u00c9ro@example.com", "her o@example.com", "hero\u00a0@example.com"}
 	for i, variant := range variants {
 		out := post(router, loginBody(variant, "right-password"), fmt.Sprintf("203.0.113.%d:5000", i+1))
 		assert.Equal(t, float64(serviceerrors.CodeInvalidCredentials), out["errorCode"], "%q is answered as a wrong e-mail or password", variant)
@@ -30,7 +30,7 @@ func TestLoginNamesOutsideASCIINeverReachTheAccountCheck(t *testing.T) {
 	assert.Equal(t, 0, svc.count(), "none reached the account check, where the database would have matched hero@example.com")
 
 	// spaces around it are trimmed, and the account check gets the e-mail the limits count (the same key)
-	out := post(router, loginBody(" hero@example.com ", "right-password"), "198.51.100.4:5000")
+	out := post(router, loginBody(" hero@example.com\u00a0", "right-password"), "198.51.100.4:5000")
 	assert.Nil(t, out["errorCode"], "spaces around the e-mail: it logs in as hero@example.com")
 	out = post(router, loginBody("HERO@example.com", "right-password"), "198.51.100.4:5000")
 	assert.Equal(t, 2, svc.count(), "plain ASCII reaches the check (the database ignores case, as the limits do)")
@@ -38,9 +38,9 @@ func TestLoginNamesOutsideASCIINeverReachTheAccountCheck(t *testing.T) {
 
 	// counted like any failure: the 5th from one address waits
 	for i := 1; i <= 4; i++ {
-		post(router, loginBody("héro@example.com", "x"), "192.0.2.9:5000")
+		post(router, loginBody("h\u00e9ro@example.com", "x"), "192.0.2.9:5000")
 	}
-	out = post(router, loginBody("héro@example.com", "x"), "192.0.2.9:5000")
+	out = post(router, loginBody("h\u00e9ro@example.com", "x"), "192.0.2.9:5000")
 	assert.Equal(t, float64(limiter.CodeTooManyFailures), out["errorCode"])
 
 	// an empty e-mail never reaches the check either (the database would look for an account without one)
@@ -61,8 +61,8 @@ func TestIsLoginName(t *testing.T) {
 		strings.Repeat("a", 243) + "@example.com"} {
 		assert.True(t, isLoginName(ok), "%q", ok)
 	}
-	for _, bad := range []string{"", "héro@example.com", "a b@example.com", "tab\t@example.com", "nul\x00@example.com", "del\x7f@x",
-		"ÿ", strings.Repeat("a", 244) + "@example.com"} {
+	for _, bad := range []string{"", "h\u00e9ro@example.com", "a b@example.com", "tab\t@example.com", "nul\x00@example.com", "del\x7f@x",
+		"\u00ff", strings.Repeat("a", 244) + "@example.com"} {
 		assert.False(t, isLoginName(bad), "%q", bad)
 	}
 }
