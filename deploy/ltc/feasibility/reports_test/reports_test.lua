@@ -16,6 +16,9 @@ LunarisReportsTest = {}
 
 local lines = {}
 local step = 'none'
+-- the run's word (reports-run.ps1 writes it after the step; client chat 3, 2026-10-07): in this session's log and the
+-- problem's words, so each report the run sends carries it and the runner removes them at its end
+local runWord = ''
 
 local function fact(name, value)
 	lines[#lines + 1] = name .. ' ' .. tostring(value)
@@ -120,7 +123,7 @@ local actions = {
 		end, 5000)
 	end,
 	problem = function()
-		sendProblem('The backpack window closed by itself when I opened the depot. (reports-run test)')
+		sendProblem('The backpack window closed by itself when I opened the depot. (reports-run test ' .. runWord .. ')')
 		readNumber(finish)
 	end,
 	offline = function()
@@ -136,7 +139,9 @@ local actions = {
 function LunarisReportsTest.init()
 	local ok, text = pcall(g_resources.readFileContents, '/reports-test-step.txt')
 	step = ok and text:match('^%s*(%a+)') or 'none'
+	runWord = ok and text:match('^%s*%a+%s+(%w+)') or ''
 	fact('step', step)
+	fact('run', runWord)
 	-- at the login screen (where the question comes)
 	waitFor(function()
 		return LunarisScreen and LunarisScreen.showing and LunarisScreen.showing('login')

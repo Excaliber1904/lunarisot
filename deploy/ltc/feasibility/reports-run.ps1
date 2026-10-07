@@ -14,6 +14,9 @@
 #   problem   Report a Problem with the player's words: a number; the server keeps them
 #   crash, offline   Send Report while the address answers nothing: kept on the PC; the next start (none) sends it
 # Crash dumps Windows itself writes for the crashing process (%LOCALAPPDATA%\CrashDumps) are deleted (only its own).
+# The reports this run sends go again at its end (client chat 3, 2026-10-07): each carries the run's word (the test mod
+# logs it, and puts it in the problem's words), and the reports received since the run started that hold it are removed
+# with their index lines, as deep-run's game part does. Reports of other runs stay.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\reports-run.ps1 -Exe C:\ltcb\bin\otclient_gl_x64.exe [-NoBuild]
 param([Parameter(Mandatory = $true)][string]$Exe, [switch]$NoBuild)
 $ErrorActionPreference = 'Stop'
@@ -88,9 +91,27 @@ function Get-Report([string]$id) {
 	return ([IO.File]::ReadAllText($hit.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json)
 }
 function Crash-Files { return @(Get-ChildItem -LiteralPath (Join-Path $writeDir 'crashes') -File -ErrorAction SilentlyContinue) }
+# this run's word: in every report it sends, so they can be told apart from other runs' and removed at the end
+$runStart = Get-Date
+$runWord = -join (1..8 | ForEach-Object { 'abcdefghijkmnopqrstuvwxyz'[(Get-Random -Maximum 25)] })
+function Remove-RunReports {
+	$removed = 0
+	foreach ($json in @(Get-ChildItem -LiteralPath $serverReports -Recurse -Filter 'LR-*.json' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $runStart.AddSeconds(-5) })) {
+		if (-not [IO.File]::ReadAllText($json.FullName).Contains($runWord)) { continue }
+		$id = [IO.Path]::GetFileNameWithoutExtension($json.Name)
+		Get-ChildItem -LiteralPath $json.DirectoryName -Filter "$id*" | Remove-Item -Force
+		foreach ($index in Get-ChildItem -LiteralPath $serverReports -Filter 'index-*.tsv') {
+			$kept = @(Get-Content -LiteralPath $index.FullName | Where-Object { -not $_.Contains($id) })
+			[IO.File]::WriteAllText($index.FullName, $(if ($kept.Count) { ($kept -join "`n") + "`n" } else { '' }), (New-Object Text.UTF8Encoding $false))
+		}
+		$removed++
+	}
+	Write-Host "NOTE this run's reports removed from the login server's folder: $removed"
+	return $removed
+}
 # one start of the client for a step: its facts, exit code and the title of a dialog it showed
 function Invoke-Step([string]$step, [int]$seconds = 90, [switch]$Kill) {
-	[IO.File]::WriteAllText("$client\reports-test-step.txt", $step)
+	[IO.File]::WriteAllText("$client\reports-test-step.txt", "$step $runWord")
 	$results = Join-Path $writeDir 'reports-test-results.txt'
 	if (Test-Path -LiteralPath $results) { Remove-Item -LiteralPath $results -Force }
 	$c = Start-Process -FilePath "$client\LunarisClient.exe" -WorkingDirectory $client -PassThru
@@ -115,6 +136,8 @@ foreach ($old in (Join-Path $writeDir 'crashes'), (Join-Path $writeDir 'reports'
 	if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
 }
 
+$removed = 0
+try {
 # 1. a first start: no question
 $r = Invoke-Step 'none'
 Check ($r.Facts['question'] -eq 'none') "none: no question at a first start ($($r.Facts['question']))"
@@ -199,6 +222,12 @@ $waiting = @(Get-ChildItem -LiteralPath (Join-Path $writeDir 'reports') -Filter 
 $after = @(Get-ChildItem -LiteralPath $serverReports -Recurse -Filter 'LR-*.json' -ErrorAction SilentlyContinue).Count
 Check ($waiting -eq 0 -and $after -eq $before + 1) "offline: sent at the next start (waiting $waiting, on the server $($after - $before) more)"
 Check ($r.Facts['question'] -eq 'none') 'none: no question after a normal close'
+} finally {
+	# (also when a step stopped the run: what it sent goes)
+	$removed = Remove-RunReports
+}
+# the crash, the closed session, the problem and the offline crash: four reports, all gone again
+Check ($removed -eq 4) "the run's own reports are removed at its end ($removed of 4; other runs' stay)"
 
 if ($failed) { Write-Host "reports-run: $failed failed"; exit 1 }
 Write-Host 'reports-run: all passed'
