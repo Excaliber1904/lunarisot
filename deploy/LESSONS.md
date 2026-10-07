@@ -79,6 +79,7 @@ Template:
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
 | L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
 | L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
+| L37 | 2026-10-07 | Boss art, tools | A boss sprite passed our per-frame checks and looked right at 2x, yet stood across two squares, shrank when it turned and changed its lean per direction | `art check` outfit checks (base, mass, walk steps) with tests and mutations; `deploy/BOSS-SPRITES.md` rules; an independent art review before the owner sees a sprite | Closed (nothing shipped) |
 
 ## The lessons
 
@@ -718,3 +719,36 @@ Template:
 - **Sweep:** the login server's other checks on what a client sends: the e-mail's characters (X-02: both clients send
   what the player typed, and the website makes ASCII-only e-mails and names), the body cap (8 KiB, older) and the
   forwarded headers (trusted from loopback only). None depends on a header a client library adds.
+
+### L37: A boss sprite passed our checks and looked right, yet stood across two squares (2026-10-07, boss art)
+
+- **What happened:** Antirra Grayhound's first finished set (ee3f0de8) passed `boss-sprites art check` with 0 warnings
+  and looked right to the S1b chat beside real bosses at 1x and 2x. An independent art review (a reviewer subagent
+  measuring against the lich, Megalomania and Vladrukh) found that it:
+  - stood on a 32-40 px base from x 23 (real tall bosses stand on about 22 px, on their own square, x 39-62);
+  - had profiles 24% smaller than its front;
+  - used four different leans, so her posture jumped when she turned;
+  - had a north walk that hid her only accent for half a step;
+  - had a back view without a head and a blackened staff;
+  - came with an effect that looked like a targeting reticle.
+
+  Nothing had shipped: the owner's overnight limit kept it out of the clients and the server.
+- **Why it got through:** no check of that kind. `art check` measured each frame alone (size, pixel kinds, outline,
+  light), never how a set stands on the grid, keeps its size across directions or steps through a walk. And the look
+  was judged by eye at 2x, which missed what the numbers showed.
+- **Fixed:**
+  - 84e1bd89: the slim second set (her base on her own square, one lean, even 16-frame walks, the outline, the ears,
+    the mark redrawn). It passed a second review.
+  - The check, in the same commit as this lesson: `art check` reports each direction's base, mass and walk steps.
+    It warns when a base reaches into the next square, a direction has under 80% of another's mass, or a walk pauses
+    or lurches (`tools/boss-sprites/art_test.go`; mutation check 50 of 50). It gives the first set 5 warnings and the
+    final set 0.
+- **Prevention:**
+  - the check (the strongest kind);
+  - `deploy/BOSS-SPRITES.md` sections 6-7: stand on your own square, one lean, 16-frame walks, and an independent art
+    review before the owner sees a sprite;
+  - memory custom-creature-looks.
+- **Sweep:**
+  - Antirra's Moon's Mark: an effect, with no base or walk; redrawn after the same review.
+  - S2's Phase Regalia items: 32 x 32 objects, which the outfit checks don't cover.
+  - No other LunarisOT outfit exists yet.

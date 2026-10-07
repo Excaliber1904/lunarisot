@@ -180,7 +180,7 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 | `recover [-client client]` | after an install or uninstall cut off by a crash or a power cut: every file back as it was before that run |
 | `diff <a> <b>` | two appearances files, record by record |
 | `render -assets "<build>;client\assets" -kind -id -out` | every frame on the binding circle's floors, a scene with a citizen for scale, GIFs |
-| `art lean / outline / palette / check` | the clean-up helpers of step 4 |
+| `art lean / outline / palette / check` | the clean-up helpers of step 4; `check` also reports an outfit's base, mass and walk steps per direction and warns when the base reaches into the next square, a direction shrinks under 80% or the walk pauses or lurches (S1b, lesson L37) |
 
 - **What install does, in order:**
   1. refuses a test build without `-allow-test`, takes the lock `assets\lunaris-install.lock` (one install, uninstall
@@ -208,11 +208,12 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 - **Its tests:** `go test ./...` in `tools\boss-sprites` (offline, a few seconds, with the build's environment lines
   above). They cover the sheet format (the alpha-0 rule included), byte-exact fixtures from CipSoft's own records,
   the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
-  rollback above (with real write failures part-way, from read-only files), and the source checks. Run them after any
-  change to the tool.
+  rollback above (with real write failures part-way, from read-only files), the source checks, and `art check`'s
+  outfit checks (`art_test.go`, S1b). Run them after any change to the tool (54 tests on 2026-10-07).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
-  purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07; five tests passed for
-  the wrong reason before they were tightened). Run it after changing a check or its test.
+  purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
+  art check's four (S1b); five tests passed for the wrong reason before they were tightened). Run it after changing a
+  check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).

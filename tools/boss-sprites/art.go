@@ -15,6 +15,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -193,6 +194,7 @@ func checkFrames(dir string) ([]string, int, error) {
 	var lines []string
 	warn := 0
 	all := map[color.NRGBA]bool{}
+	imgs := map[string]*image.NRGBA{}
 	var boxes []box
 	for _, n := range names {
 		f, err := os.Open(n)
@@ -205,6 +207,7 @@ func checkFrames(dir string) ([]string, int, error) {
 			return nil, 0, fmt.Errorf("%s: %w", filepath.Base(n), err)
 		}
 		s := statsOf(filepath.Base(n), img)
+		imgs[filepath.Base(n)] = img
 		for _, c := range paletteOf(img) {
 			all[c] = true
 		}
@@ -236,5 +239,141 @@ func checkFrames(dir string) ([]string, int, error) {
 		}
 		lines = append(lines, fmt.Sprintf("all frames: %d colours, height %d-%d px", len(all), minH, maxH))
 	}
-	return lines, warn, nil
+	ol, ow := outfitChecks(imgs)
+	return append(lines, ol...), warn + ow, nil
+}
+
+var outfitFrameName = regexp.MustCompile(`^(idle|walk)-([nesw])-(\d+)\.png$`)
+
+// massAndBase: the opaque pixel count, and the x range of the lowest 6 drawn rows (where the figure stands)
+func massAndBase(img *image.NRGBA) (n, bx0, bx1 int) {
+	w, h := img.Bounds().Dx(), img.Bounds().Dy()
+	bottom := -1
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			if img.NRGBAAt(x, y).A != 0 {
+				n++
+				bottom = y
+			}
+		}
+	}
+	bx0, bx1 = w, -1
+	for y := max(0, bottom-5); y <= bottom && bottom >= 0; y++ {
+		for x := 0; x < w; x++ {
+			if img.NRGBAAt(x, y).A != 0 {
+				bx0, bx1 = min(bx0, x), max(bx1, x)
+			}
+		}
+	}
+	return n, bx0, bx1
+}
+
+// stepChange: the share (0-100) of the pixels drawn in either frame that differ between them
+func stepChange(a, b *image.NRGBA) int {
+	changed, total := 0, 0
+	for y := 0; y < a.Bounds().Dy(); y++ {
+		for x := 0; x < a.Bounds().Dx(); x++ {
+			ca, cb := a.NRGBAAt(x, y), b.NRGBAAt(x, y)
+			if ca.A == 0 && cb.A == 0 {
+				continue
+			}
+			total++
+			if ca != cb {
+				changed++
+			}
+		}
+	}
+	if total == 0 {
+		return 0
+	}
+	return (100*changed + total/2) / total
+}
+
+// outfitChecks: for an outfit's frames (idle-/walk-<n|e|s|w>-<phase>.png), per direction: where the base stands, the
+// mass, the walk's step changes, with warnings against the measured standard (S1b, 2026-10-07, lesson L37: Antirra's
+// first set passed every per-frame check and failed an independent art review on exactly these three):
+//   - an upright figure stands on its own square (x 32-63 of a 64 x 64 frame; the lich's base x 39-60): a base from
+//     x 30 or further left reaches into the next square (a beast that lies over 2 x 2 squares may ignore it);
+//   - the directions keep one size: the smallest direction's mean mass under 80% of the largest's shrinks it on turning
+//     (real sets 0-17%);
+//   - a walk steps evenly: a step under 10% is a pause, a step over 3 times the smallest a lurch (the lich 38-54%).
+func outfitChecks(imgs map[string]*image.NRGBA) ([]string, int) {
+	type dirData struct {
+		mass, frames, bx0, bx1 int
+		big                    bool
+		walk                   map[int]*image.NRGBA
+	}
+	dirs := map[string]*dirData{}
+	for name, img := range imgs {
+		m := outfitFrameName.FindStringSubmatch(name)
+		if m == nil {
+			continue
+		}
+		d := dirs[m[2]]
+		if d == nil {
+			d = &dirData{bx0: 1 << 30, bx1: -1, walk: map[int]*image.NRGBA{}}
+			dirs[m[2]] = d
+		}
+		n, x0, x1 := massAndBase(img)
+		d.mass += n
+		d.frames++
+		if x1 >= 0 {
+			d.bx0, d.bx1 = min(d.bx0, x0), max(d.bx1, x1)
+		}
+		d.big = d.big || img.Bounds().Dx() == 64
+		if m[1] == "walk" {
+			var p int
+			fmt.Sscanf(m[3], "%d", &p)
+			d.walk[p] = img
+		}
+	}
+	var lines []string
+	warn := 0
+	minMean, maxMean, minDir, maxDir := 1<<30, 0, "", ""
+	for _, dn := range dirNames {
+		d := dirs[dn]
+		if d == nil {
+			continue
+		}
+		mean := d.mass / d.frames
+		if mean < minMean {
+			minMean, minDir = mean, dn
+		}
+		if mean > maxMean {
+			maxMean, maxDir = mean, dn
+		}
+		line := fmt.Sprintf("outfit %s: base x %d-%d, %d px a frame", dn, d.bx0, d.bx1, mean)
+		var w []string
+		if d.big && d.bx1 >= 0 && d.bx0 <= 30 {
+			w = append(w, fmt.Sprintf("the base reaches into the next square (from x %d; an upright boss stands on its own square, x 32-63, the lich x 39-60)", d.bx0))
+		}
+		if n := len(d.walk); n >= 4 {
+			lo, hi, ok := 101, -1, true
+			for p := 0; p < n; p++ {
+				a, b := d.walk[p], d.walk[(p+1)%n]
+				if a == nil || b == nil || a.Bounds() != b.Bounds() {
+					ok = false
+					break
+				}
+				c := stepChange(a, b)
+				lo, hi = min(lo, c), max(hi, c)
+			}
+			if ok {
+				line += fmt.Sprintf(", walk steps %d-%d%%", lo, hi)
+				if lo < 10 || hi > 3*lo {
+					w = append(w, fmt.Sprintf("the walk pauses or lurches (steps %d-%d%%; the lich 38-54%%)", lo, hi))
+				}
+			}
+		}
+		warn += len(w)
+		if len(w) > 0 {
+			line += "  ! " + strings.Join(w, "; ")
+		}
+		lines = append(lines, line)
+	}
+	if len(dirs) > 1 && maxMean > 0 && minMean*5 < maxMean*4 {
+		warn++
+		lines = append(lines, fmt.Sprintf("outfit: %s has %d px a frame, %s %d: it shrinks when it turns (under 80%%; real sets lose 0-17%%)  !", minDir, minMean, maxDir, maxMean))
+	}
+	return lines, warn
 }

@@ -90,6 +90,11 @@ $M = [
   ['M7 the race as CipSoft writes it', 'appearance.go', "\tlook.u(3, 0)\n", "\tlook.u(3, 0)\n\tlook.u(4, 0)\n", 'TestRaceMatchesCipSoftByteForByte'],
   // the command line (M8, R10)
   ['a text flag never takes a flag as its value', 'main.go', "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") {", "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") && false {", 'TestFlagValueThatIsAFlag'],
+  // art check's outfit checks (S1b, lesson L37)
+  ['the base stands on its own square', 'art.go', "if d.big && d.bx1 >= 0 && d.bx0 <= 30 {", "if false && d.big && d.bx1 >= 0 && d.bx0 <= 30 {", 'TestOutfitChecksWarnABaseInTheNextSquare'],
+  ['one size in every direction', 'art.go', "if len(dirs) > 1 && maxMean > 0 && minMean*5 < maxMean*4 {", "if false && len(dirs) > 1 && maxMean > 0 && minMean*5 < maxMean*4 {", 'TestOutfitChecksWarnADirectionThatShrinks'],
+  ['an even walk', 'art.go', "if lo < 10 || hi > 3*lo {", "if false && (lo < 10 || hi > 3*lo) {", 'TestOutfitChecksWarnAWalkThatPauses'],
+  ['checkFrames reports the outfit checks', 'art.go', "\tol, ow := outfitChecks(imgs)\n\treturn append(lines, ol...), warn + ow, nil", "\t_ = imgs\n\treturn lines, warn, nil", 'TestCheckFramesReportsTheOutfitChecks'],
 ];
 
 $bad = 0;
