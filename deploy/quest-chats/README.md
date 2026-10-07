@@ -335,6 +335,7 @@ the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
 | C3 | done | 2026-10-05/06: 7a434848, 879b5a4d, b6ea95eb, d43db88a, 58836c84, 04b656e8, 8547cae6, e8bd0e8c, dbddddc7, 5c1ab393 (the quest built and tested in 10 steps; findings: the tracker row "Findings (C3 Almanac build chat)") |
 | S1 | phases 1-2 done (2026-10-07: the research 19c27522; the pipeline `tools/boss-sprites` 41b5e48a with `deploy/BOSS-SPRITES.md`); phase 3, Antirra's sprite, in S1b ([S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md), started 2026-10-07) | 2026-10-07: 19c27522, 41b5e48a, 9ed5f8e0, cec11bbe |
 | S1b | steps 1-2 done for the owner's OK (2026-10-07 overnight: her sprite, Moon's Mark and card; two art reviews; D-S1.9 to D-S1.13 to confirm); step 3 prepared, not applied ([S1B-STEP3.md](S1B-STEP3.md)): it waits for the owner at the PC | 2026-10-07: ee3f0de8, 7c6161cd, 84e1bd89 |
+| S1c | Antirra Grayhound into the game: the owner's review, then S1b's prepared step 3, the check in both clients, the Standard Client login check | [S1C-ANTIRRA-INTO-GAME.md](S1C-ANTIRRA-INTO-GAME.md) | B | extra (max for the login check) | heavy | 3-5 h |
 | C4 | doing: steps 1-3 done (2026-10-07: the numbers, the perks, the drop; three adversarial reviews); step 4 waits for S2's ids, step 6's part 2 for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d (tracker row "Findings (C4 Phase Regalia chat)") |
 | S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start) | |
 | M1 | todo | |
