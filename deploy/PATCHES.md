@@ -391,9 +391,11 @@ The Resting Areas' datapack half (owner D45; D83 (1) "in this chat" and (3) day 
 
 Engine chat K's fixes (the `k` series and three ports of Canary's own fixes, 2026-10-07; prompt
 `deploy/ENGINE-BETA-LINUX-CHAT-PROMPT.md`; D65). The ports (`00-`) apply first, by their names; the `k` diffs after
-engine chat J's (`j`). Their tests are in `deploy/tests/` (`k0*`, `up4080_respawn`) and run with engine chat J's
-key-value tests in `deploy/tests/engine-suite.ps1` (server 2; with `-WithRestarts` also the tests that stop, kill or
-restart server 2).
+engine chat J's (`j`). Their tests are in `deploy/tests/` (`k0*`, `up4080_respawn`, `x01_password_log`) and run with
+engine chat J's key-value tests in `deploy/tests/engine-suite.ps1` (server 2; with `-WithRestarts` also the tests that
+stop, kill or restart server 2). Astra 04's X-01 (a stored password hash in the log) was already fixed by
+`00-upstream-4143` (above); `x01_password_log.ps1` (server 2 switched to password mode and back) now checks it in every
+run of the suite: PASS on the new build; Canary's own 3.6.1 release fails it (the stored hash is in its log).
 
 | Fix (`deploy/canary/fixes/`) | Change |
 |---|---|

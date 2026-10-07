@@ -70,6 +70,7 @@ $scripts = @(
 			'\[KVSQL\] - The database refused the key',
 			"\[IOLoginData::savePlayer\] - Some of Bot Tester 1's keys were not saved") },
 	@{ Name = 'k05_status_record'; Verdict = $true },
+	@{ Name = 'x01_password_log'; Verdict = $true },
 	@{ Name = 'j02_crash'; Done = 3 }
 )
 if ($wanted) {
