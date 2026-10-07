@@ -21,3 +21,20 @@ Raw files: `canary-compare.json`, `otc-compare.json`, `canary-log-files.txt`, `o
 `canary-summary.txt`, `otc-summary.txt`, `canary-filestate.txt`, `canary-mergecheck.txt`,
 `canary-conflictcheck.txt`, `canary-overlaps.txt`, `our-overrides.txt`, `diffs-*.txt`, `bodies-cpp.txt`,
 `otc-diffs-small.txt`.
+
+## 2026-10-07 (engine chat K)
+
+- Canary main still at `04b83b51` (the GitHub API on 2026-10-07 at 17:07 UTC: no newer commit, no release since
+  v3.6.1). OTClient not checked here (the client chats' area).
+- Ported into our engine build (`deploy/canary/fixes/00-upstream-<number>.diff`, PATCHES "Engine chat K's fixes"):
+  #4080 (the spawns' delayed steps hold a weak owner and a generation; upstream's src lines, without main's dispatcher
+  lane), #4098 (the spectator cache emptied at shutdown, as it is), #4134 (nothing written to a closed socket, write
+  warnings rate-limited; its diagnostics left out). With the ports of 2026-10-03/04 (#4010, #4058, #4117, #4118,
+  #4120, #4133, #4143) every HIGH and medium engine fix of `canary-v3.6.1-to-main.md` is in, except the performance
+  rewrite #4023/#4030 (no fix; the biggest risk; it comes with a move to main). Not ported, low: #4049 (GM speed),
+  #4056 (an effect source byte for newer clients, the monk's virtue at login), #4072 (a crash only for monster spells
+  with non-damage conditions: ours have none), #4073 (a protocol release retried; it matters with main's dispatcher),
+  #4124 (thread names).
+- The watch list on 2026-10-07: #4126, #4127, #4102 and #4142 still open (#4142 updated that day); new since the
+  2026-10-01 list and not read: #4146 (the reward wall), #4147 (a Bestiary race id: our Bestiary counts per race id,
+  j03, so look at it in the next round).
