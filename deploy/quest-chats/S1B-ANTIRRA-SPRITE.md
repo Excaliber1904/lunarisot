@@ -21,7 +21,7 @@ phase 3; the S1 chat finishes the records of phases 1-2 and then ends. Everythin
 **To start the chat, paste this** (Opus 5.5, extra effort):
 
 ```text
-You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S1B-ANTIRRA-SPRITE.md in full and follow it exactly: everything below the "---" line is your prompt. You take over S1's phase 3, Antirra Grayhound's sprite, from the S1 chat. Start with its "At the start" section (my open to-dos, ListAgents, the reading list), then make the PixelLab drafts I already approved (up to 60 generations) and work through the steps in order. I'm asleep and approve in advance: at each 🛑 take your recommended option, record it as "to confirm", and keep to the file's overnight limit. Quality over speed: she must look like a real Tibia boss while being clearly ours.
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S1B-ANTIRRA-SPRITE.md in full and follow it exactly: everything below the "---" line is your prompt. You take over S1's phase 3, Antirra Grayhound's sprite, from the S1 chat. Start with its "At the start" section (my open to-dos, ListAgents, the reading list), then make the PixelLab drafts I already approved (up to 60 generations) and work through the steps in order. I'm going to sleep as soon as I start this chat and won't be around to approve anything: I approve in advance. At each 🛑 make your best educated recommendation and go with it, record it as "to confirm" for me to check in the morning, and keep to the file's overnight limit. Quality over speed: she must look like a real Tibia boss while being clearly ours.
 ```
 
 ---
