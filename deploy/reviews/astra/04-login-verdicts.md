@@ -62,6 +62,23 @@ Severity is ours, on the brief's scale; Astra's is in brackets.
 | B-07 | Lifecycle regressions | **Quick win**, with the fixes | `login-session-check.php:104` expects the old message: already recorded by the Astra 03 chat (tracker, its round-2 findings, item 2) | **Done:** the stale check fixed; new tests per fix (two rotations then the first token; a session insert held while the device ends; overlapping attempts; a stalled read), all in `deploy/tests/login-suite.ps1` with the Go tests. The forget race is client chat 2's. "An online player's name with a wrong session" is already `gamekey-check.php` (f01) | 983006bb |
 | B-08 | Refuse the public OTServ game key | **Already done** | `install.sh:371-389` refuses the OTServ modulus, and any key other than the one the clients were built with. `build-ltc.ps1` stops a build for another address without our key; `patch-standard-client.ps1` | None: an engine check would add nothing the installer doesn't (D65) | |
 
+## Handover for round 2 (Astra's answer: `04-login-r2.md`, saved 3b4b15de)
+
+Round 2 goes to a new verify chat (the owner, 2026-10-07). What it can take from round 1:
+
+- **The owner already answered Astra's question 1 (A-08): D94**, "Keep a 24-hour mark": a forgotten device keeps a
+  hidden mark for 24 hours, so an old token is still caught as a copy; Forget This Device logs nothing else out.
+- **Two findings are already in the tracker** (Phase 5, "Findings (Astra 04 verify chat)"): A-09 is item (12), the
+  password pages ignoring a failed revocation; A-11 is item (6), a session that fails after the token's commit (the
+  full fix there: the session inside the token's transaction, which also changes A-02's check).
+- **Astra's question 2:** put `website/system/libs/pot/OTS_Account.php` (`save()`, `logAction()`) in the next extra zip.
+- **8088:** client chat 3 runs Lunaris Client login tests through it; message it before any restart. An install ends
+  with a real Lunaris Client login (lesson L36: `deploy\ltc\feasibility\deep-run.ps1 -Part login`, agreed with the
+  client chat), the exe before kept beside it for a rollback.
+- **Tests to build on:** `deploy/tests/p5_astra04.php` (a second connection holds a step while a revocation lands),
+  `deploy/tests/p5_game_logins.php` (a held lock on the devices; one run at a time), the Go tests in
+  `deploy/login-server-overrides/src`; runner `deploy/tests/login-suite.ps1`.
+
 ## B-01: the recommended way off SHA-1
 
 1. **The engine needs nothing.** In session mode it never checks a password. Its own Argon2 format (`argon.cpp`:
