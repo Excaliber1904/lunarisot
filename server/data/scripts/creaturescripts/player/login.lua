@@ -9,7 +9,12 @@ function playerLoginGlobal.onLogin(player)
 	local loginStr
 	if player:getLastLoginSaved() == 0 then
 		loginStr = "Please choose your outfit."
-		player:sendOutfitWindow()
+		-- TibiaOT: a player's first login opens our welcome first and Customise Character when it is closed
+		-- (tibiaot_welcome.lua); a staff character, which gets no welcome, gets the outfit window here, as before (and
+		-- so does everyone when the welcome's script is not loaded, or an older one is)
+		if not (TibiaOTWelcome and TibiaOTWelcome.takesOutfitWindow and TibiaOTWelcome.takesOutfitWindow(player)) then
+			player:sendOutfitWindow()
+		end
 		local startStreakLevel = configManager.getNumber(configKeys.START_STREAK_LEVEL)
 		if startStreakLevel > 0 then
 			player:setStreakLevel(startStreakLevel)

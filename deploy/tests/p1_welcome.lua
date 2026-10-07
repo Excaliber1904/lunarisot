@@ -3,6 +3,7 @@
 -- buttons that open the rates and the commands; plus a reminder line in the chat log. Later logins get nothing. The
 -- website's Sample characters (copied into every new character) hold nothing but their store inbox, so new
 -- characters get exactly one set of starting gear (from send_first_items.lua). Needs 1 bot (level 20, Thais).
+--   run.ps1 -Bots 1 -Seconds 20 p1_welcome
 return function(t)
 	local bot = Player("Bot Tester 1")
 	if not t.check(bot ~= nil, "Bot Tester 1 is online") then
@@ -35,10 +36,23 @@ return function(t)
 	for _, b in ipairs(window.buttons) do
 		t.check(#b.name <= 9, "button label fits (the client cuts after about 9 letters): " .. b.name)
 	end
-	local dialogs = {}
+	-- (client chat 2, 2026-10-07: every button now also opens Customise Character and ends the welcome's KV mark; both
+	-- stay in the stand-in, so Bot Tester 1 gets no outfit window and keeps no mark)
+	local fakeKv = {
+		scoped = function()
+			return { get = function() return nil end, set = function() return true end, remove = function() return true end }
+		end,
+	}
+	local dialogs, outfits = {}, 0
 	local fake = setmetatable({
 		showTextDialog = function(_, _, dialogText)
 			dialogs[#dialogs + 1] = dialogText
+		end,
+		sendOutfitWindow = function()
+			outfits = outfits + 1
+		end,
+		kv = function()
+			return fakeKv
 		end,
 	}, { __index = function(_, key)
 		return function(_, ...)
@@ -47,7 +61,8 @@ return function(t)
 	end })
 	window.buttons[2].callback(fake)
 	window.buttons[3].callback(fake)
-	t.check(#dialogs == 2 and dialogs[1]:find("Rates and Rules", 1, true) ~= nil and dialogs[2]:find("Player Commands", 1, true) ~= nil, "the buttons open !serverinfo and !commands")
+	t.check(#dialogs == 2 and dialogs[1]:find("Rates and Rules", 1, true) ~= nil and dialogs[2]:find("Player Commands", 1, true) ~= nil and outfits == 2,
+		"the buttons open !serverinfo and !commands, each with Customise Character (" .. outfits .. ")")
 	t.check(TibiaOTWelcome.reminder():find("!serverinfo", 1, true) ~= nil, "chat reminder: " .. TibiaOTWelcome.reminder())
 
 	local event = t.capture("data/scripts/creaturescripts/player/tibiaot_welcome.lua")[1]
@@ -61,6 +76,9 @@ return function(t)
 				return { getAccess = function()
 					return access
 				end }
+			end,
+			kv = function()
+				return fakeKv
 			end,
 			sendTextMessage = function() end,
 			getId = function()

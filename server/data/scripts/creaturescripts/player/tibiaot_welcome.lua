@@ -74,25 +74,68 @@ function TibiaOTWelcome.message(player)
 	return table.concat(lines, "\n")
 end
 
+-- The welcome comes first, then Customise Character (the owner, 2026-10-06: "do welcome first"; client chat 2). Every
+-- button closes the welcome and opens the outfit window; "Rates" and "Help" show their text on top of it, to read
+-- first. Enter is "Let's go!", and Escape too in the Standard Client (the Lunaris Client gives Escape to the last
+-- button, "Help", when Enter has the same one). Until a button is pressed the character keeps a mark (its KV, saved
+-- with it): a player who logs out with the welcome still open gets it again at the next login, and Customise Character
+-- after it (Canary opens the outfit window only at the very first login). A staff character gets no welcome:
+-- login.lua opens its outfit window at once, as before.
+TibiaOTWelcome.KV_SCOPE = "lunaris-welcome"
+
+function TibiaOTWelcome.pending(player)
+	return player:kv():scoped(TibiaOTWelcome.KV_SCOPE):get("pending") == true
+end
+
+-- whether a first login's outfit window waits for the welcome (login.lua asks)
+function TibiaOTWelcome.takesOutfitWindow(player)
+	return player:getLastLoginSaved() == 0 and not player:getGroup():getAccess()
+end
+
+-- the welcome is done: Customise Character, once
+function TibiaOTWelcome.finish(player)
+	player:kv():scoped(TibiaOTWelcome.KV_SCOPE):remove("pending")
+	player:sendOutfitWindow()
+end
+
 function TibiaOTWelcome.window(player)
 	local window = ModalWindow({
 		title = "Welcome to " .. SERVER_NAME,
 		message = TibiaOTWelcome.message(player),
 	})
+	window.tibiaotWelcome = true -- (found again in the ModalWindows helper's list: TibiaOTWelcome.show)
 	window:addButton("Let's go!", function(p)
+		TibiaOTWelcome.finish(p)
 		return true
 	end)
 	window:addButton("Rates", function(p)
+		TibiaOTWelcome.finish(p)
 		p:showTextDialog(34266, TibiaOTServerInfoText(p))
 		return true
 	end)
 	window:addButton("Help", function(p)
+		TibiaOTWelcome.finish(p)
 		p:showTextDialog(639, TibiaOTCommandsText(p))
 		return true
 	end)
 	window:setDefaultEnterButton(1)
 	window:setDefaultEscapeButton(1)
 	return window
+end
+
+-- sends the welcome. The ModalWindows helper keeps every window it sent until it is answered, by the player's id, which
+-- stays the same from one session to the next: a welcome of an earlier session that was never answered goes, so there
+-- is one at most
+function TibiaOTWelcome.show(player)
+	local open = ModalWindows and ModalWindows[player:getId()]
+	if open then
+		for id, window in pairs(open) do
+			if type(window) == "table" and window.tibiaotWelcome then
+				open[id] = nil
+			end
+		end
+	end
+	TibiaOTWelcome.window(player):sendToPlayer(player)
 end
 
 -- the line left in the chat log (Server Log) for later
@@ -110,18 +153,40 @@ end
 
 local welcome = CreatureEvent("TibiaOTWelcome")
 
+-- the welcome's timer by player id: a relog within the second stops the first one (it would find the new session, which
+-- starts its own); each entry goes when its timer runs
+local welcomeEvents = {}
+
 function welcome.onLogin(player)
-	if player:getLastLoginSaved() ~= 0 or player:getGroup():getAccess() then
+	if player:getGroup():getAccess() then
 		return true
 	end
-	player:sendTextMessage(MESSAGE_LOGIN, TibiaOTWelcome.reminder())
-	-- after the outfit window login.lua opens on a first login
-	addEvent(function(playerId)
-		local p = Player(playerId)
-		if p then
-			TibiaOTWelcome.window(p):sendToPlayer(p)
+	local first = player:getLastLoginSaved() == 0
+	if not first and not TibiaOTWelcome.pending(player) then
+		return true
+	end
+	if first then
+		player:kv():scoped(TibiaOTWelcome.KV_SCOPE):set("pending", true)
+		player:sendTextMessage(MESSAGE_LOGIN, TibiaOTWelcome.reminder())
+	end
+	-- (a moment after the login, with the game screen up; the outfit window follows the welcome, TibiaOTWelcome.finish;
+	-- a welcome that fails still lets the player choose an outfit)
+	local playerId = player:getId()
+	if welcomeEvents[playerId] then
+		stopEvent(welcomeEvents[playerId])
+	end
+	welcomeEvents[playerId] = addEvent(function(id)
+		welcomeEvents[id] = nil
+		local p = Player(id)
+		if not p then
+			return
 		end
-	end, 3000, player:getId())
+		local ok, err = pcall(TibiaOTWelcome.show, p)
+		if not ok then
+			logger.error("[TibiaOTWelcome] the welcome could not be shown to {}: {}", p:getName(), tostring(err))
+			TibiaOTWelcome.finish(p)
+		end
+	end, 1000, playerId)
 	return true
 end
 

@@ -128,32 +128,10 @@ T.add(function()
 end)
 T.addShot('g1-in-game')
 
--- 9b. a new character's first login: the server's welcome (a dialog with the keys) over Customise Character. A player
--- presses Enter on the welcome, then closes Customise Character with Cancel
-T.add(function()
-	local dialog = rootWidget:recursiveGetChildById('modalDialog')
-	if not dialog or not dialog:isVisible() then
-		T.log('NOTE no welcome at this login')
-		T.nextStep()
-		return
-	end
-	T.finding('a new character\'s first login opens two windows at once: the welcome over Customise Character')
-	T.act('key', 'enter', function()
-		local d = rootWidget:recursiveGetChildById('modalDialog')
-		return not (d and d:isVisible())
-	end, 5, 'Enter closes the welcome ("Let\'s go!")')
-end)
-T.add(function()
-	local title = T.findIn and T.findIn(rootWidget, function(w) return w.getText and w:getText() == 'Customise Character' end)
-	local window = title and title:getParent()
-	local cancel = window and T.byText(window, 'Cancel')
-	if not cancel then
-		T.log('NOTE no Customise Character window at this login')
-		T.nextStep()
-		return
-	end
-	T.act('click', T.middle(cancel), function() return not window:isVisible() or window:isDestroyed() end, 5, 'Cancel closes Customise Character')
-end)
+-- 9b. a new character's first login: the server's welcome (a dialog with the keys) comes first and alone; Enter on it
+-- ("Let's go!") opens Customise Character, which a player closes with Cancel. Before (client chat 2 fixed it,
+-- 2026-10-07; deploy/tests/first_login_order.lua) both came at once, the welcome over Customise Character
+T.addFirstLoginSteps(true)
 
 -- 10. the keys go to the console at once; Local Chat
 T.add(function()
