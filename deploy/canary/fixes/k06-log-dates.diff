@@ -1,0 +1,18 @@
+diff --git a/src/lib/logging/log_with_spd_log.cpp b/src/lib/logging/log_with_spd_log.cpp
+index dd608e3..275d4cc 100644
+--- a/src/lib/logging/log_with_spd_log.cpp
++++ b/src/lib/logging/log_with_spd_log.cpp
+@@ -12,10 +12,11 @@
+ 
+ LogWithSpdLog::LogWithSpdLog() {
+ 	setLevel("info");
+-	spdlog::set_pattern("[%Y-%d-%m %H:%M:%S.%e] [%^%l%$] %v ");
++	// LunarisOT (k06): year-month-day (upstream wrote "%Y-%d-%m": 6 October read "2026-06-10")
++	spdlog::set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%^%l%$] %v ");
+ 
+ #ifdef DEBUG_LOG
+-	spdlog::set_pattern("[%Y-%d-%m %H:%M:%S.%e] [thread %t] [%^%l%$] %v ");
++	spdlog::set_pattern("[%Y-%m-%d %H:%M:%S.%e] [thread %t] [%^%l%$] %v ");
+ #endif
+ }
+ 

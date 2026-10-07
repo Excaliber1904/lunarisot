@@ -62,6 +62,8 @@ $tests = @(
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line, then "VERDICT PASS" (Verdict) or this
 # many DONE lines of its own run.ps1 tests (Done); [error] lines as above. A "VERDICT UNDECIDED" (exit 2) is skipped
 $scripts = @(
+	# (it can't tell on a day equal to its month: UNDECIDED)
+	@{ Name = 'k06_log_dates'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
 	@{ Name = 'k02_crash'; Done = 2; Allowed = @(
 			'\[error\] Query: INSERT INTO `kv_store`',
 			'MySQL error \[1406\]: lunaris k02 test: this key is refused',
