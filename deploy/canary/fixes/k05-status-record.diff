@@ -1,0 +1,103 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 5cc0180..cecbb5b 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -9351,6 +9351,21 @@ void Game::checkPlayersRecord() {
+ 		}
+ 		updatePlayersRecord();
+ 	}
++	// LunarisOT (k05)
++	checkStatusPlayersRecord(getPlayerStats().filteredOnlinePlayers);
++}
++
++void Game::checkStatusPlayersRecord(uint32_t playersOnline) {
++	// LunarisOT (k05): the status port's own record, of the count it reports online (getPlayerStats: connected, active in
++	// the last 15 minutes, at most 4 per address: otservlist's rules). It reported the record of every character
++	// (players_record: idle ones, a fifth from one address, a load test's bots), a peak its online count could never
++	// reach, and otservlist bans a server whose record is false. players_record stays as it was, for the website and
++	// the in-game record message, beside their own count of every character
++	if (playersOnline > statusPlayersRecord) {
++		statusPlayersRecord = playersOnline;
++		// (a record stored meanwhile is never lowered)
++		Database::getInstance().executeQuery(fmt::format("INSERT INTO `server_config` (`config`, `value`) VALUES ('lunaris_status_record', '{0}') ON DUPLICATE KEY UPDATE `value` = GREATEST(CAST(`value` AS UNSIGNED), {0})", statusPlayersRecord));
++	}
+ }
+ 
+ void Game::updatePlayersRecord() const {
+@@ -9370,6 +9385,10 @@ void Game::loadPlayersRecord() {
+ 	} else {
+ 		db.executeQuery("INSERT INTO `server_config` (`config`, `value`) VALUES ('players_record', '0')");
+ 	}
++	// LunarisOT (k05): the status port's record (its row is made at its first record)
++	if (const auto statusResult = db.storeQuery("SELECT `value` FROM `server_config` WHERE `config` = 'lunaris_status_record'")) {
++		statusPlayersRecord = statusResult->getNumber<uint32_t>("value");
++	}
+ }
+ 
+ void Game::playerInviteToParty(uint32_t playerId, uint32_t invitedId) {
+diff --git a/src/game/game.hpp b/src/game/game.hpp
+index 0160d3c..7529f35 100644
+--- a/src/game/game.hpp
++++ b/src/game/game.hpp
+@@ -196,6 +196,10 @@ public:
+ 	uint32_t getPlayersRecord() const {
+ 		return playersRecord;
+ 	}
++	// LunarisOT (k05): the status port's record, of the players it counts online (checkStatusPlayersRecord)
++	uint32_t getStatusPlayersRecord() const {
++		return statusPlayersRecord;
++	}
+ 
+ 	void addItemsClassification(ItemClassification* itemsClassification) {
+ 		itemsClassifications.push_back(itemsClassification);
+@@ -245,6 +249,8 @@ public:
+ 
+ 	void loadPlayersRecord();
+ 	void checkPlayersRecord();
++	// LunarisOT (k05): raises the status port's record to this count of players online (stored, never lowered)
++	void checkStatusPlayersRecord(uint32_t playersOnline);
+ 
+ 	void sendSingleSoundEffect(const Position &pos, SoundEffect_t soundId, const std::shared_ptr<Creature> &actor = nullptr);
+ 	void sendDoubleSoundEffect(const Position &pos, SoundEffect_t mainSoundEffect, SoundEffect_t secondarySoundEffect, const std::shared_ptr<Creature> &actor = nullptr);
+@@ -898,6 +904,7 @@ private:
+ 
+ 	void updatePlayersRecord() const;
+ 	uint32_t playersRecord = 0;
++	uint32_t statusPlayersRecord = 0; // LunarisOT (k05)
+ 
+ 	std::string motdHash;
+ 	uint32_t motdNum = 0;
+diff --git a/src/server/network/protocol/protocolstatus.cpp b/src/server/network/protocol/protocolstatus.cpp
+index 486c44b..3b38b65 100644
+--- a/src/server/network/protocol/protocolstatus.cpp
++++ b/src/server/network/protocol/protocolstatus.cpp
+@@ -107,10 +107,13 @@ void ProtocolStatus::sendStatusString() {
+ 
+ 	pugi::xml_node players = tsqp.append_child("players");
+ 	const auto playerStats = g_game().getPlayerStats();
++	// LunarisOT (k05): the peak is the record of this same count (players_record counts every character), raised here
++	// too: a character reconnecting or an idle one acting again raises the count without a login
++	g_game().checkStatusPlayersRecord(playerStats.filteredOnlinePlayers);
+ 	players.append_attribute("online") = std::to_string(playerStats.filteredOnlinePlayers).c_str();
+ 	players.append_attribute("unique") = std::to_string(playerStats.totalUniqueIPs).c_str();
+ 	players.append_attribute("max") = std::to_string(g_configManager().getNumber(MAX_PLAYERS)).c_str();
+-	players.append_attribute("peak") = std::to_string(g_game().getPlayersRecord()).c_str();
++	players.append_attribute("peak") = std::to_string(g_game().getStatusPlayersRecord()).c_str();
+ 
+ 	pugi::xml_node monsters = tsqp.append_child("monsters");
+ 	monsters.append_attribute("total") = std::to_string(g_game().getMonstersOnline()).c_str();
+@@ -172,9 +175,12 @@ void ProtocolStatus::sendInfo(uint16_t requestedInfo, const std::string &charact
+ 
+ 	if (requestedInfo & REQUEST_PLAYERS_INFO) {
+ 		output->addByte(0x20);
+-		output->add<uint32_t>(g_game().getPlayerStats().filteredOnlinePlayers);
++		// LunarisOT (k05): online and its own record, as sendStatusString
++		const auto playersOnline = g_game().getPlayerStats().filteredOnlinePlayers;
++		g_game().checkStatusPlayersRecord(playersOnline);
++		output->add<uint32_t>(playersOnline);
+ 		output->add<uint32_t>(g_configManager().getNumber(MAX_PLAYERS));
+-		output->add<uint32_t>(g_game().getPlayersRecord());
++		output->add<uint32_t>(g_game().getStatusPlayersRecord());
+ 	}
+ 
+ 	if (requestedInfo & REQUEST_MAP_INFO) {

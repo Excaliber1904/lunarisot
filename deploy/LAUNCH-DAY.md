@@ -176,6 +176,8 @@ The stress test ends at the 06:00 save. Then every character except staff is del
 
   -- W9 The players-online record starts again (the server lists show it).
   UPDATE server_config SET value = '0' WHERE config = 'players_record';
+  -- (and the status port's own record, our engine's k05: it counts only the players the status port reports)
+  UPDATE server_config SET value = '0' WHERE config = 'lunaris_status_record';
 
   -- W10 Test payments (none should exist on the VPS: the public site never runs in sandbox mode).
   DELETE FROM lunaris_founders WHERE payment_id IN (SELECT id FROM lunaris_payments WHERE sandbox = 1);
