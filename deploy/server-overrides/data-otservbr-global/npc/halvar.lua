@@ -75,6 +75,13 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	local arenaId = player:getStorageValue(Storage.Quest.U8_0.BarbarianArena.Arena)
 	if MsgContains(message, "fight") or MsgContains(message, "pit") or MsgContains(message, "challenge") or MsgContains(message, "arena") then
+		-- LunarisOT (P0-D): only honorary barbarians fight here (TibiaWiki "Halvar", "Svargrond Arena": "He'll only let you
+		-- enter the arena if you completed the barbarian test"); the line is ours (no source records his refusal)
+		if player:getStorageValue(Storage.Quest.U8_0.BarbarianTest.Questline) < 8 then
+			npcHandler:say("Only those who passed the barbarian test may fight in our arena. Ask our jarl Sven about it.", npc, creature)
+			npcHandler:setTopic(playerId, 0)
+			return true
+		end
 		if player:getStorageValue(Storage.Quest.U8_0.BarbarianArena.PitDoor) == 1 then
 			npcHandler:say("You already paid the fee, go and fight!", npc, creature)
 			return true

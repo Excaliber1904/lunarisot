@@ -1,0 +1,7 @@
+Sources of this folder (P0-D the Barbarian Test, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcript, copied unchanged (only the Markdown line-end spaces removed), from
+github.com/s2ward/tibia (main, HEAD 8824eb38 on 2026-10-07):
+  data/npcs/text/Svargrond/Sven.txt              -> Sven.txt       (blob e200a134)
+
+Recorded after the Barbarian Test (its note says so): the quest's own lines are TibiaWiki's (the spoiler's transcripts).
