@@ -45,11 +45,11 @@ Template:
 |---|---|---|---|---|---|
 | L01 | 2026-10-06 | Lua, database | Async writes landed out of order (Moon Hunts totals, the economy snapshot) | Rule (CLAUDE.md 3); reverse-order stand-in test; memory | Moon Hunts fixed by C3; economy open |
 | L02 | 2026-10-05 | Website | A page wrote a whole row back: old bank gold returned | Write only changed columns; row fingerprint; race test | Closed |
-| L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed |
+| L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
 | L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests) |
-| L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed |
+| L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
 | L10 | 2026-10-05 | Diagnosis | A "bug" read from the code was wrong (config reload) | Prove a bug with a test before fixing it | Closed |
@@ -75,6 +75,10 @@ Template:
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 | L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)) |
+| L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget) |
+| L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
+| L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
+| L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
 
 ## The lessons
 
@@ -129,6 +133,9 @@ Template:
   once.
 - **Fixed:** the commits above, each with a race test (`deploy/tests/p5_astra03_r2.php`, `_r3.php`).
 - **Prevention:** a conditional UPDATE and its row count, or `GET_LOCK` (`CLAUDE.md` section 3).
+- **Seen again** (2026-10-07, in memory): the login server's failed-login limiter checked finished failures, then
+  counted after the password check, so overlapping attempts all passed (Astra 04 A-03; 20a0ae57: each attempt holds
+  room until counted). The rule covers counters in memory too (lesson L34).
 
 ### L04: A balance written as an absolute value (2026-10-05, engine and money)
 
@@ -201,6 +208,13 @@ Template:
 - **Fixed:** the account was restored at once; cleanups run in shutdown functions.
 - **Prevention:** `CLAUDE.md` section 4 and memory `tibiaot-project-basics`: never pipe a test into
   `Select-Object -First`; capture the whole output, then filter.
+- **Seen again** (2026-10-07, the Astra 04 verify chat): I piped `p5_game_logins.php` into `Select-Object -First 30` to
+  read its first lines. The process died before its shutdown function, so its seeded rows stayed on Bot Tester 2's
+  account (one step later it would have left Bot Tester 3's password changed); the next run counted them, 3 false
+  failures, and the 2 rows were removed. The rule was known and still broken, and a shutdown function can't run in a
+  killed process. Strengthened: the test writes down what it changes before it changes it (row ids, the password
+  step), and the next run puts a stopped run's changes back first (e2f76edd; proven with a run killed after Change
+  Password). Proposed for every test that changes shared state.
 
 ### L08: Commits swept in other chats' work (2026-10-03, git)
 
@@ -616,3 +630,91 @@ Template:
   every health-change handler that tests the damage's sign: six lines in OTServBR quest scripts assume positive damage
   (Soul War, Cults of Tibia, `shared_life.lua`): tracker row "Findings (C4 Phase Regalia chat)" (12), for the quests'
   chats to check with a real hit.
+
+### L33: Remember Me was tested one step at a time (2026-10-07, login server)
+
+- **What happened:** the Remember Me tokens (client launch chat, 2026-10-04) kept only the token a device had and the
+  one it replaced. A thief who used a copied token twice left no trace of it, and the owner's next use was answered as
+  merely invalid (Astra 04 A-01). A token login committed its new token, then made its game session: a copy check or
+  Log Out Everywhere landing between the two left that login a 24-hour session (A-02), and a failure between them left
+  the client a replaced token that looked copied two minutes later (A-05's review). Log Out Everywhere ignored a
+  deadlock with a token login and still said everything ended (A-02's review). A live test's expected message had gone
+  stale for two days (`login-session-check.php`), and no runner ran it.
+- **Why it got through:** no test of that kind. The Go tests mocked one SQL step at a time and the live test used each
+  token once; nothing ran a chain (T0 -> T1 -> T2, then T0), a revocation landing mid-login, or a failure between two
+  steps on the real database.
+- **Fixed:** c2a424c1 (A-01; `restore.sh` empties sessions and devices after a restore), 1effcb20 (A-02), e2f76edd
+  (Log Out Everywhere), 9102e0a7 (the token is replaced only once the login is ready), 983006bb (the stale check);
+  runner `deploy/tests/login-suite.ps1`.
+- **Prevention:** a token, key or session lifecycle is tested as chains on the real database: issue, use, use again,
+  an old token after two or more uses, a revocation while a use is held at its last step (a second connection holds
+  the row; `p5_astra04.php` A-02 shows how), a failure between two steps, a restore. Such tests go into the area's
+  runner. Proposed for `deploy/QUALITY-STANDARDS.md`'s test methods (for the rules' owner to decide).
+- **Sweep:** the website's other one-time secrets (reset codes and recovery keys: Astra 03 A-04 and L03's fixes, each
+  with a race test); its game-login revocation (`GameLogins::endAll`: covered by A-02's check, its own deadlock fixed in
+  e2f76edd); the client's Forget This Device (A-04: client chat 2's part F).
+
+### L34: A limit counted another identity than the database matched (2026-10-07, login server)
+
+- **What happened:** the login server's failed-login limits keyed an account by the e-mail as typed (lower case,
+  trimmed), but `accounts.email` and `name` are `utf8mb3_general_ci`, which matches "héro@..." to "hero@...". Every
+  accent or invisible variant was a new account to the limits and the same account to the password check, so the
+  per-account and account-wide budgets could be bypassed (Astra 04 X-02, our find). The same limiter checked only
+  finished failures, so attempts that overlapped all passed before any was counted (A-03: L03's class, in memory).
+- **Why it got through:** a wrong idea of how MariaDB compares strings (its `general_ci` collations fold accents, case
+  and trailing spaces), and no test sent a variant of a real account's e-mail, or two attempts at once.
+- **Fixed:** e8314062 and 845133bb (the login server takes printable ASCII only, as the website makes them, and gives
+  the password check the trimmed e-mail the limits count), 20a0ae57 (attempts hold room until counted).
+- **Prevention:** a limit's key is the identity the database matches, normalized the same way (case, collation,
+  trimming), and input the database would fold is refused where the data never holds it. A limit that counts after
+  the work reserves room before it. Proposed for `deploy/QUALITY-STANDARDS.md` (for the rules' owner to decide); memory
+  `canary-engine-pitfalls` (MariaDB's `general_ci` folds accents).
+- **Sweep:** the website's login lock counts by address (`RateLimit`, Astra 03 X-02), so an accent buys nothing there;
+  the login server's known addresses use the same key as its limits (fixed with it). Left open (tracker, Low): an
+  account's e-mail and its account name are two keys for one account (twice the tries).
+
+### L35: Revocations locked the whole sessions table (2026-10-07, database)
+
+- **What happened:** our code deletes an account's game sessions by `account_id` (the copy check, Log Out Everywhere,
+  every password change; 2026-10-04), but Canary's `account_sessions` has an index on `id` only. In REPEATABLE READ
+  such a DELETE scans the table and locks every row it reads until it commits, so each revocation held up every other
+  account's session insert, and the copy check's transaction held them until its commit (Astra 04 X-03, our find).
+- **Why it got through:** we took for granted that Canary's table had the index our statements need; nobody ran
+  EXPLAIN on them, and no test held a revocation open while another account logged in.
+- **Fixed:** 1effcb20: the login server makes the index at its start, online, giving up after 2 seconds on a busy
+  table; `p5_astra04.php` X-03 proves both sides on a scratch copy of the table.
+- **Prevention:** every WHERE we add on a table we didn't make gets an EXPLAIN in its test (the key it uses), and a
+  missing index is made online (`ALGORITHM = INPLACE LOCK = NONE`, a short `lock_wait_timeout`) by the code that needs
+  it, and by the bootstrap or the installer where they make the table. Proposed for `CLAUDE.md`'s database rules ("every
+  DELETE or locking read has an index too, hot path or not": for the owner to decide).
+- **Sweep:** our statements on `account_sessions` and `lunaris_login_tokens`: by `id` (the primary key), by
+  `account_id` (now indexed), by `chain` and `previous_id` (indexed); the website's counts by `account_id` and
+  `expires` use the new index. Found: the hourly prune (`DELETE ... WHERE expires < ?` on both tables) has no index
+  (tracker, Low: delete by primary key from a lock-free read). Not swept: other areas' statements (an EXPLAIN check over
+  a list of statements in the quality gate is proposed).
+
+### L36: A filter was built from the client's code, not its traffic (2026-10-07, login server)
+
+- **What happened:** A-07's first fix (709e89a8) refused any request with an `Origin` header, on the belief that
+  neither game client sends one. The Standard Client's requests had been recorded live; the Lunaris Client's were read
+  from its own code (`protocolhttp.cpp` sets four headers). But its HTTP library, IXWebSocket, adds `Origin:
+  <scheme>://<host>:<port>` of the request's own address to every request (`IXHttpClient.cpp:212-216`). Installed on
+  8088 at 03:46, the build refused every Lunaris Client request (the login screen's data, logins, problem reports);
+  client chat 2's deep-run login found it at 03:51, and 8088 was back on the build before at 03:55 (its exe had been
+  kept).
+- **Why it got through:** a wrong idea of what the client sends (its code was read, not its library), and every check
+  before the install signed in with PHP (`p5_astra04.php`, `login-session-check.php`) or replayed the Standard
+  Client's recorded headers: no real Lunaris Client logged in to the new build before it went on the shared server.
+  The Go test's "Lunaris Client" header set came from the same reading, so it agreed with the mistake.
+- **Fixed:** 644d7c9a (`Sec-Fetch-Site` alone marks a web page; the Go test and `p5_astra04.php` replay the client's
+  real header set, and both fail on the build before). The rollback took one step because the exe before was kept
+  beside the new one.
+- **Prevention:** a check on what clients send is tested against each client's recorded requests (a capture, or the
+  source of the library that writes them), never against a header list written from the client's own code. A
+  login-server install ends with a real Lunaris Client login (`deploy\ltc\feasibility\deep-run.ps1 -Part login`, agreed
+  with the client chat) before its "done" message, and the exe before stays beside it for a rollback. Proposed for
+  `deploy/QUALITY-STANDARDS.md` (for the rules' owner to decide); memory `otclient-ltc` (IXWebSocket adds Origin,
+  Accept and a User-Agent).
+- **Sweep:** the login server's other checks on what a client sends: the e-mail's characters (X-02: both clients send
+  what the player typed, and the website makes ASCII-only e-mails and names), the body cap (8 KiB, older) and the
+  forwarded headers (trusted from loopback only). None depends on a header a client library adds.
