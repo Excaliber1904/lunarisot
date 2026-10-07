@@ -1212,6 +1212,12 @@ local function signIn(tries)
 			end, 500)
 			return
 		end
+		-- (the runner stops the client by force, which leaves a session mark: the next start asked "did not close
+		-- normally: send a report?" over the sign-in and the windows this suite clicks. helper-run.ps1 clears the marks
+		-- since client chat 3, 2026-10-07)
+		local question = _G.LunarisReports and LunarisReports.question and LunarisReports.question()
+		local asked = question ~= nil and not question:isDestroyed()
+		result('start_no_report_question', not asked, asked and 'the report question shows at the start' or 'no report question at the start')
 		screen.find('login', 'emailField'):setText(cfg.email)
 		screen.find('login', 'passwordField'):setText(cfg.password)
 		screen.find('login', 'loginButton').onClick()

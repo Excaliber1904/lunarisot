@@ -135,7 +135,10 @@ try {
 		throw "the server half did not start: no '[test p4_wheel_suite] START' in Canary's log within 90 s (a Canary started without test mode has no /test: run deploy\tests\run.ps1 -Restart once, then this again)"
 	}
 	# 4. the client (it logs in at 9 s and picks the character); a window saved maximized is restored, since the client's
-	# Lua can resize a window but not restore one
+	# Lua can resize a window but not restore one. The session marks first, as keys-run.ps1: this runner stops the client
+	# by force, which leaves one, and the next start asked "did not close normally: send a report?" over the sign-in and
+	# the windows the suite clicks (client chat 3, 2026-10-07; the suite checks it: start_no_report_question)
+	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	if (-not ('LtcWheelWindow' -as [type])) {
 		Add-Type 'using System; using System.Runtime.InteropServices; public class LtcWheelWindow { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); }'

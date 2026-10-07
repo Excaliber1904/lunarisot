@@ -55,12 +55,22 @@ local function waitFor(test, seconds, done)
 end
 
 -- the Sign In card, then the character in our list, then Enter; done(true) once in the game
+local questionChecked = false
 local function enter(done)
 	waitFor(function() return S() and S().showing('login') end, 30, function(ok)
 		if not ok then
 			check(false, 'the Sign In card shows')
 			done(false)
 			return
+		end
+		-- (at the first sign-in: the runner stops the client by force, which leaves a session mark, and the next start
+		-- asked "did not close normally: send a report?" over the sign-in. options-game-run.ps1 clears the marks since
+		-- client chat 3, 2026-10-07)
+		if not questionChecked then
+			questionChecked = true
+			local question = _G.LunarisReports and LunarisReports.question and LunarisReports.question()
+			local asked = question ~= nil and not question:isDestroyed()
+			check(not asked, asked and 'the report question shows at the start' or 'no report question at the start')
 		end
 		S().find('login', 'emailField'):setText(creds[1])
 		S().find('login', 'passwordField'):setText(creds[2])

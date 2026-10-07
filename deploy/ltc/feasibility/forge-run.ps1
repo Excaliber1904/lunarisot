@@ -162,7 +162,11 @@ try {
 	if (-not $serverStarted) {
 		throw "the server half did not start: no '[test p4_forge_suite] START' in Canary's log within 90 s (a Canary started without test mode has no /test: run deploy\tests\run.ps1 -Restart once, then this again)"
 	}
-	# 4. the client (it logs in at 9 s and picks the character); a window saved maximized is restored
+	# 4. the client (it logs in at 9 s and picks the character); a window saved maximized is restored. The session marks
+	# first, as keys-run.ps1: this runner stops the client by force, which leaves one, and the next start asked "did not
+	# close normally: send a report?" over the sign-in and the window the suite clicks (client chat 3, 2026-10-07; the
+	# suite checks it: start_no_report_question)
+	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	for ($i = 0; $i -lt 40 -and $otc.MainWindowHandle -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $otc.Refresh() }
 	if ($otc.MainWindowHandle -ne [IntPtr]::Zero) {

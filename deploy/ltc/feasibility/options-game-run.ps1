@@ -51,6 +51,9 @@ Invoke-Sql "UPDATE players SET posx = 32364, posy = 32241, posz = 7 WHERE id = $
 
 $otc = $null
 try {
+	# (the session marks first, as keys-run.ps1: this runner stops the client by force, which leaves one, and the next
+	# start asked "did not close normally: send a report?" over the sign-in; client chat 3, 2026-10-07; the mod checks it)
+	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	$deadline = (Get-Date).AddSeconds(180)
 	while ((Get-Date) -lt $deadline) {
