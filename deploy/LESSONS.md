@@ -67,7 +67,7 @@ Template:
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L24 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
-| L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate | Closed |
+| L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate | Closed; seen again 2026-10-07 (engine chat K: a strike written "(N) ~~**" hides its number from the check) |
 | L26 | 2026-10-05 | Lunaris Client | Nobody could type into our new login screen: the screens were `focusable: false` and every test signed in by script | Real-input tests (`keys-run.ps1`, `deep-run.ps1`); memory `otclient-ltc` | Closed (sweep: every `focusable: false` and every text field a player types in) |
 | L27 | 2026-10-06 | Lunaris Client | Enter cancelled the login it started (key down vs press, held keys' repeats, OTClient's windows), and froze the client (c8) | Act on the press, ignore repeats; test with a real login that never answers; memory | Closed (sweep: every Enter and Escape handler; the Helper's Change Key fixed) |
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
@@ -566,6 +566,14 @@ Template:
   - L01-L24: each used once, each with its entry;
   - every section's findings rows: the Quests section's shared series uses no number twice, and the other rows count
     from (1), each as its own list.
+- **Seen again (2026-10-07, engine chat K):** not a clash but a blind spot of the check. A struck finding written
+  `(N) ~~**head** rest~~` hides `(N) **` from `tools/records-check.php`, which finds a finding by `(N) **`. Engine chat
+  K's records commit eba93027 struck Astra 04's (1) that way: the check then took that row as starting at (2), part of a
+  shared series, and reported a clash with Phase 5 chat 1's (9); and its strikes of engine chat J's (58), (60), (62),
+  (63) dropped out of the check's view (they could have been taken again unnoticed). Fixed in 7b567f86 (written
+  `(N) **~~head~~** ~~rest~~`, the same text). Other rows strike the same way (Astra 04's (3) and (16), among others).
+  Prevention: strike a numbered finding as `(N) **~~head~~** ~~rest~~`; stronger: `records-check.php` also reads
+  `(N) ~~**` as a finding (the review night, or the next chat that changes the tool).
 
 ### L26: Nobody could type into our new login screen (2026-10-05, Lunaris Client)
 
