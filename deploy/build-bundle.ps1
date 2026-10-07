@@ -75,6 +75,31 @@ robocopy "$PSScriptRoot\server-overrides" "$Stage\server-overrides" /E /NFL /NDL
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 Get-ChildItem "$Stage\server-overrides" -Recurse -File -Include *.lua | ForEach-Object { Write-Lf $_.FullName $_.FullName }
 
+Write-Host "Bundle: our engine fixes (install.sh builds Canary with them on the VPS)"
+# LunarisOT's own Canary (engine chat K, 2026-10-07; deploy/linux/build-canary.sh): the diffs deploy\canary\build-canary.ps1
+# applies on this PC, in its order (Sort-Object Name), byte for byte, with MANIFEST.sha256 in that order ("<sha256>  <name>"
+# per line): the build refuses a folder whose diffs are not exactly these. Then the build script and its approved download
+# list (LF).
+$fixes = @(Get-ChildItem "$PSScriptRoot\canary\fixes" -Filter *.diff | Sort-Object Name)
+if (-not $fixes) { throw "no engine fixes in deploy\canary\fixes" }
+New-Item -ItemType Directory -Force "$Stage\canary-fixes" | Out-Null
+$manifest = foreach ($f in $fixes) {
+	# (git apply on Linux would fail on a diff an editor saved with CRLF line ends)
+	if ([IO.File]::ReadAllText($f.FullName).Contains("`r")) { throw "$($f.Name) has CRLF line ends: make it again (deploy\canary\make-fix.ps1)" }
+	Copy-Item $f.FullName "$Stage\canary-fixes\$($f.Name)"
+	'{0}  {1}' -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower(), $f.Name
+}
+[IO.File]::WriteAllText("$Stage\canary-fixes\MANIFEST.sha256", (($manifest -join "`n") + "`n"), (New-Object Text.UTF8Encoding $false))
+# (the copies checked against the repository's: the count and every sha256)
+if (@(Get-ChildItem "$Stage\canary-fixes" -Filter *.diff).Count -ne $fixes.Count) { throw "canary-fixes: not every diff was copied" }
+foreach ($line in $manifest) {
+	$want, $name = $line -split '  ', 2
+	if ((Get-FileHash "$Stage\canary-fixes\$name" -Algorithm SHA256).Hash.ToLower() -ne $want) { throw "canary-fixes: $name differs from the repository's" }
+}
+Write-Lf "$PSScriptRoot\linux\build-canary.sh" "$Stage\build-canary.sh"
+Write-Lf "$PSScriptRoot\linux\canary-build-downloads.txt" "$Stage\canary-build-downloads.txt"
+Write-Host ("  {0} diffs and MANIFEST.sha256, build-canary.sh, canary-build-downloads.txt" -f $fixes.Count)
+
 Write-Host "Bundle: login server (Linux build)"
 $ls = "$PSScriptRoot\bundle\login-server\login-server"
 if (-not (Test-Path $ls)) { throw "Missing $ls - cross-compile the login server first (see DEPLOY.md)." }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# TibiaOT VPS installer - Canary v3.6.1 (real map) + login-server + MyAAC website.
+# TibiaOT VPS installer - Canary v3.6.1 (real map; our own engine build when the bundle carries canary-fixes/) +
+# login-server + MyAAC website.
 # Target: a fresh Ubuntu 24.04 LTS VPS (or newer). Run as root from the unpacked bundle folder:
 #
 #   sudo bash install.sh --domain play.example.com --email you@example.com
@@ -237,6 +238,67 @@ if [[ ! -f "$SERVER/config.lua.dist" ]]; then
 	cp -a "$TMP"/src/*/. "$SERVER/"
 	echo "Installed datapack and scripts"
 fi
+# --- our Canary build (deploy/tests/install-build-check.sh replays this block) ---
+# LunarisOT's own Canary (engine chat K, 2026-10-07; deploy/linux/build-canary.sh): v3.6.1 with our engine fixes (the
+# bundle's canary-fixes/, in the order of their MANIFEST.sha256), built on this machine as the user tibiaot-build (never
+# root), with the approved downloads only (canary-build-downloads.txt). The exe goes in only when its checksum changed;
+# the one before stays beside it as canary-before-<its sha256's first 12 digits> (the newest three are kept). A build
+# that fails leaves the exe that was there; on a first install that is Canary's official release (the next block), and
+# then the server runs WITHOUT our engine fixes: this step says so. The first build took about 7 minutes on the OVH
+# server (12 threads, measured 2026-10-07; longer with fewer cores); a re-run with the same bundle builds nothing; a
+# changed diff rebuilds what it touches (1 minute for one diff's three files). Nothing of it runs while Canary runs but
+# the compiler (niced): the new exe is used from the restart at the end of this installer.
+CANARY_ENGINE="" # what runs, for the summary at the end
+if [[ -f "$BUNDLE/canary-fixes/MANIFEST.sha256" ]]; then
+	for f in build-canary.sh canary-build-downloads.txt; do
+		[[ -f "$BUNDLE/$f" ]] || die "Bundle incomplete: $f missing (it goes with canary-fixes/)."
+	done
+	BUILD_HOME=/var/lib/tibiaot-build
+	FIX_COUNT="$(grep -c . "$BUNDLE/canary-fixes/MANIFEST.sha256")"
+	step "Our Canary build ($CANARY_TAG and $FIX_COUNT engine fixes)"
+	# (patchelf: vcpkg fixes every library's rpath with it, and would download its own without it)
+	apt-get "${APT_OPTS[@]}" install --no-install-recommends \
+		build-essential cmake ninja-build git pkg-config zip unzip tar curl ca-certificates autoconf automake libtool python3 patchelf
+	id tibiaot-build &>/dev/null || useradd --system --home-dir "$BUILD_HOME" --shell /usr/sbin/nologin tibiaot-build
+	install -d -o tibiaot-build -g tibiaot-build -m 750 "$BUILD_HOME" "$BUILD_HOME/inputs"
+	rm -rf "$BUILD_HOME/inputs/canary-fixes"
+	cp -a "$BUNDLE/canary-fixes" "$BUILD_HOME/inputs/canary-fixes"
+	cp "$BUNDLE/canary-src.zip" "$BUNDLE/build-canary.sh" "$BUNDLE/canary-build-downloads.txt" "$BUILD_HOME/inputs/"
+	chown -R tibiaot-build:tibiaot-build "$BUILD_HOME/inputs"
+	# (its own HOME: runuser keeps root's, where vcpkg and git could not write)
+	if runuser -u tibiaot-build -- env HOME="$BUILD_HOME" XDG_CACHE_HOME="$BUILD_HOME/.cache" nice -n 19 ionice -c 3 bash "$BUILD_HOME/inputs/build-canary.sh" \
+		--src "$BUILD_HOME/inputs/canary-src.zip" --fixes "$BUILD_HOME/inputs/canary-fixes" \
+		--downloads "$BUILD_HOME/inputs/canary-build-downloads.txt" --work "$BUILD_HOME/work" | tee "$TMP/canary-build.out"; then
+		read -r _ _ BUILT_EXE BUILT_SHA < <(tail -n 1 "$TMP/canary-build.out")
+		if [[ -x "${BUILT_EXE:-}" && "$(sha256sum < "$BUILT_EXE" | cut -d' ' -f1)" == "${BUILT_SHA:-}" ]]; then
+			OLD_SHA=""
+			[[ -f "$SERVER/canary" ]] && OLD_SHA="$(sha256sum < "$SERVER/canary" | cut -d' ' -f1)"
+			if [[ "$BUILT_SHA" == "$OLD_SHA" ]]; then
+				echo "Our Canary build is installed already (sha256 ${BUILT_SHA:0:16})"
+			else
+				if [[ -n "$OLD_SHA" ]]; then
+					cp -p "$SERVER/canary" "$SERVER/canary-before-${OLD_SHA:0:12}"
+					echo "Kept the exe before as $SERVER/canary-before-${OLD_SHA:0:12}"
+					# (the newest three)
+					find "$SERVER" -maxdepth 1 -type f -name 'canary-before-*' -printf '%T@ %p\n' | sort -rn | tail -n +4 | cut -d' ' -f2- | xargs -r rm -f --
+				fi
+				# (a new file moved over the old: the running Canary keeps its own until the restart below)
+				install -m 755 "$BUILT_EXE" "$SERVER/canary.new"
+				mv -f "$SERVER/canary.new" "$SERVER/canary"
+				echo "Installed our Canary build (sha256 ${BUILT_SHA:0:16})"
+			fi
+			CANARY_ENGINE="our build: $CANARY_TAG and $FIX_COUNT engine fixes (sha256 ${BUILT_SHA:0:16})"
+		else
+			warn "Our Canary build said it finished, but ${BUILT_EXE:-its exe} is not the exe it named. Canary keeps the exe it had."
+		fi
+	else
+		warn "OUR CANARY BUILD FAILED (its last lines above; logs in $BUILD_HOME/work/logs). Canary keeps the exe it had$([[ -x "$SERVER/canary" ]] || printf ': none, so the official release goes in below, WITHOUT our engine fixes'). Fix the cause and run this installer again."
+	fi
+	if [[ -z "$CANARY_ENGINE" && -x "$SERVER/canary" ]]; then
+		CANARY_ENGINE="THE EXE IT HAD (sha256 $(sha256sum < "$SERVER/canary" | cut -c1-16)): our build did not go in this time"
+	fi
+fi
+# --- end of our Canary build ---
 if [[ ! -x "$SERVER/canary" ]]; then
 	download "$CANARY_BIN_URL" "$TMP/canary-linux.zip" "$CANARY_BIN_SHA256"
 	unzip -q "$TMP/canary-linux.zip" -d "$TMP/bin"
@@ -244,7 +306,9 @@ if [[ ! -x "$SERVER/canary" ]]; then
 	[[ -n "$BIN" ]] || die "canary binary not found in release zip"
 	install -m 755 "$BIN" "$SERVER/canary"
 	echo "Installed canary binary"
+	CANARY_ENGINE="CANARY'S OFFICIAL RELEASE $CANARY_TAG, WITHOUT OUR ENGINE FIXES"
 fi
+[[ -n "$CANARY_ENGINE" ]] || CANARY_ENGINE="the exe already in $SERVER (sha256 $(sha256sum < "$SERVER/canary" | cut -c1-16))"
 mkdir -p "$SERVER/data-otservbr-global/world"
 if [[ ! -f "$SERVER/data-otservbr-global/world/otservbr.otbm" ]]; then
 	echo "Downloading the real map (176 MB)..."
@@ -1080,6 +1144,7 @@ cat <<EOF
  Admin panel:    $SCHEME://$DOMAIN/admin/
  Client login:   $SCHEME://$DOMAIN/login.php   (build the client with this domain)
  Game server:    $PUBLIC_IP:7172
+ Engine:         $CANARY_ENGINE
  Game key:       fingerprint $GAME_KEY_FP. Copy $SERVER/key.pub.txt to the PC as
                  deploy\keys\game-key-production.txt, then build the clients (DEPLOY.md, step 4:
                  The game login key)

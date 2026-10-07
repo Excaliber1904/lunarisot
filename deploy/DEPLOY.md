@@ -113,8 +113,15 @@ installer with the new one (over SSH, which the list does not affect).
 The installer writes the nginx site itself on every run (security headers, rate limits on login and sign-up, PHP only
 at the website's entry points); certbot only fetches and renews the certificate (`--webroot`) and never edits nginx.
 
-The installer takes 5-10 minutes. It downloads Canary's Linux build and the real map straight from
-GitHub, checks their checksums, and ends with a login test. At the end it prints the **admin
+The installer takes 5-10 minutes, and about 10 more the first time: it **builds our own Canary** on the server (the
+bundle's Canary v3.6.1 source with our engine fixes, `canary-fixes/`: about 7 minutes on the OVH server, measured
+2026-10-07). That build downloads only vcpkg's ports at Canary's pinned commit and the 25 files
+`canary-build-downloads.txt` lists (about 230 MB from GitHub, each file checked by its SHA-512), and keeps about 5 GB
+in `/var/lib/tibiaot-build` so later builds take minutes. If it fails, the installer says so in capitals
+(`OUR CANARY BUILD FAILED`) and the server keeps the Canary it had; on a first install that is Canary's official
+Linux release, WITHOUT our engine fixes: fix the cause and run the installer again. The summary's "Engine:" line
+names what runs. The installer downloads the real map straight from GitHub, checks its checksum, and ends with a
+login test. At the end it prints the **admin
 password**, which is also saved in `/etc/tibiaot/credentials.env` (root only).
 
 If DNS wasn't pointing at the server yet, it skips HTTPS and tells you. Fix DNS, then run the
@@ -173,6 +180,7 @@ What a re-run changes and what it keeps:
 | MyAAC's caches | **Cleared**, so new pages and plugins show at once |
 | The database, passwords, the map | **Kept** |
 | Canary's datapack overrides (`server-overrides`), `config-settings.lua` values | **Applied again**, then Canary restarts (players are saved and kicked: update at a quiet time, or right after the 06:00 server save) |
+| Our Canary (the engine fixes in `canary-fixes/`) | **Built again only when a fix, the source or the compiler changed** (only what changed compiles: minutes). The new exe runs from that restart; the one before stays beside it as `canary-before-<its checksum>` (the newest three) |
 
 To put a website file back after a bad update: copy it from the newest `/opt/tibiaot/backups/website-<time>/replaced/`
 (or `removed/`) to the same place under `/var/www/tibiaot/`, then clear the cache:
@@ -319,6 +327,7 @@ Turn the posts on (once):
 |---|---|
 | `/opt/tibiaot/server` | Canary (`config.lua`, datapack, map) |
 | `/opt/tibiaot/login-server` | login server + `.env` |
+| `/var/lib/tibiaot-build` | our Canary build (user `tibiaot-build`): its inputs, vcpkg and its libraries, the build; `work/logs/` has each build's log (about 5 GB) |
 | `/var/www/tibiaot` | website |
 | `/etc/tibiaot/credentials.env` | database + admin passwords |
 | `/opt/tibiaot/backups` | database and secrets backups, restore safety dumps, website update copies (`website-<time>/`), `last-backup.status`, `restore-drill.log` |
@@ -431,6 +440,7 @@ Two exceptions stay on the VPS only (install.sh keeps them): Canary's maintenanc
   (Admin console > Apps > Google Workspace > Gmail > Routing > SMTP relay service, allowing the VPS's IP) instead of
   Amazon SES or Brevo: the owner decides (D-W4 is still open). Whichever: keep **one** SPF record and add the sender's
   `include:` to it; then Admin > Settings > Mail on the VPS, and the tracker row "Mail" lists what to check first.
-- **Our own Canary build** on the VPS (the wheel and forge engine fixes, D54/D55/D60): the tracker's Phase 6 row; until
-  then `install.sh` installs Canary's official v3.6.1 Linux release.
+- ~~**Our own Canary build** on the VPS (the wheel and forge engine fixes, D54/D55/D60): the tracker's Phase 6 row;
+  until then `install.sh` installs Canary's official v3.6.1 Linux release.~~ Done by engine chat K, 2026-10-07: the
+  installer builds it (step 4).
 - **World 2**: `deploy/MULTIWORLD.md` (a design).
