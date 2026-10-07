@@ -242,3 +242,35 @@ first). The existing suites ran on the new exe as well (below).
   moves here" strips at random (84/86), the re-run passed 86/86. The list card is 94% opaque and the login art's
   embers drift behind it; those checks now hide the embers for their second (2908c78d), and keys-run passed 86/86
   twice more. The website's Downloads page shows the new zip with its real checksum (p4_downloads_page all passed).
+
+## Part D: client chat 2 (2026-10-07): the minimap, the first login, the news card, the window and the connects
+
+Prompt `deploy/CLIENT-MINIMAP-CHAT-PROMPT.md`; the owner's answers: D87 (the news card filled), D88 (the whole real map on
+every floor), D89 (our own areas once open) and part F's safe part. Findings 9, 14, 15, 16, 17 (its first half) and 19
+of part C are fixed, and the client line of the Quests finding (55):
+
+- **The minimap shows the real map** (05c47c1f; finding 9): the cause was OTClient's own module, which emptied the
+  minimap a moment after the login's squares arrived (L38). Now the whole map on every floor, drawn from our own server
+  map (`tools/minimapgen`, `deploy/ltc/minimap/`), and what the character sees drawn over it in CipSoft's colours (c11).
+  deep-run `-Part minimap`: the client before part A failed 45 of 121; the Lua fix alone failed the railing's colour
+  and the 3 zoomed squares; the c11 exe before its corner fix failed 3c (zoomed out the static map moved a pixel off the
+  seen squares; found by the c11 review); the final exe passed all 133 and the restart's 14 at 1280 x 800 and
+  1020 x 644. Memory at the end of the run: 685/451 MB (private/working) before, 698/460 after at 1280 x 800.
+- **The welcome first, then Customise Character** (1dfce59b; finding 15): `first_login_order` 66/66 (the old code
+  failed 28), deep-run game (real keys): the welcome alone, Enter, then Customise Character, at 1280 x 800 and
+  1020 x 644; quest regression key `login` (with `p1_welcome` 28/28).
+- **The Latest News card filled** (3d4af460; finding 14): the newest post's words, older headlines, More News;
+  `news_fill_test.lua` in the build (the old screen.lua fails it), deep-run login with nine test posts (`-NewsPosts`).
+- **The window keeps its size** (fe96c09d, c9; finding 16): `window-run.ps1` (the old exe grew 1 px a start and 2 after a
+  maximize: 2 of 7; the new exe 7 of 7); deep-run's restart check is exact now.
+- **A Protocol that connects again closes the old connection** (fe96c09d, c10; finding 17's first half): deep-run cancel's
+  last step (the old exe: 2 onConnect; the new: 1).
+- **A cancelled sign-in no longer holds the next one** (c4d4aa4c; finding 19): a password sign-in without Remember Me ends
+  at Cancel (deep-run login step 10: the next sign-in at once; the old code 56 s); a late token after a forgotten device
+  is not kept and is ended on the server (step 11; Astra 04's A-04).
+- **The wheel's Summary** (c4d4aa4c; the Quests finding (55)): a vessel with a gem in the normal colour (the wheel suite).
+- **The suites on the final exe** (c1-c11, sha256 fd2c3921...): keys-run 89/89 at 1280 x 800 (after the runner's fix f7f474df) and at 2560 x 1400; deep-run login 83/83 at 1280 x 800 and 1020 x 644 (and against Astra 04's login server on 8288, which is on 8088 since 06:13); deep-run cancel 8/8; deep-run game 177/177 and the restart's 15/15 at both sizes; deep-run minimap 133/133 and 14/14 at both sizes; window-run 7/7 at both sizes; update-run 28/28; reports-run 27/27; rsa-test 27/27; options-game-run 7/7; the wheel suite 66/66 (its server half 30/30); the Helper suite 65/65 with its server half 35/35 (a first run failed two checks on an attack key an earlier deep-run game had left in the build's settings: a test leftover, fixed); the forge suite 51 of 52 with its server half 39/39 (the one failure, a forge window text that runs out of its box at 1280 x 800, fails the same way on the build from before client chat 2: a finding in the tracker); the quest regression's key `login` (66/66, 28/28)
+- **The owner's copy** (build "2026-10-07 4570a304", the final exe): keys-run 89/89 on an exact copy (only its
+  settings name changed); its zip (251.0 MB, sha256 1733e25d...) on the Downloads page (p4_downloads_page all passed);
+  the wheel, forge and helper2 test builds rebuilt on the final exe.
+- **Left open** (in the tracker, client chat, low): an unpacked zip keeps old minimap files; squares off CipSoft's grid; the static files stay in memory; two clients' minimaps; Escape on the welcome presses Help; a reconnect before the welcome; OTClient's `resize` and `getTilePoint` (upstream); the zoom -1 test proves movement, not position; `git-stage-rows.php` and CRLF; the forge window's hover text at 1280 x 800 (not from this chat); test leftovers (session marks, test problem reports)
