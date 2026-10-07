@@ -25,7 +25,8 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 		return ls.loginLivestream(ctx, in.Password)
 	}
 
-	acc, err := database.LoadAccount(in.Email, in.Password, ls.DB)
+	// LunarisOT (Astra 04 A-05): the login's context, its deadline from the HTTP side
+	acc, err := database.LoadAccount(ctx, in.Email, in.Password, ls.DB)
 	if err != nil {
 		return buildLoginErrorResponse(err, false), nil
 	}
@@ -43,7 +44,7 @@ func BuildAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account) *
 		return buildConfigurationErrorResponse(configErr, acc.IsAdmin())
 	}
 
-	characters, err := database.LoadPlayers(db, acc)
+	characters, err := database.LoadPlayers(ctx, db, acc) // LunarisOT (Astra 04 A-05): with the login's context
 	if err != nil {
 		return buildLoginErrorResponse(err, acc.IsAdmin())
 	}

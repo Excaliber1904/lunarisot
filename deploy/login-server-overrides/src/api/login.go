@@ -143,7 +143,8 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 
 	grpcClient := login_proto_messages.NewLoginServiceClient(_api.GrpcConnection)
 
-	ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
+	// (the request's context: a client that leaves stops the work too, not only the deadline; Astra 04 A-05)
+	ctx, cancel := context.WithTimeout(c.Request.Context(), loginTimeout)
 	defer cancel()
 	// (the e-mail the limits count, trimmed: the database matches the same one, Astra 04 X-02)
 	res, err := grpcClient.Login(ctx, &login_proto_messages.LoginRequest{Email: email, Password: payload.Password})
@@ -220,7 +221,8 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
+	// (the request's context: a client that leaves before the new token is committed keeps its token as it is)
+	ctx, cancel := context.WithTimeout(c.Request.Context(), loginTimeout)
 	defer cancel()
 	acc, next, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now())
 	if err != nil {

@@ -1,6 +1,7 @@
 package database
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http/httptest"
@@ -65,7 +66,7 @@ func TestLoadCompendiumMapsWebsiteNews(t *testing.T) {
 			AddRow(2, "Holiday Double XP", "<p>From 23 Dec.</p>", recent, 0).
 			AddRow(1, "Welcome to LunarisOT", "The server is up.", old, recent+60))
 
-	entries, maxEdit, err := LoadCompendium(db, now)
+	entries, maxEdit, err := LoadCompendium(context.Background(), db, now)
 	require.NoError(t, err)
 	require.Len(t, entries, 2)
 	assert.Equal(t, CompendiumEntry{Category: "USEFUL INFO", Headline: "Holiday Double XP", ID: 2, IsRead: false, Message: "<p>From 23 Dec.</p>", PublishDate: recent, Type: "REGULAR"}, entries[0])
@@ -79,7 +80,7 @@ func TestLoadCompendiumWithoutWebsiteTables(t *testing.T) {
 	defer db.Close()
 	mock.ExpectQuery(`SELECT id, title`).WillReturnError(&mysqlDriver.MySQLError{Number: 1146, Message: "Table 'canary.myaac_news' doesn't exist"})
 
-	entries, maxEdit, err := LoadCompendium(db, time.Now())
+	entries, maxEdit, err := LoadCompendium(context.Background(), db, time.Now())
 	require.NoError(t, err)
 	assert.Empty(t, entries)
 	assert.Equal(t, int64(0), maxEdit)

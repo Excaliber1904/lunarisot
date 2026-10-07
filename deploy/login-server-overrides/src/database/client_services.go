@@ -8,6 +8,7 @@ package database
 //   - "news": the Compendium, filled with the website's news (MyAAC's myaac_news, visible posts of the "news" type).
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -33,12 +34,24 @@ const compendiumMaxEntries = 50
 // a post shows as unread in the Compendium for this long: the client reports reads without saying who read them
 const compendiumUnreadFor = 3 * 24 * time.Hour
 
-func LoadPlayersOnline(db *sql.DB) (int, error) {
+// a login-screen read ends with its request, or after 5 seconds (Astra review 04, A-05's sweep: without a context a
+// stalled database held these requests and their connections for as long as it stalled)
+const publicReadTimeout = 5 * time.Second
+
+func readContext(c *gin.Context) (context.Context, context.CancelFunc) {
+	parent := context.Background()
+	if c != nil && c.Request != nil {
+		parent = c.Request.Context()
+	}
+	return context.WithTimeout(parent, publicReadTimeout)
+}
+
+func LoadPlayersOnline(ctx context.Context, db *sql.DB) (int, error) {
 	if db == nil {
 		return 0, errors.New("database connection is nil")
 	}
 	var online int
-	err := db.QueryRow(
+	err := db.QueryRowContext(ctx,
 		"SELECT COUNT(*) FROM players_online o INNER JOIN players p ON p.id = o.player_id "+
 			"INNER JOIN accounts a ON a.id = p.account_id WHERE p.group_id < ? AND a.type < ?",
 		onlineStaffLevel, onlineStaffLevel,
@@ -48,7 +61,9 @@ func LoadPlayersOnline(db *sql.DB) (int, error) {
 
 // HandleCacheInfo answers the client's "cacheinfo" request (the online numbers on the login screen).
 func HandleCacheInfo(c *gin.Context, db *sql.DB) {
-	online, err := LoadPlayersOnline(db)
+	ctx, cancel := readContext(c)
+	defer cancel()
+	online, err := LoadPlayersOnline(ctx, db)
 	if err != nil {
 		logger.Error(fmt.Errorf("players online: %w", err))
 		online = 0
@@ -78,12 +93,12 @@ type CompendiumEntry struct {
 
 // LoadCompendium returns the website's visible news posts, newest first, and the latest publish or edit time.
 // Without the website's tables (a login server without MyAAC) it returns no entries and no error.
-func LoadCompendium(db *sql.DB, now time.Time) ([]CompendiumEntry, int64, error) {
+func LoadCompendium(ctx context.Context, db *sql.DB, now time.Time) ([]CompendiumEntry, int64, error) {
 	entries := make([]CompendiumEntry, 0)
 	if db == nil {
 		return entries, 0, errors.New("database connection is nil")
 	}
-	rows, err := db.Query(
+	rows, err := db.QueryContext(ctx,
 		"SELECT id, title, body, date, last_modified_date FROM "+websiteNewsTable+
 			" WHERE hide = 0 AND type = ? ORDER BY date DESC, id DESC LIMIT ?",
 		websiteNewsTypeNews, compendiumMaxEntries,
@@ -120,7 +135,9 @@ func LoadCompendium(db *sql.DB, now time.Time) ([]CompendiumEntry, int64, error)
 // HandleNews answers the client's "news" request (the Compendium).
 func HandleNews(c *gin.Context, db *sql.DB) {
 	now := time.Now()
-	entries, maxEdit, err := LoadCompendium(db, now)
+	ctx, cancel := readContext(c)
+	defer cancel()
+	entries, maxEdit, err := LoadCompendium(ctx, db, now)
 	if err != nil {
 		logger.Error(fmt.Errorf("compendium: %w", err))
 	}

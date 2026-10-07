@@ -48,7 +48,9 @@ const sessionPersistenceTimeout = 3 * time.Second
 
 var ErrAccountSessionStorageUnavailable = errors.New("account session persistence unavailable")
 
-func (acc *Account) Authenticate(db *sql.DB) error {
+// LunarisOT (Astra review 04, A-05): ctx is the login's (its deadline and its client's going away end the read; upstream
+// read without one, so a stalled database held logins and connections past the login's 10 seconds)
+func (acc *Account) Authenticate(ctx context.Context, db *sql.DB) error {
 	if db == nil {
 		return serviceerrors.LoginService(
 			serviceerrors.CodeDatabaseUnavailable,
@@ -61,7 +63,7 @@ func (acc *Account) Authenticate(db *sql.DB) error {
 
 	statement :="SELECT id, type, premdays, lastday FROM accounts WHERE (email = ? OR name = ?) AND password = ?"
 
-	err := db.QueryRow(statement, acc.Email, acc.Email, passwordHash).Scan(&acc.ID, &acc.Type, &acc.PremDays, &acc.LastDay)
+	err := db.QueryRowContext(ctx, statement, acc.Email, acc.Email, passwordHash).Scan(&acc.ID, &acc.Type, &acc.PremDays, &acc.LastDay)
 	if err != nil {
 		return err
 	}
@@ -189,9 +191,10 @@ func (acc *Account) GetPremiumTime() uint64 {
 	return 0
 }
 
-func LoadAccount(email string, password string, DB *sql.DB) (*Account, error) {
+// LoadAccount (LunarisOT: ctx is the login's, Astra 04 A-05)
+func LoadAccount(ctx context.Context, email string, password string, DB *sql.DB) (*Account, error) {
 	acc := Account{Email: email, Password: password}
-	if err := acc.Authenticate(DB); err != nil {
+	if err := acc.Authenticate(ctx, DB); err != nil {
 		return nil, classifyAuthenticationError(err)
 	}
 
@@ -237,7 +240,8 @@ func isMissingTableError(err error, tableName string) bool {
 }
 
 func isDatabaseUnavailableError(err error) bool {
-	if errors.Is(err, driver.ErrBadConn) || errors.Is(err, context.DeadlineExceeded) {
+	// (LunarisOT, Astra 04 A-05: a read the login's context ended counts as the database's, whichever way it ended)
+	if errors.Is(err, driver.ErrBadConn) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
 		return true
 	}
 
