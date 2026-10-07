@@ -494,3 +494,93 @@ All paths start with `Storage.Quest.U14_15.TheWayOfTheMonk.`
 
 To try Eternity at once: `QuestLine` 1, `Missions.TreeFoldPath` 2, `ShrinesCount` 10, and level 275. To start over:
 all of them -1.
+
+## 13. The Djinn War (both sides) and Friends and Traders (P0-C1)
+
+Checked by quest lane 1 (2026-10-07; truth sheets in `deploy/quests/truth/`: `the-djinn-war-efreet-faction.md`,
+`the-djinn-war-marid-faction.md`, `the-sweaty-cyclops.md`, `the-mermaid-marina.md`, `the-blessed-stake.md`). A
+character joins one djinn side for good: play the Efreet with one character and the Marid with another. Both need
+premium and level 40 (the fortresses' doors are level 30).
+
+### The word of greeting (both sides)
+
+1. **Melchior** (Ankrahmun, 33192,32820,7): `hi`, `word of greeting`: the word is "Djanni'hah" (Quest Log: Factions).
+2. A djinn answers only `djanni'hah` until you join its side. A plain `hi` gets sent away, and the djinn does not talk to
+   you after that. **Baa'leal burns a human who greets him without the word** (soulfire, 1,500 damage over 12.5
+   minutes, as TibiaWiki says). Once joined, `hi` works too.
+
+### The Efreet (Mal'ouquah, in the Kha'zeel mountains)
+
+1. **Ubaid** at the gate (33046,32622,6): `djanni'hah`, `passage`, `no`, `yes`, `yes`: you pledge loyalty to King
+   Malor, and the fortress door opens.
+2. **Baa'leal** (33048,32620,4): `mission`, `yes`: the supply thief fled to Thais. **Partos** in Thais' prison
+   (32323,32280,8): `supplies`. Back to Baa'leal: `mission`, `yes`, `partos`: 600 gold.
+3. **Alesar** (33048,32621,5): `mission`, `yes`: steal a Tear of Daraman. The back door of the Marid's fortress opens
+   for you. Use the northern fountain in Ashta'daramai (33109,32530,3): the tear appears at your feet ("You have found
+   a tear of daraman."). Alesar: `mission`, `yes`: he takes it.
+4. **Malor** (33044,32621,1): `mission`, `yes`. **The Orc King** (Ulderek's Rock, 32983,31728,9): the first `hi`
+   calls his guards (orc leaders, warlords, slimes); `hi` again, `lamp`, `malor`: Fa'hradin's lamp. Use Gabel's lamp
+   on his counter in Ashta'daramai (33094,32524,1) with it: the lamps swap. Malor: `mission`, `yes`: the achievement
+   Efreet Ally; Yaman (33045,32620,2) and Alesar trade with you now.
+
+### The Marid (Ashta'daramai, in the Kha'zeel mountains)
+
+1. **Umar** at the gate (33102,32531,6): `djanni'hah`, `passage` (or gate, door, enter), `yes`, `yes`: you pledge
+   loyalty to Gabel, and the fortress door opens.
+2. **Bo'ques** (33101,32520,5): `mission`, `yes`: a dwarven cookbook. **Maryza** in Kazordoon (32634,31889,9) sells it
+   for 150 gold (one per character). Bo'ques: `cookbook`, `yes`: 3 small sapphires.
+3. **Fa'hradin** (33106,32541,5): `mission`: the password PIEDPIPER, and the back door of the Efreet's fortress opens.
+   **Rata'mari** in Mal'ouquah (33036,32625,7): say `piedpiper` (not `hi`), then `report`. He wants cheese first
+   (bring one): `report`, `yes`: the spyreport (the cheese mission leaves the Quest Log). Fa'hradin: `mission`, `yes`.
+4. **Gabel** (33102,32520,1): `mission`, `yes`. The Orc King's lamp as above. Use Malor's lamp on his counter in
+   Mal'ouquah (33048,32630,1) with it. Gabel: `mission`, `yes`: the achievement Marid Ally; Haroun (33108,32525,4) and
+   Nah'bob (33104,32520,2) trade with you now.
+
+### Friends and Traders
+
+1. **The Sweaty Cyclops** (Ab'Dendriel, below the town, 32697,31674,3): `hi`, `uth'lokr`, `yes`, `yes`: he wants three
+   bast skirts (dworc venomsnipers drop them). `bast skirt`, `yes` with three. Then he forges: `uth'kean` (a crown
+   armor), `uth'lokr` (a dragon shield), `za'ralator` (a devil helmet) or `uth'prta` (a giant sword), and `yes`: a
+   piece of steel. `soul orb`, `yes`: 3 infernal bolts per soul orb, if you have the capacity and room. He takes a
+   spare from your bags before the one you wear.
+2. **Marina** (Meriana, Shattered Isles, 32329,32528,7): `silk yarn`, `yes`, `yes`: she wants 50 honeycombs (wasps and
+   bears). `50 honeycombs`, `yes` with them. Then `yarn`, `yes` with 10 pieces of spider silk: a spool of yarn.
+3. **The Blessed Stake:** Quentin (Thais temple, 32369,32239,7): `wooden stake`, `yes`. Gamon (32408,32170,7):
+   `wooden stake`, `yes`: the stake for 5,000 gold. Quentin: `wooden stake`, `yes`: his line of the prayer. Then the
+   same two words with Tibra (Carlin), Maealil (Ab'Dendriel), Yberius (Venore), Isimov (Kazordoon), Amanda (Edron),
+   Kasmir (Darashia), Rahkem (Ankrahmun), Brewster (Port Hope) and Tyrias (Liberty Bay, 32317,32823,7), who gives the
+   blessed stake. **Chondur** (Meriana, 32360,32549,7): `wooden stake`: the achievement Blessed!; later he blesses
+   another wooden stake once a week.
+
+### Look at
+
+- What a djinn says to "permission": the traders' refusal only to a human their leader has not allowed the trade, Gabel's
+  welcome only to an ally (CipSoft recorded each once; the other case is silent).
+- Our lines and choices to confirm: the owner to-do row "P0-C1" in `deploy/LAUNCH-PLAN.md`.
+
+### GM shortcuts
+
+The Djinn War: all paths start with `Storage.Quest.U7_4.DjinnWar.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Faction.Greeting` | 40430 | 1 = Melchior told you the word; 0 = joined a side |
+| `Faction.EfreetDoor`, `Faction.MaridDoor` | 40432, 40431 | 1 = joined that side (its fortress door opens) |
+| `EfreetFaction.Start`, `MaridFaction.Start` | 40441, 40434 | 1 = that side's first mission taken (its Quest Log) |
+| `EfreetFaction.Mission01` ... `Mission03` | 40442 ... 40444 | 1 = given, 2 = done, ready to report, 3 = reported (Mission02: 2 = the tear found) |
+| `MaridFaction.Mission01`, `Mission02` | 40435, 40436 | 1 = given, 2 = delivered (the cookbook; the spyreport) |
+| `MaridFaction.Mission03` | 40438 | 1 = given, 2 = the lamps swapped, 3 = reported |
+| `MaridFaction.RataMari` | 40437 | Rata'mari's cheese: 1 = asked, 2 = given |
+
+To try the last mission at once (Efreet): `Faction.EfreetDoor` 1, `Faction.Greeting` 0, `EfreetFaction.Start` 1,
+`EfreetFaction.Mission01` 3, `EfreetFaction.Mission02` 3, `EfreetFaction.Mission03` -1.
+
+Friends and Traders: all paths start with `Storage.Quest.U7_8.FriendsAndTraders.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `DefaultStart` | 40822 | 1 = the Quest Log entry |
+| `TheSweatyCyclops` | 40823 | 1 = the skirts asked for, 2 = friends (he forges) |
+| `TheMermaidMarina` | 40824 | 1 = the honeycombs asked for, 2 = she makes yarn |
+| `TheBlessedStake` | 40825 | 1 = started, 2 = Quentin's line ... 10 = Brewster's, 11 = the blessed stake, 12 = Chondur (Blessed!) |
+| `TheBlessedStakeWaitTime` | 40826 | the time Chondur can bless again |

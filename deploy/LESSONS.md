@@ -81,6 +81,9 @@ Template:
 | L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
 | L37 | 2026-10-07 | Boss art, tools | A boss sprite passed our per-frame checks and looked right at 2x, yet stood across two squares, shrank when it turned and changed its lean per direction | `art check` outfit checks (base, mass, walk steps) with tests and mutations; `deploy/BOSS-SPRITES.md` rules; an independent art review before the owner sees a sprite | Closed (nothing shipped) |
 | L38 | 2026-10-07 | Lunaris Client | OTClient's minimap module emptied the minimap after the login's squares arrived: black around the character | deep-run `-Part minimap` (the minimap's pictures sampled, a probe on the wipe) in the client suites; memory `otclient-ltc` | Closed |
+| L39 | 2026-10-07 | NPC lib, quests | A djinn's refusal still opened the talk: the NPC lib's greet ignores the callback's answer | Override that handler's greet; test lines sent at once after a refusal; memory | Closed (sweep: 19 upstream NPCs, finding (75)) |
+| L40 | 2026-10-07 | N3 dialogue, quests | An N3 topic's question stayed open and answered the quest's "yes" | Reset the keyword handler in the message callback; test topic then quest; memory | Closed (sweep: 2 of 6 N3 NPCs, both fixed; 30 upstream NPCs, finding (76)) |
+| L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
 
 ## The lessons
 
@@ -200,6 +203,17 @@ Template:
   first bot runs), against this lesson's rule. Strengthened: a test that adds stackable items keeps them in a container
   of its own and removes the container (`pr5` does now), and checks the bot's count of that item before and after; the
   snapshot is taken before the first bot run of the session.
+- **Seen again** (2026-10-07, quest lane 1, P0-C1): the djinn and Friends and Traders test libs put back the
+  bot's gold in its bags but not its bank: Bot Tester 1's bank lost 230 gold over the batch's early runs (5 a run).
+  `bot_snapshot.php compare` against the session's first snapshot found it. Fixed: the balance put back with the bot
+  offline (one guarded UPDATE), and `dj_lib`/`ft_lib` now restore the bank too and log it. The cause, found with a
+  temporary trace: Aruda (Thais), a pickpocket as in real Tibia ("job", then 5 gold for the next line), was in a
+  talk with the bot and took 5 gold per line; how she heard it from its test square is not explained yet (the bot
+  logs in beside her, 32368,32211). The trace itself then broke a restore: its stub on `Player.setBankBalance` and
+  `removeMoney` raised an error (`tostring` of a missing argument), six `[error]` lines, and `dj_efreet_full`'s restore
+  stopped at the gold (the bot kept 600 gold and Efreet Ally; put back in game, compare SAME). Strengthened: a test
+  that moves money saves and restores the bank with the bags; a debug stub on a shared function is tested alone
+  before a run and wraps its own work in `pcall` (memory `quest-bot-testing`).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -793,3 +807,54 @@ Template:
 - **Sweep:** every `g_minimap.clean`, `g_map.clean` and `g_satelliteMap.clear` in the client's modules. The Cyclopedia's
   map tab saves the minimap before it cleans it (kept), and it emptied the static map both draw (removed in the same
   fix). No other.
+
+### L39: A djinn's refusal still opened the talk: the NPC lib's greet ignores the callback's answer (2026-10-07, NPC lib, quests)
+
+- **What happened:** P0-C1 built the djinns' word of greeting on the greet callback returning false for a refusal.
+  `NpcHandler:greet` (`npc_handler.lua:409-425`) starts the talk after the callback whatever it returns, and the djinns
+  ended it only a second later (a delayed unGreet). In that second a player's lines in the NPC channel reached the
+  quest code: a human Ubaid sent away could be sworn in ("here", "no", "yes", "yes" at once), and an Efreet ally
+  could take Bo'ques' missions, against the quest's one rule (one side only). Upstream's djinns did the same; our new
+  greeting rule leaned on it.
+- **Why it got through:** a wrong idea of how the NPC lib behaves ("return false" read as "refused", not the line
+  after the callback); every test greeted, waited for the answer, then spoke, never inside the refusal's second. The
+  batch's adversarial review found it (H1).
+- **Fixed:** 8e3e4af1 and 77459408: `DjinnWar.greeting` gives each djinn's handler its own greet, which only runs the
+  callback (the callback starts the talk when it accepts); `DjinnWar.refuse` (ids across its event, review L5); test
+  `dj_talk_gates` (fails on the code before the review).
+- **Prevention:** memory `canary-engine-pitfalls` (2026-10-07); a refusing NPC gets a test that sends the next lines at
+  once in the NPC channel (`dj_talk_gates`' `sayAtOnce`).
+- **Sweep:** every NPC's greet callback that can return false: 19 upstream NPCs (finding (75)); the djinns'
+  11 delayed unGreets that kept the npc and player objects across `addEvent` (replaced by `DjinnWar.refuse`).
+
+### L40: An N3 topic's question stayed open and answered the quest's "yes" (2026-10-07, N3 dialogue, quests)
+
+- **What happened:** P0-C1's N3 lines gave Alesar a question ("haroun": "Did he send you?") and Nah'bob one
+  ("melchior": "Is he dead?"). The keyword handler keeps such a question as its last node until another keyword
+  matches; the quest's words go to the message callback, which matches none, so the question stayed open. After
+  "haroun", "mission", the tear's "yes" got "Treacherous liar!" and the tear was never taken (Nah'bob's cookie the
+  same).
+- **Why it got through:** the generated N3 test checks each topic alone (greet, topic, answer); no test asked a topic's
+  question and then the quest's. The adversarial review found it (L1).
+- **Fixed:** 8e3e4af1, 77459408: `keywordHandler:reset(creature)` at the top of both NPCs' message callbacks; test
+  `dj_talk_gates`.
+- **Prevention:** memory `canary-engine-pitfalls` (2026-10-07); an N3 question in an NPC whose own code asks yes/no gets
+  the reset and a test that asks the topic, then the quest's question.
+- **Its sibling** (the same review, and the second review of the fixes): an answer with another of the NPC's words in
+  it was not taken as an answer ("yes, let me pass" asked Umar's question again; "yes, here are the honeycombs"
+  gave Marina's honeycomb line). Fixed by an answer-first guard in Ubaid, Umar, Fa'hradin and Marina; tests
+  `dj_talk_gates`, `ft_marina_answers`.
+- **Sweep:** N3 blocks with yes/no answers: 16 answers in 6 NPCs, 2 of them beside quest yes/no (both fixed); upstream
+  keyword questions beside a quest's yes: 30 NPCs (finding (76), one fix proposed in the NPC lib).
+
+### L41: A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") (2026-10-07, NPC Lua)
+
+- **What happened:** Rata'mari's "rat" topic (added by P0-C1) was a plain `addKeyword`, which matches a substring: his
+  own name "rata'mari" got "Your power of observation is stunning. Yes, I'm a rat." instead of CipSoft's answer.
+- **Why it got through:** the trap is known (memory `canary-engine-pitfalls`, 2026-10-06: "Dreadnought"), but only as a
+  note; nothing checks a new keyword. Our own N3 test (`dj_marid_lines`) caught it before the commit.
+- **Fixed:** 77459408: `callback = FocusModule.messageMatcherDefault` (whole words); `dj_marid_lines` passes.
+- **Prevention:** every keyword we add uses the whole-word matcher; proposed for the quality gate (once it exists): flag
+  an added `addKeyword({` line without `callback =` in an NPC file.
+- **Sweep:** every `addKeyword` line this batch added or changed outside the N3 blocks (`git diff`): all whole-word,
+  except Brewster's upstream "yes" to his stake question (only its text changed; the question comes right before it).
