@@ -87,6 +87,10 @@ Template:
 | L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
 | L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
 | L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, client chat 3's part G) |
+| L45 | 2026-10-07 | Quests, money | A buy-back took the item and paid nothing: `player:addMoney` adds only the coins that fit | Pay helpers credit the rest to the bank; a no-capacity test; QUALITY-STANDARDS line; memory | Open (sweep: finding (77)) |
+| L46 | 2026-10-07 | Tooling | A file that read a table while it loaded hung the quest audit: the harness's stand-in database never ran out of rows | The stand-in database returns no rows; `tools_quest_audit_harness` in `tools-suite.ps1` | Closed |
+| L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
+| L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 
 ## The lessons
 
@@ -273,6 +277,10 @@ Template:
 - **Fixed:** the same day.
 - **Prevention:** a change to a shared hot path runs its area's regression (`CLAUDE.md` section 4;
   `deploy/tests/npc-regression.ps1` runs every N3 city test).
+- **Seen again:** 2026-10-07 (quest lane 1): P0-C1 (8e3e4af1) fixed the Factions mission's name in a Quest Log catalog
+  ("The Efreet and the Efreet" to "The Marid and the Efreet") without running `p0e2_quest_log`, which reads that text;
+  P0-D found it failing and fixed the test (061e6196).
+  A catalog change runs the quest regression's 'other' row, which holds `p0e2_quest_log`.
 
 ### L10: A bug read from the code turned out wrong (2026-10-05, diagnosis)
 
@@ -289,6 +297,8 @@ Template:
   (`deploy/upstream/canary-v3.6.1-to-main.md`).
 - **Fixed:** the endings were restored from HEAD.
 - **Prevention:** check `git diff --stat` after editing (`CLAUDE.md` section 5).
+- **Seen again:** 2026-10-07 (quest lane 1, P0-D): an edit dropped the last newline of `npc/sebastian.lua` ("\ No newline
+  at end of file" in `git diff`). Caught by reading the diff before the commit and restored.
 
 ### L12: Datapack changes without their `server/` copies (2026-10-05, datapack)
 
@@ -989,4 +999,76 @@ Template:
     feed is signed (nothing unsigned installs): Low; client chat 3's part G fixes it or records it in the tracker;
   - the website's checks (forum and Markdown links, the Discord webhook and avatar, the contact invite) and
     `healthcheck.sh`'s webhook: scheme checks, or full patterns with a fixed path after the host: not this class.
+
+### L45: A buy-back took the item and paid nothing: `player:addMoney` adds only the coins that fit (2026-10-07, quests, money)
+
+- **What happened:** The Explorer Society's buy-backs (P0-D: the skull of Ratha and the giant smithhammer, 250 gold once
+  each; the explorer brooch, 50) took the item, set the once-only flag and paid with `player:addMoney`. In our 3.6.1
+  build, `Game::addMoney` adds only what fits. Lua has no `FLAG_DROPONMAP`, so nothing drops at the player's feet, and
+  nothing goes to the bank. With full bags or no capacity the gold was lost ("bank +0, bags +0" in `es_gates` on the
+  old code). Eleonore's and Raymond Striker's rewards (The Shattered Isles) did the same.
+- **Why it got through:** a wrong idea of the engine. `player:addItem` drops what doesn't fit, and our helper's comment
+  assumed `addMoney` did too. The walkthrough ran with a free backpack only. P0-D's adversarial review found it before
+  the commit.
+- **Fixed:** 32d115f9, dd566bd7. The quest libraries' `pay` adds the coins that fit and credits the rest to the bank
+  (`Bank.credit`), with Canary's own "N gold coins transferred to your bank.", as Canary's NPC sale does (`npc.cpp`
+  `applyGoldSaleProceeds`). Tests: `es_gates`, `si_gates` (no capacity: the gold in the bank).
+- **Prevention:** a line in `deploy/QUALITY-STANDARDS.md` (money a script pays: the coins that fit, the rest to the
+  bank; a test with no capacity); memory `canary-engine-pitfalls`.
+- **Sweep:** `addMoney(` in both datapack folders (2026-10-07): 22 calls in 14 files pay with no check (OTServBR's NPC
+  rewards: Baa'leal, Daniel Steelsoul, Elane, Gabel, Grizzly Adams, Hjaern, Legola, Lily, Malor, Seymour, Wyrdin,
+  Zebron; `lib/quests/venore_daily_tasks.lua`, `goblin_merchant.lua`). The compat wrapper `doPlayerAddMoney` has no
+  callers. Finding (77): one shared helper, then the calls changed, each tested with no capacity.
+
+### L46: A file that read a table while it loaded hung the quest audit (2026-10-07, tooling)
+
+- **What happened:** the quest audit's Lua harness stubbed `db` and `Result` like any other engine class:
+  `db.storeQuery` returned a truthy stand-in, and `Result.next` never returned false. C4b's in-progress
+  `data/libs/systems/phase_regalia.lua` read its switches table while loading (`repeat ... until not
+  Result.next(id)`). From about 12:20, every quest-audit run looped in luajit. Two runs were still stuck an hour later,
+  and the pre-commit check couldn't finish for any chat.
+- **Why it got through:** the harness had no test of its own, and the datapack had never queried at load time before.
+  The audit just stopped, with no error and no time limit.
+- **Fixed:** 1d63195f: `db.storeQuery` and `Result.next` return false (an empty table). C4b also bounded its loop
+  (64 rows). Test `deploy/tests/tools_quest_audit_harness.php` (fails on the old harness: still running after 60 s),
+  run by `deploy/tests/tools-suite.ps1` (80961024, client chat 3).
+- **Prevention:** that test in the tools suite.
+- **Sweep:** result loops in both datapack folders: 18 in 15 files (`until not Result.next`, `while Result.next`), all
+  inside functions except C4b's loader. No other stand-in in the harness decides when a loop ends.
+
+### L47: An N3 topic word inside the NPC's own quest phrase would answer that phrase first (2026-10-07, N3 dialogue)
+
+- **What happened:** building The Shattered Isles' N3 lines from CipSoft's transcripts in auto mode, Chondur's plain
+  topic "voodoo" would have become a keyword. Keywords answer before the NPC's own code, and whole-word matching finds
+  "voodoo" inside "dworc voodoo doll" and "pirate voodoo doll". Those phrases are his quest's words (the shaman addon,
+  the dolls), so the topic would have answered them.
+- **Why it got through** (to the build, not to a commit): the builder dropped only words the NPC's code answers
+  exactly, not words inside its longer phrases. The generated N3 test checks each topic alone.
+- **Fixed:** before the commit (dd566bd7): `deploy/n3/p0d_build.php` `insideOwn` skips a topic word found inside one
+  of the NPC's own `addKeyword` or `MsgContains` phrases, and lists it as skipped.
+- **Prevention:** that check in the P0-D builder; memory `n3-dialogue-workflow` (other builders: check the same before
+  an auto build).
+- **Sweep:** the P0-D groups (The Shattered Isles' eleven NPCs, Sven): the builder skipped every such word. Older N3
+  cities were built from hand-picked topics, not checked here.
+
+### L48: A test passed `nil` as a Use's target where Canary passes a table (2026-10-07, quests, tests)
+
+- **What happened:** P0-D's first fix of the Barbarian Test's horn script checked what the horn was used on with
+  `target and target:isItem()`. The same script handles a plain Use of the sleeping bear, the unconscious bear and the
+  mammoth (none of them multi-use). For a plain Use, Canary passes `Lua::pushThing(nullptr)`: a plain table
+  `{uid = 0, itemid = 0, actionid = 0, type = 0}` with no methods. `target:isItem()` raised a Lua error, so nobody
+  could hug the bear or knock over the mammoth.
+- **Why it got through:** `bt_full` passed `nil` as the target of those Uses, and `target and ...` skipped `nil`. The
+  walkthrough and the regression passed (13:18). The adversarial review found it by reading the engine's code
+  (`actions.cpp` `internalUseItem`, `lua_functions_loader.cpp` `pushThing`).
+- **Fixed:** 74a1c81e: `if type(target) == "userdata" and target:isItem() then ... end`; `bt_full` passes the engine's table
+  (`PLAIN_USE`) and fails on the first version.
+- **Prevention:** a test of a Use passes what the engine passes: the table for a plain Use, an item or a creature
+  for a "use with". Before a method on `target`, check `type(target) == "userdata"` (as `falcon_shield.lua` and
+  `register_actions.lua` do). A rule in `deploy/QUALITY-STANDARDS.md` 2.2 ("A Use's target"); memory
+  `canary-engine-pitfalls`.
+- **Sweep:** the Action scripts in both datapack folders that call a method on `target` with no type check and are
+  registered for an item that isn't multi-use (by the client's flags) or by map ids: 7 files besides the horn (finding
+  (87)). Multi-use items (the bone flute and the like) get a table only from a changed client: a Lua error in the log,
+  no gain.
 

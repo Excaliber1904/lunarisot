@@ -29,12 +29,17 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 | Write only what changed | `OTS_Account`/`OTS_Player` `saveChanged()` (ab9ae2ed); the admin editors' `tibiaot_row` fingerprint (c369ae3f) | accepting a guild invite while logging out wrote the old bank balance back (L02) |
 | Async writes only where order doesn't matter | `anti_bot.lua` `AntiBot.flush`: an upsert that adds (`hunt_minutes + VALUES(hunt_minutes)`); `lunaris_gold_transfers`: insert only | `MH.savePlayer` upserted absolute totals async; the economy snapshot runs DELETE, then INSERT, async (L01) |
 | In-memory counters never go backwards | `HOF.nextKillId = math.max(HOF.nextKillId, MAX(id) + 1)` (the fix proposed to C3) | `HOF.load()` reset the counter from the database while a kill's insert was still pending: ids repeat (L01's sweep) |
+| Gold a script pays reaches the player in full: the coins that fit, the rest to the bank; tested with no capacity | `lib/quests/the_explorer_society.lua` `pay` (32d115f9): `player:addMoney`, then `Bank.credit` for the rest with "N gold coins transferred to your bank.", as Canary's NPC sale does (`npc.cpp` `applyGoldSaleProceeds`); `es_gates` pays with no capacity and finds the gold in the bank | the Explorer Society's buy-backs took the item and paid with `player:addMoney`, which in our build adds only the coins that fit (no drop, no bank): with full bags the gold was lost (L45) |
 
 ### 2.2 Lua (the datapack)
 
 - **Nil checks.** `reward_chest.lua:95` (upstream) calls `Game.getOfflinePlayer(con.guid)` and uses the result
   unchecked: one character that can't be loaded stops the loot for the rest of the team. Write `local p =
   con.player or Game.getOfflinePlayer(con.guid)`, then `if p then ... end`.
+- **A Use's target.** A plain Use (an item without the client's multiuse flag, or a map item) passes a plain table
+  `{uid = 0, itemid = 0, actionid = 0, type = 0}`, not an item and not nil: `target:isItem()` is a Lua error there.
+  Check `type(target) == "userdata"` first (`register_actions.lua:252`), and let a test pass that table, never nil
+  (L48: the Barbarian Test's horn).
 - **Objects across `addEvent`.** Pass ids: `addEvent(function(pid) local p = Player(pid) if not p then return end ...
   end, 1000, player:getId())`.
 - **Locals before use.** In `death.lua`, `handleGuildWar` (line 95) calls helpers declared at 116-133: at call time

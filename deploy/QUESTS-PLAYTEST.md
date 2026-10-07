@@ -584,3 +584,129 @@ Friends and Traders: all paths start with `Storage.Quest.U7_8.FriendsAndTraders.
 | `TheMermaidMarina` | 40824 | 1 = the honeycombs asked for, 2 = she makes yarn |
 | `TheBlessedStake` | 40825 | 1 = started, 2 = Quentin's line ... 10 = Brewster's, 11 = the blessed stake, 12 = Chondur (Blessed!) |
 | `TheBlessedStakeWaitTime` | 40826 | the time Chondur can bless again |
+
+## 14. Travel and access gates II: The Explorer Society, The Shattered Isles, the Barbarian Test (P0-D)
+
+Checked by quest lane 1 (2026-10-07; truth sheets in `deploy/quests/truth/`: `the-explorer-society.md`,
+`the-shattered-isles.md`, `barbarian-test.md`). Premium for all three (everyone is premium here, D5).
+
+### The Explorer Society (Port Hope and Northport)
+
+1. **Joining:** Angus (Port Hope, 32670,32730,7) or Mortimer (Northport, 32500,31627,7): `join`, `yes`, `yes`. He
+   wants a dwarven pickaxe. **Uzgod** (Kazordoon, 32664,31894,9): `pickaxe`, `yes`, `yes`: first his family brooch
+   from the Dwacatra prison (the box at 32598,31934,15). `brooch`, `yes`, `yes`: the pickaxe. Back to Angus or
+   Mortimer: `pickaxe`, `yes`: a novice.
+2. **Novice, journeyman, relic hunter:** three missions per rank, **in any order and several at once**. Say the
+   mission's name, then `yes`:
+   - novice: `ice delivery` (the ice pick on the sharp icicles at Folda, 32133,31688,9; the icicle melts in 10
+     minutes), `butterfly hunt` (purple, blue, red, one kit each), `plant collection` (jungle bells, witches
+     cauldron, giant jungle rose);
+   - journeyman: `lizard urn` (Chor), `bonelord` (the dark pyramid), `orc powder` (Ulderek's Rock);
+   - relic hunter: `elven poetry` (Hellgate; Elvith in Ab'Dendriel sells a lost copy for 500 gold), `memory stone`
+     (Edron), `rune writings` (the tracing paper on Banuta's obelisk).
+   Hand each one in with its name and `yes`. The next rank comes when the three of the rank below are done.
+3. **Explorer:** one after another, each with `mission`: the ectoplasm (on a freshly slain ghost), the spectral
+   dress (the Queen of the Banshees, 32260,31866,14: `spectral dress`; the achievement Explorer when handed in), the
+   spectral stone (both bases' strange carvings), The Astral Portals (6 orichalcum pearls, a crown backpack, 50
+   platinum coins; the Port Hope - Northport portal opens).
+4. **Buy-backs:** `skull of ratha`, `yes` and `giant smithhammer`, `yes`: 250 gold each, once per character;
+   `explorer brooch`, `yes`: 50 gold each.
+5. **Berenice** (Liberty Bay, 32359,32812,7), a relic hunter or higher: `mission`, `calassa`, `yes`, `yes`. Captain
+   Max (32298,32895,6) sails to Calassa (`calassa`, 200 gold; he rents the helmet of the deep from relic hunter on).
+   The damaged logbook is in a shipwreck (31937,32771,13). Back to Berenice: `mission`, `yes`.
+6. **Lurik** (Svargrond, 32318,31135,7), a member who reached The Ice Islands Quest's "Formorgar Mines 3": `mission`.
+   After Calassa he first sends you to **The Frozen Trench**: Buddel to Tyrsung, the Venorean ship on the south coast,
+   dive in with a diving helmet (32365,31372,6), stand in front of the frozen human (32358,31393,12); `mission`: the
+   achievement Sea Scout. Then **The Island of Dragons** (the frozen dragon lord on Okolnir, 32321,31455,9; 5,000
+   gold with the scale) and **The Ice Music** (the resonance crystal on the icicles north of Krimhorn, 32078,31217,7;
+   the Liberty Bay - Svargrond portal).
+
+### The Shattered Isles (Liberty Bay and Meriana)
+
+1. **Eleonore** (Liberty Bay, 32331,32763,5): `ring`. A rake on the parrot's tree east of the town (32421,32770,1):
+   the crystal ring. `ring`, `yes`: 150 gold; `yes`, `yes`: 200 gold for **Charlotta** (32268,32841,7): `errand`,
+   `yes`. Eleonore: `errand` (5 gold), `peg leg`, `yes`. **Captain Waverider** (32346,32859,7): `peg leg`, `yes`
+   (50 gold): Meriana.
+2. **Raymond Striker** (Sabrehaven, 32350,32588,7) is under the mermaid's spell. **Ocelus** (the mountain south-west
+   of Sabrehaven, 32311,32622,4): `mermaid`, `date`, `yes`. **Marina** (32329,32528,7): `date`. Ocelus: `mermaid`,
+   `love poem`, `yes` (a poem scroll from Elvith in Ab'Dendriel, say `love poem` there, 200 gold). Marina: `date`:
+   the achievement Matchmaker and her turtles to the Laguna Islands.
+3. Raymond: `mission`: ask around. The five town missions **in any order**: **Ariella** (`mission`: 100 breads; then
+   a whisper beer from **Karl** in Carlin's whisper bar, 32317,31797,8: `whisper beer`, `yes`, 80 gold), **Morgan**
+   (`mission`, `yes`: the letter to **Eremo** on Cormaya, `letter`; back to Morgan: `mission`), **Duncan** (`mission`:
+   an atlas), **Chondur** (`mission`: five pirate voodoo dolls, one per `mission`, `yes`). The Quest Log counts them;
+   after five: "Friendly".
+4. **Chondur**: `spellbook` (Dragha's, from the dead body on Goroma), `counterspell`, `yes`, `yes`; then a fresh dead
+   chicken, rat and black sheep, each with `counterspell`, `yes`: Goroma's energy barrier opens.
+5. Raymond's missions with `mission`: Fafnar's Fire (**Sandra** in Edron: `fafnar's fire`, `yes`, `your continued
+   existence is payment enough`; Sebastian now sails to Nargor), the sabotage (a fire bug from Liberty Bay on the
+   catapult's lever in Nargor's harbour), the spy mission (the pirate hat, shirt, knee breeches and boots worn:
+   Vulturenose, `enter`; the three plans in the tavern), the proof of death (**Klaus**: `mission`; Raymond's pillow;
+   Klaus: `mission`, `yes`): the model ship; `outfit`: the pirate outfit.
+6. On the side: **Duncan**'s tortoise egg (after the sabotage is accepted; Animal Activist with The Ice Islands'
+   Nibelor 3), **Jack Fate** to Goroma (500 gold after his wreck), the **Teleportation Hub** (each island's way on after
+   reaching it the long way), **Ferumbras' Citadel** (step into the barrier south of it, then **Zoltan** in Edron:
+   `ferumbras`, `yes`, `permission`, `yes`, 500 gold: one entry).
+
+### The Barbarian Test (Svargrond)
+
+1. **Sven** (32202,31153,7): `barbarian`, `test`, `yes`, `yes`. Bring honeycombs: `mead`, `yes` for 20 sips at the mead
+   bucket behind him (32201,31154,7); ten in a row without passing out.
+2. Sven: `mead`: the mead horn. Fill it at the same bucket (only there), use it on the sleeping bear north of the town
+   (32253,31049,5), then use the bear: the achievement Bearhugger. Sven: `hug`.
+3. Three mugs of mead from **Dankwart** (32202,31161,7), drink them, use the mammoth north-west of the town
+   (32154,31028,5). Sven: `mammoth`: the achievement Honorary Barbarian. **Halvar**'s arena (32231,31097,7) opens.
+
+### Look at
+
+- The ranks' missions in any order: take all three of a rank at once and hand them in in a different order.
+- Sabrehaven's missions in a different order than the list above; a "no" to Chondur's counterspell, then asking again.
+- With full bags: the buy-backs, Eleonore's ring and errand rewards and Raymond's pirate task pay the rest into the
+  bank ("... gold coins transferred to your bank.").
+- Our lines to confirm (no source records them): the owner to-do row "P0-D" in `deploy/LAUNCH-PLAN.md` lists them.
+
+### GM shortcuts
+
+All paths start with `Storage.Quest.U7_6.ExplorerSociety.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `QuestLine` | 40629 | other quests read it: 5 a member, 26 journeyman, 35 relic hunter, 44 explorer, up to 56 after The Astral Portals |
+| `JoiningTheExplorers` | 40631 | 1 asked, 2 Uzgod's brooch story, 3 the brooch found, 4 the pickaxe, 5 a member |
+| `TheIceDelivery`, `TheButterflyHunt`, `ThePlantCollection` | 40632-40634 | done at 8, 17, 26 |
+| `TheLizardUrn`, `TheBonelordSecret`, `TheOrcPowder` | 40635-40637 | 27/30/33 taken, 28/31/34 found, 29/32/35 done |
+| `TheElvenPoetry`, `TheMemoryStone`, `TheRuneWritings` | 40656, 40639, 40640 | 36/39/42 taken, 37/40/43 found, 38/41/44 done |
+| `TheEctoplasm`, `TheSpectralDress`, `TheSpectralStone`, `TheAstralPortals` | 40641-40644 | the explorer's steps (45-56) |
+| `CalassaQuest` | 40638 | 1 taken, 2 the logbook found, 3 done |
+| `TheFrozenTrench` | 40669 | 1 taken, 2 the frozen human found, 3 reported (Sea Scout) |
+| `TheIslandofDragons`, `TheIceMusic` | 40645, 40646 | 57 taken, 58 the scale, 59 done; 60 taken, 61 recorded, 62 done |
+| `RathaReturned`, `HammerReturned` | 40670, 40671 | 1 = paid for (once per character) |
+
+To try the explorer's missions at once: the nine missions of ranks I-III at their "done" values and `QuestLine` 44.
+
+The Shattered Isles: all paths start with `Storage.Quest.U7_8.TheShatteredIsles.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `DefaultStart` | 40827 | 1 = the questline in the Quest Log |
+| `TheGovernorDaughter`, `TheErrand` | 40828, 40829 | the ring: 1 asked, 2 found, 3 returned; the errand: 1 the gold given, 2 delivered, 3 paid, 4 Ray's story |
+| `ADjinnInLove` | 40832 | 1 the date asked, 2 not poetic enough, 3 the poem asked, 4 the poem given, 5 the date (the spell broken) |
+| `ReputationInSabrehaven` | 40838 | 1 sent to ask around; 3, 6, 9, 11 one to four town missions; 13 five ("Friendly"); 15 Fafnar's Fire; 16 the catapult; 18 the sabotage reported ("Cordial"); 20 the spy mission; 21 all ("Loyal") |
+| `SabrehavenAriella` | 40854 | 1 the bread asked, 2 brought, 3 the beer asked, 4 brought |
+| `SabrehavenMorgan`, `MorganLetterTime` | 40855, 40859 | 1 the letter given (and when), 2 delivered, 3 reported |
+| `SabrehavenDuncan`, `SabrehavenChondur`, `VoodooDolls` | 40856, 40857, 40858 | 1 asked, 2 done; the dolls handed in so far |
+| `TheCounterspell` | 40837 | 1 the chicken, 2 the rat, 3 the sheep due, 4 done |
+| `RaysMission1` ... `RaysMission4` | 40839-40842 | Ray's missions (4: 5 = the model ship) |
+| `AccessToNargor` | 40843 | 1 = Sebastian sails there |
+| `AccessToRamoa`, `AccessToTalahu`, `AccessToMalada` | 40860-40862 | 1 = the hub leads there |
+| `FerumbrasCitadel` | 40863 | 1 the barrier touched, 2 attuned (one entry) |
+
+To try Ray's missions at once: `ADjinnInLove` 5, the four town NPCs at their done values, `ReputationInSabrehaven` 13.
+
+The Barbarian Test: all paths start with `Storage.Quest.U8_0.BarbarianTest.`
+
+| Key | Number | What it means |
+|---|---|---|
+| `Questline` | 41174 | 1 asked, 2 sipping, 3 the mead passed, 4 the horn given, 5 the bear hugged, 6 the mammoth asked, 7 knocked over, 8 an honorary barbarian |
+| `Mission01` ... `Mission03` | 41175-41177 | the Quest Log's three tests |
+| `MeadTotalSips`, `MeadSuccessSips` | 41178, 41179 | the sips of this honeycomb; in a row |
