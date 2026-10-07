@@ -53,41 +53,8 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
--- Wooden Stake Quest
-local stakeKeyword = keywordHandler:addKeyword({ "stake" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = {
-		"A blessed stake to defeat evil spirits? I do know an old prayer which is said to grant sacred power and to be able to bind this power to someone, or something. ...",
-		"However, this prayer needs the combined energy of ten priests. Each of them has to say one line of the prayer. ...",
-		"I could start with the prayer, but since the next priest has to be in a different location, you probably will have to travel a lot. ...",
-		"Is this stake really important enough to you so that you are willing to take this burden?",
-	},
-}, function(player)
-	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == -1
-end)
-stakeKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandler, text = "Alright, I guess you need a stake first. Maybe Gamon can help you, the leg of a chair or something could just do. Try asking him for a stake, and if you have one, bring it back to me.", reset = true, ungreet = true }, nil, function(player)
-	player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.DefaultStart, 1)
-	player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake, 1)
-end)
-
--- First prayer
-keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "I guess you couldn't convince Gamon to give you a stake, eh?" }, function(player)
-	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 1 and player:getItemCount(5941) == 0
-end)
-
-local stakeKeyword = keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, I was informed what to do. Are you prepared to receive my line of the prayer?" }, function(player)
-	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 1
-end)
-stakeKeyword:addChildKeyword({ "yes" }, StdModule.say, { npcHandler = npcHandler, text = "So receive my prayer: 'Light shall be near - and darkness afar'. Now, bring your stake to Tibra in the Carlin church for the next line of the prayer. I will inform her what to do.", reset = true }, nil, function(player)
-	player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake, 2)
-	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
-end)
-stakeKeyword:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, text = "I will wait for you.", reset = true })
-
-keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "You should visit Tibra in the Carlin church now." }, function(player)
-	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 2
-end)
-keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "You already received my line of the prayer." })
+-- LunarisOT (P0-C1): the Blessed Stake starts with Quentin in Thais (TibiaWiki, The Blessed Stake Quest/Spoiler); this
+-- copy of his lines (OTServBR's template for the 12.20 Issavi priests) let the quest start here with his prayer
 
 -- Twist of Fate
 local blessKeyword = keywordHandler:addKeyword({ "twist of fate" }, StdModule.say, {

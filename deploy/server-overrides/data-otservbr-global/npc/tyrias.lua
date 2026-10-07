@@ -111,8 +111,9 @@ stakeKeyword:addChildKeyword({ "" }, StdModule.say, { npcHandler = npcHandler, t
 keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "A blessed stake? I don't believe in things like that. If anyone does, it's probably old Quentin." }, function(player)
 	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) < 10
 end)
+-- LunarisOT (P0-C1): also after Chondur (it answered nothing once he had blessed the stake)
 keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "I won't do that rubbish again. Go pester Chondur with your hocus-pocus." }, function(player)
-	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 11
+	return player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) >= 11
 end)
 
 -- Healing

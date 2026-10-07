@@ -237,6 +237,19 @@ local function handleOtherMessages(npcHandler, npc, creature, message, playerId)
 				return true
 			end
 			npcHandler:setTopic(playerId, 0)
+		elseif npcHandler:getTopic(playerId) == 14 then
+			-- the blessing (TibiaWiki, The Blessed Stake Quest/Spoiler)
+			npcHandler:setTopic(playerId, 0)
+			if player:getItemCount(5941) == 0 then
+				npcHandler:say("You don't have a wooden stake.", npc, creature)
+				return true
+			end
+			player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStakeWaitTime, os.time() + 7 * 86400)
+			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+			player:removeItem(5941, 1)
+			player:addItem(5942, 1)
+			npcHandler:say("<mumbles> Sha Kesh Mar!", npc, creature)
+			return true
 		end
 	elseif MsgContains(message, "stake") then
 		if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 11 then
@@ -246,20 +259,15 @@ local function handleOtherMessages(npcHandler, npc, creature, message, playerId)
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 			return true
 		elseif player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStake) == 12 then
-			if player:getItemCount(5941) == 0 then
-				npcHandler:say("You don't have a wooden stake.", npc, creature)
-				return true
-			elseif player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStakeWaitTime) >= os.time() then
-				npcHandler:say("Sorry, but I'm still exhausted from the last ritual. Please come back later.", npc, creature)
-				return true
+			-- LunarisOT (P0-C1): he asks first and blesses on "yes" (TibiaWiki's transcript; he blessed at once before), and
+			-- his week of rest answers the stake itself (TibiaWiki's words, written with their capitals)
+			if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStakeWaitTime) >= os.time() then
+				npcHandler:say("Sorry, I'm still exhausted from the last ritual. Come back later and try again.", npc, creature)
 			else
-				player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheBlessedStakeWaitTime, os.time() + 7 * 86400)
-				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
-				player:removeItem(5941, 1)
-				player:addItem(5942, 1)
-				npcHandler:say("<mumblemumble> Sha Kesh Mar!", npc, creature)
-				return true
+				npcHandler:say("Would you like to receive a spiritual prayer to bless your stake?", npc, creature)
+				npcHandler:setTopic(playerId, 14)
 			end
+			return true
 		end
 	elseif MsgContains(message, "counterspell") then
 		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.DragahsSpellbook) == -1 then
