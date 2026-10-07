@@ -15,7 +15,8 @@ local MusicEffect = {
 	[2963] = CONST_ME_SOUND_BLUE, --Harp
 	[2964] = CONST_ME_SOUND_BLUE, --Harp
 	[3219] = CONST_ME_SOUND_GREEN, --Waldo's Post Horn
-	[3252] = CONST_ME_SOUND_GREEN, --Post Horn
+	[2957] = CONST_ME_SOUND_GREEN, --Post Horn (LunarisOT, P0-C2: the Postmaster's Guild's, TibiaWiki "Post Horn")
+	[3252] = CONST_ME_SOUND_GREEN, --The Horn of Sundering (it was labelled "Post Horn", and Kevin gave it as one)
 	-- non movable instruments
 	[3255] = CONST_ME_SOUND_GREEN, --Drum
 	[3256] = CONST_ME_SOUND_GREEN, --Simple Fanfare

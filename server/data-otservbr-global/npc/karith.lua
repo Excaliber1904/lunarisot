@@ -72,6 +72,35 @@ local function greetCallback(npc, creature)
 	return true
 end
 
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): Karith's passages with every other captain's checks (StdModule.travel's:
+-- no passage while marked by a fight, three seconds between trips, free travel when the server has it): the Grand
+-- Postman's discount (The Postman Missions, 10 gold: npclib custom_modules.lua "postman"; TibiaWiki "Boat": every
+-- passage, Yalahar's too) in his questions and fares, and no passage with Rashid's scarab cheese (The Travelling Trader)
+local function fare(player, cost)
+	if IsTravelFree() then
+		return 0
+	end
+	return math.max(0, cost - StdModule.travelDiscount(nil, player, "postman"))
+end
+
+local function sail(npc, creature, player, cost, destination)
+	if player:isPzLocked() then
+		npcHandler:say("First get rid of those blood stains! You are not going to ruin my vehicle!", npc, creature)
+	elseif TravellingTrader and TravellingTrader.carriesCheese(player) then
+		npcHandler:say(TravellingTrader.CHEESE_NO_PASSAGE, npc, creature)
+	elseif (player:kv():get("npc-exhaustion") or 0) > os.time() then
+		npcHandler:say("Sorry, but you need to wait three seconds before travel again.", npc, creature)
+	elseif player:removeMoneyBank(fare(player, cost)) then
+		npcHandler:say("Set the sails!", npc, creature)
+		player:kv():set("npc-exhaustion", os.time() + 3)
+		doTeleportThing(creature, destination)
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	else
+		npcHandler:say("You don't have enough money.", npc, creature)
+	end
+	npcHandler:setTopic(player:getId(), 0)
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -104,7 +133,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 1)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.AbDendriel) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"Do you want a passage to Ab'Dendriel for 160 gold?", ---missing line
+				"Do you want a passage to Ab'Dendriel for " .. fare(player, 160) .. " gold?", ---missing line
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 11)
 		else
@@ -118,7 +147,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 2)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Darashia) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"Of course it is merely superstition that the darashian sand wasp honey brings back youth and vitality, but as long people pay a decent price, I couldn't care less. Do you want a passage to Darashia for 210 gold?",
+				"Of course it is merely superstition that the darashian sand wasp honey brings back youth and vitality, but as long people pay a decent price, I couldn't care less. Do you want a passage to Darashia for " .. fare(player, 210) .. " gold?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 12)
 		else
@@ -131,7 +160,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 3)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Venore) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
-			npcHandler:say({ "The swamp spice will turn out very lucrative considering that it helps to make even the most disgusting dish taste good. Do you want a passage to Venore for 185 gold?" }, npc, creature)
+			npcHandler:say({ "The swamp spice will turn out very lucrative considering that it helps to make even the most disgusting dish taste good. Do you want a passage to Venore for " .. fare(player, 185) .. " gold?" }, npc, creature)
 			npcHandler:setTopic(playerId, 13)
 		else
 			return false
@@ -144,7 +173,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 4)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Ankrahmun) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"The Yalahari seem to be obsessed with conserving their dead, so I guess the embalming fluid will be a great success in Yalahar. Do you want a passage to Ankrahmun for 230 gold?",
+				"The Yalahari seem to be obsessed with conserving their dead, so I guess the embalming fluid will be a great success in Yalahar. Do you want a passage to Ankrahmun for " .. fare(player, 230) .. " gold?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 14)
 		else
@@ -158,7 +187,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 5)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.PortHope) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"Ivory is highly prized by the artisans of the Yalahari. Do you want a passage to Port Hope for 260 gold?",
+				"Ivory is highly prized by the artisans of the Yalahari. Do you want a passage to Port Hope for " .. fare(player, 260) .. " gold?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 15)
 		else
@@ -172,7 +201,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 6)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Thais) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"Astonishing enough the royal satin seems to suit the exquisite taste of the Yalahari. Do you want a passage to Thais for 200 gold?",
+				"Astonishing enough the royal satin seems to suit the exquisite taste of the Yalahari. Do you want a passage to Thais for " .. fare(player, 200) .. " gold?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 16)
 		else
@@ -186,7 +215,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 7)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.LibertyBay) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"Do you want a passage to Liberty Bay for 275 gold?", ---missing line
+				"Do you want a passage to Liberty Bay for " .. fare(player, 275) .. " gold?", ---missing line
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 17)
 		else
@@ -200,7 +229,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 8)
 		elseif player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Carlin) == 1 or player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) >= 5 then
 			npcHandler:say({
-				"The evergreen flower pots are an amusing item that might find some customers here. Do you want a passage to Carlin for 185 gold?",
+				"The evergreen flower pots are an amusing item that might find some customers here. Do you want a passage to Carlin for " .. fare(player, 185) .. " gold?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 18)
 		else
@@ -248,85 +277,21 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter, player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) + 1)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 11 then
-			if player:removeMoneyBank(160) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32734, 31668, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 160, Position(32734, 31668, 6))
 		elseif npcHandler:getTopic(playerId) == 12 then
-			if player:removeMoneyBank(210) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(33289, 32480, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 210, Position(33289, 32480, 6))
 		elseif npcHandler:getTopic(playerId) == 13 then
-			if player:removeMoneyBank(185) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32954, 32022, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 185, Position(32954, 32022, 6))
 		elseif npcHandler:getTopic(playerId) == 14 then
-			if player:removeMoneyBank(230) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(33092, 32883, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 230, Position(33092, 32883, 6))
 		elseif npcHandler:getTopic(playerId) == 15 then
-			if player:removeMoneyBank(260) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32527, 32784, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 260, Position(32527, 32784, 6))
 		elseif npcHandler:getTopic(playerId) == 16 then
-			if player:removeMoneyBank(200) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32310, 32210, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 200, Position(32310, 32210, 6))
 		elseif npcHandler:getTopic(playerId) == 17 then
-			if player:removeMoneyBank(275) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32285, 32892, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 275, Position(32285, 32892, 6))
 		elseif npcHandler:getTopic(playerId) == 18 then
-			if player:removeMoneyBank(185) then
-				npcHandler:say("Set the sails!", npc, creature)
-				doTeleportThing(creature, Position(32387, 31820, 6))
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("You don't have enough money.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-			end
+			sail(npc, creature, player, 185, Position(32387, 31820, 6))
 		else
 			npcHandler:say("Don't waste my time.", npc, creature)
 			npcHandler:setTopic(playerId, 0)

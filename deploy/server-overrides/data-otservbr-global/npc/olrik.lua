@@ -108,4 +108,8 @@ end
 -- On check npc shop message (look item)
 npcType.onCheckItem = function(npc, player, clientId, subType) end
 
+-- LunarisOT (P0-C2): an Assistant Postman and up pays 5 gold for a letter and 10 for a parcel here (The Postman
+-- Missions; lib/quests/the_postman_missions.lua)
+ThePostmanMissions.postOffice(npcHandler, npcConfig)
+
 npcType:register(npcConfig)

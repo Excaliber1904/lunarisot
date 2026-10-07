@@ -88,4 +88,8 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table
+-- LunarisOT (P0-C2): an Assistant Postman and up pays 5 gold for a letter and 10 for a parcel here (The Postman
+-- Missions; lib/quests/the_postman_missions.lua)
+ThePostmanMissions.postOffice(npcHandler, npcConfig)
+
 npcType:register(npcConfig)

@@ -13,7 +13,7 @@ local quest = {
 				[1] = "Kevin wants you to travel with Captain Bluebear to Carlin.",
 				[2] = "Kevin wants you to travel with Uzon in Femor Hills to Edron.",
 				[3] = "Kevin wants you to travel with Captain Seahorse to Venore.",
-				[4] = "Kevin wants you to travel with Brodrosch to Cormaya",
+				[4] = "Kevin wants you to travel with Brodrosch to Cormaya.",
 				[5] = "You have checked the Postal Routes, report back to Kevin!",
 				[6] = "You have reported back that you have completed the mission.",
 			},
@@ -50,7 +50,7 @@ local quest = {
 			startValue = 1,
 			endValue = 2,
 			states = {
-				[1] = "Kevin has asked you to deliver 20 Bones to him.",
+				[1] = "Kevin needs 20 bones for the officers' safety fund. He takes them one at a time, or all at once.", -- LunarisOT (P0-C2): one at a time too (TibiaWiki)
 				[2] = "You have delivered 20 Bones to Kevin.",
 			},
 		},
@@ -82,11 +82,12 @@ local quest = {
 				[4] = "Talphion will send a copy to Kevin, report back to Kevin.",
 				[5] = "Kevin wants you to ask Queen Eloise of Carlin for the perfect colours.",
 				[6] = "Queen Eloise said she will send some color samples via mail to Kevin, report back to Kevin.",
-				[7] = "Kevin has asked you to go to Noodles and find out what he dislikes the most: \z
-				mouldy cheese, a piece of fur or a banana skin.",
-				[8] = "Noodles seems to like banana skin, check if he likes dirty fur.",
-				[9] = "Noodles seems to like dirty fur, check if he likes mouldy cheese.",
-				[10] = "Noodles dislikes mouldy cheese! Report back to Kevin.",
+				-- LunarisOT (P0-C2): Noodles spits at one smell, any of the three (TibiaWiki: "It could happen even with the first sniffed
+				-- item"); 8 and 9 were OTServBR's fixed order and keep the same text for characters still there
+				[7] = "Kevin has asked you to find out which smell Noodles, King Tibianus' dog, dislikes most: mouldy cheese, a piece of fur or a banana skin. Tell him to sniff it, show it to him and ask 'Do you like that?'",
+				[8] = "Kevin has asked you to find out which smell Noodles, King Tibianus' dog, dislikes most: mouldy cheese, a piece of fur or a banana skin. Tell him to sniff it, show it to him and ask 'Do you like that?'",
+				[9] = "Kevin has asked you to find out which smell Noodles, King Tibianus' dog, dislikes most: mouldy cheese, a piece of fur or a banana skin. Tell him to sniff it, show it to him and ask 'Do you like that?'",
+				[10] = "Noodles spat at the smell he hates! Report back to Kevin.",
 				[11] = "Kevin wants you to tell Hugo that they order those uniforms.",
 				[12] = "Hugo has agreed to make the uniforms, report back to Kevin!",
 				[13] = "You have reported back that you have completed the mission.",
@@ -105,6 +106,7 @@ local quest = {
 				[4] = "You have received the measurements from 3 of 6 post officers.",
 				[5] = "You have received the measurements from 4 of 6 post officers.",
 				[6] = "You have received the measurements from 5 of 6 post officers.",
+				[7] = "You have received all measurements, report back to Kevin!", -- (LunarisOT, P0-C2: a value the old counting set)
 				[8] = "You have received all measurements, report back to Kevin!",
 				[9] = "You have reported back that you have completed the mission.",
 			},
@@ -117,7 +119,7 @@ local quest = {
 			endValue = 3,
 			states = {
 				[1] = "Kevin wants you to find the missing courier Waldo or at least his posthorn.",
-				[2] = "You have found Waldos posthorn.",
+				[2] = "You have found Waldo's posthorn, report back to Kevin!",
 				[3] = "You have reported back that you have completed the mission.",
 			},
 		},
@@ -128,7 +130,7 @@ local quest = {
 			startValue = 1,
 			endValue = 4,
 			states = {
-				[1] = "Kevin wants you to deliver som letters to Santa Claus on Vega.",
+				[1] = "Kevin wants you to deliver some letters to Santa Claus on Vega. The bag is behind the lower left door of his room.",
 				[2] = "You have retrieved the letters, deliver them to Santa Claus on Vega.",
 				[3] = "You have delivered the letters to Santa Claus on Vega.",
 				[4] = "You have reported back that you have completed the mission.",
@@ -141,7 +143,7 @@ local quest = {
 			startValue = 1,
 			endValue = 3,
 			states = {
-				[1] = "Kevin wants you to deliver a letter  to Markwin, king of Mintwallin from his mother.",
+				[1] = "Kevin wants you to deliver a letter to Markwin, king of Mintwallin, from his mother.",
 				[2] = "You have delivered the letter to Markwin.",
 				[3] = "You have reported back that you have completed the mission.",
 			},

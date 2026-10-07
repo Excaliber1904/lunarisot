@@ -59,11 +59,8 @@ local function addTravelKeyword(keyword, cost, destination, action)
 	travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "We would like to serve you some time.", reset = true })
 end
 
-addTravelKeyword("venore", 40, Position(32954, 32022, 6), function(player)
-	if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission01) == 3 then
-		player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission01, 4)
-	end
-end)
+-- LunarisOT (P0-C2): The Postman Missions' third passage, counted only when the player arrived
+addTravelKeyword("venore", 40, Position(32954, 32022, 6), ThePostmanMissions.passage(Position(32954, 32022, 6), 3))
 addTravelKeyword("thais", 160, Position(32310, 32210, 6))
 addTravelKeyword("carlin", 110, Position(32387, 31820, 6))
 addTravelKeyword("krailos", 100, Position(33493, 31712, 6))

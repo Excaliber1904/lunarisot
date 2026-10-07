@@ -52,7 +52,10 @@ condition:setParameter(CONDITION_PARAM_TICKS, 30 * 1000)
 condition:setParameter(CONDITION_PARAM_MINVALUE, 30)
 condition:setParameter(CONDITION_PARAM_TICKINTERVAL, 4000)
 
-local guards = { "Minotaur Guard", "Minotaur Archer", "Minotaur Mage" }
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): The Postman Missions, mission 10. His bodyguards the first time only,
+-- "4 Minotaur Archers, 2 Minotaur Guards, and 2 Minotaur Mages" (TibiaWiki's spoiler; OTServBR: nine of any kind), on
+-- the eight squares around 32418,32147,15; his greetings as CipSoft's transcript (s2ward Thais/Mintwallin/Markwin.txt)
+local guards = { "Minotaur Archer", "Minotaur Archer", "Minotaur Archer", "Minotaur Archer", "Minotaur Guard", "Minotaur Guard", "Minotaur Mage", "Minotaur Mage" }
 local function greetCallback(npc, creature)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -60,21 +63,24 @@ local function greetCallback(npc, creature)
 	if player:getStorageValue(Storage.MarkwinGreeting) < 1 then
 		npcHandler:setMessage(MESSAGE_GREET, "Intruder! Guards, take him down!")
 		player:setStorageValue(Storage.MarkwinGreeting, 1)
-		local position
+		local index = 0
 		for x = -1, 1 do
 			for y = -1, 1 do
-				position = Position(32418 + x, 32147 + y, 15)
-				Game.createMonster(guards[math.random(3)], position)
-				position:sendMagicEffect(CONST_ME_TELEPORT)
+				if x ~= 0 or y ~= 0 then
+					index = index + 1
+					local position = Position(32418 + x, 32147 + y, 15)
+					Game.createMonster(guards[index], position)
+					position:sendMagicEffect(CONST_ME_TELEPORT)
+				end
 			end
 		end
 		npcHandler:say("No! The hornless have reached my city! BODYGUARDS TO ME!", npc, creature)
 		return false
 	elseif player:getStorageValue(Storage.MarkwinGreeting) == 1 then
-		npcHandler:setMessage(MESSAGE_GREET, "Well ... you defeated my guards! Now everything is over! I guess I will have to answer your questions now.")
+		npcHandler:setMessage(MESSAGE_GREET, "Well ... my guards are defeated! Now everything is over! I guess I will have to answer your questions now.")
 		player:setStorageValue(Storage.MarkwinGreeting, 2)
 	elseif player:getStorageValue(Storage.MarkwinGreeting) == 2 then
-		npcHandler:setMessage(MESSAGE_GREET, "Oh its you again. What du you want, hornless messenger?")
+		npcHandler:setMessage(MESSAGE_GREET, "Oh, it's you again. What do you want, hornless messenger?")
 	end
 	return true
 end
@@ -89,10 +95,8 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	if MsgContains(message, "letter") then
 		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission10) == 1 then
-			if player:getItemCount(3220) > 0 then
-				npcHandler:say("A letter from my Moohmy?? Do you have a letter from my Moohmy to me?", npc, creature)
-				npcHandler:setTopic(playerId, 1)
-			end
+			npcHandler:say("A letter from my Moohmy?? Do you have a letter from my Moohmy to me?", npc, creature)
+			npcHandler:setTopic(playerId, 1)
 		end
 	elseif MsgContains(message, "cookie") then
 		if player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.Questline) == 31 and player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.CookieDelivery.Markwin) ~= 1 then
@@ -101,9 +105,13 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
-			npcHandler:say("Uhm, well thank you, hornless being.", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission10, 2)
-			player:removeItem(3220, 1)
+			-- LunarisOT (P0-C2): the letter taken first (the mission was done even without it); CipSoft's lines
+			if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission10) == 1 and player:removeItem(3220, 1) then
+				npcHandler:say("Uhm, well thank you, hornless beeing.", npc, creature)
+				player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission10, 2)
+			else
+				npcHandler:say("Don't mock the king of the minotaurs or you will regret that!", npc, creature)
+			end
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 2 then
 			if not player:removeItem(130, 1) then

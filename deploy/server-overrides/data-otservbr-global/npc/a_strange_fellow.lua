@@ -61,25 +61,34 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): The Postman Missions, mission 3, as CipSoft's transcript (s2ward
+	-- Venore/A_Strange_Fellow.txt) and TibiaWiki: his greeting (it was the first "hat" answer, so five were needed), four
+	-- "hat"s, the bill taken only after his question (any "yes" ate it), his answers outside the mission.
 	if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission03) ~= 1 then
+		if MsgContains(message, "hat") then
+			npcHandler:say("Get lost!", npc, creature)
+		elseif MsgContains(message, "bill") then
+			npcHandler:say("That's not my concern, you are probably looking for someone else and now get lost!", npc, creature)
+		elseif MsgContains(message, "david") and player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission03) >= 2 then
+			npcHandler:say("Yes, yes... Its me .. you exposed me! Stop nagging me with that.", npc, creature)
+		end
 		return true
 	end
 	if MsgContains(message, "bill") then
 		if npcHandler:getTopic(playerId) == 6 then
 			npcHandler:say("A bill? Oh boy so you are delivering another bill to poor me?", npc, creature)
 			npcHandler:setTopic(playerId, 7)
+		else
+			npcHandler:say("That's not my concern, you are probably looking for someone else and now get lost!", npc, creature)
 		end
 	elseif MsgContains(message, "yes") then
-		if player:removeItem(3216, 1) and npcHandler:getTopic(playerId) == 7 then
+		if npcHandler:getTopic(playerId) == 7 and player:removeItem(3216, 1) then
 			npcHandler:say("Ok, ok, I'll take it. I guess I have no other choice anyways. And now leave me alone in my misery please.", npc, creature)
 			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission03, 2)
 			npcHandler:setTopic(playerId, 0)
 		end
 	elseif MsgContains(message, "hat") then
-		if npcHandler:getTopic(playerId) < 1 then
-			npcHandler:say("Uh? What do you want?!", npc, creature)
-			npcHandler:setTopic(playerId, 2)
-		elseif npcHandler:getTopic(playerId) == 2 then
+		if npcHandler:getTopic(playerId) < 3 then
 			npcHandler:say("What? My hat?? Theres... nothing special about it!", npc, creature)
 			npcHandler:setTopic(playerId, 3)
 		elseif npcHandler:getTopic(playerId) == 3 then
@@ -100,6 +109,12 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+
+-- LunarisOT (P0-C2): CipSoft's greeting, goodbye and topics (s2ward transcript)
+npcHandler:setMessage(MESSAGE_GREET, "Uh? What do you want, |PLAYERNAME|?!")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good riddance.")
+keywordHandler:addKeyword({ "want", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I think there is nothing to talk about." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "That's only my business, not yours." })
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

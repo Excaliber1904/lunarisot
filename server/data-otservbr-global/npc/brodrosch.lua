@@ -91,7 +91,8 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 -- Travel
-local function addTravelKeyword(keyword, text, cost, discount, destination, condition, action)
+-- LunarisOT (P0-C2): travelAction runs after the passage (The Postman Missions: Cormaya); action stays the Farmine story's
+local function addTravelKeyword(keyword, text, cost, discount, destination, condition, action, travelAction)
 	if condition then
 		keywordHandler:addKeyword({ keyword }, StdModule.say, {
 			npcHandler = npcHandler,
@@ -104,7 +105,7 @@ local function addTravelKeyword(keyword, text, cost, discount, destination, cond
 	end
 
 	local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = { text[1] }, cost = cost, discount = discount })
-	travelKeyword:addChildKeyword({ "yes" }, StdModule.travel, { npcHandler = npcHandler, premium = false, text = text[2], cost = cost, discount = discount, destination = destination })
+	travelKeyword:addChildKeyword({ "yes" }, StdModule.travel, { npcHandler = npcHandler, premium = false, text = text[2], cost = cost, discount = discount, destination = destination }, nil, travelAction)
 	travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = text[3], reset = true })
 end
 
@@ -124,11 +125,9 @@ end, function(player)
 	end
 end)
 
-addTravelKeyword("cormaya", { "Do you seek a ride to Cormaya for |TRAVELCOST|?", "Full steam ahead!", "We would like to serve you some time." }, 160, { "postman" }, Position(33311, 31989, 15), function(player)
-	if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission01) == 4 then
-		player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission01, 5)
-	end
-end)
+-- LunarisOT (P0-C2): The Postman Missions' fourth passage, counted only when the player arrived (it was passed as the
+-- keyword's condition, so saying "cormaya" counted it without a trip)
+addTravelKeyword("cormaya", { "Do you seek a ride to Cormaya for |TRAVELCOST|?", "Full steam ahead!", "We would like to serve you some time." }, 160, { "postman" }, Position(33311, 31989, 15), nil, nil, ThePostmanMissions.passage(Position(33311, 31989, 15), 4))
 
 addTravelKeyword("gnomprona", { "Would you like to travel to Gnomprona for |TRAVELCOST|?", "Full steam ahead!", "Then not." }, 200, "postman", Position(33516, 32856, 14))
 keywordHandler:addKeyword({ "passage" }, StdModule.say, { npcHandler = npcHandler, text = "Do you want me take you to {Cormaya}, {Farmine} or to {Gnomprona}?" })

@@ -450,10 +450,11 @@ QuestDoorAction = {
 		itemId = false,
 		itemPos = { { x = 32982, y = 31439, z = 3 } },
 	},
-	-- Postman door
+	-- Postman door (LunarisOT, P0-C2: the present's door is the lower right one, 32569; the letterbag's the lower left,
+	-- 32567, as Kevin says; they were swapped)
 	[Storage.Quest.U7_24.ThePostmanMissions.Mission05] = {
 		itemId = false,
-		itemPos = { { x = 32567, y = 32023, z = 6 } },
+		itemPos = { { x = 32569, y = 32023, z = 6 } },
 	},
 	[Storage.Quest.U7_24.ThePostmanMissions.Mission08] = {
 		itemId = false,
@@ -461,7 +462,7 @@ QuestDoorAction = {
 	},
 	[Storage.Quest.U7_24.ThePostmanMissions.Mission09] = {
 		itemId = false,
-		itemPos = { { x = 32569, y = 32023, z = 6 } },
+		itemPos = { { x = 32567, y = 32023, z = 6 } },
 	},
 	[Storage.Quest.U7_24.ThePostmanMissions.Door] = {
 		itemId = false,
@@ -489,6 +490,9 @@ QuestDoorAction = {
 			{ x = 33271, y = 31657, z = 8 },
 			{ x = 33284, y = 31791, z = 13 },
 			{ x = 33307, y = 32291, z = 7 },
+			-- LunarisOT (P0-C2): Rascacoon's royal mailbox (33744,31321,7) was behind a door no key opened (TibiaWiki
+			-- "Mailbox" lists Rascacoon among them)
+			{ x = 33744, y = 31322, z = 7 },
 		},
 	},
 	-- The thieves guild door

@@ -286,7 +286,13 @@ local function creatureSayCallback(npc, creature, type, message)
 	if categoryTable then
 		local remainingCategories = npc:getRemainingShopCategories(message:lower(), itemsTable)
 		npcHandler:say("Of course, just browse through my wares. You can also look at " .. remainingCategories .. ".", npc, player)
-		npc:openShopWindowTable(player, categoryTable)
+		-- LunarisOT (P0-C2): a member of the Postmaster's Guild pays the member prices in this window too (The Postman
+		-- Missions; lib/quests/the_postman_missions.lua)
+		local list = categoryTable
+		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Rank) >= 1 then
+			list = ThePostmanMissions.memberPrices(categoryTable)
+		end
+		npc:openShopWindowTable(player, list)
 	end
 	return true
 end
@@ -322,5 +328,9 @@ npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name
 end
 -- On check npc shop message (look item)
 npcType.onCheckItem = function(npc, player, clientId, subType) end
+
+-- LunarisOT (P0-C2): an Assistant Postman and up pays 5 gold for a letter and 10 for a parcel here (The Postman
+-- Missions; lib/quests/the_postman_missions.lua)
+ThePostmanMissions.postOffice(npcHandler, npcConfig)
 
 npcType:register(npcConfig)

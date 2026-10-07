@@ -56,19 +56,22 @@ local config = {
 		newValue = 36,
 		missionStorage = { key = Storage.Quest.U8_0.TheIceIslands.Mission09, value = 2 },
 	},
+	-- LunarisOT (P0-C2): The Postman Missions' present is behind Kevin's lower right door (the east chest, uid 3116) and
+	-- the letterbag behind the lower left one (the west chest, uid 3120), as Kevin says and TibiaWiki's spoiler; they
+	-- were swapped (the doors' keys too: startup/tables/door_quest.lua)
 	[3116] = {
 		items = {
-			{ itemId = 3217 },
+			{ itemId = 3218 },
 		},
-		storage = Storage.Quest.U7_24.ThePostmanMissions.Mission09,
+		storage = Storage.Quest.U7_24.ThePostmanMissions.Mission05,
 		formerValue = 1,
 		newValue = 2,
 	},
 	[3120] = {
 		items = {
-			{ itemId = 3218 },
+			{ itemId = 3217 },
 		},
-		storage = Storage.Quest.U7_24.ThePostmanMissions.Mission05,
+		storage = Storage.Quest.U7_24.ThePostmanMissions.Mission09,
 		formerValue = 1,
 		newValue = 2,
 	},

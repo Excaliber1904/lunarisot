@@ -57,6 +57,19 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-C2): the three smells of mission 6 (banana skin 3104, dirty fur 3105, mouldy cheese 3120)
+local SMELLS = {
+	{ words = { "banana skin", "banana" }, item = 3104 },
+	{ words = { "dirty fur", "fur" }, item = 3105 },
+	{ words = { "moldy cheese", "mouldy cheese", "cheese" }, item = 3120 },
+}
+
+-- Kevin sent the player to find the smell Noodles hates (mission 6, steps 7-9: 8 and 9 were OTServBR's order)
+local function sniffing(player)
+	local step = player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06)
+	return step >= 7 and step <= 9
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -65,40 +78,40 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	if MsgContains(message, "banana skin") then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06) == 7 then
-			if player:getItemCount(3104) > 0 then
-				npcHandler:say("<sniff><sniff>", npc, creature)
-				npcHandler:setTopic(playerId, 1)
+	-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): The Postman Missions, mission 6. Kevin: "Tell him to SNIFF, then the
+	-- object. Show him the object and ask 'Do you like that?'" (TibiaWiki: "sniff banana skin", "sniff moldy cheese");
+	-- in any order until he spits, which "could happen even with the first sniffed item": the smell he hates is picked
+	-- for the character at the first "Do you like that?" (S.NoodlesDislikes). OTServBR wanted banana skin, fur, cheese in
+	-- that order (always the cheese), knew only "mouldy", and its "sniff banana" keyword answered first.
+	if sniffing(player) then
+		for index, smell in ipairs(SMELLS) do
+			for _, word in ipairs(smell.words) do
+				if MsgContains(message, word) then
+					if player:getItemCount(smell.item) > 0 then
+						npcHandler:say("<sniff><sniff>", npc, creature)
+						npcHandler:setTopic(playerId, index)
+					end
+					return true
+				end
 			end
 		end
-	elseif MsgContains(message, "dirty fur") then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06) == 8 then
-			if player:getItemCount(3105) > 0 then
-				npcHandler:say("<sniff><sniff>", npc, creature)
-				npcHandler:setTopic(playerId, 2)
+		if MsgContains(message, "like") then
+			local topic = npcHandler:getTopic(playerId)
+			if SMELLS[topic] then
+				local S = Storage.Quest.U7_24.ThePostmanMissions
+				local hated = player:getStorageValue(S.NoodlesDislikes)
+				if not SMELLS[hated] then
+					hated = math.random(#SMELLS)
+					player:setStorageValue(S.NoodlesDislikes, hated)
+				end
+				if topic == hated then
+					npcHandler:say("Meeep! Grrrrr! <spits>", npc, creature)
+					player:setStorageValue(S.Mission06, 10)
+				else
+					npcHandler:say("Woof!", npc, creature)
+				end
+				npcHandler:setTopic(playerId, 0)
 			end
-		end
-	elseif MsgContains(message, "mouldy cheese") then
-		if player:getStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06) == 9 then
-			if player:getItemCount(3120) > 0 then
-				npcHandler:say("<sniff><sniff>", npc, creature)
-				npcHandler:setTopic(playerId, 3)
-			end
-		end
-	elseif MsgContains(message, "like") then
-		if npcHandler:getTopic(playerId) == 1 then
-			npcHandler:say("Woof!", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06, 8)
-			npcHandler:setTopic(playerId, 0)
-		elseif npcHandler:getTopic(playerId) == 2 then
-			npcHandler:say("Woof!", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06, 9)
-			npcHandler:setTopic(playerId, 0)
-		elseif npcHandler:getTopic(playerId) == 3 then
-			npcHandler:say("Meeep! Grrrrr! <spits>", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_24.ThePostmanMissions.Mission06, 10)
-			npcHandler:setTopic(playerId, 0)
 		end
 	end
 	return true
@@ -110,11 +123,15 @@ npcHandler:setMessage(MESSAGE_WALKAWAY, "Woof! <wiggle>")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 -- Dialogue keywords the NPC answers on the official server
-keywordHandler:addKeyword({ "sniff banana" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" })
-keywordHandler:addKeyword({ "sniff cheese" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" })
+-- (the three "sniff" answers only outside mission 6's sniffing: there the quest code answers, LunarisOT P0-C2)
+local function notSniffing(player)
+	return not sniffing(player)
+end
+keywordHandler:addKeyword({ "sniff banana" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" }, notSniffing)
+keywordHandler:addKeyword({ "sniff cheese" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" }, notSniffing)
 keywordHandler:addKeyword({ "how are you" }, StdModule.say, { npcHandler = npcHandler, text = "Wooooof! <wiggle> <wiggle> <wiggle>" })
 keywordHandler:addKeyword({ "ferumbras" }, StdModule.say, { npcHandler = npcHandler, text = "Meeep! Meeep!" })
-keywordHandler:addKeyword({ "sniff fur" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" })
+keywordHandler:addKeyword({ "sniff fur" }, StdModule.say, { npcHandler = npcHandler, text = "Woof!" }, notSniffing)
 keywordHandler:addKeyword({ "tibianus" }, StdModule.say, { npcHandler = npcHandler, text = "Wooooof! <wiggle> <wiggle> <wiggle>" })
 keywordHandler:addKeyword({ "kingsday" }, StdModule.say, { npcHandler = npcHandler, text = "Wooooof!" })
 keywordHandler:addKeyword({ "eloise" }, StdModule.say, { npcHandler = npcHandler, text = "GRRRRRRR! WOOOOOOF! WOOOOOF! WOOOOOF!" })

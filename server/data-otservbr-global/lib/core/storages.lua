@@ -462,6 +462,10 @@ Storage = {
 				MeasurementsLiane = 10131,
 				MeasurementsChrystal = 10132,
 				MeasurementsOlrik = 10133,
+				-- LunarisOT (P0-C2): mission 4's bones brought so far (one at a time); the smell Noodles hates (1 banana skin,
+				-- 2 dirty fur, 3 mouldy cheese: picked at the first sniff); the update block's first free keys
+				BonesBrought = 40201,
+				NoodlesDislikes = 40202,
 			},
 			TheWhiteRavenMonastery = {
 				QuestLog = 10134,

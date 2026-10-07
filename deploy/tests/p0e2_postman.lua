@@ -88,8 +88,9 @@ local steps = {
 		math.random = realRandom
 		count(t, bot, PM.ALL, "Olrik: all six")
 		t.check(bot:getMoney() + bot:getBankBalance() == saved.money - 5, "one roll cost 5 gold")
-		-- Kevin's earlier missions done, so his answer is about this one
-		for key, value in pairs({ Mission01 = 6, Mission02 = 3, Mission03 = 3, Mission04 = 2, Mission05 = 4 }) do
+		-- Kevin's earlier missions done, so his answer is about this one (P0-C2: mission 6 and the rank too, as a
+		-- character at mission 7 has them: Kevin answers in the quest's order now)
+		for key, value in pairs({ Mission01 = 6, Mission02 = 3, Mission03 = 3, Mission04 = 2, Mission05 = 4, Mission06 = 13, Rank = 3 }) do
 			bot:setStorageValue(S[key], value)
 		end
 	end),
