@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\pr9_trade.ps1 -Server 2
 # Run it right after a restart: Canary's half-hourly Market price refresh (marketRefreshPricesInterval) keeps every id it
 # saw in memory until the next restart, and the test's Market rows live for about a minute.
-# -NoMarket: the trade and the forge only (the owner's R12: the server's appearances carry no Market rows for the pieces
+# -NoMarket: the trade and the forge only (the owner's R12: the server's appearances carry no Market trade ids for the pieces
 # until the outdated-client check is live; S2 takes them out, then puts them back before /regalia clientcheck on).
 param([ValidateSet(1, 2)][int]$Server = 1, [switch]$NoMarket)
 $ErrorActionPreference = 'Stop'

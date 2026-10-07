@@ -373,7 +373,7 @@ return function(t)
 			t.check(ropeBack, "...and Bot Tester 1 the rope")
 		end },
 
-		{ marketStart = true }, -- (the Market and the Supply Stash need the pieces' Market rows: off on the server under R12)
+		{ marketStart = true }, -- (the Market and the Supply Stash need the pieces' Market trade ids: off on the server under R12)
 		-- the Market: both use a locker, Bot Tester 1 offers a found moonless cowl, Bot Tester 2 buys it
 		{ act = function()
 			s.marketPiece = foundPiece(COWL, 8, "market")
@@ -506,7 +506,7 @@ return function(t)
 		local tries = 0
 		local function wait(t)
 			if Player(NAMES[1]) and Player(NAMES[2]) then
-				-- pr9_trade.ps1 -NoMarket (the owner's R12: no Market rows for the pieces on the server until the client
+				-- pr9_trade.ps1 -NoMarket (the owner's R12: no Market trade ids for the pieces on the server until the client
 				-- check): the trade and the forge only
 				local market, file = true, io.open(PRT.CLIENT_DIR .. "/market.txt", "r")
 				if file then
@@ -524,7 +524,7 @@ return function(t)
 					end
 				end
 				if not market then
-					t.log("the Market and the Supply Stash skipped (-NoMarket): the server has no Market rows for the pieces (R12)")
+					t.log("the Market and the Supply Stash skipped (-NoMarket): the server has no Market trade ids for the pieces (R12)")
 				end
 				return PRT.sequence(t, run, done, function()
 					return finished
