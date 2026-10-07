@@ -5,6 +5,47 @@ limit kept `client\`, the server's `appearances.dat` and C3's files unchanged un
 is the exact plan for the chat that does step 3 with the owner at the PC: what changes, in which order, and how it is
 proven. Her look and mark wait for the owner's OK (D-S1.9 to D-S1.13 in `deploy/LAUNCH-PLAN.md`).
 
+## Added 2026-10-07 by S1c (read this first)
+
+- **The owner's review** (S1c, about 08:50-08:58): D-S1.9 to D-S1.13 confirmed; then **D-S1.14: the install waits
+  for S1d's frames** (`deploy/quest-chats/S1D-ANTIRRA-QUALITY.md`). S1d's phase 3 follows "The order" below with its
+  approved frames (a first install, not a re-install: nothing is in `client\` or the server). Her east-side light is
+  S1d's; her card and the staged shot go to W1 after S1d's frames.
+- **C3's files** were unchanged since before 03:30 at 08:45 (`git log -1`: `antirra_grayhound.lua` and
+  `almanac_fight.lua` e8bd0e8c, `antirras_echo.lua` and `al5c_inner_hall.lua` 04b656e8, `al7b_mechanics.lua`
+  b6b82ee4): the prepared diff applied then. Check again right before the install.
+- **Announce the install also to client chat 3** ("LunarisOT client chat 3: two windows, redirects, package"): its part
+  A changes what the packages copy from `client\assets` and checks the real files after the install. No Lunaris Client
+  release and no Standard Client bundle until its part A is committed (`deploy/CLIENT-BETA-CHAT-PROMPT.md`, 8bcc595b).
+- **The offline checks with the final set** ("What is ready", below): done by S1c at 08:50-08:51 (S1b's finding (2)
+  fixed; pictures `deploy\out\s1c\`).
+- **The Standard Client login check (D-S1.3): what is known, and the capture.**
+  - CipSoft's `client.exe` keeps `assetversion`, `clienttype` and `clientversion` beside `email`, `password` and
+    `stayloggedin` in its login strings: its login request very likely carries them. Their values are unknown until
+    the owner logs in once.
+  - The game connection's first packet carries an "assets hash identifier" (Canary reads and ignores it:
+    `protocolgame.cpp`, `onRecvFirstMessage`). The Lunaris Client fills it with its `assets.json.sha256` (OTClient's
+    `thingtypemanager.cpp`, or the word "appearancesHash" when the file is missing), and `deploy/ltc/build-ltc.ps1`
+    (line 414) copies `client\assets.json.sha256` into every build. So both clients send the same hash for the same
+    `client\` folder: any check on it must leave the Lunaris Client alone (in the web login it sends
+    `"client": "lunaris"`; the Standard Client never does).
+  - **The capture** (scratch, not in git; tested without a login): with the owner at the PC, run
+    `& deploy\out\s1-test\tools\capture-login.ps1`. It starts the stand-in web service
+    (`fakeweb\router-capture.php` on 127.0.0.1:7392: every request's fields and headers, with passwords, e-mails,
+    tokens and cookies masked; a login gets one test character on 127.0.0.1:7399), the stand-in game world
+    (`fakeweb\capture-game.php` on 7399: it sends Canary's challenge and logs only the packet's plain part, never the
+    RSA block) and S1's scratch Standard Client. The owner types a made-up login, picks "Capture Test", presses Login.
+    The script prints both logs beside the copy's and `client\`'s `assets.json.sha256` (the copy holds the final
+    build, so its hash differs from `client\`'s: a captured value equal to the copy's proves the field tracks the
+    asset set).
+  - Then the check, if a field tracks the asset set: in `deploy/login-server-overrides/` (the web login; no active chat
+    held it on 2026-10-07) comparing `assetversion` with the installed package's value, only when `client` is not
+    "lunaris"; the message "Your client is out of date. Download the new Standard Client at
+    lunarisot.com/downloads."; the Critical class (a test that fails first, the login suite, an adversarial review, a
+    PATCHES row, the login server rebuilt and restarted on 8088 only after the busy chats are told, a real Lunaris
+    Client login after it (lesson L36), the VPS install). The expected value must follow the package (S1d's frames
+    change it), never a constant typed in by hand. If no field tracks it: the owner chooses (the S1c prompt, step 5).
+
 ## What is ready
 
 - **Her sources:** `deploy/assets/lunaris/antirra-grayhound/` (64 frames, the slim second set after two art reviews;
