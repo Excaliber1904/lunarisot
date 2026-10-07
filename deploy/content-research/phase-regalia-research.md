@@ -231,7 +231,7 @@ tracker's "Item data audit" row):
 | ascendant crossbow | attack 9, hit +6, range 6, distance +2, death +5% | naga crossbow: 8, +6, 6, +2, earth 4% | soulpiercer: 9, +6, 6, +3, death 7% | as v1 |
 | moonless wand | magic level +3, **death magic level +1**, **death 100-118**, 22 mana, range 6, death +8% | inferniarch wand: +3, fire +1, death 98-116, range 5, earth 5% | soultainter: +4, death 100-120, 22 mana, range 6, death 12% | the inferniarch wand's elemental +1 |
 | waning rod | magic level +3, **ice magic level +1**, **ice 96-116**, 21 mana, range 6, ice +8% | inferniarch rod: +3, earth +1, death 5%, range 5 (TibiaWiki gives no damage; ours 90-110); falcon rod 87-101 | soulhexer: +4, ice 98-118, 21 mana, range 6, ice 12% | as the wand |
-| meridian claws | attack 46, defence 21, fist +4 | inferniarch claws: 45, 21, +4 | soulkamas: 46, 21, +4, magic level +1 | as v1 |
+| meridian claws | attack 46, defence 21, fist +4, elemental bond physical | inferniarch claws: 45, 21, +4, bond energy | soulkamas: 46, 21, +4, magic level +1, bond energy | as v1; **C4b, 2026-10-07:** the bond added (every 15.11 fist weapon has one: the element of a monk's spells; Canary reads physical, energy, earth; the rule keeps energy and earth off the set, so physical, as the falcon sai) |
 
 **Imbuement slots:**
 

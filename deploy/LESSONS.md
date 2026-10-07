@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -91,6 +91,7 @@ Template:
 | L46 | 2026-10-07 | Tooling | A file that read a table while it loaded hung the quest audit: the harness's stand-in database never ran out of rows | The stand-in database returns no rows; `tools_quest_audit_harness` in `tools-suite.ps1` | Closed |
 | L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
+| L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
 
 ## The lessons
 
@@ -233,6 +234,13 @@ Template:
   found them, and 264 more from other runs. Deleted, and S2's runner now deletes `player.<id>.%` too. Strengthened:
   a runner that deletes a character deletes its `kv_store` rows in the same cleanup (the sweep: tracker row
   "Findings (S2 Phase Regalia art)" (5)).
+- **Seen again (2026-10-07, C4b):** `pr8_drop` loads Bot Tester 2 offline and saves it, which writes Canary's default
+  Exiva settings over the bot's own (an engine bug: tracker C4 finding (15)); every run compared only Bot Tester 1, so it
+  never showed. And a scripted client's "use" on the bot's backpack closed it (Canary reopens a container saved as open
+  at login, and a use toggles it), so the bot's saved attribute changed. Strengthened: a test snapshots every character
+  it touches (`pr9_trade.ps1` both bots, the session's baselines for Bot Testers 1-3), opens a container only when it is
+  closed and puts its open-container attribute back, and an offline save in a test puts back the Exiva rows
+  (`pr8_drop`); memory `quest-bot-testing`.
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -1072,3 +1080,26 @@ Template:
   (87)). Multi-use items (the bone flute and the like) get a table only from a changed client: a Lua error in the log,
   no gain.
 
+
+### L49: Item entries copied from their references copied the references' bug and lost a key written in another case (2026-10-07, items and tools)
+
+- **What happened:** C4's generator (`deploy/content-research/phase-regalia/regalia-items.php`) writes each Phase Regalia
+  piece's `items.xml` entry in the form of its level-300 reference. It read the reference's keys case-sensitively, so the
+  inferniarch claws' `slottype` (lower case) was never copied and the meridian claws lost their two hands; it also
+  copied the script block whole, and the references of the greataxe, the warhammer and the claws carry a `slot` "hand"
+  there, which Canary's weapon parser turns into one hand over the top-level slot type. The generator's own check passed
+  (the text was as specified); `pr1_items` on the server found the three pieces one-handed (slot bits 48, no
+  two-hand bit). Checking the references against our entries also showed every 15.11 fist weapon has an elemental
+  bond (the element of a monk's spells), which the plan's numbers never named.
+- **Why it got through:** a wrong idea that a reference is right because it ships with the datapack, and a check that
+  compared text with a spec instead of what the engine made of it.
+- **Fixed:** aec9537e: the generator reads only the item's own keys, in any case; a weapon for both hands keeps no
+  `slot` in its script block; the claws' bond (physical). `pr1_items` failed on the first entries (3 two-handed pieces)
+  and passes on the fixed ones (12/12).
+- **Prevention:** a test of generated or copied data reads it back through the engine (item type getters, the Look,
+  slot bits), not only the file; when copying from a reference, list what the reference has and the copy lacks, and
+  decide each one (`deploy/QUALITY-STANDARDS.md` already asks to test the real path: this is that rule for data).
+- **Sweep:** every stock item with a two-handed or dual-wielding slot type and a `slot` "hand" in its weapon script: 40
+  (every monk weapon, the inferniarch greataxe and warhammer kinds, two staffs, a warmace), recorded as tracker C4
+  finding (16) for the item data audit; every reference attribute the 26 entries lack, each a planned difference (the
+  moon's elements, protections, the references' spell augments: the level-400 pieces have none).

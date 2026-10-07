@@ -325,6 +325,7 @@ the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
 - **The quests' chats:** six OTServBR health-change handlers (Soul War, Cults of Tibia, `shared_life.lua`) test
   `primaryDamage > 0` for damage, which Canary hands over negative: the tracker's row "Findings (C4 Phase Regalia
   chat)" (12) lists them, to check with a real hit.
+- **From C4b (2026-10-07; step 4, aec9537e):** the 26 items are on S2's ids (both copies of `items.xml`, written by `regalia-items.php --write`). Nothing drops until a gamemaster turns a set's round on after the owner approves its pictures (R11: `/regalia round <set> <armor|weapons> on`), and the client check before that (`/regalia clientcheck on`, only once S1's outdated-client check is live and S2 has put the server's Market rows back: R12). After touching the pieces, the Market, the forge or the Supply Stash, run the regression's row "pr" (12 tests) and `pr9_trade.ps1` / `pr12_bow_shot.ps1` (real game clients through `deploy/tests/pr_client.php`; `-NoMarket` once the server's Market rows are out). W1: the meridian claws now have an elemental bond (physical); everything else for the cards and the ledger page is as above.
 
 ---
 
@@ -341,7 +342,7 @@ the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
 | S1c | done (2026-10-07): the owner's review (D-S1.9 to D-S1.13 confirmed; D-S1.14: the install waits for S1d's frames, and S1d's phase 3 does it); both clients checked offline with the final set; the Standard Client login check handed to S1e ([S1C-ANTIRRA-INTO-GAME.md](S1C-ANTIRRA-INTO-GAME.md); notes added to [S1B-STEP3.md](S1B-STEP3.md)) | 2026-10-07: 595d1fb3, 8e216b67 and the S1e prompt's commit |
 | S1d | todo: prompt written 2026-10-07 by S1b at the owner's request (her quality; it agrees everything with S1c first) | |
 | S1e | todo: prompt written 2026-10-07 by S1c at the owner's request (the login check first, S1's finish after S1d's install) | |
-| C4 | doing: steps 1-3 done (2026-10-07: the numbers, the perks, the drop; three adversarial reviews); step 4 waits for S2's ids, step 6's part 2 for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d (tracker row "Findings (C4 Phase Regalia chat)") |
+| C4 | doing: steps 1-4 done (2026-10-07: the numbers, the perks and the drop by C4; the 26 items and the art rounds' switches by C4b); nothing drops before the owner approves a set's art (R11) and the client check (R12); step 5's website parts are W1's, step 6's part 2 waits for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d, aec9537e (tracker row "Findings (C4 Phase Regalia chat)") |
 | S2 | doing: step 1 done 2026-10-07 (the 26 placeholder objects 64000-64025 and C4's `ids.json`); step 2's brief waits for the owner; step 3 after S1d's method (prompt written 2026-10-05, updated 2026-10-06 and 2026-10-07) | 2026-10-07: 69a11015 |
 | M1 | todo | |
 | X1 | todo | |
