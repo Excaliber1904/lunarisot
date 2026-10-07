@@ -615,6 +615,8 @@ return function(t)
 		end, 13 },
 		{ "r4_cyclopedia_labels", function()
 		end, 3 },
+		-- (66 s: three window sizes, and since client chat 3, 2026-10-07, each tab's 40 description texts at each size,
+		-- 0.3 s each; the client's forge_suite.lua takes about 62 s)
 		{ "r4_layout", function(p)
 			goTo(p, FORGE_SQUARE)
 			local entries = {}
@@ -623,7 +625,7 @@ return function(t)
 			end
 			stock(p, entries, 200, 12, 100)
 			p:openForge()
-		end, 24 },
+		end, 66 },
 	}
 
 	local function round4Schedule()

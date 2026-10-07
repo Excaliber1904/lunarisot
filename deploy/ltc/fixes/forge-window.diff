@@ -1,8 +1,22 @@
 diff --git a/modules/game_forge/game_forge.css b/modules/game_forge/game_forge.css
-index 6c3af4a..768a467 100644
+index 6c3af4a..4fb1c71 100644
 --- a/modules/game_forge/game_forge.css
 +++ b/modules/game_forge/game_forge.css
-@@ -356,6 +356,28 @@
+@@ -241,6 +241,13 @@
+   text-align: left;
+   padding: 4px;
+ }
++/* Lunaris Client (forge-window.diff; client chat 3, 2026-10-07): the description boxes' words in a paragraph as wide as
++   the box inside its padding (465 - 2 x 4 px). OTClient gives a text its parent's whole width, padding included, from
++   where the padding starts (UIWidget::updateSize), and the box, sized by its picture, wrapped its words at a width it had
++   before: 517 px of words in the 465 px box on the transfer page */
++.description-words {
++  width: 457px;
++}
+ 
+ /* TRANSFER MENU */
+ 
+@@ -356,6 +363,28 @@
  }
  /* CONVERSION MENU */
  
@@ -32,7 +46,7 @@ index 6c3af4a..768a467 100644
  .history-container {
    height: 290px;
 diff --git a/modules/game_forge/game_forge.html b/modules/game_forge/game_forge.html
-index 7f18bda..dac1324 100644
+index 7f18bda..039c7ca 100644
 --- a/modules/game_forge/game_forge.html
 +++ b/modules/game_forge/game_forge.html
 @@ -36,7 +36,7 @@
@@ -53,19 +67,26 @@ index 7f18bda..dac1324 100644
                    onclick="self:handleSelectTarget(item, false)"
                  >
                    <div class="item-to-select">
-@@ -429,7 +429,7 @@
+@@ -427,9 +427,9 @@
+               </div>
+             </div>
            </div>
-           <div class="transfer-description">{{self.description}}</div>
+-          <div class="transfer-description">{{self.description}}</div>
++          <div class="transfer-description"><p class="description-words">{{self.description}}</p></div>
          </div>
 -        <div *if="self.currentTab == 'transfer'" class="transfer-container">
 +        <div *if="self.currentTab == 'transfer' and not self.remote" class="transfer-container">
            <div class="transfer-select-container">
              <span class="transfer-header">Select Items for the Transfer</span>
              <div class="transfer-select-wrapper">
-@@ -739,6 +739,17 @@
-           <div class="transfer-description">{{self.description}}</div>
-         </div>
- 
+@@ -736,7 +736,18 @@
+               </div>
+             </div>
+           </div>
+-          <div class="transfer-description">{{self.description}}</div>
++          <div class="transfer-description"><p class="description-words">{{self.description}}</p></div>
++        </div>
++
 +        <div
 +          *if="(self.currentTab == 'fusion' or self.currentTab == 'transfer') and self.remote"
 +          class="remote-container"
@@ -75,13 +96,20 @@ index 7f18bda..dac1324 100644
 +            <p class="remote-text">{{self.remoteLines[2]}}</p>
 +            <p class="remote-text" style="margin-top: 12px">{{self.remoteLines[3]}}</p>
 +          </div>
-+        </div>
-+
+         </div>
+ 
          <div *if="self.currentTab == 'conversion'" class="conversion-container">
-           <div class="conversion-wrapper">
-             <div class="conversion-column">
+@@ -881,7 +892,7 @@
+               </div>
+             </div>
+           </div>
+-          <div class="description">{{self.description}}</div>
++          <div class="description"><p class="description-words">{{self.description}}</p></div>
+         </div>
+         <div *if="self.currentTab == 'history'">
+           <div class="history-container" id="history">
 diff --git a/modules/game_forge/game_forge.lua b/modules/game_forge/game_forge.lua
-index 09b909e..5294508 100644
+index 09b909e..d4a4a5f 100644
 --- a/modules/game_forge/game_forge.lua
 +++ b/modules/game_forge/game_forge.lua
 @@ -1,6 +1,24 @@
@@ -786,7 +814,18 @@ index 09b909e..5294508 100644
              return
          end
          g_game.forgeRequest(conversionType)
-@@ -1221,11 +1466,12 @@ local historyActionLabels = {
+@@ -1186,6 +1431,10 @@ function ForgeController:resetTabsClip()
+     self.transfer.clip = { x = 0, y = 0, width = 116, height = 34 }
+     self.conversion.clip = { x = 0, y = 0, width = 116, height = 34 }
+     self.history.clip = { x = 0, y = 0, width = 118, height = 34 }
++    -- Lunaris Client (forge-window.diff; client chat 3, 2026-10-07): every tab change comes here, and a tab starts with
++    -- an empty description, as the window does when it opens. The last hover's words stayed in the next tab's box: the
++    -- transfer page's long text in the conversion tab's smaller one
++    self.description = ""
+ end
+ 
+ function ForgeController:toggleConversionMenu()
+@@ -1221,11 +1470,12 @@ local historyActionLabels = {
  }
  
  function onBrowseForgeHistory(page, lastPage, currentCount, historyList)
@@ -803,7 +842,7 @@ index 09b909e..5294508 100644
  
      ForgeController.history.currentPage = page
      ForgeController.history.lastPage = lastPage
-@@ -1255,7 +1501,8 @@ function ForgeController.history.onHistoryPreviousPage()
+@@ -1255,7 +1505,8 @@ function ForgeController.history.onHistoryPreviousPage()
          return
      end
  
@@ -813,7 +852,7 @@ index 09b909e..5294508 100644
  end
  
  function ForgeController.history.onHistoryNextPage()
-@@ -1266,5 +1513,6 @@ function ForgeController.history.onHistoryNextPage()
+@@ -1266,5 +1517,6 @@ function ForgeController.history.onHistoryNextPage()
          return
      end
  

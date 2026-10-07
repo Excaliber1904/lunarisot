@@ -92,6 +92,7 @@ Template:
 | L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 | L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
+| L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings) |
 
 ## The lessons
 
@@ -1103,3 +1104,61 @@ Template:
   (every monk weapon, the inferniarch greataxe and warhammer kinds, two staffs, a warmace), recorded as tracker C4
   finding (16) for the item data audit; every reference attribute the 26 entries lack, each a planned difference (the
   moon's elements, protections, the references' spell augments: the level-400 pieces have none).
+
+### L50: A layout check measured whatever the mouse had left in a box, and then a new check measured nothing (2026-10-07, Lunaris Client, tests)
+
+- **What happened:** the forge suite's `r4_layout` measured every text in the forge window as the screen happened to
+  show it. The description box under each tab shows the hover text of whatever the mouse is over, and the client's mouse
+  is the last mouse message it got. With the real cursor resting over the transfer page's donor list, the long text was
+  in the box and the check failed (all three runs on the morning of 2026-10-07 at 1280 x 800: "wider than its box (517 >
+  465 px)"); with the cursor elsewhere it passed (the 12 runs from 2026-10-04 01:54 to 2026-10-06 02:00).
+  The overflow was real for players: OTClient gives the words in a box a text of their own with the box's whole width,
+  padding included, from where the padding starts (`UIWidget::updateSize`), and the box wrapped them at a width it had
+  before (517 px of words in the 465 px box).
+- **My own traps on the way (client chat 3, part D):**
+  - my first fix gave the box a width (`width: 465px`): the box grew to 473 px (CSS adds the 4 px padding on each side)
+    and the words still reached 8 px past its inside. The suite could not have shown it: see the next point;
+  - my first `r4_descriptions` check took the box by `findWidget` (the first in OTClient's class index, which lists the
+    window's copies backwards: on the Fusion tab it got the Transfer tab's hidden copy) and measured the box's own text
+    (always empty: the words are a child): it measured nothing, failed on the old and the new build alike ("no
+    description box"), and at first looked like the fix not working. A probe in a scratch build (a test mod that opens
+    the window with no login) measured both in a minute;
+  - the client half's `finish(200 + 107 + 2)` repeats the server half's round-4 length: I lengthened the server's case,
+    the runner closed the client at its DONE, and the new check never ran in the first runs;
+  - my own check of Canary's log after these runs read its dates as year-month-day, but Canary writes year-day-month
+    (`[2026-07-10 ...]` is 7 October; `QUALITY-STANDARDS.md` 3.7 says so): every line read as 10 July, before the start,
+    and the check said "0 error lines" for each window. Read again: each forge run logs the three known lines the
+    tracker notes (refused actions, since 2026-10-05) and nothing new;
+  - the new 2560 x 1400 pictures showed the fusion rows squeezed (an engine race, now in the tracker). I tried four fixes
+    in CSS and Lua, each proven not enough offline, before checking whether Lua can make OTClient lay an HTML flex row
+    out again at all (it cannot: `updateLayout()` runs the widget layout, not the HTML flex pass). Asking first what
+    the engine lets Lua do would have sent it to the tracker an hour sooner.
+- **Why it got through:** the check measured the screen as it was, not the states a player can make; nothing set the
+  hover texts on purpose. Then a check that found nothing to measure reported it as the thing measured failing, not as
+  "measured nothing".
+- **Fixed:** in part D's commit: `forge-window.diff` puts the words in a paragraph as wide as the box's inside (457 px)
+  and starts each tab with an empty description; `r4_descriptions_<size>` sets all 40 texts through the window's own
+  `Helpers.handleDescription`, finds the box the tab shows and the words in it, measures them against the box's inside
+  (its padding rect), and passes only when every tab measured texts. Tests on server 1: the build before fails
+  at all three sizes (7 of 40 texts past their box, the transfer text 517 px in the 465 px box), the new build passes
+  (40 of 40 inside), and the whole suite on it is 56/56 and 39/39 (2026-10-07 16:00).
+- **Prevention:**
+  - a layout check covers every text a box can show, set by the test through the code that makes the words (each
+    state that changes them), never what the mouse or an earlier step left (`QUALITY-STANDARDS.md`, tests);
+  - a check counts what it measured and fails when a part measured nothing, so "nothing seen" can neither pass nor
+    pose as the bug; a log check reads from a mark taken at the start (the log's length, as `run.ps1` and
+    `forge-run.ps1` do), not by the lines' dates;
+  - in OTClient's HTML, measure words where the engine draws them (the text's own widget) against the box's padding
+    rect, and find the copy the tab shows with `findWidgets` and `isVisible`;
+  - a number the server half and the client half of a test share names the other file in a comment (both forge files
+    do now);
+  - before fixing an HTML layout glitch from CSS or Lua, check in the engine's source which pass would redo the
+    layout and whether CSS or Lua can reach it;
+  - memory `otclient-ltc`: text nodes, the class index's order, the offline probe, and that Lua cannot run the HTML
+    flex pass again.
+- **Sweep:** hover texts written into fixed boxes: the forge's (fixed here); the reward wall's info panel and the
+  `onHoverChange` handlers of imbuing, prey, the Helper window and the console: not measured (tracker, low). Words in
+  HTML boxes (a read-only sweep of every `{{...}}` in the client's HTML windows): the soul seal list's long names and
+  two buttons with a set width and padding (tracker, low); the others sit in a box with a set width and no padding, or
+  in one sized to its text. On the way, the new 2560 x 1400 pictures found an engine race in the forge's fusion rows
+  (tracker, low-medium; the suite counts it apart until it is fixed).

@@ -156,6 +156,20 @@ YYYY-DD-MM). Any new `[error]` or Lua script error fails the run, even when ever
 - **Lua:** count `db` calls with stand-ins (3.2), and time a call with `os.clock()`: `systemTime()` doesn't move
   within one call.
 
+### 3.9 Layout checks in the Lunaris Client (lesson L50)
+
+- **Every text a box can show, set by the test:** call the code that makes the words (each hover and each state that
+  changes them); never measure what the mouse or an earlier step left on the screen (the client's mouse is the last
+  mouse message it got). Example: `deploy/ltc/feasibility/forge_suite.lua`, `r4_descriptions_<size>`.
+- **Count what was measured:** a check fails when a part measured nothing, so "nothing seen" can neither pass nor pose
+  as the bug. A check of Canary's log reads from a mark taken at the start (the log's length), not by the lines' dates
+  (3.7: year-day-month).
+- **Measure where OTClient draws:** in an HTML window the words are a text widget of their own inside the box (the
+  box's own text stays empty): measure it against the box's padding rect, and take the copy the tab shows
+  (`findWidgets` and `isVisible`; `findWidget` gives the first in OTClient's class index, which lists copies backwards).
+- **Offline first:** a test mod in a scratch build can open an HTML window with no login (enable the game feature,
+  stand in for what needs a player) and measure it in a minute, before a run on a shared server.
+
 ## 4. Review
 
 ### 4.1 Your own diff, every time

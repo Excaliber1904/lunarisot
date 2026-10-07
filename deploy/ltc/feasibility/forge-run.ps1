@@ -16,7 +16,7 @@
 # The client starts once the server half has started (its START in Canary's log): a Canary started without test mode has
 # no /test, and the run stops there (deploy\tests\run.ps1 -Restart once starts it with /test).
 # -Seconds: how long the server side runs, counted from the start (the client enters the world about 15 s in).
-param([string]$Client = '', [switch]$RestoreOnly, [switch]$SetupOnly, [int]$Seconds = 360)
+param([string]$Client = '', [switch]$RestoreOnly, [switch]$SetupOnly, [int]$Seconds = 400)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\forge\LunarisClient" }
