@@ -12,16 +12,25 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/opentibiabr/login-server/src/logger"
 )
 
 // LunarisOT (client launch chat, 2026-10-04; brief Security 11, owner D74): "Remember Me on This Device" for the Lunaris
-// Client. A token is 32 random bytes (64 hex digits), handed to the client once and kept here only as its SHA-256.
+// Client. A token is 64 hex digits, handed to the client once and kept here only as its SHA-256: its device's chain (32
+// hex digits, the same for every token of the device, kept here in plain) and 32 random ones (see the copies below).
 //   - It logs in to the game only: the website never reads this table, and a token cannot change a password or an
 //     e-mail.
 //   - It lasts 30 days from its last use, and never more than 180 days from the login with the password that made it.
 //   - Every use replaces it. The token it replaced still works for 2 minutes from the same address (a reply lost on a
 //     bad connection must not lock the player out); used later or from elsewhere it looks copied, and that device's
 //     tokens end, and so do the account's game sessions (the copier's too; the player logs in with the password again).
+//   - A token is its device's chain (32 hex digits, the same for every token of the device) and 32 random hex digits,
+//     so ANY older token of a device that still exists counts as a copy, not only the one just replaced (Astra review 04,
+//     A-01: a thief who used a copied token twice left no trace of it, and the owner's next use found nothing). A copy
+//     ends the device only when offered for its own e-mail (the clients always send it; a chain alone ends nothing),
+//     and the device's last address and time go to the log first (the evidence). A restored database empties both
+//     tables (deploy/linux/restore.sh), so a token newer than the backup is never taken for a copy.
 //   - A password change ends every token: each row keeps SHA-256(its salt + the account's password hash), checked at use.
 //     A token (and a game session) is made only while the account still has the password the login was checked against,
 //     so a change during the login can't leave one behind (security review, 2026-10-04).
@@ -41,6 +50,24 @@ var (
 )
 
 var rememberTokenFormat = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// a token's first 32 hex digits: its device's chain
+const rememberTokenChainLength = 32
+
+var rememberTokenChainFormat = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
+// newTokenFor makes a device's next token: its chain and 32 random hex digits (a chain that is no 32 hex digits, which
+// only a hand-made row could have, gets a token of 64 random digits)
+func newTokenFor(chain string) (string, error) {
+	if !rememberTokenChainFormat.MatchString(chain) {
+		return randomHex(32)
+	}
+	secret, err := randomHex(16)
+	if err != nil {
+		return "", err
+	}
+	return chain + secret, nil
+}
 
 const createRememberTokensTable = "CREATE TABLE IF NOT EXISTS `lunaris_login_tokens` (" +
 	"`id` CHAR(64) NOT NULL," + // SHA-256 of the current token
@@ -108,11 +135,11 @@ func AccountIDBySession(ctx context.Context, db *sql.DB, sessionKey string) (uin
 // authHash: the password hash the login was checked against (ErrPasswordChangedDuringLogin when the account no longer
 // has it; "" checks nothing).
 func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time, authHash string) (string, error) {
-	token, err := randomHex(32)
+	chain, err := randomHex(16)
 	if err != nil {
 		return "", err
 	}
-	chain, err := randomHex(16)
+	token, err := newTokenFor(chain)
 	if err != nil {
 		return "", err
 	}
@@ -180,20 +207,24 @@ type tokenRow struct {
 	salt          string
 	passwordCheck string
 	created       int64
+	lastUsed      int64
 	expires       int64
+	lastIP        string
 	account       Account
 	accountName   string
 	passwordHash  string
 }
 
 const tokenRowQuery = "SELECT t.`id`, t.`account_id`, t.`chain`, t.`previous_until`, t.`previous_ip`, t.`salt`, " +
-	"t.`password_check`, t.`created`, t.`expires`, a.`email`, a.`name`, a.`password`, a.`type`, a.`premdays`, a.`lastday` " +
+	"t.`password_check`, t.`created`, t.`last_used`, t.`expires`, t.`last_ip`, a.`email`, a.`name`, a.`password`, a.`type`, " +
+	"a.`premdays`, a.`lastday` " +
 	"FROM `lunaris_login_tokens` t INNER JOIN `accounts` a ON a.`id` = t.`account_id` WHERE t.`%s` = ? FOR UPDATE"
 
 func scanTokenRow(row *sql.Row) (*tokenRow, error) {
 	var r tokenRow
 	err := row.Scan(&r.id, &r.accountID, &r.chain, &r.previousUntil, &r.previousIP, &r.salt, &r.passwordCheck,
-		&r.created, &r.expires, &r.account.Email, &r.accountName, &r.passwordHash, &r.account.Type, &r.account.PremDays, &r.account.LastDay)
+		&r.created, &r.lastUsed, &r.expires, &r.lastIP, &r.account.Email, &r.accountName, &r.passwordHash, &r.account.Type,
+		&r.account.PremDays, &r.account.LastDay)
 	if err != nil {
 		return nil, err
 	}
@@ -227,23 +258,21 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 		// the token this device had before? within the grace from the same address, else a copy
 		row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "previous_id"), hash))
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, "", ErrRememberTokenInvalid
+			// an older token of a device that still exists (Astra 04 A-01): a copy
+			row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "chain"), token[:rememberTokenChainLength]))
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, "", ErrRememberTokenInvalid
+			}
+			if err != nil {
+				return nil, "", err
+			}
+			return endCopiedDevice(ctx, tx, row, email, "an older token of the device")
 		}
 		if err != nil {
 			return nil, "", err
 		}
 		if now.Unix() > row.previousUntil || row.previousIP != ip {
-			if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
-				return nil, "", err
-			}
-			// whoever used the copy may hold a game session from it: every session of the account ends
-			if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
-				return nil, "", err
-			}
-			if err := tx.Commit(); err != nil {
-				return nil, "", err
-			}
-			return &row.account, "", ErrRememberTokenReused
+			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, after its 2 minutes or from another address")
 		}
 		grace = true
 	} else if err != nil {
@@ -267,7 +296,7 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 		return nil, "", ErrRememberTokenInvalid
 	}
 
-	next, err := randomHex(32)
+	next, err := newTokenFor(row.chain)
 	if err != nil {
 		return nil, "", err
 	}
@@ -292,14 +321,38 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 	return &row.account, next, nil
 }
 
-// ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain).
+// endCopiedDevice: a token used again after it was replaced looks copied. The device's tokens end, and so does every game
+// session of the account (whoever used the copy may hold one; the player logs in with the password again). Only for its
+// own e-mail (the clients always send it with the token): a token or chain offered for another changes nothing. The
+// device's last address and time go to the log (the evidence: the row that held them is gone after this; Astra 04).
+func endCopiedDevice(ctx context.Context, tx *sql.Tx, row *tokenRow, email, which string) (*Account, string, error) {
+	if !sameAccount(row, email) {
+		return nil, "", ErrRememberTokenInvalid
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
+		return nil, "", err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
+		return nil, "", err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, "", err
+	}
+	logger.Warn(fmt.Sprintf("Remember Me: account %d's device was ended as copied (%s); it was last used from [%s] at %s",
+		row.accountID, which, row.lastIP, time.Unix(row.lastUsed, 0).UTC().Format("2006-01-02 15:04:05 UTC")))
+	return &row.account, "", ErrRememberTokenReused
+}
+
+// ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain, an
+// older one too since every token starts with its chain: Astra 04).
 func ForgetRememberToken(ctx context.Context, db *sql.DB, token string) error {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil
 	}
 	hash := HashToken(token)
 	var chain string
-	err := db.QueryRowContext(ctx, "SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? LIMIT 1", hash, hash).Scan(&chain)
+	err := db.QueryRowContext(ctx, "SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? OR `chain` = ? LIMIT 1",
+		hash, hash, token[:rememberTokenChainLength]).Scan(&chain)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}

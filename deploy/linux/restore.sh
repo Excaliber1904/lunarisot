@@ -182,6 +182,19 @@ if [[ "$n" != "$TABLES" ]]; then
 	back
 	die "$n tables after the restore, the dump has $TABLES"
 fi
-echo "Step 4:  $n tables restored; starting everything again"
+# The game's login sessions and the Lunaris Client's remembered devices come back as they were at the backup: devices
+# and sessions ended since (Log Out Everywhere, a password change, a copied token) would work again, and a device used
+# since holds a newer token than the backup has, which the login server takes for a copy (Astra review 04). Both start
+# empty instead: every remembered device logs in with its password once.
+echo "Step 4:  $n tables restored; ending the game login sessions and remembered devices of the backup"
+devices=""
+if [[ "$(sql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB' AND table_name = 'lunaris_login_tokens'")" != 0 ]]; then
+	devices=" DELETE FROM \`$DB\`.\`lunaris_login_tokens\`;"
+fi
+if ! sql -e "DELETE FROM \`$DB\`.\`account_sessions\`;$devices"; then
+	back
+	die "could not end the restored game login sessions and remembered devices"
+fi
+echo "Step 5:  starting everything again"
 start_all
 echo "Done. The safety dump of the database before the restore: $SAFETY"

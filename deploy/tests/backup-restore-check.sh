@@ -160,8 +160,10 @@ check "$(ok grep -q 'must not be the live one' <<<"$out")" "the drill refuses to
 out="$(TIBIAOT_SKIP_ROOT_CHECK=1 bash "$RESTORE" --yes "$good" 2>&1)"; code=$?
 check "$(ok test "$code" -eq 0)" "--yes restores ($code)"
 check "$(ok grep -q '^mariadb-dump .*--single-transaction.* canary$' "$CALLS")" 'the safety dump is one consistent snapshot of the live database'
-order="$(grep -oE 'systemctl (stop|start) [a-z0-9.-]+|mariadb-dump|mariadb -e DROP DATABASE|mariadb import' "$CALLS" | tr '\n' ',')"
-check "$(ok test "$order" = 'systemctl stop cron,systemctl stop tibiaot-canary,systemctl stop tibiaot-login,systemctl stop php8.3-fpm.service,mariadb-dump,mariadb -e DROP DATABASE,mariadb import,systemctl start php8.3-fpm.service,systemctl start tibiaot-login,systemctl start tibiaot-canary,systemctl start cron,')" "stop cron, game (it saves), login, PHP; then the safety dump; replace; start them again ($order)"
+order="$(grep -oE 'systemctl (stop|start) [a-z0-9.-]+|mariadb-dump|mariadb -e DROP DATABASE|mariadb import|mariadb -e DELETE FROM' "$CALLS" | tr '\n' ',')"
+check "$(ok test "$order" = 'systemctl stop cron,systemctl stop tibiaot-canary,systemctl stop tibiaot-login,systemctl stop php8.3-fpm.service,mariadb-dump,mariadb -e DROP DATABASE,mariadb import,mariadb -e DELETE FROM,systemctl start php8.3-fpm.service,systemctl start tibiaot-login,systemctl start tibiaot-canary,systemctl start cron,')" "stop cron, game (it saves), login, PHP; then the safety dump; replace; end the backup's logins; start them again ($order)"
+# shellcheck disable=SC2016 # the backticks are SQL's, matched as they are
+check "$(ok grep -q 'DELETE FROM `canary`.`account_sessions`; DELETE FROM `canary`.`lunaris_login_tokens`;' "$CALLS")" "the backup's game login sessions and remembered devices end before anything starts (Astra review 04)"
 check "$(ok test -n "$(find "$DIR" -name 'pre-restore-*.sql.gz')")" 'the safety dump is kept in the backups folder'
 # shellcheck disable=SC2016 # the backticks are SQL's, matched as they are
 check "$(ok grep -q 'DROP DATABASE IF EXISTS `canary`; CREATE DATABASE `canary`' "$CALLS")" 'the live database is recreated before the import'

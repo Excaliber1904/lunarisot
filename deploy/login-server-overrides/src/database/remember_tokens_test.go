@@ -18,6 +18,9 @@ var tokenNow = time.Unix(1_800_000_000, 0)
 
 const tokenPasswordHash = "7c4a8d09ca3762af61e59520943dc26494f8941b" // sha1("123456")
 
+// the device of the test rows: a token's first 32 hex digits (Astra 04 A-01)
+const heroChain = "0123456789abcdef0123456789abcdef"
+
 func q(statement string) string { return regexp.QuoteMeta(statement) }
 
 // capture keeps the value a statement got, for later checks
@@ -31,15 +34,16 @@ func (c *capture) Match(v driver.Value) bool {
 
 func tokenColumns() []string {
 	return []string{"id", "account_id", "chain", "previous_until", "previous_ip", "salt", "password_check", "created",
-		"expires", "email", "name", "password", "type", "premdays", "lastday"}
+		"last_used", "expires", "last_ip", "email", "name", "password", "type", "premdays", "lastday"}
 }
 
-// a token row for account 7 ("hero@example.com"), made 10 days ago, valid for the account's current password
+// a token row for account 7 ("hero@example.com"), made 10 days ago and last used an hour ago, valid for the account's
+// current password
 func tokenRowFor(id string, previousUntil int64, previousIP string, expires int64, passwordHash string) *sqlmock.Rows {
 	salt := "00112233445566778899aabbccddeeff"
-	return sqlmock.NewRows(tokenColumns()).AddRow(id, uint32(7), "chain-of-hero", previousUntil, previousIP, salt,
-		passwordCheck(salt, tokenPasswordHash), tokenNow.Add(-10*24*time.Hour).Unix(), expires,
-		"hero@example.com", "heroname", passwordHash, uint32(1), uint32(0), uint32(0))
+	return sqlmock.NewRows(tokenColumns()).AddRow(id, uint32(7), heroChain, previousUntil, previousIP, salt,
+		passwordCheck(salt, tokenPasswordHash), tokenNow.Add(-10*24*time.Hour).Unix(), tokenNow.Add(-time.Hour).Unix(), expires,
+		"192.0.2.33", "hero@example.com", "heroname", passwordHash, uint32(1), uint32(0), uint32(0))
 }
 
 func TestHashTokenIsHexSha256(t *testing.T) {
@@ -62,6 +66,7 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 		rows.AddRow(fmt.Sprintf("device-%d", i))
 	}
 	inserted := &capture{}
+	chain := &capture{}
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
 		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
@@ -69,7 +74,7 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-9").WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-10").WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).
-		WithArgs(inserted, uint32(7), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), tokenNow.Unix(), tokenNow.Unix(),
+		WithArgs(inserted, uint32(7), chain, sqlmock.AnyArg(), sqlmock.AnyArg(), tokenNow.Unix(), tokenNow.Unix(),
 			tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7").
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
@@ -78,6 +83,8 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 	assert.Equal(t, HashToken(token), inserted.value, "only the token's SHA-256 is stored")
+	assert.Regexp(t, `^[0-9a-f]{32}$`, chain.value)
+	assert.Equal(t, chain.value, token[:32], "Astra 04 A-01: a token starts with its device's chain")
 	assert.NoError(t, mock.ExpectationsWereMet(), "the two least recently used devices of 11 go: 10 with the new one")
 }
 
@@ -161,6 +168,7 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	assert.Equal(t, tokenPasswordHash, acc.AuthHash, "its game session is checked against the password hash read here")
 	assert.Regexp(t, `^[0-9a-f]{64}$`, next)
 	assert.NotEqual(t, token, next)
+	assert.Equal(t, heroChain, next[:32], "Astra 04 A-01: the next token starts with the device's chain too")
 	assert.Equal(t, HashToken(next), newID.value)
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
@@ -204,6 +212,7 @@ func TestUseRememberTokenGraceFromTheSameAddress(t *testing.T) {
 	assert.NoError(t, err, "a reply lost on a bad connection: the token before still works for 2 minutes")
 	assert.Equal(t, uint32(7), acc.ID)
 	assert.Equal(t, HashToken(next), newID.value)
+	assert.Equal(t, heroChain, next[:32])
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
@@ -228,7 +237,7 @@ func TestUseRememberTokenReplacedOneEndsTheDevice(t *testing.T) {
 			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(oldHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 			mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(oldHash).
 				WillReturnRows(tokenRowFor("current-hash", tc.previousUntil, tc.previousIP, tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
-			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs("chain-of-hero").WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
 			mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 2))
 			mock.ExpectCommit()
 
@@ -239,6 +248,80 @@ func TestUseRememberTokenReplacedOneEndsTheDevice(t *testing.T) {
 			assert.NoError(t, mock.ExpectationsWereMet())
 		})
 	}
+}
+
+// Astra 04 A-01: a thief who used a copied token twice (T0 -> T1 -> T2) left no row naming T0, so the owner's T0 was
+// answered as an unknown token and the thief's T2 stayed valid. Every token starts with its device's chain, so an older
+// token of a device that still exists is a copy, however many times the device's token was replaced since.
+func TestUseRememberTokenAnOlderTokenOfTheDeviceIsACopy(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	older := heroChain + "fedcba9876543210fedcba9876543210"
+	olderHash := HashToken(older)
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+	mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+	mock.ExpectQuery(q("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(heroChain).
+		WillReturnRows(tokenRowFor("current-hash", tokenNow.Add(-time.Hour).Unix(), "198.51.100.4", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 2))
+	mock.ExpectCommit()
+
+	acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", older, "203.0.113.7", tokenNow)
+	assert.ErrorIs(t, err, ErrRememberTokenReused, "the device ends, and the account's game sessions with it")
+	if assert.NotNil(t, acc, "the account is named in the log") {
+		assert.Equal(t, uint32(7), acc.ID)
+	}
+	assert.Empty(t, next)
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// a copy ends the device only when offered for its own e-mail: a chain (or an old token) alone ends nothing
+func TestUseRememberTokenACopyForAnotherEmailChangesNothing(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		path string
+		row  *sqlmock.Rows
+	}{
+		{"an older token of the device", "chain", tokenRowFor("current-hash", 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)},
+		{"the replaced token after its grace", "previous_id", tokenRowFor("current-hash", tokenNow.Add(-time.Second).Unix(), "203.0.113.7", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			older := heroChain + "fedcba9876543210fedcba9876543210"
+			olderHash := HashToken(older)
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+			if tc.path == "chain" {
+				mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+				mock.ExpectQuery(q("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(heroChain).WillReturnRows(tc.row)
+			} else {
+				mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(tc.row)
+			}
+			mock.ExpectRollback()
+
+			acc, next, err := UseRememberToken(context.Background(), db, "someone.else@example.com", older, "203.0.113.7", tokenNow)
+			assert.ErrorIs(t, err, ErrRememberTokenInvalid)
+			assert.Nil(t, acc)
+			assert.Empty(t, next)
+			assert.NoError(t, mock.ExpectationsWereMet(), "nothing deleted")
+		})
+	}
+}
+
+func TestNewTokenForAHandMadeChain(t *testing.T) {
+	token, err := newTokenFor("chain-of-hero")
+	assert.NoError(t, err)
+	assert.Regexp(t, `^[0-9a-f]{64}$`, token, "a chain that is no 32 hex digits gets 64 random ones (the client needs 64 hex digits)")
+	token, err = newTokenFor(heroChain)
+	assert.NoError(t, err)
+	assert.Equal(t, heroChain, token[:32])
+	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 }
 
 func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
@@ -260,7 +343,7 @@ func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
 			mock.ExpectBegin()
 			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
 				WillReturnRows(tokenRowFor(hash, 0, "", tc.expires, tc.passwordHash))
-			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs("chain-of-hero").WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
 			mock.ExpectCommit()
 
 			acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow)
@@ -304,6 +387,7 @@ func TestUseRememberTokenUnknownOrMalformed(t *testing.T) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 	mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(hash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+	mock.ExpectQuery(q("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(token[:32]).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 	mock.ExpectRollback()
 	_, _, err = UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow)
 	assert.ErrorIs(t, err, ErrRememberTokenInvalid)
@@ -315,11 +399,11 @@ func TestForgetRememberTokenEndsItsDevice(t *testing.T) {
 	assert.NoError(t, err)
 	defer db.Close()
 
-	token := "12" + fmt.Sprintf("%062d", 0)
+	token := heroChain + "12" + fmt.Sprintf("%030d", 0)
 	hash := HashToken(token)
-	mock.ExpectQuery(q("SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? LIMIT 1")).WithArgs(hash, hash).
-		WillReturnRows(sqlmock.NewRows([]string{"chain"}).AddRow("chain-of-hero"))
-	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs("chain-of-hero").WillReturnResult(sqlmock.NewResult(0, 2))
+	mock.ExpectQuery(q("SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? OR `chain` = ? LIMIT 1")).WithArgs(hash, hash, heroChain).
+		WillReturnRows(sqlmock.NewRows([]string{"chain"}).AddRow(heroChain))
+	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 2))
 
 	assert.NoError(t, ForgetRememberToken(context.Background(), db, token))
 	assert.NoError(t, ForgetRememberToken(context.Background(), db, "not-a-token"), "a malformed token is ignored")

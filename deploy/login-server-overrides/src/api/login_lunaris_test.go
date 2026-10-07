@@ -286,6 +286,7 @@ func TestAccountWideWaitSparesKnownAddressesAndTokens(t *testing.T) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`id` = ? FOR UPDATE")).WithArgs(database.HashToken(token)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(database.HashToken(token)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(token[:32]).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectRollback()
 	b, _ := json.Marshal(models.RequestPayload{Type: "login", Email: "hero@example.com", Token: token})
 	out = post(router, string(b), "192.0.2.78:5000")
