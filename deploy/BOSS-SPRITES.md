@@ -68,7 +68,7 @@ your object to the table below.
 | 4000 | outfit | Antirra Grayhound (frames made 2026-10-07, `deploy/assets/lunaris/antirra-grayhound/`; wait for the owner's approval, not installed) | S1, S1b |
 | 10001 | race | Antirra Grayhound (C3's monster file uses it; S1 adds it to the clients' staticdata) | C3, S1 |
 | 1000 | effect | Antirra's moon mark (source drafted 2026-10-07, `deploy/assets/lunaris/antirra-moon-mark/`; not approved yet) | S1 |
-| 64000-64014 | object | The Phase Regalia's armor: zenith helm, plate, greaves (64000-64002); ascendant coif, mail, leggings (64003-64005); moonless cowl, robe, leggings (64006-64008); waning circlet, mantle, sarong (64009-64011); meridian mengu, tanko, hakama (64012-64014). Installed 2026-10-07 as placeholders (`deploy/assets/lunaris/regalia-*/`); the final art replaces them under the same ids | S2 |
+| 64000-64014 | object | The Phase Regalia's armor: zenith helm, plate, greaves (64000-64002); ascendant coif, mail, leggings (64003-64005); moonless cowl, robe, leggings (64006-64008); waning circlet, mantle, sarong (64009-64011); meridian mengu, tanko, hakama (64012-64014). Installed 2026-10-07 as placeholders (`deploy/assets/lunaris/regalia-*/`); the final art replaces them under the same ids. **The approved art installed 2026-10-07** (d265999f: 15 animated frames each, the owner's D-S2.5 to D-S2.7) | S2 |
 | 64015-64025 | object | The Phase Regalia's weapons: zenith blade, longsword, hatchet, greataxe, mace, warhammer (64015-64020); ascendant bow, crossbow (64021-64022); moonless wand (64023); waning rod (64024); meridian claws (64025). Installed 2026-10-07 as placeholders, as above | S2 |
 
 ## 3. Making the next boss, step by step
