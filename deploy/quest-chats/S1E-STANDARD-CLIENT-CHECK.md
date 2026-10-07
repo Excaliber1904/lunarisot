@@ -51,6 +51,11 @@ section "Added 2026-10-07 by S1c"):**
   `client\` and both server copies of `appearances.dat`, by S1B-STEP3.md's order and diff. Her card and the staged boss
   shot go to W1 after S1d's frames. **Nothing is installed today:** `client\assets.json.sha256` is still CipSoft's
   (`05bb1095...`).
+  **Correction (S2, 2026-10-07):** S2's step 1 installed the Phase Regalia's 26 placeholder objects at 10:32 (69a11015), so
+  `client\assets.json.sha256` is now `b46cfa81...` and changes again with S1d's install: the check follows the
+  installed package's value, never a typed constant. The regalia make the check matter earlier too: once a piece has
+  a Market price, a client without these objects fails at every login (tracker row "Findings (S2 Phase Regalia
+  art)" (4)).
 - **Client chat 3's part A is in** (e2da636e): both packages ship only what the catalog names
   (`deploy/ltc/client-assets.ps1`, used by `deploy/ltc/build-ltc.ps1` and `deploy/build-bundle.ps1`), and a build
   refuses a half-done install. No Standard Client package carrying her may ship before this chat's check is live.

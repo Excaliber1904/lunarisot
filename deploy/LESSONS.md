@@ -223,6 +223,11 @@ Template:
   Helper suite run on the same build after it failed two checks ("Attacking: On (F9)"). Strengthened:
   `quest-regression.ps1 -List` shows each test's `-Bots`, so read it before telling other chats which bots a run uses;
   a test that changes a client setting puts it back in `T.onFinish` (deep_game.lua's attack key, in the same commit as this line).
+- **Seen again (2026-10-07, S2):** a throwaway test character was deleted with its account, but its 11 `kv_store` rows
+  (`player.<id>.*`: daily reward, exiva settings, quest tracker; no foreign key) stayed, twice; an adversarial review
+  found them, and 264 more from other runs. Deleted, and S2's runner now deletes `player.<id>.%` too. Strengthened:
+  a runner that deletes a character deletes its `kv_store` rows in the same cleanup (the sweep: tracker row
+  "Findings (S2 Phase Regalia art)" (5)).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -402,6 +407,7 @@ Template:
   the same night: PowerShell names ignore case, so a loop's `$r` overwrote the script's `$R` (caught at once, nothing
   ran). Strengthened: files applied in order are sorted by their number, never by name; memory `otclient-ltc` and
   `tibiaot-project-basics`.
+- **Seen again (2026-10-07, S2):** `build-ltc.ps1 ... 2>&1 | Out-File` stopped at its wheel-art step: the PHP tool there prints "unpacked 14 of 985 files" on stderr, and the caller's `2>&1` made that line a fatal error under the script's own `Stop` (the trap below, from the caller's side). Prevention: start a script that sets `Stop` with `Start-Process` and its own output files (`-RedirectStandardOutput`, `-RedirectStandardError`), never through `2>&1` or `*>`. Made stronger: client chat 3 makes `build-ltc.ps1` safe from such callers (its part G, with a test that fails on the old script).
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
