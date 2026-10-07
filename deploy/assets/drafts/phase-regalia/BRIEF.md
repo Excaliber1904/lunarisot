@@ -1,6 +1,8 @@
 # The Phase Regalia's art brief (S2 step 2)
 
-Written 2026-10-07 by S2 (`deploy/quest-chats/S2-PHASE-REGALIA-ART.md`) for the owner's approval (🛑, one question).
+Written 2026-10-07 by S2 (`deploy/quest-chats/S2-PHASE-REGALIA-ART.md`). **Approved by the owner as written, the same
+day (D-S2.1):** the weapons' light 2 and zenith's colour 214 below are decided; and pictures not yet approved stay
+out of every tester and player package (D-S2.2).
 The plan: `deploy/quests/phase-regalia.md` sections 5 and 12 (D84, D-QC28). The pictures that go with this page (on
 this PC, not in git: they show CipSoft's own pieces) are in `deploy\out\s2\brief\`: `palette.png`, `emblems-8x.png`
 and `neighbours-<set>.png`. The emblems and ramps are ours: `emblems.php` in this folder draws them.
