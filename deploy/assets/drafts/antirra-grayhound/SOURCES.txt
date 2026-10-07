@@ -115,7 +115,8 @@ changes are (US Copyright Office, January 2025): keep the working files.
    The PixelLab characters stay in the owner's PixelLab account (103d27ec..., c02840fe...); their walks are also in the
    character zip (https://api.pixellab.ai/mcp/characters/103d27ec-1b39-4c81-b754-52c5e366058e/download).
 
-3. Clean-up to frames (our own scripts, no AI; S1b, 2026-10-07):
+3. Clean-up to frames, version 1 (the first set; replaced after the art review by section 5) (our own scripts, no AI;
+   S1b, 2026-10-07):
    palette_ext.php  -> palette-ext.png: the brief's ramps (owner: "keep it") with a mix between every two neighbours and
                        one darker end per ramp (and a bronze highlight): 53 colours.
    make_frames.php  -> deploy/assets/lunaris/antirra-grayhound/frames/ (64 frames), run as
@@ -127,3 +128,48 @@ changes are (US Copyright Office, January 2025): keep the working files.
    Checks: boss-sprites art check frames: 0 warnings (outline 100%, light from the top left in all 64 frames, 51 colours,
    60-64 px tall); boss-sprites build -out deploy\out\boss-sprites\build-antirra1: verify 316 checks, 0 failed; renders in
    deploy\out\boss-sprites\renders\antirra-1-*. The finished sprite and the moon mark wait for the owner's approval.
+
+4. The art review and the slim second set (S1b, 2026-10-07, 03:45-04:15):
+   An independent reviewer (a Claude subagent, read-only) compared the first set with the lich, Megalomania and Vladrukh
+   and found: her base 32-40 px wide from x 23 (real tall bosses: about 22 px at x 39-62, on their own square), 46% more
+   pixels than the lich, the profiles 24% smaller than the front, four different leans (her posture jumped on turning),
+   the north walk hiding the mirror for half a step, the north view without a head, the profile's long snout reading
+   as a beak, the staff blackened by the outline step, and the Moon's Mark looking like a targeting reticle. Verdict:
+   ship after fixes. The first set stays in git at ee3f0de8.
+   4a. Round 7, slim front and profile views (6 generations), pixen, "tall slim ... slim tattered deep oxblood red robe
+       falling straight to the ground with a narrow hem ... feet close together ... a bleached hyena skull with a short
+       broad muzzle, rounded ears ..." (front) and "... in profile with a short broad hyena muzzle pointing right, a deep
+       jaw, a rounded ear ..." (profile):
+       pl-r7a/b-pixen-s-36x60.png (seeds 7701, 7702: long hair, a small face), pl-r7c-pixen-s-32x60.png (seed 7703:
+       CHOSEN front, base 28 px), pl-r7d-pixen-e-36x60.png (seed 7704: CHOSEN profile, base 24 px),
+       pl-r7e-pixen-e-36x60.png (seed 7705: a horse-like skull), pl-r7f-pixen-e-32x60.png (seed 7706: a rat-like muzzle).
+   4b. Round 8, the rotation of pl-r7c (1 generation): create_character v3, character
+       3e259f4a-2b1f-4d15-a34b-fc15b2df2996, r8-v3\*.png. Its profiles are narrow-faced and its back is all mane: not used
+       (the character carries the walks below).
+   4c. Round 9 (5 generations): two back views by pixen 32 x 60, "seen from behind ... the back of her bleached hyena
+       skull with two rounded ears showing above a big shaggy ash-grey mane that falls down her back to her waist ...":
+       pl-r9a-pixen-n-32x60.png (seed 7901: CHOSEN, used mirrored so the staff is in the same hand as the front view's),
+       pl-r9b-pixen-n-32x60.png (seed 7902: rat ears). Walks by PixMiniMax on character 3e259f4a, 8 frames from the chosen
+       standing pictures: r9-walk-south (from pl-r7c), r9-walk-east (from pl-r7d; west = east mirrored), r9-walk-north
+       (from pl-r9a, mirrored with it).
+   4d. The second review (the same reviewer, on the slim set): the footprint, the north walk, the back view's head, the
+       staff and the mark fixed; left: the outline at 77-82% near-black (gaps at the mirror's rim, claws, snout, the thin
+       staff), the mirror dull away from the front, two pauses per cycle in the 8-frame walks (step changes 15-76%; the
+       lich 38-54%), the back view's ears reading as horns, the east view lit from the right (W, its mirror, is right),
+       and her mass about 10% under the lich's (she is taller). Verdict: ship after small fixes.
+   4e. Round 10, steadier walks (3 generations): PixMiniMax at 16 frames on character 3e259f4a ("a smooth looping walk
+       ..."), every other frame taken (frames 1, 3, ... 15): r10-walk-east-16 (from pl-r7d), r10-walk-south-16 (from
+       pl-r7c), r10-walk-north-16 (from pl-r9a). Steps now: north 39-45%, east and west 50-79%, south 17-27% (even, small).
+   Generations used by S1b in all: 35 of the 60 approved (20 for the first set, then 6 + 1 + 5 + 3). Nothing else was run.
+
+5. The clean-up, version 2 (make_frames.php; version 1 is in git at ee3f0de8), run as
+   tools\php\php.exe deploy\assets\drafts\antirra-grayhound\make_frames.php --k 0.40
+   the set: south pl-r7c + r10 south (odd frames), east pl-r7d + r10 east (odd frames), north pl-r9a + r10 north (odd
+   frames) both flipped, west = east mirrored; ONE lean k 0.40; her base centred on x 50 of the frame (on her own square:
+   x 33-63); the outline only where the lean exposes an inside pixel, then near-black outside every light edge pixel
+   (100% near-black); the palette lock with a guard (the glow ramps only for teal, strongly saturated or bright colours:
+   the east draft's blue-grey mane had gone to the mirror's blue); the mirror glass two steps brighter away from the
+   front; the back view's ear spikes replaced by small rounded ears (found in every frame by template match). Checks:
+   art check 0 warnings (49 colours, 56-60 px tall, outline 100%); build -out deploy\out\boss-sprites\build-antirra3:
+   verify 316 checks, 0 failed. The Moon's Mark redrawn by its own make.php (see its header). Left for the owner to
+   judge: her mass (1,161-1,299 px against the lich's 1,428; she is taller) and the east view's light from the right.

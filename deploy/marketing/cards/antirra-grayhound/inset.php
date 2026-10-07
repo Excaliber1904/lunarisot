@@ -39,3 +39,14 @@ $o2 = imagecreatetruecolor($W * 2, $H * 2);
 imagecopyresized($o2, $o, 0, 0, 0, 0, $W * 2, $H * 2, $W, $H);
 imagepng($o2, __DIR__ . '/inset-2x.png', 9);
 echo "inset-1x.png {$W} x {$H}, inset-2x.png\n";
+// the card's large render: her standing frame cropped to her own pixels, at exactly 5x (whole-number scaling only)
+$hero = $png("$R/deploy/assets/lunaris/antirra-grayhound/frames/idle-s-3.png");
+$x0 = 64; $y0 = 64; $x1 = -1; $y1 = -1;
+for ($y = 0; $y < 64; $y++) for ($x = 0; $x < 64; $x++) if (((imagecolorat($hero, $x, $y) >> 24) & 127) < 64) { $x0 = min($x0, $x); $x1 = max($x1, $x); $y0 = min($y0, $y); $y1 = max($y1, $y); }
+$hw = $x1 - $x0 + 1; $hh = $y1 - $y0 + 1;
+$h5 = imagecreatetruecolor($hw * 5, $hh * 5);
+imagealphablending($h5, false); imagesavealpha($h5, true);
+imagefill($h5, 0, 0, imagecolorallocatealpha($h5, 0, 0, 0, 127));
+imagecopyresized($h5, $hero, 0, 0, $x0, $y0, $hw * 5, $hh * 5, $hw, $hh);
+imagepng($h5, __DIR__ . '/hero-5x.png', 9);
+echo "hero-5x.png " . ($hw * 5) . " x " . ($hh * 5) . "\n";

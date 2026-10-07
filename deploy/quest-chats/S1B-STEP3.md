@@ -7,16 +7,20 @@ proven. Her look and mark wait for the owner's OK (D-S1.9 to D-S1.13 in `deploy/
 
 ## What is ready
 
-- **Her sources** (ee3f0de8): `deploy/assets/lunaris/antirra-grayhound/` (64 frames, `object.json`: outfit 4000, race
-  10001 "Antirra Grayhound", boss) and the moon mark `deploy/assets/lunaris/antirra-moon-mark/` (effect 1000, S1's).
-- **A build** in `deploy\out\boss-sprites\build-antirra1` (verify 316 checks, 0 failed). Rebuild it before the install
+- **Her sources:** `deploy/assets/lunaris/antirra-grayhound/` (64 frames, the slim second set after two art reviews;
+  `object.json`: outfit 4000, race 10001 "Antirra Grayhound", boss) and the moon mark
+  `deploy/assets/lunaris/antirra-moon-mark/` (effect 1000, redrawn after the review). The commits: the session-log row.
+- **A build** in `deploy\out\boss-sprites\build-antirra3` (verify 316 checks, 0 failed). Rebuild it before the install
   if anything changed (`boss-sprites build -out deploy\out\boss-sprites\build`): the build is deterministic.
-- **Offline checks:** her build is installed in S1's scratch Standard Client copy (`verify -installed`: 317 checks, 0
-  failed) and mirrored into the scratch Lunaris Client copy. Both clients started offline (03:36-03:38): CipSoft's client
-  loaded the set ("Asset loading complete") and drew her in its Boosted Boss panel from our staticdata and sheets, with
-  clean transparency; the Lunaris Client loaded both files and drew outfit 4000 in 4 directions (8 walking phases),
-  effect 1000 (12 phases) and race 10001 "Antirra Grayhound" (look 4000). Pictures (scratch, not in git):
-  `deploy\out\s1b\std-boosted-3x.png`, `deploy\out\s1b\ltc-antirra.png`.
+- **Offline checks:** the final build is installed in S1's scratch Standard Client copy (`verify -installed`: 317
+  checks, 0 failed) and mirrored into the scratch Lunaris Client copy. Both clients were started offline with the first
+  set (03:36-03:38; the same ids and file layout): CipSoft's client loaded the set ("Asset loading complete") and drew
+  her in its Boosted Boss panel from our staticdata and sheets, with clean transparency; the Lunaris Client loaded both
+  files and drew outfit 4000 in 4 directions (8 walking phases), effect 1000 (12 phases) and race 10001 "Antirra
+  Grayhound" (look 4000). Pictures (scratch, not in git): `deploy\out\s1b\std-boosted-3x.png`,
+  `deploy\out\s1b\ltc-antirra.png`. Repeat the two windows with the final set before the install (S1's
+  `std-start.ps1`, `deploy\ltc\login-shot.ps1` with `deploy\out\s1b\ltc-probe-antirra.lua`; agree the screen with the
+  client chat first: their real-input tests take focus).
 - **The datapack and test changes:** the diff at the end of this file (made against HEAD of 2026-10-07 03:30; check
   that C3's files have not changed since: `git log -1 -- <file>`).
 

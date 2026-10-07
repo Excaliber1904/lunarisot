@@ -253,19 +253,30 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   name it `race`.
 - **CipSoft reuses its own shapes** (Goshnar's Megalomania is a recoloured lich), but a custom server is judged
   harder: never a recolour of a real creature.
-- **PixelLab, what Antirra's drafts taught (S1b, 2026-10-07; every run in her `SOURCES.txt`, 20 generations):**
-  - The canvas shapes the figure: text-to-image (pixen, 1 generation) on a narrow canvas (40 x 64, 44 x 64) gives a
-    tall, narrow, straight-on figure that leaves room for Tibia's lean; on 64 x 64 it drew her 57 px wide and turned.
-  - Its rotation (v3 from a south picture, 1 generation; Pro Flash, 1) keeps the style but may hide what must read:
-    her east view put the mane and the staff over the skull. Draw a missing profile directly (pixen with the direction
-    and "in profile ... long snout pointing right"), then mirror it for the other side.
-  - Walks: v3 animation can grow the figure by 5% mid-cycle or change colours frame to frame; PixMiniMax
-    (`mode: "pixminimax"`, 1 generation at 64 px) kept the size and the start picture's exact colours. Measure every
-    frame's box before you use a walk.
+- **PixelLab and the clean-up, what Antirra taught (S1b, 2026-10-07; every run in her `SOURCES.txt`, 35 generations;
+  two independent art reviews):**
+  - **Stand on your own square.** Real tall bosses stand on a base about 22-28 px wide inside the bottom-right square
+    (the lich: x 39-60). Her first set stood on 32-40 px from x 23, across the line into the next square, and looked
+    off-grid once it was compared. Draw the figure slim (a narrow hem, the feet close together) and place the base's
+    centre near x 50. A boss reads big by height and silhouette, not by spreading over squares.
+  - **The canvas shapes the figure:** text-to-image (pixen, 1 generation) on a narrow canvas (32 x 60, 36 x 60) gives a
+    tall, slim, straight-on figure with room for Tibia's lean; on 64 x 64 it drew her 57 px wide and turned.
+  - **One lean for every direction** (k 0.40 for her). Different k per direction made her posture jump when she
+    turned.
+  - **Rotation:** v3 (1 generation) and Pro Flash (1) keep the style but may hide what must read (her skull behind
+    the mane in profile; a back view of only mane). Draw a missing view directly (pixen with the direction), mirror a
+    profile for the other side, and check that the back view still has a head.
+  - **Walks:** v3 animation can grow the figure 5% mid-cycle or change colours frame to frame. PixMiniMax
+    (`mode: "pixminimax"`) keeps the size and colours. At 8 frames it paused twice a cycle (step changes 15-76%; the
+    lich 38-54%); at 16 frames (also 1 generation at 64 px) every other frame steps evenly. Measure the box and the
+    change of every step before you use a walk.
+  - **Outline:** after the lean, blacken only pixels the lean newly exposed (a thin staff stays wood), then add
+    near-black outside every light edge pixel (100%, the lich 99%).
+  - **Palette lock:** guard the glow ramps (only teal, strongly saturated or bright colours), or a blue-grey mane
+    turns into the mirror's blue.
+  - **An independent art review before the owner sees it:** a reviewer subagent comparing the frames with real
+    bosses (base, mass, steps, outline, light, the views' consistency) found what looked fine by eye.
   - PixelLab's own links (`https://api.pixellab.ai/mcp/images/<job>/download`, the character zip
     `.../mcp/characters/<id>/download`) work as references and downloads: no large base64 in a tool call (it hit the
-    output limit once).
-  - The account is shared with Codex: count your runs, not the balance.
-  - A tall figure's lean is limited by the 64 px frame: the side with the staff in front leans least (Antirra: k 0.30
-    west, 0.36 south, 0.45 north, 0.50 east). `make_frames.php` in her drafts does the whole clean-up and is the
-    template for the next boss.
+    output limit once). The account is shared with Codex: count your runs, not the balance.
+  - `make_frames.php` in her drafts does the whole clean-up and is the template for the next boss.
