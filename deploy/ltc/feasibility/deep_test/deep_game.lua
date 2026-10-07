@@ -641,8 +641,24 @@ T.add(function()
 	end
 	T.nextStep()
 end)
+-- (the attack key is put back after the check, and on every way out: the key is saved in the build's settings, and a
+-- suite run on the same build later, the Helper suite's Alt+A, found F9 there; client chat 2, 2026-10-07)
+local attackKeyBefore
+local function attackKeyNow()
+	local f = modules.game_lunaris_helpers and modules.game_lunaris_helpers.attackKeyText
+	return f and f() or nil
+end
+local function putAttackKeyBack()
+	if attackKeyBefore and attackKeyBefore ~= '' then
+		for _, mode in ipairs({ CHAT_MODE.ON, CHAT_MODE.OFF }) do
+			Keybind.setPrimaryActionKey('Helper', 'Turn Attacking On or Off', Keybind.currentPreset, attackKeyBefore, mode)
+		end
+	end
+end
+T.onFinish(putAttackKeyBack)
 T.add(function()
 	local row = helperWindow():recursiveGetChildById('attackRow')
+	attackKeyBefore = attackKeyNow()
 	T.act('click', T.middle(row:getChildById('changeKey')), function() return keyLabel('attackKey') == 'Press a Key' end, 3,
 		'"Change Key" beside the attack key waits for a key')
 end)
@@ -660,6 +676,12 @@ T.add(function()
 	end, 500)
 end)
 T.addShot('g10-helper-keys')
+T.add(function()
+	putAttackKeyBack()
+	T.check(attackKeyBefore ~= nil and attackKeyBefore ~= '' and attackKeyNow() == attackKeyBefore,
+		'the attack key is put back after the check ("' .. tostring(attackKeyNow()) .. '", was "' .. tostring(attackKeyBefore) .. '")')
+	T.nextStep()
+end)
 T.add(function()
 	T.act('key', 'ctrl+j', function() return helperWindow() == nil end, 5, 'Ctrl+J closes the Helper')
 end)
@@ -853,16 +875,21 @@ local function openOptionPage(categoryTitle, subText)
 			return
 		end
 		T.request('click', T.middle(category:getChildById('Button')), function()
-			local sub = subText and byText(category, subText)
-			if subText and not T.check(sub ~= nil, '"' .. categoryTitle .. '" has "' .. subText .. '"') then
-				T.nextStep()
-				return
-			end
-			if sub then
-				T.request('click', T.middle(sub), function() scheduleEvent(T.nextStep, 300) end)
-			else
-				scheduleEvent(T.nextStep, 300)
-			end
+			-- (the page list opens this section and closes the open one after the click: the sub's place is read once
+			-- it has settled; read at once it could be the old one, and the click went into empty space; client chat 2,
+			-- 2026-10-07)
+			scheduleEvent(function()
+				local sub = subText and byText(category, subText)
+				if subText and not T.check(sub ~= nil, '"' .. categoryTitle .. '" has "' .. subText .. '"') then
+					T.nextStep()
+					return
+				end
+				if sub then
+					T.request('click', T.middle(sub), function() scheduleEvent(T.nextStep, 300) end)
+				else
+					scheduleEvent(T.nextStep, 300)
+				end
+			end, 400)
 		end)
 	end)
 end

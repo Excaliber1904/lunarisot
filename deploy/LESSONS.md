@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -214,6 +214,13 @@ Template:
   stopped at the gold (the bot kept 600 gold and Efreet Ally; put back in game, compare SAME). Strengthened: a test
   that moves money saves and restores the bank with the bags; a debug stub on a shared function is tested alone
   before a run and wraps its own work in `pcall` (memory `quest-bot-testing`).
+- **Seen again** (2026-10-07, client chat 2): two test leftovers in one night. `p1_welcome`'s header asks for Bot Tester 1
+  (`run.ps1 -Bots 1`), quest lane 1's bot. I had told lane 1 my runs did not use it, and two of them logged it in (03:58
+  and 06:10; one storage moved: the daily reward's notice time, a day on, as any login after the 06:05 server save
+  does). And `deep_game.lua`'s Change Key step left the Helper's attack key on F9 in the test build's settings: the
+  Helper suite run on the same build after it failed two checks ("Attacking: On (F9)"). Strengthened:
+  `quest-regression.ps1 -List` shows each test's `-Bots`, so read it before telling other chats which bots a run uses;
+  a test that changes a client setting puts it back in `T.onFinish` (deep_game.lua's attack key, in the same commit as this line).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
