@@ -74,6 +74,7 @@ Template:
 | L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 | L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests) |
+| L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)) |
 
 ## The lessons
 
@@ -183,6 +184,13 @@ Template:
   nobody's hit with the bot in the circle. Monster::death credits the monster's TARGET when no player hit last, so a
   kill by nobody or by a monster near a bot leaks too. Fixed the same day: the death event checked, its handler
   called, no real death (46/46).
+- **Seen again** (2026-10-07, C4, `pr5_perks_support`): a test's arrows stayed on Bot Tester 1 (52 onyx arrows for
+  about six minutes). The test added a stack to the backpack, a second stack merged into it, and the cleanup removed
+  the item objects it had been handed, which no longer held what it had added. The next run's own count found them; a
+  one-off step removed exactly those 52. The same chat had also taken its first bot snapshot late (00:33, after its
+  first bot runs), against this lesson's rule. Strengthened: a test that adds stackable items keeps them in a container
+  of its own and removes the container (`pr5` does now), and checks the bot's count of that item before and after; the
+  snapshot is taken before the first bot run of the session.
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -339,6 +347,13 @@ Template:
   it ignores native exit codes, and in PowerShell 5.1 it turns a native tool's stderr line under `*>` into a fatal
   error (it stopped a client build half-way the same night). Text with quotes goes to a script run in the same session
   (`& script.ps1 -Name '...'`), never through `powershell -File`.
+- **Seen again (2026-10-07, C4):** two PowerShell traps in one night's test edits. A helper call
+  `Rep 'a' '-- text' + "`n" + '...'` passed only its first string (the documented `F 'a' + $x` trap): a test's check
+  line became a comment fragment and the test ran with one check fewer; found because that check's line was missing
+  from the output. And a backtick before a `b` in a double-quoted string put a backspace character into a library
+  comment (found by a scan of every changed file for control characters). Prevention: build replacement text in a
+  variable first or use the Edit tool for multi-line code, and scan changed files for control characters before
+  staging.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
@@ -582,3 +597,22 @@ Template:
 - **Sweep:** our other Go tests (the login server's, `deploy/login-server-overrides/src`, 10 files): none checks only
   that an error happened (no `err == nil {` in them). Lua and PHP tests were not swept (another shape; left to the
   review nights).
+
+### L32: A test fed the code values the engine never sends (2026-10-07, tests and Canary)
+
+- **What happened:** the Phase Regalia's share rule counts damage taken once the team's total reaches 5% of the boss's
+  health. `pr8_drop` built its participants with positive damage taken, but Canary hands a health-change event the
+  damage negative (`game.cpp` `combatChangeHealth` fires the events before its `std::abs`), so in a real fight the total
+  never reached the floor and a tank could never roll. Two adversarial reviews and all 33 checks passed; a third review
+  found it by reading the engine.
+- **Why it got through:** the test made up the reward chest's records instead of producing them through the engine, and
+  nobody checked the sign an event gets. Code ported from TFS, which passes damage positive, has the same blind spot.
+- **Fixed:** 441f9327. `PhaseRegalia.shareOf` takes each part as a size; `pr8_drop` makes a real hit (a rat plays the
+  boss) and a real heal through the chest's own event: the hit arrives as -29.
+- **Prevention:** a test of code that reads engine-made data produces that data through the engine at least once (a
+  real hit, a real heal, a real kill, a real login), or cites the engine line that gives its shape; the sign is in
+  memory `canary-engine-pitfalls`.
+- **Sweep:** the datapack's readers of `damageIn` (only the chest's loot score: negative over negative, so right) and
+  every health-change handler that tests the damage's sign: six lines in OTServBR quest scripts assume positive damage
+  (Soul War, Cults of Tibia, `shared_life.lua`): tracker row "Findings (C4 Phase Regalia chat)" (12), for the quests'
+  chats to check with a real hit.

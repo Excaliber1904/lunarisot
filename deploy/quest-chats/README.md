@@ -291,6 +291,36 @@ the owner):
   race is 10001.
 - **C4:** the Phase Regalia's drop goes into `Almanac.onBossReward` (`lib/quests/almanac_fight.lua`), which the
   reward chest already calls with the chest's loot factor; run `al7c_reward_rule` and `al_full` after it.
+**From C4 for W1, S2 and every later chat** (2026-10-07; steps 1-3 built and tested, last 441f9327; what differs from
+the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
+
+- **Everyone:** run the quest regression's row "pr" (`quest-regression.ps1 -Only pr`, 11 tests, about 6 minutes, Bot
+  Tester 1) after touching the reward chest, `logout.lua`, the Look callbacks, `potions.lua`, the diamond, burst or
+  poison arrow, Suhayla, the Hall of Fame or the combat events. The drop has its own hook in `reward_chest.lua` after
+  the Almanac's, not inside `Almanac.onBossReward` (C3's note above): its roll is by the player's share, not the loot
+  factor.
+- **W1, the item cards:** names, numbers and perks from `deploy/content-research/phase-regalia-research.md` 5.1 and
+  the library's `PhaseRegalia.PERKS` (`server/data/libs/systems/phase_regalia.lua`: the one place the numbers live;
+  the perk texts are in `deploy/content-research/phase-regalia/regalia-items.php`); "found in Antirra Grayhound's
+  reward chest"; never a drop rate (D80). Say plainly (the owner, R9): a Market sale, a forge fusion or the Supply
+  Stash starts a piece fresh; its finder stays in the ledger (the stash: "to confirm" with the owner).
+- **W1, the ledger page:** the table `lunaris_regalia_ledger` (one row per piece found: `found_at`, `player_id`,
+  `player_name`, `piece`, `set_name`, `item_id`, `number`, `team_size`, `full_moon`, `share_pct`, `chance_bp`,
+  `fights_before`, `beta`). Totals that add up (memory data-pages-must-add-up); hide `beta = 1` after the launch,
+  staff and test accounts (the Hall of Fame's rule); never show `chance_bp` or `share_pct` as a promise.
+- **W1, the Discord post** (the owner, R10): a "regalia" feed in `website/plugins/lunaris-discord` like the Hall of
+  Fame feed, one post per new row of `lunaris_regalia_ledger` (not beta, no staff or test accounts), with the game's
+  words: "Moonlight gathers on the binding circle: Name has found a zenith plate." (our line; the owner confirms it).
+- **W1, the Hall of Fame:** six subjects (`regalia:first-piece`, `regalia:attuned-<set>`, kind "hunt", titles in
+  `lunaris_hof_subjects`); `HallOfFame::verb` reads them as "complete Phase Regalia: ...": give them their own verbs
+  ("find the first piece of the Phase Regalia", "wear the whole zenith regalia").
+- **S2:** hand C4 the 26 ids (C4 then writes the `items.xml` entries with `regalia-items.php`: step 4). Attunement
+  gives light 3 in the set's colour (`PhaseRegalia.SETS`), so light 2 on the armors is recommended (the Soul pieces
+  use 2-3). Keep each object's Market row (the pieces sell on the Market, R3): no "noMarket" (S1's
+  `deploy/BOSS-SPRITES.md` section 7).
+- **The quests' chats:** six OTServBR health-change handlers (Soul War, Cults of Tibia, `shared_life.lua`) test
+  `primaryDamage > 0` for damage, which Canary hands over negative: the tracker's row "Findings (C4 Phase Regalia
+  chat)" (12) lists them, to check with a real hit.
 
 ---
 
@@ -303,7 +333,7 @@ the owner):
 | C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
 | C3 | done | 2026-10-05/06: 7a434848, 879b5a4d, b6ea95eb, d43db88a, 58836c84, 04b656e8, 8547cae6, e8bd0e8c, dbddddc7, 5c1ab393 (the quest built and tested in 10 steps; findings: the tracker row "Findings (C3 Almanac build chat)") |
 | S1 | phases 1-2 done (2026-10-07: the research 19c27522; the pipeline `tools/boss-sprites` 41b5e48a with `deploy/BOSS-SPRITES.md`); phase 3, Antirra's sprite, in S1b ([S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md), started 2026-10-07) | 2026-10-07: 19c27522, 41b5e48a, 9ed5f8e0, cec11bbe |
-| C4 | todo: ready to start (plan approved by the owner 2026-10-06; prompt brought up to date the same day) | |
+| C4 | doing: steps 1-3 done (2026-10-07: the numbers, the perks, the drop; three adversarial reviews); step 4 waits for S2's ids, step 6's part 2 for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d (tracker row "Findings (C4 Phase Regalia chat)") |
 | S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start) | |
 | M1 | todo | |
 | X1 | todo | |
