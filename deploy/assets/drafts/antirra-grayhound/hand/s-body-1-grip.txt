@@ -1,0 +1,7 @@
+x0=46 rigid (the front's hand on the staff: a bone hand lit from the top left closing over the staff, its fingers parted by two lines, the staff clear above and below it (S1d second pass, the art reviewer: no red, no grey))
+ 30  __ ## B3 B5 ## __ __ __
+ 31  ## B1 B1 B3 B3 ## __ __
+ 32  ## B3 B3 B3 B5 B5 ## __
+ 33  __ ## B3 ## B5 ## B5 ##
+ 34  __ __ ## ## B3 B5 ## ..
+ 35  __ __ __ ## B3 B5 ## ..

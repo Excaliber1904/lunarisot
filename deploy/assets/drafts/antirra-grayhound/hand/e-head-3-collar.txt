@@ -1,0 +1,8 @@
+x0=31 rigid (the profile's neckline: the bronze V trim seen from the side, from the back of the neck under the jaw to the chest, lit on its upper edge, the neck in shadow above it (the draft's bronze wedge redrawn; S1d second pass))
+ 24  __ ## Z2 ## __ __ __ __ __ __ __ __ __
+ 25  ## Z2 Z3 Z3 ## __ __ __ __ __ __ __ __
+ 26  ## Z6 Z2 Z3 Z3 __ __ __ __ __ __ __ __
+ 27  __ __ Z6 Z6 Z2 Z3 Z3 R7 R7 R7 R7 ## __
+ 28  __ __ __ __ Z6 Z6 Z2 Z3 Z3 R7 R7 R7 __
+ 29  __ __ __ __ __ __ Z6 Z6 Z2 Z3 Z3 R7 __
+ 30  __ __ __ __ __ __ __ __ Z6 Z6 Z4 Z6 __

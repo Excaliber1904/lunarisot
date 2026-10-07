@@ -1,0 +1,13 @@
+x0=29 rigid (the west profile's waist: the east one's design (the belt, the book on her hip, the near hand's claws over the robe) on the west frame's own body, lit from the top left; the robe's front lit (S1d second pass))
+ 36  __ ## Z2 Z3 Z3 Z3 Z3 Z3 Z3 Z4 Z4 ## __ __ __ __ __ __ __ __
+ 37  __ ## Z6 Z6 Z6 Z6 Z6 Z6 Z7 Z7 Z7 ## __ __ __ __ __ __ __ __
+ 38  __ R1 R3 R3 ## ## ## ## ## R5 R5 ## __ __ __ __ __ __ __ __
+ 39  __ R1 R3 R3 ## B2 B3 B3 ## R5 R5 R5 __ __ __ __ __ __ __ __
+ 40  __ R1 R3 R3 ## B8 B8 B8 ## R5 R5 R5 __ __ __ __ __ __ __ __
+ 41  __ R1 R3 R3 ## B3 B3 B5 ## R5 R5 ## B1 B3 B3 ## __ __ __ __
+ 42  __ R1 R3 R3 ## ## ## ## ## R5 R5 ## B3 B3 B5 B5 ## __ __ __
+ 43  __ __ __ __ __ __ __ __ __ R5 R5 ## B3 ## B5 ## B5 ## __ __
+ 44  __ __ __ __ __ __ __ __ __ __ __ __ ## B3 ## B5 ## B6 ## __
+ 45  __ __ __ __ __ __ __ __ __ __ __ __ ## B5 ## B6 ## B6 ## __
+ 46  __ __ __ __ __ __ __ __ __ __ __ __ ## ## R7 ## R7 ## R7 __
+ 47  __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ ## __ __ __

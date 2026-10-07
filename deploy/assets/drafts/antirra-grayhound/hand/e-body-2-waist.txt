@@ -1,0 +1,13 @@
+x0=36 rigid (the profile's waist: the bronze belt lit on its upper edge, the small book on her hip (parchment pages, one line of text) as the front view's, the near hand below the sleeve with a solid palm and three claws over the robe; the draft's scattered bronze and bone there redrawn (S1d second pass, the art reviews))
+ 36  __ __ __ __ __ __ Z2 Z3 Z3 Z3 Z3 Z3 Z4 Z4 ##
+ 37  __ __ __ __ __ __ Z6 Z6 Z6 Z6 Z6 Z7 Z7 Z7 ##
+ 38  __ __ __ ## R5 R5 ## ## ## ## ## ## __ __ __
+ 39  __ __ __ __ __ __ R5 ## B2 B3 B3 ## R5 __ __
+ 40  __ __ __ __ __ __ R5 ## B8 B8 B8 ## R5 __ __
+ 41  __ __ ## B1 B3 B3 ## ## B3 B3 B5 ## R5 __ __
+ 42  __ __ ## B3 B3 B5 B5 ## ## ## ## ## ## R5 R5
+ 43  __ __ ## B3 ## B5 ## B5 ## R5 __ __ __ __ __
+ 44  __ __ __ ## B3 ## B5 ## B6 ## __ __ __ __ __
+ 45  __ __ __ ## B5 ## B6 ## B6 ## __ __ __ __ __
+ 46  __ __ __ R7 ## R7 ## R7 ## __ __ __ __ __ __
+ 47  __ __ __ __ __ __ R5 R5 __ __ __ __ __ __ __

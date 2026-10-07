@@ -1,0 +1,11 @@
+x0=29 rigid (the profile's face as the original drew it (the owner, 2026-10-07: keep the original design, only cleaner): the same shapes, the dark specks inside the skull turned to its shade, the mouth one clean line, the eye's socket closed)
+ 16  __ B5 __ __ __ __ __ __ __ __ __ __ __ __ __ __ __
+ 17  __ __ B5 __ __ __ __ __ __ __ __ __ __ __ __ __ __
+ 18  __ __ B5 B5 B3 __ __ __ __ __ __ __ __ __ __ __ __
+ 19  __ __ __ __ __ __ __ __ ## __ __ __ __ __ __ __ __
+ 21  __ __ __ __ B5 __ __ __ __ __ __ __ __ __ __ __ __
+ 22  __ __ __ __ __ __ __ ## __ __ __ __ __ __ __ __ __
+ 23  __ __ __ __ __ B5 __ __ ## __ __ ## __ __ __ __ __
+ 24  __ __ __ __ __ __ __ B5 __ __ B5 __ __ __ __ __ __
+ 25  __ __ __ __ __ __ __ __ B5 __ __ __ __ B5 __ __ B5
+ 26  __ __ __ __ __ __ __ __ __ __ __ __ __ __ B6 B6 __

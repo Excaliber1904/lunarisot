@@ -1,0 +1,10 @@
+x0=25 rigid (the west profile's face as the original drew it (the owner, 2026-10-07): the same shapes, the dark specks inside the skull turned to its shade, the mouth one clean line, the eye's socket closed)
+ 16  __ __ __ __ __ __ __ __ B5 __ __ __
+ 17  __ __ __ __ __ __ __ __ B5 __ __ __
+ 18  __ __ __ __ __ __ __ B5 B5 B5 __ __
+ 19  __ __ __ __ ## __ __ __ __ __ __ __
+ 21  __ __ __ __ __ __ __ __ __ B5 __ __
+ 22  __ __ __ __ __ __ __ ## __ __ __ __
+ 23  __ __ __ __ ## __ __ ## __ __ B5 __
+ 24  __ __ __ __ __ __ B5 __ __ B5 __ __
+ 25  __ __ __ B5 __ __ __ __ B5 __ __ __

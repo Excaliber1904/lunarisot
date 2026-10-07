@@ -1,0 +1,6 @@
+x0=19 rigid (the west profile's hand on the staff: the east one's design on the west frame's own staff and sleeve, lit from the top left (S1d second pass))
+ 29  __ ## B3 B5 ## __ __ __ __
+ 30  __ ## B1 B3 B3 ## __ __ __
+ 31  __ ## B3 B3 B3 B5 ## __ __
+ 32  __ __ ## B3 B5 B5 B3 B5 __
+ 33  __ __ __ ## B5 ## B5 ## __

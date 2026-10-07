@@ -1,0 +1,9 @@
+x0=28 rigid (the front's left hand hanging from the sleeve: a solid bone palm lit from the top left and three claws slanting with her (S1d second pass, the art reviewer))
+ 40  __ ## B1 B3 B3 ## __ __ __ __
+ 41  __ ## B3 B3 B5 B5 ## __ __ __
+ 42  __ ## B3 ## B5 ## B5 ## __ __
+ 43  __ ## B3 ## B5 ## B5 ## __ __
+ 44  __ __ ## B3 ## B6 ## B6 ## __
+ 45  __ __ __ ## .. ## .. ## ## __
+ 46  __ __ .. .. .. .. .. .. __ __
+ 47  __ __ .. .. .. .. __ __ __ __

@@ -1,0 +1,8 @@
+x0=49 rigid (the profile's hand on the staff: a bone hand lit from the top left closing over the staff below a bronze ring, its fingers parted, joined to the sleeve (S1d second pass, the art reviewer: no red, no grey))
+ 28  __ ## Z6 Z6 ## __ __ __
+ 29  __ ## B3 B5 ## __ __ __
+ 30  __ ## B1 B3 B3 ## __ __
+ 31  ## B1 B3 B3 B5 B5 ## __
+ 32  __ B3 B3 B5 B5 B6 ## __
+ 33  __ B5 ## B5 ## B6 ## __
+ 34  __ ## ## __ __ __ __ __

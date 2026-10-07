@@ -205,3 +205,48 @@ changes are (US Copyright Office, January 2025): keep the working files.
    Generations used by S1d: 3.2 (0.1 + 0.1 + 1 + 1 + 1); balance after: 38 used (the account rounds), so 21.8 of the 60
    approved are left. The hand-finished trial (t5-hand-v4.png: the clean shear, then her face and mane painted by hand
    as text maps, the mane and robe on the brief's four steps per ramp) used no AI.
+
+7. The clean-up, version 3 (S1d, 2026-10-07; the owner's route "Slant + hand", D-S1.15; version 2 is in git at 84e1bd89).
+   No AI: the same drafts as version 2 (pl-r7c, pl-r7d, pl-r9a and the r10 walks), our own script and hand maps.
+   make_frames.php, run as tools\php\php.exe deploy\assets\drafts\antirra-grayhound\make_frames.php (k 0.40):
+   the palette lock (palette-ext.png); the clean slant (EPX 8x, the shear at that resolution, sampled back; one
+   sub-pixel offset per direction picked by the silhouette's roughness: n 5, e 6, s 3, w 3); the mane and the robe on the
+   brief's four steps; the mirror glass brighter away from the front (v2); placed as v2; the outline completed inside the
+   silhouette (parts 1-2 px wide outlined on their open sides); stray near-black pixels removed and doubled outline
+   corners filled; the bone lit by where it faces (flat B1 / B3 / B5, light from the top left); hair locks on the back
+   view's mane; east's rim light; the hand maps in hand/ (our own pixel decisions as text: the front's skull, mane and
+   collar, the profiles' eyes; the face and eye maps are carried whole into the walks with the head, the mane's only
+   where a walking frame matches the standing frame); the standing glow pulse (v2).
+   7a. The second pass (after the first independent art review's "not yet", 15 items; no AI):
+   - placement: one shift for all 16 frames of a direction, the standing feet on row 62 in every direction; a stepping
+     foot below the ground line raised onto it; the front and back walks bob 0-1-2-1 px above the hip;
+   - one set of materials in every view: stray pixels of one material inside another take that material's middle tone;
+     the robe in fold bands (a fold line 1 px wide on its shaded edge, at least 4 px apart, R1 / R3 / R5 between);
+     bronze lit by where it faces (Z2 / Z4 / Z6); the body's bone below the neck a tone darker than the skull's; hair
+     locks on every view's mane, the hair around the face in shadow (the hood's);
+   - the moon mirror as one design in every frame: a bronze rim lit from the top left, blue glass, the pale crescent;
+   - the staff redrawn in every frame along its own fitted line: bone, 2 px, a bronze ring every 8 rows, its own
+     outline; the back view's bronze line beside it and its hem band removed (only that view had them);
+   - hand maps for the front's V neckline, the profiles' neckline, the hands on the staff, the clawed hands, a bronze
+     belt with a small book (parchment pages, one line of text) in the front and both profiles; every hand map is now
+     carried into the walking frames whole, at the offset where its part matches;
+   - the outline sealed after the maps (no edge pixel without its outline in any of the 64 frames) and stray
+     near-black pixels removed; passes after the outline leave near-black edge pixels alone (they are the outline).
+   - The faces: a redrawn skull from the reviewer's spec was tried and set aside on the owner's word (2026-10-07: "a
+     hump in her nose ... cartoony", then "I like the design of the original ... let's not deviate from that. Let's fix
+     the face, I like everything else"). The four heads are the original's (the drafts' after the clean slant), with
+     cleanup maps only (hand/<s|e|w>-head-1-face.txt: dark specks inside the skull to its shade, the mouth one clean
+     line, the eye sockets closed); the back view is the original's as it was. The set-aside maps are kept in
+     deploy\out\s1d\parked-heads (scratch).
+   - After the second independent art review (its face and texture redesigns not taken: the owner's design stays):
+     the front and back walks' hair locks move with the bob (the back view's mane no longer re-phases every frame);
+     the front's walk 0 takes walk 7's planted feet (it had both feet two rows up); the mirror's glass brightens one
+     step at most at the glow's peak, so the crescent stays; the robe filled in under the profiles' claws (the floor
+     showed through); the front belt's black bar a robe fold; specks cut off by the outline cleared and 1-px cracks
+     between the staff and the body closed (the staff shares the body's outline there); the back view's hem band
+     stays removed (the owner: "Keep it removed").
+   Checks: art check 0 warnings; art quality inside CipSoft's range on every measure (section 8 of BOSS-SPRITES.md);
+   every outline closed; walk steps S 56-61%, N 52-62%, E 52-77%, W 51-74%; boss-sprites build -with-held
+   antirra-grayhound,antirra-moon-mark: verify 706 checks, 0 failed; render through the client's assets.
+   Approved by the owner as it is, 2026-10-07 (D-S1.16), after the pictures (original against new at 1x and 2x, the
+   faces at 10x, 5x beside the lich, Megalomania and Vladrukh, the walk and glow GIFs, the remade card).

@@ -1,0 +1,7 @@
+x0=26 rigid (the front's neckline as the draft drew it (pl-r7c): a bronze V from the shoulders to a point on the chest, lit on its upper edge, the neck in shadow inside it (the draft's scattered neckline bronze redrawn; S1d second pass))
+ 25  Z2 Z2 Z3 R7 R7 R7 __ __ __ R7 R7 R7 R7 R7 R7 Z3 Z4 Z6
+ 26  Z6 Z6 Z2 Z2 Z3 R7 R7 R7 R7 R7 R7 R7 R7 R7 Z3 Z4 Z6 __
+ 27  __ __ Z6 Z6 Z2 Z2 Z3 R7 R7 R7 R7 R7 R7 Z3 Z4 Z6 __ __
+ 28  __ __ __ __ Z6 Z6 Z2 Z2 Z3 R7 R7 R7 Z3 Z4 Z6 __ __ __
+ 29  __ __ __ __ __ __ Z6 Z6 Z2 Z3 Z3 Z4 Z6 __ __ __ __ __
+ 30  __ __ __ __ __ __ __ __ Z6 Z7 Z7 Z6 __ __ __ __ __ __

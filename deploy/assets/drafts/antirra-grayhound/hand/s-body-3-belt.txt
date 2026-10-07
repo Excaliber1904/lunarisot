@@ -1,0 +1,11 @@
+x0=34 rigid (the front's waist: a bronze belt lit on its upper edge with a robe fold above it, a small book hanging from it (parchment pages, one line of text), the draft's grey and bone scraps there back to robe (S1d second pass, the art reviews))
+ 34  __ __ __ R5 R5 R5 R5 R5 R5 R5 __ __ __ __
+ 35  ## __ __ R3 R3 R3 __ R3 R3 R5 __ __ __ __
+ 36  ## Z2 Z3 Z3 Z3 Z3 Z3 Z3 Z3 Z3 Z3 Z4 Z4 __
+ 37  ## Z6 Z6 Z6 Z6 Z6 Z6 Z6 Z6 Z6 Z6 Z6 Z7 __
+ 38  __ __ R1 __ ## R1 R3 R3 ## ## ## ## ## __
+ 39  __ R1 R3 ## __ __ __ __ ## B2 B3 B3 ## __
+ 40  __ R1 R3 ## __ __ __ __ ## B8 B8 B8 ## __
+ 41  __ R1 R3 ## __ __ __ __ ## B3 B3 B5 ## __
+ 42  __ __ __ __ __ __ __ __ ## ## ## ## ## R5
+ 43  __ __ __ __ __ __ __ __ __ __ __ __ R5 __
