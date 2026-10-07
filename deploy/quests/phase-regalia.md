@@ -402,6 +402,34 @@ animation script, the owner's approval per set.
 | `pr9_trade` | a piece trades and sells on the Market with its finder's line kept; the forge works on it |
 | `pr10_load` | 100 bots with pieces in a fight: tick times before and after |
 
+### 13.1 As built (C4, 2026-10-07)
+
+Where the code said otherwise than this plan, the code won; each change is listed here.
+
+| Part | As built | Different from the plan, and why |
+|---|---|---|
+| The numbers | section 6 checked against 15.11 (research file 5.1); six armor rows, the knight weapons, the wand and rod changed | rules broken by v1 (research file 5.1) |
+| Where it lives | `data/libs/systems/phase_regalia.lua` (beside the Hall of Fame and Moon Hunts), hooks in `data/scripts/systems/phase_regalia.lua` | the plan named `data-otservbr-global/lib/systems/`, which does not exist; our systems live in `data/libs/systems/` |
+| Offence and healing | `playerOnCombat` (every hit and heal a player makes, with the weapon) | the plan named `creatureOnCombat` too: `playerOnCombat` is the same call site for player casters and is not called for creatures' hits |
+| Damage taken | the creature event "PhaseRegaliaHealth" on wearers with a defensive perk | as planned |
+| Hunter's Calm | 3 s quiet, 30% (45%); damage over time is no hit (neither cut nor starting the quiet time again) | tuned within R8 (the simulation: research file 5.2) |
+| Endless Quiver | the shot that hits gets its arrow back (one is put on the shot's own stack before the engine takes one; the diamond, burst and poison arrows shoot through `PhaseRegalia.shoot`, so their hits count) | "10% of shots" became "10% of shots that hit": a miss gives no combat event, and the engine has no hook that could skip the ammunition. Only the shot's own ammunition (Canary's bows shoot only from the quiver): a spear, a star or a beginner's arrow that is never taken gets nothing (the adversarial review found that an ammo-slot fallback made arrows from nothing) |
+| Deep Reserve | a new magic shield of 10% of the maximum mana after a creature broke the old one | as planned; Lua can add a shield, not read or refill one, so it is a new shield |
+| Moonfall, Twin Moons | the extra strike one tick later; Moonfall holy damage of 40% of the hit before armor (holy is not blocked by armor), Twin Moons' second hit physical, through armor and shield like a weapon's hit | not inside the hit: a strike inside a hit could kill the creature before the first hit lands |
+| The full moon | the Almanac's moon (a gamemaster's tester moon first, then the server-save days 12-14) | the plan named `GrimvaleMoon.isFull()`: the Almanac's moon falls back to it and lets testers see the full moon |
+| The drop hook | `PhaseRegalia.onBossReward(monsterType, player, reward, share, participants)`: the piece goes straight into the reward container | the plan said into `playerLoot`: the loot table cannot carry the finder's line |
+| Who rolls | `PhaseRegalia.shareOf`: the largest of the participant's damage dealt, damage taken and healing of others that landed (no overhealing; the chest records it as `healed`), each taken as a size, times the team (everyone whose largest part is at least 5%); damage taken and healing count once the team's total of that part reaches 5% of her health; a share of 0.5 or more rolls; staff never roll | the plan said the chest's own score: the second adversarial review (2026-10-07) found that its thirds give a duo's helper who healed 1 point half of the expected share, and the third found that damage taken reaches the event negative (Canary turns it positive later), so it never counted. With the new rule that helper has 0 and is no member, a fifth character who took one hit makes the team no bigger, and a tank, a healer and each of four damage dealers in a team of five still roll |
+| Damage dealt across relogs | `logout.lua` (override new) banks only the damage since the last logout, and the chest adds only what is left | Canary's own bug (the third review): the boss's damage map keeps one total per player id, and `logout.lua` added all of it at every logout before the chest added it again, so a relog counted the earlier damage twice (in the share and in the loot's score). Left: when the boss goes idle (its map starts again) after a relog, damage from before the relog can be undercounted |
+| The ledger's row first | the row with its number, then the piece (its line set before it is put in, `FLAG_NOLIMIT` like the chest's loot); a refused row gives no piece, a piece that cannot be given takes its row back, the counter stays either way | the third review: written after the piece, a failed row left a piece without a row and its number given twice. Left: a crash in the one tick before an online finder's save leaves a row whose piece is gone |
+| The finder's line | custom attributes on the item; the Look adds "Found by Name on 7 Oct 2026 (no. 3)." under the item's own text; the number counts per piece, the beta's and the launch's apart | as planned. It travels with trades, depots and parcels; **the Market and the forge make a new item** (Canary's `processItemInsertion`, `forgeFuseItems`; a cancelled or expired offer too), so there the line stays behind and the ledger keeps the finder for good (the owner, R9). The Supply Stash is the same case: it keeps only an id and a count (`Player::stowItem`), and in Canary any item that can be listed on the Market can be stowed (`Item::isStowable`: the Market row, no tier), so a stowed piece comes back without its line. Recorded under R9 and put to the owner as "to confirm" (2026-10-07): the other way, pieces off the Market, would undo R3 |
+| The ledger | the table `lunaris_regalia_ledger` (made at startup) | as planned; the website page and **the Discord post are the website's** (the owner, R10): a feed in the bridge that reads the table |
+| Attunement | light 3 in the set's colour (`Creature:setLight`), achievement 4004 "In Full Regalia" (secret), the Hall of Fame's `regalia:attuned-<set>` | as planned; S2 should give the armors a weaker light of their own (2), or the whole set glows no brighter than one armor |
+| The Hall of Fame | six subjects (`regalia:first-piece`, `regalia:attuned-<set>`) written for the website at startup | the website's sentence for them is W1's (its `HallOfFame::verb` reads them as "complete ...") |
+| Tidal Step, Still Water | squares really walked (a step a wall stops does not count); a push or a teleport starts Still Water over | `playerOnWalk` fires before the move (Creature::getNextStep), also for a blocked step |
+| Healing perks | potions never count: `potions.lua` marks its heal | a potion heals with the spell origin too (Canary's `doTargetCombatHealth` default) |
+| `/regalia` (god) | list, chance <name>, give <piece> (no finder's line: its Look says "Given by a gamemaster.") | new: how to try it |
+| Antirra's Bosstiary loot list | not possible: Canary's Bosstiary packet (0x73) sends no loot list | as the plan foresaw: Suhayla and the website say where the pieces come from |
+
 ---
 
 ## 14. Risks
@@ -430,7 +458,7 @@ animation script, the owner's approval per set.
 
 ---
 
-## 16. Decisions (the owner, 2026-10-06, in the C2 map chat)
+## 16. Decisions (the owner, 2026-10-06, in the C2 map chat; R9-R10 2026-10-07, in the C4 chat)
 
 | # | Decision | The owner's answer |
 |---|---|---|
@@ -442,3 +470,5 @@ animation script, the owner's approval per set.
 | R6 | Prestige | **"All of them"**: the announcement and Discord post, the ledger page, the finder's name on the piece, the Hall of Fame firsts |
 | R7 | The art's order | **"Armor first, weapons after"**: placeholders, the armor for the beta, the weapons by the freeze or the first full moon after the launch |
 | R8 | The perks | **"As written, C4 tunes numbers"** |
+| R9 | The finder's line and the Market (asked by C4, 2026-10-07: Canary's Market and forge hand over a newly made item) | **"Ledger keeps it"**: trades, depots and parcels keep the line; a Market sale or a forge fusion starts the piece fresh, the ledger keeps every finder for good; the website's item cards say so (no engine change) |
+| R10 | Who builds the Discord post (asked by C4, 2026-10-07) | **"W1/website chat"**: a feed in the bridge reading `lunaris_regalia_ledger` (C4 hands over the spec) |

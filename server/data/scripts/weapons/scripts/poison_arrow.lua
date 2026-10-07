@@ -14,6 +14,10 @@ combat:addCondition(condition)
 local poisonArrow = Weapon(WEAPON_AMMO)
 
 function poisonArrow.onUseWeapon(player, variant)
+	-- LunarisOT: the Phase Regalia counts this shot's hits as shots (data/libs/systems/phase_regalia.lua)
+	if PhaseRegalia and PhaseRegalia.shoot then
+		return PhaseRegalia.shoot(player, combat, variant)
+	end
 	return combat:execute(player, variant)
 end
 

@@ -573,6 +573,8 @@ ACHIEVEMENTS = {
 	[4001] = { name = "Bound to Fail", grade = 2, points = 5, secret = true, description = "You followed an almanac of the dead from a scorched page to a crypt below Drefia and broke the binding of the Dark Orders. Antirra Grayhound's work was bound to fail - you made sure of it." },
 	[4002] = { name = "Once in a Full Moon", grade = 2, points = 4, secret = true, description = "Under the full moon, when her almanac shines brightest, you faced Antirra Grayhound in her binding circle - and she fell all the same. Some nights are worth staying up for." },
 	[4003] = { name = "Off the Leash", grade = 1, points = 2, secret = true, description = "Every werehyaena Antirra Grayhound bound before your eyes left her circle free and alive. They did not thank you. Hyaenas never do." },
+	-- LunarisOT's own (C4, 2026-10-06): the Phase Regalia's Attunement (deploy/quests/phase-regalia.md 8; our line, the owner confirms)
+	[4004] = { name = "In Full Regalia", grade = 2, points = 4, secret = true, description = "Helmet, armor and legs of one face of the moon: you wear a whole regalia of the Dark Orders' moon-priests, and the moonlight knows it." },
 }
 
 --[[

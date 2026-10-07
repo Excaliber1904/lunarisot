@@ -92,7 +92,14 @@ function flaskPotion.onUse(player, item, fromPosition, target, toPosition, isHot
 
 	if potion.health or potion.mana or potion.combat then
 		if potion.health then
+			-- LunarisOT: a potion is no healing spell for the Phase Regalia's perks (data/libs/systems/phase_regalia.lua)
+			if PhaseRegalia then
+				PhaseRegalia.potionAt = systemTime()
+			end
 			doTargetCombatHealth(player, target, COMBAT_HEALING, potion.health[1], potion.health[2], CONST_ME_MAGIC_BLUE)
+			if PhaseRegalia then
+				PhaseRegalia.potionAt = -1
+			end
 		end
 
 		if potion.mana then

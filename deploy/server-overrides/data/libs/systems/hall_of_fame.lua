@@ -9,6 +9,7 @@
 --   the few bosses without a reward chest everyone who damaged it (the monster's post-loot callback);
 --   ten classic quests, our own The Almanac of the Dark Orders and Grizzly Adams' Elite Hunter rank: the quest's own
 --   last step (a storage update);
+--   the Phase Regalia's first piece found and first whole set of each phase: data/libs/systems/phase_regalia.lua;
 --   bestiary entries completed (100, 250, 500, all): Canary counts them in C++ without a Lua event, so each player
 --   online is checked every bestiarySweepSeconds and at logout (the time recorded is when it was found).
 --
@@ -394,6 +395,11 @@ function HOF.onStartup()
 			position = position + 1
 			subjects[#subjects + 1] = string.format("('hunt:moon-%s', 'hunt', %s, %d)", rank.key, db.escapeString("Moon Hunts: " .. rank.name), position)
 		end
+	end
+	-- LunarisOT: the Phase Regalia's firsts (data/libs/systems/phase_regalia.lua records them when reached)
+	for _, entry in ipairs(PhaseRegalia and PhaseRegalia.hallOfFameSubjects and PhaseRegalia.hallOfFameSubjects() or {}) do
+		position = position + 1
+		subjects[#subjects + 1] = string.format("(%s, 'hunt', %s, %d)", db.escapeString(entry.subject), db.escapeString(entry.title), position)
 	end
 	db.query("DELETE FROM `lunaris_hof_subjects`")
 	db.query("INSERT INTO `lunaris_hof_subjects` (`subject`, `kind`, `title`, `position`) VALUES " .. table.concat(subjects, ", "))

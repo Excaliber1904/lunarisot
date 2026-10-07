@@ -15,6 +15,7 @@ dofile(CORE_DIRECTORY .. "/libs/systems/hall_of_fame.lua") -- TibiaOT: the Hall 
 dofile(CORE_DIRECTORY .. "/libs/systems/hazard.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/hireling.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/moon_hunts.lua") -- TibiaOT: Moon Hunts, our own task system (Orion)
+dofile(CORE_DIRECTORY .. "/libs/systems/phase_regalia.lua") -- LunarisOT: the Phase Regalia, Antirra's moon armor and weapons (D84)
 dofile(CORE_DIRECTORY .. "/libs/systems/raids.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/reward_boss.lua")
 dofile(CORE_DIRECTORY .. "/libs/systems/vip.lua")

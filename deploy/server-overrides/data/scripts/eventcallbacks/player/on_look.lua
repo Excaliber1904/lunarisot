@@ -152,6 +152,11 @@ function callback.playerOnLook(player, inspectedThing, inspectedPosition, lookDi
 
 	if inspectedThing:isItem() then
 		descriptionText = handleItemDescription(inspectedThing, lookDistance, player)
+		-- LunarisOT: a Phase Regalia piece's finder (data/libs/systems/phase_regalia.lua)
+		local found = PhaseRegalia and PhaseRegalia.lookText(inspectedThing)
+		if found then
+			descriptionText = descriptionText .. "\n" .. found
+		end
 	elseif inspectedThing:isCreature() then
 		descriptionText = handleCreatureDescription(inspectedThing, lookDistance)
 	end

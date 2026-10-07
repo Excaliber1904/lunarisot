@@ -4,7 +4,9 @@
 -- bosstiary race id, like the boosted boss's extra bosstiary kills in Canary's C++. Changes: isBoostedBoss, the
 -- Hall of Fame gets the participant list (data/libs/systems/hall_of_fame.lua: the first kills of every boss), and
 -- An Ancient Feud's boss items for players on that step (AncientFeud.addBossItem), The Curse Spreads' alphas
--- (CurseSpreads.onAlphaKill) and The Almanac of the Dark Orders' boss (Almanac.onBossReward).
+-- (CurseSpreads.onAlphaKill), The Almanac of the Dark Orders' boss (Almanac.onBossReward) and the Phase Regalia's roll
+-- (PhaseRegalia.onBossReward, by each participant's share: PhaseRegalia.shareOf, with the healing that landed); a
+-- relogged player's damage counted once (with logout.lua's `damageSeen`).
 
 local boostedBoss = { name = nil, raceId = 0 }
 
@@ -55,7 +57,11 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 		for guid, stats in pairs(info) do
 			local player = Player(stats.playerId)
 			local part = damageMap[stats.playerId]
-			local damageOut, damageIn, healing = (stats.damageOut or 0) + (part and part.total or 0), stats.damageIn or 0, stats.healing or 0
+			-- LunarisOT: only the damage since the player's last logout (logout.lua counted the rest, and the damage map
+			-- keeps the whole fight's total under the same player id, so a relog counted it twice); a total below what
+			-- was seen means the map started again (the boss went idle)
+			local total, seen = part and part.total or 0, stats.damageSeen or 0
+			local damageOut, damageIn, healing = (stats.damageOut or 0) + (total >= seen and total - seen or total), stats.damageIn or 0, stats.healing or 0
 
 			totalDamageOut = totalDamageOut + damageOut
 			totalDamageIn = totalDamageIn + damageIn
@@ -67,6 +73,7 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				damageOut = damageOut,
 				damageIn = damageIn,
 				healing = healing,
+				healed = stats.healed or 0, -- LunarisOT: the heal that landed (the Phase Regalia's share rule)
 			})
 		end
 
@@ -154,6 +161,16 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				if Almanac and Almanac.onBossReward then
 					pcall(Almanac.onBossReward, monsterType, player, playerLoot, lootFactor)
 				end
+				-- LunarisOT: the Phase Regalia, Antirra's rarest reward: our own roll by the player's share of the fight, straight
+				-- into the reward container with its finder's line (data/libs/systems/phase_regalia.lua)
+				if PhaseRegalia and PhaseRegalia.onBossReward then
+					local rolled, rollError = pcall(function()
+						PhaseRegalia.onBossReward(monsterType, player, reward, PhaseRegalia.shareOf(con, scores, creature:getMaxHealth()), participants)
+					end)
+					if not rolled then
+						logger.error("[bossDeath] the Phase Regalia's roll for {} failed: {}", player:getName(), tostring(rollError))
+					end
+				end
 
 				-- Add droped items to reward container
 				reward:addRewardBossItems(playerLoot)
@@ -212,6 +229,8 @@ function bossParticipation.onHealthChange(creature, attacker, primaryDamage, pri
 		-- Update player id
 		healerStats.playerId = attackerId
 		healerStats.healing = healerStats.healing + primaryDamage
+		-- LunarisOT: the heal that landed (no overhealing), for the Phase Regalia's share rule; the loot's score keeps the above
+		healerStats.healed = (healerStats.healed or 0) + math.max(0, math.min(primaryDamage, creature:getMaxHealth() - creature:getHealth()))
 	elseif stats.bossId == attackerId then
 		-- Account for damage taken from the boss
 		stats.damageIn = stats.damageIn + primaryDamage

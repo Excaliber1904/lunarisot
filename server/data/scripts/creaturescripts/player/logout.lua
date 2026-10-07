@@ -36,7 +36,13 @@ function playerLogout.onLogout(player)
 		if boss then
 			local dmgOut = boss:getDamageMap()[playerId]
 			if dmgOut then
-				stats.damageOut = (stats.damageOut or 0) + dmgOut.total
+				-- LunarisOT: only the damage since the last logout. The boss's damage map keeps the whole fight's total
+				-- under the same player id, so every relog added it again (the reward chest adds what is left; the
+				-- Phase Regalia's share and the loot's score read it); a total below the one seen means the map started
+				-- again (the boss went idle)
+				local seen = stats.damageSeen or 0
+				stats.damageOut = (stats.damageOut or 0) + (dmgOut.total >= seen and dmgOut.total - seen or dmgOut.total)
+				stats.damageSeen = dmgOut.total
 			end
 
 			stats.stamina = player:getStamina()
