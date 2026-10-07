@@ -53,6 +53,7 @@ Options:
 | `event-unknown` | A creature event named by a monster (`monster.events`) or `registerEvent("X")` that nothing registers (names are case-sensitive) | Events created while the server runs (`CreatureEvent("X")` inside a handler) count as known |
 | `pitfall-and-or` | `a and MsgContains(..) or MsgContains(..)`: the `or` part fires on its own (Inigo, 2026-10-04) | |
 | `pitfall-transform` | `item:transform(N)` in an action/move event of an item with an action/unique id, to an item of another type: Canary makes a new item without the id (`Game::transformItem`, `Item::transform`) | Same on-top order or the same type keeps the item; scripts that check the item's id themselves, or set the action id again, are skipped |
+| `pitfall-damage-sign` | An `onHealthChange` handler that reads damage as positive, as TFS passed it: `damage > 0`, `health - damage`, `total + damage`, `x < damage`, `addHealth(damage)`. Canary hands the events the damage negative and healing positive (lesson L32; added 2026-10-07 by the onHealthChange chat) | Lines with `math.abs`, lines that test `damage < 0`, the lines of an `if <type> == COMBAT_HEALING then` branch, primary + secondary read as one damage, and scaling (`d - d * k`, `d + 100 / 100. * d`) are fine |
 | `lua-load-error` | A Lua file that fails while it loads (syntax or a load-time error) | |
 | `startup-log` | Warnings and errors between "Canary - Version" and "server online!" in a startup log, and anything in its `.err.log` | |
 

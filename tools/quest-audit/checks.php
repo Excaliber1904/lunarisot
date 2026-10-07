@@ -181,6 +181,7 @@ const QA_FINDING = [
     'creature' => 'LAUNCH-PLAN Quests finding (2)', // creature types used by quests that don't exist -> P0-E
     'npc' => 'LAUNCH-PLAN Quests finding (11)', // NPCs without a spawn -> M1 and the batches
     'q0' => 'LAUNCH-PLAN Quests finding (18)', // the quest audit's other checks (Q0)
+    'sign' => 'LAUNCH-PLAN "Findings (onHealthChange chat)" (1)', // damage read as positive in onHealthChange (L32)
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -804,6 +805,50 @@ function qaCheckPitfalls(array $D, array &$P): void {
             }
         }
     }
+    // 3. onHealthChange handlers written for TFS's positive damage: Canary hands the events the damage NEGATIVE and
+    // healing positive (game.cpp combatChangeHealth runs them before its std::abs), so `damage > 0`, `health - damage`,
+    // `total + damage` or `addHealth(damage)` do the wrong thing (lesson L32, 2026-10-07). A line with math.abs and the
+    // lines of an `if <type> == COMBAT_HEALING` branch are fine; multiplying, `== 0`, `~= 0` and `< 0` are sign-safe
+    foreach ($D['src'] as $p => $src) {
+        if (!str_contains($src, 'onHealthChange')) continue;
+        $lines = explode("\n", $src);
+        foreach ($lines as $i => $l) {
+            if (!preg_match('/^function\s+[\w.:]+[.:]onHealthChange\s*\(([^)]*)\)/', $l, $fm)) continue;
+            $params = array_map('trim', explode(',', $fm[1]));
+            $vars = array_values(array_filter([$params[2] ?? '', $params[4] ?? ''], fn($v) => (bool)preg_match('/^\w+$/', $v)));
+            $types = array_values(array_filter([$params[3] ?? '', $params[5] ?? ''], fn($t) => (bool)preg_match('/^\w+$/', $t)));
+            if (!$vars || !$types) continue;
+            $type = '(?:' . implode('|', array_map(fn($x) => preg_quote($x, '/'), $types)) . ')';
+            $v = '(?:' . implode('|', array_map(fn($x) => preg_quote($x, '/'), $vars)) . ')';
+            // primary + secondary is one damage (both negative): read it as one value first
+            $sum = count($vars) === 2 ? '/\(?\s*' . $v . '\s*\+\s*' . $v . '\s*\)?/' : null;
+            $bad = function (string $code) use ($v, $vars, $sum): bool {
+                if ($sum) $code = preg_replace($sum, $vars[0], $code);
+                if (preg_match('/\b' . $v . '\s*<\s*0\b/', $code)) return false; // a line that tests the sign itself
+                if (preg_match('/\b' . $v . '\s*>=?|<=?\s*\(?\s*' . $v . '\b|addHealth\s*\(\s*-?\s*' . $v . '\b/', $code)) return true;
+                // `x + damage`, `health - damage`: wrong unless x is the damage too (scaling: `d - d * k`)
+                if (preg_match_all('/(\w+|\))\s*[-+]\s*\(?\s*' . $v . '\b/', $code, $mm)) {
+                    // (after a keyword the minus is a sign: `return -damage`)
+                    foreach ($mm[1] as $left) if (!in_array($left, $vars, true) && !in_array($left, ['return', 'and', 'or', 'not', 'then', 'else', 'do', 'in'], true)) return true;
+                }
+                // `damage + x`: wrong unless x is made of the damage (doubling: `d + 100 / 100. * d`)
+                if (preg_match('/\b' . $v . '\s*\+(.*)$/', $code, $m) && !preg_match('/\b' . $v . '\b/', $m[1])) return true;
+                return false;
+            };
+            $healIndent = null;
+            for ($j = $i + 1; $j < count($lines) && !preg_match('/^end\b/', $lines[$j]); $j++) {
+                $code = preg_replace('/--.*$/', '', $lines[$j]);
+                $indent = strlen($code) - strlen(ltrim($code));
+                if ($healIndent !== null && trim($code) !== '' && $indent <= $healIndent) $healIndent = null;
+                if ($healIndent === null && preg_match('/^\s*if\s+' . $type . '\s*==\s*COMBAT_HEALING\b.*\bthen\s*$/', $code)) {
+                    $healIndent = $indent;
+                    continue;
+                }
+                if ($healIndent !== null || str_contains($code, 'math.abs') || !$bad($code)) continue;
+                qaAdd($P, 'pitfall-damage-sign', "$p | " . qaShort($code, 120), 'line ' . ($j + 1) . ': `' . qaShort($code, 140) . '`: onHealthChange gets damage negative in Canary (TFS: positive); use math.abs or `< 0` (lesson L32)', QA_FINDING['sign']);
+            }
+        }
+    }
 }
 
 function qaCheckHarness(array $D, array &$P): void {
@@ -884,6 +929,7 @@ const QA_CHECKS = [
     'event-unknown' => 'Creature event used but never registered',
     'pitfall-and-or' => 'Pitfall: `and MsgContains(..) or MsgContains(..)`',
     'pitfall-transform' => 'Pitfall: transform drops the action/unique id',
+    'pitfall-damage-sign' => 'Pitfall: onHealthChange reads damage as positive (Canary: negative)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
