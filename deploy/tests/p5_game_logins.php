@@ -51,6 +51,12 @@ $connect = static fn(string $database = '') => new PDO('mysql:host=' . ($site['d
 $live = $connect((string)$site['database_name']);
 $server = $connect();
 unset($site);
+// one run at a time: two runs share Bot Tester 3 and the scratch database. MariaDB frees the lock when a run's
+// connection ends, even a killed one's, so a journal found while holding it belongs to a run that is gone (below)
+if ((int)$live->query("SELECT GET_LOCK('p5_game_logins', 0)")->fetchColumn() !== 1) {
+	echo "Another p5_game_logins run is going on: try again when it ends.\n";
+	exit(1);
+}
 $server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
 $server->exec('CREATE DATABASE `' . SCRATCH . '` CHARACTER SET utf8mb4');
 $db = $connect(SCRATCH);
@@ -64,14 +70,14 @@ $db->exec('CREATE TABLE `lunaris_login_tokens` (`id` CHAR(64) NOT NULL, `account
 	. ' `previous_until` INT UNSIGNED NOT NULL DEFAULT 0, `previous_ip` VARCHAR(45) NOT NULL DEFAULT \'\', `salt` CHAR(32) NOT NULL, `password_check` CHAR(64) NOT NULL,'
 	. ' `created` INT UNSIGNED NOT NULL, `last_used` INT UNSIGNED NOT NULL, `expires` INT UNSIGNED NOT NULL, `last_ip` VARCHAR(45) NOT NULL DEFAULT \'\', PRIMARY KEY (`id`))');
 $now = time();
-$device = static function (PDO $pdo, int $account, int $lastUsed, int $expires, string $ip): string {
-	$id = hash('sha256', random_bytes(16));
+$device = static function (PDO $pdo, int $account, int $lastUsed, int $expires, string $ip, ?string $id = null): string {
+	$id ??= hash('sha256', random_bytes(16));
 	$pdo->prepare('INSERT INTO `lunaris_login_tokens` (`id`, `account_id`, `chain`, `salt`, `password_check`, `created`, `last_used`, `expires`, `last_ip`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
 		->execute([$id, $account, bin2hex(random_bytes(16)), bin2hex(random_bytes(16)), hash('sha256', 'test'), $lastUsed - 3600, $lastUsed, $expires, $ip]);
 	return $id;
 };
-$session = static function (PDO $pdo, int $account, int $expires): string {
-	$id = hash('sha256', random_bytes(16));
+$session = static function (PDO $pdo, int $account, int $expires, ?string $id = null): string {
+	$id ??= hash('sha256', random_bytes(16));
 	$pdo->prepare('INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)')->execute([$id, $account, $expires]);
 	return $id;
 };
@@ -209,8 +215,8 @@ if (!check($password !== '' && $bot3 > 0 && $bot2 > 0 && $bot3 !== $bot2 && $has
 }
 // A run stopped before its clean-up (a test piped into Select-Object -First is killed at once) left its rows in both
 // tables, and the next run counted them (Astra 04 verify chat, 2026-10-07). So each run writes down what it changes
-// before it changes it, and the next run puts that back first: the rows deleted, Bot Tester 3's password set from
-// setup/bot-accounts.local.sql and its e-mail code cleared, the test's log lines removed.
+// before it changes it, and the next run (one at a time: the lock at the top) puts that back first: the rows deleted,
+// Bot Tester 3's password set from setup/bot-accounts.local.sql and its e-mail code cleared, its log lines removed.
 $journal = sys_get_temp_dir() . '/p5_game_logins.journal.json';
 $stopped = is_file($journal) ? json_decode((string)file_get_contents($journal), true) : null;
 if (is_array($stopped)) {
@@ -222,7 +228,9 @@ if (is_array($stopped)) {
 	if (!empty($stopped['password'])) {
 		$live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = \'\', `email_code_time` = 0 WHERE `id` = ?')->execute([sha1($password), $bot3]);
 	}
-	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > " . (int)($stopped['actionsBefore'] ?? PHP_INT_MAX));
+	// (only that run's own lines: Bot Tester 3's, written during its run, which never takes 10 minutes)
+	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > " . (int)($stopped['actionsBefore'] ?? PHP_INT_MAX)
+		. ' AND `date` <= ' . ((int)($stopped['started'] ?? 0) + 600));
 	echo 'A run stopped before its clean-up left rows' . (!empty($stopped['password']) ? " and Bot Tester 3's password changed" : '') . ": put back first.\n";
 }
 @unlink($journal);
@@ -231,8 +239,9 @@ $snapshot = $live->query('SELECT `password`, `email_code`, `email_code_time`' . 
 $ours = ['lunaris_login_tokens' => [], 'account_sessions' => []];
 $actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's log lines go again
 $passwordTouched = false;
-$writeDown = static function () use ($journal, &$ours, &$passwordTouched, $actionsBefore): void {
-	file_put_contents($journal, json_encode(['rows' => $ours, 'password' => $passwordTouched, 'actionsBefore' => $actionsBefore]));
+$startedAt = time();
+$writeDown = static function () use ($journal, &$ours, &$passwordTouched, $actionsBefore, $startedAt): void {
+	file_put_contents($journal, json_encode(['rows' => $ours, 'password' => $passwordTouched, 'actionsBefore' => $actionsBefore, 'started' => $startedAt]));
 };
 register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore, $journal): void {
 	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?, `email_code_time` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
@@ -248,13 +257,20 @@ register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ou
 });
 $now = time();
 $seed = static function () use ($live, $bot3, $bot2, $device, $session, &$ours, $now, $writeDown): void {
-	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 120, $now + 86400, '203.0.113.57');
-	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 99999, $now - 10, '198.51.100.9'); // expired
-	$ours['lunaris_login_tokens'][] = $device($live, $bot2, $now - 60, $now + 86400, '192.0.2.1');
-	$ours['account_sessions'][] = $session($live, $bot3, $now + 3600);
-	$ours['account_sessions'][] = $session($live, $bot3, $now + 7200);
-	$ours['account_sessions'][] = $session($live, $bot2, $now + 3600);
+	// (the ids are written down before their rows exist, so a run killed in between leaves no row the next one can't find)
+	$t = [];
+	$s = [];
+	for ($i = 0; $i < 3; $i++) {
+		$ours['lunaris_login_tokens'][] = $t[] = hash('sha256', random_bytes(16));
+		$ours['account_sessions'][] = $s[] = hash('sha256', random_bytes(16));
+	}
 	$writeDown();
+	$device($live, $bot3, $now - 120, $now + 86400, '203.0.113.57', $t[0]);
+	$device($live, $bot3, $now - 99999, $now - 10, '198.51.100.9', $t[1]); // expired
+	$device($live, $bot2, $now - 60, $now + 86400, '192.0.2.1', $t[2]);
+	$session($live, $bot3, $now + 3600, $s[0]);
+	$session($live, $bot3, $now + 7200, $s[1]);
+	$session($live, $bot2, $now + 3600, $s[2]);
 };
 $count = static fn(string $table, int $account): int => (int)$live->query("SELECT COUNT(*) FROM `$table` WHERE `account_id` = $account")->fetchColumn();
 $open = static fn(int $account): int => (int)$live->query("SELECT COUNT(*) FROM `account_sessions` WHERE `account_id` = $account AND `expires` >= " . time())->fetchColumn();
@@ -296,6 +312,24 @@ check(str_contains($after, 'Remembered Devices: 0<') && str_contains($after, 'Re
 check(!str_contains($browser->request('GET', SITE . '/account/manage'), 'lx-alert--success'), 'the note shows only once');
 $logged = $live->query("SELECT `action` FROM `myaac_account_actions` WHERE `account_id` = $bot3 ORDER BY `date` DESC, `id` DESC LIMIT 1")->fetchColumn();
 check($logged === $note, 'the account\'s logs note it');
+
+// Log Out Everywhere while a game login holds the account's devices (here a second connection): each try gives up
+// after 3 seconds, so the page answers in about 10 and says it could not finish (Astra 04: a lock wait was 50 seconds a
+// try, past the page's time)
+$seed();
+$holder = $connect((string)$live->query('SELECT DATABASE()')->fetchColumn());
+$holder->beginTransaction();
+$holder->query("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = $bot3 FOR UPDATE")->fetchAll();
+$token = $browser->token(SITE . '/account/manage');
+$start = microtime(true);
+$browser->request('POST', SITE . '/game-logins', ['csrf_token' => $token], false);
+$took = microtime(true) - $start;
+$holder->rollBack();
+$holder = null;
+$held = $browser->request('GET', SITE . '/account/manage');
+check($took < 15 && str_contains($held, 'lx-alert--error') && str_contains($held, 'Log Out Everywhere could not finish just now. Please try again.'),
+	'a held device: the page gives up in ' . round($took, 1) . ' s and says it could not finish');
+check($count('lunaris_login_tokens', $bot3) === 2, '... and the devices it could not end are still there, as it says');
 
 // MyAAC's Change Password
 $seed();

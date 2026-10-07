@@ -65,10 +65,9 @@ final class GameLogins
 	 * Ends every remembered device and every game login session of the account (expired rows too). Characters already
 	 * in the game stay until they log out. Returns how many of each were still working; a missing table counts 0, and
 	 * 'failed' => true is added when either could not be ended (the page then says to try again).
-	 * The order matters (Astra review 04, A-02): the devices first, each its own statement, then the sessions. The login
-	 * server keeps a Remember Me login's new session only while its device still exists (read after the session's insert),
-	 * so a login in flight either sees its device gone, or made its session before this deletes the sessions. Kept in one
-	 * transaction, the sessions' delete could run before that login's insert and still miss it.
+	 * The order matters (Astra review 04, A-02): the devices first, then the sessions. The login server keeps a Remember
+	 * Me login's new session only while its device still exists (read after the session's insert), so a login in flight
+	 * either sees its device gone, or made its session before this deletes the sessions.
 	 *
 	 * @return array{devices: int, sessions: int, failed?: bool}
 	 */
@@ -101,14 +100,15 @@ final class GameLogins
 	/**
 	 * Deletes the account's rows of one table: true when they are gone (or the table is missing). A deadlock or a lock
 	 * wait is tried again, twice (Astra review 04: a game login replacing its device's token at that moment holds the row,
-	 * and the delete was the one rolled back, so the device and a new session survived "Log Out Everywhere").
+	 * and the delete was the one rolled back, so the device and a new session survived "Log Out Everywhere"). Each try
+	 * waits at most 3 seconds for a lock (the server's default is 50: three tries would outlast the page).
 	 */
 	private static function delete(string $table, int $accountId): bool
 	{
 		global $db;
 		for ($try = 1; ; $try++) {
 			try {
-				$db->exec('DELETE FROM `' . $table . '` WHERE `account_id` = ' . $accountId);
+				$db->exec('SET STATEMENT innodb_lock_wait_timeout = 3 FOR DELETE FROM `' . $table . '` WHERE `account_id` = ' . $accountId);
 				return true;
 			} catch (\PDOException $error) {
 				$code = (int)($error->errorInfo[1] ?? 0);
