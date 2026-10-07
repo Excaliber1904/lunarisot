@@ -34,21 +34,46 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 	return BuildAccountLogin(ctx, ls.DB, acc), nil
 }
 
-// BuildAccountLogin answers the login of an account already checked: by its password (Login) or, in the HTTP API, by a
-// Lunaris Client "Remember Me on This Device" token (LunarisOT, client launch chat, 2026-10-04): its characters, the
-// world, and a new game session.
+// BuildAccountLogin answers the login of an account checked by its password (Login): the world, its characters and a new
+// game session. LunarisOT (Astra 04): the HTTP API's "Remember Me on This Device" login runs the same three steps around
+// its token's transaction: CheckGameWorld before it, LoadAccountCharacters inside it, FinishAccountLogin after it.
 func BuildAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account) *login_proto_messages.LoginResponse {
+	if refused := CheckGameWorld(acc); refused != nil {
+		return refused
+	}
+	characters, refused := LoadAccountCharacters(ctx, db, acc)
+	if refused != nil {
+		return refused
+	}
+	return FinishAccountLogin(ctx, db, acc, characters)
+}
+
+// CheckGameWorld: the login server's SERVER_NAME is Canary's serverName (an answer to send back when it isn't; the admin
+// hint for an admin's account only, none for a nil one). LunarisOT (Astra 04): a Remember Me login checks it before its
+// token's transaction, so reading config.lua never holds the token's and the account's row locks.
+func CheckGameWorld(acc *database.Account) *login_proto_messages.LoginResponse {
 	if err := configs.ValidateGameServerName(configs.GetGameServerConfigs()); err != nil {
 		logger.Error(err)
 		configErr := toConfigurationError(err)
 		return buildConfigurationErrorResponse(configErr, acc.IsAdmin())
 	}
+	return nil
+}
 
-	characters, err := database.LoadPlayers(ctx, db, acc) // LunarisOT (Astra 04 A-05): with the login's context
+// LoadAccountCharacters: the account's characters (an answer to send back when they can't be read). LunarisOT (Astra 04):
+// a Remember Me login reads them inside its token's transaction (q), before its new token is committed, so a failure
+// here leaves the device the token it has; it used to come after the commit, and the client, which never got the new
+// token, was taken for a copy at its next try.
+func LoadAccountCharacters(ctx context.Context, q database.Queryer, acc *database.Account) ([]*login_proto_messages.Character, *login_proto_messages.LoginResponse) {
+	characters, err := database.LoadPlayers(ctx, q, acc) // LunarisOT (Astra 04 A-05): with the login's context
 	if err != nil {
-		return buildLoginErrorResponse(err, acc.IsAdmin())
+		return nil, buildLoginErrorResponse(err, acc.IsAdmin())
 	}
+	return characters, nil
+}
 
+// FinishAccountLogin: the login's game session and its answer, once PrepareAccountLogin has worked
+func FinishAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account, characters []*login_proto_messages.Character) *login_proto_messages.LoginResponse {
 	sessionKey, err := acc.CreateSession(ctx, db)
 	if err != nil {
 		return buildLoginErrorResponse(err, acc.IsAdmin())

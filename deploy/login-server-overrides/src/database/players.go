@@ -11,10 +11,29 @@ import (
 	"github.com/opentibiabr/login-server/src/serviceerrors"
 )
 
+// Queryer: the database, or a transaction (a Remember Me login reads the characters in its token's transaction)
+type Queryer interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+// isNilQueryer: no database (a nil *sql.DB inside the interface is not == nil)
+func isNilQueryer(q Queryer) bool {
+	switch v := q.(type) {
+	case nil:
+		return true
+	case *sql.DB:
+		return v == nil
+	case *sql.Tx:
+		return v == nil
+	}
+	return false
+}
+
 // LunarisOT (Astra review 04, A-05): ctx is the login's; upstream read the character list without one, so a stalled
-// database held the login (and, for a Remember Me token, after its new token was already saved) past its 10 seconds
-func LoadPlayers(ctx context.Context, db *sql.DB, acc *Account) ([]*login_proto_messages.Character, error) {
-	if db == nil {
+// database held the login past its 10 seconds. db is a Queryer: a Remember Me login reads in its token's transaction,
+// before its new token is saved (on its own connection, never a second one from the pool)
+func LoadPlayers(ctx context.Context, db Queryer, acc *Account) ([]*login_proto_messages.Character, error) {
+	if isNilQueryer(db) {
 		return nil, serviceerrors.LoginService(
 			serviceerrors.CodeDatabaseUnavailable,
 			"DATABASE_UNAVAILABLE",

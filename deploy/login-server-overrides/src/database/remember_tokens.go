@@ -260,8 +260,11 @@ func sameAccount(row *tokenRow, email string) bool {
 }
 
 // UseRememberToken checks a token for the e-mail it was made for and replaces it: the account and the new token.
-// ErrRememberTokenInvalid / ErrRememberTokenReused mean "log in with the password".
-func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time) (*Account, string, error) {
+// ErrRememberTokenInvalid / ErrRememberTokenReused mean "log in with the password". beforeReplacing (may be nil) runs
+// for a good token inside this transaction, before the new token is written: its error ends the login with the token
+// as it was (Astra 04: a login that failed after the replacement left the client the old token, a copy two minutes on).
+func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
+	beforeReplacing func(tx *sql.Tx, acc *Account) error) (*Account, string, error) {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil, "", ErrRememberTokenInvalid
 	}
@@ -315,6 +318,12 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			return nil, "", err
 		}
 		return nil, "", ErrRememberTokenInvalid
+	}
+
+	if beforeReplacing != nil {
+		if err := beforeReplacing(tx, &row.account); err != nil {
+			return nil, "", err
+		}
 	}
 
 	next, err := newTokenFor(row.chain)

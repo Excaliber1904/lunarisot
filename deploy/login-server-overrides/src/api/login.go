@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
@@ -29,6 +30,9 @@ const (
 	maxLoginBodyBytes        = 8 << 10
 	loginTimeout             = 10 * time.Second
 )
+
+// errLoginRefused: a Remember Me login's preparation (the world's name, the characters) failed; its answer is the refusal
+var errLoginRefused = errors.New("the login was refused before its game session")
 
 const rememberTokenInvalidMessage = "Please log in with your password again."
 // (an old token used again is a copy, or a reply that never arrived: the words fit both, calm, with what to do)
@@ -246,7 +250,28 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	// (the request's context: a client that leaves before the new token is committed keeps its token as it is)
 	ctx, cancel := context.WithTimeout(c.Request.Context(), loginTimeout)
 	defer cancel()
-	acc, next, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now())
+	// (Astra 04) the world's name and the characters before the new token is written: a failure there leaves the device
+	// the token it has (after the replacement, the client kept its old token and was taken for a copy at its next try).
+	// The world's name first, outside the token's transaction (no admin hint: the account isn't known yet)
+	if refused := grpc_login_server.CheckGameWorld(nil); refused != nil {
+		_api.Failures.End(attempt) // (nothing is counted)
+		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(refused))
+		return
+	}
+	var characters []*login_proto_messages.Character
+	var refused *login_proto_messages.LoginResponse
+	acc, next, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now(), func(tx *sql.Tx, acc *database.Account) error {
+		characters, refused = grpc_login_server.LoadAccountCharacters(ctx, tx, acc)
+		if refused != nil {
+			return errLoginRefused
+		}
+		return nil
+	})
+	if refused != nil {
+		_api.Failures.End(attempt) // (a good token; nothing is counted)
+		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(refused))
+		return
+	}
 	if err != nil {
 		reason := "unknown or ended remember token"
 		if errors.Is(err, database.ErrRememberTokenReused) {
@@ -275,7 +300,10 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	}
 	_api.Failures.End(attempt) // (a good token: the rest of the login needs no room)
 
-	res := grpc_login_server.BuildAccountLogin(ctx, _api.DB, acc)
+	// (Astra 04) the new token is committed: the session gets its own 3 seconds, whatever is left of the login's 10 and
+	// even if the client has gone. A session that failed here left the client a replaced token, taken for a copy at its
+	// next try more than 2 minutes on
+	res := grpc_login_server.FinishAccountLogin(context.WithoutCancel(ctx), _api.DB, acc, characters)
 	if res.GetError() != nil {
 		// (Astra 04 A-02: the device was ended while this login ran, by the copy check, Log Out Everywhere or a password
 		// change; not a failed login, but worth its line)
