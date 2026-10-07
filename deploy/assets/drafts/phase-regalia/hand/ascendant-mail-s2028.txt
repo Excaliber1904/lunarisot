@@ -1,0 +1,9 @@
+# ascendant mail, draft s2028 (the owner's pick). Its pale-blue crescent sweeps from the left shoulder to the right hip
+# (the brief: "like a drawn bow"), so the piece is not mirrored: its silhouette is already symmetric (99.6%). The draft
+# was lit from the bottom right (the crescent's bright end there): the right half's brightest metal one step down (the
+# independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8 luma
+# darker), the lower right quarter's steel a step darker, the crescent kept as it is; rim light on the metal.
+recolor 16 0 31 31 M1 M2
+# the crescent's bright end sits at the lower right by design: the steel around it one step darker there
+shade 16 16 31 31 1 M
+rim M 1 1

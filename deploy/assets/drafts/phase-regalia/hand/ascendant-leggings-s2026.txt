@@ -1,0 +1,23 @@
+# ascendant leggings, draft s2026 (the owner kept it, 2026-10-07: "Keep draft 1", with the light from the top left and a
+# hip band joining the legs, as offered). Scaled legs in night-blue metal. Hand, on the left half (columns 4-15): across
+# the top a gold belt with a pale-blue buckle and a dark line under it; on the knee the ascendant emblem (the waxing
+# crescent, a drawn bow; emblems.php). Then the left half mirrored to the right (the middle column 15, so the right
+# knee's crescent faces the other way, as a pair), the right leg lit from its own left again and its brightest metal and
+# pale blue one step down, rim light on the metal.
+rect 0 0 31 3 ..
+map 4 1
+....####################
+..##G1G1G1G1G1G1G1##P2P1
+##G1G2G1G2G2G2G2G2##P1P1
+########################
+end
+emblem 5 19
+# the draft's scales sat on the two darkest metal steps: one step lighter, so the legs read beside the real ones
+shade 0 4 15 31 -1 M
+mirror 30
+# (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
+# luma darker; only its brightest pixels step down, and the right leg is lit from its own left again)
+flipruns 16 5 27 31
+recolor 16 0 31 31 M1 M2
+recolor 16 0 31 31 P1 P2
+rim M 1 1

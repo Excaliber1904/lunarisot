@@ -1,0 +1,8 @@
+# meridian mengu, draft s2026 (the owner's pick): a face mask, its left half lit white-gold and its right half in
+# night-blue shadow (the brief), so only its silhouette is mirrored (the middle between columns 15 and 16). The
+# meridian emblem (the half moon, split; emblems.php) on the brow in place of the draft's small ring, its own split on
+# the mask's (light columns 13-15, shadow 16-17); rim light on both halves.
+mirrorshape 31
+emblem 12 6
+rim L 1 1
+rim M 1 1

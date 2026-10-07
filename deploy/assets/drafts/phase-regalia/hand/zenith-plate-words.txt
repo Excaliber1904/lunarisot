@@ -1,0 +1,27 @@
+# zenith plate, the words-only draft (the owner wants the alternatives finished too, 2026-10-07). Its left half mirrored
+# (symmetric, as the owner asked). As the pick, after the independent art review (2026-10-07): only the right half's
+# brightest pixels one step down (not the whole half), gold never below G5, the chest's moon cream with a glint and a
+# gold lower right inside its ring; and its own fixes: the 1-px bumps the size step stretched into spikes at the top
+# cut back, a ridge down the flat torso (lit on its left) with a highlight on the upper left and shadow on the lower
+# right, the dark row between collar and ring and the right edge off the outline's black.
+mirror 31
+recolor 16 0 31 31 M1 M2
+recolor 16 0 31 31 G1 G2
+recolor 0 0 31 31 G6 G5
+disc 16 12.5 4.4 G 2 4 over
+recolor 13 9 15 11 G2 G1
+ring 16 12.5 5.4 ##
+px 9 1 ..
+px 22 1 ..
+rect 11 0 11 2 ..
+rect 20 0 20 2 ..
+rect 15 17 15 25 M2
+rect 16 17 16 25 M5
+recolor 11 18 13 19 M3 M2
+recolor 11 18 13 19 M4 M2
+recolor 18 22 21 25 M3 M4
+recolor 18 22 21 25 M4 M5
+recolor 14 6 17 6 M7 M5
+recolor 22 17 22 22 M6 M5
+# polish: the metal's top-left edges catch the light, its bottom-right edges fall into shadow
+rim M 1 1

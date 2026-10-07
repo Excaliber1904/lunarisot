@@ -1,0 +1,17 @@
+# moonless robe, draft s2026 (the alternative the owner asked to see finished, 2026-10-07): a long dark robe with a high
+# collar and gold clasps. Hand: the left half mirrored (the middle between columns 15 and 16, 94% symmetric before),
+# the right half's brightest cloth one step down; the moonless emblem on the chest where the draft had its gold clasp;
+# seven star pinpoints over the cloth; rim light on the cloth.
+mirror 31
+# (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
+# luma darker; only its brightest pixels step down)
+recolor 16 0 31 31 V1 V2
+emblem 12 8
+px 7 12 S1
+px 10 20 S1
+px 13 25 S1
+px 19 17 S1
+px 23 13 S1
+px 21 23 S1
+px 16 21 S1
+rim V 1 1

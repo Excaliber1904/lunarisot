@@ -1,0 +1,49 @@
+# zenith helm, draft s2027 (the owner, 2026-10-07: "your recommendation ... but add more detail"). The draft's front
+# view kept: a closed great helm in night-blue steel, a gold visor bar down the middle, the full-moon disc behind the
+# crown. Redrawn by hand on its layout, with more detail: a rounded dome with a raised crest (lit on its left), a gold
+# brow band with four rivets, a dark visor band with two narrow lit slits, breathing holes with lit lips, a pointed
+# chin; the disc behind it as a shaded moon (lit from the top left, two craters) inside its own dark edge, so the helm
+# reads first at 1x and the halo second. The independent art review (2026-10-07): white only as glints (CipSoft's
+# pieces keep 2-9% of their inside that bright), the visor band's right half off the outline's black, the visor bar a
+# gradient, the holes with lit lips, no doubled outline where the disc meets the brow.
+rect 0 0 31 31 ..
+map 7 5
+..........################..........
+......####M2M1M1M1M3M3M4M4####......
+....##M2M1M1M2M2M1M4M3M3M4M4M5##....
+..##M2M1M1M2M2M3M1M4M3M3M4M4M5M5##..
+..##M1M1M2M2M3M3M1M4M3M4M4M5M5M6##..
+##M2M1M2M2M3M3M3M1M4M4M4M4M5M5M6M6##
+##M2M2M2M3M3M3M3M1M4M4M4M5M5M5M6M6##
+##M2M2M3M3M3M3M3M2M4M4M5M5M5M5M6M6##
+##M3M3M3M3M3M4M4M2M5M4M5M5M5M6M6M6##
+##M3M3M4M4M4M4M4M2M5M5M5M5M6M6M6M7##
+##G3G3G1G3G3G1G3G2G4G4G2G4G4G2G5G5##
+##G4G4G5G4G4G5G4G3G5G5G6G5G5G6G6G6##
+##M4M6M6M6M6M6M6G2G4M6M6M6M6M6M6M6##
+##M5G2G1G1G2G3M6G2G4M6G3G2G2G3G4M6##
+##M4M6M6M6M6M6M6G2G4M6M6M6M6M6M6M6##
+##M2M2M2M3M3M3M4G3G4M4M4M5M5M5M6M6##
+##M2M2M3M3M3M3M4G3G4M4M5M5M5M5M6M6##
+##M2M3M6M3M6M3M4G3G4M4M5M7M5M7M6M6##
+##M2M3M2M3M2M3M4G3G4M5M5M4M5M4M6M6##
+##M3M3M6M3M6M3M4G3G4M5M5M7M5M7M6M6##
+..##M3M2M3M2M4M4G4G5M5M5M4M6M5M6##..
+....##M3M3M4M4M4G4G5M5M5M6M6M6##....
+......##M4M4M4M5G4G5M5M6M6M6##......
+........##M4M4M5M5M6M6M6M6##........
+............##M5M5M6M6##............
+..............########..............
+end
+# the full moon behind the crown (its centre x 16: the line between columns 15 and 16, the helm's middle): cream
+# (step 2) where it faces the light to gold (step 4), only where the helm leaves room; white only as a glint on its
+# lit rim; two craters on its lit face
+disc 16 11.5 11.4 G 2 4 behind
+recolor 8 2 12 4 G2 G1
+recolor 5 12 7 16 G2 G3
+px 11 3 G3
+px 12 3 G3
+px 19 4 G3
+# where the disc meets the brow its edge doubled the helm's outline (2 x 2 near-black blocks)
+px 6 17 ..
+px 25 17 ..

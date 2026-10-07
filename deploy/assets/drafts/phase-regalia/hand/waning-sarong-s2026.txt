@@ -1,0 +1,6 @@
+# waning sarong, draft s2026 (the owner's pick): a wrapped skirt with a gold sash and a wave hem, its teal fading east;
+# only its silhouette mirrored (97% symmetric before; the middle column 15), its colours kept. The waning emblem on
+# the sash at the front; rim light on the cloth.
+mirrorshape 30
+emblem 12 2
+rim C 1 1

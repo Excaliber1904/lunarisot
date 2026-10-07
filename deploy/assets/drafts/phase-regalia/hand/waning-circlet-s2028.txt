@@ -1,0 +1,6 @@
+# waning circlet, draft s2028 (the owner's pick): a thin gold tiara, symmetric already (the middle column 15). The
+# brief: "a thin circlet with a teal waning moon on the brow, its light fading east". The draft's gem was a teal
+# diamond; the waning emblem (emblems.php: lit west, fading east) set into it, so the brow carries the moon; rim light
+# on the gold.
+emblem 12 11
+rim G 1 1

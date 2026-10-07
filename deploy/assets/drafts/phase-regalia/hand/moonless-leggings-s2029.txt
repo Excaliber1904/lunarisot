@@ -1,0 +1,21 @@
+# moonless leggings, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): dark violet trousers
+# with gold cuffs. Hand: the left leg mirrored (the middle column 15), the right leg lit from its own left again and its
+# brightest cloth one step down; star pinpoints along each hem above the cuffs and one on each thigh (the brief: "a
+# starry hem"); rim light on the cloth.
+mirror 30
+# (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
+# luma darker; only its brightest pixels step down, and the right leg is lit from its own left again)
+flipruns 16 9 27 31
+recolor 16 0 31 31 V1 V2
+# each leg lit from its own left left the pair darker at the top left than at the bottom right (the gold cuffs): the
+# upper left cloth one step lighter
+shade 4 1 15 14 -1 V
+px 6 24 S1
+px 9 22 S1
+px 11 25 S1
+px 7 12 S1
+px 19 23 S1
+px 22 25 S1
+px 24 21 S1
+px 23 10 S1
+rim V 1 1

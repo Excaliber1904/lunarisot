@@ -1,0 +1,4 @@
+# waning mantle, draft s2027 (the alternative the owner asked to see finished, 2026-10-07): pale sea-teal on the left,
+# night blue on the right, symmetric already. The waning emblem as a clasp at the collar; rim light on the cloth.
+emblem 12 5
+rim C 1 1

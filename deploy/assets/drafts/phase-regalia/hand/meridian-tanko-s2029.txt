@@ -1,0 +1,7 @@
+# meridian tanko, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a lamellar breastplate
+# split down the middle; only its silhouette mirrored (99% before). The meridian emblem at the centre (the draft had
+# none), its split on the plate's; rim light on both halves.
+mirrorshape 31
+emblem 12 9
+rim L 1 1
+rim M 1 1

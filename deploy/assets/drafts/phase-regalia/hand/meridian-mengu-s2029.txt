@@ -1,0 +1,5 @@
+# meridian mengu, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a split face mask with deep
+# eye holes, symmetric already. The meridian emblem on the brow, its split on the mask's; rim light on both halves.
+emblem 12 5
+rim L 1 1
+rim M 1 1

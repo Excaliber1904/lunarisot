@@ -1,0 +1,7 @@
+# meridian hakama, draft s2028 (the alternative the owner asked to see finished, 2026-10-07): wide trousers, light and
+# shadow, a gold belt; only its silhouette mirrored (99% before; the middle column 15). The meridian emblem on the belt
+# at the front; rim light on both halves.
+mirrorshape 30
+emblem 12 3
+rim L 1 1
+rim M 1 1

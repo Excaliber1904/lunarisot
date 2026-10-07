@@ -1,0 +1,6 @@
+# meridian hakama, draft s2027 (the owner's pick): wide trousers, the left leg lit and the right in shadow, a gold belt;
+# symmetric already (the middle column 15). The meridian emblem on the belt at
+# the front, its split on the trousers'; rim light on both halves.
+emblem 12 1
+rim L 1 1
+rim M 1 1

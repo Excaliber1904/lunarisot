@@ -1,0 +1,21 @@
+# moonless cowl, draft s2029 (the owner's choice, 2026-10-07: "s2029"): a deep violet hood. The brief: "a deep hood with
+# a dark face and two starlight points; the ring emblem on the brow". Hand: the left half mirrored (the middle between
+# columns 15 and 16), the right half's brightest cloth one step down; the face opening filled with the darkest violet,
+# two starlight eyes in it (a symmetric pair); the moonless emblem (the dark new-moon ring with a star; emblems.php) on
+# the brow, drawn after the mirror (7 px wide, so its middle is column 15); rim light on the cloth.
+mirror 31
+# (the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8
+# luma darker; only its brightest pixels step down)
+recolor 16 0 31 31 V1 V2
+map 11 14
+____############____
+__V4V4V4V4V4V4V4V4__
+V4V4V4V4V4V4V4V4V4V4
+V4V4S1V4V4V4V4S1V4V4
+V4V4V4V4V4V4V4V4V4V4
+V4V4V4V4V4V4V4V4V4V4
+__V4V4V4V4V4V4V4V4__
+____V4V4V4V4V4V4____
+end
+emblem 12 6
+rim V 1 1

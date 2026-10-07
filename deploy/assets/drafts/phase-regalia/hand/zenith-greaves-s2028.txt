@@ -1,0 +1,41 @@
+# zenith greaves, draft s2028 (the alternative the owner asked to see finished, 2026-10-07): two shin plates with gold
+# knee plates and gold bands at the hips. The same hand as the pick (the belt is a shape change: a question for the
+# owner): a gold belt with a small round full-moon buckle and a hip plate joining the legs at the top, the left half
+# mirrored (the middle column 15), the right leg lit from its own left again, only the right half's brightest pixels a
+# step down, gold never below G5. Its own fixes (the independent art review, 2026-10-07): the knee plate shaded as one
+# curved plate (the size step had repeated its rows), the draft's lit shin ridge back, the feet's doubled separators.
+rect 0 0 31 8 ..
+map 4 2
+......##################
+....##G3G2G3G3G4G4##G4G1
+..##G4G5G4G5G5G5G5##G1G1
+..##M2M1M2M2M3M2M3##G4G3
+##M2M1M2M2M3M3M3M3M4####
+##M2M2M3M3M3M4M4M4M5M5##
+########################
+end
+# the left leg before the mirror: one curved knee plate (lit at its top left, gold below and on its right), the shin's
+# ridge, the feet's separators
+recolor 6 13 12 21 G1 G3
+recolor 6 13 12 21 G2 G3
+recolor 6 13 9 15 G3 G2
+recolor 7 14 8 14 G2 G1
+recolor 6 19 12 21 G3 G4
+recolor 11 16 12 21 G3 G4
+px 9 9 M1
+px 9 10 M1
+px 9 11 M2
+px 8 29 M6
+px 10 29 M6
+mirror 30
+flipruns 16 9 27 31
+recolor 16 0 31 31 M1 M2
+recolor 16 0 31 31 G1 G2
+recolor 0 0 31 31 G6 G5
+recolor 0 0 31 31 G7 G5
+recolor 22 5 24 6 M1 M4
+recolor 22 5 24 6 M2 M4
+rim M 1 1
+# the legs apart below the hip plate (a 1-px gap; the seal outlines each leg's inner side) and the feet apart
+rect 15 9 15 31 ..
+rect 14 28 16 31 ..

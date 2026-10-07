@@ -1,0 +1,7 @@
+# waning mantle, draft s2026 (the owner's pick): a hooded mantle, its left side lit sea-teal fading to night blue on the
+# right (the brief), so its colours are not mirrored: only its silhouette (96% symmetric before; the middle between
+# columns 15 and 16). The waning emblem as the clasp at the collar, where the draft had its gold clasp; rim light on
+# the cloth.
+mirrorshape 31
+emblem 11 6
+rim C 1 1

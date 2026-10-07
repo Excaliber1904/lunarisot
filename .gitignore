@@ -87,3 +87,5 @@
 # the boss sprite pipeline (S1, 2026-10-07; deploy/BOSS-SPRITES.md): sources in git, the exe built locally
 !/tools/boss-sprites/
 /tools/boss-sprites/*.exe
+# the Phase Regalia's animation script and GIF writer (S2, 2026-10-07; deploy/quest-chats/S2-PHASE-REGALIA-ART.md)
+!/tools/item-gleam/

@@ -84,6 +84,10 @@ function emblemPixels(string $name): array
 	return $px;
 }
 
+// make_items.php reads the maps above: the pictures below are drawn only when this file is run itself
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+	return;
+}
 $out = $argv[1] ?? '';
 if ($out === '' || !is_dir($out)) {
 	fwrite(STDERR, "usage: emblems.php <out folder>\n");

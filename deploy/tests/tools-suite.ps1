@@ -8,6 +8,8 @@ $tests = @(
 	# tools/quest-audit/harness.lua: a file that reads a table while it loads no longer hangs the audit (quest lane 1,
 	# 1d63195f)
 	'deploy\tests\tools_quest_audit_harness.php'
+	# tools/item-gleam: the Phase Regalia's animation script and its GIF writer (S2, 2026-10-07)
+	'deploy\tests\tools_item_gleam.php'
 )
 $failed = 0
 foreach ($t in $tests) {

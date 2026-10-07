@@ -1,0 +1,16 @@
+# moonless robe, draft s2028 (the owner's pick): a wide violet robe with a gold collar and a gold band down the front;
+# its silhouette is symmetric already. The brief: "a long robe like a night sky: violet-black with a few star
+# pinpoints; the new-moon ring on the chest". Hand: the right half's brightest cloth one step down (light from the top
+# left; the independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only
+# 2-8 luma darker); the moonless emblem on the chest under the collar; seven star pinpoints scattered over the cloth (a
+# night sky has no mirror); rim light on the cloth.
+recolor 16 0 31 31 V1 V2
+emblem 12 6
+px 6 15 S1
+px 9 21 S1
+px 12 26 S1
+px 20 18 S1
+px 25 14 S1
+px 22 24 S1
+px 10 13 S1
+rim V 1 1

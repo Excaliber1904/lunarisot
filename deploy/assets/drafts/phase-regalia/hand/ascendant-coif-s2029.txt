@@ -1,0 +1,4 @@
+# ascendant coif, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a hooded coif seen from the
+# front left with the pale crescent sweeping across the brow (a 3/4 view, so not mirrored); lit from the top left
+# already. Hand: rim light on the metal.
+rim M 1 1

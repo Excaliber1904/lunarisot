@@ -1,0 +1,30 @@
+# zenith plate, draft s2027 (the owner's pick). The owner (2026-10-07): symmetric where it should be, detail up to the
+# real pieces. The draft's left half (the better-drawn pauldron) mirrored. The independent art review (2026-10-07): a
+# whole right half one step darker is 18-23 luma darker than the left, CipSoft's right halves only 2-8, and it pushed
+# the steel to the outline's black and the gold to brown; so only the right half's brightest pixels step down, the gold
+# never goes below G5, and the steel keeps its moonlight around the chest's disc.
+mirror 31
+recolor 16 0 31 31 M1 M2
+recolor 16 0 31 31 G1 G2
+recolor 0 0 31 31 G6 G5
+# the full moon on the chest: cream with a white glint at its top left, gold at its lower right, the draft's crater,
+# inside a near-black ring
+disc 16 17.5 4.4 G 2 4 over
+recolor 13 14 15 16 G2 G1
+px 16 17 G3
+ring 16 17.5 5.4 ##
+# the moonlight on the steel around the ring (the draft had it): no black band round the disc
+recolor 10 13 11 20 M7 M3
+recolor 10 13 11 20 M6 M3
+recolor 10 13 11 20 M5 M3
+recolor 20 13 21 20 M7 M4
+recolor 20 13 21 20 M6 M4
+recolor 20 13 21 20 M5 M4
+recolor 12 12 13 12 M7 M3
+recolor 12 12 13 12 M6 M3
+recolor 10 23 21 23 M7 M6
+# depth in the neck hole; the gap between the right pauldron's plates off the outline's black
+recolor 14 5 17 5 M7 M6
+recolor 22 14 27 14 M7 M6
+# polish: the metal's top-left edges catch the light, its bottom-right edges fall into shadow
+rim M 1 1

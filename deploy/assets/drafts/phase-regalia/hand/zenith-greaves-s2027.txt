@@ -1,0 +1,42 @@
+# zenith greaves, draft s2027 (the owner's pick). The owner (2026-10-07): symmetric where it should be, detail up to the
+# real pieces. The draft's two legs stood apart with pointed tops ("pencils"); every real pair of legs is joined at the
+# hips, and the brief asks for gold bands there. Hand (the belt is a shape change: a question for the owner): across
+# both legs a gold belt with a small round full-moon buckle and a night-blue hip plate under it, a dark seam where the
+# legs part; the knee discs kept as the full moon. The left half mirrored to the right (the middle column 15), then the
+# right leg lit from its own left again, as CipSoft's legs are (the independent art review, 2026-10-07: the mirror lit
+# it from the right); only the right half's brightest pixels a step down; gold never below G5.
+rect 0 0 31 8 ..
+# the left half and the middle (columns 4-15), rows 2-8; mirror makes the right half
+map 4 2
+......##################
+....##G3G2G3G3G4G4##G4G1
+..##G4G5G4G5G5G5G5##G1G1
+..##M2M1M2M2M3M2M3##G4G3
+##M2M1M2M2M3M3M3M3M4####
+##M2M2M3M3M3M4M4M4M5M5##
+########################
+end
+# the left leg before the mirror: the shin's lit edge one pixel in from the outline; the knee disc white only as a
+# glint, cream in the middle and gold at its lower right; the inner edge off the outline's black
+recolor 7 20 7 26 M1 M2
+recolor 8 20 8 26 M2 M1
+recolor 8 20 8 26 M3 M1
+recolor 7 16 12 20 G1 G2
+rect 8 17 9 18 G1
+recolor 10 19 12 20 G2 G3
+recolor 13 9 13 14 M7 M5
+recolor 13 9 13 14 M6 M5
+mirror 30
+flipruns 16 9 27 31
+recolor 16 0 31 31 M1 M2
+recolor 16 0 31 31 G1 G2
+recolor 0 0 31 31 G6 G5
+recolor 0 0 31 31 G7 G5
+# the hip plate's right end not brighter than its left
+recolor 22 5 24 6 M1 M4
+recolor 22 5 24 6 M2 M4
+rim M 1 1
+# the legs apart below the hip plate (a 1-px gap; the seal outlines each leg's inner side) and the feet apart: the
+# draft's knee guards and feet met in the middle in a thick black block (doubled outline corners)
+rect 15 9 15 31 ..
+rect 14 28 16 31 ..

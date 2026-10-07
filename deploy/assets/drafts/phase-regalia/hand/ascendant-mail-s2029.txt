@@ -1,0 +1,7 @@
+# ascendant mail, draft s2029 (the alternative the owner asked to see finished, 2026-10-07): a scale mail with the pale
+# crescent on the chest and a gold belt; its silhouette is already symmetric (99.5%), the crescent sits left of the
+# middle by design, so it is not mirrored. The right half's brightest metal one step down (light from the top left; the
+# independent art review, 2026-10-07: not the whole right half a step darker, CipSoft's right halves are only 2-8 luma
+# darker), rim light.
+recolor 16 0 31 31 M1 M2
+rim M 1 1
