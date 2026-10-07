@@ -480,6 +480,34 @@ add(function()
 	end)
 end)
 addShot('2b-preview')
+-- 5d. the Latest News card with two characters (client chat 2, 2026-10-07; the owner chose "fill it"): at its own
+-- height it holds the newest post, the start of its words and More News at its foot, all inside the card, with no
+-- empty band above More News (deep_login.lua checks it with ten characters and several posts)
+add(function()
+	-- (news or not: the login screen's entries, which every build of this card has)
+	local bottomMenu = modules.client_bottommenu
+	local hasNews = false
+	for _, entry in ipairs(bottomMenu and bottomMenu.getLunarisEntries and bottomMenu.getLunarisEntries() or {}) do
+		hasNews = hasNews or entry.headline ~= nil
+	end
+	if not hasNews then
+		log('NOTE the login server sent no news: the Latest News card shows a hint')
+		nextStep()
+		return
+	end
+	local card, more = chars('newsCard'), chars('newsMore')
+	if not check(more ~= nil and more:isVisible(), 'the Latest News card ends with More News') then
+		nextStep()
+		return
+	end
+	local title, words = chars('newsTitle'), chars('newsExcerpt')
+	check(inside(title, card) and inside(more, card) and (not words:isVisible() or inside(words, card)), 'the news lies inside its card')
+	local t, w = title:getRect(), words:getRect()
+	local bottom = math.max(t.y + t.height, words:isVisible() and (w.y + w.height) or 0)
+	local band = more:getRect().y - bottom
+	check(band >= 0 and band <= 2 * (more:getHeight() + 6), string.format('no empty band above More News (%d px)', band))
+	nextStep()
+end)
 -- 6. Log Out, then the messages a login can bring: each closed with a key, the keys back in the field to fill
 add(function()
 	act('click', middle(chars('logoutButton')), function() return S().showing('login') and keysIn('emailField') end, 10,

@@ -396,6 +396,17 @@ if (Test-Path "$R\tools\luacheck\luacheck.exe") {
 	Write-Warning "tools\luacheck\luacheck.exe is missing: the Lua check (step 4d) was skipped"
 }
 
+# 4e. the client's logic tests that need no client (our screen's code under LuaJIT with stand-ins; client chat 2,
+#     2026-10-07: deploy\ltc\feasibility\news_fill_test.lua, the Latest News card): the build stops when one fails
+$luajit = "$R\tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit\luajit.exe"
+if (Test-Path $luajit) {
+	$testOut = & $luajit "$PSScriptRoot\feasibility\news_fill_test.lua" "$PSScriptRoot\client\modules\client_lunaris_screen\screen.lua" 2>&1
+	if ($LASTEXITCODE -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
+	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+} else {
+	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
+}
+
 # 5. the game files of our 15.11 client (assets, sounds)
 $client = "$R\client"
 New-Item -ItemType Directory -Force "$stage\data\things\1511", "$stage\data\sounds\1511" | Out-Null

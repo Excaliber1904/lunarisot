@@ -23,6 +23,8 @@ local step
 
 local entries = {}
 local entryIndex = 0
+-- every post the login server sent, newest first (client_bottommenu's getLunarisNews): the character list's news card
+local posts = {}
 local calendar = nil
 local boosted = nil
 local playersOnline = nil
@@ -307,6 +309,127 @@ local function newsContent(which, inner)
 		U.place(find(which, 'newsTitle'), x, y + contentTop(), inner, titleH)
 		U.place(find(which, 'newsText'), x, y + contentTop() + titleH + P(6), inner, textH)
 		find(which, 'newsCard').lunarisUrl = url
+	end
+	return height, placeAt
+end
+
+-- a line cut at a word, with "..." after it, to fit a width (never inside a word: a first word too wide alone gives
+-- "...")
+local function withEllipsis(text, width, kind)
+	local words = {}
+	for word in tostring(text or ''):gmatch('%S+') do
+		words[#words + 1] = word
+	end
+	while #words > 0 and U.textSize(table.concat(words, ' ') .. '...', kind, step).width > width do
+		words[#words] = nil
+	end
+	return table.concat(words, ' ') .. '...'
+end
+-- a line as it fits a width: whole, or cut at a word with "..."
+local function fitWords(text, width, kind)
+	if U.textSize(text, kind, step).width <= width then
+		return text
+	end
+	return withEllipsis(text, width, kind)
+end
+
+-- how the character list's news card shares its room (client chat 2, 2026-10-07): the newest post's words get
+-- `natural` lines first, then older headlines as many rows as fit (after a gap), then the words the rest of the room.
+-- Returns the lines of words and the rows of older headlines. Pure (deploy/ltc/feasibility/news_fill_test.lua)
+function S.newsFill(room, lineH, rowH, gap, wordLines, olderCount, natural)
+	local lines = math.min(natural, wordLines)
+	local left = room - lines * lineH
+	local rows = 0
+	if olderCount > 0 then
+		rows = math.max(0, math.min(olderCount, math.floor((left - gap) / rowH)))
+		if rows > 0 then
+			left = left - gap - rows * rowH
+		end
+	end
+	local more = math.max(0, math.min(wordLines - lines, math.floor(left / lineH)))
+	return lines + more, rows
+end
+
+-- the character list's Latest News card (client chat 2, 2026-10-07; the owner chose "fill it": with many characters the
+-- card stood tall and held two lines): the newest post's date and headline (two lines at most), the start of its words,
+-- older headlines while they fit (each opens its post), and "More News" at the foot. Its natural height (two lines of
+-- words, no older headline) sets the right column; when the list makes the card taller the room is filled (S.newsFill;
+-- with one post only, its words take all of it). Words are cut at a word with "..."; nothing reaches past the card.
+-- Without posts (no answer from the login server) the card is the login screen's (a hint, or "No news yet.")
+local NEWS_OLDER_ROWS = 6
+local function charsNewsContent(inner)
+	local post = posts[1]
+	local older, excerpt, more = {}, find('chars', 'newsExcerpt'), find('chars', 'newsMore')
+	for i = 1, NEWS_OLDER_ROWS do
+		older[i] = find('chars', 'newsOlder' .. i)
+		older[i]:setVisible(false)
+	end
+	if not post then
+		excerpt:setVisible(false)
+		more:setVisible(false)
+		find('chars', 'newsText'):setVisible(true)
+		return newsContent('chars', inner)
+	end
+	find('chars', 'newsBand'):setText(tr('Latest News'))
+	find('chars', 'newsText'):setVisible(false)
+	find('chars', 'newsText'):setText('')
+	local top0 = contentTop()
+	-- the newest post's date and headline, gold, two lines at most
+	local title = find('chars', 'newsTitle')
+	U.setText(title, 'body', step)
+	title:setColor('#f0d68a')
+	local titleLines = U.wrap(day(post.date or os.time()) .. ' \183 ' .. U.latin1(post.headline), inner, 'body', step)
+	if #titleLines > 2 then
+		titleLines = { titleLines[1], withEllipsis(table.concat(titleLines, ' ', 2), inner, 'body') }
+	end
+	title:setText(table.concat(titleLines, '\n'))
+	local titleH = #titleLines * U.lineHeight('body', step)
+	-- its words, wrapped (how many lines show is the room's)
+	U.setText(excerpt, 'note', step)
+	local wordLines = U.wrap(U.latin1(post.words or ''), inner, 'note', step)
+	local lineH = U.lineHeight('note', step)
+	local wordsGap = #wordLines > 0 and P(6) or 0
+	-- older headlines: one line each
+	local rowH = U.lineHeight('note', step) + P(6)
+	local olderCount = math.min(NEWS_OLDER_ROWS, #posts - 1)
+	-- "More News" at the foot (as Manage Account in Your Account)
+	U.setText(more, 'link', step)
+	more:setVisible(true)
+	local linkH = U.lineHeight('link', step) + P(6)
+	local fixedH = top0 + titleH + wordsGap + P(10) + linkH + P(18)
+	local height = fixedH + math.min(2, #wordLines) * lineH
+	local function placeAt(x, y, cardH)
+		local room = math.max(0, (cardH or height) - fixedH)
+		local lines, rows = S.newsFill(room, lineH, rowH, P(10), #wordLines, olderCount, 2)
+		local shown = {}
+		for i = 1, lines do
+			shown[i] = wordLines[i]
+		end
+		if lines < #wordLines and lines > 0 then
+			shown[lines] = withEllipsis(shown[lines] .. ' ' .. wordLines[lines + 1], inner, 'note')
+		end
+		excerpt:setText(table.concat(shown, '\n'))
+		excerpt:setVisible(lines > 0)
+		local cy = y + top0
+		U.place(title, x, cy, inner, titleH)
+		cy = cy + titleH + wordsGap
+		U.place(excerpt, x, cy, inner, lines * lineH)
+		cy = cy + lines * lineH
+		if rows > 0 then
+			cy = cy + P(10)
+		end
+		for i = 1, rows do
+			local p, row = posts[i + 1], older[i]
+			U.setText(row, 'note', step)
+			row:setColor('#dfe4f6')
+			row:setText(fitWords(day(p.date or os.time()) .. ' \183 ' .. U.latin1(p.headline), inner, 'note'))
+			row.lunarisUrl = p.url
+			row:setVisible(true)
+			U.place(row, x, cy, inner, U.lineHeight('note', step))
+			cy = cy + rowH
+		end
+		U.place(more, x, y + (cardH or height) - P(18) - linkH, U.textSize(more:getText(), 'link', step).width, linkH)
+		find('chars', 'newsCard').lunarisUrl = post.url
 	end
 	return height, placeAt
 end
@@ -836,7 +959,7 @@ function S.layoutCharacters()
 	local linkH = U.lineHeight('link', step) + P(6)
 	local accountH = top0 + statusRoom + textH + P(10) + linkH + P(18)
 	local eventsH, placeEvents = eventsContent('chars', inner)
-	local newsH, placeNews = newsContent('chars', inner)
+	local newsH, placeNews = charsNewsContent(inner)
 	local columnH = accountH + f.gapCards + eventsH + f.gapCards + newsH
 	characters = sortedCharacters()
 	local subH = U.lineHeight('note', step)
@@ -861,8 +984,9 @@ function S.layoutCharacters()
 	placeCard('chars', 'events', x, ey, f.colW, eventsH)
 	placeEvents(x + P(24), ey)
 	local ny = ey + eventsH + f.gapCards
-	placeCard('chars', 'news', x, ny, f.colW, math.max(newsH, top + blockH - ny))
-	placeNews(x + P(24), ny)
+	local newsCardH = math.max(newsH, top + blockH - ny)
+	placeCard('chars', 'news', x, ny, f.colW, newsCardH)
+	placeNews(x + P(24), ny, newsCardH)
 
 	-- the left column: the list, the same top and foot as the right column
 	local listH = blockH
@@ -1141,9 +1265,14 @@ local function onEntry()
 	local bottom = modules.client_bottommenu
 	if bottom and bottom.getLunarisEntries then
 		entries = bottom.getLunarisEntries() or {}
+		posts = bottom.getLunarisNews and bottom.getLunarisNews() or {}
 		entryIndex = entryIndex + 1
 		local news = newsEntry()
 		local key = news and table.concat({ tostring(news.headline), tostring(news.date), tostring(news.title), tostring(news.text), tostring(news.url) }, '|') or ''
+		-- (the character list shows every post: a change there lays the screens out again too)
+		for _, post in ipairs(posts) do
+			key = key .. '|' .. tostring(post.url) .. ':' .. tostring(post.date)
+		end
 		if key == newsShown then
 			return
 		end
@@ -1232,6 +1361,19 @@ function S.init()
 			end
 		end
 	end
+	-- the character list's older headlines open their posts, More News the website's news (charsNewsContent)
+	for i = 1, NEWS_OLDER_ROWS do
+		local row = find('chars', 'newsOlder' .. i)
+		row.onClick = function(widget)
+			if widget.lunarisUrl then
+				g_platform.openUrl(widget.lunarisUrl)
+			end
+		end
+		row.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#f0d68a' or '#dfe4f6') end
+	end
+	local moreNews = find('chars', 'newsMore')
+	moreNews.onClick = function() g_platform.openUrl(Services.news or Services.website or '') end
+	moreNews.onHoverChange = function(widget, hovered) widget:setColor(hovered and '#fff3c4' or '#f0d68a') end
 	child('eventsCard').onClick = function() g_platform.openUrl(Services.events or Services.website or '') end
 	child('rememberBox').onCheckChange = function(widget, checked)
 		if syncing then

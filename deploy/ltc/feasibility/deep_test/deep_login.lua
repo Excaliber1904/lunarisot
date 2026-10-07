@@ -406,7 +406,119 @@ end)
 loginLink(function() return chars('manageLink') end, function() return Services.websites or Services.website end, '"Manage Account"')
 loginLink(function() return chars('vipLink') end, function() return Services.vip end, '"Get VIP" (this account has none)')
 loginLink(function() return chars('eventsCard') end, function() return Services.events or Services.website end, 'the character list\'s Events card')
-loginLink(function() return chars('newsCard') end, function() return chars('newsCard').lunarisUrl end, 'the character list\'s Latest News card')
+-- (a click on the newest post's headline: the card's middle holds older headlines now, each its own link)
+loginLink(function() return chars('newsTitle') end, function() return chars('newsCard').lunarisUrl end, 'the character list\'s Latest News card (its headline)')
+-- 7a. the Latest News card fills its room (client chat 2, 2026-10-07; the owner chose "fill it": with ten characters the
+-- card stood as tall as the list and held two lines). The newest post's words and the older headlines reach down to
+-- More News at its foot (no empty band taller than two lines while something is left to show), nothing lies outside the
+-- card, words end at a word, every older headline opens its post and More News the website's news. deep-run.ps1
+-- -NewsPosts N put N test posts in the website's news for the run (with none: the website's own posts)
+local function newsPosts()
+	local bottom = modules.client_bottommenu
+	return bottom and bottom.getLunarisNews and bottom.getLunarisNews() or {}
+end
+local function shownRows()
+	local rows = {}
+	for i = 1, 6 do
+		local row = chars('newsOlder' .. i)
+		if row and row:isVisible() then
+			rows[#rows + 1] = row
+		end
+	end
+	return rows
+end
+local function plainWords(text)
+	return (tostring(text or ''):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''))
+end
+-- a text shown cut with "..." starts the whole text and stops at a word
+local function cutAtWord(shown, whole)
+	shown, whole = plainWords(shown), plainWords(whole)
+	if shown == whole then
+		return true
+	end
+	local kept = shown:match('^(.-)%.%.%.$')
+	if not kept then
+		return false
+	end
+	kept = plainWords(kept)
+	return whole:sub(1, #kept) == kept and (#kept == 0 or whole:sub(#kept + 1, #kept + 1) == ' ')
+end
+T.addFor('login', function()
+	local posts = newsPosts()
+	T.log(string.format('NOTE the login server sent %d news post(s); the card shows %d older headline(s)', #posts, #shownRows()))
+	local card, more = chars('newsCard'), chars('newsMore')
+	if not T.check(#posts >= 1 and more ~= nil and more:isVisible(), 'the card shows the news with "More News" at its foot (' .. #posts .. ' posts)') then
+		T.nextStep()
+		return
+	end
+	local c = card:getRect()
+	local parts = { chars('newsTitle'), chars('newsExcerpt'), more }
+	for _, row in ipairs(shownRows()) do
+		parts[#parts + 1] = row
+	end
+	local outside = {}
+	for _, w in ipairs(parts) do
+		local r = w:getRect()
+		if w:isVisible() and (r.x < c.x or r.y < c.y or r.x + r.width > c.x + c.width or r.y + r.height > c.y + c.height) then
+			outside[#outside + 1] = w:getId()
+		end
+	end
+	T.check(#outside == 0, 'nothing of the news lies outside its card (' .. (#outside > 0 and table.concat(outside, ', ') or 'all inside') .. ')')
+	-- the band between the words or the last headline and More News
+	local bottom = c.y
+	for _, w in ipairs(parts) do
+		if w ~= more and w:isVisible() then
+			local r = w:getRect()
+			bottom = math.max(bottom, r.y + r.height)
+		end
+	end
+	local rows = shownRows()
+	local excerpt = chars('newsExcerpt'):getText() or ''
+	local lineH = math.max(1, math.floor(chars('newsExcerpt'):getHeight() / math.max(1, select(2, excerpt:gsub('\n', '')) + 1)))
+	local left = (#rows < math.min(6, #posts - 1)) or excerpt:find('%.%.%.$') ~= nil
+	local band = more:getRect().y - bottom
+	T.check(band <= 2 * math.max(lineH, 14) + 12 or not left,
+		string.format('the news reaches down to More News: %d px between them (two lines are %d px; something left to show: %s)', band, 2 * math.max(lineH, 14), tostring(left)))
+	-- the words and the headlines end at a word; the editor's entities came out as letters (deep-run's first test post
+	-- has &rsquo; &amp; &hellip;)
+	local U = LunarisUi
+	if tostring(posts[1].headline):find('^Deep Check Post 1') then
+		-- (the post's words as the card holds them, whatever the window's width cuts; and none left as "&...;" on the card)
+		local words = U.latin1(posts[1].words)
+		T.check(words:find("The moon's light falls on Thais & Carlin...", 1, true) ~= nil and not words:find('&%a+;') and not excerpt:find('&%a+;'),
+			'the post\'s entities read as letters ("The moon\'s light falls on Thais & Carlin...", none left as &...;)')
+	end
+	T.check(cutAtWord(excerpt:gsub('\n', ' '), U.latin1(posts[1].words)), 'the newest post\'s words end at a word ("...' .. tostring(excerpt:sub(-30)):gsub('\n', ' ') .. '")')
+	local cut = 0
+	for i, row in ipairs(rows) do
+		local p = posts[i + 1]
+		local whole = p and (row:getText():match('^(.-\183 )') or '') .. U.latin1(p.headline)
+		if not (p and cutAtWord(row:getText(), whole)) then
+			cut = cut + 1
+		end
+	end
+	T.check(cut == 0, 'every older headline is whole or cut at a word (' .. cut .. ' not)')
+	T.nextStep()
+end)
+for i = 1, 6 do
+	T.addFor('login', function()
+		local row, p = chars('newsOlder' .. i), newsPosts()[i + 1]
+		if not (row and row:isVisible() and p) then
+			T.nextStep()
+			return
+		end
+		local before = #T.urls
+		T.act('click', T.middle(row), function() return #T.urls > before end, 3, 'the older headline ' .. i .. ' opens a link')
+	end)
+	T.addFor('login', function()
+		local row, p = chars('newsOlder' .. i), newsPosts()[i + 1]
+		if row and row:isVisible() and p then
+			T.check(T.lastUrl() == p.url and tostring(p.url):find('/news/archive/%d+$') ~= nil, 'it opens its own post: ' .. tostring(T.lastUrl()) .. ' (expected ' .. tostring(p.url) .. ')')
+		end
+		T.nextStep()
+	end)
+end
+loginLink(function() return chars('newsMore') end, function() return Services.news end, '"More News"')
 T.addShot('l7-list', 'login')
 -- 7b. on the character list: What's New closed with Enter enters nothing, and a held Enter enters once (the review of
 -- 2026-10-06: the press after the box logged in; a held key's repeats logged in and cancelled again and again).
@@ -517,3 +629,4 @@ T.addFor('login', function()
 		end
 	end, function() return signIns end, { 'character list is being loaded', 'Connecting to login server' }, 'login')
 end)
+

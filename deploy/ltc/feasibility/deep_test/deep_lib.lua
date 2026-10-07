@@ -371,20 +371,24 @@ function T.lastUrl()
 end
 -- a click on a part that opens a link: passes when exactly one link opened and it is the expected one
 function T.linkStep(widgetFn, expected, text)
+	-- (the link this click opened: none when the part was not shown or the click opened nothing; a link an earlier
+	-- step opened never counts for this one)
+	local before
 	T.add(function()
 		local widget = widgetFn()
+		before = nil
 		if not widget or not widget:isVisible() then
 			T.check(false, text .. ' (not shown)')
 			T.nextStep()
 			return
 		end
-		local before = #T.urls
+		before = #T.urls
 		T.act('click', T.middle(widget), function() return #T.urls > before end, 3, text .. ': it opens a link')
 	end)
 	T.add(function()
-		local url = T.lastUrl() or ''
+		local url = (before and #T.urls > before) and T.lastUrl() or ''
 		local want = type(expected) == 'function' and expected() or expected
-		T.check(want ~= nil and want ~= '' and url == want, text .. ' opens ' .. url .. ' (expected ' .. tostring(want) .. ')')
+		T.check(want ~= nil and want ~= '' and url == want, text .. ' opens ' .. (url ~= '' and url or 'nothing') .. ' (expected ' .. tostring(want) .. ')')
 		T.nextStep()
 	end)
 end

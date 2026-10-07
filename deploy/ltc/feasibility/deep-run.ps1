@@ -29,7 +29,9 @@
 # used.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\deep-run.ps1 -Client deploy\out\keys\LunarisClient
 #     [-Part login|game|cancel|minimap] [-Width 1280 -Height 800]   (1020 x 644 is the smallest window the client allows)
-param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel', 'minimap')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800)
+#     [-NewsPosts N]   N test posts in the website's news for the run (removed at the end): the character list's Latest
+#                      News card with several posts (without: the website's own posts)
+param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel', 'minimap')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800, [ValidateRange(0, 9)][int]$NewsPosts = 0)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
@@ -124,6 +126,7 @@ $otc = $null
 $scenes = @()
 $botProc = $null
 $silent = $null
+$testPosts = @()
 try {
 	# no VIP (the character list offers Get VIP), ten characters, highest level first; the first in the Thais temple
 	$rows = for ($i = 0; $i -lt $names.Count; $i++) {
@@ -138,6 +141,14 @@ try {
 		INSERT INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience, lookbody, lookfeet, lookhead, looklegs, looktype, mana, manamax, town_id, posx, posy, posz, conditions, cap, sex, created) VALUES
 		$($rows -join ",`n");" | Out-Null
 
+	# (the Latest News card with several posts: test posts newer than the website's own, a long headline first; their
+	# words carry the editor's entities, as real posts do)
+	for ($n = 1; $n -le $NewsPosts; $n++) {
+		$title = if ($n -eq 1) { 'Deep Check Post 1: A Headline Long Enough to Need Two Lines on the Smallest Window' } else { "Deep Check Post $n" }
+		$body = "<p>Deep check test post $n (made for a client test run and removed after it). The moon&rsquo;s light falls on Thais &amp; Carlin&hellip; Players gather at the temple, trade at the depot and set out for the wild lands beyond the walls.</p><p>A second paragraph gives the card words to fill its room with: a short excerpt cut at a word, then the older headlines below it, as many as fit, and More News at the foot.</p>"
+		$testPosts += [int](Invoke-Sql "INSERT INTO myaac_news (title, body, type, date, category, player_id, hide) VALUES ('$title', '$body', 1, UNIX_TIMESTAMP() - $n * 3600, 1, 0, 0); SELECT LAST_INSERT_ID();")
+	}
+	if ($testPosts.Count) { Write-Host "NOTE $($testPosts.Count) test news posts: $($testPosts -join ', ')" }
 	if (Test-Path $mod) { Remove-Item $mod -Recurse -Force }
 	New-Item -ItemType Directory -Force $mod | Out-Null
 	Copy-Item "$PSScriptRoot\deep_test\*" $mod -Force
@@ -263,6 +274,9 @@ try {
 	Copy-Item $logFile "$shots\client.log" -Force -ErrorAction SilentlyContinue
 	if ($silent) { try { $silent.Stop() } catch {} }
 	Remove-Item $mod -Recurse -Force -ErrorAction SilentlyContinue
+	if ($testPosts.Count) {
+		try { Invoke-Sql "DELETE FROM myaac_news WHERE id IN ($($testPosts -join ',')) AND title LIKE 'Deep Check Post %'" | Out-Null; Write-Host 'NOTE the test news posts removed' } catch { Write-Host "FAIL the test news posts were not removed: $_"; $failed++ }
+	}
 	if ($null -ne $clipboard) { try { Set-Clipboard -Value $clipboard } catch {} }
 	$password = $null
 	foreach ($s in $scenes) { try { $s | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue } catch {} }

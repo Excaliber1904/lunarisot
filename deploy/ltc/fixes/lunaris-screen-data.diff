@@ -1,8 +1,48 @@
 diff --git a/modules/client_bottommenu/bottommenu.lua b/modules/client_bottommenu/bottommenu.lua
-index e51c552..635fd31 100644
+index e51c552..e11f6e6 100644
 --- a/modules/client_bottommenu/bottommenu.lua
 +++ b/modules/client_bottommenu/bottommenu.lua
-@@ -232,6 +232,12 @@ function showLunarisEntry()
+@@ -208,9 +208,37 @@ lunarisHintWidget = nil
+ lunarisLoadEvent = nil
+ lunarisHintEvent = nil
+ 
++-- Lunaris Client (deploy/ltc/fixes/lunaris-screen-data.diff): a post's words come from the website's editor, with
++-- entities such as &rsquo; and &#8217;: each becomes its letter (UTF-8; the screens turn it into the client's Latin-1),
++-- in one pass, so "&amp;lt;" stays "&lt;"
++local LUNARIS_ENTITIES = {
++    nbsp = ' ', quot = '"', apos = "'", lt = '<', gt = '>', amp = '&', rsquo = "'", lsquo = "'", rdquo = '"',
++    ldquo = '"', ndash = '-', mdash = '-', hellip = '...'
++}
++local function utf8Char(code)
++    if code < 0x80 then
++        return string.char(code)
++    elseif code < 0x800 then
++        return string.char(0xC0 + math.floor(code / 64), 0x80 + code % 64)
++    elseif code < 0x10000 then
++        return string.char(0xE0 + math.floor(code / 4096), 0x80 + math.floor(code / 64) % 64, 0x80 + code % 64)
++    end
++    return '?'
++end
++local function entity(name)
++    local code = name:match('^#[xX](%x+)$')
++    code = code and tonumber(code, 16) or tonumber(name:match('^#(%d+)$') or '')
++    if code then
++        return (code >= 32 and code ~= 127) and utf8Char(code) or ' '
++    end
++    return LUNARIS_ENTITIES[name:lower()] or ('&' .. name .. ';')
++end
++
+ local function plainText(text)
+-    text = tostring(text or ''):gsub('<[^>]*>', ' '):gsub('&nbsp;', ' '):gsub('&quot;', '"'):gsub('&#0*39;', "'")
+-        :gsub('&lt;', '<'):gsub('&gt;', '>'):gsub('&amp;', '&'):gsub('%s+', ' ')
++    -- (a tag becomes a space; one before a full stop or a comma, or after "(", is a tag's place inside a sentence,
++    -- "the rules</a>.": taken out again)
++    text = tostring(text or ''):gsub('<[^>]*>', ' '):gsub('&(#?%w+);', entity):gsub('%s+', ' '):gsub(' ([%.,;:!%?%)])', '%1')
++        :gsub('%( ', '(')
+     return (text:gsub('^ ', ''):gsub(' $', ''))
+ end
+ 
+@@ -232,6 +260,21 @@ function showLunarisEntry()
      end
  end
  
@@ -12,10 +52,39 @@ index e51c552..635fd31 100644
 +    return lunarisEntries
 +end
 +
++-- Lunaris Client (deploy/ltc/fixes/lunaris-screen-data.diff): every post the login server sent, newest first (at most
++-- LUNARIS_NEWS_POSTS), for the character list's Latest News card: its headline, its date, its words as plain text and
++-- its own page on the website (client chat 2, 2026-10-07)
++local LUNARIS_NEWS_POSTS = 10
++local lunarisNews = {}
++function getLunarisNews()
++    return lunarisNews
++end
++
  function loadLunarisEntries()
      lunarisLoadEvent = nil
      local news, hints -- nil = no answer yet; false/{} = nothing to show
-@@ -282,7 +288,11 @@ function loadLunarisEntries()
+@@ -278,11 +321,31 @@ function loadLunarisEntries()
+             if not err and type(message) == 'string' then
+                 local ok, data = pcall(json.decode, message:match('{.*}') or '')
+                 local first = ok and type(data) == 'table' and type(data.gamenews) == 'table' and data.gamenews[1]
++                local posts = {}
++                for _, post in ipairs(first and data.gamenews or {}) do
++                    if #posts == LUNARIS_NEWS_POSTS then
++                        break
++                    end
++                    if type(post) == 'table' and post.headline then
++                        local id = tonumber(post.id)
++                        posts[#posts + 1] = {
++                            headline = plainText(post.headline),
++                            date = tonumber(post.publishdate),
++                            words = plainText(post.message),
++                            url = (Services.news and id) and (Services.news .. '/archive/' .. id) or Services.news
++                        }
++                    end
++                end
++                lunarisNews = posts
+                 if type(first) == 'table' and first.headline then
                      news = {
                          title = 'Latest News, ' .. os.date('%d %b %Y', tonumber(first.publishdate) or os.time()),
                          text = plainText(first.headline) .. (Services.news and ' (click to read it)' or ''),

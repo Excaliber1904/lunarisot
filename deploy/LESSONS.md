@@ -71,7 +71,7 @@ Template:
 | L26 | 2026-10-05 | Lunaris Client | Nobody could type into our new login screen: the screens were `focusable: false` and every test signed in by script | Real-input tests (`keys-run.ps1`, `deep-run.ps1`); memory `otclient-ltc` | Closed (sweep: every `focusable: false` and every text field a player types in) |
 | L27 | 2026-10-06 | Lunaris Client | Enter cancelled the login it started (key down vs press, held keys' repeats, OTClient's windows), and froze the client (c8) | Act on the press, ignore repeats; test with a real login that never answers; memory | Closed (sweep: every Enter and Escape handler; the Helper's Change Key fixed) |
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
-| L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms) |
+| L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms; a news-card check cut by the window's width) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 | L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)) |
@@ -583,6 +583,11 @@ Template:
   the camera moves a square right and down, the static map must move by the same pixels as the seen squares (the old
   exe: (-1,0) against (0,-1)). Strengthened: a fix of where something is drawn checks the whole range of its inputs
   (every zoom or size, odd and even positions), by working the arithmetic through or by a test at both ends.
+- **Seen again** (2026-10-07, client chat 2): a check of the Latest News card looked for a phrase in the card's excerpt
+  that only reaches the card at some widths. It passed at 1020 x 644 and 2400 x 1300 and failed at 1280 x 800, where the
+  excerpt ends two words earlier (nine test posts). The card was right; the check now reads the post's words as the
+  card holds them and checks that no "&...;" is left on the card. Strengthened: a text check reads the data the widget
+  shows, not a cut that depends on the window's size.
 
 ### L30: A guard listed what we knew breaks a format, not what the format keeps (2026-10-06, Lunaris Client)
 

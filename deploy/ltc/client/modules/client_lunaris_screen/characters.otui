@@ -216,6 +216,49 @@ UIWidget
       text-align: topLeft
       phantom: true
 
+    // (client chat 2, 2026-10-07: the card filled, screen.lua charsNewsContent) the newest post's words, older
+    // headlines (as many as fit, each opening its post), and More News at the foot
+    UILabel
+      id: newsExcerpt
+      text-align: topLeft
+      phantom: true
+
+    UIButton
+      id: newsOlder1
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsOlder2
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsOlder3
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsOlder4
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsOlder5
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsOlder6
+      text-align: left
+      visible: false
+
+    UIButton
+      id: newsMore
+      !text: tr('More News')
+      text-align: left
+      visible: false
+
   LunarisUiBandS
     id: listBand
     !text: tr('Select Your Character')
