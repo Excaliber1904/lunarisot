@@ -37,7 +37,7 @@ paladin test character: the tracker row "Findings (C4 Phase Regalia chat)" (2)).
 proposal, 2026-10-07; the plan 12: "each set goes live once the owner approves it"): the drop rolls only pieces whose
 set's art the owner has approved (each set's armor, then its weapons), off until then; the tests still use every id;
 how a gamemaster turns a round on without a code change is yours to design (a `/regalia` verb and a value that
-survives a restart). Until the owner answers finding (14), keep every round off. The same row lists the rest: the
+survives a restart). The owner decided (R11, 2026-10-07: "No"): every round stays off until the owner approves its pictures. The same row lists the rest: the
 load test's part 2 (the owner), W1's parts, the owner's answer on the Supply Stash. Model and effort: Opus 5.5,
 **extra** (plan-driven). The kickoff for it:
 

@@ -458,7 +458,7 @@ Where the code said otherwise than this plan, the code won; each change is liste
 
 ---
 
-## 16. Decisions (the owner, 2026-10-06, in the C2 map chat; R9-R10 2026-10-07, in the C4 chat)
+## 16. Decisions (the owner, 2026-10-06, in the C2 map chat; R9-R11 2026-10-07, in the C4 chat)
 
 | # | Decision | The owner's answer |
 |---|---|---|
@@ -472,3 +472,4 @@ Where the code said otherwise than this plan, the code won; each change is liste
 | R8 | The perks | **"As written, C4 tunes numbers"** |
 | R9 | The finder's line and the Market (asked by C4, 2026-10-07: Canary's Market and forge hand over a newly made item) | **"Ledger keeps it"**: trades, depots and parcels keep the line; a Market sale or a forge fusion starts the piece fresh, the ledger keeps every finder for good; the website's item cards say so (no engine change) |
 | R10 | Who builds the Discord post (asked by C4, 2026-10-07) | **"W1/website chat"**: a feed in the bridge reading `lunaris_regalia_ledger` (C4 hands over the spec) |
+| R11 | May a piece drop while its picture is still a placeholder? (asked by S2 through C4, 2026-10-07) | **"No"**: each art round (a set's armor, then its weapons) goes live only once the owner approves its pictures; C4's step 4 builds a switch per round, off until then (the tests still use every id) |
