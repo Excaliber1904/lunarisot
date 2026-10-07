@@ -1,0 +1,15 @@
+x0=34 (the right side of the mane in shadow, rows 16-29: locks with a rim light at their top left; the staff, hand and collar cells kept)
+ 16  Z6 B4 ## M3 M5 ## .. .. ## Z4 ## ## .. ..
+ 17  ## B5 ## M1 M3 M5 ## ## ## B5 ## .. .. ..
+ 18  B4 ## M3 M5 M3 M5 M7 ## .. ## Z1 ## .. ..
+ 19  ## M9 M5 M3 M5 M7 M3 M5 M9 B6 B1 B3 ## ..
+ 20  M9 M9 M5 M5 M7 M9 M5 M3 M5 ## B6 B6 M9 ..
+ 21  M9 M9 M7 M3 M5 M7 M9 M5 M3 M5 ## M3 ## ..
+ 22  M9 M9 M7 M5 M3 M5 M7 M9 M5 M3 ## Z2 ## ..
+ 23  M9 M9 M9 M7 M5 M3 M5 M7 M9 M5 M3 M7 Z6 ##
+ 24  ## ## ## ## M7 ## M5 M5 M7 M9 M5 M3 M9 ##
+ 25  ## R1 ## ## R3 R3 R5 Z6 Z6 M7 M5 M3 Z6 ##
+ 26  R3 B3 R1 R5 R5 R3 R3 Z2 ## M9 M5 M3 M5 Z6
+ 27  R5 ## R5 R5 Z3 ## Z5 Z6 ## M7 M5 M5 M7 Z6
+ 28  Z6 Z6 Z6 Z6 R5 Z3 Z3 ## R5 R5 M7 M5 M3 M7 Z6
+ 29  Z6 Z2 Z2 Z3 Z6 ## ## R5 R5 R5 ## M7 M5 M7 Z6

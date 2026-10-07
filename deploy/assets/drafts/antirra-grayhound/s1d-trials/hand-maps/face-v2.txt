@@ -1,0 +1,12 @@
+x0=24 (rows 14-24; ## outline, B bone, M mane, Z bronze, T moon glow; 1 = lightest)
+ 14  ## ## ## M5 M6 M4 M6 M6 M4 M6 M8 ## ## ## ..
+ 15  M6 B2 B3 ## M5 M8 M8 M8 M6 ## B3 B4 M8 M8 ##
+ 16  M2 B3 Z6 ## ## B2 B1 B2 ## ## Z6 B4 ## M6 M6
+ 17  M4 B4 Z7 ## B1 B1 B1 B2 B3 B4 ## B5 ## M2 M4
+ 18  M5 ## B2 T2 ## B1 B2 B2 T2 ## B4 ## M6 M6 M6
+ 19  M2 M6 ## ## ## B2 B3 B3 ## ## ## M8 M8 M6 M5
+ 20  M2 M8 M8 M6 ## B1 B2 B3 B4 ## M9 M9 M8 M8 M8
+ 21  M8 M4 M6 M8 ## B2 B2 B3 B5 ## M9 M9 M8 M5 M8
+ 22  M8 M4 M8 M8 M9 ## ## ## B5 ## M9 M9 M8 M8 M5
+ 23  M2 M5 M9 M8 M5 ## B1 B4 B1 ## M9 M9 M8 M6 M8
+ 24  M4 M5 M9 M8 M9 M9 ## ## ## ## ## ## ## ## M8

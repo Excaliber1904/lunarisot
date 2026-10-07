@@ -173,3 +173,35 @@ changes are (US Copyright Office, January 2025): keep the working files.
    art check 0 warnings (49 colours, 56-60 px tall, outline 100%); build -out deploy\out\boss-sprites\build-antirra3:
    verify 316 checks, 0 failed. The Moon's Mark redrawn by its own make.php (see its header). Left for the owner to
    judge: her mass (1,161-1,299 px against the lich's 1,428; she is taller) and the east view's light from the right.
+
+6. S1d, the quality trials (deploy/quest-chats/S1D-ANTIRRA-QUALITY.md, phase 1; 2026-10-07; balance before: 35 of 2,000
+   used, all S1b's). Every trial is her front standing frame; the results are in s1d-trials/. References: only our own
+   pictures (her drafts and our clean-up of them); no game, server or artist name in a prompt.
+   t1-shear-inside.png  our script, no AI: pl-r7c locked to palette-ext.png, then sheared with sub-pixel precision (EPX
+                        8x, k 0.40, sampled at offset 3/8) instead of shifting finished rows; the outline completed
+                        inside the silhouette (S1d's scratch shearsprite.php, outline.php).
+   6a. correct_pixelart, strength 0.1, image = t1-shear-inside.png (job 712d5c4e-6049-4e47-9a5e-24bae777e92d), 0.1
+       generations: t3-correct-0.1.png. 1,146 colours: every pixel drifts a little; no visible gain.
+   6b. the same at strength 0.3 (job b38af787-8557-4d4b-9f21-606165992e1b), 0.1 generations: t3-correct-0.3.png.
+   6c. create_image_pixflux, init = t1-shear-inside.png, init strength 300, forced palette = palette-ext.png, 64 x 64,
+       no background, single color black outline, low top-down, south, highly detailed, seed 8101 (job
+       dc08ccce-53c5-448f-bf4d-05d4be62a2e9), 1 generation: t4-pixflux-init300.png. Prompt: "tall slim undead lich
+       priestess boss, her head is a bleached hyena skull with a short broad muzzle and glowing pale teal eyes, a big
+       shaggy ash-grey mane over the shoulders, a tattered deep oxblood red robe falling to the ground, a bronze collar
+       with round bronze clasps, skeletal bone-white clawed hands, holding a tall bone-and-bronze staff topped with a
+       round mirror showing a pale teal crescent moon, the whole figure leaning toward the upper left, clean crisp pixel
+       art with clear shapes and strong contrast, light from the upper left, full body".
+   6d. the same at init strength 180, seed 8102 (job 11ad9797-59d3-45fc-80b9-54dabbf9a419), 1 generation:
+       t4-pixflux-init180.png. The cleanest lines, but her design drifts (the mane reads as a hood, the skull less clear).
+   6e. create_character, standard mode, view oblique (beta), 4 directions, size 64 (it returned 92 x 92), single color
+       black outline, high detail, medium shading, character 0da65efb-2f55-42ff-885c-6cb2fec62293, description "tall slim
+       undead lich priestess with a bleached hyena skull head and glowing pale teal eyes, a big shaggy ash-grey mane, a
+       tattered deep oxblood red robe with a bronze collar and round bronze clasps, skeletal bone-white clawed hands,
+       holding a tall bone-and-bronze staff topped with a round mirror showing a pale teal crescent moon", 1 generation:
+       t6-oblique/*.png. Its projection: a strong lean (k 0.56-0.83, measured), clean lines; standard mode takes no
+       reference picture, so it draws a generic skull lich, not her.
+   The free PixelLab workbench scored the current front frame 84.2 of 100 (single pixels -12, holes -2.5, doubled
+   corners -1.29); only our own frames were sent to it.
+   Generations used by S1d: 3.2 (0.1 + 0.1 + 1 + 1 + 1); balance after: 38 used (the account rounds), so 21.8 of the 60
+   approved are left. The hand-finished trial (t5-hand-v4.png: the clean shear, then her face and mane painted by hand
+   as text maps, the mane and robe on the brief's four steps per ramp) used no AI.
