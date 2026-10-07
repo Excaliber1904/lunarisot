@@ -1,0 +1,369 @@
+// boss-sprites: LunarisOT's pipeline for new objects in the 15.11 client assets: bosses (outfits with a Bosstiary
+// race), items (animated objects with Market data, forge classification and light) and spell effects, in both clients
+// and the server's appearances file. S1 chat, 2026-10-07 (deploy/quest-chats/S1-BOSS-SPRITES.md); how to use it:
+// deploy/BOSS-SPRITES.md; the research behind it: deploy/content-research/S1-boss-research.md.
+//
+// CipSoft's bytes are never changed: our records are appended (protobuf merges repeated fields), our pictures go in new
+// sprite sheets in CipSoft's exact format, the catalog and assets.json get text-level additions. Nothing is downloaded.
+//
+// Build (offline, never downloads; the exe stays out of git):
+//
+//	cd tools\boss-sprites
+//	$env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
+//	..\go\bin\go.exe build -o boss-sprites.exe .
+//
+// Commands (paths may be relative to the repository root, which is the working folder):
+//
+//	build    [-client client] [-src deploy\assets\lunaris] [-out deploy\out\boss-sprites\build] [-test]
+//	verify   [-client client] [-src ...] [-out <build folder>] | -installed <client folder>
+//	install  -out <build folder> [-client client] [-src ...] [-server a.dat,b.dat] [-backup backups\client-assets] [-allow-test]
+//	uninstall [-client client] [-backup backups\client-assets]
+//	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
+//	diff     <appearances a> <appearances b>
+//	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
+//	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-color 040404] [-palette <png>]
+//	art check <frames folder>
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/png"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
+func decodeAnyPNG(r io.Reader) (*image.NRGBA, error) {
+	src, err := png.Decode(r)
+	if err != nil {
+		return nil, err
+	}
+	img := image.NewNRGBA(image.Rect(0, 0, src.Bounds().Dx(), src.Bounds().Dy()))
+	draw.Draw(img, img.Bounds(), src, src.Bounds().Min, draw.Src)
+	return img, nil
+}
+
+func readAnyPNG(path string) (*image.NRGBA, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return decodeAnyPNG(f)
+}
+
+func die(format string, a ...any) {
+	fmt.Fprintf(os.Stderr, "boss-sprites: "+format+"\n", a...)
+	os.Exit(1)
+}
+
+func splitList(s string) []string {
+	var out []string
+	for _, p := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ';' }) {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// parse: every argument must be a flag (review M8: a stray word used to end the flags silently, and the rest, a
+// -client among them, fell back to the real client folder), and no text value may be a flag (review 2: "-server
+// -allow-test" made a server file named -allow-test)
+func parse(fs *flag.FlagSet, args []string) {
+	_ = fs.Parse(args)
+	if fs.NArg() > 0 {
+		die("unexpected argument %q (every value needs its -flag; lists are comma-separated without spaces)", fs.Arg(0))
+	}
+	if err := flagValueProblem(fs); err != nil {
+		die("%v", err)
+	}
+}
+
+// flagValueProblem: a text flag whose value starts with "-" took the next flag as its value
+func flagValueProblem(fs *flag.FlagSet) error {
+	var problem error
+	fs.Visit(func(f *flag.Flag) {
+		g, ok := f.Value.(flag.Getter)
+		if !ok || problem != nil {
+			return
+		}
+		if s, ok := g.Get().(string); ok && strings.HasPrefix(s, "-") {
+			problem = fmt.Errorf("-%s %q: that is a flag, not a value (was the value left out?)", f.Name, s)
+		}
+	})
+	return problem
+}
+
+func loadAll(src string, test bool) []*objectSpec {
+	specs, err := loadSpecs(src)
+	if err != nil {
+		die("%v", err)
+	}
+	if test {
+		specs = append(specs, testSpecs()...)
+	}
+	return specs
+}
+
+func buildIsTest(dir string) bool {
+	raw, err := os.ReadFile(filepath.Join(dir, "lunaris-assets.json"))
+	if err != nil {
+		return false
+	}
+	var m manifest
+	return json.Unmarshal(raw, &m) == nil && m.Test
+}
+
+func parseColor(s string) color.NRGBA {
+	v, err := strconv.ParseUint(strings.TrimPrefix(s, "#"), 16, 32)
+	if err != nil || len(strings.TrimPrefix(s, "#")) != 6 {
+		die("a colour is six hex digits, not %q", s)
+	}
+	return color.NRGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255}
+}
+
+func report(c *checker) {
+	for _, n := range c.notes {
+		fmt.Println(n)
+	}
+	fmt.Printf("verify: %d checks, %d failed\n", c.checks, len(c.fails))
+	for _, f := range c.fails {
+		fmt.Println("  FAIL", f)
+	}
+}
+
+func main() {
+	if len(os.Args) < 2 {
+		die("a command: build, verify, install, uninstall, diff, render, art (see the head of main.go)")
+	}
+	cmd, args := os.Args[1], os.Args[2:]
+	progress = func(s string) { fmt.Println(s) }
+	defSrc := filepath.Join("deploy", "assets", "lunaris")
+	defOut := filepath.Join("deploy", "out", "boss-sprites", "build")
+	switch cmd {
+	case "build":
+		fs := flag.NewFlagSet("build", flag.ExitOnError)
+		client := fs.String("client", "client", "the client folder (assets\\ and assets.json inside)")
+		src := fs.String("src", defSrc, "our objects' sources")
+		out := fs.String("out", defOut, "the build folder (separate from the client)")
+		test := fs.Bool("test", false, "add the throwaway test objects (outfit 4999, item 64999, effect 1099, race 10999)")
+		parse(fs, args)
+		dir, err := safeOut(*out, *client)
+		if err != nil {
+			die("%v", err)
+		}
+		if err := checkUnlocked(*client); err != nil {
+			die("%v", err)
+		}
+		b, err := resolveBase(*client)
+		if err != nil {
+			die("%v", err)
+		}
+		specs := loadAll(*src, *test)
+		res, err := build(b, specs, *test)
+		if err != nil {
+			die("%v", err)
+		}
+		tmp, err := writeBuild(dir, res)
+		if err != nil {
+			die("%v", err)
+		}
+		c := verifyBuild(tmp, b, specs)
+		for _, l := range res.report {
+			fmt.Println(l)
+		}
+		report(c)
+		if len(c.fails) > 0 {
+			failed := dir + ".failed"
+			if err := clearOurs(failed); err != nil {
+				die("the build did not verify, nothing published; it stays in %s (%v)", tmp, err)
+			}
+			if err := os.Rename(tmp, failed); err != nil {
+				die("the build did not verify, nothing published; it stays in %s (%v)", tmp, err)
+			}
+			die("the build did not verify: kept for inspection in %s, nothing published", failed)
+		}
+		if err := publish(tmp, dir); err != nil {
+			die("%v", err)
+		}
+		fmt.Println("published to", dir)
+	case "verify":
+		fs := flag.NewFlagSet("verify", flag.ExitOnError)
+		client := fs.String("client", "client", "the client folder the build was made from")
+		src := fs.String("src", defSrc, "our objects' sources (every frame is compared)")
+		out := fs.String("out", defOut, "the build folder")
+		installed := fs.String("installed", "", "verify an installed client folder instead of a build")
+		parse(fs, args)
+		target := *client
+		if *installed != "" {
+			target = *installed
+		}
+		if err := checkUnlocked(target); err != nil {
+			die("%v", err)
+		}
+		var c *checker
+		if *installed != "" {
+			m, err := readManifest(*installed)
+			if err != nil || m == nil {
+				die("%s: nothing of ours is installed (%v)", *installed, err)
+			}
+			c = verifyInstalled(*installed, loadAll(*src, m.Test))
+		} else {
+			b, err := resolveBase(*client)
+			if err != nil {
+				die("%v", err)
+			}
+			c = verifyBuild(*out, b, loadAll(*src, buildIsTest(*out)))
+		}
+		report(c)
+		if len(c.fails) > 0 {
+			os.Exit(1)
+		}
+	case "install":
+		fs := flag.NewFlagSet("install", flag.ExitOnError)
+		out := fs.String("out", defOut, "the build folder")
+		client := fs.String("client", "client", "the client folder")
+		src := fs.String("src", defSrc, "our objects' sources (every frame is compared again)")
+		server := fs.String("server", "", "the server's appearances file(s), comma-separated")
+		backup := fs.String("backup", filepath.Join("backups", "client-assets"), "where replaced files are kept")
+		allowTest := fs.Bool("allow-test", false, "let a TEST build in (proof runs on scratch copies only)")
+		parse(fs, args)
+		log, err := install(*out, *client, splitList(*server), loadAll(*src, buildIsTest(*out)), *backup, *allowTest)
+		for _, l := range log {
+			fmt.Println(l)
+		}
+		if err != nil {
+			die("%v", err)
+		}
+	case "uninstall":
+		fs := flag.NewFlagSet("uninstall", flag.ExitOnError)
+		client := fs.String("client", "client", "the client folder")
+		backup := fs.String("backup", filepath.Join("backups", "client-assets"), "where replaced files are kept")
+		parse(fs, args)
+		// (the server files are the ones the install recorded in the manifest)
+		log, err := uninstall(*client, *backup)
+		for _, l := range log {
+			fmt.Println(l)
+		}
+		if err != nil {
+			die("%v", err)
+		}
+	case "recover":
+		fs := flag.NewFlagSet("recover", flag.ExitOnError)
+		client := fs.String("client", "client", "the client folder")
+		parse(fs, args)
+		log, err := recoverClient(*client)
+		for _, l := range log {
+			fmt.Println(l)
+		}
+		if err != nil {
+			die("%v", err)
+		}
+	case "diff":
+		if len(args) != 2 {
+			die("diff <appearances a> <appearances b>")
+		}
+		a, err := os.ReadFile(args[0])
+		if err != nil {
+			die("%v", err)
+		}
+		b, err := os.ReadFile(args[1])
+		if err != nil {
+			die("%v", err)
+		}
+		lines, err := diffAppearances(a, b)
+		if err != nil {
+			die("%v", err)
+		}
+		for _, l := range lines {
+			fmt.Println(l)
+		}
+	case "render":
+		fs := flag.NewFlagSet("render", flag.ExitOnError)
+		dirs := fs.String("assets", filepath.Join("client", "assets"), "asset folders, ';'-separated (a build folder first)")
+		kind := fs.String("kind", "outfit", "outfit, object or effect")
+		id := fs.Int("id", 0, "the id")
+		out := fs.String("out", "", "the output prefix")
+		parse(fs, args)
+		if *out == "" || *id == 0 {
+			die("render needs -id and -out")
+		}
+		a, err := openAssets(splitList(*dirs))
+		if err != nil {
+			die("%v", err)
+		}
+		files, err := render(a, *kind, *id, *out)
+		if err != nil {
+			die("%v", err)
+		}
+		for _, f := range files {
+			fmt.Println("written", f)
+		}
+	case "art":
+		if len(args) < 1 {
+			die("art lean|outline|palette|check ...")
+		}
+		sub := args[0]
+		if sub == "check" {
+			if len(args) != 2 {
+				die("art check <frames folder>")
+			}
+			lines, warn, err := checkFrames(args[1])
+			if err != nil {
+				die("%v", err)
+			}
+			for _, l := range lines {
+				fmt.Println(l)
+			}
+			fmt.Printf("%d warnings\n", warn)
+			return
+		}
+		fs := flag.NewFlagSet("art "+sub, flag.ExitOnError)
+		in := fs.String("in", "", "input PNG")
+		out := fs.String("out", "", "output PNG")
+		k := fs.Float64("k", 0.7, "lean: pixels left per pixel of height (0.7 player-sized figures, about 0.45 tall ones)")
+		baseRow := fs.Int("base", -1, "lean: the feet's row (-1 = the lowest drawn row)")
+		col := fs.String("color", "040404", "outline: the colour")
+		palPath := fs.String("palette", "", "palette: a picture whose colours are the palette")
+		parse(fs, args[1:])
+		src, err := readAnyPNG(*in)
+		if err != nil {
+			die("%v", err)
+		}
+		var res *image.NRGBA
+		switch sub {
+		case "lean":
+			if res, err = lean(src, *k, *baseRow); err != nil {
+				die("%v", err)
+			}
+		case "outline":
+			res = outlineImg(src, parseColor(*col))
+		case "palette":
+			p, err := readAnyPNG(*palPath)
+			if err != nil {
+				die("%v", err)
+			}
+			pal := paletteOf(p)
+			if len(pal) == 0 {
+				die("the palette picture has no colours")
+			}
+			res = applyPalette(src, pal)
+		default:
+			die("art %s: unknown", sub)
+		}
+		if err := savePNG(*out, res); err != nil {
+			die("%v", err)
+		}
+		fmt.Println("written", *out)
+	default:
+		die("unknown command %q", cmd)
+	}
+}

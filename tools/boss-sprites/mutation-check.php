@@ -1,0 +1,134 @@
+<?php
+// The mutation check of tools/boss-sprites (S1, 2026-10-07): every safety check of the tool is broken on purpose, one
+// at a time, in a copy in the temp folder; the test written for it must then fail. A test that still passes proves
+// nothing (CLAUDE.md section 4), and three did before their tests were tightened. Run it after changing a check or
+// its test:  tools\php\php.exe tools\boss-sprites\mutation-check.php
+// "NO MATCH" means the code moved: update that line's old text here. Offline (GOPROXY=off), Windows.
+$repo = dirname(__DIR__, 2);
+$src = __DIR__;
+$go = $repo . '\\tools\\go\\bin\\go.exe';
+$work = sys_get_temp_dir() . '\\boss-sprites-mutation';
+putenv('GOPROXY=off');
+putenv('GOTOOLCHAIN=local');
+putenv('GOFLAGS=-mod=mod');
+putenv('GOPATH=' . $repo . '\\tools\\gopath');
+putenv('GOCACHE=' . $repo . '\\tools\\gocache');
+
+function removeTree(string $dir): void
+{
+	if (!is_dir($dir)) {
+		return;
+	}
+	foreach (scandir($dir) as $f) {
+		if ($f === '.' || $f === '..') {
+			continue;
+		}
+		$p = $dir . DIRECTORY_SEPARATOR . $f;
+		is_dir($p) ? removeTree($p) : unlink($p);
+	}
+	rmdir($dir);
+}
+
+// name, file, the text as it is, the broken text, the test that must fail
+$M = [
+  // build folders and -out (review H2, review 2 R1)
+  ['-out never inside or around the client (identity)', 'build.go', "\tif within(ao, client) || within(client, ao) {", "\tif false && (within(ao, client) || within(client, ao)) {", 'TestBuildOutRefusesAJunctionToTheClient'],
+  ['a build folder needs its marker', 'build.go', "\tif _, err := os.Stat(filepath.Join(dir, buildMarker)); err != nil {\n\t\treturn notOurs(\"no \" + buildMarker)\n\t}", "\t// (mutated)", 'TestBuildFolderNeedsItsMarkerAndOnlyItsFiles'],
+  ['a build folder holds only listed files', 'build.go', "\t\tcase ourFileName.MatchString(e.Name()) && listed[e.Name()]:", "\t\tcase ourFileName.MatchString(e.Name()):", 'TestBuildFolderNeedsItsMarkerAndOnlyItsFiles'],
+  ['a file is not a build folder', 'build.go', "\tif !fi.IsDir() {", "\tif !fi.IsDir() && false {", 'TestSafeOut'],
+  ['clearOurs deletes only our folders', 'build.go', "\tif err := checkOurs(dir); err != nil {\n\t\treturn err\n\t}\n\treturn os.RemoveAll(dir)", "\treturn os.RemoveAll(dir)", 'TestSafeOut'],
+  // the build against its sources (M1-M3)
+  ['M1 a test build needs -allow-test', 'install.go', "if m.Test && !allowTest {", "if false && m.Test && !allowTest {", 'TestTestBuildNeedsAllowTest'],
+  ['M2 every frame compared with its source', 'verify.go', "c.ok(samePixels(img, sg.frames[p][d]),", "c.ok(true || samePixels(img, sg.frames[p][d]),", 'TestInstallRefusesAStaleBuild'],
+  ['the whole record as its source gives it now', 'verify.go', "c.ok(err == nil && bytes.Equal(want, rec),", "c.ok(true || err == nil && bytes.Equal(want, rec),", 'TestInstallRefusesAChangedFlag'],
+  ['the race as its source gives it now', 'verify.go', "c.ok(ok && r.num == want && bytes.Equal(r.data, encodeRace(s.Race, s.ID)),", "c.ok(true || ok && r.num == want && bytes.Equal(r.data, encodeRace(s.Race, s.ID)),", 'TestInstallRefusesAChangedFlag'],
+  ['every source is in the build', 'verify.go', "c.ok(ourRecords[k] != nil, \"%s (%s) is not in the build", "c.ok(true || ourRecords[k] != nil, \"%s (%s) is not in the build", 'TestInstallRefusesABuildWithoutANewSource'],
+  ['M3 the sources folder must exist', 'spec.go', "\t\treturn nil, fmt.Errorf(\"the sources folder %s: %w\", root, err)", "\t\treturn nil, nil", 'TestSourcesRequired'],
+  ['M3 a record without a source fails', 'verify.go', "c.ok(s != nil, \"%s has no source", "c.ok(true || s != nil, \"%s has no source", 'TestSourcesRequired'],
+  ['4096 sprites at most', 'verify.go', "c.ok(total <= 4096,", "c.ok(true || total <= 4096,", 'TestMoreThan4096SpritesRefused'],
+  // the texts (H1, R7)
+  ['H1 install composes from the current client', 'install.go',
+   "\tcatalog, assets, roles, err := composeTexts(b, m, data)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n",
+   "\tcatalog, assets, roles, err := composeTexts(b, m, data)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif cb, e := os.ReadFile(filepath.Join(buildDir, \"catalog-content.json\")); e == nil {\n\t\tcatalog = string(cb)\n\t}\n\tif ab, e := os.ReadFile(filepath.Join(buildDir, \"assets.json\")); e == nil {\n\t\tassets = string(ab)\n\t}\n",
+   'TestInstallKeepsOtherChatsEntries'],
+  ['entries matched as JSON, not as text', 'catalog.go',
+   "\tvar m map[string]any\n\tif json.Unmarshal([]byte(obj), &m) != nil {\n\t\treturn \"\"\n\t}\n\ts, _ := m[key].(string)\n\treturn s",
+   "\ti := strings.Index(obj, `\"`+key+`\":\"`)\n\tif i < 0 {\n\t\treturn \"\"\n\t}\n\trest := obj[i+len(key)+4:]\n\treturn rest[:strings.Index(rest, `\"`)]",
+   'TestAssetsJSONWithOtherSpacing'],
+  ['the top-level "files" only', 'build.go', "\t\t\tif depth != 1 || key != \"files\" {", "\t\t\tif key != \"files\" {", 'TestArrayStart'],
+  ['the catalog names our appearances', 'compose.go', "c.ok(len(apps) == 1 && apps[0] == m.Files.Appearances", "c.ok(true || len(apps) == 1 && apps[0] == m.Files.Appearances", 'TestVerifyCatalogNamesOurFiles'],
+  ['a sheet listed once in assets.json', 'compose.go', "\t\tif seen[s] {\n\t\t\tcontinue // the same picture twice", "\t\tif seen[s] && false {\n\t\t\tcontinue // the same picture twice", 'TestIdenticalSheets'],
+  // changes, rollback, journal, recover, lock (M4, R3-R5)
+  ['a file changes only if it holds what was read', 'install.go', "\tif w.check && (", "\tif false && w.check && (", 'TestInstallRefusesAConcurrentEdit'],
+  ['M4 a failure puts everything back', 'install.go', "\t\tproblems := u.rollback()", "\t\tproblems := []string(nil)\n\t\t_ = u", 'TestInstallRollsBack'],
+  ['a rollback keeps a later edit', 'install.go', "\t\tif shaOrEmpty(cur) != u.wrote[p] {", "\t\tif false && shaOrEmpty(cur) != u.wrote[p] {", 'TestRollbackKeepsALaterEdit'],
+  ['recover puts files back', 'journal.go', "\t\tif err := writeAtomic(st.Path, old); err != nil {", "\t\tif err := error(nil); err != nil {", 'TestRecoverAfterACutOffReinstall'],
+  ['recover keeps a later change', 'journal.go', "\t\tcase now != st.After:", "\t\tcase false && now != st.After:", 'TestRecoverReportsALaterChange'],
+  ['the lock is exclusive', 'journal.go', "os.O_CREATE|os.O_EXCL|os.O_WRONLY", "os.O_CREATE|os.O_TRUNC|os.O_WRONLY", 'TestLockedClient'],
+  ['install removes its lock', 'install.go', "\tunlock, err := lockClient(root, \"install\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer func() {\n\t\tif err != errCutOff {\n\t\t\tunlock()\n\t\t}\n\t}()", "\tunlock, err := lockClient(root, \"install\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\t_ = unlock", 'TestLockedClient'],
+  ['build and verify refuse a locked client', 'journal.go', "\tif _, err := os.Stat(lockPath(root)); err == nil {", "\tif _, err := os.Stat(lockPath(root)); err == nil && false {", 'TestLockedClient'],
+  // the server files (M5, M6, R2, R6)
+  ['install: the client first, then the server', 'install.go', "\t\tchanges = append(changes, change{path: sp.path, data: ourApp, want: wantFile(sp.cur), what: \"server file \" + sp.path + \" = ours\"})", "\t\tchanges = append([]change{{path: sp.path, data: ourApp, want: wantFile(sp.cur), what: \"server file \" + sp.path + \" = ours\"}}, changes...)", 'TestServerOrder'],
+  ['M5 uninstall: the server first, then the client', 'install.go', "\tchanges = append(changes, change{path: filepath.Join(ad, \"catalog-content.json\"), data: []byte(b.catalogText), want: wantFile(b.catalogRaw), what: \"catalog-content.json: CipSoft's names back, our sheets gone\"})", "\tchanges = append([]change{{path: filepath.Join(ad, \"catalog-content.json\"), data: []byte(b.catalogText), want: wantFile(b.catalogRaw), what: \"catalog-content.json: CipSoft's names back, our sheets gone\"}}, changes...)", 'TestServerOrder'],
+  ['M6 install never overwrites a foreign server file', 'install.go', "\t\t\treturn nil, fmt.Errorf(\"%s holds neither CipSoft's base appearances (%s) nor our previous build: refusing to overwrite it\", s, b.appName)", "\t\t\tplan = append(plan, srvPlan{p, cur, false})", 'TestServerFileRules'],
+  ['uninstall refuses a changed server file', 'install.go', "\t\t\treturn nil, fmt.Errorf(\"%s holds neither our appearances nor CipSoft's (someone changed it since our install): nothing was changed; put it right by hand first\", s.path)", "\t\t\t_ = s.path", 'TestUninstallRefusesAForeignServerFile'],
+  ['R2 a copy never touches the real server files', 'install.go', "\tif m.Root != id {", "\tif m.Root != id && false {", 'TestCopyOfAnInstalledClientLeavesTheRealServer'],
+  ['a replaced server folder is refused', 'install.go', "\t\tif err != nil || d != s.Dir {", "\t\tif err != nil || (d != s.Dir && false) {", 'TestServerFolderReplaced'],
+  ['server paths relative (no user name)', 'install.go', "\t\trel, err := filepath.Rel(rr, sp.path)", "\t\t_ = rr\n\t\trel, err := sp.path, error(nil)", 'TestServerPathsRelativeAndCreatedKept'],
+  ['a re-install keeps "created"', 'install.go', "srvPlan{p, cur, prevCreated[strings.ToLower(p)]}", "srvPlan{p, cur, false && prevCreated[strings.ToLower(p)]}", 'TestServerPathsRelativeAndCreatedKept'],
+  ['one file under two names is one', 'install.go', "\t\tp := realPath(s)", "\t\tp := s", 'TestJunctionPairServerFiles'],
+  ['R6 no server file inside the client', 'install.go', "\t\tif within(filepath.Dir(p), root) {", "\t\tif false && within(filepath.Dir(p), root) {", 'TestServerPathInsideTheClientRefused'],
+  ['R2 undeletable files are listed', 'install.go', "\tif len(orphans) == 0 {\n\t\treturn nil\n\t}", "\tif true {\n\t\treturn nil\n\t}", 'TestUninstallListsOrphans'],
+  ['a missing manifest is named', 'build.go', "if e.Last >= spriteStart && b.prev == nil {", "if false && e.Last >= spriteStart && b.prev == nil {", 'TestManifestMissingIsCaught'],
+  // the records and flags (M7, C4)
+  ['risky template flags refused', 'spec.go', "if why, risky := riskyTemplateFlags[f.num]; risky {", "if why, risky := riskyTemplateFlags[f.num]; risky && false {", 'TestFlagChecks'],
+  ['extra pictures refused', 'spec.go', "\tif len(extra) > 0 {", "\tif len(extra) > 0 && false {", 'TestSpecValidation'],
+  ['Market ids point at our item', 'appearance.go', "mm := withMarketIDs(m.b, own, own)", "mm := withMarketIDs(m.b, 34095, 34095)", 'TestBuildInstallUninstall'],
+  ['NPC sale data never copied', 'appearance.go', "case 40, 41:", "case 41:", 'TestBuildInstallUninstall'],
+  ['noMarket drops the Market row', 'appearance.go', "\t\tif f.NoMarket != nil && *f.NoMarket {", "\t\tif false && f.NoMarket != nil && *f.NoMarket {", 'TestNoMarket'],
+  ['market and noMarket together refused', 'spec.go', "\tif f.NoMarket != nil && *f.NoMarket && f.Market != nil {", "\tif f.NoMarket != nil && *f.NoMarket && f.Market != nil && false {", 'TestNoMarket'],
+  ['M7 the race as CipSoft writes it', 'appearance.go', "\tlook.u(3, 0)\n", "\tlook.u(3, 0)\n\tlook.u(4, 0)\n", 'TestRaceMatchesCipSoftByteForByte'],
+  // the command line (M8, R10)
+  ['a text flag never takes a flag as its value', 'main.go', "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") {", "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") && false {", 'TestFlagValueThatIsAFlag'],
+];
+
+$bad = 0;
+foreach ($M as $i => [$name, $file, $old, $new, $tests]) {
+  removeTree($work);
+  mkdir($work);
+  foreach (array_merge(glob($src . '\\*.go'), [$src . '\\go.mod', $src . '\\go.sum']) as $f) {
+    copy($f, $work . '\\' . basename($f));
+  }
+  $path = $work . '\\' . $file;
+  $text = file_get_contents($path);
+  $n = substr_count($text, $old);
+  if ($n !== 1) {
+    printf("%2d %-48s NO MATCH (%d)\n", $i + 1, $name, $n);
+    $bad++;
+    continue;
+  }
+  file_put_contents($path, str_replace($old, $new, $text));
+  $out = [];
+  exec('cd /d ' . escapeshellarg($work) . ' && ' . escapeshellarg($go) . ' test -count=1 -run "^(' . $tests . ')$" . 2>&1', $out, $code);
+  $all = implode("\n", $out);
+  if (strpos($all, '[build failed]') !== false || strpos($all, '[setup failed]') !== false) {
+    $verdict = 'DID NOT COMPILE';
+    $bad++;
+  } elseif ($code !== 0 && strpos($all, '--- FAIL') !== false) {
+    $verdict = 'caught';
+  } else {
+    $verdict = 'NOT CAUGHT';
+    $bad++;
+  }
+  $why = '';
+  foreach ($out as $l) {
+    if (preg_match('/^\s+\S+_test\.go:\d+: (.*)$/', $l, $mm)) {
+      $why = substr($mm[1], 0, 70);
+      break;
+    }
+  }
+  printf("%2d %-48s %-8s %s %s\n", $i + 1, $name, $verdict, $tests, $why);
+}
+removeTree($work);
+printf("%d mutations, %d not caught or broken\n", count($M), $bad);
+exit($bad ? 1 : 0);

@@ -81,3 +81,6 @@
 !/tools/name-rules-lua.php
 !/tools/name-rules-check.lua
 !/tools/rme-bridge/
+# the boss sprite pipeline (S1, 2026-10-07; deploy/BOSS-SPRITES.md): sources in git, the exe built locally
+!/tools/boss-sprites/
+/tools/boss-sprites/*.exe

@@ -1,0 +1,253 @@
+# Boss sprites and new objects: from a brief to both clients
+
+Written 2026-10-07 by the S1 chat (`deploy/quest-chats/S1-BOSS-SPRITES.md`, owner D-QC27). The research behind every
+rule here: `deploy/content-research/S1-boss-research.md`. The tool: `tools/boss-sprites` (Go, offline, nothing
+downloaded). This covers bosses (an outfit with a Bosstiary race), items (animated objects with Market data, forge
+classification and light; S2 uses it for the Phase Regalia) and spell effects.
+
+**The owner's choices (2026-10-07, S1 phase 1):**
+
+- **The route:** AI drafts plus our scripts.
+- **The pixel tool:** PixelLab, one month.
+- **The Standard Client:** a new package, plus a login check that stops an outdated Standard Client.
+- **Downloads:** none.
+
+## 1. The rules every new object follows (measured from the 15.11 client)
+
+- **Frames:**
+  - A creature frame is 64 x 64 pixels; its own square is the bottom-right 32 x 32. A boss may fill the whole 64 x 64
+    (2 x 2 squares).
+  - An item frame is 32 x 32. Effects are 32 x 32 or 64 x 64.
+- **Outfits:**
+  - 4 directions (N, E, S, W).
+  - Standing frames: 1, or 8 at 100-150 ms for a creature that should feel alive.
+  - Walking: 8 frames (listed at 300 ms each; the client paces them by speed).
+  - One layer: fixed colours, no outfit colours.
+- **Projection:** upright figures lean up-left, by how tall they are (measured 2026-10-07, research section 3):
+  - player-sized figures (about 32 pixels tall) lean about 35 degrees: `art lean -k 0.7`;
+  - tall figures (39-62 pixels: the lich, the vampire lords, Sir Leonard) mostly lean k 0.35-0.5 and are wider (23-40
+    pixels); a few lean more (the werelion up to 0.84). A k of 0.7 makes a tall figure look like a falling plank.
+    Antirra starts at `-k 0.45`, then each direction is judged by eye beside real bosses.
+  - Draw upright, lean, then clean up.
+- **Outline:** 1 pixel, near-black (no channel above 40) around the outside. It may be tinted dark on parts, as
+  Bloodback's dark red.
+- **Light:** from the top left; `art check` warns when the bottom-right half is brighter.
+- **Pixels:** fully drawn or fully transparent only, never half-transparent, never pure magenta. In the sheet files a
+  transparent pixel is magenta **with alpha 0**: CipSoft's client reads the alpha; an opaque magenta showed as a
+  magenta square. The tool writes this; you never handle it by hand.
+- **Colours:** about 40-200 a frame for a drawn boss (the lich 40, Feroxa 197), one palette for all frames
+  (`art palette`).
+- **Reads as a boss:**
+  - about 55-64 pixels tall against a player's 33;
+  - a broken, spiky silhouette;
+  - one bright accent that shows on both black marble and grey stone (check with `render`).
+- **Ours, not someone else's:**
+  - never CipSoft's, TibiaWiki's or another server's art as a reference or a base;
+  - not CipSoft's 15.30 look (icy silver-white and gold, "radiant" light, moonsilver; light colour 213);
+  - not RubinOT's Nocturnia (pale lilac and white with a crescent, cosmic stardust);
+  - mirrors and floor marks drawn as ours (moon-phase mirrors, the almanac's sigils), not The Pale Count's mirror or
+    Soul War's white tiles.
+
+## 2. The id ranges (LunarisOT's own)
+
+| Kind | Ours | Never | Notes |
+|---|---|---|---|
+| Items (objects) | 64000-64998 | 64999 (the test item) | 15.11 ends at 51,950; the clients keep ids below 65,536 |
+| Outfits | 4000-4998 | 4999 (the test outfit) | 15.11 ends at 1,875 |
+| Magic effects | 1000-1098 | 1099 (the test effect) | 15.11 ends at 303; 16-bit in the protocol |
+| Races (Bosstiary, Bestiary) | 10000-10998 | 10999 (the test race) | 15.11 ends at 2,694; Antirra Grayhound is 10001 (C3) |
+| Sprite ids | 400,000 and up | | given by the tool in build order; CipSoft ends at 279,764 |
+| Missiles | none yet | | 8-bit in Canary: 200-254 if ever needed |
+
+Take the next free id from this table and from `deploy/assets/lunaris/*/object.json` right before you build, and add
+your object to the table below.
+
+| Id | Kind | Object | Chat |
+|---|---|---|---|
+| 4000 | outfit | Antirra Grayhound (reserved; the art is in progress, 2026-10-07) | S1 |
+| 10001 | race | Antirra Grayhound (C3's monster file uses it; S1 adds it to the clients' staticdata) | C3, S1 |
+| 1000 | effect | Antirra's moon mark (source drafted 2026-10-07, `deploy/assets/lunaris/antirra-moon-mark/`; not approved yet) | S1 |
+
+## 3. Making the next boss, step by step
+
+1. **The brief** (one page with renders):
+   - who it is, what must read at 1x in a crowded fight;
+   - size on the grid, silhouette, palette, frames, the signature effect;
+   - its Bosstiary name, class and stars.
+   - Owner approval (🛑).
+2. **The concept:** Weave (Nano Banana Pro) through the Figma MCP. Follow the AI rules in section 5. The owner picks a
+   design (🛑).
+3. **Pixel drafts:**
+   - PixelLab, from the approved concept: 64 x 64, 4 directions, standing and an 8-frame walk, a black outline, our
+     palette. Each run is quoted to the owner first.
+   - Save every draft and its settings in the object's `drafts/` folder with `SOURCES.txt`.
+4. **Clean-up to frames:**
+   - `art lean` (drafts drawn upright), `art palette` (one palette for all frames), `art outline`, then fixes frame by
+     frame (scripted, reviewable);
+   - `art check frames/` must show no warnings that matter;
+   - put the frames in `deploy/assets/lunaris/<name>/frames/`.
+5. **Build and look:**
+   - `boss-sprites build`: it builds in `<out>.tmp`, verifies, and only then replaces `<out>` (a build that fails
+     verification stays in `<out>.failed`); 0 failed is required;
+   - `boss-sprites render -assets "deploy\out\boss-sprites\build;client\assets" -kind outfit -id <id> -out deploy\out\boss-sprites\renders\<name>`;
+   - show the owner the 1x and 2x pictures beside real bosses and on the area's floor. The owner approves the
+     finished sprite (🛑).
+6. **Into the game** (announce first):
+   - message every busy chat on server 1 (a restart);
+   - message the client chat (`client\assets` changes, and with it every Lunaris Client build: `build-ltc.ps1` copies
+     `client\assets` into the package's `data\things\1511`, so install into `client`, never into a package);
+   - then: `boss-sprites install -out deploy\out\boss-sprites\build -server server\data\items\appearances.dat,deploy\server-overrides\data\items\appearances.dat`
+     (both datapack copies, L12; the override copy does not exist before the first install, and uninstall removes it
+     again);
+   - restart server 1 (Canary reads appearances.dat only at start-up; `server2\data\items` is a link to the same
+     folder, so server 2 needs a restart too before it sees the new looks);
+   - the monster file: `lookType = <id>`, its `raceId` and the `bosstiary` block (both datapack copies).
+7. **Checks:**
+   - The server starts with 0 new warnings: an unknown look would be refused with "blocked to prevent client crash".
+   - The Lunaris Client: the boss in game in all 4 directions, the Bosstiary card (name and sprite, not blank), its
+     effect.
+   - The Standard Client: the owner logs in once and checks the same.
+   - `boss-sprites diff` between the old and the new appearances file: only our ids added.
+   - `boss-sprites verify -installed client`.
+8. **Commit, one change per commit:**
+   - the sources (`deploy/assets/lunaris/<name>/`);
+   - both copies of the server's `appearances.dat`;
+   - the monster file;
+   - a PATCHES row.
+   - `client\` is not in git: the client files are rebuilt from the sources exactly (the build is deterministic) by
+     `boss-sprites build` + `install`.
+9. **Players:**
+   - the Lunaris Client gets the new files in its next update (its update feed sends only changed files);
+   - the Standard Client in a new package (`deploy/build-bundle.ps1` zips the `client` folder), with the login check
+     on (phase 3 of S1 builds it).
+
+## 4. The source format (`deploy/assets/lunaris/<name>/`)
+
+`object.json`:
+
+```json
+{
+  "kind": "outfit",
+  "id": 4000,
+  "size": 64,
+  "idle": { "durations": [120, 120, 120, 120, 120, 120, 120, 120] },
+  "walk": { "durations": [300, 300, 300, 300, 300, 300, 300, 300] },
+  "race": { "id": 10001, "name": "Antirra Grayhound", "boss": true },
+  "note": "the boss of The Almanac of the Dark Orders"
+}
+```
+
+- **Outfits:**
+  - frames are `frames/idle-<n|e|s|w>-<phase>.png` and `frames/walk-<n|e|s|w>-<phase>.png`;
+  - without `idle` there is one standing frame; without `walk`, 8 walking frames at 300 ms;
+  - `race` adds the Bosstiary entry (`"boss": false` puts it in the Bestiary list instead).
+- **Items:**
+  - `"kind": "object"` with a client `name` (lower case, as CipSoft's), `"size": 32`;
+  - `"frames": {"durations": [2000, 100, ...]}` (one picture per phase: `frames/0.png`, `frames/1.png`, ...);
+  - `"copyFlagsFrom": <a real item of the same kind>` copies that item's flags, then `flags` sets ours: `slot`,
+    `market` (`category`), `classification`, `imbuementSlots`, `vocations` (1 knight, 2 paladin, 3 sorcerer, 4 druid,
+    5 monk), `minLevel`, `weaponType`, `proficiency`, `light` (`level`, `color`), `take`, `cyclopedia`,
+    `dualWielding`, `noMarket` (drops the Market row: section 7);
+  - the Market and Cyclopedia rows always point at our own id; NPC sale data is never copied.
+- **Effects:** `"kind": "effect"`, `"frames": {"durations": [...], "loop": "once"}`, optional `flags.light`.
+- **Folders:** a name starting with `_` is skipped. `SOURCES.txt` beside the art records the tool, model, date, prompt
+  and terms of every AI step.
+
+## 5. AI runs (memory `ai-art-weave`)
+
+- A quote and the owner's OK before every paid run, reruns too: Weave and PixelLab.
+- Only our own pictures as references: never CipSoft's, TibiaWiki's or another server's sprites.
+- Never "Tibia", a server's name or an artist's name in a prompt.
+- `SOURCES.txt` beside the art: tool, model, date, prompt, references, terms. AI-made parts are not protected by
+  copyright; our hand changes are, so keep the working files.
+
+## 6. The tool (`tools/boss-sprites`)
+
+Build it once (offline):
+
+```
+cd tools\boss-sprites
+$env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
+..\go\bin\go.exe build -o boss-sprites.exe .
+```
+
+| Command | What it does |
+|---|---|
+| `build [-client client] [-src deploy\assets\lunaris] [-out ...] [-test]` | the new appearances, staticdata, sheets, catalog, assets.json and a manifest, from CipSoft's base, then verifies them. `-out` must be a new folder or a build folder of ours, never inside the client |
+| `verify [-src ...] [-out ...]` / `verify -installed <client folder>` | the checks: CipSoft's bytes untouched; ours in range and sorted; every frame, record and race exactly what the sources give now; the catalog and assets.json consistent |
+| `install -out <build> [-client client] [-src ...] [-server a,b] [-allow-test]` | into a client folder and the server file(s), all or nothing (details below) |
+| `uninstall [-client client]` | back to CipSoft's files, byte for byte (tested); the server files are the ones the install recorded |
+| `recover [-client client]` | after an install or uninstall cut off by a crash or a power cut: every file back as it was before that run |
+| `diff <a> <b>` | two appearances files, record by record |
+| `render -assets "<build>;client\assets" -kind -id -out` | every frame on the binding circle's floors, a scene with a citizen for scale, GIFs |
+| `art lean / outline / palette / check` | the clean-up helpers of step 4 |
+
+- **What install does, in order:**
+  1. refuses a test build without `-allow-test`, takes the lock `assets\lunaris-install.lock` (one install, uninstall
+     or recover at a time per client; `build` and `verify` refuse while it exists);
+  2. checks the build again against the client's CURRENT base and against the sources (every frame, record and race);
+  3. composes the catalog and assets.json from the client's text as it is now, so an entry another chat added after
+     the build stays;
+  4. writes a server file only if it holds CipSoft's base file or our previous build, and never one inside the client
+     folder. The manifest names it relative to the client folder and records the client folder's identity, so a copy
+     of an installed client (a scratch copy, a package) never touches the real server files, and no absolute path
+     (with this PC's user name) ships in a package;
+  5. copies every file it will change to a new folder under `backups\client-assets\` (`-backup` to change it), with a
+     `journal.json` of the run (each file, its hash before and after), and prints that folder before the first write;
+  6. writes our new files, the catalog and assets.json, then the server files (the clients know a look first), the
+     manifest last. Each file is written only if it still holds what was read at the start: an edit another chat makes
+     meanwhile stops the run instead of being lost. Any failure puts everything back; a file someone changed after
+     our write is reported, never overwritten.
+- **What uninstall does:** checks the recorded server files hold our file or CipSoft's (anything else is refused);
+  puts them back first (a server must never know looks its clients lack), then the catalog, assets.json and the
+  manifest, as one run with the same backup, journal and checks (a failure puts everything back); then deletes our
+  files.
+- **A run cut off by a crash or a power cut** leaves its lock: every command then refuses and names
+  `boss-sprites recover`, which puts each file back as it was before the run (only files that hold what the run
+  wrote; anything changed since is reported and left, and the lock stays until it is put right by hand).
+- **Its tests:** `go test ./...` in `tools\boss-sprites` (offline, a few seconds, with the build's environment lines
+  above). They cover the sheet format (the alpha-0 rule included), byte-exact fixtures from CipSoft's own records,
+  the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
+  rollback above (with real write failures part-way, from read-only files), and the source checks. Run them after any
+  change to the tool.
+- **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
+  purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07; five tests passed for
+  the wrong reason before they were tightened). Run it after changing a check or its test.
+- **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
+  and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
+  any spelling (junctions included).
+- **The test objects** (`build -test`): outfit 4999 with race 10999, item 64999, effect 1099, drawn by the tool
+  itself. They prove the path end to end on scratch copies only: `install` refuses a test build anywhere, client or
+  server, without `-allow-test`.
+- **The files the tool keeps beside the assets:** `lunaris-assets.json` (the manifest: what our install added, so a
+  rebuild starts from CipSoft's base; never edit it by hand), `lunaris-install.lock` (only while a run works, or left
+  by a crash: then `recover`), `lunaris-orphans.txt` (our old files that could not be deleted, e.g. held open by a
+  running client: delete them by hand once no client runs, then the list). The journals stay in the backup folders,
+  outside the client.
+
+## 7. Pitfalls found so far
+
+- **Magenta and alpha:** CipSoft's client draws an opaque magenta pixel as magenta. Transparent pixels must be
+  magenta with alpha 0. OTClient hides the mistake, so test the Standard Client too.
+- **The server must know every new look and effect:** `warnUnsafeScripts = true` refuses looks and effects missing
+  from `server/data/items/appearances.dat`. The tool writes the server's copy with the same bytes as the clients'.
+- **Ids:** the Lunaris Client stores appearance ids as 16-bit numbers. Stay inside the ranges of section 2.
+- **Shared files:**
+  - `client\assets\catalog-content.json` is shared with the client chat (the minimap files): the tool only appends
+    and removes its own entries, composes them into the client's current text at install time, and refuses only
+    when CipSoft's base files changed since the build (then build again);
+  - `server\data\items` is shared by both test servers (server 2's folder is a link to it);
+  - announce every install.
+- **An install or uninstall cut off by a crash or a power cut:** run `boss-sprites recover -client <folder>` (section
+  6). A catalog that lists our sprite ids without a manifest (one deleted by hand) is refused: put the client's texts
+  back from the newest backup folder (its `journal.json` lists every file), then `verify -installed`.
+- **The Supply Stash and the Market:** Canary lets a player stow an item only if its Market row names the item itself
+  (`Item::isStowable`), and the stash keeps only the id and a count. An item that carries its own text (the Phase
+  Regalia's finder's line) gets `"noMarket": true` (C4, 2026-10-07): it is then neither stowed nor sold on the Market.
+- **The packages:** the client folder also holds files a player's package does not need (CipSoft's base appearances
+  and staticdata, no longer named by the catalog, and the three `lunaris-*` files). Handed to the client and bundle
+  chats (S1 finding, 2026-10-07): leave them out of the packages and the update feed.
+- **Shell trap:** in PowerShell, a Lua variable named `rd` in a command is read as `Remove-Item` by the safety check;
+  name it `race`.
+- **CipSoft reuses its own shapes** (Goshnar's Megalomania is a recoloured lich), but a custom server is judged
+  harder: never a recolour of a real creature.
