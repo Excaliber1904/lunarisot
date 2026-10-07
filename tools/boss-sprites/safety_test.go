@@ -615,6 +615,81 @@ func TestNoMarket(t *testing.T) {
 	}
 }
 
+// a Market id of another object needs its reason (S2's review, L4): with a typo in tradeAs the Market would count our
+// item as one of CipSoft's but sell only the real one (a failed sale can lose real items), and the Supply Stash would
+// refuse it; a showAs typo shows it as that item. A reason without a letter or digit, a reason that explains nothing,
+// and an id that is neither this object nor CipSoft's (with a reason too: negative, past 65535) are refused
+func TestMarketIDOfAnotherObject(t *testing.T) {
+	root := makeBase(t)
+	b, _ := resolveBase(root)
+	ids, flags, _ := idsOf(b.appBytes)
+	if !ids[1][34095] {
+		t.Fatal("the test base has no object 34095")
+	}
+	mk := func(trade, show int, why string) *objectSpec {
+		return &objectSpec{Kind: "object", ID: 64000, CopyFlagsFrom: 34095,
+			Flags: &flagsSpec{Market: &marketSpec{Category: 1, TradeAs: trade, ShowAs: show, Why: why}}}
+	}
+	cases := []struct {
+		name string
+		s    *objectSpec
+		want string // "" = accepted, else a part of the refusal
+	}{
+		{"another trade id", mk(34095, 0, ""), "tradeAs 34095 names another object"},
+		{"another show id", mk(0, 34095, ""), "showAs 34095 names another object"},
+		{"another show id, its own trade id", mk(64000, 34095, ""), "showAs 34095 names another object"},
+		{"a blank reason", mk(34095, 34095, "  "), "tradeAs 34095 names another object"},
+		{"a zero-width reason", mk(34095, 0, "\xe2\x80\x8b"), "tradeAs 34095 names another object"},
+		{"a reason of dots", mk(0, 34095, "..."), "showAs 34095 names another object"},
+		{"a reason for nothing", mk(0, 0, "x"), "are this object"},
+		{"a reason for its own id", mk(64000, 64000, "x"), "are this object"},
+		{"a zero-width reason for nothing", mk(0, 0, "\xe2\x80\x8b"), "are this object"},
+		{"an unknown id with a reason", mk(55555, 0, "x"), "neither this object nor one of CipSoft's"},
+		{"a negative id with a reason", mk(0, -1, "x"), "neither this object nor one of CipSoft's"},
+		{"an id past 65535 with a reason", mk(34095+65536, 0, "x"), "neither this object nor one of CipSoft's"},
+		{"none", mk(0, 0, ""), ""},
+		{"a blank reason for nothing", mk(0, 0, "  "), ""},
+		{"its own id", mk(64000, 64000, ""), ""},
+		{"another, with its reason", mk(34095, 34095, "its worn state, sold as the ring"), ""},
+	}
+	for _, c := range cases {
+		err := checkFlags(c.s, ids[1], flags)
+		switch {
+		case c.want == "" && err != nil:
+			t.Errorf("%s was refused: %v", c.name, err)
+		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
+			t.Errorf("%s: want a refusal with %q, got %v", c.name, c.want, err)
+		}
+	}
+}
+
+// build checks every source's flags, and so do verify and install (install verifies the build first): a build made by
+// an exe from before a check, or by hand, never installs a source today's checks refuse (the L4 review)
+func TestBuildAndVerifyCheckTheFlags(t *testing.T) {
+	root := makeBase(t)
+	specs := testSpecs()
+	var item *objectSpec
+	for _, s := range specs {
+		if s.Kind == "object" {
+			item = s
+		}
+	}
+	item.Flags.Market = &marketSpec{Category: 1, TradeAs: 34095, Why: "the check's own test"}
+	dir, _, b := testBuild(t, root, specs) // builds and verifies with the reason
+	item.Flags.Market.Why = ""
+	const want = "tradeAs 34095 names another object"
+	fresh, err := resolveBase(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := build(fresh, specs, true); err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("build without the reason: want %q, got %v", want, err)
+	}
+	if c := verifyBuild(dir, b, specs); !strings.Contains(strings.Join(c.fails, "\n"), want) {
+		t.Fatalf("verify of a build whose source now fails its flags: want %q, got %v", want, c.fails)
+	}
+}
+
 // sound (review 2): two names for one server file (server2\data\items is a junction to server\data\items)
 func TestJunctionPairServerFiles(t *testing.T) {
 	root := makeBase(t)

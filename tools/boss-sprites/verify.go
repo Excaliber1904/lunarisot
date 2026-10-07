@@ -213,6 +213,10 @@ func verifyBinary(c *checker, m *manifest, data map[string][]byte, b *base, spec
 	for _, s := range specs {
 		k := fmt.Sprintf("%s %d", s.Kind, s.ID)
 		c.ok(ourRecords[k] != nil, "%s (%s) is not in the build: the build is older than the sources", k, s.slug)
+		// the source's flags as a build checks them (the L4 review, 2026-10-07: a build made by an exe from before a
+		// check, or by hand, verifies and installs only if its sources pass today's checks)
+		flagErr := checkFlags(s, baseIDs[1], baseFlags)
+		c.ok(flagErr == nil, "%s (%s): %v", k, s.slug, flagErr)
 		if s.Race == nil {
 			continue
 		}

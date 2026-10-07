@@ -152,6 +152,11 @@ your object to the table below.
     5 monk), `minLevel`, `weaponType`, `proficiency`, `light` (`level`, `color`), `take`, `cyclopedia`,
     `dualWielding`, `noMarket` (drops the Market row: section 7);
   - the Market and Cyclopedia rows always point at our own id; NPC sale data is never copied.
+  - *(S1d, 2026-10-07: except a `market.tradeAs` or `showAs` that names another object: the build refuses it unless
+    `market.why` gives the reason (S2's review, L4). Canary reads only tradeAs, as the item's ware id: its Market then
+    counts the item as that object but an offer takes only the real one (the sale fails, and real units it already
+    took are lost), and the Supply Stash refuses the item. showAs only changes how both clients show it in the
+    Market. verify and install check every source's flags as the build does.)*
 - **Effects:** `"kind": "effect"`, `"frames": {"durations": [...], "loop": "once"}`, optional `flags.light`.
 - **Folders:** a name starting with `_` is skipped. `SOURCES.txt` beside the art records the tool, model, date, prompt
   and terms of every AI step.
@@ -255,14 +260,14 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d), and the holds and removal
   guards (`stage_test.go`, S1d), and the server's copy (`server_test.go`, S2). Run them after any change to the tool
   (54 tests on 2026-10-07, 62 since S1d's quality check and clean lean, 72 since the holds and removal guards, 85
-  since the server's copy).
+  since the server's copy, 87 with the Market id's reason).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
   purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
   art check's four (S1b), then 67 of 67 with the quality measures and the clean lean (S1d), then 87 of 87 with the holds
   and removal guards (S1d), then 133 of 133 with the server's copy (S2: each of its checks has a test case where it
   alone fails; five tests passed for the wrong reason before they were tightened, and in S2's first version two
   checks repeated each other and three mutations were caught by another check, found by its first adversarial review; its second found three more untested ones).
-  Run it after changing a check or its test.
+  Then 142 of 142 with the Market id's reason (S1d). Run it after changing a check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).

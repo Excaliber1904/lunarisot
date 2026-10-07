@@ -87,6 +87,16 @@ $M = [
   ['NPC sale data never copied', 'appearance.go', "case 40, 41:", "case 41:", 'TestBuildInstallUninstall'],
   ['noMarket drops the Market row', 'appearance.go', "\t\tif f.NoMarket != nil && *f.NoMarket {", "\t\tif false && f.NoMarket != nil && *f.NoMarket {", 'TestNoMarket'],
   ['market and noMarket together refused', 'spec.go', "\tif f.NoMarket != nil && *f.NoMarket && f.Market != nil {", "\tif f.NoMarket != nil && *f.NoMarket && f.Market != nil && false {", 'TestNoMarket'],
+  // a Market id of another object (S2's review, L4, S1d 2026-10-07)
+  ['a Market id is this object or CipSoft\'s', 'spec.go', "\t\t\tif id != 0 && id != s.ID && !baseObjects[id] {", "\t\t\tif false && id != 0 && id != s.ID && !baseObjects[id] {", 'TestMarketIDOfAnotherObject'],
+  ['another object is told apart', 'spec.go', "\t\tother := func(id int) bool { return id != 0 && id != s.ID }", "\t\tother := func(id int) bool { return id != 0 && id != s.ID && id < 0 }", 'TestMarketIDOfAnotherObject'],
+  ['another trade id needs its why', 'spec.go', "\t\tif other(mk.TradeAs) && !reason {", "\t\tif false && other(mk.TradeAs) && !reason {", 'TestMarketIDOfAnotherObject'],
+  ['another show id needs its why', 'spec.go', "\t\tif other(mk.ShowAs) && !reason {", "\t\tif false && other(mk.ShowAs) && !reason {", 'TestMarketIDOfAnotherObject'],
+  ['a why needs a letter or digit', 'spec.go', "\t\treason := strings.IndexFunc(mk.Why, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0", "\t\treason := strings.IndexFunc(mk.Why, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) || r > 0 }) >= 0", 'TestMarketIDOfAnotherObject'],
+  ['a why that explains nothing is refused', 'spec.go', "\t\tif given && !other(mk.TradeAs) && !other(mk.ShowAs) {", "\t\tif false && given && !other(mk.TradeAs) && !other(mk.ShowAs) {", 'TestMarketIDOfAnotherObject'],
+  ['a blank why is not given', 'spec.go', "\t\tgiven := strings.TrimSpace(mk.Why) != \"\"", "\t\tgiven := mk.Why != \"\"", 'TestMarketIDOfAnotherObject'],
+  ['the build checks every source\'s flags', 'build.go', "\t\tif err := checkFlags(s, baseIDs[1], flagsByID); err != nil {", "\t\tif err := checkFlags(s, baseIDs[1], flagsByID); false && err != nil {", 'TestBuildAndVerifyCheckTheFlags'],
+  ['verify and install check the sources\' flags', 'verify.go', "\t\tc.ok(flagErr == nil, \"%s (%s): %v\", k, s.slug, flagErr)", "\t\tc.ok(true || flagErr == nil, \"%s (%s): %v\", k, s.slug, flagErr)", 'TestBuildAndVerifyCheckTheFlags'],
   ['M7 the race as CipSoft writes it', 'appearance.go', "\tlook.u(3, 0)\n", "\tlook.u(3, 0)\n\tlook.u(4, 0)\n", 'TestRaceMatchesCipSoftByteForByte'],
   // the command line (M8, R10)
   ['a text flag never takes a flag as its value', 'main.go', "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") {", "if s, ok := g.Get().(string); ok && strings.HasPrefix(s, \"-\") && false {", 'TestFlagValueThatIsAFlag'],

@@ -1,6 +1,7 @@
 package main
 
-// Our objects' sources: deploy/assets/lunaris/<name>/object.json plus its frames (PNG). README.md has the format.
+// Our objects' sources: deploy/assets/lunaris/<name>/object.json plus its frames (PNG). deploy/BOSS-SPRITES.md section 4
+// has the format.
 
 import (
 	"bytes"
@@ -14,6 +15,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 // The LunarisOT id ranges (deploy/BOSS-SPRITES.md). The last id of each range is the throwaway test object's.
@@ -47,6 +49,12 @@ type marketSpec struct {
 	Category int `json:"category"` // appearances.proto ITEM_CATEGORY (1 armors, 7 helmets, 8 legs, 17 axes, ...)
 	TradeAs  int `json:"tradeAs"`  // 0 = the object itself
 	ShowAs   int `json:"showAs"`   // 0 = the object itself
+	// Why: the reason a tradeAs or showAs names another object (S2's review, L4, 2026-10-07: a wrong id passed every other
+	// check, and Lua has no getter for it). Canary reads only tradeAs, as the item's ware id (items.cpp): the Market's
+	// depot list then counts the item as that object, but an offer takes only the real object (game.cpp removeOfferItems:
+	// the sale fails with an error, and real units it already took are lost), and the Supply Stash refuses an item whose
+	// ware is another (Item::isStowable). showAs only changes how both clients show the item in the Market.
+	Why string `json:"why"`
 }
 
 type lightSpec struct {
@@ -551,6 +559,18 @@ func checkFlags(s *objectSpec, baseObjects map[int]bool, templates map[int][]byt
 			if id != 0 && id != s.ID && !baseObjects[id] {
 				return fmt.Errorf("market id %d is neither this object nor one of CipSoft's", id)
 			}
+		}
+		other := func(id int) bool { return id != 0 && id != s.ID }
+		given := strings.TrimSpace(mk.Why) != ""
+		reason := strings.IndexFunc(mk.Why, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0
+		if other(mk.TradeAs) && !reason {
+			return fmt.Errorf("market tradeAs %d names another object: the Market would count this item as that object but sell only the real one (the sale fails, and real units it took are lost), and the Supply Stash would refuse it; leave tradeAs 0, or give the reason in market \"why\"", mk.TradeAs)
+		}
+		if other(mk.ShowAs) && !reason {
+			return fmt.Errorf("market showAs %d names another object: both clients would show this item in the Market as that object; leave showAs 0, or give the reason in market \"why\"", mk.ShowAs)
+		}
+		if given && !other(mk.TradeAs) && !other(mk.ShowAs) {
+			return errors.New("market \"why\" is given, but tradeAs and showAs are this object: remove it")
 		}
 	}
 	return nil
