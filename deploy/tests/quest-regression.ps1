@@ -34,6 +34,7 @@ $Quests = [ordered]@{
 	'wotm'  = @{ Name = 'The Way of the Monk (the Blue Valley, its NPCs, the Wheel of Destiny points)'; Tests = @('wotm_lines', 'wotm_map', 'n3_blue_valley', 'p4_wheel_shrines', 'wotm_full'); Full = @('wotm_full'); AfterRestart = @() }
 	'pr'    = @{ Name = 'The Phase Regalia (the moon armor and weapons: the wearer list, the perks, Attunement, the drop, Suhayla''s chance, the cost per hit)'; Tests = @('pr2_wearers', 'pr3_perks_offense', 'pr4_perks_defense', 'pr5_perks_support', 'pr6_full_moon', 'pr7_pvp', 'pr8_drop', 'pr8b_suhayla', 'pr8c_damage_count', 'pr10_load'); Full = @(); AfterRestart = @() }
 	'dj'    = @{ Name = 'The Djinn War (both factions, Melchior, the djinns'' topics)'; Tests = @('n3_djinn_war_efreet', 'dj_efreet_lines', 'dj_efreet_full', 'dj_marid_lines', 'dj_marid_full', 'dj_talk_gates'); Full = @('dj_efreet_full', 'dj_marid_full'); AfterRestart = @() }
+	'ft'    = @{ Name = 'Friends and Traders (the Sweaty Cyclops, Marina, the Blessed Stake)'; Tests = @('n3_friends_and_traders', 'ft_cyclops', 'ft_cyclops_trades', 'ft_marina', 'ft_marina_answers'); Full = @('ft_cyclops', 'ft_marina'); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots', 'p0e2_postman', 'p0e2_lionsrock', 'p0e2_zoltan', 'p0e2_pale_count', 'p0e2_omrafir', 'p0e2_pike', 'p0e2_shargon'); Full = @(); AfterRestart = @() }
 }
@@ -41,6 +42,7 @@ $Quests = [ordered]@{
 $Defaults = @{ 'npc025_inigo_rookgaard' = @('-Bots', '1', '-Seconds', '60'); 'qp1_guide_keys' = @('-Seconds', '30'); 'map007_duplicate_chests' = @('-Seconds', '20'); 'q1005_lizard_god' = @('-Seconds', '20'); 'n3_dawnport' = @('-Bots', '1', '-Seconds', '480') }
 $Defaults['n3_blue_valley'] = @('-Bots', '1', '-Seconds', '90') # (P0-B) its generated header names no run.ps1 line; ~55 s
 $Defaults['n3_djinn_war_efreet'] = @('-Bots', '1', '-Seconds', '90') # (P0-C1) Melchior's topics; ~55 s
+$Defaults['n3_friends_and_traders'] = @('-Bots', '1', '-Seconds', '130') # (P0-C1) the Sweaty Cyclops' and Marina's topics; ~90 s
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {

@@ -1,0 +1,13 @@
+Sources of this folder (P0-C1 Djinn factions + Friends and Traders, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcripts, copied unchanged (only the Markdown line-end spaces removed), from
+github.com/s2ward/tibia (main; last commit to data/npcs/text: 14c60a20962a3d95d2a15935b949c00fe91a998f, 2024-10-20):
+  data/npcs/text/Ab'Dendriel/A_Sweaty_Cyclops.txt   -> A_Sweaty_Cyclops.txt (blob 17505b1d)
+  data/npcs/text/Liberty_Bay/Meriana/Marina.txt     -> Marina.txt           (blob bbd874fe)
+
+Both were recorded by players who had finished the NPC's quest (the cyclops forges, Marina makes yarn and dates the
+djinn), so the quest steps are not in them: those come from TibiaWiki's spoilers (The Sweaty Cyclops Quest/Spoiler,
+revision 1063464 of 2024-06-06; The Mermaid Marina Quest/Spoiler, revision 435670 of 2012-04-28) and stay in each NPC's
+quest code. TibiaWiki's "A Sweaty Cyclops/Transcripts" (revision 1055363, 2024-03-11) has the same topics as CipSoft's.
+
+Same text as OTServBR ships (CipSoft's NPC text, plan section 6.5). Facts only from the wikis (CC BY-SA).

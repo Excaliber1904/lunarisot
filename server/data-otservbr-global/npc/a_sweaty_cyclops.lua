@@ -54,6 +54,12 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-C1 review M3): what he takes comes from the backpack first; only then a worn one (removeItem looks at
+-- the worn slots first, so it took an imbued helmet on the head before the spare in the bag)
+local function takeItem(player, itemId, count)
+	return player:removeItem(itemId, count, -1, true) or player:removeItem(itemId, count)
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -65,34 +71,75 @@ local function creatureSayCallback(npc, creature, type, message)
 	local msg = string.lower(message)
 	local isYes = (msg == "yes")
 
-	-- uth'lokr
-	if MsgContains(msg, "uth'lokr") then
-		local stor = player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops)
-
-		-- Step 1 - Deal with A Sweaty Cyclops
-		if stor < 1 then
-			npcHandler:say("Firy steel it is. Need green ones' breath to melt. Or red even better. Me can make from shield. Lil' one want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-			return true
-		end
-
-		-- Bast skirt delivery (storage == 1)
-		if stor == 1 then
-			npcHandler:say("Lil' one bring three bast skirts.", npc, creature)
-			npcHandler:setTopic(playerId, 4)
-			return true
-		end
-
-		-- Dragon shield Trade (storage == 2)
-		if stor == 2 then
-			npcHandler:say("Firy steel it is. Need green ones' breath to melt. Or red even better. Me can make from shield. Lil' one want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 6)
+	-- LunarisOT (P0-C1): The Sweaty Cyclops Quest (truth sheet deploy/quests/truth/the-sweaty-cyclops.md). Every metal of
+	-- his (CipSoft's transcript: Za'Ralator, Uth'Kean, Uth'Lokr, Uth'Prta) asks "Li'l one want to trade?"; a "yes" before
+	-- the favour asks for it (TibiaWiki's spoiler, after Uth'Lokr; only Uth'Lokr did that here), and the skirts are asked
+	-- for with "bast skirt" (TibiaWiki; there was no such keyword, so the wiki's way got no answer)
+	local stor = player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops)
+	local metals = {
+		{ word = "uth'lokr", topic = 6, text = "Firy steel it is. Need green ones' breath to melt. Or red even better. Me can make from shield. Li'l one want to trade?" },
+		{ word = "uth'kean", topic = 5, text = "Very noble. Shiny. Me like. But breaks so fast. Me can make from shiny armour. Li'l one want to trade?" },
+		{ word = "za'ralator", topic = 7, text = "Hellsteel is. Cursed and evil. Dangerous to work with. Me can make from evil helmet. Li'l one want to trade?" },
+		{ word = "uth'prta", topic = 8, text = "Good iron is. Me friends use it much for fight. Me can make from weapon. Li'l one want to trade?" },
+	}
+	for _, metal in ipairs(metals) do
+		if MsgContains(msg, metal.word) then
+			if stor == 1 then
+				-- the favour taken, the skirts not yet brought
+				npcHandler:say("Lil' one bring three bast skirts?", npc, creature)
+				npcHandler:setTopic(playerId, 4)
+			else
+				npcHandler:say(metal.text, npc, creature)
+				if stor == 2 then
+					npcHandler:setTopic(playerId, metal.topic) -- friends: this metal's trade
+				else
+					npcHandler:setTopic(playerId, 1) -- not yet: the favour first
+				end
+			end
 			return true
 		end
 	end
 
-	-- Yes Handlers (uth'lokr (bast skirts))
-	-- uth'lokr - Step 1
+	-- (whole words: the plural his own question uses counts too)
+	if (MsgContains(msg, "bast skirt") or MsgContains(msg, "bast skirts")) and stor == 1 then
+		npcHandler:say("Lil' one bring three bast skirts?", npc, creature)
+		npcHandler:setTopic(playerId, 4)
+		return true
+	end
+
+	-- the weapons he asks about (CipSoft's lines, s2ward transcript): left from the old Fire Sword quest, he takes none of
+	-- them (TibiaWiki "A Sweaty Cyclops": "he will not accept these items"). The question replaces the trade he asked
+	-- about before (review M2: "uth'kean", "dragon shield", "yes" took the crown armor); its "yes" ends it, silent (no
+	-- source records his line)
+	local weapons = {
+		{ "enchanted plate", "an enchanted plate armor" },
+		{ "sword of valor", "a sword of valor" },
+		{ "warlord sword", "a warlord sword" },
+		{ "dragon shield", "a dragon shield" },
+		{ "serpent sword", "a serpent sword" },
+		{ "bright sword", "a bright sword" },
+		{ "fire sword", "a fire sword" },
+	}
+	for _, weapon in ipairs(weapons) do
+		if MsgContains(msg, weapon[1]) then
+			npcHandler:say("Do li'l one want to trade " .. weapon[2] .. "?", npc, creature)
+			npcHandler:setTopic(playerId, 13)
+			return true
+		end
+	end
+	if isYes and npcHandler:getTopic(playerId) == 13 then
+		npcHandler:setTopic(playerId, 0)
+		return true
+	end
+
+	-- "no" to any of his questions (TibiaWiki's transcript)
+	if msg == "no" and (npcHandler:getTopic(playerId) >= 1 and npcHandler:getTopic(playerId) <= 9 or npcHandler:getTopic(playerId) == 13) then
+		npcHandler:say("Silly li'l one you are.", npc, creature)
+		npcHandler:setTopic(playerId, 0)
+		return true
+	end
+
+	-- the favour
 	if isYes and npcHandler:getTopic(playerId) == 1 then
 		npcHandler:say("Wait. Me work no cheap is. Do favour for me first, yes?", npc, creature)
 		npcHandler:setTopic(playerId, 2)
@@ -110,7 +157,7 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	-- bast skirts delivery
 	if isYes and npcHandler:getTopic(playerId) == 4 then
-		if player:removeItem(3560, 3) then
+		if takeItem(player, 3560, 3) then
 			npcHandler:say("Good good! Woman happy will be. Now me happy too and help you.", npc, creature)
 			player:setStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops, 2)
 			npcHandler:setTopic(playerId, 0)
@@ -122,74 +169,54 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	----------------------------------------------------------------------------
-	-- uth'kean (crown armor -> piece of royal stell)
-	if MsgContains(msg, "uth'kean") then
-		if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops) == 2 then
-			npcHandler:say("Very noble. Shiny. Me like. But breaks so fast. Me can make from shiny armour. Lil' one want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 5)
-			return true
-		end
-	end
-
+	-- the forging, once friends (the metal words above set the topic). A "yes" without the item ends the question too
+	-- (it stayed open, so a later "yes" to another of his questions made this trade: review M2; he says nothing, as
+	-- before: no source records his line)
+	-- uth'kean (crown armor -> piece of royal steel)
 	if isYes and npcHandler:getTopic(playerId) == 5 then
-		if player:removeItem(3381, 1) then
+		if takeItem(player, 3381, 1) then
 			npcHandler:say("Cling clang!", npc, creature)
 			player:addItem(5887, 1)
-			npcHandler:setTopic(playerId, 0)
 		end
+		npcHandler:setTopic(playerId, 0)
 		return true
 	end
 
 	-- uth'lokr (dragon shield -> piece of draconian steel)
 	if isYes and npcHandler:getTopic(playerId) == 6 then
-		if player:removeItem(3416, 1) then
+		if takeItem(player, 3416, 1) then
 			npcHandler:say("Cling clang!", npc, creature)
 			player:addItem(5889, 1)
-			npcHandler:setTopic(playerId, 0)
 		end
+		npcHandler:setTopic(playerId, 0)
 		return true
 	end
 
-	-- za'ralator (devil helmet -> piece of hell steal)
-	if MsgContains(msg, "za'ralator") then
-		if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops) == 2 then
-			npcHandler:say("Hellsteel is. Cursed and evil. Dangerous to work with. Me can make from evil helmet. Lil' one want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 7)
-			return true
-		end
-	end
-
+	-- za'ralator (devil helmet -> piece of hell steel)
 	if isYes and npcHandler:getTopic(playerId) == 7 then
-		if player:removeItem(3356, 1) then
+		if takeItem(player, 3356, 1) then
 			npcHandler:say("Cling clang!", npc, creature)
 			player:addItem(5888, 1)
-			npcHandler:setTopic(playerId, 0)
 		end
+		npcHandler:setTopic(playerId, 0)
 		return true
 	end
 
 	-- uth'prta (giant sword -> huge chunk of crude iron)
-	if MsgContains(msg, "uth'prta") then
-		if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops) == 2 then
-			npcHandler:say("Good iron is. Me friends use it much for fight. Me can make from weapon. Lil' one want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 8)
-			return true
-		end
-	end
-
 	if isYes and npcHandler:getTopic(playerId) == 8 then
-		if player:removeItem(3281, 1) then
+		if takeItem(player, 3281, 1) then
 			npcHandler:say("Cling clang!", npc, creature)
 			player:addItem(5892, 1)
-			npcHandler:setTopic(playerId, 0)
 		end
+		npcHandler:setTopic(playerId, 0)
 		return true
 	end
 
-	-- soul orb
-	if MsgContains(msg, "soul orb") then
-		if player:getStorageValue(Storage.Quest.U7_8.FriendsAndTraders.TheSweatyCyclops) == 2 then
-			npcHandler:say("Me can make nasty bolt from soul orbs. Trade all?", npc, creature)
+	-- soul orb -> 3 infernal bolts each (TibiaWiki: "Infernal Bolt", "Soul Orb", the quest's spoiler; this file gave 100,
+	-- sometimes 200, per orb). He wants room for the bolts and does not count the orbs he takes (2,900 oz for 1,000 orbs).
+	if MsgContains(msg, "soul orb") or MsgContains(msg, "soul orbs") then
+		if stor == 2 then
+			npcHandler:say("Uh. Me can make some nasty lil' bolt from soul orbs. Lil' one want to trade all?", npc, creature)
 			npcHandler:setTopic(playerId, 9)
 			return true
 		end
@@ -198,19 +225,16 @@ local function creatureSayCallback(npc, creature, type, message)
 	if isYes and npcHandler:getTopic(playerId) == 9 then
 		local count = player:getItemCount(5944)
 		if count > 0 then
-			player:removeItem(5944, count)
-
-			local total = 0
-			for i = 1, count do
-				if math.random(100) <= 1 then
-					total = total + 200
-				else
-					total = total + 100
-				end
+			local bolts = count * 3
+			-- room: his capacity rule (the weight per bolt times the bolts: ItemType:getWeight(count) reads a 16-bit
+			-- count), and a free slot in the bags for every stack of 100, so no bolt falls on the floor (review M1)
+			local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+			if player:getFreeCapacity() < ItemType(6528):getWeight() * bolts + ItemType(5944):getWeight() * count or not backpack or backpack:getEmptySlots(true) < math.ceil(bolts / 100) then
+				npcHandler:say("No can do. Make some room in your inventory first.", npc, creature)
+			elseif player:removeItem(5944, count) then
+				player:addItem(6528, bolts)
+				npcHandler:say("Cling clang!", npc, creature)
 			end
-
-			player:addItem(6528, total)
-			npcHandler:say("Cling clang!", npc, creature)
 		end
 		npcHandler:setTopic(playerId, 0)
 		return true
@@ -339,37 +363,56 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 end
 
-keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am smith." })
-keywordHandler:addKeyword({ "smith" }, StdModule.say, { npcHandler = npcHandler, text = "Working steel is my profession." })
-keywordHandler:addKeyword({ "steel" }, StdModule.say, { npcHandler = npcHandler, text = "Manny kinds of. Like {Mesh Kaha Rogh'}, {Za'Kalortith}, {Uth'Byth}, {Uth'Morc}, {Uth'Amon}, {Uth'Maer}, {Uth'Doon}, and {Zatragil}." })
-keywordHandler:addKeyword({ "zatragil" }, StdModule.say, { npcHandler = npcHandler, text = "Most ancients use dream silver for different stuff. Now ancients most gone. Most not know about." })
-keywordHandler:addKeyword({ "uth'doon" }, StdModule.say, { npcHandler = npcHandler, text = "It's high steel called. Only lil' lil' ones know how make." })
-keywordHandler:addKeyword({ "za'kalortith" }, StdModule.say, { npcHandler = npcHandler, text = "It's evil. Demon iron is. No good cyclops goes where you can find and need evil flame to melt." })
-keywordHandler:addKeyword({ "mesh kaha rogh" }, StdModule.say, { npcHandler = npcHandler, text = "Steel that is singing when forged. No one knows where find today." })
-keywordHandler:addKeyword({ "uth'byth" }, StdModule.say, { npcHandler = npcHandler, text = "Not good to make stuff off. Bad steel it is. But eating magic, so useful is." })
-keywordHandler:addKeyword({ "uth'maer" }, StdModule.say, { npcHandler = npcHandler, text = "Brightsteel is. Much art made with it. Sorcerers too lazy and afraid to enchant much." })
-keywordHandler:addKeyword({ "uth'amon" }, StdModule.say, { npcHandler = npcHandler, text = "Heartiron from heart of big old mountain, found very deep. Lil' lil ones fiercely defend. Not wanting to have it used for stuff but holy stuff." })
-keywordHandler:addKeyword({ "ab'dendriel" }, StdModule.say, { npcHandler = npcHandler, text = "Me parents live here before town was. Me not care about lil' ones." })
-keywordHandler:addKeyword({ "lil' lil'" }, StdModule.say, { npcHandler = npcHandler, text = "Lil' lil' ones are so fun. We often chat." })
-keywordHandler:addKeyword({ "tibia" }, StdModule.say, { npcHandler = npcHandler, text = "One day I'll go and look." })
-keywordHandler:addKeyword({ "teshial" }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand lil' ones and their business." })
-keywordHandler:addKeyword({ "cenath" }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand lil' ones and their business." })
-keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "I called Bencthyclthrtrprr by me people. Lil' ones me call Big Ben." })
-keywordHandler:addKeyword({ "god" }, StdModule.say, { npcHandler = npcHandler, text = "You shut up. Me not want to hear." })
-keywordHandler:addKeyword({ "fire sword" }, StdModule.say, { npcHandler = npcHandler, text = "Do lil' one want to trade a fire sword?" })
-keywordHandler:addKeyword({ "dragon shield" }, StdModule.say, { npcHandler = npcHandler, text = "Do lil' one want to trade a dragon shield?" })
-keywordHandler:addKeyword({ "sword of valor" }, StdModule.say, { npcHandler = npcHandler, text = "Do lil' one want to trade a sword of valor?" })
-keywordHandler:addKeyword({ "warlord sword" }, StdModule.say, { npcHandler = npcHandler, text = "Do lil' one want to trade a warlord sword?" })
-keywordHandler:addKeyword({ "minotaurs" }, StdModule.say, { npcHandler = npcHandler, text = "They were friend with me parents. Long before elves here, they often made visit. No longer come here." })
-keywordHandler:addKeyword({ "elves" }, StdModule.say, { npcHandler = npcHandler, text = "Me not fight them, they not fight me." })
-keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHandler, text = "Me wish I could make weapon like it." })
-keywordHandler:addKeyword({ "cyclops" }, StdModule.say, { npcHandler = npcHandler, text = "Me people not live here much. Most are far away." })
+-- LunarisOT (P0-C1): his topics, greeting and goodbye are CipSoft's now (the N3 block below, from his s2ward transcript):
+-- the old lines here swapped Uth'Amon and Uth'Maer and answered "steel" with the ancient steels
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
-npcHandler:setMessage(MESSAGE_GREET, "Hum Humm! Welcume lil' |PLAYERNAME|.")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye lil' one.")
-
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/friends_traders.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ab'Dendriel/A_Sweaty_Cyclops.txt; copy in deploy/n3/src/friends_traders): his topics, greeting and goodbye (P0-C1); the forging, the favour, melting and the amulet stay in his quest code
+keywordHandler:addKeyword({ "mesh kaha rogh", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Steel that is singing when forged. No one knows where find today." })
+keywordHandler:addKeyword({ "ancient steel", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Very old. Like Mesh Kaha Rogh, Za'Kalortith, Uth'Byth, Uth'Morc, Uth'Amon, Uth'Maer, Uth'Doon, and Zatragil." })
+keywordHandler:addKeyword({ "za'kalortith", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "It's evil. Demon iron is. No good cyclops goes where you can find and need evil flame to melt." })
+keywordHandler:addKeyword({ "ab'dendriel", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me parents live here before town was. Me not care about li'l ones." })
+keywordHandler:addKeyword({ "magic sword", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Silly li'l one you are." })
+keywordHandler:addKeyword({ "big old one", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Mountain in south. Li'l li'l ones living there." })
+keywordHandler:addKeyword({ "minotaurs", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "They were friend with me parents. Long before elves here, they often made visit. No longer come here." })
+keywordHandler:addKeyword({ "lil' lil'", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l li'l ones are so fun. We often chat." })
+keywordHandler:addKeyword({ "li'l li'l", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l li'l ones are so fun. We often chat." })
+keywordHandler:addKeyword({ "excalibug", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me wish I could make weapon like it." })
+keywordHandler:addKeyword({ "uth'byth", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Not good to make stuff off. Bad steel it is. But eating magic, so useful is." })
+keywordHandler:addKeyword({ "uth'morc", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l ones it thieves' steel call sometimes. It's dark and making not much noise." })
+keywordHandler:addKeyword({ "uth'amon", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Brightsteel is. Much art made with it. Sorcerers too lazy and afraid to enchant much." })
+keywordHandler:addKeyword({ "uth'maer", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Heartiron from heart of big old mountain, found very deep. Li'l li'l ones fiercely defend. Not wanting to have it used for stuff but holy stuff." })
+keywordHandler:addKeyword({ "uth'doon", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "It's high steel called. Only li'l li'l ones know how make." })
+keywordHandler:addKeyword({ "zatragil", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Most ancients use dream silver for different stuff. Now ancients most gone. Most not know about." })
+keywordHandler:addKeyword({ "minotaur", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "They were friend with me parents. Long before elves here, they often made visit. No longer come here." })
+keywordHandler:addKeyword({ "deraisim", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand li'l ones and their business." })
+keywordHandler:addKeyword({ "dwarves", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l li'l ones are so fun. We often chat." })
+keywordHandler:addKeyword({ "cyclops", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me people not live here much. Most are far away." })
+keywordHandler:addKeyword({ "teshial", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand li'l ones and their business." })
+keywordHandler:addKeyword({ "kuridai", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand li'l ones and their business." })
+keywordHandler:addKeyword({ "humans", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Always asking me for stuff they can't afford." })
+keywordHandler:addKeyword({ "dwarfs", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l li'l ones are so fun. We often chat." })
+keywordHandler:addKeyword({ "cenath", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Is one of elven family or such thing. Me not understand li'l ones and their business." })
+keywordHandler:addKeyword({ "smith", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Working steel is my profession." })
+keywordHandler:addKeyword({ "steel", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Many kinds of. Some I forge. But not ancient steel." })
+keywordHandler:addKeyword({ "forge", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me can forge equipment back to steel. Like Za'Ralator, Uth'Kean, Uth'Lokr, Uth'Prta." })
+keywordHandler:addKeyword({ "human", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Always asking me for stuff they can't afford." })
+keywordHandler:addKeyword({ "elves", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me not fight them, they not fight me." })
+keywordHandler:addKeyword({ "dwarf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Li'l li'l ones are so fun. We often chat." })
+keywordHandler:addKeyword({ "tibia", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "One day I'll go and look." })
+keywordHandler:addKeyword({ "here", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am smith." })
+keywordHandler:addKeyword({ "name", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I called Bencthyclthrtrprr by me people. Li'l ones me call Big Ben." })
+keywordHandler:addKeyword({ "orcs", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Silly ones. Not talk much. Always screaming and hitting." })
+keywordHandler:addKeyword({ "gods", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "You shut up. Me not want to hear." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am smith." })
+keywordHandler:addKeyword({ "orc", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Silly ones. Not talk much. Always screaming and hitting." })
+keywordHandler:addKeyword({ "elf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Me not fight them, they not fight me." })
+keywordHandler:addKeyword({ "god", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "You shut up. Me not want to hear." })
+npcHandler:setMessage(MESSAGE_GREET, "Hum Humm! Welcume here li'l |PLAYERNAME|.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye li'l one.")
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table
