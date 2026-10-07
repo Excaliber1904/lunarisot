@@ -3,7 +3,8 @@
 //   A-01  a token used twice by a thief (T0 -> T1 -> T2), then the owner's T0: the device ends (the thief's T2 too) and
 //         so do the account's game sessions, with the copied-token words
 //   X-02  the e-mail with an accent and the right password is refused (the database would match it to the real one)
-//   A-07  a web page's request (POST, text/plain, Origin, Sec-Fetch-Site) is refused before anything counts
+//   A-07  a web page's request (POST, text/plain, Sec-Fetch-Site) is refused before anything counts; the Lunaris
+//         Client's own request (its HTTP library adds an Origin of the server's own address) is answered
 //   A-02  a token login held at its session insert while Log Out Everywhere ends its device keeps no session (needs
 //         X-03's index on account_sessions.account_id, which the login server makes at its start)
 //   X-03  with that index, an open DELETE of one account's sessions holds up no other account's session insert; a
@@ -133,6 +134,13 @@ try {
 	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => 'a-guess'],
 		['Content-Type: text/plain;charset=UTF-8', 'Origin: https://evil.example', 'Sec-Fetch-Site: cross-site', 'Sec-Fetch-Mode: no-cors']);
 	check(($j['errorCode'] ?? 0) === 33, "A-07: a web page's request is refused before the password check (code " . ($j['errorCode'] ?? '-') . ', 3 = it reached the check)');
+	// ... and the Lunaris Client's own request, with the headers its HTTP library writes (IXHttpClient.cpp adds Accept,
+	// User-Agent and an Origin of the request's own address): the first A-07 build refused it, and every client login
+	// with it (rolled back 2026-10-07)
+	$origin = (string)preg_replace('~^(https?://[^/]+).*$~', '$1', $url);
+	$origin .= preg_match('~:\d+$~', $origin) ? '' : (str_starts_with($origin, 'https') ? ':443' : ':80');
+	[, $j] = post(['type' => 'cacheinfo'], ['Content-Type: application/json', 'Accept: */*', 'Connection: close', 'User-Agent: Mozilla/5.0', "Origin: $origin"]);
+	check(!isset($j['errorCode']) && isset($j['playersonline']), "A-07: the Lunaris Client's request (Origin $origin) is answered (" . (isset($j['errorCode']) ? 'code ' . $j['errorCode'] : 'players online ' . ($j['playersonline'] ?? '-')) . ')');
 
 	// A-02: a token login in flight while its device is ended (Log Out Everywhere) keeps no game session. A second
 	// connection holds the login's session insert (a lock on the account's range of account_sessions: it needs X-03's

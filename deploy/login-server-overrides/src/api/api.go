@@ -202,14 +202,17 @@ func requestLog() gin.HandlerFunc {
 // refuseWebPages (Astra review 04, A-07): only the game clients call this server, never a web page. But a browser lets
 // any site's script POST here without asking (a "simple" request: text/plain, no preflight), and gin reads the body
 // whatever its Content-Type, so a page a player visits could send failed logins through the player's own connection (ten
-// block it for 15 minutes) or use up the day's problem reports. A browser marks every such request with Origin and
-// Sec-Fetch-Site; neither game client sends either (the Standard Client's requests seen live, 2026-10-07: Qt's own
-// headers; the Lunaris Client's protocolhttp.cpp sets Accept, Connection, Content-Type and User-Agent only), so such a
-// request is refused before anything is counted (and before it uses the address's request allowance).
+// block it for 15 minutes) or use up the day's problem reports. A browser marks every request a page makes with
+// Sec-Fetch-Site (cross-site, same-site or same-origin; "none" only for the person's own navigation); neither game
+// client sends it (the Standard Client's requests seen live, 2026-10-07: Qt's own headers; the Lunaris Client's HTTP
+// library, IXWebSocket), so such a request is refused before anything is counted (and before it uses the address's
+// request allowance). Never Origin: IXWebSocket adds "Origin: <scheme>://<host>:<port>" of the request's own address to
+// every request (IXHttpClient.cpp:212-216), so the first build that refused Origin refused every Lunaris Client
+// request (rolled back within 10 minutes, 2026-10-07; browsers too old to send Sec-Fetch-Site are left: tracker).
 func refuseWebPages() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		site := strings.ToLower(strings.TrimSpace(c.GetHeader("Sec-Fetch-Site")))
-		if c.GetHeader("Origin") != "" || (site != "" && site != "none") {
+		if site != "" && site != "none" {
 			// (no address for a problem report, as requestLog: a report never keeps its sender, here a visitor's
 			// browser a page misused)
 			address := c.ClientIP()
