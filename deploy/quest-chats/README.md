@@ -38,6 +38,7 @@ is fine.
 | C3 | Build and test the Almanac | [C3-ALMANAC-BUILD.md](C3-ALMANAC-BUILD.md) | B | extra | heavy | 25-35 h |
 | S1 | The boss sprite pipeline (D-QC27) and Antirra Grayhound's look, research first (real bosses, other servers, the client's formats, the tools) | [S1-BOSS-SPRITES.md](S1-BOSS-SPRITES.md) | B | max | little | 12-20 h |
 | S1b | Antirra Grayhound's sprite: S1's phase 3 in a new chat (PixelLab), from the drafts to her card | [S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md) | B | extra | little | 6-10 h |
+| S1d | Antirra Grayhound's sprite to CipSoft's quality: a measured study of real bosses, routes tried on one frame (drawn in the projection instead of sheared, a pixel-art clean-up, PixelLab's tools, hand finishing), the enhanced frames, two art reviews (the owner, 2026-10-07: her outline looks more pixelated than the game's own sprites) | [S1D-ANTIRRA-QUALITY.md](S1D-ANTIRRA-QUALITY.md) | B | max | little (her install with S1c) | 8-14 h |
 | C4 | Build and test the Phase Regalia: 26 moon pieces (helmet, armor and legs per vocation, and every vocation's weapon types), their perks, and the drop, Antirra's rarest reward (plan `deploy/quests/phase-regalia.md`, approved, D84) | [C4-PHASE-REGALIA.md](C4-PHASE-REGALIA.md) | B | extra | medium | 20-30 h |
 | S2 | The Phase Regalia's 26 animated pictures in both clients and the server's item data (placeholders first, for C4; armor before weapons) | [S2-PHASE-REGALIA-ART.md](S2-PHASE-REGALIA-ART.md) | B | max | little | 30-40 h |
 | Lanes | The two quest lanes: one reusable kickoff per lane, each chat takes its lane's next batch | [LANES.md](LANES.md) | A | per batch | heavy | (the batches) |
@@ -336,6 +337,7 @@ the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
 | S1 | phases 1-2 done (2026-10-07: the research 19c27522; the pipeline `tools/boss-sprites` 41b5e48a with `deploy/BOSS-SPRITES.md`); phase 3, Antirra's sprite, in S1b ([S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md), started 2026-10-07) | 2026-10-07: 19c27522, 41b5e48a, 9ed5f8e0, cec11bbe |
 | S1b | steps 1-2 done for the owner's OK (2026-10-07 overnight: her sprite, Moon's Mark and card; two art reviews; D-S1.9 to D-S1.13 to confirm); step 3 prepared, not applied ([S1B-STEP3.md](S1B-STEP3.md)): it waits for the owner at the PC | 2026-10-07: ee3f0de8, 7c6161cd, 84e1bd89 |
 | S1c | Antirra Grayhound into the game: the owner's review, then S1b's prepared step 3, the check in both clients, the Standard Client login check | [S1C-ANTIRRA-INTO-GAME.md](S1C-ANTIRRA-INTO-GAME.md) | B | extra (max for the login check) | heavy | 3-5 h |
+| S1d | todo: prompt written 2026-10-07 by S1b at the owner's request (her quality; it agrees everything with S1c first) | |
 | C4 | doing: steps 1-3 done (2026-10-07: the numbers, the perks, the drop; three adversarial reviews); step 4 waits for S2's ids, step 6's part 2 for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d (tracker row "Findings (C4 Phase Regalia chat)") |
 | S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start) | |
 | M1 | todo | |
