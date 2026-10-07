@@ -84,7 +84,7 @@ Template:
 | L39 | 2026-10-07 | NPC lib, quests | A djinn's refusal still opened the talk: the NPC lib's greet ignores the callback's answer | Override that handler's greet; test lines sent at once after a refusal; memory | Closed (sweep: 19 upstream NPCs, finding (75)) |
 | L40 | 2026-10-07 | N3 dialogue, quests | An N3 topic's question stayed open and answered the quest's "yes" | Reset the keyword handler in the message callback; test topic then quest; memory | Closed (sweep: 2 of 6 N3 NPCs, both fixed; 30 upstream NPCs, finding (76)) |
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
-| L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
+| L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit 4bab5132, approved as they are, D-S1.16) |
 | L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
 | L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, fixed by client chat 3 in f3a6bcbf) |
 | L45 | 2026-10-07 | Quests, money | A buy-back took the item and paid nothing: `player:addMoney` adds only the coins that fit | Pay helpers credit the rest to the bank; a no-capacity test; QUALITY-STANDARDS line; memory | Open (sweep: finding (77)) |
@@ -95,6 +95,7 @@ Template:
 | L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings) |
 | L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
+| L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 
 ## The lessons
 
@@ -961,7 +962,7 @@ Template:
   - the commit of this lesson: `art lean` shears at 8x through an edge-aware scaler (EPX) and samples back at each
     pixel's centre (on 16 drawn shapes: 28.8 against 338.8 for shifting rows, never rougher; mutation check 67 of 67);
   - her frames: `make_frames.php` version 3 (the clean slant, the outline inside, the brief's four tones, the bone lit by
-    where it faces, hair locks, hand-painted faces), S1d's art commit.
+    where it faces, hair locks, hand-painted faces), S1d's art commit 4bab5132 (approved as they are, D-S1.16).
 - **Prevention:**
   - the check (the strongest kind): a direction rougher than 95% of CipSoft's drawn bosses on two or more measures warns;
   - the tool cannot do it the old way any more: its lean is the clean slant;
@@ -1248,3 +1249,32 @@ Template:
 - **Sweep:** every cmake file of the 22 ports and the 3 helper ports (recursive): only bext-di's licence, and openssl's
   Windows-only msys2 packages. vcpkg's own tools on Linux: patchelf and pkg-config from the system, CMake and Ninja
   from the list.
+
+### L53: A quality pass redrew an approved boss's face from an art review's notes, and the owner sent it back (2026-10-07, boss art)
+
+- **What happened:** S1d's task was to draw Antirra Grayhound's approved design (D-S1.11) to CipSoft's quality. The
+  first independent art review read her skull and ears as a mascot's, and S1d redrew the skull from the reviewer's
+  notes and built it into her frames. The owner's first look: "Why does she have that hump in her nose? Makes her face
+  look cartoony". S1d redrew the nose; the owner's second look sent the face back to the original: "I like the design
+  of the original, it's just it looked too low quality and cheap. Let's not deviate from that. Let's fix the face, I
+  like everything else." Two redraws and two of the owner's looks went to a face the owner had already chosen.
+- **Why it got through:** a process gap:
+  - the brief said to keep her design but not which parts are the design, and the art reviews judged her against
+    CipSoft's own sprites: their faults included shapes, and S1d took a shape change for a quality fix;
+  - nothing put a shape change before the owner, beside the original, before it went into the set.
+- **Fixed:** 4bab5132: the four heads are the original's with cleanup only (dark specks to the skull's shade, the mouth
+  one clean line, the eye sockets closed); the redrawn heads were set aside in S1d's scratch folder. The second art
+  review's face and texture redesigns were not taken. The owner approved the set as it is (D-S1.16).
+- **Prevention:**
+  - a rule in `deploy/BOSS-SPRITES.md` section 8: a quality pass changes how the approved shapes are drawn (the outline,
+    the slant, the tones, the light, stray pixels), never the shapes (the silhouette, the head and face, the
+    proportions, the parts). A shape change, even one a reviewer asks for, goes to the owner first, beside the approved
+    original at the same zoom;
+  - art reviewers are told which shapes are approved; a note on a shape comes back as a question for the owner;
+  - memory `keep-approved-design-fix-quality`;
+  - no check: the clean slant moves every edge pixel, so an outline compared with the approved set can't tell a new
+    shape from a redrawn one.
+- **Sweep:** the art passes made after an owner's approval: Antirra's Moon's Mark (not redrawn; only its hold,
+  220a0111) and her card (remade by its unchanged script from the approved frames); S2's Phase Regalia armor (its
+  detail pass went to the owner first, "Yes, go ahead", D-S2.5, and each set after it was approved or sent back by the
+  owner, D-S2.6). No other case.

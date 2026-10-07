@@ -365,10 +365,30 @@ finishing (D-S1.15).
      left; dark details (sockets, gaps) stay.
   5. **Large hair or fur:** locks along the slant (`maneLocks`), lit on their left edge, broken every few rows, not a
      flat mass or noise.
-  6. **Hand-finish the faces and the accents** of the standing views as text maps (`hand/<dir>-<part>.txt`); a
-     `<dir>-head*` map is carried into the walking frames where they match the standing frame.
-  7. **Then** `art check` with no warnings, the build, the renders beside real bosses, and two independent art reviews.
+  6. **Hand-finish the faces and the accents** of the standing views as text maps (`hand/<dir>-<part>.txt`; `..` erases
+     a pixel, `__` keeps it). Every map is carried into the walking frames at the offset where its part matches; a
+     rigid map (a hand on the staff, the book) is pasted whole.
+  7. **Seal each frame after the maps** (`dropSpecks`, `outlineInside`, `fillCracks`): no edge pixel without its
+     outline, no specks of 1-2 px (the glow and the glass excepted), no 1-px cracks between dark parts. A pass that
+     runs after the outline leaves the near-black pixels on the silhouette's edge alone: they are the outline, and
+     recolouring them (hair locks, robe folds) opened gaps in it.
+  8. **Then** `art check` with no warnings, the build, the renders beside real bosses, two independent art reviews told
+     which shapes are approved (below), and the owner.
 - **What did not work** (tried on her front frame, `SOURCES.txt` section 6): automatic noise removal erased her eyes and
   teeth; PixelLab's `correct_pixelart` left every pixel slightly off-palette; PixelLab's redraws from our frame
   (pixflux, init strength 180-300) gave the cleanest lines but drifted from her design; PixelLab's oblique view leans
   0.56-0.83 (tall bosses lean 0.35-0.5) and takes no reference picture.
+- **Keep the approved design** (the owner, 2026-10-07; lesson L53). A quality pass changes how the approved shapes are
+  drawn: the outline, the slant, the tones, the light, stray pixels. It never changes the shapes: the silhouette, the
+  head and face, the proportions, the parts. A shape change, even one an art reviewer asks for, goes to the owner first,
+  beside the approved original at the same zoom, before it goes into the set. Her face redrawn from the first review's
+  notes went back to the original on the owner's word: "I like the design of the original ... let's not deviate from
+  that."
+- **Walking frames** (her approved set, 4bab5132; `SOURCES.txt` section 7a):
+  - one vertical shift for all of a direction's frames: the standing feet on row 62 in every direction, a stepping foot
+    below it raised onto it;
+  - what is drawn per frame (hair locks, folds) follows the walk's bob, with offsets kept per direction and reset for
+    each one;
+  - a west view mirrored from the east one is mirrored along the slant (both lean up-left: x_w = C(y) - x_e, C growing
+    0.8 px a row downwards at a lean of 0.40), but small parts (a book, a hand) are written for each side: mirrored,
+    they come out skewed.
