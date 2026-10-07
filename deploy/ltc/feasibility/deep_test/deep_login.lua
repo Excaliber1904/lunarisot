@@ -630,3 +630,134 @@ T.addFor('login', function()
 	end, function() return signIns end, { 'character list is being loaded', 'Connecting to login server' }, 'login')
 end)
 
+-- 10. (client chat 2, 2026-10-07; the owner's part F) the sign-in 9 cancelled went to a port that never answers, and
+-- g_http runs one request at a time: before, it held the next sign-in until its 60 s limit. A password sign-in without
+-- Remember Me now ends at Cancel, so the next one, to the real login server, gets through at once
+T.addFor('login', function()
+	T.check(not part('rememberBox'):isChecked(), 'Remember Me was off for the sign-in step 9 cancelled')
+	T.act('click', T.middle(part('passwordField')), function() return keysIn('passwordField') end, 3, 'a click in the password field')
+end)
+T.addFor('login', function()
+	T.act('typesecret', 'good', function() return text('passwordField') == T.PASSWORD end, 6, 'the password typed again')
+end)
+T.addFor('login', function()
+	T.request('key', 'enter', function(ok)
+		local started = g_clock.millis()
+		T.waitFor(function() return S().showing('chars') end, 10, function(fast)
+			T.check(ok and fast, string.format('Enter: the next sign-in gets through at once, the character list in %.1f s (the cancelled one no longer holds it)',
+				(g_clock.millis() - started) / 1000))
+			if fast then
+				T.nextStep()
+				return
+			end
+			-- (without the change: it comes when the cancelled one runs out)
+			T.waitFor(function() return S().showing('chars') end, 70, function(late)
+				T.log(string.format('NOTE the character list came after %.1f s (%s)', (g_clock.millis() - started) / 1000, tostring(late)))
+				T.nextStep()
+			end)
+		end)
+	end)
+end)
+T.addFor('login', function()
+	T.act('click', T.middle(chars('logoutButton')), function() return S().showing('login') end, 10, 'the back arrow: the login screen again')
+end)
+
+-- 11. (part F; Astra 04's A-04) a sign-in with Remember Me is not ended by Cancel: it finishes in the background, to keep
+-- the device's token in step with the server's. If the player then unticks Remember Me (or forgets this device in
+-- Options), the token its late answer brings must not be kept, and must end on the server. The sign-in goes to the
+-- silent port; its late answer is handed to the client where the network's answers come in (HTTP.onPost), with a
+-- token made for this run. Everything is put back at the end (the address, every request to that port)
+local lateHost, lateToken = nil, nil
+local function requestsTo(url)
+	local ids = {}
+	for id, operation in pairs(HTTP.operations) do
+		if operation.url == url then
+			ids[#ids + 1] = id
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+T.addFor('login', function()
+	withSilentPort(function(port)
+		local window = rootWidget:getChildById('enterGame')
+		hostField = window and window:getChildById('serverHostTextEdit')
+		if not port or not hostField then
+			T.check(false, 'the late answer\'s sign-in is set up (port ' .. tostring(port) .. ')')
+			T.nextStep()
+			return
+		end
+		realHost = hostField:getText()
+		lateHost = 'http://127.0.0.1:' .. port .. '/login'
+		hostField:setText(lateHost)
+		T.act('click', T.middle(part('rememberBox')), function() return part('rememberBox'):isChecked() end, 3, 'a click ticks Remember Me on This Device')
+	end)
+end)
+-- (the sign-in of 10 had Remember Me off, so the client kept no e-mail: typed again, as in 9)
+T.addFor('login', function()
+	T.act('click', T.middle(part('emailField')), function() return keysIn('emailField') end, 3, 'a click in the e-mail field')
+end)
+T.addFor('login', function()
+	T.act('key', 'ctrl+a', function() return part('emailField'):hasSelection() or text('emailField') == '' end, 3, 'Ctrl+A in the e-mail field')
+end)
+T.addFor('login', function()
+	T.act('type', T.hex(T.EMAIL), function() return text('emailField') == T.EMAIL end, 5, 'the e-mail typed again')
+end)
+T.addFor('login', function()
+	T.act('key', 'tab', function() return keysIn('passwordField') end, 3, 'Tab: the password field')
+end)
+T.addFor('login', function()
+	T.act('typesecret', 'good', function() return text('passwordField') == T.PASSWORD end, 6, 'the password typed again')
+end)
+T.addFor('login', function()
+	T.request('key', 'enter', function(ok)
+		T.waitFor(function() return T.boxText(T.messageBox()):find('character list is being loaded', 1, true) ~= nil end, 5, function(connecting)
+			T.check(ok and connecting, 'Enter: a sign-in with Remember Me, still connecting (box: "' .. T.boxText(T.messageBox()) .. '")')
+			T.nextStep()
+		end)
+	end)
+end)
+T.addFor('login', function()
+	T.act('key', 'escape', function() return T.messageBox() == nil and S().showing('login') end, 5, 'Escape cancels it')
+end)
+T.addFor('login', function()
+	T.check(#requestsTo(lateHost) == 1, 'it goes on in the background after Cancel (' .. #requestsTo(lateHost) .. ' request)')
+	T.act('click', T.middle(part('rememberBox')), function() return not part('rememberBox'):isChecked() end, 3, 'a click unticks Remember Me: this computer forgets the device')
+end)
+T.addFor('login', function()
+	local ids = requestsTo(lateHost)
+	local digits = {}
+	for i = 1, 64 do
+		digits[i] = string.format('%x', math.random(0, 15))
+	end
+	lateToken = table.concat(digits)
+	-- (what the client sends meanwhile is recorded, then g_http.post is put back)
+	local posted, realPost = {}, g_http.post
+	g_http.post = function(url, body, ...)
+		posted[#posted + 1] = { url = url, body = tostring(body) }
+		return realPost(url, body, ...)
+	end
+	local answer = json.encode({ session = { sessionkey = 'deep-check' }, playdata = { worlds = {}, characters = {} }, remembertoken = lateToken })
+	local ok, err = pcall(HTTP.onPost, ids[#ids], lateHost, '', answer)
+	g_http.post = realPost
+	local ended = false
+	for _, p in ipairs(posted) do
+		ended = ended or (p.url == lateHost and p.body:find('forgettoken', 1, true) ~= nil and p.body:find(lateToken, 1, true) ~= nil)
+	end
+	T.check(ok and #ids == 1, 'the late answer reached that sign-in (' .. tostring(err) .. ')')
+	T.check(not EnterGame.hasRememberedDevice(lateHost), 'its token is not kept: the device stays forgotten')
+	T.check(ended, 'and the token ends on the server: a forgettoken request with it (' .. #posted .. ' request(s) sent)')
+	T.nextStep()
+end)
+T.addFor('login', function()
+	if lateHost and EnterGame.hasRememberedDevice(lateHost) then
+		EnterGame.forgetDevice(lateHost)
+	end
+	for _, id in ipairs(requestsTo(lateHost or '')) do
+		HTTP.cancel(id)
+	end
+	if hostField and realHost then
+		hostField:setText(realHost)
+	end
+	T.nextStep()
+end)

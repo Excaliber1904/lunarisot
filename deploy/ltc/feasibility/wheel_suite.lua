@@ -1776,6 +1776,83 @@ local function round5()
 			string.format('%s; %d gems, %d socketed; presets %s; the window opened again %s', d or 'every field the same', #w.gems, #w.socketed,
 				names == mem.relog.presets and 'the same' or names, tostring(shown))
 	end)
+	-- the Summary's vessel lines (the Quests finding (55); client chat 2, 2026-10-07): a vessel with a gem in the normal
+	-- colour, an empty one quiet. wheel_view.lua's "gem and nil or QUIET" made both quiet (L16)
+	check(233.8, 'r5_vessel_line_colours (55)', function()
+		if not (W().WheelView and W().WheelView.drawSummary and W().WheelTexts) then
+			return false, 'no WheelView.drawSummary'
+		end
+		pcall(W().WheelView.drawSummary)
+		-- the labels under the Summary's "Vessels" title, up to the next title; a line wraps over several labels
+		-- (WheelUI.wrap), so they are grouped by the label each line starts with: a domain's name and ": "
+		local title
+		local function find(widget)
+			if title then
+				return
+			end
+			if widget.getText and widget:getText() == 'Vessels' then
+				title = widget
+				return
+			end
+			for _, child in ipairs(widget:getChildren()) do
+				find(child)
+			end
+		end
+		find(wheelWindow() or rootWidget)
+		if not title then
+			return false, 'no "Vessels" title in the Summary'
+		end
+		local function isTitle(widget)
+			local c = widget:getColor()
+			return type(c) == 'table' and c.r == 0xf2 and c.g == 0xe2 and c.b == 0xb4
+		end
+		local function quiet(widget)
+			local c = widget:getColor()
+			return type(c) == 'table' and c.r == 0x9a and c.g == 0xa3 and c.b == 0xc0
+		end
+		local lines, after = {}, false
+		for _, widget in ipairs(title:getParent():getChildren()) do
+			if widget == title then
+				after = true
+			elseif after then
+				if isTitle(widget) then
+					break
+				end
+				local text = widget:getText()
+				local starts = false
+				for domain = 0, 3 do
+					if text:sub(1, #W().WheelTexts.DOMAINS[domain].name + 2) == W().WheelTexts.DOMAINS[domain].name .. ': ' then
+						starts = true
+					end
+				end
+				if starts or #lines == 0 then
+					lines[#lines + 1] = { text = text, labels = { widget } }
+				else
+					lines[#lines].text = lines[#lines].text .. ' ' .. text
+					table.insert(lines[#lines].labels, widget)
+				end
+			end
+		end
+		local withGem, empty, gemOk, emptyOk = 0, 0, true, true
+		for _, line in ipairs(lines) do
+			local hasGem = line.text:find(' mods work', 1, true) ~= nil
+			if hasGem then
+				withGem = withGem + 1
+			elseif line.text:find(', no gem', 1, true) then
+				empty = empty + 1
+			end
+			for _, label in ipairs(line.labels) do
+				if hasGem then
+					gemOk = gemOk and not quiet(label)
+				else
+					emptyOk = emptyOk and quiet(label)
+				end
+			end
+		end
+		gemOk, emptyOk = gemOk and withGem > 0, emptyOk and empty > 0
+		return #lines == 4 and gemOk and emptyOk, string.format('%d vessel lines (4 expected); %d with a gem, in the normal colour: %s; %d without one, quiet: %s',
+			#lines, withGem, tostring(gemOk), empty, tostring(emptyOk))
+	end)
 	-- the layouts at 1280x800 and 1020x644 (the wheel's two sizes) and the phones': the preview, with gems and presets
 	local function previewSet(set, from, mobile)
 		local steps = {

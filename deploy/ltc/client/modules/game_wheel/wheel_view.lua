@@ -811,7 +811,13 @@ local function summaryTotals(add)
 		else
 			text = text .. ", no gem"
 		end
-		add(text, gem and nil or QUIET)
+		-- (a vessel with a gem in the normal colour, an empty one quiet: "gem and nil or QUIET" was QUIET for both, L16;
+		-- the Quests finding (55), fixed by client chat 2, 2026-10-07)
+		if gem then
+			add(text)
+		else
+			add(text, QUIET)
+		end
 	end
 	local mods = V.activeMods(s)
 	local anyM = false

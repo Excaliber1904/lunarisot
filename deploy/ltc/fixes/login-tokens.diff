@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..462f357 100644
+index a7ed4f6..e0151d6 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,7 +79,7 @@ index a7ed4f6..462f357 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,151 @@ local function fitLunarisLogo()
+@@ -177,7 +172,153 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
@@ -210,8 +210,10 @@ index a7ed4f6..462f357 100644
 +    return operation
 +end
 +
-+-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options)
++-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options). Each
++-- forget is counted: a sign-in sent before it never keeps the token its late answer brings (keepDeviceToken)
 +function EnterGame.forgetDevice(host)
++    G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
 +    host = host or (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
 +    local device = getDevice(host)
 +    setDevice(host, nil, nil)
@@ -231,7 +233,7 @@ index a7ed4f6..462f357 100644
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +359,23 @@ function EnterGame.init()
+@@ -220,17 +361,23 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -261,7 +263,7 @@ index a7ed4f6..462f357 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +420,19 @@ function EnterGame.init()
+@@ -275,24 +422,19 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -294,7 +296,7 @@ index a7ed4f6..462f357 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +495,8 @@ end
+@@ -355,21 +497,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -318,7 +320,7 @@ index a7ed4f6..462f357 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -602,7 +729,7 @@ function EnterGame.setAccountName(account)
+@@ -602,7 +731,7 @@ function EnterGame.setAccountName(account)
      local decrypted = safeDecrypt(account or '')
      enterGame:getChildById('accountNameTextEdit'):setText(decrypted)
      enterGame:getChildById('accountNameTextEdit'):setCursorPos(-1)
@@ -327,7 +329,24 @@ index a7ed4f6..462f357 100644
  end
  
  function EnterGame.setPassword(password)
-@@ -685,36 +812,86 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -676,45 +805,110 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+     end
+ 
+     -- Show connecting message immediately
++    local request -- (this sign-in, made below; the box's Cancel reads it)
+     loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
+     connect(loadBox, {
+         onCancel = function(msgbox)
+             loadBox = nil
+             G.requestId = 0
++            -- Lunaris Client (client chat 2, 2026-10-07; the owner's choice): g_http runs one request at a time, so a
++            -- cancelled sign-in that got no answer held the next one for up to 60 s. A password sign-in without Remember
++            -- Me keeps nothing on this computer: it ends at once. With Remember Me, or with a remembered device's token,
++            -- it finishes in the background, to keep the device's token in step with the server's (keepDeviceToken)
++            if request and request.operation and request.usedPassword and not request.remember then
++                HTTP.cancel(request.operation)
++            end
+             EnterGame.show()
          end
      })
  
@@ -345,12 +364,13 @@ index a7ed4f6..462f357 100644
 +    -- never retried over plain HTTP: OTClient's C++ LoginHttp turned the certificate checks off and sent the e-mail and
 +    -- password again over plain HTTP whenever the first try failed. The password leaves memory once it is sent.
 +    G.requestId = (tonumber(G.requestId) or 0) + 1
-+    local request = {
++    request = {
 +        id = G.requestId,
 +        host = G.host,
 +        account = G.account,
 +        remember = G.rememberDevice == true,
-+        usedPassword = G.loginToken == nil
++        usedPassword = G.loginToken == nil,
++        forgetCount = tonumber(G.forgetCount) or 0
 +    }
 +    -- (client: the login server then adds the character list's own block, "lunaris": the account's VIP end and the
 +    -- characters with a daily reward to collect; the Standard Client never asks, and its answer stays CipSoft's)
@@ -363,7 +383,7 @@ index a7ed4f6..462f357 100644
 +    end
 +    G.password = nil
 +    G.loginToken = nil
-+    postJson(G.host, body, function(data, err)
++    request.operation = postJson(G.host, body, function(data, err)
 +        EnterGame.onHttpLogin(request, data, err)
 +    end)
 +end
@@ -376,6 +396,12 @@ index a7ed4f6..462f357 100644
 +    end
 +    local old = getDevice(request.host)
 +    if request.remember and type(data.remembertoken) == 'string' then
++        -- this device was forgotten after the sign-in left (the box unticked, or Options > Forget This Device): the token
++        -- its answer brings is not kept, and ends on the server too (Astra 04's A-04; client chat 2, 2026-10-07)
++        if (tonumber(G.forgetCount) or 0) ~= (request.forgetCount or 0) then
++            postJson(request.host, { type = 'forgettoken', token = data.remembertoken }, function() end)
++            return
++        end
 +        -- a login with the password while another token was kept: that one ends on the server
 +        if old and request.usedPassword and old.token ~= data.remembertoken then
 +            postJson(request.host, { type = 'forgettoken', token = old.token }, function() end)
@@ -437,7 +463,7 @@ index a7ed4f6..462f357 100644
  end
  
  function printTable(t)
-@@ -829,6 +1006,30 @@ function EnterGame.doLogin()
+@@ -829,6 +1023,30 @@ function EnterGame.doLogin()
          return
      end
  
@@ -468,7 +494,7 @@ index a7ed4f6..462f357 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1161,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1178,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -486,7 +512,7 @@ index a7ed4f6..462f357 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1185,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1202,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then
