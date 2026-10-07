@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -202,17 +204,20 @@ func requestLog() gin.HandlerFunc {
 // refuseWebPages (Astra review 04, A-07): only the game clients call this server, never a web page. But a browser lets
 // any site's script POST here without asking (a "simple" request: text/plain, no preflight), and gin reads the body
 // whatever its Content-Type, so a page a player visits could send failed logins through the player's own connection (ten
-// block it for 15 minutes) or use up the day's problem reports. A browser marks every request a page makes with
-// Sec-Fetch-Site (cross-site, same-site or same-origin; "none" only for the person's own navigation); neither game
-// client sends it (the Standard Client's requests seen live, 2026-10-07: Qt's own headers; the Lunaris Client's HTTP
-// library, IXWebSocket), so such a request is refused before anything is counted (and before it uses the address's
-// request allowance). Never Origin: IXWebSocket adds "Origin: <scheme>://<host>:<port>" of the request's own address to
-// every request (IXHttpClient.cpp:212-216), so the first build that refused Origin refused every Lunaris Client
-// request (rolled back within 10 minutes, 2026-10-07; browsers too old to send Sec-Fetch-Site are left: tracker).
+// block it for 15 minutes) or use up the day's problem reports. Such a request is refused before anything is counted
+// (and before it uses the address's request allowance) when:
+//   - its Sec-Fetch-Site is not "none": a current browser marks every request a page makes with it (cross-site,
+//     same-site or same-origin), to an https or loopback address; neither game client sends it;
+//   - or its Origin is another host than the request's own, or "null": what an older browser (or any browser over
+//     plain HTTP) sends with a page's POST. Not any Origin: the Lunaris Client's HTTP library, IXWebSocket, adds
+//     "Origin: <scheme>://<host>:<port>" of the address it calls to every request (IXHttpClient.cpp:212-216), the
+//     same host nginx passes on (Host $host); the first build refused any Origin, and with it every Lunaris Client
+//     request (rolled back within 10 minutes, 2026-10-07). The Standard Client (its requests seen live, 2026-10-07:
+//     Qt's own headers) and our PHP clients send neither header.
 func refuseWebPages() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		site := strings.ToLower(strings.TrimSpace(c.GetHeader("Sec-Fetch-Site")))
-		if site != "" && site != "none" {
+		if (site != "" && site != "none") || !originIsThisHost(c.GetHeader("Origin"), c.Request.Host) {
 			// (no address for a problem report, as requestLog: a report never keeps its sender, here a visitor's
 			// browser a page misused)
 			address := c.ClientIP()
@@ -225,6 +230,25 @@ func refuseWebPages() gin.HandlerFunc {
 		}
 		c.Next()
 	}
+}
+
+// originIsThisHost: no Origin, or one whose host name is the request's own (ports and case aside); "null" and anything
+// that is not scheme://host[:port] are not (LunarisOT, Astra review 04, A-07)
+func originIsThisHost(origin, host string) bool {
+	origin = strings.TrimSpace(origin)
+	if origin == "" {
+		return true
+	}
+	parsed, err := url.Parse(origin)
+	if err != nil || parsed.Hostname() == "" {
+		return false
+	}
+	name := host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		name = h
+	}
+	name = strings.Trim(name, "[]")
+	return name != "" && strings.EqualFold(parsed.Hostname(), name)
 }
 
 // safePath keeps letters, digits and / . - _ of a path, cut at 64

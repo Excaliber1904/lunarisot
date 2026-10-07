@@ -142,6 +142,9 @@ try {
 	$origin .= preg_match('~:\d+$~', $origin) ? '' : (str_starts_with($origin, 'https') ? ':443' : ':80');
 	[, $j] = post(['type' => 'cacheinfo'], ['Content-Type: application/json', 'Accept: */*', 'Connection: close', 'User-Agent: Mozilla/5.0', "Origin: $origin"]);
 	check(!isset($j['errorCode']) && isset($j['playersonline']), "A-07: the Lunaris Client's request (Origin $origin) is answered (" . (isset($j['errorCode']) ? 'code ' . $j['errorCode'] : 'players online ' . ($j['playersonline'] ?? '-')) . ')');
+	// ... and an older browser's (no Sec-Fetch-Site, only the page's Origin) is refused too
+	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => 'a-guess'], ['Content-Type: text/plain;charset=UTF-8', 'Origin: https://evil.example']);
+	check(($j['errorCode'] ?? 0) === 33, "A-07: an older browser's request (another site's Origin, no Sec-Fetch-Site) is refused too (code " . ($j['errorCode'] ?? '-') . ')');
 
 	// A-02: a token login in flight while its device is ended (Log Out Everywhere) keeps no game session. A second
 	// connection holds the login's session insert (a lock on the account's range of account_sessions: it needs X-03's
