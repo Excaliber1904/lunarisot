@@ -6,7 +6,8 @@ package main
 //            k 0.7 (about 35 degrees, as the citizen, necromancer and werelion sprites measure)
 //   outline  CipSoft's 1-pixel outline around the outside of the shape (near-black by default)
 //   palette  every drawn pixel to the nearest colour of a palette picture (a locked palette for every frame)
-//   check    a frame folder against the rules: size, pixel kinds, colours, outline, light, lean, size drift
+//   check    a frame folder against the rules: size, pixel kinds, colours, outline, light, lean, size drift, and
+//            (S1d, art_quality.go) how cleanly each direction is drawn
 
 import (
 	"fmt"
@@ -240,7 +241,8 @@ func checkFrames(dir string) ([]string, int, error) {
 		lines = append(lines, fmt.Sprintf("all frames: %d colours, height %d-%d px", len(all), minH, maxH))
 	}
 	ol, ow := outfitChecks(imgs)
-	return append(lines, ol...), warn + ow, nil
+	ql, qw := qualityChecks(imgs) // S1d: how cleanly each direction is drawn, against CipSoft's drawn bosses
+	return append(append(lines, ol...), ql...), warn + ow + qw, nil
 }
 
 var outfitFrameName = regexp.MustCompile(`^(idle|walk)-([nesw])-(\d+)\.png$`)

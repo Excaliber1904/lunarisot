@@ -180,7 +180,8 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 | `recover [-client client]` | after an install or uninstall cut off by a crash or a power cut: every file back as it was before that run |
 | `diff <a> <b>` | two appearances files, record by record |
 | `render -assets "<build>;client\assets" -kind -id -out` | every frame on the binding circle's floors, a scene with a citizen for scale, GIFs |
-| `art lean / outline / palette / check` | the clean-up helpers of step 4; `check` also reports an outfit's base, mass and walk steps per direction and warns when the base reaches into the next square, a direction shrinks under 80% or the walk pauses or lurches (S1b, lesson L37) |
+| `art lean / outline / palette / check` | the clean-up helpers of step 4; `check` also reports an outfit's base, mass and walk steps per direction and warns when the base reaches into the next square, a direction shrinks under 80% or the walk pauses or lurches (S1b, lesson L37), and how cleanly each direction is drawn (S1d, section 8) |
+| `art quality [-frames <folder>] [-outfits <ids>] [-csv <file>]` | the quality measures of section 8 per direction, standing and walking: for our frames, or for CipSoft's outfits read from `client\assets` (the reference set, measured only) |
 
 - **What install does, in order:**
   1. refuses a test build without `-allow-test`, takes the lock `assets\lunaris-install.lock` (one install, uninstall
@@ -209,11 +210,12 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   above). They cover the sheet format (the alpha-0 rule included), byte-exact fixtures from CipSoft's own records,
   the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
   rollback above (with real write failures part-way, from read-only files), the source checks, and `art check`'s
-  outfit checks (`art_test.go`, S1b). Run them after any change to the tool (54 tests on 2026-10-07).
+  outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d). Run them after any change
+  to the tool (54 tests on 2026-10-07, 60 since S1d).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
   purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
-  art check's four (S1b); five tests passed for the wrong reason before they were tightened). Run it after changing a
-  check or its test.
+  art check's four (S1b), then 63 of 63 with the quality measures (S1d); five tests passed for the wrong reason before
+  they were tightened). Run it after changing a check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).
@@ -281,3 +283,40 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
     `.../mcp/characters/<id>/download`) work as references and downloads: no large base64 in a tool call (it hit the
     output limit once). The account is shared with Codex: count your runs, not the balance.
   - `make_frames.php` in her drafts does the whole clean-up and is the template for the next boss.
+
+## 8. The quality standard: drawn like CipSoft's own (S1d, 2026-10-07)
+
+The owner found Antirra's outline "more pixelated" than the game's own sprites. Measured against 51 of CipSoft's
+outlined, drawn bosses (`deploy/content-research/S1-boss-research.md` section 10), her front and back were outside their
+range on five silhouette measures, and our own clean-up caused it: the drafts were inside the range until S1b's lean
+shifted finished pixel rows and an outline was added around every bump. The owner chose the clean slant plus hand
+finishing (D-S1.15).
+
+- **The check:** `art check` measures each direction's standing and walking frames (`tools/boss-sprites/art_quality.go`):
+  - zigzag (a ragged 1-px edge), sharp outline turns, 1-px spike tips, 1-px notches, 1-px thin parts, stray noise pixels,
+    doubled outline corners;
+  - the limits are the 95th percentile of CipSoft's drawn bosses. One measure over is a note (22% of their own
+    directions pass one: spiky crowns, fur); two or more in one direction is a warning (10% of theirs: Shadowpelt, the
+    Ancient Spawn of Morgathla, the Dread Maiden). A new boss should have none;
+  - `art quality -frames <folder>` prints the numbers; `art quality -outfits <ids>` measures real outfits the same way.
+- **The route for the next boss** (`deploy/assets/drafts/antirra-grayhound/make_frames.php` version 3, every step a
+  function you can reuse):
+  1. **Give the lean before the pixels are final.** Never shift finished pixel rows (S1b's `art lean` on a finished
+     frame doubled the ragged edge). The clean slant (`shearClean`): an edge-aware 8x upscale (EPX three times), the
+     shear at that resolution, each pixel sampled back at its centre (the RotSprite method). Pick one sub-pixel offset
+     per direction by the silhouette's roughness, and use it for all of that direction's frames.
+  2. **Complete the outline inside the silhouette** (`outlineInside`): a light edge pixel of a part 3 px or wider turns
+     near-black itself; a part 1-2 px wide (a staff) keeps its colour and gets the outline on its open sides. Never add
+     near-black outside every edge pixel.
+  3. **Fewer, clearer tones per material** (`posterize`): the brief's own ramp steps (four), not mixes between them.
+  4. **Light hard materials by where they face** (`reshadeBone`): flat lit, middle and shadow tones, light from the top
+     left; dark details (sockets, gaps) stay.
+  5. **Large hair or fur:** locks along the slant (`maneLocks`), lit on their left edge, broken every few rows, not a
+     flat mass or noise.
+  6. **Hand-finish the faces and the accents** of the standing views as text maps (`hand/<dir>-<part>.txt`); a
+     `<dir>-head*` map is carried into the walking frames where they match the standing frame.
+  7. **Then** `art check` with no warnings, the build, the renders beside real bosses, and two independent art reviews.
+- **What did not work** (tried on her front frame, `SOURCES.txt` section 6): automatic noise removal erased her eyes and
+  teeth; PixelLab's `correct_pixelart` left every pixel slightly off-palette; PixelLab's redraws from our frame
+  (pixflux, init strength 180-300) gave the cleanest lines but drifted from her design; PixelLab's oblique view leans
+  0.56-0.83 (tall bosses lean 0.35-0.5) and takes no reference picture.

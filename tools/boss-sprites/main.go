@@ -23,6 +23,7 @@
 //	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
 //	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-color 040404] [-palette <png>]
 //	art check <frames folder>
+//	art quality [-frames <folder>[,<folder>...]] [-outfits <id>[,<id>...]] [-assets client\assets] [-csv <file>]
 package main
 
 import (
@@ -309,9 +310,63 @@ func main() {
 		}
 	case "art":
 		if len(args) < 1 {
-			die("art lean|outline|palette|check ...")
+			die("art lean|outline|palette|check|quality ...")
 		}
 		sub := args[0]
+		if sub == "quality" {
+			// S1d: our frames and real outfits measured the same way (art_quality.go); warnings against CipSoft's range
+			fs := flag.NewFlagSet("art quality", flag.ExitOnError)
+			frames := fs.String("frames", "", "our frame folders, comma-separated")
+			outfits := fs.String("outfits", "", "real outfits to measure (the reference), comma-separated ids")
+			dirs := fs.String("assets", filepath.Join("client", "assets"), "asset folders for -outfits, ';'-separated")
+			csvOut := fs.String("csv", "", "every frame's numbers into this CSV file")
+			parse(fs, args[1:])
+			if *frames == "" && *outfits == "" {
+				die("art quality needs -frames or -outfits")
+			}
+			var all []qualityFrame
+			for _, d := range splitList(*frames) {
+				fr, err := qualityOfFolder(d)
+				if err != nil {
+					die("%v", err)
+				}
+				all = append(all, fr...)
+			}
+			if *outfits != "" {
+				a, err := openAssets(splitList(*dirs))
+				if err != nil {
+					die("%v", err)
+				}
+				for _, s := range splitList(*outfits) {
+					id, err := strconv.Atoi(s)
+					if err != nil {
+						die("an outfit id is a number, not %q", s)
+					}
+					fr, err := qualityOfOutfit(a, id)
+					if err != nil {
+						die("%v", err)
+					}
+					all = append(all, fr...)
+				}
+			}
+			if *csvOut != "" {
+				var b strings.Builder
+				b.WriteString(qualityCSVHeader + "\n")
+				for _, f := range all {
+					b.WriteString(f.csv() + "\n")
+				}
+				if err := os.WriteFile(*csvOut, []byte(b.String()), 0o644); err != nil {
+					die("%v", err)
+				}
+				fmt.Println("written", *csvOut)
+			}
+			lines, warn := qualityReport(all)
+			for _, l := range lines {
+				fmt.Println(l)
+			}
+			fmt.Printf("%d warnings\n", warn)
+			return
+		}
 		if sub == "check" {
 			if len(args) != 2 {
 				die("art check <frames folder>")

@@ -94,7 +94,21 @@ $M = [
   ['the base stands on its own square', 'art.go', "if d.big && d.bx1 >= 0 && d.bx0 <= 30 {", "if false && d.big && d.bx1 >= 0 && d.bx0 <= 30 {", 'TestOutfitChecksWarnABaseInTheNextSquare'],
   ['one size in every direction', 'art.go', "if len(dirs) > 1 && maxMean > 0 && minMean*5 < maxMean*4 {", "if false && len(dirs) > 1 && maxMean > 0 && minMean*5 < maxMean*4 {", 'TestOutfitChecksWarnADirectionThatShrinks'],
   ['an even walk', 'art.go', "if lo < 10 || hi > 3*lo {", "if false && (lo < 10 || hi > 3*lo) {", 'TestOutfitChecksWarnAWalkThatPauses'],
-  ['checkFrames reports the outfit checks', 'art.go', "\tol, ow := outfitChecks(imgs)\n\treturn append(lines, ol...), warn + ow, nil", "\t_ = imgs\n\treturn lines, warn, nil", 'TestCheckFramesReportsTheOutfitChecks'],
+  ['checkFrames reports the outfit checks', 'art.go', "\tol, ow := outfitChecks(imgs)\n\tql, qw := qualityChecks(imgs) // S1d: how cleanly each direction is drawn, against CipSoft's drawn bosses\n\treturn append(append(lines, ol...), ql...), warn + ow + qw, nil", "\tql, qw := qualityChecks(imgs)\n\treturn append(lines, ql...), warn + qw, nil", 'TestCheckFramesReportsTheOutfitChecks'],
+  // art quality: how cleanly each direction is drawn, against CipSoft's drawn bosses (S1d)
+  ['zigzag counts reversing row steps', 'art_quality.go', 'if have && s != 0 && prev != 0 && (s > 0) != (prev > 0) {', 'if have && s != 0 && prev != 0 && (s > 0) == (prev > 0) {', 'TestQualityMeasuresExact'],
+  ['turns are 90 degrees or more', 'art_quality.go', 'if t >= 2 || t <= -2 {', 'if t >= 3 || t <= -3 {', 'TestQualityMeasuresExact'],
+  ['the contour of every part of 12 px or more', 'art_quality.go', 'if sizes[id] >= 12 {', 'if sizes[id] >= 100000 {', 'TestQualityMeasuresExact'],
+  ['a tip has one drawn neighbour', 'art_quality.go', 'if nb4 == 1 {', 'if nb4 == 0 {', 'TestQualityMeasuresExact'],
+  ['a notch has 3 or 4 drawn neighbours', 'art_quality.go', 'if n >= 3 {', 'if n >= 4 {', 'TestQualityMeasuresExact'],
+  ['a thin pixel has both sides empty', 'art_quality.go', 'if (!g.op(x-1, y) && !g.op(x+1, y)) || (!g.op(x, y-1) && !g.op(x, y+1)) {', 'if false && ((!g.op(x-1, y) && !g.op(x+1, y)) || (!g.op(x, y-1) && !g.op(x, y+1))) {', 'TestQualityMeasuresExact'],
+  ['noise is 30 or more apart', 'art_quality.go', 'math.Abs(lum(c)-sum/8) >= 30', 'math.Abs(lum(c)-sum/8) >= 300', 'TestQualityMeasuresExact'],
+  ['a doubled corner is a 2 x 2 of outline', 'art_quality.go', 'if g.outline(ax, ay) && g.outline(ax+1, ay) && g.outline(ax, ay+1) && g.outline(ax+1, ay+1) {', 'if false && g.outline(ax, ay) && g.outline(ax+1, ay) && g.outline(ax, ay+1) && g.outline(ax+1, ay+1) {', 'TestQualityMeasuresExact'],
+  ['two limits passed warn', 'art_quality.go', 'case len(over) >= 2:', 'case len(over) >= 3:', 'TestQualityVerdict|TestQualityRaggedFigureWarns'],
+  ['one limit passed is only a note', 'art_quality.go', 'one alone is common)", false', 'one alone is common)", true', 'TestQualityVerdict'],
+  ['the limits as measured from CipSoft', 'art_quality.go', '{"zigzag", 11, func(q quality) float64 { return q.zigzag },', '{"zigzag", 12, func(q quality) float64 { return q.zigzag },', 'TestQualityLimits'],
+  ['a limit is passed only above it', 'art_quality.go', 'if v := l.value(q); v > l.limit {', 'if v := l.value(q); v >= l.limit {', 'TestQualityLimits'],
+  ['art check reports the quality', 'art.go', 'ql, qw := qualityChecks(imgs)', 'ql, qw := []string(nil), 0', 'TestCheckFramesReportsQuality'],
 ];
 
 $bad = 0;

@@ -383,3 +383,39 @@ Left for phase 2, once the route is chosen:
 - The proof: the Go prototype `assetproto` wrote the files. Checked by a PHP protobuf walk, the outfit renderer, a
   Lunaris Client copy (`login-shot.ps1` with a Lua probe) and a Standard Client copy (a local stand-in web service
   answering its boosted-creature request).
+
+## 10. How cleanly CipSoft draws: the quality study (S1d, 2026-10-07)
+
+Added by the S1d chat (`deploy/quest-chats/S1D-ANTIRRA-QUALITY.md`) after the owner found Antirra's outline "more
+pixelated" than the game's own sprites. Measured with `boss-sprites art quality` (`tools/boss-sprites/art_quality.go`),
+CipSoft's sprites read from our 15.11 client and only measured.
+
+- **The reference set:** of the 181 looks the datapack's bosses use, the 51 that are outlined like hers (85% or more of
+  the outer edge near-black), drawn (200 colours a frame or fewer: no rendered sprites) and 40 px or taller: outfits 12,
+  34, 84, 85, 86, 89, 90, 99, 116, 205, 229, 231, 239, 358, 361, 398, 413, 444, 445, 446, 563, 570, 591, 611, 731, 928,
+  940, 947, 984, 1040, 1046, 1047, 1055, 1120, 1121, 1143, 1268, 1272, 1276, 1277, 1278, 1303, 1306, 1307, 1337, 1413,
+  1591, 1600, 1666, 1668, 1765. Every direction, standing and walking.
+- **Their spread** (each direction's standing frames averaged; 204 directions; the walking frames give nearly the same):
+
+  | Measure | 10th pct. | Median | 90th | 95th (the limit) | Antirra S1b set: N / E / S / W |
+  |---|---|---|---|---|---|
+  | Zigzag: % of row steps of the silhouette that reverse (a ragged 1-px edge) | 1.2 | 5.1 | 10.0 | 11.2 | **16.7** / 9.8 / **17.2** / 8.0 |
+  | Sharp outline turns per 100 contour steps | 4.2 | 8.8 | 12.6 | 14.6 | 14.5 / 13.7 / **17.9** / 12.1 |
+  | 1-px spike tips per 100 edge pixels | 0.0 | 1.2 | 5.1 | 5.6 | **8.8** / 4.8 / **6.3** / 4.5 |
+  | 1-px notches per 100 edge pixels | 3.1 | 5.4 | 8.3 | 9.5 | **13.2** / 6.1 / **10.8** / 5.4 |
+  | 1-px thin parts, % | 0.0 | 0.2 | 1.0 | 1.6 | **1.8** / 0.9 / 1.2 / 0.9 |
+  | Stray noise pixels (unlike all 8 neighbours, 30+ apart), % | 1.3 | 3.8 | 9.3 | 10.9 | 3.7 / 6.8 / 9.0 / 6.4 |
+  | Doubled outline corners, % of the outline | 0.0 | 0.0 | 0.0 | 0.2 | **1.6** / 0 / 0 / 0 |
+  | Contrast (mean brightness step between neighbours; follows the design) | 23.3 | 36.1 | 53.7 | 58.3 | 33.3 / 41.6 / 47.9 / 40.7 |
+
+- **The cause, stage by stage** (her front draft through S1b's `make_frames.php` version 2): zigzag 9.8 in the upright
+  PixelLab draft (the lich's front: 10.0), 12.5 after the lean (finished pixel rows shifted), 18.1 after near-black was
+  added outside every light edge pixel; without the lean the same outline step gave 11.2. Her back: 8.0 in the draft,
+  17.9 from the lean alone. The drafts were inside CipSoft's range; our clean-up took them out. Not the cause: her
+  outline's thickness and colour (no more elbows or doubled corners than CipSoft's on the front).
+- **What fixed it** (`deploy/assets/drafts/antirra-grayhound/make_frames.php` version 3): the lean given before the pixels
+  are final (an edge-aware 8x upscale, a sub-pixel shear, sampled back: the front's zigzag 5.4, turns 9.0, tips 2.3,
+  notches 6.9, thin 0.5), the outline completed inside the silhouette, then the clean-up and hand finishing of
+  `deploy/BOSS-SPRITES.md` section 8.
+- **Repeat it:** `boss-sprites art quality -outfits <the ids above> -csv <file>` for the reference, `art quality
+  -frames <folder>` for ours; `art check` warns where a direction passes two or more limits.
