@@ -1,0 +1,152 @@
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index c9d3fe8..b9335c7 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -31,6 +31,12 @@ void KVStore::set(const std::string &key, const std::initializer_list<std::pair<
+ }
+ 
+ void KVStore::set(const std::string &key, const ValueWrapper &value) {
++	// LunarisOT (k01): a key the database can't hold never goes in, set or removed (KV::remove sets a deleted value):
++	// every save that wrote it would fail
++	if (!isStorableKey(key)) {
++		logRefusedKey(key);
++		return;
++	}
+ 	{
+ 		std::scoped_lock lock(mutex_);
+ 		setLocked(key, value);
+@@ -38,6 +44,68 @@ void KVStore::set(const std::string &key, const ValueWrapper &value) {
+ 	processEvictions();
+ }
+ 
++std::optional<size_t> KVStore::keyCharacters(std::string_view key) {
++	size_t characters = 0;
++	size_t i = 0;
++	while (i < key.size()) {
++		const auto lead = static_cast<unsigned char>(key[i]);
++		size_t length = 0;
++		if (lead < 0x80) {
++			length = 1;
++		} else if (lead >= 0xC2 && lead <= 0xDF) {
++			length = 2;
++		} else if (lead >= 0xE0 && lead <= 0xEF) {
++			length = 3;
++		} else {
++			// a continuation byte, an overlong lead (C0, C1), a 4-byte lead (utf8mb3 has none) or no UTF-8 at all
++			return std::nullopt;
++		}
++		if (i + length > key.size()) {
++			return std::nullopt;
++		}
++		for (size_t next = i + 1; next < i + length; ++next) {
++			if ((static_cast<unsigned char>(key[next]) & 0xC0) != 0x80) {
++				return std::nullopt;
++			}
++		}
++		// E0 80-9F is an overlong form
++		if (lead == 0xE0 && static_cast<unsigned char>(key[i + 1]) < 0xA0) {
++			return std::nullopt;
++		}
++		i += length;
++		++characters;
++	}
++	return characters;
++}
++
++bool KVStore::isStorableKey(std::string_view key) {
++	const auto characters = keyCharacters(key);
++	return characters && *characters <= MAX_KEY_CHARACTERS;
++}
++
++std::string KVStore::keyForLog(std::string_view key) {
++	constexpr size_t shown = 48;
++	std::string start;
++	for (const char c : key.substr(0, shown)) {
++		const auto byte = static_cast<unsigned char>(c);
++		if (byte >= 0x20 && byte < 0x7F) {
++			start.push_back(c);
++		} else {
++			start += fmt::format("\\x{:02X}", byte);
++		}
++	}
++	if (key.size() > shown) {
++		start += "...";
++	}
++	return start;
++}
++
++void KVStore::logRefusedKey(std::string_view key) const {
++	const auto characters = keyCharacters(key);
++	const auto why = characters ? fmt::format("{} characters, at most {}", *characters, MAX_KEY_CHARACTERS) : fmt::format("{} bytes, with a character it can't store", key.size());
++	logger.error("[KVStore::set] - Key refused, the database can't hold it ({}): \"{}\"", why, keyForLog(key));
++}
++
+ void KVStore::setLocked(const std::string &key, const ValueWrapper &value, bool changed /* = true*/) {
+ 	auto it = store_.find(key);
+ 	if (it != store_.end()) {
+@@ -127,6 +195,11 @@ std::optional<ValueWrapper> KVStore::get(const std::string &key, bool forceLoad
+ 		}
+ 	}
+ 
++	// LunarisOT (k01): set() refuses such a key, so the database has none: no query (it would only log an error)
++	if (!isStorableKey(key)) {
++		return std::nullopt;
++	}
++
+ 	auto value = load(key);
+ 	if (value) {
+ 		{
+@@ -171,6 +244,10 @@ std::unordered_set<std::string> KVStore::keys(const std::string &prefix /*= ""*/
+ 		}
+ 	}
+ 
++	// LunarisOT (k01): no key in the database starts with a prefix it can't hold (no query: it would only log an error)
++	if (!isStorableKey(prefix)) {
++		return keys;
++	}
+ 	for (const auto &key : loadPrefix(prefix)) {
+ 		if (!removed.contains(key)) {
+ 			keys.insert(key);
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index 26c0ffd..1827d05 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -138,6 +138,19 @@ public:
+ 	// LunarisOT (j02): "player.<guid>" or "account.<id>" for a key under one of them, otherwise empty
+ 	static std::string ownerOf(std::string_view key);
+ 
++	// LunarisOT (k01): kv_store.key_name is varchar(191) in utf8mb3, and MariaDB runs in strict mode
++	static constexpr size_t MAX_KEY_CHARACTERS = 191;
++	/**
++	 * @brief LunarisOT (k01): how many characters this key has if kv_store can store each of them (valid UTF-8, none of 4
++	 * bytes: utf8mb3 has none), otherwise nothing. Measured against MariaDB 11.4: it also takes encoded surrogates.
++	 */
++	static std::optional<size_t> keyCharacters(std::string_view key);
++	/**
++	 * @brief LunarisOT (k01): whether kv_store can hold this key. The database refuses any other, and since j02 that
++	 * refusal failed the whole save of the player the key belongs to, its logout's too (LAUNCH-PLAN finding (60)).
++	 */
++	static bool isStorableKey(std::string_view key);
++
+ protected:
+ 	phmap::parallel_flat_hash_map<std::string, std::pair<ValueWrapper, std::list<std::string>::iterator>> getStore() {
+ 		std::scoped_lock lock(mutex_);
+@@ -151,6 +164,9 @@ protected:
+ 	// LunarisOT (j02): every value, and the changes not yet written, copied under one lock (the server save)
+ 	std::vector<std::pair<std::string, ValueWrapper>> snapshotAll(std::vector<SavedChange> &changes);
+ 
++	// LunarisOT (k01): a key's start for a log line, bytes outside printable ASCII as \xNN ("..." when cut)
++	static std::string keyForLog(std::string_view key);
++
+ protected:
+ 	Logger &logger;
+ 
+@@ -172,6 +188,8 @@ private:
+ 	void setLocked(const std::string &key, const ValueWrapper &value, bool changed = true);
+ 	void forgetChangeLocked(const std::string &key);
+ 	void processEvictions();
++	// LunarisOT (k01): the "[error]" line for a key set() refused: its length and its start
++	void logRefusedKey(std::string_view key) const;
+ 
+ 	phmap::parallel_flat_hash_map<std::string, std::pair<ValueWrapper, std::list<std::string>::iterator>> store_;
+ 	std::list<std::string> lruQueue_;
