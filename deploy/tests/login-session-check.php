@@ -55,7 +55,8 @@ function post($body): array
 }
 $hex64 = '/^[0-9a-f]{64}$/';
 
-$logFile = "$root/login-server/logs/login-server.txt";
+// (another login server's log, e.g. a test copy's: TIBIAOT_LOGIN_LOG, with TIBIAOT_LOGIN_URL)
+$logFile = (string)getenv('TIBIAOT_LOGIN_LOG') ?: "$root/login-server/logs/login-server.txt";
 clearstatcache();
 $logFrom = is_file($logFile) ? (int)filesize($logFile) : 0;
 
@@ -101,7 +102,10 @@ try {
 	check(($j['errorCode'] ?? 0) === 32, 'a token offered with another e-mail is refused');
 	db()->exec("UPDATE lunaris_login_tokens SET previous_until = UNIX_TIMESTAMP() - 1 WHERE account_id = $accountId");
 	[$status, $j] = post(['type' => 'login', 'email' => $email, 'token' => $t1, 'remember' => true]);
-	check($status === 200 && ($j['errorCode'] ?? 0) === 32 && ($j['errorMessage'] ?? '') === 'Please log in with your password again.', 'after the grace the replaced token is refused: "Please log in with your password again."');
+	// (a replaced token used after its grace looks copied: the copied-token words since the security review of
+	// 2026-10-04; this check still expected the plain ones, Astra 03 round 2's findings, item 2)
+	$copiedWords = 'For your safety, your saved login on this computer was ended. Please log in with your password. If you think someone else used your account, change your password on the website.';
+	check($status === 200 && ($j['errorCode'] ?? 0) === 32 && ($j['errorMessage'] ?? '') === $copiedWords, 'after the grace the replaced token is refused as a copy: "' . ($j['errorMessage'] ?? '') . '"');
 	[$status, $j] = post(['type' => 'login', 'email' => $email, 'token' => $t3, 'remember' => true]);
 	check(($j['errorCode'] ?? 0) === 32, '... and the device ended: its newest token is refused too (a copied token)');
 
