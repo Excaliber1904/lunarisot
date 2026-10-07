@@ -6,12 +6,21 @@
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com [-Trust stable-b,stable-c -Key stable-b]
-# -Trust and -Key only when the spare update key takes over (deploy/ltc/UPDATE-KEYS.md)
-param([string]$Domain, [string[]]$Trust = @(), [string]$Key = '')
+# -Trust and -Key only when the spare update key takes over (deploy/ltc/UPDATE-KEYS.md). -ClientDir: the 15.11 client
+# folder (default: the repository's client\)
+param([string]$Domain, [string[]]$Trust = @(), [string]$Key = '', [string]$ClientDir = '')
 
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent $PSScriptRoot
 $Out = "$PSScriptRoot\out"
+# the client's game files, checked before anything is built (client chat 3, 2026-10-07): the packages take only what
+# its catalog names, the map files, the catalog and assets.json, never a boss install's lunaris-* or *.s1tmp files nor
+# the base files the catalog no longer names (deploy\ltc\client-assets.ps1); a half-done install stops the build here
+if (-not $ClientDir) { $ClientDir = "$R\client" }
+$ClientDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ClientDir)
+. "$PSScriptRoot\ltc\client-assets.ps1"
+$clientPackage = Get-ClientPackageAssets -Client $ClientDir
+Write-Host ("Client files ({0}): {1} the catalog names, {2} map files; {3} left out of the packages" -f $ClientDir, $clientPackage.Named, $clientPackage.Maps, $clientPackage.LeftOut.Count)
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Stage = "$Out\build-$Stamp\tibiaot-bundle"   # fresh folder each run; old build-* folders can be deleted
 New-Item -ItemType Directory -Force $Stage | Out-Null
@@ -98,7 +107,7 @@ try {
 	Pop-Location
 	foreach ($k in $goEnv.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], 'Process') }
 }
-$assets = "$R\client\assets"
+$assets = "$ClientDir\assets"
 $keep = @((Get-Content "$assets\catalog-content.json" -Raw | ConvertFrom-Json) | Where-Object { $_.type -in 'appearances', 'sprite' } | ForEach-Object { $_.file })
 Copy-Item "$assets\catalog-content.json" "$Stage\creatureimages\assets\"
 foreach ($f in $keep) { Copy-Item "$assets\$f" "$Stage\creatureimages\assets\$f" }
@@ -121,18 +130,11 @@ if ($Domain) {
 	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
 	Write-Host "Client: building LunarisOT-client for https://$Domain"
 	$cs = "$Out\build-$Stamp\LunarisOT-client"
-	# Never ship this PC's own client data: conf\clientoptions.json holds the login e-mail, hotkeys and settings;
-	# characterdata, minimap, screenshots, crashdump and log are personal; cache held CipSoft's news (Compendium),
-	# OTServBR's example events and old online numbers, read-only, so the client never replaced them with ours.
-	# A fresh client creates all of them itself.
-	$personal = 'cache', 'characterdata', 'crashdump', 'log', 'minimap', 'screenshots' | ForEach-Object { "$R\client\$_" }
-	robocopy "$R\client" $cs /E /NFL /NDL /NJH /NJS /NP /XF Qt6WebEngineCore.rar .gitattributes .gitignore clientoptions.json /XD @personal | Out-Null
-	if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
-	foreach ($d in 'cache', 'log') { New-Item -ItemType Directory -Force "$cs\$d" | Out-Null }
-	$leak = Get-ChildItem -Recurse -File $cs | Where-Object { $_.Name -eq 'clientoptions.json' -or $_.FullName -match '\\(characterdata|minimap|screenshots|crashdump)\\' }
-	if ($leak) { throw "personal client data in the zip: $($leak[0].FullName)" }
+	# the client folder without this PC's personal files, and only the package's assets (deploy\ltc\client-assets.ps1)
+	$staged = New-StandardClientStage -Client $ClientDir -To $cs
+	Write-Host ("  assets: {0} files the catalog names, {1} map files, the catalog, assets.json and its .sha256; left out: {2} files" -f $staged.Named, $staged.Maps, $staged.LeftOut.Count)
 
-	$ini = [IO.File]::ReadAllText("$R\client\conf\config.ini.original")
+	$ini = [IO.File]::ReadAllText("$ClientDir\conf\config.ini.original")
 	$base = "https://$Domain"
 	$ini = $ini -replace 'http://127\.0\.0\.1/{0,2}', "$base/"
 	$ini = $ini -replace '(?m)^(loginWebService|clientWebService|accountCreationClientServices)=.*$', "`$1=$base/login.php"
@@ -166,7 +168,7 @@ if ($Domain) {
 		if (-not (Test-Path $ltcExe)) { throw "our client exe is not built: deploy\ltc\build-otc.ps1 makes $ltcExe" }
 		# no Android app: paused by the owner (2026-10-04, D66: "lets halt for now ... we may continue in the future once we
 		# have a stable pc version"); build-ltc.ps1 -Android still works for when it comes back (deploy/ltc/ANDROID.md)
-		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out, '-GameKeyFile', $gameKeyFile, '-Exe', $ltcExe)
+		$ltcArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\ltc\build-ltc.ps1", '-Version', '4.1', '-LoginUrl', "$base/login.php", '-WebsiteUrl', $base, '-Out', $Out, '-GameKeyFile', $gameKeyFile, '-Exe', $ltcExe, '-ClientDir', $ClientDir)
 		if ($Trust.Count) { $ltcArgs += @('-Trust', ($Trust -join ',')) }
 		Write-Host "Client: the Android app is paused (D66): no APK is built"
 		& powershell.exe @ltcArgs

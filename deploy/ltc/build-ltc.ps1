@@ -44,7 +44,10 @@ param(
 	[string[]]$Trust = @(),
 	# our own exe (deploy\ltc\build-otc.ps1, D73) in place of the OTClient release's otclient_gl_x64.exe, which stays the
 	# default and the rollback (D65)
-	[string]$Exe = ''
+	[string]$Exe = '',
+	# the 15.11 client folder the game files come from (default: the repository's client\; a test gives a scratch copy,
+	# deploy\ltc\feasibility\package-run.ps1)
+	[string]$ClientDir = ''
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -57,6 +60,14 @@ $winZip = "$src\otclient-windows-solution-opengl.zip"
 $androidZip = "$src\otclient-android-release.zip"
 foreach ($f in $winZip, $androidZip) { if (-not (Test-Path $f)) { throw "missing $f (OTClient $Version release files)" } }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+# the game files this build takes (step 5), checked before anything is built: only what the client's catalog names, the
+# map files, the catalog and assets.json (client chat 3, 2026-10-07: a boss install leaves CipSoft's base files and its
+# own lunaris-* files beside them, deploy\ltc\client-assets.ps1); a half-done install stops the build here (-FixBase
+# stops before step 5 and takes no game files)
+if (-not $ClientDir) { $ClientDir = "$R\client" }
+$client = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ClientDir)
+. "$PSScriptRoot\client-assets.ps1"
+if (-not $FixBase) { $package = Get-ClientPackageAssets -Client $client }
 
 $stage = "$Out\LunarisClient"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -407,11 +418,11 @@ if (Test-Path $luajit) {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
 }
 
-# 5. the game files of our 15.11 client (assets, sounds)
-$client = "$R\client"
+# 5. the game files of our 15.11 client (assets, sounds): the package's files only (checked at the start; the copy
+#    stops if the client's assets changed meanwhile)
 New-Item -ItemType Directory -Force "$stage\data\things\1511", "$stage\data\sounds\1511" | Out-Null
-Copy-Item "$client\assets\*" "$stage\data\things\1511" -Recurse -Force
-Copy-Item "$client\assets.json", "$client\assets.json.sha256" "$stage\data\things\1511" -Force
+Copy-ClientPackageAssets -Package $package -AssetsTo "$stage\data\things\1511" -RootTo "$stage\data\things\1511"
+"assets: {0} files the catalog names, {1} map files, the catalog, assets.json and its .sha256; left out of {2}: {3} files ({4:N1} MB)" -f $package.Named, $package.Maps, $client, $package.LeftOut.Count, ($package.LeftOutBytes / 1MB)
 Copy-Item "$client\sounds\*" "$stage\data\sounds\1511" -Recurse -Force
 
 # 5a. the minimap (client chat 2, 2026-10-07; the owner: the whole map on every floor from the first login, like
@@ -420,12 +431,15 @@ Copy-Item "$client\sounds\*" "$stage\data\sounds\1511" -Recurse -Force
 #     what the character sees (cxx c11). Nothing of CipSoft's minimap stays: for each part of the map the client takes
 #     the first file by name, which could be CipSoft's
 Get-ChildItem "$stage\data\things\1511" -Filter 'minimap-*.bmp.lzma' | Remove-Item -Force
-$minimapOut = & "$PSScriptRoot\minimap\make-minimap.ps1" -Out "$tmp\minimap"
+$minimapOut = & "$PSScriptRoot\minimap\make-minimap.ps1" -Out "$tmp\minimap" -Client $client
 $minimapOut | Where-Object { $_ -match '^(custom map|open sea|hidden|wrote)' } | ForEach-Object { "minimap: $_" }
 $made = @(Get-ChildItem "$tmp\minimap" -Filter 'minimap-*.bmp.lzma')
 if ($made.Count -lt 100) { throw "the minimap came out with only $($made.Count) files (make-minimap.ps1)" }
 Copy-Item $made.FullName "$stage\data\things\1511" -Force
 "minimap: $($made.Count) files of our own map (floors 0-15) in data\things\1511"
+# the game files hold exactly the package's files and our minimap: nothing the catalog doesn't name, no lunaris-* or
+# *.s1tmp file (client chat 3, part A)
+Assert-ClientPackageAssets -Package $package -AssetsDir "$stage\data\things\1511" -RootInAssets -Except 'minimap-*'
 
 # 5b. the real wheel's icons (CipSoft's art; owner D56, 2026-10-03: shipped with CipSoft's permission), unpacked from
 #     the Standard Client's own resource file into the build, never into git; without it the wheel shows our own icons

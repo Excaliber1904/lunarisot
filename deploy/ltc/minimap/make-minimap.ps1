@@ -6,11 +6,14 @@
 # of squares (-At). The squares left off: deploy\ltc\minimap\hidden-areas.tsv.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\minimap\make-minimap.ps1 -Out <folder>
 #   ... -At "x,y,z;x,y,z"    prints one "AT x,y,z square=<on our map> colour=<n> rgb=<r,g,b> items=..." line a square
+#   ... -Client <folder>     the 15.11 client folder whose objects colour the map (default: the repository's client\;
+#                            build-ltc.ps1 passes its -ClientDir, client chat 3)
 # The custom maps count as the live server loads them (toggleMapCustom on: this PC since 2026-10-05, the VPS by the launch
 # for the Almanac), whatever config.lua says on the PC that builds. The same map always gives the same files.
-param([string]$Out = '', [string]$At = '')
+param([string]$Out = '', [string]$At = '', [string]$Client = '')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+if (-not $Client) { $Client = "$R\client" }
 $tool = "$R\tools\minimapgen"
 $exe = "$tool\minimapgen.exe"
 
@@ -33,14 +36,14 @@ if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $newest) {
 }
 
 $world = "$R\server\data-otservbr-global\world"
-foreach ($f in "$world\otservbr.otbm", "$R\client\assets\catalog-content.json") {
+foreach ($f in "$world\otservbr.otbm", "$Client\assets\catalog-content.json") {
 	if (-not (Test-Path $f)) { throw "missing $f (the minimap is made from our map and the 15.11 client's objects)" }
 }
 if (-not $Out) { $Out = Join-Path ([IO.Path]::GetTempPath()) 'lunaris-minimap' }
 $env:MAPCUSTOM = '1'
 $env:AT = $At
 try {
-	$lines = & $exe $world "$R\server\data-otservbr-global" "$R\client\assets" "$PSScriptRoot\hidden-areas.tsv" $Out
+	$lines = & $exe $world "$R\server\data-otservbr-global" "$Client\assets" "$PSScriptRoot\hidden-areas.tsv" $Out
 	if ($LASTEXITCODE -ne 0) { throw "tools\minimapgen failed ($LASTEXITCODE)" }
 } finally {
 	$env:MAPCUSTOM = $null
