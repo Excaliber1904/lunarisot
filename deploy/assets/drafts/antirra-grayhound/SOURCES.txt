@@ -23,3 +23,10 @@ changes are (US Copyright Office, January 2025): keep the working files.
    view. Consistent proportions and details in every view. Lighting from the upper left, clear readable silhouette,
    crisp edges, limited palette: oxblood red, bone ivory, ash grey, worn bronze, pale moon teal glow. Plain flat dark
    grey background, no text, no labels, no frame, no border, no logo.
+
+2. PixelLab (owner's Tier 1 plan: 2,000 generations a month, shared with Codex; $0 fallback credits, so nothing is
+   charged beyond the plan). Budget approved by the owner 2026-10-07: "the full draft set", up to 60 generations (a
+   character from our own south-facing cut, 64 px canvas, 4 directions; an 8-frame walk and an 8-frame idle in 4
+   directions; up to 2 retries). The finished sprite still goes to the owner for approval. Reached through the
+   PixelLab MCP of Claude Code (the owner's choice: this chat resumed to load it). Each run below: date, tool, settings,
+   references (ours only), generations used (balance before and after).
