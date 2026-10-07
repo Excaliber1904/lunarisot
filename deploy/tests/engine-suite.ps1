@@ -52,6 +52,7 @@ $tests = @(
 			"The keys' savepoint is gone",
 			'Error occurred saving player',
 			'Failed to save player Bot Tester 1\.') },
+	@{ Name = 'k04_kv_removed_keys'; Bots = 1; Seconds = 40 },
 	@{ Name = 'j02_kv_logout_a'; Bots = 1; Seconds = 20 },
 	@{ Name = 'j02_kv_logout_b'; Bots = 0; Seconds = 20 },
 	@{ Name = 'j02_parallel_save'; Bots = 3; Seconds = 30 },

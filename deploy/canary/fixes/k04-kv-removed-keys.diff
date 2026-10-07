@@ -1,0 +1,213 @@
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index 22d7ef1..46a95b2 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -121,11 +121,13 @@ void KVStore::setLocked(const std::string &key, const ValueWrapper &value, bool
+ 			auto last = std::prev(lruQueue_.end());
+ 			evictKey = *last;
+ 			evictValue = store_[*last].first;
+-			needsEviction = true;
++			// LunarisOT (k04): a removal the database has deleted already leaves with nothing to write
++			needsEviction = !evictValue.isDeleted() || removed_.contains(evictKey);
+ 			store_.erase(*last);
+ 			lruQueue_.pop_back();
+ 			// LunarisOT (j02): processEvictions() writes it, not its owner's save
+ 			forgetChangeLocked(evictKey);
++			removed_.erase(evictKey); // LunarisOT (k04)
+ 		}
+ 
+ 		lruQueue_.push_front(key);
+@@ -137,11 +139,20 @@ void KVStore::setLocked(const std::string &key, const ValueWrapper &value, bool
+ 	}
+ 
+ 	// LunarisOT (j02): a player's or an account's key waits for its owner's next save (saveOwnerKeys)
++	uint64_t change = 0;
+ 	if (changed) {
++		change = ++changeCounter_;
+ 		if (auto owner = ownerOf(key); !owner.empty()) {
+-			changed_[std::move(owner)][key] = ++changeCounter_;
++			changed_[std::move(owner)][key] = change;
+ 		}
+ 	}
++	// LunarisOT (k04): a removal (any key) waits here with its change's number until a save's DELETE of it is committed
++	// (markSaved), unless the key changed again since
++	if (value.isDeleted()) {
++		removed_[key] = change;
++	} else {
++		removed_.erase(key);
++	}
+ }
+ 
+ void KVStore::forgetChangeLocked(const std::string &key) {
+@@ -312,15 +323,20 @@ bool KVStore::saveOwnerKeys(const std::vector<std::string> &owners, std::vector<
+ void KVStore::markSaved(const std::vector<SavedChange> &written) {
+ 	std::scoped_lock lock(mutex_);
+ 	for (const auto &saved : written) {
+-		const auto ownerIt = changed_.find(saved.owner);
+-		if (ownerIt == changed_.end()) {
+-			continue;
+-		}
+-		if (const auto it = ownerIt->second.find(saved.key); it != ownerIt->second.end() && it->second == saved.change) {
+-			ownerIt->second.erase(it);
++		if (const auto ownerIt = changed_.find(saved.owner); ownerIt != changed_.end()) {
++			if (const auto it = ownerIt->second.find(saved.key); it != ownerIt->second.end() && it->second == saved.change) {
++				ownerIt->second.erase(it);
++			}
++			if (ownerIt->second.empty()) {
++				changed_.erase(ownerIt);
++			}
+ 		}
+-		if (ownerIt->second.empty()) {
+-			changed_.erase(ownerIt);
++		// LunarisOT (k04): a removal whose DELETE is committed is done, unless the key changed since (a higher number):
++		// no save sends it again (each server save did, every hour: LAUNCH-PLAN finding (63)). It stays in memory as the
++		// answer "removed", so reading it asks no database (some reads are on hot paths: every monster kill reads a key
++		// the server removes at start-up)
++		if (const auto removedIt = removed_.find(saved.key); removedIt != removed_.end() && removedIt->second == saved.change) {
++			removed_.erase(removedIt);
+ 		}
+ 	}
+ }
+@@ -330,6 +346,10 @@ std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vect
+ 	std::scoped_lock lock(mutex_);
+ 	entries.reserve(store_.size());
+ 	for (const auto &[key, value] : store_) {
++		// LunarisOT (k04): a removal the database has deleted already is not sent again
++		if (value.first.isDeleted() && !removed_.contains(key)) {
++			continue;
++		}
+ 		entries.emplace_back(key, value.first);
+ 	}
+ 	for (const auto &[owner, ownerKeys] : changed_) {
+@@ -337,6 +357,13 @@ std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vect
+ 			changes.push_back({ owner, key, change });
+ 		}
+ 	}
++	// LunarisOT (k04): the removals of keys without an owner (a player's or an account's are listed above, with the same
++	// number), for markSaved to mark done once the server save's DELETE of them is committed
++	for (const auto &[key, change] : removed_) {
++		if (ownerOf(key).empty()) {
++			changes.push_back({ std::string(), key, change });
++		}
++	}
+ 	return entries;
+ }
+ 
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index eaf32ce..373b5ae 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -108,6 +108,7 @@ public:
+ 			store_.clear();
+ 			pendingEvictions_.clear();
+ 			changed_.clear(); // LunarisOT (j02): all of it is written below
++			removed_.clear(); // LunarisOT (k04)
+ 		}
+ 		for (const auto &[k, v] : snapshot) {
+ 			save(k, v);
+@@ -135,7 +136,8 @@ public:
+ 	 * error throws: the caller's whole transaction is rolled back.
+ 	 */
+ 	bool saveOwnerKeys(const std::vector<std::string> &owners, std::vector<SavedChange> &written);
+-	// LunarisOT (j02): after the commit of the save that wrote them (a change made since stays to be written)
++	// LunarisOT (j02): after the commit of the save that wrote them (a change made since stays to be written);
++	// LunarisOT (k04): a removal written is not sent again
+ 	void markSaved(const std::vector<SavedChange> &written);
+ 	// LunarisOT (j02): "player.<guid>" or "account.<id>" for a key under one of them, otherwise empty
+ 	static std::string ownerOf(std::string_view key);
+@@ -211,6 +213,9 @@ private:
+ 	// with the number of its last change; accessed under mutex_
+ 	phmap::flat_hash_map<std::string, phmap::flat_hash_map<std::string, uint64_t>> changed_;
+ 	uint64_t changeCounter_ = 0;
++	// LunarisOT (k04): every key removed in memory whose DELETE is not committed yet, with the number of its removal
++	// (markSaved takes a written one off; its value in store_ stays "removed"); accessed under mutex_
++	phmap::flat_hash_map<std::string, uint64_t> removed_;
+ };
+ 
+ class ScopedKV final : public KV {
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index 3e06e38..8a33f06 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -61,9 +61,8 @@ std::vector<std::string> KVSQL::loadPrefix(const std::string &prefix /* = ""*/)
+ }
+ 
+ bool KVSQL::save(const std::string &key, const ValueWrapper &value) {
+-	auto update = dbUpdate();
+-	prepareSave(key, value, update);
+-	return update.execute();
++	const std::vector<std::pair<std::string, ValueWrapper>> entries { { key, value } };
++	return writeRows(entries, 0, entries.size());
+ }
+ 
+ bool KVSQL::saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &entries) {
+@@ -72,25 +71,47 @@ bool KVSQL::saveBatch(const std::vector<std::pair<std::string, ValueWrapper>> &e
+ }
+ 
+ bool KVSQL::writeRows(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last) {
++	std::vector<std::string> removed;
+ 	auto update = dbUpdate();
+ 	for (size_t i = first; i < last; ++i) {
+-		if (!prepareSave(entries[i].first, entries[i].second, update)) {
++		const auto &[key, value] = entries[i];
++		if (value.isDeleted()) {
++			removed.emplace_back(db.escapeString(key));
++		} else if (!prepareSave(key, value, update)) {
+ 			return false;
+ 		}
+ 	}
+-	return update.execute();
++	return deleteRows(removed) && update.execute();
++}
++
++bool KVSQL::deleteRows(const std::vector<std::string> &escapedKeys) {
++	// LunarisOT (k04): one statement for up to a thousand removed keys (each had its own: 300 removed keys made a save
++	// 14 ms slower); `key_name` is the primary key
++	constexpr size_t perStatement = 1000;
++	for (size_t start = 0; start < escapedKeys.size(); start += perStatement) {
++		const auto end = std::min(start + perStatement, escapedKeys.size());
++		std::string query = "DELETE FROM `kv_store` WHERE `key_name` IN (";
++		for (size_t i = start; i < end; ++i) {
++			if (i != start) {
++				query += ", ";
++			}
++			query += escapedKeys[i];
++		}
++		query += ')';
++		if (!db.executeQuery(query)) {
++			return false;
++		}
++	}
++	return true;
+ }
+ 
+ bool KVSQL::prepareSave(const std::string &key, const ValueWrapper &value, DBInsert &update) const {
++	// (a removed key is deleted by writeRows, with the others: LunarisOT k04)
+ 	const auto protoValue = ProtoSerializable::toProto(value);
+ 	std::string data;
+ 	if (!protoValue.SerializeToString(&data)) {
+ 		return false;
+ 	}
+-	if (value.isDeleted()) {
+-		const auto query = fmt::format("DELETE FROM `kv_store` WHERE `key_name` = {}", db.escapeString(key));
+-		return db.executeQuery(query);
+-	}
+ 
+ 	// LunarisOT (k02): a row too big for one statement was dropped here while the save counted it written
+ 	return update.addRow(fmt::format("{}, {}, {}", db.escapeString(key), value.getTimestamp(), db.escapeString(data)));
+diff --git a/src/kv/kv_sql.hpp b/src/kv/kv_sql.hpp
+index 29b3acd..20b029d 100644
+--- a/src/kv/kv_sql.hpp
++++ b/src/kv/kv_sql.hpp
+@@ -30,8 +30,10 @@ private:
+ 	void saveBatchIsolated(const std::vector<std::pair<std::string, ValueWrapper>> &entries, std::vector<bool> &written) override;
+ 	bool prepareSave(const std::string &key, const ValueWrapper &value, DBInsert &update) const;
+ 
+-	// LunarisOT (k02): the entries [first, last) in one go
++	// LunarisOT (k02): the entries [first, last) in one go; LunarisOT (k04): the removed keys' rows deleted together, the
++	// others upserted
+ 	bool writeRows(const std::vector<std::pair<std::string, ValueWrapper>> &entries, size_t first, size_t last);
++	bool deleteRows(const std::vector<std::string> &escapedKeys);
+ 	// LunarisOT (k02): whether a failed statement's error comes from a row's own data (the database refuses that key)
+ 	static bool isRefusedRowError(unsigned int error);
+ 	// LunarisOT (k02): the entries [first, last) behind the savepoint `lunaris_kv`; a refused key undoes only them, any
