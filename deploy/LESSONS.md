@@ -310,6 +310,11 @@ Template:
 - **Prevention:** check `git diff --stat` after editing (`CLAUDE.md` section 5).
 - **Seen again:** 2026-10-07 (quest lane 1, P0-D): an edit dropped the last newline of `npc/sebastian.lua` ("\ No newline
   at end of file" in `git diff`). Caught by reading the diff before the commit and restored.
+- **Seen again (2026-10-07, client chat 3; client chat 2's finding):** `tools/git-stage-rows.php` read HEAD through a
+  text-mode pipe, so it staged a file with CRLF lines with every CR gone (the last CR of `LESSONS.md` went in d6956f36),
+  and an edit whose text held a CR was never found. Made stronger: the tool reads and stages byte for byte (git without a
+  shell, `cat-file` into a file, `hash-object --no-filters`, every exit code checked), and its test
+  (`deploy/tests/tools_git_stage_rows.php`, in `tools-suite.ps1`) fails on the old one.
 
 ### L12: Datapack changes without their `server/` copies (2026-10-05, datapack)
 

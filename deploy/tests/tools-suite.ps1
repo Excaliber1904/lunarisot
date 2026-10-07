@@ -10,6 +10,8 @@ $tests = @(
 	'deploy\tests\tools_quest_audit_harness.php'
 	# tools/item-gleam: the Phase Regalia's animation script and its GIF writer (S2, 2026-10-07)
 	'deploy\tests\tools_item_gleam.php'
+	# tools/git-stage-rows.php: a file's staged rows byte for byte, a CRLF file's every CR kept (client chat 3, 2026-10-07)
+	'deploy\tests\tools_git_stage_rows.php'
 )
 $failed = 0
 foreach ($t in $tests) {
