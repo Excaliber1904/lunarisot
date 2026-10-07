@@ -46,6 +46,20 @@ function Invoke-Child([string]$script, [string[]]$arguments, [string]$name) {
 	return [pscustomobject]@{ Exit = $p.ExitCode; Text = $text }
 }
 
+# a script run as a caller that captures its errors runs it (& script 2>&1 | Out-File, under 'Stop'): a tool's stderr line
+# must not stop the build (lesson L19; S2's report, client chat 3, 2026-10-07). Its output and exit code, as Invoke-Child
+function Invoke-Captured([string]$script, [string[]]$arguments, [string]$name) {
+	# (a parameter's name as it is, a value quoted: '-ClientDir' in quotes is a value, not the parameter)
+	$quoted = ($arguments | ForEach-Object { if ($_ -match '^-[A-Za-z]\w*$') { $_ } else { "'" + $_.Replace("'", "''") + "'" } }) -join ' '
+	$command = "`$ErrorActionPreference = 'Stop'; & '$($script.Replace("'", "''"))' $quoted 2>&1 | Out-File '$Work\$name.out' -Encoding utf8"
+	$p = Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $command) `
+		-RedirectStandardOutput "$Work\$name.caller.out" -RedirectStandardError "$Work\$name.caller.err" -NoNewWindow -PassThru
+	$null = $p.Handle # (or ExitCode stays empty)
+	$p.WaitForExit()
+	$text = ((Get-Content "$Work\$name.out", "$Work\$name.caller.out", "$Work\$name.caller.err" -ErrorAction SilentlyContinue) -join "`n")
+	return [pscustomobject]@{ Exit = $p.ExitCode; Text = $text }
+}
+
 # a file as a commit has it, byte for byte (git's own output into the file: PowerShell's > would re-encode it)
 function Save-GitBlob([string]$rev, [string]$path, [string]$to) {
 	$p = Start-Process -FilePath $git -ArgumentList @('-C', $R, 'cat-file', 'blob', "${rev}:$path") -RedirectStandardOutput $to -RedirectStandardError "$to.err" -NoNewWindow -PassThru
@@ -162,8 +176,9 @@ if ($Old) {
 } else {
 	# --- the new code ------------------------------------------------------------------------------------------------
 	. "$R\deploy\ltc\client-assets.ps1"
-	$run = Invoke-Child "$R\deploy\ltc\build-ltc.ps1" @('-ClientDir', $scratch, '-Out', "$Work\ltc", '-Exe', $Exe, '-SettingsName', 'lunarisclient-pkgtest') 'ltc-build'
-	Check ($run.Exit -eq 0) "build-ltc.ps1 -ClientDir builds (exit $($run.Exit))"
+	# (run as a caller that captures its errors runs it: a tool's stderr line used to stop it there, L19)
+	$run = Invoke-Captured "$R\deploy\ltc\build-ltc.ps1" @('-ClientDir', $scratch, '-Out', "$Work\ltc", '-Exe', $Exe, '-SettingsName', 'lunarisclient-pkgtest') 'ltc-build'
+	Check ($run.Exit -eq 0) "build-ltc.ps1 -ClientDir builds, its errors captured by the caller (exit $($run.Exit))"
 	Check ($run.Text -match "assets: $($named.Count) files the catalog names, $($maps.Count) map files") 'build-ltc.ps1 says what it took from the client'
 	Test-Assets "$Work\ltc\LunarisClient\data\things\1511" 'build-ltc.ps1' -Root -Mine
 	$cs = Invoke-StandardStage ([IO.File]::ReadAllText("$R\deploy\build-bundle.ps1")) "$Work\std"

@@ -430,6 +430,7 @@ Template:
   ran). Strengthened: files applied in order are sorted by their number, never by name; memory `otclient-ltc` and
   `tibiaot-project-basics`.
 - **Seen again (2026-10-07, S2):** `build-ltc.ps1 ... 2>&1 | Out-File` stopped at its wheel-art step: the PHP tool there prints "unpacked 14 of 985 files" on stderr, and the caller's `2>&1` made that line a fatal error under the script's own `Stop` (the trap below, from the caller's side). Prevention: start a script that sets `Stop` with `Start-Process` and its own output files (`-RedirectStandardOutput`, `-RedirectStandardError`), never through `2>&1` or `*>`. Made stronger: client chat 3 makes `build-ltc.ps1` safe from such callers (its part G, with a test that fails on the old script).
+  - **Done (client chat 3, 2026-10-07, its commit "build-ltc.ps1 keeps building under a caller's 2>&1"):** `Continue`, with the exit codes kept, around the wheel-art tool and step 4e's LuaJIT tests; `package-run.ps1` builds the way such a caller does (`Invoke-Captured`: `& script 2>&1 | Out-File` under `Stop`). With the script before, that build stops (exit 1); with the new one `package-run.ps1` passes 33/33.
 - **Seen again (2026-10-07, engine chat K):** PowerShell 5.1 strips the double quotes inside a native program's
   argument: four inline `ssh ubuntu@... '<command>'` lines with double quotes reached the VPS broken (each a failed
   remote command, nothing harmful). The scripts went over by scp and ran as `bash script.sh` instead (memory

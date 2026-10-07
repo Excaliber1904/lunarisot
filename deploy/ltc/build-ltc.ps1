@@ -422,12 +422,18 @@ if (Test-Path "$R\tools\luacheck\luacheck.exe") {
 #     check, redirect_test\secure_address_test.lua): the build stops when one fails
 $luajit = "$R\tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit\luajit.exe"
 if (Test-Path $luajit) {
+	# (Continue while they run: a Lua error comes on stderr, and under 'Stop' the 2>&1 that keeps it for the message
+	# turned it into a stopping error instead; lesson L19, client chat 3, 2026-10-07)
+	$ErrorActionPreference = 'Continue'
 	$testOut = & $luajit "$PSScriptRoot\feasibility\news_fill_test.lua" "$PSScriptRoot\client\modules\client_lunaris_screen\screen.lua" 2>&1
-	if ($LASTEXITCODE -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
-	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	$testExit = $LASTEXITCODE
 	# (client chat 3, 2026-10-07: the login's address check, secureAddress in the built entergame.lua; Astra 04's B-04)
-	$addressOut = & $luajit "$PSScriptRoot\feasibility\redirect_test\secure_address_test.lua" "$stage\modules\client_entergame\entergame.lua"
-	if ($LASTEXITCODE -ne 0) { $addressOut | Where-Object { "$_" -match '^(FAIL|DONE)' }; throw 'the login address check failed (listed above, deploy\ltc\feasibility\redirect_test\secure_address_test.lua)' }
+	$addressOut = & $luajit "$PSScriptRoot\feasibility\redirect_test\secure_address_test.lua" "$stage\modules\client_entergame\entergame.lua" 2>&1
+	$addressExit = $LASTEXITCODE
+	$ErrorActionPreference = 'Stop'
+	if ($testExit -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
+	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	if ($addressExit -ne 0) { $addressOut | Where-Object { "$_" -match '^(FAIL|DONE)|error' }; throw 'the login address check failed (listed above, deploy\ltc\feasibility\redirect_test\secure_address_test.lua)' }
 	"logic tests: secure_address_test.lua, $(@($addressOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 } else {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
@@ -465,8 +471,13 @@ $wheelIcons = 'icons-skillwheel-smallperks.png', 'icons-skillwheel-mediumperks.p
 	'icon-fragments-greater.png', 'icon-socketed.png'
 $rcc = "$client\bin\graphics_resources.rcc"
 if (Test-Path $rcc) {
+	# (Continue for the tool: it says what it unpacked on stderr, and under 'Stop' a caller that captures this script's
+	# errors, 2>&1 or *>, turned that line into a stopping error: lesson L19, S2's report, 2026-10-07)
+	$ErrorActionPreference = 'Continue'
 	& "$R\tools\php\php.exe" -d memory_limit=1G "$PSScriptRoot\wheelart\cip-icons.php" $rcc --out "$stage\data\images\lunaris\wheel\cip" --flat --names ($wheelIcons -join ',')
-	if ($LASTEXITCODE -ne 0) { throw "the wheel's icons could not be unpacked from $rcc" }
+	$iconsExit = $LASTEXITCODE
+	$ErrorActionPreference = 'Stop'
+	if ($iconsExit -ne 0) { throw "the wheel's icons could not be unpacked from $rcc" }
 } else {
 	Write-Warning "no $rcc : the wheel shows our own icons"
 }
