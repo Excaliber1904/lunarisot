@@ -726,8 +726,11 @@ Template:
   before the install signed in with PHP (`p5_astra04.php`, `login-session-check.php`) or replayed the Standard
   Client's recorded headers: no real Lunaris Client logged in to the new build before it went on the shared server.
   The Go test's "Lunaris Client" header set came from the same reading, so it agreed with the mistake.
-- **Fixed:** 644d7c9a (`Sec-Fetch-Site` alone marks a web page; the Go test and `p5_astra04.php` replay the client's
-  real header set, and both fail on the build before). The rollback took one step because the exe before was kept
+- **Fixed:** 644d7c9a (`Sec-Fetch-Site` marks a current browser's page; the Go test and `p5_astra04.php` send the
+  client's headers as its code and its library write them, and both fail on the build before), then aa26c8c1 (from
+  its review: an Origin of another host, or "null", marks an older browser's page; the client's names its own host).
+  The prevention at once: a real Lunaris Client login passed on aa26c8c1 (client chat 2's deep-run, 83 of 83, against
+  a test copy) before the second install, on 8088 at 06:13. The rollback took one step because the exe before was kept
   beside the new one.
 - **Prevention:** a check on what clients send is tested against each client's recorded requests (a capture, or the
   source of the library that writes them), never against a header list written from the client's own code. A

@@ -56,9 +56,10 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
 - **A-07: Confirmed (Low).** Fixed: a request carrying a `Sec-Fetch-Site` other than `none` is refused (code 33) before
   anything is counted. Your suggested `Origin` rule broke our own client: its HTTP library (IXWebSocket) adds `Origin:
   <scheme>://<host>:<port>` of the request's own address to every request, so our first build refused every Lunaris
-  Client request until we rolled it back. `Sec-Fetch-Site` alone decides now; the Standard Client sends neither (its
-  requests recorded live). Left (tracked): browsers too old to send `Sec-Fetch-Site`, and nginx's `limit_req` still
-  counts a page's requests.
+  Client request until we rolled it back. Now `Sec-Fetch-Site` decides for current browsers, and an `Origin` of
+  another host than the request's own, or `null`, is refused too (older browsers, plain HTTP); the client's Origin is
+  the address it calls, the host nginx passes on. The Standard Client sends neither header (its requests recorded
+  live). Left (tracked): nginx's `limit_req` still counts a page's requests.
 - **X-01 (ours, Low):** the engine logs the stored hash when a password-mode login fails (`account.cpp`); our session
   mode never runs that line. The next engine build.
 - **X-02 (ours, Medium):** `accounts.email` and `name` are `utf8mb3_general_ci`, so "héro@..." logged in as "hero@..."
@@ -110,7 +111,7 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
 - Go: every package passes. The new tests cover token chains, a copy for another e-mail, the session's device check,
   a token kept on a failed login (and a refused token never prepared), overlapping attempts, every login giving its
   room back, ASCII names, web pages, a stalled read, a client leaving, the pool and session limits, and the index.
-- Live (`p5_astra04.php`, 26 checks): through a test copy of the login server on the real database, the build before
+- Live (`p5_astra04.php`, 27 checks): through a test copy of the login server on the real database, the build before
   each fix fails its section (A-01, X-02, A-07, A-02); a scratch copy of `account_sessions` shows the lock without the
   index; A-07 now also replays the Lunaris Client's real headers. All pass on the fixed build.
 - Also: `login-session-check.php`, `login-server-listener-check.ps1`, `backup-restore-check` (53 of 53),
