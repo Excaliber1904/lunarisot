@@ -1,0 +1,1347 @@
+{
+    "city": "Djinn War Efreet",
+    "note": "Built by deploy/n3/p0c1_build.php efreet from CipSoft's transcripts in deploy/n3/src/djinn (P0-C1, quest lane 1, 2026-10-07): the plain topics only; the quest steps and the trades are in each NPC's quest code, tested by the batch's quest tests (dj_*, ft_*). Edit the build script, not this file.",
+    "npcs": [
+        {
+            "name": "Melchior",
+            "file": "melchior.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Melchior.txt; copy in deploy/n3/src/djinn): his topics (P0-C1); the word of greeting stays in his quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "voice",
+                        "job",
+                        "darkness"
+                    ],
+                    "text": "I am a poor beggar. I try to make a meagre living here since a cruel fate has left me a blind man."
+                },
+                {
+                    "words": [
+                        "blind"
+                    ],
+                    "text": "Yes, I am. I was not born that way, but a cruel fate caused me to lose my eyesight."
+                },
+                {
+                    "words": [
+                        "fate",
+                        "story"
+                    ],
+                    "text": "Fate played a cruel trick on old Melchior. If you want me to, I can tell you my story - talking about one's grievances does help to ease the pain. So - would you like to hear my story?",
+                    "children": [
+                        {
+                            "words": [
+                                "yes"
+                            ],
+                            "text": "While my eyes were still of use to me I worked as a trader. I was not too successful, so I started looking for alternatives. Remembering some old nomad legends I went to explore the Kha'zeel. If only I'd never done that! ...\nAfter many days I met a weird creature - it was humanoid, but it was also much larger than any man, and it seemed to be only half-solid in a way. ...\nI was scared, but I remembered my grandfather's stories and I hailed the creature using the traditional djinn word of greeting. ...\nIt worked. I managed to engage the djinn - for it was one sure enough - in a conversation. In fact, I even managed to come to an agreement with it. The djinns living there needed supplies, and I promised I would bring them some. ...\nA highly profitable business relationship ensued. Unfortunately, my greed grew every day, and it clouded my sense of judgement. ...\nHearing that there was a second djinn fortress I travelled there. Those djinn, who called themselves the Marid, were friendly enough, and soon I traded with them as well. ...\nUnfortunately, it did not take the other djinn tribe, the Efreet, long to find out what I was up to. ...\nThe Efreets' punishment was cruel: They blinded me and left me in the Kha'labal to die of thirst and exhaustion as food for the scarabs. But that was a favour I could not do them. ...\nI desperately struggled on and finally I was picked up by a caravan. They took me here, and now I am sort of stuck here in this city of the half-dead."
+                        },
+                        {
+                            "words": [
+                                "no"
+                            ],
+                            "text": "As you wish, stranger."
+                        }
+                    ]
+                },
+                {
+                    "words": [
+                        "djinn",
+                        "djinns"
+                    ],
+                    "text": "The djinns are a wondrous race. Swift and strong they are and larger, much larger than any man. ...\nAnd yet, djinns fit into tiny lamps, for they are but half solid creatures who can change into mist whenever they want to! It is as though they lived between the worlds, travelling hither and thither as they please. ...\nLittle is known about their origin, but legend has it Zathroth himself, the dark master of magic, created them to some unknown evil purpose. ...\nBut they are not evil, and perhaps that is why Zathroth eventually abandoned them! Djinns have independent minds and souls just like humans, and just like us they are forlorn creatures struggling to find their place in creation. ...\nThey have fought a bitter, bitter war between themselves over this, a cataclysmic war that led them to the brink of self-destruction. ...\nToday they are few and far between, but they are still divided into two warring factions, the gentle Marid and the cruel Efreet, and neither side will rest until the other is utterly defeated. ...\nIf you ever meet a djinn make sure to say the word of greeting immediately. Otherwise he will simply ignore you or worse - if it is an Efreet he will kill you outright. ...\nAnd remember, once you decided to follow one group of djinns you can never switch sides, so choose well. No Efreet will ever deal with a follower of the Marid and vice versa."
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "The Marid are gentle, kind-hearted djinn, or at least that is how they act towards humans. However, they are quite reclusive, too. They will not talk to human unless he says the word of greeting first. ...\nAnd do not approach them if you are a follower of the Efreet - they are impossible to fool!"
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "Beware the Efreet, stranger! They hate all humans, and if they had their way all of us would be killed. If you meet one be sure to say the word of greeting immediately because otherwise you will be killed in a heartbeat. ...\nAnd do not approach them if you are a follower of the Marid - they are impossible to fool!"
+                },
+                {
+                    "words": [
+                        "pharaoh",
+                        "lurer"
+                    ],
+                    "text": "The pharaoh? He is always in the palace, so I have heard only rumors about him. But I know one thing for sure - he is mad. End of story."
+                },
+                {
+                    "words": [
+                        "old pharaoh"
+                    ],
+                    "text": "The old pharaoh? I keep on hearing rumours about him, but I do not know if they are true."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "Tibia is such a beautiful place. I would give it all if I could see it again."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "I hate this city. Period. I would never have come here, but I haven't had much of a choice. The caravan that picked me up in the Kha'zeel was headed for this place, and I was glad enough they brought me here. ...\nBut now I really wish I could leave. <whispers> These people and their ruler give me the creeps!"
+                },
+                {
+                    "words": [
+                        "melchior"
+                    ],
+                    "text": "That is my name."
+                },
+                {
+                    "words": [
+                        "rah"
+                    ],
+                    "text": "Ah yes - I recognise that. According to the pharaoh that is a living being's soul."
+                },
+                {
+                    "words": [
+                        "uthun"
+                    ],
+                    "text": "According to the pharaoh's teachings this is the total of a living being's memories and personal experiences."
+                },
+                {
+                    "words": [
+                        "akh"
+                    ],
+                    "text": "In the pharaoh's creed, this is what the physical body is called."
+                },
+                {
+                    "words": [
+                        "ascension"
+                    ],
+                    "text": "The concept of ascension is central to the pharaoh's creed. I am not sure I really understand it, but apparently it has to do with transformation to undeath. Nice, isn't it?"
+                },
+                {
+                    "words": [
+                        "arena"
+                    ],
+                    "text": "Ah yes, the arena. I do not really know what's going on there, because I have never seen it myself. However, I often hear strange noises from there, cheers and jeers and sometimes pitiful screams."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "<Sighs> Aah yes... Darashia. I would give anything if I could see it again."
+                },
+                {
+                    "words": [
+                        "edron",
+                        "venore",
+                        "thais",
+                        "carlin",
+                        "kazordoon",
+                        "ab'dendriel"
+                    ],
+                    "text": "I have never been to cities on other continents. And I suppose now I never will. I would be glad enough to leave this place."
+                },
+                {
+                    "words": [
+                        "mourned"
+                    ],
+                    "text": "Spare me that inane twaddle, will you? I am glad enough to be alive, thank you."
+                },
+                {
+                    "words": [
+                        "temple"
+                    ],
+                    "text": "That temple is very old, and for centuries it used to be a place of worship and of contemplation. Now that the priests there are fanatic followers of the pharaoh, it is no longer a holy place."
+                },
+                {
+                    "words": [
+                        "palace"
+                    ],
+                    "text": "The palace lies to the south of the arena and to the west of the temple. Better stay clear of that place. If but half the things I have heard about it are true this palace is not a place for the living anymore."
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "That is the name of the huge mountain range to the west of the great desert, the Kha'labal. That's where you will find the djinns' fortresses Ashta'daramai and Mal'ouquah. ...\nThey say it was created by the gods as a vantage point from which they used watch their creation. I think it is true. I used to travel there often, and I swear I often felt the presence of something special, something... divine."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "Aaaah... The great desert. Legend has it that in ancient times it was a beautiful garden. I don't know if that is true, but I must admit I love it just the way it is. ...\nTravelling through that endless stretch of barren land always gave me a very special peace of mind."
+                },
+                {
+                    "words": [
+                        "ashta'daramai"
+                    ],
+                    "text": "Aah yes - the Marids' fortress. Perched high on the Kha'zeel, it is a marvel to behold. They say Gabel built it on the ruins of his original palace."
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "That is the Efreet's gloomy fortress, home of Malor, hidden high up in the Kha'zeel mountains. I used to go there often. Don't make the same mistake, stranger! I would love to think there is somebody who profited from the lesson I had to learn!"
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "He is the leader of the Marid! I have never met him myself, but everybody was full of praise for him back at Ashta'daramai. The legend has it that it was him who introduced the djinns to wise Daraman's teachings."
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Daraman was a holy man, a true prophet. He showed us how we can master grief and affliction through dignity and brotherliness. It is a shame I only came to fully appreciate his teachings when fate had cast me into darkness."
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "Malor is the Efreets' leader. He is perhaps not the strongest of all efreet, but his treachery and cruelty are certainly unrivalled. He was defeated a long, long time ago, but he was not killed. ...\nI don't know why... I have a strange feeling of foreboding whenever I hear his name."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My late father, may he rest in peace, chose to call me Melchior."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "I know that name. He is a Marid. This djinn is one of the best smiths ever to live. You should see the scimitars he makes - hard as titanium yet light as a desert breeze. ...\nI kept on trying to get the Marid to sell one to me, but they never did. Too bad - I could have made a fortune."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "Those damn scavengers! I detest them. When I was stumbling through the desert, all blind and desperate, they followed me around. ...\nThey watched my every step, waiting for me to give up and die. But I never did. Damn vermin! You'll have to eat somebody else!"
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "I know that name. He is a Marid, right? I have met him once. He seemed pretty important."
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "Cursed be that djinn! It was him who blinded me, and I bet casting me out into the Kha'labal was his idea, too. Believe me, I would try to kill him if only I could."
+                },
+                {
+                    "words": [
+                        "haroun"
+                    ],
+                    "text": "A Marid trader. I have often had dealings with him. He drove me mad because he never accepted any haggling, but then he never ever tried to trick me. He was not really a trader at heart, I suppose. He was more of a monk or maybe a preacher."
+                },
+                {
+                    "words": [
+                        "bas'saam"
+                    ],
+                    "text": "Yes, I know him. He is an Efreet trader. I met him often during my travels, and even though there was no real sympathy we had a certain mutual respect for each other. But all that changed when he found out I had dealings with the Marid."
+                },
+                {
+                    "words": [
+                        "bo'ques"
+                    ],
+                    "text": "He is a cook - a djinn cook. A weird guy. Always used to ask me to procure some strange kind of ingredient or other for him. ...\nHe made me laugh. Can you imagine what that looks like - a djinn wearing an enormous chef hat?"
+                }
+            ]
+        },
+        {
+            "name": "Ubaid",
+            "file": "ubaid.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Mal'ouquah/Ubaid.txt; copy in deploy/n3/src/djinn): his topics and goodbyes (P0-C1); the passage and the pledge stay in his quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Ubaid. Why do you want to know that, human? Hmm... suspicious."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Well, what do you think? I keep watch around here to make sure people like you don't enter."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "Well, Malor is not officially king of all djinn yet, but now that our beloved leader is back that is a mere formality."
+                },
+                {
+                    "words": [
+                        "pharaoh"
+                    ],
+                    "text": "They say Ankrahmun is now ruled by a crazy Pharaoh who wants to tell his whole people into drooling undead. That's humans. Sickos and weirdos the lot of them."
+                },
+                {
+                    "words": [
+                        "palace"
+                    ],
+                    "text": "One day we will sack that place and burn it to the ground."
+                },
+                {
+                    "words": [
+                        "ascension"
+                    ],
+                    "text": "I think I've heard that term before. Has to do with that weirdo Pharaoh, right?"
+                },
+                {
+                    "words": [
+                        "akh",
+                        "rah",
+                        "uthun"
+                    ],
+                    "text": "Are you drunk?"
+                },
+                {
+                    "words": [
+                        "war"
+                    ],
+                    "text": "I don't know why I am stuck here! I should be at the front, killing Marid and humans. Well, perhaps I will kill you..."
+                },
+                {
+                    "words": [
+                        "lamp"
+                    ],
+                    "text": "I am not taking a nap! I am on duty!"
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "We are a race of rulers and dominators! Or at least we, the Efreet, are!"
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "The Efreet are the true djinn! Those namby-pamby milksops who call themselves the Marid and still follow Gabel, no longer deserve the honour to call themselves djinn."
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "Marid? When? Where? How many? RED ALERT! ...\nHey! There is nobody here! Don't do that again, human!"
+                },
+                {
+                    "words": [
+                        "human",
+                        "humans"
+                    ],
+                    "text": "You are an inferior race of feeble, scheming jerks. No offence."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "They make good pets if you know how to keep them. Did you know they just adore human flesh?"
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "Well, Malor is not officially king of all djinn yet, but now that our beloved leader is back that is a mere formality."
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "I used to serve under Gabel, but he is no longer my king. If that wacky wimp should ever come here to Mal'ouquah, I will personally... you know... turn him away. Yes!"
+                },
+                {
+                    "words": [
+                        "zathroth"
+                    ],
+                    "text": "Zathroth is our father! Of course, the son always has a right to hate his father, right?"
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "How dare you utter that name in my presence, human. Don't strain my patience, worm! You may know the secret word, but... who knows... it is always possible that your head is torn off in some terrible accident."
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "General Baa'leal is our commander-in-chief of all his minions. He is as tough as an ancient scarab's buttocks and as sly as a sand weasel."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "I am not used to the sight of blueskins here in Mal'ouquah, and it does not make me too happy to see one. I am keeping an eye on this guy, and if I should ever find that he is playing games with us I will personally break his neck!"
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "The old wizard is dangerous, but he will get what he deserves sooner or later."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "This world is ours by right, and we will take it!"
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "This place is our home, and as long as I'm here no meddler will trespass!"
+                },
+                {
+                    "words": [
+                        "ashta'daramai"
+                    ],
+                    "text": "The Marid's hideout, isn't it? I have never been there, but I am sure one day I will. That will be the day Ashta'daramai falls into our hands!"
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "A human settlement to the west? I have not been there yet, but when I do I'm sure I will be remembered."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "I know that damn city well. A long time ago we laid siege to it. ...\nWe would have taken it, but those traitorous humans allowed a Marid garrison to entrench itself there, and we never managed to throw them out. Cowards and traitors the lot of them."
+                },
+                {
+                    "words": [
+                        "edron",
+                        "venore",
+                        "thais",
+                        "carlin",
+                        "kazordoon",
+                        "ab'dendriel"
+                    ],
+                    "text": "Isn't that the name of some petty human settlement?"
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "This mountain range is our home. Too bad we have to share it with the Marid. That will change, though. And pretty soon, believe me."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "I like the desert. Just ruins and sand. And no human dogs to be seen. The Kha'labal is a foretaste of what the djinn will do to the whole of Tibia!"
+                }
+            ],
+            "skipTest": true,
+            "farewell": "Hail King Malor! See you on the battlefield, human worm.",
+            "walkaway": "Why did you waste my time?"
+        },
+        {
+            "name": "Baa'leal",
+            "file": "baa_leal.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Mal'ouquah/Baa'Leal.txt; copy in deploy/n3/src/djinn): his topics and goodbye (P0-C1); the missions stay in his quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "name",
+                        "general"
+                    ],
+                    "text": "I'm general Baa'leal. What do you want in Mal'ouquah?"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I'm commander-in-chief of the armed forces of the UDLA, all branches of service. ...\nHence I'm responsible for all operations in the enemy's territory."
+                },
+                {
+                    "words": [
+                        "udla"
+                    ],
+                    "text": "Yes. The United Djinn Liberation Army. ...\nThe title has been given to our valiant armed forces in order to stress both the revolutionary focus of our agenda and the universal nature of our political approach. ...\nDon't ask me what that means. Wasn't my idea."
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "That is GENERAL Baa'leal for you, human."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "The UDLA does not serve a king because there isn't any. Of course, that is bound to change."
+                },
+                {
+                    "words": [
+                        "pharaoh"
+                    ],
+                    "text": "Ankrahmun's Pharaoh apparently believes himself to be some sort of god. Ah well. A solid blow with my scimitar will bring him back to earth soon enough!"
+                },
+                {
+                    "words": [
+                        "palace"
+                    ],
+                    "text": "I suppose the palace is where the Pharaoh resides. I have a distinct feeling I shall see it burn rather soon."
+                },
+                {
+                    "words": [
+                        "ascension"
+                    ],
+                    "text": "Apparently, ascension is what the followers of the Pharaoh are after. No idea what exactly that is, though."
+                },
+                {
+                    "words": [
+                        "akh",
+                        "rah",
+                        "uthun"
+                    ],
+                    "text": "Spare me that pseudo-theological hogwash."
+                },
+                {
+                    "words": [
+                        "war"
+                    ],
+                    "text": "War is the father of things, and I live and breathe it. Ok, it's a tad bit silly that we are forced to fight against our own kind, but as a good soldier I will do my duty! <salutes> ...\nAnd if I hear anybody talking about 'peace', he will be court-martialled and summarily executed! Or vice versa!"
+                },
+                {
+                    "words": [
+                        "lamp"
+                    ],
+                    "text": "We sleep in those lamps. I like them - they are small and functional. We do not need cosy beds and fluffy duvets like decadent humans."
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "We are a race of warriors! We Efreet are destined to rule and to conquer."
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "We are the true djinn! We do not live in denial of our true nature like those damn liberals, the Marid."
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "Nothing but a bunch of mealy-mouthed, mollycoddled wimps and milksops the lot of them. They may be superior in numbers, but we will win anyway because of our superior strategic thinking."
+                },
+                {
+                    "words": [
+                        "human",
+                        "humans"
+                    ],
+                    "text": "No offence, but your race is weak. You lack both the physical strength and the true warrior spirit. And worst of all, you have no strategic thinking."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "Impressive animals. I have this idea of training them as battle steeds. Imagine this: Djinn mounted on scarabs! With a battalion of those I would crush the enemy in the blink of an eye!"
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "He is weak. Much too weak to be our leader."
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "Hail to our great leader!"
+                },
+                {
+                    "words": [
+                        "zathroth"
+                    ],
+                    "text": "I understand he created us. Must have been a great general."
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Damn that liberal peacenik, that treacherous mealy-mouthed double-faced good-for-nothing surrender monkey! ...\nHe has infected this proud people's minds with his peace-for-all blabber."
+                },
+                {
+                    "words": [
+                        "melchior"
+                    ],
+                    "text": "Melchior! I remember that greedy little civilian. I would have court-martialled him, but I suppose it is just as well the way it is."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "Ah yes, Alesar! Excellent smith that man!"
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "He is Gabel's lieutenant and confidant. He is a powerful wizard, one has to admit that - and that's the only reason he is still alive. Without all his magical mumbo jumbo we would have won this war long ago."
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "At the moment Mal'ouquah is our headquarter. However, I'm already working on a cunning plan to move our base of operations deep into the enemy's territory."
+                },
+                {
+                    "words": [
+                        "ashta'daramai"
+                    ],
+                    "text": "Ashta'daramai is the enemy's base of operations. I am looking forward to the moment when we raise our flag there!"
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "It is our mission to achieve total and decisive dominion of this world within two years. Well perhaps ... three. Always be realistic, that's what I say."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "The humans living in the northern deserts used to be nomads. Even though they are just humans they used to be respectable fighters. ...\nHowever, now that they are living in this city, they have grown fat and decadent. They will be easy prey."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "That old city has some impressive defensive structures. But I swear I will bring it down one day... I have a cunning plan already! ...\nI am thinking of a huge wooden camel."
+                },
+                {
+                    "words": [
+                        "edron",
+                        "venore",
+                        "thais",
+                        "carlin",
+                        "kazordoon",
+                        "ab'dendriel"
+                    ],
+                    "text": "They say the humans have built some big cities over there. I'm looking forward to see them burn."
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "It was an excellent idea to build our headquarter in the mountains of Kha'zeel. Easy to defend, you know. Too bad the enemy had the same idea."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "Kha'labal? Yes, it was me who devastated it. Couldn't leave it to the enemy, you see? We had to destroy it in order to save it!"
+                }
+            ],
+            "skipTest": true,
+            "walkaway": "Hail Malor!"
+        },
+        {
+            "name": "Alesar",
+            "file": "alesar.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Mal'ouquah/Alesar.txt; copy in deploy/n3/src/djinn): his topics (P0-C1); the mission, the trade, its permission and Ashta'daramai stay in his quest code",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is none of your business."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "What does it look like, fool? I'm a smith! But I won't sell you anything until Malor orders me otherwise."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "That's my name. So what!"
+                },
+                {
+                    "words": [
+                        "wares"
+                    ],
+                    "text": "I sell and buy weapons, armors, helmets, legs, and shields. If you like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "weapon",
+                        "weapons"
+                    ],
+                    "text": "I sell and buy a lot of weapons. If you like to take a look, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "shield",
+                        "shields"
+                    ],
+                    "text": "I am selling only ancient shields. But I buy tower shields, black shields, ancient shields and vampire shields. Just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "armor",
+                        "armors"
+                    ],
+                    "text": "I am buying and selling dark armors. But I would also buy a knight armor from you. Just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "helmet",
+                        "helmets"
+                    ],
+                    "text": "I am buying and selling dark helmets. Furthermore I'm buying warrior helmets, strange helmets and mystic turbans. Just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "trousers",
+                        "legs"
+                    ],
+                    "text": "At this time I'm only buying knight legs. Just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "We need a strong king to unite us in our struggle against the humans."
+                },
+                {
+                    "words": [
+                        "pharaoh"
+                    ],
+                    "text": "The Pharaoh in Ankrahmun is a dangerous fool. Just a typical human, in other words."
+                },
+                {
+                    "words": [
+                        "palace"
+                    ],
+                    "text": "So?"
+                },
+                {
+                    "words": [
+                        "ascension",
+                        "akh",
+                        "rah",
+                        "uthun"
+                    ],
+                    "text": "What are you talking about? More human pseudo-philosophical flapdoodle?"
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Don't you dare mention Daraman in my presence, human. I am through with his insidious lies and through with your accursed race!"
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "Gabel is a kind-hearted, honest djinn. I would hate to see him die just because he believes in Daraman's lies. ...\nAfter all, I believed them myself."
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "Malor is overambitious and unnecessarily cruel, but he is the only djinn who could unite our race, so I follow him. ...\nThe truth is I despise him, but that is of no importance as long as you humans will be exterminated."
+                },
+                {
+                    "words": [
+                        "haroun"
+                    ],
+                    "text": "Haroun? What? You know ... where do you know that name from? Did he send you?",
+                    "children": [
+                        {
+                            "words": [
+                                "yes"
+                            ],
+                            "text": "Treacherous liar! You would not be here if you had really talked to him. Get out of my sight or I will test my latest sabre on you!"
+                        },
+                        {
+                            "words": [
+                                "no"
+                            ],
+                            "text": "<sighs> Of course not. How could you ... Well, at least you are honest, human. I appreciate that."
+                        }
+                    ]
+                },
+                {
+                    "words": [
+                        "zathroth"
+                    ],
+                    "text": "Legend has it that Zathroth was trying to make us beings of unalloyed evil, but he found us to be impure, so he abandoned us and started over. ...\nIt is not flattering to think we are nothing but examples of bad workmanship, but I see it from a different perspective: Since our god left us on our own it's up to ourselves to forge our destiny. ...\nOne day Zathroth will look at us in amazement."
+                },
+                {
+                    "words": [
+                        "melchior"
+                    ],
+                    "text": "I remember him. He was a greedy, double-dealing hyena. As far as I know his bleached bones are now lying somewhere in the Kha'labal."
+                },
+                {
+                    "words": [
+                        "djema"
+                    ],
+                    "text": "Djema? Well - I suppose she is the only human I still like. But she has been brought up by djinns. Who knows - perhaps humans can learn."
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "Baa'leal is Malor's lieutenant. Unflinchingly loyal, but not quite as clever as he thinks he is."
+                },
+                {
+                    "words": [
+                        "bo'ques"
+                    ],
+                    "text": "I miss Bo'ques' cooking, but not his pompous airs and graces."
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "Fa'hradin, that old cynic is way too smart to believe in Daraman's lies. He should reconsider his loyalties."
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "I don't like this place. But then it does not really matter where I am. I have a forge and I don't see any humans. That's all I need. ...\nOf course, your presence doesn't help me to feel myself at home here."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "One day we djinns will rid this world of evil."
+                },
+                {
+                    "words": [
+                        "darashia",
+                        "ankrahmun",
+                        "edron",
+                        "carlin",
+                        "venore",
+                        "thais",
+                        "ab'dendriel"
+                    ],
+                    "text": "I don't care about human cities. If I had it my way, they would all be burnt down today."
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "These mountains are our refuge from those pesky humans. Too bad there are always some who come up here anyway. You, for example."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "The desert Kha'labal was once a beautiful land, but it was devastated in the course of the war. Damn humans! This is all your fault!"
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "One day we will teach your race a lesson it will never forget."
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "The efreet are those djinns who never fell for Daraman's insidious propaganda. I wish I would have been as smart from the start. ...\nBut errors can be corrected!"
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "Those among my brothers and sisters who still do not see the truth call themselves the Marid. I used to be one of them, but I left them when the truth dawned upon me. ...\nNow I follow Malor, although I would never fight against my kind."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "I like them. They are peaceful, but if they are provoked they fight ferociously. And they are known to eat humans!"
+                }
+            ],
+            "skipTest": true
+        },
+        {
+            "name": "Malor",
+            "file": "malor.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Mal'ouquah/Malor.txt; copy in deploy/n3/src/djinn): his topics (P0-C1); the missions stay in his quest code, the task in Killing in the Name of's (P0-C2)",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Is it true you don't know who I am? Well, then listen. My name is Malor. ...\nYou should better memorise that name because you are bound to hear it more often in future."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am the true leader of all djinn - perhaps not by birth, but certainly by merit. One day all djinn will come to recognise that I alone deserve to be king."
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "That is me. I was away for a long time, but now I am back with a vengeance."
+                },
+                {
+                    "words": [
+                        "wares"
+                    ],
+                    "text": "Gabel and Fa'hradin thought the war was over when they managed to trap me in that accursed lamp. But they have been a bit rash. After all those years I'm still here, and my thirst for revenge is stronger than ever!"
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "I may not have reached my goal yet, but neither has that accursed Gabel. As long as the Marid and Efreet are disunited, neither of us can call himself the king of all djinn."
+                },
+                {
+                    "words": [
+                        "gods",
+                        "god"
+                    ],
+                    "text": "Are not the creators reflected in their creations? Look around! What do you see? There is nothing but cowardice and treachery in the world of humans. ...\nHow low the gods must be who made them. I have no respect for them."
+                },
+                {
+                    "words": [
+                        "war"
+                    ],
+                    "text": "Gabel and Fa'hradin thought the war was over when they managed to trap me in that accursed lamp. But they have been a bit rash. After all those years I'm still here, and my thirst for revenge is stronger than ever!"
+                },
+                {
+                    "words": [
+                        "lamp"
+                    ],
+                    "text": "We djinn use them to sleep."
+                },
+                {
+                    "words": [
+                        "pharaoh"
+                    ],
+                    "text": "I have heard that pompous pharaoh believes himself to be some sort of deity. That pathetic bonehead a god? Don't make me laugh!"
+                },
+                {
+                    "words": [
+                        "ascension"
+                    ],
+                    "text": "Ascension? That does ring a bell. Isn't that an element of the pharaoh's doctrines..."
+                },
+                {
+                    "words": [
+                        "akh",
+                        "rah",
+                        "uthun"
+                    ],
+                    "text": "Another one of that loony pharaoh's bright ideas. Nothing but nonsense and balderdash."
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "We are strong and proud. One day we will take our rightful place on the throne of creation, and your vulgar race will either serve us, or perish. ...\nNothing personal, human. It is a natural process. And you humans will find that the djinn can be just masters."
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "We are djinn! The true djinn! Those who have not let themselves be fooled by the silver-tongued blathering of that perfidious snake called Daraman."
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "The so-called Marid have forgotten what it is like to be djinn! They are weak!"
+                },
+                {
+                    "words": [
+                        "human",
+                        "humans"
+                    ],
+                    "text": "Your race is weak, but incurably treacherous. I will never forgive humanity the fact that it was one of your kind who spread the seed of dissent among the djinn."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "Scarabs are ancient creatures, which is why I respect them. But I will never allow any of these critters to undermine the foundations of my fortress."
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "That fool. He thought he'd got rid of me for good. But I'm back, and this time I will finish what I have begun. That weak-willed wimp has held on to power far too long."
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Of all human liars and schemers he was the worst. This self-styled prophet single-handedly managed to disunite my race and to spark a bloody civil war. ...\nIf somebody fulfilled a wish for me for a change, I would bring him back to life and make him pay."
+                },
+                {
+                    "words": [
+                        "zathroth"
+                    ],
+                    "text": "Our father. He made us a race of masters, not of servants. We will live to fulfil his promise or die trying."
+                },
+                {
+                    "words": [
+                        "orc king"
+                    ],
+                    "text": "Ah yes. My good old friend the foolish orc. He has rendered me a great service, you know? He released me from that accursed lamp! ...\nIn return, I have fulfilled three wishes for him, but somehow I can't help the feeling that he is not wonderfully happy about the way things have turned out."
+                },
+                {
+                    "words": [
+                        "melchior"
+                    ],
+                    "text": "Melchior! Hah, that fool! Is he still alive? I never thought the old wretch would make it after I gave him my special treatment and sent him out into the Kha'labal. ...\nAmazing, really. It has often occurred to me how much humans resemble rats - they are just as hard to kill!"
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "I suppose you have met Baa'leal already? The fact that you have survived that encounter shows that you are surprisingly strong for a human. ...\nI almost feel some respect for you... Well, almost."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "Oh yes, Alesar! I bet Gabel went mad when he learned that Alesar had switched sides. If only I had been there to watch his face."
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "Fa'hradin is Gabel's lieutenant. I have known him for a long time, and I have always respected him. ...\nUnfortunately, he chose the wrong side when the time to choose sides came. I have not given up hope of winning him over for some reason, but if I meet him on the battlefield I will not hesitate to kill him myself."
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "Do you like this place? I have built Mal'ouquah as a home for those among my kind who did not fall for Daraman's sugar-covered lies. From here, I shall rule the world when the time has come."
+                },
+                {
+                    "words": [
+                        "ashta'daramai"
+                    ],
+                    "text": "Ashta'daramai is the fortress of our sworn enemies, the oh so powerful Marid. The day will come when I see its smouldering walls collapse."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "The world of Tibia is ours by right. I will not rest until we have conquered it."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "Darashia is a very rich city. Once this war is won I will drop by at the Caliph's palace and pay my respects, if you know what I mean."
+                },
+                {
+                    "words": [
+                        "edron",
+                        "venore",
+                        "thais",
+                        "carlin",
+                        "kazordoon",
+                        "ab'dendriel"
+                    ],
+                    "text": "I hear the humans have built impressive cities on the great continent. It looks like many things have changed while I was caught in that stupid lamp."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "Even though it has always been a human settlement, I have always had a soft spot for the place. I am even thinking about making it my capital once I have taken over the world."
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "They say the Kha'zeel mountains have been made by gods. If that is true they must have left long ago, because I have lived here for eons, and I have never met one of them."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "Kha'labal. I do not like that desert. Looking at it brings up bad memories."
+                }
+            ],
+            "skipTest": true
+        },
+        {
+            "name": "Yaman",
+            "file": "yaman.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ankrahmun/Mal'ouquah/Yaman.txt; copy in deploy/n3/src/djinn): his topics (P0-C1); the trade and the extractions stay in his code",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I'm called Yaman."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am a trader. Not a popular job around here since it involves dealing with humans, but I don't mind. I rather sit here than have my brain bashed out in this childish war. ...\nIf you have the permission of Malor to trade with us, I will buy all magical equipment you have to offer."
+                },
+                {
+                    "words": [
+                        "yaman"
+                    ],
+                    "text": "That is my name."
+                },
+                {
+                    "words": [
+                        "offer",
+                        "wares"
+                    ],
+                    "text": "My task is to buy and sell supplies. We are dealing with magical equipment like rings, amulets, rods and some special items. I can also perform magical extractions. If you'd like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "amulets",
+                        "amulet"
+                    ],
+                    "text": "I'm selling and buying strange talismans, silver amulets, protection amulets and dragon necklaces. If you'd like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "rings",
+                        "ring"
+                    ],
+                    "text": "I'm selling and buying might rings, energy rings, life rings, time rings, dwarven rings and rings of healing. If you'd like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "rods",
+                        "rod"
+                    ],
+                    "text": "I'm buying all attack rods. If you'd like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "wands",
+                        "wand"
+                    ],
+                    "text": "I'm not interested in wands. If you'd like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "special"
+                    ],
+                    "text": "I'm currently looking for some special items. If you have any ankhs or a mysterious fetish, just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "The djinns do not have kings these days. Gabel renounced his right to the title - a clever move. Malor would love to proclaim himself king, but he does not have the authority to do it. Perhaps one day he will."
+                },
+                {
+                    "words": [
+                        "war"
+                    ],
+                    "text": "My race is stuck in a vicious civil war. As long as this war hasn't ended the djinn are too self-absorbed to deal with other races."
+                },
+                {
+                    "words": [
+                        "pharaoh"
+                    ],
+                    "text": "They say that pharaoh established his own religion. Amazing. We djinn are notoriously given to pride, but no djinn would ever have the arrogance to proclaim himself god."
+                },
+                {
+                    "words": [
+                        "palace"
+                    ],
+                    "text": "They say that palace has turned into a home for the living dead under the new pharaoh's rule."
+                },
+                {
+                    "words": [
+                        "ascension",
+                        "akh",
+                        "rah",
+                        "uthun"
+                    ],
+                    "text": "Hm. I don't know about this, human."
+                },
+                {
+                    "words": [
+                        "lamp"
+                    ],
+                    "text": "Yes - djinns sleep in lamps. How long did it take you to work that one out?"
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "My race is stuck in a vicious civil war. As long as this war hasn't ended the djinn are too self-absorbed to deal with other races."
+                },
+                {
+                    "words": [
+                        "efreet"
+                    ],
+                    "text": "Curious how we have changed physically in the course of time, isn't it? But the fact that we have different skin colours cannot hide the fact that Efreet and Marid are still related by blood."
+                },
+                {
+                    "words": [
+                        "marid"
+                    ],
+                    "text": "I do not hate the Marid - not more than anybody else, anyhow. I joined the Efreet because it seemed the logical thing to do."
+                },
+                {
+                    "words": [
+                        "human",
+                        "humans"
+                    ],
+                    "text": "Humans are selfish, greedy and unnecessarily cruel. In other words, they resemble us in many ways. ...\nUnlike other Efreet I would not kill a human just for the fun of it. However, I would not hesitate to do it if it seemed profitable. No offence."
+                },
+                {
+                    "words": [
+                        "scarab",
+                        "scarabs"
+                    ],
+                    "text": "Some people find scarabs fascinating. Exactly why is simply beyond me."
+                },
+                {
+                    "words": [
+                        "gabel"
+                    ],
+                    "text": "Even though Malor would never admit it, Gabel is a strong and charismatic leader. We cannot win this war as long as he is alive."
+                },
+                {
+                    "words": [
+                        "malor"
+                    ],
+                    "text": "Malor is our leader. He is driven by greed and by ambition. He is clever, though. Personally, I sided with him because Daraman's creed did not appeal to me. ...\n'Everybody for himself' is my motto. As an Efreet, I can do what I want. No artificial moral restraints. I take what I want."
+                },
+                {
+                    "words": [
+                        "zathroth"
+                    ],
+                    "text": "The legends say Zathroth abandoned the djinn because they were way too headstrong. I like that story - for two reasons. ...\nFirstly, it shows that we have independent minds. ...\nAnd secondly, it shows that we djinn are free to choose our own destinies. ...\nNo gods, no ties, no rules. We can do as we please and be who we want."
+                },
+                {
+                    "words": [
+                        "daraman"
+                    ],
+                    "text": "Of course I know Daraman. How could I ever forget him. I was there, remember? ...\nThe man was a dangerous fool. At first I laughed, but I soon realised that one by one my brothers started to believe his nonsense. 'Solidarity and brotherly love' - Yeah right."
+                },
+                {
+                    "words": [
+                        "melchior"
+                    ],
+                    "text": "Melchior tried to double-cross us. That worm! He paid his treachery dearly. No human messes with the Efreet and lives to tell the tale."
+                },
+                {
+                    "words": [
+                        "alesar"
+                    ],
+                    "text": "Ah yes - Alesar... Everybody here is really excited because of him. These fools seem to believe that winning the war will be a trifle now Malor is back and we have Alesar on our side. I am far more cautious. ...\nI don't think Alesar is trying to double-cross us, but I have a bad feeling about him. I still don't understand what made him switch sides."
+                },
+                {
+                    "words": [
+                        "haroun"
+                    ],
+                    "text": "Haroun. That name rings a bell. Isn't he Alesar brother? They used to be inseparable."
+                },
+                {
+                    "words": [
+                        "fa'hradin"
+                    ],
+                    "text": "I feel a strange kind of respect for Fa'hradin even though he is a Marid. He is more level-headed and clear-sighted than most Efreet I know. ...\nI don't know what made him side with Gabel, but he is the only djinn I miss. ...\nIn fact he was one of the few djinn I ever liked."
+                },
+                {
+                    "words": [
+                        "bo'ques"
+                    ],
+                    "text": "Bo'ques. The fat cook. Exactly how he fits into the freaky ascetiscim of the Marid is beyond me."
+                },
+                {
+                    "words": [
+                        "baa'leal"
+                    ],
+                    "text": "Baa'leal is our side's commander-in-chief. No wonder I can't be asked to join the service."
+                },
+                {
+                    "words": [
+                        "mal'ouquah"
+                    ],
+                    "text": "Mal'ouquah is the name of this place. Malor built it - hence the name. It means 'Malor's rage'."
+                },
+                {
+                    "words": [
+                        "ashta'daramai"
+                    ],
+                    "text": "Ashta'daramai is the name of the Marids' fortress. Gabel tore his former fortress down and erected Ashta'daramai in its place. ...\nPersonally I preferred the older fortress, but it does not make much difference. If our side wins the war it will be torn down anyway."
+                },
+                {
+                    "words": [
+                        "tibia"
+                    ],
+                    "text": "This world is our playground."
+                },
+                {
+                    "words": [
+                        "darashia"
+                    ],
+                    "text": "The wealth of Darashia is proverbial. I have my own little plans with it."
+                },
+                {
+                    "words": [
+                        "ankrahmun"
+                    ],
+                    "text": "Ankrahmun is the oldest human settlement in Tibia. I remember how surprised we were when we found that humans were capable of building such fine cities."
+                },
+                {
+                    "words": [
+                        "edron",
+                        "thais",
+                        "carlin",
+                        "venore",
+                        "kazordoon"
+                    ],
+                    "text": "That is a human city, isn't it? I'd like to see it."
+                },
+                {
+                    "words": [
+                        "ab'dendriel"
+                    ],
+                    "text": "I understand that city was built by elves."
+                },
+                {
+                    "words": [
+                        "kha'zeel"
+                    ],
+                    "text": "Djinns have lived in these mountains, called Kha'zeel, for as long as anyone can remember. ...\nHumans rarely come up here, and few djinn care to travel down to the Kha'labal. It is probably better this way. For both our races."
+                },
+                {
+                    "words": [
+                        "kha'labal"
+                    ],
+                    "text": "The Kha'labal we know today was created at the height of the djinn war. Not exactly a glorious chapter in the war's history."
+                }
+            ],
+            "skipTest": true
+        }
+    ]
+}

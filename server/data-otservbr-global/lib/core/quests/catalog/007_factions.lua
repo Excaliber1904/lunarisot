@@ -26,7 +26,7 @@ local quest = {
 			},
 		},
 		[3] = {
-			name = "The Efreet and the Efreet - Efreet Faction",
+			name = "The Marid and the Efreet - Efreet Faction", -- LunarisOT (P0-C1): was "The Efreet and the Efreet" (upstream typo; the pattern of the other two)
 			storageId = Storage.Quest.U7_4.DjinnWar.Faction.EfreetDoor,
 			missionId = 1066,
 			startValue = 1,

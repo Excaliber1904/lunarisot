@@ -12,6 +12,10 @@
 --       A step that moves the bot or the NPC ends the talk: say "hi" again in the next talk step. A greeting to an NPC
 --       that is still talking to the bot says "bye" first.
 -- setup(t, bot) runs first, finish(t, bot) last (also from a fallback timer if the test stops early): put everything back.
+-- opts.bring = true (P0-C1): the NPC comes to the bot instead (for NPCs among monsters, e.g. the djinn fortresses): it is
+-- moved beside the bot for its talk steps and back home before another NPC comes, and every NPC is home at the end.
+-- (A test server only: a player talking to the NPC at its place loses the talk, and a reload in the middle of a test
+-- leaves the NPC away until a restart.)
 local QW = {}
 QW.GAP = 1300
 
@@ -43,6 +47,46 @@ function QW.beside(bot, npc)
 	return false
 end
 
+-- opts.bring: moves `npc` beside the bot (the bot stays); `moved` remembers each moved NPC's home ([id] = position) and
+-- every other NPC moved before goes home first
+function QW.bring(bot, npc, moved)
+	for id, home in pairs(moved) do
+		if id ~= npc:getId() then
+			local other = Npc(id)
+			if other then
+				other:teleportTo(home)
+			end
+			moved[id] = nil
+		end
+	end
+	local b = bot:getPosition()
+	if npc:getPosition():getDistance(b) <= 1 and npc:getPosition().z == b.z then
+		return true
+	end
+	for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+		local pos = Position(b.x + d[1], b.y + d[2], b.z)
+		local tile = Tile(pos)
+		if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
+			moved[npc:getId()] = moved[npc:getId()] or npc:getPosition()
+			npc:teleportTo(pos)
+			if npc:getPosition() == pos then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function QW.sendHome(moved)
+	for id, home in pairs(moved) do
+		local npc = Npc(id)
+		if npc then
+			npc:teleportTo(home)
+		end
+		moved[id] = nil
+	end
+end
+
 -- the first item with this unique id on a tile (a startup table's or the map's)
 function QW.itemByUid(pos, uid)
 	local tile = Tile(pos)
@@ -64,6 +108,7 @@ function QW.run(t, opts)
 	end
 	local botId, home = bot:getId(), bot:getPosition()
 	local heard, pending, finished = {}, nil, false
+	local moved = {} -- opts.bring: [npc id] = its home
 	local realSay = NpcHandler.say
 	NpcHandler.say = function(self, message, npc, player, ...)
 		if player and Player(player) and Player(player):getId() == botId then
@@ -78,6 +123,7 @@ function QW.run(t, opts)
 		end
 		finished = true
 		NpcHandler.say = realSay
+		QW.sendHome(moved)
 		local b = Player(botId)
 		if b and opts.finish then
 			local ok, err = pcall(opts.finish, t, b)
@@ -155,8 +201,18 @@ function QW.run(t, opts)
 					s.act(t, b)
 				else
 					local at = opts.npcs and opts.npcs[s.npc]
-					local npc = at and QW.npcNear(s.npc, at) or Npc(s.npc)
-					if not npc or not QW.beside(b, npc) then
+					local npc = at and QW.npcNear(s.npc, at)
+					if not npc and opts.bring then
+						npc = QW.npcNear(s.npc, b:getPosition(), 2) -- a brought NPC is beside the bot, not at its place
+					end
+					npc = npc or Npc(s.npc)
+					local ready = false
+					if npc and opts.bring then
+						ready = QW.bring(b, npc, moved)
+					elseif npc then
+						ready = QW.beside(b, npc)
+					end
+					if not ready then
 						t.check(false, string.format('%s, "%s": the NPC is there and the bot stands beside it', s.npc, s.say))
 						return
 					end

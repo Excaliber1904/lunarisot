@@ -5,7 +5,10 @@ function action_water_fountain.onUse(player, item, fromPosition, target, toPosit
 		return true
 	end
 
-	Game.createItem(3233, 1, fromPosition)
+	-- LunarisOT (P0-C1): ripples in the water, and the tear on the floor beneath the player (TibiaWiki, The Djinn War -
+	-- Efreet Faction/Spoiler); it was made on the fountain's own square
+	fromPosition:sendMagicEffect(CONST_ME_WATERSPLASH)
+	Game.createItem(3233, 1, player:getPosition())
 	player:setStorageValue(Storage.Quest.U7_4.DjinnWar.EfreetFaction.Mission02, 2)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a tear of daraman.")
 	return true

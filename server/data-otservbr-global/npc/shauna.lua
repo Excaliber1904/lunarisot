@@ -52,44 +52,22 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local function creatureSayCallback(npc, creature, type, message)
-	local player = Player(creature)
-	local playerId = player:getId()
-
-	if not npcHandler:checkInteraction(npc, creature) then
-		return false
-	end
-
-	-- Mission 1 - The Supply Thief
-	if MsgContains(message, "job") then
-		if Player(creature):getStorageValue(Storage.Quest.U7_4.DjinnWar.EfreetFaction.Mission01) == 2 then
-			npcHandler:say("What do you think? I am the sheriff of Carlin.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif MsgContains(message, "water pipe") then
-		if npcHandler:getTopic(playerId) == 1 then
-			npcHandler:say({
-				"Oh, there's a waterpipe in one of my cells? ...",
-				"I guess my last {prisoner} forgot it there.",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 2)
-		end
-	elseif MsgContains(message, "prisoner") then
-		if npcHandler:getTopic(playerId) == 2 then
-			npcHandler:say({
-				"My last prisoner? Hmm. ...",
-				"I think he was some guy from Darama. Can't remember his name. ...",
-				"He was here just for one night, because he got drunk and annoyed our citizens. ...",
-				"Obviously he wasn't pleased with this place, because he headed for Thais the next day. ...",
-				"Something tells me that he won't stay out of trouble for too long.",
-			}, npc, creature)
-			Player(creature):setStorageValue(Storage.Quest.U7_4.DjinnWar.EfreetFaction.Mission01, 3)
-			npcHandler:setTopic(playerId, 0)
-		end
-	end
-	-- Mission 1 - The Supply Thief
-	return true
-end
+-- LunarisOT (P0-C1): plain topics, as CipSoft's transcript has them (s2ward; TibiaWiki "Shauna/Transcripts"). They were
+-- a step of The Djinn War's Mission 1 that CipSoft dropped in December 2014 (the thief is now found in Thais), and they
+-- answered only on that step, setting the mission done: talked to after Partos, she took Baa'leal's reward away.
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "What do you think? I am the sheriff of Carlin." })
+keywordHandler:addKeyword({ "waterpipe", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Oh, there's a waterpipe in one of my cells? ...", "I guess my last prisoner forgot it there." } })
+keywordHandler:addKeyword({ "pipe", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Oh, there's a waterpipe in one of my cells? ...", "I guess my last prisoner forgot it there." } })
+keywordHandler:addKeyword({ "prisoner", callback = FocusModule.messageMatcherDefault }, StdModule.say, {
+	npcHandler = npcHandler,
+	text = {
+		"My last prisoner? Hmm. ...",
+		"I think he was some guy from Darama. Can't remember his name. ...",
+		"He was here just for one night, because he got drunk and annoyed our citizens. ...",
+		"Obviously he wasn't pleased with this place, because he headed for Thais the next day. ...",
+		"Something tells me that he won't stay out of trouble for too long.",
+	},
+})
 
 keywordHandler:addKeyword({ "news" }, StdModule.say, { npcHandler = npcHandler, text = "No news are good news." })
 keywordHandler:addKeyword({ "queen" }, StdModule.say, { npcHandler = npcHandler, text = "HAIL TO QUEEN ELOISE!" })
@@ -126,7 +104,6 @@ keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHand
 keywordHandler:addKeyword({ "rebellion" }, StdModule.say, { npcHandler = npcHandler, text = "The only thing that rebels here now and then is the stomach of a male after trying to make illegal alcohol. HO, HO, HO!" })
 keywordHandler:addKeyword({ "alcohol" }, StdModule.say, { npcHandler = npcHandler, text = "For obvious reasons it's forbidden in our city." })
 
-npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setMessage(MESSAGE_GREET, "Howdy, |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "LONG LIVE THE QUEEN!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "LONG LIVE THE QUEEN!")

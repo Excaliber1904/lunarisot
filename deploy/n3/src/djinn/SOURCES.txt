@@ -1,0 +1,25 @@
+Sources of this folder (P0-C1 Djinn factions + Friends and Traders, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcripts, copied unchanged (only the Markdown line-end spaces removed), from
+github.com/s2ward/tibia (main; last commit to data/npcs/text: 14c60a20962a3d95d2a15935b949c00fe91a998f, 2024-10-20):
+  data/npcs/text/Ankrahmun/Melchior.txt                -> Melchior.txt      (blob 349acac2)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Ubaid.txt        -> Ubaid.txt         (blob 7429e3c5)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Baa'Leal.txt     -> Baa_leal.txt      (blob b848f91b)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Alesar.txt       -> Alesar.txt        (blob 304f28b7)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Malor.txt        -> Malor.txt         (blob b178346c)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Yaman.txt        -> Yaman.txt         (blob 85b6e2c5)
+  data/npcs/text/Ankrahmun/Mal'ouquah/Rata'Mari.txt    -> Rata_mari.txt     (blob ade17116)
+  data/npcs/text/Darashia/Ashta'daramai/Umar.txt       -> Umar.txt          (blob 4237a705)
+  data/npcs/text/Darashia/Ashta'daramai/Bo'Ques.txt    -> Bo_ques.txt       (blob 1a3af689)
+  data/npcs/text/Darashia/Ashta'daramai/Fa'Hradin.txt  -> Fa_hradin.txt     (blob 92f7c105)
+  data/npcs/text/Darashia/Ashta'daramai/Gabel.txt      -> Gabel.txt         (blob f23e83e9)
+  data/npcs/text/Darashia/Ashta'daramai/Haroun.txt     -> Haroun.txt        (blob 4fd8623b)
+  data/npcs/text/Darashia/Ashta'daramai/Nah'Bob.txt    -> Nah_bob.txt       (blob 4d3c6719)
+
+The djinn fortresses did not change between these recordings and 15.11 (the quest's last change was December 2014:
+Baa'leal's thief in Thais, TibiaWiki's spoiler history). The recordings were made by players who had finished the
+quest (Malor's "We're done with missions", Gabel's "You are welcome to trade"), so the quest steps are not in them:
+those come from TibiaWiki's spoilers (The Djinn War - Efreet Faction/Spoiler, revision 999894 of 2023-04-26; The Djinn
+War - Marid Faction/Spoiler, revision 1065585 of 2024-06-28) and stay in each NPC's quest code.
+
+Same text as OTServBR ships (CipSoft's NPC text, plan section 6.5). Facts only from the wikis (CC BY-SA).
