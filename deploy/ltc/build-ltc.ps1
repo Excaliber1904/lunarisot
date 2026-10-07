@@ -55,6 +55,16 @@ if (-not $Out) { $Out = "$R\deploy\out" }
 # a full path: git ignores a relative GIT_CEILING_DIRECTORIES (step 2b), then finds our repository above the stage and
 # skips every fix without a word (-Out deploy\out\dev built a client without them)
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
+# a login carries the e-mail and password, or a Remember Me token (client chat 3, 2026-10-07; Astra 04's B-04; the client
+# refuses it too: login-tokens.diff, secureAddress): https to a name, or plain http only to this computer's own address
+# (127.0.0.1), checked as the text is written (.NET's [Uri] reads 127.1 or a single number as 127.0.0.1, the client's
+# IXWebSocket does not). The three addresses go into init.lua's Lua strings: no quote, '\' or control character
+foreach ($address in $LoginUrl, $WebsiteUrl, $UpdateUrl) {
+	if ($address -match '["''\\]|[\x00-\x1f\x7f]') { throw "an address with a quote, '\' or a control character: $address" }
+}
+if ($LoginUrl -cnotmatch '^https://[A-Za-z0-9.-]+(:\d+)?(/[^@#\s]*)?$' -and $LoginUrl -cnotmatch '^http://127\.0\.0\.1(:\d+)?(/[^@#\s]*)?$') {
+	throw "-LoginUrl must be https://<name>[:port]/..., or http://127.0.0.1[:port]/... for a test on this computer (no user part, '#' or space): $LoginUrl"
+}
 $src = "$R\otclient\$Version"
 $winZip = "$src\otclient-windows-solution-opengl.zip"
 $androidZip = "$src\otclient-android-release.zip"
@@ -408,12 +418,17 @@ if (Test-Path "$R\tools\luacheck\luacheck.exe") {
 }
 
 # 4e. the client's logic tests that need no client (our screen's code under LuaJIT with stand-ins; client chat 2,
-#     2026-10-07: deploy\ltc\feasibility\news_fill_test.lua, the Latest News card): the build stops when one fails
+#     2026-10-07: deploy\ltc\feasibility\news_fill_test.lua, the Latest News card; client chat 3: the login's address
+#     check, redirect_test\secure_address_test.lua): the build stops when one fails
 $luajit = "$R\tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit\luajit.exe"
 if (Test-Path $luajit) {
 	$testOut = & $luajit "$PSScriptRoot\feasibility\news_fill_test.lua" "$PSScriptRoot\client\modules\client_lunaris_screen\screen.lua" 2>&1
 	if ($LASTEXITCODE -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
 	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	# (client chat 3, 2026-10-07: the login's address check, secureAddress in the built entergame.lua; Astra 04's B-04)
+	$addressOut = & $luajit "$PSScriptRoot\feasibility\redirect_test\secure_address_test.lua" "$stage\modules\client_entergame\entergame.lua"
+	if ($LASTEXITCODE -ne 0) { $addressOut | Where-Object { "$_" -match '^(FAIL|DONE)' }; throw 'the login address check failed (listed above, deploy\ltc\feasibility\redirect_test\secure_address_test.lua)' }
+	"logic tests: secure_address_test.lua, $(@($addressOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 } else {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
 }

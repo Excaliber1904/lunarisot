@@ -1,0 +1,7 @@
+Module
+  name: lunaris_redirect_test
+  description: A login never follows a redirect (test only)
+  author: LunarisOT
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ redirect_test ]

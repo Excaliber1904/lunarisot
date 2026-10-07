@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..fb48c72 100644
+index a7ed4f6..c48dfdd 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,7 +79,7 @@ index a7ed4f6..fb48c72 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,363 @@ local function fitLunarisLogo()
+@@ -177,7 +172,389 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
@@ -194,7 +194,8 @@ index a7ed4f6..fb48c72 100644
 +    local devices = {}
 +    for host, device in pairs(data.devices) do
 +        if type(host) == 'string' and type(device) == 'table' then
-+            devices[host] = { account = device.account, token = device.token, sent = tonumber(device.sent) }
++            devices[host] = { account = device.account, token = device.token, sent = tonumber(device.sent),
++                redirected = device.redirected == true or nil }
 +        end
 +    end
 +    return { forgets = tonumber(data.forgets) or 0, devices = devices }
@@ -248,7 +249,7 @@ index a7ed4f6..fb48c72 100644
 +    if account == '' or #token ~= 64 or not token:match('^%x+$') then
 +        return nil
 +    end
-+    return { account = account, token = token, sent = tonumber(device.sent) }
++    return { account = account, token = token, sent = tonumber(device.sent), redirected = device.redirected == true }
 +end
 +
 +local function getDevice(host)
@@ -311,7 +312,32 @@ index a7ed4f6..fb48c72 100644
 +    end))
 +end
 +
++-- an address a login, a token or a forget may go to (client chat 3, 2026-10-07; Astra 04's B-04): https, or plain http to
++-- this computer's own address only (127.0.0.1 or [::1], never a name), for the local tests. A players' build signs in
++-- over https (build-ltc.ps1 refuses another login address), and our exe follows no redirect
++-- (deploy/ltc/cxx/c12-no-redirects.diff)
++local function secureAddress(url)
++    -- (read as IXWebSocket reads it: the scheme in any case, the authority up to the first '/' or '?', and no user part:
++    -- "http://127.0.0.1:80@other.host/" goes to other.host)
++    local scheme, authority = tostring(url or ''):match('^(%a[%w+.-]*)://([^/?]*)')
++    if not scheme or authority == '' or authority:find('[@\\%s]') then
++        return false
++    end
++    scheme = scheme:lower()
++    if scheme == 'https' then
++        return true
++    end
++    local host = authority:gsub(':%d+$', '')
++    return scheme == 'http' and (host == '127.0.0.1' or host == '[::1]')
++end
++
++-- (nil, and nothing sent, to an address secureAddress refuses; the address itself is not logged: it could carry a user
++-- part)
 +local function postJson(url, body, callback)
++    if not secureAddress(url) then
++        g_logger.warning('[Login] nothing sent: the login address is not https, nor this computer\'s own')
++        return nil
++    end
 +    local operation = g_http.post(url, json.encode(body), LOGIN_TIMEOUT, true)
 +    HTTP.operations[operation] = { type = 'post', json = true, url = url, callback = callback }
 +    return operation
@@ -443,7 +469,7 @@ index a7ed4f6..fb48c72 100644
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +571,23 @@ function EnterGame.init()
+@@ -220,17 +597,23 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -473,7 +499,7 @@ index a7ed4f6..fb48c72 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +632,20 @@ function EnterGame.init()
+@@ -275,24 +658,20 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -507,7 +533,7 @@ index a7ed4f6..fb48c72 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +708,8 @@ end
+@@ -355,21 +734,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -531,7 +557,7 @@ index a7ed4f6..fb48c72 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -422,6 +762,13 @@ function EnterGame.terminate()
+@@ -422,6 +788,13 @@ function EnterGame.terminate()
          protocolLogin = nil
      end
  
@@ -545,7 +571,7 @@ index a7ed4f6..fb48c72 100644
      EnterGame = nil
  end
  
-@@ -602,7 +949,7 @@ function EnterGame.setAccountName(account)
+@@ -602,7 +975,7 @@ function EnterGame.setAccountName(account)
      local decrypted = safeDecrypt(account or '')
      enterGame:getChildById('accountNameTextEdit'):setText(decrypted)
      enterGame:getChildById('accountNameTextEdit'):setCursorPos(-1)
@@ -554,13 +580,19 @@ index a7ed4f6..fb48c72 100644
  end
  
  function EnterGame.setPassword(password)
-@@ -658,6 +1005,69 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
+@@ -658,6 +1031,78 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
      updateLabelText()
  end
  
 +-- this sign-in's turn has come (waitForSignIn). A token sign-in reads the device fresh, since another window may have
 +-- replaced or forgotten it meanwhile, and marks it sent before it goes; a password sign-in sends the password
 +local function sendSignIn(request, password)
++    -- (tryHttpLogin checked the address already: checked again before anything is marked or sent, client chat 3's review)
++    if not secureAddress(request.host) then
++        endSignIn(request)
++        EnterGame.loginFailed(request.id, tr('This client sends your login only over a secure connection. Please download the Lunaris Client again from the LunarisOT website.'), nil)
++        return
++    end
 +    -- (client: the login server then adds the character list's own block, "lunaris": the account's VIP end and the
 +    -- characters with a daily reward to collect; the Standard Client never asks, and its answer stays CipSoft's)
 +    local body = { type = 'login', email = utf8FromLatin1(request.account), stayloggedin = false,
@@ -571,7 +603,7 @@ index a7ed4f6..fb48c72 100644
 +        local file = readDeviceFile()
 +        request.forgets = file and file.forgets or nil
 +    else
-+        local device, unsafe, looked = nil, nil, false
++        local device, unsafe, looked, redirected = nil, nil, false, false
 +        local changed = changeDeviceFile(function(file)
 +            looked = true
 +            request.forgets = file.forgets
@@ -583,9 +615,10 @@ index a7ed4f6..fb48c72 100644
 +                return false
 +            end
 +            if device.sent then
-+                -- its last sign-in got no answer: the server may have replaced it, so it is never sent again. It ends
-+                -- here and on the server (no copy alarm: a forget takes any token of the device)
++                -- its last sign-in got no answer, or one that sent it elsewhere: the server may have replaced it, so it is
++                -- never sent again. It ends here and on the server (no copy alarm: a forget takes any token of the device)
 +                unsafe = device.token
++                redirected = device.redirected
 +                device = nil
 +                file.devices[request.host] = nil
 +                file.forgets = file.forgets + 1
@@ -605,7 +638,9 @@ index a7ed4f6..fb48c72 100644
 +            endSignIn(request)
 +            EnterGame.refreshDevice(request.host)
 +            local message = tr('Please enter your password.')
-+            if unsafe then
++            if unsafe and redirected then
++                message = tr('Last time, the login server tried to send your sign-in to another address. For your safety, please enter your password.')
++            elseif unsafe then
 +                message = tr('Your last sign-in on this computer did not finish. For your safety, please enter your password.')
 +            elseif not looked or not changed then
 +                message = tr('Your saved login on this computer is busy right now. Please try again in a moment.')
@@ -624,7 +659,7 @@ index a7ed4f6..fb48c72 100644
  function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      g_game.setClientVersion(clientVersion)
      g_game.setProtocolVersion(g_game.getClientProtocolVersion(clientVersion))
-@@ -676,45 +1086,172 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -676,45 +1121,191 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      end
  
      -- Show connecting message immediately
@@ -679,6 +714,12 @@ index a7ed4f6..fb48c72 100644
 +    local password = G.password
 +    G.password = nil
 +    G.loginToken = nil
++    -- (a login carries an e-mail and a password, or a Remember Me token: never over plain http to another computer)
++    if not secureAddress(request.host) then
++        g_logger.warning('[Login] not signed in: the login address is not https, nor this computer\'s own')
++        EnterGame.loginFailed(request.id, tr('This client sends your login only over a secure connection. Please download the Lunaris Client again from the LunarisOT website.'), nil)
++        return
++    end
 +    -- (one window at a time: a token sign-in reads the device's token when its turn comes; client chat 3)
 +    waitForSignIn(request, function()
 +        sendSignIn(request, password)
@@ -718,6 +759,12 @@ index a7ed4f6..fb48c72 100644
 +            if (code and NOT_USED_CODES[code]) or (type(data) ~= 'table' and neverSent(err)) then
 +                -- (this sign-in's own mark: a token is never sent while marked)
 +                file.devices[request.host].sent = nil
++                return true
++            end
++            -- an answer that sent the sign-in to another address (our exe follows none: c12): the token reached the login
++            -- address, so it stays marked as below; the next sign-in says why it asks for the password (client chat 3)
++            if tostring(err):find('^http_redirect_refused::') then
++                file.devices[request.host].redirected = true
 +                return true
 +            end
 +            -- (no answer, or a refusal that may have come after the token was replaced: the mark stays, and the token is
@@ -774,8 +821,6 @@ index a7ed4f6..fb48c72 100644
 -    if not G.port then
 -        if G.host:find("https") then
 -            G.port = 443
--        else
--            G.port = 80
 +-- the login server's answer (EnterGame.tryHttpLogin)
 +function EnterGame.onHttpLogin(request, data, err)
 +    local ok, problem = pcall(keepDeviceToken, request, data, err)
@@ -789,8 +834,16 @@ index a7ed4f6..fb48c72 100644
 +        return
 +    end
 +    if err or type(data) ~= 'table' then
-+        g_logger.warning('[Login] no answer from the login server: ' .. tostring(err))
-+        EnterGame.loginFailed(requestId, tr('The login server could not be reached. Check your connection, then try again.'), nil)
++        local message = tr('The login server could not be reached. Check your connection, then try again.')
++        -- (our exe follows no redirect, deploy/ltc/cxx/c12-no-redirects.diff: the login never goes where it is sent)
++        if tostring(err):find('^http_redirect_refused::') then
++            g_logger.warning('[Login] the login server answered with a redirect, which this client never follows: ' .. tostring(err))
++            message = tr('The login server tried to send your sign-in to another address. For your safety, the client did not send it there. Please try again later.')
+         else
+-            G.port = 80
++            g_logger.warning('[Login] no answer from the login server: ' .. tostring(err))
+         end
++        EnterGame.loginFailed(requestId, message, nil)
 +        return
 +    end
 +    if data.errorMessage then
@@ -799,7 +852,7 @@ index a7ed4f6..fb48c72 100644
 +            -- (the server has ended the device: keepDeviceToken took it off this computer)
 +            EnterGame.refreshDevice(request.host)
 +            showRemembered(false)
-         end
++        end
 +        EnterGame.loginFailed(requestId, tostring(data.errorMessage), code)
 +        return
 +    end
@@ -821,7 +874,7 @@ index a7ed4f6..fb48c72 100644
  end
  
  function printTable(t)
-@@ -743,7 +1280,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
+@@ -743,7 +1334,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
      connect(loadBox, {
          onCancel = function(msgbox)
              loadBox = nil
@@ -830,7 +883,7 @@ index a7ed4f6..fb48c72 100644
              EnterGame.show()
          end
      })
-@@ -829,6 +1366,36 @@ function EnterGame.doLogin()
+@@ -829,6 +1420,36 @@ function EnterGame.doLogin()
          return
      end
  
@@ -867,7 +920,7 @@ index a7ed4f6..fb48c72 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1527,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1581,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -885,7 +938,7 @@ index a7ed4f6..fb48c72 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1551,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1605,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then

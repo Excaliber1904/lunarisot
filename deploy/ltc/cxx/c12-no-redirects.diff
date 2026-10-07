@@ -1,0 +1,33 @@
+diff --git a/src/framework/net/protocolhttp.cpp b/src/framework/net/protocolhttp.cpp
+index 4cf4ef3..9423be6 100644
+--- a/src/framework/net/protocolhttp.cpp
++++ b/src/framework/net/protocolhttp.cpp
+@@ -1265,6 +1265,12 @@ std::string Http::describeHttpError(const ix::HttpResponsePtr& response, bool ca
+         return "canceled";
+     }
+ 
++    // Lunaris Client (c12-no-redirects.diff): a redirect the request did not follow, also when its body could not be read
++    // (IX reads one only with a Content-Length or chunks; the status line came first)
++    if (response->statusCode >= 300 && response->statusCode <= 399) {
++        return fmt::format("http_redirect_refused::{}", response->statusCode);
++    }
++
+     if (response->errorCode != ix::HttpErrorCode::Ok) {
+         if (!response->errorMsg.empty()) {
+             return response->errorMsg;
+@@ -1324,7 +1330,14 @@ std::shared_ptr<ix::HttpRequestArgs> Http::buildRequest(const std::string& url,
+         // went quiet held every later one, the login's too (security review, 2026-10-04)
+         request->transferTimeout = std::max(timeout, s_defaultTransferSeconds);
+     }
+-    request->followRedirects = true;
++    // Lunaris Client (deploy/ltc/cxx/c12-no-redirects.diff; Astra 04 B-04): no HTTP request (get, post, download) follows
++    // a redirect. IX sent a POST's body again to any Location, from https to http too, so a server's mistake, a captive
++    // portal or a hostile network could take a login's e-mail and password, or a Remember Me token, elsewhere and in
++    // clear. No request of the client needs one (the login server, and our website's update feed, news, hints and Store
++    // pictures, answer where they are asked): a 3xx answer is an error ("http_redirect_refused::<code>",
++    // describeHttpError) the login says in plain words. Websockets are not covered: IX's handshake follows redirects and
++    // has no switch for it, and no module of ours opens one (Http::ws)
++    request->followRedirects = false;
+     request->extraHeaders["User-Agent"] = m_userAgent;
+     for (const auto& header : m_custom_header) {
+         request->extraHeaders[header.first] = header.second;

@@ -86,6 +86,7 @@ Template:
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
 | L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
 | L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
+| L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, client chat 3's part G) |
 
 ## The lessons
 
@@ -958,4 +959,34 @@ Template:
     window only;
   - test runners: keys-run's clean start deleted `config.otml` only; it now deletes the device's file and `crashes\`
     too (a crash the two-window test causes left a "send a report?" question that took keys-run's keys once).
+
+### L44: An address check read a URL by how it starts, not as the HTTP library does (2026-10-07, Lunaris Client)
+
+- **What happened:** part C's first `secureAddress` (a login goes only over https, or plain http to this computer; Astra
+  04's B-04) took any URL that began with `http://127.0.0.1:` or `http://localhost/` for this computer. IXWebSocket's URL
+  parser takes a user part off the authority, so `http://127.0.0.1:80@other.host/login` goes to other.host, over plain
+  http, with the e-mail and password. Our own standalone test caught it before the commit (`secure_address_test.lua`:
+  7 of 27 cases failed on that version). The adversarial review then found the same kind of gap in `build-ltc.ps1`'s
+  check: .NET's `[Uri]` reads `127.1` or `2130706433` as 127.0.0.1, which the client refuses (a build that could never
+  sign in), and a `"` in an address went into `init.lua`'s Lua strings.
+- **Why it got through:** the check was written from what an address looks like, not from how the code that sends the
+  request reads it. Two other parsers (a Lua pattern, .NET's `[Uri]`) stood in for the one that matters (IX's
+  `IXUrlParser.cpp`).
+- **Fixed:** in part C's commit. `secureAddress` reads the authority as IX does (up to the first `/` or `?`), refuses
+  `@`, `\` and spaces in it, and allows plain http only to 127.0.0.1 or [::1] (never a name, which the hosts file can
+  move). `build-ltc.ps1` checks `-LoginUrl` as written (https to a name, or `http://127.0.0.1`) and refuses a quote, `\`
+  or control character in its three addresses. `secure_address_test.lua` (35 cases) runs on every build (step 4e) and
+  in `redirect-run.ps1`.
+- **Prevention:**
+  - an address check is written against the parser of the library that will use the address (its source: IX's
+    `IXUrlParser.cpp`, curl, Go's `net/url`), and tested with the forms where parsers differ: a user part, `#`, `\`,
+    spaces and line breaks, short and numeric IPv4, IPv6 forms, a trailing dot, percent-encoding;
+  - a check a build makes reads the text as written, not as `[Uri]` normalizes it;
+  - a value that goes into generated code (`init.lua`) is checked for the characters that would break it.
+- **Sweep:** address checks by how a URL starts (`^https?://`, `find('^http`, `str_starts_with`, `-match '^http`):
+  - the update feed's "this computer" check, `client_launch/launch.lua:746` and `build-ltc.ps1`'s `-UpdateUrl` check:
+    `http://127.0.0.1:80@other.host/` counts as this computer for the test channel. Players' builds use https, and the
+    feed is signed (nothing unsigned installs): Low; client chat 3's part G fixes it or records it in the tracker;
+  - the website's checks (forum and Markdown links, the Discord webhook and avatar, the contact invite) and
+    `healthcheck.sh`'s webhook: scheme checks, or full patterns with a fixed path after the host: not this class.
 

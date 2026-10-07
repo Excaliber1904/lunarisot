@@ -41,6 +41,14 @@ redirects". **www:** the server answers only `lunarisot.com` over HTTPS and refu
 record, or add a proxied one together with a Cloudflare Redirect Rule from `www.lunarisot.com` to `lunarisot.com`
 (without that rule Cloudflare shows error 525 for `https://www.`).
 
+(Added 2026-10-07 by client chat 3.) **The Lunaris Client follows no redirect** (`deploy/ltc/cxx/c12-no-redirects.diff`,
+Astra 04's B-04): its login, its update check, the news and the Store's pictures come only from the addresses they are
+given, never from where an answer redirects them. So build the players' client for the site's own name
+(`deploy\build-bundle.ps1 -Domain lunarisot.com`, never `www.`, which is redirected), and keep the update files and the
+Store pictures where nginx serves them directly (no host that redirects, such as a release page). A move to another
+name or path later must keep the old one answering `/login.php` and `/files/update/` itself, not by a redirect, until
+every client has updated to a build for the new one.
+
 Leave the existing MX, SPF, DKIM (`google._domainkey`) and DMARC records alone (the support mail). DNS can take a few
 minutes to an hour. Check with `nslookup lunarisot.com`. The examples below say `play.yourdomain.com`: use
 `lunarisot.com`.

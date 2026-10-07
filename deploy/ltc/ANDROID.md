@@ -91,6 +91,12 @@ An APK built for this PC (`-LoginUrl http://127.0.0.1:8088/login`, the default) 
 2. **This PC over Wi-Fi (before the VPS):** the login server (`login-server\.env`: `LOGIN_IP`, `SERVER_IP`) and Canary
    (`ip` in config.lua) answer only on `127.0.0.1` today. They would need the PC's network address, the Windows firewall
    opened for ports 8080, 8088 and 7172, and an APK built with `-LoginUrl http://<PC address>:8088/login`.
+   (Added 2026-10-07 by client chat 3: since Astra 04's B-04, `build-ltc.ps1` refuses a plain `http://` login address
+   other than this computer's, and the client sends a login only over https or to this computer. This way now needs
+   the login server behind https as well; the first way needs nothing more. The APK's program is still OTClient's
+   release library, so it lacks our exe's C++ fixes, `cxx/c12-no-redirects.diff` among them: its requests still follow
+   redirects, and only the Lua address check reaches it. No APK goes to players again without them; the tracker has
+   the item.)
 
 Phone steps (owner):
 1. On the phone, open the website's Downloads page and tap **Download without sounds** under "Lunaris Client for
