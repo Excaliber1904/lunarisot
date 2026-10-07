@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Antirra Grayhound's boss card (S1b, 2026-10-07; D80, deploy/marketing/PRESENTING-NEW-AREAS.md): CipSoft's creature
+     card format (a 568 x 692 parchment portrait: the name in large gold lettering, one quoted line, a large render
+     breaking out of its frame, a framed in-game inset, a small corner line), in our own look: the name in the Lunaris
+     Client logo's "epic" gold (tools/moonart/wordmark.html, straight and level: owner, lettering rule), the gold rule with
+     a diamond, Marcellus SC. Her sprite at exactly 5x (pixelated, whole-number scaling only), the inset at 2x
+     (inset.php). Our fonts, our sprite, the renderer's floors and outfits: nothing downloaded. Rendered by make-card.ps1
+     with headless Edge into card.png (1x) and card-2x.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Antirra Grayhound card</title>
+<style>
+@font-face { font-family: 'Uncial Antiqua'; src: url('../../../../website/templates/tibiacom/uncial-antiqua.ttf'); }
+@font-face { font-family: 'Marcellus SC'; src: url('../../../../website/templates/tibiacom/marcellus-sc.ttf'); }
+html, body { margin: 0; width: 568px; height: 692px; overflow: hidden; background: #1a120a; }
+.card { position: relative; width: 568px; height: 692px; overflow: hidden;
+	background: radial-gradient(ellipse 75% 70% at 50% 42%, #e6d3a8 0%, #d6bd8c 45%, #b8955f 78%, #7d5a2e 100%); }
+.grain { position: absolute; inset: 0; width: 568px; height: 692px; opacity: .22; mix-blend-mode: multiply; }
+.frame { position: absolute; inset: 9px; border: 3px solid #b8893a;
+	box-shadow: 0 0 0 1px #3a2810, inset 0 0 0 1px #3a2810, inset 0 0 0 4px rgba(240, 214, 138, .55), inset 0 0 26px rgba(58, 36, 12, .45); }
+.title { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; }
+.name { margin: 0; font: 44px/1 'Uncial Antiqua', serif; letter-spacing: 1px; padding: 10px 0; margin: -10px 0; color: transparent;
+	background: linear-gradient(180deg, #fffbe9 10px, #f8e8b4 22px, #e3bd62 32px, #9a7029 36px, #d9b45a 44px, #fff1c2 56px);
+	-webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.1px rgba(28, 18, 4, .95);
+	filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)) drop-shadow(0 2px 2px rgba(40, 24, 6, .75)) drop-shadow(0 0 10px rgba(255, 228, 160, .45)); }
+.rule { position: relative; width: 300px; height: 2px; margin-top: 12px;
+	background: linear-gradient(90deg, transparent, #9a7029 18%, #e3bd62 50%, #9a7029 82%, transparent);
+	filter: drop-shadow(0 1px 1px rgba(40, 24, 6, .6)); }
+.rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%) rotate(45deg);
+	background: linear-gradient(135deg, #fff1c2, #c99a43); box-shadow: 0 0 0 1.5px rgba(28, 18, 4, .9); }
+.panel { position: absolute; left: 124px; top: 168px; width: 320px; height: 246px; border: 3px solid #b8893a;
+	box-shadow: 0 0 0 1px #3a2810, inset 0 0 0 1px #3a2810, inset 0 0 30px rgba(0, 0, 0, .7), 0 3px 8px rgba(40, 24, 6, .5);
+	background: radial-gradient(ellipse 60% 55% at 50% 72%, rgba(79, 191, 170, .38), rgba(35, 118, 106, .12) 55%, transparent 75%), #141318; }
+.boss { position: absolute; left: 124px; top: 100px; width: 320px; height: 320px; image-rendering: pixelated;
+	filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .55)); }
+.cry { position: absolute; left: 30px; right: 30px; top: 430px; text-align: center; font: 17px/1.3 'Marcellus SC', serif;
+	letter-spacing: .6px; color: #3a2410; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); }
+.inset { position: absolute; left: 57px; top: 462px; width: 448px; height: 192px; border: 3px solid #b8893a;
+	box-shadow: 0 0 0 1px #3a2810, inset 0 0 0 1px #3a2810, 0 3px 8px rgba(40, 24, 6, .5); }
+.inset img { display: block; width: 448px; height: 192px; image-rendering: pixelated; }
+.corner { position: absolute; right: 22px; bottom: 16px; font: 10px/1 'Marcellus SC', serif; letter-spacing: 1px; color: rgba(58, 36, 16, .75); }
+</style>
+</head>
+<body>
+<div class="card">
+	<svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="1012"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .12  0 0 0 1.4 -.25"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+	<div class="frame"></div>
+	<div class="title">
+		<p class="name">Antirra Grayhound</p>
+		<div class="rule"></div>
+	</div>
+	<div class="panel"></div>
+	<img class="boss" src="../../../assets/lunaris/antirra-grayhound/frames/idle-s-3.png" alt="">
+	<div class="cry">&ldquo;You have walked my road, reader. Now walk my circle.&rdquo;</div>
+	<div class="inset"><img src="inset-1x.png" alt=""></div>
+	<div class="corner">&copy; 2026 LunarisOT</div>
+</div>
+</body>
+</html>
