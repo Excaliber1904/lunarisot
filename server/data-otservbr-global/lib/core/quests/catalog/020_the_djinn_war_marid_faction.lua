@@ -29,14 +29,15 @@ local quest = {
 			},
 		},
 		[3] = {
-			name = "Rata'Mari and the Cheese",
+			name = "Rata'mari and the Cheese", -- LunarisOT (P0-C1): CipSoft's spelling of his name (client data), here and below
 			storageId = Storage.Quest.U7_4.DjinnWar.MaridFaction.RataMari,
 			missionId = 10226,
 			startValue = 1,
 			endValue = 2,
+			hideWhenCompleted = true, -- LunarisOT (P0-C1): a side mission; the Quest Log drops those once done (TibiaWiki "Quest Log")
 			states = {
-				[1] = "You have promised Rata'Mari cheese. Once you deliver some to him, he will hand over his spyreport.",
-				[2] = "You got Rata'Mari's spyreport. He seems to be quite happy with the cheese you brought him.",
+				[1] = "You have promised Rata'mari cheese. Once you deliver some to him, he will hand over his spyreport.",
+				[2] = "You got Rata'mari's spyreport. He seems to be quite happy with the cheese you brought him.",
 			},
 		},
 		[4] = {
