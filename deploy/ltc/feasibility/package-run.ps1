@@ -64,14 +64,18 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 foreach ($f in @(Get-ChildItem "$R\client", "$R\client\assets" -File | Where-Object { $_.Name -like '*.s1tmp' }) + @(Get-Item "$R\client\assets\lunaris-install.lock" -ErrorAction SilentlyContinue)) {
 	if ($f) { throw "the repository's client folder holds $($f.FullName): a boss install is running or was cut off; test later" }
 }
-New-Item -ItemType Directory -Force "$Work\no-sources" | Out-Null
 if (Test-Path "$Work\build") { Remove-Item "$Work\build" -Recurse -Force }
+# the build from the real sources (S1d, 220a0111: an install refuses a build that lacks an object the client has
+# installed, so a build from an empty folder no longer installs once anything is installed). deploy\assets\lunaris holds
+# other chats' art folders too, committed or not (S2's regalia-*), so this scratch build follows their state; a held boss
+# stays out by the tool's own rule
+$sources = "$R\deploy\assets\lunaris"
 # (no 2>&1 on these: Windows PowerShell turns a native tool's stderr line into a stopping error under 'Stop')
 Push-Location $R
 try {
-	$out = & $boss build -test -client $scratch -src "$Work\no-sources" -out "$Work\build"
+	$out = & $boss build -test -client $scratch -src $sources -out "$Work\build"
 	if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 10 | ForEach-Object { Write-Host "  $_" }; throw 'boss-sprites build -test failed' }
-	$out = & $boss install -out "$Work\build" -client $scratch -src "$Work\no-sources" -backup "$Work\backups" -allow-test
+	$out = & $boss install -out "$Work\build" -client $scratch -src $sources -backup "$Work\backups" -allow-test
 	if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 10 | ForEach-Object { Write-Host "  $_" }; throw 'boss-sprites install -allow-test failed' }
 	$out | Where-Object { "$_" -match '^(added|written) ' } | ForEach-Object { Write-Host "  install: $_" }
 } finally {
