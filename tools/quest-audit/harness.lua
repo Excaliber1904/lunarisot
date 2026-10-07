@@ -112,6 +112,17 @@ setmetatable(_G, {
 	end,
 })
 
+-- the database has no rows here: a stand-in result is truthy and a stand-in Result.next never returns false, so a
+-- file that reads a table while it loads (`repeat ... until not Result.next(id)`) looped for ever (P0-D, 2026-10-07)
+db = stub()
+rawset(db, "storeQuery", function()
+	return false
+end)
+Result = stub()
+rawset(Result, "next", function()
+	return false
+end)
+
 -- the engine's own constants (C++ enums: ITEM_GOLD_COIN = 3031 ...), read from its headers by quest-audit.php
 if CONSTANTS then
 	local ok, t = pcall(dofile, CONSTANTS)
