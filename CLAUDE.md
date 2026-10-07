@@ -143,6 +143,9 @@ you hand over in the tracker with its owner.
     proposal.
 - **Secrets:** never print, commit or send a password, a key, `config.lua`, a `*.local.*` file or a bot's command line.
   `setup\bot.php` command lines carry passwords: count those processes, never print them.
+- **Paid tools** (owner, 2026-10-07): PixelLab, Weave, or anything else that spends credits or money. Before every
+  run, reruns too, give the owner a quote and wait for the OK. Only our own pictures as references. Details:
+  `deploy/BOSS-SPRITES.md` section 5. Free calls (lists, status, balance) need no OK.
 
 ## 3. Design rules: write it right the first time
 
