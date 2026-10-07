@@ -273,4 +273,53 @@ of part C are fixed, and the client line of the Quests finding (55):
 - **The owner's copy** (build "2026-10-07 4570a304", the final exe): keys-run 89/89 on an exact copy (only its
   settings name changed); its zip (251.0 MB, sha256 1733e25d...) on the Downloads page (p4_downloads_page all passed);
   the wheel, forge and helper2 test builds rebuilt on the final exe.
-- **Left open** (in the tracker, client chat, low): an unpacked zip keeps old minimap files; squares off CipSoft's grid; the static files stay in memory; two clients' minimaps; Escape on the welcome presses Help; a reconnect before the welcome; OTClient's `resize` and `getTilePoint` (upstream); the zoom -1 test proves movement, not position; `git-stage-rows.php` and CRLF; the forge window's hover text at 1280 x 800 (not from this chat); test leftovers (session marks, test problem reports)
+- **Left open** (in the tracker, client chat, low): ~~an unpacked zip keeps old minimap files~~; squares off CipSoft's grid; the static files stay in memory; two clients' minimaps; ~~Escape on the welcome presses Help~~; a reconnect before the welcome; OTClient's `resize` and `getTilePoint` (upstream); the zoom -1 test proves movement, not position; ~~`git-stage-rows.php` and CRLF~~; ~~the forge window's hover text at 1280 x 800 (not from this chat)~~; ~~test leftovers (session marks, test problem reports)~~ (the struck ones fixed by client chat 3, 2026-10-07: part E below)
+
+## Part E: client chat 3 (2026-10-07): the packages, two windows, redirects, the forge text, the minimap after an update
+
+Prompt `deploy/CLIENT-BETA-CHAT-PROMPT.md`; the owner's answers at the start: c12 yes (D90), Escape on the welcome
+closes like "Let's go!" (D91), no code signing yet (D92, part F skipped). Fixed: S1's (4), Astra 04's (3) and (16),
+part D's "left open" items marked below, and the lesson L44 sweep's item:
+
+- **The packages ship only what players need** (e2da636e, part A; S1's (4)): both packages take what the catalog
+  names, the map files, the catalog and `assets.json` with its `.sha256`, and stop on a leftover install;
+  `package-run.ps1` 34/34 (the scripts before: 8 fail); since 9fe746d4 its test install builds from the real sources.
+- **Two windows share one Remember Me device** (6602c3ac, part B; Astra 04's (16); L43): the device in a file of its
+  own, read fresh under a lock, one sign-in at a time; `twowin-run.ps1` 91/91 (the build before: the copy alarm, the
+  device and the account's game sessions ended).
+- **No request follows a redirect; a login goes only over https or to this computer** (251f5ff8, part C; Astra 04's
+  B-04; c12; L44): `redirect-run.ps1` 30/30 (the build before: 19 fail).
+- **The forge window's descriptions stay inside their boxes** (5fc1833f, part D; client chat 2's finding; L50): the
+  words in a paragraph of their own, 457 px wide, because OTClient's HTML engine gives a text node its box's whole width,
+  padding included. The forge suite now sets every description the window can show, through the window's own code, at
+  1020 x 644, 1280 x 800 and 2560 x 1400 (`r4_descriptions_<size>`), instead of measuring whatever the mouse had left in
+  the box. Found on the way, recorded, not fixed: the fusion rows are now and then laid out before their styles arrive
+  (OTClient's flex pass, C++; the suite counts it apart).
+- **The minimap after a zip unpacked over an older folder** (07330af5, part E; client chat 2's finding): map files no
+  signed list names go at the start; `update-run.ps1 stalemap` and `deep-run.ps1 -Part minimap -StaleMap` (the build
+  before drew 29 stale pictures at the Thais temple: 104 passed, 29 failed; the new build 133/133 and 14/14).
+- **Part G:** `build-ltc.ps1` keeps building under a caller's `2>&1` (f2fb9d8b; L19); `tools/git-stage-rows.php` stages
+  byte for byte (3faec785; L11); the update feed's address is read as IXWebSocket reads it (f3a6bcbf; L44's sweep);
+  the wheel, forge, Helper and options-game runners clear the session marks (0ec05c3f); Escape on the welcome does what
+  "Let's go!" does (fcfdf45d; D91); `reports-run.ps1` removes the reports it sent (de215603). B-06 (a countdown for the
+  wait after failed logins) is not built: the login server's answer carries the wait only in words.
+- **The suites on the final exe** (c1-c12, sha256 fad89aae...; the build of de215603): keys-run 89/89 at 1280 x 800 and 2560 x 1400 (the
+  owner's exact copy); deep-run login 84/84 at 1280 x 800 and 1020 x 644, cancel 8/8, game 179/179 and the restart's
+  15/15 at both sizes, minimap 133/133 and 14/14 at both sizes; window-run 7/7 at both sizes; update-run 30/30;
+  reports-run 28/28 (its new check: 4 of 4 removed); rsa-test 27/27; options-game-run 8/8; the Helper suite 66/66 (its
+  server half 35/35); the wheel suite 67/67 (30/30); the forge suite 57/57 (39/39; `r4_layout` and `r4_descriptions` at
+  three sizes). A session mark was planted before the options-game, Helper, wheel and forge runs: each passed "no report
+  question at the start". Canary's log from each server test's start: no new error line (only finding (66)'s known
+  ones: the wheel suite's six, the forge suite's three).
+- **The owner's copy** (build "2026-10-07 de215603", the final exe): keys-run 89/89 at 1280 x 800 and 2560 x 1400 on an
+  exact copy (only its settings name changed); its zip (251.0 MB, sha256 0f1a579c...) on the Downloads page
+  (p4_downloads_page all passed); the wheel, forge and helper2 test builds rebuilt at de215603. A trap on the way: a copy
+  whose `init.lua` was changed fails deep-run login's Repair Files check (the signed baseline lists the original
+  `init.lua`: Repair Files was right), so deep-run ran on a build with its own settings name and its own baseline.
+- **Upstream texts** for the owner to post or not: `deploy/upstream/report-otclient-window-resize-corner.md` and
+  `report-otclient-minimap-tilepoint.md` (client chat 2's two OTClient findings; checked against OTClient `main`).
+- **Left open** (in the tracker, low unless marked): the fusion rows laid out before their styles (low-medium; OTClient's
+  HTML engine, C++); hover texts outside the forge not measured; text in two kinds of HTML boxes; with two windows the one
+  closed last keeps its settings; websockets would still follow redirects (latent); the Android APK lacks our C++ fixes
+  (with D66); a forget that doesn't get through is never sent again; a click on the news card lost now and then; the beta
+  packages without unapproved art (D-S2.2: the chat that builds them); B-06's wait in seconds (the login-server chat)

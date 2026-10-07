@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -86,7 +86,7 @@ Template:
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
 | L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
 | L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
-| L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, client chat 3's part G) |
+| L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, fixed by client chat 3 in f3a6bcbf) |
 | L45 | 2026-10-07 | Quests, money | A buy-back took the item and paid nothing: `player:addMoney` adds only the coins that fit | Pay helpers credit the rest to the bank; a no-capacity test; QUALITY-STANDARDS line; memory | Open (sweep: finding (77)) |
 | L46 | 2026-10-07 | Tooling | A file that read a table while it loaded hung the quest audit: the harness's stand-in database never ran out of rows | The stand-in database returns no rows; `tools_quest_audit_harness` in `tools-suite.ps1` | Closed |
 | L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
@@ -244,6 +244,14 @@ Template:
   it touches (`pr9_trade.ps1` both bots, the session's baselines for Bot Testers 1-3), opens a container only when it is
   closed and puts its open-container attribute back, and an offline save in a test puts back the Exiva rows
   (`pr8_drop`); memory `quest-bot-testing`.
+- **Seen again (2026-10-07, client chat 3):** two client runners left state behind them. `reports-run.ps1` left the four
+  problem reports each run sends in the login server's folder (27 from runs since 2026-10-04 in the staff's report list
+  on this PC), and the wheel, forge, Helper and options-game runners left the client's session mark when they stopped it
+  by force, so the next run on the same build started under the question "did not close normally: send a report?"
+  (keys-run's fixed in f7f474df by client chat 2). Fixed in de215603 and 0ec05c3f. Strengthened: a runner removes what
+  it sent to a shared service, found by its run's word, in a `finally`, and checks it ("the run's own reports are
+  removed"); a runner that stops its client by force clears the session marks before the next start, and its test
+  checks that no question came (`start_no_report_question`).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -1028,7 +1036,10 @@ Template:
 - **Sweep:** address checks by how a URL starts (`^https?://`, `find('^http`, `str_starts_with`, `-match '^http`):
   - the update feed's "this computer" check, `client_launch/launch.lua:746` and `build-ltc.ps1`'s `-UpdateUrl` check:
     `http://127.0.0.1:80@other.host/` counts as this computer for the test channel. Players' builds use https, and the
-    feed is signed (nothing unsigned installs): Low; client chat 3's part G fixes it or records it in the tracker;
+    feed is signed (nothing unsigned installs): Low; client chat 3's part G fixes it or records it in the tracker.
+    Done: fixed by client chat 3 in f3a6bcbf (`feedKind` in `launch.lua` reads the address as IX does; `build-ltc.ps1`
+    checks `-UpdateUrl` as written, before it builds anything), test `update_feed_address_test.lua` (build step 4e;
+    the check before fails 6 of 23), 2026-10-07;
   - the website's checks (forum and Markdown links, the Discord webhook and avatar, the contact invite) and
     `healthcheck.sh`'s webhook: scheme checks, or full patterns with a fixed path after the host: not this class.
 
