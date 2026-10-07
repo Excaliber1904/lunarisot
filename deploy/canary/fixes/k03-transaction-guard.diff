@@ -1,0 +1,170 @@
+diff --git a/src/database/database.cpp b/src/database/database.cpp
+index a90584b..8280a93 100644
+--- a/src/database/database.cpp
++++ b/src/database/database.cpp
+@@ -175,21 +175,20 @@ void Database::createDatabaseBackup(bool compress) const {
+ 	}
+ }
+ 
+-bool Database::beginTransaction() {
+-	// LunarisOT (j01): the connection's lock is taken BEFORE "BEGIN" and held until commit() or rollback(). Taken
++std::unique_lock<std::recursive_mutex> Database::lockForTransaction() {
++	// LunarisOT (j01): the connection's lock is taken BEFORE "BEGIN" and held until the commit or the rollback. Taken
+ 	// after it, a query from another thread (the thread pool shares this one connection: the server save's player
+ 	// saves, async queries) could run between the two, inside this transaction, and be rolled back or committed with it;
+-	// another thread's "BEGIN" there even ended this transaction early.
++	// another thread's "BEGIN" there even ended this transaction early. LunarisOT (k03): the DBTransaction owns it.
+ 	metrics::lock_latency measureLock("database");
+-	databaseLock.lock();
++	std::unique_lock lock(databaseLock);
+ 	measureLock.stop();
++	return lock;
++}
+ 
+-	if (!executeQuery("BEGIN")) {
+-		databaseLock.unlock();
+-		return false;
+-	}
+-
+-	return true;
++bool Database::beginTransaction() {
++	// (the caller holds the connection's lock: lockForTransaction)
++	return executeQuery("BEGIN");
+ }
+ 
+ bool Database::rollback() {
+@@ -200,11 +199,9 @@ bool Database::rollback() {
+ 
+ 	if (mysql_rollback(handle) != 0) {
+ 		g_logger().error("Message: {}", mysql_error(handle));
+-		databaseLock.unlock();
+ 		return false;
+ 	}
+ 
+-	databaseLock.unlock();
+ 	return true;
+ }
+ 
+@@ -215,11 +212,9 @@ bool Database::commit() {
+ 	}
+ 	if (mysql_commit(handle) != 0) {
+ 		g_logger().error("Message: {}", mysql_error(handle));
+-		databaseLock.unlock();
+ 		return false;
+ 	}
+ 
+-	databaseLock.unlock();
+ 	return true;
+ }
+ 
+diff --git a/src/database/database.hpp b/src/database/database.hpp
+index 4236ca8..cfe205e 100644
+--- a/src/database/database.hpp
++++ b/src/database/database.hpp
+@@ -76,9 +76,13 @@ public:
+ 	}
+ 
+ private:
++	// LunarisOT (k03): the caller (DBTransaction) holds the connection's lock from before "BEGIN" to after the commit or
++	// the rollback (j01); these three never take or release it
+ 	bool beginTransaction();
+ 	bool rollback();
+ 	bool commit();
++	// LunarisOT (k03): the connection's lock for a transaction, owned by the DBTransaction (released however it ends)
++	std::unique_lock<std::recursive_mutex> lockForTransaction();
+ 
+ 	static bool isRecoverableError(unsigned int error);
+ 
+@@ -220,7 +224,15 @@ class DBTransaction {
+ public:
+ 	explicit DBTransaction() = default;
+ 
+-	~DBTransaction() = default;
++	// LunarisOT (k03): a transaction that ends without commit() or rollback() (an exception that is no std::exception
++	// passing through executeWithinTransaction) is rolled back here and releases the connection's lock. Kept, the lock
++	// made every other query of the server wait forever, and the next "BEGIN" committed what was left of the
++	// transaction (LAUNCH-PLAN finding (62))
++	~DBTransaction() {
++		if (state == STATE_START) {
++			rollback();
++		}
++	}
+ 
+ 	// non-copyable
+ 	DBTransaction(const DBTransaction &) = delete;
+@@ -287,12 +299,21 @@ private:
+ 		}
+ 
+ 		try {
++			// LunarisOT (k03): the connection's lock (taken before "BEGIN" and held to the end since j01) lives in this
++			// object, so whatever ends the transaction releases it
++			transactionLock = Database::getInstance().lockForTransaction();
+ 			// Start the transaction
+ 			state = STATE_START;
+-			return Database::getInstance().beginTransaction();
++			if (!Database::getInstance().beginTransaction()) {
++				state = STATE_NO_START;
++				releaseLock();
++				return false;
++			}
++			return true;
+ 		} catch (const std::exception &exception) {
+ 			// An error occurred while starting the transaction
+ 			state = STATE_NO_START;
++			releaseLock();
+ 			g_logger().error("[{}] An error occurred while starting the transaction, error: {}", __FUNCTION__, exception.what());
+ 			return false;
+ 		}
+@@ -312,6 +333,7 @@ private:
+ 			// An error occurred while rolling back the transaction
+ 			g_logger().error("[{}] An error occurred while rolling back the transaction, error: {}", __FUNCTION__, exception.what());
+ 		}
++		releaseLock();
+ 	}
+ 
+ 	bool commit() {
+@@ -323,19 +345,26 @@ private:
+ 
+ 		try {
+ 			// Commit the transaction
+-			state = STATE_COMMIT;
+-			if (!Database::getInstance().commit()) {
+-				state = STATE_NO_START;
+-				g_logger().error("[{}] Commit returned false", __FUNCTION__);
+-				return false;
++			if (Database::getInstance().commit()) {
++				state = STATE_COMMIT;
++				releaseLock();
++				return true;
+ 			}
+-
+-			return true;
++			g_logger().error("[{}] Commit returned false", __FUNCTION__);
+ 		} catch (const std::exception &exception) {
+ 			// An error occurred while committing the transaction
+-			state = STATE_NO_START;
+ 			g_logger().error("[{}] An error occurred while committing the transaction, error: {}", __FUNCTION__, exception.what());
+-			return false;
++		}
++		// LunarisOT (k03): no transaction is left open on the connection after a failed commit either (the next "BEGIN"
++		// would commit what is left of it; after a commit that went through, a rollback changes nothing)
++		rollback();
++		return false;
++	}
++
++	// LunarisOT (k03)
++	void releaseLock() {
++		if (transactionLock.owns_lock()) {
++			transactionLock.unlock();
+ 		}
+ 	}
+ 
+@@ -350,6 +379,8 @@ private:
+ 	}
+ 
+ 	TransactionStates_t state = STATE_NO_START;
++	// LunarisOT (k03): the connection's lock while this transaction runs
++	std::unique_lock<std::recursive_mutex> transactionLock;
+ };
+ 
+ class DatabaseException : public std::exception {

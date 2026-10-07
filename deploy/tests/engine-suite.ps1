@@ -5,12 +5,14 @@
 # no FAIL and every [error] line Canary logged meanwhile is one the test causes on purpose (listed below, from its
 # header). A test's Helper (a PHP script: a second database connection) is started just before it and must end with
 # exit 0. Bot Tester 1 is snapshotted before and compared after.
+# First, with no server: k03's test (deploy\tests\k03_transaction_guard.ps1: Canary's database.cpp of the build stage
+# against stand-ins; -SkipHarness leaves it out).
 # Last, the scripts: those marked Always change nothing; the others stop, kill or restart server 2 and run only with
 # -WithRestarts (announce them to the other chats first).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\engine-suite.ps1 [-Only k01_kv_key_limits,j02_crash]
 #     [-WithRestarts]
 # Never pipe this script (Canary would inherit the pipe if run.ps1 had to start it).
-param([string]$Only = '', [switch]$SkipSnapshot, [switch]$WithRestarts)
+param([string]$Only = '', [switch]$SkipSnapshot, [switch]$SkipHarness, [switch]$WithRestarts)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -19,6 +21,14 @@ New-Item -ItemType Directory -Force $outDir | Out-Null
 $wanted = @($Only -split ',' | Where-Object { $_ })
 
 $failed = 0
+if (-not $SkipHarness -and (-not $wanted -or $wanted -contains 'k03_transaction_guard')) {
+	$out = "$outDir\k03_transaction_guard.txt"
+	Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\k03_transaction_guard.ps1" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru | Wait-Process
+	$verdict = @(Get-Content $out | Where-Object { $_ -match '^VERDICT ' })
+	$ok = $verdict.Count -eq 1 -and $verdict[0] -like 'VERDICT PASS*'
+	if (-not $ok) { $failed++ }
+	Write-Host ("{0} k03_transaction_guard: {1}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $(if ($verdict) { $verdict[0] } else { "no verdict (see $out)" }))
+}
 
 # Allowed: the [error] lines a test causes on purpose; Exact / AtLeast: how many of them it must cause
 $tests = @(
