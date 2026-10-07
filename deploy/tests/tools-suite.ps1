@@ -1,0 +1,19 @@
+# Tests of our own tools that need no server (client chat 3, 2026-10-07; CLAUDE.md 4: every test in a runner).
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\tools-suite.ps1
+# Each test is a PHP script that prints PASS and FAIL lines and exits 1 on a failure.
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$php = "$R\tools\php\php.exe"
+$tests = @(
+	# tools/quest-audit/harness.lua: a file that reads a table while it loads no longer hangs the audit (quest lane 1,
+	# 1d63195f)
+	'deploy\tests\tools_quest_audit_harness.php'
+)
+$failed = 0
+foreach ($t in $tests) {
+	# (no 2>&1 on a native tool: Windows PowerShell would turn its stderr into a stopping error)
+	& $php "$R\$t"
+	if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $t"; $failed++ } else { Write-Host "PASS $t" }
+}
+if ($failed) { Write-Host "tools-suite: $failed failed"; exit 1 }
+Write-Host 'tools-suite: all passed'
