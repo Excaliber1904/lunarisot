@@ -73,7 +73,9 @@ picture decides.
   run), cleaned up by hand to CipSoft's standard. The owner judged Antirra's first outline "more pixelated than the
   game's own sprites" and opened S1d for her quality (D-S1.15, "Slant + hand"). Read S1d's results before your drafts
   (its row on `deploy/TEAM-BOARD.md`, `deploy/quest-chats/S1D-ANTIRRA-QUALITY.md`): the same bar applies to the 26
-  items, and `art check` must pass on every frame.
+  items, and `art check` (with S1d's `art quality`, 77b8b625) must pass on every frame. **If S1d is still running when
+  you reach step 3, do steps 1 and 2, then pause before the drafts** and message S1d: its method (the clean-up, the
+  hand finishing, the reviews) is the one to follow, and PixelLab's monthly generations are shared with it.
 - **C4 has built the perks and the drop** (441f9327; plan section 13.1 "As built"). What step 1 must match:
   - the names exactly as `PhaseRegalia.PIECE_LIST` in `server/data/libs/systems/phase_regalia.lua` (lower case:
     "zenith helm", "ascendant leggings", "meridian claws" and so on);
