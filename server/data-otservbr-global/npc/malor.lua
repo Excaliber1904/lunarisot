@@ -158,7 +158,11 @@ local function creatureSayCallback(npc, creature, type, message)
 		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "task") and player:getStorageValue(Storage.Quest.U7_4.DjinnWar.EfreetFaction.Mission03) == 3 then
 		if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask) < 0 or player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask) == 3 then
-			npcHandler:say("There are still blue djinns everywhere! We can't let a single one of them live. I guess a start would be for you to kill 500 blue djinns and Marid. Will you assist us?", npc, creature)
+			-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): CipSoft's lines (s2ward Ankrahmun/Mal'ouquah/Malor), finding (67)
+			npcHandler:say({
+				"I guess during the last missions you got to know those filthy blue djinns and their wicked ways all too well. By now you must know how false they all are. ...",
+				"We can't let a single one of them live. When I'll be the true leader of the djinns, I want them all gone. I guess a start would be for you to kill 500 blue djinns and Marid. Will you assist us?",
+			}, npc, creature)
 			npcHandler:setTopic(playerId, 3)
 		elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask) == 0 then
 			if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BlueDjinnCount) >= 500 then
@@ -170,7 +174,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.FahimCount, 0)
 				player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask, 1)
 			else
-				npcHandler:say("Come back when you kill 500 blue djinns and Marid.", npc, creature)
+				npcHandler:say("Is that all you can do? So far you've killed " .. math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BlueDjinnCount), 0) .. " out of 500 blue djinns and Marid.", npc, creature)
 			end
 		elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask) == 2 then
 			npcHandler:say({
@@ -179,7 +183,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			}, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BlueDjinnTask, 3)
 			player:addExperience(10000, true)
-			player:addMoney(5000)
+			payKillingInTheNameOfReward(player, 5000) -- LunarisOT (P0-C2): the coins that do not fit go to the bank
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 3 then
 		npcHandler:say("Good, then show those pathetic Marid what you're made of.", npc, creature)

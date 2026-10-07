@@ -40,6 +40,7 @@ $Quests = [ordered]@{
 	'bt'    = @{ Name = 'The Barbarian Test (the mead, the bear, the mammoth, Sven, Halvar''s arena)'; Tests = @('n3_barbarian_test', 'bt_gates', 'bt_full'); Full = @('bt_full'); AfterRestart = @() }
 	'tt'    = @{ Name = 'The Travelling Trader (Rashid''s week, his places and day, the Outlaw Camp door, the cheese and the vase)'; Tests = @('tt_places', 'tt_door_setup', 'tt_full'); Full = @('tt_full'); AfterRestart = @() }
 	'pm'    = @{ Name = 'The Postman Missions (Kevin, the ten missions, the passages, the ranks, the post office prices)'; Tests = @('p0e2_postman', 'pm_full'); Full = @('pm_full'); AfterRestart = @() }
+	'kn'    = @{ Name = 'Killing in the Name of... (the Quest Log, the boss rooms, Grizzly Adams'' bosses and ranks)'; Tests = @('kn_quest_log', 'p4_grizzly_data', 'kn_boss_rooms', 'kn_grizzly_boss', 'kn_djinn_reward', 'p4_grizzly_flow'); Full = @('kn_grizzly_boss'); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'hc'    = @{ Name = 'Damage handlers (Soul War, Cults of Tibia, shared life: damage arrives negative, lesson L32)'; Tests = @('hc1_damage_sign'); Full = @(); AfterRestart = @() }
 	'pra'   = @{ Name = 'The Phase Regalia''s objects (S2: ids 64000-64025 in the server''s appearances: names, slots, Market rows, forge classification)'; Tests = @('s2_regalia_objects'); Full = @(); AfterRestart = @() }
@@ -57,6 +58,8 @@ $Defaults['n3_the_shattered_isles'] = @('-Bots', '1', '-Seconds', '420') # (P0-D
 $Defaults['q3011_goroma_sacrifice'] = @('-Seconds', '20') # (P0-D) the GOD character only
 $Defaults['map002_laguna_turtle'] = @('-Seconds', '20') # (P0-D) the GOD character only
 $Defaults['n3_barbarian_test'] = @('-Bots', '1', '-Seconds', '150') # (P0-D) Sven's 39 topics
+$Defaults['p4_grizzly_data'] = @('-Seconds', '30') # (P0-C2) the task table against TibiaWiki; no bot
+$Defaults['p4_grizzly_flow'] = @('-Bots', '1', '-Seconds', '240') # (P0-C2) join, a real kill, report, the five ranks
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {

@@ -24,6 +24,22 @@ JOIN_STOR = 100157
 KILLSSTORAGE_BASE = 65000
 REPEATSTORAGE_BASE = 48950
 POINTSSTORAGE = 2500
+
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): a task's gold: the coins that fit into the bags, the rest to the bank.
+-- player:addMoney alone adds only what fits and the rest was lost (LAUNCH-PLAN finding (77), lesson L45; as SI.pay
+-- and ExplorerSociety.pay)
+function payKillingInTheNameOfReward(player, amount)
+	local ok, added = player:addMoney(amount)
+	if type(added) ~= "number" then
+		added = ok and amount or 0
+	end
+	local rest = amount - added
+	if rest > 0 then
+		Bank.credit(player, rest)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%d gold coins transferred to your bank.", rest))
+	end
+end
+
 tasks = {
 	Extra = {
 		[1] = {

@@ -140,7 +140,7 @@ local function greetCallback(npc, creature)
 	local playerId = player:getId()
 
 	if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry) ~= 0 then
-		npcHandler:setMessage(MESSAGE_GREET, "Hi there, do you want to to {join} the 'Paw and Fur - Hunting Elite'?")
+		npcHandler:setMessage(MESSAGE_GREET, "Hi there, do you want to {join} the 'Paw and Fur - Hunting Elite'?")
 	elseif
 		player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank) < 0 and player:getStorageValue(POINTSSTORAGE) >= 10 and player:getLevel() >= 6 -- to Huntsman Rank
 		or player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank) == 0 and player:getStorageValue(POINTSSTORAGE) >= 20 and player:getLevel() >= 6 -- to Ranger Rank
@@ -350,31 +350,45 @@ local messageStartTaskAlt = {
 	["draken"] = messageStartTask["drakens"],
 	["destroyer"] = messageStartTask["destroyers"],
 }
-local function checkX(npc, player, d, message)
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): a boss costs one boss point, and the talk about bosses ends with the
+-- choice. OTServBR never checked the points and kept the question open, so every repeated name took another point and
+-- reopened the boss's room ("You have -3 boss points"; Canary #2730: the Snapper again and again). Only a level 130
+-- hunter with 100 points and at least one boss point gets a boss of a lower range free, once (TibiaWiki, Killing in
+-- the Name of... Quest/Spoiler); OTServBR gave that to anyone above the boss's range.
+local function bossPoints(player)
+	return math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints), 0)
+end
+
+local function chooseBoss(npc, player, message, lowerRange)
 	for m = 1, #tasks.GrizzlyAdams do
-		if tasks.GrizzlyAdams[m].bossName then
-			if tasks.GrizzlyAdams[m].bossName:lower() == message:lower() then
-				for n = 1, #tasks.GrizzlyAdams[m].rewards do
-					if table.contains({ REWARD_STORAGE, "storage", "stor" }, tasks.GrizzlyAdams[m].rewards[n].type:lower()) then
-						if player:getStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[1]) < 0 and player:getLevel() >= d then
-							npcHandler:say("You're a lucky one. You can go and kill him without spending your 'boss points'. Have fun!", npc, player)
-							player:setStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[1], 1)
-							player:setStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[2], 0)
-						elseif player:getStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[1]) == 3 or player:getStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[1]) < 0 then
-							npcHandler:say(messageBossStart[tasks.GrizzlyAdams[m].bossId], npc, player)
-							player:setStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[1], 1)
-							player:setStorageValue(tasks.GrizzlyAdams[m].rewards[n].value[2], 0)
-							player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints) - 1)
-							player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry, player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry)) -- fake update
-							return true
-						else
-							npcHandler:say("You have '" .. tasks.GrizzlyAdams[m].bossName .. "' task active.", npc, player)
-						end
+		local task = tasks.GrizzlyAdams[m]
+		if task.bossName and task.bossName:lower() == message:lower() then
+			for n = 1, #task.rewards do
+				local reward = task.rewards[n]
+				if table.contains({ REWARD_STORAGE, "storage", "stor" }, reward.type:lower()) then
+					npcHandler:setTopic(player:getId(), 0)
+					local state = player:getStorageValue(reward.value[1])
+					if state >= 0 and state ~= 3 then
+						npcHandler:say("You have '" .. task.bossName .. "' task active.", npc, player)
+					elseif bossPoints(player) < 1 then
+						npcHandler:say("Do tasks for our society to earn the right to kill a boss.", npc, player)
+					elseif lowerRange and state < 0 and player:getLevel() >= 130 and player:getStorageValue(POINTSSTORAGE) >= 100 then
+						npcHandler:say("You're a lucky one. You can go and kill him without spending your 'boss points'. Have fun!", npc, player)
+						player:setStorageValue(reward.value[1], 1)
+						player:setStorageValue(reward.value[2], 0)
+					else
+						npcHandler:say(messageBossStart[task.bossId], npc, player)
+						player:setStorageValue(reward.value[1], 1)
+						player:setStorageValue(reward.value[2], 0)
+						player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, bossPoints(player) - 1)
+						player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry, player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry)) -- fake update
 					end
+					return true
 				end
 			end
 		end
 	end
+	return false
 end
 local function checkY(npc, player, message)
 	for a = 1, #tasks.GrizzlyAdams do
@@ -441,7 +455,10 @@ local function creatureSayCallback(npc, creature, type, message)
 		else
 			npcHandler:say("You have nothing to report.", npc, creature)
 		end
-	elseif table.contains({ "tasks", "task", "mission" }, message:lower()) then
+	elseif table.contains({ "mission", "missions", "quest", "quests" }, message:lower()) then
+		-- LunarisOT (P0-C2): CipSoft's answer (s2ward Port Hope/Grizzly Adams); "mission" gave the task list
+		npcHandler:say("Please ask me for a task if you want to work for our society.", npc, creature)
+	elseif table.contains({ "tasks", "task" }, message:lower()) then
 		if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.QuestLogEntry) ~= 0 then
 			return npcHandler:say("You'll have to {join}, to get any {tasks}.", npc, creature)
 		end
@@ -469,6 +486,10 @@ local function creatureSayCallback(npc, creature, type, message)
 				id = started[i]
 				if player:getStorageValue(KillCounter + id) >= tasks.GrizzlyAdams[id].killsRequired then
 					finished = finished + 1
+					-- LunarisOT (P0-C2): a hunter at the most points of their level range gets no points but may pick a
+					-- boss ("Ask me for a {boss} and the choice is yours"; TibiaWiki's spoiler: "they may select any boss
+					-- in or below their level range"); OTServBR gave that boss point only for a task with its own boss
+					local capped, gaveBoss = false, false
 					for j = 1, #tasks.GrizzlyAdams[id].rewards do
 						reward = tasks.GrizzlyAdams[id].rewards[j]
 						local deny = false
@@ -478,7 +499,7 @@ local function creatureSayCallback(npc, creature, type, message)
 							end
 						end
 						if table.contains({ REWARD_MONEY, "money" }, reward.type:lower()) and not deny then
-							player:addMoney(reward.value[1])
+							payKillingInTheNameOfReward(player, reward.value[1]) -- LunarisOT (P0-C2): the rest to the bank
 						elseif table.contains({ REWARD_EXP, "exp", "experience" }, reward.type:lower()) and not deny then
 							player:addExperience(reward.value[1], true)
 						elseif table.contains({ REWARD_STORAGE, "storage", "stor" }, reward.type:lower()) and not deny then
@@ -488,12 +509,14 @@ local function creatureSayCallback(npc, creature, type, message)
 									messageAltExtra = true
 								end
 							elseif table.contains({ 1, 2 }, player:getStorageValue(reward.value[1])) then
-								player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints) + 1)
+								player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, bossPoints(player) + 1)
+								gaveBoss = true
 							else
 								player:setStorageValue(reward.value[1], reward.value[3])
 								player:setStorageValue(reward.value[2], reward.value[4])
 								messageAlt = true
 								messageAltId = tasks.GrizzlyAdams[id].bossId
+								gaveBoss = true
 							end
 						elseif table.contains({ REWARD_POINT, "points", "point" }, reward.type:lower()) and not deny then
 							local ratePoints = 1
@@ -504,6 +527,11 @@ local function creatureSayCallback(npc, creature, type, message)
 							local pointsToReceive = reward.value[1] * ratePoints
 							if player:getStorageValue(POINTSSTORAGE) >= 40 and player:getLevel() < 50 or player:getStorageValue(POINTSSTORAGE) >= 70 and player:getLevel() < 80 or player:getStorageValue(POINTSSTORAGE) >= 100 and player:getLevel() < 130 then
 								messageAltPoints = true
+								capped = true
+							elseif player:getLevel() >= 130 and player:getStorageValue(POINTSSTORAGE) >= 100 then
+								-- LunarisOT (P0-C2): the highest rank earns no more points ("Be aware you won't gain any
+								-- paw and fur points as you already achieved the highest rank"); OTServBR kept adding them
+								capped = true
 							elseif player:getLevel() >= 130 and player:getStorageValue(POINTSSTORAGE) <= 20 then
 								player:setStorageValue(POINTSSTORAGE, getPlayerTasksPoints(creature) + pointsToReceive + 3)
 								messageAltExtraPoints = true
@@ -531,6 +559,9 @@ local function creatureSayCallback(npc, creature, type, message)
 							player:setStorageValue(reward.storage[1], reward.storage[2])
 						end
 					end
+					if capped and not gaveBoss then
+						player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, bossPoints(player) + 1)
+					end
 
 					player:setStorageValue(QUESTSTORAGE_BASE + id, (tasks.GrizzlyAdams[id].norepeatable and 2 or 0))
 					if tasks.GrizzlyAdams[id].repeatable then
@@ -544,7 +575,7 @@ local function creatureSayCallback(npc, creature, type, message)
 					else
 						player:setStorageValue(KILLSSTORAGE_BASE + id, player:getStorageValue(KILLSSTORAGE_BASE + id) + 1)
 					end
-					player:setStorageValue(KillCounter, 0)
+					player:setStorageValue(KillCounter + id, 0) -- LunarisOT (P0-C2): this task's count (it cleared the base key)
 				end
 			end
 		end
@@ -791,6 +822,9 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say("Congratulations, |PLAYERNAME|! You have gained the highest rank: 'Elite hunter'. If you haven't done yet, ask me for the {special} task.", npc, creature)
 			player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank, 7)
 			rankReward(player, 30000, "Elite Hunter")
+		elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank) == 7 then
+			-- LunarisOT (P0-C2): CipSoft's answer at the highest rank (s2ward Port Hope/Grizzly Adams)
+			npcHandler:say("You already have the highest rank within our hunting society. You are one of our most ambitious hunters |PLAYERNAME|!", npc, creature)
 		else
 			npcHandler:say("You have not enough points for promotion.", npc, creature)
 		end
@@ -822,34 +856,17 @@ local function creatureSayCallback(npc, creature, type, message)
 				npcHandler:setTopic(playerId, 7)
 			end
 		else
-			npcHandler:say("You have " .. player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints) .. " boss points.", npc, creature)
+			-- LunarisOT (P0-C2): CipSoft's answer without boss points (it said "You have 0 boss points.")
+			npcHandler:say("Do tasks for our society to earn the right to kill a boss.", npc, creature)
 		end
 	elseif table.contains({ "snapper", "hide", "deathbine", "bloodtusk" }, message:lower()) and npcHandler:getTopic(playerId) >= 4 and npcHandler:getTopic(playerId) <= 7 then
-		checkX(npc, player, 50, message)
+		chooseBoss(npc, player, message, true)
 	elseif table.contains({ "shardhead", "fleshcrawler", "ribstride", "bloodweb", "esmeralda" }, message:lower()) and npcHandler:getTopic(playerId) >= 5 and npcHandler:getTopic(playerId) <= 7 then
-		checkX(npc, player, 80, message)
+		chooseBoss(npc, player, message, true)
 	elseif table.contains({ "thul", "flameborn", "sulphur scuttler", "old widow", "hemming", "tormentor", "fazzrah", "tromphonyte", "bruise payne" }, message:lower()) and npcHandler:getTopic(playerId) >= 6 and npcHandler:getTopic(playerId) <= 7 then
-		checkX(npc, player, 130, message)
+		chooseBoss(npc, player, message, true)
 	elseif table.contains({ "many", "noxious spawn", "stonecracker", "gorgo", "kerberos", "ethershreck", "zanakeph", "paiz the pauperizer", "bretzecutioner", "leviathan" }, message:lower()) and npcHandler:getTopic(playerId) == 7 then
-		for w = 1, #tasks.GrizzlyAdams do
-			if tasks.GrizzlyAdams[w].bossName then
-				if tasks.GrizzlyAdams[w].bossName:lower() == message:lower() then
-					for y = 1, #tasks.GrizzlyAdams[w].rewards do
-						if table.contains({ REWARD_STORAGE, "storage", "stor" }, tasks.GrizzlyAdams[w].rewards[y].type:lower()) then
-							if player:getStorageValue(tasks.GrizzlyAdams[w].rewards[y].value[1]) == 3 or player:getStorageValue(tasks.GrizzlyAdams[w].rewards[y].value[1]) < 0 then
-								npcHandler:say(messageBossStart[tasks.GrizzlyAdams[w].bossId], npc, creature)
-								player:setStorageValue(tasks.GrizzlyAdams[w].rewards[y].value[1], 1)
-								player:setStorageValue(tasks.GrizzlyAdams[w].rewards[y].value[2], 0)
-								player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints, player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossPoints) - 1)
-								return true
-							else
-								npcHandler:say("You have '" .. tasks.GrizzlyAdams[w].bossName .. "' task active.", npc, creature)
-							end
-						end
-					end
-				end
-			end
-		end
+		chooseBoss(npc, player, message, false)
 	elseif message:lower() == "started" then
 		local started = player:getStartedTasks()
 		if started and #started > 0 then
@@ -922,6 +939,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		player:setStorageValue(KILLSSTORAGE_BASE + cancel[playerId], player:getStorageValue(KILLSSTORAGE_BASE + cancel[playerId]) - 1)
 		player:setStorageValue(KillCounter + cancel[playerId], 0)
 		npcHandler:say("You have canceled the task " .. (tasks.GrizzlyAdams[cancel[playerId]].name or tasks.GrizzlyAdams[cancel[playerId]].raceName) .. ".", npc, creature)
+		cancel[playerId] = nil -- LunarisOT (P0-C2): the table keyed by player stays small
 		npcHandler:setTopic(playerId, 0)
 	elseif table.contains({ "points", "rank" }, message:lower()) then
 		npcHandler:say(
@@ -938,7 +956,10 @@ local function creatureSayCallback(npc, creature, type, message)
 		npcHandler:say("Speak to me again when you are done hunting", npc, creature)
 		npcHandler:setTopic(playerId, 0)
 	elseif table.contains({ "special", "special task" }, message:lower()) then
-		if player:getPawAndFurPoints() >= 70 and player:getLevel() >= 80 then
+		-- LunarisOT (P0-C2): the Trophy Hunter rank and level 90 for Tiquanda's Revenge, level 100 for Demodras
+		-- (TibiaWiki's spoiler, "Special Tasks"); OTServBR asked 70 points and level 80 for both
+		local level = player:getLevel()
+		if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.PawAndFurRank) >= 6 and level >= 90 then
 			if player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionTiquandasRevenge) < 1 then
 				npcHandler:say({
 					"Have you heard about {Tiquanda's Revenge}? It is said that the jungle itself is alive and takes revenge for all the bad things people have done to it. ...",
@@ -952,6 +973,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionTiquandasRevenge) == 2 and player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.TiquandasCount) == 1 then
 				npcHandler:say("Great achievement, old chap! You are an outstanding hunter, no doubt about it!", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionTiquandasRevenge, 3)
+			elseif level < 100 then
+				-- (Demodras waits for level 100: no answer, as before for a hunter below the special tasks)
 			elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionDemodras) < 1 then
 				npcHandler:say("This task is a very dangerous one. I want you to look for {Demodras'} hideout. It might be somewhere under the {Plains of Havoc}. Good luck, old chap, come back in one piece and ask me about the special task when you're done.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.BossKillCount.DemodrasCount, 0)
@@ -963,7 +986,8 @@ local function creatureSayCallback(npc, creature, type, message)
 				npcHandler:say("Jolly good show! You can cross swords with any creature in this world! I bow to you.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionDemodras, 3)
 			elseif player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionDemodras) == 3 and player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MissionTiquandasRevenge) == 3 then
-				npcHandler:say("You have already finished all special tasks.", npc, creature)
+				-- LunarisOT (P0-C2): CipSoft's answer (s2ward Port Hope/Grizzly Adams)
+				npcHandler:say("You bested everything in terms of my special tasks. You're one marvel of a hunter, I give you that.", npc, creature)
 			end
 			npcHandler:setTopic(playerId, 0)
 		end

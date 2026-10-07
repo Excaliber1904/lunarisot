@@ -93,8 +93,8 @@ local bosses = {
 		teleportPosition = { x = 32122, y = 31188, z = 4 },
 		playerPosition = Position(32019, 31037, 8),
 		bossPosition = Position(32032, 31033, 8),
-		centerPosition = Position(32023, 31033, 8),
-		rangeX = 11,
+		centerPosition = Position(32023, 31032, 8), -- LunarisOT (P0-C2): the whole room (checked square by square)
+		rangeX = 12,
 		rangeY = 11,
 		flamePosition = Position(32010, 31031, 8),
 	},
@@ -115,9 +115,9 @@ local bosses = {
 		teleportPosition = { x = 32814, y = 32280, z = 8 },
 		playerPosition = Position(32805, 32280, 8),
 		bossPosition = Position(32797, 32281, 8),
-		centerPosition = Position(32801, 32276, 8),
+		centerPosition = Position(32801, 32281, 8), -- LunarisOT (P0-C2): the whole room (checked square by square)
 		rangeX = 5,
-		rangeY = 5,
+		rangeY = 6,
 		flamePosition = Position(32808, 32283, 8),
 	},
 	{
@@ -128,7 +128,7 @@ local bosses = {
 		bossPosition = Position(33013, 31441, 8),
 		centerPosition = Position(33006, 31445, 8),
 		rangeX = 9,
-		rangeY = 7,
+		rangeY = 8, -- LunarisOT (P0-C2): the square below the arrival (33006 +- 9, 31445 +- 8: the whole room)
 		flamePosition = Position(33005, 31437, 8),
 	},
 	{
@@ -160,7 +160,7 @@ local bosses = {
 		playerPosition = Position(32993, 31175, 7),
 		bossPosition = Position(33005, 31174, 7),
 		centerPosition = Position(33003, 31177, 7),
-		rangeX = 14,
+		rangeX = 15, -- LunarisOT (P0-C2): the room's west square (32988) too
 		rangeY = 6,
 		flamePosition = Position(33007, 31171, 7),
 	},
@@ -181,9 +181,9 @@ local bosses = {
 		teleportPosition = { x = 33286, y = 31112, z = 8 },
 		playerPosition = Position(33269, 31046, 9),
 		bossPosition = Position(33274, 31037, 9),
-		centerPosition = Position(33272, 31042, 9), -- TibiaOT: was Ethershreck's room
+		centerPosition = Position(33275, 31040, 9), -- TibiaOT: was Ethershreck's room; LunarisOT (P0-C2): the whole room
 		rangeX = 11,
-		rangeY = 11,
+		rangeY = 12,
 		flamePosition = Position(0, 0, 0),
 	},
 	{
@@ -192,9 +192,9 @@ local bosses = {
 		teleportPosition = { x = 32679, y = 31114, z = 3 },
 		playerPosition = Position(33237, 31006, 2),
 		bossPosition = Position(33266, 31016, 2),
-		centerPosition = Position(33251, 31016, 2),
-		rangeX = 22,
-		rangeY = 11,
+		centerPosition = Position(33251, 31015, 2), -- LunarisOT (P0-C2): the whole room (checked square by square)
+		rangeX = 23,
+		rangeY = 13,
 		flamePosition = Position(33260, 31003, 2),
 	},
 	{
@@ -236,8 +236,8 @@ local bosses = {
 		teleportPosition = { x = 33251, y = 31719, z = 14 },
 		playerPosition = Position(33259, 31694, 15),
 		bossPosition = Position(33257, 31705, 15),
-		centerPosition = Position(33258, 31700, 15), -- TibiaOT: was 30 squares north of the room
-		rangeX = 5,
+		centerPosition = Position(33260, 31700, 15), -- TibiaOT: was 30 squares north of the room; LunarisOT (P0-C2): the whole room
+		rangeX = 6,
 		rangeY = 7,
 		flamePosition = Position(33259, 31689, 15),
 	},
@@ -304,7 +304,7 @@ local bosses = {
 		bossPosition = Position(33082, 31056, 12),
 		centerPosition = Position(33077, 31050, 12),
 		rangeX = 13,
-		rangeY = 10,
+		rangeY = 11, -- LunarisOT (P0-C2): the room's north square (31039) too
 		flamePosition = Position(33070, 31039, 12),
 	},
 	{
@@ -324,9 +324,9 @@ local bosses = {
 		teleportPosition = { x = 32769, y = 32290, z = 10 },
 		playerPosition = Position(32748, 32287, 10),
 		bossPosition = Position(32747, 32294, 10),
-		centerPosition = Position(32748, 32291, 10), -- TibiaOT: was Tiquanda's Revenge's room
-		rangeX = 6,
-		rangeY = 5,
+		centerPosition = Position(32748, 32293, 10), -- TibiaOT: was Tiquanda's Revenge's room; LunarisOT (P0-C2): the whole room
+		rangeX = 8,
+		rangeY = 7,
 		flamePosition = Position(33076, 31029, 12),
 	},
 	{
@@ -335,9 +335,9 @@ local bosses = {
 		teleportPosition = { x = 33046, y = 32439, z = 11 },
 		playerPosition = Position(33028, 32426, 12),
 		bossPosition = Position(33026, 32422, 12),
-		centerPosition = Position(33028, 32424, 12),
+		centerPosition = Position(33028, 32423, 12), -- LunarisOT (P0-C2): the whole room (checked square by square)
 		rangeX = 6,
-		rangeY = 5,
+		rangeY = 6,
 		flamePosition = Position(33070, 31035, 12),
 	},
 	{
@@ -357,9 +357,9 @@ local bosses = {
 		teleportPosition = { x = 31978, y = 32853, z = 1 },
 		playerPosition = Position(31976, 32896, 0),
 		bossPosition = Position(31983, 32897, 0),
-		centerPosition = Position(31980, 32897, 0), -- TibiaOT: the arrival square was outside the checked area
-		rangeX = 5,
-		rangeY = 8,
+		centerPosition = Position(31980, 32898, 0), -- TibiaOT: the arrival square was outside the checked area; LunarisOT (P0-C2): the whole room
+		rangeX = 6,
+		rangeY = 5,
 		flamePosition = Position(31987, 32896, 0),
 	},
 	{
@@ -386,6 +386,60 @@ local bosses = {
 	},
 }
 
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): a visit owns its room. Each entry is a new visit, and the ten-minute
+-- timer clears only the visit that started it: OTServBR's timer removed every monster in the room, so a player who
+-- entered after the first had left lost the boss when the first player's ten minutes ran out (Lugri's, Budrik's,
+-- Raymond's, Gabel's and Malor's bosses are one chance only). The room is its box exactly (Game.getSpectators also
+-- returns creatures outside a small range); a boss left by an earlier visit (its player died or left) goes first, and
+-- the step is spent only when the boss is there.
+local visits = {} -- [room index] = the number of its current visit
+
+local function inRoom(room, position)
+	local center = room.centerPosition
+	return position.z == center.z and math.abs(position.x - center.x) <= room.rangeX and math.abs(position.y - center.y) <= room.rangeY
+end
+
+local function roomCreatures(room)
+	local found = {}
+	for _, creature in ipairs(Game.getSpectators(room.centerPosition, false, false, room.rangeX, room.rangeX, room.rangeY, room.rangeY)) do
+		if inRoom(room, creature:getPosition()) then
+			found[#found + 1] = creature
+		end
+	end
+	return found
+end
+
+local function playerInside(room)
+	for _, creature in ipairs(roomCreatures(room)) do
+		if creature:isPlayer() then
+			return true
+		end
+	end
+	return false
+end
+
+local function clearMonsters(room)
+	for _, creature in ipairs(roomCreatures(room)) do
+		if creature:isMonster() then
+			creature:remove()
+		end
+	end
+end
+
+-- the ten minutes are over: this visit's player goes out and its monsters go, unless a later visit owns the room
+local function endVisit(index, visit, playerId, exitPosition)
+	if visits[index] ~= visit then
+		return
+	end
+	local room = bosses[index]
+	local player = Player(playerId)
+	if player and inRoom(room, player:getPosition()) then
+		player:teleportTo(exitPosition)
+		exitPosition:sendMagicEffect(CONST_ME_TELEPORT)
+	end
+	clearMonsters(room)
+end
+
 local boss = MoveEvent()
 
 function boss.onStepIn(creature, item, position, fromPosition)
@@ -394,25 +448,31 @@ function boss.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	for a = 1, #bosses do
-		if player:getPosition() == Position(bosses[a].teleportPosition) then
-			if player:getStorageValue(bosses[a].storage) ~= 1 or roomIsOccupied(bosses[a].centerPosition, true, bosses[a].rangeX, bosses[a].rangeY) then
+		local room = bosses[a]
+		if player:getPosition() == Position(room.teleportPosition) then
+			if player:getStorageValue(room.storage) ~= 1 or playerInside(room) then
 				player:teleportTo(fromPosition)
 				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 				return true
 			end
-			player:setStorageValue(bosses[a].storage, 2)
-			player:teleportTo(bosses[a].playerPosition)
-			bosses[a].playerPosition:sendMagicEffect(CONST_ME_TELEPORT)
+			clearMonsters(room)
 			-- TibiaOT: entries with several possible bosses (the pirate task) spawn one of them at random
-			local bossName = bosses[a].bossName
+			local bossName = room.bossName
 			if type(bossName) == "table" then
 				bossName = bossName[math.random(#bossName)]
 			end
-			local monster = Game.createMonster(bossName, bosses[a].bossPosition)
+			local monster = Game.createMonster(bossName, room.bossPosition, false, true)
 			if not monster then
+				logger.warn("[KillingInTheNameOf] {} could not be created at {}", bossName, room.bossPosition:toString())
+				player:teleportTo(fromPosition)
+				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 				return true
 			end
-			addEvent(clearBossRoom, 60 * 10 * 1000, player.uid, bosses[a].centerPosition, false, bosses[a].rangeX, bosses[a].rangeY, fromPosition)
+			player:setStorageValue(room.storage, 2)
+			player:teleportTo(room.playerPosition)
+			room.playerPosition:sendMagicEffect(CONST_ME_TELEPORT)
+			visits[a] = (visits[a] or 0) + 1
+			addEvent(endVisit, 60 * 10 * 1000, a, visits[a], player:getId(), fromPosition)
 			player:say("You have ten minutes to kill and loot this boss. Otherwise you will lose that chance and will be kicked out.", TALKTYPE_MONSTER_SAY)
 		end
 	end

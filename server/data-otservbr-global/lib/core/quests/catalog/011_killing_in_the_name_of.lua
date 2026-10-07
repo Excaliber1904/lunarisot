@@ -53,6 +53,9 @@ local quest = {
 			endValue = 8,
 			description = "You have been promoted to the rank of a 'Elite Hunter' in the 'Paw and Fur - Hunting Elite'.",
 		},
+		-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): the counts read the keys the kills write (MonsterKillCount.<X>Count
+		-- is KillCount + the task's id; LAUNCH-PLAN finding (19) corrected), never shown below 0; the gargoyles' and the
+		-- mutated tigers' totals as their tasks (200 and 250; deploy/tests/kn_quest_log.lua compares every mission)
 		[7] = { -- Grizzly Adams
 			name = "Paw and Fur: Crocodiles",
 			storageId = 65001,
@@ -61,7 +64,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 crocodiles.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CrocodileCount))
+					return string.format("You already hunted %d/300 crocodiles.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CrocodileCount), 0))
 				end,
 				[1] = "You successfully hunted 300 crocodiles. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 crocodiles.",
@@ -75,7 +78,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 badgers.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BadgerCount))
+					return string.format("You already hunted %d/300 badgers.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BadgerCount), 0))
 				end,
 				[1] = "You successfully hunted 300 badgers. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 badgers.",
@@ -89,7 +92,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 tarantulas.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.TarantulaCount))
+					return string.format("You already hunted %d/300 tarantulas.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.TarantulaCount), 0))
 				end,
 				[1] = "You successfully hunted 300 tarantulas. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 tarantulas.",
@@ -103,7 +106,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/150 carniphilas.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CarniphilasCount))
+					return string.format("You already hunted %d/150 carniphilas.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CarniphilasCount), 0))
 				end,
 				[1] = "You successfully hunted 150 carniphilas. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 150 carniphilas.",
@@ -117,7 +120,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/200 stone golems.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.StoneGolemCount))
+					return string.format("You already hunted %d/200 stone golems.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.StoneGolemCount), 0))
 				end,
 				[1] = "You successfully hunted 200 stone golems. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 200 stone golems.",
@@ -131,7 +134,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 mammoths.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MammothCount))
+					return string.format("You already hunted %d/300 mammoths.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MammothCount), 0))
 				end,
 				[1] = "You successfully hunted 300 mammoths. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 mammoths.",
@@ -145,7 +148,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 gnarlhounds.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GnarlhoundCount))
+					return string.format("You already hunted %d/300 gnarlhounds.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GnarlhoundCount), 0))
 				end,
 				[1] = "You successfully hunted 300 gnarlhounds. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 gnarlhounds.",
@@ -159,7 +162,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 terramites.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.TerramiteCount))
+					return string.format("You already hunted %d/300 terramites.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.TerramiteCount), 0))
 				end,
 				[1] = "You successfully hunted 300 terramites. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 terramites.",
@@ -175,9 +178,9 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"You already hunted %d kongras, %d merlkins and %d sibangs. You are supposed to kill 300 apes in total.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.KongraCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MerlkinCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.SibangCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.KongraCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MerlkinCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.SibangCount), 0)
 					)
 				end,
 				[1] = "You successfully hunted 300 apes. If you want to you may complete this task again.",
@@ -192,7 +195,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 thornback tortoises.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.ThornbackTortoiseCount))
+					return string.format("You already hunted %d/300 thornback tortoises.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.ThornbackTortoiseCount), 0))
 				end,
 				[1] = "You successfully hunted 300 thornback tortoises. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 thornback tortoises.",
@@ -206,10 +209,10 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 gargoyles.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GargoyleCount))
+					return string.format("You already hunted %d/200 gargoyles.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GargoyleCount), 0))
 				end,
-				[1] = "You successfully hunted 300 gargoyles. If you want to you may complete this task again.",
-				[2] = "You succesfully hunted 300 gargoyles.",
+				[1] = "You successfully hunted 200 gargoyles. If you want to you may complete this task again.",
+				[2] = "You succesfully hunted 200 gargoyles.",
 			},
 		},
 		[18] = {
@@ -220,7 +223,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 ice golems.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.IceGolemCount))
+					return string.format("You already hunted %d/300 ice golems.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.IceGolemCount), 0))
 				end,
 				[1] = "You successfully hunted 300 ice golems. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 ice golems.",
@@ -236,11 +239,11 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"You already killed %d constrictor scouts, %d hydromancer scouts, %d mantassin scouts, %d pincher scouts and %d predator scouts. You are supposed to kill 400 in total.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraConstrictorScoutCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraHydromancerScoutCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaramMntassinScoutCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPincherScoutCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPredatorScoutCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraConstrictorScoutCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraHydromancerScoutCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaramMntassinScoutCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPincherScoutCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPredatorScoutCount), 0)
 					)
 				end,
 				[1] = "You successfully hunted 400 quara scouts. If you want to you may complete this task again.",
@@ -255,7 +258,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/400 mutated rats.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedRatCount))
+					return string.format("You already hunted %d/400 mutated rats.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedRatCount), 0))
 				end,
 				[1] = "You successfully hunted 400 mutated rats. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 400 mutated rats.",
@@ -269,7 +272,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/250 ancient scarabs.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.AncientScarabCount))
+					return string.format("You already hunted %d/250 ancient scarabs.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.AncientScarabCount), 0))
 				end,
 				[1] = "You successfully hunted 250 ancient scarabs. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 250 ancient scarabs.",
@@ -283,7 +286,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 wyverns.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WyvernCount))
+					return string.format("You already hunted %d/300 wyverns.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WyvernCount), 0))
 				end,
 				[1] = "You successfully hunted 300 wyverns. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 wyverns.",
@@ -297,7 +300,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 lancer beetles.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.LancerBeetleCount))
+					return string.format("You already hunted %d/300 lancer beetles.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.LancerBeetleCount), 0))
 				end,
 				[1] = "You successfully hunted 300 lancer beetles. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 lancer beetles.",
@@ -311,7 +314,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/400 wailing widows.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WailingWidowCount))
+					return string.format("You already hunted %d/400 wailing widows.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WailingWidowCount), 0))
 				end,
 				[1] = "You successfully hunted 400 wailing widows. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 400 wailing widows.",
@@ -325,7 +328,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/250 killer caimans.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.KillerCaimanCount))
+					return string.format("You already hunted %d/250 killer caimans.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.KillerCaimanCount), 0))
 				end,
 				[1] = "You successfully hunted 250 killer caimans. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 250 killer caimans.",
@@ -339,7 +342,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 bonebeasts.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BonebeastCount))
+					return string.format("You already hunted %d/300 bonebeasts.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BonebeastCount), 0))
 				end,
 				[1] = "You successfully hunted 300 bonebeasts. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 bonebeasts.",
@@ -353,7 +356,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 crystal spiders.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CrystalSpiderCount))
+					return string.format("You already hunted %d/300 crystal spiders.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.CrystalSpiderCount), 0))
 				end,
 				[1] = "You successfully hunted 300 crystal spiders. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 crystal spiders.",
@@ -367,10 +370,10 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 mutated tigers.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedTigerCount))
+					return string.format("You already hunted %d/250 mutated tigers.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedTigerCount), 0))
 				end,
-				[1] = "You successfully hunted 300 mutated tigers. If you want to you may complete this task again.",
-				[2] = "You succesfully hunted 300 mutated tigers.",
+				[1] = "You successfully hunted 250 mutated tigers. If you want to you may complete this task again.",
+				[2] = "You succesfully hunted 250 mutated tigers.",
 			},
 		},
 		[29] = {
@@ -383,11 +386,11 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"You already killed %d constrictors, %d hydromancers, %d mantassins, %d pinchers and %d predators. You are supposed to kill 600 in total.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraConstrictorCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraHydromancerCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraMantassinCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPincherCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPredatorCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraConstrictorCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraHydromancerCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraMantassinCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPincherCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.QuaraPredatorCount), 0)
 					)
 				end,
 				[1] = "You successfully hunted 600 underwater quara. If you want to you may complete this task again.",
@@ -402,7 +405,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/500 giant spiders.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GiantSpiderCount))
+					return string.format("You already hunted %d/500 giant spiders.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GiantSpiderCount), 0))
 				end,
 				[1] = "You successfully hunted 500 giant spiders. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 500 giant spiders.",
@@ -416,7 +419,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/300 werewolves.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WerewolveCount))
+					return string.format("You already hunted %d/300 werewolves.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.WerewolveCount), 0))
 				end,
 				[1] = "You successfully hunted 300 werewolves. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 300 werewolves.",
@@ -430,7 +433,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d nightmares and %d nightmare scions. You are supposed to kill 400 in total.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NightmareCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NightmareScionCount))
+					return string.format("You already hunted %d nightmares and %d nightmare scions. You are supposed to kill 400 in total.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NightmareCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NightmareScionCount), 0))
 				end,
 				[1] = "You successfully hunted 400 nightmares. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 400 nightmares.",
@@ -444,7 +447,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/600 hellspawns.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HellspawnCount))
+					return string.format("You already hunted %d/600 hellspawns.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HellspawnCount), 0))
 				end,
 				[1] = "You successfully hunted 600 hellspawns. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 600 hellspawns.",
@@ -460,11 +463,11 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"You already hunted %d Chosen, %d Dragon Priest, %d High Guard, %d Legionnaire and %d Zaogun. You are supposed to kill 800 high class lizards in total.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardChosenCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardDragonPriestCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardHighGuardCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardLegionnaireCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardZaogunCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardChosenCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardDragonPriestCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardHighGuardCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardLegionnaireCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.LizardZaogunCount), 0)
 					)
 				end,
 				[1] = "You successfully hunted 800 high class lizards. If you want to you may complete this task again.",
@@ -479,7 +482,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/600 stampors.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.StamporCount))
+					return string.format("You already hunted %d/600 stampors.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.StamporCount), 0))
 				end,
 				[1] = "You successfully hunted 600 stampors. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 600 stampors.",
@@ -493,7 +496,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/500 brimstone bugs.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BrimstoneBugCount))
+					return string.format("You already hunted %d/500 brimstone bugs.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BrimstoneBugCount), 0))
 				end,
 				[1] = "You successfully hunted 500 brimstone bugs. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 500 brimstone bugs.",
@@ -507,7 +510,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/400 mutated bats.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedBatCount))
+					return string.format("You already hunted %d/400 mutated bats.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MutatedBatCount), 0))
 				end,
 				[1] = "You successfully hunted 400 mutated bats. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 400 mutated bats.",
@@ -521,7 +524,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/650 hydras.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HydraCount))
+					return string.format("You already hunted %d/650 hydras.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HydraCount), 0))
 				end,
 				[1] = "You successfully hunted 650 hydras. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 650 hydras.",
@@ -535,7 +538,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/800 serpent spawns.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.SerpentSpawnCount))
+					return string.format("You already hunted %d/800 serpent spawns.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.SerpentSpawnCount), 0))
 				end,
 				[1] = "You successfully hunted 800 serpent spawns. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 800 serpent spawns.",
@@ -549,7 +552,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/500 medusae.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MedusaCount))
+					return string.format("You already hunted %d/500 medusae.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.MedusaCount), 0))
 				end,
 				[1] = "You successfully hunted 500 medusae. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 500 medusae.",
@@ -563,7 +566,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/700 behemoths.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BehemothCount))
+					return string.format("You already hunted %d/700 behemoths.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.BehemothCount), 0))
 				end,
 				[1] = "You successfully hunted 700 behemoths. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 700 behemoths.",
@@ -577,7 +580,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d sea serpents and %d young sea serpents. You are supposed to kill 900 in total.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.SeaSerpentCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.YoungSeaSerpentCount))
+					return string.format("You already hunted %d sea serpents and %d young sea serpents. You are supposed to kill 900 in total.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.SeaSerpentCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.YoungSeaSerpentCount), 0))
 				end,
 				[1] = "You successfully hunted 900 sea serpents. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 900 sea serpents.",
@@ -591,7 +594,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/250 hellhounds.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HellhoundCount))
+					return string.format("You already hunted %d/250 hellhounds.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.HellhoundCount), 0))
 				end,
 				[1] = "You successfully hunted 250 hellhounds. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 250 hellhounds.",
@@ -605,7 +608,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/500 ghastly dragons.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GhastlyDragonCount))
+					return string.format("You already hunted %d/500 ghastly dragons.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.GhastlyDragonCount), 0))
 				end,
 				[1] = "You successfully hunted 500 ghastly dragons. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 500 ghastly dragons.",
@@ -621,10 +624,10 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"You already hunted %d draken abomination, %d draken elite, %d draken spellweaver and %d draken warmaster. You are supposed to kill 900 drakens in total.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenAbominationCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenEliteCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenSpellweaverCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenWarmasterCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenAbominationCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenEliteCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenSpellweaverCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.DrakenWarmasterCount), 0)
 					)
 				end,
 				[1] = "You successfully hunted 900 drakens. If you want to you may complete this task again.",
@@ -639,7 +642,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/650 destroyers.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.DestroyerCount))
+					return string.format("You already hunted %d/650 destroyers.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.DestroyerCount), 0))
 				end,
 				[1] = "You successfully hunted 650 destroyers. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 650 destroyers.",
@@ -653,7 +656,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/400 undead dragons.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.UndeadDragonCount))
+					return string.format("You already hunted %d/400 undead dragons.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.UndeadDragonCount), 0))
 				end,
 				[1] = "You successfully hunted 400 undead dragons. If you want to you may complete this task again.",
 				[2] = "You succesfully hunted 400 undead dragons.",
@@ -667,7 +670,7 @@ local quest = {
 			endValue = 1,
 			states = {
 				[0] = function(player)
-					return string.format("You already hunted %d/6666 demons.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.DemonCount))
+					return string.format("You already hunted %d/6666 demons.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.MonsterKillCount.DemonCount), 0))
 				end,
 				[1] = "You successfully hunted 6666 demons.",
 			},
@@ -1040,7 +1043,7 @@ local quest = {
 			endValue = 3,
 			states = {
 				[0] = function(player)
-					return string.format("Gabel sent you to kill 500 green djinns or Efreet. You have killed %d green djinns and %d Efreet so far.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GreenDjinnCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.EfreetCount))
+					return string.format("Gabel sent you to kill 500 green djinns or Efreet. You have killed %d green djinns and %d Efreet so far.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GreenDjinnCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.EfreetCount), 0))
 				end,
 				[1] = "If you dare, you can try finding and fighting Merikh the Slaughterer.",
 				[2] = "You faced Merikh the Slaughterer. Go back to Gabel.",
@@ -1055,7 +1058,7 @@ local quest = {
 			endValue = 3,
 			states = {
 				[0] = function(player)
-					return string.format("Malor sent you to kill 500 blue djinns or Marid. You have killed %d blue djinns and %d Marid so far.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BlueDjinnCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MaridCount))
+					return string.format("Malor sent you to kill 500 blue djinns or Marid. You have killed %d blue djinns and %d Marid so far.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BlueDjinnCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MaridCount), 0))
 				end,
 				[1] = "If you dare, you can try finding and fighting Fahim the wise.",
 				[2] = "You faced Fahim the wise. Go back to Malor.",
@@ -1072,10 +1075,10 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"Kill 3000 pirates in total to help the rebels on Meriana. So far, you have killed %d Marauders, %d Cutthroats, %d Buccaneers and %d Corsairs.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateMarauderCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateCutthroadCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateBuccaneerCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateCorsairCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateMarauderCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateCutthroadCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateBuccaneerCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PirateCorsairCount), 0)
 					)
 				end,
 				[1] = "You succesfully killed 3000 pirates. Striker sent you to find the secret hideout of the pirate leaders on Nargor and vanquish whoever you find inside.",
@@ -1093,10 +1096,10 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"Budrik asked you to kill 5000 minotaurs for him. You already killed %d minotaurs, %d minotaur guards, %d minotaur mages and %d minotaur archers.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurGuardCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurMageCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurArcherCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurGuardCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurMageCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.MinotaurArcherCount), 0)
 					)
 				end,
 				[1] = "Budrik found the hideout of The Horned Fox! You have a single chance of bringing him down. Go for it.",
@@ -1113,11 +1116,11 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"Lugri sent you to kill 4000 necromancers, though he said 'no reward'. So far you killed %d Necromancers, %d Priestesses, %d Blood Priests, %d Blood Hands and %d Shadow Pupils.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NecromancerCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PriestessCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodPriestCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodHandCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.ShadowPupilCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NecromancerCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PriestessCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodPriestCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodHandCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.ShadowPupilCount), 0)
 					)
 				end,
 				[1] = "If you dare, you can try finding and fighting Necropharus in his Halls of Sacrifice, deep under Drefia. Note that this will be the only time you're allowed to enter his room, so be well prepared.",
@@ -1125,11 +1128,11 @@ local quest = {
 				[3] = function(player)
 					return string.format(
 						"Lugri sent you to kill 1000 necromancers. So far you killed %d Necromancers, %d Priestesses, %d Blood Priests, %d Blood Hands and %d Shadow Pupils.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NecromancerCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PriestessCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodPriestCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodHandCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.ShadowPupilCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.NecromancerCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.PriestessCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodPriestCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.BloodHandCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.ShadowPupilCount), 0)
 					)
 				end,
 				[4] = "You've finished this task - for now. If you want to kill the different necromancers and priestesses again for an experience and money bonus, talk to Lugri about this task.",
@@ -1143,7 +1146,7 @@ local quest = {
 			endValue = 1,
 			states = {
 				[0] = function(player)
-					return string.format("Daniel Steelsoul sent you to kill 100 trolls, preferably west of Edron city. You have killed %d trolls and %d troll champions so far.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.TrollCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.TrollChampionCount))
+					return string.format("Daniel Steelsoul sent you to kill 100 trolls, preferably west of Edron city. You have killed %d trolls and %d troll champions so far.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.TrollCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.TrollChampionCount), 0))
 				end,
 				[1] = "You succesfully killed 100 trolls. As long as you are level 20 or lower, you may repeat this task by talking to Daniel Steelsoul about it.",
 			},
@@ -1158,9 +1161,9 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"Daniel Steelsoul sent you to kill 150 goblins, preferably west of Edron city. You have killed %d goblins so far, %d goblin scavengers and %d goblin assassins.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinScavengerCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinAssassinCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinScavengerCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.GoblinAssassinCount), 0)
 					)
 				end,
 				[1] = "You succesfully killed 150 goblins. As long as you are level 20 or lower, you may repeat this task by talking to Daniel Steelsoul about it.",
@@ -1174,7 +1177,7 @@ local quest = {
 			endValue = 1,
 			states = {
 				[0] = function(player)
-					return string.format("Daniel Steelsoul sent you to kill 300 rotworms, preferably in their tunnels south of Edron city. You have killed %d rotworms and %d carrion worms so far.", player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.RotwormCount), player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CarrionWormnCount))
+					return string.format("Daniel Steelsoul sent you to kill 300 rotworms, preferably in their tunnels south of Edron city. You have killed %d rotworms and %d carrion worms so far.", math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.RotwormCount), 0), math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CarrionWormnCount), 0))
 				end,
 				[1] = "You succesfully killed 300 rotworms. As long as you are level 40 or lower, you may repeat this task by talking to Daniel Steelsoul about it.",
 			},
@@ -1189,9 +1192,9 @@ local quest = {
 				[0] = function(player)
 					return string.format(
 						"Daniel Steelsoul sent you to kill 500 cyclops, preferably in Cyclopolis north of Edron city. You have killed %d cyclops, %d drones and %d smiths so far.",
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsDroneCount),
-						player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsSmithCount)
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsDroneCount), 0),
+						math.max(player:getStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.AltKillCount.CyclopsSmithCount), 0)
 					)
 				end,
 				[1] = "You succesfully killed 500 cyclops. As long as you are level 60 or lower, you may repeat this task by talking to Daniel Steelsoul about it.",

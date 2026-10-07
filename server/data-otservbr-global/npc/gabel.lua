@@ -159,7 +159,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			}, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_5.KillingInTheNameOf.GreenDjinnTask, 3)
 			player:addExperience(10000, true)
-			player:addMoney(5000)
+			payKillingInTheNameOfReward(player, 5000) -- LunarisOT (P0-C2): the coins that do not fit go to the bank
 		end
 	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 3 then
 		npcHandler:say("All right. May Daraman bless your hunt, human.", npc, creature)
