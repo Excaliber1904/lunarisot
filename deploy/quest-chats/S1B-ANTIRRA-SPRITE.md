@@ -11,11 +11,17 @@ phase 3; the S1 chat finishes the records of phases 1-2 and then ends. Everythin
   is already approved (up to 60 generations). Stay for the first drafts if you want to pick at once.
 - **Order:** the drafts and the clean-up are desk work and can start now. Server 1 is busy until about 04:40
   (2026-10-07: C4, quest lane 1, then client chat 2); the in-game check comes after them, with the owner at the PC.
+- **The owner is asleep (2026-10-07, about 03:00) and approved in advance:** "you may go with the best recommendation
+  i approve in advance". At each 🛑 take the recommended option yourself (memory delegated-decisions), record it in
+  the tracker as "to confirm", and show the owner in the morning. **The overnight limit (the safe option):** steps 1
+  and 2, the offline checks on the scratch copies, the card's draft, and step 3's changes prepared but not applied.
+  Nothing changes in `client\`, in the server's `appearances.dat` or in C3's monster files until the owner has seen
+  her; the real install and the in-game check need the owner anyway (the Standard Client login).
 
 **To start the chat, paste this** (Opus 5.5, extra effort):
 
 ```text
-You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S1B-ANTIRRA-SPRITE.md in full and follow it exactly: everything below the "---" line is your prompt. You take over S1's phase 3, Antirra Grayhound's sprite, from the S1 chat. Start with its "At the start" section (my open to-dos, ListAgents, the reading list), then make the PixelLab drafts I already approved (up to 60 generations) and work through the steps in order, stopping at every 🛑 for my answer. Quality over speed: she must look like a real Tibia boss while being clearly ours.
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S1B-ANTIRRA-SPRITE.md in full and follow it exactly: everything below the "---" line is your prompt. You take over S1's phase 3, Antirra Grayhound's sprite, from the S1 chat. Start with its "At the start" section (my open to-dos, ListAgents, the reading list), then make the PixelLab drafts I already approved (up to 60 generations) and work through the steps in order. I'm asleep and approve in advance: at each 🛑 take your recommended option, record it as "to confirm", and keep to the file's overnight limit. Quality over speed: she must look like a real Tibia boss while being clearly ours.
 ```
 
 ---
