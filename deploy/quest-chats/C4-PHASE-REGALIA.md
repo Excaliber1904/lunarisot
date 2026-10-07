@@ -37,7 +37,14 @@ paladin test character: the tracker row "Findings (C4 Phase Regalia chat)" (2)).
 proposal, 2026-10-07; the plan 12: "each set goes live once the owner approves it"): the drop rolls only pieces whose
 set's art the owner has approved (each set's armor, then its weapons), off until then; the tests still use every id;
 how a gamemaster turns a round on without a code change is yours to design (a `/regalia` verb and a value that
-survives a restart). The owner decided (R11, 2026-10-07: "No"): every round stays off until the owner approves its pictures. The same row lists the rest: the
+survives a restart). The owner decided (R11, 2026-10-07: "No"): every round stays off until the owner approves its pictures.
+**A login hazard for the Market tests** (S2's review, 2026-10-07; server side checked in `protocolgame.cpp`
+`sendItemsPrice`, 9496-9501): at every login Canary sends each item with Market offers or history, with a tier byte
+for items of classification above 0 (ours are 4); a client without the objects 64000-64025 reads no such byte and
+misreads the rest, so it fails at login. So `pr9_trade` (and any test that lists, buys or stows a piece through the
+Market on a shared server) deletes its `market_offers` and `market_history` rows for those ids on every exit path, and
+checks there are none left; and no round is switched on before the outdated-client check (S1's D-S1.3) refuses
+clients without the objects. S2 records both in the tracker. The same row lists the rest: the
 load test's part 2 (the owner), W1's parts, the owner's answer on the Supply Stash. Model and effort: Opus 5.5,
 **extra** (plan-driven). The kickoff for it:
 
