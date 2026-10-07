@@ -3,6 +3,7 @@
 //   A-01  a token used twice by a thief (T0 -> T1 -> T2), then the owner's T0: the device ends (the thief's T2 too) and
 //         so do the account's game sessions, with the copied-token words
 //   X-02  the e-mail with an accent and the right password is refused (the database would match it to the real one)
+//   A-07  a web page's request (POST, text/plain, Origin, Sec-Fetch-Site) is refused before anything counts
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. The login server's log from the test's start is part of the test: no error line, no e-mail, password or token.
 // Prints PASS/FAIL; exit 1 on a failure.
@@ -86,6 +87,11 @@ try {
 	check(!isset($j['session']) && ($j['errorCode'] ?? 0) === 3, 'X-02: the e-mail with an accent and the right password is refused as a wrong e-mail or password (code ' . ($j['errorCode'] ?? '-') . ')');
 	[, $j] = post(['type' => 'login', 'email' => " $email ", 'password' => $password]);
 	check(isset($j['session']), 'X-02: the plain e-mail with spaces around it logs in');
+
+	// A-07: what a hostile page's fetch sends (POST, text/plain, another site's Origin): refused before anything counts
+	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => 'a-guess'],
+		['Content-Type: text/plain;charset=UTF-8', 'Origin: https://evil.example', 'Sec-Fetch-Site: cross-site', 'Sec-Fetch-Mode: no-cors']);
+	check(($j['errorCode'] ?? 0) === 33, "A-07: a web page's request is refused before the password check (code " . ($j['errorCode'] ?? '-') . ', 3 = it reached the check)');
 } finally {
 	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId");
 	db()->exec("DELETE FROM accounts WHERE id = $accountId");

@@ -75,6 +75,7 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 	}
 	_api.Router.Use(requestLog())
 	_api.Router.Use(gin.Recovery())
+	_api.Router.Use(refuseWebPages())
 	_api.Router.Use(ipLimiter.Limit())
 	_api.ServerPath = strings.TrimSpace(configs.GetEnvStr("SERVER_PATH", ""))
 	if _api.ServerPath != "" {
@@ -184,6 +185,31 @@ func requestLog() gin.HandlerFunc {
 			"3": address,
 			"4": c.Request.Method,
 		}).Info(safePath(path))
+	}
+}
+
+// refuseWebPages (Astra review 04, A-07): only the game clients call this server, never a web page. But a browser lets
+// any site's script POST here without asking (a "simple" request: text/plain, no preflight), and gin reads the body
+// whatever its Content-Type, so a page a player visits could send failed logins through the player's own connection (ten
+// block it for 15 minutes) or use up the day's problem reports. A browser marks every such request with Origin and
+// Sec-Fetch-Site; neither game client sends either (the Standard Client's requests seen live, 2026-10-07: Qt's own
+// headers; the Lunaris Client's protocolhttp.cpp sets Accept, Connection, Content-Type and User-Agent only), so such a
+// request is refused before anything is counted (and before it uses the address's request allowance).
+func refuseWebPages() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		site := strings.ToLower(strings.TrimSpace(c.GetHeader("Sec-Fetch-Site")))
+		if c.GetHeader("Origin") != "" || (site != "" && site != "none") {
+			// (no address for a problem report, as requestLog: a report never keeps its sender, here a visitor's
+			// browser a page misused)
+			address := c.ClientIP()
+			if c.Request.URL.Path == "/client-report" {
+				address = "-"
+			}
+			logger.Warn(fmt.Sprintf("Refused a request from a web page at [%s]: only the game clients call this server", address))
+			c.AbortWithStatusJSON(http.StatusOK, gin.H{"errorCode": CodeBadRequest, "errorMessage": badRequestMessage})
+			return
+		}
+		c.Next()
 	}
 }
 
