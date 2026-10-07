@@ -1,14 +1,17 @@
 -- Killing in the Name of... (P0-C2, quest lane 2, 2026-10-07; truth sheet deploy/quests/truth/killing-in-the-name-of.md):
--- Malor's and Gabel's task rewards reach a hunter whose bags hold nothing more. Bot Tester 1 with no free capacity
+-- Malor's task lines as CipSoft's (the offer in two parts, "Is that all you can do? So far you've killed 3 out of 500
+-- blue djinns and Marid."; finding (67)), and Malor's and Gabel's task rewards reach a hunter whose bags hold nothing
+-- more. Bot Tester 1 with no free capacity
 -- hands in the blue djinn task to Malor (as an Efreet ally) and the green djinn task to Gabel (as a Marid ally): each
 -- 5,000 gold goes to the bank with "5000 gold coins transferred to your bank." (player:addMoney alone adds only the
 -- coins that fit: the gold was lost; LAUNCH-PLAN finding (77), lesson L45). The NPCs come to the bot (qw_lib bring).
 -- Puts back: the djinn and task keys, the capacity, the gold, the bank, the experience.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 1 -Seconds 150 kn_djinn_reward (lane 2: -Server 2)
 local QW = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/qw_lib.lua")
+local DJ = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/dj_lib.lua")
 local DW = Storage.Quest.U7_4.DjinnWar
 local K = Storage.Quest.U8_5.KillingInTheNameOf
-local KEYS = { DW.Faction.EfreetDoor, DW.Faction.MaridDoor, DW.Faction.Greeting, DW.EfreetFaction.Mission03, DW.MaridFaction.Mission03, K.BlueDjinnTask, K.GreenDjinnTask }
+local KEYS = { DW.Faction.EfreetDoor, DW.Faction.MaridDoor, DW.Faction.Greeting, DW.EfreetFaction.Mission03, DW.MaridFaction.Mission03, K.BlueDjinnTask, K.GreenDjinnTask, JOIN_STOR, K.MonsterKillCount.BlueDjinnCount, K.AltKillCount.BlueDjinnCount, K.AltKillCount.MaridCount }
 
 local saved
 
@@ -35,6 +38,18 @@ end
 
 return function(t)
 	local steps = {
+		-- Malor's task lines as CipSoft's (s2ward Ankrahmun/Mal'ouquah/Malor; finding (67))
+		act("an Efreet ally, no blue djinn task yet", function(t, bot)
+			set(bot, { [DW.Faction.EfreetDoor] = 1, [DW.Faction.MaridDoor] = -1, [DW.Faction.Greeting] = 0, [DW.EfreetFaction.Mission03] = 3, [K.BlueDjinnTask] = -1 })
+		end),
+		{ npc = "Malor", say = "hi", expect = nil },
+		{ npc = "Malor", say = "task", expect = DJ.exactly("I guess during the last missions you got to know those filthy blue djinns and their wicked ways all too well. By now you must know how false they all are. ... We can't let a single one of them live. When I'll be the true leader of the djinns, I want them all gone. I guess a start would be for you to kill 500 blue djinns and Marid. Will you assist us?") },
+		{ npc = "Malor", say = "yes", expect = DJ.exactly("Good, then show those pathetic Marid what you're made of.") },
+		act("three blue djinns", function(t, bot)
+			t.check(bot:getStorageValue(K.BlueDjinnTask) == 0, "the blue djinn task taken")
+			bot:setStorageValue(K.MonsterKillCount.BlueDjinnCount, 3)
+		end),
+		{ npc = "Malor", say = "task", expect = DJ.exactly("Is that all you can do? So far you've killed 3 out of 500 blue djinns and Marid.") },
 		act("an Efreet ally, the blue djinn task done, no free capacity", function(t, bot)
 			set(bot, { [DW.Faction.EfreetDoor] = 1, [DW.Faction.MaridDoor] = -1, [DW.Faction.Greeting] = 0, [DW.EfreetFaction.Mission03] = 3, [K.BlueDjinnTask] = 2 })
 			-- (setCapacity sets the base; gear, conditions and the wheel come on top: af13_stump's way to 0 oz free)
