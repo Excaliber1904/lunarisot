@@ -65,6 +65,19 @@ foreach ($address in $LoginUrl, $WebsiteUrl, $UpdateUrl) {
 if ($LoginUrl -cnotmatch '^https://[A-Za-z0-9.-]+(:\d+)?(/[^@#\s]*)?$' -and $LoginUrl -cnotmatch '^http://127\.0\.0\.1(:\d+)?(/[^@#\s]*)?$') {
 	throw "-LoginUrl must be https://<name>[:port]/..., or http://127.0.0.1[:port]/... for a test on this computer (no user part, '#' or space): $LoginUrl"
 }
+# a build that logs in on this computer: the self-update's channel and feed below, and the game key later
+$localLogin = ([Uri]$LoginUrl).Host -in @('127.0.0.1', 'localhost', '::1')
+# the self-update's channel and feed (client launch chat, 2026-10-04): set and checked before anything is built (client
+# chat 3, 2026-10-07: a feed refused later left a half-made build in -Out). The feed is checked as written, as -LoginUrl
+# is: https to a name, or plain http only to this computer's own address and only for the test channel (lesson L44's
+# sweep: "http://127.0.0.1:80@other.host/" passed a check by how it starts, and the client's IXWebSocket sends it to
+# other.host; the client refuses it too, feedKind in client_launch/launch.lua)
+if (-not $Channel) { $Channel = if ($localLogin) { 'test' } else { 'stable' } }
+if (-not $PSBoundParameters.ContainsKey('UpdateUrl')) { $UpdateUrl = if ($localLogin) { '' } else { "$WebsiteUrl/files/update/" } }
+if ($UpdateUrl -and -not $UpdateUrl.EndsWith('/')) { $UpdateUrl += '/' }
+if ($UpdateUrl -and $UpdateUrl -cnotmatch '^https://[A-Za-z0-9.-]+(:\d+)?(/[^@#\s]*)?$' -and -not ($Channel -eq 'test' -and $UpdateUrl -cmatch '^http://127\.0\.0\.1(:\d+)?(/[^@#\s]*)?$')) {
+	throw "-UpdateUrl must be https://<name>[:port]/..., or http://127.0.0.1[:port]/... for the test channel (no user part, '#' or space): $UpdateUrl"
+}
 $src = "$R\otclient\$Version"
 $winZip = "$src\otclient-windows-solution-opengl.zip"
 $androidZip = "$src\otclient-android-release.zip"
@@ -240,8 +253,7 @@ Edit-Regex 'init.lua' '\["http://127\.0\.0\.1/login\.php"\] = \{\s*port = 80,' (
 Edit-Regex 'init.lua' ('(\["' + [regex]::Escape($LoginUrl) + '"\] = \{\s*port = \d+,\s*protocol = 1511,\s*httpLogin = )true') ('${1}' + $(if ($loginUri.Scheme -eq 'http') { 'true' } else { 'false' }))
 Edit-Regex 'init.lua' '(?s)\s*-- External server.*?\["ip\.net"\] = \{.*?\}\s*(?=\}\s*end)' "`n    "
 # our own game-login key instead of the OTServ key every OT server shares (client launch chat, 2026-10-04, Security 10):
-# g_game.chooseRsa uses OTSERV_RSA for every host that is not CipSoft's
-$localLogin = $loginUri.Host -in @('127.0.0.1', 'localhost', '::1')
+# g_game.chooseRsa uses OTSERV_RSA for every host that is not CipSoft's ($localLogin: set at the start)
 if (-not $GameKeyFile) {
 	$GameKeyFile = if ($localLogin) { "$R\server\key.pub.txt" } else { "$R\deploy\keys\game-key-production.txt" }
 	if (-not (Test-Path $GameKeyFile)) {
@@ -258,13 +270,8 @@ if ($GameKeyFile) {
 	"game key: $($gameKey.fingerprint) ($GameKeyFile)"
 }
 # the self-update (client launch chat, 2026-10-04; brief A and Security 1-9; modules/client_launch, lunaris_boot.lua):
-# the channel, the feed and the update keys this build trusts (their public halves; deploy\ltc\new-update-key.ps1)
-if (-not $Channel) { $Channel = if ($localLogin) { 'test' } else { 'stable' } }
-if (-not $PSBoundParameters.ContainsKey('UpdateUrl')) { $UpdateUrl = if ($localLogin) { '' } else { "$WebsiteUrl/files/update/" } }
-if ($UpdateUrl -and -not $UpdateUrl.EndsWith('/')) { $UpdateUrl += '/' }
-if ($UpdateUrl -and $UpdateUrl -notmatch '^https://' -and -not ($Channel -eq 'test' -and $UpdateUrl -match '^http://(127\.0\.0\.1|localhost)[:/]')) {
-	throw '-UpdateUrl must be https:// (plain http:// only to this computer, for the test channel)'
-}
+# the update keys this build trusts (their public halves; deploy\ltc\new-update-key.ps1); its channel and feed are set
+# and checked at the start
 $updateKeyDir = Join-Path $env:USERPROFILE 'LunarisOT-signing\update-keys'
 # -Trust: the keys this build trusts, in place of stable-a and stable-b; after a takeover by the spare the keys folder's
 # stable-trust.txt names them for every build (deploy/ltc/UPDATE-KEYS.md)
@@ -430,11 +437,16 @@ if (Test-Path $luajit) {
 	# (client chat 3, 2026-10-07: the login's address check, secureAddress in the built entergame.lua; Astra 04's B-04)
 	$addressOut = & $luajit "$PSScriptRoot\feasibility\redirect_test\secure_address_test.lua" "$stage\modules\client_entergame\entergame.lua" 2>&1
 	$addressExit = $LASTEXITCODE
+	# (client chat 3, 2026-10-07: the update feed's address check, feedKind in the built launch.lua; lesson L44's sweep)
+	$feedOut = & $luajit "$PSScriptRoot\feasibility\update_feed_address_test.lua" "$stage\modules\client_launch\launch.lua" 2>&1
+	$feedExit = $LASTEXITCODE
 	$ErrorActionPreference = 'Stop'
 	if ($testExit -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
 	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 	if ($addressExit -ne 0) { $addressOut | Where-Object { "$_" -match '^(FAIL|DONE)|error' }; throw 'the login address check failed (listed above, deploy\ltc\feasibility\redirect_test\secure_address_test.lua)' }
 	"logic tests: secure_address_test.lua, $(@($addressOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	if ($feedExit -ne 0) { $feedOut | Where-Object { "$_" -match '^(FAIL|DONE|NOTE)|error' }; throw 'the update feed address check failed (listed above, deploy\ltc\feasibility\update_feed_address_test.lua)' }
+	"logic tests: update_feed_address_test.lua, $(@($feedOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 } else {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
 }

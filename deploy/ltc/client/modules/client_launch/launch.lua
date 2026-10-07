@@ -734,6 +734,26 @@ local function update(feed, check, installed)
 	end)
 end
 
+-- the update feed's address, read as IXWebSocket reads it (client chat 3, 2026-10-07; lesson L44's sweep): the scheme in
+-- any case, the authority up to the first '/' or '?', and no user part ("http://127.0.0.1:80@other.host/" goes to
+-- other.host). 'https', 'local' (plain http to this computer's own address: 127.0.0.1 or [::1], never a name, which the
+-- hosts file can point elsewhere), or nil (deploy/ltc/feasibility/update_feed_address_test.lua)
+local function feedKind(url)
+	local scheme, authority = tostring(url or ''):match('^(%a[%w+.-]*)://([^/?]*)')
+	if not scheme or authority == '' or authority:find('[@\\%s]') then
+		return nil
+	end
+	scheme = scheme:lower()
+	if scheme == 'https' then
+		return 'https'
+	end
+	local host = authority:gsub(':%d+$', '')
+	if scheme == 'http' and (host == '127.0.0.1' or host == '[::1]') then
+		return 'local'
+	end
+	return nil
+end
+
 function L.checkForUpdates()
 	local feed = Services and Services.update or ''
 	local channel = LunarisKeys and LunarisKeys.channel
@@ -743,8 +763,8 @@ function L.checkForUpdates()
 		return
 	end
 	-- HTTPS only; plain HTTP to this computer for the test channel's local feed
-	local isLocal = feed:find('^http://127%.0%.0%.1[:/]') or feed:find('^http://localhost[:/]')
-	if not feed:find('^https://') and not (isLocal and channel == 'test') then
+	local kind = feedKind(feed)
+	if not (kind == 'https' or (kind == 'local' and channel == 'test')) then
 		warn('the update feed is not HTTPS: no update check')
 		L.whatsNewThenLoad()
 		return
