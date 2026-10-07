@@ -1,0 +1,18 @@
+{
+    "kind": "object",
+    "id": 64008,
+    "name": "moonless leggings",
+    "size": 32,
+    "copyFlagsFrom": 39166,
+    "flags": {
+        "market": {
+            "category": 8
+        },
+        "classification": 4,
+        "vocations": [
+            3
+        ],
+        "minLevel": 300
+    },
+    "note": "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the dawnfire pantaloons (39166) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id"
+}

@@ -1,0 +1,19 @@
+The Phase Regalia's pictures: where every picture came from (S2, deploy/quest-chats/S2-PHASE-REGALIA-ART.md)
+=============================================================================================================
+
+1. The placeholders (step 1, 2026-10-07): deploy/assets/lunaris/regalia-*/frames/0.png
+---------------------------------------------------------------------------------------
+- What: 26 temporary pictures, one per piece (ids 64000-64025), so C4 can build and test the real items before the
+  art exists. Each is the piece's 15.11 reference item (the list in make_placeholders.php and in C4's
+  deploy/content-research/phase-regalia/regalia-items.php) recoloured into its set's colours (night blue into the
+  set's accent; meridian's right half in shadow), with a white "?" tag in the top-left corner, the same on all 26.
+- Source pictures: CipSoft's own 15.11 sprites of the reference items, read from client\assets (the client every
+  player already has) by S2's scratch extractor (a copy of tools/boss-sprites with an "extract" command; its code is
+  kept here as extract.go.txt, with how to use it), saved as <reference id>-0.png and recoloured by
+  make_placeholders.php.
+- Tool: make_placeholders.php (this folder), PHP GD. No AI, no download, nothing paid.
+- Terms: CipSoft's art, recoloured; a placeholder only. Never shown in marketing, on the website or in a release
+  meant to drop pieces: the owner's R11 (2026-10-07) is that no piece drops while its picture is a placeholder, and
+  step 5 replaces every picture under the same id with our own art.
+- To make them again: tools\php\php.exe deploy\assets\drafts\phase-regalia\make_placeholders.php <reference picture
+  folder> (it writes object.json and frames/0.png into deploy/assets/lunaris/regalia-<name>/).

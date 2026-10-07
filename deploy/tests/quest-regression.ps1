@@ -38,6 +38,7 @@ $Quests = [ordered]@{
 	'es'    = @{ Name = 'The Explorer Society (the four ranks and their missions, Lurik''s three, the buy-backs, the society''s NPCs)'; Tests = @('n3_explorer_society', 'npc001_angus', 'q3007_explorer_findings', 'es_gates', 'es_full'); Full = @('es_full'); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'hc'    = @{ Name = 'Damage handlers (Soul War, Cults of Tibia, shared life: damage arrives negative, lesson L32)'; Tests = @('hc1_damage_sign'); Full = @(); AfterRestart = @() }
+	'pra'   = @{ Name = 'The Phase Regalia''s objects (S2: ids 64000-64025 in the server''s appearances: names, slots, Market rows, forge classification)'; Tests = @('s2_regalia_objects'); Full = @(); AfterRestart = @() }
 	'other' = @{ Name = 'Other quest checks'; Tests = @('npc025_inigo_rookgaard', 'seymour1_destiny', 'qp1_guide_keys', 'map007_duplicate_chests', 'p0e1_creatures', 'p0e2_quest_log', 'p0e4_elemental_exit', 'p0e5_chest_messages', 'p0e6_koshei_pages', 'p0e7_item_slots', 'p0e2_postman', 'p0e2_lionsrock', 'p0e2_zoltan', 'p0e2_pale_count', 'p0e2_omrafir', 'p0e2_pike', 'p0e2_shargon'); Full = @(); AfterRestart = @() }
 }
 # arguments for tests whose header has no run.ps1 line

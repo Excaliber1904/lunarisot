@@ -1,0 +1,19 @@
+{
+    "kind": "object",
+    "id": 64017,
+    "name": "zenith hatchet",
+    "size": 32,
+    "copyFlagsFrom": 49523,
+    "flags": {
+        "market": {
+            "category": 17
+        },
+        "classification": 4,
+        "vocations": [
+            1
+        ],
+        "minLevel": 300,
+        "imbuementSlots": 2
+    },
+    "note": "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the inferniarch battleaxe (49523) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id"
+}

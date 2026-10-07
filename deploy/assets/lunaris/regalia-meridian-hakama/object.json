@@ -1,0 +1,18 @@
+{
+    "kind": "object",
+    "id": 64014,
+    "name": "meridian hakama",
+    "size": 32,
+    "copyFlagsFrom": 50184,
+    "flags": {
+        "market": {
+            "category": 8
+        },
+        "classification": 4,
+        "vocations": [
+            5
+        ],
+        "minLevel": 300
+    },
+    "note": "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the mutant hide trousers (50184) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id"
+}

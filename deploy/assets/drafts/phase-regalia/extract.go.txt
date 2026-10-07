@@ -1,0 +1,66 @@
+// Kept as a record (S2, 2026-10-07): the scratch command that read the reference items' sprites for the placeholders.
+// To use it again: copy tools/boss-sprites (its .go files, go.mod, go.sum) to a scratch folder, put this file beside
+// them as extract.go, add `case "extract": extractMain(args)` to main.go's switch, build offline as BOSS-SPRITES.md section 6 says,
+// then: <exe> extract client\assets <out folder> <id>[,<id>...]. The file ends in .txt so no Go build picks it up here.
+package main
+
+// S2 scratch addition (not in tools/boss-sprites): writes an object's frames as transparent 32 x 32 PNGs, exactly as
+// the sheets hold them (phase p -> <outdir>/<id>-<p>.png). Used only to make the Phase Regalia's placeholder pictures.
+
+import (
+	"fmt"
+	"image"
+	"image/draw"
+	"os"
+	"path/filepath"
+	"strconv"
+)
+
+func extractMain(args []string) {
+	if len(args) < 3 {
+		die("extract <assets dir> <outdir> <id>[,<id>...]")
+	}
+	a, err := openAssets(splitList(args[0]))
+	if err != nil {
+		die("%v", err)
+	}
+	if err := os.MkdirAll(args[1], 0o755); err != nil {
+		die("%v", err)
+	}
+	for _, s := range splitList(args[2]) {
+		id, err := strconv.Atoi(s)
+		if err != nil {
+			die("%v", err)
+		}
+		rec := a.records[fmt.Sprintf("object %d", id)]
+		if rec == nil {
+			die("no object %d", id)
+		}
+		gs := parseGroups(rec)
+		g := gs[0]
+		for p := 0; p < g.phases(); p++ {
+			f, err := a.frame(g, 0, p)
+			if err != nil {
+				die("%v", err)
+			}
+			img := image.NewNRGBA(image.Rect(0, 0, f.Bounds().Dx(), f.Bounds().Dy()))
+			draw.Draw(img, img.Bounds(), f, f.Bounds().Min, draw.Src)
+			// the sheets keep transparent pixels as magenta with alpha 0: make them plain transparent
+			for y := 0; y < img.Bounds().Dy(); y++ {
+				for x := 0; x < img.Bounds().Dx(); x++ {
+					c := img.NRGBAAt(x, y)
+					if c.A == 0 {
+						img.Pix[img.PixOffset(x, y)+0] = 0
+						img.Pix[img.PixOffset(x, y)+1] = 0
+						img.Pix[img.PixOffset(x, y)+2] = 0
+					}
+				}
+			}
+			out := filepath.Join(args[1], fmt.Sprintf("%d-%d.png", id, p))
+			if err := savePNG(out, img); err != nil {
+				die("%v", err)
+			}
+			fmt.Println("written", out, "layers", g.layers, "px", g.px, "py", g.py, "pz", g.pz, "sprites", len(g.sprites))
+		}
+	}
+}

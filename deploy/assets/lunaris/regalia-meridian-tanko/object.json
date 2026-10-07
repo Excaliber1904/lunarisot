@@ -1,0 +1,23 @@
+{
+    "kind": "object",
+    "id": 64013,
+    "name": "meridian tanko",
+    "size": 32,
+    "copyFlagsFrom": 50264,
+    "flags": {
+        "market": {
+            "category": 1
+        },
+        "classification": 4,
+        "vocations": [
+            5
+        ],
+        "minLevel": 300,
+        "imbuementSlots": 2,
+        "light": {
+            "level": 2,
+            "color": 179
+        }
+    },
+    "note": "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the merudri battle mail (50264) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id"
+}

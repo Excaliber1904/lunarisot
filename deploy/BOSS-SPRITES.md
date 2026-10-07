@@ -68,6 +68,8 @@ your object to the table below.
 | 4000 | outfit | Antirra Grayhound (frames made 2026-10-07, `deploy/assets/lunaris/antirra-grayhound/`; wait for the owner's approval, not installed) | S1, S1b |
 | 10001 | race | Antirra Grayhound (C3's monster file uses it; S1 adds it to the clients' staticdata) | C3, S1 |
 | 1000 | effect | Antirra's moon mark (source drafted 2026-10-07, `deploy/assets/lunaris/antirra-moon-mark/`; not approved yet) | S1 |
+| 64000-64014 | object | The Phase Regalia's armor: zenith helm, plate, greaves (64000-64002); ascendant coif, mail, leggings (64003-64005); moonless cowl, robe, leggings (64006-64008); waning circlet, mantle, sarong (64009-64011); meridian mengu, tanko, hakama (64012-64014). Installed 2026-10-07 as placeholders (`deploy/assets/lunaris/regalia-*/`); the final art replaces them under the same ids | S2 |
+| 64015-64025 | object | The Phase Regalia's weapons: zenith blade, longsword, hatchet, greataxe, mace, warhammer (64015-64020); ascendant bow, crossbow (64021-64022); moonless wand (64023); waning rod (64024); meridian claws (64025). Installed 2026-10-07 as placeholders, as above | S2 |
 
 ## 3. Making the next boss, step by step
 
@@ -284,6 +286,7 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
     `.../mcp/characters/<id>/download`) work as references and downloads: no large base64 in a tool call (it hit the
     output limit once). The account is shared with Codex: count your runs, not the balance.
   - `make_frames.php` in her drafts does the whole clean-up and is the template for the next boss.
+- **Build from every installed source, never a subset (S2, 2026-10-07; its adversarial review):** `install` removes whatever an installed build had and the new build lacks, without asking (a removed item id is lost from every player who owns one: Canary skips unknown items at load). Since S2's step 1 the installed set is the Phase Regalia's 26 objects (`regalia-*`) only; Antirra's folders beside them wait for the owner (D-S1.14). Until her install, build and verify with `-src` = a folder holding only `deploy/assets/lunaris/regalia-*` (S2: `deploy\out\s2\src`); `verify -installed client` with the default `-src` then fails on her three records, as expected: never "fix" it by installing her. Her install builds from everything (the default `-src`) and its `diff` shows 2 added and the 26 regalia records changed (their sprite ids only move). S1d is adding both guards to the tool (agreed 2026-10-07, not built yet): a "hold" field that keeps her specs out of the default set until her install, and `install` refusing a build that drops installed ids unless they are named.
 
 ## 8. The quality standard: drawn like CipSoft's own (S1d, 2026-10-07)
 
