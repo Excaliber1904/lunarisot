@@ -1,0 +1,22 @@
+diff --git a/modules/game_modaldialog/modaldialog.lua b/modules/game_modaldialog/modaldialog.lua
+index 4e0f9e5..9945dcd 100644
+--- a/modules/game_modaldialog/modaldialog.lua
++++ b/modules/game_modaldialog/modaldialog.lua
+@@ -70,11 +70,16 @@ local function resolveModalButtons(buttons, enterButton, escapeButton)
+         enterButton = firstButtonId
+     end
+ 
++    local escapeNamed = buttonExistsById[escapeButton] == true -- Lunaris Client (modaldialog-escape.diff)
+     if not buttonExistsById[escapeButton] then
+         escapeButton = #buttons > 1 and lastButtonId or enterButton
+     end
+ 
+-    if enterButton == escapeButton and #buttons > 1 then
++    -- Lunaris Client (modaldialog-escape.diff; client chat 3, 2026-10-07, the owner's choice): a server that names one
++    -- button for Enter and Escape keeps it, as CipSoft's client does. OTClient moved Escape to another button here
++    -- (8616da00c2, 2026-04-18, no reason given), so Escape on LunarisOT's welcome pressed "Help", not "Let's go!". Only an
++    -- Escape the server didn't name moves off the Enter button
++    if not escapeNamed and enterButton == escapeButton and #buttons > 1 then
+         for i = #buttons, 1, -1 do
+             local candidateId = buttons[i][1]
+             if candidateId ~= enterButton then

@@ -335,12 +335,32 @@ function T.addFirstLoginSteps(check)
 			return
 		end
 		if check then
-			T.act('key', 'enter', function() return welcomeDialog() == nil and outfitWindow() ~= nil end, 6,
-				'Enter ("Let\'s go!") closes the welcome, and Customise Character opens after it')
+			-- (Escape here, Enter at the minimap part's first login: the owner's choice of 2026-10-07, client chat 3's part G,
+			-- modaldialog-escape.diff: Escape does what "Let's go!" does, the button the server names for both keys. It
+			-- pressed "Help" before)
+			T.act('key', 'escape', function() return welcomeDialog() == nil and outfitWindow() ~= nil end, 6,
+				'Escape closes the welcome like "Let\'s go!", and Customise Character opens after it')
 		else
 			T.act('key', 'enter', function() return welcomeDialog() == nil end, 6, 'Enter closes the welcome ("Let\'s go!")')
 		end
 	end)
+	if check then
+		T.add(function()
+			if not first then
+				T.nextStep()
+				return
+			end
+			-- ("Help" closes the welcome and opens Customise Character too, then sends its commands text in a text window
+			-- (tibiaot_welcome.lua): only that window tells the two buttons apart; a moment for it to come)
+			scheduleEvent(function()
+				local text = rootWidget:getChildById('textWindow')
+				local shown = text ~= nil and text:isVisible()
+				T.check(not shown, shown and 'Escape pressed "Help": its commands text came in a text window' or
+					'Escape pressed "Let\'s go!": no text window came (the "Help" button sends one)')
+				T.nextStep()
+			end, 2000)
+		end)
+	end
 	T.add(function()
 		if not first then
 			T.nextStep()

@@ -440,6 +440,10 @@ if (Test-Path $luajit) {
 	# (client chat 3, 2026-10-07: the update feed's address check, feedKind in the built launch.lua; lesson L44's sweep)
 	$feedOut = & $luajit "$PSScriptRoot\feasibility\update_feed_address_test.lua" "$stage\modules\client_launch\launch.lua" 2>&1
 	$feedExit = $LASTEXITCODE
+	# (client chat 3, 2026-10-07: which buttons Enter and Escape press in a server's dialog, resolveModalButtons in the built
+	# modaldialog.lua; modaldialog-escape.diff, the owner's choice: Escape on the welcome does what "Let's go!" does)
+	$modalOut = & $luajit "$PSScriptRoot\feasibility\modal_buttons_test.lua" "$stage\modules\game_modaldialog\modaldialog.lua" 2>&1
+	$modalExit = $LASTEXITCODE
 	$ErrorActionPreference = 'Stop'
 	if ($testExit -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
 	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
@@ -447,6 +451,8 @@ if (Test-Path $luajit) {
 	"logic tests: secure_address_test.lua, $(@($addressOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 	if ($feedExit -ne 0) { $feedOut | Where-Object { "$_" -match '^(FAIL|DONE|NOTE)|error' }; throw 'the update feed address check failed (listed above, deploy\ltc\feasibility\update_feed_address_test.lua)' }
 	"logic tests: update_feed_address_test.lua, $(@($feedOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	if ($modalExit -ne 0) { $modalOut | Where-Object { "$_" -match '^(FAIL|DONE)|error' }; throw 'the dialog buttons test failed (listed above, deploy\ltc\feasibility\modal_buttons_test.lua)' }
+	"logic tests: modal_buttons_test.lua, $(@($modalOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 } else {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
 }

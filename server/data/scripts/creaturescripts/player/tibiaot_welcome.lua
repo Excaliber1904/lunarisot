@@ -76,8 +76,9 @@ end
 
 -- The welcome comes first, then Customise Character (the owner, 2026-10-06: "do welcome first"; client chat 2). Every
 -- button closes the welcome and opens the outfit window; "Rates" and "Help" show their text on top of it, to read
--- first. Enter is "Let's go!", and Escape too in the Standard Client (the Lunaris Client gives Escape to the last
--- button, "Help", when Enter has the same one). Until a button is pressed the character keeps a mark (its KV, saved
+-- first. Enter is "Let's go!", and Escape too, in both clients (the Lunaris Client gave Escape to the last button,
+-- "Help", when Enter had the same one, until client chat 3's modaldialog-escape.diff, 2026-10-07, the owner's choice).
+-- Until a button is pressed the character keeps a mark (its KV, saved
 -- with it): a player who logs out with the welcome still open gets it again at the next login, and Customise Character
 -- after it (Canary opens the outfit window only at the very first login). A staff character gets no welcome:
 -- login.lua opens its outfit window at once, as before.
