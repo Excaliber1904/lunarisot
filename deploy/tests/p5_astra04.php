@@ -4,6 +4,10 @@
 //         so do the account's game sessions, with the copied-token words
 //   X-02  the e-mail with an accent and the right password is refused (the database would match it to the real one)
 //   A-07  a web page's request (POST, text/plain, Origin, Sec-Fetch-Site) is refused before anything counts
+//   A-02  a token login held at its session insert while Log Out Everywhere ends its device keeps no session (needs
+//         X-03's index on account_sessions.account_id, which the login server makes at its start)
+//   X-03  with that index, an open DELETE of one account's sessions holds up no other account's session insert; a
+//         scratch copy of the table shows it without the index too, and the index statement's 2-second limit
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. The login server's log from the test's start is part of the test: no error line, no e-mail, password or token.
 // Prints PASS/FAIL; exit 1 on a failure.
@@ -24,13 +28,17 @@ function check(bool $ok, string $text): void
 		$failed++;
 	}
 }
+function newConnection(): PDO
+{
+	$lua = (string)file_get_contents(dirname(__DIR__, 2) . '/server/config.lua');
+	preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $lua, $m);
+	return new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+}
 function db(): PDO
 {
 	static $pdo;
 	if ($pdo === null) {
-		$lua = (string)file_get_contents(dirname(__DIR__, 2) . '/server/config.lua');
-		preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $lua, $m);
-		$pdo = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+		$pdo = newConnection();
 	}
 	return $pdo;
 }
@@ -57,6 +65,35 @@ function sessions(int $accountId): int
 {
 	return (int)db()->query("SELECT COUNT(*) n FROM account_sessions WHERE account_id = $accountId")->fetch()['n'];
 }
+/** Whether $table has an index that starts with account_id (what the login server looks for). */
+function accountIndex(string $table): bool
+{
+	return (int)db()->query("SELECT COUNT(*) n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$table' AND COLUMN_NAME = 'account_id' AND SEQ_IN_INDEX = 1")->fetch()['n'] > 0;
+}
+/**
+ * X-03's probe: a second connection deletes one account's rows of $table and keeps its transaction open (as the copy
+ * check does until it commits); a third inserts a row of account 0, waiting at most 1 second for a lock. Returns
+ * [inserted, seconds, MariaDB's error code].
+ */
+function probe(string $table, int $deleteAccount, string $insertId): array
+{
+	$holder = newConnection();
+	$other = newConnection();
+	$other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+	$holder->beginTransaction();
+	try {
+		$holder->exec("DELETE FROM `$table` WHERE account_id = $deleteAccount");
+		$start = microtime(true);
+		try {
+			$other->exec("INSERT INTO `$table` (id, account_id, expires) VALUES ('$insertId', 0, " . (time() + 60) . ')');
+			return [true, microtime(true) - $start, 0];
+		} catch (PDOException $e) {
+			return [false, microtime(true) - $start, (int)($e->errorInfo[1] ?? 0)];
+		}
+	} finally {
+		$holder->rollBack();
+	}
+}
 $copied = 'For your safety, your saved login on this computer was ended. Please log in with your password. If you think someone else used your account, change your password on the website.';
 
 // the throwaway account
@@ -65,6 +102,10 @@ $email = "astrafour-$tag@lunarisot.invalid";
 $password = 'T' . bin2hex(random_bytes(10));
 db()->prepare('INSERT INTO accounts (name, password, email, creation) VALUES (?, ?, ?, UNIX_TIMESTAMP())')->execute(["astrafour$tag", sha1($password), $email]);
 $accountId = (int)db()->lastInsertId();
+// X-03's scratch table, and its two rows of account 0 in the real table (the second keeps the first, the probe's, away
+// from the throwaway account's range): all removed at the end
+$scratch = "lunaris_x03_$tag";
+$liveRows = ['0000' . bin2hex(random_bytes(30)), 'ffff' . bin2hex(random_bytes(30))];
 try {
 	// A-01: two rotations, then the first token
 	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
@@ -92,8 +133,111 @@ try {
 	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => 'a-guess'],
 		['Content-Type: text/plain;charset=UTF-8', 'Origin: https://evil.example', 'Sec-Fetch-Site: cross-site', 'Sec-Fetch-Mode: no-cors']);
 	check(($j['errorCode'] ?? 0) === 33, "A-07: a web page's request is refused before the password check (code " . ($j['errorCode'] ?? '-') . ', 3 = it reached the check)');
+
+	// A-02: a token login in flight while its device is ended (Log Out Everywhere) keeps no game session. A second
+	// connection holds the login's session insert (a lock on the account's range of account_sessions: it needs X-03's
+	// index, without which it would hold every account's inserts), ends the device and the sessions as
+	// GameLogins::endAll does, commits, and lets the insert go on.
+	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$ta = (string)($j['remembertoken'] ?? '');
+	$hasIndex = (int)db()->query("SELECT COUNT(*) n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'account_sessions' AND INDEX_NAME = 'account_sessions_account'")->fetch()['n'] > 0;
+	check($ta !== '' && $hasIndex, 'A-02 setup: a device token, and account_sessions has its index by account (X-03)');
+	if ($ta !== '' && $hasIndex) {
+		$holder = newConnection();
+		try {
+			$holder->beginTransaction();
+			$holder->query("SELECT id FROM account_sessions FORCE INDEX (account_sessions_account) WHERE account_id = $accountId FOR UPDATE")->fetchAll();
+			$mh = curl_multi_init();
+			$ch = curl_init($url);
+			curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+				CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+				CURLOPT_POSTFIELDS => json_encode(['type' => 'login', 'email' => $email, 'token' => $ta, 'remember' => true])]);
+			curl_multi_add_handle($mh, $ch);
+			// until this login has replaced its token (committed: the device's row names $ta as the token it replaced)
+			// and a session insert has waited a while for the held lock (an insert takes milliseconds). Another
+			// account's insert can't pass for this one: before the replacement, this login inserts nothing.
+			$replaced = false;
+			$held = false;
+			for ($i = 0; $i < 150 && !$held; $i++) {
+				curl_multi_exec($mh, $running);
+				$replaced = $replaced || (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId AND previous_id = '" . hash('sha256', $ta) . "'")->fetch()['n'] === 1;
+				$held = $replaced && (int)db()->query("SELECT COUNT(*) n FROM information_schema.PROCESSLIST WHERE INFO LIKE 'INSERT INTO `account_sessions`%' AND TIME_MS > 300")->fetch()['n'] > 0;
+				usleep(20000);
+			}
+			check($held, 'A-02: the token login replaced its token, then waits at its session insert, held by a second connection');
+			$holder->exec("DELETE FROM lunaris_login_tokens WHERE account_id = $accountId");
+			// (by the account's index only: a scan of the table would reach the login's new row, already in the table and
+			// waiting for this connection, and MariaDB would end one of the two as a deadlock)
+			$holder->exec("DELETE s FROM account_sessions s FORCE INDEX (account_sessions_account) WHERE s.account_id = $accountId");
+			$holder->commit();
+			do {
+				curl_multi_exec($mh, $running);
+				curl_multi_select($mh, 0.1);
+			} while ($running > 0);
+			$answer = json_decode((string)curl_multi_getcontent($ch), true) ?: [];
+			curl_multi_remove_handle($mh, $ch);
+			curl_multi_close($mh);
+			check(!isset($answer['session']) && ($answer['errorCode'] ?? 0) === 32, 'A-02: the login in flight gets no game session, and is told to use its password (code ' . ($answer['errorCode'] ?? '-') . ')');
+			check(sessions($accountId) === 0, 'A-02: no game session of the account is left (' . sessions($accountId) . ')');
+		} finally {
+			// (never left holding the lock: the clean-up below would wait for it)
+			if ($holder->inTransaction()) {
+				$holder->rollBack();
+			}
+		}
+	}
+
+	// X-03: a DELETE of one account's game sessions, held open (the copy check's transaction until it commits), holds up
+	// no other account's login. A scratch copy of the table shows both sides: without the index (every database before
+	// this fix) another account's session insert waits for it; with the index, made by the login server's own
+	// statement, it doesn't. That statement gives up after 2 seconds on a busy table. Then the real table.
+	db()->exec("CREATE TABLE `$scratch` LIKE account_sessions");
+	foreach (db()->query("SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$scratch' AND INDEX_NAME <> 'PRIMARY'")->fetchAll(PDO::FETCH_COLUMN) as $index) {
+		db()->exec("DROP INDEX `$index` ON `$scratch`");
+	}
+	// 50 accounts with 4 sessions each (as many as the real table holds), and account 0's row that keeps the probe apart
+	$values = ["('ffff" . bin2hex(random_bytes(30)) . "', 0, " . (time() + 60) . ')'];
+	for ($n = 1; $n <= 200; $n++) {
+		$values[] = "('" . bin2hex(random_bytes(32)) . "', " . (int)ceil($n / 4) . ', ' . (time() + 60) . ')';
+	}
+	db()->exec("INSERT INTO `$scratch` (id, account_id, expires) VALUES " . implode(', ', $values));
+	db()->query("ANALYZE TABLE `$scratch`")->fetchAll();
+	check(!accountIndex($scratch), 'X-03 setup: a scratch copy of account_sessions as Canary makes it (no index by account)');
+	[$ok, $secs, $code] = probe($scratch, 5, '0000' . bin2hex(random_bytes(30)));
+	check(!$ok && $code === 1205, 'X-03: without the index, an open DELETE of one account holds up another account\'s session insert (' . round($secs, 1) . " s, code $code)");
+	// the login server's own statement (remember_tokens.go), for the scratch table
+	$go = (string)preg_replace('/"\s*\+\s*"/', '', (string)file_get_contents("$root/deploy/login-server-overrides/src/database/remember_tokens.go"));
+	$found = preg_match('/"(SET STATEMENT lock_wait_timeout = \d+ FOR CREATE INDEX IF NOT EXISTS `account_sessions_account` ON `account_sessions` [^"]+)"/', $go, $m) === 1;
+	check($found, "X-03: the login server's statement for the index, read from its source");
+	$statement = str_replace('ON `account_sessions`', "ON `$scratch`", $m[1] ?? 'SELECT 1');
+	$reader = newConnection();
+	$reader->beginTransaction();
+	$reader->query("SELECT COUNT(*) FROM `$scratch`")->fetchAll();
+	$start = microtime(true);
+	$code = 0;
+	try {
+		db()->exec($statement);
+	} catch (PDOException $e) {
+		$code = (int)($e->errorInfo[1] ?? 0);
+	}
+	$secs = microtime(true) - $start;
+	$reader->rollBack();
+	check($code === 1205 && $secs < 4 && !accountIndex($scratch), 'X-03: while a transaction holds the table, the statement gives up (' . round($secs, 1) . " s, code $code) and changes nothing");
+	db()->exec($statement);
+	db()->exec($statement);
+	$plan = db()->query("EXPLAIN DELETE FROM `$scratch` WHERE account_id = 5")->fetch();
+	check(accountIndex($scratch) && ($plan['key'] ?? '') === 'account_sessions_account', 'X-03: then it makes the index (twice is harmless), and a DELETE of one account uses it (' . ($plan['type'] ?? '-') . ', ' . ($plan['key'] ?? 'no key') . ')');
+	[$ok, $secs, $code] = probe($scratch, 5, '0000' . bin2hex(random_bytes(30)));
+	check($ok && $secs < 0.5, 'X-03: with the index, the other account\'s session insert goes through at once (' . round($secs, 2) . " s, code $code)");
+	// the real table, as the login server left it at its start
+	$plan = db()->query("EXPLAIN DELETE FROM account_sessions WHERE account_id = $accountId")->fetch();
+	check(accountIndex('account_sessions') && ($plan['key'] ?? '') === 'account_sessions_account', 'X-03: account_sessions has the index, and a DELETE of one account uses it (' . ($plan['type'] ?? '-') . ', ' . ($plan['key'] ?? 'no key') . ')');
+	db()->exec("INSERT INTO account_sessions (id, account_id, expires) VALUES ('{$liveRows[1]}', 0, " . (time() + 60) . "), ('" . bin2hex(random_bytes(32)) . "', $accountId, " . (time() + 60) . ')');
+	[$ok, $secs, $code] = probe('account_sessions', $accountId, $liveRows[0]);
+	check($ok && $secs < 0.5, 'X-03: live, an open DELETE of the throwaway account\'s sessions holds up no other account\'s insert (' . round($secs, 2) . " s, code $code)");
 } finally {
-	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId");
+	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId OR id IN ('" . implode("', '", $liveRows) . "')");
+	db()->exec("DROP TABLE IF EXISTS `$scratch`");
 	db()->exec("DELETE FROM accounts WHERE id = $accountId");
 }
 $left = (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch()['n'];
@@ -111,5 +255,8 @@ foreach ([$t0 ?? '', $t1 ?? '', $t2 ?? ''] as $t) {
 	$secretSeen = $secretSeen || ($t !== '' && (str_contains($log, $t) || str_contains($log, substr($t, 0, 32))));
 }
 check(!$secretSeen, 'the log holds no e-mail, password, token or device chain');
+if (isset($answer)) {
+	check(str_contains($log, 'made no game session: its device was ended during the login'), "A-02: the login in flight left its line in the log");
+}
 echo $failed === 0 ? "DONE all passed\n" : "DONE $failed failed\n";
 exit($failed === 0 ? 0 : 1);

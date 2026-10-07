@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/opentibiabr/login-server/src/serviceerrors"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -170,6 +171,103 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	assert.NotEqual(t, token, next)
 	assert.Equal(t, heroChain, next[:32], "Astra 04 A-01: the next token starts with the device's chain too")
 	assert.Equal(t, HashToken(next), newID.value)
+	assert.Equal(t, HashToken(next), acc.TokenID, "Astra 04 A-02: its game session is kept only while this token exists")
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// Astra 04 A-02: a Remember Me login's game session is kept only while its device's new token still exists (read after
+// the session's insert, in its transaction): ended in between (a copy found, Log Out Everywhere), no session
+func TestCreateSessionKeepsATokenLoginsSessionOnlyWhileItsDeviceExists(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		devices int
+	}{
+		{"the device still exists", 1},
+		{"the device was ended during the login", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+				WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
+			mock.ExpectExec(q("INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)")).
+				WithArgs(sqlmock.AnyArg(), uint32(7), sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectQuery(q("SELECT COUNT(*) FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("new-token-hash").
+				WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(tc.devices))
+			if tc.devices > 0 {
+				mock.ExpectCommit()
+			} else {
+				mock.ExpectRollback()
+			}
+
+			acc := &Account{ID: 7, AuthHash: tokenPasswordHash, TokenID: "new-token-hash"}
+			key, err := acc.CreateSession(context.Background(), db)
+			if tc.devices > 0 {
+				assert.NoError(t, err)
+				assert.Regexp(t, `^[0-9a-f]{64}$`, key)
+			} else {
+				assert.Empty(t, key)
+				publicErr, ok := serviceerrors.FromError(err)
+				if assert.True(t, ok) {
+					assert.Equal(t, 32, publicErr.Code, "code 32: the client forgets its token")
+					assert.Equal(t, "Please log in with your password again.", publicErr.Message)
+				}
+			}
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
+}
+
+// a Remember Me login whose password changed during it: its device ended with the change, so the answer is code 32 (the
+// client forgets its token at once); a password login keeps code 3, a wrong password, as before
+func TestCreateSessionWhenThePasswordChangedDuringATokenLogin(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		tokenID string
+		code    int
+	}{
+		{"a Remember Me login", "new-token-hash", 32},
+		{"a password login", "", serviceerrors.CodeInvalidCredentials},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+				WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("b1b3773a05c0ed0176787a4f1574ff0075f7521e"))
+			mock.ExpectRollback()
+
+			acc := &Account{ID: 7, AuthHash: tokenPasswordHash, TokenID: tc.tokenID}
+			key, err := acc.CreateSession(context.Background(), db)
+			assert.Empty(t, key)
+			publicErr, ok := serviceerrors.FromError(err)
+			if assert.True(t, ok) {
+				assert.Equal(t, tc.code, publicErr.Code)
+			}
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
+}
+
+// Astra 04 X-03: the game sessions' index by account, made when missing (online, waiting at most 2 seconds for the
+// table); p5_astra04.php shows live what it changes (a revocation no longer holds up other accounts' logins)
+func TestEnsureSessionIndex(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	statistics := q("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'account_sessions' AND COLUMN_NAME = 'account_id' AND SEQ_IN_INDEX = 1")
+	mock.ExpectQuery(statistics).WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(0))
+	mock.ExpectExec(q("SET STATEMENT lock_wait_timeout = 2 FOR CREATE INDEX IF NOT EXISTS `account_sessions_account` ON `account_sessions` (`account_id`) ALGORITHM = INPLACE LOCK = NONE")).
+		WillReturnResult(sqlmock.NewResult(0, 0))
+	assert.NoError(t, EnsureSessionIndex(context.Background(), db))
+	mock.ExpectQuery(statistics).WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(1))
+	assert.NoError(t, EnsureSessionIndex(context.Background(), db), "there: nothing is changed")
+	assert.Error(t, EnsureSessionIndex(context.Background(), nil))
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 

@@ -123,10 +123,11 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 }
 
 // housekeeping (LunarisOT): makes the remember-token table when it is missing (at once, then again until it exists: the
-// database may start after the login server), and deletes ended game sessions and tokens once an hour (upstream kept
-// every session row for good)
+// database may start after the login server) and the game sessions' index by account (Astra 04 X-03; tried again each
+// round until it exists), and deletes ended game sessions and tokens once an hour (upstream kept every session row for
+// good)
 func (_api *Api) housekeeping() {
-	tableReady := false
+	tableReady, indexReady := false, false
 	for {
 		if !tableReady {
 			if err := database.EnsureRememberTokens(_api.DB); err != nil {
@@ -134,6 +135,16 @@ func (_api *Api) housekeeping() {
 			} else {
 				tableReady = true
 			}
+		}
+		if !indexReady {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			if err := database.EnsureSessionIndex(ctx, _api.DB); err != nil {
+				// (a warning: logins work without it, and a busy table is tried again at the next round)
+				logger.Warn(fmt.Sprintf("the account_sessions index by account could not be made yet (tried again at the next round): %v", err))
+			} else {
+				indexReady = true
+			}
+			cancel()
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		if err := database.PruneLoginRows(ctx, _api.DB, time.Now()); err != nil && tableReady {

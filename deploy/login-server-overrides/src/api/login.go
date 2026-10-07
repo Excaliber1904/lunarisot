@@ -277,6 +277,11 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 
 	res := grpc_login_server.BuildAccountLogin(ctx, _api.DB, acc)
 	if res.GetError() != nil {
+		// (Astra 04 A-02: the device was ended while this login ran, by the copy check, Log Out Everywhere or a password
+		// change; not a failed login, but worth its line)
+		if res.GetError().GetCode() == CodeRememberTokenInvalid {
+			logger.Warn(fmt.Sprintf("Remember Me: account %d's login from [%s] made no game session: its device was ended during the login", acc.ID, ip))
+		}
 		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(res))
 		return
 	}

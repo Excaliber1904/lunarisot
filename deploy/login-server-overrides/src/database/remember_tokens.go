@@ -98,6 +98,27 @@ func EnsureRememberTokens(db *sql.DB) error {
 	return err
 }
 
+// EnsureSessionIndex (Astra review 04, X-03): Canary's account_sessions has no index on account_id, so every DELETE by
+// account (a copied token, Log Out Everywhere, a password change) scanned the whole table and locked every row, holding
+// up every other login's session insert until it committed. Made when missing (the login server's start), waiting at
+// most 2 seconds for the table's lock (a statement queued for it holds up the session inserts behind it).
+func EnsureSessionIndex(ctx context.Context, db *sql.DB) error {
+	if db == nil {
+		return errors.New("database connection is nil")
+	}
+	// (any index that starts with account_id will do: one Canary's schema may add some day too)
+	var found int
+	err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() "+
+		"AND TABLE_NAME = 'account_sessions' AND COLUMN_NAME = 'account_id' AND SEQ_IN_INDEX = 1").Scan(&found)
+	if err != nil || found > 0 {
+		return err
+	}
+	// (built online, or not at all: never a copy of the table that would stop every login while it runs)
+	_, err = db.ExecContext(ctx, "SET STATEMENT lock_wait_timeout = 2 FOR "+
+		"CREATE INDEX IF NOT EXISTS `account_sessions_account` ON `account_sessions` (`account_id`) ALGORITHM = INPLACE LOCK = NONE")
+	return err
+}
+
 // HashToken is the hex SHA-256 the tables keep for a token or session key.
 func HashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
@@ -318,6 +339,7 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 		return nil, "", err
 	}
 	row.account.AuthHash = row.passwordHash // the game session is made only while the password is still this one
+	row.account.TokenID = HashToken(next)   // ... and while this device still exists (Astra 04 A-02)
 	return &row.account, next, nil
 }
 
