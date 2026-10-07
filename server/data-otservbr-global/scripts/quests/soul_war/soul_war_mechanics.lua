@@ -19,11 +19,13 @@ function goshnarsMaliceReflection.onHealthChange(creature, attacker, primaryDama
 
 	local player = attacker:getPlayer()
 	if player then
-		if primaryDamage > 0 and (primaryType == COMBAT_PHYSICALDAMAGE or primaryType == COMBAT_DEATHDAMAGE) then
-			player:addHealth(-primaryDamage)
+		-- LunarisOT: Canary hands health-change events the damage negative (TFS: positive), so "> 0" never reflected
+		-- anything (lesson L32); sign-safe now
+		if primaryDamage ~= 0 and (primaryType == COMBAT_PHYSICALDAMAGE or primaryType == COMBAT_DEATHDAMAGE) then
+			player:addHealth(-math.abs(primaryDamage))
 		end
-		if secondaryDamage > 0 and (secondaryType == COMBAT_PHYSICALDAMAGE or secondaryType == COMBAT_DEATHDAMAGE) then
-			player:addHealth(-secondaryDamage)
+		if secondaryDamage ~= 0 and (secondaryType == COMBAT_PHYSICALDAMAGE or secondaryType == COMBAT_DEATHDAMAGE) then
+			player:addHealth(-math.abs(secondaryDamage))
 		end
 	end
 
@@ -35,13 +37,16 @@ goshnarsMaliceReflection:register()
 local soulCageReflection = CreatureEvent("SoulCageHealthChange")
 
 function soulCageReflection.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
-	local player = attacker:getPlayer()
+	-- LunarisOT: a hit by nobody (a field without an owner) has no attacker (it was a Lua error)
+	local player = attacker and attacker:getPlayer()
 	if player then
-		if primaryDamage > 0 then
-			player:addHealth(-primaryDamage * 0.1)
+		-- LunarisOT: damage arrives negative in Canary (TFS: positive), so "> 0" reflected nothing but a player's heals
+		-- (lesson L32); now damage only, sign-safe
+		if primaryType ~= COMBAT_HEALING and primaryDamage ~= 0 then
+			player:addHealth(-math.abs(primaryDamage) * 0.1)
 		end
-		if secondaryDamage > 0 then
-			player:addHealth(-secondaryDamage * 0.1)
+		if secondaryType ~= COMBAT_HEALING and secondaryDamage ~= 0 then
+			player:addHealth(-math.abs(secondaryDamage) * 0.1)
 		end
 	end
 
@@ -804,7 +809,10 @@ function cloakOfTerrorHealthLoss.onHealthChange(creature, attacker, primaryDamag
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
 
-	if attacker:getPlayer() and primaryDamage > 0 or secondaryDamage > 0 then
+	-- LunarisOT: a player's hit makes the blood. Damage arrives negative in Canary (TFS: positive), so "> 0" never fired,
+	-- and "a and b or c" let any secondary damage through without a player (lessons L32, L16); sign-safe now
+	local damaged = (primaryType ~= COMBAT_HEALING and primaryDamage ~= 0) or (secondaryType ~= COMBAT_HEALING and secondaryDamage ~= 0)
+	if attacker:getPlayer() and damaged then
 		local position = creature:getPosition()
 		local tile = Tile(position)
 		if tile then

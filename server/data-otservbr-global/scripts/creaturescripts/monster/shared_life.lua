@@ -8,22 +8,29 @@ function sharedLife.onHealthChange(creature, attacker, primaryDamage, primaryTyp
 	end
 	local killer = false
 	-- Monster.onReceivDamageSL(self, damage, tp)
+	-- LunarisOT: Canary hands health-change events the damage negative (TFS: positive): every hit raised the shared pool
+	-- and no blow counted as the killing one (lesson L32). The hit's two parts are added up first (an imbued weapon
+	-- splits one hit into primary and secondary: as two updates, neither counted as the killing blow while the pool ran
+	-- empty), damage as a positive amount; healing as before
+	local healing, damage = 0, 0
 	if primaryType == COMBAT_HEALING then
-		creature:onReceivDamageSL(primaryDamage, "healing", killer)
+		healing = healing + primaryDamage
 	else
-		if creature:getHealth() - primaryDamage <= 0 then
-			killer = true
-		end
-		creature:onReceivDamageSL(primaryDamage, "damage", killer)
+		damage = damage + math.abs(primaryDamage)
 	end
-	killer = false
 	if secondaryType == COMBAT_HEALING then
-		creature:onReceivDamageSL(secondaryDamage, "healing", killer)
+		healing = healing + secondaryDamage
 	else
-		if creature:getHealth() - secondaryDamage <= 0 then
+		damage = damage + math.abs(secondaryDamage)
+	end
+	if healing ~= 0 then
+		creature:onReceivDamageSL(healing, "healing", killer)
+	end
+	if damage ~= 0 then
+		if creature:getHealth() - damage <= 0 then
 			killer = true
 		end
-		creature:onReceivDamageSL(secondaryDamage, "damage", killer)
+		creature:onReceivDamageSL(damage, "damage", killer)
 	end
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end

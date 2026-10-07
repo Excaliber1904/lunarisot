@@ -56,7 +56,9 @@ function Monster.beginSharedLife(self, hpid)
 		return false
 	end
 	if not hpCompartilhada[hpid] then
-		hpCompartilhada[hpid] = { hp = self:getMaxHealth(), monsters = {} }
+		-- LunarisOT: the pool starts at the first creature's health, not its maximum: the Sandking's copies start at half
+		-- (creaturescripts_sandking.lua), and their first hit set them all back near full (lesson L32's sweep)
+		hpCompartilhada[hpid] = { hp = self:getHealth(), monsters = {} }
 	end
 	table.insert(hpCompartilhada[hpid].monsters, self:getId())
 	self:setStorageValue("shared_storage", hpid)
@@ -89,11 +91,22 @@ function updateMonstersSharedLife(hpid, amount, orign, _type, kill)
 	end
 	if _type == "healing" then
 		hpCompartilhada[hpid].hp = hpCompartilhada[hpid].hp + amount
+		-- LunarisOT: never above the creature's maximum (the event sees a heal before Canary caps it: heals at full
+		-- health filled the pool past it, and the next hit set the others back to full)
+		local origin = Monster(orign)
+		if origin then
+			hpCompartilhada[hpid].hp = math.min(hpCompartilhada[hpid].hp, origin:getMaxHealth())
+		end
 	else
 		hpCompartilhada[hpid].hp = hpCompartilhada[hpid].hp - amount
 	end
 	if hpCompartilhada[hpid].hp < 0 then
 		hpCompartilhada[hpid].hp = 0
+	end
+	-- LunarisOT: an empty pool kills them all: setHealth(0) left a creature at 0 health that never died (Canary schedules
+	-- a death only when health drops through a change, not when it is set)
+	if hpCompartilhada[hpid].hp <= 0 then
+		kill = true
 	end
 	for _, monster in pairs(hpCompartilhada[hpid].monsters) do
 		local mt = Monster(monster)

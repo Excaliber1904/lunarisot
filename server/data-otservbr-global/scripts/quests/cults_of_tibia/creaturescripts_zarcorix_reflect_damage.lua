@@ -9,11 +9,13 @@ function yalahariHealth.onHealthChange(creature, attacker, primaryDamage, primar
 			return primaryDamage, primaryType, secondaryDamage, secondaryType
 		end
 		if attacker and attacker:isPlayer() then
-			if primaryDamage > 0 then
-				attacker:addHealth(-primaryDamage)
+			-- LunarisOT: Canary hands health-change events the damage negative (TFS: positive), so "> 0" never reflected
+			-- anything (lesson L32); sign-safe now (healing returned above)
+			if primaryDamage ~= 0 then
+				attacker:addHealth(-math.abs(primaryDamage))
 			end
-			if secondaryDamage > 0 then
-				attacker:addHealth(-secondaryDamage)
+			if secondaryDamage ~= 0 then
+				attacker:addHealth(-math.abs(secondaryDamage))
 			end
 		end
 	end
