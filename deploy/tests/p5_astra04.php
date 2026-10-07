@@ -2,6 +2,7 @@
 // Astra review 04 (the game login), round 1: the fixes, against a running login server and the real database.
 //   A-01  a token used twice by a thief (T0 -> T1 -> T2), then the owner's T0: the device ends (the thief's T2 too) and
 //         so do the account's game sessions, with the copied-token words
+//   X-02  the e-mail with an accent and the right password is refused (the database would match it to the real one)
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. The login server's log from the test's start is part of the test: no error line, no e-mail, password or token.
 // Prints PASS/FAIL; exit 1 on a failure.
@@ -78,6 +79,13 @@ try {
 	[, $j] = post(['type' => 'login', 'email' => $email, 'token' => $t2, 'remember' => true]);
 	check(($j['errorCode'] ?? 0) === 32 && !isset($j['session']), "A-01: ... and the thief's newest token ends with its device");
 	check(sessions($accountId) === 0, "A-01: ... and every game session of the account ends (" . sessions($accountId) . ' left)');
+
+	// X-02: the account's e-mail with one accent (the database matches it to the real one, the limits did not)
+	$accented = 'á' . substr($email, 1);
+	[, $j] = post(['type' => 'login', 'email' => $accented, 'password' => $password]);
+	check(!isset($j['session']) && ($j['errorCode'] ?? 0) === 3, 'X-02: the e-mail with an accent and the right password is refused as a wrong e-mail or password (code ' . ($j['errorCode'] ?? '-') . ')');
+	[, $j] = post(['type' => 'login', 'email' => " $email ", 'password' => $password]);
+	check(isset($j['session']), 'X-02: the plain e-mail with spaces around it logs in');
 } finally {
 	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId");
 	db()->exec("DELETE FROM accounts WHERE id = $accountId");

@@ -111,6 +111,22 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 		return
 	}
 
+	// (Astra review 04, X-02) e-mails and account names are plain ASCII (the website's Validator takes nothing else), but
+	// MariaDB matches accounts ignoring accents ("héro@..." is "hero@..." to utf8mb3_general_ci) while the limits count
+	// the e-mail as typed: each variant was a new account to them and the same account to the password check. Anything
+	// else (and an empty one) is refused before any database read, as a wrong e-mail or password, and counted; one
+	// longer than any account's (255) is not counted, so the limits never keep a key that long
+	if !isLoginName(email) {
+		if len(email) <= maxLoginNameLength {
+			if wait, scope := _api.loginFailed(ip, email, "an e-mail or account name no account can have"); wait > 0 {
+				c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
+				return
+			}
+		}
+		c.JSON(http.StatusOK, buildErrorPayloadFromPublicError(serviceerrors.InvalidCredentials()))
+		return
+	}
+
 	if payload.Token != "" && !livestream {
 		_api.loginWithToken(c, payload, ip, email)
 		return
@@ -129,7 +145,8 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
 	defer cancel()
-	res, err := grpcClient.Login(ctx, &login_proto_messages.LoginRequest{Email: payload.Email, Password: payload.Password})
+	// (the e-mail the limits count, trimmed: the database matches the same one, Astra 04 X-02)
+	res, err := grpcClient.Login(ctx, &login_proto_messages.LoginRequest{Email: email, Password: payload.Password})
 
 	if err != nil {
 		writePublicError(c, serviceerrors.LoginService(
@@ -155,7 +172,7 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 		_api.Failures.Succeeded(ip, email)
 	}
 	response := buildPayloadFromMessage(res, payload)
-	response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), payload.Email, payload.Password)
+	response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), email, payload.Password)
 	_api.setPvpType(&response)
 	if payload.Remember && !livestream {
 		response.RememberToken = _api.newRememberToken(ctx, res.GetSession().GetSessionKey(), ip, database.PasswordHash(payload.Password))
@@ -282,6 +299,23 @@ func (_api *Api) loginFailed(ip, email, reason string) (time.Duration, limiter.S
 		logger.Error(err)
 	}
 	return wait, scope
+}
+
+// maxLoginNameLength: accounts.email is VARCHAR(255) (account names are 32 at most)
+const maxLoginNameLength = 255
+
+// isLoginName: an e-mail or account name as the website makes them, printable ASCII without spaces, not empty and no
+// longer than the database keeps (Astra 04 X-02)
+func isLoginName(s string) bool {
+	if s == "" || len(s) > maxLoginNameLength {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < 0x21 || s[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 // accountKey: the first 8 hex digits of the SHA-256 of the e-mail as typed (lower case), enough to match repeated tries
