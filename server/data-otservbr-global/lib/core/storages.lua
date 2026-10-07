@@ -984,6 +984,9 @@ Storage = {
 				Mission05 = 41484,
 				Mission06 = 41485,
 				Mission07 = 41486,
+				-- LunarisOT (P0-C2): the Outlaw Camp's sealed door to Rashid's package (a quest door: its action id is
+				-- this key; Snake Eye sets it to 1)
+				OutlawCampDoor = 41497,
 			},
 			ToBlindTheEnemy = {
 				Questline = 41487,

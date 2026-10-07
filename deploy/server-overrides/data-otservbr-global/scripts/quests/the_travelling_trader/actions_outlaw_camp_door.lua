@@ -1,0 +1,4 @@
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): the Outlaw Camp's sealed door to Rashid's package is a quest door now
+-- (startup/tables/door_quest.lua, Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor, set by Snake Eye). This file
+-- had its own door (action id 1108) that opened only at mission 2's step 3, so a player who took the package was shut
+-- in the one-square room for good. It registers nothing now; it stays so the VPS's copy of the stock file is replaced.

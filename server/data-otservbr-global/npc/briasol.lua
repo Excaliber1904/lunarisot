@@ -66,7 +66,9 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	if MsgContains(message, "fine vase") then
-		if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04) == 1 then
+		-- LunarisOT (P0-C2): also after the first one broke (TibiaWiki: "If the vase breaks, you may buy another")
+		local mission = player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04)
+		if mission == 1 or mission == 2 then
 			npcHandler:say({
 				"Rashid sent you, I suppose. Before I sell you that vase, one word of advice. ...",
 				"Make room in your backpack so that I can place the vase carefully inside it. If it falls to the floor, it will most likely shatter or break if you try to pick it up again. ...",
@@ -76,13 +78,18 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
-			if player:getMoney() + player:getBankBalance() >= 1000 then
-				npcHandler:say("Here it is.", npc, creature)
+			-- LunarisOT (P0-C2): paid first, then the vase, marked as Rashid's: it breaks when the player moves it
+			-- (lib/quests/the_travelling_trader.lua); CipSoft's "Here you are." (TibiaWiki transcript)
+			local mission = player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04)
+			if (mission == 1 or mission == 2) and player:removeMoneyBank(1000) then
+				npcHandler:say("Here you are.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04, 2)
-				player:addItem(227, 1)
-				player:removeMoneyBank(1000)
+				local vase = player:addItem(TravellingTrader.VASE, 1)
+				if vase then
+					vase:setCustomAttribute(TravellingTrader.VASE_MARK, 1)
+				end
 			else
-				npcHandler:say("You don't have enought money.", npc, creature)
+				npcHandler:say("You don't have enough money.", npc, creature)
 			end
 			npcHandler:setTopic(playerId, 0)
 		end

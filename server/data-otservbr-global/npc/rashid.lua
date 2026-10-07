@@ -62,61 +62,84 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	if MsgContains(message, "mission") then
-		if os.date("%A") == "Monday" then
+		-- LunarisOT (P0-C2): Rashid's day changes at the server save, not at midnight (lib/quests/the_travelling_trader.lua),
+		-- and a day with nothing to give or take gets CipSoft's answer (TibiaWiki, Rashid/Transcripts: "mission" on the
+		-- wrong day)
+		local day = TravellingTrader.missionToday()
+		local answered = true
+		if day == 1 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission01) < 1 then
 				npcHandler:say("Well, you could attempt the mission to become a recognised trader, but it requires a lot of travelling. Are you willing to try?", npc, creature)
 				npcHandler:setTopic(playerId, 1)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission01) == 1 then
 				npcHandler:say("Have you managed to obtain a rare deer trophy for my customer?", npc, creature)
 				npcHandler:setTopic(playerId, 3)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Tuesday" then
+		elseif day == 2 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission01) == 2 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) < 1 then
 				npcHandler:say("So, my friend, are you willing to proceed to the next mission to become a recognised trader?", npc, creature)
 				npcHandler:setTopic(playerId, 4)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) == 4 then
 				npcHandler:say("Did you bring me the package?", npc, creature)
 				npcHandler:setTopic(playerId, 6)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Wednesday" then
+		elseif day == 3 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) == 5 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03) < 1 then
 				npcHandler:say("So, my friend, are you willing to proceed to the next mission to become a recognised trader?", npc, creature)
 				npcHandler:setTopic(playerId, 7)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03) == 2 then
 				npcHandler:say("Have you brought the cheese?", npc, creature)
 				npcHandler:setTopic(playerId, 9)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Thursday" then
+		elseif day == 4 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03) == 3 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04) < 1 then
 				npcHandler:say("So, my friend, are you willing to proceed to the next mission to become a recognised trader?", npc, creature)
 				npcHandler:setTopic(playerId, 10)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04) == 2 then
 				npcHandler:say("Have you brought the vase?", npc, creature)
 				npcHandler:setTopic(playerId, 12)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Friday" then
+		elseif day == 5 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04) == 3 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission05) < 1 then
 				npcHandler:say("So, my friend, are you willing to proceed to the next mission to become a recognised trader?", npc, creature)
 				npcHandler:setTopic(playerId, 13)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission05) == 2 then
 				npcHandler:say("Have you brought a cheap but good crimson sword?", npc, creature)
 				npcHandler:setTopic(playerId, 15)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Saturday" then
+		elseif day == 6 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission05) == 3 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission06) < 1 then
 				npcHandler:say("So, my friend, are you willing to proceed to the next mission to become a recognised trader?", npc, creature)
 				npcHandler:setTopic(playerId, 16)
 			elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission06) == 1 then
 				npcHandler:say("Have you brought me a gold fish??", npc, creature)
 				npcHandler:setTopic(playerId, 18)
+			else
+				answered = false
 			end
-		elseif os.date("%A") == "Sunday" then
+		elseif day == 7 then
 			if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission06) == 2 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission07) ~= 1 then
-				npcHandler:say("Ah, right. <ahem> I hereby declare you - one of my recognised traders! Feel free to offer me your wares, just ask me for a {trade}!", npc, creature)
+				npcHandler:say("Ah, right. <ahem> I hereby declare you - one of my recognised traders! Feel free to offer me your wares!", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission07, 1)
 				player:addAchievement("Recognised Trader")
 				npcHandler:setTopic(playerId, 0)
+			else
+				answered = false
 			end
+		end
+		if not answered then
+			npcHandler:say("I'm not in the mood to talk about that right now. Come find me on another day.", npc, creature)
+			npcHandler:setTopic(playerId, 0)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
@@ -124,7 +147,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				"Very good! I need talented people who are able to handle my wares with care, find good offers and the like, so I'm going to test you. ...",
 				"First, I'd like to see if you can dig up rare wares. Something like a ... mastermind shield! ...",
 				"Haha, just kidding, fooled you there, didn't I? Always control your nerves, that's quite important during bargaining. ...",
-				"Okay, all I want from you is one of these rare deer trophies. I have a customer here in Svargrond who ordered one, so I'd like you to deliver it tome while I'm in Svargrond. ...",
+				"Okay, all I want from you is one of these rare deer trophies. I have a customer here in Svargrond who ordered one, so I'd like you to deliver it to me while I'm in Svargrond. ...",
 				"Everything clear and understood?",
 			}, npc, creature)
 
@@ -135,7 +158,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 3 then
 			if player:removeItem(7397, 1) then
-				npcHandler:say("Well done! I'll take that from you. <snags it> Come see me another day, I'll be busy for a while now. ", npc, creature)
+				npcHandler:say("Well done! I'll take that from you. <snags it> Come see me another day, I'll be busy for a while now.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission01, 2)
 				npcHandler:setTopic(playerId, 0)
 			end
@@ -152,7 +175,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 6 then
 			if player:removeItem(145, 1) then
-				npcHandler:say("Great. Just place it over there - yes, thanks, that's it. Come see me another day, I'll be busy for a while now. ", npc, creature)
+				npcHandler:say("Great. Just place it over there - yes, thanks, that's it. Come see me another day, I'll be busy for a while now.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02, 5)
 				npcHandler:setTopic(playerId, 0)
 			end
@@ -170,10 +193,21 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03, 1)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 9 then
-			if player:removeItem(169, 1) then
-				npcHandler:say("Mmmhh, the lovely odeur of scarab cheese! I really can't understand why most people can't stand it. Thanks, well done! ", npc, creature)
+			-- LunarisOT (P0-C2): only Miraia's cheese for this player, carried here (no parcel, no Temple Teleport):
+			-- lib/quests/the_travelling_trader.lua; another cheese gets our line (owner, 2026-10-07)
+			local cheese = TravellingTrader.goodCheese(player)
+			if not cheese and player:getItemCount(TravellingTrader.CHEESE) > 0 then
+				npcHandler:say(TravellingTrader.CHEESE_REFUSED, npc, creature)
+				npcHandler:setTopic(playerId, 0)
+			elseif cheese and cheese:remove(1) then
+				npcHandler:say("Mmmhh, the lovely odeur of scarab cheese! I really can't understand why most people can't stand it. Thanks, well done!", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03, 3)
 				npcHandler:setTopic(playerId, 0)
+				-- LunarisOT (P0-C2): Just in Time needs this mission and The Explorer Society's Ice Delivery, in either order
+				-- (TibiaWiki); the Explorer Society's library gives it once both are done
+				if ExplorerSociety and ExplorerSociety.checkJustInTime then
+					ExplorerSociety.checkJustInTime(player)
+				end
 			end
 		elseif npcHandler:getTopic(playerId) == 10 then
 			npcHandler:say({
@@ -185,17 +219,18 @@ local function creatureSayCallback(npc, creature, type, message)
 		elseif npcHandler:getTopic(playerId) == 11 then
 			npcHandler:say("Okay, then please find {Briasol} in {Ab'Dendriel} and ask for a {'fine vase'}.", npc, creature)
 			player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04, 1)
-			player:addMoney(1000)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 12 then
-			if player:removeItem(227, 1) then
-				npcHandler:say("I'm surprised that you managed to bring this vase without a single crack. That was what I needed to know, thank you. ", npc, creature)
+			-- LunarisOT (P0-C2): only Briasol's vase, unbroken (The Thieves Guild Quest hands out the same item)
+			local vase = TravellingTrader.carriedVase(player)
+			if vase and vase:remove(1) then
+				npcHandler:say("I'm surprised that you managed to bring this vase without a single crack. That was what I needed to know, thank you.", npc, creature)
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission04, 3)
 				npcHandler:setTopic(playerId, 0)
 			end
 		elseif npcHandler:getTopic(playerId) == 13 then
 			npcHandler:say({
-				"Fine! There's one more skill that I need to test and which is cruicial for a successful trader. ...",
+				"Fine! There's one more skill that I need to test and which is crucial for a successful trader. ...",
 				"Of course you must be able to haggle, else you won't survive long in this business. To make things as hard as possible for you, I have the perfect trade partner for you. ...",
 				"Dwarves are said to be the most stubborn of all traders. Travel to {Kazordoon} and try to get the smith {Uzgod} to sell a {crimson sword} to you. ...",
 				"Of course, it has to be cheap. Don't come back with anything more expensive than 400 gold. ...",
@@ -237,9 +272,22 @@ end
 
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am a travelling trader. I don't buy everything, though. And not from everyone, for that matter." })
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "I am Rashid, son of the desert." })
-keywordHandler:addKeyword({ "offers" }, StdModule.say, { npcHandler = npcHandler, text = "Of course, old friend. You can also browse only armor, legs, shields, helmets, boots, weapons, enchanted weapons, jewelry or miscellaneous stuff." })
+-- LunarisOT (P0-C2): CipSoft's topics (s2ward transcript Svargrond/Rashid.txt): "customer", his wares, "buy", Ankrahmun
+-- (not "desert"), Folda; "trade", "offers", "sell" and "offer" open his trade (the refusal before the quest is
+-- onTradeRequest's), with CipSoft's line
+keywordHandler:addKeyword({ "customer", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am a travelling trader. I don't buy everything, though. And not from everyone, for that matter." })
+for _, word in ipairs({ "stuff", "equipment", "ware", "quality" }) do
+	keywordHandler:addKeyword({ word, callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I only buy high quality wares from recognised traders around the world. Becoming such a trader might not be an easy mission though." })
+end
+keywordHandler:addKeyword({ "buy", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I don't have anything that you can buy, I only take what my customers sell to me." })
+for _, word in ipairs({ "sell", "offer" }) do
+	keywordHandler:addKeyword({ word, callback = FocusModule.messageMatcherDefault }, function(npc, creature, message)
+		return npcHandler:onTradeRequest(npc, creature, message)
+	end)
+end
+keywordHandler:addKeyword({ "folda", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Um... I don't think so." })
 keywordHandler:addKeyword({ "ab'dendriel" }, StdModule.say, { npcHandler = npcHandler, text = "Elves... I don't really trust them. All this talk about nature and flowers and treehugging... I'm sure there's some wicked scheme behind all this." })
-keywordHandler:addKeyword({ "desert" }, StdModule.say, { npcHandler = npcHandler, text = "My beloved hometown! Ah, the sweet scent of the desert sands, the perfect shape of the pyramids... stunningly beautiful." })
+keywordHandler:addKeyword({ "ankrahmun", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "My beloved hometown! Ah, the sweet scent of the desert sands, the perfect shape of the pyramids... stunningly beautiful." })
 keywordHandler:addKeyword({ "carlin" }, StdModule.say, { npcHandler = npcHandler, text = "I have to go to Carlin once in a while, since the queen wishes to see my exclusive wares in regular intervals." })
 keywordHandler:addKeyword({ "cormaya" }, StdModule.say, { npcHandler = npcHandler, text = "Cormaya? Not a good place to make business, it's way too far and small." })
 keywordHandler:addKeyword({ "darashia" }, StdModule.say, { npcHandler = npcHandler, text = "It's not the real thing, but almost as good. The merchants there claim ridiculous prices, which is fine for my own business." })
@@ -261,7 +309,7 @@ keywordHandler:addKeyword({ "king" }, StdModule.say, { npcHandler = npcHandler, 
 npcHandler:setMessage(MESSAGE_GREET, "Ah, a customer! Be greeted, |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Farewell, |PLAYERNAME|, may the winds guide your way.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Come back soon!")
-npcHandler:setMessage(MESSAGE_SENDTRADE, "Take all the time you need to decide what you want!")
+npcHandler:setMessage(MESSAGE_SENDTRADE, "Of course, old friend. You can also browse only armor, legs, shields, helmets, boots, weapons, jewelry or miscellaneous stuff.")
 
 local function onTradeRequest(npc, creature)
 	if Player(creature):getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission07) ~= 1 then

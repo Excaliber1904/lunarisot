@@ -13,6 +13,11 @@ function adventurersGuild.onStepIn(creature, item, position, fromPosition)
 	player:teleportTo(destination)
 	position:sendMagicEffect(CONST_ME_TELEPORT)
 	destination:sendMagicEffect(CONST_ME_TELEPORT)
+	-- LunarisOT (P0-C2): sent to the hometown's temple (not back where the player came from), it works as a temple
+	-- teleport: Rashid does not take a scarab cheese carried that way (lib/quests/the_travelling_trader.lua)
+	if townId == -1 and TravellingTrader then
+		TravellingTrader.spoilCarriedCheese(player)
+	end
 	return true
 end
 

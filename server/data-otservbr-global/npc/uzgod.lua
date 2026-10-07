@@ -140,6 +140,14 @@ local function creatureSayCallback(npc, creature, type, message)
 				player:addItem(4845, 1)
 				ExplorerSociety.advance(player, "JoiningTheExplorers", 4)
 			end
+		elseif npcHandler:getTopic(playerId) == 8 then
+			-- LunarisOT (P0-C2): his cheap sword, the notchy crimson sword 860 (TibiaWiki's transcript; "yes" gave
+			-- nothing). Rashid wants a good one, so mission 5 stays where it is and the player can haggle again.
+			if player:removeMoneyBank(300) then
+				npcHandler:say("Uhm. Ok, me do this... cheap just like you wanted it <ploing>... here you have it!", npc, creature)
+				player:addItem(860, 1)
+			end
+			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 9 then
 			if player:getMoney() + player:getBankBalance() >= 250 and player:getItemCount(5880) >= 3 then
 				if player:removeMoneyBank(250) and player:removeItem(5880, 3) then

@@ -122,12 +122,15 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say(config[message].text[2], npc, creature)
 		end
 	elseif MsgContains(message, "scarab cheese") then
+		-- LunarisOT (P0-C2): only while Rashid waits for the cheese (TibiaWiki: he does not take a cheese bought before he
+		-- asked for it); the question was set for everyone, so "yes" sold it and moved the mission to 2 before or after it
 		if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03) == 1 then
 			npcHandler:say("Let me cover my nose before I get this for you... Would you REALLY like to buy scarab cheese for 100 gold?", npc, creature)
+			npcHandler:setTopic(playerId, 4)
 		elseif player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03) == 2 then
 			npcHandler:say("Oh the last cheese molded? Would you like to buy another one for 100 gold?", npc, creature)
+			npcHandler:setTopic(playerId, 4)
 		end
-		npcHandler:setTopic(playerId, 4)
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
 			npcHandler:say({
@@ -161,10 +164,11 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say(targetMessage.text[3], npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 4 then
-			if player:getMoney() + player:getBankBalance() >= 100 then
+			-- LunarisOT (P0-C2): paid first, then the cheese (its 30 minutes start when it is made: items.xml duration)
+			local mission = player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03)
+			if (mission == 1 or mission == 2) and player:removeMoneyBank(100) then
 				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission03, 2)
-				player:addItem(169, 1)
-				player:removeMoneyBank(100)
+				TravellingTrader.markCheese(player, player:addItem(TravellingTrader.CHEESE, 1)) -- the cheese Rashid takes
 				npcHandler:say("Here it is.", npc, creature)
 			else
 				npcHandler:say("You don't have enough money.", npc, creature)

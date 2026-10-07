@@ -254,6 +254,10 @@ if Modules == nil then
 			npcHandler:say("You must reach level " .. parameters.level .. " before I can let you go there.", npc, player)
 		elseif player:isPzLocked() then
 			npcHandler:say("First get rid of those blood stains! You are not going to ruin my vehicle!", npc, player)
+		elseif TravellingTrader and TravellingTrader.carriesCheese(player) then
+			-- LunarisOT (P0-C2): no ship, carpet or steamboat takes the smell of Rashid's scarab cheese (TibiaWiki, The
+			-- Travelling Trader Quest: "You cannot use boats"; the line is ours, owner 2026-10-07)
+			npcHandler:say(TravellingTrader.CHEESE_NO_PASSAGE, npc, player)
 		elseif (player:kv():get("npc-exhaustion") or 0) > os.time() then
 			-- before the fare is taken (it was charged and the player stayed), and to the player (the message never showed)
 			npcHandler:say("Sorry, but you need to wait three seconds before travel again.", npc, player)

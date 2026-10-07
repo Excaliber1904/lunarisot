@@ -3,9 +3,10 @@
 # spawns (n2_spawns), Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
 # Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
 # start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3]
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3] [-Server 2]
 # -Only runs just the named parts (labels as in the summary; n3 = every N3 city test).
-param([switch]$Restart, [string[]]$Only = @())
+# -Server 2: on the second test server (each run.ps1 call gets -Server 2; quest lane 2, P0-C2, 2026-10-07)
+param([switch]$Restart, [string[]]$Only = @(), [ValidateSet(1, 2)][int]$Server = 1)
 # (powershell -File passes "a,b" as one word)
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $ErrorActionPreference = 'Stop'
@@ -20,7 +21,7 @@ function Test-Wanted([string]$label) {
 
 function Invoke-Test([string]$label, [string[]]$arguments) {
 	if (-not (Test-Wanted $label)) { return }
-	$p = Start-Process powershell.exe -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1") + $arguments) `
+	$p = Start-Process powershell.exe -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1", '-Server', [string]$Server) + $arguments) `
 		-RedirectStandardOutput "$out\$label.txt" -RedirectStandardError "$out\$label.err.txt" -WindowStyle Hidden -PassThru
 	$p | Wait-Process
 	$text = Get-Content "$out\$label.txt"

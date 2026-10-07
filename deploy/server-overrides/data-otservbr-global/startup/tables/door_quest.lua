@@ -694,6 +694,12 @@ QuestDoorAction = {
 		itemId = 1644,
 		itemPos = { { x = 33001, y = 32047, z = 12 } },
 	},
+	-- The Travelling Trader Quest: the Outlaw Camp's sealed door to Rashid's package (Snake Eye opens it). LunarisOT
+	-- (P0-C2): it was a door of its own (action id 1108) that let a player in but never out once the package was taken
+	[Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor] = {
+		itemId = 1642,
+		itemPos = { { x = 32660, y = 32192, z = 8 } },
+	},
 	[Storage.Quest.U8_1.SecretService.CGBMission06] = {
 		itemId = 6260,
 		itemPos = { { x = 32180, y = 31933, z = 11 } },

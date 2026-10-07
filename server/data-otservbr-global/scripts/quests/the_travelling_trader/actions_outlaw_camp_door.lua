@@ -1,15 +1,4 @@
-local outlawCamp = Action()
-function outlawCamp.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) == 3 then
-		if item.itemid == 1642 then
-			player:teleportTo(toPosition, true)
-			item:transform(item.itemid + 1)
-		end
-	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The door seems to be sealed against unwanted intruders.")
-	end
-	return true
-end
-
-outlawCamp:aid(1108)
-outlawCamp:register()
+-- LunarisOT (P0-C2, quest lane 2, 2026-10-07): the Outlaw Camp's sealed door to Rashid's package is a quest door now
+-- (startup/tables/door_quest.lua, Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor, set by Snake Eye). This file
+-- had its own door (action id 1108) that opened only at mission 2's step 3, so a player who took the package was shut
+-- in the one-square room for good. It registers nothing now; it stays so the VPS's copy of the stock file is replaced.

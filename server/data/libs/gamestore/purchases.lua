@@ -354,6 +354,11 @@ local function processTempleTeleportPurchase(player)
 	player:teleportTo(player:getTown():getTemplePosition())
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been teleported to your hometown.")
+	-- LunarisOT (P0-C2): Rashid does not take a scarab cheese carried by a temple teleport (TibiaWiki, The Travelling
+	-- Trader Quest; lib/quests/the_travelling_trader.lua)
+	if TravellingTrader then
+		TravellingTrader.spoilCarriedCheese(player)
+	end
 end
 
 local function processHirelingPurchase(player, offer, productType, hirelingName, chosenSex)

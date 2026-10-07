@@ -61,10 +61,21 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	if MsgContains(message, "package for rashid") then
-		if player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) >= 1 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02) < 3 then
+		-- LunarisOT (P0-C2): after Willard sent the player (2; he answered before Willard too); he opens the sealed door
+		-- to the box for this player (its key, lib/core/storages.lua; startup/tables/door_quest.lua) and afterwards gives
+		-- CipSoft's answer (s2ward transcript Venore/Outlaw_Camp/Snake_Eye.txt)
+		local mission = player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02)
+		if mission == 2 then
 			npcHandler:say("So you're the delivery boy? Go ahead, but I warn you, it's quite heavy. You can take it from the box over there.", npc, creature)
 			player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.Mission02, 3)
+			player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor, 1)
 			npcHandler:setTopic(playerId, 0)
+		elseif mission >= 3 then
+			npcHandler:say("I've done my part in this business. Go away.", npc, creature)
+			npcHandler:setTopic(playerId, 0)
+			if mission < 5 and player:getStorageValue(Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor) < 1 then
+				player:setStorageValue(Storage.Quest.U8_1.TheTravellingTrader.OutlawCampDoor, 1) -- (a character from before the door's key)
+			end
 		end
 	elseif MsgContains(message, "documents") then
 		if player:getStorageValue(Storage.Quest.U8_2.TheThievesGuildQuest.Mission04) == 1 then

@@ -47,11 +47,6 @@ ItemAction = {
 			{ x = 33146, y = 31639, z = 11 },
 		},
 	},
-	-- The Travelling Trader Quest
-	[1108] = {
-		itemId = 1642,
-		itemPos = { { x = 32660, y = 32192, z = 8 } },
-	},
 	-- The Inquisition Quest
 	[2000] = {
 		itemId = false,
