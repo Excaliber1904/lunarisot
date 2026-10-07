@@ -25,6 +25,13 @@ nothing is done until it is tested, and every step must be easy to undo.
   VPS only, at go-live, never on this PC. **Never run the public site in sandbox mode** (`deploy/payments.example.php`:
   sandbox orders credit real Lunari): on the VPS the providers stay **off** until go-live.
 - **Android paused (D66, client launch chat):** no APKs in the bundle; that chat changes `deploy/build-bundle.ps1`.
+- **Our engine on the VPS (engine chat K, 2026-10-07):** `install.sh` now builds our own Canary there (its step "Our
+  Canary build": all of `deploy/canary/fixes`, 84 diffs that day) when the bundle carries `canary-fixes/`
+  (`build-bundle.ps1` adds it). Proven on this server the same day in a scratch folder: about 7 minutes, and the exe
+  needs only Ubuntu's own libraries and starts until the missing database. The folder was removed afterwards; the 58
+  build packages it installed stay (the installer installs the same: build-essential, cmake, ninja-build, patchelf and
+  their dependencies). `deploy/DEPLOY.md` step 4 says what to expect; PATCHES "Engine chat K's fixes" and the
+  tracker's Phase 6 row "Our own Canary build on the VPS" have the details.
 
 ## Read first
 

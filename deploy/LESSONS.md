@@ -61,7 +61,7 @@ Template:
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
-| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1) |
+| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
@@ -93,6 +93,8 @@ Template:
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 | L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
 | L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings) |
+| L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
+| L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 
 ## The lessons
 
@@ -428,6 +430,13 @@ Template:
   ran). Strengthened: files applied in order are sorted by their number, never by name; memory `otclient-ltc` and
   `tibiaot-project-basics`.
 - **Seen again (2026-10-07, S2):** `build-ltc.ps1 ... 2>&1 | Out-File` stopped at its wheel-art step: the PHP tool there prints "unpacked 14 of 985 files" on stderr, and the caller's `2>&1` made that line a fatal error under the script's own `Stop` (the trap below, from the caller's side). Prevention: start a script that sets `Stop` with `Start-Process` and its own output files (`-RedirectStandardOutput`, `-RedirectStandardError`), never through `2>&1` or `*>`. Made stronger: client chat 3 makes `build-ltc.ps1` safe from such callers (its part G, with a test that fails on the old script).
+- **Seen again (2026-10-07, engine chat K):** PowerShell 5.1 strips the double quotes inside a native program's
+  argument: four inline `ssh ubuntu@... '<command>'` lines with double quotes reached the VPS broken (each a failed
+  remote command, nothing harmful). The scripts went over by scp and ran as `bash script.sh` instead (memory
+  `vps-deploy-ops`). And the quest audit (5 seconds), run in a background shell as `... 2>&1 | Select-Object -Last 3`,
+  had not ended after two hours (cause not found); started with `Start-Process` and output files it took seconds.
+  Prevention: commands with quotes for another machine go in a script file; tools started from a script get
+  `Start-Process` with output files, never a pipe.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
@@ -1162,3 +1171,55 @@ Template:
   two buttons with a set width and padding (tracker, low); the others sit in a box with a set width and no padding, or
   in one sized to its text. On the way, the new 2560 x 1400 pictures found an engine race in the forge's fusion rows
   (tracker, low-medium; the suite counts it apart until it is fixed).
+
+### L51: Two of our engine fixes were unsafe in their first version: a hot-path query and errors isolated that shouldn't be (2026-10-07, engine, key-value store)
+
+- **What happened:** engine chat K's part A, before any commit:
+  - k04's first version took a removed key out of memory once its DELETE was written (as its prompt put it: "dropped
+    from memory once written"). Canary never caches a key the database doesn't have, so every read of such a key became
+    a SELECT: every monster kill reads `eventscheduler.double-bestiary`, which the server removes at start-up, and
+    every experience gain reads a player key removed at login;
+  - k02's first version undid ANY failed statement behind its savepoint as a "refused key": a full disk, a stopped
+    statement or a lost connection would have committed a player's items without its keys;
+  - and k02 left `RELEASE SAVEPOINT` unchecked, so a transaction lost to a reconnect (finding (46)) counted as saved.
+
+  The adversarial review before the commit (`CLAUDE.md` section 5) found all three.
+- **Why it got through:** the design asked "what does this change write?" but not "who reads what it takes away?". And
+  "what fails here?" was answered with the one failure we meant (a refused key), not with every error a statement can
+  return. The tests made only the intended failure (a trigger refusing a key) and never counted reads.
+- **Fixed:** c5bd5680 (only a row's own data errors are undone alone, by error code; any other error and a failed
+  RELEASE fail the whole save; at most 8 refused keys per save) and b7292ea3 (a written removal is never sent again but
+  stays in memory as removed). Tests that fail on the first versions: `k02_kv_savepoint` (a 1114 "table full" key fails
+  the save whole; 6 refused keys among 4,000), `k02_lost_connection` (the connection killed mid-save) and
+  `k04_kv_removed_keys` step 3 (no read reaches the database).
+- **Prevention:**
+  - before a change takes something out of memory, find its readers: a read that falls through to the database on a hot
+    path is a query on a hot path (L14);
+  - an error handler names the errors it handles; any other error fails the whole operation;
+  - a test of an error path also feeds an error of another kind, and a cache change counts its readers' queries;
+  - proposed for `CLAUDE.md` section 3 (the rules' owner decides): the first two as rules.
+- **Sweep:** the lines our 84 diffs add, for code that carries on after a failed statement (`ROLLBACK TO`,
+  `SAVEPOINT`, a `catch` that continues, a statement whose result is ignored): every statement they add checks its
+  result and fails its caller (h01, j01, a08, k02, k04); the one `catch` (f04) turns a broken game key into a stopped
+  start; e15's forge history keeps upstream's "warn and go on" for a row it can't add (a history table, not money or
+  progress). Only k04 took entries out of a cache that hot paths read.
+
+### L52: A generated list of allowed downloads missed two kinds (2026-10-07, Linux build)
+
+- **What happened:** the list of files our VPS build may download (`deploy/linux/canary-build-downloads.txt`) was
+  generated from the ports' `vcpkg_from_github` calls. The first real build on the VPS stopped twice:
+  - on Linux vcpkg fixes every library with patchelf and downloads its own when the system has none (a Windows build
+    never needs it);
+  - bext-di downloads Boost's licence text with `vcpkg_download_distfile`.
+
+  `x-block-origin` did its job: the build stopped, and nothing unlisted was fetched.
+- **Why it got through:** the generator read one kind of download call and took it for the only one. The only real run
+  before was the Windows build, which has other tools and fetched the licence without asking.
+- **Fixed:** 635a9857: Ubuntu's patchelf in install.sh's build packages and in `build-canary.sh`'s tool check; the
+  generator reads `vcpkg_download_distfile` too and stops on any other kind of download (the owner approved the licence
+  file: 25 files).
+- **Prevention:** a list of allowed downloads is proven by one real run with everything else blocked, and its generator
+  stops on what it can't classify.
+- **Sweep:** every cmake file of the 22 ports and the 3 helper ports (recursive): only bext-di's licence, and openssl's
+  Windows-only msys2 packages. vcpkg's own tools on Linux: patchelf and pkg-config from the system, CMake and Ninja
+  from the list.
