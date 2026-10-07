@@ -114,7 +114,7 @@ Premium. Each mission only on its day; Rashid's day changes at the server save (
 
 ## Open Questions
 
-- **Lines of ours** (owner to confirm): every captain's "Phew! What is that stench? I won't take you anywhere with that
+- **Lines of ours** (approved by the owner, 2026-10-07: D-C2.3): every captain's "Phew! What is that stench? I won't take you anywhere with that
   cheese!"; Rashid's "This cheese didn't come here the way I asked. Get another one from Miraia and carry it here
   yourself."; the seven Quest Log missions' texts.
 - Rashid's answer to "mission" after the quest (we give the wrong-day line) and to "yes" without the item (silence):

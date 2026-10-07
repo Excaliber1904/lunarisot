@@ -78,14 +78,15 @@ TibiaWiki's spoiler; every line in the changed files comes from them.
 
 ## Open Questions
 
-- **Owner:** the Hall of Fame names this quest's entry "Grand Postman" and counts Rank 5
-  (`server/data/libs/systems/hall_of_fame.lua:47`), and its page says "Grand Postman is the last rank of the Postman
-  Missions" (`website/plugins/lunaris-rankings/pages/halloffame.php:179`). Rank 5 is Archpostman, the last rank (with
-  its achievement); Grand Postman is rank 3. A text change: to confirm.
+- **Decided (owner, 2026-10-07: D-C2.4):** the Hall of Fame named this quest's entry "Grand Postman" though it counts
+  Rank 5, Archpostman, the last rank (Grand Postman is rank 3); renamed "Archpostman" in da6f277d
+  (`server/data/libs/systems/hall_of_fame.lua`, the page's sentence in
+  `website/plugins/lunaris-rankings/pages/halloffame.php`), test `pm_hall_of_fame`.
 - Not checked in this batch (recorded): Wally's and Olrik's other hints, Markwin's goodbye burning the player (OTServBR's)
   and his other topics, Kevin's remaining plain topics.
 - Recorded from the review (2026-10-07): Elgar's and Murim's windows sell nothing to anyone (their files have no
   `onBuyItem`; older than this batch); the new keys BonesBrought and NoodlesDislikes sit in the quest's own storage block
   (40201, 40202; free in both databases), as other quest fixes do, not in Storage.LunarisOT; the member windows of Nelly
   and Rock in a Hard Place were checked by reading, not by a bot.
-- Lines of ours: the Quest Log texts of catalog 024 that changed (CipSoft's are not known).
+- Lines of ours: the Quest Log texts of catalog 024 that changed (CipSoft's are not known), and the two OTServBR lines
+  kept for Kevin: approved by the owner, 2026-10-07 (D-C2.3).
