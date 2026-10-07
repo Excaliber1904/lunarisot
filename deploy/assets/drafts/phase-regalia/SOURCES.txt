@@ -17,3 +17,120 @@ The Phase Regalia's pictures: where every picture came from (S2, deploy/quest-ch
   step 5 replaces every picture under the same id with our own art.
 - To make them again: tools\php\php.exe deploy\assets\drafts\phase-regalia\make_placeholders.php <reference picture
   folder> (it writes object.json and frames/0.png into deploy/assets/lunaris/regalia-<name>/).
+
+2. The drafts (step 3): deploy/assets/drafts/phase-regalia/trial/ and later round folders
+-------------------------------------------------------------------------------------------
+- Rules (deploy/BOSS-SPRITES.md section 5, the approved brief BRIEF.md, D-S2.1): each paid run quoted to the owner and
+  approved first; only our own pictures as references (our sketches from sketch.php and our palette strips from the
+  brief's ramps); never a game's, a server's or an artist's name in a prompt. AI-only output is not protected by
+  copyright; our hand changes are. PixelLab's terms: pixellab.ai/termsofservice.
+- Tool: PixelLab (the owner's Tier 1 plan, 2,000 generations a month shared with Codex and the S1 chats, $0 fallback
+  credits), create_image_pixflux through the PixelLab MCP of Claude Code. Downloads by PixelLab's no-auth links of our
+  own jobs (https://api.pixellab.ai/mcp/images/<job id>/download).
+
+2a. The trial (S2, 2026-10-07; the owner approved "Run the 8-generation trial"; balance before: 1,961 of 2,000 left):
+    Common: 32 x 32, no background, forced palette = palette-zenith.png (the zenith ramps: near-black edge, the
+    night-blue metal ramp, the gold ramp, the moon's white-gold), outline "single color black outline", shading
+    "medium shading", detail "highly detailed", view "side", seed 2026.
+    Prompts: helm "fantasy RPG inventory item icon: a closed great helm of dark night-blue steel with gold trim, a
+    pale white-gold full moon disc rising behind its crown like a halo, a narrow visor slit glowing with pale
+    moonlight, dark outline, lit from the top left"; plate "fantasy RPG inventory item icon: a knight's plate armor
+    breastplate of dark night-blue steel with round pauldrons and gold trim, a glowing pale white-gold full moon disc
+    on the chest, dark outline, lit from the top left".
+    Init pictures: our sketch-zenith-helm.png and sketch-zenith-plate.png (sketch.php).
+      helm-a-init300.png   job bf90e6dd-7ee9-4a7e-908d-2b5adecdc4f7  init strength 300: keeps the sketch, blocky
+      helm-b-init180.png   job 81b8a1b1-7c53-4c3f-8bd0-7cfcf51f5853  init strength 180: still the sketch's blocks
+      helm-c-init80.png    job 0942729a-ffdc-45aa-9cbd-0dbfa7b748f5  init strength 80: our composition, clean detail
+      helm-d-words.png     job 8cfe83a5-d1a3-4394-8b9a-9b261adacb19  no init: the moon fills the square (a badge)
+      plate-a-init300.png  job 68c17fb0-dee0-485a-8e8a-eac8eb044bd4  init strength 300: blocky
+      plate-b-init180.png  job e5a2108b-fb01-44c4-96fa-5ff03794491a  init strength 180: blocky
+      plate-c-init80.png   job 41da234e-dc98-4b87-bbc1-baa92dfa7b2b  init strength 80: our composition, clean detail
+      plate-d-words.png    job 495ba355-d4ee-4f7d-a0c2-56f59292b992  no init: clean, its own shape
+    8 generations used (1 each); balance after: 1,953 of 2,000.
+
+2b. The armor round (S2, 2026-10-07; the owner approved "Route C, up to 80 generations"; balance before: 1,953):
+    Route C for all: our sketch (sketch.php, saved as armor/sketch-<piece>.png) as the init picture, init strength 80
+    (the composition only), the set's forced palette (armor/palette-<set>.png, the brief's ramps), 32 x 32, no
+    background, outline "single color black outline", shading "medium shading", detail "highly detailed", view
+    "side". Prompt = "fantasy RPG inventory item icon: <piece words>, dark outline, lit from the top left".
+    Seeds 2026-2029 (4 drafts a piece); the zenith helm and plate: seeds 2027-2028 here, 2026 and the words-only
+    draft from the trial (2a), copied as armor/zenith-<piece>-s2026.png and -words.png.
+    zenith-helm: "a closed great helm of dark night-blue steel with gold trim, a pale white-gold full moon disc rising behind its crown like a halo, a narrow visor slit glowing with pale moonlight"
+      armor/zenith-helm-s2027.png  job fb924da3-69f7-4647-8dce-f9e078053d4e
+      armor/zenith-helm-s2028.png  job 6ab5573a-c6fa-454d-9e6c-3dc640c7d8b7
+    zenith-plate: "a knight's plate armor breastplate of dark night-blue steel with round pauldrons and gold trim, a glowing pale white-gold full moon disc on the chest"
+      armor/zenith-plate-s2027.png  job b3b23ac1-02d9-49c5-9706-0c2da35da4b9
+      armor/zenith-plate-s2028.png  job 07f2b724-0b7a-4565-8737-f9ca6a00bc65
+    zenith-greaves: "a pair of plate armor leg greaves of dark night-blue steel with gold bands at the hips and ankles, round pale white-gold full moon discs on the knee cops"
+      armor/zenith-greaves-s2026.png  job 3cd6d6e4-7447-4b5e-8d61-c90ca88334ff
+      armor/zenith-greaves-s2027.png  job 2d9d8f8b-ccf9-4abc-8194-938253d6eda6
+      armor/zenith-greaves-s2028.png  job b3c92f60-cfa4-405c-a84b-dc191dda6f25
+      armor/zenith-greaves-s2029.png  job c7a1f0d2-2162-4976-86f6-4d8ea466b8d0
+    ascendant-coif: "a hooded chain mail coif of dark night-blue metal, a pale blue crescent moon crest rising from the brow like a drawn bow, pale blue edge light"
+      armor/ascendant-coif-s2026.png  job d0975cbb-fc9c-4672-90a8-6bdb12df1f16
+      armor/ascendant-coif-s2027.png  job d3b1e097-c5b6-4989-8148-c7d465a1bc38
+      armor/ascendant-coif-s2028.png  job e8b17b68-75b3-4140-9ecb-94b7d11ea9a3
+      armor/ascendant-coif-s2029.png  job b17f0976-731a-4f87-996a-3f72b9d41585
+    ascendant-mail: "an archer's scale mail armor of dark night-blue scales with leather straps, a pale blue crescent moon sweeping across the chest from shoulder to hip like a drawn bow"
+      armor/ascendant-mail-s2026.png  job c6f4eb43-05c0-44c7-b07a-1850294d256e
+      armor/ascendant-mail-s2027.png  job d4df5984-b4cf-407e-8d38-81eadffd9e1a
+      armor/ascendant-mail-s2028.png  job 444c9615-f46e-4095-8f4c-9fea39dec259
+      armor/ascendant-mail-s2029.png  job 29eb74cc-d477-4d02-96e4-0ac5d3eead35
+    ascendant-leggings: "a pair of scaled leg armor of dark night-blue scales, pale blue crescent moon knee guards"
+      armor/ascendant-leggings-s2026.png  job 70cb0679-3d6c-4daa-8426-b2fb935d3205
+      armor/ascendant-leggings-s2027.png  job afae4d13-0c3f-4944-8310-a68d070ab381
+      armor/ascendant-leggings-s2028.png  job 83778e7c-a14d-4503-9ac2-bf90b79a275c
+      armor/ascendant-leggings-s2029.png  job 289b1709-2a98-4671-b64d-a2ef95cfd221
+    moonless-cowl: "a deep mage's cowl hood of violet-black cloth, a dark face with two tiny starlight eyes, a small dark new moon ring with a star on the brow"
+      armor/moonless-cowl-s2026.png  job a3e1085d-20ee-4a49-81a4-b10bd90a5d20
+      armor/moonless-cowl-s2027.png  job 9653def0-acb1-444f-a533-e1965a18e9f0
+      armor/moonless-cowl-s2028.png  job 78f7e6ac-a678-41cc-9722-e4476b2b6efd
+      armor/moonless-cowl-s2029.png  job a559834b-f3c5-4637-b2a3-5452dbdabf2e
+    moonless-robe: "a long mage's robe of deep violet-black cloth like a night sky with a few tiny white star points, a dark new moon ring with a star on the chest, thin gold collar"
+      armor/moonless-robe-s2026.png  job 7f0b8b31-7ce1-4da7-9e29-86ffe6cd315c
+      armor/moonless-robe-s2027.png  job c29638b3-588d-447c-a017-7e9a3fdd1180
+      armor/moonless-robe-s2028.png  job 1b25597d-5f17-4342-b86b-fe51c84cf6dc
+      armor/moonless-robe-s2029.png  job 49520822-4e0d-41cc-9278-3f45bbb20af0
+    moonless-leggings: "a pair of dark violet-black cloth trousers with tiny white star points along the hem"
+      armor/moonless-leggings-s2026.png  job 49783261-a3e0-4542-a793-6a8fcc27fb50
+      armor/moonless-leggings-s2027.png  job 8bee8216-0ff3-409e-a011-9627b3bdedaa
+      armor/moonless-leggings-s2028.png  job b9082aec-5c56-49ac-9195-330d8db1c8e6
+      armor/moonless-leggings-s2029.png  job 768f8b91-97e6-4a51-b50d-3090ed87d4fc
+    waning-circlet: "a thin golden circlet crown with a glowing sea-teal waning moon gem on the brow, its light fading to one side"
+      armor/waning-circlet-s2026.png  job 778d0ba4-e49a-457c-ae53-29b1ee6063d5
+      armor/waning-circlet-s2027.png  job 0d33164e-0786-4f14-8ddf-ec48372b93aa
+      armor/waning-circlet-s2028.png  job 5735992e-6248-4656-8e28-6938a183c778
+      armor/waning-circlet-s2029.png  job 021ce846-0999-444a-8e46-013c4e2a5a51
+    waning-mantle: "a flowing druid's mantle cloak of night-blue cloth, its left side lit with sea-teal moonlight fading to dark blue on the right, a sea-teal waning moon clasp at the collar"
+      armor/waning-mantle-s2026.png  job d440cc15-44e2-42e4-b3f5-3898a5b51454
+      armor/waning-mantle-s2027.png  job 2766c277-22f7-4750-b809-00166668b8ed
+      armor/waning-mantle-s2028.png  job 13d0f8db-43bc-4d22-a133-d9de61830c78
+      armor/waning-mantle-s2029.png  job 60a71050-2d25-4bd7-8449-8ae41afef9f2
+    waning-sarong: "a wrapped druid's skirt sarong of night-blue cloth with a wave-shaped hem, sea-teal light fading from left to right, a gold sash"
+      armor/waning-sarong-s2026.png  job 3c13f943-bb11-49d2-abab-c2f458e6f9b8
+      armor/waning-sarong-s2027.png  job 00b29879-72fc-41ab-8375-87d292f4a84d
+      armor/waning-sarong-s2028.png  job 4db93716-57e7-42cf-93a3-b6c7360aa52e
+      armor/waning-sarong-s2029.png  job 2fa50d1f-04aa-463c-b3e8-defe1063cd9d
+    meridian-mengu: "a monk's metal face mask, its left half lit pale white-gold and its right half in night-blue shadow, a small half moon emblem on the brow, eye slits"
+      armor/meridian-mengu-s2026.png  job 91497f91-4854-48ee-aec2-9013b1c079b3
+      armor/meridian-mengu-s2027.png  job 7d3d547e-948f-4398-b26f-475848f9623e
+      armor/meridian-mengu-s2028.png  job dee6668e-4016-4711-bd4f-af079cc353b9
+      armor/meridian-mengu-s2029.png  job 2b70246c-3739-409d-be03-70311e71d8e8
+    meridian-tanko: "a monk's lamellar breastplate cuirass split down the middle, the left half lit pale white-gold and the right half in night-blue shadow, a half moon emblem at the centre"
+      armor/meridian-tanko-s2026.png  job 3c5fb5cc-b11b-47d0-b1db-482640f1590f
+      armor/meridian-tanko-s2027.png  job 2bdf09eb-5ebd-4bd3-bd26-6179b9322e33
+      armor/meridian-tanko-s2028.png  job 10a28fa6-2a59-422c-a185-c8f4a390feda
+      armor/meridian-tanko-s2029.png  job 9844ab49-21c8-4112-bd54-b05bef54dbce
+    meridian-hakama: "a pair of wide pleated monk trousers, the left leg lit pale white-gold and the right leg in night-blue shadow, a gold belt"
+      armor/meridian-hakama-s2026.png  job 652686b7-3b14-48c9-a91c-c48f4463b35a
+      armor/meridian-hakama-s2027.png  job 62315a2d-7e02-4cea-bde3-53426cbac19c
+      armor/meridian-hakama-s2028.png  job d08f01f6-9c72-41cc-8a3a-9707d816b098
+      armor/meridian-hakama-s2029.png  job 60281776-4609-4541-b9c2-ed74472f46f2
+    56 generations used (1 each); balance after: 1,897 of 2,000 (24 of the approved 80 left for re-rolls).
+
+2c. The owner's picks (2026-10-07, one question per set, all the recommended drafts; D-S2.4): these go to the clean-up.
+    zenith:    helm armor/zenith-helm-s2026.png, plate armor/zenith-plate-s2027.png, greaves armor/zenith-greaves-s2027.png
+    ascendant: coif armor/ascendant-coif-s2026.png, mail armor/ascendant-mail-s2028.png, leggings armor/ascendant-leggings-s2026.png
+    moonless:  cowl armor/moonless-cowl-s2027.png, robe armor/moonless-robe-s2028.png, leggings armor/moonless-leggings-s2028.png
+    waning:    circlet armor/waning-circlet-s2028.png, mantle armor/waning-mantle-s2026.png, sarong armor/waning-sarong-s2026.png
+    meridian:  mengu armor/meridian-mengu-s2026.png, tanko armor/meridian-tanko-s2027.png, hakama armor/meridian-hakama-s2027.png
