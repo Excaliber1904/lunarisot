@@ -96,6 +96,10 @@ try {
 	# a clean start: the test build's own settings go (a device or e-mail an earlier run remembered changes the first screen)
 	# (OTClient keeps them in %APPDATA%\lunarisot\<name>\<name>\)
 	Get-ChildItem (Join-Path $env:APPDATA "lunarisot\$compact") -Recurse -Filter config.otml -ErrorAction SilentlyContinue | Remove-Item -Force
+	# (and the session marks, as deep-run.ps1: a runner that stopped this build by force, the forge and Helper suites' do,
+	# left one, and the start asked "did not close normally: send a report?", which took the e-mail's keys; client chat 2,
+	# 2026-10-07)
+	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	New-Item -ItemType Directory -Force $shots | Out-Null
 
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
