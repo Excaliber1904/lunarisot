@@ -44,7 +44,7 @@ local quest = {
 				Jack Fate in Liberty Bay will bring you to Goroma.",
 		},
 		[4] = {
-			name = "Access to Laguna Island",
+			name = "Access to Laguna Islands", -- LunarisOT (P0-D): the real Quest Log's name (TibiaWiki BR's screenshot)
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.AccessToLagunaIsland,
 			missionId = 10266,
 			startValue = 1,
@@ -107,7 +107,7 @@ local quest = {
 			startValue = 1,
 			endValue = 2,
 			states = {
-				[1] = "Travel to Nargor and try to enter de pirate's tavern by deceiving the guard in front of it. \z
+				[1] = "Travel to Nargor and try to enter the pirates' tavern by deceiving the guard in front of it. \z
 				Read all the plans which you can find in the tavern and report back to Striker.",
 				[2] = "You studied all of the pirate's plans in their tavern which will give insight about their next strikes. \z
 				If you haven't done so yet, ask Ray for another mission.",
@@ -126,7 +126,7 @@ local quest = {
 				Ray should be interested in hearing about this mission.",
 				[3] = "You informed Ray that Klaus needs his lucky pillow as proof of his death. \z
 				Ray gave it to you, now go convince Klaus that the mission is fulfilled and Ray is Dead!",
-				[4] = "Klaus belieaves that Ray Striker is dead and will celebrate a big party. \z
+				[4] = "Klaus believes that Ray Striker is dead and will celebrate a big party. \z
 				You should tell Ray about your successful mission.",
 				[5] = "Ray was very impressed to hear about your successful mission \z
 				and gave you a ship and a pirate outfit as reward.",
@@ -136,31 +136,39 @@ local quest = {
 			name = "Reputation in Sabrehaven: Suspicious",
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven,
 			missionId = 10273,
-			startValue = 2,
-			endValue = 13,
-			-- TibiaOT (P0-E): the texts are keyed to the values the NPCs really set (Ariella 2-6, Karl 5, Morgan 7 and 9,
-			-- Eremo 8, Duncan 10-11, Chondur 12-13); they were in another order, and 13 (the fifth mission) had none
+			startValue = 1,
+			endValue = 13, -- completed (and hidden) when "Friendly" begins
+			hideWhenCompleted = true,
+			-- LunarisOT (P0-D): the town missions go in any order (each NPC's own storage), so the reputation counts the
+			-- finished ones: 1 Raymond sent you to ask around, 3/6/9/11 one to four done (lib/quests/the_shattered_isles.lua).
+			-- The per-step texts (2, 4, 5, 7, 8, 10, 12) belonged to the old fixed order and are no longer set. 1 is ours.
 			states = {
-				[2] = "Ariella asked you for a few days of adequate supply. \z
-				Help her and improve your reputation in Sabrehaven.",
+				[1] = "Raymond Striker told you to ask around in Sabrehaven and surroundings whether the people there \z
+				might have missions for you. This will improve your reputation and earn their trust.",
 				[3] = "You have finished one mission. Ask around in Sabrehaven and surroundings whether the \z
 				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[4] = "Ariella asked you to bring a sample of whisper beer from a secret whisper bar in Carlin. \z
-				Help her and improve your reputation in Sabrehaven.",
-				[5] = "Take the sample of whisper beer to Ariella. Help her and improve your reputation in Sabrehaven.",
 				[6] = "You have finished two missions. Ask around in Sabrehaven and surroundings \z
 				whether the people there might have missions for you. This will improve your reputation and earn their trust.",
-				[7] = "Morgan asked you to deliver a letter safely to old Eremo on Cormaya. \z
-				Help him and improve your reputation in Sabrehaven.",
-				[8] = "You delivered the letter safely to old Eremo. Report back to Morgan and \z
-				improve your reputation in Sabrehaven.",
 				[9] = "You have finished three missions. Ask around in Sabrehaven and surroundings whether the \z
 				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[10] = "Duncan requested an atlas of the explorers society. Help him and improve your reputation in Sabrehaven.",
 				[11] = "You have finished four missions. Ask around in Sabrehaven and surroundings whether the \z
 				people there might have missions for you. This will improve your reputation and earn their trust.",
-				[12] = "Chondur asked at least five pirate voodoo dolls to lift the curse. Help him and improve \z
-				your reputation in Sabrehaven.",
+				-- the old fixed order's step values (a character from before keeps one until its next talk with a town
+				-- NPC moves it to the new steps): the count of the missions finished by then
+				[2] = "Raymond Striker told you to ask around in Sabrehaven and surroundings whether the people there \z
+				might have missions for you. This will improve your reputation and earn their trust.",
+				[4] = "You have finished one mission. Ask around in Sabrehaven and surroundings whether the \z
+				people there might have missions for you. This will improve your reputation and earn their trust.",
+				[5] = "You have finished one mission. Ask around in Sabrehaven and surroundings whether the \z
+				people there might have missions for you. This will improve your reputation and earn their trust.",
+				[7] = "You have finished two missions. Ask around in Sabrehaven and surroundings \z
+				whether the people there might have missions for you. This will improve your reputation and earn their trust.",
+				[8] = "You have finished two missions. Ask around in Sabrehaven and surroundings \z
+				whether the people there might have missions for you. This will improve your reputation and earn their trust.",
+				[10] = "You have finished three missions. Ask around in Sabrehaven and surroundings whether the \z
+				people there might have missions for you. This will improve your reputation and earn their trust.",
+				[12] = "You have finished four missions. Ask around in Sabrehaven and surroundings whether the \z
+				people there might have missions for you. This will improve your reputation and earn their trust.",
 				[13] = "You have finished five missions. People in Sabrehaven seem to start trusting you. \z
 				Maybe this is a good time for some more difficult missions.",
 			},
@@ -169,12 +177,22 @@ local quest = {
 			name = "Reputation in Sabrehaven: Friendly",
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven,
 			missionId = 10274,
-			startValue = 15, -- TibiaOT (P0-E): Raymond sets 15 and 16 (the fifth mission's text is 13 above); no script sets 14 or 17
-			endValue = 16,
+			-- LunarisOT (P0-D): "Friendly" after the five town missions (TibiaWiki's spoiler and TibiaWiki BR; it began at
+			-- 15, after Fafnar's Fire); Raymond sets 15 and 16; no script sets 14 or 17
+			startValue = 13,
+			endValue = 17, -- never set: completed (and hidden) when "Cordial" begins (18)
+			hideWhenCompleted = true,
 			states = {
+				[13] = "You have finished five missions. People in Sabrehaven seem to start trusting you. \z
+				Maybe this is a good time for some more difficult missions.",
 				[15] = "You have finished six missions. People in Sabrehaven seem to start trusting you. \z
 				Maybe this is a good time for some more difficult missions.",
 				[16] = "You have finished seven missions. People in Sabrehaven seem to start trusting you. \z
+				Maybe this is a good time for some more difficult missions.",
+				-- never set; their neighbours' texts, so no value of the range can show "nil"
+				[14] = "You have finished five missions. People in Sabrehaven seem to start trusting you. \z
+				Maybe this is a good time for some more difficult missions.",
+				[17] = "You have finished seven missions. People in Sabrehaven seem to start trusting you. \z
 				Maybe this is a good time for some more difficult missions.",
 			},
 		},
@@ -183,7 +201,8 @@ local quest = {
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven,
 			missionId = 10275,
 			startValue = 18,
-			endValue = 19,
+			endValue = 19, -- never set: completed (and hidden) when "Loyal" begins (20)
+			hideWhenCompleted = true,
 			description = "You have finished eight missions. \z
 			People in Sabrehaven seem to trust you, but there is still one last mission left.",
 		},
@@ -221,11 +240,17 @@ local quest = {
 			storageId = Storage.Quest.U7_8.TheShatteredIsles.TheErrand,
 			missionId = 10278,
 			startValue = 1,
-			endValue = 2,
+			-- LunarisOT (P0-D): done when Eleonore pays the 5 gold (3), then gone from the Quest Log, as in the real one
+			-- (TibiaWiki BR's screenshot lists no Errand after it); it showed as completed at 2, before the way back
+			endValue = 3,
+			hideWhenCompleted = true,
 			states = {
 				[1] = "You told Eleonore to run a small errand. Deliver the 200 gold pieces she \z
 				gave to the herbalist Charlotta in the south-western part of Liberty Bay.",
-				[2] = "You delivered the gold to Charlotta. Return to Eleonore and tell her the secret password: peg leg",
+				-- LunarisOT (P0-D): Eleonore pays on "errand"; the password is for afterwards (it named only the password)
+				[2] = "You delivered the gold to Charlotta, who told you the secret password: peg leg. \z
+				Return to Eleonore and report about your errand.",
+				[3] = "You delivered the gold to Charlotta, and Eleonore rewarded you for the errand.", -- ours (hidden when done)
 			},
 		},
 		[17] = {
@@ -239,6 +264,20 @@ local quest = {
 				dressing table and flew to the nearby mountains. You might need a rake to retrieve the ring.",
 				[2] = "You found the ring. Return it to Eleonore.",
 				[3] = "You returned the ring to Eleonore.",
+			},
+		},
+		-- LunarisOT (P0-D): TibiaWiki "Ferumbras' Citadel": "look for 'The Shattered Isles' and then 'Access to Ferumbras'
+		-- Citadel'. If you have access ... it will be marked as 'completed'." The texts are ours.
+		[18] = {
+			name = "Access to Ferumbras' Citadel",
+			storageId = Storage.Quest.U7_8.TheShatteredIsles.FerumbrasCitadel,
+			missionId = 10503,
+			startValue = 1,
+			endValue = 2,
+			states = {
+				[1] = "An electric barrier seals Ferumbras' citadel on Kharos. Zoltan of the academy in Edron \z
+				might know more about it.",
+				[2] = "Zoltan attuned you to the seal of Ferumbras' citadel. It lets you pass the barrier once.",
 			},
 		},
 	},

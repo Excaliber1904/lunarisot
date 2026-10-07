@@ -28,6 +28,10 @@ local positions = {
 
 local othersFireBug = Action()
 function othersFireBug.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT (P0-D): every use below is on an item; a use on nothing indexed a nil target (a Lua error)
+	if not target or not target.isItem or not target:isItem() then
+		return false
+	end
 	if target.actionid == 54387 and target.itemid == 22875 then
 		if player:getStorageValue(Storage.Quest.U10_90.FerumbrasAscension.BasinCounter) >= 8 or player:getStorageValue(Storage.Quest.U10_90.FerumbrasAscension.BoneFlute) < 1 then
 			return false
@@ -57,9 +61,11 @@ function othersFireBug.onUse(player, item, fromPosition, target, toPosition, isH
 		createTeleport:setDestination(Position(32857, 32234, 11))
 		return true
 	elseif target.uid == 2273 then
-		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.RaysMission2) == 1 and player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 15 then
+		-- LunarisOT (P0-D): Ray's sabotage mission alone decides (it also needed the reputation at exactly 15, which
+		-- Duncan's tortoise egg moved: the catapult then refused for good); the reputation only goes up
+		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.RaysMission2) == 1 then
 			player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.RaysMission2, 2)
-			player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 16)
+			ShatteredIsles.raiseReputation(player, 16)
 			toPosition:sendMagicEffect(CONST_ME_HITBYFIRE)
 			return true
 		else

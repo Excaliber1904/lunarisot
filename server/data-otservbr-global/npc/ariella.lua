@@ -78,21 +78,32 @@ local function creatureSayCallback(npc, creature, type, message)
 		npcHandler:say("Your task is to bring me the shirt of the Lethal Lissy, the sabre of Ron the Ripper, the hat of Brutus Bloodbeard and the eye patch of Deadeye Devious. Did you succeed?", npc, creature)
 		npcHandler:setTopic(playerId, 5)
 	elseif MsgContains(message, "mission") then
-		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 1 then
+		-- LunarisOT (P0-D): her two missions on her own storage, in any order with the other town missions; a whisper
+		-- beer from Karl's trade counts too (CipSoft's trade data sells it there); lib/quests/the_shattered_isles.lua
+		local SI = ShatteredIsles
+		SI.migrate(player)
+		local step = player:getStorageValue(SI.ST.SabrehavenAriella)
+		npcHandler:setTopic(playerId, 0)
+		if not SI.askingAround(player) then
+			return true
+		elseif step < SI.ARIELLA.BREAD_ASKED then
 			npcHandler:say("You know, we have plenty of rum here but we lack some basic food. Especially food that easily becomes mouldy is a problem. Bring me 100 breads and you will help me a lot.", npc, creature)
-			player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 2)
-		elseif player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 2 then
+			player:setStorageValue(SI.ST.SabrehavenAriella, SI.ARIELLA.BREAD_ASKED)
+		elseif step == SI.ARIELLA.BREAD_ASKED then
 			npcHandler:say("Are you here to bring me the 100 pieces of bread that I requested?", npc, creature)
 			npcHandler:setTopic(playerId, 3)
-		elseif player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 3 then
+		elseif step == SI.ARIELLA.BREAD_DONE then
 			npcHandler:say({
 				"The sailors always tell tales about the famous beer of Carlin. You must know, alcohol is forbidden in that city. ...",
 				"The beer is served in a secret whisper bar anyway. Bring me a sample of the whisper beer, NOT the usual beer but whisper beer. I hope you are listening.",
 			}, npc, creature)
-			player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 4)
-		elseif player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 5 then
+			player:setStorageValue(SI.ST.SabrehavenAriella, SI.ARIELLA.BEER_ASKED)
+		elseif step == SI.ARIELLA.BEER_ASKED then
 			npcHandler:say("Did you get a sample of the whisper beer from Carlin?", npc, creature)
 			npcHandler:setTopic(playerId, 4)
+		else
+			-- CipSoft's transcript (s2ward, Ariella)
+			npcHandler:say("I have no further missions for you, sorry.", npc, creature)
 		end
 	elseif MsgContains(message, "yes") then
 		if npcHandler:getTopic(playerId) == 1 then
@@ -112,25 +123,27 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:removeInteraction(npc, creature)
 			npcHandler:resetNpc(npc, creature)
 		elseif npcHandler:getTopic(playerId) == 3 then
-			if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 2 then
+			npcHandler:setTopic(playerId, 0)
+			local SI = ShatteredIsles
+			if player:getStorageValue(SI.ST.SabrehavenAriella) == SI.ARIELLA.BREAD_ASKED then
 				if player:removeItem(3600, 100) then
 					npcHandler:say("What a joy. At least for a few days adequate supply is ensured.", npc, creature)
-					player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 3)
-					npcHandler:setTopic(playerId, 0)
+					player:setStorageValue(SI.ST.SabrehavenAriella, SI.ARIELLA.BREAD_DONE)
+					SI.townMissionFinished(player)
 				else
-					npcHandler:say("Come back when you got all neccessary items.", npc, creature)
-					npcHandler:setTopic(playerId, 0)
+					npcHandler:say("Come back when you got all necessary items.", npc, creature)
 				end
 			end
 		elseif npcHandler:getTopic(playerId) == 4 then
-			if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 5 then
+			npcHandler:setTopic(playerId, 0)
+			local SI = ShatteredIsles
+			if player:getStorageValue(SI.ST.SabrehavenAriella) == SI.ARIELLA.BEER_ASKED then
 				if player:removeItem(6106, 1) then
 					npcHandler:say("Thank you very much. I will test this beauty in privacy.", npc, creature)
-					player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 6)
-					npcHandler:setTopic(playerId, 0)
+					player:setStorageValue(SI.ST.SabrehavenAriella, SI.ARIELLA.BEER_DONE)
+					SI.townMissionFinished(player)
 				else
-					npcHandler:say("Come back when you got the neccessary item.", npc, creature)
-					npcHandler:setTopic(playerId, 0)
+					npcHandler:say("Come back when you got the necessary item.", npc, creature)
 				end
 			end
 		elseif npcHandler:getTopic(playerId) == 5 and player:getStorageValue(Storage.Quest.U7_8.PirateOutfits.PirateHatAddon) == -1 then
@@ -160,9 +173,45 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Hi there.")
+-- LunarisOT (P0-D): CipSoft's greeting and goodbye (s2ward transcript, Ariella)
+npcHandler:setMessage(MESSAGE_GREET, "Hi there |PLAYERNAME|, and welcome to my tavern.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/shattered_isles.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Ariella.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)
+keywordHandler:addKeyword({ "liberty bay", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Liberty Bay was once my home but I feel comfortable here too. There is nothing that I really miss." })
+keywordHandler:addKeyword({ "plantation", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Did you know that they harvest the sugar canes with fire?" })
+keywordHandler:addKeyword({ "wyrmslicer", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The others say he's quite competent and makes life hard for us and our ships." })
+keywordHandler:addKeyword({ "charlotta", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Can you imagine that she was already old when I was a little girl?" })
+keywordHandler:addKeyword({ "excalibug", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "If you ever stumble upon that weapon, I know some persons that are interested in buying it for a decent price." })
+keywordHandler:addKeyword({ "ferumbras", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The regulars often tell stories about this evil mage. Some claim to have heard his laughter in the howling of a storm." })
+keywordHandler:addKeyword({ "governor", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The governor is just a Venorean puppet." })
+keywordHandler:addKeyword({ "loveless", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "He and the governor are good pals. Loveless' wishes are the governor's commands." })
+keywordHandler:addKeyword({ "theodore", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "He and the governor are good pals. Loveless' wishes are the governor's commands." })
+keywordHandler:addKeyword({ "chondur", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "He is a strange fellow, but given his profession, he's probably supposed to behave in a strange way." })
+keywordHandler:addKeyword({ "natives", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We feel ourselves as natives of these isles." })
+keywordHandler:addKeyword({ "striker", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Ray is our leader. He neither was elected nor asked for this position. He's just the best captain we have and he is very smart." })
+keywordHandler:addKeyword({ "tristan", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "A young knight from Thais who defeated some of our best men in combat." })
+keywordHandler:addKeyword({ "carlin", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Carlin is too far away to be of any concern for us." })
+keywordHandler:addKeyword({ "isolde", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "A paladin that rarely leaves the bastion." })
+keywordHandler:addKeyword({ "pirate", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The true pirates are those that give us a bad name. They operate from a place called the Howling Grotto as far as I know. I have no clue where that might be though." })
+keywordHandler:addKeyword({ "venore", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "They say that Venore is responsible for many bad things that have happened to Liberty Bay. We made them pay for what they did to us and we'll continue to do so until these moneybags give up and retreat." })
+keywordHandler:addKeyword({ "voodoo", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "No talks about magic and that stuff in my tavern!" })
+keywordHandler:addKeyword({ "tavern", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I can offer you food and drinks. I also offer juice squeezers. If you like to see my offers, ask me for a trade." })
+keywordHandler:addKeyword({ "drinks", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Well, we usually drink rum here, but right now we're running dry. However, I sell juice squeezers to make fruit juice. If you're interested, ask me for a trade." })
+keywordHandler:addKeyword({ "fruits", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I have bananas, apples, oranges, strawberries, melons, pumpkins, blueberries, mangoes and pears, sweety. Just ask me for a trade." })
+keywordHandler:addKeyword({ "quara", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The fishmen are terrifying. They are the nightmare that lurks in the depths of the sea." })
+keywordHandler:addKeyword({ "sugar", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Rum is made of sugar." })
+keywordHandler:addKeyword({ "thais", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "For all what I have heard of my regulars, it is a loud and crowded town." })
+keywordHandler:addKeyword({ "cake", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Sorry, but I'm all out of stock." })
+keywordHandler:addKeyword({ "cult", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Chondur looks out that our little community does not get associated with that cult." })
+keywordHandler:addKeyword({ "king", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I wish that fine king would walk in here some day. Boy, I'd give him a piece of my mind for sure." })
+keywordHandler:addKeyword({ "name", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "My name is Ariella, sweety." })
+keywordHandler:addKeyword({ "food", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Are you looking for food? I have cheese, ham, and meat as well as a variety of fruits. Just ask me for a trade." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I run this tavern. If you know anything about sailors, you will know what an essential job that is <wink>." })
+keywordHandler:addKeyword({ "rum", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Rum is a sailor's lifeblood." })
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {

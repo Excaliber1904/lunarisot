@@ -117,7 +117,8 @@ keywordHandler:addKeyword({ "captain" }, StdModule.say, { npcHandler = npcHandle
 keywordHandler:addKeyword({ "goroma" }, StdModule.say, { npcHandler = npcHandler, text = "This is where we are... the volcano island Goroma. There are many rumours about this place." })
 
 npcHandler:setMessage(MESSAGE_GREET, "Hello, Sir |PLAYERNAME|. Where can I {sail} you today?")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye.")
+-- LunarisOT (P0-D): CipSoft's greeting and goodbye (s2ward transcript)
+npcHandler:setMessage(MESSAGE_FAREWELL, "See you later.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good bye then.")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

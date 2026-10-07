@@ -67,7 +67,9 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 1)
 		end
 	elseif MsgContains(message, "whisper beer") then
-		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 4 then
+		-- LunarisOT (P0-D): for those Ariella sent (her own storage: The Shattered Isles' town missions go in any order)
+		ShatteredIsles.migrate(player)
+		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.SabrehavenAriella) == ShatteredIsles.ARIELLA.BEER_ASKED then
 			npcHandler:say("Do you want to buy a bottle of our finest whisper beer for 80 gold?", npc, creature)
 			npcHandler:setTopic(playerId, 2)
 		end
@@ -81,12 +83,11 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 			npcHandler:setTopic(playerId, 0)
 		elseif npcHandler:getTopic(playerId) == 2 then
-			if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 4 then
+			npcHandler:setTopic(playerId, 0)
+			if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.SabrehavenAriella) == ShatteredIsles.ARIELLA.BEER_ASKED then
 				if player:removeMoneyBank(80) then
 					npcHandler:say("Here. Don't take it into the city though.", npc, creature)
-					player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 5)
 					player:addItem(6106, 1)
-					npcHandler:setTopic(playerId, 0)
 				else
 					npcHandler:say("You don't have enough money.", npc, creature)
 				end

@@ -36,6 +36,7 @@ $Quests = [ordered]@{
 	'dj'    = @{ Name = 'The Djinn War (both factions, Melchior, the djinns'' topics)'; Tests = @('n3_djinn_war_efreet', 'dj_efreet_lines', 'dj_efreet_full', 'dj_marid_lines', 'dj_marid_full', 'dj_talk_gates'); Full = @('dj_efreet_full', 'dj_marid_full'); AfterRestart = @() }
 	'ft'    = @{ Name = 'Friends and Traders (the Sweaty Cyclops, Marina, the Blessed Stake)'; Tests = @('n3_friends_and_traders', 'ft_cyclops', 'ft_cyclops_trades', 'ft_marina', 'ft_marina_answers', 'ft_stake'); Full = @('ft_cyclops', 'ft_marina', 'ft_stake'); AfterRestart = @() }
 	'es'    = @{ Name = 'The Explorer Society (the four ranks and their missions, Lurik''s three, the buy-backs, the society''s NPCs)'; Tests = @('n3_explorer_society', 'npc001_angus', 'q3007_explorer_findings', 'es_gates', 'es_full'); Full = @('es_full'); AfterRestart = @() }
+	'si'    = @{ Name = 'The Shattered Isles (Sabrehaven''s town missions in any order, Ray''s missions, the counterspell, the hub, Ferumbras'' Citadel, the NPCs)'; Tests = @('n3_the_shattered_isles', 'q3011_goroma_sacrifice', 'map002_laguna_turtle', 'si_gates', 'si_full'); Full = @('si_full'); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'hc'    = @{ Name = 'Damage handlers (Soul War, Cults of Tibia, shared life: damage arrives negative, lesson L32)'; Tests = @('hc1_damage_sign'); Full = @(); AfterRestart = @() }
 	'pra'   = @{ Name = 'The Phase Regalia''s objects (S2: ids 64000-64025 in the server''s appearances: names, slots, Market rows, forge classification)'; Tests = @('s2_regalia_objects'); Full = @(); AfterRestart = @() }
@@ -49,6 +50,9 @@ $Defaults['n3_friends_and_traders'] = @('-Bots', '1', '-Seconds', '130') # (P0-C
 $Defaults['n3_explorer_society'] = @('-Bots', '1', '-Seconds', '240') # (P0-D) five NPCs, 111 lines
 $Defaults['npc001_angus'] = @('-Seconds', '40') # (P0-D) the GOD character only
 $Defaults['q3007_explorer_findings'] = @('-Seconds', '40') # (P0-D) the GOD character only
+$Defaults['n3_the_shattered_isles'] = @('-Bots', '1', '-Seconds', '420') # (P0-D) eleven NPCs, 293 lines; ~5 min
+$Defaults['q3011_goroma_sacrifice'] = @('-Seconds', '20') # (P0-D) the GOD character only
+$Defaults['map002_laguna_turtle'] = @('-Seconds', '20') # (P0-D) the GOD character only
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {

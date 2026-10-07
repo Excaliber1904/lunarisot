@@ -84,7 +84,8 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Ho matey.")
+-- LunarisOT (P0-D): CipSoft's greeting and goodbye (s2ward transcript)
+npcHandler:setMessage(MESSAGE_GREET, "Ho matey!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Whenever your throat is dry, you know where to find my tavern.")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

@@ -1,0 +1,18 @@
+Sources of this folder (P0-D The Shattered Isles, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcripts, copied unchanged (only the Markdown line-end spaces removed), from
+github.com/s2ward/tibia (main, fetched 2026-10-07; blob = the file as fetched):
+  data/npcs/text/Liberty_Bay/Eleonore.txt          -> Eleonore.txt           (blob fd441c7c)
+  data/npcs/text/Liberty_Bay/Captain_Waverider.txt -> Captain_Waverider.txt  (blob a490f2b1)
+  data/npcs/text/Liberty_Bay/Meriana/Raymond_Striker.txt -> Raymond_Striker.txt    (blob b046cbae)
+  data/npcs/text/Liberty_Bay/Meriana/Ocelus.txt    -> Ocelus.txt             (blob 40fcd75d)
+  data/npcs/text/Liberty_Bay/Meriana/Chondur.txt   -> Chondur.txt            (blob 7439cead)
+  data/npcs/text/Liberty_Bay/Meriana/Ariella.txt   -> Ariella.txt            (blob d7f2a109)
+  data/npcs/text/Liberty_Bay/Meriana/Duncan.txt    -> Duncan.txt             (blob 4a629bf2)
+  data/npcs/text/Liberty_Bay/Nargor/Vulturenose.txt -> Vulturenose.txt        (blob 73fde6db)
+  data/npcs/text/Liberty_Bay/Charlotta.txt         -> Charlotta.txt          (blob 1a129723)
+  data/npcs/text/Liberty_Bay/Meriana/Morgan.txt    -> Morgan.txt             (blob 3757cafd)
+  data/npcs/text/Liberty_Bay/Meriana/Sebastian.txt -> Sebastian.txt          (blob 10487cc7)
+
+Jack Fate (one transcript for his two ships), Klaus (the Treasure Hunt and his dice game), Sandra, Zoltan, Karl and Eremo
+are not in the N3 spec of this batch.

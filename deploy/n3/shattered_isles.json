@@ -1,0 +1,1723 @@
+{
+    "city": "The Shattered Isles",
+    "note": "Built by deploy/n3/p0d_build.php shattered from CipSoft's transcripts in deploy/n3/src/shattered_isles (P0-D, quest lane 1, 2026-10-07): the plain topics only; the quest steps and the trades are in each NPC's quest code, tested by the batch's quest tests. Edit the build script, not this file.",
+    "npcs": [
+        {
+            "name": "Eleonore",
+            "file": "eleonore.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Eleonore.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "My father calls her an old hag who gives people strange ideas. But she did nothing to undermine his authority and is well liked all over town."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "<whispers> That man is a living myth for the native people. Whenever they are looking for aid and guidance in mystical matters, they turn to him. He is rarely seen in town and no one knows where he lives."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "There are rumours ... but rumours are common here. I think my father is convinced that is only some myth among the natives."
+                },
+                {
+                    "words": [
+                        "daughter"
+                    ],
+                    "text": "My father is the local governor. There is little to do for me, other than attending festivities and handling all my suitors."
+                },
+                {
+                    "words": [
+                        "fashion"
+                    ],
+                    "text": "I wonder what the latest fashion in Thais might be."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "My father is the representative of the Thaian king for this whole area."
+                },
+                {
+                    "words": [
+                        "here"
+                    ],
+                    "text": "My father is the local governor. There is little to do for me, other than attending festivities and handling all my suitors."
+                },
+                {
+                    "words": [
+                        "hugo"
+                    ],
+                    "text": "Isn't that this wonderful fashion designer that resides in Venore?"
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "She is so strong and confident. She simply does not care about the rumours people spread about her. I hope she will find some support in Tristan."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Well, <giggles> I am a professional spoiled daughter."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "I have seen him as a child when we lived in Thais."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "This is the town I call home. It might not be the most beautiful town I have seen but the only one where we lived long enough to become accustomed to. We arrived here when I was still a child."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "Hmpf, this man is so self-centred and arrogant. I wish my father would see the bad influence this snake of a man has on other people."
+                },
+                {
+                    "words": [
+                        "myth"
+                    ],
+                    "text": "Those rumours about some cult give me shivers. My fathers says that there is no cult or something to worry about. Still sometimes I wonder if there is a grain of truth in those stories that the people in town are whispering to each other."
+                },
+                {
+                    "words": [
+                        "nargor"
+                    ],
+                    "text": "They suspect a pirate base there. On the other hand, they also suspect one on dozens of small other islands. The reefs and treacherous waters discourage everyone from further investigations."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "These people have a strong desire for freedom and independence... I wish there would be a way for them to achieve their needs without causing any conflicts with Thais."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Not all pirates are alike. Of course some are just common bandits, but others were forced to live the life of a pirate in order to survive. Again others might have chosen this life to fight for ideals they hold dear."
+                },
+                {
+                    "words": [
+                        "plantations"
+                    ],
+                    "text": "Sometimes I wonder what it is like to work on the plantations all day from morning until evening. I hardly can imagine that these workers ever have joy."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "Those beasts killed so many innocents. If there only was a way to stop them once and for all..."
+                },
+                {
+                    "words": [
+                        "time"
+                    ],
+                    "text": "<sighs> It seems that in some areas we can't keep pace with the rest of the world. Just look at our latest fashion."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "I prefer wine to this horrible brew. I have seen what it can turn a man into and I can't say that I liked it."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "Sugar makes our town prosper. Perhaps we should share some of our wealth with the poor. I had an idea about a free soup kitchen but sadly my father and especially Mr. Loveless disliked it."
+                },
+                {
+                    "words": [
+                        "suitors"
+                    ],
+                    "text": "I guess I have one or two admirers <wink>. They can become quite annoying sometimes."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "I hardly remember Thais. We used to travel a lot before my father decided to settle here. So the memories of the town I was born in are vague at best."
+                },
+                {
+                    "words": [
+                        "trade barons"
+                    ],
+                    "text": "<sigh> Actually they are just ordinary tradesmen, but considering their behaviour they truly act as if they were some kind of barons or some other nobility. I can see why people call them trade barons."
+                },
+                {
+                    "words": [
+                        "tradesmen"
+                    ],
+                    "text": "Being a tradesman can be a good and honourable profession ... unless you succumb to greed and forget to care about your fellow men."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "He is a fine young knight. I think he and Isolde did fall in love but I am not sure if they both even noticed <smiles>."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "Well the city itself might be pretty but the trade barons give me shivers sometimes."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "I think it is not fair to condemn the magic used by the poor citizens. It is all they have at their disposal and after all, we use magic too."
+                }
+            ]
+        },
+        {
+            "name": "Captain Waverider",
+            "file": "captain_waverider.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Captain_Waverider.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Oh I do nothing of importance. I mind my own business, catch a fish now and then, and try to find some riches on Treasure Island ... oops, I guess I should not have mentioned that."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "This city is too far away to care about."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "He knows many things that others don't even understand rudimentary. And he's a nice and helpful person if treated with respect."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "Well, there are rumours you know ... If you anger the wrong person, you could wake up the next day with some curse upon you, or even worse, vanish without a trace."
+                },
+                {
+                    "words": [
+                        "eleonore"
+                    ],
+                    "text": "What a charming young lady! Of course you have to be incredibly rich to win the heart of this true beauty ...\nIf I were younger, I'd unearth the treasures of Treasure Island and then try to win her heart. Uhm, did I just mention Treasure Island? Just forget about it please."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "Rumour has it that old Captain Blackbeard found it in a dead sea serpent once and hid it on Treasure Island. Oh my, why can't I keep my mouth shut about Treasure Island."
+                },
+                {
+                    "words": [
+                        "explorer society"
+                    ],
+                    "text": "They do many expeditions and such. I guess it's only a matter of time until they even find Treasure Island. Oops, I'm an old fool who should mind his words."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "I did never feel the need for a governor but I don't mind having him around here either."
+                },
+                {
+                    "words": [
+                        "treasure island"
+                    ],
+                    "text": "Well, well, Treasure Island is the place where all pirates have hidden their treasures in the last decades. Most of them never returned to reclaim them ...\nSadly I'm too old to dig deep and diligent enough to earn all that wealth that is hidden there. But ... Now that I think about it you might have the energy to unearth a fortune there ...\nI tell you what, since you seem a honest and nice person, I consider you worthy of all that gold hidden there. Just ask me for a passage, and for a small fee I will bring you to that secret isle."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "A pretty young lady. I often see her strolling along the beach - alone and lost in thought."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "The king is enormously rich. His wealth is only dwarfed by the treasures of Treasure Island ... Oops, I guess I should not have mentioned that."
+                },
+                {
+                    "words": [
+                        "klabauter"
+                    ],
+                    "text": "Of course I know about klabautermen. They are little spirits that are invisible most of the time. They live on ships and haunt those that they don't like. If you befriend a klabauterman though, he might become an useful ally."
+                },
+                {
+                    "words": [
+                        "krailos"
+                    ],
+                    "text": "That's a faraway grassland, inhabited by savage ogres, as the word is."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "Just like me the city has seen its best days already."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "He has tried to send me bribes to find out the secret location of Treasure Island. But old Captain Waverider is too smart to reveal it to greedy people."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "Yes, that's what they call us, the descendants of the first settlers. And of course we are native here."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Ah, pirates ... you know, most pirates are only bandits today. Only the young Striker has the heart on the right place. In former times, pirates were the nobility of the seas ...\nThey stole from the rich and gave it to the poor. Of course only that portion of the plunders that they did not hide on Treasure Island. Oh no! I should not have said that."
+                },
+                {
+                    "words": [
+                        "plantation"
+                    ],
+                    "text": "I don't know much about those plantations."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The quara pose a constant threat. They raid ships and our town alike and know no mercy in their bloodlust."
+                },
+                {
+                    "words": [
+                        "raymond striker"
+                    ],
+                    "text": "That young fellow is not as bad as the authorities want us to believe. All the cruel things that are accredited to him were actually done by other pirates. Actually there are two kinds of pirates ...\nThe ones around the young Striker see themselves as some sort of freedom fighters. They don't kill without need and show no unnecessary cruelty. But there are other pirates that kill and burn. No one knows where they come from or from where they operate."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "Can you imagine a sailor without rum?"
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "We ship lots of sugar to the continent."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "A rough place with rough people as far as I have heard."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "Some young knight who is responsible for the guards and the training of knights."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "You are nothing without money in Venore. On the other hand, with all the treasures of Treasure Island you could be king over there. Oops, I should not mention Treasure Island. You better forget what I just said."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "Uhm, that is nothing someone should talk or even think about."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "He is the living proof that even Thaians can become good sailors."
+                }
+            ]
+        },
+        {
+            "name": "Raymond Striker",
+            "file": "raymond_striker.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Raymond_Striker.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "do for you",
+                        "job"
+                    ],
+                    "text": "<chuckles> I am one of the free captains of the Shattered Isles, who selected me as their spokesperson. <bows>"
+                },
+                {
+                    "words": [
+                        "bounty"
+                    ],
+                    "text": "Yes, I know that there is a bounty on my head, but it is unwise to challenge one of the best swordsmen of the world while his friends are around. So you will have to wait for a better opportunity."
+                },
+                {
+                    "words": [
+                        "captains"
+                    ],
+                    "text": "We don't consider ourselves as pirates, but as freedom fighters. But there are indeed pirates out there. They are true bandits, cutthroats and murderers. They are the ones responsible for the horrible acts that are accredited to us."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "We have loose trade relations with Carlin."
+                },
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "That old woman has a good heart, although she holds a grudge against Thais and Venore, just like most of us."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "Chondur is a wise man. He is a great help in keeping our hideout secret and healing the wounded and sick ones."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "Yes, we heard about some cult. Suppressed and angry people turn for help wherever it comes from and shut their eyes to reality ...\nWe have learnt that the cult maintains a base somewhere to the northeast of Liberty Bay. But that is not our problem, we have other battles to fight."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "Excalibug is a myth and older than the settlements on this isle. You won't find it here."
+                },
+                {
+                    "words": [
+                        "explorer society"
+                    ],
+                    "text": "They are harmless explorers and we have no quarrels with them."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "It is rumoured that he has established some base on one of the isles in the past."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "The governor is only a pawn in the game of the trade barons of Venore. Those moneybags use him as it pleases them."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "That woman might be more dangerous than it seems."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "I doubt the king gains as much from the occupation of the isles as the Venoreans do."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "One day the city will bear this name justly and with pride."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "That slimy toad Loveless is the true evil that dwells in Liberty Bay. But the evil is just like a hydra: If you cut off one head, another will grow back immediately. So we'd better stick to the evil we know."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "Raymond Striker, at your service. <bows>"
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "We so-called natives have been suppressed and ransacked by the Venoreans and their Thaian puppets."
+                },
+                {
+                    "words": [
+                        "plantation"
+                    ],
+                    "text": "One day the workers might be free men and women again."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The quara pose a threat to all of us. As soon as we have freed the isles from the current occupiers, we must concentrate our efforts to wipe out the quara in this territory."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "Rum is one of the few pleasures a sailor has on the high seas."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "Sugar lured the Venoreans here. Still, we need it."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "Thais is not the source of the evil that has befallen our isles. It might end up as a victim itself whenever Venore feels powerful enough."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "As far as I can tell he is a good and valorous warrior. It would be a shame if I had to fight him."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The scheming trade barons of Venore know nothing but profit and power. For that, they lie and murder and would readily sell their souls."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "I have seen some bad things that voodoo can do, but it is not the magic that is good or evil - only its user."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "He is smart and has some honour. Even though I admire these traits in him, he is still on the wrong side, and the day might come when we have to cross blades."
+                }
+            ]
+        },
+        {
+            "name": "Ocelus",
+            "file": "ocelus.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Ocelus.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "visitor",
+                        "job"
+                    ],
+                    "text": "As you can see I am a djinn. We usually don't have jobs in your sense of the word. I am just here to watch and to listen to the music of the sea."
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "We djinns are a powerful and proud race. But look out human, not all djinns are as nice as I am. Especially the green djinns don't like humans at all."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "Even the djinns heard about that evil human. But his days of humanity are over since quite a while and he turned into something different ...\nNo human, not yet a demon. One of the champions of the dark gods. At the peak of his powers he might rival any archdemon ...\nThe only chance for humanity is to defeat him while he just returns to existence. At this time he is still weak."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "He is some overseer of the human king, as far as I've understood it."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "Human kings come and go. Djinns are not such short-lived creatures and don't care much about humans."
+                },
+                {
+                    "words": [
+                        "liberty bay",
+                        "thais",
+                        "venore"
+                    ],
+                    "text": "The noisy human cities are of absolutely no interest for me."
+                },
+                {
+                    "words": [
+                        "magic currents"
+                    ],
+                    "text": "Yes, magic is strong on these isles. In the past, two ancient races lived here. One on land and the others in the shadows of the deep sea ...\nThe creatures of the sea tried to gain control over the island. They started a war against the land dwellers during which the isle was shattered and both civilisations destroyed ...\nAll that has remained are distant memories, some of their work and the fact that the magic of the isles has turned into chaos."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Many humans sail the seas, I can't tell them apart. You humans look all the same to me."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The quara are the leftover minions of a powerful undersea race that once battled for the control of the magic currents here."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "Some humans are tapping the energy of these isles with some strange results. Perhaps that explains the voodoo we've heard about."
+                }
+            ]
+        },
+        {
+            "name": "Chondur",
+            "file": "chondur.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Chondur.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "job",
+                        "shaman"
+                    ],
+                    "text": "I was chosen by the spirits of the ancestors to serve the people as healer and spiritual leader."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "The cult is a mockery of true voodoo. They play with powers they don't even rudimentarily understand and some dark and sinister power is working behind the curtains. Some evil puppet master is misusing them for plans unknown to me."
+                },
+                {
+                    "words": [
+                        "cure"
+                    ],
+                    "text": "It's my part to cure the body and the spirit. Only the people can cure the land they inhabit."
+                },
+                {
+                    "words": [
+                        "goroma"
+                    ],
+                    "text": "One of the Forbidden Islands. No sane captain will agree to bring you there."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "The man is a captive of his orders and papers. He lacks to see the true world of spirituality."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "The king is far away. Our myth are closer to us than any king in faraway Thais could ever be."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "I sense no evil in this man. Actually I sense nothing in him. This man is hollow and has more of a machine than of a person."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "You have to understand that there are two groups of people that are called pirates. One consists of evil thieves and murderers for whom the word pirate actually stands for. ...\nThe others are resistance fighters for whom old ideals are hold true and that are the assertors of the native people."
+                },
+                {
+                    "words": [
+                        "plantations"
+                    ],
+                    "text": "In the past the plantations were in possession of free people who enjoyed their work. The workers were singing about the joy of live. Nowadays, their songs have turned melancholic."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "This race rose from slavery to a shadow of their former masters. The dark power that once ruled the ocean here was annihilated by some disaster and the quara used to be one of their serving races."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "He is a venturous man with honour and ideals."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "The rum is the only thing left to give some comfort to the most desperate. And there are many of them these days."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "The sugar belongs to the native people of the isles, not to greedy trade barons or oppressors."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "The people see the Thaian occupation like a crippling disease that befalls our isles. Some try to live with it, others are looking for a cure."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The tradesmen of Venore are tainted with greed. They have so little spirituality that their souls must be starving."
+                },
+                {
+                    "words": [
+                        "magic currents"
+                    ],
+                    "text": "Hm, well one could call it like this I guess. Magic is strong on these isles. Too strong for many to handle it safely."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "Great anger leads to great danger. In his pride he is too blind to see the obvious truth. That makes him a dangerous man."
+                },
+                {
+                    "words": [
+                        "secrets"
+                    ],
+                    "text": "The spirits speak about a great battle on these isles. Cause for the conflict was the strong magic here. ...\nThe peaceful dwellers, that used to live here in a magical paradise created by themselves, were attacked by a dark power from the depths of the ocean. ...\nThe war destroyed both races and changed the flow of magic forever."
+                },
+                {
+                    "words": [
+                        "dark power"
+                    ],
+                    "text": "In the shadow of the depth, a strange and enigmatic race evolved. Using magic to the darkest purposes. ...\nWhat they lacked in understanding magic like the dwellers, they made up for in number and destructive determination."
+                },
+                {
+                    "words": [
+                        "forever",
+                        "disaster"
+                    ],
+                    "text": "Yes, the ancestors hint that there has been some disaster in the past that disarranged the magic of the isles and destroyed whole civilisations."
+                },
+                {
+                    "words": [
+                        "disarranged"
+                    ],
+                    "text": "Hm, well one could call it like this I guess. Magic is strong on these isles. Too strong for many to handle it safely."
+                },
+                {
+                    "words": [
+                        "civilisations"
+                    ],
+                    "text": "The spirits tell about two powerful races that once called this area their home. They annihilated themselves in a war."
+                },
+                {
+                    "words": [
+                        "spirits",
+                        "ghosts"
+                    ],
+                    "text": "Spirits are all around us and on these isles they are especially strong and numerous."
+                },
+                {
+                    "words": [
+                        "isles"
+                    ],
+                    "text": "These isles are a place of strong but secret magic. This magic is strong enough to devour the souls of the weak."
+                },
+                {
+                    "words": [
+                        "magic"
+                    ],
+                    "text": "Magic here is like a powerful and wild beast. You need all your strength to master it. If you fail, your punishment will be swift and hard. Voodoo gives me the power and wisdom necessary to handle those energies."
+                },
+                {
+                    "words": [
+                        "ancestors"
+                    ],
+                    "text": "The ancestors still have contact to the world of those alive. If you know how to talk to them, they can be wise guides and powerful friends."
+                },
+                {
+                    "words": [
+                        "mermaid"
+                    ],
+                    "text": "The mermaids are a possible offspring of one of the magical creatures that some ancient race once created here. ...\nThey are vain and self-centred. Their magic is powerful and almost impossible to reverse once it is cast on some human. ...\nThe only good thing is they quickly lose interest into their victims if something of slightly more interest comes up. ...\nIf you are ever in trouble with a mermaid, look for a distraction."
+                }
+            ]
+        },
+        {
+            "name": "Ariella",
+            "file": "ariella.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Ariella.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "cake"
+                    ],
+                    "text": "Sorry, but I'm all out of stock."
+                },
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "Carlin is too far away to be of any concern for us."
+                },
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "Can you imagine that she was already old when I was a little girl?"
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "He is a strange fellow, but given his profession, he's probably supposed to behave in a strange way."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "Chondur looks out that our little community does not get associated with that cult."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "If you ever stumble upon that weapon, I know some persons that are interested in buying it for a decent price."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "The regulars often tell stories about this evil mage. Some claim to have heard his laughter in the howling of a storm."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "The governor is just a Venorean puppet."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "A paladin that rarely leaves the bastion."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I run this tavern. If you know anything about sailors, you will know what an essential job that is <wink>."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "I wish that fine king would walk in here some day. Boy, I'd give him a piece of my mind for sure."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "Liberty Bay was once my home but I feel comfortable here too. There is nothing that I really miss."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "He and the governor are good pals. Loveless' wishes are the governor's commands."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Ariella, sweety."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "We feel ourselves as natives of these isles."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "The true pirates are those that give us a bad name. They operate from a place called the Howling Grotto as far as I know. I have no clue where that might be though."
+                },
+                {
+                    "words": [
+                        "plantation"
+                    ],
+                    "text": "Did you know that they harvest the sugar canes with fire?"
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The fishmen are terrifying. They are the nightmare that lurks in the depths of the sea."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "Rum is a sailor's lifeblood."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "Ray is our leader. He neither was elected nor asked for this position. He's just the best captain we have and he is very smart."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "Rum is made of sugar."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "For all what I have heard of my regulars, it is a loud and crowded town."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "A young knight from Thais who defeated some of our best men in combat."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "They say that Venore is responsible for many bad things that have happened to Liberty Bay. We made them pay for what they did to us and we'll continue to do so until these moneybags give up and retreat."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "No talks about magic and that stuff in my tavern!"
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "The others say he's quite competent and makes life hard for us and our ships."
+                },
+                {
+                    "words": [
+                        "tavern"
+                    ],
+                    "text": "I can offer you food and drinks. I also offer juice squeezers. If you like to see my offers, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "food"
+                    ],
+                    "text": "Are you looking for food? I have cheese, ham, and meat as well as a variety of fruits. Just ask me for a trade."
+                },
+                {
+                    "words": [
+                        "drinks"
+                    ],
+                    "text": "Well, we usually drink rum here, but right now we're running dry. However, I sell juice squeezers to make fruit juice. If you're interested, ask me for a trade."
+                },
+                {
+                    "words": [
+                        "fruits"
+                    ],
+                    "text": "I have bananas, apples, oranges, strawberries, melons, pumpkins, blueberries, mangoes and pears, sweety. Just ask me for a trade."
+                }
+            ]
+        },
+        {
+            "name": "Duncan",
+            "file": "duncan.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Duncan.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "Carlin should seize the opportunity to trade with us much more often than they do now, but I guess they fear to get into trouble with Thais."
+                },
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "That old hag has a sharp tongue, I tell you."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "That Chondur knows how to exploit people's superstition. Not that I would blame him. He actually has certain powers at his command."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "Yes, I heard some superstitious folk in Liberty Bay formed some sort of cult. What a waste of time."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "If you ever stumble upon that weapon, I know some persons that are interested in buying it for a decent price."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "I heard that he is buried here on the isles or something like that. Speaking of that, I should sell some 'original Ferumbras bones' to some necromancers."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "Some say it does not matter who is in charge, but to the people, who came here to live their lives in freedom, it matters a lot."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "One of the Thaians in that bastion east of Liberty Bay."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am responsible for all kind of equipment here."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "It must be fun to be the king."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "I consider home as the place where I can make a good deal. Right now that is here and not Liberty Bay."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "I wonder if he was born with a silver spoon in his mouth or if he earned all his wealth by himself. Be it as it may, nowadays he does not only run his business but the whole town."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I am Duncan."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "Ha, that's what they call us. Who cares."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Pirate is an ugly word for somebody that is just fighting for things that belong to him anyway."
+                },
+                {
+                    "words": [
+                        "plantation"
+                    ],
+                    "text": "The plantations are sometimes raided by the pirates from Nargor."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The quara are bad for business Even if they attack our enemies it is our loss in the long run."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "Rum is the liquid gold of the isles."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "Striker is a fine man. A bit too picky with his targets for my taste, but still the best leader around here."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "We plunder a lot of sugar from the ships. It is hard to sell though."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "I think there is too much competition in such huge cities to run a decent business."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "One of the Thaians in that bastion east of Liberty Bay."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "For all you may say, the Venoreans know how to earn some profit. At least for that I must respect them."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "Some sort of magic as far as I know."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "He has ruined me a few deals and gives the captains a headache now and then."
+                }
+            ]
+        },
+        {
+            "name": "Vulturenose",
+            "file": "vulturenose.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Vulturenose.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "A city full of women? That calls for plunder. Sadly, a bit far away. Ho Ho Ho."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "The pet magician of Striker. Sooner or later, we will get the heads of both."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "What are you talking about? I don't wanna hear about that nonsense."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "Only a wimp needs magical weapons."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "If he'd be still alive, he'd make a fine ship magician. Ho Ho Ho."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "The little lord in his little palace wets his pants whenever he just thinks about us."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "That was the name of a tavern wench in some harbour in the North."
+                },
+                {
+                    "words": [
+                        "job",
+                        "what"
+                    ],
+                    "text": "I guard this door. I won't let anyone pass who is not supposed to enter."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "We are the undisputed kings of the seas."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "For us Liberty Bay is an open treasure chest. Ho Ho Ho."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "You shouldn't poke your nose into Mr. Loveless' business, understood?"
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "They call me Vulturenose."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "I'd rather call them cowards. Ho Ho Ho."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Yoho, a pirate's life for me!"
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "I don't understand why they all dislike the quara. They don't taste that bad at all."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "You won't bribe old Vulturenose with some rum. No way."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "Sooner or later he will run out of luck and then we will get his head."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "You can call me honey."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "Thais is a town full of wimps."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "I owe him a scar. His own will be much deeper and right over his throat though."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The Venoreans don't care about the likes of you."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "Who needs spells and runes when some inches of steel do the same and mean much more fun?"
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "That toy soldier can't scare a real pirate."
+                }
+            ]
+        },
+        {
+            "name": "Charlotta",
+            "file": "charlotta.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Charlotta.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "place",
+                        "job"
+                    ],
+                    "text": "Oh well, I cure this and that. People come to me to hear about the future or to buy lucky charms."
+                },
+                {
+                    "words": [
+                        "future"
+                    ],
+                    "text": "<laughs> No, your future is far beyond my abilities to see. I can divine only the future of ordinary lives of ordinary people. Your life is full of danger and excitement."
+                },
+                {
+                    "words": [
+                        "charms"
+                    ],
+                    "text": "Trading with lucky charms is not overly liked by the authorities, so please don't ask."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "Chondur is a great man of great knowledge and wisdom. He understands the ancient ways and voodoo. You ask where you can find him? <laughs> You will find him when the time is right."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "May they be cursed! They bring doom upon us all. Calling powers they can't control. Whoever may be the dark master they are serving, he'd do better to devour them all."
+                },
+                {
+                    "words": [
+                        "djinn"
+                    ],
+                    "text": "Djinns are a rare sight here. Although it is rumoured that one of their kind lives on a remote island here."
+                },
+                {
+                    "words": [
+                        "eleonore"
+                    ],
+                    "text": "She has the heart in the right place even though she is a Thaian. She is so pure. Not corrupted by politics or gold. Don't forget to mention the secret word: peg leg. That will tell her we can trust you."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "The dark one. He has some place of power on these isles. I wouldn't advice to search this place. If you are clever, stay away from Ferumbras and everything that he represents."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "He does what he has to do, I guess. We are all slaves of the cards that fates deals us. Still we don't have to like the roles others are playing."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "<chuckles>"
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "What has a king in Thais to do with the people here in Liberty Bay? He should just leave us alone and everything would be fine."
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "The name has become a cruel joke of fate. Once it stood for freedom until selfish fightings led all dreams burst. But in the end, you can't truly kill a dream."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "This man is the worst example of a selfish and greedy Venorean profiteer. He's the long arm of the trade barons that hold us by the throat."
+                },
+                {
+                    "words": [
+                        "magic currents"
+                    ],
+                    "text": "You should probably talk with Chondur about this issue."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "Well, there are pirates and then there are pirates."
+                },
+                {
+                    "words": [
+                        "plantations"
+                    ],
+                    "text": "Once there were only a few plantations on which free and happy men were working. Now the isle is full of plantations and the workers there are nothing else than slaves of foreigners."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "Nobody knows where they come from and what's on their agenda. They are even more alien than the Thaian invaders and obviously more destructive."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "We both know that this man is a freedom fighter and not a pirate."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "Rum is a fine medicine in some cases. But as with all medicines, it has to be handled with care."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "The sugar was our blessing in the past. The money we gained trading it was enough to make a good living for everybody and even a little profit. But then it caught the attention of greedy people from other cities and now it has turned into our curse."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "Thais and the Thaians should mind their own business."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "For a Thaian he is not that bad."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "<spits on the floor> The Venorean traders are the source of all evil here. It was them who convinced the king in Thais to intervene and to 'rescue' us by sending an occupational force."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "There is some knowledge that is less accurate but yet more true than the knowledge that the sorcerer's guild presents us as truth."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "A thoroughgoing soldier. Efficient, yet without a thought of his own. He is only a pawn of the mighty ones."
+                }
+            ]
+        },
+        {
+            "name": "Morgan",
+            "file": "morgan.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Morgan.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "Carlin secretly trades with us now and then."
+                },
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "I remember her from Liberty Bay. She is knowledgeable about herbs and diseases."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "Well, Chondur is a good man for sure, but these things he is dealing with just give me shivers."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "I heard rumours about a cult in Liberty Bay. Perhaps another form of resistance, who knows?"
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "Excalibug must be some formidable weapon indeed. If it really exists, I envy its smith for his skills."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "That was some evil sorcerer in the past."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "Some say it does not matter who is in charge, but to the people, who came here to live their lives in freedom, it matters a lot."
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "Some noble woman that is one of the leaders of the Thaian contingent."
+                },
+                {
+                    "words": [
+                        "job",
+                        "do for you"
+                    ],
+                    "text": "I am glad to serve the community as a humble smith."
+                },
+                {
+                    "words": [
+                        "smith"
+                    ],
+                    "text": "I can forge the finest weapons for knights and warriors. They may wear them proudly and visible to everyone."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "The king is far away. How could he care about us at all? Indeed, why did he bother about our isles in the first place? Couldn't he not just have left us alone?"
+                },
+                {
+                    "words": [
+                        "liberty bay"
+                    ],
+                    "text": "I miss the city and the people now and then, but fate has other things in mind with me right now."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "I can say for sure that he is no friend of us. I don't mind if our raids hurt him in particular."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Morgan."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "The mercenaries they brought here to occupy the city started to call us like that. We don't care about it anymore."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "The tides of fate made us pirates. If we ever succeed in liberating our homes, we will be remembered as heroes."
+                },
+                {
+                    "words": [
+                        "plantation"
+                    ],
+                    "text": "It is horrible that our people have to work like slaves."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "The quara are evil. That's all one needs to know about that disgusting race."
+                },
+                {
+                    "words": [
+                        "rum"
+                    ],
+                    "text": "I don't drink when I work. On evenings, that's another matter of course."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "For all his youth, he is a fine leader and daring captain."
+                },
+                {
+                    "words": [
+                        "sugar"
+                    ],
+                    "text": "It is harvested in incredible numbers from the plantations."
+                },
+                {
+                    "words": [
+                        "thank"
+                    ],
+                    "text": "My pleasure."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "I have never been in Thais so I can't tell anything about it."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "A young warrior in service of Thais."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "Many here see Venore as the source of our misery. I don't know enough about politics to have an opinion about it."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "I think it is better to switch the topic."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "Most of the boys and girls here consider him an worthy enemy, but I doubt he sees us as a combatant."
+                }
+            ]
+        },
+        {
+            "name": "Sebastian",
+            "file": "sebastian.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../Sebastian.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+            "keywords": [
+                {
+                    "words": [
+                        "carlin"
+                    ],
+                    "text": "Carlin is far to the north."
+                },
+                {
+                    "words": [
+                        "charlotta"
+                    ],
+                    "text": "No clue why she stays in Liberty Bay."
+                },
+                {
+                    "words": [
+                        "chondur"
+                    ],
+                    "text": "He lives on the isle, outside of the settlement."
+                },
+                {
+                    "words": [
+                        "cult"
+                    ],
+                    "text": "I don't care about cults."
+                },
+                {
+                    "words": [
+                        "excalibug"
+                    ],
+                    "text": "I don't care about fairy tales."
+                },
+                {
+                    "words": [
+                        "ferumbras"
+                    ],
+                    "text": "Some dead mage."
+                },
+                {
+                    "words": [
+                        "governor"
+                    ],
+                    "text": "Who cares about governors?"
+                },
+                {
+                    "words": [
+                        "isolde"
+                    ],
+                    "text": "No idea who that is."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am the captain of this small ship. I transport our rare guests back to one of the isles."
+                },
+                {
+                    "words": [
+                        "king"
+                    ],
+                    "text": "We don't need kings."
+                },
+                {
+                    "words": [
+                        "loveless",
+                        "theodore"
+                    ],
+                    "text": "He's the worst."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I am Sebastian."
+                },
+                {
+                    "words": [
+                        "natives"
+                    ],
+                    "text": "That's what they call us."
+                },
+                {
+                    "words": [
+                        "pirate"
+                    ],
+                    "text": "We became pirates, aye."
+                },
+                {
+                    "words": [
+                        "quara"
+                    ],
+                    "text": "Evil Fishes."
+                },
+                {
+                    "words": [
+                        "striker"
+                    ],
+                    "text": "A fine boy."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "The Thaians came here and oppressed us."
+                },
+                {
+                    "words": [
+                        "tristan"
+                    ],
+                    "text": "A Thaian."
+                },
+                {
+                    "words": [
+                        "venore"
+                    ],
+                    "text": "The Venoreans are even worse than the Thaians."
+                },
+                {
+                    "words": [
+                        "voodoo"
+                    ],
+                    "text": "It's a kind of magic."
+                },
+                {
+                    "words": [
+                        "wyrmslicer"
+                    ],
+                    "text": "That guy means trouble."
+                }
+            ]
+        }
+    ]
+}

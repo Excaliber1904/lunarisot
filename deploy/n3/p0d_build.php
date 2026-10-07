@@ -132,6 +132,32 @@ $groups['barbarian'] = [
 	],
 ];
 
+// The Shattered Isles: every plain topic of the transcript ('auto'), less the words in 'deny' (quest steps, travel, the
+// trade window's words, words whose answer depends on the quest: their NPC's code answers them) and any line marked with
+// a place or a state in brackets. Jack Fate (one transcript for his two ships), Klaus (the Treasure Hunt and his dice),
+// Sandra, Zoltan, Karl and Eremo are not here.
+$trade = ['trade', 'offer', 'buy', 'sell', 'goods', 'equipment', 'stuff', 'ware', 'wares'];
+$si = fn(string $name, string $file, string $src, array $deny) => [
+	'name' => $name, 'speaker' => $name, 'from' => $src, 'file' => $file, 'auto' => true, 'deny' => array_merge($deny, $trade),
+	'source' => "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/.../$src.txt; copy in deploy/n3/src/shattered_isles): the plain topics (P0-D); the quest's words stay in the NPC's quest code (lib/quests/the_shattered_isles.lua)",
+];
+$groups['shattered'] = [
+	'city' => 'The Shattered Isles', 'spec' => 'shattered_isles', 'src' => 'shattered_isles',
+	'npcs' => [
+		'Eleonore' => $si('Eleonore', 'eleonore.lua', 'Eleonore', ['errand', 'peg leg', 'ring', 'mermaid', 'striker']),
+		'Captain Waverider' => $si('Captain Waverider', 'captain_waverider.lua', 'Captain_Waverider', ['meriana', 'peg leg', 'passage']),
+		'Raymond Striker' => $si('Raymond Striker', 'raymond_striker.lua', 'Raymond_Striker', ['outfit', 'eleonore', 'mermaid', 'marina', 'task', 'pirate']),
+		'Ocelus' => $si('Ocelus', 'ocelus.lua', 'Ocelus', ['eleonore', 'raymond striker', 'mermaid', 'marina', 'date']),
+		'Chondur' => $si('Chondur', 'chondur.lua', 'Chondur', ['counterspell', 'ritual', 'mission', 'stake', 'outfit', 'addon', 'task', 'mandrake', 'doll', 'no', 'barrier', 'energy', 'banana', 'tribal mask']),
+		'Ariella' => $si('Ariella', 'ariella.lua', 'Ariella', ['mission', 'addon', 'outfit', 'hat', 'task']),
+		'Duncan' => $si('Duncan', 'duncan.lua', 'Duncan', ['mission', 'addon', 'outfit', 'sabre', 'task']),
+		'Vulturenose' => $si('Vulturenose', 'vulturenose.lua', 'Vulturenose', ['enter']),
+		'Charlotta' => $si('Charlotta', 'charlotta.lua', 'Charlotta', ['spell', 'light healing', 'errand', 'gold']),
+		'Morgan' => $si('Morgan', 'morgan.lua', 'Morgan', ['mission', 'addon', 'outfit', 'crude iron', 'royal steel', 'firebird', 'weapon', 'forge', 'knight', 'warrior', 'iron ore']),
+		'Sebastian' => $si('Sebastian', 'sebastian.lua', 'Sebastian', ['passage', 'go', 'transport', 'destination', 'liberty bay', 'nargor', 'meriana']),
+	],
+];
+
 $group = $argv[1] ?? '';
 if (!isset($groups[$group])) {
 	fwrite(STDERR, "usage: php p0d_build.php " . implode('|', array_keys($groups)) . "\n");
@@ -163,15 +189,45 @@ $spec = [
 	'npcs' => [],
 ];
 $skipped = [];
+// a word inside one of the NPC's own phrases ("voodoo" in "dworc voodoo doll"): an N3 keyword would answer that phrase
+// first (keywords answer before the NPC's code), so its own code keeps it
+function insideOwn(string $word, array $own): bool
+{
+	foreach ($own as $phrase) {
+		if ($phrase !== $word && preg_match('/(^|[^a-z])' . preg_quote($word, '/') . '([^a-z]|$)/', $phrase)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 foreach ($groups[$group]['npcs'] as $base => $cfg) {
 	$from = $cfg['from'] ?? $base;
 	$path = __DIR__ . "/src/{$groups[$group]['src']}/$from.txt";
 	$file = $cfg['file'] ?? (strtolower(str_replace(' ', '_', $cfg['name'])) . '.lua');
 	$own = ownWords($file);
-	$ex = exchanges($path, $from);
+	$ex = exchanges($path, $cfg['speaker'] ?? $from);
+	if (!empty($cfg['auto'])) {
+		// every exchange of the transcript, first answer per keyword, less the denied words and bracketed lines
+		$cfg['topics'] = [];
+		$taken = [];
+		foreach ($ex as [$keys, $lines]) {
+			if (preg_grep('/[()]/', $keys)) {
+				continue;
+			}
+			$words = array_values(array_filter($keys, fn($k) => $k !== '' && !in_array($k, $cfg['deny'], true) && !in_array($k, ['hi', 'hello', 'bye', 'farewell'], true) && !isset($taken[$k])));
+			if (!$words) {
+				continue;
+			}
+			foreach ($words as $w) {
+				$taken[$w] = true;
+			}
+			$cfg['topics'][$words[0]] = $words;
+		}
+	}
 	$entry = ['name' => $cfg['name'], 'file' => $file, 'source' => $cfg['source'], 'keywords' => []];
 	foreach ($cfg['topics'] as $key => $words) {
-		$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true)));
+		$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true) && !insideOwn(strtolower($w), $own)));
 		foreach (array_diff($words, $keep) as $w) {
 			$skipped[] = "{$cfg['name']}: \"$w\" (its own code answers it)";
 		}

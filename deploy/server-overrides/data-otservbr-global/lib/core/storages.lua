@@ -746,6 +746,21 @@ Storage = {
 				TavernMap1 = 40847,
 				TavernMap2 = 40848,
 				TavernMap3 = 40849,
+				-- LunarisOT (P0-D): Sabrehaven's town missions, each its own (any order: lib/quests/the_shattered_isles.lua):
+				-- Ariella 1 bread asked, 2 bread brought, 3 beer asked, 4 beer brought; Morgan 1 letter given, 2 delivered,
+				-- 3 reported; Duncan 1 asked, 2 atlas brought; Chondur 1 asked, 2 the curse lifted (VoodooDolls counts them)
+				SabrehavenAriella = 40854,
+				SabrehavenMorgan = 40855,
+				SabrehavenDuncan = 40856,
+				SabrehavenChondur = 40857,
+				VoodooDolls = 40858,
+				MorganLetterTime = 40859,
+				-- the Teleportation Hub's right-hand teleporters (1 = reached that island the long way)
+				AccessToRamoa = 40860,
+				AccessToTalahu = 40861,
+				AccessToMalada = 40862,
+				-- Ferumbras' Citadel: 1 = touched the barrier (Zoltan talks), 2 = attuned for one entry
+				FerumbrasCitadel = 40863,
 			},
 			WarriorOutfits = {
 				WarriorShoulderAddon = 40850,

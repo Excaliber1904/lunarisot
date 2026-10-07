@@ -15,23 +15,35 @@ function teleport.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	local offered = {}
+	local complete = true
 	for _, sacrifice in ipairs(sacrifices) do
 		local tile = Tile(sacrifice.position)
-		local mushroom = tile and tile:getItemById(sacrifice.itemId)
-		if not mushroom then
-			local failDestination = Position(31919, 32596, 10)
-			player:teleportTo(failDestination)
-			position:sendMagicEffect(CONST_ME_ENERGYHIT)
-			failDestination:sendMagicEffect(CONST_ME_ENERGYHIT)
-			return true
+		if not (tile and tile:getItemById(sacrifice.itemId)) then
+			complete = false
 		end
-		offered[#offered + 1] = mushroom
 	end
 
-	for _, mushroom in ipairs(offered) do
-		mushroom:getPosition():sendMagicEffect(CONST_ME_HITBYFIRE)
-		mushroom:remove(1)
+	-- LunarisOT (P0-D): the mushrooms on the basins burn at every entry, a wrong offering too (TibiaWiki's spoiler: "every
+	-- time someone enter the teleport, the four mushrooms vanish"); only a complete one opened the way before
+	for _, sacrifice in ipairs(sacrifices) do
+		local tile = Tile(sacrifice.position)
+		if tile then
+			for _, mushroomId in ipairs({ 3723, 3725, 3732, 3728 }) do
+				local mushroom = tile:getItemById(mushroomId)
+				if mushroom then
+					mushroom:getPosition():sendMagicEffect(CONST_ME_HITBYFIRE)
+					mushroom:remove(1)
+				end
+			end
+		end
+	end
+
+	if not complete then
+		local failDestination = Position(31919, 32596, 10)
+		player:teleportTo(failDestination)
+		position:sendMagicEffect(CONST_ME_ENERGYHIT)
+		failDestination:sendMagicEffect(CONST_ME_ENERGYHIT)
+		return true
 	end
 
 	local successDestination = Position(31916, 32607, 10)

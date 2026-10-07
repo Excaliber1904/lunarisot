@@ -67,13 +67,12 @@ local SHOWS = {
 	{ "The Beginning", "Collecting Wood", 3, "You know that you have to 'Use' a dead tree" },
 	{ "The Beginning", "Collecting Wood", 4, nil },
 	{ "The Djinn War - Efreet Faction", "Efreet Mission 2: The Tear of Daraman", 1, 'Sneak into Ashta\'daramai and steal a "Tear of Daraman".' },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 4, "Ariella asked you to bring a sample of whisper beer" },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 5, "Take the sample of whisper beer to Ariella." },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 7, "Morgan asked you to deliver a letter" },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 8, "You delivered the letter safely to old Eremo." },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 10, "Duncan requested an atlas" },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 12, "Chondur asked at least five pirate voodoo dolls" },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 13, "You have finished five missions." },
+	-- (P0-D, 2026-10-07: Sabrehaven's town missions go in any order and the reputation counts the finished ones: 1, 3, 6, 9,
+	-- 11, then "Friendly" from 13; the per-step values 2, 4, 5, 7, 8, 10, 12 are no longer set)
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 1, "Raymond Striker told you to ask around" },
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 3, "You have finished one mission." },
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 11, "You have finished four missions." },
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Friendly", 13, "You have finished five missions." },
 	{ "The Shattered Isles", "Reputation in Sabrehaven: Friendly", 15, "You have finished six missions." },
 	{ "The Shattered Isles", "Reputation in Sabrehaven: Friendly", 16, "You have finished seven missions." },
 	{ "The Shattered Isles", "Reputation in Sabrehaven: Loyal", 21, "You have finished all missions." },
@@ -110,7 +109,11 @@ local HIDDEN = {
 	{ "Spirithunters Quest", "Second Mission", 4 },
 	{ "Tibia Tales", "To Appease the Mighty", 0 },
 	{ "Forgotten Knowledge", "Circle of the Black Sphinx", 0 },
-	{ "The Shattered Isles", "Reputation in Sabrehaven: Friendly", 13 },
+	-- (P0-D: one reputation line at a time, each level gone when the next begins; The Errand gone when done)
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Suspicious", 13 },
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Friendly", 18 },
+	{ "The Shattered Isles", "Reputation in Sabrehaven: Cordial", 20 },
+	{ "The Shattered Isles", "The Errand", 3 },
 }
 
 return function(t)

@@ -62,13 +62,13 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 
 	if MsgContains(message, "letter") then
-		if player:getStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven) == 7 then
-			if player:getItemCount(3506) > 0 then
-				if player:removeItem(3506, 1) then
-					npcHandler:say("A letter from that youngster Morgan? I believed him dead since years. These news are good news indeed. Thank you very much, my friend.", npc, creature)
-					player:setStorageValue(Storage.Quest.U7_8.TheShatteredIsles.ReputationInSabrehaven, 8)
-				end
-			end
+		-- LunarisOT (P0-D): Morgan's own storage (The Shattered Isles' town missions go in any order) and the letter to
+		-- Eremo, 6113 (TibiaWiki; OTServBR's was a stamped letter, 3506); lib/quests/the_shattered_isles.lua
+		local SI = ShatteredIsles
+		SI.migrate(player)
+		if player:getStorageValue(SI.ST.SabrehavenMorgan) == SI.MORGAN.LETTER_GIVEN and player:removeItem(SI.LETTER, 1) then
+			npcHandler:say("A letter from that youngster Morgan? I believed him dead since years. These news are good news indeed. Thank you very much, my friend.", npc, creature)
+			player:setStorageValue(SI.ST.SabrehavenMorgan, SI.MORGAN.DELIVERED)
 		end
 	end
 	return true

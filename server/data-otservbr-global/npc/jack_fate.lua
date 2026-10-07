@@ -70,7 +70,8 @@ local function addTravelKeyword(keyword, cost, destination, text, condition)
 		end)
 	end
 
-	local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = (text or "Do you seek a passage to ") .. keyword:titleCase() .. " for |TRAVELCOST|?", cost = cost, discount = "postman" })
+	-- LunarisOT (P0-D): a text of its own is the whole question (Goroma's read "... Okay?Goroma for 0 gold?")
+	local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = text or ("Do you seek a passage to " .. keyword:titleCase() .. " for |TRAVELCOST|?"), cost = cost, discount = "postman" })
 	travelKeyword:addChildKeyword({ "yes" }, StdModule.travel, { npcHandler = npcHandler, premium = false, cost = cost, discount = "postman", destination = destination })
 	travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "We would like to serve you some time.", reset = true })
 end
@@ -80,7 +81,8 @@ addTravelKeyword("venore", 180, Position(32954, 32022, 6))
 addTravelKeyword("port hope", 50, Position(32527, 32784, 6))
 addTravelKeyword("darashia", 200, Position(33289, 32480, 6))
 addTravelKeyword("ankrahmun", 90, Position(33092, 32883, 6))
-addTravelKeyword("goroma", 0, Position(32161, 32558, 6), "Ugh. You really want to go back to Goroma? I'll surely have to repair my ship afterwards, so I won't charge. Okay?")
+-- LunarisOT (P0-D): 500 gold, CipSoft's line (s2ward transcript; TibiaWiki "Jack Fate": Goroma 500 after Access to Goroma)
+addTravelKeyword("goroma", 500, Position(32161, 32558, 6), "Ugh. You really want to go back to Goroma? I'll surely have to repair my ship afterwards, so I have to charge |TRAVELCOST| pieces. Okay?")
 addTravelKeyword("yalahar", 275, Position(32816, 31272, 6), nil, function(player)
 	return player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.LibertyBay) ~= 1 and player:getStorageValue(Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter) < 5
 end)
@@ -93,8 +95,13 @@ childTravelKeyword:addChildKeyword({ "yes" }, StdModule.travel, {
 	premium = false,
 	cost = 180,
 	discount = "postman",
+	-- LunarisOT (P0-D): the storm wrecks the ship on Goroma only from level 20 (TibiaWiki's spoiler), about 8% of the
+	-- trips (TibiaWiki "Jack Fate": "~8% chance"); it was 1 in 8 at any level
 	destination = function(player)
-		return math.random(8) == 1 and Position(32161, 32558, 6) or Position(32310, 32210, 6)
+		if player:getLevel() >= 20 and math.random(100) <= 8 then
+			return Position(32161, 32558, 6)
+		end
+		return Position(32310, 32210, 6)
 	end,
 })
 childTravelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, reset = true, text = "We would like to serve you some time." })
@@ -108,7 +115,8 @@ keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, t
 keywordHandler:addKeyword({ "captain" }, StdModule.say, { npcHandler = npcHandler, text = "I'm the captain of this sailing ship." })
 keywordHandler:addKeyword({ "liberty bay" }, StdModule.say, { npcHandler = npcHandler, text = "That's where we are." })
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome on board, Sir |PLAYERNAME|.")
+-- LunarisOT (P0-D): CipSoft's greeting and goodbye (s2ward transcript)
+npcHandler:setMessage(MESSAGE_GREET, "Welcome on board, Sir |PLAYERNAME|. Where may I sail you today?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye. Recommend us if you were satisfied with our service.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good bye then.")
 
