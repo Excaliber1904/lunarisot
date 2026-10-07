@@ -31,7 +31,9 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
   plus 32 random ones, so any older token of a device that still exists is a copy. The device ends, and every game
   session of the account, with the copied-token words; a copy offered for another e-mail ends nothing; the device's
   last address and time are logged. From our own review: a restore now empties the sessions and devices, since a
-  restored device row would make every newer token look copied.
+  restored device row would make every newer token look copied. A known trade-off: two client windows on one PC
+  (multi-client is allowed) share the saved token, so a stale window's older token now ends the device too, a false
+  alarm; the client will re-read its token right before each token login.
 - **A-02: Confirmed (Low: a race of milliseconds).** Reproduced deterministically: a second connection held the
   login's session insert while the device and sessions were deleted as Log Out Everywhere does, and the old code kept a
   24-hour session. Fixed: the session's transaction reads, after its insert, whether the device's new token still
