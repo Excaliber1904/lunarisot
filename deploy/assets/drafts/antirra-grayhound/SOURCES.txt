@@ -1,0 +1,25 @@
+Antirra Grayhound: drafts (S1 phase 3; brief deploy/assets/briefs/antirra-grayhound.md, approved by the owner 2026-10-07)
+
+Rules (deploy/BOSS-SPRITES.md section 5): each paid run quoted to the owner and approved first; only our own pictures
+as references; no game, server or artist name in a prompt. AI-generated parts are not protected by copyright; our hand
+changes are (US Copyright Office, January 2025): keep the working files.
+
+1. concept-1.png
+   Tool: Figma Weave (owner's Starter plan), model Nano Banana Pro (fal-ai/nano-banana-pro/edit, a Weave "Verified"
+   model: no training on our content), 2026-10-07, 2K, 16:9, no reference images, seed not set.
+   Cost: 11 Weave credits (owner approved 2026-10-07).
+   Terms: Weave's terms of service (30 Jul 2026): "you are the owner of all Output"; similar output may be generated
+   for other users.
+   The owner picked concept-1 as Antirra's design for the pixel drafts (2026-10-07).
+   Prompt:
+   Character design turnaround sheet for an original 2D fantasy game boss. A tall, gaunt undead priestess (a lich) who
+   has turned herself partly into a hyena: her head is a bleached hyena skull with a long snout and small pale teal
+   lights glowing in the eye sockets; a ragged, shaggy ash-grey mane grows from the back of the skull and falls over
+   her shoulders and spine; a hunched, forward-leaning posture like a stalking hyena; long skeletal bone-white arms with
+   clawed fingers; tattered, layered ritual robes in deep oxblood red, torn at the hem; worn bronze clasps and a bronze
+   collar; small parchment almanac pages hang from her belt on thin chains; in one hand a tall bone-and-bronze staff
+   crowned by a small round hand mirror whose glass shows a pale teal half moon. Show the same character four times in
+   a row, full body, standing on the same ground line: front view, three-quarter view, side view facing right, back
+   view. Consistent proportions and details in every view. Lighting from the upper left, clear readable silhouette,
+   crisp edges, limited palette: oxblood red, bone ivory, ash grey, worn bronze, pale moon teal glow. Plain flat dark
+   grey background, no text, no labels, no frame, no border, no logo.

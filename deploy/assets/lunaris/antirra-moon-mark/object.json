@@ -1,0 +1,8 @@
+{
+  "kind": "effect",
+  "id": 1000,
+  "size": 32,
+  "frames": { "durations": [250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250], "loop": "once" },
+  "flags": { "light": { "level": 2, "color": 143 } },
+  "note": "Antirra Grayhound's Moon's Mark: the sigil fills from a crescent to a full moon over the fight's 3-second warning (frames drawn by make.php; a draft of 2026-10-07, for the owner's approval with Antirra's finished sprite)"
+}
