@@ -1,7 +1,8 @@
 # Upstream report: cancelling a game login while it connects freezes OTClient (for the owner to post)
 
-Written 2026-10-05 by the client chat (deep check of the Lunaris Client, `deploy/CLIENT-DEEP-DIVE.md` part C). **Not
-posted:** the owner posts it if they want to (GitHub, as an issue on https://github.com/opentibiabr/otclient/issues).
+Written 2026-10-05 by the client chat (deep check of the Lunaris Client, `deploy/CLIENT-DEEP-DIVE.md` part C). ~~**Not
+posted:** the owner posts it if they want to (GitHub, as an issue on https://github.com/opentibiabr/otclient/issues).~~
+Posted: see below.
 Checked against OTClient `main` on 2026-10-05: `Connection::connect` still captures `this`
 (`src/framework/net/connection.cpp`, the same lines as in release 4.1). Our fix: `deploy/ltc/cxx/c8-connect-lifetime.diff`
 (PATCHES "Lunaris Client"); our test: `deploy/ltc/feasibility/deep-run.ps1 -Part cancel` (`deep_test/deep_cancel.lua`).
@@ -11,6 +12,9 @@ Checked against OTClient `main` on 2026-10-05: `Connection::connect` still captu
 exe by `deploy/ltc/cxx/c10-protocol-reconnect-closes.diff`: `Protocol::connect` replaces its connection without
 closing it, and `Connection::onConnect` has no check that the connection was closed meanwhile (a connect that
 completes after a close reaches `set_option` on a closed socket, which throws inside the network poll).
+
+**Posted (2026-10-07, client chat 2, with the owner's yes):** https://github.com/opentibiabr/otclient/issues/1842,
+from the owner's GitHub account (the bug form: Priority High, Area Source, OS Windows).
 
 Everything below the line is the text to paste. Title:
 

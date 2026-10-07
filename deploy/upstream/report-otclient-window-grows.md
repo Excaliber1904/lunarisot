@@ -1,7 +1,8 @@
 # Upstream report: on Windows the window comes back 1 px larger at every start (for the owner to post)
 
 Written 2026-10-06 by the client chat (deep check of the Lunaris Client, `deploy/CLIENT-DEEP-DIVE.md` part C, finding
-16). **Not posted:** the owner posts it if they want to (GitHub, an issue on https://github.com/opentibiabr/otclient/issues).
+16). ~~**Not posted:** the owner posts it if they want to (GitHub, an issue on https://github.com/opentibiabr/otclient/issues).~~
+Posted: see below.
 Checked against OTClient `main` on 2026-10-06: `WIN32Window::getClientRect` in `src/framework/platform/win32window.cpp`
 is unchanged. ~~Not fixed in our exe yet (D65: C++ only where truly necessary; low): the one-line fix below goes in with
 the next C++ change to the client (LAUNCH-PLAN, Phase 4).~~
@@ -13,6 +14,9 @@ after maximize and restore, 1269 x 766; ours at 1264 x 761 every time. Still in 
 same `getClientRect`). Also seen there, not in this report: `getWindowRect`'s own branch makes the same conversion
 (nothing calls it), and `resize()` takes `getClientRect().topLeft()`, which is always 0,0 (client coordinates), so a
 `resize` alone moves the window's inside to the screen's corner (`startup.lua` hides it: it calls `move` after).
+
+**Posted (2026-10-07, client chat 2, with the owner's yes):** https://github.com/opentibiabr/otclient/issues/1841,
+from the owner's GitHub account (the bug form: Priority Low, Area Source, OS Windows).
 
 Everything below the line is the text to paste. Title:
 

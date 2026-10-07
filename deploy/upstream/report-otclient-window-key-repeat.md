@@ -1,12 +1,16 @@
 # Upstream report: a held Enter cancels the login it starts (for the owner to post)
 
 Written 2026-10-06 by the client chat (deep check of the Lunaris Client, `deploy/CLIENT-DEEP-DIVE.md` part C, finding
-18). **Not posted:** the owner posts it if they want to (GitHub, an issue on https://github.com/opentibiabr/otclient/issues).
+18). ~~**Not posted:** the owner posts it if they want to (GitHub, an issue on https://github.com/opentibiabr/otclient/issues).~~
+Posted: see below.
 Checked against OTClient `main` on 2026-10-06: `UIWindow:onKeyPress` in `modules/corelib/ui/uiwindow.lua` is unchanged.
 Our fix: `deploy/ltc/fixes/window-key-repeat.diff` (PATCHES "Lunaris Client").
 
 **State (2026-10-07, client chat 2):** fixed in our client since c42d89c7. Still in OTClient's `main` on 2026-10-07
 (the same `UIWindow:onKeyPress`, with no check for a held key's repeats).
+
+**Posted (2026-10-07, client chat 2, with the owner's yes):** https://github.com/opentibiabr/otclient/issues/1844,
+from the owner's GitHub account (the bug form: Priority Medium, Area Data, OS Windows).
 
 Everything below the line is the text to paste. Title:
 
