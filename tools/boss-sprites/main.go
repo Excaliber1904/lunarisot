@@ -21,7 +21,7 @@
 //	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
 //	diff     <appearances a> <appearances b>
 //	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
-//	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-color 040404] [-palette <png>]
+//	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-offset -1] [-color 040404] [-palette <png>]
 //	art check <frames folder>
 //	art quality [-frames <folder>[,<folder>...]] [-outfits <id>[,<id>...]] [-assets client\assets] [-csv <file>]
 package main
@@ -386,6 +386,7 @@ func main() {
 		out := fs.String("out", "", "output PNG")
 		k := fs.Float64("k", 0.7, "lean: pixels left per pixel of height (0.7 player-sized figures, about 0.45 tall ones)")
 		baseRow := fs.Int("base", -1, "lean: the feet's row (-1 = the lowest drawn row)")
+		offset := fs.Int("offset", -1, "lean: the sub-pixel offset 0-7 (4 = the centre; -1 = the least ragged silhouette)")
 		col := fs.String("color", "040404", "outline: the colour")
 		palPath := fs.String("palette", "", "palette: a picture whose colours are the palette")
 		parse(fs, args[1:])
@@ -396,9 +397,11 @@ func main() {
 		var res *image.NRGBA
 		switch sub {
 		case "lean":
-			if res, err = lean(src, *k, *baseRow); err != nil {
+			var used int
+			if res, used, err = leanOffset(src, *k, *baseRow, *offset); err != nil {
 				die("%v", err)
 			}
+			fmt.Printf("lean k %.2f at sub-pixel offset %d\n", *k, used)
 		case "outline":
 			res = outlineImg(src, parseColor(*col))
 		case "palette":

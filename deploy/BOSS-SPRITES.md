@@ -28,7 +28,8 @@ classification and light; S2 uses it for the Phase Regalia) and spell effects.
   - tall figures (39-62 pixels: the lich, the vampire lords, Sir Leonard) mostly lean k 0.35-0.5 and are wider (23-40
     pixels); a few lean more (the werelion up to 0.84). A k of 0.7 makes a tall figure look like a falling plank.
     Antirra starts at `-k 0.45`, then each direction is judged by eye beside real bosses.
-  - Draw upright, lean, then clean up.
+  - Draw upright, lean, then clean up. The lean shears at 8x through an edge-aware scaler (S1d, `art lean`); never
+    shift finished pixel rows (lesson L42, section 8).
 - **Outline:** 1 pixel, near-black (no channel above 40) around the outside. It may be tinted dark on parts, as
   Bloodback's dark red.
 - **Light:** from the top left; `art check` warns when the bottom-right half is brighter.
@@ -211,11 +212,11 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   the catalog edits, a build-install-rebuild-uninstall round trip back to the original bytes, every refusal and
   rollback above (with real write failures part-way, from read-only files), the source checks, and `art check`'s
   outfit checks (`art_test.go`, S1b), and the quality measures (`art_quality_test.go`, S1d). Run them after any change
-  to the tool (54 tests on 2026-10-07, 60 since S1d).
+  to the tool (54 tests on 2026-10-07, 62 since S1d's quality check and clean lean).
 - **Its mutation check:** `tools\php\php.exe tools\boss-sprites\mutation-check.php` breaks each safety check on
   purpose, one at a time, in a temp copy, and its test must then fail (46 of 46 on 2026-10-07, then 50 of 50 with the
-  art check's four (S1b), then 63 of 63 with the quality measures (S1d); five tests passed for the wrong reason before
-  they were tightened). Run it after changing a check or its test.
+  art check's four (S1b), then 67 of 67 with the quality measures and the clean lean (S1d); five tests passed for the
+  wrong reason before they were tightened). Run it after changing a check or its test.
 - **Build folders** carry `boss-sprites-build.txt`; `build` replaces an existing `-out` only if it holds that marker
   and nothing its manifest does not list, and never when `-out` is the client folder, inside it or around it, under
   any spelling (junctions included).

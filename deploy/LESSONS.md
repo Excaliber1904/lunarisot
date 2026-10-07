@@ -84,6 +84,7 @@ Template:
 | L39 | 2026-10-07 | NPC lib, quests | A djinn's refusal still opened the talk: the NPC lib's greet ignores the callback's answer | Override that handler's greet; test lines sent at once after a refusal; memory | Closed (sweep: 19 upstream NPCs, finding (75)) |
 | L40 | 2026-10-07 | N3 dialogue, quests | An N3 topic's question stayed open and answered the quest's "yes" | Reset the keyword handler in the message callback; test topic then quest; memory | Closed (sweep: 2 of 6 N3 NPCs, both fixed; 30 upstream NPCs, finding (76)) |
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
+| L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit) |
 
 ## The lessons
 
@@ -880,3 +881,36 @@ Template:
   an added `addKeyword({` line without `callback =` in an NPC file.
 - **Sweep:** every `addKeyword` line this batch added or changed outside the N3 blocks (`git diff`): all whole-word,
   except Brewster's upstream "yes" to his stake question (only its text changed; the question comes right before it).
+
+### L42: Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump (2026-10-07, boss art)
+
+- **What happened:** the owner found Antirra Grayhound's outline "more pixelated" than the game's own sprites (S1b's set,
+  84e1bd89, after two art reviews). S1d measured her against 51 of CipSoft's outlined, drawn bosses
+  (`deploy/content-research/S1-boss-research.md` section 10): her front and back were outside their range on five
+  silhouette measures (the front's zigzag 17.2%, theirs 0.8-8.2%). The upright PixelLab drafts had been inside it (the
+  front 9.8%, the lich's front 10.0%). Two steps of our own `make_frames.php` did it:
+  - the lean shifted finished pixel rows by round(k * height): every straight line broke into uneven steps (the front's
+    zigzag 9.8 to 12.5, the back's 8.0 to 17.9, the staff a stepped dashed line);
+  - near-black added outside every light edge pixel then wrapped each new bump (the front 12.5 to 18.1).
+- **Why it got through:**
+  - no check of that kind: `art check` measured each frame's outline share, light, base, mass and walk steps, and all
+    passed; both art reviews judged size, footprint and consistency at 2x;
+  - a wrong idea of how pixel art behaves: shearing finished pixels was the pipeline's documented method (S1's research
+    section 3: "draw upright, lean, then clean up"; the tool's `art lean`).
+- **Fixed:**
+  - 77b8b625: `art quality` and its check in `art check` (seven measures per direction against the 95th percentile of
+    CipSoft's drawn bosses; two or more over is a warning; her S1b set gets five);
+  - the commit of this lesson: `art lean` shears at 8x through an edge-aware scaler (EPX) and samples back at each
+    pixel's centre (on 16 drawn shapes: 28.8 against 338.8 for shifting rows, never rougher; mutation check 67 of 67);
+  - her frames: `make_frames.php` version 3 (the clean slant, the outline inside, the brief's four tones, the bone lit by
+    where it faces, hair locks, hand-painted faces), S1d's art commit.
+- **Prevention:**
+  - the check (the strongest kind): a direction rougher than 95% of CipSoft's drawn bosses on two or more measures warns;
+  - the tool cannot do it the old way any more: its lean is the clean slant;
+  - `deploy/BOSS-SPRITES.md` section 8, the route for the next boss; memory boss-sprites-pipeline.
+- **Sweep:** every place we transform finished pixel art:
+  - the tool's `art lean` (fixed here); `render` and the card scale by whole numbers only (safe);
+  - Antirra's Moon's Mark is drawn directly by its `make.php`, without a lean (safe; measured clean);
+  - S2's Phase Regalia items are 32 x 32 objects without a lean, but `art check`'s outfit and quality checks read only
+    outfit frames (`idle-`/`walk-` names): an item's frames are not measured. Recorded for S2 (tracker).
+

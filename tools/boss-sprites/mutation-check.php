@@ -109,6 +109,11 @@ $M = [
   ['the limits as measured from CipSoft', 'art_quality.go', '{"zigzag", 11, func(q quality) float64 { return q.zigzag },', '{"zigzag", 12, func(q quality) float64 { return q.zigzag },', 'TestQualityLimits'],
   ['a limit is passed only above it', 'art_quality.go', 'if v := l.value(q); v > l.limit {', 'if v := l.value(q); v >= l.limit {', 'TestQualityLimits'],
   ['art check reports the quality', 'art.go', 'ql, qw := qualityChecks(imgs)', 'ql, qw := []string(nil), 0', 'TestCheckFramesReportsQuality'],
+  // art lean: sheared at 8x through an edge-aware scaler, never by shifting finished rows (S1d, lesson L42)
+  ['lean scales up with EPX, not a plain 8x', 'art.go', "\to := make([]uint32, 4*w*h)\n\tat := func(x, y int) uint32 {", "\to := make([]uint32, 4*w*h)\n\tfor i := range o {\n\t\to[i] = g[(i/(2*w)/2)*w+(i%(2*w))/2]\n\t}\n\tif len(o) > 0 {\n\t\treturn o\n\t}\n\tat := func(x, y int) uint32 {", 'TestLeanCleanerThanShiftingRows'],
+  ['lean picks the least ragged offset', 'art.go', 'for _, off := range []int{4, 3, 5, 2, 6, 1, 7, 0} {', 'for _, off := range []int{4} {', 'TestLeanCleanerThanShiftingRows'],
+  ['lean refuses a drawing leaving the canvas', 'art.go', 'if nx := float64(x) - s; g[y*w+x] != 0 && (nx < 0 || nx > float64(w-1)) {', 'if nx := float64(x) - s; false && g[y*w+x] != 0 && (nx < 0 || nx > float64(w-1)) {', 'TestLeanOffsetAndCanvas'],
+  ['lean uses an asked offset', 'art.go', 'return sample(offset % 8), offset % 8, nil', 'return sample(4), 4, nil', 'TestLeanOffsetAndCanvas'],
 ];
 
 $bad = 0;

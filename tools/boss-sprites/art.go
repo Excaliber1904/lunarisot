@@ -3,7 +3,8 @@ package main
 // Art helpers for turning drafts into frames that follow the measured rules of real bosses
 // (deploy/content-research/S1-boss-research.md sections 2-3):
 //   lean     Tibia's projection: an upright drawing sheared up-left, x' = x - k * (height above the base row),
-//            k 0.7 (about 35 degrees, as the citizen, necromancer and werelion sprites measure)
+//            k 0.7 (about 35 degrees, as the citizen, necromancer and werelion sprites measure; tall bosses 0.35-0.5),
+//            sheared at 8x by an edge-aware scaler and sampled back (S1d), never by shifting finished pixel rows
 //   outline  CipSoft's 1-pixel outline around the outside of the shape (near-black by default)
 //   palette  every drawn pixel to the nearest colour of a palette picture (a locked palette for every frame)
 //   check    a frame folder against the rules: size, pixel kinds, colours, outline, light, lean, size drift, and
@@ -21,34 +22,108 @@ import (
 	"strings"
 )
 
+// lean: Tibia's projection, the upright drawing sheared up-left, x' = x - k * (base row - y). S1d (2026-10-07): the
+// drawing is scaled up 8x with an edge-aware pixel-art scaler (EPX three times), sheared at that resolution and sampled
+// back at each pixel's centre (the RotSprite method, used to rotate pixel art), so lines along the slant step evenly.
+// The lean before it shifted finished pixel rows by round(k * height): it doubled Antirra's ragged edge (lesson L42).
 func lean(src *image.NRGBA, k float64, baseRow int) (*image.NRGBA, error) {
+	out, _, err := leanOffset(src, k, baseRow, -1)
+	return out, err
+}
+
+// epx2: EPX / Scale2x of a grid of colours (0 = empty): a corner of a pixel takes its two neighbours' colour where they
+// agree and the other two differ, so a diagonal edge comes out smooth and a straight one unchanged
+func epx2(g []uint32, w, h int) []uint32 {
+	o := make([]uint32, 4*w*h)
+	at := func(x, y int) uint32 {
+		if x < 0 || y < 0 || x >= w || y >= h {
+			return 0
+		}
+		return g[y*w+x]
+	}
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			p, a, b, c, d := at(x, y), at(x, y-1), at(x+1, y), at(x-1, y), at(x, y+1)
+			e0, e1, e2, e3 := p, p, p, p
+			if c == a && c != d && a != b {
+				e0 = a
+			}
+			if a == b && a != c && b != d {
+				e1 = b
+			}
+			if d == c && d != b && c != a {
+				e2 = c
+			}
+			if b == d && b != a && d != c {
+				e3 = d
+			}
+			o[(2*y)*2*w+2*x], o[(2*y)*2*w+2*x+1], o[(2*y+1)*2*w+2*x], o[(2*y+1)*2*w+2*x+1] = e0, e1, e2, e3
+		}
+	}
+	return o
+}
+
+// leanOffset: the lean sampling sub-column offset (0-7 of the 8x picture; 4 = the centre), or with offset -1 the
+// offset whose silhouette is the least ragged (zigzag + spike tips + notches, art_quality.go); returns the offset used
+func leanOffset(src *image.NRGBA, k float64, baseRow, offset int) (*image.NRGBA, int, error) {
 	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	g := make([]uint32, w*h)
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			if c := src.NRGBAAt(b.Min.X+x, b.Min.Y+y); c.A >= 128 {
+				g[y*w+x] = 0xff000000 | uint32(c.R)<<16 | uint32(c.G)<<8 | uint32(c.B)
+			}
+		}
+	}
 	if baseRow < 0 {
-		for y := b.Dy() - 1; y >= 0 && baseRow < 0; y-- {
-			for x := 0; x < b.Dx(); x++ {
-				if src.NRGBAAt(x, y).A != 0 {
+		for y := h - 1; y >= 0 && baseRow < 0; y-- {
+			for x := 0; x < w; x++ {
+				if g[y*w+x] != 0 {
 					baseRow = y
 					break
 				}
 			}
 		}
 	}
-	out := image.NewNRGBA(b)
-	for y := 0; y < b.Dy(); y++ {
-		shift := int(math.Round(k * float64(baseRow-y)))
-		for x := 0; x < b.Dx(); x++ {
-			c := src.NRGBAAt(x, y)
-			if c.A == 0 {
-				continue
+	for y := 0; y < h; y++ {
+		s := k * float64(baseRow-y)
+		for x := 0; x < w; x++ {
+			if nx := float64(x) - s; g[y*w+x] != 0 && (nx < 0 || nx > float64(w-1)) {
+				return nil, 0, fmt.Errorf("row %d leaves the canvas after the lean (shift %.1f): move the drawing right first", y, s)
 			}
-			nx := x - shift
-			if nx < 0 || nx >= b.Dx() {
-				return nil, fmt.Errorf("row %d leaves the canvas after the lean (shift %d): move the drawing right first", y, shift)
-			}
-			out.SetNRGBA(nx, y, c)
 		}
 	}
-	return out, nil
+	big := epx2(epx2(epx2(g, w, h), 2*w, 2*h), 4*w, 4*h)
+	sample := func(off int) *image.NRGBA {
+		out := image.NewNRGBA(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			s := k * float64(baseRow-y)
+			row := big[(y*8+4)*8*w : (y*8+5)*8*w]
+			for x := 0; x < w; x++ {
+				X := int(math.Floor((float64(x)+0.5+s)*8 - 4 + float64(off)))
+				if X < 0 || X >= 8*w || row[X] == 0 {
+					continue
+				}
+				v := row[X]
+				out.SetNRGBA(x, y, color.NRGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255})
+			}
+		}
+		return out
+	}
+	if offset >= 0 {
+		return sample(offset % 8), offset % 8, nil
+	}
+	var best *image.NRGBA
+	bestOff, bestScore := 4, math.MaxFloat64
+	for _, off := range []int{4, 3, 5, 2, 6, 1, 7, 0} { // ties keep the one nearest the centre
+		out := sample(off)
+		q := qualityOf(out)
+		if sc := q.zigzag + q.tips + q.notches; sc < bestScore {
+			best, bestOff, bestScore = out, off, sc
+		}
+	}
+	return best, bestOff, nil
 }
 
 func outlineImg(src *image.NRGBA, c color.NRGBA) *image.NRGBA {
