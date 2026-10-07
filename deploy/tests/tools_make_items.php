@@ -5,9 +5,10 @@
 //   cells name them (m2 = between M3 and M2); step 1 never snaps a draft's pixel to one, so steps 1-5 give the same
 //   pictures as before;
 // - blendTone mixes only the two tones around a value, through the in-between tone where there is one;
-// - ball, cyl, bend and folds leave the emblem as drawn and never draw near-black; bend and folds never draw a new
-//   near-white pixel (luma above 200); bend lights a span's left third and darkens its right end; shade's half step
-//   reaches an in-between tone, or a whole step down where the material has none.
+// - ball, cyl, bend, folds and seam leave the emblem as drawn and never draw near-black; bend and folds never draw a
+//   new near-white pixel (luma above 200); bend lights a span's left third and darkens its right end, and with a
+//   lightest cell lights nothing past it; seam weaves meridian's halves across their line; shade's half step reaches an
+//   in-between tone, or a whole step down where the material has none.
 //   tools\php\php.exe deploy\tests\tools_make_items.php        (deploy\tests\tools-suite.ps1 runs it)
 declare(strict_types=1);
 $R = dirname(__DIR__, 2);
@@ -98,8 +99,8 @@ $cmp = function (array $a, array $b, callable $what): bool {
 	}
 	return true;
 };
-foreach (['ball 16 15 9 M 1 6 1', 'cyl 0 0 31 31 M 1 6 1', 'bend 0 0 31 31 M 1 1', 'bend 0 0 31 31 G 1 1', 'folds 6 9 25 20 M 3',
-		'folds 6 9 25 20 G 2'] as $op) {
+foreach (['ball 16 15 9 M 1 6 1', 'cyl 0 0 31 31 M 1 6 1', 'bend 0 0 31 31 M 1 1', 'bend 0 0 31 31 G 1 1',
+		'folds 6 9 25 20 M 3', 'folds 6 9 25 20 G 2'] as $op) {
 	[$after] = $run("emblem 12 10\n$op\n");
 	$check($cmp($base, $after, fn($x, $y, $c, $n) => !$inBox($x, $y) || $n === $c), "$op leaves the emblem as drawn");
 	// without the emblem: its edge would split the plate's rows into short spans, where the dark column is lit
@@ -134,6 +135,49 @@ for ($x = 7; $x <= 24; $x++) {
 	$x <= 11 ? $left[] = $d : ($x >= 21 ? $right[] = $d : null);
 }
 $check(array_sum($left) > 0 && array_sum($right) < 0, 'bend lights a span\'s left third and darkens its right end');
+// meridian's split: a made-up plate, its left half lit gold (L f0d68a), its right half night blue (M 24346f), the
+// meridian emblem across the middle. seam: on even rows the shadow takes the lit pixel at the line (a step lighter than
+// its own), on odd rows the lit takes the shadow's (a step darker); the lit pixel before the line a step darker, the
+// shadow one after it a step lighter; the emblem as drawn; no near-black
+$split = [];
+for ($y = 4; $y <= 26; $y++) {
+	for ($x = 4; $x <= 27; $x++) {
+		$split[$y][$x] = ($y === 4 || $y === 26 || $x === 4 || $x === 27) ? OUTLINE : ($x <= 15 ? 0xf0d68a : 0x24346f);
+	}
+}
+$runM = function (string $ops) use ($split, $mpal, $tmp): array {
+	file_put_contents("$tmp/hand.txt", $ops);
+	$em = null;
+	return handFinish($split, "$tmp/hand.txt", $mpal, 'meridian', $em);
+};
+$sBase = $runM("emblem 12 12\n");
+$sAfter = $runM("emblem 12 12\nseam 0 0 31 31 L M\n");
+$weave = $edges = true;
+foreach ([6, 7, 8, 9, 22, 23, 24, 25] as $y) { // rows clear of the emblem (12-18)
+	$even = $y % 2 === 0;
+	$weave = $weave && ($even ? $mpal->mat($sAfter[$y][15]) === 'M' && $mpal->mat($sAfter[$y][16]) === 'M'
+		: $mpal->mat($sAfter[$y][15]) === 'L' && $mpal->mat($sAfter[$y][16]) === 'L');
+	$edges = $edges && $mpal->of[$sAfter[$y][14]][1] < $mpal->of[0xf0d68a][1]
+		&& $mpal->of[$sAfter[$y][17]][1] > $mpal->of[0x24346f][1];
+}
+$check($weave, 'seam: the halves weave across the line, a pixel each way on alternate rows');
+$check($edges, 'seam: the lit pixel before the line darker, the shadow pixel after it lighter');
+$check($cmp($sBase, $sAfter, fn($x, $y, $c, $n) => !($x >= 12 && $y >= 12 && $x < 19 && $y < 19) || $n === $c)
+	&& $cmp($split, $runM("seam 0 0 31 31 L M\n"), fn($x, $y, $c, $n) => nearBlack($c) || !nearBlack($n)),
+	'seam leaves the emblem as drawn and draws no near-black');
+// bend's lightest cell: L lit no further than L3 (pale gold), a pixel already lighter not lit further
+$capped = [];
+for ($y = 2; $y <= 12; $y++) {
+	for ($x = 2; $x <= 13; $x++) {
+		$capped[$y][$x] = ($y === 2 || $y === 12 || $x === 2 || $x === 13) ? OUTLINE : ($x === 5 ? 0xfff2c4 : 0xd9b45a);
+	}
+}
+file_put_contents("$tmp/hand.txt", "bend 0 0 31 31 L 1 1 L3\n");
+$e = null;
+$bent = handFinish($capped, "$tmp/hand.txt", $mpal, 'meridian', $e);
+$cap = $mpal->of[0xf0d68a][1];
+$check($cmp($capped, $bent, fn($x, $y, $c, $n) => nearBlack($c) || $mpal->of[$n][1] <= max($cap, $mpal->of[$c][1]))
+	&& $bent !== $capped, 'bend with a lightest cell: nothing lit past it, a lighter pixel not lit further');
 // shade's half step
 $one = [0 => [0 => 0x5a70b8, 1 => 0x31458c]];
 file_put_contents("$tmp/hand.txt", "shade 0 0 1 0 0.5 M\n");

@@ -2,15 +2,21 @@
 # symmetric already (the middle column 15). The meridian emblem on the belt at
 # the front, its split on the trousers'; rim light on both halves.
 emblem 12 1
+# the owner's rework (2026-10-07; of two versions the owner chose the one in the set's own colours; its notes below),
+# first: the lit half's cream to mid gold and its second tone to pale gold, before the light shapes it (bend lifts it
+# to pale gold at most; the rim light puts cream on its lit edges)
+recolor 0 0 15 31 L1 l3
+recolor 0 0 15 31 L2 L3
 # the detail pass (2026-10-07, the owner: "Yes, go ahead"): the light of upright cylinders over the drawn tones (bend),
 # so each part reads round and its tones blend through the in-between tones, as CipSoft's pieces do
-bend 0 0 31 31 L 1 1
+bend 0 0 31 31 L 1 1 L3
 bend 0 0 31 31 M 1 1
-# the lit half's white-gold shaded down from its top left with the new golds (the owner, 2026-10-07: tones "for
-# meridian's lit half"): a half step lower from the chest, a whole step at the hem, and beside the split a half step
-# more
-shade 0 12 15 20 0.5 L
-shade 0 21 15 31 1 L
-shade 12 6 15 31 0.5 L
+# the owner's rework (2026-10-07: "Less white on the lit half, A softer split, More detail, Add a bit more color and
+# texture"): the lit half a half step darker below the waist; the halves meeting in a short blend (seam)
+shade 0 20 15 31 0.5 L
+seam 0 0 31 31 L M
+# the hakama's pleats: folds down both legs from below the belt
+folds 5 8 13 28 L 2
+folds 17 8 27 28 M 2
 rim L 1 1
 rim M 1 1

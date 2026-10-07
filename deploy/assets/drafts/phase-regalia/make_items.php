@@ -187,7 +187,8 @@ final class Palette
 			foreach ($tones as $i => $hex) {
 				$c = hexToInt($hex);
 				if (isset($this->of[$c]) || !isset($this->ramps[$m][$i + 1])) {
-					throw new RuntimeException("MIDS $set $m $i: #$hex is a colour of the set already, or has no lighter step");
+					throw new RuntimeException("MIDS $set $m $i: #$hex is a colour of the set already, or has no lighter"
+						. ' step');
 				}
 				$this->mids[$m][$i] = $c;
 				$this->of[$c] = [$m, $i + 0.5];
@@ -550,12 +551,18 @@ function tidy(array $px, Palette $pal): array
 //                                     piece inside the box (from the outline or the air to the next) is one
 //                                     cylinder, brightest a third of the way in from its left, darkest at its right;
 //                                     only the material's pixels change (a gold bar on a plate leaves its light whole)
-//   bend <x0> <y0> <x1> <y1> <material> <amount> <blend>   the light of upright cylinders added to the drawn tones
-//                                     (cyl's spans and light): each pixel of the material up to <amount> steps lighter
-//                                     a third of the way in from its span's left, as much darker at its right end, by
-//                                     the in-between tones where the material has them; the drawing (its highlights,
-//                                     seams, details) stays, shifted, and no pixel turns near-white (luma above 200)
-//                                     that wasn't, nor near-black
+//   bend <x0> <y0> <x1> <y1> <material> <amount> <blend> [<lightest cell>]   the light of upright cylinders added to
+//                                     the drawn tones (cyl's spans and light): each pixel of the material up to
+//                                     <amount> steps lighter a third of the way in from its span's left, as much darker
+//                                     at its right end, by the in-between tones where the material has them; the
+//                                     drawing (its highlights, seams, details) stays, shifted, and no pixel turns
+//                                     near-white (luma above 200) that wasn't, nor near-black; with a lightest cell, no
+//                                     pixel is lit past it (one already lighter is not lit further)
+//   seam <x0> <y0> <x1> <y1> <lit> <shadow>   a split piece's halves (meridian's) meeting in a short blend: where a
+//                                     pixel of <lit> has one of <shadow> right after it in a row, the shadow takes the
+//                                     lit pixel's place on even rows (a step lighter than its own) and the lit takes
+//                                     the shadow's on odd rows (a step darker), so the line is a 1-px weave; the lit
+//                                     pixel before the line a step darker, the shadow pixel after it a step lighter
 //   folds <x0> <y0> <x1> <y1> <material> <every>   cloth falling in folds: inside the box, a fold every <every>
 //                                     columns (the first at x0 + 1), each a column of the material one step darker
 //                                     with the column to its left half a step lighter (the fold's lit side: the
@@ -590,7 +597,8 @@ function cell(string $cell, Palette $pal, string $where): int|null|false
 		throw new RuntimeException("$where: no colour '$cell' in this set");
 	}
 	if (ctype_lower($cell[0])) { // an in-between tone: the one just darker than step k
-		return $pal->mids[$m][count($ramp) - $k - 1] ?? throw new RuntimeException("$where: no in-between tone '$cell' in this set");
+		return $pal->mids[$m][count($ramp) - $k - 1]
+			?? throw new RuntimeException("$where: no in-between tone '$cell' in this set");
 	}
 	return $ramp[count($ramp) - $k];
 }
@@ -905,8 +913,8 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 				if (!isset($pal->ramps[$m]) || $every < 2) {
 					throw new RuntimeException("$where: folds needs a material of this set and a spacing of 2 or more");
 				}
-				$isM = fn($x, $y) => isset($px[$y][$x]) && !nearBlack($px[$y][$x]) && ($pal->of[$px[$y][$x]][0] ?? '') === $m
-					&& !$inEmblem($x, $y);
+				$isM = fn($x, $y) => isset($px[$y][$x]) && !nearBlack($px[$y][$x])
+					&& ($pal->of[$px[$y][$x]][0] ?? '') === $m && !$inEmblem($x, $y);
 				$o = $px;
 				for ($fx = $n(1) + 1, $k = 0; $fx <= $n(3); $fx += $every, $k++) {
 					for ($y = $n(2) + [0, 2, 1][$k % 3]; $y <= $n(4); $y++) {
@@ -923,12 +931,49 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 				}
 				$px = $o;
 				break;
+			case 'seam':
+				[$lm, $sm] = [$t[5] ?? '', $t[6] ?? ''];
+				if (!isset($pal->ramps[$lm], $pal->ramps[$sm]) || $lm === $sm) {
+					throw new RuntimeException("$where: seam needs two materials of this set");
+				}
+				$is = fn($x, $y, $mm) => isset($px[$y][$x]) && !nearBlack($px[$y][$x])
+					&& ($pal->of[$px[$y][$x]][0] ?? '') === $mm && !$inEmblem($x, $y);
+				$o = $px;
+				for ($y = $n(2); $y <= $n(4); $y++) {
+					for ($x = $n(1); $x < $n(3); $x++) {
+						if (!$is($x, $y, $lm) || !$is($x + 1, $y, $sm)) {
+							continue;
+						}
+						[$lp, $sp] = [$pal->of[$px[$y][$x]][1], $pal->of[$px[$y][$x + 1]][1]];
+						if ($y % 2 === 0) {
+							$o[$y][$x] = $pal->tone($sm, $sp + 1);
+						} else {
+							$o[$y][$x + 1] = $pal->tone($lm, $lp - 1);
+						}
+						if ($is($x - 1, $y, $lm)) {
+							$o[$y][$x - 1] = $pal->tone($lm, $pal->of[$px[$y][$x - 1]][1] - 1);
+						}
+						if ($is($x + 2, $y, $sm)) {
+							$o[$y][$x + 2] = $pal->tone($sm, $pal->of[$px[$y][$x + 2]][1] + 1);
+						}
+					}
+				}
+				$px = $o;
+				break;
 			case 'bend':
 				$m = $t[5] ?? '';
 				$amount = (float)($t[6] ?? 0);
 				$blend = (float)($t[7] ?? throw new RuntimeException("$where: bend needs its blend"));
 				if (!isset($pal->ramps[$m]) || $amount <= 0) {
 					throw new RuntimeException("$where: bend needs a material of this set and an amount above 0");
+				}
+				$cap = INF;
+				if (isset($t[8])) {
+					$capC = cell($t[8], $pal, $where);
+					if (!is_int($capC) || ($pal->of[$capC][0] ?? '') !== $m) {
+						throw new RuntimeException("$where: bend's lightest cell is a tone of $m");
+					}
+					$cap = $pal->of[$capC][1];
 				}
 				$nr = count($pal->ramps[$m]);
 				// the material's tones as positions (0 = the darkest step, an in-between tone at + 0.5), never near-black
@@ -961,6 +1006,7 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 							$nx = 2 * ($xx - $a + 0.5) / $w - 1;
 							$lit = -0.6 * $nx + 0.8 * sqrt(max(0.0, 1 - $nx * $nx));
 							$want = $pal->of[$c][1] + $amount * max(-1.0, min(1.0, ($lit - 0.4) / 0.6));
+							$want = min($want, max($cap, $pal->of[$c][1]));
 							$want = max($at[0], min($at[count($at) - 1], $want));
 							for ($j = 0; $j < count($at) - 1 && $at[$j + 1] <= $want; $j++) {
 							}
@@ -1018,7 +1064,8 @@ function handFinish(array $px, string $file, Palette $pal, string $set, ?array &
 }
 
 // --- the run
-function refine(string $piece, string $draft, int $until, ?array &$emblem = null, string $handDir = __DIR__ . '/hand'): array
+function refine(string $piece, string $draft, int $until, ?array &$emblem = null,
+	string $handDir = __DIR__ . '/hand'): array
 {
 	$cfg = PIECES[$piece];
 	$pal = new Palette($cfg['set']);
