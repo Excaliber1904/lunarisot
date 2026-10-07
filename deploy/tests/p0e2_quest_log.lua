@@ -57,7 +57,7 @@ end
 local SHOWS = {
 	{ "Factions", "The Marid and the Efreet - Djinn Greeting", 1, 'Melchior told you the word "Djanni\'hah"' },
 	{ "Factions", "The Marid and the Efreet - Marid Faction", 1, "You have joined the Marid." },
-	{ "Factions", "The Efreet and the Efreet - Efreet Faction", 1, "You have joined the Efreet." },
+	{ "Factions", "The Marid and the Efreet - Efreet Faction", 1, "You have joined the Efreet." }, -- (P0-C1, 8e3e4af1, fixed the name's upstream typo)
 	{ "Outfit and Addon Quests", "Shaman Addon: Staff", 2, "You have received the second shaman addon, the shamanic staff." },
 	{ "Outfit and Addon Quests", "Shaman Addon: Mask", 2, "You have received the first shaman addon, the shamanic mask." },
 	{ "Outfit and Addon Quests", "Assassin Addon: The Red Death", 1, nil },
