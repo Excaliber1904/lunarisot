@@ -1,6 +1,10 @@
 -- NPC-001: Angus' spectral stone step (topic 32) must hand out the spectral stone and set the storages.
 local ES = Storage.Quest.U7_6.ExplorerSociety
-local KEYS = { ES.TheSpectralStone, ES.QuestLine, ES.SpectralStone, ES.SpectralStoneDoor }
+-- (P0-D, 2026-10-07: the explorer's missions come one after another, so the step needs the ranks and missions before it;
+-- lib/quests/the_explorer_society.lua)
+local KEYS = { ES.TheSpectralStone, ES.QuestLine, ES.SpectralStone, ES.SpectralStoneDoor, ES.JoiningTheExplorers, ES.TheIceDelivery, ES.TheButterflyHunt,
+	ES.ThePlantCollection, ES.TheLizardUrn, ES.TheBonelordSecret, ES.TheOrcPowder, ES.TheElvenPoetry, ES.TheMemoryStone, ES.TheRuneWritings,
+	ES.TheEctoplasm, ES.TheSpectralDress }
 
 return function(t)
 	local npc = Npc("Angus")
@@ -14,6 +18,10 @@ return function(t)
 	end
 	local stones = t.player:getItemCount(4840)
 
+	for key, value in pairs({ JoiningTheExplorers = 5, TheIceDelivery = 8, TheButterflyHunt = 17, ThePlantCollection = 26, TheLizardUrn = 29,
+		TheBonelordSecret = 32, TheOrcPowder = 35, TheElvenPoetry = 38, TheMemoryStone = 41, TheRuneWritings = 44, TheEctoplasm = 47, TheSpectralDress = 50 }) do
+		t.player:setStorageValue(ES[key], value)
+	end
 	t.player:setStorageValue(ES.TheSpectralStone, 52)
 	t.player:setStorageValue(ES.QuestLine, 52)
 	t.player:setStorageValue(ES.SpectralStone, 1)

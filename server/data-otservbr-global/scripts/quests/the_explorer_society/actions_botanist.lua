@@ -1,21 +1,22 @@
+-- LunarisOT (P0-D): the botanist's container on the plant the mission asks for. The mission's own storage decides (the
+-- novice missions come in any order: lib/quests/the_explorer_society.lua); the questline is no longer checked or set here.
+local PLANTS = {
+	[3874] = { sample = 4868, from = 18, to = 19 }, -- jungle bells
+	[3885] = { sample = 4870, from = 21, to = 22 }, -- witches cauldron (TibiaWiki: 4870; 4869 is the rose sample)
+	[3878] = { sample = 4869, from = 24, to = 25 }, -- giant jungle rose
+}
+
 local explorerSocietyBotanist = Action()
 
 function explorerSocietyBotanist.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if target.itemid == 3874 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection) == 18 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine) == 18 then
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection, 19)
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine, 19)
+	if not target or not target:isItem() then
+		return true
+	end
+	local plant = PLANTS[target.itemid]
+	if plant and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection) == plant.from then
+		ExplorerSociety.advance(player, "ThePlantCollection", plant.to)
 		toPosition:sendMagicEffect(CONST_ME_MAGIC_BLUE)
-		item:transform(4868)
-	elseif target.itemid == 3885 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection) == 21 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine) == 21 then
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection, 22)
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine, 22)
-		toPosition:sendMagicEffect(CONST_ME_MAGIC_BLUE)
-		item:transform(4869)
-	elseif target.itemid == 3878 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection) == 24 and player:getStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine) == 24 then
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.ThePlantCollection, 25)
-		player:setStorageValue(Storage.Quest.U7_6.ExplorerSociety.QuestLine, 25)
-		toPosition:sendMagicEffect(CONST_ME_MAGIC_BLUE)
-		item:transform(4870)
+		item:transform(plant.sample)
 	elseif target.itemid == 5658 and target.uid == 3152 and player:getStorageValue(Storage.Quest.U7_8.DruidOutfits.GriffinclawFlower) ~= 1 then --Mission-independent function that uses the same item
 		toPosition:sendMagicEffect(CONST_ME_MAGIC_RED)
 		item:transform(5937)

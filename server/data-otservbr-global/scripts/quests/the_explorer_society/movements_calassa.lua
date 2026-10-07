@@ -7,7 +7,8 @@ function calassa.onStepIn(creature, item, position, fromPosition)
 	end
 
 	local headItem = player:getSlotItem(CONST_SLOT_HEAD)
-	if headItem and table.contains({ 5460, 11585, 13995 }, headItem.itemid) then
+	-- LunarisOT (P0-D): both depth galea ids (TibiaWiki: 13995, 14258)
+	if headItem and table.contains({ 5460, 11585, 13995, 14258 }, headItem.itemid) then
 		player:teleportTo(Position(31914, 32713, 12))
 		player:getPosition():sendMagicEffect(CONST_ME_WATERSPLASH)
 		player:getPosition():sendMagicEffect(CONST_ME_LOSEENERGY)

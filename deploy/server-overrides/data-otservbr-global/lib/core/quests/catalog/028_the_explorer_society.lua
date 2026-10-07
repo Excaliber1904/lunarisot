@@ -241,6 +241,20 @@ local quest = {
 				[3] = "Congratulations, you completed the remaining part of this mission!",
 			},
 		},
+		-- LunarisOT (P0-D): Lurik's Frozen Trench had no mission (TibiaWiki BR: the side missions are in the Quest Log);
+		-- the texts are ours, in CipSoft's plain style (no source quotes them); id 10387 was free
+		[18] = {
+			name = "The Frozen Trench",
+			storageId = Storage.Quest.U7_6.ExplorerSociety.TheFrozenTrench,
+			missionId = 10387,
+			startValue = 1,
+			endValue = 3,
+			states = {
+				[1] = "Lurik fears for an explorer who went down into the Frozen Trench and never came back. Ask Buddel for a passage to Tyrsung, find the Venorean hunters' ship on the southern coast and dive into the trench to look for him.",
+				[2] = "You found the explorer frozen in the ice of the trench. Report to Lurik in Svargrond.",
+				[3] = "You told Lurik about the frozen explorer and were granted the sea scout badge.",
+			},
+		},
 	},
 }
 

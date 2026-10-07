@@ -90,7 +90,8 @@ npcHandler:setMessage(MESSAGE_WALKAWAY, "Good bye.")
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {
-	{ itemName = "helmet of the deep", clientId = 5460, buy = 5000, sell = 5000 },
+	-- LunarisOT (P0-D): rented to relic hunters and above (TibiaWiki "Helmet of the Deep": "at least the Rank of a Relic Hunter")
+	{ itemName = "helmet of the deep", clientId = 5460, buy = 5000, sell = 5000, storageKey = Storage.Quest.U7_6.ExplorerSociety.QuestLine, storageValue = 35 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

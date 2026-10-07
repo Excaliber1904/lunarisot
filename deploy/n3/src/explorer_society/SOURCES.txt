@@ -1,0 +1,12 @@
+Sources of this folder (P0-D The Explorer Society, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcripts, copied unchanged (only the Markdown line-end spaces removed), from
+github.com/s2ward/tibia (main, HEAD 8824eb38 on 2026-10-07):
+  data/npcs/text/Port_Hope/Angus.txt          -> Angus.txt      (blob 7ce140bd)
+  data/npcs/text/Svargrond/Lurik.txt          -> Lurik.txt      (blob 0a855d1a)
+  data/npcs/text/Liberty_Bay/Berenice.txt     -> Berenice.txt   (blob 71a8959c)
+  data/npcs/text/Kazordoon/Uzgod.txt          -> Uzgod.txt      (blob fef8ebbc)
+
+Lurik.txt starts with "layer: hi" in the source too (its first "P" is missing there); the build reads his greeting from his
+NPC file instead. Mortimer has no transcript there (nor on TibiaWiki): his three plain topics are Angus's lines, which
+name no base of their own.

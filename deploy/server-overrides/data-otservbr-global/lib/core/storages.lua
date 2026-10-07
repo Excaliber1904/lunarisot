@@ -612,6 +612,13 @@ Storage = {
 					Cyclops = 40665,
 					Hengis = 40666,
 				},
+				-- LunarisOT (P0-D): Lurik's Frozen Trench mission (1 taken, 2 the frozen human found, 3 reported); the
+				-- skull of Ratha and the giant smithhammer handed in (once per character, 250 gold each); Uzgod has his
+				-- family brooch back (1: the pickaxe is the player's to ask for)
+				TheFrozenTrench = 40669,
+				RathaReturned = 40670,
+				HammerReturned = 40671,
+				BroochReturned = 40672,
 			},
 			OldParchment = 40667,
 			WhisperMoss = 40668,

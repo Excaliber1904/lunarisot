@@ -118,6 +118,9 @@ npcConfig.shop = {
 	{ itemName = "lute", clientId = 2950, buy = 195 },
 	{ itemName = "lyre", clientId = 2949, buy = 120 },
 	{ itemName = "simple fanfare", clientId = 2954, buy = 150 },
+	-- LunarisOT (P0-D): a new copy for whoever took 'Songs of the Forest' from Hellgate and lost it (TibiaWiki "Elven Poetry
+	-- Book": 500 gold from Elvith; The Explorer Society's spoiler)
+	{ itemName = "elven poetry book", clientId = 4844, buy = 500, storageKey = Storage.Quest.U7_6.ExplorerSociety.TheElvenPoetry, storageValue = 37 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)

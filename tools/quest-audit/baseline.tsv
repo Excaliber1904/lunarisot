@@ -268,7 +268,6 @@ unhandled-map-id	aid=0 uid=1098 item=23741 @32852,32744,11	register: The Secret 
 unhandled-map-id	aid=0 uid=1099 item=23741 @32833,32759,11	register: The Secret Library Quest (P0-L1)	brass-shod chest (23741) at 32833,32759,11 on the main map has aid 0 / uid 1099: no script handles it
 unhandled-map-id	aid=0 uid=1100 item=27878 @32881,32819,11	register: The Secret Library Quest (P0-L1)	writing desk (27878) at 32881,32819,11 on the main map has aid 0 / uid 1100: no script handles it
 unhandled-map-id	aid=0 uid=1101 item=28828 @32013,32447,8	register: The First Dragon Quest (P1-F4)	? (28828) at 32013,32447,8 on the main map has aid 0 / uid 1101: no script handles it
-unhandled-map-id	aid=0 uid=15032 item=5406 @32358,31393,12	LAUNCH-PLAN Quests finding (4)	ocean floor (5406) at 32358,31393,12 on the main map has aid 0 / uid 15032: no script handles it
 unhandled-map-id	aid=0 uid=2003 item=8911 @33259,31061,13	LAUNCH-PLAN Quests finding (4)	lever (8911) at 33259,31061,13 on the main map has aid 0 / uid 2003: no script handles it
 unhandled-map-id	aid=0 uid=3015 item=599 @32665,32736,6	register: The Explorer Society Quest (P0-D)	strange carving (599) at 32665,32736,6 on the main map has aid 0 / uid 3015: no script handles it
 unhandled-map-id	aid=0 uid=3016 item=599 @32358,32807,6	register: The Explorer Society Quest (P0-D)	strange carving (599) at 32358,32807,6 on the main map has aid 0 / uid 3016: no script handles it

@@ -19,7 +19,7 @@ return function(t)
 	for _, key in ipairs(KEYS) do
 		saved[key] = t.player:getStorageValue(key)
 	end
-	local counts = { [4834] = t.player:getItemCount(4834), [173] = t.player:getItemCount(173), [4845] = t.player:getItemCount(4845) }
+	local counts = { [4834] = t.player:getItemCount(4834), [4846] = t.player:getItemCount(4846), [4845] = t.player:getItemCount(4845) }
 	local home = t.player:getPosition()
 	local chests = t.capture("data-otservbr-global/scripts/quests/the_explorer_society/actions_findings.lua")[1]
 
@@ -35,7 +35,8 @@ return function(t)
 	t.player:setStorageValue(ES.TheBonelordSecret, 30)
 	t.player:setStorageValue(14030, -1)
 	chests.onUse(t.player, { uid = 14030 }, home, nil, home, false)
-	t.check(t.player:getStorageValue(ES.TheBonelordSecret) == 31 and t.player:getItemCount(173) == counts[173] + 1, "parchment chest on its step: parchment found")
+	-- (P0-D: the wrinkled parchment is 4846, TibiaWiki; it was 173, a plain "parchment")
+	t.check(t.player:getStorageValue(ES.TheBonelordSecret) == 31 and t.player:getItemCount(4846) == counts[4846] + 1, "parchment chest on its step: the wrinkled parchment found")
 
 	-- the pickaxe hand-in at Angus
 	t.player:setStorageValue(ES.QuestLine, 40)
