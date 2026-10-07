@@ -94,7 +94,7 @@ e. **Route:** compare (1) AI drafts cleaned to pixel art by our scripts frame by
   (`deploy/quest-chats/S2-PHASE-REGALIA-ART.md`) reuses them right after this phase for 26 animated objects (armor
   and weapons): prove one throwaway item object as well, and **record the LunarisOT id ranges** in
   `deploy/BOSS-SPRITES.md` (objects, outfits, races; recommended for items 64000-64999, far above 15.11's last item id,
-  51,747).
+  51,747; *correction, S1, 2026-10-07: 51,950, counted in `appearances.dat`*).
 - Rules for AI runs (memory ai-art-weave): a quote and my OK before each paid run; only our own pictures as references
   (never CipSoft's, never another server's); never "Tibia" or an artist's name in a prompt; a `SOURCES.txt` beside the
   art (tool, model, date, prompt, terms).

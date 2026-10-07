@@ -73,6 +73,7 @@ Template:
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
 | L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
+| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests) |
 
 ## The lessons
 
@@ -560,3 +561,24 @@ Template:
   keys `<world>/<character>` (names the server allows start with a letter and have no ":"), and the wheel's preset
   names, kept as values under numbered tags with the prefix `n:` (`wheel_presets.lua`); only the Helper's preset names
   were typed text used as tags.
+
+### L31: Tests passed for the wrong reason (2026-10-07, tests and tooling)
+
+- **What happened:** the S1 pipeline's rollback test (`TestInstallRollsBack`, `tools/boss-sprites`) gave install a
+  folder where a file was expected. Install refused it at its first check, before any write, so the test passed while
+  nothing was ever rolled back. The uninstall-order test did the same, and three more passed through another check
+  than the one they named (a missing source caught by the race check, a wrong catalog name by the assets.json hash, a
+  file given as `-out` by an earlier read error). All were found before the first commit.
+- **Why it got through:** new code has no old version to run a test against (CLAUDE.md section 4's method), and each
+  test only asked "did it fail?", not "where?".
+- **Fixed:** 41b5e48a. The failures now happen part-way, after every check has passed (a read-only file makes the write
+  itself fail, or a test hook stops the run between two writes), and each test checks its own check's message.
+  `tools/boss-sprites/mutation-check.php` breaks each of the tool's 46 checks on purpose, one at a time, and its test
+  must then fail: 46 of 46.
+- **Prevention:** for new code, break each check on purpose once and see its test fail; keep the list of those breaks
+  with the tool and run it after any change to a check. A failure-path test makes the failure happen where it says it
+  does, and checks the message, not just "an error". Proposed for `deploy/QUALITY-STANDARDS.md`'s test methods (for
+  the rules' owner to decide).
+- **Sweep:** our other Go tests (the login server's, `deploy/login-server-overrides/src`, 10 files): none checks only
+  that an error happened (no `err == nil {` in them). Lua and PHP tests were not swept (another shape; left to the
+  review nights).

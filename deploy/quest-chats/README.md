@@ -37,6 +37,7 @@ is fine.
 | C2 | Map the Almanac's crypt (first custom map file) + screenshots | [C2-ALMANAC-MAP.md](C2-ALMANAC-MAP.md) | B | max | little | 8-12 h |
 | C3 | Build and test the Almanac | [C3-ALMANAC-BUILD.md](C3-ALMANAC-BUILD.md) | B | extra | heavy | 25-35 h |
 | S1 | The boss sprite pipeline (D-QC27) and Antirra Grayhound's look, research first (real bosses, other servers, the client's formats, the tools) | [S1-BOSS-SPRITES.md](S1-BOSS-SPRITES.md) | B | max | little | 12-20 h |
+| S1b | Antirra Grayhound's sprite: S1's phase 3 in a new chat (PixelLab), from the drafts to her card | [S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md) | B | extra | little | 6-10 h |
 | C4 | Build and test the Phase Regalia: 26 moon pieces (helmet, armor and legs per vocation, and every vocation's weapon types), their perks, and the drop, Antirra's rarest reward (plan `deploy/quests/phase-regalia.md`, approved, D84) | [C4-PHASE-REGALIA.md](C4-PHASE-REGALIA.md) | B | extra | medium | 20-30 h |
 | S2 | The Phase Regalia's 26 animated pictures in both clients and the server's item data (placeholders first, for C4; armor before weapons) | [S2-PHASE-REGALIA-ART.md](S2-PHASE-REGALIA-ART.md) | B | max | little | 30-40 h |
 | Lanes | The two quest lanes: one reusable kickoff per lane, each chat takes its lane's next batch | [LANES.md](LANES.md) | A | per batch | heavy | (the batches) |
@@ -301,9 +302,9 @@ the owner):
 | C1 | done | 2026-10-05: a9296121 (the design, approved by the owner) |
 | C2 | done | 2026-10-05: fb5b973d (the map, its tools and tests), the records and pictures after it |
 | C3 | done | 2026-10-05/06: 7a434848, 879b5a4d, b6ea95eb, d43db88a, 58836c84, 04b656e8, 8547cae6, e8bd0e8c, dbddddc7, 5c1ab393 (the quest built and tested in 10 steps; findings: the tracker row "Findings (C3 Almanac build chat)") |
-| S1 | todo (prompt written 2026-10-05; phase 2 gained the item objects for S2 the same day) | |
+| S1 | phases 1-2 done (2026-10-07: the research 19c27522; the pipeline `tools/boss-sprites` 41b5e48a with `deploy/BOSS-SPRITES.md`); phase 3, Antirra's sprite, in S1b ([S1B-ANTIRRA-SPRITE.md](S1B-ANTIRRA-SPRITE.md), started 2026-10-07) | 2026-10-07: 19c27522, 41b5e48a, 9ed5f8e0, cec11bbe |
 | C4 | todo: ready to start (plan approved by the owner 2026-10-06; prompt brought up to date the same day) | |
-| S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2) | |
+| S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start) | |
 | M1 | todo | |
 | X1 | todo | |
 | W1 stage A | todo | |
