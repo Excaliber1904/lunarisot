@@ -762,6 +762,14 @@ function L.checkForUpdates()
 	local installed, why = LunarisFeed.readInstalled(channel, trusted)
 	if installed then
 		installedPayload = installed.payload
+		-- map files this client's signed list doesn't name go before anything draws the map (client chat 3, 2026-10-07:
+		-- an older copy's, left by a zip unpacked over its folder; after check.lock, so a start that stopped here skips it)
+		local ok, dropped = pcall(LunarisFeed.dropUnlistedMapFiles, installed)
+		if not ok then
+			warn('the map files could not be checked: ' .. tostring(dropped))
+		elseif dropped > 0 then
+			log(string.format('%d map file(s) no signed list of this client names were removed (an older copy left them)', dropped))
+		end
 	else
 		log('no baseline (' .. tostring(why) .. '): every file is compared by its SHA-256')
 	end

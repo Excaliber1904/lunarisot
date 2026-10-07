@@ -12,6 +12,9 @@
 #   update     the same release with the right file: applied
 #   resume     a half-written staged file from a cut-off download: downloaded again, applied
 #   repair     Repair Files: a damaged and a missing file fetched from the feed and put back; a second run finds all right
+#   mapfile    a release that changes one minimap file (a new name): the new one fetched, the old one dropped
+#   stalemap   a minimap file no signed list names (a zip unpacked over an older folder), named to sort first: removed at
+#              the next start, every listed map file kept (client chat 3, 2026-10-07; the client takes the first by name)
 #   stall      a download that goes quiet: stopped after 20 s without progress and tried again; the update applies
 #   powercut   a journal left half-swapped (the client stopped mid-swap): finished at the next start, before anything
 #   lock       a start that stopped during the last check: this check is skipped once
@@ -285,6 +288,59 @@ try {
 		} finally {
 			Remove-Item $mod -Recurse -Force
 			foreach ($leftover in "$Client\repair-test.txt", "$Client\repair-test-result.txt") { if (Test-Path $leftover) { Remove-Item $leftover } }
+		}
+	}
+
+	if (Want 'mapfile') {
+		# a release that changes one minimap file (client chat 3, 2026-10-07; deploy/CLIENT-BETA-CHAT-PROMPT.md part E): a map
+		# file's name carries its SHA-256, so the new one comes under a new name; the updater fetches it and drops the old one
+		# (it drops what an earlier signed list put there). The new file is another part's real map file (a valid one: this
+		# test build then shows that part's picture there)
+		$cur = Get-InstalledSerial
+		$curPayload = Get-Payload (Get-Release)
+		if ([int64]$curPayload.serial -ne $cur) { throw "mapfile: the feed's release is not the client's (feed $($curPayload.serial), client $cur)" }
+		$mList = [IO.File]::ReadAllText("$Feed\lists\$($curPayload.lists.core.sha256).json") | ConvertFrom-Json
+		$maps = @($mList.files | Where-Object { $_.p -match '^data/things/\d+/minimap-.+-[0-9a-f]{64}\.bmp\.lzma$' })
+		# (the old path and the donor's values as plain text: the list's entries are changed below. A donor with other
+		# words than the old file, so a run on a client an earlier run changed still renames it)
+		$oldPath = [string]$maps[0].p
+		$oldHash = [string]$maps[0].h
+		$donor = @($maps | Where-Object { $_.h -ne $oldHash })[0]
+		$donorPath, $donorHash, $donorSize = [string]$donor.p, [string]$donor.h, [int64]$donor.s
+		$newPath = $oldPath -replace '-[0-9a-f]{64}\.bmp\.lzma$', ('-' + $donorHash + '.bmp.lzma')
+		if (-not (Test-Path "$Feed\objects\$donorHash")) { [IO.File]::Copy("$Client\$($donorPath.Replace('/', '\'))", "$Feed\objects\$donorHash") }
+		foreach ($e in $mList.files) { if ($e.p -eq $oldPath) { $e.p = $newPath; $e.h = $donorHash; $e.s = $donorSize } }
+		$mb = $utf8.GetBytes('{"files":[' + (($mList.files | ForEach-Object { '{"p":"' + $_.p + '","s":' + $_.s + ',"h":"' + $_.h + '"}' }) -join ',') + ']}')
+		$mh = ((New-Object Security.Cryptography.SHA256Managed).ComputeHash($mb) | ForEach-Object { $_.ToString('x2') }) -join ''
+		[IO.File]::WriteAllBytes("$Feed\lists\$mh.json", $mb)
+		$pM = $curPayload | ConvertTo-Json -Depth 12 | ConvertFrom-Json
+		$pM.serial = $cur + 20
+		$pM.lists.core.sha256 = $mh; $pM.lists.core.size = $mb.Length
+		Set-Release (New-Envelope ($utf8.GetBytes(($pM | ConvertTo-Json -Depth 12 -Compress))) $testSigner 'test')
+		$log = Invoke-Client 20
+		$newFile = "$Client\$($newPath.Replace('/', '\'))"
+		$serialOk = (Get-InstalledSerial) -eq ($cur + 20)
+		$oldGone = -not (Test-Path -LiteralPath "$Client\$($oldPath.Replace('/', '\'))")
+		$newRight = (Test-Path -LiteralPath $newFile) -and (Get-FileHash -LiteralPath $newFile -Algorithm SHA256).Hash.ToLower() -eq $donorHash
+		Check ($serialOk -and $oldGone -and $newRight) "mapfile: a release that changes one minimap file: the new name fetched, the old one dropped (serial $(Get-InstalledSerial), old gone $oldGone, new right $newRight)"
+	}
+
+	if (Want 'stalemap') {
+		# a zip unpacked over an older folder (client chat 3, 2026-10-07; part E): a minimap file of the same part of the map
+		# that no signed list of this client names, named to sort first (for each part the client takes the first file by
+		# name). The client removes it at its next start, before anything draws the map; every listed map file stays
+		$mapDir = (Get-ChildItem "$Client\data\things" -Directory | Select-Object -First 1).FullName
+		$realMap = Get-ChildItem $mapDir -File | Where-Object { $_.Name -match '^minimap-.+-[0-9a-f]{64}\.bmp\.lzma$' } | Select-Object -First 1
+		$stale = Join-Path $mapDir ($realMap.Name -replace '-[0-9a-f]{64}\.bmp\.lzma$', ('-' + ('0' * 64) + '.bmp.lzma'))
+		try {
+			[IO.File]::Copy($realMap.FullName, $stale, $true)
+			$mapsBefore = @(Get-ChildItem $mapDir -File | Where-Object { $_.Name -match '^(minimap|satellite)-' }).Count
+			$log = Invoke-Client 12
+			$mapsAfter = @(Get-ChildItem $mapDir -File | Where-Object { $_.Name -match '^(minimap|satellite)-' }).Count
+			Check (-not (Test-Path $stale) -and $mapsAfter -eq $mapsBefore - 1 -and $log.Contains('1 map file(s) no signed list of this client names were removed') -and
+				$log.Contains('modules loaded')) "stalemap: a map file no signed list names (a zip over an older folder) is removed at the start; the $($mapsBefore - 1) listed ones stay"
+		} finally {
+			if (Test-Path $stale) { Remove-Item $stale -Force }
 		}
 	}
 

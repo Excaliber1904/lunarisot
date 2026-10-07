@@ -31,7 +31,12 @@
 #     [-Part login|game|cancel|minimap] [-Width 1280 -Height 800]   (1020 x 644 is the smallest window the client allows)
 #     [-NewsPosts N]   N test posts in the website's news for the run (removed at the end): the character list's Latest
 #                      News card with several posts (without: the website's own posts)
-param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel', 'minimap')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800, [ValidateRange(0, 9)][int]$NewsPosts = 0)
+#     [-StaleMap]      with -Part minimap (client chat 3, 2026-10-07; part E): before the client starts, every minimap file
+#                      of floor 7 gets a stale twin no signed list names (what a zip unpacked over an older folder leaves):
+#                      the same part of the map, named to sort first (the client takes the first file by name), another
+#                      floor's picture inside. A build with a release baseline removes them at its start; one without draws
+#                      them, and the pictures' colours fail. Twins left at the end are removed
+param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel', 'minimap')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800, [ValidateRange(0, 9)][int]$NewsPosts = 0, [switch]$StaleMap)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
@@ -127,6 +132,8 @@ $scenes = @()
 $botProc = $null
 $silent = $null
 $testPosts = @()
+$staleTwins = @()
+if ($StaleMap -and $Part -ne 'minimap') { throw '-StaleMap goes with -Part minimap' }
 try {
 	# no VIP (the character list offers Get VIP), ten characters, highest level first; the first in the Thais temple
 	$rows = for ($i = 0; $i -lt $names.Count; $i++) {
@@ -176,12 +183,32 @@ try {
 		$botPassword = $null
 	}
 
+	if ($StaleMap) {
+		# (part E's pixel proof: floor 7's stale twins, each with a deep floor's picture of the same zoom level inside)
+		$mapDir = (Get-ChildItem "$client\data\things" -Directory | Select-Object -First 1).FullName
+		$mapFiles = @(Get-ChildItem $mapDir -File | Where-Object { $_.Name -match '^minimap-\d+-\d+-\d+-\d+-[0-9a-f]{64}\.bmp\.lzma$' })
+		foreach ($f in $mapFiles) {
+			$m = [regex]::Match($f.Name, '^minimap-(\d+)-(\d+)-(\d+)-(\d+)-')
+			if ([int]$m.Groups[4].Value -ne 7) { continue }
+			$donor = @($mapFiles | Where-Object { $_.Name -match "^minimap-$($m.Groups[1].Value)-\d+-\d+-(1[3-5])-" })[0]
+			if (-not $donor) { continue }
+			$twin = Join-Path $mapDir ("minimap-{0}-{1}-{2}-{3}-{4}.bmp.lzma" -f $m.Groups[1].Value, $m.Groups[2].Value, $m.Groups[3].Value, $m.Groups[4].Value, ('0' * 64))
+			[IO.File]::Copy($donor.FullName, $twin, $true)
+			$staleTwins += $twin
+		}
+		Write-Host "NOTE -StaleMap: $($staleTwins.Count) stale twins of floor 7's minimap files put beside them"
+		if (-not (Test-Path "$client\.lunaris-update\installed.json")) { Write-Host 'NOTE this build has no release baseline: it cannot tell its own map files from stale ones' }
+	}
 	$otc = Start-Client
 	$h = $otc.MainWindowHandle
 	Set-WindowSize $h
 	# the first start of a build with a release shows What's New before any module (this test's too) loads: a player
 	# presses Enter (Continue). Without the test's first line after 8 s, the runner does that, with a picture first
 	for ($t = 0; $t -lt 32 -and -not ((Read-Log) | Select-String '\[DEEP\]' -Quiet); $t++) { Start-Sleep -Milliseconds 250 }
+	if ($StaleMap) {
+		$left = @($staleTwins | Where-Object { Test-Path -LiteralPath $_ }).Count
+		Write-Host "NOTE -StaleMap: the client's start removed $($staleTwins.Count - $left) of the $($staleTwins.Count) stale twins"
+	}
 	if (-not ((Read-Log) | Select-String '\[DEEP\]' -Quiet)) {
 		[LtcRealInput]::Shot($h, "$shots\l0-first-start.png")
 		Invoke-RealInput $h 'key' 'enter' | Out-Null
@@ -272,6 +299,9 @@ try {
 		if (-not $otc.WaitForExit(10000)) { $otc.Kill() }
 	}
 	Copy-Item $logFile "$shots\client.log" -Force -ErrorAction SilentlyContinue
+	$twinsLeft = @($staleTwins | Where-Object { Test-Path -LiteralPath $_ })
+	foreach ($twin in $twinsLeft) { Remove-Item -LiteralPath $twin -Force -ErrorAction SilentlyContinue }
+	if ($twinsLeft.Count) { Write-Host "NOTE -StaleMap: the $($twinsLeft.Count) stale twins left at the end removed" }
 	if ($silent) { try { $silent.Stop() } catch {} }
 	Remove-Item $mod -Recurse -Force -ErrorAction SilentlyContinue
 	if ($testPosts.Count) {

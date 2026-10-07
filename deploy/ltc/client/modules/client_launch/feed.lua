@@ -188,6 +188,39 @@ function F.readInstalled(channel, trusted)
 	return { payload = payload, envelope = inst.envelope, files = files }
 end
 
+-- the map files the minimap reads by name (client chat 3, 2026-10-07; deploy/CLIENT-BETA-CHAT-PROMPT.md part E): for each
+-- part of the map it takes the first file by name (SatelliteMap::loadFloors), so a map file an older copy left behind
+-- can show the old map there. A zip unpacked over an older folder leaves them (the updater drops only files an earlier
+-- signed list put there, and the zip brings the new baseline). Every minimap-* and satellite-* file in a folder that holds
+-- the baseline's map files, which the baseline doesn't list, goes. Without a baseline nothing is touched. Returns how many
+-- files went
+local function isMapFile(name)
+	return (name:find('^minimap%-') ~= nil or name:find('^satellite%-') ~= nil) and name:find('%.bmp%.lzma$') ~= nil
+end
+function F.dropUnlistedMapFiles(installed)
+	if not installed or type(installed.files) ~= 'table' then
+		return 0
+	end
+	local listed, folders = {}, {}
+	for p in pairs(installed.files) do
+		local folder, name = p:match('^(.+)/([^/]+)$')
+		if folder and isMapFile(name) then
+			listed[p:lower()] = true
+			folders[folder] = true
+		end
+	end
+	local dropped = 0
+	for folder in pairs(folders) do
+		for _, name in ipairs(g_resources.listDirectoryFiles('/' .. folder, false, false, false) or {}) do
+			local p = folder .. '/' .. name
+			if isMapFile(name) and not listed[p:lower()] and FS().delete(p) then
+				dropped = dropped + 1
+			end
+		end
+	end
+	return dropped
+end
+
 -- one GET with its own timeout and size cap (our own exe stops an answer past maxBytes: deploy/ltc/cxx/c3-size-caps.diff;
 -- OTClient's release exe ignores the cap, and the checks after the download still hold), through corelib's HTTP
 -- dispatcher: callback(data, err). The timeout covers the whole answer, not only the connection (a connection that went
