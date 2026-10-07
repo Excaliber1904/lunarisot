@@ -10,10 +10,16 @@ some enhancements to meet a higher standard of quality." Everything below the li
   more than the 25 generations left of S1b's 60 (quote first), the enhanced sprite. Stay for the first 🛑 if you can:
   it decides how she is remade.
 - **Order:** desk work first (study, tools, drafts, clean-up). Beside it, the chat S1c
-  (`deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md`, started the morning of 2026-10-07 with the owner at the PC) reviews
-  S1b's sprite with the owner and may install it into the game. If S1c has installed her, this chat's frames replace
-  hers through a re-install when the owner approves them; if not, this chat's approved frames go in through S1c's (or
-  S1b's) plan. The Standard Client login is always the owner's.
+  (`deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md`, started the morning of 2026-10-07 with the owner at the PC) reviewed
+  S1b's sprite with the owner. **The owner's answers there** (2026-10-07, about 08:50-08:58, relayed by S1c, which
+  records them in the tracker's D-S1 row; check it there):
+  - D-S1.9 to D-S1.11: "OK as she is". Her slim, tall build is kept: don't bulk her up.
+  - D-S1.12 (the Moon's Mark) and D-S1.13 (the card): "Both OK".
+  - **"Wait for S1d's frames":** nothing is installed today, so this chat's phase 3 is her first install.
+  - The east side's light (lit from the right): "Leave it to S1d", so it is in this chat's scope.
+  - The card and the staged boss shot go to W1 after this chat's frames.
+
+  The Standard Client login is always the owner's.
 - **Estimated work:** 8-14 h (study 3-4 h, enhancement 4-8 h, reviews and records 1-2 h).
 
 **To start the chat, paste this** (Opus 5.5, max effort):
@@ -165,7 +171,10 @@ left). The owner picks the route, or asks for another trial.
 ## Phase 2: the enhanced sprite
 
 - **Keep:**
-  - the ids (outfit 4000, race 10001, effect 1000) and the design;
+  - the ids (outfit 4000, race 10001, effect 1000) and the design, with her slim, tall build (the owner, 2026-10-07:
+    "OK as she is"). The quality work changes how she is drawn, not her size or shape;
+  - fix her east side's light (from the right today; the west side, its mirror, is lit correctly): the owner left it
+    to this chat;
   - the 64 x 64 frames, 4 directions, 8 standing frames with the glow pulse at 120 ms, 8 walking frames at 300 ms;
   - L37's rules: her base on her own square, one size in every direction, an even walk, one lean;
   - the brief's palette, unless the study shows the ramps themselves limit the quality: then propose the change to
@@ -193,7 +202,8 @@ left). The owner picks the route, or asks for another trial.
 ## Phase 3: into the game (only with the owner at the PC)
 
 First ask S1c (or read its as-built notes in the tracker and `deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md`) where her
-install stands.
+install stands. The owner chose on 2026-10-07 to wait for this chat's frames, so expect the second case below (a first
+install). S1c also planned the Standard Client's login capture with the owner that day: use what it learned.
 
 - **If S1c installed S1b's frames:** a re-install replaces them. `boss-sprites build`, then `boss-sprites install` with
   the same `-client` and `-server` files: our manifest marks the previous build as ours, so it is replaced, not
