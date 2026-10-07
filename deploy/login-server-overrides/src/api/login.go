@@ -105,7 +105,25 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 
 	// (a Remember Me token still logs in while the account waits for failed logins from elsewhere: a token can't be
 	// guessed, and it is the player's own device)
-	if wait, scope := _api.Failures.Blocked(ip, email); wait > 0 && !(scope == limiter.ScopeAccountWide && payload.Token != "" && !livestream) {
+	token := payload.Token != "" && !livestream
+	// (Astra review 04, A-03) an attempt holds room in the failure budgets it could use until its outcome is counted
+	// (End right after it; the deferred End only covers the other ways out), so attempts that overlap can't all pass this
+	// check before the first failure is counted; livestream viewers are never counted, so they only wait
+	var wait time.Duration
+	var scope limiter.Scope
+	var attempt *limiter.Attempt
+	if livestream {
+		wait, scope = _api.Failures.Blocked(ip, email)
+	} else {
+		attempt, wait, scope = _api.Failures.Begin(ip, email, token)
+		defer _api.Failures.End(attempt)
+	}
+	if scope == limiter.ScopeBusy {
+		logger.Warn(fmt.Sprintf("Login refused from [%s]: as many attempts are running as the failure budgets have room for (account key %s)", ip, accountKey(email)))
+		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyRequests, ErrorMessage: limiter.BusyMessage})
+		return
+	}
+	if wait > 0 && !(scope == limiter.ScopeAccountWide && token) {
 		logger.Warn(fmt.Sprintf("Login refused from [%s]: still waiting %s after failed logins (%s, account key %s)", ip, wait.Round(time.Second), scopeName(scope), accountKey(email)))
 		c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
 		return
@@ -127,8 +145,8 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 		return
 	}
 
-	if payload.Token != "" && !livestream {
-		_api.loginWithToken(c, payload, ip, email)
+	if token {
+		_api.loginWithToken(c, payload, ip, email, attempt)
 		return
 	}
 
@@ -160,7 +178,9 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 
 	if res.GetError() != nil {
 		if !livestream && res.GetError().GetCode() == uint32(serviceerrors.CodeInvalidCredentials) {
-			if wait, scope := _api.loginFailed(ip, email, "wrong e-mail or password"); wait > 0 {
+			wait, scope := _api.loginFailed(ip, email, "wrong e-mail or password")
+			_api.Failures.End(attempt) // (counted: the room goes back)
+			if wait > 0 {
 				c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
 				return
 			}
@@ -171,6 +191,7 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 
 	if !livestream {
 		_api.Failures.Succeeded(ip, email)
+		_api.Failures.End(attempt) // (the session and token below need no room)
 	}
 	response := buildPayloadFromMessage(res, payload)
 	response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), email, payload.Password)
@@ -209,8 +230,9 @@ func (_api *Api) setLunarisInfo(ctx context.Context, response *models.ResponsePa
 	response.Lunaris = &models.LunarisInfo{VipUntil: vipUntil, DailyRewardReady: ready}
 }
 
-// loginWithToken: "Remember Me on This Device" (session mode only: the game session is the only key the game sees)
-func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, ip, email string) {
+// loginWithToken: "Remember Me on This Device" (session mode only: the game session is the only key the game sees).
+// attempt: the room Begin held for it, given back once the token's check is over (Astra 04 A-03)
+func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, ip, email string, attempt *limiter.Attempt) {
 	// (code 32 makes the Lunaris Client forget the device's token; the words say why)
 	message := rememberTokenInvalidMessage
 	refuse := func() {
@@ -242,13 +264,16 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 			return
 		}
 		// (the account-wide wait is for passwords: a token that failed is answered as a token, so the client forgets it)
-		if wait, scope := _api.loginFailed(ip, email, reason); wait > 0 && scope != limiter.ScopeAccountWide {
+		wait, scope := _api.loginFailed(ip, email, reason)
+		_api.Failures.End(attempt) // (counted: the room goes back)
+		if wait > 0 && scope != limiter.ScopeAccountWide {
 			c.JSON(http.StatusOK, models.LoginErrorPayload{ErrorCode: limiter.CodeTooManyFailures, ErrorMessage: limiter.WaitMessage(wait, scope)})
 			return
 		}
 		refuse()
 		return
 	}
+	_api.Failures.End(attempt) // (a good token: the rest of the login needs no room)
 
 	res := grpc_login_server.BuildAccountLogin(ctx, _api.DB, acc)
 	if res.GetError() != nil {

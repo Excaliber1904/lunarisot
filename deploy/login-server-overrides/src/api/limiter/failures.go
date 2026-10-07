@@ -24,6 +24,10 @@ import (
 // The account is the e-mail as typed (lower case), whether or not an account has it, so a refusal tells nothing about
 // which accounts exist. Under a flood the tables stay bounded: what no longer counts goes first, then entries that
 // block nothing (never by refusing to count).
+// An attempt still running holds room in every budget it could fail (Begin, End; Astra review 04, A-03): the check used
+// to see finished failures only, so overlapping attempts all passed it before the first failure was counted (25 at once
+// at one account from 25 new addresses all reached the password check, though that budget is 20). A full budget answers
+// "wait a moment" (ScopeBusy); while a budget's free failures last, that many may run at once, after that one at a time.
 
 type Scope int
 
@@ -32,6 +36,7 @@ const (
 	ScopeAddress
 	ScopeAccount
 	ScopeAccountWide
+	ScopeBusy // as many attempts are running as the budgets have room for: wait a moment
 )
 
 const (
@@ -52,6 +57,12 @@ const (
 )
 
 const CodeTooManyFailures = 31
+
+// BusyWait is the wait Begin gives for ScopeBusy (an attempt that is running ends within the login's 10 seconds)
+const BusyWait = time.Second
+
+// BusyMessage: the player's line for ScopeBusy (answered with CodeTooManyRequests)
+const BusyMessage = "Too many logins at the same moment. Please wait a moment, then try again."
 
 type addressFailures struct {
 	times        []time.Time
@@ -76,15 +87,29 @@ type FailureLimiter struct {
 	accounts  map[string]*accountFailures
 	wide      map[string]*wideFailures
 	known     map[string]map[string]time.Time // account -> address key -> its last successful login
+	// attempts running, per budget (Begin adds, End takes away; an entry exists only while an attempt runs)
+	runningAddress map[string]int
+	runningAccount map[string]int
+	runningWide    map[string]int
+}
+
+// Attempt is a login attempt Begin admitted: the budgets it holds room in until End (each by a flag: a key may be empty)
+type Attempt struct {
+	address, account, wide                string
+	holdsAddress, holdsAccount, holdsWide bool
+	ended                                 bool
 }
 
 func NewFailureLimiter() *FailureLimiter {
 	return &FailureLimiter{
-		Now:       time.Now,
-		addresses: map[string]*addressFailures{},
-		accounts:  map[string]*accountFailures{},
-		wide:      map[string]*wideFailures{},
-		known:     map[string]map[string]time.Time{},
+		Now:            time.Now,
+		addresses:      map[string]*addressFailures{},
+		accounts:       map[string]*accountFailures{},
+		wide:           map[string]*wideFailures{},
+		known:          map[string]map[string]time.Time{},
+		runningAddress: map[string]int{},
+		runningAccount: map[string]int{},
+		runningWide:    map[string]int{},
 	}
 }
 
@@ -125,6 +150,16 @@ func laterOf(a, b time.Time) time.Time {
 	return b
 }
 
+func countRecent(times []time.Time, now time.Time, window time.Duration) int {
+	n := 0
+	for _, t := range times {
+		if now.Sub(t) < window {
+			n++
+		}
+	}
+	return n
+}
+
 func recentOnly(times []time.Time, now time.Time, window time.Duration) []time.Time {
 	kept := times[:0]
 	for _, t := range times {
@@ -152,8 +187,10 @@ func (f *FailureLimiter) Blocked(ip, account string) (time.Duration, Scope) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	return f.blockedLocked(ip, account, f.Now())
+}
 
-	now := f.Now()
+func (f *FailureLimiter) blockedLocked(ip, account string, now time.Time) (time.Duration, Scope) {
 	if a := f.addresses[AddressKey(ip)]; a != nil && now.Before(a.blockedUntil) {
 		return a.blockedUntil.Sub(now), ScopeAddress
 	}
@@ -164,6 +201,104 @@ func (f *FailureLimiter) Blocked(ip, account string) (time.Duration, Scope) {
 		return w.blockedUntil.Sub(now), ScopeAccountWide
 	}
 	return 0, ScopeNone
+}
+
+// Begin admits a login attempt, or says how long it must wait and why (as Blocked, or ScopeBusy while as many attempts
+// run as the budgets have room for). An admitted attempt holds its room until End, which the caller runs on every path
+// (End takes nil too). token: a Remember Me token, which the account-wide wait spares (login.go) and so holds no room in
+// it; the computer itself holds none in the address and account-wide budgets, which never block it.
+func (f *FailureLimiter) Begin(ip, account string, token bool) (*Attempt, time.Duration, Scope) {
+	if f == nil {
+		return nil, 0, ScopeNone
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	now := f.Now()
+	if wait, scope := f.blockedLocked(ip, account, now); wait > 0 && !(scope == ScopeAccountWide && token) {
+		return nil, wait, scope
+	}
+	loopback := IsLoopback(ip)
+	addr, key, acct := AddressKey(ip), accountKey(ip, account), normAccount(account)
+	known := f.isKnown(ip, account, now)
+	// (an address that logged in to this account before holds no room in the address's budget: players behind one
+	// shared address are not held up by each other, and guessing never comes from a known pair)
+	holdsAddress := !loopback && !known
+	if holdsAddress {
+		used := 0
+		if a := f.addresses[addr]; a != nil {
+			used = countRecent(a.times, now, AddressWindow)
+		}
+		if used+f.runningAddress[addr] >= AddressMaxFailures {
+			return nil, BusyWait, ScopeBusy
+		}
+	}
+	room := AccountFreeFailures + 1
+	if k := f.accounts[key]; k != nil && !now.After(laterOf(k.last, k.blockedUntil).Add(AccountForget)) {
+		room -= k.count
+	}
+	if room < 1 {
+		room = 1
+	}
+	if f.runningAccount[key] >= room {
+		return nil, BusyWait, ScopeBusy
+	}
+	countsWide := !loopback && !token && !known
+	if countsWide {
+		roomWide := WideMaxFailures
+		if w := f.wide[acct]; w != nil {
+			roomWide -= countRecent(w.times, now, WideWindow)
+		}
+		if roomWide < 1 {
+			roomWide = 1
+		}
+		if f.runningWide[acct] >= roomWide {
+			return nil, BusyWait, ScopeBusy
+		}
+	}
+
+	attempt := &Attempt{account: key, holdsAccount: true}
+	f.runningAccount[key]++
+	if holdsAddress {
+		attempt.address, attempt.holdsAddress = addr, true
+		f.runningAddress[addr]++
+	}
+	if countsWide {
+		attempt.wide, attempt.holdsWide = acct, true
+		f.runningWide[acct]++
+	}
+	return attempt, 0, ScopeNone
+}
+
+// End gives back the room an attempt held (once: the login calls it as soon as its outcome is counted, and again on its
+// way out; nil does nothing).
+func (f *FailureLimiter) End(attempt *Attempt) {
+	if f == nil || attempt == nil {
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if attempt.ended {
+		return
+	}
+	attempt.ended = true
+	if attempt.holdsAddress {
+		giveBack(f.runningAddress, attempt.address)
+	}
+	if attempt.holdsAccount {
+		giveBack(f.runningAccount, attempt.account)
+	}
+	if attempt.holdsWide {
+		giveBack(f.runningWide, attempt.wide)
+	}
+}
+
+func giveBack(running map[string]int, key string) {
+	if running[key] <= 1 {
+		delete(running, key)
+	} else {
+		running[key]--
+	}
 }
 
 // Failed records a failed login and returns the wait it starts for this address, if any (the longest).
@@ -390,6 +525,9 @@ func WaitMessage(wait time.Duration, scope Scope) string {
 	unit := "minutes"
 	if minutes == 1 {
 		unit = "minute"
+	}
+	if scope == ScopeBusy {
+		return BusyMessage
 	}
 	if scope == ScopeAddress {
 		return fmt.Sprintf("Too many failed logins from your connection. Please wait %d %s, then try again.", minutes, unit)
