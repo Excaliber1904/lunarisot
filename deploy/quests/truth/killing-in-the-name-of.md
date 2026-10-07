@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-C2 |
 | Chat, date | quest lane 2, 2026-10-07 |
 | Static check | `tools/quest-audit`: 0 new problems |
-| Tests | `deploy/tests/kn_boss_rooms.lua` (every room on the real map, a real entry into each, the visit rule), `kn_grizzly_boss.lua` (a real Snapper kill, the boss rules, the caps, the special tasks), `kn_quest_log.lua` (every mission against its task), `kn_djinn_reward.lua` (Malor's and Gabel's gold with no free capacity); with `p4_grizzly_flow`, `p4_grizzly_data`, `p4_walter_flow` in `deploy/tests/quest-regression.ps1` as `kn` |
+| Tests | `deploy/tests/kn_boss_rooms.lua` (every room on the real map, a real entry into each, the visit rule), `kn_grizzly_boss.lua` (a real Snapper kill, the boss rules, the caps, the special tasks), `kn_quest_log.lua` (every mission against its task), `kn_djinn_reward.lua` (Malor's task lines; Malor's and Gabel's gold with no free capacity; 3d99c387); with `p4_grizzly_flow`, `p4_grizzly_data`, `p4_walter_flow` in `deploy/tests/quest-regression.ps1` as `kn` |
 | Commit | see the register row |
 
 ## The Quest in Short

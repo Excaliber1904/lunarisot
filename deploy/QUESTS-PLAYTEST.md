@@ -710,3 +710,87 @@ The Barbarian Test: all paths start with `Storage.Quest.U8_0.BarbarianTest.`
 | `Questline` | 41174 | 1 asked, 2 sipping, 3 the mead passed, 4 the horn given, 5 the bear hugged, 6 the mammoth asked, 7 knocked over, 8 an honorary barbarian |
 | `Mission01` ... `Mission03` | 41175-41177 | the Quest Log's three tests |
 | `MeadTotalSips`, `MeadSuccessSips` | 41178, 41179 | the sips of this honeycomb; in a row |
+
+## 15. The Travelling Trader, The Postman Missions, Killing in the Name of... (P0-C2)
+
+Checked by quest lane 2 (2026-10-07; truth sheets in `deploy/quests/truth/`: `the-travelling-trader.md`,
+`the-postman-missions.md`, `killing-in-the-name-of.md`). All three need premium.
+
+### The Travelling Trader (Rashid, a week of missions)
+
+Rashid stands in another tavern every day; his day changes at the server save (06:05), not at midnight:
+
+| Day | Where | Mission |
+|---|---|---|
+| Monday | Svargrond, Dankwart's tavern (32207,31155,7) | 1: a deer trophy |
+| Tuesday | Liberty Bay, Lyonel's tavern (32300,32837,7) | 2: the heavy package |
+| Wednesday | Port Hope, Clyde's tavern (32577,32753,7) | 3: the scarab cheese |
+| Thursday | Ankrahmun, Arito's tavern (33066,32879,6) | 4: the fine vase |
+| Friday | Darashia, Miraia's tavern (33235,32483,7) | 5: a good crimson sword |
+| Saturday | Edron, Mirabell's tavern (33166,31810,6) | 6: a goldfish bowl |
+| Sunday | Carlin, above the depot (32328,31782,6) | 7: the declaration |
+
+1. Start on a Monday: Rashid `mission`, `yes`, `yes`. Bring the deer trophy (smugglers drop it) the next Monday or any
+   day the mission is due: `mission`, `yes`. On a day with nothing to do he says "I'm not in the mood to talk about
+   that right now. Come find me on another day."
+2. Tuesday: **Willard** (Edron, 33214,31793,6) `package for Rashid`, `yes`; **Snake Eye** (Outlaw Camp, 32657,32189,8)
+   `package for Rashid`: the sealed door (32660,32192,8) opens for you, the box behind it holds the heavy package (600
+   oz). You can walk back out.
+3. Wednesday: **Miraia** (Darashia) `scarab cheese`, `yes` (100 gold). Carry it to Rashid in Port Hope **on foot**
+   within 30 minutes (it rots). Every ship, carpet and steamboat refuses you while you carry it ("Phew! What is that
+   stench? ..."); a cheese sent by parcel or carried by a temple teleport is refused by Rashid (both lines are ours).
+4. Thursday: **Briasol** (Ab'Dendriel, 32636,31667,8) `fine vase`, `yes` (1,000 gold). Do not move it: moved, it breaks
+   into broken pottery. Briasol sells another.
+5. Friday: **Uzgod** (Kazordoon, 32664,31894,9) `crimson sword`, `forge`, `no`, `no`, `no`, `yes` with 3 iron ores and
+   250 gold. (`yes` at his 300-gold offer gives his cheap notchy sword: Rashid wants the good one.)
+6. Saturday: a goldfish bowl. Sunday: `mission`: Rashid declares you a recognised trader (achievement) and trades with
+   you from then on.
+
+GM shortcuts: `Storage.Quest.U8_1.TheTravellingTrader.Mission01` ... `Mission07` (41480 ... 41486): 1 = given,
+2 = done or ready, 3 = delivered (Mission02: 2 Willard, 3 Snake Eye, 4 the package); `OutlawCampDoor` (41497) = 1 opens
+the sealed door.
+
+### The Postman Missions (Kevin, 32568,32018,6)
+
+1. `mission`, `yes` five times. Travel Thais-Carlin with **Captain Bluebear**, to Edron with **Uzon**, Edron-Venore with
+   **Captain Seahorse**, Kazordoon-Cormaya with **Brodrosch** (each counts only when you arrive).
+2. Kevin `mission`, `yes`: fix Folda's mailbox (32013,31562,4) with a crowbar. Kevin `mission`, `yes`: Assistant
+   Postman (letters 5 and parcels 10 gold at every post officer).
+3. `yes`: the bill. **A Strange Fellow** (Venore, 32909,32076,9): `hat` four times, `bill`, `yes`.
+4. Kevin `mission`, `yes`: 20 bones like the one in his room; `mission`, `yes` gives one at a time, `all`, `yes` the
+   rest. `advancement`, `yes`: Postman and the post officer's hat.
+5. `mission`, `yes`: the present is behind the lower right door; **Dermot** (Fibula, 32165,32437,7) `present`, `yes`.
+6. `mission`, `yes`: the uniforms. **Hugo** (Venore) `uniforms`, `dress patterns`; Kevin `dress patterns`; **Talphion**
+   (Kazordoon) `dress patterns` five times; Kevin; **Queen Eloise** (Carlin) `uniforms`; Kevin; **Noodles** (Thais
+   castle): with a banana skin, a dirty fur and a mouldy cheese, `sniff banana skin`, `Do you like that?` ... in any
+   order until he spits; Kevin; Hugo `dress pattern`; Kevin `mission`, `yes`, `advancement`, `yes`: Grand Postman (10
+   gold off every passage).
+7. The six measurements (any order; section 10).
+8. Waldo's body (32514,32248,8): his posthorn. Kevin: Grand Postman for Special Operations and the post horn.
+9. The letterbag behind the lower left door, into Santa Claus' mailbox (Vega, 31948,31711,6).
+10. The letter to **Markwin** (Mintwallin): the first `hi` calls 4 minotaur archers, 2 guards and 2 mages; then
+    `letter`, `yes`. Kevin: `mission`, `advancement`, `yes`: Archpostman, the achievement, the royal mailboxes.
+
+GM shortcuts: `Storage.Quest.U7_24.ThePostmanMissions.Mission01` ... `Mission10`, `Rank` (1 Assistant ... 5
+Archpostman), `BonesBrought` (40201), `NoodlesDislikes` (40202: 1 banana skin, 2 fur, 3 cheese).
+
+### Killing in the Name of... (Grizzly Adams, Port Hope, 32693,32767,6)
+
+1. `join`, `task`, a creature (e.g. `crocodiles`), `yes`. Kill them; `task` reports. The Crocodiles task gives the
+   Snapper: its teleport (32608,32714,8) takes you into the room once; ten minutes to kill it. `report` after the kill:
+   the achievement.
+2. `boss` without boss points: "Do tasks for our society to earn the right to kill a boss." With one: `boss`, a name:
+   one point spent; a second name in the same talk does nothing.
+3. At the most points of your level range (40 below 50, 70 below 80, 100 below 130) a task gives a boss point and no
+   points. A level 130 hunter with 100 points gets each lower boss once without spending the point.
+4. `special` from the Trophy Hunter rank: Tiquanda's Revenge at level 90, Demodras at 100.
+5. **Malor** (Efreet side, after the Djinn War): `task`: CipSoft's lines and the count "so far you've killed N out of
+   500".
+
+GM shortcuts: `Storage.Quest.U8_5.KillingInTheNameOf.BossPoints`, `PawAndFurRank` (0 Huntsman, 2 Ranger, 4 Big Game
+Hunter, 6 Trophy Hunter, 7 Elite Hunter); points in storage 2500; a boss room's key (34100 the Snapper ... 34127
+Zanakeph): 1 = may enter, 2 = entered, 3 = killed and reported.
+
+### Look at
+
+- Our lines to confirm: the owner to-do row "P0-C2" in `deploy/LAUNCH-PLAN.md`.

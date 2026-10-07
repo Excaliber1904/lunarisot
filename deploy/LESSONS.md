@@ -96,6 +96,7 @@ Template:
 | L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
+| L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)) |
 
 ## The lessons
 
@@ -434,6 +435,11 @@ Template:
   comment (found by a scan of every changed file for control characters). Prevention: build replacement text in a
   variable first or use the Edit tool for multi-line code, and scan changed files for control characters before
   staging.
+- **Seen again (2026-10-07, P0-C2):** a one-liner built its list of replacements as `@(@('a', 'd'))`: PowerShell
+  flattened the single pair, and every "a" in three captains' files became "d" (the diff showed it; the files were
+  restored from HEAD before anything else changed). Later a backtick in a double-quoted string turned `` `target` `` into a
+  tab in a test comment (found by the control-character scan). Prevention: replacements go through PHP or the Edit tool;
+  after a scripted replace, `git diff --stat` and the control-character scan before anything else.
 - **Seen again** (2026-10-07, client chat 2): `build-otc.ps1` applied `deploy/ltc/cxx/*.diff` with `Sort-Object Name`,
   which ignores the hyphen: c10-* and c11-* came before c1-*, while `make-cxx-fix.ps1` makes each new fix on top of the
   lower numbers. Harmless while no two fixes changed the same file; a trap once c10 changed `connection.cpp` after c8.
@@ -928,6 +934,10 @@ Template:
   `dj_talk_gates`, `ft_marina_answers`.
 - **Sweep:** N3 blocks with yes/no answers: 16 answers in 6 NPCs, 2 of them beside quest yes/no (both fixed); upstream
   keyword questions beside a quest's yes: 30 NPCs (finding (76), one fix proposed in the NPC lib).
+- **Seen again (2026-10-07, P0-C2):** not an N3 question but Grizzly Adams' own boss question (topics 4-7): it stayed open
+  after a boss was chosen, so every further boss name spent another point and reopened a room (points went negative;
+  Canary #2730). Fixed in b126ff40 (the topic reset in the choice), test `kn_grizzly_boss`. Prevention made stronger:
+  the branch that acts on an answer resets the question, and the test gives a second answer after the first.
 
 ### L41: A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") (2026-10-07, NPC Lua)
 
@@ -1278,3 +1288,20 @@ Template:
   220a0111) and her card (remade by its unchanged script from the approved frames); S2's Phase Regalia armor (its
   detail pass went to the owner first, "Yes, go ahead", D-S2.5, and each set after it was approved or sent back by the
   owner, D-S2.6). No other case.
+
+### L54: A room's ten-minute timer cleared whoever was in the room, not its own visit (2026-10-07, Lua, quests)
+
+- **What happened:** Killing in the Name of...'s boss rooms (`movements_boss.lua`) scheduled `clearBossRoom` ten minutes
+  after each entry. It removed every monster in the room and sent out every player in it, so a player who entered
+  after the first had left lost the boss when the first player's ten minutes ran out (one-chance bosses too). Eleven
+  of the room boxes also missed squares of their rooms, so a player there was not seen.
+- **Why it got through:** every test walked one visit; nothing ran two visits in a row, and nobody checked a box
+  against the map.
+- **Fixed:** b126ff40: each entry is a visit with its own number, and a timer acts only for the visit that started it;
+  the boxes checked square by square; test `kn_boss_rooms` (two visits, the first visit's timer run last; every room
+  walked from its arrival square on the live map).
+- **Prevention:** a delayed event (`addEvent`) that changes shared state (a room, a lever, a door, a spawn) carries a
+  token (a visit number, the player's id) and does nothing when the state has moved on; its test runs the event after
+  a second use. Memory `canary-engine-pitfalls`.
+- **Sweep:** `clearBossRoom` and `clearRoom` (`data/libs/functions/functions.lua`) on timers: 15 uses in 9 files of
+  other quests, the same class (finding (91)); not changed here.
