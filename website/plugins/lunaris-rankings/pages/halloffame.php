@@ -176,7 +176,7 @@ echo (static function (): string {
 		}
 		if ($rows) {
 			$note = $kind === 'quest'
-				? 'A quest counts when its last step is done: the reward, or the last mission. Grand Postman is the last rank of the Postman Missions; Warlord is the hardest mode of the Svargrond Arena.'
+				? 'A quest counts when its last step is done: the reward, or the last mission. Archpostman is the last rank of the Postman Missions; Warlord is the hardest mode of the Svargrond Arena.'
 				: 'Elite Hunter is Grizzly Adams\' highest rank. The Moon Hunts ranks come from Orion\'s hunts in the Adventurers\' Guild (<a href="' . getLink('moonhunts') . '">Moon Hunts</a>). Bestiary goals are checked every 10 minutes and when you log out, so their time can be up to 10 minutes late.';
 			$html .= Ui::box($boxTitle, '<div class="wrap">' . Ui::table($rows, [$kind === 'quest' ? 'Quest' : 'Goal', 'First', 'When (' . Ui::e($zone) . ')', '2nd and 3rd', $countLabel], ['24%', '26%', '20%', '18%']) . '</div><p class="lunaris-muted">' . $note . '</p>', $kind === 'quest' ? 'quests' : 'hunting');
 		}

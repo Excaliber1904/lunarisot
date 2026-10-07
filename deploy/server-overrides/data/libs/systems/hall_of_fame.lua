@@ -44,7 +44,7 @@ HallOfFame = {
 		{ key = "wrath-of-the-emperor", title = "Wrath of the Emperor", storage = Storage.Quest.U8_6.WrathOfTheEmperor.Mission12, value = 1, done = "complete Wrath of the Emperor" },
 		{ key = "children-of-the-revolution", title = "Children of the Revolution", storage = Storage.Quest.U8_54.ChildrenOfTheRevolution.Mission05, value = 3, done = "complete Children of the Revolution" },
 		{ key = "new-frontier", title = "The New Frontier", storage = Storage.Quest.U8_54.TheNewFrontier.Mission10[1], value = 2, done = "complete The New Frontier" },
-		{ key = "postman", title = "Grand Postman", storage = Storage.Quest.U7_24.ThePostmanMissions.Rank, value = 5, done = "become a Grand Postman" },
+		{ key = "postman", title = "Archpostman", storage = Storage.Quest.U7_24.ThePostmanMissions.Rank, value = 5, done = "become an Archpostman" }, -- LunarisOT (P0-C2, owner D-C2.4): Rank 5 is the last rank, Archpostman (it was named "Grand Postman", rank 3)
 		{ key = "arena-warlord", title = "Svargrond Arena: Warlord", storage = Storage.Quest.U8_0.BarbarianArena.QuestLogWarlord, value = 2, done = "win the Svargrond Arena on Warlord" },
 		{ key = "almanac", title = "The Almanac of the Dark Orders", storage = Storage.LunarisOT.Almanac.Questline, value = 12, done = "complete The Almanac of the Dark Orders" }, -- LunarisOT's own (2026-10-05): stage 12 = the Quest Log's completion, Domizian's epilogue (lib/quests/almanac.lua)
 	},
