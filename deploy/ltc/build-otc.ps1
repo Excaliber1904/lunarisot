@@ -1,6 +1,6 @@
 # Builds our own Lunaris Client exe (owner D73, 2026-10-04: "Approved, built after the updater ships"; brief "C++, engine
 # and server", D65): OTClient 4.1's own source (otclient\4.1\source, pinned at tag 4.1 = dd5641492a71, never edited
-# here) with our C++ fixes, deploy\ltc\cxx\*.diff, applied in name order to a copy; built as the release was (CI run
+# here) with our C++ fixes, deploy\ltc\cxx\*.diff, applied in number order (c1, c2 ... c10) to a copy; built as the release was (CI run
 # 31901416394: vc18\otclient.sln, Visual Studio 2026 v145, triplet x64-windows-static-release, static CRT).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\build-otc.ps1 [-NoFixes] [-StageOnly] [-Configuration OpenGL|DirectX]
 # Output: <Out>\bin\otclient_<gl|dx>_x64.exe, its PDB and its SHA-256 (+ build.log). Every released PDB is kept.
@@ -48,13 +48,15 @@ foreach ($file in 'CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', 'vcpkg-co
 	Copy-Item "$source\$file" "$stage\$file" -Force
 }
 
-# 2. our fixes, in name order: each must apply, and once in, undo cleanly
+# 2. our fixes, in number order: each must apply, and once in, undo cleanly
 $applied = @()
 if (-not $NoFixes) {
 	$env:GIT_CEILING_DIRECTORIES = $Out # the stage is not a git repository: never look for one above it
 	Push-Location $stage
 	try {
-		foreach ($diff in Get-ChildItem "$PSScriptRoot\cxx" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object Name) {
+		# (in number order, c1, c2 ... c10: PowerShell's name order ignores the hyphen and put c10 and c11 before c1, while
+		# make-cxx-fix.ps1 makes each new fix on top of the ones it numbers after; client chat 2, 2026-10-07)
+		foreach ($diff in Get-ChildItem "$PSScriptRoot\cxx" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object { if ($_.BaseName -match '^c(\d+)-') { [int]$Matches[1] } else { [int]::MaxValue } }, Name) {
 			& $git -c core.autocrlf=false apply --check --whitespace=nowarn $diff.FullName
 			if ($LASTEXITCODE -ne 0) { throw "fix $($diff.Name) no longer applies" }
 			& $git -c core.autocrlf=false apply --whitespace=nowarn $diff.FullName

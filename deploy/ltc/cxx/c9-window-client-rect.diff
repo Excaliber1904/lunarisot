@@ -1,0 +1,16 @@
+diff --git a/src/framework/platform/win32window.cpp b/src/framework/platform/win32window.cpp
+index 86ec443..fe2b8dc 100644
+--- a/src/framework/platform/win32window.cpp
++++ b/src/framework/platform/win32window.cpp
+@@ -1219,7 +1219,10 @@ Rect WIN32Window::getClientRect() const
+     if (m_window) {
+         RECT clientRect = { 0,0,0,0 };
+         GetClientRect(m_window, &clientRect);
+-        return Rect(Point(clientRect.left, clientRect.top), Point(clientRect.right, clientRect.bottom));
++        // LunarisOT: a RECT's right and bottom are exclusive; Rect(Point, Point) takes them as inclusive and was 1 px too
++        // large each way, so move() made the window 1 px wider and taller at every start (deploy/upstream/
++        // report-otclient-window-grows.md)
++        return Rect(clientRect.left, clientRect.top, clientRect.right - clientRect.left, clientRect.bottom - clientRect.top);
+     }
+     return Rect(m_position, m_size);
+ }

@@ -5,6 +5,9 @@ posted:** the owner posts it if they want to (GitHub, an issue on https://github
 Checked against OTClient `main` on 2026-10-06: `onCloseChannel` in `modules/game_console/console.lua` is unchanged. Our
 fix: `deploy/ltc/fixes/party-channel-close.diff` (PATCHES "Lunaris Client").
 
+**State (2026-10-07, client chat 2):** fixed in our client since 4e7bb160. Still in OTClient's `main` on 2026-10-07
+(`tab.channelId` read outside the `if tab`).
+
 Everything below the line is the text to paste. Title:
 
 > game_console: onCloseChannel indexes a nil tab (Lua error when the server closes a channel whose tab is gone)

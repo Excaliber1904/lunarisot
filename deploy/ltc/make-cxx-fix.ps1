@@ -4,7 +4,8 @@
 #      fixes already there, in <Work>\base and <Work>\new)
 #   2. edit the files under <Work>\new
 #   3. make-cxx-fix.ps1 -Name c1-some-fix   (writes cxx\c1-some-fix.diff and checks that it applies to the base)
-# A new fix of a file another fix already changes must sort after it.
+# A new fix of a file another fix already changes must come after it in number order (c1, c2 ... c10: build-otc.ps1
+# applies them by the number after the c, never by name, where c10 came before c1).
 param([switch]$Start, [string]$Files = '', [string]$Name = '', [string]$Work = "$env:TEMP\lunaris-cxx-fix")
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -31,7 +32,8 @@ if ($Start) {
 		foreach ($side in 'base', 'new') {
 			Push-Location "$Work\$side"
 			try {
-				foreach ($diff in Get-ChildItem "$PSScriptRoot\cxx" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object Name) {
+				# (in number order, as build-otc.ps1 applies them)
+				foreach ($diff in Get-ChildItem "$PSScriptRoot\cxx" -Filter *.diff -ErrorAction SilentlyContinue | Sort-Object { if ($_.BaseName -match '^c(\d+)-') { [int]$Matches[1] } else { [int]::MaxValue } }, Name) {
 					$touched = @(Select-String -LiteralPath $diff.FullName -Pattern '^diff --git a/(\S+) ' | ForEach-Object { $_.Matches[0].Groups[1].Value })
 					if (-not @($touched | Where-Object { $wanted -contains $_ }).Count) { continue }
 					& $git -c core.autocrlf=false apply @includes --whitespace=nowarn $diff.FullName

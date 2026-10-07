@@ -81,3 +81,30 @@ T.add(function()
 		T.nextStep()
 	end)
 end)
+
+-- A Protocol that connects again must close the connection it replaces (client chat 2, 2026-10-07; cxx/c10): OTClient
+-- 4.1's Protocol::connect only overwrote it, and since c8 the old connection lived on and still called onConnect (and
+-- onError) on the same Protocol. Two connects in a row to the runner's silent port (it takes connections and never
+-- answers): one onConnect with the fix, two without it. Scripted: no game protocol connects twice by itself today.
+T.add(function()
+	T.request('silent', '', function(ok, answer)
+		local port = tonumber(answer)
+		if not T.check(ok and port ~= nil, 'the runner opened a silent port (' .. tostring(answer) .. ')') then
+			T.nextStep()
+			return
+		end
+		local protocol = Protocol.create()
+		local connects, errors = 0, 0
+		protocol.onConnect = function() connects = connects + 1 end
+		protocol.onError = function() errors = errors + 1 end
+		protocol:connect('127.0.0.1', port)
+		protocol:connect('127.0.0.1', port)
+		-- (both connections reach the port within milliseconds; two seconds for every late callback)
+		scheduleEvent(function()
+			T.check(connects == 1, string.format('a Protocol that connects twice hears from one connection only (%d onConnect, %d onError)', connects, errors))
+			T.check(protocol:isConnected(), 'its second connection is the one that stays')
+			protocol:disconnect()
+			T.nextStep()
+		end, 2000)
+	end)
+end)

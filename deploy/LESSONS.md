@@ -61,7 +61,7 @@ Template:
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
-| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding) |
+| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
@@ -384,6 +384,15 @@ Template:
   comment (found by a scan of every changed file for control characters). Prevention: build replacement text in a
   variable first or use the Edit tool for multi-line code, and scan changed files for control characters before
   staging.
+- **Seen again** (2026-10-07, client chat 2): `build-otc.ps1` applied `deploy/ltc/cxx/*.diff` with `Sort-Object Name`,
+  which ignores the hyphen: c10-* and c11-* came before c1-*, while `make-cxx-fix.ps1` makes each new fix on top of the
+  lower numbers. Harmless while no two fixes changed the same file; a trap once c10 changed `connection.cpp` after c8.
+  Fixed in the same commit: number order in both scripts (the build and its stage-only check apply all 11 in that
+  order). Sweep: `deploy/canary/build-canary.ps1` (its fixes zero-padded, a01..j04: the same order either way) and
+  `build-ltc.ps1` with `make-fix.ps1` (the Lua fixes by name in both: the same order); no other. And a variable trap
+  the same night: PowerShell names ignore case, so a loop's `$r` overwrote the script's `$R` (caught at once, nothing
+  ran). Strengthened: files applied in order are sorted by their number, never by name; memory `otclient-ltc` and
+  `tibiaot-project-basics`.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 

@@ -5,6 +5,9 @@ Written 2026-10-06 by the client chat (deep check of the Lunaris Client, `deploy
 Checked against OTClient `main` on 2026-10-06: `UIWindow:onKeyPress` in `modules/corelib/ui/uiwindow.lua` is unchanged.
 Our fix: `deploy/ltc/fixes/window-key-repeat.diff` (PATCHES "Lunaris Client").
 
+**State (2026-10-07, client chat 2):** fixed in our client since c42d89c7. Still in OTClient's `main` on 2026-10-07
+(the same `UIWindow:onKeyPress`, with no check for a held key's repeats).
+
 Everything below the line is the text to paste. Title:
 
 > corelib: UIWindow fires onEnter/onEscape on a held key's auto-repeats (a held Enter cancels the "Connecting" box)

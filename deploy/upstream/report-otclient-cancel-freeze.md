@@ -6,6 +6,12 @@ Checked against OTClient `main` on 2026-10-05: `Connection::connect` still captu
 (`src/framework/net/connection.cpp`, the same lines as in release 4.1). Our fix: `deploy/ltc/cxx/c8-connect-lifetime.diff`
 (PATCHES "Lunaris Client"); our test: `deploy/ltc/feasibility/deep-run.ps1 -Part cancel` (`deep_test/deep_cancel.lua`).
 
+**State (2026-10-07, client chat 2):** fixed in our exe since c50d3c51 (c8). Still in OTClient's `main` on 2026-10-07
+(`Connection::connect` captures `this` in both lambdas). Two related points since, also still in `main`, fixed in our
+exe by `deploy/ltc/cxx/c10-protocol-reconnect-closes.diff`: `Protocol::connect` replaces its connection without
+closing it, and `Connection::onConnect` has no check that the connection was closed meanwhile (a connect that
+completes after a close reaches `set_option` on a closed socket, which throws inside the network poll).
+
 Everything below the line is the text to paste. Title:
 
 > Cancelling a game login while it connects can freeze the client (Connection::connect captures a raw `this`)

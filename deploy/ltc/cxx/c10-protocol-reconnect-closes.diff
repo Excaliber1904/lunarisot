@@ -1,0 +1,35 @@
+diff --git a/src/framework/net/connection.cpp b/src/framework/net/connection.cpp
+index 0e4bdfb..8147ef1 100644
+--- a/src/framework/net/connection.cpp
++++ b/src/framework/net/connection.cpp
+@@ -249,7 +249,9 @@ void Connection::onConnect(const std::error_code& error)
+     m_readTimer.cancel();
+     m_activityTimer.restart();
+ 
+-    if (error == asio::error::operation_aborted)
++    // LunarisOT (c10, as c8 in onResolve): a connect that completes after the connection was closed starts nothing.
++    // Its socket is closed, and set_option below would throw inside the network poll (the freeze of c8)
++    if (error == asio::error::operation_aborted || !m_connecting)
+         return;
+ 
+     if (!error) {
+diff --git a/src/framework/net/protocol.cpp b/src/framework/net/protocol.cpp
+index 27046a0..01231ab 100644
+--- a/src/framework/net/protocol.cpp
++++ b/src/framework/net/protocol.cpp
+@@ -53,6 +53,15 @@ Protocol::~Protocol()
+ #ifndef __EMSCRIPTEN__
+ void Protocol::connect(const std::string_view host, const uint16_t port)
+ {
++    // LunarisOT (c10): a Protocol that connects again first closes the connection it replaces, as disconnect() does,
++    // so that connection's callbacks never reach this Protocol (since c8 a replaced connection lived on while its
++    // handlers ran and could still call onConnect or onError here). Only that: a Protocol is still not made for reuse
++    // (m_disconnected, the XTEA and sequence state and a proxy session stay as they are); nothing connects one twice
++    if (m_connection) {
++        m_connection->close();
++        m_connection.reset();
++    }
++
+     if (host == "proxy" || host == "0.0.0.0" || (host == "127.0.0.1" && g_proxy.isActive())) {
+         m_disconnected = false;
+         m_proxy = g_proxy.addSession(port,

@@ -3,8 +3,16 @@
 Written 2026-10-06 by the client chat (deep check of the Lunaris Client, `deploy/CLIENT-DEEP-DIVE.md` part C, finding
 16). **Not posted:** the owner posts it if they want to (GitHub, an issue on https://github.com/opentibiabr/otclient/issues).
 Checked against OTClient `main` on 2026-10-06: `WIN32Window::getClientRect` in `src/framework/platform/win32window.cpp`
-is unchanged. Not fixed in our exe yet (D65: C++ only where truly necessary; low): the one-line fix below goes in with
-the next C++ change to the client (LAUNCH-PLAN, Phase 4).
+is unchanged. ~~Not fixed in our exe yet (D65: C++ only where truly necessary; low): the one-line fix below goes in with
+the next C++ change to the client (LAUNCH-PLAN, Phase 4).~~
+
+**State (2026-10-07, client chat 2):** fixed in our exe by `deploy/ltc/cxx/c9-window-client-rect.diff` (the owner's OK
+under D65: "yes we need to fix these"; commit in PATCHES "Lunaris Client"), tested by
+`deploy/ltc/feasibility/window-run.ps1`: the old exe came back at 1264 x 761, 1265 x 762, 1266 x 763, 1267 x 764 and,
+after maximize and restore, 1269 x 766; ours at 1264 x 761 every time. Still in OTClient's `main` on 2026-10-07 (the
+same `getClientRect`). Also seen there, not in this report: `getWindowRect`'s own branch makes the same conversion
+(nothing calls it), and `resize()` takes `getClientRect().topLeft()`, which is always 0,0 (client coordinates), so a
+`resize` alone moves the window's inside to the screen's corner (`startup.lua` hides it: it calls `move` after).
 
 Everything below the line is the text to paste. Title:
 
