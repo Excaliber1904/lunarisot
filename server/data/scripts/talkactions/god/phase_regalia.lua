@@ -34,7 +34,7 @@ local function setSwitch(player, PR, name, word)
 			note = " No piece drops now, whatever the rounds say."
 		elseif name == PR.CLIENT_CHECK then
 			-- the owner's R12: Lua cannot see the Market rows, so the order is said here
-			note = " Check that the pieces have their Market rows back on the server (S2, R12): without them a piece cannot be sold or stowed."
+			note = " Check that S2 has turned the pieces' Market trade ids back on (R12): without them a piece cannot be sold or stowed."
 		elseif name ~= PR.CLIENT_CHECK and word == "on" then
 			note = string.format(" %d pieces can drop now.", #PR.droppable())
 		end
