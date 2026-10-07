@@ -30,3 +30,100 @@ changes are (US Copyright Office, January 2025): keep the working files.
    directions; up to 2 retries). The finished sprite still goes to the owner for approval. Reached through the
    PixelLab MCP of Claude Code (the owner's choice: this chat resumed to load it). Each run below: date, tool, settings,
    references (ours only), generations used (balance before and after).
+
+   Runs (S1b chat, 2026-10-07; balance before: 2,000 of 2,000 generations left, 0 used; $0.00 credits):
+   Common prompt core (no game, server or artist name): "tall gaunt undead lich priestess boss, her head is a large
+   bleached hyena skull with a long snout and glowing pale teal eyes, shaggy ash-grey mane over the shoulders, tattered
+   deep oxblood red layered robes torn at the hem, (worn) bronze collar with round bronze clasps, rope belt with small
+   parchment pages hanging, skeletal bone-white clawed hands, holding a tall bone-and-bronze staff topped with a round
+   mirror showing a pale teal crescent moon, ... full body, dark fantasy RPG creature sprite, (black outline,) light
+   from the upper left". Options for all: no background, outline "single color black outline", view "low top-down",
+   direction south.
+
+   2a. Round 1, three south-facing candidates, 64 x 64 (3 generations):
+       pl-r1a-pixflux-init150.png  create_image_pixflux, init = our cut-south-60px.png on a 64 x 64 canvas
+                                   (deploy\out\s1b\init64.png), init strength 150, forced palette = the brief's 23
+                                   colours, shading medium, detail highly detailed, seed 7101. Reads as a hooded figure.
+       pl-r1b-pixflux-init70.png   the same, init strength 70, seed 7102. A bird-like skull: off brief.
+       pl-r1c-pixen-text.png       create_image_pixen, text only ("... standing facing the viewer, full body filling the
+                                   canvas height"), detail highly detailed, seed 7103. The best look (hyena skull, mane,
+                                   moon mirror), but the head is turned three-quarters and the figure is 57 px wide.
+   2b. Round 2, four narrow front views (4 generations; the canvas forces a tall, narrow figure for Tibia's lean):
+       pl-r2a-pixen-40x64.png, pl-r2b-pixen-40x64.png  pixen 40 x 64, "... seen from the front, facing straight toward
+                                   the viewer, symmetrical standing pose ... hands held close to the body, one hand grips
+                                   a tall ... staff held upright beside her ...", seeds 7201, 7202.
+       pl-r2c-pixen-44x64.png, pl-r2d-pixen-44x64.png  pixen 44 x 64, "tall hunched undead lich priestess boss seen
+                                   from the front, facing the viewer ... big shaggy ash-grey mane over the shoulders and
+                                   back ... long skeletal ... clawed hands close to the body, holding upright a tall
+                                   bone-and-bronze staff crowned by a round hand mirror with a pale teal crescent moon in
+                                   the glass ...", seeds 7203, 7204.
+       Chosen as the rotation reference: pl-r2d (straight-on and symmetrical, a readable skull with teal eyes, the staff
+       in her right hand as in concept 1). Checked first at 2x on the binding circle's floor beside the citizen, the
+       werehyaena and the lich, leaned k 0.35 and 0.45 (deploy\out\s1b\r2-lineup-2x.png, scratch).
+   2c. Round 3, the rotation from pl-r2d (2 generations):
+       r3a-v3\{south,east,north,west}.png  create_character mode v3, reference = pl-r2d (its PixelLab download link),
+                                   size 64 (kept the reference's 44 x 64), view low top-down, PixelLab character
+                                   103d27ec-1b39-4c81-b754-52c5e366058e; description "tall undead lich priestess with a
+                                   bleached hyena skull head and glowing pale teal eyes, big shaggy ash-grey mane,
+                                   tattered oxblood red robes with a bronze collar and round bronze clasps, rope belt
+                                   with small parchment pages, skeletal bone-white clawed hands, holding in her right
+                                   hand a tall bronze staff topped with a round mirror showing a pale teal crescent
+                                   moon". 1 generation. North and west usable; the east view hides her skull behind the
+                                   mane and the staff.
+       r3b-proflash\*.png          create_character_pro_flash, first frame = pl-r2d (link), the same description,
+                                   character c02840fe-ec4d-40d0-b390-5484b14bd827. 1 generation. The same east flaw.
+   2d. Round 4, side views drawn directly (4 generations), 44 x 64, "tall hunched undead lich priestess boss seen from the
+       side, facing right (left) in profile, her head is a bleached hyena skull in profile with a long snout pointing
+       right (left) and a glowing pale teal eye, shaggy ash-grey mane flowing from the back of the skull down her back,
+       ... skeletal bone-white clawed hand reaching forward, the other hand holding upright (behind her) a tall
+       bone-and-bronze staff ...":
+       pl-r4a-pixen-east.png (seed 7401, too stooped), pl-r4b-pixen-east.png (seed 7402, CHOSEN as the east view),
+       pl-r4c-pixflux-east-pal.png (pixflux, forced palette = pl-r2d's colours, seed 7403, a beak: off brief),
+       pl-r4d-pixen-west.png (seed 7404, a fur face: off brief).
+       The draft set: south pl-r2d, east pl-r4b, north r3a-v3\north.png, west = pl-r4b mirrored (S1b's choice: one walk
+       for both sides, the skull always in front of the mane).
+   Generations used by S1b after round 4: 13 (3 + 4 + 2 + 4). The account is shared with Codex: count runs, not the
+   balance (other jobs ran on it meanwhile).
+   2e. Round 5, the walks (4 generations), animate_character on character 103d27ec, 8 frames, keep_first_frame false,
+       the chosen standing picture as the start frame (its PixelLab link), mode v3:
+       r5-walk\south-*.png   "walking forward slowly with a heavy stalking gait, robe hem swaying, the staff moving with
+                             each step and always held in the hand", from pl-r2d. Steady size, but hardly moves.
+       r5-walk\east-*.png    the same with "hunched", from pl-r4b. Frames 4-7 grow about 5% and the staff jumps: not
+                             used.
+       r5-walk\north-*.png   "walking away slowly ...", from the character's own north view (r3a-v3\north.png). Used.
+       r5b-walk-south\*.png  "walking toward the viewer with clear alternating steps, each clawed foot stepping out from
+                             under the robe hem in turn, body bobbing and swaying side to side, the staff swinging forward
+                             with the steps and always held in the hand", from pl-r2d. Moves well; frames 4-6 2-3 px
+                             taller.
+   2f. Round 6, steadier walks (3 generations):
+       r6a-walk-east-v3\*.png         v3, "walking to the right with short steady steps, a slow stalking gait, the head
+                                      and body staying at the same height and size, the staff held upright at the same
+                                      place in front of her the whole time, only the feet and the robe hem moving".
+                                      Steady size; colours change frame to frame.
+       r6b-walk-east-pixminimax\*.png mode pixminimax (PixMiniMax), "walking to the right with short steady steps, a slow
+                                      stalking gait, the staff held upright in front of her the whole time, the robe hem
+                                      swaying", subject "a robed lich priestess with a hyena skull head, a grey mane and
+                                      a staff topped with a round mirror", initial pose "standing in profile facing right,
+                                      holding the staff upright in front of her". Steady size, pl-r4b's own 34 colours:
+                                      CHOSEN for east (and, mirrored, west).
+       r6c-walk-south-pixminimax\*.png pixminimax, "walking toward the viewer with slow alternating steps, the clawed feet
+                                      stepping out from under the robe hem in turn, the body swaying a little side to
+                                      side, the staff held upright in her hand the whole time", the same subject, initial
+                                      pose "standing facing the viewer, holding the staff upright at her side", from
+                                      pl-r2d. Steady size, the steps read: CHOSEN for south.
+   Generations used by S1b in all: 20 of the 60 approved (3 + 4 + 2 + 4 + 4 + 3). Nothing else was run.
+   The PixelLab characters stay in the owner's PixelLab account (103d27ec..., c02840fe...); their walks are also in the
+   character zip (https://api.pixellab.ai/mcp/characters/103d27ec-1b39-4c81-b754-52c5e366058e/download).
+
+3. Clean-up to frames (our own scripts, no AI; S1b, 2026-10-07):
+   palette_ext.php  -> palette-ext.png: the brief's ramps (owner: "keep it") with a mix between every two neighbours and
+                       one darker end per ramp (and a bronze highlight): 53 colours.
+   make_frames.php  -> deploy/assets/lunaris/antirra-grayhound/frames/ (64 frames), run as
+                       tools\php\php.exe deploy\assets\drafts\antirra-grayhound\make_frames.php --k s=0.36,w=0.30,e=0.50,n=0.45
+                       the set: south pl-r2d + r6c, east pl-r4b + r6b, north r3a-v3\north + r5 north, west = east mirrored;
+                       the walk aligned to the standing picture, the palette lock, Tibia's lean per direction (each as far
+                       as the 64 px frame allows, judged by eye beside the lich), the outline, the placement of real tall
+                       bosses (bottom row 62-63, right edge 62), the standing glow pulse (8 x 120 ms).
+   Checks: boss-sprites art check frames: 0 warnings (outline 100%, light from the top left in all 64 frames, 51 colours,
+   60-64 px tall); boss-sprites build -out deploy\out\boss-sprites\build-antirra1: verify 316 checks, 0 failed; renders in
+   deploy\out\boss-sprites\renders\antirra-1-*. The finished sprite and the moon mark wait for the owner's approval.

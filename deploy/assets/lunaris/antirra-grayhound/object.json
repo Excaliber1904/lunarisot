@@ -1,0 +1,9 @@
+{
+  "kind": "outfit",
+  "id": 4000,
+  "size": 64,
+  "idle": { "durations": [120, 120, 120, 120, 120, 120, 120, 120] },
+  "walk": { "durations": [300, 300, 300, 300, 300, 300, 300, 300] },
+  "race": { "id": 10001, "name": "Antirra Grayhound", "boss": true },
+  "note": "the boss of The Almanac of the Dark Orders; frames made by deploy/assets/drafts/antirra-grayhound/make_frames.php --k s=0.36,w=0.30,e=0.50,n=0.45 from the PixelLab drafts beside it (SOURCES.txt); a draft of 2026-10-07 for the owner's approval"
+}

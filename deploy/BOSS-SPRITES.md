@@ -64,7 +64,7 @@ your object to the table below.
 
 | Id | Kind | Object | Chat |
 |---|---|---|---|
-| 4000 | outfit | Antirra Grayhound (reserved; the art is in progress, 2026-10-07) | S1 |
+| 4000 | outfit | Antirra Grayhound (frames made 2026-10-07, `deploy/assets/lunaris/antirra-grayhound/`; wait for the owner's approval, not installed) | S1, S1b |
 | 10001 | race | Antirra Grayhound (C3's monster file uses it; S1 adds it to the clients' staticdata) | C3, S1 |
 | 1000 | effect | Antirra's moon mark (source drafted 2026-10-07, `deploy/assets/lunaris/antirra-moon-mark/`; not approved yet) | S1 |
 
@@ -253,3 +253,19 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
   name it `race`.
 - **CipSoft reuses its own shapes** (Goshnar's Megalomania is a recoloured lich), but a custom server is judged
   harder: never a recolour of a real creature.
+- **PixelLab, what Antirra's drafts taught (S1b, 2026-10-07; every run in her `SOURCES.txt`, 20 generations):**
+  - The canvas shapes the figure: text-to-image (pixen, 1 generation) on a narrow canvas (40 x 64, 44 x 64) gives a
+    tall, narrow, straight-on figure that leaves room for Tibia's lean; on 64 x 64 it drew her 57 px wide and turned.
+  - Its rotation (v3 from a south picture, 1 generation; Pro Flash, 1) keeps the style but may hide what must read:
+    her east view put the mane and the staff over the skull. Draw a missing profile directly (pixen with the direction
+    and "in profile ... long snout pointing right"), then mirror it for the other side.
+  - Walks: v3 animation can grow the figure by 5% mid-cycle or change colours frame to frame; PixMiniMax
+    (`mode: "pixminimax"`, 1 generation at 64 px) kept the size and the start picture's exact colours. Measure every
+    frame's box before you use a walk.
+  - PixelLab's own links (`https://api.pixellab.ai/mcp/images/<job>/download`, the character zip
+    `.../mcp/characters/<id>/download`) work as references and downloads: no large base64 in a tool call (it hit the
+    output limit once).
+  - The account is shared with Codex: count your runs, not the balance.
+  - A tall figure's lean is limited by the 64 px frame: the side with the staff in front leans least (Antirra: k 0.30
+    west, 0.36 south, 0.45 north, 0.50 east). `make_frames.php` in her drafts does the whole clean-up and is the
+    template for the next boss.
