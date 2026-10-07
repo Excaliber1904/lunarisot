@@ -3,6 +3,25 @@
     "id": 64007,
     "name": "moonless robe",
     "size": 32,
+    "frames": {
+        "durations": [
+            2000,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+        ]
+    },
     "copyFlagsFrom": 44623,
     "flags": {
         "market": {
@@ -20,5 +39,5 @@
         }
     },
     "serverMarket": false,
-    "note": "Phase Regalia PLACEHOLDER (S2 step 1, 2026-10-07): the arcane dragon robe (44623) recoloured, with a ? tag; flags copied from it. Step 5 replaces the picture under this id"
+    "note": "Phase Regalia, the moonless set (S2 step 5, 2026-10-07): the owner's approved art (D-S2.5, D-S2.6, D-S2.7), finished from the drafts in deploy/assets/drafts/phase-regalia by make_items.php and animated by tools/item-gleam; flags copied from the reference item as before"
 }
