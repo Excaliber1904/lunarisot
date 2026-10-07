@@ -63,9 +63,14 @@ final class GameLogins
 
 	/**
 	 * Ends every remembered device and every game login session of the account (expired rows too). Characters already
-	 * in the game stay until they log out. Returns how many of each were still working; a missing table counts 0.
+	 * in the game stay until they log out. Returns how many of each were still working; a missing table counts 0, and
+	 * 'failed' => true is added when either could not be ended (the page then says to try again).
+	 * The order matters (Astra review 04, A-02): the devices first, each its own statement, then the sessions. The login
+	 * server keeps a Remember Me login's new session only while its device still exists (read after the session's insert),
+	 * so a login in flight either sees its device gone, or made its session before this deletes the sessions. Kept in one
+	 * transaction, the sessions' delete could run before that login's insert and still miss it.
 	 *
-	 * @return array{devices: int, sessions: int}
+	 * @return array{devices: int, sessions: int, failed?: bool}
 	 */
 	public static function endAll(int $accountId): array
 	{
@@ -75,8 +80,11 @@ final class GameLogins
 		}
 		$ended['devices'] = count(self::devices($accountId));
 		$ended['sessions'] = self::sessions($accountId);
-		self::delete(self::DEVICES, $accountId);
-		self::delete(self::SESSIONS, $accountId);
+		$devicesEnded = self::delete(self::DEVICES, $accountId);
+		$sessionsEnded = self::delete(self::SESSIONS, $accountId);
+		if (!$devicesEnded || !$sessionsEnded) {
+			$ended['failed'] = true;
+		}
 		return $ended;
 	}
 
@@ -90,15 +98,30 @@ final class GameLogins
 		}
 	}
 
-	private static function delete(string $table, int $accountId): void
+	/**
+	 * Deletes the account's rows of one table: true when they are gone (or the table is missing). A deadlock or a lock
+	 * wait is tried again, twice (Astra review 04: a game login replacing its device's token at that moment holds the row,
+	 * and the delete was the one rolled back, so the device and a new session survived "Log Out Everywhere").
+	 */
+	private static function delete(string $table, int $accountId): bool
 	{
 		global $db;
-		try {
-			$db->exec('DELETE FROM `' . $table . '` WHERE `account_id` = ' . $accountId);
-		} catch (\PDOException $error) {
-			// a missing table has nothing to end; anything else is worth a line in the log
-			if (!str_contains($error->getMessage(), "doesn't exist") && !str_contains($error->getMessage(), '1146')) {
+		for ($try = 1; ; $try++) {
+			try {
+				$db->exec('DELETE FROM `' . $table . '` WHERE `account_id` = ' . $accountId);
+				return true;
+			} catch (\PDOException $error) {
+				$code = (int)($error->errorInfo[1] ?? 0);
+				if (($code === 1213 || $code === 1205) && $try < 3) {
+					usleep(100000);
+					continue;
+				}
+				// a missing table has nothing to end; anything else is worth a line in the log
+				if (str_contains($error->getMessage(), "doesn't exist") || str_contains($error->getMessage(), '1146')) {
+					return true;
+				}
 				log_append('lunaris-site.log', 'game logins: ' . $table . ': ' . $error->getMessage());
+				return false;
 			}
 		}
 	}
@@ -129,7 +152,9 @@ final class GameLogins
 		$done = getSession(self::DONE);
 		if (is_array($done)) {
 			unsetSession(self::DONE);
-			$html .= '<div class="lx-alert lx-alert--success" role="status">' . Site::e(self::doneText($done)) . '</div>';
+			$html .= empty($done['failed'])
+				? '<div class="lx-alert lx-alert--success" role="status">' . Site::e(self::doneText($done)) . '</div>'
+				: '<div class="lx-alert lx-alert--error" role="alert">' . Site::e(self::doneText($done)) . '</div>';
 		}
 		// wording review W-17: "session" is a technical word; the meaning is unchanged
 		$html .= '<p class="lx-gamelogins__lead">These can enter the game without your password.</p>'
@@ -161,9 +186,12 @@ final class GameLogins
 		return Site::box(Site::picture('item', 2972, 24) . 'Game Logins', self::content($accountId), 'game-logins');
 	}
 
-	/** @param array{devices?: int, sessions?: int} $ended */
+	/** @param array{devices?: int, sessions?: int, failed?: bool} $ended */
 	public static function doneText(array $ended): string
 	{
+		if (!empty($ended['failed'])) {
+			return 'Log Out Everywhere could not finish just now. Please try again.';
+		}
 		$devices = (int)($ended['devices'] ?? 0);
 		$sessions = (int)($ended['sessions'] ?? 0);
 		return 'Logged out everywhere: ' . $devices . ' remembered ' . ($devices === 1 ? 'device' : 'devices') . ' forgotten and '

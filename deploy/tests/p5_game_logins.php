@@ -2,13 +2,15 @@
 // Game logins on Account Management and on every password change (client launch chat's request, 2026-10-04, after
 // 4273bf89: session logins and "Remember Me on This Device"; website/plugins/lunaris-site/lib/GameLogins.php).
 // 1. The library on a scratch database `test_lunaris_gamelogins` (made and dropped here): missing tables show nothing
-//    and end nothing without an error; addresses shown in part; expired rows not counted but still deleted.
+//    and end nothing without an error; addresses shown in part; expired rows not counted but still deleted; a deadlock
+//    or lock wait is tried again, and one that stays is reported (Astra review 04).
 // 2. The live site with Bot Tester 3's account (@bot3, setup/bot-accounts.local.sql) and Bot Tester 2's as the account
 //    that must stay untouched: test rows put in both tables; the Game Logins box (counts, addresses in part, nothing
 //    secret); Log Out Everywhere refused without the token, then both tables emptied for bot3 only, a note shown once
 //    and a line in the account's logs; MyAAC's Change Password and the lost-account reset by e-mail code end them too.
 //    Bot Tester 3's password, e-mail code (and salt) are put back directly at the end, even when a check fails, and
-//    the lines the test adds to its account's logs are removed.
+//    the lines the test adds to its account's logs are removed. A run that was stopped before that (killed) is put back
+//    at the next run's start, from what it wrote down first.
 // 3. The sources: every place that saves a new password for an existing account ends the game logins.
 // Needs the website on port 8080.
 //   tools\php\php.exe deploy\tests\p5_game_logins.php
@@ -93,6 +95,55 @@ check(GameLogins::maskAddress('') === 'unknown' && GameLogins::maskAddress('not 
 check(GameLogins::doneText(['devices' => 1, 'sessions' => 2]) === 'Logged out everywhere: 1 remembered device forgotten and 2 game logins ended.'
 	&& GameLogins::doneText(['devices' => 2, 'sessions' => 1]) === 'Logged out everywhere: 2 remembered devices forgotten and 1 game login ended.'
 	&& GameLogins::doneText([]) === 'Logged out everywhere: 0 remembered devices forgotten and 0 game logins ended.', 'the done note: singular and plural');
+
+// Astra review 04 (A-02's review): the device's delete can meet a game login replacing that device's token at the same
+// moment and be the one MariaDB rolls back (a deadlock, 1213; or a lock wait, 1205). It used to be logged and ignored, so
+// the device and that login's new session survived "Log Out Everywhere" while the page said both ended. A stand-in
+// database answers the first deletes of the devices with such an error.
+final class FlakyDb
+{
+	public function __construct(private PDO $pdo, public int $fails, private int $code, private string $table = 'lunaris_login_tokens')
+	{
+	}
+
+	public function exec(string $sql): int|false
+	{
+		if ($this->fails > 0 && str_contains($sql, $this->table)) {
+			$this->fails--;
+			$error = new PDOException("SQLSTATE[40001]: Serialization failure: {$this->code} Deadlock found when trying to get lock");
+			$error->errorInfo = ['40001', $this->code, 'Deadlock found when trying to get lock'];
+			throw $error;
+		}
+		return $this->pdo->exec($sql);
+	}
+
+	public function query(string $sql): PDOStatement|false
+	{
+		return $this->pdo->query($sql);
+	}
+}
+$real = $db;
+$device($real, 7, $now - 60, $now + 86400, '203.0.113.58');
+$session($real, 7, $now + 3600);
+$db = new FlakyDb($real, 2, 1213);
+$ended = GameLogins::endAll(7);
+$db = $real;
+check(!isset($ended['failed']) && $left($real, 'lunaris_login_tokens', 7) === 0 && $left($real, 'account_sessions', 7) === 0,
+	'a deadlock with a game login is tried again: the device and the session end');
+$device($real, 7, $now - 60, $now + 86400, '203.0.113.59');
+$db = new FlakyDb($real, 3, 1205);
+$ended = GameLogins::endAll(7);
+$db = $real;
+check(($ended['failed'] ?? false) === true && $left($real, 'lunaris_login_tokens', 7) === 1, 'a lock that does not go away is reported, not hidden');
+check(GameLogins::doneText($ended) === 'Log Out Everywhere could not finish just now. Please try again.', '... in plain words: try again');
+$real->exec('DELETE FROM `lunaris_login_tokens` WHERE `account_id` = 7');
+$session($real, 7, $now + 3600);
+$db = new FlakyDb($real, 3, 1205, 'account_sessions');
+$ended = GameLogins::endAll(7);
+$db = $real;
+check(($ended['failed'] ?? false) === true && $left($real, 'account_sessions', 7) === 1, '... and so is one on the game logins');
+$real->exec('DELETE FROM `account_sessions` WHERE `account_id` = 7');
+$real = null;
 $db = null;
 $server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
 echo 'Scratch database ' . SCRATCH . " dropped.\n";
@@ -156,11 +207,34 @@ if (!check($password !== '' && $bot3 > 0 && $bot2 > 0 && $bot3 !== $bot2 && $has
 	echo "$passed passed, $failed failed\n";
 	exit(1);
 }
+// A run stopped before its clean-up (a test piped into Select-Object -First is killed at once) left its rows in both
+// tables, and the next run counted them (Astra 04 verify chat, 2026-10-07). So each run writes down what it changes
+// before it changes it, and the next run puts that back first: the rows deleted, Bot Tester 3's password set from
+// setup/bot-accounts.local.sql and its e-mail code cleared, the test's log lines removed.
+$journal = sys_get_temp_dir() . '/p5_game_logins.journal.json';
+$stopped = is_file($journal) ? json_decode((string)file_get_contents($journal), true) : null;
+if (is_array($stopped)) {
+	foreach (['lunaris_login_tokens', 'account_sessions'] as $table) {
+		foreach ((array)($stopped['rows'][$table] ?? []) as $id) {
+			$live->prepare("DELETE FROM `$table` WHERE `id` = ?")->execute([(string)$id]);
+		}
+	}
+	if (!empty($stopped['password'])) {
+		$live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = \'\', `email_code_time` = 0 WHERE `id` = ?')->execute([sha1($password), $bot3]);
+	}
+	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > " . (int)($stopped['actionsBefore'] ?? PHP_INT_MAX));
+	echo 'A run stopped before its clean-up left rows' . (!empty($stopped['password']) ? " and Bot Tester 3's password changed" : '') . ": put back first.\n";
+}
+@unlink($journal);
 // email_code_time: when the reset code was sent (Astra review 03, A-04: a code works 24 hours)
 $snapshot = $live->query('SELECT `password`, `email_code`, `email_code_time`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
 $ours = ['lunaris_login_tokens' => [], 'account_sessions' => []];
 $actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's log lines go again
-register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore): void {
+$passwordTouched = false;
+$writeDown = static function () use ($journal, &$ours, &$passwordTouched, $actionsBefore): void {
+	file_put_contents($journal, json_encode(['rows' => $ours, 'password' => $passwordTouched, 'actionsBefore' => $actionsBefore]));
+};
+register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore, $journal): void {
 	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?, `email_code_time` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
 	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code'], $snapshot['email_code_time']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
 	foreach ($ours as $table => $ids) {
@@ -169,16 +243,18 @@ register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ou
 		}
 	}
 	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > $actionsBefore");
+	@unlink($journal);
 	echo "Bot Tester 3's password and e-mail code put back; test rows and log lines removed.\n";
 });
 $now = time();
-$seed = static function () use ($live, $bot3, $bot2, $device, $session, &$ours, $now): void {
+$seed = static function () use ($live, $bot3, $bot2, $device, $session, &$ours, $now, $writeDown): void {
 	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 120, $now + 86400, '203.0.113.57');
 	$ours['lunaris_login_tokens'][] = $device($live, $bot3, $now - 99999, $now - 10, '198.51.100.9'); // expired
 	$ours['lunaris_login_tokens'][] = $device($live, $bot2, $now - 60, $now + 86400, '192.0.2.1');
 	$ours['account_sessions'][] = $session($live, $bot3, $now + 3600);
 	$ours['account_sessions'][] = $session($live, $bot3, $now + 7200);
 	$ours['account_sessions'][] = $session($live, $bot2, $now + 3600);
+	$writeDown();
 };
 $count = static fn(string $table, int $account): int => (int)$live->query("SELECT COUNT(*) FROM `$table` WHERE `account_id` = $account")->fetchColumn();
 $open = static fn(int $account): int => (int)$live->query("SELECT COUNT(*) FROM `account_sessions` WHERE `account_id` = $account AND `expires` >= " . time())->fetchColumn();
@@ -225,6 +301,8 @@ check($logged === $note, 'the account\'s logs note it');
 $seed();
 $bot2Rows = $bot2Before();
 $newPassword = 'Lx' . bin2hex(random_bytes(5)) . '7';
+$passwordTouched = true;
+$writeDown();
 $done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $password, 'new_password' => $newPassword,
 	'new_password_confirm' => $newPassword, 'csrf_token' => $browser->token(SITE . '/account/change-password')]);
 check(str_contains($done, 'Your password is changed. Every remembered device and game login was logged out.'), 'Change Password works (and says what it ended: wording review W-16 (c))');
