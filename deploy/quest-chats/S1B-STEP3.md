@@ -5,6 +5,17 @@ limit kept `client\`, the server's `appearances.dat` and C3's files unchanged un
 is the exact plan for the chat that does step 3 with the owner at the PC: what changes, in which order, and how it is
 proven. Her look and mark wait for the owner's OK (D-S1.9 to D-S1.13 in `deploy/LAUNCH-PLAN.md`).
 
+## Added 2026-10-07 by S1d (the newest; read this first)
+
+- **Paused by the owner (D-S1.17):** "Let's give a pause on her install. Hold off completely. I want to test the quest
+  out first", then "Just save her files but we won't be adding her or referencing her yet in the actual game".
+  Nothing in this file is applied: no install, no datapack lines, no restart. Her files are saved: the approved frames
+  (D-S1.16, 4bab5132; they replace the set this file names), the Moon's Mark, the card; both folders held (`"hold"`,
+  220a0111).
+- **When the owner resumes:** take both holds off in the install commit, build from the default `-src` (her three
+  records join the 26 installed ones), then follow "The order" below with the tool at 57d8ceac or later; check C3's
+  files again first (`git log -1`), as S1c's note says.
+
 ## Added 2026-10-07 by S1c (read this first)
 
 - **The owner's review** (S1c, about 08:50-08:58): D-S1.9 to D-S1.13 confirmed; then **D-S1.14: the install waits
