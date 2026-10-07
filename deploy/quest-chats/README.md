@@ -342,7 +342,7 @@ the plan: `deploy/quests/phase-regalia.md` 13.1 "As built"):
 | S1d | todo: prompt written 2026-10-07 by S1b at the owner's request (her quality; it agrees everything with S1c first) | |
 | S1e | todo: prompt written 2026-10-07 by S1c at the owner's request (the login check first, S1's finish after S1d's install) | |
 | C4 | doing: steps 1-3 done (2026-10-07: the numbers, the perks, the drop; three adversarial reviews); step 4 waits for S2's ids, step 6's part 2 for the owner | 2026-10-07: bc1f10fe, 441f9327, 7eacf74d (tracker row "Findings (C4 Phase Regalia chat)") |
-| S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start) | |
+| S2 | todo (prompt written 2026-10-05, brought up to date 2026-10-06; after S1's phase 2, which is done since 2026-10-07: S2 can start; its prompt updated 2026-10-07 by C4: the `ids.json` handover for C4's step 4, the Market row kept, light 2 on the armors, the art bar of S1d) | |
 | M1 | todo | |
 | X1 | todo | |
 | W1 stage A | todo | |

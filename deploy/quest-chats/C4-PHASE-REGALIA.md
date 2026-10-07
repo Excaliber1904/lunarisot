@@ -25,6 +25,22 @@ board: `deploy/quest-chats/README.md`. Everything below the line is the prompt.
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/C4-PHASE-REGALIA.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the reading list, the checks), then build in its order, testing each step before the next, following deploy/quest-chats/BATCH-RULES.md. Quality over speed: nothing is done until its test passes.
 ```
 
+**Continued 2026-10-07 by the first C4 chat:** steps 1-3 are done (the numbers bc1f10fe; the perks and the drop
+441f9327; the `items.xml` generator for step 4, 7eacf74d; records 6ec925c9). What differs from the steps below is in
+the plan's section 13.1 "As built" (the library is `data/libs/systems/phase_regalia.lua`; the drop has its own hook,
+puts the piece straight into the reward container and rolls by `PhaseRegalia.shareOf`; the regression row is `pr`).
+**The next C4 chat starts at step 4, once S2 has committed `deploy/content-research/phase-regalia/ids.json`** (S2's
+step 1: the 26 placeholder objects). Step 4 then means: the 26 entries from `tools\php\php.exe
+deploy\content-research\phase-regalia\regalia-items.php <ids.json>` into both copies of `items.xml` (`--check`
+afterwards), `PhaseRegalia.ITEM_IDS` filled, `pr1_items`, `pr9_trade`, and the real bow-and-quiver shot (a level-300
+paladin test character: the tracker row "Findings (C4 Phase Regalia chat)" (2)). The same row lists the rest: the
+load test's part 2 (the owner), W1's parts, the owner's answer on the Supply Stash. Model and effort: Opus 5.5,
+**extra** (plan-driven). The kickoff for it:
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read CLAUDE.md, then deploy/quest-chats/C4-PHASE-REGALIA.md in full and follow it exactly: everything below the "---" line is your prompt. Steps 1-3 are done (its header and the tracker row "Findings (C4 Phase Regalia chat)" say what is left). Start with its "At the start" section (my open to-dos, ListAgents, the reading list, the checks), check that S2's deploy/content-research/phase-regalia/ids.json is committed (if not, stop and tell me), then do step 4 and the steps after it in order, testing each before the next, following deploy/quest-chats/BATCH-RULES.md. Quality over speed: nothing is done until its test passes.
+```
+
 ---
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`), a Tibia 15.11 server (Canary) with its own client.

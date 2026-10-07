@@ -25,6 +25,15 @@ is the prompt.
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S2-PHASE-REGALIA-ART.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the reading list, the checks), then work through its steps in order, stopping at every 🛑 for my answer. The placeholders come first so the build chat (C4) is never waiting on the art.
 ```
 
+**Updated 2026-10-07 by C4** (steps 1-3 built, 441f9327): S1's phase 2 is done, so S2 can start now. Below the line, the
+section "Updates since this prompt was written" wins where it differs (the pipeline, the names and references from
+C4's generator, the Market row kept, light 2 on the armors, the `ids.json` handover, who else installs objects). Use
+this kickoff from now on (Opus 5.5, max effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/quest-chats/S2-PHASE-REGALIA-ART.md in full and follow it exactly: everything below the "---" line is your prompt, and its section "Updates since this prompt was written" (2026-10-07) wins where it differs. Start with its "At the start" section (my open to-dos, ListAgents, the reading list, the checks), then do step 1, the 26 placeholder objects with the ids.json handover for C4, without waiting for me; after that work through the steps in order, stopping at every 🛑 for my answer. Read CLAUDE.md first and follow it. Quality over speed: nothing is done until its check passes.
+```
+
 ---
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`), a Tibia 15.11 server (Canary) with its own client
@@ -51,6 +60,45 @@ picture decides.
    the plan's sections 5, 6, 12 and 14; the research file's section 2 (animation, prices, Moonsilver) and
    `deploy/content-research/phase-regalia/client-animation-frames.tsv` (the real pieces' frames, timings and light);
    `deploy/BOSS-SPRITES.md` and S1's research; the plan 5.6 (D-QC27, D-QC28).
+
+## Updates since this prompt was written (C4, 2026-10-07: they win where they differ)
+
+- **S1's phase 2 is done**, so this chat can start: the pipeline `tools/boss-sprites` (41b5e48a) and its how-to
+  `deploy/BOSS-SPRITES.md`. Read all of it: the rules every object follows (section 1), the id ranges (section 2: items
+  64000-64998, 64999 is the test item; take the next free ids right before you build and add yours to its table), the
+  source format (section 4: `deploy/assets/lunaris/<name>/object.json` with `"kind": "object"`, `copyFlagsFrom` and
+  `flags`), the AI rules (section 5) and the pitfalls (section 7, with what Antirra's sprite taught S1b, S1c and S1d).
+  The tool writes `appearances.dat` and the clients' assets: never edit them by hand. Memory: `boss-sprites-pipeline`.
+- **The art route the owner chose:** AI drafts in PixelLab (the owner's account; a quote and the owner's OK before every
+  run), cleaned up by hand to CipSoft's standard. The owner judged Antirra's first outline "more pixelated than the
+  game's own sprites" and opened S1d for her quality (D-S1.15, "Slant + hand"). Read S1d's results before your drafts
+  (its row on `deploy/TEAM-BOARD.md`, `deploy/quest-chats/S1D-ANTIRRA-QUALITY.md`): the same bar applies to the 26
+  items, and `art check` must pass on every frame.
+- **C4 has built the perks and the drop** (441f9327; plan section 13.1 "As built"). What step 1 must match:
+  - the names exactly as `PhaseRegalia.PIECE_LIST` in `server/data/libs/systems/phase_regalia.lua` (lower case:
+    "zenith helm", "ascendant leggings", "meridian claws" and so on);
+  - `copyFlagsFrom` = each piece's reference item in `deploy/content-research/phase-regalia/regalia-items.php` (the
+    `PIECES` list), so the slot, weapon type, hands, ammunition and proficiency tree match the `items.xml` entry C4
+    writes; `minLevel` 300; `vocations` by set (zenith 1, ascendant 2, moonless 3, waning 4, meridian 5);
+  - **keep each object's Market row:** the owner's R3 makes the pieces tradeable on the Market. Never `noMarket` (it
+    also takes an item off the Market; `deploy/BOSS-SPRITES.md` section 7);
+  - **light 2 on the armors** (C4's recommendation): a whole set's Attunement already gives light 3 in the set's colour,
+    so armors with light 3 of their own would glow as brightly as a whole set. The weapons' light is the brief's call
+    (step 2's 🛑).
+- **Hand C4 the ids** as `deploy/content-research/phase-regalia/ids.json`, committed:
+  `{"zenith helm": 64000, ..., "proficiency": {"zenith blade": <proficiency id>, ...}}` (the proficiency ids the
+  weapons got from their reference items). That is the file `regalia-items.php` reads: `tools\php\php.exe
+  deploy\content-research\phase-regalia\regalia-items.php <ids.json>` prints the 26 `items.xml` entries, and `--check`
+  compares them with `items.xml`. Then tell the owner that C4's step 4 can start (the kickoff is in
+  `deploy/quest-chats/C4-PHASE-REGALIA.md`'s header).
+- **Who else touches the same files:** S1c and S1d install Antirra (outfit 4000, effect 1000) with the same tool into
+  `client\`, `server/data/items/appearances.dat` and its copy in `deploy/server-overrides`; her frames wait for the
+  owner's approval (D-S1.14). Agree the order with them by message: one install at a time, and never install Antirra's
+  unapproved frames with your placeholders (check how the tool picks the folders it builds). `deploy/ltc` is client
+  chat 3's now (its packages ship only what the catalog names, e2da636e). Canary reads `appearances.dat` only at
+  start-up, and server 2's `data\items` is a junction to server 1's: announce each restart to the quest lanes.
+- **The owner is needed** for step 2's briefs and step 3's drafts (pictures to judge) and for the Standard Client
+  login check (only the owner types into CipSoft's client). Step 1 needs no owner: do it first, without waiting.
 
 ## Step 1: the placeholders (for C4, first)
 
