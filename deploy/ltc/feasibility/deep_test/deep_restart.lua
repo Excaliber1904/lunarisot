@@ -9,6 +9,14 @@ if T.active and T.PHASE == 'restart' then
 	local state = T.loadState()
 	-- in the game again: the action bar slot keeps its spell and hotkey
 	T.restartGameChecks = function(saved)
+		-- (phase minimap) the minimap's mark is still there, with its icon and words
+		local mx, my, mz, icon, markWords = tostring(saved.minimapmark or ''):match('^(%d+),(%d+),(%d+)|(%d+)|(.+)$')
+		if mx then
+			local mm = modules.game_minimap.getMiniMapUi()
+			local flag = mm and mm:getFlag({ x = tonumber(mx), y = tonumber(my), z = tonumber(mz) })
+			T.check(flag ~= nil and tonumber(flag.icon) == tonumber(icon) and flag.description == markWords,
+				string.format('the minimap\'s mark at %s,%s,%s is still there, its icon and words kept (%s, %s)', mx, my, mz, tostring(flag and flag.icon), tostring(flag and flag.description)))
+		end
 		local slotId, words = tostring(saved.actionbar or ''):match('^([%d%.]+)=(.+)$')
 		if not slotId then
 			T.log('NOTE no action bar slot was set in the game phase')

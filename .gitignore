@@ -80,6 +80,9 @@
 !/tools/moonart/
 !/tools/name-rules-lua.php
 !/tools/name-rules-check.lua
+# the minimap generator (client chat 2, 2026-10-07; deploy/ltc/minimap): sources in git, the exe built locally
+!/tools/minimapgen/
+/tools/minimapgen/*.exe
 !/tools/rme-bridge/
 # the boss sprite pipeline (S1, 2026-10-07; deploy/BOSS-SPRITES.md): sources in git, the exe built locally
 !/tools/boss-sprites/

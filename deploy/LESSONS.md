@@ -71,15 +71,16 @@ Template:
 | L26 | 2026-10-05 | Lunaris Client | Nobody could type into our new login screen: the screens were `focusable: false` and every test signed in by script | Real-input tests (`keys-run.ps1`, `deep-run.ps1`); memory `otclient-ltc` | Closed (sweep: every `focusable: false` and every text field a player types in) |
 | L27 | 2026-10-06 | Lunaris Client | Enter cancelled the login it started (key down vs press, held keys' repeats, OTClient's windows), and froze the client (c8) | Act on the press, ignore repeats; test with a real login that never answers; memory | Closed (sweep: every Enter and Escape handler; the Helper's Change Key fixed) |
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
-| L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New) |
+| L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
-| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests) |
+| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)) |
 | L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget) |
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
 | L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
 | L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
 | L37 | 2026-10-07 | Boss art, tools | A boss sprite passed our per-frame checks and looked right at 2x, yet stood across two squares, shrank when it turned and changed its lean per direction | `art check` outfit checks (base, mass, walk steps) with tests and mutations; `deploy/BOSS-SPRITES.md` rules; an independent art review before the owner sees a sprite | Closed (nothing shipped) |
+| L38 | 2026-10-07 | Lunaris Client | OTClient's minimap module emptied the minimap after the login's squares arrived: black around the character | deep-run `-Part minimap` (the minimap's pictures sampled, a probe on the wipe) in the client suites; memory `otclient-ltc` | Closed |
 
 ## The lessons
 
@@ -575,6 +576,13 @@ Template:
   not only by eye.
 - **Sweep:** the login screen, the character list and the launch screen (What's New) at 1020 x 644: no other cut text;
   What's New pages itself (1 of 2).
+- **Seen again** (2026-10-07, client chat 2): c11 laid the minimap's static map from a corner that was right at zoom 0
+  and above, where the deep check looked (zooms 0 and 2). Below zoom 0 it was a pixel off the seen squares at every
+  other camera step (the minimap allows -5 to 5). The c11 review found it by working the arithmetic through every zoom,
+  before any commit. Fixed in the same commit (`Minimap::getCameraCorner`); `deep_minimap.lua` 3c checks zoom -1: when
+  the camera moves a square right and down, the static map must move by the same pixels as the seen squares (the old
+  exe: (-1,0) against (0,-1)). Strengthened: a fix of where something is drawn checks the whole range of its inputs
+  (every zoom or size, odd and even positions), by working the arithmetic through or by a test at both ends.
 
 ### L30: A guard listed what we knew breaks a format, not what the format keeps (2026-10-06, Lunaris Client)
 
@@ -612,6 +620,12 @@ Template:
 - **Sweep:** our other Go tests (the login server's, `deploy/login-server-overrides/src`, 10 files): none checks only
   that an error happened (no `err == nil {` in them). Lua and PHP tests were not swept (another shape; left to the
   review nights).
+- **Seen again** (2026-10-07, client chat 2): c11's colour-rule check first put a marble pillar in the character's
+  sight. A pillar is a "bottom" thing, which OTClient 4.1 already drew, so the check would have passed without the
+  rule's half of the fix. The adversarial review found it before any run. The scene now puts down a wooden railing (a
+  plain item with an automap colour, which the old rule left out), chosen with `tools/minimapgen`'s ITEMS mode, and
+  the build with only the Lua fix failed the check (the negative control). Strengthened: before a test runs, name what
+  differs between the old and the new code, and check that the test's data has it.
 
 ### L32: A test fed the code values the engine never sends (2026-10-07, tests and Canary)
 
@@ -752,3 +766,22 @@ Template:
   - Antirra's Moon's Mark: an effect, with no base or walk; redrawn after the same review.
   - S2's Phase Regalia items: 32 x 32 objects, which the outfit checks don't cover.
   - No other LunarisOT outfit exists yet.
+
+### L38: OTClient's minimap module emptied the minimap after the login's squares arrived (2026-10-07, Lunaris Client)
+
+- **What happened:** the in-game minimap was black around the character (the deep check's pictures, 2026-10-06;
+  finding 9 of `deploy/CLIENT-DEEP-DIVE.md`). OTClient 4.1's module Controller runs a module's onGameStart one event
+  after the game starts. game_minimap's onGameStart then emptied the minimap (`g_minimap.clean`) and loaded its own
+  file, after the server's first map description had been drawn into it. Squares seen later came back; the login's
+  never did.
+- **Why it got through:** no test looked at what the minimap draws (the suites checked that windows open), and the
+  module is OTClient's own, taken as right.
+- **Fixed:** in the same commit as this lesson. The module loads its file once at start and our static map at each
+  game start. deep-run `-Part minimap` samples the minimap's picture at five places (not black, the right colours at
+  known squares), and a probe notes whether `g_minimap.clean` ran with the map already there. The client before
+  failed 45 of 121 checks, and the probe saw the wipe.
+- **Prevention:** deep-run `-Part minimap` in the client suites; memory `otclient-ltc`: a module's onGameStart runs one
+  event late, so it never empties state the login fills.
+- **Sweep:** every `g_minimap.clean`, `g_map.clean` and `g_satelliteMap.clear` in the client's modules. The Cyclopedia's
+  map tab saves the minimap before it cleans it (kept), and it emptied the static map both draw (removed in the same
+  fix). No other.

@@ -71,11 +71,19 @@ end
 
 -- the steps run one after another; a step calls T.nextStep() when it is done
 local steps, current = {}, 0
+-- what a phase puts back when the run ends early (T.finish: a failed step, a missing row); each runs once
+local cleanups = {}
+function T.onFinish(fn)
+	cleanups[#cleanups + 1] = fn
+end
 function T.finish()
 	if finished then
 		return
 	end
 	finished = true
+	for _, fn in ipairs(cleanups) do
+		pcall(fn)
+	end
 	T.log(string.format('DONE %d passed, %d failed', T.passed, T.failed))
 end
 function T.nextStep()
@@ -245,6 +253,114 @@ end
 function T.boxText(box)
 	local content = box and box:getChildById('content')
 	return content and content:getText() or ''
+end
+
+-- a new character's first login (client chat 2, 2026-10-07; the owner, 2026-10-06: "do welcome first"): the server's
+-- welcome (a dialog that takes the keys) comes alone, without Customise Character; Enter ("Let's go!", the dialog's
+-- default button) closes it and only then Customise Character opens; Cancel closes that. The code before had both at
+-- once (the welcome over Customise Character). Steps for a phase's step list: with check = true they check that order
+-- (deep_game.lua); without, they only close what a first login opened, the way a player does (deep_minimap.lua)
+local function welcomeDialog()
+	local d = rootWidget:recursiveGetChildById('modalDialog')
+	return d and d:isVisible() and d or nil
+end
+-- the window (a child of the root) that shows "Customise Character", or nil
+local function outfitWindow()
+	local found
+	local function walk(w)
+		if found or not w:isVisible() then
+			return
+		end
+		if w.getText and w:getText() == 'Customise Character' then
+			found = w
+			return
+		end
+		for _, c in ipairs(w:getChildren()) do
+			walk(c)
+		end
+	end
+	walk(rootWidget)
+	while found and found:getParent() and found:getParent() ~= rootWidget do
+		found = found:getParent()
+	end
+	return found
+end
+local function buttonIn(window, text)
+	local found
+	local function walk(w)
+		if found or not w:isVisible() then
+			return
+		end
+		if w.getText and w:getText() == text then
+			found = w
+			return
+		end
+		for _, c in ipairs(w:getChildren()) do
+			walk(c)
+		end
+	end
+	if window then
+		walk(window)
+	end
+	return found
+end
+T.welcomeDialog, T.outfitWindow, T.buttonIn = welcomeDialog, outfitWindow, buttonIn
+function T.addFirstLoginSteps(check)
+	local first
+	T.add(function()
+		-- (the welcome comes a moment after the login)
+		T.waitFor(function() return welcomeDialog() ~= nil or outfitWindow() ~= nil end, 6, function(any)
+			first = any
+			if not any then
+				T.log('NOTE no welcome and no Customise Character at this login (not a first login)')
+				T.nextStep()
+				return
+			end
+			-- (a moment more: a second window would come within it)
+			scheduleEvent(function()
+				local text = string.format('a first login: the welcome alone (welcome %s, Customise Character %s)',
+					welcomeDialog() and 'shown' or 'not shown', outfitWindow() and 'shown' or 'not shown')
+				if check then
+					T.check(welcomeDialog() ~= nil and outfitWindow() == nil, text)
+				else
+					T.log('NOTE ' .. text)
+				end
+				T.nextStep()
+			end, 1500)
+		end)
+	end)
+	T.add(function()
+		if not first or not welcomeDialog() then
+			T.nextStep()
+			return
+		end
+		if check then
+			T.act('key', 'enter', function() return welcomeDialog() == nil and outfitWindow() ~= nil end, 6,
+				'Enter ("Let\'s go!") closes the welcome, and Customise Character opens after it')
+		else
+			T.act('key', 'enter', function() return welcomeDialog() == nil end, 6, 'Enter closes the welcome ("Let\'s go!")')
+		end
+	end)
+	T.add(function()
+		if not first then
+			T.nextStep()
+			return
+		end
+		-- (after the welcome Customise Character comes from the server: a moment for it)
+		T.waitFor(function() return buttonIn(outfitWindow(), 'Cancel') ~= nil end, 4, function(found)
+			if not found then
+				if check then
+					T.check(false, 'Customise Character opened at this first login')
+				else
+					T.log('NOTE no Customise Character at this login')
+				end
+				T.nextStep()
+				return
+			end
+			T.act('click', T.middle(buttonIn(outfitWindow(), 'Cancel')), function() return outfitWindow() == nil end, 5,
+				'Cancel closes Customise Character')
+		end)
+	end)
 end
 
 -- what links the clicks opened (recorded instead of opening the browser)

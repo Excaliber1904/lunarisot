@@ -60,9 +60,17 @@ function Start-Installed([string]$what) {
 }
 Start-Installed 'install'
 
-# 3. a second Setup over it (an upgrade): the modules are laid down afresh, the client still starts
+# 3. a second Setup over it (an upgrade): the modules are laid down afresh, the client still starts. A minimap file an
+#    older copy left (here a made-up one, named to come first for its part of the map) is gone: the client takes the
+#    first file it finds by name for each part, so it would have shown instead of this Setup's (client chat 2, 2026-10-07)
+$staleMinimap = "$app\data\things\1511\minimap-32-1000-1000-7-0000000000000000000000000000000000000000000000000000000000000000.bmp.lzma"
+if (Test-Path "$app\data\things\1511") { [IO.File]::WriteAllBytes($staleMinimap, [byte[]](0, 1, 2, 3)) }
 Install 'upgrade'
 Check ((Test-Path "$app\modules\client_launch\launch.lua") -and (Test-Path "$app\LunarisClient.exe")) 'upgrade: the files are there'
+Check (-not (Test-Path $staleMinimap)) 'upgrade: a minimap file an older copy left is gone'
+$shipped = @(Get-ChildItem "$Source\data\things\1511" -Filter 'minimap-*.bmp.lzma' -ErrorAction SilentlyContinue).Count
+$installed = @(Get-ChildItem "$app\data\things\1511" -Filter 'minimap-*.bmp.lzma' -ErrorAction SilentlyContinue).Count
+Check ($installed -eq $shipped) "upgrade: the minimap files are this Setup's ($installed of $shipped)"
 Start-Installed 'upgrade'
 
 # 4. uninstall: the program, its shortcut and entry go; the player's settings stay
@@ -75,5 +83,13 @@ Check (-not (Test-Path "$app\LunarisClient.exe") -and -not (Test-Path "$app\modu
 Check (-not (Test-Path $shortcut)) 'the Start menu shortcut is gone'
 Check (-not (Test-Path $key)) 'the uninstall entry is gone'
 Check (Test-Path $settings) "the player's settings stay ($settings)"
+# (the made-up minimap file a Setup without its cleanup left: taken away, or the test's folder stays and the next run
+# refuses to start)
+if (Test-Path $staleMinimap) {
+	Remove-Item $staleMinimap -Force
+	foreach ($dir in "$app\data\things\1511", "$app\data\things", "$app\data", $app) {
+		if ((Test-Path $dir) -and -not (Get-ChildItem $dir -Force)) { Remove-Item $dir -Force }
+	}
+}
 if ($failed) { Write-Host "installer-test: $failed failed"; exit 1 }
 Write-Host 'installer-test: all passed'

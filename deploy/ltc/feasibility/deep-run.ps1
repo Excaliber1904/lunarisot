@@ -11,18 +11,25 @@
 #                 and in a party (Bot Tester 7 as the other player), hotkeys and the action bar, the windows of the game,
 #                 a problem report, logging out and in again (at the Thais depot: the Market), closing the client and
 #                 starting it again (what must be kept is kept)
+#   -Part minimap the login, then the minimap on server 1 (client chat 2, 2026-10-07; deep_test\deep_minimap.lua): its
+#                 picture at the Thais temple (the real map, its colours where they are), at the depot, a floor below and
+#                 in the Hall of Phases (a GOD scene moves the character at each turn it makes: deploy/tests/
+#                 ltc_minimap_moves.lua), walking, the Cyclopedia's map, zoom by buttons and the wheel, the full map, a
+#                 mark kept after closing and starting the client again; the client's memory along the way
 # Runner actions besides real-input.ps1's: "online" (how many characters the database has online, for the Players Online
 # check), "offline" (waits until the test character is out of the game), "depot" (puts it in front of a Thais depot
 # locker while it is out), "restart" (the window's close button, then the client started again for the mod's next
 # phase), "scene NAME SECONDS" (a server scene deploy/tests/NAME.lua run by GOD through run.ps1, in the background),
 # "silent" (a local port that takes a connection and never answers: a login sent there stays "Connecting"; the answer is
-# the port, the same one for the whole run, closed at the end).
+# the port, the same one for the whole run, closed at the end), "expect x,y,z;..." (the colours our minimap gives these
+# squares, r,g,b;... from deploy\ltc\minimap\make-minimap.ps1 -At), "memory" (the client's memory: private and working
+# set, in MB).
 # The test account (id 120, '@keys', ten characters) is made for the run with a new random password and removed at the
 # end; Bot Tester 7 (Android tests only, paused by D66) is put back where it was. Nobody's real account or password is
 # used.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\deep-run.ps1 -Client deploy\out\keys\LunarisClient
-#     [-Part login|game] [-Width 1280 -Height 800]   (1020 x 644 is the smallest window the client allows)
-param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800)
+#     [-Part login|game|cancel|minimap] [-Width 1280 -Height 800]   (1020 x 644 is the smallest window the client allows)
+param([Parameter(Mandatory = $true)][string]$Client, [ValidateSet('login', 'game', 'cancel', 'minimap')][string]$Part = 'login', [int]$Width = 1280, [int]$Height = 800)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = (Resolve-Path $Client).Path
@@ -31,7 +38,7 @@ if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client" }
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 if ($compact -eq 'lunarisclient') { throw 'a test build only (build-ltc.ps1 -SettingsName ...): this one shares the players'' settings' }
-if ($Part -eq 'game') {
+if ($Part -in 'game', 'minimap') {
 	# a client built before our own game key never logs in
 	. "$PSScriptRoot\client-key-check.ps1"
 	Assert-ClientGameKey $client
@@ -171,7 +178,7 @@ try {
 	}
 
 	$done = @{}
-	$deadline = (Get-Date).AddSeconds($(switch ($Part) { 'game' { 1200 } 'cancel' { 120 } default { 300 } }))
+	$deadline = (Get-Date).AddSeconds($(switch ($Part) { 'game' { 1200 } 'minimap' { 900 } 'cancel' { 120 } default { 300 } }))
 	while ((Get-Date) -lt $deadline) {
 		Start-Sleep -Milliseconds 150
 		if ($otc.HasExited) { break }
@@ -201,6 +208,15 @@ try {
 						$silent.Start()
 					}
 					$result = $silent.LocalEndpoint.Port
+				}
+				'expect' {
+					# the colours our minimap gives these squares (the same map, the same tool as the build)
+					$colours = @(& "$R\deploy\ltc\minimap\make-minimap.ps1" -At $arg | ForEach-Object { if ($_ -match ' rgb=(\d+,\d+,\d+) ') { $Matches[1] } else { '-' } })
+					$result = $colours -join ';'
+				}
+				'memory' {
+					$otc.Refresh()
+					$result = 'private={0} working={1}' -f [Math]::Round($otc.PrivateMemorySize64 / 1MB), [Math]::Round($otc.WorkingSet64 / 1MB)
 				}
 				'scene' {
 					$v = $arg -split ' '
@@ -232,13 +248,13 @@ try {
 			}
 			[IO.File]::WriteAllText("$mod\ack.txt", "$n $result", (New-Object Text.UTF8Encoding $false))
 		}
-		if ($lines | Select-String '\[DEEP\] DONE(?!.*\(phase game\))' -Quiet) { break }
+		if ($lines | Select-String '\[DEEP\] DONE(?!.*\(phase (game|minimap)\))' -Quiet) { break }
 	}
 	if ($otc -and -not $otc.HasExited) { [LtcRealInput]::Shot($otc.MainWindowHandle, "$shots\end.png") }
 } finally {
 	if ($otc -and -not $otc.HasExited) {
 		# (a run that stopped in the game logs out first, so the close is a normal one: Ctrl+L, as the test does)
-		if ($Part -eq 'game') {
+		if ($Part -in 'game', 'minimap') {
 			try { Invoke-RealInput $otc.MainWindowHandle 'key' 'ctrl+l' | Out-Null; Start-Sleep -Seconds 3 } catch {}
 		}
 		[void]$otc.CloseMainWindow()

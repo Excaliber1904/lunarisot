@@ -1,0 +1,86 @@
+diff --git a/modules/game_cyclopedia/tab/map/map.lua b/modules/game_cyclopedia/tab/map/map.lua
+index 15cc542..28d6a83 100644
+--- a/modules/game_cyclopedia/tab/map/map.lua
++++ b/modules/game_cyclopedia/tab/map/map.lua
+@@ -16,7 +16,8 @@ local function ensureViewFloorsLoaded()
+ 
+     -- Reset when switching game versions
+     if assetsDir ~= loadedAssetsDir then
+-        g_satelliteMap.clear()
++        -- LunarisOT: no g_satelliteMap.clear() here: the in-game minimap draws the same static map (game_minimap) and
++        -- lost it when this tab first opened; loadFloors itself starts again when the folder changes
+         loadedFloorSet = {}
+         loadedAssetsDir = assetsDir
+     end
+diff --git a/modules/game_minimap/minimap.lua b/modules/game_minimap/minimap.lua
+index c26147f..0e611cd 100644
+--- a/modules/game_minimap/minimap.lua
++++ b/modules/game_minimap/minimap.lua
+@@ -95,12 +95,38 @@ Canary: void ProtocolGame::sendTibiaTime(int32_t time)
+     end
+ end
+ 
++-- LunarisOT: the player's own minimap (the squares seen before, /minimap.otmm) is read once, when the module starts,
++-- and kept while the client runs (saved at each game end, as before). OTClient emptied and read it in onGameStart, but
++-- the module controller runs onGameStart one event after the game starts, when the server's first map has arrived:
++-- every square seen at the login was thrown away and the minimap stayed black (client chat 2, 2026-10-07;
++-- deploy/ltc/feasibility/deep-run.ps1 -Part minimap)
++local function loadOwnMinimap()
++    g_minimap.clean()
++
++    local minimapFile = '/minimap'
++    local loadFnc = nil
++
++    if otmm then
++        minimapFile = minimapFile .. '.otmm'
++        loadFnc = g_minimap.loadOtmm
++    else
++        minimapFile = minimapFile .. '_' .. g_game.getClientVersion() .. '.otcm'
++        loadFnc = g_map.loadOtcm
++    end
++
++    if g_resources.fileExists(minimapFile) then
++        loadFnc(minimapFile)
++    end
++end
++
+ function mapController:onInit()
+     self.ui.minimapBorder.minimap:getChildById('floorUpButton'):hide()
+     self.ui.minimapBorder.minimap:getChildById('floorDownButton'):hide()
+     self.ui.minimapBorder.minimap:getChildById('zoomInButton'):hide()
+     self.ui.minimapBorder.minimap:getChildById('zoomOutButton'):hide()
+     self.ui.minimapBorder.minimap:getChildById('resetButton'):hide()
++
++    loadOwnMinimap()
+ end
+ 
+ function mapController:onGameStart()
+@@ -112,23 +138,11 @@ function mapController:onGameStart()
+         onPositionChange = onPositionChange
+     }):execute()
+ 
+-    -- Load Map
+-    g_minimap.clean()
+-
+-    local minimapFile = '/minimap'
+-    local loadFnc = nil
+-
+-    if otmm then
+-        minimapFile = minimapFile .. '.otmm'
+-        loadFnc = g_minimap.loadOtmm
+-    else
+-        minimapFile = minimapFile .. '_' .. g_game.getClientVersion() .. '.otcm'
+-        loadFnc = g_map.loadOtcm
+-    end
+-
+-    if g_resources.fileExists(minimapFile) then
+-        loadFnc(minimapFile)
+-    end
++    -- LunarisOT: the whole map on every floor from the first login (the owner, 2026-10-07: "like RubinOT"): our own
++    -- static map files, made from our server map (deploy/ltc/minimap), drawn under what the character has seen (cxx
++    -- c11). They are only listed here; each is read the first time it is drawn
++    g_satelliteMap.loadFloors(string.format('/data/things/%d', g_game.getClientVersion()), 0, 15)
++    self.ui.minimapBorder.minimap:setUseStaticMinimap(true)
+ 
+     self.ui.minimapBorder.minimap:load()
+ end

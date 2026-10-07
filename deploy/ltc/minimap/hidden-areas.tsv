@@ -1,0 +1,31 @@
+# The Lunaris Client's minimap: squares left off it (tools/minimapgen; deploy/ltc/build-ltc.ps1 makes the minimap with
+# this list). The owner, 2026-10-07: the whole map on every floor from a character's first login, staff rooms and areas
+# not yet open left off, and our own areas shown as soon as they are open to players.
+# Columns: x1 y1 x2 y2 z1 z2 paint why. paint: "-" = nothing is drawn there; a colour (1-215) = every square of the map
+# in the box takes it (86 = rock), for a closed area inside rock that is drawn, so that it gives no room away.
+# When an area opens: take its row out, rebuild the client and release it (deploy/LAUNCH-PLAN.md, the launch's to-dos).
+#
+# The custom maps (world/custom/*.otbm that Canary loads; not those whose name starts with #): each needs a "map" line,
+# "shown" when its area is open to players, "hidden" until then (its squares are left out, the main map's stay where it
+# changes them). A custom map with no line stops the build, so no new area shows on every player's minimap by itself.
+map	lunaris-hall-of-phases.otbm	shown	the Hall of Phases (C2, 2026-10-05): its catacombs and gate hall are open to everyone; what lies behind its gate, door and lever is left off below
+#
+# Not the world: OTServBR's leftover and test squares, and its teleport island to its own custom map (off on our server),
+# at x below 30000 or y below 30000. No teleport or script of ours leads there (tools/quest-audit's teleports.tsv,
+# 2026-10-07). No staff room was found inside the world.
+# Off CipSoft's own minimap but on it here (tools/minimapgen FAR=1, 2026-10-07): the Oramond voting dungeons (floors 8
+# and 9, x 31023-31359, y 32590-32750; scripts/movements/oramond/voting_oramond.lua takes players there) and a few
+# smaller parts that the review of 2026-10-07 found no way into (floor 8 at 32721-32757,33793-33812, and others north
+# of y 30976 or west of x 31872 underground): to be checked one by one, and a row added here for each one closed
+# (deploy/LAUNCH-PLAN.md, the client chat's findings).
+0	0	29999	65535	0	15	-	OTServBR's leftover and test squares west of the world (x below 30000)
+30000	0	65535	29999	0	15	-	the same north of the world (y below 30000)
+#
+# The Hall of Phases (world/custom/lunaris-hall-of-phases.otbm): during the beta the Gate of Phases, the Door of Phases
+# and the lever open only for invited testers (D-AL32), so what lies behind them is left off until the launch. Around the
+# hall there is nothing on our map, so these parts are left empty, not painted as rock (rock would show their outline).
+# The gate hall (from its west wall, x 33089, with the Door of Phases) and the catacombs above stay on the map: open to
+# everyone.
+33037	33088	33088	33124	12	12	-	the Hall of Phases: the inner hall and the binding circle (behind the Door of Phases and the lever; D-AL32)
+33005	33141	33113	33179	12	12	-	the Hall of Phases: the three wings (behind the Gate of Phases; D-AL32)
+33005	33141	33113	33179	11	11	-	the Hall of Phases: the moon statues' tops above the wings (D-AL32)

@@ -1,0 +1,144 @@
+diff --git a/src/client/minimap.cpp b/src/client/minimap.cpp
+index df36af3..e79779b 100644
+--- a/src/client/minimap.cpp
++++ b/src/client/minimap.cpp
+@@ -52,7 +52,9 @@ void MinimapBlock::update()
+         for (uint_fast8_t y = 0; y < MMBLOCK_SIZE; ++y) {
+             const uint8_t c = getTile(x, y).color;
+ 
+-            Color col = Color::black;
++            // LunarisOT: a square not seen is see-through, so the static map drawn under the seen squares shows there
++            // (UIMinimap::drawSelf); with nothing under it the minimap's own background (black) shows, as before
++            Color col = Color::alpha;
+             if (c != UINT8_MAX) {
+                 col = Color::from8bit(c);
+                 shouldDraw = true;
+@@ -170,6 +172,18 @@ Rect Minimap::getTileRect(const Position& pos, const Rect& screenRect, const Pos
+     return tileRect;
+ }
+ 
++// LunarisOT (c11): the top-left corner of mapCenter's square where draw() puts it, not rounded: draw()'s own block start
++// (the same lines as there) plus the square's place in its block. Below 1 pixel a square a square is part of a pixel;
++// the static map's chunks start on block lines, so laid from this corner they fall on the seen blocks' pixels at every zoom
++PointF Minimap::getCameraCorner(const Rect& screenRect, const Position& mapCenter, const float scale)
++{
++    const auto& mapRect = calcMapRect(screenRect, mapCenter, scale);
++    const auto& blockOff = getBlockOffset(mapRect.topLeft());
++    const auto& off = Point((mapRect.size() * scale).toPoint() - screenRect.size().toPoint()) / 2;
++    const auto& start = screenRect.topLeft() - (mapRect.topLeft() - blockOff) * scale - off;
++    return { start.x + (mapCenter.x - blockOff.x) * scale, start.y + (mapCenter.y - blockOff.y) * scale };
++}
++
+ Rect Minimap::calcMapRect(const Rect& screenRect, const Position& mapCenter, const float scale) const
+ {
+     const int w = screenRect.width() / scale;
+diff --git a/src/client/minimap.h b/src/client/minimap.h
+index 40798fc..e887534 100644
+--- a/src/client/minimap.h
++++ b/src/client/minimap.h
+@@ -92,6 +92,7 @@ public:
+     Point getTilePoint(const Position& pos, const Rect& screenRect, const Position& mapCenter, float scale);
+     Position getTilePosition(const Point& point, const Rect& screenRect, const Position& mapCenter, float scale);
+     Rect getTileRect(const Position& pos, const Rect& screenRect, const Position& mapCenter, float scale);
++    PointF getCameraCorner(const Rect& screenRect, const Position& mapCenter, float scale); // LunarisOT (c11)
+ 
+     void updateTile(const Position& pos, const TilePtr& tile);
+     const MinimapTile& getTile(const Position& pos);
+diff --git a/src/client/satellitemap.cpp b/src/client/satellitemap.cpp
+index a05b8f0..b212d17 100644
+--- a/src/client/satellitemap.cpp
++++ b/src/client/satellitemap.cpp
+@@ -23,6 +23,7 @@
+ #include "satellitemap.h"
+ 
+ #include "gameconfig.h"
++#include "minimap.h"
+ #include <framework/core/logger.h>
+ #include <framework/core/resourcemanager.h>
+ #include <framework/graphics/drawpoolmanager.h>
+@@ -37,6 +38,11 @@ static constexpr std::string_view PREFIX_SATELLITE = "satellite";
+ static constexpr std::string_view PREFIX_MINIMAP   = "minimap";
+ static constexpr int SURFACE_FLOOR = 7;
+ 
++// LunarisOT (c11): the chunks are laid from the camera square's corner where Minimap::draw puts it
++// (g_minimap.getCameraCorner), so the static map lines up with the squares the client has seen at every zoom.
++// screenRect.center() was that corner only at 1 pixel a square: at 2 and 4 the map lay up to a square right and down,
++// and below 1 a pixel or two up and left at some camera places (a seam where seen and unseen squares meet)
++
+ // ---------------------------------------------------------------------------
+ // Public API
+ // ---------------------------------------------------------------------------
+@@ -146,7 +152,7 @@ void SatelliteMap::draw(const Rect& screenRect, const Position& cameraPos, float
+     background.setAlpha(background.aF() * color.aF());
+     g_drawPool.addFilledRect(screenRect, background);
+ 
+-    const Point screenCenter = screenRect.center();
++    const PointF screenCenter = g_minimap.getCameraCorner(screenRect, cameraPos, scale); // LunarisOT (c11): was screenRect.center()
+ 
+     // Composite floors from the surface (floor 7) down to the target floor.
+     // Floor 7 is the solid base; higher floors (lower z) paint structures on top
+@@ -240,7 +246,7 @@ void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cam
+     background.setAlpha(background.aF() * color.aF());
+     g_drawPool.addFilledRect(screenRect, background);
+ 
+-    const Point screenCenter = screenRect.center();
++    const PointF screenCenter = g_minimap.getCameraCorner(screenRect, cameraPos, scale); // LunarisOT (c11): was screenRect.center()
+     const int floor = cameraPos.z;
+ 
+     // Single-floor rendering — coarser LOD first so finer detail paints on top.
+diff --git a/src/client/tile.cpp b/src/client/tile.cpp
+index f92bca2..5e1c9b0 100644
+--- a/src/client/tile.cpp
++++ b/src/client/tile.cpp
+@@ -573,15 +573,29 @@ uint8_t Tile::getMinimapColorByte()
+     if (m_minimapColor != 0)
+         return m_minimapColor;
+ 
++    // LunarisOT: as CipSoft's automap, the topmost thing with an automap colour in the order things are drawn: the
++    // ground, its borders, the bottom things, the items lying there, the top things (OTClient left the lying items out:
++    // a fence or a railing showed the floor's colour; tools/minimapgen measured CipSoft's own minimap files for this)
++    uint8_t lyingColor = 0;
+     for (auto& thing : std::ranges::reverse_view(m_things)) {
+-        if (thing->isCreature() || thing->isCommon())
++        if (thing->isCreature())
+             continue;
+ 
+         const uint8_t c = thing->getMinimapColor();
+-        if (c != 0) return c;
++        if (thing->isCommon()) {
++            // (the lying items come topmost first: walked backwards, the last one with a colour is the topmost)
++            if (c != 0)
++                lyingColor = c;
++            continue;
++        }
++        if (c == 0)
++            continue;
++        if (thing->getStackPriority() == ON_TOP || lyingColor == 0)
++            return c;
++        return lyingColor;
+     }
+ 
+-    return 255;
++    return lyingColor != 0 ? lyingColor : 255;
+ }
+ 
+ ThingPtr Tile::getTopLookThing()
+diff --git a/src/client/uiminimap.cpp b/src/client/uiminimap.cpp
+index 8d97480..b265adb 100644
+--- a/src/client/uiminimap.cpp
++++ b/src/client/uiminimap.cpp
+@@ -40,9 +40,12 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
+ 
+     if (m_satelliteMode && g_satelliteMap.hasChunksForView(m_cameraPosition.z))
+         g_satelliteMap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color, m_floorSeparatorOpacity);
+-    else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z))
++    else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z)) {
++        // LunarisOT: the static map under what the character has seen, not instead of it: a square seen since (a
++        // change the map files don't have) is drawn over it, and the seen squares' background is left out
+         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+-    else
++        g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, Color::alpha);
++    } else
+         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+ }
+ 

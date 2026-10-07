@@ -403,6 +403,19 @@ Copy-Item "$client\assets\*" "$stage\data\things\1511" -Recurse -Force
 Copy-Item "$client\assets.json", "$client\assets.json.sha256" "$stage\data\things\1511" -Force
 Copy-Item "$client\sounds\*" "$stage\data\sounds\1511" -Recurse -Force
 
+# 5a. the minimap (client chat 2, 2026-10-07; the owner: the whole map on every floor from the first login, like
+#     RubinOT's client): our own static map files in place of CipSoft's 15.11 ones, made from our server map with the
+#     areas not yet open left off (deploy\ltc\minimap\make-minimap.ps1, tools\minimapgen); the client draws them under
+#     what the character sees (cxx c11). Nothing of CipSoft's minimap stays: for each part of the map the client takes
+#     the first file by name, which could be CipSoft's
+Get-ChildItem "$stage\data\things\1511" -Filter 'minimap-*.bmp.lzma' | Remove-Item -Force
+$minimapOut = & "$PSScriptRoot\minimap\make-minimap.ps1" -Out "$tmp\minimap"
+$minimapOut | Where-Object { $_ -match '^(custom map|open sea|hidden|wrote)' } | ForEach-Object { "minimap: $_" }
+$made = @(Get-ChildItem "$tmp\minimap" -Filter 'minimap-*.bmp.lzma')
+if ($made.Count -lt 100) { throw "the minimap came out with only $($made.Count) files (make-minimap.ps1)" }
+Copy-Item $made.FullName "$stage\data\things\1511" -Force
+"minimap: $($made.Count) files of our own map (floors 0-15) in data\things\1511"
+
 # 5b. the real wheel's icons (CipSoft's art; owner D56, 2026-10-03: shipped with CipSoft's permission), unpacked from
 #     the Standard Client's own resource file into the build, never into git; without it the wheel shows our own icons
 $wheelIcons = 'icons-skillwheel-smallperks.png', 'icons-skillwheel-mediumperks.png', 'icons-skillwheel-largeperks.png',

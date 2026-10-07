@@ -18,6 +18,12 @@
 #   clip HEX            the text on the clipboard (a runner puts the owner's clipboard text back at the end)
 #   shot NAME           the window's picture into <shots>\NAME.png
 #   moving X Y W H      how many different pictures that part of the window shows in a second (8 looks, 125 ms apart)
+#   pixels X Y W H [PX PY]...  what that part of the window shows: "nonblack=<share of its pixels not near black>
+#                       colours=<how many colours>" and, for each point PX PY, " at=r,g,b;r,g,b..." (the window's picture)
+#   grab X Y W H NAME   that part of the window's picture, as it is, into <shots>\grab-NAME.png
+#   align NAME1 NAME2   how two grabs line up: "best=dx,dy share=<s> at0=<s> n=<pixels>", the shift of the second (-2..2
+#                       each way) where the most of the first's lit pixels (not near black) have the same colour there;
+#                       share: the part that does not, at that shift and with none (at0); n: the lit pixels compared
 # HEX is the text as hex of the client's Latin-1 letters.
 
 if (-not ('LtcRealInput' -as [type])) {
@@ -259,6 +265,80 @@ public static class LtcRealInput {
 			return code.ToString("x");
 		}
 	}
+	// what one part of the window's picture shows (client coordinates): the share of its pixels that are not near black,
+	// how many colours it has, and the colour at each point given (x, y pairs; "-" for a point outside the picture)
+	public static string Pixels(IntPtr h, int x, int y, int w, int hh, int[] points) {
+		using (var bmp = CaptureClient(h)) {
+			long total = 0, lit = 0;
+			var colours = new System.Collections.Generic.HashSet<int>();
+			for (int j = Math.Max(0, y); j < y + hh && j < bmp.Height; j++)
+				for (int i = Math.Max(0, x); i < x + w && i < bmp.Width; i++) {
+					var c = bmp.GetPixel(i, j);
+					total++;
+					if (c.R + c.G + c.B > 48) lit++;
+					colours.Add(c.ToArgb());
+				}
+			var sb = new System.Text.StringBuilder();
+			sb.Append("nonblack=").Append(total > 0 ? ((double)lit / total).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "0");
+			sb.Append(" colours=").Append(colours.Count);
+			if (points.Length >= 2) {
+				sb.Append(" at=");
+				for (int k = 0; k + 1 < points.Length; k += 2) {
+					if (k > 0) sb.Append(';');
+					int px = points[k], py = points[k + 1];
+					if (px < 0 || py < 0 || px >= bmp.Width || py >= bmp.Height) { sb.Append('-'); continue; }
+					var c = bmp.GetPixel(px, py);
+					sb.Append(c.R).Append(',').Append(c.G).Append(',').Append(c.B);
+				}
+			}
+			return sb.ToString();
+		}
+	}
+	// one part of the window's picture saved as it is (client coordinates; black outside the picture)
+	public static void Grab(IntPtr h, int x, int y, int w, int hh, string file) {
+		using (var bmp = CaptureClient(h))
+		using (var crop = new System.Drawing.Bitmap(Math.Max(1, w), Math.Max(1, hh))) {
+			for (int j = 0; j < crop.Height; j++)
+				for (int i = 0; i < crop.Width; i++) {
+					int px = x + i, py = y + j;
+					crop.SetPixel(i, j, px >= 0 && py >= 0 && px < bmp.Width && py < bmp.Height ? bmp.GetPixel(px, py) : System.Drawing.Color.Black);
+				}
+			crop.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+		}
+	}
+	// how two grabs line up: each shift (dx, dy) of the second, -range..range, against the first's lit pixels (not near
+	// black; the same pixels for every shift: none nearer the edge than range + 2); a pixel differs when its three
+	// channels together differ by more than tol. The best shift is the one where the fewest differ (no shift first)
+	public static string Align(string fileA, string fileB, int range, int tol) {
+		using (var a = new System.Drawing.Bitmap(fileA))
+		using (var b = new System.Drawing.Bitmap(fileB)) {
+			int w = Math.Min(a.Width, b.Width), hh = Math.Min(a.Height, b.Height), edge = range + 2;
+			var ca = new System.Drawing.Color[w, hh];
+			var cb = new System.Drawing.Color[w, hh];
+			for (int j = 0; j < hh; j++)
+				for (int i = 0; i < w; i++) { ca[i, j] = a.GetPixel(i, j); cb[i, j] = b.GetPixel(i, j); }
+			int n = 0;
+			var differ = new int[2 * range + 1, 2 * range + 1];
+			for (int j = edge; j < hh - edge; j++)
+				for (int i = edge; i < w - edge; i++) {
+					var c = ca[i, j];
+					if (c.R + c.G + c.B <= 48) continue;
+					n++;
+					for (int dy = -range; dy <= range; dy++)
+						for (int dx = -range; dx <= range; dx++) {
+							var d = cb[i + dx, j + dy];
+							if (Math.Abs(c.R - d.R) + Math.Abs(c.G - d.G) + Math.Abs(c.B - d.B) > tol) differ[dx + range, dy + range]++;
+						}
+				}
+			int bx = 0, by = 0;
+			for (int dy = -range; dy <= range; dy++)
+				for (int dx = -range; dx <= range; dx++)
+					if (differ[dx + range, dy + range] < differ[bx + range, by + range]) { bx = dx; by = dy; }
+			var inv = System.Globalization.CultureInfo.InvariantCulture;
+			Func<int, string> share = k => (n > 0 ? (double)k / n : 1.0).ToString("0.000", inv);
+			return "best=" + bx + "," + by + " share=" + share(differ[bx + range, by + range]) + " at0=" + share(differ[range, range]) + " n=" + n;
+		}
+	}
 	// one part of the window's picture saved, 4x larger (to see what moved there)
 	public static void RegionSave(IntPtr h, int x, int y, int w, int hh, string file) {
 		using (var bmp = CaptureClient(h))
@@ -310,8 +390,8 @@ function Get-RealKey([string]$name) {
 	return @($vk, $shift, $ctrl, $alt)
 }
 
-# one request of a test mod; returns its answer (only "moving" answers) or $null. $secret: the text "typesecret" types
-# (never logged); $shots: the folder for "shot"
+# one request of a test mod; returns its answer ("moving", "pixels", "grab" and "align" answer) or $null. $secret: the text
+# "typesecret" types (never logged); $shots: the folder for "shot" and "grab"
 function Invoke-RealInput([IntPtr]$h, [string]$action, [string]$arg, [string]$secret = '', [string]$shots = '') {
 	$xy = @($arg -split ' ' | Where-Object { $_ -ne '' } | ForEach-Object { $_ })
 	switch ($action) {
@@ -343,6 +423,19 @@ function Invoke-RealInput([IntPtr]$h, [string]$action, [string]$arg, [string]$se
 				for ($k = 0; $k -lt 4; $k++) { [LtcRealInput]::RegionSave($h, [int]$xy[0], [int]$xy[1], [int]$xy[2], [int]$xy[3], (Join-Path $env:LTC_MOVING_FRAMES "moving-$stamp-$($xy -join '_')-$k.png")); Start-Sleep -Milliseconds 150 }
 			}
 			return [string]$distinct
+		}
+		'pixels' {
+			$points = [int[]]@($xy | Select-Object -Skip 4 | ForEach-Object { [int]$_ })
+			return [LtcRealInput]::Pixels($h, [int]$xy[0], [int]$xy[1], [int]$xy[2], [int]$xy[3], $points)
+		}
+		'grab' {
+			if ($xy[4] -notmatch '^[A-Za-z0-9-]+$') { throw "grab: a plain name, not '$($xy[4])'" }
+			[LtcRealInput]::Grab($h, [int]$xy[0], [int]$xy[1], [int]$xy[2], [int]$xy[3], (Join-Path $shots "grab-$($xy[4]).png"))
+			return 'saved'
+		}
+		'align' {
+			$files = @($xy[0], $xy[1] | ForEach-Object { if ($_ -notmatch '^[A-Za-z0-9-]+$') { throw "align: a plain name, not '$_'" }; Join-Path $shots "grab-$_.png" })
+			return [LtcRealInput]::Align($files[0], $files[1], 2, 24)
 		}
 		default { throw "unknown action '$action'" }
 	}

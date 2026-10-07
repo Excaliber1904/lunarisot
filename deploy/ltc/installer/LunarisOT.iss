@@ -76,6 +76,9 @@ Name: "desktopicon"; Description: "Put a LunarisOT shortcut on the desktop"; Gro
 ; (OTClient loads every module folder it finds: an older Setup's or update's leftovers must not stay)
 Type: filesandordirs; Name: "{app}\modules"
 Type: filesandordirs; Name: "{app}\mods"
+; (the minimap's map files: the client takes the first file it finds by name for each part of the map, so an older
+; copy's files, CipSoft's or ours, must not stay beside this Setup's; client chat 2, 2026-10-07)
+Type: files; Name: "{app}\data\things\1511\minimap-*.bmp.lzma"
 ; (the updater's state of the copy installed before: this Setup brings its own baseline, the files it holds; an update
 ; cut short there must not be finished over them; security review, 2026-10-04)
 Type: filesandordirs; Name: "{app}\.lunaris-update\staging"
