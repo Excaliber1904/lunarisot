@@ -1,6 +1,6 @@
 Round 2 for zip 04-login. Thank you: all seven of your problems were real (two narrower than your traces), and we found
-three more ourselves (X-01 to X-03 below). All are fixed with tests except A-04 (the client's own chat fixes it) and
-X-01 (unreachable here; the next engine build). The attached
+three more ourselves (X-01 to X-03 below; X-01 turned out to be fixed in our engine build already). All are fixed with
+tests, A-04 and B-04 in the Lunaris Client by its own chats (the client's files come with zip 05). The attached
 `LunarisOT-04-login-extra1.zip` (the same files as one text file: `LunarisOT-04-login-extra1.txt`, if the zip does not
 open) holds the fixed files and the website pages you asked about (list at the end). Its `00-BRIEF.md` is the same
 brief as before; the answer format is unchanged.
@@ -45,7 +45,7 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
   5). Fixed: each attempt holds room in every budget it could fail until its outcome is counted; a full budget answers
   "Too many logins at the same moment. Please wait a moment, then try again." (code 30). An address that logged in to
   the account before holds no address room (players behind one shared address).
-- **A-04: Confirmed (Low).** The client's code: its own chat fixes it with a forget counter (a late token after a
+- **A-04: Confirmed (Low).** The client's code: fixed by its own chat with a forget counter (a late token after a
   forget is never saved, and is ended with `forgettoken`).
 - **A-05: Confirmed (Low).** Fixed: both reads take the login's context, derived from the request, so a client that
   leaves stops the work; a cancelled read counts as the database's trouble, never as a wrong password; the login
@@ -62,8 +62,9 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
   another host than the request's own, or `null`, is refused too (older browsers, plain HTTP); the client's Origin is
   the address it calls, the host nginx passes on. The Standard Client sends neither header (its requests recorded
   live). Left (tracked): nginx's `limit_req` still counts a page's requests.
-- **X-01 (ours, Low):** the engine logs the stored hash when a password-mode login fails (`account.cpp`); our session
-  mode never runs that line. The next engine build.
+- **X-01 (ours, withdrawn):** Canary's release source logs the stored hash when a password-mode login fails
+  (`account.cpp`), but our engine build already carries Canary's own fix (#4143), which logs the account id; and our
+  session mode never runs that line.
 - **X-02 (ours, Medium):** `accounts.email` and `name` are `utf8mb3_general_ci`, so "héro@..." logged in as "hero@..."
   under a fresh limiter key, around the per-account limits. The login server now takes printable ASCII only, as the
   website makes them, and gives the password check the trimmed e-mail the limits count.
@@ -76,8 +77,8 @@ Severity is ours, on the brief's scale. Each fix has a test that failed on the c
 - **B-03: Done in part:** each pool is capped at 30, idle connections close after 5 minutes, and every connection's lock
   waits and statements end after 10 seconds. VIP first in a queue already uses real VIP (an owner decision). Admission
   is measured at the stress test.
-- **B-04: Confirmed, later:** the client's HTTP layer follows redirects for POST, https to http too. Our nginx never
-  redirects that path; it's on the client's list.
+- **B-04: Confirmed, fixed in the client:** it followed redirects for POST, https to http too. Now it follows none, and
+  sends a login, a token or a forget only over https or to the computer itself.
 - **B-05, B-06: Later** (monitoring; a countdown in the Lunaris Client).
 - **B-07: Done** with each fix. Your stale check is fixed, and "an online player's name with a wrong session" already
   had a test.
