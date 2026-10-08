@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 |
 | Chat, date | quest lane 1, 2026-10-07 |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs3_sandomo.lua` (Sandomo's tally, book and clusters; Maun's trade words), `n3_roshamuul_camp.lua` (the camp's CipSoft lines); later ones for the Walls and Eruaran (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines); a later one for Eruaran (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -135,9 +135,11 @@ Reached by ordinary stairs at 33690-33691,32348,7 (z8-z10, about 2,600 squares);
 | troughs for mortar | 20216 | **none on our map**: two placed at startup, 33536,32499,5 and 33538,32499,5 (ours: TibiaWiki BR's two 2013 screenshots show two troughs in one row, one square apart, on the bridge then being built, a few rows north of Mortis; our finished bridge is three squares wide, so its two outer lanes, the middle one free) | - | "You fill the trough with the mortar from your bucket." (BR screenshot); 100 gold |
 | mouthpiece box | 2469 (box) | 33502,32545,7 (TibiaMaps "Mouthpiece supply") | uid 9307 | a mouthpiece for a horn (20057) every 24 hours |
 | large pile of various bones | 20179 | 19 in Guzzlemaw Valley | - | a crude horn of bone (20055, 24 h) or a guzzlemaw; 2 minutes unusable |
-| silencer excretion | 20165 | 89 placed on our map | - | silencers make them at random while they have a target; they decay after 60 minutes |
-| maw shrine | (skull) | TibiaWiki marks 12 shrines | - | the excretion used on the skull: 10 gold, a guzzlemaw, the shrine soiled for 10 minutes |
-| silencer resonating chamber | 20201 | silencer loot (8.41%) | - | used on the Silencer Plateau (33648,32527,5) |
+| the great wall | strange walls 19447, 19498 | the line at 33605-33654,32448-32449,7 | - | the crude horn with mouthpiece used on any part of it: 100 gold, the horn used up |
+| silencer excretion | 20165 | 89 on our map (floors 6 and 7, 33508-33706,32327-32547), taken away at start-up (`RS.MAP_EXCRETIONS`: they never decayed there, Canary turns decay off for map items of a type with a decayTo, and the map brought them back at every start) | - | silencers make them at random while they have a target; they decay after 60 minutes |
+| maw shrine | skull 5015 | TibiaWiki's 12 marks, each a skull on ours: 33536,32469; 33568,32453; 33596,32462; 33584,32493; 33626,32493; 33652,32469; 33651,32489; 33630,32509; 33653,32509; 33681,32522; 33687,32499; 33676,32479 (all z7; two more skulls at 33697-33699,32454,7 are no marked shrine) | - | the excretion used on the skull: 10 gold, a guzzlemaw, the shrine soiled for 10 minutes |
+| silencer resonating chamber | 20201 | silencer loot (8.41%) | - | used on the Silencer Plateau (33648,32527,5; ours: 33636-33666,32514-32539,5, every square of floor 5 its lava holes connect to) |
+| lava holes | 20238 (out), 20237 (lit) | the plateau's west end: 33638,32525; 33636,32528; 33639,32531; 33638,32533; 33639,32534 (z5) | - | one lights at each chamber that works (BR) |
 
 ## Creatures and Bosses
 
@@ -180,10 +182,13 @@ raid. The world change's stages: none here (D-RS2).
 | ramps: a random cave at every step, the event twice a step (the startup table's aid 55000 on each ramp's ground and stairs) | `movements_lower_roshamuul.lua`, `startup/tables/item.lua` | each ramp keeps its cave for 2 minutes (`RS.rampDestination`), the map's own aid 1500 |
 | eleven gravels or chalk spots fill a bucket (TibiaWiki: ten); the counts in an in-memory table never emptied; a chalk spot back after 30 s (TibiaWiki: 2 minutes); the Falcon's chalk squares counted toward Roshamuul too | `actions_gravel.lua`, `actions_chalk.lua` | ten, storages 44405/44406, that residue's own 2 minutes; the Falcon's squares as before and counting nothing |
 | trough gives no message | `actions_trough.lua` | CipSoft's message |
-| Sandomo: no lore topics, older mortar and wall lines; "bridge" only after "mission", "mortar" only after "bridge"; the tally refused when it was 0 and "trade" when the book held under 100 (lines of OTServBR's, not CipSoft's); clusters added without a room check (they fell on the floor) | `npc/sandomo.lua` | his topics from the transcripts (N3), the tally and "trade" as CipSoft's (zeros too), "books" banks everything earned (as the transcript, after other topics), clusters only with capacity and a free slot per stack, the gold taken after them (`RS.tradeClusters`); "destroying": the Walls commit |
+| Sandomo: no lore topics, older mortar and wall lines; "bridge" only after "mission", "mortar" only after "bridge"; the tally refused when it was 0 and "trade" when the book held under 100 (lines of OTServBR's, not CipSoft's); clusters added without a room check (they fell on the floor) | `npc/sandomo.lua` | his topics from the transcripts (N3), the tally and "trade" as CipSoft's (zeros too), "books" banks everything earned (as the transcript, after other topics), clusters only with capacity and a free slot per stack, the gold taken after them (`RS.tradeClusters`); "destroying" (the Walls commit): CipSoft's tally of horns, shrines, lured silencers and Sights, its gold booked and traded with the repairs' |
 | Maun: no trade words; Mortis and Gederas silent (the N3 batch 15 missed their transcripts) | `npc/maun.lua`, `mortis.lua`, `gederas.lua` | their CipSoft lines (N3); Maun's trade words |
-| horn + mouthpiece, horn on the wall, shrines, chamber gold, Sights gold, both achievements: missing; the plateau raid starts at the first success | scripts | (Walls commit) |
-| mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | (Walls commit) |
+| horn + mouthpiece, horn on the wall, shrines, chamber gold, Sights gold, both achievements: missing; the plateau raid starts at the first success | scripts | `actions_walls.lua` (the horn's two parts either way round, the horn at the great wall, the excretion on a shrine's skull), `RS.useChamber` (half the chambers break; each one that works lights the next lava hole, the fifth brings the four waves and the Sights, then 25 minutes' rest), the silencer's think event (`RS.silencerThink`: excretions) and the Sight's death event (`RS.sightKilled`: everyone in its damage map, a summon's hits for its player, each player once), four counters (storages 44407-44410), Luring Silence and Never Surrender; the plateau rests until its own timer has run (a rest measured in whole seconds let a chamber in its last second start a second raid: the adversarial review) |
+| the horns and the excretion never expire | `items.xml` | 24 hours and 60 minutes (decayTo 0); their time starts when they are made (`item:decay()`: Game.createItem and player:addItem start none) |
+| 89 silencer excretions on the map (free gold at every start) | the map | taken away at start-up (`startup_excretions.lua`) |
+| the bone pile's message misses a word ("you find  large"), and every use ended in "You cannot use this object." (the script answered nothing) | `actions_bone.lua` | TibiaWiki's "you find a large"; the use answers true |
+| mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | 24 hours |
 | Eruaran: "or ... and" precedence (L16 class), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation keeps the clusters | `npc/eruaran.lua` | (Eruaran commit) |
 
 ## Open Questions
@@ -198,3 +203,15 @@ raid. The world change's stages: none here (D-RS2).
 - Maun's "tools" and "potions" (TibiaWiki: filter words) have no recorded line (N4).
 - The chance of a horn from a bone pile (ours 20%) and of a resonating chamber breaking (BR: 50%) are not in CipSoft's
   data; the plateau's waves follow TibiaWiki (8, 11, 11, 15 silencers; 3-5 Sights).
+- The Walls' details no source gives, all ours: how often a silencer leaves an excretion (1 in 100 a think, about one in
+  a fight of a minute and a half), a raid wave a minute, the breaking chamber's line ("PRRRR...*crackle*", OTServBR's),
+  the raid's creatures still alive after the 25 minutes leaving (they have no spawn), and a desecrated shrine shown by
+  the skull's name ("a desecrated skull": BR's screenshots show it soiled, and no object of ours looks so).
+- The horns' 24 hours and the excretion's 60 minutes: Canary counts an item's decay only while it lies on the map or
+  its owner is online (it stops at logout and goes on at login: `player.cpp`, `iologindata_load_player.cpp`); whether
+  CipSoft's count offline time too is not in the sources. Each horn's 24 hours start when it is made: the horn with
+  mouthpiece starts its own (so a horn can last up to 48 hours from the bone pile).
+- A Sight of Surrender pays every player who hurt it, with no least share of the damage (TibiaWiki's "anyone
+  participating" is the achievement's rule): several characters that each hit a Sight once each earn 10 gold. To
+  confirm with the owner (a finding). A summon's hits count for its player only while the summon lives (the damage map
+  holds the summon's own id; one gone before the Sight has no master to find).

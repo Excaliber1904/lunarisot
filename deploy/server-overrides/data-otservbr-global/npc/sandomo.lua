@@ -64,19 +64,28 @@ local function creatureSayCallback(npc, creature, type, message)
 	end
 	local playerId = player:getId()
 
+	-- the two tallies answer at any time: the transcript asks "destroying" long after "gratitude", other topics between
 	if MsgContains(message, "gratitude") then
-		npcHandler:say("Oh, so you want a reward, hm? Well... let's see. What did you do for us - helping Mortis with his {repairs} and defended him? Or did you help in further destroying the mural amidst hordes of evil?", npc, creature)
-		npcHandler:setTopic(playerId, 1)
+		npcHandler:say("Oh, so you want a reward, hm? Well... let's see. What did you do for us - helping Mortis with his {repairs} and defended him? Or did you help in further {destroying} the mural amidst hordes of evil?", npc, creature)
+		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "repairs") then
-		if npcHandler:getTopic(playerId) == 1 then
-			local mortar, frazzlemaws, silencers = Roshamuul.repairs(player)
-			npcHandler:say({
-				"Alright, so you mixed and delivered " .. mortar .. " mortar and ...",
-				"You killed " .. frazzlemaws .. " frazzlemaws and ...",
-				"You also hunted " .. silencers .. " silencers. That would equal " .. Roshamuul.repairsGold(player) .. " of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else.",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 0)
-		end
+		local mortar, frazzlemaws, silencers = Roshamuul.repairs(player)
+		npcHandler:say({
+			"Alright, so you mixed and delivered " .. mortar .. " mortar and ...",
+			"You killed " .. frazzlemaws .. " frazzlemaws and ...",
+			"You also hunted " .. silencers .. " silencers. That would equal " .. Roshamuul.repairsGold(player) .. " of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else.",
+		}, npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "destroying") then
+		local horns, shrines, lured, sights = Roshamuul.destroying(player)
+		npcHandler:say({
+			"So, it seems you sounded " .. horns .. " horns at the great mural and ...",
+			"You desecrated " .. shrines .. " shrines of the maws that roam these lands. And ...",
+			"You also lured " .. lured .. " silencers away from the that cursed wall. Oh yes and ...",
+			"You actually eradicated " .. sights .. " of the wretched eyeballs, Sight of Surrender. ...",
+			"That would equal " .. Roshamuul.destroyingGold(player) .. " of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else.",
+		}, npc, creature)
+		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "books") or MsgContains(message, "book") then
 		npcHandler:say("Of course, let's see. Hm, you have earned " .. player:getInquisitionGold() .. " of righteous inqusition gold. Do you want me to add this amount to my books? This will reset your current records, too, however - so?", npc, creature)
 		npcHandler:setTopic(playerId, 2)

@@ -39830,10 +39830,14 @@
 	<item id="20055" article="a" name="crude horn of bone">
 		<attribute key="description" value="This horn makes a strange noise when blowing it"/>
 		<attribute key="weight" value="400"/>
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="86400"/>
 	</item>
 	<item id="20056" article="a" name="crude horn with mouthpiece">
 		<attribute key="description" value="This horn actually sounds like a horn when blowing it - a very loud and distorted horn"/>
 		<attribute key="weight" value="500"/>
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="86400"/>
 	</item>
 	<item id="20057" article="a" name="mouthpiece for a horn">
 		<attribute key="description" value="This mouthpiece can be used with a musical horn. It won't stay pristine very long in the open air"/>
@@ -40662,6 +40666,8 @@
 		<attribute key="primarytype" value="quest items"/>
 		<attribute key="description" value="This dung smells extremely awful and deteriorates quickly"/>
 		<attribute key="weight" value="50"/>
+		<attribute key="decayTo" value="0"/>
+		<attribute key="duration" value="3600"/>
 	</item>
 	<item fromid="20166" toid="20167" name="RESERVED SPRITE"/>
 	<item id="20168" article="a" name="message in a bottle"/>

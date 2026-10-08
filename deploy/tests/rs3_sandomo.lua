@@ -1,17 +1,19 @@
 -- Sandomo's rewards and Maun's trade words (P0-G, quest lane 1, 2026-10-07; truth sheet
 -- deploy/quests/truth/roshamuul-quest.md; npc/sandomo.lua, npc/maun.lua, lib/quests/roshamuul.lua). Bot Tester 1 stands
 -- beside each NPC (as n3_lib.lua puts it) and talks; its Roshamuul counters are set by the test's own steps:
---   Sandomo: no record yet; "repairs" only after "gratitude"; the tally with counts (2 mortar, 5 frazzlemaws, 3
---   silencers = 208 gold) and with nothing at all; "books" and "yes" add the gold to the record and clear the counters
---   in one step; "record"; "trade": a word that is no number, more clusters than the record pays, a trade that fits
---   (two clusters, the record down to 8), and a thousand clusters the bot cannot carry (nothing changes); the room
---   check with stub bags first (a quiver's slots are no room for clusters);
+--   Sandomo: no record yet; the two tallies at any time (the transcript asks "destroying" long after "gratitude"), with
+--   counts (repairs: 2 mortar, 5 frazzlemaws, 3 silencers = 208 gold; destroying: 1 horn, 2 shrines, 3 lured silencers,
+--   4 Sights = 310) and with nothing at all; "books" and "yes" add all of it (518) to the record and clear the seven
+--   counters in one step; "record"; "trade": a word that is no number, more clusters than the record pays, a trade that
+--   fits (two clusters, the record down to 318), and a thousand clusters the bot cannot carry (nothing changes); the
+--   room check with stub bags first (a quiver's slots are no room for clusters);
 --   Maun: "runes", "ammunition" (with his distance weapons) and "supplies" open those parts of his list, "trade" all
 --   of it, each with CipSoft's line.
--- Puts back: the four storages, the clusters given, the shop and say hooks, the bot's place and health.
+-- Puts back: the eight storages (the record and the seven counters), the clusters given, the shop and say hooks, the
+-- bot's place and health.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 1 -Seconds 90 rs3_sandomo
 local GAP = 1200
-local K = { mortar = 44401, frazzlemaws = 44402, silencers = 44403, record = 44404 }
+local K = { mortar = 44401, frazzlemaws = 44402, silencers = 44403, record = 44404, horns = 44407, shrines = 44408, lured = 44409, sights = 44410 }
 local CLUSTER = 20062
 
 local function beside(bot, npc)
@@ -34,6 +36,14 @@ local function setCounters(bot, mortar, frazzlemaws, silencers, record)
 	bot:setStorageValue(K.frazzlemaws, frazzlemaws)
 	bot:setStorageValue(K.silencers, silencers)
 	bot:setStorageValue(K.record, record)
+end
+
+-- the Walls' counters (Sandomo's "destroying")
+local function setDestroying(bot, horns, shrines, lured, sights)
+	bot:setStorageValue(K.horns, horns)
+	bot:setStorageValue(K.shrines, shrines)
+	bot:setStorageValue(K.lured, lured)
+	bot:setStorageValue(K.sights, sights)
 end
 
 return function(t)
@@ -166,33 +176,39 @@ return function(t)
 
 	-- a step: { npc = name } (stand beside it), { lua = function(b) end } or { say, expected }: expected is a string (one
 	-- of the answers), a table (all of these), false (no answer) or function(answers, b) -> ok, detail
-	local G = "Oh, so you want a reward, hm? Well... let's see. What did you do for us - helping Mortis with his {repairs} and defended him? Or did you help in further destroying the mural amidst hordes of evil?"
+	local G = "Oh, so you want a reward, hm? Well... let's see. What did you do for us - helping Mortis with his {repairs} and defended him? Or did you help in further {destroying} the mural amidst hordes of evil?"
 	local steps = {
 		{ npc = "Sandomo" },
 		{ lua = function(b)
 			setCounters(b, 2, 5, 3, -1)
+			setDestroying(b, 1, 2, 3, 4)
 		end },
 		{ "hi", "Hm. Greetings." },
 		{ "record", "I do not see inquisition gold registered in my book from you." },
-		{ "repairs", false },
-		{ "gratitude", G },
 		{ "repairs", "Alright, so you mixed and delivered 2 mortar and ... You killed 5 frazzlemaws and ... You also hunted 3 silencers. That would equal 208 of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else." },
-		{ "books", "Of course, let's see. Hm, you have earned 208 of righteous inqusition gold. Do you want me to add this amount to my books? This will reset your current records, too, however - so?" },
+		{ "gratitude", G },
+		{ "destroying", "So, it seems you sounded 1 horns at the great mural and ... You desecrated 2 shrines of the maws that roam these lands. And ... You also lured 3 silencers away from the that cursed wall. Oh yes and ... You actually eradicated 4 of the wretched eyeballs, Sight of Surrender. ... That would equal 310 of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else." },
+		{ "books", "Of course, let's see. Hm, you have earned 518 of righteous inqusition gold. Do you want me to add this amount to my books? This will reset your current records, too, however - so?" },
 		{ "yes", function(answers, b)
-			local want = "Good. Registered as... Bot Tester 1... with... about 208 of righteously earned inquisition gold added. There. Thanks for your help! ... Ask me any time in case you want to know your current {record}. If you have time, remember you can also {trade} your earnings into some of these... probably far more valuable, ahem... cluster... things, yes."
-			local ok = answers[1] == want and b:getStorageValue(K.record) == 208 and b:getStorageValue(K.mortar) == 0 and b:getStorageValue(K.frazzlemaws) == 0 and b:getStorageValue(K.silencers) == 0
-			return ok, string.format("the book: 208 gold on the record, the counters 0 (record %d, counters %d/%d/%d): %s", b:getStorageValue(K.record), b:getStorageValue(K.mortar), b:getStorageValue(K.frazzlemaws), b:getStorageValue(K.silencers), tostring(answers[1]))
+			local want = "Good. Registered as... Bot Tester 1... with... about 518 of righteously earned inquisition gold added. There. Thanks for your help! ... Ask me any time in case you want to know your current {record}. If you have time, remember you can also {trade} your earnings into some of these... probably far more valuable, ahem... cluster... things, yes."
+			local zero = true
+			for _, name in ipairs({ "mortar", "frazzlemaws", "silencers", "horns", "shrines", "lured", "sights" }) do
+				zero = zero and b:getStorageValue(K[name]) == 0
+			end
+			local ok = answers[1] == want and b:getStorageValue(K.record) == 518 and zero
+			return ok, string.format("the book: 208 + 310 gold on the record, all seven counters 0 (record %d, counters 0: %s): %s", b:getStorageValue(K.record), tostring(zero), tostring(answers[1]))
 		end },
-		{ "record", "You have 208 inquisition gold registered in my book." },
-		{ "trade", "Ah yes, you currently have 208 of righteously earned inquisition gold in my book. 100 inquisition gold equals one cluster. How many clusters do you want in exchange?" },
+		{ "record", "You have 518 inquisition gold registered in my book." },
+		{ "trade", "Ah yes, you currently have 518 of righteously earned inquisition gold in my book. 100 inquisition gold equals one cluster. How many clusters do you want in exchange?" },
 		{ "a few", "You should tell me a real number." },
-		{ "3", "You do not have enough inquisition gold for that, so far you can ask for up to 2 clusters." },
+		{ "6", "You do not have enough inquisition gold for that, so far you can ask for up to 5 clusters." },
 		{ "2", function(answers, b)
-			local ok = answers[1] == "There you are. Now I register 8 inquisition gold of yours in my book." and b:getItemCount(CLUSTER) == clustersBefore + 2 and b:getStorageValue(K.record) == 8
+			local ok = answers[1] == "There you are. Now I register 318 inquisition gold of yours in my book." and b:getItemCount(CLUSTER) == clustersBefore + 2 and b:getStorageValue(K.record) == 318
 			return ok, string.format("two clusters for 200 gold (clusters +%d, record %d): %s", b:getItemCount(CLUSTER) - clustersBefore, b:getStorageValue(K.record), tostring(answers[1]))
 		end },
 		{ lua = function(b)
 			setCounters(b, -1, -1, -1, 1000000)
+			setDestroying(b, -1, -1, -1, -1)
 		end },
 		{ "trade", "Ah yes, you currently have 1000000 of righteously earned inquisition gold in my book. 100 inquisition gold equals one cluster. How many clusters do you want in exchange?" },
 		{ "1000", function(answers, b)
@@ -201,6 +217,7 @@ return function(t)
 		end },
 		{ "gratitude", G },
 		{ "repairs", "Alright, so you mixed and delivered 0 mortar and ... You killed 0 frazzlemaws and ... You also hunted 0 silencers. That would equal 0 of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else." },
+		{ "destroying", "So, it seems you sounded 0 horns at the great mural and ... You desecrated 0 shrines of the maws that roam these lands. And ... You also lured 0 silencers away from the that cursed wall. Oh yes and ... You actually eradicated 0 of the wretched eyeballs, Sight of Surrender. ... That would equal 0 of inquisition gold - BUT we are currently short of this valuable metal so... do you want me to add this amount to my {books} for now or {trade} it for something else." },
 		{ "bye", "Praise the gods, I bid you farewell." },
 		{ npc = "Maun" },
 		{ "hi", "Yes? Here to trade? I may have just the supplies you're looking for." },

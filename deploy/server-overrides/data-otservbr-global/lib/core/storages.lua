@@ -2068,6 +2068,11 @@ Storage = {
 				-- LunarisOT (P0-G): the Giant Traverse's fine gravels and chalk spots toward the character's next bucket
 				Roshamuul_Gravel_Count = 44405,
 				Roshamuul_Chalk_Count = 44406,
+				-- LunarisOT (P0-G): the Walls of Roshamuul's tasks counted until Sandomo books them ("destroying")
+				Roshamuul_Horns_Blown = 44407,
+				Roshamuul_Shrines_Desecrated = 44408,
+				Roshamuul_Silencers_Lured = 44409,
+				Roshamuul_Killed_Sights = 44410,
 			},
 		},
 		U10_37 = { -- update 10.37 - Reserved Storages 44501 - 44550

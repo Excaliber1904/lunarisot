@@ -13,6 +13,12 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- LunarisOT (P0-G): Sandomo's gold and Never Surrender for each player who hurt it
+-- (roshamuul_quest/creaturescripts_lower_roshamuul.lua)
+monster.events = {
+	"RoshamuulKillsDeath",
+}
+
 monster.raceId = 1012
 monster.Bestiary = {
 	class = "Magical",

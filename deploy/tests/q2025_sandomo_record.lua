@@ -16,7 +16,9 @@ end
 
 return function(t)
 	local R = Storage.Quest.U10_30.RoshamuulQuest
-	local keys = { R.Roshamuul_Gold_Record, R.Roshamuul_Mortar_Thrown, R.Roshamuul_Killed_Frazzlemaws, R.Roshamuul_Killed_Silencers }
+	-- (P0-G) the book resets the Walls' counters too: they start at 0 and are put back as well
+	local walls = { R.Roshamuul_Horns_Blown, R.Roshamuul_Shrines_Desecrated, R.Roshamuul_Silencers_Lured, R.Roshamuul_Killed_Sights }
+	local keys = { R.Roshamuul_Gold_Record, R.Roshamuul_Mortar_Thrown, R.Roshamuul_Killed_Frazzlemaws, R.Roshamuul_Killed_Silencers, walls[1], walls[2], walls[3], walls[4] }
 	local saved = {}
 	for _, k in ipairs(keys) do
 		saved[k] = t.player:getStorageValue(k)
@@ -25,6 +27,9 @@ return function(t)
 	t.player:setStorageValue(R.Roshamuul_Mortar_Thrown, 1)
 	t.player:setStorageValue(R.Roshamuul_Killed_Frazzlemaws, 3)
 	t.player:setStorageValue(R.Roshamuul_Killed_Silencers, 2)
+	for _, k in ipairs(walls) do
+		t.player:setStorageValue(k, 0)
+	end
 	local home = t.player:getPosition()
 	local function finish(t)
 		for k, v in pairs(saved) do

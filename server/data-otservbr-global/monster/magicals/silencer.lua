@@ -15,6 +15,7 @@ monster.outfit = {
 
 monster.events = {
 	"RoshamuulKillsDeath",
+	"RoshamuulSilencerExcretion", -- LunarisOT (P0-G): its excretions while it fights (roshamuul_quest/creaturescripts_lower_roshamuul.lua)
 }
 
 monster.raceId = 1014

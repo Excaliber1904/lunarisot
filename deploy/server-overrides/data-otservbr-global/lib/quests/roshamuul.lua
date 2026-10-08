@@ -261,9 +261,16 @@ function RS.gatherChalk(player, item)
 end
 
 -- Sandomo's inquisition gold (npc/sandomo.lua). TibiaWiki's spoiler: a mortar delivered 100, a frazzlemaw or a silencer
--- killed 1 ("repairs"). The counters run until Sandomo adds their gold to his book (Roshamuul_Gold_Record); 100 gold
--- from the book is one cluster of solace.
+-- killed 1 ("repairs"); a horn blown at the great wall 100, a maw shrine desecrated 10, a resonating chamber used on the
+-- Silencer Plateau 50, a Sight of Surrender killed 10 ("destroying"). The counters run until Sandomo adds their gold to
+-- his book (Roshamuul_Gold_Record); 100 gold from the book is one cluster of solace.
 RS.REPAIRS = { { key = "Roshamuul_Mortar_Thrown", gold = 100 }, { key = "Roshamuul_Killed_Frazzlemaws", gold = 1 }, { key = "Roshamuul_Killed_Silencers", gold = 1 } }
+RS.DESTROYING = {
+	{ key = "Roshamuul_Horns_Blown", gold = 100 },
+	{ key = "Roshamuul_Shrines_Desecrated", gold = 10 },
+	{ key = "Roshamuul_Silencers_Lured", gold = 50 },
+	{ key = "Roshamuul_Killed_Sights", gold = 10 },
+}
 RS.CLUSTER, RS.GOLD_PER_CLUSTER = 20062, 100
 
 local function counted(player, name)
@@ -275,18 +282,32 @@ function RS.repairs(player)
 	return counted(player, "Roshamuul_Mortar_Thrown"), counted(player, "Roshamuul_Killed_Frazzlemaws"), counted(player, "Roshamuul_Killed_Silencers")
 end
 
--- the gold the repairs' counters are worth
-function RS.repairsGold(player)
+-- the horns, shrines, lured silencers and Sights of Surrender counted so far
+function RS.destroying(player)
+	return counted(player, "Roshamuul_Horns_Blown"), counted(player, "Roshamuul_Shrines_Desecrated"), counted(player, "Roshamuul_Silencers_Lured"), counted(player, "Roshamuul_Killed_Sights")
+end
+
+local function goldOf(player, list)
 	local gold = 0
-	for _, r in ipairs(RS.REPAIRS) do
+	for _, r in ipairs(list) do
 		gold = gold + counted(player, r.key) * r.gold
 	end
 	return gold
 end
 
+-- the gold the repairs' counters are worth
+function RS.repairsGold(player)
+	return goldOf(player, RS.REPAIRS)
+end
+
+-- the gold the destroying's counters are worth
+function RS.destroyingGold(player)
+	return goldOf(player, RS.DESTROYING)
+end
+
 -- all the gold earned and not yet in Sandomo's book
 function Player.getInquisitionGold(self)
-	return RS.repairsGold(self)
+	return RS.repairsGold(self) + RS.destroyingGold(self)
 end
 
 function RS.goldRecord(player)
@@ -298,8 +319,10 @@ end
 function RS.bookGold(player)
 	local gold = player:getInquisitionGold()
 	player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Gold_Record, RS.goldRecord(player) + gold)
-	for _, r in ipairs(RS.REPAIRS) do
-		player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest[r.key], 0)
+	for _, list in ipairs({ RS.REPAIRS, RS.DESTROYING }) do
+		for _, r in ipairs(list) do
+			player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest[r.key], 0)
+		end
 	end
 	return gold
 end
@@ -390,4 +413,307 @@ function RS.rampDestination(position)
 		end
 	end
 	return nil
+end
+
+-- The Walls of Roshamuul (Lower Roshamuul; TibiaWiki's spoiler, TibiaWiki BR's page and its 2013-2015 screenshots).
+-- Each task adds to Sandomo's "destroying" tally (RS.DESTROYING).
+
+-- one more of a task in Sandomo's tally (its storage's name in Storage.Quest.U10_30.RoshamuulQuest)
+function RS.addCount(player, name)
+	local key = Storage.Quest.U10_30.RoshamuulQuest[name]
+	player:setStorageValue(key, math.max(0, player:getStorageValue(key)) + 1)
+end
+
+-- an item a "use with" aimed at (a plain Use passes a table without methods)
+local function aimedItem(target)
+	return type(target) == "userdata" and target:isItem()
+end
+
+-- Blowing horns: a mouthpiece (the camp's box, one a day: scripts/quests/bigfoot_burden/actions_mouthpiece.lua) used
+-- with a crude horn of bone (a large pile of various bones: actions_bone.lua) makes a crude horn with mouthpiece. Blown
+-- at the great wall between Guzzlemaw Valley and Upper Roshamuul ("any part of the wall": the line of strange walls at
+-- y 32448-32449, x 33605-33654 on floor 7) it is used up, 100 gold. Each horn expires 24 hours after it is made
+-- (items.xml; the joined horn starts its own 24 hours).
+RS.HORN, RS.HORN_WITH_MOUTHPIECE, RS.MOUTHPIECE = 20055, 20056, 20057
+RS.GREAT_WALL = { ids = { [19447] = true, [19498] = true }, x1 = 33605, x2 = 33654, y1 = 32448, y2 = 32449, z = 7 }
+
+-- the mouthpiece with the horn (either way round): the horn with mouthpiece; false for anything else
+function RS.assembleHorn(player, item, target)
+	local pair = { [RS.HORN] = RS.MOUTHPIECE, [RS.MOUTHPIECE] = RS.HORN }
+	if not aimedItem(target) or pair[item:getId()] ~= target:getId() then
+		return false
+	end
+	local horn, mouthpiece = item, target
+	if item:getId() == RS.MOUTHPIECE then
+		horn, mouthpiece = target, item
+	end
+	if not mouthpiece:remove(1) then
+		return false
+	end
+	horn:transform(RS.HORN_WITH_MOUTHPIECE)
+	return true
+end
+
+-- the horn with mouthpiece blown at the great wall (TibiaWiki BR's screenshot: the message); false anywhere else
+function RS.blowHorn(player, horn, target)
+	local w = RS.GREAT_WALL
+	if not aimedItem(target) or not w.ids[target:getId()] then
+		return false
+	end
+	local p = target:getPosition()
+	if p.z ~= w.z or p.x < w.x1 or p.x > w.x2 or p.y < w.y1 or p.y > w.y2 or not horn:remove(1) then
+		return false
+	end
+	RS.addCount(player, "Roshamuul_Horns_Blown")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A short blow, yet the deafening sound lingers and swells. You hold your ears as the noise shatters part of the wall before you.")
+	return true
+end
+
+-- Desecrating shrines: a silencer excretion used on the skull of one of the twelve maw shrines (TibiaWiki's marks, each a
+-- skull 5015 on our map; two more such skulls at 33697-33699,32454 are no marked shrine): 10 gold, a guzzlemaw comes,
+-- and for 10 minutes the skull is "a desecrated skull" (BR's screenshots; no object of ours looks so: the skull's name
+-- says it) and takes no excretion.
+RS.EXCRETION, RS.SHRINE_SKULL = 20165, 5015
+RS.SHRINE_SOILED_SECONDS = 10 * 60
+RS.SHRINES = {
+	Position(33536, 32469, 7), Position(33568, 32453, 7), Position(33596, 32462, 7), Position(33584, 32493, 7),
+	Position(33626, 32493, 7), Position(33652, 32469, 7), Position(33651, 32489, 7), Position(33630, 32509, 7),
+	Position(33653, 32509, 7), Position(33681, 32522, 7), Position(33687, 32499, 7), Position(33676, 32479, 7),
+}
+-- shrine square ("x,y,z") -> os.time() when it takes an excretion again (twelve at most); kept through a /reload of
+-- the libs (Roshamuul survives it, and so do the timers)
+RS.soiledUntil = RS.soiledUntil or {}
+
+local function squareKey(p)
+	return p.x .. "," .. p.y .. "," .. p.z
+end
+
+-- the skull clean again (addEvent: the position and the end its desecration set, as a token: a timer whose shrine was
+-- soiled anew since does nothing, the later desecration has its own; L54)
+local function cleanShrine(position, untilTime)
+	local key = squareKey(position)
+	if RS.soiledUntil[key] ~= untilTime then
+		return
+	end
+	RS.soiledUntil[key] = nil
+	local tile = Tile(position)
+	local skull = tile and tile:getItemById(RS.SHRINE_SKULL)
+	if skull then
+		skull:removeAttribute(ITEM_ATTRIBUTE_NAME)
+	end
+end
+
+-- an excretion used on a shrine's skull; false on anything else, and on a shrine still desecrated
+function RS.desecrateShrine(player, excretion, target)
+	if not aimedItem(target) or target:getId() ~= RS.SHRINE_SKULL then
+		return false
+	end
+	local p = target:getPosition()
+	local shrine = false
+	for _, s in ipairs(RS.SHRINES) do
+		shrine = shrine or s == p
+	end
+	local key = squareKey(p)
+	if not shrine or (RS.soiledUntil[key] or 0) > os.time() or not excretion:remove(1) then
+		return false
+	end
+	local untilTime = os.time() + RS.SHRINE_SOILED_SECONDS
+	RS.soiledUntil[key] = untilTime
+	target:setAttribute(ITEM_ATTRIBUTE_NAME, "desecrated skull")
+	addEvent(cleanShrine, RS.SHRINE_SOILED_SECONDS * 1000, Position(p.x, p.y, p.z), untilTime)
+	Game.createMonster("Guzzlemaw", p)
+	RS.addCount(player, "Roshamuul_Shrines_Desecrated")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Desecrating their altar will most likely demoralise the Frazzlemaws, making them very angry in the process.")
+	return true
+end
+
+-- Silencers leave an excretion now and then while they fight (TibiaWiki: "Silencers produce it randomly when they have a
+-- target"; it decays after 60 minutes, items.xml). How often is ours: 1 in 100 a think (about a second), so about one
+-- in a fight of a minute and a half; never where one lies already. (creaturescripts_lower_roshamuul.lua)
+RS.EXCRETION_CHANCE = 1
+function RS.silencerThink(silencer)
+	if not silencer:getTarget() or math.random(100) > RS.EXCRETION_CHANCE then
+		return
+	end
+	local p = silencer:getPosition()
+	local tile = Tile(p)
+	if tile and not tile:getItemById(RS.EXCRETION) then
+		local excretion = Game.createItem(RS.EXCRETION, 1, p)
+		if excretion then
+			excretion:decay() -- its 60 minutes start now (Game.createItem starts no decay)
+		end
+	end
+end
+
+-- The 89 excretions our map holds (`tools/mapaudit` FIND=20165 on otservbr.otbm, 2026-10-08; floors 6 and 7 of
+-- Roshamuul): silencers' leavings caught in the map's snapshot. Map items of a type with a decayTo do not decay where
+-- they lie (Canary disables it when it loads them, mapcache.cpp; a move starts it), and the map brings them back at
+-- every start: 890 gold for nobody's fight each day. Taken away at start-up (startup_excretions.lua).
+RS.MAP_EXCRETIONS = {
+	Position(33571, 32363, 7), Position(33569, 32367, 7), Position(33570, 32365, 7), Position(33571, 32366, 7),
+	Position(33572, 32364, 7), Position(33571, 32371, 7), Position(33574, 32373, 7), Position(33574, 32374, 7),
+	Position(33576, 32374, 7), Position(33651, 32327, 7), Position(33557, 32392, 7), Position(33596, 32385, 7),
+	Position(33591, 32411, 7), Position(33593, 32411, 7), Position(33544, 32444, 7), Position(33546, 32444, 7),
+	Position(33559, 32444, 7), Position(33559, 32447, 7), Position(33631, 32399, 7), Position(33634, 32398, 7),
+	Position(33629, 32405, 7), Position(33634, 32406, 7), Position(33635, 32406, 7), Position(33570, 32452, 7),
+	Position(33584, 32488, 7), Position(33578, 32499, 7), Position(33574, 32505, 7), Position(33578, 32505, 7),
+	Position(33610, 32451, 7), Position(33672, 32487, 7), Position(33677, 32486, 7), Position(33677, 32487, 7),
+	Position(33668, 32491, 7), Position(33669, 32489, 7), Position(33669, 32491, 7), Position(33671, 32488, 7),
+	Position(33671, 32489, 7), Position(33673, 32488, 7), Position(33678, 32491, 7), Position(33674, 32494, 7),
+	Position(33675, 32492, 7), Position(33675, 32493, 7), Position(33701, 32482, 7), Position(33706, 32485, 7),
+	Position(33671, 32497, 7), Position(33508, 32514, 6), Position(33508, 32516, 6), Position(33510, 32517, 6),
+	Position(33510, 32518, 6), Position(33509, 32521, 6), Position(33511, 32521, 6), Position(33511, 32523, 6),
+	Position(33516, 32522, 6), Position(33518, 32522, 6), Position(33541, 32527, 6), Position(33544, 32526, 6),
+	Position(33548, 32525, 6), Position(33549, 32526, 6), Position(33560, 32519, 6), Position(33564, 32523, 6),
+	Position(33564, 32524, 6), Position(33566, 32525, 6), Position(33567, 32526, 6), Position(33570, 32527, 6),
+	Position(33541, 32528, 6), Position(33543, 32528, 6), Position(33546, 32528, 6), Position(33547, 32530, 6),
+	Position(33547, 32531, 6), Position(33548, 32529, 6), Position(33548, 32531, 6), Position(33549, 32528, 6),
+	Position(33550, 32528, 6), Position(33548, 32535, 7), Position(33550, 32535, 7), Position(33548, 32536, 7),
+	Position(33549, 32536, 7), Position(33550, 32536, 7), Position(33550, 32539, 7), Position(33551, 32537, 7),
+	Position(33566, 32530, 6), Position(33567, 32530, 6), Position(33552, 32536, 7), Position(33561, 32540, 7),
+	Position(33561, 32541, 7), Position(33574, 32530, 6), Position(33566, 32547, 7), Position(33570, 32544, 7),
+	Position(33635, 32513, 7),
+}
+
+-- Startup: takes the map's excretions away. Returns the number taken and a list of problems.
+function RS.clearMapExcretions()
+	local taken, problems = 0, {}
+	for _, pos in ipairs(RS.MAP_EXCRETIONS) do
+		local tile = Tile(pos)
+		local excretion = tile and tile:getItemById(RS.EXCRETION)
+		if excretion and excretion:remove() then
+			taken = taken + 1
+		elseif not excretion then
+			problems[#problems + 1] = "no excretion at " .. pos:toString()
+		else
+			problems[#problems + 1] = "the excretion at " .. pos:toString() .. " could not be taken away"
+		end
+	end
+	return taken, problems
+end
+
+-- Luring silencers (TibiaWiki, TibiaWiki BR): a silencer resonating chamber used on the Silencer Plateau breaks half the
+-- time; else the player sounds like a silencer, 50 gold, and one of the five inactive lava holes at the plateau's west
+-- end lights up. With all five lit the silencers come: four waves (8, 11, 11, 15), then 3-5 Sights of Surrender, and no
+-- chamber works there for 25 minutes from then (BR), after which the lava holes go out. Five chambers that worked: the
+-- achievement Luring Silence. Ours: a wave a minute (no source says), the breaking line (OTServBR's), and the raid's
+-- creatures still alive at the 25 minutes leave (they have no spawn: they would stay for ever). The plateau: every
+-- square of floor 5 its lava holes connect to (`tools/mapaudit` DUMPBOX, 2026-10-08).
+RS.CHAMBER = 20201
+RS.PLATEAU = { x1 = 33636, y1 = 32514, x2 = 33666, y2 = 32539, z = 5 }
+RS.LAVA_HOLES = { Position(33638, 32525, 5), Position(33636, 32528, 5), Position(33639, 32531, 5), Position(33638, 32533, 5), Position(33639, 32534, 5) }
+RS.LAVA_OFF, RS.LAVA_ON = 20238, 20237
+RS.WAVES = { { name = "Silencer", min = 8, max = 8 }, { name = "Silencer", min = 11, max = 11 }, { name = "Silencer", min = 11, max = 11 }, { name = "Silencer", min = 15, max = 15 }, { name = "Sight of Surrender", min = 3, max = 5 } }
+RS.WAVE_GAP_MS = 60 * 1000
+RS.PLATEAU_WAIT_SECONDS = 25 * 60
+-- lit: the lava holes lit (all five: the plateau rests until plateauRested); cycle: the raid's number, its timers' token.
+-- Kept through a /reload of the libs (Roshamuul survives it, and so do the raid's timers).
+RS.plateau = RS.plateau or { lit = 0, cycle = 0, raiders = {} }
+local plateau = RS.plateau
+
+local function onPlateau(p)
+	local b = RS.PLATEAU
+	return p.z == b.z and p.x >= b.x1 and p.x <= b.x2 and p.y >= b.y1 and p.y <= b.y2
+end
+
+-- a free square on the plateau a creature can stand on (thirty tries), or nil
+local function plateauSquare()
+	local b = RS.PLATEAU
+	for _ = 1, 30 do
+		local p = Position(math.random(b.x1, b.x2), math.random(b.y1, b.y2), b.z)
+		local tile = Tile(p)
+		if tile and tile:isWalkable(true, false, false, false, true) then
+			return p
+		end
+	end
+	return nil
+end
+
+local function raidWave(wave, cycle)
+	if cycle ~= plateau.cycle then
+		return
+	end
+	local w = RS.WAVES[wave]
+	for _ = 1, math.random(w.min, w.max) do
+		local p = plateauSquare()
+		local monster = p and Game.createMonster(w.name, p)
+		if monster then
+			plateau.raiders[#plateau.raiders + 1] = monster:getId()
+		end
+	end
+end
+
+-- 25 minutes after the raid began: the lava holes go out, the raid's creatures still there leave, chambers work again
+-- (a timer of another raid does nothing: L54)
+local function plateauRested(cycle)
+	if cycle ~= plateau.cycle then
+		return
+	end
+	for _, p in ipairs(RS.LAVA_HOLES) do
+		local tile = Tile(p)
+		local hole = tile and tile:getItemById(RS.LAVA_ON)
+		if hole then
+			hole:transform(RS.LAVA_OFF)
+		end
+	end
+	for _, id in ipairs(plateau.raiders) do
+		local creature = Creature(id)
+		if creature then
+			creature:remove()
+		end
+	end
+	plateau.lit, plateau.raiders = 0, {}
+end
+
+-- a chamber used (actions_resonance_chamber.lua); false off the plateau and while it rests after a raid: with all five
+-- lava holes lit, until the rest's own timer has run (a rest measured with os.time() ended up to a second before that
+-- timer, and a chamber in that second started a second raid)
+function RS.useChamber(player, chamber)
+	if not onPlateau(player:getPosition()) or plateau.lit >= #RS.LAVA_HOLES or not chamber:remove(1) then
+		return false
+	end
+	if math.random(100) <= 50 then
+		player:say("PRRRR...*crackle*", TALKTYPE_MONSTER_SAY)
+		return true
+	end
+	player:say("PRRRROOOOOAAAAAHHHH!!!", TALKTYPE_MONSTER_SAY)
+	RS.addCount(player, "Roshamuul_Silencers_Lured")
+	player:addAchievementProgress("Luring Silence", 5)
+	plateau.lit = plateau.lit + 1
+	local tile = Tile(RS.LAVA_HOLES[plateau.lit])
+	local hole = tile and tile:getItemById(RS.LAVA_OFF)
+	if hole then
+		hole:transform(RS.LAVA_ON)
+	end
+	if plateau.lit >= #RS.LAVA_HOLES then
+		plateau.cycle = plateau.cycle + 1
+		for wave = 1, #RS.WAVES do
+			addEvent(raidWave, (wave - 1) * RS.WAVE_GAP_MS, wave, plateau.cycle)
+		end
+		addEvent(plateauRested, RS.PLATEAU_WAIT_SECONDS * 1000, plateau.cycle)
+	end
+	return true
+end
+
+-- a Sight of Surrender killed (creaturescripts_lower_roshamuul.lua): each player who hurt it counts it, 10 gold and a step
+-- to Never Surrender (100; TibiaWiki: "Anyone participating in the fight will receive one point"). The damage map holds
+-- each attacker's own id: a summon's hits count for its player (while the summon lives: a summon gone before the Sight
+-- has no master to find), and a player counts once.
+function RS.sightKilled(sight)
+	local credited = {}
+	for attackerId in pairs(sight:getDamageMap() or {}) do
+		local player = Player(attackerId)
+		if not player then
+			local attacker = Creature(attackerId)
+			local master = attacker and attacker:getMaster()
+			if master and master:isPlayer() then
+				player = Player(master:getId())
+			end
+		end
+		if player and not credited[player:getId()] then
+			credited[player:getId()] = true
+			RS.addCount(player, "Roshamuul_Killed_Sights")
+			player:addAchievementProgress("Never Surrender", 100)
+		end
+	end
 end
